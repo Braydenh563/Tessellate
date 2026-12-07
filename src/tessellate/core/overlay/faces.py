@@ -176,6 +176,15 @@ def eye_anchor(spr: Any, name: str) -> tuple[float, float] | None:
     return None if hit is None else ((x0 + x1) / 2.0 + hit[0], (y0 + y1) / 2.0 + hit[1])
 
 
+def warm_anchors(spr: Any) -> int:
+    """Every face frame's eye anchor, found now (L-general-175): each is a 289-offset search of the art, 28 to 49 ms for
+    the first face drawn on a frame, and it was found inside that tick's draw. Not dpi-dependent, so once per look; the
+    runner hands it to a worker beside the quarter turn's warm-up. Returns how many frames it covered."""
+    for name in FACE_FRAMES:
+        eye_anchor(spr, name)
+    return len(FACE_FRAMES)
+
+
 def _match(spr: Any, name: str, box: tuple[int, int, int, int]) -> tuple[int, int] | None:
     from PIL import ImageChops, ImageStat
 

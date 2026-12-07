@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 2 | 0 | 0 | 0 | 2 |
-| all | 0 | 8 | 0 | 0 | 0 | 8 |
+| general | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 7 | 0 | 0 | 0 | 7 |
 
 ## graph
 - [ ] **L-graph-55** `graph` open, S: A fit leaves a long name's capped overhang uncentred at 1280x800 (47 px off, minimap on or off). From owner 2026-12-07 fit report; tests/test_graph_fit_corner.py. Evidence: frontend/js/graph-render.js graphFitFrame hang(): 1280x800, 41 notes, drawn margins 247 / 296 with the minimap on or off; one name's 147 px left overhang is capped at GRAPH_FIT_OVER_SHARE 0.08 x 1262 = 101 px, so 46 px stays uncentred
@@ -43,7 +43,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-173** `general` open, M: companionsmooth is red on about 40% of CI runs: the riding companion lags its card a frame on wheel and flick. From CI 3b1a0af28 to e577154ba, hub probe 2026-12-07. Evidence: UI sweeps slice 3: companionsmooth offShare 0.09 to 0.12 against the 0.1 line in the wheel and flick phases (the companion one frame behind its card), red on 5 of 7 PR heads since 3b1a0af28. Probe (claude/hub-probe-cs-*-1207, 4 runs each of slice 3): head 2 red, 21328e8dd+65807ab68 reverted 2 red, b91fc21c8 reverted 1 red, so neither suspect is the cause. Never seen on local Chromium 158 (CI is 159), even under load; a local trace shows no compositing failure on the ride's ScrollTimeline animation. Next: a CI trace of the ride (compositeFailed bits) on Chrome 159. Probe 2026-12-07: SMOOTH_TRACE=1 runs on CI slice 3 (ci.yml); on the next red run read the trace line and the rider animation's compositeFailed bits in ui-sweep-logs-3 (local runs at 4x and 6x CPU, with and without GPU, all offShare 0).
-- [ ] **L-general-175** `general` open, M: Desk companion overlay draw takes 28-91 ms a tick at 2x scale. From owner's desk companion log, 2026-12-07 20:09-20:10 local. Evidence: overlay slow ticks at 192 dpi, 285x316 frames: warp draw 34 ms, wave draw 28 ms, act draw 91 ms (engine 2 ms, present 2 ms); the target is under 16 ms. Profile overlay draw (core/overlay) for the act and warp states at 2x scale; cache scaled frames or the glow layer.
 
 ## Owner calls
 
