@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
+| ui-modernisation | 0 | 5 | 0 | 0 | 0 | 5 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 6 | 0 | 0 | 0 | 6 |
+| all | 0 | 7 | 0 | 0 | 0 | 7 |
 
 ## graph
 - [ ] **L-graph-54** `graph` open, M: Graph canvas redraws 34-60 times a second at 5-10ms each, and a resize forces 187ms of layout. From owner's app log, 2026-12-07 07:28-07:44Z. Evidence: raf gcRequestDraw 34-60 calls/s, 5.6-10.2ms each (201-426ms/s) on graph, 34 calls/s 4.1ms on library; ResizeObserverCallback 209ms (forced layout 187ms) on graph
@@ -35,6 +35,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-390** `ui-modernisation` open, S: atlasTailFrame costs 2.2-2.6ms a frame every frame. From owner's app log, 2026-12-07 07:28-07:44Z. Evidence: raf atlasTailFrame 54-61 calls/s, 2.2-2.6ms each (120-150ms of every second) on dashboard and notes
 - [ ] **L-ui-modernisation-391** `ui-modernisation` open, M: Switching tabs costs 336-536ms: a 228ms forced layout in the tab click and ResizeObserver layouts. From owner's app log, 2026-12-07 07:28-07:44Z. Evidence: input 536ms pointerup #tab-btn-dashboard; phone-shell.js BUTTON#tab-btn-dashboard.onclick 245ms (forced layout 228ms); shell-reminders.js ResizeObserverCallback 33+26ms forced layout; phone-dock-folding.js ResizeObserverCallback 25ms forced layout; input 416ms/336ms on #tab-btn-notes (paint 400ms)
 - [ ] **L-ui-modernisation-392** `ui-modernisation` open, S: Ask panel focus border clipped beside the notes sidebar. From owner screenshot 2026-12-07. Evidence: Owner screenshot: blue rounded focus border around the whole Ask panel (Your notes | Cap... tab row, Ask your notebook) clipped at left, top and bottom beside the notes sidebar. Agent a762 tabbed 37 stops at 1440 dark and did not reproduce; try other widths, light theme, sidebar open/folded, click focus.
+- [ ] **L-ui-modernisation-393** `ui-modernisation` open, S: Atlas lids can drift from the eyes when the head-lag spring starts mid-blink. From agent report 2026-12-07 (Atlas lids). Evidence: Atlas head-lag spring (atl-head-lag, atlas-motion.js ~556) moves the head layer only; a blink already running when the spring starts can drift. Unexplained 27-30px lid-vs-eye samples (feminine lean l 600ms, masculine lean r 60-150ms) in one of three probe runs after the CSS fix 3ed0d370c.
 
 ## timeline
 
