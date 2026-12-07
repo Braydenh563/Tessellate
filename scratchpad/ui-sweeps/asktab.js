@@ -477,6 +477,8 @@ function waitForFake() {
   numbers.recordsNumbered = numbered;
   numbers.inlineMarks = cites.marks.length;
   console.log(`299 inline marks: ${cites.marks.length} ${JSON.stringify(cites.marks)}`);
+  //: The answer itself, so a red with no marks says what the turn wrote (CI e577154ba: 0 marks, no text to read).
+  console.log(`299 answer: ${JSON.stringify(await page.evaluate(() => (document.getElementById('ai-answer')?.textContent || '').trim().slice(0, 400)))}`);
   console.log(`299 record rows: ${cites.rows.length}, numbered: ${numbered} ${JSON.stringify(cites.rows)}`);
   const overlapping = cites.rows.filter((r) => r.overlap !== null && r.overlap > 0.5);
   numbers.recordNumberOverlaps = overlapping.length;
