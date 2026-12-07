@@ -38,6 +38,20 @@
   ];
   const nmbWork = new Map();
   let nmbWorkSeq = 0;
+  //: **A filing is held only while something asks after it** (L-ui-modernisation-390). Its end is a later answer to
+  //: the filing poll, and nothing promises one: most saves (selection.js, entry-menu.js, media.js and others) never
+  //: poll, and `watchFiling` stops at ten minutes or on a failed poll. Each held filing therefore lapses this long
+  //: after its last `pending` answer, past the poll's longest gap (`FILING_POLL_STEPS`, 8 s) plus a slow answer; an
+  //: unpolled filing held `nmb-reading`, 104 animations and the tail loop at idle for good.
+  const NMB_FILE_LEASE_MS = 20000;
+  const nmbFileLease = new Map();
+  function nameMarkBuddyFiling(entryId, phase) {
+    const id = `f${entryId}`;
+    clearTimeout(nmbFileLease.get(id));
+    nmbFileLease.delete(id);
+    if (phase === "start") nmbFileLease.set(id, setTimeout(() => nameMarkBuddyFiling(entryId, "stopped"), NMB_FILE_LEASE_MS));
+    nameMarkBuddyWork(id, "file", phase);
+  }
   function nameMarkBuddyWorkFor(method, path) {
     for (const [m, pattern, kind, how] of NMB_WORK) if (m === method && pattern.test(path)) return { kind, how: how || "" };
     return null;
@@ -66,7 +80,7 @@
     }
     //: The last piece of work ended: back from reading, then a reaction.
     if (atlas && typeof setAtlasMood === "function") setAtlasMood(phase === "done" ? "happy" : phase === "failed" ? "confused" : "calm", 4000, { quiet: true });
-    if (!buddy) return;
+    if (!buddy) return void (nmb.workAct = "");
     //: "rest" takes the thinking dots, the glasses and a reading errand off
     //: and gives its face back (`nameMarkBuddyCue`).
     nameMarkBuddyCue("rest");
@@ -100,10 +114,11 @@
             response.clone().json().then((data) => {
               const entryId = filing ? path.split("/")[2] : data?.id;
               const state = data?.filing_state;
-              if (state === "pending") nameMarkBuddyWork(`f${entryId}`, "file", "start");
-              else if (state) nameMarkBuddyWork(`f${entryId}`, "file", state === "failed" || data?.filed_by === "none" ? "failed" : "done");
+              if (state === "pending") nameMarkBuddyFiling(entryId, "start");
+              else if (state) nameMarkBuddyFiling(entryId, state === "failed" || data?.filed_by === "none" ? "failed" : "done");
             }, () => {});
-          }
+          } else if (filing) nameMarkBuddyFiling(path.split("/")[2], "failed");
+          //: A refused poll (the note deleted, the server gone) is the end `watchFiling` stops on.
           return response;
         }
         if (!response.ok) {
@@ -130,8 +145,9 @@
               controller.error(error);
             }
           },
+          //: A reader that gives up on an error (the server's `error` line, ndjson-read.js) is a failure; Stop or a stall is not.
           cancel(reason) {
-            nameMarkBuddyWork(id, work.kind, "stopped");
+            nameMarkBuddyWork(id, work.kind, reason?.message && reason.name !== "AbortError" ? "failed" : "stopped");
             return reader.cancel(reason);
           },
         });
@@ -139,6 +155,7 @@
         return response;
       }, (error) => {
         if (work) nameMarkBuddyWork(id, work.kind, error?.name === "AbortError" ? "stopped" : "failed");
+        else if (filing) nameMarkBuddyFiling(path.split("/")[2], "failed");
         throw error;
       });
     };

@@ -172,6 +172,8 @@
   //: thrown out of the loop, the same rule the chat reader keeps, so one bad
   //: frame cannot lose a draft that is already half written.
   async function streamDraft(body, signal, onEvent) {
+    //: The reader's module first, so nothing can fail between the answer and its reading (ndjson-read.js).
+    await ensureModule("ndjson");
     // `api.stream` (F5): the Response, with 401 and refusals already handled.
     const response = await api.stream("/drafts/compose/stream", {
       method: "POST",
@@ -186,7 +188,6 @@
         recordBrowserLog("WARN", [`[Draft stream] A handler threw on a ${event?.type} line: ${err?.message}`]);
       }
     };
-    await ensureModule("ndjson");
     await api.ndjson(response, safely, { label: "Draft stream" });
   }
 

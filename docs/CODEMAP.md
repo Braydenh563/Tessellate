@@ -2,9 +2,9 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9601, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13262, test files 3967, tests 27991, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9603, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13262, test files 3968, tests 27995, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
-## Frontend functions (9601)
+## Frontend functions (9603)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -2536,28 +2536,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyViewChanged` | frontend/js/avatars-views.js:16 |
 | `nameMarkBuddyWalkEnter` | frontend/js/avatars-views.js:261 |
 
-### frontend/js/avatars-work.js (18)
+### frontend/js/avatars-work.js (19)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAsleep` | frontend/js/avatars-work.js:252 |
-| `nameMarkBuddyAwake` | frontend/js/avatars-work.js:161 |
-| `nameMarkBuddyBlend` | frontend/js/avatars-work.js:282 |
-| `nameMarkBuddyBoredom` | frontend/js/avatars-work.js:431 |
-| `nameMarkBuddyCalmAllows` | frontend/js/avatars-work.js:239 |
-| `nameMarkBuddyClickReaction` | frontend/js/avatars-work.js:225 |
-| `nameMarkBuddyEase` | frontend/js/avatars-work.js:402 |
-| `nameMarkBuddyFeel` | frontend/js/avatars-work.js:196 |
-| `nameMarkBuddyHoverReaction` | frontend/js/avatars-work.js:423 |
-| `nameMarkBuddyLoud` | frontend/js/avatars-work.js:244 |
-| `nameMarkBuddyPout` | frontend/js/avatars-work.js:413 |
-| `nameMarkBuddyScrollAgo` | frontend/js/avatars-work.js:248 |
-| `nameMarkBuddyStir` | frontend/js/avatars-work.js:546 |
-| `nameMarkBuddyWake` | frontend/js/avatars-work.js:506 |
-| `nameMarkBuddyWander` | frontend/js/avatars-work.js:444 |
-| `nameMarkBuddyWarmthAt` | frontend/js/avatars-work.js:192 |
-| `nameMarkBuddyWork` | frontend/js/avatars-work.js:45 |
-| `nameMarkBuddyWorkFor` | frontend/js/avatars-work.js:41 |
+| `nameMarkBuddyAsleep` | frontend/js/avatars-work.js:269 |
+| `nameMarkBuddyAwake` | frontend/js/avatars-work.js:178 |
+| `nameMarkBuddyBlend` | frontend/js/avatars-work.js:299 |
+| `nameMarkBuddyBoredom` | frontend/js/avatars-work.js:448 |
+| `nameMarkBuddyCalmAllows` | frontend/js/avatars-work.js:256 |
+| `nameMarkBuddyClickReaction` | frontend/js/avatars-work.js:242 |
+| `nameMarkBuddyEase` | frontend/js/avatars-work.js:419 |
+| `nameMarkBuddyFeel` | frontend/js/avatars-work.js:213 |
+| `nameMarkBuddyFiling` | frontend/js/avatars-work.js:48 |
+| `nameMarkBuddyHoverReaction` | frontend/js/avatars-work.js:440 |
+| `nameMarkBuddyLoud` | frontend/js/avatars-work.js:261 |
+| `nameMarkBuddyPout` | frontend/js/avatars-work.js:430 |
+| `nameMarkBuddyScrollAgo` | frontend/js/avatars-work.js:265 |
+| `nameMarkBuddyStir` | frontend/js/avatars-work.js:563 |
+| `nameMarkBuddyWake` | frontend/js/avatars-work.js:523 |
+| `nameMarkBuddyWander` | frontend/js/avatars-work.js:461 |
+| `nameMarkBuddyWarmthAt` | frontend/js/avatars-work.js:209 |
+| `nameMarkBuddyWork` | frontend/js/avatars-work.js:59 |
+| `nameMarkBuddyWorkFor` | frontend/js/avatars-work.js:55 |
 
 ### frontend/js/avatars-world.js (21)
 
@@ -6900,33 +6901,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openImprove` | frontend/js/improve-panel.js:4 |
 | `runImprove` | frontend/js/improve-panel.js:45 |
 
-### frontend/js/lag-watch.js (23)
+### frontend/js/lag-watch.js (24)
 
 | Name | File:line |
 |---|---|
-| `lagApi` | frontend/js/lag-watch.js:101 |
-| `lagApiWho` | frontend/js/lag-watch.js:112 |
-| `lagErrorsStart` | frontend/js/lag-watch.js:497 |
-| `lagFile` | frontend/js/lag-watch.js:68 |
-| `lagFlush` | frontend/js/lag-watch.js:177 |
-| `lagFrame` | frontend/js/lag-watch.js:184 |
-| `lagFrameWhy` | frontend/js/lag-watch.js:194 |
-| `lagInput` | frontend/js/lag-watch.js:221 |
-| `lagNote` | frontend/js/lag-watch.js:118 |
-| `lagNoteError` | frontend/js/lag-watch.js:484 |
-| `lagObserve` | frontend/js/lag-watch.js:244 |
-| `lagRafClose` | frontend/js/lag-watch.js:308 |
-| `lagRafInstall` | frontend/js/lag-watch.js:327 |
-| `lagRafOwner` | frontend/js/lag-watch.js:267 |
-| `lagRafTop` | frontend/js/lag-watch.js:301 |
-| `lagRequest` | frontend/js/lag-watch.js:231 |
-| `lagScriptCause` | frontend/js/lag-watch.js:74 |
-| `lagSnapshot` | frontend/js/lag-watch.js:515 |
-| `lagStackOwner` | frontend/js/lag-watch.js:251 |
-| `lagStart` | frontend/js/lag-watch.js:550 |
+| `lagApi` | frontend/js/lag-watch.js:112 |
+| `lagApiWho` | frontend/js/lag-watch.js:123 |
+| `lagBuddy` | frontend/js/lag-watch.js:70 |
+| `lagErrorsStart` | frontend/js/lag-watch.js:508 |
+| `lagFile` | frontend/js/lag-watch.js:79 |
+| `lagFlush` | frontend/js/lag-watch.js:188 |
+| `lagFrame` | frontend/js/lag-watch.js:195 |
+| `lagFrameWhy` | frontend/js/lag-watch.js:205 |
+| `lagInput` | frontend/js/lag-watch.js:232 |
+| `lagNote` | frontend/js/lag-watch.js:129 |
+| `lagNoteError` | frontend/js/lag-watch.js:495 |
+| `lagObserve` | frontend/js/lag-watch.js:255 |
+| `lagRafClose` | frontend/js/lag-watch.js:319 |
+| `lagRafInstall` | frontend/js/lag-watch.js:338 |
+| `lagRafOwner` | frontend/js/lag-watch.js:278 |
+| `lagRafTop` | frontend/js/lag-watch.js:312 |
+| `lagRequest` | frontend/js/lag-watch.js:242 |
+| `lagScriptCause` | frontend/js/lag-watch.js:85 |
+| `lagSnapshot` | frontend/js/lag-watch.js:526 |
+| `lagStackOwner` | frontend/js/lag-watch.js:262 |
+| `lagStart` | frontend/js/lag-watch.js:561 |
 | `lagTarget` | frontend/js/lag-watch.js:60 |
 | `lagView` | frontend/js/lag-watch.js:53 |
-| `lagWireSettings` | frontend/js/lag-watch.js:537 |
+| `lagWireSettings` | frontend/js/lag-watch.js:548 |
 
 ### frontend/js/lan-watch.js (19)
 
@@ -12666,21 +12668,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addDraftSource` | frontend/js/writing-desk.js:487 |
+| `addDraftSource` | frontend/js/writing-desk.js:488 |
 | `composeDraft` | frontend/js/writing-desk.js:20 |
-| `draftSaveMenuInit` | frontend/js/writing-desk.js:363 |
-| `draftWithHeading` | frontend/js/writing-desk.js:257 |
+| `draftSaveMenuInit` | frontend/js/writing-desk.js:364 |
+| `draftWithHeading` | frontend/js/writing-desk.js:258 |
 | `drawDraftDiagram` | frontend/js/writing-desk.js:146 |
-| `gateDraftSelect` | frontend/js/writing-desk.js:460 |
+| `gateDraftSelect` | frontend/js/writing-desk.js:461 |
 | `markDraftComposed` | frontend/js/writing-desk.js:161 |
-| `markDraftQuickstart` | frontend/js/writing-desk.js:443 |
-| `renderDraftQuickstarts` | frontend/js/writing-desk.js:413 |
-| `saveDraftAsNote` | frontend/js/writing-desk.js:262 |
-| `setDraftBusy` | frontend/js/writing-desk.js:346 |
-| `setDraftWorking` | frontend/js/writing-desk.js:341 |
+| `markDraftQuickstart` | frontend/js/writing-desk.js:444 |
+| `renderDraftQuickstarts` | frontend/js/writing-desk.js:414 |
+| `saveDraftAsNote` | frontend/js/writing-desk.js:263 |
+| `setDraftBusy` | frontend/js/writing-desk.js:347 |
+| `setDraftWorking` | frontend/js/writing-desk.js:342 |
 | `streamDraft` | frontend/js/writing-desk.js:174 |
-| `suggestDraftTitle` | frontend/js/writing-desk.js:204 |
-| `syncDraftGate` | frontend/js/writing-desk.js:472 |
+| `suggestDraftTitle` | frontend/js/writing-desk.js:205 |
+| `syncDraftGate` | frontend/js/writing-desk.js:473 |
 
 ### frontend/sw.js (7)
 
@@ -34617,7 +34619,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27991)
+## Tests (27995)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35332,6 +35334,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_companion_viewer_sleep.py | 6 |
 | tests/test_companion_vitals_1719.py | 6 |
 | tests/test_companion_weights_1108.py | 3 |
+| tests/test_companion_work_ends_390.py | 4 |
 | tests/test_companion_x8_1112.py | 3 |
 | tests/test_companion_z_drift_keyframes.py | 1 |
 | tests/test_companionreact_stage_927.py | 1 |
@@ -39016,12 +39019,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:887 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4093 |
-| Needs hardware | docs/roadmap/LEDGER.md:50 |
+| Needs hardware | docs/roadmap/LEDGER.md:49 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:46 |
+| Owner calls | docs/roadmap/LEDGER.md:45 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4265 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3982 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -39202,7 +39205,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:55 |
+| Plan session briefs | docs/roadmap/LEDGER.md:54 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2563 |
@@ -39264,25 +39267,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:71 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:155 |
+| chat | docs/roadmap/LEDGER.md:70 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:154 |
 | documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:95 |
-| general | docs/roadmap/LEDGER.md:43 |
+| documents | docs/roadmap/LEDGER.md:94 |
+| general | docs/roadmap/LEDGER.md:42 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:59 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:167 |
+| graph | docs/roadmap/LEDGER.md:58 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:166 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4110 |
 | mindmap | docs/roadmap/LEDGER.md:32 |
-| mindmap | docs/roadmap/LEDGER.md:107 |
-| timeline | docs/roadmap/LEDGER.md:39 |
-| timeline | docs/roadmap/LEDGER.md:131 |
+| mindmap | docs/roadmap/LEDGER.md:106 |
+| timeline | docs/roadmap/LEDGER.md:38 |
+| timeline | docs/roadmap/LEDGER.md:130 |
 | ui-modernisation | docs/roadmap/LEDGER.md:34 |
-| ui-modernisation | docs/roadmap/LEDGER.md:119 |
+| ui-modernisation | docs/roadmap/LEDGER.md:118 |
 | whiteboard | docs/roadmap/LEDGER.md:28 |
-| whiteboard | docs/roadmap/LEDGER.md:83 |
-| world-class | docs/roadmap/LEDGER.md:41 |
-| world-class | docs/roadmap/LEDGER.md:143 |
+| whiteboard | docs/roadmap/LEDGER.md:82 |
+| world-class | docs/roadmap/LEDGER.md:40 |
+| world-class | docs/roadmap/LEDGER.md:142 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2731 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2782 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2889 |

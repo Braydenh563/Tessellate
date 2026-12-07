@@ -207,6 +207,7 @@
     //: returns the Response, so the body is still read as it arrives, and it
     //: already throws "Locked" (with the lock screen) on a 401 and the plain
     //: sentence for any other refusal.
+    await ensureModule("ndjson");
     const response = await api.stream("/chat/stream", {
       method: "POST",
       body: JSON.stringify(body),
@@ -218,7 +219,6 @@
     //: only for a hang inside that one socket call; anything that stalls it before or between chunks
     //: has nothing to catch it. `STREAM_IDLE_TIMEOUT_MS` is longer than the backend's own 120s per
     //: chunk, so a real recovery message from it always wins; this is for when nothing ever arrives.
-    await ensureModule("ndjson");
     await api.ndjson(response, (event) => {
         if (event.type === "meta") onMeta(event);
         //: The first byte the server flushes, before retrieval (routes_chat.py,
