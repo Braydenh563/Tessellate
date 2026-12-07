@@ -26,7 +26,7 @@ _LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _VERB = r"(?:delete|remove|bin|trash|get rid of)"
 _DOCUMENT = (
     re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?:document|doc)\s+(?:called |named |titled )?(?P<name>.+)$", re.I),
-    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+(?:document|doc)$", re.I),
+    re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+(?:document|doc|diagram|flowchart)$", re.I),
 )
 _SKILL = (
     re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?:saved )?skill\s+(?:called |named )?(?P<name>.+)$", re.I),
@@ -35,7 +35,7 @@ _SKILL = (
 _BOARD = re.compile(
     rf"{_LEAD}(?:put|add|place|drop|pin)\s+(?:the |my )?(?P<t>.+?\b(?:note|entry)(?:\s+(?:number\s+)?#?\d+)?|(?:note|entry)\s+(?:number\s+)?#?\d+)\s+(?:on|onto|to|in|into)\s+(?:the |my |a )?(?:white)?board$", re.I)
 _MAP_OF = re.compile(
-    rf"{_LEAD}(?:make|create|build|draw|start)\s+(?:me\s+)?(?:a |the )?mind ?map\s+(?:of|from|for|about|on)\s+(?:the |my )?(?P<t>.+)$", re.I)
+    rf"{_LEAD}(?:make|create|build|draw|start)\s+(?:me\s+)?(?:a |the )?mind ?map\s+(?:of|from|for|about|on|called|named|titled)\s+(?:the |my )?(?P<t>.+)$", re.I)
 _MAP_INTO = re.compile(rf"{_LEAD}(?:turn|make|convert)\s+(?:the |my )?(?P<t>.+?)\s+(?:in)?to\s+(?:a |the )?mind ?map$", re.I)
 #: The sentence the tool cue `save_user_preference` names (act_registry `TOOL_CUES`): a preference of the person's, never a note.
 _REMEMBER = re.compile(rf"{_LEAD}(?:remember(?: that)?|keep in mind(?: that)?|note(?: that)?|bear in mind(?: that)?)\s+(?P<t>i(?:['’]m)?\s+(?:prefer|like|want)\b.+)$", re.I)
