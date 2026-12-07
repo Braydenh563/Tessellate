@@ -314,10 +314,18 @@ def test_unlock_throttles_a_run_of_wrong_passwords(client, monkeypatch):
     binds localhost, but people put it behind tunnels to reach it from a
     phone, a server log showed a public address arriving through a proxy , 
     and a four-character floor is PIN territory without a throttle."""
+    import time as real_time
+    import types
+
     from tessellate.api import routes_auth
 
     monkeypatch.setattr(routes_auth, "_failed_unlocks", [])
     _setup(client)
+    # A fixed clock (CI 0f37f1b69: five bcrypt checks on a loaded runner outlasted the wait they earned, so the right
+    # password got in): the throttle's own reads stand still, nothing else in the module's `time` changes.
+    clock = types.SimpleNamespace(**{k: getattr(real_time, k) for k in dir(real_time) if not k.startswith("__")})
+    clock.time = lambda: 1_900_000_000.0
+    monkeypatch.setattr(routes_auth, "time", clock)
     for _ in range(routes_auth._FAILURE_ALLOWANCE):
         response = client.post("/auth/unlock", json={"password": "nope"})
         assert response.status_code == 401

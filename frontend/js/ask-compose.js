@@ -259,10 +259,9 @@
     };
     //: A typed yes ran the step on the server; the page applies the theme it named, once (a restored card already did).
     if (event.done && !restored) applyThemeSteps(event.steps, event);
-    if (event.done || event.state === "done") {
-      done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored);
-      if (event.done && !restored) chatOpenActTarget(event.open); // a typed yes made it; a reopened chat does not
-    } else {
+    if (event.done && !restored) chatOpenActTarget(event.open); // a typed yes made it; a reopened chat does not
+    if (event.done || event.state === "done") done(event.summary || event.label, event.undo, event.steps, Boolean(event.done), restored);
+    else {
       const notice = document.createElement("p");
       notice.className = "muted";
       notice.textContent = event.notice;
