@@ -214,6 +214,17 @@ html:has(> .desk-page) {
 .desk-pet:active {
   cursor: grabbing;
 }
+/* One flat box over the figure (L744): a pointer moving over the companion hit-tested its few hundred SVG parts
+   on every move, though none takes a pointer; this lid is what the pointer meets, and the button under it
+   keeps its cursor, its drag and its name. */
+.desk-pet {
+  position: relative;
+}
+.desk-pet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
 .desk-figure {
   position: relative;
   display: block;

@@ -32,6 +32,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- The desk companion costs under 3% of a core with the pointer moving over it (1.6 to 2.1%, was 3.2 to 3.8%): a flat box over the figure keeps the pointer from hit-testing its parts on every move (L744).
 - The companion no longer throws on a press of its face ("is not a function", every pointerdown with no hover wait), and closing its large view after a double click no longer leaves its focus ring, an accent ellipse, sitting behind it.
 - Dashboard widgets keep their column while you scroll: a card that grows (a Convert result, the heatmap's first paint) moves only the cards below it, and columns are chosen again only when the layout is edited (26 of 33 cards changed column before, 0 now, `dashstay` sweep).
 - README rewritten for public reading: 660 lines to 371, a feature table, a screenshot gallery one image per row, and the rename steps moved to docs/INSTALL.md.

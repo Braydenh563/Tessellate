@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9597, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13246, test files 3950, tests 27929, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9597, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13246, test files 3951, tests 27931, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9597)
 
@@ -16222,7 +16222,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/connections-lazy.css | 124 |
 | frontend/css/dash-night-lazy.css | 29 |
 | frontend/css/dash-orphans-lazy.css | 68 |
-| frontend/css/desk-companion-lazy.css | 233 |
+| frontend/css/desk-companion-lazy.css | 244 |
 | frontend/css/diagram-lazy.css | 2831 |
 | frontend/css/doc-agent-review-lazy.css | 45 |
 | frontend/css/doc-base-lazy.css | 306 |
@@ -34587,7 +34587,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27929)
+## Tests (27931)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35763,6 +35763,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_overlay_wiring.py | 51 |
 | tests/test_desk_own_companion_1684.py | 16 |
 | tests/test_desk_page_globals_l744.py | 1 |
+| tests/test_desk_pet_lid_l744.py | 2 |
 | tests/test_desk_search_enter_inflight_1111.py | 3 |
 | tests/test_desk_snooze_tray_ui44.py | 8 |
 | tests/test_desk_wave_visible.py | 2 |
@@ -38845,8 +38846,8 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | B6 Local-first sync (L; events-sync) | docs/roadmap/WORLD_CLASS_PLAN.md:623 |
 | B7 The API contract | docs/roadmap/WORLD_CLASS_PLAN.md:646 |
 | B8 Extensions | docs/roadmap/WORLD_CLASS_PLAN.md:654 |
-| Blocked hardware, parked 2026-11-30 | docs/roadmap/BACKLOG.md:4452 |
-| Blocked hardware, parked 2026-12-06 | docs/roadmap/BACKLOG.md:4462 |
+| Blocked hardware, parked 2026-11-30 | docs/roadmap/BACKLOG.md:4451 |
+| Blocked hardware, parked 2026-12-06 | docs/roadmap/BACKLOG.md:4461 |
 | Bugs | docs/roadmap/CHAT_PLAN.md:769 |
 | Bugs | docs/roadmap/DOCUMENTS_PLAN.md:1217 |
 | Bugs | docs/roadmap/UI_MODERNISATION_PLAN.md:889 |
@@ -38929,7 +38930,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Design requests | docs/roadmap/DOCUMENTS_PLAN.md:1221 |
 | Design requests | docs/roadmap/UI_MODERNISATION_PLAN.md:895 |
 | Device and model checks left from the UI modernisation session (2026-11-12) | docs/roadmap/BACKLOG.md:4201 |
-| Device and owner checks from the UI modernisation plan (2026-11-14) | docs/roadmap/BACKLOG.md:4363 |
+| Device and owner checks from the UI modernisation plan (2026-11-14) | docs/roadmap/BACKLOG.md:4362 |
 | Device and owner checks from the chat plan (2026-11-14) | docs/roadmap/BACKLOG.md:4270 |
 | Device and owner checks from the mindmap plan (2026-11-12) | docs/roadmap/BACKLOG.md:4221 |
 | Diagrams: mermaid as the interchange format | docs/roadmap/BACKLOG.md:2455 |
@@ -38967,18 +38968,18 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
 | In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:4217 |
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:887 |
-| Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
+| Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4093 |
-| Needs hardware | docs/roadmap/LEDGER.md:46 |
+| Needs hardware | docs/roadmap/LEDGER.md:45 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:42 |
+| Owner calls | docs/roadmap/LEDGER.md:41 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4265 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3982 |
-| Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
-| Parked from LEDGER, 2026-12-06 | docs/roadmap/BACKLOG.md:4477 |
+| Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
+| Parked from LEDGER, 2026-12-06 | docs/roadmap/BACKLOG.md:4476 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:536 |
 | Phase 11: the phone, done properly | docs/roadmap/UI_MODERNISATION_PLAN.md:547 |
@@ -39020,9 +39021,9 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/GRAPH_PLAN.md:577 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/MINDMAP_PLAN.md:1735 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/WHITEBOARD_PLAN.md:1227 |
-| Placed from IDEAS.md, 2026-11-14 | docs/roadmap/BACKLOG.md:4344 |
+| Placed from IDEAS.md, 2026-11-14 | docs/roadmap/BACKLOG.md:4343 |
 | Placed from IDEAS.md, 2026-11-21 | docs/roadmap/BACKLOG.md:4243 |
-| Placed from IDEAS.md, 2026-11-30 | docs/roadmap/BACKLOG.md:4427 |
+| Placed from IDEAS.md, 2026-11-30 | docs/roadmap/BACKLOG.md:4426 |
 | Placed from INBOX 561 (2026-10-17) | docs/roadmap/TIMELINE_PLAN.md:205 |
 | Placed from INBOX 904 (the owner, 2026-10-17) | docs/roadmap/BACKLOG.md:3997 |
 | Placed from INBOX, 2026-09-09 | docs/roadmap/CHAT_PLAN.md:578 |
@@ -39155,7 +39156,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:51 |
+| Plan session briefs | docs/roadmap/LEDGER.md:50 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2563 |
@@ -39169,8 +39170,8 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Steps | docs/roadmap/UI_MODERNISATION_PLAN.md:783 |
 | Steps | docs/roadmap/WORLD_CLASS_PLAN.md:1463 |
 | Still open: the upload split, and what it collides with | docs/roadmap/BACKLOG.md:2682 |
-| Sweeps still failing after two measured runs, L-world-class-413, 2026-11-22 | docs/roadmap/BACKLOG.md:4409 |
-| Sweeps triaged as real but not fixed, L-world-class-413, 2026-11-21 | docs/roadmap/BACKLOG.md:4401 |
+| Sweeps still failing after two measured runs, L-world-class-413, 2026-11-22 | docs/roadmap/BACKLOG.md:4408 |
+| Sweeps triaged as real but not fixed, L-world-class-413, 2026-11-21 | docs/roadmap/BACKLOG.md:4400 |
 | The 2026-10-12 sweep: everything said and not done, so nothing is missed | docs/roadmap/BACKLOG.md:3950 |
 | The assistant catalogue, 2026-10-10 | docs/roadmap/CHAT_PLAN.md:898 |
 | The asymmetry these exploit | docs/roadmap/WORLD_CLASS_PLAN.md:998 |
@@ -39210,32 +39211,32 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | What was built; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:2680 |
 | What was deliberately left out | docs/roadmap/WORLD_CLASS_PLAN.md:1314 |
 | What was wrong, and is fixed this session | docs/roadmap/WORLD_CLASS_PLAN.md:947 |
-| Whiteboard, parked 2026-11-13 | docs/roadmap/BACKLOG.md:4318 |
-| Whiteboard, parked 2026-11-14 | docs/roadmap/BACKLOG.md:4337 |
+| Whiteboard, parked 2026-11-13 | docs/roadmap/BACKLOG.md:4317 |
+| Whiteboard, parked 2026-11-14 | docs/roadmap/BACKLOG.md:4336 |
 | Why the app feels "off" even where each screen is fine | docs/roadmap/WORLD_CLASS_PLAN.md:54 |
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4118 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:67 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:151 |
+| chat | docs/roadmap/LEDGER.md:66 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:150 |
 | documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:91 |
+| documents | docs/roadmap/LEDGER.md:90 |
 | general | docs/roadmap/LEDGER.md:38 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:55 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:163 |
+| graph | docs/roadmap/LEDGER.md:54 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:162 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4110 |
 | mindmap | docs/roadmap/LEDGER.md:30 |
-| mindmap | docs/roadmap/LEDGER.md:103 |
+| mindmap | docs/roadmap/LEDGER.md:102 |
 | timeline | docs/roadmap/LEDGER.md:34 |
-| timeline | docs/roadmap/LEDGER.md:127 |
+| timeline | docs/roadmap/LEDGER.md:126 |
 | ui-modernisation | docs/roadmap/LEDGER.md:32 |
-| ui-modernisation | docs/roadmap/LEDGER.md:115 |
+| ui-modernisation | docs/roadmap/LEDGER.md:114 |
 | whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:79 |
+| whiteboard | docs/roadmap/LEDGER.md:78 |
 | world-class | docs/roadmap/LEDGER.md:36 |
-| world-class | docs/roadmap/LEDGER.md:139 |
+| world-class | docs/roadmap/LEDGER.md:138 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2731 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2782 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2889 |

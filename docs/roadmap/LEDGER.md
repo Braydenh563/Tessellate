@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 2 | 0 | 0 | 0 | 2 |
-| all | 0 | 2 | 0 | 0 | 0 | 2 |
+| general | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 1 | 0 | 0 | 0 | 1 |
 
 ## graph
 
@@ -37,7 +37,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-173** `general` open, M: companionsmooth is red on about 40% of CI runs: the riding companion lags its card a frame on wheel and flick. From CI 3b1a0af28 to e577154ba, hub probe 2026-12-07. Evidence: UI sweeps slice 3: companionsmooth offShare 0.09 to 0.12 against the 0.1 line in the wheel and flick phases (the companion one frame behind its card), red on 5 of 7 PR heads since 3b1a0af28. Probe (claude/hub-probe-cs-*-1207, 4 runs each of slice 3): head 2 red, 21328e8dd+65807ab68 reverted 2 red, b91fc21c8 reverted 1 red, so neither suspect is the cause. Never seen on local Chromium 158 (CI is 159), even under load; a local trace shows no compositing failure on the ride's ScrollTimeline animation. Next: a CI trace of the ride (compositeFailed bits) on Chrome 159.
-- [ ] **L-general-174** `general` open, M: deskcpu's strict expected failure flips: the desk companion's moving cost now sits on the 3% line. From CI 72974cee6 UI flows sweeps-c, hub 2026-12-07. Evidence: deskcpu's moving cost fell from 27 to 40% (3b1a0af28 and older) to 3.8 to 4.05% (32664badc to e577154ba) and read 2.5% on 72974cee6, so the strict xfail citing BACKLOG L744 passed unexpectedly. Locally 2.88 then 4.25 on two runs: the cost now sits on the 3% line and the mark flips on noise. Measured 3 s of moves: main-thread tasks 0.53 s per 10 s against 0.106 s on a blank page; HitTest 41 to 54 ms, script 27 to 31 ms, event dispatch 27 to 35 ms; SVG pointer-events off changed nothing. The fix is L744 itself, met with margin (then the mark comes off), which the owner keeps in BACKLOG; until then the sweep is red whenever a run reads under 3%.
 
 ## Owner calls
 
