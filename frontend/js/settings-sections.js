@@ -156,13 +156,16 @@
     }
   }
 
-  function wireSettingsFolds() {
+  function restoreSettingsFolds() {
     const state = settingsFoldState();
-    const root = document.getElementById("settings-modal");
-    for (const fold of root.querySelectorAll("details.settings-fold[data-fold-key]")) {
+    for (const fold of document.querySelectorAll("#settings-modal details.settings-fold[data-fold-key]")) {
       const key = fold.dataset.foldKey;
       if (typeof state[key] === "boolean") fold.open = state[key];
     }
+  }
+
+  function wireSettingsFolds() {
+    const root = document.getElementById("settings-modal");
     //: **Two delegated listeners on the dialog, not 19 on the folds** (L-ui-modernisation-206): a
     //: `toggle` does not bubble, so it is heard in the capture phase.
     root.addEventListener("toggle", (event) => {
@@ -221,10 +224,12 @@
     help.style.right = "auto";
   }
 
+  const foldHelpsSeen = new WeakSet();
+  let foldHelpObserver = null;
   function wireFoldHelps() {
-    const wraps = document.querySelectorAll("#settings-modal .fold-help-wrap");
+    const wraps = [...document.querySelectorAll("#settings-modal .fold-help-wrap")].filter((wrap) => !foldHelpsSeen.has(wrap));
     if (!wraps.length || typeof ResizeObserver !== "function") return;
-    const observer = new ResizeObserver((entries) => {
+    const observer = (foldHelpObserver ??= new ResizeObserver((entries) => {
       const seen = new Set();
       for (const entry of entries) {
         const wrap = entry.target.closest(".fold-help-wrap");
@@ -233,8 +238,9 @@
           placeFoldHelp(wrap);
         }
       }
-    });
+    }));
     for (const wrap of wraps) {
+      foldHelpsSeen.add(wrap);
       observer.observe(wrap);
       const summary = wrap.querySelector(":scope > details > summary");
       if (summary) observer.observe(summary);
@@ -243,7 +249,8 @@
 
   //: The folds are in Settings' lazy body (settings-body.js), not in the page at
   //: boot: run when it is built, or the '?' is never placed and no fold remembers.
-  onSurface("settings", wireFoldHelps);
+  onSettingsPanes(wireFoldHelps);
+  onSettingsPanes(restoreSettingsFolds);
   onSurface("settings", wireSettingsFolds);
 
   // Settings, Background tasks, Background jobs: every kind in one column,

@@ -360,7 +360,7 @@ function syncNotifBlocked() {
 
 //: Both lines are built lazily, so each surface syncs when it is built; the Reminders
 //: one stayed hidden until the next poll before (L914).
-onSurface("settings", syncNotifBlocked);
+onSurface("settings-general", syncNotifBlocked);
 onSurface("reminders", syncNotifBlocked);
 
 function askNotificationPermission() {

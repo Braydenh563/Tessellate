@@ -557,7 +557,7 @@
     LAG_RAF.on = prefs.get("lagSampler", "on") !== "off";
     lagRafInstall();
     lagErrorsStart();
-    onSurface("settings", lagWireSettings);
+    onSurface("settings-logs", lagWireSettings);
     for (const type of ["pointerdown", "keydown"]) {
       document.addEventListener(type, (e) => { LAG.lastInput = `${type} ${lagTarget(e.target)}`; LAG.lastInputAt = Date.now(); }, { capture: true, passive: true });
     }

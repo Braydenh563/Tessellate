@@ -340,6 +340,7 @@
     // reason to come back here.
     ["settings-models", loadSamplingSettings],
     ["settings-about", loadChangelog],
+    ["settings-about", () => window.drawAboutEmblem?.()],
   ];
   openSettingsModal.refresh = () => {
     for (const [pane, run] of OPEN_REFRESH) onSurface(pane, run);

@@ -301,6 +301,12 @@ function onSurface(name, run) {
   else run();
 }
 
+//: Runs `run` as each Settings pane is built. Settings is one surface per pane (L675), so a hook on "settings"
+//: alone ran before any pane existed: About's logo, the Logs buttons and the remembered folds (2026-12-07).
+function onSettingsPanes(run) {
+  onSurface("settings", () => { for (const [name, entry] of SURFACES) if (entry.parent === "settings") onSurface(name, run); });
+}
+
 //: The motion sheet is linked at the end of the body (L-general-60), after
 //: theme-boot.js first ran `MOTION.apply`, so its media is set again here
 //: (the guard: unit tests run this file without theme-boot.js).

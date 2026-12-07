@@ -209,11 +209,13 @@ const EMBLEM_SLOTS = [
   ["about-emblem", 96, true],
 ];
 
-//: The About page's emblem is in Settings' body: drawn when the body is built (INBOX 1501).
-onSurface("settings", () => {
+//: The About page's emblem is in its own pane (L675), built on first open and parked on close, which
+//: releases its art: drawn at each open of About (`OPEN_REFRESH`) when the holder has none. On the
+//: "settings" surface it ran before the pane existed, so About showed no logo (the owner, 2026-12-07).
+function drawAboutEmblem() {
   const holder = document.getElementById("about-emblem");
-  if (holder) renderEmblemWhenShown(holder, 96, true);
-});
+  if (holder && !holder.querySelector(".emblem-art")) renderEmblemWhenShown(holder, 96, true);
+}
 
 function renderBrandLogo() {
   //: Until the page has loaded the calls become one, after it: drawing needs

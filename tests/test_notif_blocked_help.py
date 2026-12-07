@@ -29,7 +29,7 @@ INDEX = (JS_DIR.parent / "index.html").read_text(encoding="utf-8")
 
 
 def test_the_line_is_synced_when_the_reminders_tab_and_settings_are_built():
-    assert 'onSurface("settings", syncNotifBlocked);' in STATUS
+    assert 'onSurface("settings-general", syncNotifBlocked);' in STATUS
     assert 'onSurface("reminders", syncNotifBlocked);' in STATUS
 
 
