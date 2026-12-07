@@ -9,7 +9,7 @@
 // Three scrolls, each with the main thread kept busy 12ms a frame (a heavy
 // page): 8 to 16px wheel steps every frame, a programmatic smooth scroll
 // (`scrollTo({behavior: "smooth"})`), and a long fast wheel flick.
-// Env: TAB (notes), CARD (#entry-list > li, the note cards; the sidebar category rows are li too), BUSY (12, ms a frame), OUT (json).
+// Env: SMOOTH_TRACE=1 (a Chrome trace beside the log, and a summary of compositeFailed bits and main-thread scrolls, L-general-173), THROTTLE (CDP CPU rate, 4 to 6 reproduces a slow runner), SMOOTH_ARGS (extra Chromium flags, space separated), TAB (notes), CARD (#entry-list > li, the note cards; the sidebar category rows are li too), BUSY (12, ms a frame), OUT (json).
 // Exits 1 when more than a tenth of a phase's frames have the gap off its
 // usual value by more than 1px. Measured: riding the scroll (a
 // ScrollTimeline), 2 to 6% off, each a single frame at a gesture's start
@@ -23,7 +23,7 @@ const { boot } = require('./lib.js');
 const OUT = process.env.OUT || `${process.env.SWEEP_LOGS || os.tmpdir()}/companion-smooth.json`;
 const BUSY = Number(process.env.BUSY || 12);
 (async () => {
-  const { browser, page } = await boot({ daytime: true, viewport: { width: 1440, height: 900 } });
+  const { browser, page } = await boot({ daytime: true, viewport: { width: 1440, height: 900 }, ...(process.env.SMOOTH_ARGS ? { args: process.env.SMOOTH_ARGS.split(' ') } : {}) });
   const decoder = await page.context().newPage();
   await decoder.setContent('<canvas id="c"></canvas>');
   const have = await page.evaluate(async () => (await apiJson('/entries?limit=50')).length || 0).catch(() => -1);
@@ -54,6 +54,9 @@ const BUSY = Number(process.env.BUSY || 12);
     watch.observe(list, { childList: true, subtree: true });
     function finish() { watch.disconnect(); clearTimeout(quiet); clearTimeout(cap); done(); }
   }), process.env.CARD || '#entry-list li[data-id]');
+  //: Started before the companion is placed, so the trace holds the ride's own animations being made (their compositeFailed bits).
+  const TRACE = process.env.SMOOTH_TRACE ? OUT.replace(/\.json$/, '-trace.json') : '';
+  if (TRACE) await browser.startTracing(page, { path: TRACE, categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'cc', 'blink.animations'] });
   const setup = await page.evaluate((sel) => {
     const card = [...document.querySelectorAll(sel)].find((el) => { const r = el.getBoundingClientRect(); return r.width > 200 && r.top > 300 && r.top < 560; });
     if (!card) return { error: 'no card' };
@@ -101,6 +104,7 @@ const BUSY = Number(process.env.BUSY || 12);
     };
     requestAnimationFrame(tick);
   });
+  if (process.env.THROTTLE) await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.THROTTLE) });
   await cdp.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
   await page.waitForTimeout(400);
   await page.mouse.move(700, 600);
@@ -131,6 +135,16 @@ const BUSY = Number(process.env.BUSY || 12);
   await mark('flick');
   await page.evaluate(() => { window.__busy = false; });
   const trace = await page.evaluate(() => window.__smoothTrace || []);
+  if (TRACE) {
+    await browser.stopTracing();
+    //: What the compositor said about the ride: every nonzero compositeFailed bit on an animation event, scroll
+    //: events the main thread handled, and frames it dropped.
+    const ev = JSON.parse(fs.readFileSync(TRACE, 'utf8')).traceEvents || [];
+    const count = (f) => ev.filter(f).length;
+    const reasons = {};
+    for (const e of ev) { const a = e.args?.data || e.args || {}; const c = a.compositeFailed ?? a.compositeFailedReasons ?? a.failureReasons; if (c) reasons[JSON.stringify(c)] = (reasons[JSON.stringify(c)] || 0) + 1; }
+    console.log('trace', JSON.stringify({ events: ev.length, compositeFailed: reasons, animations: count((e) => e.name === 'Animation' && e.ph === 'b'), scrollEvents: count((e) => /scroll/i.test(e.name || '')), dropped: count((e) => /Dropped|Missed/.test(e.name || '')), file: TRACE }));
+  }
   // Decode each frame and find the card's top edge and the companion's
   // bottom edge: the first and last rows with a run of their colour.
   const out = [];
