@@ -30,6 +30,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const http = require('http');
+const { frame, readTokens } = require('./shotframe.js');
+let TOKENS = null;
 
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8861';
@@ -56,9 +58,11 @@ const SHOTS = [
   { file: 'reminders', tab: 'reminders' },
   { file: 'documents', tab: 'library', sub: 'documents' },
   { file: 'focus', tab: 'library', sub: 'focus' },
-  { file: 'ocr', tab: 'library', sub: 'ocr' },
   { file: 'whiteboard', tab: 'library', sub: 'board', board: 'Harbor launch board' },
   { file: 'map', tab: 'library', sub: 'board', board: 'Portugal trip' },
+  { file: 'chat-empty', tab: 'chat', sub: 'chat-empty' },
+  { file: 'ocr', tab: 'library', sub: 'ocr' },
+  { file: 'reader', tab: 'library', sub: 'reader' },
   { file: 'palette', tab: 'notes', sub: 'palette' },
   { file: 'features', tab: 'dashboard', sub: 'features' },
   { file: 'settings', tab: 'dashboard', sub: 'appearance' },
@@ -147,6 +151,9 @@ const audit = (page) => page.evaluate(() => {
 const tidy = (page) => page.evaluate(() => {
   for (const el of document.querySelectorAll('.ai-status-wrap')) el.style.visibility = 'hidden';
   document.getElementById('agent-monitor')?.classList.add('hidden');
+  //: Count bubbles are news, not the feature a shot is of: the Tidy "37"
+  //: and the bell's unread count read as noise in a picture.
+  for (const el of document.querySelectorAll('.tab-badge, #notif-btn > :not(.ph-bell)')) el.style.display = 'none';
   document.getElementById('toast-box')?.replaceChildren();
 });
 
@@ -156,7 +163,7 @@ async function context(browser, opts = {}) {
   //: dashboard's greeting at 5 in the morning. A person in another time
   //: zone, not a faked clock.
   const ctx = await browser.newContext({
-    viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(process.env.SCALE || 1),
+    viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(process.env.SCALE || 2),
     timezoneId: process.env.TZ_ID || 'Asia/Singapore', ...opts,
   });
   await ctx.addInitScript((graph) => {
@@ -178,9 +185,22 @@ async function context(browser, opts = {}) {
   return ctx;
 }
 
+//: Leaves an open document or board for the Library's own gallery: opening
+//: the tab reopens whatever was open last, and its sub-tabs are not there.
+async function libraryHome(page) {
+  await page.evaluate(() => {
+    for (const id of ['ocr-close', 'wb-back-to-boards', 'doc-back']) {
+      const b = document.getElementById(id);
+      if (b && b.getBoundingClientRect().width > 0) b.click();
+    }
+  });
+  await page.waitForTimeout(800);
+}
+
 async function openBoard(page, name) {
   //: The way a person opens one: Boards & maps, then the card.
-  await page.click('[data-target="library-view-whiteboard"]').catch(() => {});
+  await libraryHome(page);
+  await page.click('#library-subtabs button[data-target="library-view-whiteboard"]').catch(() => {});
   await page.waitForTimeout(1200);
   await page.locator('.library-board-card', { hasText: name }).first().click({ timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(3500);
@@ -230,7 +250,8 @@ async function stage(page, shot) {
       await page.waitForTimeout(7000);
       break;
     case 'activity':
-      await page.click('[data-target="library-view-documents"]').catch(() => {});
+      await libraryHome(page);
+      await page.click('#library-subtabs button[data-target="library-view-documents"]').catch(() => {});
       await page.waitForTimeout(1200);
       await page.click('.library-chip[data-kind="activity"]').catch(() => {});
       await page.waitForTimeout(2000);
@@ -308,6 +329,43 @@ async function stage(page, shot) {
       await page.waitForTimeout(1500);
       break;
     }
+    case 'chat-empty':
+      //: No model connected (the seed's default backend is not running): a new
+      //: chat, empty, with the starters and the saved chats beside it.
+      await page.click('#chat-new').catch(() => {});
+      await page.waitForTimeout(1500);
+      break;
+    case 'reader': {
+      //: A three-page PDF drawn here and read the way the OCR shot reads its
+      //: image: the page images in the rail, page one's regions outlined.
+      await libraryHome(page);
+      const scan = await (await page.context().browser().newContext()).newPage();
+      await scan.setContent(`<!doctype html><meta charset="utf-8"><style>div{page-break-after:always;font:44px Georgia;line-height:1.7;padding:90px;color:#1b1b1b}b{font-size:56px}</style>
+        <div><b>Harbor launch, kickoff notes</b><br>Ship the offline banner by Friday.<br>Priya reviews the import report.<br>Book the demo room for 3 pm.</div>
+        <div><b>Decisions</b><br>Price the beta at nine dollars.<br>Email the pilot users on Monday.<br>Keep the sign-up to four fields.</div>
+        <div><b>Actions</b><br>Rewrite the store listing first line.<br>Cut the onboarding to two screens.<br>Send the launch email at nine.</div>`);
+      const pdf = (await scan.pdf({ format: 'A4' })).toString('base64');
+      await scan.context().close();
+      const media = await page.evaluate(async (b64) => {
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const fd = new FormData();
+        fd.append('file', new File([bytes], 'harbor-kickoff-scan.pdf', { type: 'application/pdf' }));
+        fd.append('direct', 'true');
+        const r = await fetch('/media/upload', { method: 'POST', body: fd, headers: { 'X-Auth-Token': authToken(), 'X-Workspace-ID': activeSpaceId() } });
+        return r.json();
+      }, pdf);
+      await page.evaluate(async (m) => {
+        const row = await apiJson(`/media/meta/${encodeURIComponent(m.url.split('/').pop())}`);
+        openOcrWorkspace({ ...row, _isImage: true }, [{ ...row, _isImage: true }]);
+      }, media);
+      await page.waitForTimeout(3000);
+      await page.evaluate(() => document.getElementById('ocr-read-page').click());
+      await page.waitForFunction(() => !document.getElementById('ocr-read-page').disabled
+        && document.querySelectorAll('#ocr-region-list > li').length >= 1, null, { timeout: 40000 });
+      await page.getByRole('button', { name: "Don't check" }).click({ timeout: 2000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      break;
+    }
     case 'palette':
       //: The Notes sidebar fills after the tab opens; shot before it did, the
       //: palette sat over an empty Categories column (2026-11-21).
@@ -351,7 +409,7 @@ async function unstage(page, shot) {
   if (shot.sub === 'focus') await page.evaluate(() => toggleDocFocus(false));
 }
 
-async function shoot(page, file, done, { keepFocus = false, clip } = {}) {
+async function shoot(page, file, done, { keepFocus = false, clip, kind = 'shot' } = {}) {
   await tidy(page);
   //: Nothing hovered, nothing focused: a focus ring in a picture reads as a
   //: fault. A typed-into box (the palette, the agent) keeps its focus,
@@ -359,10 +417,12 @@ async function shoot(page, file, done, { keepFocus = false, clip } = {}) {
   await page.mouse.move(1439, 899);
   if (!keepFocus) await page.evaluate(() => document.activeElement && document.activeElement.blur());
   await page.waitForTimeout(600);
+  await tidy(page);
   const p = `${OUT}/${file}.png`;
   const seen = await audit(page);
-  await page.screenshot({ path: p, ...(clip ? { clip } : {}) });
-  done.push({ file, bytes: fs.statSync(p).size, ...seen });
+  const buf = await page.screenshot({ ...(clip ? { clip } : {}) });
+  await frame(page.context().browser(), TOKENS, buf, p, kind);
+  done.push({ file, ...seen });
 }
 
 (async () => {
@@ -370,13 +430,15 @@ async function shoot(page, file, done, { keepFocus = false, clip } = {}) {
   const done = [];
   const ctx = await context(browser);
   const page = await ctx.newPage();
-  page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+  page.on('pageerror', (e) => console.log('PAGEERROR', e.message, String(e.stack || '').split('\n').slice(1, 5).join(' | ')));
   await signIn(page);
   //: The theme through the app, the call the Appearance panel's own button
   //: makes: the stored server-side preference wins over localStorage.
   await page.evaluate(() => applyThemeChoice('dark', true));
   await page.waitForTimeout(900);
   await tidy(page);
+  TOKENS = await readTokens(page);
+  console.log('tokens', JSON.stringify(TOKENS));
 
   for (const shot of SHOTS.filter((s) => wanted(s.file))) {
     await stage(page, shot);
@@ -399,21 +461,21 @@ async function shoot(page, file, done, { keepFocus = false, clip } = {}) {
     const light = await page.screenshot({ type: 'png' });
     await page.evaluate(() => applyThemeChoice('dark', true));
     await page.waitForTimeout(900);
-    const join = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })).newPage();
-    await join.setContent('<body style="margin:0;background:#000"><canvas id="c" width="1440" height="900"></canvas></body>');
+    const join = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })).newPage();
+    await join.setContent('<body style="margin:0;background:#000"><canvas id="c" width="2880" height="1800" style="width:1440px;height:900px"></canvas></body>');
     await join.evaluate(async ({ a, b }) => {
       const load = (src) => new Promise((ok) => { const img = new Image(); img.onload = () => ok(img); img.src = src; });
       const [left, right] = await Promise.all([load(a), load(b)]);
       const c = document.getElementById('c').getContext('2d');
-      c.drawImage(left, 0, 0, 720, 900, 0, 0, 720, 900);
-      c.drawImage(right, 720, 0, 720, 900, 720, 0, 720, 900);
+      c.drawImage(left, 0, 0, 1440, 1800, 0, 0, 1440, 1800);
+      c.drawImage(right, 1440, 0, 1440, 1800, 1440, 0, 1440, 1800);
       //: A hairline where they meet, so the seam reads as intended.
       c.fillStyle = 'rgba(127,127,127,0.85)';
-      c.fillRect(719, 0, 2, 900);
+      c.fillRect(1438, 0, 4, 1800);
     }, { a: 'data:image/png;base64,' + light.toString('base64'), b: 'data:image/png;base64,' + dark.toString('base64') });
     const p = `${OUT}/theme-split.png`;
-    await join.screenshot({ path: p });
-    done.push({ file: 'theme-split', bytes: fs.statSync(p).size });
+    await frame(browser, TOKENS, await join.screenshot(), p, 'shot');
+    done.push({ file: 'theme-split' });
     await join.context().close();
   }
 
@@ -431,11 +493,25 @@ async function shoot(page, file, done, { keepFocus = false, clip } = {}) {
     });
     try {
       console.log('fake up', await waitForFake());
-      await page.evaluate(async ({ base, model }) => {
-        await api('/models/provider', { method: 'POST', body: JSON.stringify({ provider: 'openai', base_url: base }) });
-        await api('/models/chat-model', { method: 'POST', body: JSON.stringify({ name: model }) }).catch(() => null);
-        refreshModelStatus();
+      const set = await page.evaluate(async ({ base, model }) => {
+        const out = [];
+        const step = async (label, fn) => { try { const r = await fn(); out.push([label, r.status !== undefined ? r.status : 'ok']); } catch (e) { out.push([label, String(e.message || e)]); } };
+        await step('provider', () => api('/models/provider', { method: 'POST', body: JSON.stringify({ provider: 'openai', base_url: base }) }));
+        //: The app remembers a backend that failed a probe for a while (the
+        //: dead default answered nothing through the earlier shots), so the
+        //: switch is retried until it takes, as a person would press it again.
+        for (let i = 0; i < 25; i++) {
+          await new Promise((r) => setTimeout(r, 2000));
+          await step('chat-model', () => api('/models/chat-model', { method: 'POST', body: JSON.stringify({ name: model }) }));
+          if (out[out.length - 1][1] === 200) break;
+          out.length = 1;
+        }
+        await step('refresh', () => refreshModelStatus());
+        return out;
       }, { base: `http://127.0.0.1:${FAKE_PORT}/v1`, model: MODEL });
+      console.log('model set', JSON.stringify(set));
+      await page.waitForFunction(() => typeof modelStatus !== 'undefined' && modelStatus?.chat_model_installed === true, null, { timeout: 15000 })
+        .catch(() => console.log('NOTE: chat model not reported installed'));
       await page.waitForTimeout(1500);
       if (wanted('ask')) {
         await page.evaluate(() => switchTab('notes'));
@@ -513,7 +589,7 @@ async function shoot(page, file, done, { keepFocus = false, clip } = {}) {
     await tab.evaluate(() => applyThemeChoice('dark', true));
     await tab.evaluate(() => switchTab('notes'));
     await tab.waitForTimeout(3000);
-    await shoot(tab, 'phone', done);
+    await shoot(tab, 'phone', done, { kind: 'phone' });
     await phone.close();
   }
 
@@ -524,26 +600,29 @@ async function shoot(page, file, done, { keepFocus = false, clip } = {}) {
     const lab = await (await browser.newContext({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 2 })).newPage();
     await lab.goto(`${BASE}/tools/avatar-lab.html`, { waitUntil: 'domcontentloaded' });
     await lab.waitForTimeout(1500);
-    await lab.evaluate((mood) => {
+    await lab.evaluate(([mood, tk]) => {
       try { localStorage.setItem('atlas-look', 'masculine'); } catch (e) {}
+      document.documentElement.dataset.theme = 'light';
       const holder = document.createElement('div');
       holder.id = 'readme-atlas';
       Object.assign(holder.style, {
-        position: 'fixed', left: '0', top: '0', zIndex: '999', display: 'inline-block',
-        padding: '18px 26px', borderRadius: '32px',
-        background: 'radial-gradient(circle at 50% 40%, #33366e, #161730 72%)',
+        position: 'fixed', left: '0', top: '0', zIndex: '999',
+        width: '440px', height: '440px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '0',
+        //: The figure is drawn in ink: on the dark tile it vanishes, so its tile is the
+        //: accent token mixed up to white, the one light patch in the set.
+        background: `radial-gradient(circle at 50% 40%, color-mix(in oklab, ${tk.accent} 12%, white), color-mix(in oklab, ${tk.accent} 38%, white))`,
       });
-      holder.append(atlasDraw(260, mood, 'full'));
+      holder.append(atlasDraw(380, mood, 'full'));
       //: The shared drawing hosts (`svg` at the top of the body) stay: the
       //: eyes and gradients are drawn from them.
       for (const el of document.body.children) if (el.tagName.toLowerCase() !== 'svg') el.style.visibility = 'hidden';
       document.body.append(holder);
       for (const el of [document.documentElement, document.body]) { el.style.background = 'transparent'; el.style.backgroundImage = 'none'; }
-    }, process.env.ATLAS_MOOD || 'delighted');
+    }, [process.env.ATLAS_MOOD || 'delighted', TOKENS]);
     await lab.waitForTimeout(1500);
     const p = `${OUT}/atlas.png`;
-    await lab.locator('#readme-atlas').screenshot({ path: p, omitBackground: true });
-    done.push({ file: 'atlas', bytes: fs.statSync(p).size });
+    await frame(browser, TOKENS, await lab.locator('#readme-atlas').screenshot(), p, 'square');
+    done.push({ file: 'atlas' });
     await lab.context().close();
   }
 
