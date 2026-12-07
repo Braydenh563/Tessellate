@@ -76,6 +76,14 @@
     return `; companion: ${cls || "plain"}, tail ${tail?.dataset.atlTail || "none"}`;
   }
 
+  //: **A browser extension is not the app** (L-ui-modernisation-404): the owner's trace held an extension's
+  //: `handlePointerOver` (30 to 50 ms a hover) and an ad blocker's `run` (52 to 68 ms a click) inside rows the
+  //: log called the app's own time. A script from an extension's origin is named as one.
+  const LAG_EXT = /^(?:chrome|moz|safari-web)-extension:\/\//;
+  function lagIsExtension(url) {
+    return LAG_EXT.test(String(url || ""));
+  }
+
   function lagFile(url) {
     return String(url || "").split("?")[0].split("/").pop() || "inline";
   }
@@ -87,6 +95,7 @@
       .sort((a, b) => b.duration - a.duration)
       .slice(0, 3)
       .map((s) => {
+        if (lagIsExtension(s.sourceURL)) return `a browser extension ${Math.round(s.duration)}ms`;
         const name = s.sourceFunctionName || s.invoker || s.invokerType || "?";
         const layout = s.forcedStyleAndLayoutDuration >= 20 ? ` (forced layout ${Math.round(s.forcedStyleAndLayoutDuration)}ms)` : "";
         //: The sampler's own wrapper runs every animation callback, so LoAF names this file for
@@ -174,7 +183,7 @@
     event.t = now;
     if (cause) {
       //: An input's split (L264).
-      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}${event.run_ms >= 0 ? ` (wait/run/paint ${event.wait_ms}/${event.run_ms}/${event.paint_ms}ms)` : ""}`]);
+      recordBrowserLog("WARN", [`Lag: ${kind} ${event.ms}ms on ${event.view}: ${event.cause}${event.run_ms >= 0 ? ` (wait/run/after the handlers ${event.wait_ms}/${event.run_ms}/${event.after_ms}ms)` : ""}`]);
       LAG.byCause.set(`${kind}|${cause}`, event);
       if (LAG.byCause.size > 40) LAG.byCause.delete(LAG.byCause.keys().next().value);
     } else {
@@ -229,13 +238,26 @@
   //: Hover events on an element the page has already replaced are the frame row's own delay seen again
   //: (13 of 46 rows in one walk, audit 2026-12-06 perf #11), so they are not logged twice.
   const LAG_HOVER = new Set(["pointerout", "pointerleave", "pointerover", "pointerenter", "mouseout", "mouseover"]);
+  //: Extension scripts in the long frames that overlap the span after an input's handlers.
+  function lagInputExtension(from, to) {
+    let ms = 0;
+    for (const f of performance.getEntriesByType?.("long-animation-frame") || []) {
+      if (f.startTime > to || f.startTime + f.duration < from) continue;
+      for (const s of f.scripts || []) if (lagIsExtension(s.sourceURL)) ms += s.duration;
+    }
+    return ms >= 1 ? `a browser extension ran ${Math.round(ms)}ms of it` : "";
+  }
+
   function lagInput(e) {
     if (e.duration < LAG_INPUT_MS) return;
     if (LAG_HOVER.has(e.name) && lagTarget(e.target) === "an element that has gone") return;
-    lagNote("input", e.duration, `${e.name || "input"} on ${lagTarget(e.target)}`, {
+    const end = e.startTime + e.duration;
+    const ext = lagInputExtension(e.processingEnd, end);
+    lagNote("input", e.duration, `${e.name || "input"} on ${lagTarget(e.target)}${ext ? `; ${ext}` : ""}`, {
       wait_ms: Math.round(e.processingStart - e.startTime),
       run_ms: Math.round(e.processingEnd - e.processingStart),
-      paint_ms: Math.round(e.startTime + e.duration - e.processingEnd),
+      //: Not paint: extension scripts, garbage collection and other tasks land here too.
+      after_ms: Math.round(end - e.processingEnd),
     });
   }
 
