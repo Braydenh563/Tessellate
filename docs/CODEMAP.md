@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9607, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3969, tests 28004, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9607, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3969, tests 28005, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9607)
 
@@ -12024,14 +12024,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbFocusMenuFirst` | frontend/js/whiteboard-menus.js:5 |
-| `wbInitMenus` | frontend/js/whiteboard-menus.js:786 |
+| `wbInitMenus` | frontend/js/whiteboard-menus.js:787 |
 | `wbInitMenusPart1` | frontend/js/whiteboard-menus.js:17 |
 | `wbInitMenusPart2` | frontend/js/whiteboard-menus.js:163 |
 | `wbInitMenusPart3` | frontend/js/whiteboard-menus.js:298 |
-| `wbInitMenusPart4` | frontend/js/whiteboard-menus.js:447 |
-| `wbInitMenusPart5` | frontend/js/whiteboard-menus.js:769 |
-| `wbMenusKeydownPart1` | frontend/js/whiteboard-menus.js:487 |
-| `wbMenusKeydownPart2` | frontend/js/whiteboard-menus.js:637 |
+| `wbInitMenusPart4` | frontend/js/whiteboard-menus.js:448 |
+| `wbInitMenusPart5` | frontend/js/whiteboard-menus.js:770 |
+| `wbMenusKeydownPart1` | frontend/js/whiteboard-menus.js:488 |
+| `wbMenusKeydownPart2` | frontend/js/whiteboard-menus.js:638 |
 | `wbOpenMenuByArrow` | frontend/js/whiteboard-menus.js:8 |
 
 ### frontend/js/whiteboard-navigator.js (15)
@@ -12117,13 +12117,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbInitPan` | frontend/js/whiteboard-pan.js:751 |
+| `wbInitPan` | frontend/js/whiteboard-pan.js:755 |
 | `wbInitPanPart1` | frontend/js/whiteboard-pan.js:4 |
 | `wbInitPanPart2` | frontend/js/whiteboard-pan.js:147 |
 | `wbInitPanPart5` | frontend/js/whiteboard-pan.js:295 |
 | `wbInitPanPart6` | frontend/js/whiteboard-pan.js:437 |
 | `wbInitPanPart7` | frontend/js/whiteboard-pan.js:560 |
-| `wbInitPanPart8` | frontend/js/whiteboard-pan.js:698 |
+| `wbInitPanPart8` | frontend/js/whiteboard-pan.js:702 |
 
 ### frontend/js/whiteboard-pdf.js (11)
 
@@ -34630,7 +34630,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28004)
+## Tests (28005)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38229,7 +38229,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 335 |
+| tests/test_ui_recipes.py | 336 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
