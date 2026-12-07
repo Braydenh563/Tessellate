@@ -7,9 +7,10 @@ skills/chat-history handlers live in their own modules alongside it.
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai.tools import windows
 from tessellate.core import cjk
 from tessellate.entry import manager
 
@@ -36,10 +37,21 @@ def _list_documents(session: Session, args: dict) -> dict:
     filters = []
     if term:
         like = f"%{like_escape(term)}%"
-        filters.append(
-            Document.title.ilike(like, escape=LIKE_ESCAPE)
-            | Document.content.ilike(like, escape=LIKE_ESCAPE)
-        )
+        phrase = Document.title.ilike(like, escape=LIKE_ESCAPE) | Document.content.ilike(like, escape=LIKE_ESCAPE)
+        #: Or every word, anywhere, in any order ("signup flow" finds "flow for sign up"): per-word, as search_files reads a query.
+        words = [w for w in term.split() if len(w) > 1]
+        each = [Document.title.ilike(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) | Document.content.ilike(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in words]
+        filters.append(phrase | and_(*each) if len(each) > 1 else phrase)
+    since, until, kind = args.get("since"), args.get("until"), str(args.get("kind") or "").strip()
+    if since or until or kind:
+        #: The kind (diagram, code, deck, document) and the made-or-edited window are read once, by `everything`, so this list and list_everything cannot disagree.
+        from tessellate.ai.tools import everything
+
+        wanted = {everything.kind_of(kind)} - {""} or {"document", "diagram", "code", "deck"}
+        if not wanted <= {"document", "diagram", "code", "deck"}:
+            raise ToolError("kind is document, diagram, code or deck; list_everything lists the other kinds.")
+        ids = {i.id for i in everything.gather(session, wanted, since, until) if windows.inside([i.made, i.edited], since, until) or not (since or until)}
+        filters.append(Document.id.in_(ids))
     total = session.scalar(select(func.count(Document.id)).where(*filters)) or 0
     rows = list(
         session.scalars(
@@ -84,7 +96,7 @@ def _list_documents(session: Session, args: dict) -> dict:
         "how_to_read_more": (
             "Previews only. Call get_document with an id to read one in full."
         ),
-        "label": f"ph:books Listed documents{f' matching “{_clip(term, 30)}”' if term else ''}",
+        "label": f"ph:books Listed documents{f' matching “{_clip(term, 30)}”' if term else ''}{f' ({windows.said(since, until)})' if since or until else ''}",
     }
 
 

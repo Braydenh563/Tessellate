@@ -8,7 +8,8 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _readable, _require_note, _since_clause, _since_days, _since_said, _span_not_category, _visible
+from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _since_said, _span_not_category, _visible
+from tessellate.ai.tools import windows
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func, or_, select
 from tessellate.core import deps, mcp_scope
@@ -523,7 +524,7 @@ def _scope_filters(args: dict) -> list:
     into a query the database was always going to be better at.
     """
     filters: list = []
-    clause = _since_clause(args.get("since"))
+    clause = windows.clause(args.get("since"), args.get("until"), WRITTEN_OR_EDITED)
     if clause is not None:
         filters.append(clause)
     if args.get("untagged"):
@@ -546,6 +547,8 @@ def _scope_label(args: dict) -> str:
         parts.append(f"in {category}")
     if _since_days(args.get("since")) is not None:
         parts.append(_since_said(args.get("since")))
+    if str(args.get("until") or "").strip():
+        parts.append(f"until {args['until']}")
     return " ".join(parts)
 
 
@@ -577,7 +580,8 @@ def _list_notes(session: Session, args: dict) -> dict:
     also_by_id = memberships.also_in_bulk(session, rows)
     notes = [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows]
     span = span_facts(session, base, tag, args.get("since"), list(zip(notes, rows)), total)
-    described = describe_filters(category, tag, span.get("span", ""))
+    until = str(args.get("until") or "").strip()
+    described = describe_filters(category, tag, " ".join(filter(None, [span.get("span", ""), f"until {until}" if until else ""])))
     result = {
         "notes": notes,
         #: The category filtered on, after a span in it moved to `since`: the
@@ -730,6 +734,8 @@ def _list_categories(session: Session, args: dict) -> dict:
     return {
         "categories": categories,
         "total_notes": sum(c["notes"] for c in categories),
+        #: Said as the answer to "how many categories", so a model counts nothing itself.
+        "summary": f"{len(categories)} categor{'y' if len(categories) == 1 else 'ies'}",
         "label": "ph:folders Listed your categories",
     }
 

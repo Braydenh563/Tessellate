@@ -18,6 +18,7 @@ from tessellate.ai.tools.categories import _create_category, _delete_category, _
 from tessellate.ai.tools.documents import _create_document, _delete_document, EDIT_DOCUMENT_SPEC, _get_document, _list_documents
 from tessellate.ai.tools.archiving import ARCHIVE_SPEC
 from tessellate.ai.tools.looking_back import LOOKBACK_SPECS
+from tessellate.ai.tools.everything_specs import EVERYTHING_SPECS
 from tessellate.ai.tools.moving import _move_notes
 from tessellate.ai.tools.files import _read_file, _search_files
 from tessellate.core import deps
@@ -349,6 +350,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "string",
                         "description": "A window: 'this week', 'since Friday', or a number of days",
                     },
+                    "until": {"type": "string", "description": "To this date, inclusive: 2026-11-17"},
                     "limit": {
                         "type": "integer",
                         "description": f"Notes per page (1-{MAX_LIST_LIMIT}, "
@@ -384,6 +386,7 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "string",
                         "description": "A window: 'this week', 'since Friday', or a number of days",
                     },
+                    "until": {"type": "string", "description": "To this date, inclusive: 2026-11-17"},
                     "query": {
                         "type": "string",
                         "description": "Only notes matching these words",
@@ -414,6 +417,9 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "string",
                         "description": "Only documents containing this text",
                     },
+                    "since": {"type": "string", "description": "Made or edited from this date, inclusive"},
+                    "until": {"type": "string", "description": "To this date, inclusive: 2026-11-17"},
+                    "kind": {"type": "string", "enum": ["document", "diagram", "code", "deck"], "description": "Only this kind"},
                     "limit": {"type": "integer", "description": "Per page"},
                     "offset": {"type": "integer", "description": "Skip this many"},
                 },
@@ -431,6 +437,9 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "string",
                         "description": "Words to look for in the name, caption or extracted text",
                     },
+                    "kind": {"type": "string", "enum": ["image", "audio", "file"], "description": "Only this kind"},
+                    "since": {"type": "string", "description": "Added from this date, inclusive"},
+                    "until": {"type": "string", "description": "To this date, inclusive: 2026-11-17"},
                     "limit": {"type": "integer", "description": "How many at most"},
                 },
             },
@@ -1136,6 +1145,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ARCHIVE_SPEC,
         *LOOKBACK_SPECS,
+        *EVERYTHING_SPECS,
         ToolSpec(
             "link_notes",
             "Connect a note to one or more related notes.",

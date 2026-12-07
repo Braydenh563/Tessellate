@@ -349,6 +349,14 @@ def _search_whiteboard(session: Session, args: dict) -> dict:
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
 
     matches = []
+    #: The boards themselves first: a name ("Harbor" finds "Harbor roadmap") and what a board is
+    #: ("board", "map") match as a card's words do, so "which boards do I have" is a search too.
+    from tessellate.ai.tools.everything import board_items
+
+    kind_words = {"board": "board whiteboard canvas", "map": "map mind map mindmap"}
+    for board in board_items(session):
+        if hit(f"{board.title} {kind_words.get(board.kind, board.kind)} {board.kind}s"):
+            matches.append({"board_id": board.id, "board_title": board.title, "board_kind": board.kind, "cards": board.extra.get("cards", 0), "match": "the board itself"})
     node_rows = list(session.scalars(select(WhiteboardNode)))
     entry_ids = [n.entry_id for n in node_rows]
     entries = {e.id: e for e in session.scalars(select(Entry).where(Entry.id.in_(entry_ids)))} if entry_ids else {}
@@ -364,6 +372,7 @@ def _search_whiteboard(session: Session, args: dict) -> dict:
                 mark_outside()  # SEC-02
             matches.append({
                 "board_id": node.board_id,
+                "board_title": _board_title(session, node.board_id),
                 "card_id": node.id,
                 "note_id": node.entry_id,
                 "preview": _clip(strip_properties(entry.content).lstrip(), PREVIEW_CHARS),
@@ -378,6 +387,7 @@ def _search_whiteboard(session: Session, args: dict) -> dict:
         if hit(text):
             matches.append({
                 "board_id": obj.board_id,
+                "board_title": _board_title(session, obj.board_id),
                 "object_id": obj.id,
                 "text": _clip(text, PREVIEW_CHARS),
             })
