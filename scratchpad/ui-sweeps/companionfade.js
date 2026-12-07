@@ -44,6 +44,9 @@ const { boot, setBuddy } = require("./lib.js");
     nameMarkBuddyMoveTo(buddy, { kind: "bar", pose: "stand", legs: "", x, y: bottom.top - NMB_FEET + 1, edge: { el: document.getElementById("status-bar"), type: "top", kind: "bar", y: bottom.top } });
     const samples = [];
     let ghosts = 0;
+    //: This move's copy, not any copy: parked on a status-bar control, the companion steps off it within the window
+    //: (moveWhy "covering a control", CI 3b1a0af28), and that second move's copy is rightly still fading.
+    const mine = document.querySelector(".nmb-ghost");
     const t0 = performance.now();
     await new Promise((done) => {
       const step = () => {
@@ -57,11 +60,11 @@ const { boot, setBuddy } = require("./lib.js");
       };
       requestAnimationFrame(step);
     });
-    return { from: from.map(Math.round), to: [nmb.x, nmb.y].map(Math.round), ghosts, left: !!document.querySelector(".nmb-ghost"), min: Math.min(...samples.map((s) => s.presence)), samples: samples.filter((_, i) => i % 4 === 0) };
+    return { from: from.map(Math.round), to: [nmb.x, nmb.y].map(Math.round), ghosts, own: !!mine, left: !!mine?.isConnected, min: Math.min(...samples.map((s) => s.presence)), samples: samples.filter((_, i) => i % 4 === 0) };
   });
   console.log(`moved ${r.from} -> ${r.to}; frames with a copy ${r.ghosts}; copy left after ${r.left}; lowest presence ${r.min.toFixed(2)}`);
   console.log(r.samples.map((s) => `${s.t}ms a=${s.a.toFixed(2)} b=${s.b.toFixed(2)}`).join("\n"));
-  const bad = r.min < 0.75 || !r.ghosts || r.left;
+  const bad = r.min < 0.75 || !r.ghosts || !r.own || r.left;
   console.log(bad ? "FAIL" : "PASS");
   process.exitCode = bad ? 1 : 0;
   await browser.close();
