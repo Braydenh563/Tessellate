@@ -153,18 +153,27 @@
   }
 
   //: The pointed-at note's arrowed links carry a drifting spark, source to
-  //: target, one lap in 2.4s; only while pointed at, so an idle map stays idle.
-  function gcDrawDrift(ctx, drift, k) {
+  //: target, one lap in 2.4s. **One lap per hover** (L-graph-54, the owner's lag log: gcRequestDraw
+  //: 41 to 58 calls/s on a 41-note map that looked settled): a pointer resting on a note is a still
+  //: map, so the spark shows the direction once and the frames stop. Says whether it is still going.
+  function gcDrawDrift(ctx, s, drift, k) {
     const now = performance.now();
+    if (s.driftFor !== s.hoveredId) {
+      s.driftFor = s.hoveredId;
+      s.driftAt = now;
+    }
+    const lap = (now - s.driftAt) / 2400;
+    if (lap >= 1) return false;
     for (const item of drift) {
       const c = item.bow || { x: (item.a.x + item.b.x) / 2, y: (item.a.y + item.b.y) / 2 };
-      const p = gcQuadAt(item.a, c, item.b, (now / 2400) % 1);
+      const p = gcQuadAt(item.a, c, item.b, lap);
       ctx.globalAlpha = 0.9;
       ctx.fillStyle = item.bucket.tint || GC.s.gcTokens[item.bucket.style.colour] || GC.s.gcTokens.muted;
       ctx.beginPath();
       ctx.arc(p.x, p.y, 2.4 / k, 0, Math.PI * 2);
       ctx.fill();
     }
+    return true;
   }
 
   function gcDrawEdgeHover(ctx, s, k, fadeStep, curved) {

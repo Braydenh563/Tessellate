@@ -538,7 +538,7 @@ function arcRise(links, fallback) {
 function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false, instant = false) {
   //: In the part of the map the overlays and open panels leave (INBOX 792,
   //: `gcFitInsets`), as the force layout's fit is.
-  const ins = typeof gcTab !== "undefined" && gcTab.svg === svg ? gcFitInsets(gcTab) : null;
+  const ins = typeof gcTab !== "undefined" && gcTab.svg === svg ? gcFitInsets(gcTab, true) : null;
   const offX = ins ? ins.left : 0;
   const offY = ins ? ins.top : 0;
   if (ins) {

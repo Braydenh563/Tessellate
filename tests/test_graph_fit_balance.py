@@ -49,6 +49,7 @@ SCRIPT = "\n".join(
         _const(GRAPH, "GRAPH_FIT_OVER_SHARE"),
         _function(GRAPH, "graphMinimapFinite"),
         _function(GRAPH, "graphFitFrame"),
+        _function(GRAPH, "graphFitClear"),
         _function(CANVAS, "gcBalanceFit"),
         _function(CANVAS, "gcStill"),
         """

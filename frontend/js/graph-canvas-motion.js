@@ -56,7 +56,9 @@
       bottom: (cMaxY - dMaxY) * t.k,
     };
     const box = { minX: dMinX, maxX: dMaxX, minY: dMinY, maxY: dMaxY };
-    const { k, x, y } = graphFitFrame(box, W, H, gcFitInsets(s), over);
+    const insets = gcFitInsets(s);
+    const shown = s.nodes.filter((n) => Number.isFinite(n.x) && GC.gcVisibleAtTime(n, s));
+    const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over), box, W, H, insets, over, shown, (n) => n.r || 6);
     if (!graphMinimapFinite(x, y, k)) return;
     //: Within a pixel and a percent is already balanced: no motion for nothing.
     if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
@@ -135,7 +137,12 @@
     }));
   }
 
-  function gcFitInsets(s = gcTab) {
+  //: **The minimap is a corner, not a column** (the owner, 2026-12-07: the fit sat right, 350 px
+  //: empty on the left against 45 on the right). Its box cost less as a left inset than a top one, so
+  //: the fit reserved it over the whole height: measured on 41 notes at 2000x1180, margins 707 / 358.
+  //: It comes back as `corner`, and `graphFitClear` keeps the dots out from under that rectangle only;
+  //: `band` (a tree's frame, which has no dots to test) still takes it as a side.
+  function gcFitInsets(s = gcTab, band = false) {
     const insets = { top: 0, right: 0, bottom: 0, left: 0 };
     if (s.size !== "full" || !s.canvas || !s.dims.w || !s.dims.h) return insets;
     const c = s.canvas.getBoundingClientRect();
@@ -147,6 +154,11 @@
       if (!el || el.hidden || !el.getClientRects().length) continue;
       const b = el.getBoundingClientRect();
       if (!b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
+      if (!band && selector === "#graph-minimap") {
+        const g = GC_FIT_GAP;
+        insets.corner = { left: b.left - c.left - g, right: b.right - c.left + g, top: b.top - c.top - g, bottom: b.bottom - c.top + g };
+        continue;
+      }
       const depth = {
         top: b.bottom - c.top,
         bottom: c.bottom - b.top,
