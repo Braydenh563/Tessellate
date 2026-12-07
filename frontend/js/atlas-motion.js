@@ -21,9 +21,12 @@
     }
     const cls = slow ? "atl-blinking-slow" : "atl-blinking";
     for (const el of roots) el.classList.add(cls);
-    setTimeout(() => {
+    const end = () => {
       for (const el of roots) el.classList.remove(cls);
-    }, slow ? 1460 : 360);
+      if (box.atlasBlinkEnd === end) box.atlasBlinkEnd = null;
+    };
+    box.atlasBlinkEnd = end;
+    setTimeout(end, slow ? 1460 : 360);
   }
   //: The ms until no transition moves the face's eyes and not its lids (a box round both moves the two alike), and a frame.
   atlasBlink.settling = (box) => {
@@ -566,6 +569,9 @@
         if (el.style.rotate !== rot) el.style.rotate = rot;
       }
       busy = Math.abs(off) > 0.05 || Math.abs(rig.lag.v) > 1;
+      //: The lids' layer is not turned by the lag, so a blink running when the spring starts would leave the lids off the
+      //: eyes (up to 7px, L-ui-modernisation-393): that blink ends where it is, the eyes open.
+      if (busy) rig.box.atlasBlinkEnd?.();
       if (atlasState.rigTrace) atlasState.rigTrace.push([now, rig.look, "head", +off.toFixed(2), +turn.toFixed(2), 0]);
     }
     return busy;

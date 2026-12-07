@@ -34,3 +34,12 @@ def test_lids_ease_transform_with_the_head():
 
 def test_hidden_lids_still_take_their_place_at_once():
     assert re.search(r"\.atl-layer-lids:not\(\.atl-blinking, \.atl-blinking-slow\)[^{]*\{ transition: none; \}", CSS)
+
+
+def test_head_lag_spring_ends_a_running_blink():
+    """The lag's rotate turns the head and hair layers only, never the lids' root: a blink already running when the
+    spring starts left the lids up to 7px off the eyes (L-ui-modernisation-393, 3 of 36 samples)."""
+    js = (Path(__file__).resolve().parents[1] / "frontend/js/atlas-motion.js").read_text(encoding="utf-8")
+    body = js.split("function atlasRigHead(", 1)[1].split("\n  }\n", 1)[0]
+    assert "if (busy) rig.box.atlasBlinkEnd?.();" in body
+    assert "box.atlasBlinkEnd = end;" in js
