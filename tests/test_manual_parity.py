@@ -939,3 +939,30 @@ def test_a_persona_voices_an_answer_with_no_model_in_the_guide_and_settings() ->
     assert "voice opens and closes each answer; the facts stay the same." in " ".join(html.split())
     assert {"wizard", "dramatic", "cheerful"} <= set(persona_answer.OPEN)
 
+
+def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_place() -> None:
+    """The owner, 2026-12-07 ("if the app has a tool for smth can it offer it to me or help walk me
+    through app processes"): Chat and the Agent answer an app how-to with the Guide's steps and a button
+    (`app_howto`). The Guide says so, the skills steps name where a skill runs, and every surface a
+    button can carry is one the page opens: a tab, a Settings section, a reveal key or a no-model skill."""
+    from tessellate.ai import app_howto, help_chat, skill_composer
+
+    guide = re.sub(r"[\"']\s*\n\s*[\"']", "", help_more_text() + help_chat_text())
+    assert "answers with the Guide\\'s steps and a button that opens or runs the tool, in Chat and the Agent" in guide
+    #: The run steps name the place the Guide's skills topic names.
+    assert "shown above the chat box" in guide and "above the chat box" in app_howto.RUN_STEPS[0]
+    html = index_html_text()
+    reveal = (FRONTEND / "js" / "reveal-targets.js").read_text(encoding="utf-8")
+    buttons = app_howto._buttons(help_chat.badges_for(help_chat.HELP_TOPICS))  # noqa: SLF001
+    buttons += [b for reply in (app_howto._skills(), app_howto._starters()) for b in (reply["offer"], *reply["offer"]["also"])]  # noqa: SLF001
+    assert buttons
+    for button in buttons:
+        kind, _, name = button["surface"].partition(":")
+        if kind == "tab":
+            assert f'id="tab-{name}"' in html, button  # `switchTab` shows the `tab-<name>` panel
+        elif kind == "settings":
+            assert f'id="settings-{name}"' in html, button
+        elif kind == "reveal":
+            assert f'"{name}": {{' in reveal, button
+        else:
+            assert kind == "chat" and name.removeprefix("run the ").removesuffix(" skill") in skill_composer.RUNS, button

@@ -34,6 +34,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Ask with no model, a topic asked whole ("social skill notes"): the answer covers every note filed under it (five in Social Connections, each its own point, each cited) instead of one guide with a broken "Also:" splice, and an off-topic note no longer outranks them.
 - Personas with no model: the active persona opens and closes a grounded answer in its own voice (Coach, Analyst, and a custom persona read from its prompt: a tired wizard, a dramatic narrator, an eager intern), the facts and sources unchanged; Atlas and Personas off stay plain.
+- Chat and the Agent with no model, an app how-to ("Run the skill", "walk me through backing up my notes", "help me with the app"): the Guide's steps and a button that runs the skill or opens the place, not the notes that share its words.
 - README rewritten for public reading: 660 lines to 371, a feature table, a screenshot gallery one image per row, and the rename steps moved to docs/INSTALL.md.
 - README screenshots: all 25 retaken from one seeded notebook in one dark theme (the light and dark split excepted), the graph laid out compact with no stray nodes, and Chat no longer throws while it streams an answer with a picture.
 - A confirmed act that makes a meeting, document or board opens it. L-chat-377.

@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,11 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 2 | 0 | 0 | 0 | 2 |
-| all | 0 | 2 | 0 | 0 | 0 | 2 |
+| all | 0 | 3 | 0 | 0 | 0 | 3 |
 
 ## graph
 
 ## chat
+- [ ] **L-chat-379** `chat` open, S: No-model digest: an -ed adjective list opening a note is not the writer's act. From agent 2026-12-07 live probe on 8802. Evidence: a note opening 'Refined, non-corny pickup and conversation starters.' is said 'You refined, non-corny pickup...': composer_digest_sentences._second_person reads an -ed adjective before a comma as the writer's act (_did)
 
 ## whiteboard
 
