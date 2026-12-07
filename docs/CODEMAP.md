@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9596, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3944, tests 27908, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9596, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13243, test files 3945, tests 27910, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9596)
 
@@ -11526,12 +11526,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbMapBranchDragOrigin` | frontend/js/whiteboard-map-drag.js:11 |
-| `wbMapClearDropTarget` | frontend/js/whiteboard-map-drag.js:431 |
-| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map-drag.js:405 |
-| `wbMapDropTargetAt` | frontend/js/whiteboard-map-drag.js:318 |
-| `wbMapShowDropTarget` | frontend/js/whiteboard-map-drag.js:423 |
-| `wbMapShowSlotCue` | frontend/js/whiteboard-map-drag.js:386 |
-| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map-drag.js:347 |
+| `wbMapClearDropTarget` | frontend/js/whiteboard-map-drag.js:455 |
+| `wbMapDropAmongSiblings` | frontend/js/whiteboard-map-drag.js:429 |
+| `wbMapDropTargetAt` | frontend/js/whiteboard-map-drag.js:342 |
+| `wbMapShowDropTarget` | frontend/js/whiteboard-map-drag.js:447 |
+| `wbMapShowSlotCue` | frontend/js/whiteboard-map-drag.js:410 |
+| `wbMapSiblingSlotAt` | frontend/js/whiteboard-map-drag.js:371 |
 
 ### frontend/js/whiteboard-map-edges.js (18)
 
@@ -12352,11 +12352,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `wbApplyBulkMove` | frontend/js/whiteboard-stacking.js:571 |
+| `wbApplyBulkMove` | frontend/js/whiteboard-stacking.js:574 |
 | `wbBoxesOverlap` | frontend/js/whiteboard-stacking.js:178 |
-| `wbBulkMoveElement` | frontend/js/whiteboard-stacking.js:552 |
+| `wbBulkMoveElement` | frontend/js/whiteboard-stacking.js:555 |
 | `wbCaptureBulkMoveOrigin` | frontend/js/whiteboard-stacking.js:352 |
-| `wbCompileRigidEdge` | frontend/js/whiteboard-stacking.js:559 |
+| `wbCompileRigidEdge` | frontend/js/whiteboard-stacking.js:562 |
 | `wbDragIsBulkMove` | frontend/js/whiteboard-stacking.js:343 |
 | `wbItemHidden` | frontend/js/whiteboard-stacking.js:237 |
 | `wbNamedLayerFlag` | frontend/js/whiteboard-stacking.js:247 |
@@ -12370,7 +12370,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbStackOrder` | frontend/js/whiteboard-stacking.js:38 |
 | `wbStackRanks` | frontend/js/whiteboard-stacking.js:59 |
 | `wbStepSelectionZOrder` | frontend/js/whiteboard-stacking.js:268 |
-| `wbTranslateSelectionChrome` | frontend/js/whiteboard-stacking.js:514 |
+| `wbTranslateSelectionChrome` | frontend/js/whiteboard-stacking.js:517 |
 | `wbWriteZ` | frontend/js/whiteboard-stacking.js:296 |
 | `wbZOrderBlockPlan` | frontend/js/whiteboard-stacking.js:257 |
 | `wbZOrderPeers` | frontend/js/whiteboard-stacking.js:148 |
@@ -34583,7 +34583,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27908)
+## Tests (27910)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36829,6 +36829,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_map_callout.py | 7 |
 | tests/test_map_culled_size.py | 2 |
 | tests/test_map_drag_cost.py | 21 |
+| tests/test_map_drag_links_stay.py | 2 |
 | tests/test_map_drop_links_held.py | 9 |
 | tests/test_map_drop_offscreen.py | 4 |
 | tests/test_map_due_time.py | 3 |
@@ -39220,7 +39221,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | mindmap | docs/roadmap/LEDGER.md:105 |
 | timeline | docs/roadmap/LEDGER.md:38 |
 | timeline | docs/roadmap/LEDGER.md:129 |
-| ui-modernisation | docs/roadmap/LEDGER.md:34 |
+| ui-modernisation | docs/roadmap/LEDGER.md:33 |
 | ui-modernisation | docs/roadmap/LEDGER.md:117 |
 | whiteboard | docs/roadmap/LEDGER.md:27 |
 | whiteboard | docs/roadmap/LEDGER.md:81 |
