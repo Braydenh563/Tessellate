@@ -73,7 +73,7 @@ bcrypt>=5.0.0,<6.0
 # uses the AES-GCM cipher and nothing else — but the floor costs nothing and
 # Dependabot was blocked by our own `<47.0` ceiling rather than by any real
 # incompatibility. Verified against 50.0.0, which the suite runs on.
-cryptography>=50.0.2,<51.0
+cryptography>=51.0.1,<52.0
 
 # File attachments (Wave B) — multipart form parsing
 python-multipart>=0.0.33,<1.0
