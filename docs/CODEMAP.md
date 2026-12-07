@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9597, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13244, test files 3946, tests 27914, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9597, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13246, test files 3947, tests 27917, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9597)
 
@@ -17082,7 +17082,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13244)
+## Backend modules (13246)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31143,20 +31143,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Look` | src/tessellate/core/overlay/faces.py:44 |
 | `Micro` | src/tessellate/core/overlay/faces.py:125 |
-| `_brow` | src/tessellate/core/overlay/faces.py:302 |
-| `_cover` | src/tessellate/core/overlay/faces.py:322 |
-| `_erase_mouth` | src/tessellate/core/overlay/faces.py:381 |
-| `_eye` | src/tessellate/core/overlay/faces.py:289 |
-| `_features` | src/tessellate/core/overlay/faces.py:258 |
-| `_heart` | src/tessellate/core/overlay/faces.py:341 |
-| `_lid` | src/tessellate/core/overlay/faces.py:362 |
+| `_brow` | src/tessellate/core/overlay/faces.py:317 |
+| `_cover` | src/tessellate/core/overlay/faces.py:337 |
+| `_erase_mouth` | src/tessellate/core/overlay/faces.py:396 |
+| `_eye` | src/tessellate/core/overlay/faces.py:304 |
+| `_features` | src/tessellate/core/overlay/faces.py:273 |
+| `_heart` | src/tessellate/core/overlay/faces.py:356 |
+| `_lid` | src/tessellate/core/overlay/faces.py:377 |
 | `_match` | src/tessellate/core/overlay/faces.py:179 |
-| `_mouth` | src/tessellate/core/overlay/faces.py:405 |
+| `_mouth` | src/tessellate/core/overlay/faces.py:420 |
 | `_skin` | src/tessellate/core/overlay/faces.py:218 |
-| `_spiral` | src/tessellate/core/overlay/faces.py:350 |
-| `_splice` | src/tessellate/core/overlay/faces.py:313 |
-| `_step_eye` | src/tessellate/core/overlay/faces.py:274 |
-| `draw` | src/tessellate/core/overlay/faces.py:224 |
+| `_spiral` | src/tessellate/core/overlay/faces.py:365 |
+| `_splice` | src/tessellate/core/overlay/faces.py:328 |
+| `_step_eye` | src/tessellate/core/overlay/faces.py:289 |
+| `draw` | src/tessellate/core/overlay/faces.py:229 |
 | `eye_anchor` | src/tessellate/core/overlay/faces.py:165 |
 | `head_point` | src/tessellate/core/overlay/faces.py:197 |
 | `level_at` | src/tessellate/core/overlay/faces.py:118 |
@@ -31220,49 +31220,50 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `spells_for` | src/tessellate/core/overlay/presence.py:48 |
 | `used_by_kind` | src/tessellate/core/overlay/presence.py:64 |
 
-### src/tessellate/core/overlay/props.py (43)
+### src/tessellate/core/overlay/props.py (44)
 
 | Name | File:line |
 |---|---|
 | `Spec` | src/tessellate/core/overlay/props.py:38 |
 | `_act` | src/tessellate/core/overlay/props.py:49 |
 | `_add` | src/tessellate/core/overlay/props.py:250 |
-| `_baton` | src/tessellate/core/overlay/props.py:669 |
-| `_beanbag` | src/tessellate/core/overlay/props.py:434 |
-| `_blanket` | src/tessellate/core/overlay/props.py:528 |
-| `_book` | src/tessellate/core/overlay/props.py:386 |
-| `_bowl` | src/tessellate/core/overlay/props.py:554 |
+| `_baton` | src/tessellate/core/overlay/props.py:681 |
+| `_beanbag` | src/tessellate/core/overlay/props.py:446 |
+| `_blanket` | src/tessellate/core/overlay/props.py:540 |
+| `_book` | src/tessellate/core/overlay/props.py:398 |
+| `_bowl` | src/tessellate/core/overlay/props.py:566 |
 | `_breath` | src/tessellate/core/overlay/props.py:53 |
-| `_bubble` | src/tessellate/core/overlay/props.py:422 |
-| `_chair` | src/tessellate/core/overlay/props.py:718 |
-| `_cloud` | src/tessellate/core/overlay/props.py:645 |
-| `_cup` | src/tessellate/core/overlay/props.py:501 |
-| `_dumbbell` | src/tessellate/core/overlay/props.py:494 |
-| `_eddy` | src/tessellate/core/overlay/props.py:633 |
+| `_bubble` | src/tessellate/core/overlay/props.py:434 |
+| `_chair` | src/tessellate/core/overlay/props.py:730 |
+| `_cloud` | src/tessellate/core/overlay/props.py:657 |
+| `_cup` | src/tessellate/core/overlay/props.py:513 |
+| `_dumbbell` | src/tessellate/core/overlay/props.py:506 |
+| `_eddy` | src/tessellate/core/overlay/props.py:645 |
 | `_fetch` | src/tessellate/core/overlay/props.py:263 |
-| `_glasses` | src/tessellate/core/overlay/props.py:400 |
-| `_gust` | src/tessellate/core/overlay/props.py:608 |
-| `_hands` | src/tessellate/core/overlay/props.py:410 |
-| `_journal` | src/tessellate/core/overlay/props.py:510 |
-| `_knit` | src/tessellate/core/overlay/props.py:591 |
-| `_lantern` | src/tessellate/core/overlay/props.py:485 |
-| `_layer` | src/tessellate/core/overlay/props.py:326 |
-| `_ledge` | src/tessellate/core/overlay/props.py:709 |
-| `_map` | src/tessellate/core/overlay/props.py:474 |
-| `_mat` | src/tessellate/core/overlay/props.py:468 |
-| `_notecard` | src/tessellate/core/overlay/props.py:444 |
-| `_plane` | src/tessellate/core/overlay/props.py:655 |
-| `_plant` | src/tessellate/core/overlay/props.py:538 |
-| `_rod` | src/tessellate/core/overlay/props.py:457 |
-| `_sketch` | src/tessellate/core/overlay/props.py:680 |
+| `_glasses` | src/tessellate/core/overlay/props.py:412 |
+| `_gust` | src/tessellate/core/overlay/props.py:620 |
+| `_hands` | src/tessellate/core/overlay/props.py:422 |
+| `_journal` | src/tessellate/core/overlay/props.py:522 |
+| `_knit` | src/tessellate/core/overlay/props.py:603 |
+| `_lantern` | src/tessellate/core/overlay/props.py:497 |
+| `_layer` | src/tessellate/core/overlay/props.py:337 |
+| `_ledge` | src/tessellate/core/overlay/props.py:721 |
+| `_map` | src/tessellate/core/overlay/props.py:486 |
+| `_mat` | src/tessellate/core/overlay/props.py:480 |
+| `_notecard` | src/tessellate/core/overlay/props.py:456 |
+| `_plane` | src/tessellate/core/overlay/props.py:667 |
+| `_plant` | src/tessellate/core/overlay/props.py:550 |
+| `_rod` | src/tessellate/core/overlay/props.py:469 |
+| `_sketch` | src/tessellate/core/overlay/props.py:692 |
 | `_spec_of` | src/tessellate/core/overlay/props.py:302 |
-| `_speck` | src/tessellate/core/overlay/props.py:696 |
-| `_spiral` | src/tessellate/core/overlay/props.py:620 |
-| `_stars` | src/tessellate/core/overlay/props.py:518 |
-| `_wand` | src/tessellate/core/overlay/props.py:571 |
-| `clear_layers` | src/tessellate/core/overlay/props.py:318 |
-| `draw` | src/tessellate/core/overlay/props.py:362 |
-| `layer_count` | src/tessellate/core/overlay/props.py:322 |
+| `_speck` | src/tessellate/core/overlay/props.py:708 |
+| `_spiral` | src/tessellate/core/overlay/props.py:632 |
+| `_stars` | src/tessellate/core/overlay/props.py:530 |
+| `_steady_box` | src/tessellate/core/overlay/props.py:321 |
+| `_wand` | src/tessellate/core/overlay/props.py:583 |
+| `clear_layers` | src/tessellate/core/overlay/props.py:329 |
+| `draw` | src/tessellate/core/overlay/props.py:373 |
+| `layer_count` | src/tessellate/core/overlay/props.py:333 |
 | `next_step` | src/tessellate/core/overlay/props.py:279 |
 | `register` | src/tessellate/core/overlay/props.py:234 |
 | `spec_of` | src/tessellate/core/overlay/props.py:257 |
@@ -31299,34 +31300,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `solid_box` | src/tessellate/core/overlay/sizing.py:65 |
 | `with_handle` | src/tessellate/core/overlay/sizing.py:132 |
 
-### src/tessellate/core/overlay/sprites.py (24)
+### src/tessellate/core/overlay/sprites.py (25)
 
 | Name | File:line |
 |---|---|
 | `Frame` | src/tessellate/core/overlay/sprites.py:118 |
-| `SpriteSet` | src/tessellate/core/overlay/sprites.py:241 |
-| `_draw_fx` | src/tessellate/core/overlay/sprites.py:951 |
+| `SpriteSet` | src/tessellate/core/overlay/sprites.py:253 |
+| `_draw_fx` | src/tessellate/core/overlay/sprites.py:970 |
 | `_drawn_box` | src/tessellate/core/overlay/sprites.py:197 |
-| `_feather_mask` | src/tessellate/core/overlay/sprites.py:880 |
-| `_glint` | src/tessellate/core/overlay/sprites.py:839 |
-| `_glint_tables` | src/tessellate/core/overlay/sprites.py:828 |
-| `_smooth` | src/tessellate/core/overlay/sprites.py:785 |
-| `_star` | src/tessellate/core/overlay/sprites.py:945 |
-| `_tail_shift` | src/tessellate/core/overlay/sprites.py:899 |
+| `_feather_mask` | src/tessellate/core/overlay/sprites.py:899 |
+| `_glint` | src/tessellate/core/overlay/sprites.py:858 |
+| `_glint_tables` | src/tessellate/core/overlay/sprites.py:847 |
+| `_smooth` | src/tessellate/core/overlay/sprites.py:800 |
+| `_star` | src/tessellate/core/overlay/sprites.py:964 |
+| `_tail_shift` | src/tessellate/core/overlay/sprites.py:918 |
 | `capped_pose` | src/tessellate/core/overlay/sprites.py:152 |
 | `captured_root` | src/tessellate/core/overlay/sprites.py:162 |
 | `clear_faint_alpha` | src/tessellate/core/overlay/sprites.py:186 |
+| `cleared_bgra` | src/tessellate/core/overlay/sprites.py:206 |
 | `clipped` | src/tessellate/core/overlay/sprites.py:133 |
-| `effect` | src/tessellate/core/overlay/sprites.py:1018 |
-| `flow_offsets` | src/tessellate/core/overlay/sprites.py:796 |
+| `effect` | src/tessellate/core/overlay/sprites.py:1037 |
+| `flow_offsets` | src/tessellate/core/overlay/sprites.py:811 |
 | `frames_dir` | src/tessellate/core/overlay/sprites.py:170 |
-| `fx_margin` | src/tessellate/core/overlay/sprites.py:938 |
-| `graded` | src/tessellate/core/overlay/sprites.py:219 |
+| `fx_margin` | src/tessellate/core/overlay/sprites.py:957 |
+| `graded` | src/tessellate/core/overlay/sprites.py:231 |
 | `look_for` | src/tessellate/core/overlay/sprites.py:177 |
-| `mix` | src/tessellate/core/overlay/sprites.py:919 |
-| `premultiplied_bgra` | src/tessellate/core/overlay/sprites.py:203 |
-| `squashed` | src/tessellate/core/overlay/sprites.py:995 |
-| `tail_source` | src/tessellate/core/overlay/sprites.py:875 |
+| `mix` | src/tessellate/core/overlay/sprites.py:938 |
+| `premultiplied_bgra` | src/tessellate/core/overlay/sprites.py:215 |
+| `squashed` | src/tessellate/core/overlay/sprites.py:1014 |
+| `tail_source` | src/tessellate/core/overlay/sprites.py:894 |
 
 ### src/tessellate/core/overlay/sprites_taper.py (3)
 
@@ -34585,7 +34587,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (27914)
+## Tests (27917)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37313,6 +37315,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_tail_poses_1108.py | 10 |
 | tests/test_overlay_throw_ceiling_1670.py | 6 |
 | tests/test_overlay_throw_leave_1719.py | 4 |
+| tests/test_overlay_tick_bench_387.py | 3 |
 | tests/test_overlay_tickle_boop_1108.py | 9 |
 | tests/test_overlay_tip_over_l145.py | 5 |
 | tests/test_overlay_touch_1111.py | 9 |
