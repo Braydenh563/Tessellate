@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 2 | 0 | 0 | 0 | 2 |
+| general | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 3 | 0 | 0 | 0 | 3 |
 
 ## graph
 
@@ -38,6 +38,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## world-class
 
 ## general
+- [ ] **L-general-172** `general` open, M: README screenshots retaken on the current head, framed in one consistent presentation style. From owner 2026-12-07. Evidence: README shots are flat 1440x900 1x captures on no backdrop (docs/screenshots, retaken 2026-12-06 before the sub-tab, callout and act fixes); the owner asked for all of them retaken, impressive and in one aesthetic
 
 ## Owner calls
 
