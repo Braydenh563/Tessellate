@@ -85,6 +85,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
 
 ### All changes
+- Ask: on a touch screen the history's Pinned only, Clear, Close, pin and delete are 44px targets (L-chat-545).
 - Guide: "what is the Why trail" and "what is search sensitivity" reach their topics first; the rest of the audit's misses are L-chat-555 (L-chat-528).
 - Ask names its follow-ups Next: as Chat does, and Ask's reset button reads Start over, not New chat (L-chat-547).
 - Notes' Cards view is a gallery (L-ui-modernisation-414): as many columns as fit a 17rem card (`CARD_MIN_REM`, the Library's), newest at the top left and read left to right, a reply thread in its parent's column, the arrow keys moving across and down; one column on a phone and Rows unchanged. Measured: at 2000 the list is 1490 px in 5 tracks of 291.7 px (1162 px, 4 tracks, with Connections open), top row y 236, 0 overlaps, the same placement after a redraw and a deep scroll, drag reorder 0 overlaps; at 1200, 874 px in 3 tracks; at 390, 350 px, one column.

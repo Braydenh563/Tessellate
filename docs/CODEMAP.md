@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9647, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13902, test files 4049, tests 28605, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9647, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13902, test files 4050, tests 28607, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9647)
 
@@ -35569,7 +35569,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28605)
+## Tests (28607)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35692,6 +35692,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ask_head_714.py | 1 |
 | tests/test_ask_head_press_1423.py | 6 |
 | tests/test_ask_history.py | 17 |
+| tests/test_ask_history_targets_545.py | 2 |
 | tests/test_ask_locale.py | 2 |
 | tests/test_ask_next_label_547.py | 1 |
 | tests/test_ask_one_empty_state_l15.py | 2 |

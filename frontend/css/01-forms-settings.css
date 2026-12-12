@@ -2905,7 +2905,7 @@ li.link-source {
 .ask-history-toolbar > label,
 .ask-history-toolbar > button:not(.menu-item) {
   height: var(--control-h);
-  min-height: var(--control-h);
+  min-height: max(var(--control-h), var(--target-min));
   padding-block: 0;
   margin: 0;
 }
@@ -2960,8 +2960,8 @@ li.link-source {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--control-h-dense);
-  height: var(--control-h-dense);
+  width: var(--target-min);
+  height: var(--target-min);
   padding: 0;
   background: none;
   border: none;
