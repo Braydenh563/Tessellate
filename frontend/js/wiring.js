@@ -184,8 +184,14 @@ onSurface("chat", () => {
   });
 
   // --- image attachment wiring (vision-capable models) ---
-  lazyScript("/js/attach-accept.js").then(() => { $("chat-image-input").accept = ATTACH_ACCEPT; });
-  $("attach-image").addEventListener("click", () => $("chat-image-input").click());
+  //: lazyScript resolves false when the file could not load (offline); the list is set only once it is there,
+  //: and the next click tries again (L-chat-553).
+  const setAttachAccept = () => lazyScript("/js/attach-accept.js").then((ok) => { if (ok) $("chat-image-input").accept = ATTACH_ACCEPT; });
+  setAttachAccept();
+  $("attach-image").addEventListener("click", () => {
+    if (!$("chat-image-input").accept) setAttachAccept();
+    $("chat-image-input").click();
+  });
   $("chat-image-input").addEventListener("change", async (e) => {
     if (e.target.files.length) await attachChatFiles(e.target.files);
     e.target.value = ""; // so choosing the same file twice still fires "change"

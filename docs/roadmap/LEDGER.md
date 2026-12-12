@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 58 | 0 | 0 | 0 | 58 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 4 | 0 | 0 | 0 | 4 |
+| documents | 0 | 8 | 0 | 0 | 0 | 8 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 80 | 0 | 0 | 0 | 80 |
+| all | 0 | 84 | 0 | 0 | 0 | 84 |
 
 ## graph
 
@@ -88,6 +88,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-213** `documents` open, M: Code audit 8 (med, perf): A 465,280-character, 8,500-line JavaScript file at 4x CPU: wheel scrolling runs a 127 to 201 ms long task per step, opening has a 702 ms task then five of about 100 ms, each keystroke a 52 to 96 ms task and one of 339 to 400 ms, slowest input event 184 ms. At 1x: open 276 ms, scroll 66 to 170 ms. Fix: Profile the scroll path first (sticky scroll, minimap, bracket colours, debug gutter all measure on scroll: `frontend/js/documents-code-tools.js:106`); per-viewport work only, lint and outline off the keystroke. From deep audit Code 2026-12-12 row 8. Evidence: `p13.js`, PerformanceObserver longtask and event entries; 1,207 highlighted spans in view
 - [ ] **L-documents-227** `documents` open, M: Code audit 22 (low, perf): CodeMirror warned "Measure loop restarted more than 5 times" in 2 of about 25 runs (the 465k file while typing and scrolling at 4x; the IDE run that used split, minimap, compare and Vim). Trigger not isolated: a 1,200-line file with scroll, split, minimap, run and compare did not reproduce it. Fix: A measure never dispatches or requests another measure in the same frame; name the plugin in the lag log. From deep audit Code 2026-12-12 row 22. Evidence: Console warning in `p13.js` and `p21.js`; 0 in `p22.js`; candidates `docStickyScroll` and `docMeasureNextFrame` (`frontend/js/documents-code-tools.js:98-134`)
 - [ ] **L-documents-232** `documents` open, M: Code audit 27 (low, complexity): Long functions in scope with no ratchet entry (`tests/complexity_seed.json` holds none for these files): `docRunPanel` about 278 lines, `docDebugView` about 80, the run message handler 96 lines, `docCodeScan` and its helpers 427 lines. Fix: Split the panel builder by tab; a table of message handlers by `data.t`. From deep audit Code 2026-12-12 row 27. Evidence: `frontend/js/documents-code-debug.js:433-710`, `:172-252`; `frontend/js/documents-code.js:411-507`, `:694-1121`
+- [ ] **L-documents-233** `documents` open, S: Code block: the language pick after Code block is its own undo step; one Ctrl+Z should take back the block and its language. From docsfix agent 2026-12-12.
+- [ ] **L-documents-234** `documents` open, S: Find: opening Find leaves focus on the page body; focus goes to the find field. From docsfix agent 2026-12-12.
+- [ ] **L-documents-235** `documents` open, S: Find panel at 390 px takes 348 of the editor 443 px; it should fold to one row on a phone. From docsfix agent 2026-12-12.
+- [ ] **L-documents-236** `documents` open, S: Live view: typing three backticks at a line start did not open the language menu (seen once in a probe); reproduce, then fix. From docsfix agent 2026-12-12.
 
 ## mindmap
 

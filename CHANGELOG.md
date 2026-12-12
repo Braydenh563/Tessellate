@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Chat: when the attach file list cannot load (offline), the picture button no longer logs an error and tries again on the next click (L-chat-553).
 - Chat: a turn stopped before its first word offers Try again and Edit the question, and puts the question back in an empty box (L-chat-517).
 - Chat: a turn stopped before its first word is saved, so its question is still there after a reload, marked Stopped before an answer (L-chat-535).
 - Chat: the Why trail counts an answer's own numbered marks, so a model answer holding [1] no longer says it cited none (L-chat-538).
