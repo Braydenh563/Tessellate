@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 19 | 0 | 0 | 0 | 19 |
-| general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 88 | 0 | 0 | 0 | 88 |
+| general | 0 | 9 | 1 | 0 | 0 | 10 |
+| all | 0 | 87 | 1 | 0 | 0 | 88 |
 
 ## graph
 
@@ -120,7 +120,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-436** `general` open, M: Calculator widget: no backspace key; the = key does nothing; the widget is too short, so with the pad open the entry at the top scrolls out of sight; its Units tab duplicates the separate Convert widget (drop it there); a negative length (-15 km reads -9.32 miles) is accepted without comment. From owner 2026-12-12 ~14:45Z (chat, screenshot).
 - [ ] **L-general-438** `general` open, M: Dashboard main thread pegged at 1000 ms/s for minutes with no input while the companion plays its stars act (nmb-act-stars.nmb-arms): atlasTailFrame 50 to 90 ms x25 to 45 per 10 s, atlasRigFrame 30 to 155 ms, a bundle.js frame loop 80 to 230 ms, #nm-buddy 105 running animations; frames 200 to 512 ms throughout. From owner lag log 2026-12-12b.
 - [ ] **L-general-439** `general` open, M: Forced layouts in companion timers and observers: bundle.js ResizeObserverCallback 236 ms (forced layout 213) on dashboard, bundle.js setTimeout 234 ms (forced layout 218) on notes during nmb-act-wavepointer, frames of 562 and 710 ms on notes before rendering with no script (style and layout) while the companion is away. From owner lag log 2026-12-12b.
-- [ ] **L-general-440** `general` open, M: Slow inputs: pointerup on the hidden #settings-modal overlay 456 ms (after the handlers 452), keydown on the active #notes-subtabs button 360 ms (after 352), pointerout on #whiteboard-container 352 ms (after 343). From owner lag log 2026-12-12b.
+- [ ] **L-general-440** `general` partly, M: Slow inputs: pointerup on the hidden #settings-modal overlay 456 ms (after the handlers 452), keydown on the active #notes-subtabs button 360 ms (after 352), pointerout on #whiteboard-container 352 ms (after 343). From owner lag log 2026-12-12b. Partly (lane E, 4x CPU, 300 notes): the sub-tab keydown no longer restarts the fade by a width read and focuses once after the writes (handler median 60-70 to 54-58 ms, forced style and layout 38-46 to 36-37 ms); a hover whose handlers ran under 16 ms is no longer logged (board pointerout measured 16-48 ms with 0 ms of handlers). Left: the settings backdrop close measures 112-128 ms at 4x (click 36, focusin 17, hiding the modal 22-43 ms of style and layout over a modal that grows from 698 to 2,461 elements as panes warm); the owner's 452 ms is not reproduced here and needs the Windows machine to attribute.
 - [ ] **L-general-441** `general` open, S: Dashboard Tag cloud widget draws its whole tag list twice in one card (owner screenshot: university to late-night, then again). From owner 2026-12-12.
 - [ ] **L-general-444** `general` open, S: Companion speech popup: the inline act button ("Set a reminder") sits on the text line with no gap, is taller than the line so the last line's leading jumps, and the bubble has no space between text and act; acts go on their own row below the text with token spacing, button at the bubble's control height. From owner 2026-12-12.
 - [ ] **L-general-445** `general` open, M: Dashboard widgets keep changing column and row between visits and renders (owner screenshot: Stopwatch and Convert in column 1, an alarm form in column 2 with a gap below, Calculator in column 3); a widget's place must hold steady across renders, resizes and widget loads, and only the user's own arrangement moves it. From owner 2026-12-12.
