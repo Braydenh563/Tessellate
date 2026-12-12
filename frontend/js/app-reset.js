@@ -60,7 +60,7 @@ function showFarewell() {
   for (const node of [...document.body.children]) if (!node.matches('link[rel="stylesheet"], style, template')) node.remove();
   document.body.append(main);
   document.title = "Tessellate stopped";
-  renderEmblem(mark, 76, { animate: false });
+  renderEmblem(mark, 76, { animate: true });
   heading.focus({ preventScroll: true });
 }
 // ROADMAP item C: "several extras only take effect on restart and the app

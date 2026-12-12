@@ -2,7 +2,7 @@
 
 Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3974, tests 28026, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3974, tests 28027, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9610)
 
@@ -994,29 +994,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyFeatureModel` | frontend/js/ai-tools.js:254 |
-| `applyPalette` | frontend/js/ai-tools.js:794 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:728 |
-| `featureModelChoiceLabel` | frontend/js/ai-tools.js:246 |
-| `featureModelMenuItem` | frontend/js/ai-tools.js:290 |
-| `featureModelRow` | frontend/js/ai-tools.js:240 |
+| `applyFeatureModel` | frontend/js/ai-tools.js:253 |
+| `applyPalette` | frontend/js/ai-tools.js:793 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:727 |
+| `featureModelChoiceLabel` | frontend/js/ai-tools.js:245 |
+| `featureModelMenuItem` | frontend/js/ai-tools.js:289 |
+| `featureModelRow` | frontend/js/ai-tools.js:239 |
 | `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `flushUiState` | frontend/js/ai-tools.js:595 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:763 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:531 |
+| `flushUiState` | frontend/js/ai-tools.js:594 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:762 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:530 |
 | `placeChatModelPanel` | frontend/js/ai-tools.js:163 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:749 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:748 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
-| `renderFeatureModels` | frontend/js/ai-tools.js:276 |
-| `saveUiState` | frontend/js/ai-tools.js:591 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:676 |
-| `syncFeatureModelSelects` | frontend/js/ai-tools.js:324 |
+| `renderFeatureModels` | frontend/js/ai-tools.js:275 |
+| `saveUiState` | frontend/js/ai-tools.js:590 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:675 |
+| `syncFeatureModelSelects` | frontend/js/ai-tools.js:323 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:578 |
-| `uiStatePayload` | frontend/js/ai-tools.js:565 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:717 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:644 |
-| `wireFeatureModelSelects` | frontend/js/ai-tools.js:389 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:577 |
+| `uiStatePayload` | frontend/js/ai-tools.js:564 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:716 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:643 |
+| `wireFeatureModelSelects` | frontend/js/ai-tools.js:388 |
 
 ### frontend/js/phone-settings-jump.js (2)
 
@@ -34633,7 +34633,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28026)
+## Tests (28027)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38028,7 +38028,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_supersede_links_l163.py | 2 |
 | tests/test_support_email.py | 5 |
 | tests/test_surface_fill_nested.py | 1 |
-| tests/test_surface_hook_upward.py | 2 |
+| tests/test_surface_hook_upward.py | 3 |
 | tests/test_surface_idle_park.py | 3 |
 | tests/test_surface_park_listeners.py | 6 |
 | tests/test_surface_scripts.py | 12 |
