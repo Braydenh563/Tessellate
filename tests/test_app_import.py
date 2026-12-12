@@ -210,3 +210,27 @@ def test_create_entry_without_a_commit_still_gives_the_note_its_id(session):
     assert entry.id is not None
     session.rollback()
     assert session.get(Entry, entry.id) is None  # nothing was committed
+
+
+def test_dropped_files_are_named_as_dropped_files_not_obsidian_477(client, monkeypatch):
+    from tessellate.api import routes_import
+
+    seen = []
+    real = routes_import.jobruns.job_run
+
+    def spy(kind, title="", **kw):
+        seen.append(title)
+        return real(kind, title=title, **kw)
+
+    monkeypatch.setattr(routes_import.jobruns, "job_run", spy)
+    drop = [("files", ("a.txt", b"hello there", "text/plain"))]
+    dropped = client.post("/import/app?source=obsidian&dropped=1", files=drop)
+    plain = client.post("/import/app?source=obsidian", files=[("files", ("b.md", b"other note", "text/plain"))])
+    assert dropped.status_code == plain.status_code == 201
+    assert seen == ["Importing dropped files", "Importing from Obsidian"]
+
+
+def test_the_drop_path_sends_the_dropped_flag_477():
+    from tests._app_js import frontend_text
+
+    assert "dropped=1" in frontend_text("js/file-drop.js")
