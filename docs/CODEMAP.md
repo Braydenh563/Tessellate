@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9638, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13851, test files 4016, tests 28428, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9638, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13851, test files 4016, tests 28429, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9638)
 
@@ -7633,36 +7633,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addRecordingMark` | frontend/js/meetings-recordings.js:507 |
-| `editRecordingMark` | frontend/js/meetings-recordings.js:522 |
-| `importAudioFiles` | frontend/js/meetings-recordings.js:70 |
+| `addRecordingMark` | frontend/js/meetings-recordings.js:523 |
+| `editRecordingMark` | frontend/js/meetings-recordings.js:538 |
+| `importAudioFiles` | frontend/js/meetings-recordings.js:86 |
 | `openRecordings` | frontend/js/meetings-recordings.js:21 |
-| `playRecordingFrom` | frontend/js/meetings-recordings.js:471 |
-| `recordingFacts` | frontend/js/meetings-recordings.js:169 |
-| `recordingMarksFill` | frontend/js/meetings-recordings.js:446 |
-| `recordingMeasurePeaks` | frontend/js/meetings-recordings.js:389 |
-| `recordingPaint` | frontend/js/meetings-recordings.js:403 |
-| `recordingReady` | frontend/js/meetings-recordings.js:278 |
-| `recordingRow` | frontend/js/meetings-recordings.js:194 |
-| `recordingShowLine` | frontend/js/meetings-recordings.js:481 |
-| `recordingSpeed` | frontend/js/meetings-recordings.js:300 |
-| `recordingTranscriptState` | frontend/js/meetings-recordings.js:180 |
-| `recordingWave` | frontend/js/meetings-recordings.js:319 |
-| `recordingsEmpty` | frontend/js/meetings-recordings.js:121 |
-| `removeRecordingMark` | frontend/js/meetings-recordings.js:532 |
+| `playRecordingFrom` | frontend/js/meetings-recordings.js:487 |
+| `recordingFacts` | frontend/js/meetings-recordings.js:185 |
+| `recordingMarksFill` | frontend/js/meetings-recordings.js:462 |
+| `recordingMeasurePeaks` | frontend/js/meetings-recordings.js:405 |
+| `recordingPaint` | frontend/js/meetings-recordings.js:419 |
+| `recordingReady` | frontend/js/meetings-recordings.js:294 |
+| `recordingRow` | frontend/js/meetings-recordings.js:210 |
+| `recordingShowLine` | frontend/js/meetings-recordings.js:497 |
+| `recordingSpeed` | frontend/js/meetings-recordings.js:316 |
+| `recordingTranscriptState` | frontend/js/meetings-recordings.js:196 |
+| `recordingWave` | frontend/js/meetings-recordings.js:335 |
+| `recordingsEmpty` | frontend/js/meetings-recordings.js:137 |
+| `removeRecordingMark` | frontend/js/meetings-recordings.js:548 |
 | `renderRecordings` | frontend/js/meetings-recordings.js:37 |
-| `saveRecordingMarks` | frontend/js/meetings-recordings.js:494 |
+| `saveRecordingMarks` | frontend/js/meetings-recordings.js:510 |
 
 ### frontend/js/meetings.js (69)
 
 | Name | File:line |
 |---|---|
-| `addMeetingMarker` | frontend/js/meetings.js:1497 |
-| `closeMeetingRecorder` | frontend/js/meetings.js:1012 |
-| `discardMeetingTake` | frontend/js/meetings.js:1026 |
-| `enhanceGain` | frontend/js/meetings.js:1257 |
-| `enhanceRecording` | frontend/js/meetings.js:1279 |
-| `fillMicDevices` | frontend/js/meetings.js:1666 |
+| `addMeetingMarker` | frontend/js/meetings.js:1503 |
+| `closeMeetingRecorder` | frontend/js/meetings.js:1018 |
+| `discardMeetingTake` | frontend/js/meetings.js:1032 |
+| `enhanceGain` | frontend/js/meetings.js:1263 |
+| `enhanceRecording` | frontend/js/meetings.js:1285 |
+| `fillMicDevices` | frontend/js/meetings.js:1672 |
 | `meetingActionRow` | frontend/js/meetings.js:271 |
 | `meetingAppendUndoable` | frontend/js/meetings.js:544 |
 | `meetingBinPair` | frontend/js/meetings.js:114 |
@@ -7671,61 +7671,61 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `meetingCreateUndoable` | frontend/js/meetings.js:563 |
 | `meetingElapsedMs` | frontend/js/meetings.js:630 |
 | `meetingElapsedText` | frontend/js/meetings.js:654 |
-| `meetingEnhanceTake` | frontend/js/meetings.js:1318 |
+| `meetingEnhanceTake` | frontend/js/meetings.js:1324 |
 | `meetingFailText` | frontend/js/meetings.js:652 |
-| `meetingFocusFirstField` | frontend/js/meetings.js:986 |
+| `meetingFocusFirstField` | frontend/js/meetings.js:992 |
 | `meetingFormRow` | frontend/js/meetings.js:95 |
-| `meetingLiveWords` | frontend/js/meetings.js:1124 |
-| `meetingLiveWordsStart` | frontend/js/meetings.js:1130 |
-| `meetingLiveWordsStop` | frontend/js/meetings.js:1145 |
+| `meetingLiveWords` | frontend/js/meetings.js:1130 |
+| `meetingLiveWordsStart` | frontend/js/meetings.js:1136 |
+| `meetingLiveWordsStop` | frontend/js/meetings.js:1151 |
 | `meetingNowValue` | frontend/js/meetings.js:24 |
 | `meetingPeaksSummary` | frontend/js/meetings.js:716 |
 | `meetingPeopleField` | frontend/js/meetings.js:46 |
 | `meetingRecordInto` | frontend/js/meetings.js:578 |
 | `meetingRecordingLive` | frontend/js/meetings.js:613 |
-| `meetingRecordingStarted` | frontend/js/meetings.js:1095 |
-| `meetingRecordingStopped` | frontend/js/meetings.js:1154 |
+| `meetingRecordingStarted` | frontend/js/meetings.js:1101 |
+| `meetingRecordingStopped` | frontend/js/meetings.js:1160 |
 | `meetingRemind` | frontend/js/meetings.js:312 |
 | `meetingSaveTranscript` | frontend/js/meetings.js:525 |
-| `meetingSay` | frontend/js/meetings.js:1090 |
-| `meetingShowSaved` | frontend/js/meetings.js:1340 |
+| `meetingSay` | frontend/js/meetings.js:1096 |
+| `meetingShowSaved` | frontend/js/meetings.js:1346 |
 | `meetingStatusLine` | frontend/js/meetings.js:645 |
 | `meetingSummarise` | frontend/js/meetings.js:430 |
 | `meetingTakeAppend` | frontend/js/meetings.js:683 |
 | `meetingTakeBegin` | frontend/js/meetings.js:663 |
-| `meetingTakeBin` | frontend/js/meetings.js:1375 |
-| `meetingTakeDiscard` | frontend/js/meetings.js:1358 |
+| `meetingTakeBin` | frontend/js/meetings.js:1381 |
+| `meetingTakeDiscard` | frontend/js/meetings.js:1364 |
 | `meetingTakeFinish` | frontend/js/meetings.js:728 |
 | `meetingTakeFlush` | frontend/js/meetings.js:691 |
-| `meetingTick` | frontend/js/meetings.js:940 |
-| `meetingTranscribeTake` | frontend/js/meetings.js:1200 |
+| `meetingTick` | frontend/js/meetings.js:946 |
+| `meetingTranscribeTake` | frontend/js/meetings.js:1206 |
 | `meetingWhenText` | frontend/js/meetings.js:35 |
-| `micControlsInto` | frontend/js/meetings.js:1603 |
-| `micLevelInto` | frontend/js/meetings.js:1726 |
-| `nameMeetingMic` | frontend/js/meetings.js:1767 |
-| `noteRecording` | frontend/js/meetings.js:1802 |
-| `noteRecordingByName` | frontend/js/meetings.js:1792 |
-| `noteRecoveredRecordings` | frontend/js/meetings.js:1472 |
-| `openLiveCaptionsFrom` | frontend/js/meetings.js:1523 |
-| `openMeetingRecorder` | frontend/js/meetings.js:970 |
+| `micControlsInto` | frontend/js/meetings.js:1609 |
+| `micLevelInto` | frontend/js/meetings.js:1732 |
+| `nameMeetingMic` | frontend/js/meetings.js:1773 |
+| `noteRecording` | frontend/js/meetings.js:1808 |
+| `noteRecordingByName` | frontend/js/meetings.js:1798 |
+| `noteRecoveredRecordings` | frontend/js/meetings.js:1478 |
+| `openLiveCaptionsFrom` | frontend/js/meetings.js:1529 |
+| `openMeetingRecorder` | frontend/js/meetings.js:976 |
 | `openMeetingSheet` | frontend/js/meetings.js:340 |
 | `openNewMeeting` | frontend/js/meetings.js:137 |
-| `openVoiceNote` | frontend/js/meetings.js:996 |
-| `resetMeetingUI` | frontend/js/meetings.js:948 |
-| `saveMeetingDocument` | frontend/js/meetings.js:1426 |
-| `saveMeetingNote` | frontend/js/meetings.js:1461 |
-| `saveVoiceNoteText` | frontend/js/meetings.js:1479 |
+| `openVoiceNote` | frontend/js/meetings.js:1002 |
+| `resetMeetingUI` | frontend/js/meetings.js:954 |
+| `saveMeetingDocument` | frontend/js/meetings.js:1432 |
+| `saveMeetingNote` | frontend/js/meetings.js:1467 |
+| `saveVoiceNoteText` | frontend/js/meetings.js:1485 |
 | `setMeetingState` | frontend/js/meetings.js:899 |
-| `showMeetingRecorder` | frontend/js/meetings.js:1001 |
+| `showMeetingRecorder` | frontend/js/meetings.js:1007 |
 | `startMeetingWave` | frontend/js/meetings.js:761 |
 | `stopMeetingTimer` | frontend/js/meetings.js:881 |
-| `stopMeetingTranscription` | frontend/js/meetings.js:1352 |
-| `syncCaptionsDoors` | frontend/js/meetings.js:1517 |
-| `syncMicSelects` | frontend/js/meetings.js:1678 |
-| `syncRecordingDock` | frontend/js/meetings.js:925 |
-| `testMicrophone` | frontend/js/meetings.js:1687 |
-| `toggleMeetingPause` | frontend/js/meetings.js:1396 |
-| `toggleMeetingRecording` | frontend/js/meetings.js:1043 |
+| `stopMeetingTranscription` | frontend/js/meetings.js:1358 |
+| `syncCaptionsDoors` | frontend/js/meetings.js:1523 |
+| `syncMicSelects` | frontend/js/meetings.js:1684 |
+| `syncRecordingDock` | frontend/js/meetings.js:931 |
+| `testMicrophone` | frontend/js/meetings.js:1693 |
+| `toggleMeetingPause` | frontend/js/meetings.js:1402 |
+| `toggleMeetingRecording` | frontend/js/meetings.js:1049 |
 
 ### frontend/js/mermaid-draw.js (32)
 
@@ -35489,7 +35489,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28428)
+## Tests (28429)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37096,7 +37096,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_extras_desktop_locked.py | 5 |
 | tests/test_extras_download.py | 27 |
 | tests/test_extras_inplace_progress.py | 5 |
-| tests/test_extras_live_c.py | 5 |
+| tests/test_extras_live_c.py | 6 |
 | tests/test_extras_locks_691.py | 5 |
 | tests/test_f13_ek_1110.py | 4 |
 | tests/test_f2_in_shortcut_table_l_ui14.py | 3 |

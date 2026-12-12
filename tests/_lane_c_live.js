@@ -127,6 +127,64 @@ const SCENARIOS = {
       notes: await walk('notes', ['notes', 'questions'], 4, 'close'),
     };
   },
+  //: L-world-class-935: focus fell to the page body after Stop in the recorder and after Delete (and its Undo) on a recording.
+  async focusAfterActs(page) {
+    const focused = () => page.evaluate(() => {
+      const el = document.activeElement;
+      return el === document.body || !el ? 'BODY' : `${el.tagName}#${el.id}.${el.className}|${el.closest('.recording-row')?.dataset.recordingId || ''}`;
+    });
+    await page.evaluate(() => openMeetingRecorder());
+    await page.waitForFunction(() => !document.getElementById('meeting-overlay')?.classList.contains('hidden'), null, { timeout: 15000 });
+    await page.focus('#meeting-record');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(2000);
+    await page.focus('#meeting-record');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('meeting-card').dataset.state === 'transcribing', null, { timeout: 10000 }).catch(() => {});
+    const whileSaving = await focused();
+    await page.waitForFunction(() => ['saved', 'review'].includes(document.getElementById('meeting-card').dataset.state), null, { timeout: 30000 });
+    await page.waitForTimeout(400);
+    const afterStop = await focused();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    // Two more recordings, so a deleted row has a neighbour.
+    await page.evaluate(async () => {
+      for (const title of ['Focus two', 'Focus three']) {
+        const row = await apiJson('/recordings', { method: 'POST', body: JSON.stringify({ title, mime: 'audio/wav' }) });
+        const form = new FormData();
+        const view = new DataView(new ArrayBuffer(44 + 16000));
+        const text = (at, str) => [...str].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+        text(0, 'RIFF'); view.setUint32(4, 36 + 16000, true); text(8, 'WAVEfmt ');
+        view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+        view.setUint32(24, 8000, true); view.setUint32(28, 16000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+        text(36, 'data'); view.setUint32(40, 16000, true);
+        form.append('file', new Blob([view.buffer], { type: 'audio/wav' }), 'a.wav');
+        form.append('duration_ms', '1000');
+        await api.upload(`/recordings/${row.id}/chunk`, form);
+        await apiJson(`/recordings/${row.id}/finish`, { method: 'POST', body: JSON.stringify({ duration_ms: 1000 }) });
+      }
+    });
+    await page.evaluate(() => MeetingsKit.openRecordings());
+    await page.waitForFunction(() => document.querySelectorAll('#recordings-list .recording-row').length >= 3, null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const firstId = await page.evaluate(() => document.querySelector('#recordings-list .recording-row').dataset.recordingId);
+    const opener = `#recordings-list .recording-row[data-recording-id="${firstId}"] .menu-wrap > button`;
+    await page.focus(opener);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    const item = page.locator('.action-menu:not(.hidden) [role="menuitem"]', { hasText: 'Delete' });
+    await item.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((id) => !document.querySelector(`#recordings-list [data-recording-id="${id}"]`), firstId, { timeout: 10000 });
+    await page.waitForTimeout(500);
+    const afterDelete = await focused();
+    await page.locator('.toast button', { hasText: 'Undo' }).first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((id) => document.querySelector(`#recordings-list [data-recording-id="${id}"]`), firstId, { timeout: 10000 });
+    await page.waitForTimeout(500);
+    const afterUndo = await focused();
+    return { whileSaving, afterStop, afterDelete, afterUndo, firstId };
+  },
 };
 
 (async () => {

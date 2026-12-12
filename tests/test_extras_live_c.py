@@ -110,3 +110,14 @@ def test_closing_the_tour_returns_to_where_it_started(scenario) -> None:
     for run in (got["basics"], got["notes"]):
         assert run["during"] != run["before"], f"the walk never moved, so it proves nothing: {got}"
         assert run["after"] == run["before"], f"the tour did not hand the page back: {got}"
+
+
+def test_focus_has_somewhere_to_go_after_stop_delete_and_undo(scenario) -> None:
+    """L-world-class-935: after Stop, Delete and its Undo document.activeElement was BODY (WCAG 2.4.3)."""
+    got = scenario("focusAfterActs")
+    assert "error" not in got, got
+    for act in ("whileSaving", "afterStop", "afterDelete", "afterUndo"):
+        assert got[act] != "BODY", f"focus fell to the page after {act}: {got}"
+    assert got["afterStop"].startswith("BUTTON#meeting-"), got
+    assert "|" in got["afterDelete"] and not got["afterDelete"].endswith("|"), f"Delete should hand focus to a row: {got}"
+    assert "|" in got["afterUndo"] and not got["afterUndo"].endswith("|"), f"Undo from the toast should hand focus to a row: {got}"
