@@ -247,7 +247,7 @@ def test_first_settings_match_paints_before_history_selects_and_job_runs():
     assert "showSettingsSection(first, true)" in tools
     body = read("settings.js").split("function showSettingsSection(name, settle", 1)[1].split("\n}\n", 1)[0]
     assert 'if (!settle) recordTabVisit("settings", name);' in body
-    assert "if (!settle) enhanceAllSelects(" in body
+    assert "if (!settle) enhanceAllSelects(" not in body and "  enhanceAllSelects($(`settings-${name}`));" in body.split("afterFrames(() => {", 1)[0]
     later = body.split("afterFrames(() => {", 1)[1]
-    assert "currentSettingsSection !== name" in later and "recordTabVisit(" in later and "enhanceAllSelects(" in later
+    assert "currentSettingsSection !== name" in later and "recordTabVisit(" in later and "enhanceAllSelects(" not in later
     assert "function showSettingsSectionEndingPreview(name, settle)" in read("settings-controls-maintenance.js")

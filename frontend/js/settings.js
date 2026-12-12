@@ -116,7 +116,7 @@ onSurface("notes", () => {
 });
 
 //: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
-//: entry, the custom selects, the job-run lines) runs two frames on, if that pane is still the one shown (L-ui-modernisation-455).
+//: entry, the job-run lines) runs two frames on, if that pane is still the one shown; the pane's selects are enhanced before its first frame, so none shows native (L-ui-modernisation-455).
 function showSettingsSection(name, settle = false) {
   //: Each pane is a surface of its own, built on its first visit (L675).
   surfaceBuild(`settings-${name}`);
@@ -150,7 +150,7 @@ function showSettingsSection(name, settle = false) {
   for (const section of SETTINGS_SECTIONS) {
     $(`settings-${section}`).classList.toggle("hidden", section !== name);
   }
-  if (!settle) enhanceAllSelects($(`settings-${name}`));
+  enhanceAllSelects($(`settings-${name}`));
   ensureSettingsPaneTitle($(`settings-${name}`), name);
   ensureSettingsFoldAll($(`settings-${name}`));
   for (const button of document.querySelectorAll("#settings-nav button")) {
@@ -175,7 +175,6 @@ function showSettingsSection(name, settle = false) {
   afterFrames(() => {
     if (currentSettingsSection !== name) return;
     recordTabVisit("settings", name);
-    enhanceAllSelects($(`settings-${name}`));
     refreshJobRuns();
   }, 2);
 }
