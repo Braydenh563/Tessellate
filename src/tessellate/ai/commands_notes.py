@@ -187,7 +187,7 @@ _NOTES_SCOPE = lazy_compile(r"\s+(?:in|from|within|across|inside) (?:all )?(?:of
 _MENTIONING = lazy_compile(r"(?:what|which) notes (?:mention|contain|include) (?P<topic>.+?)[?.!\s]*", re.I)
 _ASKED_FIND = lazy_compile(
     r"(?:do i have (?:any ?thing|any notes?|notes?)|(?:are there|is there|have i got)(?: any)?(?: notes?)?(?: anything)?|any notes?|"
-    r"what notes (?:are about|do i have)|(?:show|give|get) me (?:everything|anything|all(?: of)? (?:my )?notes?))"
+    r"what notes (?:are about|do i have)|what are (?:all )?(?:of )?my notes|(?:show|give|get) me (?:everything|anything|all(?: of)? (?:my )?notes?))"
     r"(?: (?:i )?(?:wrote|have|saved|made|took))? (?:on|about|for|regarding|mentioning|mention|with|containing) (?P<topic>.+?)[?.!\s]*",
     re.I,
 )
