@@ -495,6 +495,13 @@
       if (nmbTempo.timer === id) nameMarkBuddyTempo();
     });
   }
+  //: **A kick reads after layout too** (L-general-439: `nameMarkBuddyTempo` in a 0ms timer as an act or a walk
+  //: started read `getAnimations` in a timer, 89.8ms forced style of 912 elements at 4x on a resized dashboard).
+  nmb.tempoNow = () => {
+    nmbTempo.seen = 0;
+    clearTimeout(nmbTempo.timer);
+    nmbTempo.timer = setTimeout(nameMarkBuddyTempoLaid, 0);
+  };
   function nameMarkBuddyTempo() {
     nmbTempo.timer = 0;
     if (globalThis.atlasTailCalm && !atlasTailCalm.rest.pacer) atlasTailCalm.rest.pacer = nameMarkBuddyKick;
@@ -667,5 +674,5 @@
     if (!document.hidden && !nmbTempo.timer) nameMarkBuddyTempo();
   });
   Object.assign(K, { NMB_GLIDE_PX, NMB_PLACES, NMB_RESTING_ACTS, nameMarkBuddyFollow, nameMarkBuddyKeepUp, nameMarkBuddyTempo, nmbFollow, nmbTempo });
-  Object.assign(window, { nameMarkBuddyTempo, nmbFollow, nmbTempo });
+  Object.assign(window, { nmbFollow, nmbTempo });
 })();

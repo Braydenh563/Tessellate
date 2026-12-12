@@ -395,7 +395,10 @@
       //: Blank cells with their outer pipes, so every one of them is a cell GFM
       //: can see (`docTableFillRowEdits` carries the reason a blank last cell
       //: without a trailing pipe is not a cell at all).
-      const table = "\n| Column | Column | Column |\n| --- | --- | --- |\n|  |  |  |\n|  |  |  |\n";
+      //: The leading line break parts the table from the line above; at the
+      //: page's start or under a blank line it would only add a second blank.
+      const above = start === 0 || value.slice(0, start).endsWith("\n\n") ? "" : "\n";
+      const table = `${above}| Column | Column | Column |\n| --- | --- | --- |\n|  |  |  |\n|  |  |  |\n`;
       box.value = value.slice(0, start) + table + value.slice(end);
       const at = start + table.indexOf("Column");
       box.setSelectionRange(at, at + "Column".length);

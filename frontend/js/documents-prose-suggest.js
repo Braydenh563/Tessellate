@@ -737,7 +737,11 @@ function docReadAloudNext() {
   utterance.onerror = (event) => {
     if (docReadAloud !== state) return;
     if (event.error === "canceled" || event.error === "interrupted") return;
-    toast(`Reading stopped: ${event.error || "the voice did not answer"}.`, "info");
+    //: The engine's error codes in words (audit 1212: a raw code was the reason); any other is the voice not answering.
+    const said = { "not-allowed": "the browser did not allow speech here", network: "the voice needs a connection",
+      "audio-busy": "the sound output is busy", "audio-hardware": "the sound output is busy",
+      "language-unavailable": "this voice is not available", "voice-unavailable": "this voice is not available" };
+    toast(`Reading stopped: ${said[event.error] || "the voice did not answer"}.`, "info");
     docReadAloudStop();
   };
   //: Held on the state, not only in a closure: Chromium collects an
@@ -752,7 +756,7 @@ function docReadAloudNext() {
   try {
     window.speechSynthesis.speak(utterance);
   } catch (error) {
-    toast(`Reading stopped: ${error && error.message ? error.message : "the voice did not answer"}.`, true);
+    toast("Reading stopped: the voice did not answer.", "info");
     docReadAloudStop();
   }
 }

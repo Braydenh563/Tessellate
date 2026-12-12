@@ -564,6 +564,10 @@ def _read_window(remainder: str, today: date, locale: str | None, operator_dates
     return remainder, since, until, phrase, soft
 
 
+#: `#pottery` is a tag, as the Notes filter reads it (L-general-480); a bare `#` or `#1` stays a word.
+_HASHTAG = lazy_compile(r"(?<!\S)#([^\W\d_][\w-]*)(?!\S)")
+
+
 def understand(question: str, now: datetime | date | None = None, locale: str | None = None) -> Understood:
     """Read a question for a time range and a subject.
 
@@ -579,6 +583,7 @@ def understand(question: str, now: datetime | date | None = None, locale: str | 
 
     # Operators first: they carry their own dates, and a `before:2026-01-01`
     # left in the text would be read a second time by the time pass below.
+    text = _HASHTAG.sub(r"tag:\1", text)
     text, without = _take_negated(text)
     text, categories, without_categories = _take_categories(text)
     text, groups = _take_groups(text)
@@ -782,7 +787,13 @@ def search_terms(text: str) -> list[str]:
     #: A piece before a hyphen is a prefix, not half a contraction: "re-measured"
     #: keeps its "re", which the composer's sentence lengths count (test_select_score_paths).
     words = [(m.group(), plain[m.end():m.end() + 1] == "-") for m in re.finditer(r"\w+", plain)]
-    terms = [w for w, prefix in words if len(w) > 1 and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))]
+    #: "Note 7" names a note by its title: the digit after "note" is a term though it is one character (L-general-469).
+    terms = [
+        w
+        for at, (w, prefix) in enumerate(words)
+        if (len(w) > 1 or (w.isdigit() and at and words[at - 1][0] in ("note", "notes")))
+        and (w not in STOPWORDS or (prefix and w in CONTRACTION_PIECES))
+    ]
     #: "what do I know about Lisbon": "about" introduces the subject and is not
     #: part of it, so it matched every note that merely says "about" (audit
     #: 1030 Z41). Alone, it is still a word to look for.

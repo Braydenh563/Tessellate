@@ -39,8 +39,9 @@ def test_the_guard_only_counts_a_loaded_dirty_popup():
 def test_nothing_saves_on_the_way_out():
     assert "keepGraphPopupEdit" not in GRAPH
     assert "leaving" not in _fn("saveGraphPopup", "async function")
-    # The only caller of the write is the Save button.
-    assert GRAPH.count("saveGraphPopup(") == 2  # the definition and the click
+    # The only callers of the write are the Save button and its chord (Ctrl+S or Ctrl+Enter, L-graph-62): a press, never a close.
+    assert GRAPH.count("saveGraphPopup(") == 3  # the definition, the click and the chord
+    assert "saveGraphPopup();\n  });\n});" in GRAPH  # the chord's call is the popup's keydown handler's last line
 
 
 def test_a_late_save_does_not_close_or_overwrite_the_next_popup():

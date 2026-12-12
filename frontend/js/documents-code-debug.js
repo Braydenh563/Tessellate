@@ -425,6 +425,48 @@ const DOC_PANEL_TABS = [
 //: number of the last line sent to be evaluated. One object, not a `let`.
 const DOC_PANEL = { tab: "output", history: { python: [], js: [] }, at: -1, evalSeq: 0 };
 
+//: **A document's last output outlives the panel** (L-documents-224): the panel is rebuilt for each document, so leaving one
+//: kept nothing. `stash` takes the rows when the panel goes, `adopt` puts them into the next panel for that document with
+//: "Stopped when you left" if it was still going, and `reopen` brings the panel back when the document is opened again.
+DOC_PANEL.kept = new Map();
+DOC_PANEL.stash = (run) => {
+  if (run.docId == null || !run.rows) return;
+  DOC_PANEL.kept.set(run.docId, { rows: [...run.log.children], count: run.rows, was: run.running, status: run.status.textContent });
+  //: A few documents, not a history: the oldest goes first.
+  if (DOC_PANEL.kept.size > 8) DOC_PANEL.kept.delete(DOC_PANEL.kept.keys().next().value);
+};
+DOC_PANEL.adopt = (run) => {
+  run.docId = currentDoc?.id ?? null;
+  const kept = DOC_PANEL.kept.get(run.docId);
+  if (!kept) return;
+  DOC_PANEL.kept.delete(run.docId);
+  run.log.append(...kept.rows);
+  run.rows = kept.count;
+  docRunSetStatus(kept.was ? "Stopped when you left." : kept.status, false);
+};
+DOC_PANEL.reopen = () => {
+  if (docRun || !docCmView || !docRunToggle || !DOC_PANEL.kept.has(currentDoc?.id ?? null)) return;
+  docCmView.dispatch({ effects: docRunToggle.of(true) });
+};
+
+//: **Icons, with their words as the tooltip and the accessible name**
+//: (the owner, 2026-10-10: the head ran onto a second row). Eight actions
+//: with words need 480px the head does not have beside five tabs; as the
+//: app's one icon button they are 28px each at every width.
+docRunPanel.button = (label, icon, action, hint) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "ghost small icon-only";
+  b.title = hint;
+  const i = document.createElement("i");
+  i.className = `ph ${icon}`;
+  i.setAttribute("aria-hidden", "true");
+  b.setAttribute("aria-label", label);
+  b.append(i);
+  b.addEventListener("click", action);
+  return b;
+};
+
 //: The panel's DOM, built when it opens; the sandbox frame lives in it, so
 //: closing the panel removes the frame and whatever was running with it.
 //: Its head is a dock (DESIGN.md's recipe): the tabs as its identity
@@ -447,23 +489,7 @@ function docRunPanel(view) {
   identity.append(tabList, status);
   const actions = document.createElement("div");
   actions.className = "dock-actions cm-run-actions";
-  //: **Icons, with their words as the tooltip and the accessible name**
-  //: (the owner, 2026-10-10: the head ran onto a second row). Eight actions
-  //: with words need 480px the head does not have beside five tabs; as the
-  //: app's one icon button they are 28px each at every width.
-  const button = (label, icon, action, hint) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ghost small icon-only";
-    b.title = hint;
-    const i = document.createElement("i");
-    i.className = `ph ${icon}`;
-    i.setAttribute("aria-hidden", "true");
-    b.setAttribute("aria-label", label);
-    b.append(i);
-    b.addEventListener("click", action);
-    return b;
-  };
+  const button = docRunPanel.button;
   const again = button("Run again", "ph-play", () => docRunCode(), "Run the file again (Ctrl+Shift+Enter)");
   const tests = button("Run tests", "ph-flask", () => docRunCode({ mode: "test" }), "Run the tests in this file and list each one");
   tests.classList.add("cm-run-tests-btn");
@@ -676,13 +702,13 @@ function docRunPanel(view) {
   //: run left in the console's namespace is not this document's.
   if (pythonFile && docRun.frame.mmReady) docRun.frame.contentWindow?.postMessage({ type: "forget", mmRun: 0 }, "*");
   if (typeof docIdeRunGrip === "function") docIdeRunGrip(dom, view);
-  docRunShowTab(DOC_PANEL.tab);
+  docRunShowTab(DOC_PANEL.tab); DOC_PANEL.adopt(docRun);
   return {
     dom,
     top: false,
     destroy: () => {
       if (docRun && docRun.dom === dom) {
-        clearTimeout(docRun.timer);
+        clearTimeout(docRun.timer); DOC_PANEL.stash(docRun);
         clearTimeout(docRun.liveTimer);
         docRunJobEnd(docRun);
         //: The shared page outlives the panel, so a script still going would

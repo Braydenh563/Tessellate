@@ -245,6 +245,7 @@
   function closeSearchSuggest() {
     if (!searchSuggest) return;
     const { input, box, ghost, onInput, onKey, onBlur, onScroll, stopResize } = searchSuggest;
+    clearTimeout(searchSuggest.timer);
     input.removeEventListener("input", onInput);
     input.removeEventListener("keydown", onKey, true);
     input.removeEventListener("blur", onBlur);
@@ -515,8 +516,20 @@
       if (!searchSuggest || searchSuggest.accepting) return;
       searchSuggest.quiet = false;
       searchSuggest.touched = performance.now();
-      fillSearchSuggest();
-      placeSearchSuggestSoon();
+      //: A burst of keys is one rebuild (L-ui-modernisation-419: 15 long tasks, 1121 ms for "note 1" at 4x
+      //: CPU): the first key fills at once, the rest wait 60ms for the last and show the list for what is typed then.
+      const state = searchSuggest;
+      if (state.timer) return;
+      const idle = performance.now() - (state.filled || 0) > 150;
+      const run = () => {
+        state.timer = 0;
+        if (searchSuggest !== state) return;
+        state.filled = performance.now();
+        fillSearchSuggest();
+        placeSearchSuggestSoon();
+      };
+      if (idle) run();
+      else state.timer = setTimeout(run, 60);
     };
     const onKey = (event) => {
       const state = searchSuggest;

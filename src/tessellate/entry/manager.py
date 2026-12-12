@@ -104,6 +104,26 @@ def log_action(
     )
 
 
+#: A private note's open is written once an hour, not once per read (L-general-482).
+DECRYPTED_REPEAT_HOURS = 1
+
+
+def log_decrypted_once(session: Session, entry_id: int) -> None:
+    """The audit row for opening a private note, unless one was written lately."""
+    from datetime import timedelta
+
+    from tessellate.core.database import AuditLog
+
+    since = utcnow() - timedelta(hours=DECRYPTED_REPEAT_HOURS)
+    recent = session.scalar(
+        select(AuditLog.id).where(
+            AuditLog.action == "decrypted", AuditLog.entity_type == "entry", AuditLog.entity_id == entry_id, AuditLog.created_at >= since
+        ).limit(1)
+    )
+    if recent is None:
+        log_action(session, "decrypted", "entry", entry_id)
+
+
 def category_space(session: Session, workspace_id: str | None = None) -> str:
     """The one space a category lookup or insert belongs to.
 

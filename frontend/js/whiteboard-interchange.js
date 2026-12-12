@@ -1038,7 +1038,7 @@
   //: The SVG is built synchronously, before any await, because the click that
   //: leaves the board hides it and the export reads live sizes.
   const WB_THUMB = Object.freeze({ width: 480, maxHeight: 960, quality: 0.6, delayMs: 3000, maxBytes: 60 * 1024 });
-  const wbThumbState = { timer: null, pending: null, busy: false };
+  const wbThumbState = { timer: null, pending: null, busy: false, drawn: null };
 
   //: The default board has no note and no id; the server keeps its thumbnail
   //: under 0 (the owner, 2026-10-26: "the default board doesnt get a thumbnail":
@@ -1053,6 +1053,17 @@
     wbThumbState.timer = setTimeout(wbThumbFlush, WB_THUMB.delayMs);
   }
 
+  //: What the thumbnail is drawn from, as one string; null when it cannot be written (then it draws).
+  //: A card's words are its note's title, which no row holds, so they are read off the cards.
+  function wbThumbRows(id) {
+    try {
+      const cards = wbState.nodes?.length ? [...wbInstances.queryAll("#wb-html-layer .node-card .wb-card-content")].map((el) => el.textContent) : [];
+      return JSON.stringify([id, wbState.nodes, wbState.sketches, wbState.objects, cards]);
+    } catch {
+      return null;
+    }
+  }
+
   async function wbThumbFlush() {
     clearTimeout(wbThumbState.timer);
     const id = wbThumbState.pending;
@@ -1061,6 +1072,11 @@
     if (id === null || wbThumbState.busy || String(wbThumbBoardId()) !== String(id)) return;
     if (!container || container.offsetParent === null) return;
     if (!(wbState.nodes?.length || wbState.sketches?.length || wbState.objects?.length)) return;
+    //: **Drawn only when the board changed** (L-general-496): a selection or a pan marks the
+    //: thumbnail too, and each such flush drew the whole board for export (265-524 ms on 300
+    //: cards) before the server could say its picture was current. The rows, as text, say it first.
+    const rows = wbThumbRows(id);
+    if (rows !== null && rows === wbThumbState.drawn) return;
     let built;
     try {
       built = wbBuildExportSvg("board");
@@ -1070,7 +1086,7 @@
     wbThumbState.busy = true;
     try {
       const state = await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
-      if (state.stored === state.fp) return;
+      if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
       const w = Math.max(1, Math.min(WB_THUMB.width, Math.round(built.width)));
       const h = Math.max(1, Math.min(WB_THUMB.maxHeight, Math.round((built.height * w) / built.width)));
       let blob = null;
@@ -1086,6 +1102,7 @@
         body: blob,
         silent: true,
       });
+      wbThumbState.drawn = rows;
     } catch {
       // A thumbnail is a convenience: the SVG preview stays the fallback.
     } finally {

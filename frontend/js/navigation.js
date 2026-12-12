@@ -1165,6 +1165,10 @@ async function goToTabHistory(next, { fromBrowser = false } = {}) {
     tabHistory.index = from;
     if (fromBrowser && next !== from) history.go(from - next);
   }
+  //: Back and Forward rebuild the tab, which leaves focus on the page's body (L-ui-modernisation-425): it
+  //: lands on the tab's own button, where a keyboard walk would have been.
+  const held = document.activeElement;
+  if (!held || held === document.body || held.closest?.(".hidden, [hidden]")) $(`tab-btn-${entry.tab}`)?.focus({ preventScroll: true });
   paintTabHistory();
 }
 

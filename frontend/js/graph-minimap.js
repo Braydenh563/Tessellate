@@ -26,13 +26,35 @@ function placeGraphNewNote() {
   popup.style.top = `${Math.min(Math.max(rawY, 8), Math.max(8, room - size.height - 8))}px`;
 }
 
-function closeGraphNewNote() {
+//: Typed text in the New note form (L-graph-56: Esc and a click outside threw it
+//: away without a word, where the note popup asks first). One card for every way out at once, the note popup's wording.
+async function graphNewMayLeave() {
+  const typed = ["graph-new-content", "graph-new-note-title", "graph-new-tags"].some((id) => $(id).value.trim());
+  if ($("graph-new").classList.contains("hidden") || !typed) return true;
+  if (!graphLate.newLeaveAsk) {
+    graphLate.newLeaveAsk = confirmDialog("Discard your changes to this note?", {
+      confirmLabel: "Discard changes",
+      cancelLabel: "Keep editing",
+    }).finally(() => {
+      graphLate.newLeaveAsk = null;
+    });
+  }
+  const leave = await graphLate.newLeaveAsk;
+  if (!leave) $("graph-new-content")?.focus({ preventScroll: true });
+  return leave;
+}
+
+//: True when the form closed. `force` (a saved note) skips the question; an
+//: event passed by a button is not `true`, so those ask.
+async function closeGraphNewNote(force) {
+  if (force !== true && !(await graphNewMayLeave())) return false;
   graphNewLinkFrom = null;
   const popup = $("graph-new");
   const inside = popup.contains(document.activeElement);
   popup.classList.add("hidden");
   if (inside) focusBackTo(graphLate.newOpener, "#graph-add-node");
   graphLate.newOpener = null;
+  return true;
 }
 
 async function saveGraphNewNote() {
@@ -64,8 +86,9 @@ async function saveGraphNewNote() {
         body: JSON.stringify({ target_id: created.id }),
       }).catch(() => {}); // the note still exists even if linking fails
     }
-    closeGraphNewNote();
-    toast(graphNewLinkFrom !== null ? "Added and linked." : "Added to the map.");
+    const linked = graphNewLinkFrom !== null;
+    closeGraphNewNote(true);
+    toast(linked ? "Added and linked." : "Added to the map.");
     await loadEntries().catch(() => {});
     await renderGraph();
     // Land the eye on the note that was just created.

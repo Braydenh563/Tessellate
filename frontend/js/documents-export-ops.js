@@ -200,6 +200,8 @@
         //: stripped rather than kept: a style attribute here would be the app's
         //: own token vocabulary (`var(--accent-soft)`) resolving to nothing.
         if (attribute.name === "style") node.removeAttribute("style");
+        //: The preview's demoted heading level (navigation.js) is wrong in a file: an h1 read as level 3 (L-documents-194).
+        if (attribute.name === "aria-level") node.removeAttribute("aria-level");
       }
     }
     //: A saved file has no script (L-documents-98, measured in Chromium): a board card dragged there dropped nowhere, and the
@@ -225,7 +227,8 @@
 
   async function exportDocumentPdf() {
     if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentPdf] });
-    return docExportPdfRun();
+    await docExportPdfRun();
+    document.dispatchEvent(new Event("doc-menu-done"));
   }
 
 
@@ -449,11 +452,13 @@
 
   async function deleteCurrentDocument() {
     if (!currentDoc) return;
-    if (!(await confirmDialog(`Delete "${currentDoc.title}"? You can undo this straight after.`))) return;
-    const doomed = currentDoc;
-    currentDoc = null;
-    await deleteDocumentWithUndo(doomed);
-    await loadDocuments();
+    if (await confirmDialog(`Delete "${currentDoc.title}"? You can undo this straight after.`)) {
+      const doomed = currentDoc;
+      currentDoc = null;
+      await deleteDocumentWithUndo(doomed);
+      await loadDocuments();
+    }
+    document.dispatchEvent(new Event("doc-menu-done"));
   }
 
   //: The file's surface: what other files call (L-documents-117).

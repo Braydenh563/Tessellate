@@ -406,7 +406,7 @@
       // the prominent heading a title should be. `.entry-title` below defines
       // its own look rather than inheriting one built for a different job.
       const titleEl = document.createElement("p");
-      titleEl.className = "entry-title";
+      titleEl.className = "entry-title"; titleEl.dir = "auto"; // a note in Arabic or Hebrew lays out right to left (L-general-479)
       titleEl.textContent = entry.title;
       li.appendChild(titleEl);
       //: A daily note's title is its day (timeline.js, `dailyNoteTitle`), and
@@ -442,7 +442,7 @@
     }
 
     const content = document.createElement("p");
-    content.className = "entry-content";
+    content.className = "entry-content"; content.dir = "auto";
     // One long note used to push everything else off the screen, so the list
     // stopped being a list. Anything past this is clamped with a "Show more".
     //
@@ -478,7 +478,7 @@
       searchHighlightTerms(entry.id),
       //: Heading hashes are source, not words (dogfood item 18). Run on the
       //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
-      (prose) => prose.replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•")
+      (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•")
     );
     fillContent();
     //: **A card drawn open fills itself with the whole note** (INBOX 1525 review). A clipped row's card read the rest only

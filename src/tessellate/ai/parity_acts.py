@@ -48,6 +48,24 @@ _LISTISH = frozenset({"items", "tasks", "todos", "to-dos", "checklist", "list", 
 _SKILL = re.compile(rf"{_LEAD}(?:run|start|launch|use)\s+(?:the |my )?(?:skill\s+(?:called |named )?(?P<a>.+)|(?P<b>.+?)\s+skill)$", re.I)
 _NO_SKILL = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "a saved", "saved"})
 _OPEN_ITEM = re.compile(r"^\s*[-*+]\s+\[ \]\s+(.+?)\s*$", re.M)
+#: A section named for work to do: its plain bullets are open lines too ("Actions:", "## Next steps"), until a blank line (L-chat-500).
+_TASK_HEAD = re.compile(r"^\s*(?:#{1,6}\s*)?(?:actions?|action items|to-?do|to do|next steps|tasks)\s*:?\s*$", re.I)
+_PLAIN_BULLET = re.compile(r"^\s*[-*+]\s+(?!\[[xX ]\])(.+?)\s*$")
+
+
+def _open_items(content: str) -> list[str]:
+    """The open lines of a note: unticked checkboxes, and the plain bullets under an "Actions:" style heading, in order."""
+    out, in_section = [], False
+    for line in content.splitlines():
+        if _TASK_HEAD.match(line):
+            in_section = True
+        elif not line.strip():
+            in_section = in_section and not out  # a blank line after the heading is not its end
+        elif (box := _OPEN_ITEM.match(line)) or (in_section and (box := _PLAIN_BULLET.match(line))):
+            out.append(box.group(1))
+        else:
+            in_section = False
+    return out
 _MAX_REMINDERS = 12
 
 
@@ -262,7 +280,7 @@ def _to_reminders(session: Session, parsed: dict, note_ids: list[int] | None, he
     ok, skipped = helpers["split_allowed"]([entry])
     if not ok:
         return {"line": helpers["summarise_done"]([], skipped)}
-    items = [m.group(1) for m in _OPEN_ITEM.finditer(entry.content or "")][:_MAX_REMINDERS]
+    items = _open_items(entry.content or "")[:_MAX_REMINDERS]
     title = helpers["item"](entry)
     if not items:
         return {"line": f"“{title}” has no open checklist lines to turn into reminders."}

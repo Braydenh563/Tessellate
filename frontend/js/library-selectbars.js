@@ -10,8 +10,10 @@
 // was no reason to change that shape while moving it.
 onDomReady(() => onSurface("library", () => {
   const librarySubtabs = document.getElementById("library-subtabs");
-  const LIBRARY_SECTION_FRESH_MS = 5000;
+  //: Skills and Bookmarks keep a minute, until anything is written (L-general-506: 4 requests and +507 listeners, 1 and +709, a visit).
+  const LIBRARY_SECTION_FRESH_MS = 5000, LIBRARY_SECTION_KEEP = { "library-view-skills": 60_000, "library-view-links": 60_000 };
   const librarySectionShownAt = {};
+  document.addEventListener("notebook-written", () => { for (const id in librarySectionShownAt) delete librarySectionShownAt[id]; });
   if (librarySubtabs) {
     const buttons = librarySubtabs.querySelectorAll("button");
     // "library-view-documents" is the *All* view, it kept its id when it was
@@ -56,17 +58,14 @@ onDomReady(() => onSurface("library", () => {
           }
         });
 
-        //: **A sub-tab shown a moment ago is not fetched again** (the owner:
-        //: "it can be a bit glitchy and flashy switching somewhat fast
-        //: through the library subtabs"). Every press re-fetched and rebuilt
-        //: its section from scratch, so flicking Documents, Boards, Skills
-        //: and back rebuilt each one per press, and presses faster than a
-        //: fetch stacked two rebuilds of one section on top of each other.
-        //: Within a few seconds the section is shown as it was; after that,
-        //: or from any other path that changes its data, it renders as before.
+        //: **A sub-tab shown a moment ago is not fetched again** (the owner: "it can be a bit glitchy and
+        //: flashy switching somewhat fast through the library subtabs"): every press re-fetched and rebuilt
+        //: its section, and presses faster than a fetch stacked two rebuilds. Within a few seconds the
+        //: section is shown as it was; after that, or from any path that changes its data, it renders.
         const now = Date.now();
-        const fresh = now - (librarySectionShownAt[targetId] || 0) < LIBRARY_SECTION_FRESH_MS;
-        librarySectionShownAt[targetId] = now;
+        const fresh = now - (librarySectionShownAt[targetId] || 0) < (LIBRARY_SECTION_KEEP[targetId] || LIBRARY_SECTION_FRESH_MS);
+        //: The minute-long keeps do not slide, so a list visited often is still asked within a minute.
+        if (!fresh || !LIBRARY_SECTION_KEEP[targetId]) librarySectionShownAt[targetId] = now;
         if (targetId === "library-view-media") {
           setLibraryMediaKind(btn.dataset.mediaKind);
           //: Images and Files share one grid: with the cache in hand the new

@@ -198,7 +198,9 @@
     LAG.timer = 0;
     const events = LAG.queue.splice(0, 20).map(({ t, ...rest }) => rest);
     if (!events.length) return Promise.resolve();
-    return api("/logs/lag", { method: "POST", body: JSON.stringify({ events }) }).catch(() => {});
+    //: `readOnly`: a lag report is not a notebook write, so it neither empties the read cache nor
+    //: tells the dashboard and other windows something changed (L-general-504).
+    return api("/logs/lag", { method: "POST", body: JSON.stringify({ events }), readOnly: true }).catch(() => {});
   }
 
   function lagFrame(e) {

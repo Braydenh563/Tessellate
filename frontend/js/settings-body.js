@@ -251,7 +251,15 @@ const SURFACES = Object.assign(new Map(), {
     }
   },
   warmLater(delay) {
-    const go = () => SURFACES.warm();
+    //: Idle time only (L-graph-69): the callback also comes on its timeout, or with a sliver of a slot between a busy
+    //: page's frames, and a warm-up then ran inside the map's settling, long tasks up to 341 ms at 4x. Such a slot
+    //: waits again, four times at most, so a page that is never idle still warms.
+    const go = (deadline) => {
+      const busy = deadline && (deadline.didTimeout || deadline.timeRemaining() < 10);
+      SURFACES.busySlots = busy ? (SURFACES.busySlots ?? 0) + 1 : 0;
+      if (SURFACES.busySlots % 5) return SURFACES.warmLater(1000);
+      SURFACES.warm();
+    };
     setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 6000 }) : go()), delay);
   },
 });

@@ -375,20 +375,16 @@ function glideStrip(strip) {
       return;
     }
     const { next, from, ms, ease } = seen;
+    //: Animate BEFORE the writes: `animate` on a pseudo-element settles style, and after the `--glide-*` writes
+    //: that was a pass over every inheriting descendant (L-world-class-952). Not `getAnimations`: also a pass.
+    if (from && ms && window.KeyframeEffect && "pseudoElement" in KeyframeEffect.prototype) {
+      glided?.cancel();
+      const lift = `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})`;
+      glided = strip.animate([{ transform: lift }, { transform: "none" }], { duration: ms, easing: ease, pseudoElement: "::before" });
+    }
     for (const k of ["x", "y", "w", "h"]) strip.style.setProperty(`--glide-${k}`, `${next[k]}px`);
     if (!strip.classList.contains("has-glide")) strip.classList.add("has-glide");
     at = next;
-    if (!from || !ms || !window.KeyframeEffect || !("pseudoElement" in KeyframeEffect.prototype)) return;
-    //: The one it started itself, not `getAnimations`: that settled the style
-    //: the custom properties above had just dirtied (8 to 73ms a switch).
-    glided?.cancel();
-    glided = strip.animate(
-      [
-        { transform: `translate(${from.x - next.x}px, ${from.y - next.y}px) scale(${from.w / next.w}, ${from.h / next.h})` },
-        { transform: "none" },
-      ],
-      { duration: ms, easing: ease, pseudoElement: "::before" }
-    );
   };
   const place = (move) => draw(measure(move));
   strip.glide = place;
@@ -907,7 +903,7 @@ function previewBlocks(text) {
 }
 
 function notePreviewText(content) {
-  return previewBlocks(stripFrontmatter(content || ""))
+  return footnoteMarks(previewBlocks(stripFrontmatter(content || "")), true)
     .replace(/[\u202a-\u202e\u2066-\u2069]/g, "") // bidi controls reorder a label (N20)
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")

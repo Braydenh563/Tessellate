@@ -251,11 +251,13 @@ def test_the_track_has_visible_round_corners():
     """The owner, 2026-10-11: "can this audio track have curved corners??".
     It had 2.4px of corner and a fill the card's own tint matched; now the
     recorder's corner, the track tint, and bars kept off the corners (the
-    corner pixel measured transparent)."""
+    corner pixel measured transparent). L-world-class-946 moved the corner read into
+    `recordingMeasure`, so every wave is measured before any is painted; the paint uses it."""
     rule = _rule(".recording-wave")
     assert "border-radius: var(--radius-md)" in rule and "background: var(--chip-bg)" in rule
+    measure = JS.split("function recordingMeasure(")[1].split("\n}\n")[0]
     paint = JS.split("function recordingPaint(")[1].split("\n}\n")[0]
-    assert "borderTopLeftRadius" in paint and "inset + i * bar" in paint
+    assert "borderTopLeftRadius" in measure and "box.inset" in paint and "inset + i * bar" in paint
 
 
 def test_no_recordings_is_the_empty_state_recipe():

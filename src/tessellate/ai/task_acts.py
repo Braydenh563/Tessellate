@@ -15,10 +15,13 @@ the words are matched as stems (`meaning.stem`) so "reading" finds "read".
 from __future__ import annotations
 
 import re
+from datetime import datetime
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import meaning
+from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
 from tessellate.core.lazyre import lazy_compile
 
 _BOX = re.compile(r"^(?P<lead>[ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[ \][ \t]+(?P<item>\S.*?)[ \t]*$", re.MULTILINE)
@@ -655,6 +658,8 @@ def _plan_each(session: Session, parsed: dict, card, title, head: str, tail: str
     items, left, said = pick_each(session, parsed, title)
     if not items:
         #: "the first one" is still an ordinal when no list was shown to count from.
+        if (twins := _twins(_candidates(session, parsed.get("kind"), title, done=parsed.get("intent") == "uncomplete"), _stems(str(parsed.get("about") or "")))) is not None:
+            return _told_apart(twins, head, tail)
         return {"line": NO_LIST if ordinal_of(parsed.get("about")) else said}
     label = _each_label(head, tail, items)
     return {"line": f"{label}.", "card": card(label, _each_steps(items, reminder_step, rewrite), left)}
@@ -704,18 +709,19 @@ def plan_snooze(session: Session, parsed: dict, card, title, said_when, now=None
     due = parsed.get("due_at")
     if due is None:
         return {"line": f"Until when? Say it like: snooze {parsed['about']} until Friday."}
-    #: Read on the person's clock (aware), compared and stored as wall time like `now` (naive).
+    #: Read on the person's clock (aware), compared as wall time like `now` (naive); the step carries it as one aware moment (L-chat-502).
+    stored = _utc_iso(due)
     due = due.replace(tzinfo=None)
     #: The run stores with `restore=True`, which skips the route's past check.
     if now is not None and due <= now:
         return {"line": f"That time has passed. Say a later one, like: snooze {parsed['about']} until tomorrow."}
     when = said_when(due)
     #: "for 2 hours, at 2pm", never "to in 2 hours" (audit 1029 C47).
-    label = f"Snooze “{item['text']}” " + (f"for {when[3:]}" if when.startswith("in ") else f"to {when}")
+    label = f"Snooze “{item['text']}” " + (f"for {when[3:]}" if when.startswith("in ") else f"to {when.removeprefix('on ')}")
     if parsed["intent"] == "reschedule":
         #: The old time is said, and is the undo's (the step's `was`).
         label = f"Move “{item['text']}” from {said_when(item['due'].replace(tzinfo=None)).removeprefix('on ')} to {when.removeprefix('on ')}"
-    arguments = {"reminder_id": item["id"], "due_at": due.isoformat(), "was": item["due"].isoformat()}
+    arguments = {"reminder_id": item["id"], "due_at": stored, "was": _utc_iso(item["due"], utc=True)}
     if parsed["intent"] == "reschedule":
         arguments["moved"] = True
     return {"line": f"{label}.", "card": card(label, [{"name": "snooze_reminder", "arguments": arguments}])}
@@ -736,7 +742,6 @@ def _named(session: Session, reminder_id: int) -> str:
 def run_step(session: Session, name: str, args: dict) -> dict:
     """Run `restore_reminder` (Undo of a cancel) or `snooze_reminder` through
     the reminders' own routes: {"label", "undo"}, or {"error"}."""
-    from datetime import datetime
 
     from fastapi import HTTPException
 

@@ -99,6 +99,8 @@ def rename_category(session: Session, category_id: int, new_name: str) -> dict:
         raise ValueError("That category no longer exists.")
     if is_blank(new_name):
         raise ValueError("A category needs a name.")
+    if category.name == UNCATEGORISED:
+        raise ValueError("Uncategorised is where notes go, so it can't be renamed.")
     new_name = category_label(new_name)
     if new_name == category.name:
         return {"renamed": False, "merged": False, "moved": 0}

@@ -423,9 +423,9 @@
     const held = state?.held;
     if (!held || !slots || text === held.text) return slots;
     state.held = null;
-    //: Only a time was said: the reading's own day (tomorrow) is a guess, the held day is not.
+    //: Only a time was said (a recurrence names its own day, L-ui-modernisation-415): the reading's day is a guess, the held day is not.
     const said = qaSpans(state).map((span) => span.kind);
-    if (slots.time && !slots.seconds && !said.includes("date") && !said.includes("datetime")) {
+    if (slots.time && !slots.seconds && !slots.recurring && !said.some((kind) => ["date", "datetime", "recurrence"].includes(kind))) {
       const joined = { ...slots, date: held.date, title: /^(at )?\d{1,2}(:\d{2})?\s*(am|pm)?$/i.test(slots.title) ? held.title : slots.title || held.title, joined: true };
       joined.due = qaDue(joined);
       return joined;
@@ -489,6 +489,7 @@
           });
       input.value = "";
       quickAddClear(input);
+      reminderFormClear(); // the form's own error is about words no longer there (L-ui-modernisation-447)
       reminderMadeUndo(reminder);
       status.textContent = `Added “${reminder.text}”: ${relativeWhen(reminder.due_at)}. Edit it below if needed.`;
       if (reminder.duplicate) toast(`You already had “${reminder.text}” at that time, so there are now two.`, "info");

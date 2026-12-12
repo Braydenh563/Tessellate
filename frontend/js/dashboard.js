@@ -472,15 +472,15 @@ function fetchDashStats() {
 //: the most expensive endpoint on the dashboard's list.
 let dashGraphInflight = null;
 let dashGraphAt = 0;
-function fetchDashGraph() {
-  const now = Date.now();
-  if (dashGraphInflight && now - dashGraphAt < 2000) return dashGraphInflight;
-  dashGraphAt = now;
-  //: `slim=1`, the map's own read (GRAPH_PLAN, a slimmer node): the widgets
-  //: read only each link's two ends, and one shape means one cached build
-  //: after a change serves the dashboard and the map alike.
-  dashGraphInflight = apiJson("/graph?slim=1", { silent: true });
-  return dashGraphInflight;
+//: The map reads through here too, `fresh` (L-graph-58): it joins a read in flight, never one that has landed.
+function fetchDashGraph(fresh = false) {
+  if (dashGraphInflight && (dashGraphInflight === fetchDashGraph.pending || (!fresh && Date.now() - dashGraphAt < 2000))) return dashGraphInflight;
+  dashGraphAt = Date.now();
+  //: `slim=1`, the map's own read (GRAPH_PLAN, a slimmer node): the widgets read only each link's
+  //: two ends, and one shape means one cached build after a change serves the dashboard and the map alike.
+  const read = (dashGraphInflight = fetchDashGraph.pending = apiJson("/graph?slim=1", { silent: true }));
+  read.catch(() => {}).finally(() => fetchDashGraph.pending === read && (fetchDashGraph.pending = null));
+  return read;
 }
 
 //: The notebook, for the four widgets that want the whole of it.
@@ -544,13 +544,14 @@ async function renderDashSubmessage() {
     apiJson("/insights/patterns", { silent: true }).catch(() => null),
     dashTodayLine(dashLine.bucket).catch(() => ""),
     spaceLine,
-    apiJson("/goals?kind=goal&state=open", { silent: true }).then((data) => data?.goals || []).catch(() => null), // null: no goal days counted, the reminders still are
+    //: `cacheMs`: the glance and the Goals widget ask the same at the same draw (L-general-516).
+    apiJson("/goals?kind=goal&state=open", { silent: true, cacheMs: 4000 }).then((data) => data?.goals || []).catch(() => null), // null: no goal days counted, the reminders still are
   ]);
   const bits = [];
   if (space) bits.push(["space", space]);
   if (composed) bits.push(["notes", composed]);
   else if (stats && !space) {
-    const n = stats.total_entries;
+    const n = noteEngine.shownTotal(stats.total_entries); // the status bar's number (L-general-470)
     bits.push(["notes", n === 0 ? "No notes yet" : `You have ${nounCount(n, "note")}`]);
   }
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).
@@ -774,7 +775,7 @@ async function renderDashGlance() {
     openReminders().catch(() => []),
     fetchDashStats().catch(() => null),
     dashEntries().catch(() => []),
-    apiJson("/goals?kind=goal&state=open").then((data) => data?.goals || []).catch(() => null), // null: no goal days counted, the reminders still are
+    apiJson("/goals?kind=goal&state=open", { cacheMs: 4000 }).then((data) => data?.goals || []).catch(() => null), // null: no goal days counted, the reminders still are
   ]);
   if (serial !== host.dataset.glanceDraw || !host.isConnected) return;
   const facts = dashGlanceFacts({ reminders, goals, stats, entries });

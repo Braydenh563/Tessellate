@@ -75,7 +75,7 @@ def export_backup(background_tasks: BackgroundTasks):
     #: `media/`. The same zip is what `POST /backups/bundle` seals with a
     #: password and `POST /backups/bundle/restore` reads back.
     backup_bundle.build_zip(config.data_dir, config.db_path, Path(tmp_path))
-    return FileResponse(tmp_path, media_type="application/zip", filename="memorymap_backup.zip", background=background_tasks)
+    return FileResponse(tmp_path, media_type="application/zip", filename="tessellate_backup.zip", background=background_tasks)
 
 @router.get("/export/json")
 

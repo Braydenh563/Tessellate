@@ -24,7 +24,7 @@ def test_new_map_toast_says_what_enter_does_while_typing():
     # only for the editor).
     # U41 (the owner, 2026-11-03): the toast is one line with an action; what Enter does while typing
     # moved behind it, to the Guide's "Mind map keys and controls" topic, which must still say it.
-    assert 'Tab adds a branch, Enter one beside it.`, false, { action: ["All keys", () => askAtlas("Mind map keys and controls")] }' in WB
+    assert 'Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { action: ["All keys", () => askAtlas("Mind map keys and controls")] }' in WB
     assert "Enter a sibling." not in WB
 
 

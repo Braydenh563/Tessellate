@@ -726,6 +726,8 @@ function wbCullNow(transform, size, unlessDrawn = false) {
   //: the Format panel's size fields, to resize it.
   const WB_TINY_SCREEN_W = 40;
   const WB_TINY_SCREEN_H = 28;
+  const WB_THIN_SCREEN_W = 96;
+  const WB_THIN_SCREEN_H = 64;
   //: A dragged branch's topics sit in its layer for the gesture (`wbMapDragLayer.open`).
   const dragLayer = wbMapDragLayer.live?.layer?.el;
   for (const el of dragLayer ? [...layer.children, ...dragLayer.children] : layer.children) {
@@ -738,6 +740,9 @@ function wbCullNow(transform, size, unlessDrawn = false) {
     //: Mid-zoom the marks wait for the settle's full cull: crossing the size flips hundreds of
     //: topics' grips on one step (mapperf 500, worst zoom 29 to 96ms).
     if (!unlessDrawn && el.classList.contains("wb-tiny") !== tiny) el.classList.toggle("wb-tiny", tiny);
+    //: Small but not tiny: the four edge grips go, the corners stay, so the box keeps a body to grab (L-whiteboard-115).
+    const thin = !tiny && !WB_MAP_KINDS.has(d.kind) && ((d.width || WB_CARD_DEFAULT_SIZE.w) * k < WB_THIN_SCREEN_W || (d.height || WB_CARD_DEFAULT_SIZE.h) * k < WB_THIN_SCREEN_H);
+    if (!unlessDrawn && el.classList.contains("wb-thin-grips") !== thin) el.classList.toggle("wb-thin-grips", thin);
     const keep =
       el.classList.contains("wb-selected") ||
       el.classList.contains("dragging") ||

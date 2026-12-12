@@ -136,7 +136,8 @@ def test_diagram_announcements_name_the_item_and_say_connector():
 def test_a_finding_with_one_answer_offers_change_and_fix_all_says_its_share():
     """Row 19: "Did you mean …?" and a grammar finding with one wording offered only Ignore; "Fix all 5" over 9 listed."""
     src = (JS / "documents-prose-check.js").read_text(encoding="utf-8")
-    assert 'finding.alternatives?.length === 1 ? finding.alternatives[0] : docSpellGuesses.hint(finding) || null' in src
+    #: The one-answer pick moved into docProseOneAnswer (L-documents deep audit 1212, tested there); the spelling hint still follows it.
+    assert "docProseOneAnswer(finding.alternatives) ?? (docSpellGuesses.hint(finding) || null)" in src
     assert "docProseFix({ ...finding, replacement: one })" in src
     assert '`Fix ${fixable.length.toLocaleString("en")} of ${n.toLocaleString("en")}`' in src
     fix_all = src[src.index("function docProseFixAll()"):]

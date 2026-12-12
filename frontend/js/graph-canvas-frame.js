@@ -36,10 +36,10 @@
   const GC_LINE_CONTRAST = 3.1;
   const GC_LINE_COVER = 0.75;
 
-  function gcInkAlpha(ink, ground) {
+  function gcInkAlpha(ink, ground, reach = false) {
     const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
     const ratio = (a) => { const L = [lum(ground.map((g, i) => g + (ink[i] - g) * a * GC_LINE_COVER)), lum(ground)].sort((p, q) => q - p); return (L[0] + 0.05) / (L[1] + 0.05); };
-    if (ratio(1) < GC_LINE_CONTRAST) return 1;
+    if (ratio(1) < GC_LINE_CONTRAST) return reach ? null : 1;
     let lo = 0, hi = 1;
     for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (ratio(mid) < GC_LINE_CONTRAST) lo = mid; else hi = mid; }
     return hi;
@@ -55,8 +55,28 @@
       if (c.length >= 3 && (c.length < 4 || c[3] > 0.9)) ground = c.slice(0, 3);
     }
     const ink = GC.gcHexToRgb(tokens.ink);
+    tokens.ground = ground;
     tokens.inkFloor = ink && ground ? gcInkAlpha(ink, ground) : 0;
     return tokens.inkFloor;
+  }
+
+  //: **Every colour rule's lines hold 3:1, not ink's alone** (L-graph-60: under Colour by Age a pale blue line
+  //: peaked at 1.36:1 in light). A line's colour, a tint or a token, gets its own floor, and one that cannot reach
+  //: 3:1 at full strength is mixed toward the ink a tenth at a time until it can. Once per colour per token read.
+  function gcLineInk(s, colour) {
+    const tokens = GC.s.gcTokens;
+    const memo = (tokens.lineInk ||= new Map());
+    if (memo.has(colour)) return memo.get(colour);
+    gcInkFloor(s);
+    const [ground, ink, rgb] = [tokens.ground, GC.gcHexToRgb(tokens.ink), GC.gcHexToRgb(colour)];
+    let line = { colour, floor: 0 };
+    for (let t = 0; ground && ink && rgb && t <= 1.001; t += 0.1) {
+      const mix = rgb.map((v, i) => Math.round(v + (ink[i] - v) * t));
+      const floor = gcInkAlpha(mix, ground, true);
+      if (floor != null) { line = { colour: t ? `rgb(${mix.join(",")})` : colour, floor }; break; }
+    }
+    memo.set(colour, line);
+    return line;
   }
 
   //: A camera that has not moved for this long is at rest (`gcDraw`'s kept canvas).
@@ -78,7 +98,9 @@
     //: `paintMode` (`gcDrawComposed`): null paints the frame whole; "rest" and
     //: "dim" paint a scene layer offscreen; "over" paints the hover on top.
     const over = s.paintMode === "over";
-    const layer = s.paintMode === "rest" || s.paintMode === "dim";
+    const layer = s.paintMode === "rest" || s.paintMode === "dim" || s.paintMode === "still";
+    //: **A drag repaints only what moves** (L-graph-66): the rest is one copy of a layer painted without it.
+    const drag = !s.paintMode && s.dragNode ? GC.gcDragStill(s) : null;
     if (!over) s.hairDrawn = false;
     if (!s.paintMode) s.scene = s.sceneWarm = null;
     const started = performance.now();
@@ -107,7 +129,8 @@
       ctx.rect(-pad.x, band.y0, s.dims.w + 2 * pad.x, band.y1 - band.y0);
       ctx.clip();
     }
-    if (!over) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
+    if (drag) GC.gcDragBlit(s, drag);
+    else if (!over) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.scale(k, k);
@@ -133,7 +156,7 @@
       return box ? box.checked : true;
     })();
 
-    if (!over) {
+    if (!over && !drag) {
       gcDrawNebulae(ctx, s, inView);
       gcTess.paint(ctx, s, k);
       gcDrawTreemap(ctx, s, k);
@@ -162,17 +185,19 @@
     const f = {
       s, ctx, t, k, over, layer, fadeStep, litAlpha, view, inView, hl, labelsOn, curvedLinks, openId, focusId, scoreFor,
       easing, gliding, started, fading: false, labelZoom: 0, labelBase: null, othersFading: false, placedLabels: [],
+      drag, moving: drag ? drag.moving : s.paintMode === "still" ? s.dragMoving : null,
     };
     gcDrawEdges(f);
 
     // --- the traced path ----------------------------------------------------
-    if (!over) GC.gcDrawTrace(ctx, k, s);
+    if (!over && !drag) GC.gcDrawTrace(ctx, k, s);
 
     const { haloByColour, hotHalos, ringed, labelled, drawn } = gcCollectNodes(f);
     GC.gcAddLandmarkLabels(f, labelled, drawn);
     GC.gcPaintNodes(f, haloByColour, hotHalos);
     GC.gcDrawRings(f, ringed);
-    const { book, placedLabels } = GC.gcSeatLabels(f, labelled, drawn);
+    //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.
+    const { book, placedLabels } = s.paintMode === "still" ? { book: s, placedLabels: [] } : GC.gcSeatLabels(f, labelled, drawn);
     //: A whole frame, on the visible canvas, whose only fade is the names: the
     //: canvas as it stands before them is kept for the label frames
     //: (`gcDrawLabels.frame`).
@@ -190,7 +215,7 @@
       !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null &&
       !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
     let labelBase = null;
-    if (s.paintMode !== "dim" && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
+    if (s.paintMode !== "dim" && s.paintMode !== "still" && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
     if (!over && s.fitCheck > 0) {
       const left = s.fitCheck - 1;
       s.fitCheck = 0;
@@ -263,6 +288,8 @@
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
       if (!gcVisibleAtTime(a, s) || !gcVisibleAtTime(b, s)) continue;
+      //: The still layer holds the lines that stay; a drag frame strokes the ones that move.
+      if (f.moving && (f.moving.has(a.id) || f.moving.has(b.id)) !== Boolean(f.drag)) continue;
       // Both ends off-screen on the same side: nothing of the line can be in
       // frame. A cheap, conservative test, an edge crossing the viewport with
       // both ends outside still gets drawn.
@@ -336,13 +363,14 @@
     }
     const strokeBucket = (bucket) => {
       const style = bucket.style;
-      ctx.strokeStyle = bucket.tint || GC.s.gcTokens[style.colour] || GC.s.gcTokens.muted;
+      const line = gcLineInk(s, bucket.tint || GC.s.gcTokens[style.colour] || GC.s.gcTokens.muted);
+      ctx.strokeStyle = line.colour;
       // `.graph-edge.graph-dim` is opacity 0.06 in the stylesheet; kept, because
       // a dimmed edge that is still readable defeats the spotlight.
       //: The Map of meaning is about distance: its lines are a footnote, 0.6 of a link's strength.
       let alpha = (over ? 0 : 0.06) + (style.alpha - (over ? 0 : 0.06)) * (bucket.level / 10);
-      //: An ink line is no fainter than 3:1 (`gcInkFloor`); a dimmed one keeps its dimming.
-      if (!bucket.tint && style.colour === "ink") alpha = Math.max(alpha, gcInkFloor(s) * (bucket.level / 10));
+      //: A line is no fainter than 3:1 (`gcLineInk`); a dimmed one keeps its dimming.
+      alpha = Math.max(alpha, line.floor * (bucket.level / 10));
       alpha *= s.tree?.map ? 0.6 : 1;
       //: An arrowed link thins from its source half to its target half.
       gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!style.dash);
@@ -357,7 +385,7 @@
     for (const bucket of simBuckets.values()) strokeBucket(bucket);
     for (const bucket of buckets.values()) strokeBucket(bucket);
     ctx.setLineDash([]);
-    if (!over) gcDrawLeavingLines(ctx, s, performance.now());
+    if (!over && !f.drag) gcDrawLeavingLines(ctx, s, performance.now());
     if (!over) s.sparksDrawn = sparks;
     if (drift.length && GC.gcDrawDrift(ctx, s, drift, k)) f.fading = true;
     //: Off the note, its lap is spent: pointing at it again plays it again.
@@ -370,14 +398,18 @@
   }
 
   function gcCollectNodes(f) {
-    const { s, k, over, layer, hl, inView, fadeStep, labelsOn, openId, focusId } = f;
+    const { s, k, over, layer, hl, inView, fadeStep, labelsOn, openId, focusId, drag, moving } = f;
     // --- nodes --------------------------------------------------------------
     // Two batched fills per colour (halo, then core) and one batched stroke for
     // the ordinary ring. Only the handful of nodes that are hovered, matched,
     // pinned, held, hub or on a path get their own stroke.
     const haloByColour = new Map();
     const labelZoom = s.size === "full" ? gcLabelZoom() : GC_LABEL_ZOOM;
-    s.dotScale = gcDotScale(k, labelZoom);
+    s.dotScale = gcDotScale(k, labelZoom, s.dotCover || 0);
+    //: Past the name zoom, not merely crowded, a name may cross a line (`gcLabelItems`).
+    s.dotZoomed = k > labelZoom;
+    let dotArea = 0;
+    const screen = { left: -f.t.x / k, top: -f.t.y / k, right: (s.dims.w - f.t.x) / k, bottom: (s.dims.h - f.t.y) / k };
     const ringed = (s.ringed = []);
     const hubs = { path: new Path2D(), any: false };
     const labelled = [];
@@ -392,6 +424,9 @@
       if (!Number.isFinite(node.x)) continue;
       if (!gcVisibleAtTime(node, s)) continue;
       if (!inView(node)) continue;
+      if (moving && !drag && moving.has(node.id)) continue;
+      //: A drag frame paints the notes that move (and the drop target); the rest are named, not painted.
+      const paint = !drag || moving.has(node.id) || node === s.dropTarget;
       const dim = !(hl.searchOk(node) && (over || hl.hoverOk(node.id)));
       if (over && dim) continue;
       //: A scene layer or the hover writes its own lit-ness here; the whole
@@ -420,9 +455,10 @@
       //: The at most two nodes mid-ease, kept aside so their halo can be lit
       //: without breaking the colour batching every other node relies on.
       const heat = gcHoverGrow(node, 1, s);
-      if (heat > 0) hotHalos.push({ node, heat });
+      if (heat > 0 && paint) hotHalos.push({ node, heat });
       const r = gcDotR(node, s);
-      halo.nodes.push(node);
+      if (!over && node.x >= screen.left && node.x <= screen.right && node.y >= screen.top && node.y <= screen.bottom) dotArea += node.r * node.r;
+      if (paint) halo.nodes.push(node);
       drawn.push(node);
       node._dim = dim;
       //: The note whose popup is open keeps the focus ring (Brief 100 (c), a
@@ -453,9 +489,9 @@
         (node.fx != null && s.layoutKind === "force") ||
         !gcIsNote(node) ||
         node === s.dropTarget;
-      if (special) {
+      if (paint && special) {
         ringed.push({ node, focused: marked || leaving, ringFade, matched, onPath, dim });
-      } else if (!dim && (s.adj.get(node.id) || { size: 0 }).size >= 3) {
+      } else if (paint && !dim && (s.adj.get(node.id) || { size: 0 }).size >= 3) {
         // **A hub's ring is batched, not drawn per node.** Average degree in a
         // real notebook is about four, so "degree >= 3" is most of the map: one
         // `beginPath`/`stroke` each was 2,000 stroke calls a frame at the fitted
@@ -482,6 +518,12 @@
       }
     }
     f.labelZoom = labelZoom;
+    //: The crowding is read from this frame's notes for the next (world units, so the zoom cancels);
+    //: a frame whose view changed it much asks for one more at the new size.
+    if (!over && s.paintMode !== "still") {
+      s.dotCover = (Math.PI * dotArea) / Math.max(1e-9, (screen.right - screen.left) * (screen.bottom - screen.top));
+      if (Math.abs(gcDotScale(k, labelZoom, s.dotCover) - s.dotScale) > 0.02) f.fading = true;
+    }
     //: No card-coloured ring and no accent ring on hubs any more: the sprite
     //: carries its own rim, and a hub is told by its size and its wider glow
     //: rather than by a painted outline (`hubs` is still gathered so the

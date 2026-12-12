@@ -237,12 +237,11 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: `notebook-locked` on the body while the lock screen (not the password prompt over
 //: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
 //: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
-lockSeen.quiet = () => document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
+//: The window title is bare while that class is on, so it repaints with it (L-ui-modernisation-433).
+lockSeen.quiet = () => (document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt"), paintTitle());
 lockSeen.quiet();
 new MutationObserver(() => {
   lockSeen.quiet();
-  // The window title is bare while that class is on, so it repaints with it.
-  paintTitle();
   if (lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
@@ -315,13 +314,18 @@ function lockFailed(error) {
     }
     submit.textContent = submit.dataset.label;
     submit.disabled = false;
+    submit._waitTimer = 0;
     $("lock-error").textContent = "";
     $("lock-password").removeAttribute("aria-invalid");
     $("lock-password").focus();
+    //: An Enter pressed inside the wait is kept and sent now (L-ui-modernisation-430: it was dropped without a word).
+    if (submit._queued && !(submit._queued = false)) submitLockForm();
   };
   tick();
 }
 async function submitLockForm() {
+  const held = $("lock-submit");
+  if (held.disabled && held._waitTimer) return void ((held._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends."));
   const password = $("lock-password").value;
   const errorLine = $("lock-error");
   errorLine.textContent = "";
@@ -356,6 +360,17 @@ async function submitLockForm() {
     }
     settleLockPrompt(true);
     return;
+  }
+  //: A weak password is said before it is chosen, once; sending it again takes it (L-ui-modernisation-417).
+  if (mode === "setup" && submitLockForm.weakSeen !== password) {
+    submitLockForm.weakSeen = password;
+    const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
+    if (warning) {
+      $("lock-weak").textContent = warning;
+      $("lock-weak").classList.remove("hidden");
+      $("lock-submit").textContent = "Use it anyway";
+      return;
+    }
   }
   try {
     lockOpened(await lockRequest(mode, password, errorLine), mode, password);
@@ -417,7 +432,7 @@ async function lockRequest(mode, password, errorLine) {
   const until = Date.now() + LOCK_DEVICE_WAIT_MS;
   for (;;) {
     try {
-      const body = await apiJson(`/auth/${mode === "setup" ? "setup" : "unlock"}`, {
+      const body = await apiJson(`/auth/${{ setup: "setup", check: "password-check" }[mode] || "unlock"}`, {
         method: "POST",
         body: JSON.stringify({ password }),
         //: A 401 here is "that password is wrong", said under the field. Left
@@ -461,7 +476,10 @@ $("lock-password-show").addEventListener("click", (event) => {
   button.querySelector("i").className = `ph ${show ? "ph-eye-slash" : "ph-eye"}`;
   field.focus();
 });
-$("lock-password").addEventListener("input", () => $("lock-password").removeAttribute("aria-invalid"));
+$("lock-password").addEventListener("input", () => {
+  if (submitLockForm.weakSeen) ($("lock-weak").classList.add("hidden"), ($("lock-submit").textContent = "Set password and start"));
+  ($("lock-password").removeAttribute("aria-invalid"), (submitLockForm.weakSeen = ""));
+});
 $("lock-password-confirm").addEventListener("input", () => $("lock-password-confirm").removeAttribute("aria-invalid"));
 $("lock-password-confirm").addEventListener("keydown", (e) => {
   if (e.key === "Enter") submitLockForm();

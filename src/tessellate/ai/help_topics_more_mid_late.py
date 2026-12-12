@@ -37,7 +37,9 @@ MID_LATE_TOPICS.extend(
                 "Python lint (Ruff) in Settings, Packages (a 3.7 MB download, 10 MB on "
                 "disk): an unused import or variable or a name that is not defined is "
                 "underlined, with Ruff's own fix in the hover card where it has one. "
-                "It runs on this computer and works offline."
+                "It runs on this computer and works offline. Not checked yet: CSS and SQL "
+                "show no underlines, and TypeScript types are removed when it runs, "
+                "not checked, so a wrong type is not flagged."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },

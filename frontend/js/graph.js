@@ -611,46 +611,24 @@ function graphSavedViews() {
   }
 }
 
+//: **A saved view is the settings capture plus where you were** (L-graph-59):
+//: every row of `GRAPH_DEFAULTS` (layout and Shape, colour, size, the physics,
+//: every Show and Display switch, the time filter as "max" at its end, the
+//: minimap and the legend filters, `hiddenLinkKinds` among them), the groups,
+//: the pan and zoom, and each visible note's spot. Reset's own pair
+//: (`graphCaptureSettings`, `graphApplySettings`) does the settings, so the two
+//: can not drift apart again.
 function graphCaptureView() {
   const transform = graphSvg ? d3.zoomTransform(graphSvg.node()) : null;
   return {
-    layout: prefs.get("graph-layout", null) || "force",
-    //: The Tessellation's Look rides with the layout it belongs to (INBOX 1744).
-    tessLook: prefs.get("graph-tess-look", null) === "hexes" ? "hexes" : "cells",
-    colour: prefs.get("graph-colour", null) || "",
-    hiddenCategories: [...graphHiddenCategories],
-    hiddenKeys: [...graphHiddenKeys],
-    //: The link-kind chips (a view saved with Contradicts off came back with it on).
-    hiddenLinkKinds: prefs.json("graph-hidden-link-kinds", []),
+    ...graphCaptureSettings(),
     groups: graphGroups(),
-    // graph.md section 1: `#graph-physics` is the Physics *section*
-    // (`.dock-menu-section`, index.html), not a checkbox -- it was never
-    // anything a saved view could read `.checked` off, so every view stored
-    // `physics: true` no matter what the sliders said. "Physics", to a
-    // reader, means what Gravity and Spread are set to, so a view captures
-    // those two directly now, the same values `renderGraph()` itself reads
-    // out of localStorage (graph.js line ~1713).
-    gravity: document.getElementById("graph-gravity")?.value ?? "50",
-    spread: document.getElementById("graph-spread")?.value ?? "50",
-    time: document.getElementById("graph-time-slider")?.value ?? null,
-    // Same bug, two more controls: the ids below were never on the page
-    // (the checkboxes are `#graph-entities`/`#graph-documents`; app.js binds
-    // their "change" listener to those two ids, not to the ones this
-    // function used to read), so a saved view's Entities/Documents state was
-    // always the `?? false`
-    // fallback, regardless of what was actually shown when it was saved.
-    entities: document.getElementById("graph-entities")?.checked ?? false,
-    documents: document.getElementById("graph-documents")?.checked ?? false,
-    orphans: document.getElementById("graph-hide-orphans")?.checked ?? false,
     transform: transform ? { x: transform.x, y: transform.y, k: transform.k } : null,
     // GRAPH_PLAN Phase 5, "positions on a saved view" (INBOX 275's neighbour
-    // row): the one thing a saved view used to lose. Every visible node's
-    // current spot, force layout or not (a tree/radial/arc one is
-    // recomputed deterministically on restore and never reads this back,
-    // see `graphApplyView`/`renderGraphCanvas`, but capturing it uniformly
-    // costs nothing and keeps this function from having to know the
-    // layout). `graphNodesRef` is the live node array the canvas
-    // draws from, so this is "what is actually on screen", not a stale copy.
+    // row): every visible node's current spot. A tree/radial/arc layout is
+    // recomputed on restore and never reads it back, but capturing it
+    // uniformly keeps this function from having to know the layout.
+    // `graphNodesRef` is the live node array the canvas draws from.
     positions: Object.fromEntries(
       (graphNodesRef || [])
         .filter((n) => Number.isFinite(n.x) && Number.isFinite(n.y))
@@ -670,64 +648,36 @@ async function graphSaveCurrentView() {
 }
 
 function graphApplyView(view) {
-  const set = (id, value) => {
-    const el = document.getElementById(id);
-    if (!el || value === null || value === undefined) return;
-    if (el.type === "checkbox") el.checked = Boolean(value);
-    else el.value = value;
-    el.dispatchEvent(new Event("change", { bubbles: true }));
-  };
-  // GRAPH_PLAN Phase 5, "positions on a saved view". The `set()` calls below
-  // each dispatch a real "change" and several of them (layout, colour,
-  // physics, entities, documents, orphans) independently call `renderGraph`,
-  // which is async and guards itself against a stale call with its own
-  // sequence number (`renderGraphCanvas`'s `s.renderSeq`): every render but
-  // the *last one dispatched here that actually renders* bails before it
-  // reaches the node-building step below, so setting this once, before any
-  // of them fire, and letting the render consume-and-clear it, is race-free
-  // without this function needing to know which `set()` call that will be.
+  //: Kept inside (global-name cap). A view saved before the table (flat `gravity`, `entities`, `time`...) read as
+  //: table rows. Its absolute `time` is dropped: it was never applied (a change
+  //: event on a slider that listens for input) and an old date would hide every
+  //: later note.
+  function graphViewSettings(view) {
+    const out = {};
+    for (const key of Object.keys(GRAPH_DEFAULTS)) if (key in view) out[key] = view[key];
+    const legacy = {
+      tessLook: "graph-tess-look",
+      colour: "graph-colour",
+      gravity: "graph-gravity",
+      spread: "graph-spread",
+      entities: "graph-entities",
+      documents: "graph-documents",
+      orphans: "graph-hide-orphans",
+    };
+    for (const [old, key] of Object.entries(legacy)) if (old in view && !(key in out) && view[old] !== "" && view[old] != null) out[key] = view[old];
+    return out;
+  }
+  // GRAPH_PLAN Phase 5, "positions on a saved view": staged before the settings
+  // apply, consumed by the one render that follows (`renderGraphCanvas`).
   graphPendingViewPositions =
     view.positions && Object.keys(view.positions).length ? view.positions : null;
-  //: Before the layout's change event, which lays the cells out with it.
-  if (view.tessLook === "cells" || view.tessLook === "hexes") {
-    prefs.set("graph-tess-look", view.tessLook);
-    const look = $("graph-tess-look");
-    if (look) look.value = view.tessLook;
-  }
-  prefs.set("graph-layout", view.layout);
-  if (view.colour) prefs.set("graph-colour", view.colour);
-  //: The layout is a list (INBOX 670; it was a radio group, which `set()` on
-  //: its `<div>` wrote a `value` expando on and fired "change" from, so the
-  //: map was right and the View menu still showed the old layout). The list
-  //: is set by value among its own options, so a saved string that no option
-  //: carries leaves it alone rather than blank.
-  const layoutSelect = $("graph-layout");
-  if (layoutSelect && [...layoutSelect.options].some((o) => o.value === view.layout)) {
-    layoutSelect.value = view.layout;
-    layoutSelect.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  set("graph-colour", view.colour);
-  // Real controls, not the section div: `set()` dispatches "change" on each,
-  // which is exactly what the gravity/spread listener (app.js, "Physics
-  // sliders: persist, then rebuild the simulation with the new forces")
-  // already listens for, so restoring a view re-persists and re-renders
-  // through the same path dragging the slider does.
-  set("graph-gravity", view.gravity);
-  set("graph-spread", view.spread);
-  set("graph-entities", view.entities);
-  set("graph-documents", view.documents);
-  set("graph-hide-orphans", view.orphans);
-  set("graph-time-slider", view.time);
-  graphHiddenCategories = new Set(view.hiddenCategories || []);
-  graphHiddenKeys = new Set(view.hiddenKeys || []);
-  //: Stored, then read back by `gcRenderFilterChips` on the render the changes above kick off.
-  if (Array.isArray(view.hiddenLinkKinds)) prefs.set("graph-hidden-link-kinds", JSON.stringify(view.hiddenLinkKinds));
   if (Array.isArray(view.groups)) {
     prefs.set(GRAPH_GROUPS_KEY, JSON.stringify(view.groups));
     graphRenderGroups();
   }
+  graphApplySettings(graphViewSettings(view));
 
-  // The transform lands *after* the rebuild those change events kick off, 
+  // The transform lands *after* the rebuild the apply above kicks off;
   // restoring the pan/zoom first would only have it overwritten by the
   // auto-fit that runs when a fresh layout settles.
   setTimeout(() => {
@@ -1145,6 +1095,8 @@ const GRAPH_DEFAULTS = {
   "graph-tess-look": "cells",
   "graph-colour": "category",
   "graph-size": "connections",
+  //: The Force layout's Shape (L-graph-57: Reset left it where it was and said the map was on its defaults).
+  "graph-shape": "organic",
   "graph-gravity": "50",
   "graph-spread": "50",
   "graph-link-force": "50",
@@ -1212,41 +1164,52 @@ function graphSettingsEqual(a, b) {
 }
 
 //: Every control is set the way a person would set it: its value, then the
-//: event its own handler listens for, so each one persists and redraws
-//: through the path it already has (the same move `graphApplyView` makes).
-//: The redraws that pile up are cheap: `renderGraphCanvas` drops every
-//: render but the last by its sequence number.
+//: event its own handler listens for, so each one persists through the path it
+//: already has. **Silently** (L-graph-58): `graphLate.applying` makes
+//: `renderGraph` return at once while the events fire (a reset of two changed
+//: settings drew and fetched `/graph` three times), then one render here.
+//: A partial `settings` (an old saved view) touches only the keys it names.
 function graphApplySettings(settings) {
-  const layout = $("graph-layout");
-  if (layout && layout.value !== settings.layout && [...layout.options].some((o) => o.value === settings.layout)) {
-    layout.value = settings.layout;
-    layout.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  graphHiddenCategories = new Set(settings.hiddenCategories || []);
-  graphHiddenKeys = new Set(settings.hiddenKeys || []);
-  prefs.set("graph-hidden-link-kinds", JSON.stringify(settings.hiddenLinkKinds || []));
-  for (const [key, value] of Object.entries(settings)) {
-    if (key === "layout" || key === "hiddenCategories" || key === "hiddenKeys" || key === "hiddenLinkKinds") continue;
-    const el = document.getElementById(key);
-    if (!el) continue;
-    if (el.type === "checkbox") {
-      if (el.checked === Boolean(value)) continue;
-      el.checked = Boolean(value);
-      el.dispatchEvent(new Event("change", { bubbles: true }));
-    } else if (key === "graph-time-slider") {
-      // The time slider answers `input` (graph-canvas.js, `graphSyncTimeSlider`).
-      el.value = value === "max" ? el.max : value;
-      el.dispatchEvent(new Event("input", { bubbles: true }));
-    } else if (String(el.value) !== String(value)) {
-      el.value = value;
-      el.dispatchEvent(new Event("change", { bubbles: true }));
+  graphLate.applying = true;
+  try {
+    //: Before the layout's change event, which lays the cells out with it.
+    const look = $("graph-tess-look");
+    if (look && "graph-tess-look" in settings && look.value !== settings["graph-tess-look"]) {
+      look.value = settings["graph-tess-look"];
+      look.dispatchEvent(new Event("change", { bubbles: true }));
     }
+    const layout = $("graph-layout");
+    if (layout && settings.layout && layout.value !== settings.layout && [...layout.options].some((o) => o.value === settings.layout)) {
+      layout.value = settings.layout;
+      layout.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if ("hiddenCategories" in settings) graphHiddenCategories = new Set(settings.hiddenCategories || []);
+    if ("hiddenKeys" in settings) graphHiddenKeys = new Set(settings.hiddenKeys || []);
+    if ("hiddenLinkKinds" in settings) prefs.set("graph-hidden-link-kinds", JSON.stringify(settings.hiddenLinkKinds || []));
+    for (const [key, value] of Object.entries(settings)) {
+      if (key === "layout" || key === "graph-tess-look" || !(key in GRAPH_DEFAULTS) || Array.isArray(GRAPH_DEFAULTS[key])) continue;
+      const el = document.getElementById(key);
+      if (!el || value === null || value === undefined) continue;
+      if (el.type === "checkbox") {
+        if (el.checked === Boolean(value)) continue;
+        el.checked = Boolean(value);
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (key === "graph-time-slider") {
+        // The time slider answers `input` (graph-canvas-legend.js, `graphSyncTimeSlider`).
+        el.value = value === "max" ? el.max : value;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      } else if (String(el.value) !== String(value)) {
+        el.value = value;
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+  } finally {
+    graphLate.applying = false;
   }
   graphSyncSimilarityRow();
-  setGraphPhysicsEnabled(settings.layout);
-  // One more, for the legend filters, which have no control of their own to
-  // fire an event on.
-  renderGraph();
+  setGraphPhysicsEnabled(settings.layout || graphLayout());
+  // The one render, which also draws the legend filters (no control of their own).
+  return renderGraph();
 }
 
 //: Reset also lets go of every pinned note (K9, the owner: "resetting the
@@ -1513,7 +1476,16 @@ onSurface("graph", () => {
   $("graph-new-close").addEventListener("click", closeGraphNewNote);
   $("graph-new-save").addEventListener("click", saveGraphNewNote);
   $("graph-new-private").addEventListener("click", async (e) => (await ensureModule("quickNote")) && createNoteSafely.lock.flip(e.currentTarget));
-  $("graph-new-content").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) saveGraphNewNote();
+  //: Ctrl+S and Ctrl+Enter save either editor on the map (L-graph-62; no app-wide helper
+  //: exists: Capture, Reminders and the note form each carry their own test of the chord).
+  $("graph-new").addEventListener("keydown", (e) => {
+    if (!graphLate.saveChord(e)) return;
+    e.preventDefault();
+    saveGraphNewNote();
+  });
+  $("graph-popup").addEventListener("keydown", (e) => {
+    if (!graphLate.saveChord(e)) return;
+    e.preventDefault();
+    saveGraphPopup();
   });
 });

@@ -450,16 +450,21 @@
     const lines = docLineCount(stripped);
     //: Characters first, because that is the one the existing header line never
     //: showed and the one that was asked for by name. Lines (OPEN ledger 299)
-    //: come before the reading time, which is what a phone's ellipsis drops
-    //: first.
-    counts.textContent = [
-      `${chars.toLocaleString()} char${chars === 1 ? "" : "s"}`,
-      `${words.toLocaleString()} word${words === 1 ? "" : "s"}`,
-      lines ? `${lines.toLocaleString()} line${lines === 1 ? "" : "s"}` : "",
-      read,
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    //: come before the reading time. Each fact is its own span so a phone
+    //: shows the words alone rather than an ellipsis after the characters
+    //: (L-documents-191); the separators ride on the facts a phone hides.
+    const fact = (kind, text) => {
+      const span = document.createElement("span");
+      span.className = `doc-count-${kind}`;
+      span.textContent = text;
+      return span;
+    };
+    counts.replaceChildren(
+      fact("chars", `${chars.toLocaleString()} char${chars === 1 ? "" : "s"} · `),
+      fact("words", `${words.toLocaleString()} word${words === 1 ? "" : "s"}`),
+      ...(lines ? [fact("more", ` · ${lines.toLocaleString()} line${lines === 1 ? "" : "s"}`)] : []),
+      ...(read ? [fact("more", ` · ${read}`)] : []),
+    );
     //: The day's tally and streak read the same count (the writing-streak block above).
     counts.dispatchEvent(new CustomEvent("doc:counted", { detail: { id: currentDoc?.id ?? null, words } }));
     //: Focus mode's floating dock carries the count too, since the status bar

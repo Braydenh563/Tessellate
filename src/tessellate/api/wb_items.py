@@ -20,7 +20,7 @@ from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.core import deps, events
 from tessellate.core.deps import get_session
 from tessellate.api import wb_binds
-from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardNodeOut, WhiteboardObjectBase, WhiteboardObjectOut, WhiteboardSketchIn, WhiteboardSketchOut, _object_to_out, _require_object_data
+from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardNodeOut, WhiteboardObjectBase, WhiteboardObjectOut, WhiteboardObjectPlace, WhiteboardSketchIn, WhiteboardSketchOut, _object_to_out, _require_object_data
 from tessellate.core.events import DELETED as _DELETED, node_state as _node_state, object_state as _object_state, sketch_state as _sketch_state
 from tessellate.api.wb_board import _forget_links_to, _on_current_layer, _require_board, _require_entry
 
@@ -39,6 +39,14 @@ def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
 def create_node(
     node_in: WhiteboardNodeBase, db: Session = Depends(get_session)
 ) -> WhiteboardNode:
+    node = _add_node(db, node_in)
+    db.commit()
+    db.refresh(node)
+    return node
+
+
+def _add_node(db: Session, node_in: WhiteboardNodeBase) -> WhiteboardNode:
+    """What `POST /nodes` writes, without the commit, shared with `restore-many`."""
     _require_entry(db, node_in.entry_id)
     _require_board(db, node_in.board_id)
     # One card per note per board. Dropping the same note on a board twice is
@@ -68,8 +76,6 @@ def create_node(
         f"note {node.entry_id} on board {node.board_id}",
         payload={"after": _node_state(node), "existing": existing is not None},
     )
-    db.commit()
-    db.refresh(node)
     return node
 
 
@@ -137,6 +143,14 @@ def delete_node(node_id: int, db: Session = Depends(get_session)) -> dict:
 def create_sketch(
     sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session)
 ) -> WhiteboardSketch:
+    sketch = _add_sketch(db, sketch_in)
+    db.commit()
+    db.refresh(sketch)
+    return sketch
+
+
+def _add_sketch(db: Session, sketch_in: WhiteboardSketchIn) -> WhiteboardSketch:
+    """What `POST /sketches` writes, without the commit, shared with `restore-many`."""
     _require_board(db, sketch_in.board_id)
     sketch = WhiteboardSketch(**sketch_in.model_dump())
     try:
@@ -156,8 +170,6 @@ def create_sketch(
         f"drawing on board {sketch.board_id}",
         payload={"after": _sketch_state(sketch)},
     )
-    db.commit()
-    db.refresh(sketch)
     return sketch
 
 
@@ -237,6 +249,28 @@ def _require_diagram_row(db: Session, body: WhiteboardObjectBase) -> None:
 def create_object(
     body: WhiteboardObjectBase, db: Session = Depends(get_session)
 ) -> WhiteboardObjectOut:
+    obj = _add_object(db, body)
+    db.commit()
+    db.refresh(obj)
+    _process_image(db, obj)
+    return _object_to_out(obj)
+
+
+def _process_image(db: Session, obj: WhiteboardObject) -> None:
+    if obj.kind == "image":
+        # Placing an image object on the board is itself the commit, a
+        # whiteboard has no separate staging/save step the way a note or
+        # chat draft does, so this fires immediately (core/media_process.py's
+        # own docstring covers the other three commit points).
+        from tessellate.core import media_process
+
+        media_process.process_referenced_uploads(
+            db, deps.get_config().data_dir / "media", obj.data
+        )
+
+
+def _add_object(db: Session, body: WhiteboardObjectBase) -> WhiteboardObject:
+    """What `POST /objects` writes, without the commit, shared with `restore-many`."""
     _require_board(db, body.board_id)
     _require_object_data(body)
     _require_diagram_row(db, body)
@@ -261,19 +295,7 @@ def create_object(
         f"{obj.kind} on board {obj.board_id}",
         payload={"after": _object_state(obj)},
     )
-    db.commit()
-    db.refresh(obj)
-    if obj.kind == "image":
-        # Placing an image object on the board is itself the commit, a
-        # whiteboard has no separate staging/save step the way a note or
-        # chat draft does, so this fires immediately (core/media_process.py's
-        # own docstring covers the other three commit points).
-        from tessellate.core import media_process
-
-        media_process.process_referenced_uploads(
-            db, deps.get_config().data_dir / "media", obj.data
-        )
-    return _object_to_out(obj)
+    return obj
 
 
 @router.put("/objects/{object_id}", response_model=WhiteboardObjectOut)
@@ -307,8 +329,15 @@ def _save_object(db: Session, obj: WhiteboardObject, body: WhiteboardObjectBase)
     # than silently reinterpreting the row is the safer failure.
     if body.kind != obj.kind:
         raise HTTPException(status_code=422, detail="You can't change what kind of item that is.")
+    _place_object(db, obj, body, body.data.model_dump_json(exclude_none=True))
+
+
+def _place_object(db: Session, obj: WhiteboardObject, body: WhiteboardObjectPlace, data: str | None = None) -> None:
+    """Write where an object sits, and its data when given (a moved item's `data`
+    stays as stored), recording the one edit event."""
     before = _object_state(obj)
-    obj.data = body.data.model_dump_json(exclude_none=True)
+    if data is not None:
+        obj.data = data
     obj.board_id = body.board_id
     obj.x, obj.y, obj.z = body.x, body.y, body.z
     obj.width, obj.height = body.width, body.height
@@ -336,12 +365,20 @@ class SaveManyObject(WhiteboardObjectBase):
     id: int
 
 
+class SaveManyPlace(WhiteboardObjectPlace):
+    """An object only moved, resized or turned: its place without its data."""
+
+    id: int
+
+
 class ItemsSaveMany(BaseModel):
     """Every item a gesture moved, each as its own `PUT` body plus its id."""
 
     nodes: list[SaveManyNode] = Field(default_factory=list, max_length=5000)
     sketches: list[SaveManySketch] = Field(default_factory=list, max_length=5000)
     objects: list[SaveManyObject] = Field(default_factory=list, max_length=5000)
+    #: Objects whose data did not change (L-general-492): no data sent or rewritten.
+    places: list[SaveManyPlace] = Field(default_factory=list, max_length=5000)
 
 
 def _rows_by_id(db: Session, model, ids: list[int], noun: str) -> dict[int, object]:
@@ -369,8 +406,8 @@ def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
     """
     nodes = _rows_by_id(db, WhiteboardNode, [n.id for n in body.nodes], "node")
     sketches = _rows_by_id(db, WhiteboardSketch, [n.id for n in body.sketches], "sketch")
-    objects = _rows_by_id(db, WhiteboardObject, [n.id for n in body.objects], "item")
-    for board_id in {item.board_id for item in (*body.nodes, *body.sketches, *body.objects)}:
+    objects = _rows_by_id(db, WhiteboardObject, [n.id for n in (*body.objects, *body.places)], "item")
+    for board_id in {item.board_id for item in (*body.nodes, *body.sketches, *body.objects, *body.places)}:
         _require_board(db, board_id)
     for entry_id in {n.entry_id for n in body.nodes}:
         _require_entry(db, entry_id)
@@ -384,6 +421,8 @@ def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
     try:
         for item in body.objects:
             _save_object(db, objects[item.id], item)
+        for item in body.places:
+            _place_object(db, objects[item.id], item)
         db.commit()
     except StaleDataError:
         db.rollback()

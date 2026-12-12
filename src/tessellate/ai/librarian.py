@@ -739,8 +739,14 @@ def _app_help(question: str) -> str:
     """The app's own help for a how-to question (`help_chat.help_block_for`).
     Imported here, not at the top: help_chat is a large module the plain
     notebook path otherwise never loads."""
-    from tessellate.ai import help_chat
+    from tessellate.ai import help_chat, intent
 
+    #: Only for a how-to ("how do I use the graph") or a question the Guide
+    #: router reads as about the app: "what is the" and one shared word put
+    #: 1,300 characters of the "Code documents" topic before "what is the
+    #: boiler code?" (deep audit 1212 AI row 7).
+    if not help_chat._HOW_FRAME.match(question or "") and intent.classify(question) != intent.ABOUT_APP:
+        return ""
     return help_chat.help_block_for(question)
 
 
