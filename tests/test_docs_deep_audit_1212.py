@@ -1,0 +1,31 @@
+"""Source text: the documents deep audit of 2026-12-12 (L-documents-185..205); each fix is
+browser behaviour (a lock timer, a purge, an export pass) driven by hand in a Playwright
+sweep, and these hold the wiring that sweep depends on so it cannot quietly come apart.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+JS = ROOT / "frontend" / "js"
+
+
+def _js(name: str) -> str:
+    return (JS / name).read_text(encoding="utf-8")
+
+
+def test_private_spaces_closing_closes_the_open_private_document():
+    """L-documents-185: the lock was learned only on the next input, and only notes were re-read."""
+    lazy = _js("private-spaces.js")
+    # A timeout asks the status once the idle minutes run out, with nobody at the keyboard.
+    assert "function arm(" in lazy and 'await status();' in lazy.split("function arm(")[1].split("\n  }\n")[0]
+    assert 'document.dispatchEvent(new CustomEvent("private-spaces-closed"));' in lazy
+    surface = _js("documents-save.js")
+    assert 'document.addEventListener("private-spaces-closed", docPrivateSpacesClosed);' in surface
+    body = surface.split("function docPrivateSpacesClosed()")[1].split("\n  }\n")[0]
+    assert "showNoDocument();" in body and "loadDocuments();" in body
+    assert 'undoStoreClear.purged("document", id)' in body
+    # A save refused with 423 is the same moment, not a kept copy of private words.
+    assert 'error?.status === 423 && currentDoc?.is_private) return privateSpaces("closed")' in _js("documents-save.js")
+

@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Private spaces: a private document open when its space locks (idle timeout, or a save refused as locked) now closes by itself, its kept copy and undo history leave the device and the list drops it (L-documents-185).
 - Ask: a future day typed for time travel reads today's notes and says so (L-chat-548).
 - Guide: the progress line is at full strength, so it passes contrast in light (L-chat-546).
 - Web search: a refused address in read and refetch is a 400, not a gateway error (L-chat-540).

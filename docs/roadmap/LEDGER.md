@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 77 | 0 | 0 | 0 | 77 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 22 | 0 | 0 | 0 | 22 |
+| documents | 0 | 21 | 0 | 0 | 0 | 21 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 117 | 0 | 0 | 0 | 117 |
+| all | 0 | 116 | 0 | 0 | 0 | 116 |
 
 ## graph
 
@@ -104,7 +104,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## documents
 - [ ] **L-documents-184** `documents` open, S: Leaving the Library tab closes an open document back to the Documents subtab; boards and maps stay open. Keep the document open on return like boards and maps; a double click on the Library tab still goes back to the list. From owner 2026-12-12.
-- [ ] **L-documents-185** `documents` open, M: Docs audit 1 (high, security): When private spaces lock (server idle lock), a private document that is open stays fully readable: editor text, title field and sidebar row remain; only a toast "Private spaces locked." appears. Typing afterwards gives "Not saved / This private space is locked. Unlock it first." and the edit is kept as plain text on the device. Fix: One "private spaces closed" event that every surface holding private content listens to (close the document, clear editor, list, kept copy, history), fired by a timer or status poll, not only by the next input. Same class as L-documents-184's surface lifecycle. From deep audit Docs 2026-12-12 row 1. Evidence: `frontend/js/private-spaces.js:15` (`reread` only calls `loadEntries()`), `:220-232` (`watch()` reports only on input at least 60 s after the last report, no timer). `sec3.js`: 62 s after lock plus a click, title "SECRETTITLE zebra" and body still on screen.
 - [ ] **L-documents-186** `documents` open, S: Docs audit 2 (med, security): The persisted undo history of a private-space document (it contains the document's text) stays in IndexedDB after the private spaces lock and after a reload showing the unlock prompt. Fix: Private-space content never goes to browser storage unencrypted, or is purged on the same lock event as finding 1 (undo stack, `doc-edit-drafts` kept copy). From deep audit Docs 2026-12-12 row 2. Evidence: `frontend/js/undo-store.js` (clear is called only from the app lock: `documents-cm-load.js:540-560`, `vault-unlock.js:80-125`). `sec2.js`: `memorymap-undo` / `stacks` / `doc:18`, 387 bytes containing the typed secret, present while locked.
 - [ ] **L-documents-187** `documents` open, S: Docs audit 3 (med, bug): A failed save of an existing document is never retried, although the status says "Can't reach Tessellate. Retrying…". 12 s after the connection came back the status was still "Not saved" and the server lacked the text; only the next keystroke or "Try again" saves. The text is kept locally, so no loss on reload. Fix: Every save queue retries with backoff and on `online`; the status text must describe what the code does. From deep audit Docs 2026-12-12 row 3. Evidence: `frontend/js/documents-save.js` (no `online` listener and no retry timer on the failure path; only the new-document create retries after 8 s). `s2.js`.
 - [ ] **L-documents-188** `documents` open, S: Docs audit 4 (med, bug): Spelling: a misspelling written twice is never flagged, including twice in the document being checked. "begining" twice: 0 findings, in the first and in a later session; "accomodation" once: flagged. `/spelling/own-words` returned 90 words including teh, recieved, seperate, definately, sentance. Fix: "Own words" must come from distinct items (not occurrences), exclude the document being checked, and exclude words one edit away from a dictionary word. From deep audit Docs 2026-12-12 row 4. Evidence: `src/tessellate/repo/spelling.py:26-49` (counts occurrences, at least 2, across non-private notes and documents, no dictionary test, current document included). `s16.js`, `s12.js` (10 findings fell to 6 once the seed text repeated).

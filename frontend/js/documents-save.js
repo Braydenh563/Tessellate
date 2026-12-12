@@ -142,6 +142,8 @@
       //: A save in flight at the lock carried the real words; its refusal is no news, and the
       //: sealed copy (vault-unlock.js) holds them, not the emptied editor.
       if (docSaveQueue.purged) return;
+      //: Its private space locked meanwhile: the document closes, its words stay sealed on the server (L-documents-185).
+      if (error?.status === 423 && currentDoc?.is_private) return privateSpaces("closed");
       $("doc-saved").textContent = "Not saved";
       keepDocEditLocally();
       $("doc-status").classList.add("error");
@@ -225,6 +227,31 @@
   }
   document.addEventListener("visibilitychange", docRefreshIfMoved);
   window.addEventListener("focus", docRefreshIfMoved);
+
+  //: **Private spaces closed** (private-spaces.js `closed`, L-documents-185, 186): an open
+  //: private document leaves the screen, and every private document's kept copy, remembered
+  //: place and undo history leave the device; the list is read again without them.
+  function docPrivateSpacesClosed() {
+    const open = currentDoc?.is_private ? currentDoc : null;
+    const gone = new Set(docs.filter((d) => d.is_private).map((d) => String(d.id)));
+    for (const [id, kept] of Object.entries(prefs.json("doc-edit-drafts", {}) || {})) if (kept?.private) gone.add(id);
+    if (open) {
+      gone.add(String(open.id));
+      clearTimeout(docSaveTimer);
+      docDirty = false;
+      docHistoryOwner = null;
+      showNoDocument();
+    }
+    for (const id of gone) {
+      docHistories.delete(Number(id));
+      if (typeof undoStoreClear === "function") undoStoreClear.purged("document", id);
+      else forgetDocEditLocally(id);
+    }
+    loadDocuments();
+  }
+  document.addEventListener("private-spaces-closed", docPrivateSpacesClosed);
+  //: A private document on screen keeps the idle lock's watch running (`seen`), also after a reload.
+  document.addEventListener("doc-shown", (event) => event.detail?.is_private && privateSpaces("seen"));
 
   //: The file's surface: what other files call (L335).
   Object.assign(window, { markDocDirty, docSaveQueue, saveDocument });
