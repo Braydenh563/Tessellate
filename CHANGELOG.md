@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Composer answers: a citation mark never drops under the smallest text step (it was 8.59 px); its hit area and the reply-by chip's already reach the target floor through an overhang (L-chat-505).
 - Help answers use curly quotes and keep their commas (L-chat-504).
 - Chat summary and persona thinking words have a route deadline, so a slow model no longer holds them (L-chat-516).
 - Chat and Ask: a finished answer is announced, and previewed in Ask history, as plain text (L-chat-539).

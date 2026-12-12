@@ -38,3 +38,10 @@ def test_help_answers_quote_with_curly_marks_and_keep_their_commas():
     assert "“probably " in core and "“when I get " in core
     assert "make the text bigger, set text size" in (ROOT / "src/tessellate/ai/help_topics_more.py").read_text()
     assert "“summarise Travel”" in composer_digest_sentences._BASE["nothing_open"]
+
+
+def test_a_citation_mark_is_never_under_the_smallest_text_step():
+    """Deep audit 1212 composer row 36: the mark's font was 8.59 px."""
+    css = (ROOT / "frontend/css/02-chat-graph.css").read_text()
+    rule = re.search(r"\.answer-citation-link \{([^}]*font-size[^}]*)\}", css).group(1)
+    assert "font-size: max(0.7em, var(--text-xs));" in rule
