@@ -530,7 +530,7 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
     return out
 
 
-def _due(ctx: Ctx, win: tuple[date, date, str]) -> Reply | None:
+def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply | None:
     start, end, said = win
     today = ctx.now.date()
     found, overdue, late = _events_now(ctx, start, end)
@@ -543,6 +543,8 @@ def _due(ctx: Ctx, win: tuple[date, date, str]) -> Reply | None:
         # (tests/test_due_in_ask_1018.py). A window it does not know (a
         # weekday, "the next 7 days") has no such path, so it is said here.
         #: A day ahead whose only items are overdue is said as nothing due then, not the reminders table.
+        if agenda:  #: "what's on today": nothing planned, never the recall's "you wrote nothing down" (L-chat-467).
+            return _nothing_due(ctx, end, span, head=_nothing_on(start, end, said, span))
         return None if recognise.ahead_window(said) and not late else _nothing_due(ctx, end, span)
     head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found \
         else compose.frame("due_overdue", ctx.mood, span=span)
@@ -592,14 +594,18 @@ def _overdue(ctx: Ctx) -> Reply:
     return Reply("\n".join(lines))
 
 
-def _nothing_due(ctx: Ctx, end: date, span: str) -> Reply:
-    lines = [compose.sentence_case(compose.frame("due_none", ctx.mood, span=span))]
+def _nothing_on(start: date, end: date, said: str, span: str) -> str:
+    return realise.nothing_planned(said if said in ("today", "tomorrow") else f"on {_long(start)}" if start == end else span)
+
+
+def _nothing_due(ctx: Ctx, end: date, span: str, head: str = "") -> Reply:
+    lines = [head or compose.sentence_case(compose.frame("due_none", ctx.mood, span=span))]
     later, _o = events(ctx, end + timedelta(days=1), end + timedelta(days=3650))
     if later:
         said_day = f"{_long(later[0].day)} {later[0].day.year}"
         line = compose.sentence_case(compose.frame("next_due", ctx.mood, what=later[0].text.rstrip(". "), when=said_day))
-        #: "Deadline: Monday 16 November 2026 for the launch (Monday 16 November 2026)" says the day twice.
-        lines += ["", line.replace(f" ({said_day})", "") if said_day.lower() in later[0].text.lower() else line]
+        #: "Deadline: Monday 16 November 2026 for the launch (Monday 16 November 2026)" says the day twice; so does its date alone (L-chat-467).
+        lines += ["", line.replace(f" ({said_day})", "") if said_day.split(" ", 1)[1].lower() in later[0].text.lower() else line]
     return Reply("\n".join(lines))
 
 
@@ -830,22 +836,16 @@ def _due_reply(ctx: Ctx, text: str, today: date) -> Reply | None:
     if leftover or (win is None and ctx.open_ids):
         return None  # a subject, or "what is the deadline?" with a note open: the notes' (composer_open)
     #: A bare "coming up" names no day: it is the one default window (Z27), though `window` reads it as seven days.
-    return _due(ctx, ahead_default(today) if not win or win[2] == "coming up" else win)
+    return _due(ctx, ahead_default(today) if not win or win[2] == "coming up" else win, agenda=not _DUE_PATH.search(text))
+
+
+#: The asks whose empty window the reminders path says ("Nothing is due, and no reminder is waiting").
+_DUE_PATH = lazy_compile(r"\b(?:due|overdue|deadlines?|reminders?|coming up|upcoming)\b", re.I)
 
 
 # --- what is left ----------------------------------------------------------------------
 
 PHRASES = {
-    "left_head": (
-        "Here is what is still open: {r} and {t}.",
-        "Still to do, from your reminders and your checklists: {r} and {t}.",
-        "{r} and {t} are waiting.",
-        "What is left, as your notebook has it: {r} and {t}.",
-    ),
-    "left_none": (
-        "Nothing is open: no reminder waiting and no unticked checklist item in your notes.",
-        "You are clear. No reminder is waiting and every checklist item is ticked.",
-    ),
     "when_head": (
         "Your reminder for {what} is {when}.",
         "{what} is on your reminders for {when}.",

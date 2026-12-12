@@ -820,7 +820,7 @@
   //: empty slots, bare icons, two scores, one link chip a row); here it is
   //: replaced by one line of words, `category · date · score`, each present only
   //: when it has something to say. The links fold into one "N links" row that
-  //: opens the chips, and the excerpt is two lines with a Show more. Styled in
+  //: opens the chips, and the excerpt is three lines with a Show more. Styled in
   //: reply-kit-lazy.css (`.record-card`), so boot pays nothing.
   //:
   //: **And why each card is there, in words** (INBOX 1310, the owner: "it has no
@@ -831,7 +831,7 @@
   //: nested: the shared scope is capped (test_global_scope_ratchet).
   function replyRecordCards(list, entries, info, scored) {
     const byId = new Map((entries || []).map((entry) => [String(entry.id), entry]));
-    //: Two lines, then Show more (the note card's own toggle when it drew one).
+    //: Three lines, then Show more (the note card's own toggle when it drew one).
     const excerpt = (li) => {
       const body = li.querySelector(":scope > .entry-content");
       if (!body || li.querySelector(":scope > .entry-more")) return;

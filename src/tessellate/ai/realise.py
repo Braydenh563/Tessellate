@@ -410,6 +410,29 @@ def _clip_spaceless(flat: str, limit: int) -> str:
     return flat[:limit].rstrip("：:、，,") + "…"
 
 
+#: Marks a name may arrive wrapped in, reversed ones too: none is kept, the pair is put back the right way round.
+_NAME_QUOTES = "\"“”„‟«»"
+
+
+def nothing_planned(when: str) -> str:
+    """A day that has not come holds no notes written then: what is on it is
+    what is planned (R9-8), and so is an empty today asked as an agenda
+    ("what's on today", L-chat-467), never "you wrote nothing down"."""
+    return f"Nothing is planned {when if when.startswith(('on ', 'for ', 'in ', 'next ', 'this ')) else 'for ' + when}."
+
+
+def quoted_name(name: str) -> str:
+    """A name as it sits inside quote marks: spaces folded, no quote marks of
+    its own at either end and no trailing colon ("Ice Breakers:" is "Ice
+    Breakers"; L-chat-465)."""
+    return " ".join((name or "").split()).strip(_NAME_QUOTES + " ").rstrip(":;, ").strip(_NAME_QUOTES + " ")
+
+
+def in_quotes(name: str) -> str:
+    """The one way a chip or an answer quotes a name: “name”, paired."""
+    return f"“{quoted_name(name)}”"
+
+
 def cut_title(title: str, limit: int) -> str:
     """The one clip for a name or a line said back (audit 1029 C9): at most
     `limit` characters, cut at a word with an ellipsis, never through a word
@@ -432,7 +455,8 @@ def drop_dangling(words: list[str]) -> list[str]:
     return words
 
 
-_STOP_AFTER_STOP = lazy_compile(r"([?!])\.(?!\.)")
+#: A stop after "?", "!" or a clip's "…", also past the quote or link that closes it: the mark ends the sentence (L-chat-469).
+_STOP_AFTER_STOP = lazy_compile(r"([?!…][”’\"]?(?:\]\([^)\s]*\))?)\.(?!\.)")
 _COMMA_AFTER_STOP = lazy_compile(r"([?!]),(\s+)(\w)")
 
 
@@ -463,7 +487,8 @@ def parts_text(parts: list[tuple], month_first: bool) -> str:
 def mend_stops(text: str) -> str:
     """`text` without the stop a frame adds after a quote that ends a
     question or an exclamation: "theme?." is "theme?", and "next?, from your
-    note" is "next? From your note" (audit 1029 C13)."""
+    note" is "next? From your note" (audit 1029 C13). A clipped quote ends
+    the sentence by itself: "“I've done legs the past…”." is "…”" (L-chat-469)."""
     text = _STOP_AFTER_STOP.sub(r"\1", text)
     return _COMMA_AFTER_STOP.sub(lambda m: f"{m.group(1)}{m.group(2)}{m.group(3).upper()}", text)
 

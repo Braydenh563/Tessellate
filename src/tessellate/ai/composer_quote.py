@@ -341,3 +341,23 @@ def gap_before(held: list, i: int) -> str:
     if here not in keys or before not in keys:
         return ""
     return "… " if keys.index(here) > keys.index(before) + 1 else ""
+
+
+def bare_title(title: str) -> str:
+    """A note's title said after "your": no article or owner, no closing colon."""
+    return re.sub(r"^(?:the|a|an|my|your)\s+", "", title, flags=re.I).rstrip(":;,. ")
+
+
+#: A quote that points back at what its note listed ("These help ease tension").
+_POINTS_BACK = lazy_compile(r"^You wrote “(?:These|Those|They|Them|This|That|It)\b")
+
+
+def with_referent(said: str, view: NoteView) -> str:
+    """A quote whose "These" points back into its note, said in that note:
+    "In your Ice Breakers note, you wrote “These help ...”" (L-chat-465), so
+    the quote keeps its referent; the quote itself stays the note's words."""
+    if not (_POINTS_BACK.match(said) and view.titled and view.title):
+        return said
+    name = bare_title(view.title)
+    where = f"your {name}" if name.lower().endswith(("note", "notes")) else f"your {name} note"
+    return f"In {where}, y" + said[1:]

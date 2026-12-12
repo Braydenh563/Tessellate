@@ -131,7 +131,7 @@ def homework(client, session, monkeypatch):
 def test_a_loose_group_without_a_word_of_the_question_is_left_out(homework):
     text, _ = homework(HOMEWORK)
     assert "scarecrow" not in text and "Meeting" not in text, text
-    assert "homework" in text.lower() and "More loosely related" not in text, text
+    assert "homework" in text.lower() and "loosely related to" not in text, text
 
 
 def test_the_floor_is_what_keeps_it_out(homework, monkeypatch):
