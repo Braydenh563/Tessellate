@@ -4481,3 +4481,12 @@ Owner decided 2026-12-06: moved to BACKLOG. Each row needs the owner's Windows d
   recommendation taken was to say so now (the Guide's encryption topic does);
   sealing them needs tags read through the vault on every surface that lists
   them.
+
+## Parked from LEDGER, 2026-12-12
+
+- **Fold the shell's width breakpoints onto the scale** (L-ui-modernisation-406,
+  measured 2026-12-12): a window resize restyles the whole page (about 2,900
+  elements) only when it crosses one of the 9 widths between 1100 and 1500;
+  resizes that cross none restyle 424. Moving the font, property and keyframe
+  rules out of media sheets did not change it. Folding the widths onto the
+  600/820/1100 scale is a design change, so it waits for a design pass.
