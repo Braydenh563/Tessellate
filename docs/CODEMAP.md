@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13330, test files 3979, tests 28074, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13330, test files 3979, tests 28076, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9610)
 
@@ -2479,15 +2479,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameCharacterFigure` | frontend/js/avatars-state.js:504 |
-| `nameMarkBuddyBody` | frontend/js/avatars-state.js:466 |
-| `nameMarkBuddyColours` | frontend/js/avatars-state.js:451 |
-| `nameMarkBuddyMotion` | frontend/js/avatars-state.js:384 |
-| `nameMarkBuddyMotionApply` | frontend/js/avatars-state.js:418 |
-| `nameMarkBuddyNoTravel` | frontend/js/avatars-state.js:437 |
-| `nameMarkBuddyStill` | frontend/js/avatars-state.js:434 |
-| `nameMarkFigure` | frontend/js/avatars-state.js:520 |
-| `nameMarkShade` | frontend/js/avatars-state.js:441 |
+| `nameCharacterFigure` | frontend/js/avatars-state.js:508 |
+| `nameMarkBuddyBody` | frontend/js/avatars-state.js:470 |
+| `nameMarkBuddyColours` | frontend/js/avatars-state.js:455 |
+| `nameMarkBuddyMotion` | frontend/js/avatars-state.js:388 |
+| `nameMarkBuddyMotionApply` | frontend/js/avatars-state.js:422 |
+| `nameMarkBuddyNoTravel` | frontend/js/avatars-state.js:441 |
+| `nameMarkBuddyStill` | frontend/js/avatars-state.js:438 |
+| `nameMarkFigure` | frontend/js/avatars-state.js:524 |
+| `nameMarkShade` | frontend/js/avatars-state.js:445 |
 
 ### frontend/js/avatars-sync.js (3)
 
@@ -2501,26 +2501,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAdoptScroller` | frontend/js/avatars-travel.js:109 |
-| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:388 |
-| `nameMarkBuddyBoardMoves` | frontend/js/avatars-travel.js:203 |
-| `nameMarkBuddyCanvasAt` | frontend/js/avatars-travel.js:176 |
-| `nameMarkBuddyCanvasScale` | frontend/js/avatars-travel.js:195 |
-| `nameMarkBuddyCanvasZoom` | frontend/js/avatars-travel.js:221 |
-| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:480 |
-| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:463 |
-| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:453 |
-| `nameMarkBuddyLegsNow` | frontend/js/avatars-travel.js:242 |
-| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:575 |
-| `nameMarkBuddyMoveTo` | frontend/js/avatars-travel.js:247 |
+| `nameMarkBuddyAdoptScroller` | frontend/js/avatars-travel.js:110 |
+| `nameMarkBuddyAloft` | frontend/js/avatars-travel.js:389 |
+| `nameMarkBuddyBoardMoves` | frontend/js/avatars-travel.js:204 |
+| `nameMarkBuddyCanvasAt` | frontend/js/avatars-travel.js:177 |
+| `nameMarkBuddyCanvasScale` | frontend/js/avatars-travel.js:196 |
+| `nameMarkBuddyCanvasZoom` | frontend/js/avatars-travel.js:222 |
+| `nameMarkBuddyCrossfade` | frontend/js/avatars-travel.js:481 |
+| `nameMarkBuddyFlies` | frontend/js/avatars-travel.js:464 |
+| `nameMarkBuddyGait` | frontend/js/avatars-travel.js:454 |
+| `nameMarkBuddyLegsNow` | frontend/js/avatars-travel.js:243 |
+| `nameMarkBuddyLimbs` | frontend/js/avatars-travel.js:576 |
+| `nameMarkBuddyMoveTo` | frontend/js/avatars-travel.js:248 |
 | `nameMarkBuddyObserver` | frontend/js/avatars-travel.js:12 |
-| `nameMarkBuddyOnBoard` | frontend/js/avatars-travel.js:192 |
-| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:515 |
-| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:624 |
-| `nameMarkBuddyTuck` | frontend/js/avatars-travel.js:235 |
-| `nameMarkBuddyWatch` | frontend/js/avatars-travel.js:50 |
-| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:612 |
-| `nmbArmKeys` | frontend/js/avatars-travel.js:559 |
+| `nameMarkBuddyOnBoard` | frontend/js/avatars-travel.js:193 |
+| `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:516 |
+| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:625 |
+| `nameMarkBuddyTuck` | frontend/js/avatars-travel.js:236 |
+| `nameMarkBuddyWatch` | frontend/js/avatars-travel.js:51 |
+| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:613 |
+| `nmbArmKeys` | frontend/js/avatars-travel.js:560 |
 
 ### frontend/js/avatars-views.js (12)
 
@@ -3298,11 +3298,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `artBucket` | frontend/js/dash-art.js:412 |
+| `artBucket` | frontend/js/dash-art.js:408 |
 | `artCoreLight` | frontend/js/dash-art.js:223 |
-| `artCss` | frontend/js/dash-art.js:400 |
-| `artDrawLines` | frontend/js/dash-art.js:418 |
-| `artDrawStars` | frontend/js/dash-art.js:443 |
+| `artCss` | frontend/js/dash-art.js:396 |
+| `artDrawLines` | frontend/js/dash-art.js:414 |
+| `artDrawStars` | frontend/js/dash-art.js:439 |
 | `artDriftMs` | frontend/js/dash-art.js:60 |
 | `artEaseOut` | frontend/js/dash-art.js:243 |
 | `artEaseSoft` | frontend/js/dash-art.js:250 |
@@ -3317,7 +3317,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hueFor` | frontend/js/dash-art.js:77 |
 | `refreshArtForTheme` | frontend/js/dash-art.js:140 |
 | `renderArtWidget` | frontend/js/dash-art.js:302 |
-| `startArt` | frontend/js/dash-art.js:474 |
+| `startArt` | frontend/js/dash-art.js:470 |
 | `stopArt` | frontend/js/dash-art.js:120 |
 
 ### frontend/js/dash-boards.js (4)
@@ -34729,7 +34729,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28074)
+## Tests (28076)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35340,7 +35340,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_commands_own_words.py | 4 |
 | tests/test_companion_act_end_kept.py | 3 |
 | tests/test_companion_acts_l178.py | 12 |
-| tests/test_companion_after_layout_l367.py | 4 |
+| tests/test_companion_after_layout_l367.py | 5 |
 | tests/test_companion_aloft_bars_1111.py | 4 |
 | tests/test_companion_band_bar_strip.py | 2 |
 | tests/test_companion_band_html_1726.py | 3 |
@@ -35851,7 +35851,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dash_more_preview_l84.py | 1 |
 | tests/test_dash_one_category_pie_l_ui_267.py | 2 |
 | tests/test_dash_pie_179.py | 4 |
-| tests/test_dash_stay_put.py | 3 |
+| tests/test_dash_stay_put.py | 4 |
 | tests/test_dash_widget_markdown_178.py | 2 |
 | tests/test_dash_widget_markdown_l_ui_67.py | 2 |
 | tests/test_dash_widget_stall.py | 3 |
@@ -39140,12 +39140,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:887 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4093 |
-| Needs hardware | docs/roadmap/LEDGER.md:65 |
+| Needs hardware | docs/roadmap/LEDGER.md:64 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:61 |
+| Owner calls | docs/roadmap/LEDGER.md:60 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4265 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3982 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
@@ -39326,7 +39326,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:70 |
+| Plan session briefs | docs/roadmap/LEDGER.md:69 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2563 |
@@ -39388,25 +39388,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:86 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:170 |
+| chat | docs/roadmap/LEDGER.md:85 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:169 |
 | documents | docs/roadmap/LEDGER.md:40 |
-| documents | docs/roadmap/LEDGER.md:110 |
-| general | docs/roadmap/LEDGER.md:52 |
+| documents | docs/roadmap/LEDGER.md:109 |
+| general | docs/roadmap/LEDGER.md:51 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:74 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:182 |
+| graph | docs/roadmap/LEDGER.md:73 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:181 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4110 |
 | mindmap | docs/roadmap/LEDGER.md:42 |
-| mindmap | docs/roadmap/LEDGER.md:122 |
-| timeline | docs/roadmap/LEDGER.md:48 |
-| timeline | docs/roadmap/LEDGER.md:146 |
+| mindmap | docs/roadmap/LEDGER.md:121 |
+| timeline | docs/roadmap/LEDGER.md:47 |
+| timeline | docs/roadmap/LEDGER.md:145 |
 | ui-modernisation | docs/roadmap/LEDGER.md:44 |
-| ui-modernisation | docs/roadmap/LEDGER.md:134 |
+| ui-modernisation | docs/roadmap/LEDGER.md:133 |
 | whiteboard | docs/roadmap/LEDGER.md:38 |
-| whiteboard | docs/roadmap/LEDGER.md:98 |
-| world-class | docs/roadmap/LEDGER.md:50 |
-| world-class | docs/roadmap/LEDGER.md:158 |
+| whiteboard | docs/roadmap/LEDGER.md:97 |
+| world-class | docs/roadmap/LEDGER.md:49 |
+| world-class | docs/roadmap/LEDGER.md:157 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2731 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2782 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2889 |

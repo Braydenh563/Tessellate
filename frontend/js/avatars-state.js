@@ -128,8 +128,12 @@
     //: since that frame (`pageAt`, the views observer) or inside
     //: `uiSettlingUntil`, it waits one frame more, six at most.
     pageAt: 0,
+    //: When the layout hook last ran (`nmb.afterLayout`): the frame had laid out every write before it.
+    laidAt: 0,
     //: Written to within the last 100ms (a frame at 4x CPU is 50): a read now would settle it (`nameMarkBuddyBlend`, the pacer).
-    written: () => nmb.pageAt > 0 && performance.now() - nmb.pageAt < 100,
+    //: Not a write the layout hook's frame laid out (companionblend CI flake 2026-12-07): an act ends in that hook, and
+    //: a write 60ms before skipped the hop's ease on a clean page, the figure snapping 18 to 21px in one frame.
+    written: () => nmb.pageAt > 0 && nmb.pageAt > nmb.laidAt && performance.now() - nmb.pageAt < 100,
     //: `snap` runs instead of `fn` when the page is still being written after the last try: a hand-over
     //: makes its change without reading rather than read a dirty page.
     //: `calm` (ms): also waits out a pointer that moved that recently, and then runs `fn` rather than `snap`
