@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Activity: a model call made on a background thread (dashboard greeting, day lines, board title, board changes) now carries the request or run that started it, so its row names the action and says you started it, not the stock app line; `jobs.thread` copies the cause across (L-chat-559).
 - Notes: on a narrow card the category folds to its dot after the other facts and before the Tag with Atlas offer, so the offer keeps its words (273px card: offer 24 to 105px, category 104 to 24px; L-ui-modernisation-454).
 - Targets: the sidebar resize handles have a 24px hit area (a pseudo-element; the 2px line is unchanged), the Web panel's search input fills its well (20 to 36px high), result titles have room above and below, and one DOM lint walks every tab at 1440 and 390 plus the Web panel for any control under 24px (L-chat-561; was 11x801 handles on Notes, Ask, Documents, the Notes rail and the Web panel, and a 291x20 input; now none).
 - LEDGER: L-general-518 closed as not reproduced (the breathe marks run on the compositor; the owner keeps them moving) and L-general-521 closed with its measured opens.
