@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 16 | 0 | 0 | 0 | 16 |
-| chat | 0 | 60 | 0 | 0 | 0 | 60 |
+| chat | 0 | 61 | 0 | 0 | 0 | 61 |
 | whiteboard | 0 | 10 | 0 | 0 | 0 | 10 |
 | documents | 0 | 48 | 0 | 0 | 0 | 48 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 15 | 0 | 0 | 1 | 15 |
 | general | 0 | 55 | 2 | 0 | 0 | 57 |
-| all | 0 | 226 | 2 | 0 | 1 | 228 |
+| all | 0 | 227 | 2 | 0 | 1 | 229 |
 
 ## graph
 - [ ] **L-graph-56** `graph` open, S: The map's New note form throws away typed text on Esc and on a click outside, with no confirm and no draft. From deep audit 2026-12-12 graph (med, bug, run). Evidence: #graph-new, closeGraphNewNote graph-minimap.js:29; 40 notes, 1440x900: typed text, Esc, reopened, content length 0; same on a click outside. The note popup next to it asks 'Discard your changes to this note?'. Fix class: one dirty guard (or kept draft) for every editor on the map. Effort S
@@ -98,6 +98,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-550** `chat` open, S: AI audit 28 (low, ai): Reminder text keeps time words it could not read, and an empty reminder is accepted. Fix: An unreadable or past time is named back ("25:00 is not a time"); an empty reminder asks what for. From deep audit AI 2026-12-12 row 28. Evidence: "remind me to" -> "When's good for a reminder to to?"; "remind me in -5 minutes to stretch" -> "When do you want the reminder to in -5 minutes to stretch?"; "at 25:00" likewise; "remind me yesterday to pay rent" parses 2026-12-11 and then asks when.
 - [ ] **L-chat-551** `chat` open, M: AI audit 29 (low, perf): Each model turn makes a second model call for follow-ups, and a failed turn makes it twice. Fix: Follow-ups come from the same call or only on request; no follow-ups call after a fallback. From deep audit AI 2026-12-12 row 29. Evidence: fake_llm.log: one non-stream call after every answer (src/tessellate/ai/followups.py:184); after an HTTP 500 the stream was called twice and follow-ups twice.
 - [ ] **L-chat-553** `chat` open, S: Chat: the follow-up trail read 'Follow-up of whatsupp#' (stray #) in the owner's screenshot. From L-chat-467 (owner screenshot, 2026-12-12). Evidence: Not reproduced on 4dc05963b plus the 467 fix: after 'whatsupp' then 'What's on today?', #chat trail innerText is 'Follow-up of\nwhatsupp' in light and dark at 1440, no pseudo content but the lead icon. Needs the owner's width, theme or the exact message typed.
+- [ ] **L-chat-554** `chat` open, M: Related words are one way: fitness misses running, so "what have I done for fitness" tells the two gym notes and not the Running note. From PR 222 CI fix, tests/test_engine_dialogue.py seed. Evidence: src/tessellate/ai/related_terms.py:177, related('fitness') is (exercise, workout, gym), no running; related('running') holds fitness
 
 ## whiteboard
 - [ ] **L-whiteboard-108** `whiteboard` open, M: med, perf: deleting a selection, Clear everything and the undo of a bulk add are one request and one render per item, in series; a Ctrl+Z pressed while they run undoes an earlier edit, though the Clear confirm says one Ctrl+Z puts them all back. Fix the class: one bulk delete and one bulk restore route beside items/save-many, one render, the undo entry pushed before the first request. From deep audit 2026-12-12 (whiteboard, owner-requested). Evidence: run: p1.js on 200 items (machine load about 50, so seconds are inflated, request counts are not): Delete = 200 DELETE requests, 61.2 s to empty, 298 long tasks summing 46.1 s; undo of Duplicate = 201 writes, 37.0 s; undo of Delete = 201 writes, 26.1 s; Duplicate itself 2 writes, drag-all 2 writes. t4.js: Ctrl+Z 50 ms after Clear sent PUT /objects/56 between the DELETEs. frontend/js/whiteboard-bar.js:1008-1028, frontend/js/whiteboard-items.js:32-110. From deep-audit-board-1212.
