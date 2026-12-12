@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Chat: the question an answer suggests (Try "what did I do last week?") is its first chip, so the capability answer can be followed with one click, with or without a model, and keeps its own follow-on chips (L-chat-468).
 - Chat's "notes about" lead counts a loosely related note only when its title or tags name the subject: "from when to when did I write about running" says "three notes about running, 1 to 25 October." and no longer counts "PaaS runs your code" (L-chat-424 kept: Banana bread is still counted for bread).
 - Chat find by meaning: the loose pass (any one word's related words) runs only when every word has related words, so "when is my yoga class" is a plain miss with a way on, not a Running note through "sport", and "how much money does radiohead earn a year" quotes no budget note; "my documents about the harbor" is the list again, since only "the" names one thing.
 - Chat find: related words rank under the words as typed and read a topic's name whole ("water sports", never "water"), so "what time did I run" finds the running notes, "find the note about sailing" is a plain miss and "i'm stressed about the visa" offers no notes chip for the Passport note.
