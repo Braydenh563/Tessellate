@@ -34753,13 +34753,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_current` | src/tessellate/search/own_vocabulary.py:65 |
-| `_forget` | src/tessellate/search/own_vocabulary.py:108 |
-| `_read` | src/tessellate/search/own_vocabulary.py:47 |
-| `_words` | src/tessellate/search/own_vocabulary.py:43 |
-| `indexed` | src/tessellate/search/own_vocabulary.py:82 |
-| `nearer` | src/tessellate/search/own_vocabulary.py:92 |
-| `protected` | src/tessellate/search/own_vocabulary.py:87 |
+| `_current` | src/tessellate/search/own_vocabulary.py:67 |
+| `_forget` | src/tessellate/search/own_vocabulary.py:110 |
+| `_read` | src/tessellate/search/own_vocabulary.py:49 |
+| `_words` | src/tessellate/search/own_vocabulary.py:45 |
+| `indexed` | src/tessellate/search/own_vocabulary.py:84 |
+| `nearer` | src/tessellate/search/own_vocabulary.py:94 |
+| `protected` | src/tessellate/search/own_vocabulary.py:89 |
 
 ### src/tessellate/search/query.py (23)
 
