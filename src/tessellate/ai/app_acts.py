@@ -18,6 +18,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import act_registry
 from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
@@ -65,14 +66,8 @@ _PERSONA = (
     lazy_compile(rf"^(?:i want|i['’]d like|i would like|give me|let me have|let['’]s have)\s+(?:the |a )?(?P<n>.+?)\s+persona{_PERSONA_TAIL}", re.I),
 )
 
-#: What a sentence calls each setting, in the order they are tried ("desktop companion" before "companion").
-_NAMES = (
-    ("desktop_companion", r"(?:desktop|tray|corner window) companion"),
-    ("companion", r"(?:corner |little )?(?:companion|buddy|mascot)"),
-    ("spelling", r"(?:spell ?check(?:er|ing)?|spelling(?: check(?:er|ing)?)?)"),
-    ("grammar", r"(?:gramm[ae]r(?: ?check(?:er|ing)?)?|proofreading)"),
-    ("night", r"(?:night (?:run|shift|pass|job|work)|nightly (?:run|pass)|autonomous (?:optimi[sz]ation|tasks))"),
-)
+#: What a sentence calls each setting (`act_registry.SETTING_NAMES`, where the out-of-scope reader reads them too).
+_NAMES = act_registry.SETTING_NAMES
 
 #: One setting: where it is kept (`server` is a preference, `page` the browser's), its key, the value for on and
 #: off, how the card names it, and what Undo restores when nothing is known (the page patches in the real one).

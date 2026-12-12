@@ -457,14 +457,14 @@ def composed(
     `said` gives; else the draft untouched and `message` saying the pass
     needs a model. A plain revision (no kind) keeps the offline message it
     always had, which names the way to a model."""
-    from tessellate.ai import composer, composer_mermaid, composer_write
+    from tessellate.ai import composer, composer_extra, composer_mermaid, composer_write
 
     done = composer_write.compose(
         kind=kind, thoughts=thoughts, draft=draft or "", instruction=instruction, tone=tone, length=length,
         sources=sources, today=today or composer.user_today(),
     )
     if done.shape == "diagram":
-        text, said = composer_mermaid.more_drafted(instruction, sources) or composer_mermaid.drafted(draft if (draft or "").strip() else thoughts, instruction, sources)
+        text, said = composer_extra.more_drafted(instruction, sources) or composer_mermaid.drafted(draft if (draft or "").strip() else thoughts, instruction, sources)
         done = composer_write.Pass(text, said if text else "", "diagram") if text else composer_write.Pass("", said)
     if done.text.strip():
         return {"draft": done.text, "thinking": "", "message": "", "said": done.message, "by": "composer", "ollama_running": False}

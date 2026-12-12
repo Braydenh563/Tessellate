@@ -287,3 +287,36 @@ def _append_or_tag(found: dict | None, words: str) -> dict | None:
     if re.fullmatch(r"(?:#[\w-]+\s*)+", words):
         return {"intent": "tag", **found, "tags": _tags(words)}
     return {"intent": "append", **found, "single": True, "content": _cap(words)} if words else None
+
+
+# --- the person's own words back in an act (`commands._as_typed`) ---------------------------------
+
+_WORD = lazy_compile(r"[^\W_]+(?:['’][^\W_]+)*")
+
+
+def _respellings(text: str, fixed: str, fixes: list) -> list[tuple[str, str, bool]]:
+    """Each word the speller changed one for one, as (chosen, typed, slang).
+    A chosen word the person also typed somewhere is left out: "at" put back
+    as "oat" would undo their own "at"."""
+    from difflib import SequenceMatcher
+
+    typed, read_as = _WORD.findall(text.lower()), _WORD.findall(fixed.lower())
+    put_right = {(str(a).lower(), str(b).lower()) for a, b in fixes}
+    pairs = []
+    for op, i1, i2, j1, j2 in SequenceMatcher(None, typed, read_as, autojunk=False).get_opcodes():
+        if op == "replace" and i2 - i1 == j2 - j1:
+            pairs += [(b, a, (a, b) not in put_right) for a, b in zip(typed[i1:i2], read_as[j1:j2]) if b not in typed]
+        elif op == "replace" and i2 - i1 == 1 and (said := " ".join(read_as[j1:j2])) not in " ".join(typed):
+            #: Slang the table splits ("todo" read as "to do"): a note's name, put back for the target only (`_as_typed`).
+            pairs.append((said, typed[i1], True))
+    return pairs
+
+
+def _put_back(value, pairs: list[tuple[str, str, bool]]):  # noqa: ANN001, ANN202
+    if isinstance(value, list):
+        return [_put_back(v, pairs) for v in value]
+    if not isinstance(value, str):
+        return value
+    for chosen, typed, _ in pairs:
+        value = re.sub(rf"\b{re.escape(chosen)}\b", lambda m, t=typed: t[:1].upper() + t[1:] if m.group(0)[:1].isupper() else t, value, flags=re.I)
+    return value

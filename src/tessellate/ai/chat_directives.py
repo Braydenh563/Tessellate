@@ -340,6 +340,7 @@ class _Read:
     saved: list
     session: object
     private: bool
+    acts: bool = False
 
     @property
     def saved_keys(self) -> list[str]:
@@ -439,7 +440,9 @@ def _cancel_named(turn: Turn, r: _Read) -> bool:
 
 
 def _remember(turn: Turn, r: _Read) -> bool:
-    keys = targets(r.text) if (_REMEMBER.match(r.low) or _FORGET.match(r.low)) else []
+    #: Chat has the remember act, a card with confirm and undo (L114, `act_registry`), so "remember that ..." is its.
+    told = _FORGET.match(r.low) or (_REMEMBER.match(r.low) and not r.acts)
+    keys = targets(r.text) if told else []
     if not keys:
         return False
     if r.private or r.session is None:
@@ -497,14 +500,15 @@ def _without(text: str) -> str:
     return out.strip(" ,;") or text
 
 
-def begin(question: str, history, session=None, *, private: bool = False) -> Turn:  # noqa: ANN001
+def begin(question: str, history, session=None, *, private: bool = False, acts: bool = False) -> Turn:  # noqa: ANN001
     """One message read against its conversation: the held list after it, the
     keys in force, and the app's own reply when it was a directive, a cancel,
     a choice or a reshaping of the last answer. Any other message is answered
-    as it would be, with the keys in force."""
+    as it would be, with the keys in force. `acts`: the surface has the
+    composer's acts, so "remember that ..." is left to its remember card."""
     saved = [] if private else _saved(session)
     last_q, last_a = _last(history)
-    r = _Read(plain(question), str(question or ""), last_q, last_a, saved, session, private)
+    r = _Read(plain(question), str(question or ""), last_q, last_a, saved, session, private, acts)
     turn = Turn(held=held_from(history))
     for step in (_choice, _again, _cancel_all, _cancel_named, _remember, _hold):
         if step(turn, r):

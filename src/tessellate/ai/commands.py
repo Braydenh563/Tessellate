@@ -43,7 +43,7 @@ from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
 from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
+from tessellate.ai.commands_text import (_put_back, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target)
 from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag)
 from tessellate.ai.commands_notes import (_clock_ask, _delete, _find, _meeting, _navigate, _new_note, _pin, _plan_navigate)
 
@@ -307,34 +307,6 @@ OWN_WORDS = ("content", "title", "tags", "text", "said", "old", "new")
 #: lookup is helped by it); what it writes keeps every word as typed.
 _KEYS_NAMED = ("about", "asked")
 _WRITTEN = (*OWN_WORDS, "on_list")
-_WORD = lazy_compile(r"[^\W_]+(?:['’][^\W_]+)*")
-
-
-def _respellings(text: str, fixed: str, fixes: list) -> list[tuple[str, str, bool]]:
-    """Each word the speller changed one for one, as (chosen, typed, slang).
-    A chosen word the person also typed somewhere is left out: "at" put back
-    as "oat" would undo their own "at"."""
-    from difflib import SequenceMatcher
-
-    typed, read_as = _WORD.findall(text.lower()), _WORD.findall(fixed.lower())
-    put_right = {(str(a).lower(), str(b).lower()) for a, b in fixes}
-    pairs = []
-    for op, i1, i2, j1, j2 in SequenceMatcher(None, typed, read_as, autojunk=False).get_opcodes():
-        if op == "replace" and i2 - i1 == j2 - j1:
-            pairs += [(b, a, (a, b) not in put_right) for a, b in zip(typed[i1:i2], read_as[j1:j2]) if b not in typed]
-    return pairs
-
-
-def _put_back(value, pairs: list[tuple[str, str, bool]]):  # noqa: ANN001, ANN202
-    if isinstance(value, list):
-        return [_put_back(v, pairs) for v in value]
-    if not isinstance(value, str):
-        return value
-    for chosen, typed, _ in pairs:
-        value = re.sub(rf"\b{re.escape(chosen)}\b", lambda m, t=typed: t[:1].upper() + t[1:] if m.group(0)[:1].isupper() else t, value, flags=re.I)
-    return value
-
-
 def _as_typed(found: dict, text: str, fixed: str, fixes: list) -> dict:
     """The person's own words back in the act (audit 1028 E9, 1029 C40):
     "delte my uni note" names their category Uni, not "university", and "add
@@ -346,7 +318,7 @@ def _as_typed(found: dict, text: str, fixed: str, fixes: list) -> dict:
     out = dict(found)
     for key in _WRITTEN:
         if key in out:
-            out[key] = _put_back(out[key], pairs)
+            out[key] = _put_back(out[key], [p for p in pairs if " " not in p[0]])
     for key in _KEYS_NAMED:
         if key in out and slang:
             out[key] = _put_back(out[key], slang)
@@ -1040,7 +1012,8 @@ def _confirm(label: str) -> str:
     return _said(composer_replies.act_line(composer_replies.CONFIRM, _voice(), tuple(_LAST), label=label))
 
 
-_ASK_WHAT_AND_WHEN = "What should I remind you about, and when? Say it as “remind me to call Sam on Friday at 9”."
+#: Names the act it starts ("set a reminder"): an Ask turn runs it in place now (L-chat-392), so this line is all that says which act it is (INBOX 1668).
+_ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder, say “remind me to call Sam on Friday at 9”."
 
 
 def ask_when_for(parsed: dict) -> str:

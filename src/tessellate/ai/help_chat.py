@@ -363,15 +363,11 @@ def _act_of(question: str) -> tuple[str, bool] | None:
     it was read whole (an act the reading itself gave). None for a how-to
     about another surface."""
     inner = _HOW_FRAME.sub("", question or "").strip(" ?.")
-    if not inner or inner == (question or "").strip(" ?.") or _OTHER_SURFACE.search(inner):
+    if not inner or inner == (question or "").strip(" ?.") or _OTHER_SURFACE.search(inner) or act_registry.reader is None:
         return None
-    if act_registry.reader is None:
-        return None
-    got = act_registry.reader(inner, now=clock.wall())
-    first = inner.split()[0].lower()
+    got, first = act_registry.reader(inner, now=clock.wall()), inner.split()[0].lower()
     if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "open_object", "find"):
-        #: Read whole only when the how-to opens with the act's own verb: "favourite a note" is the pin act, but
-        #: Favourites is the topic it asks about; "export everything" reads as a note's export, but Storage is.
+        #: Whole only when it opens with the act's own verb: "favourite a note" asks about Favourites, not pin.
         act = act_registry.ACTS[got.intent]
         return got.intent, first in (act.verb, act.intent, act.intent.split("_")[0])
     for act in act_registry.ACTS.values():

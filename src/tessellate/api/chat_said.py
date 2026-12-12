@@ -265,6 +265,10 @@ def _filed_said(req: _StreamRequest, asked: str, now: datetime) -> tuple[str, st
     #: In Ask "show me my X notes" is the overview, not this listing (decision 81).
     if req.body.notes_only and filed_name.shows_the_lot(asked):
         filed = None
+    #: "show my goals" is the notes tagged or titled goal (L254, `composer_lists`): the tag lookup now folds "goals"
+    #: into the tag goal (`tools.names`), which listed the tagged ones and left out a note headed "Goals 2026".
+    if filed_name.kept_word(asked):
+        filed = None
     for key in ("category", "tag") if filed else ():
         args = {key: filed}
         result = agent_tools.execute_tool(req.session, "list_notes", args)
@@ -934,12 +938,12 @@ def _search_footer(prepared: dict, result: dict) -> str:
 def _more_diagram_events(req: _StreamRequest) -> list | None:
     """A kanban, XY chart, quadrant or sequence asked for, drawn from the whole
     notebook, or a line that says why not (L-chat-414)."""
-    from tessellate.ai import composer_mermaid
+    from tessellate.ai import composer_extra
 
     question = req.question or ""
-    if not composer_mermaid.more_asks(question):
+    if not composer_extra.more_asks(question):
         return None
-    drawn = composer_mermaid.more_answer(question, chat_extra._notes(req.session), open_id=req.body.open_note_id)  # noqa: SLF001
+    drawn = composer_extra.more_answer(question, chat_extra._notes(req.session), open_id=req.body.open_note_id)  # noqa: SLF001
     return [{"type": "answer", "delta": drawn["text"]}] if drawn else None
 
 

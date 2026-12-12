@@ -23,11 +23,11 @@ from tessellate.core.lazyre import lazy_compile
 
 #: Verbs a phone assistant runs and this app has no act for (the registry's
 #: verbs are remind, tick, tag, move, make, pin, link...): checked against
-#: `act_registry.ACTS` by `tests/test_composer_eval_1113.py`.
+#: `act_registry.ACTS` by `tests/test_composer_eval_1113.py`. A setting the app has is its own act ("turn off spell check").
 NOT_AN_ACT = lazy_compile(
     r"^(?:(?:please|can you|could you|would you|will you|go and|just)\s+)*"
     r"(?:call(?! me\b)|phone|ring|text|e-?mail|message|send|order|book|buy|purchase|play|stream|"
-    r"turn (?:on|off)|switch (?:on|off)|post|tweet|navigate|drive|pay|transfer)\b",
+    rf"(?:turn|switch) (?:on|off)(?!\s+(?:the |my )?(?:{act_registry.SETTING_WORDS})\b)|post|tweet|navigate|drive|pay|transfer)\b",
     re.I,
 )
 #: Said in the person's own words: about their notebook, not the world.

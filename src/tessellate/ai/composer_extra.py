@@ -84,3 +84,26 @@ def _plain(ctx: Ctx) -> str:
     if ctx.follow_kind == "length" and text.lower().startswith("briefly,"):
         text = text[8:].strip()
     return re.sub(r"\s+in detail\W*$", "", text, flags=re.I) if ctx.follow_kind == "length" else text
+
+
+def more_asks(question: str) -> str | None:
+    """The kanban, XY chart, quadrant or sequence a question asks for, or None
+    (`composer_mermaid_more`, L-chat-414). The chat and the writing room reach
+    it through here, the composer's door (tests/test_composer_boundary.py)."""
+    from tessellate.ai import composer_mermaid_more
+
+    return composer_mermaid_more.asks(question)
+
+
+def more_answer(question: str, notes: list[dict], *, open_id: int | None = None) -> dict | None:
+    """That diagram drawn from the notes, or a line that says why not."""
+    from tessellate.ai import composer_mermaid_more
+
+    return composer_mermaid_more.answer(question, notes, open_id=open_id)
+
+
+def more_drafted(instruction: str, sources: list[dict] | None) -> tuple[str, str] | None:
+    """The writing room's draft of one of those kinds, or None."""
+    from tessellate.ai import composer_mermaid_more
+
+    return composer_mermaid_more.drafted(instruction, sources)
