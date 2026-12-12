@@ -410,7 +410,7 @@ FRONT_TOPICS: list[dict] = [
         "keywords": (
             "make a diagram", "draw a diagram", "diagram of", "a diagram", "create a diagram",
             "diagram without a model", "flowchart", "draw a flowchart", "chart of my plan",
-            "plan as a diagram", "map out", "visualise my notes", "visualize my notes",
+            "plan as a diagram", "map out", "visualise my notes", "visualize my notes", "kanban in chat", "quadrant chart in chat", "chart by week in chat", "sequence diagram in chat",
         ),
         "body": (
             "With no model, two places make a diagram. Library tab, Create, New mind map "
@@ -420,6 +420,7 @@ FRONT_TOPICS: list[dict] = [
             "flowchart, sequence, state, Gantt or pie chart live. A note's menu, under Atlas, "
             "Make a mind map, builds a map from that note's headings and lists. "
             "The Writing room's diagram needs a model for anything beyond a rule-made flowchart, timeline or mind map. "
+            "Chat and Ask draw from your notes with no model too: a kanban of your checklist tasks, a chart of your runs by week, a quadrant of your projects by effort and value, or a sequence diagram of a note's steps. "
             "A diagram on a board can follow a Library diagram: it redraws from it, and if that "
             "diagram is deleted the board keeps its last picture and says so."
         ),

@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 9 | 0 | 0 | 0 | 9 |
+| chat | 0 | 8 | 0 | 0 | 0 | 8 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 1 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 22 | 1 | 0 | 0 | 23 |
+| all | 0 | 21 | 1 | 0 | 0 | 22 |
 
 ## graph
 
@@ -27,7 +27,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-402** `chat` open, S: Add a recording to the anything eval fixture and its agent rows. From L-chat-381. Evidence: tests/_anything_eval.py fixture holds no recording; list_everything reads Recording rows
 - [ ] **L-chat-405** `chat` open, S: Fold space names through the speller once a tool takes one. From L-chat-381. Evidence: names.py folds tag, category, board and note names; no tool takes a space name
 - [ ] **L-chat-409** `chat` open, S: Held directives: a real-model check of the prompt line (pirate, 24 hour time, British spelling) is unverified; tests use the fake transport. From INBOX-2026-12-07-held-context. Evidence: tests/test_chat_directives.py uses fake_ollama. Eval cases added (tests/test_held_directive_evals.py, skipped without a model); the GGUF is fetched into /tmp/memorymap-llama but `scratchpad/llama-dev.sh serve` stops at "No llama-server found, so there is nothing to run a model with" (the script never downloads a binary), so no number yet
-- [ ] **L-chat-414** `chat` open, L: Composer draws kanban, xychart, quadrant and sequence diagrams. From owner 2026-12-07 library utilisation. Evidence: composer_mermaid.py:70-78 asks for 8 shapes (flowchart, timeline, mindmap, gantt, pie, er, class, state); Mermaid 12.2.0 bundled also draws kanban, xychart, quadrantChart, sequenceDiagram, sankey, journey. Kanban from a note's checklist (done, to do), xychart from numbers in a money or habit note, quadrant for a priority matrix, sequence from a dialogue note
 - [ ] **L-chat-422** `chat` open, S: Chat and Ask find a saved graph view by name and open it: the views live only in the browser, so mirror them to the server or answer them in the page. From L-chat-385 follow-up, agent 2026-12-12. Evidence: graph.js GRAPH_VIEWS_KEY keeps saved views in browser prefs, not mirrored (no server row), so composer_kinds.find cannot see them
 - [ ] **L-chat-423** `chat` open, M: Agent tools answer the exact and compound requests added 2026-12-12: file dates and the note a file is on in search_files, made dates in list_documents, edits per object, and two kinds found in one call. From L-chat-381 follow-up, anything eval 2026-12-12. Evidence: tests/test_anything_eval_1207.py AGENT_FAILS dr12 dr13 dr14 eh09 eh10 eh11 in15 in16 se12 se14 (Chat passes all ten)
 - [ ] **L-chat-424** `chat` open, S: "What are my notes about bread" answers with one note's quote (Banana bread) where "what did I write about bread" counts three and lists them; and the count (three) and the list (four, with the loosely related one) disagree. Read "what are my notes about X" as the list, and say the loose match in both or neither. From L-chat-420 probe, 2026-12-12. Evidence: probe: three bread notes plus Banana bread on the eval notebook

@@ -931,6 +931,18 @@ def _search_footer(prepared: dict, result: dict) -> str:
     return ""
 
 
+def _more_diagram_events(req: _StreamRequest) -> list | None:
+    """A kanban, XY chart, quadrant or sequence asked for, drawn from the whole
+    notebook, or a line that says why not (L-chat-414)."""
+    from tessellate.ai import composer_mermaid_more
+
+    question = req.question or ""
+    if not composer_mermaid_more.asks(question):
+        return None
+    drawn = composer_mermaid_more.answer(question, chat_extra._notes(req.session), open_id=req.body.open_note_id)  # noqa: SLF001
+    return [{"type": "answer", "delta": drawn["text"]}] if drawn else None
+
+
 def _diagram_events(req: _StreamRequest, prepared: dict) -> list | None:
     """"Make a diagram of my notes on X", "turn this into a flowchart" with no
     model (INBOX 1466): a ```mermaid fence the page draws, written by rule
@@ -938,6 +950,8 @@ def _diagram_events(req: _StreamRequest, prepared: dict) -> list | None:
     after a colon, or the answer before."""
     from tessellate.ai import composer_graph, composer_mermaid
 
+    if (more := _more_diagram_events(req)) is not None:
+        return more
     #: "Chart my notes on running": the measure they share (L158, INBOX 1847).
     if charted := composer_graph.from_notes(req.question or "", prepared["notes"]):
         return [{"type": "answer", "delta": charted["text"]}]
