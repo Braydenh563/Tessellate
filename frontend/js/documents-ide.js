@@ -94,6 +94,7 @@
       CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({ keydown: (event) => docIdeKeydown(event) })),
       //: The split's other half follows this one's edits (`docIdeToggleSplit`).
       CM.view.EditorView.updateListener.of((update) => docIdeSplitFollow(update)),
+      CM.view.EditorView.updateListener.of((update) => docIdeGutterNames(update)),
     ];
     if (docToolPref("codeMinimap", false)) {
       out.push(
@@ -575,6 +576,18 @@
   //: half (the editor is rebuilt for it) closes the split, and a second half
   //: that has drifted (a whole-text replace that came by another way) takes
   //: the first half's text again.
+  //: The gutters' names for a screen reader (L-documents-221): a problem mark says so, and the two gutters that are only
+  //: a picture (breakpoint cells, the minimap strip) are left out of the tree; F9 and Ctrl+Shift+M are the keyboard ways.
+  function docIdeGutterNames(update) {
+    if (!update.docChanged && !update.viewportChanged && !update.geometryChanged) return;
+    const root = update.view.dom;
+    for (const mark of root.querySelectorAll(".cm-lint-marker:not([aria-label])")) {
+      mark.setAttribute("role", "img");
+      mark.setAttribute("aria-label", mark.classList.contains("cm-lint-marker-error") ? "Error on this line" : "Problem on this line");
+    }
+    for (const gutter of root.querySelectorAll(".cm-debug-gutter:not([aria-hidden]), .cm-minimap-gutter:not([aria-hidden])")) gutter.setAttribute("aria-hidden", "true");
+  }
+
   function docIdeSplitFollow(update) {
     const view = docIde.split;
     if (!view) return;

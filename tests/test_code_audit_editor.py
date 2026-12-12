@@ -41,3 +41,11 @@ def test_saving_a_snippet_under_a_taken_name_asks_replace_or_keep_both():
     """L-documents-219: Chromium showed the question for a second "dupname"; Keep both made a fifth row."""
     kit = _read("documents-codekit.js")
     assert "Replace its code, or keep both?" in kit and 'cancelLabel: "Keep both"' in kit
+
+
+def test_gutters_and_the_run_panel_have_names_for_a_screen_reader():
+    """L-documents-221: Chromium: panel role region "Run output", the lint mark "Error on this line", the breakpoint gutter hidden."""
+    assert 'dom.setAttribute("role", "region")' in _read("documents-code-debug.js")
+    ide = _read("documents-ide.js")
+    assert "function docIdeGutterNames(" in ide and "Error on this line" in ide
+    assert ".cm-color-swatch::after" in _read("documents-cm-theme-rules.js")
