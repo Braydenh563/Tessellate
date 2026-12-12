@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from tessellate.ai import composer_numbers, question_noise, recognise as rec, utilities, when as when_words
-from tessellate.ai import recognise_questions
+from tessellate.ai import composer_most_named, recognise_questions
 from tessellate.ai.composer_ask import _ASKING_WORDS, _holds, _stem, _words, classify, rephrase, subject_terms, user_today
 from tessellate.ai.composer_body import length_wish
 from tessellate.ai.composer_act_verbs import _ACT_LEADS, _ACT_VERBS, _lead_act_verb
@@ -383,3 +383,7 @@ def tag_gap(verb: str, question: str, notes: list[dict]) -> str:
     if not tags:
         return f"“{title}” has no tags to take off."
     return f"Which tag should I take off “{title}”? It has {_spoken(tags)}. Say it like this: remove the tag {tags[0]} from {spoken}."
+
+
+#: Read from the chat pool, which keeps to the composer modules it already imports (composer boundary ratchet).
+asks_most_named = composer_most_named.asks

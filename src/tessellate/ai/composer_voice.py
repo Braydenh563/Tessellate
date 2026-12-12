@@ -755,11 +755,13 @@ def _review_filed(v: _Voice, views: list[NoteView]) -> None:
     if len(views) <= 2 or not cats:
         return
     v.t("v_review_most")
-    for i, (cat, n) in enumerate(cats.most_common(2)):
-        if i:
-            v.t("v_review_then")
-        first = next(w for w in views if str(w.note.get("category")) == cat)
-        v.t("bold").filed(cat, first.id).t("bold", "open_paren").m(_count_word(n)).t("close_paren")
+    #: Two at the same count are one place, not a first and a "then" (L-chat-491).
+    tied = len(top := cats.most_common(2)) == 2 and top[0][1] == top[1][1]
+    for i, (cat, n) in enumerate(top):
+        v.t("and" if tied else "v_review_then") if i else None
+        v.t("bold").filed(cat, next(w for w in views if str(w.note.get("category")) == cat).id).t("bold")
+        if not tied or i:
+            v.t("open_paren").m(_count_word(n) + (" each" if tied else "")).t("close_paren")
     v.t("stop")
 
 

@@ -32,6 +32,8 @@
   async function wbDeleteSketch(d) {
     const deletingKey = `sketch:${d.id}`;
     if (wbDeleting.has(deletingKey)) return;
+    //: Still waiting to be sent (L-whiteboard-109): taken off this tab, and never sent.
+    if (wbInstances.outbox.drop(d)) return (wbState.sketches = wbState.sketches.filter((s) => s !== d)), wbScheduleRender();
     wbDeleting.add(deletingKey);
     //: With the links that end on it, which the server drops too (INBOX 537),
     //: and taken off the stack by identity, not by `pop`: a second delete in
@@ -531,7 +533,8 @@
         }),
       });
       Object.assign(node, saved);
-    } catch {
+    } catch (err) {
+      if (wbInstances.outbox.hold(err, "node", node)) return; // offline: kept, sent when the server is back (L-whiteboard-109)
       recordBrowserLog("WARN", [`[Whiteboard] card ${node.id} is stale: reloading the board`]);
       await fetchWhiteboardState();
       wbScheduleRender();
@@ -567,7 +570,8 @@
       if (now.x !== body.x || now.y !== body.y) Object.assign(d, { x: now.x, y: now.y });
       if (now.data !== body.data) d.data = now.data;
       wbSentData().set(d, sentText);
-    } catch {
+    } catch (err) {
+      if (wbInstances.outbox.hold(err, "object", d)) return; // offline: kept, sent when the server is back (L-whiteboard-109)
       // Same recoverable-stale-client shape every other whiteboard write here
       // already follows: a 404 means this object (or its board) is gone.
       recordBrowserLog("WARN", [`[Whiteboard] object ${d.id} is stale: reloading the board`]);
@@ -593,7 +597,7 @@
     const seen = new Set();
     const ready = rows.filter((r) => {
       const key = `${r.kind}:${r.item?.id}`;
-      if (!r.item || r.item._creating || seen.has(key)) return false;
+      if (!r.item || r.item._creating || wbInstances.outbox.pending(r.item) || seen.has(key)) return false;
       seen.add(key);
       return true;
     });
@@ -641,7 +645,9 @@
       const known = (wbSaveManyBatch.sent ??= new WeakMap());
       for (const [item, text] of sent) known.set(item, text);
       return true;
-    } catch {
+    } catch (err) {
+      //: Offline: each kept and sent when the server is back (L-whiteboard-109).
+      if (err instanceof TypeError) return slice.every(({ kind, item }) => wbInstances.outbox.hold(err, kind, item));
       recordBrowserLog("WARN", ["[Whiteboard] a selection is stale: reloading the board"]);
       //: A board not live is read again by itself, not in the live one's place (L-whiteboard-65).
       if (wbInstances.active !== inst) {

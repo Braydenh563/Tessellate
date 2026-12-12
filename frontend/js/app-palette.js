@@ -171,7 +171,15 @@
     $("palette-input").focus();
     const first = early?.enter && paletteMatches(typed)[0];
     if (first) return paletteRun(first);
-    renderPalette($("palette-input").value);
+    //: The rest-state list kept from the last close is reused when the same rows would be drawn (L-general-521: a
+    //: rebuilt window was +599 nodes, 270 ms of a 4x open); a typed query, or any row that moved, draws afresh.
+    const kept = paletteView.query === "" && !typed && paletteView.rows.length && paletteView.rows.length <= PALETTE_WINDOW + PALETTE_WINDOW / 2 && paletteMatches("");
+    if (kept && kept.length === paletteView.matches.length && kept.every((row, i) => row.label === paletteView.matches[i].label && row.group === paletteView.matches[i].group)) {
+      //: The fresh rows' actions replace the kept ones (a closure made at the last open may hold old state).
+      paletteView.matches = kept;
+      $("palette-list").scrollTop = 0;
+      paletteLight();
+    } else renderPalette($("palette-input").value);
     //: Words typed while this file loaded had no input listener to ask for
     //: their notes (E2E shell, 2026-10-27: only "Search everything for" showed).
     paletteAskNotes($("palette-input").value);
@@ -196,11 +204,12 @@
 
   function closePalette() {
     $("palette-overlay").classList.add("hidden");
-    //: Emptied on close: the next open unhides an empty list (about 8 ms) and
-    //: the catalogue is drawn into an empty list, instead of laying out the
-    //: old 108 rows inside the opening keystroke (about 40 ms measured).
-    $("palette-list").replaceChildren();
-    Object.assign(paletteView, { query: null, matches: [], rows: [], lastGroup: null });
+    //: A typed list is emptied on close (laying out 108 old rows inside the opening keystroke was about 40 ms).
+    //: Emptied unless it is the rest list (no query): that one is reused by the next open.
+    if (paletteView.query !== "") {
+      $("palette-list").replaceChildren();
+      Object.assign(paletteView, { query: null, matches: [], rows: [], lastGroup: null });
+    }
     clearTimeout(paletteNoteHits.timer);
     Object.assign(paletteNoteHits, { query: "", hits: [], run: paletteNoteHits.run + 1 });
     focusBackTo(overlayReturnFocus, "#tab-bar [aria-selected='true']");

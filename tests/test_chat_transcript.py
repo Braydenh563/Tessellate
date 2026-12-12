@@ -317,7 +317,8 @@ def test_a_result_card_keeps_its_reason_and_ends_with_its_date():
     to its icon first) and the date ends the line at the right edge (1292 to
     1348 of a 888 to 1364 line; 107 px from the card's right before)."""
     cards = frontend_text("note-cards.js")
-    assert 'text.parentElement.matches(".review, .result-reason-chip")' in cards
+    #: The folding selector also lists `.untagged-ai` (the untagged-AI chip folds with the reason chip).
+    assert 'text.parentElement.matches(".review, .result-reason-chip, .untagged-ai")' in cards
     ask = frontend_text("capture-ask.js")
     assert 'meta.insertBefore(badge, meta.querySelector(":scope > .entry-date"));' in ask
     assert 'if (date) date.style.marginInlineStart = "auto";' in ask

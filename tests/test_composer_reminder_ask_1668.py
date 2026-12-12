@@ -37,7 +37,8 @@ BOTH = [
 #: One missing: that one is asked.
 NO_TIME = ["help me make a reminder for the dentist", "make a reminder for the dentist", "can you help me set a reminder to call mum"]
 NO_WHAT = ["help me set a reminder for 5pm", "add a reminder for tomorrow", "set a reminder for 5pm"]
-INTRO = ("Atlas's assistant", "I read your notes", "I answer from your notes", "What should the note say")
+#: L-chat-558: the identity sentence is "I'm Atlas" now (was "Atlas's assistant"); still no intro here.
+INTRO = ("I'm Atlas", "I am Atlas", "I read your notes", "I answer from your notes", "What should the note say")
 
 
 @pytest.fixture

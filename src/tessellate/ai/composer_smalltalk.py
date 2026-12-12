@@ -87,10 +87,10 @@ SOCIAL: dict[str, tuple[str, ...]] = {
         "Sure thing. What is next on the list?",
     ),
     "who": (
-        "I am the notebook's assistant. With no model running I answer from your notes in their own words.",
-        "I am here to find things in your notes and say what they say.",
-        "I am a search assistant designed to retrieve exactly what you have written in your notes.",
-        "I am your dedicated notebook assistant. Ask a question and I'll find it in your records.",
+        "I am Atlas, the notebook's helper. With no model running I answer from your notes in their own words.",
+        "I am Atlas, here to find things in your notes and say what they say.",
+        "I am Atlas, built to retrieve exactly what you have written in your notes.",
+        "I am Atlas, your notebook's helper. Ask a question and I'll find it in your records.",
     ),
     "about_app": (
         "I answer from your notes: ask when something is, who said what, what the latest is on a project, or what you know about a subject. Connecting a model adds writing, summaries in its own words and tools.",
@@ -144,19 +144,19 @@ SOCIAL_PROFESSIONAL = composer_tables.SOCIAL_PROFESSIONAL
 #: doesn't know it is atlas"): who it is and what it does are said in its
 #: name, in both voices, with no model and with one.
 SOCIAL["who"] = (
-    "This is Atlas's assistant speaking. With no model running I answer from your notes in their own words.",
-    "Atlas's assistant, that's me. I find things in your notes and say what they say.",
-    "Atlas's assistant, at your service: I answer from your notes, and to talk to Atlas itself you can connect a model.",
-    "Think of me as Atlas's assistant: ask me when something is, what you decided or what you did last week.",
+    "This is Atlas speaking. With no model running I answer from your notes in their own words.",
+    "Atlas, that's me. I find things in your notes and say what they say.",
+    "Atlas, at your service: I answer from your notes, and with a model connected I can write as well.",
+    "Think of me as Atlas: ask me when something is, what you decided or what you did last week.",
 )
 
 
 SOCIAL["about_app"] = (
-    "I'm Atlas's assistant. I answer from your notes: when something is, who said what, what the latest is on a project. "
+    "I'm Atlas, and I answer from your notes: when something is, who said what, what the latest is on a project. "
     "I also set reminders, tag, pin and move notes, and work out sums and conversions. Connecting a model adds writing in its own words.",
-    "Atlas's assistant here. Ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
+    "This is Atlas: ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
     "last week. Say \"remind me to...\" and I set it. Connecting a model adds writing and tools.",
-    "I'm Atlas's assistant, and I read your notes for you: ask when something happened or who said what, or tell me to pin, tag or delete a note.",
+    "I'm Atlas, and I read your notes for you: ask when something happened or who said what, or tell me to pin, tag or delete a note.",
 )
 
 

@@ -134,7 +134,9 @@ def test_an_undo_on_a_board_or_document_says_so_even_when_muted() -> None:
     board = frontend_text("whiteboard-textedit.js")
     doc = documents_text()
     for verb in ("Undone", "Redone"):
-        assert f'toast(step ? `{verb}: ${{step}}` : "{verb}: last change on this board", "info");' in board
+        #: L-whiteboard-116 (057d255c8) moved the board's notice from a toast to the `wb-announcer` live region
+        #: (`wbAnnounce`), which is not muted by the toast setting; the words and the feedback are unchanged.
+        assert f'wbAnnounce(step ? `{verb}: ${{step}}` : "{verb}: last change on this board");' in board
         assert f'toast("{verb}: last change on this document", "info")' in doc
 
 

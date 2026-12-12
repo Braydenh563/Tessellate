@@ -686,7 +686,8 @@ def whole_clause(text: str, whole_ends: frozenset[str] = frozenset()) -> str:
 
 
 def _capitalised_items(said: str) -> str:
-    return "; ".join(c[:1].upper() + c[1:] for c in said.split("; "))
+    #: One sentence each, never "; Costs $220" (L-chat-489).
+    return ". ".join(c[:1].upper() + c[1:].rstrip(".") for c in said.split("; "))
 
 
 def _as_the_note_began(said: str, held: list[Fact]) -> str:

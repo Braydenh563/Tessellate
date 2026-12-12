@@ -114,3 +114,18 @@ def test_the_facts_line_of_a_card_with_links_can_shrink():
     assert rule, "the card-with-links meta rule moved"
     flex = re.search(r"^\s*flex:\s*(\d+) (\d+) auto;", rule.group(1), re.M)
     assert flex and flex.group(2) == "1", flex and flex.group(0)
+
+
+def test_the_edited_suffix_goes_before_any_fact_loses_its_words():
+    # tagoffer.js in CI (system-ui is DejaVu Sans there): a 362px line was 61px
+    # over, "Add tags" folding freed 57, so the Atlas offer folded to a 24px
+    # icon while " · edited", which the time's title also says, kept its place.
+    # The suffix goes first on any width, as the phone rule already had it
+    # (UX-13), and a line that hid it is refitted when it widens.
+    cards = _read("note-cards.js")
+    body = cards[cards.index("function fitNoteMetas(") :]
+    body = body[: body.index("\n}\n")]
+    assert ':scope > .entry-date > .entry-edited[hidden]' in body, "a hidden suffix brings the line back to a refit"
+    first_fold = body.index("for (let i = line.folds.length - 1")
+    assert body.index("line.edited") < first_fold, "the suffix is counted before any tag folds"
+    assert "edited.hidden = false" in body and "line.edited.hidden = true" in body

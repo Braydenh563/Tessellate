@@ -699,7 +699,7 @@ async function renderNotesRail() {
   mark(entry);
   const body = $("notes-rail-body");
   const key = `${entry.id}:${_entriesLoadGeneration}`;
-  if (body.dataset.key === key) return;
+  if (body.dataset.key === key) return (notesRailSeq++, body.removeAttribute("aria-busy")); // a draw for a note passed by is dropped, not drawn over this one
   body.setAttribute("aria-busy", "true");
   //: The rows are drawn by connections.js (the sheet's own bundle), which also draws the answer (`drawNotesRail`).
   await ensureModule("connections");
