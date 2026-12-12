@@ -163,3 +163,11 @@ def test_a_dense_chart_mark_is_a_44px_target_on_a_tablet(scenario) -> None:
     got = scenario("targets", VIEW="tablet")
     assert got["slot"] < 44 and min(got["widths"]) >= 44, got
     assert got["nearTip"] == got["labels"][3], got
+
+
+def test_the_recordings_list_lays_out_once_for_every_wave(scenario) -> None:
+    """L-world-class-946: a redraw of five recordings measures every waveform in one read pass and then
+    paints them all, so the layout is forced once, not once per row."""
+    got = scenario("recordingsLayout")
+    assert got.get("rows", 0) >= 5 and all(got["painted"]), got
+    assert got["writes"] >= got["rows"] and got["forced"] <= 1, got

@@ -62,6 +62,7 @@
     const was = document.activeElement;
     const refocus = recordingsFocus && (was === document.body || list.contains(was) || was?.closest(".toast")); // a toast's Undo goes with its toast
     list.replaceChildren(...rows.map(recordingRow));
+    resizeNextFrame(recordingsPaintJob);
     if (!rows.length) list.appendChild(recordingsEmpty(q ? "match" : "none"));
     if (refocus) {
       const drawn = [...list.querySelectorAll(".recording-row")];
@@ -340,7 +341,8 @@
     canvas.setAttribute("aria-valuemin", "0");
     canvas.tabIndex = 0;
     const total = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : rec.duration_ms / 1000);
-    const draw = () => {
+    const draw = (box) => {
+      if (box?.width) canvas.recordingBox = box;
       const length = total();
       const now = Math.min(audio.currentTime, length || 0);
       recordingPaint(canvas, rec, now / (length || 1));
@@ -391,14 +393,33 @@
       const step = keys[event.key];
       seek(Number.isFinite(step) ? (audio.currentTime + step) / (total() || 1) : step > 0 ? 1 : 0);
     });
-    audio.addEventListener("timeupdate", draw);
-    audio.addEventListener("durationchange", draw);
+    audio.addEventListener("timeupdate", () => draw());
+    audio.addEventListener("durationchange", () => draw());
     //: A recovered take was never measured (its peaks are []): read them from the audio once.
     if (!rec.peaks.length && audio.src) recordingMeasurePeaks(audio.src).then((peaks) => peaks.length && ((rec.peaks = peaks), draw()));
     canvas.recordingSeek = seek;
     canvas.recordingDraw = draw;
-    requestAnimationFrame(draw);
     return canvas;
+  }
+
+  //: **One layout for the whole list** (L-world-class-946): each wave measured and painted in its own frame read the
+  //: layout the wave before had just written, once per row (139 to 162 ms forced for five). Now every wave is read in
+  //: one pass and then painted (prefs.js resize phase), after a redraw, a window resize or a theme change; a wave
+  //: repainted by its own audio keeps that box.
+  const recordingsPaintJob = {
+    read: () => [...document.querySelectorAll("#recordings-list .recording-wave")].map((canvas) => [canvas, recordingMeasure(canvas)]),
+    write: (waves) => waves.forEach(([canvas, box]) => canvas.recordingDraw(box)),
+  };
+  onViewportResize(recordingsPaintJob);
+  document.addEventListener("appearance-changed", () => resizeNextFrame(recordingsPaintJob));
+
+  //: A wave's size, corner and colours: what `recordingPaint` needs, read before any wave is written.
+  function recordingMeasure(canvas) {
+    const { width, height } = canvas.getBoundingClientRect();
+    const style = getComputedStyle(document.documentElement);
+    const colour = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
+    const inset = parseFloat(getComputedStyle(canvas).borderTopLeftRadius) || 0;
+    return { width, height, inset, accent: colour("--accent", "#4664f0"), rest: colour("--muted", "#888"), ink: colour("--text", "#222") };
   }
 
   //: 100 loudness bars (0 to 100) of the audio at `src`, the shape the recorder keeps; [] when it will not decode.
@@ -417,19 +438,16 @@
   }
 
   function recordingPaint(canvas, rec, played) {
-    const box = canvas.getBoundingClientRect();
+    const box = canvas.recordingBox || recordingMeasure(canvas); // read alone: only this wave is written in its task
     if (!box.width) return;
+    const { accent, rest, ink } = box;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(box.width * ratio);
     canvas.height = Math.round(box.height * ratio);
     const paint = canvas.getContext("2d");
-    const style = getComputedStyle(document.documentElement);
-    const accent = style.getPropertyValue("--accent").trim() || "#4664f0";
-    const rest = style.getPropertyValue("--muted").trim() || "#888";
-    const ink = style.getPropertyValue("--text").trim() || "#222";
     const peaks = rec.peaks.length ? rec.peaks : [8];
     //: Bars stay off the rounded ends: inset by the track's own corner.
-    const inset = (parseFloat(getComputedStyle(canvas).borderTopLeftRadius) || 0) * ratio;
+    const inset = box.inset * ratio;
     const bar = (canvas.width - 2 * inset) / peaks.length;
     const mid = canvas.height / 2;
     //: Bars no thinner than 2 device pixels with a gap, so a long recording
