@@ -8,7 +8,6 @@ from types import SimpleNamespace
 from tessellate.ai import agent, bench
 from tessellate.ai.agent_turn import _TurnState
 
-
 def _plan():
     return SimpleNamespace(permitted=None, barred=set(), messages=[], budget=SimpleNamespace(tool_result_chars=100_000), window=8192, agent_model="m")
 
@@ -227,3 +226,4 @@ def test_repeats_fold_into_one_row_even_with_other_runs_between(monkeypatch):
         ("Warming up: the search model", 3), ("AI request to llama3.2", 2),
     ]
     jobruns.clear_finished()
+

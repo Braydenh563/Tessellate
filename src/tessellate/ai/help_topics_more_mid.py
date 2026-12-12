@@ -733,8 +733,8 @@ MID_TOPICS.extend(
                 "tell me more", "what about", "the second one", "two meanings", "open chip",
             ),
             "body": (
-                "Under a finished answer, Chat offers Next questions and Ask "
-                "offers Ask next. A question sent from one of them shows a "
+                "Under a finished answer, Chat and Ask both offer Next "
+                "questions. A question sent from one of them shows a "
                 "Follow-up of line above it: each earlier question in the "
                 "chain, as a link. In Chat a link scrolls to that question and "
                 "lights it; in Ask, which shows one answer at a time, it opens "
@@ -758,7 +758,7 @@ MID_TOPICS.extend(
         {
             "id": "why-this-answer",
             "keywords": (
-                "why this answer", "how was this answered", "how did you get that",
+                "why this answer", "why trail", "how was this answered", "how did you get that",
                 "where did this answer come from", "which model answered",
                 "how long did it take", "what did it search", "explain the answer",
                 "transparent", "process lines", "chips under the answer", "answer foot",

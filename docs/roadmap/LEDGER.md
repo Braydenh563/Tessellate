@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 16 | 0 | 0 | 0 | 16 |
-| chat | 0 | 55 | 0 | 0 | 0 | 55 |
+| chat | 0 | 54 | 0 | 0 | 0 | 54 |
 | whiteboard | 0 | 10 | 0 | 0 | 0 | 10 |
 | documents | 0 | 48 | 0 | 0 | 0 | 48 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 15 | 0 | 0 | 1 | 15 |
 | general | 0 | 55 | 2 | 0 | 0 | 57 |
-| all | 0 | 221 | 2 | 0 | 1 | 223 |
+| all | 0 | 220 | 2 | 0 | 1 | 222 |
 
 ## graph
 - [ ] **L-graph-56** `graph` open, S: The map's New note form throws away typed text on Esc and on a click outside, with no confirm and no draft. From deep audit 2026-12-12 graph (med, bug, run). Evidence: #graph-new, closeGraphNewNote graph-minimap.js:29; 40 notes, 1440x900: typed text, Esc, reopened, content length 0; same on a click outside. The note popup next to it asks 'Discard your changes to this note?'. Fix class: one dirty guard (or kept draft) for every editor on the map. Effort S
@@ -88,7 +88,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-543** `chat` open, S: AI audit 21 (low, ui): The companion rests on top of buttons on a phone. Fix: The rest position avoids the dock and primary button rectangles. From deep audit AI 2026-12-12 row 21. Evidence: 390x844: over Send by 54x9 px, attach-image 13x44 px; on Notes over New note 63x44 px. Hit tests still reach the buttons. Desktop: overlaps the privacy chip 45x1 px.
 - [ ] **L-chat-544** `chat` open, S: AI audit 22 (low, bug): A dragged companion does not stay where it was dropped. Fix: Not sure this is a bug: it may snap to edges by design. If so, the drop should show the snap. From deep audit AI 2026-12-12 row 22. Evidence: Drag toward (600, 400) ended at x=13; after reload at (1164, 39).
 - [ ] **L-chat-545** `chat` open, S: AI audit 23 (low, a11y): Small targets in Ask and web results. Fix: 24 px minimum on desktop, 44 on touch, as one lint. From deep audit AI 2026-12-12 row 23. Evidence: AI switch 32x18; Pinned-only 32x18; history Clear 84x32, Close 44x32, pin and delete 40x40 on phone; web result titles 244x18; sidebar resize handle 11 px wide. (Citations and the reply-by chip are in L-chat-505.)
-- [ ] **L-chat-547** `chat` open, S: AI audit 25 (low, ux): Ask and Chat leak into each other. Fix: One name for follow-ups; Ask history holds Ask questions. From deep audit AI 2026-12-12 row 25. Evidence: Ask's "Ask again" chips list questions typed in Chat; a "New chat" button shows in Ask; Ask says "ASK NEXT:" where Chat says "Next:".
 - [ ] **L-chat-549** `chat` open, S: AI audit 27 (low, ux): Reloading Ask loses the answer on screen; reloading Chat opens a new chat. Fix: Reload returns to the open conversation or answer. From deep audit AI 2026-12-12 row 27. Evidence: Ask: answer gone, kept in history. Chat at #/chat: "New chat", the conversation is in the sidebar.
 - [ ] **L-chat-550** `chat` open, S: AI audit 28 (low, ai): Reminder text keeps time words it could not read, and an empty reminder is accepted. Fix: An unreadable or past time is named back ("25:00 is not a time"); an empty reminder asks what for. From deep audit AI 2026-12-12 row 28. Evidence: "remind me to" -> "When's good for a reminder to to?"; "remind me in -5 minutes to stretch" -> "When do you want the reminder to in -5 minutes to stretch?"; "at 25:00" likewise; "remind me yesterday to pay rent" parses 2026-12-11 and then asks when.
 - [ ] **L-chat-553** `chat` open, S: Chat: the follow-up trail read 'Follow-up of whatsupp#' (stray #) in the owner's screenshot. From L-chat-467 (owner screenshot, 2026-12-12). Evidence: Not reproduced on 4dc05963b plus the 467 fix: after 'whatsupp' then 'What's on today?', #chat trail innerText is 'Follow-up of\nwhatsupp' in light and dark at 1440, no pseudo content but the lead icon. Needs the owner's width, theme or the exact message typed.
