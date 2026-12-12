@@ -27,7 +27,7 @@ from tessellate.core.lazyre import lazy_compile
 from collections import Counter
 from dataclasses import dataclass, field
 
-from tessellate.ai import composer_chip_subject, composer_threads, realise
+from tessellate.ai import composer_casing, composer_threads, realise
 from tessellate.core import cjk
 
 #: A group leads as "the closest" only when its notes score this far above
@@ -680,7 +680,7 @@ def group_line(group: Group, notes: list[dict], topic: str, lower=_lower, i: int
         more = "more note touches" if n == 1 else "more notes touch"
         return f"{count} {more} on {topic}:" if group.in_topic else f"{count} {more} on {topic} only loosely:"
     linked = _link_said(group, by_id, lower, i)
-    named = composer_chip_subject.own_casing(group.name, [by_id[i].get("content") for i in group.ids if i in by_id]) if group.name else ""
+    named = composer_casing.own_casing(group.name, [by_id[i].get("content") for i in group.ids if i in by_id]) if group.name else ""
     theme = f"your {named} notes" if named else "two of your notes" if len(group.ids) == 2 else "some of your notes"
     line = _group_clause(group, topic, theme, by_id, lower, i)
     line = line[:1].upper() + line[1:] + "."

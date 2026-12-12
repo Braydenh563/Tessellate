@@ -33,9 +33,9 @@ def test_the_search_by_meaning_hint_is_said_once_per_conversation():
 
 def test_a_name_keeps_the_casing_the_notes_write():
     """L-chat-491: "Aws comes up in two notes", "Your japan notes"."""
-    from tessellate.ai import composer_chip_subject  # moved from realise.py, at its line cap
+    from tessellate.ai import composer_casing  # moved from realise.py, at its line cap
 
-    assert composer_chip_subject.own_casing("aws", ["Aws is at the start.", "Deploy on AWS."]) == "AWS"
-    assert composer_chip_subject.own_casing("japan", ["Trip to Japan"]) == "Japan"
-    assert composer_chip_subject.own_casing("japan", ["no mention in lower japan"]) == "japan"
-    assert composer_chip_subject.own_casing("Tom", ["tom"]) == "Tom"
+    assert composer_casing.own_casing("aws", ["Aws is at the start.", "Deploy on AWS."]) == "AWS"
+    assert composer_casing.own_casing("japan", ["Trip to Japan"]) == "Japan"
+    assert composer_casing.own_casing("japan", ["no mention in lower japan"]) == "japan"
+    assert composer_casing.own_casing("Tom", ["tom"]) == "Tom"

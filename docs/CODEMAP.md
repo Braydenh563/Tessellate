@@ -1136,43 +1136,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeOverlay` | frontend/js/settings-wiring.js:925 |
-| `captureCountText` | frontend/js/settings-wiring.js:1530 |
-| `captureShortcutKey` | frontend/js/settings-wiring.js:1251 |
-| `clearStagedImages` | frontend/js/settings-wiring.js:1877 |
-| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1177 |
-| `closeShortcuts` | frontend/js/settings-wiring.js:1281 |
-| `comboFromEvent` | frontend/js/settings-wiring.js:1213 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1781 |
-| `flashSaved` | frontend/js/settings-wiring.js:565 |
-| `hideChordGuide` | frontend/js/settings-wiring.js:1195 |
-| `inEditable` | frontend/js/settings-wiring.js:923 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1381 |
-| `loadShortcuts` | frontend/js/settings-wiring.js:1047 |
-| `localizeStaticChords` | frontend/js/settings-wiring.js:1090 |
-| `lockFail` | frontend/js/settings-wiring.js:288 |
-| `lockFailed` | frontend/js/settings-wiring.js:300 |
-| `lockOpened` | frontend/js/settings-wiring.js:385 |
-| `lockRequest` | frontend/js/settings-wiring.js:430 |
-| `mapEditorShown` | frontend/js/settings-wiring.js:920 |
-| `matchesShortcut` | frontend/js/settings-wiring.js:1231 |
-| `notebookLocked` | frontend/js/settings-wiring.js:550 |
+| `activeOverlay` | frontend/js/settings-wiring.js:924 |
+| `captureCountText` | frontend/js/settings-wiring.js:1529 |
+| `captureShortcutKey` | frontend/js/settings-wiring.js:1250 |
+| `clearStagedImages` | frontend/js/settings-wiring.js:1876 |
+| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1176 |
+| `closeShortcuts` | frontend/js/settings-wiring.js:1280 |
+| `comboFromEvent` | frontend/js/settings-wiring.js:1212 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1780 |
+| `flashSaved` | frontend/js/settings-wiring.js:564 |
+| `hideChordGuide` | frontend/js/settings-wiring.js:1194 |
+| `inEditable` | frontend/js/settings-wiring.js:922 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1380 |
+| `loadShortcuts` | frontend/js/settings-wiring.js:1046 |
+| `localizeStaticChords` | frontend/js/settings-wiring.js:1089 |
+| `lockFail` | frontend/js/settings-wiring.js:287 |
+| `lockFailed` | frontend/js/settings-wiring.js:299 |
+| `lockOpened` | frontend/js/settings-wiring.js:384 |
+| `lockRequest` | frontend/js/settings-wiring.js:429 |
+| `mapEditorShown` | frontend/js/settings-wiring.js:919 |
+| `matchesShortcut` | frontend/js/settings-wiring.js:1230 |
+| `notebookLocked` | frontend/js/settings-wiring.js:549 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1495 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1462 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1703 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1494 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1461 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1702 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
-| `restampShortcutHints` | frontend/js/settings-wiring.js:1100 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1869 |
+| `restampShortcutHints` | frontend/js/settings-wiring.js:1099 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1868 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
-| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1201 |
+| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1200 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1910 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:1862 |
-| `stampShortcutTitles` | frontend/js/settings-wiring.js:1076 |
-| `submitLockForm` | frontend/js/settings-wiring.js:327 |
-| `textCounts` | frontend/js/settings-wiring.js:1520 |
-| `wordCount` | frontend/js/settings-wiring.js:1515 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1909 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1861 |
+| `stampShortcutTitles` | frontend/js/settings-wiring.js:1075 |
+| `submitLockForm` | frontend/js/settings-wiring.js:326 |
+| `textCounts` | frontend/js/settings-wiring.js:1519 |
+| `wordCount` | frontend/js/settings-wiring.js:1514 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -18630,6 +18630,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `answer` | src/tessellate/ai/composer_cards.py:66 |
 | `owns` | src/tessellate/ai/composer_cards.py:53 |
 
+### src/tessellate/ai/composer_casing.py (1)
+
+| Name | File:line |
+|---|---|
+| `own_casing` | src/tessellate/ai/composer_casing.py:10 |
+
 ### src/tessellate/ai/composer_chance.py (4)
 
 | Name | File:line |
@@ -18688,7 +18694,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `finished` | src/tessellate/ai/composer_checklist.py:48 |
 | `remark` | src/tessellate/ai/composer_checklist.py:35 |
 
-### src/tessellate/ai/composer_chip_subject.py (12)
+### src/tessellate/ai/composer_chip_subject.py (11)
 
 | Name | File:line |
 |---|---|
@@ -18703,7 +18709,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `clean` | src/tessellate/ai/composer_chip_subject.py:100 |
 | `fix_chip` | src/tessellate/ai/composer_chip_subject.py:130 |
 | `numbered` | src/tessellate/ai/composer_chip_subject.py:87 |
-| `own_casing` | src/tessellate/ai/composer_chip_subject.py:139 |
 
 ### src/tessellate/ai/composer_chips.py (19)
 
