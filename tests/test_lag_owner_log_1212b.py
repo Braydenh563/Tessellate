@@ -60,3 +60,15 @@ console.log(JSON.stringify(run("LAG.queue").map((e) => e.cause)));
 """
     )
     assert out == ["pointerover on div#whiteboard-container", "pointerup on div#whiteboard-container"]
+
+
+def test_glide_strip_animates_before_it_writes_the_glide_properties() -> None:
+    # The resize write phase (prefs.js runResizeJobs) ran `strip.animate` after the `--glide-*`
+    # writes: animate on a pseudo-element settles style first, a pass over every descendant that
+    # inherits the properties (3.4 to 10.3 ms UpdateLayoutTree at 4x, L-world-class-952). Started
+    # before the writes it finds style clean; the frame paints both together.
+    source = (JS / "shell-reminders.js").read_text(encoding="utf-8")
+    start = source.index("const draw = (seen) =>")
+    draw = source[start : source.index("const place = (move)", start)]
+    assert draw.index("strip.animate(") < draw.index('strip.style.setProperty(`--glide-${k}`')
+    assert draw.index("strip.animate(") < draw.index('strip.classList.add("has-glide")')
