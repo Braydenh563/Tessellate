@@ -5761,31 +5761,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCmApplySpellcheck` | frontend/js/documents-view.js:492 |
-| `docCmChanged` | frontend/js/documents-view.js:900 |
-| `docCmDrawFor` | frontend/js/documents-view.js:813 |
+| `docCmChanged` | frontend/js/documents-view.js:897 |
+| `docCmDrawFor` | frontend/js/documents-view.js:810 |
 | `docCmExtensions` | frontend/js/documents-view.js:352 |
-| `docCmGutter` | frontend/js/documents-view.js:936 |
+| `docCmGutter` | frontend/js/documents-view.js:933 |
 | `docCmKeymap` | frontend/js/documents-view.js:184 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:907 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:684 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:904 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:681 |
 | `docCmSpellcheck` | frontend/js/documents-view.js:481 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:846 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:922 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:881 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:843 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:919 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:878 |
 | `docCmUpdate` | frontend/js/documents-view.js:504 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:871 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:918 |
-| `docFindingsPlugin` | frontend/js/documents-view.js:625 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:779 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:868 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:915 |
+| `docFindingsPlugin` | frontend/js/documents-view.js:622 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:776 |
 | `docIdeCall` | frontend/js/documents-view.js:335 |
 | `docProseChord` | frontend/js/documents-view.js:166 |
 | `docRedoChord` | frontend/js/documents-view.js:127 |
 | `docTableCellClick` | frontend/js/documents-view.js:297 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:822 |
-| `docWatchAppearance` | frontend/js/documents-view.js:797 |
-| `ensureDocEditor` | frontend/js/documents-view.js:738 |
-| `mountDocEditor` | frontend/js/documents-view.js:707 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:970 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:819 |
+| `docWatchAppearance` | frontend/js/documents-view.js:794 |
+| `ensureDocEditor` | frontend/js/documents-view.js:735 |
+| `mountDocEditor` | frontend/js/documents-view.js:704 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:967 |
 
 ### frontend/js/documents-warm.js (2)
 

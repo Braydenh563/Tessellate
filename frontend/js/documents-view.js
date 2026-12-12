@@ -591,13 +591,10 @@ function docCmUpdate(update) {
     let neutral = true;
     update.changes.iterChanges((fromA, toA, fromB, toB, inserted) => {
       if (!neutral) return;
-      if (inserted.lines > 1 || before.sliceString(fromA, toA).includes("\n")) {
-        neutral = false;
-        return;
-      }
       const line = after.lineAt(fromB);
       const was = before.lineAt(fromA).text;
-      if (mark.test(was) || mark.test(line.text)) neutral = false;
+      const joined = inserted.lines > 1 || before.sliceString(fromA, toA).includes("\n");
+      if (joined || mark.test(was) || mark.test(line.text)) neutral = false;
       else if (code) neutral = indent(was) === indent(line.text);
       else if (line.number < after.lines && /^\s*(?:=+|-+)\s*$/.test(after.line(line.number + 1).text)) neutral = false;
     });
