@@ -415,6 +415,19 @@ def _order_title(content: str) -> str:
     return line if _IMPERATIVE.match(line) else ""
 
 
+def with_titles(notes: list[dict]) -> list[dict]:
+    """The notes with each one's own `title` field read as the heading it names (L-chat-427): a note whose title
+    sits in the field and not in its body ("Dentist" over "Check-up on the 21st") is matched and named by it.
+    A copy per such note; a note whose first line already is its title, or with no title, is the same dict."""
+    out = []
+    for note in notes:
+        title = " ".join(str(note.get("title") or "").split())
+        body = str(note.get("content") or "")
+        first = _plain(re.sub(r"^#{1,6}\s+", "", body.lstrip().split("\n", 1)[0])).strip(" .:").lower()
+        out.append(note if not title or first == title.strip(" .:").lower() else {**note, "content": f"# {title}\n{body}"})
+    return out
+
+
 def name_of(note: dict) -> str:
     """**The one name for a note, on every surface** (R3-15): its own title
     when it has one ("Trains", `_titled`), else its first clause, six words

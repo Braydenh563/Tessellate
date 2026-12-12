@@ -66,6 +66,8 @@ class Diagram:
 
 # --- what was asked for ------------------------------------------------------------
 
+#: The kinds `composer_mermaid_more` draws (a notebook's own tasks, numbers, scores and steps), not this module.
+MORE_KINDS = frozenset({"kanban", "xychart", "quadrant", "sequence"})
 _WANT = (
     ("flowchart", re.compile(r"\b(?:flow\s?-?charts?|flow diagrams?|process (?:map|diagram)|steps? diagram)\b", re.I)),
     ("timeline", re.compile(r"\btime\s?-?lines?\b", re.I)),
@@ -75,6 +77,10 @@ _WANT = (
     ("er", re.compile(r"\b(?:er|entity[- ]relationship|entity relation)\s+(?:diagrams?|models?)\b", re.I)),
     ("class", re.compile(r"\b(?:uml\s+)?class\s+(?:diagrams?|models?)\b", re.I)),
     ("state", re.compile(r"\b(?:state\s+(?:diagrams?|machines?|charts?)|status\s+diagram)\b", re.I)),
+    ("kanban", re.compile(r"\b(?:kanban(?:\s+boards?)?|task\s+boards?)\b", re.I)),
+    ("xychart", re.compile(r"\b(?:xy\s?-?charts?|x-y charts?|(?:bar|line|column)\s+(?:charts?|graphs?))\b", re.I)),
+    ("quadrant", re.compile(r"\b(?:quadrant(?:\s+(?:charts?|diagrams?|graphs?|plots?))?|(?:priority|eisenhower|2\s?x\s?2|two[- ]by[- ]two)\s+(?:matrix|matrices|grid|chart))\b", re.I)),
+    ("sequence", re.compile(r"\bsequence\s+(?:diagrams?|charts?)\b", re.I)),
     ("", re.compile(r"\b(?:diagrams?|charts?|graphs?|mermaid|visual(?:i[sz]e)?)\b", re.I)),
 )
 #: A diagram is asked for by a drawing verb aimed at a diagram noun, with a
@@ -100,7 +106,8 @@ _QUESTION = re.compile(r"^\W*(?:what|when|where|who|whom|whose|which|why|how|do|
 
 def wanted(text: str) -> str:
     """The shape a phrase names ("flowchart", "timeline", "mindmap"), "" for
-    any diagram, None when it names none."""
+    any diagram, None when it names none. The four `MORE_KINDS` are named here and
+    drawn by `composer_mermaid_more` (L-chat-425; this module cannot import it: a cycle)."""
     for shape, pattern in _WANT:
         if pattern.search(text or ""):
             return shape
@@ -541,7 +548,8 @@ def diagram(text: str, *, want: str | None = "", notes: list[dict] | None = None
 def drafted(text: str, instruction: str, sources: list[dict] | None) -> tuple[str, str]:
     """The Writing room's diagram pass: (the fenced diagram, the line to say),
     or ("", why) when there is nothing to draw."""
-    made = diagram(text, want=wanted(instruction), notes=sources)
+    want = wanted(instruction)
+    made = diagram(text, want="" if want in MORE_KINDS else want, notes=sources)
     if made is None:
         return "", "There's nothing here to draw yet: write a few steps, dated lines or points first."
     return fenced(made), made.note
