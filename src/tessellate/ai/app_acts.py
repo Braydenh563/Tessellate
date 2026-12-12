@@ -73,6 +73,8 @@ _NAMES = (
     ("grammar", r"(?:gramm[ae]r(?: ?check(?:er|ing)?)?|proofreading)"),
     ("night", r"(?:night (?:run|shift|pass|job|work)|nightly (?:run|pass)|autonomous (?:optimi[sz]ation|tasks))"),
 )
+#: Any setting's name, for a reader elsewhere that must not take "turn off spell check" for a phone's verb (`composer_ood`).
+SETTING_WORDS = "|".join(pattern for _key, pattern in _NAMES)
 
 #: One setting: where it is kept (`server` is a preference, `page` the browser's), its key, the value for on and
 #: off, how the card names it, and what Undo restores when nothing is known (the page patches in the real one).
