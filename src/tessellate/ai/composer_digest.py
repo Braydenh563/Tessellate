@@ -663,7 +663,7 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
         rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
         #: "the skeleton joke" is that one, not the noodle joke listed under it.
         stems = set(_subject(question))
-        if stems - composer_jokes.CONTEXT_STEMS and composer_jokes.pick([lead], stems) is lead:
+        if stems - composer_jokes.context_stems() and composer_jokes.pick([lead], stems) is lead:
             rest = []
     _lines(out, rest, LINES.get(kind, 2))
     _single_close(out, kind, rest, members, question)
