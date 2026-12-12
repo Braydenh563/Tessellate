@@ -138,6 +138,9 @@ _SUMMARY_ASK = re.compile(
 )
 
 
+_CLAUSE = re.compile(r"\b(?:is|was|are|were|woke|skipped)\b|\d", re.I)
+
+
 def _day_chips(frame: dict, title: str, today: str) -> list[str]:
     """A reminder for a coming day, naming what it is for; a day already past is not reminded of,
     and a summary ask is not offered one."""
@@ -147,15 +150,20 @@ def _day_chips(frame: dict, title: str, today: str) -> list[str]:
     #: today beside it (a note written today) is no second one.
     dates = {d for d in frame.get("dates") or [] if d != today}
     coming = len(dates) == 1 and next(iter(dates)) > today
+    #: A title that is a clause ("Maya's birthday is 9 March") or ends clipped is no name to remind about.
+    if title and (_CLAUSE.search(title) or title.endswith(("…", "..."))):
+        return []
     return [f"Remind me about {title} the day before" if title else "Remind me the day before"] if coming else []
 
 
 WEEK_CHIP = "What else is on that week?"
 
 
-def week_chips(frame: dict, today: str) -> list[str]:
-    """The agenda of a coming day's week; offered after the other chips, only where they leave room."""
-    return [WEEK_CHIP] if any(d > today for d in (frame or {}).get("dates") or []) else []
+def week_chips(frame: dict, today: str, said: str = "") -> list[str]:
+    """The agenda of a coming day's week; offered after the other chips, only where they leave room,
+    and where the answer itself cites a date (a month, a weekday or a day number) to build the week on."""
+    cited = not said or re.search(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", said, re.I)
+    return [WEEK_CHIP] if cited and any(d > today for d in (frame or {}).get("dates") or []) else []
 
 
 def frame_chips(frame: dict, notes: list[dict], text: str, today: str = "") -> list[str]:
@@ -196,7 +204,7 @@ def resume_chips(session, history: list[dict] | None, today: str, question: str)
     if not frame:
         return []
     asked = [question, *(str(t.get("question") or "") for t in turns)]
-    chips = [*frame_chips(frame, _frame_notes(session, frame), str(turns[-1].get("answer") or ""), today), *week_chips(frame, today)]
+    chips = [*frame_chips(frame, _frame_notes(session, frame), str(turns[-1].get("answer") or ""), today), *week_chips(frame, today, str(turns[-1].get("answer") or ""))]
     return [c for c in chips if not spent(c, asked)][:MAX_CHIPS]
 
 

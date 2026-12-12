@@ -75,6 +75,12 @@ CONFIRM_HEADS: tuple[str, ...] = (
     "I will {change}.", "Ready to {change}.", "Shall I {change}?", "I can {change}.", "Say the word and I will {change}.",
     "This will {change}.", "Once you confirm, I will {change}.", "All set to {change}.", "Want me to {change}?",
 )
+#: The Confirm lines of the table before L-chat-499 (one sentence per act, built from the label): still read back, so a chat from before keeps its shape.
+LEGACY_CONFIRM: tuple[str, ...] = (
+    "I will {change}. Confirm or Cancel.", "Say Confirm and I will {change}, or Cancel.", "Ready to {change} when you are. Confirm or Cancel.",
+    "Once you press Confirm I will {change}. Cancel drops it.", "Pending your confirmation, I will {change}; Confirm or Cancel.",
+    "The proposed change is to {change}. Confirm or Cancel below.", "Ready to {change}. Confirm or Cancel.",
+)
 CONFIRM_TAILS: tuple[str, ...] = (
     "Confirm or Cancel.", "Press Confirm to do it, or Cancel.", "Confirm to go ahead, or Cancel.",
     "Nothing changes until you press Confirm; Cancel drops it.", "Confirm or Cancel below.", "Press Confirm, or Cancel to drop it.",

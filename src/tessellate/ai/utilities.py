@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
 
 from tessellate.ai import arithmetic, recognise, recognise_units
-from tessellate.ai import recognise_questions
+from tessellate.ai import recognise_questions, writing_acts
 from tessellate.core import cjk
 from tessellate.ai import when as when_words
 from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
@@ -586,7 +586,7 @@ def _generative(text: str) -> bool:
     """Whether `text` asks for something written: a verb, then a thing made.
     "give me a plan" is generative, "give me my schedule" and "make a note"
     are not (the article, and the notebook's own nouns, decide)."""
-    return bool(_GENERATE.match(text) or _EXPLAIN_SIMPLY.match(text))
+    return bool(_GENERATE.match(text) or _EXPLAIN_SIMPLY.match(text) or writing_acts.matches(text))
 
 
 def _other_kind(text: str) -> str | None:

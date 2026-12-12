@@ -74,6 +74,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Chat acts: "put a pin on X" pins, a question about deleting is answered not obeyed, an empty or unreadable reminder time is asked about, "my last note" is the newest in every act, writing acts say they need a model, "change X to 19 December" reschedules, a note's Actions section lists as reminders, a quiz made in chat says so with undo, snooze times are stored with their zone, Confirm lines open with the change, same-named reminder and task get buttons (L-chat-499, 500, 501, 502, 530, 533, 550).
+- Chat chips: "Which is higher?" only after two amounts, the day-before chip only for a named note, the week chip only when the answer cites a date (L-chat-492).
+- Chat: a sentence with two acts runs the first and names the second as not done yet, with a button for it (L-chat-532).
 - Chat: a turn stopped before its first word is saved, so its question is still there after a reload, marked Stopped before an answer (L-chat-535).
 - Chat: the Why trail counts an answer's own numbered marks, so a model answer holding [1] no longer says it cited none (L-chat-538).
 - Ask on a fresh install says it answers from your notes alone instead of an Ollama error, and names a provider only once one is chosen (L-chat-537).

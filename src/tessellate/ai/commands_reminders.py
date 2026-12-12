@@ -136,6 +136,25 @@ def _split_fact(rest: str) -> tuple[str, str]:
     return parts[0], parts[1].strip(" ?!.")
 
 
+def _read_when_or_fact(rest: str, fact: str, now: datetime, locale: str | None) -> tuple[str, dict | None, str]:
+    """The time in the request, or in its second sentence ("call mum? at 6pm": the two are one request)."""
+    rest, parsed = _read_when(rest, now, locale)
+    if parsed is None and fact:
+        rest, parsed = _read_when(f"{rest.rstrip(' ?!.')} {fact}", now, locale)
+        fact = ""
+    return rest, parsed, fact
+
+
+def _gap_or_unread(rest: str, parsed: dict | None, now: datetime) -> dict | None:
+    """A time that is not usable as said: a gap the reminder asks about, or a phrase it cannot read (L-chat-550)."""
+    gap = _reminder_gap(rest, parsed, now)
+    if gap is not None:
+        return gap
+    if unread := _unreadable_time(rest, parsed, now):
+        return {"intent": "reminder", "text": rest[:500], "said": rest[:500], "due_at": None, "time_given": False, "unreadable": unread}
+    return None
+
+
 def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | None:
     text, head = _reminder_head(text)
     if head is None:
@@ -145,19 +164,14 @@ def _reminder(text: str, now: datetime, locale: str | None = None) -> dict | Non
         return None
     about = rest.lower().startswith("about ")
     rest = _without_lead(rest, ("to ", "2 ", "about ", "that ", "for "))
-    if not rest:
+    if not rest or rest.lower() in _LEAD_ALONE:
         return _bare_reminder(head)
     rest = reminder_parser.unhedged(_with_colons(rest))
     rest, fact = _split_fact(rest)
     if (unanchored := _before_without_a_time(rest, about)) is not None:
         return unanchored
-    rest, parsed = _read_when(rest, now, locale)
-    if parsed is None and fact:
-        #: "call mum? at 6pm": the time is in the second sentence, so the two are one request.
-        rest, parsed = _read_when(f"{rest.rstrip(' ?!.')} {fact}", now, locale)
-        fact = ""
-    gap = _reminder_gap(rest, parsed, now)
-    if gap is not None:
+    rest, parsed, fact = _read_when_or_fact(rest, fact, now, locale)
+    if (gap := _gap_or_unread(rest, parsed, now)) is not None:
         return gap
     if parsed is None:
         if about:
@@ -191,6 +205,25 @@ _DAY_MONTH = lazy_compile(
     % ("|".join(_MONTH_NAMES), "|".join(_MONTH_NAMES)),
     re.I,
 )
+
+
+#: "remind me to": the lead word alone says no task.
+_LEAD_ALONE = frozenset({"to", "about", "that", "for", "2"})
+_BAD_CLOCK = re.compile(r"\bat (\d{1,2}):(\d{2})\b(?!\s*(?:am|pm))", re.I)
+_NEGATIVE_SPAN = re.compile(r"\bin (-\d+(?:\.\d+)? ?[a-z]+)", re.I)
+_PAST_WORD = re.compile(r"\b(yesterday|last (?:night|week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b", re.I)
+
+
+def _unreadable_time(rest: str, parsed: dict | None, now: datetime) -> str:
+    """The time said that cannot be a reminder's, named back ("25:00 is not a time"); "" when it can (L-chat-550)."""
+    if clock := next((m for m in _BAD_CLOCK.finditer(rest) if int(m[1]) > 23 or int(m[2]) > 59), None):
+        return f"{clock[1]}:{clock[2]} is not a time"
+    if span := _NEGATIVE_SPAN.search(rest):
+        return f"{span[1]} is not a time ahead"
+    word = _PAST_WORD.search(rest)
+    if word and parsed is not None and parsed["due_at"] < now and not parsed.get("recurring"):
+        return f"{word[1].capitalize()} has passed"
+    return ""
 
 
 def _impossible_day(text: str) -> str:
@@ -368,11 +401,28 @@ def _move(text: str) -> dict | None:
     return {"intent": "move", **found, "category": category}
 
 
+#: "change the dentist to 19 December": a day or clock time as the new value is a reschedule (L-chat-500).
+_CHANGE_TO = re.compile(r"^(?:change|switch|shift|set|make) (?:the |my )?(?P<what>.+?)(?: reminder)? (?:to|for) (?P<when>.+)$", re.I)
+_A_DAY = re.compile(
+    rf"\b(?:tomorrow|tonight|today|next \w+|{'|'.join(_MONTH_NAMES)}|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b|\b\d{{1,2}}:\d\d\b", re.I
+)
+
+
+def _change_to_day(text: str, time_of) -> dict | None:  # noqa: ANN001
+    said = _CHANGE_TO.match(text)
+    if not said or not _A_DAY.search(said["when"]) or re.search(r"\b(?:note|category|folder|tag|theme|name|title)\b", said["what"], re.I):
+        return None
+    due = time_of(said["when"])
+    return {"intent": "reschedule", "about": said["what"], "due_at": due, "said": said["when"]} if due else None
+
+
 def _move_or_reschedule(text: str, time_of) -> dict | None:  # noqa: ANN001
     """"move the doctor appointment to Saturday" names a time, not a category: it
     reschedules, and a move never makes a category called "Saturday" (L-chat-328)."""
     found = _move(text)
-    if found is None or re.search(r"\b(?:category|folder)\b", text, re.I):
+    if found is None:
+        return _change_to_day(text, time_of)
+    if re.search(r"\b(?:category|folder)\b", text, re.I):
         return found
     due = time_of(found["category"])
     if due is None:
