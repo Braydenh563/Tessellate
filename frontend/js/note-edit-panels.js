@@ -234,8 +234,7 @@
   //: reaches it through its stand-in (`LAZY_ENTRY_POINTS.notePanels`), and the
   //: bundle is fetched a few seconds after boot so the first Edit is not a wait.
   //: The form edits the whole text, never a list row's preview (INBOX 1525): an open from a clipped row, or a list
-  //: reload while editing, hands it a row with a part. Every way into the form comes here, so the read is here only.
-  //: A clipped row restores nothing yet: its part would never equal the kept edit's base (L-general-461).
+  //: reload while editing, hands it a row with a part. Every way into the form comes here, so the read is here only. A clipped row restores nothing yet (L-general-461).
   function renderEditForm(li, entry) {
     const draft = entry.content_truncated ? null : restoreKeptNoteEdit(entry);
     noteFormDirty = Boolean(draft);

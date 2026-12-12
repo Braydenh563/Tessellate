@@ -238,8 +238,7 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
 //: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
 lockSeen.quiet = () => document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
-//: The window title is bare while that class is on, so it repaints with it.
-lockSeen.paint = () => (lockSeen.quiet(), paintTitle());
+lockSeen.paint = () => (lockSeen.quiet(), paintTitle()); //: the window title is bare while that class is on, so it repaints with it
 lockSeen.quiet();
 new MutationObserver(() => {
   lockSeen.paint();
@@ -319,7 +318,6 @@ function lockFailed(error) {
     $("lock-error").textContent = "";
     $("lock-password").removeAttribute("aria-invalid");
     $("lock-password").focus();
-    //: An Enter pressed inside the wait is kept and sent now (L-ui-modernisation-430: it was dropped without a word).
     if (submit._queued && !(submit._queued = false)) submitLockForm();
   };
   tick();
@@ -369,12 +367,7 @@ async function submitLockForm() {
   if (mode === "setup" && submitLockForm.weakSeen !== password) {
     submitLockForm.weakSeen = password;
     const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
-    if (warning) {
-      $("lock-weak").textContent = warning;
-      $("lock-weak").classList.remove("hidden");
-      $("lock-submit").textContent = "Use it anyway";
-      return;
-    }
+    if (warning) return ($("lock-weak").textContent = warning, $("lock-weak").classList.remove("hidden"), ($("lock-submit").textContent = "Use it anyway"));
   }
   try {
     lockOpened(await lockRequest(mode, password, errorLine), mode, password);
