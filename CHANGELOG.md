@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Boot: the Notes and Chat tabs' own reads (recent questions, suggestions, most used, chat skills, chat list and folders, the Tidy count, the map-chip board index) wait for the tab's first show instead of the warm build 4 to 6 s in, and the greeting line no longer re-reads its six sources when the three-minute bucket turns within a minute of its draw (4x CPU, 1440 wide, 200 notes: boot fetches 44-45 to 36, eight off-screen reads to 0; a dashboard redraw 6 s in seen in 2 of 26 boots, 0 after) (L-general-516).
 - Scrolling the Notes list no longer asks the rail's three routes for every note it passes: a note picked by the scroll waits 300 ms to rest first (a 30-step wheel over 20 notes went from 60 rail requests to 0 and 3) (L-general-508).
 - The Settings section jump list (a phone and narrow-window control) is a lazy file, fetched only below 820 px: a desktop boot no longer fetches or runs it (5.2 KB); at 700 px the select still builds, no errors (L-general-516, first half).
 - The Ctrl+K palette keeps its rest list across a close and draws nothing on a reopen with the same rows: +599 nodes and a 270 ms task to +0 nodes and 174 to 209 ms (script 61 to 22 ms), 4x CPU (L-general-521).

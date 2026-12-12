@@ -578,11 +578,13 @@ function ensureMapChipsFor(page, generation) {
   if (mapBoardIndexCache) return; // one index per session, as it always was
   //: A clipped row holds 300 characters; the server says whether the whole text has a link.
   if (!page.some((entry) => entry.wiki_linked ?? String(entry.content || "").includes("[["))) return;
-  loadMapBoardIndex()
-    .then(() => {
-      if (generation === _entriesLoadGeneration) renderEntriesWhenShown();
-    })
-    .catch(() => {});
+  //: The chips are on note rows, so the index waits for the Notes tab's first show (L-general-516).
+  revealTab.onFirst("notes", () =>
+    loadMapBoardIndex()
+      .then(() => {
+        if (generation === _entriesLoadGeneration) renderEntriesWhenShown();
+      })
+      .catch(() => {}));
 }
 
 // --- the connections rail (WORLD_CLASS_PLAN D2) --------------------------------

@@ -875,14 +875,15 @@ function startApp() {
     applyStatusClock();
   });
   const entriesReady = step("load entries", loadEntries);
-  onSurface("notes", () => { loadRecentQuestions(); loadAskHistoryBadge(5000); loadSuggestions(); loadMostUsed(); });
+  //: The badge is read at the build; the lists are Notes' own, so they wait for its first show (L-general-516).
+  onSurface("notes", () => { loadAskHistoryBadge(5000); revealTab.onFirst("notes", () => { loadRecentQuestions(); loadSuggestions(); loadMostUsed(); }); });
   const templatesReady = step("load templates", loadTemplates);
   templatesReady.then(() =>
     step("set up chat options", () => onSurface("chat", () => {
       personaOptions();
       // Wave G: skills chips + the agent-mode toggle read the
       // same prefsCache that loadTemplates just filled.
-      loadChatSkills();
+      revealTab.onFirst("chat", loadChatSkills);
       $("tools-toggle").checked = prefsCache?.tools_enabled !== false;
       renderChatModeSeg();
       renderWebSearchToggle();
@@ -917,7 +918,7 @@ function startApp() {
   // not every time they login", the endpoint self-clears after one read,
   // so this only ever fires the run right after a real update landed.
   step("check for an update notice", checkForSourceUpdateNotice);
-  step("load conversations", () => onSurface("chat", loadConversationList));
+  step("load conversations", () => onSurface("chat", () => revealTab.onFirst("chat", loadConversationList)));
   step("check the model status", refreshModelStatus);
   // Reminders poll on their own timer once running (see startReminderWatch);
   // starting that here, not at module level, is the other half of the fix
