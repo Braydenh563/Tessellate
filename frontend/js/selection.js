@@ -813,6 +813,10 @@ function initSelectionPopup() {
     //: selects nothing, and the read below forced a layout of 15 to 30ms in
     //: the frame its throw was planned.
     if (event.target.closest("#nm-buddy")) return;
+    //: Letting go over a button, tab or link selects nothing, and the selection read below forced a
+    //: style and layout pass of 8 to 60 ms (4x) after every such press (L-general-519). A popup that is
+    //: open still goes through, so a press elsewhere still takes it down.
+    if (event.target.closest("button, summary, a[href], select, [role=tab], [role=button], [role=menuitem]") && selectionPopupEl?.classList.contains("hidden") !== false) return;
     selectionPointerPoint = { x: event.clientX, y: event.clientY };
     syncSelectionPopup();
   });

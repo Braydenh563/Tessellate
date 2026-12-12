@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9709, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14006, test files 4141, tests 28992, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9709, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14006, test files 4145, tests 29003, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9709)
 
@@ -233,9 +233,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `selectionIsActionable` | frontend/js/selection.js:735 |
 | `selectionMenuItems` | frontend/js/selection.js:503 |
 | `selectionNoteId` | frontend/js/selection.js:496 |
-| `selectionPointInRange` | frontend/js/selection.js:860 |
+| `selectionPointInRange` | frontend/js/selection.js:864 |
 | `selectionPopup` | frontend/js/selection.js:605 |
-| `selectionRestoreOnContextMenu` | frontend/js/selection.js:869 |
+| `selectionRestoreOnContextMenu` | frontend/js/selection.js:873 |
 | `selectionSource` | frontend/js/selection.js:10 |
 | `showSelectionPopupAt` | frontend/js/selection.js:659 |
 | `syncSelectionPopup` | frontend/js/selection.js:749 |
@@ -1357,19 +1357,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:256 |
-| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:311 |
-| `dashStatsButton` | frontend/js/dashboard-widgets.js:629 |
-| `dashStreak` | frontend/js/dashboard-widgets.js:617 |
-| `dashWidgetRow` | frontend/js/dashboard-widgets.js:375 |
-| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:349 |
-| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:487 |
-| `moveDashWidget` | frontend/js/dashboard-widgets.js:356 |
-| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:588 |
-| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:516 |
-| `renderDashboard` | frontend/js/dashboard-widgets.js:23 |
-| `renderStreakWidget` | frontend/js/dashboard-widgets.js:635 |
-| `stopArt` | frontend/js/dashboard-widgets.js:585 |
+| `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:264 |
+| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:319 |
+| `dashStatsButton` | frontend/js/dashboard-widgets.js:637 |
+| `dashStreak` | frontend/js/dashboard-widgets.js:625 |
+| `dashWidgetRow` | frontend/js/dashboard-widgets.js:383 |
+| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:357 |
+| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:495 |
+| `moveDashWidget` | frontend/js/dashboard-widgets.js:364 |
+| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:596 |
+| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:524 |
+| `renderDashboard` | frontend/js/dashboard-widgets.js:29 |
+| `renderStreakWidget` | frontend/js/dashboard-widgets.js:643 |
+| `stopArt` | frontend/js/dashboard-widgets.js:593 |
 
 ### frontend/js/dashboard-cards.js (22)
 
@@ -6946,32 +6946,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `lagApi` | frontend/js/lag-watch.js:121 |
-| `lagApiWho` | frontend/js/lag-watch.js:132 |
-| `lagBuddy` | frontend/js/lag-watch.js:70 |
-| `lagErrorsStart` | frontend/js/lag-watch.js:536 |
-| `lagFile` | frontend/js/lag-watch.js:87 |
-| `lagFlush` | frontend/js/lag-watch.js:197 |
-| `lagFrame` | frontend/js/lag-watch.js:206 |
-| `lagFrameWhy` | frontend/js/lag-watch.js:216 |
-| `lagInput` | frontend/js/lag-watch.js:254 |
-| `lagInputExtension` | frontend/js/lag-watch.js:245 |
-| `lagIsExtension` | frontend/js/lag-watch.js:83 |
-| `lagNote` | frontend/js/lag-watch.js:138 |
-| `lagNoteError` | frontend/js/lag-watch.js:523 |
-| `lagObserve` | frontend/js/lag-watch.js:283 |
-| `lagRafClose` | frontend/js/lag-watch.js:347 |
-| `lagRafInstall` | frontend/js/lag-watch.js:366 |
-| `lagRafOwner` | frontend/js/lag-watch.js:306 |
-| `lagRafTop` | frontend/js/lag-watch.js:340 |
-| `lagRequest` | frontend/js/lag-watch.js:270 |
-| `lagScriptCause` | frontend/js/lag-watch.js:93 |
-| `lagSnapshot` | frontend/js/lag-watch.js:554 |
-| `lagStackOwner` | frontend/js/lag-watch.js:290 |
-| `lagStart` | frontend/js/lag-watch.js:589 |
-| `lagTarget` | frontend/js/lag-watch.js:60 |
-| `lagView` | frontend/js/lag-watch.js:53 |
-| `lagWireSettings` | frontend/js/lag-watch.js:576 |
+| `lagApi` | frontend/js/lag-watch.js:128 |
+| `lagApiWho` | frontend/js/lag-watch.js:144 |
+| `lagBuddy` | frontend/js/lag-watch.js:74 |
+| `lagErrorsStart` | frontend/js/lag-watch.js:548 |
+| `lagFile` | frontend/js/lag-watch.js:91 |
+| `lagFlush` | frontend/js/lag-watch.js:209 |
+| `lagFrame` | frontend/js/lag-watch.js:218 |
+| `lagFrameWhy` | frontend/js/lag-watch.js:228 |
+| `lagInput` | frontend/js/lag-watch.js:266 |
+| `lagInputExtension` | frontend/js/lag-watch.js:257 |
+| `lagIsExtension` | frontend/js/lag-watch.js:87 |
+| `lagNote` | frontend/js/lag-watch.js:150 |
+| `lagNoteError` | frontend/js/lag-watch.js:535 |
+| `lagObserve` | frontend/js/lag-watch.js:295 |
+| `lagRafClose` | frontend/js/lag-watch.js:359 |
+| `lagRafInstall` | frontend/js/lag-watch.js:378 |
+| `lagRafOwner` | frontend/js/lag-watch.js:318 |
+| `lagRafTop` | frontend/js/lag-watch.js:352 |
+| `lagRequest` | frontend/js/lag-watch.js:282 |
+| `lagScriptCause` | frontend/js/lag-watch.js:97 |
+| `lagSnapshot` | frontend/js/lag-watch.js:566 |
+| `lagStackOwner` | frontend/js/lag-watch.js:302 |
+| `lagStart` | frontend/js/lag-watch.js:601 |
+| `lagTarget` | frontend/js/lag-watch.js:64 |
+| `lagView` | frontend/js/lag-watch.js:57 |
+| `lagWireSettings` | frontend/js/lag-watch.js:588 |
 
 ### frontend/js/lan-watch.js (19)
 
@@ -11250,19 +11250,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBoardRowsFromSvg` | frontend/js/whiteboard-interchange.js:503 |
 | `wbBoardSvgMetadata` | frontend/js/whiteboard-interchange.js:304 |
 | `wbBoardToMermaid` | frontend/js/whiteboard-interchange.js:36 |
-| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1173 |
+| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1177 |
 | `wbCardTitleForExport` | frontend/js/whiteboard-interchange.js:750 |
-| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1168 |
-| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1156 |
-| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1162 |
-| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1145 |
-| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1217 |
-| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1281 |
+| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1172 |
+| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1160 |
+| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1166 |
+| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1149 |
+| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1221 |
+| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1285 |
 | `wbDrawioBox` | frontend/js/whiteboard-interchange.js:865 |
 | `wbDrawioCells` | frontend/js/whiteboard-interchange.js:820 |
 | `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:842 |
 | `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:872 |
-| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1239 |
+| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1243 |
 | `wbExportDrawio` | frontend/js/whiteboard-interchange.js:786 |
 | `wbExportMermaid` | frontend/js/whiteboard-interchange.js:769 |
 | `wbExportOutline` | frontend/js/whiteboard-interchange.js:797 |
@@ -11272,7 +11272,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbImportMermaid` | frontend/js/whiteboard-interchange.js:595 |
 | `wbImportMermaidSequence` | frontend/js/whiteboard-interchange.js:697 |
 | `wbImportText` | frontend/js/whiteboard-interchange.js:970 |
-| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1226 |
+| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1230 |
 | `wbMermaidCap` | frontend/js/whiteboard-interchange.js:661 |
 | `wbMermaidClassParse` | frontend/js/whiteboard-interchange.js:396 |
 | `wbMermaidFrameOf` | frontend/js/whiteboard-interchange.js:757 |
@@ -11283,9 +11283,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMermaidSequenceParse` | frontend/js/whiteboard-interchange.js:456 |
 | `wbMermaidStateParse` | frontend/js/whiteboard-interchange.js:331 |
 | `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:804 |
-| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1182 |
-| `wbPdf` | frontend/js/whiteboard-interchange.js:1298 |
-| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1261 |
+| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1186 |
+| `wbPdf` | frontend/js/whiteboard-interchange.js:1302 |
+| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1265 |
 | `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1046 |
 | `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1067 |
 | `wbThumbMark` | frontend/js/whiteboard-interchange.js:1050 |
@@ -35828,7 +35828,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28992)
+## Tests (29003)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37021,6 +37021,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dashboard_default_wide.py | 3 |
 | tests/test_dashboard_empty_actions.py | 5 |
 | tests/test_dashboard_greeting_g6_1110.py | 7 |
+| tests/test_dashboard_hidden_no_reads_520.py | 4 |
 | tests/test_dashboard_layout_cap.py | 3 |
 | tests/test_dashboard_said_lines.py | 3 |
 | tests/test_dashboard_save_undo_l696.py | 1 |
@@ -38025,6 +38026,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_rig_seed_1741.py | 3 |
 | tests/test_lag_settings_face_264.py | 3 |
 | tests/test_lag_spell_rests_438.py | 4 |
+| tests/test_lag_thresholds_517.py | 3 |
 | tests/test_lag_timer_named_1741.py | 4 |
 | tests/test_lag_wblib_1726.py | 2 |
 | tests/test_lan.py | 138 |
@@ -38842,6 +38844,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_present_button_k_l.py | 4 |
 | tests/test_present_page_field_1110.py | 2 |
 | tests/test_presets.py | 24 |
+| tests/test_press_no_forced_layout_519.py | 1 |
 | tests/test_privacy_receipt.py | 20 |
 | tests/test_private_answer_scrub.py | 3 |
 | tests/test_private_by_default_1695.py | 5 |
@@ -39446,6 +39449,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_this_computer_only.py | 4 |
 | tests/test_this_week_1778.py | 5 |
 | tests/test_throw_surfaces_1667.py | 5 |
+| tests/test_thumb_state_first_521.py | 3 |
 | tests/test_tick_box_coarse.py | 3 |
 | tests/test_tidy.py | 28 |
 | tests/test_tidy_auto_after_save_l392.py | 2 |
@@ -40401,12 +40405,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:81 |
+| Needs hardware | docs/roadmap/LEDGER.md:78 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:76 |
+| Owner calls | docs/roadmap/LEDGER.md:73 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40588,7 +40592,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:86 |
+| Plan session briefs | docs/roadmap/LEDGER.md:83 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40650,25 +40654,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:102 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:186 |
+| chat | docs/roadmap/LEDGER.md:99 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:183 |
 | documents | docs/roadmap/LEDGER.md:46 |
-| documents | docs/roadmap/LEDGER.md:126 |
+| documents | docs/roadmap/LEDGER.md:123 |
 | general | docs/roadmap/LEDGER.md:60 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:90 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:198 |
+| graph | docs/roadmap/LEDGER.md:87 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:195 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:48 |
-| mindmap | docs/roadmap/LEDGER.md:138 |
+| mindmap | docs/roadmap/LEDGER.md:135 |
 | timeline | docs/roadmap/LEDGER.md:53 |
-| timeline | docs/roadmap/LEDGER.md:162 |
+| timeline | docs/roadmap/LEDGER.md:159 |
 | ui-modernisation | docs/roadmap/LEDGER.md:50 |
-| ui-modernisation | docs/roadmap/LEDGER.md:150 |
+| ui-modernisation | docs/roadmap/LEDGER.md:147 |
 | whiteboard | docs/roadmap/LEDGER.md:43 |
-| whiteboard | docs/roadmap/LEDGER.md:114 |
+| whiteboard | docs/roadmap/LEDGER.md:111 |
 | world-class | docs/roadmap/LEDGER.md:56 |
-| world-class | docs/roadmap/LEDGER.md:174 |
+| world-class | docs/roadmap/LEDGER.md:171 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
