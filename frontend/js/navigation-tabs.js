@@ -15,6 +15,12 @@ async function switchTab(name) {
   //: Leaving Notes forgets the last card clicked (L709): it is the open note only while you are there.
   //: `getElementById`, not `$`: an unbuilt Notes surface has no card to forget, and `$` would build it (1,092 elements) on a Documents open.
   if (name !== "notes") delete document.getElementById("entry-list")?.dataset.lastCard;
+  //: **An open document is parked, not closed, by a move to another top tab** (L-documents-184, the owner: boards and maps
+  //: stay open on the Library and a document did not). The editor, its caret, scroll and draft stay where they are (the page is only
+  //: hidden; `confirmLeavingUnsavedWork` saved it), and the Library tab press brings it back (phone-shell.js).
+  const from = prefs.get("activeTab", null);
+  if (name === "library" || name === "documents") window.docParked = false;
+  else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
   recordTabVisit(name);
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
