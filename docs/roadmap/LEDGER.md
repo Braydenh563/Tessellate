@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 0 | 40 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 38 | 0 | 0 | 0 | 38 |
-| all | 0 | 85 | 0 | 0 | 0 | 85 |
+| general | 0 | 71 | 0 | 0 | 0 | 71 |
+| all | 0 | 118 | 0 | 0 | 0 | 118 |
 
 ## graph
 
@@ -100,7 +100,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-448** `general` open, M: Private-space item text readable in the activity log while locked, plaintext in audit_log.detail (contradicts SECURITY.md T9). From deep-audit-backend 2026-12-12. Evidence: GET /events, /audit, /audit/export.csv, /library?q= show bookmark title and reminder text with space locked; manager_private.py:396 scrub skips audit rows
 - [ ] **L-general-451** `general` open, M: Board title tokens in FTS segments and upload original names stored in clear when created inside a private space. From deep-audit-backend 2026-12-12. Evidence: entries_fts_data/search_index_data held board title; media_uploads.original_name clear; manager_private.py:396
 - [ ] **L-general-452** `general` open, S: Signed-in caller lifts the 16 MB JSON cap to 320 MB by sending an upload content type; cap by route table. From deep-audit-backend 2026-12-12. Evidence: core/security.py _signed_in_limit; POST /entries 60 MB as octet-stream read whole body, 422
-- [ ] **L-general-458** `general` open, S: MCP reveals a private item's existence and a private reminder's due date. From deep-audit-backend 2026-12-12. Evidence: MCP tools/call: 'Note #10 is private', private reminder due date shown
 - [ ] **L-general-462** `general` open, M: Pure filter operators (space:, kind:, has:, is:) stop silently at 200 hits. From deep-audit-notes 2026-12-12 #3. Evidence: search/engine.py:97 CANDIDATE_DEPTH=200; space:default 198 of 207
 - [ ] **L-general-465** `general` open, M: Long notes stall the notes list and editor (long tasks up to 761 ms). From deep-audit-notes 2026-12-12 #6. Evidence: 4x CPU 211 notes: list open 575 ms task, scroll 65 long tasks max 635 ms; editor 36k note opens 3471 ms
 - [ ] **L-general-468** `general` open, M: No-model answers state a list cap as the count; broken English in category answer. From deep-audit-notes 2026-12-12 #9. Evidence: no-model chat: 'You wrote 40 notes today' for ~199; '40 unticked' for >120; '24 notes' Uncategorised >203
@@ -121,6 +120,40 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-488** `general` open, S: Revealed note rows fetch 4 count routes per single id; batch per frame. From deep-audit-notes 2026-12-12 #29. Evidence: reminders/counts, graph/topics/of, questions/counts, reference-counts per single id
 - [ ] **L-general-489** `general` open, S: History dialog rows share one button name; name the row. From deep-audit-notes 2026-12-12 #30. Evidence: note-history.js:143, 252 three 'Restore this version' buttons
 - [ ] **L-general-490** `general` open, M: Deleting a tag leaves the inline #tag in the note body. From deep-audit-notes 2026-12-12 #31. Evidence: inline #inlinetag stays in body after DELETE /tags
+- [ ] **L-general-491** `general` open, S: Board objects sent with ~120 null keys; Board 0 is 578 KB JSON. From deep-audit-perf 2026-12-12. Evidence: #1 wb_board.py:115 response_model; 300 cards 578,339 b
+- [ ] **L-general-492** `general` open, M: Moving a selection saves whole objects; 300-card nudge uploads 654 KB, save-many 444-627 ms. From deep-audit-perf 2026-12-12. Evidence: #2 wb_items.py:356-393
+- [ ] **L-general-493** `general` open, M: Select all on a 300-object board blocks 1,275 ms; selection boxes read from the DOM 3+ times. From deep-audit-perf 2026-12-12. Evidence: #3 wbApplySelectionHighlight 1,003 ms, 10,840 layout reads
+- [ ] **L-general-494** `general` open, M: Each arrow nudge with 300 selected re-renders the whole board (408 ms keydown). From deep-audit-perf 2026-12-12. Evidence: #4 renderWhiteboard 1,477 ms over 5 nudges
+- [ ] **L-general-495** `general` open, S: Marquee pointerdown on a big board ran 718 ms once; reproduce under a profile. From deep-audit-perf 2026-12-12. Evidence: #5 #whiteboard-container pointerdown, input delay 840 ms
+- [ ] **L-general-496** `general` open, M: Board thumbnail rebuilt on the main thread, 498-505 ms per task. From deep-audit-perf 2026-12-12. Evidence: #6 whiteboard-interchange.js:1056 wbThumbFlush
+- [ ] **L-general-497** `general` open, M: Opening a 300-object board: 1,490 ms blocking, 19 listeners per object, shape catalogue loaded eagerly, thumbnail state read 6x. From deep-audit-perf 2026-12-12. Evidence: #7 renderWbObjects 706 ms; drawio-templates.json 51,852 b
+- [ ] **L-general-498** `general` open, M: Settings rebuilt from nothing on every open (+7,810 nodes, 448 ms warm); built during boot. From deep-audit-perf 2026-12-12. Evidence: #8 settings-body.js go; cold 1,729 ms
+- [ ] **L-general-499** `general` open, L: Hidden tabs stay in style; recalc 74.6 to 168.6 ms as nodes grow 3,970 to 15,353; Library list not windowed. From deep-audit-perf 2026-12-12. Evidence: #9 node counts per tab walk
+- [ ] **L-general-500** `general` open, S: Notes subtab switch forces layout to restart an animation (102-202 ms). From deep-audit-perf 2026-12-12. Evidence: #11 navigation-tabs.js:~470 void arriving.offsetWidth
+- [ ] **L-general-501** `general` open, S: Status tray opens in 816 ms; placeHelpPopover reads layout after writing. From deep-audit-perf 2026-12-12. Evidence: #12 menus-help.js:28, 337-341 ms forced
+- [ ] **L-general-502** `general` open, S: Theme toggle 224-472 ms: repaintThemeAtOnce sync read and hidden CodeMirror re-dispatch. From deep-audit-perf 2026-12-12. Evidence: #13 settings.js:475
+- [ ] **L-general-503** `general` open, S: Closing find with Escape: focus() forces 130-302 ms. From deep-audit-perf 2026-12-12. Evidence: #14 search.js:719 closeFinder
+- [ ] **L-general-504** `general` open, M: Dashboard re-renders and re-fetches in full every visit (400 ms input, 15 requests). From deep-audit-perf 2026-12-12. Evidence: #15 #tab-btn-dashboard three warm visits
+- [ ] **L-general-505** `general` open, M: Graph warm visit refetches /graph?slim=1 and relayouts (248-648 ms input); wheel zoom frames 214 ms. From deep-audit-perf 2026-12-12. Evidence: #16 lag.log gcRequestDraw 349 ms
+- [ ] **L-general-506** `general` open, M: Library, Skills, Bookmarks, Timeline lists refetched every visit with no change check. From deep-audit-perf 2026-12-12. Evidence: #17 /library 19 KB per visit
+- [ ] **L-general-507** `general` open, L: Listeners attached per row and per object (57 per note row, 19 per board object); delegate. From deep-audit-perf 2026-12-12. Evidence: #18 addEventListener counter
+- [ ] **L-general-508** `general` open, M: Scrolling Notes: 52 frames over 50 ms; scroll handlers query the DOM; rail fetches 3 routes per note. From deep-audit-perf 2026-12-12. Evidence: #19 obj-drag.js:321-395 show 711 ms; navigation-scroll.js:208-262
+- [ ] **L-general-509** `general` open, M: Notes search result paint rebuilds the list (212-232 ms frame, +865 listeners). From deep-audit-perf 2026-12-12. Evidence: #20 settings-wiring.js:1342 renderEntries
+- [ ] **L-general-510** `general` open, M: Typing in a 34 KB document: frames to 200 ms; prose passes over the whole doc; window input listener does layout reads. From deep-audit-perf 2026-12-12. Evidence: #21 renderDocProse 336 ms; panel-movable.js:1235
+- [ ] **L-general-511** `general` open, S: A document is fetched twice per open plus the full document list. From deep-audit-perf 2026-12-12. Evidence: #22 GET /documents/N x2
+- [ ] **L-general-512** `general` open, S: Search boxes send one request per keystroke (documents, reminders, timeline, graph, dashboard); one shared debounce. From deep-audit-perf 2026-12-12. Evidence: #23 reminders 25 /read?q= for 25 chars
+- [ ] **L-general-513** `general` open, S: /chat/stream meta sends 62 KB raw_results for a two-word answer. From deep-audit-perf 2026-12-12. Evidence: #24 answer-kit.js:211
+- [ ] **L-general-514** `general` open, S: Settings search pulls /help/topics 451 KB; /changelog has no default limit (2.9 MB). From deep-audit-perf 2026-12-12. Evidence: #25 settings-find.js:1037; settings-pane-tools.js:35
+- [ ] **L-general-515** `general` open, S: POST /entries without defer_filing waits on the model; Continue thread does not defer. From deep-audit-perf 2026-12-12. Evidence: #26 entry-card.js:200, 4,082 ms with a 4 s model
+- [ ] **L-general-516** `general` open, M: Boot 4,220 ms: off-screen surfaces fetched, phone scripts on desktop, duplicate boot requests. From deep-audit-perf 2026-12-12. Evidence: #27 223 requests, /goals x2, /ask-history/stats x2
+- [ ] **L-general-517** `general` open, S: Lag reporter thresholds differ from lagbudget.js; idle 100 ms timer; stack per apiJson. From deep-audit-perf 2026-12-12. Evidence: #29 lag-watch.js
+- [ ] **L-general-518** `general` open, S: Idle main-thread work up to 111 ms/s; #ai-mark breathe animation recalcs style every frame. From deep-audit-perf 2026-12-12. Evidence: #30 10 s idle per tab
+- [ ] **L-general-519** `general` open, M: Smaller forced reads on common paths (prefs ResizeObserver, timeline view press, calendar onclick, autoGrowVisible). From deep-audit-perf 2026-12-12. Evidence: #31 LoAF attribution; reminders resize case excluded (L-general-435)
+- [ ] **L-general-520** `general` open, S: Dashboard requests fire while it is hidden; trigger not found. From deep-audit-perf 2026-12-12. Evidence: #32 idle.txt lib.txt
+- [ ] **L-general-521** `general` open, M: Heavy opens: privacy chip +7,886 nodes, guide leaves +2,528, palette +619 per open, map open 603 ms frame. From deep-audit-perf 2026-12-12. Evidence: #33 shell.txt boards.txt
+- [ ] **L-general-522** `general` open, M: No JS branch-count ratchet; entryItem 1,045 lines in hot paths. From deep-audit-perf 2026-12-12. Evidence: #34 tests/js_size_seed.json
+- [ ] **L-general-523** `general` open, S: 11 non-passive wheel or touch listeners; 5 MutationObservers on the whole document. From deep-audit-perf 2026-12-12. Evidence: #35 whiteboard-pan.js:47; sheets-selects.js:605; status-bar.js:695
+- [ ] **L-general-524** `general` open, S: MCP lists a private-space reminder's due date; filter reminders in private spaces for outside agents. From L-general-458 split. Evidence: the note half of L-general-458 is built; reminders in a private space still show their due date to MCP (everything.py:206, tool_write.py:488, looking_back.py:115 select(Reminder) with no private-space filter)
 
 ## Owner calls
 

@@ -224,6 +224,21 @@ def test_a_private_note_is_neither_listed_nor_readable(app_state):
     assert "error" in read
 
 
+
+def test_a_tool_call_does_not_say_a_private_note_exists(app_state):
+    """L-general-458: get_note answered 'Note #N is private', which told an
+    outside client the id exists; it now reads as missing."""
+    from tessellate.core import deps
+    from tessellate.core.database import Entry
+
+    note_id = _make_note("Private diary entry")
+    with deps.get_db().session() as session:
+        session.get(Entry, note_id).is_private = True
+        session.commit()
+    got = json.dumps(_rpc("tools/call", {"name": "get_note", "arguments": {"note_id": note_id}}))
+    assert "private" not in got.lower()
+    assert f"No note with id {note_id}" in got
+
 def test_resources_vanish_when_the_note_tools_are_turned_off(app_state):
     from tessellate.core import deps
 
