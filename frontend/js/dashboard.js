@@ -1862,17 +1862,21 @@ function refreshDashWidgets(grid) {
   const drawing = [];
   for (const card of grid.querySelectorAll(".dash-widget:not(.dash-hidden)")) {
     const widget = DASH_WIDGETS[card.dataset.widget];
+    //: The drawn body is the one not still being drawn (`dash-body-next`): a second refresh that starts
+    //: before the first lands would otherwise pick the same `old`, and both `next` bodies stay in the card (L-general-441).
+    for (const pending of card.querySelectorAll(":scope > .dash-body-next")) pending.remove();
     const old = card.querySelector(":scope > .dash-body");
     if (!widget || !old) continue;
     const next = document.createElement("div");
-    next.className = "dash-body";
+    next.className = "dash-body dash-body-next";
     Object.assign(next.style, { position: "absolute", top: "0", insetInline: "var(--card-pad-x)", visibility: "hidden", pointerEvents: "none" });
     card.style.position = "relative";
     card.appendChild(next);
     drawing.push(
       mountWidgetBody(widget, next).then(() => {
-        if (!next.isConnected) return;
+        if (!next.isConnected || !old.isConnected) return next.remove();
         next.removeAttribute("style");
+        next.classList.remove("dash-body-next");
         card.style.position = "";
         old.replaceWith(next);
       })

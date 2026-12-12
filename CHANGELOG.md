@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Fixed every Dashboard widget drawing its content twice after a return to the tab: two refreshes in flight each kept their drawn body, now a newer refresh drops the pending one and a body whose old one is gone drops itself (L-general-441).
 - Held 24 hour time on a real model (Qwen2.5-1.5B): the notes check threw away a right answer whose time was on the other clock from the question ("15:30" for "3:30 pm") or which named today's date from the prompt's clock, and showed the notes answer with no time in it; both are now backed, and "3:30 pm." keeps its full stop when reshaped. The held-directive eval went from clock24 0 to 2 of 3 to 3 of 3 (pirate 3 of 3, British spelling 3 of 3). L-chat-409.
 - Vendored VADER (MIT, 3.3.2, demo and network code removed) as a fallback behind the 300-word tables where they find no word: a person's mood, a persona's tone and a remark against a request. Measured on 69, 72 and 79 labelled sentences (threshold 0.4 fixed first): 49 to 66, 49 to 67 and 45 to 66 correct.
 - Filing reads a word for a category's name (a note about Jogging files under Running; held-out filing stays 31 of 48, 1 wrong) and tag suggest reads a related word or a topic's opening term as a tag only when the note's own words offer none ("Probability homework" suggests #statistics, "warranty" does not suggest #shopping; tag floor p1 0.731 to 0.851, p3 0.787 to 0.857, recall3 0.722 to 0.742). L-general-431, L-general-432.
