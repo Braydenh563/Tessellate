@@ -538,6 +538,18 @@ def _chat_payload(session: Session, found: _Found, notes: list[dict], config, as
     }
 
 
+def _linked_anywhere(session: Session, ids: list[int]) -> dict[int, set[int]]:
+    """Every stored link of each note, not only those among the shown notes, so
+    "which notes are linked" counts a link whose other end was not retrieved
+    (deep audit 1212 row 6)."""
+    others: dict[int, set[int]] = {i: set() for i in ids}
+    for a, b in relations_repo.touching_any(session, set(ids)):
+        for end, other in ((a, b), (b, a)):
+            if end in others and other != end:
+                others[end].add(other)
+    return others
+
+
 def _frame_matches(session: Session, question: str, notes: list[dict], match_info: dict, mode: str) -> None:
     """Why each Matching records card is there, in words, and which shown
     notes the person linked (INBOX 1310, the owner: "it has no frame of
@@ -561,13 +573,7 @@ def _frame_matches(session: Session, question: str, notes: list[dict], match_inf
         if reason:
             reasons[a].setdefault(b, reason)
             reasons[b].setdefault(a, reason)
-    #: Every stored link, not only those among the shown notes, so "which notes
-    #: are linked" counts a link whose other end was not retrieved (deep audit 1212 row 6).
-    others: dict[int, set[int]] = {i: set() for i in ids}
-    for a, b in relations_repo.touching_any(session, set(ids)):
-        for end, other in ((a, b), (b, a)):
-            if end in others and other != end:
-                others[end].add(other)
+    others = _linked_anywhere(session, ids)
     for note in notes:
         note["linked_to"] = linked[note["id"]]
         note["link_count"] = len(others[note["id"]])

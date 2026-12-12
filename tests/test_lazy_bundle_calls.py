@@ -161,6 +161,7 @@ def _declared_anywhere(path: Path) -> set[str]:
 #: been loaded, with the reason each one is safe. A name here is a promise that
 #: somebody checked the path, not a way to quiet the test.
 REACHED_AFTER_LOAD = {
+    "navigation-tabs.js:docIsOpen": "read only when leaving the Documents tab (`from === \"documents\"`), which shows only after openDocumentsTab loaded the library bundle; a tab change before that is not from Documents (L-documents-184)",
     "editor-boot.js:editorHandleInput": "called only when `typeof editorHandleInput` says the bundle is in, or after editorEnsureSurfaceModule awaited it (L-general-153)",
     "editor-selection-bar.js:editorCloseMenu": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",
     "editor-selection-bar.js:editorGroupStarts": "reached only while the menu is open (`editorMenuState.open`, boot state in editor-boot.js), which only editor.js sets (L-general-153)",

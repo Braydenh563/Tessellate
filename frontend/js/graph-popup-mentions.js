@@ -1,6 +1,8 @@
 // graph-popup-mentions.js: "Mentioned, not linked" in a note's map popup (L-graph-30).
-// Plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
+// Wrapped whole (ranked row 37a): only renderGraphPopupMentions, which graph-popup.js calls, joins the shared scope.
+// The body keeps column 0 so each function still ends at a bare `}` line; nothing here runs at load.
 
+(() => {
 //: **Notes that name this one without linking it**, under the action row: a heading with the
 //: count and a chip each (the Suggest links chip shape); one click writes the [[link]]
 //: (`linkNoteMention`, the same call the note panel's row makes), then the map reloads so the new
@@ -63,3 +65,7 @@ async function renderGraphPopupMentions(entry) {
   after.after(wrap);
   placeGraphPopup();
 }
+
+//: The file's whole surface: what graph-popup.js calls.
+Object.assign(window, { renderGraphPopupMentions });
+})();
