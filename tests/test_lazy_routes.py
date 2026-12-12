@@ -294,3 +294,32 @@ def test_every_route_on_the_unused_routes_allow_list_is_still_a_route(app_state)
     paths = {path for path, _route in module.flat_routes(app_module.create_app(lazy_routes=True))}
     assert sorted(set(module.ALLOWED) - paths) == []
     assert all(reason.strip() for reason in module.ALLOWED.values())
+
+
+def test_a_route_module_is_imported_off_the_event_loop(app_state, monkeypatch):  # noqa: ARG001
+    """L-general-435, the owner's lag log at start: `/conversations`, `/whiteboard/boards` and `/utilities/work`
+    took 3.3 to 4.1 s each (35 to 118 ms alone on a 2,000-note notebook). Imported in `matches`, on the event
+    loop, one module's import held every request behind it while the launch warm-up imported the rest; measured
+    here, a batch of the three at 7 s after start took 12 s and all three ended together. A request's rows are
+    now imported in a worker thread before routing, so the loop keeps serving."""
+    import asyncio
+
+    from tessellate.api import app_rows
+
+    seen = []
+    real = app_rows.Row.router
+
+    def router(self):
+        try:
+            asyncio.get_running_loop()
+            seen.append((self.module, "loop"))
+        except RuntimeError:
+            seen.append((self.module, "thread"))
+        return real(self)
+
+    monkeypatch.setattr(app_rows.Row, "router", router)
+    client = TestClient(app_module.create_app(lazy_routes=True))
+    headers = _setup(client)
+    assert client.get("/tags", headers=headers).status_code == 200
+    assert ("routes_tags", "thread") in seen
+    assert all(where == "thread" for _module, where in seen), seen

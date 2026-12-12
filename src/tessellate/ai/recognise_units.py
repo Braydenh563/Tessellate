@@ -237,3 +237,11 @@ def counted_noun(word: str) -> bool:
     if word not in COUNTED_UNITS and not (word.endswith("s") and len(word) > 3 and word not in ("is", "was", "this", "has", "as", "less")):
         return False
     return word not in ("am", "pm", "st", "nd", "rd", "th") and word not in _COUNT_TIME
+
+
+def below_zero(kind: str, value: float) -> str:
+    """The one-line note for a negative size: a length, mass, area or volume has none (a temperature does), so the
+    number is converted as typed and said so, not refused (L-general-436)."""
+    if value >= 0 or kind not in ("length", "mass", "area", "volume"):
+        return ""
+    return f"\nNote: A {kind} is never below zero, so this converts the number as typed."

@@ -103,7 +103,7 @@
       return false;
     };
     actions.provide("work", actions.result(() => last, { what: "the result", needs: "a result", first: "Work out a sum first." }));
-    const run = async (final) => {
+    const run = async (final, fill) => {
       const mine = ++asked;
       clearTimeout(out._late);
       //: **No error while a sum is being typed** (INBOX 1579, "55*9+" showed "That is not a sum"): a sum that ends in a sign or an open bracket is unfinished, not wrong, so the preview waits for the next key; any other error waits for a pause (about 800 ms with the key delay), or Enter, which says the sum is unfinished.
@@ -127,6 +127,8 @@
         last = got?.answer && !got.error ? { input: box.value.trim(), answer: got.answer } : null;
         actions.sync();
         if (final && last) history.record({ key: last.input, input: last.input, answer: last.answer, ...(mode.on ? { sci: true } : {}) });
+        //: The = key leaves the figure in the box, a calculator's carry-on (L-general-436: it did nothing you could see); Enter keeps the sum.
+        if (fill && last) box.value = replyCalcPlain(last.answer) ?? box.value;
       } catch (error) {
         if (mine !== asked) return;
         Kit.replyCalcShow(out, { error: error.message }, { final, now: final });
@@ -145,10 +147,7 @@
       clearTimeout(timer);
       run(true);
     });
-    const equals = () => {
-      clearTimeout(timer);
-      run(true);
-    };
+    const equals = () => (clearTimeout(timer), run(true, true));
     const keys = replyCalcKeypad(box, equals);
     const sciKeys = replyCalcKeypad(box, equals, { keys: Kit.replyCalc.sciKeys, names: Kit.replyCalc.sciNames, label: "Scientific keys", extra: "calc-keys-sci", onKey });
     const setMode = (on) => {
@@ -259,6 +258,27 @@
     return { pane, mount };
   }
 
+  //: An answer's figure when it is a bare number ("1,234.5" reads 1234.5), else null: a figure with a unit or a date stays out of the box.
+  function replyCalcPlain(answer) {
+    const figure = Kit.calcFigure(answer, true).replace(/,/g, "");
+    return /^-?\d*\.?\d+(?:e[-+]?\d+)?$/i.test(figure) ? figure : null;
+  }
+
+  //: What a key does to the box: `clear` empties it, `back` deletes the selection or the character before the caret, `paren` is the one bracket key (a close after a number while one is open, else an open), anything else is typed at the caret.
+  function replyCalcEdit(box, act) {
+    const start = box.selectionStart ?? box.value.length;
+    const end = box.selectionEnd ?? box.value.length;
+    if (act === "clear") return void (box.value = "");
+    if (act === "back") return void box.setRangeText("", start === end ? Math.max(0, start - 1) : start, end, "end");
+    let text = act;
+    if (act === "paren") {
+      const before = box.value.slice(0, start);
+      const open = (before.match(/\(/g) || []).length - (before.match(/\)/g) || []).length;
+      text = open > 0 && /[\w.)%!]\s*$/.test(before) ? ")" : "(";
+    }
+    box.setRangeText(text, start, end, "end");
+  }
+
   //: The keypad: one Tab stop (a roving `tabindex`), the arrows walk its four
   //: columns, Home and End its row; each key says what it does to a screen
   //: reader ("Times", not the icon's name).
@@ -281,12 +301,7 @@
         const handled = onKey ? onKey(act) : undefined;
         if (handled === false) return;
         const text = typeof handled === "string" ? handled : act;
-        if (text === "clear") box.value = "";
-        else {
-          const start = box.selectionStart ?? box.value.length;
-          const end = box.selectionEnd ?? box.value.length;
-          box.setRangeText(text, start, end, "end");
-        }
+        replyCalcEdit(box, text);
         box.dispatchEvent(new Event("input"));
       });
       pad.appendChild(key);

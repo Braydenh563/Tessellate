@@ -899,9 +899,12 @@ def _open_window_onto(port: int) -> None:
         return
     from tessellate.core.config import resolved_data_dir
 
+    from tessellate.core import window_fit
+
     window = webview.create_window(
-        "Tessellate", url=url, width=1200, height=800, min_size=(420, 500), text_select=True
+        "Tessellate", url=url, width=1200, height=800, min_size=window_fit.WINDOW_MIN, text_select=True
     )
+    window_fit.follow(window)
     storage = resolved_data_dir() / "webview"
     storage.mkdir(parents=True, exist_ok=True)
     try:
@@ -1013,12 +1016,14 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
 
     _claim_notebook()
     _splash_status("Opening the window...")
+    from tessellate.core import window_fit
+
     window = webview.create_window(
         "Tessellate",
         html=_loading_html(),
         width=1200,
         height=800,
-        min_size=(420, 500),
+        min_size=window_fit.WINDOW_MIN,
         # pywebview defaults this to False, which blocks selecting or
         # copying any text in the window, reported directly ("can't
         # highlight or copy text in the desktop view"). Applies to the real
@@ -1026,6 +1031,8 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
         text_select=True,
     )
     _track_window_state(window)
+    # Snap needs a smallest size that fits half the screen (L-general-433).
+    window_fit.follow(window)
     # The in-app Quit (POST /shutdown) closes this window and ends the
     # process the way the tray's Quit does; SIGINT, the server-mode path,
     # never reaches a main thread inside the window's event loop.
