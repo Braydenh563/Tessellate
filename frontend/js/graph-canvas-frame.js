@@ -78,7 +78,9 @@
     //: `paintMode` (`gcDrawComposed`): null paints the frame whole; "rest" and
     //: "dim" paint a scene layer offscreen; "over" paints the hover on top.
     const over = s.paintMode === "over";
-    const layer = s.paintMode === "rest" || s.paintMode === "dim";
+    const layer = s.paintMode === "rest" || s.paintMode === "dim" || s.paintMode === "still";
+    //: **A drag repaints only what moves** (L-graph-66): the rest is one copy of a layer painted without it.
+    const drag = !s.paintMode && s.dragNode ? GC.gcDragStill(s) : null;
     if (!over) s.hairDrawn = false;
     if (!s.paintMode) s.scene = s.sceneWarm = null;
     const started = performance.now();
@@ -107,7 +109,8 @@
       ctx.rect(-pad.x, band.y0, s.dims.w + 2 * pad.x, band.y1 - band.y0);
       ctx.clip();
     }
-    if (!over) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
+    if (drag) GC.gcDragBlit(s, drag);
+    else if (!over) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.scale(k, k);
@@ -133,7 +136,7 @@
       return box ? box.checked : true;
     })();
 
-    if (!over) {
+    if (!over && !drag) {
       gcDrawNebulae(ctx, s, inView);
       gcTess.paint(ctx, s, k);
       gcDrawTreemap(ctx, s, k);
@@ -162,17 +165,19 @@
     const f = {
       s, ctx, t, k, over, layer, fadeStep, litAlpha, view, inView, hl, labelsOn, curvedLinks, openId, focusId, scoreFor,
       easing, gliding, started, fading: false, labelZoom: 0, labelBase: null, othersFading: false, placedLabels: [],
+      drag, moving: drag ? drag.moving : s.paintMode === "still" ? s.dragMoving : null,
     };
     gcDrawEdges(f);
 
     // --- the traced path ----------------------------------------------------
-    if (!over) GC.gcDrawTrace(ctx, k, s);
+    if (!over && !drag) GC.gcDrawTrace(ctx, k, s);
 
     const { haloByColour, hotHalos, ringed, labelled, drawn } = gcCollectNodes(f);
     GC.gcAddLandmarkLabels(f, labelled, drawn);
     GC.gcPaintNodes(f, haloByColour, hotHalos);
     GC.gcDrawRings(f, ringed);
-    const { book, placedLabels } = GC.gcSeatLabels(f, labelled, drawn);
+    //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.
+    const { book, placedLabels } = s.paintMode === "still" ? { book: s, placedLabels: [] } : GC.gcSeatLabels(f, labelled, drawn);
     //: A whole frame, on the visible canvas, whose only fade is the names: the
     //: canvas as it stands before them is kept for the label frames
     //: (`gcDrawLabels.frame`).
@@ -190,7 +195,7 @@
       !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null &&
       !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
     let labelBase = null;
-    if (s.paintMode !== "dim" && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
+    if (s.paintMode !== "dim" && s.paintMode !== "still" && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
     if (!over && s.fitCheck > 0) {
       const left = s.fitCheck - 1;
       s.fitCheck = 0;
@@ -263,6 +268,8 @@
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
       if (!gcVisibleAtTime(a, s) || !gcVisibleAtTime(b, s)) continue;
+      //: The still layer holds the lines that stay; a drag frame strokes the ones that move.
+      if (f.moving && (f.moving.has(a.id) || f.moving.has(b.id)) !== Boolean(f.drag)) continue;
       // Both ends off-screen on the same side: nothing of the line can be in
       // frame. A cheap, conservative test, an edge crossing the viewport with
       // both ends outside still gets drawn.
@@ -357,7 +364,7 @@
     for (const bucket of simBuckets.values()) strokeBucket(bucket);
     for (const bucket of buckets.values()) strokeBucket(bucket);
     ctx.setLineDash([]);
-    if (!over) gcDrawLeavingLines(ctx, s, performance.now());
+    if (!over && !f.drag) gcDrawLeavingLines(ctx, s, performance.now());
     if (!over) s.sparksDrawn = sparks;
     if (drift.length && GC.gcDrawDrift(ctx, s, drift, k)) f.fading = true;
     //: Off the note, its lap is spent: pointing at it again plays it again.
@@ -370,7 +377,7 @@
   }
 
   function gcCollectNodes(f) {
-    const { s, k, over, layer, hl, inView, fadeStep, labelsOn, openId, focusId } = f;
+    const { s, k, over, layer, hl, inView, fadeStep, labelsOn, openId, focusId, drag, moving } = f;
     // --- nodes --------------------------------------------------------------
     // Two batched fills per colour (halo, then core) and one batched stroke for
     // the ordinary ring. Only the handful of nodes that are hovered, matched,
@@ -396,6 +403,9 @@
       if (!Number.isFinite(node.x)) continue;
       if (!gcVisibleAtTime(node, s)) continue;
       if (!inView(node)) continue;
+      if (moving && !drag && moving.has(node.id)) continue;
+      //: A drag frame paints the notes that move (and the drop target); the rest are named, not painted.
+      const paint = !drag || moving.has(node.id) || node === s.dropTarget;
       const dim = !(hl.searchOk(node) && (over || hl.hoverOk(node.id)));
       if (over && dim) continue;
       //: A scene layer or the hover writes its own lit-ness here; the whole
@@ -424,10 +434,10 @@
       //: The at most two nodes mid-ease, kept aside so their halo can be lit
       //: without breaking the colour batching every other node relies on.
       const heat = gcHoverGrow(node, 1, s);
-      if (heat > 0) hotHalos.push({ node, heat });
+      if (heat > 0 && paint) hotHalos.push({ node, heat });
       const r = gcDotR(node, s);
       if (!over && node.x >= screen.left && node.x <= screen.right && node.y >= screen.top && node.y <= screen.bottom) dotArea += node.r * node.r;
-      halo.nodes.push(node);
+      if (paint) halo.nodes.push(node);
       drawn.push(node);
       node._dim = dim;
       //: The note whose popup is open keeps the focus ring (Brief 100 (c), a
@@ -458,9 +468,9 @@
         (node.fx != null && s.layoutKind === "force") ||
         !gcIsNote(node) ||
         node === s.dropTarget;
-      if (special) {
+      if (paint && special) {
         ringed.push({ node, focused: marked || leaving, ringFade, matched, onPath, dim });
-      } else if (!dim && (s.adj.get(node.id) || { size: 0 }).size >= 3) {
+      } else if (paint && !dim && (s.adj.get(node.id) || { size: 0 }).size >= 3) {
         // **A hub's ring is batched, not drawn per node.** Average degree in a
         // real notebook is about four, so "degree >= 3" is most of the map: one
         // `beginPath`/`stroke` each was 2,000 stroke calls a frame at the fitted
@@ -489,7 +499,7 @@
     f.labelZoom = labelZoom;
     //: The crowding is read from this frame's notes for the next (world units, so the zoom cancels);
     //: a frame whose view changed it much asks for one more at the new size.
-    if (!over) {
+    if (!over && s.paintMode !== "still") {
       s.dotCover = (Math.PI * dotArea) / Math.max(1e-9, (screen.right - screen.left) * (screen.bottom - screen.top));
       if (Math.abs(gcDotScale(k, labelZoom, s.dotCover) - s.dotScale) > 0.02) f.fading = true;
     }

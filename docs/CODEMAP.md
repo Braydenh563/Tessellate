@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9640, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4022, tests 28474, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9642, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4023, tests 28477, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9640)
+## Frontend functions (9642)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6140,12 +6140,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:372 |
+| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:379 |
 | `gcDraw` | frontend/js/graph-canvas-frame.js:65 |
-| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:233 |
+| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:238 |
 | `gcInkAlpha` | frontend/js/graph-canvas-frame.js:39 |
 | `gcInkFloor` | frontend/js/graph-canvas-frame.js:49 |
-| `gcOverEdges` | frontend/js/graph-canvas-frame.js:215 |
+| `gcOverEdges` | frontend/js/graph-canvas-frame.js:220 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
 
 ### frontend/js/graph-canvas-legend.js (16)
@@ -6313,14 +6313,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:61 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:147 |
 
-### frontend/js/graph-canvas-scene.js (21)
+### frontend/js/graph-canvas-scene.js (23)
 
 | Name | File:line |
 |---|---|
 | `gcComposeBase` | frontend/js/graph-canvas-scene.js:426 |
 | `gcDimLayer` | frontend/js/graph-canvas-scene.js:326 |
-| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:463 |
-| `gcDrawLight` | frontend/js/graph-canvas-scene.js:610 |
+| `gcDragBlit` | frontend/js/graph-canvas-scene.js:482 |
+| `gcDragStill` | frontend/js/graph-canvas-scene.js:466 |
+| `gcDrawComposed` | frontend/js/graph-canvas-scene.js:490 |
+| `gcDrawLight` | frontend/js/graph-canvas-scene.js:637 |
 | `gcEl` | frontend/js/graph-canvas-scene.js:18 |
 | `gcExportPng` | frontend/js/graph-canvas-scene.js:89 |
 | `gcHighlight` | frontend/js/graph-canvas-scene.js:43 |
@@ -6328,7 +6330,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcHoverLayerHide` | frontend/js/graph-canvas-scene.js:299 |
 | `gcHoverLayerPaint` | frontend/js/graph-canvas-scene.js:374 |
 | `gcLayerBand` | frontend/js/graph-canvas-scene.js:227 |
-| `gcLightFrame` | frontend/js/graph-canvas-scene.js:598 |
+| `gcLightFrame` | frontend/js/graph-canvas-scene.js:625 |
 | `gcOverCanvas` | frontend/js/graph-canvas-scene.js:305 |
 | `gcPaintLayer` | frontend/js/graph-canvas-scene.js:162 |
 | `gcRestBuild` | frontend/js/graph-canvas-scene.js:200 |
@@ -35504,7 +35506,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28474)
+## Tests (28477)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37281,6 +37283,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_contrast_1029b.py | 3 |
 | tests/test_graph_crossings_grid.py | 1 |
 | tests/test_graph_drag_local_1517.py | 4 |
+| tests/test_graph_drag_still_l66.py | 3 |
 | tests/test_graph_drop_modifier_1029.py | 4 |
 | tests/test_graph_edge_contrast_38.py | 3 |
 | tests/test_graph_empty_filtered.py | 4 |
