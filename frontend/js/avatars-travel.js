@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyRideBox, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nameMarkBuddyTempo, nmb, nmbFollow, nmbTempo } = K;
+  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyLodge, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nameMarkBuddyTempo, nmb, nmbFollow, nmbTempo } = K;
   //: The one size observer (`nameMarkBuddyWatch`), and the companion's read hook on it.
   //: **`nmb.afterLayout(fn)`: a read on a page just laid out** (L-ui-modernisation-367): a size observer's
   //: callback runs in the frame's own update, after its layout and before its paint, so a box read there
@@ -129,8 +129,16 @@
     //: Riding this very area: the browser has already moved it; only where
     //: it now is in the window is written down, with no read of any box.
     if (nmb.ride && target === nmb.ride.el) {
+      const st = target.scrollTop;
       nmb.x = nmb.ride.left + nmb.lx;
-      nmb.y = nmb.ride.top + nmb.ly - target.scrollTop;
+      nmb.y = nmb.ride.top + nmb.ly - st;
+      //: Lifted out of the area for a move (`nameMarkBuddyLodge`), the band is held at the area's scrolled corner here.
+      const band = nmb.band;
+      if (band && band.parentNode !== target) {
+        const top = nmb.ride.top - st;
+        band.style.top = `${top}px`;
+        if (nmb.aloft === "cut") band.style.clipPath = nameMarkBuddyAloft.cut(nmb.ride, top);
+      }
       return;
     }
     if (nameMarkBuddyAdoptScroller(g, target)) return;
@@ -318,13 +326,7 @@
     nameMarkBuddyAloft.rest();
     //: Where its panel's top edge crosses it, for peeking from behind it.
     nmb.edgeLine = spot.pose === "sit" ? NMB_SEAT : NMB_FEET - 1;
-    //: The band was sized by the glue above, before this spot's pose and pivot were set, so for the
-    //: pose it had before (arriving hanging, it was measured with the hang's pivot and a standing
-    //: figure lost its rings to it). Once more, now they are this spot's: **before the writes below**
-    //: (INBOX 1620), which restyle the whole drawing (the pose is in most of its
-    //: rules, 100 to 150ms at 4x CPU a write), so the band's reads no longer pay for them.
     const poseChanged = buddy.dataset.pose !== spot.pose;
-    if (nmb.ride && poseChanged) nameMarkBuddyRideBox(x, y, true, spot.pose);
     //: `--nmb-edge` follows `data-pose` in the CSS (characters-lazy.css, L-ui-modernisation-388): an inline write restyled the whole drawing.
     buddy.dataset.perch = nmb.perch;
     nameMarkBuddyGait(buddy);
@@ -387,24 +389,27 @@
   //: `cut` keeps the lift but clips the band at the bars' edges. An entrance from above the window,
   //: a move from or to a bar and a flight stay whole.
   function nameMarkBuddyAloft(cut = false) {
-    const band = document.getElementById("nm-buddy-band");
+    const band = nmb.band;
     const anim = nmb.anim;
     if (!band || anim?.playState !== "running") return;
-    const clip = (on) => {
-      for (const el of [band, band.firstElementChild]) if (el) el.style.overflow = on ? "" : "visible";
-      if (on) nameMarkBuddyAloft.rest();
-      else band.style.clipPath = cut && nmb.ride ? nameMarkBuddyAloft.cut(nmb.ride) : "";
-    };
-    clip(false);
+    //: Between two perches of the area it rides it stays in the area, which clips the move inside the bars
+    //: and scrolls it with the page; lifting it would move the band twice a move (`nameMarkBuddyLodge`).
+    if (cut && nmb.ride && band.parentNode === nmb.ride.el) return;
+    nmb.aloft = cut && nmb.ride ? "cut" : "whole";
+    if (nmb.ride) nameMarkBuddyLodge();
+    else band.style.clipPath = "";
     const land = () => {
-      if (nmb.anim === anim || nmb.anim?.playState !== "running") clip(true);
+      if (nmb.anim !== anim && nmb.anim?.playState === "running") return;
+      nmb.aloft = "";
+      nameMarkBuddyLodge();
+      nameMarkBuddyAloft.rest();
     };
     anim.addEventListener("finish", land, { once: true });
     anim.addEventListener("cancel", land, { once: true });
   }
-  //: The band's clip for a move in the air: from the top bar's bottom edge to the bottom bar's top edge, in the
-  //: band's own px (its box is where `nameMarkBuddyRideBox` put it), open at the sides so nothing is cut across.
-  nameMarkBuddyAloft.cut = (r) => `inset(${r.barLo - r.top}px -9999px ${r.top + r.height - r.barHi}px -9999px)`;
+  //: The lifted band's clip for a move in the air: from the top bar's bottom edge to the bottom bar's top edge,
+  //: as distances from the band's corner (`t`, a point at the area's scrolled corner), open at the sides.
+  nameMarkBuddyAloft.cut = (r, t) => `inset(${r.barLo - t}px -9999px ${t - r.barHi}px -9999px)`;
   //: **At rest on a bar it is clear of the bar** (INBOX 1111, the owner: no overlap anywhere). Hanging from the top bar its ring,
   //: head and wisps reached 10 to 18px up into it (27 at 390 wide, 150%), over the lower edge of the "Reminders" tab at 1280; sitting or
   //: standing on the dock or status bar its tail and legs reached 19 to 24px down into it (pixel diff of the bar, companion hidden vs

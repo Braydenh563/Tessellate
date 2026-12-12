@@ -11,17 +11,18 @@
 // under the area's top, so the figure's head is over the gap or the bar).
 // The area is then scrolled with the wheel so the perch passes under the top
 // bar, and back the other way so it passes under the bottom bar. Every frame
-// records how many px of the drawn figure are visible (the figure's box
-// clipped by the band's box, and by the shutter's inside it, when it rides):
+// records which rows of the figure's box are seen, by a hit test of each
+// row (the figure made hittable for the sweep): riding in its area's
+// content (L-general-173), the area clips it and the bars that stick in the
+// area paint over it, which no box sum shows:
 //   overTop   rows inside the top bar's rect;
 //   overBot   rows inside the bottom bar's rect;
 //   pastClip  rows outside the perch's own clip box (its scroll area's
 //             visible box under the top bar and any bar sticking in it, over
 //             the bottom bar: `nmb.sweep.nameMarkBuddyBand`).
 // Each is judged only on the frames its perch (the card's top edge) has
-// itself gone under that line: "exactly like its perch". At rest, a head
-// over a bar is drawn whole, by design (the band is widened for it), so
-// rest frames are reported (`restPastClip`) and not failed.
+// itself gone under that line: "exactly like its perch". Rest frames are
+// reported (`restPastClip`) and not failed.
 // A last case hangs it under the top bar (a perch on the bar itself) and
 // checks it is drawn in front: not riding, band z-index over the bar's.
 // Env: BASE, KIND (atlas), CASES (chat,library,notes,dashboard), SCALE (1;
@@ -124,29 +125,38 @@ const CARD = {
         const buddy = document.getElementById('nm-buddy');
         const face = buddy.querySelector('.nm-buddy-face');
         const band = document.getElementById('nm-buddy-band');
-        const shutter = band.querySelector('.nm-buddy-shutter');
+        if (!document.getElementById('probe-hit')) document.head.insertAdjacentHTML('beforeend', '<style id="probe-hit">#nm-buddy, #nm-buddy * { pointer-events: auto !important; }</style>');
         const card = document.querySelector('[data-probe-card]');
         const tb = document.getElementById('top-bar');
         const bb = document.getElementById('phone-tab-dock')?.getBoundingClientRect().height ? document.getElementById('phone-tab-dock') : document.getElementById('status-bar');
-        const cut = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
         const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
-        const rows = (r) => (r.right > r.left ? Math.max(0, r.bottom - r.top) : 0);
+        //: The rows of the figure's box something of it is seen on, every 2px, five points across: what is
+        //: on top at a point is the figure, or what covers it there (a bar, the area's clip, a menu).
+        const seenRows = (f) => {
+          const xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((k) => f.left + k * (f.right - f.left)).filter((x) => x >= 0 && x < innerWidth);
+          const ys = [];
+          for (let y = Math.floor(f.top) + 0.5; y < f.bottom; y += 2) {
+            if (y < 0 || y >= innerHeight) continue;
+            if (xs.some((x) => buddy.contains(document.elementFromPoint(x, y)))) ys.push(y);
+          }
+          return ys;
+        };
+        const rowsIn = (ys, top, bottom) => 2 * ys.filter((y) => y >= top && y < bottom).length;
         const record = () => {
           const f = face.getBoundingClientRect();
-          const riding = band.classList.contains('nmb-riding');
-          let seen = riding ? cut(f, band.getBoundingClientRect()) : { left: f.left, top: f.top, right: f.right, bottom: f.bottom };
-          if (riding && shutter) seen = cut(seen, shutter.getBoundingClientRect());
+          const riding = band.classList.contains('nmb-riding') || !!nmb.ride;
+          const ys = seenRows(f);
+          const seen = ys.length ? { left: f.left, right: f.right, top: ys[0] - 1, bottom: ys[ys.length - 1] + 1 } : { left: 0, right: 0, top: 0, bottom: 0 };
           const t = tb.getBoundingClientRect();
           const b = bb.getBoundingClientRect();
           const c = card.getBoundingClientRect();
-          const win = { left: -1e5, right: 1e5 };
           window.__trace.push({
             riding,
             glued: !!nmb.glue && (nmb.glue.el === card || card.contains(nmb.glue.el)),
-            overTop: Math.round(rows(cut(seen, t))),
-            overBot: Math.round(rows(cut(seen, b))),
-            pastTop: Math.round(rows(cut(seen, { ...win, top: -1e5, bottom: clipTop }))),
-            pastBot: Math.round(rows(cut(seen, { ...win, top: clipBot, bottom: 1e5 }))),
+            overTop: rowsIn(ys, t.top, t.bottom),
+            overBot: rowsIn(ys, b.top, b.bottom),
+            pastTop: rowsIn(ys, -1e5, clipTop),
+            pastBot: rowsIn(ys, clipBot, 1e5),
             tbBottom: t.bottom,
             bbTop: b.top,
             cardTopF: c.top,
@@ -154,6 +164,7 @@ const CARD = {
             figTop: Math.round(f.top),
             cardTop: Math.round(c.top),
             bandTop: riding ? Math.round(band.getBoundingClientRect().top) : null,
+            bandIn: band.parentNode?.id || band.parentNode?.className || null,
           });
         };
         const loop = () => { if (!window.__stop) requestAnimationFrame(loop); setTimeout(record, 0); };

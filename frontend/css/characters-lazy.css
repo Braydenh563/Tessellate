@@ -232,26 +232,6 @@
    this state, so it is never drawn before its first place is known. */
 #nm-buddy.nmb-away { opacity: 0; visibility: hidden; pointer-events: none; transition: none; }
 
-/* The shutter (avatars.js, `nameMarkBuddyRideFrames`): riding, a clipping
-   box the band's own size that the area's scroll slides down (or up), so a
-   head the band was widened for at its perch goes under the bar with the
-   perch rather than over it. Not riding, a point with nothing clipped. */
-#nm-buddy-band .nm-buddy-shutter {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-}
-
-#nm-buddy-band .nm-buddy-rider {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-}
-
 /* The poof when it must jump (avatars.js, `nameMarkBuddyPoof`): a soft
    ring and eight four-point stars flung out from the figure's middle, on
    transforms and opacity only, 240ms. */
@@ -1578,8 +1558,24 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 #nm-buddy.nmb-dodge .nm-buddy-face { pointer-events: none; }
 
+/* **Riding, it is in its area's content** (avatars-ride.js, `nameMarkBuddyLodge`,
+   L-general-173): at the area's corner, as wide as it and as tall as its
+   scroll, so the browser scrolls it with the panel and the area clips it as
+   it clips the panel. 0, last in the area, puts it over the panels and
+   under every bar or heading that sticks in it (1 to 4) and every menu. The
+   area is its containing block by the rule after, of no weight, so any
+   position the area has of its own wins. */
 #nm-buddy-band.nmb-riding {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  z-index: 0;
   overflow: clip;
+}
+
+:where(.nmb-ridden) {
+  position: relative;
 }
 
 /* Put over a board's canvas (INBOX 1300 C19): in the board's layer (the
@@ -1605,12 +1601,6 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   visibility: hidden;
   pointer-events: none;
   transition: opacity var(--motion-base) var(--ease-out), visibility 0s linear var(--motion-base);
-}
-
-#nm-buddy-band.nmb-riding .nm-buddy-shutter {
-  width: 100%;
-  height: 100%;
-  overflow: clip;
 }
 
 @keyframes nmb-burst-ring {

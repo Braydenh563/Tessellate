@@ -212,17 +212,22 @@ def test_the_companion_is_light_on_the_page() -> None:
 def test_it_rides_its_panels_scroll_and_leaves_with_it() -> None:
     # INBOX 426 x: "if I scroll really fast the companion will just float in
     # the corner ... then it will disappear". On a panel in a scroll area it
-    # rides that area's scroll through a ScrollTimeline (the compositor moves
-    # it, however fast), clipped to the area's visible box. Measured in
-    # composited frames by scratchpad/ui-sweeps/companionsmooth.js.
+    # rides in that area's own content (the browser scrolls it with the
+    # panel, however fast), clipped where the area clips the panel
+    # (L-general-173: it was a ScrollTimeline, which swung a frame against its
+    # card on Chrome 159). Measured in composited frames by
+    # scratchpad/ui-sweeps/companionsmooth.js.
     ride = _fn("nameMarkBuddyRide")
-    assert "new ScrollTimeline({ source: want" in ride
-    assert 'rangeEnd: `${NMB_RIDE_PX}px`' in ride and 'rangeStart: "0px"' in ride
-    # It stays out of the app's scroll boxes, in its own band under <html>
-    # (INBOX 1726: a node under <body> re-asks every :has() subject).
+    assert "nameMarkBuddyRideBox(true)" in ride and "nameMarkBuddyLodge()" in ride
+    lodge = _fn("nameMarkBuddyLodge")
+    assert "nameMarkBuddyMoveBand(band, now.el);" in lodge
+    # Off a ride it is out of the app's scroll boxes, in its own band under
+    # <html> (INBOX 1726: a node under <body> re-asks every :has() subject),
+    # and it goes in only once a task's writes are done.
     build = _fn("nameMarkBuddyBuild")
     assert 'band.id = "nm-buddy-band"' in build and "document.documentElement.appendChild(band)" in build
-    assert "#nm-buddy-band.nmb-riding {\n  overflow: clip;" in CSS08
+    assert "nameMarkBuddyMoveBand(band, document.documentElement)" in lodge and "queueMicrotask(" in lodge
+    assert "#nm-buddy-band.nmb-riding {\n  position: absolute;" in CSS08
     # A scroll of the area it rides reads no box and moves nothing.
     listener = AV[AV.index('document.addEventListener("scroll", (event) => {\n  //: Any scroll') :]
     listener = listener[: listener.index("}, { passive: true, capture: true });")]

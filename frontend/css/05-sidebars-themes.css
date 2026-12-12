@@ -289,6 +289,7 @@
      children go. */
   body.printing-doc>*:not(#tab-documents):not(#app-main),
   body.printing-doc ~ #nm-buddy-band,
+  body.printing-doc #nm-buddy-band,
   body.printing-doc #app-main>*:not(#tab-documents),
   body.printing-doc #tab-bar,
   body.printing-doc .doc-sidebar,

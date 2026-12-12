@@ -9,13 +9,15 @@
 // Three scrolls, each with the main thread kept busy 12ms a frame (a heavy
 // page): 8 to 16px wheel steps every frame, a programmatic smooth scroll
 // (`scrollTo({behavior: "smooth"})`), and a long fast wheel flick.
-// Env: SMOOTH_TRACE=1 (a Chrome trace beside the log, and a summary of compositeFailed bits and main-thread scrolls, L-general-173), THROTTLE (CDP CPU rate, 4 to 6 reproduces a slow runner), SMOOTH_ARGS (extra Chromium flags, space separated), TAB (notes), CARD (#entry-list > li, the note cards; the sidebar category rows are li too), BUSY (12, ms a frame), OUT (json).
+// Env: W and H (the window, 1440 by 900), SMOOTH_TRACE=1 (a Chrome trace beside the log, and a summary of compositeFailed bits and main-thread scrolls, L-general-173), THROTTLE (CDP CPU rate, 4 to 6 reproduces a slow runner), SMOOTH_ARGS (extra Chromium flags, space separated), TAB (notes), CARD (#entry-list > li, the note cards; the sidebar category rows are li too), BUSY (12, ms a frame), OUT (json).
 // Exits 1 when more than a tenth of a phase's frames have the gap off its
-// usual value by more than 1px. Measured: riding the scroll (a
-// ScrollTimeline), 2 to 6% off, each a single frame at a gesture's start
-// or turn, and the same with the main thread 30ms busy (so it is the
-// compositor moving it); the script follow before it, 14% of wheel
-// frames, 59% of smooth-scroll frames and every flick frame, by up to 262px.
+// usual value by more than 1px. Measured: riding the scroll in a
+// ScrollTimeline, 2 to 6% off, each a single frame at a gesture's start
+// or turn (6 to 13 off frames a run on Chrome 159, red on about 40% of CI
+// runs, L-general-173); riding in the area's own content, as now, the
+// browser scrolls it with the card; the script follow before both, 14% of
+// wheel frames, 59% of smooth-scroll frames and every flick frame, by up
+// to 262px.
 const fs = require('fs');
 const os = require('os');
 const { boot } = require('./lib.js');
@@ -23,7 +25,7 @@ const { boot } = require('./lib.js');
 const OUT = process.env.OUT || `${process.env.SWEEP_LOGS || os.tmpdir()}/companion-smooth.json`;
 const BUSY = Number(process.env.BUSY || 12);
 (async () => {
-  const { browser, page } = await boot({ daytime: true, viewport: { width: 1440, height: 900 }, ...(process.env.SMOOTH_ARGS ? { args: process.env.SMOOTH_ARGS.split(' ') } : {}) });
+  const { browser, page } = await boot({ daytime: true, viewport: { width: Number(process.env.W || 1440), height: Number(process.env.H || 900) }, ...(process.env.SMOOTH_ARGS ? { args: process.env.SMOOTH_ARGS.split(' ') } : {}) });
   const decoder = await page.context().newPage();
   await decoder.setContent('<canvas id="c"></canvas>');
   const have = await page.evaluate(async () => (await apiJson('/entries?limit=50')).length || 0).catch(() => -1);
@@ -99,7 +101,7 @@ const BUSY = Number(process.env.BUSY || 12);
       .observe(buddy, { attributes: true, attributeFilter: ['style'] });
     const tick = () => {
       const r = nmb.ride;
-      trace.push({ t: at(), ride: !!r, st: r ? Math.round(r.el.scrollTop * 10) / 10 : null, play: nmb.rideAnim?.playState || null, anims: buddy.getAnimations().length });
+      trace.push({ t: at(), ride: !!r, st: r ? Math.round(r.el.scrollTop * 10) / 10 : null, band: nmb.band?.parentNode?.id || nmb.band?.parentNode?.className || null, anims: buddy.getAnimations().length });
       if (window.__busy) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

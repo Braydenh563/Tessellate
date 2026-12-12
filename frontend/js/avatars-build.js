@@ -148,12 +148,14 @@
     nmb.timer = nmb.placeTimer = 0;
     nmb.glue = null;
     nmb.pinned = false;
-    nmb.rideAnim?.cancel();
-    nmb.shutterAnim?.cancel();
-    nmb.rideAnim = nmb.shutterAnim = nmb.ride = null;
+    nmb.ride = null;
+    nmb.aloft = "";
+    nmb.ridden?.classList.remove("nmb-ridden");
+    nmb.ridden = null;
     nmb.seenObserver?.disconnect();
     nmb.seenObserver = null;
-    document.getElementById("nm-buddy-band")?.remove();
+    nmb.band?.remove();
+    nmb.band = null;
     nameMarkBuddyWatch();
     nmb.x = nmb.y = NaN;
     //: What it was in the middle of goes with it: a companion shown again
@@ -297,24 +299,17 @@
       grip.addEventListener("pointercancel", end);
     });
     buddy.append(face);
-    //: **A band and a rider** (INBOX 426 x, `nameMarkBuddyRide`): the band
-    //: is the window, or the visible box of the panel's scroll area it rides
-    //: in, and clips it there; the rider inside it is moved by the browser
-    //: with that scroll. It sits under `<html>`, not in the body (INBOX 1726):
-    //: a node added under `<body>` re-asks every `:has()` subject (124 to 213ms
-    //: on the Library Images tab at 4x), under `<html>` it is 1 to 9ms; the text
-    //: it took from body is restated in 07-whiteboard-misc.css. Between them the shutter, which closes the band
-    //: down to the bar its perch has gone under (`nameMarkBuddyRideFrames`).
+    //: **A band** (INBOX 426 x, `nameMarkBuddyRide`): a point it is drawn
+    //: from. Off a ride it sits under `<html>`, not in the body (INBOX 1726): a
+    //: node added under `<body>` re-asks every `:has()` subject (124 to 213ms on
+    //: the Library Images tab at 4x), under `<html>` it is 1 to 9ms; the text it
+    //: took from body is restated in 05-sidebars-themes.css. Riding, it is in
+    //: the area's own content (`nameMarkBuddyLodge`).
     const band = document.createElement("div");
     band.id = "nm-buddy-band";
-    const shutter = document.createElement("div");
-    shutter.className = "nm-buddy-shutter";
-    const rider = document.createElement("div");
-    rider.className = "nm-buddy-rider";
-    rider.appendChild(buddy);
-    shutter.appendChild(rider);
-    band.appendChild(shutter);
+    band.appendChild(buddy);
     document.documentElement.appendChild(band);
+    nmb.band = band;
     nameMarkBuddyLockSync();
     nameMarkBuddySetSize(nameMarkBuddyScaleSaved(), false);
     nameMarkBuddyToggles(buddy);
@@ -324,7 +319,7 @@
       //: perch check, and a dialog or overlay anywhere sets `data-cover`.
       nmb.coverObserver = new MutationObserver((records) => {
         if (records.some((r) => r.type === "attributes" && r.target === document.body)) queueNameMarkBuddyCheck();
-        nameMarkBuddyCoverWatch(records);
+        nameMarkBuddyCoverWatch(K.nameMarkBuddyBodyRecords(records));
       });
       nmb.coverObserver.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "open", "data-panel-min"] });
     }
