@@ -47,6 +47,17 @@ const SCENARIOS = {
     const list = (await page.evaluate(() => apiJson('/recordings'))).recordings;
     return { before, after: list.length, state: await page.evaluate(() => document.getElementById('meeting-card').dataset.state), titles: list.map((r) => r.title) };
   },
+  //: L-world-class-941: first-run answers are bookkeeping, never a settings change with an Undo.
+  async flagsQuiet(page) {
+    await page.evaluate(() => apiJson('/preferences'));
+    await page.evaluate(() => apiJson('/update/choice', { method: 'POST', body: JSON.stringify({ check: false }) }));
+    await page.evaluate(() => apiJson('/preferences', { method: 'PUT', body: JSON.stringify({ semantic_auto_install: false }) }));
+    await page.waitForTimeout(1500);
+    return page.evaluate(() => ({
+      toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent.trim()),
+      history: (prefs.json('settingsHistory', []) || []).map((c) => c.label),
+    }));
+  },
 };
 
 (async () => {

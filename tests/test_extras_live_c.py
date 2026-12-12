@@ -83,3 +83,10 @@ def test_one_voice_take_is_one_recording(scenario) -> None:
     got = scenario("oneTakeOneRow")
     assert got["state"] == "saved", got
     assert got["after"] - got["before"] == 1, f"one take left {got['after'] - got['before']} recordings: {got}"
+
+
+def test_first_run_answers_are_not_announced_as_settings(scenario) -> None:
+    """L-world-class-941: 'Update choice made: off to on | Undo' and the semantic one were toasts."""
+    got = scenario("flagsQuiet", UPDATE_ASK="1", SEMANTIC_ASK="1")
+    said = got["toasts"] + got["history"]
+    assert not any("choice made" in line.lower() for line in said), f"a first-run flag was announced: {got}"

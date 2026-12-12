@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- A first-run answer (updates, search by meaning) is no longer announced as a settings change with an Undo: a preferences write is diffed only on the keys it sent (L-world-class-941).
 - One recorded take is one recording: with Enhance on save (the default) the original goes to the bin the moment the enhanced copy is the take. It waited for a saved transcript, so every take without the Voice notes add-on, or closed unsaved, was listed twice. L-world-class-940.
 - The first-run recovery key offer holds Escape, Skip and the close button while the key is being made, and a key that lands on a closed dialog opens it again: before, Escape mid-request stored a key nobody saw and toasted that none was made. `setBusy(dialog, true)` is the recipe for any dialog whose reply must be seen. L-world-class-939.
 - Deleting a space with its contents now removes its recordings' audio (binned ones too) and its boards' thumbnails from disk: the purge reads every file-backed kind from one registry (`repo/spaces.py` `file_kinds`, a test fails on a scoped model with a file column it lacks). Before, the audio stayed on disk with no row naming it. Check and repair removes recording audio no recording names, older than an hour. L-world-class-938.
