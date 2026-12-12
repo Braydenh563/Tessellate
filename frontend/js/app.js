@@ -1254,7 +1254,7 @@ function confirmDialog(message, options = {}) {
 //: `segment`, when given, adds **one** segmented control under the field: `{label, options: [{value, label, title}], value}`. The dialog then resolves `{text, choice}` instead of a bare string.  One extra control in the dialog that already exists, rather than a second dialog after this one. CLAUDE.md records why in as many words: bookmark URL editing was reported broken five times while working end-to-end every time, and the fault was never the handler, "a second modal that only appears *after* you commit the first is a bad way to expose a second field". Naming a new board and saying what kind of board it is are one decision.
 //: `required: true` (L-general-135): a rename or a name is never blank. Save and Enter then keep the dialog open
 //: with "Type a name first" on the field (spaces count as blank), and Cancel and Escape still answer "".
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false } = {}) {
+function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null } = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay";
@@ -1289,8 +1289,10 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
 
     let settled = false;
     const accept = () => {
-      if (required && !input.value.trim()) {
-        input.setCustomValidity("Type a name first");
+      //: `check(text)` returns the sentence a bad value earns; the dialog stays open and says it on the field.
+      const bad = (required && !input.value.trim() && "Type a name first") || check?.(input.value.trim());
+      if (bad) {
+        input.setCustomValidity(bad);
         input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
       }
       if (input.reportValidity()) close(input.value.trim());

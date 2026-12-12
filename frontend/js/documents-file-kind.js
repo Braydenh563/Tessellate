@@ -183,12 +183,15 @@
       //: documents tab as a plain text editor" is exactly the thing you would
       //: want on a `.csv` or a `.php` the bundle has no mode for.
       button.disabled = !docViewState.allows(type, button.dataset.docView);
+      //: A phone's "Edit as" row for a view this file cannot take is not drawn: it did nothing (L-documents-211).
+      for (const row of document.querySelectorAll(`[data-click-proxy="#doc-view-menu [data-doc-view=${button.dataset.docView}]"]`)) row.classList.toggle("hidden", button.disabled);
       button.title = button.disabled
         ? type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`
         : button.dataset.docTitle || button.title;
     }
     //: A diagram's seg is Picture, List and Source (R7; Canvas and Blocks until INBOX 1661 i): the Edit and Read well gives way to it.
-    if ($("doc-diagram-seg")) ($("doc-diagram-seg").hidden = type.ext !== "mmd", $("doc-view-seg").hidden = type.ext === "mmd");
+    if ($("doc-diagram-seg")) ($("doc-diagram-seg").hidden = type.ext !== "mmd", $("doc-view-seg").hidden = type.ext === "mmd" || !docViewState.allows(type, "rendered"));
+    //: A file with no rendered form has one view, so Edit and Read are not drawn (a phone gave its name 10 px, L-documents-210).
     //: A diagram opens in Blocks the first time its type is synced after another type.
     const toDiagram = type.ext === "mmd" && docViewState.type !== "mmd";
     docViewState.type = type.ext;
@@ -261,6 +264,8 @@
     //: A diagram's head menu keeps what is a verb on a diagram (Download first, Connections, History, Delete): the editor and writing
     //: switches, Read aloud and Extract notes mean nothing for a picture (OPEN W18, Q26: hide the file chrome).
     for (const el of [...(syncDocFileType.groups || []), $("doc-read-aloud"), $("doc-extract")]) el?.classList.toggle("hidden", type.ext === "mmd");
+    //: Rows that read or reshape prose mean nothing in a code file (L-documents-211); `hidden`, since the group flyout leaves `#tab-documents`.
+    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
 
     //: **The prose check depends on the type, so a type change has to re-run
     //: it.** `openDocument` gets this through `renderDocTools`; changing the
@@ -512,6 +517,26 @@
       add($("doc-export-picture"), "before", row);
     }
   })();
+
+  //: A code file's phone rows (L-documents-211): Find, Go to line and Go to symbol have a key and no button, so a
+  //: phone with no keyboard could not reach them. Made here for the boot document's element cap; shown by `.doc-code-only`.
+  const DOC_CODE_PHONE_ROWS = [
+    ["ph:magnifying-glass", "Find in file", () => toggleDocFindBar(true)],
+    ["ph:arrow-line-down", "Go to line", () => window.CM6?.search.gotoLine(docCmView)],
+    ["ph:tree-structure", "Go to symbol", () => docOpenSymbols()],
+    ["ph:bug", "Debug", () => docPanelToggle("debug")],
+    ["ph:test-tube", "Tests", () => docPanelToggle("tests")],
+  ];
+  const anchor = document.querySelector('[data-click-proxy="doc-code-format"]');
+  for (const [icon, label, act] of DOC_CODE_PHONE_ROWS) {
+    const row = document.createElement("button");
+    //: Debug and Tests have no other visible control on any screen (L-documents-222), so they are not phone-only.
+    row.className = `menu-item doc-dock-menu-item doc-code-only${["Debug", "Tests"].includes(label) ? "" : " doc-phone-only"}`;
+    row.type = "button";
+    setLabel(row, `${icon} ${label}`);
+    row.addEventListener("click", () => setTimeout(act));
+    anchor?.before(row);
+  }
 
   //: **Three groups, because fourteen rows do not fit on a laptop.** Reported
   //: twice: first that the menu "goes off the page", and after the downloads

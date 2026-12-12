@@ -44,11 +44,18 @@ def _document_row(doc, want: str = "document") -> Row | None:  # noqa: ANN001
     return Row(
         title=doc.title or "",
         body=doc.content or "",
-        tags=getattr(doc, "file_type", "") or "",
+        tags=_type_words(getattr(doc, "file_type", "") or "", want),
         space=getattr(doc, "workspace_id", "default") or "default",
         flags=" ".join(flags),
         written=_written(getattr(doc, "created_at", None)),
     )
+
+
+def _type_words(file_type: str, want: str) -> str:
+    """The type, and for a code file its language's name too: "python" finds .py files (L-documents-226)."""
+    from tessellate.core import filetypes
+
+    return f"{file_type} {filetypes.get(file_type).label}" if want == "code" else file_type
 
 
 def _is_image(mime: str | None) -> bool:

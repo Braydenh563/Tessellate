@@ -94,6 +94,7 @@
       CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({ keydown: (event) => docIdeKeydown(event) })),
       //: The split's other half follows this one's edits (`docIdeToggleSplit`).
       CM.view.EditorView.updateListener.of((update) => docIdeSplitFollow(update)),
+      CM.view.EditorView.updateListener.of((update) => docIdeGutterNames(update)),
     ];
     if (docToolPref("codeMinimap", false)) {
       out.push(
@@ -377,6 +378,10 @@
     { keys: "Ctrl+Shift+P", run: () => docIdeOpenPalette() },
     { keys: "F1", run: () => docIdeOpenPalette() },
     { keys: "Ctrl+\\", run: () => docIdeToggleSplit() },
+    //: One owner per chord (L-documents-207): the editor's default keymap deletes the line on
+    //: Ctrl+Shift+K and the app's registry opens the sketch pad on it, so both answered. The editor
+    //: owns it here, and the event stops before the registry.
+    { keys: "Ctrl+Shift+K", run: () => window.CM6?.commands.deleteLine(docCmView) },
   ];
 
   //: A key in the code editor: the panel's chords, then the table above.
@@ -571,6 +576,23 @@
   //: half (the editor is rebuilt for it) closes the split, and a second half
   //: that has drifted (a whole-text replace that came by another way) takes
   //: the first half's text again.
+  //: The gutters' names for a screen reader (L-documents-221): a problem mark says so, and the two gutters that are only
+  //: a picture (breakpoint cells, the minimap strip) are left out of the tree; F9 and Ctrl+Shift+M are the keyboard ways.
+  function docIdeGutterNames(update) {
+    if (!update.docChanged && !update.viewportChanged && !update.geometryChanged) return;
+    const root = update.view.dom;
+    for (const mark of root.querySelectorAll(".cm-lint-marker:not([aria-label])")) {
+      mark.setAttribute("role", "img");
+      mark.setAttribute("aria-label", mark.classList.contains("cm-lint-marker-error") ? "Error on this line" : "Problem on this line");
+    }
+    //: The run panel is a named region, so a screen reader can land on the output and leave it.
+    for (const panel of root.querySelectorAll(".cm-run-panel:not([role])")) {
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-label", "Run output");
+    }
+    for (const gutter of root.querySelectorAll(".cm-debug-gutter:not([aria-hidden]), .cm-minimap-gutter:not([aria-hidden])")) gutter.setAttribute("aria-hidden", "true");
+  }
+
   function docIdeSplitFollow(update) {
     const view = docIde.split;
     if (!view) return;

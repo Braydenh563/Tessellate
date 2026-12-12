@@ -526,6 +526,8 @@ function docRunStop(why) {
 function docRunClose() {
   const CM = window.CM6;
   if (docCmView && CM && docRunToggle) docCmView.dispatch({ effects: docRunToggle.of(false) });
+  //: Closed on purpose: nothing to bring back when this document returns.
+  DOC_PANEL.kept.delete(currentDoc?.id ?? null);
   docCmView?.focus();
 }
 

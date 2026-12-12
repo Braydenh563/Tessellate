@@ -856,7 +856,9 @@ async function agentUploadOne(file) {
   const init = { method: "POST", headers: authHeaders(), body: form };
   if (isImageFile(file)) return { mediaId: (await apiJson("/media/upload", init)).id };
   try {
-    return { documentId: (await apiJson("/documents/import", init)).id };
+    const made = await apiJson("/documents/import", init);
+    if (toast.importCut(made)) toast(toast.importCut(made), "info");
+    return { documentId: made.id };
   } catch (error) {
     // A PDF whose words cannot be read is kept in the Library, as in Chat.
     //: chat-docs.js is its own bundle: not in the popup's, so it is fetched here, the one place that needs it.

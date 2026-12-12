@@ -1199,6 +1199,13 @@ function voiceLine(key, what = "", why = "") {
   return VOICE[key === "failed" && why ? "failed_why" : key].replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : what));
 }
 
+//: What an import cut off, said once for every caller of `POST /documents/import` (the route sets
+//: `truncated` and `kept_chars` when a file is longer than it keeps); "" when nothing was cut.
+toast.importCut = function (document_) {
+  if (!document_ || !document_.truncated) return "";
+  return `${toastName(document_.title)} is longer than ${Number(document_.kept_chars || 0).toLocaleString("en")} characters, so only the first part is kept.`;
+};
+
 //: A plain toast's life (UI_MODERNISATION decision 21: the transient channel,
 //: six seconds). An error keeps 9 s; a kept toast (the server-down banner) none.
 const TOAST_LIFE_MS = 6000;

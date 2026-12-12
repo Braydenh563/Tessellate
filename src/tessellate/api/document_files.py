@@ -1,0 +1,71 @@
+"""File names and types on the way into and out of a document (L-documents-208, 212, 225).
+
+Split from `routes_documents.py` (a file-size cap): which suffix an upload is read as, what its
+title and type become, and the name an export is saved under.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi import HTTPException, UploadFile
+
+from tessellate.api.downloads import safe_filename
+from tessellate.core import docview, filetypes
+
+_TEXT_SUFFIXES = docview.PLAIN_TEXT_SUFFIXES | docview.MARKDOWN_SUFFIXES | docview.CODE_SUFFIXES
+
+
+def _looks_like_text(head: bytes) -> bool:
+    """No NUL and almost no other control bytes in the first block: text, in any encoding that reads as UTF-8."""
+    if b"\0" in head:
+        return False
+    controls = sum(1 for b in head if b < 9 or 13 < b < 32 and b != 27)
+    return controls * 50 <= len(head)
+
+
+def import_suffix(file: UploadFile, suffix: str) -> str:
+    """The suffix the upload is read as. A file the app has no reader for (`.kts`, `.ipynb`, `LICENSE`)
+    is plain text when its first block reads as text; a text or code file with binary bytes in it is
+    refused, so a card never shows control characters."""
+    if suffix in docview.VIEWABLE_SUFFIXES and suffix not in _TEXT_SUFFIXES:
+        return suffix
+    head = file.file.read(8192)
+    file.file.seek(0)
+    if _looks_like_text(head):
+        return suffix if suffix in docview.VIEWABLE_SUFFIXES else ".txt"
+    what = "a binary file" if suffix in _TEXT_SUFFIXES else f"a {suffix or 'file'}"
+    raise HTTPException(
+        status_code=415,
+        detail=f"Can't read {what}. This takes documents, spreadsheets, PDFs, and anything that is text.",
+    )
+
+
+def import_title(name: str, suffix: str, viewed: docview.ViewedFile) -> str:
+    """The file's name without its extension, except a code file whose extension is a spelling of its
+    type (`a.tsx`, `s.sh`): the title keeps it, so export gives the same file name back."""
+    stem = Path(name).stem
+    bare = suffix.lstrip(".")
+    if suffix not in docview.VIEWABLE_SUFFIXES and Path(name).suffix:
+        return Path(name).name[:200]
+    if viewed.source != "converted" and bare in filetypes.ALIASES and filetypes.is_code(filetypes.normalise(bare)):
+        stem = Path(name).name
+    return stem[:200] or "Imported"
+
+
+def import_type(suffix: str) -> str:
+    """A text file's type; a code suffix with no type of its own (`.mk`) is plain text, not markdown."""
+    bare = suffix.lstrip(".")
+    if suffix not in docview.VIEWABLE_SUFFIXES or (suffix in docview.CODE_SUFFIXES and filetypes._resolve(bare) is None):
+        return "txt"
+    return filetypes.normalise(bare)
+
+
+
+
+def export_name(title: str, ext: str) -> str:
+    """The saved file's name: the title's own extension when it names this type (`a.tsx`), none for
+    `Makefile` and `Dockerfile`, which are their own names."""
+    if ext == "txt" and title.strip().lower() in docview.EXTENSIONLESS_CODE_NAMES:
+        return safe_filename(title, "", "document")
+    return safe_filename(title, ext, "document", same=filetypes.spellings(ext))
