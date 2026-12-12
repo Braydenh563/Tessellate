@@ -142,3 +142,16 @@ def greetings(names: tuple[str, ...], slot: str) -> tuple[str, ...]:
     _me, mine, theirs = _records(names, "open")
     slots = {"I": _parts(mine, "i"), "a": tuple(dict.fromkeys((*_parts(mine, "a"), *_parts(theirs, "a"))))}
     return _expand(GREETING_FRAMES, _parts({"t": frames.TIMES[slot]}, "t"), slots, GREETING_MAX)
+
+
+@cache
+def voice_parts(names: tuple[str, ...]) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The blend's interjections (the first voice's) and its ways to address
+    you (the last voice's): what `persona_vary` puts round a composed answer's
+    own lead, so a pirate's count and a wizard's count read differently."""
+    known = tuple(n for n in names if n in pv.ROLES or n in pv.MOODS)
+    if not known:
+        return (), ()
+    _me, mine, theirs = _records(known, "open")
+    #: "you" alone is no address after a comma ("three notes about bread, you").
+    return _parts(mine, "i"), tuple(a for a in _parts(theirs, "a") if a.lower() != "you")
