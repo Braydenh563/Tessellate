@@ -19,11 +19,10 @@ import pytest
 from tests import _anything_eval as ev
 from tests._clock import pin_clock
 
-#: What the Chat composer gets wrong today (measured 2026-12-07, eval6).
+#: What the Chat composer gets wrong today (measured 2026-12-07, eval6; L-chat-382 to 388 fixed on 2026-12-12).
 CHAT_FAILS = set(
-    "dr01 dr02 dr04 dr07 ca08 un06 un10 eh01 eh02 eh03 eh04 eh06 eh07 eh08 in01 in05 in06 in12 in13 "
-    "se01 se02 se03 se04 se05 se06 se08 se09 se10 se11 ac02 ac08 ac10 ac12 ac13 re03 st02 st05 st06 st07 st08 "
-    "sg03 sg04 sg05 sg06 sg08 sg09 ad02 ad04 ad06 ad08 ad09 mn02 mn03 mn04 mn06 mn07 mn11 mn12 mn13 gd05 gd07 gd09".split()
+    "ac02 ac08 ac10 ac12 ac13 re03 st02 st05 st06 st07 st08 "
+    "sg03 sg04 sg05 sg06 sg08 sg09 mn02 mn03 mn04 mn06 mn07 mn11 mn12 mn13".split()
 )
 
 #: What no agent tool can do today: no `until`, no cross-kind lister, no
@@ -32,7 +31,9 @@ CHAT_FAILS = set(
 AGENT_FAILS = set(
     "dr01 dr02 dr03 dr04 dr05 dr06 dr07 dr08 dr09 dr10 dr11 eh01 eh02 eh03 eh04 eh05 eh06 eh07 eh08 "
     "in01 in02 in06 in08 in11 in12 se02 se05 se09 se11 ac02 ac10 ac13 st02 st05 st06 st07 st08 "
-    "sg03 sg04 sg05 sg06 sg08 sg09 mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split()
+    "sg03 sg04 sg05 sg06 sg08 sg09 mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13 "
+    #: The exact and compound requests added 2026-12-12: no tool dates a file, lists edits or finds two kinds at once.
+    "dr12 dr13 dr14 eh09 eh10 eh11 in15 in16 se12 se14".split()
 )
 
 
@@ -40,7 +41,7 @@ AGENT_FAILS = set(
 def notebook(tmp_path_factory):
     """One notebook for every question: the questions only read (an act
     stops at its confirm card), so building it once is the difference between
-    one build and 133. Its own `deps` setup, as tests/eval does."""
+    one build and 157. Its own `deps` setup, as tests/eval does."""
     from fastapi.testclient import TestClient
 
     from tessellate.core import deps

@@ -1099,6 +1099,11 @@ def _coverage(session: Session) -> StatAnswer:
         sentences.append("They are filed under " + ", ".join(f"{name} ({n})" for name, n in areas) + ".")
     if top_tags:
         sentences.append("The tags that come up most are " + ", ".join(f"{tag} ({n})" for tag, n in top_tags) + ".")
+    #: The other kinds it holds, named (L-chat-384): boards, mind maps, documents, files, images, recordings.
+    from tessellate.ai import composer_kinds
+
+    if besides := composer_kinds.besides_notes(session):
+        sentences.append(besides)
     offer = {"kind": "open", "label": "Open Statistics for the full picture?", "surface": "statistics"}
     return StatAnswer(
         "coverage",

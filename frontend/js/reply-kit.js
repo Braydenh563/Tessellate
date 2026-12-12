@@ -263,9 +263,9 @@
     ];
   }
 
-  //: "Open the document Test Document" (owner, 2026-12-05): one button per thing the name matched, each opened by the
-  //: Library's own path (`openLibraryItem`: a note flashes in the list, a document and a board open where they are worked).
-  const OPEN_KIND = { note: "Note", document: "Document", board: "Board", map: "Mind map" };
+  //: "Open the document Test Document" (owner, 2026-12-05): one button per thing the name matched, each opened by the Library's
+  //: own path (`openLibraryItem`), an upload on its Library card and a recording in Recordings (as search.js FINDER_OPEN does).
+  const OPEN_KIND = { note: "Note", document: "Document", board: "Board", map: "Mind map", file: "File", image: "Image", recording: "Recording" };
   function replyOpenPanel(event) {
     const items = event.items || [];
     const { panel } = replyPanelShell("reply-open", items.length === 1 ? "Open it" : "Open one", "ph:arrow-square-out");
@@ -285,8 +285,9 @@
       open.title = `Open the ${(OPEN_KIND[item.kind] || "item").toLowerCase()}`;
       setLabel(open, `ph:arrow-square-out Open ${item.title}`);
       open.addEventListener("click", async () => {
+        if (item.kind === "recording") return ensureModule("meetings").then(() => openRecordings(item.id));
         await ensureModule("libraryList").catch(() => {});
-        openLibraryItem({ kind: item.kind, id: item.id });
+        return item.kind === "file" || item.kind === "image" ? flashLibraryItem("file", item.id) : openLibraryItem({ kind: item.kind, id: item.id });
       });
       row.append(kind, open);
       rows.appendChild(row);

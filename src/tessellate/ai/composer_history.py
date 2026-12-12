@@ -26,9 +26,12 @@ _ASKED = re.compile(
     r"\b(?:how many times|how often|edit history|version history|history of|"
     r"(?:last|first) (?:edit|chang|modif|updat|touch)\w*|"
     r"what(?:'s| has| have)? (?:i )?changed? in|what did i change in|"
-    r"when (?:did|was|were|have|has)\b.*\b(?:edit|chang|modif|updat|touch)\w*)",
+    r"when (?:did|was|were|have|has)\b.*\b(?:edit|chang|modif|updat|touch)\w*|"
+    r"(?:every|each|all the|which|what) (?:dates?|days?|times?) (?:(?:did|have) )?i (?:edit|chang|modif|updat|touch)\w*)",
     re.I,
 )
+#: "... and what did I add": the sentences its edits brought in and took out, said after the count.
+_WHAT_CHANGED = re.compile(r"\bwhat (?:did|have) i (?:add|remov|delet|chang|writ|wrote)\w*|\bwhat (?:was|were|got|has been) (?:added|removed|changed)", re.I)
 _EDIT = re.compile(r"\b(?:edit|chang|modif|updat|touch|histor|version)\w*", re.I)
 _KIND_HINT = (
     ("note", re.compile(r"\bnotes?\b", re.I)),
@@ -73,9 +76,18 @@ def named(session: Session, text: str) -> dict | None:
     if whole:
         whole.sort(key=lambda t: (-len(t["title"]), t["kind"] not in hints))
         return whole[0]
+    #: "my November budget" names Budget November: every word of a title of two or more, in any order.
+    said = set(_words(text))
+    loose = [t for t in things if len(_words(t["title"])) > 1 and set(_words(t["title"])) <= said]
+    if len(loose) == 1:
+        return loose[0]
+    return _hinted(things, hints, said)
+
+
+def _hinted(things: list[dict], hints: set[str], said: set[str]) -> dict | None:
+    """With a kind word said, the thing of that kind whose title shares the most words with the question."""
     if not hints:
         return None
-    said = set(_words(text))
     scored = sorted(
         ((len({w for w in _words(t["title"]) if len(w) > 2} & said), t) for t in things if t["kind"] in hints),
         key=lambda pair: -pair[0],
@@ -89,34 +101,46 @@ def _aware(at: datetime | None) -> datetime | None:
     return at.replace(tzinfo=timezone.utc) if at is not None and at.tzinfo is None else at
 
 
-def edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
-    """(when, before, after) for each edit, oldest first. A board's edits carry no text."""
-    from tessellate.core.database_models_more import AuditLog, DocumentRevision, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+def _note_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
+    from tessellate.core.database_models_more import AuditLog
 
-    if thing["kind"] == "note":
-        rows = session.scalars(
-            select(AuditLog).where(AuditLog.entity_type == "entry", AuditLog.entity_id == thing["id"], AuditLog.action == "edited").order_by(AuditLog.id)
-        ).all()
-        out = []
-        for row in rows:
-            payload = row.payload or {}
-            before, after = (payload.get("before") or {}).get("content"), (payload.get("after") or {}).get("content")
-            if isinstance(before, str) and isinstance(after, str) and before != after:
-                out.append((_aware(row.created_at), before, after))
-        return out
-    if thing["kind"] in ("board", "map"):
-        stamps = [
-            at
-            for model in (WhiteboardNode, WhiteboardObject, WhiteboardSketch)
-            for at in session.scalars(select(model.created_at).where(model.board_id == thing["id"])).all()
-        ]
-        return [(_aware(at), "", "") for at in sorted(a for a in stamps if a is not None)]
+    rows = session.scalars(
+        select(AuditLog).where(AuditLog.entity_type == "entry", AuditLog.entity_id == thing["id"], AuditLog.action == "edited").order_by(AuditLog.id)
+    ).all()
+    pairs = [(row, (row.payload or {}).get("before") or {}, (row.payload or {}).get("after") or {}) for row in rows]
+    return [(_aware(row.created_at), b["content"], a["content"]) for row, b, a in pairs
+            if isinstance(b.get("content"), str) and isinstance(a.get("content"), str) and b["content"] != a["content"]]
+
+
+def _board_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
+    from tessellate.core.database_models_more import WhiteboardNode, WhiteboardObject, WhiteboardSketch
+
+    stamps = [
+        at
+        for model in (WhiteboardNode, WhiteboardObject, WhiteboardSketch)
+        for at in session.scalars(select(model.created_at).where(model.board_id == thing["id"])).all()
+    ]
+    return [(_aware(at), "", "") for at in sorted(a for a in stamps if a is not None)]
+
+
+def _document_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
+    from tessellate.core.database_models_more import DocumentRevision
+
     revisions = session.scalars(select(DocumentRevision).where(DocumentRevision.document_id == thing["id"]).order_by(DocumentRevision.id)).all()
     out = [(_aware(r.created_at), "", "") for r in revisions if r.created_at is not None]
     doc = thing["row"]
     if not out and doc.updated_at and doc.created_at and doc.updated_at - doc.created_at > timedelta(minutes=1):
         out = [(_aware(doc.updated_at), "", "")]
     return out
+
+
+def edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
+    """(when, before, after) for each edit, oldest first. A board's edits carry no text."""
+    if thing["kind"] == "note":
+        return _note_edits(session, thing)
+    if thing["kind"] in ("board", "map"):
+        return _board_edits(session, thing)
+    return _document_edits(session, thing)
 
 
 def _times(n: int) -> str:
@@ -150,45 +174,62 @@ def _since_said(thing: dict, said: str, found: list, start: date, today: date) -
         return f"You have not edited {said} since {when}."
     if thing["kind"] != "note":
         return f"Since {when}, you have changed {said} {_times(len(later))}: on {_days(sorted({e[0].date() for e in later}), today)}."
-    then, now = _sentences(later[0][1]), _sentences(later[-1][2])
+    lines = [f"Since {when}, you have edited {said} {_times(len(later))}.", *_gained_lost(later)]
+    return "\n".join(lines)
+
+
+def _gained_lost(found: list) -> list[str]:
+    """The sentences the edits in `found` brought in and took out, as bullet lines."""
+    then, now = _sentences(found[0][1]), _sentences(found[-1][2])
     gained, lost = [s for s in now if s not in then], [s for s in then if s not in now]
-    lines = [f"Since {when}, you have edited {said} {_times(len(later))}."]
+    lines: list[str] = []
     if gained:
         lines += ["It gained these sentences:", *(f"- {s}" for s in gained)]
     if lost:
         lines += ["It lost these:", *(f"- {s}" for s in lost)]
     if not gained and not lost:
         lines.append("Its sentences read the same as before; the edits changed its layout or wording within them.")
-    return "\n".join(lines)
+    return lines
+
+
+def _asked_thing(session: Session, text: str, today: date) -> tuple[dict, tuple | None] | None:
+    """(the thing named, the time window or None) of an edit-history question, or None when it is not one."""
+    if len(text) > 160 or not _ASKED.search(text) or not _EDIT.search(text):
+        return None
+    window = activity._window(text, today)
+    thing = named(session, text.replace(window[0], " ") if window else text)
+    return (thing, window) if thing is not None else None
 
 
 def answer(session: Session, typed: str, now: datetime) -> str | None:
     """The edit history of the thing the question names, or None."""
     text = " ".join(str(typed or "").replace("?", " ").split())
-    if len(text) > 160 or not _ASKED.search(text) or not _EDIT.search(text):
-        return None
-    window = activity._window(text, now.date())
-    bare = text.replace(window[0], " ") if window else text
-    thing = named(session, bare)
-    if thing is None:
-        return None
     today = now.date()
+    if (asked := _asked_thing(session, text, today)) is None:
+        return None
+    thing, window = asked
     said = f"{_ARTICLE[thing['kind']]} {_link(thing)}"
     found = edits(session, thing)
+    if window and re.search(r"\bsince\b", text, re.I):
+        return _since_said(thing, said, found, window[1][0], today)
     made = activity._say_day(_aware(thing["made"]).date(), today) if thing["made"] else ""
     since_made = f" since you made it on {made}" if made else ""
     verb = "changed" if thing["kind"] in ("board", "map") else "edited"
-    if window and re.search(r"\bsince\b", text, re.I):
-        return _since_said(thing, said, found, window[1][0], today)
     if not found:
         return f"You have never {verb} {said}{since_made}."
-    days = sorted({e[0].date() for e in found})
-    last = activity._say_day(found[-1][0].date(), today)
     if re.search(r"\blast\b", text, re.I) and not re.search(r"\bhow (?:many|often)\b", text, re.I):
-        rest = f" It is the only edit{since_made}." if len(found) == 1 else f" You have {verb} it {_times(len(found))}{since_made}."
-        return f"You last {verb} {said} on {last}.{rest}"
+        return _last_said(verb, said, found, since_made, today)
+    days = sorted({e[0].date() for e in found})
     on = f": on {_days(days, today)}" if len(days) == len(found) else f", over {activity._n(len(days))} days ({_days(days, today)})"
-    return f"You have {verb} {said} {_times(len(found))}{since_made}{on}."
+    line = f"You have {verb} {said} {_times(len(found))}{since_made}{on}."
+    if thing["kind"] == "note" and _WHAT_CHANGED.search(text):
+        return "\n".join([line, *_gained_lost(found)])
+    return line
+
+
+def _last_said(verb: str, said: str, found: list, since_made: str, today: date) -> str:
+    rest = f" It is the only edit{since_made}." if len(found) == 1 else f" You have {verb} it {_times(len(found))}{since_made}."
+    return f"You last {verb} {said} on {activity._say_day(found[-1][0].date(), today)}.{rest}"
 
 
 def _link(thing: dict) -> str:
