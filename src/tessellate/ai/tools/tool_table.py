@@ -18,6 +18,7 @@ from tessellate.ai.tools.categories import _create_category, _delete_category, _
 from tessellate.ai.tools.documents import _create_document, _delete_document, EDIT_DOCUMENT_SPEC, _get_document, _list_documents
 from tessellate.ai.tools.archiving import ARCHIVE_SPEC
 from tessellate.ai.tools.looking_back import LOOKBACK_SPECS
+from tessellate.ai.tools.action_specs import ACTION_SPECS
 from tessellate.ai.tools.everything_specs import EVERYTHING_SPECS
 from tessellate.ai.tools.moving import _move_notes
 from tessellate.ai.tools.files import _read_file, _search_files
@@ -1134,6 +1135,7 @@ TOOLS: dict[str, ToolSpec] = {
         ARCHIVE_SPEC,
         *LOOKBACK_SPECS,
         *EVERYTHING_SPECS,
+        *ACTION_SPECS,
         ToolSpec(
             "link_notes",
             "Connect a note to one or more related notes.",

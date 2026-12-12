@@ -49,9 +49,9 @@ def _lead(spec) -> str:
 
 
 VERBS = {
-    "add", "archive", "ask", "audit", "calculate", "check", "complete", "compress", "count", "create", "delete", "edit",
+    "add", "archive", "ask", "audit", "calculate", "check", "complete", "compress", "count", "create", "delete", "duplicate", "edit", "export",
     "find", "generate", "get", "link", "list", "make", "map", "merge", "move", "pin", "place", "propose",
-    "read", "rename", "restore", "run", "save", "search", "set", "summarize", "tag", "unlink",
+    "read", "rename", "restore", "run", "save", "search", "set", "start", "summarize", "tag", "unlink",
 }
 
 

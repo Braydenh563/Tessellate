@@ -334,6 +334,7 @@ def _search_whiteboard(session: Session, args: dict) -> dict:
     are already searched by meaning). A keyword scan across every board's card
     previews and text boxes answers "which board did I put that on?".
     """
+    from tessellate.ai.tools.everything import board_hits
     from tessellate.core.database import WhiteboardNode, WhiteboardObject
 
     term = str(args.get("query") or "").strip().lower()
@@ -348,15 +349,8 @@ def _search_whiteboard(session: Session, args: dict) -> dict:
         return all(word in lowered for word in words)
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
 
-    matches = []
-    #: The boards themselves first: a name ("Harbor" finds "Harbor roadmap") and what a board is
-    #: ("board", "map") match as a card's words do, so "which boards do I have" is a search too.
-    from tessellate.ai.tools.everything import board_items
-
-    kind_words = {"board": "board whiteboard canvas", "map": "map mind map mindmap"}
-    for board in board_items(session):
-        if hit(f"{board.title} {kind_words.get(board.kind, board.kind)} {board.kind}s"):
-            matches.append({"board_id": board.id, "board_title": board.title, "board_kind": board.kind, "cards": board.extra.get("cards", 0), "match": "the board itself"})
+    #: The boards themselves first ("Harbor" finds "Harbor roadmap"; "boards" lists them), then their cards.
+    matches = board_hits(session, term, hit)
     node_rows = list(session.scalars(select(WhiteboardNode)))
     entry_ids = [n.entry_id for n in node_rows]
     entries = {e.id: e for e in session.scalars(select(Entry).where(Entry.id.in_(entry_ids)))} if entry_ids else {}

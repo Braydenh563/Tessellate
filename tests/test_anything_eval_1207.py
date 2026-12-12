@@ -26,14 +26,10 @@ CHAT_FAILS = set(
     "sg03 sg04 sg05 sg06 sg08 sg09 ad02 ad04 ad06 ad08 ad09 mn02 mn03 mn04 mn06 mn07 mn11 mn12 mn13 gd05 gd07 gd09".split()
 )
 
-#: What no agent tool can do today: no `until`, no cross-kind lister, no
-#: `list_boards`, no `object_history`, no `set_setting`, no study tools, and
-#: reads that match no word by meaning.
-AGENT_FAILS = set(
-    "dr01 dr02 dr03 dr04 dr05 dr06 dr07 dr08 dr09 dr10 dr11 eh01 eh02 eh03 eh04 eh05 eh06 eh07 eh08 "
-    "in01 in02 in06 in08 in11 in12 se02 se05 se09 se11 ac02 ac10 ac13 st02 st05 st06 st07 st08 "
-    "sg03 sg04 sg05 sg06 sg08 sg09 mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split()
-)
+#: What no agent tool can do today: reads that match no word by meaning (the
+#: by-meaning rows, owned by the search lane). Every other question is reached
+#: by a tool, and the compound ones are run in tests/test_agent_everything_1207.py.
+AGENT_FAILS = set("mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split())
 
 
 @pytest.fixture(scope="module")

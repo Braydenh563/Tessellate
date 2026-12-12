@@ -23,8 +23,8 @@ from datetime import datetime, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.tools import windows
-from tessellate.ai.tools.files import file_kind
+import tessellate.ai.tools.windows as windows
+from tessellate.ai.tools.windows import file_kind
 from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible
 from tessellate.core import config as cfg
 from tessellate.core import deps, filetypes, mcp_scope
@@ -327,3 +327,17 @@ def _list_boards(session: Session, args: dict) -> dict:
         "boards": rows, "counts": counts, "summary": _summary(counts), **page,
         "label": f"ph:squares-four Listed {kind + 's' if kind else 'boards and maps'}{f' ({window})' if window else ''}",
     }
+
+
+def board_hits(session: Session, term: str, hit) -> list[dict]:  # noqa: ANN001
+    """Boards whose name or kind matches `hit`; a name with a slip ("harbour roadmap") is the board it nearly spells."""
+    import tessellate.ai.tools.names as names
+
+    kind_words = {"board": "board whiteboard canvas", "map": "map mind map mindmap"}
+    boards = board_items(session)
+    near = None if any(hit(b.title) for b in boards) else names.fold(term, [b.title for b in boards])
+    return [
+        {"board_id": b.id, "board_title": b.title, "board_kind": b.kind, "cards": b.extra.get("cards", 0), "match": "the board itself"}
+        for b in boards
+        if hit(f"{b.title} {kind_words.get(b.kind, b.kind)} {b.kind}s") or b.title == near
+    ]

@@ -17,10 +17,11 @@ import difflib
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.tools import windows
+import tessellate.ai.tools.names as names
+import tessellate.ai.tools.windows as windows
 from tessellate.ai.tools._common import ToolError, _clip, _readable
 from tessellate.ai.tools.everything import _Item, _naive, gather, kind_of, on
-from tessellate.core.database import Entry, EntryRevision
+from tessellate.core.database import LIKE_ESCAPE, Entry, EntryRevision, like_escape
 from tessellate.core.database_models_more import AuditLog, Document, DocumentRevision, WhiteboardNode, WhiteboardObject
 
 #: Edits shown, newest first, and the characters of changed text kept per edit.
@@ -55,29 +56,29 @@ def _lines_changed(before: str, after: str) -> dict:
     return out
 
 
+def _audit_event(row) -> dict:  # noqa: ANN001
+    payload = row.payload if isinstance(row.payload, dict) else {}
+    before, after = (payload.get("before") or {}), (payload.get("after") or {})
+    event = {"at": _naive(row.created_at), "action": row.action, "by": row.actor or "user", "counted": row.action in _EDIT_ACTIONS}
+    if row.entity_type == "whiteboard_node":
+        event["what"] = _clip(row.detail or "placed a card", 80)
+    elif "content" in before or "content" in after:
+        event.update(_lines_changed(str(before.get("content") or ""), str(after.get("content") or "")))
+    elif row.detail:
+        event["what"] = _clip(row.detail, 80)
+    return event
+
+
 def _audit(session: Session, kind: str, row_id: int) -> list[dict]:
     types = _AUDIT_TYPES.get(kind, ())
     clauses = [(AuditLog.entity_type.in_(types)) & (AuditLog.entity_id == row_id)] if types else []
     if kind in ("board", "map"):
         #: A card placed on a board is logged against the card; the board is in its detail.
-        clauses.append((AuditLog.entity_type == "whiteboard_node") & AuditLog.detail.like(f"% on board {row_id}"))
+        clauses.append((AuditLog.entity_type == "whiteboard_node") & AuditLog.detail.like(f"% on board {like_escape(str(row_id))}", escape=LIKE_ESCAPE))
     if not clauses:
         return []
-    out = []
-    for row in session.scalars(select(AuditLog).where(or_(*clauses)).order_by(AuditLog.created_at)):
-        if row.action == "created":
-            continue
-        payload = row.payload if isinstance(row.payload, dict) else {}
-        before, after = (payload.get("before") or {}), (payload.get("after") or {})
-        event = {"at": _naive(row.created_at), "action": row.action, "by": row.actor or "user", "counted": row.action in _EDIT_ACTIONS}
-        if row.entity_type == "whiteboard_node":
-            event["what"] = _clip(row.detail or "placed a card", 80)
-        elif "content" in before or "content" in after:
-            event.update(_lines_changed(str(before.get("content") or ""), str(after.get("content") or "")))
-        elif row.detail:
-            event["what"] = _clip(row.detail, 80)
-        out.append(event)
-    return out
+    rows = session.scalars(select(AuditLog).where(or_(*clauses)).order_by(AuditLog.created_at))
+    return [_audit_event(row) for row in rows if row.action != "created"]
 
 
 def _revisions(session: Session, kind: str, row_id: int) -> list[dict]:
@@ -118,27 +119,40 @@ def _merged(*sources: list[dict]) -> list[dict]:
     return sorted((e for e in events if e["at"] is not None), key=lambda e: e["at"])
 
 
+def _by_id(session: Session, kind: str, raw_id) -> list[_Item]:  # noqa: ANN001
+    try:
+        row_id = int(raw_id)
+    except (TypeError, ValueError):
+        raise ToolError("id must be the number a list tool gave you.") from None
+    if not kind:
+        raise ToolError("kind is required with an id: ids are numbered per kind. Pass title instead if you only have a name.")
+    return [i for i in gather(session, {kind}) if i.id == row_id]
+
+
+def _by_title(session: Session, kind: str, title: str) -> list[_Item]:
+    words = title.split()
+    pool = gather(session, {kind} if kind else set())
+    found = [i for i in pool if all(w in i.title.lower() for w in words)]
+    if not found and (near := names.fold(title, [i.title for i in pool])):  # "harbour roadmap"
+        found = [i for i in pool if i.title == near]
+    found.sort(key=lambda i: (i.title.lower() != title, -(i.latest().timestamp() if i.latest() else 0)))
+    return found
+
+
 def _target(session: Session, args: dict) -> _Item:
-    kind = kind_of(args.get("kind"))
-    raw_id = args.get("id")
+    kind, raw_id = kind_of(args.get("kind")), args.get("id")
     title = " ".join(str(args.get("title") or args.get("name") or "").lower().split())
-    if raw_id not in (None, ""):
-        try:
-            row_id = int(raw_id)
-        except (TypeError, ValueError):
-            raise ToolError("id must be the number a list tool gave you.") from None
-        if not kind:
-            raise ToolError("kind is required with an id: ids are numbered per kind. Pass title instead if you only have a name.")
-        found = [i for i in gather(session, {kind}) if i.id == row_id]
-    elif title:
-        words = title.split()
-        found = [i for i in gather(session, {kind} if kind else set()) if all(w in i.title.lower() for w in words)]
-        found.sort(key=lambda i: (i.title.lower() != title, -(i.latest().timestamp() if i.latest() else 0)))
-    else:
+    if raw_id in (None, "") and not title:
         raise ToolError("Pass title (a name) or kind and id.")
+    found = _by_id(session, kind, raw_id) if raw_id not in (None, "") else _by_title(session, kind, title)
     if not found:
         raise ToolError("Nothing in the notebook matches that; list_everything or search finds the name.")
     return found[0]
+
+
+def _event_rows(shown: list[dict]) -> list[dict]:
+    """The newest events first, as the model reads them."""
+    return [{"on": on(e["at"]), "at": e["at"].isoformat(), "action": e["action"], "by": e["by"], **{k: e[k] for k in ("added", "removed", "what") if k in e}} for e in reversed(shown[-MAX_EVENTS:])]
 
 
 def _object_history(session: Session, args: dict) -> dict:
@@ -149,28 +163,22 @@ def _object_history(session: Session, args: dict) -> dict:
     edits = [e for e in events if e["counted"]]
     since, until = args.get("since"), args.get("until")
     shown = [e for e in events if windows.inside([e["at"]], since, until)] if (since or until) else events
-    in_window = [e for e in shown if e["counted"]]
-    last = edits[-1]["at"] if edits else item.edited
-    day = lambda at: on(at)  # noqa: E731
-    rows = []
-    for e in reversed(shown[-MAX_EVENTS:]):
-        rows.append({"on": day(e["at"]), "at": e["at"].isoformat(), "action": e["action"], "by": e["by"], **{k: e[k] for k in ("added", "removed", "what") if k in e}})
-    if edits:
-        said = f"edited {len(edits)} time{'' if len(edits) == 1 else 's'}, last on {day(last)}"
-    else:
-        said = "never edited since it was made"
-    result = {
-        "kind": kind, "id": item.id, "title": item.title,
-        "made": day(item.made), "made_at": item.made.isoformat() if item.made else None,
-        "edit_count": len(edits), "last_edited": day(last) if last else None,
-        "summary": f"“{item.title}” was made on {day(item.made)} and {said}.",
-        "events": rows,
-        "label": f"ph:clock-counter-clockwise Read the history of “{_clip(item.title, 40)}”",
-    }
+    result = _history_result(item, edits, edits[-1]["at"] if edits else item.edited, _event_rows(shown))
     if since or until:
-        result["edits_in_window"] = len(in_window)
+        result["edits_in_window"] = len([e for e in shown if e["counted"]])
         result["window"] = windows.said(since, until)
     if len(shown) > MAX_EVENTS:
         result["note_to_model"] = f"Showing the newest {MAX_EVENTS} of {len(shown)} events."
     return result
 
+
+def _history_result(item: _Item, edits: list, last, rows: list) -> dict:  # noqa: ANN001
+    said = f"edited {len(edits)} time{'' if len(edits) == 1 else 's'}, last on {on(last)}" if edits else "never edited since it was made"
+    return {
+        "kind": item.kind, "id": item.id, "title": item.title,
+        "made": on(item.made), "made_at": item.made.isoformat() if item.made else None,
+        "edit_count": len(edits), "last_edited": on(last) if last else None,
+        "summary": f"“{item.title}” was made on {on(item.made)} and {said}.",
+        "events": rows,
+        "label": f"ph:clock-counter-clockwise Read the history of “{_clip(item.title, 40)}”",
+    }

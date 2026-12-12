@@ -294,6 +294,11 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "list_documents": (_D("documents"),),
     #: Many kinds in one list, each with its own opener: no single card kind fits.
     "list_everything": (),
+    "rename_board": (_Where("board", None, "board_id"),), "duplicate_board": (_Where("board", None, "board_id"),),
+    #: A file path and a setting name are not things the app opens as a card.
+    "export_note": (), "set_setting": (),
+    #: A quiz or a deck is said in the reply, one question at a time.
+    "start_quiz": (), "start_flashcards": (),
     "list_boards": (_B("boards"),),
     #: A history is a sentence and a few dated lines.
     "object_history": (),

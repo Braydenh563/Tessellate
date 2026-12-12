@@ -356,22 +356,34 @@ def _documents(result: dict, args: dict) -> Said:
     return lead, _table(["Document", "Length"], rows), _chips(*chips)
 
 
+def _summary_line(r: dict) -> str:
+    if "action" in r or "what" in r:
+        return f"- {r.get('on') or r.get('day') or r.get('at') or ''} {r.get('what') or r.get('action') or ''}".rstrip()
+    return f"- **{r.get('title') or 'Untitled'}** ({r.get('kind') or 'item'}, {r.get('edited') or r.get('made') or ''})"
+
+
 def _summary_said(result: dict, args: dict) -> Said:
     """The tool's own one-line summary, then what it listed (L-chat-381)."""
-    lead = str(result.get("summary") or "").strip()
     rows = result.get("items") or result.get("boards") or result.get("events") or []
-    if not lead:
-        lead = "Nothing matches that." if not rows else f"I found {count_noun(len(rows), 'thing')}."
-    lines = []
-    for r in rows[:12]:
-        if not isinstance(r, dict):
-            continue
-        if "action" in r or "what" in r:
-            lines.append(f"- {r.get('on') or r.get('day') or r.get('at') or ''} {r.get('what') or r.get('action') or ''}".rstrip())
-            continue
-        stamp = r.get("edited") or r.get("made") or ""
-        lines.append(f"- **{r.get('title') or 'Untitled'}** ({r.get('kind') or 'item'}, {stamp})")
-    return lead, "\n".join(lines), ""
+    lead = str(result.get("summary") or "").strip() or ("Nothing matches that." if not rows else f"I found {count_noun(len(rows), 'thing')}.")
+    return lead, "\n".join(_summary_line(r) for r in rows[:12] if isinstance(r, dict)), ""
+
+
+def _did(result: dict, args: dict) -> Said:
+    """A write that says what it did, from its own label (rename_board, duplicate_board, export_note, set_setting)."""
+    said = re.sub(r"^ph:[\w-]+ ", "", str(result.get("label") or "Done")).strip()
+    extra = f"Saved to {result['path']}." if result.get("path") else ""
+    chips = (("Open the board", board_at(result["board_id"])),) if _number(result.get("board_id")) else ()
+    return said + ".", extra, _chips(*chips) if chips else ""
+
+
+def _studying(result: dict, args: dict) -> Said:
+    """A quiz or a deck started: how many, and the first question or card."""
+    rows = result.get("questions") or result.get("cards") or []
+    first = rows[0] if rows else {}
+    quiz = bool(result.get("questions"))
+    lead = f"{'Quiz' if quiz else 'Flashcards'} on {result.get('source') or 'your notes'}: {count_noun(len(rows), 'question' if quiz else 'card')}."
+    return lead, f"**Q:** {first.get('question')}" if first else "", ""
 
 
 def _get_document(result: dict, args: dict) -> Said:
@@ -920,7 +932,7 @@ def _compress(result: dict, args: dict) -> Said:
 
 
 SAYERS: dict[str, Callable[[dict, dict], Said]] = {
-    "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _summary_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
+    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "set_setting": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _summary_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
     "search_notes": _search_notes, "get_note": _get_note, "find_similar_notes": _similar, "related_notes": _related,
     "path_between": _path, "find_contradictions": _contradictions, "summarize_notes": _summary,
     "list_tags": _named_counts("tags", "tag"), "list_categories": _named_counts("categories", "category"),

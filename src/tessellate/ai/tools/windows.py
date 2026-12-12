@@ -82,3 +82,17 @@ def inside(stamps, since, until) -> bool:  # noqa: ANN001
         if (low is None or at >= low) and (high is None or at <= high):
             return True
     return False
+
+
+AUDIO_SUFFIXES = (".mp3", ".wav", ".m4a", ".ogg", ".oga", ".opus", ".flac", ".aac", ".webm")
+
+
+def file_kind(row) -> str:  # noqa: ANN001
+    """`image`, `audio` or `file`: what an upload or an attachment is, by its mime or its name."""
+    mime = (getattr(row, "mime", None) or "").lower()
+    name = (getattr(row, "original_name", None) or getattr(row, "filename", "") or "").lower()
+    if mime.startswith("audio/") or name.endswith(AUDIO_SUFFIXES):
+        return "audio"
+    if mime.startswith("image/") or (not mime and hasattr(row, "original_name")):
+        return "image"
+    return "file"

@@ -28,24 +28,13 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.tools import windows
+import tessellate.ai.tools.windows as windows
+from tessellate.ai.tools.windows import file_kind
 
 from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _keyword_context, _limit_arg
 
-AUDIO_SUFFIXES = (".mp3", ".wav", ".m4a", ".ogg", ".oga", ".opus", ".flac", ".aac", ".webm")
 #: Words that carry no search meaning in a request like "the receipt from the hardware store".
 _FILLER = {"a", "an", "the", "of", "from", "for", "to", "in", "on", "my", "me", "and", "or", "with", "about", "that", "this", "file", "files"}
-
-
-def file_kind(row) -> str:  # noqa: ANN001
-    """`image`, `audio` or `file`: what an upload or an attachment is, by its mime or its name."""
-    mime = (getattr(row, "mime", None) or "").lower()
-    name = (getattr(row, "original_name", None) or getattr(row, "filename", "") or "").lower()
-    if mime.startswith("audio/") or name.endswith(AUDIO_SUFFIXES):
-        return "audio"
-    if mime.startswith("image/") or (not mime and hasattr(row, "original_name")):
-        return "image"
-    return "file"
 
 
 def _words(query: str) -> list[str]:

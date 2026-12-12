@@ -7,14 +7,14 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 
 from __future__ import annotations
 
+import tessellate.ai.tools.tool_groups_notebook as _nb
 from tessellate.ai.tools._common import ONLINE_TOOLS  # noqa: F401  (re-exported: tool_schema)
 from tessellate.core import deps
 from tessellate.ai import personal, toolwords
 from tessellate.ai.provider import set_write_tools
 
-# The tools that change something. Used by the agent's "you claimed you saved
-# it but never called a write tool" safety net, and by the skill list to say
-# which skills act rather than answer, one list, so the two can't disagree.
+# The tools that change something: the agent's "claimed it saved but never called a write tool"
+# safety net and the skill list (which skills act) read this one list, so they can't disagree.
 WRITE_TOOLS = {
     "audit_link_reasons", "restore_link_reasons",
     "check_learned", "edit_chats", "edit_goals",
@@ -58,7 +58,7 @@ WRITE_TOOLS = {
     "merge_categories",
     "delete_category",
     "move_notes",
-}
+} | _nb.WRITE
 set_write_tools(WRITE_TOOLS)
 
 #: **Writes are in one of three classes** (audit 1029 H2; table in
@@ -83,7 +83,7 @@ CHANGE_TOOLS = frozenset({
     "audit_link_reasons",
     #: They rename, tick, move or remove things already there (undoable), so they ask first as an edit does.
     "edit_chats", "edit_goals",
-})
+}) | _nb.CHANGE
 ADD_TOOLS = frozenset({
     "create_note",
     "tag_note",
@@ -104,7 +104,7 @@ ADD_TOOLS = frozenset({
     "add_board_shape",
     "place_library_item",
     "create_category",
-})
+}) | _nb.ADD
 
 
 # --- which tools a turn is offered (roadmap §11a) --------------------------------
@@ -151,20 +151,10 @@ CORE_TOOLS = [
     "save_user_preference",
 ]
 
-# Groups, and the words that ask for them. Generous on purpose: a cue that
-# fires when it needn't costs a few hundred characters, and one that fails to
-# fire costs the user the thing they asked for.
+# Groups, and the words that ask for them. Generous on purpose: a cue that fires when it
+# needn't costs a few hundred characters, one that fails to fire costs the user the thing.
 TOOL_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
-    #: The whole notebook by kind and day (L-chat-381). Offered by cue, not in
-    #: the full list: a lister for every kind would cost every round.
-    (
-        ("list_everything", "list_boards", "object_history", "list_documents", "search_files", "search_whiteboard"),
-        (
-            "everything", "what did i make", "what did i add", "history of", "edit history", "edited",
-            "last changed", "when did i", "boards", "maps", "recordings", "graph view", "graph views",
-            "diagrams", "code files", "images", "audio", "between", "from the",
-        ),
-    ),
+    *_nb.GROUPS,
     #: The app's own guide, for a question about Tessellate rather than the
     #: notes (2026-10-10 triage, decision 4: it found the right help entry for
     #: eight of ten sample questions). A group, not a core tool: most turns
