@@ -25,7 +25,9 @@ def test_the_notes_card_uses_the_library_cards_tokens():
 
 
 def test_the_library_rows_view_moved_with_its_bundle():
+    """The rows view lives in the Library's bundle. L-world-class-958 dropped the grid's CSS columns, so the
+    rule no longer unsets them; it is found by its first line, the flex stack."""
     lazy = (CSS / "library-lazy.css").read_text()
-    assert re.search(r"\.library-grid\.library-list \{\s*columns: unset;", lazy)
+    assert re.search(r"\.library-grid\.library-list \{\s*display: flex;", lazy)
     assert ".library-list .library-card {" in lazy
     assert ".library-grid.library-list {" not in (CSS / "00-tokens-shell.css").read_text()

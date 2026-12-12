@@ -150,6 +150,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: select all works out the selection's boxes once per change instead of once per caller, so Ctrl+A on 300 cards takes about half as long (L-general-493).
 - Boards: moving a selection saves where each item sits without sending its contents again, so a 300-card nudge uploads 32 KB instead of 571 KB (L-general-492).
 - Boards: an open board's items arrive without their unset fields, so a 300-card board loads 54 KB instead of 578 KB (L-general-491).
+- Library: a one-column deal (Activity, a narrow window) is one column read top to bottom; the CSS-columns fallback under the dealt columns is gone, and the gallery lint covers the Library's grids (L-world-class-958).
 - The Recordings list measures every waveform in one pass and then paints them, so a redraw lays out once, not once per row (L-world-class-946).
 - Tour steps are announced to screen readers, dense chart marks are 44 px targets under a coarse pointer and settings text links are 24 px tall (L-world-class-936).
 - The Statistics page's Ask box answers what the Ask tab does ("how many notes did I write on Tuesday", "what did I do last week") through one shared answerer, and its miss line names what it counts (L-world-class-937).
