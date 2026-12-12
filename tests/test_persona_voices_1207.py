@@ -129,6 +129,25 @@ def test_a_name_with_no_meaning_gets_a_stable_voice_of_its_own():
         assert _names(name, NEUTRAL)[1] in ("warm", "playful"), name
 
 
+#: The words of a prompt that say what a persona is for, not how it sounds (L-world-class-933).
+GENERIC = ["You are {n}, a helpful assistant.", "You are {n}. Help me with my notes.", "You are {n}, a useful assistant. Thanks."]
+
+
+@pytest.mark.parametrize("template", GENERIC)
+def test_a_generic_prompt_keeps_each_made_up_name_its_own_voice(template):
+    #: "helpful" is not a tone: VADER read it glad, and 50 made-up personas shared 5 voices (the review, 2026-12-12).
+    voices = {name: _names(name, template.format(n=name)) for name in MEANINGLESS}
+    for name, names in voices.items():
+        assert names and names[0] in pv.ROLES and names[0] not in ("coach", "analyst"), (name, names)
+    assert len(set(voices.values())) >= 10, voices
+
+
+def test_a_prompt_that_states_a_tone_still_leans_on_it():
+    assert pv.lean_tone("You are Zyx, a helpful assistant who adores and celebrates every visitor.") == ("warm",)
+    assert pv.lean_tone("You are Zyx, a helpful assistant who despises everyone.") == ("stern",)
+    assert pv.lean_tone("You are Zyx, a helpful assistant. Please help me, thanks.") == ()
+
+
 def test_every_voice_has_a_deep_pool():
     for name in pv.ROLES:
         assert len(pv.own("open", name)) >= 20 and len(pv.own("close", name)) >= 20, name

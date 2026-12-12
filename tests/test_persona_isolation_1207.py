@@ -84,6 +84,64 @@ def test_a_form_is_not_a_persona(ask: str) -> None:
     assert ps.for_request(ask, "Pirate", _Config()) == (None, "")
 
 
+#: From the review of 2026-12-12 (L-world-class-934): asks that read as edits
+#: but write nothing, and edits the verb list missed.
+NOT_EDITS = [
+    "summarise my week", "summarize the meeting notes from Tuesday", "Fix my mood, tell me a joke", "tag, you're it",
+    "title of the book Ana recommended", "translate 'hello' to French", "simplify: what's 3/6", "improve my running time ideas",
+    "Make it rain jokes", "tidy up my desk reminder for Friday", "edit history of my bread note",
+    "correct me if I'm wrong, did Sam call", "shorten the meeting with Sara?",
+]
+MORE_EDITS = [
+    "could you make my bread note shorter", "polish my cover letter note", "I need you to clean up the Rome note",
+    "please rewrite the intro", "put this in my journal note: walked 5 km", "can you reword that",
+    "the intro is clunky, rewrite it", "rewrite it", "tidy my notes", "give it a better title",
+    "could you make this sound better", "spruce up my bio note", "reword my bio note in a friendlier way",
+    "change the title to Bread",
+]
+
+
+@pytest.mark.parametrize("ask", NOT_EDITS)
+def test_an_ask_that_writes_nothing_keeps_the_persona(ask: str) -> None:
+    assert not ps.is_edit(ask)
+
+
+@pytest.mark.parametrize("ask", MORE_EDITS)
+def test_an_edit_in_other_words_is_still_an_edit(ask: str) -> None:
+    assert ps.is_edit(ask)
+
+
+@pytest.mark.parametrize(
+    ("ask", "who", "role"),
+    [
+        ("rewrite this as if you were a pirate", "a pirate", "pirate"),
+        ("rewrite this, pirate style", "a pirate", "pirate"),
+        ("pirate-ify this note", "a pirate", "pirate"),
+        ("rewrite this in pirate speak", "a pirate", "pirate"),
+        ("rewrite this as Yoda would say it", "Yoda", None),
+        ("rewrite this as a professional", "a professional", None),
+        ("rewrite this as a kid would", "a kid", None),
+    ],
+)
+def test_a_named_role_is_parsed_cleanly(ask: str, who: str, role: str | None) -> None:
+    #: No saved persona, so the role is read from the words, not matched to the saved Pirate.
+    asked = ps.named(ask, _Config(active_persona="Atlas", personas=[]))
+    assert asked is not None and asked.prompt == f"You are {who}. Speak as {who} would.", asked
+    assert role is None or role in gv.voice_of(asked.prompt, asked.name).names
+
+
+@pytest.mark.parametrize(
+    "ask",
+    [
+        "rewrite this as a pirate map", "rewrite this as a wizard spell", "rewrite this as a mermaid diagram",
+        "rewrite this as a flowchart", "rewrite this as a doctor's note", "rewrite this as a timeline",
+        "rewrite this as a haiku", "rewrite this as a story for kids", "rewrite this as well", "tidy it like before",
+    ],
+)
+def test_an_output_form_after_the_name_is_not_a_persona(ask: str) -> None:
+    assert ps.named(ask, _Config(active_persona="Atlas")) is None
+
+
 def test_personas_off_names_none() -> None:
     assert ps.for_request("rewrite this as the pirate", "Pirate", _Config(personas_off=True)) == (None, "")
 
