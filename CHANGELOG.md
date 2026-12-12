@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- A p5.js sketch no longer logs two permissions policy errors per run
 - console.log of an object that holds itself prints [Circular] instead of nesting to the depth limit
 - Saving a snippet under a name the language already has asks Replace it or Keep both
 - Rename (F2) skips members after a dot and refuses reserved words; a prompt can check its value in place, so the run time limit dialog stays open with the message on the field

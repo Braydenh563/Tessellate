@@ -40,3 +40,9 @@ def test_console_marks_a_cycle_instead_of_nesting_to_the_depth_limit():
     """L-documents-220: the printer lives in a JS string in the sandbox page; Chromium printed `{"n":1,"self":[Circular]}`."""
     page = (Path(__file__).resolve().parents[1] / "src/tessellate/api/run_sandbox_assets/sandbox_page.html").read_text()
     assert "return '[Circular]'" in page and "P.indexOf(v)>-1" in page
+
+
+def test_a_p5_sketch_does_not_listen_for_sensors_it_may_not_have():
+    """L-documents-228: Chromium logged 2 errors per run before, 0 after."""
+    page = (Path(__file__).resolve().parents[1] / "src/tessellate/api/run_sandbox_assets/sandbox_page.html").read_text()
+    assert "window.DeviceOrientationEvent=window.DeviceMotionEvent=undefined" in page
