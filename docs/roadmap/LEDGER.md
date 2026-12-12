@@ -34,7 +34,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-401** `chat` open, M: Mirror saved graph views to the server so the agent can list them. From L-chat-381. Evidence: list_everything kind graph_view is empty server-side; saved graph views live in the browser only
 - [ ] **L-chat-402** `chat` open, S: Add a recording to the anything eval fixture and its agent rows. From L-chat-381. Evidence: tests/_anything_eval.py fixture holds no recording; list_everything reads Recording rows
 - [ ] **L-chat-405** `chat` open, S: Fold space names through the speller once a tool takes one. From L-chat-381. Evidence: names.py folds tag, category, board and note names; no tool takes a space name
-- [ ] **L-chat-407** `chat` open, S: Review my flashcards: reopen the saved deck or run it, one answer in the eval and the composer. From L-chat-395 residue. Evidence: st08 review my flashcards: the composer offers a Confirm card to reopen the saved deck (right), but the eval wants a deck run; settle which the eval should expect, then fix the one that is wrong
+- [ ] **L-chat-421** `chat` open, S: Review my flashcards: reopen the saved deck or run it, one answer in the eval and the composer. From L-chat-395 residue. Evidence: st08 review my flashcards: the composer offers a Confirm card to reopen the saved deck (right), but the eval wants a deck run; settle which the eval should expect, then fix the one that is wrong
 
 ## whiteboard
 
