@@ -1346,18 +1346,22 @@
     }
   }
 
-  function buildFollowupStrip(bubble, picks) {
+  //: The "Next:" strip: Chat's next questions, and the popup agent's and the documents assistant's one-tap choice
+  //: ("Just this chat", "Always": `api/chat_held.py`), one recipe (`Kit.followupStrip`). `Kit.askPicks` reads that choice off an offer.
+  function followupStrip(picks, send) {
     const strip = document.createElement("div");
     strip.className = "chat-followups";
     const label = document.createElement("span");
     label.className = "muted";
     label.textContent = "Next:";
     strip.appendChild(label);
-    for (const pick of picks) {
-      // chip()'s second argument is a class, not a tooltip, passing prose there
-      // would put a sentence into `className`.
-      strip.appendChild(chip(pick, "", () => sendChatMessage(pick, { followupOf: followupParent(bubble) })));
-    }
+    //: chip()'s second argument is a class, not a tooltip: prose there would be written into `className`.
+    for (const pick of picks) strip.appendChild(chip(pick, "", () => send(pick, strip)));
+    return strip;
+  }
+
+  function buildFollowupStrip(bubble, picks) {
+    const strip = followupStrip(picks, (pick) => sendChatMessage(pick, { followupOf: followupParent(bubble) }));
     bubble.appendChild(strip);
     chatScrollToEnd();
   }
@@ -1572,6 +1576,7 @@
   };
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.
   lazyScript("/js/answer-foot.js");
-  Object.assign(Kit, { MATCH_REASON_LABEL, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
+  Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
+  Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });
 })();

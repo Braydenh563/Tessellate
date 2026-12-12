@@ -106,6 +106,16 @@ def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     _check_refs(session, body)
     _apply_scope(session, body)
     _apply_open(session, body)
+    #: Held directives ("talk like a pirate" until stopped, `api/chat_held.py`): the stream's hook, in one piece (L-chat-407).
+    said = chat_held.once(
+        body, session,
+        lambda: _held_turn(body, session).model_dump(),
+        lambda text: ChatResponse(ai_response=text, raw_results=[], search_mode="command", ollama_running=False).model_dump(),
+    )
+    return ChatResponse(**said)
+
+
+def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
     if _composes_offline(body):
         return _composed_chat(body, session)
     prepared = _prepare(

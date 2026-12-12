@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 21 | 0 | 0 | 0 | 21 |
+| chat | 0 | 19 | 0 | 0 | 0 | 19 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 1 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 6 | 0 | 0 | 0 | 6 |
-| all | 0 | 32 | 1 | 0 | 0 | 33 |
+| all | 0 | 30 | 1 | 0 | 0 | 31 |
 
 ## graph
 
@@ -39,9 +39,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-404** `chat` open, S: export_note could push a browser download as well as saving to the exports folder. From L-chat-381. Evidence: notebook_actions._export_note writes to the exports folder, no browser download
 - [ ] **L-chat-405** `chat` open, S: Fold space names through the speller once a tool takes one. From L-chat-381. Evidence: names.py folds tag, category, board and note names; no tool takes a space name
 - [ ] **L-chat-406** `chat` open, S: start_quiz and start_flashcards could draft questions from prose notes. From L-chat-381. Evidence: notebook_actions._study refuses notes with no definitions or lists (Harbor launch plan)
-- [ ] **L-chat-407** `chat` open, S: Held directives: the non-streaming /chat route (_composed_chat) is not hooked; only /chat/stream holds. From INBOX-2026-12-07-held-context. Evidence: chat_service.stream_lines hooked; blocking_turn and _composed_chat are not, and no client surface posts to /chat (API and scripts only)
-- [ ] **L-chat-408** `chat` open, S: Held directives: the popup agent and the documents assistant show the Just this chat or Always choice as text, without one-tap chips. From INBOX-2026-12-07-held-context. Evidence: palette.js and documents-codekit.js do not render the asks offer
-- [ ] **L-chat-409** `chat` open, S: Held directives: a real-model check of the prompt line (pirate, 24 hour time, British spelling) is unverified; tests use the fake transport. From INBOX-2026-12-07-held-context. Evidence: tests/test_chat_directives.py uses fake_ollama
+- [ ] **L-chat-409** `chat` open, S: Held directives: a real-model check of the prompt line (pirate, 24 hour time, British spelling) is unverified; tests use the fake transport. From INBOX-2026-12-07-held-context. Evidence: tests/test_chat_directives.py uses fake_ollama. Eval cases added (tests/test_held_directive_evals.py, skipped without a model); the GGUF is fetched into /tmp/memorymap-llama but `scratchpad/llama-dev.sh serve` stops at "No llama-server found, so there is nothing to run a model with" (the script never downloads a binary), so no number yet
 - [ ] **L-chat-414** `chat` open, L: Composer draws kanban, xychart, quadrant and sequence diagrams. From owner 2026-12-07 library utilisation. Evidence: composer_mermaid.py:70-78 asks for 8 shapes (flowchart, timeline, mindmap, gantt, pie, er, class, state); Mermaid 12.2.0 bundled also draws kanban, xychart, quadrantChart, sequenceDiagram, sankey, journey. Kanban from a note's checklist (done, to do), xychart from numbers in a money or habit note, quadrant for a priority matrix, sequence from a dialogue note
 
 ## whiteboard

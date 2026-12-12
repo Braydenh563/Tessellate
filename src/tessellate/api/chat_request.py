@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
 from tessellate.ai import captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, librarian, memory, persona_scope, presets, questions, skills, study_say, tools, vocative
-from tessellate.api import bounds
+from tessellate.api import bounds, chat_held
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
@@ -761,7 +761,7 @@ def _resolve_skill(body: ChatRequest) -> dict | None:
     }
 
 
-class ChatResponse(BaseModel):
+class ChatResponse(chat_held.HeldReply):
     ai_response: str
     # A thinking model's reasoning, when it produced any.
     ai_thinking: str | None = None
