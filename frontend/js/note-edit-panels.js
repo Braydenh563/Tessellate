@@ -260,7 +260,7 @@
     titleInput.dataset.holdsNotebook = "";
     const textarea = document.createElement("textarea");
     textarea.dataset.holdsNotebook = "";
-    textarea.rows = 3;
+    textarea.rows = 3; textarea.dir = "auto"; // dir: L-general-479
     textarea.setAttribute("aria-label", "Note text"); // its editor takes this name (noteSurfaceName)
     textarea.value = draft ? draft.content : parts.body;
     textarea.addEventListener("input", () => { noteFormDirty = true; });

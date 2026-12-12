@@ -139,11 +139,11 @@ async function openEntryHistory(entry) {
       // back: offering "restore" on the state the note is already in reads as
       // a broken button rather than a safe one.
       if (item.content !== entry.content) {
-        row.appendChild(
-          smallButton("ph:arrow-u-up-left Put this back", "Restore this version", () =>
-            restoreTo(`/entries/${entry.id}/restore/${item.id}`, "Earlier version restored.")
-          )
+        const putBack = smallButton("ph:arrow-u-up-left Put this back", "Restore this version", () =>
+          restoreTo(`/entries/${entry.id}/restore/${item.id}`, "Earlier version restored.")
         );
+        putBack.setAttribute("aria-label", `Put back version ${item.id}, from ${whenText(item.created_at)}`); // L-general-489: one name per row
+        row.appendChild(putBack);
         //: Then and now (WORLD_CLASS_PLAN I5, row 23): what this note
         //: claimed at the end of that day against what it claims today.
         row.appendChild(
@@ -252,7 +252,7 @@ async function openEntryHistory(entry) {
     const restore = smallButton("ph:arrow-u-up-left Put this back", "Restore this version", () =>
       restoreTo(`/entries/${entry.id}/history/${revision.id}/restore`, "Earlier version restored.")
     );
-    item.append(head, body, restore);
+    restore.setAttribute("aria-label", `Put back snapshot ${revision.id}, from before ${whenText(revision.created_at)}`); item.append(head, body, restore); // L-general-489
     list.appendChild(item);
   }
 }

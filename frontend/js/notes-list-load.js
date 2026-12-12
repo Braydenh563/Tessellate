@@ -517,8 +517,18 @@ const CARD_COUNT_SOURCES = [
   },
 ];
 
+//: One ask per burst (L-general-488): rows revealed a few at a time each called
+//: this, so a page went out as a run of one-id requests. The walk now waits for
+//: the end of the current task and reads every row on screen by then.
 function ensureCardCounts(list, generation) {
-  for (const source of CARD_COUNT_SOURCES) ensureOneCardCount(list, generation, source);
+  const waiting = ensureCardCounts.waiting || (ensureCardCounts.waiting = new Map());
+  const had = waiting.has(list);
+  waiting.set(list, generation);
+  if (!had) queueMicrotask(() => {
+    const latest = waiting.get(list);
+    waiting.delete(list);
+    for (const source of CARD_COUNT_SOURCES) ensureOneCardCount(list, latest, source);
+  });
 }
 
 function ensureOneCardCount(list, generation, source) {

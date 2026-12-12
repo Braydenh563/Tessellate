@@ -81,3 +81,18 @@ def test_deleting_a_tag_leaves_the_inline_words_and_the_tag_does_not_return(clie
     assert "#inlinetag" in kept["content"] and kept["tags"] == []
     edited = client.put(f"/entries/{note['id']}", json={"content": kept["content"] + " more"}).json()
     assert edited["tags"] == []
+
+
+def test_a_filter_alone_lists_every_match_past_the_candidate_depth(client):
+    """L-general-462: `space:` / `is:` with no word stopped at 200 hits."""
+    for n in range(230):
+        client.post("/entries", json={"content": f"plain note number {n}"})
+    page = 1
+    seen = 0
+    while page <= 6:
+        got = client.get("/search", params={"q": "kind:note", "limit": 50, "page": page}).json()
+        seen += len(got["hits"])
+        if not got.get("more"):
+            break
+        page += 1
+    assert seen >= 230

@@ -780,7 +780,7 @@ HELP_TOPICS: list[dict] = [
             "for notes Chat does it from a sentence, such as archive the old trip notes "
             "(the card counts them first; Undo brings them back); "
             "everything archived is still reachable from the Library's "
-            "Archived filter, where Unarchive brings it straight back."
+            "Archived filter (also in the Notes ... menu), where Unarchive brings it straight back."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },

@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Notes audit, screen side: an empty search names the private notes it skipped, Archived notes and the bin open from the Notes menu, Arabic and Hebrew notes read right to left, footnote marks and task boxes read cleanly in previews, a kept capture draft is cued on the bar, count chips load once per frame, history restore buttons have their own names, and a filter alone lists every match past 200 (L-general-473, 474, 479, 485 to 489, 462).
 - Notes audit, server side: `#word` in the search box is the tag the Notes filter reads (L-general-480); a note titled the same as another is not listed as mentioning it (481); opening a private note writes one History row an hour, not one per open (482); a History detail is capped at 500 characters (483); Uncategorised cannot be renamed through the API (484); deleting a tag leaves the note's inline `#tag` words alone and the tag does not return (490).
 - MCP: reminders in a private space are left out of an outside client's reminder lists (L-general-524).
 - MCP: an outside client asking for a private note is told there is no such note, not that it is private (L-general-458).

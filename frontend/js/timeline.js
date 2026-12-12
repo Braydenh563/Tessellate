@@ -1541,6 +1541,7 @@ function timelineRowElement(row, density) {
   main.className = "timeline-row-main";
   const title = document.createElement("span");
   title.className = "timeline-row-title";
+  title.dir = "auto"; // L-general-479
   //: Through the app's preview cleaner, as every other list does: a title or
   //: snippet that holds a wiki link showed its raw `[[...]]` here (and a
   //: heading its `#`), the one list in the app that printed markup.
@@ -1553,6 +1554,7 @@ function timelineRowElement(row, density) {
   if (density === "full" && row.snippet) {
     const snippet = document.createElement("span");
     snippet.className = "timeline-row-snippet";
+    snippet.dir = "auto";
     snippet.textContent = notePreviewText(row.snippet);
     //: Cut with an ellipsis like the title beside it, so it carries the same
     //: tooltip (audit 2026-10-05, FE-19: 250 snippets truncated with none).
