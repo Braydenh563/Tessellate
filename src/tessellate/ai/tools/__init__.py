@@ -2,8 +2,7 @@
 notebook, offered to Ollama's native tool-calling API.
 
 Rules of the registry:
-- every tool wraps the existing manager layer / models, no new data
-  logic lives here, so the AI can't do anything the UI can't;
+- every tool wraps the existing manager layer / models, no new data logic lives here, so the AI can't do anything the UI can't;
 - destructive tools never run inside the agent loop: the UI shows the
   user a confirm button, which calls POST /chat/tools/execute;
 - everything is audit-logged (the wrapped functions do that) and
@@ -24,7 +23,7 @@ imports them all and re-exports every name that anything else reads, so
 9. `tool_handoff`: a skill run checked against the registry, the hand-offs.
 10. `tool_focus`: the confirm gate and which tools a turn is offered.
 11. `tool_schema`: the schemas the model is shown, compacting, ranking, the budget.
-12. `tool_run`: confirm labels, argument checks, `execute_tool`.
+12. `tool_run`: argument checks, `execute_tool` (confirm labels are `tool_confirm`'s).
 """
 
 from __future__ import annotations

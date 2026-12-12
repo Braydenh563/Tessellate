@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9685, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13967, test files 4115, tests 28895, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9686, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13967, test files 4117, tests 28904, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9685)
+## Frontend functions (9686)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1721,12 +1721,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paletteCommands` | frontend/js/app-features.js:357 |
 | `paletteFilterRows` | frontend/js/app-features.js:327 |
 | `paletteKeys` | frontend/js/app-features.js:16 |
-| `paletteRowParts` | frontend/js/app-features.js:716 |
+| `paletteRowParts` | frontend/js/app-features.js:715 |
 | `popupToolMaths` | frontend/js/app-features.js:291 |
-| `quickAccessCurrent` | frontend/js/app-features.js:684 |
-| `quickAccessItems` | frontend/js/app-features.js:675 |
-| `quickCatalogue` | frontend/js/app-features.js:653 |
-| `renderQuickLinks` | frontend/js/app-features.js:689 |
+| `quickAccessCurrent` | frontend/js/app-features.js:683 |
+| `quickAccessItems` | frontend/js/app-features.js:674 |
+| `quickCatalogue` | frontend/js/app-features.js:652 |
+| `renderQuickLinks` | frontend/js/app-features.js:688 |
 | `renderToolShortcutList` | frontend/js/app-features.js:307 |
 
 ### frontend/js/app-import.js (6)
@@ -4270,19 +4270,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCodeLintSource` | frontend/js/documents-code-check.js:279 |
-| `docCodeSnippetOptions` | frontend/js/documents-code-check.js:545 |
+| `docCodeSnippetOptions` | frontend/js/documents-code-check.js:553 |
 | `docDiagnosticRange` | frontend/js/documents-code-check.js:21 |
 | `docHtmlDiagnostics` | frontend/js/documents-code-check.js:209 |
-| `docJsMemberSource` | frontend/js/documents-code-check.js:718 |
-| `docJsObjectKeys` | frontend/js/documents-code-check.js:713 |
+| `docJsMemberSource` | frontend/js/documents-code-check.js:726 |
+| `docJsObjectKeys` | frontend/js/documents-code-check.js:721 |
 | `docJsonDiagnostics` | frontend/js/documents-code-check.js:160 |
 | `docJsonErrorAt` | frontend/js/documents-code-check.js:42 |
-| `docNativeSnippets` | frontend/js/documents-code-check.js:601 |
-| `docP5Source` | frontend/js/documents-code-check.js:585 |
-| `docPyImports` | frontend/js/documents-code-check.js:640 |
-| `docPyStdlibRows` | frontend/js/documents-code-check.js:658 |
-| `docPyStdlibSource` | frontend/js/documents-code-check.js:666 |
-| `docPyStdlibTable` | frontend/js/documents-code-check.js:626 |
+| `docNativeSnippets` | frontend/js/documents-code-check.js:609 |
+| `docP5Source` | frontend/js/documents-code-check.js:593 |
+| `docPyImports` | frontend/js/documents-code-check.js:648 |
+| `docPyStdlibRows` | frontend/js/documents-code-check.js:666 |
+| `docPyStdlibSource` | frontend/js/documents-code-check.js:674 |
+| `docPyStdlibTable` | frontend/js/documents-code-check.js:634 |
 | `docRemoteDiagnostics` | frontend/js/documents-code-check.js:239 |
 | `docTreeDiagnostics` | frontend/js/documents-code-check.js:183 |
 
@@ -4314,33 +4314,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docXmlTextAt` | frontend/js/documents-code-css.js:717 |
 | `docXmlUnclosed` | frontend/js/documents-code-css.js:366 |
 
-### frontend/js/documents-code-debug.js (15)
+### frontend/js/documents-code-debug.js (12)
 
 | Name | File:line |
 |---|---|
 | `docDebugBreakMenu` | frontend/js/documents-code-debug.js:133 |
-| `docDebugEmpty` | frontend/js/documents-code-debug.js:280 |
+| `docDebugEmpty` | frontend/js/documents-code-debug.js:295 |
 | `docDebugExtension` | frontend/js/documents-code-debug.js:7 |
 | `docDebugHere` | frontend/js/documents-code-debug.js:159 |
-| `docDebugLineButton` | frontend/js/documents-code-debug.js:288 |
-| `docDebugRemoveButton` | frontend/js/documents-code-debug.js:301 |
-| `docDebugRender` | frontend/js/documents-code-debug.js:317 |
+| `docDebugLineButton` | frontend/js/documents-code-debug.js:303 |
+| `docDebugRemoveButton` | frontend/js/documents-code-debug.js:316 |
+| `docDebugRender` | frontend/js/documents-code-debug.js:332 |
 | `docDebugToggleAt` | frontend/js/documents-code-debug.js:110 |
 | `docDebugToggleHere` | frontend/js/documents-code-debug.js:126 |
-| `docDebugValueRow` | frontend/js/documents-code-debug.js:253 |
+| `docDebugValueRow` | frontend/js/documents-code-debug.js:268 |
 | `docDebugView` | frontend/js/documents-code-debug.js:172 |
-| `docPanelChord` | frontend/js/documents-code-debug.js:773 |
-| `docPanelToggle` | frontend/js/documents-code-debug.js:757 |
-| `docRunPanel` | frontend/js/documents-code-debug.js:475 |
-| `docRunShowTab` | frontend/js/documents-code-debug.js:737 |
+| `docRunPanel` | frontend/js/documents-code-debug.js:472 |
 
-### frontend/js/documents-code-emmet.js (25)
+### frontend/js/documents-code-emmet.js (26)
 
 | Name | File:line |
 |---|---|
-| `docBracketColours` | frontend/js/documents-code-emmet.js:727 |
-| `docBracketDepths` | frontend/js/documents-code-emmet.js:695 |
-| `docBracketScan` | frontend/js/documents-code-emmet.js:716 |
+| `docBracketColours` | frontend/js/documents-code-emmet.js:747 |
+| `docBracketCut` | frontend/js/documents-code-emmet.js:734 |
+| `docBracketDepths` | frontend/js/documents-code-emmet.js:697 |
+| `docBracketScan` | frontend/js/documents-code-emmet.js:720 |
 | `docColorAt` | frontend/js/documents-code-emmet.js:359 |
 | `docColorSwatches` | frontend/js/documents-code-emmet.js:397 |
 | `docCompleteEnter` | frontend/js/documents-code-emmet.js:201 |
@@ -4389,117 +4387,120 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `py` | frontend/js/documents-code-lint.js:125 |
 | `ruffReady` | frontend/js/documents-code-lint.js:104 |
 
-### frontend/js/documents-code-run.js (40)
+### frontend/js/documents-code-run.js (43)
 
 | Name | File:line |
 |---|---|
-| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:750 |
-| `docCodeCompletionData` | frontend/js/documents-code-run.js:706 |
-| `docCodeCompletionSource` | frontend/js/documents-code-run.js:673 |
-| `docCodeTools` | frontend/js/documents-code-run.js:717 |
-| `docConsoleEval` | frontend/js/documents-code-run.js:49 |
-| `docConsoleKey` | frontend/js/documents-code-run.js:139 |
-| `docConsoleLang` | frontend/js/documents-code-run.js:41 |
-| `docConsoleMessage` | frontend/js/documents-code-run.js:109 |
-| `docConsoleOvertime` | frontend/js/documents-code-run.js:94 |
-| `docCsvTableHtml` | frontend/js/documents-code-run.js:610 |
-| `docNamesIn` | frontend/js/documents-code-run.js:660 |
-| `docProblemsRender` | frontend/js/documents-code-run.js:17 |
-| `docRunAfterSave` | frontend/js/documents-code-run.js:195 |
-| `docRunArmTimeout` | frontend/js/documents-code-run.js:554 |
-| `docRunAsk` | frontend/js/documents-code-run.js:465 |
-| `docRunClear` | frontend/js/documents-code-run.js:282 |
-| `docRunClearTab` | frontend/js/documents-code-run.js:6 |
-| `docRunClose` | frontend/js/documents-code-run.js:526 |
-| `docRunExtension` | frontend/js/documents-code-run.js:202 |
-| `docRunJobArm` | frontend/js/documents-code-run.js:244 |
-| `docRunJobCall` | frontend/js/documents-code-run.js:237 |
-| `docRunJobEnd` | frontend/js/documents-code-run.js:272 |
-| `docRunLiveOn` | frontend/js/documents-code-run.js:173 |
-| `docRunLiveSchedule` | frontend/js/documents-code-run.js:186 |
-| `docRunPythonMissing` | frontend/js/documents-code-run.js:536 |
-| `docRunRow` | frontend/js/documents-code-run.js:291 |
-| `docRunSend` | frontend/js/documents-code-run.js:506 |
-| `docRunSetLive` | frontend/js/documents-code-run.js:177 |
-| `docRunSetStatus` | frontend/js/documents-code-run.js:222 |
-| `docRunShowStdin` | frontend/js/documents-code-run.js:163 |
-| `docRunShowTestMarks` | frontend/js/documents-code-run.js:451 |
-| `docRunStop` | frontend/js/documents-code-run.js:515 |
-| `docRunTable` | frontend/js/documents-code-run.js:348 |
-| `docRunTestDiagnostics` | frontend/js/documents-code-run.js:417 |
-| `docRunTestRow` | frontend/js/documents-code-run.js:386 |
-| `docRunTestsDone` | frontend/js/documents-code-run.js:430 |
-| `docSqlCsvRows` | frontend/js/documents-code-run.js:582 |
-| `docSqlCsvTable` | frontend/js/documents-code-run.js:623 |
-| `docSqlCsvTables` | frontend/js/documents-code-run.js:644 |
-| `docSqlTableName` | frontend/js/documents-code-run.js:574 |
+| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:796 |
+| `docCodeCompletionData` | frontend/js/documents-code-run.js:752 |
+| `docCodeCompletionSource` | frontend/js/documents-code-run.js:719 |
+| `docCodeTools` | frontend/js/documents-code-run.js:763 |
+| `docConsoleEval` | frontend/js/documents-code-run.js:95 |
+| `docConsoleKey` | frontend/js/documents-code-run.js:185 |
+| `docConsoleLang` | frontend/js/documents-code-run.js:87 |
+| `docConsoleMessage` | frontend/js/documents-code-run.js:155 |
+| `docConsoleOvertime` | frontend/js/documents-code-run.js:140 |
+| `docCsvTableHtml` | frontend/js/documents-code-run.js:656 |
+| `docNamesIn` | frontend/js/documents-code-run.js:706 |
+| `docPanelChord` | frontend/js/documents-code-run.js:42 |
+| `docPanelToggle` | frontend/js/documents-code-run.js:26 |
+| `docProblemsRender` | frontend/js/documents-code-run.js:63 |
+| `docRunAfterSave` | frontend/js/documents-code-run.js:241 |
+| `docRunArmTimeout` | frontend/js/documents-code-run.js:600 |
+| `docRunAsk` | frontend/js/documents-code-run.js:511 |
+| `docRunClear` | frontend/js/documents-code-run.js:328 |
+| `docRunClearTab` | frontend/js/documents-code-run.js:52 |
+| `docRunClose` | frontend/js/documents-code-run.js:572 |
+| `docRunExtension` | frontend/js/documents-code-run.js:248 |
+| `docRunJobArm` | frontend/js/documents-code-run.js:290 |
+| `docRunJobCall` | frontend/js/documents-code-run.js:283 |
+| `docRunJobEnd` | frontend/js/documents-code-run.js:318 |
+| `docRunLiveOn` | frontend/js/documents-code-run.js:219 |
+| `docRunLiveSchedule` | frontend/js/documents-code-run.js:232 |
+| `docRunPythonMissing` | frontend/js/documents-code-run.js:582 |
+| `docRunRow` | frontend/js/documents-code-run.js:337 |
+| `docRunSend` | frontend/js/documents-code-run.js:552 |
+| `docRunSetLive` | frontend/js/documents-code-run.js:223 |
+| `docRunSetStatus` | frontend/js/documents-code-run.js:268 |
+| `docRunShowStdin` | frontend/js/documents-code-run.js:209 |
+| `docRunShowTab` | frontend/js/documents-code-run.js:6 |
+| `docRunShowTestMarks` | frontend/js/documents-code-run.js:497 |
+| `docRunStop` | frontend/js/documents-code-run.js:561 |
+| `docRunTable` | frontend/js/documents-code-run.js:394 |
+| `docRunTestDiagnostics` | frontend/js/documents-code-run.js:463 |
+| `docRunTestRow` | frontend/js/documents-code-run.js:432 |
+| `docRunTestsDone` | frontend/js/documents-code-run.js:476 |
+| `docSqlCsvRows` | frontend/js/documents-code-run.js:628 |
+| `docSqlCsvTable` | frontend/js/documents-code-run.js:669 |
+| `docSqlCsvTables` | frontend/js/documents-code-run.js:690 |
+| `docSqlTableName` | frontend/js/documents-code-run.js:620 |
 
 ### frontend/js/documents-code-tools.js (30)
 
 | Name | File:line |
 |---|---|
 | `docCodeSymbols` | frontend/js/documents-code-tools.js:8 |
-| `docDebugAct` | frontend/js/documents-code-tools.js:599 |
-| `docDebugBegin` | frontend/js/documents-code-tools.js:569 |
-| `docDebugBreaks` | frontend/js/documents-code-tools.js:637 |
-| `docDebugEnded` | frontend/js/documents-code-tools.js:587 |
-| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:672 |
-| `docDebugKey` | frontend/js/documents-code-tools.js:627 |
-| `docDebugOn` | frontend/js/documents-code-tools.js:536 |
-| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:661 |
-| `docDebugStopped` | frontend/js/documents-code-tools.js:556 |
-| `docDefinitionsOf` | frontend/js/documents-code-tools.js:243 |
-| `docFindInDocuments` | frontend/js/documents-code-tools.js:334 |
-| `docGoToDefinition` | frontend/js/documents-code-tools.js:287 |
+| `docDebugAct` | frontend/js/documents-code-tools.js:639 |
+| `docDebugBegin` | frontend/js/documents-code-tools.js:609 |
+| `docDebugBreaks` | frontend/js/documents-code-tools.js:677 |
+| `docDebugEnded` | frontend/js/documents-code-tools.js:627 |
+| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:712 |
+| `docDebugKey` | frontend/js/documents-code-tools.js:667 |
+| `docDebugOn` | frontend/js/documents-code-tools.js:576 |
+| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:701 |
+| `docDebugStopped` | frontend/js/documents-code-tools.js:596 |
+| `docDefinitionsOf` | frontend/js/documents-code-tools.js:283 |
+| `docFindInDocuments` | frontend/js/documents-code-tools.js:374 |
+| `docGoToDefinition` | frontend/js/documents-code-tools.js:327 |
 | `docMeasureNextFrame` | frontend/js/documents-code-tools.js:98 |
-| `docPickDefinition` | frontend/js/documents-code-tools.js:276 |
-| `docPyHost` | frontend/js/documents-code-tools.js:437 |
-| `docPyWarm` | frontend/js/documents-code-tools.js:457 |
-| `docPythonDefines` | frontend/js/documents-code-tools.js:232 |
-| `docReferencesOf` | frontend/js/documents-code-tools.js:207 |
-| `docRenameSymbol` | frontend/js/documents-code-tools.js:693 |
-| `docRunOpenPythonExtra` | frontend/js/documents-code-tools.js:515 |
-| `docRunPythonReady` | frontend/js/documents-code-tools.js:421 |
-| `docRunSelectFrame` | frontend/js/documents-code-tools.js:466 |
-| `docRunSyncAvailability` | frontend/js/documents-code-tools.js:484 |
-| `docRunnable` | frontend/js/documents-code-tools.js:414 |
-| `docSetRunTimeout` | frontend/js/documents-code-tools.js:388 |
-| `docShowReferences` | frontend/js/documents-code-tools.js:308 |
+| `docPickDefinition` | frontend/js/documents-code-tools.js:316 |
+| `docPyHost` | frontend/js/documents-code-tools.js:477 |
+| `docPyWarm` | frontend/js/documents-code-tools.js:497 |
+| `docPythonDefines` | frontend/js/documents-code-tools.js:272 |
+| `docReferencesOf` | frontend/js/documents-code-tools.js:247 |
+| `docRenameSymbol` | frontend/js/documents-code-tools.js:733 |
+| `docRunOpenPythonExtra` | frontend/js/documents-code-tools.js:555 |
+| `docRunPythonReady` | frontend/js/documents-code-tools.js:461 |
+| `docRunSelectFrame` | frontend/js/documents-code-tools.js:506 |
+| `docRunSyncAvailability` | frontend/js/documents-code-tools.js:524 |
+| `docRunnable` | frontend/js/documents-code-tools.js:454 |
+| `docSetRunTimeout` | frontend/js/documents-code-tools.js:428 |
+| `docShowReferences` | frontend/js/documents-code-tools.js:348 |
 | `docStickyHeaders` | frontend/js/documents-code-tools.js:82 |
-| `docStickyScroll` | frontend/js/documents-code-tools.js:106 |
-| `docWordAt` | frontend/js/documents-code-tools.js:196 |
+| `docStickyScroll` | frontend/js/documents-code-tools.js:146 |
+| `docWordAt` | frontend/js/documents-code-tools.js:236 |
 
 ### frontend/js/documents-code.js (27)
 
 | Name | File:line |
 |---|---|
-| `docApplyCodeFix` | frontend/js/documents-code.js:1586 |
-| `docCodeActions` | frontend/js/documents-code.js:1601 |
-| `docCodeEditing` | frontend/js/documents-code.js:1462 |
-| `docCodeFixNow` | frontend/js/documents-code.js:1568 |
-| `docCodeFixes` | frontend/js/documents-code.js:1187 |
-| `docCodeIndentAt` | frontend/js/documents-code.js:1447 |
-| `docCodeIndentLevel` | frontend/js/documents-code.js:1132 |
-| `docCodeInsertPoint` | frontend/js/documents-code.js:1178 |
-| `docCodeInsertPointForString` | frontend/js/documents-code.js:1265 |
-| `docCodeKeyPress` | frontend/js/documents-code.js:1686 |
-| `docCodeLastCodeBefore` | frontend/js/documents-code.js:1248 |
-| `docCodeLineOf` | frontend/js/documents-code.js:1121 |
-| `docCodePairs` | frontend/js/documents-code.js:1436 |
-| `docCodeProblemMessage` | frontend/js/documents-code.js:1141 |
-| `docCodeProfile` | frontend/js/documents-code.js:606 |
-| `docCodeScan` | frontend/js/documents-code.js:694 |
-| `docCompletionExtras` | frontend/js/documents-code.js:533 |
-| `docFormatCode` | frontend/js/documents-code.js:1535 |
-| `docIndentMixFixes` | frontend/js/documents-code.js:1351 |
-| `docJsonFixes` | frontend/js/documents-code.js:1275 |
-| `docOpenCodeFixes` | frontend/js/documents-code.js:1616 |
-| `docOpenSymbols` | frontend/js/documents-code.js:512 |
-| `docPythonColonFix` | frontend/js/documents-code.js:1328 |
+| `docApplyCodeFix` | frontend/js/documents-code.js:1615 |
+| `docCodeActions` | frontend/js/documents-code.js:1630 |
+| `docCodeEditing` | frontend/js/documents-code.js:1491 |
+| `docCodeFixNow` | frontend/js/documents-code.js:1597 |
+| `docCodeFixes` | frontend/js/documents-code.js:1215 |
+| `docCodeIndentAt` | frontend/js/documents-code.js:1476 |
+| `docCodeIndentLevel` | frontend/js/documents-code.js:1160 |
+| `docCodeInsertPoint` | frontend/js/documents-code.js:1206 |
+| `docCodeInsertPointForString` | frontend/js/documents-code.js:1293 |
+| `docCodeKeyPress` | frontend/js/documents-code.js:1715 |
+| `docCodeLastCodeBefore` | frontend/js/documents-code.js:1276 |
+| `docCodeLineOf` | frontend/js/documents-code.js:1149 |
+| `docCodePairs` | frontend/js/documents-code.js:1465 |
+| `docCodeProblemMessage` | frontend/js/documents-code.js:1169 |
+| `docCodeProfile` | frontend/js/documents-code.js:610 |
+| `docCodeScan` | frontend/js/documents-code.js:698 |
+| `docCompletionExtras` | frontend/js/documents-code.js:536 |
+| `docFormatCode` | frontend/js/documents-code.js:1564 |
+| `docIndentMixFixes` | frontend/js/documents-code.js:1379 |
+| `docJsonFixes` | frontend/js/documents-code.js:1303 |
+| `docOpenCodeFixes` | frontend/js/documents-code.js:1645 |
+| `docOpenSymbols` | frontend/js/documents-code.js:515 |
+| `docPythonColonFix` | frontend/js/documents-code.js:1356 |
 | `docRunCell` | frontend/js/documents-code.js:372 |
 | `docRunCode` | frontend/js/documents-code.js:237 |
 | `docRunSelection` | frontend/js/documents-code.js:361 |
-| `docTreeHasJsx` | frontend/js/documents-code.js:1521 |
+| `docTreeHasJsx` | frontend/js/documents-code.js:1550 |
 
 ### frontend/js/documents-codekit.js (47)
 
@@ -18961,104 +18962,104 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_MoneyCue` | src/tessellate/ai/composer_digest.py:556 |
-| `_PlaceCue` | src/tessellate/ai/composer_digest.py:532 |
-| `_WhenCue` | src/tessellate/ai/composer_digest.py:325 |
-| `_about` | src/tessellate/ai/composer_digest.py:815 |
-| `_against_aim` | src/tessellate/ai/composer_digest.py:447 |
-| `_aliases` | src/tessellate/ai/composer_digest.py:804 |
-| `_answer` | src/tessellate/ai/composer_digest.py:1551 |
-| `_as_who` | src/tessellate/ai/composer_digest.py:1167 |
-| `_asked_which` | src/tessellate/ai/composer_digest.py:1158 |
-| `_begin` | src/tessellate/ai/composer_digest.py:970 |
-| `_best` | src/tessellate/ai/composer_digest.py:98 |
-| `_chosen` | src/tessellate/ai/composer_digest.py:1482 |
-| `_clause_cell` | src/tessellate/ai/composer_digest.py:852 |
-| `_compare` | src/tessellate/ai/composer_digest.py:891 |
-| `_compare_table` | src/tessellate/ai/composer_digest.py:875 |
-| `_compared` | src/tessellate/ai/composer_digest.py:989 |
-| `_compose_body` | src/tessellate/ai/composer_digest.py:1213 |
-| `_corrected_first` | src/tessellate/ai/composer_digest.py:1357 |
-| `_count_of_unwritten` | src/tessellate/ai/composer_digest.py:1102 |
-| `_cued` | src/tessellate/ai/composer_digest.py:343 |
-| `_dated_last` | src/tessellate/ai/composer_digest.py:238 |
-| `_defines` | src/tessellate/ai/composer_digest.py:1283 |
-| `_defining` | src/tessellate/ai/composer_digest.py:1278 |
-| `_defining_first` | src/tessellate/ai/composer_digest.py:1309 |
-| `_drop_tasks` | src/tessellate/ai/composer_digest.py:507 |
-| `_early` | src/tessellate/ai/composer_digest.py:1192 |
-| `_event_lead` | src/tessellate/ai/composer_digest.py:262 |
-| `_exact_lookup` | src/tessellate/ai/composer_digest.py:1029 |
-| `_finish` | src/tessellate/ai/composer_digest.py:1238 |
-| `_from_name` | src/tessellate/ai/composer_digest.py:184 |
-| `_full_names` | src/tessellate/ai/composer_digest.py:819 |
-| `_heard_heading` | src/tessellate/ai/composer_digest.py:645 |
-| `_in_a_place` | src/tessellate/ai/composer_digest.py:1339 |
-| `_kind_if_mine` | src/tessellate/ai/composer_digest.py:1468 |
-| `_label_asked` | src/tessellate/ai/composer_digest.py:549 |
-| `_lead_then_rest` | src/tessellate/ai/composer_digest.py:1326 |
-| `_leaning` | src/tessellate/ai/composer_digest.py:834 |
-| `_list_title` | src/tessellate/ai/composer_digest.py:1132 |
-| `_looked_up` | src/tessellate/ai/composer_digest.py:1021 |
-| `_name_said` | src/tessellate/ai/composer_digest.py:761 |
-| `_named_checklist` | src/tessellate/ai/composer_digest.py:1372 |
-| `_named_in_fragment` | src/tessellate/ai/composer_digest.py:695 |
-| `_named_list` | src/tessellate/ai/composer_digest.py:1400 |
-| `_named_note` | src/tessellate/ai/composer_digest.py:1384 |
-| `_names_whose` | src/tessellate/ai/composer_digest.py:601 |
-| `_no_number` | src/tessellate/ai/composer_digest.py:1182 |
-| `_no_place` | src/tessellate/ai/composer_digest.py:595 |
-| `_no_price` | src/tessellate/ai/composer_digest.py:635 |
-| `_one_name` | src/tessellate/ai/composer_digest.py:683 |
-| `_only_a_place` | src/tessellate/ai/composer_digest.py:1350 |
-| `_opinion_rest` | src/tessellate/ai/composer_digest.py:420 |
-| `_page_span` | src/tessellate/ai/composer_digest.py:1727 |
-| `_person_asked` | src/tessellate/ai/composer_digest.py:999 |
-| `_pick_members` | src/tessellate/ai/composer_digest.py:1443 |
-| `_points_block` | src/tessellate/ai/composer_digest.py:1627 |
-| `_points_word` | src/tessellate/ai/composer_digest.py:1618 |
-| `_property_lead` | src/tessellate/ai/composer_digest.py:611 |
-| `_role_line` | src/tessellate/ai/composer_digest.py:768 |
-| `_routed_away` | src/tessellate/ai/composer_digest.py:1491 |
-| `_same_label_asked` | src/tessellate/ai/composer_digest.py:542 |
-| `_say_fact` | src/tessellate/ai/composer_digest.py:220 |
-| `_say_fact_ahead` | src/tessellate/ai/composer_digest.py:377 |
-| `_say_list` | src/tessellate/ai/composer_digest.py:172 |
-| `_says_what` | src/tessellate/ai/composer_digest.py:1272 |
-| `_scope` | src/tessellate/ai/composer_digest.py:1258 |
-| `_show_checklist` | src/tessellate/ai/composer_digest.py:1411 |
-| `_side_cells` | src/tessellate/ai/composer_digest.py:864 |
-| `_single` | src/tessellate/ai/composer_digest.py:650 |
-| `_single_close` | src/tessellate/ai/composer_digest.py:490 |
-| `_single_count` | src/tessellate/ai/composer_digest.py:460 |
-| `_single_cue` | src/tessellate/ai/composer_digest.py:577 |
-| `_single_heading` | src/tessellate/ai/composer_digest.py:474 |
-| `_single_opinion` | src/tessellate/ai/composer_digest.py:433 |
-| `_single_when` | src/tessellate/ai/composer_digest.py:386 |
-| `_stands_for` | src/tessellate/ai/composer_digest.py:922 |
-| `_states_it` | src/tessellate/ai/composer_digest.py:909 |
-| `_streak_start` | src/tessellate/ai/composer_digest.py:361 |
-| `_this` | src/tessellate/ai/composer_digest.py:1652 |
-| `_this_category` | src/tessellate/ai/composer_digest.py:1640 |
-| `_this_note` | src/tessellate/ai/composer_digest.py:1590 |
-| `_tie` | src/tessellate/ai/composer_digest.py:1675 |
-| `_tie_closing` | src/tessellate/ai/composer_digest.py:1462 |
-| `_title_holds` | src/tessellate/ai/composer_digest.py:1266 |
-| `_titled_body` | src/tessellate/ai/composer_digest.py:703 |
-| `_which_list` | src/tessellate/ai/composer_digest.py:1143 |
-| `_which_names` | src/tessellate/ai/composer_digest.py:1090 |
-| `_who` | src/tessellate/ai/composer_digest.py:781 |
-| `_who_fact` | src/tessellate/ai/composer_digest.py:750 |
-| `_who_found` | src/tessellate/ai/composer_digest.py:735 |
-| `_who_many` | src/tessellate/ai/composer_digest.py:713 |
-| `_with_its_name` | src/tessellate/ai/composer_digest.py:206 |
-| `_without_new` | src/tessellate/ai/composer_digest.py:256 |
-| `all_said` | src/tessellate/ai/composer_digest.py:944 |
-| `answer` | src/tessellate/ai/composer_digest.py:1529 |
-| `exact` | src/tessellate/ai/composer_digest.py:1056 |
-| `insight_level` | src/tessellate/ai/composer_digest.py:93 |
-| `web` | src/tessellate/ai/composer_digest.py:1741 |
-| `web_query` | src/tessellate/ai/composer_digest.py:1716 |
+| `_MoneyCue` | src/tessellate/ai/composer_digest.py:555 |
+| `_PlaceCue` | src/tessellate/ai/composer_digest.py:531 |
+| `_WhenCue` | src/tessellate/ai/composer_digest.py:324 |
+| `_about` | src/tessellate/ai/composer_digest.py:814 |
+| `_against_aim` | src/tessellate/ai/composer_digest.py:446 |
+| `_aliases` | src/tessellate/ai/composer_digest.py:803 |
+| `_answer` | src/tessellate/ai/composer_digest.py:1550 |
+| `_as_who` | src/tessellate/ai/composer_digest.py:1166 |
+| `_asked_which` | src/tessellate/ai/composer_digest.py:1157 |
+| `_begin` | src/tessellate/ai/composer_digest.py:969 |
+| `_best` | src/tessellate/ai/composer_digest.py:97 |
+| `_chosen` | src/tessellate/ai/composer_digest.py:1481 |
+| `_clause_cell` | src/tessellate/ai/composer_digest.py:851 |
+| `_compare` | src/tessellate/ai/composer_digest.py:890 |
+| `_compare_table` | src/tessellate/ai/composer_digest.py:874 |
+| `_compared` | src/tessellate/ai/composer_digest.py:988 |
+| `_compose_body` | src/tessellate/ai/composer_digest.py:1212 |
+| `_corrected_first` | src/tessellate/ai/composer_digest.py:1356 |
+| `_count_of_unwritten` | src/tessellate/ai/composer_digest.py:1101 |
+| `_cued` | src/tessellate/ai/composer_digest.py:342 |
+| `_dated_last` | src/tessellate/ai/composer_digest.py:237 |
+| `_defines` | src/tessellate/ai/composer_digest.py:1282 |
+| `_defining` | src/tessellate/ai/composer_digest.py:1277 |
+| `_defining_first` | src/tessellate/ai/composer_digest.py:1308 |
+| `_drop_tasks` | src/tessellate/ai/composer_digest.py:506 |
+| `_early` | src/tessellate/ai/composer_digest.py:1191 |
+| `_event_lead` | src/tessellate/ai/composer_digest.py:261 |
+| `_exact_lookup` | src/tessellate/ai/composer_digest.py:1028 |
+| `_finish` | src/tessellate/ai/composer_digest.py:1237 |
+| `_from_name` | src/tessellate/ai/composer_digest.py:183 |
+| `_full_names` | src/tessellate/ai/composer_digest.py:818 |
+| `_heard_heading` | src/tessellate/ai/composer_digest.py:644 |
+| `_in_a_place` | src/tessellate/ai/composer_digest.py:1338 |
+| `_kind_if_mine` | src/tessellate/ai/composer_digest.py:1467 |
+| `_label_asked` | src/tessellate/ai/composer_digest.py:548 |
+| `_lead_then_rest` | src/tessellate/ai/composer_digest.py:1325 |
+| `_leaning` | src/tessellate/ai/composer_digest.py:833 |
+| `_list_title` | src/tessellate/ai/composer_digest.py:1131 |
+| `_looked_up` | src/tessellate/ai/composer_digest.py:1020 |
+| `_name_said` | src/tessellate/ai/composer_digest.py:760 |
+| `_named_checklist` | src/tessellate/ai/composer_digest.py:1371 |
+| `_named_in_fragment` | src/tessellate/ai/composer_digest.py:694 |
+| `_named_list` | src/tessellate/ai/composer_digest.py:1399 |
+| `_named_note` | src/tessellate/ai/composer_digest.py:1383 |
+| `_names_whose` | src/tessellate/ai/composer_digest.py:600 |
+| `_no_number` | src/tessellate/ai/composer_digest.py:1181 |
+| `_no_place` | src/tessellate/ai/composer_digest.py:594 |
+| `_no_price` | src/tessellate/ai/composer_digest.py:634 |
+| `_one_name` | src/tessellate/ai/composer_digest.py:682 |
+| `_only_a_place` | src/tessellate/ai/composer_digest.py:1349 |
+| `_opinion_rest` | src/tessellate/ai/composer_digest.py:419 |
+| `_page_span` | src/tessellate/ai/composer_digest.py:1726 |
+| `_person_asked` | src/tessellate/ai/composer_digest.py:998 |
+| `_pick_members` | src/tessellate/ai/composer_digest.py:1442 |
+| `_points_block` | src/tessellate/ai/composer_digest.py:1626 |
+| `_points_word` | src/tessellate/ai/composer_digest.py:1617 |
+| `_property_lead` | src/tessellate/ai/composer_digest.py:610 |
+| `_role_line` | src/tessellate/ai/composer_digest.py:767 |
+| `_routed_away` | src/tessellate/ai/composer_digest.py:1490 |
+| `_same_label_asked` | src/tessellate/ai/composer_digest.py:541 |
+| `_say_fact` | src/tessellate/ai/composer_digest.py:219 |
+| `_say_fact_ahead` | src/tessellate/ai/composer_digest.py:376 |
+| `_say_list` | src/tessellate/ai/composer_digest.py:171 |
+| `_says_what` | src/tessellate/ai/composer_digest.py:1271 |
+| `_scope` | src/tessellate/ai/composer_digest.py:1257 |
+| `_show_checklist` | src/tessellate/ai/composer_digest.py:1410 |
+| `_side_cells` | src/tessellate/ai/composer_digest.py:863 |
+| `_single` | src/tessellate/ai/composer_digest.py:649 |
+| `_single_close` | src/tessellate/ai/composer_digest.py:489 |
+| `_single_count` | src/tessellate/ai/composer_digest.py:459 |
+| `_single_cue` | src/tessellate/ai/composer_digest.py:576 |
+| `_single_heading` | src/tessellate/ai/composer_digest.py:473 |
+| `_single_opinion` | src/tessellate/ai/composer_digest.py:432 |
+| `_single_when` | src/tessellate/ai/composer_digest.py:385 |
+| `_stands_for` | src/tessellate/ai/composer_digest.py:921 |
+| `_states_it` | src/tessellate/ai/composer_digest.py:908 |
+| `_streak_start` | src/tessellate/ai/composer_digest.py:360 |
+| `_this` | src/tessellate/ai/composer_digest.py:1651 |
+| `_this_category` | src/tessellate/ai/composer_digest.py:1639 |
+| `_this_note` | src/tessellate/ai/composer_digest.py:1589 |
+| `_tie` | src/tessellate/ai/composer_digest.py:1674 |
+| `_tie_closing` | src/tessellate/ai/composer_digest.py:1461 |
+| `_title_holds` | src/tessellate/ai/composer_digest.py:1265 |
+| `_titled_body` | src/tessellate/ai/composer_digest.py:702 |
+| `_which_list` | src/tessellate/ai/composer_digest.py:1142 |
+| `_which_names` | src/tessellate/ai/composer_digest.py:1089 |
+| `_who` | src/tessellate/ai/composer_digest.py:780 |
+| `_who_fact` | src/tessellate/ai/composer_digest.py:749 |
+| `_who_found` | src/tessellate/ai/composer_digest.py:734 |
+| `_who_many` | src/tessellate/ai/composer_digest.py:712 |
+| `_with_its_name` | src/tessellate/ai/composer_digest.py:205 |
+| `_without_new` | src/tessellate/ai/composer_digest.py:255 |
+| `all_said` | src/tessellate/ai/composer_digest.py:943 |
+| `answer` | src/tessellate/ai/composer_digest.py:1528 |
+| `exact` | src/tessellate/ai/composer_digest.py:1055 |
+| `insight_level` | src/tessellate/ai/composer_digest.py:92 |
+| `web` | src/tessellate/ai/composer_digest.py:1740 |
+| `web_query` | src/tessellate/ai/composer_digest.py:1715 |
 
 ### src/tessellate/ai/composer_digest_chips.py (19)
 
@@ -35744,7 +35745,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28895)
+## Tests (28904)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36352,7 +36353,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_clock_weekday.py | 5 |
 | tests/test_clock_widgets_1617.py | 5 |
 | tests/test_close_names_l413.py | 4 |
-| tests/test_cm_measure_loop_1031.py | 5 |
+| tests/test_cm_measure_loop_1031.py | 8 |
 | tests/test_cm_placeholder_layer_281.py | 2 |
 | tests/test_cm_theme_once_890.py | 1 |
 | tests/test_code_audit_1206.py | 18 |
@@ -36373,8 +36374,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_file_chords.py | 8 |
 | tests/test_code_ide_b42.py | 10 |
 | tests/test_code_lint_js.py | 7 |
+| tests/test_code_perf_live_c.py | 2 |
+| tests/test_code_split_l232.py | 3 |
 | tests/test_code_type_1101.py | 5 |
-| tests/test_code_vscode.py | 28 |
+| tests/test_code_vscode.py | 29 |
 | tests/test_code_worker_1206.py | 10 |
 | tests/test_codemap_closure_z10.py | 3 |
 | tests/test_codemap_fresh.py | 1 |
@@ -40291,12 +40294,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:108 |
+| Needs hardware | docs/roadmap/LEDGER.md:106 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:104 |
+| Owner calls | docs/roadmap/LEDGER.md:102 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40478,7 +40481,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:113 |
+| Plan session briefs | docs/roadmap/LEDGER.md:111 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40540,25 +40543,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:129 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:213 |
+| chat | docs/roadmap/LEDGER.md:127 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:211 |
 | documents | docs/roadmap/LEDGER.md:57 |
-| documents | docs/roadmap/LEDGER.md:153 |
-| general | docs/roadmap/LEDGER.md:76 |
+| documents | docs/roadmap/LEDGER.md:151 |
+| general | docs/roadmap/LEDGER.md:74 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:117 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:225 |
+| graph | docs/roadmap/LEDGER.md:115 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:223 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:62 |
-| mindmap | docs/roadmap/LEDGER.md:165 |
-| timeline | docs/roadmap/LEDGER.md:69 |
-| timeline | docs/roadmap/LEDGER.md:189 |
-| ui-modernisation | docs/roadmap/LEDGER.md:64 |
-| ui-modernisation | docs/roadmap/LEDGER.md:177 |
+| mindmap | docs/roadmap/LEDGER.md:59 |
+| mindmap | docs/roadmap/LEDGER.md:163 |
+| timeline | docs/roadmap/LEDGER.md:66 |
+| timeline | docs/roadmap/LEDGER.md:187 |
+| ui-modernisation | docs/roadmap/LEDGER.md:61 |
+| ui-modernisation | docs/roadmap/LEDGER.md:175 |
 | whiteboard | docs/roadmap/LEDGER.md:54 |
-| whiteboard | docs/roadmap/LEDGER.md:141 |
-| world-class | docs/roadmap/LEDGER.md:71 |
-| world-class | docs/roadmap/LEDGER.md:201 |
+| whiteboard | docs/roadmap/LEDGER.md:139 |
+| world-class | docs/roadmap/LEDGER.md:69 |
+| world-class | docs/roadmap/LEDGER.md:199 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
