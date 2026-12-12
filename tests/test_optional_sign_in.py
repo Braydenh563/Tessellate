@@ -100,6 +100,26 @@ def test_the_default_is_to_ask_for_the_password(app):
     assert "token" not in refused.json()
 
 
+
+def test_an_empty_password_frees_its_throttle_slot(app):
+    """L-general-457: an attempt refused before the password check is
+    answered, so it does not hold a throttle slot for a minute."""
+    headers = _set_up(app)
+    local = _local(app)
+    for _ in range(routes_auth._FAILURE_ALLOWANCE + 2):
+        missing = local.post("/auth/password-on-open", json={"enabled": False}, headers=headers)
+        assert missing.status_code == 401
+    assert not routes_auth._pending_unlocks
+    assert not routes_auth._failed_by_client
+
+
+def test_unlock_before_setup_takes_no_throttle_slot(app):
+    local = _local(app)
+    for _ in range(routes_auth._FAILURE_ALLOWANCE + 2):
+        early = local.post("/auth/unlock", json={"password": "anything at all"})
+        assert early.status_code == 400
+    assert not routes_auth._pending_unlocks
+
 def test_no_auto_session_before_a_password_exists(app):
     """Setup still creates a password, because the vault needs one."""
     local = _local(app)

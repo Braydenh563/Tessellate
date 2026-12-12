@@ -74,6 +74,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Unlock throttle: an attempt refused before the password check (no password set, an empty field) frees its slot at once instead of holding it a minute (L-general-457).
+- Restore: a database that is not a Tessellate notebook is refused before anything is replaced (L-general-459).
 - Lock screen: the window title reads only "Tessellate" while locked, with no reminder count or open view (L-ui-modernisation-432).
 - Calendar: a missing holidays package answers no holidays, labelled, instead of a 500 on every open (L-ui-modernisation-423).
 - Capture: choosing, pasting or dropping a file attaches it again; the hand-off had landed on the lazy stand-in at boot and every attach threw (L-general-460).

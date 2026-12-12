@@ -12,6 +12,8 @@ from tessellate.core import backup
 def _db(path, value):
     con = sqlite3.connect(path)
     con.execute("CREATE TABLE IF NOT EXISTS t (v TEXT)")
+    for table in backup.NOTEBOOK_TABLES:
+        con.execute(f"CREATE TABLE IF NOT EXISTS {table} (id INTEGER)")
     con.execute("DELETE FROM t")
     con.execute("INSERT INTO t VALUES (?)", (value,))
     con.commit()
@@ -83,3 +85,21 @@ def test_the_old_wal_is_gone_before_the_swap(tmp_path, monkeypatch):
     monkeypatch.setattr(backup.os, "replace", spy)
     backup.restore_file(src, db, tmp_path, keep=3)
     assert seen == [False]
+
+
+def test_a_database_that_is_not_a_notebook_is_refused(tmp_path):
+    """L-general-459: any SQLite file with a table used to pass."""
+    db = tmp_path / "tessellate.db"
+    _db(db, "live")
+    other = tmp_path / "other.db"
+    con = sqlite3.connect(other)
+    con.execute("CREATE TABLE photos (id INTEGER)")
+    con.commit()
+    con.close()
+    try:
+        backup.restore_file(other, db, tmp_path, keep=3)
+    except ValueError as error:
+        assert "not a Tessellate notebook" in str(error)
+    else:
+        raise AssertionError("a non-notebook database was restored")
+    assert _value(db) == "live"

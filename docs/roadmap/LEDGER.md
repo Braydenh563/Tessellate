@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 0 | 40 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 53 | 0 | 0 | 0 | 53 |
-| all | 0 | 100 | 0 | 0 | 0 | 100 |
+| general | 0 | 51 | 0 | 0 | 0 | 51 |
+| all | 0 | 98 | 0 | 0 | 0 | 98 |
 
 ## graph
 
@@ -103,9 +103,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-453** `general` open, S: A GET answering a question writes audit rows holding the query text. From deep-audit-backend 2026-12-12. Evidence: /events after GET sweep showed calculate {question} ai_tool rows, 3 per request
 - [ ] **L-general-454** `general` open, S: Unauthenticated OAuth authorize requests fill every waiting slot for ten minutes; cap per client, evict oldest. From deep-audit-backend 2026-12-12. Evidence: core/mcp_oauth.py:40 MAX_PENDING, ~:133; 25 unauth GET /oauth/authorize filled all 20 slots
 - [ ] **L-general-456** `general` open, S: /origin-handoff put and take need no session; bind to a one-time secret. From deep-audit-backend 2026-12-12. Evidence: routes_origin_handoff.py OPEN gate, put/take answered without token
-- [ ] **L-general-457** `general` open, S: Unlock-throttle pending entries not released on some early exits. From deep-audit-backend 2026-12-12. Evidence: routes_auth.py _refuse_if_throttled early returns before _answered (password-on-open without password)
 - [ ] **L-general-458** `general` open, S: MCP reveals a private item's existence and a private reminder's due date. From deep-audit-backend 2026-12-12. Evidence: MCP tools/call: 'Note #10 is private', private reminder due date shown
-- [ ] **L-general-459** `general` open, S: Imported backup zip passes with any SQLite file that has a table; check app tables and schema id. From deep-audit-backend 2026-12-12. Evidence: routes_backups.py restore routes; core/backup.py ~:630-645 table count only shape test
 - [ ] **L-general-461** `general` open, M: Kept unsaved note edit offered only by an 11 s toast; opening the note with Edit wipes it (high, data loss). From deep-audit-notes 2026-12-12 #2. Evidence: note-edit-panels.js:663-760 offerKeptNoteEdit; openNoteEditor clears draft; KEPT-1 lost after 11 s toast
 - [ ] **L-general-462** `general` open, M: Pure filter operators (space:, kind:, has:, is:) stop silently at 200 hits. From deep-audit-notes 2026-12-12 #3. Evidence: search/engine.py:97 CANDIDATE_DEPTH=200; space:default 198 of 207
 - [ ] **L-general-463** `general` open, S: Binning the only filtered row moves focus to capture and Ctrl+Z does not restore. From deep-audit-notes 2026-12-12 #4. Evidence: #entry-list filtered to one row, Delete: focus to capture, Ctrl+Z leaves note in bin
