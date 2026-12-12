@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 73 | 0 | 0 | 0 | 73 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 39 | 0 | 0 | 0 | 39 |
+| documents | 0 | 38 | 0 | 0 | 0 | 38 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 130 | 0 | 0 | 0 | 130 |
+| all | 0 | 129 | 0 | 0 | 0 | 129 |
 
 ## graph
 
@@ -135,7 +135,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-226** `documents` open, S: Code audit 21 (low, missing): Search by a language name finds no code file: "python" returns 0 hits though the notebook holds Python files; only title and body match. Fix: Index the type label as a field, or the finder suggests "type:py" for a language word. From deep audit Code 2026-12-12 row 21. Evidence: `/search?q=python` total 0; `type:py` returned 84 against 69 code hits in the counts, so that operator's meaning was not confirmed
 - [ ] **L-documents-227** `documents` open, M: Code audit 22 (low, perf): CodeMirror warned "Measure loop restarted more than 5 times" in 2 of about 25 runs (the 465k file while typing and scrolling at 4x; the IDE run that used split, minimap, compare and Vim). Trigger not isolated: a 1,200-line file with scroll, split, minimap, run and compare did not reproduce it. Fix: A measure never dispatches or requests another measure in the same frame; name the plugin in the lag log. From deep audit Code 2026-12-12 row 22. Evidence: Console warning in `p13.js` and `p21.js`; 0 in `p22.js`; candidates `docStickyScroll` and `docMeasureNextFrame` (`frontend/js/documents-code-tools.js:98-134`)
 - [ ] **L-documents-228** `documents` open, S: Code audit 23 (low, bug): Each run of a p5.js sketch logs two console errors, "Permissions policy violation: accelerometer is not allowed in this document", which the app's error reporter would pick up. Fix: The sandbox frame sets `allow` to none for sensors and the reporter ignores the runner frame, or p5's sensor listeners are stubbed in the runner. From deep audit Code 2026-12-12 row 23. Evidence: 2 errors and 2 warnings per run of `sk.js`
-- [ ] **L-documents-229** `documents` open, S: Code audit 24 (low, bug): The assistant sends the whole file when nothing is selected, capped at 200,000 characters by the route, while a document holds 500,000: on a larger file every assistant action would answer 422. Fix: The client clips to the cap and says "Asked about the first N lines", or asks for a selection. From deep audit Code 2026-12-12 row 24. Evidence: `src/tessellate/api/routes_code_assist.py:30` `max_length=200_000` vs `routes_documents.py:60` `MAX_CONTENT = 500_000`; `frontend/js/documents-codekit.js:735` sends the whole text
 - [ ] **L-documents-231** `documents` open, S: Code audit 26 (low, a11y): A Python file with the Python package missing shows Run as a disabled button; the reason is its title; the visible link "Install Python in Settings, Packages" beside it is not tied to the button in the code read, so a screen reader hears only "Run, unavailable". Fix: `aria-disabled` plus `aria-describedby` to the why line, as the assistant's buttons do (`ai-unavailable`). From deep audit Code 2026-12-12 row 26. Evidence: `#doc-code-run` disabled true (run); no `aria-describedby` in `docRunSyncAvailability`, `frontend/js/documents-code-tools.js:484` (code)
 - [ ] **L-documents-232** `documents` open, M: Code audit 27 (low, complexity): Long functions in scope with no ratchet entry (`tests/complexity_seed.json` holds none for these files): `docRunPanel` about 278 lines, `docDebugView` about 80, the run message handler 96 lines, `docCodeScan` and its helpers 427 lines. Fix: Split the panel builder by tab; a table of message handlers by `data.t`. From deep audit Code 2026-12-12 row 27. Evidence: `frontend/js/documents-code-debug.js:433-710`, `:172-252`; `frontend/js/documents-code.js:411-507`, `:694-1121`
 

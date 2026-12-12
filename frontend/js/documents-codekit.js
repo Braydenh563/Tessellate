@@ -725,6 +725,8 @@
   //: `controller` the ask in flight.
   const docAssist = { proposal: null, controller: null };
 
+  const DOC_ASSIST_MAX = 200000;
+
   const docAssistModelOff = () => aiIsOff(true);
 
   //: What an ask is about: the selected lines, widened to whole lines so a
@@ -732,7 +734,13 @@
   function docAssistTarget() {
     const state = docCmView.state;
     const sel = state.selection.main;
-    if (sel.empty) return { from: 0, to: state.doc.length, text: docStr(state.doc), whole: true };
+    if (sel.empty) {
+      //: The route takes 200,000 characters (`CodeAssistBody.code`), a document 500,000: past it the first whole lines go (L-documents-229).
+      const all = docStr(state.doc);
+      if (all.length <= DOC_ASSIST_MAX) return { from: 0, to: state.doc.length, text: all, whole: true };
+      const to = state.doc.lineAt(DOC_ASSIST_MAX).from || DOC_ASSIST_MAX;
+      return { from: 0, to, text: state.sliceDoc(0, to), whole: false, clipped: true };
+    }
     const from = state.doc.lineAt(sel.from).from;
     const to = state.doc.lineAt(sel.to).to;
     return { from, to, text: state.sliceDoc(from, to), whole: false };
@@ -743,7 +751,9 @@
     if (!scope || !docCmView) return;
     const target = docAssistTarget();
     const lines = target.text ? target.text.replace(/\n$/, "").split("\n").length : 0;
-    scope.textContent = target.whole
+    scope.textContent = target.clipped
+      ? `About the first ${lines} lines: the file is longer than the assistant can read. Select lines to ask about others.`
+      : target.whole
       ? `About the whole file, ${lines} ${lines === 1 ? "line" : "lines"}. Select lines to ask about those.`
       : `About the ${lines} selected ${lines === 1 ? "line" : "lines"}.`;
   }
