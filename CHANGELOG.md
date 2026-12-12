@@ -74,6 +74,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: a long quiet act (stars, tea, knit and the other presence spells) no longer wakes the companion's 103 idle loops for its two to seven minutes: the rest holds them and the spell's own motion plays on, so the dashboard is no longer pegged at 1000 ms a second while Atlas watches the stars (L-general-438).
+- Fixed: the wave at a resting pointer starts on a page a frame has drawn, not in a bare timer that laid the whole Notes page out inside its read (L-general-439).
 - Fixed: a short message with a request word anywhere, or one pointing at a subject ("Lisbon or Atlas, which is better", "that thing about sleeping better"), is searched again rather than read as a mood and answered with small talk; search reads the extra kinds and every space's name in one statement, back inside the 2,000-note budget.
 - Holiday words: Labour Day and King's Birthday under an Australian locale read the day most states keep, since the nation keeps neither (L-timeline-19).
 - Chat and the agent answer the last seven anything-eval rows (L-chat-464): a find by meaning ("shrine at dawn") falls back to any related word; `search_files`, `list_documents` and `search_whiteboard` read a missed name by its forms and related words (`ai/loose_match.py`); "the diagram about new users registering" and "the note about ..." are finds; "schedule a study session" is a session, not a day plan.
