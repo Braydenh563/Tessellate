@@ -85,7 +85,7 @@ _PAST_AUX = lazy_compile(r"^(?:was|were|had)\s+(?!i\b|there\b|it\b|we\b|you\b)",
 _ASK_VERB = lazy_compile(
     r"^(?:tell me|show me|find|search|look up|list|give me|remind me (?:what|when|where|who|how|which|about|of)|"
     r"summari[sz]e|explain|help me (?:find|remember)|any idea|anything (?:on|about)|pull up|bring up|recall|"
-    r"i (?:want|need|'d like|would like) to (?:know|find|see|check)|i(?:'m| am)? wondering|i wonder|do you (?:know|remember)|"
+    r"i (?:want|need|'d like|would like) to (?:know|find|see|check)|i(?:'m| am| was|'ve been| have been)? wondering|i wonder|do you (?:know|remember)|"
     r"can you (?:tell|find|show|remind|look|check|remember)|could you (?:tell|find|show|remind|look|check))\b",
     re.I,
 )
@@ -94,6 +94,9 @@ _HEDGE = lazy_compile(r"^(?:it|it's|its|it was|that|that's|this|there|there's|i|
 
 #: A clause after a comma that asks: "I was on about the launch, who owns the landing page".
 _TRAILING_ASK = lazy_compile(rf",\s+(?=(?:{_WH})\s+(?:{_AUX}|owns|owned|said|wrote|has|helped|booked|did|does)\b)", re.I)
+
+#: The sides a "which" asks between: "A or B", "A, B or C", "A vs B".
+_CHOICES = lazy_compile(r"\b(?:or|vs|versus)\b", re.I)
 
 #: Someone else's words: 'mum said "..."', 'Sam keeps saying “...”'.
 _REPORTED = lazy_compile(
@@ -274,6 +277,10 @@ def _split_trailing(sentence: str) -> list[str]:
     if _asks(sentence):
         return [sentence]
     found = _TRAILING_ASK.search(sentence)
+    #: "Lisbon or Tokyo, which is cheaper": the half before the comma is the choice the ask is between, not a
+    #: thing told; split, the ask lost its sides to "which is cheaper about lisbon tokyo" (z58, 1031, 1108).
+    if found and _CHOICES.search(sentence[: found.start()]):
+        return [sentence]
     return [sentence[: found.start()], sentence[found.end() :]] if found else [sentence]
 
 
@@ -380,11 +387,28 @@ def _asked(ask: str) -> str:
     return bare if bare.endswith("?") else bare + "?"
 
 
+#: "or the week before?" after an ask is that ask's other half, not something told.
+_ALTERNATIVE = lazy_compile(r"^(?:or|and)\b[^.!]*\?$", re.I)
+
+
+def _joined_alternatives(sentences: list[str]) -> list[str]:
+    """"What did I do last week? or the week before?" as one ask: split, the second week was lost to context
+    (two windows, 1206)."""
+    out: list[str] = []
+    for s in sentences:
+        if out and _ALTERNATIVE.match(s.strip()) and not _asks(s) and _asks(out[-1]):
+            out[-1] = f"{out[-1]} {s.strip()}"
+        else:
+            out.append(s)
+    return out
+
+
 def read(text: str) -> Reading:
     """The message read once: its sentences, its asks, its context and the question answered."""
     flat = str(text or "")
     reading = Reading(text=flat, question=flat)
     sentences = [half for s in units(flat) for half in _split_trailing(s) if half.strip()]
+    sentences = _joined_alternatives(sentences)
     reading.units = sentences
     reading.asks = [s for s in sentences if _asks(s)]
     reading.context = [s for s in sentences if s not in reading.asks]

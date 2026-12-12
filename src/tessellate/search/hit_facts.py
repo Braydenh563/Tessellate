@@ -62,7 +62,15 @@ def _space_names(session: Session, spaces: set[str]) -> dict[str, str]:
 
     if not spaces:
         return {}
+    #: Every space's name, when this request already read them (`search.extras`, one statement fewer per search).
+    known = session.info.get(SPACE_NAMES)
+    if known is not None and spaces <= known.keys():
+        return {space_id: known[space_id] for space_id in spaces}
     return {space_id: name for space_id, name in session.execute(select(Space.id, Space.name).where(Space.id.in_(spaces)))}
+
+
+#: `session.info` key for {space id: name}, set by whoever read every space in this request.
+SPACE_NAMES = "tessellate.space_names"
 
 
 def _in(space: str, names: dict[str, str]) -> str:

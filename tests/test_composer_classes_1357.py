@@ -66,8 +66,9 @@ def ask(client, session, monkeypatch):
             setattr(entry, key, value)
         made: list = []
         for words, parent in OBJECTS.get(text, []):
+            #: Put on the board the day it was made: the edit reader counts a card added later as an edit (L-chat-383).
             obj = WhiteboardObject(board_id=entry.id, kind="text", data=json.dumps({"content": words}),
-                                   parent_id=made[parent].id if parent is not None else None)
+                                   parent_id=made[parent].id if parent is not None else None, created_at=when, updated_at=when)
             session.add(obj)
             session.flush()
             made.append(obj)

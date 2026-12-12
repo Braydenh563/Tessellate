@@ -1,4 +1,5 @@
-"""The VADER fallback (L-chat-394): about 70 labelled sentences per task.
+"""Source text: two tests read the vendored file and its licence as text, because what they keep (its imports, its MIT
+notice) is the file's words, not behaviour. The VADER fallback (L-chat-394): about 70 labelled sentences per task.
 
 Measured in the app, with the 300-word tables alone and with VADER behind them
 (threshold 0.4, fixed in advance): persona tone 49/69 to 66/69, a person's mood

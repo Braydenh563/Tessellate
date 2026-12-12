@@ -264,7 +264,6 @@ def test_it_rides_in_its_scroller_with_no_timeline_and_no_shutter() -> None:
 
 
 def test_riding_it_is_under_every_bar_that_sticks_in_its_area() -> None:
-    import re
 
     riding = CSS08[CSS08.index("#nm-buddy-band.nmb-riding {") :]
     band_z = z_in(riding[: riding.index("}")])

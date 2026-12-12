@@ -37,8 +37,11 @@ def expressions(terms: list, excluded: list) -> list[str]:
     return out
 
 
-def scores(terms: list, matching, on: bool = True) -> dict:  # noqa: ANN001
-    """`matching(expr=...)`'s scores for the related expression (every term with its related words), or {} when `on` is off."""
+def scores(terms: list, matching, on: bool = True, loose: bool = False) -> dict:  # noqa: ANN001
+    """`matching(expr=...)`'s scores for the related expression (every term
+    with its related words; `loose`, any term with its related words), or {}
+    when `on` is off. The loose one runs only once no typed word matched at
+    all: "shrine at dawn" is the note that says "sunrise" (L-chat-464)."""
     if not on:
         return {}
-    return next((found for expression in expressions(terms, [])[:1] if (found := matching(require_all=True, expr=expression))), {})
+    return next((found for expression in expressions(terms, [])[1 if loose else 0:][:1] if (found := matching(require_all=True, expr=expression))), {})

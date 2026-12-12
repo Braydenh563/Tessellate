@@ -326,16 +326,12 @@ def _read_whiteboard(session: Session, args: dict) -> dict:
 
 
 def _search_whiteboard(session: Session, args: dict) -> dict:
-    """The search half of ROADMAP item 11's AI+whiteboard integration:
-    "whiteboard content becomes searchable the same way notes are." Words,
-    not meaning: an embedding index over text-box content needs a table, a
-    backfill and a place in the embedding-refresh cycle, and nothing measured
-    asks for it (data-1011 decided against it; the notes the cards stand for
-    are already searched by meaning). A keyword scan across every board's card
-    previews and text boxes answers "which board did I put that on?".
-    """
-    from tessellate.ai.tools.everything import board_hits
-    from tessellate.core.database import WhiteboardNode, WhiteboardObject
+    """The search half of ROADMAP item 11's AI+whiteboard integration: a word
+    scan of every board's name, card previews and text boxes answers "which
+    board did I put that on?" (no embedding index over text boxes, data-1011).
+    Words that find nothing are read with their related words: "arrows for the
+    launch" is the Harbor roadmap (L-chat-464)."""
+    from tessellate.ai import loose_match
 
     term = str(args.get("query") or "").strip().lower()
     if not term:
@@ -344,10 +340,25 @@ def _search_whiteboard(session: Session, args: dict) -> dict:
     #: card that says "meeting about the budget". A one-word query is unchanged.
     words = term.split()
 
-    def hit(text: str) -> bool:
+    def typed(text: str) -> bool:
         lowered = text.lower()
         return all(word in lowered for word in words)
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
+    for hit in (typed, *loose_match.tests(term)):
+        matches = _board_matches(session, term, hit)
+        if matches:
+            break
+    return {
+        "matches": matches[:limit],
+        "total_matching": len(matches),
+        "label": f"ph:magnifying-glass Searched whiteboards for “{_clip(term, 30)}”",
+    }
+
+
+def _board_matches(session: Session, term: str, hit) -> list[dict]:  # noqa: ANN001
+    """The boards, cards and text boxes `hit` holds, boards first."""
+    from tessellate.ai.tools.everything import board_hits
+    from tessellate.core.database import WhiteboardNode, WhiteboardObject
 
     #: The boards themselves first ("Harbor" finds "Harbor roadmap"; "boards" lists them), then their cards.
     matches = board_hits(session, term, hit)
@@ -385,12 +396,7 @@ def _search_whiteboard(session: Session, args: dict) -> dict:
                 "object_id": obj.id,
                 "text": _clip(text, PREVIEW_CHARS),
             })
-
-    return {
-        "matches": matches[:limit],
-        "total_matching": len(matches),
-        "label": f"ph:magnifying-glass Searched whiteboards for “{_clip(term, 30)}”",
-    }
+    return matches
 
 
 def _add_whiteboard_card(session: Session, args: dict) -> dict:

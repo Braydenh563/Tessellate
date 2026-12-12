@@ -129,11 +129,16 @@ const SHOT = process.env.SHOT || '';
   for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, 120); await page.waitForTimeout(30); }
   await page.waitForTimeout(700);
   // Whether it should be out of sight, from the boxes themselves (a short
-  // page may not scroll it away at all): the figure wholly past its band.
+  // page may not scroll it away at all): the figure wholly past what clips
+  // it. Riding, the band lives in the area's content at its scroll height
+  // (avatars-ride.js, `nameMarkBuddyLodge`), so the clip is the area's box;
+  // under <html> it is the band's own, and either is cut by the window.
   const away = await page.evaluate(() => {
     const f = document.querySelector('#nm-buddy .nm-buddy-face').getBoundingClientRect();
-    const b = document.getElementById('nm-buddy-band').getBoundingClientRect();
-    return { outOfSight: !!nmb.outOfSight, riding: !!nmb.ride, shouldBeOut: !!nmb.ride && (f.bottom <= b.top || f.top >= b.bottom) };
+    const band = document.getElementById('nm-buddy-band');
+    const b = (band.parentNode === document.documentElement ? band : band.parentNode).getBoundingClientRect();
+    const top = Math.max(0, b.top); const bottom = Math.min(innerHeight, b.bottom);
+    return { outOfSight: !!nmb.outOfSight, riding: !!nmb.ride, shouldBeOut: !!nmb.ride && (f.bottom <= top || f.top >= bottom) };
   });
   for (let i = 0; i < 6; i += 1) { await page.mouse.wheel(0, -120); await page.waitForTimeout(30); }
   await page.waitForTimeout(2500);

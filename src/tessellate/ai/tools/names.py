@@ -1,9 +1,10 @@
 """Names typed with a slip, read through the speller (L-chat-381).
 
-"notes tagged japn", "the Helth category", "the harbour roadmap board": a name
-the notebook does not hold exactly is folded onto the one it nearly equals,
-when exactly one does. The app's own `spelling.distance` is the measure, so a
-slip means here what it means in the composer. A tie or a far miss folds
+"notes tagged japn", "the Helth category", "the harbour roadmap board", "move
+them to the Wrok space": a name the notebook does not hold exactly is folded
+onto the one it nearly equals, when exactly one does. The app's own
+`spelling.distance` is the measure, so a slip means here what it means in the
+composer. A tie or a far miss folds
 nothing: the exact name goes through and finds nothing, which is honest.
 """
 
@@ -60,3 +61,11 @@ def category(session: Session, wanted: str) -> str:
     from tessellate.core.database import Category
 
     return fold(wanted, session.scalars(select(Category.name))) or wanted
+
+
+def space(session: Session, wanted: str) -> str:
+    """`wanted` as the notebook spells that space (by name or id); unchanged when none is near (L-chat-405)."""
+    from tessellate.core.database import Space
+
+    rows = session.execute(select(Space.id, Space.name)).all()
+    return fold(wanted, [r.name for r in rows]) or fold(wanted, [r.id for r in rows]) or wanted

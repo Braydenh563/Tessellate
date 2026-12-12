@@ -67,6 +67,17 @@ def test_a_space_move_carries_the_category_and_the_undo_returns_it(client):
     assert client.get(f"/entries/{a['id']}", headers={"X-Workspace-ID": "work"}).status_code in (404, 200)
 
 
+def test_a_space_typed_with_a_slip_is_the_space_meant(client):
+    """L-chat-405: "Wrok" is Work, read through the same speller as tag and category names."""
+    from tessellate.ai.tools import names
+
+    a = _note(client, "Quarterly review", "Plans")
+    done = _run(client, {"ids": [a["id"]], "space": "Wrok"})
+    assert "error" not in done and "to the space" in done["label"]
+    assert _category_of(client, a["id"], "work") == "Plans"
+    assert names.space(_session(client), "nowhere") == "nowhere"  # a far miss folds nothing
+
+
 def test_it_refuses_a_bad_call_and_changes_nothing(client):
     a = _note(client, "Stay", "Garden")
     for arguments in (

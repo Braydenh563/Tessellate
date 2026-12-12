@@ -19,14 +19,9 @@ import pytest
 from tests import _anything_eval as ev
 from tests._clock import pin_clock
 
-#: What the Chat composer gets wrong today (measured 2026-12-07, eval6; L-chat-382 to 388 fixed on 2026-12-12; the rest is L-chat-464).
-CHAT_FAILS = set(
-    "re03 mn02 mn03 mn07 mn11 mn12 mn13".split()
-)
-
-#: What no agent tool can do today (measured 2026-12-12 on the merge of lanes 2 and 7):
-#: the rows L-chat-464 owns (L-chat-423 built the exact and compound ones), and reads that match no word by meaning.
-AGENT_FAILS = set("mn02 mn03 mn07 mn11 mn12 mn13".split())
+#: Every question passes in Chat and through the agent (L-chat-382 to 388, L-chat-423 and L-chat-464 closed the
+#: misses by 2026-12-12), so no question is marked to fail: a new miss is fixed or gets its LEDGER row and a strict xfail.
+QUESTIONS = [pytest.param(q, id=q.id) for q in ev.QUESTIONS]
 
 
 @pytest.fixture(scope="module")
@@ -76,27 +71,14 @@ def test_the_question_set_is_the_size_the_audit_claims():
             "settings", "advise", "guide", "by meaning", "exact acts"} <= set(sizes)
 
 
-def test_the_fail_lists_name_real_questions():
-    ids = {q.id for q in ev.QUESTIONS}
-    assert CHAT_FAILS <= ids and AGENT_FAILS <= ids
-
-
-def _marked(ids: set[str]) -> list:
-    return [
-        pytest.param(q, id=q.id, marks=pytest.mark.xfail(strict=True, reason="fails today (anything eval 1207; the rows left are LEDGER L-chat-464)"))
-        if q.id in ids else pytest.param(q, id=q.id)
-        for q in ev.QUESTIONS
-    ]
-
-
-@pytest.mark.parametrize("q", _marked(CHAT_FAILS))
+@pytest.mark.parametrize("q", QUESTIONS)
 def test_chat_answers(notebook, q):
     client, _ = notebook
     words, cards = ev.ask_surface(client, q, "chat")
     assert ev.classify(q, words, cards) == "ok", (q.text, ev.missing(q, words, cards), words[:300])
 
 
-@pytest.mark.parametrize("q", _marked(AGENT_FAILS))
+@pytest.mark.parametrize("q", QUESTIONS)
 def test_the_agent_can_reach_it(notebook, q):
     client, session = notebook
     chat = ev.classify(q, *ev.ask_surface(client, q, "chat")) if q.via_act else ""

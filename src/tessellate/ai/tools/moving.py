@@ -51,7 +51,9 @@ def _live_notes(session: Session, ids: list[int], binned: bool = False) -> list[
 
 
 def _find_space(session: Session, wanted: str) -> Space:
-    text = wanted.strip()
+    import tessellate.ai.tools.names as names  # at call time: the tools package loads this module
+
+    text = names.space(session, wanted.strip())  # "wrok" is Work
     found = session.get(Space, text) or session.scalar(select(Space).where(func.lower(Space.name) == text.lower()))
     if found is None:
         known = ", ".join(f"“{s.name}”" for s in session.scalars(select(Space)).all()[:12])

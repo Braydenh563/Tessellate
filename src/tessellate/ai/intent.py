@@ -298,16 +298,17 @@ def _classify(message: str) -> str:
     return SMALLTALK if _feeling(message, text) else NOTES
 
 
-#: A message that opens like a request is searched however it feels ("what
-#: was my worst day", "find the notes where I was angry").
-_ASKS = frozenset("what which who when where why how show find list summarise summarize tell give open notes".split())
+#: A message with a request word anywhere is searched however it feels ("what
+#: was my worst day", "Lisbon or Atlas, which is better"), and so is one that
+#: points at a subject ("that thing about sleeping better").
+_ASKS = frozenset("what which who when where why how show find list summarise summarize tell give open notes about".split())
 
 
 def _feeling(message: str, text: str) -> bool:
     """A short statement that is clearly glad or upset and asks for nothing: a
     remark to talk back to, not a search (VADER, L-chat-394)."""
     words = text.split()
-    if "?" in message or len(words) > 8 or words[0] in _ASKS:
+    if "?" in message or len(words) > 8 or not _ASKS.isdisjoint(words):
         return False
     return sentiment.band(message) != "neu"
 
