@@ -115,10 +115,14 @@ def _same(a: frozenset, b: frozenset) -> bool:
     return len(a & b) / len(a | b) >= 0.6
 
 
+#: "how do my two voice memo ideas differ": both are asked for, side by side, so neither replaces the other (L-chat-562).
+_SIDE_BY_SIDE = re.compile(r"\b(?:differ|differs|difference|compare|versus|vs|both|my two)\b", re.I)
+
+
 def current(question: str, notes: list[dict]) -> tuple[list[dict], list[Replaced]]:
     """`notes` with each note a newer one supersedes left out, and what was
     left out; unchanged for a question about the change or the past."""
-    if recognise_questions.says_past(question) or len(notes) < 2:
+    if recognise_questions.says_past(question) or len(notes) < 2 or _SIDE_BY_SIDE.search(question or ""):
         return notes, []
     #: Only the subject asked about: an older note says other things too, and
     #: "what are my uni days" is no reason to set aside an old note on golf.

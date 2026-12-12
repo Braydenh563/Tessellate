@@ -174,3 +174,28 @@ def _proper(name: str, text: str) -> str:
     """The name as the note writes it ("Jonas" for "jonas")."""
     found = re.search(rf"\b{re.escape(name)}\b", text, re.I)
     return found.group(0) if found else name.title()
+
+
+#: "compare the two X notes", "what changed between the two X notes",
+#: "the difference between my two X notes" (2026-10-30 sweep).
+_PAIR_LEAD = lazy_compile(
+    r"^(?:compare|what(?:'s| is| are)? (?:changed|different|the differences?) between|(?:the )?differences? between) (?:the |my )?two "
+)
+
+_PAIR_TAIL = lazy_compile(r"^how (?:do|does) (?:the |my )?two (.+?) (?:differ|compare)$")
+
+
+def pair_subject(q: str) -> str | None:
+    """What the two notes are about in "compare the two X notes", else None (composer_slots asks)."""
+    said = " ".join(q.lower().split())
+    #: "how do my two voice memo ideas differ" is the same pair asked the other way round (L-chat-562).
+    if tail := _PAIR_TAIL.match(said):
+        return tail.group(1)
+    lead = _PAIR_LEAD.match(said)
+    if not lead:
+        return None
+    low = lead.string[lead.end():]
+    for tail in (" notes", " note", " ones"):
+        if low.endswith(tail):
+            return low[: -len(tail)]
+    return low

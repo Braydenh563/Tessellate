@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: a follow-on slot question keeps its subject: "where does he climb" and "is he moving" after a Jonas turn read "he" as Jonas, a bare "how heavy" after "how heavy is my squat" is that question again, and "how do my two voice memo ideas differ" sets both ideas side by side instead of the Guide's Answer style topic (L-chat-562).
 - Chat: "uncategorised notes", "notes without a category" and "unfiled notes" list the notes with no category; "what is left" counts every unticked item past the newest 400 notes; a category answer leaves archived notes out (L-general-526).
 - Speed: the theme toggle no longer flushes style in the click (forced layout 148/227/50 to 0 ms at 4x) and closing Find focuses its opener 50 ms later (74/99/80 to 0 ms); the help popover reads all its boxes before its writes (L-general-501, 502, 503).
 - Chat: one fallback per answer: an out-of-domain answer drops a second "nothing found" paragraph, and a month or weekday no longer reads as a name the notes lack, so "what is happening on 24 November" is a plain date list (L-chat-557).
