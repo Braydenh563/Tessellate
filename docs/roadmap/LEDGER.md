@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 1 | 1 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 6 | 0 | 0 | 0 | 6 |
-| all | 0 | 33 | 1 | 0 | 0 | 34 |
+| all | 0 | 32 | 1 | 0 | 0 | 33 |
 
 ## graph
 
@@ -54,7 +54,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-408** `ui-modernisation` open, S: Dashboard: a slow load packs the widget columns differently from a fast one, because a widget (art) grows after its skeleton clears. From agent 403 sweep. Evidence: frontend/js/dashboard.js sizeDashWidgets; art widget 412 then 431px after its body first draws, data 2s late at 1600: documents, boards, heatmap, week in other columns than a fast load
 - [ ] **L-ui-modernisation-410** `ui-modernisation` open, M: Harper grammar underlines in Quick note and the writing desk. From owner 2026-12-07 library utilisation. Evidence: composer-lint.js:9 COMPOSER_LINT_BOXES is #chat-input, #question only; Harper grammar never reaches #quick-note-text (index.html:1240), #draft-text (2181) or #meeting-transcript (10649). Grammar kinds only: typos belong to the speller audit. Needs a mirror alignment sweep per field
 
 ## timeline
