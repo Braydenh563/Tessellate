@@ -88,6 +88,18 @@ def test_tag_suggest_reads_a_related_word_as_the_tag_it_names(session, tagged, c
     assert tag in tagging.suggest(session, content, have=[])
 
 
+def test_tag_suggest_reads_a_topics_term_that_opens_a_note_as_its_tag(session, tagged):
+    """L-general-432: "Probability" is Statistics' term, and the note opens with it; "warranty" mid-line is not."""
+    assert "statistics" in tagging.suggest(session, "Probability homework", have=[])
+
+
+def test_a_related_word_is_read_only_when_nothing_else_is_offered(session, tagged):
+    """"seminar" is a word for #lecture, but a note that already says #statistics keeps only its own."""
+    manager.create_entry(session, "Lecture one", tags=["lecture"])
+    session.commit()
+    assert tagging.suggest(session, "Statistics seminar", have=[]) == ["statistics"]
+
+
 def test_tag_suggest_does_not_offer_a_tag_for_an_unrelated_note(session, tagged):
     assert tagging.suggest(session, "Pick up the dry cleaning", have=[]) == []
 
@@ -113,6 +125,22 @@ def categories(session, pinned):
 def test_filing_folds_a_typo_to_a_category_name(session, categories):
     decision = lexical_filing.decide(session, "Runing on Tuesday morning")
     assert decision.ranked and decision.ranked[0].name == "Running"
+
+
+def test_filing_reads_a_word_for_the_category_name(session, categories):
+    """L-general-431: a note about Jogging files under Running."""
+    decision = lexical_filing.decide(session, "Jogging before work on Tuesday")
+    assert decision.ranked and decision.ranked[0].name == "Running"
+    assert decision.ranked[0].named
+
+
+def test_filing_does_not_read_a_name_word_amid_another_topics_words(session, categories):
+    """"holiday" names Travel, but a standing order for a fund is Money's (the held-out note)."""
+    manager.create_entry(session, "Holiday booked", category_name="Travel")
+    manager.create_entry(session, "Trip to Rome", category_name="Travel")
+    session.commit()
+    decision = lexical_filing.decide(session, "Set up a standing order for the holiday fund")
+    assert not any(c.name == "Travel" and c.named for c in decision.ranked)
 
 
 def test_filing_leaves_an_unrelated_note_unplaced(session, categories):

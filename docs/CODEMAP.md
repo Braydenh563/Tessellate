@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13792, test files 4004, tests 28351, plan headings 703, app scripts 43, boot scripts 58, script files 635.
+Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13795, test files 4004, tests 28355, plan headings 703, app scripts 43, boot scripts 58, script files 635.
 
 ## Frontend functions (9626)
 
@@ -17122,7 +17122,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13792)
+## Backend modules (13795)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24179,7 +24179,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `answer` | src/tessellate/ai/records.py:379 |
 | `asks` | src/tessellate/ai/records.py:62 |
 
-### src/tessellate/ai/related_terms.py (11)
+### src/tessellate/ai/related_terms.py (12)
 
 | Name | File:line |
 |---|---|
@@ -24191,8 +24191,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_table` | src/tessellate/ai/related_terms.py:143 |
 | `_topics` | src/tessellate/ai/related_terms.py:119 |
 | `close` | src/tessellate/ai/related_terms.py:181 |
-| `expand` | src/tessellate/ai/related_terms.py:217 |
+| `expand` | src/tessellate/ai/related_terms.py:227 |
 | `forms` | src/tessellate/ai/related_terms.py:52 |
+| `names` | src/tessellate/ai/related_terms.py:217 |
 | `related` | src/tessellate/ai/related_terms.py:175 |
 
 ### src/tessellate/ai/relations.py (17)
@@ -24831,21 +24832,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `stem` | src/tessellate/ai/tag_stem.py:21 |
 
-### src/tessellate/ai/tagging.py (36)
+### src/tessellate/ai/tagging.py (38)
 
 | Name | File:line |
 |---|---|
 | `_Ask` | src/tessellate/ai/tagging.py:195 |
 | `_Vocab` | src/tessellate/ai/tagging.py:230 |
-| `_choose` | src/tessellate/ai/tagging.py:451 |
+| `_choose` | src/tessellate/ai/tagging.py:475 |
 | `_damp` | src/tessellate/ai/tagging.py:381 |
 | `_key` | src/tessellate/ai/tagging.py:224 |
 | `_lexicon_grounds` | src/tessellate/ai/tagging.py:118 |
 | `_link_votes` | src/tessellate/ai/tagging.py:325 |
 | `_name_vote` | src/tessellate/ai/tagging.py:289 |
 | `_name_votes` | src/tessellate/ai/tagging.py:304 |
-| `_named_topics` | src/tessellate/ai/tagging.py:478 |
+| `_named_topics` | src/tessellate/ai/tagging.py:502 |
 | `_neighbour_votes` | src/tessellate/ai/tagging.py:269 |
+| `_offer` | src/tessellate/ai/tagging.py:409 |
 | `_offered_again` | src/tessellate/ai/tagging.py:360 |
 | `_owns_topic` | src/tessellate/ai/tagging.py:282 |
 | `_purpose_grounds` | src/tessellate/ai/tagging.py:128 |
@@ -24854,16 +24856,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_rides_a_sibling` | src/tessellate/ai/tagging.py:314 |
 | `_said` | src/tessellate/ai/tagging.py:94 |
 | `_said_outright` | src/tessellate/ai/tagging.py:277 |
-| `_slips_as_tags` | src/tessellate/ai/tagging.py:425 |
+| `_slip` | src/tessellate/ai/tagging.py:432 |
+| `_slips_as_tags` | src/tessellate/ai/tagging.py:440 |
 | `_subsumed` | src/tessellate/ai/tagging.py:387 |
 | `_vocabulary` | src/tessellate/ai/tagging.py:246 |
-| `filled` | src/tessellate/ai/tagging.py:471 |
+| `filled` | src/tessellate/ai/tagging.py:495 |
 | `grounded` | src/tessellate/ai/tagging.py:181 |
-| `grounded_keys` | src/tessellate/ai/tagging.py:466 |
+| `grounded_keys` | src/tessellate/ai/tagging.py:490 |
 | `grounds` | src/tessellate/ai/tagging.py:140 |
 | `lead` | src/tessellate/ai/tagging.py:72 |
-| `merged` | src/tessellate/ai/tagging.py:513 |
-| `new_topics` | src/tessellate/ai/tagging.py:496 |
+| `merged` | src/tessellate/ai/tagging.py:537 |
+| `new_topics` | src/tessellate/ai/tagging.py:520 |
 | `offer_again` | src/tessellate/ai/tagging.py:371 |
 | `reason` | src/tessellate/ai/tagging.py:165 |
 | `stems` | src/tessellate/ai/tagging.py:82 |
@@ -35393,7 +35396,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28351)
+## Tests (28355)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38417,7 +38420,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_regex_whitespace_runs.py | 3 |
 | tests/test_region_read.py | 16 |
 | tests/test_related_elsewhere.py | 9 |
-| tests/test_related_leftovers_l187.py | 17 |
+| tests/test_related_leftovers_l187.py | 21 |
 | tests/test_related_notes.py | 39 |
 | tests/test_related_reason_1112.py | 2 |
 | tests/test_related_terms_l180.py | 8 |

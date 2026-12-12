@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Filing reads a word for a category's name (a note about Jogging files under Running; held-out filing stays 31 of 48, 1 wrong) and tag suggest reads a related word or a topic's opening term as a tag only when the note's own words offer none ("Probability homework" suggests #statistics, "warranty" does not suggest #shopping; tag floor p1 0.731 to 0.851, p3 0.787 to 0.857, recall3 0.722 to 0.742). L-general-431, L-general-432.
 - Chat and Ask find a saved graph view by name ("find my saved view Weekly") with an Open button that applies it on the Graph tab, and the agent lists them: the page mirrors the view names (not each view's node positions, which are too long for the 400-character settings mirror) once the Graph tab has been opened. L-chat-422, L-chat-401.
 - Chat: "What are my notes about bread" lists the notes, and the count on "what did I write about bread" now says when a note is only loosely related ("You have three notes about bread, and one more only loosely related.") so the count and the list agree. L-chat-424.
 - Agent: the exact and compound asks. `search_files` and `list_documents` say the day each was made ("9 November") and a file says the title of the note it is on; `list_everything` reads a document's or note's text as well as its title and takes `a | b` to find two kinds in one call. The anything eval's agent column passes in15, in16 and se12 (only the by-meaning rows still fail). L-chat-423.
