@@ -111,6 +111,7 @@ def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
         body, session,
         lambda: _held_turn(body, session).model_dump(),
         lambda text: ChatResponse(ai_response=text, raw_results=[], search_mode="command", ollama_running=False).model_dump(),
+        leads=(_BUSY_CAUSE, _OFF_CAUSE),
     )
     return ChatResponse(**said)
 
@@ -211,6 +212,11 @@ def _chat_images(session: Session, body: ChatRequest, model_manager, ollama) -> 
     return images_raw, images, image_context
 
 
+#: The app's own status lead on a composed `/chat` answer: a held directive never shapes it (`chat_held.once`).
+_BUSY_CAUSE = "The AI did not answer in time, so this comes from your notes alone."
+_OFF_CAUSE = "The AI is not running, so this comes from your notes alone."
+
+
 def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     """The non-streaming answer when no model runs: the stream's own turn (the
     composer, the counted answers, the slash commands), read to its end, under
@@ -222,11 +228,7 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     #: on the Ask surface, which is what "Ask again" reads back.
     req.use_tools = False
     lead = librarian.offline_message(req.ollama)
-    cause = (
-        "The AI did not answer in time, so this comes from your notes alone."
-        if lead == librarian.BUSY_MESSAGE
-        else "The AI is not running, so this comes from your notes alone."
-    )
+    cause = _BUSY_CAUSE if lead == librarian.BUSY_MESSAGE else _OFF_CAUSE
     meta: dict = {}
     text: list[str] = []
     commanded = _guarded_slash_lines(req)

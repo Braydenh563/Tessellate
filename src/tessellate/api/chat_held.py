@@ -206,7 +206,7 @@ def _closing(shape: _Shape, offer: dict | None) -> Iterator[str]:
 # Chat, one piece: POST /chat -----------------------------------------------------
 
 
-def once(body, session, answer: Callable[[], dict], reply: Callable[[str], dict]) -> dict:  # noqa: ANN001
+def once(body, session, answer: Callable[[], dict], reply: Callable[[str], dict], leads: tuple[str, ...] = ()) -> dict:  # noqa: ANN001
     """The non-streaming route's hook, the stream's own in one piece: `answer()`
     is the turn's response as a dict, run with the directives in force and its
     prose reshaped; a directive, a cancel or a choice is `reply(text)` instead,
@@ -218,10 +218,13 @@ def once(body, session, answer: Callable[[], dict], reply: Callable[[str], dict]
         out = answer()
     if turn is None:
         return out
+    #: The app's own status lead stays word for word: only the answer under it is shaped.
+    text = str(out.get("ai_response") or "")
+    lead = next((f"{x}\n\n" for x in leads if text.startswith(f"{x}\n\n")), "")
     shape = _Shape(turn, body.question)
-    shape.raw = str(out.get("ai_response") or "")
+    shape.raw = text[len(lead):]
     fixed = _regrounded({"sentences": out.get("sentence_grounding")}, shape.keys).get("sentences")
-    return {**out, "ai_response": shape.finished(), "sentence_grounding": fixed or out.get("sentence_grounding") or [], "held": turn.held, "asks": list(CHOICES) if turn.asks else []}
+    return {**out, "ai_response": lead + shape.finished(), "sentence_grounding": fixed or out.get("sentence_grounding") or [], "held": turn.held, "asks": list(CHOICES) if turn.asks else []}
 
 
 # The Guide: /help/ask/stream --------------------------------------------------
