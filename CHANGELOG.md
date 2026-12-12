@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
 - LEDGER: L-general-518 closed as not reproduced (the breathe marks run on the compositor; the owner keeps them moving) and L-general-521 closed with its measured opens.
+- Speed: a streamed Chat turn at 4x CPU no longer restyles the page at every pin (the pane's scroll set the root `data-scrolling` flag, which restyled every `li` and made the companion redraw its 926-part picture), the jump pill reads before it writes, and a status change fades by a Web Animation instead of a forced reflow; longest task over a 22-message transcript 279 to 125 ms (five runs before: 199 to 324; two after: 125, 153), one idle keystroke writes nothing (L-chat-534).
+- Chat: on a phone (600px and under) an answer's head is one line, Copy and the three dots, and its foot is one line, so a one-line answer is 292px tall, not 391 (head 118 to 44, foot 77 to 52; L-chat-542).
 - Chat: "uncategorised notes", "notes without a category" and "unfiled notes" list the notes with no category; "what is left" counts every unticked item past the newest 400 notes; a category answer leaves archived notes out (L-general-526).
 - Speed: the theme toggle no longer flushes style in the click (forced layout 148/227/50 to 0 ms at 4x) and closing Find focuses its opener 50 ms later (74/99/80 to 0 ms); the help popover reads all its boxes before its writes (L-general-501, 502, 503).
 - Perf: the lag reporter logs what the lag budget gates (a press over 100 ms, a frame blocking over 50 ms; were 300 and 200), its idle beat is 250 ms not 100 (timer tasks 13.1 to 7.3 a second, idle callbacks 10.9 to 5.0, 4x idle dashboard), and `apiJson` takes one stack per path, not one per request (L-general-517).

@@ -43,7 +43,8 @@
 
   function chatGhostHide() {
     chatGhost.rest = "";
-    chatGhost.el?.classList.add("hidden");
+    //: Only when it is shown: a keystroke that offers nothing writes nothing (L-chat-534).
+    if (chatGhost.el && !chatGhost.el.classList.contains("hidden")) chatGhost.el.classList.add("hidden");
   }
 
   function chatGhostPlace() {
