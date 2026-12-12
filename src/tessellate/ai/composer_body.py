@@ -630,8 +630,9 @@ def _compare_grid(out: _Answer, sides: tuple[str, ...], own: list[list[NoteView]
 
 def _compare_opening(out: _Answer, question: str, own: list[list[NoteView]], sides: tuple[str, ...], views: list[NoteView], stems: list[set[str]]) -> None:
     """The lead: both lengths, figures or days; two named notes compared; else how many found notes name each side (L-chat-337)."""
-    if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_sides.two_notes(out, own, sides, question)):
-        _compare_lead(out, sides, [sum(1 for v in views if any(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
+    #: A side of two words ("Deep Work") is counted where a note holds both, not either (L-chat-487).
+    if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_sides.two_notes(out, own, sides, question) or composer_sides.amounts(out, own)):
+        _compare_lead(out, sides, [sum(1 for v in views if all(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
 
 
 def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meaning_for, question: str = "") -> bool:  # noqa: ANN001
@@ -676,7 +677,7 @@ def heading_name(label: str) -> str:
 
 def _compare_side(out: _Answer, label: str, side: list, side_terms) -> None:  # noqa: ANN001
     """One side's heading and its lines."""
-    name = heading_name(label)
+    name = heading_name(_cased(out, label))  # "Deep Work" as the notes write it, not "Deep work" (L-chat-487)
     #: Starts the line it heads, so it takes a capital as the note's title does (audit 1031 C24).
     out.t("para", "bold").asked(name[:1].upper() + name[1:]).t("bold")
     #: The lead said each side's count ("one mentions Lisbon and two

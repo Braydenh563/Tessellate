@@ -806,13 +806,17 @@ def _word_count(session: Session) -> StatAnswer:
 
 
 def _has_title(content: str) -> bool:
-    """A note has a title when its first line is a heading, or when that line is all it has and is
-    only a name ("Suica", G14 d), never a one-line sentence ("Just missed the bus": the composer names
-    that one by its quoted first words, `composer_frame.name_of`)."""
+    """A note has a title when its first line is a heading, or when the composer names the note by
+    that line and it stands alone: all the note has ("Suica", G14 d), or over a new sentence or a list ("Standup notes",
+    "Todo"), not over its own sentence carried on ("Suica" over "buy it at the airport"). Never a one-line sentence ("Just
+    missed the bus": the composer names that one by its quoted first words, `composer_frame.name_of`)."""
     lines = [ln for ln in str(content or "").splitlines() if ln.strip()]
     if lines and lines[0].lstrip().startswith("#"):
         return True
-    return len(lines) == 1 and not composer_frame.name_of({"content": content}).startswith("\u201c")
+    #: A first line the composer names the note by ("Standup notes" over its body, "Todo" over a list) is
+    #: its title as much as a heading is (L-chat-481: both were listed as having none).
+    alone = len(lines) == 1 or re.match(r"\s*(?:[-*#]|\d+[.)]|[A-Z])", lines[1]) is not None
+    return bool(lines) and alone and not composer_frame.name_of({"content": content}).startswith("\u201c")
 
 
 def _untitled(session: Session) -> StatAnswer:
