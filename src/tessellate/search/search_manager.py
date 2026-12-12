@@ -32,7 +32,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks, own_vocabulary, title_rank
+from tessellate.search import long_question, matrix_hooks, own_vocabulary, related_match, title_rank
 from tessellate.search import query as query_understanding
 from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
@@ -136,7 +136,7 @@ def entries_between(session: Session, since, until, limit: int = 40, archived: b
     )
 
 
-def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]:
+def keyword_search(session: Session, query: str, limit: int = 10, related: bool = False) -> list[Entry]:
     """Find entries by words, best match first.
 
     This used to be one `LIKE %query%`, which meant the query had to appear as
@@ -156,7 +156,7 @@ def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]
     partial answer beats an empty page.
 
     This matters most with no AI running: keyword search is then the whole of
-    search, not a fallback.
+    search, not a fallback. `related` (Chat's find) ORs in related words.
     """
     terms = _meaningful_terms(query)
     if not terms:
@@ -173,14 +173,14 @@ def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]
     if any(cjk.has(term) for term in terms):
         return _substring_entries(session, terms, base, limit)
 
-    def matching(require_all: bool, words: list[str] | None = None) -> dict[int, float]:
+    def matching(require_all: bool, words: list[str] | None = None, expr: str | None = None) -> dict[int, float]:
         # `terms` are pre-filtered to \W-stripped words by `_meaningful_terms`,
         # so none of them can contain FTS5 query-syntax characters, safe to
         # join directly rather than needing to quote/escape each one. (A
         # trailing `*` from the prefix stage is FTS5's own prefix operator.)
         #: Each word in every spelling it has ("colour" asks for "color"
         #: too, INBOX 895): the index read both ways without a rebuild.
-        match_expr = (" AND " if require_all else " OR ").join(variants.fts_group(w) for w in (words or terms))
+        match_expr = expr or (" AND " if require_all else " OR ").join(variants.fts_group(w) for w in (words or terms))
         rows = session.execute(
             text(
                 "SELECT rowid, bm25(entries_fts, 1.0, 4.0) AS score "
@@ -213,6 +213,7 @@ def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]
             scores = matching(require_all=True, words=corrected)
             if scores:
                 phrase_terms = corrected
+    scores = scores or related_match.scores(terms, matching, related)
     if not scores:
         scores = matching(require_all=False, words=_any_words(terms))
     if not scores:
@@ -1365,7 +1366,7 @@ def _candidates(session: Session, subject: str, embeddings: EmbeddingService, sc
         session, subject, embeddings, limit=FUSION_DEPTH,
         min_similarity=_min_sim, relative_z_margin=_z_margin,
     )
-    keyword = keyword_search(session, subject, limit=FUSION_DEPTH)
+    keyword = keyword_search(session, subject, limit=FUSION_DEPTH, related=True)
     if scope is not None:
         also = memberships.also_ids(session, scope.id)
         if semantic is not None:

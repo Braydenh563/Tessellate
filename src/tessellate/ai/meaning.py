@@ -138,6 +138,14 @@ def fold_typo(word: str, vocab: set[str]) -> str | None:
     return best if best is None or _may_fold(word, best) else None
 
 
+def fold_allowed(word: str, best: str) -> bool:
+    """The two rules of `fold_typo` for a fold the page chose (meaning.js
+    cannot hold the language's word list or the notebook's words): not the
+    person's own word, and a word of the language only to its own form
+    (L-general-188)."""
+    return not own_words.holds(word) and _may_fold(word, best)
+
+
 def _may_fold(word: str, best: str) -> bool:
     """A word of the language folds only to its own form ("plans" is "plan",
     "devices" is "device"), never to another word ("rest" is not "reset")."""
@@ -256,6 +264,11 @@ def near(query: str, texts: list[str], embed_many) -> list[dict]:  # noqa: ANN00
             scored.append({"i": index, "score": round(score, 3)})
     scored.sort(key=lambda item: -item["score"])
     return scored[:NEAR_TOP]
+
+
+def fold_refused(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """The (word, folded) pairs `fold_allowed` refuses."""
+    return [(word, best) for word, best in pairs if not fold_allowed(word.lower(), best.lower())]
 
 
 def table() -> dict:

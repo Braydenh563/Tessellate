@@ -124,11 +124,11 @@ MID_TOPICS: list[dict] = [
             "in:work for a space or category, cat:work (or -cat:work), tags:<2 for how many tags, kind:chat, before:tuesday, after:2025-06-30, "
             "has:image, is:pinned, title:budget for titles only, is:deleted to look in the bin "
             '(otherwise left out), a "quoted phrase", and -word or -tag:work (also -kind:, -is:, -title:) to leave something '
-            "out. A filter it does not know is named under the box. Numbers match as typed. The star saves a search as a row in the Notes sidebar. A small typo that "
+            "out. An unknown filter is named under the box. Numbers match as typed. The star saves a search as a row in the Notes sidebar. A small typo that "
             "finds nothing is searched as the nearest word your notes use, "
             'and the line says "showing results for" it. When nothing matches, '
-            "it says what was searched and offers one way on: every kind, a "
-            "spelling, or the nearest feature. To narrow only the "
+            "it says what was searched and offers one way on: every kind, "
+            "Maybe you mean (a title), a spelling, or a feature. To narrow only the "
             "notes list, use Filter notes on the Your notes tab. Every search box "
             "suggests as you type: your recent searches first, then note titles, "
             "tags and categories that start with your words (a Library list's box: "
