@@ -71,6 +71,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Guide: the Find anything topic opens on a sentence that stands alone again (the lead had grown to 100 words with the Notes sidebar field; L195).
 - Fixed: "turn off spell check" and any other setting the app has is its own act again, not "a phone or another app's job": the out-of-scope reader now leaves "turn on/off" alone when a setting name follows (`app_acts.SETTING_WORDS`), and "turn on the lights" is still refused (INBOX 1113).
 - Fixed: in Chat, "remember that I prefer short answers" shows the remember card again (Confirm, Undo) instead of saving it at once; the held-directives reader leaves "remember that ..." to the act on a surface that has acts, and the Guide still saves it directly (L114, INBOX 1114).
 - Ask runs quizzes and flashcards itself, notes of plain facts are quizzable (a blank where the date or name was), "make 5 questions" and typos like "qiuz me" work, every Settings toggle, text size and persona role is an act, and the agent sets text size, zoom and theme and downloads an exported note through the browser (L-chat-395, 396, 397, 403, 404, 406).
