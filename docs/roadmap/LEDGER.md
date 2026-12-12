@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 77 | 0 | 0 | 0 | 77 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 13 | 0 | 0 | 0 | 13 |
+| documents | 0 | 12 | 0 | 0 | 0 | 12 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 108 | 0 | 0 | 0 | 108 |
+| all | 0 | 107 | 0 | 0 | 0 | 107 |
 
 ## graph
 
@@ -104,7 +104,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## documents
 - [ ] **L-documents-184** `documents` open, S: Leaving the Library tab closes an open document back to the Documents subtab; boards and maps stay open. Keep the document open on return like boards and maps; a double click on the Library tab still goes back to the list. From owner 2026-12-12.
-- [ ] **L-documents-194** `documents` open, S: Docs audit 10 (low, a11y): Exported HTML carries `aria-level="3"` on `<h1>` elements (copied from the in-app preview), and has two `<h1>` when the document starts with its own heading. Fix: Export serialiser strips app-only ARIA; title heading omitted when the content opens with the same H1 (the .md export already does this). From deep audit Docs 2026-12-12 row 10. Evidence: `s9.js`, exported file in `docs-audit/dl/`.
 - [ ] **L-documents-195** `documents` open, S: Docs audit 11 (low, a11y): Focus is dropped to `<body>` after Delete, Print, "Copy app link" and after opening the "Extract notes" panel. Fix: Every action that removes or hides its trigger moves focus to a named target (editor or list row). From deep audit Docs 2026-12-12 row 11. Evidence: `s10.js`, `s18.js`, `s19.js`: `document.activeElement` BODY.
 - [ ] **L-documents-196** `documents` open, S: Docs audit 12 (low, ux): `/tabl` then Enter inserts "Table of contents", not "Table": the list is in registry order, not best match first. Fix: Rank exact and prefix title matches first in every filtered menu. From deep audit Docs 2026-12-12 row 12. Evidence: `s4c.out`.
 - [ ] **L-documents-197** `documents` open, S: Docs audit 13 (low, bug): Slash "Code block" takes two undos; the first leaves an unclosed "```" fence. Fix: A slash command is one transaction (one undo step). From deep audit Docs 2026-12-12 row 13. Evidence: `s5.js`.

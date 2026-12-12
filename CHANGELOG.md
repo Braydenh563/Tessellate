@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Exported HTML has one opening h1 and no app-only aria-level on its headings (L-documents-194).
 - Find and replace opened from Read switches to Edit, so its panel shows (a phone opens a document in Read), and its fields and buttons are 44px targets on a phone (L-documents-192, L-documents-193).
 - A phone reaches Find and replace in a document from the dock's ⋯ menu; the formatting bar's magnifier is hidden there (L-documents-192).
 - On a phone the document title takes its own row in the dock and the status bar drops facts (the words alone, the goal as its flag) instead of cutting every item short (L-documents-191).

@@ -104,3 +104,12 @@ def test_the_find_panel_fields_and_buttons_are_whole_targets():
     for selector in (".cm-search .cm-button {", ".cm-search .cm-textfield {"):
         body = lazy.split(f":is(.doc-editor, .note-surface) {selector}")[1].split("}")[0]
         assert "min-block-size: var(--target-min);" in body, selector
+
+
+def test_exported_html_has_no_app_aria_level_and_one_opening_h1():
+    """L-documents-194: the exported file kept the preview's `aria-level="3"` on every `<h1>`, and the app's
+    title line stood as a second `<h1>` above a body that opens on its own."""
+    clean = _js("documents-export-ops.js").split("docExportClean.rest = (root) => {")[1].split("\n  };\n")[0]
+    assert 'if (attribute.name === "aria-level") node.removeAttribute("aria-level");' in clean
+    run = _js("documents-export.js").split("async function docExportHtmlRun(")[1].split("\n  }\n")[0]
+    assert '!slides && titleLine?.nextElementSibling?.tagName === "H1"' in run
