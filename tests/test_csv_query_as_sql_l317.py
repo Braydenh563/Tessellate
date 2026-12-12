@@ -20,7 +20,7 @@ def test_query_as_sql_is_a_panel_action_only_a_csv_shows():
     panel = _panel()
     assert 'button("Query as SQL", "ph-database"' in panel
     assert 'query.classList.toggle("hidden", docFileType().ext !== "csv")' in panel
-    assert "tests, query, again" in panel
+    assert "made.tests, made.query, made.again" in panel
 
 
 def test_it_makes_a_sql_document_of_the_tables_name_and_runs_it():

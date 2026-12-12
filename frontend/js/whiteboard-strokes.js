@@ -232,9 +232,9 @@
       };
 
       try {
-        const res = await apiJson("/whiteboard/sketches", { method: "POST", body: JSON.stringify(sketchData) });
+        //: Offline, kept drawn and sent when the server is back; the create pushes its Undo (L-whiteboard-109).
+        const res = await wbInstances.outbox.createSketch(sketchData);
         wbState.sketches.push(res);
-        wbPushUndo({ action: "create", kind: "sketch", id: res.id });
         // Hand off to renderWhiteboard's own data-bound element for this
         // sketch: a real bug found while adding the eraser: this raw `<path>`
         // is not part of the `g.sketch-group` selection renderWhiteboard binds

@@ -451,8 +451,8 @@ def check_sketch_data(data: str) -> str:
 
 
 class WhiteboardSketchIn(WhiteboardSketchBase):
-    """A sketch as a client sends it: checked. Reading one back
-    (`WhiteboardSketchOut`) never refuses a row that is already stored."""
+    """A sketch as a client sends it: checked. Reading one back (`WhiteboardSketchOut`) never refuses a row that is already stored."""
+    client_key: str | None = Field(default=None, max_length=80)  # the board outbox's name for a create (L-whiteboard-109)
 
     @field_validator("data")
     @classmethod

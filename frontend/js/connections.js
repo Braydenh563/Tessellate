@@ -321,6 +321,12 @@ async function drawNotesRail(entry, key) {
   const seq = ++notesRailSeq;
   let answer = notesRailCache.get(key);
   if (!answer) {
+    //: A note the scroll is only passing (the spy's pick, not a click) waits for the scroll to rest before its three routes are asked
+    //: (L-general-508: 60 requests in a 30-step wheel): the newest draw bumps the sequence, so one that is not the newest afterwards never fetches.
+    if (window.notesRailScrollPick === entry.id) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      if (seq !== notesRailSeq) return;
+    }
     const [links, near, back] = await Promise.all([
       apiJson(`/entries/${entry.id}/connections`, { silent: true }).catch(() => null),
       apiJson(`/resurface/near/${entry.id}`, { silent: true }).catch(() => null),

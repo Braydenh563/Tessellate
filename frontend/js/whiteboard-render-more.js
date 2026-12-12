@@ -312,6 +312,7 @@ renderWhiteboard.parts.wbClassSketches = function wbClassSketches(sketchUpdate) 
     const on = !!want(d);
     if (this.classList.contains(name) !== on) this.classList.toggle(name, on);
   });
+  classIfChanged(sketchUpdate, "wb-unsaved", (d) => wbInstances.outbox.pending(d)); // kept on this tab, not yet sent (L-whiteboard-109)
   classIfChanged(sketchUpdate, "wb-link-sketch", (d) => {
     try {
       return String(JSON.parse(d.data)?.type || "").startsWith("link-");

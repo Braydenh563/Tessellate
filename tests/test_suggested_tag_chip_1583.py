@@ -44,6 +44,7 @@ class El {
 const sent = [];
 const ctx = {
   document: { createElement: (t) => new El(t) },
+  rowOn: (el, type, fn) => el.addEventListener(type, fn),
   chip: (text, cls) => { const c = new El("span"); c.className = `chip ${cls}`; c.children.push({ label: text }); return c; },
   setLabel: (el, label) => { el.label = label; },
   answerTags: (entry, answer) => sent.push(answer),

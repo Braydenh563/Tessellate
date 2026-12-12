@@ -685,6 +685,8 @@
   //: depth is counted from the top of the file to the end of what is shown, so
   //: it is right wherever the view scrolls to; past the checker's own size cap
   //: it is not worth a keystroke and nothing is coloured.
+  //: How far above a change or the last tree's end a rescan starts (a node closed early ends inside it).
+  const DOC_BRACKET_REPARSE = 512;
   const DOC_BRACKET_NOT_CODE = /String|string|Comment|comment|RegExp|regexp|^Text$|AttributeValue|^Escape$|^meta$/;
 
   //: `[position, depth]` for each bracket of `text` from `start` on, the depth
@@ -701,7 +703,8 @@
       if (open < 0 && close < 0) continue;
       if (!inCode(base + i)) continue;
       if (close >= 0) depth = Math.max(0, depth - 1);
-      if (base + i >= start) found.push([base + i, depth]);
+      //: The third field is the depth after the bracket, where a scan cut here resumes (`docBracketCut`).
+      if (base + i >= start) found.push([base + i, depth, depth + (open >= 0 ? 1 : 0)]);
       if (open >= 0) depth += 1;
     }
     found.depth = depth;
@@ -712,9 +715,10 @@
   //: scroll asks for more of the same file, so it counts only the text past
   //: where the last scan stopped (a 20,000-line file scrolled was a scan from
   //: offset 0 per frame, 311 ms of 461 at 4x, audit 1206 row 7). `cache` is
-  //: `{doc, tree, upto, depth, found}`; the result is the brackets in `[from, end)`.
+  //: `{doc, upto, depth, found}`; the result is the brackets in `[from, end)`. A new
+  //: document or parse is the caller's to say, by `docBracketCut` at the first place it may differ.
   function docBracketScan(cache, state, from, end, tree) {
-    if (cache.doc !== state.doc || cache.tree !== tree) Object.assign(cache, { doc: state.doc, tree, upto: 0, depth: 0, found: [] });
+    if (cache.doc !== state.doc) Object.assign(cache, { doc: state.doc, upto: 0, depth: 0, found: [] });
     if (end > cache.upto) {
       const inCode = (i) => !DOC_BRACKET_NOT_CODE.test(tree.resolveInner(i, 1).name);
       const more = docBracketDepths(state.sliceDoc(cache.upto, end), 0, inCode, cache.upto, cache.depth);
@@ -722,6 +726,22 @@
       Object.assign(cache, { upto: end, depth: more.depth });
     }
     return cache.found.filter(([i]) => i >= from && i < end);
+  }
+
+  //: **Keeps the scan above `pos` and resumes from there** (L-documents-213: a key in a 465,000-character
+  //: file rescanned from offset 0 on a timer that dispatched a second update). Text above an edit, and
+  //: above where the last parse reached, reads as it did; `doc` is the document they now belong to.
+  function docBracketCut(cache, pos, doc) {
+    const found = cache.found || [];
+    let [lo, hi] = [0, found.length];
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (found[mid][0] < pos) lo = mid + 1;
+      else hi = mid;
+    }
+    found.length = lo;
+    const last = found[lo - 1];
+    Object.assign(cache, { doc, found, upto: last ? last[0] + 1 : 0, depth: last ? last[2] : 0 });
   }
 
   function docBracketColours(CM) {
@@ -736,37 +756,24 @@
       const found = docBracketScan(cache, view.state, ranges[0].from, end, CM.language.syntaxTree(view.state));
       return Decoration.set(found.map(([i, depth]) => marks[depth % 3].range(i, i + 1)));
     };
-    //: **Mapped on a keystroke, counted again once the typing pauses** (audit
-    //: 1031 CE3: this pass runs from the top of the file to the end of what is
-    //: shown, with a tree lookup per bracket: 567 ms of a 20-key run in a
-    //: 7,000-line file at 4x). Each key moves the colours already drawn with the
-    //: change, so a bracket typed is plain and a depth that moved is stale for
-    //: a fifth of a second; a scroll still counts at once, since nothing is
-    //: drawn yet where it lands.
+    //: **Counted on from the change, in the update** (audit 1031 CE3's 200 ms timer `dispatch` was a
+    //: second whole update after every key and parse step, L-documents-213). An edit keeps every bracket
+    //: above it, a parse step every one above the last tree's end, less `DOC_BRACKET_REPARSE`.
     docBracketColourCache = ViewPlugin.fromClass(
-      class {
+      class DocBracketColours {
         constructor(view) {
-          this.view = view;
-          this.timer = 0;
           this.scanned = {};
           this.decorations = build(view, this.scanned);
         }
         update(update) {
-          const moved = CM.language.syntaxTree(update.startState) !== CM.language.syntaxTree(update.state);
-          if (update.docChanged) this.decorations = this.decorations.map(update.changes);
-          if (update.docChanged || moved) this.later();
-          else if (update.viewportChanged) this.decorations = build(update.view, this.scanned);
-        }
-        later() {
-          clearTimeout(this.timer);
-          this.timer = setTimeout(() => {
-            this.timer = 0;
-            this.decorations = build(this.view, this.scanned);
-            this.view.dispatch({});
-          }, 200);
-        }
-        destroy() {
-          clearTimeout(this.timer);
+          const before = CM.language.syntaxTree(update.startState);
+          const moved = before !== CM.language.syntaxTree(update.state);
+          if (update.docChanged || moved) {
+            let cut = moved ? before.length - DOC_BRACKET_REPARSE : Infinity;
+            update.changes.iterChangedRanges((fromA) => (cut = Math.min(cut, fromA - DOC_BRACKET_REPARSE)));
+            docBracketCut(this.scanned, Math.max(0, cut), update.state.doc);
+          }
+          if (update.docChanged || moved || update.viewportChanged) this.decorations = build(update.view, this.scanned);
         }
       },
       { decorations: (p) => p.decorations }

@@ -55,6 +55,7 @@ def test_the_find_panel_folds_to_one_row_on_a_phone():
 def test_a_typed_fence_opens_the_language_menu_but_a_closing_fence_or_a_paste_does_not():
     """L-documents-236: three backticks at a line start never opened the menu (only the / command did)."""
     editor = _js("editor.js")
+    #: fenceOpens moved beside editorHandleInput in the lazy editor.js (a boot file setting it threw on load); intent unchanged.
     opens = _js("editor.js").split("editorHandleInput.fenceOpens = ")[1].split("\n};\n")[0]
     assert "typed && editorTokenAt(textarea, \"```\")" in opens and "% 2 === 0" in opens
     handle = editor.split("function editorHandleInput(")[1].split("\n}\n")[0]
