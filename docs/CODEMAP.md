@@ -21120,9 +21120,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `keep_subject` | src/tessellate/ai/composer_talk.py:438 |
 | `previous` | src/tessellate/ai/composer_talk.py:103 |
 | `reply` | src/tessellate/ai/composer_talk.py:290 |
-| `social_turn` | src/tessellate/ai/composer_talk.py:597 |
+| `social_turn` | src/tessellate/ai/composer_talk.py:599 |
 | `study_yes` | src/tessellate/ai/composer_talk.py:361 |
-| `stumped_asks` | src/tessellate/ai/composer_talk.py:592 |
+| `stumped_asks` | src/tessellate/ai/composer_talk.py:594 |
 
 ### src/tessellate/ai/composer_tally.py (15)
 

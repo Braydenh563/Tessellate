@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Composer boundary kept at 63 dependencies: the suggested-question chip (L-chat-468) is read by the caller and handed to the closing, not imported by the composer.
 - Tag suggest on save: the note is cleaned once for both passes and the related pass is skipped when no related word changes its reading, so a save tokenises 30 texts at the 40 bound again (55 since the two-pass suggest, L-general-432).
 - Chat: the question an answer suggests (Try "what did I do last week?") is its first chip, so the capability answer can be followed with one click, with or without a model, and keeps its own follow-on chips (L-chat-468).
 - Chat's "notes about" lead counts a loosely related note only when its title or tags name the subject: "from when to when did I write about running" says "three notes about running, 1 to 25 October." and no longer counts "PaaS runs your code" (L-chat-424 kept: Banana bread is still counted for bread).
