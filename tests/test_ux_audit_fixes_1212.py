@@ -24,9 +24,11 @@ def test_437_click_away_reads_the_dispatch_path():
 def test_438_board_card_title_track_yields_on_phones():
     css = read("frontend/css/library-lazy.css")
     i = css.index("On a phone the title track gives way")
-    block = css[i : i + 700]
+    block = css[i : i + 900]
     assert "@media (max-width: 599.98px)" in block
-    assert "flex: 1 1 8rem" in block and "flex-wrap: wrap" in block
+    # L-whiteboard-110 measured the same row and gave the title what is left of
+    # the line (flex: 1 1 0) with the counts on their own: the track still yields.
+    assert "flex: 1 1 0" in block and "flex-wrap: wrap" in block
 
 
 def test_439_phone_note_meta_wraps_and_may_shrink():

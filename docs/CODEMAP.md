@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9647, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13906, test files 4058, tests 28631, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9658, frontend ids 2930, CSS sections 557, backend routes 801, backend modules 13917, test files 4069, tests 28672, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9647)
+## Frontend functions (9658)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -772,16 +772,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:411 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:372 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:391 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:416 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:318 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:417 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:378 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:397 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:422 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:324 |
 | `switchTab` | frontend/js/navigation-tabs.js:4 |
-| `tabPlaceholder` | frontend/js/navigation-tabs.js:254 |
-| `tabSkeletonBar` | frontend/js/navigation-tabs.js:235 |
-| `tabSkeletonDock` | frontend/js/navigation-tabs.js:245 |
-| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:224 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:260 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:241 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:251 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:230 |
 
 ### frontend/js/navigation-scroll.js (12)
 
@@ -6342,7 +6342,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcWarmFinish` | frontend/js/graph-canvas-scene.js:281 |
 | `gcWarmStep` | frontend/js/graph-canvas-scene.js:246 |
 
-### frontend/js/graph-canvas-select.js (18)
+### frontend/js/graph-canvas-select.js (19)
 
 | Name | File:line |
 |---|---|
@@ -6352,15 +6352,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcCloseNodeMenu` | frontend/js/graph-canvas-select.js:347 |
 | `gcDrawSelection` | frontend/js/graph-canvas-select.js:114 |
 | `gcDrawTraceEnds` | frontend/js/graph-canvas-select.js:93 |
-| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:474 |
+| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:512 |
 | `gcPinSelection` | frontend/js/graph-canvas-select.js:169 |
 | `gcPointInPolygon` | frontend/js/graph-canvas-select.js:10 |
-| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:517 |
+| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:555 |
 | `gcSelectedNodes` | frontend/js/graph-canvas-select.js:203 |
 | `gcSelectionChanged` | frontend/js/graph-canvas-select.js:147 |
-| `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:415 |
-| `gcThemeGhost` | frontend/js/graph-canvas-select.js:534 |
-| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:510 |
+| `gcShowGroundMenu` | frontend/js/graph-canvas-select.js:413 |
+| `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:453 |
+| `gcThemeGhost` | frontend/js/graph-canvas-select.js:572 |
+| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:548 |
 | `gcWireLasso` | frontend/js/graph-canvas-select.js:52 |
 | `gcWireNodeMenu` | frontend/js/graph-canvas-select.js:351 |
 | `gcWireSelectionDock` | frontend/js/graph-canvas-select.js:207 |
@@ -6479,7 +6480,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `arcPath` | frontend/js/graph-layout.js:508 |
 | `arcRise` | frontend/js/graph-layout.js:528 |
-| `fillTracePickers` | frontend/js/graph-layout.js:662 |
+| `fillTracePickers` | frontend/js/graph-layout.js:666 |
 | `frameTree` | frontend/js/graph-layout.js:538 |
 | `graphGroupNode` | frontend/js/graph-layout.js:180 |
 | `graphLayout` | frontend/js/graph-layout.js:92 |
@@ -6494,38 +6495,39 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `hierarchyPath` | frontend/js/graph-layout.js:490 |
 | `layoutHierarchy` | frontend/js/graph-layout.js:338 |
 | `layoutTreemap` | frontend/js/graph-layout.js:272 |
-| `pickTraceEnd` | frontend/js/graph-layout.js:703 |
+| `pickTraceEnd` | frontend/js/graph-layout.js:707 |
 | `radialRings` | frontend/js/graph-layout.js:234 |
 | `replyLoops` | frontend/js/graph-layout.js:254 |
 | `setGraphPhysicsEnabled` | frontend/js/graph-layout.js:124 |
-| `setTracePanelOpen` | frontend/js/graph-layout.js:669 |
-| `traceHint` | frontend/js/graph-layout.js:739 |
-| `traceLabel` | frontend/js/graph-layout.js:758 |
-| `unpickTraceEnd` | frontend/js/graph-layout.js:746 |
+| `setTracePanelOpen` | frontend/js/graph-layout.js:673 |
+| `traceHint` | frontend/js/graph-layout.js:743 |
+| `traceLabel` | frontend/js/graph-layout.js:762 |
+| `unpickTraceEnd` | frontend/js/graph-layout.js:750 |
 
-### frontend/js/graph-minimap.js (19)
+### frontend/js/graph-minimap.js (20)
 
 | Name | File:line |
 |---|---|
-| `closeGraphNewNote` | frontend/js/graph-minimap.js:29 |
-| `exportGraphPng` | frontend/js/graph-minimap.js:84 |
-| `graphGlide` | frontend/js/graph-minimap.js:459 |
-| `graphGlideMs` | frontend/js/graph-minimap.js:390 |
-| `graphMinimapCanShow` | frontend/js/graph-minimap.js:187 |
-| `graphMinimapChildren` | frontend/js/graph-minimap.js:209 |
-| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:142 |
-| `graphMinimapFinite` | frontend/js/graph-minimap.js:495 |
-| `graphMinimapFrame` | frontend/js/graph-minimap.js:509 |
-| `graphMinimapPaint` | frontend/js/graph-minimap.js:234 |
-| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:194 |
-| `graphMinimapSet` | frontend/js/graph-minimap.js:227 |
-| `graphMinimapShown` | frontend/js/graph-minimap.js:179 |
-| `graphRailOffset` | frontend/js/graph-minimap.js:628 |
-| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:596 |
-| `initGraphRailToken` | frontend/js/graph-minimap.js:633 |
-| `initGraphToastClearance` | frontend/js/graph-minimap.js:659 |
+| `closeGraphNewNote` | frontend/js/graph-minimap.js:49 |
+| `exportGraphPng` | frontend/js/graph-minimap.js:107 |
+| `graphGlide` | frontend/js/graph-minimap.js:482 |
+| `graphGlideMs` | frontend/js/graph-minimap.js:413 |
+| `graphMinimapCanShow` | frontend/js/graph-minimap.js:210 |
+| `graphMinimapChildren` | frontend/js/graph-minimap.js:232 |
+| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:165 |
+| `graphMinimapFinite` | frontend/js/graph-minimap.js:518 |
+| `graphMinimapFrame` | frontend/js/graph-minimap.js:532 |
+| `graphMinimapPaint` | frontend/js/graph-minimap.js:257 |
+| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:217 |
+| `graphMinimapSet` | frontend/js/graph-minimap.js:250 |
+| `graphMinimapShown` | frontend/js/graph-minimap.js:202 |
+| `graphNewMayLeave` | frontend/js/graph-minimap.js:31 |
+| `graphRailOffset` | frontend/js/graph-minimap.js:651 |
+| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:619 |
+| `initGraphRailToken` | frontend/js/graph-minimap.js:656 |
+| `initGraphToastClearance` | frontend/js/graph-minimap.js:682 |
 | `placeGraphNewNote` | frontend/js/graph-minimap.js:7 |
-| `saveGraphNewNote` | frontend/js/graph-minimap.js:38 |
+| `saveGraphNewNote` | frontend/js/graph-minimap.js:60 |
 
 ### frontend/js/graph-popup-mentions.js (4)
 
@@ -6566,67 +6568,67 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeGraphLinkPeek` | frontend/js/graph-popup.js:244 |
-| `graphLinkKind` | frontend/js/graph-popup.js:251 |
-| `graphNodeLabel` | frontend/js/graph-popup.js:351 |
+| `closeGraphLinkPeek` | frontend/js/graph-popup.js:245 |
+| `graphLinkKind` | frontend/js/graph-popup.js:252 |
+| `graphNodeLabel` | frontend/js/graph-popup.js:352 |
 | `graphPanToNode` | frontend/js/graph-popup.js:15 |
-| `graphPanelRoom` | frontend/js/graph-popup.js:569 |
-| `graphPopupCap` | frontend/js/graph-popup.js:708 |
-| `graphPopupMediaRefs` | frontend/js/graph-popup.js:488 |
-| `graphPopupShows` | frontend/js/graph-popup.js:106 |
-| `graphRemoveLink` | frontend/js/graph-popup.js:209 |
-| `graphSearchClear` | frontend/js/graph-popup.js:42 |
+| `graphPanelRoom` | frontend/js/graph-popup.js:570 |
+| `graphPopupCap` | frontend/js/graph-popup.js:714 |
+| `graphPopupMediaRefs` | frontend/js/graph-popup.js:489 |
+| `graphPopupShows` | frontend/js/graph-popup.js:107 |
+| `graphRemoveLink` | frontend/js/graph-popup.js:210 |
+| `graphSearchClear` | frontend/js/graph-popup.js:43 |
 | `graphSearchGo` | frontend/js/graph-popup.js:24 |
-| `graphSearchKey` | frontend/js/graph-popup.js:52 |
+| `graphSearchKey` | frontend/js/graph-popup.js:53 |
 | `graphSearchStepIndex` | frontend/js/graph-popup.js:9 |
-| `openGraphLinkPanel` | frontend/js/graph-popup.js:366 |
-| `openGraphLinkPeek` | frontend/js/graph-popup.js:259 |
-| `openGraphPopup` | frontend/js/graph-popup.js:110 |
-| `renderGraphPopupHeader` | frontend/js/graph-popup.js:69 |
-| `renderGraphPopupMedia` | frontend/js/graph-popup.js:509 |
-| `syncGraphPopupSave` | frontend/js/graph-popup.js:198 |
-| `watchGraphPopupSize` | frontend/js/graph-popup.js:685 |
+| `openGraphLinkPanel` | frontend/js/graph-popup.js:367 |
+| `openGraphLinkPeek` | frontend/js/graph-popup.js:260 |
+| `openGraphPopup` | frontend/js/graph-popup.js:111 |
+| `renderGraphPopupHeader` | frontend/js/graph-popup.js:70 |
+| `renderGraphPopupMedia` | frontend/js/graph-popup.js:510 |
+| `syncGraphPopupSave` | frontend/js/graph-popup.js:199 |
+| `watchGraphPopupSize` | frontend/js/graph-popup.js:691 |
 
 ### frontend/js/graph-render.js (22)
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:611 |
-| `focusGraphNode` | frontend/js/graph-render.js:278 |
+| `fitGraphToView` | frontend/js/graph-render.js:615 |
+| `focusGraphNode` | frontend/js/graph-render.js:282 |
 | `graphCalmScheme` | frontend/js/graph-render.js:149 |
 | `graphCategoryScale` | frontend/js/graph-render.js:160 |
-| `graphDensestBox` | frontend/js/graph-render.js:596 |
-| `graphEndpoint` | frontend/js/graph-render.js:198 |
+| `graphDensestBox` | frontend/js/graph-render.js:600 |
+| `graphEndpoint` | frontend/js/graph-render.js:200 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
-| `graphFill` | frontend/js/graph-render.js:224 |
-| `graphFitClear` | frontend/js/graph-render.js:569 |
-| `graphFitFrame` | frontend/js/graph-render.js:543 |
+| `graphFill` | frontend/js/graph-render.js:226 |
+| `graphFitClear` | frontend/js/graph-render.js:573 |
+| `graphFitFrame` | frontend/js/graph-render.js:547 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:329 |
-| `graphLocalQuery` | frontend/js/graph-render.js:189 |
-| `graphNeighbourInDirection` | frontend/js/graph-render.js:257 |
-| `graphNodeById` | frontend/js/graph-render.js:250 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:310 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:333 |
+| `graphLocalQuery` | frontend/js/graph-render.js:191 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:261 |
+| `graphNodeById` | frontend/js/graph-render.js:254 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:314 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:364 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:368 |
 | `renderGraph` | frontend/js/graph-render.js:165 |
 
 ### frontend/js/graph-search.js (9)
 
 | Name | File:line |
 |---|---|
-| `applyGraphHighlight` | frontend/js/graph-search.js:123 |
+| `applyGraphHighlight` | frontend/js/graph-search.js:148 |
 | `graphNodeMatches` | frontend/js/graph-search.js:60 |
 | `graphPreviewLower` | frontend/js/graph-search.js:52 |
 | `graphReadPhrase` | frontend/js/graph-search.js:17 |
 | `graphSearchCountText` | frontend/js/graph-search.js:88 |
 | `graphSearchFor` | frontend/js/graph-search.js:71 |
 | `graphSearchNodes` | frontend/js/graph-search.js:83 |
-| `graphSearchRefresh` | frontend/js/graph-search.js:94 |
-| `graphSearchTyped` | frontend/js/graph-search.js:150 |
+| `graphSearchRefresh` | frontend/js/graph-search.js:116 |
+| `graphSearchTyped` | frontend/js/graph-search.js:175 |
 
 ### frontend/js/graph-tessellate.js (13)
 
@@ -6772,30 +6774,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopLoop` | frontend/js/graph-worker.js:1270 |
 | `tickOnce` | frontend/js/graph-worker.js:639 |
 
-### frontend/js/graph.js (21)
+### frontend/js/graph.js (22)
 
 | Name | File:line |
 |---|---|
-| `graphApplySettings` | frontend/js/graph.js:1219 |
-| `graphApplyView` | frontend/js/graph.js:672 |
-| `graphAutoFitOn` | frontend/js/graph.js:843 |
-| `graphCaptureSettings` | frontend/js/graph.js:1186 |
-| `graphCaptureView` | frontend/js/graph.js:614 |
-| `graphCloseOtherMenus` | frontend/js/graph.js:904 |
-| `graphControlsSheetParts` | frontend/js/graph.js:1339 |
-| `graphResetToDefaults` | frontend/js/graph.js:1255 |
-| `graphRestoreSwitches` | frontend/js/graph.js:827 |
-| `graphSaveCurrentView` | frontend/js/graph.js:662 |
+| `graphApplySettings` | frontend/js/graph.js:1173 |
+| `graphApplyView` | frontend/js/graph.js:670 |
+| `graphAutoFitOn` | frontend/js/graph.js:794 |
+| `graphCaptureSettings` | frontend/js/graph.js:1139 |
+| `graphCaptureView` | frontend/js/graph.js:621 |
+| `graphCloseOtherMenus` | frontend/js/graph.js:855 |
+| `graphControlsSheetParts` | frontend/js/graph.js:1303 |
+| `graphResetToDefaults` | frontend/js/graph.js:1219 |
+| `graphRestoreSwitches` | frontend/js/graph.js:778 |
+| `graphSaveCurrentView` | frontend/js/graph.js:660 |
 | `graphSavedViews` | frontend/js/graph.js:605 |
-| `graphSettingsEqual` | frontend/js/graph.js:1208 |
-| `graphSyncSimilarityRow` | frontend/js/graph.js:1085 |
-| `graphZoomBy` | frontend/js/graph.js:918 |
-| `graphZoomRoving` | frontend/js/graph.js:930 |
+| `graphSettingsEqual` | frontend/js/graph.js:1161 |
+| `graphSyncSimilarityRow` | frontend/js/graph.js:1036 |
+| `graphViewSettings` | frontend/js/graph.js:644 |
+| `graphZoomBy` | frontend/js/graph.js:869 |
+| `graphZoomRoving` | frontend/js/graph.js:881 |
 | `initGraphMinimap` | frontend/js/graph.js:407 |
-| `initGraphViews` | frontend/js/graph.js:774 |
-| `openGraphControlsSheet` | frontend/js/graph.js:1355 |
-| `renderGraphViews` | frontend/js/graph.js:744 |
-| `toggleGraphFullscreen` | frontend/js/graph.js:969 |
+| `initGraphViews` | frontend/js/graph.js:725 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1319 |
+| `renderGraphViews` | frontend/js/graph.js:695 |
+| `toggleGraphFullscreen` | frontend/js/graph.js:920 |
 | `wireMinimapFold` | frontend/js/graph.js:574 |
 
 ### frontend/js/harper-worker.js (5)
@@ -10356,14 +10359,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbTidyEdges` | frontend/js/whiteboard-arrange.js:197 |
 | `wbTidySelection` | frontend/js/whiteboard-arrange.js:220 |
 
-### frontend/js/whiteboard-bar.js (28)
+### frontend/js/whiteboard-bar.js (29)
 
 | Name | File:line |
 |---|---|
 | `clearWbSelection` | frontend/js/whiteboard-bar.js:260 |
-| `deleteWbSelection` | frontend/js/whiteboard-bar.js:1008 |
+| `deleteWbSelection` | frontend/js/whiteboard-bar.js:1011 |
 | `selectWbItem` | frontend/js/whiteboard-bar.js:72 |
 | `wbAnnounce` | frontend/js/whiteboard-bar.js:209 |
+| `wbAnnounceDeleted` | frontend/js/whiteboard-bar.js:1009 |
 | `wbApplySelectionHighlight` | frontend/js/whiteboard-bar.js:9 |
 | `wbBarSideEdges` | frontend/js/whiteboard-bar.js:521 |
 | `wbCloseMapStripMenus` | frontend/js/whiteboard-bar.js:338 |
@@ -10393,17 +10397,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `createNewBoard` | frontend/js/whiteboard-boards.js:413 |
+| `createNewBoard` | frontend/js/whiteboard-boards.js:421 |
 | `fetchWhiteboardState` | frontend/js/whiteboard-boards.js:135 |
-| `refreshBoardList` | frontend/js/whiteboard-boards.js:178 |
-| `renameCurrentBoard` | frontend/js/whiteboard-boards.js:292 |
+| `refreshBoardList` | frontend/js/whiteboard-boards.js:186 |
+| `renameCurrentBoard` | frontend/js/whiteboard-boards.js:300 |
 | `renderWbLibrary` | frontend/js/whiteboard-boards.js:56 |
-| `wbBoardCountWords` | frontend/js/whiteboard-boards.js:267 |
-| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:487 |
-| `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:361 |
+| `wbBoardCountWords` | frontend/js/whiteboard-boards.js:275 |
+| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:495 |
+| `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:369 |
 | `wbPlaceNote` | frontend/js/whiteboard-boards.js:8 |
-| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:395 |
-| `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:273 |
+| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:403 |
+| `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:281 |
 
 ### frontend/js/whiteboard-caps.js (15)
 
@@ -10425,41 +10429,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbShowCapSizes` | frontend/js/whiteboard-caps.js:233 |
 | `wbSnap45` | frontend/js/whiteboard-caps.js:74 |
 
-### frontend/js/whiteboard-clipboard.js (31)
+### frontend/js/whiteboard-clipboard.js (33)
 
 | Name | File:line |
 |---|---|
-| `wbAddBoardToNote` | frontend/js/whiteboard-clipboard.js:348 |
-| `wbArmHandles` | frontend/js/whiteboard-clipboard.js:280 |
-| `wbBinBoard` | frontend/js/whiteboard-clipboard.js:379 |
+| `wbAddBoardToNote` | frontend/js/whiteboard-clipboard.js:363 |
+| `wbArmHandles` | frontend/js/whiteboard-clipboard.js:295 |
+| `wbBinBoard` | frontend/js/whiteboard-clipboard.js:399 |
 | `wbBoardBg` | frontend/js/whiteboard-clipboard.js:152 |
-| `wbBoardBounds` | frontend/js/whiteboard-clipboard.js:446 |
-| `wbClearBoard` | frontend/js/whiteboard-clipboard.js:411 |
+| `wbBoardBounds` | frontend/js/whiteboard-clipboard.js:463 |
+| `wbClearBoard` | frontend/js/whiteboard-clipboard.js:431 |
 | `wbCopiedLinks` | frontend/js/whiteboard-clipboard.js:62 |
 | `wbCopySelection` | frontend/js/whiteboard-clipboard.js:78 |
 | `wbCopyableSelection` | frontend/js/whiteboard-clipboard.js:21 |
 | `wbDefaultInk` | frontend/js/whiteboard-clipboard.js:148 |
-| `wbDeleteBoard` | frontend/js/whiteboard-clipboard.js:396 |
-| `wbDeleteCurrentBoard` | frontend/js/whiteboard-clipboard.js:362 |
-| `wbEnsureHandles` | frontend/js/whiteboard-clipboard.js:284 |
-| `wbFoldMenuSubmenus` | frontend/js/whiteboard-clipboard.js:600 |
+| `wbDeleteBoard` | frontend/js/whiteboard-clipboard.js:416 |
+| `wbDeleteCurrentBoard` | frontend/js/whiteboard-clipboard.js:377 |
+| `wbEnsureHandles` | frontend/js/whiteboard-clipboard.js:299 |
+| `wbFoldMenuSubmenus` | frontend/js/whiteboard-clipboard.js:617 |
 | `wbForgetLinks` | frontend/js/whiteboard-clipboard.js:205 |
+| `wbHandleLabel` | frontend/js/whiteboard-clipboard.js:282 |
 | `wbIsLinkSketch` | frontend/js/whiteboard-clipboard.js:54 |
 | `wbLinksTouching` | frontend/js/whiteboard-clipboard.js:195 |
+| `wbNameHandle` | frontend/js/whiteboard-clipboard.js:287 |
 | `wbOnFrame` | frontend/js/whiteboard-clipboard.js:178 |
 | `wbPasteClipboard` | frontend/js/whiteboard-clipboard.js:135 |
-| `wbPlaceBox` | frontend/js/whiteboard-clipboard.js:297 |
+| `wbPlaceBox` | frontend/js/whiteboard-clipboard.js:312 |
 | `wbPlaceCopies` | frontend/js/whiteboard-clipboard.js:107 |
-| `wbPointInSelectionBounds` | frontend/js/whiteboard-clipboard.js:521 |
+| `wbPointInSelectionBounds` | frontend/js/whiteboard-clipboard.js:538 |
 | `wbPointerOnBoard` | frontend/js/whiteboard-clipboard.js:5 |
 | `wbRestoreLinks` | frontend/js/whiteboard-clipboard.js:212 |
-| `wbSelectedKeys` | frontend/js/whiteboard-clipboard.js:567 |
-| `wbSelectionBounds` | frontend/js/whiteboard-clipboard.js:497 |
-| `wbSelectionDragOrigin` | frontend/js/whiteboard-clipboard.js:529 |
-| `wbSquareCorner` | frontend/js/whiteboard-clipboard.js:311 |
-| `wbStableDragContainer` | frontend/js/whiteboard-clipboard.js:291 |
-| `wbStampMenuRoles` | frontend/js/whiteboard-clipboard.js:614 |
-| `wbVisibleBounds` | frontend/js/whiteboard-clipboard.js:550 |
+| `wbSelectedKeys` | frontend/js/whiteboard-clipboard.js:584 |
+| `wbSelectionBounds` | frontend/js/whiteboard-clipboard.js:514 |
+| `wbSelectionDragOrigin` | frontend/js/whiteboard-clipboard.js:546 |
+| `wbSquareCorner` | frontend/js/whiteboard-clipboard.js:326 |
+| `wbStableDragContainer` | frontend/js/whiteboard-clipboard.js:306 |
+| `wbStampMenuRoles` | frontend/js/whiteboard-clipboard.js:631 |
+| `wbVisibleBounds` | frontend/js/whiteboard-clipboard.js:567 |
 
 ### frontend/js/whiteboard-commands.js (63)
 
@@ -10759,28 +10765,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `uploadToLibrary` | frontend/js/whiteboard-export.js:1056 |
+| `uploadToLibrary` | frontend/js/whiteboard-export.js:1055 |
 | `wbBase64` | frontend/js/whiteboard-export.js:891 |
-| `wbBoardTitleForExport` | frontend/js/whiteboard-export.js:999 |
+| `wbBoardTitleForExport` | frontend/js/whiteboard-export.js:998 |
 | `wbBuildExportSvg` | frontend/js/whiteboard-export.js:444 |
-| `wbClippedCardCount` | frontend/js/whiteboard-export.js:1413 |
-| `wbCopyAsImage` | frontend/js/whiteboard-export.js:1187 |
-| `wbCopyAsSvg` | frontend/js/whiteboard-export.js:1199 |
-| `wbExportBoard` | frontend/js/whiteboard-export.js:1445 |
+| `wbClippedCardCount` | frontend/js/whiteboard-export.js:1411 |
+| `wbCopyAsImage` | frontend/js/whiteboard-export.js:1184 |
+| `wbCopyAsSvg` | frontend/js/whiteboard-export.js:1196 |
+| `wbExportBoard` | frontend/js/whiteboard-export.js:1443 |
 | `wbExportColour` | frontend/js/whiteboard-export.js:134 |
-| `wbExportCopyImage` | frontend/js/whiteboard-export.js:1169 |
-| `wbExportDescription` | frontend/js/whiteboard-export.js:1043 |
-| `wbExportFileName` | frontend/js/whiteboard-export.js:1008 |
-| `wbExportFrame` | frontend/js/whiteboard-export.js:1429 |
+| `wbExportCopyImage` | frontend/js/whiteboard-export.js:1166 |
+| `wbExportDescription` | frontend/js/whiteboard-export.js:1042 |
+| `wbExportFileName` | frontend/js/whiteboard-export.js:1007 |
+| `wbExportFrame` | frontend/js/whiteboard-export.js:1427 |
 | `wbExportLook` | frontend/js/whiteboard-export.js:234 |
 | `wbExportMapText` | frontend/js/whiteboard-export.js:840 |
 | `wbExportPaint` | frontend/js/whiteboard-export.js:175 |
-| `wbExportPdf` | frontend/js/whiteboard-export.js:1211 |
-| `wbExportPicture` | frontend/js/whiteboard-export.js:1153 |
-| `wbExportPng` | frontend/js/whiteboard-export.js:1101 |
-| `wbExportPngPrefs` | frontend/js/whiteboard-export.js:1018 |
-| `wbExportReturnFocus` | frontend/js/whiteboard-export.js:1439 |
-| `wbExportSegment` | frontend/js/whiteboard-export.js:1375 |
+| `wbExportPdf` | frontend/js/whiteboard-export.js:1208 |
+| `wbExportPicture` | frontend/js/whiteboard-export.js:1151 |
+| `wbExportPng` | frontend/js/whiteboard-export.js:1100 |
+| `wbExportPngPrefs` | frontend/js/whiteboard-export.js:1017 |
+| `wbExportReturnFocus` | frontend/js/whiteboard-export.js:1437 |
+| `wbExportSegment` | frontend/js/whiteboard-export.js:1371 |
 | `wbExportSvg` | frontend/js/whiteboard-export.js:966 |
 | `wbExportTopicEffect` | frontend/js/whiteboard-export.js:189 |
 | `wbExportTopicGlyph` | frontend/js/whiteboard-export.js:206 |
@@ -10788,13 +10794,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbInlineSvgImages` | frontend/js/whiteboard-export.js:772 |
 | `wbPaperPaint` | frontend/js/whiteboard-export.js:168 |
 | `wbRasterizeSvg` | frontend/js/whiteboard-export.js:796 |
-| `wbSaveToLibrary` | frontend/js/whiteboard-export.js:1137 |
-| `wbSetExportPngPrefs` | frontend/js/whiteboard-export.js:1035 |
+| `wbSaveToLibrary` | frontend/js/whiteboard-export.js:1135 |
+| `wbSetExportPngPrefs` | frontend/js/whiteboard-export.js:1034 |
 | `wbSvgEscape` | frontend/js/whiteboard-export.js:17 |
 | `wbSvgRunLines` | frontend/js/whiteboard-export.js:64 |
 | `wbSvgText` | frontend/js/whiteboard-export.js:48 |
 | `wbSvgWrapLines` | frontend/js/whiteboard-export.js:29 |
-| `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1392 |
+| `wbSyncExportSeg` | frontend/js/whiteboard-export.js:1390 |
 
 ### frontend/js/whiteboard-format-colour-menu.js (5)
 
@@ -11242,45 +11248,50 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbPathBBox` | frontend/js/whiteboard-items-drag.js:415 |
 | `wbTransformPathD` | frontend/js/whiteboard-items-drag.js:267 |
 
-### frontend/js/whiteboard-items.js (35)
+### frontend/js/whiteboard-items.js (40)
 
 | Name | File:line |
 |---|---|
-| `objectRotateDrag` | frontend/js/whiteboard-items.js:772 |
-| `renderWbObjects` | frontend/js/whiteboard-items.js:1194 |
-| `resizeDrag` | frontend/js/whiteboard-items.js:693 |
-| `wbApplyMoveRun` | frontend/js/whiteboard-items.js:535 |
-| `wbBuildObject` | frontend/js/whiteboard-items.js:991 |
-| `wbBuildObjectHandles` | frontend/js/whiteboard-items.js:832 |
-| `wbBuildObjectImage` | frontend/js/whiteboard-items.js:855 |
-| `wbBuildObjectText` | frontend/js/whiteboard-items.js:883 |
-| `wbCardFitHeight` | frontend/js/whiteboard-items.js:210 |
+| `objectRotateDrag` | frontend/js/whiteboard-items.js:913 |
+| `renderWbObjects` | frontend/js/whiteboard-items.js:1339 |
+| `resizeDrag` | frontend/js/whiteboard-items.js:834 |
+| `wbApplyBulkRun` | frontend/js/whiteboard-items.js:196 |
+| `wbApplyMoveRun` | frontend/js/whiteboard-items.js:675 |
+| `wbBuildObject` | frontend/js/whiteboard-items.js:1136 |
+| `wbBuildObjectHandles` | frontend/js/whiteboard-items.js:973 |
+| `wbBuildObjectImage` | frontend/js/whiteboard-items.js:1000 |
+| `wbBuildObjectText` | frontend/js/whiteboard-items.js:1028 |
+| `wbBulkMadeAgain` | frontend/js/whiteboard-items.js:242 |
+| `wbBulkRunOf` | frontend/js/whiteboard-items.js:178 |
+| `wbCardFitHeight` | frontend/js/whiteboard-items.js:348 |
 | `wbCloseOrphanedPopovers` | frontend/js/whiteboard-items.js:19 |
+| `wbDeleteItems` | frontend/js/whiteboard-items.js:128 |
 | `wbDeleteNode` | frontend/js/whiteboard-items.js:57 |
 | `wbDeleteObject` | frontend/js/whiteboard-items.js:77 |
 | `wbDeleteSketch` | frontend/js/whiteboard-items.js:32 |
-| `wbFitImage` | frontend/js/whiteboard-items.js:263 |
-| `wbImageFitHeight` | frontend/js/whiteboard-items.js:256 |
-| `wbMapNodeTakeBack` | frontend/js/whiteboard-items.js:549 |
-| `wbMeasureMapNodes` | frontend/js/whiteboard-items.js:1145 |
-| `wbObjectDrag` | frontend/js/whiteboard-items.js:618 |
-| `wbObjectGripDrag` | frontend/js/whiteboard-items.js:679 |
-| `wbObjectHeight` | frontend/js/whiteboard-items.js:611 |
-| `wbPaintObject` | frontend/js/whiteboard-items.js:1031 |
-| `wbPaintStickyDates` | frontend/js/whiteboard-items.js:563 |
-| `wbResetRotation` | frontend/js/whiteboard-items.js:158 |
-| `wbResizeHandleTitle` | frontend/js/whiteboard-items.js:247 |
-| `wbSaveMany` | frontend/js/whiteboard-items.js:445 |
-| `wbSaveManyBatch` | frontend/js/whiteboard-items.js:476 |
-| `wbSaveNode` | frontend/js/whiteboard-items.js:379 |
-| `wbSaveObject` | frontend/js/whiteboard-items.js:404 |
-| `wbSaveRow` | frontend/js/whiteboard-items.js:496 |
+| `wbDropDeleted` | frontend/js/whiteboard-items.js:163 |
+| `wbFitImage` | frontend/js/whiteboard-items.js:401 |
+| `wbImageFitHeight` | frontend/js/whiteboard-items.js:394 |
+| `wbMapNodeTakeBack` | frontend/js/whiteboard-items.js:690 |
+| `wbMeasureMapNodes` | frontend/js/whiteboard-items.js:1290 |
+| `wbObjectDrag` | frontend/js/whiteboard-items.js:759 |
+| `wbObjectGripDrag` | frontend/js/whiteboard-items.js:820 |
+| `wbObjectHeight` | frontend/js/whiteboard-items.js:752 |
+| `wbPaintObject` | frontend/js/whiteboard-items.js:1176 |
+| `wbPaintStickyDates` | frontend/js/whiteboard-items.js:704 |
+| `wbResetRotation` | frontend/js/whiteboard-items.js:296 |
+| `wbResizeHandleTitle` | frontend/js/whiteboard-items.js:385 |
+| `wbSaveMany` | frontend/js/whiteboard-items.js:583 |
+| `wbSaveManyBatch` | frontend/js/whiteboard-items.js:614 |
+| `wbSaveNode` | frontend/js/whiteboard-items.js:517 |
+| `wbSaveObject` | frontend/js/whiteboard-items.js:542 |
+| `wbSaveRow` | frontend/js/whiteboard-items.js:634 |
 | `wbScheduleRender` | frontend/js/whiteboard-items.js:5 |
-| `wbScheduleStickyDates` | frontend/js/whiteboard-items.js:558 |
-| `wbSketchSetD` | frontend/js/whiteboard-items.js:502 |
-| `wbSketchSetProps` | frontend/js/whiteboard-items.js:512 |
-| `wbStickyRemind` | frontend/js/whiteboard-items.js:596 |
-| `wbTakeMoveRun` | frontend/js/whiteboard-items.js:529 |
+| `wbScheduleStickyDates` | frontend/js/whiteboard-items.js:699 |
+| `wbSketchSetD` | frontend/js/whiteboard-items.js:640 |
+| `wbSketchSetProps` | frontend/js/whiteboard-items.js:650 |
+| `wbStickyRemind` | frontend/js/whiteboard-items.js:737 |
+| `wbTakeMoveRun` | frontend/js/whiteboard-items.js:667 |
 
 ### frontend/js/whiteboard-keys.js (17)
 
@@ -11761,18 +11772,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbBuildMapNode` | frontend/js/whiteboard-map-node.js:85 |
-| `wbColourChannels` | frontend/js/whiteboard-map-node.js:281 |
-| `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:328 |
-| `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:317 |
+| `wbColourChannels` | frontend/js/whiteboard-map-node.js:284 |
+| `wbCoreInkFor` | frontend/js/whiteboard-map-node.js:331 |
+| `wbMapAccentInk` | frontend/js/whiteboard-map-node.js:320 |
 | `wbMapInlineText` | frontend/js/whiteboard-map-node.js:4 |
 | `wbMapLiveDatum` | frontend/js/whiteboard-map-node.js:71 |
-| `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:517 |
-| `wbMapNumbers` | frontend/js/whiteboard-map-node.js:495 |
-| `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:522 |
-| `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:457 |
-| `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:349 |
-| `wbReadableInk` | frontend/js/whiteboard-map-node.js:338 |
-| `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:297 |
+| `wbMapNumberOf` | frontend/js/whiteboard-map-node.js:520 |
+| `wbMapNumbers` | frontend/js/whiteboard-map-node.js:498 |
+| `wbMapOpenNote` | frontend/js/whiteboard-map-node.js:525 |
+| `wbMapTaskTally` | frontend/js/whiteboard-map-node.js:460 |
+| `wbPaintMapNode` | frontend/js/whiteboard-map-node.js:352 |
+| `wbReadableInk` | frontend/js/whiteboard-map-node.js:341 |
+| `wbRelativeLuminance` | frontend/js/whiteboard-map-node.js:300 |
 
 ### frontend/js/whiteboard-map-notes.js (13)
 
@@ -12700,21 +12711,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addBoardToNote` | frontend/js/whiteboard.js:1653 |
-| `dragging` | frontend/js/whiteboard.js:1051 |
+| `addBoardToNote` | frontend/js/whiteboard.js:1659 |
+| `dragging` | frontend/js/whiteboard.js:1055 |
 | `handleWbZoom` | frontend/js/whiteboard.js:274 |
-| `highlighterBlend` | frontend/js/whiteboard.js:1673 |
-| `openWhiteboardBoard` | frontend/js/whiteboard.js:1323 |
-| `pickNotesDialog` | frontend/js/whiteboard.js:1565 |
-| `renderWbGestureHints` | frontend/js/whiteboard.js:1433 |
-| `renderWhiteboard` | frontend/js/whiteboard.js:866 |
-| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1489 |
-| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1302 |
-| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1231 |
+| `highlighterBlend` | frontend/js/whiteboard.js:1679 |
+| `openWhiteboardBoard` | frontend/js/whiteboard.js:1327 |
+| `pickNotesDialog` | frontend/js/whiteboard.js:1571 |
+| `renderWbGestureHints` | frontend/js/whiteboard.js:1439 |
+| `renderWhiteboard` | frontend/js/whiteboard.js:870 |
+| `toggleWhiteboardFullscreen` | frontend/js/whiteboard.js:1495 |
+| `wbCancelBoardTimers` | frontend/js/whiteboard.js:1306 |
+| `wbCanvasOpenClass` | frontend/js/whiteboard.js:1235 |
 | `wbEndPanShield` | frontend/js/whiteboard.js:257 |
-| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1287 |
-| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1249 |
-| `wbShowCanvasView` | frontend/js/whiteboard.js:1235 |
+| `wbLeaveFullscreen` | frontend/js/whiteboard.js:1291 |
+| `wbShowBoardsLanding` | frontend/js/whiteboard.js:1253 |
+| `wbShowCanvasView` | frontend/js/whiteboard.js:1239 |
 | `wbZoomFilter` | frontend/js/whiteboard.js:77 |
 
 ### frontend/js/wiki-peek.js (1)
@@ -12755,7 +12766,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `storable` | frontend/sw.js:65 |
 | `takeShare` | frontend/sw.js:130 |
 
-## Frontend ids (2929)
+## Frontend ids (2930)
 
 Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted by id.
 
@@ -12884,12 +12895,12 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `agent-monitor-runs` | frontend/index.html:984 |
 | `ai-answer` | frontend/index.html:2460 |
 | `ai-answer-grounding` | frontend/index.html:2465 |
-| `ai-mark` | frontend/index.html:9606 |
-| `ai-status` | frontend/index.html:9608 |
-| `ai-status-detail` | frontend/index.html:9615 |
-| `ai-status-label` | frontend/index.html:9611 |
-| `ai-status-popup` | frontend/index.html:9613 |
-| `ai-status-title` | frontend/index.html:9614 |
+| `ai-mark` | frontend/index.html:9608 |
+| `ai-status` | frontend/index.html:9610 |
+| `ai-status-detail` | frontend/index.html:9617 |
+| `ai-status-label` | frontend/index.html:9613 |
+| `ai-status-popup` | frontend/index.html:9615 |
+| `ai-status-title` | frontend/index.html:9616 |
 | `always-available-help` | frontend/surfaces/settings.html:2904 |
 | `answer-length-help` | frontend/surfaces/settings.html:877 |
 | `answered-by` | frontend/index.html:2433 |
@@ -13036,41 +13047,41 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `bg-motion-row` | frontend/surfaces/settings.html:2605 |
 | `bg-style-hint` | frontend/surfaces/settings.html:2597 |
 | `bg-style-row` | frontend/surfaces/settings.html:2591 |
-| `binned-body` | frontend/index.html:10322 |
-| `binned-card` | frontend/index.html:10313 |
-| `binned-close` | frontend/index.html:10317 |
-| `binned-meta` | frontend/index.html:10321 |
-| `binned-overlay` | frontend/index.html:10311 |
-| `binned-purge` | frontend/index.html:10325 |
-| `binned-restore` | frontend/index.html:10324 |
-| `bookmark-add` | frontend/index.html:9317 |
-| `bookmark-count` | frontend/index.html:9345 |
-| `bookmark-empty` | frontend/index.html:9347 |
-| `bookmark-export` | frontend/index.html:9312 |
-| `bookmark-folder-bar` | frontend/index.html:9344 |
-| `bookmark-form` | frontend/index.html:9328 |
-| `bookmark-form-done` | frontend/index.html:9341 |
-| `bookmark-group-chips` | frontend/index.html:9343 |
-| `bookmark-group-input` | frontend/index.html:9333 |
-| `bookmark-group-manage` | frontend/index.html:9308 |
-| `bookmark-group-new` | frontend/index.html:9306 |
-| `bookmark-group-options` | frontend/index.html:9335 |
-| `bookmark-help` | frontend/index.html:9296 |
-| `bookmark-help-toggle` | frontend/index.html:9293 |
-| `bookmark-import` | frontend/index.html:9310 |
-| `bookmark-import-file` | frontend/index.html:9314 |
-| `bookmark-list` | frontend/index.html:9346 |
-| `bookmark-more-menu` | frontend/index.html:9299 |
-| `bookmark-no-match` | frontend/index.html:9353 |
-| `bookmark-no-match-clear` | frontend/index.html:9357 |
-| `bookmark-no-match-text` | frontend/index.html:9356 |
-| `bookmark-note-input` | frontend/index.html:9338 |
-| `bookmark-search` | frontend/index.html:9272 |
-| `bookmark-sort` | frontend/index.html:9280 |
-| `bookmark-tags-input` | frontend/index.html:9336 |
-| `bookmark-title-input` | frontend/index.html:9331 |
-| `bookmark-url-input` | frontend/index.html:9329 |
-| `bookmark-view` | frontend/index.html:9287 |
+| `binned-body` | frontend/index.html:10324 |
+| `binned-card` | frontend/index.html:10315 |
+| `binned-close` | frontend/index.html:10319 |
+| `binned-meta` | frontend/index.html:10323 |
+| `binned-overlay` | frontend/index.html:10313 |
+| `binned-purge` | frontend/index.html:10327 |
+| `binned-restore` | frontend/index.html:10326 |
+| `bookmark-add` | frontend/index.html:9319 |
+| `bookmark-count` | frontend/index.html:9347 |
+| `bookmark-empty` | frontend/index.html:9349 |
+| `bookmark-export` | frontend/index.html:9314 |
+| `bookmark-folder-bar` | frontend/index.html:9346 |
+| `bookmark-form` | frontend/index.html:9330 |
+| `bookmark-form-done` | frontend/index.html:9343 |
+| `bookmark-group-chips` | frontend/index.html:9345 |
+| `bookmark-group-input` | frontend/index.html:9335 |
+| `bookmark-group-manage` | frontend/index.html:9310 |
+| `bookmark-group-new` | frontend/index.html:9308 |
+| `bookmark-group-options` | frontend/index.html:9337 |
+| `bookmark-help` | frontend/index.html:9298 |
+| `bookmark-help-toggle` | frontend/index.html:9295 |
+| `bookmark-import` | frontend/index.html:9312 |
+| `bookmark-import-file` | frontend/index.html:9316 |
+| `bookmark-list` | frontend/index.html:9348 |
+| `bookmark-more-menu` | frontend/index.html:9301 |
+| `bookmark-no-match` | frontend/index.html:9355 |
+| `bookmark-no-match-clear` | frontend/index.html:9359 |
+| `bookmark-no-match-text` | frontend/index.html:9358 |
+| `bookmark-note-input` | frontend/index.html:9340 |
+| `bookmark-search` | frontend/index.html:9274 |
+| `bookmark-sort` | frontend/index.html:9282 |
+| `bookmark-tags-input` | frontend/index.html:9338 |
+| `bookmark-title-input` | frontend/index.html:9333 |
+| `bookmark-url-input` | frontend/index.html:9331 |
+| `bookmark-view` | frontend/index.html:9289 |
 | `boot-splash` | frontend/index.html:78 |
 | `boot-splash-progress-fill` | frontend/index.html:92 |
 | `border-style-seg` | frontend/surfaces/settings.html:2053 |
@@ -13078,16 +13089,16 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `browse` | frontend/index.html:2608 |
 | `builtin-embed-note` | frontend/surfaces/settings.html:600 |
 | `builtin-model-name` | frontend/surfaces/settings.html:595 |
-| `captions-copy` | frontend/index.html:9584 |
-| `captions-dock` | frontend/index.html:9571 |
-| `captions-help` | frontend/index.html:9588 |
-| `captions-help-toggle` | frontend/index.html:9585 |
-| `captions-meta` | frontend/index.html:9574 |
-| `captions-past` | frontend/index.html:9577 |
-| `captions-running` | frontend/index.html:9578 |
-| `captions-stop` | frontend/index.html:9591 |
-| `captions-translate` | frontend/index.html:9583 |
-| `captions-translated` | frontend/index.html:9580 |
+| `captions-copy` | frontend/index.html:9586 |
+| `captions-dock` | frontend/index.html:9573 |
+| `captions-help` | frontend/index.html:9590 |
+| `captions-help-toggle` | frontend/index.html:9587 |
+| `captions-meta` | frontend/index.html:9576 |
+| `captions-past` | frontend/index.html:9579 |
+| `captions-running` | frontend/index.html:9580 |
+| `captions-stop` | frontend/index.html:9593 |
+| `captions-translate` | frontend/index.html:9585 |
+| `captions-translated` | frontend/index.html:9582 |
 | `capture` | frontend/index.html:1640 |
 | `capture-anywhere-box` | frontend/surfaces/settings.html:2950 |
 | `capture-anywhere-help` | frontend/surfaces/settings.html:2960 |
@@ -13149,7 +13160,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `chat-mode-seg` | frontend/index.html:3468 |
 | `chat-model-apply` | frontend/surfaces/settings.html:105 |
 | `chat-model-note` | frontend/surfaces/settings.html:109 |
-| `chat-model-panel` | frontend/index.html:9773 |
+| `chat-model-panel` | frontend/index.html:9775 |
 | `chat-model-select` | frontend/surfaces/settings.html:104 |
 | `chat-model-stop` | frontend/surfaces/settings.html:107 |
 | `chat-new` | frontend/index.html:2902 |
@@ -13206,27 +13217,27 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `command-palette-use-note-text` | frontend/index.html:759 |
 | `composer-insight-help` | frontend/surfaces/settings.html:969 |
 | `composer-voice-help` | frontend/surfaces/settings.html:944 |
-| `connections-card` | frontend/index.html:10283 |
-| `connections-close` | frontend/index.html:10289 |
-| `connections-dock` | frontend/index.html:10287 |
-| `connections-list` | frontend/index.html:10295 |
-| `connections-overlay` | frontend/index.html:10281 |
-| `connections-status` | frontend/index.html:10294 |
-| `connections-subject` | frontend/index.html:10293 |
-| `connections-title` | frontend/index.html:10285 |
-| `contents-collapse` | frontend/index.html:9460 |
-| `contents-empty` | frontend/index.html:9478 |
-| `contents-expand` | frontend/index.html:9458 |
-| `contents-filter` | frontend/index.html:9427 |
-| `contents-group` | frontend/index.html:9435 |
-| `contents-help` | frontend/index.html:9448 |
-| `contents-hint` | frontend/index.html:9475 |
-| `contents-intro` | frontend/index.html:9466 |
-| `contents-more` | frontend/index.html:9455 |
-| `contents-no-match` | frontend/index.html:9477 |
-| `contents-outline` | frontend/index.html:9476 |
-| `contents-refresh` | frontend/index.html:9445 |
-| `contents-summary` | frontend/index.html:9474 |
+| `connections-card` | frontend/index.html:10285 |
+| `connections-close` | frontend/index.html:10291 |
+| `connections-dock` | frontend/index.html:10289 |
+| `connections-list` | frontend/index.html:10297 |
+| `connections-overlay` | frontend/index.html:10283 |
+| `connections-status` | frontend/index.html:10296 |
+| `connections-subject` | frontend/index.html:10295 |
+| `connections-title` | frontend/index.html:10287 |
+| `contents-collapse` | frontend/index.html:9462 |
+| `contents-empty` | frontend/index.html:9480 |
+| `contents-expand` | frontend/index.html:9460 |
+| `contents-filter` | frontend/index.html:9429 |
+| `contents-group` | frontend/index.html:9437 |
+| `contents-help` | frontend/index.html:9450 |
+| `contents-hint` | frontend/index.html:9477 |
+| `contents-intro` | frontend/index.html:9468 |
+| `contents-more` | frontend/index.html:9457 |
+| `contents-no-match` | frontend/index.html:9479 |
+| `contents-outline` | frontend/index.html:9478 |
+| `contents-refresh` | frontend/index.html:9447 |
+| `contents-summary` | frontend/index.html:9476 |
 | `contrast-toggle` | frontend/surfaces/settings.html:2214 |
 | `conv-browse-all` | frontend/index.html:2921 |
 | `conv-empty` | frontend/index.html:2919 |
@@ -13294,120 +13305,120 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `desktop-tray-row` | frontend/surfaces/settings.html:5810 |
 | `dismissed-list` | frontend/surfaces/settings.html:4474 |
 | `dismissed-toggle` | frontend/surfaces/settings.html:4473 |
-| `doc-ai` | frontend/index.html:5314 |
-| `doc-ai-accept` | frontend/index.html:6089 |
-| `doc-ai-cancel` | frontend/index.html:6088 |
-| `doc-ai-cancel-run` | frontend/index.html:6061 |
-| `doc-ai-close` | frontend/index.html:6016 |
-| `doc-ai-diff` | frontend/index.html:6083 |
-| `doc-ai-diff-block` | frontend/index.html:6081 |
-| `doc-ai-diff-head` | frontend/index.html:6082 |
-| `doc-ai-history` | frontend/index.html:6013 |
+| `doc-ai` | frontend/index.html:5316 |
+| `doc-ai-accept` | frontend/index.html:6091 |
+| `doc-ai-cancel` | frontend/index.html:6090 |
+| `doc-ai-cancel-run` | frontend/index.html:6063 |
+| `doc-ai-close` | frontend/index.html:6018 |
+| `doc-ai-diff` | frontend/index.html:6085 |
+| `doc-ai-diff-block` | frontend/index.html:6083 |
+| `doc-ai-diff-head` | frontend/index.html:6084 |
+| `doc-ai-history` | frontend/index.html:6015 |
 | `doc-ai-history-dialog` | frontend/index.html:1315 |
 | `doc-ai-history-empty` | frontend/index.html:1324 |
 | `doc-ai-history-list` | frontend/index.html:1323 |
-| `doc-ai-instruction` | frontend/index.html:6057 |
-| `doc-ai-model` | frontend/index.html:5434 |
-| `doc-ai-model-pill` | frontend/index.html:5312 |
-| `doc-ai-offline` | frontend/index.html:6064 |
-| `doc-ai-panel` | frontend/index.html:5990 |
-| `doc-ai-result` | frontend/index.html:6086 |
-| `doc-ai-result-block` | frontend/index.html:6072 |
-| `doc-ai-run` | frontend/index.html:6060 |
-| `doc-ai-scope` | frontend/index.html:6051 |
-| `doc-ai-status` | frontend/index.html:6066 |
-| `doc-ai-title` | frontend/index.html:6001 |
-| `doc-ai-verb` | frontend/index.html:6030 |
-| `doc-ai-verb-help` | frontend/index.html:6036 |
-| `doc-assist-answer` | frontend/index.html:5875 |
-| `doc-assist-form` | frontend/index.html:5858 |
-| `doc-assist-hint` | frontend/index.html:5866 |
-| `doc-assist-model-line` | frontend/index.html:5867 |
-| `doc-assist-question` | frontend/index.html:5859 |
-| `doc-assist-scope` | frontend/index.html:5842 |
-| `doc-assist-send` | frontend/index.html:5862 |
-| `doc-attach-bookmark` | frontend/index.html:5157 |
-| `doc-autocorrect` | frontend/index.html:5562 |
-| `doc-autocorrect-row` | frontend/index.html:5559 |
-| `doc-back` | frontend/index.html:5203 |
-| `doc-backlinks` | frontend/index.html:5141 |
-| `doc-backlinks-wrap` | frontend/index.html:5139 |
-| `doc-bookmarks` | frontend/index.html:5156 |
-| `doc-bookmarks-wrap` | frontend/index.html:5154 |
-| `doc-browse-all` | frontend/index.html:5060 |
-| `doc-caret` | frontend/index.html:5927 |
-| `doc-check-link-text` | frontend/index.html:9975 |
-| `doc-code-assist` | frontend/index.html:5841 |
-| `doc-code-assist-open` | frontend/index.html:5337 |
-| `doc-code-format` | frontend/index.html:5322 |
-| `doc-code-run` | frontend/index.html:5595 |
-| `doc-code-run-why` | frontend/index.html:5331 |
-| `doc-code-side` | frontend/index.html:5796 |
-| `doc-code-side-close` | frontend/index.html:5807 |
-| `doc-code-side-help` | frontend/index.html:5810 |
-| `doc-code-side-tabs` | frontend/index.html:5798 |
-| `doc-code-snippets` | frontend/index.html:5877 |
-| `doc-code-snippets-open` | frontend/index.html:5339 |
-| `doc-code-wrap` | frontend/index.html:5508 |
-| `doc-code-wrap-row` | frontend/index.html:5505 |
-| `doc-comments-wrap` | frontend/index.html:5130 |
-| `doc-complete` | frontend/index.html:5567 |
-| `doc-complete-list` | frontend/index.html:5952 |
-| `doc-complete-row` | frontend/index.html:5564 |
-| `doc-connections` | frontend/index.html:5415 |
-| `doc-content` | frontend/index.html:5776 |
-| `doc-copy-link` | frontend/index.html:5428 |
-| `doc-copy-picture` | frontend/index.html:5445 |
-| `doc-counts` | frontend/index.html:5906 |
-| `doc-crumbs` | frontend/index.html:5761 |
-| `doc-csv-grid` | frontend/index.html:5326 |
-| `doc-delete` | frontend/index.html:5585 |
-| `doc-diagram-seg` | frontend/index.html:5268 |
-| `doc-dictionary-add` | frontend/index.html:9908 |
-| `doc-dictionary-close` | frontend/index.html:9857 |
-| `doc-dictionary-count` | frontend/index.html:9863 |
-| `doc-dictionary-dialog` | frontend/index.html:9837 |
-| `doc-dictionary-export` | frontend/index.html:9855 |
-| `doc-dictionary-field-hint` | frontend/index.html:9910 |
-| `doc-dictionary-file` | frontend/index.html:9915 |
-| `doc-dictionary-help` | frontend/index.html:9864 |
-| `doc-dictionary-import` | frontend/index.html:9853 |
-| `doc-dictionary-list` | frontend/index.html:9914 |
-| `doc-dictionary-search` | frontend/index.html:9905 |
-| `doc-dictionary-title` | frontend/index.html:9841 |
-| `doc-dim-others` | frontend/index.html:5533 |
-| `doc-dock-help` | frontend/index.html:5358 |
-| `doc-dock-menu` | frontend/index.html:5385 |
-| `doc-editor` | frontend/index.html:5784 |
-| `doc-empty` | frontend/index.html:5059 |
-| `doc-export-docx` | frontend/index.html:5469 |
-| `doc-export-html` | frontend/index.html:5454 |
-| `doc-export-md` | frontend/index.html:5440 |
-| `doc-export-pdf` | frontend/index.html:5471 |
-| `doc-export-picture` | frontend/index.html:5443 |
-| `doc-export-slides` | frontend/index.html:5456 |
-| `doc-export-zip` | frontend/index.html:5465 |
-| `doc-extract` | frontend/index.html:5436 |
-| `doc-find-toggle` | frontend/index.html:5679 |
-| `doc-focus-bar` | frontend/index.html:4973 |
-| `doc-focus-exit` | frontend/index.html:4995 |
-| `doc-focus-facts` | frontend/index.html:4975 |
-| `doc-focus-fullscreen` | frontend/index.html:4993 |
-| `doc-focus-prose` | frontend/index.html:4991 |
-| `doc-focus-prose-count` | frontend/index.html:4992 |
-| `doc-focus-saved` | frontend/index.html:4977 |
-| `doc-focus-sidebar` | frontend/index.html:4983 |
-| `doc-focus-title` | frontend/index.html:4974 |
-| `doc-focus-toggle` | frontend/index.html:5382 |
-| `doc-focus-tools` | frontend/index.html:4985 |
-| `doc-focus-words` | frontend/index.html:4976 |
-| `doc-format-show` | frontend/index.html:5310 |
-| `doc-format-toggle` | frontend/index.html:5406 |
-| `doc-format-toggle-label` | frontend/index.html:5407 |
-| `doc-goal-label` | frontend/index.html:5913 |
-| `doc-grammar-check` | frontend/index.html:9949 |
-| `doc-gutter` | frontend/index.html:5775 |
-| `doc-history` | frontend/index.html:5424 |
+| `doc-ai-instruction` | frontend/index.html:6059 |
+| `doc-ai-model` | frontend/index.html:5436 |
+| `doc-ai-model-pill` | frontend/index.html:5314 |
+| `doc-ai-offline` | frontend/index.html:6066 |
+| `doc-ai-panel` | frontend/index.html:5992 |
+| `doc-ai-result` | frontend/index.html:6088 |
+| `doc-ai-result-block` | frontend/index.html:6074 |
+| `doc-ai-run` | frontend/index.html:6062 |
+| `doc-ai-scope` | frontend/index.html:6053 |
+| `doc-ai-status` | frontend/index.html:6068 |
+| `doc-ai-title` | frontend/index.html:6003 |
+| `doc-ai-verb` | frontend/index.html:6032 |
+| `doc-ai-verb-help` | frontend/index.html:6038 |
+| `doc-assist-answer` | frontend/index.html:5877 |
+| `doc-assist-form` | frontend/index.html:5860 |
+| `doc-assist-hint` | frontend/index.html:5868 |
+| `doc-assist-model-line` | frontend/index.html:5869 |
+| `doc-assist-question` | frontend/index.html:5861 |
+| `doc-assist-scope` | frontend/index.html:5844 |
+| `doc-assist-send` | frontend/index.html:5864 |
+| `doc-attach-bookmark` | frontend/index.html:5159 |
+| `doc-autocorrect` | frontend/index.html:5564 |
+| `doc-autocorrect-row` | frontend/index.html:5561 |
+| `doc-back` | frontend/index.html:5205 |
+| `doc-backlinks` | frontend/index.html:5143 |
+| `doc-backlinks-wrap` | frontend/index.html:5141 |
+| `doc-bookmarks` | frontend/index.html:5158 |
+| `doc-bookmarks-wrap` | frontend/index.html:5156 |
+| `doc-browse-all` | frontend/index.html:5062 |
+| `doc-caret` | frontend/index.html:5929 |
+| `doc-check-link-text` | frontend/index.html:9977 |
+| `doc-code-assist` | frontend/index.html:5843 |
+| `doc-code-assist-open` | frontend/index.html:5339 |
+| `doc-code-format` | frontend/index.html:5324 |
+| `doc-code-run` | frontend/index.html:5597 |
+| `doc-code-run-why` | frontend/index.html:5333 |
+| `doc-code-side` | frontend/index.html:5798 |
+| `doc-code-side-close` | frontend/index.html:5809 |
+| `doc-code-side-help` | frontend/index.html:5812 |
+| `doc-code-side-tabs` | frontend/index.html:5800 |
+| `doc-code-snippets` | frontend/index.html:5879 |
+| `doc-code-snippets-open` | frontend/index.html:5341 |
+| `doc-code-wrap` | frontend/index.html:5510 |
+| `doc-code-wrap-row` | frontend/index.html:5507 |
+| `doc-comments-wrap` | frontend/index.html:5132 |
+| `doc-complete` | frontend/index.html:5569 |
+| `doc-complete-list` | frontend/index.html:5954 |
+| `doc-complete-row` | frontend/index.html:5566 |
+| `doc-connections` | frontend/index.html:5417 |
+| `doc-content` | frontend/index.html:5778 |
+| `doc-copy-link` | frontend/index.html:5430 |
+| `doc-copy-picture` | frontend/index.html:5447 |
+| `doc-counts` | frontend/index.html:5908 |
+| `doc-crumbs` | frontend/index.html:5763 |
+| `doc-csv-grid` | frontend/index.html:5328 |
+| `doc-delete` | frontend/index.html:5587 |
+| `doc-diagram-seg` | frontend/index.html:5270 |
+| `doc-dictionary-add` | frontend/index.html:9910 |
+| `doc-dictionary-close` | frontend/index.html:9859 |
+| `doc-dictionary-count` | frontend/index.html:9865 |
+| `doc-dictionary-dialog` | frontend/index.html:9839 |
+| `doc-dictionary-export` | frontend/index.html:9857 |
+| `doc-dictionary-field-hint` | frontend/index.html:9912 |
+| `doc-dictionary-file` | frontend/index.html:9917 |
+| `doc-dictionary-help` | frontend/index.html:9866 |
+| `doc-dictionary-import` | frontend/index.html:9855 |
+| `doc-dictionary-list` | frontend/index.html:9916 |
+| `doc-dictionary-search` | frontend/index.html:9907 |
+| `doc-dictionary-title` | frontend/index.html:9843 |
+| `doc-dim-others` | frontend/index.html:5535 |
+| `doc-dock-help` | frontend/index.html:5360 |
+| `doc-dock-menu` | frontend/index.html:5387 |
+| `doc-editor` | frontend/index.html:5786 |
+| `doc-empty` | frontend/index.html:5061 |
+| `doc-export-docx` | frontend/index.html:5471 |
+| `doc-export-html` | frontend/index.html:5456 |
+| `doc-export-md` | frontend/index.html:5442 |
+| `doc-export-pdf` | frontend/index.html:5473 |
+| `doc-export-picture` | frontend/index.html:5445 |
+| `doc-export-slides` | frontend/index.html:5458 |
+| `doc-export-zip` | frontend/index.html:5467 |
+| `doc-extract` | frontend/index.html:5438 |
+| `doc-find-toggle` | frontend/index.html:5681 |
+| `doc-focus-bar` | frontend/index.html:4975 |
+| `doc-focus-exit` | frontend/index.html:4997 |
+| `doc-focus-facts` | frontend/index.html:4977 |
+| `doc-focus-fullscreen` | frontend/index.html:4995 |
+| `doc-focus-prose` | frontend/index.html:4993 |
+| `doc-focus-prose-count` | frontend/index.html:4994 |
+| `doc-focus-saved` | frontend/index.html:4979 |
+| `doc-focus-sidebar` | frontend/index.html:4985 |
+| `doc-focus-title` | frontend/index.html:4976 |
+| `doc-focus-toggle` | frontend/index.html:5384 |
+| `doc-focus-tools` | frontend/index.html:4987 |
+| `doc-focus-words` | frontend/index.html:4978 |
+| `doc-format-show` | frontend/index.html:5312 |
+| `doc-format-toggle` | frontend/index.html:5408 |
+| `doc-format-toggle-label` | frontend/index.html:5409 |
+| `doc-goal-label` | frontend/index.html:5915 |
+| `doc-grammar-check` | frontend/index.html:9951 |
+| `doc-gutter` | frontend/index.html:5777 |
+| `doc-history` | frontend/index.html:5426 |
 | `doc-history-dialog` | frontend/index.html:1275 |
 | `doc-history-empty` | frontend/index.html:1308 |
 | `doc-history-filter` | frontend/index.html:1293 |
@@ -13415,43 +13426,43 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `doc-history-name` | frontend/index.html:1301 |
 | `doc-history-story` | frontend/index.html:1306 |
 | `doc-history-story-btn` | frontend/index.html:1303 |
-| `doc-language` | frontend/index.html:9937 |
-| `doc-line-spacing` | frontend/index.html:5496 |
-| `doc-line-spacing-label` | frontend/index.html:5497 |
-| `doc-link-offers` | frontend/index.html:9982 |
-| `doc-list` | frontend/index.html:5058 |
-| `doc-list-help` | frontend/index.html:5049 |
-| `doc-map-headings` | frontend/index.html:5438 |
-| `doc-margin` | frontend/index.html:5787 |
-| `doc-margin-reader` | frontend/index.html:5540 |
-| `doc-minimap` | frontend/index.html:5518 |
-| `doc-minimap-row` | frontend/index.html:5515 |
-| `doc-new` | frontend/index.html:5032 |
-| `doc-new-template` | frontend/index.html:5044 |
-| `doc-new-type-slot` | frontend/index.html:5034 |
-| `doc-notes` | frontend/index.html:5148 |
-| `doc-notes-wrap` | frontend/index.html:5146 |
-| `doc-outline` | frontend/index.html:5107 |
-| `doc-outline-count` | frontend/index.html:5089 |
-| `doc-outline-empty` | frontend/index.html:5095 |
-| `doc-outline-filter` | frontend/index.html:5104 |
-| `doc-outline-help` | frontend/index.html:5073 |
-| `doc-outline-wrap` | frontend/index.html:5088 |
-| `doc-panes` | frontend/index.html:5764 |
-| `doc-paste-special` | frontend/index.html:5492 |
-| `doc-phone-bar` | frontend/index.html:5706 |
-| `doc-phone-insert` | frontend/index.html:5722 |
-| `doc-phone-turn` | frontend/index.html:5720 |
-| `doc-preview` | frontend/index.html:5892 |
-| `doc-prose` | frontend/index.html:5916 |
-| `doc-prose-count` | frontend/index.html:5918 |
-| `doc-prose-groups` | frontend/index.html:9955 |
-| `doc-prose-panel` | frontend/index.html:5947 |
-| `doc-read-aloud` | frontend/index.html:5583 |
-| `doc-read-stop` | frontend/index.html:5924 |
+| `doc-language` | frontend/index.html:9939 |
+| `doc-line-spacing` | frontend/index.html:5498 |
+| `doc-line-spacing-label` | frontend/index.html:5499 |
+| `doc-link-offers` | frontend/index.html:9984 |
+| `doc-list` | frontend/index.html:5060 |
+| `doc-list-help` | frontend/index.html:5051 |
+| `doc-map-headings` | frontend/index.html:5440 |
+| `doc-margin` | frontend/index.html:5789 |
+| `doc-margin-reader` | frontend/index.html:5542 |
+| `doc-minimap` | frontend/index.html:5520 |
+| `doc-minimap-row` | frontend/index.html:5517 |
+| `doc-new` | frontend/index.html:5034 |
+| `doc-new-template` | frontend/index.html:5046 |
+| `doc-new-type-slot` | frontend/index.html:5036 |
+| `doc-notes` | frontend/index.html:5150 |
+| `doc-notes-wrap` | frontend/index.html:5148 |
+| `doc-outline` | frontend/index.html:5109 |
+| `doc-outline-count` | frontend/index.html:5091 |
+| `doc-outline-empty` | frontend/index.html:5097 |
+| `doc-outline-filter` | frontend/index.html:5106 |
+| `doc-outline-help` | frontend/index.html:5075 |
+| `doc-outline-wrap` | frontend/index.html:5090 |
+| `doc-panes` | frontend/index.html:5766 |
+| `doc-paste-special` | frontend/index.html:5494 |
+| `doc-phone-bar` | frontend/index.html:5708 |
+| `doc-phone-insert` | frontend/index.html:5724 |
+| `doc-phone-turn` | frontend/index.html:5722 |
+| `doc-preview` | frontend/index.html:5894 |
+| `doc-prose` | frontend/index.html:5918 |
+| `doc-prose-count` | frontend/index.html:5920 |
+| `doc-prose-groups` | frontend/index.html:9957 |
+| `doc-prose-panel` | frontend/index.html:5949 |
+| `doc-read-aloud` | frontend/index.html:5585 |
+| `doc-read-stop` | frontend/index.html:5926 |
 | `doc-replace-case` | frontend/index.html:1347 |
 | `doc-replace-dialog` | frontend/index.html:1331 |
-| `doc-replace-everywhere` | frontend/index.html:5426 |
+| `doc-replace-everywhere` | frontend/index.html:5428 |
 | `doc-replace-find` | frontend/index.html:1342 |
 | `doc-replace-list` | frontend/index.html:1351 |
 | `doc-replace-regex` | frontend/index.html:1346 |
@@ -13460,62 +13471,62 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `doc-replace-title` | frontend/index.html:1335 |
 | `doc-replace-with` | frontend/index.html:1344 |
 | `doc-replace-word` | frontend/index.html:1348 |
-| `doc-saved` | frontend/index.html:5233 |
-| `doc-serif` | frontend/index.html:5543 |
-| `doc-sidebar` | frontend/index.html:5007 |
-| `doc-sidebar-list` | frontend/index.html:5021 |
-| `doc-sidebar-outline` | frontend/index.html:5064 |
-| `doc-sidebar-tabs` | frontend/index.html:5013 |
-| `doc-smart-punctuation` | frontend/index.html:9989 |
-| `doc-snippet-empty` | frontend/index.html:5888 |
-| `doc-snippet-list` | frontend/index.html:5887 |
-| `doc-snippet-save` | frontend/index.html:5884 |
-| `doc-snippet-search` | frontend/index.html:5881 |
-| `doc-source-wrap` | frontend/index.html:5770 |
-| `doc-spelling-variant` | frontend/index.html:9923 |
+| `doc-saved` | frontend/index.html:5235 |
+| `doc-serif` | frontend/index.html:5545 |
+| `doc-sidebar` | frontend/index.html:5009 |
+| `doc-sidebar-list` | frontend/index.html:5023 |
+| `doc-sidebar-outline` | frontend/index.html:5066 |
+| `doc-sidebar-tabs` | frontend/index.html:5015 |
+| `doc-smart-punctuation` | frontend/index.html:9991 |
+| `doc-snippet-empty` | frontend/index.html:5890 |
+| `doc-snippet-list` | frontend/index.html:5889 |
+| `doc-snippet-save` | frontend/index.html:5886 |
+| `doc-snippet-search` | frontend/index.html:5883 |
+| `doc-source-wrap` | frontend/index.html:5772 |
+| `doc-spelling-variant` | frontend/index.html:9925 |
 | `doc-stats-dialog` | frontend/index.html:1359 |
 | `doc-stats-list` | frontend/index.html:1367 |
 | `doc-stats-scope` | frontend/index.html:1366 |
-| `doc-status` | frontend/index.html:5894 |
-| `doc-statusbar` | frontend/index.html:5905 |
+| `doc-status` | frontend/index.html:5896 |
+| `doc-statusbar` | frontend/index.html:5907 |
 | `doc-storage-dialog` | frontend/index.html:1077 |
 | `doc-storage-path` | frontend/index.html:1088 |
-| `doc-storage-toggle` | frontend/index.html:5165 |
-| `doc-suggest-accept-all` | frontend/index.html:5579 |
-| `doc-suggest-menu` | frontend/index.html:5959 |
-| `doc-suggest-mode` | frontend/index.html:5575 |
-| `doc-suggest-next` | frontend/index.html:5577 |
-| `doc-suggest-reject-all` | frontend/index.html:5581 |
-| `doc-suggest-row` | frontend/index.html:5572 |
-| `doc-suggest-status` | frontend/index.html:5921 |
-| `doc-tab-end` | frontend/index.html:5759 |
-| `doc-tabs` | frontend/index.html:5758 |
-| `doc-tabs-row` | frontend/index.html:5757 |
+| `doc-storage-toggle` | frontend/index.html:5167 |
+| `doc-suggest-accept-all` | frontend/index.html:5581 |
+| `doc-suggest-menu` | frontend/index.html:5961 |
+| `doc-suggest-mode` | frontend/index.html:5577 |
+| `doc-suggest-next` | frontend/index.html:5579 |
+| `doc-suggest-reject-all` | frontend/index.html:5583 |
+| `doc-suggest-row` | frontend/index.html:5574 |
+| `doc-suggest-status` | frontend/index.html:5923 |
+| `doc-tab-end` | frontend/index.html:5761 |
+| `doc-tabs` | frontend/index.html:5760 |
+| `doc-tabs-row` | frontend/index.html:5759 |
 | `doc-template-dialog` | frontend/index.html:1103 |
 | `doc-template-list` | frontend/index.html:1120 |
 | `doc-template-preview` | frontend/index.html:1121 |
 | `doc-template-use` | frontend/index.html:1125 |
-| `doc-text-size` | frontend/index.html:5494 |
-| `doc-text-size-label` | frontend/index.html:5495 |
-| `doc-title` | frontend/index.html:5205 |
-| `doc-toolbar` | frontend/index.html:5601 |
-| `doc-toolbar-colour` | frontend/index.html:5643 |
-| `doc-toolbar-insert` | frontend/index.html:5676 |
-| `doc-toolbar-mode` | frontend/index.html:5498 |
-| `doc-toolbar-mode-label` | frontend/index.html:5500 |
-| `doc-type-slot` | frontend/index.html:5931 |
-| `doc-typewriter` | frontend/index.html:5536 |
-| `doc-view-menu` | frontend/index.html:5269 |
-| `doc-view-seg` | frontend/index.html:5255 |
-| `doc-vim` | frontend/index.html:5523 |
-| `doc-vim-mode` | frontend/index.html:5234 |
-| `doc-vim-row` | frontend/index.html:5520 |
-| `doc-whitespace` | frontend/index.html:5513 |
-| `doc-whitespace-row` | frontend/index.html:5510 |
-| `doc-width-menu` | frontend/index.html:5489 |
-| `doc-width-menu-label` | frontend/index.html:5491 |
-| `doc-width-toggle` | frontend/index.html:5685 |
-| `doc-word-goal` | frontend/index.html:5912 |
+| `doc-text-size` | frontend/index.html:5496 |
+| `doc-text-size-label` | frontend/index.html:5497 |
+| `doc-title` | frontend/index.html:5207 |
+| `doc-toolbar` | frontend/index.html:5603 |
+| `doc-toolbar-colour` | frontend/index.html:5645 |
+| `doc-toolbar-insert` | frontend/index.html:5678 |
+| `doc-toolbar-mode` | frontend/index.html:5500 |
+| `doc-toolbar-mode-label` | frontend/index.html:5502 |
+| `doc-type-slot` | frontend/index.html:5933 |
+| `doc-typewriter` | frontend/index.html:5538 |
+| `doc-view-menu` | frontend/index.html:5271 |
+| `doc-view-seg` | frontend/index.html:5257 |
+| `doc-vim` | frontend/index.html:5525 |
+| `doc-vim-mode` | frontend/index.html:5236 |
+| `doc-vim-row` | frontend/index.html:5522 |
+| `doc-whitespace` | frontend/index.html:5515 |
+| `doc-whitespace-row` | frontend/index.html:5512 |
+| `doc-width-menu` | frontend/index.html:5491 |
+| `doc-width-menu-label` | frontend/index.html:5493 |
+| `doc-width-toggle` | frontend/index.html:5687 |
+| `doc-word-goal` | frontend/index.html:5914 |
 | `doc-word-goal-dialog` | frontend/index.html:1370 |
 | `doc-word-goal-input` | frontend/index.html:1384 |
 | `doc-word-goal-submit` | frontend/index.html:1387 |
@@ -13565,9 +13576,9 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `duplicate-threshold` | frontend/surfaces/settings.html:4096 |
 | `duplicate-threshold-value` | frontend/surfaces/settings.html:4098 |
 | `duplicates-help` | frontend/surfaces/settings.html:4085 |
-| `editor-menu` | frontend/index.html:10791 |
-| `editor-menu-list` | frontend/index.html:10792 |
-| `editor-menu-preview` | frontend/index.html:10794 |
+| `editor-menu` | frontend/index.html:10793 |
+| `editor-menu-list` | frontend/index.html:10794 |
+| `editor-menu-preview` | frontend/index.html:10796 |
 | `embed-choices` | frontend/surfaces/settings.html:667 |
 | `embed-choices-cache` | frontend/surfaces/settings.html:669 |
 | `embed-choices-status` | frontend/surfaces/settings.html:668 |
@@ -13621,13 +13632,13 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `exports-list` | frontend/surfaces/settings.html:3952 |
 | `exports-recent` | frontend/surfaces/settings.html:3944 |
 | `exports-refresh` | frontend/surfaces/settings.html:3946 |
-| `extract-cancel` | frontend/index.html:10014 |
-| `extract-close` | frontend/index.html:10004 |
-| `extract-commit` | frontend/index.html:10015 |
-| `extract-links-list` | frontend/index.html:10010 |
-| `extract-notes-list` | frontend/index.html:10009 |
-| `extract-panel` | frontend/index.html:9998 |
-| `extract-status` | frontend/index.html:10008 |
+| `extract-cancel` | frontend/index.html:10016 |
+| `extract-close` | frontend/index.html:10006 |
+| `extract-commit` | frontend/index.html:10017 |
+| `extract-links-list` | frontend/index.html:10012 |
+| `extract-notes-list` | frontend/index.html:10011 |
+| `extract-panel` | frontend/index.html:10000 |
+| `extract-status` | frontend/index.html:10010 |
 | `extras-bulk-done` | frontend/surfaces/settings.html:2796 |
 | `extras-bulk-install` | frontend/surfaces/settings.html:2793 |
 | `extras-bulk-reinstall` | frontend/surfaces/settings.html:2794 |
@@ -13646,12 +13657,12 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `feature-models-list` | frontend/surfaces/settings.html:322 |
 | `feature-models-reset` | frontend/surfaces/settings.html:324 |
 | `feature-models-reset-note` | frontend/surfaces/settings.html:327 |
-| `features-card` | frontend/index.html:10695 |
-| `features-close` | frontend/index.html:10699 |
-| `features-count` | frontend/index.html:10711 |
-| `features-list` | frontend/index.html:10712 |
-| `features-overlay` | frontend/index.html:10693 |
-| `features-search` | frontend/index.html:10708 |
+| `features-card` | frontend/index.html:10697 |
+| `features-close` | frontend/index.html:10701 |
+| `features-count` | frontend/index.html:10713 |
+| `features-list` | frontend/index.html:10714 |
+| `features-overlay` | frontend/index.html:10695 |
+| `features-search` | frontend/index.html:10710 |
 | `find-duplicates` | frontend/surfaces/settings.html:4094 |
 | `finder-answer` | frontend/index.html:891 |
 | `finder-close` | frontend/index.html:822 |
@@ -13682,12 +13693,12 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `glass-sheen-strength-value` | frontend/surfaces/settings.html:2171 |
 | `glass-sheen-toggle` | frontend/surfaces/settings.html:2149 |
 | `glass-toggle` | frontend/surfaces/settings.html:2133 |
-| `global-find-bar` | frontend/index.html:10191 |
-| `global-find-close` | frontend/index.html:10196 |
-| `global-find-count` | frontend/index.html:10193 |
-| `global-find-input` | frontend/index.html:10192 |
-| `global-find-next` | frontend/index.html:10195 |
-| `global-find-prev` | frontend/index.html:10194 |
+| `global-find-bar` | frontend/index.html:10193 |
+| `global-find-close` | frontend/index.html:10198 |
+| `global-find-count` | frontend/index.html:10195 |
+| `global-find-input` | frontend/index.html:10194 |
+| `global-find-next` | frontend/index.html:10197 |
+| `global-find-prev` | frontend/index.html:10196 |
 | `goals` | frontend/index.html:2558 |
 | `goals-heading` | frontend/index.html:2561 |
 | `goals-help-body` | frontend/index.html:2591 |
@@ -13697,96 +13708,96 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `goals-new-list` | frontend/index.html:2582 |
 | `goals-show` | frontend/index.html:2564 |
 | `goals-term` | frontend/index.html:2570 |
-| `graph-add-node` | frontend/index.html:4163 |
-| `graph-arrows` | frontend/index.html:4610 |
-| `graph-attachments` | frontend/index.html:4552 |
-| `graph-autofit` | frontend/index.html:4614 |
-| `graph-box` | frontend/index.html:4808 |
-| `graph-canvas` | frontend/index.html:4834 |
+| `graph-add-node` | frontend/index.html:4165 |
+| `graph-arrows` | frontend/index.html:4612 |
+| `graph-attachments` | frontend/index.html:4554 |
+| `graph-autofit` | frontend/index.html:4616 |
+| `graph-box` | frontend/index.html:4810 |
+| `graph-canvas` | frontend/index.html:4836 |
 | `graph-card` | frontend/index.html:4025 |
-| `graph-card-on` | frontend/index.html:4594 |
-| `graph-colour` | frontend/index.html:4327 |
-| `graph-colour-label` | frontend/index.html:4326 |
+| `graph-card-on` | frontend/index.html:4596 |
+| `graph-colour` | frontend/index.html:4329 |
+| `graph-colour-label` | frontend/index.html:4328 |
 | `graph-concept-maps` | frontend/index.html:4085 |
-| `graph-curved` | frontend/index.html:4598 |
-| `graph-display` | frontend/index.html:4571 |
-| `graph-display-help` | frontend/index.html:4573 |
-| `graph-display-label` | frontend/index.html:4572 |
-| `graph-documents` | frontend/index.html:4535 |
-| `graph-empty` | frontend/index.html:4923 |
-| `graph-empty-emblem` | frontend/index.html:4929 |
-| `graph-empty-filtered` | frontend/index.html:4943 |
-| `graph-empty-filtered-why` | frontend/index.html:4945 |
-| `graph-empty-fresh` | frontend/index.html:4935 |
-| `graph-empty-show-all` | frontend/index.html:4946 |
-| `graph-entities` | frontend/index.html:4531 |
-| `graph-export-png` | frontend/index.html:4160 |
-| `graph-filter-help` | frontend/index.html:4638 |
-| `graph-filter-label` | frontend/index.html:4637 |
-| `graph-filter-section` | frontend/index.html:4636 |
-| `graph-focus-depth` | frontend/index.html:4388 |
-| `graph-focus-in` | frontend/index.html:4394 |
-| `graph-focus-label` | frontend/index.html:4385 |
-| `graph-focus-neighbours` | frontend/index.html:4402 |
-| `graph-focus-out` | frontend/index.html:4398 |
-| `graph-focus-section` | frontend/index.html:4383 |
-| `graph-fullscreen` | frontend/index.html:4921 |
-| `graph-gravity` | frontend/index.html:4438 |
-| `graph-group` | frontend/index.html:4460 |
-| `graph-group-add` | frontend/index.html:4708 |
-| `graph-group-query` | frontend/index.html:4706 |
-| `graph-groups` | frontend/index.html:4711 |
-| `graph-groups-help` | frontend/index.html:4694 |
-| `graph-groups-label` | frontend/index.html:4693 |
-| `graph-groups-section` | frontend/index.html:4692 |
-| `graph-help-panel` | frontend/index.html:4190 |
-| `graph-help-toggle` | frontend/index.html:4113 |
-| `graph-hide-orphans` | frontend/index.html:4560 |
-| `graph-highlight-clear` | frontend/index.html:4099 |
-| `graph-label-fade` | frontend/index.html:4619 |
-| `graph-label-plates` | frontend/index.html:4606 |
-| `graph-labels` | frontend/index.html:4590 |
-| `graph-layout` | frontend/index.html:4278 |
+| `graph-curved` | frontend/index.html:4600 |
+| `graph-display` | frontend/index.html:4573 |
+| `graph-display-help` | frontend/index.html:4575 |
+| `graph-display-label` | frontend/index.html:4574 |
+| `graph-documents` | frontend/index.html:4537 |
+| `graph-empty` | frontend/index.html:4925 |
+| `graph-empty-emblem` | frontend/index.html:4931 |
+| `graph-empty-filtered` | frontend/index.html:4945 |
+| `graph-empty-filtered-why` | frontend/index.html:4947 |
+| `graph-empty-fresh` | frontend/index.html:4937 |
+| `graph-empty-show-all` | frontend/index.html:4948 |
+| `graph-entities` | frontend/index.html:4533 |
+| `graph-export-png` | frontend/index.html:4162 |
+| `graph-filter-help` | frontend/index.html:4640 |
+| `graph-filter-label` | frontend/index.html:4639 |
+| `graph-filter-section` | frontend/index.html:4638 |
+| `graph-focus-depth` | frontend/index.html:4390 |
+| `graph-focus-in` | frontend/index.html:4396 |
+| `graph-focus-label` | frontend/index.html:4387 |
+| `graph-focus-neighbours` | frontend/index.html:4404 |
+| `graph-focus-out` | frontend/index.html:4400 |
+| `graph-focus-section` | frontend/index.html:4385 |
+| `graph-fullscreen` | frontend/index.html:4923 |
+| `graph-gravity` | frontend/index.html:4440 |
+| `graph-group` | frontend/index.html:4462 |
+| `graph-group-add` | frontend/index.html:4710 |
+| `graph-group-query` | frontend/index.html:4708 |
+| `graph-groups` | frontend/index.html:4713 |
+| `graph-groups-help` | frontend/index.html:4696 |
+| `graph-groups-label` | frontend/index.html:4695 |
+| `graph-groups-section` | frontend/index.html:4694 |
+| `graph-help-panel` | frontend/index.html:4192 |
+| `graph-help-toggle` | frontend/index.html:4115 |
+| `graph-hide-orphans` | frontend/index.html:4562 |
+| `graph-highlight-clear` | frontend/index.html:4101 |
+| `graph-label-fade` | frontend/index.html:4621 |
+| `graph-label-plates` | frontend/index.html:4608 |
+| `graph-labels` | frontend/index.html:4592 |
+| `graph-layout` | frontend/index.html:4280 |
 | `graph-layout-chip` | frontend/index.html:4076 |
-| `graph-layout-help` | frontend/index.html:4289 |
-| `graph-layout-label` | frontend/index.html:4268 |
-| `graph-legend` | frontend/index.html:4806 |
-| `graph-legend-toggle` | frontend/index.html:4371 |
-| `graph-length-score` | frontend/index.html:4454 |
-| `graph-link-force` | frontend/index.html:4448 |
-| `graph-link-kinds` | frontend/index.html:4643 |
-| `graph-link-width` | frontend/index.html:4624 |
-| `graph-maps` | frontend/index.html:4544 |
-| `graph-minimap` | frontend/index.html:4811 |
-| `graph-minimap-corner` | frontend/index.html:4727 |
-| `graph-minimap-dots` | frontend/index.html:4826 |
-| `graph-minimap-edges` | frontend/index.html:4825 |
-| `graph-minimap-frame` | frontend/index.html:4828 |
-| `graph-minimap-help` | frontend/index.html:4721 |
-| `graph-minimap-here` | frontend/index.html:4827 |
-| `graph-minimap-label` | frontend/index.html:4720 |
-| `graph-minimap-section` | frontend/index.html:4719 |
-| `graph-minimap-size` | frontend/index.html:4738 |
-| `graph-minimap-svg` | frontend/index.html:4823 |
-| `graph-minimap-toggle` | frontend/index.html:4814 |
-| `graph-more` | frontend/index.html:4409 |
-| `graph-more-label` | frontend/index.html:4410 |
-| `graph-more-menu` | frontend/index.html:4136 |
-| `graph-nebula` | frontend/index.html:4602 |
-| `graph-new` | frontend/index.html:4888 |
-| `graph-new-close` | frontend/index.html:4897 |
-| `graph-new-content` | frontend/index.html:4907 |
-| `graph-new-help` | frontend/index.html:4900 |
-| `graph-new-hint` | frontend/index.html:4904 |
-| `graph-new-note-title` | frontend/index.html:4905 |
-| `graph-new-private` | frontend/index.html:4913 |
-| `graph-new-save` | frontend/index.html:4912 |
-| `graph-new-status` | frontend/index.html:4914 |
-| `graph-new-tags` | frontend/index.html:4909 |
-| `graph-new-title` | frontend/index.html:4891 |
-| `graph-options` | frontend/index.html:4232 |
-| `graph-options-reset` | frontend/index.html:4762 |
-| `graph-options-toggle` | frontend/index.html:4107 |
+| `graph-layout-help` | frontend/index.html:4291 |
+| `graph-layout-label` | frontend/index.html:4270 |
+| `graph-legend` | frontend/index.html:4808 |
+| `graph-legend-toggle` | frontend/index.html:4373 |
+| `graph-length-score` | frontend/index.html:4456 |
+| `graph-link-force` | frontend/index.html:4450 |
+| `graph-link-kinds` | frontend/index.html:4645 |
+| `graph-link-width` | frontend/index.html:4626 |
+| `graph-maps` | frontend/index.html:4546 |
+| `graph-minimap` | frontend/index.html:4813 |
+| `graph-minimap-corner` | frontend/index.html:4729 |
+| `graph-minimap-dots` | frontend/index.html:4828 |
+| `graph-minimap-edges` | frontend/index.html:4827 |
+| `graph-minimap-frame` | frontend/index.html:4830 |
+| `graph-minimap-help` | frontend/index.html:4723 |
+| `graph-minimap-here` | frontend/index.html:4829 |
+| `graph-minimap-label` | frontend/index.html:4722 |
+| `graph-minimap-section` | frontend/index.html:4721 |
+| `graph-minimap-size` | frontend/index.html:4740 |
+| `graph-minimap-svg` | frontend/index.html:4825 |
+| `graph-minimap-toggle` | frontend/index.html:4816 |
+| `graph-more` | frontend/index.html:4411 |
+| `graph-more-label` | frontend/index.html:4412 |
+| `graph-more-menu` | frontend/index.html:4138 |
+| `graph-nebula` | frontend/index.html:4604 |
+| `graph-new` | frontend/index.html:4890 |
+| `graph-new-close` | frontend/index.html:4899 |
+| `graph-new-content` | frontend/index.html:4909 |
+| `graph-new-help` | frontend/index.html:4902 |
+| `graph-new-hint` | frontend/index.html:4906 |
+| `graph-new-note-title` | frontend/index.html:4907 |
+| `graph-new-private` | frontend/index.html:4915 |
+| `graph-new-save` | frontend/index.html:4914 |
+| `graph-new-status` | frontend/index.html:4916 |
+| `graph-new-tags` | frontend/index.html:4911 |
+| `graph-new-title` | frontend/index.html:4893 |
+| `graph-options` | frontend/index.html:4234 |
+| `graph-options-reset` | frontend/index.html:4764 |
+| `graph-options-toggle` | frontend/index.html:4109 |
 | `graph-pane` | frontend/index.html:1569 |
 | `graph-pane-body` | frontend/index.html:1586 |
 | `graph-pane-box` | frontend/index.html:1587 |
@@ -13800,83 +13811,84 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `graph-pane-options` | frontend/index.html:1593 |
 | `graph-pane-out` | frontend/index.html:1607 |
 | `graph-pane-toggle` | frontend/index.html:1572 |
-| `graph-physics` | frontend/index.html:4416 |
-| `graph-physics-help` | frontend/index.html:4425 |
-| `graph-physics-label` | frontend/index.html:4424 |
-| `graph-popup` | frontend/index.html:4836 |
-| `graph-popup-actions` | frontend/index.html:4883 |
-| `graph-popup-category` | frontend/index.html:4846 |
-| `graph-popup-close` | frontend/index.html:4848 |
-| `graph-popup-confidence` | frontend/index.html:4846 |
-| `graph-popup-content` | frontend/index.html:4869 |
-| `graph-popup-info` | frontend/index.html:4856 |
-| `graph-popup-media` | frontend/index.html:4868 |
-| `graph-popup-props` | frontend/index.html:4863 |
-| `graph-popup-save` | frontend/index.html:4879 |
-| `graph-popup-saverow` | frontend/index.html:4878 |
-| `graph-popup-status` | frontend/index.html:4880 |
-| `graph-popup-tags` | frontend/index.html:4870 |
-| `graph-popup-title` | frontend/index.html:4845 |
-| `graph-popup-topic` | frontend/index.html:4859 |
-| `graph-prop-chips` | frontend/index.html:4645 |
-| `graph-refresh` | frontend/index.html:4112 |
-| `graph-reshuffle` | frontend/index.html:4469 |
+| `graph-physics` | frontend/index.html:4418 |
+| `graph-physics-help` | frontend/index.html:4427 |
+| `graph-physics-label` | frontend/index.html:4426 |
+| `graph-popup` | frontend/index.html:4838 |
+| `graph-popup-actions` | frontend/index.html:4885 |
+| `graph-popup-category` | frontend/index.html:4848 |
+| `graph-popup-close` | frontend/index.html:4850 |
+| `graph-popup-confidence` | frontend/index.html:4848 |
+| `graph-popup-content` | frontend/index.html:4871 |
+| `graph-popup-info` | frontend/index.html:4858 |
+| `graph-popup-media` | frontend/index.html:4870 |
+| `graph-popup-props` | frontend/index.html:4865 |
+| `graph-popup-save` | frontend/index.html:4881 |
+| `graph-popup-saverow` | frontend/index.html:4880 |
+| `graph-popup-status` | frontend/index.html:4882 |
+| `graph-popup-tags` | frontend/index.html:4872 |
+| `graph-popup-title` | frontend/index.html:4847 |
+| `graph-popup-topic` | frontend/index.html:4861 |
+| `graph-prop-chips` | frontend/index.html:4647 |
+| `graph-refresh` | frontend/index.html:4114 |
+| `graph-reshuffle` | frontend/index.html:4471 |
 | `graph-search` | frontend/index.html:4092 |
 | `graph-search-count` | frontend/index.html:4096 |
-| `graph-search-list` | frontend/index.html:4098 |
-| `graph-selection-clear` | frontend/index.html:4188 |
-| `graph-selection-count` | frontend/index.html:4179 |
-| `graph-selection-dock` | frontend/index.html:4178 |
-| `graph-selection-link` | frontend/index.html:4183 |
-| `graph-selection-link-one` | frontend/index.html:4184 |
-| `graph-selection-map` | frontend/index.html:4186 |
-| `graph-selection-more` | frontend/index.html:4187 |
-| `graph-selection-pin` | frontend/index.html:4180 |
-| `graph-selection-tag` | frontend/index.html:4182 |
-| `graph-selection-unlink` | frontend/index.html:4185 |
-| `graph-selection-unpin` | frontend/index.html:4181 |
-| `graph-shape` | frontend/index.html:4314 |
-| `graph-shape-label` | frontend/index.html:4313 |
-| `graph-shape-row` | frontend/index.html:4312 |
-| `graph-show-help` | frontend/index.html:4489 |
-| `graph-show-label` | frontend/index.html:4488 |
-| `graph-similarity` | frontend/index.html:4527 |
-| `graph-similarity-min` | frontend/index.html:4364 |
-| `graph-similarity-min-row` | frontend/index.html:4362 |
-| `graph-size` | frontend/index.html:4346 |
-| `graph-size-label` | frontend/index.html:4345 |
-| `graph-spread` | frontend/index.html:4443 |
+| `graph-search-hidden` | frontend/index.html:4098 |
+| `graph-search-list` | frontend/index.html:4100 |
+| `graph-selection-clear` | frontend/index.html:4190 |
+| `graph-selection-count` | frontend/index.html:4181 |
+| `graph-selection-dock` | frontend/index.html:4180 |
+| `graph-selection-link` | frontend/index.html:4185 |
+| `graph-selection-link-one` | frontend/index.html:4186 |
+| `graph-selection-map` | frontend/index.html:4188 |
+| `graph-selection-more` | frontend/index.html:4189 |
+| `graph-selection-pin` | frontend/index.html:4182 |
+| `graph-selection-tag` | frontend/index.html:4184 |
+| `graph-selection-unlink` | frontend/index.html:4187 |
+| `graph-selection-unpin` | frontend/index.html:4183 |
+| `graph-shape` | frontend/index.html:4316 |
+| `graph-shape-label` | frontend/index.html:4315 |
+| `graph-shape-row` | frontend/index.html:4314 |
+| `graph-show-help` | frontend/index.html:4491 |
+| `graph-show-label` | frontend/index.html:4490 |
+| `graph-similarity` | frontend/index.html:4529 |
+| `graph-similarity-min` | frontend/index.html:4366 |
+| `graph-similarity-min-row` | frontend/index.html:4364 |
+| `graph-size` | frontend/index.html:4348 |
+| `graph-size-label` | frontend/index.html:4347 |
+| `graph-spread` | frontend/index.html:4445 |
 | `graph-stats` | frontend/index.html:4071 |
-| `graph-tags` | frontend/index.html:4548 |
-| `graph-temporal` | frontend/index.html:4652 |
-| `graph-tess-look` | frontend/index.html:4299 |
-| `graph-tess-look-label` | frontend/index.html:4298 |
-| `graph-tess-row` | frontend/index.html:4297 |
-| `graph-time-heading` | frontend/index.html:4653 |
-| `graph-time-help` | frontend/index.html:4654 |
-| `graph-time-label` | frontend/index.html:4668 |
-| `graph-time-play` | frontend/index.html:4660 |
-| `graph-time-slider` | frontend/index.html:4662 |
-| `graph-toggle-group` | frontend/index.html:4487 |
-| `graph-topic` | frontend/index.html:4791 |
-| `graph-trace` | frontend/index.html:4773 |
-| `graph-trace-clear` | frontend/index.html:4785 |
-| `graph-trace-ends` | frontend/index.html:4781 |
-| `graph-trace-result` | frontend/index.html:4788 |
-| `graph-trace-toggle` | frontend/index.html:4369 |
-| `graph-unpin-all` | frontend/index.html:4463 |
-| `graph-unpin-all-menu` | frontend/index.html:4158 |
-| `graph-unresolved` | frontend/index.html:4556 |
-| `graph-view-delete` | frontend/index.html:4156 |
-| `graph-view-help` | frontend/index.html:4259 |
-| `graph-view-label` | frontend/index.html:4251 |
-| `graph-view-picker` | frontend/index.html:4152 |
-| `graph-view-save` | frontend/index.html:4154 |
-| `graph-view-section` | frontend/index.html:4244 |
-| `graph-zoom` | frontend/index.html:4917 |
-| `graph-zoom-fit` | frontend/index.html:4920 |
-| `graph-zoom-in` | frontend/index.html:4919 |
-| `graph-zoom-out` | frontend/index.html:4918 |
+| `graph-tags` | frontend/index.html:4550 |
+| `graph-temporal` | frontend/index.html:4654 |
+| `graph-tess-look` | frontend/index.html:4301 |
+| `graph-tess-look-label` | frontend/index.html:4300 |
+| `graph-tess-row` | frontend/index.html:4299 |
+| `graph-time-heading` | frontend/index.html:4655 |
+| `graph-time-help` | frontend/index.html:4656 |
+| `graph-time-label` | frontend/index.html:4670 |
+| `graph-time-play` | frontend/index.html:4662 |
+| `graph-time-slider` | frontend/index.html:4664 |
+| `graph-toggle-group` | frontend/index.html:4489 |
+| `graph-topic` | frontend/index.html:4793 |
+| `graph-trace` | frontend/index.html:4775 |
+| `graph-trace-clear` | frontend/index.html:4787 |
+| `graph-trace-ends` | frontend/index.html:4783 |
+| `graph-trace-result` | frontend/index.html:4790 |
+| `graph-trace-toggle` | frontend/index.html:4371 |
+| `graph-unpin-all` | frontend/index.html:4465 |
+| `graph-unpin-all-menu` | frontend/index.html:4160 |
+| `graph-unresolved` | frontend/index.html:4558 |
+| `graph-view-delete` | frontend/index.html:4158 |
+| `graph-view-help` | frontend/index.html:4261 |
+| `graph-view-label` | frontend/index.html:4253 |
+| `graph-view-picker` | frontend/index.html:4154 |
+| `graph-view-save` | frontend/index.html:4156 |
+| `graph-view-section` | frontend/index.html:4246 |
+| `graph-zoom` | frontend/index.html:4919 |
+| `graph-zoom-fit` | frontend/index.html:4922 |
+| `graph-zoom-in` | frontend/index.html:4921 |
+| `graph-zoom-out` | frontend/index.html:4920 |
 | `hardware-cancel` | frontend/surfaces/settings.html:470 |
 | `hardware-ram` | frontend/surfaces/settings.html:462 |
 | `hardware-reset` | frontend/surfaces/settings.html:469 |
@@ -13912,13 +13924,13 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `help-search-status` | frontend/surfaces/settings.html:5334 |
 | `help-topics` | frontend/surfaces/settings.html:5353 |
 | `hide-offline-notice-wrap` | frontend/surfaces/settings.html:81 |
-| `history-card` | frontend/index.html:10255 |
-| `history-close` | frontend/index.html:10259 |
-| `history-list` | frontend/index.html:10264 |
-| `history-overlay` | frontend/index.html:10253 |
-| `history-status` | frontend/index.html:10263 |
+| `history-card` | frontend/index.html:10257 |
+| `history-close` | frontend/index.html:10261 |
+| `history-list` | frontend/index.html:10266 |
+| `history-overlay` | frontend/index.html:10255 |
+| `history-status` | frontend/index.html:10265 |
 | `holiday-region-help` | frontend/surfaces/settings.html:3131 |
-| `hud` | frontend/index.html:10206 |
+| `hud` | frontend/index.html:10208 |
 | `import-app-box` | frontend/surfaces/settings.html:4210 |
 | `import-app-help` | frontend/surfaces/settings.html:4216 |
 | `import-app-status` | frontend/surfaces/settings.html:4255 |
@@ -13944,19 +13956,19 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `import-notion-file` | frontend/surfaces/settings.html:4239 |
 | `import-obsidian` | frontend/surfaces/settings.html:4244 |
 | `import-obsidian-file` | frontend/surfaces/settings.html:4242 |
-| `improve-apply` | frontend/index.html:10512 |
+| `improve-apply` | frontend/index.html:10514 |
 | `improve-btn` | frontend/index.html:1881 |
-| `improve-card` | frontend/index.html:10478 |
-| `improve-close` | frontend/index.html:10482 |
-| `improve-custom-go` | frontend/index.html:10495 |
-| `improve-custom-input` | frontend/index.html:10493 |
-| `improve-custom-row` | frontend/index.html:10492 |
-| `improve-modes` | frontend/index.html:10486 |
-| `improve-original` | frontend/index.html:10500 |
-| `improve-overlay` | frontend/index.html:10477 |
-| `improve-result` | frontend/index.html:10504 |
-| `improve-retry` | frontend/index.html:10511 |
-| `improve-status` | frontend/index.html:10507 |
+| `improve-card` | frontend/index.html:10480 |
+| `improve-close` | frontend/index.html:10484 |
+| `improve-custom-go` | frontend/index.html:10497 |
+| `improve-custom-input` | frontend/index.html:10495 |
+| `improve-custom-row` | frontend/index.html:10494 |
+| `improve-modes` | frontend/index.html:10488 |
+| `improve-original` | frontend/index.html:10502 |
+| `improve-overlay` | frontend/index.html:10479 |
+| `improve-result` | frontend/index.html:10506 |
+| `improve-retry` | frontend/index.html:10513 |
+| `improve-status` | frontend/index.html:10509 |
 | `installed-box` | frontend/surfaces/settings.html:394 |
 | `installed-list` | frontend/surfaces/settings.html:397 |
 | `integrity-notice` | frontend/surfaces/settings.html:4326 |
@@ -13964,7 +13976,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `job-runs-help` | frontend/surfaces/settings.html:3608 |
 | `job-runs-list` | frontend/surfaces/settings.html:3622 |
 | `lan-help` | frontend/surfaces/settings.html:4573 |
-| `lan-popover` | frontend/index.html:9760 |
+| `lan-popover` | frontend/index.html:9762 |
 | `lan-trust-help` | frontend/surfaces/settings.html:4735 |
 | `learned-bulk-delete` | frontend/surfaces/settings.html:1435 |
 | `learned-bulk-done` | frontend/surfaces/settings.html:1436 |
@@ -13994,116 +14006,116 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `learned-status` | frontend/surfaces/settings.html:1427 |
 | `learned-switches` | frontend/surfaces/settings.html:1403 |
 | `learned-switches-group` | frontend/surfaces/settings.html:1399 |
-| `library-activity-export` | frontend/index.html:6467 |
-| `library-activitybar` | frontend/index.html:6464 |
-| `library-batch-more-host` | frontend/index.html:6479 |
-| `library-bin-empty` | frontend/index.html:6460 |
-| `library-bin-note` | frontend/index.html:6458 |
-| `library-binbar` | frontend/index.html:6457 |
-| `library-boards-empty` | frontend/index.html:6896 |
-| `library-boards-filter` | frontend/index.html:6893 |
-| `library-boards-grid` | frontend/index.html:6895 |
-| `library-boards-more` | frontend/index.html:6868 |
-| `library-boards-new-board` | frontend/index.html:6904 |
-| `library-boards-new-map` | frontend/index.html:6905 |
-| `library-boards-no-match` | frontend/index.html:6908 |
-| `library-boards-refresh` | frontend/index.html:6842 |
-| `library-boards-search` | frontend/index.html:6796 |
-| `library-boards-sort` | frontend/index.html:6805 |
-| `library-boards-view` | frontend/index.html:6819 |
-| `library-bulk-delete` | frontend/index.html:6480 |
-| `library-bulk-open` | frontend/index.html:6477 |
-| `library-bulk-restore` | frontend/index.html:6478 |
-| `library-clear-selection` | frontend/index.html:6481 |
-| `library-docs-bulk-delete` | frontend/index.html:6635 |
-| `library-docs-clear-selection` | frontend/index.html:6636 |
-| `library-docs-empty` | frontend/index.html:6645 |
-| `library-docs-help` | frontend/index.html:6574 |
-| `library-docs-help-toggle` | frontend/index.html:6571 |
-| `library-docs-import` | frontend/index.html:6591 |
-| `library-docs-import-input` | frontend/index.html:6593 |
-| `library-docs-list` | frontend/index.html:6639 |
-| `library-docs-more-menu` | frontend/index.html:6580 |
-| `library-docs-new` | frontend/index.html:6613 |
-| `library-docs-new-slot` | frontend/index.html:6615 |
-| `library-docs-no-match` | frontend/index.html:6651 |
-| `library-docs-page-next` | frontend/index.html:6643 |
-| `library-docs-page-prev` | frontend/index.html:6641 |
-| `library-docs-page-size` | frontend/index.html:6603 |
-| `library-docs-page-status` | frontend/index.html:6642 |
-| `library-docs-pagination` | frontend/index.html:6640 |
-| `library-docs-property` | frontend/index.html:6551 |
-| `library-docs-refresh` | frontend/index.html:6569 |
-| `library-docs-search` | frontend/index.html:6537 |
-| `library-docs-selectbar` | frontend/index.html:6630 |
-| `library-docs-selected-count` | frontend/index.html:6632 |
-| `library-docs-sort` | frontend/index.html:6559 |
-| `library-empty` | frontend/index.html:6491 |
-| `library-empty-clear` | frontend/index.html:6500 |
-| `library-empty-create` | frontend/index.html:6504 |
-| `library-empty-text` | frontend/index.html:6496 |
-| `library-empty-title` | frontend/index.html:6493 |
-| `library-filter-menu` | frontend/index.html:6394 |
-| `library-filters` | frontend/index.html:6451 |
-| `library-grid` | frontend/index.html:6484 |
-| `library-help` | frontend/index.html:6428 |
-| `library-help-toggle` | frontend/index.html:6425 |
-| `library-images-empty` | frontend/index.html:9245 |
-| `library-images-grid` | frontend/index.html:9244 |
-| `library-images-help` | frontend/index.html:9208 |
-| `library-images-intro` | frontend/index.html:9226 |
-| `library-images-no-match` | frontend/index.html:9251 |
-| `library-images-refresh` | frontend/index.html:9207 |
-| `library-images-search` | frontend/index.html:9141 |
-| `library-images-upload` | frontend/index.html:9223 |
-| `library-images-upload-input` | frontend/index.html:9206 |
-| `library-media-bulk-delete` | frontend/index.html:9240 |
-| `library-media-clear-selection` | frontend/index.html:9241 |
-| `library-media-empty-body` | frontend/index.html:9248 |
-| `library-media-empty-icon` | frontend/index.html:9246 |
-| `library-media-empty-title` | frontend/index.html:9247 |
-| `library-media-more-menu` | frontend/index.html:9219 |
-| `library-media-origin-btn` | frontend/index.html:9175 |
-| `library-media-origin-label` | frontend/index.html:9176 |
-| `library-media-origin-menu` | frontend/index.html:9174 |
-| `library-media-origins` | frontend/index.html:9177 |
-| `library-media-read` | frontend/index.html:9159 |
-| `library-media-selectbar` | frontend/index.html:9235 |
-| `library-media-selected-count` | frontend/index.html:9237 |
-| `library-media-sort` | frontend/index.html:9184 |
-| `library-media-title` | frontend/index.html:9132 |
-| `library-media-view-preview` | frontend/index.html:9199 |
-| `library-media-view-type` | frontend/index.html:9201 |
-| `library-more-menu` | frontend/index.html:6431 |
-| `library-new-doc` | frontend/index.html:6445 |
-| `library-overview` | frontend/index.html:6449 |
-| `library-page-next` | frontend/index.html:6489 |
-| `library-page-prev` | frontend/index.html:6487 |
-| `library-page-size` | frontend/index.html:6436 |
-| `library-page-status` | frontend/index.html:6488 |
-| `library-pagination` | frontend/index.html:6486 |
-| `library-refresh` | frontend/index.html:6423 |
-| `library-search` | frontend/index.html:6390 |
-| `library-selectbar` | frontend/index.html:6472 |
-| `library-selected-count` | frontend/index.html:6474 |
-| `library-semantic-toggle` | frontend/index.html:6399 |
-| `library-show-binned` | frontend/index.html:6403 |
-| `library-skills-section` | frontend/index.html:6658 |
-| `library-sort` | frontend/index.html:6410 |
-| `library-subtab-docs` | frontend/index.html:6348 |
-| `library-subtabs` | frontend/index.html:6335 |
-| `library-truncated` | frontend/index.html:6485 |
-| `library-view` | frontend/index.html:6416 |
-| `library-view-contents` | frontend/index.html:9410 |
-| `library-view-docs` | frontend/index.html:6514 |
-| `library-view-documents` | frontend/index.html:6367 |
-| `library-view-links` | frontend/index.html:9259 |
-| `library-view-media` | frontend/index.html:9112 |
-| `library-view-recordings` | frontend/index.html:9373 |
-| `library-view-skills` | frontend/index.html:6655 |
-| `library-view-whiteboard` | frontend/index.html:6754 |
-| `link-suggest-btn` | frontend/index.html:4760 |
-| `live-region` | frontend/index.html:10209 |
+| `library-activity-export` | frontend/index.html:6469 |
+| `library-activitybar` | frontend/index.html:6466 |
+| `library-batch-more-host` | frontend/index.html:6481 |
+| `library-bin-empty` | frontend/index.html:6462 |
+| `library-bin-note` | frontend/index.html:6460 |
+| `library-binbar` | frontend/index.html:6459 |
+| `library-boards-empty` | frontend/index.html:6898 |
+| `library-boards-filter` | frontend/index.html:6895 |
+| `library-boards-grid` | frontend/index.html:6897 |
+| `library-boards-more` | frontend/index.html:6870 |
+| `library-boards-new-board` | frontend/index.html:6906 |
+| `library-boards-new-map` | frontend/index.html:6907 |
+| `library-boards-no-match` | frontend/index.html:6910 |
+| `library-boards-refresh` | frontend/index.html:6844 |
+| `library-boards-search` | frontend/index.html:6798 |
+| `library-boards-sort` | frontend/index.html:6807 |
+| `library-boards-view` | frontend/index.html:6821 |
+| `library-bulk-delete` | frontend/index.html:6482 |
+| `library-bulk-open` | frontend/index.html:6479 |
+| `library-bulk-restore` | frontend/index.html:6480 |
+| `library-clear-selection` | frontend/index.html:6483 |
+| `library-docs-bulk-delete` | frontend/index.html:6637 |
+| `library-docs-clear-selection` | frontend/index.html:6638 |
+| `library-docs-empty` | frontend/index.html:6647 |
+| `library-docs-help` | frontend/index.html:6576 |
+| `library-docs-help-toggle` | frontend/index.html:6573 |
+| `library-docs-import` | frontend/index.html:6593 |
+| `library-docs-import-input` | frontend/index.html:6595 |
+| `library-docs-list` | frontend/index.html:6641 |
+| `library-docs-more-menu` | frontend/index.html:6582 |
+| `library-docs-new` | frontend/index.html:6615 |
+| `library-docs-new-slot` | frontend/index.html:6617 |
+| `library-docs-no-match` | frontend/index.html:6653 |
+| `library-docs-page-next` | frontend/index.html:6645 |
+| `library-docs-page-prev` | frontend/index.html:6643 |
+| `library-docs-page-size` | frontend/index.html:6605 |
+| `library-docs-page-status` | frontend/index.html:6644 |
+| `library-docs-pagination` | frontend/index.html:6642 |
+| `library-docs-property` | frontend/index.html:6553 |
+| `library-docs-refresh` | frontend/index.html:6571 |
+| `library-docs-search` | frontend/index.html:6539 |
+| `library-docs-selectbar` | frontend/index.html:6632 |
+| `library-docs-selected-count` | frontend/index.html:6634 |
+| `library-docs-sort` | frontend/index.html:6561 |
+| `library-empty` | frontend/index.html:6493 |
+| `library-empty-clear` | frontend/index.html:6502 |
+| `library-empty-create` | frontend/index.html:6506 |
+| `library-empty-text` | frontend/index.html:6498 |
+| `library-empty-title` | frontend/index.html:6495 |
+| `library-filter-menu` | frontend/index.html:6396 |
+| `library-filters` | frontend/index.html:6453 |
+| `library-grid` | frontend/index.html:6486 |
+| `library-help` | frontend/index.html:6430 |
+| `library-help-toggle` | frontend/index.html:6427 |
+| `library-images-empty` | frontend/index.html:9247 |
+| `library-images-grid` | frontend/index.html:9246 |
+| `library-images-help` | frontend/index.html:9210 |
+| `library-images-intro` | frontend/index.html:9228 |
+| `library-images-no-match` | frontend/index.html:9253 |
+| `library-images-refresh` | frontend/index.html:9209 |
+| `library-images-search` | frontend/index.html:9143 |
+| `library-images-upload` | frontend/index.html:9225 |
+| `library-images-upload-input` | frontend/index.html:9208 |
+| `library-media-bulk-delete` | frontend/index.html:9242 |
+| `library-media-clear-selection` | frontend/index.html:9243 |
+| `library-media-empty-body` | frontend/index.html:9250 |
+| `library-media-empty-icon` | frontend/index.html:9248 |
+| `library-media-empty-title` | frontend/index.html:9249 |
+| `library-media-more-menu` | frontend/index.html:9221 |
+| `library-media-origin-btn` | frontend/index.html:9177 |
+| `library-media-origin-label` | frontend/index.html:9178 |
+| `library-media-origin-menu` | frontend/index.html:9176 |
+| `library-media-origins` | frontend/index.html:9179 |
+| `library-media-read` | frontend/index.html:9161 |
+| `library-media-selectbar` | frontend/index.html:9237 |
+| `library-media-selected-count` | frontend/index.html:9239 |
+| `library-media-sort` | frontend/index.html:9186 |
+| `library-media-title` | frontend/index.html:9134 |
+| `library-media-view-preview` | frontend/index.html:9201 |
+| `library-media-view-type` | frontend/index.html:9203 |
+| `library-more-menu` | frontend/index.html:6433 |
+| `library-new-doc` | frontend/index.html:6447 |
+| `library-overview` | frontend/index.html:6451 |
+| `library-page-next` | frontend/index.html:6491 |
+| `library-page-prev` | frontend/index.html:6489 |
+| `library-page-size` | frontend/index.html:6438 |
+| `library-page-status` | frontend/index.html:6490 |
+| `library-pagination` | frontend/index.html:6488 |
+| `library-refresh` | frontend/index.html:6425 |
+| `library-search` | frontend/index.html:6392 |
+| `library-selectbar` | frontend/index.html:6474 |
+| `library-selected-count` | frontend/index.html:6476 |
+| `library-semantic-toggle` | frontend/index.html:6401 |
+| `library-show-binned` | frontend/index.html:6405 |
+| `library-skills-section` | frontend/index.html:6660 |
+| `library-sort` | frontend/index.html:6412 |
+| `library-subtab-docs` | frontend/index.html:6350 |
+| `library-subtabs` | frontend/index.html:6337 |
+| `library-truncated` | frontend/index.html:6487 |
+| `library-view` | frontend/index.html:6418 |
+| `library-view-contents` | frontend/index.html:9412 |
+| `library-view-docs` | frontend/index.html:6516 |
+| `library-view-documents` | frontend/index.html:6369 |
+| `library-view-links` | frontend/index.html:9261 |
+| `library-view-media` | frontend/index.html:9114 |
+| `library-view-recordings` | frontend/index.html:9375 |
+| `library-view-skills` | frontend/index.html:6657 |
+| `library-view-whiteboard` | frontend/index.html:6756 |
+| `link-suggest-btn` | frontend/index.html:4762 |
+| `live-region` | frontend/index.html:10211 |
 | `llm-base-url` | frontend/surfaces/settings.html:60 |
 | `llm-privacy-warning` | frontend/surfaces/settings.html:97 |
 | `llm-provider-apply` | frontend/surfaces/settings.html:61 |
@@ -14224,37 +14236,37 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `media-orphans-delete` | frontend/surfaces/settings.html:5551 |
 | `media-orphans-line` | frontend/surfaces/settings.html:5549 |
 | `media-orphans-row` | frontend/surfaces/settings.html:5546 |
-| `meeting-captions` | frontend/index.html:10613 |
-| `meeting-card` | frontend/index.html:10537 |
-| `meeting-close` | frontend/index.html:10555 |
-| `meeting-controls` | frontend/index.html:10606 |
-| `meeting-copy` | frontend/index.html:10676 |
-| `meeting-discard` | frontend/index.html:10677 |
-| `meeting-discard-take` | frontend/index.html:10616 |
-| `meeting-done` | frontend/index.html:10681 |
-| `meeting-done-again` | frontend/index.html:10685 |
-| `meeting-done-lines` | frontend/index.html:10682 |
-| `meeting-done-open` | frontend/index.html:10684 |
-| `meeting-help` | frontend/index.html:10560 |
-| `meeting-live` | frontend/index.html:10637 |
-| `meeting-marker` | frontend/index.html:10610 |
-| `meeting-mic` | frontend/index.html:10594 |
-| `meeting-mic-controls` | frontend/index.html:10596 |
-| `meeting-mic-name` | frontend/index.html:10595 |
-| `meeting-overlay` | frontend/index.html:10533 |
-| `meeting-pause` | frontend/index.html:10608 |
-| `meeting-progress` | frontend/index.html:10641 |
-| `meeting-record` | frontend/index.html:10607 |
-| `meeting-save` | frontend/index.html:10665 |
-| `meeting-save-doc` | frontend/index.html:10671 |
-| `meeting-save-row` | frontend/index.html:10661 |
-| `meeting-stage` | frontend/index.html:10605 |
-| `meeting-status` | frontend/index.html:10646 |
-| `meeting-stop-transcribe` | frontend/index.html:10644 |
-| `meeting-timer` | frontend/index.html:10611 |
-| `meeting-title` | frontend/index.html:10589 |
-| `meeting-transcript` | frontend/index.html:10651 |
-| `meeting-wave` | frontend/index.html:10633 |
+| `meeting-captions` | frontend/index.html:10615 |
+| `meeting-card` | frontend/index.html:10539 |
+| `meeting-close` | frontend/index.html:10557 |
+| `meeting-controls` | frontend/index.html:10608 |
+| `meeting-copy` | frontend/index.html:10678 |
+| `meeting-discard` | frontend/index.html:10679 |
+| `meeting-discard-take` | frontend/index.html:10618 |
+| `meeting-done` | frontend/index.html:10683 |
+| `meeting-done-again` | frontend/index.html:10687 |
+| `meeting-done-lines` | frontend/index.html:10684 |
+| `meeting-done-open` | frontend/index.html:10686 |
+| `meeting-help` | frontend/index.html:10562 |
+| `meeting-live` | frontend/index.html:10639 |
+| `meeting-marker` | frontend/index.html:10612 |
+| `meeting-mic` | frontend/index.html:10596 |
+| `meeting-mic-controls` | frontend/index.html:10598 |
+| `meeting-mic-name` | frontend/index.html:10597 |
+| `meeting-overlay` | frontend/index.html:10535 |
+| `meeting-pause` | frontend/index.html:10610 |
+| `meeting-progress` | frontend/index.html:10643 |
+| `meeting-record` | frontend/index.html:10609 |
+| `meeting-save` | frontend/index.html:10667 |
+| `meeting-save-doc` | frontend/index.html:10673 |
+| `meeting-save-row` | frontend/index.html:10663 |
+| `meeting-stage` | frontend/index.html:10607 |
+| `meeting-status` | frontend/index.html:10648 |
+| `meeting-stop-transcribe` | frontend/index.html:10646 |
+| `meeting-timer` | frontend/index.html:10613 |
+| `meeting-title` | frontend/index.html:10591 |
+| `meeting-transcript` | frontend/index.html:10653 |
+| `meeting-wave` | frontend/index.html:10635 |
 | `memory-add` | frontend/surfaces/settings.html:1308 |
 | `memory-budget` | frontend/surfaces/settings.html:1300 |
 | `memory-empty` | frontend/surfaces/settings.html:1312 |
@@ -14279,13 +14291,13 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `motion-help` | frontend/surfaces/settings.html:2085 |
 | `motion-row` | frontend/surfaces/settings.html:2257 |
 | `motion-seg` | frontend/surfaces/settings.html:2262 |
-| `motion-still-sheet` | frontend/index.html:10834 |
-| `nav-group-about` | frontend/index.html:10157 |
-| `nav-group-ai` | frontend/index.html:10113 |
-| `nav-group-look` | frontend/index.html:10138 |
-| `nav-group-security` | frontend/index.html:10144 |
-| `nav-group-system` | frontend/index.html:10150 |
-| `nav-group-you` | frontend/index.html:10125 |
+| `motion-still-sheet` | frontend/index.html:10836 |
+| `nav-group-about` | frontend/index.html:10159 |
+| `nav-group-ai` | frontend/index.html:10115 |
+| `nav-group-look` | frontend/index.html:10140 |
+| `nav-group-security` | frontend/index.html:10146 |
+| `nav-group-system` | frontend/index.html:10152 |
+| `nav-group-you` | frontend/index.html:10127 |
 | `new-chat-btn` | frontend/index.html:2272 |
 | `new-notes-private-row` | frontend/surfaces/settings.html:4979 |
 | `no-match-message` | frontend/index.html:2812 |
@@ -14343,7 +14355,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `notif-panel` | frontend/index.html:202 |
 | `notif-unread` | frontend/index.html:216 |
 | `notifications-help` | frontend/surfaces/settings.html:3184 |
-| `obj-tray` | frontend/index.html:9758 |
+| `obj-tray` | frontend/index.html:9760 |
 | `ocr-boxes` | frontend/surfaces/ocr.html:194 |
 | `ocr-caption` | frontend/surfaces/ocr.html:232 |
 | `ocr-clean-loops` | frontend/surfaces/ocr.html:289 |
@@ -14409,28 +14421,28 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `ocr-to-note` | frontend/surfaces/ocr.html:332 |
 | `ocr-tools-more` | frontend/surfaces/ocr.html:142 |
 | `ocr-view` | frontend/surfaces/ocr.html:78 |
-| `ocr-workspace` | frontend/index.html:9797 |
+| `ocr-workspace` | frontend/index.html:9799 |
 | `ocr-zoom` | frontend/surfaces/ocr.html:65 |
 | `ocr-zoom-fit` | frontend/surfaces/ocr.html:72 |
 | `ocr-zoom-in` | frontend/surfaces/ocr.html:70 |
 | `ocr-zoom-level` | frontend/surfaces/ocr.html:68 |
 | `ocr-zoom-out` | frontend/surfaces/ocr.html:66 |
-| `offline-indicator` | frontend/index.html:9644 |
+| `offline-indicator` | frontend/index.html:9646 |
 | `ollama-help` | frontend/surfaces/settings.html:21 |
 | `ollama-status` | frontend/surfaces/settings.html:6 |
-| `onboarding-actions` | frontend/index.html:10730 |
-| `onboarding-atlas` | frontend/index.html:10722 |
-| `onboarding-back` | frontend/index.html:10736 |
-| `onboarding-card` | frontend/index.html:10719 |
-| `onboarding-dots` | frontend/index.html:10732 |
-| `onboarding-emblem` | frontend/index.html:10721 |
-| `onboarding-icon` | frontend/index.html:10723 |
-| `onboarding-next` | frontend/index.html:10737 |
-| `onboarding-overlay` | frontend/index.html:10717 |
-| `onboarding-skip` | frontend/index.html:10734 |
-| `onboarding-slide` | frontend/index.html:10720 |
-| `onboarding-text` | frontend/index.html:10725 |
-| `onboarding-title` | frontend/index.html:10724 |
+| `onboarding-actions` | frontend/index.html:10732 |
+| `onboarding-atlas` | frontend/index.html:10724 |
+| `onboarding-back` | frontend/index.html:10738 |
+| `onboarding-card` | frontend/index.html:10721 |
+| `onboarding-dots` | frontend/index.html:10734 |
+| `onboarding-emblem` | frontend/index.html:10723 |
+| `onboarding-icon` | frontend/index.html:10725 |
+| `onboarding-next` | frontend/index.html:10739 |
+| `onboarding-overlay` | frontend/index.html:10719 |
+| `onboarding-skip` | frontend/index.html:10736 |
+| `onboarding-slide` | frontend/index.html:10722 |
+| `onboarding-text` | frontend/index.html:10727 |
+| `onboarding-title` | frontend/index.html:10726 |
 | `open-exports-folder` | frontend/surfaces/settings.html:3918 |
 | `open-exports-row` | frontend/surfaces/settings.html:3917 |
 | `packages-embed-link` | frontend/surfaces/settings.html:2865 |
@@ -14440,15 +14452,15 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `page-bg-custom` | frontend/surfaces/settings.html:1901 |
 | `page-wash-row` | frontend/surfaces/settings.html:2140 |
 | `page-wash-toggle` | frontend/surfaces/settings.html:2141 |
-| `palette-card` | frontend/index.html:10212 |
-| `palette-close` | frontend/index.html:10218 |
-| `palette-count` | frontend/index.html:10221 |
+| `palette-card` | frontend/index.html:10214 |
+| `palette-close` | frontend/index.html:10220 |
+| `palette-count` | frontend/index.html:10223 |
 | `palette-grid` | frontend/surfaces/settings.html:1845 |
-| `palette-help` | frontend/index.html:10238 |
-| `palette-input` | frontend/index.html:10215 |
-| `palette-list` | frontend/index.html:10223 |
-| `palette-overlay` | frontend/index.html:10211 |
-| `palette-preview` | frontend/index.html:10224 |
+| `palette-help` | frontend/index.html:10240 |
+| `palette-input` | frontend/index.html:10217 |
+| `palette-list` | frontend/index.html:10225 |
+| `palette-overlay` | frontend/index.html:10213 |
+| `palette-preview` | frontend/index.html:10226 |
 | `panel-push-row` | frontend/surfaces/settings.html:2290 |
 | `panel-push-toggle` | frontend/surfaces/settings.html:2291 |
 | `panel-restore-row` | frontend/surfaces/settings.html:2298 |
@@ -14474,11 +14486,11 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `personal-wording-help` | frontend/surfaces/settings.html:916 |
 | `personas-help` | frontend/surfaces/settings.html:836 |
 | `personas-off-help` | frontend/surfaces/settings.html:897 |
-| `phone-more-btn` | frontend/index.html:9542 |
-| `phone-tab-dock` | frontend/index.html:9537 |
+| `phone-more-btn` | frontend/index.html:9544 |
+| `phone-tab-dock` | frontend/index.html:9539 |
 | `pick-model-by-task-help` | frontend/surfaces/settings.html:214 |
 | `pin-help` | frontend/surfaces/settings.html:4873 |
-| `power-saver-indicator` | frontend/index.html:9634 |
+| `power-saver-indicator` | frontend/index.html:9636 |
 | `pref-ai-first-filing` | frontend/surfaces/settings.html:3701 |
 | `pref-answer-length` | frontend/surfaces/settings.html:863 |
 | `pref-ask-when-unsure` | frontend/surfaces/settings.html:3715 |
@@ -14625,21 +14637,21 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `recent-changes-help` | frontend/surfaces/settings.html:4489 |
 | `recent-changes-list` | frontend/surfaces/settings.html:4498 |
 | `recent-questions` | frontend/index.html:2375 |
-| `recording-dock` | frontend/index.html:9549 |
-| `recording-dock-help` | frontend/index.html:9561 |
-| `recording-dock-help-toggle` | frontend/index.html:9558 |
-| `recording-dock-open` | frontend/index.html:9556 |
-| `recording-dock-pause` | frontend/index.html:9557 |
-| `recording-dock-stop` | frontend/index.html:9564 |
-| `recording-dock-time` | frontend/index.html:9553 |
-| `recording-dock-title` | frontend/index.html:9552 |
-| `recordings-captions` | frontend/index.html:9388 |
-| `recordings-help` | frontend/index.html:9396 |
-| `recordings-import` | frontend/index.html:9390 |
-| `recordings-import-file` | frontend/index.html:9392 |
-| `recordings-list` | frontend/index.html:9406 |
-| `recordings-record` | frontend/index.html:9400 |
-| `recordings-search` | frontend/index.html:9382 |
+| `recording-dock` | frontend/index.html:9551 |
+| `recording-dock-help` | frontend/index.html:9563 |
+| `recording-dock-help-toggle` | frontend/index.html:9560 |
+| `recording-dock-open` | frontend/index.html:9558 |
+| `recording-dock-pause` | frontend/index.html:9559 |
+| `recording-dock-stop` | frontend/index.html:9566 |
+| `recording-dock-time` | frontend/index.html:9555 |
+| `recording-dock-title` | frontend/index.html:9554 |
+| `recordings-captions` | frontend/index.html:9390 |
+| `recordings-help` | frontend/index.html:9398 |
+| `recordings-import` | frontend/index.html:9392 |
+| `recordings-import-file` | frontend/index.html:9394 |
+| `recordings-list` | frontend/index.html:9408 |
+| `recordings-record` | frontend/index.html:9402 |
+| `recordings-search` | frontend/index.html:9384 |
 | `recovery-key-copy` | frontend/index.html:530 |
 | `recovery-key-dialog` | frontend/index.html:487 |
 | `recovery-key-dialog-help` | frontend/index.html:502 |
@@ -14662,43 +14674,43 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `reindex-stale` | frontend/surfaces/settings.html:725 |
 | `reindex-start` | frontend/surfaces/settings.html:728 |
 | `rekey-help` | frontend/surfaces/settings.html:4915 |
-| `reminder-add` | frontend/index.html:6156 |
-| `reminder-clear-done` | frontend/index.html:6253 |
-| `reminder-clock` | frontend/index.html:6113 |
-| `reminder-compose` | frontend/index.html:6110 |
-| `reminder-date` | frontend/index.html:6142 |
-| `reminder-due` | frontend/index.html:6144 |
-| `reminder-due-day-down` | frontend/index.html:6213 |
-| `reminder-due-day-up` | frontend/index.html:6216 |
-| `reminder-due-nudge-down` | frontend/index.html:6206 |
-| `reminder-due-nudge-up` | frontend/index.html:6209 |
-| `reminder-due-readout` | frontend/index.html:6225 |
-| `reminder-due-row` | frontend/index.html:6179 |
-| `reminder-filter` | frontend/index.html:6307 |
-| `reminder-form-error` | frontend/index.html:6158 |
-| `reminder-groups` | frontend/index.html:6312 |
-| `reminder-list-card` | frontend/index.html:6232 |
-| `reminder-magic` | frontend/index.html:6125 |
-| `reminder-magic-add` | frontend/index.html:6130 |
-| `reminder-magic-row` | frontend/index.html:6119 |
-| `reminder-magic-status` | frontend/index.html:6132 |
-| `reminder-presets` | frontend/index.html:6182 |
-| `reminder-presets-menu` | frontend/index.html:6180 |
-| `reminder-priority` | frontend/index.html:6145 |
-| `reminder-recurring` | frontend/index.html:6150 |
-| `reminder-text` | frontend/index.html:6134 |
-| `reminder-time` | frontend/index.html:6143 |
-| `reminder-view-calendar` | frontend/index.html:6247 |
-| `reminder-view-toggle` | frontend/index.html:6245 |
-| `reminders-empty` | frontend/index.html:6313 |
-| `reminders-export-ics` | frontend/index.html:6269 |
-| `reminders-help` | frontend/index.html:6260 |
-| `reminders-help-toggle` | frontend/index.html:6257 |
-| `reminders-import-ics` | frontend/index.html:6274 |
-| `reminders-import-ics-file` | frontend/index.html:6277 |
-| `reminders-more-menu` | frontend/index.html:6263 |
-| `reminders-new` | frontend/index.html:6285 |
-| `reminders-notif-help` | frontend/index.html:6300 |
+| `reminder-add` | frontend/index.html:6158 |
+| `reminder-clear-done` | frontend/index.html:6255 |
+| `reminder-clock` | frontend/index.html:6115 |
+| `reminder-compose` | frontend/index.html:6112 |
+| `reminder-date` | frontend/index.html:6144 |
+| `reminder-due` | frontend/index.html:6146 |
+| `reminder-due-day-down` | frontend/index.html:6215 |
+| `reminder-due-day-up` | frontend/index.html:6218 |
+| `reminder-due-nudge-down` | frontend/index.html:6208 |
+| `reminder-due-nudge-up` | frontend/index.html:6211 |
+| `reminder-due-readout` | frontend/index.html:6227 |
+| `reminder-due-row` | frontend/index.html:6181 |
+| `reminder-filter` | frontend/index.html:6309 |
+| `reminder-form-error` | frontend/index.html:6160 |
+| `reminder-groups` | frontend/index.html:6314 |
+| `reminder-list-card` | frontend/index.html:6234 |
+| `reminder-magic` | frontend/index.html:6127 |
+| `reminder-magic-add` | frontend/index.html:6132 |
+| `reminder-magic-row` | frontend/index.html:6121 |
+| `reminder-magic-status` | frontend/index.html:6134 |
+| `reminder-presets` | frontend/index.html:6184 |
+| `reminder-presets-menu` | frontend/index.html:6182 |
+| `reminder-priority` | frontend/index.html:6147 |
+| `reminder-recurring` | frontend/index.html:6152 |
+| `reminder-text` | frontend/index.html:6136 |
+| `reminder-time` | frontend/index.html:6145 |
+| `reminder-view-calendar` | frontend/index.html:6249 |
+| `reminder-view-toggle` | frontend/index.html:6247 |
+| `reminders-empty` | frontend/index.html:6315 |
+| `reminders-export-ics` | frontend/index.html:6271 |
+| `reminders-help` | frontend/index.html:6262 |
+| `reminders-help-toggle` | frontend/index.html:6259 |
+| `reminders-import-ics` | frontend/index.html:6276 |
+| `reminders-import-ics-file` | frontend/index.html:6279 |
+| `reminders-more-menu` | frontend/index.html:6265 |
+| `reminders-new` | frontend/index.html:6287 |
+| `reminders-notif-help` | frontend/index.html:6302 |
 | `reply-motion-row` | frontend/surfaces/settings.html:2282 |
 | `reply-motion-toggle` | frontend/surfaces/settings.html:2283 |
 | `response-mode-select` | frontend/index.html:3514 |
@@ -14767,9 +14779,9 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `settings-about` | frontend/surfaces/settings.html:5401 |
 | `settings-account` | frontend/surfaces/settings.html:4505 |
 | `settings-appearance` | frontend/surfaces/settings.html:1732 |
-| `settings-body-template` | frontend/index.html:10172 |
+| `settings-body-template` | frontend/index.html:10174 |
 | `settings-btn` | frontend/index.html:281 |
-| `settings-close` | frontend/index.html:10083 |
+| `settings-close` | frontend/index.html:10085 |
 | `settings-data` | frontend/surfaces/settings.html:3870 |
 | `settings-extras` | frontend/surfaces/settings.html:2740 |
 | `settings-file-export` | frontend/surfaces/settings.html:3984 |
@@ -14779,31 +14791,31 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `settings-file-input` | frontend/surfaces/settings.html:3990 |
 | `settings-file-status` | frontend/surfaces/settings.html:3993 |
 | `settings-general` | frontend/surfaces/settings.html:3071 |
-| `settings-guide-btn` | frontend/index.html:10076 |
+| `settings-guide-btn` | frontend/index.html:10078 |
 | `settings-help` | frontend/surfaces/settings.html:5300 |
 | `settings-learned` | frontend/surfaces/settings.html:1334 |
 | `settings-logs` | frontend/surfaces/settings.html:5142 |
 | `settings-manage-categories` | frontend/surfaces/settings.html:3678 |
 | `settings-manage-tags` | frontend/surfaces/settings.html:3685 |
 | `settings-memory` | frontend/surfaces/settings.html:1256 |
-| `settings-modal` | frontend/index.html:10021 |
-| `settings-modal-nav` | frontend/index.html:10078 |
+| `settings-modal` | frontend/index.html:10023 |
+| `settings-modal-nav` | frontend/index.html:10080 |
 | `settings-models` | frontend/surfaces/settings.html:4 |
-| `settings-nav` | frontend/index.html:10092 |
-| `settings-nav-appearance` | frontend/index.html:10140 |
-| `settings-nav-back` | frontend/index.html:10079 |
-| `settings-nav-forward` | frontend/index.html:10080 |
-| `settings-nav-help` | frontend/index.html:10159 |
-| `settings-nav-models` | frontend/index.html:10115 |
+| `settings-nav` | frontend/index.html:10094 |
+| `settings-nav-appearance` | frontend/index.html:10142 |
+| `settings-nav-back` | frontend/index.html:10081 |
+| `settings-nav-forward` | frontend/index.html:10082 |
+| `settings-nav-help` | frontend/index.html:10161 |
+| `settings-nav-models` | frontend/index.html:10117 |
 | `settings-notif-help` | frontend/surfaces/settings.html:3177 |
-| `settings-peek` | frontend/index.html:10041 |
+| `settings-peek` | frontend/index.html:10043 |
 | `settings-personas` | frontend/surfaces/settings.html:821 |
 | `settings-preferences` | frontend/surfaces/settings.html:2980 |
 | `settings-privacy` | frontend/surfaces/settings.html:5071 |
-| `settings-profile-btn` | frontend/index.html:10074 |
-| `settings-results` | frontend/index.html:10105 |
-| `settings-search` | frontend/index.html:10098 |
-| `settings-search-count` | frontend/index.html:10101 |
+| `settings-profile-btn` | frontend/index.html:10076 |
+| `settings-results` | frontend/index.html:10107 |
+| `settings-search` | frontend/index.html:10100 |
+| `settings-search-count` | frontend/index.html:10103 |
 | `settings-searchindex` | frontend/surfaces/settings.html:517 |
 | `settings-shortcuts` | frontend/surfaces/settings.html:2869 |
 | `settings-skills` | frontend/surfaces/settings.html:1023 |
@@ -14814,22 +14826,22 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `settings-websearch` | frontend/surfaces/settings.html:3365 |
 | `shadow-intensity` | frontend/surfaces/settings.html:2066 |
 | `shadow-intensity-value` | frontend/surfaces/settings.html:2068 |
-| `shortcut-head-whiteboard` | frontend/index.html:10422 |
-| `shortcut-list` | frontend/index.html:10364 |
-| `shortcut-list-chord` | frontend/index.html:10405 |
-| `shortcut-list-documents` | frontend/index.html:10418 |
-| `shortcut-list-documents-note` | frontend/index.html:10419 |
+| `shortcut-head-whiteboard` | frontend/index.html:10424 |
+| `shortcut-list` | frontend/index.html:10366 |
+| `shortcut-list-chord` | frontend/index.html:10407 |
+| `shortcut-list-documents` | frontend/index.html:10420 |
+| `shortcut-list-documents-note` | frontend/index.html:10421 |
 | `shortcut-list-settings` | frontend/surfaces/settings.html:2879 |
-| `shortcut-list-tools` | frontend/index.html:10411 |
-| `shortcut-list-whiteboard` | frontend/index.html:10427 |
-| `shortcut-list-whiteboard-note` | frontend/index.html:10428 |
-| `shortcut-status` | frontend/index.html:10365 |
+| `shortcut-list-tools` | frontend/index.html:10413 |
+| `shortcut-list-whiteboard` | frontend/index.html:10429 |
+| `shortcut-list-whiteboard-note` | frontend/index.html:10430 |
+| `shortcut-status` | frontend/index.html:10367 |
 | `shortcut-status-settings` | frontend/surfaces/settings.html:2880 |
-| `shortcuts-card` | frontend/index.html:10355 |
-| `shortcuts-close` | frontend/index.html:10359 |
-| `shortcuts-overlay` | frontend/index.html:10351 |
-| `shortcuts-overlay-always-help` | frontend/index.html:10379 |
-| `shortcuts-reset` | frontend/index.html:10367 |
+| `shortcuts-card` | frontend/index.html:10357 |
+| `shortcuts-close` | frontend/index.html:10361 |
+| `shortcuts-overlay` | frontend/index.html:10353 |
+| `shortcuts-overlay-always-help` | frontend/index.html:10381 |
+| `shortcuts-reset` | frontend/index.html:10369 |
 | `shortcuts-reset-settings` | frontend/surfaces/settings.html:2886 |
 | `show-get-started-btn` | frontend/surfaces/settings.html:5318 |
 | `show-guide-btn` | frontend/surfaces/settings.html:5317 |
@@ -14839,8 +14851,8 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `simple-mode-box` | frontend/surfaces/settings.html:3310 |
 | `simple-mode-help` | frontend/surfaces/settings.html:3323 |
 | `sketch-btn` | frontend/index.html:1876 |
-| `sketch-card` | frontend/index.html:10521 |
-| `sketch-overlay` | frontend/index.html:10520 |
+| `sketch-card` | frontend/index.html:10523 |
+| `sketch-overlay` | frontend/index.html:10522 |
 | `skill-add` | frontend/surfaces/settings.html:1175 |
 | `skill-add-fold` | frontend/surfaces/settings.html:1075 |
 | `skill-cancel` | frontend/surfaces/settings.html:1176 |
@@ -14854,13 +14866,13 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `skill-manual-toggle` | frontend/index.html:3570 |
 | `skill-name` | frontend/surfaces/settings.html:1077 |
 | `skill-prompt` | frontend/surfaces/settings.html:1080 |
-| `skill-run-cancel` | frontend/index.html:10339 |
-| `skill-run-card` | frontend/index.html:10335 |
-| `skill-run-description` | frontend/index.html:10343 |
-| `skill-run-fields` | frontend/index.html:10344 |
-| `skill-run-go` | frontend/index.html:10346 |
-| `skill-run-overlay` | frontend/index.html:10333 |
-| `skill-run-title` | frontend/index.html:10337 |
+| `skill-run-cancel` | frontend/index.html:10341 |
+| `skill-run-card` | frontend/index.html:10337 |
+| `skill-run-description` | frontend/index.html:10345 |
+| `skill-run-fields` | frontend/index.html:10346 |
+| `skill-run-go` | frontend/index.html:10348 |
+| `skill-run-overlay` | frontend/index.html:10335 |
+| `skill-run-title` | frontend/index.html:10339 |
 | `skill-share` | frontend/surfaces/settings.html:1180 |
 | `skill-status` | frontend/surfaces/settings.html:1177 |
 | `skill-steps` | frontend/surfaces/settings.html:1085 |
@@ -14871,18 +14883,18 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `skill-verify-tool` | frontend/surfaces/settings.html:1152 |
 | `skill-verify-untagged` | frontend/surfaces/settings.html:1164 |
 | `skill-verify-value` | frontend/surfaces/settings.html:1160 |
-| `skills-add-new` | frontend/index.html:6721 |
+| `skills-add-new` | frontend/index.html:6723 |
 | `skills-count` | frontend/surfaces/settings.html:1044 |
-| `skills-dashboard-list` | frontend/index.html:6733 |
-| `skills-help` | frontend/index.html:6715 |
-| `skills-intro` | frontend/index.html:6725 |
-| `skills-kind` | frontend/index.html:6700 |
-| `skills-logs-clear` | frontend/index.html:6746 |
-| `skills-logs-heading` | frontend/index.html:6745 |
-| `skills-logs-list` | frontend/index.html:6748 |
-| `skills-search` | frontend/index.html:6686 |
-| `skills-sidebar` | frontend/index.html:6743 |
-| `skills-sort` | frontend/index.html:6708 |
+| `skills-dashboard-list` | frontend/index.html:6735 |
+| `skills-help` | frontend/index.html:6717 |
+| `skills-intro` | frontend/index.html:6727 |
+| `skills-kind` | frontend/index.html:6702 |
+| `skills-logs-clear` | frontend/index.html:6748 |
+| `skills-logs-heading` | frontend/index.html:6747 |
+| `skills-logs-list` | frontend/index.html:6750 |
+| `skills-search` | frontend/index.html:6688 |
+| `skills-sidebar` | frontend/index.html:6745 |
+| `skills-sort` | frontend/index.html:6710 |
 | `skills-tabs` | frontend/surfaces/settings.html:1043 |
 | `skip-link` | frontend/index.html:108 |
 | `skip-to-list` | frontend/index.html:109 |
@@ -14920,31 +14932,31 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `space-menu` | frontend/index.html:134 |
 | `space-switcher-btn` | frontend/index.html:127 |
 | `speak-btn` | frontend/index.html:2445 |
-| `status-activity` | frontend/index.html:9633 |
-| `status-agent` | frontend/index.html:9658 |
-| `status-back` | frontend/index.html:9714 |
-| `status-bar` | frontend/index.html:9595 |
+| `status-activity` | frontend/index.html:9635 |
+| `status-agent` | frontend/index.html:9660 |
+| `status-back` | frontend/index.html:9716 |
+| `status-bar` | frontend/index.html:9597 |
 | `status-bar-clock-toggle` | frontend/surfaces/settings.html:2683 |
 | `status-bar-items` | frontend/surfaces/settings.html:2669 |
-| `status-clock` | frontend/index.html:9698 |
-| `status-clock-detail` | frontend/index.html:9730 |
-| `status-clock-detail-date` | frontend/index.html:9731 |
-| `status-clock-detail-time` | frontend/index.html:9732 |
-| `status-clock-detail-zone` | frontend/index.html:9733 |
-| `status-command` | frontend/index.html:9649 |
-| `status-find` | frontend/index.html:9670 |
-| `status-forward` | frontend/index.html:9715 |
-| `status-guide` | frontend/index.html:9665 |
-| `status-lan` | frontend/index.html:9685 |
-| `status-nav-history` | frontend/index.html:9721 |
-| `status-nav-history-menu` | frontend/index.html:9752 |
-| `status-notes` | frontend/index.html:9618 |
-| `status-redo` | frontend/index.html:9728 |
-| `status-reminders` | frontend/index.html:9619 |
-| `status-task` | frontend/index.html:9623 |
-| `status-timer` | frontend/index.html:9626 |
-| `status-tray` | frontend/index.html:9674 |
-| `status-undo` | frontend/index.html:9727 |
+| `status-clock` | frontend/index.html:9700 |
+| `status-clock-detail` | frontend/index.html:9732 |
+| `status-clock-detail-date` | frontend/index.html:9733 |
+| `status-clock-detail-time` | frontend/index.html:9734 |
+| `status-clock-detail-zone` | frontend/index.html:9735 |
+| `status-command` | frontend/index.html:9651 |
+| `status-find` | frontend/index.html:9672 |
+| `status-forward` | frontend/index.html:9717 |
+| `status-guide` | frontend/index.html:9667 |
+| `status-lan` | frontend/index.html:9687 |
+| `status-nav-history` | frontend/index.html:9723 |
+| `status-nav-history-menu` | frontend/index.html:9754 |
+| `status-notes` | frontend/index.html:9620 |
+| `status-redo` | frontend/index.html:9730 |
+| `status-reminders` | frontend/index.html:9621 |
+| `status-task` | frontend/index.html:9625 |
+| `status-timer` | frontend/index.html:9628 |
+| `status-tray` | frontend/index.html:9676 |
+| `status-undo` | frontend/index.html:9729 |
 | `statusbar-help` | frontend/surfaces/settings.html:2660 |
 | `stop-btn` | frontend/index.html:2363 |
 | `storage-bar` | frontend/surfaces/settings.html:5542 |
@@ -14962,7 +14974,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `suggested-questions` | frontend/index.html:2374 |
 | `sync-address` | frontend/surfaces/settings.html:4046 |
 | `sync-folder-open` | frontend/surfaces/settings.html:4068 |
-| `sync-folder-passphrase` | frontend/index.html:10167 |
+| `sync-folder-passphrase` | frontend/index.html:10169 |
 | `sync-group` | frontend/surfaces/settings.html:3999 |
 | `sync-help` | frontend/surfaces/settings.html:4009 |
 | `sync-now` | frontend/surfaces/settings.html:4057 |
@@ -14984,11 +14996,11 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `tab-btn-timeline` | frontend/index.html:156 |
 | `tab-chat` | frontend/index.html:2869 |
 | `tab-dashboard` | frontend/index.html:1417 |
-| `tab-documents` | frontend/index.html:4959 |
+| `tab-documents` | frontend/index.html:4961 |
 | `tab-graph` | frontend/index.html:4023 |
-| `tab-library` | frontend/index.html:6333 |
+| `tab-library` | frontend/index.html:6335 |
 | `tab-notes` | frontend/index.html:1529 |
-| `tab-reminders` | frontend/index.html:6107 |
+| `tab-reminders` | frontend/index.html:6109 |
 | `tab-timeline` | frontend/index.html:3697 |
 | `task-history` | frontend/surfaces/settings.html:3588 |
 | `task-history-box` | frontend/surfaces/settings.html:3582 |
@@ -15082,7 +15094,7 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `timeline-view-seg` | frontend/index.html:3756 |
 | `timeline-view-table` | frontend/index.html:3758 |
 | `timeline-year` | frontend/index.html:3900 |
-| `toast-box` | frontend/index.html:10200 |
+| `toast-box` | frontend/index.html:10202 |
 | `tool-count` | frontend/surfaces/settings.html:1613 |
 | `tool-filter` | frontend/surfaces/settings.html:1611 |
 | `tool-filter-empty` | frontend/surfaces/settings.html:1616 |
@@ -15096,26 +15108,26 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `tools-tabs` | frontend/surfaces/settings.html:1466 |
 | `tools-toggle` | frontend/index.html:3414 |
 | `top-bar` | frontend/index.html:113 |
-| `tour-back` | frontend/index.html:10777 |
-| `tour-block` | frontend/index.html:10752 |
-| `tour-block-bottom` | frontend/index.html:10755 |
-| `tour-block-left` | frontend/index.html:10756 |
-| `tour-block-right` | frontend/index.html:10754 |
-| `tour-block-top` | frontend/index.html:10753 |
-| `tour-card` | frontend/index.html:10762 |
-| `tour-close` | frontend/index.html:10768 |
-| `tour-count` | frontend/index.html:10767 |
-| `tour-next` | frontend/index.html:10778 |
+| `tour-back` | frontend/index.html:10779 |
+| `tour-block` | frontend/index.html:10754 |
+| `tour-block-bottom` | frontend/index.html:10757 |
+| `tour-block-left` | frontend/index.html:10758 |
+| `tour-block-right` | frontend/index.html:10756 |
+| `tour-block-top` | frontend/index.html:10755 |
+| `tour-card` | frontend/index.html:10764 |
+| `tour-close` | frontend/index.html:10770 |
+| `tour-count` | frontend/index.html:10769 |
+| `tour-next` | frontend/index.html:10780 |
 | `tour-replay-buttons` | frontend/surfaces/settings.html:5322 |
-| `tour-section` | frontend/index.html:10765 |
-| `tour-skip` | frontend/index.html:10775 |
-| `tour-spot` | frontend/index.html:10758 |
+| `tour-section` | frontend/index.html:10767 |
+| `tour-skip` | frontend/index.html:10777 |
+| `tour-spot` | frontend/index.html:10760 |
 | `tour-start-btn` | frontend/surfaces/settings.html:5316 |
-| `tour-text` | frontend/index.html:10773 |
-| `tour-title` | frontend/index.html:10772 |
+| `tour-text` | frontend/index.html:10775 |
+| `tour-title` | frontend/index.html:10774 |
 | `ui-motion-row` | frontend/surfaces/settings.html:2272 |
 | `ui-motion-toggle` | frontend/surfaces/settings.html:2273 |
-| `undo-history-menu` | frontend/index.html:9766 |
+| `undo-history-menu` | frontend/index.html:9768 |
 | `update-apply-now` | frontend/surfaces/settings.html:5681 |
 | `update-channel-help` | frontend/surfaces/settings.html:5736 |
 | `update-check-now` | frontend/surfaces/settings.html:5674 |
@@ -15149,472 +15161,472 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `voice-skip-silence` | frontend/surfaces/settings.html:2827 |
 | `voice-skip-silence-row` | frontend/surfaces/settings.html:2826 |
 | `voice-vocabulary` | frontend/surfaces/settings.html:2857 |
-| `wb-add-image` | frontend/index.html:7746 |
-| `wb-add-note` | frontend/index.html:7440 |
-| `wb-add-sticker` | frontend/index.html:7753 |
-| `wb-add-to-note` | frontend/index.html:7408 |
-| `wb-align-bottom` | frontend/index.html:8080 |
-| `wb-align-hcenter` | frontend/index.html:8076 |
-| `wb-align-left` | frontend/index.html:8075 |
-| `wb-align-right` | frontend/index.html:8077 |
-| `wb-align-top` | frontend/index.html:8078 |
-| `wb-align-vcenter` | frontend/index.html:8079 |
-| `wb-announcer` | frontend/index.html:7007 |
-| `wb-arrange-menu` | frontend/index.html:7183 |
-| `wb-arrow-head` | frontend/index.html:7901 |
-| `wb-arrow-style` | frontend/index.html:7892 |
-| `wb-back-to-boards` | frontend/index.html:7092 |
-| `wb-bg-color-picker` | frontend/index.html:7282 |
-| `wb-bg-color-reset` | frontend/index.html:7283 |
-| `wb-bg-image` | frontend/index.html:7284 |
-| `wb-bg-image-input` | frontend/index.html:7342 |
-| `wb-bo-custom` | frontend/index.html:8615 |
-| `wb-bo-grid-color` | frontend/index.html:8617 |
-| `wb-bo-grid-reset` | frontend/index.html:8617 |
-| `wb-bo-grid-size` | frontend/index.html:8609 |
-| `wb-bo-guides` | frontend/index.html:8610 |
-| `wb-bo-orient` | frontend/index.html:8614 |
-| `wb-bo-pageview` | frontend/index.html:8611 |
-| `wb-bo-paper` | frontend/index.html:8613 |
-| `wb-bo-paper-h` | frontend/index.html:8615 |
-| `wb-bo-paper-w` | frontend/index.html:8615 |
-| `wb-bo-shadow` | frontend/index.html:8612 |
-| `wb-bo-units` | frontend/index.html:8616 |
-| `wb-board-kind` | frontend/index.html:7394 |
-| `wb-board-kind-label` | frontend/index.html:7394 |
-| `wb-board-menu` | frontend/index.html:7346 |
-| `wb-board-options` | frontend/index.html:8604 |
-| `wb-board-select` | frontend/index.html:7094 |
-| `wb-board-style` | frontend/index.html:8597 |
-| `wb-board-style-list` | frontend/index.html:8602 |
-| `wb-board-to-doc` | frontend/index.html:7414 |
-| `wb-boards-generate` | frontend/index.html:6871 |
-| `wb-boards-help` | frontend/index.html:6843 |
-| `wb-boards-import` | frontend/index.html:6872 |
-| `wb-boards-intro` | frontend/index.html:6883 |
-| `wb-boards-landing` | frontend/index.html:6760 |
-| `wb-boards-new` | frontend/index.html:6878 |
-| `wb-boards-new-menu` | frontend/index.html:6877 |
-| `wb-boards-new-slot` | frontend/index.html:6879 |
-| `wb-canvas-view` | frontend/index.html:6911 |
-| `wb-clear-board` | frontend/index.html:7434 |
-| `wb-context` | frontend/index.html:7883 |
-| `wb-context-menu` | frontend/index.html:8117 |
-| `wb-copy-link` | frontend/index.html:7415 |
-| `wb-copy-style` | frontend/index.html:8130 |
-| `wb-copy-style-row` | frontend/index.html:8127 |
-| `wb-delete-board` | frontend/index.html:7435 |
-| `wb-distribute-h` | frontend/index.html:8085 |
-| `wb-distribute-v` | frontend/index.html:8086 |
-| `wb-dock-toggle` | frontend/index.html:7263 |
-| `wb-edit-menu` | frontend/index.html:7147 |
-| `wb-empty-cue` | frontend/index.html:7073 |
-| `wb-empty-hint` | frontend/index.html:7052 |
-| `wb-empty-hint-actions` | frontend/index.html:7066 |
-| `wb-empty-hint-close` | frontend/index.html:7063 |
-| `wb-empty-hint-dismiss` | frontend/index.html:7068 |
-| `wb-empty-hint-keys` | frontend/index.html:7067 |
-| `wb-export` | frontend/index.html:7402 |
-| `wb-extract-notes` | frontend/index.html:8162 |
-| `wb-fill-color` | frontend/index.html:7908 |
-| `wb-fill-on` | frontend/index.html:7909 |
-| `wb-fill-opacity` | frontend/index.html:8141 |
-| `wb-fill-opacity-row` | frontend/index.html:8141 |
-| `wb-fmt-align` | frontend/index.html:8940 |
-| `wb-fmt-alpha` | frontend/index.html:8709 |
-| `wb-fmt-alpha-out` | frontend/index.html:8709 |
-| `wb-fmt-angle` | frontend/index.html:9037 |
-| `wb-fmt-arrowbody` | frontend/index.html:8850 |
-| `wb-fmt-arrowhead` | frontend/index.html:8851 |
-| `wb-fmt-aspect` | frontend/index.html:9027 |
-| `wb-fmt-bold` | frontend/index.html:8914 |
-| `wb-fmt-bright` | frontend/index.html:8769 |
-| `wb-fmt-collapse` | frontend/index.html:8795 |
-| `wb-fmt-contrast` | frontend/index.html:8770 |
-| `wb-fmt-copy-style` | frontend/index.html:8885 |
-| `wb-fmt-crop` | frontend/index.html:8739 |
-| `wb-fmt-cropbox` | frontend/index.html:8756 |
-| `wb-fmt-dash` | frontend/index.html:8684 |
-| `wb-fmt-dir` | frontend/index.html:8954 |
-| `wb-fmt-edgeshape` | frontend/index.html:8823 |
-| `wb-fmt-endcap` | frontend/index.html:8859 |
-| `wb-fmt-endsize` | frontend/index.html:8859 |
-| `wb-fmt-fill` | frontend/index.html:8631 |
-| `wb-fmt-fill-on` | frontend/index.html:8631 |
-| `wb-fmt-fillalpha` | frontend/index.html:8634 |
-| `wb-fmt-fillalpha-out` | frontend/index.html:8634 |
-| `wb-fmt-fillimg` | frontend/index.html:8649 |
-| `wb-fmt-fillimg-clear` | frontend/index.html:8650 |
-| `wb-fmt-fillimg-file` | frontend/index.html:8651 |
-| `wb-fmt-fillstyle` | frontend/index.html:8638 |
-| `wb-fmt-fit` | frontend/index.html:8934 |
-| `wb-fmt-flip-h` | frontend/index.html:9040 |
-| `wb-fmt-flip-v` | frontend/index.html:9041 |
-| `wb-fmt-flipx` | frontend/index.html:8761 |
-| `wb-fmt-flipy` | frontend/index.html:8762 |
-| `wb-fmt-flow` | frontend/index.html:8697 |
-| `wb-fmt-fold` | frontend/index.html:8711 |
-| `wb-fmt-font` | frontend/index.html:8904 |
-| `wb-fmt-gapend` | frontend/index.html:8854 |
-| `wb-fmt-gapstart` | frontend/index.html:8853 |
-| `wb-fmt-glass` | frontend/index.html:8722 |
-| `wb-fmt-gradient` | frontend/index.html:8655 |
-| `wb-fmt-gradient-dir` | frontend/index.html:8655 |
-| `wb-fmt-grey` | frontend/index.html:8763 |
-| `wb-fmt-h` | frontend/index.html:9023 |
-| `wb-fmt-help-boardopts` | frontend/index.html:8606 |
-| `wb-fmt-help-boardstyle` | frontend/index.html:8599 |
-| `wb-fmt-help-box` | frontend/index.html:8727 |
-| `wb-fmt-help-connector` | frontend/index.html:8800 |
-| `wb-fmt-help-data` | frontend/index.html:9076 |
-| `wb-fmt-help-effects` | frontend/index.html:8701 |
-| `wb-fmt-help-fill` | frontend/index.html:8623 |
-| `wb-fmt-help-font` | frontend/index.html:8895 |
-| `wb-fmt-help-geometry` | frontend/index.html:9004 |
-| `wb-fmt-help-line` | frontend/index.html:8667 |
-| `wb-fmt-help-order` | frontend/index.html:9063 |
-| `wb-fmt-help-paragraph` | frontend/index.html:8923 |
-| `wb-fmt-help-shapelabel` | frontend/index.html:8965 |
-| `wb-fmt-help-style` | frontend/index.html:8880 |
-| `wb-fmt-ibcolor` | frontend/index.html:8792 |
-| `wb-fmt-ibwidth` | frontend/index.html:8792 |
-| `wb-fmt-ink` | frontend/index.html:8902 |
-| `wb-fmt-inkalpha` | frontend/index.html:8960 |
-| `wb-fmt-italic` | frontend/index.html:8915 |
-| `wb-fmt-jumps` | frontend/index.html:8842 |
-| `wb-fmt-jumpsize` | frontend/index.html:8852 |
-| `wb-fmt-label-t` | frontend/index.html:8862 |
-| `wb-fmt-label2` | frontend/index.html:8865 |
-| `wb-fmt-label2-t` | frontend/index.html:8867 |
-| `wb-fmt-lbg` | frontend/index.html:8974 |
-| `wb-fmt-lbg-on` | frontend/index.html:8974 |
-| `wb-fmt-lbold` | frontend/index.html:8873 |
-| `wb-fmt-lborder` | frontend/index.html:8977 |
-| `wb-fmt-lborder-on` | frontend/index.html:8977 |
-| `wb-fmt-lchip` | frontend/index.html:8874 |
-| `wb-fmt-lcolor` | frontend/index.html:8870 |
-| `wb-fmt-lh` | frontend/index.html:8937 |
-| `wb-fmt-linestyle` | frontend/index.html:8691 |
-| `wb-fmt-link` | frontend/index.html:9022 |
-| `wb-fmt-lmd` | frontend/index.html:8990 |
-| `wb-fmt-loop` | frontend/index.html:8834 |
-| `wb-fmt-lpad0` | frontend/index.html:8993 |
-| `wb-fmt-lpad1` | frontend/index.html:8994 |
-| `wb-fmt-lpad2` | frontend/index.html:8995 |
-| `wb-fmt-lpad3` | frontend/index.html:8996 |
-| `wb-fmt-lpos` | frontend/index.html:8980 |
-| `wb-fmt-ls` | frontend/index.html:8938 |
-| `wb-fmt-lsize` | frontend/index.html:8869 |
-| `wb-fmt-lwidth` | frontend/index.html:8988 |
-| `wb-fmt-lwrap` | frontend/index.html:8989 |
-| `wb-fmt-pad` | frontend/index.html:8794 |
-| `wb-fmt-paste-style` | frontend/index.html:8886 |
-| `wb-fmt-pattern` | frontend/index.html:8690 |
-| `wb-fmt-pixreset` | frontend/index.html:8764 |
-| `wb-fmt-port` | frontend/index.html:9045 |
-| `wb-fmt-port-add` | frontend/index.html:9049 |
-| `wb-fmt-port-del` | frontend/index.html:9050 |
-| `wb-fmt-port-dx` | frontend/index.html:9056 |
-| `wb-fmt-port-dy` | frontend/index.html:9057 |
-| `wb-fmt-port-perim` | frontend/index.html:9051 |
-| `wb-fmt-prop-add` | frontend/index.html:9086 |
-| `wb-fmt-props` | frontend/index.html:9085 |
-| `wb-fmt-r0` | frontend/index.html:8785 |
-| `wb-fmt-r1` | frontend/index.html:8786 |
-| `wb-fmt-r2` | frontend/index.html:8788 |
-| `wb-fmt-r3` | frontend/index.html:8787 |
-| `wb-fmt-raw` | frontend/index.html:9095 |
-| `wb-fmt-raw-apply` | frontend/index.html:9097 |
-| `wb-fmt-raw-status` | frontend/index.html:9096 |
-| `wb-fmt-replace` | frontend/index.html:8774 |
-| `wb-fmt-replace-file` | frontend/index.html:8775 |
-| `wb-fmt-rough` | frontend/index.html:8723 |
-| `wb-fmt-round` | frontend/index.html:8696 |
-| `wb-fmt-route` | frontend/index.html:8814 |
-| `wb-fmt-save-style` | frontend/index.html:8887 |
-| `wb-fmt-shadow` | frontend/index.html:8714 |
-| `wb-fmt-shb` | frontend/index.html:8719 |
-| `wb-fmt-showcaption` | frontend/index.html:8781 |
-| `wb-fmt-shx` | frontend/index.html:8717 |
-| `wb-fmt-shy` | frontend/index.html:8718 |
-| `wb-fmt-size` | frontend/index.html:8901 |
-| `wb-fmt-stack` | frontend/index.html:8796 |
-| `wb-fmt-startcap` | frontend/index.html:8856 |
-| `wb-fmt-startsize` | frontend/index.html:8856 |
-| `wb-fmt-strike` | frontend/index.html:8917 |
-| `wb-fmt-stripes` | frontend/index.html:8713 |
-| `wb-fmt-stroke` | frontend/index.html:8677 |
-| `wb-fmt-stroke-word` | frontend/index.html:8677 |
-| `wb-fmt-strokealpha` | frontend/index.html:8679 |
-| `wb-fmt-strokealpha-out` | frontend/index.html:8679 |
-| `wb-fmt-tableheader` | frontend/index.html:8712 |
-| `wb-fmt-tag-input` | frontend/index.html:9091 |
-| `wb-fmt-tags` | frontend/index.html:9090 |
-| `wb-fmt-textpath` | frontend/index.html:8864 |
-| `wb-fmt-tip` | frontend/index.html:9082 |
-| `wb-fmt-tolibrary` | frontend/index.html:8778 |
-| `wb-fmt-trim0` | frontend/index.html:8749 |
-| `wb-fmt-trim1` | frontend/index.html:8750 |
-| `wb-fmt-trim2` | frontend/index.html:8752 |
-| `wb-fmt-trim3` | frontend/index.html:8751 |
-| `wb-fmt-tshadow` | frontend/index.html:8961 |
-| `wb-fmt-turn` | frontend/index.html:8760 |
-| `wb-fmt-underline` | frontend/index.html:8916 |
-| `wb-fmt-valign` | frontend/index.html:8947 |
-| `wb-fmt-w` | frontend/index.html:9021 |
-| `wb-fmt-waypoints` | frontend/index.html:8849 |
-| `wb-fmt-width` | frontend/index.html:8682 |
-| `wb-fmt-x` | frontend/index.html:9014 |
-| `wb-fmt-y` | frontend/index.html:9016 |
-| `wb-format` | frontend/index.html:8584 |
-| `wb-format-body` | frontend/index.html:8595 |
-| `wb-format-btn` | frontend/index.html:7441 |
-| `wb-format-close` | frontend/index.html:8587 |
-| `wb-format-commands` | frontend/index.html:9069 |
-| `wb-format-empty` | frontend/index.html:8596 |
-| `wb-format-none` | frontend/index.html:8619 |
-| `wb-format-tab-arrange` | frontend/index.html:8592 |
-| `wb-format-tab-data` | frontend/index.html:8593 |
-| `wb-format-tab-style` | frontend/index.html:8590 |
-| `wb-format-tab-text` | frontend/index.html:8591 |
-| `wb-format-tabs` | frontend/index.html:8589 |
-| `wb-format-title` | frontend/index.html:8586 |
-| `wb-fullscreen` | frontend/index.html:7876 |
-| `wb-gestures` | frontend/index.html:6927 |
-| `wb-gestures-dismiss` | frontend/index.html:6932 |
-| `wb-grid-select` | frontend/index.html:7289 |
-| `wb-guide-color-center` | frontend/index.html:8157 |
-| `wb-guide-color-edge` | frontend/index.html:8156 |
-| `wb-guide-color-spacing` | frontend/index.html:8158 |
-| `wb-help-about` | frontend/index.html:10459 |
-| `wb-help-btn` | frontend/index.html:7423 |
-| `wb-help-card` | frontend/index.html:10448 |
-| `wb-help-close` | frontend/index.html:10455 |
-| `wb-help-none` | frontend/index.html:10471 |
-| `wb-help-overlay` | frontend/index.html:10446 |
-| `wb-help-search` | frontend/index.html:10467 |
-| `wb-help-sections` | frontend/index.html:10470 |
-| `wb-help-title` | frontend/index.html:10450 |
-| `wb-history-bar` | frontend/index.html:7842 |
-| `wb-history-end` | frontend/index.html:7849 |
-| `wb-history-narrate` | frontend/index.html:7846 |
-| `wb-history-restore` | frontend/index.html:7847 |
-| `wb-history-restore-selection` | frontend/index.html:7848 |
-| `wb-history-slider` | frontend/index.html:7844 |
-| `wb-history-when` | frontend/index.html:7845 |
-| `wb-html-layer` | frontend/index.html:7028 |
-| `wb-image-file-input` | frontend/index.html:7756 |
+| `wb-add-image` | frontend/index.html:7748 |
+| `wb-add-note` | frontend/index.html:7442 |
+| `wb-add-sticker` | frontend/index.html:7755 |
+| `wb-add-to-note` | frontend/index.html:7410 |
+| `wb-align-bottom` | frontend/index.html:8082 |
+| `wb-align-hcenter` | frontend/index.html:8078 |
+| `wb-align-left` | frontend/index.html:8077 |
+| `wb-align-right` | frontend/index.html:8079 |
+| `wb-align-top` | frontend/index.html:8080 |
+| `wb-align-vcenter` | frontend/index.html:8081 |
+| `wb-announcer` | frontend/index.html:7009 |
+| `wb-arrange-menu` | frontend/index.html:7185 |
+| `wb-arrow-head` | frontend/index.html:7903 |
+| `wb-arrow-style` | frontend/index.html:7894 |
+| `wb-back-to-boards` | frontend/index.html:7094 |
+| `wb-bg-color-picker` | frontend/index.html:7284 |
+| `wb-bg-color-reset` | frontend/index.html:7285 |
+| `wb-bg-image` | frontend/index.html:7286 |
+| `wb-bg-image-input` | frontend/index.html:7344 |
+| `wb-bo-custom` | frontend/index.html:8617 |
+| `wb-bo-grid-color` | frontend/index.html:8619 |
+| `wb-bo-grid-reset` | frontend/index.html:8619 |
+| `wb-bo-grid-size` | frontend/index.html:8611 |
+| `wb-bo-guides` | frontend/index.html:8612 |
+| `wb-bo-orient` | frontend/index.html:8616 |
+| `wb-bo-pageview` | frontend/index.html:8613 |
+| `wb-bo-paper` | frontend/index.html:8615 |
+| `wb-bo-paper-h` | frontend/index.html:8617 |
+| `wb-bo-paper-w` | frontend/index.html:8617 |
+| `wb-bo-shadow` | frontend/index.html:8614 |
+| `wb-bo-units` | frontend/index.html:8618 |
+| `wb-board-kind` | frontend/index.html:7396 |
+| `wb-board-kind-label` | frontend/index.html:7396 |
+| `wb-board-menu` | frontend/index.html:7348 |
+| `wb-board-options` | frontend/index.html:8606 |
+| `wb-board-select` | frontend/index.html:7096 |
+| `wb-board-style` | frontend/index.html:8599 |
+| `wb-board-style-list` | frontend/index.html:8604 |
+| `wb-board-to-doc` | frontend/index.html:7416 |
+| `wb-boards-generate` | frontend/index.html:6873 |
+| `wb-boards-help` | frontend/index.html:6845 |
+| `wb-boards-import` | frontend/index.html:6874 |
+| `wb-boards-intro` | frontend/index.html:6885 |
+| `wb-boards-landing` | frontend/index.html:6762 |
+| `wb-boards-new` | frontend/index.html:6880 |
+| `wb-boards-new-menu` | frontend/index.html:6879 |
+| `wb-boards-new-slot` | frontend/index.html:6881 |
+| `wb-canvas-view` | frontend/index.html:6913 |
+| `wb-clear-board` | frontend/index.html:7436 |
+| `wb-context` | frontend/index.html:7885 |
+| `wb-context-menu` | frontend/index.html:8119 |
+| `wb-copy-link` | frontend/index.html:7417 |
+| `wb-copy-style` | frontend/index.html:8132 |
+| `wb-copy-style-row` | frontend/index.html:8129 |
+| `wb-delete-board` | frontend/index.html:7437 |
+| `wb-distribute-h` | frontend/index.html:8087 |
+| `wb-distribute-v` | frontend/index.html:8088 |
+| `wb-dock-toggle` | frontend/index.html:7265 |
+| `wb-edit-menu` | frontend/index.html:7149 |
+| `wb-empty-cue` | frontend/index.html:7075 |
+| `wb-empty-hint` | frontend/index.html:7054 |
+| `wb-empty-hint-actions` | frontend/index.html:7068 |
+| `wb-empty-hint-close` | frontend/index.html:7065 |
+| `wb-empty-hint-dismiss` | frontend/index.html:7070 |
+| `wb-empty-hint-keys` | frontend/index.html:7069 |
+| `wb-export` | frontend/index.html:7404 |
+| `wb-extract-notes` | frontend/index.html:8164 |
+| `wb-fill-color` | frontend/index.html:7910 |
+| `wb-fill-on` | frontend/index.html:7911 |
+| `wb-fill-opacity` | frontend/index.html:8143 |
+| `wb-fill-opacity-row` | frontend/index.html:8143 |
+| `wb-fmt-align` | frontend/index.html:8942 |
+| `wb-fmt-alpha` | frontend/index.html:8711 |
+| `wb-fmt-alpha-out` | frontend/index.html:8711 |
+| `wb-fmt-angle` | frontend/index.html:9039 |
+| `wb-fmt-arrowbody` | frontend/index.html:8852 |
+| `wb-fmt-arrowhead` | frontend/index.html:8853 |
+| `wb-fmt-aspect` | frontend/index.html:9029 |
+| `wb-fmt-bold` | frontend/index.html:8916 |
+| `wb-fmt-bright` | frontend/index.html:8771 |
+| `wb-fmt-collapse` | frontend/index.html:8797 |
+| `wb-fmt-contrast` | frontend/index.html:8772 |
+| `wb-fmt-copy-style` | frontend/index.html:8887 |
+| `wb-fmt-crop` | frontend/index.html:8741 |
+| `wb-fmt-cropbox` | frontend/index.html:8758 |
+| `wb-fmt-dash` | frontend/index.html:8686 |
+| `wb-fmt-dir` | frontend/index.html:8956 |
+| `wb-fmt-edgeshape` | frontend/index.html:8825 |
+| `wb-fmt-endcap` | frontend/index.html:8861 |
+| `wb-fmt-endsize` | frontend/index.html:8861 |
+| `wb-fmt-fill` | frontend/index.html:8633 |
+| `wb-fmt-fill-on` | frontend/index.html:8633 |
+| `wb-fmt-fillalpha` | frontend/index.html:8636 |
+| `wb-fmt-fillalpha-out` | frontend/index.html:8636 |
+| `wb-fmt-fillimg` | frontend/index.html:8651 |
+| `wb-fmt-fillimg-clear` | frontend/index.html:8652 |
+| `wb-fmt-fillimg-file` | frontend/index.html:8653 |
+| `wb-fmt-fillstyle` | frontend/index.html:8640 |
+| `wb-fmt-fit` | frontend/index.html:8936 |
+| `wb-fmt-flip-h` | frontend/index.html:9042 |
+| `wb-fmt-flip-v` | frontend/index.html:9043 |
+| `wb-fmt-flipx` | frontend/index.html:8763 |
+| `wb-fmt-flipy` | frontend/index.html:8764 |
+| `wb-fmt-flow` | frontend/index.html:8699 |
+| `wb-fmt-fold` | frontend/index.html:8713 |
+| `wb-fmt-font` | frontend/index.html:8906 |
+| `wb-fmt-gapend` | frontend/index.html:8856 |
+| `wb-fmt-gapstart` | frontend/index.html:8855 |
+| `wb-fmt-glass` | frontend/index.html:8724 |
+| `wb-fmt-gradient` | frontend/index.html:8657 |
+| `wb-fmt-gradient-dir` | frontend/index.html:8657 |
+| `wb-fmt-grey` | frontend/index.html:8765 |
+| `wb-fmt-h` | frontend/index.html:9025 |
+| `wb-fmt-help-boardopts` | frontend/index.html:8608 |
+| `wb-fmt-help-boardstyle` | frontend/index.html:8601 |
+| `wb-fmt-help-box` | frontend/index.html:8729 |
+| `wb-fmt-help-connector` | frontend/index.html:8802 |
+| `wb-fmt-help-data` | frontend/index.html:9078 |
+| `wb-fmt-help-effects` | frontend/index.html:8703 |
+| `wb-fmt-help-fill` | frontend/index.html:8625 |
+| `wb-fmt-help-font` | frontend/index.html:8897 |
+| `wb-fmt-help-geometry` | frontend/index.html:9006 |
+| `wb-fmt-help-line` | frontend/index.html:8669 |
+| `wb-fmt-help-order` | frontend/index.html:9065 |
+| `wb-fmt-help-paragraph` | frontend/index.html:8925 |
+| `wb-fmt-help-shapelabel` | frontend/index.html:8967 |
+| `wb-fmt-help-style` | frontend/index.html:8882 |
+| `wb-fmt-ibcolor` | frontend/index.html:8794 |
+| `wb-fmt-ibwidth` | frontend/index.html:8794 |
+| `wb-fmt-ink` | frontend/index.html:8904 |
+| `wb-fmt-inkalpha` | frontend/index.html:8962 |
+| `wb-fmt-italic` | frontend/index.html:8917 |
+| `wb-fmt-jumps` | frontend/index.html:8844 |
+| `wb-fmt-jumpsize` | frontend/index.html:8854 |
+| `wb-fmt-label-t` | frontend/index.html:8864 |
+| `wb-fmt-label2` | frontend/index.html:8867 |
+| `wb-fmt-label2-t` | frontend/index.html:8869 |
+| `wb-fmt-lbg` | frontend/index.html:8976 |
+| `wb-fmt-lbg-on` | frontend/index.html:8976 |
+| `wb-fmt-lbold` | frontend/index.html:8875 |
+| `wb-fmt-lborder` | frontend/index.html:8979 |
+| `wb-fmt-lborder-on` | frontend/index.html:8979 |
+| `wb-fmt-lchip` | frontend/index.html:8876 |
+| `wb-fmt-lcolor` | frontend/index.html:8872 |
+| `wb-fmt-lh` | frontend/index.html:8939 |
+| `wb-fmt-linestyle` | frontend/index.html:8693 |
+| `wb-fmt-link` | frontend/index.html:9024 |
+| `wb-fmt-lmd` | frontend/index.html:8992 |
+| `wb-fmt-loop` | frontend/index.html:8836 |
+| `wb-fmt-lpad0` | frontend/index.html:8995 |
+| `wb-fmt-lpad1` | frontend/index.html:8996 |
+| `wb-fmt-lpad2` | frontend/index.html:8997 |
+| `wb-fmt-lpad3` | frontend/index.html:8998 |
+| `wb-fmt-lpos` | frontend/index.html:8982 |
+| `wb-fmt-ls` | frontend/index.html:8940 |
+| `wb-fmt-lsize` | frontend/index.html:8871 |
+| `wb-fmt-lwidth` | frontend/index.html:8990 |
+| `wb-fmt-lwrap` | frontend/index.html:8991 |
+| `wb-fmt-pad` | frontend/index.html:8796 |
+| `wb-fmt-paste-style` | frontend/index.html:8888 |
+| `wb-fmt-pattern` | frontend/index.html:8692 |
+| `wb-fmt-pixreset` | frontend/index.html:8766 |
+| `wb-fmt-port` | frontend/index.html:9047 |
+| `wb-fmt-port-add` | frontend/index.html:9051 |
+| `wb-fmt-port-del` | frontend/index.html:9052 |
+| `wb-fmt-port-dx` | frontend/index.html:9058 |
+| `wb-fmt-port-dy` | frontend/index.html:9059 |
+| `wb-fmt-port-perim` | frontend/index.html:9053 |
+| `wb-fmt-prop-add` | frontend/index.html:9088 |
+| `wb-fmt-props` | frontend/index.html:9087 |
+| `wb-fmt-r0` | frontend/index.html:8787 |
+| `wb-fmt-r1` | frontend/index.html:8788 |
+| `wb-fmt-r2` | frontend/index.html:8790 |
+| `wb-fmt-r3` | frontend/index.html:8789 |
+| `wb-fmt-raw` | frontend/index.html:9097 |
+| `wb-fmt-raw-apply` | frontend/index.html:9099 |
+| `wb-fmt-raw-status` | frontend/index.html:9098 |
+| `wb-fmt-replace` | frontend/index.html:8776 |
+| `wb-fmt-replace-file` | frontend/index.html:8777 |
+| `wb-fmt-rough` | frontend/index.html:8725 |
+| `wb-fmt-round` | frontend/index.html:8698 |
+| `wb-fmt-route` | frontend/index.html:8816 |
+| `wb-fmt-save-style` | frontend/index.html:8889 |
+| `wb-fmt-shadow` | frontend/index.html:8716 |
+| `wb-fmt-shb` | frontend/index.html:8721 |
+| `wb-fmt-showcaption` | frontend/index.html:8783 |
+| `wb-fmt-shx` | frontend/index.html:8719 |
+| `wb-fmt-shy` | frontend/index.html:8720 |
+| `wb-fmt-size` | frontend/index.html:8903 |
+| `wb-fmt-stack` | frontend/index.html:8798 |
+| `wb-fmt-startcap` | frontend/index.html:8858 |
+| `wb-fmt-startsize` | frontend/index.html:8858 |
+| `wb-fmt-strike` | frontend/index.html:8919 |
+| `wb-fmt-stripes` | frontend/index.html:8715 |
+| `wb-fmt-stroke` | frontend/index.html:8679 |
+| `wb-fmt-stroke-word` | frontend/index.html:8679 |
+| `wb-fmt-strokealpha` | frontend/index.html:8681 |
+| `wb-fmt-strokealpha-out` | frontend/index.html:8681 |
+| `wb-fmt-tableheader` | frontend/index.html:8714 |
+| `wb-fmt-tag-input` | frontend/index.html:9093 |
+| `wb-fmt-tags` | frontend/index.html:9092 |
+| `wb-fmt-textpath` | frontend/index.html:8866 |
+| `wb-fmt-tip` | frontend/index.html:9084 |
+| `wb-fmt-tolibrary` | frontend/index.html:8780 |
+| `wb-fmt-trim0` | frontend/index.html:8751 |
+| `wb-fmt-trim1` | frontend/index.html:8752 |
+| `wb-fmt-trim2` | frontend/index.html:8754 |
+| `wb-fmt-trim3` | frontend/index.html:8753 |
+| `wb-fmt-tshadow` | frontend/index.html:8963 |
+| `wb-fmt-turn` | frontend/index.html:8762 |
+| `wb-fmt-underline` | frontend/index.html:8918 |
+| `wb-fmt-valign` | frontend/index.html:8949 |
+| `wb-fmt-w` | frontend/index.html:9023 |
+| `wb-fmt-waypoints` | frontend/index.html:8851 |
+| `wb-fmt-width` | frontend/index.html:8684 |
+| `wb-fmt-x` | frontend/index.html:9016 |
+| `wb-fmt-y` | frontend/index.html:9018 |
+| `wb-format` | frontend/index.html:8586 |
+| `wb-format-body` | frontend/index.html:8597 |
+| `wb-format-btn` | frontend/index.html:7443 |
+| `wb-format-close` | frontend/index.html:8589 |
+| `wb-format-commands` | frontend/index.html:9071 |
+| `wb-format-empty` | frontend/index.html:8598 |
+| `wb-format-none` | frontend/index.html:8621 |
+| `wb-format-tab-arrange` | frontend/index.html:8594 |
+| `wb-format-tab-data` | frontend/index.html:8595 |
+| `wb-format-tab-style` | frontend/index.html:8592 |
+| `wb-format-tab-text` | frontend/index.html:8593 |
+| `wb-format-tabs` | frontend/index.html:8591 |
+| `wb-format-title` | frontend/index.html:8588 |
+| `wb-fullscreen` | frontend/index.html:7878 |
+| `wb-gestures` | frontend/index.html:6929 |
+| `wb-gestures-dismiss` | frontend/index.html:6934 |
+| `wb-grid-select` | frontend/index.html:7291 |
+| `wb-guide-color-center` | frontend/index.html:8159 |
+| `wb-guide-color-edge` | frontend/index.html:8158 |
+| `wb-guide-color-spacing` | frontend/index.html:8160 |
+| `wb-help-about` | frontend/index.html:10461 |
+| `wb-help-btn` | frontend/index.html:7425 |
+| `wb-help-card` | frontend/index.html:10450 |
+| `wb-help-close` | frontend/index.html:10457 |
+| `wb-help-none` | frontend/index.html:10473 |
+| `wb-help-overlay` | frontend/index.html:10448 |
+| `wb-help-search` | frontend/index.html:10469 |
+| `wb-help-sections` | frontend/index.html:10472 |
+| `wb-help-title` | frontend/index.html:10452 |
+| `wb-history-bar` | frontend/index.html:7844 |
+| `wb-history-end` | frontend/index.html:7851 |
+| `wb-history-narrate` | frontend/index.html:7848 |
+| `wb-history-restore` | frontend/index.html:7849 |
+| `wb-history-restore-selection` | frontend/index.html:7850 |
+| `wb-history-slider` | frontend/index.html:7846 |
+| `wb-history-when` | frontend/index.html:7847 |
+| `wb-html-layer` | frontend/index.html:7030 |
+| `wb-image-file-input` | frontend/index.html:7758 |
 | `wb-import-about` | frontend/index.html:1166 |
 | `wb-import-choose` | frontend/index.html:1170 |
 | `wb-import-dialog` | frontend/index.html:1157 |
 | `wb-import-file` | frontend/index.html:1168 |
 | `wb-import-go` | frontend/index.html:1172 |
-| `wb-import-map-file` | frontend/index.html:6839 |
+| `wb-import-map-file` | frontend/index.html:6841 |
 | `wb-import-text` | frontend/index.html:1167 |
 | `wb-import-title` | frontend/index.html:1161 |
-| `wb-insert-menu` | frontend/index.html:7111 |
-| `wb-layers-clear` | frontend/index.html:8538 |
-| `wb-layers-selected-count` | frontend/index.html:8537 |
-| `wb-layers-tree` | frontend/index.html:8540 |
-| `wb-lib-import` | frontend/index.html:8529 |
-| `wb-lib-keys` | frontend/index.html:8528 |
-| `wb-lib-list` | frontend/index.html:8527 |
-| `wb-lib-more` | frontend/index.html:8518 |
-| `wb-lib-search` | frontend/index.html:8524 |
-| `wb-lib-status` | frontend/index.html:8526 |
-| `wb-library-list` | frontend/index.html:8533 |
-| `wb-lines-group` | frontend/index.html:7023 |
-| `wb-link-cut` | frontend/index.html:8465 |
-| `wb-link-label` | frontend/index.html:8464 |
-| `wb-link-reverse` | frontend/index.html:8463 |
-| `wb-map-add-root` | frontend/index.html:7534 |
-| `wb-map-add-sticker` | frontend/index.html:7540 |
-| `wb-map-align` | frontend/index.html:8243 |
-| `wb-map-arrow` | frontend/index.html:7016 |
-| `wb-map-bold` | frontend/index.html:8237 |
-| `wb-map-build` | frontend/index.html:7399 |
-| `wb-map-chip` | frontend/index.html:7104 |
-| `wb-map-core` | frontend/index.html:8281 |
-| `wb-map-dim` | frontend/index.html:7332 |
-| `wb-map-edge-arrow` | frontend/index.html:8379 |
-| `wb-map-edge-dashed` | frontend/index.html:8373 |
-| `wb-map-edge-shape` | frontend/index.html:8364 |
-| `wb-map-edge-width` | frontend/index.html:8356 |
-| `wb-map-effect` | frontend/index.html:8331 |
-| `wb-map-empty` | frontend/index.html:6998 |
-| `wb-map-empty-add` | frontend/index.html:7002 |
-| `wb-map-expand-all` | frontend/index.html:7333 |
-| `wb-map-fill` | frontend/index.html:8318 |
-| `wb-map-filter` | frontend/index.html:6948 |
-| `wb-map-filter-clear` | frontend/index.html:6951 |
-| `wb-map-filter-item` | frontend/index.html:7335 |
-| `wb-map-filter-label` | frontend/index.html:6950 |
-| `wb-map-first-hint` | frontend/index.html:6985 |
-| `wb-map-focus` | frontend/index.html:6938 |
-| `wb-map-focus-clear` | frontend/index.html:6944 |
-| `wb-map-focus-depth` | frontend/index.html:6941 |
-| `wb-map-focus-here` | frontend/index.html:7537 |
-| `wb-map-focus-label` | frontend/index.html:6940 |
-| `wb-map-focus-less` | frontend/index.html:6942 |
-| `wb-map-focus-more` | frontend/index.html:6943 |
-| `wb-map-fold-all` | frontend/index.html:7334 |
-| `wb-map-gantt-item` | frontend/index.html:7336 |
-| `wb-map-italic` | frontend/index.html:8238 |
-| `wb-map-label-bold` | frontend/index.html:8393 |
-| `wb-map-label-chip` | frontend/index.html:8399 |
-| `wb-map-label-color` | frontend/index.html:8388 |
-| `wb-map-label-size` | frontend/index.html:8384 |
-| `wb-map-layout` | frontend/index.html:7611 |
-| `wb-map-legend` | frontend/index.html:6955 |
-| `wb-map-line-menu` | frontend/index.html:8352 |
-| `wb-map-link-radial` | frontend/index.html:8462 |
-| `wb-map-link-style` | frontend/index.html:7627 |
-| `wb-map-numbered` | frontend/index.html:7331 |
-| `wb-map-perspective` | frontend/index.html:7311 |
-| `wb-map-picture-input` | frontend/index.html:7764 |
-| `wb-map-places-help` | frontend/index.html:7558 |
-| `wb-map-radial` | frontend/index.html:8436 |
-| `wb-map-reset` | frontend/index.html:8410 |
-| `wb-map-shape` | frontend/index.html:8286 |
-| `wb-map-shape-menu` | frontend/index.html:8272 |
-| `wb-map-spine` | frontend/index.html:8306 |
-| `wb-map-stats-item` | frontend/index.html:7337 |
-| `wb-map-strip` | frontend/index.html:8212 |
-| `wb-map-strip-color` | frontend/index.html:8213 |
-| `wb-map-strip-icon` | frontend/index.html:8252 |
-| `wb-map-study` | frontend/index.html:7397 |
-| `wb-map-template-row` | frontend/index.html:6969 |
-| `wb-map-templates` | frontend/index.html:6963 |
-| `wb-map-templates-dismiss` | frontend/index.html:6967 |
-| `wb-map-templates-title` | frontend/index.html:6965 |
-| `wb-map-text-menu` | frontend/index.html:8232 |
-| `wb-map-text-size` | frontend/index.html:8223 |
-| `wb-map-theme-item` | frontend/index.html:7326 |
-| `wb-map-tidy` | frontend/index.html:7632 |
-| `wb-map-to-doc` | frontend/index.html:7412 |
-| `wb-mapmulti-bold` | frontend/index.html:8107 |
-| `wb-mapmulti-color` | frontend/index.html:8106 |
-| `wb-mapmulti-fold` | frontend/index.html:8109 |
-| `wb-mapmulti-summary` | frontend/index.html:8110 |
-| `wb-mapmulti-task` | frontend/index.html:8108 |
-| `wb-mindmap-radial` | frontend/index.html:8167 |
-| `wb-mindmap-tree` | frontend/index.html:8166 |
-| `wb-multi-group` | frontend/index.html:8069 |
-| `wb-multi-ungroup` | frontend/index.html:8070 |
-| `wb-navigator` | frontend/index.html:8474 |
-| `wb-navigator-close` | frontend/index.html:8478 |
-| `wb-navigator-empty` | frontend/index.html:8481 |
-| `wb-navigator-fit` | frontend/index.html:8477 |
-| `wb-navigator-map` | frontend/index.html:8480 |
-| `wb-new-board` | frontend/index.html:7361 |
-| `wb-outline-tree` | frontend/index.html:8575 |
-| `wb-overlay-layer` | frontend/index.html:7040 |
-| `wb-overlay-zoom-group` | frontend/index.html:7041 |
-| `wb-pages-keys` | frontend/index.html:8545 |
-| `wb-pages-list` | frontend/index.html:8544 |
-| `wb-panel-library` | frontend/index.html:7260 |
-| `wb-panel-outline` | frontend/index.html:7261 |
-| `wb-panel-overview` | frontend/index.html:7259 |
-| `wb-panel-props` | frontend/index.html:7258 |
-| `wb-panel-search` | frontend/index.html:7262 |
-| `wb-paste-style` | frontend/index.html:8131 |
-| `wb-present-bar` | frontend/index.html:7851 |
-| `wb-present-btn` | frontend/index.html:7442 |
-| `wb-present-count` | frontend/index.html:7853 |
-| `wb-present-end` | frontend/index.html:7859 |
-| `wb-present-fold` | frontend/index.html:7858 |
-| `wb-present-handle` | frontend/index.html:7861 |
-| `wb-present-next` | frontend/index.html:7854 |
-| `wb-present-prev` | frontend/index.html:7852 |
-| `wb-prop-align` | frontend/index.html:8055 |
-| `wb-prop-bg` | frontend/index.html:8151 |
-| `wb-prop-bg-none` | frontend/index.html:8151 |
-| `wb-prop-bold` | frontend/index.html:8053 |
-| `wb-prop-border` | frontend/index.html:8152 |
-| `wb-prop-border-none` | frontend/index.html:8152 |
-| `wb-prop-bullets` | frontend/index.html:8139 |
-| `wb-prop-bullets-row` | frontend/index.html:8137 |
-| `wb-prop-color` | frontend/index.html:7933 |
-| `wb-prop-color-word` | frontend/index.html:7932 |
-| `wb-prop-dash` | frontend/index.html:8036 |
-| `wb-prop-endcap` | frontend/index.html:7997 |
-| `wb-prop-endsize` | frontend/index.html:8027 |
-| `wb-prop-fontsize` | frontend/index.html:8051 |
-| `wb-prop-italic` | frontend/index.html:8054 |
-| `wb-prop-label` | frontend/index.html:7955 |
-| `wb-prop-md` | frontend/index.html:8136 |
-| `wb-prop-md-row` | frontend/index.html:8136 |
-| `wb-prop-nostroke` | frontend/index.html:8135 |
-| `wb-prop-nostroke-row` | frontend/index.html:8135 |
-| `wb-prop-route` | frontend/index.html:7945 |
-| `wb-prop-shapefill` | frontend/index.html:7921 |
-| `wb-prop-shapefill-on` | frontend/index.html:7924 |
-| `wb-prop-startcap` | frontend/index.html:7960 |
-| `wb-prop-startsize` | frontend/index.html:7990 |
-| `wb-prop-width` | frontend/index.html:7937 |
-| `wb-radial-child` | frontend/index.html:8437 |
-| `wb-radial-collapse` | frontend/index.html:8439 |
-| `wb-radial-connect` | frontend/index.html:8441 |
-| `wb-radial-delete` | frontend/index.html:8440 |
-| `wb-radial-more` | frontend/index.html:8442 |
-| `wb-radial-sibling` | frontend/index.html:8438 |
-| `wb-rail-ink` | frontend/index.html:7813 |
-| `wb-redo` | frontend/index.html:7787 |
-| `wb-rename-board` | frontend/index.html:7359 |
-| `wb-reset-style` | frontend/index.html:8132 |
-| `wb-rough-toggle` | frontend/index.html:7302 |
-| `wb-same-height` | frontend/index.html:8092 |
-| `wb-same-width` | frontend/index.html:8091 |
-| `wb-search-bar` | frontend/index.html:8489 |
-| `wb-search-close` | frontend/index.html:8495 |
-| `wb-search-count` | frontend/index.html:8492 |
-| `wb-search-input` | frontend/index.html:8491 |
-| `wb-search-next` | frontend/index.html:8494 |
-| `wb-search-prev` | frontend/index.html:8493 |
-| `wb-selbar-back` | frontend/index.html:8097 |
-| `wb-selbar-delete` | frontend/index.html:8114 |
-| `wb-selbar-duplicate` | frontend/index.html:8113 |
-| `wb-selbar-export` | frontend/index.html:8183 |
-| `wb-selbar-forward` | frontend/index.html:8098 |
-| `wb-shape-menu` | frontend/index.html:7667 |
-| `wb-shape-picker` | frontend/index.html:7662 |
-| `wb-shape-toggle` | frontend/index.html:7663 |
-| `wb-shape-toggle-icon` | frontend/index.html:7664 |
-| `wb-shapes-group` | frontend/index.html:7022 |
-| `wb-show-hints` | frontend/index.html:7425 |
-| `wb-side-map-expand` | frontend/index.html:8555 |
-| `wb-side-map-facts` | frontend/index.html:8552 |
-| `wb-side-map-fold` | frontend/index.html:8556 |
-| `wb-side-map-help` | frontend/index.html:8567 |
-| `wb-side-map-look` | frontend/index.html:8554 |
-| `wb-side-map-tidy` | frontend/index.html:8557 |
-| `wb-side-tab-layers` | frontend/index.html:8510 |
-| `wb-side-tab-library` | frontend/index.html:8508 |
-| `wb-side-tab-map` | frontend/index.html:8512 |
-| `wb-side-tab-notes` | frontend/index.html:8509 |
-| `wb-side-tab-outline` | frontend/index.html:8513 |
-| `wb-side-tab-pages` | frontend/index.html:8511 |
-| `wb-sidebar` | frontend/index.html:8506 |
-| `wb-sidebar-close` | frontend/index.html:8519 |
-| `wb-sidebar-panel` | frontend/index.html:8515 |
-| `wb-sidebar-title` | frontend/index.html:8517 |
-| `wb-snap-toggle` | frontend/index.html:7296 |
-| `wb-status-bar` | frontend/index.html:7863 |
-| `wb-status-count` | frontend/index.html:7866 |
-| `wb-status-tool` | frontend/index.html:7865 |
-| `wb-status-zoom` | frontend/index.html:7864 |
-| `wb-sticky-fold` | frontend/index.html:7301 |
-| `wb-stroke-none` | frontend/index.html:8142 |
-| `wb-stroke-none-row` | frontend/index.html:8142 |
-| `wb-stroke-style` | frontend/index.html:7902 |
-| `wb-stroke-width` | frontend/index.html:7890 |
-| `wb-stroke-width-badge` | frontend/index.html:8188 |
-| `wb-strokes-group` | frontend/index.html:7024 |
-| `wb-study-knew` | frontend/index.html:7856 |
-| `wb-study-missed` | frontend/index.html:7857 |
-| `wb-study-show` | frontend/index.html:7855 |
-| `wb-suggest-board-name` | frontend/index.html:7360 |
-| `wb-svg-layer` | frontend/index.html:7010 |
+| `wb-insert-menu` | frontend/index.html:7113 |
+| `wb-layers-clear` | frontend/index.html:8540 |
+| `wb-layers-selected-count` | frontend/index.html:8539 |
+| `wb-layers-tree` | frontend/index.html:8542 |
+| `wb-lib-import` | frontend/index.html:8531 |
+| `wb-lib-keys` | frontend/index.html:8530 |
+| `wb-lib-list` | frontend/index.html:8529 |
+| `wb-lib-more` | frontend/index.html:8520 |
+| `wb-lib-search` | frontend/index.html:8526 |
+| `wb-lib-status` | frontend/index.html:8528 |
+| `wb-library-list` | frontend/index.html:8535 |
+| `wb-lines-group` | frontend/index.html:7025 |
+| `wb-link-cut` | frontend/index.html:8467 |
+| `wb-link-label` | frontend/index.html:8466 |
+| `wb-link-reverse` | frontend/index.html:8465 |
+| `wb-map-add-root` | frontend/index.html:7536 |
+| `wb-map-add-sticker` | frontend/index.html:7542 |
+| `wb-map-align` | frontend/index.html:8245 |
+| `wb-map-arrow` | frontend/index.html:7018 |
+| `wb-map-bold` | frontend/index.html:8239 |
+| `wb-map-build` | frontend/index.html:7401 |
+| `wb-map-chip` | frontend/index.html:7106 |
+| `wb-map-core` | frontend/index.html:8283 |
+| `wb-map-dim` | frontend/index.html:7334 |
+| `wb-map-edge-arrow` | frontend/index.html:8381 |
+| `wb-map-edge-dashed` | frontend/index.html:8375 |
+| `wb-map-edge-shape` | frontend/index.html:8366 |
+| `wb-map-edge-width` | frontend/index.html:8358 |
+| `wb-map-effect` | frontend/index.html:8333 |
+| `wb-map-empty` | frontend/index.html:7000 |
+| `wb-map-empty-add` | frontend/index.html:7004 |
+| `wb-map-expand-all` | frontend/index.html:7335 |
+| `wb-map-fill` | frontend/index.html:8320 |
+| `wb-map-filter` | frontend/index.html:6950 |
+| `wb-map-filter-clear` | frontend/index.html:6953 |
+| `wb-map-filter-item` | frontend/index.html:7337 |
+| `wb-map-filter-label` | frontend/index.html:6952 |
+| `wb-map-first-hint` | frontend/index.html:6987 |
+| `wb-map-focus` | frontend/index.html:6940 |
+| `wb-map-focus-clear` | frontend/index.html:6946 |
+| `wb-map-focus-depth` | frontend/index.html:6943 |
+| `wb-map-focus-here` | frontend/index.html:7539 |
+| `wb-map-focus-label` | frontend/index.html:6942 |
+| `wb-map-focus-less` | frontend/index.html:6944 |
+| `wb-map-focus-more` | frontend/index.html:6945 |
+| `wb-map-fold-all` | frontend/index.html:7336 |
+| `wb-map-gantt-item` | frontend/index.html:7338 |
+| `wb-map-italic` | frontend/index.html:8240 |
+| `wb-map-label-bold` | frontend/index.html:8395 |
+| `wb-map-label-chip` | frontend/index.html:8401 |
+| `wb-map-label-color` | frontend/index.html:8390 |
+| `wb-map-label-size` | frontend/index.html:8386 |
+| `wb-map-layout` | frontend/index.html:7613 |
+| `wb-map-legend` | frontend/index.html:6957 |
+| `wb-map-line-menu` | frontend/index.html:8354 |
+| `wb-map-link-radial` | frontend/index.html:8464 |
+| `wb-map-link-style` | frontend/index.html:7629 |
+| `wb-map-numbered` | frontend/index.html:7333 |
+| `wb-map-perspective` | frontend/index.html:7313 |
+| `wb-map-picture-input` | frontend/index.html:7766 |
+| `wb-map-places-help` | frontend/index.html:7560 |
+| `wb-map-radial` | frontend/index.html:8438 |
+| `wb-map-reset` | frontend/index.html:8412 |
+| `wb-map-shape` | frontend/index.html:8288 |
+| `wb-map-shape-menu` | frontend/index.html:8274 |
+| `wb-map-spine` | frontend/index.html:8308 |
+| `wb-map-stats-item` | frontend/index.html:7339 |
+| `wb-map-strip` | frontend/index.html:8214 |
+| `wb-map-strip-color` | frontend/index.html:8215 |
+| `wb-map-strip-icon` | frontend/index.html:8254 |
+| `wb-map-study` | frontend/index.html:7399 |
+| `wb-map-template-row` | frontend/index.html:6971 |
+| `wb-map-templates` | frontend/index.html:6965 |
+| `wb-map-templates-dismiss` | frontend/index.html:6969 |
+| `wb-map-templates-title` | frontend/index.html:6967 |
+| `wb-map-text-menu` | frontend/index.html:8234 |
+| `wb-map-text-size` | frontend/index.html:8225 |
+| `wb-map-theme-item` | frontend/index.html:7328 |
+| `wb-map-tidy` | frontend/index.html:7634 |
+| `wb-map-to-doc` | frontend/index.html:7414 |
+| `wb-mapmulti-bold` | frontend/index.html:8109 |
+| `wb-mapmulti-color` | frontend/index.html:8108 |
+| `wb-mapmulti-fold` | frontend/index.html:8111 |
+| `wb-mapmulti-summary` | frontend/index.html:8112 |
+| `wb-mapmulti-task` | frontend/index.html:8110 |
+| `wb-mindmap-radial` | frontend/index.html:8169 |
+| `wb-mindmap-tree` | frontend/index.html:8168 |
+| `wb-multi-group` | frontend/index.html:8071 |
+| `wb-multi-ungroup` | frontend/index.html:8072 |
+| `wb-navigator` | frontend/index.html:8476 |
+| `wb-navigator-close` | frontend/index.html:8480 |
+| `wb-navigator-empty` | frontend/index.html:8483 |
+| `wb-navigator-fit` | frontend/index.html:8479 |
+| `wb-navigator-map` | frontend/index.html:8482 |
+| `wb-new-board` | frontend/index.html:7363 |
+| `wb-outline-tree` | frontend/index.html:8577 |
+| `wb-overlay-layer` | frontend/index.html:7042 |
+| `wb-overlay-zoom-group` | frontend/index.html:7043 |
+| `wb-pages-keys` | frontend/index.html:8547 |
+| `wb-pages-list` | frontend/index.html:8546 |
+| `wb-panel-library` | frontend/index.html:7262 |
+| `wb-panel-outline` | frontend/index.html:7263 |
+| `wb-panel-overview` | frontend/index.html:7261 |
+| `wb-panel-props` | frontend/index.html:7260 |
+| `wb-panel-search` | frontend/index.html:7264 |
+| `wb-paste-style` | frontend/index.html:8133 |
+| `wb-present-bar` | frontend/index.html:7853 |
+| `wb-present-btn` | frontend/index.html:7444 |
+| `wb-present-count` | frontend/index.html:7855 |
+| `wb-present-end` | frontend/index.html:7861 |
+| `wb-present-fold` | frontend/index.html:7860 |
+| `wb-present-handle` | frontend/index.html:7863 |
+| `wb-present-next` | frontend/index.html:7856 |
+| `wb-present-prev` | frontend/index.html:7854 |
+| `wb-prop-align` | frontend/index.html:8057 |
+| `wb-prop-bg` | frontend/index.html:8153 |
+| `wb-prop-bg-none` | frontend/index.html:8153 |
+| `wb-prop-bold` | frontend/index.html:8055 |
+| `wb-prop-border` | frontend/index.html:8154 |
+| `wb-prop-border-none` | frontend/index.html:8154 |
+| `wb-prop-bullets` | frontend/index.html:8141 |
+| `wb-prop-bullets-row` | frontend/index.html:8139 |
+| `wb-prop-color` | frontend/index.html:7935 |
+| `wb-prop-color-word` | frontend/index.html:7934 |
+| `wb-prop-dash` | frontend/index.html:8038 |
+| `wb-prop-endcap` | frontend/index.html:7999 |
+| `wb-prop-endsize` | frontend/index.html:8029 |
+| `wb-prop-fontsize` | frontend/index.html:8053 |
+| `wb-prop-italic` | frontend/index.html:8056 |
+| `wb-prop-label` | frontend/index.html:7957 |
+| `wb-prop-md` | frontend/index.html:8138 |
+| `wb-prop-md-row` | frontend/index.html:8138 |
+| `wb-prop-nostroke` | frontend/index.html:8137 |
+| `wb-prop-nostroke-row` | frontend/index.html:8137 |
+| `wb-prop-route` | frontend/index.html:7947 |
+| `wb-prop-shapefill` | frontend/index.html:7923 |
+| `wb-prop-shapefill-on` | frontend/index.html:7926 |
+| `wb-prop-startcap` | frontend/index.html:7962 |
+| `wb-prop-startsize` | frontend/index.html:7992 |
+| `wb-prop-width` | frontend/index.html:7939 |
+| `wb-radial-child` | frontend/index.html:8439 |
+| `wb-radial-collapse` | frontend/index.html:8441 |
+| `wb-radial-connect` | frontend/index.html:8443 |
+| `wb-radial-delete` | frontend/index.html:8442 |
+| `wb-radial-more` | frontend/index.html:8444 |
+| `wb-radial-sibling` | frontend/index.html:8440 |
+| `wb-rail-ink` | frontend/index.html:7815 |
+| `wb-redo` | frontend/index.html:7789 |
+| `wb-rename-board` | frontend/index.html:7361 |
+| `wb-reset-style` | frontend/index.html:8134 |
+| `wb-rough-toggle` | frontend/index.html:7304 |
+| `wb-same-height` | frontend/index.html:8094 |
+| `wb-same-width` | frontend/index.html:8093 |
+| `wb-search-bar` | frontend/index.html:8491 |
+| `wb-search-close` | frontend/index.html:8497 |
+| `wb-search-count` | frontend/index.html:8494 |
+| `wb-search-input` | frontend/index.html:8493 |
+| `wb-search-next` | frontend/index.html:8496 |
+| `wb-search-prev` | frontend/index.html:8495 |
+| `wb-selbar-back` | frontend/index.html:8099 |
+| `wb-selbar-delete` | frontend/index.html:8116 |
+| `wb-selbar-duplicate` | frontend/index.html:8115 |
+| `wb-selbar-export` | frontend/index.html:8185 |
+| `wb-selbar-forward` | frontend/index.html:8100 |
+| `wb-shape-menu` | frontend/index.html:7669 |
+| `wb-shape-picker` | frontend/index.html:7664 |
+| `wb-shape-toggle` | frontend/index.html:7665 |
+| `wb-shape-toggle-icon` | frontend/index.html:7666 |
+| `wb-shapes-group` | frontend/index.html:7024 |
+| `wb-show-hints` | frontend/index.html:7427 |
+| `wb-side-map-expand` | frontend/index.html:8557 |
+| `wb-side-map-facts` | frontend/index.html:8554 |
+| `wb-side-map-fold` | frontend/index.html:8558 |
+| `wb-side-map-help` | frontend/index.html:8569 |
+| `wb-side-map-look` | frontend/index.html:8556 |
+| `wb-side-map-tidy` | frontend/index.html:8559 |
+| `wb-side-tab-layers` | frontend/index.html:8512 |
+| `wb-side-tab-library` | frontend/index.html:8510 |
+| `wb-side-tab-map` | frontend/index.html:8514 |
+| `wb-side-tab-notes` | frontend/index.html:8511 |
+| `wb-side-tab-outline` | frontend/index.html:8515 |
+| `wb-side-tab-pages` | frontend/index.html:8513 |
+| `wb-sidebar` | frontend/index.html:8508 |
+| `wb-sidebar-close` | frontend/index.html:8521 |
+| `wb-sidebar-panel` | frontend/index.html:8517 |
+| `wb-sidebar-title` | frontend/index.html:8519 |
+| `wb-snap-toggle` | frontend/index.html:7298 |
+| `wb-status-bar` | frontend/index.html:7865 |
+| `wb-status-count` | frontend/index.html:7868 |
+| `wb-status-tool` | frontend/index.html:7867 |
+| `wb-status-zoom` | frontend/index.html:7866 |
+| `wb-sticky-fold` | frontend/index.html:7303 |
+| `wb-stroke-none` | frontend/index.html:8144 |
+| `wb-stroke-none-row` | frontend/index.html:8144 |
+| `wb-stroke-style` | frontend/index.html:7904 |
+| `wb-stroke-width` | frontend/index.html:7892 |
+| `wb-stroke-width-badge` | frontend/index.html:8190 |
+| `wb-strokes-group` | frontend/index.html:7026 |
+| `wb-study-knew` | frontend/index.html:7858 |
+| `wb-study-missed` | frontend/index.html:7859 |
+| `wb-study-show` | frontend/index.html:7857 |
+| `wb-suggest-board-name` | frontend/index.html:7362 |
+| `wb-svg-layer` | frontend/index.html:7012 |
 | `wb-template-create` | frontend/index.html:1205 |
 | `wb-template-dialog` | frontend/index.html:1177 |
 | `wb-template-kind` | frontend/index.html:1191 |
@@ -15623,25 +15635,25 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `wb-template-preview` | frontend/index.html:1201 |
 | `wb-template-search` | frontend/index.html:1198 |
 | `wb-template-title` | frontend/index.html:1182 |
-| `wb-tool-group` | frontend/index.html:7446 |
-| `wb-tools-opener` | frontend/index.html:7827 |
-| `wb-tools-opener-label` | frontend/index.html:7830 |
-| `wb-tools-panel` | frontend/index.html:7445 |
-| `wb-topbar` | frontend/index.html:7090 |
-| `wb-undo` | frontend/index.html:7784 |
-| `wb-view-grips` | frontend/index.html:7299 |
-| `wb-view-map-section` | frontend/index.html:7308 |
-| `wb-view-menu` | frontend/index.html:7239 |
-| `wb-view-ports` | frontend/index.html:7300 |
-| `wb-view-rulers` | frontend/index.html:7297 |
-| `wb-view-status` | frontend/index.html:7298 |
-| `wb-workspaces` | frontend/index.html:7256 |
-| `wb-zoom-actual` | frontend/index.html:7272 |
-| `wb-zoom-fit` | frontend/index.html:7873 |
-| `wb-zoom-group` | frontend/index.html:7021 |
-| `wb-zoom-in` | frontend/index.html:7872 |
-| `wb-zoom-level` | frontend/index.html:7871 |
-| `wb-zoom-out` | frontend/index.html:7870 |
+| `wb-tool-group` | frontend/index.html:7448 |
+| `wb-tools-opener` | frontend/index.html:7829 |
+| `wb-tools-opener-label` | frontend/index.html:7832 |
+| `wb-tools-panel` | frontend/index.html:7447 |
+| `wb-topbar` | frontend/index.html:7092 |
+| `wb-undo` | frontend/index.html:7786 |
+| `wb-view-grips` | frontend/index.html:7301 |
+| `wb-view-map-section` | frontend/index.html:7310 |
+| `wb-view-menu` | frontend/index.html:7241 |
+| `wb-view-ports` | frontend/index.html:7302 |
+| `wb-view-rulers` | frontend/index.html:7299 |
+| `wb-view-status` | frontend/index.html:7300 |
+| `wb-workspaces` | frontend/index.html:7258 |
+| `wb-zoom-actual` | frontend/index.html:7274 |
+| `wb-zoom-fit` | frontend/index.html:7875 |
+| `wb-zoom-group` | frontend/index.html:7023 |
+| `wb-zoom-in` | frontend/index.html:7874 |
+| `wb-zoom-level` | frontend/index.html:7873 |
+| `wb-zoom-out` | frontend/index.html:7872 |
 | `web-clip-bookmarklet` | frontend/surfaces/settings.html:4295 |
 | `web-clip-box` | frontend/surfaces/settings.html:4268 |
 | `web-clip-copy` | frontend/surfaces/settings.html:4297 |
@@ -15675,15 +15687,15 @@ Every `id="..."` in `frontend/index.html` and `frontend/surfaces/*.html`, sorted
 | `web-stop` | frontend/index.html:3635 |
 | `web-store-clear` | frontend/surfaces/settings.html:3410 |
 | `websearch-help` | frontend/surfaces/settings.html:3378 |
-| `whiteboard-container` | frontend/index.html:7008 |
+| `whiteboard-container` | frontend/index.html:7010 |
 | `writing-room` | frontend/index.html:1944 |
 | `writing-room-heading` | frontend/index.html:1959 |
 | `xn-documents` | frontend/surfaces/settings.html:4183 |
-| `xn-languagetool` | frontend/index.html:9917 |
+| `xn-languagetool` | frontend/index.html:9919 |
 | `xn-localllm` | frontend/surfaces/settings.html:10 |
 | `xn-needle` | frontend/surfaces/settings.html:9 |
 | `xn-semantic` | frontend/surfaces/settings.html:522 |
-| `xn-speakers` | frontend/index.html:9405 |
+| `xn-speakers` | frontend/index.html:9407 |
 | `xn-voice` | frontend/index.html:1840 |
 | `zoom-in` | frontend/surfaces/settings.html:2041 |
 | `zoom-out` | frontend/surfaces/settings.html:2037 |
@@ -15714,7 +15726,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A chip's x: a round target inset evenly (INBOX 403) | frontend/css/07-whiteboard-misc.css:14077 |
 | A dialog's head: title, its '?', icon-only actions, Close last | frontend/css/07-whiteboard-misc.css:15889 |
 | A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3) | frontend/css/09-editor.css:556 |
-| A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:14774 |
+| A member of a group selection shows that it is selected, not how to | frontend/css/library-lazy.css:14794 |
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/07-whiteboard-misc.css:1255 |
 | A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:16939 |
 | A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:9143 |
@@ -15728,7 +15740,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6418 |
 | BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5346 |
 | Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:5932 |
-| Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:13869 |
+| Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:13889 |
 | Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/07-whiteboard-misc.css:15466 |
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2273 |
 | Capture: three families, three rows | frontend/css/07-whiteboard-misc.css:4817 |
@@ -15740,8 +15752,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Documents: focus mode | frontend/css/07-whiteboard-misc.css:6179 |
 | Editorial paper: off-white paper, black type, one red-orange for what | frontend/css/05-sidebars-themes.css:3449 |
 | Ember: warm oranges over a dim ground. Best in the evening. | frontend/css/05-sidebars-themes.css:3221 |
-| Files as a reading list | frontend/css/library-lazy.css:11395 |
-| Files sub-tab: rows, not cards | frontend/css/library-lazy.css:11422 |
+| Files as a reading list | frontend/css/library-lazy.css:11415 |
+| Files sub-tab: rows, not cards | frontend/css/library-lazy.css:11442 |
 | Find anything | frontend/css/07-whiteboard-misc.css:11853 |
 | Find anything, de-vibecoded | frontend/css/search-lazy.css:128 |
 | Find anything: group heads read as heads | frontend/css/search-lazy.css:140 |
@@ -15800,7 +15812,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Quick access, and arranging it (INBOX 461) | frontend/css/03-dashboard-widgets.css:1759 |
 | Quiet utilitarian: the default look (UI_MODERNISATION_PLAN decisions, | frontend/css/05-sidebars-themes.css:3399 |
 | RESPONSIVE BY DEVICE (UI_MODERNISATION_PLAN.md: Phase 9) | frontend/css/07-whiteboard-misc.css:9428 |
-| Reading and focus (DOCUMENTS_PLAN Phase 5 item 4, PLAN D9) | frontend/css/library-lazy.css:9775 |
+| Reading and focus (DOCUMENTS_PLAN Phase 5 item 4, PLAN D9) | frontend/css/library-lazy.css:9781 |
 | Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6768 |
 | Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:16503 |
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3364 |
@@ -15809,7 +15821,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | SETTINGS: one control height, one right edge | frontend/css/01-forms-settings.css:5277 |
 | SETTINGS: spacing, hierarchy and proximity | frontend/css/01-forms-settings.css:5430 |
 | SIDEBAR COLLAPSE & PEEK | frontend/css/07-whiteboard-misc.css:26 |
-| SKILLS TAB | frontend/css/library-lazy.css:7598 |
+| SKILLS TAB | frontend/css/library-lazy.css:7604 |
 | Sage: quiet greens. The calmest of the set. | frontend/css/05-sidebars-themes.css:3099 |
 | Sans-serif system font override (macOS fix) | frontend/css/00-tokens-shell.css:1297 |
 | Settings at phone width: nothing scrolls sideways (Phase 5.1, 390px) | frontend/css/07-whiteboard-misc.css:8311 |
@@ -15826,12 +15838,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | THE WRITE WITH AI ROW, ON A NARROW COLUMN | frontend/css/04-chat-dock-appearance.css:5649 |
 | THE WRITING PHASE: nodes, and an edge drawing itself | frontend/css/01-forms-settings.css:5146 |
 | Technical mono: a cool graphite ground, monospace for the numbers and | frontend/css/05-sidebars-themes.css:3487 |
-| Templates (INBOX 715) | frontend/css/library-lazy.css:13045 |
+| Templates (INBOX 715) | frontend/css/library-lazy.css:13065 |
 | Text on accent-coloured surfaces (roadmap §7: colour contrast was listed as | frontend/css/05-sidebars-themes.css:3926 |
 | The Activity popup (the Tasks popup) | frontend/css/popup-anatomy-lazy.css:115 |
 | The Ask tab's records speak in the Notes list's voice (INBOX 510) | frontend/css/07-whiteboard-misc.css:1269 |
-| The Library's hover tick says what it is (INBOX 722) | frontend/css/library-lazy.css:13841 |
-| The OCR workspace tool row (INBOX 717). Here rather than in the boot | frontend/css/library-lazy.css:13327 |
+| The Library's hover tick says what it is (INBOX 722) | frontend/css/library-lazy.css:13861 |
+| The OCR workspace tool row (INBOX 717). Here rather than in the boot | frontend/css/library-lazy.css:13347 |
 | The bordered card | frontend/css/popup-anatomy-lazy.css:59 |
 | The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:13764 |
 | The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:16844 |
@@ -15890,7 +15902,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `.seg-multi`'s word, and the width that decides it | frontend/css/07-whiteboard-misc.css:17945 |
 | `.seg-multi`: one well, independent toggles | frontend/css/03-dashboard-widgets.css:413 |
 | `.selectbar`: the bar stays with you while the selection does | frontend/css/00-tokens-shell.css:1996 |
-| a Files row's facts line, one register (INBOX 421 f) | frontend/css/library-lazy.css:9125 |
+| a Files row's facts line, one register (INBOX 421 f) | frontend/css/library-lazy.css:9131 |
 | a board or a map as an object in a note (INBOX 309) | frontend/css/05-sidebars-themes.css:1749 |
 | a callout that folds (REDESIGN.md §R7.3 item 3) | frontend/css/05-sidebars-themes.css:1390 |
 | a card that opens does not inflate the six beside it | frontend/css/00-tokens-shell.css:2312 |
@@ -15906,8 +15918,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a help popover opens over the surface that asked for it (INBOX 205) | frontend/css/07-whiteboard-misc.css:15271 |
 | a label that lost its capitals keeps its rank | frontend/css/07-whiteboard-misc.css:11423 |
 | a list of rows reads as a list | frontend/css/07-whiteboard-misc.css:4416 |
-| a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:17231 |
-| a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:12948 |
+| a map line's end grips and the topic shapes (K31) | frontend/css/library-lazy.css:17257 |
+| a map's levels and a solid fill (MINDMAP_PLAN §14, decisions 38, 39) | frontend/css/library-lazy.css:12968 |
 | a menu is one column: rows, section labels and icons (INBOX 403) | frontend/css/07-whiteboard-misc.css:9810 |
 | a model per feature (Settings, Models) | frontend/css/01-forms-settings.css:5780 |
 | a named item in a Settings list: title, label, facts | frontend/css/07-whiteboard-misc.css:13955 |
@@ -15919,7 +15931,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | a settings group that says what depends on what | frontend/css/07-whiteboard-misc.css:4436 |
 | a settings row where nothing squashes anything else | frontend/css/07-whiteboard-misc.css:3944 |
 | a sheet (DESIGN.md's recipe index, "A sheet") | frontend/css/07-whiteboard-misc.css:14879 |
-| a sticker (MINDMAP_PLAN decision 44, INBOX 642) | frontend/css/library-lazy.css:12982 |
+| a sticker (MINDMAP_PLAN decision 44, INBOX 642) | frontend/css/library-lazy.css:13002 |
 | a stored file that is no longer stored | frontend/css/02-chat-graph.css:4195 |
 | a traced path (§9) | frontend/css/graph-lazy.css:5 |
 | a turn that is still working says so, for as long as it is | frontend/css/03-dashboard-widgets.css:4451 |
@@ -15927,13 +15939,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | account & security | frontend/css/01-forms-settings.css:3542 |
 | activity heatmap + tag cloud widgets | frontend/css/03-dashboard-widgets.css:1916 |
 | activity log | frontend/css/01-forms-settings.css:2807 |
-| activity, as a timeline rather than as cards | frontend/css/library-lazy.css:12687 |
+| activity, as a timeline rather than as cards | frontend/css/library-lazy.css:12707 |
 | an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5395 |
 | and inside a small phone | frontend/css/05-sidebars-themes.css:5263 |
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:2002 |
 | assistant message layout | frontend/css/05-sidebars-themes.css:4304 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2973 |
-| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18182 |
+| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18208 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:3302 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2765 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:90 |
@@ -15945,7 +15957,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:10311 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:246 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1367 |
-| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19314 |
+| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19340 |
 | boot splash | frontend/css/00-tokens-shell.css:3324 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1327 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2851 |
@@ -15967,8 +15979,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | document formatting toolbar | frontend/css/05-sidebars-themes.css:2056 |
 | documents tab | frontend/css/04-chat-dock-appearance.css:3882 |
 | documents: outline, live stats, and where the file actually is | frontend/css/05-sidebars-themes.css:2933 |
-| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18287 |
-| drag to delete (INBOX 660) | frontend/css/library-lazy.css:13005 |
+| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18313 |
+| drag to delete (INBOX 660) | frontend/css/library-lazy.css:13025 |
 | duplicate tidy-up | frontend/css/05-sidebars-themes.css:1821 |
 | editing a question in place | frontend/css/05-sidebars-themes.css:371 |
 | empty states that sit where they should | frontend/css/06-timeline-dialogs.css:387 |
@@ -16011,19 +16023,19 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a note's hover card fades in (INBOX 1462) | frontend/css/graph-lazy.css:394 |
 | motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:16319 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
-| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:17788 |
+| motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:17814 |
 | motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05) | frontend/css/07-whiteboard-misc.css:16397 |
 | motion: a sidebar's contents arrive from its edge (INBOX 459 (2)) | frontend/css/07-whiteboard-misc.css:10278 |
-| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:17783 |
+| motion: an Insert menu's chevron turns open, as a select's does | frontend/css/library-lazy.css:17809 |
 | motion: one sliding indicator for every strip (INBOX 459 (2), 2026-10-05) | frontend/css/07-whiteboard-misc.css:16033 |
 | motion: one vocabulary for what opens and folds (INBOX 1506 B) | frontend/css/01-forms-settings.css:2570 |
 | motion: the floating panels join the menu's recipe (INBOX 1415) | frontend/css/07-whiteboard-misc.css:16441 |
 | motion: the opening curtain lifts (INBOX 577) | frontend/css/07-whiteboard-misc.css:16479 |
-| moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:16128 |
-| moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:14583 |
-| moved from the boot sheets (Brief 101a, room under the boot CSS cap): rules whose selectors name only the Library | frontend/css/library-lazy.css:8775 |
+| moved from 07-whiteboard-misc.css (boot CSS cap, 2026-10-17): the OCR workspace's own rules, whose selectors name only ocr-* classes and ids that no boot rule | frontend/css/library-lazy.css:16148 |
+| moved from 07-whiteboard-misc.css (canvasui, the boot CSS budget): board-only rules whose class names no boot file draws and no later boot rule competes with, in their old order | frontend/css/library-lazy.css:14603 |
+| moved from the boot sheets (Brief 101a, room under the boot CSS cap): rules whose selectors name only the Library | frontend/css/library-lazy.css:8781 |
 | moved from the boot sheets (L308): document rules no later boot or lazy rule competes with at equal | frontend/css/library-lazy.css:1147 |
-| moved from the boot sheets (the boot CSS budget, test_boot_budget.py): rules only the Library | frontend/css/library-lazy.css:10077 |
+| moved from the boot sheets (the boot CSS budget, test_boot_budget.py): rules only the Library | frontend/css/library-lazy.css:10083 |
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:1151 |
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:1315 |
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:1470 |
@@ -16037,10 +16049,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:2988 |
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:3070 |
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:3959 |
-| moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4467 |
-| moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4738 |
-| moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4806 |
-| moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4814 |
+| moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4473 |
+| moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4744 |
+| moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4812 |
+| moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4820 |
 | narrow windows | frontend/css/sketch-pad.css:670 |
 | note card density (§36B) | frontend/css/06-timeline-dialogs.css:1726 |
 | note history | frontend/css/05-sidebars-themes.css:1871 |
@@ -16058,7 +16070,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3479 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1802 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2190 |
-| previews on the Library's document and board cards | frontend/css/library-lazy.css:10681 |
+| previews on the Library's document and board cards | frontend/css/library-lazy.css:10687 |
 | radio groups as choices, not as a list of dots (§35L) | frontend/css/06-timeline-dialogs.css:1345 |
 | reading a scan against its own pages | frontend/css/lightbox-lazy.css:82 |
 | rebindable shortcuts | frontend/css/05-sidebars-themes.css:763 |
@@ -16069,7 +16081,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | results: the list-row recipe | frontend/css/03-dashboard-widgets.css:1283 |
 | rich markdown blocks (tables, quotes, rules, task lists) | frontend/css/01-forms-settings.css:1307 |
 | rows instead of cards | frontend/css/library-lazy.css:289 |
-| rows instead of cards (from 00-tokens-shell.css, L767: the class is set only by library.js and boards-gallery.js, both of whose bundles load this file first) | frontend/css/library-lazy.css:7584 |
+| rows instead of cards (from 00-tokens-shell.css, L767: the class is set only by library.js and boards-gallery.js, both of whose bundles load this file first) | frontend/css/library-lazy.css:7590 |
 | rules recovered from inline style attributes (audit of §40) | frontend/css/07-whiteboard-misc.css:503 |
 | saved filters | frontend/css/05-sidebars-themes.css:722 |
 | screen-reader-only announcements | frontend/css/04-chat-dock-appearance.css:2835 |
@@ -16086,7 +16098,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1862 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2000 |
 | status and foot | frontend/css/sketch-pad.css:520 |
-| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19178 |
+| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19204 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2725 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:229 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:906 |
@@ -16098,7 +16110,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2574 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/07-whiteboard-misc.css:5411 |
 | the Connections dialog (REDESIGN.md §R7.3) | frontend/css/connections-lazy.css:4 |
-| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18104 |
+| the Documents dock is one row on a phone (audit 1102 DX13) | frontend/css/library-lazy.css:18130 |
 | the Documents editor on a phone (INBOX 430) | frontend/css/07-whiteboard-misc.css:12507 |
 | the Documents editor on a small laptop (INBOX 430's re-scope) | frontend/css/07-whiteboard-misc.css:12545 |
 | the Graph dock's second row, and the nine pixels that cause it | frontend/css/07-whiteboard-misc.css:15212 |
@@ -16106,9 +16118,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the Library (§4, §36F) | frontend/css/library-lazy.css:18 |
 | the Library on a phone (BACKLOG §116.1 item 3) | frontend/css/07-whiteboard-misc.css:8779 |
 | the Library tab's floating action is not the whiteboard's | frontend/css/07-whiteboard-misc.css:11738 |
-| the Library's Activity rows (library.js, `library-${item.kind}`) | frontend/css/library-lazy.css:12683 |
+| the Library's Activity rows (library.js, `library-${item.kind}`) | frontend/css/library-lazy.css:12703 |
 | the Library, de-vibecoded (the owner: "devibecode all the ui") | frontend/css/07-whiteboard-misc.css:14722 |
-| the Library, second pass: cards in reading order, one anatomy | frontend/css/library-lazy.css:9311 |
+| the Library, second pass: cards in reading order, one anatomy | frontend/css/library-lazy.css:9317 |
 | the OCR rail's own switch | frontend/css/07-whiteboard-misc.css:6596 |
 | the Shape libraries dialog (WHITEBOARD_PLAN, "More shapes") | frontend/css/board-lazy.css:44 |
 | the Skills dropdown | frontend/css/04-chat-dock-appearance.css:1195 |
@@ -16121,15 +16133,15 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the app's own dropdown | frontend/css/07-whiteboard-misc.css:3357 |
 | the arrange zone, once it is inside the overflow menu | frontend/css/07-whiteboard-misc.css:9759 |
 | the assistant's head and its three verbs (the owner, 2026-09-24: | frontend/css/04-chat-dock-appearance.css:4839 |
-| the assistant's three verbs (INBOX 192) | frontend/css/library-lazy.css:8671 |
+| the assistant's three verbs (INBOX 192) | frontend/css/library-lazy.css:8677 |
 | the attachment card (INBOX 440 (2), DESIGN.md "A file attached to a | frontend/css/05-sidebars-themes.css:489 |
 | the bar's three zones | frontend/css/00-tokens-shell.css:2432 |
 | the bar: colours, size and style, the sheet | frontend/css/sketch-pad.css:115 |
 | the block bar (INBOX 421 b) | frontend/css/09-editor.css:1154 |
 | the board panel, sorted into the questions it answers | frontend/css/07-whiteboard-misc.css:5243 |
-| the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:17685 |
+| the board picker's face on a phone (polish5-1031) | frontend/css/library-lazy.css:17711 |
 | the board's bar takes the floor of the whole touch band, not just 600 | frontend/css/07-whiteboard-misc.css:11335 |
-| the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:16858 |
+| the board's context bar, wrapped (`wbUpdateSelectionBar`) | frontend/css/library-lazy.css:16878 |
 | the boot splash: one progress indicator, not two | frontend/css/07-whiteboard-misc.css:8828 |
 | the bottom docks | frontend/css/07-whiteboard-misc.css:9711 |
 | the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6593 |
@@ -16137,13 +16149,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the chat sidebar on a phone | frontend/css/02-chat-graph.css:4984 |
 | the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1593 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3907 |
-| the code editor: gutter + monospace | frontend/css/library-lazy.css:8203 |
-| the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14513 |
+| the code editor: gutter + monospace | frontend/css/library-lazy.css:8209 |
+| the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14533 |
 | the composer dock (asked for directly) | frontend/css/04-chat-dock-appearance.css:885 |
 | the composer, as one surface | frontend/css/04-chat-dock-appearance.css:5241 |
 | the connections rail (WORLD_CLASS_PLAN D2; `renderNotesRail`) | frontend/css/04-chat-dock-appearance.css:283 |
 | the context bar (WHITEBOARD_PLAN.md Phase 2, decision 2) | frontend/css/07-whiteboard-misc.css:7006 |
-| the context bar's folded groups (`wbFoldContextBar`) | frontend/css/library-lazy.css:16891 |
+| the context bar's folded groups (`wbFoldContextBar`) | frontend/css/library-lazy.css:16911 |
 | the dashboard and the labels, de-vibecoded | frontend/css/07-whiteboard-misc.css:12656 |
 | the dashboard's greeting banner, on a phone | frontend/css/07-whiteboard-misc.css:10961 |
 | the dashboard's quick actions stop wrapping | frontend/css/07-whiteboard-misc.css:10837 |
@@ -16154,16 +16166,16 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4199 |
 | the dock row below 1100 | frontend/css/07-whiteboard-misc.css:9895 |
 | the document editor's instruments | frontend/css/05-sidebars-themes.css:4465 |
-| the document history, side by side (DOCUMENTS 24 row 4, Brief 76) | frontend/css/library-lazy.css:14329 |
+| the document history, side by side (DOCUMENTS 24 row 4, Brief 76) | frontend/css/library-lazy.css:14349 |
 | the document toolbar's two folds | frontend/css/07-whiteboard-misc.css:5438 |
-| the documents editor | frontend/css/library-lazy.css:12775 |
+| the documents editor | frontend/css/library-lazy.css:12795 |
 | the documents sidebar's vertical budget (§41) | frontend/css/07-whiteboard-misc.css:1632 |
-| the documents sidebar, redrawn as one tree (the owner, 2026-10-10: | frontend/css/library-lazy.css:14385 |
+| the documents sidebar, redrawn as one tree (the owner, 2026-10-10: | frontend/css/library-lazy.css:14405 |
 | the export dialog (WHITEBOARD_PLAN.md Phase 3, decision 4) | frontend/css/board-lazy.css:6 |
 | the faded notes card (WORLD_CLASS_PLAN 15, I4) | frontend/css/03-dashboard-widgets.css:4790 |
 | the field: the glyph inside, Stop only while something is loading | frontend/css/03-dashboard-widgets.css:1078 |
 | the file picker, in the app's own clothes | frontend/css/07-whiteboard-misc.css:15832 |
-| the file type picker (INBOX 1482) | frontend/css/library-lazy.css:17726 |
+| the file type picker (INBOX 1482) | frontend/css/library-lazy.css:17752 |
 | the first steps (first-run.js; the head row, the fold and the bar are | frontend/css/05-sidebars-themes.css:3739 |
 | the flat looks carry no glow on a button | frontend/css/07-whiteboard-misc.css:15419 |
 | the flat looks: a selected tab is a place, not an action | frontend/css/07-whiteboard-misc.css:13417 |
@@ -16182,9 +16194,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the lock screen | frontend/css/07-whiteboard-misc.css:15432 |
 | the log console (§1) | frontend/css/06-timeline-dialogs.css:831 |
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5006 |
-| the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12460 |
+| the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12480 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:8456 |
-| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19340 |
+| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19366 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1643 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1823 |
 | the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:5196 |
@@ -16207,7 +16219,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the run list (AGENT_SKILLS_REFORM.md, Phase C) | frontend/css/07-whiteboard-misc.css:900 |
 | the run list (AGENT_SKILLS_REFORM.md, Phase C) | frontend/css/agent-runs-lazy.css:4 |
 | the scroll container (§36A) | frontend/css/00-tokens-shell.css:1134 |
-| the selection tick in Rows (INBOX 426 z, image 91) | frontend/css/library-lazy.css:9025 |
+| the selection tick in Rows (INBOX 426 z, image 91) | frontend/css/library-lazy.css:9031 |
 | the selection tick, in the app's own language | frontend/css/07-whiteboard-misc.css:4184 |
 | the settings jump list | frontend/css/07-whiteboard-misc.css:10980 |
 | the settings sheet takes the touch floor | frontend/css/01-forms-settings.css:5713 |
@@ -16308,7 +16320,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 322 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 131 |
-| frontend/css/library-lazy.css | 19619 |
+| frontend/css/library-lazy.css | 19645 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/manual-lazy.css | 178 |
 | frontend/css/math-editor-lazy.css | 174 |
@@ -16347,7 +16359,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
 
-## Backend routes (799)
+## Backend routes (801)
 
 `@router.<method>(`, `@<name>_router.<method>(` and `@app.<method>(` decorators in `src/tessellate/api/*.py`, sorted by path. The line is the decorator's.
 
@@ -16393,7 +16405,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | POST | `make_folder` | src/tessellate/api/routes_chat_folders.py:66 |
 |  | POST | `start` | src/tessellate/api/routes_bench.py:197 |
 |  | PUT | `keep` | src/tessellate/api/routes_kept_words.py:44 |
-| `/` | GET | `get_whiteboard_state` | src/tessellate/api/wb_board.py:115 |
+| `/` | GET | `get_whiteboard_state` | src/tessellate/api/wb_board.py:116 |
 | `/.well-known/oauth-authorization-server` | GET | `server_metadata` | src/tessellate/api/routes_mcp_oauth.py:69 |
 | `/.well-known/oauth-protected-resource` | GET | `resource_metadata` | src/tessellate/api/routes_mcp_oauth.py:53 |
 | `/.well-known/oauth-protected-resource/mcp` | GET | `resource_metadata` | src/tessellate/api/routes_mcp_oauth.py:54 |
@@ -16666,7 +16678,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/instance` | GET | `instance` | src/tessellate/api/app.py:1258 |
 | `/instance/focus` | POST | `instance_focus` | src/tessellate/api/app.py:1272 |
 | `/instance/shutdown` | POST | `instance_shutdown` | src/tessellate/api/app.py:1292 |
-| `/items/save-many` | PUT | `save_items` | src/tessellate/api/wb_items.py:356 |
+| `/items/delete-many` | POST | `delete_items` | src/tessellate/api/wb_items_bulk.py:85 |
+| `/items/restore-many` | POST | `restore_items` | src/tessellate/api/wb_items_bulk.py:117 |
+| `/items/save-many` | PUT | `save_items` | src/tessellate/api/wb_items.py:378 |
 | `/jobs` | GET | `list_jobs` | src/tessellate/api/routes_tasks.py:625 |
 | `/jobs/cancel` | POST | `cancel_job` | src/tessellate/api/routes_models.py:1326 |
 | `/jobs/last-runs` | GET | `jobs_last_runs` | src/tessellate/api/routes_tasks.py:588 |
@@ -16768,8 +16782,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/move` | POST | `move_notes` | src/tessellate/api/routes_categories.py:163 |
 | `/near/{entry_id}` | GET | `near` | src/tessellate/api/routes_resurface.py:155 |
 | `/nodes` | POST | `create_node` | src/tessellate/api/wb_items.py:37 |
-| `/nodes/{node_id}` | DELETE | `delete_node` | src/tessellate/api/wb_items.py:114 |
-| `/nodes/{node_id}` | PUT | `update_node` | src/tessellate/api/wb_items.py:76 |
+| `/nodes/{node_id}` | DELETE | `delete_node` | src/tessellate/api/wb_items.py:120 |
+| `/nodes/{node_id}` | PUT | `update_node` | src/tessellate/api/wb_items.py:82 |
 | `/note-types` | GET | `list_note_types` | src/tessellate/api/routes_properties.py:134 |
 | `/note-types` | POST | `create_note_type` | src/tessellate/api/routes_properties.py:146 |
 | `/note-types/{type_id}` | DELETE | `delete_note_type` | src/tessellate/api/routes_properties.py:196 |
@@ -16778,9 +16792,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/oauth/authorize/wait` | GET | `authorize_wait` | src/tessellate/api/routes_mcp_oauth.py:131 |
 | `/oauth/register` | POST | `register` | src/tessellate/api/routes_mcp_oauth.py:88 |
 | `/oauth/token` | POST | `token` | src/tessellate/api/routes_mcp_oauth.py:155 |
-| `/objects` | POST | `create_object` | src/tessellate/api/wb_items.py:235 |
-| `/objects/{object_id}` | DELETE | `delete_object` | src/tessellate/api/wb_items.py:396 |
-| `/objects/{object_id}` | PUT | `update_object` | src/tessellate/api/wb_items.py:279 |
+| `/objects` | POST | `create_object` | src/tessellate/api/wb_items.py:247 |
+| `/objects/{object_id}` | DELETE | `delete_object` | src/tessellate/api/wb_items.py:418 |
+| `/objects/{object_id}` | PUT | `update_object` | src/tessellate/api/wb_items.py:301 |
 | `/ocr-model` | POST | `set_ocr_model` | src/tessellate/api/routes_models.py:1172 |
 | `/ocr-readers` | GET | `ocr_readers` | src/tessellate/api/routes_files_ocr.py:1285 |
 | `/ocr/language` | POST | `set_ocr_language` | src/tessellate/api/routes_files_ocr.py:1334 |
@@ -16893,9 +16907,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sessions/end` | POST | `end_session` | src/tessellate/api/routes_auth_sessions.py:69 |
 | `/setup` | POST | `setup` | src/tessellate/api/routes_auth.py:882 |
 | `/shutdown` | POST | `shutdown` | src/tessellate/api/routes_tasks.py:887 |
-| `/sketches` | POST | `create_sketch` | src/tessellate/api/wb_items.py:135 |
-| `/sketches/{sketch_id}` | DELETE | `delete_sketch` | src/tessellate/api/wb_items.py:194 |
-| `/sketches/{sketch_id}` | PUT | `update_sketch` | src/tessellate/api/wb_items.py:164 |
+| `/sketches` | POST | `create_sketch` | src/tessellate/api/wb_items.py:141 |
+| `/sketches/{sketch_id}` | DELETE | `delete_sketch` | src/tessellate/api/wb_items.py:206 |
+| `/sketches/{sketch_id}` | PUT | `update_sketch` | src/tessellate/api/wb_items.py:176 |
 | `/skills` | GET | `list_skills` | src/tessellate/api/routes_settings.py:1330 |
 | `/source-status` | GET | `source_update_status` | src/tessellate/api/routes_update.py:724 |
 | `/spaces` | GET | `get_spaces` | src/tessellate/api/routes_spaces.py:75 |
@@ -17153,7 +17167,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13906)
+## Backend modules (13917)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22388,9 +22402,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1324 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1318 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1482 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1325 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1319 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1483 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -29728,38 +29742,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `BoardBackground` | src/tessellate/api/wb_board.py:582 |
-| `BoardCreate` | src/tessellate/api/wb_board.py:831 |
-| `BoardLayer` | src/tessellate/api/wb_board.py:438 |
-| `BoardOut` | src/tessellate/api/wb_board.py:733 |
-| `BoardTypeMixin` | src/tessellate/api/wb_board.py:805 |
-| `_background_flags_and_grid` | src/tessellate/api/wb_board.py:655 |
-| `_background_paper` | src/tessellate/api/wb_board.py:670 |
-| `_board_background` | src/tessellate/api/wb_board.py:684 |
-| `_board_entry` | src/tessellate/api/wb_board.py:835 |
-| `_board_filter` | src/tessellate/api/wb_board.py:28 |
-| `_board_layers` | src/tessellate/api/wb_board.py:459 |
-| `_board_numbered` | src/tessellate/api/wb_board.py:395 |
-| `_board_settings` | src/tessellate/api/wb_board.py:189 |
-| `_board_theme` | src/tessellate/api/wb_board.py:318 |
-| `_clean_defaults` | src/tessellate/api/wb_board.py:546 |
-| `_clean_levels` | src/tessellate/api/wb_board.py:284 |
-| `_clean_theme` | src/tessellate/api/wb_board.py:242 |
-| `_default_value` | src/tessellate/api/wb_board.py:533 |
-| `_drop_orphan_links` | src/tessellate/api/wb_board.py:139 |
-| `_forget_links_to` | src/tessellate/api/wb_board.py:38 |
-| `_on_current_layer` | src/tessellate/api/wb_board.py:514 |
-| `_require_board` | src/tessellate/api/wb_board.py:90 |
-| `_require_entry` | src/tessellate/api/wb_board.py:83 |
-| `_store_board_background` | src/tessellate/api/wb_board.py:705 |
-| `_store_board_layers` | src/tessellate/api/wb_board.py:477 |
-| `_store_board_numbered` | src/tessellate/api/wb_board.py:413 |
-| `_store_board_settings` | src/tessellate/api/wb_board.py:216 |
-| `_store_board_theme` | src/tessellate/api/wb_board.py:331 |
-| `_themed_style` | src/tessellate/api/wb_board.py:365 |
-| `_without_pins` | src/tessellate/api/wb_board.py:383 |
-| `current_layer` | src/tessellate/api/wb_board.py:502 |
-| `get_whiteboard_state` | src/tessellate/api/wb_board.py:116 |
+| `BoardBackground` | src/tessellate/api/wb_board.py:589 |
+| `BoardCreate` | src/tessellate/api/wb_board.py:838 |
+| `BoardLayer` | src/tessellate/api/wb_board.py:445 |
+| `BoardOut` | src/tessellate/api/wb_board.py:740 |
+| `BoardTypeMixin` | src/tessellate/api/wb_board.py:812 |
+| `_background_flags_and_grid` | src/tessellate/api/wb_board.py:662 |
+| `_background_paper` | src/tessellate/api/wb_board.py:677 |
+| `_board_background` | src/tessellate/api/wb_board.py:691 |
+| `_board_entry` | src/tessellate/api/wb_board.py:842 |
+| `_board_filter` | src/tessellate/api/wb_board.py:29 |
+| `_board_layers` | src/tessellate/api/wb_board.py:466 |
+| `_board_numbered` | src/tessellate/api/wb_board.py:402 |
+| `_board_settings` | src/tessellate/api/wb_board.py:196 |
+| `_board_theme` | src/tessellate/api/wb_board.py:325 |
+| `_clean_defaults` | src/tessellate/api/wb_board.py:553 |
+| `_clean_levels` | src/tessellate/api/wb_board.py:291 |
+| `_clean_theme` | src/tessellate/api/wb_board.py:249 |
+| `_default_value` | src/tessellate/api/wb_board.py:540 |
+| `_drop_orphan_links` | src/tessellate/api/wb_board.py:146 |
+| `_forget_links_to` | src/tessellate/api/wb_board.py:39 |
+| `_on_current_layer` | src/tessellate/api/wb_board.py:521 |
+| `_require_board` | src/tessellate/api/wb_board.py:91 |
+| `_require_entry` | src/tessellate/api/wb_board.py:84 |
+| `_store_board_background` | src/tessellate/api/wb_board.py:712 |
+| `_store_board_layers` | src/tessellate/api/wb_board.py:484 |
+| `_store_board_numbered` | src/tessellate/api/wb_board.py:420 |
+| `_store_board_settings` | src/tessellate/api/wb_board.py:223 |
+| `_store_board_theme` | src/tessellate/api/wb_board.py:338 |
+| `_themed_style` | src/tessellate/api/wb_board.py:372 |
+| `_without_pins` | src/tessellate/api/wb_board.py:390 |
+| `current_layer` | src/tessellate/api/wb_board.py:509 |
+| `get_whiteboard_state` | src/tessellate/api/wb_board.py:117 |
 
 ### src/tessellate/api/wb_boards.py (11)
 
@@ -29874,32 +29888,48 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_xmind_marks` | src/tessellate/api/wb_import.py:365 |
 | `_xmind_style` | src/tessellate/api/wb_import.py:347 |
 
-### src/tessellate/api/wb_items.py (22)
+### src/tessellate/api/wb_items.py (26)
 
 | Name | File:line |
 |---|---|
-| `ItemsSaveMany` | src/tessellate/api/wb_items.py:339 |
-| `SaveManyNode` | src/tessellate/api/wb_items.py:327 |
-| `SaveManyObject` | src/tessellate/api/wb_items.py:335 |
-| `SaveManySketch` | src/tessellate/api/wb_items.py:331 |
+| `ItemsSaveMany` | src/tessellate/api/wb_items.py:361 |
+| `SaveManyNode` | src/tessellate/api/wb_items.py:349 |
+| `SaveManyObject` | src/tessellate/api/wb_items.py:357 |
+| `SaveManySketch` | src/tessellate/api/wb_items.py:353 |
+| `_add_node` | src/tessellate/api/wb_items.py:48 |
+| `_add_object` | src/tessellate/api/wb_items.py:272 |
+| `_add_sketch` | src/tessellate/api/wb_items.py:152 |
 | `_apply_comments` | src/tessellate/api/wb_items.py:30 |
-| `_delete_one_object` | src/tessellate/api/wb_items.py:469 |
-| `_require_diagram_row` | src/tessellate/api/wb_items.py:223 |
-| `_rows_by_id` | src/tessellate/api/wb_items.py:347 |
-| `_save_node` | src/tessellate/api/wb_items.py:91 |
-| `_save_object` | src/tessellate/api/wb_items.py:302 |
-| `_save_sketch` | src/tessellate/api/wb_items.py:177 |
-| `_subtree` | src/tessellate/api/wb_items.py:443 |
+| `_delete_one_object` | src/tessellate/api/wb_items.py:491 |
+| `_process_image` | src/tessellate/api/wb_items.py:259 |
+| `_require_diagram_row` | src/tessellate/api/wb_items.py:235 |
+| `_rows_by_id` | src/tessellate/api/wb_items.py:369 |
+| `_save_node` | src/tessellate/api/wb_items.py:97 |
+| `_save_object` | src/tessellate/api/wb_items.py:324 |
+| `_save_sketch` | src/tessellate/api/wb_items.py:189 |
+| `_subtree` | src/tessellate/api/wb_items.py:465 |
 | `create_node` | src/tessellate/api/wb_items.py:39 |
-| `create_object` | src/tessellate/api/wb_items.py:237 |
-| `create_sketch` | src/tessellate/api/wb_items.py:137 |
-| `delete_node` | src/tessellate/api/wb_items.py:116 |
-| `delete_object` | src/tessellate/api/wb_items.py:398 |
-| `delete_sketch` | src/tessellate/api/wb_items.py:196 |
-| `save_items` | src/tessellate/api/wb_items.py:358 |
-| `update_node` | src/tessellate/api/wb_items.py:78 |
-| `update_object` | src/tessellate/api/wb_items.py:281 |
-| `update_sketch` | src/tessellate/api/wb_items.py:166 |
+| `create_object` | src/tessellate/api/wb_items.py:249 |
+| `create_sketch` | src/tessellate/api/wb_items.py:143 |
+| `delete_node` | src/tessellate/api/wb_items.py:122 |
+| `delete_object` | src/tessellate/api/wb_items.py:420 |
+| `delete_sketch` | src/tessellate/api/wb_items.py:208 |
+| `save_items` | src/tessellate/api/wb_items.py:380 |
+| `update_node` | src/tessellate/api/wb_items.py:84 |
+| `update_object` | src/tessellate/api/wb_items.py:303 |
+| `update_sketch` | src/tessellate/api/wb_items.py:178 |
+
+### src/tessellate/api/wb_items_bulk.py (7)
+
+| Name | File:line |
+|---|---|
+| `ItemsDeleteMany` | src/tessellate/api/wb_items_bulk.py:33 |
+| `ItemsRestoreMany` | src/tessellate/api/wb_items_bulk.py:42 |
+| `_drop_links_to` | src/tessellate/api/wb_items_bulk.py:74 |
+| `_link_ends` | src/tessellate/api/wb_items_bulk.py:60 |
+| `_on_board` | src/tessellate/api/wb_items_bulk.py:50 |
+| `delete_items` | src/tessellate/api/wb_items_bulk.py:87 |
+| `restore_items` | src/tessellate/api/wb_items_bulk.py:119 |
 
 ### src/tessellate/api/wb_make.py (14)
 
@@ -35573,7 +35603,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28631)
+## Tests (28672)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35899,6 +35929,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_shape_sets.py | 6 |
 | tests/test_board_sidebar_596.py | 6 |
 | tests/test_board_stamps.py | 3 |
+| tests/test_board_state_gone_lwb111.py | 3 |
 | tests/test_board_suggest_name.py | 5 |
 | tests/test_board_suggest_title.py | 7 |
 | tests/test_board_swimlanes.py | 2 |
@@ -37137,6 +37168,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_engine_routing_1114.py | 10 |
 | tests/test_engine_sources.py | 6 |
 | tests/test_engine_web.py | 5 |
+| tests/test_ensure_module_early_lwc949.py | 2 |
 | tests/test_entities.py | 7 |
 | tests/test_entities_kg5.py | 8 |
 | tests/test_entity_claims_b4.py | 9 |
@@ -37384,6 +37416,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_focus_named_l32.py | 5 |
 | tests/test_graph_frame_budget_l37.py | 11 |
 | tests/test_graph_furniture_1029b.py | 5 |
+| tests/test_graph_gfix_1212.py | 10 |
 | tests/test_graph_glide.py | 2 |
 | tests/test_graph_glide_spring_l10.py | 2 |
 | tests/test_graph_gr1_1101.py | 3 |
@@ -37775,6 +37808,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_library_batch_more_392.py | 3 |
 | tests/test_library_board_card.py | 4 |
 | tests/test_library_board_counts.py | 2 |
+| tests/test_library_board_rows_narrow_l110.py | 1 |
 | tests/test_library_boards.py | 5 |
 | tests/test_library_boards_ticks.py | 3 |
 | tests/test_library_bundle_order_1122.py | 2 |
@@ -38022,6 +38056,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_mindmap.py | 121 |
 | tests/test_mindmap_colour_discoverability.py | 6 |
 | tests/test_mindmap_dashed_bar.py | 1 |
+| tests/test_mindmap_enter_l32.py | 2 |
 | tests/test_mindmap_fill.py | 3 |
 | tests/test_mindmap_fresh_topic_undo_l672.py | 2 |
 | tests/test_misspelling_provenance.py | 3 |
@@ -39068,6 +39103,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tab_page_focus_ring_l392.py | 1 |
 | tests/test_tab_press_focus_1534.py | 2 |
 | tests/test_tab_press_reads_1534.py | 15 |
+| tests/test_tab_route_on_screen_lwb112.py | 3 |
 | tests/test_tab_row_space_boxless_l466.py | 1 |
 | tests/test_tab_starters_l118.py | 2 |
 | tests/test_tab_strip_inside_bar_820_1199.py | 2 |
@@ -39372,6 +39408,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_board_1206.py | 7 |
 | tests/test_wb_board_style.py | 3 |
 | tests/test_wb_board_to_client.py | 4 |
+| tests/test_wb_bulk_delete_l108.py | 4 |
 | tests/test_wb_clone_grips_follow.py | 8 |
 | tests/test_wb_colour.py | 6 |
 | tests/test_wb_colour_palettes.py | 4 |
@@ -39386,6 +39423,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_crop.py | 10 |
 | tests/test_wb_data_clip_keys.py | 5 |
 | tests/test_wb_default_link.py | 1 |
+| tests/test_wb_delete_board_name_l113.py | 1 |
 | tests/test_wb_diagram.py | 3 |
 | tests/test_wb_dimension.py | 5 |
 | tests/test_wb_dog1_fixb.py | 16 |
@@ -39413,6 +39451,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_find_cells.py | 3 |
 | tests/test_wb_find_options.py | 11 |
 | tests/test_wb_find_replace.py | 7 |
+| tests/test_wb_focus_acts_l114.py | 3 |
 | tests/test_wb_fold_grid_1027.py | 4 |
 | tests/test_wb_format.py | 13 |
 | tests/test_wb_format2.py | 24 |
@@ -39429,6 +39468,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_guides.py | 10 |
 | tests/test_wb_guides_over_cards_1110.py | 2 |
 | tests/test_wb_hand_drawn.py | 3 |
+| tests/test_wb_handles_l115.py | 3 |
 | tests/test_wb_help_sheet.py | 5 |
 | tests/test_wb_hover_after_frame_1111.py | 2 |
 | tests/test_wb_init_order.py | 4 |
@@ -39476,6 +39516,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_note_link_1027.py | 2 |
 | tests/test_wb_note_rows.py | 2 |
 | tests/test_wb_object_put_stale.py | 3 |
+| tests/test_wb_one_voice_l116.py | 3 |
 | tests/test_wb_orphan_popovers.py | 3 |
 | tests/test_wb_pages.py | 5 |
 | tests/test_wb_pan_bar_hold.py | 5 |
@@ -39571,7 +39612,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_when_class_1026.py | 7 |
 | tests/test_when_realise_properties.py | 9 |
 | tests/test_when_windows.py | 7 |
-| tests/test_whiteboard.py | 51 |
+| tests/test_whiteboard.py | 57 |
 | tests/test_whiteboard_audit_1206.py | 13 |
 | tests/test_whiteboard_frame_turn.py | 8 |
 | tests/test_whiteboard_made_board_undo.py | 1 |
@@ -40063,12 +40104,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:244 |
+| Needs hardware | docs/roadmap/LEDGER.md:227 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:240 |
+| Owner calls | docs/roadmap/LEDGER.md:223 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40250,7 +40291,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:248 |
+| Plan session briefs | docs/roadmap/LEDGER.md:231 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40311,26 +40352,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4119 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:40 |
-| chat | docs/roadmap/LEDGER.md:264 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:348 |
-| documents | docs/roadmap/LEDGER.md:109 |
-| documents | docs/roadmap/LEDGER.md:288 |
-| general | docs/roadmap/LEDGER.md:181 |
+| chat | docs/roadmap/LEDGER.md:33 |
+| chat | docs/roadmap/LEDGER.md:247 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:331 |
+| documents | docs/roadmap/LEDGER.md:94 |
+| documents | docs/roadmap/LEDGER.md:271 |
+| general | docs/roadmap/LEDGER.md:164 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:252 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:360 |
+| graph | docs/roadmap/LEDGER.md:235 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:343 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:135 |
-| mindmap | docs/roadmap/LEDGER.md:300 |
-| timeline | docs/roadmap/LEDGER.md:161 |
-| timeline | docs/roadmap/LEDGER.md:324 |
-| ui-modernisation | docs/roadmap/LEDGER.md:138 |
-| ui-modernisation | docs/roadmap/LEDGER.md:312 |
-| whiteboard | docs/roadmap/LEDGER.md:97 |
-| whiteboard | docs/roadmap/LEDGER.md:276 |
-| world-class | docs/roadmap/LEDGER.md:163 |
-| world-class | docs/roadmap/LEDGER.md:336 |
+| mindmap | docs/roadmap/LEDGER.md:120 |
+| mindmap | docs/roadmap/LEDGER.md:283 |
+| timeline | docs/roadmap/LEDGER.md:145 |
+| timeline | docs/roadmap/LEDGER.md:307 |
+| ui-modernisation | docs/roadmap/LEDGER.md:122 |
+| ui-modernisation | docs/roadmap/LEDGER.md:295 |
+| whiteboard | docs/roadmap/LEDGER.md:90 |
+| whiteboard | docs/roadmap/LEDGER.md:259 |
+| world-class | docs/roadmap/LEDGER.md:147 |
+| world-class | docs/roadmap/LEDGER.md:319 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

@@ -44,6 +44,8 @@ SEEDS = {
     "docUndo", "wbUndo", "wbPushUndo", "wbPushDragUndo", "wbPushMoveBatch", "wbPushCall",
     #: Records the board rows before and after its callback and pushes the diff (whiteboard.js).
     "wbRecordGesture",
+    #: The history's own replay of a run of create or delete steps in one request (L-whiteboard-108); it returns the reverse steps the history pushes, as `wbUndo` does for one.
+    "wbApplyBulkRun",
     #: Binds a command to `wbRecordGesture` once, wherever it is called from (whiteboard-map.js, L-whiteboard-49).
     "wbRecorded",
     #: Chat loads its helpers (chat-undo.js) on the first write and names one.

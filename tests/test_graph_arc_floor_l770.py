@@ -17,7 +17,7 @@ def _frame_tree():
 def test_an_arc_has_the_mind_maps_floor():
     body = _frame_tree()
     assert re.search(r"const floor = arc \? 0\.45\b", body)
-    assert "Math.max(floor, Math.min(1, fit))" in body
+    assert "Math.max(lowest, Math.min(1, fit))" in body  # lowest is the floor, or 0 for a line that nearly fits (L-graph-71)
 
 
 def test_an_arc_too_long_for_the_view_is_centred():

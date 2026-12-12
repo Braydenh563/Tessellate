@@ -89,13 +89,38 @@ function graphSearchCountText(n) {
   return n ? nounCount(n, "match", "matches") : "No matches";
 }
 
+//: "2 of 4" once Enter has stepped onto a match (L-graph-70: the position was only announced).
+graphSearch.positionText = (at, n) => (at >= 0 && at < n ? `${at + 1} of ${n}` : graphSearchCountText(n));
+
+//: Matches the filters took off the map (L-graph-70): the legend, a group, Hide unlinked or a note
+//: hidden from the menu leave the node list the search reads, so they are looked for in the whole
+//: answer (`graphLate.fullNodes`, kept by `graphFill`); a note past the time slider is in the list
+//: but not drawn. Found again only when the match set, the map or the cut-off changes.
+graphSearch.hiddenCount = (found) => {
+  const s = typeof gcTab !== "undefined" ? gcTab : null;
+  const key = [found.list, graphLate.fullNodes, s?.timeCutoff ?? null, s?.nodes];
+  if (found.hiddenKey && key.every((part, i) => part === found.hiddenKey[i])) return found.hidden;
+  let n = 0;
+  if (found.ids) {
+    for (const node of graphLate.fullNodes || []) if (!node.isGroup && !found.ids.has(node.id) && !s?.byId.has(node.id) && graphNodeMatches(node, found.query)) n++;
+    if (s?.timeCutoff != null) for (const node of found.list) if (new Date(node.created_at || Date.now()).getTime() > s.timeCutoff) n++;
+  }
+  Object.assign(found, { hiddenKey: key, hidden: n });
+  return n;
+};
+
+graphSearch.hiddenText = (n) => (n ? `${nounCount(n, "match", "matches")} hidden by a filter` : "");
+
 //: The set for what is in the box now, and the count said beside it. The count
 //: stays empty while a phrase that may be a filter is still being read.
 function graphSearchRefresh(query) {
   const found = graphSearchFor(graphSearchNodes(), query);
   const box = $("graph-search-count");
-  const text = !query || (graphPhrase.waiting && !found.list.length) ? "" : graphSearchCountText(found.list.length);
+  const text = !query || (graphPhrase.waiting && !found.list.length) ? "" : graphSearch.positionText(found.at, found.list.length);
   if (box && box.textContent !== text) box.textContent = text;
+  const hiddenBox = $("graph-search-hidden");
+  const hiddenText = !query || graphPhrase.waiting ? "" : graphSearch.hiddenText(graphSearch.hiddenCount(found));
+  if (hiddenBox && hiddenBox.textContent !== hiddenText) hiddenBox.textContent = hiddenText;
   //: The matches as a visually hidden list (L-world-class-901): the map is a
   //: canvas, so a screen reader gets the notes it lights from here. Rebuilt only
   //: when the match set changes (`found.list` is a new array whenever it is

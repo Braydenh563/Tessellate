@@ -4399,6 +4399,12 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 #whiteboard-container #wb-html-layer > .wb-tiny .wb-resize-handle {
   display: none;
 }
+
+/* Small, not tiny (under 96 by 64 on screen): the corners stay, the four edge
+   grips go, so the box keeps a body to grab (L-whiteboard-115). */
+#whiteboard-container #wb-html-layer > .wb-thin-grips .wb-resize-handle:where([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
+  display: none;
+}
 /* Interactive (and visible) only in the Select tool, `:hover` alone fires
    for *any* tool the instant the cursor crosses the card, so without this
    gate a link/pan drag started near a corner still lost to the handle
@@ -10962,16 +10968,30 @@ body.printing-doc #doc-preview p,
   min-width: 0;
 }
 
-/* **On a phone the title track gives way** (L-ui-modernisation-438). */
+/* **On a phone the title track gives way** (L-ui-modernisation-438): a phone's
+   row wraps instead of running off the card (L-whiteboard-110).
+   The 20rem title track plus the counts and the menu were 584px wide inside a
+   337px card at 390px (measured), so the menu sat off the right edge. Under
+   600px the title takes what is left of the first line, the counts drop to a
+   line of their own, and the menu stays at the right. */
 @media (max-width: 599.98px) {
-  .library-list .library-board-card .library-card-title {
-    flex: 1 1 8rem;
-  }
-
   .library-list .library-board-card {
     flex-wrap: wrap;
   }
 
+  .library-list .library-board-card .library-card-title {
+    flex: 1 1 0;
+  }
+
+  .library-list .library-board-card .library-card-meta {
+    flex: 1 0 100%;
+    order: 3;
+    justify-content: flex-start;
+  }
+
+  .library-list .library-board-card .library-card-menu {
+    order: 2;
+  }
 }
 
 .library-image-usage-lead {
@@ -17097,9 +17117,14 @@ input[type="color"].wb-mixed {
    from its centre missed). The SVG grips take a transparent stroke, which
    hit-tests like paint; the HTML ones a pseudo-element past their edge. Both
    are scaled with the grip, so the reach is screen pixels at every zoom:
-   11 from the centre with a mouse, 14 with a finger (a 28px target: more
-   would reach the rotate grip 28px above the top edge). */
-.wb-sketch-resize-handle,
+   24 across with a mouse, 44 with a finger (L-whiteboard-115; they were 22
+   and 28). The rotate grip rises 28px above the top edge, so on a finger its
+   reach meets the top-edge grip's: the later element, the rotate grip, takes
+   the overlap. */
+.wb-sketch-resize-handle {
+  stroke: transparent;
+  stroke-width: 14px;
+}
 .wb-sketch-rotate-handle {
   stroke: transparent;
   stroke-width: 12px;
@@ -17108,17 +17133,18 @@ input[type="color"].wb-mixed {
 .wb-rotate-handle::after {
   content: "";
   position: absolute;
-  inset: -6px;
-  border-radius: var(--radius-pill);
+  inset: -8px;
 }
 @media (pointer: coarse) {
-  .wb-sketch-resize-handle,
+  .wb-sketch-resize-handle {
+    stroke-width: 34px;
+  }
   .wb-sketch-rotate-handle {
-    stroke-width: 18px;
+    stroke-width: 32px;
   }
   .wb-resize-handle::after,
   .wb-rotate-handle::after {
-    inset: -9px;
+    inset: -18px;
   }
 }
 

@@ -21,7 +21,7 @@ async function switchTab(name) {
   const from = prefs.get("activeTab", null);
   if (name === "library" || name === "documents") window.docParked = false;
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
-  recordTabVisit(name);
+  recordTabVisit(name, switchTab.sectionOnScreen(name));
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
@@ -165,6 +165,12 @@ async function switchTab(name) {
   //: after 800ms whatever it is doing (`tabPlaceholder`).
   if (lazyPage) Promise.race([drawing, new Promise((r) => setTimeout(r, 800))]).finally(() => tabPlaceholder(lazyPage, false));
 }
+//: The address names what the tab shows, not only the tab (L-whiteboard-112): a board left open on the Library
+//: came back as '#/library', so a reload dropped to the All list.
+switchTab.sectionOnScreen = (name) => {
+  const shown = (id) => document.getElementById(id) && !document.getElementById(id).classList.contains("hidden");
+  return name === "library" && window.currentBoardId && shown("wb-canvas-view") && shown("library-view-whiteboard") ? `board:${window.currentBoardId}` : null;
+};
 
 //: **A heavy tab's first visit shows its shape, not its raw insides**
 //: (INBOX 580, the owner: "features like the graph etc need to be more

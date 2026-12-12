@@ -829,6 +829,8 @@ renderWhiteboard.parts.wbArmCardHandles = function wbArmCardHandles() {
       card.append("div")
         .attr("class", "wb-resize-handle")
         .attr("data-handle", handle)
+        .attr("role", "img")
+        .attr("aria-label", wbNameHandle.label(handle))
         //: The same title the object handles carry, for the same reason: the
         //: double-click-to-fit gesture had nothing on screen saying it existed.
         .attr("title", "Drag to resize: Shift keeps the proportions, double-click fits the card to its note")
@@ -836,6 +838,8 @@ renderWhiteboard.parts.wbArmCardHandles = function wbArmCardHandles() {
     }
     card.append("div")
       .attr("class", "wb-rotate-handle")
+      .attr("role", "img")
+      .attr("aria-label", "Rotate handle")
       .attr("title", "Drag to rotate: Shift snaps to 15°, double-click stands it upright")
       .call(renderWhiteboard.parts.nodeRotateDrag());
   });
@@ -1366,6 +1370,8 @@ async function openWhiteboardBoard(boardId, opts = null) {
   wbClearSelectionOverlays();
   const listed = {};
   await fetchWhiteboardState({ state, stateFor: id, list: listed });
+  //: The board is gone (L-whiteboard-111): the fetch went back to the list, so this open records nothing.
+  if (id && window.currentBoardId == null) return;
   wbScheduleRender();
   await wbMigrateBackground();
   wbApplyBackground();

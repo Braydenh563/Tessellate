@@ -24,8 +24,9 @@ def _fn(source: str, name: str) -> str:
 
 def test_view_and_reset_carry_the_hidden_link_kinds():
     graph = unwrapped((JS / "graph.js").read_text(encoding="utf-8"))
-    assert "hiddenLinkKinds" in _fn(graph, "graphCaptureView")
-    assert "graph-hidden-link-kinds" in _fn(graph, "graphApplyView")
+    #: A saved view is the settings capture and applies through the settings apply (L-graph-59).
+    assert "graphCaptureSettings()" in _fn(graph, "graphCaptureView")
+    assert "graphApplySettings(" in _fn(graph, "graphApplyView")
     assert "hiddenLinkKinds: []" in graph
     assert "graph-hidden-link-kinds" in _fn(graph, "graphCaptureSettings")
     assert "graph-hidden-link-kinds" in _fn(graph, "graphApplySettings")

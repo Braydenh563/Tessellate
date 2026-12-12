@@ -890,8 +890,8 @@ TAIL_TOPICS.extend(
                 "topic right after it and Shift+Enter right before it (what you "
                 "type next is the new topic's words), Ctrl+D copies it as the next sibling, Ctrl+Shift and the arrows move it among its "
                 "siblings, Shift+Tab outdents it, Ctrl+Enter gives it a new parent, M (Move under…) re-parents it, "
-                "the arrow keys walk the tree, F2 or double-click renames (while typing, Enter breaks the line, Esc "
-                "keeps the name, Tab a child, Alt+Enter the next, / and [[ add "
+                "the arrow keys walk the tree, F2 or double-click renames (while typing, Enter or Esc keeps the name, Shift+Enter breaks the line, "
+                "Tab a child, Alt+Enter the next, / and [[ add "
                 "links), Delete removes the topic and everything under it, C folds or unfolds its branch (or click the "
                 "chevron), Alt+1 to Alt+9 show that many levels "
                 "(Alt+1: the trunks alone), Alt+= and Alt+- show one more or one less level, Shift+C draws a cross-link to another topic, F shows "
@@ -1577,6 +1577,29 @@ TAIL_TOPICS.extend(
                 "controls does to the map. Physics shapes the Force layout; Gravity and Spread shape Tree and Radial, and Spread the Arc. Its Tidy spacing "
                 "(off by default) keeps dots off the lines but a large notebook settles slower. Show, "
                 "Display, Filter, Time, Groups and Minimap fold away; open one to change it, and Reset to defaults puts them all back."
+            ),
+            "badge": {"label": "Graph", "tab": "graph"},
+        },
+        #: L-graph-56, 57, 59, 62: its own entry, since graph-controls sits at the reply cap.
+        {
+            "id": "graph-map-keys",
+            "keywords": (
+                "save a note on the map",
+                "ctrl+s on the map",
+                "ctrl+enter on the map",
+                "new note form lost my text",
+                "reset graph shape",
+                "what a saved view keeps",
+                "right-click the map",
+                "select all notes on the map",
+            ),
+            "body": (
+                "On the map, Ctrl+S or Ctrl+Enter saves the New note form and an open note. Esc or a click outside "
+                "asks before typed text is thrown away. Reset to defaults puts the Shape back too. A saved view keeps "
+                "every option in the panel (layout, Shape, colour, size, physics, the switches, the time filter, the "
+                "minimap), the groups, the pan and zoom and where each note sits. Right-click empty map for New note here, "
+                "Fit to view, Select all and Paste as a note. Search beside the map shows which match Enter is on "
+                "(2 of 4) and says when the legend, a group or the time slider hid some."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
