@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14008, test files 4156, tests 29048, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14008, test files 4157, tests 29050, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9721)
 
@@ -12150,8 +12150,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbMenusKeydownPart3` | frontend/js/whiteboard-menus-keys.js:5 |
-| `wbMenusKeydownPart4` | frontend/js/whiteboard-menus-keys.js:147 |
-| `wbOpenItemMenuByKey` | frontend/js/whiteboard-menus-keys.js:138 |
+| `wbMenusKeydownPart4` | frontend/js/whiteboard-menus-keys.js:149 |
+| `wbOpenItemMenuByKey` | frontend/js/whiteboard-menus-keys.js:140 |
 
 ### frontend/js/whiteboard-menus.js (10)
 
@@ -12283,20 +12283,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbAnchorPlaced` | frontend/js/whiteboard-place.js:173 |
 | `wbClipboardText` | frontend/js/whiteboard-place.js:18 |
 | `wbCloneConnect` | frontend/js/whiteboard-place.js:232 |
-| `wbCloneNoteCard` | frontend/js/whiteboard-place.js:292 |
+| `wbCloneNoteCard` | frontend/js/whiteboard-place.js:297 |
 | `wbCloneSource` | frontend/js/whiteboard-place.js:219 |
-| `wbCutSelection` | frontend/js/whiteboard-place.js:426 |
-| `wbDuplicateSelection` | frontend/js/whiteboard-place.js:408 |
+| `wbCutSelection` | frontend/js/whiteboard-place.js:431 |
+| `wbDuplicateSelection` | frontend/js/whiteboard-place.js:413 |
 | `wbFreeCanvasRect` | frontend/js/whiteboard-place.js:59 |
-| `wbIsEditingTarget` | frontend/js/whiteboard-place.js:459 |
-| `wbLayoutCloneGrips` | frontend/js/whiteboard-place.js:379 |
+| `wbIsEditingTarget` | frontend/js/whiteboard-place.js:464 |
+| `wbLayoutCloneGrips` | frontend/js/whiteboard-place.js:384 |
 | `wbNum` | frontend/js/whiteboard-place.js:95 |
 | `wbOnBoardCopy` | frontend/js/whiteboard-place.js:36 |
 | `wbPlacedBounds` | frontend/js/whiteboard-place.js:142 |
-| `wbRenderCloneGrips` | frontend/js/whiteboard-place.js:327 |
+| `wbRenderCloneGrips` | frontend/js/whiteboard-place.js:332 |
 | `wbViewCentre` | frontend/js/whiteboard-place.js:101 |
 | `wbVisibleCanvasRect` | frontend/js/whiteboard-place.js:81 |
-| `wbWireContextMenu` | frontend/js/whiteboard-place.js:468 |
+| `wbWireContextMenu` | frontend/js/whiteboard-place.js:473 |
 
 ### frontend/js/whiteboard-pointer-more.js (2)
 
@@ -35842,7 +35842,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29048)
+## Tests (29050)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38348,6 +38348,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_mind_parity_l747.py | 2 |
 | tests/test_mindmap.py | 121 |
 | tests/test_mindmap_card_enter_l33.py | 2 |
+| tests/test_mindmap_clone_chord_l34.py | 2 |
 | tests/test_mindmap_colour_discoverability.py | 6 |
 | tests/test_mindmap_dashed_bar.py | 1 |
 | tests/test_mindmap_enter_l32.py | 2 |
