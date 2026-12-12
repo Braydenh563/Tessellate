@@ -2139,10 +2139,6 @@ header#top-bar select,
   opacity: 1;
 }
 
-@media (hover: none) {
-
-  /* touch has no hover */
-}
 
 #entry-list li {
   padding: 0.8rem 1rem;

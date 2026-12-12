@@ -4123,7 +4123,11 @@ html.modal-open body {
 /* Boards & maps too (INBOX 553(d)): its height is the large map's, which
    `dashMapFeature` already bounds (320px at most), plus four rows; scrolling
    inside a 320px body hid every row under a tall map. */
-.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"], [data-widget="night"]) .dash-body {
+.dash-widget[data-widget="boards"] .dash-body,
+.dash-widget[data-widget="art"] .dash-body,
+.dash-widget[data-widget="capture"] .dash-body,
+.dash-widget[data-widget="stats"] .dash-body,
+.dash-widget[data-widget="night"] .dash-body {
   max-height: none;
   overflow: visible;
 }
