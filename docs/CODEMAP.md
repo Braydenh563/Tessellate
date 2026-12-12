@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9703, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13970, test files 4127, tests 28939, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9703, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13970, test files 4128, tests 28942, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9703)
 
@@ -11244,19 +11244,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbBoardRowsFromSvg` | frontend/js/whiteboard-interchange.js:503 |
 | `wbBoardSvgMetadata` | frontend/js/whiteboard-interchange.js:304 |
 | `wbBoardToMermaid` | frontend/js/whiteboard-interchange.js:36 |
-| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1173 |
+| `wbBuildDiagram` | frontend/js/whiteboard-interchange.js:1177 |
 | `wbCardTitleForExport` | frontend/js/whiteboard-interchange.js:750 |
-| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1168 |
-| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1156 |
-| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1162 |
-| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1145 |
-| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1217 |
-| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1281 |
+| `wbDiagramDataUrl` | frontend/js/whiteboard-interchange.js:1172 |
+| `wbDiagramFillColour` | frontend/js/whiteboard-interchange.js:1160 |
+| `wbDiagramFillShare` | frontend/js/whiteboard-interchange.js:1166 |
+| `wbDiagramLook` | frontend/js/whiteboard-interchange.js:1149 |
+| `wbDiagramSize` | frontend/js/whiteboard-interchange.js:1221 |
+| `wbDiagramToShapes` | frontend/js/whiteboard-interchange.js:1285 |
 | `wbDrawioBox` | frontend/js/whiteboard-interchange.js:865 |
 | `wbDrawioCells` | frontend/js/whiteboard-interchange.js:820 |
 | `wbDrawioModelCells` | frontend/js/whiteboard-interchange.js:842 |
 | `wbDrawioPlace` | frontend/js/whiteboard-interchange.js:872 |
-| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1239 |
+| `wbEditDiagram` | frontend/js/whiteboard-interchange.js:1243 |
 | `wbExportDrawio` | frontend/js/whiteboard-interchange.js:786 |
 | `wbExportMermaid` | frontend/js/whiteboard-interchange.js:769 |
 | `wbExportOutline` | frontend/js/whiteboard-interchange.js:797 |
@@ -11266,7 +11266,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbImportMermaid` | frontend/js/whiteboard-interchange.js:595 |
 | `wbImportMermaidSequence` | frontend/js/whiteboard-interchange.js:697 |
 | `wbImportText` | frontend/js/whiteboard-interchange.js:970 |
-| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1226 |
+| `wbInsertDiagram` | frontend/js/whiteboard-interchange.js:1230 |
 | `wbMermaidCap` | frontend/js/whiteboard-interchange.js:661 |
 | `wbMermaidClassParse` | frontend/js/whiteboard-interchange.js:396 |
 | `wbMermaidFrameOf` | frontend/js/whiteboard-interchange.js:757 |
@@ -11277,9 +11277,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbMermaidSequenceParse` | frontend/js/whiteboard-interchange.js:456 |
 | `wbMermaidStateParse` | frontend/js/whiteboard-interchange.js:331 |
 | `wbOpenImportDialog` | frontend/js/whiteboard-interchange.js:804 |
-| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1182 |
-| `wbPdf` | frontend/js/whiteboard-interchange.js:1298 |
-| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1261 |
+| `wbPaintDiagram` | frontend/js/whiteboard-interchange.js:1186 |
+| `wbPdf` | frontend/js/whiteboard-interchange.js:1302 |
+| `wbSaveDiagram` | frontend/js/whiteboard-interchange.js:1265 |
 | `wbThumbBoardId` | frontend/js/whiteboard-interchange.js:1046 |
 | `wbThumbFlush` | frontend/js/whiteboard-interchange.js:1067 |
 | `wbThumbMark` | frontend/js/whiteboard-interchange.js:1050 |
@@ -35765,7 +35765,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28939)
+## Tests (28942)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39370,6 +39370,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_this_computer_only.py | 4 |
 | tests/test_this_week_1778.py | 5 |
 | tests/test_throw_surfaces_1667.py | 5 |
+| tests/test_thumb_state_first_521.py | 3 |
 | tests/test_tick_box_coarse.py | 3 |
 | tests/test_tidy.py | 28 |
 | tests/test_tidy_auto_after_save_l392.py | 2 |
