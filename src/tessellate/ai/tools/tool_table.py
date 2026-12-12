@@ -208,8 +208,7 @@ TOOLS: dict[str, ToolSpec] = {
 
         ToolSpec(
             "check_learned",
-            "Re-check what was learned about the user against the notes now: retire "
-            "what no longer holds, flag what needs a look.",
+            "Re-check what was learned about the user against the notes: retire what no longer holds.",
             {"type": "object", "properties": {}},
             _check_learned,
         ),
@@ -315,8 +314,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "notebook_structure",
-            "The notebook's SHAPE, not its filing: clusters, hubs and notes connected to "
-            "nothing. Use it before reorganising or linking.",
+            "The notebook's shape: clusters, hubs, notes connected to nothing.",
             {"type": "object", "properties": {}},
             _notebook_structure,
         ),
@@ -346,11 +344,8 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "boolean",
                         "description": "Only untagged notes",
                     },
-                    "since": {
-                        "type": "string",
-                        "description": "A window: 'this week', 'since Friday', or a number of days",
-                    },
-                    "until": {"type": "string", "description": "To this date, inclusive: 2026-11-17"},
+                    "since": {"type": "string", "description": "'this week', a date, or days back"},
+                    "until": {"type": "string"},
                     "limit": {
                         "type": "integer",
                         "description": f"Notes per page (1-{MAX_LIST_LIMIT}, "
@@ -382,11 +377,8 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "boolean",
                         "description": "Only notes with no tags",
                     },
-                    "since": {
-                        "type": "string",
-                        "description": "A window: 'this week', 'since Friday', or a number of days",
-                    },
-                    "until": {"type": "string", "description": "To this date, inclusive: 2026-11-17"},
+                    "since": {"type": "string", "description": "'this week', a date, or days back"},
+                    "until": {"type": "string"},
                     "query": {
                         "type": "string",
                         "description": "Only notes matching these words",
@@ -417,9 +409,9 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "string",
                         "description": "Only documents containing this text",
                     },
-                    "since": {"type": "string", "description": "Made or edited from this date, inclusive"},
-                    "until": {"type": "string", "description": "To this date, inclusive: 2026-11-17"},
-                    "kind": {"type": "string", "enum": ["document", "diagram", "code", "deck"], "description": "Only this kind"},
+                    "since": {"type": "string"},
+                    "until": {"type": "string"},
+                    "kind": {"type": "string", "enum": ["document", "diagram", "code", "deck"]},
                     "limit": {"type": "integer", "description": "Per page"},
                     "offset": {"type": "integer", "description": "Skip this many"},
                 },
@@ -437,9 +429,9 @@ TOOLS: dict[str, ToolSpec] = {
                         "type": "string",
                         "description": "Words to look for in the name, caption or extracted text",
                     },
-                    "kind": {"type": "string", "enum": ["image", "audio", "file"], "description": "Only this kind"},
-                    "since": {"type": "string", "description": "Added from this date, inclusive"},
-                    "until": {"type": "string", "description": "To this date, inclusive: 2026-11-17"},
+                    "kind": {"type": "string", "enum": ["image", "audio", "file"]},
+                    "since": {"type": "string"},
+                    "until": {"type": "string"},
                     "limit": {"type": "integer", "description": "How many at most"},
                 },
             },
@@ -577,8 +569,8 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "generate_diagram",
-            "Place a tree of notes on a board in one call. A node is a new note ('title') "
-            "or an existing one ('note_id') with a 'ref'; children use 'parent_ref'; the root has none. No x/y. "
+            "Place a tree of notes on a board. A node is a new note ('title') "
+            "or an existing one ('note_id') with a 'ref'; children use 'parent_ref'. No x/y. "
             f"Up to {MAX_DIAGRAM_NODES} nodes.",
             {
                 "type": "object",
@@ -667,9 +659,8 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "add_map_node",
-            "Add ONE node to a mindmap, under a parent or as a new root. "
-            "read_mindmap first for the ids. No x/y. Kind "
-            "'topic' is plain text; 'note' with note_id puts a note on the map.",
+            "Add ONE node to a mindmap, under a parent or as a root. "
+            "read_mindmap first for ids. No x/y. Kind 'topic' is text; 'note' needs note_id.",
             {
                 "type": "object",
                 "properties": {
@@ -797,7 +788,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "list_library",
-            "Find shapes, flowchart symbols, arrows, frames (Kanban, SWOT), icons and saved items in the board library by a word; each has a ref for place_library_item.",
+            "Find shapes, symbols, arrows, frames, icons and saved items in the board library; each has a ref for place_library_item.",
             {
                 "type": "object",
                 "properties": {
@@ -825,8 +816,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "search_chat_history",
-            "Search earlier conversations. Use it when they mention something 'we talked about' not in this thread. "
-            "sort or group_by lists chats.",
+            "Search earlier conversations ('we talked about'). sort or group_by lists chats.",
             {
                 "type": "object",
                 "properties": {
@@ -1014,8 +1004,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "check_answer",
-            "Check a draft answer against the text it came from: lists any "
-            "number or name in the answer the sources do not contain.",
+            "Check a draft answer against its sources: lists numbers or names the sources lack.",
             {"type": "object", "properties": {"answer": {"type": "string"},
                                               "sources": {"type": "array", "items": {"type": "string"}}},
              "required": ["answer", "sources"]},
@@ -1031,8 +1020,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "summarize_notes",
-            "Gather the user's recent notes (optionally from the last N days or a "
-            "category) so you can summarise them. Read-only.",
+            "Gather recent notes (last N days or a category) to summarise. Read-only.",
             {
                 "type": "object",
                 "properties": {
@@ -1305,8 +1293,7 @@ TOOLS: dict[str, ToolSpec] = {
         ),
         ToolSpec(
             "merge_categories",
-            "Move every note from one category into another and remove the "
-            "empty one. Tidies duplicates like 'Work' and 'work'.",
+            "Move every note from one category into another and remove the empty one.",
             {
                 "type": "object",
                 "properties": {"from": {"type": "string"}, "into": {"type": "string"}},

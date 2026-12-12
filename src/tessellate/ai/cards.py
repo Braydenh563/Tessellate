@@ -292,6 +292,11 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "delete_note": (),
     # --- documents --------------------------------------------------------
     "list_documents": (_D("documents"),),
+    #: Many kinds in one list, each with its own opener: no single card kind fits.
+    "list_everything": (),
+    "list_boards": (_B("boards"),),
+    #: A history is a sentence and a few dated lines.
+    "object_history": (),
     "get_document": (_D(),),
     "create_document": (_D(),),
     "edit_document": (_D(),),

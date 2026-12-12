@@ -155,6 +155,16 @@ CORE_TOOLS = [
 # fires when it needn't costs a few hundred characters, and one that fails to
 # fire costs the user the thing they asked for.
 TOOL_GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
+    #: The whole notebook by kind and day (L-chat-381). Offered by cue, not in
+    #: the full list: a lister for every kind would cost every round.
+    (
+        ("list_everything", "list_boards", "object_history", "list_documents", "search_files", "search_whiteboard"),
+        (
+            "everything", "what did i make", "what did i add", "history of", "edit history", "edited",
+            "last changed", "when did i", "boards", "maps", "recordings", "graph view", "graph views",
+            "diagrams", "code files", "images", "audio", "between", "from the",
+        ),
+    ),
     #: The app's own guide, for a question about Tessellate rather than the
     #: notes (2026-10-10 triage, decision 4: it found the right help entry for
     #: eight of ten sample questions). A group, not a core tool: most turns

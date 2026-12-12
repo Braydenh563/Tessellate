@@ -356,6 +356,24 @@ def _documents(result: dict, args: dict) -> Said:
     return lead, _table(["Document", "Length"], rows), _chips(*chips)
 
 
+def _summary_said(result: dict, args: dict) -> Said:
+    """The tool's own one-line summary, then what it listed (L-chat-381)."""
+    lead = str(result.get("summary") or "").strip()
+    rows = result.get("items") or result.get("boards") or result.get("events") or []
+    if not lead:
+        lead = "Nothing matches that." if not rows else f"I found {count_noun(len(rows), 'thing')}."
+    lines = []
+    for r in rows[:12]:
+        if not isinstance(r, dict):
+            continue
+        if "action" in r or "what" in r:
+            lines.append(f"- {r.get('on') or r.get('day') or r.get('at') or ''} {r.get('what') or r.get('action') or ''}".rstrip())
+            continue
+        stamp = r.get("edited") or r.get("made") or ""
+        lines.append(f"- **{r.get('title') or 'Untitled'}** ({r.get('kind') or 'item'}, {stamp})")
+    return lead, "\n".join(lines), ""
+
+
 def _get_document(result: dict, args: dict) -> Said:
     title = str(result.get("title") or "Untitled")
     at = document_at(result.get("id") or args.get("document_id"))
@@ -902,7 +920,7 @@ def _compress(result: dict, args: dict) -> Said:
 
 
 SAYERS: dict[str, Callable[[dict, dict], Said]] = {
-    "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
+    "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _summary_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
     "search_notes": _search_notes, "get_note": _get_note, "find_similar_notes": _similar, "related_notes": _related,
     "path_between": _path, "find_contradictions": _contradictions, "summarize_notes": _summary,
     "list_tags": _named_counts("tags", "tag"), "list_categories": _named_counts("categories", "category"),

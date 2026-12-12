@@ -19,6 +19,7 @@ NOT_VERB_FIRST = {
     "path_between": "read-only lookup, named in saved skills",
     "notebook_structure": "read-only lookup, named in saved skills",
     "notebook_overview": "read-only lookup, named in saved skills",
+    "object_history": "read-only lookup, the name the owner's brief and the anything eval give it",
     "web_search": "outbound gate and the Settings switch name it",
     "browser_open": "the browser tool family, named together in its policy, evals and Web panel",
     "browser_read": "the browser tool family, named together in its policy, evals and Web panel",
@@ -34,9 +35,9 @@ LONG_LEAD = {
     "check_answer", "check_learned", "count_notes", "create_document", "create_mindmap", "edit_board_item",
     "find_contradictions", "find_similar_notes", "get_current_time", "link_map_nodes", "list_documents",
     "list_library", "list_notes", "list_tags", "map_from_note", "merge_categories",
-    "notebook_structure", "path_between", "place_library_item", "propose_act",
+    "path_between", "place_library_item", "propose_act",
     "read_text", "read_whiteboard", "restore_board_item",
-    "search_files", "search_whiteboard", "summarize_notes"
+    "search_files", "search_whiteboard"
 }
 
 LEAD_WORDS = 12
