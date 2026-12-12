@@ -45,7 +45,8 @@ _RULES: tuple[tuple[str, str], ...] = (
     # rename
     (r"(?:give|make)\s+(?P<x>.+?)\s+the\s+title\s+(?P<t>.+)", "rename {x} to {t}"),
     (r"(?:change|make|set)\s+(?P<x>.+?)['’]s\s+title(?:\s+to)?\s+(?P<t>.+)", "rename {x} to {t}"),
-    (r"(?:relabel|rename|retitle)\s+(?P<x>.+?\b(?:note|entry))\s+(?:as\s+)?(?P<t>(?!to\b)\S.*)", "rename {x} to {t}"),
+    #: A bare "the note" is the kind word, not the note's name: "rename the note passport to Travel ID" reads as typed.
+    (r"(?:relabel|rename|retitle)\s+(?!(?:the |my |a |this |that )?(?:note|entry)\s)(?P<x>.+?\b(?:note|entry))\s+(?:as\s+)?(?P<t>(?!to\b)\S.*)", "rename {x} to {t}"),
     (r"(?P<x>.+?\b(?:note|entry))\s+should\s+be\s+(?:called|named|titled)\s+(?P<t>.+)", "rename {x} to {t}"),
 )
 _COMPILED = tuple((re.compile(rf"^{pattern}$", re.I), said) for pattern, said in _RULES)
