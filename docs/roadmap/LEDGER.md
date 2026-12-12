@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 25 | 0 | 0 | 0 | 25 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 68 | 0 | 0 | 0 | 68 |
-| all | 0 | 100 | 0 | 0 | 0 | 100 |
+| general | 0 | 52 | 0 | 0 | 0 | 52 |
+| all | 0 | 84 | 0 | 0 | 0 | 84 |
 
 ## graph
 
@@ -82,26 +82,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-444** `general` open, S: Companion speech popup: the inline act button ("Set a reminder") sits on the text line with no gap, is taller than the line so the last line's leading jumps, and the bubble has no space between text and act; acts go on their own row below the text with token spacing, button at the bubble's control height. From owner 2026-12-12.
 - [ ] **L-general-445** `general` open, M: Dashboard widgets keep changing column and row between visits and renders (owner screenshot: Stopwatch and Convert in column 1, an alarm form in column 2 with a gap below, Calculator in column 3); a widget's place must hold steady across renders, resizes and widget loads, and only the user's own arrangement moves it. From owner 2026-12-12.
 - [ ] **L-general-451** `general` open, M: Board title tokens in FTS segments and upload original names stored in clear when created inside a private space. From deep-audit-backend 2026-12-12. Evidence: entries_fts_data/search_index_data held board title; media_uploads.original_name clear; manager_private.py:396
-- [ ] **L-general-462** `general` open, M: Pure filter operators (space:, kind:, has:, is:) stop silently at 200 hits. From deep-audit-notes 2026-12-12 #3. Evidence: search/engine.py:97 CANDIDATE_DEPTH=200; space:default 198 of 207
 - [ ] **L-general-465** `general` open, M: Long notes stall the notes list and editor (long tasks up to 761 ms). From deep-audit-notes 2026-12-12 #6. Evidence: 4x CPU 211 notes: list open 575 ms task, scroll 65 long tasks max 635 ms; editor 36k note opens 3471 ms
 - [ ] **L-general-468** `general` open, M: No-model answers state a list cap as the count; broken English in category answer. From deep-audit-notes 2026-12-12 #9. Evidence: no-model chat: 'You wrote 40 notes today' for ~199; '40 unticked' for >120; '24 notes' Uncategorised >203
 - [ ] **L-general-469** `general` open, M: Composer drops qualifiers (private, in the bin) and falls back to the total; exact title not ranked first. From deep-audit-notes 2026-12-12 #10. Evidence: 'how many private notes' and 'in the bin' answer 'You have 199 notes'; exact title not first
 - [ ] **L-general-470** `general` open, M: Five different note totals on screen at once; one note_counts() on the server. From deep-audit-notes 2026-12-12 #11. Evidence: status bar 204, today line 200, chat 199, timeline 198, dashboard 200/198/203/204/199
-- [ ] **L-general-473** `general` open, S: Filter empty state does not say private notes are not searched. From deep-audit-notes 2026-12-12 #14. Evidence: #note-search empty state for a private title
-- [ ] **L-general-474** `general` open, S: Notes tab has no way to the bin or archive; is:archived returns nothing. From deep-audit-notes 2026-12-12 #15. Evidence: status.js:1394 GO_TO_BIN; is:archived gives 0 for an archived note
 - [ ] **L-general-476** `general` open, S: Lightbox .txt preview logs 4 sandbox script errors. From deep-audit-notes 2026-12-12 #17. Evidence: lightbox att.txt: 4 'Blocked script execution in about:blank' errors
-- [ ] **L-general-479** `general` open, S: Arabic notes laid out left to right; dir=auto on user text. From deep-audit-notes 2026-12-12 #20. Evidence: RTL note: direction ltr on card title, body, editor, timeline
-- [ ] **L-general-480** `general` open, S: #tag is a tag in the notes filter but a word in global search. From deep-audit-notes 2026-12-12 #21. Evidence: #note-search vs GET /search?q=%23pottery: 7 vs 8
-- [ ] **L-general-481** `general` open, S: Two notes with the same title list each other as unlinked mentions. From deep-audit-notes 2026-12-12 #22. Evidence: Connections of note 191 lists 192 as Mentions it (same title)
-- [ ] **L-general-482** `general` open, S: Every open of a private note writes a decrypted History row. From deep-audit-notes 2026-12-12 #23. Evidence: routes_entries.py:645-650; 3 opens = 3 decrypted rows
-- [ ] **L-general-483** `general` open, S: History detail stores unbounded raw input; cap at the event writer. From deep-audit-notes 2026-12-12 #24. Evidence: category name 5,000 chars clipped to 100 but history detail 5,009
-- [ ] **L-general-484** `general` open, S: API allows renaming the built-in Uncategorised category. From deep-audit-notes 2026-12-12 #25. Evidence: routes_categories.py:345 PUT rename Uncategorised 200; to_review 203 -> 1
-- [ ] **L-general-485** `general` open, S: Timeline rows show raw task markup and cards show raw footnotes; one preview helper. From deep-audit-notes 2026-12-12 #26. Evidence: timeline row raw '[ ] alpha [x] done'; footnotes [^1] unrendered in cards
-- [ ] **L-general-486** `general` open, S: Card chips 24 px and task checkboxes 18 px on phone; target size. From deep-audit-notes 2026-12-12 #27. Evidence: 390x844: tag chip 33x24, category 104x24, checkboxes 18x18
-- [ ] **L-general-487** `general` open, S: Capture bar shows no cue that a draft is held after Esc. From deep-audit-notes 2026-12-12 #28. Evidence: capture bar after Esc keeps draft with no cue
-- [ ] **L-general-488** `general` open, S: Revealed note rows fetch 4 count routes per single id; batch per frame. From deep-audit-notes 2026-12-12 #29. Evidence: reminders/counts, graph/topics/of, questions/counts, reference-counts per single id
-- [ ] **L-general-489** `general` open, S: History dialog rows share one button name; name the row. From deep-audit-notes 2026-12-12 #30. Evidence: note-history.js:143, 252 three 'Restore this version' buttons
-- [ ] **L-general-490** `general` open, M: Deleting a tag leaves the inline #tag in the note body. From deep-audit-notes 2026-12-12 #31. Evidence: inline #inlinetag stays in body after DELETE /tags
 - [ ] **L-general-491** `general` open, S: Board objects sent with ~120 null keys; Board 0 is 578 KB JSON. From deep-audit-perf 2026-12-12. Evidence: #1 wb_board.py:115 response_model; 300 cards 578,339 b
 - [ ] **L-general-492** `general` open, M: Moving a selection saves whole objects; 300-card nudge uploads 654 KB, save-many 444-627 ms. From deep-audit-perf 2026-12-12. Evidence: #2 wb_items.py:356-393
 - [ ] **L-general-493** `general` open, M: Select all on a 300-object board blocks 1,275 ms; selection boxes read from the DOM 3+ times. From deep-audit-perf 2026-12-12. Evidence: #3 wbApplySelectionHighlight 1,003 ms, 10,840 layout reads
@@ -135,7 +120,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-521** `general` open, M: Heavy opens: privacy chip +7,886 nodes, guide leaves +2,528, palette +619 per open, map open 603 ms frame. From deep-audit-perf 2026-12-12. Evidence: #33 shell.txt boards.txt
 - [ ] **L-general-522** `general` open, M: No JS branch-count ratchet; entryItem 1,045 lines in hot paths. From deep-audit-perf 2026-12-12. Evidence: #34 tests/js_size_seed.json
 - [ ] **L-general-523** `general` open, S: 11 non-passive wheel or touch listeners; 5 MutationObservers on the whole document. From deep-audit-perf 2026-12-12. Evidence: #35 whiteboard-pan.js:47; sheets-selects.js:605; status-bar.js:695
-- [ ] **L-general-524** `general` open, S: MCP lists a private-space reminder's due date; filter reminders in private spaces for outside agents. From L-general-458 split. Evidence: the note half of L-general-458 is built; reminders in a private space still show their due date to MCP (everything.py:206, tool_write.py:488, looking_back.py:115 select(Reminder) with no private-space filter)
 
 ## Owner calls
 

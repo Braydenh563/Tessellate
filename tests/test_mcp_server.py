@@ -411,3 +411,23 @@ def test_the_skill_snippet_quotes_a_hostile_path_for_the_shell(app_state):  # no
     assert shlex.split(line.removeprefix("Run with ").removesuffix(" set:")) == [f"TESSELLATE_DATA_DIR={folder}"]
     run = next(ln.strip() for ln in skill.splitlines() if " tool NAME " in ln)
     assert shlex.split(run)[:5] == [exe, "-m", "tessellate", "tool", "NAME"]
+
+
+def test_an_outside_client_does_not_see_a_private_space_reminder(app_state):
+    """L-general-524: list_reminders and list_everything told an outside
+    client a private space's reminder and its due date."""
+    from datetime import datetime
+
+    from tessellate.core import deps
+    from tessellate.core.database import Reminder, Space
+
+    with deps.get_db().session() as session:
+        session.add(Space(id="vault", name="Vault", is_private=True))
+        session.add(Reminder(text="secret dentist", due_at=datetime(2030, 1, 2, 9), workspace_id="vault"))
+        session.add(Reminder(text="water plants", due_at=datetime(2030, 1, 3, 9), workspace_id="default"))
+        session.commit()
+    listed = json.dumps(_rpc("tools/call", {"name": "list_reminders", "arguments": {}}))
+    assert "water plants" in listed
+    assert "2030-01-02" not in listed and "private" not in listed.lower()
+    everything = json.dumps(_rpc("tools/call", {"name": "list_everything", "arguments": {"kinds": ["reminder"]}}))
+    assert "2030-01-02" not in everything

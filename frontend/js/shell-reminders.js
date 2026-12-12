@@ -907,7 +907,7 @@ function previewBlocks(text) {
 }
 
 function notePreviewText(content) {
-  return previewBlocks(stripFrontmatter(content || ""))
+  return footnoteMarks(previewBlocks(stripFrontmatter(content || "")), true)
     .replace(/[\u202a-\u202e\u2066-\u2069]/g, "") // bidi controls reorder a label (N20)
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")

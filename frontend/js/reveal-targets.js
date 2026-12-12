@@ -218,6 +218,17 @@
       },
       el: "library-filter-menu",
     },
+    //: Archived notes: the Library's Archived chip (the notes list leaves them out), L-general-474.
+    "library-archived": {
+      tab: "library",
+      open: () => {
+        libraryKind = "shelved";
+        renderLibraryFilters();
+        renderLibrary();
+        recordTabVisit("library", "library-archived");
+      },
+      el: "library-filter-menu",
+    },
     "notes-thread": {
       open: async () => {
         await revealEntryMenu();
