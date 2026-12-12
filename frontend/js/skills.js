@@ -504,6 +504,13 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+//: A note or a chat answer as a Word file (L-documents-183): the Documents writer and its library load on the first ask,
+//: never on boot. A property of `downloadBlob` (one name in the shared scope); callers `ensureModule("skills")` first.
+downloadBlob.asWord = async (title, markdown) => {
+  if (!(await ensureModule("library")) || !(await lazyScript("/js/documents-word.js"))) return toast("The Word writer could not be loaded.", true, { action: ["Try again", () => downloadBlob.asWord(title, markdown)] });
+  return docWordExport.save(title, markdown);
+};
+
 // Save a Blob under `filename`. Resolves once the file is somewhere the user
 // can find it, and says where when that isn't the browser's own downloads.
 async function saveFile(filename, blob) {

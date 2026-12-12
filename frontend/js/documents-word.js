@@ -347,17 +347,22 @@
     return new D.Math({ children: some(walk([...math.children])) });
   };
 
-  async function docWordExport() {
-    if (!currentDoc) return false;
+  //: Markdown to a .docx saved under `title`: the document's own export, and a note or a chat answer (L-documents-183).
+  async function docWordSave(title, text) {
     try {
       const D = await docWordLib("docx");
-      const blob = await docWordBlob(D, currentDoc.title, docCmView ? docStr(docCmView.state.doc) : currentDoc.content || "");
-      await saveFile(docExportName(currentDoc.title, "docx"), blob);
+      const blob = await docWordBlob(D, title, text);
+      await saveFile(docExportName(title, "docx"), blob);
       return true;
     } catch (error) {
       toast(voiceLine("failed", "write the Word file", error.message), true);
       return false;
     }
+  }
+
+  async function docWordExport() {
+    if (!currentDoc) return false;
+    return docWordSave(currentDoc.title, docCmView ? docStr(docCmView.state.doc) : currentDoc.content || "");
   }
 
   //: A text node's words, split where a suggestion opens or closes.
@@ -578,5 +583,7 @@
     return out;
   }
 
+  //: The text entry rides on the export (one name in the shared scope): a note and a chat answer save through it.
+  docWordExport.save = docWordSave;
   Object.assign(window, { docWordExport, docWordHasRevisions, docWordImport });
 })();
