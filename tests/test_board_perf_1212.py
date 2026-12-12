@@ -60,3 +60,50 @@ def test_the_client_sends_unchanged_objects_as_places():
     assert "places: []" in batch and "wbSaveManyBatch.sent?.get(item) === text" in batch
     assert "delete row.data" in batch
     assert "wbSaveMany.mark(res.objects)" in frontend_text("whiteboard-boards.js")
+
+
+def _node(script: str) -> dict:
+    import json
+    import shutil
+    import subprocess
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    got = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30)
+    assert got.returncode == 0, got.stderr
+    return json.loads(got.stdout)
+
+
+def test_select_all_reads_the_selection_once_per_change():
+    """L-general-493: Ctrl+A on 300 cards blocked 1,275 ms: four callers each rebuilt the
+    entries (a find and a layout read per item) and every element was a page-wide
+    `querySelector`. One selection change now reads each item's box once."""
+    from tests._app_js import frontend_text
+
+    js = frontend_text("whiteboard-arrange.js")
+    fn = js[js.index("function wbSelectionEntries() {") : js.index("//: Moves one item by (dx, dy)")]
+    out = _node(
+        """
+let calls = 0;
+const wbMultiSelection = new Set(["object:1", "object:2", "node:3"]);
+const WB_LIST_BY_KIND = { object: "objects", node: "nodes" };
+const wbState = { objects: [{ id: 1, x: 0 }, { id: 2, x: 5 }], nodes: [{ id: 3, x: 9 }] };
+function wbItemBBox(kind, item) { calls++; return { minX: item.x }; }
+""" + fn + """
+const lists = wbSelectionEntries.once(() => [wbSelectionEntries(), wbSelectionEntries(), wbSelectionEntries()]);
+const out = { inPass: calls, ids: lists.map((l) => l.map((e) => e.id)), cleared: wbSelectionEntries.pass };
+calls = 0; wbSelectionEntries(); wbSelectionEntries();
+out.outside = calls;
+process.stdout.write(JSON.stringify(out));
+"""
+    )
+    assert out["inPass"] == 3 and out["outside"] == 6, out
+    assert out["ids"] == [[1, 2, 3]] * 3 and out["cleared"] is None
+    bar = frontend_text("whiteboard-bar.js")
+    highlight = bar[bar.index("function wbApplySelectionHighlight() {") : bar.index("function selectWbItem(")]
+    assert "wbSelectionEntries.once(wbApplySelectionHighlight)" in highlight
+    assert "wbItemElement(kind, id)" in highlight and "WB_SELECTOR_BY_KIND[key" not in highlight
+    handles = frontend_text("whiteboard-handles.js")
+    box = handles[handles.index("function wbEntryBox(entry) {") : handles.index("function wbEntryOutlineBox(")]
+    assert "document.querySelector" not in box

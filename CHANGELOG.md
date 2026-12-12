@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Boards: select all works out the selection's boxes once per change instead of once per caller, so Ctrl+A on 300 cards takes about half as long (L-general-493).
 - Boards: moving a selection saves where each item sits without sending its contents again, so a 300-card nudge uploads 32 KB instead of 571 KB (L-general-492).
 - Boards: an open board's items arrive without their unset fields, so a 300-card board loads 54 KB instead of 578 KB (L-general-491).
 - MCP: an outside client asking for a private note is told there is no such note, not that it is private (L-general-458).

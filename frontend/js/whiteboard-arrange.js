@@ -4,16 +4,36 @@
   //: Resolves `wbMultiSelection` into {kind, id, item, bbox} entries, dropping
   //: anything stale (deleted since selected) or box-less (a link sketch).
   //: Shared by align/distribute/nudge: every one of them needs exactly this.
+  //: **Worked out once per selection change** (L-general-493: Ctrl+A on 300 cards
+  //: asked for these from four places, each a fresh find and a layout read per item,
+  //: 1,275 ms). Inside `wbSelectionEntries.once` the first answer is kept for the rest.
   function wbSelectionEntries() {
-    return [...wbMultiSelection]
-      .map((key) => {
-        const sep = key.indexOf(":");
-        const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
-        const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
-        return item ? { kind, id, item, bbox: wbItemBBox(kind, item) } : null;
-      })
-      .filter((e) => e && e.bbox);
+    const pass = wbSelectionEntries.pass;
+    if (pass?.entries) return [...pass.entries];
+    const lists = {};
+    const entries = [];
+    for (const key of wbMultiSelection) {
+      const sep = key.indexOf(":");
+      const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
+      const list = WB_LIST_BY_KIND[kind];
+      lists[list] ??= new Map((wbState[list] || []).map((i) => [i.id, i]));
+      const item = lists[list].get(id);
+      const bbox = item && wbItemBBox(kind, item);
+      if (bbox) entries.push({ kind, id, item, bbox });
+    }
+    if (pass) pass.entries = entries;
+    return pass ? [...entries] : entries;
   }
+  //: One selection change: nothing moves while `fn` runs, so its entries are read once.
+  wbSelectionEntries.once = (fn) => {
+    if (wbSelectionEntries.pass) return fn();
+    wbSelectionEntries.pass = {};
+    try {
+      return fn();
+    } finally {
+      wbSelectionEntries.pass = null;
+    }
+  };
 
   //: Moves one item by (dx, dy): a sketch by transforming its path, anything
   //: else by its own x/y, and returns the "move" undo entry for it. It does not
