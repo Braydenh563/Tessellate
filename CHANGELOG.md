@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Chat: a quiz or flashcard deck made from the notes is no longer a source for "what do I know" or a day's recap; named by its title it still comes in (L-chat-477).
 - Search: "how much is my rent" no longer brings a note in on the word "much", nor "how many times did I run" a note on "three times"; the quantifier is dropped from the word matches after the search (L-chat-496).
 - Composer dates: a day and month with no year is the one nearest the day its note was written (only a birthday, an anniversary or a yearly day rolls on from today), and "what is due on 14 November" asked in December lists this 14 November's items; "what exams are coming up" no longer says 24 November 2027 for last month's timetable (L-chat-472).
 - Chat: the wait before an answer no longer grows with history; an earlier turn is read once per question and only its head (ten 19k-character turns took 2.8 s, now 0.05 s) (L-chat-514).
