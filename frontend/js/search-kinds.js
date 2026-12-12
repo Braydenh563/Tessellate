@@ -41,5 +41,40 @@
       });
     }
   }
-  finderState.kinds = { thumb, kindWord, openChat };
+  //: A saved snippet opens on the snippet (L-general-184): its name, language and code in a dialog, read from the
+  //: snippets list by id, not only the Library tab. A snippet binned since falls back to the Library.
+  async function openSnippet(hit) {
+    let item = null;
+    try {
+      item = (await apiJson("/code-snippets?limit=2000", { silent: true })).items.find((row) => row.id === hit.id);
+    } catch { /* the Library is the fallback */ }
+    if (!item) return switchTab("library");
+    await ensureModule("libraryList");
+    return showDetailDialog(`${item.name} (${item.payload?.language || "txt"})`, item.payload?.code || "");
+  }
+
+  //: A saved search runs in Find anything again; a saved filter narrows the Notes list, as its chip there does (L-general-183).
+  function openView(hit) {
+    if (hit.source === "saved_finds") return openFinder(hit.snippet, { kind: "" });
+    switchTab("notes");
+    showNotesSection("browse");
+    $("note-search").value = hit.snippet;
+    noteSearch = hit.snippet;
+    renderEntries();
+    return refreshNoteSearchWhy();
+  }
+
+  //: The empty-results offer to drop the kind chip and search every kind (moved from search.js, the line bar).
+  function kindOffer() {
+    if (!finderKind) return null;
+    return {
+      label: "ph:funnel-simple Search every kind",
+      run: () => {
+        finderKind = "";
+        finderSearch();
+      },
+    };
+  }
+
+  finderState.kinds = { thumb, kindWord, openChat, openSnippet, openView, kindOffer };
 })();
