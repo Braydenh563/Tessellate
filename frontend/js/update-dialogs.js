@@ -80,12 +80,13 @@ function untilNoDialogOpen() {
   const open = () => document.querySelector("dialog[open], .modal-overlay:not(.hidden)");
   if (!open()) return Promise.resolve();
   return new Promise((done) => {
-    const watch = new MutationObserver(() => {
+    //: The body's one watch (status-bar.js `bodyNodesAdded.watch`), left when the last dialog closes.
+    const watch = () => {
       if (open()) return;
-      watch.disconnect();
+      bodyNodesAdded.watch.splice(bodyNodesAdded.watch.indexOf(watch), 1);
       done();
-    });
-    watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open", "class"] });
+    };
+    bodyNodesAdded.watch.push(watch);
   });
 }
 
