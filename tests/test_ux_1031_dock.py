@@ -9,6 +9,7 @@ the one history, so Back names the view before it."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,7 +20,7 @@ def _js(name: str) -> str:
 
 def test_every_dock_folds_by_width_and_never_by_count():
     """INBOX 1520 (the owner, N27): items fold into the ⋯ only when the row runs out of room."""
-    text = _js("phone-shell.js")
+    text = frontend_text("phone-shell.js")
     assert "DOCK_FOLD_PAST" not in text and "dockItemCount" not in text and "DOCK_KEEPS_ABOVE" not in text
     fit = text.split("function fitDock(dock)", 1)[1].split("\n}\n", 1)[0]
     # Everything shown first, so the answer depends on the width alone; then the arrange zone, then the actions.
@@ -29,7 +30,9 @@ def test_every_dock_folds_by_width_and_never_by_count():
     unfold = fit.index("foldDockArrange(dock, false)")
     assert unfold < fit.index("dockTight(dock)", unfold) < fit.index("foldDockArrange(dock, true)")
     assert '!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)' in fit
-    assert "if (dockTight(dock)) foldDockActions(dock, true)" in fit
+    #: L-ui-modernisation-400: the same two steps, now also recording how far it folded (`level`).
+    arrange = fit.index("foldDockArrange(dock, true)")
+    assert arrange < fit.index("dockFits.note(dock, width, 1, dockTight(dock))", arrange) < fit.index("foldDockActions(dock, true)")
     assert "new ResizeObserver" in text and "contentRect.width" in text
 
 
@@ -37,7 +40,7 @@ def test_a_dock_in_a_template_surface_is_watched_once_it_is_built():
     """C20 (W34): Notes is a `<template data-surface>` built on its first open (X15), so its dock was not
     in the page when `initDockFolding` looked: nothing watched it and, with the connections rail open, it
     wrapped to two rows (82 px against 46) at 1366 to 1500. Each surface's docks are watched as it is built."""
-    text = _js("phone-shell.js")
+    text = frontend_text("phone-shell.js")
     init = text.split("function initDockFolding()", 1)[1].split("\n}\n", 1)[0]
     assert "watchDocks" in init and "onSurface(" in init and "SURFACES" in init
     assert "WeakSet" in init, "a dock is observed once, however many surfaces build around it"
@@ -50,7 +53,18 @@ def test_a_batch_act_hands_focus_back_to_select():
 
 
 def test_a_note_opened_from_the_list_is_a_step_of_the_one_history():
-    text = _js("capture-ask.js")
+    text = _js("capture-ask-more.js")
     assert 'recordTabVisit("notes", `note:${id}`' in text
-    nav = _js("navigation.js")
+    nav = frontend_text("navigation.js")
     assert "title: prev ? `Back to ${entryLabel(prev)}`" in nav
+
+
+def test_a_dock_that_is_not_shown_is_not_measured():
+    """L-general-165: a hidden dock reported width 0 and `fitDock` read `offsetParent` on it, a
+    layout read per hidden dock per tab switch (4 to 12 fits a press, 7 of 12 on a hidden dock)."""
+    init = frontend_text("phone-dock-folding.js").split("function initDockFolding()", 1)[1]
+    #: L-ui-modernisation-396 moved the check into the dock's resize-phase `read`, still ahead of
+    #: the `offsetParent` read and of `fitDock`: a dock reporting 0 with no width is not moved.
+    read = init.split("write: (width) => width && fitDockNarrower(owner, width)", 1)[0]
+    assert "if (contentRect.width || owner.clientWidth) moved = true;" in read
+    assert read.index("owner.clientWidth) moved") < read.index("moved && !!owner.offsetParent")

@@ -457,9 +457,9 @@
   }
 
   function buildStage() {
-    const paper = h("canvas", { class: "sp-layer sp-paper", width: W, height: H, "data-sp": "paper-canvas" });
-    const ink = h("canvas", { class: "sp-layer sp-ink", width: W, height: H, "data-sp": "ink-canvas", "aria-label": "Drawing area", role: "img" });
-    const preview = h("canvas", { class: "sp-layer sp-preview", width: W, height: H, "data-sp": "preview" });
+    const paper = h("canvas", { class: "sp-layer sp-paper", width: W, height: H, "data-sp": "paper-canvas", "aria-hidden": "true" });
+    const ink = h("canvas", { class: "sp-layer sp-ink", width: W, height: H, "data-sp": "ink-canvas", "aria-label": "Drawing area, the page you sketch on", role: "img" });
+    const preview = h("canvas", { class: "sp-layer sp-preview", width: W, height: H, "data-sp": "preview", "aria-hidden": "true" });
     const ring = h("div", { class: "sp-ring hidden", "data-sp": "ring", "aria-hidden": "true" });
     const stage = h("div", { class: "sp-stage", "data-sp": "stage" }, paper, ink, preview, ring);
     for (const [type, fn] of [["pointerdown", onDown], ["pointermove", onMove], ["pointerup", onUp], ["pointercancel", onCancelPointer], ["pointerleave", onLeave], ["dblclick", onDouble]]) {
@@ -898,7 +898,50 @@
     ring.classList.remove("hidden");
     ring.style.width = `${d}px`;
     ring.style.height = `${d}px`;
+    tintRing(ring);
     ring.style.transform = `translate(${p.x * S.zoom - d / 2}px, ${p.y * S.zoom - d / 2}px)`;
+  }
+
+  //: The ring takes the ink's colour (the eraser keeps the theme's own ink: it
+  //: lays down none). A halo in whichever of the theme's two tokens (`--ink`,
+  //: `--modal-bg-opaque`) stands further from the paper keeps it seen when the
+  //: ink is close to the paper. Redone only when colour, paper, tool or theme moves.
+  function tintRing(ring) {
+    const root = document.documentElement;
+    const erase = S.tool === "eraser";
+    const key = [erase ? "" : S.ink, S.paper, root.getAttribute("data-theme"), root.className].join("|");
+    if (ring.dataset.tint === key) return;
+    ring.dataset.tint = key;
+    const paper = spLuma(S.paper);
+    //: A token can be a relative colour (a "from" colour), so it is read back
+    //: resolved, as the ring's own `color`, never parsed from its declared text.
+    const gap = (token) => {
+      ring.style.color = `var(${token})`;
+      const luma = spLuma(getComputedStyle(ring).color);
+      ring.style.color = "";
+      return Math.abs(luma - paper);
+    };
+    //: Inline, over sketch-pad.css's `.sp-ring` border and halo, which stay the eraser's (an open ring) and the default; a brush shows filled as it will paint (L-general-442).
+    ring.style.borderColor = erase ? "" : S.ink;
+    ring.style.background = erase ? "" : S.tool === "highlighter" ? `color-mix(in srgb, ${S.ink} 45%, transparent)` : S.ink;
+    ring.style.boxShadow = `0 0 0 1px var(${gap("--ink") >= gap("--modal-bg-opaque") ? "--ink" : "--modal-bg-opaque"})`;
+  }
+
+  //: Relative luminance of a `#rrggbb` or `rgb(...)` string, 0 to 1.
+  function spLuma(colour) {
+    const text = String(colour).trim();
+    //: Computed colours come back as `rgb(...)` or `color(srgb r g b)` (0 to 1).
+    const nums = (text.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number);
+    const rgb = text.startsWith("#") ? spRgb(text) : text.startsWith("color(") ? nums.map((v) => v * 255) : nums;
+    const [r, g, b] = rgb.map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  //: The brush's outline as [x, y] points from the host's `getStroke` (perfect-freehand, handed in so the pad stays
+  //: self-contained); [] without one. A pen's pressure is kept, a mouse's simulated from speed (L-whiteboard-107).
+  function spBrushRing(getStroke, points, size, pen, last = false) {
+    if (!getStroke || !points.length) return [];
+    return getStroke(points, { size: size * 1.4, thinning: 0.5, smoothing: 0.55, streamline: 0.4, simulatePressure: !pen, last });
   }
 
   function brushWidth(e) {
@@ -923,6 +966,12 @@
     S.drag = { kind: "stroke", x0: p.x, y0: p.y, points: [p], last: p, mid: p, cancelled: false };
     const ctx = strokeCtx();
     styleStroke(ctx, e);
+    if (inkBrush()) {
+      Object.assign(S.drag, { ink: [[p.x, p.y, penPressure(e)]], pen: e && e.pointerType === "pen" });
+      paintInk(ctx, S.drag);
+      showPreviewAlpha();
+      return;
+    }
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
     ctx.lineTo(p.x + 0.01, p.y);
@@ -954,6 +1003,21 @@
     S.el.preview.style.opacity = S.tool === "highlighter" ? String(S.host.highlighter.alpha) : "1";
   }
 
+  const inkBrush = () => S.tool === "brush" && typeof S.host.getStroke === "function";
+  const penPressure = (e) => (e && e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5);
+
+  //: The whole stroke again as one filled outline: the preview layer is cleared first, so no segment is drawn twice.
+  function paintInk(ctx, d) {
+    const ring = spBrushRing(S.host.getStroke, d.ink, S.size, d.pen);
+    ctx.clearRect(0, 0, W, H);
+    if (!ring.length) return;
+    ctx.fillStyle = S.ink;
+    ctx.beginPath();
+    ring.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fill();
+  }
+
   function moveStroke(p, e) {
     const d = S.drag;
     d.points.push(p);
@@ -963,6 +1027,12 @@
       return;
     }
     styleStroke(ctx, e);
+    if (d.ink) {
+      d.ink.push([p.x, p.y, penPressure(e)]);
+      d.last = p;
+      paintInk(ctx, d);
+      return;
+    }
     ctx.beginPath();
     if (S.tool === "brush") {
       const mid = { x: (d.last.x + p.x) / 2, y: (d.last.y + p.y) / 2 };
@@ -1788,9 +1858,11 @@
     S.rect = null;
     if (S.open && S.fitted) fit();
   }) : null;
-  window.addEventListener("resize", () => {
-    S.rect = null;
-    if (!viewportWatch && S.open && S.fitted) fit();
+  onViewportResize({ // the one resize phase (prefs.js)
+    write: () => {
+      S.rect = null;
+      if (!viewportWatch && S.open && S.fitted) fit();
+    },
   });
 
   window.SketchPad = {
@@ -1800,7 +1872,7 @@
     isOpen: () => S.open,
     isDirty: () => S.dirty,
     //: For tests and sweeps: the pure helpers and the live state.
-    _geometry: { spBox, spSnap45, spLineEnds, spArrow, spFloodMask },
+    _geometry: { spBrushRing, spBox, spSnap45, spLineEnds, spArrow, spFloodMask },
     _state: S,
   };
 })();

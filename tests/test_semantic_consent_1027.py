@@ -205,7 +205,7 @@ def test_the_offer_says_size_and_source_in_one_line_and_asks_before_anything():
 
 
 def test_the_status_poll_reaches_the_offer():
-    assert "status.semantic_offer" in _text("frontend/js/status.js")
+    assert "status.semantic_offer" in _text("frontend/js/status.js", "frontend/js/status-settings.js")
 
 
 def test_settings_row_says_downloads_are_ask_first():
@@ -218,7 +218,7 @@ def test_settings_row_says_downloads_are_ask_first():
 def test_the_guide_and_privacy_say_it_asks_first():
     from tessellate.ai import help_chat, help_topics_more
 
-    guide = _text("src/tessellate/ai/help_chat.py", "src/tessellate/ai/help_topics_core.py", "src/tessellate/ai/help_topics_core_tail.py", "src/tessellate/ai/help_topics_more.py", "src/tessellate/ai/help_topics_more_mid.py")
+    guide = _text("src/tessellate/ai/help_chat.py", "src/tessellate/ai/help_topics_core.py", "src/tessellate/ai/help_topics_core_mid.py", "src/tessellate/ai/help_topics_core_tail.py", "src/tessellate/ai/help_topics_more.py", "src/tessellate/ai/help_topics_more_mid.py", "src/tessellate/ai/help_topics_more_front.py", "src/tessellate/ai/help_topics_more_canvas.py")
     assert "Download search by meaning" in guide
     privacy = _text("docs/PRIVACY.md")
     assert "asks first" in privacy.lower() or "after a yes" in privacy.lower()

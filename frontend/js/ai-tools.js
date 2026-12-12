@@ -69,18 +69,8 @@ function fillModelSelect(select, names, extraFirst, savedValue) {
   select.dataset.sig = signature;
   const previous = select.value; // preserve a live selection across a rebuild
   select.replaceChildren();
-  for (const extra of extras) {
-    const option = document.createElement("option");
-    option.value = extra.value;
-    option.textContent = extra.label;
-    select.appendChild(option);
-  }
-  for (const name of names) {
-    const option = document.createElement("option");
-    option.value = name;
-    option.textContent = name;
-    select.appendChild(option);
-  }
+  for (const extra of extras) select.append(new Option(extra.label, extra.value));
+  for (const name of names) select.append(new Option(name, name));
   // Prefer the value already showing; else the saved preference.
   const values = [...select.options].map((o) => o.value);
   const match =
@@ -88,48 +78,6 @@ function fillModelSelect(select, names, extraFirst, savedValue) {
     values.find((v) => v === savedValue) ||
     values.find((v) => v.split(":")[0] === savedValue);
   if (match !== undefined) select.value = match;
-}
-
-function renderChatModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  fillModelSelect($("chat-model-select"), names, null, status.chat_model);
-  //: The name beside the model, which is INBOX 225's decision for this
-  //: screen: the app speaks as Atlas everywhere else, and "Active: qwen2.5:7b"
-  //: was the one place it went back to naming the machinery. Both halves are
-  //: here on purpose, "which model" is the question this line exists to
-  //: answer and the name alone would not answer it.
-  //: Never chosen (a fresh install's default) is not "was running" (the
-  //: owner, 2026-10-07); a start-up choice says why, once more, here.
-  $("chat-model-note").textContent =
-    status.chat_model_installed === false
-      ? status.chat_model_chosen === false
-        ? "No chat model is chosen yet. Pick one you have, or download one below."
-        : `${aiNameNow()} was running “${status.chat_model}”, which is not installed any more. Pick another or download it below.`
-      : `${aiNameNow()} answers with ${status.chat_model}${status.chat_model_chosen_why ? ` (chosen at start: ${status.chat_model_chosen_why})` : ""}.`;
-  const note = $("chat-model-note").textContent.slice(0, -1);
-  //: B65: "Use this model" needs a model to pick; "Stop the model" needs
-  //: something to stop. Both were enabled with no model at all.
-  $("chat-model-apply").disabled = !names.length;
-  //: With one model and it already the one in use, the button has nothing to do.
-  $("chat-model-apply").classList.toggle("hidden", names.length === 1 && names[0] === status.chat_model);
-  const stop = $("chat-model-stop");
-  const noModel = status.chat_model_installed === false;
-  stop.disabled = noModel; // the rest waits for /activity, so a poll does not flicker it
-  stop.title = noModel ? "No model is running" : "Stop any answer and unload the model from memory";
-  //: Whether it is in memory now, beside its Stop (rule 5). Stop is live only
-  //: while the model is in memory or an answer can still be stopped.
-  apiJson("/activity", { silent: true })
-    .then((body) => {
-      const loaded = body && body.model ? body.model.loaded : null;
-      const answering = ((body && body.jobs) || []).some((job) => job.stoppable);
-      stop.disabled = noModel || !(loaded === true || answering);
-      if (stop.disabled && !noModel) stop.title = "The model is not loaded, and no answer is running";
-      if (loaded === null || noModel) return;
-      $("chat-model-note").textContent = `${note}${loaded ? ", which is ready now." : ", which loads when you ask."}`;
-    })
-    .catch(() => {
-      stop.disabled = noModel;
-    });
 }
 
 // Nielsen #6, recognition over recall: which model answers was previously
@@ -213,9 +161,11 @@ function renderChatActiveModelBadge() {
 //: `position: fixed` (see the stylesheet's own note on why `absolute` put it
 //: off the bottom of the screen), so nothing positions it but this.
 function placeChatModelPanel() {
-  const panel = $("chat-model-panel");
+  //: Not `$`: this runs on every scroll, and asking for an id of the unbuilt Chat tab built it (L675, L-world-class-360).
+  const panel = document.getElementById("chat-model-panel");
+  if (!panel || panel.classList.contains("hidden")) return;
   const badge = $("chat-active-model");
-  if (!panel || !badge || panel.classList.contains("hidden")) return;
+  if (!badge) return;
   const margin = 8;
   panel.style.left = "0px";
   panel.style.top = "0px";
@@ -241,7 +191,7 @@ function placeChatModelPanel() {
 //: The panel fills in asynchronously (`GET /models/spec`), and it grows when
 //: it does: so it is placed again once the content lands, and on any resize
 //: or scroll that moves the badge out from under it.
-window.addEventListener("resize", placeChatModelPanel);
+onViewportResize({ write: placeChatModelPanel });
 window.addEventListener("scroll", placeChatModelPanel, true);
 
 onSurface("chat", () => $("chat-active-model")?.addEventListener("click", () => {
@@ -257,53 +207,7 @@ onSurface("chat", () => $("chat-active-model")?.addEventListener("click", () => 
   openChatModelPanel();
 }));
 
-function renderUtilityModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  fillModelSelect(
-    $("utility-model-select"),
-    names,
-    { value: "", label: "Same as chat model" },
-    status.utility_model || ""
-  );
-  //: INBOX 277. The select shows what is stored; this line says what runs.
-  //: The two differ exactly when smart model routing is off, and the server
-  //: decides which (`ModelManager.utility_resolution`), so this only words
-  //: the reason it was given rather than repeating the rule.
-  const note = $("utility-model-note");
-  if (!note) return;
-  const resolved = status.utility_model_resolved || status.chat_model || "";
-  const reasons = {
-    routing_off: `Background jobs run on ${resolved}, the chat model, because smart model routing is off.`,
-    unset: `Background jobs run on ${resolved}, the chat model, until you choose another.`,
-    chosen: `Background jobs run on ${resolved}.`,
-  };
-  note.textContent = resolved ? reasons[status.utility_model_reason] || `Background jobs run on ${resolved}.` : "";
-}
 
-function renderVisionModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  fillModelSelect(
-    $("vision-model-select"),
-    names,
-    // The one model preference in this app that does NOT default to "same
-    // as chat model" (model_manager.py's vision_model() explains why: a
-    // chat model silently can't see images more often than it can).
-    { value: "", label: "Auto-detect" },
-    status.vision_model || ""
-  );
-  // Auto-detect is a choice with no fixed answer, say what it resolved to
-  // right now, the same reason chat-model-note exists, rather than leaving
-  // "Auto-detect" to mean nothing concrete in the UI.
-  const note = $("vision-model-note");
-  if (status.vision_model) {
-    note.textContent = `Active: ${status.vision_model}`;
-  } else if (status.vision_model_resolved) {
-    note.textContent = `Auto-detect, currently ${status.vision_model_resolved}`;
-  } else {
-    note.textContent =
-      "Auto-detect: no installed model reports it can see images yet.";
-  }
-}
 
 // --- a model per feature -----------------------------------------------------
 //
@@ -336,18 +240,6 @@ function featureModelRow(key) {
   return featureModelRows.find((row) => row.key === key) || null;
 }
 
-//: What a row says about itself under its name. This is the fact the control
-//: beside it cannot carry: a select showing "llama3.2" looks the same whether
-//: that name was chosen for this feature, arrived from the chat model, or is
-//: this feature explicitly following the *other* role on purpose.
-function featureModelState(row) {
-  if (row.override_kind === "chat") return `Same as chat model (currently ${row.model})`;
-  if (row.override_kind === "utility") return `Same as utility model (currently ${row.model})`;
-  return row.overridden
-    ? `Its own model: ${row.model}`
-    : `Inherited: ${row.inherits}`;
-}
-
 //: The toast names what was actually chosen, never the raw sentinel: "now
 //: uses __follow_chat_model__" would mean nothing to anyone reading it.
 function featureModelChoiceLabel(name) {
@@ -356,8 +248,11 @@ function featureModelChoiceLabel(name) {
   return name;
 }
 
-async function applyFeatureModel(key, name) {
+//: A pick is a step (L-ui-modernisation-320): Undo sets the row's choice
+//: before (a model, a follow sentinel, or "" for the default), Redo this one.
+async function applyFeatureModel(key, name, step = true) {
   const row = featureModelRow(key);
+  const before = !row || !row.override_kind ? "" : row.override_kind === "model" ? row.override_value : featureModelFollow[row.override_kind];
   //: Drawn again whatever the answer: a refused change leaves its select on
   //: the choice, and the rows are only rebuilt when something moved.
   $("feature-models-list").dataset.sig = "";
@@ -367,14 +262,12 @@ async function applyFeatureModel(key, name) {
       body: JSON.stringify({ feature: key, name }),
     });
     const label = row ? row.label : "This feature";
-    toast(
-      name
-        ? `${label} now uses ${featureModelChoiceLabel(name)}.`
-        : `${label} is back on its default model.`
-    );
+    const line = name ? `${label} now uses ${featureModelChoiceLabel(name)}.` : `${label} is back on its default model.`;
+    if (step && row && before !== name) offerUndo("Changed a feature's model", line, () => applyFeatureModel(key, before, false), () => applyFeatureModel(key, name, false));
+    else toast(line);
     refreshModelStatus();
   } catch (error) {
-    toast(error.message || "Couldn't set that model.", true);
+    toast(error.message || voiceLine("failed", "set that model"), true);
     refreshModelStatus();
   }
 }
@@ -428,6 +321,7 @@ const FEATURE_MODEL_SELECTS = [
 ];
 
 function syncFeatureModelSelects() {
+  syncFeatureModelSelects.pills?.();
   for (const [id, key] of FEATURE_MODEL_SELECTS) {
     const select = document.getElementById(id);
     if (!select) continue;
@@ -487,6 +381,10 @@ function syncFeatureModelSelects() {
   }
 }
 
+//: The dock pills (the owner, 2026-11-12: "Yes, a dock pill") are painted and wired by feature-model-sheet.js,
+//: fetched when either surface is built (the pills live in those lazy surfaces).
+for (const surface of ["notes", "documents"]) onSurface(surface, () => ensureModule("featureModelSheet"));
+
 function wireFeatureModelSelects() {
   for (const [id, key] of FEATURE_MODEL_SELECTS) {
     const select = document.getElementById(id);
@@ -500,115 +398,10 @@ function wireFeatureModelSelects() {
   }
 }
 
-// Separate from the vision picker above because the jobs are separate, see
-// ModelManager.ocr_model. "Automatic" here means something more specific than
-// the vision picker's "Auto-detect": it prefers an installed document reader
-// over a general vision model, because both report the same `vision`
-// capability and only one of them is built to transcribe a page.
-function renderOcrModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  fillModelSelect(
-    $("ocr-model-select"),
-    names,
-    { value: "", label: "Automatic" },
-    status.ocr_model || ""
-  );
-  const note = $("ocr-model-note");
-  if (status.ocr_model) {
-    note.textContent = `Active: ${status.ocr_model}`;
-  } else if (status.ocr_model_resolved) {
-    note.textContent = `Automatic, currently ${status.ocr_model_resolved}`;
-  } else {
-    note.textContent =
-      "Automatic: nothing installed can read text off a page yet.";
-  }
-}
 
-function renderAutonomousModelPicker(status) {
-  const names = status.installed_models.map((m) => m.name);
-  //: The default names the model it falls back to, in the per-feature
-  //: pickers' own words (INBOX 430, line 550; 444 decision 10, op4-1005): this
-  //: is the pass's own override, not a second copy of Models' utility model,
-  //: and naming the one in use shows the difference.
-  const fallback = status.utility_model || status.chat_model;
-  fillModelSelect(
-    $("pref-autonomous-model"),
-    names,
-    { value: "", label: fallback ? `Same as utility model (currently ${fallback})` : "Same as utility model" },
-    (window.prefsCache && window.prefsCache.autonomous_tasks_model) || ""
-  );
-}
 
 //: `renderEmbeddingPicker` lives in settings-models.js (lazy `settingsUi`),
 //: like the model cards: only an open Settings draws it.
-
-// The button lives in index.html (see `#reindex-box`) rather than being built
-// here: `test_frontend_ids.py` refuses an id this file looks up that the
-// markup never declares, and it is right to, a control that exists only in
-// JS is one nobody can find by reading the page.
-function wireReindexButton() {
-  const button = $("reindex-start");
-  if (!button || button.dataset.wired === "1") return;
-  button.dataset.wired = "1";
-  setLabel(button, "ph:arrows-clockwise Rebuild search index");
-  button.addEventListener("click", async () => {
-    button.disabled = true;
-    try {
-      await apiJson("/models/reindex", { method: "POST" });
-      toast("Rebuilding the search index…");
-      refreshModelStatus?.();
-    } catch (error) {
-      // A 409 is not a failure to report as one: it means the thing the user
-      // asked for is already happening.
-      toast(error.message, !/already running/i.test(error.message || ""));
-    } finally {
-      button.disabled = false;
-    }
-  });
-}
-
-function renderReindex(status) {
-  const box = $("reindex-box");
-  const job = status.reindex;
-  const running = job && job.status === "running";
-  wireReindexButton();
-  // The box is no longer only a progress readout, so it stays visible, the
-  // heading and the progress bar are what come and go with the job.
-  box.classList.remove("hidden");
-  const heading = box.querySelector("h3");
-  if (heading) heading.textContent = running ? "Re-indexing your notes…" : "Search index";
-  $("reindex-progress").classList.toggle("hidden", !running);
-  $("reindex-label").classList.toggle("hidden", !running);
-  $("reindex-start").classList.toggle("hidden", running);
-  if (running) {
-    $("reindex-progress").value = job.done;
-    $("reindex-progress").max = Math.max(job.total, 1);
-    $("reindex-label").textContent = `${job.done} of ${nounCount(job.total, "note")} re-indexed`;
-  }
-  //: **Say when it is actually worth doing.** Asked for: "suggest rebuilding
-  //: the search index upon large changes". The backend counts notes that
-  //: arrived or vanished in bulk (`mark_index_stale`); this is the only place
-  //: that counter is ever shown, and it says nothing at all until the count
-  //: crosses the threshold the same module sets, a permanent nudge is
-  //: furniture, and a nudge after every third note is noise.
-  const stale = Number(status.index_stale_notes || 0);
-  const threshold = Number(status.index_stale_suggest_at || 20);
-  const staleLine = $("reindex-stale");
-  if (staleLine) {
-    const worth = !running && stale >= threshold;
-    staleLine.classList.toggle("hidden", !worth);
-    if (worth) {
-      //: Through `setLabel`, because `.notice` carries its icon as a child
-      //: element (the recipe, 08-consistency.css) and `textContent` would wipe
-      //: it and print the token.
-      setLabel(
-        staleLine,
-        `ph:warning ${stale} notes have been added or removed in bulk since the ` +
-          "last rebuild, semantic search may be missing them."
-      );
-    }
-  }
-}
 
 //: The installed models are model cards too, drawn by `renderInstalledModels`
 //: in settings-models.js (lazy, INBOX 444 decision 10, op4-1005).
@@ -709,6 +502,7 @@ const MIRRORED_UI_EXTRAS = [
   "activeTab",
   "graph-layout",
   "graph-colour",
+  "graph-view-names",
   "graph-size",
   "graph-options-open",
   "graph-trace-open",
@@ -749,7 +543,7 @@ let uiStateSaveTimer = null;
 //: yet, which is both a wasted PUT (A2) and, on a browser that had lost
 //: `localStorage`, the one write that could make the loss permanent.
 //:
-//: Dropped rather than deferred, the same as the `authToken()` guard below and
+//: Dropped rather than put off, the same as the `authToken()` guard below and
 //: for the same reason: `watchMirroredUiKeys` sees every later write, so the
 //: next real change saves, and nothing here is the only copy of anything.
 let uiStateSeeded = false;
@@ -792,37 +586,47 @@ function uiStateFingerprint(state) {
 // Write the mirrored keys to the server, coalesced. Debounced because the
 // appearance panel fires a change per slider tick, and a preferences write per
 // tick would be a write per pixel of a corner-radius drag.
+//: The backup copy is held for 15 s and written once, or at once when the page is hidden: a walk of the
+//: tabs wrote it 14 times in 60 s, each a round trip and a database write (L-general-164).
 function saveUiState() {
   clearTimeout(uiStateSaveTimer);
-  uiStateSaveTimer = setTimeout(() => {
-    // Not before the unlock. The tab restore writes `activeTab` at module
-    // level, which schedules a save that would land while the lock screen is
-    // still up: a guaranteed 401 on every cold load, visible in the browser's
-    // network log and in the server's, where it reads as an auth failure worth
-    // investigating. §35E-bis found exactly this in the reminder poll; the
-    // guard is the same one, for the same reason.
-    if (!authToken()) return;
-    if (!uiStateSeeded) return;
-    const state = uiStatePayload();
-    const sending = JSON.stringify(state);
-    //: Nothing has changed since the server and this browser last agreed, so
-    //: there is nothing to back up. Local still wins when they differ: this
-    //: only skips the write, it never skips a difference.
-    if (sending === uiStateOnServer) return;
-    // Silent and best-effort. This is a backup of something that already
-    // worked locally; a toast about it would be noise about a copy.
-    apiJson("/preferences", {
-      method: "PUT",
-      body: JSON.stringify({ ui_state: state }),
-      silent: true,
-    })
-      .then(() => {
-        uiStateOnServer = sending;
-        uiStateRememberSynced(state);
-      })
-      .catch(() => {});
-  }, 800);
+  uiStateSaveTimer = setTimeout(flushUiState, 15000);
 }
+function flushUiState() {
+  uiStateSaveTimer = null;
+  // Not before the unlock. The tab restore writes `activeTab` at module
+  // level, which schedules a save that would land while the lock screen is
+  // still up: a guaranteed 401 on every cold load, visible in the browser's
+  // network log and in the server's, where it reads as an auth failure worth
+  // investigating. §35E-bis found exactly this in the reminder poll; the
+  // guard is the same one, for the same reason.
+  if (!authToken()) return;
+  if (!uiStateSeeded) return;
+  const state = uiStatePayload();
+  const sending = JSON.stringify(state);
+  //: Nothing has changed since the server and this browser last agreed, so
+  //: there is nothing to back up. Local still wins when they differ: this
+  //: only skips the write, it never skips a difference.
+  if (sending === uiStateOnServer) return;
+  // Silent and best-effort. This is a backup of something that already
+  // worked locally; a toast about it would be noise about a copy.
+  apiJson("/preferences", {
+    method: "PUT",
+    body: JSON.stringify({ ui_state: state }),
+    silent: true,
+  })
+    .then(() => {
+      uiStateOnServer = sending;
+      uiStateRememberSynced(state);
+    })
+    .catch(() => {});
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && uiStateSaveTimer) {
+    clearTimeout(uiStateSaveTimer);
+    flushUiState();
+  }
+});
 
 // Mirror every write to a watched key, from one place.
 //
@@ -1008,3 +812,7 @@ function applyPalette(id, remember = true) {
   // (`artHolder` is null), so the call returns at once anyway.
   refreshArtForTheme();
 }
+
+//: Last in the file: onSurface runs its hook at once when the surface is built, and the hook reads this file's own
+//: consts (FEATURE_MODEL_SELECTS, LOOK_KEYS); above their declarations that threw before initialisation (phoneshare).
+onSurface("chat", () => { renderChatActiveModelBadge(); syncFeatureModelSelects(); wireFeatureModelSelects(); });

@@ -5,10 +5,9 @@ from __future__ import annotations
 
 import json
 import subprocess
-from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 
-GRAPH = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+GRAPH = canvas_text()
 
 
 def _rim(node, toward, k=1):
@@ -31,5 +30,5 @@ def test_a_line_shorter_than_the_dot_keeps_the_centre():
 def test_the_hover_painter_uses_the_rim_at_both_ends():
     start = GRAPH.index("function gcDrawEdgeHover(")
     body = GRAPH[start : GRAPH.index("\n}\n", start)]
-    assert "gcDrawEdgeHover.rim(a, bow || b, k)" in body and "gcDrawEdgeHover.rim(b, bow || a, k)" in body
+    assert "gcDrawEdgeHover.rim(a, bow || b, k, s.dotScale)" in body and "gcDrawEdgeHover.rim(b, bow || a, k, s.dotScale)" in body
     assert "ctx.moveTo(a.x, a.y)" not in body

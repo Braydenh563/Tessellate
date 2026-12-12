@@ -189,3 +189,27 @@ def test_a_wiki_link_is_outgoing_on_the_note_that_writes_it(client, target_text,
 
     back = client.get(f"/entries/{target['id']}/connections").json()
     assert [row["id"] for row in back["incoming"]] == [source["id"]]
+
+
+def test_each_direction_is_cut_at_the_limit_and_total_says_the_whole(client):
+    hub = client.post("/entries", json={"content": "Hub note"}).json()
+    for i in range(5):
+        n = client.post("/entries", json={"content": f"Spoke {i}"}).json()
+        client.post(f"/entries/{n['id']}/links", json={"target_id": hub["id"]})
+    out = client.get(f"/entries/{hub['id']}/connections?limit=2").json()
+    assert len(out["incoming"]) == 2 and out["more"] == {"outgoing": 0, "incoming": 3}
+    assert out["total"] == 5
+
+
+def test_remarks_are_kept_until_a_write_lands(client, monkeypatch):
+    from tessellate.api import remarks_proactive
+
+    calls = []
+    real = remarks_proactive.build
+    monkeypatch.setattr(remarks_proactive, "build", lambda *a: calls.append(1) or real(*a))
+    client.get("/insights/remarks")
+    client.get("/insights/remarks")
+    assert len(calls) == 1
+    client.post("/entries", json={"content": "A new note"})
+    client.get("/insights/remarks")
+    assert len(calls) == 2

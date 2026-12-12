@@ -113,7 +113,8 @@
     if (card.judged_by) head.append(chip("from the model", "item-label"));
     const text = document.createElement("p");
     text.className = "doc-margin-card-text";
-    text.textContent = card.text;
+    //: A note's own heading marks ("# Title") are markdown, not words to read (L-ui-modernisation-343).
+    text.textContent = String(card.text || "").replace(/^\s{0,3}#{1,6}\s+/gm, "");
     const reason = document.createElement("p");
     reason.className = "doc-margin-card-reason";
     reason.textContent = card.reason || "";
@@ -136,7 +137,7 @@
           reminderMadeUndo(made);
           toast(`Reminder set for ${card.phrase}.`);
         } catch (error) {
-          toast(error.message || "Couldn't make that reminder.", true);
+          toast(error.message || voiceLine("failed", "make that reminder"), true);
           event.currentTarget.disabled = false;
         }
       });
@@ -148,6 +149,8 @@
       if (key) marginDismissed.add(key);
       box.remove();
     });
+    //: I9: the way into Settings, What it learned, from the card itself.
+    actions.append(openSettingsModal.learnedLink(""));
     box.append(head, text);
     if (card.reason) box.append(reason);
     box.append(actions);
@@ -187,7 +190,7 @@
       exclude: [...marginDismissed].filter(Number.isInteger),
       judge,
     };
-    let followUp = false;
+    let askAgain = false;
     try {
       const reply = await apiJson("/editor/read", { method: "POST", body: JSON.stringify(body) });
       const now = marginParagraphAtCaret();
@@ -199,14 +202,14 @@
       const cards = (reply.cards || []).filter((c) => !marginDismissed.has(marginCardKey(c)));
       marginRender(cards);
       const judgeable = cards.some((c) => c.kind === "related" || c.kind === "repeats");
-      followUp = !judge && judgeable;
+      askAgain = !judge && judgeable;
     } catch (error) {
       // A margin that cannot read says nothing rather than a toast per pause.
       marginLogError(error);
     } finally {
       marginState.inFlight = false;
     }
-    if (followUp) marginAsk(true);
+    if (askAgain) marginAsk(true);
   }
 
   function marginOffNote() {

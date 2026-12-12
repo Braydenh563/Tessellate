@@ -1,5 +1,5 @@
 """Laying out the answer by its shape: the opening, the lead, the other
-notes, a timeline, a comparison, a broad summary, what is still open, the
+notes, a timeline, a comparison, a broad summary, what is left unticked, the
 newest.
 
 Moved whole from `composer.py` (audit AR3, gods-1101): the code is unchanged,
@@ -14,9 +14,9 @@ import contextvars
 import re
 from datetime import date
 
-from tessellate.ai import composer_frame, composer_versus, question_noise, recognise as rec, utilities, when as when_words
-from tessellate.ai import recognise_questions
-from tessellate.ai.composer_answer import _Answer
+from tessellate.ai import composer_frame, composer_rank, composer_sides, factgraph, composer_versus, question_noise, utilities, when as when_words
+from tessellate.ai.composer_named_days import _days_named
+from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
 from tessellate.ai.composer_quote import _ENDED, _joined, _list_block, _list_lead, _list_sentence, _lowered, _pick, _quotes, _said_before, _sentence_case, _unlike_before, _with_context, decap
 from tessellate.ai.composer_read import NoteView, Sentence, _NUMBER_CUE, _cue
@@ -33,7 +33,7 @@ _LEARNED: contextvars.ContextVar = contextvars.ContextVar("composer_learned", de
 
 _OPENERS = (
     "open_notes", "open_wrote", "open_put", "open_figure", "open_date", "open_where",
-    "closest_a", "closest_b", "going_by", "notes_have", "wrote_on_a",
+    "closest_a", "closest_b", "going_by", "notes_have", "wrote_on_a", "not_that", "only_plan",
 )
 
 
@@ -81,6 +81,10 @@ def _opener_options(out: _Answer, s: Sentence, shape: str, view: NoteView) -> tu
         #: A sentence that holds every word the question is about answers it
         #: in the note's own words: "Going by your notes, the deposit is
         #: paid." Never a yes or a no of the app's own (INBOX 688's rule).
+        mode = factgraph.sentence_mode(s.text)
+        if mode != "asserted":
+            #: A negated sentence is not a yes and a plan is not a done thing (U14).
+            return ("not_that",) if mode == "negated" else ("only_plan",)
         stems = out.subject
         #: An entry of a risks list says what might go wrong, not how things
         #: stand ("The pricing page is not signed off in time."): the nearest
@@ -90,7 +94,10 @@ def _opener_options(out: _Answer, s: Sentence, shape: str, view: NoteView) -> tu
     needs = _OPENER_NEEDS.get(shape)
     if needs is not None and not needs(s.text):
         return _PLAIN_OPENERS
-    return _OPENERS_BY_SHAPE.get(shape, _PLAIN_OPENERS)
+    options = _OPENERS_BY_SHAPE.get(shape, _PLAIN_OPENERS)
+    #: Ask again has one more way in, so a two-option shape ("when") does not land back on the first
+    #: answer's words (L-chat-191); the first ask keeps its pinned options (test_composer_body_paths).
+    return options + ("open_notes",) if _RETRY.get() and "open_notes" not in options else options
 
 
 def _fresh_openers(out: _Answer, options: tuple[str, ...]) -> list[str] | tuple[str, ...]:
@@ -123,6 +130,43 @@ FACT_SHAPES = ("count", "when", "who", "yesno", "where")
 
 
 FACT_OTHERS = 2
+#: The share of the lead sentence's score another sentence of its note needs to be quoted with it.
+FACT_KEEP = 0.6
+#: A lead scoring this many times the next sentence of its note is the summary: a "what is X" ask
+#: quotes it and what is close to it, not the filler around it (L-chat-247).
+SUMMARY_LEAD = 1.5
+
+
+def _fact_sentences(shape: str, lead: Sentence, same: list[Sentence]) -> list[Sentence]:
+    """The lead note's sentences an answer quotes. A fact asked for is the sentence that holds
+    it: a neighbour scoring under `FACT_KEEP` of the lead's is a padding quote (L219: "who
+    leads the review" also gave the budget line)."""
+    if shape == "when":
+        return [lead]
+    if shape in FACT_SHAPES:
+        return [s for s in same if s is lead or s.score >= FACT_KEEP * lead.score]
+    others = [s.score for s in same if s is not lead]
+    if shape == "what" and lead.kind == "prose" and others and lead.score >= SUMMARY_LEAD * max(others):
+        return [s for s in same if s is lead or s.score >= FACT_KEEP * lead.score]
+    return same
+
+
+def _whole_list(same: list[Sentence], view: NoteView) -> list[Sentence]:
+    """The chosen list entries, or the note's whole list when any was chosen.
+    One ticked item of four reads as the whole list: a list is shown whole,
+    in its order, with its ticks."""
+    if not any(s.kind in ("item", "task") for s in same):
+        return []
+    return [s for s in view.sentences if s.kind in ("item", "task")][:8]
+
+
+def _prose_block(out: _Answer, shape: str, lead: Sentence, prose: list[Sentence], view: NoteView, terms: list[str], question: str) -> None:
+    if prose[0].kind.startswith("picture") and len(prose) == 1:
+        _quotes(out, prose, terms)
+    else:
+        _opening(out, lead if lead in prose else prose[0], shape, question)
+        _quotes(out, prose, terms)
+        out.cite(view)
 
 
 def _lead_block(out: _Answer, shape: str, lead: Sentence, chosen: list[Sentence], terms: list[str], question: str) -> None:
@@ -130,8 +174,7 @@ def _lead_block(out: _Answer, shape: str, lead: Sentence, chosen: list[Sentence]
     in the note's own order; then its list, when the answer is a list."""
     view = out.views[lead.note_id]
     same = [s for s in chosen if s.note_id == lead.note_id]
-    if shape == "when":
-        same = [lead]
+    same = _fact_sentences(shape, lead, same)
     if shape in FACT_SHAPES and lead.kind == "item":
         #: "Is the pricing page signed off?" is answered by the one entry of
         #: the risks list that says so, not by the whole list.
@@ -140,20 +183,11 @@ def _lead_block(out: _Answer, shape: str, lead: Sentence, chosen: list[Sentence]
         out.cite(view)
         return
     prose = sorted(_with_context(out, [s for s in same if s.kind == "prose" or s.kind.startswith("picture")]), key=lambda s: s.order)
-    items = [s for s in same if s.kind in ("item", "task")]
-    if items:
-        #: One ticked item of four reads as the whole list: a list is shown
-        #: whole, in its order, with its ticks.
-        items = [s for s in view.sentences if s.kind in ("item", "task")][:8]
+    items = _whole_list(same, view)
     if not prose:
         _list_block(out, view, items, terms, "opening")
         return
-    if prose[0].kind.startswith("picture") and len(prose) == 1:
-        _quotes(out, prose, terms)
-    else:
-        _opening(out, lead if lead in prose else prose[0], shape, question)
-        _quotes(out, prose, terms)
-        out.cite(view)
+    _prose_block(out, shape, lead, prose, view, terms, question)
     if items and shape != "when" and not out.brief:
         out.t("para")
         _list_block(out, view, items, terms, "continued")
@@ -210,7 +244,7 @@ def _others(out: _Answer, meaning: _Meaning, lead: Sentence, rest: list[Sentence
     what came before by how it relates to it (also, later, separately), each
     topic its own paragraph. Prose only: a list item quoted inside a sentence
     loses the list that gave it its meaning."""
-    rest = _with_context(out, [s for s in rest if s.kind == "prose" or s.kind.startswith("picture")])
+    rest = composer_rank.worded(_with_context(out, [s for s in rest if s.kind == "prose" or s.kind.startswith("picture")]), out.views)
     if not rest:
         return
     units = [sorted((s for s in rest if s.note_id == i), key=lambda s: s.order) for i in _by_note(rest)]
@@ -220,12 +254,32 @@ def _others(out: _Answer, meaning: _Meaning, lead: Sentence, rest: list[Sentence
         for g, unit in enumerate(group):
             #: Two notes to a paragraph at most: a topic's paragraph that runs
             #: on through five notes reads as a wall.
-            out.t("space" if g % 2 else "para")
-            view = out.views[unit[0].note_id]
-            relation = _relation(out, meaning, unit[0], said or [lead], lead)
-            _other(out, unit, relation, used, terms, f"{question}:{view.id}", view.written)
-            out.cite(view)
+            _other_paragraph(out, meaning, unit, g, said, lead, used, terms, question)
             said.extend(unit)
+
+
+def _other_paragraph(out: _Answer, meaning: _Meaning, unit: list[Sentence], g: int, said: list[Sentence], lead: Sentence, used: set[str], terms: list[str], question: str) -> None:
+    """One other note in `_others`: its paragraph break, its words and its citation."""
+    view = out.views[unit[0].note_id]
+    relation = _relation(out, meaning, unit[0], said or [lead], lead)
+    #: Another subject starts its own paragraph, no connector; its citation names it (L-chat-332).
+    out.t("space" if g % 2 and relation != "separately" else "para")
+    dated = relation == "separately" and _day_first(out, unit, f"{question}:{view.id}", view.written)
+    _other(out, unit, relation, used, terms, f"{question}:{view.id}", view.written)
+    #: No connector before another subject, so its citation is what Ask again varies; a day said first is enough.
+    out.cite(view, opening="cite_apart" if relation == "separately" and not dated else "cite_from")
+
+
+def _day_first(out: _Answer, unit: list[Sentence], salt: str, written: date | None) -> bool:
+    """Ask again may open an other-subject note with the day it was written: a day, not a connector
+    (L-chat-332), so asking again changes more than the citation (L-chat-191). Never a day already said."""
+    day = out.day(written) if written else ""
+    if not (_RETRY.get() and day and unit[0].kind == "prose" and _pick(salt, "dated", ["", "dated"])):
+        return False
+    if any(p[0] == "measure" and p[1] == day for p in out.parts):
+        return False
+    out.t("wrote_on_a").m(day).t("wrote_on_b")
+    return True
 
 
 def _other(out: _Answer, unit: list[Sentence], relation: str, used: set[str], terms: list[str], salt: str, written: date | None) -> None:
@@ -266,9 +320,7 @@ def _joiners(relation: str, first: Sentence) -> list[str]:
     (INBOX 741). A joiner for the same subject only where the quote can
     follow it after a comma: "On top of that: Subject: ..." is two colons
     and no sentence."""
-    if relation != "also":
-        return ["separately", "elsewhere", "another_note"]
-    return ["", "and_join", "on_top"] if _lowered(first) else [""]
+    return ["", "and_join", "on_top"] if relation == "also" and _lowered(first) else [""]
 
 
 #: A sentence that names its own date ("on 3 October", "11 November"), which the day it was written must not stand in front of.
@@ -440,7 +492,7 @@ def _side_picks(sides: tuple[str, ...], views: list[NoteView], meaning_for):  # 
     other sides' notes that mentions this side is still theirs."""
     terms = [subject_terms(label) for label in sides]
     stems = [{_stem(t) for t in ts} for ts in terms]
-    own = _sides_own(stems, views)
+    own = composer_sides.named_by_title(sides, _sides_own(stems, views), views)
     picks = [select("compare", terms[i], own[i] or views, limit=6, meaning=meaning_for(terms[i])) for i in range(len(sides))]
     #: A note the person named is read from its top, not by which of its
     #: sentences repeat the name.
@@ -474,16 +526,35 @@ def _only_lead(out: _Answer, sides: tuple[str, ...], counts: list[int]) -> None:
         out.asked(label)
 
 
+def _capital(word: str) -> str:
+    return word[:1].upper() + word[1:]
+
+
 def _compare_lead(out: _Answer, sides: tuple[str, ...], counts: list[int]) -> None:
     sides = tuple(_cased(out, label) for label in sides)
     if 0 in counts and any(counts):
         _only_lead(out, sides, counts)
         return
-    out.t(_unlike_before(out, ["of_found", "across_found"])[0])
+    #: No "Of the notes found," before it: the counts are the opener (L205, D20). Said twice running the same way,
+    #: the second opens on the first name instead ("Tokyo comes up in two notes and Lisbon in three notes").
+    again = bool(re.match(r"\w+ notes? mention", out.previous or ""))
+    #: Asked again later in the chat: a varied lead before the counts, so twenty turns do not open one way.
+    led = out.later_turn() and not again
+    if led:
+        out.t("compare_lead")
+    _compare_counts(out, sides, counts, again=again, led=led)
+
+
+def _compare_counts(out: _Answer, sides: tuple[str, ...], counts: list[int], *, again: bool, led: bool) -> None:
+    """Each side's count: "Tokyo comes up in two notes" when said again, else "Three notes mention Tokyo"."""
     for i, (label, n) in enumerate(zip(sides, counts)):
         if i:
             out.t("and")
-        out.m(out.count(n)).t("mentions_one" if n == 1 else "mention_many").asked(label)
+        if again:
+            out.asked(label).t("side_in" if i else "comes_up_in").m(out.count(n)).t("side_note" if n == 1 else "side_notes")
+            continue
+        out.m(_capital(out.count(n)) if not (i or led) else out.count(n))
+        out.t(*((("side_note" if n == 1 else "side_notes"),) if not i else ())).t("mentions_one" if n == 1 else "mention_many").asked(label)
 
 
 _LENGTH_ASK = lazy_compile(r"\b(?:longer|shorter|bigger|smaller)\b", re.I)
@@ -550,6 +621,19 @@ def _compare_shares(stems, own, picks) -> tuple[list, list]:  # noqa: ANN001
     return only, both
 
 
+def _compare_grid(out: _Answer, sides: tuple[str, ...], own: list[list[NoteView]]) -> None:
+    grid = composer_versus.table([heading_name(label) for label in sides], own, out.today)
+    if grid:
+        out.t("para")
+        out.parts.append(("template", grid))
+
+
+def _compare_opening(out: _Answer, question: str, own: list[list[NoteView]], sides: tuple[str, ...], views: list[NoteView], stems: list[set[str]]) -> None:
+    """The lead: both lengths, figures or days; two named notes compared; else how many found notes name each side (L-chat-337)."""
+    if not (_length_lead(out, question, own) or _versus_lead(out, question, own, sides) or composer_sides.two_notes(out, own, sides, question)):
+        _compare_lead(out, sides, [sum(1 for v in views if any(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
+
+
 def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meaning_for, question: str = "") -> bool:  # noqa: ANN001
     """A line that counts each side, each side its own short list, then what
     speaks of two or more of them."""
@@ -557,16 +641,14 @@ def _compare(out: _Answer, sides: tuple[str, ...], views: list[NoteView], meanin
     only, both = _compare_shares(stems, own, picks)
     if not any(only):
         return False
-    if not _length_lead(out, question, own) and not _versus_lead(out, question, own, sides):
-        #: Every found note that names a side, not the lines shown under it:
-        #: a note about both is a mention of each (the blind panel's Q6).
-        _compare_lead(out, sides, [sum(1 for v in views if any(_holds(t, v.words | v.title_words) for t in stems[i])) for i in range(len(sides))])
+    _compare_opening(out, question, own, sides, views, stems)
     #: The lead names only what follows (probe P15): no "Here is what
     #: each says." before the headings that say it.
-    out.t("stop")
+    out.t(*(("stop",) if out.parts else ()))
     for label, side, side_terms in zip(sides, only, terms):
         if side or not any(only):
             _compare_side(out, label, side, side_terms)
+    _compare_grid(out, sides, own)
     if both:
         out.t("para", "bold", "both", "bold")
         for s in both:
@@ -622,6 +704,16 @@ _FULL = lazy_compile(r"\b(in detail|in depth|more detail|detailed|thorough(?:ly)
 
 FULL_POINTS = 9
 
+#: The answer length the person chose in Settings ("brief" for Concise, "full"
+#: for Detailed, "" for Friendly), used when the question names none. Kept
+#: apart from `length_wish`, which also tells a follow-on from a new question.
+STYLE_LENGTH: contextvars.ContextVar[str] = contextvars.ContextVar("composer_style_length", default="")
+
+
+def style_length(style: str) -> str:
+    """The `communication_style` preference as a length wish."""
+    return {"concise": "brief", "detailed": "full"}.get(style or "", "")
+
 
 def length_wish(question: str) -> str:
     """"brief", "full" or "": how long the person asked the answer to be."""
@@ -635,6 +727,8 @@ def length_wish(question: str) -> str:
 
 #: A broad question names at most this many notes, one sentence each.
 BROAD_NOTES = 5
+#: Asked in full, it names this many.
+BROAD_FULL = 8
 
 
 
@@ -786,8 +880,25 @@ def _broad_pool(out: _Answer, chosen: list[Sentence], terms: list[str]) -> list[
     return pool
 
 
+def _topic_extras(out: _Answer, pool: list[Sentence], stems: set[str]) -> list[Sentence]:
+    """A note whose name or tags are the subject is the note about it, so a
+    broad question quotes its next-best sentence as well (INBOX 813, 2700); a
+    note that only mentions the subject in passing is quoted once. The extra
+    is a sentence of that note that is not already in the pool and not said."""
+    extras: list[Sentence] = []
+    for first in pool:
+        view = out.views[first.note_id]
+        if not stems or not stems <= (view.title_words | view.filed_words) or view.note.get("connected"):
+            continue
+        more = [s for s in view.sentences if s.kind == "prose" and s.key != first.key and s.score > 0 and not _was_said(s, out.said)]
+        if more:
+            extras.append(max(more, key=lambda s: (s.score, -s.order)))
+    return extras
+
+
 def _status_body(out: _Answer, chosen: list[Sentence], terms: list[str], question: str, skip: set[tuple]) -> Sentence:
-    ordered = sorted(chosen, key=lambda s: (out.views[s.note_id].written or date.min, s.score), reverse=True)
+    #: A title-only note says nothing new, so it never leads "the latest" (L-chat-318).
+    ordered = sorted(chosen, key=lambda s: (not composer_frame.own_title(str(out.views[s.note_id].note.get("content") or "")), out.views[s.note_id].written or date.min, s.score), reverse=True)
     lead = ordered[0]
     view = out.views[lead.note_id]
     same = sorted(_with_context(out, [s for s in ordered if s.note_id == lead.note_id and s.kind == "prose"]), key=lambda s: s.order)
@@ -798,7 +909,7 @@ def _status_body(out: _Answer, chosen: list[Sentence], terms: list[str], questio
         out.t("latest_undated")
         _quotes(out, same or [lead], terms)
     out.cite(view)
-    _earlier(out, [s for s in ordered if s.note_id != lead.note_id and s.key not in skip], terms)
+    _earlier(out, composer_rank.worded([s for s in ordered if s.note_id != lead.note_id and s.key not in skip], out.views), terms)
     return lead
 
 
@@ -825,16 +936,19 @@ def _broad_body(
     firsts = _broad_pool(out, chosen, terms)
     rank = centrality(firsts, meaning)
     stems = {_stem(t) for t in terms}
-    #: The note named for the subject leads ("Sourdough log" for
-    #: sourdough); among the rest, the sentence the others lean towards.
+    #: One ranking rule (composer_rank, L-chat-318) picks the lead ("Sourdough log" for sourdough;
+    #: never a title-only note); among equals, the sentence the others lean towards.
+    tiers = {s.note_id: composer_rank.tier(out.views[s.note_id].note, " ".join(terms)) for s in firsts}
     lead = max(
         firsts,
-        key=lambda s: (bool(stems) and stems <= out.views[s.note_id].title_words, rank.get(s.key, 0.0) * s.score, -s.rank),
+        key=lambda s: (-tiers[s.note_id], bool(stems) and stems <= out.views[s.note_id].title_words, rank.get(s.key, 0.0) * s.score, -s.rank),
     )
     if not _mentions(out, question, terms, list(out.views.values())):
         _summary(out, question, terms, firsts)
-    _lead_block(out, shape, lead, [lead], terms, question)
-    _others(out, meaning, lead, [s for s in firsts if s.note_id != lead.note_id and s.key not in skip], terms, question)
+    more = _topic_extras(out, firsts, stems)
+    _lead_block(out, shape, lead, [lead] + [s for s in more if s.note_id == lead.note_id], terms, question)
+    rest = [s for s in firsts + more if s.note_id != lead.note_id and s.key not in skip]
+    _others(out, meaning, lead, sorted(rest, key=lambda s: tiers.get(s.note_id, 3)), terms, question)
     return lead
 
 
@@ -871,6 +985,8 @@ def _body(
             return listed
     if broad:
         return _broad_body(out, shape, chosen, terms, question, meaning, skip)
+    #: A topic asked by its name leads with the note named for it (L-chat-318); a fact shape keeps its best sentence.
+    chosen = composer_rank.by_tier(chosen, out.views, terms) if shape == "what" else chosen
     lead = chosen[0]
     _lead_block(out, shape, lead, chosen, terms, question)
     rest = [s for s in chosen if s.note_id != lead.note_id and s.key not in skip]
@@ -883,7 +999,7 @@ def _body(
     return lead
 
 
-#: "what is still open on the harbor launch", "whats left to do for X",
+#: The open-items ask on one subject, as in "whats left to do for X",
 #: "what do I still need to do for X" (ledger row 444).
 _STILL_OPEN = lazy_compile(
     r"^(?:what(?:'s|s| is| are)?|which)(?: things?| items?| tasks?)?(?: is| are)?(?: still)? "
@@ -896,7 +1012,7 @@ _STILL_OPEN = lazy_compile(
 
 
 def _notes_named_by(views: list[NoteView], wanted: set[str], names: set[str] = frozenset()) -> list[NoteView]:
-    """The notes a "still open" question names, best-ranked first."""
+    """The notes an open-items question names, best-ranked first."""
 
     def titled(v: NoteView) -> set[str]:
         return {_stem(w) for w in v.title_words} | {_stem(w) for w in v.filed_words}
@@ -949,7 +1065,7 @@ def _still_open(out: _Answer, question: str, views: list[NoteView]) -> bool:
 
 
 def _say_open(out: _Answer, view: NoteView, tasks: list, wanted: set[str]) -> None:
-    """"Two of three items are still open on Harbor launch:", then each."""
+    """The count line for one note's open items (two of three), then each."""
     still = [s for s in tasks if not s.done]
     total = len(tasks)
     if not still:
@@ -987,7 +1103,7 @@ def _until_note(out: _Answer, question: str, views: list[NoteView], today: date)
     for view in note_rank.lead_by(sorted(views, key=lambda v: v.rank), asked[1], lambda v: v.note):
         if not wanted or not wanted & {_stem(w) for w in _words(str(view.note.get("content") or ""))}:
             continue
-        dated = _days_named(view, today, asked[0])
+        dated, ahead = _dated_either_way(view, today, asked[0], ahead)
         if not dated:
             continue
         day, at = min(dated, key=lambda d: abs((d[0] - today).days))
@@ -1000,6 +1116,14 @@ def _until_note(out: _Answer, question: str, views: list[NoteView], today: date)
     return False
 
 
+def _dated_either_way(view: NoteView, today: date, tense: str, ahead: bool) -> tuple[list[tuple[date, int]], bool]:
+    """The days the note names in the tense asked; none there, the other tense, said the way it stands ("until" of a day gone by)."""
+    dated = _days_named(view, today, tense)
+    if dated:
+        return dated, ahead
+    return _days_named(view, today, "past" if ahead else "future"), not ahead
+
+
 def _say_until(out: _Answer, day: date, today: date, ahead: bool) -> None:
     """"Ten days from today, on 21 October", or "That's today"."""
     days = abs((day - today).days)
@@ -1007,52 +1131,8 @@ def _say_until(out: _Answer, day: date, today: date, ahead: bool) -> None:
         out.t("until_today")
         return
     unit = "day" if days == 1 else "days"
-    out.m(out.count(days).capitalize()).t(f"until_{'ahead' if ahead else 'ago'}_{unit}").m(out.day(day))
-
-
-def _days_named(view: NoteView, today: date, tense: str) -> list[tuple[date, int]]:
-    """The days a note names on the side of today `tense` asks ("future" or
-    "past"), each with where it is written."""
-    from tessellate.ai import factgraph
-
-    ahead = tense == "future"
-    dated = []
-    #: The route's notes carry their day as `written` words and no ISO
-    #: `created_at`, which the fact graph anchors "Friday" and a bare day and
-    #: month on: handed over, as `_insights_for` does (measured 2026-10-18:
-    #: "what is due this week" found no day in notes that name three).
-    note = {**view.note, "created_at": view.written.isoformat()} if view.written and not view.note.get("created_at") else view.note
-    for fact in factgraph.facts(note):
-        if fact.kind != "date" or not fact.when or fact.when[2] != "day":
-            continue
-        day = composer_versus.fact_day(fact, today, tense) if ahead else fact.when[0]
-        if ahead and told_as_past(str(note.get("content") or ""), fact.start):
-            continue
-        if _a_schedule_day(str(note.get("content") or ""), fact):
-            continue
-        if day >= today if ahead else day <= today:
-            dated.append((day, fact.start))
-    return dated
-
-
-def _a_schedule_day(content: str, fact) -> bool:  # noqa: ANN001
-    """A weekday of a recurring schedule, said alone, is a habit and not a day that falls due (item 8)."""
-    if fact.text.strip().lower() not in _WEEKDAY_WORDS:
-        return False
-    start = max(content.rfind(m, 0, fact.start) for m in (". ", "! ", "? ", "\n")) + 1
-    stops = [i for i in (content.find(m, fact.start) for m in (". ", "! ", "? ", "\n")) if i >= 0]
-    return rec.recurring_schedule(content[start: min(stops) if stops else len(content)])
-
-
-_WEEKDAY_WORDS = frozenset("monday tuesday wednesday thursday friday saturday sunday".split())
-
-
-def told_as_past(content: str, at: int) -> bool:
-    """Whether the sentence of `content` holding `at` tells of something that
-    happened (`recognise.told_as_past`, audit 1030 Z26)."""
-    start = max(content.rfind(m, 0, at) for m in (". ", "! ", "? ", "\n")) + 1
-    stops = [i for i in (content.find(m, at) for m in (". ", "! ", "? ", "\n")) if i >= 0]
-    return recognise_questions.told_as_past(content[start: min(stops) if stops else len(content)])
+    #: The day by its date, never "yesterday" after "one day ago".
+    out.m(out.count(days).capitalize()).t(f"until_{'ahead' if ahead else 'ago'}_{unit}").m(composer_versus._said_day(day, "day", today))  # noqa: SLF001
 
 
 def _newest_lead(out: _Answer, count: int, guessing: bool) -> None:
@@ -1063,10 +1143,10 @@ def _newest_lead(out: _Answer, count: int, guessing: bool) -> None:
         out.t("newest_guess" if guessing else "newest_lead").m(out.count(count)).t("newest_mid")
 
 
-def _newest(out: _Answer, views: list[NoteView], guessing: bool = False) -> None:
+def _newest(out: _Answer, views: list[NoteView], guessing: bool = False, limit: int = 5) -> None:
     """The newest notes, each by its first sentence, newest first. When the
     question named nothing to look for, the lead says these are a fallback."""
-    shown = [v for v in views if v.sentences][:5]
+    shown = [v for v in views if v.sentences][:min(limit, 20)]
     if not shown:
         return
     _newest_lead(out, len(shown), guessing)

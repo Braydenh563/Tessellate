@@ -19,13 +19,15 @@ kind words may be in it. Imported on first use (the composer's import budget).
 from __future__ import annotations
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import notebook_stats, question_noise, realise
+from tessellate.ai import question_noise, realise
+from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
 from tessellate.ai import when as when_words
 
@@ -54,7 +56,7 @@ _FRAME = frozenset(
     "what which show list tell give me my i i've i'd we our us all everything anything stuff things thing "
     "did do does done have has had been get got up to on in at over during the a an of for this that these is was were s "
     "please pls plz can could you u summary summarise summarize recap overview "
-    "so far lately recently whole entire full".split()
+    "so far lately recently whole entire full other and or within both two weeks".split()
 )
 #: The kind words, mapped to the kinds they keep.
 _KINDS = (
@@ -63,8 +65,14 @@ _KINDS = (
     ("board", re.compile(r"^(?:white)?boards?$")),
     ("map", re.compile(r"^(?:mind ?maps?|maps?|mindmaps?)$")),
     ("reminder", re.compile(r"^(?:reminders?|tasks?)$")),
+    ("image", re.compile(r"^(?:images?|pictures?|photos?|screenshots?)$")),
+    ("file", re.compile(r"^(?:files?|attachments?|uploads?|pdfs?)$")),
+    ("recording", re.compile(r"^(?:recordings?)$")),
 )
-_KIND_WORD = {"note": "note", "document": "document", "board": "board", "map": "mind map", "reminder": "reminder"}
+#: "the notes and other things": every kind, the notes named first only as an example (L-chat-383).
+_EVERY_KIND = re.compile(r"\b(?:other|all (?:the )?other|every other) (?:things?|kinds?|stuff|objects?)\b|\beverything\b|\band (?:the )?rest\b", re.I)
+_KIND_WORD = {"note": "note", "document": "document", "board": "board", "map": "mind map", "reminder": "reminder",
+              "image": "image", "file": "file", "recording": "recording"}
 _LIMIT = 30
 _MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 
@@ -93,6 +101,9 @@ def _kinds_named(rest: str) -> set[str] | None:
     """The kinds the leftover words name, or None when a word is neither a
     frame word nor a kind (a subject: not an own-activity question)."""
     kinds: set[str] = set()
+    if _EVERY_KIND.search(rest):
+        rest = _EVERY_KIND.sub(" ", rest)
+        return set() if _kinds_named(rest) is not None else None
     for word in re.findall(r"[a-z']+", rest.lower()):
         if word in _FRAME:
             continue
@@ -100,6 +111,19 @@ def _kinds_named(rest: str) -> set[str] | None:
         if not kind:
             return None
         kinds.add(kind)
+    return kinds
+
+
+def _kinds_asked(verb: str, kinds: set[str] | None) -> set[str] | None:
+    """The kinds this reader answers for, or None when the question is another reader's."""
+    if kinds is None:
+        return None
+    if verb == "done" and not kinds:
+        return {"reminder"}
+    #: "notes I made or updated that week" is the window listing's: it lists the notes written and
+    #: changed with the documents among them (windows 1206); the other kinds stay here (L-chat-383).
+    if verb == "made_edited" and kinds == {"note"}:
+        return None
     return kinds
 
 
@@ -112,6 +136,10 @@ def _is_dated_listing(text: str, back: object) -> bool:
 def _doing_of(text: str, phrase: str, back: object) -> str | None:
     """The most specific doing wins: "what did I delete" is binned, not "did"."""
     bare = text.replace(phrase, " ")
+    #: "made or edited" asks for both, the two together (L-chat-383).
+    said = {k for k, v in _VERBS if k in ("made", "edited") and re.search(rf"\b(?:{v})\b", bare, re.I)}
+    if said == {"made", "edited"}:
+        return "made_edited"
     verb = next((k for k, v in _VERBS if re.search(rf"\b(?:{v})\b", bare, re.I)), None)
     return "all" if verb is None and back else verb
 
@@ -140,7 +168,8 @@ def as_recap(text: str) -> str:
     while end and not (span[end - 1].isalnum() or span[end - 1] == "_"):
         end -= 1
     span = span[:end]
-    for said in (span, f"this {span}"):
+    #: "sum up my october": a bare month reads as "in october" (L-chat-337).
+    for said in (span, f"this {span}", f"in {span}"):
         times = when_words.find(said)
         if times and times[0][2].lower() == said.lower():
             return f"what did I do {said}"
@@ -173,11 +202,9 @@ def _read_windowed(question: str, today: date) -> Asked | None:
     verb = _doing_of(text, phrase, back)
     if verb is None:
         return None
-    kinds = _kinds_named(_VERB.sub(" ", re.sub(re.escape(phrase), " ", text, flags=re.I)))
+    kinds = _kinds_asked(verb, _kinds_named(_VERB.sub(" ", re.sub(re.escape(phrase), " ", text, flags=re.I))))
     if kinds is None:
         return None
-    if verb == "done" and not kinds:
-        kinds = {"reminder"}
     return Asked(span[0], min(span[1], today), phrase, verb, frozenset(kinds))
 
 
@@ -187,7 +214,7 @@ def _day_words(day: date, today: date) -> str:
     if day == today - timedelta(days=1):
         return "Yesterday"
     label = f"{day:%a} {day.day} {day:%b}"
-    return label if day.year == today.year else f"{label} {day.year}"
+    return realise.localised_days(label if day.year == today.year else f"{label} {day.year}")
 
 
 def _title_of(content: str) -> str:
@@ -287,6 +314,49 @@ def _document_events(session: Session, lo: datetime, hi: datetime, inside) -> li
     return out
 
 
+def _board_edit_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
+    """A board or mind map edited: a card, shape or sketch put on it, once a day, never on the day it was made
+    (L-chat-383: a board's cards were the one edit the recap could not see)."""
+    from tessellate.core.database import Entry
+    from tessellate.core.database_models_more import WhiteboardNode, WhiteboardObject, WhiteboardSketch
+
+    days: dict[tuple[int, date], datetime] = {}
+    for model in (WhiteboardNode, WhiteboardObject, WhiteboardSketch):
+        for board_id, at in session.execute(select(model.board_id, model.created_at).where(model.board_id.is_not(None), model.created_at >= lo, model.created_at < hi)).all():
+            at = inside(at)
+            if at is not None:
+                key = (board_id, at.date())
+                days[key] = max(days.get(key, at), at)
+    if not days:
+        return []
+    boards = {e.id: e for e in session.scalars(select(Entry).where(Entry.id.in_({b for b, _ in days}), Entry.is_board == True,  # noqa: E712
+                                                                    Entry.is_deleted == False, Entry.is_private == False)).all()}  # noqa: E712
+    out: list[_Event] = []
+    for (board_id, day), at in days.items():
+        board = boards.get(board_id)
+        made = inside(board.created_at) if board is not None else None
+        if board is None or (made is not None and made.date() == day):
+            continue
+        kind = _entry_kind(board)
+        out.append((at, "edited", kind, _link(kind, board.id, _title_of(board.content))))
+    return out
+
+
+def _upload_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
+    """Images, files and recordings added in the window (L-chat-383)."""
+    from tessellate.core.database import Attachment, Entry
+    from tessellate.core.database_models_more import MediaUpload, Recording
+
+    media = session.scalars(select(MediaUpload).where(MediaUpload.created_at >= lo, MediaUpload.created_at < hi)).all()
+    rows = session.execute(select(Attachment).join(Entry, Entry.id == Attachment.entry_id)
+                           .where(Attachment.created_at >= lo, Attachment.created_at < hi, Entry.is_private == False)).scalars().all()  # noqa: E712
+    recs = session.scalars(select(Recording).where(Recording.created_at >= lo, Recording.created_at < hi, Recording.deleted_at.is_(None))).all()
+    made = [(m.created_at, "image", m.original_name or m.filename) for m in media if not getattr(m, "board_only", False)]
+    made += [(a.created_at, "image" if (a.mime or "").startswith("image/") else "file", a.filename) for a in rows]
+    made += [(r.created_at, "recording", (r.title or "Untitled recording").strip()) for r in recs]
+    return [(at, "made", kind, f"**{title}**") for when, kind, title in made if (at := inside(when)) is not None]
+
+
 def _reminder_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
     from tessellate.ai.tools import PRIVATE_REMINDER, private_note_ids
     from tessellate.core.database import Reminder
@@ -323,8 +393,10 @@ def _events(session: Session, start: date, end: date, zone) -> list[_Event]:  # 
 
     out = [
         *_entry_events(session, lo, hi, inside),
+        *_board_edit_events(session, lo, hi, inside),
         *_document_events(session, lo, hi, inside),
         *_reminder_events(session, lo, hi, inside),
+        *_upload_events(session, lo, hi, inside),
     ]
     out.sort(key=lambda row: row[0], reverse=True)
     return out
@@ -358,11 +430,14 @@ def _span(start: date, end: date, today: date) -> str:
 
 
 def _say_day(day: date, today: date) -> str:
-    return f"{day.day} {day:%B}" if day.year == today.year else f"{day.day} {day:%B %Y}"
+    return realise.localised_days(f"{day.day} {day:%B}" if day.year == today.year else f"{day.day} {day:%B %Y}")
 
 
 _DOING_WORDS = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off"}
-_ARTICLE = {"note": "the note", "document": "the document", "board": "the board", "map": "the mind map", "reminder": "the reminder"}
+_ARTICLE = {"note": "the note", "document": "the document", "board": "the board", "map": "the mind map", "reminder": "the reminder",
+            "image": "the image", "file": "the file", "recording": "the recording"}
+#: An upload is added, not made.
+_ADDED = {"image": "added", "file": "uploaded", "recording": "recorded"}
 _COUNT = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
@@ -373,6 +448,8 @@ def _n(count: int) -> str:
 def _clause(doing: str, kind: str, said: str) -> str:
     if kind == "reminder" and doing == "made":
         return f"set {_ARTICLE[kind]} {said}"
+    if doing == "made" and kind in _ADDED:
+        return f"{_ADDED[kind]} {_ARTICLE[kind]} {said}"
     return f"{_DOING_WORDS[doing]} {_ARTICLE[kind]} {said}"
 
 
@@ -384,7 +461,7 @@ def _window_said(asked: Asked) -> str:
 
 def _empty(asked: Asked, session: Session, today: date, zone) -> str:  # noqa: ANN001
     when = _window_said(asked)
-    what = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off"}.get(asked.verb, "made, edited or binned")
+    what = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off", "made_edited": "made or edited"}.get(asked.verb, "made, edited or binned")
     things = " or ".join(sorted(_KIND_WORD[k] + "s" for k in asked.kinds)) if asked.kinds else "nothing"
     lead = f"No {things} were {what} {when}." if asked.kinds else f"Nothing was {what} {when}."
     before, after = _nearest(session, asked.start, asked.end, zone)
@@ -403,17 +480,24 @@ def _empty(asked: Asked, session: Session, today: date, zone) -> str:  # noqa: A
 def _summary(rows: list[tuple[datetime, str, str, str]]) -> str:
     counts: dict[str, int] = {}
     kinds: dict[str, set[str]] = {}
-    for _, doing, kind, _ in rows:
+    things: dict[str, set[tuple[str, str]]] = {}
+    for _, doing, kind, said in rows:
         counts[doing] = counts.get(doing, 0) + 1
         kinds.setdefault(doing, set()).add(kind)
+        things.setdefault(doing, set()).add((kind, said))
     parts = []
     for doing, word in (("made", "made"), ("edited", "edited"), ("binned", "binned"), ("done", "ticked off")):
         if counts.get(doing):
             n = counts[doing]
             #: "made seven notes" when they are all one kind, else "things".
             one = next(iter(kinds[doing])) if len(kinds[doing]) == 1 else ""
-            noun = (_KIND_WORD[one] if one else "thing") + ("" if n == 1 else "s")
-            parts.append(f"{word} {_n(n)} {noun}")
+            #: One board edited on two days is "edited one board twice", not "two boards".
+            distinct = len(things[doing])
+            noun = (_KIND_WORD[one] if one else "thing") + ("" if distinct == 1 else "s")
+            times = "" if distinct == n else " twice" if n == 2 else f" {_n(n)} times"
+            #: Pictures and files are added, not made.
+            said = "added" if doing == "made" and kinds[doing] <= set(_ADDED) else word
+            parts.append(f"{said} {_n(distinct)} {noun}{times}")
     if len(parts) > 1:
         return ", ".join(parts[:-1]) + " and " + parts[-1]
     return parts[0] if parts else ""
@@ -446,6 +530,8 @@ def _day_lines(by_day: dict[date, list[str]], today: date) -> list[str]:
 def _filtered(rows: list[_Event], asked: Asked) -> list[_Event]:
     if asked.verb in _DOING_WORDS:
         rows = [r for r in rows if r[1] == asked.verb]
+    elif asked.verb == "made_edited":
+        rows = [r for r in rows if r[1] in ("made", "edited")]
     return [r for r in rows if r[2] in asked.kinds] if asked.kinds else rows
 
 
@@ -460,6 +546,10 @@ _NOTE_ID = re.compile(r"\(#/notes/(\d+)\)")
 
 
 def _first_sentence(text: str) -> str:
+    #: A note of several lines is one sentence a line, never "Phone 020 7946 0011 Dentist check-up" run together (L189).
+    lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+    if len(lines) > 1:
+        return realise.cut_title(". ".join(line.rstrip(".") if i + 1 == len(lines) else line.rstrip(".!?") for i, line in enumerate(lines)), 140)
     return realise.cut_title(re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0], 140)
 
 
@@ -467,7 +557,7 @@ _CHECK_ITEM = re.compile(r"^\s*[-*+]\s+\[(?P<box>[ xX])\]\s+(?P<item>.+?)\s*$")
 
 
 def _checklist_gist(body: str) -> str:
-    """A checklist said in words, not as its markdown (R9-16): "oat milk, garlic and lemons still open",
+    """A checklist said in words, not as its markdown (R9-16): its unticked items by name,
     or "all four done"; "" when the body is not made of checklist lines."""
     lines = [ln for ln in body.splitlines() if ln.strip()]
     found = [_CHECK_ITEM.match(ln) for ln in lines]
@@ -538,7 +628,110 @@ def _named_on(session: Session, day: date) -> list[str]:
     return out
 
 
-def answer(question: str, session: Session, now: datetime) -> notebook_stats.StatAnswer | None:
+# --- a period by theme (L-chat-337, composer audit 1206 #21) ----------------------
+#
+# "Summarise this month" was a dated log, a line a day; a month is read by what it
+# was about: the notes that share a word in their titles or first lines are one
+# theme ("Garden: Garden plan, Garden pests"), named by that word, largest first,
+# and the notes no theme holds come last. Pure text over the notes made in the window.
+
+#: A window of more than a week is read by theme; a week or less stays a log by day.
+_THEME_MIN_DAYS = 8
+#: Fewer made notes than this are a short log already.
+_THEME_MIN_NOTES = 4
+#: Themes said, and notes named on the "Also" line, before the rest are counted.
+_THEME_MOST = 5
+_THEME_ALSO = 6
+_THEME_HEAD = 60
+
+
+def _theme_stems(text: str) -> dict[str, str]:
+    """Each stem of a text's words with the first way the text writes it; never a number."""
+    from tessellate.ai.composer_ask import _words
+
+    out: dict[str, str] = {}
+    for word in re.findall(r"[A-Za-z][A-Za-z'-]{2,}", text):
+        got = _words(word)
+        if got and got[0] not in out:
+            out[got[0]] = word
+    return out
+
+
+def _theme_read(content: str) -> tuple[dict[str, str], dict[str, str]]:
+    """A note's title stems and the stems of its title and first words."""
+    from tessellate.ai import composer_read
+
+    content = str(content or "")
+    _name, start = composer_read._title(content)  # noqa: SLF001
+    title = content[:start] if start else ""
+    head = " ".join(content[start or 0:].split()[:_THEME_HEAD])
+    return _theme_stems(title), {**_theme_stems(head), **_theme_stems(title)}
+
+
+def _theme_best(notes: list[tuple[str, dict[str, str], dict[str, str]]], left: list[int]) -> tuple[str, list[int]] | None:
+    """The stem most of the `left` notes share (a title stem counts twice, and one title must hold it), with its notes."""
+    score: Counter[str] = Counter()
+    holders: dict[str, list[int]] = {}
+    for i in left:
+        for stem in notes[i][2]:
+            score[stem] += 2 if stem in notes[i][1] else 1
+            holders.setdefault(stem, []).append(i)
+    ranked = [s for s in score if len(holders[s]) > 1 and any(s in notes[i][1] for i in holders[s])]
+    if not ranked:
+        return None
+    stem = min(ranked, key=lambda s: (-score[s], -len(holders[s]), s))
+    return stem, holders[stem]
+
+
+def _theme_group(notes: list[tuple[str, dict[str, str], dict[str, str]]]) -> tuple[list[tuple[str, list[str]]], list[str]]:
+    """Greedy themes: the best shared stem, its notes taken out, then the next; what no two notes share is left loose."""
+    left = list(range(len(notes)))
+    found: list[tuple[str, list[str]]] = []
+    while len(found) < _THEME_MOST and (best := _theme_best(notes, left)):
+        stem, held = best
+        word = next(notes[i][1][stem] for i in held if stem in notes[i][1])
+        found.append((word[:1].upper() + word[1:].lower(), [notes[i][0] for i in held]))
+        left = [i for i in left if i not in held]
+    return found, [notes[i][0] for i in left]
+
+
+def _theme_names(links: list[str], cap: int) -> str:
+    shown = links[:cap]
+    more = len(links) - len(shown)
+    if more:
+        return ", ".join(shown) + f" and {_n(more)} more"
+    return ", ".join(shown[:-1]) + " and " + shown[-1] if len(shown) > 1 else shown[0]
+
+
+def _theme_lines(session: Session, rows: list[tuple]) -> list[str] | None:
+    """The made notes of `rows` as theme lines, or None when they are too few or no two share a theme."""
+    from tessellate.core.database import Entry
+
+    made = [(r[3], int(m.group(1))) for r in rows if r[1] == "made" and r[2] == "note" and (m := _NOTE_ID.search(r[3]))]
+    if len(made) < _THEME_MIN_NOTES:
+        return None
+    contents = dict(session.execute(select(Entry.id, Entry.content).where(Entry.id.in_({i for _l, i in made}))).all())
+    found, loose = _theme_group([(link, *_theme_read(contents.get(ident) or "")) for link, ident in made])
+    if not found:
+        return None
+    said = [f"- **{word}** ({_n(len(links))} notes): {_theme_names(links, _THEME_ALSO)}." for word, links in found]
+    if loose:
+        said.append(f"- **Also:** {_theme_names(loose, _THEME_ALSO)}.")
+    return said
+
+
+def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | None:
+    """A "what did I do" over more than a week, said by theme, then what else changed (L-chat-337)."""
+    if asked.verb != "all" or (asked.end - asked.start).days + 1 < _THEME_MIN_DAYS:
+        return None
+    themed = _theme_lines(session, rows)
+    other = [_clause(r[1], r[2], r[3]) for r in rows if not (r[1] == "made" and r[2] == "note")]
+    if themed and other:
+        themed.append("- **Also changed:** " + "; ".join(other[:_PER_DAY]) + (f"; and {_n(len(other) - _PER_DAY)} more" if len(other) > _PER_DAY else "") + ".")
+    return themed
+
+
+def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """The activity recap, or None when `question` is not an own-activity
     question with a window."""
     from tessellate.ai import question_noise
@@ -551,25 +744,26 @@ def answer(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     rows = _filtered(_events(session, asked.start, asked.end, zone), asked)
     named = _named_on(session, asked.start) if asked.start == asked.end and asked.verb == "all" else []
     if named and not rows:
-        return notebook_stats.StatAnswer(kind="activity", text="\n".join([f"{_head(asked, today)}, your notes say:", *named]), facts=[])
+        return StatAnswer(kind="activity", text="\n".join([f"{_head(asked, today)}, your notes say:", *named]), facts=[])
     if not rows:
-        return notebook_stats.StatAnswer(kind="activity", text=_empty(asked, session, today, zone), facts=[])
+        return StatAnswer(kind="activity", text=_empty(asked, session, today, zone), facts=[])
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
-    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *_recap_lines(rows, asked, today, glosses)]
+    themed = _themed(session, rows, asked)
+    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
-    if len(rows) > _LIMIT:
+    if len(rows) > _LIMIT and not themed:
         lines.append(f"And {len(rows) - _LIMIT} more.")
     facts = [{"when": r[0].isoformat(), "doing": r[1], "kind": r[2], "what": r[3]} for r in rows[:_LIMIT]]
-    return notebook_stats.StatAnswer(kind="activity", text="\n".join(lines), facts=facts)
+    return StatAnswer(kind="activity", text="\n".join(lines), facts=facts)
 
 
 _BOARD_NOUNS = {"board": "(?:white)?boards?|canvas(?:es)?", "map": "mind ?maps?|mindmaps?|maps?"}
 _BOARD_SHOWN = 12
 
 
-def boards(question: str, session: Session, now: datetime) -> notebook_stats.StatAnswer | None:
+def boards(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """"show me my boards", "what maps do I have": the boards or mind maps
     themselves, linked, last changed first (INBOX 1357, class F: both were
     answered from the notes' text). None for any other question."""
@@ -590,7 +784,7 @@ def boards(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     ]
     word = _KIND_WORD[kind]
     if not rows:
-        return notebook_stats.StatAnswer(kind="boards", text=f"You have no {word}s yet.", facts=[])
+        return StatAnswer(kind="boards", text=f"You have no {word}s yet.", facts=[])
     lead = f"You have one {word}:" if len(rows) == 1 else f"You have {_n(len(rows))} {word}s, last changed first:"
     lines = [lead]
     for e in rows[:_BOARD_SHOWN]:
@@ -599,4 +793,4 @@ def boards(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     if len(rows) > _BOARD_SHOWN:
         lines.append(f"And {_n(len(rows) - _BOARD_SHOWN)} more in the Library.")
     facts = [{"kind": kind, "id": e.id, "title": _title_of(e.content)} for e in rows[:_BOARD_SHOWN]]
-    return notebook_stats.StatAnswer(kind="boards", text="\n".join(lines), facts=facts)
+    return StatAnswer(kind="boards", text="\n".join(lines), facts=facts)

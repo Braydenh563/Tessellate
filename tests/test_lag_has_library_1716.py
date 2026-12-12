@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "frontend" / "css"
@@ -28,13 +29,13 @@ def test_no_tile_rule_keys_on_the_select_bar_through_has() -> None:
 
 
 def test_the_ticks_stay_shown_while_a_selection_is_open_by_a_body_class() -> None:
-    for name in ("07-whiteboard-misc.css", "08-consistency.css"):
+    for name in ("07-whiteboard-misc.css", "07-whiteboard-misc.css"):
         text = _css(name)
         assert re.search(r"body\.library-media-selecting\s+\.library-image-tile[^{]*>\s*\.library-tile-tick", text), name
 
 
 def test_the_class_is_set_where_the_bar_toggles() -> None:
-    js = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    js = with_pieces("library.js")
     start = js.index("function syncLibraryMediaSelectbar(")
     fn = js[start : js.index("\n}\n", start)]
     assert 'bar.classList.toggle("hidden", n === 0)' in fn

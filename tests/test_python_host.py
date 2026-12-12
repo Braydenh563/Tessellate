@@ -11,6 +11,7 @@ frame kept on the document body. These read the code; the numbers come from
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import with_pieces
 
 from tessellate.api import run_sandbox
 
@@ -18,7 +19,7 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-code.j
 
 
 def _source() -> str:
-    return JS.read_text(encoding="utf-8")
+    return with_pieces("documents-code.js")
 
 
 def test_python_has_one_shared_page_that_outlives_the_panel():

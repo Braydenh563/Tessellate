@@ -34,13 +34,13 @@ import re
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import deps, events
+from tessellate.core import activity, deps, events
 from tessellate.core.database import Entry, WhiteboardObject
 from tessellate.core.deps import get_session
 from tessellate.repo import relations as relations_repo
+from tessellate.repo import whiteboard as whiteboard_repo
 
 router = APIRouter(prefix="/whiteboard", tags=["whiteboard"])
 
@@ -64,7 +64,7 @@ def _topic_text(db: Session, obj: WhiteboardObject) -> str:
         data = {}
     text = str(data.get("content") or "").strip()
     if not text and data.get("ref_id"):
-        entry = db.get(Entry, data["ref_id"])
+        entry = whiteboard_repo.entry(db, data["ref_id"])
         if entry is not None and not entry.is_private:
             from tessellate.entry import manager_text
 
@@ -73,7 +73,7 @@ def _topic_text(db: Session, obj: WhiteboardObject) -> str:
 
 
 def _node_or_404(db: Session, board_id: int, node_id: int) -> WhiteboardObject:
-    obj = db.get(WhiteboardObject, node_id)
+    obj = whiteboard_repo.object_by_id(db, node_id)
     if obj is None or obj.board_id != board_id or obj.kind not in TOPIC_KINDS:
         raise HTTPException(status_code=404, detail="That topic is not on this map.")
     return obj
@@ -82,40 +82,54 @@ def _node_or_404(db: Session, board_id: int, node_id: int) -> WhiteboardObject:
 def _candidates(db: Session, board_id: int, query: str, skip_titles: set[str]) -> list[tuple[Entry, str, str]]:
     """The notes the topic's words find, best first: not private, not a board,
     not already a topic on this map, not this map's own note."""
-    from tessellate.entry import manager_text
     from tessellate.search import engine
 
     try:
-        hits = engine.search(db, query, limit=CANDIDATES * 3)
+        hits = engine.search(db, query, limit=CANDIDATES * 3, kinds=["note"])
     except Exception:  # an index being rebuilt is a reason to suggest less, not to fail
         logging.getLogger("tessellate.whiteboard").warning("Branch suggestions: search failed", exc_info=True)
         hits = []
-    on_map = set()
-    for obj in db.scalars(select(WhiteboardObject).where(WhiteboardObject.board_id == board_id)):
-        try:
-            ref = json.loads(obj.data or "{}").get("ref_id")
-        except (TypeError, ValueError):
-            ref = None
-        if ref:
-            on_map.add(ref)
+    on_map = _refs_on_map(db, board_id)
     out: list[tuple[Entry, str, str]] = []
     for hit in hits:
         if hit.kind != "note" or hit.ref_id in on_map or hit.ref_id == board_id:
             continue
         if hit.scores.get("bm25", 0) <= 0 and hit.scores.get("cosine", 0) < MIN_MEANING:
             continue
-        entry = db.get(Entry, hit.ref_id)
-        if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
+        row = _candidate_row(db, hit.ref_id, skip_titles)
+        if row is None:
             continue
-        text = manager_text.readable_content(entry)
-        title = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
-        if title.casefold() in skip_titles:
-            continue
-        body = " ".join(text.replace(title, "", 1).split())[:NOTE_CHARS]
-        out.append((entry, title, body))
+        out.append(row)
         if len(out) >= CANDIDATES:
             break
     return out
+
+
+def _refs_on_map(db: Session, board_id: int) -> set:
+    """The note ids already placed on this map as topics."""
+    on_map = set()
+    for obj in whiteboard_repo.board_objects(db, board_id):
+        try:
+            ref = json.loads(obj.data or "{}").get("ref_id")
+        except (TypeError, ValueError):
+            ref = None
+        if ref:
+            on_map.add(ref)
+    return on_map
+
+
+def _candidate_row(db: Session, ref_id: int, skip_titles: set[str]) -> tuple[Entry, str, str] | None:
+    """(note, title, body) for a live public ordinary note whose title is new, else None."""
+    from tessellate.entry import manager_text
+
+    entry = whiteboard_repo.entry(db, ref_id)
+    if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
+        return None
+    text = manager_text.readable_content(entry)
+    title = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
+    if title.casefold() in skip_titles:
+        return None
+    return entry, title, " ".join(text.replace(title, "", 1).split())[:NOTE_CHARS]
 
 
 def _ask_model(topic: str, parent: str, rows: list[tuple[Entry, str, str]]) -> list[tuple[str, int]]:
@@ -147,7 +161,7 @@ def _ask_model(topic: str, parent: str, rows: list[tuple[Entry, str, str]]) -> l
 def _parent_topic(db: Session, node: WhiteboardObject) -> str | None:
     if node.parent_id is None:
         return None
-    up = db.get(WhiteboardObject, node.parent_id)
+    up = whiteboard_repo.object_by_id(db, node.parent_id)
     return _topic_text(db, up) if up is not None else None
 
 
@@ -191,7 +205,7 @@ def suggest_branches(board_id: int, node_id: int, db: Session = Depends(get_sess
     if not topic:
         raise HTTPException(status_code=422, detail="Give the topic some words first: they are what the notes are found by.")
     parent = _parent_topic(db, node)
-    children = db.scalars(select(WhiteboardObject).where(WhiteboardObject.parent_id == node.id)).all()
+    children = whiteboard_repo.children_of(db, node.id)
     have = {_topic_text(db, child).casefold() for child in children} | {topic.casefold()}
     rows = _candidates(db, board_id, f"{topic} {parent or ''}".strip(), have)
     if not rows:
@@ -218,7 +232,7 @@ def _title_of(text: str) -> str:
 
 def _refs_on_map(db: Session, board_id: int) -> set[int]:
     out: set[int] = set()
-    for obj in db.scalars(select(WhiteboardObject).where(WhiteboardObject.board_id == board_id)):
+    for obj in whiteboard_repo.board_objects(db, board_id):
         try:
             ref = json.loads(obj.data or "{}").get("ref_id")
         except (TypeError, ValueError):
@@ -234,7 +248,7 @@ def _note_behind(db: Session, node: WhiteboardObject) -> Entry | None:
     except (TypeError, ValueError):
         ref = None
     # A document topic's ref_id is a Document id, not an Entry id.
-    entry = db.get(Entry, ref) if ref and node.kind == "note" else None
+    entry = whiteboard_repo.entry(db, ref) if ref and node.kind == "note" else None
     if entry is None or entry.is_deleted or entry.is_private or entry.is_board:
         return None
     return entry
@@ -265,7 +279,7 @@ def _link_suggestions(db: Session, entry: Entry, board_id: int, have: set[str]) 
     ids += [link.source_entry_id for link in links if link.target_entry_id == entry.id]
     on_map, seen, out = _refs_on_map(db, board_id), set(have), []
     for other_id in dict.fromkeys(ids):
-        other = db.get(Entry, other_id)
+        other = whiteboard_repo.entry(db, other_id)
         if other is None or other.id == entry.id or other.id in on_map:
             continue
         if other.is_deleted or other.is_private or other.is_board:
@@ -292,7 +306,7 @@ def expand_from_note(board_id: int, node_id: int, db: Session = Depends(get_sess
     from tessellate.entry import manager_text
 
     title = _title_of(manager_text.readable_content(entry))
-    children = db.scalars(select(WhiteboardObject).where(WhiteboardObject.parent_id == node.id)).all()
+    children = whiteboard_repo.children_of(db, node.id)
     have = {_topic_text(db, child).casefold() for child in children}
     found = _heading_suggestions(entry, title, have)
     found += _link_suggestions(db, entry, board_id, have | {s["text"].casefold() for s in found})
@@ -322,12 +336,12 @@ def add_branches(board_id: int, node_id: int, body: BranchesBody, db: Session = 
     from tessellate.entry import manager_text
 
     parent = _node_or_404(db, board_id, node_id)
-    siblings = db.scalars(select(WhiteboardObject).where(WhiteboardObject.parent_id == parent.id)).all()
+    siblings = whiteboard_repo.children_of(db, parent.id)
     made = []
     for i, item in enumerate(body.items):
         source = None
         if item.note_id is not None:
-            entry = db.get(Entry, item.note_id)
+            entry = whiteboard_repo.entry(db, item.note_id)
             if entry is not None and not entry.is_deleted and not entry.is_private:
                 text = manager_text.readable_content(entry)
                 source = (manager_text.extract_title(text) or text.strip().split("\n")[0] or "Untitled").strip()[:100]
@@ -341,8 +355,7 @@ def add_branches(board_id: int, node_id: int, body: BranchesBody, db: Session = 
             z=1,
             parent_id=parent.id,
         )
-        db.add(obj)
-        db.flush()
+        whiteboard_repo.add_row(db, obj)
         events.record(db, "created", "whiteboard_object", obj.id, f"topic on map {board_id} (suggested)",
                       payload={"after": _object_state(obj)})
         made.append(obj)
@@ -364,9 +377,7 @@ def _branch_outline(db: Session, node: WhiteboardObject) -> list[tuple[int, str]
     """(depth, words) for the topic and everything under it, depth first in
     sibling order, at most `SUMMARY_TOPICS`; a topic with no words is skipped
     but its branch is not."""
-    rows = db.scalars(
-        select(WhiteboardObject).where(WhiteboardObject.board_id == node.board_id, WhiteboardObject.kind.in_(TOPIC_KINDS))
-    ).all()
+    rows = whiteboard_repo.objects_of_kinds(db, node.board_id, TOPIC_KINDS)
     children: dict[int, list[WhiteboardObject]] = {}
     for row in rows:
         if row.parent_id is not None:
@@ -435,7 +446,8 @@ def summarise_branch(board_id: int, node_id: int, db: Session = Depends(get_sess
     summary, source, reason = "", "outline", "offline"
     if len(outline) > 1 and deps.get_ollama().is_running():
         try:
-            summary = _ask_for_summary(outline)
+            with activity.track("generation", "Summarising a branch", stoppable=False):
+                summary = _ask_for_summary(outline)
             reason = "unusable"
         except Exception:
             logging.getLogger("tessellate.whiteboard").warning("Branch summary: the model failed", exc_info=True)

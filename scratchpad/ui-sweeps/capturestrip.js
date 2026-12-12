@@ -17,11 +17,18 @@ const { boot } = require("./lib.js");
 
 const HOLD = Number(process.env.HOLD || 4000);
 const WIDTH = Number(process.env.WIDTH || 390);
-const BUNDLE = /\/js\/(documents|documents-code|documents-prose|library|margin-reader)\.js/;
+// The Library bundle is now many files (app.js's lazy list: documents-toolbar.js holds `mountDocToolbarControlsFor`),
+// so every documents-*.js is held, not the five names the old list had.
+const BUNDLE = /\/js\/(documents[a-z-]*|library[a-z-]*|margin-reader)\.js/;
 
 (async () => {
+  // The sweep is about the bundle arriving late, so it must not start with every lazy module loaded
+  // (the re-run list sets SWEEP_EAGER for older sweeps; here it left no sample before the bundle).
+  delete process.env.SWEEP_EAGER;
   const phone = WIDTH < 600;
   const { browser, page } = await boot({
+    // `page.route` does not see what the service worker answers (OPEN 1108), so the hold below never held anything.
+    serviceWorkers: "block",
     viewport: { width: WIDTH, height: phone ? 844 : 900 },
     ...(phone ? { hasTouch: true, isMobile: true } : {}),
   });
@@ -31,7 +38,8 @@ const BUNDLE = /\/js\/(documents|documents-code|documents-prose|library|margin-r
     return route.continue().catch(() => {});
   });
   hold = true;
-  await page.goto(page.url(), { waitUntil: "domcontentloaded" });
+  // A reload: the address carries a hash (#/dashboard), so `goto(page.url())` was a same-document move and held nothing.
+  await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(2500);
   await page.evaluate(() => { switchTab("notes"); showNotesSection("capture", { focus: true }); });
   const samples = [];
@@ -48,7 +56,7 @@ const BUNDLE = /\/js\/(documents|documents-code|documents-prose|library|margin-r
       shown: true,
       rows,
       height: Math.round(bar.getBoundingClientRect().height * 10) / 10,
-      bundle: typeof docToolbarMode === "function",
+      bundle: typeof docToolbarCollapsed === "function",
       more: Boolean(more) && !more.hidden,
       overflowX: bar.scrollWidth > bar.clientWidth + 1,
     };
@@ -85,7 +93,8 @@ const BUNDLE = /\/js\/(documents|documents-code|documents-prose|library|margin-r
     after.filter((s) => s.rows !== 1).slice(0, 2).map(line).join(" | "));
   const heights = new Set([...before, ...after].map((s) => s.height));
   check("the strip's box does not change height when the bundle lands", heights.size === 1, [...heights].join(", "));
-  check("no sideways scroll inside the strip", [...before, ...after].every((s) => !s.overflowX));
+  check("no sideways scroll inside the strip", [...before, ...after].every((s) => !s.overflowX),
+    [...before, ...after].filter((s) => s.overflowX).slice(0, 3).map(line).join(" | "));
   await browser.close();
   console.log(failures ? `${failures} FAILED` : "all ok");
   process.exit(failures ? 1 : 0);

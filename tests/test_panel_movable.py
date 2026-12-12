@@ -178,7 +178,8 @@ def test_a_press_on_a_head_keeps_the_focus_and_selects_nothing() -> None:
 
 def test_the_module_is_lazy_and_loads_its_stylesheet() -> None:
     app = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js"]' in app
+    # panel-stacking.js was carved out of panel-movable.js (L624, d9db49da3) and loads with it.
+    assert 'panelMovable: ["/css/panel-movable-lazy.css", "/js/panel-movable.js", "/js/panel-stacking.js"]' in app
     assert 'ensureModule("panelMovable")' in (ROOT / "frontend" / "js" / "drag-edge.js").read_text(encoding="utf-8")
     assert (ROOT / "frontend" / "css" / "panel-movable-lazy.css").is_file()
 

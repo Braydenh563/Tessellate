@@ -47,7 +47,7 @@ from urllib.parse import urlparse
 import requests
 
 from tessellate.ai import captions_process
-from tessellate.core import activity
+from tessellate.core import activity, sealed_files
 
 logger = logging.getLogger("tessellate.captions")
 
@@ -197,6 +197,7 @@ class Session:
     #: ended, so Stop can write a Recording whose transcript seeks the audio.
     keep_audio: bool = False
     spool: Path | None = None
+    sealed: bool = False  # a private space's spool is written sealed (L-world-class-670)
     line_start: int = 0
     timings: list[tuple[int, int]] = field(default_factory=list)
 
@@ -215,10 +216,14 @@ class Session:
         waveform the Recordings shelf draws. Returns (size in bytes, peaks)."""
         if self.spool is None or not self.spool.is_file():
             return 0, []
-        total = self.spool.stat().st_size // 2 * 2
+        with sealed_files.readable(self.spool) as plain:
+            return self._wav_from(Path(plain), dest, bins)
+
+    def _wav_from(self, spool: Path, dest: Path, bins: int) -> tuple[int, list[int]]:
+        total = spool.stat().st_size // 2 * 2
         per_bin = max(2, total // bins // 2 * 2)
         peaks: list[int] = []
-        with self.spool.open("rb") as src, wave.open(str(dest), "wb") as out:
+        with spool.open("rb") as src, wave.open(str(dest), "wb") as out:
             out.setnchannels(1)
             out.setsampwidth(2)
             out.setframerate(SAMPLE_RATE)
@@ -272,8 +277,12 @@ class Session:
         before = self.heard_ms
         self.heard_ms += len(chunk) // BYTES_PER_MS
         if self.spool is not None:
-            with self.spool.open("ab") as out:
-                out.write(chunk)
+            try:
+                sealed_files.append(self.spool, chunk, sealed=self.sealed)
+            except sealed_files.SealedError:  # the space shut: the audio is dropped, never written plain
+                self.discard_audio()
+                self.spool = None
+                self.keep_audio = False
         if _rms(chunk) >= SILENCE_RMS:
             if not self.voiced:
                 self.line_start = before
@@ -409,7 +418,7 @@ def _sweep_spools() -> None:
             logger.debug("could not remove a stale captions spool", exc_info=True)
 
 
-def begin(keep_audio: bool = False) -> Session:
+def begin(keep_audio: bool = False, sealed: bool = False) -> Session:
     """A new session, the only one: a second microphone stream would double
     every caption. Raises CaptionsError when the helper is not there.
     `keep_audio` is the page's switch (Settings, General, Microphone)."""
@@ -417,7 +426,7 @@ def begin(keep_audio: bool = False) -> Session:
     if not info["available"]:
         raise CaptionsError(info["hint"] or NO_HELPER_HINT)
     _own_helper()  # the first use starts the app's own helper
-    session = Session(keep_audio=keep_audio)
+    session = Session(keep_audio=keep_audio, sealed=sealed)
     if keep_audio:
         from tessellate.core import recordings
 

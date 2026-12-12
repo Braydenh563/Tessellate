@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_unwrap import unwrap
+from tests._app_js import documents_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -25,7 +27,7 @@ def _rules():
     for path in CSS:
         text = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
         for match in re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", text):
-            yield path.name, match.group(1).strip(), match.group(2)
+            yield path.name, unwrap(match.group(1).strip()), match.group(2)
 
 
 def _props(body: str) -> dict[str, str]:
@@ -47,7 +49,7 @@ def test_focus_mode_opens_the_suggestions_as_a_side_panel() -> None:
     )
     side = [body for _, sel, body in _rules() if ".doc-focus" in sel and "#doc-prose-panel" in sel]
     assert any("position: fixed" in b for b in side), "the suggestions are not a side panel in focus mode"
-    docs = (FRONTEND / "js" / "documents.js").read_text(encoding="utf-8")
+    docs = documents_text()
     assert docs.count("docFocusSyncProse();") >= 3, "the floating dock's Suggestions does not follow the panel"
 
 
@@ -63,14 +65,16 @@ def test_the_suggestions_panel_fits_its_own_width() -> None:
     # line): the head is one row at every width, and what gives way is the
     # name, never the buttons (which once ran off the panel) or the count.
     heads = [_props(body) for _, sel, body in rules if sel == ".doc-prose-head"]
-    assert heads and all(h.get("flex-wrap") == "nowrap" for h in heads), "the suggestions head wraps"
+    # Split into several guarded rules when it moved (L-ui-modernisation-51): no piece may say anything else.
+    wraps = [h["flex-wrap"] for h in heads if "flex-wrap" in h]
+    assert wraps and all(w == "nowrap" for w in wraps), "the suggestions head wraps"
     name = [_props(body) for _, sel, body in rules if sel == ".doc-prose-name"]
     assert name and name[0].get("min-width") == "0" and name[0].get("text-overflow") == "ellipsis", (
         "the head's name cannot give way, so the buttons would"
     )
     count = [_props(body) for _, sel, body in rules if sel == ".doc-prose-count"]
     assert count and count[0].get("flex") == "none", "the head's count can be cut"
-    docs = (FRONTEND / "js" / "documents.js").read_text(encoding="utf-8")
+    docs = documents_text()
     line = docs.split("function docFindingLine(", 1)[1].split("\n}\n", 1)[0]
     assert "words.title" in line and "why.title" in line, (
         "an ellipsised finding row does not carry its whole text in a title"
@@ -81,7 +85,7 @@ def test_the_grip_width_lives_on_the_tab_page() -> None:
     """Focus mode's side panel and the page's padding beside it read the width
     the grip set; only a property on their common ancestor gives both one
     number (on the panel, the padding's `var()` computed to 0)."""
-    docs = (ROOT / "frontend" / "js" / "documents.js").read_text(encoding="utf-8")
+    docs = documents_text()
     assert '($("tab-documents") || panel).style.setProperty("--doc-prose-w"' in docs
     css = "".join(
         re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
@@ -98,13 +102,13 @@ def test_a_narrow_panels_head_buttons_are_one_icon_group() -> None:
     tools are icon squares at every width (the Dictionary and the side in
     the ⋯); below 26rem Fix N's words are visually hidden too (never
     dropped: its title and label say the number), so the row stays one."""
-    css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     block = css[css.index("@container doc-prose (max-width: 26rem)"):]
     block = block[: block.index("\n}\n")]
     assert ".doc-prose-tools > .doc-prose-fix-all .ph-text" in block
     assert "clip-path: inset(50%)" in block
     assert "flex-basis: 100%" not in block
-    docs = (ROOT / "frontend" / "js" / "documents.js").read_text(encoding="utf-8")
+    docs = documents_text()
     head = docs.split("function docProseHeader(", 1)[1].split("\n}\n", 1)[0]
     assert "kebabMenu(" in head and "openDocDictionary()" in head and "toggleDocProseDock()" in head

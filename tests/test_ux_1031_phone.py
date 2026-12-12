@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,10 +26,16 @@ FITS_AT_390 = {
     "wb-format-tabs",
     "skills-tabs",
     "tasks-tabs",
+    "tools-tabs",
+    "appearance-tabs",
 }
 
 
 def _text(*parts: str) -> str:
+    if parts[-1] == "settings-controls.js":
+        from tests._app_js import with_pieces
+
+        return with_pieces("settings-controls.js")
     return ROOT.joinpath(*parts).read_text(encoding="utf-8")
 
 
@@ -43,7 +50,7 @@ def test_a_strip_in_the_page_fades_or_is_measured_to_fit():
 
 
 def test_the_off_canvas_sidebar_is_inert_until_it_opens():
-    text = _text("frontend", "js", "sheets-selects.js")
+    text = frontend_text("sheets-selects.js")
     assert 'aside.inert = phone && !aside.classList.contains("sidebar-sheet-open")' in text
 
 
@@ -58,7 +65,8 @@ def test_settings_has_a_jump_list_with_the_groups_of_a_long_pane():
 def test_a_tool_group_turns_all_off_or_all_on_in_one_save():
     js = _text("frontend", "js", "settings-controls.js")
     assert 'all.className = "linklike tool-group-all"' in js
-    save = js.split("async function saveToolGroup(", 1)[1].split("\n}\n", 1)[0]
+    # Nested in the Tools block and queued (queueToolSave, acd246626), so not async and ended by its indented brace.
+    save = js.split("function saveToolGroup(", 1)[1].split("\n  }\n", 1)[0]
     # One request for the group, the boxes follow the answer, a failure puts them back.
     assert save.count('apiJson("/preferences"') == 1
     assert "disabled_tools" in save and "check.checked" in save and "catch" in save
@@ -71,7 +79,7 @@ def test_a_tool_group_turns_all_off_or_all_on_in_one_save():
 
 
 def test_the_guide_says_a_group_has_its_own_switch():
-    more = _text("src", "tessellate", "ai", "help_topics_more.py") + _text("src", "tessellate", "ai", "help_topics_more_mid.py")
+    more = _text("src", "tessellate", "ai", "help_topics_more.py") + _text("src", "tessellate", "ai", "help_topics_more_mid.py") + _text("src", "tessellate", "ai", "help_topics_more_front.py") + _text("src", "tessellate", "ai", "help_topics_more_canvas.py")
     body = more.split('"id": "tools-setting"', 1)[1].split('"badge"', 1)[0]
     assert "Turn all off" in body
     text = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', body.split('"body": (', 1)[1]))

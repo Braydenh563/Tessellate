@@ -9,17 +9,26 @@ Show in graph; the Library's note card has its twin's Remind me and Link to.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from tests._app_js import frontend_text
+from datetime import timedelta
 from pathlib import Path
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARY = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 #: The board code and the Boards & maps gallery split out of it (INBOX 1772).
-BOARDS = "".join((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8") for n in ("whiteboard.js", "boards-gallery.js"))
+BOARDS = "".join(frontend_text(n) for n in ("whiteboard.js", "boards-gallery.js"))
 
 
 def _soon() -> str:
-    return (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
+    return (SUITE_NOW + timedelta(hours=2)).isoformat()
 
 
 def test_a_reminder_can_point_at_a_document(client):
@@ -59,7 +68,7 @@ def test_the_menus_offer_the_rows():
     note = LIBRARY.split('if (item.kind === "note") {', 1)[1].split("if (item.kind === \"tag\")", 1)[0]
     assert "remindAbout(" in note
     assert "linkNoteFromLibrary(" in note
-    document = LIBRARY.split('if (item.kind === "document" || item.kind === "diagram") {', 1)[1].split('if (item.kind === "archived") {', 1)[0]
+    document = LIBRARY.split("if (libraryIsDoc(item.kind)) {", 1)[1].split('if (item.kind === "archived") {', 1)[0]
     assert "remindAbout(" in document
     #: The note's door takes a document too (note-cards.js, `{ document: true }`).
     assert "showNoteInGraph(item.id, { document: true })" in document

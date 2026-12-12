@@ -11,11 +11,11 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 from tests import _js_scope
+from tests._clock import pin_clock
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 10, 30, 9, 0)
@@ -23,8 +23,7 @@ NOW = datetime(2026, 10, 30, 9, 0)
 
 @pytest.fixture()
 def clock(monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
 
 
 def _note(session, when: datetime, text: str = "A note") -> None:
@@ -101,7 +100,7 @@ def test_nothing_to_draw_draws_nothing(client, clock, session):
 #: The strip was a bare spark; the owner (2026-11-12) could not read a value
 #: off it, so it is the chart recipe's line now, with a tooltip and a table.
 def test_the_reply_kit_draws_a_timeline_panel_with_the_chart_recipe():
-    kit = _js_scope.unwrapped((ROOT / "frontend" / "js" / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "timeline: (event) => replyTimelinePanel(event)" in kit
     body = kit.split("function replyTimelinePanel", 1)[1].split("\n}\n", 1)[0]
     assert "drawAskChart(" in body and "event.points" in body and "event.labels" in body
@@ -111,7 +110,9 @@ def test_every_chart_shows_its_values_and_fits_its_labels():
     js = (ROOT / "frontend" / "js" / "ask-chart.js").read_text(encoding="utf-8")
     draw = js.split("function drawAskChart", 1)[1].split("\n  }\n", 1)[0]
     assert "interactive: true" in draw
-    assert "askChartFit(askChartLabel(chart, row.label), slot * every" in js
+    # The scatter kind (L-chat-229) got its own fixed room, so the call is a ternary now; the intent (an x label is cut
+    # to the slot it owns, `slot * every`) is unchanged.
+    assert "askChartFit(askChartLabel(chart, row.label), chart.kind === \"scatter\" ? 80 : slot * every" in js
     css = (ROOT / "frontend" / "css" / "03-dashboard-widgets.css").read_text(encoding="utf-8")
     assert ".ask-chart-tip {" in css and ".ask-chart-hit {" in css
 

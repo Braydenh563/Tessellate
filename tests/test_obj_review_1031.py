@@ -6,6 +6,7 @@ and a drop that changes nothing on screen."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._objmove_node import JS, needs_node, run
 
@@ -358,5 +359,5 @@ def test_the_phone_tray_sheet_focuses_its_first_item_not_its_close_button():
 
 def test_the_picture_grip_says_a_note_card_ignores_the_width():
     # uxfix-1031 item 14: "Width set on a note card does nothing visible" (a thumbnail ignores it by design).
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "image-layout.js").read_text(encoding="utf-8")
+    js = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "image-layout.js").read_text(encoding="utf-8"))
     assert "A note card shows it the same size whatever the width." in js

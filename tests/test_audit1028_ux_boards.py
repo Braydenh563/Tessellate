@@ -1,5 +1,6 @@
 """Audit 1028 board and mind map UI rows: U12, U14 to U17, U21 to U28, U30, B12."""
 
+from tests._app_js import frontend_text
 import re
 from pathlib import Path
 
@@ -7,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 CSS = ROOT / "frontend" / "css"
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-WB = (JS / "whiteboard.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
 MISC = (CSS / "07-whiteboard-misc.css").read_text(encoding="utf-8")
 # The boot stylesheets are at their gzip cap (tests/test_boot_budget.py): these rows' rules are lazy.
 LAZY = (CSS / "library-lazy.css").read_text(encoding="utf-8")
@@ -24,10 +25,10 @@ def _block(source: str, start_marker: str, end_marker: str) -> str:
 def _tool_keys() -> dict[str, str]:
     """tool -> the key text the board's own key table binds it to."""
     keys = {}
-    table = _block(WB, "const WB_TOOL_KEYS = {", "\n  };")
+    table = _block(WB, "WB_TOOL_KEYS = {", "\n  };")
     for letter, tool in re.findall(r'^\s{4}(\w): "([\w-]+)",', table, re.M):
         keys.setdefault(tool, letter.upper())
-    shifted = _block(WB, "const WB_TOOL_SHIFT_KEYS = {", "\n  };")
+    shifted = _block(WB, "WB_TOOL_SHIFT_KEYS = {", "\n  };")
     for letter, tool in re.findall(r'^\s{4}(\w): "([\w-]+)",', shifted, re.M):
         keys[tool] = "Shift+" + letter.upper()
     keys["image"] = "I"  # WB_ACTION_KEYS: the picture button
@@ -59,7 +60,7 @@ def test_delete_stands_apart_from_undo_and_redo_in_the_dock_but_not_in_the_side_
 
 # U24 ------------------------------------------------------------------------
 
-MAP = (JS / "whiteboard-map.js").read_text(encoding="utf-8")
+MAP = frontend_text("whiteboard-map.js")
 
 
 def test_a_topic_inside_the_slide_margin_of_the_edge_is_revealed_not_left_there():
@@ -93,7 +94,7 @@ def test_the_phone_bar_is_one_row_and_the_format_panel_stays_reachable_from_more
     assert ".wb-topbar #wb-format-btn" in rule and ".wb-menu-caret" in rule and "display: none" in rule
     assert ".wb-topbar .wb-topbar-right {\n    gap: 0;" in rule
     # The button goes, the command stays: More lists every command the bar does not carry (wbPhoneCarries).
-    commands = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     assert 'id: "format-panel"' in commands and 'menu: "Format panel"' in commands
     # The picker's phone face is the name alone and its tooltip the whole row.
     assert "opt.dataset.faceNarrow = board.title;" in WB
@@ -198,7 +199,7 @@ def test_the_template_offers_close_button_is_a_real_target_and_the_strip_keeps_i
 
 
 def test_the_shortcut_sheet_reads_each_commands_surface_so_a_shared_key_is_never_ambiguous():
-    commands = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     render = _block(commands, "function renderWbShortcutSheet(list) {", "\n}\n")
     # With a board open: that surface's keys only. Otherwise every key, a shared one naming its surface.
     assert 'wbIsMap() ? "map" : "board"' in render

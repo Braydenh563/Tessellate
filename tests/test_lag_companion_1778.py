@@ -15,6 +15,9 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
+from tests._css_paths import sheets
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -47,14 +50,14 @@ def test_no_script_writes_an_atlas_ease_property_nothing_reads() -> None:
 
 
 def test_the_companion_css_has_no_has_selector() -> None:
-    css = _strip_css((CSS / "08-consistency.css").read_text(encoding="utf-8"))
+    css = _strip_css(sheets("07-whiteboard-misc.css", "characters-lazy.css"))
     bad = [line.strip()[:120] for line in css.splitlines() if "nm-buddy" in line and ":has(" in line]
     bad += [line.strip()[:120] for line in css.splitlines() if re.search(r"&(?:\[[^\]]*\])?(?::not\()?:has\(\.atl-figure", line)]
     assert not bad, f"a :has() on the companion re-matches its 790 elements on every insert or remove: {bad}"
 
 
 def test_the_companion_css_reads_the_marker_attribute() -> None:
-    css = _strip_css((CSS / "08-consistency.css").read_text(encoding="utf-8"))
+    css = _strip_css(sheets("07-whiteboard-misc.css", "characters-lazy.css"))
     assert '#nm-buddy[data-atlas-figure]:is([data-pose="lie"], [data-pose="lie-2"], [data-pose="curl"])::before' in css
     assert "#nm-buddy[data-atlas-figure] .nms { opacity: 0; }" in css
     assert '&[data-atlas-figure="masculine"].nmb-walking .nm-buddy-char' in css
@@ -62,7 +65,7 @@ def test_the_companion_css_reads_the_marker_attribute() -> None:
 
 
 def test_the_marker_is_set_and_cleared_where_the_figure_is_mounted() -> None:
-    js = (JS / "avatars.js").read_text(encoding="utf-8")
+    js = frontend_text("avatars.js")
     start = js.index("char.prepend(characterFor(seed).figure());")
     block = js[start : start + 700]
     assert 'char.querySelector(".atl-figure-box")?.dataset.atlasLook' in block
@@ -84,7 +87,7 @@ def test_quick_access_builds_only_the_tiles_it_draws() -> None:
     assert fn.index("if (only && !only.has(key)) continue;") < fn.index("paletteRowParts(row, abouts)"), "the filter must come before the work it saves"
     current = _fn(js, "function quickAccessCurrent(")
     assert "quickCatalogue(new Set(" in current
-    assert "quickCatalogue()" in (JS / "quick-access.js").read_text(encoding="utf-8"), "the picker lists every row"
+    assert "quickCatalogue()" in unwrapped((JS / "quick-access.js").read_text(encoding="utf-8")), "the picker lists every row"
 
 
 def test_a_placement_spends_at_most_a_hundred_milliseconds_and_180_hit_tests() -> None:
@@ -94,6 +97,6 @@ def test_a_placement_spends_at_most_a_hundred_milliseconds_and_180_hit_tests() -
     window's bar in every run; with these numbers the same pages settle on the same perch in a median 148 ms (max 186),
     the Library 119 to 75 ms, the Graph 52 to 36 ms. The retry at the smaller size keeps half of it.
     """
-    js = (JS / "avatars.js").read_text(encoding="utf-8")
+    js = frontend_text("avatars.js")
     assert "budget: { ms: 100, hits: 180, fitMs: 50, fitHits: 80," in js
     assert "ms: 250, hits: 360" not in js

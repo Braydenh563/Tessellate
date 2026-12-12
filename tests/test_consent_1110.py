@@ -7,28 +7,28 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from pathlib import Path
+
+from tests._app_js import frontend_text
 
 import pytest
 from sqlalchemy import func, select
 
 from tessellate.ai import consent, tools
-from tessellate.api import chat_said, chat_turn, routes_chat
-from tessellate.core import clock, config
+from tessellate.core import clock
 from tessellate.core.database import Entry, Reminder
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 11, 10, 9, 0)
 
 
 @pytest.fixture(autouse=True)
 def _fixed_now(monkeypatch):
-    for module in (routes_chat, chat_said, chat_turn):
-        monkeypatch.setattr(module, "user_now", lambda _config: NOW)
+    pin_clock(monkeypatch, NOW)
     #: The run route's summary read the real clock through config and clock, so
     #: between 00:00 and 09:00 UTC "tomorrow at 9" was said back as "today at 9".
-    monkeypatch.setattr(config, "user_now", lambda _config: NOW)
+    pin_clock(monkeypatch, NOW)
     monkeypatch.setattr(clock, "today", lambda: NOW.date())
 
 
@@ -167,11 +167,9 @@ def test_note_about_suica_finds_the_note(client, session):
 
 def _aware_clock(monkeypatch):
     """The real clock is aware (the person's zone); the snooze compared it with a naive stored time."""
-    from tessellate.core import config
 
     aware = NOW.replace(tzinfo=timezone.utc)
-    for module in (routes_chat, chat_said, chat_turn, config):
-        monkeypatch.setattr(module, "user_now", lambda _config: aware)
+    pin_clock(monkeypatch, lambda: aware)
 
 
 def test_a_create_with_a_topic_and_no_words_asks_what_it_says(client, session):
@@ -241,7 +239,7 @@ def test_a_typed_yes_to_a_tool_gives_the_undo_row_and_the_refresh(client, sessio
     assert card["settle"] and card["undo"] and card["undo"][0]["name"] == "delete_note", card
     client.post("/chat/command/run", json={"steps": card["undo"]})
     assert _count(session, "Parked") == 0
-    page = Path("frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    page = frontend_text("ask-compose.js")
     assert "refreshAfterToolChanges(); // what the typed yes wrote" in page
 
 
@@ -281,7 +279,7 @@ def test_confirm_says_it_in_the_composers_words(client, session):
     _notebook(session)
     card = _card(_ask(client, "remind me to call mum tomorrow at 9am"))
     said = client.post("/chat/command/run", json={"steps": card["steps"], "consent_id": card["consent_id"]}).json()["summary"]
-    assert "remind you tomorrow at 9: call mum" in said.lower() and not said.startswith("Done: Updated"), said
+    assert "remind you tomorrow at 9am: call mum" in said.lower() and not said.startswith("Done: Updated"), said
 
 
 def test_a_yes_does_not_reach_a_card_that_is_not_in_the_last_turn(client, session):
@@ -294,7 +292,7 @@ def test_a_yes_does_not_reach_a_card_that_is_not_in_the_last_turn(client, sessio
 
 
 def test_the_page_marks_older_cards_not_pending_and_names_only_the_last_turns():
-    page = Path("frontend/js/answer-kit.js").read_text(encoding="utf-8")
+    page = frontend_text("answer-kit.js")
     start = page.index("function chatHistoryToSend")
     body = page[start:start + 1600]
     assert "delete card.dataset.pendingAct" in body and "pending_id" in body
@@ -325,6 +323,6 @@ def test_a_yes_to_an_offer_that_repeats_a_reminder_still_asks(client, session):
 
 
 def test_a_three_note_request_parks_three_cards():
-    from tessellate.ai import agent
+    from tessellate.ai import agent_policy
 
-    assert agent.MAX_PARKED_CONFIRMS >= 12
+    assert agent_policy.MAX_PARKED_CONFIRMS >= 12

@@ -6,7 +6,7 @@
    are gated as the boot sheet's are. */
 
 /* A puff of smoke: six soft clouds thrown out from the figure's middle and
-   gone, beside it in its rider so they are not faded with it. */
+   gone, beside it in its band so they are not faded with it. */
 /* Set per element from companion-travel.js: `--nmb-burst-delay` and, per puff,
    `--nmb-burst-a` and `--nmb-burst-r` (declared with the poof's, in the boot sheet). */
 .nmb-smoke,
@@ -118,8 +118,8 @@
   aspect-ratio: 56 / 18;
   margin: 0 -28px;
   border-radius: var(--radius-pill);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 88%, white), color-mix(in srgb, var(--muted) 45%, transparent));
-  box-shadow: -14px -6px 0 -2px color-mix(in srgb, var(--bg) 85%, white), 12px -8px 0 -1px color-mix(in srgb, var(--bg) 85%, white);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--page) 88%, white), color-mix(in srgb, var(--muted) 45%, transparent));
+  box-shadow: -14px -6px 0 -2px color-mix(in srgb, var(--page) 85%, white), 12px -8px 0 -1px color-mix(in srgb, var(--page) 85%, white);
 }
 .nmb-bubble::before {
   content: "";
@@ -374,13 +374,16 @@
   :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy {
     &.nmb-act-climb[data-variant="0"] .nmb-hold-l { animation: nmb-reach 0.9s ease-in-out infinite alternate; }
     &.nmb-act-climb[data-variant="1"] .nmb-hold-r { animation: nmb-reach 0.9s ease-in-out infinite alternate; }
-    &.nmb-act-climb[data-variant="2"] :is(.nmb-hold-l, .nmb-hold-r) { animation: nmb-reach 1.3s ease-in-out infinite alternate; }
+    &.nmb-act-climb[data-variant="2"] .nmb-hold-l,
+    &.nmb-act-climb[data-variant="2"] .nmb-hold-r { animation: nmb-reach 1.3s ease-in-out infinite alternate; }
     &.nmb-act-climb[data-variant="2"] .nm-buddy-char { animation: nmb-pull 1.3s ease-in-out infinite alternate; }
     &.nmb-act-climb .nmb-leg-l { animation: nmb-step 0.62s ease-in-out infinite alternate; }
     &.nmb-act-climb .nmb-leg-r { animation: nmb-step 0.62s ease-in-out -0.62s infinite alternate; }
-    &.nmb-act-glide :is(.nmb-leg-l, .nmb-leg-r) { animation: nmb-trail 1.9s ease-in-out infinite alternate; }
+    &.nmb-act-glide .nmb-leg-l,
+    &.nmb-act-glide .nmb-leg-r { animation: nmb-trail 1.9s ease-in-out infinite alternate; }
     &.nmb-act-glide .nmb-leg-r { animation-delay: -0.95s; }
-    &.nmb-act-drift :is(.nmb-leg-l, .nmb-leg-r) { animation: nmb-trail 4.6s ease-in-out infinite alternate; }
+    &.nmb-act-drift .nmb-leg-l,
+    &.nmb-act-drift .nmb-leg-r { animation: nmb-trail 4.6s ease-in-out infinite alternate; }
     &.nmb-act-drift .nmb-leg-r { animation-delay: -2.3s; }
   }
 }

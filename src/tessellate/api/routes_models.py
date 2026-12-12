@@ -39,8 +39,13 @@ from tessellate.api.this_computer import this_computer_only
 router = APIRouter(prefix="/models", tags=["models"])
 
 
+#: A model name is a short tag ("qwen2.5:1.5b-instruct-q4_K_M"); unbounded, a
+#: 300k-character name was echoed whole in the 400 (deep audit 1212 harness row 15).
+MODEL_NAME_MAX = 200
+
+
 class ChatModelBody(BaseModel):
-    name: str
+    name: str = Field(max_length=MODEL_NAME_MAX)
 
 
 class EmbeddingBackendBody(BaseModel):
@@ -51,12 +56,12 @@ class EmbeddingBackendBody(BaseModel):
 
 
 class PullBody(BaseModel):
-    name: str
+    name: str = Field(max_length=MODEL_NAME_MAX)
 
 
 class UtilityModelBody(BaseModel):
     # "" means "use the chat model".
-    name: str = ""
+    name: str = Field(default="", max_length=MODEL_NAME_MAX)
 
 
 class FeatureModelBody(BaseModel):
@@ -68,13 +73,13 @@ class FeatureModelBody(BaseModel):
     """
 
     feature: str = Field(min_length=1, max_length=40)
-    name: str = ""
+    name: str = Field(default="", max_length=MODEL_NAME_MAX)
 
 
 class VisionModelBody(BaseModel):
     # "" means "auto-detect", the first installed model that declares the
     # "vision" capability. See ModelManager.resolve_vision_model.
-    name: str = ""
+    name: str = Field(default="", max_length=MODEL_NAME_MAX)
 
 
 class ProviderBody(BaseModel):
@@ -150,6 +155,9 @@ class _ListFlight:
 
 _installed_lock = threading.Lock()
 _installed_known: dict[tuple[str, str], list[dict] | None] = {}
+#: When the request behind each `_installed_known` list was sent (monotonic): a download is only reported
+#: finished alongside a list asked after it finished (`_installed_after_pulls`).
+_installed_known_asked: dict[tuple[str, str], float] = {}
 _installed_flights: dict[tuple[str, str], _ListFlight] = {}
 #: Runners whose first, cold poll already waited `INSTALLED_COLD_BUDGET` and
 #: heard nothing: the polls after it do not wait again (INBOX 1492: a runner
@@ -236,7 +244,7 @@ def _installed_state(client, *, patient: bool = True) -> tuple[list[dict] | None
 def _run_list_flight(client, key: tuple[str, str], flight: _ListFlight) -> None:  # noqa: ANN001
     try:
         flight.result = [
-            {"name": m.get("name", ""), "size": m.get("size", 0), "uses": model_cards.installed_uses(m)}
+            {"name": m.get("name", ""), "size": m.get("size", 0), "uses": model_cards.installed_uses(m), "details": m.get("details") or {}}
             for m in client.list_models()
         ]
     except OllamaError:
@@ -247,6 +255,7 @@ def _run_list_flight(client, key: tuple[str, str], flight: _ListFlight) -> None:
         with _installed_lock:
             if flight.error is None:
                 _installed_known[key] = flight.result
+                _installed_known_asked[key] = flight.started
                 _installed_cold_paid.discard(key)
             _installed_flights.pop(key, None)
         flight.done.set()
@@ -277,7 +286,15 @@ def _recent_pulls(pulls: dict[str, dict], now: float) -> tuple[list[str], list[s
         return new, recent, min((_pull_done_seen[n] for n in recent), default=now)
 
 
-def _installed_after_pulls(client, installed: list[dict], pulls: dict[str, dict]) -> list[dict]:  # noqa: ANN001
+def _installed_after_pulls(client, installed: list[dict], pulls: dict[str, dict]) -> tuple[list[dict], dict[str, dict]]:  # noqa: ANN001
+    """`(installed, pulls)`. A download whose model the list does not show yet is reported still running, for
+    up to `PULL_LIST_RETRY_SECONDS`: "Downloaded" then never arrives beside the list from before it, however
+    long the runner's list takes on a loaded machine (CI on #230, 3.13), and no poll waits longer for it."""
+    listed = _installed_listing_pulls(client, installed, pulls)
+    return listed, _pulls_as_listed(pulls, listed)
+
+
+def _installed_listing_pulls(client, installed: list[dict], pulls: dict[str, dict]) -> list[dict]:  # noqa: ANN001
     now = time.monotonic()
     new, recent, since = _recent_pulls(pulls, now)
     fresh = [n for n in recent if not _name_matches(n, installed)]
@@ -295,7 +312,29 @@ def _installed_after_pulls(client, installed: list[dict], pulls: dict[str, dict]
             break
         if flight.started >= since:  # asked after the download finished: its answer, or what was known
             return flight.result if flight.error is None and flight.result is not None else installed
+    # A runner that refuses the list (OllamaError) has answered too; only an
+    # unexpected error leaves it unanswered, and then a finished pull reads
+    # "running" (bar full, its counts kept) for at most PULL_LIST_RETRY_SECONDS.
+    with _installed_lock:
+        answered = _installed_known_asked.get(key, float("-inf")) >= since
+    if not answered:
+        for name in fresh:
+            pulls[name] = {**pulls[name], "status": "running"}
     return installed
+
+
+def _pulls_as_listed(pulls: dict[str, dict], installed: list[dict]) -> dict[str, dict]:
+    """A download the runner has finished but does not list yet still reads as running, all of it done:
+    "Downloaded" beside a list without the model was the flake on PR 212, 216 and 222. Only for
+    `PULL_LIST_RETRY_SECONDS`, so a model the runner never lists (a renamed tag) does not spin for ever."""
+    now = time.monotonic()
+    with _installed_lock:
+        waiting = {
+            n for n, job in pulls.items()
+            if job.get("status") == "success" and now - _pull_done_seen.get(n, now) < PULL_LIST_RETRY_SECONDS
+        }
+    waiting = {n for n in waiting if not _name_matches(n, installed)}
+    return {n: ({**job, "status": "running"} if n in waiting else job) for n, job in pulls.items()}
 
 
 def _name_matches(wanted: str, installed: list[dict]) -> bool:
@@ -381,6 +420,20 @@ def _builtin_embedding_install_state() -> dict:
         return {"builtin_embedding_installed": True, "builtin_embedding_installing": False}
 
 
+def _warm_after_pull(name: str) -> None:
+    """A finished download of the model filing will use is loaded at once, so
+    the first note after a fresh install's pull is not the one that waits for
+    the cold load (the launch warm-up ran before the model existed)."""
+    from tessellate.ai import janitor
+
+    manager = deps.get_model_manager()
+    if jobs.same_model_name(name, manager.utility_model()):
+        bgpool.enqueue("warm-filing", janitor.warm_filing_model, manager, deps.get_ollama(), dedupe_key="warm-filing")
+
+
+jobs.AFTER_PULL.append(_warm_after_pull)
+
+
 @router.post("/warm-filing")
 def warm_filing() -> dict:
     """Load the filing model and re-ask for notes left as stand-ins when the
@@ -389,7 +442,7 @@ def warm_filing() -> dict:
     warm-up on the cpu lane so a note saved meanwhile is not queued behind
     it, the retry on the model lane with the filing it belongs to."""
     from tessellate.ai import janitor
-    from tessellate.api import routes_entries
+    from tessellate.entry import filing_background
     from tessellate.core import jobs
 
     #: The graphics card is read by starting a program (up to 3s, cached five
@@ -415,24 +468,20 @@ def warm_filing() -> dict:
     #: Only when a note is waiting: queued unconditionally, a launch with no
     #: notes still showed "Filing a note" in Activity and in the bell (scan
     #: 2026-10-11, one more row per page load).
-    if routes_entries.stand_ins_waiting():
-        jobs.enqueue("file-entry", routes_entries.retry_stand_ins, dedupe_key="retry-stand-ins")
-    return {"status": "ok"}
+    if filing_background.stand_ins_waiting():
+        jobs.enqueue("file-entry", filing_background.retry_stand_ins, dedupe_key="retry-stand-ins")
+    #: Says what it did: `{"status": "ok"}` alone read as a warm model with
+    #: none reachable (deep audit 1212 harness row 14).
+    return {"status": "ok", "warming": reachable}
 
 def _embedding_coverage(session: Session) -> dict:
     """How many live notes search by meaning can find, out of how many there
     are: the "how well" half of INBOX 431 (3). Two counts on the poll that
     already runs; the space filter applies as it does to every query."""
-    from sqlalchemy import func, select
+    from tessellate.repo import graph_layers
 
-    from tessellate.core.database import EmbeddingRecord, Entry
-
-    live = (Entry.is_deleted == False) & (Entry.is_draft == False)  # noqa: E712
-    total = session.scalar(select(func.count(Entry.id)).where(live)) or 0
-    indexed = session.scalar(
-        select(func.count(EmbeddingRecord.id)).join(Entry, Entry.id == EmbeddingRecord.entry_id).where(live)
-    ) or 0
-    return {"indexed": int(indexed), "total": int(total)}
+    indexed, total = graph_layers.embedding_coverage(session)
+    return {"indexed": indexed, "total": total}
 
 
 def _tools_engine() -> str | None:
@@ -441,6 +490,7 @@ def _tools_engine() -> str | None:
     try:
         return "needle" if extras.download_ready("needle") is not None else None
     except Exception:  # noqa: BLE001  # an unreadable extras folder is "not installed"
+        logging.getLogger(__name__).debug("_tools_engine: an unreadable extras folder is 'not installed'", exc_info=True)
         return None
 
 
@@ -480,9 +530,11 @@ def _unreachable_state(ollama, provider: str, running: bool, checking: bool) -> 
 
 
 def _effective_chat_model(running: bool, installed: list[dict], provider: str, chat_model: str) -> str:
-    """The model that answers: the one loaded, when an OpenAI-dialect server lacks the chosen name."""
+    """The model that answers: the one loaded, when an OpenAI-dialect server lacks the chosen name.
+    `served_name` is the answer badge's resolver too, so the header and the badge
+    never name two models (deep audit 1212 ai row 14)."""
     if running and provider != "ollama" and installed and not _name_matches(chat_model, installed):
-        return installed[0]["name"]
+        return jobs.served_name(chat_model, installed)
     return chat_model
 
 
@@ -503,6 +555,8 @@ def _status_chat_fields(  # noqa: ANN001
     chat_model, is_local, privacy_note, local_only, utility_resolved, utility_reason, resolved_vision,
 ) -> dict:
     """The chat backend half of /status: reachability, privacy, and the models in use."""
+    ready = _model_ready(running, installed, provider, chat_model)
+    tools_engine = None if ready else _tools_engine()
     return {
         # Named for Ollama because the whole UI is, and it means "the chat
         # backend is answering", which is the question the pill asks whoever
@@ -520,12 +574,17 @@ def _status_chat_fields(  # noqa: ANN001
         #: cannot write a reply. An OpenAI-dialect server answers with whatever
         #: it has loaded, so any listed model counts there. The Chat tab's
         #: Agent mode gates on this, not on `ollama_running`.
-        "model_ready": _model_ready(running, installed, provider, chat_model),
+        "model_ready": ready,
         #: What can still call tools with no model (INBOX 725): "needle" when
         #: its extra is on disk (`tool_fallback.for_tools`'s own test, a
         #: folder check, no import), so the Chat tab's Agent mode is greyed
         #: only when nothing could run it.
-        "tools_engine": None if running else _tools_engine(),
+        "tools_engine": tools_engine,
+        #: **The one "is the AI off" verdict** (L643): the runner did not
+        #: answer, or no model can write a reply and nothing (Needle) can call
+        #: tools. Every gated control reads this through `aiIsOff`, so the
+        #: clauses live here once instead of in 28 call sites.
+        "ai_off": running is False or (not ready and not tools_engine),
         "unreachable_hint": unreachable_hint,
         # Which dialect is actually in use (§6), so the UI can say so rather
         # than claiming Ollama when the answers came from LM Studio.
@@ -691,7 +750,7 @@ def status(session: Session = Depends(get_session)) -> dict:
         ollama_client.note_online(ollama.base_url)
     pulls = jobs.pull_statuses()
     if running:
-        installed = _installed_after_pulls(ollama, installed, pulls)
+        installed, pulls = _installed_after_pulls(ollama, installed, pulls)
     chat_model = manager.chat_model()
     utility_resolved, utility_reason = manager.utility_resolution()
     # Resolved once. It walks the installed models asking each whether it can

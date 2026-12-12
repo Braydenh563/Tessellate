@@ -11,9 +11,10 @@ from types import SimpleNamespace
 from tests._js_scope import unwrapped
 
 from tessellate.core.overlay import extras
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 MENU = unwrapped((ROOT / "frontend" / "js" / "companion-menu.js").read_text(encoding="utf-8"))
 
 

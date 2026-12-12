@@ -154,12 +154,11 @@ def test_the_route_caps_what_it_is_sent(client):
 
 def test_the_clause_split_stays_linear_on_a_long_whitespace_run():
     # CodeQL 2129: the old split's \s* and \s+ shared a tab run and backtracked.
-    import time
-
     from tessellate.ai import diagram_ask as da
+    from tests._clock import cpu_time
 
     text = "add A" + "\t" * 20000 + "x"
-    start = time.perf_counter()
-    da._CLAUSES.split(da._one_spaced(text))
-    assert time.perf_counter() - start < 0.05
+    with cpu_time() as cpu:
+        da._CLAUSES.split(da._one_spaced(text))
+    assert cpu.took < 0.05
     assert da._CLAUSES.split(da._one_spaced("add A;\tthen\t add B\nrename C to D")) == ["add A", "then add B", "rename C to D"]

@@ -15,9 +15,11 @@ import shutil
 import sqlite3
 import threading
 import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
+from tessellate.core import clock
 from tessellate.core import paths
 from tessellate.core.logbuffer import safe_value
 
@@ -243,7 +245,20 @@ def _copy_aside(destination: Path, target: Path, keep: int) -> None:
         _record_path(old).unlink(missing_ok=True)
 
 
-def backup_now(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS, run=None, origin: str = "") -> Path:  # noqa: ANN001
+class BackupStopped(Exception):  # noqa: N818  # a request honoured, not a fault
+    """Stop was pressed between two steps of `backup_now`. Nothing of the
+    backup is left: the partial file and a copy already renamed are deleted
+    before this is raised, so a caller treats it as "no backup was made"."""
+
+
+def backup_now(  # noqa: ANN001
+    db_path: Path,
+    data_dir: Path,
+    keep: int = KEEP_BACKUPS,
+    run=None,
+    origin: str = "",
+    should_stop: Callable[[], bool] | None = None,
+) -> Path:
     """Take one consistent snapshot and prune old ones.
 
     `keep` was a hard-coded 10 until asked about directly ("backup retention
@@ -253,14 +268,22 @@ def backup_now(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS, run=None
     fixed in code instead of being a preference. `keep` defaults to the old
     constant so a caller that never heard of the preference keeps behaving
     exactly as before.
+
+    `should_stop` is asked between the steps (copy, check, second copy); when
+    it says yes the half-made backup is deleted and `BackupStopped` is raised
+    (L-world-class-29). A caller with no Stop button passes nothing.
     """
+    def halt() -> None:
+        if should_stop is not None and should_stop():
+            raise BackupStopped("the backup was stopped")
+
     #: `run` is the `jobruns.Run` of the caller, when it has one: the steps
     #: and lines the Background tasks row shows while this works.
     run = run if run is not None else _NoRun()
     aside = copy_dir(data_dir)
     run.plan(["Copy the database", "Check the copy"] + (["Copy to your folder"] if aside else []) + ["Remove old backups"])
     run.say("Copying the database.")
-    destination = _free_destination(backups_dir(data_dir), datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S"))
+    destination = _free_destination(backups_dir(data_dir), clock.utc().strftime("%Y%m%d-%H%M%S"))
     #: **The backup gets its name only once it is a whole backup.** Copying
     #: straight into `destination` means a copy that fails part-way (a full
     #: disk is the measured case) leaves a file named like a backup holding
@@ -271,6 +294,7 @@ def backup_now(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS, run=None
     partial = destination.with_name(f"{destination.name}.partial")
     try:
         snapshot(db_path, partial)
+        halt()
         os.replace(partial, destination)
         run.step(1)
         run.say("Checking the copy.")
@@ -282,8 +306,14 @@ def backup_now(db_path: Path, data_dir: Path, keep: int = KEEP_BACKUPS, run=None
             destination.unlink(missing_ok=True)
             raise
         run.step(2)
+        halt()
         more = _second_copy(destination, origin, aside, keep, run)
         _write_record(destination, origin, checked=True, **more)
+    except BackupStopped:
+        _discard_partial(partial)
+        destination.unlink(missing_ok=True)
+        _record_path(destination).unlink(missing_ok=True)
+        raise
     except BaseException:
         _discard_partial(partial)
         raise
@@ -433,7 +463,7 @@ def check_at_boot(db_path: Path) -> dict:
             "ok": ok,
             "result": "ok" if ok else "; ".join(rows)[:500],
             "ms": round((time.perf_counter() - started) * 1000, 1),
-            "at": datetime.now(timezone.utc).isoformat(),
+            "at": clock.utc().isoformat(),
         }
         if not ok:
             logger.error("the notebook file failed its check at start: %s", safe_value(answer["result"]))
@@ -494,7 +524,7 @@ _PARTIAL_GRACE_SECONDS = 3600
 
 
 def _sweep_partials(data_dir: Path) -> None:
-    now = datetime.now(timezone.utc).timestamp()
+    now = clock.utc().timestamp()
     for path in _snapshots(backups_dir(data_dir), ".db.partial"):
         try:
             if now - path.stat().st_mtime > _PARTIAL_GRACE_SECONDS:
@@ -514,7 +544,7 @@ def backup_is_due(db_path: Path, data_dir: Path) -> bool:
     newest = next(iter(backup_files(data_dir)), None)
     if newest is not None:
         age_hours = (
-            datetime.now(timezone.utc)
+            clock.utc()
             - datetime.fromtimestamp(newest.stat().st_mtime, tz=timezone.utc)
         ).total_seconds() / 3600
         if age_hours < BACKUP_EVERY_HOURS:
@@ -559,8 +589,6 @@ def restore_file(
     or one unpacked from an imported zip): the same safety snapshot, the same
     check on a temp copy before the atomic swap."""
     name = label or source_path.name
-    if db_path.exists():
-        backup_now(db_path, data_dir, keep, origin="restore")  # the pre-restore safety copy
 
     # Restore into a temp file that sits beside db_path (same filesystem, so
     # the os.replace below is atomic) instead of streaming pages straight
@@ -573,7 +601,9 @@ def restore_file(
     # temp file nobody depends on.
     tmp_path = db_path.with_name(f"{db_path.name}.restore-tmp")
     try:
-        source = sqlite3.connect(source_path)
+        #: Read-only, so a missing source is an error rather than a new
+        #: empty database created in the backups folder (L-general-446).
+        source = sqlite3.connect(f"file:{source_path}?mode=ro", uri=True)
         try:
             target = sqlite3.connect(tmp_path)
             try:
@@ -617,20 +647,27 @@ def restore_file(
                 "computer was out of disk space."
             )
 
+        #: The pre-restore safety copy is taken only now, after the source
+        #: is copied and checked: taken first, its prune deleted the very
+        #: backup being restored when that was the oldest one at the
+        #: retention count (L-general-446).
+        if db_path.exists():
+            backup_now(db_path, data_dir, keep, origin="restore")
+        # The database runs in WAL mode (database.py), so db_path may still
+        # have a -wal/-shm pair from before the restore, holding frames for
+        # the database about to be replaced. Left in place they would be
+        # replayed onto the new file on its first connection, quietly
+        # bringing back rows the restore was meant to remove. They go before
+        # the swap, not after it, so a crash between the two never pairs the
+        # restored file with the old WAL (L-general-455). The temp file's
+        # own sidecars are cleaned up the same way.
+        for stale in (db_path, tmp_path):
+            Path(f"{stale}-wal").unlink(missing_ok=True)
+            Path(f"{stale}-shm").unlink(missing_ok=True)
         os.replace(tmp_path, db_path)
         # The start-up answer was about the file just replaced; the restored
         # copy passed its own check above, so the notice must not outlive it.
         forget_boot_check(db_path)
-        # The database runs in WAL mode (database.py), so db_path may still
-        # have a -wal/-shm pair from before the restore, holding frames for
-        # the database that just got replaced. Left in place they would be
-        # replayed onto the new file on its first connection, quietly
-        # bringing back rows the restore was meant to remove. The temp
-        # file's own sidecars (if the copy created any) are orphaned by the
-        # rename under their old name and are cleaned up the same way.
-        for stale in (db_path, tmp_path):
-            Path(f"{stale}-wal").unlink(missing_ok=True)
-            Path(f"{stale}-shm").unlink(missing_ok=True)
     except Exception:
         Path(tmp_path).unlink(missing_ok=True)
         Path(f"{tmp_path}-wal").unlink(missing_ok=True)

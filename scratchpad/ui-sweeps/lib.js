@@ -1,4 +1,48 @@
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+// The pre-installed Playwright first; CI's e2e job has only `@playwright/test` (boottime step, test_boottime_ci.py).
+let chromium;
+try { ({ chromium } = require('playwright')); }
+catch (e) { ({ chromium } = require('@playwright/test')); }
+// The two questions a fresh data dir asks after unlock, answered the moment they
+// are drawn, on every document the context loads (an init script, so it is there
+// before the app is). `boot` calls it; a sweep that makes its own context calls
+// it before its first page.
+//
+// **Updates ask once** (the owner, 2026-10-05): a fresh data dir is asked
+// "Check for updates automatically?" after unlock, a dialog that would sit
+// over every click a sweep makes. It is answered "Don't check" here (nothing
+// touches the network either way); UPDATE_ASK=1 leaves it for a sweep that
+// measures the dialog itself.
+//
+// **By watching for the card, not by waiting for it** (L-general-20). The
+// card comes behind the first-run queue, and when is not a number a sweep can
+// know: 6 s on one fresh dir, and past 60 s on another, where it then arrived
+// seconds after the first tab press, over that sweep's next click. A wait of
+// any length either costs a minute on every boot or gives up too soon; an
+// observer answers it the moment it is drawn, on every document a sweep loads
+// or reloads (an init script, so it is there before the app is).
+async function quietFirstRun(ctx) {
+  if (!process.env.UPDATE_ASK) {
+    await ctx.addInitScript(() => {
+      const answer = () => {
+        const card = [...document.querySelectorAll('.confirm-overlay')]
+          .find((o) => /Check for updates automatically/.test(o.textContent));
+        const no = card && [...card.querySelectorAll('button')].find((b) => /Don.t check/.test(b.textContent));
+        if (no) no.click();
+      };
+      new MutationObserver(answer).observe(document, { childList: true, subtree: true });
+    });
+  }
+  //: The recovery-key dialog too (RECOVERY_ASK=1 keeps it): it queues behind the
+  //: first-run turns like the update question, and one that opened after boot's
+  //: one look sat over graphphone's whole run on a fresh dir.
+  if (!process.env.RECOVERY_ASK) {
+    await ctx.addInitScript(() => {
+      const close = () => { const d = document.getElementById('recovery-key-dialog'); if (d && d.open) d.close(); };
+      new MutationObserver(close).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+    });
+  }
+}
+
 const OUT = (process.env.SCRATCH||'.') + '/shots';
 require('fs').mkdirSync(OUT,{recursive:true});
 const PW = 'testpassword123';
@@ -30,11 +74,28 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const CTX_OPTS = ['hasTouch', 'isMobile', 'deviceScaleFactor', 'locale',
   'timezoneId', 'colorScheme', 'reducedMotion', 'forcedColors', 'userAgent', 'permissions',
   'serviceWorkers'];
+//: An Etc zone where the hour now is about 13:00 (Etc/GMT-N is UTC+N; they run -14 to +12).
+function daytimeZone(now = new Date()) {
+  let off = 13 - now.getUTCHours();
+  if (off > 12) off -= 24;
+  if (off < -11) off += 24;
+  return off === 0 ? 'Etc/UTC' : `Etc/GMT${off > 0 ? '-' : '+'}${Math.abs(off)}`;
+}
+//: Fill the lock and submit. The first-run setup asks for the password twice
+//: (L-general-137), so the confirm box is filled whenever it shows; every sweep
+//: logs in through this (L-general-140).
+async function fillLock(page, pw = PW) {
+  await page.fill('#lock-password', pw);
+  if (await page.isVisible('#lock-password-confirm').catch(() => false)) await page.fill('#lock-password-confirm', pw);
+  await page.click('#lock-submit');
+}
+
 async function boot(opts={}) {
   //: SCROLLBARS=1 draws real scrollbars, as Windows does (17px, taking
   //: layout width). Headless Chromium hides them by default, which is the
   //: one difference between a sweep and the owner's desktop window that no
   //: viewport or scale setting reproduces (INBOX 397).
+  //: `opts.buddy` picks the companion after boot (see the end of this function).
   //: `opts.args` are extra Chromium flags (the captions sweep's fake
   //: microphone: --use-fake-device-for-media-stream and a WAV to play).
   const browser = await chromium.launch({
@@ -44,6 +105,10 @@ async function boot(opts={}) {
   });
   const ctxOpts = {viewport: opts.viewport||{width:1440,height:900}, deviceScaleFactor: opts.scale || 1};
   for (const k of CTX_OPTS) if (opts[k] !== undefined) ctxOpts[k] = opts[k];
+  //: `daytime: true` puts the page's clock in the early afternoon, whatever the real hour: the
+  //: companion yawns at night (22:00 to 06:00) in place of a drift or a pick, so a sweep run at
+  //: night failed on a fresh data dir (2026-11-22, companionlife "drift: no change" at 05:53Z).
+  if (opts.daytime && opts.timezoneId === undefined) ctxOpts.timezoneId = daytimeZone();
   const ctx = await browser.newContext(ctxOpts);
   // Deterministic theme: the app remembers the last theme server-side, so a
   // sweep after a dark screenshot run would otherwise measure dark. THEME=dark
@@ -97,6 +162,19 @@ async function boot(opts={}) {
   // FONT=mono (or any `#font-seg` value) sweeps that Appearance font, so
   // touch.js, docks.js and every sweep on this boot can run the font matrix
   // (fontmatrix.js) the way errors.js does.
+  // `timerFns: true` keeps the companion's private timer callbacks (avatars.js is one closure, so nameMarkBuddyTick and
+  // nameMarkBuddyBeat are not globals) in `window.__timerFns`, for a sweep that forces a tick or a beat now. Only
+  // named callbacks of those two, passed on to the real setTimeout unchanged.
+  if (opts.timerFns) {
+    await ctx.addInitScript(() => {
+      const real = window.setTimeout;
+      window.__timerFns = {};
+      window.setTimeout = function (fn, ...rest) {
+        if (typeof fn === 'function' && /^nameMarkBuddy(Tick|Beat)$/.test(fn.name)) window.__timerFns[fn.name] = fn;
+        return real.call(this, fn, ...rest);
+      };
+    });
+  }
   await ctx.addInitScript((font) => {
     try {
       if (font) localStorage.setItem('font', font);
@@ -128,6 +206,7 @@ async function boot(opts={}) {
     const body = require('fs').readFileSync(file, 'utf8');
     await ctx.route(`**/css/${name}*`, (route) => route.fulfill({ body, contentType: 'text/css' }));
   }
+  await quietFirstRun(ctx);
   const page = await ctx.newPage();
   //: SLOW=1 (a loaded machine, load past 30): every wait and the boot get
   //: four times as long, so a sweep measures rather than times out.
@@ -156,10 +235,17 @@ async function boot(opts={}) {
     return false;
   }, null, {timeout:Number(process.env.BOOT_MS||(process.env.SLOW?90000:20000)), polling:100})).jsonValue();
   if (way === 'lock') {
-    await page.fill('#lock-password', PW);
-    await page.click('#lock-submit');
+    await fillLock(page);
   }
-  await page.waitForTimeout(3000);
+  //: Was a fixed 3 s on every boot; the app is ready when the lock is down, the splash is gone and the
+  //: preferences have arrived (what the waits below and every sweep's first step read).
+  await page.waitForFunction(() => {
+    const overlay = document.getElementById('lock-overlay');
+    const splash = document.getElementById('boot-splash');
+    return (!overlay || overlay.classList.contains('hidden')) && (!splash || splash.classList.contains('hidden'))
+      && typeof prefsCache !== 'undefined' && !!prefsCache;
+  }, null, { timeout: Number(process.env.BOOT_MS || (process.env.SLOW ? 90000 : 20000)), polling: 100 }).catch(() => {});
+  await page.waitForTimeout(300);
   //: **The opening curtain** (INBOX 577): after a good password the lock
   //: screen stays up, its button saying "Opening…", while the first tab
   //: draws (`curtainShell`), and fades once it has. Waited out here, or a
@@ -172,7 +258,7 @@ async function boot(opts={}) {
   //: disabled input until the timeout. Give the first unlock the time it needs.
   if (way === 'lock') await page.waitForFunction(() => document.getElementById('lock-overlay')?.classList.contains('hidden'), null, { timeout: Number(process.env.BOOT_MS||20000), polling: 200 }).catch(() => {});
   if (way === 'lock' && await page.$('#lock-password') && await page.isVisible('#lock-password')) {
-    await page.fill('#lock-password', PW); await page.click('#lock-submit'); await page.waitForTimeout(3000);
+    await fillLock(page, PW); await page.waitForTimeout(3000);
   }
   //: **The server preference wins over localStorage** (UX audit, 2026-10-18):
   //: THEME=dark wrote the key before load, but the saved theme then won, so
@@ -180,32 +266,83 @@ async function boot(opts={}) {
   //: choice function once unlocked, and the data-theme is checked.
   {
     const want = process.env.THEME || 'light';
-    await page.evaluate((t) => { if (document.documentElement.dataset.theme !== t && typeof applyThemeChoice === 'function') applyThemeChoice(t); }, want).catch(() => {});
+    //: **Through the app's own quiet window** (CI toursteps and deepflows, 2026-12-06): a theme the sweep corrects is
+    //: a look change like any other, and settings history raises "Theme: dark to light" with an Undo for 10 s,
+    //: at the bottom of a 390 window over Save, so `createNote`'s click timed out behind it. `settingsLook.quiet` is
+    //: the window the Appearance buttons use to keep their own toast; the correction is not a person's act.
+    await page.evaluate((t) => {
+      if (document.documentElement.dataset.theme === t || typeof applyThemeChoice !== 'function') return;
+      if (typeof settingsLook !== 'undefined') settingsLook.quiet = Date.now() + 5000;
+      applyThemeChoice(t);
+    }, want).catch(() => {});
     await page.waitForTimeout(400);
     const got = await page.evaluate(() => document.documentElement.dataset.theme).catch(() => '');
     if (got !== want) console.log('BOOT-WARN: data-theme is', JSON.stringify(got), 'not', want);
   }
+  //: **The font too** (2026-11-22, CI shard 3): fontmatrix saves each font it sweeps to the server, so every
+  //: later sweep in a shared data dir ran in the last one ("readable"), and companionsmooth's card perch and the
+  //: graph popup at 390 failed only after it. FONT=<name> is set the same way; without it the font is the default.
+  await page.evaluate((f) => {
+    if (typeof prefs === 'undefined' || typeof applyAppearance !== 'function') return;
+    const now = prefs.get('font', '');
+    if (f ? now === f : !now) return;
+    if (typeof settingsLook !== 'undefined') settingsLook.quiet = Date.now() + 5000;
+    if (f) prefs.set('font', f); else prefs.remove('font');
+    applyAppearance();
+  }, process.env.FONT || '').catch(() => {});
   await page.evaluate(()=>{ const o=document.getElementById('onboarding-overlay'); if(o) o.classList.add('hidden'); });
+  //: **Settings' listeners load on its first open** (the `settingsControls` bundle), so a sweep
+  //: that sets a Settings control and fires its `change` without opening Settings changed
+  //: nothing: 39 companion sweeps found no `#nm-buddy` (L554). Loaded here only for a sweep
+  //: whose text drives a Settings control that way, so every other boot stays as it was.
+  {
+    let text = '';
+    try { text = require('fs').readFileSync(require.main.filename, 'utf8'); } catch {}
+    if (/\$\('avatar-buddy/.test(text)) await page.evaluate(() => typeof ensureModule === 'function' && ensureModule('settingsControls')).catch(() => {});
+  }
   await page.waitForTimeout(800);
   //: **Updates ask once** (the owner, 2026-10-05): a fresh data dir is asked
   //: "Check for updates automatically?" after unlock, a dialog that would sit
   //: over every click a sweep makes. Answered "Don't check" here (nothing
   //: touches the network either way); UPDATE_ASK=1 leaves it for a sweep
-  //: that measures the dialog itself.
+  //: that measures the dialog itself. Answered through the API first, and the
+  //: card, if it still comes, by `quietFirstRun`'s observer (L-general-20).
   if (!process.env.UPDATE_ASK) {
-    await page.waitForFunction(() => {
-      const card = [...document.querySelectorAll('.confirm-overlay')]
-        .find((o) => /Check for updates automatically/.test(o.textContent));
-      if (!card) return !!(window.prefsCache && window.prefsCache.update_choice_made !== false) || document.readyState === 'complete';
-      const no = [...card.querySelectorAll('button')].find((b) => /Don.t check/.test(b.textContent));
-      if (no) no.click();
-      return true;
-    }, null, {timeout: 4000, polling: 200}).catch(() => {});
+    await page.waitForFunction(() => typeof prefsCache !== 'undefined' && prefsCache, null, {timeout: 8000}).catch(() => {});
+    await page.evaluate(async () => {
+      if (typeof prefsCache === 'undefined' || prefsCache?.update_choice_made !== false) return;
+      Object.assign(prefsCache, await apiJson('/update/choice', { method: 'POST', body: JSON.stringify({ check: false }) }));
+    }).catch(() => {});
   }
-  //: A fresh data dir shows the recovery-key dialog after the first password;
-  //: closed here so it cannot intercept a sweep's clicks. RECOVERY_ASK=1 keeps it.
-  if (!process.env.RECOVERY_ASK) {
-    await page.evaluate(() => { const d = document.getElementById('recovery-key-dialog'); if (d && d.open) d.close(); });
+  //: **Search by meaning asks once too** (semantic-notice.js): the first save
+  //: that wants the missing package raises a sticky toast, which sat over the
+  //: bottom controls of whatever a sweep measured (touch: nine "covered"
+  //: findings, landing mid-run, so it cannot be dismissed at boot; and it landed
+  //: over the tour's Next button, tour.js timed out clicking through it). Answered
+  //: "No thanks" up front, with the same preference write the toast makes, so
+  //: it is never asked; SEMANTIC_ASK=1 leaves it for a sweep that measures it.
+  //: Only while unanswered: a sweep booting on a shared server mid-run of another
+  //: wrote false over deepflows settings' switch ("went back to off", 1 in 3 runs).
+  if (!process.env.SEMANTIC_ASK) {
+    await page.evaluate(async () => {
+      const p = await apiJson('/preferences', { silent: true }).catch(() => null);
+      if (p && p.semantic_choice_made) return;
+      const saved = await apiJson('/preferences', { method: 'PUT', body: JSON.stringify({ semantic_auto_install: false }) }).catch(() => null);
+      if (saved && typeof prefsCache !== 'undefined' && prefsCache) Object.assign(prefsCache, saved);
+      document.querySelectorAll('#toast-box .toast-action').forEach((b) => { if (/No thanks/.test(b.textContent)) b.click(); });
+    }).catch(() => {});
+  }
+  //: SWEEP_EAGER=1 loads every lazy module (app.js ensureModule) before the sweep starts, for the
+  //: older sweeps written when the Settings, whiteboard and map code was eager (L554).
+  if (process.env.SWEEP_EAGER) {
+    await page.evaluate(async () => { if (typeof ensureModule === 'function' && typeof LAZY_MODULES === 'object') await Promise.all(Object.keys(LAZY_MODULES).map((k) => ensureModule(k))); }).catch(() => {});
+    await page.waitForTimeout(500);
+  }
+  //: `buddy` ('atlas', 'me', 'off' ...): the companion chosen through Settings and waited for in the
+  //: page, at any width (L-ui-modernisation-250: the 4x lag probes below 1280 drew no Atlas).
+  if (opts.buddy) {
+    await setBuddy(page, opts.buddy);
+    if (opts.buddy !== 'off') await page.waitForSelector('#nm-buddy', { state: 'attached', timeout: 10000 });
   }
   //: `signIn` says which way it came in: 'lock' or 'app' (sign-in off).
   return {browser, ctx, page, OUT, signIn: way};
@@ -235,6 +372,9 @@ async function openBoardsTab(page, fns = ['initWhiteboard', 'wbOpenSidebar'], ti
     if (!button.classList.contains('active')) { button.click(); return false; }
     return names.every((f) => typeof window[f] === 'function');
   }, { names: fns }, { timeout, polling: 100 });
+  // The bundle's files run one after another: `initWhiteboard` is there before
+  // the later files (`wbFmtState` in whiteboard-format.js), so wait for all of it.
+  await page.evaluate(() => ensureModule('boards'));
 }
 
 // After `openWhiteboardBoard(id)` has been called: wait until the board is on
@@ -268,9 +408,143 @@ async function routeBefore(ctx, page, dir = process.env.BEFORE_DIR) {
   }
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(800);
-  if (await page.isVisible('#lock-password')) { await page.fill('#lock-password', PW); await page.click('#lock-submit'); }
+  if (await page.isVisible('#lock-password')) { await fillLock(page, PW); }
   await page.waitForTimeout(2500);
   return true;
 }
 
-module.exports = {boot, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore};
+// Main-thread CPU in ms, read from the kernel's per-thread on-CPU time for the renderers'
+// main threads (/proc/<pid>/task/<tid>/schedstat, first field, ns). Unlike
+// Performance.getMetrics TaskDuration (wall time inside tasks) it does not count the time a
+// busy shared machine keeps the thread off a core, so a budget set on it holds on a loaded
+// runner. Pass the browser from `boot`; take a before and an after and subtract.
+async function mainCpuMs(browser) {
+  const fs = require('fs');
+  const s = await browser.newBrowserCDPSession();
+  const { processInfo } = await s.send('SystemInfo.getProcessInfo');
+  await s.detach();
+  let ns = 0;
+  // A renderer's main thread is the one whose tid is the process id.
+  for (const p of processInfo.filter((x) => x.type === 'renderer')) {
+    try { ns += Number(fs.readFileSync(`/proc/${p.id}/task/${p.id}/schedstat`, 'utf8').split(' ')[0]); } catch (e) { /* process ended */ }
+  }
+  return ns / 1e6;
+}
+
+// The full figure, on every machine (L-ui-modernisation-201): the frame budget's lite set
+// (`data-atlas-lite`, atlas-life.js) engages when frames run slow, so a loaded runner would
+// measure half a figure and a quiet one the whole. Refusing the attribute pins the measure to
+// the figure the owner sees on a mains-powered desktop.
+async function pinFullFigure(page) {
+  await page.evaluate(() => {
+    const root = document.documentElement, set = root.setAttribute.bind(root);
+    root.removeAttribute("data-atlas-lite");
+    root.setAttribute = (k, v) => (k === "data-atlas-lite" ? undefined : set(k, v));
+  });
+}
+
+// A fresh library holds nothing to measure, so a sweep about the Library's readings seeds
+// it itself: the uploads through seed-libtext.js, then the readings (a caption, a vision
+// reading, fourteen page reads a file) straight into the database with seed-libtext.py,
+// which needs the data dir (DATA, or TESSELLATE_DATA_DIR when that is what served it).
+// Only when the library is empty, so a second run on the same dir adds nothing.
+async function seedLibtextIfEmpty(page) {
+  const path = require('path');
+  const { execFileSync } = require('child_process');
+  //: Seeded once its own files are there, not merely any file: in CI the
+  //: sweeps of one job share a data dir, and an earlier sweep's upload left
+  //: the library non-empty with no reading, so uitrio's Files box was missing.
+  const rows = await page.evaluate(async () => {
+    const r = await apiJson('/media');
+    const items = Array.isArray(r) ? r : r.items || r.media || r.files || [];
+    return items.filter((m) => /rates-handbook\.pdf|price-board\.png/.test(JSON.stringify(m))).length;
+  });
+  if (rows) return false;
+  const DATA = process.env.DATA || process.env.TESSELLATE_DATA_DIR;
+  if (!DATA) throw new Error('empty library and no DATA (the data dir) to seed the readings into');
+  execFileSync('node', [path.join(__dirname, 'seed-libtext.js')], {stdio: 'inherit', env: process.env});
+  execFileSync(venvPython(), [path.join(__dirname, 'seed-libtext.py'), path.join(DATA, 'tessellate.db')], {stdio: 'inherit'});
+  return true;
+}
+
+//: The python a sweep runs its seeds with: VENV (the python prefix CI passes
+//: ci_sweeps.sh, as serve.sh reads it), else the repo's .venv, else python3.
+//: CI has no .venv (asktab, libreadingfoot: spawn ENOENT).
+function venvPython() {
+  const fs = require('fs');
+  const path = require('path');
+  if (process.env.VENV) return path.join(process.env.VENV, 'bin', 'python');
+  const local = path.resolve(__dirname, '..', '..', '.venv', 'bin', 'python');
+  return fs.existsSync(local) ? local : 'python3';
+}
+
+//: A sweep about long lists seeds its own thousand notes (seed-timeline-bulk.py)
+//: once per data dir, a marker file saying so: in CI the job's sweeps share one
+//: dir and libtlscroll found 15 rows and no scroller. Without DATA it measures
+//: whatever the served notebook holds, as before.
+function seedBulkOnce(count) {
+  const fs = require('fs');
+  const path = require('path');
+  const { execFileSync } = require('child_process');
+  const DATA = process.env.DATA || process.env.TESSELLATE_DATA_DIR;
+  if (!DATA) return false;
+  const mark = path.join(DATA, '.seeded-bulk');
+  if (fs.existsSync(mark)) return false;
+  execFileSync(venvPython(), [path.join(__dirname, 'seed-timeline-bulk.py'), path.join(DATA, 'tessellate.db'), String(count)], {stdio: 'inherit'});
+  fs.writeFileSync(mark, String(count));
+  return true;
+}
+
+// The Settings pane is built when it is first opened, so `#avatar-buddy` does not exist after boot: open it, choose the companion
+// the way its own control does, close it. `kind` is a value of that select (me, atlas, off ...).
+async function setBuddy(page, kind) {
+  if (!(await page.$('#avatar-buddy'))) {
+    // Through the button's own handler, not a click: below 600 the phone shell hides #settings-btn
+    // and the click timed out, so a 4x probe at 390 or 800 ran without Atlas (L-ui-modernisation-250).
+    await page.evaluate(() => openSettingsModal());
+    await page.waitForSelector('#avatar-buddy', { state: 'attached', timeout: 10000 });
+  }
+  // The control is in the page before its change listener (the lazy settingsControls bundle): on a loaded CI runner the
+  // bundle took longer than the ten seconds of retries and the pick fell on nothing, silently (companionfade, shard 4 on
+  // 6a9894d89: pref null). Wait for the bundle the way the app does, then send the change until the preference holds.
+  await page.evaluate(() => (typeof ensureModule === 'function' ? ensureModule('settingsControls') : true));
+  let held = false;
+  for (let i = 0; i < 20 && !held; i += 1) {
+    held = await page.evaluate((k) => { localStorage.removeItem('nm-buddy-spots'); const b = document.getElementById('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); return prefs.get('avatar-buddy', null) === k; }, kind);
+    if (!held) await page.waitForTimeout(500);
+  }
+  if (!held) throw new Error(`setBuddy: the pick "${kind}" never held (avatar-buddy is ${await page.evaluate(() => prefs.get('avatar-buddy', null))})`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+}
+// A new board or map by name, the way the app makes one (wbCreateBlankBoard): "New" makes an
+// untitled board at once now, and the template dialog the sweeps once filled
+// (#wb-template-name, #wb-template-create) is the split menu's, so they fill it no longer.
+async function newBoard(page, name, kind = 'board', timeout = 30000) {
+  await openBoardsTab(page, ['initWhiteboard', 'createNewBoard', 'wbShowCanvasView']);
+  await page.evaluate(([n, k]) => { wbShowCanvasView(); return createNewBoard.sweep.wbCreateBlankBoard(n, k); }, [name, kind === 'map' ? 'map' : 'board']);
+  await page.waitForFunction((k) => Boolean(window.currentBoardId) && (k !== 'map' || wbIsMap()), kind, { timeout, polling: 100 });
+  await waitForBoardOpen(page, 0, timeout);
+}
+
+//: The stand-in answering model (scratchpad/fake_answer_server.py) a grounding sweep asks: FAKE when the caller
+//: serves one, else one started here on BASE's port + 3000 (delayMs a token: FAKE_DELAY_MS) and stopped when the
+//: sweep exits. The rerun lane serves a fake Ollama only, so askgrounding and chatlivecite had nothing to ask.
+let fakeAnswererUrl = '';
+async function fakeAnswerer(delayMs = 0) {
+  if (process.env.FAKE) return process.env.FAKE;
+  if (fakeAnswererUrl) return fakeAnswererUrl;
+  const path = require('path');
+  const port = Number(new URL(BASE).port || 80) + 3000;
+  const child = require('child_process').spawn(venvPython(), [path.join(__dirname, '..', 'fake_answer_server.py'), String(port)], { env: { ...process.env, FAKE_DELAY_MS: String(delayMs) }, stdio: 'ignore' });
+  process.on('exit', () => child.kill());
+  const url = `http://127.0.0.1:${port}/v1`;
+  for (let i = 0; i < 50; i += 1) {
+    if (await fetch(`${url}/models`).then((r) => r.ok, () => false)) break;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  fakeAnswererUrl = url;
+  return url;
+}
+
+module.exports = {playwright: { chromium }, boot, fillLock, quietFirstRun, fakeAnswerer, OUT, PW, BASE, openBoardsTab, waitForBoardOpen, routeBefore, setBuddy, newBoard, seedLibtextIfEmpty, seedBulkOnce, venvPython, mainCpuMs, pinFullFigure};

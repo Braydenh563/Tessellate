@@ -8,9 +8,9 @@ Open, All and Done chips at 1440. navigation.js's one toggle handler keeps
 ships closed.
 """
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-NAV = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+NAV = frontend_text("navigation.js")
 
 
 def test_the_toggle_handler_keeps_hidden_in_step_with_open():

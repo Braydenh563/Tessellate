@@ -16,7 +16,7 @@ const KIND = process.env.KIND || 'me';
 
 (async () => {
   const { browser, page } = await boot({ viewport: { width: VW, height: VH } });
-  await page.evaluate((k) => { const b = document.getElementById('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, KIND);
+  await page.evaluate((k) => { const b = $('avatar-buddy'); b.value = k; b.dispatchEvent(new Event('change', { bubbles: true })); }, KIND);
   await page.waitForTimeout(6000);
   const cases = [['step', 22], ['walk', 160], ['far', 640], ['panel', 40]];
   const rows = [];
@@ -35,7 +35,7 @@ const KIND = process.env.KIND || 'me';
         const r = char.getBoundingClientRect();
         let op = 1;
         for (let el = char; el && el !== document.body; el = el.parentElement) op *= Number(getComputedStyle(el).opacity);
-        log.push({ t: performance.now(), x: r.left, y: r.top, op, how: buddy.classList.contains('nmb-poofing') ? 'poof' : buddy.classList.contains('nmb-walking') ? 'walk' : (nmb.hopAnim && nmb.hopAnim.playState === 'running') ? 'hop/float' : (nmb.anim && nmb.anim.playState === 'running') ? 'anim' : '' });
+        log.push({ t: performance.now(), x: r.left, y: r.top, nx: nmb.x, ny: nmb.y, op, how: buddy.classList.contains('nmb-poofing') ? 'poof' : buddy.classList.contains('nmb-walking') ? 'walk' : (nmb.hopAnim && nmb.hopAnim.playState === 'running') ? 'hop/float' : (nmb.anim && nmb.anim.playState === 'running') ? 'anim' : '' });
       };
       let target;
       if (name === 'panel') {
@@ -52,7 +52,7 @@ const KIND = process.env.KIND || 'me';
         sample();
         box.style.top = `${300 + dist}px`;
         target = { x: 200, y: 300 + dist - NMB_FEET + 1 };
-        nameMarkBuddyKeepUp();
+        nmb.sweep.nameMarkBuddyKeepUp();
         window.__box = box;
       } else {
         target = { x: 200 + dist, y: y0 };
@@ -81,7 +81,10 @@ const KIND = process.env.KIND || 'me';
         prevV = seen ? [vx, vy] : null;
       }
       const end = log[log.length - 1];
-      return { name, dist, how: [...hows].join('+'), maxStepPx: Math.round(maxStep * 10) / 10, maxSpeedChangePx: Math.round(maxAccel * 10) / 10, poofMaxFadePerFrame: Math.round(maxFade * 100) / 100, endOff: Math.round(Math.hypot(nmb.x - target.x, nmb.y - target.y)), endOp: Math.round(end.op * 100) / 100 };
+      //: Glued to a panel it follows in a frame or two, then its own life may move it on (a beat about 2s
+      //: later poofed it to the top bar, measured): where it is is read 1.2s in, after the follow.
+      const at = name === 'panel' ? (log.find((l) => l.t - t0 >= 1200) || end) : { nx: nmb.x, ny: nmb.y };
+      return { name, dist, how: [...hows].join('+'), maxStepPx: Math.round(maxStep * 10) / 10, maxSpeedChangePx: Math.round(maxAccel * 10) / 10, poofMaxFadePerFrame: Math.round(maxFade * 100) / 100, endOff: Math.round(Math.hypot(at.nx - target.x, at.ny - target.y)), endOp: Math.round(end.op * 100) / 100 };
     }, [name, dist]);
     rows.push(row);
   }

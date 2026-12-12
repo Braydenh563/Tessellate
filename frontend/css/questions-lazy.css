@@ -21,7 +21,7 @@
 .question-row .question-answer-link {
   align-self: flex-start;
   height: auto;
-  min-height: 0;
+  min-height: var(--target-min);
   margin-top: var(--space-1);
   padding: var(--space-1) var(--space-2);
   font-weight: 400;
@@ -41,7 +41,7 @@
 .question-group {
   position: sticky;
   top: calc(var(--notes-sticky-top) - var(--space-4));
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   margin: var(--space-3) 0 0;
   padding-block: var(--space-1);
   background: var(--modal-bg-opaque);
@@ -56,6 +56,7 @@
   align-items: center;
   gap: var(--space-2);
   max-width: 100%;
+  min-block-size: var(--target-min);
   margin-inline-start: calc(var(--space-2) * -1);
   padding: var(--space-1) var(--space-2);
   border: 0;

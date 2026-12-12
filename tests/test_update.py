@@ -9,6 +9,7 @@ this suite cannot exercise, see routes_update.py's own module docstring.
 
 from __future__ import annotations
 
+import threading
 import time
 
 import pytest
@@ -136,10 +137,13 @@ def test_apply_refuses_a_second_attempt_while_one_is_running(client, app_state, 
     monkeypatch.setattr(routes_update.sys, "platform", "win32")
     monkeypatch.setattr(routes_update.sys, "frozen", True, raising=False)
 
+    second_asked = threading.Event()
+
     def _fake_get(url, **kwargs):
         if "releases/latest" in url:
             return _FakeResponse(_listed(b"x"))
-        time.sleep(0.3)  # a window for the second request to arrive mid-download
+        # Held until the second request is answered: a fixed sleep raced a slow CI runner.
+        second_asked.wait(5)
         return _FakeResponse(content=b"x", headers={"Content-Length": "1"})
 
     monkeypatch.setattr(routes_update.requests, "get", _fake_get)
@@ -149,6 +153,7 @@ def test_apply_refuses_a_second_attempt_while_one_is_running(client, app_state, 
     started = client.post("/update/apply")
     assert started.status_code == 200
     again = client.post("/update/apply")
+    second_asked.set()
     assert again.status_code == 409
     _wait_until_idle()
 

@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = app_js_text()
 SETTINGS = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
-BOARD = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+BOARD = frontend_text("whiteboard.js")
 
 
 def _function(text: str, signature: str) -> str:
@@ -92,3 +92,29 @@ def test_the_board_shape_tool_opens_from_the_keyboard() -> None:
         "Escape in the shapes must close them itself: wireMenuKeyboard closes "
         "action menus only, and it stops the key"
     )
+
+
+def test_a_submenu_row_is_walked_past_not_opened() -> None:
+    """L-world-class-107: the delegated walker took "Atlas ›" (a menuitem with
+    `aria-haspopup="menu"`) for a closed menu button, opened its flyout and
+    put the focus back on it after `wireMenuKeyboard` had moved to the next
+    row, so the first ArrowDown in every note's ⋯ menu did nothing (menus.js,
+    26 findings at 1440 and 1024)."""
+    assert ":not([role='menuitem'])\")" in APP, (
+        "a submenu row is an opener to the delegated walker again: the first "
+        "ArrowDown on it opens the flyout and the focus stays put"
+    )
+
+
+def test_a_menus_wrappers_are_role_none_and_the_arrows_walk_through_them() -> None:
+    """wbtopbar.js (L-general-20): the Arrange and Board menus had five and one
+    `.menu-group` divs, the View menu two `.wb-menu-col` divs, as direct children
+    of a `role="menu"` with no role of their own (not an allowed child), and
+    ArrowDown in the View menu moved nowhere because its rows sit one column
+    wrapper deeper than the walker looked."""
+    group = _function(APP, "function buildMenuGroupButton(")
+    assert 'groupWrap.setAttribute("role", "none")' in group
+    walker = _function(APP, "function wireMenuKeyboard(")
+    assert ':scope > .wb-menu-col > [role="group"] > [role="menuitem"]' in walker
+    stamp = _function(BOARD, "function wbStampMenuRoles(")
+    assert ".wb-menu-col" in stamp and '"none"' in stamp

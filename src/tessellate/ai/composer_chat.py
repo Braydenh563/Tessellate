@@ -42,8 +42,8 @@ def _last_answer(history: list[dict] | None) -> str:
 
 def _plain(text: str) -> str:
     """The words without links, bold, quoted-source brackets or lists."""
-    text = re.sub(r"\[([^\]]+)\]\(([^)]*)\)", r"\1", text)
-    text = re.sub(r"\[[“\"][^\]]*[”\"]\]", "", text)
+    text = re.sub(r"\[([^\]]{1,300})\]\(([^)]{0,1000})\)", r"\1", text)
+    text = re.sub(r"\[[“\"][^\]]{0,300}[”\"]\]", "", text)
     text = re.sub(r"[*_`]+", "", text)
     return re.sub(r"[ \t]+", " ", text).strip()
 
@@ -67,6 +67,13 @@ _SIMPLER = re.compile(
 )
 _BULLETS = re.compile(rf"^{_POLITE}(?:(?:in )?(?:bullets?|bullet points?|a list|list form)|as (?:a )?(?:bullets?|bullet points?|list))(?: please)?{_END}")
 
+#: C13: "back" restores the answer before the last; "start over" and "stop" end the thread.
+_BACK = re.compile(rf"^{_POLITE}(?:go )?back(?: to (?:the )?(?:last|previous|earlier|one before)(?: answer| one)?)?(?: please)?{_END}")
+_RESET = re.compile(rf"^{_POLITE}(?:start (?:over|again|afresh)|begin again|forget (?:that|it|all that)|never ?mind|stop|cancel that)(?: please)?{_END}")
+_RESET_LINES = ["Starting fresh. What would you like to look up?", "Cleared. Ask me anything about your notes.", "Dropped. What next?"]
+_BACK_LINES = ["Back to the one before:", "The answer before that was:", "Here is the earlier one:"]
+_NO_BACK = ["That was my first answer, so there is nothing earlier to go back to.", "There is no earlier answer in this chat yet."]
+
 _AGAIN_LEADS = ["Of course.", "Sure.", "Here it is again.", "Once more.", "Happy to."]
 _SHORT_SAME = ["That is about as short as it gets.", "There is not much more to cut.", "That is already the short version."]
 _SIMPLE_LEADS = ["In plain words:", "Put simply:", "Simply put:", "The plain version:"]
@@ -79,6 +86,13 @@ def _lead(options: list[str], key: str, history: list[dict] | None, seed: str) -
 
 def _shorter(answer: str, history: list[dict] | None, seed: str) -> str:
     sentences = _sentences(answer)
+    if len(sentences) > 1 and sentences[0].endswith(":"):
+        #: A list's lead line alone says nothing: its items go on one line after it (L-chat-329).
+        items = [re.sub(r"^\[[ xX]\]\s*", "", m.group(1)).strip() for m in re.finditer(r"^\s*(?:[-*]|\d+\.)\s+(.+)$", _plain(answer), re.M)]
+        if items:
+            shown = items[:5]
+            more = f", and {len(items) - 5} more" if len(items) > 5 else ""
+            return f"{sentences[0]} {', '.join(shown)}{more}."
     if len(sentences) > 1:
         return sentences[0]
     return f"{sentences[0] if sentences else answer} {_lead(_SHORT_SAME, 'short', history, seed)}"
@@ -93,6 +107,18 @@ def _bullets(answer: str) -> str:
     return "\n".join(f"- {s}" for s in _sentences(answer))
 
 
+def _steer(said: str, history: list[dict] | None, seed: str) -> str | None:
+    """"Back" restores the answer before the last; "start over" clears the thread."""
+    if _BACK.match(said):
+        said_before = [str(t.get("answer") or "").strip() for t in history or [] if str(t.get("answer") or "").strip()]
+        if len(said_before) < 2:
+            return _lead(_NO_BACK, "noback", history, seed)
+        return f"{_lead(_BACK_LINES, 'back', history, seed)} {said_before[-2]}"
+    if _RESET.match(said):
+        return _lead(_RESET_LINES, "reset", history, seed)
+    return None
+
+
 def meta(question: str, history: list[dict] | None, seed: str = "") -> str | None:
     """A turn about the previous answer, acted on it; None when there is no
     previous answer or the turn is not one of these."""
@@ -100,6 +126,9 @@ def meta(question: str, history: list[dict] | None, seed: str = "") -> str | Non
     said = _clean(question)
     if not answer or not said or len(said.split()) > 7:
         return None
+    steered = _steer(said, history, seed)
+    if steered:
+        return steered
     if _AGAIN.match(said):
         return f"{_lead(_AGAIN_LEADS, 'again', history, seed)} {answer}"
     if _SHORTER.match(said):
@@ -119,7 +148,8 @@ _COMPARE = re.compile(rf"^{_POLITE}(?:and )?(?:which|what)(?: one| is| was| one 
 _NUM = r"[£$€]?\d[\d,]*(?:\.\d+)?%?"
 _STOP = {"this", "that", "and", "but", "so", "then", "in", "on", "at", "for", "to", "of", "the", "a", "an"}
 _AFTER = re.compile(rf"(?P<n>{_NUM})(?P<unit> [a-z]+)? (?:on|for|in|at|to|from) (?:the |a |an |my |your )?(?P<label>[a-z][a-z']*(?: [a-z][a-z']*)?)")
-_BEFORE = re.compile(rf"(?P<label>[A-Z][\w' ]{{0,28}}?)\s*(?::|-|is|was|are|were|costs|cost|at|=)\s*(?P<n>{_NUM})(?P<unit> [a-z]+)?")
+#: "Rent $280" names its figure with no verb between, when the figure carries its currency.
+_BEFORE = re.compile(rf"(?P<label>[A-Z][\w' ]{{0,28}}?)\s*(?:(?::|-|is|was|are|were|costs|cost|at|=)\s*|(?=[£$€]))(?P<n>{_NUM})(?P<unit> [a-z]+)?")
 
 
 def _value(raw: str) -> float:
@@ -143,6 +173,13 @@ def _pairs(answer: str) -> list[tuple[str, str, float]]:
         for m in pattern.finditer(text):
             unit = (m.group("unit") or "").strip()
             label = _label(m.group("label"))
+            #: "$340 spent on rent and groceries" is the sum of both, not a figure for rent (L-chat-320).
+            #: "Your notes record $340" is the answer speaking, not a labelled figure.
+            if (pattern is _AFTER and re.search(r"^\S+ and (?![£$€]?\d)", text[m.start("label"):])) or label.split()[:1] in (["you"], ["your"], ["i"]):
+                continue
+            #: "Priya wants an annual plan at $60" is a clause, not a name: two words then an article (voice 1110).
+            if pattern is _BEFORE and re.match(r"\S+ \S+ (?:a|an|the) ", m.group("label").lower()):
+                continue
             if label and label not in {"november", "december"}:
                 found.append((m.start(), label, f"{m.group('n')}{' ' + unit if unit and unit not in _STOP else ''}", _value(m.group("n"))))
     seen: set[str] = set()
@@ -164,6 +201,11 @@ _NO_PAIR = [
     "I do not see two numbers in my last answer to compare. Which ones do you mean?",
     "My last answer has no pair of figures to weigh up. Tell me which two and I will compare them.",
 ]
+
+
+def comparable(answer: str) -> bool:
+    """Whether an answer holds two labelled figures that "Which is higher?" can weigh."""
+    return len(_pairs(answer)) >= 2
 
 
 def compare(question: str, history: list[dict] | None, seed: str = "") -> str | None:
@@ -296,7 +338,7 @@ _RE_SOURCE = re.compile(
 _RE_DETAIL = re.compile(rf"^{_POLITE}(?:(?:give me |tell me |show me |i want |with )?(?:a bit |a little )?more (?:detail|details|info|information)|in (?:more )?detail|elaborate|expand(?: on (?:that|it))?|go into (?:more )?detail|can you elaborate){_END}")
 _RE_FIRST = re.compile(rf"^(?:what|which) (?:was|is) (?:my|the) (?:very )?first (?:question|message|thing i (?:asked|said))(?: (?:to you|today|here))?{_END}")
 
-_LINK = re.compile(r"\[([^\]]+)\]\(#/notes/\d+\)")
+_LINK = re.compile(r"\[([^\]]{1,300})\]\(#/notes/\d+\)")
 _CITED = re.compile(r"\bfrom your (?P<t>.+?) note\b|\[\*\*(?P<b>[^*\]]+)\*\*\]", re.I)
 
 _SURE_LINES = [
@@ -313,12 +355,24 @@ _DETAIL_LINES = ["That is everything I have on it here. The note itself has the 
 _DETAIL_NONE = ["That is all I have on it. Ask about a particular part and I will look.", "There is no more to add from my side. Name a detail and I will look for it."]
 
 
+def _reaction_pattern(lines: list[str]) -> re.Pattern:
+    parts = (re.escape(line).replace(re.escape("{names}"), ".+?").replace(re.escape("{note}"), "notes?").replace(re.escape("{links}"), ".+?") for line in lines)
+    return re.compile("^(?:" + "|".join(parts) + ")$", re.S)
+
+
 def _sources(history: list[dict] | None) -> list[str]:
     """The notes the last answer rests on, named as it names them: links, bold
-    citations, "from your X note"."""
-    said = _last_answer(history)
+    citations, "from your X note". A reply to "really?" is about the answer
+    before it, so the answer looked at is the one before any such reply: "It
+    is what your Dentist note says" named no source in the cited shape, and
+    the "where did you get that" after it said there was none."""
+    said = next((a for a in (str(t.get("answer") or "").strip() for t in reversed(history or [])) if a and not _REACTIONS.match(a)), "")
     names = [m.group(1) for m in _LINK.finditer(said)] + [m.group("t") or m.group("b") for m in _CITED.finditer(said)]
-    return list(dict.fromkeys(n.strip() for n in names if n and n.strip()))
+    return list(dict.fromkeys(n.strip().strip("“”\"").strip() for n in names if n and n.strip("“”\" ")))
+
+
+#: This module's own replies about an answer, which name no new source.
+_REACTIONS = _reaction_pattern(_SURE_LINES + _SURE_NONE + _SOURCE_LINES + _SOURCE_NONE + _DETAIL_LINES + _DETAIL_NONE + _MUSE_LINES + _NOTHING_YET)
 
 
 def _named(names: list[str]) -> tuple[str, str]:
@@ -421,9 +475,68 @@ def answered_how(question: str, history: list[dict] | None, seed: str = "") -> s
     return _lead(lines, said, history, seed).format(what=what)
 
 
+#: "which is due first", "what's next", "which comes last" over a list the last answer put under days.
+_FIRST_DUE = re.compile(rf"^{_POLITE}(?:so )?(?:which|what)(?:'s| is| one is| comes| one comes)?(?: due)? (?P<end>first|soonest|next|earliest|last|latest)(?: one)?{_END}")
+_DAY_HEAD = re.compile(r"^\*\*([^*\n]{3,40})\*\*\s*$")
+
+
+#: "what's next after that", "and after that", "then what" right after a dated list or a pick from it.
+_AFTER_THAT = re.compile(rf"^{_POLITE}(?:so )?(?:then what|(?:what(?:'s| is| comes)? )?(?:next |due )?after (?:that|it|this)(?: one)?){_END}")
+_PICKED = re.compile(r"^(?:First up|Next|Last): (.+) \(([^()]+)\)\.$")
+
+
+def _dated_list(history: list[dict] | None) -> list[tuple[str, str]]:
+    """The items of the newest answer that put a list under days, each with its day."""
+    for turn in reversed((history or [])[-4:]):
+        dated, day = [], ""
+        for line in str(turn.get("answer") or "").splitlines():
+            head = _DAY_HEAD.match(line.strip())
+            if head:
+                day = head.group(1).strip()
+            elif day and line.lstrip().startswith(("- ", "* ")):
+                dated.append((_plain(re.sub(r"\s*\(\[[^\]]*\]\([^)]*\)\)\s*$", "", line.strip()[2:])).rstrip(". "), day))
+        if dated:
+            return dated
+    return []
+
+
+def _said(item: str, when: str, which: str) -> str:
+    return f"{which}: {item[:1].upper() + item[1:]} ({when})."
+
+
+def after_that(question: str, history: list[dict] | None) -> str | None:
+    """The item after the one the last answer picked from a dated list, or after the whole list
+    shown, so "what's next after that" moves along the list and never searches for "after"."""
+    if not _AFTER_THAT.match(_clean(question)):
+        return None
+    dated = _dated_list(history)
+    if not dated:
+        return None
+    picked = _PICKED.match(_last_answer(history).strip())
+    keys = [(item[:1].upper() + item[1:], when) for item, when in dated]
+    at = keys.index((picked.group(1), picked.group(2))) if picked and (picked.group(1), picked.group(2)) in keys else len(dated) - 1
+    if at + 1 < len(dated):
+        return _said(*dated[at + 1], "Next")
+    item, when = dated[-1]
+    return f"Nothing else is dated after that in what I showed: the last one is {item[:1].lower() + item[1:]} ({when})."
+
+
+def first_due(question: str, history: list[dict] | None) -> str | None:
+    """The first (or last) item of the last answer's dated list, said with its day, so the turn
+    is about what was shown and never a new search for "due" (L-chat-329)."""
+    found = _FIRST_DUE.match(_clean(question))
+    if not found:
+        return after_that(question, history)
+    dated = _dated_list(history[-1:] if history else [])
+    if len(dated) < 2:
+        return None
+    last = found.group("end") in ("last", "latest")
+    return _said(*(dated[-1] if last else dated[0]), "Last" if last else "First up")
+
+
 def reply(question: str, history: list[dict] | None, seed: str = "") -> str | None:
     """Whatever the readers make of this turn, or None to search."""
-    return answered_how(question, history, seed) or declined(question, history, seed) or meta(question, history, seed) or compare(question, history, seed) or social(question, history, seed) or reaction(question, history, seed)
+    return answered_how(question, history, seed) or declined(question, history, seed) or meta(question, history, seed) or first_due(question, history) or compare(question, history, seed) or social(question, history, seed) or reaction(question, history, seed)
 
 
 def reaction(question: str, history: list[dict] | None, seed: str = "") -> str | None:

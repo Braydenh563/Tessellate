@@ -245,7 +245,7 @@
     "--placeholder-color": "var(--accent)",
     "--placeholder-opacity": "0.75",
     "--smart-fence-color": "var(--muted)",
-    "--text-font-family": "var(--font-sans, system-ui, sans-serif)",
+    "--text-font-family": "var(--ui-font, system-ui, sans-serif)",
   };
 
   function mathFieldCreate(label) {
@@ -491,12 +491,13 @@
     pop.setAttribute("aria-label", "Edit equation");
     const rect = () => (host?.isConnected ? host.getBoundingClientRect() : view.coordsAtPos(from) || { left: 8, top: 8, width: 0 });
     let finished = false;
+    let stopResize = () => {};
     const finish = (write, back = true) => {
       if (finished) return;
       finished = true;
       const next = pane.tex();
       document.removeEventListener("pointerdown", outside, true);
-      window.removeEventListener("resize", place);
+      stopResize();
       window.removeEventListener("scroll", place, true);
       pop.remove();
       if (mathFieldState.open?.pop === pop) mathFieldState.open = null;
@@ -519,7 +520,7 @@
     document.body.appendChild(pop);
     place();
     document.addEventListener("pointerdown", outside, true);
-    window.addEventListener("resize", place);
+    stopResize = onViewportResize({ write: place }); // the one resize phase (prefs.js)
     window.addEventListener("scroll", place, true);
     pane.start();
     mathFieldState.open = { pop, close: (back = true) => finish(false, back) };
@@ -542,5 +543,58 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  //: **MathLive finishes the formulas the page already drew** (L-documents-182). The in-repo subset (documents-math.js)
+  //: draws a note's `$...$` at once; this bundle, fetched on the first formula and never at boot, adds two things to
+  //: it: every formula gets a spoken label (`aria-label`, MathLive's own speech) and one the subset had to guess at
+  //: (matrices and the like it reads, an unknown command it does not) is redrawn from MathLive's MathML.
+  //: MathML is trusted only when it holds no error node and no command left as text.
+  function mathFieldReadable(ml) {
+    return Boolean(ml) && !/<merror\b/.test(ml) && !ml.includes("\\");
+  }
+
+  //: The string as MathML elements of this document, nothing else: a parse in a scratch document, every element
+  //: outside the MathML namespace dropped, every `style` and `on...` attribute removed.
+  function mathFieldElement(ml) {
+    const scratch = new DOMParser().parseFromString(`<math>${ml}</math>`, "text/html").querySelector("math");
+    if (!scratch) return null;
+    for (const el of [scratch, ...scratch.querySelectorAll("*")]) {
+      if (el.namespaceURI !== "http://www.w3.org/1998/Math/MathML") return null;
+      for (const attr of [...el.attributes]) if (/^on|^style$/i.test(attr.name)) el.removeAttribute(attr.name);
+    }
+    return document.importNode(scratch, true);
+  }
+
+  const mathFieldSpoken = new Map();
+
+  function mathFieldLate(node, tex, display, problem) {
+    if (typeof MathLive === "undefined" || !node) return;
+    try {
+      const speak = () => {
+        if (!mathFieldSpoken.has(tex)) mathFieldSpoken.set(tex, MathLive.convertLatexToSpeakableText(tex).replace(/\s+/g, " ").trim());
+        const spoken = mathFieldSpoken.get(tex);
+        if (!spoken) return;
+        node.setAttribute("aria-label", spoken);
+        if (node.localName !== "math") node.setAttribute("role", "math");
+      };
+      const old = problem ? (node.localName === "math" ? node : node.querySelector("math")) : null;
+      if (!old) return problem ? undefined : speak();
+      //: A formula the subset guessed at is spoken only once MathLive reads it too: its speech of a command it does not know is a wrong sentence.
+      const ml = MathLive.convertLatexToMathMl(tex);
+      const drawn = mathFieldReadable(ml) && mathFieldElement(ml);
+      if (!drawn) return;
+      if (display) drawn.setAttribute("display", "block");
+      old.replaceWith(drawn);
+      node.classList.remove("md-math-error");
+      if (!node.className) node.removeAttribute("class");
+      node.removeAttribute("title");
+      node.dataset.mathlive = "1";
+      speak();
+    } catch {
+      /* the page's own drawing stays */
+    }
+  }
+
+  //: MathLive's half of a drawn formula rides on `mathFieldConfigure` (one name in the shared scope), asked by documents-math.js.
+  mathFieldConfigure.late = mathFieldLate;
   Object.assign(window, { mathFieldConfigure, mathFieldPane, openMathInPlace });
 })();

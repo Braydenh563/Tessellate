@@ -14,7 +14,6 @@ be more natural and biological". Seven findings, each measured on the engine and
 from __future__ import annotations
 
 import math
-import time
 from pathlib import Path
 
 import pytest
@@ -109,16 +108,16 @@ def test_4_the_head_turn_is_a_slow_dissolve_in_and_out() -> None:
     r, fake, clock, _c, _s = make_runner()
     assert r.start()
     r.show()
-    time.sleep(0.2)
     out = r.engine.update(clock.t)
     idle = out._replace(frame="idle3", pose=None, fx=None, clip=None, flip=False, alpha=1.0, wake_ms=None)
     r._apply(idle)
+    assert fake.drained()  # the presents are drawn on the overlay thread: count from the idle picture, not before it
     before = len(fake.layered)
     r._apply(idle._replace(frame="look"))
     for _ in range(25):
         clock.t += 0.0167
         r._apply(idle._replace(frame="look"))
-    time.sleep(0.15)
+    assert fake.drained()
     draws = len(fake.layered) - before
     print("look dissolve draws:", draws)
     assert 6 <= draws <= 10  # BLEND_STEPS steps and the picture, over BLEND_LOOK_S
@@ -190,7 +189,8 @@ def test_6_blinks_are_irregular_two_to_seven_seconds_with_the_odd_double() -> No
     assert min(regular) >= 1.9, min(regular)  # was 3 to 7
     assert len(inside) / len(regular) >= 0.7 and max(inside) - min(inside) > 4.0, (len(inside), len(regular))
     assert 0.06 <= share <= 0.22, share  # an occasional double
-    assert all(g <= 0.45 for g in doubles)
+    # 1e-9: the clock adds 0.05 steps, so a nine-step double reads a float hair over 0.45 late in the run (L178 moved two onto it)
+    assert all(g <= 0.45 + 1e-9 for g in doubles)
     spread = {round(g) for g in regular}
     assert len(spread) >= 5, spread  # not one rhythm
 

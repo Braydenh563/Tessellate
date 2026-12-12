@@ -16,6 +16,11 @@
 //: The datetime field's value for "now", to the nearest five minutes: a
 //: meeting starts at 14:00, not at 14:03:27.
 (() => {
+  window.MeetingsKit = window.MeetingsKit || { state: {} };
+  const kit = window.MeetingsKit;
+  //: The recorder's card is a surface (index.html, L621): this file loads on first use, so it is built here, before
+  //: the wiring below reads its ids.
+  surfaceBuild("meeting");
   function meetingNowValue(at = new Date()) {
     const d = new Date(at.getTime());
     d.setSeconds(0, 0);
@@ -32,7 +37,7 @@
     if (!m) return String(value || "");
     const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0));
     const day = d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-    return m[4] ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}` : day;
+    return m[4] ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : day;
   }
 
   //: The people field: one chip per name and the field to type the next in,
@@ -233,7 +238,7 @@
           pushUndo("Started a meeting", binned.undo, binned.redo);
           //: Straight into the note: the meeting is where the writing happens.
           flashEntry(made.id);
-          if (record) return meetingRecordInto(made.id);
+          if (record) return meetingRecordInto(made.id, true);
           openNoteEditor(made.id);
           toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open", () => openMeetingSheet(made.id));
         };
@@ -281,7 +286,7 @@
     if (item.owner) facts.push(`Owner ${item.owner}`);
     if (item.reminder_due) {
       const due = parseServerTime(item.reminder_due) || new Date(item.reminder_due);
-      facts.push(`Reminder ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`);
+      facts.push(`Reminder ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}`);
     }
     if (facts.length) {
       const line = document.createElement("span");
@@ -314,7 +319,7 @@
       const due = parseServerTime(made.due_at) || new Date(made.due_at);
       const binned = meetingBinPair("reminder", made.id, redraw);
       pushUndo("Made a reminder from an action item", binned.undo, binned.redo);
-      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.`, "Show", () => switchTab("reminders"));
+      toastAction(`Reminder set for ${due.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show", () => switchTab("reminders"));
       redraw();
     } catch (error) {
       button.disabled = false;
@@ -324,7 +329,7 @@
         if (asked) return meetingRemind(entryId, item, button, redraw, asked);
         return;
       }
-      toast(error.message || "Couldn't make that reminder.", true);
+      toast(error.message || voiceLine("failed", "make that reminder"), true);
     }
   }
 
@@ -337,7 +342,7 @@
     try {
       data = await apiJson(`/entries/${entryId}/meeting`);
     } catch (error) {
-      toast(error.message || "Couldn't open that meeting.", true);
+      toast(error.message || voiceLine("failed", "open that meeting"), true, { retry: () => openMeetingSheet(entryId) });
       return;
     }
     const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
@@ -503,7 +508,7 @@
         redraw();
       } catch (error) {
         add.disabled = false;
-        toast(error.message || "Couldn't add that.", true);
+        toast(error.message || voiceLine("failed", "add that"), true);
       }
     }, false);
     add.classList.add("accent");
@@ -571,17 +576,19 @@
   //: The recorder, aimed at one meeting: its transcript goes under that
   //: meeting's Notes. `.meeting-into` hides the name field (the meeting has
   //: its name) and swaps the save's words (02-chat-graph.css).
-  function meetingRecordInto(entryId) {
+  function meetingRecordInto(entryId, start = false) {
     openMeetingRecorder();
     $("meeting-overlay").dataset.target = String(entryId);
     $("meeting-overlay").classList.add("meeting-into");
+    //: "Start and open recorder" starts it (L-ui-modernisation-342); the mic prompt, if any, follows the press.
+    if (start && !meetingRecorder) toggleMeetingRecording();
   }
 
   //: Moved from media.js (boot) on 2026-10-06: the recorder is only reached
   //: through openMeetingRecorder, a stand-in in LAZY_ENTRY_POINTS.meetings.
   // --- meeting notes (§17) -------------------------------------------------------------
   //
-  // The backlog's own "highest-value single addition still unbuilt": the quick
+  // What the backlog called its "highest-value single addition", built here: the quick
   // microphone button above is sized for a spoken note (server caps it at 25MB,
   // `routes_voice.py`'s own comment says "a spoken note, not a podcast"), a
   // meeting or a lecture needs a separate flow with its own recording cap, a
@@ -609,7 +616,6 @@
   }
   let meetingStream = null;
   let meetingChunks = [];
-  let meetingTimerHandle = null;
   let meetingStartedAt = 0;
 
   //: **The recording in hand is an object** (WORLD_CLASS_PLAN 28.5 row 1,
@@ -874,8 +880,7 @@
   }
 
   function stopMeetingTimer() {
-    if (meetingTimerHandle) clearInterval(meetingTimerHandle);
-    meetingTimerHandle = null;
+    secondTick.remove(meetingTick);
   }
 
   //: **One state at a time** (INBOX 708, "these panels feel badly designed and
@@ -964,6 +969,7 @@
   //: global-scope ratchet).
 
   async function openMeetingRecorder() {
+    surfaceBuild("meeting");
     //: A recording folded into the dock is brought back, not reset.
     if (meetingRecorder) return showMeetingRecorder();
     nameMeetingMic();
@@ -1090,7 +1096,7 @@
   function meetingRecordingStarted(button) {
     meetingStartedAt = Date.now();
     $("meeting-timer").textContent = meetingElapsedText();
-    meetingTimerHandle = setInterval(meetingTick, 1000);
+    secondTick.add(meetingTick);
     button.classList.add("recording");
     setLabel(button, "ph:stop Stop");
     // Appended after setLabel, not before: setLabel's replaceChildren() wipes
@@ -1182,7 +1188,7 @@
       setMeetingState("saved");
       meetingSay(`Saved a ${length} recording (${meetingContainerName(saved.mime)}). Transcribing it needs the Voice notes add-on, in Settings, Packages.`);
       //: Stopped from the dock: the dialog is not on screen to say so.
-      if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open", () => openRecordings(saved.id));
+      if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open", () => kit.openRecordings(saved.id));
       return;
     }
     return meetingTranscribeTake(saved, length);
@@ -1197,7 +1203,7 @@
     const progress = $("meeting-progress");
     progress.removeAttribute("value");
     try {
-      await startRecordingTranscription(saved, {
+      await kit.startRecordingTranscription(saved, {
         progress: (run) => {
           if (meetingTake.id !== saved.id || run.progress == null) return;
           progress.max = 1;
@@ -1207,7 +1213,7 @@
         here: () => meetingTake.id === saved.id && !$("meeting-overlay").classList.contains("hidden") && $("meeting-card").dataset.state === "transcribing",
         done: async (run) => {
           const body = await apiJson(`/recordings/${saved.id}/transcript`).catch(() => ({ segments: [] }));
-          const text = body.segments.map((seg) => seg.text).join(" ").trim();
+          const text = (body.lines || body.segments.map((seg) => seg.text).join(" ")).trim(); //: timed lines, so the note keeps when each thing was said (L578)
           if (!text) {
             setMeetingState("saved");
             return meetingSay(`Nothing was heard in that recording. The ${length} of audio is kept in Recordings.`);
@@ -1289,7 +1295,7 @@
     const data = rendered.getChannelData(0);
     const gain = enhanceGain(data);
     for (let i = 0; i < data.length; i++) data[i] *= gain;
-    const wav = recordingWav(rendered, 0, rendered.duration);
+    const wav = kit.recordingWav(rendered, 0, rendered.duration);
     const made = await apiJson("/recordings", {
       method: "POST",
       body: JSON.stringify({ title: rec.title, mime: "audio/wav", source_id: rec.id, entry_id: rec.entry_id, derived: "enhanced" }),
@@ -1351,7 +1357,7 @@
 
   //: The dialog's Stop while transcribing.
   async function stopMeetingTranscription() {
-    if (meetingTake.id) await stopRecordingTranscription(meetingTake.id);
+    if (meetingTake.id) await kit.stopRecordingTranscription(meetingTake.id);
   }
 
   //: Closed while recording: what was sent goes to the bin, not nowhere, so
@@ -1363,7 +1369,7 @@
     try {
       await meetingTakeFinish();
     } catch (error) {
-      toast(`Couldn't finish the discarded recording (${error.message || "the request failed"}). It is still in Library, Recordings.`, true);
+      toast(voiceLine("failed", "finish the discarded recording", `${error.message || "the request failed"}. It is still in Library, Recordings.`), true);
       return;
     }
     await meetingTakeBin(id);
@@ -1377,7 +1383,7 @@
     try {
       await apiJson(`/recordings/${id}`, { method: "DELETE" });
     } catch (error) {
-      toastAction(`Couldn't discard the recording (${error.message || "the request failed"}). It is still in Library, Recordings.`, "Try again", () => meetingTakeBin(id), { sticky: true });
+      toastAction(voiceLine("failed", "discard the recording", `${error.message || "the request failed"}. It is still in Library, Recordings.`), "Try again", () => meetingTakeBin(id), { sticky: true });
       return;
     }
     pushBinPairUndo("Discarded a recording", `/recordings/${id}`, `/recordings/${id}/restore`, false, () => (typeof loadLibrary === "function" ? loadLibrary() : null));
@@ -1413,7 +1419,7 @@
       // Push the start forward by however long the pause lasted, so the timer
       // keeps reading as the length of the audio rather than of the sitting.
       meetingStartedAt += Date.now() - meetingPausedAt;
-      meetingTimerHandle = setInterval(meetingTick, 1000);
+      secondTick.add(meetingTick);
       setLabel(button, "ph:pause Pause");
       setMeetingState("recording");
       meetingSay(meetingStatusLine());
@@ -1473,7 +1479,7 @@
   //: so the lazy bundle is fetched only then.
   function noteRecoveredRecordings(rows) {
     for (const row of rows || []) {
-      toastAction(`Recording recovered: “${row.title || "Recording"}”, ${meetingClockText(row.duration_ms)} kept.`, "Open", () => openRecordings(row.id));
+      toastAction(`Recording recovered: “${row.title || "Recording"}”, ${meetingClockText(row.duration_ms)} kept.`, "Open", () => kit.openRecordings(row.id));
     }
   }
 
@@ -1495,980 +1501,6 @@
     }
   }
 
-  // --- the recordings library (WORLD_CLASS_PLAN 28.5 row 6) --------------------
-  //
-  // After Apple Voice Memos: every kept recording a row with play, a speed from
-  // 0.5 to 2x, the waveform the recorder drew (its peaks kept with the object),
-  // the markers pressed while recording, trim and delete. A trim decodes the
-  // audio in the page, keeps the chosen part as wav (the one container a page
-  // can write without an encoder: decision 3) and saves it as a new recording
-  // pointing at its original, which stays until the bin is emptied.
-
-  const RECORDING_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-
-  //: The Library's Recordings sub-tab, or a row on it (`id`): from the palette,
-  //: the Audio section and "Recording recovered".
-  async function openRecordings(id = null) {
-    await switchTab("library");
-    const tab = document.querySelector('#library-subtabs [data-target="library-view-recordings"]');
-    //: The sub-tab's press draws the list; pressed again it would not.
-    if (tab && tab.getAttribute("aria-selected") !== "true") tab.click();
-    else await renderRecordings();
-    if (!id) return;
-    const selector = `#recordings-list [data-recording-id="${Number(id)}"]`;
-    for (let i = 0; i < 30 && !document.querySelector(selector); i++) await new Promise((r) => setTimeout(r, 100));
-    const row = document.querySelector(selector);
-    row?.scrollIntoView({ block: "center" });
-    row?.classList.add("flash");
-  }
-
-  let recordingsAsk = 0;
-
-  async function renderRecordings() {
-    const list = $("recordings-list");
-    if (!list) return;
-    syncCaptionsDoors();
-    let body = null;
-    const q = ($("recordings-search")?.value || "").trim();
-    try {
-      //: The server reads names and transcripts (`match` is the line that had
-      //: the words); asked again for each answer, so a late reply to an older
-      //: query cannot overwrite the list for the newer one.
-      const ask = ++recordingsAsk;
-      body = await apiJson(`/recordings?limit=500${q ? `&q=${encodeURIComponent(q)}` : ""}`);
-      if (ask !== recordingsAsk) return;
-    } catch {
-      const failed = list.appendChild(document.createElement("li"));
-      list.replaceChildren(failed);
-      failed.className = "empty-state recordings-empty";
-      surfaceFailed(failed, "your recordings", renderRecordings);
-      return;
-    }
-    noteRecoveredRecordings(body.recovered);
-    const rows = body.recordings;
-    //: Speaker labels are an optional package: the notice shows where transcripts are, until it is installed or hidden.
-    if (rows.some((row) => row.transcribed)) extraNoticeMount($("xn-speakers"), "speakers");
-    if (!q) nounCount.dock?.("library-recordings", rows.length, "recording");
-    list.replaceChildren(...rows.map(recordingRow));
-    if (!rows.length) list.appendChild(recordingsEmpty(q ? "match" : "none"));
-  }
-
-  //: **The empty state recipe** (DESIGN.md: icon, title, one sentence, one
-  //: action), not a grey line: the owner, 2026-10-11, of the bare sentence that
-  //: was here, "can you add like an icon or smth to this page so it doesnt look
-  //: so empty??". `kind` is "none", "match" (the search found nothing) or
-  //: "failed" (the list did not load, the recipe's warn mood).
-  function recordingsEmpty(kind) {
-    const copy = {
-      none: ["ph-microphone", "Nothing recorded yet", "Record keeps a voice note here; a meeting's recording lands here too."],
-      match: ["ph-magnifying-glass", "No recordings match", "No recording has that in its name or its transcript."],
-    }[kind];
-    const li = document.createElement("li");
-    li.className = "empty-state recordings-empty";
-    const icon = document.createElement("span");
-    icon.className = "empty-icon";
-    icon.setAttribute("aria-hidden", "true");
-    const glyph = document.createElement("i");
-    glyph.className = `ph ${copy[0]} ph-lead`;
-    icon.appendChild(glyph);
-    const title = document.createElement("p");
-    title.className = "empty-title";
-    title.textContent = copy[1];
-    const line = document.createElement("p");
-    line.textContent = copy[2];
-    li.append(icon, title, line);
-    //: The one action: what the header's Record does.
-    if (kind === "none") {
-      const record = document.createElement("button");
-      record.type = "button";
-      record.className = "ghost small";
-      const mic = document.createElement("i");
-      mic.className = "ph ph-microphone ph-lead";
-      mic.setAttribute("aria-hidden", "true");
-      record.append(mic, " Open recorder");
-      record.addEventListener("click", () => openVoiceNote());
-      li.appendChild(record);
-    }
-    return li;
-  }
-
-  function recordingFacts(rec) {
-    const when = parseServerTime(rec.created_at) || new Date(rec.created_at);
-    const facts = [when.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }), meetingClockText(rec.duration_ms), recordingTranscriptState(rec)];
-    if (rec.derived === "enhanced") facts.push("enhanced");
-    else if (rec.derived === "overview" || rec.derived === "brief") facts.push(rec.derived);
-    else if (rec.source_id) facts.push("trimmed");
-    if (rec.recovered) facts.push("recovered");
-    return facts.join(" · ");
-  }
-
-  //: The transcript's state in words, on the card's one line of facts.
-  function recordingTranscriptState(rec) {
-    const run = rec.transcription;
-    if (run?.state === "running" && run.task === "voices") return "labelling speakers";
-    if (run?.state === "running") return run.progress == null ? "transcribing" : `transcribing ${Math.round(run.progress * 100)}%`;
-    if (rec.transcribed) return "transcribed";
-    if (run?.state === "failed") return "transcription failed";
-    return "not transcribed";
-  }
-
-  //: **One recording, one card** (Brief 96, INBOX 859: "its hard to see the
-  //: audio progress ... no vertical line ... or a time stamp"). The head is
-  //: the name and its facts on one line with the actions at its end; under it
-  //: the player: play, the waveform with a playhead and the marks as ticks,
-  //: and "1:12 / 4:30"; then the marks as a list, each a time and a comment.
-  function recordingRow(rec) {
-    const li = document.createElement("li");
-    li.className = "recording-row";
-    li.dataset.recordingId = String(rec.id);
-    const audio = document.createElement("audio");
-    audio.preload = "none";
-    audio.src = `/media/recordings/${rec.id}`;
-    const label = rec.title || "this recording";
-    const play = smallButton("ph:play", `Play ${label}`, async () => {
-      if (!audio.paused) return audio.pause();
-      await recordingReady(audio);
-      audio.play();
-    });
-    play.classList.add("recording-play");
-    audio.addEventListener("play", () => setLabel(play, "ph:pause"));
-    audio.addEventListener("pause", () => setLabel(play, "ph:play"));
-    const head = document.createElement("div");
-    head.className = "recording-head";
-    const name = document.createElement("span");
-    name.className = "recording-title";
-    name.textContent = rec.title || "Recording";
-    name.title = `${rec.title || "Recording"} (${meetingContainerName(rec.mime)})`;
-    const facts = document.createElement("span");
-    facts.className = "muted recording-facts";
-    facts.textContent = recordingFacts(rec);
-    const act = document.createElement("div");
-    act.className = "recording-act";
-    const speed = recordingSpeed(audio);
-    act.append(speed, kebabMenu(recordingMenu(rec), `More actions for ${label}`));
-    head.append(name, facts, act);
-    const player = document.createElement("div");
-    player.className = "recording-player";
-    const time = document.createElement("span");
-    time.className = "muted recording-time";
-    const wave = recordingWave(rec, audio, time);
-    const mark = smallButton("ph:push-pin", `Mark this moment in ${label} (M)`, () => addRecordingMark(li));
-    mark.classList.add("recording-mark-add");
-    player.append(play, wave, time, mark);
-    const marks = document.createElement("ol");
-    marks.className = "recording-marks";
-    marks.setAttribute("aria-label", "Marks");
-    li.recording = { rec, audio, wave, marks, facts };
-    li.append(head, player, marks);
-    //: A search that found its words in the talk shows the line and when it was
-    //: said; pressing it plays from there.
-    if (rec.match) {
-      const found = document.createElement("button");
-      found.type = "button";
-      found.className = "ghost small recording-match";
-      found.title = "Play from this line";
-      const at = document.createElement("span");
-      at.className = "muted";
-      at.textContent = meetingClockText(rec.match.start);
-      found.append(at, ` ${rec.match.text}`);
-      found.addEventListener("click", () => playRecordingFrom(li, rec.match.start));
-      li.insertBefore(found, marks);
-    }
-    if (rec.transcribed) li.append(...recordingTranscript(rec, audio));
-    li.append(audio);
-    recordingMarksFill(li);
-    recordingRunLine(li);
-    if (rec.transcription?.state === "running" && !recordingWatches.has(rec.id)) watchRecordingTranscription(rec, {});
-    //: M on the card marks the playhead, as M marks the moment while
-    //: recording; stopped here because M also opens the app's chords.
-    li.addEventListener("keydown", (event) => {
-      if (event.key.toLowerCase() !== "m" || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (event.target.closest("input, textarea, select, [contenteditable]")) return;
-      event.preventDefault();
-      event.stopPropagation();
-      addRecordingMark(li);
-    });
-    //: After it has a parent: the restyled opener goes beside it.
-    enhanceSelect(speed);
-    return li;
-  }
-
-
-  //: **Seekable before the first seek.** A MediaRecorder file carries no
-  //: length and no index, so Chromium reads its duration as Infinity and seeks
-  //: only inside what it has buffered (measured: a press at the middle of a
-  //: 4.7 s take landed at 1.1 s). Asking for a time past the end makes it read
-  //: the file through once and learn the length; then every seek lands
-  //: (measured: 4.0 s asked, 4.0 s reached). Done on the first play or seek,
-  //: so a shelf of recordings costs no request until one is used.
-  function recordingReady(audio) {
-    if (audio.recordingReady) return audio.recordingReady;
-    audio.preload = "metadata";
-    audio.recordingReady = new Promise((resolve) => {
-      let settled = false;
-      const done = () => {
-        if (settled) return;
-        settled = true;
-        audio.currentTime = 0;
-        resolve();
-      };
-      audio.addEventListener("loadedmetadata", () => {
-        if (Number.isFinite(audio.duration)) return done();
-        audio.addEventListener("durationchange", () => Number.isFinite(audio.duration) && done());
-        audio.currentTime = 1e101;
-      }, { once: true });
-      audio.addEventListener("error", done, { once: true });
-      audio.load();
-    });
-    return audio.recordingReady;
-  }
-
-  function recordingSpeed(audio) {
-    const select = document.createElement("select");
-    select.className = "recording-speed";
-    select.setAttribute("aria-label", "Playback speed");
-    select.title = "Playback speed";
-    for (const speed of RECORDING_SPEEDS) {
-      const option = new Option(`${speed}x`, String(speed), speed === 1, speed === 1);
-      select.appendChild(option);
-    }
-    select.addEventListener("change", () => {
-      audio.playbackRate = Number(select.value);
-      audio.defaultPlaybackRate = audio.playbackRate;
-    });
-    return select;
-  }
-
-  //: The saved peaks as bars, the played part in the accent, the playhead as
-  //: a line in the ink, a tick per mark; a press or a drag seeks, the arrows
-  //: step five seconds. A canvas, as the recorder's own line is.
-  function recordingWave(rec, audio, time) {
-    const canvas = document.createElement("canvas");
-    canvas.className = "recording-wave";
-    canvas.setAttribute("role", "slider");
-    canvas.setAttribute("aria-label", "Position");
-    canvas.setAttribute("aria-valuemin", "0");
-    canvas.tabIndex = 0;
-    const total = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : rec.duration_ms / 1000);
-    const draw = () => {
-      const length = total();
-      const now = Math.min(audio.currentTime, length || 0);
-      recordingPaint(canvas, rec, now / (length || 1));
-      const text = `${meetingClockText(now * 1000)} / ${meetingClockText(length * 1000)}`;
-      time.textContent = text;
-      canvas.setAttribute("aria-valuemax", String(Math.round(length)));
-      canvas.setAttribute("aria-valuenow", String(Math.round(now)));
-      canvas.setAttribute("aria-valuetext", text);
-    };
-    const seek = async (fraction) => {
-      await recordingReady(audio);
-      audio.currentTime = Math.max(0, Math.min(1, fraction)) * total();
-      draw();
-    };
-    const at = (event) => {
-      const box = canvas.getBoundingClientRect();
-      //: The same inset as the bars (`recordingPaint`), so a press lands where it is drawn.
-      const inset = parseFloat(getComputedStyle(canvas).borderTopLeftRadius) || 0;
-      return (event.clientX - box.left - inset) / (box.width - 2 * inset || 1);
-    };
-    //: Press and drag: the pointer is captured so a drag past the end still
-    //: seeks, and the playhead follows the finger before the audio has caught up.
-    canvas.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0) return;
-      canvas.setPointerCapture?.(event.pointerId);
-      canvas.dataset.dragging = "true";
-      seek(at(event));
-    });
-    canvas.addEventListener("pointermove", (event) => {
-      if (canvas.dataset.dragging !== "true") return;
-      const fraction = Math.max(0, Math.min(1, at(event)));
-      recordingPaint(canvas, rec, fraction);
-      time.textContent = `${meetingClockText(fraction * total() * 1000)} / ${meetingClockText(total() * 1000)}`;
-    });
-    const drop = (event) => {
-      if (canvas.dataset.dragging !== "true") return;
-      delete canvas.dataset.dragging;
-      seek(at(event));
-    };
-    canvas.addEventListener("pointerup", drop);
-    canvas.addEventListener("pointercancel", () => delete canvas.dataset.dragging);
-    canvas.addEventListener("keydown", (event) => {
-      const keys = { ArrowRight: 5, ArrowLeft: -5, Home: -Infinity, End: Infinity };
-      if (!(event.key in keys)) return;
-      event.preventDefault();
-      const step = keys[event.key];
-      seek(Number.isFinite(step) ? (audio.currentTime + step) / (total() || 1) : step > 0 ? 1 : 0);
-    });
-    audio.addEventListener("timeupdate", draw);
-    audio.addEventListener("durationchange", draw);
-    canvas.recordingSeek = seek;
-    canvas.recordingDraw = draw;
-    requestAnimationFrame(draw);
-    return canvas;
-  }
-
-  function recordingPaint(canvas, rec, played) {
-    const box = canvas.getBoundingClientRect();
-    if (!box.width) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(box.width * ratio);
-    canvas.height = Math.round(box.height * ratio);
-    const paint = canvas.getContext("2d");
-    const style = getComputedStyle(document.documentElement);
-    const accent = style.getPropertyValue("--accent").trim() || "#4664f0";
-    const rest = style.getPropertyValue("--muted").trim() || "#888";
-    const ink = style.getPropertyValue("--text").trim() || "#222";
-    const peaks = rec.peaks.length ? rec.peaks : [8];
-    //: Bars stay off the rounded ends: inset by the track's own corner.
-    const inset = (parseFloat(getComputedStyle(canvas).borderTopLeftRadius) || 0) * ratio;
-    const bar = (canvas.width - 2 * inset) / peaks.length;
-    const mid = canvas.height / 2;
-    //: Bars no thinner than 2 device pixels with a gap, so a long recording
-    //: reads as a shape rather than a grey slab.
-    const width = Math.max(ratio, bar * 0.6);
-    peaks.forEach((peak, i) => {
-      const h = Math.max(2 * ratio, (peak / 100) * (canvas.height - 8 * ratio));
-      paint.globalAlpha = i / peaks.length < played ? 1 : 0.55;
-      paint.fillStyle = i / peaks.length < played ? accent : rest;
-      paint.fillRect(inset + i * bar, mid - h / 2, width, h);
-    });
-    paint.globalAlpha = 1;
-    //: A mark is a short tick from the top with a dot, so it never reads as
-    //: the playhead, which runs the full height.
-    paint.fillStyle = accent;
-    for (const mark of rec.marks || []) {
-      const x = inset + (mark.at / (rec.duration_ms || 1)) * (canvas.width - 2 * inset);
-      paint.fillRect(x - ratio / 2, 0, ratio, canvas.height * 0.35);
-      paint.beginPath();
-      paint.arc(x, 3 * ratio, 3 * ratio, 0, Math.PI * 2);
-      paint.fill();
-    }
-    const x = Math.max(ratio, Math.min(canvas.width - ratio, inset + played * (canvas.width - 2 * inset)));
-    paint.fillStyle = ink;
-    paint.fillRect(x - ratio, 0, 2 * ratio, canvas.height);
-  }
-
-  //: The marks under the player: each its time and its comment, pressing it
-  //: plays from there and lights the transcript line said at that moment.
-  function recordingMarksFill(li) {
-    const { rec, audio, marks } = li.recording;
-    marks.replaceChildren(...(rec.marks || []).map((mark, i) => {
-      const item = document.createElement("li");
-      item.className = "recording-mark";
-      const go = document.createElement("button");
-      go.type = "button";
-      go.className = "recording-mark-go";
-      go.title = `Play from ${meetingClockText(mark.at)}`;
-      const at = document.createElement("span");
-      at.className = "recording-mark-at";
-      at.textContent = meetingClockText(mark.at);
-      const note = document.createElement("span");
-      note.className = mark.note ? "recording-mark-note" : "recording-mark-note muted";
-      note.textContent = mark.note || `Mark ${i + 1}`;
-      go.append(at, note);
-      go.addEventListener("click", () => playRecordingFrom(li, mark.at));
-      item.append(go, rowActions([
-        { label: mark.note ? "Edit" : "Comment", title: mark.note ? "Change this mark's comment" : "Add a comment to this mark", run: () => editRecordingMark(li, mark) },
-        { label: "Remove", title: "Remove this mark", danger: true, run: () => removeRecordingMark(li, mark) },
-      ], `Actions for the mark at ${meetingClockText(mark.at)}`));
-      return item;
-    }));
-  }
-
-  async function playRecordingFrom(li, ms) {
-    const { audio } = li.recording;
-    await recordingReady(audio);
-    audio.currentTime = ms / 1000;
-    audio.play();
-    recordingShowLine(li, ms);
-  }
-
-  //: A mark links into the transcript: the fold opens on the line being said
-  //: at that moment.
-  async function recordingShowLine(li, ms) {
-    const toggle = li.querySelector(".recording-transcript-toggle");
-    const list = li.querySelector(".recording-transcript");
-    if (!toggle || !list) return;
-    if (toggle.getAttribute("aria-expanded") !== "true") await toggle.recordingOpen();
-    const lines = [...list.querySelectorAll(".recording-line")];
-    const line = lines.findLast((button) => Number(button.dataset.start) <= ms) || lines[0];
-    if (!line) return;
-    lines.forEach((button) => button.classList.toggle("is-now", button === line));
-    line.scrollIntoView({ block: "nearest" });
-  }
-
-  //: The marks saved as the server keeps them: a number, or `{at, note}`.
-  async function saveRecordingMarks(li, marks) {
-    const { rec } = li.recording;
-    const body = await apiJson(`/recordings/${rec.id}`, {
-      method: "PATCH",
-      body: JSON.stringify({ markers: marks.map((m) => (m.note ? { at: m.at, note: m.note } : m.at)) }),
-    });
-    Object.assign(rec, { markers: body.markers, marks: body.marks });
-    recordingMarksFill(li);
-    li.recording.wave.recordingDraw();
-    li.recording.facts.textContent = recordingFacts(rec);
-  }
-
-  //: M or the pin: a mark at the playhead, with a comment if one is typed.
-  async function addRecordingMark(li) {
-    const { rec, audio } = li.recording;
-    const at = Math.round(audio.currentTime * 1000);
-    const note = await promptDialog(`Comment on the mark at ${meetingClockText(at)} (optional)`, "", { confirmLabel: "Add the mark" });
-    if (note === null || note === undefined) return;
-    const before = (rec.marks || []).map((m) => ({ ...m }));
-    const after = [...before.filter((m) => m.at !== at), { at, note: note.trim() }];
-    try {
-      await saveRecordingMarks(li, after);
-    } catch (error) {
-      return toast(error.message || "Couldn't add that mark.", true);
-    }
-    pushUndo("Added a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
-  }
-
-  async function editRecordingMark(li, mark) {
-    const { rec } = li.recording;
-    const note = await promptDialog(`Comment on the mark at ${meetingClockText(mark.at)}`, mark.note, { confirmLabel: "Save" });
-    if (note === null || note === undefined || note.trim() === mark.note) return;
-    const before = rec.marks.map((m) => ({ ...m }));
-    const after = before.map((m) => (m.at === mark.at ? { ...m, note: note.trim() } : m));
-    await saveRecordingMarks(li, after).catch((error) => toast(error.message, true));
-    pushUndo("Changed a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
-  }
-
-  async function removeRecordingMark(li, mark) {
-    const { rec } = li.recording;
-    const before = rec.marks.map((m) => ({ ...m }));
-    const after = before.filter((m) => m.at !== mark.at);
-    try {
-      await saveRecordingMarks(li, after);
-    } catch (error) {
-      return toast(error.message || "Couldn't remove that mark.", true);
-    }
-    pushUndo("Removed a mark", () => saveRecordingMarks(li, before), () => saveRecordingMarks(li, after));
-    toastAction(`Removed the mark at ${meetingClockText(mark.at)}.`, "Undo", () => saveRecordingMarks(li, before));
-  }
-
-  //: **The transcript under its recording** (28.5 row 7): each line a button
-  //: that plays from its moment, the line being spoken marked, as Otter's
-  //: are. Read when first opened: an hour is about 700 lines, and the shelf
-  //: lists every recording.
-  function recordingTranscript(rec, audio) {
-    const list = document.createElement("ol");
-    list.className = "recording-transcript hidden";
-    const flip = async (open) => {
-      toggle.setAttribute("aria-expanded", String(open));
-      list.classList.toggle("hidden", !open);
-      if (open && !list.childElementCount) await recordingTranscriptFill(rec, audio, list);
-    };
-    const toggle = smallButton("ph:caret-down Transcript", "Show the transcript; a line plays from its moment", () => flip(toggle.getAttribute("aria-expanded") !== "true"));
-    //: A mark opens it on its line (`recordingShowLine`).
-    toggle.recordingOpen = () => flip(true);
-    toggle.classList.add("recording-transcript-toggle");
-    toggle.setAttribute("aria-expanded", "false");
-    return [toggle, list];
-  }
-
-  async function recordingTranscriptFill(rec, audio, list) {
-    let body = null;
-    try {
-      body = await apiJson(`/recordings/${rec.id}/transcript`);
-    } catch (error) {
-      //: A line inside the card, the small-panel recipe (`.empty-line`).
-      const line = document.createElement("li");
-      line.className = "muted empty-line";
-      line.textContent = error.message || "Couldn't read the transcript.";
-      list.replaceChildren(line);
-      return;
-    }
-    //: **Copying lines** (INBOX 1300 C40, the owner: "no way to copy
-    //: individual or multiple lines of the transcript"). A line's own copy
-    //: button shows on hover and focus; Shift-click on a line picks the run
-    //: from the last one clicked (Ctrl or Cmd-click adds one) and a plain click
-    //: still plays; the row's ⋯ copies the picked lines or all of them, with
-    //: the times or without. The keys work as the clicks do: Shift+Enter on a
-    //: focused line is a Shift-click.
-    const segs = body.segments;
-    const picked = new Set();
-    let anchor = -1;
-    const lineText = (seg, times) =>
-      `${times ? `[${meetingClockText(seg.start)}] ` : ""}${seg.speaker ? `${seg.speaker}: ` : ""}${seg.text}`;
-    const copyLines = (indexes, times, button) => copyToClipboard(indexes.map((i) => lineText(segs[i], times)).join("\n"), button);
-    const tools = document.createElement("li");
-    tools.className = "recording-transcript-tools";
-    const note = document.createElement("span");
-    note.className = "muted";
-    const buttons = [];
-    const sync = () => {
-      note.textContent = picked.size
-        ? `${nounCount(picked.size, "line")} picked`
-        : "Shift-click picks a run of lines to copy";
-      buttons.forEach((button, i) => {
-        const on = picked.has(i);
-        button.classList.toggle("is-picked", on);
-        button.setAttribute("aria-pressed", String(on));
-      });
-    };
-    const chosen = () => [...picked].sort((a, b) => a - b);
-    const copyPicked = (times) => (picked.size ? copyLines(chosen(), times) : toast("Pick lines first: Shift-click a line, then another."));
-    const all = segs.map((_, i) => i);
-    const menu = kebabMenu(
-      [
-        makeMenuItem("ph:copy Copy picked lines", "Copy the lines you picked, text only", () => copyPicked(false)),
-        makeMenuItem("ph:clock Copy picked lines with times", "Copy the lines you picked, each starting with its time", () => copyPicked(true)),
-        makeMenuItem("ph:copy Copy all", "Copy the whole transcript, text only", () => copyLines(all, false)),
-        makeMenuItem("ph:clock Copy all with times", "Copy the whole transcript, each line starting with its time", () => copyLines(all, true)),
-        makeMenuItem("ph:x Clear the picked lines", "Let go of the lines you picked", () => (picked.clear(), sync())),
-      ],
-      "Copy the transcript"
-    );
-    tools.append(note, menu);
-    const lines = segs.map((seg, i) => {
-      const li = document.createElement("li");
-      li.className = "recording-line-row";
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "recording-line";
-      button.dataset.start = String(seg.start);
-      button.setAttribute("aria-pressed", "false");
-      const at = document.createElement("span");
-      at.className = "muted recording-line-at";
-      at.textContent = meetingClockText(seg.start);
-      const said = document.createElement("span");
-      said.textContent = seg.text;
-      //: A speaker only when the model named the turns (row 11).
-      if (seg.speaker) {
-        const who = document.createElement("span");
-        who.className = "recording-line-who";
-        who.textContent = seg.speaker;
-        button.append(at, who, said);
-      } else button.append(at, said);
-      button.addEventListener("click", async (event) => {
-        if (event.shiftKey || event.ctrlKey || event.metaKey) {
-          if (event.shiftKey && anchor >= 0) {
-            for (let n = Math.min(anchor, i); n <= Math.max(anchor, i); n += 1) picked.add(n);
-          } else if (picked.has(i)) picked.delete(i);
-          else picked.add(i);
-          anchor = i;
-          return sync();
-        }
-        anchor = i;
-        await recordingReady(audio);
-        audio.currentTime = seg.start / 1000;
-        audio.play();
-      });
-      buttons.push(button);
-      const copy = smallButton("ph:copy", "Copy this line", () => copyLines([i], false, copy));
-      copy.classList.add("recording-line-copy");
-      copy.setAttribute("aria-label", `Copy the line at ${meetingClockText(seg.start)}`);
-      li.append(button, copy);
-      return li;
-    });
-    list.replaceChildren(tools, ...lines);
-    sync();
-    audio.addEventListener("timeupdate", () => recordingTranscriptNow(list, body.segments, audio.currentTime * 1000));
-  }
-
-  function recordingTranscriptNow(list, segments, ms) {
-    const now = segments.findLastIndex((seg) => seg.start <= ms);
-    list.querySelectorAll(".recording-line").forEach((button, i) => {
-      button.classList.toggle("is-now", i === now);
-      if (i === now) button.setAttribute("aria-current", "true");
-      else button.removeAttribute("aria-current");
-    });
-  }
-
-  //: The file extension for a container name that is not one (an MP4 audio file
-  //: is .m4a); webm, ogg and wav are their own.
-  const RECORDING_EXTENSIONS = { mp4: "m4a" };
-
-  function recordingMenu(rec) {
-    const items = [
-      makeMenuItem("ph:pencil-simple Rename", "Give this recording a name", () => renameRecording(rec)),
-      makeMenuItem("ph:download-simple Download audio", "Save the recording as an audio file", () => downloadFromApi(`/media/recordings/${rec.id}`, `${(rec.title || "recording").replace(/[^A-Za-z0-9._ -]/g, "_")}.${RECORDING_EXTENSIONS[meetingContainerName(rec.mime)] || meetingContainerName(rec.mime)}`)),
-      makeMenuItem("ph:scissors Trim", "Keep part of it as a new recording; the original stays until the bin is emptied", () => openRecordingTrim(rec)),
-    ];
-    //: Always offered. It used to appear only when `voiceStatus` said the add-on
-    //: was there, and that is fetched by the recorder alone: a library opened
-    //: first had no Transcribe even with the add-on installed, and one without
-    //: the add-on had no row to say why. Pressed, it asks once and either runs
-    //: or says what is missing.
-    items.push(makeMenuItem("ph:text-aa Transcribe", "Transcribe it on this computer", async () => {
-      if (voiceStatus === null) voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
-      if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes add-on, in Settings, Packages.", "info");
-      transcribeRecording(rec);
-    }));
-    if (rec.transcribed) {
-      const name = (rec.title || "recording").replace(/[^A-Za-z0-9._ -]/g, "_");
-      //: By voice, from the audio: behind the optional Speakers bundle, which the action points to when it is missing.
-      //: Speaker 1, 2, 3 from the audio, as a background run on the card. It replaces the names the transcript has, so it asks first when there are any.
-      items.push(makeMenuItem("ph:waveform Label speakers by voice", "Tell who speaks each line from their voice, on this computer", async () => {
-        try {
-          voiceStatus = await apiJson("/voice/status").catch(() => voiceStatus || { available: false });
-          if (!voiceStatus.speakers_by_voice) {
-            toast("Telling voices apart needs “Speaker labels” in Settings, Packages. Install the Speakers bundle, then try again.", "info");
-            extraNoticeMount($("xn-speakers"), "speakers", { fresh: true });
-            return;
-          }
-          const body = await apiJson(`/recordings/${rec.id}/transcript`);
-          if (body.speakers && !(await confirmDialog("This replaces the speaker names in this transcript, including any you renamed.", { confirmLabel: "Label by voice" }))) return;
-          const started = await apiJson(`/recordings/${rec.id}/speakers/voice`, { method: "POST" });
-          watchRecordingTranscription(rec, {});
-          recordingCardsRun(rec.id, started.transcription);
-        } catch (error) {
-          toast(error.message || "Couldn't label the speakers.", true);
-        }
-      }));
-      //: Row 11: offered only with a model on; with none, no label is shown.
-      if (!aiIsOff()) items.push(makeMenuItem("ph:users-three Name the speakers", "Let the local AI name who speaks each turn, from what is said", () => nameRecordingSpeakers(rec)));
-      items.push(makeMenuItem("ph:user-switch Rename a speaker", "Change a speaker's name everywhere in this transcript", () => renameRecordingSpeaker(rec)));
-      items.push(
-        makeMenuItem("ph:closed-captioning Subtitles (SRT)", "Download the transcript with its times as an SRT file", () => downloadFromApi(`/recordings/${rec.id}/transcript.srt`, `${name}.srt`)),
-        makeMenuItem("ph:closed-captioning Subtitles (VTT)", "Download the transcript with its times as a WebVTT file", () => downloadFromApi(`/recordings/${rec.id}/transcript.vtt`, `${name}.vtt`))
-      );
-    }
-    items.push(makeMenuItem("ph:trash Delete", "Put it in the bin", () => binRecording(rec)));
-    return items;
-  }
-
-  //: Ledger 1514: speaker names are the person's to correct. Which speaker
-  //: first (only asked when there are several), then the new name; blank drops
-  //: the label. Undo puts the old name back.
-  async function renameRecordingSpeaker(rec) {
-    try {
-      const body = await apiJson(`/recordings/${rec.id}/transcript`);
-      const names = [...new Set(body.segments.map((seg) => seg.speaker).filter(Boolean))];
-      if (!names.length) {
-        toast("This transcript has no speaker labels yet. Label the speakers first.", "info");
-        return;
-      }
-      let from = names[0];
-      if (names.length > 1) {
-        const picked = await promptDialog(`Which speaker? ${names.join(", ")}`, names[0], { confirmLabel: "Next" });
-        if (picked === null || picked === undefined || !names.includes(picked.trim())) return;
-        from = picked.trim();
-      }
-      const to = await promptDialog(`New name for ${from}`, from, { confirmLabel: "Rename" });
-      if (to === null || to === undefined || to.trim() === from) return;
-      const put = (a, b) => apiJson(`/recordings/${rec.id}/speakers`, { method: "PUT", body: JSON.stringify({ from_name: a, to_name: b }) }).then(renderRecordings);
-      await put(from, to.trim());
-      pushUndo("Renamed a speaker", () => put(to.trim() || from, from), () => put(from, to.trim()));
-    } catch (error) {
-      toast(error.message || "Couldn't rename that speaker.", true);
-    }
-  }
-
-  async function nameRecordingSpeakers(rec) {
-    try {
-      const body = await apiJson(`/recordings/${rec.id}/speakers`, { method: "POST" });
-      await renderRecordings();
-      toast(body.speakers ? "Named the speakers; open Transcript to see them." : "The local AI could not tell the speakers apart.", "info");
-    } catch (error) {
-      toast(error.message || "Couldn't name the speakers.", true);
-    }
-  }
-
-  async function renameRecording(rec) {
-    const title = await promptDialog("Name this recording", rec.title || "", { confirmLabel: "Rename" });
-    if (title === null || title === undefined || title.trim() === (rec.title || "")) return;
-    const before = rec.title || "";
-    const put = (value) => apiJson(`/recordings/${rec.id}`, { method: "PATCH", body: JSON.stringify({ title: value }) }).then(renderRecordings);
-    await put(title.trim()).catch((error) => toast(error.message, true));
-    pushUndo("Renamed a recording", () => put(before), () => put(title.trim()));
-  }
-
-  async function binRecording(rec) {
-    const undo = () => apiJson(`/recordings/${rec.id}/restore`, { method: "POST" }).then(renderRecordings);
-    const redo = () => apiJson(`/recordings/${rec.id}`, { method: "DELETE" }).then(renderRecordings);
-    try {
-      await redo();
-    } catch (error) {
-      toast(error.message || "Couldn't delete that recording.", true);
-      return;
-    }
-    pushUndo("Deleted a recording", undo, redo);
-    toastAction(`“${rec.title || "Recording"}” is in the bin.`, "Undo", undo);
-  }
-
-  //: The ⋯'s Transcribe: a background run (V1), its progress on the card and
-  //: in the running panel; when it ends the transcript is saved as a note and
-  //: a notification says so, with Open.
-  async function transcribeRecording(rec) {
-    try {
-      await startRecordingTranscription(rec, {
-        done: async () => {
-          const body = await apiJson(`/recordings/${rec.id}/transcript`).catch(() => ({ segments: [] }));
-          const text = body.segments.map((seg) => seg.text).join(" ").trim();
-          if (!text) return toast(`Nothing was heard in “${rec.title || "Recording"}”.`, "info");
-          const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: `${rec.title || "Recording"}\n\n${text}`, defer_filing: true }) });
-          const binned = meetingBinPair("note", made.id);
-          pushUndo("Saved a transcript as a note", binned.undo, binned.redo);
-          await refreshEntries([made.id]).catch(() => {});
-        },
-      });
-      toast("Transcribing in the background; you will be told when it is done.", "info");
-    } catch (error) {
-      toast(error.message || "Couldn't transcribe that recording.", true);
-    }
-  }
-
-  // --- background transcription (UI_MODERNISATION V1, INBOX 828) ---------------
-  //
-  // The run is the server's (`POST /recordings/{id}/transcribe/start`); this
-  // page watches it, once per recording, from the moment it starts until it
-  // ends, whatever is on screen. Every card of that recording shows its
-  // progress and a Stop; the ending is a notification with Open, so it is
-  // found after the dialog, the tab or the panel that started it has gone.
-  // A reload loses the watch, not the run: the card still reads its state.
-
-  const RECORDING_WATCH_MS = 1500;
-  const recordingWatches = new Map();
-
-  async function startRecordingTranscription(rec, hooks = {}) {
-    const body = await apiJson(`/recordings/${rec.id}/transcribe/start`, { method: "POST" });
-    watchRecordingTranscription(rec, hooks);
-    recordingCardsRun(rec.id, body.transcription);
-    return body;
-  }
-
-  async function stopRecordingTranscription(id) {
-    try {
-      const body = await apiJson(`/recordings/${id}/transcribe/stop`, { method: "POST" });
-      if (!body.stopped) toast(body.detail, "info");
-    } catch (error) {
-      toast(error.message || "Couldn't stop that.", true);
-    }
-  }
-
-  function watchRecordingTranscription(rec, hooks) {
-    clearTimeout(recordingWatches.get(rec.id));
-    const poll = async () => {
-      const now = await apiJson(`/recordings/${rec.id}`, { silent: true }).catch(() => null);
-      const run = now?.transcription;
-      if (!run || run.state === "running") {
-        if (run) {
-          hooks.progress?.(run);
-          recordingCardsRun(rec.id, run);
-        }
-        recordingWatches.set(rec.id, setTimeout(poll, RECORDING_WATCH_MS));
-        return;
-      }
-      recordingWatches.delete(rec.id);
-      await recordingTranscriptionEnded(now, run, hooks);
-    };
-    recordingWatches.set(rec.id, setTimeout(poll, RECORDING_WATCH_MS));
-  }
-
-  async function recordingTranscriptionEnded(rec, run, hooks) {
-    const name = rec.title || "Recording";
-    for (const li of document.querySelectorAll(`#recordings-list [data-recording-id="${Number(rec.id)}"]`)) {
-      if (li.recording) li.recording.rec.transcribed = rec.transcribed;
-    }
-    recordingCardsRun(rec.id, run);
-    const here = hooks.here?.() || false;
-    if (run.task === "voices") {
-      if (run.state === "done" && run.speakers) {
-        recordNotification({ kind: "task", title: `Speakers labelled: “${name}”`, detail: nounCount(run.speakers, "speaker"), key: `voices:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(`Speakers labelled: “${name}”.`, "Open", () => openRecordings(rec.id));
-      } else if (run.state === "done") toast(`“${name}” sounds like one voice, so nothing was labelled.`, "info");
-      else {
-        recordNotification({ kind: "error", title: `Couldn't label the speakers in “${name}”`, detail: run.error, key: `voices:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(`Couldn't label the speakers in “${name}”: ${run.error}`, "Open", () => openRecordings(rec.id));
-      }
-    } else if (run.state === "done") {
-      await hooks.done?.(run);
-      if (!here) {
-        recordNotification({ kind: "task", title: `Transcript ready: “${name}”`, detail: nounCount(run.words, "word"), key: `transcription:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-        toastAction(`Transcript ready: “${name}”.`, "Open", () => openRecordings(rec.id));
-      }
-    } else if (run.state === "failed") {
-      hooks.ended?.(run);
-      recordNotification({ kind: "error", title: `Couldn't transcribe “${name}”`, detail: run.error, key: `transcription:${rec.id}:${Date.now()}`, action: { open: "recording", id: rec.id } });
-      if (!here) toastAction(`Couldn't transcribe “${name}”: ${run.error}`, "Open", () => openRecordings(rec.id));
-    } else {
-      hooks.ended?.(run);
-      if (!here) toast(`Stopped transcribing “${name}”.`, "info");
-    }
-    if (!$("library-view-recordings")?.classList.contains("hidden")) renderRecordings();
-  }
-
-  //: Every card of the recording, told how its run is going: the facts line,
-  //: and a bar with Stop while it runs.
-  function recordingCardsRun(id, run) {
-    for (const li of document.querySelectorAll(`#recordings-list [data-recording-id="${Number(id)}"]`)) {
-      if (!li.recording) continue;
-      li.recording.rec.transcription = run;
-      li.recording.facts.textContent = recordingFacts(li.recording.rec);
-      recordingRunLine(li);
-    }
-  }
-
-  function recordingRunLine(li) {
-    const { rec } = li.recording;
-    const running = rec.transcription?.state === "running";
-    let line = li.querySelector(".recording-run");
-    if (!running) return line?.remove();
-    if (!line) {
-      line = document.createElement("div");
-      line.className = "recording-run";
-      const bar = document.createElement("progress");
-      bar.className = "recording-run-bar";
-      const voices = rec.transcription.task === "voices";
-      bar.setAttribute("aria-label", `${voices ? "Labelling the speakers in" : "Transcribing"} ${rec.title || "this recording"}`);
-      line.append(bar);
-      //: Telling voices apart cannot be stopped half way, so it has no Stop.
-      if (!voices) {
-        const stop = smallButton("ph:stop Stop", "Stop transcribing; nothing is kept", () => stopRecordingTranscription(rec.id));
-        stop.classList.add("quiet");
-        line.append(stop);
-      }
-      li.querySelector(".recording-player").after(line);
-    }
-    const bar = line.querySelector("progress");
-    if (rec.transcription.progress == null) bar.removeAttribute("value");
-    else {
-      bar.max = 1;
-      bar.value = rec.transcription.progress;
-    }
-  }
-
-  //: The page's memory for a trim, measured on a decoded hour (about 700 MB).
-  const RECORDING_TRIM_MB_PER_MINUTE = 12;
-  const RECORDING_TRIM_HEAVY_MINUTES = 20;
-
-  //: **Trim**: a sheet with the waveform and the two ends; Save writes the
-  //: part kept as a new recording.
-  function openRecordingTrim(rec) {
-    openSheet({
-      label: "Trim the recording",
-      sub: `${rec.title || "Recording"} · ${meetingClockText(rec.duration_ms)}`,
-      name: "recording-trim",
-      build: (card, close) => {
-        card.classList.add("recording-trim");
-        const total = rec.duration_ms;
-        const start = recordingTrimField("Start", 0, total, "recording-trim-start");
-        const end = recordingTrimField("End", total, total, "recording-trim-end");
-        const kept = document.createElement("p");
-        kept.className = "status";
-        kept.setAttribute("role", "status");
-        //: **Said before it is spent** (libr-1011 row 1219): a trim decodes the
-        //: whole take in this tab (about 12 MB a minute), so a long one says so
-        //: here, and a short one stays quiet. The cut itself cannot be made on
-        //: the server until the app ships a container writer.
-        const minutes = Math.round(total / 60000);
-        const heavy = [];
-        if (minutes >= RECORDING_TRIM_HEAVY_MINUTES) {
-          const note = document.createElement("p");
-          note.className = "muted recording-trim-weight";
-          note.textContent = `Trimming opens the whole recording in this tab: about ${minutes * RECORDING_TRIM_MB_PER_MINUTE} MB of memory for ${nounCount(minutes, "minute")}.`;
-          heavy.push(note);
-        }
-        const sync = () => {
-          const a = Number(start.input.value);
-          const b = Number(end.input.value);
-          kept.textContent = b > a ? `Keeps ${meetingClockText(a)} to ${meetingClockText(b)} (${meetingClockText(b - a)}) as a new recording.` : "The end must come after the start.";
-          save.disabled = !(b > a) || (a === 0 && b === total);
-        };
-        const bar = document.createElement("div");
-        bar.className = "row right space-dialog-actions";
-        const cancel = smallButton("Cancel", "Keep the recording as it is", close);
-        const save = smallButton("ph:scissors Save the trim", "Save the part kept as a new recording", async () => {
-          save.disabled = true;
-          setLabel(kept, "ph:spin Trimming…");
-          try {
-            const made = await trimRecording(rec, Number(start.input.value), Number(end.input.value));
-            close();
-            await renderRecordings();
-            toastAction(`Saved “${made.title}”. The original is kept.`, "Show", () => openRecordings(made.id));
-          } catch (error) {
-            kept.textContent = error.message || "Couldn't trim that recording.";
-            kept.classList.add("error");
-            save.disabled = false;
-          }
-        }, false);
-        save.id = "recording-trim-save";
-        for (const field of [start, end]) field.input.addEventListener("input", sync);
-        bar.append(cancel, save);
-        card.append(start.row, end.row, kept, ...heavy, bar);
-        sync();
-      },
-    });
-  }
-
-  function recordingTrimField(label, value, total, id) {
-    const input = document.createElement("input");
-    input.type = "range";
-    input.min = "0";
-    input.max = String(total);
-    input.step = "100";
-    input.value = String(value);
-    const out = document.createElement("output");
-    out.className = "recording-trim-at";
-    out.htmlFor = id;
-    const show = () => {
-      out.textContent = meetingClockText(Number(input.value));
-    };
-    input.addEventListener("input", show);
-    show();
-    const row = meetingFormRow(label, input, id);
-    row.appendChild(out);
-    return { row, input };
-  }
-
-  async function trimRecording(rec, startMs, endMs) {
-    const buffer = await (await api(`/media/recordings/${rec.id}`)).arrayBuffer();
-    const context = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
-    const decoded = await context.decodeAudioData(buffer);
-    const wav = recordingWav(decoded, startMs / 1000, endMs / 1000);
-    const made = await apiJson("/recordings", {
-      method: "POST",
-      body: JSON.stringify({ title: `${rec.title || "Recording"} (trimmed)`, mime: "audio/wav", source_id: rec.id, entry_id: rec.entry_id, derived: "trim" }),
-    });
-    const form = new FormData();
-    form.append("file", wav, "trim.wav");
-    form.append("duration_ms", String(endMs - startMs));
-    await api.upload(`/recordings/${made.id}/chunk`, form);
-    const span = rec.duration_ms || 1;
-    const peaks = rec.peaks.slice(Math.floor((startMs / span) * rec.peaks.length), Math.ceil((endMs / span) * rec.peaks.length));
-    const markers = (rec.marks || []).filter((m) => m.at >= startMs && m.at <= endMs).map((m) => (m.note ? { at: m.at - startMs, note: m.note } : m.at - startMs));
-    const done = await apiJson(`/recordings/${made.id}/finish`, { method: "POST", body: JSON.stringify({ duration_ms: endMs - startMs, peaks, markers }) });
-    const binned = { undo: () => apiJson(`/recordings/${made.id}`, { method: "DELETE" }).then(renderRecordings), redo: () => apiJson(`/recordings/${made.id}/restore`, { method: "POST" }).then(renderRecordings) };
-    pushUndo("Trimmed a recording", binned.undo, binned.redo);
-    return done;
-  }
-
-  //: The decoded audio from `from` to `to` seconds, mixed to one channel, as
-  //: 16-bit PCM wav: a header of 44 bytes and the samples.
-  function recordingWav(decoded, from, to) {
-    const rate = decoded.sampleRate;
-    const first = Math.max(0, Math.floor(from * rate));
-    const last = Math.min(decoded.length, Math.ceil(to * rate));
-    const count = Math.max(0, last - first);
-    const channels = [...Array(decoded.numberOfChannels).keys()].map((c) => decoded.getChannelData(c));
-    const view = new DataView(new ArrayBuffer(44 + count * 2));
-    const text = (at, word) => [...word].forEach((ch, i) => view.setUint8(at + i, ch.charCodeAt(0)));
-    text(0, "RIFF");
-    view.setUint32(4, 36 + count * 2, true);
-    text(8, "WAVE");
-    text(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, rate, true);
-    view.setUint32(28, rate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    text(36, "data");
-    view.setUint32(40, count * 2, true);
-    for (let i = 0; i < count; i++) {
-      let sum = 0;
-      for (const data of channels) sum += data[first + i];
-      const sample = Math.max(-1, Math.min(1, sum / channels.length));
-      view.setInt16(44 + i * 2, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
-    }
-    return new Blob([view], { type: "audio/wav" });
-  }
-
   //: **A marker while recording** (row 6): the button or M, a moment in the
   //: object (`markers`, milliseconds into the audio).
   function addMeetingMarker() {
@@ -2481,7 +1513,7 @@
   //: The Recordings shelf's Record and search: the shelf is drawn by this
   //: bundle, so it is in before either can be pressed (and app.js's boot
   //: budget carries no stand-in for them).
-  $("recordings-record")?.addEventListener("click", () => openVoiceNote());
+  SURFACES.wire("recordings-record", "click", () => openVoiceNote());
 
   //: **Live captions from where a person looks for them** (V6): the voice
   //: note's Live captions and the Recordings bar's Captions. The dialog makes
@@ -2502,45 +1534,45 @@
     if (!$("meeting-overlay").classList.contains("hidden")) closeMeetingRecorder();
     ensureModule("captions").then((ok) => ok && startLiveCaptions());
   }
-  $("meeting-captions")?.addEventListener("click", openLiveCaptionsFrom);
-  $("meeting-done-open")?.addEventListener("click", () => {
+  SURFACES.wire("meeting-captions", "click", openLiveCaptionsFrom);
+  SURFACES.wire("meeting-done-open", "click", () => {
     const open = $("meeting-done").openSaved;
     closeMeetingRecorder();
     open?.();
   });
-  $("meeting-done-again")?.addEventListener("click", () => {
+  SURFACES.wire("meeting-done-again", "click", () => {
     resetMeetingUI();
     $("meeting-record").focus();
   });
-  $("recordings-captions")?.addEventListener("click", openLiveCaptionsFrom);
-  $("meeting-copy")?.addEventListener("click", (event) =>
+  SURFACES.wire("recordings-captions", "click", openLiveCaptionsFrom);
+  SURFACES.wire("meeting-copy", "click", (event) =>
     copyToClipboard($("meeting-transcript").value, event.currentTarget)
   );
   $("meeting-transcript").addEventListener("input", () => autoGrow($("meeting-transcript")));
   let recordingsSearchTimer = 0;
-  $("recordings-search")?.addEventListener("input", () => {
+  SURFACES.wire("recordings-search", "input", () => {
     clearTimeout(recordingsSearchTimer);
-    recordingsSearchTimer = setTimeout(renderRecordings, 200);
+    recordingsSearchTimer = setTimeout(kit.renderRecordings, 200);
   });
-  $("meeting-save-doc")?.addEventListener("click", saveMeetingDocument);
-  $("meeting-pause")?.addEventListener("click", toggleMeetingPause);
+  SURFACES.wire("meeting-save-doc", "click", saveMeetingDocument);
+  SURFACES.wire("meeting-pause", "click", toggleMeetingPause);
 
   //: Wired when this bundle loads: the Marker button shows only while
   //: recording, which only this bundle starts. M anywhere in the recorder but
   //: its name field is the same; stopped here, because M is also the first key
   //: of the app's chords (m then s), and while recording it is the marker.
-  $("meeting-marker")?.addEventListener("click", addMeetingMarker);
-  $("meeting-discard-take")?.addEventListener("click", discardMeetingTake);
-  $("meeting-stop-transcribe")?.addEventListener("click", stopMeetingTranscription);
+  SURFACES.wire("meeting-marker", "click", addMeetingMarker);
+  SURFACES.wire("meeting-discard-take", "click", discardMeetingTake);
+  SURFACES.wire("meeting-stop-transcribe", "click", stopMeetingTranscription);
   //: The dock (V1) is in the page from boot but shows only once this bundle
   //: has started a recording, so its handlers are this bundle's.
-  $("recording-dock-open")?.addEventListener("click", showMeetingRecorder);
-  $("recording-dock-pause")?.addEventListener("click", () => {
+  SURFACES.wire("recording-dock-open", "click", showMeetingRecorder);
+  SURFACES.wire("recording-dock-pause", "click", () => {
     toggleMeetingPause();
     syncRecordingDock();
   });
-  $("recording-dock-stop")?.addEventListener("click", () => toggleMeetingRecording());
-  $("meeting-overlay")?.addEventListener("keydown", (event) => {
+  SURFACES.wire("recording-dock-stop", "click", () => toggleMeetingRecording());
+  SURFACES.wire("meeting-overlay", "keydown", (event) => {
     if (event.key.toLowerCase() !== "m" || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target.closest("input, textarea") || $("meeting-marker").classList.contains("hidden")) return;
     event.preventDefault();
@@ -2580,7 +1612,8 @@
   function micControlsInto(host) {
     host.replaceChildren();
     host.classList.add("mic-controls");
-    const id = `mic-device-${host.id || Math.random().toString(36).slice(2, 7)}`;
+    const tag = host.id || Math.random().toString(36).slice(2, 7);
+    const id = `mic-device-${tag}`;
     const select = document.createElement("select");
     select.id = id;
     select.className = "mic-device";
@@ -2603,6 +1636,8 @@
       const box = document.createElement("input");
       box.type = "checkbox";
       box.dataset.micPref = key;
+      //: An id of its own, per host: found again as itself, not as the n-th checkbox (L-general-74).
+      box.id = `mic-${tag}-${key}`;
       box.checked = prefs.bool(key, fallback);
       box.addEventListener("change", () => {
         prefs.set(key, box.checked ? "1" : "0");
@@ -2748,14 +1783,47 @@
     if ($("meeting-mic-name")) $("meeting-mic-name").textContent = `Microphone: ${name}`;
   }
 
-  $("meeting-mic")?.addEventListener("toggle", () => {
+  SURFACES.wire("meeting-mic", "toggle", () => {
     const host = $("meeting-mic-controls");
     if ($("meeting-mic").open && !host.childElementCount) micControlsInto(host);
   });
-  $("meeting-mic")?.addEventListener("change", (event) => {
+  SURFACES.wire("meeting-mic", "change", (event) => {
     if (event.target.matches("select.mic-device")) nameMeetingMic();
   });
 
-  //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { closeMeetingRecorder, meetingRecordingLive, micControlsInto, noteRecoveredRecordings, openMeetingRecorder, openMeetingSheet, openNewMeeting, openRecordings, openVoiceNote, renderRecordings });
+  // --- a note names a recording (L579) -----------------------------------------
+  //
+  // `![[Sync call]]` and `[[Sync call]]` in a note, by the name the Library
+  // shows. The boot files only call these through their stand-ins, so the
+  // Library's recordings are fetched here, when a name is not a note, a board
+  // or a document.
+
+  async function noteRecordingByName(name) {
+    const wanted = String(typeof wikiLinkTarget === "function" ? wikiLinkTarget(name) : name || "").trim().toLowerCase();
+    if (!wanted) return null;
+    const body = await apiJson(`/recordings?q=${encodeURIComponent(wanted)}&limit=50`, { silent: true }).catch(() => null);
+    return (body?.recordings || []).find((row) => String(row.title || "").trim().toLowerCase() === wanted) || null;
+  }
+
+  //: A note's `![[Name]]` (a host to fill) or `[[Name]]` (no host): the take's player where the embed's "Nothing called
+  //: that yet" stood, or the take opened in Library, Recordings. False when the name is no recording, so a link
+  //: goes on to offer a note. One export, because the shared scope's names are counted.
+  async function noteRecording(host, name) {
+    const take = await noteRecordingByName(name);
+    if (!take) return false;
+    if (!host) {
+      await kit.openRecordings(take.id);
+      return true;
+    }
+    if (!host.isConnected) return false;
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.preload = "none";
+    audio.src = `/media/recordings/${take.id}`;
+    audio.setAttribute("aria-label", `Recording: ${take.title || name}`);
+    host.replaceChildren(audio);
+    return true;
+  }
+  Object.assign(kit, { meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, noteRecoveredRecordings, openVoiceNote, syncCaptionsDoors });
+  Object.assign(window, { closeMeetingRecorder, meetingRecordingLive, micControlsInto, noteRecording, noteRecoveredRecordings, openMeetingRecorder, openMeetingSheet, openNewMeeting, openVoiceNote });
 })();

@@ -93,7 +93,7 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
 
 @node
 def test_stop_keeps_the_queue_and_send_resumes_it_in_order() -> None:
-    queue = _fn(_read("palette.js"), "function composerQueue(")
+    queue = _fn(_read("palette-boot.js"), "function composerQueue(")
     chat_attach = _read("chat-attach.js")
     start = chat_attach.index("async function sendChatMessage(")
     send = chat_attach[start : chat_attach.index("\n}\n", start) + 2]  # the comment after it moved to chat-turn.js (29f06b285)
@@ -126,7 +126,7 @@ def test_both_stop_handlers_hold_the_queue() -> None:
 
 
 def test_the_list_stays_and_the_guide_says_so() -> None:
-    queue = _read("palette.js")[_read("palette.js").index("function composerQueue(") :]
+    queue = _read("palette-boot.js")[_read("palette-boot.js").index("function composerQueue(") :]
     # the queue is repainted (not cleared) when a held `next()` declines to send
     assert "q.show()" in queue.split("q.next =")[1].split("\n")[0]
     # Stop never empties the list

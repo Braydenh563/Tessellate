@@ -28,10 +28,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -84,8 +84,9 @@ def _watch(glued: bool):
             "class ResizeObserver { constructor(cb) { this.cb = cb; } observe(el) { watched.push(el); } disconnect() {} }",
             "const bar = { name: 'status-bar' }, card = { name: 'card', closest: () => null, parentElement: null };",
             "const nmb = { glue: " + ("{ el: card }" if glued else "null") + ", spot: { edge: { kind: 'bar', el: bar } } };",
-            "const nmbFollow = { observer: null, poll: 0, frame: 0, sizes: new WeakMap() };  // 1741: the callback keeps the size it last saw per box",
-            "const document = { hidden: false, getElementById: () => null };",
+            "const nmbFollow = { observer: null, laid: [], poll: 0, frame: 0, sizes: new WeakMap() };  // 1741: the callback keeps the size it last saw per box",
+            "const document = { hidden: false, getElementById: () => null, documentElement: { name: 'root' }, body: { name: 'body' } };",
+            _fn("nameMarkBuddyObserver"),  # L-ui-modernisation-367: the watch's observer is shared with the after-layout hook
             "function nameMarkBuddyTab() { return 'reminders'; }",
             "function nameMarkBuddyKeepUp() {}",
             "function nameMarkBuddyFollow() {}",
@@ -117,7 +118,7 @@ def _check(since_last: int):
             "const setTimeout = (fn, ms) => { timers.push(ms); return 1; }; const clearTimeout = () => {};",
             "const performance = { now: () => 9e6 };",
             "const nmbFollow = { scrollAt: 0, recheck: 0 };",
-            "const buddy = { classList: { contains: () => false } };",
+            "const buddy = { classList: { contains: () => false }, hasAttribute: () => false };",
             "const nmb = { pinned: false, away: false, visit: false, tab: 'reminders', glue: null, x: 100, y: 600, unheldAt: NOW - " + str(since_last) + " };",
             "const document = { getElementById: () => buddy };",
             "function nameMarkBuddyMenuOpen() { return false; }",
@@ -132,6 +133,8 @@ def _check(since_last: int):
             "function nameMarkBuddyObstacles() { return []; }",
             "function nameMarkBuddyYoursObstacles(o) { return o; }",
             "function nameMarkBuddyHits() { return false; }",
+            #: The churn hold (L-ui-modernisation-317) has its own test; here it has already held.
+            "function nmbChurnGate() { return true; } function nmbChurnClear() {}",
             "function queueNameMarkBuddyCheck() {}",
             _fn("nameMarkBuddyCheck"),
             "nameMarkBuddyCheck();",

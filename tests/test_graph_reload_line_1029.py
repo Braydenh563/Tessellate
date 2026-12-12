@@ -6,9 +6,10 @@ with `/graph` held 1.5 s: no line at 200 ms, `aria-busy="true"` and the
 the map was in."""
 
 from pathlib import Path
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+JS = canvas_text()
 CSS = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
 
 

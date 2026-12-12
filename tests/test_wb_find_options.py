@@ -5,6 +5,7 @@ item's data values; a label's `%name%` shows the item's own value of that
 name; `data.tip` is the shape's hover text. The browser half is run outside
 the repo (the sweep named in HISTORY)."""
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -12,11 +13,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
-FMT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
+FMT = frontend_text("whiteboard-format.js")
+HTML = index_html_text()
 
 
 def _function(name: str, src: str = WB) -> str:
@@ -120,7 +122,7 @@ def test_labels_paint_placeholders_and_a_tooltip():
     #: Run once per sketch with the shape's or the connector's data. Run from
     #: each painter it would strip the other kind's tip on every render.
     assert len(re.findall(r"wbSyncSketchTip\(", WB)) == 2
-    assert "wbSyncSketchTip(this, look)" in WB
+    assert "wbSyncSketchTip(node, look)" in WB
 
 
 def test_tooltip_row_and_handler():
@@ -133,6 +135,6 @@ def test_tooltip_row_and_handler():
 
 def test_help_names_the_options():
     ai = ROOT / "src" / "tessellate" / "ai"
-    help_text = (ai / "help_chat.py").read_text(encoding="utf-8") + (ai / "help_topics_core.py").read_text(encoding="utf-8") + (ai / "help_topics_core_tail.py").read_text(encoding="utf-8") + (ai / "help_topics_more.py").read_text(encoding="utf-8") + (ai / "help_topics_more_mid.py").read_text(encoding="utf-8")
+    help_text = (ai / "help_chat.py").read_text(encoding="utf-8") + (ai / "help_topics_core.py").read_text(encoding="utf-8") + (ai / "help_topics_core_mid.py").read_text(encoding="utf-8") + (ai / "help_topics_core_tail.py").read_text(encoding="utf-8") + (ai / "help_topics_more.py").read_text(encoding="utf-8") + (ai / "help_topics_more_mid.py").read_text(encoding="utf-8") + (ai / "help_topics_more_front.py").read_text(encoding="utf-8") + (ai / "help_topics_more_canvas.py").read_text(encoding="utf-8")
     for needle in ("whole word", "pattern", "%name%", "tooltip"):
         assert needle in help_text.lower()

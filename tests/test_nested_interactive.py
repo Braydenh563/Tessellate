@@ -20,13 +20,15 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests import _js_scope
+from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
-LIBRARY = (FRONTEND / "js" / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 WHITEBOARD = (FRONTEND / "js" / "boards-gallery.js").read_text(encoding="utf-8")
 MENUS = (FRONTEND / "js" / "menus.js").read_text(encoding="utf-8")
-NAVIGATION = (FRONTEND / "js" / "navigation.js").read_text(encoding="utf-8")
+NAVIGATION = frontend_text("navigation.js")
 CSS = "\n".join(
     re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
     for p in sorted((FRONTEND / "css").glob("*.css"))
@@ -99,10 +101,14 @@ def test_the_overlay_covers_the_card_and_the_controls_sit_above_it():
         assert re.search(re.escape(host) + r"\s*\{[^}]*position:\s*relative", CSS), host
     # Above it: the ticks, the menus and any link in a preview.
     assert "z-index: 1" in after.group(1)
-    lifted = re.search(r"(?:(?<=[{}])|\A)([^{}]*)\{\s*z-index:\s*2;\s*\}", CSS[CSS.index(".card-open::after") :])
+    # The lift is its own rule and may sit before the overlay (UI plan 13b
+    # moved each beside its component): z-index on other elements, no tie.
+    controls = (".library-card-tick", ".doc-list-tick", ".menu-wrap", ".library-card-preview a")
+    lifts = [m.group(1) for m in re.finditer(r"(?:(?<=[{}])|\A)([^{}]*)\{\s*z-index:\s*2;\s*\}", CSS)]
+    lifted = [sel for sel in lifts if ".library-card-tick" in sel]
     assert lifted, "nothing is lifted above the overlay"
-    for control in (".library-card-tick", ".doc-list-tick", ".menu-wrap", ".library-card-preview a"):
-        assert control in lifted.group(1), control
+    for control in controls:
+        assert control in lifted[0], control
     # The card still shows where the keyboard is: the ring the card had.
     assert ":has(.card-open:focus-visible)" in CSS
 
@@ -116,8 +122,8 @@ def test_the_overlay_covers_the_card_and_the_controls_sit_above_it():
 # `scratchpad/ui-sweeps/foldhelp.js` measured all nine at 1440 and 390:
 # identical to the tenth of a pixel to the old positions.
 
-INDEX = (FRONTEND / "index.html").read_text(encoding="utf-8")
-SETTINGS = (FRONTEND / "js" / "settings.js").read_text(encoding="utf-8")
+INDEX = index_html_text()
+SETTINGS = (FRONTEND / "js" / "settings.js").read_text(encoding="utf-8") + (FRONTEND / "js" / "settings-sections.js").read_text(encoding="utf-8")
 
 # A summary that carries its one action (DESIGN.md's fold recipe allowed it)
 # is still a control inside a control; this is the one left, a ratchet that
@@ -160,9 +166,9 @@ def test_the_button_is_placed_over_its_slot_and_still_opens_its_fold():
     place = _function(SETTINGS, "placeFoldHelp")
     assert ".fold-help-slot" in place and "getBoundingClientRect" in place
     assert "ResizeObserver" in _function(SETTINGS, "wireFoldHelps")
-    assert 'onSurface("settings", wireFoldHelps);' in SETTINGS
+    assert 'onSettingsPanes(wireFoldHelps);' in SETTINGS
     folds = _function(SETTINGS, "wireSettingsFolds")
-    assert ":scope.fold-help-wrap > .fold-help" in folds
+    assert ".fold-help-wrap > .fold-help" in folds
     assert re.search(r"\.fold-help-wrap\s*\{[^}]*position:\s*relative", CSS)
     assert re.search(r"\.fold-help-wrap > \.fold-help\s*\{[^}]*position:\s*absolute", CSS)
     slot = re.search(r"\.fold-help-slot\s*\{([^}]*)\}", CSS)

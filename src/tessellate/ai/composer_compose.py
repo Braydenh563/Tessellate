@@ -35,7 +35,7 @@ import string
 from dataclasses import dataclass, field
 
 from tessellate.ai import composer_lines as lines
-from tessellate.ai import recognise
+from tessellate.ai import recognise, variants
 from tessellate.core.lazyre import lazy_compile
 
 #: Voice names the rest of the app uses (the `composer_voice` preference and
@@ -113,7 +113,10 @@ def read_emotion(text: str) -> str:
     if len(letters) >= 8 and sum(c.isupper() for c in letters) / len(letters) > 0.7:
         scores["upset"] += 1
     top = max(scores.values())
-    return next((e for e in EMOTIONS[:4] if scores[e] == top), "neutral") if top else "neutral"
+    if not top:
+        #: No word the lexicon knows: how the sentence reads overall (VADER, L-chat-394).
+        return {"pos": "upbeat", "neg": "upset"}.get(variants.lean(text), "neutral")
+    return next((e for e in EMOTIONS[:4] if scores[e] == top), "neutral")
 
 
 def _stable(*parts: object) -> float:
@@ -228,6 +231,20 @@ def frame(ability: str, mood: Mood, **facts: object) -> str:
     return _fill((chosen or pool[0]).text, facts)
 
 
+def said_plain(ability: str, asked: str = "", voice: str | None = None, **facts: object) -> str:
+    """A fixed line of the chat (a "none", a "did you mean") composed in the voice
+    of the Settings choice, or of `voice` (L-chat-270). The seed is the ability and
+    the words asked, so the same ask is said the same way."""
+    if voice is None:
+        try:
+            from tessellate.core import deps
+
+            voice = str(deps.get_config().get_preference("composer_voice", "natural") or "natural")
+        except Exception:  # noqa: BLE001  # no preference is the default voice
+            voice = "natural"
+    return frame(ability, mood_of(asked, voice=voice, seed=f"{ability}|{asked}", intent="none"), **facts)
+
+
 def _fill(text: str, facts: dict) -> str:
     """`text` with `facts` in it. A day word a span opens with ("Tomorrow,
     Friday 30 October") is capital only where the frame starts with it
@@ -246,7 +263,7 @@ def _fill(text: str, facts: dict) -> str:
 
 #: Abilities whose frames carry their own greeting or are clauses of one:
 #: a generic "Sure." before "Good morning." would be wrong.
-_NO_AROUND = frozenset({"next_due", "social_how", "social_sorry", "social_laugh", "social_reaction", "social_confused", "social_ack", "social_compliment", "quiz_right", "quiz_close", "quiz_wrong", "quiz_skip", "close_next", "close_cited", "act_card", "hello", "welcome_new", "w_due", "w_last", "w_streak", "w_quiet"})
+_NO_AROUND = frozenset({"next_due", "social_how", "social_sorry", "social_laugh", "social_reaction", "social_confused", "social_ack", "social_compliment", "quiz_right", "quiz_close", "quiz_wrong", "quiz_skip", "close_next", "close_cited", "act_card", "hello", "welcome_new", "w_due", "w_last", "w_streak", "w_quiet", "study_which_source"})
 
 
 #: Abilities that take only their own openers and closers (an act's

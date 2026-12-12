@@ -14,9 +14,10 @@ it, and the section spaced off the text field.
 from tests._help_text import help_chat_text
 import re
 from pathlib import Path
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 CSS = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
 
 

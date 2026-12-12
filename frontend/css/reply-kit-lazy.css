@@ -30,6 +30,32 @@
   color: var(--ink);
 }
 
+.reply-open-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.reply-open-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.reply-open-kind {
+  flex: 0 0 4.5rem;
+  font-size: var(--text-sm);
+}
+
+.reply-open-button {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .reply-panel-empty {
   margin: 0;
   font-size: var(--text-sm);
@@ -616,6 +642,11 @@ button.reply-by {
   font: inherit;
   color: inherit;
   cursor: help;
+  /* The chip's own `overflow: hidden` (the ellipsis) clipped the shared
+     overhang to the 20px box. `clip` with a margin keeps the ellipsis and
+     lets the invisible hit area reach the target floor (L-ui-modernisation-352). */
+  overflow: clip;
+  overflow-clip-margin: padding-box calc((var(--target-min) - 1.25rem) / 2);
 }
 
 /* **A Matching records card** (INBOX 1735, the owner: "messy and
@@ -828,8 +859,8 @@ button.reply-by {
 button.answer-grounding-thumb {
   display: inline-grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
   min-height: 0;
   padding: 0;
   overflow: hidden;
@@ -903,4 +934,17 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+/* On the page the panes are as tall as they are (L-general-436): the dialog's scrolling middle hid the entry above the pad. */
+.calc-inline .calc-panes {
+  flex: none;
+  overflow: visible;
+}
+
+/* The Calculator and Convert widgets are as tall as entry, result and pad (L-general-436): a 320px body hid the entry. Here,
+   with the module both widgets load, not in boot CSS (tests/test_boot_budget.py). */
+.dash-widget:is([data-widget="calculator"], [data-widget="convert"]) .dash-body {
+  max-height: none;
+  overflow: visible;
 }

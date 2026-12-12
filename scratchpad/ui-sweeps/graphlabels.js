@@ -58,13 +58,13 @@ function read(page) {
       if (box.rank < 2 || box.landmark) continue;
       for (const n of s.nodes) {
         if (n.id === box.id || !Number.isFinite(n.x) || !inView(n)) continue;
-        const r = n.r + (n._grow || 0);
+        const r = n.r * (s.dotScale || 1) + (n._grow || 0); // the drawn radius (L-graph-36)
         const nx = Math.max(box.left, Math.min(n.x, box.right));
         const ny = Math.max(box.top, Math.min(n.y, box.bottom));
         if ((nx - n.x) ** 2 + (ny - n.y) ** 2 < r * r) { onDots += 1; break; }
       }
     }
-    return { k: Math.round(k * 100) / 100, drawn: boxes.length, wanted: s.labelsWanted, hubs: top.filter((n) => named.has(n.id)).length, overlaps, onDots };
+    return { k: Math.round(k * 100) / 100, inView: s.nodes.filter(inView).length, drawn: boxes.length, wanted: s.labelsWanted, hubs: top.filter((n) => named.has(n.id)).length, overlaps, onDots };
   });
 }
 

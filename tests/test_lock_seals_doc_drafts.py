@@ -1,0 +1,253 @@
+"""Source text: the unlock bundle runs in the browser, so this loads the real vault-unlock.js under node with fakes and reads what it seals.
+
+A lock seals the unsaved document copies and the undo store (L-documents-125).
+
+The audit of 2026-12-06 found `doc-edit-drafts` (documents-surface.js) still in
+localStorage, in plain text, after Lock: note drafts were sealed, document
+drafts were not. This runs the real vault-unlock.js under node with a fake
+`prefs` and a fake `/kept-words`, locks, and reads what is left.
+"""
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1] / "frontend" / "js"
+needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+
+PROBE = "SECRETWORDS-IN-DRAFT"
+
+
+def _run(steps: str, cap: int = 400_000) -> dict:
+    source = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
+    script = (
+        """
+const store = new Map();
+const prefs = {
+  get: (k, f = "") => (store.has(k) ? store.get(k) : f),
+  has: (k) => store.has(k),
+  set: (k, v) => store.set(k, String(v)),
+  remove: (k) => store.delete(k),
+};
+const window = globalThis;
+const document = { getElementById: () => null, dispatchEvent: () => {} };
+let sealed = null, cleared = 0, kept = 0;
+const CAP = %d;
+function undoStoreClear() { cleared += 1; }
+window.keepDocEditLocally = () => { kept += 1; };
+const toasts = [];
+function toast(text) { toasts.push(text); }
+async function apiJson(url, opts = {}) {
+  if (opts.method === "PUT") {
+    const fields = JSON.parse(opts.body).fields;
+    if (Object.values(fields).reduce((n, v) => n + v.length, 0) > CAP) throw Object.assign(new Error("Too much typed text to keep."), { status: 413 });
+    sealed = fields;
+    return {};
+  }
+  return { fields: sealed || {} };
+}
+async function api() { sealed = null; }
+"""
+        % cap
+        + source
+        + "\n(async () => {\n"
+        + steps
+        + "\nconsole.log(JSON.stringify({ store: Object.fromEntries(store), sealed, cleared, kept, toasts }));\n})();\n"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    return json.loads(out.stdout)
+
+
+@needs_node
+def test_a_lock_takes_the_document_copy_off_the_device_and_unlock_brings_it_back():
+    """A lock takes the document copy off the device and unlock brings it back: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
+    draft = json.dumps({"7": {"id": 7, "title": "T", "content": PROBE, "at": 1}})
+    got = _run(
+        f"""
+prefs.set("doc-edit-drafts", {json.dumps(draft)});
+await typedWords("keep");
+const afterLock = JSON.stringify(Object.fromEntries(store));
+if (afterLock.includes("{PROBE}")) throw new Error("draft readable after lock: " + afterLock);
+await typedWords("restore");
+"""
+    )
+    assert PROBE in got["store"]["doc-edit-drafts"]
+    assert got["cleared"] == 1 and got["kept"] == 1
+    assert got["sealed"] is None  # the seal is dropped once handed back
+
+
+@needs_node
+def test_a_copy_too_big_to_seal_stays_and_the_boxes_are_still_sealed():
+    """Over the seal's cap: the note draft is still sealed; a copy of a document that is not private stays as before."""
+    big = json.dumps({"7": {"id": 7, "title": "T", "content": "x" * 50, "at": 1, "private": False}})
+    got = _run(
+        f"""
+prefs.set("note-edit-draft", "half a note");
+prefs.set("doc-edit-drafts", {json.dumps(big)});
+await typedWords("keep");
+""",
+        cap=60,
+    )
+    assert got["sealed"] == {"@note-edit-draft": "half a note"}
+    assert got["store"] == {"doc-edit-drafts": big}
+
+
+@needs_node
+def test_a_private_copy_too_big_to_seal_never_stays_readable():
+    """L-documents-179: over the cap, the copy of a private document (or one whose privacy is not
+    known) stayed in localStorage in plain text after Lock. It is discarded, the copies of documents
+    that are not private stay, and the unlock says some changes were discarded."""
+    drafts = {
+        "7": {"id": 7, "title": "T", "content": PROBE + "x" * 50, "at": 1, "private": True},
+        "new": {"id": "new", "title": "N", "content": PROBE, "at": 2},
+        "8": {"id": 8, "title": "P", "content": "open words", "at": 3, "private": False},
+    }
+    got = _run(
+        f"""
+prefs.set("note-edit-draft", "half a note");
+prefs.set("doc-edit-drafts", {json.dumps(json.dumps(drafts))});
+await typedWords("keep");
+const afterLock = JSON.stringify(Object.fromEntries(store));
+if (afterLock.includes("{PROBE}")) throw new Error("private draft readable after lock: " + afterLock);
+await typedWords("restore");
+""",
+        cap=60,
+    )
+    assert json.loads(got["store"]["doc-edit-drafts"]) == {"8": drafts["8"]}
+    assert got["store"]["note-edit-draft"] == "half a note"
+    assert "doc-drafts-discarded" not in got["store"]
+    assert got["toasts"] == ["Some unsaved document changes were too large to keep through the lock and were discarded."]
+
+
+@needs_node
+def test_a_failed_seal_that_is_not_over_the_cap_keeps_every_copy():
+    """A refusal that is not the size cap (sign-in off, offline) loses nothing: the copies stay."""
+    drafts = json.dumps({"7": {"id": 7, "title": "T", "content": "words", "at": 1, "private": True}})
+    got = _run(
+        f"""
+apiJson = async () => {{ throw Object.assign(new Error("Unlock first."), {{ status: 409 }}); }};
+prefs.set("doc-edit-drafts", {json.dumps(drafts)});
+await typedWords("keep");
+"""
+    )
+    assert got["store"] == {"doc-edit-drafts": drafts}
+
+
+def test_every_kept_text_key_is_on_the_lock_list():
+    """A new localStorage key holding typed text must join `KEPT_TEXT_KEYS`, or a lock leaves it readable."""
+    unlock = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
+    listed = re.search(r"const KEPT_TEXT_KEYS = \[(.*?)\];", unlock).group(1)
+    for key in ("EDIT_DRAFT", '"doc-edit-drafts"'):
+        assert key in listed
+    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    assert 'const DOC_EDIT_KEPT = "doc-edit-drafts";' in surface
+
+
+def test_the_lock_lets_the_open_document_go():
+    """Measured before the fix: lock mid-edit, unlock, reopen, and the document was saved as ""
+    (the emptied editor stayed dirty on the same document). The lock drops the pending save and the document."""
+    cm = (ROOT / "documents-cm-load.js").read_text(encoding="utf-8")
+    watch = cm[cm.index("function docWatchLock()"):]
+    watch = watch[: watch.index("docResetDocument(\"\")")]
+    assert watch.index("docLockPurged(true);") < watch.index("if (!docCmView) return;")
+    purged = cm[cm.index("function docLockPurged(locked)"):]
+    purged = purged[: purged.index("\n  }\n")]
+    for line in ("clearTimeout(docSaveTimer);", "docDirty = false;", "currentDoc = null;"):
+        assert purged.index("if (!locked) return;") < purged.index(line)
+    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    keep = surface[surface.index("function keepDocEditLocally()"):]
+    assert keep.index('[data-mode="prompt"])\')) return;') < keep.index("docText()")
+
+
+def _run_save(steps: str) -> dict:
+    """documents-save.js under node with the editor's globals stubbed: what a save sends."""
+    source = (ROOT / "documents-save.js").read_text(encoding="utf-8")
+    script = (
+        """
+const window = globalThis;
+// documents-save.js listens for visibility and focus at load (L-documents-164): the page's two emitters, stubbed.
+const document = { addEventListener() {}, dispatchEvent() {}, hidden: false };
+window.addEventListener = () => {};
+const el = () => ({ value: "", textContent: "", classList: { add() {}, remove() {} }, addEventListener() {}, append() {} });
+const els = {};
+const $ = (id) => (els[id] ||= el());
+let currentDoc = { id: 7, title: "Plan", content: "Plan text", content_hash: "h", file_type: "md" };
+let docDirty = false, docConflictPending = null, docs = [], editorText = "";
+const sent = [], toasts = [], kept = [];
+const docText = () => editorText;
+const scheduleDocFacts = () => {}, scheduleDocPreview = () => {}, docSetStatusText = () => {}, renderDocList = () => {};
+const keepDocEditLocally = () => kept.push(editorText), forgetDocEditLocally = () => {};
+const ensureDocumentExists = async () => { sent.push("create"); };
+const toast = (text) => toasts.push(text), voiceLine = (_k, _w, why) => why, isEditConflict = () => false;
+const renderDocComments = { threads: () => [] }, docRunAfterSave = () => {}, docNextName = () => "Untitled", docsMadeThisSession = new Set();
+async function apiJson(url, opts) { sent.push(JSON.parse(opts.body).content); throw new Error("Locked"); }
+"""
+        + source
+        + "\n(async () => {\n"
+        + steps
+        + "\nconsole.log(JSON.stringify({ sent, toasts, kept }));\n})();\n"
+    )
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    return json.loads(out.stdout)
+
+
+@needs_node
+def test_a_purged_editor_is_never_saved():
+    """L-documents-146: the autosave pending at a lock fired after the purge and sent the emptied
+    editor; after unlock, leaving the document wrote "" over it (PUT 200). Purged, nothing is sent."""
+    got = _run_save(
+        """
+docSaveQueue.purged = true;
+await saveDocument({ silent: true });
+markDocDirty();
+"""
+    )
+    assert got == {"sent": [], "toasts": [], "kept": []}
+
+
+@needs_node
+def test_a_save_in_flight_at_the_lock_says_nothing_false():
+    """It carried the real words (sent before the purge); its 401 says nothing behind the lock
+    and keeps no copy of the emptied editor: the sealed copy holds the words."""
+    got = _run_save(
+        """
+editorText = "Plan text typed";
+const flight = saveDocument({ silent: true });
+docSaveQueue.purged = true;
+editorText = "";
+await flight;
+"""
+    )
+    assert got == {"sent": ["Plan text typed"], "toasts": [], "kept": []}
+
+
+def test_the_lock_marks_the_editor_purged_and_unlock_reopens_the_document():
+    """The purge sets the flag and remembers the open document; the unlock's restore (after the
+    sealed copies are back) reopens it from the server, only while its address still shows."""
+    cm = (ROOT / "documents-cm-load.js").read_text(encoding="utf-8")
+    watch = cm[cm.index("function docWatchLock()"):]
+    assert 'if (overlay.classList.contains("hidden")) return docLockPurged(false);' in watch
+    purged = cm[cm.index("function docLockPurged(locked)"):]
+    purged = purged[: purged.index("\n  }\n")]
+    assert purged.index("docSaveQueue.purged = locked;") < purged.index("currentDoc = null;")
+    assert purged.index("docWatchLock.reopen = currentDoc?.id ?? docWatchLock.reopen;") < purged.index("currentDoc = null;")
+    reopen = cm[cm.index("function docReopenAfterLock()"):]
+    reopen = reopen[: reopen.index("\n  }\n")]
+    assert "docSaveQueue.purged = false;" in reopen and 'location.hash !== `#/docs/${id}`' in reopen
+    unlock = (ROOT / "vault-unlock.js").read_text(encoding="utf-8")
+    restore = unlock[unlock.index("async function restoreTypedWords()"):]
+    restore = restore[: restore.index("\n  }\n")]
+    assert restore.index("prefs.set(id.slice(1), value)") < restore.index('new CustomEvent("typed-words-back")')
+    assert 'document.addEventListener("typed-words-back", docReopenAfterLock);' in cm
+
+
+def test_the_kept_copy_records_whether_its_document_is_private():
+    """The lock's discard (L-documents-179) reads this flag; without it every copy counts as private."""
+    surface = (ROOT / "documents-surface.js").read_text(encoding="utf-8")
+    keep = surface[surface.index("function keepDocEditLocally()"):]
+    keep = keep[: keep.index("\n  }\n")]
+    assert "private: Boolean(currentDoc.is_private)" in keep

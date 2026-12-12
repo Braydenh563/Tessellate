@@ -1,6 +1,6 @@
 """Audit 1029 N17: a note card's icon buttons carry the note's name.
 
-A screen-reader list of buttons read "Edit this entry" once per card, so the
+A screen-reader list of buttons read "Edit this note" once per card, so the
 cards could not be told apart. The actions row (entry-card.js) appends the
 note's plain name to each icon button's accessible name; the `title` stays as
 it was, because notes-list.js finds the Edit button by it.
@@ -22,5 +22,14 @@ def test_card_actions_are_named_after_their_note():
 
 
 def test_the_edit_button_keeps_its_title():
-    assert 'smallButton("ph:pencil-simple", "Edit this entry"' in JS
-    assert "[title='Edit this entry']" in JS
+    assert 'smallButton("ph:pencil-simple", "Edit this note"' in JS
+    assert "[title='Edit this note']" in JS
+
+
+def test_small_button_names_only_a_glyph_by_its_tooltip():
+    # L452 (WCAG 2.5.3): a worded button's name is its words; the title would
+    # replace them and break voice control, so only icon-only buttons get it.
+    at = JS.index("function smallButton(")
+    body = JS[at : JS.index("\n}\n", at)]
+    assert 'title && button.classList.contains("icon-only")' in body
+    assert 'setAttribute("aria-label", title)' in body

@@ -116,3 +116,14 @@ def test_an_app_link_is_not_an_unbacked_name():
     """"[Open your notes](#/notes)" drew "Heads up: ... could not find Open" (owner, 2026-10-12)."""
     sources = Sources(["what did I write this week"])
     assert unbacked_claims("You have no notes in this week.\n\n[Open your notes](#/notes)", sources) == []
+
+
+def test_a_time_on_the_other_clock_is_backed_and_an_invented_one_is_not():
+    """L-chat-409: a held "24 hour time" asks for "15:30" where the question said "3:30 pm"; the check called it
+    unbacked and the model's right answer was replaced by the notes answer, with no time in it."""
+    asked = Sources(["A meeting starts at 3:30 pm. When is it?"])
+    assert unbacked_claims("The meeting starts at 15:30, on the 24-hour clock.", asked) == []
+    assert unbacked_claims("The meeting starts at 16:30.", asked) == ["16:30"]
+    noted = Sources(["Standup moved to 19:00"])
+    assert unbacked_claims("Standup is at 7pm.", noted) == []
+    assert unbacked_claims("Standup is at 8pm.", noted) == ["8"]

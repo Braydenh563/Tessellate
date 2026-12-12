@@ -1,42 +1,38 @@
 """The Connections block and a note's link routes (create, remove, retype, reason, generate a reason).
 
-Split out of routes_entries.py (K24); mounted in app.py beside that module's router. The helpers the
-Connections block reads (`_stored_connections`, `_connected_files`, ...) stay in
-routes_entries, which routes_documents and the tests reach them through.
+Split out of routes_entries.py (K24); mounted in app.py beside that module's router. What the
+Connections block reads is `entry_service.connections` (decision 55); this route adds the text-only
+references and the names, and shapes the total.
 """
 
 from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from tessellate.ai import librarian
+from tessellate.ai import librarian, model_errors
+from tessellate.ai.provider import ProviderError
 from tessellate.api.routes_entries import (
     LinkBody,
     LinkPatchBody,
     LinkReasonBody,
-    _add_referenced,
-    _add_wiki_outgoing,
-    _attached_documents,
-    _boards_of,
-    _connected_files,
     _existing_entry,
     _refuse_while_sealed,
-
-    _stored_connections,
-    _to_out,
 )
+from tessellate.api.entry_out import to_out
+from tessellate.api.routes_entities import names_in_note
 from tessellate.api.routes_entries_refs import _reference_rows
 from tessellate.api.schemas import EntryOut
 from tessellate.core import deps
-from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_links
+from tessellate.entry import service as entry_service
 from tessellate.entry import manager_text
 from tessellate.repo import relations as relations_repo
 from tessellate.repo.content import NOTES
+from tessellate.repo import notes as notes_repo
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -44,7 +40,9 @@ router = APIRouter(tags=["entries"], prefix="/entries")
 
 
 @router.get("/{entry_id}/connections")
-def entry_connections(entry_id: int, session: Session = Depends(get_session)) -> dict:
+def entry_connections(
+    entry_id: int, limit: int = Query(100, ge=1, le=2000), session: Session = Depends(get_session)
+) -> dict:
     """Everything this note is joined to, in one place and grouped by kind.
 
     Asked for by way of Kortex's Connections block: *"I should be able to
@@ -61,21 +59,19 @@ def entry_connections(entry_id: int, session: Session = Depends(get_session)) ->
     neither.
     """
     entry = _existing_entry(session, entry_id)
-    outgoing, incoming = _stored_connections(session, entry)
-    documents = _attached_documents(session, entry)
-    references = _reference_rows(session, entry)
-    _add_referenced(session, references, documents, incoming)
-    _add_wiki_outgoing(session, entry, outgoing)
-    boards = _boards_of(session, entry, references)
-    files = _connected_files(session, manager_text.readable_content(entry))
-
+    found = entry_service.connections(session, entry, _reference_rows(session, entry))
+    total = sum(len(rows) for rows in found.values())
+    # A hub note at 650 notes sent 602 incoming rows (190 KB, L-general-120):
+    # each direction is cut at `limit`, `total` and `more` still say the whole.
+    more = {k: max(0, len(found[k]) - limit) for k in ("outgoing", "incoming")}
+    for k in more:
+        found[k] = found[k][:limit]
     return {
-        "outgoing": outgoing,
-        "incoming": incoming,
-        "documents": documents,
-        "boards": boards,
-        "files": files,
-        "total": len(outgoing) + len(incoming) + len(documents) + len(boards) + len(files),
+        **found,
+        #: B4: the names it says, each opening its person or project page.
+        "names": names_in_note(session, entry),
+        "total": total,
+        "more": more,
     }
 
 
@@ -106,7 +102,7 @@ def create_link(
         raise HTTPException(
             status_code=400, detail="Those notes are already linked, or you tried to link a note to itself."
         )
-    return _to_out(session, source)
+    return to_out(session, source)
 
 
 @router.delete("/{entry_id}/links/{link_id}", response_model=EntryOut)
@@ -116,7 +112,7 @@ def delete_link(
     entry = NOTES.writable(session, entry_id)
     link = relations_repo.get_for_note(session, entry.id, link_id)
     manager_links.delete_link(session, link)
-    return _to_out(session, entry)
+    return to_out(session, entry)
 
 
 @router.patch("/{entry_id}/links/{link_id}", response_model=EntryOut)
@@ -136,7 +132,7 @@ def patch_link(
         manager_links.set_link_props(session, link, body.props)
     if "two_way" in sent:
         manager_links.set_link_two_way(session, link, body.two_way)
-    return _to_out(session, entry)
+    return to_out(session, entry)
 
 
 @router.put("/{entry_id}/links/{link_id}/reason", response_model=EntryOut)
@@ -150,7 +146,7 @@ def update_link_reason(
     link = relations_repo.get_for_note(session, entry.id, link_id)
     try:
         manager_links.set_link_reason(session, link, body.reason)
-        return _to_out(session, entry)
+        return to_out(session, entry)
     except Exception:
         # The exception text can carry paths or content; only the log gets it
         # (see test_removing_a_model_never_returns_the_filesystem_path).
@@ -166,8 +162,8 @@ def generate_link_reason_endpoint(
     entry = NOTES.writable(session, entry_id)
     link = relations_repo.get_for_note(session, entry.id, link_id)
 
-    source = session.get(Entry, link.source_entry_id)
-    target = session.get(Entry, link.target_entry_id)
+    source = notes_repo.find(session, link.source_entry_id)
+    target = notes_repo.find(session, link.target_entry_id)
     if not source or not target:
         raise HTTPException(status_code=404, detail="Those notes could not be found.")
     # Same boundary generate-title and remove-title enforce: a private note's
@@ -187,6 +183,9 @@ def generate_link_reason_endpoint(
             deps.get_ollama(),
         )
         return {"reason": reason}
+    except ProviderError as exc:
+        #: A model that is not answering is not a bug: 503, one plain line, one warning, no traceback (L-general-124).
+        raise model_errors.refuse(exc, "link reason") from None
     except Exception:
         logger.error("Failed to generate link reason", exc_info=True)
         raise HTTPException(status_code=500, detail="Couldn't generate a reason right now.") from None

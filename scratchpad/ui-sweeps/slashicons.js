@@ -45,8 +45,17 @@ function ok(label, pass, detail) {
     process.exit(1);
   }
   await box.click();
+  //: The editor mounts on the first click and a cold bundle can take longer than
+  //: a fixed wait; a "/" typed before it mounts lands in the hidden textarea and
+  //: opens nothing (CI's fresh server hit this: 0 rows).
+  const mounted = await page.waitForSelector(".cm-editor .cm-content", { timeout: 15000 }).catch(() => null);
+  if (mounted) await mounted.click();
   await page.keyboard.type("/");
-  await page.waitForTimeout(500);
+  //: Waited for, not slept: the first "/" asks for the editor bundle (editor.js
+  //: `editorSurfaceFor`) and the menu opens when it arrives, which on a loaded
+  //: machine is longer than any fixed pause.
+  await page.waitForSelector(".editor-menu-item", { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(300);
   const menu = await page.evaluate(() => {
     const rows = [...document.querySelectorAll(".editor-menu-item")];
     //: The icon sits in the row's tile since the block menu's redesign

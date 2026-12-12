@@ -17,13 +17,15 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-KIT = _js_scope.unwrapped((JS / "reply-kit.js").read_text(encoding="utf-8"))
+KIT = _js_scope.unwrapped(frontend_text("reply-kit.js"))
 EDITOR = (JS / "math-editor.js").read_text(encoding="utf-8")
 PANES = (JS / "settings-panes.js").read_text(encoding="utf-8")
 
@@ -222,7 +224,7 @@ def test_a_slash_row_hands_the_calculator_the_box_it_was_typed_in():
     from pathlib import Path
 
     js = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    editor = (js / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     assert 'run: (t) => tool.open(t) });' in editor
     panes = (js / "settings-panes.js").read_text(encoding="utf-8")
     assert "open: (t) => ensureModule(\"appPalette\").then(() => popupToolMaths({ target: t || null }))," in panes
@@ -232,9 +234,9 @@ def test_no_live_field_shows_an_error_while_it_is_being_typed() -> None:
     """INBOX 1579: "55*9+" showed "That is not a sum". An unfinished sum clears the preview, any other error waits about 800 ms, and a pattern field holds its error the same way."""
     work = KIT.split("function replyCalcWorkPane", 1)[1].split("function replyCalcEquation", 1)[0]
     assert "calcTex.pending(box.value)" in work and "out._late" in work and "That sum is not finished" in work
-    replace = (JS / "documents-replace.js").read_text(encoding="utf-8")
+    replace = unwrapped((JS / "documents-replace.js").read_text(encoding="utf-8"))
     assert "docReplace.late = setTimeout" in replace
-    board = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    board = frontend_text("whiteboard.js")
     assert "wbBoardSearch.late = setTimeout" in board
 
 
@@ -244,7 +246,7 @@ def test_the_scientific_mode_is_a_seg_with_its_own_keys_and_no_eval() -> None:
     assert "eval(" not in region and "new Function" not in region and "Function(" not in region
     work = KIT.split("function replyCalcWorkPane", 1)[1].split("function replyCalcEquation", 1)[0]
     assert 'replyCalc.seg("Calculator kind"' in work and 'replyCalc.seg("Angle unit"' in work
-    assert "replyCalcKeypad(box, equals, { keys: replyCalc.sciKeys" in work
+    assert "replyCalcKeypad(box, equals, { keys: Kit.replyCalc.sciKeys" in work
     seg = KIT.split("  seg(label, choices, value, onChange) {", 1)[1].split("\n  },", 1)[0]
     assert '"tabs-line popup-kinds calc-seg"' in seg and "aria-selected" in seg and 'classList.toggle("active"' in seg
     #: One Tab stop per keypad and the arrows walk it: the same function builds both.

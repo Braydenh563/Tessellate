@@ -6,30 +6,28 @@ possible); the original filename is kept only for downloads.
 
 from __future__ import annotations
 
-import base64
-import binascii
 import logging
+import mimetypes
 import os
 import re
 import shutil
 import subprocess
 import sys
 import uuid
-from datetime import datetime
 from pathlib import Path
-from typing import Literal
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, Query, UploadFile
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import captioning, docreader, vision_ocr
 from tessellate.api import bounds, paging
-from tessellate.api.routes_entries import _existing_entry, _to_out
+from tessellate.api.downloads import sealed_aware, unsealed
+from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
+from tessellate.api.entry_out import to_out
+from tessellate.api.routes_entries import _existing_entry
 from tessellate.api.schemas import EntryOut
-from tessellate.api.this_computer import this_computer_only
 from tessellate.core import (
     deps,
     diskspace,
@@ -41,9 +39,10 @@ from tessellate.core import (
     paths,
     pdfpages,
     reading_bin,
+    sealed_files,
     undo_bin,
 )
-from tessellate.core.database import Attachment, Entry, MediaUpload
+from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.entry import manager
@@ -63,6 +62,33 @@ router = APIRouter(tags=["files"])
 # router-level dependency and a route-level one are additive, not an
 # override, so the header-only gate on `router` can't be loosened per-route).
 media_router = APIRouter(tags=["files"])
+
+
+def safe_filename(name: str) -> str:
+    """A filename that cannot escape the exports folder.
+
+    Not a sanitiser that tries to be clever, a whitelist. The name arrives
+    from the browser, and the browser is not the trust boundary here even
+    though the app is single-user: the AI writes some of these names.
+    """
+    cleaned = os.path.basename(str(name))  # drops any directory part, "..", drive letters
+    cleaned = re.sub(r"[^A-Za-z0-9._ -]", "_", cleaned).strip(". ")
+    if not cleaned:
+        raise HTTPException(status_code=422, detail="That filename can't be used.")
+    return cleaned[:120]
+
+
+def _within(base_dir: Path, name: str, *, typed: bool = False) -> Path:
+    """`base_dir / name` through `paths.contained`, a 422 when it reaches
+    outside. The one containment check for exports, uploads and media; the
+    CodeQL history of its shape is in `core/paths.py`. `typed`: the name is
+    one the person wrote (an export), so the sentence says filename."""
+    try:
+        return paths.contained(base_dir, name)
+    except paths.OutsideFolder:
+        if typed:
+            raise HTTPException(status_code=422, detail="That filename can't be used.") from None
+        raise HTTPException(status_code=422, detail="That file can't be used.") from None
 
 MAX_FILE_BYTES = 50 * 1024 * 1024  # a personal notebook, not a fileserver
 
@@ -94,6 +120,9 @@ ATTACHMENT_SUFFIXES = frozenset(
         ".rs", ".rb", ".php", ".sh", ".sql", ".swift", ".kt",
         # Archives
         ".zip",
+        #: An EMF is kept as the original of a board import (L-whiteboard-48): nothing draws it, so it is only
+        #: ever a download (the route below serves every non-picture as an octet stream, attachment, sandboxed).
+        ".emf",
     }
     #: Everything the chat's file picker offers (`docview.VIEWABLE_SUFFIXES`),
     #: so the Quick capture card, which takes the same files and attaches them
@@ -101,6 +130,25 @@ ATTACHMENT_SUFFIXES = frozenset(
     #: are downloaded, not rendered inline, the reason this list is the wider one.
     | frozenset(docview.VIEWABLE_SUFFIXES)
 )
+
+
+def _write_upload(file: UploadFile, destination: Path, sealed: bool) -> int:
+    """Stream an upload to disk, at most 50 MB; sealed as it lands when it is
+    a private space's (L-world-class-52), so its bytes are never plain on disk."""
+    size = 0
+    with diskspace.partial_write(destination):
+        destination.write_bytes(b"")
+        while chunk := file.file.read(sealed_files.FRAME):
+            size += len(chunk)
+            if size > MAX_FILE_BYTES:
+                destination.unlink(missing_ok=True)
+                raise HTTPException(status_code=413, detail="That file is larger than 50 MB.")
+            try:
+                sealed_files.append(destination, chunk, sealed=sealed)
+            except sealed_files.LooksSealed as exc:
+                destination.unlink(missing_ok=True)
+                raise HTTPException(status_code=415, detail=sealed_files.LOOKS_SEALED_DETAIL) from exc
+    return size
 
 
 @router.post("/entries/{entry_id}/files", response_model=EntryOut, status_code=201)
@@ -137,16 +185,7 @@ def upload_file(
     #: nothing would ever remove. On a disk with 30 MB left and a 40 MB file
     #: that is 30 MB of orphan, and the person is further from being able to
     #: save anything than before they started.
-    size = 0
-    with diskspace.partial_write(destination):
-        with destination.open("wb") as out:
-            while chunk := file.file.read(1024 * 1024):
-                size += len(chunk)
-                if size > MAX_FILE_BYTES:
-                    out.close()
-                    destination.unlink(missing_ok=True)
-                    raise HTTPException(status_code=413, detail="That file is larger than 50 MB.")
-                out.write(chunk)
+    size = _write_upload(file, destination, sealed_files.wanted(session, entry.workspace_id))
 
     attachment = manager_purge.add_attachment(
         session,
@@ -169,13 +208,13 @@ def upload_file(
     new_id = getattr(attachment, "id", None)
     if new_id is not None:
         docreader.read_in_background(new_id)
-    return _to_out(session, entry)
+    return to_out(session, entry)
 
 
 def _refuse_while_sealed(session: Session, attachment: Attachment) -> Attachment:
     """SEC-A2: a file is part of its note, so a locked private note's files
     answer 409 like its export and history do (`manager.note_is_sealed`)."""
-    owner = session.get(Entry, attachment.entry_id)
+    owner = uploads_repo.note_of(session, attachment.entry_id)
     if owner is not None and manager.note_is_sealed(owner.is_private):
         raise HTTPException(status_code=409, detail="Unlock first.")
     return attachment
@@ -197,7 +236,9 @@ def _existing_upload(session: Session, upload_id: int) -> MediaUpload:
 
 
 @media_router.get("/files/{attachment_id}")
-def download_file(attachment_id: int, session: Session = Depends(get_session)) -> FileResponse:
+def download_file(
+    attachment_id: int, session: Session = Depends(get_session), range: str | None = Header(default=None)  # noqa: A002
+) -> Response:
     attachment = _existing_attachment(session, attachment_id)
     path = _within(deps.get_config().uploads_dir, attachment.stored_name)
     if not path.is_file():
@@ -211,12 +252,13 @@ def download_file(attachment_id: int, session: Session = Depends(get_session)) -
     #: keeps the app's own policy, since Chrome's viewer will not open in a
     #: sandboxed response and a PDF runs no script in the page anyway.
     mime = (attachment.mime or "").split(";", 1)[0].strip().lower()
-    if not (mime.startswith("image/") or mime == "application/pdf"):
+    #: An EMF says `image/emf` but no browser draws one: it is a download, whatever the uploader declared.
+    if Path(attachment.filename).suffix.lower() == ".emf" or not (mime.startswith("image/") or mime == "application/pdf"):
         mime = "application/octet-stream"
-    headers = {"Cross-Origin-Resource-Policy": "same-origin"}
+    headers = {"Cross-Origin-Resource-Policy": "same-origin", "X-Content-Type-Options": "nosniff"}
     if mime != "application/pdf":
         headers["Content-Security-Policy"] = "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
-    return FileResponse(path, filename=attachment.filename, media_type=mime, headers=headers)
+    return sealed_aware(path, media_type=mime, headers=headers, filename=attachment.filename, request_range=range)
 
 
 class AttachmentGalleryOut(BaseModel):
@@ -321,28 +363,15 @@ def list_attachment_gallery(
     workspace-scoped read in this app.
     """
     offset = paging.start(cursor, offset)
-    visible = (
-        select(Attachment, Entry)
-        .join(Entry, Attachment.entry_id == Entry.id)
-        .where(
-            Entry.is_deleted == False,  # noqa: E712
-            Entry.is_private == False,  # noqa: E712
-        )
-    )
     # Paged for the reason `GET /media` beside it is (WORLD_CLASS_PLAN F2):
     # this used to be the whole table, and the table is one row per attached
     # file for the life of the notebook. `X-Total-Count` is the real size
     # whatever the page, and the id breaks a tie on `created_at` so two files
     # attached in the same second cannot swap places between pages and hide a
     # row.
-    total = session.scalar(select(func.count()).select_from(visible.subquery())) or 0
+    total, rows = uploads_repo.attachment_gallery_page(session, limit, offset)
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
-    rows = session.execute(
-        visible.order_by(Attachment.created_at.desc(), Attachment.id.desc())
-        .limit(limit)
-        .offset(offset)
-    ).all()
     ids = [attachment.id for attachment, _ in rows]
     page_text = _page_read_text_map("attachment", ids)
     pages_read = _page_read_count_map("attachment", ids)
@@ -388,6 +417,9 @@ class AttachmentAnalyseBody(BaseModel):
     #: fixture, a clear, an import) just replaces the stored text and lets the
     #: sections be derived again.
     edited: bool = False
+    #: With `text` on a vision reading: who read it, put back by Undo of a
+    #: fresh read (L517), so "Read by" names the reader of the text restored.
+    model: str | None = Field(default=None, max_length=200)
     #: The local engine for `kind="ocr"` on a picture (INBOX 717): "" for the
     #: automatic pick, or "tesseract" / "rapidocr" by name.
     engine: str = Field(default="", max_length=20)
@@ -428,7 +460,7 @@ def _attachment_size(session: Session, attachment: Attachment) -> int:
 
 
 def _attachment_out(session: Session, attachment: Attachment) -> AttachmentGalleryOut:
-    entry = session.get(Entry, attachment.entry_id)
+    entry = uploads_repo.note_of(session, attachment.entry_id)
     return AttachmentGalleryOut(
         id=attachment.id,
         url=f"/files/{attachment.id}",
@@ -467,6 +499,8 @@ def _store_typed_reading(session: Session, attachment: Attachment, body: Attachm
         attachment.vision_ocr_text = stripped
         if not stripped:
             attachment.vision_ocr_model = None
+        elif body.model is not None:
+            attachment.vision_ocr_model = body.model or None
     session.commit()
     if body.edited and body.kind in {"ocr", "vision"}:
         _set_edited_reading(
@@ -646,6 +680,14 @@ def analyse_attachment(
         return _store_typed_reading(session, attachment, body)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That file is no longer on disk.")
+    with unsealed(path) as plain:
+        return _analyse(session, attachment, plain, body, is_image, suffix)
+
+
+def _analyse(
+    session: Session, attachment: Attachment, path: Path, body: AttachmentAnalyseBody, is_image: bool, suffix: str
+) -> AttachmentGalleryOut:
+    """`analyse_attachment` once the file is a path its readers can open."""
     if body.kind == "ocr":
         return _read_locally(session, attachment, path, body, is_image)
     if body.kind == "caption" and not is_image:
@@ -696,6 +738,9 @@ class AttachedFileTextOut(BaseModel):
     #: disabled Edit button: §R7.1 item 2 asks for the honest reason in the UI
     #: rather than a control that does nothing.
     edit_message: str = ""
+    #: The hash of `text` (`edit_conflicts.content_hash`): a save sends it back
+    #: as `base_hash` so a file changed meanwhile is not overwritten unseen.
+    content_hash: str = ""
 
 
 @router.get("/files/{attachment_id}/text", response_model=AttachedFileTextOut)
@@ -724,8 +769,9 @@ def attached_file_text(
     # any work for a PDF with no text layer, and only when the pdfpages extra
     # and a vision model are both present; every other file returns before it
     # is consulted.
-    viewed = docview.extract(path, vision_reader=vision_ocr.pdf_reader_or_none())
-    editable, edit_message = docview.editability(path, viewed)
+    with unsealed(path) as path:
+        viewed = docview.extract(path, vision_reader=vision_ocr.pdf_reader_or_none())
+        editable, edit_message = docview.editability(path, viewed)
     return AttachedFileTextOut(
         filename=attachment.filename,
         kind=viewed.kind,
@@ -736,6 +782,7 @@ def attached_file_text(
         extra=viewed.extra,
         editable=editable,
         edit_message=edit_message,
+        content_hash=content_hash(viewed.text),
     )
 
 
@@ -743,6 +790,8 @@ class FileTextIn(BaseModel):
     """The edited text of a file, on its way back to disk."""
 
     text: str = Field(max_length=bounds.FILE_TEXT_MAX)
+    #: The `content_hash` of the text this edit started from (two windows, one file).
+    base_hash: str | None = Field(default=None, max_length=64)
 
 
 @router.put("/files/{attachment_id}/text", response_model=AttachedFileTextOut)
@@ -762,20 +811,33 @@ def save_attached_file_text(
     a client is not the authority on what may be overwritten, and the file can
     have been replaced between the two calls.
     """
+    with one_save_at_a_time("file", attachment_id):
+        return _save_file_text(attachment_id, payload, session)
+
+
+def _save_file_text(attachment_id: int, payload: FileTextIn, session: Session) -> AttachedFileTextOut:
     attachment = _refuse_while_sealed(session, FILES.writable(session, attachment_id))
-    path = _within(deps.get_config().uploads_dir, attachment.stored_name)
-    viewed = docview.extract(path)
-    editable, edit_message = docview.editability(path, viewed)
-    if not editable:
-        raise HTTPException(status_code=409, detail=edit_message)
-    docview.write_text_file(path, payload.text)
-    #: The row's `size` is what the Library shows beside the name, so it has to
-    #: follow the file rather than stay at whatever was uploaded. Nothing here
-    #: touches the semantic index: that indexes *notes*, and a file's text has
-    #: never been in it, `search_files` reads the file itself.
-    attachment.size = path.stat().st_size
+    stored = _within(deps.get_config().uploads_dir, attachment.stored_name)
+    with unsealed(stored, write=True) as path:
+        viewed = docview.extract(path)
+        editable, edit_message = docview.editability(path, viewed)
+        if not editable:
+            raise HTTPException(status_code=409, detail=edit_message)
+        refuse_if_stale(
+            base_hash=payload.base_hash,
+            current_text=viewed.text,
+            new_text=payload.text,
+            current=lambda: {"content": viewed.text, "content_hash": content_hash(viewed.text)},
+            noun="file",
+        )
+        docview.write_text_file(path, payload.text)
+        #: The row's `size` is what the Library shows beside the name, so it has to
+        #: follow the file rather than stay at whatever was uploaded. Nothing here
+        #: touches the semantic index: that indexes *notes*, and a file's text has
+        #: never been in it, `search_files` reads the file itself.
+        attachment.size = path.stat().st_size
+        saved = docview.extract(path)
     session.commit()
-    saved = docview.extract(path)
     return AttachedFileTextOut(
         filename=attachment.filename,
         kind=saved.kind,
@@ -784,6 +846,7 @@ def save_attached_file_text(
         truncated=saved.truncated,
         message=saved.message,
         editable=True,
+        content_hash=content_hash(saved.text),
     )
 
 
@@ -801,6 +864,42 @@ class PdfInfoOut(BaseModel):
     #: Why `available` is False, for a caller that wants to say so rather
     #: than just hide the button. "" when `available` is True.
     message: str = ""
+    #: The PDF has a password this run does not have yet (L-world-class-133):
+    #: the viewer asks for it once (`pdf-unlock`).
+    locked: bool = False
+    #: The PDF's own bookmarks: `title`, `page` (from 0) and `level`.
+    outline: list[dict] = []
+
+
+class PdfUnlockIn(BaseModel):
+    password: str = Field(min_length=1, max_length=1024)
+
+
+NEEDS_RASTERISER = "Viewing PDF pages needs a small rasteriser: install “Read scanned PDFs” in Settings, Packages."
+PDF_UNREADABLE = "This PDF couldn't be opened. It may be corrupted, or saved in a way this app's reader doesn't support."
+PDF_LOCKED = "This PDF has a password. Enter it to see the pages."
+
+
+def _pdf_info(plain: Path) -> PdfInfoOut:
+    """One answer for both `pdf-info` routes: the pages and the outline, or
+    why not (no rasteriser, a password, a file that will not open). `plain`
+    is the route's own `unsealed` copy (tests/test_sealed_readers.py)."""
+    if not pdfpages.available():
+        return PdfInfoOut(available=False, pages=0, message=NEEDS_RASTERISER)
+    got = pdfpages.details(plain)
+    if got["locked"]:
+        return PdfInfoOut(available=False, pages=0, locked=True, message=PDF_LOCKED)
+    if not got["pages"]:
+        return PdfInfoOut(available=False, pages=0, message=PDF_UNREADABLE)
+    return PdfInfoOut(available=True, pages=got["pages"], outline=got["outline"])
+
+
+def _pdf_unlock(plain: Path, password: str) -> PdfInfoOut:
+    """The password kept in memory for this run if it opens the file (never
+    written: `pdfpages.unlock`), then the same answer as `pdf-info`."""
+    if not pdfpages.unlock(plain, password):
+        raise HTTPException(status_code=422, detail="That password didn't open this PDF.")
+    return _pdf_info(plain)
 
 
 @router.get("/files/{attachment_id}/pdf-info", response_model=PdfInfoOut)
@@ -816,27 +915,21 @@ def attached_file_pdf_info(attachment_id: int, session: Session = Depends(get_se
     path = _within(deps.get_config().uploads_dir, attachment.stored_name)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That file is no longer on disk.")
-    if not pdfpages.available():
-        return PdfInfoOut(
-            available=False,
-            pages=0,
-            message=(
-                "Viewing PDF pages needs a small rasteriser: install "
-                "“Read scanned PDFs” in Settings, Packages."
-            ),
-        )
-    count = pdfpages.page_count(path)
-    if count == 0:
-        return PdfInfoOut(
-            available=False,
-            pages=0,
-            message=(
-                "This PDF couldn't be opened. It may be corrupted, "
-                "password-protected, or saved in a way this app's reader "
-                "doesn't support."
-            ),
-        )
-    return PdfInfoOut(available=True, pages=count)
+    with unsealed(path) as plain:
+        return _pdf_info(plain)
+
+
+@router.post("/files/{attachment_id}/pdf-unlock", response_model=PdfInfoOut)
+def attached_file_pdf_unlock(attachment_id: int, body: PdfUnlockIn, session: Session = Depends(get_session)) -> PdfInfoOut:
+    """A locked attached PDF opened with its password, asked once a run."""
+    attachment = _existing_attachment(session, attachment_id)
+    if Path(attachment.filename).suffix.lower() != ".pdf":
+        raise HTTPException(status_code=422, detail="Not a PDF.")
+    path = _within(deps.get_config().uploads_dir, attachment.stored_name)
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="That file is no longer on disk.")
+    with unsealed(path) as plain:
+        return _pdf_unlock(plain, body.password)
 
 
 @media_router.get("/files/{attachment_id}/pdf-page/{index}")
@@ -853,7 +946,8 @@ def attached_file_pdf_page(
     path = _within(deps.get_config().uploads_dir, attachment.stored_name)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That file is no longer on disk.")
-    png = pdfpages.render_page(path, index, thumb=thumb)
+    with unsealed(path) as path:
+        png = pdfpages.render_page(path, index, thumb=thumb)
     if png is None:
         raise HTTPException(status_code=404, detail="That page doesn't exist.")
     return Response(content=png, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
@@ -925,7 +1019,8 @@ def attached_file_html_preview(
     path = _within(deps.get_config().uploads_dir, attachment.stored_name)
     if not path.is_file():
         raise HTTPException(status_code=404, detail="That file is no longer on disk.")
-    viewed = docview.extract(path)
+    with unsealed(path) as plain:
+        viewed = docview.extract(plain)
     return Response(
         content=viewed.text,
         media_type="text/html; charset=utf-8",
@@ -971,7 +1066,7 @@ def delete_file(
         {"bytes": _within(config.uploads_dir, attachment.stored_name)},
     )
     manager_purge.delete_attachment(session, attachment, config.uploads_dir)
-    out = _to_out(session, entry)
+    out = to_out(session, entry)
     return JSONResponse({**out.model_dump(mode="json"), "undo_token": token})
 
 
@@ -986,12 +1081,12 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
     payload, kept = undo_bin.take(config.data_dir, "attachment", body.token)
     row = payload["row"]
     _existing_entry(session, row["entry_id"])
-    if session.get(Attachment, row["id"]) is not None:
+    if uploads_repo.attachment_exists(session, row["id"]):
         raise HTTPException(status_code=409, detail="That file is already back.")
     config.uploads_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
         shutil.move(str(kept["bytes"]), str(_within(config.uploads_dir, row["stored_name"])))
-    session.add(undo_bin.row_from(Attachment, row))
+    uploads_repo.restore_attachment(session, row)
     reading_bin.put_page_reads_back(session, "attachment", row["id"], payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
     session.commit()
@@ -1002,13 +1097,13 @@ def restore_file(body: RestoreBody, session: Session = Depends(get_session)) -> 
 def _put_notes_back(session: Session, changed: dict) -> None:
     """Undo `_strip_embeds`: a note still reading what that left is given its embeds back."""
     for note_id, (before, after) in changed.items():
-        entry = session.get(Entry, int(note_id))
+        entry = uploads_repo.note_of(session, int(note_id))
         if entry is not None and not entry.is_private and (entry.content or "") == (after or ""):
             entry.content = before
 
 
 class AttachmentRenameBody(BaseModel):
-    filename: str = Field(min_length=1, max_length=bounds.NAME_MAX)
+    filename: bounds.name_of(bounds.NAME_MAX)
 
 
 @router.put("/files/{attachment_id}", response_model=EntryOut)
@@ -1046,7 +1141,7 @@ def rename_file(
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except FileExistsError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return _to_out(session, entry)
+    return to_out(session, entry)
 
 
 # --- saving a file the app generated (§35E) ---------------------------------------
@@ -1062,183 +1157,10 @@ def rename_file(
 # than a download in every shell, and it is the only thing that works in the
 # window.
 
-#: Where generated files land by default. Beside the notes rather than in the
-#: OS Downloads folder, so "where your data is" stays one answer unless the
-#: user deliberately points it elsewhere, see `_exports_dir` below, added
-#: after a direct request for a configurable location ("I have to dig in the
-#: app data files to find and access them").
-EXPORTS_DIRNAME = "exports"
-
-#: A generated export is text or a small archive, never a media library.
-MAX_SAVE_BYTES = 50 * 1024 * 1024
-
-
-def _exports_dir() -> Path:
-    """`export_save_dir` preference if set (validated at save time, see
-    `_validated_export_dir` in routes_settings.py: so this is always a real,
-    writable directory when non-empty), else the default beside the notes.
-    """
-    custom = deps.get_config().get_preference("export_save_dir", "")
-    return Path(custom) if custom else deps.get_config().data_dir / EXPORTS_DIRNAME
-
-
-class SaveFileBody(BaseModel):
-    """One file the browser built and wants written to disk."""
-
-    filename: str = Field(min_length=1, max_length=120)
-    #: Base64, because the same route has to carry a .zip as well as a .md.
-    content_base64: str = Field(max_length=bounds.FILE_BASE64_MAX)
-
-
-def safe_filename(name: str) -> str:
-    """A filename that cannot escape the exports folder.
-
-    Not a sanitiser that tries to be clever, a whitelist. The name arrives
-    from the browser, and the browser is not the trust boundary here even
-    though the app is single-user: the AI writes some of these names.
-    """
-    cleaned = os.path.basename(str(name))  # drops any directory part, "..", drive letters
-    cleaned = re.sub(r"[^A-Za-z0-9._ -]", "_", cleaned).strip(". ")
-    if not cleaned:
-        raise HTTPException(status_code=422, detail="That filename can't be used.")
-    return cleaned[:120]
-
-
-def _within(base_dir: Path, name: str, *, typed: bool = False) -> Path:
-    """`base_dir / name` through `paths.contained`, a 422 when it reaches
-    outside. The one containment check for exports, uploads and media; the
-    CodeQL history of its shape is in `core/paths.py`. `typed`: the name is
-    one the person wrote (an export), so the sentence says filename."""
-    try:
-        return paths.contained(base_dir, name)
-    except paths.OutsideFolder:
-        if typed:
-            raise HTTPException(status_code=422, detail="That filename can't be used.") from None
-        raise HTTPException(status_code=422, detail="That file can't be used.") from None
-
-
-@router.post("/files/save", dependencies=[Depends(this_computer_only)])
-def save_generated_file(body: SaveFileBody) -> dict:
-    """Write a generated export next to the notes and say where it went."""
-    try:
-        data = base64.b64decode(body.content_base64, validate=True)
-    except (ValueError, binascii.Error) as exc:
-        raise HTTPException(status_code=422, detail="That file couldn't be read.") from exc
-    if len(data) > MAX_SAVE_BYTES:
-        raise HTTPException(status_code=413, detail="That file is too large to save.")
-
-    exports = _exports_dir()
-    exports.mkdir(parents=True, exist_ok=True)
-    name = safe_filename(body.filename)
-    target = _within(exports, name, typed=True)
-    # Never silently overwrite: two exports of the same chat on the same day
-    # are two files someone may want to compare.
-    if target.exists():
-        stem, suffix = target.stem, target.suffix
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        target = _within(exports, f"{stem}-{stamp}{suffix}", typed=True)
-    #: A half-written export is worse than no export: it lands in the folder
-    #: Settings lists, under the name the person chose, and opens as a
-    #: truncated file rather than as an obvious failure. `write_bytes`
-    #: truncates first and fills after, so out of space leaves exactly that.
-    with diskspace.partial_write(target):
-        target.write_bytes(data)
-    return {"path": str(target), "filename": target.name, "bytes": len(data)}
-
-
-#: **What is in the exports folder, and each file back out of it.**
-#:
-#: Asked for directly (INBOX 159): "exported or downloaded files and images
-#: etc should appear in the notifications to be accessible, maybe there should
-#: also be an area somewhere maybe in settings to open the exports folder
-#: location and access exported or downloaded files". `save_generated_file`
-#: above wrote the files and `open_exports_folder` below reveals the folder,
-#: but only on the desktop, and only if you remembered a toast. This is the
-#: list Settings draws and the download link each row carries, so a browser
-#: tab can get its exports back too: a file the app wrote is served from the
-#: folder it wrote it to, contained by `_within` exactly as the write
-#: was.
-#:
-#: Newest first and capped, because the folder grows one file per export for
-#: as long as the app is used and a settings screen is not a file manager;
-#: the folder itself is one click away for the rest.
-EXPORTS_LIST_LIMIT = 50
-
-
-@router.get("/files/exports")
-def list_exports(
-    response: Response,
-    limit: int = Query(EXPORTS_LIST_LIMIT, ge=1, le=500),
-    offset: int = Query(0, ge=0),
-    cursor: str | None = paging.cursor_param(),
-) -> dict:
-    """The exports folder, newest first, paged like every other growing list
-    (`limit`/`offset`, `X-Total-Count` for the whole). Sorted on the raw mtime
-    with the name as the tie-break: two files saved within one second, which
-    CI's disks manage easily, would otherwise come back in either order."""
-    offset = paging.start(cursor, offset)
-    exports = _exports_dir()
-    if not exports.is_dir():
-        response.headers["X-Total-Count"] = "0"
-        return {"path": str(exports), "files": []}
-    rows = []
-    for entry in exports.iterdir():
-        if not entry.is_file() or entry.name.startswith("."):
-            continue
-        stat = entry.stat()
-        rows.append(
-            (
-                stat.st_mtime,
-                entry.name,
-                {
-                    "filename": entry.name,
-                    "bytes": stat.st_size,
-                    "modified_at": datetime.fromtimestamp(stat.st_mtime).isoformat(timespec="seconds"),
-                },
-            )
-        )
-    rows.sort(key=lambda row: (row[0], row[1]), reverse=True)
-    response.headers["X-Total-Count"] = str(len(rows))
-    paging.finish(response, offset, limit, len(rows))
-    return {"path": str(exports), "files": [row[2] for row in rows[offset : offset + limit]]}
-
-
-@router.get("/files/exports/{filename}")
-def download_export(filename: str) -> FileResponse:
-    """One exported file, as a download. `safe_filename` and `_within`
-    are the same two locks the write went through, in the same order."""
-    exports = _exports_dir()
-    target = _within(exports, safe_filename(filename), typed=True)
-    if not target.is_file():
-        raise HTTPException(status_code=404, detail="That export is no longer there.")
-    return FileResponse(str(target), filename=target.name)
-
-
-@router.post("/files/open-exports-folder", dependencies=[Depends(this_computer_only)])
-def open_exports_folder() -> dict:
-    """Reveal the exports folder in the OS file manager.
-
-    Asked for directly ("I have to dig in the app data files to find and
-    access them") after `save_generated_file` above started writing graph
-    PNGs, chat exports and the like into `data_dir/exports` with only a
-    toast naming the path, real, but no help finding it again later.
-    Desktop only: a browser tab has no file manager to hand this to, and
-    `webbrowser.open`-ing a `file://` URL from a server request a browser
-    could also reach is a foothold a purely local desktop shell doesn't
-    have to give a page.
-    """
-    if os.getenv("TESSELLATE_DESKTOP") != "1":
-        raise HTTPException(
-            status_code=409, detail="Only the desktop app can open a file manager window."
-        )
-    exports = _exports_dir()
-    reveal_folder(exports, "the exports folder")
-    return {"path": str(exports)}
-
-
 def reveal_folder(folder: Path, what: str) -> None:
-    """Open `folder` in the OS file manager, creating it first; a 500 that
-    names the path when the OS refuses. Shared with Settings, About,
+    """Open `folder` in the OS file manager, creating it first; a 503 that
+    names the path when the OS refuses (no file manager is the environment,
+    not a fault of the server: L-general-122, audit 1030 Y13). Shared with Settings, About,
     Maintenance's launcher logs (routes_maintenance.py)."""
     folder.mkdir(parents=True, exist_ok=True)
     try:
@@ -1259,7 +1181,7 @@ def reveal_folder(folder: Path, what: str) -> None:
     except OSError as exc:
         logger.warning("couldn't open %s", what, exc_info=True)
         raise HTTPException(
-            status_code=500,
+            status_code=503,
             detail=f"Couldn't open {what}. You can find it at {folder}.",
         ) from exc
 
@@ -1277,9 +1199,18 @@ def reveal_folder(folder: Path, what: str) -> None:
 #: An allowlist rather than a denylist of dangerous types, because the failure
 #: mode of a missing entry is "this image didn't upload", and the failure mode
 #: of a missed denylist entry is the paragraph above.
+#:
+#: **Video (`.mp4`, `.webm`) is here for a document's `![](/media/x.mp4)`**
+#: (L-documents-68). Served inline with its own type, from this origin only:
+#: the page's `media-src 'self' blob:` is what lets a `<video>` play it, and
+#: `FileResponse` answers a Range request with 206 so a seek does not refetch.
 MEDIA_SUFFIXES = frozenset(
-    {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf"}
+    {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico", ".pdf", ".mp4", ".webm"}
 )
+
+#: The two video types, each served as itself (anything else here is a picture
+#: or a PDF, which Starlette types from the suffix).
+VIDEO_TYPES = {".mp4": "video/mp4", ".webm": "video/webm"}
 
 
 @router.post("/media/upload")
@@ -1310,7 +1241,7 @@ def upload_media(
         raise HTTPException(
             status_code=415,
             detail=(
-                "Only images and PDFs can be dropped in here. "
+                "Only images, PDFs and MP4 or WebM video can be dropped in here. "
                 "Use the note's attachments for anything else."
             ),
         )
@@ -1318,20 +1249,10 @@ def upload_media(
     destination = media_dir / stored_name
 
     #: Same guard, same measured reason as the attachment upload above.
-    size = 0
-    with diskspace.partial_write(destination):
-        with destination.open("wb") as out:
-            while chunk := file.file.read(1024 * 1024):
-                size += len(chunk)
-                if size > MAX_FILE_BYTES:
-                    out.close()
-                    destination.unlink(missing_ok=True)
-                    raise HTTPException(status_code=413, detail="That file is larger than 50 MB.")
-                out.write(chunk)
+    size = _write_upload(file, destination, sealed_files.wanted(session, None))
 
     try:
-        with destination.open("rb") as written:
-            bounds.check_image_upload(written.read(64), size, suffix)
+        bounds.check_image_upload(sealed_files.read_range(destination, 0, 63), size, suffix)
     except HTTPException:
         destination.unlink(missing_ok=True)
         raise
@@ -1341,10 +1262,7 @@ def upload_media(
     # answer "how big is it" (PLAN.md §0 P6).
     #: `board`: a picture placed on a board or map. It is not listed in the
     #: Library and nothing reads it until Save to Library (K18).
-    upload = MediaUpload(
-        filename=stored_name, original_name=original_name, size_bytes=size, board_only=board and not direct
-    )
-    session.add(upload)
+    upload = uploads_repo.create_upload(session, stored_name, original_name, size, board and not direct)
     session.commit()
     session.refresh(upload)
     # OCR, captioning and vision OCR (core/media_process.py) all run on a
@@ -1624,7 +1542,7 @@ def media_meta(filename: str, session: Session = Depends(get_session)) -> MediaU
     list. Keyed on filename rather than id precisely because a url is what
     those callers have.
     """
-    upload = session.query(MediaUpload).filter(MediaUpload.filename == filename).first()
+    upload = uploads_repo.by_filename(session, filename)
     if not upload:
         # A url can outlive its row: deleting an upload deliberately leaves
         # any note still pointing at it alone (see delete_media below), so a
@@ -1689,7 +1607,7 @@ def media_text(filename: str, session: Session = Depends(get_session)) -> Attach
     the extraction, not a missing feature. Editing here would mean writing
     text back into a format it was never in.
     """
-    upload = session.query(MediaUpload).filter(MediaUpload.filename == filename).first()
+    upload = uploads_repo.by_filename(session, filename)
     if not upload:
         raise HTTPException(status_code=404, detail="No upload by that name.")
     path = deps.get_config().data_dir / "media" / upload.filename
@@ -1699,8 +1617,9 @@ def media_text(filename: str, session: Session = Depends(get_session)) -> Attach
     # work for a PDF with no text layer, and only when the pdfpages extra and
     # a vision model are both present; every other file returns before it is
     # consulted.
-    viewed = docview.extract(path, vision_reader=vision_ocr.pdf_reader_or_none())
-    editable, edit_message = docview.editability(path, viewed)
+    with unsealed(path) as path:
+        viewed = docview.extract(path, vision_reader=vision_ocr.pdf_reader_or_none())
+        editable, edit_message = docview.editability(path, viewed)
     return AttachedFileTextOut(
         filename=upload.original_name,
         kind=viewed.kind,
@@ -1715,7 +1634,7 @@ def media_text(filename: str, session: Session = Depends(get_session)) -> Attach
 
 
 def _media_upload_path(session: Session, filename: str) -> tuple[MediaUpload, Path]:
-    upload = session.query(MediaUpload).filter(MediaUpload.filename == filename).first()
+    upload = uploads_repo.by_filename(session, filename)
     if not upload:
         raise HTTPException(status_code=404, detail="No upload by that name.")
     path = _within(deps.get_config().data_dir / "media", upload.filename)
@@ -1741,27 +1660,18 @@ def media_pdf_info(filename: str, session: Session = Depends(get_session)) -> Pd
     if Path(filename).suffix.lower() != ".pdf":
         raise HTTPException(status_code=422, detail="Not a PDF.")
     _upload, path = _media_upload_path(session, filename)
-    if not pdfpages.available():
-        return PdfInfoOut(
-            available=False,
-            pages=0,
-            message=(
-                "Viewing PDF pages needs a small rasteriser: install "
-                "“Read scanned PDFs” in Settings, Packages."
-            ),
-        )
-    count = pdfpages.page_count(path)
-    if count == 0:
-        return PdfInfoOut(
-            available=False,
-            pages=0,
-            message=(
-                "This PDF couldn't be opened. It may be corrupted, "
-                "password-protected, or saved in a way this app's reader "
-                "doesn't support."
-            ),
-        )
-    return PdfInfoOut(available=True, pages=count)
+    with unsealed(path) as plain:
+        return _pdf_info(plain)
+
+
+@router.post("/media/pdf-unlock/{filename}", response_model=PdfInfoOut)
+def media_pdf_unlock(filename: str, body: PdfUnlockIn, session: Session = Depends(get_session)) -> PdfInfoOut:
+    """A locked library PDF opened with its password, asked once a run."""
+    if Path(filename).suffix.lower() != ".pdf":
+        raise HTTPException(status_code=422, detail="Not a PDF.")
+    _upload, path = _media_upload_path(session, filename)
+    with unsealed(path) as plain:
+        return _pdf_unlock(plain, body.password)
 
 
 @media_router.get("/media/pdf-page/{filename}/{index}")
@@ -1786,7 +1696,8 @@ def media_pdf_page(
     if Path(filename).suffix.lower() != ".pdf":
         raise HTTPException(status_code=404, detail="Not a PDF.")
     _upload, path = _media_upload_path(session, filename)
-    png = pdfpages.render_page(path, index, thumb=thumb)
+    with unsealed(path) as path:
+        png = pdfpages.render_page(path, index, thumb=thumb)
     if png is None:
         raise HTTPException(status_code=404, detail="That page doesn't exist.")
     # Kept in memory by `pdfpages` (a bounded LRU keyed by the file's mtime and
@@ -1827,13 +1738,7 @@ def _strip_embeds(session: Session, url: str, changed: dict | None = None) -> li
     #: regex above decides. A private note is encrypted at rest and its
     #: content is not readable here, which is also why one cannot embed a
     #: Library image into one in the first place.
-    rows = session.scalars(
-        select(Entry).where(
-            Entry.is_deleted.is_(False),
-            Entry.is_private.is_(False),
-            Entry.content.contains(url),
-        )
-    ).all()
+    rows = uploads_repo.notes_embedding(session, url)
     for entry in rows:
         cleaned = pattern.sub("", entry.content or "")
         if cleaned == entry.content:
@@ -1887,7 +1792,7 @@ def delete_media(
         {"bytes": candidate} if candidate.is_relative_to(media_dir) else {},
     )
     reading_bin.forget_page_reads(session, "upload", [upload.id])
-    session.delete(upload)
+    uploads_repo.delete_upload(session, upload)
     session.commit()
     return {"status": "ok", "cleaned_notes": cleaned, "undo_token": token}
 
@@ -1906,9 +1811,7 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     media_dir.mkdir(parents=True, exist_ok=True)
     if "bytes" in kept and kept["bytes"].is_file():
         shutil.move(str(kept["bytes"]), str(media_dir / row["filename"]))
-    upload = undo_bin.row_from(MediaUpload, row, keep_id=session.get(MediaUpload, row["id"]) is None)
-    session.add(upload)
-    session.flush()
+    upload = uploads_repo.restore_upload(session, row)
     reading_bin.put_page_reads_back(session, "upload", upload.id, payload.get("reads"))
     _put_notes_back(session, payload.get("notes") or {})
     session.commit()
@@ -1917,257 +1820,16 @@ def restore_media(body: RestoreBody, session: Session = Depends(get_session)) ->
     return MediaUploadOut(id=upload.id, url=f"/media/{upload.filename}", original_name=upload.original_name)
 
 
-class MediaRenameBody(BaseModel):
-    original_name: str = Field(min_length=1, max_length=300)
-
-
-@router.put("/media/{upload_id}", response_model=MediaUploadOut)
-def rename_media(
-    upload_id: int, body: MediaRenameBody, session: Session = Depends(get_session)
-) -> MediaUploadOut:
-    """Rename a Library image, the display name only.
-
-    `original_name` is a label, exactly like `Attachment.filename`: the bytes
-    live under `upload.filename`, a generated name, and nothing here touches
-    the disk. So it goes through the same validator rather than a laxer one of
-    its own: two "rename a file" endpoints in one module with two different
-    ideas of what a filename may contain is how the strict one quietly stops
-    being the rule.
-    """
-    upload = deps.get_or_404(session, MediaUpload, upload_id, "That upload could not be found.")
-    try:
-        upload.original_name = manager_purge.validate_attachment_filename(body.original_name)
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    session.commit()
-    return MediaUploadOut(
-        id=upload.id, url=f"/media/{upload.filename}", original_name=upload.original_name
-    )
-
-
-class CaptionBody(BaseModel):
-    #: The write-once rule (`captioning.caption_and_store`) otherwise leaves
-    #: an existing caption alone, this is the one way to overwrite one,
-    #: asked for directly: "if one is already there, another doesn't need
-    #: to be written unless the user presses the button to rewrite it."
-    force: bool = False
-    #: A caption typed by hand instead of generated, asked for directly
-    #: ("allow for manual input of image captions"). `None` (the default)
-    #: means "generate one"; any string, including "", sets the caption to
-    #: exactly that text and skips the model entirely, a person editing a
-    #: caption is not asking for a second opinion. `""` clears it back to
-    #: uncaptioned rather than storing an empty string as if it meant
-    #: something, matching the null/"not captioned yet" convention
-    #: `MediaUpload.caption` already uses.
-    text: str | None = Field(default=None, max_length=2000)
-    #: Who wrote `text` (the owner, 2026-09-24). "hand" is a person at a caption field,
-    #: which is every caller but one. "app" is the app describing a picture
-    #: it made itself, a board export's "Part of the mind map ..., exported
-    #: from Tessellate" line: stored as written by `APP_CAPTION_AUTHOR` and not
-    #: as edited, so the lightbox and the Library card stop saying "typed by
-    #: hand" about text nobody typed, and a vision model that later replaces
-    #: it is credited alone rather than read as a person's edit. Kept in
-    #: `caption_model` rather than a new column: that field already means
-    #: "who wrote this caption", and a sentinel there needs no migration.
-    source: Literal["hand", "app"] = "hand"
-
-
-#: The name the app's own captions are credited to (see `CaptionBody.source`).
-#: A stored sentinel, not copy: captions written before the rename to
-#: Tessellate carry it, so it stays; the lightbox shows the current name.
-APP_CAPTION_AUTHOR = "MemoryMap"  # brand: keep
-
-
-@router.post("/media/{upload_id}/library", response_model=MediaUploadOut)
-def save_media_to_library(upload_id: int, session: Session = Depends(get_session)) -> MediaUploadOut:
-    """Save a board-only picture to the Library: it is listed from now on and
-    its readers (text, caption) start, as for a direct upload (K18)."""
-    upload = _existing_upload(session, upload_id)
-    if upload.board_only:
-        upload.board_only = False
-        session.commit()
-        session.refresh(upload)
-        media_process.process_committed_upload(upload, deps.get_config().data_dir / "media")
-    return MediaUploadOut(
-        id=upload.id,
-        url=f"/media/{upload.filename}",
-        original_name=upload.original_name,
-        ocr_text=upload.ocr_text or "",
-        caption=upload.caption or "",
-        caption_model=upload.caption_model or "",
-        caption_edited=upload.caption_edited,
-        created_at=upload.created_at.isoformat() if upload.created_at else "",
-        board_only=False,
-    )
-
-
-@router.post("/media/{upload_id}/caption", response_model=MediaUploadOut)
-def caption_media(
-    upload_id: int, body: CaptionBody = CaptionBody(), session: Session = Depends(get_session)
-) -> MediaUploadOut:
-    """Generate (or, with `force`, regenerate) a caption for one image, or, 
-    with `text`, set one by hand. The manual-generate trigger and the
-    manual-edit field are both reached from the Library and the Notes tab.
-
-    Runs synchronously: captioning one image is a single model round trip,
-    no different in shape from the AI-edit or link-reason calls this app
-    already blocks on behind a spinner. `caption_and_store` opens its own
-    session (the same shape `ocr.extract_and_store` uses from a background
-    thread): `session.refresh` below picks up what it committed.
-    """
-    upload = _existing_upload(session, upload_id)
-    is_picture = Path(upload.filename).suffix.lower() in captioning.CAPTION_SUFFIXES
-    if body.text is not None:
-        # A hand-typed caption needs no model at all, set it and return,
-        # skipping every Ollama/vision-model check below.
-        stripped = body.text.strip() or None
-        upload.caption = stripped
-        if stripped and body.source == "app":
-            upload.caption_model = APP_CAPTION_AUTHOR
-            upload.caption_edited = False
-        elif stripped:
-            # `caption_model` is left as-is: if this text started as one
-            # model's caption, the badge can still credit it alongside
-            # "edited" instead of losing that history the moment someone
-            # fixes a typo (see MediaUpload.caption_edited's docstring).
-            upload.caption_edited = True
-        else:
-            # Cleared back to "no caption", a full reset, not a caption
-            # with nothing to show for whichever model or person last wrote one.
-            upload.caption_model = None
-            upload.caption_edited = False
-        session.commit()
-    elif not is_picture:
-        #: The same document describer the attachment route uses, for the
-        #: rows that arrived through `/media/upload` rather than as a note's
-        #: attachment: both kinds land in the same Files sub-tab, and a
-        #: button that works on one of them and 415s on the other would be
-        #: the same report again from the other side.
-        if upload.caption and not body.force:
-            pass
-        else:
-            if not deps.get_ollama().is_running():
-                raise HTTPException(status_code=409, detail="The AI model isn't running.")
-            media_dir = deps.get_config().data_dir / "media"
-            path = _within(media_dir, upload.filename)
-            readable = (upload.ocr_text or "").strip() or (docview.extract(path).text or "").strip()
-            if not readable:
-                raise HTTPException(
-                    status_code=415,
-                    detail="There is no readable text in this file to describe.",
-                )
-            models = deps.get_model_manager()
-            described = captioning.describe_document(readable, models, deps.get_ollama())
-            upload.caption = described or None
-            upload.caption_model = models.utility_model() if described else None
-            upload.caption_edited = False
-            session.commit()
-    else:
-        if not deps.get_ollama().is_running():
-            raise HTTPException(status_code=409, detail="The AI model isn't running.")
-        model = deps.get_model_manager().resolve_vision_model(deps.get_ollama())
-        if not model:
-            raise HTTPException(
-                status_code=409,
-                detail="No installed model can read images. Install or "
-                "pick one in Settings, Models.",
-            )
-        media_dir = deps.get_config().data_dir / "media"
-        captioning.caption_and_store(upload.id, media_dir / upload.filename, force=body.force)
-        session.refresh(upload)
-    return MediaUploadOut(
-        id=upload.id,
-        url=f"/media/{upload.filename}",
-        original_name=upload.original_name,
-        ocr_text=upload.ocr_text or "",
-        caption=upload.caption or "",
-        caption_model=upload.caption_model or "",
-        caption_edited=upload.caption_edited,
-        vision_ocr_text=upload.vision_ocr_text or "",
-        vision_ocr_model=upload.vision_ocr_model or "",
-    )
-
-
-class OcrBody(BaseModel):
-    #: A correction typed by hand instead of re-run, asked for directly
-    #: ("allow the user to access, view, and edit OCR extracted text"),
-    #: same "None means generate, any string sets it exactly" convention as
-    #: `CaptionBody.text`. `""` clears it back to "nothing extracted",
-    #: matching `ocr_text`'s own null/"not run or found nothing" meaning.
-    text: str | None = Field(default=None, max_length=10_000)
-    #: True only from the workspace's editor: the text is a correction the
-    #: person made to the sections on screen, so those sections must stay what
-    #: is shown (`_set_edited_reading`). Any other text-setting call (a
-    #: fixture, a clear, an import) just replaces the stored text and lets the
-    #: sections be derived again.
-    edited: bool = False
-    #: The local engine to read with (INBOX 717): "" for the automatic pick,
-    #: or "tesseract" / "rapidocr" by name, validated like a reader.
-    engine: str = Field(default="", max_length=20)
-
-
-@router.post("/media/{upload_id}/ocr", response_model=MediaUploadOut)
-def ocr_media(
-    upload_id: int, body: OcrBody = OcrBody(), session: Session = Depends(get_session)
-) -> MediaUploadOut:
-    """Re-read one image with Tesseract, or, with `text`, set the
-    extracted text by hand. The manual retry asked for directly: `ocr_text`
-    otherwise only ever gets written once, automatically, at the moment the
-    image is actually saved into a note/document/chat (`core/media_process.
-    py`), this is the only way to try again (a first Tesseract pass that
-    misread something, or ran before Tesseract was installed) or to correct
-    what it found.
-
-    `extract_text`/`extract_and_store` (core/ocr.py) have no write-once
-    guard of their own, every call re-reads the image, which is exactly
-    what "retry" needs, no `force` field required. Runs synchronously:
-    local OCR is fast, and the frontend already blocks caption/vision-OCR
-    regenerate behind a spinner the same way.
-    """
-    upload = _existing_upload(session, upload_id)
-    if Path(upload.filename).suffix.lower() not in ocr.OCR_SUFFIXES:
-        raise HTTPException(status_code=415, detail="Only images can be read this way.")
-    if body.text is not None:
-        upload.ocr_text = body.text.strip() or None
-        session.commit()
-        if body.edited:
-            _set_edited_reading(_page_read_key(None, upload.id), upload.ocr_text, "tesseract")
-        else:
-            _forget_regions(_page_read_key(None, upload.id))
-    else:
-        #: A missing engine used to come back as a 200 with no text, which the
-        #: workspace painted as "Read <file>." over an empty panel. Say so.
-        choice = _checked_engine(body.engine)
-        reason = ocr.unavailable_reason(choice)
-        if reason:
-            raise HTTPException(status_code=409, detail=reason)
-        media_dir = deps.get_config().data_dir / "media"
-        #: **A person pressing Read again is the one case that must read.**
-        #: This called `extract_and_store`, whose guards ("once per picture",
-        #: "stand down when a vision model exists") are right for the
-        #: background pass after an upload and wrong here: with a reading on
-        #: the row, or a model running, "Read again" did nothing at all.
-        text = _local_text(media_dir / upload.filename, choice)
-        if text:
-            upload.ocr_text = text
-            session.commit()
-            _forget_regions(_page_read_key(None, upload.id))
-        session.refresh(upload)
-    return MediaUploadOut(
-        id=upload.id,
-        url=f"/media/{upload.filename}",
-        original_name=upload.original_name,
-        ocr_text=upload.ocr_text or "",
-        caption=upload.caption or "",
-        caption_model=upload.caption_model or "",
-        caption_edited=upload.caption_edited,
-        vision_ocr_text=upload.vision_ocr_text or "",
-        vision_ocr_model=upload.vision_ocr_model or "",
-    )
+def _extracted_text(path: Path) -> str:
+    """A stored file's own text, sealed or not."""
+    with unsealed(path) as plain:
+        return (docview.extract(plain).text or "").strip()
 
 
 @media_router.get("/media/{filename}")
-def get_media(filename: str, session: Session = Depends(get_session)) -> FileResponse:
+def get_media(
+    filename: str, session: Session = Depends(get_session), range: str | None = Header(default=None)  # noqa: A002
+) -> Response:
     """Serve generic uploaded media.
 
     The suffix is checked again on the way out, not only on the way in. Upload
@@ -2188,8 +1850,15 @@ def get_media(filename: str, session: Session = Depends(get_session)) -> FileRes
     # decides whether a PDF opens in the page or downloads, and an inline PDF
     # viewer is a script host. Nothing here needs to render in-place: markdown
     # embeds images with <img>, which ignores Content-Disposition.
-    return FileResponse(
-        path, headers={"Content-Disposition": f'inline; filename="{name}"'}
+    # L-world-class-52: sealed bytes are a private space's, served only while
+    # its row is in this request's reads (the space is open).
+    if sealed_files.is_sealed(path) and not uploads_repo.is_listed(session, name):
+        raise HTTPException(status_code=423, detail=sealed_files.LOCKED_DETAIL)
+    return sealed_aware(
+        path,
+        media_type=VIDEO_TYPES.get(Path(name).suffix.lower()) or mimetypes.guess_type(name)[0],
+        headers={"Content-Disposition": f'inline; filename="{name}"'},
+        request_range=range,
     )
 
 
@@ -2211,6 +1880,7 @@ from tessellate.api.routes_files_ocr import (  # noqa: E402,F401
     _forget_region_misses,
     _forget_regions,
     _local_region_text,
+    _local_pdf_text,
     _local_text,
     _page_read_count_map,
     _page_read_key,
@@ -2242,6 +1912,7 @@ __all__ = [
     "_forget_region_misses",
     "_forget_regions",
     "_local_region_text",
+    "_local_pdf_text",
     "_local_text",
     "_page_read_count_map",
     "_page_read_key",

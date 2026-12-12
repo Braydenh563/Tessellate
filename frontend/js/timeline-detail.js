@@ -30,7 +30,7 @@
     if (row.kind === "reminder") {
       const line = document.createElement("p");
       line.className = "timeline-row-body";
-      line.textContent = row.done ? "Done." : "Not done yet.";
+      line.textContent = row.done ? "Done." : "Open.";
       detail.appendChild(line);
       //: A reminder attached to a note can reach it, which is the one link the
       //: Reminders tab has that a row here would otherwise lose.
@@ -44,6 +44,21 @@
       actions.appendChild(
         smallButton("ph:bell Open in reminders", "Show this in the Reminders tab", () => {
           switchTab("reminders");
+        })
+      );
+      detail.appendChild(actions);
+      return;
+    }
+
+    if (row.kind === "goal") {
+      const line = document.createElement("p");
+      line.className = "timeline-row-body";
+      line.textContent = row.snippet || "Open.";
+      detail.appendChild(line);
+      actions.appendChild(
+        smallButton("ph:target Open in goals", "Show this in the Goals list", () => {
+          switchTab("notes");
+          showNotesSection("goals", { focus: true });
         })
       );
       detail.appendChild(actions);

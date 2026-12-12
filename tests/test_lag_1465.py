@@ -13,7 +13,7 @@ def test_a_key_typed_in_a_field_returns_before_any_layout_read():
     # `activeOverlay()` is a getClientRects() per dialog: 158 to 314 ms of forced
     # layout on a dashboard keydown. The typing guard now returns first.
     js = frontend_text("settings-wiring.js")
-    handler = js[js.index("const typingBurst = { at: 0 };") :]
+    handler = js[js.index("const typingBurst = { at: 0, closedAt: 0 };") :]
     handler = handler[: handler.index('document.addEventListener("pointerdown"')]
     guard = handler.index('if (e.key !== "Escape") return;')
     assert guard < handler.index("activeOverlay()", handler.index("const el = document.activeElement;"))
@@ -23,7 +23,7 @@ def test_a_key_typed_in_a_field_returns_before_any_layout_read():
 
 def test_the_overlay_test_waits_for_a_matching_bare_key():
     js = frontend_text("settings-wiring.js")
-    loop = _between(js, "if (!burst && singleKeys && !boardOwns) {", "e.preventDefault();")
+    loop = _between(js, "if (!burst && !boardOwns) {", "e.preventDefault();")
     assert loop.index("matchesShortcut(e, def.keys)") < loop.index("activeOverlay()")
     assert "dialog[open]" in loop and "break;" in loop
 
@@ -37,7 +37,7 @@ def test_editable_is_read_from_markup_not_from_style():
 def test_scroll_top_button_hears_only_its_own_scroller():
     # Capture hears every scroller; the timeline's list alone woke it 20 times a second.
     js = frontend_text("navigation.js")
-    block = _between(js, "const scheduleUpdate = () => {", "window.addEventListener(\"resize\"")
+    block = _between(js, "const scheduleUpdate = () => {", "onViewportResize({ write: scheduleUpdate })")
     assert "e.target === scrollTopTargetEl()" in block
     assert block.count("scheduleUpdate()") == 1
 

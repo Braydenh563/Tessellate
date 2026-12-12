@@ -3,20 +3,21 @@ your notes, no ai". The composed week was all there, under the card's fold, and
 its first line was the source caption at body size. The week now has its own
 label, the caption is a muted footnote, and a click scrolls the card to it."""
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-DASH = Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js"
 
 
 def _widget() -> str:
-    js = DASH.read_text(encoding="utf-8")
+    js = frontend_text("dashboard.js")
     start = js.index("async function renderDigestWidget(")
     return js[start:js.index("\n}\n", start)]
 
 
 def test_the_source_caption_is_a_footnote_not_the_first_line():
     w = _widget()
-    assert 'const source = "From your notes.";' in w
+    #: The caption comes from the server's `source` event now ("Your notes, no AI", L-chat-55): the
+    #: old prefix test never matched, nothing wrote "From your notes." into the week.
+    assert "source: streamDigest.source" in w
     assert "renderMarkdown(out, words)" in w and 'note.className = "muted"' in w
     # The footnote follows the week, never leads it.
     assert "[head, out, source ? note : null, controls]" in w

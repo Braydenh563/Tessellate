@@ -1,4 +1,6 @@
-"""Sweep 1028b W14: a count in words goes through `nounCount(n, one, many)`
+"""Source text: the rule is that no template literal in the frontend source always pluralises, which is a fact about the code, not a behaviour.
+
+Sweep 1028b W14: a count in words goes through `nounCount(n, one, many)`
 (prefs.js), never a template literal that always pluralises. "1 more tags" was
 on the note card's tag fold and "1 more notifications" in the bell; the same
 shape sat in nine more places. The remaining unguarded literals are ones whose
@@ -11,6 +13,7 @@ from __future__ import annotations
 import re
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 NOUNS = (
     "notes|tags|reminders|notifications|items|links|files|boards|documents|words|days|questions|chats|results|entries|cards|"
@@ -40,10 +43,19 @@ def test_the_helper_pluralises():
 def test_the_two_reported_places_use_it():
     cards = (JS_DIR / "note-cards.js").read_text(encoding="utf-8")
     assert 'nounCount(fold.length, "more tag", "more tags")' in cards
-    status = (JS_DIR / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert 'nounCount(rest, "more notification", "more notifications")' in status
 
 
 def test_unguarded_plural_literals_only_go_down():
     found = _unguarded()
     assert len(found) <= CAP, f"{len(found)} `${{n}} <noun>s` literals (cap {CAP}); use nounCount: {found}"
+
+
+def test_diagram_block_counts_use_it():
+    """L-documents-135 (audit 2026-12-06 row 11): deleting one box from the picture said "Deleted 1 blocks."."""
+    multi = (JS_DIR / "diagram-multi.js").read_text(encoding="utf-8")
+    for said in ('`Deleted ${nounCount(gone, "block")}.`', '`Duplicated ${nounCount(made.keys.length, "block")}.`', '`Grouped ${nounCount(n, "block")} into a box.`'):
+        assert said in multi
+    assert '${nounCount(n, "block")} ${n === 1 ? "is" : "are"} now' in multi
+    assert '`Moved ${nounCount(set.length, "block")}.`' in (JS_DIR / "diagram-pointer.js").read_text(encoding="utf-8")

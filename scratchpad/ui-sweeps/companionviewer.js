@@ -16,7 +16,7 @@
 //   - that closing sends it home (back in its band, on its perch).
 // Env: KIND (atlas), ACT (read), REDUCED=1 (prefers-reduced-motion: then
 // only blinks may play), W (1440). Screenshots: out/buddy-viewer-*.png.
-const { boot } = require("./lib.js");
+const { boot, setBuddy } = require("./lib.js");
 const path = require("path");
 
 const OUTDIR = path.join(__dirname, "out");
@@ -25,12 +25,8 @@ const tag = `${process.env.KIND || "atlas"}${process.env.REDUCED ? "-reduced" : 
 
 (async () => {
   const { browser, page } = await boot({ viewport: { width: Number(process.env.W || 1440), height: 900 }, ...(process.env.REDUCED ? { reducedMotion: "reduce" } : {}) });
-  await page.evaluate((k) => {
-    localStorage.removeItem("nm-buddy-spots");
-    const b = document.getElementById("avatar-buddy");
-    b.value = k;
-    b.dispatchEvent(new Event("change", { bubbles: true }));
-  }, process.env.KIND || "atlas");
+  //: Through lib.js setBuddy: the select's change listener is in the lazy Settings bundle, so a bare change event fell on nothing.
+  await setBuddy(page, process.env.KIND || "atlas");
   await page.waitForTimeout(4000);
   const act = process.env.ACT || "read";
   const before = await page.evaluate((act) => {
@@ -74,16 +70,17 @@ const tag = `${process.env.KIND || "atlas"}${process.env.REDUCED ? "-reduced" : 
     if (s.act) acts.add(s.act);
     await page.waitForTimeout(250);
   }
-  // Its eyes on the pointer, left and then right of it.
+  // Its eyes on the pointer, left and then right of it. The look is written on the parts that read it
+  // (`nameMarkBuddyAim.reads`: the eyes' turn on the irises, the head's on the lids), not on #nm-buddy.
   const face = opened.face || [700, 300, 140, 200];
   const cx = face[0] + face[2] / 2;
   const cy = face[1] + face[3] * 0.3;
   await page.mouse.move(cx - 220, cy);
   await page.waitForTimeout(700);
-  const exLeft = await page.evaluate(() => getComputedStyle(document.getElementById("nm-buddy")).getPropertyValue("--nmb-ex"));
+  const exLeft = await page.evaluate(() => getComputedStyle(document.querySelector("#nm-buddy .nm-atlas .atl-iris") || document.querySelector("#nm-buddy").querySelector(nameMarkBuddyAim.readers)).getPropertyValue("--nmb-ex"));
   await page.mouse.move(cx + 220, cy + 10);
   await page.waitForTimeout(700);
-  const exRight = await page.evaluate(() => getComputedStyle(document.getElementById("nm-buddy")).getPropertyValue("--nmb-ex"));
+  const exRight = await page.evaluate(() => getComputedStyle(document.querySelector("#nm-buddy .nm-atlas .atl-iris") || document.querySelector("#nm-buddy").querySelector(nameMarkBuddyAim.readers)).getPropertyValue("--nmb-ex"));
   await page.screenshot({ path: `${OUTDIR}/buddy-viewer-${tag}-alive.png` });
   // A poke.
   await page.evaluate(() => document.querySelector("#nm-buddy .nm-buddy-face").click());

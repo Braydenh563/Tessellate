@@ -11,6 +11,11 @@ asks both. Nothing here imports the composer.
 from __future__ import annotations
 
 import functools
+import re
+
+from tessellate.ai.composer_stem import _stem
+from tessellate.core.lazyre import lazy_compile
+from tessellate.search import query as query_understanding
 
 #: The most sides one comparison ranks or heads (the answer stays readable).
 MAX_SIDES = 6
@@ -112,3 +117,68 @@ def listed(raw: str, joiner: str) -> list[str]:
     if word in ("and", "or", "vs", "versus"):
         pieces = [q for p in pieces for q in _split_words(p, frozenset({word}))]
     return [p.strip(" ,") for p in pieces if p.strip(" ,")]
+
+
+def _title_words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9']+", (text or "").lower())
+
+
+def named_by_title(sides: tuple[str, ...], own: list[list], views: list) -> list[list]:
+    """A side that is a note's whole title ("gym progress") is that note, though a common word
+    ("progress") dropped from its stems left it sharing "gym" with the other side (L-chat-337)."""
+    out = list(own)
+    for i, label in enumerate(sides):
+        words = _title_words(label)
+        if out[i] or len(words) < 2:
+            continue
+        taken = {id(v) for j, mine in enumerate(out) if j != i for v in mine}
+        out[i] = [v for v in views if _title_words(v.title) == words and id(v) not in taken][:1]
+    return out
+
+
+#: An ask that compares, as against a bare pair of names ("tom and sara"), whose counts say how the notes write them (w7 1110 B5).
+_COMPARING = lazy_compile(r"\b(?:compare|comparing|comparison|versus|vs|difference|differ|between|which)\b", re.I)
+
+
+def whole_titles(own: list[list], sides: tuple[str, ...], question: str) -> bool:
+    """Whether a comparison's every side is one note, named by its whole title (L-chat-337)."""
+    return bool(_COMPARING.search(question)) and all(len(mine) == 1 and _title_words(mine[0].title) == _title_words(label) for mine, label in zip(own, sides))
+
+
+def _shared_words(first, second) -> list[str]:  # noqa: ANN001  (two NoteViews)
+    """The words both notes' bodies say, as the first one writes them, in its order; never a title word."""
+    stems = (first.words & second.words) - first.title_words - second.title_words
+    said: list[str] = []
+    for s in first.sentences:
+        for word in re.findall(r"[A-Za-z][a-z']{2,}", s.text):
+            if (got := [_stem(w) for w in query_understanding.search_terms(word)]) and got[0] in stems and word.lower() not in said:
+                said.append(word.lower())
+    return said[:3]
+
+
+def _day(view) -> str:  # noqa: ANN001
+    return f"{view.written.day} {view.written.strftime('%B')}" if view.written else ""
+
+
+def two_notes(out, own: list[list], sides: tuple[str, ...], question: str) -> bool:  # noqa: ANN001  (the composer's answer)
+    """"Compare A and B", each a note named by its whole title: what both speak of (or that they share no
+    subject), which is the older and which the longer, from the notes themselves (L-chat-337)."""
+    if len(own) != 2 or not whole_titles(own, sides, question):
+        return False
+    from tessellate.ai.composer_frame import note_words
+
+    a, b = own[0][0], own[1][0]
+    shared = _shared_words(a, b)
+    out.name(a, cap=True).t("and").name(b)
+    if shared:
+        out.m(" both speak of " + (" and ".join(shared) if len(shared) < 3 else f"{shared[0]}, {shared[1]} and {shared[2]}"))
+    else:
+        out.m(" have no subject in common")
+    old = None
+    if a.written and b.written and a.written != b.written:
+        old, new = (a, b) if a.written < b.written else (b, a)
+        out.m("; ").name(old).m(f" is the older ({_day(old)} against {_day(new)})")
+    (n, _i, long), (m, _j, _s) = sorted(((note_words(v.note.get("content")), i, v) for i, v in enumerate((a, b))), key=lambda p: -p[0])
+    if n != m:
+        (out.m(" and") if long is old else out.m("; " if old is None else ", ").name(long).m(" is")).m(f" the longer ({n} words against {m})")
+    return True

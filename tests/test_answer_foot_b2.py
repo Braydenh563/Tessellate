@@ -18,8 +18,13 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+
+from tests._app_js import frontend_text
+
 ROOT = Path(__file__).resolve().parent.parent
-KIT = (ROOT / "frontend/js/answer-kit.js").read_text(encoding="utf-8")
+#: The foot is its own closure, out of answer-kit.js into answer-foot.js (function size seed), which answer-kit.js fetches.
+FOOT_FILE = (Path(__file__).resolve().parent.parent / "frontend/js/answer-foot.js").read_text(encoding="utf-8")
+KIT = FOOT_FILE  # raw, so the closure body keeps the two-space indent these tests slice by
 CSS = (ROOT / "frontend/css/answer-foot-lazy.css").read_text(encoding="utf-8")
 POP = (ROOT / "frontend/css/popup-anatomy-lazy.css").read_text(encoding="utf-8")
 
@@ -68,8 +73,9 @@ def test_a_chip_says_what_it_opens_and_one_part_is_open_at_a_time() -> None:
 
 def test_the_foot_adds_no_names_to_the_shared_scope() -> None:
     """Nothing here is called from another file, so it is one closure."""
-    start = KIT.index("//: **One answer foot**")
-    assert KIT[start:].count("\n(() => {\n") == 1 and KIT.rstrip().endswith("})();")
+    #: The file is the closure now: one wrapper, ending the file, and nothing exported.
+    assert FOOT_FILE.count("\n(() => {\n") == 1 and FOOT_FILE.rstrip().endswith("})();")
+    assert "Object.assign(window" not in FOOT_FILE and "window." not in FOOT_FILE
 
 
 def test_the_observer_cannot_hear_itself() -> None:
@@ -96,7 +102,9 @@ def test_the_row_and_an_open_part_are_on_the_spacing_tokens() -> None:
     assert "padding: var(--space-1);" in bar
     assert "margin: calc(var(--space-4) - var(--space-1)) calc(var(--space-1) * -1) calc(var(--space-1) * -1);" in bar
     assert ".answer-foot-part > summary," in CSS
-    assert ".answer-foot-bar ~ * :is(.answer-foot-part:not([hidden]), .answer-evidence)," in CSS
+    # One selector per kept part, so each is filed under its class (L342).
+    assert ".answer-foot-bar ~ * :is(.answer-foot-part:not([hidden]))," in CSS
+    assert ".answer-foot-bar ~ * :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden]))," in CSS
 
 
 def test_the_row_is_one_row() -> None:
@@ -119,13 +127,30 @@ def test_the_row_is_one_row() -> None:
 def test_a_chip_is_made_once_and_kept() -> None:
     """The review of B2: every change while an answer streams rebuilt every
     chip, so a press whose mousedown and mouseup straddled a rebuild was lost.
-    A chip is found again by its key; only a new one is made and wired."""
+    A chip is found again by its key; only a new one is made and wired.
+    Its key is its group's since decision 22 (two chips, not seven)."""
     gather = _body(KIT, "function answerFootGather(scope) {")
-    assert "let button = had.get(spec.key);" in gather
-    made = gather[gather.index("if (!button) {") : gather.index("const label = answerFootChipLabel")]
+    assert "let button = had.get(key);" in gather
+    made = gather[gather.index("if (!button) {") : gather.index("const label = footGroupLabel")]
     assert 'addEventListener("click"' in made and gather.count("addEventListener") == 1
     #: The row is put together again only when its children differ.
     assert "want.every((el, index) => bar.children[index] === el)) return;" in gather
+
+
+def test_the_foot_is_the_sources_then_one_evidence_chip() -> None:
+    """UI_MODERNISATION decision 22 (L-ui-modernisation-298): the answer, one
+    foot (sources), everything else behind one Evidence toggle. Measured at
+    1440 on one fake Ask answer: 4 chips to 2, the row 70 to 36 px."""
+    assert 'const FOOT_SOURCES = new Set(["sources", "grounding"]);' in KIT
+    assert 'FOOT_SOURCES.has(spec.key) ? "sources" : "evidence"' in KIT
+    assert "ph:list-checks Evidence" in KIT
+    gather = _body(KIT, "function answerFootGather(scope) {")
+    assert "const chips = groups.map(" in gather
+    #: Several parts in one chip keep their own heads (and open or shut).
+    assert 'part.classList.toggle("answer-foot-many", many)' in gather
+    assert ".answer-foot-part.answer-foot-many > summary {\n  display: flex;" in CSS
+    toggle = _body(KIT, "function answerFootToggle(scope, key) {")
+    assert 'scope.dataset.footOpen === "evidence"' in toggle
 
 
 def test_a_pattern_answered_is_not_still_to_check() -> None:
@@ -142,8 +167,8 @@ def test_an_answers_actions_are_in_its_head_row() -> None:
     over the head's corner covered the byline and the first line at 390 with
     touch on. Chat and the popup agent put the row in the name row, in its
     flow, as Ask's column head does; a question's row stays under its bubble."""
-    chat = (ROOT / "frontend/js/chat-turn.js").read_text(encoding="utf-8")
-    reopened = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
+    chat = frontend_text("chat-turn.js")
+    reopened = (ROOT / "frontend/js/chat-list.js").read_text(encoding="utf-8")
     palette = (ROOT / "frontend/js/palette.js").read_text(encoding="utf-8")
     #: The failed turn's row, and the one list the live and reopened paths share.
     assert chat.count('(bubble.querySelector(":scope > .msg-role") || bubble).appendChild(') == 2
@@ -152,7 +177,7 @@ def test_an_answers_actions_are_in_its_head_row() -> None:
     assert shared.rstrip().endswith('return (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(row);')
     for text in (chat, reopened):
         assert "appendChild(\n    assistantMessageActions(" not in text and "appendChild(assistantMessageActions(" not in text
-    assert "      assistantMessageActions({\n        bubble: handles.bubble," in reopened
+    assert "  assistantMessageActions({\n    bubble: handles.bubble," in reopened
     assert "agentLabel.appendChild(\n    chatMessageActions([" in palette and "actionRow" not in palette
     head = CSS[CSS.index(".msg-role > .msg-actions {") :]
     head = head[: head.index("}")]

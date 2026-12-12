@@ -9,13 +9,12 @@ with INBOX 1557 to hold the scratchpad cap); this holds the guard.
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-STATUS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "status.js"
 
 
 def test_the_reminder_watch_is_wired_once():
-    text = STATUS.read_text(encoding="utf-8")
+    text = frontend_text("status.js")
     start = text.index("function startReminderWatch(")
     body = text[start : text.index("\n}\n", start)]
     guard = body.index("if (reminderWatchStarted) return;")

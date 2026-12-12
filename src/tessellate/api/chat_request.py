@@ -20,17 +20,20 @@ from datetime import date
 from fastapi import HTTPException
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import captioning, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, librarian, memory, presets, questions, skills, tools, vocative
-from tessellate.api import bounds
+from tessellate.ai import captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, librarian, memory, persona_scope, presets, questions, skills, study_say, tools, vocative
+from tessellate.api import bounds, chat_held
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
-from tessellate.core import activity, deps
-from tessellate.core.database import Category, Entry, like_escape, LIKE_ESCAPE, MediaUpload
+from tessellate.core import activity, deps, sealed_files
+from tessellate.core.database import MediaUpload
 from tessellate.repo import categories as categories_repo
+from tessellate.api.chat_meta import meta_event
+from tessellate.repo import chat_pool as chat_pool_repo
+from tessellate.repo import notes as notes_repo
+from tessellate.repo import uploads as uploads_repo
 from tessellate.search import query as search_query
 
 
@@ -70,14 +73,16 @@ def _linked_labels(answer: str) -> list[str]:
 class ChatTurn(BaseModel):
     question: str = Field(max_length=bounds.TURN_TEXT_MAX)
     answer: str = Field(max_length=bounds.TURN_TEXT_MAX)
-    #: The notes the answer named, by title, for a spoken follow-up such as
+    #: The notes the answer named, by title, for a spoken follow-on such as
     #: "delete the other one" (`reading.follow`, decision 57). Optional, and
     #: dropped from the dump when absent, so a turn without it is unchanged.
     objects: list[Annotated[str, Field(max_length=200)]] | None = Field(default=None, max_length=8)
     #: The label of an act's card this turn left waiting for Confirm, sent by
-    #: the page only while the card is still open, so "cancel" can drop it
+    #: the page only while the card is still showing, so "cancel" can drop it
     #: (`composer_cancel`, CHAT_PLAN X17).
     pending_act: str | None = Field(default=None, max_length=300)
+    #: The label of the act the page confirmed on this turn's card, so a goodbye can name what ran (CHAT_PLAN C2).
+    done_act: str | None = Field(default=None, max_length=300)
     #: The frame the answer was sent with, echoed back; absent from an older page.
     frame: TurnFrame | None = None
     #: The id the server parked that card under (`ai/consent_store.py`), sent with it so a typed
@@ -86,6 +91,8 @@ class ChatTurn(BaseModel):
     #: The id the server parked the answer's note offer under (Gather them, Track your lifts; `consent.py`),
     #: sent on the last turn while the offer stands, so a typed yes makes that note.
     offer_id: str | None = Field(default=None, max_length=40)
+    #: The chat's held directives after this turn ("pirate", "uk", "-uk"), echoed back (`ai/chat_directives.py`).
+    held: list[Annotated[str, Field(max_length=60)]] | None = Field(default=None, max_length=12)
 
     @model_validator(mode="after")
     def _objects_from_links(self):  # noqa: ANN202
@@ -138,6 +145,9 @@ class ChatRequest(BaseModel):
         #: is "I've", INBOX 1590: a phone keyboard types the curly one); the
         #: model and the saved turn still get what was typed (`raw_question`).
         scanned = bounds.squeeze_blanks(typed).replace("\u2019", "'") if isinstance(typed, str) else typed
+        if isinstance(scanned, str):
+            #: "make flashcards from my stats tag" reads as the sentence the study reader knows (L-chat-391).
+            scanned = study_say.restate(scanned)
         if isinstance(typed, str) and scanned != typed:
             data = {**data, "question": scanned, "raw_question": typed}
         return data
@@ -149,10 +159,17 @@ class ChatRequest(BaseModel):
     #: The browser's locale (`navigator.language`), so a bare "3/4" in a
     #: question reads in the asker's date order.
     locale: str | None = Field(default=None, max_length=35)
-    # Prior turns for follow-up context (Round 1); the server clips this.
+    # Prior turns for follow-on context (Round 1); the server clips this.
     history: list[ChatTurn] = Field(default_factory=list, max_length=bounds.HISTORY_MAX_TURNS)
+    #: Answer this one turn with this installed model, the regenerate-with menu (L165).
+    #: Not stored: the next turn goes back to the chosen model.
+    model: str | None = Field(default=None, max_length=bounds.LABEL_MAX)
+    #: Answer this one turn from the notebook alone, as if no model ran (L165).
+    composer_only: bool = False
     # Persona name; None → the active persona preference.
     persona: str | None = Field(default=None, max_length=bounds.LABEL_MAX)
+    #: Regenerate as <persona>: the person asked for it, so an edit ask is written in it too (`persona_scope`).
+    persona_asked: bool = False
     # Agent mode: may the model call tools to change things?
     # None → the saved "tools_enabled" preference (default on).
     use_tools: bool | None = None
@@ -175,6 +192,8 @@ class ChatRequest(BaseModel):
     # all, since it looks like it worked. Capped at 4, matching the
     # composer's own `attachedDocuments.length >= 4` limit.
     document_ids: list[int] = Field(default_factory=list, max_length=4)
+    #: The saved chat the page has open, so "rename this chat to X" names it (L-chat-346).
+    chat_id: int | None = None
     # Files from the Library, attached by hand. Asked for directly: "I want to
     # be able to attach not just existing notes to a chat for context, but also
     # already uploaded files, documents, and images." A PDF, a spreadsheet or a
@@ -278,7 +297,14 @@ class ChatRequest(BaseModel):
     # was already doing that, plus however many unrelated notes the
     # instruction text itself happened to match.
     attached_notes_only: bool = False
-    #: "questions": answer from the notes that still hold an open question
+    #: Trace's "Generate from path": `note_ids` are the route's notes in the
+    #: order it visits them, and this is the person's own reason for each link
+    #: between two of them ("" where the link has none), so there is one fewer
+    #: than there are notes. Its presence, not the instruction's wording, is
+    #: what asks the no-model answer for a walk along the path
+    #: (`ai/composer_walk.py`); a model is given the same order in its prompt.
+    path_steps: list[str] | None = Field(default=None, max_length=200)
+    #: "questions": answer from the notes that still hold an unanswered question
     #: (WORLD_CLASS_PLAN I3, row 7: "what am I still undecided about?"), and
     #: only from them. Resolved into `note_ids` and `attached_notes_only` by
     #: `_apply_scope` before anything reads either.
@@ -304,6 +330,9 @@ class ChatRequest(BaseModel):
     #: Ask box's "From your notes" under an AI answer): read-only, so it is
     #: not saved as a second turn in Ask history, and always the composed one.
     peek: bool = False
+    #: One id per send (E70, L682): a repeated POST with the same id gets the first turn's
+    #: result back instead of a second run (`ai/turn_once.py`). A "Try again" is a new send, so a new id.
+    turn_id: str | None = Field(default=None, min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     #: "Try again" on the same question (CHAT_PLAN decision 34): the how-many-
     #: th retry, so an answer composed from the notes is worded anew rather
     #: than repeated word for word. 0 for a first ask.
@@ -333,7 +362,7 @@ def _check_refs(session: Session, body: ChatRequest) -> None:
     if body.mode and body.mode not in presets.MODES:
         wrong.append(("mode", f"That mode is not one of {', '.join(presets.MODES)}."))
     if body.note_ids:
-        have = set(session.scalars(select(Entry.id).where(Entry.id.in_(body.note_ids))))
+        have = chat_pool_repo.existing_ids(session, body.note_ids)
         if not have.issuperset(body.note_ids):
             wrong.append(("note_ids", "One of the attached notes does not exist."))
     if wrong:
@@ -343,7 +372,7 @@ def _check_refs(session: Session, body: ChatRequest) -> None:
 def _apply_scope(session: Session, body: ChatRequest) -> None:
     """Turn a scope into the closed set of notes it means.
 
-    With no open question anywhere the turn falls back to ordinary
+    With no unanswered question anywhere the turn falls back to ordinary
     retrieval: an Ask over an empty set would answer from nothing, and the
     Ask box says beforehand that there are none (`askScopeQuestions`).
     """
@@ -360,14 +389,7 @@ OPEN_CATEGORY_NOTES = 24
 
 
 def _category_note_ids(session: Session, name: str) -> list[int]:
-    rows = session.execute(
-        select(Entry.id)
-        .join(Category, Entry.category_id == Category.id)
-        .where(Entry.is_deleted == False, Entry.is_private == False, func.lower(Category.name) == name.lower())  # noqa: E712
-        .order_by(Entry.created_at.desc())
-        .limit(OPEN_CATEGORY_NOTES)
-    ).scalars()
-    return list(rows)
+    return chat_pool_repo.category_note_ids(session, name, OPEN_CATEGORY_NOTES)
 
 
 def _first_more_is_this(body: ChatRequest) -> None:
@@ -407,6 +429,11 @@ def _named_note(session: Session, body: ChatRequest) -> bool:
     reads. Only one note with that title counts; two are left to the search."""
     q = " ".join((body.question or "").split()).rstrip("?.! ")
     if not _TITLED_ASK.match(q):
+        return False
+    #: "which is longer, my gym routine or my meal prep note" names two notes: binding the last alone drops the first (L-chat-337).
+    from tessellate.ai import composer
+
+    if composer.compare_sides(q):
         return False
     for which, pattern in enumerate(_NOTE_NAMED):
         for found in pattern.finditer(q):
@@ -457,10 +484,7 @@ def _titled_note(session: Session, body: ChatRequest, name: str) -> bool:
     """Bind the one note titled `name`."""
     if not name or name.lower() in _NOT_A_NAME:
         return False
-    rows = session.execute(
-        select(Entry).where(Entry.is_deleted == False, Entry.is_private == False, Entry.content.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE))  # noqa: E712
-        .order_by(Entry.created_at.desc()).limit(80)
-    ).scalars()
+    rows = chat_pool_repo.containing_text(session, name, 80)
     titled = [e for e in rows if composer_frame.note_title(e.content or "").strip().lower() == name.lower()]
     if len(titled) != 1:
         return False
@@ -489,19 +513,15 @@ def _apply_open(session: Session, body: ChatRequest) -> None:
     if body.note_ids or body.document_ids or body.scope:
         _attached_only(body)
         return
+    body.question = composer_ask.recap_as_recall(body.question or "")
     if _named_note(session, body):
         return
     _first_more_is_this(body)
     if composer_digest_sentences.about_this(body.question):
         if _apply_open_this(session, body):
             return
-    elif body.open_note_id and composer_open.kind(body.question):
-        #: "What's left to do?" with a note open is about that note (the
-        #: 22-10 bug doc: Ask gave one reply for every note), unless the
-        #: question names something the note does not hold.
-        opened = _attached_notes(session, [body.open_note_id])
-        if opened and composer_open.reads_note(body.question, {"content": opened[0].content}):
-            body.note_ids = [body.open_note_id]
+    elif body.open_note_id and (composer_open.kind(body.question) or composer_open.subjectless(body.question)):
+        _apply_open_note_ask(session, body)
     else:
         names = categories_repo.names(session)
         named = composer_digest_sentences.named_category(body.question, names)
@@ -509,6 +529,23 @@ def _apply_open(session: Session, body: ChatRequest) -> None:
             body.note_ids = _category_note_ids(session, named)
     if body.note_ids:
         body.attached_notes_only = True
+
+
+def _apply_open_note_ask(session: Session, body: ChatRequest) -> None:
+    """"What's left to do?" with a note open is about that note (the 22-10 bug
+    doc: Ask gave one reply for every note), unless the question names
+    something the note does not hold. A question with no subject at all ("what
+    should I know") is read as "summarise this" on the first turn (L228)."""
+    opened = _attached_notes(session, [body.open_note_id])
+    if not opened:
+        return
+    if composer_open.kind(body.question):
+        if composer_open.reads_note(body.question, {"content": opened[0].content}):
+            body.note_ids = [body.open_note_id]
+    else:
+        body.note_ids = [body.open_note_id]
+        if not body.history:
+            body.question, body.raw_question = "summarise this", None
 
 
 def _apply_open_this(session: Session, body: ChatRequest) -> bool:
@@ -548,7 +585,7 @@ def _resolve_mode(requested: str | None) -> str:
     )
 
 
-def _resolve_persona(name: str | None, session: Session | None = None) -> str | None:
+def _resolve_persona(name: str | None, session: Session | None = None, question: str | None = None) -> str | None:
     """Persona name → its system prompt (shared with greetings and titles).
 
     With a session, the user's standing preferences ride along, see
@@ -558,8 +595,11 @@ def _resolve_persona(name: str | None, session: Session | None = None) -> str | 
     optionally because the two callers that build a *greeting* or a chat
     *title* genuinely do not want them: neither is answering the user, and a
     title prefixed with someone's writing-style rules is nonsense.
+
+    With the turn's `question`, an edit or rewrite ask takes no persona unless it names one (`persona_scope`).
     """
-    prompt = librarian.resolve_persona_prompt(name, deps.get_config())
+    cfg = deps.get_config()
+    prompt = librarian.resolve_persona_prompt(name, cfg) if question is None else persona_scope.for_request(question, name, cfg)[0]
     if session is None:
         return prompt
     return memory.persona_with_memory(session, prompt)
@@ -594,12 +634,12 @@ def _resolve_chat_images(session: Session, media_ids: list[int]) -> list[tuple[M
     media_dir = deps.get_config().data_dir / "media"
     images = []
     for media_id in media_ids:
-        upload = session.get(MediaUpload, media_id)
+        upload = uploads_repo.get(session, media_id)
         if upload is None:
             continue
         try:
-            data = (media_dir / upload.filename).read_bytes()
-        except OSError:
+            data = sealed_files.read(media_dir / upload.filename)
+        except (OSError, sealed_files.SealedError):
             continue
         if len(data) > MAX_CHAT_IMAGE_BYTES:
             continue
@@ -622,6 +662,16 @@ def _chat_model_sees_images(model_manager, ollama) -> bool:
     if not callable(supports):
         return False
     return supports(model_manager.chat_model(), "vision") is True
+
+
+def _caption_of(upload, media_dir) -> str | None:  # noqa: ANN001
+    """A picture's caption, read from a plain copy when it is sealed; none
+    when its space is locked or the file is damaged."""
+    try:
+        with sealed_files.readable(media_dir / upload.filename) as plain:
+            return captioning.caption_and_store(upload.id, plain)
+    except sealed_files.SealedError:
+        return None
 
 
 def _image_caption_context(
@@ -650,9 +700,7 @@ def _image_caption_context(
     media_dir = deps.get_config().data_dir / "media"
     lines = []
     for upload, _uri in images:
-        caption = upload.caption or captioning.caption_and_store(
-            upload.id, media_dir / upload.filename
-        )
+        caption = upload.caption or _caption_of(upload, media_dir)
         if caption:
             lines.append(f"- {caption}")
     if not lines:
@@ -697,6 +745,8 @@ def _resolve_skill(body: ChatRequest) -> dict | None:
     found = skills.find(deps.get_config(), body.skill, set(tools.TOOLS))
     if found is None:
         raise HTTPException(status_code=404, detail=f"No skill called “{body.skill}”.")
+    if skills.web_refusal(found, bool(deps.get_config().get_preference("web_search_enabled", False))):
+        raise HTTPException(status_code=409, detail="Research needs web search: turn it on in Settings, Web search.")
     missing = skills.missing_inputs(found, body.skill_inputs or {})
     if missing:
         raise HTTPException(
@@ -711,7 +761,7 @@ def _resolve_skill(body: ChatRequest) -> dict | None:
     }
 
 
-class ChatResponse(BaseModel):
+class ChatResponse(chat_held.HeldReply):
     ai_response: str
     # A thinking model's reasoning, when it produced any.
     ai_thinking: str | None = None
@@ -785,12 +835,12 @@ class _StreamRequest:
     #: The whole of a question longer than `composer_intent.PLAN_CHARS`, which only the
     #: model and the saved turn read; `question` is what the app plans over.
     full_question: str | None = None
-    #: Why the web search could not run this turn ("" when it ran): the
-    #: reply then names the service and links its setting (`composer_web`).
+    #: Why the web search could not run this turn ("" when it ran): the reply names the service and links its setting (`composer_web`).
     web_down: str = ""
-    #: The screen-aware next step ("Shall we carry on with ..."), sent as its
-    #: own `tip` event so it is never part of the answer's saved, copied or
-    #: spoken text (audit 1028 E52).
+    #: The bare answer the brevity words asked for ("count", "line", "plain"), read off before the question reaches here.
+    bare: str = ""
+    #: The screen-aware next step ("Shall we carry on with ..."), sent as its own `tip` event so it is never
+    #: part of the answer's saved, copied or spoken text (audit 1028 E52).
     tip: str = ""
     #: A bare yes took up an offer ("Shall I remind you ...?"): the offer was the proposal and the
     #: yes is the consent, so its act runs with no second card (`_follow_up`).
@@ -843,6 +893,8 @@ class _Turn:
     marks: dict = field(default_factory=dict)
     answer_text: str = ""
     in_prose: bool = False
+    #: L-chat-350: why a web step failed this turn, "" when none did.
+    web_failed: str = ""
     #: Every note a tool read during the turn is a grounding candidate, not
     #: only the retrieval set: an agent answer that named three notes cited
     #: one before this. `touched` on each tool event names them.
@@ -867,22 +919,22 @@ def _meta_event(req: _StreamRequest, prepared: dict, t: _Turn) -> dict:
         answered_by = "needle (tools only)"
     else:
         answered_by = req.model_manager.served_chat_model(req.ollama) if t.will_answer else None
-    return {
-        "type": "meta",
-        "raw_results": [] if prepared.get("tool_read") else [r.model_dump(mode="json") for r in prepared["raw_results"]],
-        "picture_alts": prepared.get("picture_alts") or {},
-        "picture_sizes": prepared.get("picture_sizes") or {},
-        "search_mode": prepared["search_mode"],
-        "connected_ids": prepared["connected_ids"],
-        "match_info": prepared["match_info"],
-        "when_phrase": prepared["when_phrase"],
-        "as_of": prepared.get("as_of"),
-        "as_of_revisions": prepared.get("as_of_revisions") or {},
-        "answered_by": answered_by,
-        "ollama_running": t.ollama_running,
+    return meta_event(
+        raw_results=[] if prepared.get("tool_read") or prepared.get("quiz_turn") else [r.model_dump(mode="json") for r in prepared["raw_results"]],
+        picture_alts=prepared.get("picture_alts") or {},
+        picture_sizes=prepared.get("picture_sizes") or {},
+        search_mode=prepared["search_mode"],
+        connected_ids=prepared["connected_ids"],
+        match_info=prepared["match_info"],
+        when_phrase=prepared["when_phrase"],
+        as_of=prepared.get("as_of"),
+        as_of_revisions=prepared.get("as_of_revisions") or {},
+        as_of_written=prepared.get("as_of_written") or {},
+        answered_by=answered_by,
+        ollama_running=bool(t.ollama_running),
         #: The Ask box labels the answer "Composed from your notes, no AI".
-        "composed": t.composing,
-    }
+        composed=bool(t.composing),
+    )
 
 
 # --- compressing a long conversation (§35I) -----------------------------------
@@ -934,3 +986,42 @@ class ToolExecuteBody(BaseModel):
     #: Posted as name "batch" it used to answer 404, so such a change had an
     #: Undo button that could never undo.
     steps: list[dict] = Field(default_factory=list, max_length=bounds.BATCH_STEPS_MAX)
+    #: The server's tag on an Undo or redo it handed out (`consent_store.sign_call`): sent back
+    #: unchanged, and a call whose name, arguments or steps no longer match it is refused (L566).
+    sig: str | None = Field(default=None, max_length=80)
+    #: The hunks of a suggested edit the person skipped (L-world-class-181), as
+    #: the card numbered them (`core/linediff`). Only with a `consent_id`, and
+    #: only for the tools in `routes_chat.SUGGESTED_EDITS`.
+    skip_hunks: list[int] = Field(default_factory=list, max_length=500)
+
+
+#: The tools whose Confirm card draws the edit as a suggestion, and the
+#: argument that names what they edit (L-world-class-181).
+SUGGESTED_EDITS = {"edit_document": "document_id", "edit_note": "note_id"}
+
+
+def _with_hunks_skipped(session: Session, body: ToolExecuteBody) -> dict:
+    """The card's arguments with the skipped hunks left as the text was, read
+    before the card is spent, so a press that cannot be narrowed spends nothing."""
+    from tessellate.core import linediff
+    from tessellate.repo import documents as documents_repo
+
+    if not body.skip_hunks:
+        return body.arguments
+    key = SUGGESTED_EDITS.get(body.name)
+    content = body.arguments.get("content")
+    if not body.consent_id or key is None or not isinstance(content, str):
+        raise HTTPException(status_code=400, detail="Only a suggested edit on its card can skip changes.")
+    try:
+        target_id = int(body.arguments.get(key) or 0)
+        target = documents_repo.find(session, target_id) if body.name == "edit_document" else notes_repo.find(session, target_id)
+    except (TypeError, ValueError):
+        target = None
+    if target is None:
+        raise HTTPException(status_code=404, detail="That edit is for something that is no longer there.")
+    narrowed, count = linediff.apply(target.content, content, set(body.skip_hunks))
+    if any(index < 0 or index >= count for index in body.skip_hunks):
+        raise HTTPException(status_code=400, detail="That edit has fewer changes than the press skipped.")
+    if len(set(body.skip_hunks)) == count:
+        raise HTTPException(status_code=400, detail="Every change was skipped, so there is nothing to save: decline it instead.")
+    return {**body.arguments, "content": narrowed}

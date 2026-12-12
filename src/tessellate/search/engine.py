@@ -44,6 +44,7 @@ import json
 import logging
 import math
 import re
+import sys
 import threading
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -55,11 +56,15 @@ from tessellate.ai import variants
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, Attachment, EmbeddingRecord, Entry, EntryLink, Reminder, like_escape
 from tessellate.entry.highlights import has_highlight
+from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks
+from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
+from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search import query as query_understanding
-from tessellate.search import search_manager
+from tessellate.search import related_pass, search_manager, title_rank
+from tessellate.repo import memberships
 from tessellate.search.snippet import clip_words, window_words
 
 if TYPE_CHECKING:
@@ -129,8 +134,8 @@ class Hit:
             "kind": self.kind,
             "id": self.ref_id,
             "source": self.source,
-            "title": self.title,
-            "snippet": self.snippet,
+            "title": strip_bidi(self.title),
+            "snippet": strip_bidi(self.snippet),
             "scores": {name: round(value, 4) for name, value in self.scores.items()},
             "score": round(self.score, 4),
             "explain": self.explain,
@@ -305,7 +310,10 @@ def _load_all_vectors(session: Session, backend_id: str) -> _Matrix:
     vectors: list[np.ndarray] = []
     widths: dict[int, int] = {}
     for entry_id, blob in records:
-        vector = _unit(np.frombuffer(blob, dtype="float32"))
+        raw = _readable(entry_id, blob)
+        if raw is None:
+            continue
+        vector = _unit(raw)
         widths[vector.shape[0]] = widths.get(vector.shape[0], 0) + 1
         ids.append(int(entry_id))
         vectors.append(vector)
@@ -337,6 +345,31 @@ def _load_all_vectors(session: Session, backend_id: str) -> _Matrix:
         fingerprint=fingerprint,
         off_width=off_width,
     )
+
+
+#: Entries whose malformed vector has been logged, so a matrix rebuilt on
+#: every request does not repeat the line.
+_malformed_logged: set[int] = set()
+
+
+def _readable(entry_id: int, blob: bytes | None) -> np.ndarray | None:
+    """The row's vector, or None (logged once per entry) for a malformed blob.
+
+    One bad row raised in `np.frombuffer` and took every search, tidy and the
+    janitor down with it (owner's log, 2026-11-30). Skipped here, it counts as
+    missing to the backfill, which embeds the note again.
+    """
+    from tessellate.ai.embeddings import vector_from_blob
+
+    vector = vector_from_blob(blob)
+    if vector is None and int(entry_id) not in _malformed_logged:
+        _malformed_logged.add(int(entry_id))
+        logger.warning(
+            "skipping a malformed vector (%d bytes) for entry %d; the backfill embeds it again",
+            len(blob or b""),
+            int(entry_id),
+        )
+    return vector
 
 
 def _unit(vector: np.ndarray) -> np.ndarray:
@@ -431,7 +464,6 @@ def rows_for(matrix: _Matrix, ids: list[int]) -> tuple[list[int], np.ndarray] | 
 
 def _reconcile(session: Session, matrix: _Matrix, backend_id: str, fingerprint: tuple) -> bool:
     """Apply the writes the hook missed. False means "rebuild instead"."""
-    import numpy as np
 
     table = _row_ids(session)
     seen = dict(matrix.seen)
@@ -466,7 +498,12 @@ def _reconcile(session: Session, matrix: _Matrix, backend_id: str, fingerprint: 
                 _forget_from(matrix, entry_id)
                 matrix.off_width.discard(entry_id)
                 continue
-            _put(matrix, entry_id, _unit(np.frombuffer(blob, dtype="float32")))
+            raw = _readable(entry_id, blob)
+            if raw is None:
+                _forget_from(matrix, entry_id)
+                matrix.off_width.discard(entry_id)
+                continue
+            _put(matrix, entry_id, _unit(raw))
         if len(fetched) == len(changed):
             matrix.fingerprint = fingerprint
     live = len(matrix.ids) - matrix.dead
@@ -515,6 +552,7 @@ def _backend_id() -> str | None:
         embeddings = deps.get_embeddings()
         return embeddings.backend_id() if embeddings.is_ready() else None
     except Exception:  # noqa: BLE001  # a bare-session script with no app state
+        logger.debug("_backend_id: a bare-session script with no app state", exc_info=True)
         return None
 
 
@@ -559,7 +597,6 @@ def _remember(record: EmbeddingRecord) -> None:
     matrix = _matrix
     if matrix is None:
         return
-    import numpy as np
 
     entry_id = int(record.entry_id)
     with _matrix_lock:
@@ -571,7 +608,11 @@ def _remember(record: EmbeddingRecord) -> None:
         if matrix.backend and record.model_version != matrix.backend:
             _forget_from(matrix, entry_id)
             return
-        _put(matrix, entry_id, _unit(np.frombuffer(record.embedding, dtype="float32")))
+        raw = _readable(entry_id, record.embedding)
+        if raw is None:
+            _forget_from(matrix, entry_id)
+            return
+        _put(matrix, entry_id, _unit(raw))
 
 
 def _put(matrix: _Matrix, entry_id: int, vector: np.ndarray) -> None:
@@ -1004,34 +1045,6 @@ def _normalised_bm25(raw: float, best: float) -> float:
     return max(0.0, min(1.0, raw / best))
 
 
-def _explain_words(weight: float, row: dict, terms: list[str]) -> tuple[float, str]:
-    """Where the words matched: the title, a tag, or the body."""
-    title = (row.get("title") or "").lower()
-    body = " ".join((row.get("body") or "").split()).lower()
-    # A note's "title" is its own first line, so on a one-line note the title
-    # and the body are the same words and "matched the title" would be a
-    # distinction the person cannot see. Only say it when there is a title to
-    # match that the body does not repeat.
-    if title and body != title and any(term in title for term in terms):
-        return weight + 0.01, "matched the title"
-    tags = (row.get("tags") or "").lower()
-    if tags and any(term in tags for term in terms):
-        return weight, "matched a tag"
-    return weight, _where_in_body(row.get("body") or "", terms)
-
-
-def _where_in_body(body: str, terms: list[str]) -> str:
-    """Which part of a longer note carried the words (audit 1031 N19): a
-    title-less note's opening line is what the list shows as its name, so a
-    hit there says so; a one-line note has no "where" to say."""
-    lines = [line.lower() for line in body.splitlines() if line.strip()]
-    if len(lines) < 2 or not terms:
-        return "matched your words"
-    if any(term in lines[0] for term in terms):
-        return "matched the first line"
-    return "matched the text" if any(term in " ".join(lines[1:]) for term in terms) else "matched your words"
-
-
 def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | None) -> list[str]:
     """Why this hit is here, in the words the Notes list renders.
 
@@ -1040,7 +1053,7 @@ def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | N
     """
     said: list[tuple[float, str]] = []
     if scores["bm25"] > 0:
-        said.append(_explain_words(scores["bm25"] * WEIGHTS["bm25"], row, terms))
+        said.append((scores["bm25"] * WEIGHTS["bm25"], row["related"]) if row.get("related") else _explain_words(scores["bm25"] * WEIGHTS["bm25"], row, terms))
     #: Any two vectors have a cosine above zero, so a keyword hit would always
     #: claim "similar meaning". With words already matched it takes a close vector.
     if scores["cosine"] >= (EXPLAIN_MEANING_MIN if scores["bm25"] > 0 else 1e-9):
@@ -1105,7 +1118,7 @@ def _has_attachment_ids(session: Session, entry_ids: list[int]) -> set[int]:
 
 
 #: What each `has:` word is answered from (the decision the retrieval brief
-#: left open: "decide each one's source ... and answer them over the
+#: asked for: "decide each one's source ... and answer them over the
 #: candidates, never with a join on every save"). `file` and `image` read the
 #: attachment table, `link` a connection either way round, `reminder` a
 #: reminder pointing at the note, and `highlight` the text itself (the marks
@@ -1229,18 +1242,21 @@ def _by_category(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     wanted = {name.casefold() for name in _in_scope(session, asked)[1]}
     if not wanted:
         return rows
-    from tessellate.core.database import Category, Entry
 
     ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
-    filed = {}
-    if ids:
-        filed = {
-            entry_id: str(name).casefold()
-            for entry_id, name in session.execute(
-                select(Entry.id, Category.name).join(Category, Category.id == Entry.category_id).where(Entry.id.in_(ids))
-            )
-        }
-    return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS and filed.get(row["ref_id"]) in wanted]
+    filed = memberships.folded_names(session, ids)
+    return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS and filed.get(row["ref_id"], set()) & wanted]
+
+
+def _by_group(session: Session, rows: list, asked) -> list:  # noqa: ANN001
+    """Only the notes in every group `group:` named (L-world-class-693)."""
+    wanted = {name.casefold() for name in asked.groups}
+    if not wanted:
+        return rows
+    ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
+    held = memberships.groups_bulk(session, ids)
+    return [row for row in rows if row["kind"] in search_index.ENTRY_KINDS
+            and wanted <= {n.casefold() for n in held.get(row["ref_id"], [])}]
 
 
 _COUNTED = {
@@ -1265,18 +1281,10 @@ def _without_categories(session: Session, rows: list, asked) -> list:  # noqa: A
     ruled_out = {name.casefold() for name in asked.without_categories}
     if not ruled_out:
         return rows
-    from tessellate.core.database import Category, Entry
 
     ids = [row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS]
-    filed = {}
-    if ids:
-        filed = {
-            entry_id: str(name).casefold()
-            for entry_id, name in session.execute(
-                select(Entry.id, Category.name).join(Category, Category.id == Entry.category_id).where(Entry.id.in_(ids))
-            )
-        }
-    return [row for row in rows if filed.get(row["ref_id"]) not in ruled_out]
+    filed = memberships.folded_names(session, ids)
+    return [row for row in rows if not filed.get(row["ref_id"], set()) & ruled_out]
 
 
 def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, wanted_kinds: list, space, hybrid: bool, limit: int, depth: int, strict: bool = False) -> tuple:  # noqa: ANN001
@@ -1302,15 +1310,7 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
         #: Every word as a prefix and nothing looser: no "any of them", no typo fix, no meaning.
         return _keyword_pass(session, terms, asked, wanted_kinds, space, depth, ("prefix",)), terms
     rows = _keyword_pass(session, terms, asked, wanted_kinds, space, depth)
-    if not rows and terms:
-        # **A typo is still a question** (ARCH-07). The vocabulary fix the
-        # older path had (`search_manager._corrected_terms`: a word the
-        # notes never use, replaced by the closest one they do) was never
-        # reached from here, so "gardn" found nothing in the finder.
-        fixed = search_manager._corrected_terms(session, terms)
-        if fixed != terms:
-            rows = _keyword_pass(session, fixed, asked, wanted_kinds, space, depth)
-            terms = fixed
+    rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid, sys.modules[__name__])
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
     return rows, terms
@@ -1352,7 +1352,7 @@ def _filter_rows(session: Session, rows: list, asked) -> list:  # noqa: ANN001
     rows = _by_flags_and_title(rows, asked, wanted_is)
     if wanted_has:
         rows = _having(session, rows, wanted_has)
-    rows = _without_categories(session, _by_tag_count(_by_category(session, rows, asked), asked), asked)
+    rows = _without_categories(session, _by_tag_count(_by_group(session, _by_category(session, rows, asked), asked), asked), asked)
     return _without(_by_tags(rows, asked), asked)
 
 
@@ -1370,6 +1370,20 @@ def _without(rows: list, asked) -> list:  # noqa: ANN001
     out = getattr(asked, "without", None) or {}
     tests = [(_RULE_OUT[key], value.lower()) for key, values in out.items() if key in _RULE_OUT for value in values]
     return [row for row in rows if not any(test(row, value) for test, value in tests)] if tests else rows
+
+
+def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
+    """The row's quoted line; never the title again (L-general-179): a board whose words matched
+    only through a card, or a file read by its caption, quoted its own heading and nothing of why."""
+    snippet = _snippet(row["body"], terms)
+    title = " ".join((row.get("title") or "").lstrip("# ").split()).lower()
+    if snippet and " ".join(snippet.lstrip("# ").split()).lower() != title:
+        return snippet
+    for line in strip_properties(row["body"] or "").splitlines():  # not the properties block: data, never what a result quotes
+        flat = " ".join(line.lstrip("# ").split())
+        if flat and flat.lower() != title:
+            return _snippet(flat, terms)
+    return snippet
 
 
 def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict, terms: list) -> Hit | None:  # noqa: ANN001
@@ -1396,7 +1410,7 @@ def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict
         ref_id=row["ref_id"],
         source=row["source"],
         title=row["title"] or _snippet(row["body"], terms, 60),
-        snippet=_snippet(row["body"], terms),
+        snippet=_own_snippet(row, terms),
         scores=scores,
         score=blended,
         explain=_explain(scores, row, terms, hop),
@@ -1409,6 +1423,7 @@ def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict
 def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, context: dict, hybrid: bool) -> list[Hit]:
     best_raw = min(row["score"] for row in rows)  # bm25: more negative is better
     filters_only = best_raw == 0 and not any(row.get("by_meaning") for row in rows)
+    rows, levels = title_rank.lift_rows(rows, best_raw, subject or q)
     cosines: dict[int, float] = _cosine_scores(session, subject or q, rows) if hybrid else {}
     # Settings' "last search" line reads one record for both search paths.
     search_manager.note_search_mode("hybrid" if cosines else "keyword")
@@ -1418,9 +1433,8 @@ def _rank_rows(session: Session, rows: list, subject: str, q: str, terms: list, 
         note_ids = {row["ref_id"] for row in rows if row["kind"] in search_index.ENTRY_KINDS}
         if note_ids:
             hops = _hops_from(session, int(open_entry), note_ids)
-    hits = [hit for hit in (_hit_for(row, best_raw, filters_only, cosines, hops, terms) for row in rows) if hit is not None]
-    hits.sort(key=lambda hit: (-hit.score, hit.kind, -hit.ref_id))
-    return hits
+    made = [(_hit_for(row, best_raw, filters_only, cosines, hops, terms), level) for row, level in zip(rows, levels, strict=True)]
+    return title_rank.listed([(hit, level) for hit, level in made if hit is not None])
 
 
 #: One term of the Notes list's filter box, read as written: a `-`, then a "quoted phrase" or a word.
@@ -1514,7 +1528,7 @@ def search(
     # be the search box answering a question nobody put. The Notes list is
     # already showing every note when the box is empty; a search that also
     # returns every note is not an answer, it is noise with a scrollbar.
-    if not (terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.tag_count is not None or asked.has_range):
+    if not (terms or asked.phrases or any(asked.filters.values()) or asked.categories or asked.without_categories or asked.groups or asked.tag_count is not None or asked.has_range):
         return []
     rows, terms = _candidate_rows(session, q, subject, terms, asked, wanted_kinds, space, hybrid, limit, depth)
     rows = _filter_rows(session, rows, asked) if rows else rows
@@ -1662,6 +1676,7 @@ def _cosine_scores(session: Session, subject: str, rows: list[dict]) -> dict[int
 
         vector = deps.get_embeddings().embed_text(subject)
     except Exception:  # noqa: BLE001  # an embedding failure must not fail a search
+        logger.debug("_cosine_scores: an embedding failure must not fail a search", exc_info=True)
         return {}
     if vector is None:
         return {}
@@ -1808,3 +1823,6 @@ def stats(session: Session) -> dict:
         #: Beside `index` so a drift is readable: rows now against rows then.
         "last_rebuild": search_index.last_rebuild(),
     }
+
+
+matrix_hooks.register(sys.modules[__name__])

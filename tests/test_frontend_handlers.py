@@ -24,19 +24,16 @@ from __future__ import annotations
 import re
 from collections import Counter
 from pathlib import Path
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 APP = Path(__file__).resolve().parents[1] / "frontend" / "js" / "app.js"
 WHITEBOARD = Path(__file__).resolve().parents[1] / "frontend" / "js" / "whiteboard.js"
 GRAPH = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph.js"
 GRAPH_CANVAS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas.js"
-EDITOR = Path(__file__).resolve().parents[1] / "frontend" / "js" / "editor.js"
 DOCUMENTS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents.js"
 LIBRARY = Path(__file__).resolve().parents[1] / "frontend" / "js" / "library.js"
-DASHBOARD = Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js"
 SETTINGS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings.js"
-TIMELINE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "timeline.js"
-PALETTE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "palette.js"
+PALETTE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "palette-boot.js"
 AVATARS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js"
 ATLAS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "atlas.js"
 DOCUMENTS_CODE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-code.js"
@@ -105,23 +102,23 @@ def _source() -> str:
     combined = (
         app_js_text()
         + "\n"
-        + WHITEBOARD.read_text(encoding="utf-8")
+        + frontend_text("whiteboard.js")
         + "\n"
         + GRAPH.read_text(encoding="utf-8")
         + "\n"
         + GRAPH_CANVAS.read_text(encoding="utf-8")
         + "\n"
-        + EDITOR.read_text(encoding="utf-8")
+        + frontend_text("editor.js")
         + "\n"
         + DOCUMENTS.read_text(encoding="utf-8")
         + "\n"
         + LIBRARY.read_text(encoding="utf-8")
         + "\n"
-        + DASHBOARD.read_text(encoding="utf-8")
+        + frontend_text("dashboard.js")
         + "\n"
         + SETTINGS.read_text(encoding="utf-8")
         + "\n"
-        + TIMELINE.read_text(encoding="utf-8")
+        + frontend_text("timeline.js")
         + "\n"
         + PALETTE.read_text(encoding="utf-8")
         + "\n"
@@ -133,7 +130,7 @@ def _source() -> str:
         + "\n"
         + DOCUMENTS_PROSE.read_text(encoding="utf-8")
         + "\n"
-        + WHITEBOARD_MAP.read_text(encoding="utf-8")
+        + frontend_text("whiteboard-map.js")
         + "\n"
         #: The board's command table and its sidebar (2026-10-05), in the
         #: Library bundle after whiteboard.js.
@@ -240,7 +237,7 @@ def test_the_reminder_poll_waits_for_the_unlock():
     assert "authToken()" in body.split("apiJson")[0], (
         "checkDueReminders asks for /reminders before checking there is a token"
     )
-    assert source.count('$("app-quit").addEventListener("click", quitApp)') == 1
+    assert source.count('wire("app-quit").addEventListener("click", quitApp)') == 1
     assert source.count('$("quit-btn")?.addEventListener("click", quitApp)') == 1
 
 

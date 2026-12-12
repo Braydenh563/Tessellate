@@ -7,7 +7,7 @@ my computer" and "do a really deep security and bug scan". The route guard
 itself is `api/this_computer.py`; tests/test_this_computer_only.py lists the
 routes. These are the cases a route list cannot see: a preference that
 points the computer somewhere, a page that thought it was the desktop app,
-a notebook with no password while the network port is still open.
+a notebook with no password while the network port is listening.
 """
 
 from __future__ import annotations
@@ -70,9 +70,11 @@ def test_health_says_the_desktop_only_to_this_computer(app, monkeypatch):
     assert mine["desktop"] is True and mine["this_computer"] is True
     assert theirs["desktop"] is False and theirs["this_computer"] is False
     assert theirs["os_notify"] is False
+    #: The build stamp names the exact code: this computer only (L-general-6).
+    assert "source_commit" in mine and "source_commit" not in theirs and "data_dir_writable" not in theirs
 
 
-# --- no password, network still open -----------------------------------------
+# --- no password, network listening ------------------------------------------
 
 
 def test_a_notebook_with_no_password_answers_no_other_device(app):
@@ -178,7 +180,9 @@ def test_the_phone_cannot_write_a_file_into_the_exports_folder(phone, here):
         ("update_check_enabled", False, True, False),
         ("web_search_enabled", False, True, False),
         ("local_only_ai", True, False, True),
-        ("session_idle_ttl_minutes", 60, 100000, 5),
+        ("session_idle_ttl_minutes", 60, 10000, 5),  # under the week cap (L-general-122)
+        ("autonomous_tasks_enabled", False, True, False),  # L-general-449
+        ("tools_enabled", False, True, False),  # L-general-449
     ],
 )
 def test_host_preferences_only_tighten_from_another_device(phone, here, key, start, looser, tighter):
@@ -190,6 +194,19 @@ def test_host_preferences_only_tighten_from_another_device(phone, here, key, sta
     if tighter is not None:
         assert phone.put("/preferences", json={key: tighter}).status_code == 200
     assert here.put("/preferences", json={key: looser}).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "key, tight",
+    [("session_idle_ttl_minutes", 5), ("private_space_idle_minutes", 1), ("backup_copy_dir", "/tmp"),
+     ("export_save_dir", "/tmp")],
+)
+def test_an_unset_from_another_device_is_a_write_of_the_default(phone, here, key, tight):
+    """L-general-449: clearing a this-computer setting loosened it from a phone."""
+    assert here.put("/preferences", json={key: tight}).status_code == 200
+    assert phone.put("/preferences", json={"unset": [key]}).status_code == 403
+    assert here.get("/preferences").json()[key] == tight
+    assert here.put("/preferences", json={"unset": [key]}).status_code == 200
 
 
 def test_the_phone_keeps_every_ordinary_preference(phone):

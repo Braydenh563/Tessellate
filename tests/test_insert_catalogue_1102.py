@@ -9,13 +9,17 @@ browser number; these pin the source that makes it so.
 from __future__ import annotations
 
 import re
+
+from tests._app_js import documents_text
 from pathlib import Path
+from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-DOCS = (JS / "documents.js").read_text(encoding="utf-8")
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
+INDEX = index_html_text()
+DOCS = documents_text()
+EDITOR = frontend_text("editor.js")
 ROWS = EDITOR[EDITOR.index("function editorBlockRows") : EDITOR.index("function editorBackOverTrail")]
 BAR = INDEX[INDEX.index('id="doc-toolbar" role="toolbar"') : INDEX.index('id="doc-phone-bar"')]
 

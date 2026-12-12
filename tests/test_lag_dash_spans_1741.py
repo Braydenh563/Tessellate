@@ -9,9 +9,9 @@ The 1.2s settle timer also has a name, so a frame it starts is attributed.
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-DASH = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+DASH = frontend_text("dashboard.js")
 
 
 def _body(head: str) -> str:
@@ -21,8 +21,9 @@ def _body(head: str) -> str:
 
 def test_the_observer_does_not_size_behind_the_veil() -> None:
     body = _body("function watchDashWidgets(")
-    frame = body[body.index("requestAnimationFrame(() => {") :]
-    assert 'if (!grid.classList.contains("dash-filling")) sizeDashWidgets();' in frame
+    # Sized in the observer's own callback since L-world-class-620 (no frame hop), still not while the grid is veiled.
+    assert 'if (!grid.classList.contains("dash-filling")) sizeDashWidgets();' in body
+    assert "requestAnimationFrame" not in body
 
 
 def test_the_settle_sizes_once_before_the_veil_lifts() -> None:

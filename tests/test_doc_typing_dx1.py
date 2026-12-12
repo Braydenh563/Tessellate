@@ -18,10 +18,11 @@ from pathlib import Path
 import pytest
 
 from tests._js_scope import unwrapped
+from tests._app_js import documents_text, with_pieces, frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-DOCS = (JS / "documents.js").read_text(encoding="utf-8") + (JS / "documents-view.js").read_text(encoding="utf-8")
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+DOCS = documents_text()
+PROSE = with_pieces("documents-prose.js")
 MERMAID = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -215,7 +216,7 @@ def test_a_key_does_not_rewrite_the_root_class():
     """`classList.remove` writes the attribute even when the class is absent:
     every key woke the observers of `<html>` (measured 60 class records in 60
     keys, 13 diagram theme redraws); now 0."""
-    avatars = (JS / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     assert 'if (root.classList.contains("is-idle")) root.classList.remove("is-idle");' in avatars
     assert 'document.documentElement.classList.remove("is-idle");' not in avatars
 
@@ -231,7 +232,7 @@ def test_the_caret_readout_is_drawn_once_per_key_in_the_engine():
 # patches the Live set instead of rebuilding the visible lines, a table is
 # parsed from its own lines, and a fresh frame closure is known by its source.
 ROOT = JS.parent.parent
-CMJS = (JS / "documents-cm.js").read_text(encoding="utf-8")
+CMJS = (JS / "documents-cm.js").read_text(encoding="utf-8") + (JS / "documents-cm-widgets.js").read_text(encoding="utf-8")
 _LOAD = f"""
 const fs = require("fs"), vm = require("vm");
 const read = (f) => fs.readFileSync({json.dumps(str(ROOT / "frontend"))} + "/" + f, "utf8");
@@ -317,6 +318,7 @@ def test_a_patched_live_set_is_the_set_a_full_rebuild_draws(text):
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'
         + f"vm.runInContext({json.dumps(helpers + chr(10) + anchor + _STUBS)}, ctx);\n"
         + 'vm.runInContext(read("js/documents-cm.js"), ctx);\n'
+        + 'vm.runInContext(read("js/documents-cm-widgets.js"), ctx);\n'
         + f"ctx.DOC = {json.dumps(text)};\n"
         + """
 const out = vm.runInContext(`(() => {
@@ -393,3 +395,29 @@ console.log(JSON.stringify({ one, owners: owners.size, shared: stacks, mark: LAG
     assert got["owners"] == 1
     assert got["one"] <= 3, "64 fresh closures of one source take a stack at most once in 32"
     assert got["mark"] == "" and got["shared"] > 50, "a source two owners share takes the stack every time once seen"
+
+
+@needs_node
+def test_a_long_fresh_frame_closure_is_known_by_its_source():
+    """L-graph-37: the graph's draw and the avatars' eye-follow ask for a frame
+    with a fresh closure over 160 characters on every pointer move, and each
+    took a stack (`lagRafOwner`, 46 ms self of the 2,000-note hover profile at
+    4x CPU). A long source is known by its length, head and tail."""
+    lag = unwrapped((JS / "lag-watch.js").read_text(encoding="utf-8"))
+    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner("))
+    const = re.search(r"^const LAG_RAF = .*$", lag, re.M).group(0)
+    got = _node(
+        const
+        + "\n"
+        + fns
+        + """
+let stacks = 0;
+const real = lagStackOwner;
+lagStackOwner = (s) => { stacks += 1; return real(s); };
+const owners = new Set();
+for (let i = 0; i < 64; i += 1) owners.add(lagRafOwner(() => { const a = i; const b = a + 1; const c = b + 2; const d = c + 3; const e = d + 4; const f = e + 5; const g = f + 6; const h = g + 7; const j = h + 8; return [a, b, c, d, e, f, g, h, j]; }));
+console.log(JSON.stringify({ stacks, owners: owners.size }));
+"""
+    )
+    assert got["owners"] == 1
+    assert got["stacks"] <= 3, "64 fresh long closures of one source take a stack at most once in 32"

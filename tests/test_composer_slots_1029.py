@@ -11,16 +11,16 @@ Fixed clock: Thursday 29 October 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
 from datetime import date
 
 import pytest
 
 from tessellate.ai import composer, composer_slots
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 29, 10, 0, 0)
 D = dt.datetime
@@ -29,8 +29,7 @@ TODAY = date(2026, 10, 29)
 
 @pytest.fixture
 def notebook(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
 
     def build(notes):
         for text, when in notes:
@@ -194,8 +193,6 @@ def test_questions_that_are_not_slots_are_left_alone():
 @pytest.mark.parametrize("pattern", [composer_slots._DID, composer_slots._LEFT, composer_slots._NEED, composer_slots._SINCE])
 @pytest.mark.parametrize("text", ["did i " + "a " * 30000, "what is left" + " " * 50000 + "x", "how long since i " * 5000, "what do i " + "need to " * 8000])
 def test_slot_patterns_stay_linear(pattern, text):
-    import time
-
-    start = time.perf_counter()
+    start = cpu_now()
     pattern.match(text)
-    assert time.perf_counter() - start < 0.2
+    assert cpu_now() - start < 0.2

@@ -26,10 +26,12 @@ import pytest
 
 from tessellate.api.asset_strip import strip_html
 from tessellate.core import security
+from tests._surface_assets import inline_surfaces
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
-RAW = (FRONTEND / "index.html").read_bytes().decode("utf-8")
+#: Settings' body is a fetched file (L-world-class-760); put back in its script as it once sat.
+RAW = inline_surfaces((FRONTEND / "index.html").read_bytes().decode("utf-8"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 SCRIPTS = list(re.finditer(r'<script type="text/x-surface"([^>]*)>(.*?)</script>', RAW, re.S))
@@ -44,10 +46,11 @@ def test_every_inline_script_in_the_page_is_a_surface():
     assert all('data-surface="' in tag for tag in inline), inline
 
 
-def test_the_thirteen_top_level_surfaces_are_scripts_and_no_template_is_left_at_the_top():
+def test_the_top_level_surfaces_are_scripts_and_no_template_is_left_at_the_top():
     names = [re.search(r'data-surface="(\w+)"', m.group(1)).group(1) for m in SCRIPTS]
     assert sorted(names) == sorted(
-        "atlasChat palette quickNote notes chat timeline graph documents reminders library ocr settings shortcuts".split()
+        "atlasChat palette quickNote notes chat timeline graph documents reminders library ocr settings shortcuts meeting docDictionary"
+        " finder agentMonitor lockForgot recoveryKey docReplace docHistory spaceDelete wbTemplate wbImport docWordGoal".split()
     )
     outside = re.sub(r'<script type="text/x-surface".*?</script>', "", RAW, flags=re.S)
     assert "<template data-surface" not in outside, "a surface is a template at the top again: it is parsed at boot"
@@ -64,7 +67,7 @@ def test_a_surface_body_cannot_end_its_script_early():
 
 def test_nests_name_exactly_the_templates_inside_the_body():
     for m in SCRIPTS:
-        nested = re.findall(r'<template data-surface="(\w+)"', m.group(2))
+        nested = re.findall(r'<template data-surface="([\w-]+)"', m.group(2))
         named = re.search(r'data-nests="([^"]*)"', m.group(1))
         assert (named.group(1).split() if named else []) == nested, m.group(1)
 
@@ -220,14 +223,23 @@ def test_idle_warming_parses_one_surface_per_slot_and_the_build_then_parses_noth
         const afterOne = parses;
         run();
         const afterTwo = parses;
+        const builtEarly = log.slice();
+        SURFACES.firstPress.length = 0;  // the first-press bundles take the next slots through ensureModule, not a parse
+        run();
+        const afterThree = parses;
         run();
         const idle = timers.length;
         surfaceBuild("notes");
-        console.log(JSON.stringify({ armed, afterOne, afterTwo, parses, idle, log }));
+        console.log(JSON.stringify({ armed, afterOne, afterTwo, afterThree, builtEarly, parses, idle, marked: SURFACES.warmed, idleList: SURFACES.idle, log }));
         """
     )
     assert r["armed"] == [3000], "one timer at load, nothing else"
-    assert (r["afterOne"], r["afterTwo"]) == (1, 2), "one surface per slot"
+    # L-ui-modernisation-391 put a parsed tab page into the page in the next slot (hidden), so the second
+    # slot builds Notes instead of parsing the Library: still one piece of work a slot.
+    assert (r["afterOne"], r["afterTwo"], r["afterThree"]) == (1, 1, 2), "one surface per slot"
+    assert r["builtEarly"] == ["stamp notes", "help notes"], "the parsed Notes page goes in before the next parse"
+    assert r["marked"] is True, "an empty queue says so, for the leaks sweep"
+    assert r["idleList"] == ["board", "documents"], "the warmed flag is its own field: the idle-park list stays a list (map-budgets iterates it)"
     assert r["parses"] == 2, "the nested board is already parsed with the library, and the build reuses the warm parse"
     assert r["idle"] == 0, "nothing left to warm: the chain stops"
     assert r["log"] == ["stamp notes", "help notes"]

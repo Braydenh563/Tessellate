@@ -161,3 +161,28 @@ def test_the_today_line_counts_past_the_sample(client, session):
     lines = [client.get(f"/insights/today-line?seed={s}").json()["text"] for s in range(12)]
     assert any("130" in line for line in lines), lines
     assert not any("120" in line for line in lines), lines
+
+
+def _habit(i0, tags):
+    """Four notes in four different weeks, each carrying every tag in `tags`."""
+    days = ("2026-09-01", "2026-09-10", "2026-09-17", "2026-09-26")
+    return [_note(i0 + k, f"# Session {k}\n\nWent today.", day, tags) for k, day in enumerate(days)]
+
+
+def test_two_tags_on_the_same_notes_are_one_pattern():
+    """L-ui-modernisation-306: Exercise and Gym on the same four notes were listed as two patterns."""
+    notes = _habit(100, ["exercise", "gym"])
+    found = insights.notebook(notes, TODAY, limit=5)
+    assert [i.rule for i in found].count("recurrence") == 1
+
+
+def test_two_tags_on_different_notes_stay_two_patterns():
+    notes = _habit(100, ["exercise"]) + _habit(200, ["golf"])
+    assert [i.rule for i in insights.notebook(notes, TODAY, limit=5)].count("recurrence") == 2
+
+
+def test_a_tag_that_is_mostly_the_same_notes_is_the_same_habit():
+    notes = _habit(100, ["exercise", "gym"]) + [_note(150, "# Extra", "2026-09-28", ["exercise"])]
+    found = insights.notebook(notes, TODAY, limit=5)
+    assert [i.rule for i in found].count("recurrence") == 1
+    assert insights.same_habit([1, 2, 3, 4], [1, 2, 3, 4, 5]) and not insights.same_habit([1, 2, 3, 4], [1, 2, 7, 8])

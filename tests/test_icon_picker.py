@@ -16,6 +16,7 @@ that offers an icon or an emoji. What this holds:
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text, with_pieces
 import re
 from pathlib import Path
 
@@ -45,14 +46,14 @@ def test_the_picker_is_fetched_on_first_use_with_its_own_styles():
     caller goes through the one door in editor.js (a boot script every
     caller reaches) rather than calling `openIconPicker` itself."""
     app = (JS / "app.js").read_text(encoding="utf-8")
-    assert 'iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js"]' in app
-    editor = (JS / "editor.js").read_text(encoding="utf-8")
+    assert 'iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"]' in app
+    editor = frontend_text("editor.js")
     loader = editor[editor.index("function pickIconOrEmoji(") :][:400]
     assert 'iconPicker: ["openIconPicker"]' in app and "openIconPicker(options)" in loader
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert "/js/icon-picker.js" not in index and "/css/icon-picker.css" not in index, "the picker must not load at boot"
     for path in JS.glob("*.js"):
-        if path.name in ("icon-picker.js", "editor.js"):
+        if path.name in ("icon-picker.js", "editor.js", "editor-boot.js"):
             continue
         assert "openIconPicker(" not in path.read_text(encoding="utf-8"), f"{path.name} calls openIconPicker; use pickIconOrEmoji"
 
@@ -71,13 +72,13 @@ def test_every_emoji_offered_is_one_a_topic_icon_accepts():
 
 
 def test_the_surfaces_that_offer_a_glyph_open_the_one_picker():
-    map_js = (JS / "whiteboard-map.js").read_text(encoding="utf-8")
+    map_js = frontend_text("whiteboard-map.js")
     assert "pickIconOrEmoji(" in map_js[map_js.index("function wbMapOpenIconPicker") :][:800]
 
 
 def test_no_third_emoji_table():
-    """The document editor's shortcode table and the picker's set, nothing else:
-    a file with dozens of escaped pictographs is an emoji table."""
+    """The picker's set and nothing else (the document editor's shortcodes are
+    aliases of it now): a file with dozens of escaped pictographs is an emoji table."""
     tables = sorted(
         path.name
         for path in JS.glob("*.js")
@@ -85,9 +86,27 @@ def test_no_third_emoji_table():
     )
     #: avatars.js holds emoji the companion recognises in what a person typed
     #: (matchers, not a table to pick from: test_no_ui_emoji.py says so).
-    assert tables == ["avatars.js", "documents-prose.js", "icon-picker.js"], tables
+    assert tables == ["avatars.js", "icon-picker.js"], tables
 
 
 def test_the_recipe_index_names_it():
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
     assert "`openIconPicker(" in design
+
+
+def test_every_shortcode_aliases_a_picker_emoji_and_the_old_248_survive():
+    """The document editor's `:shortcode:` names are aliases of the picker's
+    emoji (folded from `DOC_EMOJI_SOURCE`): each target must exist, so none
+    resolves to nothing, and the table keeps its 248 names."""
+    names = {pair.split("=")[0] for _, _, body in _emoji_source() for pair in body.split(",") if pair}
+    block = PICKER[PICKER.index("const ICON_SHORTCODES =") :]
+    block = block[: block.index(";\n")]
+    codes = "".join(re.findall(r'"([^"]*)"', block))
+    pairs = [pair.split("=") for pair in codes.split(",") if pair]
+    assert len(pairs) == 248
+    assert [code for code, target in pairs if target not in names] == []
+    assert {"heart", "+1", "-1", "fire", "umbrella", "bug", "confounded"} <= {code for code, _ in pairs}
+    # The completion asks the picker lazily, at call time, and says so to the loader.
+    prose = with_pieces("documents-prose.js")
+    assert "window.iconShortcodes?.()" in prose and 'ensureModule("iconPicker")' in prose
+    assert "DOC_EMOJI_SOURCE" not in prose

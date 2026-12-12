@@ -34,8 +34,9 @@ def _css() -> str:
 
 def test_a_pointer_picked_settings_section_hands_the_keys_to_the_pane() -> None:
     settings = (FRONTEND / "js" / "settings.js").read_text(encoding="utf-8")
-    wiring = settings[settings.index("function focusSettingsPane"):]
-    wiring = wiring[: wiring.index("\n}\n", wiring.index("for (const button"))]
+    tools = (FRONTEND / "js" / "settings-pane-tools.js").read_text(encoding="utf-8")  # the focus helpers moved out of settings.js
+    heading = settings.index("if (!settingsNavWalking && event.detail === 0)")
+    wiring = tools[tools.index("function focusSettingsPane") :][:900] + settings[settings.rindex("for (const button", 0, heading) : settings.index("\n}\n", heading)]
     assert "focus({ preventScroll: true })" in wiring
     #: INBOX 444: Enter or Space lands on the section's heading (named to a
     #: screen reader); with no heading it falls back to the pane. INBOX 467
@@ -62,7 +63,8 @@ def test_a_pointer_picked_tab_hands_the_keys_to_its_page() -> None:
 def test_settings_draws_no_blur_behind_its_scrolling_pane() -> None:
     css = _css()
     for selector in (r"#settings-modal\.modal-overlay", r"#settings-modal > \.modal-card"):
-        block = re.search(selector + r"\s*\{([^}]*)\}", css)
-        assert block and re.search(r"(?<!-)backdrop-filter:\s*none", block.group(1)), selector
+        # Any rule for the selector: the phone sheet's padding rule (L-ui-modernisation-372) comes first in the file.
+        blocks = re.findall(selector + r"\s*\{([^}]*)\}", css)
+        assert any(re.search(r"(?<!-)backdrop-filter:\s*none", b) for b in blocks), selector
     card = re.search(r"#settings-modal > \.modal-card\s*\{([^}]*)\}", css).group(1)
     assert "var(--modal-bg-opaque)" in card

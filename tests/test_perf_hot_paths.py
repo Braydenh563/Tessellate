@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import frontend_text
+from tests._app_js import carved_body, frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
@@ -114,7 +114,8 @@ def test_a_settled_layout_is_held_when_nothing_it_depends_on_changed() -> None:
     inputs are signed; the same signature as the last layout to settle, with
     every note starting where it left off, starts at rest."""
     canvas = _source("graph-canvas.js")
-    start = _body(canvas, "gcStartWorker")
+    # gcStartWorker with the pieces L14 split out of it (the end handler holds the settle).
+    start = "\n".join(_body(canvas, n) for n in ("gcStartWorker", "gcOnWorkerTick", "gcFitOnTick", "gcOnWorkerEnd", "gcWorkerInit"))
     assert "viewSeed?.holdIfSettled && s.settledSig === sig" in start
     assert "s.settledSig = null;" in start
     # Only a layout that really came to rest may be held.
@@ -135,11 +136,17 @@ def test_a_folded_topic_is_taken_back_not_rebuilt() -> None:
     since the node's controls close over it), and a taken-back element skips
     the build and repaints in full."""
     wb = _source("whiteboard.js")
-    render = _body(wb, "renderWbObjects")
+    # The size ratchet split renderWbObjects into PartN pieces (L-whiteboard-78): read them all.
+    render = carved_body(wb, "renderWbObjects", "wbObjectsPass")
     assert ".append((d) => wbMapNodeTakeBack(d) || document.createElement(\"div\"))" in render
+    #: A carved piece takes the element as `thisArg` where the host had `this`.
+    render = re.sub(r"\bthisArg\b", "this", render)
     assert "wbMapNodePool.set(d.id, this)" in render
-    assert "if (this._wbTakenBack) {" in render
-    assert "this._wbPaintKey = undefined;" in render
+    #: The taken-back branch is in the build (`wbBuildObject`), called from the enter (L-whiteboard-78).
+    build = _body(wb, "wbBuildObject")
+    assert "if (this._wbTakenBack) {" in build
+    assert "this._wbPaintKey = undefined;" in build
+    assert "wbBuildObject.call(this, d, gripDrag)" in render
     # The pool is trimmed after the enter, never before it: trimming first
     # dropped every element the expand was about to take back.
     assert render.index("wbMapNodePool.delete(id)") > render.index("wbMapNodePool.set(d.id, this)")
@@ -155,18 +162,19 @@ def test_fit_scrolls_only_a_scroller_that_is_away_from_its_origin() -> None:
     whose picture was just swapped is a forced layout, for a stage already at
     its origin (375ms of five presses at 4x CPU). The scroll listeners keep
     the answer, so asking costs no layout read."""
-    app = _source("app.js")
-    start = app.index("const applyZoom = () => {")
-    block = app[start : app.index("const setZoom = (next, anchor = null) => {", start)]
-    assert "scrolledAway.has(scroller)" in block
+    #: The lightbox carve (L-world-class-914) moved this onto `lb` in lightbox-zoom.js and lightbox-doc.js.
+    app = _source("lightbox-zoom.js") + _source("lightbox-doc.js")
+    start = app.index("lb.applyZoom = () => {")
+    block = app[start : app.index("lb.setZoom = (next, anchor = null) => {", start)]
+    assert "lb.scrolledAway.has(scroller)" in block
     assert "scrollTarget().scrollTo(" not in block
-    assert "trackScrolledAway(stage);" in block
-    assert "trackScrolledAway(doc);" in app
+    assert "lb.trackScrolledAway(lb.stage);" in block
+    assert "lb.trackScrolledAway(lb.doc);" in app
     # A pan marks it at once, not a frame later at its scroll event.
     pan = app[app.index("const movePan = (e) => {") :]
     # The picture pans by translate (no scroller involved) and returns early;
     # the scroll-based pan below it, for PDF pages, still marks its scroller.
-    assert "scrolledAway.add(scroller);" in pan[: pan.index("\n  };")]
+    assert "lb.scrolledAway.add(scroller);" in pan[: pan.index("\n  };")]
 
 
 # --- 424h and 424i: autogrow on a tab switch and while typing ------------------
@@ -194,7 +202,8 @@ def test_a_tab_switch_grows_only_the_boxes_that_could_be_wrong() -> None:
     assert "box._autoGrownFor !== autoGrowInputs(box)" in visible
     assert visible.index("due.push(box)") < visible.index("for (const box of due) autoGrow(box);")
     # At the frame rather than in the switch (INBOX 1530 c): still every switch.
-    assert "requestAnimationFrame(autoGrowVisible);" in _body(app, "revealTab")
+    #: A closure, so the frame time is not read as `root` (L603 gave it one).
+    assert "requestAnimationFrame(() => autoGrowVisible());" in _body(app, "revealTab")
     grow = _body(app, "autoGrow")
     assert "el._autoGrownFor = autoGrowInputs(el);" in grow
 

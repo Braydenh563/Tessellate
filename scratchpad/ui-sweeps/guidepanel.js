@@ -91,8 +91,9 @@ const GEOMETRY = () => {
   const line = q('.atlas-head-line');
   return {
     vw: innerWidth, vh: innerHeight, wider,
+    statusTop: (() => { const s = document.getElementById('status-guide')?.closest('footer, #status-bar, .status-bar'); return s && s.checkVisibility() ? s.getBoundingClientRect().top : null; })(),
     card: c, cardScrolls: card.scrollHeight > card.clientHeight + 1,
-    head: box(q('.sheet-head')),
+    head: { ...box(q('.sheet-head')), pad: parseFloat(cs(q('.sheet-head')).paddingTop) + parseFloat(cs(q('.sheet-head')).paddingBottom) },
     line: line && line.checkVisibility() ? { h: line.getBoundingClientRect().height, over: line.scrollWidth > line.clientWidth + 1, text: line.textContent } : null,
     headBtns: headBtns.map((b) => (b ? { ...box(b), bg: cs(b).backgroundColor, border: cs(b).borderTopColor } : null)),
     group: { bg: cs(q('#help-chat-group')).backgroundColor, pad: cs(q('#help-chat-group')).paddingTop },
@@ -126,13 +127,15 @@ const GEOMETRY = () => {
     let g = await page.evaluate(GEOMETRY);
     // --- the card: a floating panel above the phone break, the window below
     if (!phone) {
-      const right = g.vw - g.card.r, bottom = g.vh - g.card.b;
+      //: The card floats over the app, which ends at the status bar (the sheet's 36.8px foot), not at the window.
+      const right = g.vw - g.card.r, bottom = (g.statusTop ?? g.vh) - g.card.b;
       check('the card floats with one inset on both edges', Math.abs(right - bottom) <= 1 && right > 0, `right ${right.toFixed(1)}, bottom ${bottom.toFixed(1)}`);
     } else {
       check('on a phone the card is the window\'s width', Math.abs(g.card.w - g.vw) <= 1, `${g.card.w}px of ${g.vw}`);
     }
     // --- the head: one row
-    check('the head is one row', g.head.h <= (phone ? 48 : 40), `${g.head.h.toFixed(1)}px (was 63)`);
+    //: The card's top padding moved into the head (a pinned panel's drag strip), so its row is the box less its padding.
+    check('the head is one row', g.head.h - g.head.pad <= (phone ? 48 : 40), `${g.head.h.toFixed(1)}px less ${g.head.pad}px padding (was 63)`);
     if (g.line) check('the head\'s line fits on one line', !g.line.over && g.line.h <= 18, `"${g.line.text}" ${g.line.h.toFixed(1)}px`);
     else check('the head\'s line stands down on a phone', phone);
     const [help, kebab, close] = g.headBtns;
@@ -158,7 +161,9 @@ const GEOMETRY = () => {
     check('the starters are the Chat tab\'s suggestion chip (hairline, no fill, regular weight)',
       g.chips.every((c) => c.border === '1px' && /rgba\(0, 0, 0, 0\)|transparent/.test(c.bg) && Number(c.weight) === 400),
       g.chips.map((c) => `${c.border} ${c.bg} ${c.weight}`).join(' | '));
-    check('the starters are centred', g.chips.every((c) => Math.abs(c.cx - g.log.cx) <= 2));
+    //: They wrap to two rows in a 406px card, so each row is centred, not each chip.
+    const chipRows = Object.values(g.chips.reduce((rows, c) => ((rows[Math.round(c.y)] ||= []).push(c), rows), {}));
+    check('the starters are centred', chipRows.every((row) => Math.abs((Math.min(...row.map((c) => c.x)) + Math.max(...row.map((c) => c.x + c.w))) / 2 - g.log.cx) <= 2));
     // --- the composer
     check('the field and send are one height', Math.abs(g.input.h - g.send.h) < 0.5, `${g.input.h}/${g.send.h}`);
     check('a hairline sits over the composer', g.composer.rule === '1px');
@@ -209,17 +214,24 @@ const GEOMETRY = () => {
     check('a starter sends its question and gets an answer', sent.user === 1 && sent.answer >= 1, JSON.stringify(sent));
     await page.evaluate(() => helpChatNewChat());
 
-    // --- the '?' popover must not outlive the panel (`openSheet` takes Escape
-    // in the capture phase, so the popover's own handler never sees it)
-    await page.evaluate(() => document.querySelector('[data-sheet="guide"] [data-help-for="help-chat-help"]').click());
+    // --- the '?' popover must not outlive the panel. One Escape is the popover's alone (menus.js, dashcls-1031: an
+    // Escape in Settings' '?' had closed all of Settings) and the next closes the panel, with nothing left behind.
+    //: A real press: the Guide is modeless above 600 and takes an Escape only from inside it (`openSheet`), and a
+    //: scripted .click() leaves the focus where it was, so the Escape went to the page (2026-11-29).
+    await page.click('[data-sheet="guide"] [data-help-for="help-chat-help"]');
     await page.waitForTimeout(200);
+    const layers = async () => page.evaluate(() => {
+      const body = document.getElementById('help-chat-help');
+      return { gone: !document.querySelector('[data-sheet="guide"]:not(.sheet-leaving)'), visible: body ? !body.classList.contains('hidden') : null };
+    });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
-    const orphan = await page.evaluate(() => {
-      const body = document.getElementById('help-chat-help');
-      return { gone: !document.querySelector('[data-sheet="guide"]'), visible: body ? !body.classList.contains('hidden') : null };
-    });
-    check('Escape closes the panel and its \'?\' popover with it', orphan.gone && !orphan.visible, JSON.stringify(orphan));
+    const first = await layers();
+    check('the first Escape closes the \'?\' popover and leaves the panel', !first.gone && !first.visible, JSON.stringify(first));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const orphan = await layers();
+    check('the second Escape closes the panel, and its \'?\' popover is not left behind', orphan.gone && !orphan.visible, JSON.stringify(orphan));
     await page.evaluate(() => openHelpChat());
     await page.waitForTimeout(400);
     await page.mouse.click(10, phone ? 200 : 10);

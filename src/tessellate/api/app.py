@@ -13,119 +13,32 @@ from __future__ import annotations
 import gzip
 import hashlib
 import hmac
+import importlib
 import logging
 import os
 import re
 import sys
 import threading
-import time
-import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Callable, NamedTuple
 from urllib.parse import parse_qs
 
-from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException, Request
-from fastapi.exceptions import RequestValidationError
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import FileResponse
+from starlette.routing import BaseRoute, Match, NoMatchFound, get_route_path
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 
 from tessellate import __version__
 from tessellate.ai import autonomous, embeddings
 from tessellate.search import searxng_manager
 from tessellate.api import versioning
-from tessellate.api import (
-    asset_strip,
-    routes_ask_history,
-    routes_capabilities,
-    routes_auth,
-    routes_bookmarks,
-    routes_categories,
-    routes_chat,
-    routes_conversations,
-    routes_debug,
-    routes_documents,
-    run_sandbox,
-    routes_backups,
-    routes_duplicates,
-    routes_tidy,
-    routes_drafts,
-    routes_learned,
-    routes_learned_audit,
-    routes_meetings,
-    routes_mentions,
-    routes_inbox,
-    routes_entities,
-    routes_relations,
-    routes_kept_words,
-    routes_properties,
-    routes_property_table,
-    routes_bench,
-    routes_editor,
-    routes_import,
-    routes_usage,
-    routes_night,
-    routes_questions,
-    routes_read,
-    routes_spelling,
-    routes_statistics,
-    routes_utilities,
-    routes_privacy,
-    routes_vision,
-    routes_resurface,
-    routes_entries,
-    routes_entries_history,
-    routes_entries_links,
-    routes_entries_reevaluate,
-    routes_entries_relations,
-    routes_files,
-    routes_files_ocr,
-    routes_files_readings,
-    routes_graph,
-    routes_help,
-    routes_insights,
-    routes_diag,
-    routes_lag,
-    routes_library,
-    routes_maintenance,
-    routes_models,
-    routes_recordings,
-    routes_reminders,
-    routes_settings,
-    routes_settings_extras,
-    routes_settings_logs,
-    routes_settings_transfer,
-    routes_spaces,
-    routes_folder_sync,
-    routes_studio,
-    routes_sync,
-    routes_hello,
-    routes_origin_handoff,
-    routes_private_spaces,
-    routes_tasks,
-    routes_timeline,
-    routes_search,
-    routes_tags,
-    routes_translate,
-    routes_update,
-    routes_captions,
-    routes_voice,
-    routes_webclip,
-    routes_websearch,
-    routes_whiteboard,
-    routes_board_library,
-    routes_code_snippets,
-    routes_code_assist,
-    routes_board_history,
-    routes_map_suggest,
-    routes_map_from_notes,
-)
-from tessellate.ai.provider import ProviderError
+from tessellate.api import asset_strip, paging, routes_auth, routes_diag, routes_update
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
@@ -135,21 +48,29 @@ from tessellate.core import (
     deadline,
     deps,
     diagring,
-    diskspace,
     egress,
     events,
     jobruns,
     jobs,
     logbuffer,
     netbind,
-    origin,
+    paths,
     passes,
     security,
     startup_status,
-    validation_copy,
+    stream_steps,
 )
+from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
 from tessellate.entry import manager_purge
+from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noqa: F401  (the table lives in app_rows; the tests patch it here)
+from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
+    RequestPulse,
+    SpaceGuard,
+    _register_error_handlers,
+)
+
+wiring.register()
 
 # repo-root/frontend: three levels up from src/tessellate/api/app.py in a
 # source checkout. A PyInstaller build has no "three levels up": everything
@@ -160,10 +81,12 @@ from tessellate.entry import manager_purge
 # alone one that happens to contain a "frontend" folder. Checked first and
 # explicitly, not inferred from a path that only looks the same in both
 # cases by coincidence.
-if getattr(sys, "frozen", False):
-    BUNDLE_ROOT = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-else:
-    BUNDLE_ROOT = Path(__file__).resolve().parents[3]
+#: The speller's app vocabulary is registered by the help topics, which routes_help
+#: used to bring in at import; with routes loaded lazily (L-world-class-230) the app
+#: loads them itself, about 5 ms, so the first question reads the app's own words.
+importlib.import_module("tessellate.ai.help_topics_core")
+
+BUNDLE_ROOT = paths.bundle_root()
 FRONTEND_DIR = BUNDLE_ROOT / "frontend"
 
 
@@ -485,30 +408,40 @@ class RevalidatedStatic(StaticFiles):
     _gzip_cache: dict[str, tuple[int, int, bytes]] = {}
 
     #: **Comments are stripped from what is served** (audit 2026-10-05, FE-01):
-    #: the app's own `js/*.js` and `css/*.css` (and `index.html`, above), never
+    #: the app's own `js/*.js`, `css/*.css` and `surfaces/*.html` (and `index.html`, above), never
     #: `vendor/`, never the files on disk. See `asset_strip.py` for why and how.
     @staticmethod
     def _strippable(path: str) -> bool:
         path = path.replace("\\", "/")
-        return (path.startswith("js/") and path.endswith(".js")) or (
-            path.startswith("css/") and path.endswith(".css")
+        return (
+            (path.startswith("js/") and path.endswith(".js"))
+            or (path.startswith("css/") and path.endswith(".css"))
+            or (path.startswith("surfaces/") and path.endswith(".html"))
         )
 
-    async def _precompressed(self, response, scope, strip: bool = False):
+    def _gzip_candidate(self, response, scope, strip: bool):
+        """(stat, wants_gzip) when this response should be re-served from the gzip cache, else None."""
         if not isinstance(response, FileResponse) or response.status_code != 200:
-            return response
+            return None
         if scope["method"] not in ("GET", "HEAD"):
-            return response
+            return None
         request_headers = Headers(scope=scope)
         wants_gzip = "gzip" in request_headers.get("accept-encoding", "")
         if not strip and (scope["method"] != "GET" or not wants_gzip or "range" in request_headers):
-            return response
+            return None
         media_type = (response.media_type or "").lower()
         if not strip and not media_type.startswith(self._GZIP_TYPES):
-            return response
+            return None
         stat = response.stat_result
         if stat is None or (not strip and stat.st_size < 500):
+            return None
+        return stat, wants_gzip
+
+    async def _precompressed(self, response, scope, strip: bool = False):
+        candidate = self._gzip_candidate(response, scope, strip)
+        if candidate is None:
             return response
+        stat, wants_gzip = candidate
         key = str(response.path)
         cached = self._gzip_cache.get(key)
         if cached and cached[0] == stat.st_mtime_ns and cached[1] == stat.st_size:
@@ -573,6 +506,21 @@ def _static_gzip(path: str, mtime_ns: int, size: int, strip: bool = False) -> by
     return body
 
 
+def warm_static() -> None:
+    """Strip and compress every script and stylesheet once, behind the lock screen (PR 333).
+
+    A file was stripped and gzipped on its first fetch, so the first board after an update or on a
+    new data dir paid that for 191 files at once (1.3 s cold against 0.47 s warm here; 6 to 10 s on
+    a CI runner). Same cache, same key as `RevalidatedStatic._precompressed` (Starlette's realpath)."""
+    cache = RevalidatedStatic._gzip_cache
+    for path in sorted([*FRONTEND_DIR.glob("js/*.js"), *FRONTEND_DIR.glob("css/*.css")]):
+        key = os.path.realpath(path)
+        stat = os.stat(key)
+        held = cache.get(key)
+        if not (held and held[:2] == (stat.st_mtime_ns, stat.st_size)):
+            cache[key] = (stat.st_mtime_ns, stat.st_size, _static_gzip(key, stat.st_mtime_ns, stat.st_size, True))
+
+
 def clear_static_cache() -> int:
     """Drop the compressed static files, in memory and on disk (INBOX 487).
 
@@ -607,6 +555,7 @@ def _purge_expired_bin_entries() -> None:
                 from tessellate.entry import bin as other_bin
 
                 other_bin.purge_expired(session, days)
+            manager_purge.clear_dangling_filing_similar(session)
         finally:
             session.close()
     except Exception:  # noqa: BLE001  # a failed purge must never block startup
@@ -671,6 +620,12 @@ passes.register_housekeeping("purge-bin", _purge_step)
 passes.register_housekeeping("compact-history", _compact_step)
 
 
+#: A function, not an alias, so the start-up table's name resolves to a def here
+#: and `passes` can be stood in for in a test (as with the two steps above).
+def _clear_dangling_similar() -> None:
+    passes._clear_dangling_similar()
+
+
 def _install_pending_extras() -> None:
     """The optional packages ticked in Setup (installer.iss writes their ids
     to pending-extras.txt), installed now as one background job with its
@@ -721,8 +676,12 @@ def _startup_maintenance() -> None:
         steps = (
             ("_check_notebook_file", "Check the notebook file"),
             ("_check_data_folder", "Check the data folder"),
+            ("_sweep_sealed_leftovers", "Clear temporary copies of private files"),
+            ("_mend_category_names", "Mend category names saved with a broken bar"),
             ("_purge_expired_bin_entries", "Clear expired notes from the bin"),
             ("_compact_event_log", "Tidy the edit history"),
+            ("_clear_dangling_filing_pointers", "Clear stale duplicate warnings"),
+            ("_clear_dangling_similar", "Clear near-duplicate marks to deleted notes"),
             ("_backup_if_due", "Back up if today's is due"),
             ("_choose_chat_model_if_missing", "Choose a chat model you have"),
             ("_install_pending_extras", "Install the packages picked in Setup"),
@@ -741,6 +700,28 @@ def _startup_maintenance() -> None:
         run.result = "at start"
 
 
+def _mend_category_names() -> None:
+    """Category names saved with a broken bar for "&" are renamed once (L803)."""
+    from tessellate.entry.manager_categories import mend_broken_bar_names
+
+    session = deps.get_db().session()
+    try:
+        mend_broken_bar_names(session)
+    finally:
+        session.close()
+
+
+def _clear_dangling_filing_pointers() -> None:
+    """Drop `filing_similar_id` values whose note is gone (`entry/filing_sweep.py`)."""
+    from tessellate.entry import filing_sweep
+
+    session = deps.get_db().session()
+    try:
+        filing_sweep.clear_dangling(session)
+    finally:
+        session.close()
+
+
 def _read_note_dates() -> None:
     """Notes saved before written-out dates were read get them read once, as
     a background job that resumes where it stopped (`entry/redate.py`)."""
@@ -752,12 +733,12 @@ def _read_note_dates() -> None:
 def _seed_companion_milestone() -> None:
     """The notes already here are the desk companion's baseline, so a restart at 100 notes does not cheer the 100 again
     (`core/companion_events.seed`)."""
-    from tessellate.api.routes_entries import _note_total
+    from tessellate.entry.capture import note_total
     from tessellate.core import companion_events
 
     session = deps.get_db().session()
     try:
-        companion_events.seed(_note_total(session))
+        companion_events.seed(note_total(session))
     finally:
         session.close()
 
@@ -768,6 +749,15 @@ def _check_notebook_file() -> None:
     a damaged file is never copied over a good backup, because the daily
     backup checks its own copy (`backup.verify_copy`) and refuses it."""
     backup.check_at_boot(deps.get_config().db_path)
+
+
+def _sweep_sealed_leftovers() -> None:
+    """Plain temp copies of a private space's files and half-written
+    rewrites a crash left behind (L-world-class-52, `core/sealed_files.py`)."""
+    from tessellate.core import sealed_files
+
+    cfg = deps.get_config()
+    sealed_files.sweep_leftovers(cfg.data_dir, (cfg.uploads_dir,))
 
 
 def _check_data_folder() -> None:
@@ -791,7 +781,8 @@ def _backup_if_due() -> None:
         config = deps.get_config()
         keep = int(config.get_preference("backup_retention_count", backup.KEEP_BACKUPS))
         if backup.backup_is_due(config.db_path, config.data_dir):
-            with jobruns.job_run("backup") as run:
+            why = "Today's backup was due when the app started."
+            with jobruns.job_run("backup", origin="schedule", why=why) as run:
                 path = backup.backup_now(config.db_path, config.data_dir, keep, run, origin="daily")
                 run.result = f"saved {path.name} (the daily backup at start)"
         #: Every start holds the folder to the retention number, not only a
@@ -830,11 +821,7 @@ def _start_searxng_if_asked() -> None:
         config = deps.get_config()
         if not config.get_preference("searxng_autostart", False):
             return
-        threading.Thread(
-            target=lambda: searxng_manager.start(config.data_dir),
-            name="searxng-autostart",
-            daemon=True,
-        ).start()
+        jobs.thread("searxng-autostart", lambda: searxng_manager.start(config.data_dir))
     except Exception:  # noqa: BLE001  # a failed autostart must never block startup
         logging.getLogger("tessellate.startup").warning(
             "SearXNG autostart didn't run this start", exc_info=True
@@ -848,7 +835,7 @@ def _warm_routes(app) -> None:
     router under one lock: about 0.9 s here for ~240 paths, so the browser's
     boot burst (`/models/status` among them) all waited on it, 3.9 s on the
     owner's machine. One in-process `/health` takes that cost while the lock
-    screen is still open. On the pool's thread Jobs, not the event loop; a
+    screen is still up. On the pool's thread Jobs, not the event loop; a
     failure only means the first real request pays as before. Skipped under
     pytest, where every test app would pay a second for nothing.
     """
@@ -879,7 +866,14 @@ def _warm_routes(app) -> None:
             "server": ("127.0.0.1", 80),
         }
         try:
+            # A lazy app (L-world-class-230) includes the rest of its routers here,
+            # behind the lock screen, so the first requests after the unlock do not
+            # import them one by one; the `/health` after them builds their routes.
+            lazy = getattr(app.state, "lazy_routes", None)
+            if lazy is not None:
+                lazy.load_all()
             asyncio.run(app(scope, receive, send))
+            warm_static()
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logging.getLogger("tessellate.startup").debug("route warm-up did not run", exc_info=True)
 
@@ -905,395 +899,11 @@ def _start_autonomous_loop() -> None:
         )
 
 
-#: PLAN.md §3 B3. Every one of the ~200 `HTTPException(status_code=..., ...)`
-#: call sites across the routers picks a status and a human message; none of
-#: them picks a machine-readable `code`, and there are too many to touch by
-#: hand without risking exactly the kind of drive-by rewrite CLAUDE.md warns
-#: against ("Do NOT rewrite the 400+ raise sites"). Deriving `code` from the
-#: status here, once, gets every existing raise a stable code for free and
-#: means a *new* route never has to remember to set one.
-_STATUS_CODES: dict[int, str] = {
-    400: "bad_request",
-    401: "unauthorized",
-    403: "forbidden",
-    404: "not_found",
-    405: "method_not_allowed",
-    409: "conflict",
-    410: "gone",
-    413: "too_large",
-    415: "unsupported_media_type",
-    422: "invalid",
-    423: "locked",
-    429: "rate_limited",
-    500: "internal",
-    502: "bad_gateway",
-    503: "unavailable",
-}
-
-
-def _code_for_status(status_code: int) -> str:
-    """A stable machine-readable name for an HTTP status this app raises.
-
-    Falls back to `http_<code>` for anything not named above rather than
-    raising or returning something empty, a status nobody has catalogued
-    yet still gets a code a client can safely branch on, just not one with a
-    friendly name.
-    """
-    return _STATUS_CODES.get(status_code, f"http_{status_code}")
-
-
-def _register_client_error_handlers(app: FastAPI) -> None:
-    """HTTP errors, requests that did not validate, and numbers too large for the store."""
-    error_logger = logging.getLogger("tessellate.errors")
-
-    @app.exception_handler(StarletteHTTPException)
-    async def _http_exception_handler(
-        _request, exc: StarletteHTTPException
-    ) -> JSONResponse:
-        detail = exc.detail
-        code = _code_for_status(exc.status_code)
-        hint = None
-        if isinstance(detail, dict):
-            # A route opting into the richer shape directly, see the
-            # docstring above. `.get("detail", detail)` means a dict that
-            # forgot to include its own "detail" key still round-trips as
-            # itself rather than silently becoming `None`.
-            code = detail.get("code", code)
-            hint = detail.get("hint", hint)
-            detail = detail.get("detail", detail)
-        return JSONResponse(
-            status_code=exc.status_code,
-            content={"detail": detail, "code": code, "hint": hint},
-            headers=getattr(exc, "headers", None),
-        )
-
-    @app.exception_handler(RequestValidationError)
-    async def _validation_handler(_request, exc: RequestValidationError) -> JSONResponse:
-        """**One error shape for a request that did not validate** (audit
-        2026-10-05, ARCH-12). FastAPI's own answer was `{"detail": [{type,
-        loc, msg, input}]}`: no `code`, a list where every other error has a
-        sentence, and `input` echoed back, so `POST /auth/unlock` with a
-        password sent as a list returned the password in the response body.
-        Now the sentence the frontend already built from that list
-        (`plainHttpError`), `code: "invalid"`, and the fields, never the input.
-        """
-        detail, fields = validation_copy.describe(exc.errors())
-        return JSONResponse(
-            status_code=422,
-            content={"detail": detail, "code": "invalid", "hint": None, "fields": fields},
-        )
-
-    @app.exception_handler(OverflowError)
-    async def _overflow_handler(_request, exc: OverflowError) -> JSONResponse:
-        """A number beyond what the store holds (an id or offset above 2^63)
-        names nothing: a refused request, not a server fault (audit 1030 A41)."""
-        error_logger.info("a number was too large: %s", exc)
-        #: An id in the address that no row can have names nothing, the same
-        #: answer `/entries/-1` gives (audit 1031 BK9); only a number the
-        #: person typed into a field is a refused request.
-        raw = [str(v) for v in (_request.scope.get("path_params") or {}).values()]
-        if any(v.lstrip("-").isdigit() and abs(int(v)) >= 2**63 for v in raw):
-            return JSONResponse(
-                status_code=404,
-                content={"detail": "That could not be found.", "code": "not_found", "hint": None},
-            )
-        return JSONResponse(
-            status_code=422,
-            content={"detail": "That number is too large.", "code": "invalid", "hint": None, "fields": []},
-        )
-
-
-def _register_server_error_handlers(app: FastAPI) -> None:
-    """Out of space, a busy database, a slow model, and the catch-all 500 with a reference."""
-    error_logger = logging.getLogger("tessellate.errors")
-
-    #: **Out of space is the one failure the person can actually fix, so it
-    #: says so.** Measured before this: with the store unable to take another
-    #: page, `POST /entries` raised `sqlite3.OperationalError: database or
-    #: disk is full` straight out of the route, and the handler below turned
-    #: it into `{"detail": "Internal error"}` with a reference number. For a
-    #: notebook whose whole promise is that your writing is safe on your own
-    #: machine, "Internal error" after pressing save is the worst answer
-    #: available: the text is still in the editor, nothing says why it would
-    #: not save, and nothing suggests what to do. Reading kept working
-    #: throughout, which is worth saying on the way past, because it means
-    #: the notebook is intact and this is recoverable.
-    #:
-    #: Two shapes, one cause. SQLite answers `SQLITE_FULL` as an
-    #: `OperationalError` whose message is "database or disk is full"; an
-    #: upload, an export or a log write answers `OSError` with `ENOSPC`. Both
-    #: mean the same thing to the person and get the same sentence.
-    #:
-    #: 507, which is what "Insufficient Storage" is for, rather than the 500
-    #: this used to be: it is the status a client can branch on, and the
-    #: frontend's error toast already shows `detail`.
-    #:
-    #: Deliberately narrow. `OperationalError` also covers a locked database
-    #: and a missing table, and neither is this; matching the message is
-    #: uglier than an error code and is what the driver actually gives us,
-    #: since `sqlite3` exposes no stable constant for it.
-    #: The recognition itself lives in `core/diskspace.py`, because the
-    #: pre-write guard below and this after-the-fact handler have to agree
-    #: about what "out of space" means, and a second copy of a two-shape
-    #: match is exactly the kind of thing that drifts.
-    _is_out_of_space = diskspace.out_of_space
-
-    def _is_locked(exc: BaseException) -> bool:
-        """SQLite's "database is locked" (or "busy"), through SQLAlchemy or
-        the driver: the message is all `sqlite3` gives to tell it apart. A
-        connection pool still exhausted after `POOL_TIMEOUT` is the same wait
-        (audit 1031 BK1): busy, not a bare 500."""
-        import sqlite3
-
-        from sqlalchemy.exc import OperationalError as SAOperationalError
-        from sqlalchemy.exc import TimeoutError as SAPoolTimeout
-
-        if isinstance(exc, SAPoolTimeout):
-            return True
-        if not isinstance(exc, (SAOperationalError, sqlite3.OperationalError)):
-            return False
-        text = str(exc).lower()
-        return "database is locked" in text or "database is busy" in text
-
-    @app.exception_handler(OSError)
-    async def _os_error_handler(request, exc: OSError) -> JSONResponse:  # noqa: ANN001
-        if not _is_out_of_space(exc):
-            return await _unhandled_exception_handler(request, exc)
-        return _out_of_space_response(exc)
-
-    def _out_of_space_response(exc: BaseException | None = None) -> JSONResponse:
-        error_logger.error("out of disk space", exc_info=exc)
-        return JSONResponse(status_code=507, content=out_of_space_body())
-
-    @app.exception_handler(Exception)
-    async def _unhandled_exception_handler(_request, exc: Exception) -> JSONResponse:
-        if _is_out_of_space(exc):
-            return _out_of_space_response(exc)
-        if _is_locked(exc):
-            # **A busy notebook is a wait, not a bug.** SQLite has one write
-            # lock; a write that waited out the busy timeout behind another
-            # (a background pass, an import) used to answer "Something went
-            # wrong" with a ref number (ARCH-01). 503 with `busy` is a status
-            # a client can retry on and a sentence the person can act on.
-            error_logger.warning("database busy: %s", exc)
-            return JSONResponse(
-                status_code=503,
-                content={
-                    "detail": "The notebook is busy for a moment. Try again.",
-                    "code": "busy",
-                    "hint": None,
-                },
-                headers={"Retry-After": str(concurrency.RETRY_AFTER_SECONDS)},
-            )
-        if getattr(_request.state, "deadline_expired", False) and isinstance(exc, ProviderError):
-            # The route's deadline (core/deadline.py) cut the model call and
-            # the route had no notes-only fallback of its own.
-            return JSONResponse(
-                status_code=504,
-                content={
-                    "detail": "The model took too long to answer. Try again in a moment.",
-                    "code": "model_slow",
-                    "hint": None,
-                },
-            )
-        # A fresh id per failure, logged next to the real traceback and
-        # handed back to the user, "it broke" with no ref is unreportable;
-        # this ref is the thing a bug report can actually be filed against.
-        ref = uuid.uuid4().hex
-        error_logger.exception("Unhandled exception (ref=%s)", ref, exc_info=exc)
-        diagring.note_exception(_request.url.path, exc, ref)
-        return JSONResponse(
-            status_code=500,
-            content={
-                "detail": (
-                    "Something went wrong inside Tessellate. Try again, and if it "
-                    "keeps happening, check Settings, Logs."
-                ),
-                "code": "internal",
-                "ref": ref,
-            },
-        )
-
-
-def _register_error_handlers(app: FastAPI) -> None:
-    """Make every failure this app returns machine-readable JSON.
-
-    Before this, an `HTTPException` route returned `{"detail": ...}`, fine
-    for the message, but the frontend had nothing to branch on except
-    parsing that string, and a route that let an exception escape uncaught
-    (the space-delete `IntegrityError`, found in the §40 audit) fell through
-    to Starlette's default `ServerErrorMiddleware`, which in production mode
-    answers with a bare `text/plain` "Internal Server Error", not JSON, no
-    correlation id, and (worse) sometimes a raw traceback if debug ever got
-    left on. Two handlers close both gaps:
-
-    - Every `HTTPException` (FastAPI's own class subclasses Starlette's, so
-      registering on the Starlette base catches both) gets `code` and `hint`
-      added alongside its existing `detail`, `detail` is left exactly as
-      the route set it, which is what keeps every existing
-      `response.json()["detail"] == "..."` assertion passing unchanged.
-      A route may already pass a *dict* detail (`{"detail": ..., "hint": ...,
-      "code": ...}`) to override any of the three explicitly; nothing in
-      this codebase does yet, but nothing has to change here the day one
-      does.
-    - Anything else, a bug, not a deliberately raised HTTP error, becomes
-      `500 {"detail": <a plain sentence>, "code": "internal", "ref": <uuid>}`.
-      The traceback goes to the log keyed by that same `ref` (`logger.exception`,
-      so it's a full traceback, not just the one-line summary `.warning` would
-      give) and never reaches the response body: a stack trace in an HTTP
-      response is a real information leak (paths, versions, sometimes a
-      query with a value in it) and this app has no other layer that would
-      have stopped it reaching the client.
-    """
-    _register_client_error_handlers(app)
-    _register_server_error_handlers(app)
-
-
-#: **"The disk is full" is not something a person can act on; "your notebook
-#: is on /home/you/.local/share, which has 4.2 MB left, free about 46 MB" is.**
-#: The owner asked for exactly that (INBOX 266, item 6: "which disk, roughly
-#: how much is needed, what to delete"), so the sentence is built from the
-#: numbers rather than written once and frozen. One function, because the
-#: guard that refuses a write before it starts and the handler that catches
-#: one that already failed have to say the same thing.
-def out_of_space_body(wanted: int | None = None) -> dict:
-    data_dir = None
-    try:
-        data_dir = str(deps.get_config().data_dir)
-    except Exception:  # noqa: BLE001  # pragma: no cover - only before the config exists
-        pass
-    free = diskspace.free_bytes(data_dir) if data_dir else None
-    where = f" Your notebook is in {data_dir}." if data_dir else ""
-    room = f" There is {diskspace.human_bytes(free)} free there." if free is not None else ""
-    need = ""
-    if wanted is not None and data_dir:
-        short = diskspace.shortfall(data_dir, wanted)
-        if short:
-            need = f" Free up about {diskspace.human_bytes(short)} and try again."
-    return {
-        "detail": "This computer has run out of disk space, so that could not be saved.",
-        "code": "out_of_space",
-        "hint": (
-            f"{where}{room}{need or ' Free some space and try again.'}"
-            " Nothing already in your notebook has been lost, and you can still"
-            " read and export it. Emptying the trash, or deleting old backups"
-            " and exports in Settings, is usually the quickest space to find."
-        ).strip(),
-        #: The numbers as numbers too, so the Settings panel and any future
-        #: caller are not reduced to parsing the sentence.
-        "free_bytes": free,
-        "data_dir": data_dir,
-    }
-
-
-class SpaceGuard:
-    """Refuse a write that cannot fit, before a byte of it is read.
-
-    **Where it cannot be forgotten**, which is the whole point: every write
-    in this app arrives as one non-GET request with a `Content-Length`, so
-    one ASGI middleware covers the routes that exist, the routes added
-    tomorrow, and the ones nobody remembered to check. A per-call-site check
-    would have to be remembered fifty times.
-
-    What it buys over letting the write fail: the failure happens without
-    consuming the last megabyte. Measured (INBOX 266): a 50 MB upload onto a
-    nearly-full disk used to write until the filesystem was at zero, and at
-    zero even `POST /auth/unlock` answered 507, so the person could not open
-    their notebook at all. Refusing the upload up front leaves the disk
-    exactly as full as it was and the notebook exactly as usable.
-
-    GET and HEAD are never touched: reading a notebook needs no space, and
-    that stays true right down to the last byte.
-    """
-
-    #: Bodies below this are never weighed. A note, a preference, a
-    #: whiteboard stroke: at this size the arithmetic is noise next to the
-    #: 2 MB headroom, and weighing them only adds a way to refuse work the
-    #: disk could plainly do.
-    SMALL_BODY_BYTES = 64 * 1024
-
-    def __init__(self, app) -> None:  # noqa: ANN001
-        self.app = app
-
-    async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001
-        if scope.get("type") != "http" or scope.get("method") in ("GET", "HEAD", "OPTIONS"):
-            await self.app(scope, receive, send)
-            return
-        wanted = _content_length(scope)
-        if wanted is not None and wanted > self.SMALL_BODY_BYTES:
-            try:
-                config = deps.get_config()
-            except Exception:  # noqa: BLE001  # pragma: no cover - before the config exists
-                config = None
-            if config is not None and not diskspace.has_room_for(config.data_dir, wanted):
-                logging.getLogger("tessellate.errors").error(
-                    "refused a %s-byte write: %s has %s free",
-                    wanted,
-                    config.data_dir,
-                    diskspace.free_bytes(config.data_dir),
-                )
-                response = JSONResponse(status_code=507, content=out_of_space_body(wanted))
-                await response(scope, receive, send)
-                return
-        await self.app(scope, receive, send)
-
-
-def _content_length(scope) -> int | None:  # noqa: ANN001
-    for name, value in scope.get("headers", ()):
-        if name == b"content-length":
-            try:
-                return int(value)
-            except ValueError:
-                return None
-    return None
-
-
 #: How long shutdown waits for the background pool's workers. Short: the only
 #: thing that can still be running is one job (a Tesseract pass or a model
 #: call), the workers are daemons, and a quit that waits for a vision read of
 #: a 20-page scan is the hang `jobs.stop_all` was written to prevent.
 _JOB_SHUTDOWN_SECONDS = 3.0
-
-
-#: A request that changes something: someone at this computer acting.
-_ACTS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
-
-
-class RequestPulse:
-    """Pure ASGI, one line of work per request: tells the embedding warm-up
-    that the app is busy, so the model load waits for a quiet moment rather
-    than landing on top of the dashboard's first fetches
-    (`ai.embeddings.note_request`)."""
-
-    def __init__(self, app) -> None:  # noqa: ANN001
-        self.app = app
-
-    async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001
-        if scope.get("type") != "http":
-            await self.app(scope, receive, send)
-            return
-        embeddings.note_request()
-        started = time.perf_counter()
-        status = 0
-
-        async def timed_send(message) -> None:  # noqa: ANN001
-            nonlocal status
-            if message["type"] == "http.response.start":
-                status = message["status"]
-            await send(message)
-
-        #: Which device this request is for (core/origin.py): carried into
-        #: the jobs it queues, so a phone's save cannot start an install here.
-        another = is_another_device(Request(scope))
-        if not another and scope.get("method") in _ACTS and origin.has_deferred():
-            origin.run_deferred(jobs.enqueue)
-        #: The request's endpoint names a model call no run owns (INBOX 805).
-        try:
-            with origin.acting_for(another), jobruns.for_request(scope):
-                await self.app(scope, receive, timed_send)
-        finally:
-            #: A slow route is one line in the diagnostics report (core/diagring.py).
-            diagring.note_request(scope.get("method", ""), scope.get("path", ""), (time.perf_counter() - started) * 1000, status)
 
 
 def _start_services() -> Path:
@@ -1323,8 +933,7 @@ def _start_services() -> Path:
     #: owner's lag log): the search model's load, the speller, the day's
     #: housekeeping and the queued jobs start after the unlock answer has
     #: gone (core/afterunlock.py), never beside it.
-    if _has_password():
-        afterunlock.arm()
+    afterunlock.arm(_has_password())
     # The durable jobs (core/jobstore.py): the readings and filings a closed
     # or killed process left queued or half done are queued again, once.
     afterunlock.defer("resume-jobs", jobs.resume)
@@ -1351,7 +960,7 @@ def _start_services() -> Path:
     # dependency container that imports it.
     # INBOX 509: off loads it on first use instead (a lighter start; the
     # first note waits the model's cold load, about 7 s, to be filed).
-    from tessellate.ai import recognise
+    from tessellate.ai import clock_words, recognise
 
     #: The season setting and the locale the browser last reported, before the
     #: first question reads "last summer" (Settings, Calendar, Seasons).
@@ -1362,6 +971,13 @@ def _start_services() -> Path:
     from tessellate.search import query as search_query
 
     recognise.configure_date_order(deps.get_config().get_preference("date_order", "auto"))
+    from tessellate.ai import recognise_holidays
+
+    recognise_holidays.configure_holiday_region(deps.get_config().get_preference("holiday_region", ""))
+    clock_words.configure_time_format(deps.get_config().get_preference("time_format", "auto"))
+    from tessellate.ai import currency_rates
+
+    currency_rates.configure_rates(deps.get_config().get_preference("currency_rates", {}))
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
@@ -1377,13 +993,13 @@ def _has_password() -> bool:
     """Whether this notebook has a password to give (a lock screen to wait
     for). An unreadable database answers no: the work then runs at launch."""
     try:
-        from sqlalchemy import select
 
-        from tessellate.core.database import User
+        from tessellate.repo import chat_pool as chat_pool_repo
 
         with deps.get_db().session() as session:
-            return session.scalar(select(User.id)) is not None
+            return chat_pool_repo.has_user(session)
     except Exception:  # noqa: BLE001  # nothing to wait for is the old behaviour
+        logging.getLogger(__name__).debug("_has_password: nothing to wait for is the old behaviour", exc_info=True)
         return False
 
 
@@ -1396,6 +1012,9 @@ def _warm_search_at_launch() -> None:
     from tessellate.ai import spelling
 
     spelling.warm_in_background()
+    from tessellate.ai import warm_reads
+
+    warm_reads.warm_in_background(deps.get_db().session)
 
 
 class Layer(NamedTuple):
@@ -1504,137 +1123,131 @@ def _add_middleware(app: FastAPI) -> None:
         app.add_middleware(layer.cls, **layer.options())
 
 
-#: How a router is reached: behind the unlock, open (a few, each with its reason), or
-#: behind the unlock that also takes the media cookie (a plain `<img src>` never sends the
-#: token header). `tests/test_middleware_table_1031.py` holds the table to every router.
-OPEN, LOCKED, MEDIA = "open", "locked", "media"
-
-ROUTERS: tuple[tuple[APIRouter, str], ...] = (
-    (routes_auth.router, OPEN),
-    (routes_hello.router, OPEN),
-    (routes_origin_handoff.router, OPEN),
-    # Before routes_entries: its static paths (`/tensions`, `/link-suggestions`) must be tried ahead
-    # of `GET /{entry_id}`, which they used to precede inside that one router (K24).
-    (routes_entries_relations.router, LOCKED),
-    (routes_entries_links.router, LOCKED),
-    (routes_entries_history.router, LOCKED),
-    (routes_entries_reevaluate.router, LOCKED),
-    (routes_entries.router, LOCKED),
-    (routes_mentions.router, LOCKED),
-    (routes_meetings.router, LOCKED),
-    (routes_inbox.router, LOCKED),
-    (routes_entities.router, LOCKED),
-    (routes_relations.router, LOCKED),
-    (routes_kept_words.router, LOCKED),
-    (routes_properties.router, LOCKED),
-    (routes_property_table.router, LOCKED),
-    (routes_chat.router, LOCKED),
-    (routes_ask_history.router, LOCKED),
-    (routes_models.router, LOCKED),
-    (routes_settings.router, LOCKED),
-    (routes_settings_transfer.router, LOCKED),  # export and import routes (K24)
-    (routes_settings_extras.router, LOCKED),  # optional extras and embedding models (K24)
-    (routes_settings_logs.router, LOCKED),  # the log viewer (K24)
-    (routes_maintenance.router, LOCKED),
-    (routes_lag.router, LOCKED),
-    (routes_diag.router, LOCKED),
-    # The browser's own crash reports, which have to reach the log *before*
-    # unlock: that is when the failure they describe happens. One route, and
-    # `routes_settings_logs.open_router`'s own comment says why it is separate.
-    (routes_settings_logs.open_router, OPEN),
-    # The Run button's sandbox page: no data, its own sandboxing policy, and
-    # registered before the documents router so `/documents/{id}` does not
-    # claim the path (`api/run_sandbox.py`).
-    (run_sandbox.router, OPEN),
-    # A long run's row in Activity (DOCUMENTS_PLAN 25 row 9): locked.
-    (run_sandbox.jobs_router, LOCKED),
-    # The offline translator (WORLD_CLASS_PLAN 28.5 row 10): what is
-    # installed is behind the unlock; the engine and model files are open,
-    # like the Python runtime's, because a Worker's fetch carries no token.
-    (routes_translate.router, LOCKED),
-    (routes_translate.files_router, OPEN),
-    (routes_update.router, LOCKED),
-    (routes_websearch.router, LOCKED),
-    (routes_webclip.router, LOCKED),
-    (routes_backups.router, LOCKED),
-    (routes_spaces.router, LOCKED),
-    (routes_private_spaces.router, LOCKED),
-    (routes_files.router, LOCKED),
-    (routes_files_ocr.router, LOCKED),  # the OCR routes of files and media (K24)
-    (routes_files_readings.router, LOCKED),  # the reading-side routes of files and media (K24)
-    # A plain `<img src>` (or a note's own inline `![]()` markdown) never
-    # attaches the X-Auth-Token header, so only these routes also accept the
-    # media cookie, on their own gate rather than widening `locked` for every
-    # route. See require_unlock_media's docstring.
-    (routes_files.media_router, MEDIA),
-    (routes_search.router, LOCKED),
-    (routes_tags.router, LOCKED),
-    (routes_categories.router, LOCKED),
-    (routes_conversations.router, LOCKED),
-    (routes_documents.router, LOCKED),
-    (routes_duplicates.router, LOCKED),
-    (routes_tidy.router, LOCKED),
-    (routes_drafts.router, LOCKED),
-    (routes_learned.router, LOCKED),
-    (routes_learned_audit.router, LOCKED),
-    (routes_night.router, LOCKED),
-    (routes_bench.router, LOCKED),
-    (routes_editor.router, LOCKED),
-    (routes_import.router, LOCKED),
-    (routes_usage.router, LOCKED),
-    (routes_usage.capture_router, LOCKED),
-    (routes_questions.router, LOCKED),
-    (routes_resurface.router, LOCKED),
-    (routes_insights.router, LOCKED),
-    (routes_graph.router, LOCKED),
-    (routes_help.router, LOCKED),
-    (routes_reminders.router, LOCKED),
-    # A notification's Done and Snooze, pressed by the service worker with a
-    # token scoped to one reminder and those two actions (core/reminder_token.py)
-    # instead of a session: the one route here outside the gate, and why is in
-    # `routes_reminders.act_from_notification` and tests/test_every_route_is_locked.py.
-    (routes_reminders.open_router, OPEN),
-    (routes_bookmarks.router, LOCKED),
-    (routes_voice.router, LOCKED),
-    (routes_studio.router, LOCKED),
-    (routes_folder_sync.router, LOCKED),
-    (routes_recordings.router, LOCKED),
-    (routes_recordings.media_router, MEDIA),
-    (routes_captions.router, LOCKED),
-    (routes_tasks.router, LOCKED),
-    (routes_timeline.router, LOCKED),
-    (routes_library.router, LOCKED),
-    (routes_whiteboard.router, LOCKED),
-    (routes_whiteboard.media_router, MEDIA),
-    (routes_board_library.router, LOCKED),
-    (routes_code_snippets.router, LOCKED),
-    (routes_code_assist.router, LOCKED),
-    (routes_board_history.router, LOCKED),
-    (routes_map_suggest.router, LOCKED),
-    (routes_map_from_notes.router, LOCKED),
-    (routes_debug.router, LOCKED),
-    (routes_privacy.router, LOCKED),
-    (routes_capabilities.router, LOCKED),
-    (routes_read.router, LOCKED),
-    (routes_spelling.router, LOCKED),
-    (routes_statistics.router, LOCKED),
-    (routes_utilities.router, LOCKED),
-    #: WORLD_CLASS_PLAN B6: the segment the other computer reads, and Sync now.
-    (routes_sync.router, LOCKED),
-    #: Open in the table only: its one route's own gate takes a session or the paired
-    #: computer's sync pass (decision 11), and refuses anything else with 401.
-    (routes_sync.open_router, OPEN),
-    #: WORLD_CLASS_PLAN section 17: the review queue, most opened, tidy proposals, charts.
-    (routes_vision.router, LOCKED),
-)
+def __getattr__(name: str):
+    """`ROUTERS`, the table as (router, gate) pairs, for the tests that hold the table to
+    the routers: built on reading, because building it imports every route module."""
+    if name == "ROUTERS":
+        return tuple((row.router(), row.gate) for row in ROUTER_ROWS)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-def _include_routers(app: FastAPI, locked: list) -> None:
-    """Every API router in `ROUTERS` order (a path one claims first wins), each behind the
-    gate its row names. ARCH-22."""
+def _first_segment(path: str) -> str:
+    return "/" + path.lstrip("/").split("/", 1)[0]
+
+
+class _LazyRouters(BaseRoute):
+    """Includes each router of `ROUTER_ROWS` at the first request that could reach it
+    (L-world-class-230). It sits in `app.routes` where the table's routers used to start
+    and never matches itself: its `matches` includes the rows whose segments the path
+    starts with, in place, right after itself and in table order, and Starlette's router,
+    which is part-way through `app.routes` at that moment, tries them next. A row only
+    ever serves paths under its own segments, so a row not yet included cannot have
+    claimed the path first, and the table's order still decides. Each router is included
+    by `app.include_router` with its row's gate, exactly as before, so the unlock and every
+    middleware layer apply to it the same. `load_all` is the eager mode: tests, `/openapi.json`."""
+
+    def __init__(self, app: FastAPI, gates: dict[str, list]) -> None:
+        self.app = app
+        self.gates = gates
+        self.loaded = [False] * len(ROUTER_ROWS)
+        # Rows tried, whether or not they came in: a row that failed to import is logged
+        # once and not retried at every request.
+        self.settled = [False] * len(ROUTER_ROWS)
+        self.by_segment: dict[str, list[int]] = {}
+        for index, row in enumerate(ROUTER_ROWS):
+            for segment in row.segments.split():
+                self.by_segment.setdefault(segment, []).append(index)
+        self._lock = threading.Lock()
+
+    def pending(self, scope) -> list[int]:
+        """The rows that could serve this request and have not been tried yet."""
+        if scope["type"] not in ("http", "websocket"):
+            return []
+        return [i for i in self.by_segment.get(_first_segment(get_route_path(scope)), ()) if not self.settled[i]]
+
+    def matches(self, scope):
+        # `off_loop` has normally imported them already; this is the in-place fallback.
+        if indexes := self.pending(scope):
+            self.load(indexes)
+        return Match.NONE, {}
+
+    def off_loop(self, route):
+        """`route` (the router's own dispatch) behind an import of the request's rows in a worker
+        thread (L-general-435): imported in `matches`, on the event loop, one module's import held
+        every other request, and at start the owner's three first requests took 3.3 to 4.1 s."""
+
+        async def load_then_route(scope, receive, send) -> None:
+            if indexes := self.pending(scope):
+                await run_in_threadpool(self.load, indexes)
+            await route(scope, receive, send)
+
+        return load_then_route
+
+    def load(self, indexes) -> None:
+        for index in indexes:
+            if self.settled[index]:
+                continue
+            row = ROUTER_ROWS[index]
+            # Imported outside the lock, so a request's own row is not kept waiting
+            # behind another module's import (the launch warm-up's `load_all`).
+            try:
+                router = row.router()
+            except Exception:  # noqa: BLE001  # one broken module must not take down the rows after it
+                self._log_failure(index, row)
+                continue
+            with self._lock:
+                if self.settled[index]:
+                    continue
+                routes = self.app.router.routes
+                try:
+                    self.app.include_router(router, dependencies=self.gates[row.gate])
+                except Exception:  # noqa: BLE001
+                    self._log_failure(index, row)
+                    continue
+                included = routes.pop()
+                # In place, not a new list: the request that called `matches` is
+                # iterating this very list and must see the router it just included.
+                # `include_router` has already marked the routes changed.
+                routes.insert(routes.index(self) + 1 + sum(self.loaded[:index]), included)
+                self.loaded[index] = True
+                self.settled[index] = True
+
+    def _log_failure(self, index: int, row: Row) -> None:
+        """Its paths answer 404 from here on, and the log names the module, once, at error
+        level, so a broken route module is not a quiet 500 per request or a debug line."""
+        self.settled[index] = True
+        logging.getLogger("tessellate.startup").error(
+            "route module tessellate.api.%s failed to load; its routes are not served",
+            row.module,
+            exc_info=True,
+        )
+
+    def load_all(self) -> None:
+        self.load(range(len(ROUTER_ROWS)))
+
+    async def handle(self, scope, receive, send) -> None:  # never matched, see `matches`
+        raise RuntimeError("the lazy router host never handles a request itself")
+
+    def url_path_for(self, name: str, /, **path_params):
+        raise NoMatchFound(name, path_params)
+
+
+def load_all_routes(app: FastAPI) -> None:
+    """Include every router now: what a caller that lists the routes needs first."""
+    app.state.lazy_routes.load_all()
+
+
+def _include_routers(app: FastAPI, locked: list, *, eager: bool) -> None:
+    """Every API router in `ROUTER_ROWS` order (a path one claims first wins), each behind
+    the gate its row names (ARCH-22), included at its first request unless `eager`."""
     gates = {OPEN: [], LOCKED: locked, MEDIA: [Depends(routes_auth.require_unlock_media)]}
-    for router, gate in ROUTERS:
-        app.include_router(router, dependencies=gates[gate])
+    host = _LazyRouters(app, gates)
+    app.router.routes.append(host)
+    app.state.lazy_routes = host
+    if eager:
+        host.load_all()
+    else:
+        app.router.middleware_stack = host.off_loop(app.router.middleware_stack)
 
     routes_diag.BUILD["hash"] = lambda: asset_hash(FRONTEND_DIR / "js" / "app.js")
 
@@ -1714,6 +1327,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
         network; this is the same document, behind the unlock. Tooling that
         wants it sends `X-Auth-Token` like every other call.
         """
+        load_all_routes(app)
         return JSONResponse(app.openapi())
 
     @app.post("/system/clear-static-cache", tags=["system"], dependencies=locked)
@@ -1746,14 +1360,15 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
 
     @app.get("/health", tags=["system"])
     async def health(request: Request) -> dict[str, str | bool]:
-        from tessellate.core import instance_lock, reminder_notifier
+        from tessellate.core import build_stamp, instance_lock, reminder_notifier, security
+        from tessellate.core.config import resolved_data_dir
 
         #: The desktop shell and its notifier belong to this computer. A phone
         #: that read `desktop: true` saved its exports onto this disk and
         #: offered "Open folder", which opened Explorer here (the owner,
         #: 2026-10-11); now it downloads to itself like any browser tab.
         here = not is_another_device(request)
-        return {
+        body = {
             "status": "ok",
             "app": "Tessellate",
             "version": __version__,
@@ -1773,6 +1388,19 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             #: holds its port from a leftover record of one that is gone.
             "instance": instance_lock.current_instance_id(),
         }
+        #: The running build (L-general-6): the commit it came from, when this
+        #: process started, which notebook folder (a hash, never the path) and
+        #: whether that folder can be written to. Only to this computer or a
+        #: signed-in session (review): the route is open, so any device on the
+        #: LAN read which commit ran and since when.
+        if here or security._session_is_live(request.headers.get("x-auth-token") or ""):
+            body.update(
+                source_commit=build_stamp.source_commit(),
+                started_at=build_stamp.STARTED_AT,
+                data_dir_id=instance_lock.data_dir_id(resolved_data_dir())[:12],
+                data_dir_writable=build_stamp.data_dir_writable(resolved_data_dir()),
+            )
+        return body
 
     _add_instance_routes(app)
 
@@ -1782,7 +1410,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
     # of that module's update machinery, so it moved to sit next to it.
 
     @app.get("/changelog", tags=["system"], dependencies=locked)
-    def changelog() -> dict:
+    def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=0, ge=0, le=2000), cursor: str | None = paging.cursor_param()) -> dict:
         """CHANGELOG.md, so "what changed?" is answerable inside the app.
 
         Behind the unlock like everything else. It was the one route outside
@@ -1810,14 +1438,34 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # A response built here is encoded on the worker thread; a returned
             # dict would be encoded on the event loop, and this one is 750 KB
             # (audit 2026-10-05, ARCH-25: 132 ms p50 a call).
-            return JSONResponse({"markdown": path.read_text(encoding="utf-8")})
+            text = path.read_text(encoding="utf-8")
+            if not limit:
+                return JSONResponse({"markdown": text})
+            # A window of `limit` lines from line `offset`, ended at the next entry or
+            # version heading so no bullet is cut; `next` is where the following window
+            # starts, null at the end (L-general-120: the whole file is 2.8 MB).
+            offset = paging.start(cursor, offset)
+            lines = text.split("\n")
+            end = min(len(lines), offset + limit)
+            while end < len(lines) and not lines[end].startswith(("- ", "## ")):
+                end += 1
+            nxt = end if end < len(lines) else None
+            headers = {paging.NEXT_CURSOR: paging.offset_cursor(nxt)} if nxt is not None else None
+            return JSONResponse({"markdown": "\n".join(lines[offset:end]), "next": nxt}, headers=headers)
         except OSError:
             # A packaged build may not ship it. Missing notes are not an error
             # worth a 500: the About panel just doesn't offer them.
             return {"markdown": ""}
 
 
-def create_app() -> FastAPI:
+def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
+    """The app. `lazy_routes` (L-world-class-230): include each route module at its first
+    request (`_LazyRouters`). Off under pytest unless asked, so a test listing `app.routes`
+    sees them all, and off with `TESSELLATE_EAGER_ROUTES=1`."""
+    if lazy_routes is None:
+        lazy_routes = not (
+            os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("TESSELLATE_EAGER_ROUTES") == "1"
+        )
     # First, before any singleton is built. This catches `uvicorn … --workers 4`
     # run directly against this factory, which is the only way the app can be
     # started multi-worker: `python -m tessellate` hands uvicorn an app object
@@ -1845,13 +1493,24 @@ def create_app() -> FastAPI:
         # tests/test_flaw_class_lints.py): it is the app's housekeeping, a
         # quiet kind, after the server is up (ARCH-19).
         concurrency.apply_worker_limit()
+        from tessellate.api import routes_models
+
         routes_models.prewarm_installed()
         _warm_routes(_app)
+        if not os.environ.get("PYTEST_CURRENT_TEST"):
+            from tessellate.api import routes_websearch
+
+            routes_websearch.prewarm_status()
         afterunlock.defer("maintenance", lambda: jobs.enqueue("maintenance", _startup_maintenance, name="startup maintenance"))
         yield
         # Never raises: `stop_all` swallows per-job failures itself, and a
         # shutdown that fails to shut down is worse than one that leaves a
         # line in the log.
+        # The registry first (core/background.py): every named worker, the
+        # reminder notifier among them, is signalled before anything waits.
+        from tessellate.core import background
+
+        background.stop_all()
         jobs.stop_all()
         # The thread Jobs (`jobs.thread`): their watchers name how they
         # stop, and quitting is when to ask.
@@ -1873,6 +1532,8 @@ def create_app() -> FastAPI:
         # call that cannot be interrupted and the workers are daemons: see
         # `jobs.Pool.shutdown`.
         jobs.shutdown(deadline=_JOB_SHUTDOWN_SECONDS)
+        # A chat step still in its thread would query a closing database (core/stream_steps.py).
+        stream_steps.drain()
         if deps._db is not None:
             deps._db.optimize()
         # The receipt's ledger keeps what this launch saw; the writer thread
@@ -1903,7 +1564,7 @@ def create_app() -> FastAPI:
     # Everything that touches the user's data sits behind the unlock
     # gate; /auth itself and /health stay open.
     locked = [Depends(require_unlock), Depends(deadline.guard)]
-    _include_routers(app, locked)
+    _include_routers(app, locked, eager=not lazy_routes)
     _add_system_routes(app, locked)
 
     # The owner's benches (tools/avatar-lab.html, tools/companion-sim.html)

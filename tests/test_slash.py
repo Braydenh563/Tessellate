@@ -16,6 +16,7 @@ import pytest
 from tessellate.ai import help_chat, reading, slash
 from tessellate.core.database import Reminder
 from tessellate.entry import manager
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 READER = reading.__name__
@@ -81,7 +82,7 @@ def test_one_registry_feeds_the_route_the_menu_and_the_help(client):
     (O6 rest), not a copy of the names; /help and the Guide topic name each."""
     names = [c["name"] for c in client.get("/chat/commands").json()["commands"]]
     assert names == list(slash.COMMANDS)
-    editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     fn = editor[editor.index("function chatSlashRows"):].split("\n}\n", 1)[0]
     assert 'apiJson("/chat/commands")' in fn and 'id: `chat-cmd-${c.name}`' in fn and "label: c.usage" in fn
     assert "...chatSlashRows(afterPress)" in editor
@@ -253,7 +254,7 @@ def test_other_sentences_are_not_commands(said):
 
 def test_agent_popup_has_the_slash_menu():
     """INBOX 1309: the Agent popup's box offers the same "/" commands as Chat."""
-    js = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    js = frontend_text("editor.js")
     assert '"command-palette-input": "agent"' in js
     assert 'if (context === "agent") return agentCommands();' in js
     body = js[js.index("function agentCommands()") :][:600]

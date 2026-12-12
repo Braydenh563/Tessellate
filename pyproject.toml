@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tessellate"
-version = "0.7.0"
+version = "0.8.0"
 description = "Tessellate: a 100% offline, local-first AI notebook"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -41,15 +41,20 @@ memorymap = "tessellate.__main__:main"  # brand: keep (the command before the re
 #   pip install -e ".[desktop]"   # `python -m tessellate --desktop` app window
 [project.optional-dependencies]
 voice = ["faster-whisper"]
-desktop = ["pywebview", "pystray", "Pillow"]
+desktop = ["pywebview", "pystray>=0.19,<0.20", "Pillow"]
+# Test-only: Pillow is optional for people, but 46 test files (the desk
+# companion's frames, the OCR clean-up) skip without it; fonttools and brotli
+# read the Phosphor subset faces in tests/test_phosphor_subset.py. CI installs this.
+test = ["Pillow", "fonttools>=4.50,<5.0", "brotli>=1.1,<2.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 # The taxonomy pack (ai/taxonomy.py) is JSON read from beside the module.
 [tool.setuptools.package-data]
-"tessellate.ai" = ["data/taxonomy/*.json", "data/skill_rates.json", "data/study_terms.json"]
+"tessellate.ai" = ["data/taxonomy/*.json", "data/skill_rates.json", "data/study_terms.json", "data/common_misspellings.json"]
 "tessellate.api" = ["run_sandbox_assets/*"]
+"tessellate.data" = ["*.json"]
 
 [tool.ruff]
 target-version = "py311"
@@ -81,6 +86,8 @@ select = ["E4", "E7", "E9", "F", "BLE001", "T201"]
 # T201 applies to `src` only; the command line there prints by design.
 "!src/**" = ["T201"]
 "src/tessellate/__main__.py" = ["T201"]
+# The command-line tools that moved out of `__main__.py` (L-world-class-914) still print by design.
+"src/tessellate/launcher_tools.py" = ["T201"]
 # `__all__` lists names this module resolves lazily through a PEP 562
 # module `__getattr__` (see the comment above it) rather than binding them
 # with a real import — the whole point being to not import the four split

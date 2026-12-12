@@ -8,16 +8,19 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _readable, _require_note, _since_clause, _since_days, _span_not_category, _visible
+from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _since_said, _span_not_category, _visible
+import tessellate.ai.tools.names as names
+import tessellate.ai.tools.windows as windows
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func, or_, select
-from tessellate.core import deps
+from tessellate.core import deps, mcp_scope
 from tessellate.entry import link_wording, manager, manager_links, paths
-from tessellate.ai import note_rank
+from tessellate.ai import note_rank, note_recency
+from tessellate.repo import memberships
 from tessellate.search import search_manager
 from tessellate.entry.properties import strip as strip_properties
 from datetime import timedelta
-from tessellate.ai.tools.tool_list_page import describe_filters, page_of_notes, unknown_category_hint
+from tessellate.ai.tools.tool_list_page import count_matching, describe_filters, page_of_notes, span_facts, unknown_category_hint
 
 # --- handlers (session, args) -> result dict -----------------------------------
 # Results always include a human "label" on success; the UI shows it
@@ -45,11 +48,13 @@ def _search_notes(session: Session, args: dict) -> dict:
     default = min(max(5, earned), MAX_LIST_LIMIT)
     limit = _limit_arg(args, default=default)
     found = search_manager.retrieve_detailed(
-        session, str(args["query"]), deps.get_embeddings(), limit=limit
+        # A scoped token over-fetches so that the notes left after the scope still fill the page.
+        session, str(args["query"]), deps.get_embeddings(), limit=limit if mcp_scope.current.get() is None else MAX_LIST_LIMIT
     )
     notes = []
     #: The same order Ask lists in (audit 1029 C20), unless the search gave the newest.
     entries = found.entries if found.mode == "recent" else note_rank.lead(found.entries, str(args["query"]))
+    entries = [entry for entry in entries if mcp_scope.in_scope(entry.id)][:limit]  # a token's scope (core/mcp_scope.py)
     for entry in entries:
         summary = _note_summary(session, entry)
         if entry.id in found.connected_ids:
@@ -60,13 +65,16 @@ def _search_notes(session: Session, args: dict) -> dict:
             # actually happened is that they once linked the two.
             summary["why"] = "not a match: connected to one of the matches above"
         notes.append(summary)
+    fell_back = found.mode == "recent" and bool(entries) and note_recency.recency(str(args["query"]), bare=True) is None  # none matched (L-chat-362)
     result = {
-        "found": len(found.entries),
+        "found": 0 if fell_back else len(entries),
         "search_mode": found.mode,
         "notes": notes,
         "how_to_read_more": _READ_MORE,
         "label": f"ph:magnifying-glass Searched notes for “{_clip(str(args['query']), 40)}”",
     }
+    if fell_back:
+        result["not_matches"] = "Nothing matched. These are the newest notes, not matches: do not report them as found."
     if found.when_phrase:
         # The question carried a date range and it was applied. Said out loud
         # so the model does not answer "you have no notes about that" when the
@@ -85,7 +93,7 @@ def _get_note_tool(session: Session, args: dict) -> dict:
     entry = _require_note(session, args)
     result = _note_summary(session, entry, chars=FULL_NOTE_CHARS)
     result["links"] = [
-        other.id for _link, other in manager_links.links_for_entry(session, entry)
+        other.id for _link, other in manager_links.links_for_entry(session, entry) if mcp_scope.in_scope(other.id)
     ]
     result["label"] = f"ph:file-text Read {_named(entry)} in full"
     return result
@@ -166,7 +174,7 @@ def _graph_neighbours(session: Session, entry: Entry) -> list[tuple[Entry, str]]
     def add(other: Entry, how: str) -> None:
         # First reason wins, and the order below is strongest-first, so a note
         # that is both linked and tagged reports the link.
-        if other.id == entry.id or other.id in seen or other.is_deleted:
+        if other.id == entry.id or other.id in seen or other.is_deleted or not mcp_scope.in_scope(other.id):
             return
         seen[other.id] = how
         out.append((other, how))
@@ -245,7 +253,8 @@ def _suggested_neighbours(session: Session, entry: Entry, exclude: set[int]) -> 
     than always-on: an ordinary "what connects to this" question should not pay
     for a similarity sweep it did not ask for.
     """
-    from tessellate.ai.embeddings import bytes_to_vector, cosine_similarity
+    from tessellate.ai.embeddings import bytes_to_vector
+    from tessellate.ai.embeddings_pairs import cosine_similarity
     from tessellate.core.database import EmbeddingRecord
     from tessellate.core import deps
 
@@ -274,7 +283,7 @@ def _suggested_neighbours(session: Session, entry: Entry, exclude: set[int]) -> 
     # just cheap-check-before-expensive-fetch.
     scored = []
     for other_id, blob in stored.items():
-        if other_id == entry.id or other_id in exclude:
+        if other_id == entry.id or other_id in exclude or not mcp_scope.in_scope(other_id):
             continue
         score = cosine_similarity(vector, bytes_to_vector(blob))
         if score >= SUGGESTED_LINK_THRESHOLD:
@@ -497,26 +506,15 @@ def _notebook_structure(session: Session, args: dict) -> dict:
 
 
 def _scope_filters(args: dict) -> list:
-    """The `untagged` and `since` clauses, shared by `_list_notes` and
-    `_count_notes` so that counting a scope and listing it can never disagree.
+    """The `untagged` and `since`/`until` clauses, shared by `_list_notes` and `_count_notes` so that counting
+    a scope and listing it can never disagree.
 
-    **"Tag my untagged notes" is a filter, not a research project.**
-
-    Reported after watching a skill run fail twice in a row: *"skills are too
-    hard for small ais and things go wrong often"*, with a screenshot of the
-    model saying "due to the conversation context budget, I couldn't access
-    all of them" and giving up without tagging anything.
-
-    That is not a model failing at tagging. It is the app asking a 3B model to
-    page through the whole notebook, hold every note's tags in its head,
-    subtract one set from another, and only then start working, and to do it
-    inside a context budget the app itself enforces. §R5's rule for this is the
-    whole point of the section: *do not ask a small model to be careful; make
-    it structurally hard for it to be wrong.* One boolean turns the enumeration
-    into a query the database was always going to be better at.
+    **"Tag my untagged notes" is a filter, not a research project:** one boolean turns the enumeration a small
+    model failed at (it paged the whole notebook, held every note's tags and gave up) into a query the database
+    was always going to be better at (section R5: make it structurally hard for it to be wrong).
     """
     filters: list = []
-    clause = _since_clause(args.get("since"))
+    clause = windows.clause(args.get("since"), args.get("until"), WRITTEN_OR_EDITED)
     if clause is not None:
         filters.append(clause)
     if args.get("untagged"):
@@ -537,9 +535,10 @@ def _scope_label(args: dict) -> str:
     category = str(args.get("category") or "").strip()
     if category:
         parts.append(f"in {category}")
-    days = _since_days(args.get("since"))
-    if days is not None:
-        parts.append(f"from the last {days} days")
+    if _since_days(args.get("since")) is not None:
+        parts.append(_since_said(args.get("since")))
+    if str(args.get("until") or "").strip():
+        parts.append(f"until {args['until']}")
     return " ".join(parts)
 
 
@@ -560,17 +559,26 @@ def _list_notes(session: Session, args: dict) -> dict:
         filters.append(_category_clause(session, category))
     tag = str(args.get("tag") or "").strip()
     if tag:
+        tag = names.tag(session, tag)  # "japn" is japan
         # Tags are stored as a delimited string, so this over-matches
         # ("work" would hit "homework"); the exact check happens below.
         filters.append(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE))
-    since_days = _since_days(args.get("since"))
+    base = [*filters, *_scope_filters({**args, "since": None})]
     filters.extend(_scope_filters(args))
 
     rows, total, has_more = page_of_notes(session, filters, tag, offset, limit)
-    described = describe_filters(category, tag, since_days)
     dates_by_id = manager.entry_dates_bulk(session, [e.id for e in rows])
+    also_by_id = memberships.also_in_bulk(session, rows)
+    notes = [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows]
+    span = span_facts(session, base, tag, args.get("since"), list(zip(notes, rows)), total)
+    until = str(args.get("until") or "").strip()
+    described = describe_filters(category, tag, " ".join(filter(None, [span.get("span", ""), f"until {until}" if until else ""])))
     result = {
-        "notes": [_note_summary(session, e, dates=dates_by_id.get(e.id, [])) for e in rows],
+        "notes": notes,
+        #: The category filtered on, after a span in it moved to `since`: the
+        #: answer reads this, not the call's "this week" (L-chat-299).
+        "category": category,
+        **span,
         "returned": len(rows),
         "total_matching": total,
         "offset": offset,
@@ -594,10 +602,8 @@ def _list_notes(session: Session, args: dict) -> dict:
 def _count_notes(session: Session, args: dict) -> dict:
     """Cheap aggregate: numbers only, never note content.
 
-    Tag counts still need a Python-side pass because tags are stored as a
-    JSON text column: SQL can't GROUP BY individual tag values without a
-    virtual table or full-text index. Everything else uses SQL aggregation
-    so no rows are transferred to Python at all.
+    Tag counts still need a Python-side pass (tags are a JSON text column,
+    so SQL can't GROUP BY them). Everything else is SQL aggregation.
 
     **`untagged` and `since` are here so a skill can declare its own
     postcondition** (CHAT_PLAN decision 10b, and the open item
@@ -613,59 +619,73 @@ def _count_notes(session: Session, args: dict) -> dict:
     """
     args = _span_not_category(session, args)
     tag = str(args.get("tag") or "").strip()
+    #: A slip folds to the notebook's tag ("japn" is japan); a tag that is one already, case aside, is said as asked.
+    folded = names.tag(session, tag) if tag else tag
+    tag = tag if folded.lower() == tag.lower() else folded
     wanted = str(args.get("category") or "").strip()
     extra = _scope_filters(args)
-
-    if extra:
-        #: A filtered count, whatever the other filters say. The tag branch
-        #: below cannot answer this one in SQL (tags are a JSON string), so
-        #: when a tag is asked for as well it falls through to that branch
-        #: with these clauses added to it.
-        if not tag:
-            filters = list(_visible(*extra))
-            if wanted:
-                filters.append(_category_clause(session, wanted))
-            count = session.scalar(select(func.count(Entry.id)).where(*filters)) or 0
-            return {
-                "category": wanted or None,
-                "count": count,
-                "label": f"ph:list-numbers Counted {_scope_label(args)}",
-            }
-
+    if query := str(args.get("query") or "").strip():
+        return count_matching(session, query)
+    if extra and not tag:
+        return _count_scoped(session, args, wanted, extra)
     if tag:
-        # ilike pre-filters (fast), Python exact-match removes false hits
-        # ("work" matching "homework"). Count with a generator to avoid
-        # materialising a list when we only need the number.
-        filters = list(
-            _visible(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE), *extra)
-        )
-        if wanted:
-            filters.append(_category_clause(session, wanted))
-        count = sum(
-            1
-            for e in session.scalars(select(Entry).where(*filters))
-            if tag.lower() in {t.lower() for t in manager.entry_tags(e)}
-        )
-        return {
-            "tag": tag,
-            "category": wanted or None,
-            "count": count,
-            "label": f"ph:list-numbers Counted notes tagged #{tag}",
-        }
-
+        return _count_tagged(session, tag, wanted, extra)
     if wanted:
-        # Category-filtered count: resolve the id, then aggregate in SQL.
-        cat_clause = _category_clause(session, wanted)
-        count = session.scalar(
-            select(func.count(Entry.id)).where(*_visible(cat_clause))
-        ) or 0
-        return {
-            "category": wanted,
-            "count": count,
-            "label": f"ph:list-numbers Counted notes in {wanted}",
-        }
+        return _count_in_category(session, wanted)
+    return _count_by_category(session)
 
-    # Total + per-category breakdown entirely in SQL.
+
+def _count_scoped(session: Session, args: dict, wanted: str, extra: list) -> dict:
+    """A filtered count, whatever the other filters say. The tag branch cannot
+    answer this in SQL (tags are a JSON string), so a tag asked for as well
+    goes to `_count_tagged` with these clauses added."""
+    filters = list(_visible(*extra))
+    if wanted:
+        filters.append(_category_clause(session, wanted))
+    count = session.scalar(select(func.count(Entry.id)).where(*filters)) or 0
+    return {
+        "category": wanted or None,
+        "count": count,
+        "label": f"ph:list-numbers Counted {_scope_label(args)}",
+    }
+
+
+def _count_tagged(session: Session, tag: str, wanted: str, extra: list) -> dict:
+    """Notes carrying the tag: ilike pre-filters (fast), Python exact-match
+    removes false hits ("work" matching "homework")."""
+    filters = list(
+        _visible(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE), *extra)
+    )
+    if wanted:
+        filters.append(_category_clause(session, wanted))
+    count = sum(
+        1
+        for e in session.scalars(select(Entry).where(*filters))
+        if tag.lower() in {t.lower() for t in manager.entry_tags(e)}
+    )
+    return {
+        "tag": tag,
+        "category": wanted or None,
+        "count": count,
+        "label": f"ph:list-numbers Counted notes tagged #{tag}",
+    }
+
+
+def _count_in_category(session: Session, wanted: str) -> dict:
+    """Category-filtered count: resolve the id, then aggregate in SQL."""
+    cat_clause = _category_clause(session, wanted)
+    count = session.scalar(
+        select(func.count(Entry.id)).where(*_visible(cat_clause))
+    ) or 0
+    return {
+        "category": wanted,
+        "count": count,
+        "label": f"ph:list-numbers Counted notes in {wanted}",
+    }
+
+
+def _count_by_category(session: Session) -> dict:
+    """Total + per-category breakdown entirely in SQL."""
     rows = session.execute(
         select(Category.name, func.count(Entry.id))
         #: The same notes `_visible` counts everywhere else: boards and maps
@@ -708,6 +728,8 @@ def _list_categories(session: Session, args: dict) -> dict:
     return {
         "categories": categories,
         "total_notes": sum(c["notes"] for c in categories),
+        #: Said as the answer to "how many categories", so a model counts nothing itself.
+        "summary": f"{len(categories)} categor{'y' if len(categories) == 1 else 'ies'}",
         "label": "ph:folders Listed your categories",
     }
 
@@ -834,9 +856,10 @@ def _calculate(session: Session, args: dict) -> dict:
         except arithmetic.NotArithmetic:
             return {"error": "That is not a sum, a percentage, a conversion or a date question the app can work out."}
         parts = [("computed", f"{question} is {value}.")]
-    text = "".join(t for kind, t in parts if kind == "computed").strip()
-    answer, _, read_as = text.partition("\nRead as ")
-    return {"answer": answer.strip(), "read_as": read_as.strip().rstrip(".") or question, "label": "ph:calculator Worked it out"}
+    answer, _, read_as = "".join(t for kind, t in parts if kind == "computed").strip().partition("\nRead as ")
+    read_as, _, note = read_as.partition("\nNote: ")
+    got = {"answer": answer.strip(), "read_as": read_as.strip().rstrip(".") or question, "label": "ph:calculator Worked it out"}
+    return {**got, "note": note.strip()} if note.strip() else got
 
 
 def _read_text(session: Session, args: dict) -> dict:
@@ -880,7 +903,7 @@ def _propose_act(session: Session, args: dict) -> dict:
 
 def _summarize_notes(session: Session, args: dict) -> dict:
     """Gather recent notes (optionally by category / time window) so the model
-    can summarise them in its answer. Read-only."""
+    can summarise them in its answer."""
     from tessellate.core.database import utcnow
 
     query = select(Entry).where(*_visible())
@@ -901,10 +924,11 @@ def _summarize_notes(session: Session, args: dict) -> dict:
         rows = [e for e in rows if manager.category_name_for(session, e) == str(wanted)]
         period = f"{period}, {wanted}"
     dates_by_id = manager.entry_dates_bulk(session, [e.id for e in rows])
+    also_by_id = memberships.also_in_bulk(session, rows)
     result = {
         "period": period,
         "count": len(rows),
-        "notes": [_note_summary(session, e, dates=dates_by_id.get(e.id, [])) for e in rows],
+        "notes": [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows],
         "how_to_read_more": _READ_MORE,
         "label": "ph:note-pencil Gathered notes to summarise",
     }

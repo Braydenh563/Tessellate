@@ -17,6 +17,8 @@ verdicts written into them (`for_model`), as context, never as the reply
 
 from __future__ import annotations
 
+from tessellate.ai import realise
+
 import json
 from dataclasses import dataclass, field
 from datetime import date
@@ -35,7 +37,7 @@ def norm(text: str) -> str:
 
 
 def day_words(on: date) -> str:
-    return f"{on.day} {_MONTHS[on.month - 1]}"
+    return realise.localised_days(f"{on.day} {_MONTHS[on.month - 1]}")
 
 
 @dataclass(frozen=True)
@@ -62,7 +64,7 @@ class Known:
 
 
 def known(session) -> Known:  # noqa: ANN001
-    """The verdicts on notes the person can still open (`facts._visible`)."""
+    """The verdicts on notes the person can reach (`facts._visible`)."""
     from sqlalchemy import select
 
     from tessellate.ai import facts
@@ -134,6 +136,16 @@ def for_model(notes: list[dict], verdicts: Known, *, id_key: str = "id") -> list
                 changed = _replace(changed, sentence, None, f" [pinned as true by the person, {day_words(on)}]")
         out.append({**note, "content": changed} if changed != content else note)
     return out
+
+
+def without_wrong(text: str, note_id, verdicts: Known) -> str:  # noqa: ANN001
+    """A note's text with every sentence the person marked wrong taken out:
+    what filing reads (WORLD_CLASS I7), so a sentence ruled wrong on an
+    evidence card no longer decides where its note, or a note like it, goes."""
+    for owner, sentence in verdicts.wrong:
+        if owner == note_id:
+            text = _replace(text, sentence, "")
+    return text
 
 
 def _replace(content: str, sentence: str, with_text: str | None, after: str = "") -> str:

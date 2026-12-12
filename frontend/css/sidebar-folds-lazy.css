@@ -3,6 +3,13 @@
   margin-inline-end: var(--space-2);
   vertical-align: middle;
 }
+/* The toggle sits inside its heading, which clips (`overflow: hidden` for the
+   ellipsis), so the outside ring lost 4px on three sides at the rail's edge
+   (measured 2026-12-07, keyboard focus, 1440 and 1000). The ring goes inside,
+   as DESIGN.md says for a control in a clipping box. */
+.sidebar-fold-toggle:focus-visible {
+  outline-offset: -2px;
+}
 #sidebar[data-fold-cat] #category-list,
 #sidebar[data-fold-cat] #manage-categories-foot,
 #most-used-box[data-folded] > ul,
@@ -17,7 +24,7 @@
   font-size: var(--text-md);
 }
 /* The rail clearance (`.sidebar-panel ~ *`, 07-whiteboard-misc.css) lost to
-   the notes column's ring room (08-consistency.css, an id selector), so at
+   the notes column's ring room (07-whiteboard-misc.css, an id selector), so at
    800 the collapse toggle (x 7 to 51) sat over the "Your notes" sub-tab
    (x 9.6). Same specificity, a later sheet; here because boot CSS is at its
    cap. Below 600 there is no rail. */

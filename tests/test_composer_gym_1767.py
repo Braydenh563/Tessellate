@@ -7,19 +7,18 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tessellate.entry import manager_links
 from tests import _gym_1767 as fx
+from tests._app_js import frontend_text
+from tests._clock import pin_clock
 
 NOW = datetime.fromisoformat(fx.NOW)
 
 
 @pytest.fixture
 def notebook(session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     made = []
     for content, category, tags, written, edited, _links in fx.NOTES:
         entry = manager.create_entry(session, content, category, tags)
@@ -105,10 +104,9 @@ def test_connected_notes_in_meta(client, notebook):
 
 def test_more_button_keeps_focus():
     """(a) Pressing Show more must not focus a folded line (the label took a ring); the button toggles."""
-    from pathlib import Path
 
-    text = Path("frontend/js/ask-compose.js").read_text(encoding="utf-8")
-    more = text[text.index("function digestMore"):text.index("//: The digest's one offer")]
+    text = frontend_text("ask-digest.js")
+    more = text[text.index("function digestMore"):]
     assert ".focus(" not in more and "button.remove()" not in more and "tabIndex" not in more
     assert "Show fewer" in more
 

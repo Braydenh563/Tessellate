@@ -15,6 +15,9 @@ from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
+from tessellate.ai.recognise_around import AROUND_RX, unit_around
+from tessellate.ai.recognise_years import nearest_year
+from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of, holiday_day, holiday_said, region_subdiv
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -153,10 +156,10 @@ _RECENT_UNIT = r"(?:hours?|days?|weeks?|fortnights?|months?|years?)"
 _ROLLING = (
     #: A count makes it a run of days back from today, with any lead-in.
     rf"(?:{_PRE})?(?:(?:the|these|this) )?(?:last|past|previous) {_COUNT} {_RECENT_UNIT}",
-    #: No count: only after a lead-in or "the"; bare "last week" is the calendar week.
+    #: No count: only after "the"; "last week" is the calendar week, with or without "during" ("during last week", L-chat-326).
     #: Not "the last day of this month" or "the last week of the term": a
     #: "last" with an "of" after it names a place in something, not a run back.
-    rf"(?:(?:{_PRE})(?:the |these |this )?|the |these |this )(?:last|past) {_RECENT_UNIT}(?! of\b)",
+    rf"(?:(?:{_PRE})?(?:the |these |this ))(?:last|past) {_RECENT_UNIT}(?! of\b)|(?:{_PRE})past {_RECENT_UNIT}(?! of\b)",
     r"(?:the |this |these )?(?:last|past|previous) fortnight",
 )
 #: The fortnight ahead, the mirror of "the last fortnight": fourteen days
@@ -181,9 +184,11 @@ _PART_OF_DAY = (
 #: days back from today, and the answer says so (`LATELY_DAYS`).
 LATELY_DAYS = 14
 _LATELY = r"(?:very )?(?:recently|lately|of late)"
-_BEFORE_LAST = r"(?:the )?(?:week|month|year) before last"
+_BEFORE_LAST = r"(?:the )?(?:week|weekend|month|year) before last"
 _QUARTER = r"(?:the )?(?:last|this|next|previous|coming) quarter"
 _PREVIOUS_UNIT = r"the previous (?:week|weekend|month|year|quarter)"
+#: "Tuesday last week", "the Monday of the week before last": a day inside a named week (CHAT_PLAN U9).
+_DAY_IN_WEEK = r"(?:the )?(?:" + "|".join(sorted(_WEEKDAYS, key=len, reverse=True)) + r") (?:of |in )?(?:the )?(last week|this week|previous week|week before last)"
 #: "from Monday to Wednesday", "between March and May", "between 1 and 5
 #: October": two days or months, joined. A bare number is only the first end,
 #: and only before a day and month ("from 9 to 5" is a clock).
@@ -226,7 +231,7 @@ _SEASON_FIND = (
 _MONTH_YEAR = _MONTH_RE + r" (?:(?:19|20)\d{2}|" + _YEAR_WORD + r")"
 _PERIODS = (_LEAD_IN + _PART_OF_MONTH, *_SEASON_FIND)
 #: "early March last year", "late last year", "end of next month", "mid 2025".
-_PART_WORD = r"(?:mid|early|late|end of) (?:" + _MONTH_RE + _YEAR_NAMED + r"|(?:this|next|last) (?:month|year)|(?:19|20)\d{2})"
+_PART_WORD = r"(?:(?:in|at|during|towards?) (?:the )?)?(?:mid|early|late|end of) (?:" + _MONTH_RE + _YEAR_NAMED + r"|(?:this|next|last) (?:month|year)|(?:19|20)\d{2})"
 #: A day and its month, either way round, with a year or a year word.
 _DAY_FORMS = (
     #: "on the 14th of November" whole, never "on the 14th" of this month
@@ -241,9 +246,20 @@ _EDGE_INNER = (*_SEASON_FIND[1:], r"(?:the )?" + _SEASON_RE, _PART_OF_MONTH, _PA
                r"(?:last|this|next) (?:week|month|year)", r"\d{1,2}(?:st|nd|rd|th) of (?:next|this|last) month")
 #: "from March 20th": the month is the day's, not a window of its own.
 _NOT_A_DAY = r"(?! (?:the )?\d{1,2}(?:st|nd|rd|th)?\b)"
+#: "from 20 November" on its own is open-ended, the same as "since 20 November" (a range has "to" or "until" after it).
+_OPEN_FROM = r"(?:\d{1,2}(?:st|nd|rd|th)? (?:of )?" + _MONTH_RE + r"|" + _MONTH_RE + r" \d{1,2}(?:st|nd|rd|th)?)"
 _EDGES = (
+    r"from " + _OPEN_FROM + r"\b(?! (?:(?:of )?(?:\d{4}|(?:this|last|next) year)|to|until|till|and)\b)(?!\s*[-\u2013])",
     r"(?:before|until|till|after) (?:the )?(?:" + "|".join(_EDGE_INNER) + r")",
     r"since (?:the )?(?:" + "|".join((*_EDGE_INNER, _WEEKDAY_RE, r"yesterday", r"\d{4}-\d{2}-\d{2}", _SINCE_PART)) + r")",
+)
+
+#: A unit of days around a named day ("the week of 11 November") or a named month: the whole phrase
+#: is the window, never one day and a subject "during the week" (L-chat-315, `recognise_around`).
+_AROUND_DAY_INNER = (*_DAY_FORMS, r"(?:the )?" + _ORD, r"\d{4}-\d{2}-\d{2}", r"(?:last |this |next )?" + _WEEKDAY_RE, r"today|yesterday")
+_AROUND_DAY = (
+    _LEAD_IN + r"(?:the )?(?:week|weekend|week-end|fortnight|month) (?:of|before|after|following|around|leading up to) (?:" + "|".join(_AROUND_DAY_INNER) + r")",
+    _LEAD_IN + r"the month of " + _MONTH_RE + _YEAR_NAMED,
 )
 
 #: Every phrase `span` reads, longest forms first, as one pattern for `find`
@@ -265,6 +281,8 @@ _DATE_PHRASE_SOURCE = (
     r"\b(?:"
     + "|".join(
         (
+            *_AROUND_DAY,
+            "(?:on )?" + _DAY_IN_WEEK,
             *_EDGES,
             *_PERIODS,
             _WEEKEND,
@@ -299,7 +317,9 @@ _DATE_PHRASE_SOURCE = (
             r"(?:the )?end of (?:the )?(?:day|week|month|year)|eod",
             r"(?:in|during|from|by) " + _MONTH_RE + _NOT_A_DAY + r"(?: (?:\d{4}|" + _YEAR_WORD + r"))?",
             r"(?:in|during) (?:19|20)\d{2}(?![\d:.-])",
-            r"(?:(?:last|next|this) )?(?:christmas(?: day| eve)?|new year'?s? (?:day|eve)|new year)",
+            #: Every holiday `holiday_day` dates, not only Christmas and New Year (L-timeline-17): Easter and
+            #: Thanksgiving were dated since L-chat-64 but never found in a sentence.
+            r"(?:(?:last|next|this) )?(?:" + HOLIDAY_NAMES + r")",
             r"later today|today|tonight|yesterday|tomorrow",
             _WEEKDAY_RE,
         )
@@ -335,8 +355,9 @@ def _shift_months(day: date, months: int) -> date:
     return date(index // 12, index % 12 + 1, 1)
 
 
-def _week_of(day: date) -> tuple[date, date]:
-    monday = day - timedelta(days=day.weekday())
+def week_bounds(day: date, offset: int = 0) -> tuple[date, date]:
+    """The one week definition (the owner's decision, L-chat-336): Monday to Sunday, `offset` weeks from `day`'s."""
+    monday = day - timedelta(days=day.weekday()) + timedelta(days=7 * offset)
     return monday, monday + timedelta(days=6)
 
 
@@ -411,7 +432,7 @@ def _calendar_unit_span(which: str, unit: str, a: date) -> tuple[date, date, str
     if unit == "week":
         if which == "past":
             return a - timedelta(days=7), a, "week"
-        first, last = _week_of(a + timedelta(days=7 * step))
+        first, last = week_bounds(a + timedelta(days=7 * step))
         return first, last, "week"
     if unit == "weekend":
         saturday = a + timedelta(days=(5 - a.weekday()) % 7) if a.weekday() != 6 else a - timedelta(days=1)
@@ -516,12 +537,6 @@ _FIXED_DAYS = {
     "this morning": 0, "this afternoon": 0, "this evening": 0, "earlier today": 0,
 }
 
-_HOLIDAYS = {
-    "christmas": (12, 25), "christmas day": (12, 25), "christmas eve": (12, 24), "new year": (1, 1),
-    "new year's day": (1, 1), "new years day": (1, 1), "new year day": (1, 1), "new year's eve": (12, 31), "new years eve": (12, 31),
-}
-
-
 def _one_day(day: date) -> tuple[date, date, str]:
     return day, day, "day"
 
@@ -567,8 +582,11 @@ def _span_week_before_last(text: str, a: date, tense: str | None) -> Any:
         return _MISS
     unit = text.split()[-3]
     if unit == "week":
-        first, last = _week_of(a - timedelta(days=14))
+        first, last = week_bounds(a - timedelta(days=14))
         return first, last, "week"
+    if unit == "weekend":
+        #: The weekend just gone, one week earlier (the same weekday a week back has the same "last weekend").
+        return _calendar_unit_span("last", "weekend", a - timedelta(days=7))
     if unit == "month":
         first = _shift_months(a.replace(day=1), -2)
         return first, _month_end(first), "month"
@@ -635,6 +653,18 @@ def _shared_year(first: str, second: str) -> str:
     return first
 
 
+def _fit_range(first: tuple, last: tuple, first_said: str, second: str, a: date) -> tuple[tuple, date]:
+    """The two ends of "from X to Y" in years that put X before Y."""
+    end = last[1]
+    first, end = nearest_year(first, end, a) if end < first[0] and not re.search(r"\d{4}", first_said) and (first[0] - end).days > 300 else (first, end)
+    while end < first[0] and last[2] == "day":
+        end += timedelta(days=7)
+    #: "from November to February": the February after the November.
+    if end < first[0] and last[2] == "month" and not re.search(r"\d{4}$", second):
+        end = _month_end(_shift_months(last[0], 12))
+    return first, end
+
+
 def _span_between(text: str, a: date, tense: str | None) -> Any:
     found = re.fullmatch(r"(?:between )?(.+?)" + _JOIN.replace("(?:", "(?:") + r"(.+)", text) if re.search(_JOIN, text) else None
     if not found or " to " in found.group(2) or " and " in found.group(2):
@@ -645,12 +675,7 @@ def _span_between(text: str, a: date, tense: str | None) -> Any:
     first = _end_of_range(re.sub(r"(?:st|nd|rd|th)$", "", first_said), a, tense, last)
     if first is None or last is None:
         return _MISS
-    end = last[1]
-    while end < first[0] and last[2] == "day":
-        end += timedelta(days=7)
-    #: "from November to February": the February after the November.
-    if end < first[0] and last[2] == "month" and not re.search(r"\d{4}$", second):
-        end = _month_end(_shift_months(last[0], 12))
+    first, end = _fit_range(first, last, first_said, second, a)
     return first[0], end, ("month" if first[2] == last[2] == "month" else "day")
 
 
@@ -712,7 +737,7 @@ def _span_to_date(text: str, a: date, tense: str | None) -> Any:
     if not found:
         return _MISS
     unit = next(g for g in found.groups() if g)
-    start = {"week": _week_of(a)[0], "month": a.replace(day=1), "year": date(a.year, 1, 1)}[unit]
+    start = {"week": week_bounds(a)[0], "month": a.replace(day=1), "year": date(a.year, 1, 1)}[unit]
     return start, a, unit
 
 
@@ -765,7 +790,7 @@ def _weekday_named(which: str | None, target: int, a: date, tense: str | None) -
     if which == "next":
         return a + timedelta(days=7 - a.weekday() + target)
     if which == "this":
-        return _week_of(a)[0] + timedelta(days=target)
+        return week_bounds(a)[0] + timedelta(days=target)
     if which == "coming":
         return a + timedelta(days=(target - a.weekday()) % 7 or 7)
     return _nearest([a + timedelta(days=(target - a.weekday()) % 7), a - timedelta(days=(a.weekday() - target) % 7)], a, tense)
@@ -776,6 +801,15 @@ def _span_weekday(text: str, a: date, tense: str | None) -> Any:
     if not found:
         return _MISS
     return _one_day(_weekday_named(found.group(1), _WEEKDAYS[found.group(2)], a, tense))
+
+
+def _span_day_in_week(text: str, a: date, tense: str | None) -> Any:
+    found = re.fullmatch(_DAY_IN_WEEK, text)
+    if not found:
+        return _MISS
+    week = span(found.group(1), a, tense)
+    day = _WEEKDAYS[text.removeprefix("the ").split()[0]]
+    return _one_day(week[0] + timedelta(days=day)) if week else None
 
 
 def _span_iso(text: str, a: date, tense: str | None) -> Any:
@@ -862,7 +896,7 @@ def _span_end_of(text: str, a: date, tense: str | None) -> Any:
     found = re.fullmatch(r"(?:the )?end of (?:the )?(week|month|year)", text)
     if not found:
         return _MISS
-    return _one_day({"week": _week_of(a)[1], "month": _month_end(a), "year": date(a.year, 12, 31)}[found.group(1)])
+    return _one_day({"week": week_bounds(a)[1], "month": _month_end(a), "year": date(a.year, 12, 31)}[found.group(1)])
 
 
 def _span_month(text: str, a: date, tense: str | None) -> Any:
@@ -876,17 +910,18 @@ def _span_month(text: str, a: date, tense: str | None) -> Any:
 def _span_holiday(text: str, a: date, tense: str | None) -> Any:
     #: "last Christmas" is the latest one gone, "next Christmas" the next to come, "this Christmas" the one of this
     #: year (W8B 1111: it read as no date, so its window carried no year).
+    country = country_of(_CALL_LOCALE.get() or _HEMISPHERE["reported"])
+    #: The person's State or region (Settings, General, Calendar; L-timeline-20) when it is the locale's country's.
+    subdiv = region_subdiv(country)
     pointer, _, bare = text.partition(" ")
-    if pointer in ("last", "next", "this") and bare in _HOLIDAYS:
+    if pointer in ("last", "next", "this") and holiday_day(bare, a.year, country, subdiv):
         text, tense = bare, {"last": "past", "next": "future", "this": tense}[pointer]
         if pointer == "this":
-            month, day_n = _HOLIDAYS[text]
-            return _one_day(date(a.year, month, day_n))
-    if text not in _HOLIDAYS:
+            return _one_day(holiday_day(text, a.year, country, subdiv))
+    if holiday_day(text, a.year, country, subdiv) is None:
         return _MISS
-    month, day_n = _HOLIDAYS[text]
-    day = _nearest([date(a.year + k, month, day_n) for k in (-1, 0, 1)], a, tense or "future")
-    if tense != "past" and day == a and text.startswith("new year") and month == 1:
+    day = _nearest([d for d in (holiday_day(text, a.year + k, country, subdiv) for k in (-1, 0, 1)) if d], a, tense or "future")
+    if tense != "past" and day == a and text.startswith("new year") and text in HOLIDAYS and HOLIDAYS[text] == (1, 1):
         day = date(a.year + 1, 1, 1)
     return _one_day(day)
 
@@ -1063,11 +1098,28 @@ def _span_season(text: str, a: date, tense: str | None) -> Any:
     return first, last, "season"
 
 
+def _span_around_day(text: str, a: date, tense: str | None) -> Any:
+    """"the week of 11 November", "the weekend before Friday", "the month of October"."""
+    found = AROUND_RX.fullmatch(text)
+    if not found:
+        return _MISS
+    unit, word, rest = found.groups()
+    inner = span(rest, a, tense)
+    if inner is None:
+        return _MISS
+    first, last, grain = inner
+    if grain == "month" and unit == "month" and word == "of":
+        return inner
+    if first != last:
+        return _MISS
+    return unit_around(unit, word, first)
+
+
 #: Tried in this order: an earlier reader's pattern can be a prefix of a later one's.
 _SPAN_READERS = (
-    _span_edge, _span_fixed, _span_day_run, _span_between, _span_week_before_last, _span_calendar_unit, _span_weekend, _span_ahead, _span_recent, _span_lately, _span_to_date,
+    _span_around_day, _span_edge, _span_fixed, _span_day_run, _span_between, _span_week_before_last, _span_calendar_unit, _span_weekend, _span_ahead, _span_recent, _span_lately, _span_to_date,
     _span_other_day, _span_same_day, _span_ago, _span_in,
-    _span_nth, _span_weekday, _span_year, _span_iso, _span_month_day, _span_day_and_month, _span_ordinal,
+    _span_nth, _span_day_in_week, _span_weekday, _span_year, _span_iso, _span_month_day, _span_day_and_month, _span_ordinal,
     _span_part_of_period, _span_season, _span_part_of_month, _span_end_of, _span_month, _span_holiday,
 )
 
@@ -1102,6 +1154,9 @@ def span(phrase: str, anchor: date, tense: str | None = None, locale: str | None
     before, "I will see Sam on Friday" the one after. Grain is "day",
     "week", "month" or "year"."""
     text = " ".join(str(phrase or "").lower().replace(",", " ").split()).strip(" .")
+    text = re.sub(r"^(?:in|at|during|towards?) (?:the )?(?=(?:mid|early|late|end of) )", "", text)
+    text = re.sub(r"^from (?=" + _OPEN_FROM + r"$)", "since ", text)
+    text = re.sub(r"^(?:during|throughout|over|in) (?=(?:last|this|next|previous) (?:week|month|year|weekend)$)", "", text)
     text = re.sub(r"^(?:on|by|for|at|from) ", "", text)
     if not text:
         return None
@@ -1126,7 +1181,7 @@ def _window_words() -> re.Pattern[str]:
     global _WINDOW_WORDS
     if _WINDOW_WORDS is None:
         _WINDOW_WORDS = re.compile(
-            r"\b(?:" + "|".join((*_EDGES, *_PERIODS, _WEEKEND, *_ROLLING, _FORTNIGHT_AHEAD, *_TO_DATE, *_PART_OF_DAY, _BETWEEN, *_DAY_RUNS, *_DAY_FORMS, _PART_WORD, _MONTH_YEAR, _LATELY, _BEFORE_LAST,
+            r"\b(?:" + "|".join((*_AROUND_DAY, *_EDGES, *_PERIODS, _WEEKEND, *_ROLLING, _FORTNIGHT_AHEAD, *_TO_DATE, *_PART_OF_DAY, _BETWEEN, *_DAY_RUNS, *_DAY_FORMS, _PART_WORD, _MONTH_YEAR, _LATELY, _BEFORE_LAST,
                                  _QUARTER, _PREVIOUS_UNIT)) + r"|(?:the\s+)?(?:last|this|next|past|previous|coming)\s+(?:few\s+|couple\s+of\s+|\d{1,3}\s+|two\s+|three\s+|four\s+|five\s+|six\s+|seven\s+|eight\s+|nine\s+|ten\s+|eleven\s+|twelve\s+)?"
             r"(?:days?|weeks?|weekend|months?|years?|night|morning|evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
             r"|(?:the\s+)?week\s+before\s+last|(?:\d{1,3}|a|an|one|two|three|four|five|six)\s+(?:days?|weeks?|months?|years?)\s+ago"
@@ -1244,31 +1299,12 @@ def a_topic_phrase(question: str, phrase: str, *, holiday: bool = True) -> bool:
     #: "the Q4 report": a quarter with a noun after it names the thing, it does not date the note (R9-3).
     if re.fullmatch(r"q[1-4]", bare.lower()) and re.search(rf"\b{re.escape(bare)} [a-z]", (question or "")[:500], re.I):
         return True
-    return holiday and bare.lower().replace("'", "") in _TOPIC_HOLIDAYS and not _WHEN_ASK.search(question or "")
+    named = bare.lower().replace("'", "")
+    return holiday and (named in _TOPIC_HOLIDAYS or named in CALENDAR_TOPICS) and not _WHEN_ASK.search(question or "")
 
 
-#: The preposition a holiday or a bare weekend takes (audit 1031 C3: "nothing
-#: went into your notes Christmas" had none).
-_HOLIDAY_PREP = {
-    "christmas": "at Christmas", "xmas": "at Christmas", "easter": "at Easter", "new year": "at New Year",
-    "new year's": "at New Year", "halloween": "on Halloween", "thanksgiving": "at Thanksgiving",
-    "boxing day": "on Boxing Day", "valentine's day": "on Valentine's Day", "new year's day": "on New Year's Day",
-    "new year's eve": "on New Year's Eve", "christmas eve": "on Christmas Eve", "christmas day": "on Christmas Day",
-    "the weekend": "over the weekend", "weekend": "over the weekend",
-}
-
-
-def _holiday_said(low: str) -> str:
-    return _HOLIDAY_PREP.get(low.removeprefix("on ").removeprefix("at ").removeprefix("for ").strip(), "")
-
-
-_POINTED_HOLIDAY = lazy_compile(r"(?:last|next|this) (?:christmas(?: day| eve)?|new year'?s? (?:day|eve)|new year)", re.I)
-
-
-def with_holiday_year(phrase: str, day: date | None) -> str:
-    """"last Christmas" as "last Christmas (2025)": a holiday asked by pointer names its year, so the answer says which one
-    it read (W8B 1111). Any other phrase, or no day, is left as it is."""
-    return f"{phrase} ({day.year})" if day is not None and _POINTED_HOLIDAY.fullmatch(" ".join(phrase.split())) else phrase
+#: "end of November", "in the end of November", "late March": the end takes "at the", the rest "in".
+_PART_SAID = lazy_compile(r"(?:(?:in|at|during|towards?) (?:the )?)?(?P<part>mid|early|late|end of) .+")
 
 
 def adverbial(phrase: str) -> str:
@@ -1279,9 +1315,11 @@ def adverbial(phrase: str) -> str:
     "since 3 October" stand as they are. A range of days is "from" the first."""
     text = " ".join(str(phrase or "").split())
     low = text.lower()
-    if text and (said := _holiday_said(low)):
+    if text and (said := holiday_said(low)):
         return said
-    if _POINTED_HOLIDAY.fullmatch(low):
+    if part := _PART_SAID.fullmatch(low):
+        return ("at the " if part["part"] == "end of" else "in ") + text[part.start("part"):]
+    if POINTED_HOLIDAY.fullmatch(low):
         return text
     if not text or _ADVERB_LEAD.match(low):
         return text
@@ -1347,4 +1385,31 @@ __all__ = [
     "_MONTH_DAY",
     "_WEEKDAY",
     "_COMPUTED",
+    "NUMBER_WORD_PATTERN",
+    "number_word_value",
 ]
+
+
+# --- numbers spoken in words, one to ninety-nine ("twenty-one"), for the dates utility ---
+_NW_UNITS = (
+    "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
+).split()
+_NW_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+_NW_ONES = _NW_UNITS[:9]
+
+#: The regex source for one such number, longest forms first ("twenty-one" before "twenty").
+NUMBER_WORD_PATTERN = rf"(?:(?:{'|'.join(_NW_TENS)})(?:[- ](?:{'|'.join(_NW_ONES)}))?|{'|'.join(reversed(_NW_UNITS))})"
+
+_NW_VALUE = {w: i + 1 for i, w in enumerate(_NW_UNITS)} | {w: 20 + 10 * i for i, w in enumerate(_NW_TENS)}
+
+
+def number_word_value(said: str) -> int | None:
+    """The number `said` spells ("twenty-one" is 21), or None when it is no such number."""
+    parts = said.lower().replace("-", " ").split()
+    if not parts or not all(p in _NW_VALUE for p in parts):
+        return None
+    if len(parts) == 1:
+        return _NW_VALUE[parts[0]]
+    if len(parts) == 2 and _NW_VALUE[parts[0]] >= 20 and _NW_VALUE[parts[0]] % 10 == 0 and _NW_VALUE[parts[1]] < 10:
+        return _NW_VALUE[parts[0]] + _NW_VALUE[parts[1]]
+    return None

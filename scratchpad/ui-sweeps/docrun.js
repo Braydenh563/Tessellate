@@ -93,7 +93,8 @@ const ok = (n, c, d) => {
   // --- Stop ---------------------------------------------------------------------------
   await open("tick.js", "js", 'setInterval(() => console.log("tick"), 40);');
   await run(400);
-  await page.evaluate(() => [...document.querySelectorAll(".cm-run-head button")].find((b) => b.textContent.includes("Stop")).click());
+  //: The run bar's buttons are icon-only (documents-code.js docRunPanel), named by aria-label.
+  await page.evaluate(() => [...document.querySelectorAll(".cm-run-head button")].find((b) => b.getAttribute("aria-label") === "Stop").click());
   const afterStop = (await output()).rows.length;
   await page.waitForTimeout(500);
   out = await output();

@@ -13,15 +13,16 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, R
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api.routes_auth import require_unlock
+from tessellate.api.routes_auth import MAX_PASSWORD_CHARS, _check_current_password, require_unlock
 from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.core import deps, lantrust, sync_state
+from tessellate.core import lantrust_names
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import get_config, get_session
 from tessellate.entry import sync_extras, sync_keys, sync_link, sync_pull, sync_segments
 
 router = APIRouter(tags=["sync"])
-#: Registered open in `app.ROUTERS`: its own gate takes a session or a sync pass.
+#: Registered open in `app.ROUTER_ROWS`: its own gate takes a session or a sync pass.
 open_router = APIRouter(tags=["sync"])
 
 NO_DEVICE = "Allow this computer in Other devices on the other computer first."
@@ -96,16 +97,20 @@ def sync_status() -> dict:
 class PassBody(BaseModel):
     peer: str = Field(min_length=1, max_length=40)
     want_key: bool = False
+    #: The password again (L-world-class-929): a session is not proof of knowing it, and this hands out the
+    #: data key and a pass that outlives the session, so it is checked and throttled like `/auth/recovery-key`.
+    password: str = Field(min_length=1, max_length=MAX_PASSWORD_CHARS)
 
 
 @router.post("/sync/pass")
-def sync_pass(body: PassBody, request: Request) -> dict:
+def sync_pass(body: PassBody, request: Request, session: Session = Depends(get_session)) -> dict:
     """The other computer, signed in, asks for its pass (decision 11).
 
-    It must carry a device cookie. A device from the network that had to wait
+    It must carry a device cookie and the password. A device from the network that had to wait
     for Allow is listed already; one that did not have to (asking off, or
     this computer itself) is listed now, so Remove can always end the pass."""
     data_dir = deps.get_config().data_dir
+    _check_current_password(request, session, body.password)
     raw = request.cookies.get(lantrust.DEVICE_COOKIE, "")
     if not 20 <= len(raw) <= 100:
         raise HTTPException(status_code=403, detail=NO_DEVICE)
@@ -115,7 +120,7 @@ def sync_pass(body: PassBody, request: Request) -> dict:
     if must_wait and not lantrust.device_known(data_dir, raw):
         raise HTTPException(status_code=403, detail=NO_DEVICE)
     address = request.client.host if request.client else ""
-    name = f"Paired notebook, {lantrust.device_name(request.headers.get('user-agent'))}"
+    name = f"Paired notebook, {lantrust_names.device_name(request.headers.get('user-agent'))}"
     device = lantrust.remember_device(data_dir, raw, name, address)
     answer = {"pass": sync_state.issue_pass(data_dir, device), "device": sync_state.device_id(data_dir)}
     if body.want_key:

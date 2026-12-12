@@ -1,13 +1,15 @@
 """A dashboard widget never stays on "Loading…" (INBOX 513: Stats, Streak and
 the constellation "stuck loading"). The three share one `/insights/stats`
 request; one that never answered left all three empty, which the CSS shows as
-"Loading…" for good. Measured by `scratchpad/ui-sweeps/dashhang.js` (a stats
+"Loading…" for good. Measured by `scratchpad/ui-sweeps/dashstay.js`, second phase (a stats
 request held open: both cards end on Retry; Retry draws them)."""
 from pathlib import Path
 
+from tests._app_js import with_pieces
+
 _DIR = Path(__file__).resolve().parents[1] / "frontend" / "js"
 #: The constellation is dash-art.js since INBOX 1530 (d).
-JS = "\n".join((_DIR / name).read_text(encoding="utf-8") for name in ("dashboard.js", "dash-art.js"))
+JS = with_pieces("dashboard.js") + "\n" + (_DIR / "dash-art.js").read_text(encoding="utf-8")
 
 
 def test_the_shared_stats_request_has_a_deadline_and_forgets_a_failure():

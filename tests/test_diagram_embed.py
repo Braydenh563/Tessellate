@@ -18,15 +18,16 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from tests._app_js import index_html_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 MERMAID = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
 EMBED = (JS / "diagram-embed.js").read_text(encoding="utf-8")
 DRAW = (JS / "mermaid-draw.js").read_text(encoding="utf-8")
-INTER = (JS / "whiteboard-interchange.js").read_text(encoding="utf-8")
+INTER = frontend_text("whiteboard-interchange.js")
 BUILDER = (JS / "diagram-builder.js").read_text(encoding="utf-8")
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 
 
 def _fence(text: str, source: str, near: int = 0):
@@ -101,7 +102,7 @@ def test_the_board_object_opens_the_builder_and_the_textarea_dialog_is_gone():
     save = INTER[INTER.index("async function wbSaveDiagram(") : INTER.index("//: Editable shapes where the diagram stood")]
     assert save.count("wbPushUndo(") == 1 and save.count("await wbSaveObject(d)") == 1
     assert "if (d && !changed) return;" in save
-    assert "wbEditDiagram()" in (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+    assert "wbEditDiagram()" in frontend_text("whiteboard-commands.js")
 
 
 def test_a_reply_offers_open_as_a_diagram_only_in_chat_and_ask():
@@ -121,9 +122,12 @@ def test_export_is_svg_png_at_twice_the_viewbox_and_the_two_copies_in_the_builde
     assert "Math.ceil(box[2]) * 2" in EMBED and "Math.ceil(box[3]) * 2" in EMBED and '"image/png"' in EMBED
     #: The board's rasteriser and its bundle are not pulled in.
     assert "wbRasterizeSvg" not in EMBED
-    for row in ("Save as SVG", "Save as PNG", "Copy as Mermaid", "Copy as SVG"):
-        assert '"ph:' in BUILDER and row in BUILDER, row
-    assert 'ensureModule("diagramEmbed")' in BUILDER and "S.io.menu" in BUILDER
+    # The stated intent moved: the four exports are rows of the Save as and Copy as submenus (diagram-kindbar.js `more`).
+    kindbar = (JS / "diagram-kindbar.js").read_text(encoding="utf-8")
+    for group, row in (("Save as", "SVG"), ("Save as", "PNG"), ("Copy as", "Mermaid"), ("Copy as", "SVG")):
+        assert f'"ph:copy {group}"' in kindbar or f'"ph:download-simple {group}"' in kindbar
+        assert f'"{row}"' in kindbar.replace("ph:file-svg ", "").replace("ph:file-png ", "").replace("ph:code ", ""), row
+    assert 'ensureModule("diagramEmbed")' in BUILDER and "S.io.menu" in kindbar
 
 
 def test_a_press_on_the_picture_finds_a_node_even_though_mermaid_12_prefixes_the_ids():

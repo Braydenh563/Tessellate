@@ -43,3 +43,6 @@
 paths-ignore:
   - src/tessellate/search/searxng_settings.py
   - .claude/skills
+  # Vendored VADER (MIT, L-chat-394): upstream's code and lexicons, never patched here.
+  - src/tessellate/vendor/vaderSentiment.py
+  - src/tessellate/ai/data/vader

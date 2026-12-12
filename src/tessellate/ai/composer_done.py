@@ -62,6 +62,10 @@ def _says_verb(sentence, forms: frozenset[str]) -> bool:  # noqa: ANN001
     return not forms or bool(forms & set(_words(sentence.text)))  # noqa: SLF001
 
 
+#: "Also more distilled water." after "need to buy a spray bottle" still plans (L-chat-324).
+_CONTINUES = lazy_compile(r"^\s*(?:[-*]\s*)?(?:also|and|plus|too|then|more)\b", re.I)
+
+
 def _done_later(views: list, verb: frozenset[str], obj, task_view):  # noqa: ANN001, ANN202
     """A line written no earlier than an open task that says the doing
     ("Renewed my library membership today" beside "[ ] Renew library
@@ -70,8 +74,10 @@ def _done_later(views: list, verb: frozenset[str], obj, task_view):  # noqa: ANN
     for view in sorted(views, key=lambda v: v.written or since, reverse=True):
         if since and view.written and view.written < since:
             continue
+        carried = False
         for s in view.sentences:
-            if s.kind != "task" and _holds(s, obj) and _says_verb(s, verb) and not (planned(s.text) or _UNDONE.search(s.text)):
+            carried = planned(s.text) or (carried and bool(_CONTINUES.match(s.text)))
+            if s.kind != "task" and _holds(s, obj) and _says_verb(s, verb) and not (carried or _UNDONE.search(s.text)):
                 return view, s
     return None
 

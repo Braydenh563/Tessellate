@@ -26,6 +26,7 @@
     textInput.type = "text";
     textInput.maxLength = 500;
     textInput.value = reminder.text;
+    textInput.dataset.autocorrect = "";
     const dueInput = document.createElement("input");
     dueInput.type = "datetime-local";
     dueInput.value = toLocalInputValue(reminder.due_at);
@@ -83,12 +84,18 @@
         }
         editingReminderId = null;
         try {
-          await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
+          const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
+          //: The same Undo toast delete and snooze give (it was Ctrl+Z only).
+          toastAction(`Saved ${toastName(text, "the reminder")}.`, "Undo", async () => {
+            settleUndoFromToast(action);
+            await action.undo().catch((e) => toast(e.message, true));
+            toast(`Put back ${toastName(reminder.text, "the reminder")}.`);
+          });
         } catch (error) {
           //: A refusal (a new time already gone) says why and keeps the form.
           editingReminderId = reminder.id;
           if (error.isLockout) return;
-          toast(error.message || "Couldn't save that reminder.", true);
+          toast(error.message || voiceLine("failed", "save that reminder"), true);
           dueInput.setAttribute("aria-invalid", "true");
           dueInput.focus();
         }
@@ -104,7 +111,9 @@
     fields.className = "row";
     fields.style.flexWrap = "wrap";
     for (const field of [dueInput, prioritySelect, recurringSelect, alertSelect]) {
-      field.style.height = "var(--control-h)";
+      //: The buttons beside them take the touch band's 44px floor below 820px;
+      //: the fields take it too, or the due field sat 12px short (L193).
+      field.style.height = "max(var(--control-h), var(--target-min))";
       fields.append(field);
     }
     wrap.append(textInput, fields, row);
@@ -116,13 +125,114 @@
         event.preventDefault();
         event.stopPropagation();
         row.querySelectorAll("button")[1]?.click();
-      } else if (event.key === "Enter" && event.target.tagName === "INPUT") {
+      } else if ((event.key === "Enter" && event.target.tagName === "INPUT") || (event.key.toLowerCase() === "s" && (event.ctrlKey || event.metaKey))) {
+        //: Ctrl+S saves the form too (L-world-class-102), before the global chord says "nothing here".
         event.preventDefault();
+        event.stopPropagation();
         row.querySelector("button")?.click();
       }
     });
     setTimeout(() => textInput.focus(), 0);
     return wrap;
+  }
+
+  //: Ticking a reminder asks how it went and appends that to its note
+  //: (L-general-10), with the hash it read, so a meanwhile edit is a 409.
+  async function askReminderOutcome(reminder) {
+    if (!reminder.entry_id || (reminder.target_kind || "note") !== "note") return;
+    const said = await promptDialog("How did it go? One line, or skip", "", { confirmLabel: "Add to note" });
+    const line = String(said || "").replace(/\s+/g, " ").trim().slice(0, 300);
+    if (!line) return;
+    const write = async () => {
+      try {
+        const note = await apiJson(`/entries/${reminder.entry_id}`);
+        if (typeof note.content !== "string") throw new Error("locked");
+        const day = new Date().toLocaleDateString("en-CA");
+        const content = `${note.content.replace(/\s+$/, "")}\n\nOutcome (${day}): ${line}`;
+        const put = (text) => async () => { await apiJson(`/entries/${reminder.entry_id}`, { method: "PUT", body: JSON.stringify({ content: text }) }); };
+        await apiJson(`/entries/${reminder.entry_id}`, { method: "PUT", body: JSON.stringify({ content, base_hash: note.content_hash }) });
+        const action = pushUndo("Added an outcome to a note", put(note.content), put(content));
+        toastAction("Added the outcome to its note.", "Undo", async () => {
+          settleUndoFromToast(action);
+          await put(note.content)();
+        });
+      } catch (e) {
+        toast(voiceLine("failed", "add the outcome to its note", e.message), true, { action: ["Try again", write] });
+      }
+    };
+    await write();
+  }
+
+  //: L-general-12: the overdue ones, one decision each (Still matters leaves it
+  //: as it is, Drop moves it to the bin, Reschedule takes tomorrow 9am), or one
+  //: decision for all of them. Applied together, with one Undo.
+  function openOverdueTriage(items) {
+    const choice = new Map(items.map((r) => [r.id, "keep"]));
+    openSheet({
+      label: "Overdue reminders",
+      sub: "Decide each one, or apply one choice to all.",
+      name: "reminder-triage",
+      build: (card, close) => {
+        const list = document.createElement("ul");
+        list.className = "entry-list";
+        const options = [["keep", "Still matters"], ["drop", "Drop"], ["move", "Reschedule"]];
+        const paint = () => {
+          for (const pick of list.querySelectorAll("select")) pick.value = choice.get(Number(pick.dataset.id));
+        };
+        for (const reminder of items) {
+          const li = document.createElement("li");
+          li.dataset.id = reminder.id;
+          const text = document.createElement("span");
+          text.className = "reminder-text";
+          text.textContent = `${reminder.text} · ${relativeWhen(reminder.due_at)}`;
+          const pick = buildSelect(options, "keep");
+          pick.setAttribute("aria-label", `Decide: ${reminder.text}`);
+          pick.dataset.id = reminder.id;
+          pick.addEventListener("change", () => choice.set(reminder.id, pick.value));
+          li.append(text, pick);
+          list.appendChild(li);
+        }
+        const bulk = document.createElement("div");
+        bulk.className = "row";
+        const all = document.createElement("span");
+        all.className = "muted";
+        all.textContent = "Apply to all:";
+        bulk.appendChild(all);
+        for (const [value, label] of options) {
+          bulk.appendChild(smallButton(label, `${label} for every overdue reminder`, () => {
+            for (const r of items) choice.set(r.id, value);
+            paint();
+          }));
+        }
+        const apply = document.createElement("button");
+        apply.type = "button";
+        apply.textContent = "Apply";
+        apply.addEventListener("click", async () => {
+          const drops = items.filter((r) => choice.get(r.id) === "drop");
+          const moves = items.filter((r) => choice.get(r.id) === "move");
+          close();
+          if (!drops.length && !moves.length) return;
+          const when = presetDate("tomorrow").toISOString();
+          const put = (r, body) => apiJson(`/reminders/${r.id}`, { method: "PUT", body: JSON.stringify({ ...body, restore: true }) });
+          const forward = async () => {
+            await Promise.all([...drops.map((r) => api(`/reminders/${r.id}`, { method: "DELETE" })), ...moves.map((r) => put(r, { due_at: when }))]);
+            loadReminders();
+          };
+          const back = async () => {
+            await Promise.all([...drops.map((r) => api(`/reminders/${r.id}/restore`, { method: "POST" })), ...moves.map((r) => put(r, { due_at: r.due_at }))]);
+            loadReminders();
+          };
+          await forward().catch((e) => { toast(e.message, true); loadReminders(); });
+          const action = pushUndo("Sorted overdue reminders", back, forward);
+          toastAction(`Dropped ${drops.length}, rescheduled ${moves.length}.`, "Undo", async () => {
+            settleUndoFromToast(action);
+            await back();
+          });
+        });
+        card.append(list, bulk, apply);
+        paint();
+      },
+    });
   }
 
   async function snoozeReminderTo(reminder, when) {
@@ -142,12 +252,64 @@
       await put({ due_at: when.toISOString(), done: false });
       loadReminders();
     });
-    toastAction(`Snoozed to ${whenText(when)}.`, "Undo", async () => {
+    toastAction(`Snoozed to ${reminderDueText(when)}.`, "Undo", async () => {
       settleUndoFromToast(action);
       await back();
     });
   }
 
+  //: A reminder to the bin, and its Undo restores rather than recreating (row 30).
+  loadReminders.binOne = async function (reminder) {
+    await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
+    loadReminders();
+    const restore = async () => {
+      await apiJson(`/reminders/${reminder.id}/restore`, { method: "POST" });
+      loadReminders();
+    };
+    const rebin = async () => {
+      await apiJson(`/reminders/${reminder.id}`, { method: "DELETE" });
+      loadReminders();
+    };
+    const action = pushUndo("Moved a reminder to the bin", restore, rebin);
+    toastAction(`Moved ${toastName(reminder.text, "the reminder")} to the bin.`, "Undo", async () => {
+      settleUndoFromToast(action);
+      await restore().catch((e) => toast(e.message, true));
+      toast(`Restored ${toastName(reminder.text, "the reminder")}.`);
+    });
+  };
+
+  //: The new-reminder form as a sheet below 1100 (wiring.js `openReminderCompose` fetches this file first).
+  function reminderComposeOpen() {
+    const form = $("reminder-compose");
+    if (!form) return;
+    // The sentence box: its times need no model (UX-01).
+    const field = () => $("reminder-magic") || $("reminder-text");
+    if (!window.matchMedia(REMINDER_SHEET).matches) {
+      field()?.focus();
+      return;
+    }
+    if (reminderComposeSheetClose) return;
+    const home = form.parentElement;
+    const next = form.nextElementSibling;
+    reminderComposeSheetClose = openSheet({
+      label: "New reminder",
+      name: "reminder-compose",
+      returnFocus: $("reminders-new"),
+      build: (card) => {
+        card.classList.add("reminder-compose-card");
+        card.appendChild(form);
+      },
+      onClose: () => {
+        reminderComposeSheetClose = null;
+        home.insertBefore(form, next && next.parentElement === home ? next : null);
+      },
+    });
+    field()?.focus();
+  }
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { reminderEditForm, snoozeReminderTo });
+  //: The outcome prompt and the triage sheet ride on `snoozeReminderTo`, which is
+  //: already global: two more names would break the shared-scope cap.
+  Object.assign(snoozeReminderTo, { askOutcome: askReminderOutcome, triage: openOverdueTriage });
+  Object.assign(window, { reminderEditForm, snoozeReminderTo, reminderComposeOpen });
 })();

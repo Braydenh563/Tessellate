@@ -18,7 +18,7 @@ html:has(> .desk-page) {
   color: var(--text);
 }
 .desk-card {
-  background: var(--bg);
+  background: var(--page);
 }
 .desk-root {
   position: fixed;
@@ -37,7 +37,7 @@ html:has(> .desk-page) {
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--bg);
+  background: var(--page);
   box-shadow: var(--shadow-md);
   min-height: 0;
   overflow: auto;
@@ -213,6 +213,17 @@ html:has(> .desk-page) {
 }
 .desk-pet:active {
   cursor: grabbing;
+}
+/* One flat box over the figure (L744): a pointer moving over the companion hit-tested its few hundred SVG parts
+   on every move, though none takes a pointer; this lid is what the pointer meets, and the button under it
+   keeps its cursor, its drag and its name. */
+.desk-pet {
+  position: relative;
+}
+.desk-pet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 .desk-figure {
   position: relative;

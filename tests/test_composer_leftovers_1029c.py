@@ -6,12 +6,12 @@ Fixed clock: Thursday 29 October 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
 import re
 
 import pytest
 
-from tessellate.api import routes_chat
 from tessellate.api import chat_said
 from tessellate.entry import manager
 from tests.test_composer_grammar_1029b import book  # noqa: F401  (the fixture)
@@ -33,14 +33,14 @@ FUNCTION_WORDS = ("about", "above", "after", "again", "against", "also", "becaus
 def test_a_function_word_is_never_the_word_a_note_is_about(session, word):
     manager.create_entry(session, f"{word.capitalize()} cats and dogs, and the garden")
     session.commit()
-    assert routes_chat._newest_word(session) not in FUNCTION_WORDS
+    assert chat_said._newest_word(session) not in FUNCTION_WORDS
 
 
 @pytest.mark.parametrize("title", ["Note 1 about cats", "Note 2 about cats", "Notes about cats"])
 def test_a_note_titled_note_n_about_x_is_about_x(session, title):
     manager.create_entry(session, title)
     session.commit()
-    assert routes_chat._newest_word(session) == "cats"
+    assert chat_said._newest_word(session) == "cats"
 
 
 @pytest.mark.parametrize("word", FUNCTION_WORDS)
@@ -171,13 +171,11 @@ def test_the_lead_note_is_the_one_the_subject_names(book, question, lead, never,
 def test_a_recap_request_reads_in_linear_time(text):
     """CodeQL 1862: a lazy span before "\\W*$" was polynomial on runs of
     spaces; the long or odd request comes back as it came, at once."""
-    import time
-
     from tessellate.ai.activity import as_recap
 
-    start = time.perf_counter()
+    start = cpu_now()
     assert as_recap(text) == text
-    assert time.perf_counter() - start < 0.2
+    assert cpu_now() - start < 0.2
 
 
 def test_a_recap_request_still_drops_its_closing_marks():

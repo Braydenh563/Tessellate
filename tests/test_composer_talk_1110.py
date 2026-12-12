@@ -14,18 +14,18 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import commands, composer_digest, composer_replies, composer_talk, find_topic
-from tessellate.api import chat_said, chat_turn, routes_chat
+from tessellate.ai import commands, composer_replies, composer_talk, find_topic
+from tessellate.ai import composer_digest_chips
 from tessellate.entry import manager
 import tests._seed_1031c as seed_c
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 11, 10, 9, 0)
 
 
 @pytest.fixture(autouse=True)
 def _fixed_now(monkeypatch):
-    for module in (routes_chat, chat_said, chat_turn):
-        monkeypatch.setattr(module, "user_now", lambda _config: NOW)
+    pin_clock(monkeypatch, NOW)
 
 
 def _events(client, question, **body):
@@ -162,10 +162,10 @@ def test_make_a_checklist_for_my_trip_makes_the_note(client):
 
 
 def test_the_prose_asks_and_the_button_keeps_its_label():
-    offer = composer_digest._asked({"kind": "reminder", "label": "Remind you to ask the tutor?", "text": "Ask the tutor"})
+    offer = composer_digest_chips._asked({"kind": "reminder", "label": "Remind you to ask the tutor?", "text": "Ask the tutor"})
     assert offer["label"] == "Remind you to ask the tutor?" and offer["line"] == "Shall I remind you to ask the tutor?"
     other = {"kind": "reminder", "label": "Want a nudge to ask the tutor?"}
-    assert composer_digest._asked(other) == other
+    assert composer_digest_chips._asked(other) == other
 
 
 # --- B27 ---------------------------------------------------------------------

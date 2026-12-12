@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,7 +25,7 @@ def _fn(text: str, name: str) -> str:
 
 
 def test_the_hover_card_stands_below_the_top_bar_and_flips_below_its_dot():
-    body = _fn(frontend_text("js/graph-canvas.js"), "gcHoverCardFrame")
+    body = _fn(canvas_text(), "gcHoverCardFrame")
     #: Intent moved (the owner, 2026-11-08: the card cut off by the graph's own
     #: dock): the floor is `graphPanelRoom`'s, which reads the top bar and the dock.
     assert "const { box, floor: under } = graphPanelRoom();" in body
@@ -34,7 +35,7 @@ def test_the_hover_card_stands_below_the_top_bar_and_flips_below_its_dot():
 
 
 def test_the_popup_room_names_the_floor_under_the_top_bar():
-    graph = frontend_text("js/graph.js")
+    graph = frontend_text("graph.js")
     room = _fn(graph, "graphPanelRoom")
     assert 'getElementById("top-bar")' in room and "floor" in room
     place = _fn(graph, "placeGraphPopup")
@@ -70,7 +71,7 @@ def test_the_grip_is_not_a_strip_under_the_dock():
 
 
 def test_the_placement_waits_out_an_edge_resize():
-    place = _fn(frontend_text("js/graph.js"), "placeGraphPopup")
+    place = _fn(frontend_text("graph.js"), "placeGraphPopup")
     wait = place.index('popup.classList.contains("panel-moving")')
     assert wait < place.index("graphPanelRoom()") and "graphLate.sizing = true;" in place
     assert "graphLate.popupDragged = true;" in place[place.index("if (graphLate.sizing)") :]
@@ -93,7 +94,7 @@ def test_the_corner_is_a_square_and_an_edge_is_the_rest():
 
 
 def test_a_self_requested_frame_has_an_end():
-    draw = frontend_text("js/graph-canvas.js")
+    draw = canvas_text()
     assert "if (s.selfFrames === gcRequestDraw.selfCap) {" in draw and "s.fadeSnap = true;" in draw
     step = _fn(draw, "gcFadeStep")
     assert "s.fadeSnap" in step and "s.hoverEase = 1;" in step
@@ -105,7 +106,18 @@ def test_the_floor_is_the_lower_foot_of_the_top_bar_and_the_graph_dock():
     """The owner, 2026-11-08: "the top of popup cards can be cut off by the top bar
     in the graph on hover"; the bar was the graph's dock, over the map's top (a card
     25px under it at 1440, 65px at 390, measured by a throwaway sweep)."""
-    room = _fn(frontend_text("js/graph.js"), "graphPanelRoom")
+    room = _fn(frontend_text("graph.js"), "graphPanelRoom")
     assert 'document.querySelector(\'.dock[data-dock-name="graph"]\')' in room
     assert "floor = Math.max(floor, at.bottom - box.top)" in room
     assert "at.top < box.top + box.height / 2" in room
+
+
+def test_the_hover_cards_floor_is_read_once_per_120_ms():
+    """L-graph-37: the floor read three boxes after the card's fill on every
+    hover frame, a forced layout each (13 ms of the 2,000-note hover profile at
+    4x CPU). It moves only with a scroll or a resize, so it is kept as the
+    pointer's canvas box is (`gcWorldPoint`)."""
+    body = _fn(canvas_text(), "gcHoverCardFrame")
+    assert "if (s._cardSeen === undefined || now - s._cardSeenAt > 120) {" in body
+    assert body.index("_cardSeenAt > 120") < body.index("graphPanelRoom()")
+

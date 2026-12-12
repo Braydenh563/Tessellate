@@ -59,7 +59,7 @@ function toggleRowExpanded(id) {
     //: the local map already learned not to be.
     if (notesRailId === id) notesRailId = null;
   }
-  const li = document.querySelector(`#entry-list > li[data-id="${id}"]`);
+  const li = noteRowFor(id);
   if (!li) return renderEntries();
   //: **In place, and animated** (INBOX 676, the owner: "the dropdown and
   //: collapse should be a smooth animation adn not sudden and janky"). This
@@ -99,7 +99,7 @@ function toggleRowExpanded(id) {
 
 //: Only with a model running (`modelStatus` is the status poll's, status.js).
 function reviewNudgeWanted() {
-  return typeof modelStatus !== "undefined" && modelStatus?.ollama_running === true;
+  return typeof modelStatus !== "undefined" && modelStatus?.model_ready === true;
 }
 
 //: The bell says so once a week, past a handful, as it does for untagged.
@@ -156,9 +156,10 @@ async function refreshNoteSearchWhy() {
   // out in the list is the app's own "open note", and it is what makes the
   // third signal (distance over the links) mean anything. Two open rows, or
   // none, is not a context, and passing a guess would put "linked to the open
-  // note" on a note linked to something nobody is reading.
+  // note" on a note linked to something nobody is reading. On card view the
+  // last card clicked or focused counts (L709, the owner 2026-11-12).
   const open =
-    editingId || (expandedRows.size === 1 ? [...expandedRows][0] : null);
+    appState.get("note") || (expandedRows.size === 1 ? [...expandedRows][0] : null) || Number($("entry-list")?.dataset.lastCard) || null;
   let body;
   try {
     // 50 is the endpoint's own ceiling (`routes_search.MAX_LIMIT`): a search
@@ -250,7 +251,19 @@ async function loadSemanticEntries(asked, generation) {
   //: is at most 50 hits, so nothing here needs paging; the list is then read
   //: by id, which is also what keeps the bin, the archive and the boards out
   //: of it (the index holds them, flagged), and put in the engine's order.
-  const found = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", asked))}&kind=note&limit=50`);
+  //: Meaning search not ready (a 503 while the engine warms up): the list falls back to the words and says so
+  //: (L-ui-modernisation-324), instead of a list that read "Your notebook is empty" on 220 notes.
+  let found;
+  try {
+    found = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", asked))}&kind=note&limit=50`, { silent: true });
+  } catch (error) {
+    if (generation !== _entriesLoadGeneration) return;
+    noteEngine.semanticDown = true;
+    toast("Meaning search is not ready yet, so this list matches your words.", "info");
+    return _loadEntries();
+  }
+  //: The notebook's size before the list became the engine's answer, for "N of M".
+  if (!noteSemanticLoaded()) noteEngine.fullTotal = allEntries.length;
   const order = (found.hits || []).map((hit) => hit.id);
   const rows = order.length ? await apiJson(`/entries?ids=${order.join(",")}&preview=300`) : [];
   if (generation !== _entriesLoadGeneration) return; // a newer load took over

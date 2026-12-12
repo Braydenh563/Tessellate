@@ -8,6 +8,7 @@ centre maths is pure, so it runs in node; the wiring is read from source.
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -17,7 +18,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
 
 
 def _fn(name: str) -> str:
@@ -76,3 +77,24 @@ def test_standing_a_frame_upright_stands_up_what_it_holds() -> None:
     assert "wbFrameTurnOrigin(item, alone)" in reset
     assert "wbFrameTurnLive(item)" in reset and "wbFrameTurnEnd(item," in reset
     assert "wbResetRotation(turn, e.ctrlKey || e.metaKey)" in WB
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_a_turned_frame_still_holds_what_its_turn_carried_out_of_its_upright_box() -> None:
+    """L-whiteboard-83: a 600x300 frame turned 42 degrees carries a note at its far end well
+    outside the frame's upright rectangle, so the reset's capture (the upright-rectangle rule)
+    missed it and it stayed tilted (measured: reset left the note at 314,255 and 42 degrees).
+    A turned frame holds what is inside its own turned rectangle, by the item's centre."""
+    holds = _fn("wbFrameHolds")
+    script = (
+        holds
+        + "\nconst f = {x:0,y:0,width:600,height:300,rotation:42};"
+        + "\nconst up = {x:0,y:0,width:600,height:300,rotation:0};"
+        + "\nconst far = {minX:234,minY:195,maxX:394,maxY:315};"  # the note after the turn: centre 314,255
+        + "\nconst out = {minX:900,minY:900,maxX:960,maxY:960};"
+        + "\nconst inside = {minX:20,minY:20,maxX:100,maxY:100};"
+        + "\nconsole.log(JSON.stringify([wbFrameHolds(f,far,300),wbFrameHolds(f,out,300),wbFrameHolds(up,inside,300),wbFrameHolds(up,far,300)]));"
+    )
+    got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert got == [True, False, True, False]
+    assert "wbFrameHolds(frame, box, fb)" in _fn("wbFrameContents")

@@ -122,10 +122,17 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
         # download for close to the same answers. `hf.co/…` because neither is
         # in Ollama's curated library, the same shape the vision and ocr
         # groups already use for that situation, and the UD-Q4_K_XL tag is
-        # Unsloth's own dynamic quant rather than a plain Q4.
+        # Unsloth's own dynamic quant rather than a plain Q4. `licence` and
+        # `licence_url` (INBOX 1851): the card prints the licence the Hub model
+        # card states (read 2026-11-21: Apache-2.0 for Gemma 4 and Qwen3-VL), so
+        # nobody has to trust that a re-upload is open. EmbeddingGemma is the
+        # opposite case and is not offered as a GGUF here: even unsloth's copy
+        # is `license:gemma`, so it stays behind Google's terms (core/embedmodels.py).
         {"name": "hf.co/unsloth/gemma-4-E2B-it-qat-GGUF:UD-Q4_K_XL", "size": "~4.0 GB",
+         "licence": "Apache-2.0", "licence_url": "https://huggingface.co/unsloth/gemma-4-E2B-it-qat-GGUF",
          "purpose": "MoE, quantisation-aware 4-bit: e2b answers at roughly half the download"},
         {"name": "hf.co/unsloth/gemma-4-E4B-it-qat-GGUF:UD-Q4_K_XL", "size": "~5.3 GB",
+         "licence": "Apache-2.0", "licence_url": "https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF",
          "purpose": "MoE, quantisation-aware 4-bit: e4b answers at roughly half the download"},
         # `label`: what the card prints. The pull tag stays "gemma4:26b" (the
         # model is the 26B-A4B one: 26B of weights, about 4B active per word).
@@ -159,7 +166,9 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
     # never offered in the first place.
     "vision": [
         {"name": "moondream", "size": "~1.7 GB", "purpose": "Tiny and fast: the one to try on modest hardware"},
-        {"name": "hf.co/LiquidAI/LFM2.5-VL-1.6B-GGUF", "size": "~1.6 GB", "purpose": "Liquid's small vision model, not in Ollama's own library, pulled from its publisher's Hub repo instead"},
+        {"name": "hf.co/LiquidAI/LFM2.5-VL-1.6B-GGUF", "size": "~1.6 GB",
+         "licence": "LFM Open License v1.0", "licence_url": "https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B-GGUF/blob/main/LICENSE",
+         "terms_url": "https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B-GGUF/blob/main/LICENSE", "purpose": "Liquid's small vision model, not in Ollama's own library, pulled from its publisher's Hub repo instead"},
         {"name": "qwen3-vl:2b", "size": "~1.9 GB", "purpose": "Smallest of the Qwen-VL line"},
         {"name": "qwen2.5vl:3b", "size": "~2.2 GB", "purpose": "A fallback for the 2B/4B Qwen3-VL entries either side of it, if either is ever pulled from Ollama's library and not this catalogue"},
         {"name": "qwen3-vl:4b", "size": "~3.3 GB", "purpose": "A step up from the 2B"},
@@ -191,13 +200,19 @@ SUGGESTED_MODELS: dict[str, list[dict]] = {
     # core/docview.py's scanned-page path wants, and picking moondream for it
     # gets a description of a page instead of the page.
     "ocr": [
+        # Hub licences read 2026-11-21 (INBOX 1852): the ggml-org GGUF repos declare none, so
+        # the card links the base model that does (GLM-OCR and DeepSeek-OCR are MIT).
         {"name": "hf.co/ggml-org/GLM-OCR-GGUF:Q8_0", "size": "~1.4 GB",
+         "licence": "MIT", "licence_url": "https://huggingface.co/zai-org/GLM-OCR",
          "purpose": "Best size-to-accuracy here. Tables and layout, 8 languages, start with this one"},
         {"name": "hf.co/PaddlePaddle/PaddleOCR-VL-1.6-GGUF:Q8_0", "size": "~1.8 GB",
+         "licence": "Apache-2.0", "licence_url": "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6-GGUF",
          "purpose": "Layout, tables, formulas, charts. Strong on structured pages"},
         {"name": "hf.co/unsloth/Qwen3-VL-4B-Instruct-GGUF:Q4_K_M", "size": "~2.5 GB",
+         "licence": "Apache-2.0", "licence_url": "https://huggingface.co/unsloth/Qwen3-VL-4B-Instruct-GGUF",
          "purpose": "Reads documents and answers about them, a VLM as well as a reader"},
         {"name": "hf.co/ggml-org/DeepSeek-OCR-GGUF:Q8_0", "size": "~3.6 GB",
+         "licence": "MIT", "licence_url": "https://huggingface.co/deepseek-ai/DeepSeek-OCR",
          "purpose": "The most accurate on dense and handwritten pages. Needs ~8 GB", "ram_gb": 8},
     ],
 }
@@ -427,8 +442,11 @@ def known_feature(feature: str) -> Feature:
 class ModelManager:
     """Reads/writes the active-model preferences."""
 
-    def __init__(self, config: ConfigManager, feature: str | None = None) -> None:
+    def __init__(self, config: ConfigManager, feature: str | None = None, once: str = "") -> None:
         self._config = config
+        #: One turn's model, named by the person's regenerate-with choice (L165);
+        #: wins over the feature's own override and the app's chat model.
+        self._once = once
         #: Which feature's work this manager is answering for, or None for the
         #: app's own preferences. A *view*, not a mode: `for_feature` hands
         #: back a second manager over the same config rather than setting a
@@ -441,10 +459,14 @@ class ModelManager:
         #: it the view for its own surface and the right model arrives.
         self._feature = feature
 
+    def for_model(self, name: str) -> "ModelManager":
+        """This view, answering with `name` for the one turn that asked."""
+        return ModelManager(self._config, self._feature, (name or "").strip())
+
     def for_feature(self, feature: str) -> "ModelManager":
         """This manager, answering as one feature (decision 1)."""
         known_feature(feature)
-        return ModelManager(self._config, feature)
+        return ModelManager(self._config, feature, self._once)
 
     def _override_for_role(self, role: str) -> str:
         """This view's override, if it replaces *this* role.
@@ -561,7 +583,7 @@ class ModelManager:
         return rows
 
     def chat_model(self) -> str:
-        return self._override_for_role("chat") or self._config.get_preference(
+        return self._once or self._override_for_role("chat") or self._config.get_preference(
             "chat_model", "llama3.2"
         )
 
@@ -946,6 +968,7 @@ def _is_app_pair(db: object, embeddings: object) -> bool:
     try:
         return db is APP_GETTERS["db"]() and embeddings is APP_GETTERS["embeddings"]()
     except Exception:  # noqa: BLE001  # no app state: a script or a test
+        logging.getLogger(__name__).debug("_is_app_pair: no app state: a script or a test", exc_info=True)
         return False
 
 
@@ -1102,6 +1125,7 @@ def _is_app_client(client: object) -> bool:
     try:
         return client is APP_GETTERS["ollama"]()
     except Exception:  # noqa: BLE001  # no app state: a script or a test
+        logging.getLogger(__name__).debug("_is_app_client: no app state: a script or a test", exc_info=True)
         return False
 
 
@@ -1113,6 +1137,11 @@ def pull_model(name: str) -> None:
         if job is None or job.status != "running":
             job = _pull_jobs[name] = Job(kind="pull", name=name)
     _run_pull(APP_GETTERS["ollama"](), name, job)
+    if job.status == "error":
+        #: The durable row's ending comes from what this raises: swallowed,
+        #: a failed download read `state: "done", error: ""` in `/jobs` while
+        #: the Tasks history said failed (L-general-147).
+        raise OllamaError(job.error or f"Downloading {name} did not finish.")
 
 
 def _ollama_models_dir() -> Path:
@@ -1127,6 +1156,20 @@ def _check_room(client: OllamaClient, wanted: int) -> None:
     short = diskspace.shortfall(_ollama_models_dir(), wanted)
     if short:
         raise OllamaError(f"Not enough free space: free up {diskspace.human_bytes(short)} and try again.")
+
+
+#: Called with a model's name once its download has finished. The API layer
+#: registers the filing model's warm-up here (`routes_models._warm_after_pull`):
+#: `janitor` imports this module, so this module cannot import it back.
+AFTER_PULL: list = []
+
+
+def same_model_name(a: str, b: str) -> bool:
+    """`llama3.2` and `llama3.2:latest` are one model, as Ollama resolves them."""
+    def bare(name: str) -> str:
+        return name[: -len(":latest")] if name.endswith(":latest") else name
+
+    return bool(a) and bare(a) == bare(b)
 
 
 def _run_pull(client: OllamaClient, name: str, job: Job) -> None:
@@ -1159,6 +1202,11 @@ def _run_pull(client: OllamaClient, name: str, job: Job) -> None:
             name=name,
             duration_ms=(time.monotonic() - started) * 1000,
         )
+        for hook in AFTER_PULL:
+            try:
+                hook(name)
+            except Exception:  # noqa: BLE001  # a warm-up that fails must not turn a finished download into an error
+                logging.getLogger("tessellate.models").info("after-pull hook failed for %s", name, exc_info=True)
     except OllamaError as exc:
         # Surface the failure so the UI can offer a retry, never leave
         # a half-download looking installed (§6.5).
@@ -1181,16 +1229,19 @@ _NOT_CHAT = ("ocr", "embed", "vl", "vision", "llava", "moondream", "minicpm-v", 
 _CHOOSE_MAX_BYTES = 10 * 1024**3
 
 
+def is_chat_capable(name: str) -> bool:
+    """Whether an installed model's name reads as a general chat model (not
+    OCR, embeddings or a pictures-only model)."""
+    words = set(re.split(r"[^a-z0-9.]+", name.lower()))
+    return not any(word in words or name.lower().startswith(word) for word in _NOT_CHAT)
+
+
 def choose_installed_chat_model(installed: list[dict]) -> str | None:
     """The chat model to use when the stored one is not installed (the owner,
     2026-10-07: "the app should detect and smart choose the available models
     if the user has one or more on first launch"): the largest general chat
     model up to 10 GB on disk, else None."""
-    def is_chat(name: str) -> bool:
-        words = set(re.split(r"[^a-z0-9.]+", name.lower()))
-        return not any(word in words or name.lower().startswith(word) for word in _NOT_CHAT)
-
-    fits = [m for m in installed if m.get("name") and is_chat(m["name"]) and int(m.get("size") or 0) <= _CHOOSE_MAX_BYTES]
+    fits = [m for m in installed if m.get("name") and is_chat_capable(m["name"]) and int(m.get("size") or 0) <= _CHOOSE_MAX_BYTES]
     if not fits:
         return None
     return max(fits, key=lambda m: int(m.get("size") or 0))["name"]

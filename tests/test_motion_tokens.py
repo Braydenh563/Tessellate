@@ -252,7 +252,11 @@ def test_the_interface_tokens_resolve_against_the_switch():
     off = re.search(r':root\[data-ui-motion="off"\]\s*\{([^}]*)\}', text)
     assert off, "no `:root[data-ui-motion=\"off\"]` block: the switch resolves nothing"
     for token in UI_TOKENS:
-        assert re.search(rf"{token}:\s*var\(--motion-[a-z]+\)", text), f"{token} is not a motion token when on"
+        # Exit and stagger had a plain twin (`--motion-exit`, `--motion-step`) that
+        # nothing outside the switch read; L-ui-modernisation-262 merged each into
+        # its `--ui-*` name, so those two hold the scale's step themselves.
+        on = r"var\(--motion-[a-z]+\)" if token not in ("--ui-exit", "--ui-step") else r"\d+(?:\.\d+)?m?s;"
+        assert re.search(rf"{token}:\s*{on}", text), f"{token} is not a motion token when on"
         assert re.search(rf"{token}:\s*0s;", off.group(1)), f"{token} is not zero when off"
 
 
@@ -308,7 +312,7 @@ def test_the_blankets_leave_transitions_to_the_switch():
     rules = [(" ".join(m.group(1).split()), m.group(2))
              for m in re.finditer(r"([^{};]+)\{([^{}]*transition-duration:\s*0s !important[^{}]*)\}", text)]
     assert rules, "no transition blanket found"
-    decorative = ("#graph-svg", "#whiteboard-container", "#nm-buddy")
+    decorative = (".graph-minimap", "#whiteboard-container", "#nm-buddy")
     for selector, _ in rules:
         for part in [p.strip() for p in re.split(r",(?![^()]*\))", selector)]:
             assert ('data-ui-motion="on"' in part and ":not(" in part) or 'data-ui-motion="off"' in part or any(
@@ -324,7 +328,7 @@ def test_the_switch_is_wired_from_boot_to_settings():
     assert re.search(r'"ui-motion":\s*\{\s*default:\s*"on"', prefs), "prefs.js has no default for ui-motion"
     settings = with_pieces("settings.js")  # the body listeners are in settings-controls.js since INBOX 1501
     assert 'root.dataset.uiMotion = appearancePref("ui-motion")' in settings
-    assert '$("ui-motion-toggle").addEventListener("change"' in settings
+    assert 'wire("ui-motion-toggle").addEventListener("change"' in settings
     html = (CSS_DIR.parents[0] / "index.html").read_text(encoding="utf-8")
     assert re.search(r'<input type="checkbox" id="ui-motion-toggle" checked>', html), "the toggle is not on by default"
     assert 'data-help-for="motion-help"' in html, "the switch has no help popover"
@@ -385,7 +389,7 @@ def test_the_skeleton_shimmer_follows_the_os_unless_always_was_chosen():
 #: A colour, a ground or an edge changing is feedback, not a move: it runs on
 #: `--ui-fast` (a hover) or `--ui-base` (a state). `--motion-slow` is for a
 #: surface entering, leaving or moving. The one exception is a label whose
-#: colour follows the glide moving under it (`.has-glide`, 08-consistency.css).
+#: colour follows the glide moving under it (`.has-glide`, 07-whiteboard-misc.css).
 COLOUR_PROPS = re.compile(r"^\s*(color|background(?:-color)?|border(?:-[a-z]+)?-color|outline-color|box-shadow|fill|stroke)\b")
 
 

@@ -70,8 +70,10 @@ def test_the_frame_route_sends_its_own_policy_and_the_page_policy_is_unchanged(c
     frame = client.get("/mermaid-frame")
     assert frame.status_code == 200
     policy = frame.headers["content-security-policy"]
+    #: `sandbox allow-scripts` first: the frame has no origin of its own, so the browser can lay
+    #: diagrams out in another process (L-documents-130).
     assert policy == (
-        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
+        "sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; "
         "font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
     )
     assert frame.headers["x-frame-options"] == "SAMEORIGIN"
@@ -107,23 +109,40 @@ FRAME_BEGIN, FRAME_END = "// MERMAID-FRAME-PROTOCOL-BEGIN", "// MERMAID-FRAME-PR
 
 
 def test_the_frame_answers_only_its_parent_from_its_own_origin() -> None:
+    """The window check moved to a port (L-documents-180): a request is read only on the port the
+    frame's document handed its parent, so origin and source are the port's, and only the shape is checked."""
     body = """
-const parent = {}; const other = {};
-const good = { origin: "http://a", source: parent, data: { type: "render", id: "1", source: "pie" } };
+const good = { data: { type: "render", id: "1", source: "pie" } };
 const out = {
-  good: mermaidFrameAccepts(good, parent, "http://a"),
-  otherOrigin: mermaidFrameAccepts({ ...good, origin: "http://evil" }, parent, "http://a"),
-  otherSource: mermaidFrameAccepts({ ...good, source: other }, parent, "http://a"),
-  noType: mermaidFrameAccepts({ ...good, data: { id: "1", source: "pie" } }, parent, "http://a"),
-  numberId: mermaidFrameAccepts({ ...good, data: { type: "render", id: 1, source: "pie" } }, parent, "http://a"),
-  nothing: mermaidFrameAccepts(null, parent, "http://a"),
+  good: mermaidFrameAccepts(good),
+  noType: mermaidFrameAccepts({ data: { id: "1", source: "pie" } }),
+  numberId: mermaidFrameAccepts({ data: { type: "render", id: 1, source: "pie" } }),
+  nothing: mermaidFrameAccepts(null),
 };
 console.log(JSON.stringify(out));
 """
     out = _run_region(FRAME_JS, FRAME_BEGIN, FRAME_END, body)
-    assert out == {
-        "good": True, "otherOrigin": False, "otherSource": False, "noType": False, "numberId": False, "nothing": False,
-    }
+    assert out == {"good": True, "noType": False, "numberId": False, "nothing": False}
+    frame_js = FRAME_JS.read_text(encoding="utf-8")
+    assert 'window.addEventListener("message"' not in frame_js
+    assert 'window.parent.postMessage({ type: "ready" }, APP_ORIGIN, [channel.port2]);' in frame_js
+    assert "channel.port1.postMessage({ type: \"result\"" in frame_js
+
+
+def test_a_diagram_never_goes_to_a_frame_navigated_away() -> None:
+    """L-documents-180: the parent addresses the opaque-origin frame with "*", so a render posted to
+    the window reached whatever document the frame held. Renders go only on the first document's port;
+    a second "ready" (a navigated document) is never handed one; a second load drops the frame. The
+    frame's policy cannot navigate the top (no allow-top-navigation) and Mermaid runs strict."""
+    draw = DRAW_JS.read_text(encoding="utf-8")
+    assert "contentWindow.postMessage" not in draw
+    assert "mermaidState.port.postMessage({ type: \"render\"" in draw
+    on_message = draw[draw.index("function mermaidOnMessage(event)"):draw.index("function mermaidOnResult(event)")]
+    assert 'mermaidState.frame && mermaidState.frame.contentWindow, "null")' in on_message
+    assert "mermaidState.port || !event.ports?.[0]) return;" in on_message
+    assert 'frame.dataset.loaded ? mermaidDropFrame(frame)' in draw
+    assert 'frame.setAttribute("sandbox", "allow-scripts")' in draw and "allow-top-navigation" not in draw
+    assert 'securityLevel: "strict"' in FRAME_JS.read_text(encoding="utf-8")
 
 
 def test_an_error_is_one_short_line_and_variables_stay_plain() -> None:
@@ -183,3 +202,13 @@ console.log(JSON.stringify([
         "Entity relationship diagram",
         "Diagram",
     ]
+
+
+def test_an_unknown_diagram_type_fails_before_the_layout() -> None:
+    """`detectType` is one regex over the head: a source naming no diagram Mermaid knows gets its
+    reason line without paying for `render`'s layout (L-documents-112 dropped the second parse)."""
+    frame = FRAME_JS.read_text(encoding="utf-8")
+    body = frame[frame.index("async function mermaidFrameDraw") :]
+    assert "mermaid.detectType(source)" in body
+    assert body.index("mermaid.detectType(source)") < body.index("mermaid.render(")
+    assert body.index("try {") < body.index("mermaid.detectType(source)"), "its throw is the reason line"

@@ -44,12 +44,13 @@ def test_the_add_library_is_grouped_by_meaning_and_every_tile_has_a_hint():
     assert ".dgm-compact :is(.dgm-palette, .dgm-lib-hint" in CSS
 
 
-def test_the_phone_add_sheet_lists_the_same_groups_with_a_hint_on_every_row():
+def test_the_kinds_add_menu_lists_the_same_groups_with_a_hint_on_every_row():
+    # Intent moved (L-documents-137): the kinds' Add was a modal sheet at every width; it is the flowchart's dropdown recipe now.
+    """The kinds add menu lists the same groups with a hint on every row: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
     touch = _read("diagram-touch.js")
-    assert '.dgm-palette .dgm-lib-group' in touch and "dgm-add-head" in touch and "dgm-add-hint" in touch and "tile.dataset.hint" in touch
-    assert 'className = "sheet-list dgm-add-list"' in touch
-    # The sheet is tall enough that its last row is on screen without a scroll.
-    assert '.sheet-overlay[data-sheet="diagram-add"] .sheet-card {\n  max-height: 88dvh;' in CSS
+    assert '.dgm-palette .dgm-lib-group' in touch and "title: tile.dataset.hint" in touch and "openMenuAtPoint(rows" in touch
+    assert "openSheet" not in touch[touch.index("function addMenu") : touch.index("function listSheet")]
+    assert "dgm-add-head" not in CSS and "diagram-add" not in CSS
 
 
 def test_a_connector_reads_as_start_to_next_with_its_label_and_is_not_a_chip():
@@ -101,8 +102,8 @@ def test_the_empty_list_and_the_space_under_the_blocks_say_what_to_do_next():
 
 def test_the_dock_is_one_row_at_every_width_because_direction_is_one_button_and_suggest_folds_on_a_phone():
     # 1661 D2 (was: the four direction buttons fold into the more menu on a phone): Direction is one button now, so only Suggest folds.
-    builder = _read("diagram-builder.js")
-    more = builder.split("function more(S) {", 1)[1].split("\n  }\n", 1)[0]
+    # The fold's rows moved to diagram-kindbar.js (builder gzip budget); the builder's more() calls it.
+    more = _read("diagram-kindbar.js").split("function fold(S", 1)[1].split("\n  }\n", 1)[0]
     assert "matchMedia(COMPACT).matches" in more and '"ph:compass Direction"' not in more and "Suggest…" in more
     # Intent moved (DD-2, 1107): one row is the flowchart dock's, so the nowrap is scoped to it; the kinds' docks wrap.
     assert "flex-wrap: nowrap" in CSS.split(".dgm-dock:has(> .dgm-addsplit) {", 1)[1].split("}", 1)[0]

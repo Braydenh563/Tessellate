@@ -1,0 +1,69 @@
+"""Source text: each rule is a CSS or markup rule that exists only in the stylesheets and the page; no layout engine runs in pytest (the ledger holds the measured numbers).
+
+Devibecode owner calls, 2026-11-29 (L-world-class-896, 897, 902, 903): the
+rules that carry each, pinned where they live. The measured numbers are in the
+LEDGER close notes; these keep the shape from being undone."""
+
+import re
+from pathlib import Path
+
+CSS_DIR = Path(__file__).resolve().parent.parent / "frontend" / "css"
+
+
+def _css(name: str) -> str:
+    text = (CSS_DIR / name).read_text(encoding="utf-8")
+    return re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+
+
+def _rule(text: str, selector: str) -> str:
+    match = re.search(r"(?:^|[},;\s])" + re.escape(selector) + r"\s*\{([^}]*)\}", text)
+    assert match, f"no rule for {selector!r}"
+    return match.group(1)
+
+
+def test_896_library_tick_sits_left_so_tab_order_matches_reading_order():
+    css = _css("library-lazy.css")
+    tick = _rule(css, ".library-card .library-card-tick")
+    assert "left: var(--space-3)" in tick and "right:" not in tick
+    # Rows keep the tick on the left too: no right inset survives there.
+    rows = _rule(css, ".library-list .library-card .library-card-tick")
+    assert "right:" not in rows
+    # The icon steps aside while the tick is drawn over it (no layout shift).
+    assert ".library-card-tick ~ .library-card-icon" in css
+
+
+def test_897_focused_page_editor_draws_a_hairline_accent_edge():
+    css = _css("09-editor.css")
+    rule = _rule(css, ".doc-editor .cm-editor.cm-focused:not(.doc-content-code)")
+    assert "outline: 1px solid var(--accent)" in rule
+    # Inside the box, so no pane's overflow can clip it; tokens only.
+    assert "outline-offset: -1px" in rule
+    assert not re.search(r"#[0-9a-fA-F]{3,8}\b|rgb", rule)
+
+
+def test_902_subtab_floor_is_off_the_box_and_the_line_is_the_box():
+    """902 took the 4.5rem floor off the box. The floor then sat on the line, wider than a short
+    word's box, and crossed into the next tab's line (the owner 2026-12-06, underlines clash):
+    the line is the box now, like the chosen tab's glide, so the strip's gap stays between lines."""
+    css = _css("05-sidebars-themes.css")
+    box = _rule(css, ":is(.notes-subtabs, .library-subtabs) > button")
+    assert "min-width: var(--target-min)" in box and "4.5rem" not in box
+    assert ":is(.notes-subtabs, .library-subtabs) > button::after" not in css
+    line = _rule(css, ".tabs-line > button::after")
+    assert "inset-inline: 0" in line and "width" not in line
+
+
+def test_903_first_run_dashboard_is_two_filled_columns_and_only_then():
+    css = _css("first-run-lazy.css")
+    state = (
+        "#tab-dashboard:not(.hidden):has(> .dash-first-steps:not(:empty)):has(> #dash-grid > .dash-widget):not("
+        ":has(> #dash-grid > .dash-widget ~ .dash-widget))"
+    )
+    assert state in css, "the two-column layout must be keyed to the first-run state alone"
+    block = css[css.index("@media (min-width: 820px)") :]
+    assert "grid-template-columns: repeat(2," in block
+    assert re.search(re.escape(state) + r"\s*>\s*\.dash-first-steps\s*\{[^}]*grid-column: 1", block)
+    assert re.search(re.escape(state) + r"\s*>\s*#dash-grid\s*\{[^}]*grid-column: 2", block)
+    # The grid's own auto-fill would leave the one card a third wide: a column.
+    assert "display: flex" in block and "flex-direction: column" in block
+    assert "align-self: stretch" in block and "!important" not in block

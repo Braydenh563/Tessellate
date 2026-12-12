@@ -1,0 +1,382 @@
+// settings-sections.js: what each section draws when shown, the pane titles, the folds, the job overview and the currency rates.
+// Split out of settings.js (L-world-class-914): wrapped, loaded in the `settingsControls` bundle (lazy-entries.js) before settings-controls-appearance.js, so it is here before the Settings window can be drawn.
+// Shared `let`s stay in settings.js; this file reads and writes them as globals.
+
+(() => {
+  function ensureSettingsPaneTitle(box, name) {
+    //: Not "any `.help-head` child": Background tasks ends on one (Quit
+    //: Tessellate), which used to count as its title and left the pane with none.
+    if (!box || box.querySelector(":scope > .settings-pane-title, :scope > .dock")) return;
+    const label = document.querySelector(`#settings-nav [data-section="${name}"]`)?.textContent.trim();
+    if (!label) return;
+    //: A pane whose first group is already named the same (Packages) would
+    //: say it twice, one heading straight over the other.
+    const firstHeading = box.querySelector("h3")?.textContent.trim().toLowerCase();
+    if (firstHeading === label.toLowerCase()) return;
+    //: The pane's dock (INBOX 599): the bar every tab and Library view opens
+    //: with, here holding only the title, as the panes written in the markup do.
+    const head = document.createElement("div");
+    head.className = "dock settings-pane-title";
+    const identity = document.createElement("div");
+    identity.className = "dock-identity";
+    const title = document.createElement("h3");
+    title.textContent = label;
+    identity.appendChild(title);
+    head.appendChild(identity);
+    box.prepend(head);
+  }
+
+  //: The section's own scrolling ancestor. Shared with the back/forward
+  //: history (navigation.js), which remembers where in a section you were.
+  //: Asked on every scroll event of a section (navigation.js) and every frame
+  //: of one ("On this page", settings-find.js), so the walk, a computed style
+  //: per ancestor and a forced style recalculation straight after a scroll,
+  //: is done once per pane and window width (the phone band moves it).
+  //: Kept on the panes' shared parent, not on each pane: the walk starts above the pane, so sibling panes
+  //: find the same box, and a first show no longer forces the style of the pane it just built
+  //: (L-world-class-355: 10 of the Appearance first show's 76 ms at 4x CPU).
+
+  //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
+  //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
+  function fillSettingsSection(name) {
+    // The log stream is the only section that holds a connection open, so it is
+    // the only one that has to be told it is no longer being looked at.
+    if (name !== "logs") closeLogs();
+    if (name === "logs") renderLogs();
+    const read = ["preferences", "general", "searchindex", "personas"].includes(name) && renderPrefs().catch(() => {});
+    if (name === "websearch") renderWebSearch().catch(() => {});
+    //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
+    if (name === "personas") renderPersonas(read).catch(() => {});
+    if (name === "skills") renderSkillSettings();
+    if (name === "templates") renderTemplateSettings();
+    if (name === "tools") {
+      renderToolSettings();
+      //: `#pref-mcp-writes` sits in Tools and was filled only by
+      //: `renderAutonomousSettings`, so Tools opened first showed it unchecked
+      //: over a preference that was on (L523, the Models case below over again). Through `setPreference.read`,
+      //: which a press inside it cannot lose (L-general-73).
+      setPreference.read()
+        .then((prefs) => {
+          prefsCache = prefs;
+          $("pref-mcp-writes").checked = Boolean(prefs.mcp_writes_enabled);
+        })
+        .catch(() => {});
+    }
+    if (name === "memory") renderMemorySettings().catch(() => {});
+    //: The Learned section lives in settings-controls.js (lazy, 2026-11-02, eager gzip headroom).
+    if (name === "learned") {
+      //: The scheduled-check switch (L584) is filled by `renderAutonomousSettings` too, for Learned opened first.
+      if (prefsCache) $("pref-learned-audit").checked = prefsCache.learned_audit_enabled ?? true;
+      ensureModule("settingsControls").then(() => renderLearned()).catch(() => {});
+    }
+    if (name === "tasks") {
+      renderAutonomousReview().catch(() => {});
+      setPreference.read()
+        .then((prefs) => {
+          prefsCache = prefs;
+          renderAutonomousSettings();
+        })
+        .catch(() => {});
+    }
+    //: `#pref-smart-model-routing` sits in Models, beside the utility picker it
+    //: governs, and was only ever filled by `renderAutonomousSettings`, which
+    //: runs when *Background tasks* opens. So Settings opened on Models showed
+    //: the raw HTML default, unchecked, over a preference that ships on:
+    //: measured, the box read false while `/preferences` said true, and the
+    //: first click "turned on" a switch that was already on. The same shape the
+    //: comment on `renderAutonomousSettings` records, one section over.
+    if (name === "models") {
+      apiJson("/preferences")
+        .then((prefs) => {
+          prefsCache = prefs;
+          $("pref-smart-model-routing").checked = prefs.smart_model_routing_enabled ?? true;
+          $("pref-pick-model-by-task").checked = Boolean(prefs.pick_model_by_task);
+        })
+        .catch(() => {});
+      renderModelBench();
+    }
+    if (name === "general") {
+      renderUsage();
+      //: Search suggestions are kept on this device (search-suggest.js).
+      $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
+    }
+    if (name === "appearance") renderAppearance();
+    if (name === "shortcuts") {
+      renderShortcutList();
+      renderCaptureCommand();
+    }
+    if (name === "account") renderAccount().catch(() => {});
+    if (name === "privacy") renderPrivacyReceipt().catch(() => {});
+    //: After the pane has painted: the first show of Data loaded and ran three lazy files and read layout, 195 ms
+    //: of the arrow key at 4x CPU (scratchpad/ui-sweeps/handlerlag.js); the pane's rows fill a frame later.
+    if (name === "data") {
+      afterFrames(() => {
+        if (currentSettingsSection !== "data") return;
+        ensureModule("webClip");
+        ensureModule("appImport");
+        renderBackups();
+        renderBackupRetention();
+        ensureModule("settingsData").then(() => {
+          renderSettingsClear();
+          renderSettingsHistory();
+        });
+      });
+    }
+    if (name === "tasks") renderTasks(); // fill it in now, then poll
+    if (name === "extras") renderExtras();
+    if (name === "searchindex") {
+      renderEmbedChoices();
+      showSettingsSection.loadCurrencyRates();
+    }
+    //: The Atlas row's starter chips, with the chat's bundle (help-chat.js).
+    if (name === "help") renderAtlasStarters();
+    //: Settings, About, Maintenance: settings-controls.js, the window's lazy file.
+    if (name === "about") {
+      renderHealthBlock().catch(() => {});
+      ensureModule("settingsControls").then(() => renderMaintenance());
+    }
+  }
+
+  //: **Long Settings panes fold their tuned-once groups** (INBOX 424 m:
+  //: Appearance was 4,115px with 151 controls). Each group is a
+  //: `details.settings-fold` carrying a `data-fold-key` (DESIGN.md, the recipe
+  //: index): the markup says which one starts open (the first), and after
+  //: that the reader's own choice is kept, per group, in this browser. Open is
+  //: a property of how the pane is used rather than of one visit, which is the
+  //: recipe's own rule. A deep link opens the fold it lands in
+  //: (`openSettingsModal`), and that counts as opening it.
+  const SETTINGS_FOLDS_KEY = "settingsFolds";
+
+  function settingsFoldState() {
+    try {
+      const saved = prefs.json(SETTINGS_FOLDS_KEY, {});
+      return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function restoreSettingsFolds() {
+    const state = settingsFoldState();
+    for (const fold of document.querySelectorAll("#settings-modal details.settings-fold[data-fold-key]")) {
+      const key = fold.dataset.foldKey;
+      if (typeof state[key] === "boolean") fold.open = state[key];
+    }
+  }
+
+  function wireSettingsFolds() {
+    const root = document.getElementById("settings-modal");
+    //: **Two delegated listeners on the dialog, not 19 on the folds** (L-ui-modernisation-206): a
+    //: `toggle` does not bubble, so it is heard in the capture phase.
+    root.addEventListener("toggle", (event) => {
+      const fold = event.target;
+      if (!fold.matches?.("details.settings-fold[data-fold-key]")) return;
+      const now = settingsFoldState();
+      now[fold.dataset.foldKey] = fold.open;
+      try {
+        prefs.set(SETTINGS_FOLDS_KEY, JSON.stringify(now));
+      } catch {
+        // A private window: the fold still works, it just is not remembered.
+      }
+    }, true);
+    //: A '?' on a folded group's head explains what is inside it, so
+    //: pressing it opens the group too. It sits beside the summary rather
+    //: than in it (`placeFoldHelp`), so the press cannot toggle the fold.
+    //: Heard on `window` in the capture phase: menus.js's one capture listener on `document` stops every
+    //: '?' press before anything beneath it runs, so the per-fold listeners this replaces never fired.
+    window.addEventListener("click", (event) => {
+      const help = event.target.closest?.("#settings-modal .fold-help-wrap > .fold-help");
+      const fold = help?.parentElement.querySelector(":scope > details.settings-fold[data-fold-key]");
+      if (fold) fold.open = true;
+    }, true);
+  }
+
+  //: **A fold head's '?' is beside its `<summary>`, drawn where it was in it**
+  //: (INBOX 433). A button inside a summary is a control inside a control:
+  //: axe-core's nested-interactive (WCAG 4.1.2) counted six in Settings, and
+  //: a screen reader announced the fold and could not reach its '?' as one.
+  //: So the '?' is the wrapper's first child (before the fold, so the Tab
+  //: order is the '?' and then the head, not the '?' after everything the
+  //: open fold holds), and the summary keeps an empty `.fold-help-slot` of the
+  //: button's size where the button was, so the head is laid out exactly as
+  //: before. This puts the button over its slot. Measured, because the slot
+  //: moves with the head's height, which differs by surface and by pointer
+  //: (36px, 44, 46, 50 measured; `scratchpad/ui-sweeps/foldhelp.js`); a
+  //: `ResizeObserver` on the wrapper and the summary re-places it whenever
+  //: either changes size, which is also when a hidden pane is first shown.
+  //: **The rects are divided by the dialog's own scale** (INBOX 1514): Settings
+  //: rises from `scale: 0.985` over 240ms (07-whiteboard-misc.css, the dialog
+  //: motion), the observer fires on the first laid-out frame, and a bounding
+  //: rect is drawn size, so the offsets came out short of the real ones (up to
+  //: 9.8px at 1440) and stayed, because a scale changes no layout size and the
+  //: observer never fires again. The wrapper's computed `width` is its layout
+  //: width, the same on every frame, so the ratio is the scale at that moment.
+  function placeFoldHelp(wrap) {
+    const help = wrap.querySelector(":scope > .fold-help");
+    const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
+    if (!help || !slot || !slot.offsetParent) return;
+    const box = wrap.getBoundingClientRect();
+    const at = slot.getBoundingClientRect();
+    const layoutWidth = parseFloat(getComputedStyle(wrap).width);
+    const scale = layoutWidth > 0 && box.width > 0 ? box.width / layoutWidth : 1;
+    help.style.top = `${(at.top - box.top) / scale}px`;
+    help.style.left = `${(at.left - box.left) / scale}px`;
+    help.style.right = "auto";
+  }
+
+  const foldHelpsSeen = new WeakSet();
+  let foldHelpObserver = null;
+  function wireFoldHelps() {
+    const wraps = [...document.querySelectorAll("#settings-modal .fold-help-wrap")].filter((wrap) => !foldHelpsSeen.has(wrap));
+    if (!wraps.length || typeof ResizeObserver !== "function") return;
+    const observer = (foldHelpObserver ??= new ResizeObserver((entries) => {
+      const seen = new Set();
+      for (const entry of entries) {
+        const wrap = entry.target.closest(".fold-help-wrap");
+        if (wrap && !seen.has(wrap)) {
+          seen.add(wrap);
+          placeFoldHelp(wrap);
+        }
+      }
+    }));
+    for (const wrap of wraps) {
+      foldHelpsSeen.add(wrap);
+      observer.observe(wrap);
+      const summary = wrap.querySelector(":scope > details > summary");
+      if (summary) observer.observe(summary);
+    }
+  }
+
+  //: The folds are in Settings' lazy body (settings-body.js), not in the page at
+  //: boot: run when it is built, or the '?' is never placed and no fold remembers.
+  onSettingsPanes(wireFoldHelps);
+  onSettingsPanes(restoreSettingsFolds);
+  onSurface("settings", wireSettingsFolds);
+
+  // Settings, Background tasks, Background jobs: every kind in one column,
+  // the ones that have never run included, so the absence of a job reads as
+  // "not run yet" rather than "this app cannot do that".
+  function renderJobOverview() {
+    //: Background tasks is built on its first visit (L675), and showing it fetches these again.
+    const list = document.getElementById("job-runs-list");
+    if (!list || !jobRunsList) return;
+    const reports = jobRunsList.map((run) => run.report || "").join();
+    if (list.children.length === jobRunsList.length && list.dataset.reports === reports) return;
+    list.dataset.reports = reports;
+    list.replaceChildren();
+    for (const run of jobRunsList) {
+      const li = document.createElement("li");
+      const name = document.createElement("strong");
+      name.textContent = run.label;
+      const line = document.createElement("p");
+      line.className = "status job-line";
+      line.setAttribute("role", "status");
+      line.dataset.jobLine = run.kind;
+      line.dataset.jobBare = "1";
+      li.append(name, line);
+      //: The last import's page of counts and skipped items (ledger 1406).
+      if (run.report) {
+        const page = smallButton("ph:file-text Report", `Open the report of the last ${run.label.toLowerCase()}`, async () => {
+          if (await ensureModule("appImport")) openImportReport(run.report);
+        });
+        page.classList.add("quiet");
+        li.append(page);
+      }
+      //: A scheduled pass says when it runs and has Run now (INBOX 713, the
+      //: owner: "is it possible to manually run them").
+      if (run.can_run) {
+        const when = document.createElement("p");
+        when.className = "muted task-detail";
+        when.textContent = run.schedule || "";
+        const go = smallButton("ph:play Run now", `Run ${run.label} now`, async () => {
+          const result = await apiJson(`/jobs/passes/${encodeURIComponent(run.kind)}/run`, { method: "POST" }).catch((e) => ({ started: false, failed: true, error: e, message: e.message }));
+          //: Already running is an expected answer, a plain toast; a request
+          //: that threw is a fault, the red one.
+          if (result.failed) toast(result.error.message, true);
+          else toast(result.message, "info");
+          refreshBackgroundTasks();
+        });
+        go.classList.add("job-run-now", "quiet");
+        li.append(when, go);
+      }
+      list.appendChild(li);
+    }
+  }
+
+  // --- currency rates (decision 43, L519) ----------------------------------------
+  //: The dated table currency answers use, as "EUR 0.88" lines: read from and
+  //: saved to `/utilities/rates`. Undo puts the table that was there back.
+  //: One IIFE hung on `showSettingsSection`, so the shared scope does not grow.
+  (() => {
+    function currencyRatesText(rates) {
+      return Object.entries(rates).filter(([code]) => code !== "USD").map(([code, rate]) => `${code} ${rate}`).join("\n");
+    }
+
+    function currencyRatesPaint(body) {
+      $("currency-rates-date").value = body.date;
+      $("currency-rates-text").value = currencyRatesText(body.rates);
+      $("currency-rates-status").textContent = body.built_in ? `The built-in table, dated ${body.date}.` : `Your table, dated ${body.date}.`;
+    }
+
+    //: "EUR 0.88" or "EUR: 0.88" per line; answers `{ rates }` or `{ error }`.
+    function currencyRatesParse(text) {
+      const rates = {};
+      for (const raw of text.split("\n")) {
+        const line = raw.trim();
+        if (!line) continue;
+        const match = line.match(/^([A-Za-z]{3})\s*[:=]?\s*([0-9]+(?:\.[0-9]+)?)$/);
+        if (!match || Number(match[2]) <= 0) return { error: `Write each line as a code and a rate above 0, like EUR 0.88: "${line}".` };
+        rates[match[1].toUpperCase()] = Number(match[2]);
+      }
+      return { rates };
+    }
+
+    async function loadCurrencyRates() {
+      if (!$("currency-rates-group")) return;
+      if (!$("currency-rates-group").dataset.wired) {
+        $("currency-rates-group").dataset.wired = "1";
+        $("currency-rates-save").addEventListener("click", () => saveCurrencyRates());
+        $("currency-rates-reset").addEventListener("click", () => saveCurrencyRates({ reset: true }));
+      }
+      try {
+        currencyRatesPaint(await apiJson("/utilities/rates", { silent: true }));
+      } catch (error) {
+        $("currency-rates-status").textContent = `Couldn't load the rates: ${error.message}`;
+      }
+    }
+
+    async function writeCurrencyRates(table) {
+      const body = table
+        ? await apiJson("/utilities/rates", { method: "PUT", body: JSON.stringify(table) })
+        : await apiJson("/utilities/rates", { method: "DELETE" });
+      currencyRatesPaint(body);
+      return body;
+    }
+
+    async function saveCurrencyRates({ reset = false } = {}) {
+      const status = $("currency-rates-status");
+      const parsed = reset ? { rates: null } : currencyRatesParse($("currency-rates-text").value);
+      if (parsed.error) {
+        status.textContent = parsed.error;
+        return;
+      }
+      if (!reset && !$("currency-rates-date").value) {
+        status.textContent = "Say the date these rates are from.";
+        return;
+      }
+      try {
+        const before = await apiJson("/utilities/rates", { silent: true });
+        const after = reset ? null : { date: $("currency-rates-date").value, rates: parsed.rates };
+        await writeCurrencyRates(after);
+        const was = before.built_in ? null : { date: before.date, rates: before.rates };
+        offerUndo(reset ? "Use the built-in rates" : "Save currency rates", reset ? "Currency rates are the built-in table." : "Saved the currency rates.", () => writeCurrencyRates(was), () => writeCurrencyRates(after));
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    showSettingsSection.loadCurrencyRates = loadCurrencyRates;
+  })();
+
+  Object.assign(window, { ensureSettingsPaneTitle, fillSettingsSection, renderJobOverview });
+})();

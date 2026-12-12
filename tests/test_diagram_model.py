@@ -21,6 +21,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 from tessellate.ai import composer_mermaid as cm
@@ -82,7 +84,7 @@ def _composer_flowcharts() -> list[str]:
 
 
 def _slash_sample() -> str:
-    editor = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     row = re.search(r'add\(\{ id: "flowchart".*?run: \(t\) => editorBlock\(t, "```mermaid\\n(.*?)\\n```"', editor)
     assert row, "the Flowchart row has moved"
     return row.group(1).replace("\\n", "\n")
@@ -177,13 +179,13 @@ def test_subgraphs_nest_and_a_node_belongs_to_the_first_one_that_names_it():
 
 def test_a_line_it_cannot_place_is_kept_verbatim_where_it_stood():
     src = (
-        "flowchart TD\n  %% first\n  A[One] --> B[Two]\n  style A fill:#f9f\n  classDef hot fill:#f00\n"
-        "  C@{ shape: rect } --> A\n  D[\"`md`\"] --> A\n  click A callback\n  E:::hot --> A\n  F[[sub]] --> A\n  B --> C\n"
+        "flowchart TD\n  %% first\n  A[One] --> B[Two]\n  style A fill:#f9f\n  classDef default fill:#f00\n"
+        "  C(((deep))) --> A\n  D>flag] --> A\n  click A callback\n  E{{{odd}}} --> A\n  F[[sub]] --> A\n  B --> C\n"
     )
     g = _parse(src)
     assert [k["line"] for k in g["kept"]] == [
-        "%% first", "style A fill:#f9f", "classDef hot fill:#f00", "C@{ shape: rect } --> A", 'D["`md`"] --> A',
-        "click A callback", "E:::hot --> A", "F[[sub]] --> A",
+        "%% first", "style A fill:#f9f", "classDef default fill:#f00", "C(((deep))) --> A", "D>flag] --> A",
+        "click A callback", "E{{{odd}}} --> A", "F[[sub]] --> A",
     ]
     #: A kept line has no node of its own: C comes from the last line only.
     assert [n["id"] for n in g["nodes"]] == ["A", "B", "C"]
@@ -289,7 +291,7 @@ console.log(JSON.stringify({{ nodes: m.nodes.length, edges: m.edges.length, medi
 
 def test_the_old_readers_are_gone_and_the_board_reads_the_model():
     mermaid = MERMAID_JS.read_text(encoding="utf-8")
-    interchange = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+    interchange = frontend_text("whiteboard-interchange.js")
     assert "mermaidFlowParse" not in mermaid and "mermaidFlowLayout" not in mermaid and "DOC-MERMAID" not in mermaid
     assert "function wbMermaidParse" not in interchange and "function wbMermaidText" not in interchange
     assert "diagramModel.parse(source)" in interchange

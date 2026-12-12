@@ -12,10 +12,11 @@ newest. Measured in the running app: the newest day's right edge sits on the gri
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 
 def _widget() -> str:
-    text = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    text = frontend_text("dashboard.js")
     return text.split("async function renderHeatmapWidget(", 1)[1].split("\n// --- category breakdown", 1)[0]
 
 
@@ -27,7 +28,7 @@ def test_the_end_is_css_only_so_nothing_reads_layout_for_it():
     code = "\n".join(line for line in body.splitlines() if not line.strip().startswith("//"))
     for gone in ("toEnd", "atEnd", "getBoundingClientRect", "scrollLeft", "scrollWidth", "dash-refit", "contentvisibilityautostatechange"):
         assert gone not in code, gone
-    sized = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8").split("function sizeDashWidgets()", 1)[1].split("\n}\n", 1)[0]
+    sized = frontend_text("dashboard.js").split("function sizeDashWidgets()", 1)[1].split("\n}\n", 1)[0]
     assert "dash-refit" not in sized
 
 

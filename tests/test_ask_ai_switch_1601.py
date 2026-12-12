@@ -8,9 +8,10 @@ the switch kept its neutral (enabled) look until a click redrew it.
 
 from __future__ import annotations
 
-from pathlib import Path
 
-JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "ask-compose.js").read_text(encoding="utf-8")
+from tests._app_js import frontend_text
+
+JS = frontend_text("ask-compose.js")
 
 
 def _wire() -> str:
@@ -30,3 +31,12 @@ def test_a_click_while_the_model_is_off_stores_nothing():
     guard = change.index("aiIsOff()")
     assert guard < change.index("prefs.set(ASK_ANSWER_FROM_KEY")
     assert "return renderAskUseAi()" in change[:guard + 40]
+
+
+def test_a_second_enter_while_asking_does_not_ask_again():
+    # Deep audit 1212 ai row 3: two Enters before the lazy file loaded both
+    # asked, saving one question twice. The disabled box is the guard.
+    start = JS.index("async function askQuestion(")
+    body = JS[start : start + 600]
+    assert 'const questionBox = $("question");' in body
+    assert "if (questionBox.disabled) return;" in body

@@ -6,7 +6,7 @@ const { boot } = require('./lib.js');
   await page.evaluate(() => localStorage.removeItem('tessellate.panels'));
   await page.evaluate(() => openSettingsModal('models'));
   await page.waitForTimeout(900);
-  const box = () => page.evaluate(() => { const p = panelOf(document.getElementById('settings-modal').querySelector('.dialog-head')); const b = p.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), rim: p.dataset.rim || '', cur: getComputedStyle(p).cursor }; });
+  const box = () => page.evaluate(() => { const p = panelId.sweep.panelOf(document.getElementById('settings-modal').querySelector('.dialog-head')); const b = p.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), r: Math.round(b.right), b: Math.round(b.bottom), rim: p.dataset.rim || '', cur: getComputedStyle(p).cursor }; });
   let b = await box();
   await page.mouse.move((b.l + b.r) / 2, (b.t + 30)); await page.waitForTimeout(150);
   b = await box();

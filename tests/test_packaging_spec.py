@@ -70,7 +70,9 @@ def _page_references() -> set[str]:
             r"[\"'`](/(?:vendor/[^\"'`?$]+|(?:js/)?[a-z0-9-]+\.(?:js|wasm|css|json|webmanifest|png|svg|ico)))[\"'`?]",
             text,
         ):
-            found.add(url.lstrip("/"))
+            #: `/bundle.js?f=` is the server's own route (`routes_bundle.py`), not a file under frontend/.
+            if url != "/bundle.js":
+                found.add(url.lstrip("/"))
         for rel in re.findall(r'^import .* from "\.\./([^"]+)";', text, re.M):
             found.add(rel)
     manifest = (FRONTEND / "manifest.webmanifest").read_text(encoding="utf-8")

@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 import pytest
 from sqlalchemy import select
 
-from tessellate.core.database import Entry, EntryProperty
+from tessellate.core.database import Entry, EntryProperty, NoteType
 from tessellate.repo import NotFound, properties
 
 
@@ -64,3 +64,15 @@ def test_join_meeting_date_puts_a_meetings_own_date_on_the_note_row(session):
     joined, column = properties.join_meeting_date(select(Entry.id), Entry.id)
     got = dict(session.execute(joined.add_columns(column).order_by(Entry.id)).all())
     assert got == {meeting.id: day, plain.id: None}
+
+
+def test_note_type_add_find_and_delete_leave_the_commit_to_the_caller(session):
+    kept = properties.add_type(session, NoteType(id=9001, name="Kept"))
+    session.commit()
+    assert properties.type_by_id(session, 9001) is kept
+    assert properties.type_by_id(session, 9002) is None
+    properties.add_type(session, NoteType(id=9002, name="Fresh"))
+    properties.delete_type(session, kept)
+    session.rollback()
+    assert properties.type_by_id(session, 9001) is not None, "delete must not have committed"
+    assert properties.type_by_id(session, 9002) is None, "add must not have committed"

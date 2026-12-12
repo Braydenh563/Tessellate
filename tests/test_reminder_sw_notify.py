@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 SW = (FRONTEND / "sw.js").read_text(encoding="utf-8")
@@ -18,7 +19,7 @@ LAZY = (FRONTEND / "js" / "reminder-notify.js").read_text(encoding="utf-8")
 
 def test_the_reminder_notification_is_a_lazy_file_not_boot_code():
     index = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    status = (FRONTEND / "js" / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert "reminder-notify.js" not in index
     assert 'lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders(fresh))' in status
 

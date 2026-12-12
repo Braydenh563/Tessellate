@@ -9,12 +9,12 @@
    (its head, three rows and "+n", the gaps and padding), the all-day row
    (head and two rows) and an hour (two rows). */
 .timeline-calendar {
-  --cal-row: 1.25rem;
-  --cal-head: 1.5rem;
-  --cal-month-cell: 8rem;
-  --cal-allday: 5rem;
-  --cal-hour: 3rem;
-  --cal-hours-min: 12rem;
+  /* WCAG 2.2's 24px target at every pointer (measured 20px at 1440 before):
+     the cells grow to hold the rows. */
+  --cal-row: 1.5rem;
+  --cal-month-cell: 9.5rem;
+  --cal-allday: 5.75rem;
+  --cal-hour: 3.5rem;
 }
 .timeline-cal-head {
   display: flex;
@@ -22,6 +22,27 @@
   align-items: center;
   gap: var(--space-2);
   margin: 0 0 var(--space-3);
+}
+/* **One row, one control height** (the Library head's recipe, `.library-head`
+   in 07-whiteboard-misc.css): the steps, Add, the Show chip and the span strip
+   are one height with no margin, so `align-items: center` puts every centre
+   on one line. Measured at 1280 before: Add 32px tall at centre 154.1, the
+   strip 36.4px at 150.1 (`.seg`'s own 0.5rem bottom margin and padding), the
+   title 4px low under a heading margin (the owner: "these two elements arent
+   aligned"). `tests/test_timeline_cal_head_align.py` pins it. */
+.timeline-cal-head > :is(button, .seg) {
+  height: var(--control-h);
+  margin: 0;
+}
+.timeline-cal-head > .seg {
+  padding-block: 0;
+}
+.timeline-cal-head > .seg > button {
+  height: 100%;
+  padding-block: 0;
+}
+.timeline-cal-head > .timeline-cal-title {
+  margin: 0;
 }
 .timeline-cal-title {
   margin: 0;
@@ -103,10 +124,27 @@
   align-items: center;
   gap: var(--space-1);
   min-width: 0;
-  min-height: var(--cal-head);
+  min-height: var(--control-h-hit);
+}
+/* A public holiday's name, beside the day number; long names are cut, the title says them whole. */
+.timeline-cal-holiday {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-cal-holidays {
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  list-style: none;
 }
 .timeline-cal-num {
-  min-width: var(--cal-head);
+  min-width: var(--control-h-hit);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   text-align: center;
@@ -239,7 +277,7 @@
 }
 .timeline-cal-week.timeline-cal-hours {
   flex: 1 1 auto;
-  min-height: var(--cal-hours-min);
+  min-height: calc(var(--cal-hour) * 4); /* four hour rows */
   overflow-y: auto;
 }
 .timeline-cal-week .ghost.small.timeline-cal-dayhead {
@@ -274,19 +312,10 @@
 }
 .timeline-cal-cell.timeline-cal-hourcell {
   height: var(--cal-hour);
+  padding-block: 0;
   background: none;
   border-top: 1px solid var(--glass-border);
   border-radius: 0;
-}
-
-/* A finger's rows are WCAG 2.2's 24px, and the cells grow to hold them. */
-@media (pointer: coarse) {
-  .timeline-calendar {
-    --cal-row: 1.5rem;
-    --cal-month-cell: 9.5rem;
-    --cal-allday: 5.75rem;
-    --cal-hour: 3.5rem;
-  }
 }
 
 /* The calendar's loading state is the Timeline list's: five rows of the same

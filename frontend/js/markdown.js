@@ -463,14 +463,17 @@ function mdFillTocs(container) {
 //: line inside a paragraph, where only a bullet or a number opens a list.
 globalThis.mdList = {
   item(line, cur = null) {
-    const m = /^(\s*)(?:([-*+])(\s+)|(\d+)([.)])\s+|([a-z]{1,4})\.\s+)(.*)$/.exec(line);
+    const m = /^(\s*)(?:([-*+])(\s+)|(\d+)([.)])\s+|([a-z]{1,9})\.\s+)(.*)$/.exec(line);
     if (!m) return null;
     const [, indent, mark, gap, num, delim, token, text] = m;
     if (mark) return { key: "ul-" + ({ "*": "circle", "+": "square" }[mark] || (gap.length > 1 && gap.length < 4 && /\S/.test(text) && !/^\[[ xX]\]\s/.test(text) ? "dash" : "disc")), indent, text };
     if (num) return { key: "ol-1-" + (delim === "." ? "dot" : "paren"), number: +num, indent, text };
     if (cur === false) return null;
     const n = cur ? cur.count : 0;
-    const roman = ["", "x", "xx", "xxx", "xl", "l"][((n + 1) / 10) | 0] + ["", "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix"][(n + 1) % 10];
+    //: Any count, not only to 59 (laglist-1108): the next numeral is built the way `docLists` builds it.
+    let roman = "";
+    let rest = n + 1;
+    for (const [r, v] of [["m", 1000], ["cm", 900], ["d", 500], ["cd", 400], ["c", 100], ["xc", 90], ["l", 50], ["xl", 40], ["x", 10], ["ix", 9], ["v", 5], ["iv", 4], ["i", 1]]) for (; rest >= v; rest -= v) roman += r;
     const run = (cur?.key === "ol-a-dot" && token === String.fromCharCode(97 + n) && "a") || (cur?.key === "ol-i-dot" && token === roman && "i");
     const start = token === "a" || token === "i" ? token : "";
     if (!run && (!start || (cur && indent.length > cur.indent.length))) return null;
@@ -704,7 +707,7 @@ function mdEmbedElement(name, depth) {
   } else {
     body.textContent = `Nothing called \u{201C}${name}\u{201D} yet.`;
     //: A recording or a file the index has not loaded yet is swapped in when it arrives (documents-embeds.js).
-    window.docEmbedFill?.(body, name, { keep: true });
+    (window.docEmbedFill || noteRecording)(body, name, { keep: true });
   }
   box.appendChild(body);
   return box;
@@ -775,83 +778,9 @@ function boardEmbedElement(ref) {
     }
     walk.then(() => fill(true));
   };
-  fill(false);
+  //: The card's fill (`boardEmbedFill`, board-embed.js) is lazy, for the boot gzip.
+  ensureModule("boardEmbed").then((ok) => ok && fill(false));
   return box;
-}
-
-function boardEmbedFill(box, ref, final) {
-  const board = boardEmbedTarget(ref);
-  box.replaceChildren();
-  box.classList.toggle("board-embed-gone", !board && final);
-
-  if (!board && !final) {
-    //: **Not the tombstone.** "We have not looked yet" and "it is gone" are
-    //: different facts, and printing the second while the first is true is
-    //: how a working board gets reported as deleted.
-    const waiting = document.createElement("p");
-    waiting.className = "note-embed-head";
-    setLabel(waiting, `${ref.map ? "ph:tree-structure" : "ph:squares-four"} ${ref.title || "Loading\u2026"}`);
-    box.appendChild(waiting);
-    return null;
-  }
-
-  if (!board) {
-    //: **A tombstone, not a disappearance** (the decision recorded in
-    //: DOCUMENTS_PLAN's "Decisions made"). A board deleted after it was put
-    //: in a note would otherwise take a paragraph of that note with it, and
-    //: the reader would never learn that anything had been there: content
-    //: that vanishes silently is worse than content that says it is gone.
-    //: The title the reference carries is exactly what makes this sentence
-    //: worth reading.
-    const head = document.createElement("p");
-    head.className = "note-embed-head";
-    setLabel(head, "ph:trash Removed");
-    const what = document.createElement("p");
-    what.className = "board-embed-title";
-    what.textContent = ref.title || (ref.map ? "A mind map" : "A whiteboard");
-    const why = document.createElement("p");
-    why.className = "library-file-meta board-embed-meta";
-    why.textContent = "This board is no longer in your notebook.";
-    box.append(head, what, why);
-    return null;
-  }
-
-  const isMap = board.type !== "board";
-  const title = board.title || ref.title || (isMap ? "Untitled map" : "Untitled board");
-  const open = document.createElement("button");
-  open.type = "button";
-  open.className = "board-embed-open";
-  open.title = `Open \u201c${title}\u201d`;
-
-  const head = document.createElement("span");
-  head.className = "note-embed-head";
-  setLabel(head, `${isMap ? "ph:tree-structure" : "ph:squares-four"} ${isMap ? "Mind map" : "Whiteboard"}`);
-
-  const body = document.createElement("span");
-  body.className = "board-embed-body";
-  const picture = mapPreview(board, { size: "card" });
-  picture.classList.add("board-embed-picture");
-  const text = document.createElement("span");
-  text.className = "board-embed-text";
-  const name = document.createElement("span");
-  name.className = "board-embed-title";
-  name.textContent = title;
-  //: The facts line recipe (DESIGN.md), the same sentence the Library card
-  //: and the dashboard row carry under the same picture.
-  const meta = document.createElement("span");
-  meta.className = "library-file-meta board-embed-meta";
-  meta.textContent = mapCountLabel(board);
-  text.append(name, meta);
-  body.append(picture, text);
-  open.append(head, body);
-  open.addEventListener("click", (event) => {
-    //: The note card underneath is itself clickable (it expands), so a press
-    //: meant for the board must not also open the note.
-    event.stopPropagation();
-    openWhiteboardBoard(board.id);
-  });
-  box.appendChild(open);
-  return board;
 }
 
 //: The reference a note carries for one board, the one place the text form is
@@ -990,7 +919,7 @@ function linkCard(url, text) {
 //: ratchet that keeps the next one from being hand-built.
 let pointerMenuHost = null;
 
-function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null) {
+function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null, align = null) {
   closeActionMenus();
   if (!pointerMenuHost) {
     pointerMenuHost = document.createElement("div");
@@ -1007,6 +936,8 @@ function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null) {
   const wrap = kebabMenu(items, ariaLabel);
   const opener = wrap.querySelector("[aria-haspopup]");
   opener.classList.add("pointer-menu-anchor");
+  // A menu opened at its opener's left edge hangs from that edge; any other point keeps the right edge.
+  if (align === "start" || (!align && returnFocus && Math.abs(returnFocus.getBoundingClientRect().left - x) < 2)) opener.dataset.menuAlign = "start";
   if (returnFocus) opener._returnFocusTo = returnFocus;
   //: Not `hidden` and not `display: none`: `openActionMenu` measures the
   //: opener to decide whether to flip or to escape its container, and an
@@ -1016,12 +947,24 @@ function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null) {
   pointerMenuHost.appendChild(wrap);
   const menu = wrap.querySelector(".action-menu");
   openActionMenu(menu, opener);
+  //: **A pointer click needs a press that began on the menu** (L-general-83: companionmenu, a touch long-press at
+  //: 1280x800@1.5). A hold opens this menu under the finger, and the lift then arrived as a click on the row beneath
+  //: it, which ran it and closed the menu 200ms after it opened. A click with `detail` 0 (Enter, Space, a script) is
+  //: not a pointer's and passes; a pointer's counts only once a `pointerdown` landed on the menu itself.
+  let pressedOnMenu = false;
+  menu.addEventListener("pointerdown", () => { pressedOnMenu = true; }, true);
+  menu.addEventListener("click", (event) => {
+    if (event.detail > 0 && !pressedOnMenu) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }, true);
   //: **The focus is asked for again on the next frame**, and only when it did
   //: not stay. Measured on the graph at 390 with a real hold (CDP touch,
   //: `scratchpad/ui-sweeps/graphphone.js`): `openActionMenu` focuses the
   //: first row, and while a touch gesture is still in flight Chromium takes
   //: it straight back out again (a `focusin` on the row followed immediately
-  //: by a `focusout` to nothing, with the menu still open and visible). The
+  //: by a `focusout` to nothing, with the menu still showing and visible). The
   //: cost is not cosmetic: Escape is bound on the menu, so a menu opened by a
   //: hold could not be closed by the keyboard, and the same press with the
   //: finger lifted first focuses perfectly. A frame later the same call

@@ -8,9 +8,9 @@ closed fold (`display: none`). Reproduced at 4x CPU, a fresh board with the Libr
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-LIB = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "whiteboard-library.js").read_text(encoding="utf-8")
+LIB = frontend_text("whiteboard-library.js")
 
 
 def _group() -> str:

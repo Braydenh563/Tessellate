@@ -17,10 +17,11 @@ when any word of a group the query names is in it.
 
 from __future__ import annotations
 
+import calendar
 import re
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import meaning, recognise
@@ -44,6 +45,10 @@ _HAS = (
 )
 _KINDS = (("board", re.compile(r"\b(?:boards?|whiteboards?|mind ?maps?|maps)\b", re.I)),)
 _MENTION = re.compile(r"\b(?:mentioning|mentions|naming|that mention) (.+?)(?= (?:and|that|tagged|connected|edited)\b|[,;]|$)", re.I)
+#: A person or a place said as a filter (L-chat-199): "with Sam in them", "where Hannah is mentioned", "from Perth".
+#: Capitalised on purpose (case-sensitive), so "in the garden" and "from last week" are not names; a month or day is a date.
+_NAMED = re.compile(r"\b(?:with|where) ([A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:in (?:them|it)|(?:is|are) mentioned)\b|\b(?:from|in|at) ([A-Z][a-z]+(?: [A-Z][a-z]+)?)\b")
+_NOT_NAMES = frozenset((*calendar.month_name[1:], *calendar.day_name, "The", "My", "Last", "This", "Today", "Yesterday"))
 _FILLER = re.compile(r"\b(?:show|me|all|the|notes?|ones|everything|anything|that|which|are|is|were|was|only|just|my|and|with|find|list)\b", re.I)
 
 
@@ -78,6 +83,9 @@ class _Reading:
 
     def free(self, found: re.Match) -> bool:
         return not any(found.start() < end and start < found.end() for start, end in self.taken)
+
+    def filters_of(self, kind: str) -> list[dict]:
+        return [f for f in self.filters if f["kind"] == kind]
 
     def take(self, found: re.Match, item: dict) -> None:
         self.filters.append({**item, "said": found.group(0).strip()})
@@ -122,6 +130,10 @@ def _read_contents(r: _Reading) -> None:
             r.take(found, {"kind": "type", "what": name})
     if found := _MENTION.search(r.raw):
         r.take(found, {"kind": "mention", "name": found.group(1).strip()})
+    for found in _NAMED.finditer(r.raw):
+        name = found.group(1) or found.group(2)
+        if r.free(found) and name.split()[0] not in _NOT_NAMES and not r.filters_of("mention"):
+            r.take(found, {"kind": "mention", "name": name})
 
 
 def read(text: str, now: datetime) -> dict:
@@ -188,11 +200,20 @@ def _where_labelled(session: Session, query, item: dict):  # noqa: ANN001
     from tessellate.core.database import LIKE_ESCAPE, Category, Entry, like_escape
 
     if item["kind"] == "tag":
-        return query.where(Entry.tags.ilike(f'%"{like_escape(item["name"])}"%', escape=LIKE_ESCAPE))
+        return query.where(Entry.tags.ilike(f'%"{like_escape(_tag_named(session, item["name"]))}"%', escape=LIKE_ESCAPE))
     if item["kind"] == "category":
         return query.join(Category, Category.id == Entry.category_id).where(
             Category.name.ilike(like_escape(item["name"]), escape=LIKE_ESCAPE))
     return query.where(Entry.pinned == True)  # noqa: E712
+
+
+def _tag_named(session: Session, name: str) -> str:
+    """The tag a slip names: "tagged japn" is the "japan" the notes carry
+    (L-general-182), by the same fold as a word (`meaning.fold_typo`)."""
+    from tessellate.ai import slash_more
+
+    tags = {tag.lower() for tag in slash_more.tag_counts(session)}
+    return name if name in tags else (meaning.fold_typo(name, tags) or name)
 
 
 def _where_content(session: Session, query, item: dict):  # noqa: ANN001
@@ -226,6 +247,52 @@ def resolve(session: Session, filters: list[dict], now: datetime) -> list[int]:
         if narrow is not None:
             query = narrow(session, query, item)
     return list(session.scalars(query.order_by(Entry.id.desc()).limit(2000)))
+
+
+
+#: A note search's own request words, beyond the Settings ones: "notes about
+#: the harbor" names the harbor. Kept here, not in `meaning.FILLER`, because
+#: "about" is a Settings pane.
+NOTE_FILLER = meaning.FILLER | frozenset({"about", "regarding", "called", "named", "titled"})
+
+
+def by_words(session: Session, said: str, among: list[int] | None = None) -> list[int]:
+    """The notes that hold every word `said` names (L628), newest first.
+
+    The meaning layer's rules for a notebook: request words dropped, each word
+    held at a word start with an ending (`meaning.holds`), and a slip read as
+    a word the notes themselves hold (`meaning.fold_typo` against their words).
+    The Settings synonym groups are left out: in a note, "dark" is a word, not
+    the theme. Visibility is `resolve`'s; `among` narrows to a filter's notes.
+    """
+    from tessellate.core.database import Entry
+
+    named = [w for w in meaning.words_of(said) if w not in NOTE_FILLER]
+    if not named:
+        return []
+    query = select(Entry.id, func.substr(Entry.content, 1, 2000)).where(
+        Entry.is_deleted == False, Entry.is_draft == False, Entry.is_private == False, Entry.is_board == False  # noqa: E712
+    )
+    if among is not None:
+        query = query.where(Entry.id.in_(among))
+    rows = session.execute(query.order_by(Entry.id.desc()).limit(2000)).all()
+    vocab: set[str] = set()
+    for _, text in rows:
+        vocab.update(meaning.words_of(text or ""))
+    things = [_word_thing(word, vocab) for word in named]
+    return [note_id for note_id, text in rows if meaning.holds(things, text or "")]
+
+def _word_thing(word: str, vocab: set[str]) -> list[str]:
+    """A word the notes hold; else the word a slip of it was meant to be;
+    else the word with its related words ("jogging" is the Running log,
+    "money" the rent, L-general-180)."""
+    from tessellate.ai import related_terms
+
+    if word in vocab:
+        return [word]
+    if folded := meaning.fold_typo(word, vocab):
+        return [folded]
+    return [word, *related_terms.related(word)]
 
 
 #: Words a person says for one thing, each group searched as one: what a

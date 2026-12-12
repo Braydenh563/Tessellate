@@ -229,6 +229,11 @@ _APPROX = re.compile(
 )
 
 
+#: "in too days", "in to weeks": the number's sound-alike, a real word the
+#: speller leaves alone (L-general-182), read as the number before a unit.
+_SOUNDS_TWO = re.compile(r"\b(in|for|after)\s+(?:too|to)\s+(?=(?:minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|months?|years?)\b)", re.I)
+
+
 def heard(text: str) -> str:
     """The sentence as the reminder readers should read it: misspellings
     and shorthand put right ("tmrw" is tomorrow, so the day is read), and the
@@ -236,6 +241,7 @@ def heard(text: str) -> str:
     from tessellate.ai import question_noise
 
     tidy = question_noise.tidy(text or "") or (text or "")
+    tidy = _SOUNDS_TWO.sub(r"\1 two ", tidy)
     return unhedged(question_noise.repair(tidy) or tidy)
 
 
@@ -368,6 +374,21 @@ def canonical_ask(text: str) -> str:
     if be and set(re.findall(r"[a-z]+", be.group("rest").lower())) <= _VAGUE_REST:
         return "set a reminder"
     return text
+
+
+#: "schedule a study session for Saturday at 2pm": a session booked for a time is a reminder to have it
+#: (`app_acts` makes it), never the day's plan (`composer_plan`, L-chat-464).
+_SESSION = re.compile(
+    r"^(?:(?:please|pls|can you|could you|would you)\s+)*(?:schedule|book|set up|plan)\s+(?:in\s+)?(?:a |an |my |the |some )?"
+    r"(?P<what>[\w' -]{2,60}?)\s+(?:for|on|at)\s+(?P<when>.+)$", re.I)
+_SESSION_WORDS = ("session", "class", "lesson", "workout", "review")
+
+
+def session_ask(text: str) -> tuple[str, str] | None:
+    """(the session, when) of an ask to book one, or None."""
+    found = _SESSION.match(text)
+    what = " ".join(found.group("what").split()).strip(" .!?\"'“”‘’") if found else ""
+    return (what, found.group("when")) if what and what.lower().endswith(_SESSION_WORDS) else None
 
 
 def reminder_head(text: str) -> tuple[str, str | None]:

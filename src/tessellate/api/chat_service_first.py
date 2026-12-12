@@ -1,0 +1,496 @@
+"""Split out of `chat_service.py` so that file stays under its size line: the ordered first events of a streamed turn: early, no-model, plain, act, app-first and starter events.
+
+Moved whole, behaviour unchanged. Names tests patch on `chat_service` are
+read back through `_cs()` at call time so the patch still takes effect.
+"""
+from __future__ import annotations
+
+import sys
+import logging
+import re
+from collections.abc import Iterator
+
+
+from tessellate.ai import composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
+from tessellate.ai import composer_dialogue, composer_study, composer_talk
+from tessellate.ai import (
+    acts,
+    intent,
+    starter_acts,
+    tool_fallback,
+)
+from tessellate.api import chat_extra, study_sets
+from tessellate.core import deps
+from tessellate.core.config import user_now
+from tessellate.api.chat_attach import _attached_notes
+from tessellate.api.chat_request import _StreamRequest, _Turn, take_up_offer, _composed
+from tessellate.api.chat_web import _torn_events, _link_events, _web_allowed, _web_first, _web_pref_on
+from tessellate.api.chat_agent import run_card_events, _starter_read
+from tessellate.api.chat_said import acts_on_listed_task, _app_answers, _chart_line, _current_notes, _diagram_events, _newest_titles, _reply_seed, _suggest_events
+from tessellate.api.chat_turn import _find_act_facts, _asks_change, _engine_answers, _model_stream_events, _notes_messages
+
+from tessellate.api.chat_service_assist import _composer_voice, _tool_read_events
+from tessellate.api.chat_service_offline import _app_said, _conversational_messages, _exact_events, _no_notes_events, _small_talk_events, _unplaced_events
+from tessellate.api.chat_service_composed import _composed_events, _composed_grounding_event, _web_events_or_down
+
+
+def _cs():  # noqa: ANN202
+    """`chat_service` read at call time, from `sys.modules` (it imports this module, so no import statement points back)."""
+    return sys.modules["tessellate.api.chat_service"]
+
+
+
+
+def _early_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:
+    """The events for what is answered before any note is read: a diagram, the
+    web when no note answers, banter."""
+    bare = not ollama_running and not req.images_raw
+    if bare and (drawn := _diagram_events(req, prepared)) is not None:
+        return drawn
+    #: A question the chart route draws ("chart my notes by category") is not
+    #: a search for the word "chart": the line says what the chart shows, so
+    #: the two halves agree (audit 1031 AI7). Only when a chart is asked for
+    #: by name: a plain count ("how many notes about soup") is the counted
+    #: answer's.
+    charted = _chart_line(req) if _app_answers(req, ollama_running) and not req.images_raw else ""
+    if charted:
+        return [{"type": "answer", "delta": charted}]
+    if _web_first(req, prepared) and bare and _web_allowed(req):
+        #: No note answers, no model runs, and web search is on: the web's
+        #: own sentences, cited by address (decision 37).
+        down = _web_events_or_down(req, req.question)
+        if down:
+            return down
+    if bare and composer_unplaced.jibe(req.question or ""):
+        #: A jibe is banter even when a note holds the word "mum" (audit 1031 C21).
+        return _unplaced_events(req)
+    return _torn_events(req, prepared) if bare else None
+
+
+def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:
+    """The events for a notes question the app answers itself (web, nothing
+    found, or composed), or None when a model streams the answer."""
+    if (early := _early_events(req, prepared, ollama_running)) is not None:
+        return early
+    if not prepared["notes"] and not req.images_raw:
+        return _no_notes_events(req, ollama_running, prepared)
+    if _composed(req, ollama_running) or not ollama_running:
+        return _composed_events(req, prepared, ollama_running)
+    return None
+
+
+def _plain_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> Iterator[dict]:
+    """The pre-Wave-G behaviour: stream a grounded answer, no tools."""
+    exact = _exact_events(req, prepared, ollama_running)
+    if exact is not None:
+        yield from exact
+        return
+    if not intent.needs_retrieval(prepared["intent"]):
+        # Small talk: no notes, no grounding, no "I couldn't find any
+        # notes matching that" in reply to "hey".
+        own = _small_talk_events(req, prepared, ollama_running)
+        if own is None:
+            messages = _conversational_messages(req, prepared, ollama_running)
+    else:
+        own = _no_model_events(req, prepared, ollama_running)
+        if own is None:
+            if prepared.get("preview"):
+                #: The composed answer at once, while the model writes its own;
+                #: the client draws it as a draft and the model's first token
+                #: replaces it (`_assist`).
+                yield prepared["preview"]
+            messages = _notes_messages(req, prepared)
+    if own is not None:
+        yield from own
+        return
+    yield from _pre_answer_events(req, prepared)
+    yield from _model_stream_events(req, prepared, messages)
+
+
+def _pre_answer_events(req: _StreamRequest, prepared: dict) -> list[dict]:
+    """**What the composer says before a model, offered to the model's turn**
+    (K26, the owner: "the ai should be able to do just as much"): the personal
+    digest ("where do I live"), a place in the app, a capability, drawn as a
+    card above the AI text and never in place of it. Ask box only, where the
+    card is drawn; a counted answer never gets here (`_exact_events`)."""
+    if not req.body.notes_only or req.body.peek:
+        return []
+    try:
+        said = _app_said(req, prepared, True)
+        if said is None:
+            #: Only the personal digest: `composer_digest` answers nearly every
+            #: question, so as a card it would repeat the composed answer.
+            own = personal.answer(req.question, lambda: personal.notes_of(req.session), user_now(deps.get_config()).date())
+            said = [{"type": "answer", "delta": own["text"]}] if own else None
+    except Exception:  # noqa: BLE001  # the model answers on its own
+        logging.getLogger("tessellate.chat").exception("chat: the pre-answer card failed")
+        return []
+    if not said or said[0].get("type") != "answer":
+        return []
+    offer = next((e["offer"] for e in said if e.get("type") == "offer"), None)
+    return [{"type": "panel", "panel": "pre_answer", "text": said[0]["delta"], **({"offer": offer} if offer else {})}]
+
+
+def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
+    """An act with no model (CHAT_PLAN decision 38), through the act registry
+    (`ai/acts.py`, decision 53): the line that says what it does, then its
+    card. Every act waits for Confirm or a typed yes (`POST /chat/command/run`). An
+    object that is not one note is asked about, never guessed. Ask is a
+    client too (L-chat-392): it runs the act in place, with the same card."""
+    from tessellate.ai import act_registry
+
+    parsed = {"intent": "new_note", "content": req.offer_note} if req.offer_note else acts.parse(req.question, user_now(deps.get_config()), req.history)
+    app_verb = act_registry.app_verb(req.question) if parsed is None else None
+    if app_verb:
+        yield {"type": "answer", "delta": act_registry.app_verb_line(app_verb)}
+        return
+    if parsed is None:
+        yield {"type": "answer", "delta": acts.capability_line()}
+        return
+    if parsed["intent"] == "reminder" and not parsed.get("time_given") and not parsed.get("on_list"):
+        #: Asked once, never guessed as tomorrow at 9 (decision 50); the
+        #: reply's time fills it (`reading._follow_slot`).
+        from tessellate.ai import commands, personal, reminder_dates
+
+        found = None if parsed.get("impossible") else reminder_dates.ask_line(personal.notes_of(req.session), req.question, str(parsed.get("said") or parsed.get("text") or ""), user_now(deps.get_config()))
+        yield {"type": "answer", "delta": found or commands.ask_when_for(parsed)}
+        return
+    yield from _act_planned_events(req, parsed)
+
+
+def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
+    """The preview of a parsed act: the line and the card that waits for Confirm
+    or a typed yes (`ai/consent.py`); no act runs before one."""
+    if parsed.get("chat") == "this chat" and req.body.chat_id:
+        parsed = {**parsed, "chat": str(req.body.chat_id)}  # the page names the open chat (L-chat-346)
+    if parsed["intent"] == "study_open" and parsed.get("kind") == "deck" and (said := _deck_review_events(req, parsed)):
+        yield from said
+        return
+    planned = acts.preview(req.session, parsed, req.body.note_ids)
+    card = planned.get("card")
+    #: The steps come first and fold up as the answer starts, the order a
+    #: model's run shows (owner, 2026-10-12: the steps sat under the result).
+    if planned.get("tool") and not card:
+        yield planned["tool"]
+    #: How Confirm words the run, as the composer would have said it (kept on the server with the card).
+    mood = composer_compose.mood_of(req.question or "", voice=_cs()._chat_voice(req), seed=_reply_seed(req)[1], intent="act")
+    say = {"mood": mood, "intent": parsed["intent"]}
+    if card and req.offer_yes and not planned.get("duplicate"):
+        #: A bare yes to an offer (a chip, "Shall I remind you ...?"): the offer was the proposal
+        #: and the yes is the consent, so it runs now with Undo and no second card.
+        for event in run_card_events(req.session, card["label"], card["steps"], card["skipped"], say):
+            yield event
+        return
+    yield {"type": "answer", "delta": planned["line"]}
+    yield from _planned_tail(planned, parsed, card, say)
+
+
+def _planned_tail(planned: dict, parsed: dict, card: dict | None, say: dict) -> Iterator[dict]:
+    """What follows an act's line: its Confirm card, the buttons for what the name matched, or the page it opens."""
+    if card:
+        yield {**card, "_say": say}
+    elif planned.get("open"):
+        #: A button per thing the name matched, drawn as a reply panel (reply-kit.js `replyOpenPanel`).
+        from tessellate.ai import open_acts
+
+        yield open_acts.panel(parsed, planned["open"])
+    elif planned.get("navigate"):
+        yield {"type": "navigate", "surface": planned["navigate"], **({"minutes": planned.get("minutes"), "tab": planned["tab"]} if planned.get("tab") else {})}
+
+
+def _deck_review_events(req: _StreamRequest, parsed: dict) -> list[dict] | None:
+    """"Review my flashcards": the one saved deck runs in place, a card at a time; with several, which one, as chips
+    (L-chat-421). None when none is saved or the run cannot start, so the act's own line says so."""
+    from tessellate.ai import app_acts
+
+    held = app_acts.saved_decks(req.session, str(parsed.get("name") or ""))
+    if len(held) > 1:
+        return [{"type": "answer", "delta": f"You have {len(held)} saved flashcard decks. Which one?"},
+                {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [line for _, line in held[:4]]}}]
+    if not held:
+        return None
+    found = chat_extra.events(
+        req.session, held[0][1], req.history or [], now=user_now(deps.get_config()).replace(tzinfo=None), seed=_reply_seed(req)[1],
+        open_ids=[], asked=held[0][1], ask=bool(req.body.notes_only), voice=_cs()._chat_voice(req),
+    )
+    return study_sets.keep(req.session, found) if found else None
+
+
+def _forced_notes(req: _StreamRequest, follow: object) -> bool:
+    """A turn that is about the notebook whatever its words read as: a reply
+    to the agent's question, a follow-on, and, in Ask, "list my work notes"
+    (an act in Chat, the question it is here: the listing is the answer,
+    CHAT_PLAN Phase 6 P12)."""
+    if req.body.answering_agent or follow is not None:
+        return True
+    if not req.body.notes_only:
+        return False
+    from tessellate.ai import open_acts
+
+    if open_acts.read(req.question or ""):
+        return False  # "show me the test board" is the open act's, not a listing of notes
+    if composer_lists.computed_kind(req.question) is not None or composer_digest_sentences.shows_the_lot(req.question):
+        return True
+    #: "summarise my gym notes": a look-up, and Ask is where look-ups are
+    #: answered, so it is read as the question it is (1324). A find is
+    #: listed in `_act_events`.
+    parsed = acts.parse(req.question, user_now(deps.get_config()))
+    return bool(parsed and parsed["intent"] == "summarise")
+
+
+#: "delete everything", "wipe all my notes": a request the app never does in
+#: one step, answered with the way it can be done (1324: it was answered with
+#: a quote of the first notes that said "everything").
+_BULK_DELETE = re.compile(
+    r"^(?:please |pls )?(?:delete|erase|wipe|remove|clear|bin|trash)(?: out)? (?:everything|all(?: of)?(?: (?:my|the))?(?: notes| entries| data| stuff)?|every note|my (?:whole )?notebook)[?.!]*$",
+    re.I,
+)
+
+
+def _last_frame(req: _StreamRequest) -> dict:
+    """The frame the last answer was sent with (`composer_dialogue.turn_frame`), or {}."""
+    frame = ((req.history or [{}])[-1] or {}).get("frame")
+    return frame if isinstance(frame, dict) else {}
+
+
+def _last_frame_lead(req: _StreamRequest) -> list[int]:
+    """The note the last answer led with: "when did I write it" right after an answer means
+    that note, never "which note do you mean" (L-chat-329)."""
+    return [i for i in _last_frame(req).get("note_ids") or [] if isinstance(i, int)][:1]
+
+
+def _this_note_said(req: _StreamRequest) -> str | None:
+    """"When did I make this note?" with one note attached or open: said from
+    that note's own record, no other note read (INBOX 1461, `composer_this`)."""
+    from tessellate.ai import composer_this
+
+    ids = req.body.note_ids or ([req.body.open_note_id] if req.body.open_note_id else []) or _last_frame_lead(req)
+    if not composer_this.kind(req.question or "") or len(ids) > 1:
+        return None
+    if not ids:
+        #: "This note" with none attached or open: asked, never the week's list.
+        return composer_this.NOTHING_ATTACHED
+    found = _attached_notes(req.session, ids)
+    if not found:
+        return None
+    now, entry = user_now(deps.get_config()), found[0]
+    return composer_this.answer(req.question, entry.content or "", *composer_this.local(now, entry.created_at, entry.edited_at), now.date())
+
+
+def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001
+    """`chat_extra`'s readers (a study, a plan, a sum) on this turn."""
+    found = chat_extra.events(
+        req.session, follow.question if follow else req.question, req.history or [], now=user_now(deps.get_config()).replace(tzinfo=None),
+        seed=_reply_seed(req)[1], open_ids=[i for i in [req.body.open_note_id, *req.body.note_ids] if i],
+        follow_kind=follow.kind if follow else "", said=follow.said if follow else "", asked=req.body.question, ask=bool(req.body.notes_only),
+        voice=_cs()._chat_voice(req),
+    )
+    #: A quiz or deck made this turn is kept in the Library (L-chat-285).
+    return study_sets.keep(req.session, found) if found else found
+
+
+def _this_note_events(req: _StreamRequest) -> list[dict] | None:
+    said = _this_note_said(req) or _soon_said(req)
+    if not said:
+        return None
+    #: Said of the note the last answer led with: the frame stays, so the next "it" is that note too.
+    frame = _last_frame(req) if not (req.body.note_ids or req.body.open_note_id) else {}
+    return [{"type": "answer", "delta": said}, *([{"type": "frame", "frame": frame}] if frame else [])]
+
+
+#: "is it soon", "how long until it": the day the last answer named, counted from today.
+_SOON = re.compile(r"^(?:and |so )?(?:is (?:it|that) (?:soon|close|coming up|far(?: off| away)?)|how (?:long|many days|far) (?:is it )?(?:until|till|to|away is) (?:it|that))[?.!\s]*$", re.I)
+
+
+def _soon_said(req: _StreamRequest) -> str | None:
+    from tessellate.ai import composer_this
+
+    if not _SOON.match((req.question or "").strip()):
+        return None
+    lead = _last_frame_lead(req)
+    #: The day may have been named a turn or two back about the same note ("where is it" said
+    #: the date, "what should I bring" did not).
+    frames = [t.get("frame") for t in reversed((req.history or [])[-4:]) if isinstance((t or {}).get("frame"), dict)]
+    days = next((f["dates"] for f in frames if lead and f.get("dates") and f.get("note_ids", [])[:1] == lead), [])
+    return composer_this.how_soon(str(days[0]), user_now(deps.get_config()).date()) if days else None
+
+
+def _quiz_said(events: list[dict]) -> bool:
+    """Whether the study reader's events are the quiz flow's (a question, a
+    score, an ask for a source or a deck), not an older reader's answer to a
+    message that only looked like a reply."""
+    said = "".join(str(e.get("delta") or "") for e in events if e.get("type") == "answer")
+    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "tag or note", "category or a note", "category or note", "quiz yet", "to study from", "to retry", "**Flashcards from ", "Deck done", "enough to work with", "enough in it", "Say yes "))
+
+
+def _quiz_turn(early: list | None, charted: list | None) -> bool:
+    """A quiz question draws on no note the way an answer does: an attached
+    note must not put a "Sources" line on one question (L-chat-306)."""
+    return early is not None and charted is None and _quiz_said(early)
+
+
+def _quiz_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
+    """A quiz is the app's own flow with a model up too (decision 82): its
+    deck comes from the notes and its state rides in the dialogue, so a model
+    never counts notes for "quiz me" (L-chat-283)."""
+    if req.skill or not composer_study.owns(req.question or "", req.history or []):
+        return None
+    found = _extra_events(req, follow)
+    return found if found is not None and (not ollama_running or _quiz_said(found)) else None
+
+
+def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
+    """What the app's own engine says before an act or a note search, when it
+    answers this turn (no model, or From your notes): a study, plan or sum
+    reader, a pasted link, an open-ended ask. None leaves the turn to the rest."""
+    if req.images_raw:
+        return None
+    question = req.question or ""
+    if (quiz := _quiz_events(req, follow, ollama_running)) is not None:
+        return quiz
+    if not _app_answers(req, ollama_running):
+        #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
+        #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
+        return None if req.skill or req.body.note_ids else chat_extra.open_events(req.session, question)
+    if not req.skill:
+        found = _this_note_events(req) or _extra_events(req, follow)
+        if found is not None:
+            return found
+    link = composer_web.url_in(question)
+    if link and composer_web.reads_link(question):
+        return _link_events(req, link)
+    #: "japanese note", "notes written in French" (INBOX 1490): notes found by
+    #: their language, never a web search for the word.
+    if spoken := note_language.asked(question):
+        return chat_extra.language_events(req.session, spoken, web_on=_web_pref_on())
+    if composer_suggest.open_ended(question):
+        #: "do smth cool", "open a note": ask what was meant, with choices.
+        return _suggest_events(composer_suggest.reply(req.question, _newest_titles(req.session), seed=_reply_seed(req)[1]))
+    return None
+
+
+def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, tools_only: bool) -> Iterator[dict]:
+    """The turn's events before the agent is asked: an act, a starter the
+    engine answers with no model, or the plain answer."""
+    if _BULK_DELETE.match(" ".join((req.question or "").split())):
+        #: A refusal in fixed words, model or none: the guard is the point.
+        return iter([{"type": "answer", "delta": (
+            "I will not delete everything in one go. Name one note instead, for example “delete the boiler note”: "
+            "it waits for your Confirm, and Undo brings it back."
+        )}])
+    own = prepared.get("early_events")
+    if own is not None:
+        #: The app's own reader wrote it (a plan, a countdown, a quiz): its
+        #: times and counts are worked here, so no note is expected to hold them.
+        prepared["app_first"] = True
+        return iter(own)
+    if prepared["intent"] == intent.ACT:
+        #: Kept the engine's with a model up, deliberately (decision 75's one
+        #: exception): an act with no tools to hand (Chat's Ask mode, the Ask
+        #: box) is done, not discussed, and its confirmation is the card's own
+        #: line. With tools, `_plan_turn` gives the act to the agent instead.
+        #: `_facts_turn` never takes an act, even one whose words also count,
+        #: but a read said as one ("list my work notes", `_note_tool_read`).
+        return _act_events(req, prepared)
+    starter = _starter_read(req, ollama_running or tools_only)
+    if starter:
+        prepared.update(app_first=True, read_by=starter_acts.step(starter[0]))
+        return _starter_events(req, starter)
+    return _plain_events(req, prepared, ollama_running)
+
+
+def _starter_events(req: _StreamRequest, starter: tuple[str, dict]) -> Iterator[dict]:
+    """The starter's answer line, then its act card (`ai/starter_acts.py`)."""
+    kind, slots = starter
+    yield from starter_acts.events(
+        req.session, kind, slots, user_now(deps.get_config()), req.body.note_ids, req.history,
+        document_ids=req.body.document_ids, board_ids=req.body.board_ids,
+    )
+
+
+def _spoken_act(req: _StreamRequest) -> str | None:
+    """A spoken follow-on that is an act ("and delete it", "same for
+    Tuesday", "pin the other one"), resolved over the chat's last five turns
+    (`reading.follow`, decision 59 step 3): the sentence it stands for, or
+    None so a question's follow-on stays `composer.follow_on`'s."""
+    from tessellate.ai import reading
+
+    now = user_now(deps.get_config())
+    turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in (req.history or [])[-reading.FOLLOW_TURNS:]]
+    resolved = reading.follow(req.question, turns, now)
+    if resolved is None or acts.parse(resolved[0], now) is None:
+        return None
+    return resolved[0]
+
+
+def _exact_note_events(req: _StreamRequest, notes: list) -> list[dict]:
+    """The engine's exact answer over the turn's notes, as events (an answer
+    and its grounding), or the reminders' (`chat_extra.reminder_events`), or none
+    (`composer_digest.exact`)."""
+    current, _older = _current_notes(req, notes) if notes else (notes, [])
+    result = composer_digest.exact(req.question or "", current, today=user_now(deps.get_config()).date()) if notes else None
+    if not result:
+        return chat_extra.facts_events(req.session, req.question or "", now=user_now(deps.get_config()).replace(tzinfo=None), chat=not req.body.notes_only, voice=_composer_voice()) or []
+    return [{"type": "answer", "delta": result["text"]}, _composed_grounding_event(req, result)]
+
+
+def _note_tool_read(req: _StreamRequest, prepared: dict, t: _Turn) -> None:
+    """A read tool's answer (decision 59) is the whole notebook's, so the
+    notes retrieval found are not its sources. Read with a model up too: a
+    list is exact data, like a count, and the model is handed it as facts to
+    say (`_fact_events`, decision 75) rather than reading the notes and
+    miscounting (a 1.5B model said "two reminders" when there were three,
+    2026-10-12). Not for a skill, whose steps read their own way.
+
+    An act is the act's own (`_first_events`), except a read said as one
+    ("list my work notes") with a model up to say it: that is facts too."""
+    reads = prepared["intent"] != intent.ACT or (t.ollama_running and not t.composed and not _asks_change(req.question or ""))
+    if prepared["stats"] is None and reads and not req.skill:
+        prepared["tool_read"] = _tool_read_events(req, prepared["notes"]) or _find_act_facts(req, prepared, _act_planned_events)
+        if not prepared["tool_read"] and t.ollama_running and not t.composed and prepared["intent"] != intent.ACT:
+            #: A figure or a tick the notes settle (a sum, a day, "did I"):
+            #: the engine's own, handed to the model as facts too, so the
+            #: answer is the same with a model on and off (second eye F6).
+            prepared["tool_read"] = _exact_note_events(req, prepared["notes"])
+        if prepared["tool_read"]:
+            #: Not composed from them either: the Ask box's "Composed from
+            #: your notes" label is for a quoted answer (INBOX 801).
+            prepared["notes"] = []
+
+
+def _follow_up(req: _StreamRequest):
+    """The follow-on the turn before gives this one: a spoken act stands in
+    for the question itself; a composed turn's "tell me more" is
+    `composer.follow_on`'s; None otherwise."""
+    if acts_on_listed_task(req.question, req.history, user_now(deps.get_config())):
+        return None  # "tick the first one" is the act on the task the list showed (R9-9), not a follow-on to rewrite
+    composed = ((req.body.notes_only and req.body.answer_from == "notes") or not req.ollama.is_running()) and not (req.body.as_of and composer_dialogue.said_plainly(req.question))  # as of a day, "what did I write" is that notebook
+    more = composer.follow_on(req.question, req.history) if composed else None
+    #: "go on" after "Say yes to start a mixed quiz" takes the offer (L-chat-301), not more of the pick.
+    if more is not None and more.kind == "more" and not composer_talk.study_yes(req.question, req.history):
+        #: A composed "tell me more" is the turn before again at more length,
+        #: not a search for the note it cited: since every answer's links
+        #: name its objects (audit 1030 Z53), "more" after a summary was
+        #: rewritten to "tell me more about the Lecture 5 note" and searched.
+        return more
+    if take_up_offer(req):
+        return None
+    spoken = _spoken_act(req) if req.history and not req.ollama.is_running() else None
+    if spoken is not None:
+        req.question = spoken
+        return None
+    return composer.follow_on(req.question, req.history) if composed else None
+
+
+def _tools_provider(req: _StreamRequest, prepared: dict, ollama_running: bool):  # noqa: ANN202
+    """Who answers a tool-using turn. INBOX 302 (the owner, 2026-09-24: needle
+    "Yes, as an extra"): with no backend answering, a turn that may use tools
+    can still run them through the needle extra when it is installed
+    (`ai/tool_fallback.py` says why the order is what it is). Only the agent
+    branch uses it: needle writes no prose, so a plain answer or a skill's
+    written steps still need a model server, and `ollama_running` keeps
+    saying the truth about that one. INBOX 801: and only for a turn the
+    engine has no answer for (`_engine_answers`)."""
+    if not ollama_running and req.use_tools and not req.skill and not _engine_answers(req, prepared):
+        return tool_fallback.for_tools(req.ollama) or req.ollama
+    return req.ollama

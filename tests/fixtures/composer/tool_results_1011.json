@@ -671,6 +671,25 @@
      "created_at": "2026-10-11T16:00:00+00:00",
      "label": "ph:star Added to Favourites: note #3"
     }
+   },
+   {
+    "args": {
+     "chat_id": 7
+    },
+    "fake": true,
+    "result": {
+     "id": 7,
+     "title": "Trip plan",
+     "pinned": true,
+     "label": "ph:push-pin Pinned chat: Trip plan",
+     "undo": {
+      "tool": "pin_note",
+      "arguments": {
+       "chat_id": 7,
+       "pinned": false
+      }
+     }
+    }
    }
   ],
   "link_notes": [
@@ -746,6 +765,17 @@
     "result": {
      "updated": 0,
      "message": "Successfully audited and rewrote 0 link reasons."
+    }
+   }
+  ],
+  "restore_link_reasons": [
+   {
+    "args": {
+     "log_id": 1
+    },
+    "result": {
+     "restored": 2,
+     "message": "Put back 2 link reasons."
     }
    }
   ],
@@ -1452,6 +1482,37 @@
      ],
      "found": 1,
      "label": "ph:chat-circle Searched past chats for “harbor”"
+    }
+   },
+   {
+    "args": {
+     "sort": "turns"
+    },
+    "fake": true,
+    "result": {
+     "total": 2,
+     "shown": 2,
+     "sort": "turns",
+     "group_by": "none",
+     "chats": [
+      {
+       "id": 7,
+       "title": "Trip plan",
+       "pinned": true,
+       "updated_at": "2026-11-20T09:00:00+00:00",
+       "turns": 12,
+       "tokens": 50
+      },
+      {
+       "id": 9,
+       "title": "Tax questions",
+       "pinned": false,
+       "updated_at": "2026-11-21T08:00:00+00:00",
+       "turns": 2,
+       "tokens": 10
+      }
+     ],
+     "label": "ph:chats Listed 2 chats, turns"
     }
    }
   ],
@@ -2375,6 +2436,567 @@
      "items": [],
      "run": "2026-10-11T16:00:00+00:00",
      "message": "Checked 3, retired 0 and flagged 0."
+    }
+   }
+  ],
+  "browser_open": [
+   {
+    "args": {
+     "url": "https://travel.example.org/lisbon-october"
+    },
+    "fake": true,
+    "result": {
+     "url": "https://travel.example.org/lisbon-october",
+     "title": "Lisbon in October",
+     "domain": "travel.example.org",
+     "links": [
+      {
+       "n": 1,
+       "text": "Weather",
+       "url": "https://travel.example.org/weather"
+      }
+     ],
+     "text": "Lisbon in October has mild days around 22 degrees and cool evenings. Rain is rare in the first half of the month.",
+     "truncated": false,
+     "panel_url": "https://travel.example.org/lisbon-october",
+     "label": "ph:browser Opened travel.example.org"
+    }
+   }
+  ],
+  "browser_read": [
+   {
+    "args": {},
+    "fake": true,
+    "result": {
+     "url": "https://travel.example.org/lisbon-october",
+     "title": "Lisbon in October",
+     "domain": "travel.example.org",
+     "links": [
+      {
+       "n": 1,
+       "text": "Weather",
+       "url": "https://travel.example.org/weather"
+      }
+     ],
+     "text": "Lisbon in October has mild days around 22 degrees and cool evenings. Rain is rare in the first half of the month.",
+     "truncated": false,
+     "panel_url": "https://travel.example.org/lisbon-october",
+     "label": "ph:browser Opened travel.example.org"
+    }
+   }
+  ],
+  "browser_follow": [
+   {
+    "args": {
+     "link": 1
+    },
+    "fake": true,
+    "result": {
+     "url": "https://travel.example.org/lisbon-october",
+     "title": "Lisbon in October",
+     "domain": "travel.example.org",
+     "links": [
+      {
+       "n": 1,
+       "text": "Weather",
+       "url": "https://travel.example.org/weather"
+      }
+     ],
+     "text": "Lisbon in October has mild days around 22 degrees and cool evenings. Rain is rare in the first half of the month.",
+     "truncated": false,
+     "panel_url": "https://travel.example.org/lisbon-october",
+     "label": "ph:browser Opened travel.example.org"
+    }
+   }
+  ],
+  "browser_back": [
+   {
+    "args": {},
+    "fake": true,
+    "result": {
+     "url": "https://travel.example.org/lisbon-october",
+     "title": "Lisbon in October",
+     "domain": "travel.example.org",
+     "links": [
+      {
+       "n": 1,
+       "text": "Weather",
+       "url": "https://travel.example.org/weather"
+      }
+     ],
+     "text": "Lisbon in October has mild days around 22 degrees and cool evenings. Rain is rare in the first half of the month.",
+     "truncated": false,
+     "panel_url": "https://travel.example.org/lisbon-october",
+     "label": "ph:browser Opened travel.example.org"
+    }
+   }
+  ],
+  "browser_find": [
+   {
+    "args": {
+     "text": "rain"
+    },
+    "fake": true,
+    "result": {
+     "url": "https://travel.example.org/lisbon-october",
+     "query": "rain",
+     "count": 1,
+     "matches": [
+      {
+       "at": 70,
+       "text": "cool evenings. Rain is rare in the first half of the month."
+      }
+     ],
+     "label": "ph:magnifying-glass Found rain 1 time on travel.example.org"
+    }
+   }
+  ],
+  "archive_note": [
+   {
+    "args": {
+     "note_ids": [
+      3,
+      4
+     ]
+    },
+    "result": {
+     "archived": [
+      3,
+      4
+     ],
+     "now_archived": true,
+     "label": "ph:archive Archived: #3, #4",
+     "undo": {
+      "tool": "archive_note",
+      "arguments": {
+       "note_ids": [
+        3,
+        4
+       ],
+       "archived": false
+      }
+     }
+    }
+   }
+  ],
+  "find_stale_notes": [
+   {
+    "args": {
+     "days": 90
+    },
+    "result": {
+     "days": 90,
+     "total_stale": 2,
+     "returned": 2,
+     "notes": [
+      {
+       "id": 3,
+       "title": "Old plan",
+       "last_touched": "2026-06-01"
+      },
+      {
+       "id": 4,
+       "title": "Trip ideas",
+       "last_touched": "2026-07-12"
+      }
+     ],
+     "label": "ph:archive Found 2 notes untouched for 90 days"
+    }
+   }
+  ],
+  "count_month_figures": [
+   {
+    "args": {
+     "month": "October"
+    },
+    "result": {
+     "period": "October",
+     "from": "2026-10-01",
+     "to": "2026-10-31",
+     "notes_written": 2,
+     "written_ids": [
+      3,
+      4
+     ],
+     "reminders_finished": 1,
+     "finished": [
+      {
+       "id": 1,
+       "text": "Send the form"
+      }
+     ],
+     "reminders_still_open_from_then": 1,
+     "spent": {
+      "text": "From your notes: Spent $45 on groceries.",
+      "source_notes": [
+       3
+      ]
+     },
+     "label": "ph:calendar Counted October: 2 written, 1 finished"
+    }
+   }
+  ],
+  "get_person_page": [
+   {
+    "args": {
+     "name": "Sam"
+    },
+    "result": {
+     "name": "Sam Lee",
+     "kind": "person",
+     "aliases": [
+      "Sam"
+     ],
+     "mentioned_in": [
+      {
+       "id": 3,
+       "title": "Call with Sam",
+       "written": "2026-10-05"
+      },
+      {
+       "id": 4,
+       "title": "Report",
+       "written": "2026-10-06"
+      }
+     ],
+     "mentioned_total": 2,
+     "linked_notes": [],
+     "open_reminders": [
+      {
+       "id": 2,
+       "text": "Email Sam the report",
+       "due_at": "2026-11-12T09:00:00"
+      }
+     ],
+     "label": "ph:user Read what the notes hold about Sam Lee: 2 notes"
+    }
+   }
+  ],
+  "edit_chats": [
+   {
+    "args": {
+     "action": "sort",
+     "sort": "name"
+    },
+    "result": {
+     "view": {
+      "sort": "name",
+      "group": "none",
+      "pinned": true
+     },
+     "label": "ph:sort-descending Chats are by name"
+    }
+   }
+  ],
+  "edit_document": [
+   {
+    "args": {
+     "document_id": 1,
+     "content": "# Launch checklist\n\n- Beta feedback\n- Store listing\n- Press kit\n"
+    },
+    "result": {
+     "id": 1,
+     "title": "Launch checklist",
+     "changed": true,
+     "words": 11,
+     "label": "ph:file-text Edited the document “Launch checklist”"
+    }
+   }
+  ],
+  "edit_goals": [
+   {
+    "args": {
+     "action": "tick",
+     "goal": "Packing",
+     "item": "passport"
+    },
+    "result": {
+     "id": 3,
+     "item": 9,
+     "done": true,
+     "label": "ph:check-square Ticked off “passport” on “Packing”"
+    }
+   }
+  ],
+  "list_goals": [
+   {
+    "args": {},
+    "result": {
+     "goals": [
+      {
+       "id": 3,
+       "title": "Packing",
+       "kind": "list",
+       "target": "",
+       "progress": "1/2",
+       "items": [
+        "x passport",
+        "- charger"
+       ]
+      }
+     ],
+     "counts": {
+      "goal": 0,
+      "list": 1
+     }
+    }
+   }
+  ],
+  "rename_board": [
+   {
+    "args": {
+     "board_id": 3,
+     "title": "Kitchen renovation"
+    },
+    "result": {
+     "board_id": 3,
+     "kind": "board",
+     "title": "Kitchen renovation",
+     "was": "Kitchen",
+     "label": "ph:squares-four Renamed the board “Kitchen” to “Kitchen renovation”",
+     "undo": {
+      "tool": "rename_board",
+      "arguments": {
+       "board_id": 3,
+       "title": "Kitchen"
+      }
+     }
+    }
+   }
+  ],
+  "duplicate_board": [
+   {
+    "args": {
+     "board_id": 3
+    },
+    "result": {
+     "board_id": 9,
+     "kind": "board",
+     "title": "Kitchen (copy)",
+     "copied_from": 3,
+     "cards": 4,
+     "label": "ph:copy Duplicated the board “Kitchen”",
+     "undo": {
+      "tool": "delete_note",
+      "arguments": {
+       "note_id": 9
+      }
+     }
+    }
+   }
+  ],
+  "export_note": [
+   {
+    "args": {
+     "note_id": 1
+    },
+    "result": {
+     "note_id": 1,
+     "title": "Dentist check-up",
+     "format": "markdown",
+     "filename": "Dentist-check-up.md",
+     "path": "/data/exports/Dentist-check-up.md",
+     "bytes": 88,
+     "download": "/api/entries/1/export.md",
+     "client": {
+      "download": "/api/entries/1/export.md"
+     },
+     "label": "ph:export Exported “Dentist check-up” as markdown"
+    },
+    "fake": "writes a file into the exports folder of the real data directory"
+   }
+  ],
+  "set_setting": [
+   {
+    "args": {
+     "setting": "night run",
+     "value": "on"
+    },
+    "result": {
+     "setting": "night run",
+     "preference": "autonomous_tasks_enabled",
+     "value": true,
+     "was": false,
+     "label": "ph:gear The night run is on"
+    }
+   }
+  ],
+  "start_quiz": [
+   {
+    "args": {
+     "title": "Harbor launch"
+    },
+    "result": {
+     "source": "“Harbor launch”",
+     "count": 2,
+     "available": 3,
+     "questions": [
+      {
+       "n": 1,
+       "question": "When does the mobile app ship?"
+      },
+      {
+       "n": 2,
+       "question": "Who tests the beta?"
+      }
+     ],
+     "answer_key": [
+      {
+       "n": 1,
+       "answer": "The 21st"
+      },
+      {
+       "n": 2,
+       "answer": "The beta group"
+      }
+     ],
+     "label": "ph:exam Quiz on “Harbor launch”"
+    }
+   }
+  ],
+  "start_flashcards": [
+   {
+    "args": {
+     "title": "Harbor launch"
+    },
+    "result": {
+     "source": "“Harbor launch”",
+     "count": 2,
+     "available": 3,
+     "cards": [
+      {
+       "n": 1,
+       "question": "When does the mobile app ship?",
+       "answer": "The 21st"
+      },
+      {
+       "n": 2,
+       "question": "Who tests the beta?",
+       "answer": "The beta group"
+      }
+     ],
+     "label": "ph:cards Flashcards from “Harbor launch”"
+    }
+   }
+  ],
+  "list_boards": [
+   {
+    "args": {},
+    "result": {
+     "boards": [
+      {
+       "kind": "board",
+       "id": 3,
+       "title": "Kitchen",
+       "made": "3 November",
+       "made_at": "2026-11-03T09:00:00",
+       "edited": "5 November",
+       "edited_at": "2026-11-05T18:30:00",
+       "cards": 4
+      },
+      {
+       "kind": "map",
+       "id": 4,
+       "title": "Garden plan",
+       "made": "9 November",
+       "made_at": "2026-11-09T10:00:00",
+       "nodes": 6
+      }
+     ],
+     "counts": {
+      "board": 1,
+      "map": 1
+     },
+     "summary": "1 board and 1 map",
+     "returned": 2,
+     "total_matching": 2,
+     "offset": 0,
+     "has_more": false,
+     "label": "ph:squares-four Listed boards and maps"
+    }
+   }
+  ],
+  "list_everything": [
+   {
+    "args": {
+     "since": "2026-11-03",
+     "until": "2026-11-17"
+    },
+    "result": {
+     "items": [
+      {
+       "kind": "note",
+       "id": 5,
+       "title": "Harbor launch moved",
+       "made": "3 November",
+       "made_at": "2026-11-03T09:00:00",
+       "edited": "5 November",
+       "edited_at": "2026-11-05T09:00:00"
+      },
+      {
+       "kind": "document",
+       "id": 2,
+       "title": "Garden report",
+       "made": "8 November",
+       "made_at": "2026-11-08T09:00:00"
+      },
+      {
+       "kind": "board",
+       "id": 3,
+       "title": "Kitchen",
+       "made": "3 November",
+       "made_at": "2026-11-03T09:00:00",
+       "edited": "5 November",
+       "edited_at": "2026-11-05T18:30:00",
+       "cards": 4
+      }
+     ],
+     "counts": {
+      "note": 1,
+      "board": 1,
+      "document": 1
+     },
+     "summary": "1 note, 1 board and 1 document",
+     "returned": 3,
+     "total_matching": 3,
+     "offset": 0,
+     "has_more": false,
+     "window": "3 to 17 November",
+     "label": "ph:stack Listed everything (3 to 17 November)"
+    }
+   }
+  ],
+  "object_history": [
+   {
+    "args": {
+     "kind": "note",
+     "id": 5
+    },
+    "result": {
+     "kind": "note",
+     "id": 5,
+     "title": "Harbor launch moved",
+     "made": "3 November",
+     "made_at": "2026-11-03T09:00:00",
+     "edit_count": 2,
+     "last_edited": "9 November",
+     "summary": "“Harbor launch moved” was made on 3 November and edited 2 times, last on 9 November",
+     "events": [
+      {
+       "on": "9 November",
+       "at": "2026-11-09T10:00:00",
+       "action": "edited",
+       "by": "user",
+       "what": "changed the text"
+      },
+      {
+       "on": "3 November",
+       "at": "2026-11-03T09:00:00",
+       "action": "created",
+       "by": "user"
+      }
+     ],
+     "label": "ph:clock-counter-clockwise Read the history of “Harbor launch moved”"
     }
    }
   ]

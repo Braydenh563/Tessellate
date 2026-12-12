@@ -206,10 +206,10 @@ def test_settings_lists_them_as_their_own_group_with_the_three_actions():
     section = html[html.index('id="settings-memory"') :][:6000]
     assert "Confirmed patterns are the Patterns lines you" in section
     js = with_pieces("settings-controls.js")
-    built = js[js.index("const confirmedHost = () => {") :][:1200]
+    built = js[js.index("function confirmedHost() {") :][:1200]
     assert '$("settings-memory")' in built and '"settings-group"' in built and '"Confirmed patterns"' in built
     assert 'host.id = "memory-confirmed-list"' in built and "const host = confirmedHost();" in js
-    body = js[js.index("const drawConfirmed = async () => {") :][:2600]
+    body = js[js.index("async function drawConfirmed() {") :][:2600]
     # Intent moved (PR 216 review): the list is read page by page to its end (`confirmedPages`), not
     # as the first 200 rows; the route and the draw are the same.
     assert "confirmedPages()" in body and "/insights/confirmed?limit=200&offset=" in js
@@ -239,7 +239,7 @@ def test_one_set_of_actions_for_settings_tidy_and_the_dashboard():
     assert "confirmedPatternItems(" in day[day.index("function dashPatternBit(") :][:1600]
     #: Lazy (the boot gzip budget): each caller loads it before drawing one.
     for caller in ("settings-controls.js", "tidy.js", "dash-day.js"):
-        text = (ROOT / "frontend" / "js" / caller).read_text(encoding="utf-8")
+        text = with_pieces(caller)
         assert 'lazyScript("/js/confirmed-patterns.js")' in text, caller
 
 
@@ -292,7 +292,7 @@ def test_it_stays_while_any_of_its_notes_can_be_opened(client, session):
 
 def test_the_page_says_a_failed_load_and_every_change_can_be_undone():
     js = with_pieces("settings-controls.js")
-    body = js[js.index("const drawConfirmed = async () => {") :][:2600]
+    body = js[js.index("async function drawConfirmed() {") :][:2600]
     #: A failed list or menu says so; it is never "None yet".
     assert "Couldn't load your confirmed patterns." in body
     items = frontend_text("confirmed-patterns.js")
@@ -306,3 +306,88 @@ def test_the_page_says_a_failed_load_and_every_change_can_be_undone():
     assert "if (pattern.confirmed_id && managed)" in tidy
     day = with_pieces("dash-day.js")
     assert ".then((ready) =>" in day[day.index("function dashPatternBit(") :][:1800]
+
+
+def test_confirming_the_same_habit_under_a_second_tag_is_the_first_confirmation(client, session):
+    """L-ui-modernisation-306: Gym on the notes Exercise already rests on made a second card.
+    It now answers under the first card's row, and the second tag is its alias."""
+    _golf_notebook(session)
+    first = client.post("/insights/confirm", json=_golf(client)).json()
+    body = dict(_golf(client))
+    body.update(key="recurrence:disc golf", slots={**body["slots"], "subject": "disc golf"})
+    again = client.post("/insights/confirm", json=body)
+    assert again.status_code == 201 and again.json()["id"] == first["id"]
+    assert len(client.get("/insights/confirmed").json()["items"]) == 1
+
+
+def test_a_confirmed_card_has_no_empty_head_column():
+    """L-ui-modernisation-306: `.learned-row` reserves 10rem for a kind chip the confirmed rows do not
+    have, so their text started ~160px in and Edit sat at the card's top left (1280x752: text at 421 of a
+    card from 407, actions at the right edge after the fix)."""
+    js = frontend_text("settings-controls-lan.js")
+    assert 'li.className = "entry-item learned-row learned-row-solo"' in js
+    assert 'acts.classList.add("learned-acts")' in js
+    css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
+    solo = css[css.index(".learned-row-solo {") :][:200]
+    assert "grid-template-columns: minmax(0, 1fr) auto" in solo and "head" not in solo
+
+
+def _doubled(client, session) -> tuple[dict, dict]:
+    """Exercise and Gym on the same four notes, as confirmed before the same-habit fix: two rows."""
+    import json
+
+    first = _confirmed(client, session)
+    keep = session.get(DerivedFact, first["id"])
+    payload = json.loads(keep.payload)
+    twin = DerivedFact(
+        entry_id=keep.entry_id, kind="confirmed", text="Gym is a hobby of yours, as you told me on 1 November.", model="you",
+        confidence=1.0, payload=json.dumps({**payload, "key": "recurrence:gym", "subject": "gym", "aliases": []}),
+    )
+    session.add(twin)
+    session.commit()
+    items = {i["id"]: i for i in client.get("/insights/confirmed").json()["items"]}
+    return items[keep.id], items[twin.id]
+
+
+def test_a_card_names_the_cards_that_rest_on_the_same_notes(client, session):
+    """L-ui-modernisation-311: the list says which other cards share three quarters of its notes."""
+    one, two = _doubled(client, session)
+    assert [t["id"] for t in one["twins"]] == [two["id"]] and one["twins"][0]["sentence"] == "Gym is a hobby of yours"
+    assert [t["id"] for t in two["twins"]] == [one["id"]]
+
+
+def test_a_card_on_other_notes_has_no_twins(client, session):
+    item = _confirmed(client, session)
+    assert item["twins"] == []
+
+
+def test_merge_folds_the_twin_into_the_card_and_unmerge_gives_it_back(client, session):
+    one, two = _doubled(client, session)
+    fid = one["id"]
+    done = client.post(f"/insights/confirmed/{fid}/merge", json={"from_id": two["id"]})
+    assert done.status_code == 200
+    items = client.get("/insights/confirmed").json()["items"]
+    assert [i["id"] for i in items] == [one["id"]] and items[0]["twins"] == []
+    #: The twin's tag still reaches the card that took it.
+    assert "gym" in insights.memory(session).subjects()
+    back = client.post(f"/insights/confirmed/{fid}/unmerge", json={"from_id": two["id"]})
+    assert back.status_code == 200
+    assert {i["id"] for i in client.get("/insights/confirmed").json()["items"]} == {one["id"], two["id"]}
+    assert insights.memory(session).confirmed["recurrence:gym"]["id"] == two["id"]
+
+
+def test_merge_refuses_a_card_that_is_not_a_twin(client, session):
+    item = _confirmed(client, session)
+    said = client.post(f"/insights/confirmed/{item['id']}/merge", json={"from_id": item["id"]})
+    assert said.status_code == 422
+    said = client.post(f"/insights/confirmed/{item['id']}/merge", json={"from_id": 99999})
+    assert said.status_code == 404
+
+
+def test_the_merge_item_is_in_the_menu_and_the_guide_says_it():
+    from tessellate.ai import help_chat
+
+    menu = (ROOT / "frontend" / "js" / "confirmed-patterns.js").read_text(encoding="utf-8")
+    assert "about.twins" in menu and "/merge" in menu and "/unmerge" in menu
+    patterns = next(t["body"] for t in help_chat.HELP_TOPICS if t["id"] == "patterns")
+    assert "Merge" in patterns and "same notes" in patterns

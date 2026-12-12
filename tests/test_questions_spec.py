@@ -15,11 +15,23 @@ import re
 import time
 from datetime import timedelta
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from sqlalchemy import select
 
 from tessellate.ai import facts, questions
-from tessellate.core.database import AuditLog, DerivedFact, Entry, EntryLink, utcnow
+from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
+from tessellate.core.database_models_more import AuditLog
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import index_html_text
+from tests._app_js import frontend_text
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 TWO = "Plans for the shed. When does the timber arrive this month? Who is fixing the roof on the shed?"
 ANSWER = "The timber is due to arrive this month on the twelfth, the yard rang about it."
@@ -34,7 +46,7 @@ def _note(session, content, days_ago=0):
 
 
 class _Judge:
-    def chat(self, model, messages):
+    def chat(self, model, messages, mode=None):
         system = messages[0]["content"]
         if "answer the question" in system:
             asked = messages[1]["content"]
@@ -80,7 +92,7 @@ def test_marking_answered_by_hand_writes_a_typed_link(client, session):
     session.commit()
     # Written after the pass: since INBOX 1466 the pass answers "Who is
     # fixing the roof" from this note by itself, and this test is about the
-    # person marking an open question answered.
+    # person marking a question of theirs answered.
     answering = _note(session, "Sam is fixing the roof next week, booked and paid.")
     roof = next(i for i in client.get("/questions").json()["items"] if "roof" in i["text"])
     item = client.post(f"/questions/{roof['id']}", json={"state": "answered", "entry_id": answering.id}).json()
@@ -163,9 +175,9 @@ def test_the_list_renders_under_100ms_for_500_questions(session):
     # not the listing's cost, while a real regression is slow every time.
     timings = []
     for _ in range(3):
-        started = time.perf_counter()
+        started = time.process_time()
         page = questions.listing(session, state="open", limit=50)
-        timings.append((time.perf_counter() - started) * 1000)
+        timings.append((time.process_time() - started) * 1000)
     assert page["counts"]["open"] == 500
     assert min(timings) < 100, f"{min(timings):.1f} ms (runs: {[round(t) for t in timings]})"
 
@@ -173,13 +185,13 @@ def test_the_list_renders_under_100ms_for_500_questions(session):
 # --- the view ---------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 
 
 def test_the_view_is_a_notes_sub_tab_with_a_dock():
     assert 'data-section="questions"' in INDEX
     assert 'data-dock-name="questions"' in INDEX
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     assert re.search(r'NOTES_SECTIONS = \[[^\]]*"questions"', nav)
-    router = (ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8")
+    router = unwrapped((ROOT / "frontend" / "js" / "router.js").read_text(encoding="utf-8"))
     assert re.search(r'ROUTE_NOTES_SECTIONS = \[[^\]]*"questions"', router)

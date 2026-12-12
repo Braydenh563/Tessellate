@@ -9,17 +9,14 @@ spots were identical."""
 from __future__ import annotations
 
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def app_js_text() -> str:
-    return unwrapped((JS / "avatars.js").read_text(encoding="utf-8")) + (JS / "phone-shell.js").read_text(encoding="utf-8")
+    return frontend_text("avatars.js") + frontend_text("phone-shell.js")
 
-
-def frontend_text(name: str) -> str:
-    return unwrapped((JS / name).read_text(encoding="utf-8"))
 
 READS = ("getBoundingClientRect", "getComputedStyle", "offsetWidth", "offsetHeight", "scrollHeight", "elementFromPoint", "getClientRects")
 
@@ -57,4 +54,5 @@ def test_the_surfaces_are_read_before_any_write():
 
 def test_the_header_token_has_no_first_call_of_its_own():
     body = _body(app_js_text(), "function initHeaderHeightToken(")
-    assert body.rstrip().endswith("new ResizeObserver(write).observe(bar);")
+    #: Through the one resize phase's observer since L-ui-modernisation-396; still no call of its own.
+    assert body.rstrip().endswith("observeSize(bar, { read, write });")

@@ -8,14 +8,151 @@
 //: **Ctrl+Shift+Z is redo, whatever the key reports.** Shift+Z arrives as
 //: `key: "z"` with Caps Lock on, and the keymap then matched Mod-z (undo):
 //: dogfood item 1. A binding cannot see the event, so a DOM handler.
+//:
+//: **The list chords read the physical key too** (L882). Ctrl+Shift+7/8/9 are Google Docs' numbered,
+//: bulleted and task lists. Where Shift+7 types "/" (German, Spanish, Italian, the Nordic layouts)
+//: CodeMirror sees a character, drops Shift for it and runs Mod-/ (toggle comment) first, so the
+//: line was wrapped in an HTML comment. `event.code` names the key whatever it types.
+//: One grip drag (the diagram split, the prose panel, the code run panel):
+//: `move` takes each pointermove, `after` runs once on release. A property of
+//: the function, so the shared scope gains no name. Here, not in sheets-selects.js: only
+//: Documents grips use it, and the boot scripts have no room (test_static_compression.py).
+trackSeparatorValue.drag = (move, after) => {
+  document.body.classList.add("resizing-sidebar");
+  const stop = () => {
+    document.body.classList.remove("resizing-sidebar");
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", stop);
+    window.removeEventListener("pointercancel", stop);
+    after?.();
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", stop);
+  window.addEventListener("pointercancel", stop);
+};
+
+//: State that moved here from documents.js (L-documents-118).
+//: The CodeMirror view once it exists, null before the bundle has loaded and
+//: null for good if it fails to. Read by `docSurface()` on every call, so the
+//: hand-over is one assignment rather than a re-wiring pass.
+let docCmView = null;
+//: How the prose findings tell the view to repaint. A `StateEffect` rather
+//: than a bare `dispatch({})`, so the plugin can rebuild for exactly this and
+//: ignore every other transaction that does not move the document or the
+//: viewport. Created with the first view, because it needs `CM.state`.
+let docFindingsEffect = null;
+
+// --- which of the four views is showing ----------------------------------------
+//
+// "source" (the plain textarea), "live" (render-as-you-write), "split" (source
+// beside a rendered pane) or "rendered" (the finished document alone, no
+// editor). Per-device workspace state rather than a preference on the document:
+// which way you like to look at your writing does not belong in a backup, and
+// is the same kind of thing as `graph-layout`.
+//
+// "rendered" is deliberately a peer of "split" rather than a sub-state of it.
+// Asked for as a "full toggle switch between editor mode and rendered mode *or*
+// the split view", i.e. reading the finished page at full width is its own
+// thing, not split-with-one-pane-collapsed.
+const DOC_VIEW_KEY = "doc-view-mode";
+//: `plain` is the owner's ask of 2026-09-09: "I want to be able to use the
+//: documents tab as a plain text editor like before as a view option (not the
+//: defaul though)". It is Source with the language compartment empty, so it
+//: has no grammar and therefore no highlighting; see `docCmViewLanguage`.
+const DOC_VIEWS = ["source", "live", "split", "rendered", "plain"];
+//: The two ways of editing that need no rendered form, so the two a `.py`
+//: file may be in. Named once, because three separate places used to spell it
+//: out as `!== "source"` and Plain would have been refused by all three.
+const DOC_VIEWS_UNRENDERED = ["source", "plain"];
+//: True while Source is on screen only because the open file is code (INBOX
+//: 904 B21/B22: a code file's forced Source was written to the stored view,
+//: so every markdown document after it opened in Source, and a document
+//: switched back from `.py` to `.md` stayed there). Nothing stored, nothing
+//: remembered as the last editing view; the file type coming back to a
+//: markdown one restores the view the person actually chose.
+//: `allows(type, mode)`: a markdown document may be in any view, a code file in the two that
+//: need no rendered form, and a diagram (the `mmd` type, 1546 D5) also in Blocks (the Read
+//: button's mode) and Split, where the block pane is the preview. `type` is the last file type
+//: synced, so a diagram opens in Blocks.
+const docViewState = {
+  held: false,
+  //: A diagram's rendered view has two layouts, Canvas (the default) and Blocks (R7, 1621 D6).
+  layout: "canvas",
+  tableGrips: null,
+  blockHandle: null,
+  type: "md",
+  allows: (type, mode) => type.previewable || DOC_VIEWS_UNRENDERED.includes(mode) || (type.ext === "mmd" && ["split", "rendered", "canvas", "blocks"].includes(mode)),
+};
+
+//: **The filter row and the formula letters** (DOCUMENTS_PLAN gap row 12). A
+//: filter is a view of the table, never an edit: it lives in `docViewState`
+//: under the header's text (a table has no id in markdown, and the header is
+//: what a person calls it), hides body rows in Live only, and is gone with the
+//: page. `docViewState.tableFilter.set` repaints by re-sending the selection, which the
+//: table decoration always rebuilds on.
+docViewState.tableFilter = {
+  key: (table) => table.rows[0].cells.map((cell) => cell.trim()).join("|"),
+  of(table) {
+    const filter = docViewState.tableFilters && docViewState.tableFilters[this.key(table)];
+    return filter && filter.needle ? filter : null;
+  },
+  set(view, table, filter) {
+    docViewState.tableFilters = docViewState.tableFilters || {};
+    const key = this.key(table);
+    if (filter && filter.needle) docViewState.tableFilters[key] = filter;
+    else delete docViewState.tableFilters[key];
+    if (view) view.dispatch({ selection: view.state.selection });
+  },
+  letters(col) {
+    let letters = "";
+    for (let n = col + 1; n > 0; n = Math.floor((n - 1) / 26)) letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters;
+    return letters;
+  },
+  async ask(context) {
+    const column = (context.table.rows[0].cells[context.cell.col] || "").trim() || `column ${this.letters(context.cell.col)}`;
+    const was = this.of(context.table);
+    const needle = await promptDialog(`Show rows where ${column} contains`, was ? was.needle : "", { confirmLabel: "Filter" });
+    if (needle !== null && needle !== undefined) {
+      this.set(context.surface.view, context.table, { col: context.cell.col, needle: needle.trim() });
+    }
+    context.surface.focus();
+  },
+};
+
+//: One-time reset (owner, 2026-10-25: Live should be the default, but their
+//: browser held "source" from before). A view stored before this version key
+//: existed is dropped once, so Live shows; every choice made afterwards is
+//: kept, because the key is written in the same breath.
+
 function docRedoChord(CM) {
+  const listKinds = { Digit7: "ol", Digit8: "ul", Digit9: "task" };
   return CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({
     keydown: (event, view) => {
-      if (!(event.ctrlKey || event.metaKey) || !event.shiftKey || event.altKey) return false;
-      if (event.key.toLowerCase() !== "z") return false;
-      event.preventDefault();
-      CM.commands.redo(view);
-      return true;
+      const listKind = listKinds[event.code];
+      if (listKind && (event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey && typeof docCmView !== "undefined" && view === docCmView && docFileType().previewable) {
+        event.preventDefault();
+        applyMarkdown(listKind);
+        return true;
+      }
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return false;
+      const key = event.key.toLowerCase();
+      //: C32 (gsweep): the keyboard's undo and redo in the document gave no notice while the
+      //: status bar's did; the document's own view goes through `docUndo`/`docRedo`, which say so
+      //: ("info" shows even with notifications muted). A note's box keeps CodeMirror's own.
+      const mine = typeof docCmView !== "undefined" && view === docCmView;
+      if (key === "z" && event.shiftKey) {
+        event.preventDefault();
+        if (mine) docRedo();
+        else CM.commands.redo(view);
+        return true;
+      }
+      if (mine && !event.shiftKey && (key === "z" || key === "y")) {
+        event.preventDefault();
+        if (key === "z") docUndo();
+        else docRedo();
+        return true;
+      }
+      return false;
     },
   }));
 }
@@ -199,12 +336,15 @@ function docIdeCall(name, ...args) {
   return lazyScript("/js/documents-ide.js").then((ok) => ok && window[name](...args));
 }
 
-//: Fetched once documents.js has run, not as this file runs: the idle warm-up puts the bundle on the page one file at a time, so a fetch started here ran documents-ide.js before documents.js had defined `docToolPref` and `docCmView` (two ReferenceErrors, and the IDE's setup stopped at its first line). `typeof` because the bundle may have failed to load.
-lazyScript("/js/documents.js").then(() => lazyScript("/js/documents-ide.js")).then(() => {
+//: Fetched once the whole library bundle has run (`ensureModule.when`: run by a visit, never started here, L-general-109), not documents.js alone (it called `setDocView` from documents-surface.js, which had not landed: "setDocView is not defined") and not as this file runs: the idle warm-up puts the bundle on the page one file at a time, so a fetch started here ran documents-ide.js before documents.js had defined `docToolPref` and `docCmView` (two ReferenceErrors, and the IDE's setup stopped at its first line). `typeof` because the bundle may have failed to load.
+ensureModule.when("library").then(() => lazyScript("/js/documents-ide.js")).then(() => {
   const CM = window.CM6;
   //: Here, not at the IDE script's top level: that script can run before documents.js has declared `docToolPref` (page error "docToolPref is not defined").
-  if (typeof docToolPref === "function" && $("doc-minimap")) $("doc-minimap").checked = docToolPref("codeMinimap", false);
-  if (typeof docCmView !== "undefined" && docCmView && CM && docCmParts.code && !docFileType().previewable) {
+  if (typeof docToolPref === "function") {
+    if ($("doc-minimap")) $("doc-minimap").checked = docToolPref("codeMinimap", false);
+    if ($("doc-vim")) $("doc-vim").checked = docToolPref("vimKeys", false);
+  }
+  if (typeof docCmView !== "undefined" && docCmView && CM && docCmParts.code) {
     docCmView.dispatch({ effects: docCmParts.code.reconfigure(docCodeTools(CM)) });
   }
 });
@@ -220,6 +360,7 @@ function docCmExtensions(CM) {
   docCmParts.reading = new CM.state.Compartment();
   docCmParts.code = new CM.state.Compartment();
   docCmParts.placeholder = new CM.state.Compartment();
+  docCmParts.select = new CM.state.Compartment();
   if (!docFindingsEffect) docFindingsEffect = CM.state.StateEffect.define();
   return [
     //: First, so its gutter is the leftmost: the error mark sits outside the
@@ -252,7 +393,7 @@ function docCmExtensions(CM) {
     docCalloutFold(CM),
     CM.view.highlightSpecialChars(),
     CM.commands.history(),
-    CM.view.drawSelection(),
+    ...docCmParts.drawSelectionWhenNeeded(CM, docCmParts.select),
     CM.view.dropCursor(),
     CM.state.EditorState.allowMultipleSelections.of(true),
     CM.language.indentOnInput(),
@@ -269,9 +410,9 @@ function docCmExtensions(CM) {
     CM.view.crosshairCursor(),
     docCmParts.wrap.of(docCmDrawFor(CM, type)),
     docCmParts.language.of(docCmViewLanguage(CM)),
-    docCmParts.theme.of(docCmTheme(CM)),
+    docCmParts.theme.of(docCmThemeKept(CM)),
     docCmHighlight(CM),
-    docCmParts.placeholder.of(CM.view.placeholder(docPlaceholderText || "")),
+    docCmParts.placeholder.of(docCmPlaceholder(CM, docPlaceholderText || "")),
     //: This app's chords first, then CodeMirror's own defaults, so a binding
     //: the editor already had wins over the library's.
     docRedoChord(CM),
@@ -362,6 +503,7 @@ function docCmApplySpellcheck() {
 //: pipeline for typed and scripted edits alike.
 function docCmUpdate(update) {
   if (update.docChanged) {
+    docProse.paintLang();
     docHistoryStamp(update);
     runDocFacts.outlineSame = runDocFacts.outlineSame !== false && outlineNeutral();
     docSurfaceChanged();
@@ -374,7 +516,7 @@ function docCmUpdate(update) {
     //: to CodeMirror silently turned the feature off: measured 2026-09-12,
     //: typing "teh " with autocorrect switched on left "teh ".
     //:
-    //: Deferred by a microtask rather than called here, because this runs
+    //: Postponed by a microtask rather than called here, because this runs
     //: *during* the view's own update and dispatching a transaction into an
     //: update in progress is the one thing CodeMirror will not have. A
     //: microtask still runs before the frame is painted, so the correction is
@@ -384,7 +526,8 @@ function docCmUpdate(update) {
     //: correction's own transaction, which is what keeps this from looking at
     //: its own work, and false for every scripted rewrite (the AI panel, a
     //: template, a paste is "input.paste"), none of which a writer typed.
-    if (update.transactions.some((tr) => tr.isUserEvent("input.type"))) {
+    //: Not while an input method is composing (L883): the preedit is its text, not the writer's.
+    if (!update.view.composing && update.transactions.some((tr) => tr.isUserEvent("input.type"))) {
       const surface = docSurface();
       queueMicrotask(() => docAutocorrectAt(surface));
     }
@@ -472,13 +615,14 @@ function docFindingsPlugin(CM) {
   function build(view) {
     const doc = view.state.doc;
     const ranges = [];
+    //: On screen first, then the text read: the read was most of a rebuild on every key (L-documents-131).
     docProseFound.forEach((finding, index) => {
       if (DOC_FINDING_SKIP.has(finding.rule)) return;
-      if (doc.sliceString(finding.start, finding.end) !== finding.text) return;
       const visible = view.visibleRanges.some(
         (range) => finding.start < range.to && finding.end > range.from
       );
       if (!visible) return;
+      if (doc.sliceString(finding.start, finding.end) !== finding.text) return;
       ranges.push(
         Decoration.mark({
           class: `cm-finding cm-finding-${docFindingKind(finding)}`,
@@ -489,7 +633,7 @@ function docFindingsPlugin(CM) {
         }).range(finding.start, finding.end)
       );
     });
-    docProse.painted = docProse.sig();
+    docProse.painted = docProseFound;
     return Decoration.set(ranges, true);
   }
 
@@ -528,9 +672,10 @@ function docCmRepaintFindings(soon = false) {
   const send = () => {
     docProse.frame = 0;
     if (!docCmView || !docFindingsEffect) return;
-    const sig = docProse.sig();
-    if (sig === docProse.painted) return;
-    docProse.painted = sig;
+    const was = docProse.painted;
+    const same = was === docProseFound || (Array.isArray(was) && docProse.sig(was) === docProse.sig());
+    docProse.painted = docProseFound;
+    if (same) return;
     docCmView.dispatch({ effects: docFindingsEffect.of(null) });
   };
   if (soon === true && !document.hidden) {
@@ -565,6 +710,7 @@ function mountDocEditor(CM) {
   //: (decision 7), so it is taken down rather than left numbering a box
   //: nobody can see.
   applyDocGutter();
+  docProse.paintLang();
   wireDocSurfaceScroll(docSurface());
   docWatchAppearance();
   docGuardGlobalShortcuts(host);
@@ -638,7 +784,7 @@ function docWatchAppearance() {
   if (docAppearanceWatcher || typeof MutationObserver !== "function") return;
   docAppearanceWatcher = new MutationObserver(() => {
     if (!docCmView || !window.CM6 || !docCmParts.theme) return;
-    docCmView.dispatch({ effects: docCmParts.theme.reconfigure(docCmTheme(window.CM6)) });
+    docCmView.dispatch({ effects: docCmParts.theme.reconfigure(docCmThemeKept(window.CM6)) });
   });
   docAppearanceWatcher.observe(document.documentElement, {
     attributes: true,
@@ -710,7 +856,9 @@ function docCmSyncFileType() {
 //: definition, and it is one compartment rather than a fourth surface.
 function docCmViewLanguage(CM) {
   if (docView === "plain") return [];
-  return docCmLanguageFor(CM, docFileType().ext);
+  const ext = docFileType().ext;
+  if (ext === "php" && !CM.php) docCmParts.loadPhp();
+  return docCmLanguageFor(CM, ext);
 }
 
 //: The view changed, so what the editor is allowed to highlight may have. One
@@ -795,66 +943,6 @@ function docCmGutter(CM) {
     return icon;
   };
   return [CM.view.lineNumbers(), CM.view.highlightActiveLineGutter(), CM.view.highlightActiveLine(), CM.language.foldGutter({ markerDOM })];
-}
-
-//: **Copy and cut with nothing selected take the whole line, as VS Code
-//: does** (INBOX 652, the owner: "whole line copying or cutting ... quality
-//: of life stuff"). CodeMirror already does the same inside the view (a
-//: linewise copy is remembered and a paste of it goes above the current
-//: line), measured on :8797 with `scratchpad/ui-sweeps/linecopy.js`; what
-//: differed from VS Code was the clipboard text, `bravo` where VS Code puts
-//: `bravo\n`, so pasting into any other app joined the line onto whatever
-//: sat at the caret, and cutting the last line left an empty one behind.
-//: This handler writes the line with its newline, remembers that text, and
-//: pastes it as a whole line above the caret's own. One caret only: with
-//: several, or any selection, CodeMirror's own behaviour is untouched.
-const DOC_LINE_CLIP = { text: null };
-
-function docLineClipboardRange(state) {
-  const sel = state.selection;
-  if (sel.ranges.length !== 1 || !sel.main.empty) return null;
-  const line = state.doc.lineAt(sel.main.head);
-  //: The last line has no newline after it, so cutting it takes the one
-  //: before, which leaves the caret on the line above like VS Code.
-  const last = line.to >= state.doc.length;
-  const from = last && line.from > 0 ? line.from - 1 : line.from;
-  const to = last ? line.to : line.to + 1;
-  return { text: `${line.text}\n`, from, to };
-}
-
-function docLineClipboardEvent(event, view) {
-  const hit = docLineClipboardRange(view.state);
-  const data = event.clipboardData;
-  if (!hit || !data) return false;
-  data.clearData();
-  data.setData("text/plain", hit.text);
-  DOC_LINE_CLIP.text = hit.text;
-  if (event.type === "cut" && !view.state.readOnly) {
-    view.dispatch({ changes: { from: hit.from, to: hit.to }, scrollIntoView: true, userEvent: "delete.cut" });
-  }
-  return true;
-}
-
-function docLinePasteEvent(event, view) {
-  const text = event.clipboardData?.getData("text/plain");
-  const sel = view.state.selection;
-  if (!DOC_LINE_CLIP.text || text !== DOC_LINE_CLIP.text || sel.ranges.length !== 1 || !sel.main.empty || view.state.readOnly) return false;
-  const line = view.state.doc.lineAt(sel.main.head);
-  view.dispatch({
-    changes: { from: line.from, insert: text },
-    selection: { anchor: sel.main.head + text.length },
-    scrollIntoView: true,
-    userEvent: "input.paste",
-  });
-  return true;
-}
-
-function docLineClipboardExtension(CM) {
-  return CM.view.EditorView.domEventHandlers({
-    copy: docLineClipboardEvent,
-    cut: docLineClipboardEvent,
-    paste: docLinePasteEvent,
-  });
 }
 
 //: **A note box's numbers are the view's own** (INBOX 590). The capture box

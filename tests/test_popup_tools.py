@@ -14,6 +14,8 @@ import re
 from pathlib import Path
 
 from tessellate.ai.help_topics_more import MORE_TOPICS, TOPIC_META
+from tests._app_js import frontend_text
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1] / "frontend"
 JS = ROOT / "js"
@@ -53,13 +55,13 @@ def test_every_surface_reads_the_registry():
         "editor.js": ["for (const tool of POPUP_TOOLS)", 'keys: "Alt+="'],
     }
     for name, needles in reads.items():
-        text = (JS / name).read_text()
+        text = with_pieces(name)
         for needle in needles:
             assert needle in text, f"{name} no longer reads the registry ({needle})"
     assert 'id="shortcut-list-tools"' in (ROOT / "index.html").read_text()
 
 
 def test_the_editor_menus_get_a_row_for_every_tool():
-    text = (JS / "editor.js").read_text()
+    text = frontend_text("editor.js")
     assert text.count("POPUP_TOOLS.map(") == 1 and "for (const tool of POPUP_TOOLS) {" in text
     assert 'id: "chat-equation"' in text and 'id: "equation"' in text

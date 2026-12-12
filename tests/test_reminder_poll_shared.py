@@ -13,11 +13,11 @@ import json
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
-STATUS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 
 
 def _block(start: str, end: str) -> str:

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from datetime import timedelta
+import pytest
 
 from sqlalchemy import select
 
@@ -18,6 +19,14 @@ from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 from tests.test_insights import GOLF, TODAY
 from tests._app_js import with_pieces
+from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import frontend_text
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 RUNS = 20
 
@@ -211,7 +220,7 @@ def test_a_plan_confirmed_in_place_keeps_its_done():
     """Confirm replaced the row's words and dropped the pair; only a reload
     brought Done back (measured in Tidy: buttons [] after Confirm, ["Done"]
     after reload)."""
-    status = _js("status.js")
+    status = frontend_text("status.js")
     line = status[status.index("function insightLine(") :][:1100]
     assert 'verdict === "confirmed" && about.rule === "drift"' in line
     assert "attach({ ...about, confirmed: true })" in line

@@ -3,7 +3,7 @@
 The owner: "I want the deterministic engine to be better for when suggesting
 tags, both for popup suggestions, when using the 'tag and file with atlas',
 and also when making a note". The three paths are the note card's kept
-suggestions (`routes_entries._keep_suggestions`), Tag and file with Atlas
+suggestions (`tag_suggestions.keep_suggestions`), Tag and file with Atlas
 (`/entries/{id}/reevaluate`, and the batch act `starter_acts._tag_untagged`)
 and Capture while typing (`/entries/suggest-tags`); each asks `suggest`.
 
@@ -29,6 +29,7 @@ and "university" (the Study bug). Measured on `tests/fixtures/tagging/`
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import dataclass
 
@@ -37,6 +38,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import lexical_filing
 from tessellate.ai.lexical_filing import clean, tokens
+from tessellate.ai.tag_stem import stem
 
 #: At most this many tags offered on a note (decision 5).
 TAG_LIMIT = 3
@@ -67,20 +69,6 @@ DAMPED = 0.3
 #: Where "Offer again" keeps the count a tag was forgiven at.
 PREF_OFFERED_AGAIN = "tags_offered_again"
 
-#: The abbreviations a student's notes use for a subject, folded as `tokens`
-#: folds them ("stats" is "stat"). A spelling map, not a classifier: it only
-#: lets a tag the person already uses be found under its short name.
-ABBREVIATIONS = {
-    "stat": "statistic",
-    "uni": "university",
-    "bio": "biology",
-    "chem": "chemistry",
-    "math": "mathematic",
-    "psych": "psychology",
-    "econ": "economic",
-    "phys": "physic",
-}
-
 def lead(content: str) -> str:
     """The title and first line of a cleaned note: where it says what it is."""
     lines = [line.strip().lstrip("#").strip() for line in content.splitlines() if line.strip()]
@@ -89,19 +77,6 @@ def lead(content: str) -> str:
     if (content.lstrip().startswith("#") or len(lines[0]) < 60) and len(lines) > 1:
         return f"{lines[0]} {lines[1]}"
     return lines[0]
-
-
-def stem(word: str) -> str:
-    """A word's matching key: `tokens`' plural fold, then a light ending fold
-    ("running" and "run", "gaming" and "game"), then the abbreviations."""
-    word = ABBREVIATIONS.get(word, word)
-    for ending in ("ing", "ed"):
-        if len(word) > len(ending) + 2 and word.endswith(ending):
-            word = word[: -len(ending)]
-            if len(word) > 2 and word[-1] == word[-2] and word[-1] not in "aeiouls":
-                word = word[:-1]
-            break
-    return word[:-1] if len(word) > 3 and word.endswith("e") else word
 
 
 def stems(words: list[str]) -> set[str]:
@@ -123,15 +98,43 @@ def _said(own: str, tag: str) -> list[str]:
     return list(dict.fromkeys(said))[:2]
 
 
-def _purpose_grounds(tag: str, content: str) -> list[str]:
+#: A feeling said in the first person ("felt anxious all morning"): the lexicon
+#: a journal line is made of, which the pack's purpose phrases ("dear diary")
+#: miss. Small and literal; a word not here is simply not grounded (decision 5).
+_FEELING = re.compile(
+    r"\b(?:i\s+)?(?:felt|feel|feeling|am feeling|was feeling)\s+(?:so\s+|very\s+|really\s+|a bit\s+|quite\s+)?"
+    r"(anxious|sad|happy|tired|calm|stressed|angry|lonely|grateful|excited|nervous|low|down|overwhelmed|proud|content|restless|"
+    r"hopeful|anxiety|better|worse|numb|sick|relieved|guilty|bored|upset)\b",
+    re.IGNORECASE,
+)
+#: Company said by name ("Coffee with Priya and Jordan"): what a #friends or
+#: #social tag is backed by when the notebook has no such words in the note.
+_COMPANY = re.compile(r"\bwith\s+([A-Z][a-z]{2,})(?:\s+and\s+([A-Z][a-z]{2,}))?")
+_COMPANY_TAGS = {"friends", "friend", "social", "people"}
+#: A word long enough to be read as a slip of a tag's word.
+_SLIP_WORD = re.compile(r"[A-Za-z]{4,}")
+
+
+def _lexicon_grounds(tag: str, content: str) -> list[str]:
+    """What a mood or company lexicon says for a journal or social tag."""
+    words = set(tag_words(tag))
+    if words == {"journal"} and (m := _FEELING.search(content)):
+        return [m.group(0).strip()]
+    if words and words <= _COMPANY_TAGS and (m := _COMPANY.search(content)):
+        return [m.group(0)]
+    return []
+
+
+def _purpose_grounds(tag: str, content: str, raw: str | None = None) -> list[str]:
     """A tag named for what a note is for ("journal") is backed by the pack's
-    phrases for that purpose ("dear diary", "grateful for")."""
+    phrases for that purpose ("dear diary", "grateful for"), else by the
+    mood and company lexicon above."""
     from tessellate.ai import taxonomy
 
     named = {name for name in taxonomy.functional_categories() if stems(tokens(name)) == tag_stems(tag)}
-    if not named:
-        return []
-    return list(dict.fromkeys(phrase for topic in named for phrase in taxonomy.purpose_hits(content).get(topic, ())))
+    found = list(dict.fromkeys(phrase for topic in named for phrase in taxonomy.purpose_hits(content).get(topic, ())))
+    #: Names are read from the text as written: cleaning folds the capitals.
+    return found or _lexicon_grounds(tag, raw if raw is not None else content)
 
 
 def grounds(
@@ -153,14 +156,20 @@ def grounds(
         return _said(own, tag) or words
     named = taxonomy.name_topics(tag)
     if not named:
-        return _purpose_grounds(tag, own)
+        return _purpose_grounds(tag, own, content)
     hits = taxonomy.topic_hits(own) if hits is None else hits
-    return list(dict.fromkeys(phrase for topic in named for phrase in hits.get(topic, ())))
+    found = list(dict.fromkeys(phrase for topic in named for phrase in hits.get(topic, ())))
+    return found or _lexicon_grounds(tag, content)
 
 
-def reason(tag: str, content: str, hits: dict[str, list[str]] | None = None) -> str:
-    """One line for a suggested tag's chip; "" when nothing grounds it."""
-    found = grounds(tag, content, hits)
+def reason(
+    tag: str, content: str, hits: dict[str, list[str]] | None = None, note_stems: set[str] | None = None,
+    own: str | None = None,
+) -> str:
+    """One line for a suggested tag's chip; "" when nothing grounds it.
+    `note_stems` and `own` are `grounds`'s: a caller weighing several tags
+    on one note cleans and stems the text once, not once a tag (L-world-class-20)."""
+    found = grounds(tag, content, hits, note_stems, own)
     if not found:
         return ""
     quoted = lexical_filing._quote_list(found[:2])
@@ -354,6 +363,7 @@ def _offered_again() -> dict:
 
         value = deps.get_config().get_preference(PREF_OFFERED_AGAIN, {})
     except Exception:  # noqa: BLE001 - no config (a script, a test without app state): none forgiven
+        logging.getLogger(__name__).debug("_offered_again: no config (a script, a test without app state): none forgiven", exc_info=True)
         return {}
     return value if isinstance(value, dict) else {}
 
@@ -389,9 +399,15 @@ def suggest(
     limit: int = TAG_LIMIT,
 ) -> list[str]:
     """Tags this note probably wants, from the notebook's own, best first,
-    each one the note has a word for; [] when nothing is close enough."""
-    ask = _read(content)
-    if not ask.words:
+    each one the note has a word for; [] when nothing is close enough.
+    A word that only names what a tag names is read as that tag just when the
+    note's own words offered nothing (L-general-432): read first, it would
+    make "cycle" in a Krebs note #running and so crowd out what the note says."""
+    return _offer(session, content, have, exclude_entry_id, limit, False) or _offer(session, content, have, exclude_entry_id, limit, True)
+
+
+def _offer(session: Session, content: str, have: list[str], exclude_entry_id: int | None, limit: int, related: bool) -> list[str]:
+    if not tokens(clean(content)):
         return []
     with lexical_filing._corpus_lock:
         corpus = lexical_filing._corpus_for(session)
@@ -399,6 +415,7 @@ def suggest(
         docs = [(i, doc) for i, doc in corpus.docs.items() if doc.tags and i != exclude_entry_id and scope(doc)]
         if not docs:
             return []
+        ask = _read(_slips_as_tags(clean(content), docs, related=related))
         votes = _neighbour_votes(corpus, ask, docs)
         vocab = _vocabulary(docs)
         _link_votes(session, corpus, exclude_entry_id, votes)
@@ -406,6 +423,53 @@ def suggest(
     _damp(session, votes)
     ranked = sorted((key for key in votes if key in vocab.spelled and votes[key] >= TAG_MIN_VOTE), key=votes.get, reverse=True)
     return [vocab.spelled[key] for key in _choose(ask, vocab, ranked, own, have)[:limit]]
+
+
+#: A word names a tag's word only through the first few words it is related to (nearest first).
+NEAREST_RELATED = 2
+
+
+def _slip(word: str, known: set[str]) -> str | None:
+    """A slip of a tag word; a longer word that merely begins with one ("Moodle" is not #mood) is another word."""
+    from tessellate.ai import meaning
+
+    folded = meaning.fold_typo(word, known)
+    return None if folded and word.startswith(folded) and len(word) - len(folded) > 1 else folded
+
+
+def _slips_as_tags(content: str, docs: list, related: bool = False) -> str:
+    """`content` with a slip of a tag's word read as that word: "Japn trip"
+    is #japan's (L-general-182), by the same fold as a search word
+    (`meaning.fold_typo`: never a word of the language or the person's own);
+    and a word that only names what a tag's word names ("Kyoto trip" is
+    #japan's, "Jogging" #running's) is read as that tag word
+    (`related_terms`, L-general-187), when `related`. The word that opens a note
+    also reads as the tag of the topic it is a term of ("Probability homework"
+    is #statistics', L-general-432); a topic's term mid-line ("keep for the
+    warranty") names only what it is about, never the note."""
+    from tessellate.ai import related_terms
+
+    known = {word for _id, doc in docs for tag in doc.tags for word in tag_words(tag)}
+    #: A tag word in its bases too ("running" is held as "run"), so the lists' words meet it.
+    by_form = {form: word for word in sorted(known) for form in related_terms.forms(word)}
+    #: A related word is weaker than a said one, so it never completes a phrase tag ("thought" and "tools" are not #app idea).
+    single = {word for _id, doc in docs for tag in doc.tags if len(tag_words(tag)) == 1 for word in tag_words(tag)}
+    by_form = {form: word for form, word in by_form.items() if word in single}
+
+    opening = (_SLIP_WORD.search(content) or re.search(r"$", content)).start()
+
+    def related_tag_word(word: str, opens: bool) -> str | None:
+        if word in known or any(form in known for form in related_terms.forms(word)):
+            return None
+        names = related_terms.related(word) if opens else related_terms.close(word)
+        return next((by_form[f] for w in names[:NEAREST_RELATED] for f in related_terms.forms(w) if f in by_form), None)
+
+    def read(found: re.Match) -> str:
+        word = found.group(0)
+        folded = _slip(word.lower(), known) or (related and related_tag_word(word.lower(), found.start() == opening) or None)
+        return word if not folded else (folded.capitalize() if word[0].isupper() else folded)
+
+    return _SLIP_WORD.sub(read, content)
 
 
 def _choose(ask: _Ask, vocab: _Vocab, ranked: list[str], own: set[str], have: list[str]) -> list[str]:

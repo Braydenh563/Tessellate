@@ -21,17 +21,19 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 
 from tests import _js_scope
 from tests._app_js import with_pieces
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
 CHAT_AGENT = with_pieces("chat-agent.js")
-STATUS = (JS / "status.js").read_text(encoding="utf-8")
-DASHBOARD = (JS / "dashboard.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js") + "\n" + (JS / "status-embedding.js").read_text(encoding="utf-8")
+DASHBOARD = frontend_text("dashboard.js")
 REMINDERS = (JS / "shell-reminders.js").read_text(encoding="utf-8")
 #: margin-reader.js is one closure now (ranked row 37a); these tests slice or run its private functions, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
 MARGIN = _js_scope.unwrapped((JS / "margin-reader.js").read_text(encoding="utf-8"))
@@ -53,7 +55,7 @@ def _run(script: str):
 # --- X20 --------------------------------------------------------------------
 
 
-WRITING_DESK = (JS / "writing-desk.js").read_text(encoding="utf-8")
+WRITING_DESK = unwrapped((JS / "writing-desk.js").read_text(encoding="utf-8"))
 
 
 def _chips_offered(off: bool) -> list[str]:

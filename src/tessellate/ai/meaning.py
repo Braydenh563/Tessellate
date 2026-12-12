@@ -25,7 +25,8 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import question_noise
+from tessellate.ai import own_words, question_noise, variants
+from tessellate.ai import embeddings_pairs
 from tessellate.core.lazyre import lazy_compile
 
 GROUPS: tuple[tuple[str, ...], ...] = (
@@ -122,8 +123,10 @@ def _vocabulary(extra: set[str] | frozenset[str] = frozenset()) -> set[str]:
 
 
 def fold_typo(word: str, vocab: set[str]) -> str | None:
-    """The known word a slip of `word` was meant to be, or None."""
-    if word in vocab or len(word) < 4 or word.isdigit():
+    """The known word a slip of `word` was meant to be, or None. A word of the
+    language ("rest" is not "reset") or one the notebook holds ("signup" is
+    not "sign") is meant as typed (L-general-181)."""
+    if word in vocab or len(word) < 4 or word.isdigit() or own_words.holds(word):
         return None
     room = question_noise.allowance(word)
     best, best_d = None, room + 1e-9
@@ -133,7 +136,22 @@ def fold_typo(word: str, vocab: set[str]) -> str | None:
         d = question_noise.distance(word, known)
         if d < best_d:
             best, best_d = known, d
-    return best
+    return best if best is None or _may_fold(word, best) else None
+
+
+def fold_allowed(word: str, best: str) -> bool:
+    """The two rules of `fold_typo` for a fold the page chose (meaning.js
+    cannot hold the language's word list or the notebook's words): not the
+    person's own word, and a word of the language only to its own form
+    (L-general-188)."""
+    return not own_words.holds(word) and _may_fold(word, best)
+
+
+def _may_fold(word: str, best: str) -> bool:
+    """A word of the language folds only to its own form ("plans" is "plan",
+    "devices" is "device"), never to another word ("rest" is not "reset")."""
+    own_form = word.startswith(best) or best.startswith(stem(word)) or stem(best) == stem(word)
+    return own_form or not variants.is_english(word)
 
 
 def _take_phrases(rest: str) -> tuple[list[list[str]], str]:
@@ -247,6 +265,16 @@ def near(query: str, texts: list[str], embed_many) -> list[dict]:  # noqa: ANN00
             scored.append({"i": index, "score": round(score, 3)})
     scored.sort(key=lambda item: -item["score"])
     return scored[:NEAR_TOP]
+
+
+def cosine(a, b) -> float:  # noqa: ANN001
+    """The numpy cosine (`embeddings_pairs`), reached through here by the composer's suggestions."""
+    return embeddings_pairs.cosine_similarity(a, b)
+
+
+def fold_refused(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """The (word, folded) pairs `fold_allowed` refuses."""
+    return [(word, best) for word, best in pairs if not fold_allowed(word.lower(), best.lower())]
 
 
 def table() -> dict:

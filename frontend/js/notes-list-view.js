@@ -1,0 +1,636 @@
+// notes-list-view.js: notes list view modes and expand rows, out of notes-list.js (L-world-class-914 size cap).
+// Classic script, loaded right after notes-list.js, so top-level order is unchanged.
+
+// Which page (1-based) a note lands on in the Notes list's *current*
+// filter/sort: the arithmetic half of BACKLOG §77 item 2. "All notes" (no
+// pagination) always answers page 1, since there is only one. Returns null
+// for a note the current filters would hide entirely (a category filter
+// excluding it, say): a page number for a note that isn't in the list
+// would be a lie, not an answer.
+function resolveNotePage(id) {
+  if (notesPageSize === "all") return 1;
+  const order = orderedNotesForCurrentView();
+  const index = order.findIndex(([entry]) => entry.id === id);
+  if (index === -1) return null;
+  return Math.floor(index / Number(notesPageSize)) + 1;
+}
+
+//: Rows or cards.
+//:
+//: **Cards is the default, by direct instruction**, "maybe make the cards
+//: notes view default", after rows shipped as the default first. Rows
+//: exist because a two-line note was a 111px card plus a 10px gap, so a
+//: 900px window showed five notes; they fit twelve. But density is not the
+//: only thing a list of notes is for, and a card shows the note rather than
+//: a clipped line of it. Both are one click apart, and a row expands in
+//: place (see `row-expanded` below), so the compact view is no longer a
+//: view that *withholds* things.
+//:
+//: **The choice is remembered**, also asked for directly. localStorage
+//: rather than a server preference: it is a property of this screen on this
+//: machine, the same family as the expanded/collapsed sets above, and a
+//: round trip to change how a list looks would be the wrong trade. Read as
+//: "rows only if rows was explicitly chosen", so a profile that has never
+//: touched the toggle gets cards.
+let notesViewMode = prefs.get("notesViewMode", null) === "rows" ? "rows" : "cards";
+
+function applyNotesViewMode() {
+  const list = $("entry-list");
+  if (list) list.classList.toggle("is-rows", notesViewMode === "rows");
+  $("notes-view-rows")?.classList.toggle("active", notesViewMode === "rows");
+  $("notes-view-cards")?.classList.toggle("active", notesViewMode === "cards");
+  $("notes-view-rows")?.setAttribute("aria-pressed", notesViewMode === "rows");
+  $("notes-view-cards")?.setAttribute("aria-pressed", notesViewMode === "cards");
+  updateExpandAllButton();
+}
+
+//: **Expand / collapse every row in the list you are looking at.** Asked for
+//: directly ("on the collapsed note view mode there should be an expand
+//: and/or collapse all button"). One button rather than two, because the
+//: only two states it can be in each have exactly one useful next move.
+//:
+//: It reads the rendered `<li>`s rather than recomputing which notes are
+//: visible. Filtering, sorting, threading and pagination all decide that
+//: between them, and a second implementation of "which notes are on screen"
+//: is a second thing to keep in step, the DOM already holds the answer.
+//: The window's own order when it holds the list: rows in a run have no element.
+function listedNoteIds() {
+  const list = document.getElementById("entry-list");
+  if (list && noteWindow.win && noteWindow.list === list) return noteWindow.win.keys(list);
+  return [...document.querySelectorAll("#entry-list > li[data-id]")].map((li) => Number(li.dataset.id));
+}
+
+function updateExpandAllButton() {
+  const button = $("notes-expand-all");
+  if (!button) return;
+  // Cards view opens every note by definition, so the control would say
+  // nothing there.
+  button.classList.toggle("hidden", notesViewMode !== "rows");
+  if (notesViewMode !== "rows") return;
+  const ids = listedNoteIds();
+  const anyCollapsed = ids.some((id) => !expandedRows.has(id));
+  setLabel(
+    button,
+    anyCollapsed ? "ph:arrows-out-line-vertical Expand all" : "ph:arrows-in-line-vertical Collapse all"
+  );
+  button.title = anyCollapsed
+    ? "Open every note in this list"
+    : "Close every note back to a single line";
+  button.setAttribute("aria-label", button.title);
+  button.disabled = ids.length === 0;
+}
+
+function toggleExpandAllRows() {
+  const ids = listedNoteIds();
+  if (!ids.length) return;
+  const anyCollapsed = ids.some((id) => !expandedRows.has(id));
+  for (const id of ids) {
+    if (anyCollapsed) expandedRows.add(id);
+    else expandedRows.delete(id);
+  }
+  renderEntries();
+}
+
+function setNotesViewMode(mode) {
+  notesViewMode = mode === "cards" ? "cards" : "rows";
+  prefs.set("notesViewMode", notesViewMode);
+  applyNotesViewMode();
+}
+
+//: Which rows the reader has opened out. Asked for directly: "I think the
+//: compact cards need to be expandable to show all the note details and
+//: features."
+//:
+//: A row is a summary, it clips the body to one line and hides images, file
+//: cards and link chips, which is what makes twelve of them fit. That is the
+//: right default and the wrong dead end: wanting to *see* one of them should
+//: not mean switching the whole list to cards and losing your place. An
+//: expanded row drops back to the full card layout in place, so one note can
+//: be open inside an otherwise compact list.
+//:
+//: Not persisted, deliberately. It is a reading position, not a preference, 
+//: coming back to a list with six notes arbitrarily open would be worse than
+//: coming back to a tidy one.
+const expandedRows = new Set();
+
+onSurface("notes", () => {
+  //: **The open note on card view is the last card clicked or focused**
+  //: (L709, the owner 2026-11-12): it stays open until another card is
+  //: clicked or Notes is left (`switchTab`), and search ranks its linked
+  //: notes higher (`refreshNoteSearchWhy`).
+  const list = $("entry-list");
+  const remember = (event) => {
+    const li = event.target.closest?.("li[data-id]");
+    if (li && list?.contains(li)) list.dataset.lastCard = li.dataset.id;
+  };
+  list?.addEventListener("pointerdown", remember);
+  list?.addEventListener("focusin", remember);
+  $("notes-expand-all")?.addEventListener("click", toggleExpandAllRows);
+  $("notes-view-rows")?.addEventListener("click", () => setNotesViewMode("rows"));
+  $("notes-view-cards")?.addEventListener("click", () => setNotesViewMode("cards"));
+});
+//: The capture bar's card is the lazy capture-card.js (INBOX 1479), fetched on the first focus or click.
+//: Offline the file is not there (and the failed fetch is forgotten, app.js `lazyScript`), so the bar says
+//: so once and points at the Capture section, whose box is in the page already.
+//: Fetched a few seconds after boot too, while the server answers: the service worker keeps only what
+//: the page has already asked for, so a card never opened before going offline would not be there.
+setTimeout(() => navigator.connection?.saveData || ensureModule("captureCard"), 4000);
+//: **One bar, two places** (INBOX 1592): the Notes tab's bar is in index.html and is wired below; the
+//: dashboard's Quick capture card wires a copy of its row (made in the lazy dashboard.js, off the boot budget). Either way the bar opens the one
+//: composer (capture-card.js) and saves the one way. A card kept open by a redraw is handed to the new bar.
+function captureBar(bar) {
+  for (const type of ["focusin", "click", "input", "keydown"]) {
+    bar.querySelector(".capture-bar-row").addEventListener(type, (event) => {
+      //: Enter on the bar's field opens the card again after Close; no other key does.
+      if (type === "keydown" && (event.key !== "Enter" || !event.target.classList.contains("capture-bar-input"))) return;
+      ensureModule("captureCard").then((loaded) => {
+        if (loaded) openCaptureCard(event.target, event.type);
+        else if (event.type !== "input") lazyLoadFailed("The capture bar");
+      });
+    });
+  }
+  //: `captureCard` exists once the card's file has loaded: before that no card can be open.
+  if (typeof captureCard !== "undefined") captureCard.adopt(bar);
+  return bar;
+}
+onSurface("notes", () => { if ($("capture-bar")) captureBar($("capture-bar")); });
+
+//: **A map's topics live on their map** (audit 2026-10-05, UX-06). Each
+//: topic a concept map's Tab or Enter makes is a note (`map_topic`), and a
+//: map of forty put forty one-word rows at the top of All. They stay out of
+//: All, the categories and Favourites, and come back for a search, which is
+//: how a person looks for one; Drafts keeps its own row as before.
+function noteListed(e) {
+  return !e.is_draft && (!e.map_topic || Boolean(noteSearch));
+}
+
+function noteCountExcludingDrafts() {
+  let n = 0;
+  for (const e of allEntries) if (!e.is_draft) n += 1;
+  return n;
+}
+
+//: **A tag chip filters by its tag** (INBOX 432: it was inert, and the one
+//: way to see a tag's notes was typing `tag:` by hand). The box shows the
+//: query, so the filter is visible and editable; the tag chips on the
+//: dashboard use the same path.
+function filterNotesByTag(tag) {
+  filterNotesBy(/\s/.test(tag) ? `tag:"${tag}"` : `tag:${tag}`);
+}
+
+//: The Notes list filtered by one query, as the box would be typed.
+function filterNotesBy(value) {
+  $("note-search").value = value;
+  noteSearch = value;
+  $("save-search")?.classList.remove("hidden");
+  draftsOnly = false;
+  favouritesOnly = false;
+  activeCategory = null;
+  notesCurrentPage = 1;
+  if (prefs.get("activeTab", null) !== "notes") switchTab("notes");
+  showNotesSection("browse");
+  renderSidebar();
+  renderEntries();
+}
+
+function libraryVisibleRows() {
+  //: `is:draft` in the box reaches the drafts the other views leave out.
+  const wantsDrafts = Boolean(noteSearch) && /(^|\s)is:drafts?(\s|$)/i.test(noteSearch);
+  let visible = draftsOnly || wantsDrafts
+    ? allEntries.filter((e) => e.is_draft)
+    : favouritesOnly
+      ? allEntries.filter((e) => e.pinned && noteListed(e))
+      : activeCategory
+        ? allEntries.filter((e) => (e.category === activeCategory || (e.also_in || []).includes(activeCategory)) && noteListed(e))
+        : allEntries.filter(noteListed);
+  const matched = visible.filter(matchesSearch);
+  //: UX-04: no match, and /search corrected a typo: show what it found.
+  noteSearchCorrectionShown = false;
+  const fix = noteSearchCorrection;
+  if (!matched.length && fix && fix.asked === noteSearch && fix.ids.size) {
+    noteSearchCorrectionShown = true;
+    return visible.filter((e) => fix.ids.has(e.id));
+  }
+  return matched;
+}
+
+//: Ids on screen before this render, or null outside the second after one.
+let rowEnterIds = null;
+let rowEnterTimer = 0;
+
+//: **A page that arrives adds its rows; it does not redraw the list** (perf3
+//: item 1). The rows now drawn, in order and as the same note objects, are a
+//: prefix of what the list should show: the rest is what is appended. Null
+//: when anything else is true (a note changed, the order moved, a thread
+//: joined, the view mode turned, a held note or a skeleton is in the list),
+//: and the list is rebuilt as before. Nothing is appended for no new rows: a
+//: redraw asked for with nothing new is a note that changed in place.
+function noteListGrownBy(list, ordered) {
+  const was = noteWindow.items;
+  if (!was?.length || !noteWindow.win || noteWindow.list !== list || noteWindow.mode !== notesViewMode) return null;
+  if (ordered.length <= was.length || list.childElementCount !== was.length) return null;
+  if (list.lastElementChild.dataset.id !== String(was[was.length - 1][0].id)) return null;
+  for (let i = 0; i < was.length; i++) if (was[i][0] !== ordered[i][0] || was[i][1] !== ordered[i][1]) return null;
+  return ordered.slice(was.length);
+}
+
+//: What the list was holding, which its rebuild builds again, and an empty list.
+function resetNoteList(list) {
+  //: **A row that arrives after the first render fades in** (ledger 1538). The
+  //: list redraws whole, so what was on screen is remembered by id and a card
+  //: whose id was not there is marked (`entryItem` reads `rowEnterIds`). The
+  //: first render, and a render after the list was empty, mark nothing.
+  rowEnterIds = new Set(listedNoteIds().map(String));
+  //: The rows built now are where the reader is: the redraw builds them again.
+  const keep = new Set([...list.querySelectorAll(":scope > li[data-id]:not(.row-shell)")].map((li) => Number(li.dataset.id)));
+  for (const id of [noteEngine.jumpId, appState.get("note")]) if (id != null) keep.add(id);
+  clearTimeout(rowEnterTimer);
+  rowEnterTimer = setTimeout(() => { rowEnterIds = null; }, 1000);
+  list.replaceChildren();
+  return keep;
+}
+
+//: The filter words outlive a reload in this tab (audit 1031 N44), read here at load
+//: because the first render runs before the later wiring files and would forget them.
+try {
+  noteSearch = noteEngine.remembered = sessionStorage.getItem("note-filter") || "";
+} catch {
+  /* storage blocked: an empty box, as before */
+}
+onSurface("notes", () => {
+  $("note-search").value = noteSearch;
+  $("save-search").classList.toggle("hidden", !noteSearch);
+});
+function rememberNoteFilter(words) {
+  if (words === noteEngine.remembered) return;
+  noteEngine.remembered = words;
+  try {
+    if (words) sessionStorage.setItem("note-filter", words);
+    else sessionStorage.removeItem("note-filter");
+  } catch {
+    /* storage blocked: this page only */
+  }
+}
+
+//: `appendOnly` (a page arriving into a long list) draws nothing unless the rows can be added.
+function renderEntries(appendOnly = false) {
+  if (!$("tab-notes").classList.contains("hidden") && ($("entry-list").dataset.stale || window.notesSidebarOwed)) renderSidebar();
+  //: A card is drawn by `entryItem` (entry-card.js: lazy, for the boot gzip ratchet), fetched
+  //: when the app goes idle. A draw asked before it is in waits for it and happens once, whole,
+  //: and the promise this returns settles after it (false when the file never came): a caller that
+  //: reads a card straight after the draw (`flashEntry`) awaits it.
+  if (!window.entryItem) {
+    renderEntries.waiting ||= ensureModule("entryCard").then(async (ok) => {
+      renderEntries.waiting = null;
+      //: `ok` is true for a file that arrived but threw (a broken body served 200): without the
+      //: name the draw would ask again at once and never yield, so that is a failure too.
+      if (!ok || !window.entryItem) {
+        lazyLoadFailed("Notes");
+        return false;
+      }
+      await renderEntries();
+      return true;
+    });
+    return renderEntries.waiting;
+  }
+  //: A row's open menu would be drawn away under the pointer (its ⋯ is in the row), so the draw
+  //: waits for it to close: a save landing a moment after Make private took the menu that was
+  //: being read (deepflows private and link, 2 of 14 runs at 1440).
+  const heldMenu = document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]');
+  if (heldMenu) return renderEntries.afterMenu(heldMenu, appendOnly);
+  const list = $("entry-list");
+  rememberNoteFilter(noteSearch);
+  // Drafts stay out of All/category views entirely, user-reported: they
+  // should only show up in the Drafts filter until saved as a real note.
+  const visible = libraryVisibleRows();
+  // Flat for a search or non-default sort, threaded for newest: one ordering
+  // with `resolveNotePage`, so a jump's page is the page that renders.
+  const ordered = paginateNotesForDisplay(orderedNotesForCurrentView(visible));
+  const grown = noteListGrownBy(list, ordered);
+  if (appendOnly && !grown) return;
+  delete list.dataset.stale;
+  closeNotePageIfGone();
+  notesRailSync();
+  // A cleared box clears its reasons here rather than at each of the five
+  // places that can clear the box: a reason for a query nobody typed is
+  // worse than no reason at all.
+  if (!noteSearch && noteSearchWhy.size) noteSearchWhy.clear();
+  const empty = $("empty-message");
+  const noMatch = $("no-match-message");
+  //: A redraw rebuilds the open edit form, and the caret in it went with the old one: filing's refresh
+  //: just after a capture left the form with nothing focused and its editor never mounted (notes.spec.js:61
+  //: on CI, noteeditrerender.js). The new form's body takes the caret back. Only the body: the tag
+  //: field and the buttons are put back by `restoreNoteControl`, and a late re-focus of the tag field
+  //: reopened its list (notes.spec.js:132).
+  const held = document.activeElement;
+  const editing = appState.get("note"); // the note slice replaced the `editingId` global (store.js)
+  if (!grown && editing !== null && held?.closest?.(`#entry-list > li[data-id="${editing}"]`)
+      && (held.matches(".note-edit-box") || held.closest(".note-surface"))) {
+    focusBodyAfterRender = editing;
+  }
+  const keep = grown ? null : resetNoteList(list);
+  // Re-applied on every render, not just on a click: `replaceChildren`
+  // above leaves the class alone, but a later render that rebuilt the <ul>
+  // itself would not: and this failing silently would look like the
+  // toggle not working rather than a class being dropped.
+  applyNotesViewMode();
+  //: Held notes first (quick-note.js); loads it only when one is held.
+  if (!grown && prefs.get("noteOutbox", null)) renderPendingNoteRows();
+
+  //: **A selection is of what is on screen** (INBOX 432). Ticking five notes
+  //: and then choosing a category left "5 selected" over two visible rows,
+  //: and Tag or Delete then acted on all five, three of them out of sight.
+  //: Notes leave the selection when the view leaves them. Only on the Notes
+  //: tab: the Timeline ticks into the same set (TIMELINE_PLAN decision 6).
+  if (selectMode && selectedIds.size && prefs.get("activeTab", null) === "notes") {
+    const shown = new Set(visible.map((e) => e.id));
+    let dropped = 0;
+    for (const id of [...selectedIds]) if (!shown.has(id)) { selectedIds.delete(id); dropped++; }
+    if (dropped) updateBatchCount();
+  }
+
+  // "Notes" everywhere else on this tab ("Your notes", "notebook", the
+  // status-bar note count): this heading used to say "entries" (the API's
+  // internal name, /entries), the one place on the tab that didn't match
+  // (Part C terminology audit).
+  const scope = draftsOnly
+    ? "Drafts"
+    : favouritesOnly
+      ? "Favourites"
+      : activeCategory
+        ? `${activeCategory} notes`
+        : noteSearch === "tag:meeting"
+          ? "Meetings"
+          : "All notes";
+  // Say how many matched out of how many there are. Without it a filter that
+  // hides most of the notebook looks identical to a notebook that's nearly
+  // empty, and there's no signal that a filter is even active.
+  const total = draftsOnly
+    ? allEntries.filter((e) => e.is_draft).length
+    : favouritesOnly
+      ? allEntries.filter((e) => e.pinned && noteListed(e)).length
+      : activeCategory
+        ? allEntries.filter((e) => (e.category === activeCategory || (e.also_in || []).includes(activeCategory)) && noteListed(e)).length
+        : allEntries.filter(noteListed).length;
+  //: Meaning search holds only its answer in `allEntries`: the notebook's size is what it was before.
+  const outOf = noteSemanticLoaded() && noteEngine.fullTotal ? noteEngine.fullTotal : total;
+  $("entries-heading-label").textContent =
+    noteSearchCorrectionShown
+      ? `${scope}: showing results for “${noteSearchCorrection.corrected}”`
+      : noteSearch && visible.length !== outOf
+        ? `${scope}: ${visible.length} of ${outOf}`
+        : scope;
+  liveQueryBar(visible);
+  //: The count after a load or a filter, said once to a screen reader (audit 1028 S92).
+  if (prefs.get("activeTab", null) === "notes") announce(`${scope}: ${nounCount(visible.length, "note")}`, { settle: 600, once: true });
+  // Distinguish "empty notebook" from "filter matched nothing".
+  //: A meaning-search answer with no rows is "nothing matched", never an empty notebook (L-ui-modernisation-324).
+  const notebookEmpty = allEntries.length === 0 && !noteSemanticLoaded();
+  empty.classList.toggle("hidden", !notebookEmpty);
+  noMatch.classList.toggle("hidden", notebookEmpty || visible.length > 0);
+  noMatchHint(noMatch);
+
+  renderWindowed(
+    list,
+    ordered,
+    ([entry, depth]) => {
+      const li = entryItem(entry, { actions: true, linksShown: notesViewMode === "cards" ? 2 : 0 });
+      if (depth > 0) {
+        li.classList.add("thread-child");
+        li.style.marginLeft = `${Math.min(depth, 4) * 1.4}rem`;
+      }
+      return li;
+    },
+    {
+      keep,
+      grown,
+      afterChunk: () => {
+        applyEntryListTabOrder(list);
+        ensureCardCounts(list, _entriesLoadGeneration);
+        // Expand-all reads the rendered rows, and `applyNotesViewMode` runs
+        // at the *top* of this function, when the list is empty: refreshed
+        // here, once the rows exist.
+        updateExpandAllButton();
+      },
+      settled: () => ensureCardCounts(list, _entriesLoadGeneration),
+    }
+  );
+}
+
+// --- note-list keyboard navigation (ROADMAP Tier 3 §30a / BACKLOG §16) ------------
+// Named directly as "the one interaction pattern used constantly enough that
+// its absence would be felt every session, not just noticed in an audit."
+// A roving tabindex: only one <li> is ever a Tab stop, so the list is one
+// stop in the page's tab order rather than one per note, matching the
+// standard listbox/grid keyboard pattern.
+// `li[data-id]`, not `list.children`: the incremental renderer parks a
+// zero-height sentinel `<li>` at the end of the list to know when to paint the
+// next chunk, and it is not a note. Left in `children` it would join the
+// roving tabindex and the arrow-key walk below, so ArrowDown at the bottom of
+// the list would focus an invisible element and appear to do nothing.
+//: A run (L-world-class-873) stands in the walk for the rows it holds: `noteWindow.fill` opens it.
+const entryListItems = (list) => Array.from(list.querySelectorAll(":scope > li[data-id], :scope > li.row-run"));
+
+function applyEntryListTabOrder(list) {
+  const items = entryListItems(list);
+  const current = document.activeElement;
+  // Re-renders happen constantly (search-as-you-type, sort, edits): if the
+  // previously-focused note is still present, keep it as the one Tab stop
+  // instead of silently resetting focus back to the top of the list.
+  const holder = current && items.find((li) => li === current || li.contains(current));
+  entryListSetStop(items, holder || items[0] || null);
+}
+
+//: **A category's colour, from one function.** The one the person chose
+//: (Manage categories, Colour; `categoryMeta`, just below, carries it as a palette key or a
+//: `#rrggbb`), else `automatic`, which each surface passes in because they
+//: have always drawn their own: a hash of the name into the ten hues the
+//: graph's legend uses for a dot, the place in the sorted list for a graph
+//: node. Every dot, chip, node and legend swatch asks here, so a choice
+//: shows everywhere at once. A dot carries it, never the text, so the name
+//: stays at full contrast. The twelve hues are the swatches the picker draws
+//: and each reads at 3:1 or better as a dot on the lightest and darkest
+//: surface of both themes (tests/test_category_colour.py computes it);
+//: routes_categories.py holds the same keys.
+const CATEGORY_PALETTE = {
+  red: "#da5252", orange: "#ba6d36", amber: "#9e7c17", lime: "#6d8a14", green: "#15952b", teal: "#159172",
+  cyan: "#178ca3", blue: "#387fe3", indigo: "#6a74ea", violet: "#9b63e9", magenta: "#d332e2", pink: "#ce5591",
+};
+const CATEGORY_AUTO_COLOURS = [
+  "#4e79a7", "#f28e2c", "#e15759", "#76b7b2", "#59a14f",
+  "#edc949", "#af7aa1", "#ff9da7", "#9c755f", "#8cd17d",
+];
+function categoryColour(name, automatic = null) {
+  const chosen = categoryMeta.get(name)?.colour;
+  if (chosen) return Object.hasOwn(CATEGORY_PALETTE, chosen) ? CATEGORY_PALETTE[chosen] : chosen;
+  return automatic;
+}
+function categoryAutoDot(name) {
+  let h = 0;
+  for (const ch of String(name || "")) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return CATEGORY_AUTO_COLOURS[h % CATEGORY_AUTO_COLOURS.length];
+}
+const categoryDotColour = (name) => categoryColour(name, categoryAutoDot(name));
+//: A dot that can be repainted: it remembers whose it is, so a colour chosen
+//: while it is on screen reaches it without a redraw of the list.
+function paintCategoryDot(el, name) {
+  el.dataset.categoryDot = name;
+  el.style.setProperty("--category-dot", categoryDotColour(name));
+}
+function categoryColoursChanged() {
+  for (const el of document.querySelectorAll("[data-category-dot]")) paintCategoryDot(el, el.dataset.categoryDot);
+  document.dispatchEvent(new Event("categorycolours"));
+}
+
+// name -> {id, count}. Needed because renaming and deleting work on ids,
+// while the sidebar itself is built from the entries already in memory.
+let categoryMeta = new Map();
+
+async function loadCategories() {
+  const rows = await apiJson("/categories", { silent: true }).catch(() => []);
+  const was = categoryMeta;
+  //: In All spaces two spaces can each have a "Work"; the server lists the
+  //: bigger first, and the first is kept (INBOX 432: the empty one used to
+  //: overwrite it, so the panel said "Work, 0 notes" and renamed the wrong
+  //: one). The other is still there in its own space's view.
+  categoryMeta = new Map();
+  for (const row of rows) if (!categoryMeta.has(row.name)) categoryMeta.set(row.name, row);
+  renderSidebar();
+  //: Only when a colour moved: this runs after every category change, and the
+  //: map and the dashboard redraw when told.
+  if (rows.some((c) => (c.colour || null) !== (was.get(c.name)?.colour || null))) categoryColoursChanged();
+}
+
+//: The Drafts filter, opened from outside the sidebar (the dashboard menu's "Drafts" row): a draft
+//: saved to clear the box is one press from where it waits (INBOX 1748, row 22).
+function openDrafts() {
+  draftsOnly = true;
+  favouritesOnly = false;
+  activeCategory = null;
+  showNotesSection("browse");
+  renderSidebar();
+  renderEntries();
+}
+
+function renderSidebar() {
+  //: **Not for a tab nobody is on** (INBOX 1741, the owner's log: `notes-list.js Response.json.then 65ms`
+  //: on the dashboard: the first page of notes drew the Notes tab's category list, 11 and 29ms in its two
+  //: calls at 6x CPU, behind the page on screen). It is owed instead, with the list's own debt
+  //: (`data-stale`), and drawn when the tab is shown (`renderEntries` pays it).
+  //: Its own debt, apart from the list's: a page of notes arriving behind
+  //: another tab draws the list and clears `data-stale`, and the category
+  //: list it skipped stayed empty when the tab was opened (L499, 2026-11-21).
+  if ($("tab-notes").classList.contains("hidden")) {
+    const list = document.getElementById("entry-list");
+    if (list) list.dataset.stale = "1";
+    window.notesSidebarOwed = true;
+    return;
+  }
+  window.notesSidebarOwed = false;
+  return drawSidebar();
+}
+
+function compareCategoryNames(a, b) {
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
+}
+
+//: **The rows are reachable by keyboard** (INBOX 432: a Tab walk reached
+//: only their ⋯ buttons). Each row is one tab stop that Enter or Space
+//: chooses, and the arrows walk the list, as a sidebar does in every
+//: notes app.
+function wireSidebarRowKeys(li) {
+  li.tabIndex = 0;
+  //: A row says what it is (L-ui-modernisation-327: a screen reader read "list item"). A tree item, not an
+  //: option, because a row can hold its own ⋯ menu button, which an option may not.
+  li.setAttribute("role", "treeitem");
+  li.addEventListener("keydown", (event) => {
+    if (event.target !== li) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      li.click();
+      requestAnimationFrame(() => $("category-list").querySelector('li[aria-current="true"]')?.focus());
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const next = event.key === "ArrowDown" ? li.nextElementSibling : li.previousElementSibling;
+      next?.focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      const rows = li.parentElement.children;
+      rows[event.key === "Home" ? 0 : rows.length - 1]?.focus();
+    } else if (event.key === "ArrowRight") {
+      const menu = li.querySelector(".category-actions button");
+      if (menu) {
+        event.preventDefault();
+        menu.focus();
+      }
+    }
+  });
+  //: And back: Left or Escape on the row's ⋯ returns to its row.
+  li.addEventListener("keydown", (event) => {
+    if (event.target === li || !event.target.closest?.(".category-actions")) return;
+    if (event.key === "ArrowLeft" || (event.key === "Escape" && event.target.getAttribute("aria-expanded") !== "true")) {
+      event.preventDefault();
+      li.focus();
+    }
+  });
+}
+
+// --- Manage categories ----------------------------------------------------------
+//: **Manage categories** (INBOX 431 (e), the owner: "a better, easier and more
+//: accessible and learnable way to [manually] edit categories like with
+//: merging them, splitting them, moving notes between them etc. accessible
+//: from the notes tab, and settings ... the user needs to be able to easily
+//: do anything the ai can do"). One sheet (DESIGN.md's sheet recipe), opened
+//: from the Categories head in the notes sidebar, from each category's ⋯
+//: menu and from Settings: a row per category with its colour and count and
+//: a ⋯ of Rename, Merge into, Split and Delete, and New category at the top.
+//: Every change answers with the notes it moved (routes_categories.py), and
+//: every change offers Undo, in a toast and on the global undo stack.
+//: Notes also move by ticking them in the list and choosing Move to (the
+//: batch bar), or by dragging a note's category label onto a category in
+//: the sidebar.
+
+// Loading skeletons (Wave I): shimmer placeholders instead of a blank
+// list on the very first load, so a slow disk never looks broken.
+function showEntrySkeletons() {
+  const list = document.getElementById("entry-list");
+  if (!list || list.children.length > 0) return; // only ever on a truly empty list
+  for (let i = 0; i < 3; i++) {
+    const li = document.createElement("li");
+    li.className = "skeleton";
+    li.setAttribute("aria-hidden", "true");
+    list.appendChild(li);
+  }
+}
+
+//: The same placeholders for any list that fetches before it can draw
+//: (INBOX 399 (4)): the Library's grid and the Timeline's feed showed a blank
+//: card until their first response, which on a slow disk reads as an empty
+//: notebook. Only into a list with nothing in it, so a refresh never covers
+//: what is already there; the list's own render replaces them, and
+//: `clearSkeletons` takes them out on a path that draws nothing (a failed
+//: request). `aria-busy` tells a screen reader the list is on its way.
+//: K1: a skeleton stands for what the last render drew in this container,
+//: as many rows as were on screen then at their mean height (kept per
+//: id), so the swap does not jump. `count` is only the first-visit guess.
+function showSkeletons(container, count = 3, tag = "div") {
+  if (!container || container.children.length > 0) return;
+  const seen = container.id && prefs.json("skeleton-seen", {})[container.id];
+  container.setAttribute("aria-busy", "true");
+  for (let i = 0; i < (seen?.[0] || count); i++) {
+    const el = document.createElement(tag);
+    el.className = "skeleton";
+    if (seen) el.style.height = `${seen[1]}px`;
+    el.setAttribute("aria-hidden", "true");
+    container.appendChild(el);
+  }
+  //: Real rows and skeletons have different gaps between them, so the
+  //: skeletons are then sized to cover the same span the rows did.
+  const span = seen?.[2];
+  const first = container.firstElementChild;
+  if (span && first) {
+    const drawn = container.lastElementChild.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
+    const height = Math.max(8, seen[1] + (span - drawn) / seen[0]);
+    if (drawn > 0) for (const el of container.children) el.style.height = `${height}px`;
+  }
+}

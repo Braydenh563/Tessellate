@@ -234,7 +234,13 @@ $("lock-btn").addEventListener("click", lockNow);
 const lockStash = [];
 let lockReturn;
 const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
+//: `notebook-locked` on the body while the lock screen (not the password prompt over
+//: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
+//: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
+lockSeen.quiet = () => (document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt"), paintTitle());
+lockSeen.quiet();
 new MutationObserver(() => {
+  lockSeen.quiet();
   if (lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
@@ -254,23 +260,16 @@ new MutationObserver(() => {
     // Focus goes to the field here, after closing a dialog hands it back to its opener.
     $("lock-password").focus();
   }
-}).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class"] });
+}).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class", "data-mode"] });
 
 // **Locking has to reach every open tab, not just the one you clicked in.**
-//
-// The lock audit found this one by opening a second tab, which ROADMAP.md had
-// named as an unchecked avenue. Locking in tab A cleared tab A and dropped the
-// shared token, so the API correctly refused tab B, but tab B kept showing
-// all 61 notes with no lock screen at all, indefinitely. Lock the notebook,
-// walk away from a shared machine, and everything is still on screen in the
-// window behind.
-//
-// `storage` fires in *other* tabs of the same origin when a key changes, which
-// is exactly the signal wanted: the tab that did the locking has already
-// handled itself, and no polling or cross-tab channel is needed. A `null`
-// `newValue` is the removal specifically (`localStorage.clear()` also arrives
-// with a null `key`, and is treated the same way, the token is gone either
-// way).
+// Locking in tab A cleared tab A and dropped the shared token, so the API
+// refused tab B, but tab B kept showing every note with no lock screen
+// (found by opening a second tab). `storage` fires in *other* tabs of the
+// same origin when a key changes: the tab that did the locking has already
+// handled itself, and no polling or channel is needed. A `null` `newValue`
+// is the removal (`localStorage.clear()` arrives with a null `key` too, and
+// is treated the same: the token is gone either way).
 window.addEventListener("storage", (event) => {
   if (event.storageArea !== localStorage) return;
   if (event.key !== null && event.key !== "token") return;
@@ -324,10 +323,23 @@ async function submitLockForm() {
   const errorLine = $("lock-error");
   errorLine.textContent = "";
   const mode = $("lock-overlay").dataset.mode;
-  //: A new password needs 8 (SEC-17); one set before that still unlocks.
-  const floor = mode === "setup" ? 8 : 4;
-  if (password.length < floor) {
-    lockFail(`Use at least ${floor} characters.`);
+  //: A new password needs 8 (SEC-17); one set before that still unlocks, so
+  //: a shorter one cannot be right. The length rule is setup's words only: an
+  //: unlock with nothing typed asks for the password (L529).
+  if (mode === "setup" && password.length < 8) {
+    lockFail("Use at least 8 characters.");
+    return;
+  }
+  if (mode === "setup" && $("lock-password-confirm").value !== password) {
+    lockFail("The two passwords don't match.", $("lock-password-confirm"));
+    return;
+  }
+  if (mode !== "setup" && !password) {
+    lockFail("Type your password.");
+    return;
+  }
+  if (mode !== "setup" && password.length < 4) {
+    lockFail("That password is wrong.");
     return;
   }
   if (mode === "prompt") {
@@ -357,6 +369,7 @@ function lockOpened(body, mode, password) {
   vaultOpen = mode === "setup" ? true : Boolean(body.vault_open);
   lockedByHand = false;
   $("lock-password").value = "";
+  $("lock-password-confirm").value = "";
   // **Give the focus back, or every single-key shortcut in the app is
   // dead.** Hiding the overlay does not move focus off the field inside
   // it, so `document.activeElement` stayed `#lock-password` for the whole
@@ -437,6 +450,7 @@ $("lock-password-show").addEventListener("click", (event) => {
   const field = $("lock-password");
   const show = field.type === "password";
   field.type = show ? "text" : "password";
+  $("lock-password-confirm").type = field.type;
   const button = event.currentTarget;
   button.setAttribute("aria-pressed", show);
   button.title = show ? "Hide password" : "Show password";
@@ -445,6 +459,10 @@ $("lock-password-show").addEventListener("click", (event) => {
   field.focus();
 });
 $("lock-password").addEventListener("input", () => $("lock-password").removeAttribute("aria-invalid"));
+$("lock-password-confirm").addEventListener("input", () => $("lock-password-confirm").removeAttribute("aria-invalid"));
+$("lock-password-confirm").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") submitLockForm();
+});
 $("lock-password").addEventListener("keydown", (e) => {
   if (e.key === "Enter") submitLockForm();
   if (e.key === "Escape" && lockPrompt) {
@@ -474,16 +492,18 @@ onSurface("notes", () => {
   $("ask-time-travel").addEventListener("click", () => {
     showAskAsOf($("ask-as-of-row").classList.contains("hidden"));
   });
+  //: Days back from today, drawn right to left.
+  $("ask-as-of-slider").addEventListener("input", (e) => {
+    $("ask-as-of").value = new Date(Date.now() - e.target.value * 864e5).toLocaleDateString("sv");
+  });
   $("ask-as-of-clear").addEventListener("click", () => {
     showAskAsOf(false);
     $("question").focus();
   });
-  $("entry-content").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-      e.preventDefault();
-      saveEntry();
-    }
-  });
+  //: Ctrl+Enter saves from every field of the form, as in the capture card (L-ui-modernisation-329); Ctrl+S is the `save` chord.
+  for (const id of ["entry-title", "entry-content", "entry-tags"]) {
+    $(id).addEventListener("keydown", (e) => e.key === "Enter" && (e.ctrlKey || e.metaKey) && (e.preventDefault(), saveEntry()));
+  }
   //: The `[[` list is the editor menu's (editor.js), as in every other surface.
   $("entry-content").addEventListener("input", () => {
     scheduleCaptureTagSuggestions();
@@ -530,7 +550,7 @@ function flashSaved(el) {
   //: dropped that glow for its whole duration and snapped it back at the end,
   //: which reads as the button flickering rather than acknowledging. The
   //: resting value is handed to the keyframes as a custom property and they
-  //: draw it underneath the ring (08-consistency.css). Read before the class
+  //: draw it underneath the ring (07-whiteboard-misc.css). Read before the class
   //: goes on, or it is the animation's own first frame that comes back.
   const resting = getComputedStyle(el).boxShadow;
   el.style.setProperty("--just-saved-rest", resting && resting !== "none" ? resting : "0 0 #0000");
@@ -566,107 +586,25 @@ function flashSaved(el) {
   ring.finished.then(finish, finish);
 }
 
-//: **Ctrl+S saves what is in front of you** (INBOX 74, asked for: "register
-//: the ctrl s command for saving progress such as settings"). Settings: the
-//: visible section's own Save button, or the nav button for a section that
-//: saves as you change it; Documents: the document; Capture: the note.
-//:
-//: **Called from `runShortcut`, not from a Ctrl+S branch of its own.** This
-//: was written as a second `if` further down the same keydown handler, and
-//: it never ran once: `shortcuts` carries a `save` binding whose default keys
-//: are Ctrl+S, and the chorded loop at the top of that handler matches it,
-//: calls `runShortcut("save")` and returns first. Measured live with the
-//: Settings modal open (`scratchpad/ui-sweeps/ctrlss4.js`): `matchesShortcut`
-//: against a Ctrl+S event returns the `save` binding, so every keystroke went
-//: to that two-line handler, which knows only about Documents and Capture and
-//: called `saveEntry()` with the settings modal in front of the reader. Both
-//: halves of the report ("doesnt work", "needs visual confirmation") were
-//: still true for that reason. `runShortcut` now calls this, so the binding
-//: is the one place Ctrl+S is decided and rebinding it still works.
-function saveWhatIsInFront() {
-  if (settingsModalOpen()) {
-    //: **Look for a control that is actually on screen, not for a naming
-    //: convention.** Reported on 2026-09-09: "ctrl s for saving settings
-    //: changes while on the settings modal doesnt work and it needs visual
-    //: confirmation as well." Measured with the modal open on its default
-    //: section: seventeen `.settings-section` elements, exactly one of them
-    //: visible (`#settings-models`), and every one of the six
-    //: `button[id$="-save"]` in the document laid out at zero height,
-    //: because they all belong to other sections. So the lookup found
-    //: nothing every time and the keystroke answered "this section saves as
-    //: you change it" whether or not that was true.
-    //:
-    //: `offsetParent` is the test that a screenshot would use: is this
-    //: button on screen. The id suffix stays as the first preference, since
-    //: it is exact where it applies, and a visible "Save…" button anywhere
-    //: in the modal is the fallback for the sections that never adopted it.
-    const onScreen = (el) => el && el.offsetParent !== null && !el.disabled;
-    const section = [...document.querySelectorAll(".settings-section")].find(
-      (el) => el.offsetParent !== null,
-    );
-    let save = [...(section?.querySelectorAll('button[id$="-save"]') || [])].find(onScreen);
-    if (!save) {
-      save = [...document.querySelectorAll("#settings-modal button")].find(
-        (el) => onScreen(el) && /^save\b/i.test((el.textContent || "").trim()),
-      );
-    }
-    if (save) {
-      save.click();
-      //: The visual half of the same report. The save handlers each raise
-      //: their own toast, but a keystroke with no immediate mark on the
-      //: control it pressed reads as a keystroke that went nowhere, so the
-      //: button itself acknowledges the press before its handler answers.
-      flashSaved(save);
-    } else {
-      //: **The other fifteen sections acknowledge the keystroke too.**
-      //: Measured across all seventeen (`scratchpad/ui-sweeps/settingssave.js`):
-      //: exactly two, Appearance and Preferences, have a Save button on
-      //: screen. Everywhere else, including the section Settings opens on,
-      //: Ctrl+S raised a toast and marked nothing, so the half of the report
-      //: that asked for visual confirmation was still true for most of the
-      //: modal. The nav button for the open section is what gets the ring:
-      //: it is small, always in view, and it is the control that names the
-      //: page the keystroke was aimed at, where the section panel itself is
-      //: a scrolling column whose edges are mostly off screen.
-      flashSaved(document.querySelector("#settings-nav button.active"));
-      toast("Nothing on this settings page needs saving. It saves as you change it.");
-    }
-    return;
-  }
-  if (!$("tab-documents")?.classList.contains("hidden") && typeof saveDocument === "function") {
-    saveDocument();
-    return;
-  }
-  //: **Capture, and the button does not have to be on screen.** This branch
-  //: required `offsetParent`, which was written while the code was unreachable
-  //: and is wrong: measured on a fresh Notes tab, the composer is collapsed and
-  //: `#save-btn.offsetParent` is null, so with the branch finally running every
-  //: keyboard save on Notes answered "Nothing to save here." The question the
-  //: keystroke asks is whether anything has been written, not whether the
-  //: button happens to be laid out. What the visibility does decide is the
-  //: mark: there is no point ringing a control nobody can see.
-  const capture = $("save-btn");
-  if (capture && !capture.disabled) {
-    //: Ctrl+S on an empty composer is a keystroke, not a mistake worth
-    //: scolding: pressing the button would raise the composer's own "write
-    //: something first" error, which is the line the owner found sitting
-    //: there having "didnt do anything".
-    const written = ($("entry-content")?.value || "").trim() || ($("entry-title")?.value || "").trim();
-    if (!written) {
-      toast("Nothing to save yet.");
-      return;
-    }
-    capture.click();
-    if (capture.offsetParent) flashSaved(capture);
-    return;
-  }
-  toast("Nothing to save here.");
-  return;
-}
-
 //: Item 9: a key within 1.5 s of typing in an editor is not a command. The
 //: document editor stops its letters at its host and sets this itself.
-const typingBurst = { at: 0 };
+const typingBurst = { at: 0, closedAt: 0 };
+//: A field that closes ends a spell too: no single key is a command for 300 ms after (L-ui-modernisation-349).
+document.addEventListener("focusout", (e) => (typingBurst.closedAt = inEditable(e.target) ? performance.now() : typingBurst.closedAt), true);
+//: Which chords a press passes over once an editor already answered; split from the keydown handler.
+typingBurst.skips = (id, e) => {
+  //: INBOX 321: on an open board the same chord duplicates the selection.
+  //: And an editor that already answered it keeps it: the documents
+  //: editor binds Ctrl+D to "select the next match" (CodeMirror's search
+  //: keymap), handles it at the target and marks it `defaultPrevented`.
+  if (id === "todaysNote" && (boardHistoryActive() || e.defaultPrevented)) return true;
+  //: Ctrl+/ and Ctrl+K (INBOX 402, 1559): the documents editor answers them
+  //: first (comment toggle, link) and marks the press handled; a note box does not.
+  if ((id === "editorMenu" || id === "palette") && e.defaultPrevented) return true;
+  //: Ctrl+F likewise: a note's edit box opens its own find (L-world-class-127).
+  if (id === "find" && e.defaultPrevented) return true;
+  return false;
+};
 
 document.addEventListener("keydown", (e) => {
   // **Before anything else.** A locked notebook answers no shortcut. Typing is
@@ -690,8 +628,10 @@ document.addEventListener("keydown", (e) => {
   //: (`boardHistoryActive`), one owner for one shortcut.
   if (chorded && !(typeof wbOwnsChord === "function" && wbOwnsChord(e))) {
     //: A confirm or a picker in front is a pause, not a step: Ctrl+Z reached past "Switch to mind map?" and undid the last edit behind it (dgmlive2 1108). Read only for undo and redo.
-    const behindModal = () => [...document.querySelectorAll(".modal-overlay, dialog[open]")].some((m) => m.getClientRects().length);
-    const inTextField = inEditable(document.activeElement);
+    //: Settings and the OCR workspace are not a pause: their acts are steps on the stack, so Ctrl+Z reaches them from inside (L694, L543).
+    const behindModal = () => [...document.querySelectorAll(".modal-overlay:not(#settings-modal):not(#ocr-workspace), dialog[open]")].some((m) => m.getClientRects().length);
+    //: A focused switch, radio or slider has no text to undo, so Ctrl+Z reaches the stack from it (L694).
+    const inTextField = inEditable(document.activeElement) && !document.activeElement.matches("input[type=checkbox],input[type=radio],input[type=range]");
     //: **Ctrl+Y is redo too** (the Windows habit; the board's Redo prints it): a text field keeps its own.
     if (!inTextField && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "y" && !behindModal()) {
       e.preventDefault();
@@ -700,21 +640,14 @@ document.addEventListener("keydown", (e) => {
     }
     for (const [id, def] of Object.entries(shortcuts)) {
       if ((id === "undo" || id === "redo" || id === "pasteNote") && inTextField) continue;
-      //: INBOX 321: on an open board the same chord duplicates the selection.
-      //: And an editor that already answered it keeps it: the documents
-      //: editor binds Ctrl+D to "select the next match" (CodeMirror's search
-      //: keymap), handles it at the target and marks it `defaultPrevented`.
-      if (id === "todaysNote" && (boardHistoryActive() || e.defaultPrevented)) continue;
-      //: Ctrl+/ and Ctrl+K (INBOX 402, 1559): the documents editor answers them
-      //: first (comment toggle, link) and marks the press handled; a note box does not.
-      if ((id === "editorMenu" || id === "palette") && e.defaultPrevented) continue;
+      if (typingBurst.skips(id, e)) continue;
       if (matchesShortcut(e, def.keys)) {
         if ((id === "undo" || id === "redo") && behindModal()) continue;
         e.preventDefault();
         //: The chord goes through the same `performUndo`/`performRedo` the
         //: status bar's buttons press, which is where the board handoff
         //: lives (`boardHistoryActive`), so all three doors agree.
-        runShortcut(id);
+        id === "palette" ? openPalette({ toggle: true }) : runShortcut(id);
         return;
       }
     }
@@ -819,18 +752,19 @@ document.addEventListener("keydown", (e) => {
     typingBurst.at = now;
     if (e.key !== "Escape") return;
   }
-  const burst = e.key.length === 1 && now - typingBurst.at < 1500 && (typingBurst.at = now);
+  const burst = e.key.length === 1 && (now - typingBurst.at < 1500 || now - typingBurst.closedAt < 300) && (typingBurst.at = now);
   //: `boardOwns`: a key the open board answers itself (`wbOwnsChord`), such
   //: as a letter typed while a new map topic is still being made.
   const boardOwns = typeof wbOwnsChord === "function" && wbOwnsChord(e);
-  if (!burst && singleKeys && !boardOwns) {
+  if (!burst && !boardOwns) {
     for (const [id, def] of Object.entries(shortcuts)) {
       const bare = !/\+/.test(def.keys);
-      if (bare && matchesShortcut(e, def.keys)) {
+      //: WCAG 2.1.4 is about character keys, which speech input types; a named key (F2) stays on.
+      if (bare && (singleKeys || def.keys.length > 1) && matchesShortcut(e, def.keys)) {
         //: Any open modal, not a list of three (audit 1029 X1), asked only for a matching key.
         if (activeOverlay() || document.querySelector("dialog[open]")) break;
         e.preventDefault();
-        runShortcut(id);
+        id === "palette" ? openPalette({ toggle: true }) : runShortcut(id);
         return;
       }
     }
@@ -913,8 +847,9 @@ document.addEventListener("keydown", (e) => {
       return; // wait for the second key; a lone "m" does nothing on its own
     }
   }
-  if (e.key === "Escape") closeActionMenus();
-  if (e.key === "Escape" && linkSource !== null) linkCancel();
+  if (e.key === "Escape") { closeActionMenus(); if (linkSource !== null) linkCancel(); }
+  //: Escape puts away any "Undo" notice once nothing else took the key (L-world-class-200); Ctrl+Z still undoes it from the bar.
+  if (e.key === "Escape" && !e.defaultPrevented) document.querySelectorAll(".toast").forEach((n) => n.toastKey?.endsWith(":Undo") && dismissToast(n));
 });
 
 // Clicking anywhere outside an open ⋯ menu closes it (Wave L).
@@ -953,18 +888,15 @@ document.addEventListener("pointerdown", (e) => {
 }, true);
 
 // Focus trapping (Wave L): while a modal is open, Tab cycles inside it.
-// The DOM is asked, not a list of ids (a hard-coded list of eight missed
-// eight more): a dialog that is `aria-modal="true"` is trapped, a popover
-// that is only `role="dialog"` is not (the page behind it stays live).
-// Topmost is the last match in document order, so a confirm opened from
-// Settings traps Tab, not Settings. Visibility is `.hidden` plus
-// `getClientRects()`, because a fixed overlay's `offsetParent` is null.
-//: A map topic whose editor is open counts as typing whether or not it holds
-//: the focus: an editor shown without it must not hand its keys to the
-//: chords (blind test 1031). The DOM is read here, not through the board's
-//: bundle, which may not have loaded.
+// The DOM is asked, not a list of ids (a list of eight missed eight more): an
+// `aria-modal="true"` dialog is trapped, a popover that is only `role="dialog"`
+// is not. Topmost is the last match in document order, so a confirm opened from
+// Settings traps Tab, not Settings. Visible is `.hidden` plus `getClientRects()`
+// (a fixed overlay's `offsetParent` is null).
+//: A map topic whose editor is open counts as typing, focused or not, so the
+//: chords stay off (blind test 1031). Not loaded means none is open.
 const mapEditorShown = () =>
-  Boolean(document.querySelector("#wb-html-layer .wb-map-text[contenteditable]:not([contenteditable=false])"));
+  window.wbInstances?.query("#wb-html-layer .wb-map-text[contenteditable]:not([contenteditable=false])");
 //: A text field, or a contenteditable host or its child, read from the markup: `isContentEditable` flushes style.
 const inEditable = (el) => el?.closest("input,textarea,[contenteditable]:not([contenteditable=false])");
 
@@ -974,54 +906,6 @@ function activeOverlay() {
   ].filter((el) => !el.classList.contains("hidden") && el.getClientRects().length > 0);
   return open.length ? open[open.length - 1] : null;
 }
-
-// --- first-run onboarding tour (learnability) -------------------------------
-//: The welcome card itself (its slides, setup check and buttons) is in
-//: onboarding.js, loaded on first use; this file keeps the decision to open it.
-
-// Show the welcome once, after the app is unlocked and running.
-//
-//: An install that has already been through the welcome (`onboardingDone` is
-//: set) is not shown it again, and is not shown the tour uninvited either: a
-//: card that takes over the screen of somebody who has been using the app for
-//: months is the "trapped" failure the tour is written to avoid. It is offered
-//: once instead, in a toast with an action, which is the app's existing recipe
-//: for "here is something, and here is the one press that takes it". Declining
-//: it is silent and permanent: the offer writes `tourDone` either way, so this
-//: runs at most once per notebook.
-function maybeShowOnboarding() {
-  if (!prefs.get("onboardingDone", null)) {
-    openOnboarding();
-    return;
-  }
-  if (prefs.get("tourDone", null)) return;
-  if (typeof openTour !== "function") return;
-  if (typeof TOUR_ENABLED !== "undefined" && !TOUR_ENABLED) return;
-  prefs.set("tourDone", "1");
-  toastAction("There is a guided tour of Tessellate now.", "Take the tour", () => {
-    openTour("basics");
-  });
-}
-
-//: The third door into the tour, and it was the one left open (the owner,
-//: 2026-09-21: "the take the tour again button in the about settings page
-//: isnt disabled"). Same flag, same words as the replay strip's buttons.
-//: **After the page has loaded, not now.** `TOUR_ENABLED` is a `const` in
-//: tour.js, the last script on the page; at this line that binding does not
-//: exist yet, `typeof` says "undefined", and the block below never ran once
-//: while it sat here bare: the button stayed live with the flag off, and
-//: nothing threw to say so (`tests/test_frontend_load_order.py`, the typeof
-//: guard test). `DOMContentLoaded` fires after every classic script has run.
-onDomReady(() => {
-  if (typeof TOUR_ENABLED !== "undefined" && !TOUR_ENABLED) {
-    const aboutTour = $("about-take-tour");
-    if (aboutTour) {
-      aboutTour.disabled = true;
-      aboutTour.title = "The guided tour is being fixed and is turned off for now.";
-      aboutTour.setAttribute("aria-label", aboutTour.title);
-    }
-  }
-});
 
 // Keyboard-shortcuts cheat-sheet (press ?), a learnability aid.
 // --- rebindable keyboard shortcuts -----------------------------------------------
@@ -1133,6 +1017,7 @@ const DEFAULT_SHORTCUTS = {
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
   navigateBack: { keys: "Alt+ArrowLeft", label: "Go back to the previous page or view" },
   navigateForward: { keys: "Alt+ArrowRight", label: "Go forward again" },
+  renameRow: { keys: "F2", label: "Rename the list item you are on" },
 };
 
 const SHORTCUT_STORE = "keyboardShortcuts";
@@ -1330,123 +1215,6 @@ function matchesShortcut(event, combo) {
   return combo.length === 1 && key === combo && !event.ctrlKey && !event.metaKey;
 }
 
-function runShortcut(id) {
-  const actions = {
-    //: Handed to editor.js, which owns the menu and knows which surfaces have
-    //: one. It answers false when nothing editable has focus, and then this
-    //: does nothing rather than inserting a slash into whatever is there.
-    editorMenu: () => {
-      editorOpenMenuByShortcut();
-    },
-    palette: () => {
-      if ($("palette-overlay").classList.contains("hidden")) openPalette();
-      else closePalette();
-    },
-    findAnything: () => {
-      const overlay = $("finder-overlay");
-      if (overlay?.classList.contains("hidden")) openFinder();
-      else closeFinder();
-    },
-    search: () => {
-      if (prefs.get("activeTab", null) === "chat") {
-        $("chat-input").focus();
-      } else {
-        switchTab("notes");
-        $("note-search").focus();
-      }
-    },
-    //: On a board, "?" is the board's own sheet (INBOX 566); everywhere else
-    //: the app's.
-    help: () => {
-      if (typeof wbCommandsLive === "function" && wbCommandsLive() && typeof wbOpenHelpSheet === "function") wbOpenHelpSheet();
-      else openShortcuts();
-    },
-    newNote: () => startNewNote(),
-    quickNote: () => openQuickNote(),
-    pasteNote: () => pasteClipboardAsNote(),
-    newDocument: () => {
-      switchTab("documents");
-      createDocument();
-    },
-    todaysNote: () => openTodaysPage(),
-    toggleCompanion: () => {
-      if (typeof nameMarkBuddyToggle === "function") nameMarkBuddyToggle();
-    },
-    recordMeeting: openMeetingRecorder,
-    forceReload: forceReloadApp,
-    toggleTheme,
-    undo: performUndo,
-    redo: performRedo,
-    selectionActions: openSelectionMenuFromKeyboard,
-    // Ctrl+S means "save what I am editing", and which editor that is depends
-    // on the tab. Documents already autosave, so there it is an explicit
-    // checkpoint rather than the only way the text survives.
-    //: `saveWhatIsInFront` rather than this two-line dispatch. It knew about
-    //: Documents and Capture only, so with the Settings modal open Ctrl+S ran
-    //: `saveEntry()` on the note composer behind it, and the settings-aware
-    //: code written for INBOX 74 sat unreachable further down the same keydown
-    //: handler. See that function for the measurement.
-    save: () => saveWhatIsInFront(),
-    // Same "which surface depends on the tab" dispatch as `save` above.
-    // The Documents tab keeps its own, more capable find-and-replace
-    // (the editor's search panel), it can see inside the editor's own text,
-    // which no generic DOM search can. Everywhere else opens the global
-    // one below, scoped to whichever tab-page is currently visible.
-    find: () => {
-      if (prefs.get("activeTab", null) === "documents") toggleDocFindBar(true);
-      else openGlobalFind();
-    },
-    //: Acts on whichever editing surface has focus, which is the only sane
-    //: reading of "write here": the document textarea, or one live-view
-    //: paragraph. `inlineAiOpen` refuses (with a toast) anywhere else rather
-    //: than opening a bar whose submit could not work.
-    inlineAi: () => {
-      const active = document.activeElement;
-      if (typeof inlineAiOpen === "function" && active instanceof HTMLTextAreaElement) {
-        inlineAiOpen(active);
-      }
-    },
-    newChat: () => {
-      switchTab("chat");
-      newChatConversation();
-      $("chat-input")?.focus();
-    },
-    // The one shortcut whose whole value is being reachable in a hurry: a
-    // local model three minutes into the wrong answer is the moment nobody
-    // wants to go looking for a button.
-    stopAI: () => chatController?.abort(),
-    agentMode: () => {
-      switchTab("chat");
-      const toggle = $("tools-toggle");
-      if (!toggle) return;
-      toggle.checked = !toggle.checked;
-      toggle.dispatchEvent(new Event("change", { bubbles: true }));
-    },
-    quickSketch: openSketch,
-    askAgent: toggleAgentPalette,
-    askAtlas: () => askAtlasAbout(""),
-    whiteboard: () => switchTab("whiteboard"),
-    settings: () => openSettingsModal(),
-    attachNote: () => {
-      switchTab("chat");
-      openNotePicker();
-    },
-    lanPanel: () => openLanPanel(),
-    // Same call the status bar's own Back/Forward buttons already make.
-    navigateBack: () => stepTabHistory(-1),
-    navigateForward: () => stepTabHistory(1),
-  };
-  actions[id]?.();
-}
-
-function resetShortcuts() {
-  prefs.remove(SHORTCUT_STORE);
-  shortcuts = loadShortcuts();
-  restampShortcutHints();
-  //: The list is built by reveal-targets.js, a lazy file the Settings button can beat.
-  renderShortcutList();
-  toast("Shortcuts reset to their defaults.");
-}
 
 let capturingShortcut = null; // the id being rebound, or null
 
@@ -1454,20 +1222,6 @@ let capturingShortcut = null; // the id being rebound, or null
 // Keyboard shortcuts. Rendering both from one function is what keeps them
 // from drifting apart; two copies of this logic is how one of them goes stale.
 const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
-const SHORTCUT_STATUS_IDS = ["shortcut-status", "shortcut-status-settings"];
-
-function setShortcutStatus(text) {
-  for (const id of SHORTCUT_STATUS_IDS) {
-    const el = $(id);
-    if (el) el.textContent = text;
-  }
-}
-
-function setShortcutStatusError(isError) {
-  for (const id of SHORTCUT_STATUS_IDS) {
-    $(id)?.classList.toggle("error", isError);
-  }
-}
 
 // While rebinding, this handler runs before everything else and swallows the
 // keypress: otherwise pressing Ctrl+K to rebind it would also open the
@@ -1508,10 +1262,12 @@ function closeShortcuts() {
   // just set appears dead, and so does everything else.
   capturingShortcut = null;
   const overlay = $("shortcuts-overlay");
-  const wasOpen = !overlay.classList.contains("hidden");
-  overlay.classList.add("hidden");
-  if (wasOpen) focusBackTo(overlay.returnFocus, "#tab-bar [aria-selected='true']");
+  if (!overlay.classList.contains("hidden")) {
+    overlay.classList.add("hidden");
+    focusBackTo(overlay.returnFocus, "#tab-bar [aria-selected='true']");
+  }
   overlay.returnFocus = null;
+  document.dispatchEvent(new Event("sheet-closed"));
 }
 
 //: The sheet is built when it first opens (row 21).
@@ -1519,7 +1275,7 @@ onSurface("shortcuts", () => {
   $("shortcuts-close").addEventListener("click", closeShortcuts);
   $("shortcuts-reset").addEventListener("click", resetShortcuts);
 });
-wireBackdropClose($("shortcuts-overlay"), () => closeShortcuts());
+wireBackdropClose($("shortcuts-overlay"), closeShortcuts);
 
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
@@ -1578,6 +1334,7 @@ let noteSearchDebounceTimeout;
 onSurface("notes", () => {
   $("note-search").addEventListener("input", (e) => {
     noteSearch = e.target.value.trim();
+    noteEngine.opened = { id: null, terms: [] };
     // Nothing to save when the box is empty; the button appears when it isn't.
     // Cheap, so it stays immediate rather than waiting on the debounce below.
     $("save-search").classList.toggle("hidden", !noteSearch);
@@ -1744,8 +1501,8 @@ function textCounts(text) {
   const words = wordCount(value);
   const minutes = words / TEXT_READING_WPM;
   const read = !words ? "" : minutes < 1 ? "under a min" : minutes < 60 ? `${Math.round(minutes)} min read` : `${(minutes / 60).toFixed(1)}h read`;
-  let chars = 0;
-  for (const _ of value) chars += 1;
+  //: Code points, not a per-character walk (a 480,000-character file took 13 ms): a pair counts once.
+  const chars = value.length - (value.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g) || []).length;
   return { words, chars, lines: (value.match(/\n/g) || []).length, minutes, read };
 }
 
@@ -1766,7 +1523,7 @@ onSurface("notes", () => {
     if (!box.draftTimer) return;
     clearTimeout(box.draftTimer);
     box.draftTimer = 0;
-    //: Whitespace alone is not a draft (INBOX 431 follow-up: the box came
+    //: Whitespace alone is not a draft (INBOX 431, second pass: the box came
     //: back holding three blank lines after a reload, which hid the empty
     //: placeholder). Newlines left behind by a removed image or a stray Enter
     //: must not be kept and restored as if they were writing.
@@ -2078,27 +1835,6 @@ document.addEventListener("paste", async (e) => {
   await handleFileUpload(box, files);
 }, true);
 
-//: Files waiting to become attachments on a note that does not exist yet.
-//:
-//: **Why staging rather than uploading immediately.** `/media/upload`, the
-//: only endpoint the composer could reach, accepts nine image types and
-//: `.pdf`, and that allowlist is not paranoia to widen: `/media/{name}`
-//: serves inline from the app's own origin, so an `.html` or `.svg` landing
-//: there is stored XSS, and the AI can write to that folder too. So a
-//: `.docx`, a `.txt` or a code file dropped into the composer got a 415 and
-//: a red toast, while **the same file attached fine to an already-saved
-//: note** through `POST /entries/{id}/files`, whose allowlist covers about
-//: sixty types precisely because attachments are served as downloads.
-//:
-//: The difference was never the file. It was that the composer has no note
-//: id yet. So the file waits here until Save produces one, and then takes
-//: the attachment path it should have taken all along, which also gets it
-//: a real row, a card with a delete button, and a place in the Library.
-//:
-//: Images are deliberately *not* staged: an image in the middle of a
-//: paragraph is content, and it needs to be inline markdown at the point in
-//: the text where it was dropped, not an attachment at the bottom.
-
 //: The one place that knows the staged placeholder's shape, so the renderer
 //: and the rewrite cannot disagree about it (moved from app.js, its only users
 //: are here).
@@ -2106,22 +1842,6 @@ function stagedImageUrl(key) {
   return `${STAGED_URL_PREFIX}${key}`;
 }
 
-//: **Images wait for the note too now.**
-//:
-//: The composer used to `POST /media/upload` the moment a picture was dropped
-//: or pasted, and the comment above explained why that was different from the
-//: files beside it: an image is *content*, it has to land as inline markdown
-//: at the point in the text where it was dropped. That is still true, and it
-//: was never a reason for the file to survive a note nobody saved. Every
-//: abandoned draft with a pasted screenshot left a row in the Library and a
-//: file on disk, which is exactly the leak asked about: "files should only be
-//: staged and not permanently saved while uploaded to a note that hasnt been
-//: saved yet".
-//:
-//: So the markdown goes in immediately, pointing at a `staged:<key>` url the
-//: renderer resolves to the local Blob, and Save swaps every one of those for
-//: the real `/media/...` url the upload returns. The bytes never leave the
-//: browser until there is a note to attach them to.
 //: Swap every `staged:<key>` for the url its upload produced. A pure string
 //: function on purpose: it is the step that decides what gets *saved*, so it
 //: is the step worth being able to test on its own.
@@ -2133,25 +1853,6 @@ function rewriteStagedUrls(content, urlByKey) {
   return out;
 }
 
-//: Upload everything staged in the composer and return `{key: url}`. Throws
-//: on the first failure, which is deliberate: Save must not write a note
-//: whose picture is a dead `staged:` url, and it must not silently drop the
-//: picture either: the same rule `commitStagedImages` follows for chat.
-async function commitCaptureImages() {
-  const urlByKey = {};
-  for (const image of captureStagedImages) {
-    const form = new FormData();
-    form.append("file", image.file);
-    const uploaded = await apiJson("/media/upload", {
-      method: "POST",
-      headers: authHeaders(),
-      body: form,
-    });
-    urlByKey[image.key] = uploaded.url;
-  }
-  return urlByKey;
-}
-
 function clearStagedImages() {
   for (const image of captureStagedImages) {
     //: An object URL is a document-lifetime reference to the bytes; dropping
@@ -2159,132 +1860,6 @@ function clearStagedImages() {
     if (image.objectUrl) URL.revokeObjectURL(image.objectUrl);
   }
   captureStagedImages = [];
-}
-
-async function uploadStagedFiles(entryId) {
-  if (!captureStagedFiles.length) return;
-  const staged = captureStagedFiles;
-  captureStagedFiles = [];
-  renderCaptureFiles();
-  let failures = 0;
-  for (const file of staged) {
-    const form = new FormData();
-    form.append("file", file);
-    // `api.upload` (F5): multipart keeps its own type, and both headers ride.
-    try {
-      await api.upload(`/entries/${entryId}/files`, form);
-    } catch (error) {
-      failures++;
-      toast(`${file.name}: ${error.message}`, true);
-    }
-  }
-  // Only mentioned when it worked; a failure already said so, per file, and
-  // "attached 2 files" under two error toasts would be the app arguing with
-  // itself.
-  if (failures < staged.length) await loadEntries();
-}
-
-async function handleFileUpload(textarea, files) {
-  // The capture composer is the one place that can stage: it is the only
-  // textarea whose content becomes a note with an id a moment later. A
-  // document's own editor writes into a document, which has no attachment
-  // table, so it keeps the inline-markdown path for everything.
-  const canStage = textarea.id === "entry-content";
-  const images = canStage ? files.filter((f) => f.type.startsWith("image/")) : files;
-  const others = canStage ? files.filter((f) => !f.type.startsWith("image/")) : [];
-  if (others.length) {
-    captureStagedFiles.push(...others);
-    renderCaptureFiles();
-    toast(
-      others.length === 1
-        ? `“${others[0].name}” will be attached when you save.`
-        : `${others.length} files will be attached when you save.`
-    );
-  }
-  if (!images.length) return;
-  files = images;
-
-  const cursorPosition = textarea.selectionStart;
-  const selectionEnd = textarea.selectionEnd;
-  const originalText = textarea.value;
-
-  //: **The composer stages instead of uploading**, see `captureStagedImages`.
-  //: Everywhere else (the document editor) still uploads inline, because a
-  //: document has an id from the moment it exists and nothing to wait for.
-  //:
-  //: Written before the "Uploading…" placeholder below rather than after it:
-  //: assigning `textarea.value` moves the selection, so a branch that ran
-  //: afterwards and re-sliced against `selectionEnd` would cut the note in a
-  //: different place than it meant to.
-  if (canStage) {
-    let inserted = "";
-    for (const file of files) {
-      const key = `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      captureStagedImages.push({
-        key,
-        file,
-        objectUrl: URL.createObjectURL(file),
-        name: file.name,
-      });
-      inserted += `![${file.name}](${stagedImageUrl(key)})\n`;
-    }
-    textarea.value =
-      originalText.slice(0, cursorPosition) + inserted + originalText.slice(selectionEnd);
-    textarea.dispatchEvent(new Event("input", { bubbles: true }));
-    const at = cursorPosition + inserted.length;
-    textarea.setSelectionRange(at, at);
-    toast(
-      files.length === 1
-        ? `“${files[0].name}” will be saved with the note.`
-        : `${files.length} images will be saved with the note.`,
-    );
-    return;
-  }
-
-  let textToInsert = "";
-  for (const file of files) {
-    textToInsert += `![Uploading ${file.name}…]()\n`;
-  }
-  textarea.value = originalText.substring(0, cursorPosition) + textToInsert + originalText.substring(selectionEnd);
-  textarea.dispatchEvent(new Event('input', { bubbles: true }));
-
-  let added = 0;
-  for (const file of files) {
-    const formData = new FormData();
-    formData.append("file", file);
-    try {
-      const res = await apiJson("/media/upload", {
-        method: "POST",
-        headers: authHeaders(),
-        body: formData
-      });
-      // Image syntax (`![]()`) unconditionally became an <img> at render
-      // time (renderInlineMarkdown): a non-image upload (PDF, docx, audio)
-      // failed to decode as an image and the img.onerror handler then
-      // reported it as "filename deleted", which is actively wrong: the
-      // file uploaded fine and is sitting at res.url. Link syntax for
-      // anything that isn't actually an image.
-      const fileMarkdown = file.type.startsWith("image/")
-        ? `![${res.filename}](${res.url})\n`
-        : `[${res.filename}](${res.url})\n`;
-      textarea.value = textarea.value.replace(`![Uploading ${file.name}…]()\n`, fileMarkdown);
-      textarea.dispatchEvent(new Event('input', { bubbles: true }));
-      added += 1;
-    } catch (err) {
-      // Reported directly (§89 item 2): an upload failure rendered as if it
-      // were the AI's own message: literal error text left sitting in the
-      // note/document content, indistinguishable from something the user
-      // actually typed. A toast is a notification; content is what gets
-      // saved. Removing the placeholder outright (not replacing it with
-      // more text) leaves the composer exactly as if the file were never
-      // dropped/pasted, which is the honest description of what happened.
-      console.error("Upload failed", err);
-      textarea.value = textarea.value.replace(`![Uploading ${file.name}…]()\n`, "");
-      textarea.dispatchEvent(new Event('input', { bubbles: true }));
-      toast(err.message || `Couldn't upload "${file.name}".`, true);
-    }
-  }
-  if (added) pushTextUndo("Added a file", textarea, originalText, textarea.value);
 }
 
 // ROADMAP.md Tier 2 §16c: a file-picker button for Capture; paste and drop already worked. Same `handleFileUpload`, so all three paths insert alike.
@@ -2319,12 +1894,12 @@ function singleKeysOn() {
   }
 }
 
-
-//: Ctrl+K types ahead while the lazy palette loads (CI, 2026-10-06): the
-//: overlay opens at once; app-palette.js keeps the words and runs an Enter.
+//: Ctrl+K types ahead while the lazy palette loads (CI, 2026-10-06): the overlay opens at once, inside the keydown
+//: (`{ toggle }` from the chord: lazy `runShortcut` lost the words, PR 333); app-palette.js keeps them and runs an Enter.
 {
   const load = window.openPalette;
   window.openPalette = (...args) => {
+    if (args[0]?.toggle && !$("palette-overlay").classList.contains("hidden")) return closePalette();
     const input = $("palette-input");
     if (!window.paletteEarly) {
       //: What was selected, before the palette's box takes the focus (Count
@@ -2339,6 +1914,14 @@ function singleKeysOn() {
       input.focus();
     }
     // Still set after the load: the file never came, so close it here.
+    //: Escape before the file arrives: close at once; `cancelled` stops the late open (app-palette.js).
+    window.closePalette ||= () => {
+      const early = window.paletteEarly;
+      if (early) early.cancelled = true;
+      input.removeEventListener("keydown", early?.onKey);
+      $("palette-overlay").classList.add("hidden");
+      early?.returnFocus?.focus?.();
+    };
     return load(...args).finally(() => {
       const early = window.paletteEarly;
       if (!early) return;

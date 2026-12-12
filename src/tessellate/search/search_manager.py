@@ -17,12 +17,14 @@ import re
 import threading
 from collections import OrderedDict
 from dataclasses import dataclass
-from datetime import datetime, time, timezone
+from datetime import datetime, time
 
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate.ai import recognise, variants
+from tessellate.ai.help_words import one_edit_apart
 from tessellate.ai.note_recency import is_recency_ask
 from tessellate.ai.embeddings import (
     EmbeddingService,
@@ -30,8 +32,10 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question
+from tessellate.search import long_question, matrix_hooks, own_vocabulary, related_match, title_rank
 from tessellate.search import query as query_understanding
+from tessellate.entry.manager import tags_from_json
+from tessellate.repo import memberships
 
 # **No `TYPE_CHECKING: import numpy as np` here**, for the reason janitor.py
 # records at length: the one annotation naming `np.ndarray` is a local
@@ -57,7 +61,7 @@ def _user_today(session: Session):
 
         return user_now(deps.get_config()).date()
     except Exception:  # noqa: BLE001  # a script or a test with no app state
-        return datetime.now().date()
+        return clock.wall().date()
 
 # Below this cosine similarity a match is probably noise, hide it. An
 # absolute floor, kept as a sanity check alongside the relative one below
@@ -101,34 +105,38 @@ def recent_entries(session: Session, limit: int = RECENT_FALLBACK_LIMIT) -> list
     )
 
 
-def entries_between(session: Session, since, until, limit: int = 40, archived: bool = False) -> list[Entry]:
+def entries_between(session: Session, since, until, limit: int = 40, archived: bool = False, changed: bool = False) -> list[Entry]:
     """Non-deleted, non-private entries written from `since` to `until`
     (days, both kept), newest first: what "what did I do last week" is
     about (CHAT_PLAN decision 31, recall by time), every note of the window
     rather than the five a similarity search would rank. Archived notes are
     left out, as in every count, unless the question asks for them
-    (`archived=True`: only those; composer plan, "Decisions made")."""
+    (`archived=True`: only those; composer plan, "Decisions made").
+    `changed=True` also keeps a note written earlier and edited in the window
+    (`edited_at`, never `updated_at`, which an open moves): the diary written
+    in every day is in "what did I write this week" (L-chat-310)."""
     from datetime import datetime, time, timedelta
 
     start = datetime.combine(since, time(0))
     end = datetime.combine(until + timedelta(days=1), time(0))
+    made = (Entry.created_at >= start) & (Entry.created_at < end)
+    in_window = or_(made, (Entry.edited_at >= start) & (Entry.edited_at < end)) if changed else made
     return list(
         session.scalars(
             select(Entry)
             .where(
                 Entry.is_deleted == False,  # noqa: E712
                 Entry.is_private == False,  # noqa: E712
-                Entry.created_at >= start,
-                Entry.created_at < end,
+                in_window,
                 Entry.archived_at.is_not(None) if archived else Entry.archived_at.is_(None),
             )
-            .order_by(Entry.created_at.desc(), Entry.id.desc())
+            .order_by(func.coalesce(Entry.edited_at, Entry.created_at).desc() if changed else Entry.created_at.desc(), Entry.id.desc())
             .limit(limit)
         )
     )
 
 
-def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]:
+def keyword_search(session: Session, query: str, limit: int = 10, related: bool = False) -> list[Entry]:
     """Find entries by words, best match first.
 
     This used to be one `LIKE %query%`, which meant the query had to appear as
@@ -148,7 +156,7 @@ def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]
     partial answer beats an empty page.
 
     This matters most with no AI running: keyword search is then the whole of
-    search, not a fallback.
+    search, not a fallback. `related` (Chat's find) ORs in related words.
     """
     terms = _meaningful_terms(query)
     if not terms:
@@ -165,14 +173,14 @@ def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]
     if any(cjk.has(term) for term in terms):
         return _substring_entries(session, terms, base, limit)
 
-    def matching(require_all: bool, words: list[str] | None = None) -> dict[int, float]:
+    def matching(require_all: bool, words: list[str] | None = None, expr: str | None = None) -> dict[int, float]:
         # `terms` are pre-filtered to \W-stripped words by `_meaningful_terms`,
         # so none of them can contain FTS5 query-syntax characters, safe to
         # join directly rather than needing to quote/escape each one. (A
         # trailing `*` from the prefix stage is FTS5's own prefix operator.)
         #: Each word in every spelling it has ("colour" asks for "color"
         #: too, INBOX 895): the index read both ways without a rebuild.
-        match_expr = (" AND " if require_all else " OR ").join(variants.fts_group(w) for w in (words or terms))
+        match_expr = expr or (" AND " if require_all else " OR ").join(variants.fts_group(w) for w in (words or terms))
         rows = session.execute(
             text(
                 "SELECT rowid, bm25(entries_fts, 1.0, 4.0) AS score "
@@ -205,20 +213,33 @@ def keyword_search(session: Session, query: str, limit: int = 10) -> list[Entry]
             scores = matching(require_all=True, words=corrected)
             if scores:
                 phrase_terms = corrected
-    if not scores:
-        scores = matching(require_all=False)
+    scores = scores or _missed_every_word(terms, matching, related)
     if not scores:
         return []
 
     entries = list(session.scalars(select(Entry).where(*base, Entry.id.in_(scores))))
     phrase = " ".join(phrase_terms)
 
-    def sort_key(entry: Entry) -> tuple[int, float, int]:
+    def sort_key(entry: Entry) -> tuple[int, int, int, float, int]:
         has_phrase = phrase in re.sub(r"\W+", " ", (entry.content or "").lower())
-        return (0 if has_phrase else 1, scores.get(entry.id, 0.0), -entry.id)
+        #: The title that is the words typed, then the ones that start with them, lead (L-general-127).
+        opening = title_rank.opening(entry.content)
+        #: By the subject too, not only the whole question: "what do I know about mossy" ranks the note titled Mossy first (L-chat-318).
+        level = max(title_rank.tier(opening, query), title_rank.tier(opening, phrase), *(title_rank.tier(opening, term) for term in phrase_terms))
+        #: A heading is a title; a first sentence that starts alike is not (the defining note leads, L-chat-318).
+        headed = (entry.content or "").lstrip().startswith("#")
+        return (-level, 0 if headed and level else 1, 0 if has_phrase else 1, scores.get(entry.id, 0.0), -entry.id)
 
     entries.sort(key=sort_key)
     return entries[:limit]
+
+
+def _missed_every_word(terms: list[str], matching, related: bool) -> dict:  # noqa: ANN001
+    """Once no note holds every word: every word or a related one, then any word (a year or number is no subject
+    beside words, L-chat-254: "tax return 2019" is not a note holding only 2019), then any related one (L-chat-464)."""
+    if found := related_match.scores(terms, matching, related):
+        return found
+    return matching(require_all=False, words=[t for t in terms if not t.isdigit()] or terms) or related_match.scores(terms, matching, related, loose=True)
 
 
 def _substring_entries(session: Session, terms: list[str], base: tuple, limit: int) -> list[Entry]:
@@ -259,6 +280,7 @@ CORRECT_MIN_LEN = 4
 # difflib ratio floor for treating a vocabulary word as the query word
 # misspelt: 0.8 is roughly one wrong letter in five, two in ten.
 CORRECT_CUTOFF = 0.8
+_ENDINGS = ("ing", "ed", "es", "s", "ly", "er", "ate", "ion")
 
 
 def is_exact_term(term: str) -> bool:
@@ -280,7 +302,12 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
     text rather than inventing a match."""
     corrected: list[str] = []
     for term in terms:
-        if len(term) < CORRECT_MIN_LEN or is_exact_term(term):
+        #: A word of the language is not a typo (VC8): "casual" in a notebook that says "causal" is not searched as "causal".
+        if len(term) < CORRECT_MIN_LEN or is_exact_term(term) or term in variants.english():
+            corrected.append(term)
+            continue
+        #: A word a title, tag, file reading, category or entity holds is the person's (L-general-181).
+        if term in own_vocabulary.protected(session):
             corrected.append(term)
             continue
         first = term[0]
@@ -302,8 +329,25 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
         # The vocabulary holds porter stems ("lectur"), which no one wrote; the
         # correction offered, and searched, is a word a note really uses.
         real = _word_for_stem(session, close[0], term) if close else None
-        corrected.append(real or term)
+        real = real or (_one_edit_words(term, vocabulary) or [None])[0]
+        corrected.append(own_vocabulary.nearer(session, term, real) or term)
     return corrected
+
+
+def _stemmed_forms(term: str) -> list[str]:
+    """The typed word as the index would hold it: with an ending off ("gardning" is "gardn" and "ing", one edit
+    from the stem "garden"), and the Porter stem's last "y" as "i" or dropped "e" ("holidai", "receiv")."""
+    bare = [term[: -len(end)] for end in _ENDINGS if term.endswith(end) and len(term) - len(end) >= CORRECT_MIN_LEN]
+    return bare + [w[:-1] + "i" for w in (term, *bare) if w.endswith("y")] + [w[:-1] for w in (term, *bare) if w.endswith("e")]
+
+
+def _likeness(typed: str, whole: bool, word: str) -> float:
+    """How alike a typed form and a vocabulary word are. One slip (a letter wrong, missing, extra or two swapped)
+    is a typo however low the ratio says, so it outranks a word that is merely alike ("libary" and "librari",
+    VC8); the ratio ranks among those. Not for a four-letter word: it is one slip from dozens, and an acronym
+    ("PaaS", a mind map's word the index never holds) became "pass"."""
+    ratio = difflib.SequenceMatcher(None, typed, word).ratio()
+    return ratio + 1.0 if whole and len(word) > CORRECT_MIN_LEN and one_edit_apart(typed, word) else ratio
 
 
 def _near_words(term: str, vocabulary: list[str]) -> list[str]:
@@ -313,19 +357,63 @@ def _near_words(term: str, vocabulary: list[str]) -> list[str]:
     ("respir" for "respiraton"), so a stem is also compared with the typed
     word cut to just past the stem's length."""
     best, best_ratio = None, CORRECT_CUTOFF
+    bare = [(form, True) for form in _stemmed_forms(term)]
     for word in vocabulary:
         if abs(len(word) - len(term)) > 2 and not (len(word) >= CORRECT_MIN_LEN and len(word) < len(term)):
             continue
-        for typed in {term, term[: len(word) + 1]}:
-            ratio = difflib.SequenceMatcher(None, typed, word).ratio()
-            if ratio >= best_ratio:
+        for typed, whole in ((term, True), (term[: len(word) + 1], False), *bare):
+            ratio = _likeness(typed, whole, word)
+            if ratio > best_ratio or (ratio >= CORRECT_CUTOFF and best is None):
                 best, best_ratio = word, ratio
     return [best] if best else []
+
+
+def _one_edit_words(term: str, vocabulary: list[str]) -> list[str]:
+    """VC8: a word the shipped English list does not hold, one edit (a swap, a
+    dropped, added or changed letter) from a word the notes use, is a typo of
+    it, however low difflib's ratio is on a short word. A word the list holds
+    is a word ("tame" is not "time"), and is left as typed. The nearest of
+    the candidates, as a word (the vocabulary's porter stems, "librari", are
+    given back as "library"); the search stems it again."""
+    if variants.is_english(term):
+        return []
+    found: list[str] = []
+    for word in vocabulary:
+        forms = (word, word + "e", word[:-1] + "y" if word.endswith("i") else word)
+        found += [form for form in forms if abs(len(form) - len(term)) <= 1 and _one_edit(term, form, swap_only=len(term) < 5)]
+    #: A swap or a changed letter (same length) before a dropped or added one: "tlie" is "tile", not "tie".
+    #: A word the notes hold before a stem made into a word ("tile", not "thie" from the stem "thi").
+    held = set(vocabulary)
+    found.sort(key=lambda form: (len(form) != len(term), form not in held, -difflib.SequenceMatcher(None, term, form).ratio()))
+    return found[:1]
+
+
+def _swapped(a: str, b: str, diff: list[int]) -> bool:
+    """The two differing places are neighbours holding each other's letter."""
+    return len(diff) == 2 and diff[1] == diff[0] + 1 and a[diff[0]] == b[diff[1]] and a[diff[1]] == b[diff[0]]
+
+
+def _one_edit(a: str, b: str, swap_only: bool = False) -> bool:
+    """Optimal string alignment distance of one: a swap of neighbours counts as one edit.
+    `swap_only`: a short word may only be a swap ("paer" is "pear"); a changed letter
+    ("paas" is "saas") is another short word or an acronym."""
+    if a == b:
+        return False
+    if len(a) == len(b):
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        return _swapped(a, b, diff) or (len(diff) == 1 and not swap_only)
+    if swap_only:
+        return False
+    short, long = (a, b) if len(a) < len(b) else (b, a)
+    i = next((k for k in range(len(short)) if short[k] != long[k]), len(short))
+    return short[i:] == long[i + 1 :]
 
 
 def _word_for_stem(session: Session, stem: str, typed: str) -> str | None:
     """A whole word from a note that starts with `stem`, the one
     nearest the typed word; None when no note holds one."""
+    #: Porter writes a last "y" as "i" ("holidai"), which no note spells that way.
+    stem = stem[:-1] if stem.endswith("i") and len(stem) > CORRECT_MIN_LEN else stem
     rows = session.execute(
         text("SELECT content FROM entries WHERE content LIKE :p LIMIT 40"),
         {"p": f"%{stem}%"},
@@ -414,12 +502,17 @@ def _load_later(embeddings: EmbeddingService) -> None:
     the launch warm-up (`embeddings.start_warmup`) is already loading it."""
     from tessellate.ai import embeddings as embedding_service
 
-    if getattr(embeddings, "_warm_loading", False) or embedding_service.warmup_running():
-        return
-    try:
-        embeddings._warm_loading = True
-    except AttributeError:
-        return
+    #: Check and set under one lock: two requests in the same burst both saw
+    #: the flag unset and queued two loads. The flag alone is the guard, not
+    #: a job `dedupe_key`: a key that matched a job just finishing dropped the
+    #: new one while the flag stayed set, and the model never loaded later.
+    with _query_lock:
+        if getattr(embeddings, "_warm_loading", False) or embedding_service.warmup_running():
+            return
+        try:
+            embeddings._warm_loading = True
+        except AttributeError:
+            return
 
     def load() -> None:
         try:
@@ -441,7 +534,7 @@ def _load_later(embeddings: EmbeddingService) -> None:
 
     from tessellate.core import jobs
 
-    jobs.enqueue("warm", load, name="the search model", dedupe_key="search-warm")
+    jobs.enqueue("warm", load, name="the search model")
 
 
 def warm(session: Session, query: str, embeddings: EmbeddingService) -> bool:
@@ -452,7 +545,7 @@ def warm(session: Session, query: str, embeddings: EmbeddingService) -> bool:
     the vector asked for. False when there is nothing to warm.
 
     **A model not yet loaded is loaded now, in the background.** Measured on a
-    fresh install (`scratchpad/ui-sweeps/inv1005-firstrun.js`): an empty
+    fresh install (a first-run sweep (removed, its figures are in HISTORY)): an empty
     notebook skips the launch warm-up (`embeddings.start_warmup`), so the
     first question paid the embedding model's cold load, 15 of the 17 s to
     the first answer. The Ask box asks for this as soon as it is typed in, so
@@ -589,10 +682,9 @@ def _score_from_matrix(session: Session, query_vector, query_norm: float, backen
     import numpy as np
 
     try:
-        # `importlib`, not an `import` statement: `search/engine.py` imports
-        # this module, so naming it here is the cycle
-        # `tests/test_no_import_cycles.py` counts wherever the statement sits.
-        engine = importlib.import_module("tessellate.search.engine")
+        # Through `matrix_hooks`: `search/engine.py` imports this module, so
+        # naming it here would be a cycle.
+        engine = matrix_hooks.engine()
         view = engine.vector_view(session, backend_id)
     except Exception:  # noqa: BLE001  # the scan below answers instead
         logger.warning("the retrieval matrix is unavailable; scanning the table", exc_info=True)
@@ -868,16 +960,7 @@ def graph_expansion(
     seeds = [entry.id for entry in matches[:GRAPH_EXPANSION_SEEDS]]
     hop1, reasons = _linked_neighbours(session, seeds, have)
 
-    hop2: list[int] = []
-    if hop1 and GRAPH_EXPANSION_HOP2_LIMIT:
-        hop2_all, hop2_reasons = _linked_neighbours(
-            session, hop1[:GRAPH_EXPANSION_SEEDS], have | set(hop1)
-        )
-        hop2 = hop2_all[:GRAPH_EXPANSION_HOP2_LIMIT]
-        for note_id in hop2:
-            if note_id in hop2_reasons:
-                reasons[note_id] = hop2_reasons[note_id]
-
+    hop2 = _second_hop(session, hop1, have, reasons)
     neighbours = hop1 + hop2
     if not neighbours:
         return [], {}, {}
@@ -893,12 +976,29 @@ def graph_expansion(
     )
     # Back into the order the walk found them, so the nearest neighbour of the
     # best match comes first rather than whatever the database returned.
+    return _in_walk_order(found, hop1, hop2, reasons, limit)
+
+
+def _second_hop(session: Session, hop1: list[int], have: set[int], reasons: dict[int, str]) -> list[int]:
+    """The notes one link past the first hop, cut to its own limit; their reasons are added to `reasons`."""
+    if not (hop1 and GRAPH_EXPANSION_HOP2_LIMIT):
+        return []
+    hop2_all, hop2_reasons = _linked_neighbours(session, hop1[:GRAPH_EXPANSION_SEEDS], have | set(hop1))
+    hop2 = hop2_all[:GRAPH_EXPANSION_HOP2_LIMIT]
+    for note_id in hop2:
+        if note_id in hop2_reasons:
+            reasons[note_id] = hop2_reasons[note_id]
+    return hop2
+
+
+def _in_walk_order(
+    found: list[Entry], hop1: list[int], hop2: list[int], reasons: dict[int, str], limit: int
+) -> tuple[list[Entry], dict[int, str], dict[int, int]]:
+    """The readable neighbours as `(notes, reasons, hops)`, each hop cut to its limit."""
     by_id = {entry.id: entry for entry in found}
     hop_of = {note_id: 1 for note_id in hop1} | {note_id: 2 for note_id in hop2}
     ordered_hop1 = [by_id[note_id] for note_id in hop1 if note_id in by_id][:limit]
-    ordered_hop2 = [
-        by_id[note_id] for note_id in hop2 if note_id in by_id
-    ][:GRAPH_EXPANSION_HOP2_LIMIT]
+    ordered_hop2 = [by_id[note_id] for note_id in hop2 if note_id in by_id][:GRAPH_EXPANSION_HOP2_LIMIT]
     ordered = ordered_hop1 + ordered_hop2
     return (
         ordered,
@@ -1107,16 +1207,19 @@ def last_search() -> dict:
 
 
 def _rank(
-    semantic: list[tuple[Entry, float]] | None, keyword: list[Entry], limit: int
+    semantic: list[tuple[Entry, float]] | None, keyword: list[Entry], limit: int, typed: str = ""
 ) -> tuple[list[Entry], str]:
     ranked, mode = _rank_inner(semantic, keyword, limit)
+    #: Fusing ranks by position, so a note named exactly what was asked could land below ones that
+    #: only mention it; the title tier is read last, as the box's own ranking reads it (L-general-127).
+    ranked = title_rank.title_first(ranked, typed, lambda entry: title_rank.opening(entry.content)) if typed else ranked
     note_search_mode(mode)
     return ranked, mode
 
 
 def note_search_mode(mode: str) -> None:
     """Record how a search found its notes (the box's engine calls this too)."""
-    _last_search.update(mode=mode, at=datetime.now(timezone.utc).isoformat())
+    _last_search.update(mode=mode, at=clock.utc().isoformat())
 
 
 def _rank_inner(
@@ -1190,6 +1293,7 @@ def _named_category(session: Session, query: str):
     try:
         categories = list(session.scalars(select(Category)))
     except Exception:  # noqa: BLE001
+        logger.debug("_named_category: fell back", exc_info=True)
         return None
     for category in sorted(categories, key=lambda c: -len(c.name or "")):
         name = (category.name or "").strip()
@@ -1222,7 +1326,7 @@ def _category_notes(session: Session, category_id: int, limit: int) -> list[Entr
                 Entry.is_deleted == False,  # noqa: E712
                 Entry.is_private == False,  # noqa: E712
                 Entry.is_board == False,  # noqa: E712
-                Entry.category_id == category_id,
+                memberships.in_category(category_id),
             )
             .order_by(Entry.created_at.desc(), Entry.id.desc())
             .limit(limit)
@@ -1262,11 +1366,12 @@ def _candidates(session: Session, subject: str, embeddings: EmbeddingService, sc
         session, subject, embeddings, limit=FUSION_DEPTH,
         min_similarity=_min_sim, relative_z_margin=_z_margin,
     )
-    keyword = keyword_search(session, subject, limit=FUSION_DEPTH)
+    keyword = keyword_search(session, subject, limit=FUSION_DEPTH, related=True)
     if scope is not None:
+        also = memberships.also_ids(session, scope.id)
         if semantic is not None:
-            semantic = [(entry, score) for entry, score in semantic if entry.category_id == scope.id]
-        keyword = [entry for entry in keyword if entry.category_id == scope.id]
+            semantic = [(entry, score) for entry, score in semantic if entry.category_id == scope.id or entry.id in also]
+        keyword = [entry for entry in keyword if entry.category_id == scope.id or entry.id in also]
     return semantic, keyword
 
 
@@ -1511,7 +1616,15 @@ def clip_query(session: Session, query: str) -> str:
     return long_question.search_text(session, query, SEARCH_QUERY_WORDS, SEARCH_QUERY_CHARS)
 
 
-def _retrieve(
+def _retrieve(*args, **kwargs) -> tuple[list[Entry], str]:
+    """`_search` without the drafts a chat made from its own answers (L-chat-351)."""
+    entries, mode = _search(*args, **kwargs)
+    kept = [e for e in entries if not (e.is_draft and "chat" in tags_from_json(e.tags))]
+    #: Only when the filter emptied the list is it "none": an honest empty `dated` stays `dated`.
+    return kept, (mode if kept or not entries else "none")
+
+
+def _search(
     session: Session,
     query: str,
     embeddings: EmbeddingService,
@@ -1562,7 +1675,7 @@ def _retrieve(
     kw_terms = _meaningful_terms(subject)
     semantic, keyword = _narrow_to_range(semantic, keyword, asked, mentioned)
 
-    entries, mode = _rank(semantic, keyword, limit)
+    entries, mode = _rank(semantic, keyword, limit, subject)
     miss = _when_nothing_ranked(session, entries, asked, mentioned, scope, semantic, any_time, limit, found, subject)
     if miss is not None:
         return miss

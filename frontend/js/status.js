@@ -11,23 +11,18 @@
 //
 // Reported: "reminders when they go off aren't really noticeable and need to be
 // more evident, maybe through a browser or system/app notification?"
+// **Nothing checked.** A reminder's only surface was a small badge on the
+// Reminders tab, painted by `updateReminderBadge`, which only ran when
+// something called `loadReminders()`: unless you reloaded or visited that tab,
+// a reminder came due and the interface said nothing, forever.
 //
-// The reason they were unnoticeable is simpler than it sounds: **nothing
-// checked.** A reminder's only surface was a small badge on the Reminders tab
-// button, painted by `updateReminderBadge`, which only ran when something
-// happened to call `loadReminders()`. So unless you reloaded, or visited that
-// tab, a reminder came due and the interface said nothing at all, forever.
-//
-// Three surfaces now, in increasing order of how much they interrupt:
+// Three surfaces now, in increasing order of interruption:
 //   · the tab badge, as before;
-//   · a count in the document title, which is visible from another tab or a
-//     taskbar without the app being focused;
+//   · a count in the document title, visible from another tab or a taskbar;
 //   · a system notification and a toast, once per reminder.
 //
-// The honest limit, stated because the alternative is implying otherwise:
-// none of this fires while the app is closed. A local-first app with no
-// background service cannot wake itself up, and pretending it can would be
-// worse than the gap.
+// The honest limit: none of this fires while the app is closed. A local-first
+// app with no background service cannot wake itself up.
 
 //: 60s, was 30. A reminder is due to the minute, so once a minute is the
 //: granularity the data has; the second poll a minute bought nothing and was
@@ -56,13 +51,12 @@ function rememberAnnounced(ids) {
 
 // --- the notifications centre (§36E) ----------------------------------------
 //
-// Tessellate already *produces* all of these events, a reminder comes due, a
-// background task finishes, a skill run stalls, and shows each of them in its
-// own way: a system notification, a toast, a status pill, a step timeline.
-// Every one of those is a moment. Miss the moment and the event is gone.
-//
-// This is the place they persist after their moment has passed, which is the
-// whole of what §36E asks for. Three things it is deliberately *not*:
+// Tessellate already *produces* all of these events (a reminder comes due, a
+// background task finishes, a skill run stalls) and shows each in its own
+// way: a system notification, a toast, a status pill, a step timeline. Miss
+// the moment and the event is gone. This is the place they persist after it
+// has passed, which is the whole of what §36E asks for. Three things it is
+// deliberately *not*:
 //
 // - **Not a second source of truth.** A fired reminder is still a row in the
 //   reminders table; this records that it was announced, and the panel folds
@@ -94,36 +88,19 @@ function storedNotifications() {
 // runs every thirty seconds and must not add the same fired reminder twice.
 //: Returns the row's id (null when nothing was recorded), so a toast's live
 //: action can be tied to its row (`keepToastAction`).
-function recordNotification({ kind, title, detail = "", key = "", action = null, runId = "" }) {
+function recordNotification({ kind, title, detail = "", key = "", action = null, runId = "", reminderId = null, reminderDue = null, brief = null }) {
   if (kind !== "reminder" && notificationsMuted()) return null;
   const items = storedNotifications();
   const id = key || `${kind}:${title}:${Date.now()}`;
   if (key && items.some((n) => n.id === id)) return null;
   if (key && dismissedNotificationIds().has(id)) return null;
   //: `runId` ties a "Started:" row to its run, so the ending can replace it.
-  items.push({ id, kind, title, detail, at: Date.now(), action, ...(runId ? { runId } : {}) });
+  items.push({ id, kind, title, detail, at: Date.now(), action, ...(runId ? { runId } : {}), ...(reminderId ? { reminderId, reminderDue } : {}), ...(brief ? { brief } : {}) });
   if (!prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items.slice(-MAX_NOTIFICATIONS)))) {
     return null; // storage refused: the toast still shows, the row is not kept
   }
   renderNotificationBadge();
   return id;
-}
-
-//: **A run's "Started:" row becomes its ending** (INBOX 811 item 4, the
-//: transparency agent's half): "Finished: Warming up the filing model, took
-//: 4 s" or the failure, in the same row and place, under the history's key so
-//: the finished list does not add a second row. Returns whether it settled.
-function settleNotification(id, { key, kind, title, detail = "" }) {
-  const items = storedNotifications();
-  if (items.some((n) => n.id === key)) return true;
-  const row = items.find((n) => n.id === id);
-  if (!row) return false;
-  Object.assign(row, { id: key, kind, title, detail, at: Date.now() });
-  delete row.runId;
-  if (!prefs.set(NOTIFICATIONS_KEY, JSON.stringify(items))) return false;
-  renderNotificationBadge();
-  if (!$("notif-panel")?.classList.contains("hidden")) openNotifications({ keepWatermark: true });
-  return true;
 }
 
 //: "Finished: X, took 4 s", "Failed: X" with the reason, "Stopped: X".
@@ -140,17 +117,12 @@ function notificationsReadAt() {
 }
 
 //: **Read state is a watermark, and "mark this one unread" is not.**
-//:
 //: Asked for directly: "also allow marking notifications as unread as well."
-//: Opening the panel stamps `notificationsReadAt` with the current time, and
-//: everything older than the stamp is read, which is the right model for
-//: "I've seen the list" and cannot express "…except that one, I want to come
-//: back to it." Rewinding the watermark to just before that item would mark
-//: everything after it unread too.
-//:
-//: So a small set of ids sits alongside the watermark and overrides it. It
-//: holds only the exceptions, which is a handful at most, and "mark all read"
-//: empties it: that action means the same thing either way.
+//: Opening the panel stamps `notificationsReadAt` with the current time and
+//: everything older is read, which cannot express "except that one, I want to
+//: come back to it": rewinding the watermark would mark everything after it
+//: unread too. So a small set of ids sits alongside the watermark and
+//: overrides it: only the exceptions, and "mark all read" empties it.
 const NOTIFICATIONS_UNREAD_KEY = "notificationsForcedUnread";
 
 function forcedUnreadIds() {
@@ -298,7 +270,7 @@ $("notif-activity-mode")?.addEventListener("change", async (event) => {
       body: JSON.stringify({ agent_activity_notices: value }),
     });
   } catch (error) {
-    toast(error.message || "Couldn't save that notification setting.", true);
+    toast(error.message || voiceLine("failed", "save that notification setting"), true);
   }
   renderAgentActivityMode();
 });
@@ -321,16 +293,14 @@ const NOTIFICATION_ICONS = {
 //: (INBOX 585, the owner: "all notifiactions that contain links or buttons
 //: need to show and be accessible in the notifications panel"). A toast's
 //: button lived for eight seconds and was gone.
-//:
 //: Two halves, because a closure cannot go into localStorage. The row stores
 //: plain data: the label, and `go`, a target the app can find again by id
 //: after a reload (`runNotificationGo`). This session also keeps the toast's
-//: own closure (`noticeLive`), so the row does exactly what the toast did.
-//: An action with no `go` (an Undo, an offer, a restart) is one-shot: pressed
-//: once, from the toast or the row, it reads "Done"; after a reload it reads
-//: "Expired". An Undo is valid only while it can still be undone: while its
-//: action is on the app's own stack when it has one (Ctrl+Z or the toast may
-//: have taken it already), otherwise for `NOTICE_UNDO_MS`.
+//: own closure (`noticeLive`), so the row does what the toast did. An action
+//: with no `go` (an Undo, an offer, a restart) is one-shot: pressed once it
+//: reads "Done"; after a reload "Expired". An Undo is valid only while it can
+//: still be undone: while its action is on the app's own stack when it has
+//: one, otherwise for `NOTICE_UNDO_MS`.
 const noticeLive = new Map();
 const NOTICE_UNDO_MS = 5 * 60 * 1000;
 
@@ -344,7 +314,7 @@ function keepToastAction(message, label, run, { go = null, record = true, kind =
     run = async function backThenRun() {
       if (await spaceEnterFor({ space })) return inner();
       //: The space may have been deleted since: a situation, not a fault.
-      toast("Couldn't go back to the space it was made in.", "info", { action: ["Try again", backThenRun] });
+      toast(voiceLine("failed", "go back to the space it was made in"), "info", { retry: backThenRun });
     };
   }
   if (!record) return () => run();
@@ -388,7 +358,10 @@ function syncNotifBlocked() {
   for (const line of document.querySelectorAll(".notif-blocked")) line.classList.toggle("hidden", !blocked);
 }
 
-onSurface("settings", syncNotifBlocked);
+//: Both lines are built lazily, so each surface syncs when it is built; the Reminders
+//: one stayed hidden until the next poll before (L914).
+onSurface("settings-general", syncNotifBlocked);
+onSurface("reminders", syncNotifBlocked);
 
 function askNotificationPermission() {
   if ("Notification" in window && Notification.permission === "default") {
@@ -467,7 +440,7 @@ function playReminderChime() {
 //: until dismissed by hand. The web platform has no `timeout` option, so the
 //: only way to auto-close one is to close it.
 //:
-//: Longer than a toast's 5.5s because a system notification is for the case
+//: Longer than a toast's 6 s because a system notification is for the case
 //: where the app is not the window you are looking at.
 const NOTIFICATION_AUTOCLOSE_MS = 12000;
 
@@ -505,6 +478,8 @@ const BASE_TITLE = "Tessellate";
 const pageTitle = { count: 0, view: "" };
 
 function paintTitle() {
+  //: The lock screen shows nothing of the notebook, the title bar included: no count, no open view (L-ui-modernisation-433).
+  if (document.body.classList.contains("notebook-locked")) return void (document.title = BASE_TITLE);
   const base = pageTitle.view ? `${pageTitle.view} · ${BASE_TITLE}` : BASE_TITLE;
   document.title = pageTitle.count > 0 ? `(${pageTitle.count}) ${base}` : base;
 }
@@ -571,23 +546,24 @@ function paintReminderList(all) {
   return due;
 }
 
-//: **Ask small first** (audit 1028 K32). `/reminders/due` answers a stamp over
-//: the open list in about a hundred bytes; the list itself is fetched only when
-//: the stamp moved, so an idle notebook no longer pulls a page of rows a minute.
-//: What time does to a cached list (a reminder coming due) is worked out here
-//: from `due_at`, as it always was. A stamp that cannot be had falls back to
-//: asking for the list.
+//: **Ask small first** (audit 1028 K32). `/reminders/due` answers a stamp over the open list in about a
+//: hundred bytes; the list is fetched only when the stamp moved, so an idle notebook no longer pulls a page
+//: of rows a minute. A reminder coming due in a cached list is worked out here from `due_at`, as it always
+//: was; a stamp that cannot be had falls back to asking for the list.
 const openReminderList = (() => {
   let cache = { stamp: "", all: null };
   return async () => {
     const look = await apiJson("/reminders/due", { silent: true }).catch(() => null);
-    if (look?.stamp && cache.all && look.stamp === cache.stamp) return { all: cache.all, fetched: false };
-    const all = await apiJson("/reminders?include_done=false", { silent: true }).catch(() => null);
+    if (look?.stamp && cache.all && look.stamp === cache.stamp) return { all: cache.all, fetched: false, open: look?.open };
+    const month = Date.now() + 31 * 86400000; // the longest early alert is 43200 minutes; later ones are not announced yet
+    const all = cache.all
+      ? await apiJson("/reminders?include_done=false&due_within_days=31", { silent: true }).catch(() => null)
+      : await openReminders().then((rows) => rows.filter((r) => r.due_at && Date.parse(r.due_at) <= month), () => null); // first look: the open-reminders slice (store.js) the dashboard and bell join, one boot GET (L-world-class-879)
     if (!all) return null;
     //: The stamp was read first, so a change in between leaves the cache looking
     //: older than the list, and the next look fetches again: the safe side.
     cache = { stamp: look?.stamp || "", all };
-    return { all, fetched: true };
+    return { all, fetched: true, open: look?.open };
   };
 })();
 
@@ -610,6 +586,11 @@ async function checkDueReminders() {
   if (!looked) return; // server asleep or locked, say nothing rather than guess
   const all = looked.all;
   const due = paintReminderList(all);
+  //: The list is a month's window; the status bar's open count is the whole notebook's.
+  if (Number.isInteger(looked.open) && reminderCounts.open !== looked.open) {
+    reminderCounts = { ...reminderCounts, open: looked.open };
+    renderStatusBar();
+  }
   //: Painting only: announcing stays with the tab that asked. An unchanged
   //: list was already sent when it was fetched.
   if (looked.fetched) reminderChannel?.postMessage(all);
@@ -630,6 +611,14 @@ async function checkDueReminders() {
   //: The companion holds up a small bell (avatars.js).
   if (typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("bell");
 
+  //: The meeting-prep brief (L-general-11): a due reminder that names a
+  //: person or topic the notebook knows brings its newest notes, looked up
+  //: now, at fire time. Three lookups at most; a private one asks nothing.
+  const briefs = await Promise.all(fresh.map((r, i) => (r.early || r.notice || i >= 3
+    ? null
+    : apiJson(`/reminders/${r.id}/brief`, { silent: true }).then((b) => (b?.notes?.length ? { subjects: b.names, notes: b.notes.map(({ id, title }) => ({ id, title })) } : null)).catch(() => null))));
+  fresh.forEach((r, i) => { if (briefs[i]) r.brief = briefs[i]; });
+
   // Into the centre as well as onto the screen (§36E). A toast and a system
   // notification are both moments; this is the record that outlives them, and
   // it is the difference between "I think something was due" and knowing what.
@@ -640,6 +629,10 @@ async function checkDueReminders() {
       detail: `${reminder.early ? "Coming up" : "Came due"}${reminder.target_title ? `, about ${toastName(reminder.target_title)}` : ""}`,
       key: reminderNoticeKey(reminder),
       action: { tab: "reminders" },
+      //: Done from the bell (an early alert is not due yet, so it has none).
+      reminderId: reminder.early ? null : reminder.id,
+      reminderDue: reminder.due_at,
+      brief: reminder.brief || null,
     });
   }
 
@@ -892,6 +885,13 @@ function toastMerge(box, key, act = null) {
   return true;
 }
 
+//: **An informational toast lives with the surface that raised it** (L-ui-modernisation-341): a new one
+//: replaces the last (consecutive commands gave "+1 more"), and a tab change takes them down ("Voice
+//: notes need an add-on" outlived Trim, Rename and Delete on another screen). Errors and actions stay.
+function infoOff() {
+  for (const t of $("toast-box").children) if (t.info) dismissToast(t);
+}
+
 //: Stamps a card for the stack: when it was born, what merges with it, how
 //: long it lives.
 function toastMark(note, key, { act = null, life = 0, text = "" } = {}) {
@@ -922,6 +922,8 @@ function toastStack(box, change) {
   for (const t of [...box.children]) if (!before.has(t) && top) box.prepend(t);
   toastLayout(box);
   if (box.id === "toast-box") toastYield();
+  if (box.id === "toast-box") toastLift();
+  if (box.id === "toast-box") toastClear();
   const cs = getComputedStyle(box);
   const ms = parseFloat(cs.getPropertyValue("--ui-base")) * 1000;
   if (!ms || toastReduced()) return;
@@ -962,7 +964,7 @@ function toastHold(event, on) {
   if (!note?.toastTimer || note.classList.contains("is-leaving")) return;
   if (!on && note.contains(event.relatedTarget)) return;
   clearTimeout(note.toastTimer);
-  if (!on && !note.matches(":hover, :focus-within")) note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife || 5500);
+  if (!on && !note.matches(":hover, :focus-within")) note.toastTimer = setTimeout(() => dismissToast(note), note.toastLife || TOAST_LIFE_MS);
 }
 for (const [kind, on] of [["pointerover", true], ["pointerout", false], ["focusin", true], ["focusout", false]]) {
   document.addEventListener(kind, (event) => toastHold(event, on));
@@ -1042,12 +1044,47 @@ function toastYield(target = document.activeElement) {
   //: In a dialog a timed toast steps aside too: the pointer resting on it
   //: holds its timer, so the last import's Undo sat on the next preview's
   //: Import for as long as the press was tried (E2E import, 2026-11-01).
+  //: And the guided tour's lit control (L-general-14): focus is on the step
+  //: card's Next, so the control the step points at was not counted, and at
+  //: 1440 a toast sat on Chat's mode switch and gear for their whole steps.
+  const spot = $("tour-spot");
+  const lit = spot && !spot.classList.contains("hidden") ? spot.getBoundingClientRect() : null;
   box.classList.toggle("is-yielding", [...box.children].some((el) => {
     const b = el.getBoundingClientRect();
-    return (!wide && meets(b, focused)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
+    return (!wide && meets(b, focused)) || (lit && meets(b, lit)) || ((area?.role == "dialog" || !el.toastTimer) && work.some((r) => meets(b, r)));
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
+
+//: **A toast never sits over a Settings switch on a phone** (L-general-94, owner 2026-12-01): at 390 the
+//: toast stands on the bottom of the window, where Settings' last switches scroll to, and a tap on its
+//: words dismisses it instead of reaching the switch. Settings' scroller gets bottom padding equal to the
+//: toast's reach from the window's foot, so every row can scroll clear of it (written inline, from
+//: `toastStack`: a new custom property would break the token budget). A toast held at the top (the Chat
+//: tab, wide windows) clears nothing.
+function toastClear() {
+  const box = $("toast-box"), pane = document.querySelector("#settings-modal .modal-content");
+  const r = box?.children.length ? box.getBoundingClientRect() : null;
+  const pad = r && innerWidth < 600 && r.top > innerHeight / 2 ? `calc(var(--space-7) + ${Math.ceil(innerHeight - r.top)}px)` : "";
+  pane?.style.setProperty("padding-bottom", pad);
+  pane?.style.setProperty("scroll-padding-bottom", pad);
+}
+
+//: **A toast never sits over Capture's Save on a phone** (L-ui-modernisation-314): the page rules place the
+//: box by tab (above the tab bar, above the floating +), and none knew the capture foot, so at 390 a
+//: Settings history Undo toast (683 to 796) stood over Save (736 to 772) for its 10 s and took the click.
+//: On a phone the box is lifted until its foot is one step above the commit row (inline `bottom`, taken
+//: off again before each measure); a toast clear of it, or held at the top, keeps its place. Run when a
+//: toast comes or goes, a tab changes, and a Notes section shows.
+function toastLift() {
+  const box = $("toast-box"), foot = document.querySelector("#capture .capture-commit-row");
+  box?.style.removeProperty("bottom");
+  //: A surface's own lift (the graph's, L-graph-34) is placed here, after the reset that undid it.
+  box?._keepClear?.();
+  if (!box?.children.length || !foot?.getClientRects().length || innerWidth >= 600) return;
+  const r = box.getBoundingClientRect(), f = foot.getBoundingClientRect();
+  if (r.top > innerHeight / 2 && r.bottom > f.top && r.top < f.bottom) box.style.setProperty("bottom", `calc(${Math.ceil(innerHeight - f.top)}px + var(--space-2))`);
+}
 
 //: **Where a toast goes** (INBOX 470): inside the open modal dialog while
 //: there is one, because a modal makes everything outside it inert and draws
@@ -1084,13 +1121,16 @@ function toastHost() {
 // It lives here, not in app.js: app.js is at its gzip cap
 // (tests/test_static_compression.py) and this is only called at run time.
 const GENERIC_HTTP_DETAIL = /^(not found|method not allowed|internal error|internal server error|bad request|unprocessable entity|forbidden|bad gateway|service unavailable|gateway timeout)\.?$/i;
+//: Field names the screen words differently (mirrors LABELS in core/validation_copy.py).
+const FIELD_LABELS = { due_at: "due time", remind_at: "reminder time", starts_at: "start time", ends_at: "end time", entry_id: "note id", content: "text", category: "name", q: "search", up_to: "turn to stop at", models: "model list" };
 function plainHttpError(status, detail, fallback = "") {
   if (typeof detail === "string" && detail.trim() && !GENERIC_HTTP_DETAIL.test(detail.trim())) return detail;
   if (typeof detail?.message === "string" && detail.message.trim()) return detail.message;
   if (Array.isArray(detail) && detail.length) {
     const first = detail[0] || {};
-    const loc = Array.isArray(first.loc) ? first.loc.filter((part) => part !== "body" && part !== "query") : [];
-    const field = loc.length ? String(loc.at(-1)).replace(/_/g, " ") : "";
+    const loc = Array.isArray(first.loc) ? first.loc.filter((part) => part !== "body" && part !== "query" && typeof part !== "number") : [];
+    const raw = loc.length ? String(loc.at(-1)) : "";
+    const field = FIELD_LABELS[raw] || raw.replace(/_/g, " ");
     return field ? `Check the ${field} and try again.` : "That was not accepted. Check what you entered and try again.";
   }
   if (fallback) return fallback;
@@ -1133,6 +1173,7 @@ let lastToastKey = "";
 const VOICE = {
   failed: "Couldn't {what}.",
   failed_why: "Couldn't {what}: {why}",
+  done: "{what}.",
 };
 
 //: **A toast names the thing** (CHAT_PLAN section 1 row 3): `“Passport
@@ -1142,11 +1183,11 @@ const VOICE = {
 //: `toLocaleString()` printed seconds on version lists, notes' hovers and run
 //: logs while the Timeline and the reminders printed none, and 12 or 24 hours
 //: follows the locale's own rule everywhere.
-const WHEN_FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 function whenText(value = new Date()) {
   const moment = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(moment.getTime()) ? "" : WHEN_FORMAT.format(moment);
+  return Number.isNaN(moment.getTime()) ? "" : whenText.format.format(moment);
 }
+whenText.format = clockOptions.formatter({ dateStyle: "medium", timeStyle: "short" });
 
 function toastName(text, fallback = "it", limit = 48) {
   const flat = String(text || "").replace(/\s+/g, " ").trim();
@@ -1154,22 +1195,27 @@ function toastName(text, fallback = "it", limit = 48) {
   return `“${flat.length > limit ? `${flat.slice(0, limit - 1).trimEnd()}…` : flat}”`;
 }
 
-function voiceLine(key, slots = {}) {
-  const why = slots.why ? String(slots.why).trim() : "";
-  const shape = VOICE[key === "failed" && why ? "failed_why" : key] || "";
-  return shape.replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : String(slots[name] ?? "")));
+function voiceLine(key, what = "", why = "") {
+  //: `voiceLine("failed", "open that", why)`: the sentence the realiser's table says, "Couldn't open that: why".
+  why = String(why || "").trim();
+  return VOICE[key === "failed" && why ? "failed_why" : key].replace(/\{(\w+)\}/g, (_, name) => (name === "why" ? why : what));
 }
 
-function toast(message, isError = false, { exempt = false, action = null } = {}) {
+//: A plain toast's life (UI_MODERNISATION decision 21: the transient channel,
+//: six seconds). An error keeps 9 s; a kept toast (the server-down banner) none.
+const TOAST_LIFE_MS = 6000;
+
+function toast(message, isError = false, { exempt = false, retry, action = retry && ["Try again", retry] } = {}) {
   //: A read dropped by a space switch (app.js, the request helper) is nothing to report.
   if (isError && String(message).endsWith("Space changed.")) return;
   if (isError === "info" || (isError === true && [...toast.refused].some((m) => String(message).includes(m)))) {
-    isError = false;
+    isError = ""; //: Not false: a notice, replaced by the next and taken down on a tab change.
+    infoOff();
     exempt = true;
   }
   if (!exempt && !isError && notificationsMuted()) return;
   //: C35: a "Settings, Packages" notice gets an Open button.
-  if (!action && /[,→] Packages/.test(message)) return toastAction(message, "Open Packages", () => packagesNoticeOpen(message));
+  if (!action && /[,→] Packages/.test(message)) return toastAction(message, "Open packages", () => packagesNoticeOpen(message));
   const key = `${isError ? "1" : "0"}:${message}`;
   if (key === lastToastKey) return;
   lastToastKey = key;
@@ -1183,6 +1229,9 @@ function toast(message, isError = false, { exempt = false, action = null } = {})
   if (isError && typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("startle", "error");
   const note = document.createElement("div");
   note.className = isError ? "toast error" : "toast";
+  //: A failure is said at once, as the app's other failures are (load-failed.js); the
+  //: nearest live region wins, so it is not said twice by #toast-box (APG record, L440).
+  if (isError) note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.className = "toast-msg";
   text.textContent = message;
@@ -1208,8 +1257,9 @@ function toast(message, isError = false, { exempt = false, action = null } = {})
     });
     note.appendChild(toastActions(act, help));
   }
-  const timer = setTimeout(() => dismissToast(note), isError ? 9000 : 5500);
-  toastMark(note, key, { act: action?.[1] || null, life: isError ? 9000 : 5500, text: String(message) });
+  const timer = setTimeout(() => dismissToast(note), isError ? 9000 : TOAST_LIFE_MS);
+  toastMark(note, key, { act: action?.[1] || null, life: isError ? 9000 : TOAST_LIFE_MS, text: String(message) });
+  note.info = isError === "";
   note.toastTimer = timer;
   note.appendChild(toastCloseButton(note, timer));
   //: A tap on the words dismisses it, the way a phone's own banners go
@@ -1233,7 +1283,7 @@ toast.refused = new Set();
 //: Reported of OCR: *"if i close the lightbox as I am generating ocr, then it
 //: stops and I have to restart it again. also ocr generation is slow and i
 //: dont even know if it is working."* The second half is this function's job.
-//: Every other toast in the app is a 5.5-second notice about something that
+//: Every other toast in the app is a six-second notice about something that
 //: already happened; a job that takes thirty seconds needs the opposite, a
 //: notice that persists *while* it happens and then reports what it found.
 //:
@@ -1254,7 +1304,7 @@ function toastProgress(message) {
       setLabel(text, `ph:spin ${next}`);
     },
     //: `done` swaps the spinner for the outcome and starts the ordinary
-    //: 5.5-second life every other toast has, so a finished job does not
+    //: six-second life every other toast has, so a finished job does not
     //: leave a permanent line on screen.
     //: Its action is the toast recipe's button and is kept in the bell like
     //: any other (INBOX 584: a bare link here read "this file.Show it").
@@ -1264,7 +1314,7 @@ function toastProgress(message) {
       if (actionLabel && onAction) {
         note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
       }
-      note.toastTimer = setTimeout(() => dismissToast(note), 5500);
+      note.toastTimer = setTimeout(() => dismissToast(note), TOAST_LIFE_MS);
       note.appendChild(toastCloseButton(note, note.toastTimer));
     },
   };
@@ -1345,107 +1395,6 @@ function noteDamagedNotebook(check) {
 //: this is the same place Settings and Ctrl+K "Open the bin" lead to.
 const GO_TO_BIN = { label: "Go to bin", run: () => revealFeature("library-bin") };
 
-// --- the server-down banner (WORLD_CLASS_PLAN 22.1 item 6) ------------------
-//
-// Reported gap: "the server can go away. Only the log view says
-// 'reconnecting'... everywhere else a stopped backend shows as buttons that
-// do nothing." `api()` (app.js) already tells a real network failure (the
-// backend is not there to answer) apart from every other kind of error, it
-// used to just log one and rethrow; now it calls `noteServerDown` there and
-// `noteServerUp` on its next success, so this file never polls a fetch of
-// its own except while there is a failure to recover from.
-//
-// This reuses the toast recipe rather than inventing a banner: same node,
-// same `.toast`/`.toast-action` classes and close button, the one thing
-// different is that it never starts the usual timeout, because the message
-// it carries stays true until the retry says otherwise. `noteServerDown`
-// is idempotent (a second failed request while the banner is already up is
-// a no-op, no stacked banners, no restarted backoff), and there is exactly
-// one retry loop, cancelled and restarted from one place
-// (`scheduleServerDownRetry`) so a manual Retry press and the poll it
-// interrupts can never both be running at once.
-let serverUnreachable = false;
-let serverDownNote = null; // the persistent toast's own node, or null
-let serverDownRetryTimer = null;
-const SERVER_DOWN_RETRY_MIN_MS = 3000;
-const SERVER_DOWN_RETRY_MAX_MS = 30000;
-let serverDownRetryDelay = SERVER_DOWN_RETRY_MIN_MS;
-
-function showServerDownBanner() {
-  if (serverDownNote && serverDownNote.isConnected) return; // already up
-  const box = $("toast-box");
-  const note = document.createElement("div");
-  note.className = "toast error server-down-toast";
-  const text = document.createElement("span");
-  text.className = "toast-msg";
-  text.textContent = "Can't reach Tessellate. Retrying…";
-  const button = document.createElement("button");
-  button.className = "small toast-action";
-  button.textContent = "Retry";
-  button.addEventListener("click", () => retryServerNow());
-  note.append(text, toastActions(button), toastCloseButton(note, null));
-  toastStack(box, () => box.appendChild(note));
-  serverDownNote = note;
-}
-
-function noteServerDown() {
-  serverUnreachable = true;
-  showServerDownBanner();
-  scheduleServerDownRetry();
-}
-
-//: Cheap to call on every successful request, not just from the retry poll:
-//: an ordinary request succeeding is the fastest possible sign the server is
-//: back, no reason to make someone wait out the backoff for it.
-function noteServerUp() {
-  if (!serverUnreachable) return;
-  serverUnreachable = false;
-  serverDownRetryDelay = SERVER_DOWN_RETRY_MIN_MS;
-  if (serverDownRetryTimer) {
-    clearTimeout(serverDownRetryTimer);
-    serverDownRetryTimer = null;
-  }
-  if (serverDownNote) {
-    dismissToast(serverDownNote);
-    serverDownNote = null;
-  }
-  flushNoteOutbox(); // notes kept on this device while it was gone
-}
-
-function scheduleServerDownRetry() {
-  if (serverDownRetryTimer) return; // one loop at a time
-  serverDownRetryTimer = setTimeout(async () => {
-    serverDownRetryTimer = null;
-    await pollServerHealth();
-  }, serverDownRetryDelay);
-  serverDownRetryDelay = Math.min(serverDownRetryDelay * 2, SERVER_DOWN_RETRY_MAX_MS);
-}
-
-//: `/health` takes no auth and answers before the lock screen, the same
-//: reason the startup probe uses it: it is the cheapest possible "is
-//: anything listening" question, and does not confuse "the server is up but
-//: this endpoint needs a token" with "there is no server".
-async function pollServerHealth() {
-  try {
-    const response = await fetch("/health", { signal: AbortSignal.timeout(4000) });
-    if (response.ok) {
-      noteServerUp();
-      return;
-    }
-  } catch {
-    // still down; fall through to reschedule
-  }
-  if (serverUnreachable) scheduleServerDownRetry();
-}
-
-function retryServerNow() {
-  if (serverDownRetryTimer) {
-    clearTimeout(serverDownRetryTimer);
-    serverDownRetryTimer = null;
-  }
-  pollServerHealth();
-}
-
 // --- global undo/redo (status bar) ------------------------------------------------
 //
 // The app already had per-action undo scattered across it, a toast's Undo
@@ -1522,28 +1471,6 @@ function insightVerdicts(insight, onDone, send = insightSend) {
     group.appendChild(button);
   }
   return group;
-}
-
-//: One insight sentence with its pair on the same row: the words take the
-//: room, the pair sits at the end and wraps under them on a narrow screen.
-function insightLine(insight, text, onDone, extraClass = "", send = insightSend) {
-  const line = document.createElement("p");
-  line.className = `insight-line ${extraClass}`.trim();
-  const words = document.createElement("span");
-  words.className = "insight-text";
-  words.textContent = text;
-  //: A plan confirmed in place keeps its Done, as after a reload (the
-  //: surfaces replace the row's words on Confirm, which drops the pair).
-  const attach = (about) =>
-    line.append(
-      insightVerdicts(about, (verdict, result) => {
-        onDone?.(line, verdict, result);
-        if (verdict === "confirmed" && about.rule === "drift") attach({ ...about, confirmed: true });
-      }, send)
-    );
-  line.append(words);
-  attach(insight);
-  return line;
 }
 
 //: **Rule 1.8's one shape** (WORLD_CLASS 1.8) for an act that reached the
@@ -1691,7 +1618,7 @@ async function performUndoNow() {
     // Nothing changed: put it back rather than silently dropping it off
     // the stack, so a transient network error doesn't cost the undo itself.
     undoStack.push(action);
-    toast(error.message || `Couldn't undo “${action.label}”.`, true);
+    toast(error.message || voiceLine("failed", `undo “${action.label}”`), true);
   }
   renderUndoBar();
 }
@@ -1712,7 +1639,7 @@ async function performRedoNow() {
     toast(`Redone: ${action.label}`);
   } catch (error) {
     redoStack.push(action);
-    toast(error.message || "Couldn't redo that.", true);
+    toast(error.message || voiceLine("failed", "redo that"), true);
   }
   renderUndoBar();
 }
@@ -1753,7 +1680,8 @@ function paintUndoDoor(button, verb, surface, stack) {
   if (surface) {
     const can = redo ? surface.canRedo?.() : surface.canUndo?.();
     const where = surface.where === "board" ? "on this board" : "in this document";
-    button.disabled = !can;
+    //: Written only on a change (L342): a same-value write still re-checks the bar's `:has()` rules.
+    if (button.disabled === !!can) button.disabled = !can;
     paintStatusItem(button.id, {
       icon,
       title: can ? `${Verb} the last change ${where}` : `Nothing to ${verb} ${where}`,
@@ -1762,7 +1690,7 @@ function paintUndoDoor(button, verb, surface, stack) {
     return;
   }
   const top = stack[stack.length - 1];
-  button.disabled = !top;
+  if (button.disabled === !!top) button.disabled = !top;
   paintStatusItem(button.id, {
     icon,
     title: top ? `${Verb}: ${top.label}` : `Nothing to ${verb}`,
@@ -1794,76 +1722,6 @@ document.addEventListener("mousedown", (event) => {
   }
 });
 
-// --- quick access: recent questions + most-used entries (Phase 5) -------------------
-
-async function loadRecentQuestions() {
-  const box = document.getElementById("recent-questions");
-  if (!box) return;
-  //: Shared with the dashboard's Recent questions widget (`cacheMs`), which
-  //: asks for the same list in the same second at boot. Any write clears it.
-  const questions = await apiJson("/chat/recent", { cacheMs: 30000 }).catch(() => []);
-  box.replaceChildren();
-  box.classList.toggle("hidden", questions.length === 0);
-  if (questions.length === 0) return;
-  const label = document.createElement("span");
-  label.className = "muted";
-  label.textContent = "Ask again:";
-  box.appendChild(label);
-  for (const question of questions) {
-    //: The clock is what says "you asked this before" (INBOX 394 a): the chip
-    //: is drawn like the suggestions beside it, so the icon carries the
-    //: difference the fill used to.
-    const short = question.length > 48 ? question.slice(0, 47) + "…" : question;
-    const again = chip(`ph:clock-counter-clockwise ${short}`, "", () => {
-      $("question").value = question;
-      askQuestion();
-    });
-    again.title = question;
-    box.appendChild(again);
-  }
-  ensureModule("askHistory").then(() => askAgainMenu(box, questions));
-}
-
-async function loadMostUsed() {
-  const box = document.getElementById("most-used-box");
-  const list = document.getElementById("most-used");
-  if (!box || !list) return;
-  const entries = await apiJson("/entries/most-accessed", { cacheMs: 30000 }).catch(() => []);
-  list.replaceChildren();
-  box.classList.toggle("hidden", entries.length === 0);
-  for (const entry of entries) {
-    const li = document.createElement("li");
-    li.title = entry.content;
-    const text = document.createElement("span");
-    // Reported directly: a clip landing mid-token (`` `code` `` cut before
-    // its closing backtick) left a stray `` ` `` sitting in the rendered
-    // text: `safeMdSlice` drops the dangling marker instead of the plain
-    // `slice(0, 25)` this used to do.
-    //
-    // Block syntax stripped first. renderInlineMarkdown is inline-only, so a
-    // note beginning "# Groceries" rendered the literal "# Groceries", the
-    // same gap the dashboard's mini-lists had, here too since this list uses
-    // the same two-function combination.
-    //: A picture's markdown is not words: cut at 25 characters it showed as a
-    //: raw `![Sketch...` (dog3-1026 row 15).
-    const flat = stripFrontmatter(entry.content)
-      .replace(/!\[[^\]\n]*\]\([^)\n]*\)/g, "")
-      .replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+\.\s+)/gm, "")
-      .trim() || "Picture";
-    const { text: sliced, truncated } = safeMdSlice(flat, 25);
-    renderInlineMarkdown(text, sliced, [], true);
-    if (truncated) text.appendChild(document.createTextNode("…"));
-    const count = document.createElement("span");
-    count.className = "count";
-    count.textContent = `×${entry.access_count}`;
-    //: What the number counts (blind test 2026-10-31: "x4, of what?").
-    count.title = `Opened or asked about ${entry.access_count} ${entry.access_count === 1 ? "time" : "times"}`;
-    li.append(text, count);
-    li.addEventListener("click", () => flashEntry(entry.id));
-    list.appendChild(li);
-  }
-}
-
 // --- model manager (Phase 3.5) ---------------------------------------------------
 
 let modelStatus = null; // latest /models/status payload
@@ -1872,16 +1730,8 @@ let modelStatus = null; // latest /models/status payload
 //: rather than guarding a function that may not exist yet.
 const settingsReadouts = {};
 
-//: **The start-up choice, said once with Change** (the owner, 2026-10-07: on
-//: a fresh install with five models it ran a llama3.2 it did not have). Once
-//: per chosen model in this browser; Settings, Models keeps the why.
-function sayChatModelChosen(status) {
-  const why = status?.chat_model_chosen_why;
-  if (!why) return;
-  const key = `chatModelChosen:${status.chat_model}`;
-  if (prefs.get(key)) return;
-  if (!prefs.set(key, "1")) return;
-  toastAction(`${aiNameNow()} now runs ${status.chat_model}: ${why}.`, "Change", () => openSettingsModal("models", "chat-model-select"));
+function sayChatModelChosen(s) { // the start-up choice, said once with Change (model-chosen.js, lazy; L671)
+  if (s?.chat_model_chosen_why) ensureModule("modelChosen").then(() => settingsReadouts.chosen(s));
 }
 // Has the status endpoint ever answered? "We haven't asked yet" and "we asked
 // and got nothing" are both `modelStatus === null`, but they mean opposite
@@ -1939,11 +1789,10 @@ function settingsOpen() {
 // change, so no control has to remember: every `/preferences` answer passes the
 // wrapper below (the last one kept as text, so a PUT can be diffed against it),
 // and ai-tools.js reports a look key. All the rest (the diff, the list, the
-// Undo) is the lazy settings-data.js, loaded only when a change is made while
-// Settings is open: the boot scripts are at their gzip cap, and `apiJson` is
+// Undo) is the lazy settings-data.js, loaded on the first change: the boot scripts are at their gzip cap, and `apiJson` is
 // wrapped here rather than edited at its twenty callers.
 let settingsPrefsLast = null;
-//: `settingsHistoryBusy` is set while an Undo or Redo writes, so its own write is
+//: A write with `noHistory` keeps its own Undo or is a setup step. `settingsHistoryBusy` is set while an Undo or Redo writes, so its own write is
 //: not noted again.
 let settingsHistoryBusy = false;
 {
@@ -1953,7 +1802,7 @@ let settingsHistoryBusy = false;
     if (path === "/preferences") {
       const was = settingsPrefsLast;
       settingsPrefsLast = JSON.stringify(data);
-      if (was && options.method === "PUT" && !settingsHistoryBusy && settingsOpen()) {
+      if (was && options.method === "PUT" && !settingsHistoryBusy && !options.noHistory) {
         ensureModule("settingsData").then(() => settingsPrefsSeen(JSON.parse(was), data));
       }
     }
@@ -1989,867 +1838,6 @@ function jobsRunning() {
 let backgroundTasksAskedAt = 0;
 const TASKS_IDLE_MS = 60_000;
 
-async function refreshModelStatus() {
-  // Locked: no token, so every request is a guaranteed 401, noise in both
-  // logs and a wake-up of the Python process for nothing. Re-arm cheaply and
-  // let the unlock path call this itself (it does, after login).
-  if (!authToken()) {
-    clearTimeout(statusTimer);
-    statusTimer = setTimeout(refreshModelStatus, 10000);
-    return;
-  }
-  try {
-    // silent: a poll must never trigger the lock screen (Wave O fix).
-    // Fast-fail timeout: if the LLM hangs, the UI reflects offline in 8s.
-    // Backend's own worst case is 2.5s (INSTALLED_REFRESH_BUDGET: the runner
-    // call has its own thread and a poll serves the last answer past that),
-    // so 8s leaves real headroom instead of racing it at the wire.
-    const next = await apiJson("/models/status", {
-      silent: true,
-      cacheMs: 600,
-      //: A timeout of a silent request (this poll is the only one that sets
-      //: its own `AbortSignal.timeout`) is the "slow" state below, asked
-      //: again on the next tick, so `api()` does not log it.
-      signal: AbortSignal.timeout(8000)
-    });
-    //: **Nothing has answered yet is not an answer** (INBOX 1426 L1): the
-    //: server's first seconds after a start, with the runner still busy. Keep
-    //: what the page had, show "Checking", and ask again soon.
-    if (next?.ollama_checking) {
-      modelStatusProblem = "checking";
-    } else {
-      modelStatus = next;
-      statusEverAnswered = true;
-      modelStatusProblem = null;
-    }
-  } catch (err) {
-    //: **A slow answer keeps the last good status** (OPEN ledger 1520): the
-    //: Agent panel and the pill used to grey on every timeout and flicker
-    //: back on the next poll. Only "slow" is flagged (`modelStatusProblem`),
-    //: and Settings still says so. A fault or an unreachable server drops the
-    //: status as before, so the pill shows the worst case.
-    if (err?.name === "TimeoutError" || err?.name === "AbortError") modelStatusProblem = "slow";
-    else {
-      modelStatus = null; // locked or unreachable: pill shows the worst case
-      const up = await fetch("/health", { signal: AbortSignal.timeout(3000) }).then((r) => r.ok).catch(() => false);
-      modelStatusProblem = up ? "error" : "down";
-    }
-  }
-  //: **The feature rows ride every poll, not only Settings.** They used to be
-  //: read only when Settings rendered, so until Settings had been opened once
-  //: the ⋯ sheet said "Models aren't available yet" and a picker in a
-  //: surface had nothing to show. The poll already carries them.
-  if (modelStatus && Array.isArray(modelStatus.feature_models)) {
-    featureModelRows = modelStatus.feature_models;
-    featureModelNames = (modelStatus.installed_models || []).map((m) => m.name);
-  }
-  syncFeatureModelSelects();
-  renderAiPill();
-  syncModelGatedControls();
-  sayChatModelChosen(modelStatus);
-  // The status bar's job slot rides this loop rather than starting one of its
-  // own, so it inherits the whole cadence: one second while something is
-  // running, thirty when idle, two minutes behind a hidden tab. Idle, `/tasks`
-  // is asked every other tick: a job that starts from this page kicks the poll
-  // itself (`kickBackgroundTaskPoll`), so an idle minute only has to notice a
-  // job started somewhere else, and once a minute is soon enough for that.
-  const idle = !jobsRunning() && !settingsOpen();
-  if (!idle || Date.now() - backgroundTasksAskedAt >= TASKS_IDLE_MS) {
-    backgroundTasksAskedAt = Date.now();
-    await refreshBackgroundTasks();
-  }
-  if (settingsOpen()) renderSettings();
-
-  clearTimeout(statusTimer);
-    // Off while the tab is hidden; 30s when idle (the status changes in
-    // minutes, and every tick wakes the model runner). **Doubling while the
-    // answer is byte-identical** (INBOX 266 item 7, gate: at most 2 requests an
-    // idle minute); any change, a return to the tab, Settings or a job drops it
-    // back to 30s. Cost: Ollama starting is seen in up to two minutes on an idle
-    // laptop.
-  const fingerprint = JSON.stringify(modelStatus);
-  if (fingerprint !== statusFingerprint) {
-    statusFingerprint = fingerprint;
-    statusIdleDelay = STATUS_IDLE_MS;
-  } else if (!jobsRunning() && !settingsOpen() && !document.hidden) {
-    statusIdleDelay = Math.min(statusIdleDelay * 2, STATUS_IDLE_CEILING_MS);
-  }
-  const delay = modelStatusProblem === "checking"
-    ? 1500
-    : jobsRunning()
-    ? 1000
-    : document.hidden
-      ? 120000
-      : settingsOpen()
-        ? 3000
-        : statusIdleDelay;
-  statusTimer = setTimeout(refreshModelStatus, delay);
-}
-
-// Refresh immediately when the user returns to the tab, so a status that went
-// stale while hidden snaps up to date instead of waiting out the long delay.
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    resetStatusCadence();
-    refreshModelStatus();
-  }
-});
-
-// Controls that only work with a chat model running are disabled with the
-// reason, before the effort, not failed after it. **The list lives in the
-// markup** (INBOX 203): `data-needs-model="<why>"` on the control, so a
-// control added later cannot be forgotten here; `tests/test_frontend_ids.py`
-// holds the inventory. Never marked: Save, Ask, search, tags, categories, the
-// graph, reminders, documents, the meeting Save and "Map from notes"
-// (`WORKS_WITHOUT_A_MODEL`): they work without a model and must not look
-// diminished by its absence.
-
-//: **The one sentence a disabled AI control says** (CHAT_PLAN.md decision 11:
-//: "every AI control is visible, disabled, with a tooltip 'Connect a model in
-//: Settings' and a one-click link"). It named Ollama before,
-//: which is one of the three providers this app supports and tells somebody
-//: running llama.cpp or an OpenAI-compatible server to start the wrong thing. Settings is where all three are set up, so Settings is what a
-//: control points at.
-const AI_OFFLINE_HINT = "Connect a model in Settings";
-
-//: Unknown status (locked, still loading) is available: better to let a click
-//: fail than to grey out a working button on a slow start.
-//:
-//: **Off means no model can answer, not only no server** (ledger 1521;
-//: INBOX 778: a reachable server with no chat model installed answers
-//: nothing). `model_ready` is the server's own verdict; the Needle engine
-//: (`tools_engine`) answers without one, so it keeps the gate open.
-function aiIsOff() {
-  if (!modelStatus) return false;
-  if (modelStatus.ollama_running === false) return true;
-  return modelStatus.model_ready === false && !modelStatus.tools_engine;
-}
-
-//: **Why this restores rather than enables.** The status poll runs this every
-//: tick, one second while a job is going, and some of the gated controls have a
-//: busy state of their own: Save notes is disabled until the extract has notes
-//: to save and again while it saves, the guide's Ask is disabled for the length
-//: of a question. A plain `disabled = off` would hand all of those back mid-run
-//: on the next tick. So the gate records that it was the one that closed a
-//: control and reopens only what it closed.
-//: **A gated control that answers when pressed** (DOCUMENTS 24 row 3, the
-//: CHAT_PLAN gating pattern). One marked `data-model-offer` is not disabled
-//: with no model: it is `aria-disabled`, still a Tab stop, and a press opens a
-//: popover saying why, what still works here (the attribute's own line) and
-//: one way on, Set up a model. A disabled button explains nothing to someone
-//: who presses it: the no-model sweep counted the documents' two as dead.
-function closeModelGate(control) {
-  if (control.dataset.modelOffer !== undefined) {
-    control.setAttribute("aria-disabled", "true");
-    return;
-  }
-  if (control.disabled) return;
-  control.dataset.modelGated = "1";
-  control.disabled = true;
-}
-
-function openModelGate(control) {
-  if (control.dataset.modelOffer !== undefined) control.removeAttribute("aria-disabled");
-  if (!control.dataset.modelGated) return;
-  control.disabled = false;
-  delete control.dataset.modelGated;
-}
-
-//: Capture, so the control's own handler (which would start the AI act)
-//: never sees a press made while the gate is shut.
-document.addEventListener(
-  "click",
-  (event) => {
-    const control = event.target.closest?.('[data-model-offer][aria-disabled="true"]');
-    if (!control) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    openModelOffer(control);
-  },
-  true
-);
-
-//: The body's own controls are gated when it is built (settings-body.js), not before.
-onSurface("settings", () => syncModelGatedControls());
-onSurface("chat", () => { syncModelGatedControls(); renderChatActiveModelBadge(); syncFeatureModelSelects(); wireFeatureModelSelects(); });
-onSurface("notes", syncModelGatedControls);
-onSurface("palette", () => { syncModelGatedControls(); syncAgentPaletteAvailability(); });
-function syncModelGatedControls(status = modelStatus) {
-  const off = status ? status.ollama_running === false : false;
-  for (const control of document.querySelectorAll("[data-needs-model]")) {
-    const reason = control.dataset.needsModel;
-    if (off) {
-      closeModelGate(control);
-      //: `=== undefined`, not a truthiness test, and the saved copy is dropped
-      //: once it has been put back. A control whose own title is empty saves
-      //: "" here, and `!""` is true, so on the next tick of the poll (one
-      //: second while a job runs) the gated sentence was saved over the empty
-      //: original and then restored as if it were the original: nine of the
-      //: fifteen kept "Connect a model in Settings" as their tooltip after the
-      //: model came back. Measured: 9 of 15 wrong, now 0.
-      if (control.dataset.enabledTitle === undefined) {
-        control.dataset.enabledTitle = control.title || "";
-      }
-      control.title = `${reason}. ${AI_OFFLINE_HINT}.`;
-    } else {
-      openModelGate(control);
-      if (control.dataset.enabledTitle !== undefined) {
-        control.title = control.dataset.enabledTitle;
-        delete control.dataset.enabledTitle;
-      }
-    }
-    control.classList.toggle("ai-unavailable", off);
-  }
-  //: With no model server answering, the per-feature models and the sampling
-  //: settings have nothing to act on (owner, 2026-10-12): hidden, unless a
-  //: feature already has an override of its own, which must stay visible so it
-  //: can be cleared (WORLD_CLASS_PLAN 20).
-  const holdsOverride = Number(status?.feature_models_overridden || 0) > 0;
-  document.getElementById("feature-models-config")?.classList.toggle("hidden", off && !holdsOverride);
-  const sampling = document.getElementById("sampling-box");
-  (sampling?.parentElement?.classList.contains("fold-help-wrap") ? sampling.parentElement : sampling)?.classList.toggle("hidden", off);
-  //: The badge is a span, not a button, so `disabled` does nothing to it
-  //: (see its own comment in `renderTimelineEntry`). Explicitly hidden here so
-  //: a badge drawn while the model was online doesn't sit on screen as a
-  //: broken promise once it drops.
-  for (const badge of document.querySelectorAll(".untagged-ai")) {
-    badge.style.display = off ? "none" : "";
-  }
-  //: The link half of decision 11. A tooltip on a disabled control is read by
-  //: somebody who already suspects the answer; a person who does not know why
-  //: half the app went quiet needs a sentence they can act on, in the place
-  //: they are looking. Two surfaces, because those are the two that are
-  //: nothing but AI: Ask keeps working (it falls back to the search results
-  //: beside it) and says so, the popup agent cannot and says that.
-  renderAiOfflineNotice(
-    document.getElementById("ask-offline"),
-    "No model connected. Ask shows the matching records below.",
-    { dismissible: true, detail: "Ask answers from your notes alone until one is connected." }
-  );
-  ensureModule("askCompose");
-  //: The agent with no model runs acts and readings (AGENT_SKILLS_REFORM
-  //: "Deepened 2026-10-10" row 1, `ai/starter_acts.py`), so the line says
-  //: what a model adds rather than that nothing runs.
-  renderAiOfflineNotice(
-    document.getElementById("command-palette-offline"),
-    "No model connected. The agent runs acts and reads your notes.",
-    { dismissible: true, detail: "Reminders, notes, tags, links and the day's changes work now. Open questions and drafting need a model." }
-  );
-  //: The Chat tab (INBOX 266 part 1, then 725): with no model a message is
-  //: answered from the notes by the composer, so the box stays open and the
-  //: line says what a model would add rather than that nothing answers.
-  renderAiOfflineNotice(
-    document.getElementById("chat-offline"),
-    "No model connected. Chat answers from your notes. Plan and Agent need a model.",
-    { dismissible: true, detail: "Chat quotes your notes until one is connected. A model adds AI answers, Plan and Agent mode." }
-  );
-  //: And the writing desk, which is the third surface that is nothing but
-  //: Atlas: with no model it cannot draft at all, and before this the only
-  //: thing that said so was a title on a button that could not be pressed.
-  renderAiOfflineNotice(
-    document.getElementById("draft-offline"),
-    "No model connected. Carry on and Translate are off; the rest writes by rule."
-  );
-  //: UX-12: any other AI-only widget names its own line.
-  for (const line of document.querySelectorAll("[data-offline-line]")) renderAiOfflineNotice(line, line.dataset.offlineLine);
-  //: A field that still works with no model says what it does then.
-  for (const field of document.querySelectorAll("[data-offline-placeholder]")) {
-    if (field.dataset.onlinePlaceholder === undefined) field.dataset.onlinePlaceholder = field.placeholder;
-    field.placeholder = off ? field.dataset.offlinePlaceholder : field.dataset.onlinePlaceholder;
-  }
-  //: Surfaces built in script (the inline AI bar) follow the change live.
-  if (syncModelGatedControls.off !== off) {
-    syncModelGatedControls.off = off;
-    document.dispatchEvent(new CustomEvent("mm-model-gate", { detail: { off } }));
-  }
-  syncAgentPaletteAvailability();
-  renderChatModeSeg();
-}
-
-//: **A control built after the last poll is gated when it arrives** (the
-//: owner, 2026-10-10: "I can still activate skills ... when I have no model
-//: running"). The poll applies `data-needs-model` every tick, but idle that is
-//: thirty seconds, and the chat dock's Skills button is built by skills.js when
-//: the dock first draws: it stayed pressable for up to half a minute after
-//: boot (measured: enabled 2.5 s in, with the attribute set). Watching for added
-//: nodes covers every lazily built control, including ones not written yet,
-//: rather than asking each builder to remember a call. The records of one
-//: task arrive together, so one gate pass however many nodes land.
-new MutationObserver((records) => {
-  if (modelStatus && records.some((r) => [...r.addedNodes].some((n) => n.querySelector?.("[data-needs-model]") || n.matches?.("[data-needs-model]")))) syncModelGatedControls();
-}).observe(document.body, { childList: true, subtree: true });
-
-//: **A banner can be closed for the session** (INBOX 732: "a way to
-//: temporarily hide these no ai popups, they can appear again when the user
-//: starts a new app session"). Kept in `sessionStorage`, which a new app
-//: session starts empty, with a plain Set beside it for a profile that
-//: refuses storage. Never `localStorage`: that would be for good.
-const AI_OFFLINE_DISMISSED_KEY = "aiOfflineDismissed";
-const aiOfflineDismissedNow = new Set();
-
-//: The person's own switch (Settings, Models): the banners never show.
-function aiOfflineNoticeHidden() {
-  return prefs.get("hideOfflineNotice", null) === "on"; // prefs.get never throws
-}
-
-function aiOfflineDismissed(id) {
-  try {
-    return aiOfflineDismissedNow.has(id) || JSON.parse(sessionStorage.getItem(AI_OFFLINE_DISMISSED_KEY) || "[]").includes(id);
-  } catch {
-    return false;
-  }
-}
-
-function dismissAiOffline(id) {
-  aiOfflineDismissedNow.add(id);
-  try {
-    sessionStorage.setItem(AI_OFFLINE_DISMISSED_KEY, JSON.stringify([...aiOfflineDismissedNow]));
-  } catch { /* memory alone still lasts until the window closes */ }
-}
-
-//: One row (DESIGN.md, "A notice"): an icon, one short sentence, the button
-//: that fixes it, then the close when it has one. The container carries
-//: `.notice`; what a surface says beyond the sentence goes in `detail`, which
-//: becomes the button's title (INBOX 767: the long sentence was the ugly part).
-//: Rebuilt
-//: rather than toggled because the status poll calls this every tick and a
-//: stale sentence is worse than none. `dismissible` adds the close (DESIGN.md,
-//: "A notice that can be closed"): a dismissed one stays hidden for the session.
-function renderAiOfflineNotice(container, what, { dismissible = false, detail = "" } = {}) {
-  if (!container) return;
-  const show = aiIsOff() && !aiOfflineNoticeHidden() && !(dismissible && aiOfflineDismissed(container.id));
-  //: Left alone when nothing changed: the poll must not close the caret's open menu.
-  if (show && container._k === what + detail) return;
-  container._k = show ? what + detail : "";
-  container.replaceChildren();
-  container.classList.toggle("hidden", !show);
-  if (!show) return;
-  //: The icon is the container's first child, which is where `.notice > .ph`
-  //: styles it; `setLabel` on the container builds exactly that.
-  setLabel(container, "ph:plugs");
-  const text = document.createElement("span");
-  text.className = "ai-offline-text";
-  text.textContent = what;
-  const link = document.createElement("button");
-  link.type = "button";
-  link.className = "ghost small";
-  link.textContent = AI_OFFLINE_HINT;
-  link.title = `Open Settings at Models, where a local or remote model is connected.${detail ? ` ${detail}` : ""}`;
-  link.addEventListener("click", () => openSettingsModal("models"));
-  //: **Connect a model is a split button** (INBOX 904 B05): offline-split.js wraps
-  //: it and adds the caret that hides these notices.
-  lazyScript("/js/offline-split.js").then((ok) => ok && aiOfflineSplit(link));
-  container.append(text, link);
-  if (!dismissible) return;
-  const close = document.createElement("button");
-  close.type = "button";
-  close.className = "ghost small icon-only";
-  close.dataset.dismiss = "notice";
-  setLabel(close, "ph:x");
-  close.title = "Hide this until you reopen the app";
-  close.setAttribute("aria-label", "Hide this notice until you reopen the app");
-  close.addEventListener("click", () => {
-    dismissAiOffline(container.id);
-    container.replaceChildren();
-    container.classList.add("hidden");
-  });
-  container.append(close);
-}
-
-//: The popup agent no longer closes with no model (row 1 above): every
-//: starter and any act the reading knows runs without one, so its field and
-//: starters stay open and only say, on hover, what is answered how.
-function syncAgentPaletteAvailability() {
-  const input = document.getElementById("command-palette-input");
-  if (input) input.title = aiIsOff() ? "No model: acts and readings from your notes" : "";
-}
-
-// What the AI is doing, as one decision.
-//
-// Three levels, and the boundary between them is deliberate. This app is built
-// to degrade gracefully, so "no AI at all" is a supported way to run it, not a
-// fault: it is amber, not red. Red is reserved for something that is actually
-// broken: a model that failed to load, or a server we can't reach. Colouring a
-// normal offline setup red would train the user to ignore the indicator.
-//
-//   idle  … grey    haven't heard back yet, says nothing either way
-//   ok    ✓ green   everything the AI can do is available
-//   off   AI sparkle, slashed, grey: no model connected, the offline way to run
-//   warn  ! amber   loading or rebuilding, app works
-//   error ✕ red     something is broken and won't fix itself
-function aiStatusState() {
-  if (!modelStatus) {
-    // The first poll of every page load lands here for a moment. Reporting
-    // that as a fault would flash red on every startup and teach the user
-    // that red means nothing, so an unanswered *first* request is its own
-    // quiet state, and only a request that has failed after we have already
-    // had an answer counts as the server going away.
-    if (!statusEverAnswered) {
-      return {
-        level: "idle",
-        title: "Checking…",
-        detail: "Asking the app what Atlas is doing. This takes a moment.",
-      };
-    }
-    return {
-      level: "error",
-      title: "Can't reach Tessellate",
-      detail:
-        "The app can't read its own status, which usually means the server " +
-        "stopped. Your notes are safe on disk.",
-    };
-  }
-  const chatReady = modelStatus.ollama_running;
-  const searchReady = modelStatus.embedding_ready;
-
-  if (modelStatus.reindex && modelStatus.reindex.status === "running") {
-    return {
-      level: "warn",
-      title: "Rebuilding the search index",
-      detail:
-        "Searching by word works while this runs. Searching by meaning comes " +
-        "back when it finishes.",
-    };
-  }
-  if (!searchReady && modelStatus.embedding_warming) {
-    return {
-      level: "warn",
-      title: "Search AI is warming up",
-      detail:
-        "Searching by word works now. Searching by meaning becomes available " +
-        "once the model has loaded.",
-    };
-  }
-  if (!searchReady && modelStatus.embedding_error) {
-    // "Broken" and "still loading" looked identical before: the old pill said
-    // "warming up…" forever when the model had actually failed. Never
-    // allowed to download (yet) is a choice, not a fault (audit 1030 Y2).
-    const off = modelStatus.semantic_off;
-    return {
-      level: off ? "off" : "error",
-      title: off ? "Search by meaning off" : "Search AI didn't load",
-      detail:
-        `${modelStatus.embedding_error}\n\nSearching by word still works, and ` +
-        "notes, tags, reminders and the graph are unaffected." + (off ? "" : " Settings, Logs has the details."),
-    };
-  }
-  if (chatReady && searchReady) {
-    return {
-      level: "ok",
-      title: "AI ready",
-      detail: "Chat, auto-filing and search by meaning are all available.",
-    };
-  }
-  // Everything below leads with what still WORKS. Announcing a fault and
-  // pointing at a log reads as "the app is broken" when in fact only the
-  // optional half is missing.
-  //: **"off", not "warn"** (INBOX 472, the first-run walk): this is the
-  //: supported way to run, and an amber "!" (a 44px amber circle in the
-  //: phone's top bar) was the loudest thing on a new person's first screen.
-  //: Neutral, with the ring Settings, Models draws beside "isn't running".
-  if (!chatReady && searchReady) {
-    return {
-      level: "off",
-      title: "Notebook ready · chat AI off",
-      detail:
-        "Notes, search, tags, reminders and the graph all work. Connect a " +
-        "model in Settings, Models to add chat and auto-filing.",
-    };
-  }
-  if (chatReady && !searchReady) {
-    return {
-      level: "warn",
-      title: "Word search on · AI search warming",
-      detail:
-        "Searching by word works now; searching by meaning becomes available " +
-        "once the embedding model has loaded.",
-    };
-  }
-  return {
-    level: "off",
-    title: "Notebook ready · AI off",
-    detail:
-      "Writing, searching, tagging, reminders, documents and the graph all " +
-      "work without any AI. Connect a model in Settings, Models to add chat, " +
-      "auto-filing and search by meaning.",
-  };
-}
-
-// The glyph is not decoration. Colour alone fails for the ~8% of men with a
-// colour vision deficiency, and fails everyone in high-contrast mode, so the
-// shape carries the same meaning the colour does.
-// "…" for connecting rather than a spinner: a spinner has to be animated to
-// read as one, and under reduced motion a frozen spinner looks like a
-// rendering fault. The ellipsis says "waiting" while perfectly still.
-const AI_STATUS_GLYPH = { idle: "…", ok: "✓", warn: "!", error: "✕", off: "" };
-
-//: **"AI off" is the app's AI sparkle with a slash** (INBOX 656, the owner:
-//: "can the no ai available ai status icon be better??"). It was a hollow
-//: ring, which said nothing; the sparkle is what every AI control here wears
-//: (Ask, Refine, the agent), and the slash, cut clear of it by a mask so it
-//: reads at 14px, says it is not connected. It stays in the muted ink on the
-//: chip, never amber: the notebook is fine, which is the card's first words.
-//: An svg in `currentColor`, not the icon font plus a pseudo-element, so it
-//: costs the boot stylesheet nothing and centres by the dot's own grid.
-function aiOffGlyph() {
-  const ns = "http://www.w3.org/2000/svg";
-  const make = (tag, attrs, parent) => {
-    const el = document.createElementNS(ns, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    if (parent) parent.appendChild(el);
-    return el;
-  };
-  const svg = make("svg", { class: "ai-off-glyph", viewBox: "0 0 16 16", width: "14", height: "14", fill: "none", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true", focusable: "false" });
-  const mask = make("mask", { id: "ai-off-gap", maskUnits: "userSpaceOnUse", x: "0", y: "0", width: "16", height: "16" }, make("defs", {}, svg));
-  make("rect", { width: "16", height: "16", fill: "white", stroke: "none" }, mask);
-  make("path", { d: "M2.5 2.5L13.5 13.5", stroke: "black", "stroke-width": "3.4" }, mask);
-  make("path", { d: "M8 1.4Q9.9 6.1 14.6 8Q9.9 9.9 8 14.6Q6.1 9.9 1.4 8Q6.1 6.1 8 1.4Z", mask: "url(#ai-off-gap)" }, svg);
-  make("path", { d: "M2.5 2.5L13.5 13.5" }, svg);
-  return svg;
-}
-
-//: **How the last answer went, on the AI dot** (WORLD_CLASS_PLAN, Placed
-//: 2026-09-09 item 99 (c)): the model, the time it took and how much of its
-//: window the question filled, set by the chat when a turn ends.
-let lastAnswerFacts = null;
-
-function lastAnswerLine() {
-  const facts = lastAnswerFacts;
-  if (!facts || !facts.ms) return "";
-  const parts = [facts.model, `${(facts.ms / 1000).toFixed(1)} s`];
-  if (facts.used && facts.window) parts.push(`${Math.min(100, Math.round((facts.used / facts.window) * 100))}% of its window`);
-  return `Last answer: ${parts.filter(Boolean).join(", ")}.`;
-}
-
-function renderAiPill() {
-  const button = $("ai-status");
-  if (!button) return;
-  const state = aiStatusState();
-  button.dataset.level = state.level;
-  //: "Checking" is three dots drawn by CSS, not "…": an ellipsis sits on the
-  //: baseline in every font and the icon font's dots sit above the middle,
-  //: 3px off either way (INBOX 435, measured); a box of known size is
-  //: centred by the dot's own grid. ✓, ! and ✕ are within half a pixel.
-  const dot = button.querySelector(".ai-status-dot");
-  if (state.level === "off") {
-    if (!dot.querySelector(".ai-off-glyph")) dot.replaceChildren(aiOffGlyph());
-  } else dot.textContent = state.level === "idle" ? "" : AI_STATUS_GLYPH[state.level];
-  // The button's own name for screen readers and for the native tooltip, so
-  // the information is reachable without opening anything.
-  const summary = `AI status: ${state.title}`;
-  $("ai-status-label").textContent = summary;
-  // button.title = `${state.title}\n\n${state.detail}`;
-  $("ai-status-title").textContent = state.title;
-  const last = lastAnswerLine();
-  $("ai-status-detail").textContent = last ? `${state.detail} ${last}` : state.detail;
-  renderChatActiveModelBadge();
-  nudgeEmbeddingProblem();
-}
-
-//: **A broken search engine is said where the person is, once** (owner,
-//: packaged app: "I didnt have sentence transformers installed ... I
-//: encountered errors and I saw no popup or anything to suggest that I
-//: switch to nomic-embed-text or install sentence transformers"). The fix
-//: sentence and its one-click button lived only in Settings, Models, which
-//: nobody opens to find out why search feels dull. So the first poll that
-//: carries `embedding_error` raises a toast with the way to fix it and leaves
-//: the same in the bell, keyed by the error so it is said once per problem,
-//: not once per poll.
-let embeddingNudgeSaid = "";
-
-//: An error without its closing full stops, so `${error}. Next` never reads ".." (X18).
-function withoutEndStop(text) {
-  return String(text || "").trim().replace(/[.\s]+$/, "");
-}
-
-function embeddingProblemDetail(error) {
-  return `${withoutEndStop(error)}. Settings, Models can switch it to ${EMBEDDING_FALLBACK_MODEL} or install the package.`;
-}
-
-//: The toast is once per browser session (X24); the bell keeps every problem.
-//: Blocked storage falls back to `embeddingNudgeSaid`: once per page load.
-function embeddingToastDue() {
-  try {
-    if (sessionStorage.getItem("embeddingToastShown")) return false;
-    sessionStorage.setItem("embeddingToastShown", "1");
-  } catch {
-    // No storage: the in-memory once-per-problem guard above still holds.
-  }
-  return true;
-}
-
-function nudgeEmbeddingProblem() {
-  const error = modelStatus?.embedding_error;
-  if (!error || modelStatus.semantic_off || error === embeddingNudgeSaid) return;
-  embeddingNudgeSaid = error;
-  const installing = /being installed/.test(error);
-  const title = installing ? "Search by meaning is being installed" : "Search by meaning is not working";
-  const detail = installing
-    ? "Search uses keywords until it finishes. Or pick nomic-embed-text in Settings, Models."
-    : embeddingProblemDetail(error);
-  recordNotification({
-    kind: "assist",
-    title,
-    detail,
-    key: `embedding:${error}`,
-    action: { settings: "models" },
-  });
-  //: While the download question is up it already says keywords work
-  //: meanwhile: a second toast said it again, stacked over Settings (audit 1028 E40).
-  if (!installing && !modelStatus.semantic_offer && embeddingToastDue()) toastAction(`${title}. Search is using keywords for now.`, "Fix it", () => openSettingsModal("searchindex", "embedding-model-select"), { record: false });
-}
-
-// --- the status bar (§36D) ---------------------------------------------------
-//
-// Five items, and the roadmap's own test for what may be here: each one is
-// either a state worth knowing at a glance or a command you use constantly.
-// Anything else is a permanent strip of decoration, so anything added later
-// should have to displace one of these rather than sit beside them.
-//
-// **Nothing here polls.** Every value arrives on a loop that already existed:
-// the AI state and the background job on `refreshModelStatus`, the reminder
-// counts wherever the tab badge is painted, the notebook size when the notes
-// are loaded. That is deliberate and it is not a micro-optimisation, a
-// reminder poll running on two timers is a bug this project has already had
-// and had to find in a browser, and a bar with five values is five chances to
-// repeat it.
-
-//: What the reminder poll last saw. Two numbers rather than a list: the bar
-//: needs counts, and holding the reminders themselves here would be a second
-//: copy of state the Reminders tab already owns.
-let reminderCounts = { open: 0, due: 0 };
-
-//: The running background jobs, straight from GET /tasks. Not reassembled from
-//: `modelStatus`, routes_tasks.py exists precisely because the frontend used
-//: to build this list out of the two jobs that happened to be in the status
-//: payload, and everything else (the embedding warm-up, the SearXNG install)
-//: was invisible.
-let backgroundTasks = [];
-
-//: ⌘ on a Mac, Ctrl everywhere else. `userAgentData` where it exists because
-//: `navigator.platform` is deprecated and lies inside some embedded shells;
-//: the fallback is what the desktop window still answers.
-const STATUS_META_KEY = SHORTCUT_MAC ? "⌘K" : "Ctrl K";
-
-// One item: an icon, a number, and a word. The number is bold and tabular so
-// the row does not twitch sideways as counts change, a status bar that moves
-// while you are reading it is the thing the header was rebuilt to stop doing.
-function paintStatusItem(id, { icon, value, label, title, tone = "", shortcut = "", rest = "" }) {
-  const button = $(id);
-  if (!button) return;
-  //: `shortcut` is a `DEFAULT_SHORTCUTS` action: its current binding goes on
-  //: the tooltip (INBOX 701), and only when there is a tooltip to put it on.
-  if (title && shortcut) title = shortcutTitle(title, shortcut);
-  //: A gesture named after the chord ("right-click for the last 3").
-  if (title && rest) title = `${title}: ${rest}`;
-  button.replaceChildren();
-  if (icon) {
-    const glyph = document.createElement("span");
-    setLabel(glyph, icon);
-    glyph.setAttribute("aria-hidden", "true");
-    button.appendChild(glyph);
-  }
-  if (value != null) {
-    const strong = document.createElement("b");
-    strong.textContent = String(value);
-    button.appendChild(strong);
-  }
-  if (label) {
-    //: A space between the number and its word, not drawn (a flex row drops
-    //: it) but read: "29notes" is what a tool takes the visible text to be.
-    if (value != null) button.append(" ");
-    const text = document.createElement("span");
-    text.textContent = label;
-    button.appendChild(text);
-  }
-  button.title = title || "";
-  // The title doubles as the accessible name, exactly as `smallButton` already
-  // does: without this the three icon-only status buttons (Undo, Redo,
-  // Commands) announce as a bare "button" to a screen reader. The ones that
-  // also paint a `value`/`label` have real text and do not need it, but
-  // setting it uniformly keeps the two from drifting apart.
-  //: WCAG 2.5.3, the visible words are part of the name ("29 notes: Your
-  //: notebook..."), which axe's label-content-name-mismatch found on the
-  //: notes and reminders counts.
-  const shown = [value, label].filter((part) => part != null && part !== "").join(" ");
-  if (title) button.setAttribute("aria-label", shown ? `${shown}: ${title}` : title);
-  else button.removeAttribute("aria-label");
-  button.classList.toggle("status-due", tone === "due");
-}
-
-function renderStatusBar() {
-  if (!$("status-bar")) return;
-
-  // The notebook's size, from the list the app has already loaded rather
-  // than from /insights/stats: costs nothing, and is exact once loadEntries
-  // finishes. GET /entries pages for a large notebook now (ENTRIES_PAGE_SIZE
-  // above), so for the first moment after unlocking a several-thousand-note
-  // notebook this can undercount while later pages are still landing in the
-  // background: self-corrects within a render or two, and is still a more
-  // honest number than showing nothing while it catches up. Before the first
-  // load it says nothing rather than "0 notes", which would be a lie for the
-  // second it is up.
-  paintStatusItem("status-notes", {
-    icon: "ph:note-pencil",
-    //: Drafts left out, as the Notes list and its sidebar count leave them
-    //: out: three places saying three numbers was the owner's "do I have
-    //: 29, 30, or 31 notes?".
-    value: entriesEverLoaded ? noteCountExcludingDrafts() : "–",
-    label: noteCountExcludingDrafts() === 1 && entriesEverLoaded ? "note" : "notes",
-    title: "Your notebook: click to browse it",
-  });
-
-  // Due, or open. The same choice the dashboard's tile makes, and it has to
-  // stay the same choice: two counters visible at once that count differently
-  // is worse than either alone.
-  const { open, due } = reminderCounts;
-  paintStatusItem("status-reminders", {
-    icon: due ? "ph:alarm" : "ph:check-circle",
-    value: due || open,
-    label: due ? "due" : "open",
-    title: due
-      ? `${nounCount(due, "reminder")} due now`
-      : `${open} open reminder${open === 1 ? "" : "s"}`,
-    tone: due ? "due" : "",
-  });
-
-  // The job slot appears only while there is one. Where several run at once it
-  // shows the first, /tasks orders them newest-concern-first, and says how
-  // many are behind it, because a bar is one line and a queue is not.
-  const task = backgroundTasks[0];
-  const slot = $("status-task");
-  slot.classList.toggle("hidden", !task);
-  if (task) {
-    //: "2 running: Answering 'what is a mouse'" (INBOX 805): how many, and
-    //: the newest concern by name. The ring is the shared working mark
-    //: (`ph:spin`), which only breathes under reduced motion.
-    const count = backgroundTasks.length;
-    paintStatusItem("status-task", {
-      icon: "ph:spin",
-      value: count,
-      label: `running: ${task.label}`,
-      //: The first task's name is already the label, and the label is part
-      //: of the accessible name, so the title carries only what it adds
-      //: (HR10: "running: X: X"): its detail, then the ones behind it.
-      title: [[task.detail, ...backgroundTasks.slice(1).map((t) => `${t.label}${t.detail ? `, ${t.detail}` : ""}`)].filter(Boolean).join("\n"), "Click to open Activity, where each run shows its lines and can stop."].filter(Boolean).join("\n\n"),
-    });
-  }
-
-  // The palette already exists and is already on Ctrl/⌘-K; what it did not
-  // have was anywhere on screen saying so. A shortcut nobody can see is a
-  // shortcut only the person who wrote it uses.
-  const command = $("status-command");
-  command.replaceChildren();
-  const key = document.createElement("span");
-  key.className = "status-key";
-  key.textContent = shortcutHint("palette") || STATUS_META_KEY;
-  const word = document.createElement("span");
-  word.textContent = "Commands";
-  command.append(key, word);
-  command.title = shortcutTitle("Search everything and jump anywhere", "palette");
-
-  // Same reasoning one control along: the popup agent works from every tab
-  // and had nothing on screen saying it exists. Reported as exactly that, 
-  // it needed to be reachable from the tools popup, the palette, Settings
-  // "and maybe even the bottom status bar".
-  const agent = $("status-agent");
-  if (agent) {
-    agent.replaceChildren();
-    const glyph = document.createElement("i");
-    glyph.className = "ph ph-strategy";
-    glyph.setAttribute("aria-hidden", "true");
-    const word = document.createElement("span");
-    //: UX-07: the name of the dialog it opens; "Ask" is Notes' and Chat's.
-    word.textContent = "Agent";
-    agent.append(glyph, word);
-    //: Icon-only at every width (INBOX 618): the word is clipped by CSS, and
-    //: names the button here so a screen reader and voice control keep it.
-    agent.setAttribute("aria-label", "Agent");
-    //: The chord comes from the table (`shortcutTitle`), not from a modifier
-    //: guessed here: `STATUS_META_KEY` is the whole "Ctrl K"/"⌘K" hint, and
-    //: appending to it once produced "Ctrl K+Shift+A", no shortcut at all.
-    agent.title = shortcutTitle("Ask the agent anything, from any tab", "askAgent");
-  }
-
-  //: The Guide, built the same way one control along (INBOX 207): it left the
-  //: header cluster with the agent's button, and the pair belongs together, one does
-  //: things to your notes and the other explains the app. A compass rather
-  //: than the header's '?', because a '?' beside a labelled word reads as
-  //: help about the word.
-  //: Find anything, one along again. A magnifying glass rather than a word
-  //: alone, because the bar's other two are glyph-plus-word and a lone word
-  //: here would read as a label for the Guide beside it.
-  const find = $("status-find");
-  if (find) {
-    find.replaceChildren();
-    const glyph = document.createElement("i");
-    glyph.className = "ph ph-magnifying-glass";
-    glyph.setAttribute("aria-hidden", "true");
-    const word = document.createElement("span");
-    word.textContent = "Find";
-    find.append(glyph, word);
-    //: Icon-only at every width (INBOX 618): the word is clipped by CSS, and
-    //: names the button here so a screen reader and voice control keep it.
-    find.setAttribute("aria-label", "Find");
-    //: Built the same way the agent's hint two controls up is.
-    find.title = shortcutTitle("Search everything you keep, and the app itself", "findAnything");
-  }
-
-  const guide = $("status-guide");
-  if (guide) {
-    guide.replaceChildren();
-    const glyph = document.createElement("i");
-    glyph.className = "ph ph-compass";
-    glyph.setAttribute("aria-hidden", "true");
-    const word = document.createElement("span");
-    //: **The dock says the scope, the tooltip says who answers.** This read
-    //: `GUIDE_NAME` ("Atlas") and sat next to "Ask", so the bar offered two
-    //: buttons that both mean "talk to the AI" and neither said which one
-    //: knows about your notes and which one knows about the app. A name is
-    //: also the one label here that a setting can invalidate: the persona is
-    //: renameable, so a button spelling it either goes stale or stops reading
-    //: as help. The word is the scope; the name is on hover, where the panel
-    //: it opens introduces Atlas anyway.
-    word.textContent = "Guide";
-    const guideName = typeof GUIDE_NAME === "string" ? GUIDE_NAME : "Atlas";
-    guide.append(glyph, word);
-    guide.setAttribute("aria-label", "Guide");
-    guide.title = shortcutTitle(`Ask ${guideName} how this app works, from any tab`, "askAtlas");
-  }
-}
-
-// Hover is handled in CSS. This is the click half, needed for touch, where
-// there is no hover, and for keyboards, where there is no pointer.
-function toggleAiStatusPopup(force) {
-  const button = $("ai-status");
-  const popup = $("ai-status-popup");
-  if (!button || !popup) return;
-  const open = force !== undefined ? force : !button.classList.contains("pinned");
-  button.classList.toggle("pinned", open);
-  button.setAttribute("aria-expanded", open);
-  // Visibility, not the `hidden` attribute: `hidden` is display:none, which
-  // the CSS hover rule would then have to fight. The stylesheet owns whether
-  // the popup is shown; this only records that it has been pinned open.
-  popup.classList.toggle("pinned", open);
-}
-
-
-// What to call the backend on screen. The whole UI was written when there was
-// only Ollama, and the word is in a dozen strings; this is the one place that
-// decides, so the rest read from it (§6).
-// The Chat / Agent pair. The hidden checkbox stays the single source of truth
-//, every other reader in the app already consults it, and a second store for
-// the same fact is how two of them end up disagreeing. These buttons just show
-// it and set it.
-//: Whether Agent mode can run right now: a model that can answer
-//: (`model_ready`: a reachable server is not enough, INBOX 778), or the Needle
-//: extra on disk (decision 22). No status yet or a failed poll counts as
-//: neither. One reader, so the segment, the "Ask about this" switch and the Web
-//: toggle's title cannot disagree.
-function agentModeAvailable() {
-  return modelStatus?.model_ready === true || !!modelStatus?.tools_engine;
-}
-
 //: Moved from wiring.js (2026-11-12): `renderChatModeSeg` below calls it while the page
 //: loads, before wiring.js exists (tests/test_web_search_toggle_order.py).
 // In-chat web-search toggle: reflects and flips the web_search_enabled pref,
@@ -2873,475 +1861,3 @@ function renderWebSearchToggle() {
       ? "Atlas searches in Agent mode, not Ask."
       : button.dataset.enabledTitle;
 }
-
-function renderChatModeSeg() {
-  //: **Agent mode needs something that can call tools** (INBOX 725, the
-  //: owner: "maybe agent mode should be disabled though unless needle is used
-  //: to call tools without an ai"). With no model and no Needle it is greyed
-  //: with its reason and Ask shows as the mode in use, without touching the
-  //: saved choice, which comes back with the model. With Needle ready it runs
-  //: there, and says so.
-  const engine = modelStatus?.tools_engine || null;
-  const gated = !agentModeAvailable();
-  const agentButton = document.querySelector('#chat-mode-seg [data-chat-mode="agent"]');
-  if (agentButton) {
-    if (agentButton.dataset.enabledTitle === undefined) agentButton.dataset.enabledTitle = agentButton.title;
-    //: aria-disabled, not disabled (E61): the button stays a Tab stop and a press opens the
-    //: same "Needs a model" popover Plan does (`openModelOffer`), so the reason is not hover-only.
-    agentButton.setAttribute("aria-disabled", gated);
-    agentButton.classList.toggle("ai-unavailable", gated);
-    agentButton.title = gated
-      ? `Agent mode needs a model, or the Needle extra, to call tools. ${AI_OFFLINE_HINT}.`
-      : engine
-        ? "Agent, app tools only. With no model, Agent answers with the app's own tools: the time, sums, counts, notes on a topic and acts. Needle picks a tool for the rest. A model does more."
-        : agentButton.dataset.enabledTitle;
-  }
-  renderWebSearchToggle();
-  const agent = document.getElementById("tools-toggle")?.checked && !gated;
-  if (!(agent && modelStatus?.model_ready !== true)) showAgentNoModelHint(false);
-  // Two `addEventListener` calls for Quit and Clear-history used to sit here,
-  // spliced into the middle of this function by an editing accident. It parsed,
-  // so nothing complained: but this function runs on every chat-mode change,
-  // so each call bound *another* listener to both buttons. Clicking Quit after
-  // switching modes a few times opened that many confirm dialogs and fired
-  // that many shutdown requests. The correctly-placed copies of both are
-  // registered once, at the bottom of this file, where every other handler is.
-  for (const button of document.querySelectorAll("#chat-mode-seg button")) {
-    const active = button.dataset.chatMode === (agent ? "agent" : "chat");
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", active ? "true" : "false");
-  }
-}
-
-//: Agent with no model (INBOX 840, CHAT_PLAN 22a): the first choice of it says
-//: so under the composer; the segment's title always does.
-function showAgentNoModelHint(on) {
-  const line = document.getElementById("chat-agent-hint");
-  if (line) line.classList.toggle("hidden", !on);
-}
-
-async function setChatMode(mode) {
-  const agent = mode === "agent";
-  $("tools-toggle").checked = agent;
-  if (agent && agentModeAvailable() && modelStatus?.model_ready !== true && !prefs.has("agentNoModelHint")) {
-    prefs.set("agentNoModelHint", "1");
-    showAgentNoModelHint(true);
-  }
-  renderChatModeSeg();
-  // Remembered, because it is a way of working rather than a per-message
-  // choice: the same preference the checkbox always wrote.
-  await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ tools_enabled: agent }),
-  }).catch(() => {});
-}
-
-function backendLabel(status) {
-  return status?.provider === "openai" ? "The model server" : "Ollama";
-}
-
-// True while the user is mid-edit, so a status poll doesn't overwrite the
-// address they are halfway through typing. The polling that keeps this screen
-// live is the reason: without it, a five-second refresh eats every third
-// keystroke.
-let backendFieldsDirty = false;
-
-
-function renderSettings() {
-  const status = modelStatus;
-  const ollamaLine = $("ollama-status");
-
-  //: **Only "can't reach" when it cannot** (INBOX 435): this said the
-  //: app's server was unreachable while the app was plainly running, on a
-  //: first open before the status had answered and whenever a slow model
-  //: server ran the poll past its budget.
-  if (!status) {
-    ollamaLine.textContent =
-      {
-        slow: "The model server is slow to answer. Checking again…",
-        error: "Couldn't read the models' status. Checking again…",
-        down: "Can't reach the Tessellate server.",
-      }[modelStatusProblem] || "Checking the models…";
-    ollamaLine.className = `status ${modelStatusProblem === "down" ? "off" : "is-checking"}`;
-    //: The pane's shape under the line while it waits, never the line alone
-    //: (DESIGN.md's list recipe). Not when the answer is a fault: a skeleton
-    //: says "on its way", and "can't reach" is not that.
-    if (modelStatusProblem === "down") clearSkeletons($("models-skeleton"));
-    else showSkeletons($("models-skeleton"), 2);
-    if (!modelStatusProblem) refreshModelStatus().then(() => settingsOpen() && renderSettings());
-    return;
-  }
-  clearSkeletons($("models-skeleton"));
-
-  // Name the backend that actually answered. Saying "Ollama not detected"
-  // when the app was pointed at LM Studio sends people to install the wrong
-  // thing (§6).
-  const backend = backendLabel(status);
-  //: The dot is the line's class, as on the search engine line under it,
-  //: not a typed "●"/"○" beside a CSS dot: two alphabets for one signal.
-  //: Section 21 row 12: an address the person typed that nothing answers is
-  //: a different problem from a server that is not started, and says so.
-  ollamaLine.textContent = status.ollama_running
-    ? `${backend} is running`
-    : status.unreachable_hint || `${backend} isn't running`;
-  ollamaLine.className = `status ${status.ollama_running ? "ok" : status.ollama_busy ? "is-checking" : "off"}`;
-  //: With no model server running, the two optional ways to run a model here
-  //: (extra-notice.js). Drawn when the answer changes, not on every poll.
-  const noServer = !status.ollama_running && !status.ollama_busy;
-  if (ollamaLine.dataset.noServer !== String(noServer)) {
-    ollamaLine.dataset.noServer = String(noServer);
-    for (const id of ["needle", "localllm"]) {
-      if (noServer) extraNoticeMount($(`xn-${id}`), id);
-      else $(`xn-${id}`)?.replaceChildren();
-    }
-  }
-  //: A slow poll keeps the last answer on screen (see refreshModelStatus), so
-  //: the line says so instead of presenting a stale answer as fresh.
-  if (modelStatusProblem === "slow") {
-    ollamaLine.textContent = "The model server is slow to answer. Showing the last answer.";
-    ollamaLine.className = "status is-checking";
-  }
-  //: K13: with no model, the line says what answers instead (ai/composer.py).
-  if (aiIsOff()) {
-    ollamaLine.textContent = `${ollamaLine.textContent.replace(/\.$/, "")}. Until a model is connected, Atlas answers with its built-in composer: from your notes, no AI.`;
-  }
-  renderBackendPicker(status);
-  //: The one-time question before search by meaning is downloaded
-  //: (semantic-notice.js, lazy): opened while the server says it is owed,
-  //: closed once it is answered.
-  if (status.semantic_offer || lazyModuleLoads.has("semanticNotice")) semanticOffer(Boolean(status.semantic_offer), status.semantic_engine_moved);
-  const embeddingError = $("embedding-error");
-  embeddingError.classList.toggle("hidden", !status.embedding_error);
-  //: A missing optional package arrives as a sentence the backend wrote for
-  //: people ("Search by meaning is being installed..."), not an exception, so
-  //: it is shown as it is with the one alternative that needs no install: an
-  //: Ollama embedding model. Said even when Ollama is not running, because
-  //: the owner's report was exactly that case ("no nomic-embed-text
-  //: suggested") and the button below only exists while it is.
-  //: The notice recipe's icon first (section 21 rows 1 and 2), then the line.
-  const say = (text) => setLabel(embeddingError, `ph:warning ${text}`);
-  if (status.embedding_error && /^Search by meaning/.test(status.embedding_error)) {
-    say(
-      `${withoutEndStop(status.embedding_error)}. ` +
-      (status.ollama_running
-        ? `Or switch the search engine to ${EMBEDDING_FALLBACK_MODEL} below: smaller, and offline.`
-        : `Or start Ollama and pick ${EMBEDDING_FALLBACK_MODEL} as the search engine: smaller, and offline.`)
-    );
-  } else if (status.embedding_error) {
-    say(
-      `Search engine problem: ${status.embedding_error}: semantic search is ` +
-      "falling back to keywords. Quick fix: switch the search engine below to " +
-      "an Ollama embedding model (download nomic-embed-text from the list), " +
-      "it runs fully offline. Full details in Settings, Logs."
-    );
-  }
-  // The one-click version of the "quick fix" sentence above: only offered
-  // when it can actually be carried out (Ollama has to be running to either
-  // pull or use an Ollama embedding model), and not while the fix is
-  // already running or already switched over.
-  const fixRow = $("embedding-error-fix-row");
-  const alreadyOnOllama = status.embedding_backend === "ollama"
-    && status.embedding_model === EMBEDDING_FALLBACK_MODEL;
-  fixRow.classList.toggle(
-    "hidden",
-    !status.embedding_error
-      || !status.ollama_running
-      || !status.supports_pull
-      || embeddingFallbackRunning
-      || alreadyOnOllama
-  );
-  stagePrimary("embedding-apply", "embedding-error-fix", !fixRow.classList.contains("hidden"));
-  renderSearchEngineHealth(status);
-  // The "install Ollama" advice only helps someone who chose Ollama.
-  $("ollama-help").classList.toggle(
-    "hidden",
-    status.ollama_running || status.provider !== "ollama"
-  );
-  $("models-config").classList.toggle("hidden", !status.ollama_running);
-  // Downloads are an Ollama capability. Every other backend is handed a model
-  // that is already on disk, so the panel hides rather than offering a button
-  // that cannot work. With Ollama simply not running (audit 1028 E38) the
-  // cards stay: choosing a model for this computer needs no backend, and
-  // each Download waits with the reason on it.
-  $("suggested-box").classList.toggle("hidden", status.supports_pull === false);
-
-  // The search engine is always adjustable: its recommended option is the
-  // built-in one, which needs no Ollama. Only the Ollama half of it depends
-  // on Ollama being up.
-  if (typeof renderEmbeddingPicker === "function") renderEmbeddingPicker(status);
-  //: Always, not only while a backend answers: the rows come from saved
-  //: settings, and a person with the server down still needs to see and clear
-  //: an override (WORLD_CLASS_PLAN 20, "Still open").
-  renderFeatureModels(status);
-  settingsReadouts.smallModel?.();
-  if (status.ollama_running) {
-    renderChatModelPicker(status);
-    renderUtilityModelPicker(status);
-    renderVisionModelPicker(status);
-  renderOcrModelPicker(status);
-    renderAutonomousModelPicker(status);
-    //: Both live in the lazy `settingsUi` file: one check that it has loaded
-    //: covers the two (it has whenever Settings is open, the only time this runs).
-    if (typeof renderSuggested === "function") {
-      renderInstalledModels(status);
-      renderSuggested(status);
-    }
-    renderModelSpec(status.chat_model);
-  } else {
-    $("installed-box").classList.add("hidden");
-    $("model-spec").classList.add("hidden");
-    $("model-spec-health").classList.add("hidden");
-    //: The cards draw with no backend too (audit 1028 E38): what fits this
-    //: computer needs none. `window.` because the file is lazy, as above.
-    if (status.supports_pull !== false) window.renderSuggested?.(status);
-  }
-  renderReindex(status);
-}
-
-// GET /tasks, once per status poll, feeding everything that wants to know what
-// is running: the status bar's job slot, the Background tasks panel when it is
-// open, and the notifications centre.
-//
-// That last one was a real gap rather than a tidy-up. `renderTaskHistory`
-// records a finished job into the centre "whether or not this screen is open, 
-// which is the point of the centre", but the only thing that called it was
-// `renderTasks`, and the only thing that called *that* was the panel being on
-// screen. So a re-index that finished while you were anywhere else, which is
-// most of them, since these jobs run for minutes, was recorded nowhere. It is
-// polled from here now, so the record does not depend on being watched.
-//: Debounced, because committing a note with four images is four writes and
-//: one job list. 600ms rather than immediately: the thread is started after
-//: the response is written, so a poll racing it by a millisecond sees the
-//: state from just before the job existed, the exact miss this fixes.
-let jobPollKick = null;
-function kickBackgroundTaskPoll() {
-  //: A write that starts a job is the clearest "something just changed"
-  //: there is, so the status poll's idle backoff (see `resetStatusCadence`)
-  //: starts again from 30s rather than the job's progress being reported on
-  //: a two-minute delay. Reached only from `api()` on a non-GET, which
-  //: cannot happen before this file has finished evaluating, so the `const`
-  //: that function reads is always past its temporal dead zone by then.
-  resetStatusCadence();
-  clearTimeout(jobPollKick);
-  jobPollKick = setTimeout(() => {
-    refreshBackgroundTasks().catch(() => {
-      // A poll is best-effort, it runs again on the status loop regardless.
-    });
-  }, 600);
-}
-
-const TASKS_RUNNING_MS = 1500;
-const tasksState = { beat: null };
-
-async function refreshBackgroundTasks() {
-  // Before the unlock there is no token and this is a guaranteed 401 on every
-  // poll: noise in the browser's network log and in the server's, where it
-  // reads as an auth failure worth investigating.
-  if (!authToken()) {
-    backgroundTasks = [];
-    return;
-  }
-  const body = await apiJson("/tasks", { silent: true }).catch(() => null);
-  backgroundTasks = body?.tasks || [];
-  //: While anything runs, the slot keeps its own beat (INBOX 805, B77): on
-  //: the status loop alone it waited behind `/models/status`, which a busy
-  //: runner makes slow exactly while jobs run, and it said "running" for 12 s
-  //: after the job had ended (scratchpad/late805.js).
-  clearTimeout(tasksState.beat);
-  if (backgroundTasks.length && !document.hidden) {
-    tasksState.beat = setTimeout(() => refreshBackgroundTasks().catch(() => {}), TASKS_RUNNING_MS);
-  }
-  noticeTaskTransitions(backgroundTasks, body?.history || []);
-  renderStatusBar();
-  // One fetch, not two: the panel renders from this payload rather than asking
-  // again a few milliseconds later.
-  //: While the panel's stream is open it paints the rows (ai-tools.js
-  //: `followTaskLines`); the poll then only keeps the bar current.
-  if (settingsModalOpen() && currentSettingsSection === "tasks") {
-    if (!taskLineStream.controller) renderTasks(body);
-  } else renderTaskHistory(body?.history || []);
-}
-
-// --- a background job starting and finishing, said out loud --------------------
-//
-// Half of this existed and half did not, which is why it read as broken rather
-// than as missing: `renderTaskHistory` records every *finish* into the
-// notifications centre, but a **start** was recorded nowhere, and neither end
-// was ever said out loud. So kicking off a re-index or an extras install and
-// then going back to writing gave you no sign anything was happening and no
-// sign when it stopped, the only trace was a screen inside Settings and a
-// centre you had to open.
-//
-// What this adds is the transitions: a job appearing in `GET /tasks` and a job
-// disappearing from it.
-//
-// The rule that keeps it from becoming noise: **a toast only for a job whose
-// start this session actually saw.** These jobs run for minutes and the app
-// may well have been opened halfway through one; announcing the end of
-// something you were never told had begun is a notification about nothing.
-// The centre still records both ends either way, because that is a record
-// rather than an interruption.
-
-//: The jobs seen running on the previous poll, keyed the way `taskKey` keys
-//: them. A Map rather than a Set so a finish can name the job that ended
-//: without needing the poll it vanished from to still carry it.
-const seenRunningTasks = new Map();
-
-//: The activity panel's row for each of those jobs, keyed the same way. Kept
-//: beside `seenRunningTasks` rather than inside it because the two answer
-//: different questions: that map is "did this session see it start", which is
-//: what decides whether its end is announced, and this one is "which row on
-//: screen is it".
-const backgroundRunRows = new Map();
-
-function taskKey(task) {
-  // `name` distinguishes two downloads running at once; `kind` alone would
-  // merge them into one job that appears to start twice and finish once.
-  return `${task.kind || "job"}:${task.name || ""}`;
-}
-
-//: **Housekeeping is listed, not announced** (INBOX 432). Warming the filing
-//: model at launch opened the Agent activity panel over the notes and then
-//: flew "Finished: Warming up the filing model" past the corner, two signals
-//: for work nobody asked for and nothing waits on; filing a note already has
-//: its own line under the composer. They still get a row in the run list and
-//: still say so when they fail.
-//: Start-up upkeep and Settings downloads too (INBOX 653).
-const QUIET_TASK_KINDS = new Set([
-  "job-warm-filing", "job-file-entry", "filing-late",
-  "embeddings", "embedding-model", "reindex", "searxng-start", "searxng",
-  "job-caption", "caption", "page-read", "pull", "extra",
-  "job-warm", "maintenance", "job-maintenance", "redate", "job-redate", "backup",
-]);
-
-function noticeTaskTransitions(running, history) {
-  const now = new Map(running.map((task) => [taskKey(task), task]));
-
-  //: A running job's row keeps its fraction and its own status line up to
-  //: date. It is the same run list the chat's skill runs land in, an
-  //: autonomous pass rewriting tags in the background is exactly the "agent
-  //: model activity" the report was about, and reading it off `/tasks` is how
-  //: it gets a progress bar the chat runs cannot have.
-  for (const [key, task] of now) {
-    const run = backgroundRunRows.get(key);
-    if (!run) continue;
-    run.progress = typeof task.progress === "number" ? task.progress : null;
-    run.detail = task.detail || "";
-    renderAgentRunSummary(run);
-  }
-
-  for (const [key, task] of now) {
-    if (seenRunningTasks.has(key)) continue;
-    seenRunningTasks.set(key, task);
-    //: A chat answer, a transcription: the person is watching it where they
-    //: started it. The status bar and Running jobs list it; nothing announces it.
-    if (task.watched) continue;
-    const run = addAgentRun({
-      kind: "job",
-      name: task.label,
-      icon: "ph:gear",
-      detail: task.detail || "",
-    });
-    run.progress = typeof task.progress === "number" ? task.progress : null;
-    renderAgentRunSummary(run);
-    backgroundRunRows.set(key, run);
-    if (!QUIET_TASK_KINDS.has(task.kind)) openPanelForRun(run);
-    //: Upkeep the app starts itself is not news for the bell: only its
-    //: failure is, which agentActivityNotice records below (audit 1030 Y7).
-    if (!QUIET_TASK_KINDS.has(task.kind)) task.noticeId = recordNotification({
-      kind: "task",
-      title: `Started: ${task.label}`,
-      detail: task.detail || "",
-      runId: task.run_id || "",
-      // Keyed per *start*, not per job. It used to be `task-start:${key}`,
-      // which deduped against localStorage, so the second time the
-      // autonomous pass (or any recurring job) ran, its start recorded
-      // nothing at all, forever, because an entry with that exact id was
-      // already stored from the first run days earlier. The poll-repeat this
-      // was defending against is already handled by `seenRunningTasks` two
-      // lines up, which `continue`s before reaching here.
-      key: `task-start:${key}:${Date.now()}`,
-    });
-  }
-
-  for (const [key, task] of [...seenRunningTasks]) {
-    if (now.has(key)) continue;
-    seenRunningTasks.delete(key);
-    const row = backgroundRunRows.get(key);
-    backgroundRunRows.delete(key);
-    if (task.watched) continue;
-    // The outcome comes from the server's own history, on this same payload, 
-    // "it stopped appearing in the running list" is true of a job that died as
-    // much as one that succeeded, and a cheerful toast over a failure is how
-    // people learn to ignore toasts. Newest first, so `find` takes the ending
-    // that just happened rather than a previous run of the same job.
-    const ended =
-      history.find((item) => task.run_id && item.run_id === task.run_id) ||
-      history.find((item) => (item.kind || "job") === (task.kind || "job"));
-    //: Its "Started:" row now says how it ended (INBOX 811 item 4).
-    if (task.noticeId) {
-      const endKey = ended ? `task:${ended.kind || ended.label}:${ended.at}` : `${task.noticeId}:end`;
-      settleNotification(task.noticeId, { key: endKey, ...taskEndingWords(ended, task.label) });
-    }
-    if (ended?.outcome === "failed") {
-      endAgentRun(row, { state: "failed" });
-      agentActivityNotice(`Failed: ${ended.label || task.label}`, { isError: true });
-    } else if (ended?.outcome === "cancelled") {
-      endAgentRun(row, { state: "stalled", detail: "cancelled" });
-      // Not an error and not an achievement, the user stopped it and already
-      // knows. Recorded in the centre by renderTaskHistory; no toast.
-      continue;
-    } else {
-      endAgentRun(row, { state: "done" });
-      if (!QUIET_TASK_KINDS.has(task.kind)) agentActivityNotice(`Finished: ${ended?.label || task.label}`);
-    }
-  }
-}
-
-// --- optional extras and embedding models: Settings, Packages, is settings-packages.js (lazy, INBOX 595) ---
-
-// --- The Local chip (row 1641, WORLD_CLASS_PLAN 22.1 item 9) -----------------
-//: The privacy receipt's verdict for this launch (`GET /privacy/verdict`, the
-//: receipt's own answer without its lists), as one word in the top bar and a
-//: row of the phone's header menu. It asks again every five minutes, and
-//: whenever Settings, Privacy has just read the full record.
-const PRIVACY_CHIP_WORDS = {
-  stayed_on_this_computer: ["shield-check", "Local", "Nothing left this computer since the app started."],
-  local_network: ["wifi-high", "Local network", "Only devices on your own network were contacted since the app started."],
-  internet: ["globe-hemisphere-west", "Online", "This app connected to the internet since it started."],
-};
-const PRIVACY_CHIP_MS = 5 * 60 * 1000;
-
-function paintPrivacyChip(verdictKey) {
-  const chip = $("privacy-chip");
-  if (!chip) return;
-  const [icon, word, sentence] = PRIVACY_CHIP_WORDS[verdictKey] || PRIVACY_CHIP_WORDS.stayed_on_this_computer;
-  chip.classList.remove("hidden");
-  chip.classList.toggle("is-online", verdictKey === "internet");
-  chip.querySelector("i").className = `ph ph-${icon} ph-lead`;
-  chip.querySelector(".privacy-chip-word").textContent = word;
-  chip.title = `${sentence} Open the privacy record.`;
-  chip.setAttribute("aria-label", `${word}: ${sentence} Open the privacy record`);
-  //: The phone's header row reads these (phone-shell.js, `live` rows).
-  chip.dataset.menuLabel = `ph:${icon} ${word}: privacy record`;
-}
-
-async function refreshPrivacyChip() {
-  try {
-    const body = await apiJson("/privacy/verdict", { silent: true });
-    paintPrivacyChip(body?.verdict);
-  } catch {
-    //: No answer is no claim: the chip stays as it was (hidden before the
-    //: first answer), never "Local" on a guess.
-  }
-}
-
-function startPrivacyChip() {
-  const chip = $("privacy-chip");
-  if (!chip) return;
-  refreshPrivacyChip();
-  if (chip.dataset.wired) return;
-  chip.dataset.wired = "1";
-  chip.addEventListener("click", () => openSettingsModal("privacy"));
-}
-

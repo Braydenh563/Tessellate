@@ -30,7 +30,7 @@
 // it; rows, labels and keys still are.
 //
 // Prints findings only, then one count line per width.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTHS = (process.env.WIDTHS || '1440,1024,390').split(',').map(Number);
@@ -59,7 +59,10 @@ function findOpeners(scopeSel) {
     'details:has(> .doc-dock-menu-list) > summary',
     'details.dock-menu > summary',
     'details.doc-toolbar-menu > summary',
-    '.select-opener',
+    //: A date or time field's opener is a `.select-opener` too, but what it opens is a picker dialog
+    //: (`aria-haspopup="dialog"`, enhanceDateField), not a menu: read as one it was "nothing opened"
+    //: while its calendar was up (L-world-class-875).
+    '.select-opener:not([aria-haspopup="dialog"])',
     '[data-wb-menu-toggle]',
   ].join(',');
   for (const root of roots) {
@@ -130,7 +133,11 @@ function measure(opIdx) {
   const isSheet = !!menu.closest('.sheet, [class*="sheet"]');
   const role = menu.getAttribute('role') || '';
   const mr = menu.getBoundingClientRect();
-  const or = opener ? opener.getBoundingClientRect() : null;
+  //: A tool's list lifts itself clear of the options bar that opens above its button (whiteboard.js
+  //: `wbLiftMenuOffOptionsBar`, INBOX 823): the bar is between them by design, so the bar is what it opens from.
+  const bar = document.getElementById('wb-context');
+  const lifted = menu.style.translate && bar && bar.checkVisibility && bar.checkVisibility() ? bar : null;
+  const or = lifted ? lifted.getBoundingClientRect() : opener ? opener.getBoundingClientRect() : null;
   //: **Command rows**, the things a menu is a list of. A labelled select or a
   //: segmented control inside a dock menu is a form row with its own shape,
   //: so it answers to the section-label rule below, not to the row rules.
@@ -140,14 +147,15 @@ function measure(opIdx) {
     && !(e.closest('.select-menu') && !menu.matches('.select-menu')));
   rows = rows.filter((r) => !rows.some((o) => o !== r && o.contains(r)));
   rows = rows.filter((r) => r.getBoundingClientRect().height < 120 && r.getBoundingClientRect().width > menuW * 0.4);
+  //: The leftmost mark in the row's first half, not the first in the DOM: a switch row's switch comes
+  //: first in its markup but is drawn at the end (`order: 1`), and taking it hid the icon before the words.
   const iconOf = (r) => {
-    const i = r.querySelector('i.ph, svg, img, .swatch, [class*="dot"], input[type="checkbox"], input[type="radio"]');
-    if (!i || !visible(i)) return null;
     const rr = r.getBoundingClientRect();
-    const ir = i.getBoundingClientRect();
-    // a trailing mark (a chevron, a check at the end) is not the icon column
-    if (ir.left - rr.left > rr.width / 2) return null;
-    return ir;
+    const marks = [...r.querySelectorAll('i.ph, svg, img, .swatch, [class*="dot"], input[type="checkbox"], input[type="radio"]')]
+      .filter(visible).map((i) => i.getBoundingClientRect())
+      // a trailing mark (a chevron, a check at the end) is not the icon column
+      .filter((ir) => ir.left - rr.left <= rr.width / 2);
+    return marks.length ? marks.reduce((a, b) => (b.left < a.left ? b : a)) : null;
   };
   const textStart = (r) => {
     const tw = document.createTreeWalker(r, NodeFilter.SHOW_TEXT, {
@@ -188,7 +196,10 @@ function measure(opIdx) {
   const heads = [...menu.querySelectorAll('.dock-menu-label, .wb-panel-group-label, .select-group-label, .menu-group-label, .wb-menu-row > span:first-child, .dock-menu-section > .select-shell > .select-opener, .dock-menu-section > .segmented-control')]
     .filter(visible).map((h) => {
       const t = h.matches('.select-opener, .segmented-control') ? { x: h.getBoundingClientRect().left, text: '[' + (h.getAttribute('aria-label') || h.className.split(' ')[0]).slice(0, 18) + ']' } : textStart(h);
-      return t ? { text: t.text, x: r1(t.x), left: Math.round(h.getBoundingClientRect().left) } : null;
+      // A head that leads with an icon (a View menu row's own label) starts at the icon, as a row's lead does.
+      const hi = h.querySelector(':scope > .ph:first-child, :scope > i:first-child');
+      const hx = t && hi && visible(hi) ? Math.min(t.x, hi.getBoundingClientRect().left) : t?.x;
+      return t ? { text: t.text, x: r1(hx), left: Math.round(h.getBoundingClientRect().left) } : null;
     }).filter(Boolean);
   const seps = [...menu.querySelectorAll('[role="separator"], .menu-sep, hr, .doc-dock-menu-sep, [class*="-sep"], [class*="divider"]')]
     // A hairline is 1px tall, which `visible` (more than 2px) would drop.
@@ -226,10 +237,16 @@ function measure(opIdx) {
     inset,
     role, isSheet, cls: menu.className.toString().slice(0, 60), id: menu.id,
     box: { l: Math.round(mr.left), t: Math.round(mr.top), r: Math.round(mr.right), b: Math.round(mr.bottom), w: Math.round(mr.width), h: Math.round(mr.height) },
+    lifted: !!lifted,
     op: or ? { l: Math.round(or.left), t: Math.round(or.top), r: Math.round(or.right), b: Math.round(or.bottom) } : null,
+    // A tool's kind list lifted clear of the board's options bar (INBOX 823) sits the bar's
+    // height from its opener by design: the gap is measured to the bar's far edge instead.
+    bar: (() => { const c = document.getElementById('wb-context'); const cr = c && !c.classList.contains('hidden') && c.checkVisibility() ? c.getBoundingClientRect() : null; return cr && cr.width ? { t: Math.round(cr.top), b: Math.round(cr.bottom) } : null; })(),
     natural: Math.round(natural), vw: innerWidth, vh: innerHeight,
     overflowX: menu.scrollWidth > menu.clientWidth + 1 && getComputedStyle(menu).overflowX !== 'visible',
     rows: rowInfo, heads, seps, sections,
+    // Every row a flyout (the board's Arrange): each flyout is a named group already.
+    allFlyouts: rows.length > 0 && rows.every((r) => r.getAttribute('aria-haspopup') === 'menu'),
     //: A menu of switches or an icon grid (the board's shapes) has no
     //: command rows to line up, and is not empty for it.
     controls: [...menu.querySelectorAll('button, input, a[href], [tabindex="0"]')].filter((e) => e.getClientRects().length).length,
@@ -245,7 +262,10 @@ function judge(m) {
   const clipped = rows.filter((r) => r.clipped).map((r) => r.text);
   if (clipped.length) f.push(`clipped labels: ${JSON.stringify(clipped.slice(0, 4))}`);
   if (m.overflowX) f.push('menu scrolls sideways');
-  if (!m.isSheet && m.natural > 0 && m.box.w > 2 * m.natural + 8) f.push(`too wide: ${m.box.w}px for ${m.natural}px of content`);
+  //: A select's list is as wide as its button (`.select-menu { min-width: 100% }`, the platform's own rule), so a
+  //: full-width field on a phone owns a list that wide: the button's width is part of what it holds.
+  const floor = m.cls.includes('select-menu') && m.op ? Math.max(m.natural, m.op.r - m.op.l) : m.natural;
+  if (!m.isSheet && m.natural > 0 && m.box.w > 2 * floor + 8) f.push(`too wide: ${m.box.w}px for ${m.natural}px of content`);
   const single = rows.filter((r) => !r.multi && !r.tall);
   const hs = [...new Set(single.map((r) => r.h))];
   if (hs.length > 1 && Math.max(...hs) - Math.min(...hs) > 1) {
@@ -295,19 +315,20 @@ function judge(m) {
       f.push(`section labels on ${new Set(hs.map((h) => Math.round(h.x))).size} x`);
     }
   }
-  if (m.role === 'menu' && rows.length > 5 && !m.seps && !m.sections) f.push(`${rows.length} rows, no groups`);
+  if (m.role === 'menu' && rows.length > 5 && !m.seps && !m.sections && !m.allFlyouts) f.push(`${rows.length} rows, no groups`);
   if (!m.isSheet && m.op) {
     const { box: b, op: o } = m;
     if (b.l < -0.5 || b.t < -0.5 || b.r > m.vw + 0.5 || b.b > m.vh + 0.5) f.push(`off window: ${JSON.stringify(b)} in ${m.vw}x${m.vh}`);
     const below = b.t >= o.b - 2, above = b.b <= o.t + 2;
-    const gap = below ? b.t - o.b : above ? o.t - b.b : null;
+    let gap = below ? b.t - o.b : above ? o.t - b.b : null;
+    if (above && m.bar && m.bar.b <= o.t + 2 && m.bar.t >= b.b - 2) gap = m.bar.t - b.b;
     if (gap !== null && gap > 8) f.push(`${gap}px from its opener`);
     if (gap === null) {
       // beside, or over the opener
       const side = b.l >= o.r - 2 ? b.l - o.r : b.r <= o.l + 2 ? o.l - b.r : null;
       if (side !== null && side > 8) f.push(`${side}px beside its opener`);
       if (side === null) f.push('covers its opener');
-    } else {
+    } else if (!m.lifted) {
       const aligned = Math.abs(b.l - o.l) <= 8 || Math.abs(b.r - o.r) <= 8 || (b.l <= o.l && b.r >= o.r);
       if (!aligned) f.push(`not lined up with its opener: menu ${b.l}-${b.r}, opener ${o.l}-${o.r}`);
     }
@@ -361,6 +382,9 @@ async function sweepSurface(page, where, scope, out, restore) {
     const name = `${where} :: ${op.kind} "${op.label}"${op.host ? ' in #' + op.host : ''}`;
     if (clicked !== true) { out.push(`${name}: could not click (${clicked})`); continue; }
     await page.waitForTimeout(350);
+    //: A date or time field's first press loads its lazy panel (date-field.js) and presses again, so on a cold
+    //: server the picker opens after the fixed wait: wait for it, up to a load's time (L-general-86).
+    await page.waitForFunction((n) => { const el = document.querySelector(`[data-mm-op="${n}"]`); return !el || el.getAttribute('aria-haspopup') !== 'dialog' || el.getAttribute('aria-expanded') === 'true'; }, op.n, { timeout: 2500 }).catch(() => {});
     await page.mouse.move(2, 2);
     let m = await page.evaluate(measure, op.n);
     if (m.none) {
@@ -371,6 +395,13 @@ async function sweepSurface(page, where, scope, out, restore) {
       await page.waitForTimeout(300);
       m = await page.evaluate(measure, op.n);
     }
+    //: A date or time field opens a picker dialog, not a menu (the reminder's Due date):
+    //: opened is all this sweep checks of it; the picker's keys are dateField's own.
+    if (m.none && await page.evaluate((n) => {
+      const el = document.querySelector(`[data-mm-op="${n}"]`);
+      return el?.getAttribute('aria-haspopup') === 'dialog' && el.getAttribute('aria-expanded') === 'true'
+        && [...document.querySelectorAll('[role="dialog"]')].some((d) => d.checkVisibility() && !d.hasAttribute('data-mm-was') && d.getAttribute('aria-label') === (el.getAttribute('aria-label') || '').split(':')[0]);
+    }, op.n)) { if (VERBOSE) out.push(`${name}: a picker dialog opened`); continue; }
     if (m.none) {
       out.push(`${name}: nothing opened (aria-expanded=${m.expanded})`);
       continue;
@@ -401,6 +432,14 @@ async function sweepSurface(page, where, scope, out, restore) {
       await page.waitForTimeout(100);
       const moved = await page.evaluate(() => document.activeElement !== window.__mmFocus && !document.activeElement.matches('body'));
       if (!moved) f.push('a second ArrowDown does not walk the menu');
+    }
+    //: A select's list the arrows opened inside the menu is the innermost popup: its Escape is its own,
+    //: and the one measured here is the next (focus back on the select, then the menu closes).
+    const nested = op.kind !== 'select' && await page.evaluate(() => [...document.querySelectorAll('.select-menu:not(.hidden)')].filter((e) => e.checkVisibility()).length);
+    if (nested) {
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(150);
+      if (await page.evaluate(() => [...document.querySelectorAll('.select-menu:not(.hidden)')].some((e) => e.checkVisibility()))) f.push("Escape does not close the select's list inside it");
     }
     await page.keyboard.press('Escape');
     await page.waitForTimeout(200);
@@ -471,7 +510,7 @@ async function sweepSurface(page, where, scope, out, restore) {
     for (const kind of ['board', 'map']) {
       await closeAll(page);
       const ok = await page.evaluate(async (k) => {
-        try { const r = await api('/whiteboard/boards'); const j = await r.json(); const list = Array.isArray(j) ? j : (j.boards || []); const b = list.find((x) => (x.type || 'board') === k); if (!b) return 'none of kind ' + k; switchTab('whiteboard'); await openWhiteboardBoard(b.id); return true; } catch (e) { return String(e); }
+        try { const r = await api('/whiteboard/boards'); const j = await r.json(); const list = Array.isArray(j) ? j : (j.boards || []); let b = list.find((x) => (x.type || 'board') === k); if (!b && k === 'map') b = await apiJson('/whiteboard/boards', { method: 'POST', body: JSON.stringify({ name: 'Menus sweep map', type: 'map', layout: 'tree-right' }) }); if (!b) return 'none of kind ' + k; switchTab('whiteboard'); await openWhiteboardBoard(b.id); return true; } catch (e) { return String(e); }
       }, kind);
       await page.waitForTimeout(1500);
       if (ok === true) await sweepSurface(page, `board/${kind}`, '#whiteboard-container|#whiteboard-sidebar|.wb-topbar|#tab-library', out); else out.push(`board/${kind}: ${ok}`);

@@ -5,7 +5,7 @@
 // rings at rest, so nothing here is needed for the first frame. Loaded by
 // `LAZY_MODULES.atlasLife` (app.js) when a layered figure is first made
 // (`atlasFigure`, which then calls `atlasRigLowerAttach`, `atlasRingLoops`,
-// `atlasPropLoops` and `atlasTailAttach`); the lower body's pose for the
+// `atlasPropLoops` (atlas-props.js) and `atlasTailAttach`); the lower body's pose for the
 // state (`atlasRigLower`) came with them the same day, for the same budget;
 // `atlasTailWake` stays in atlas.js, since the rig calls it on every wake and
 // a figure only has a tail to wake once this file has attached one.
@@ -22,17 +22,17 @@
     if (!box.animate) return [];
     const { cx, cy, flat, tilt } = ATLAS_GEO.ringFrame;
     const loops = [];
-    const loop = (el, frames, ms, delay, opts = {}) => loops.push(el.animate(frames, { duration: ms, delay: -delay * ms, iterations: Infinity, direction: "alternate", easing: "ease-in-out", ...opts }));
+    const loop = (el, frames, ms, delay, opts = {}) => loops.push(el.animate(frames, { duration: ms, delay: -delay * ms, iterations: Infinity, direction: "alternate", easing: NMB_CURVE.inOut, ...opts }));
     ATLAS_GEO.rings.forEach((ring, k) => {
       const [secs, deg, squash] = ATLAS_RING_SWAY[k];
       const at = (d, f) => ({ transform: `translate(${cx}px, ${cy}px) rotate(${tilt + d}deg) scale(1, ${+(flat * f).toFixed(4)})` });
       const sway = Math.random();
       for (const el of box.querySelectorAll(`.atl-ring-frame-${k}, .atl-orbit-${k}`)) loop(el, [at(-deg, 1 - squash), at(deg, 1 + squash)], secs * 1000, sway);
       const spin = Math.random();
-      for (const el of box.querySelectorAll(`.atl-ring-frame-${k} .atl-ring-spin`)) loop(el, [{ rotate: "0deg" }, { rotate: `${k % 2 ? -360 : 360}deg` }], (34 + 9 * k) * 1000, spin, { direction: "normal", easing: "linear" });
+      for (const el of box.querySelectorAll(`.atl-ring-frame-${k} .atl-ring-spin`)) loop(el, [{ rotate: "0deg" }, { rotate: `${k % 2 ? -360 : 360}deg` }], (34 + 9 * k) * 1000, spin, { direction: "normal", easing: NMB_CURVE.linear });
     });
     for (const el of box.querySelectorAll(".atl-orbiter-glow")) loop(el, [{ scale: 0.8, opacity: 0.35 }, { scale: 1.2, opacity: 0.9 }], 2200 + Math.random() * 2400, Math.random());
-    box.querySelectorAll(".atl-orbiter-swirl").forEach((el, i) => loop(el, [{ rotate: "0deg", opacity: 0.45 }, { rotate: `${i % 2 ? -180 : 180}deg`, opacity: 0.9 }, { rotate: `${i % 2 ? -360 : 360}deg`, opacity: 0.45 }], 6000 + Math.random() * 5000, Math.random(), { direction: "normal", easing: "linear" }));
+    box.querySelectorAll(".atl-orbiter-swirl").forEach((el, i) => loop(el, [{ rotate: "0deg", opacity: 0.45 }, { rotate: `${i % 2 ? -180 : 180}deg`, opacity: 0.9 }, { rotate: `${i % 2 ? -360 : 360}deg`, opacity: 0.45 }], 6000 + Math.random() * 5000, Math.random(), { direction: "normal", easing: NMB_CURVE.linear }));
     return loops;
   }
 
@@ -174,7 +174,7 @@
   //: On the function, not the shared scope (test_global_scope_ratchet): only it reads them.
   atlasTailFollow.springs = { links: 3, stiff: 90, damp: 9, kick: 0.8, max: 26, bend: 0.55, liftKick: 40, liftMax: 12, liftBend: 0.2, earSide: 40, earLift: 3, earMax: 9 };
   //: **The streams follow the body** (INBOX 1683 c): the tail's three-link chain (`atlasTailFollow`) also
-  //: carries the lower body and the wisps a little way, each on its own link and gain, so they lag a start,
+  //: carries the wisps a little way (not the lower body, whose join holds: L-world-class-873), so they lag a start,
   //: swing past a stop and settle a beat apart (the nebula's halves have the lean's spring). It is the
   //: `translate` of their pose boxes (nothing else animates it there: the pose is `transform`, the loops
   //: `rotate` and `scale`),
@@ -194,7 +194,6 @@
         el.style.translate = v || w ? `${v}px ${w}px` : "";
       });
     };
-    put(low.boxes, 0, 0.04);
     put(low.wisps, 1, 0.07);
     atlasTailFollow.ears(box, tail.follow);
   };
@@ -490,63 +489,112 @@
   //: every drift (atlas-lazy.css, and the ring loops below). It waits five
   //: seconds after the first look so the entrance, which is always heavy, is
   //: not what it times, and looks again once a minute while it is not lite.
-  const atlasBudget = { at: 0, last: null };
+  //: **And an idle figure that is not resting is timed too** (L-ui-modernisation-318, the owner's log: the main thread at 905
+  //: to 959 ms of every second for ten seconds with no input, the corner Atlas on "Motion at rest: mains" or "always", which
+  //: play every loop by script: `nameMarkBuddyTempo` 7.5 times a second, `atlasTailFrame` every beat, headless 289 ms/s,
+  //: 138 with the lite set). The walk's look above never saw it: nothing was walking. Now, with no input for two seconds
+  //: and the rest not holding, the same frames are timed; slow ones engage the lite set, and a second slow look with lite
+  //: already on sheds to the rest (`atlasTailCalm.rest.shed`, for the visit, as lite is): the loops hold as under "still",
+  //: and the first input plays them. A machine that runs the full figure well never sees either.
+  const atlasBudget = { at: 0, last: null, born: 0 };
+  const ATLAS_MOVING = '#nm-buddy.nmb-walking, #nm-buddy[class*="nmb-act-"]';
+  //: Nobody is at the figure and its mode does not hold the loops: what a "mains" or "always" figure costs the page at idle.
+  //: **Never under "still"** (companionperf, CI: atlas idle +0.290 ms a frame against 0.2): the first two quiet seconds of a still figure are
+  //: not at rest yet, and timing them put a frame loop in the idle window; a figure that will rest in a moment is not timed.
+  function atlasIdleTimed() {
+    const rest = atlasTailCalm.rest;
+    return !rest.on && !rest.holds() && rest.quiet() && !rest.moveAt && !rest.idleAsk && !rest.stirLater && !!document.querySelector("#nm-buddy") && !document.querySelector("#nm-buddy.nm-buddy-dragging");
+  }
   function atlasFrameBudget(now) {
     const root = document.documentElement;
-    if ((atlasBudget.at && now - atlasBudget.at < 60000) || root.hasAttribute("data-atlas-lite")) return;
-    const first = !atlasBudget.at;
+    atlasBudget.born ||= now;
+    if ((atlasBudget.at && now - atlasBudget.at < 60000) || atlasTailCalm.rest.shed) return;
+    //: Only a moving figure is timed (the walk and the acts, `atlasBreathFrame.hot`): a look at rest read 60 fps and held the
+    //: next one a minute back, so a walk that began after it ran unmeasured (L-world-class-771: 49.7 fps at 4x, lite not engaged).
+    //: An idle one is timed only while it is not resting (above); the lite set judges the walk once, the idle look twice.
+    const lite = root.hasAttribute("data-atlas-lite");
+    const idle = !document.querySelector(ATLAS_MOVING);
+    if (idle ? !atlasIdleTimed() : lite) return;
+    //: The entrance's five seconds run from the figure's first frame, not from the first look at it moving.
+    const wait = Math.max(0, 5000 - (now - atlasBudget.born));
     atlasBudget.at = now;
     const run = { last: 0, start: 0, n: 0, sum: 0, long: 0 };
     const step = (t) => {
       if (document.hidden || document.querySelector("#nm-buddy.nm-buddy-dragging")) return;
-      if (run.last) {
+      //: A frame counts while the figure moves (or idles). **A look ends when that does** (companionperf, CI 0f37f1b69: atlas
+      //: idle +0.265 ms a frame against 0.2): the entrance's act ended mid-look and the loop ran on into the rest's quiet.
+      const on = idle ? atlasIdleTimed() : !!document.querySelector(ATLAS_MOVING);
+      if (run.last && on) {
         run.n += 1;
         run.sum += t - run.last;
         if (t - run.last > 32) run.long += 1;
       }
       run.last = t;
       run.start = run.start || t;
-      if (t - run.start < 3000) {
+      //: **Only a moving look**, though (companionsmooth, CI 3b1a0af28 to e7002b2fe, four reds): an idle look that ended at the
+      //: first frame with input never gathered its twenty frames, so a slow page never engaged the lite set; it runs its three
+      //: seconds and counts only the quiet frames, as before.
+      if ((on || idle) && t - run.start < 3000) {
         next();
         return;
       }
-      atlasBudget.last = { n: run.n, mean: run.n ? +(run.sum / run.n).toFixed(1) : 0, long: run.long };
-      if (run.n >= 20 && (run.sum / run.n > 21 || run.long / run.n >= 0.2)) root.setAttribute("data-atlas-lite", "");
+      atlasBudget.last = { n: run.n, mean: run.n ? +(run.sum / run.n).toFixed(1) : 0, long: run.long, idle };
+      if (run.n >= 20 && (run.sum / run.n > 21 || run.long / run.n >= 0.2)) {
+        if (!root.hasAttribute("data-atlas-lite")) {
+          root.setAttribute("data-atlas-lite", "");
+          //: An idle figure found slow looks again in eight seconds, with the lite set on: still slow, it rests.
+          if (idle) atlasBudget.at = performance.now() - 52000;
+        } else if (idle) {
+          atlasTailCalm.rest.shed = true;
+          atlasTailCalm.rest.stir();
+        }
+      }
+      //: Too few moving frames to judge: look again in five seconds, not a minute.
+      else if (run.n < 20) atlasBudget.at = performance.now() - 55000;
     };
     //: One `requestAnimationFrame` site: the first frame waits out the entrance.
     const next = () => requestAnimationFrame(step);
-    setTimeout(next, first ? 5000 : 0);
+    setTimeout(next, wait);
+  }
+  //: The corner figure under a modal or the lock (`data-cover`, avatars.js); not its large view.
+  function atlasCornerCovered(box) {
+    return !!box.closest("#nm-buddy") && nameMarkBuddyBehindCover();
   }
   function atlasTailFrame(tail, now) {
     tail.raf = 0;
     const { box, spec } = tail;
-    if (!box.isConnected) return;
+    if (!box.isConnected || tail.held) return;
     //: `data-atlas-hidden`: a hidden window, or the app locked (atlas.js).
-    const live = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !document.documentElement.hasAttribute("data-atlas-hidden");
+    //: Nor behind a dialog (`nameMarkBuddyBehindCover`): the corner figure is drawn at opacity 0 there,
+    //: yet its tail went on writing about 140 attributes a second with Settings open; the cover lifting wakes it.
+    const live = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !document.documentElement.hasAttribute("data-atlas-hidden") && !atlasCornerCovered(box);
     //: The rings' and the planets' loops run and rest with it (`atlasRingLoops`).
     //: And hold while it is carried or thrown, as its CSS loops do there
     //: (atlas-lazy.css, B87a): drawn every frame then, each one restyles.
     //: And in the lite set (`atlasFrameBudget`), where they are not played at all.
     const loops = live && !box.closest("#nm-buddy.nm-buddy-dragging") && !document.documentElement.hasAttribute("data-atlas-lite");
+    //: While the page scrolls the companion's tail stops where it is (`atlasTailCalm.scroll`, whose end wakes it); its clock
+    //: starts again from a frame's step, so the sway takes up where it stood.
+    if (live && atlasTailCalm.scroll.on && box.closest("#nm-buddy")) {
+      tail.at = 0;
+      return;
+    }
     if (live) atlasFrameBudget(now);
-    //: **Reads, then the tail's one restyle, then the writes** (INBOX 1534: this
-    //: beat's own writes, the loops' play and pause and the breath's scale,
-    //: made the next read settle style: `atlasPropsFrame` 71ms, the breath's
-    //: rise 107ms and the rest's release 73ms at 4x CPU in 45s of idle). The
-    //: props read first; the rest's release, which reads where the sway is,
-    //: comes before anything is written; the breath and the loops are writes.
+    //: **Reads, then the tail's one restyle, then the writes** (INBOX 1534: this beat's writes made the next read settle style, 71 to 107ms at 4x).
     //: Thirty a second: each draw repaints the tail's layer.
     tail.tick += 1;
-    //: The props' own loops, while each is shown (`atlasPropsFrame`).
-    atlasPropsFrame(box, live, tail.tick);
+    //: The props' own loops, while each is shown (`atlasPropLoops.frame`).
+    atlasPropLoops.frame(box, live, tail.tick);
     //: Resting on the compositor (`atlasTailRest`): nothing to draw while the
     //: state holds and the act has not run out; the breath and the props
     //: are all this beat does.
-    const holds = tail.resting && live && atlasTailCalm(tail, box) && atlasRigLower.spell(box.closest("#nm-buddy"), box) === tail.state && (now < tail.until || atlasTailCalm.resting(box, tail.state));
+    //: **The desk window sways the tail whole, awake too** (L744, the owner 2026-11-29): any state rests once settled and holds until the state changes; an act running out draws nothing new there.
+    const desk = document.body.classList.contains("desk-page");
+    const holds = tail.resting && live && (desk || atlasTailCalm(tail, box)) && atlasRigLower.spell(box.closest("#nm-buddy, #desk-pet"), box) === tail.state && (desk || now < tail.until || atlasTailCalm.resting(box, tail.state));
     if (tail.resting && !holds) atlasTailUnrest(tail);
     //: And the chest's breath (`atlasBreathFrame`), at the rate of the moment.
     atlasBreathFrame(box, live);
-    atlasBreathFrame.rate(box.atlasBreath, box.closest("#nm-buddy"), box.dataset.atlasMood, now);
+    atlasBreathFrame.rate(box.atlasBreath, box.closest("#nm-buddy, #desk-pet"), box.dataset.atlasMood, now);
     //: The held loops stay held at rest (`atlasTailCalm.rest.sync` plays them again on input).
     //: Read when `loops` flips or once a second, not every beat (B55: 120 style reads a second through an agent turn).
     //: **A nap slows the rings** (INBOX 1770): a third of the pace, by the animations' playback rate, which keeps every
@@ -559,12 +607,22 @@
       for (const anim of box.atlasLoops || []) anim.updatePlaybackRate(pace);
       box.atlasPace = pace !== 1;
     }
-    if (!atlasTailCalm.resting(box, tail.state) && (box.atlasLoopsOn !== loops || now - (box.atlasLoopsAt || 0) > 1000)) {
+    //: Nor while the page scrolls (`atlasTailCalm.scroll` holds them and plays them back).
+    if (!atlasTailCalm.resting(box, tail.state) && !atlasTailCalm.scroll.on && (box.atlasLoopsOn !== loops || now - (box.atlasLoopsAt || 0) > 1000)) {
       box.atlasLoopsOn = loops;
       box.atlasLoopsAt = now;
       for (const anim of box.atlasLoops || []) if (loops !== (anim.playState === "running")) loops ? anim.play() : anim.pause();
     }
     if (holds) {
+      //: **Resting, the beat ends** (L184: 17.6 to 42 ms a minute of beats that drew nothing). Input calls the waker; a
+      //: class, a pose or a mood wakes it through the rig's observer (`atlasRigWake`, `atlasTailWake`).
+      if (atlasTailCalm.resting(box, tail.state)) {
+        atlasTailCalm.rest.wake.add((tail.wake ||= () => {
+          atlasTailCalm.rest.wake.delete(tail.wake);
+          atlasTailWake(box);
+        }));
+        return;
+      }
       tail.raf = setTimeout(() => atlasTailFrame(tail, performance.now()), ATLAS_TAIL_REST_BEAT_MS);
       return;
     }
@@ -572,15 +630,11 @@
       tail.raf = requestAnimationFrame((t) => atlasTailFrame(tail, t));
       return;
     }
-    //: The clock runs at the wall's speed up to half a second a frame, so a
-    //: slow frame does not slow the tail (atlas601-tail.js, under load: at
-    //: four frames a second a 0.1s cap ran it at 40% and read the tip still
-    //: for over a second); the springs step in thirtieths, where they are
-    //: stable, however long the frame.
+    //: The clock runs at the wall's speed up to half a second a frame, so a slow frame does not slow the tail; the springs step in thirtieths.
     const dt = tail.at ? Math.min(0.5, (now - tail.at) / 1000) : 1 / 30;
     tail.at = now;
     if (live) {
-      const buddy = box.closest("#nm-buddy");
+      const buddy = box.closest("#nm-buddy, #desk-pet");
       const state = atlasRigLower.spell(buddy, box);
       if (state !== tail.state || now >= tail.until) atlasTailPick(tail, state, now);
       const goal = tail.goal || ATLAS_TAIL_ACTS[tail.act];
@@ -613,81 +667,176 @@
     const stretch = live ? () => 1 + 0.03 * Math.cos(tail.ph3) : null;
     atlasTailDraw(tail, (s) => atlasTailBend(s, p, live ? tail.ph : 0, live ? tail.ph2 : 0, drift, live ? tail.ph3 : 0, follow), stretch);
     tail.drawn = true;
-    //: **At rest in its corner, fifteen draws a second, not thirty** (Brief 34
-    //: decision 7: the companion must never cost the rest of the app).
-    //: Measured at 1440 on the dashboard (companionperf.js IDLE=1, a loaded
-    //: machine): the corner Atlas idle cost 35s of main thread a minute and
-    //: 1,399 layouts, against 0.5s and 3 with the companion off, most of it
-    //: this loop: a frame asked for sixty times a second to draw the tail's
-    //: paths on every other one. Resting, sitting, lying, thinking or low,
-    //: the tail moves on clocks of 1.7s and longer, so fifteen steps a second
-    //: read as the same sway, and a timer between them asks for no frames.
-    //: Walking, carried, gesturing, startled or glad, and always in the large
-    //: view, where it is the one thing on screen, it keeps the frame loop.
-    tail.calm = live && atlasTailCalm(tail, box);
+    //: **At rest in its corner, fifteen draws a second, not thirty** (Brief 34 decision 7): the tail moves on clocks of 1.7s and longer, so fifteen
+    //: steps read as the same sway and a timer between them asks for no frames. Walking, carried, gesturing, startled or glad, and the large view, keep the frame loop.
+    tail.calm = live && (desk || atlasTailCalm(tail, box));
     if (live && tail.calm && now >= tail.settle) {
       atlasTailRest(tail, p);
       tail.raf = setTimeout(() => atlasTailFrame(tail, performance.now()), ATLAS_TAIL_REST_BEAT_MS);
     } else if (live && tail.calm) {
-      tail.raf = setTimeout(() => {
+      //: **Calm, it rides the morph's tick** (`atlasTailFrame.ride`): two loops out of phase asked for about 20 main
+      //: frames a second at idle, and every one restyles each ring and orbit loop, composited or not (Atlas idle,
+      //: #224). The timer stays as the fallback, so a morph that stops never stalls the tail.
+      const ride = now - (box.atlasMorphAt || 0) < 150;
+      const id = setTimeout(() => {
         tail.raf = requestAnimationFrame((t) => atlasTailFrame(tail, t));
-      }, ATLAS_TAIL_CALM_MS);
+      }, ride ? 200 : ATLAS_TAIL_CALM_MS);
+      tail.raf = id;
+      if (ride) box.atlasRide = () => tail.raf === id && (clearTimeout(id), atlasTailFrame(tail, performance.now()));
     } else if (live) tail.raf = requestAnimationFrame((t) => atlasTailFrame(tail, t));
     else tail.at = 0;
   }
+  //: **The desk frames hold the tail at one moment** (L-ui-modernisation-151, scripts/render_desk_frames.js): drawn at
+  //: phase `w` of one beat of the sway act, the loop held from then on (two captures of a frame were 2,340 to 3,823 px
+  //: apart below the waist), the rest's sway and the breath cancelled. Returns the breath's swell for the capture's own.
+  atlasTailFrame.hold = (tail, w) => {
+    tail.held = true;
+    clearTimeout(tail.raf);
+    cancelAnimationFrame(tail.raf);
+    tail.raf = 0;
+    for (const a of tail.svg?.getAnimations?.() || []) a.cancel();
+    tail.sway = null;
+    tail.resting = false;
+    atlasBreathFrame(tail.box, false);
+    atlasTailDraw(tail, (s) => atlasTailBend(s, ATLAS_TAIL_ACTS.sway, w, w, 0, 2 * w), () => 1 + 0.03 * Math.cos(2 * w));
+    return ATLAS_BREATH_SWELL;
+  };
   const ATLAS_TAIL_CALM_MS = 66;
+  //: `box.atlasRide`: the calm tail's next beat, run by the morph's next live step (`atlasRigLower.morph.run`).
+  atlasTailFrame.ride = true;
   function atlasTailCalm(tail, box) {
-    return atlasTailCalm.states.has(tail.state) && !!box.closest("#nm-buddy") && !box.closest(".nm-viewer-figure");
+    return atlasTailCalm.states.has(tail.state) && !!box.closest("#nm-buddy, #desk-pet") && !box.closest(".nm-viewer-figure");
   }
   //: **Two seconds without input and not walking: the drawn loops stop** (owner decision Q10; the lag log: 21 rig calls a
   //: second, 20 to 27 restyles a second at rest, the dress morph alone 35 path writes a second). The CSS loops (sway,
   //: breath, glow) stay on the compositor; what stops is the script that rewrites SVG paths. `rest.at` is the last
   //: pointer, key, wheel or touch; the first input after a rest calls every waker, so a stopped loop starts within a frame.
-  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000 };
+  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300 };
+  const ATLAS_REST_MOVE_MS = 100;
   //: **Whether the rest may hold now** (the owner, 2026-11-10, decision 55: a setting, the full animation on mains power only): Settings, Appearance,
-  //: "Motion at rest" (`avatar-buddy-rest`): "always" never rests, "mains" (the default) rests on battery, "still" always rests. Read once a second;
-  //: a machine that cannot say (`getBattery`) is on mains.
+  //: "Motion at rest" (`avatar-buddy-rest`): "still" (the default, L-general-47: alive at rest was +340 to +563 ms/s of main thread, resting
+  //: +24) always rests, "mains" (opt-in) rests on battery, "always" never rests. Read once a second; a machine that cannot say (`getBattery`)
+  //: is on mains. Unplugging rests it at once: `chargingchange` runs the wakers, whose `sync` pauses the loops in that event.
   atlasTailCalm.rest.holds = () => {
     const r = atlasTailCalm.rest;
     const t = performance.now();
     if (t - (r.modeAt || -1e9) > 1000) {
       r.modeAt = t;
       try {
-        r.mode = (typeof prefs === "object" && prefs.get("avatar-buddy-rest", null)) || "mains";
+        r.mode = (typeof prefs === "object" && prefs.get("avatar-buddy-rest", null)) || "still";
       } catch (e) {
-        r.mode = "mains";
+        r.mode = "still";
       }
       if (r.mode === "mains" && !r.asked && globalThis.navigator?.getBattery) {
         r.asked = true;
         navigator.getBattery().then((b) => {
           const read = () => (r.battery = !b.charging);
           read();
-          b.addEventListener("chargingchange", read);
+          b.addEventListener("chargingchange", () => {
+            read();
+            r.wake.forEach((fn) => fn());
+          });
         }, () => {});
       }
     }
-    return r.mode === "still" || (r.mode === "mains" && !!r.battery);
+    return r.mode === "still" || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
   };
   //: At rest: a corner companion, in a calm lower-body state, not walking, doing no act, and two seconds from the last input.
+  //: **A board panned or zoomed under it is not its input** (`nameMarkBuddyCanvasZoom`): the pan's pointer moves woke the
+  //: rest and played its loops by script, which a CSS pause cannot hold (mapperf, 500 topics: worst pan frame 114 to 151ms).
   atlasTailCalm.resting = (box, state) => {
-    const buddy = box.closest("#nm-buddy");
-    return !!buddy && atlasTailCalm.states.has(state) && !/\bnmb-(walking|act-|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && performance.now() - atlasTailCalm.rest.at > atlasTailCalm.rest.after && atlasTailCalm.rest.holds();
+    const buddy = box.closest("#nm-buddy, #desk-pet");
+    if (!buddy) return false;
+    //: Under a board gesture, in any state but a walk and whatever the motion setting, as the CSS hold on a name mark is:
+    //: mid-fit (`nmb-fitting`) its 106 loops ran through a pan (mapperf: 206ms of native work in its first 250ms).
+    if (buddy.hasAttribute?.("data-board-moving")) return !/\bnmb-walking\b/.test(buddy.className);
+    return atlasTailCalm.states.has(state) && !/\bnmb-(walking|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && !atlasTailCalm.busyAct(buddy.className) && atlasTailCalm.rest.quiet() && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
   };
+  //: **A presence spell rests as idle does** (L-general-438, the owner's lag log: the stars act pegged the dashboard at
+  //: 1000 ms/s for its 150 to 420 s, 101 to 133 animations running on `#nm-buddy`). Any act ended the rest, so a spell
+  //: woke the figure's 103 loops for minutes (pf.js: 14.6 to 20.8 ms a frame against 1.6 to 2.2 resting). A spell
+  //: (`NMB_SPELLS`: tea, stars, knit...) is a long quiet pose: its own `atl-ds-*` keyframes play on (`rest.sync`
+  //: holds none of them), the figure's loops are held. Any other act is short and busy and still wakes it.
+  atlasTailCalm.busyAct = (cls) => {
+    const spells = globalThis.AvatarKit?.NMB_SPELLS || {};
+    return (String(cls).match(/\bnmb-act-[\w-]+/g) || []).some((c) => !Object.hasOwn(spells, c.slice(8)));
+  };
+  //: Two seconds from the last input, or an input whose wake is left waiting (a wheel's, a pointer move's): until it
+  //: comes, the once-a-second frames that ask must not wake it themselves.
+  atlasTailCalm.rest.quiet = () => {
+    const r = atlasTailCalm.rest;
+    return performance.now() - r.at > r.after || !!r.stirLater || !!r.moveAt || !!r.idleAsk;
+  };
+  //: **An input's wake waits for the page's answer to be drawn** (L-ui-modernisation-367): woken in a task right after
+  //: the press, about a hundred loops played and the path morph started inside the frame that shows the click's own
+  //: work (a Library press, a filter chip), each frame after it a restyle of the figure. The first idle moment, a
+  //: `wakeMs` wait at most, comes after that frame. Until then the rest is still `quiet`, so no frame wakes it early.
+  atlasTailCalm.rest.idle = () => {
+    const r = atlasTailCalm.rest;
+    if (r.idleAsk) return;
+    const go = () => ((r.idleAsk = 0), atlasTailCalm.rest.stir());
+    r.idleAsk = globalThis.requestIdleCallback ? requestIdleCallback(go, { timeout: r.wakeMs }) : setTimeout(go, 0);
+  };
+  //: **A mouse passing or pressing far away is not input to it** (L-ui-modernisation-367): each move or press woke the
+  //: rest and played its 103 loops, so every frame of a press or a hover across the page restyled the figure (3 s of a
+  //: far mouse at 4x: 1,480 to 2,183 ms of style recalc awake, 292 to 354 resting). Beyond
+  //: the reach it would look from (220px a size, `nameMarkBuddyNotice`) a move leaves it resting; nearer, its eyes follow
+  //: and a close pointer still wakes a dozing one. Its place is the held one (`nameMarkBuddyHeadAt`): no layout is read.
+  atlasTailCalm.rest.far = (event) => {
+    if (event.pointerType !== "mouse") return false;
+    const head = globalThis.AvatarKit?.nameMarkBuddyHeadAt?.();
+    if (!head || !Number.isFinite(head[0])) return false;
+    return Math.hypot(event.clientX - head[0], event.clientY - head[1]) > 220 * head[2];
+  };
+  //: **The desk window rests too** (L744: no `#nm-buddy` there, so nothing ever rested: 43% of a core). Its pet button stands in; only "always" keeps it drawing.
+
   //: Entering a rest pauses the loops that never end (the sway, the breath, the glow: on SVG parts they are drawn on the main
   //: thread, a restyle and layout a frame, 38 a second at rest); leaving it plays the ones this paused. A finite one (a blink
   //: in flight) is left to finish; one that has since been cancelled is idle, not paused, and stays so.
   atlasTailCalm.rest.sync = (box, state) => {
     const r = atlasTailCalm.rest;
+    //: The loops a rest holds: running and endless (or, under a board gesture, a look easing), never a spell's own
+    //: `atl-ds-*` keyframes, which are the act itself (L-general-438).
+    const loops = (host, board) => host.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && !/^atl-ds-/.test(a.animationName || "") && (a.effect?.getComputedTiming().iterations === Infinity || (board && !!a.transitionProperty)));
+    const acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
     if (resting && !r.held) {
-      r.held = box.closest("#nm-buddy").getAnimations({ subtree: true }).filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity);
+      const host = box.closest("#nm-buddy, #desk-pet");
+      //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased
+      //: frame repainted the figure, a zoom step 58 to 66ms with every loop held (15 to 34 with no companion).
+      const board = host.hasAttribute?.("data-board-moving");
+      r.held = loops(host, board);
+      r.heldActs = acts(host);
       for (const a of r.held) a.pause();
+      atlasTailCalm.flat?.soon(box.closest("#nm-buddy"));
+    } else if (resting && r.held) {
+      //: A spell begun or ended while resting replaced loops by its CSS: the ones its end brought back start running.
+      const host = box.closest("#nm-buddy, #desk-pet");
+      const now = acts(host);
+      if (now !== r.heldActs) {
+        r.heldActs = now;
+        const fresh = loops(host, host.hasAttribute?.("data-board-moving"));
+        for (const a of fresh) a.pause();
+        r.held.push(...fresh.filter((a) => !r.held.includes(a)));
+      }
     } else if (!resting && r.held) {
       for (const a of r.held) if (a.playState === "paused") a.play();
       r.held = null;
+      r.heldActs = "";
+      atlasTailCalm.flat?.lapse();
     }
     return resting;
+  };
+  //: **The emblem holds its breath while a pointer passes the figure** (L-ui-modernisation-367): each frame of a pass
+  //: restyled its two loops beside the figure's (companionlag.js at 4x: pass 40 to 24 ms). Held as the Timeline's scroll
+  //: holds it (`.is-held`), by one attribute on the root, until the pointer has been still a second: let go after the
+  //: figure's wait (`ATLAS_REST_MOVE_MS`) it played mid-pass at 4x, where moves come further apart (pass still 40 ms).
+  atlasTailCalm.pass = () => {
+    const root = document.documentElement;
+    clearTimeout(atlasTailCalm.pass.timer);
+    atlasTailCalm.pass.timer = setTimeout(() => root.removeAttribute("data-atlas-pass"), 1000);
+    if (!root.hasAttribute("data-atlas-pass")) root.setAttribute("data-atlas-pass", "");
   };
   //: Typing in a field is not the companion's business (B54: typing with it on made 3.4 times the layouts, the keydown
   //: 712 ms in the pacer): a key in an input, a textarea or an editor does not wake it, any other input does.
@@ -695,14 +844,104 @@
     document.addEventListener(type, (event) => {
       if (type === "keydown" && event.key !== "Enter" && event.target?.closest?.("input, textarea, select, [contenteditable]")) return;
       const r = atlasTailCalm.rest;
+      //: A board's own pan or zoom is not input to the companion either (`resting`): counted, it ended every gesture by
+      //: playing the 103 loops, and the next gesture's first step paused them again (mapperf zoom step 0, 39 to 145ms).
+      if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
+      if ((type === "pointermove" || type === "pointerdown") && atlasTailCalm.rest.far(event)) return;
+      //: Only near a figure: with no companion shown every move would hold it.
+      if (type === "pointermove" && Number.isFinite(globalThis.AvatarKit?.nameMarkBuddyHeadAt?.()?.[0])) atlasTailCalm.pass();
       const was = performance.now() - r.at > r.after;
       r.at = performance.now();
-      // In the next frame, not in the input: playing the held loops and the pacer's first beat are the input's own cost otherwise (lag log: input 320ms).
-      if (was) setTimeout(() => r.wake.forEach((fn) => fn()), 0);
+      const settle = () => (r.moveAt = setTimeout(() => ((r.moveAt = 0), atlasTailCalm.rest.idle()), ATLAS_REST_MOVE_MS));
+      //: **A pointer passing by is not yet a visit** (L-ui-modernisation-367): each move restarts the wait, so the held loops play
+      //: once the hand settles, not mid-pass (a pass at 4x played about a hundred loops 100ms in: every frame after restyled them).
+      if (type === "pointermove" && r.moveAt) return clearTimeout(r.moveAt), settle();
+      //: Any other input wakes it now, a move's wait or not.
+      if (r.moveAt && type !== "pointermove" && type !== "wheel") clearTimeout(r.moveAt), (r.moveAt = 0), atlasTailCalm.rest.idle();
+      //: **Awake too** (L-ui-modernisation-367): a pass over a figure moved a moment before ran all its loops, each frame of
+      //: the pass a restyle of them (companionlag.js at 4x: pass +40 ms over companion off). The wait makes the rest `quiet`,
+      //: so the morph's next beat holds them, and they play once the hand settles, as from a rest.
+      if (type === "pointermove" && !was) return settle();
+      if (!was) return;
+      //: A wheel's own hold wakes it at its end (`atlasTailCalm.scroll.end`), and a pointer move waits a moment for one: a
+      //: hand that moves and then wheels finds the rest pose still held, so the hold swaps in the rest's picture at once
+      //: (L-ui-modernisation-251: the wake re-posed the tail and played every loop, and the redraw under the hold cost
+      //: more than the picture saved, companioncpu.js +1.25 ms a step).
+      if (type === "wheel") r.stirLater = true;
+      else if (type === "pointermove") settle();
+      // After the frame, not in the input: playing the held loops and the pacer's first beat are the input's own cost otherwise (lag log: input 320ms).
+      else atlasTailCalm.rest.idle();
     }, { passive: true, capture: true });
   }
+  //: **Held while the page scrolls** (L-ui-modernisation-202): every scroll frame restyled the figure's running loops
+  //: (companioncpu.js: 10 to 11 ms a wheel step more with Atlas shown). A wheel or a touch drag pauses every loop that
+  //: never ends (`pause()`: each keeps its phase, so nothing jumps) and the morph draws nothing. After `quiet` ms
+  //: with no scroll since the last `scrollend` (or input, where it never fires) it plays back the ones it paused and no other. A scroll with no wheel
+  //: or touch (the chat following a streamed answer) holds nothing. Collected a task after the input, so a loop the
+  //: rest's wake plays (`atlasTailCalm.rest.wake`) is held too. `atlasRigFrame.held` is the rig's copy (atlas-motion.js loads alone too).
+  atlasTailCalm.scroll = { on: false, held: null, timer: 0, quiet: 200 };
+  atlasTailCalm.scroll.start = () => {
+    const s = atlasTailCalm.scroll;
+    clearTimeout(s.timer);
+    s.timer = setTimeout(s.end, s.quiet);
+    if (s.on) return;
+    //: A pointer move's wake still waiting is the hold's to give at its end.
+    const rest = atlasTailCalm.rest;
+    if (rest?.moveAt) clearTimeout(rest.moveAt), (rest.moveAt = 0), (rest.stirLater = true);
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy) return;
+    s.on = true;
+    atlasRigFrame.held = true;
+    s.held = buddy.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity);
+    for (const a of s.held) a.pause();
+    //: The flat figure stands in from here (`atlasTailCalm.flat`): at once when the rest drew it, else once drawn.
+    atlasTailCalm.flat?.hold(buddy, () => s.on);
+  };
+  atlasTailCalm.scroll.end = () => {
+    const s = atlasTailCalm.scroll;
+    clearTimeout(s.timer);
+    //: The live figure back first, in the pose the picture showed, then its loops.
+    atlasTailCalm.flat?.release();
+    for (const a of s.held || []) if (a.playState === "paused") a.play();
+    s.on = false;
+    s.held = null;
+    //: The tail's and the rig's frames stopped where they stood (`atlasTailFrame`, `atlasRigFrame`); they take up from there.
+    atlasRigFrame.held = false;
+    for (const box of document.getElementById("nm-buddy")?.querySelectorAll(".atl-figure-box") || []) atlasRigWake(box);
+    //: And the rest's wake a wheel or a move from rest left waiting.
+    if (atlasTailCalm.rest?.stirLater) (atlasTailCalm.rest.stirLater = false), atlasTailCalm.rest.stir();
+  };
+  for (const type of typeof document.addEventListener === "function" ? ["wheel", "touchmove", "scroll", "scrollend"] : []) {
+    document.addEventListener(type, () => {
+      const s = atlasTailCalm.scroll;
+      //: Not at once: a discrete wheel ends a scroll at every step (companioncpu.js: 66 in 72 steps), and ending the hold
+      //: there paused and played every loop again on each one; the quiet spell ends it, re-armed here.
+      if (type === "scrollend") {
+        if (!s.on) return;
+        clearTimeout(s.timer);
+        s.timer = setTimeout(s.end, s.quiet);
+        return;
+      }
+      if (type === "scroll") return s.on && s.start();
+      setTimeout(s.start, 0);
+    }, { passive: true, capture: true });
+  }
+  //: End of the scroll hold.
+  //: Every waker, now: input, or the desk window leaving its rest (desk-companion.js `show`).
+  atlasTailCalm.rest.stir = () => [...atlasTailCalm.rest.wake].forEach((fn) => fn());
   //: On the function, not the shared scope (test_global_scope_ratchet): only it reads them.
   atlasTailCalm.states = new Set(["idle", "sit", "lie", "think", "sad", "hang", "coil", "ripple_calm", "pool", "heavy"]);
+  //: **A wake waits `wakeMs`, and none plays what a board gesture holds.** The pointer arriving on a board just before
+  //: its wheel woke the rest: about 103 loops played, then the zoom's start paused them, each a restyle of the figure
+  //: in the zoom's first step (mapperf, 500 topics: 41 to 60ms with Atlas, 22 to 25 without). The gesture's start
+  //: runs `stir` itself; its end comes here, so a gesture that follows within the wait finds the loops still held.
+  atlasTailCalm.rest.soon = () => {
+    const r = atlasTailCalm.rest;
+    clearTimeout(r.soonTimer);
+    r.soonTimer = setTimeout(() => {
+      if (!globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) atlasTailCalm.rest.stir();
+    }, atlasTailCalm.rest.wakeMs);
+  };
   //: **At rest the tail goes to the compositor** (Brief 34 continues, step 2;
   //: decision 7, under 1ms a minute beyond the face): fifteen path draws a
   //: second were about 770 layouts and 2s of script a minute at rest in the
@@ -730,8 +969,12 @@
     const at = ([d, k]) => ({ transform: `rotate(${d}deg) scale(${k})` });
     tail.swayKeys = [[0, 1], [deg, 1.015], [0, 1], [-deg, 0.99], [0, 1]];
     tail.sway = svg.animate(tail.swayKeys.map(at), {
-      duration: Math.round(Math.max(2.4, p.period) * 1000), iterations: Infinity, easing: "ease-in-out",
+      duration: Math.round(Math.max(2.4, p.period) * 1000), iterations: Infinity, easing: NMB_CURVE.inOut,
     });
+    //: Settled after the rest began, it starts held with the rest's other loops (L744).
+    //: Through `globalThis`: the function is also run on its own, without the rest's table (test_atlas_cover_1587).
+    const held = globalThis.atlasTailCalm?.rest.held;
+    if (held) tail.sway.pause(), held.push(tail.sway);
   }
   function atlasTailUnrest(tail) {
     const { box, svg } = tail;
@@ -753,17 +996,23 @@
     }
     tail.sway.cancel();
     tail.sway = null;
-    if (from) svg.animate([{ transform: from }, { transform: "none" }], { duration: 400, easing: "cubic-bezier(0.33, 0, 0.2, 1)" });
+    if (from) svg.animate([{ transform: from }, { transform: "none" }], { duration: 400, easing: NMB_CURVE.settle });
   }
   function atlasTailDraw(tail, bend, stretch) {
+    if (atlasTailFrame.kit.hold === tail) return;
     const { pts, turn, segs } = atlasTailShape(tail.rest, bend, stretch);
     const d = atlasTailKit.paths(tail.spec, segs);
     const { paths } = tail;
-    paths.edge?.setAttribute("d", d.body);
-    for (const el of paths.body) el.setAttribute("d", d.body);
-    paths.silk?.setAttribute("d", d.silk);
-    paths.stream?.setAttribute("d", d.stream);
-    if (paths.filaments) paths.filaments.setAttribute("d", d.filaments);
+    //: Written only when the string moved (L-ui-modernisation-367): each write restyles the figure's running loops.
+    const shown = (tail.shownD ||= {});
+    if (shown.body !== d.body) {
+      paths.edge?.setAttribute("d", d.body);
+      for (const el of paths.body) el.setAttribute("d", d.body);
+    }
+    if (shown.silk !== d.silk) paths.silk?.setAttribute("d", d.silk);
+    if (shown.stream !== d.stream) paths.stream?.setAttribute("d", d.stream);
+    if (paths.filaments && shown.filaments !== d.filaments) paths.filaments.setAttribute("d", d.filaments);
+    Object.assign(shown, d);
     const f = atlasTailKit.num;
     //: Each star rides the sample nearest it, turned with it.
     if (tail.specks) {
@@ -782,115 +1031,6 @@
       tail.tipG.setAttribute("transform", `translate(${f(ex - tx)} ${f(ey - ty)}) rotate(${f((turn[turn.length - 1] * 180) / Math.PI)} ${f(tx)} ${f(ty)})`);
     }
     tail.shape = { pts, turn };
-  }
-
-  //: **The props and icons have a life of their own** (INBOX 623, the owner:
-  //: "can the atlas agent also animate the props and icons as well for
-  //: various actions and behaviours??"). Each prop Atlas holds or shows is
-  //: drawn in the arm, the head or the body it belongs to, so it already
-  //: moves with the hand and the body (and the rig's and the act's hand-overs
-  //: ease it, 250 to 500ms); here each gets a small motion of its own while it
-  //: is shown: the lantern swings on its string and its star flickers, the
-  //: bell sways from its top, the offline link sparks, the music's cups pulse,
-  //: the moon on its ear rocks, the reading lenses catch the light, the book's
-  //: pages lift and its constellation twinkles, the map's stars twinkle and
-  //: the map rocks on its corner, the coil breathes, the startle's bubble
-  //: wobbles and its "!" pops. Every turn is about the prop's grip (its
-  //: string's top, its hinge, its corner, the ear), so the grip never leaves
-  //: what holds it (atlas623-props.js). Each loop starts and ends at rest, so
-  //: a still frame is the drawn pose: with Avatar animation off, under reduce
-  //: motion, off screen or on a hidden tab they rest there (`atlasPropsFrame`).
-  //: Web Animations of transform, rotate, scale and opacity only (the boot
-  //: stylesheets are at their budget), run only while the prop is shown.
-  //: [selector, grip [x, y] in the drawing's units (null: the element's own
-  //: box, `box` its centre, `top` its top middle), frames, ms, stagger]
-  const ATLAS_PROP_LOOPS = [
-    //: Hand props: the lantern on its string (48.2, 61), the bell from its top.
-    [".nmp-lantern", [48.2, 61], [{ rotate: "0deg" }, { rotate: "6deg" }, { rotate: "0deg" }, { rotate: "-5deg" }, { rotate: "0deg" }], 2600, 0],
-    [".nmp-lantern .atl-sparkle", "box", [{ opacity: 1, scale: 1 }, { opacity: 0.55, scale: 0.86 }, { opacity: 0.95, scale: 1.08 }, { opacity: 0.7, scale: 0.94 }, { opacity: 1, scale: 1 }], 900, 0],
-    [".nmp-bell", "top", [{ rotate: "0deg" }, { rotate: "4deg" }, { rotate: "0deg" }, { rotate: "-4deg" }, { rotate: "0deg" }], 2200, 0],
-    [".nmp-cable .atl-prop-zap", null, [{ opacity: 1 }, { opacity: 0.15 }, { opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }], 700, 0],
-    //: Head props: the cups' glow to a beat, the moon rocking from its top
-    //: (hung on the ear), the lenses' light.
-    [".nmp-headphones .atl-prop-cup-glow", "box", [{ opacity: 1, scale: 1 }, { opacity: 0.5, scale: 0.75 }, { opacity: 1, scale: 1 }], 1000, 0.5],
-    [".nmp-nightcap", "top", [{ rotate: "0deg" }, { rotate: "-7deg" }, { rotate: "0deg" }, { rotate: "5deg" }, { rotate: "0deg" }], 4200, 0],
-    [".nmp-glasses .atl-prop-lens", null, [{ opacity: 1 }, { opacity: 0.72 }, { opacity: 1 }], 3200, 0.4],
-    //: Ground props: the book's right page lifts from the spine and its left
-    //: settles, its stars twinkle; the map rocks on its lower corner, its
-    //: stars twinkle; the coil breathes about its middle.
-    [".nmp-book .atl-prop-page:nth-of-type(2)", [31, 59.3], [{ scale: "1 1" }, { scale: "1 0.86" }, { scale: "1 1" }], 1700, 0],
-    [".nmp-book .atl-prop-page:nth-of-type(1)", [31, 59.3], [{ scale: "1 1" }, { scale: "1 0.95" }, { scale: "1 1" }], 2300, 0],
-    [".nmp-book .atl-node-dot", null, [{ opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }], 1600, 0.2],
-    [".nmp-map", [42, 92.4], [{ rotate: "0deg" }, { rotate: "1.6deg" }, { rotate: "0deg" }, { rotate: "-1.2deg" }, { rotate: "0deg" }], 3800, 0],
-    [".nmp-map .atl-node-dot", null, [{ opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }], 1800, 0.25],
-    [".nmp-coil", [31, 72], [{ scale: "1 1" }, { scale: "1.03 1.06" }, { scale: "1 1" }], 3000, 0],
-    //: Icons: the startle's bubble wobbles about its middle, its "!" pops.
-    [".nmp-bubble", "box", [{ scale: "1 1" }, { scale: "1.03 0.97" }, { scale: "0.98 1.02" }, { scale: "1 1" }], 900, 0],
-    [".atl-fx-bang", [10, 10], [{ scale: 1, rotate: "0deg" }, { scale: 1.18, rotate: "-6deg" }, { scale: 1, rotate: "0deg" }], 600, 0],
-  ];
-  function atlasPropLoops(box) {
-    if (!box.animate) return [];
-    const loops = [];
-    for (const [sel, grip, frames, ms, stagger] of ATLAS_PROP_LOOPS) {
-      box.querySelectorAll(sel).forEach((el, k) => {
-        if (grip === "box" || grip === "top") {
-          el.style.transformBox = "fill-box";
-          el.style.transformOrigin = grip === "box" ? "50% 50%" : "50% 0";
-        } else if (grip) el.style.transformOrigin = `${grip[0]}px ${grip[1]}px`;
-        const anim = el.animate(frames, { duration: ms, iterations: Infinity, easing: "ease-in-out", id: "atl-prop" });
-        anim.cancel();
-        //: Staggered rows (a constellation's stars) start a step apart.
-        loops.push({ anim, el, root: el.closest(".nmp, .atl-fx-bang") || el, lag: (k * stagger * ms) % ms, on: false });
-      });
-    }
-    return loops;
-  }
-  //: Each loop runs while its prop shows and motion is live, and is cancelled
-  //: (its drawn pose) otherwise, not paused: the companion's pacer
-  //: (`nameMarkBuddyTempo`) holds and steps by hand whatever animates inside
-  //: its drawing while it idles, so a paused loop would still be stepped, and
-  //: playing state is the pacer's to set while one runs. Read every eighth
-  //: frame of the tail's loop: a prop's own fade-in is 0.16s, so it is moving
-  //: by the time it is whole.
-  //: A prop shows by a class (an act, a mood), which wakes the rig
-  //: (`atlasRigWake`, `box.atlasDirtyAt`): it is looked for in the 1.5 s after
-  //: a wake, its fade's time and more, and not again until the next (B87a: an
-  //: opacity read every eighth frame was 22 forced restyles in a 1.3 s carry).
-  function atlasPropsFrame(box, live, tick) {
-    const loops = box.atlasPropLoops;
-    if (!loops?.length || (live && tick % 8)) return;
-    const set = (shown) => {
-      for (const loop of loops) {
-        const on = shown ? shown.get(loop.root) : false;
-        if (on === loop.on) continue;
-        loop.on = on;
-        if (on) {
-          loop.anim.play();
-          loop.anim.currentTime = loop.lag;
-        } else loop.anim.cancel();
-      }
-    };
-    if (!live) {
-      box.atlasPropsAt = 0;
-      set(null);
-      return;
-    }
-    if (box.atlasPropsAt > (box.atlasDirtyAt || 0) + 1500 || box.atlasPropsLooking) return;
-    box.atlasPropsAt = performance.now();
-    //: **The opacity is read in a task after a drawn frame, never in the tail's frame callback** (INBOX 1766, the
-    //: owner's Windows log: "animation loops 73 ms", 47 to 137ms of forced style at 4x CPU, once a wake). The tail's
-    //: step runs before the frame's style pass, so a read here paid for every class an act or a mood had written
-    //: since the last draw; the read in the task that follows the frame (`atlasRigWake.afterPaint`, as the rig's own
-    //: look) finds style settled. A prop's fade is 0.16s and the look is a frame late: the loop starts as it is whole.
-    box.atlasPropsLooking = true;
-    atlasRigWake.afterPaint(() => {
-      box.atlasPropsLooking = false;
-      //: Gone, hidden or not live since (`atlasPropsAt` zeroed): nothing to read.
-      if (!box.isConnected || document.hidden || !box.atlasPropsAt) return;
-      const shown = new Map();
-      for (const loop of loops) if (!shown.has(loop.root)) shown.set(loop.root, +getComputedStyle(loop.root).opacity > 0.05);
-      set(shown);
-    }, 1);
   }
 
   //: **The chest breathes** (INBOX 687, the owner: "does the companion or at
@@ -933,11 +1073,15 @@
     if (box.atlasBreath?.look === look) return;
     //: Not under the entrance fade: started while `#nm-buddy` is opacity 0 the
     //: torso counts as an empty box and the compositor refuses it for good
-    //: (Chromium status bit 17; both torsos on the reload path, none when
+    //: (Chromium status bit 17; the torso boxes on the reload path, none when
     //: started a beat later). One style read, only at a start or a retune.
     const faded = box.closest?.("#nm-buddy");
     if (faded && +getComputedStyle(faded).opacity === 0) return;
-    box.atlasTorsos ||= [...box.querySelectorAll(".atl-layer-body .nmb-torso")];
+    box.atlasTorsos ||= [...box.querySelectorAll(".atl-lw-torso")];
+    //: The lower body swells about the join with the chest (its own box, `.atl-lw-join`): the torso alone grew
+    //: 0.19 units a side at the join (L-world-class-873). The band (the dress's top, `.atl-lower-band`) is in the torso's
+    //: own layer, so it takes the torso's box and its swell. Both on the compositor, no per-tick write.
+    box.atlasJoins ||= [...box.querySelectorAll(".atl-lw-join")];
     if (box.atlasBreath) for (const anim of box.atlasBreath.anims) anim.cancel();
     box.atlasBreath?.rise?.updatePlaybackRate?.(1);
     //: The rise's clock is read here only, at a start or a retune (`getAnimations`
@@ -948,12 +1092,13 @@
     const period = going ? +rise.effect.getComputedTiming().duration : look === "feminine" ? 4000 : 4600;
     const [sx, sy] = ATLAS_BREATH_SWELL;
     const frames = [{ transform: "scale(1, 1)" }, { transform: `scale(${1 + sx}, ${1 + sy})` }, { transform: "scale(1, 1)" }];
-    const anims = box.atlasTorsos.map((el) => {
-      const anim = el.animate(frames, { duration: period, iterations: Infinity, easing: "cubic-bezier(0.37, 0, 0.63, 1)", id: "atl-breath" });
+    const start = (el, keys) => {
+      const anim = el.animate(keys, { duration: period, iterations: Infinity, easing: NMB_CURVE.inOut, id: "atl-breath" });
       if (going && rise.startTime !== null) anim.startTime = rise.startTime;
       else if (going) anim.currentTime = rise.currentTime;
       return anim;
-    });
+    };
+    const anims = [...box.atlasTorsos.map((el) => start(el, frames)), ...box.atlasJoins.map((el) => start(el, frames))];
     box.atlasBreath = { look, anims, rise: going ? rise : null, rate: 1 };
   }
   //: **The breath quickens and eases** (INBOX 1719 b): a walk, a carry or a lively act leaves the figure out of breath and
@@ -981,7 +1126,7 @@
   //: which wrap the dress) and both tails take a pose per state, on top of
   //: the pose's own CSS: each variant is [turn about the hips, width, length,
   //: lean (skew), the tail's turn], in degrees and scales; `ms` and `ease`
-  //: are the change's time and curve (a curve past 1 overshoots and settles,
+  //: are the change's time and its curve's name in `NMB_CURVE` (a curve past 1 overshoots and settles,
   //: a flick or a snap; an ease in and out is a slow curl). A walk's turns and lean take
   //: the way it goes (it trails behind and stretches). One variant is picked
   //: at random as a state begins, and at rest a new one every 8 to 14
@@ -992,59 +1137,67 @@
   //: (and the CSS 42 more lying down); it turns at most 4 now, about the join,
   //: and takes its width from the torso there, so the two read as one chain.
   const ATLAS_LOWER_STATES = {
-    idle: { ms: 900, ease: "cubic-bezier(0.45, 0, 0.35, 1)", v: [[-2.5, 1, 1, 2, -5], [2, 1, 1.02, -2, 4], [3.5, 0.98, 1, 1, 7], [-1, 1.02, 0.99, -3, -2]] },
-    walk: { ms: 450, ease: "cubic-bezier(0.34, 1.3, 0.64, 1)", v: [[-9, 0.94, 1.08, 6, -12], [-7, 0.95, 1.1, 8, -9], [-11, 0.93, 1.06, 4, -15]] },
-    sit: { ms: 550, ease: "cubic-bezier(0.34, 1.25, 0.6, 1)", v: [[3, 1.1, 0.86, -3, -14], [-3, 1.08, 0.88, 3, 14], [2, 1.12, 0.84, -2, -10]] },
-    lie: { ms: 600, ease: "cubic-bezier(0.4, 1.15, 0.6, 1)", v: [[3, 1, 0.86, -3, 24], [2, 1.02, 0.9, -2, 30], [4, 0.99, 0.88, -4, 19]] },
-    gesture: { ms: 350, ease: "cubic-bezier(0.3, 1.6, 0.6, 1)", v: [[-5, 0.98, 0.95, 4, 9], [-3, 1, 0.94, 6, 12], [-6, 0.97, 0.96, 3, 7]] },
-    think: { ms: 900, ease: "cubic-bezier(0.45, 0, 0.55, 1)", v: [[6, 1, 0.97, -4, 12], [4, 0.99, 0.96, -6, 16], [-3, 1, 0.98, 3, 9]] },
-    happy: { ms: 380, ease: "cubic-bezier(0.25, 1.8, 0.5, 1)", v: [[-6, 1.02, 0.94, 5, -10], [5, 1.02, 0.95, -5, -14], [-4, 1.03, 0.93, 3, -8]] },
-    sad: { ms: 800, ease: "cubic-bezier(0.5, 0, 0.6, 1)", v: [[1.5, 0.96, 1.07, -1, 16], [-1.5, 0.97, 1.06, 1, 20], [0.5, 0.95, 1.08, -2, 24]] },
-    startle: { ms: 260, ease: "cubic-bezier(0.2, 2, 0.4, 1)", v: [[-4, 0.94, 0.9, 4, -18], [-3, 0.95, 0.92, 5, -22], [3, 0.93, 0.91, -4, -14]] },
+    idle: { ms: 900, ease: "settle", v: [[-2.5, 1, 1, 2, -5], [2, 1, 1.02, -2, 4], [3.5, 0.98, 1, 1, 7], [-1, 1.02, 0.99, -3, -2]] },
+    walk: { ms: 450, ease: "spring", v: [[-9, 0.94, 1.08, 6, -12], [-7, 0.95, 1.1, 8, -9], [-11, 0.93, 1.06, 4, -15]] },
+    sit: { ms: 550, ease: "spring", v: [[3, 1.1, 0.86, -3, -14], [-3, 1.08, 0.88, 3, 14], [2, 1.12, 0.84, -2, -10]] },
+    lie: { ms: 600, ease: "spring", v: [[3, 1, 0.86, -3, 24], [2, 1.02, 0.9, -2, 30], [4, 0.99, 0.88, -4, 19]] },
+    gesture: { ms: 350, ease: "flick", v: [[-5, 0.98, 0.95, 4, 9], [-3, 1, 0.94, 6, 12], [-6, 0.97, 0.96, 3, 7]] },
+    think: { ms: 900, ease: "inOut", v: [[6, 1, 0.97, -4, 12], [4, 0.99, 0.96, -6, 16], [-3, 1, 0.98, 3, 9]] },
+    happy: { ms: 380, ease: "pop", v: [[-6, 1.02, 0.94, 5, -10], [5, 1.02, 0.95, -5, -14], [-4, 1.03, 0.93, 3, -8]] },
+    sad: { ms: 800, ease: "inOut", v: [[1.5, 0.96, 1.07, -1, 16], [-1.5, 0.97, 1.06, 1, 20], [0.5, 0.95, 1.08, -2, 24]] },
+    startle: { ms: 260, ease: "snap", v: [[-4, 0.94, 0.9, 4, -18], [-3, 0.95, 0.92, 5, -22], [3, 0.93, 0.91, -4, -14]] },
     //: Asleep (INBOX 1680, the owner: "even when it is sleeping, it still sticks
     //: up"): the lower body curls and droops, a slow ease, shorter and wider
-    //: than a lie, the tail wrapped round (a turn well past a lie's).
-    curl: { ms: 1600, ease: "cubic-bezier(0.45, 0, 0.35, 1)", v: [[4, 1.1, 0.74, -6, 38], [-3, 1.12, 0.72, 6, -34], [3.5, 1.08, 0.76, -5, 44]] },
+    //: than a lie, the tail wrapped round (a turn well past a lie's). The first row shears 3.2 degrees, not the join's whole
+    //: 4: the desk's sleeping frames bake it, and at 4 the streams could not lean toward it at all (L-ui-modernisation-150).
+    curl: { ms: 1600, ease: "inOut", v: [[3, 1.1, 0.74, -5, 38], [-3, 1.12, 0.72, 6, -34], [3.5, 1.08, 0.76, -5, 44]] },
     //: INBOX 1681 (the owner: "crouching down ... lounging ... gliding ... hanging"): a squat folds the
     //: lower body short and wide, a lounge lays it out to one side, a glide trails it long and thin behind
     //: the lean, a drift lets it hang loose and slow, a hang lets it swing from the hips. The act's own
     //: variant (`data-variant`) picks the row, so the body and the lower body agree; the turn stays
     //: within 4 degrees (INBOX 615 and 619) and the lean, the tail and the stretch do the posing.
-    crouch: { ms: 700, ease: "cubic-bezier(0.34, 1.15, 0.6, 1)", v: [[2, 1.14, 0.7, -3, -16], [-3, 1.1, 0.74, 4, 12], [1.5, 1.18, 0.66, -2, -22]] },
-    lounge: { ms: 900, ease: "cubic-bezier(0.4, 1.1, 0.6, 1)", v: [[3.5, 1.06, 0.84, -4, 26], [-2, 1.1, 0.8, 2, -20], [2, 1.04, 0.88, -3, 16]] },
-    glide: { ms: 800, ease: "cubic-bezier(0.3, 0.9, 0.5, 1)", v: [[-3.5, 0.9, 1.14, 8, -34], [-2, 0.88, 1.18, 6, -42], [-3.8, 0.92, 1.12, 10, -28]] },
-    drift: { ms: 1400, ease: "cubic-bezier(0.45, 0, 0.35, 1)", v: [[2, 1.02, 1.04, -4, 18], [-3, 1.08, 0.88, 3, -24], [3.8, 1, 1.08, -6, 32]] },
-    hang: { ms: 700, ease: "cubic-bezier(0.34, 1.2, 0.6, 1)", v: [[1.5, 0.96, 1.08, -2, 10], [-2, 0.95, 1.1, 3, -14], [2.5, 0.97, 1.06, -3, 18]] },
+    crouch: { ms: 700, ease: "spring", v: [[2, 1.14, 0.7, -3, -16], [-3, 1.1, 0.74, 4, 12], [1.5, 1.18, 0.66, -2, -22]] },
+    lounge: { ms: 900, ease: "spring", v: [[3.5, 1.06, 0.84, -4, 26], [-2, 1.1, 0.8, 2, -20], [2, 1.04, 0.88, -3, 16]] },
+    glide: { ms: 800, ease: "glide", v: [[-3.5, 0.9, 1.14, 8, -34], [-2, 0.88, 1.18, 6, -42], [-3.8, 0.92, 1.12, 10, -28]] },
+    drift: { ms: 1400, ease: "inOut", v: [[2, 1.02, 1.04, -4, 18], [-3, 1.08, 0.88, 3, -24], [3.8, 1, 1.08, -6, 32]] },
+    hang: { ms: 700, ease: "spring", v: [[1.5, 0.96, 1.08, -2, 10], [-2, 0.95, 1.1, 3, -14], [2.5, 0.97, 1.06, -3, 18]] },
     //: E6 (companion-asks B1, B3: "the lower body follows the pose"): leaning on a wall or edge (the weight on one
     //: hip, the hem pulled to the other side), legs over an edge (the hem let straight down, long, a slow swing), a
     //: kick of them (quick, the hem thrown out), a swing from a bar (the hem a pendulum, wide turns of the tail) and a
     //: sloth hang (limp and long, barely moving). The act or pose names the row; the turn stays inside the 4 degrees.
-    lean: { ms: 650, ease: "cubic-bezier(0.4, 1.1, 0.6, 1)", v: [[3, 1.02, 0.96, 7, 14], [-3, 1.02, 0.95, -7, -12], [2, 1.03, 0.97, 5, 18]] },
-    dangle: { ms: 900, ease: "cubic-bezier(0.45, 0.1, 0.4, 1)", v: [[1.5, 1.04, 1.08, -3, 12], [-2, 1.05, 1.12, 4, -10], [2.5, 1.03, 1.1, -2, 16]] },
-    kick: { ms: 320, ease: "cubic-bezier(0.2, 1.9, 0.4, 1)", v: [[-3.5, 1.02, 1.05, 9, -22], [3, 1.03, 1.03, -9, 24], [-2, 1.02, 1.06, 7, -18]] },
-    swing: { ms: 520, ease: "cubic-bezier(0.34, 1.3, 0.6, 1)", v: [[3, 0.96, 1.1, 8, 24], [-3, 0.95, 1.12, -8, -26], [2, 0.97, 1.09, 6, 20]] },
-    sloth: { ms: 1500, ease: "cubic-bezier(0.5, 0, 0.6, 1)", v: [[1, 1.02, 1.14, -1, 26], [-1.5, 1.03, 1.16, 1, -22], [1.5, 1.02, 1.12, -2, 30]] },
+    //: L173: `dress` is the dress's own [shear gain, stretch gain] (else 0.4 and 0.5, below): a lean's hem sweeps to one side (every row the same way, so no blend of two comes back to upright) and a
+    //: float's trails long, each 6 px or more past a standing idle's box.
+    lean: { ms: 650, ease: "spring", dress: [1, 0.5], v: [[3, 1.1, 0.96, 18, 14], [-3, 1.1, 0.95, 14, -12], [2, 1.12, 0.97, 20, 18]] },
+    //: L173 (the owner's call under standing order 3): a float, hovering, trails a longer, narrower hem than standing idle (a fifth
+    //: narrower, a fifth longer: 6 px or more past it each way), slow and loose.
+    float: { ms: 1200, ease: "inOut", dress: [0.4, 1], v: [[2, 0.84, 1.22, 6, -20], [-2.5, 0.82, 1.26, -6, 18], [3, 0.86, 1.2, 5, -26]] },
+    dangle: { ms: 900, ease: "inOut", v: [[1.5, 1.04, 1.08, -3, 12], [-2, 1.05, 1.12, 4, -10], [2.5, 1.03, 1.1, -2, 16]] },
+    kick: { ms: 320, ease: "snap", v: [[-3.5, 1.02, 1.05, 9, -22], [3, 1.03, 1.03, -9, 24], [-2, 1.02, 1.06, 7, -18]] },
+    swing: { ms: 520, ease: "sway", v: [[3, 0.96, 1.1, 8, 24], [-3, 0.95, 1.12, -8, -26], [2, 0.97, 1.09, 6, 20]] },
+    sloth: { ms: 1500, ease: "inOut", v: [[1, 1.02, 1.14, -1, 26], [-1.5, 1.03, 1.16, 1, -22], [1.5, 1.02, 1.12, -2, 30]] },
     //: atlascat-1108 C5 (`atlasRigLower.spell` says when): a gust lifts the hem on a fast glide, the legs tucked under
     //: cross-legged, a slow ripple root to hem in a calm spell, a quick flutter when excited, spread flat after a
     //: long sit, a playful kick of the hem when glad, a spiral that unwinds after a twirl, and heavy when tired.
-    billow: { ms: 380, ease: "cubic-bezier(0.25, 1.7, 0.5, 1)", v: [[-3, 0.92, 1.1, 9, -30], [-2, 0.9, 1.14, 11, -38], [-3.5, 0.94, 1.08, 7, -26]] },
-    coil: { ms: 800, ease: "cubic-bezier(0.34, 1.15, 0.6, 1)", v: [[2, 1.14, 0.7, -2, 20], [-2, 1.16, 0.68, 2, -18], [1.5, 1.12, 0.72, -3, 26]] },
-    ripple_calm: { ms: 1400, ease: "cubic-bezier(0.45, 0, 0.55, 1)", v: [[1.5, 1, 1.03, -3, 8], [-2, 1.02, 1.01, 3, -10], [2.5, 1, 1.04, -2, 12]] },
-    flutter: { ms: 300, ease: "cubic-bezier(0.25, 1.8, 0.5, 1)", v: [[-3, 1.03, 0.97, 6, -16], [3, 1.03, 0.96, -6, 18], [-2, 1.04, 0.97, 4, -12]] },
-    pool: { ms: 1200, ease: "cubic-bezier(0.4, 1.1, 0.6, 1)", v: [[3, 1.18, 0.62, -3, 30], [-3, 1.2, 0.6, 3, -28], [2, 1.16, 0.64, -2, 24]] },
-    hem_kick: { ms: 320, ease: "cubic-bezier(0.2, 2, 0.4, 1)", v: [[-3.5, 1.02, 0.96, 8, -22], [3, 1.03, 0.95, -9, 24], [-2, 1.02, 0.97, 6, -18]] },
-    spiral: { ms: 700, ease: "cubic-bezier(0.3, 1.3, 0.5, 1)", v: [[3.8, 0.96, 1.02, 10, 34], [-3.8, 0.95, 1.04, -12, -40], [3, 0.97, 1, 8, 28]] },
+    billow: { ms: 380, ease: "pop", v: [[-3, 0.92, 1.1, 9, -30], [-2, 0.9, 1.14, 11, -38], [-3.5, 0.94, 1.08, 7, -26]] },
+    //: The first row keeps the tail up off the seat: reduced motion and the desk's meditate frame draw it, and a tail turned
+    //: down 20 degrees hung 5 to 9 px under the floor the figure sits on (L-ui-modernisation-152).
+    coil: { ms: 800, ease: "spring", v: [[-2, 1.16, 0.68, 2, -18], [2, 1.14, 0.7, -2, 20], [1.5, 1.12, 0.72, -3, 26]] },
+    ripple_calm: { ms: 1400, ease: "inOut", v: [[1.5, 1, 1.03, -3, 8], [-2, 1.02, 1.01, 3, -10], [2.5, 1, 1.04, -2, 12]] },
+    flutter: { ms: 300, ease: "pop", v: [[-3, 1.03, 0.97, 6, -16], [3, 1.03, 0.96, -6, 18], [-2, 1.04, 0.97, 4, -12]] },
+    pool: { ms: 1200, ease: "spring", v: [[3, 1.18, 0.62, -3, 30], [-3, 1.2, 0.6, 3, -28], [2, 1.16, 0.64, -2, 24]] },
+    hem_kick: { ms: 320, ease: "snap", v: [[-3.5, 1.02, 0.96, 8, -22], [3, 1.03, 0.95, -9, 24], [-2, 1.02, 0.97, 6, -18]] },
+    spiral: { ms: 700, ease: "sway", v: [[3.8, 0.96, 1.02, 10, 34], [-3.8, 0.95, 1.04, -12, -40], [3, 0.97, 1, 8, 28]] },
     //: atlascat-1108 D5 (`lower.fall`): falling free (a throw's descent, `nmb-falling`), the hem streams up above it,
     //: long and thin, thrown about; fast to take and never at rest.
-    fall: { ms: 240, ease: "cubic-bezier(0.2, 1.9, 0.4, 1)", v: [[-2, 0.88, 1.24, 7, -46], [2.5, 0.86, 1.28, -7, -50], [-3, 0.9, 1.22, 9, -42]] },
-    heavy: { ms: 1100, ease: "cubic-bezier(0.5, 0, 0.6, 1)", v: [[1, 1.04, 1.1, -1, 20], [-1, 1.05, 1.12, 1, 24], [1.5, 1.03, 1.09, -1, 16]] },
+    fall: { ms: 240, ease: "snap", v: [[-2, 0.88, 1.24, 7, -46], [2.5, 0.86, 1.28, -7, -50], [-3, 0.9, 1.22, 9, -42]] },
+    heavy: { ms: 1100, ease: "inOut", v: [[1, 1.04, 1.1, -1, 20], [-1, 1.05, 1.12, 1, 24], [1.5, 1.03, 1.09, -1, 16]] },
   };
   //: The hair's turn about the crown and the nebula stream's [turn, width,
   //: height] about the figure's middle, per state (INBOX 575, the owner:
   //: "both atlas avatars have a tail as well, same with the hair, and the
   //: nebular stream ... dynamically animated and changed"), a variant each
   //: as the lower body's; a walk's turn takes the way it goes.
-  const ATLAS_HAIR_STATES = { idle: [0, 1.6, -1.4, 0.8], walk: [-5, -4, -6], sit: [2, 1, 3], lie: [4, 5, 3], gesture: [-3, -2, -4], think: [2.5, 1.5, 3.5], happy: [-3.5, -2.5, -4], sad: [4, 5, 6], startle: [-6, -7, -5], curl: [6, 8, 7], crouch: [3, 1, 4], lounge: [4, 2, 5], glide: [-7, -9, -6], drift: [3, 5, 2], hang: [2, -2, 3], billow: [-8, -10, -7], coil: [2, 1, 3], ripple_calm: [2, -2, 3], flutter: [-3, 3, -2], pool: [4, 3, 5], hem_kick: [-4, 3, -3], spiral: [6, -6, 5], heavy: [3, 4, 5], fall: [-9, -11, -8], lean: [3, 4, 2], dangle: [2, 3, 1], kick: [-4, 4, -3], swing: [4, -4, 5], sloth: [3, 4, 5] };
+  const ATLAS_HAIR_STATES = { idle: [0, 1.6, -1.4, 0.8], walk: [-5, -4, -6], sit: [2, 1, 3], lie: [4, 5, 3], gesture: [-3, -2, -4], think: [2.5, 1.5, 3.5], happy: [-3.5, -2.5, -4], sad: [4, 5, 6], startle: [-6, -7, -5], curl: [6, 8, 7], crouch: [3, 1, 4], lounge: [4, 2, 5], glide: [-7, -9, -6], drift: [3, 5, 2], hang: [2, -2, 3], billow: [-8, -10, -7], coil: [2, 1, 3], ripple_calm: [2, -2, 3], flutter: [-3, 3, -2], pool: [4, 3, 5], hem_kick: [-4, 3, -3], spiral: [6, -6, 5], heavy: [3, 4, 5], fall: [-9, -11, -8], lean: [3, 4, 2], dangle: [2, 3, 1], kick: [-4, 4, -3], swing: [4, -4, 5], sloth: [3, 4, 5], float: [-2, 2.5, -2.5] };
   const ATLAS_NEB_STATES = {
     idle: [[0, 1, 1], [2, 1.02, 0.98], [-2, 0.98, 1.02], [1, 1.01, 1]],
     walk: [[-4, 1.05, 0.95], [-3, 1.06, 0.94], [-5, 1.04, 0.96]],
@@ -1071,6 +1224,7 @@
     spiral: [[7, 1.02, 1.02], [-7, 1.03, 1.01], [5, 1.01, 1.03]],
     heavy: [[1, 0.98, 0.95], [-1, 0.97, 0.96], [2, 0.99, 0.94]],
     lean: [[3, 1.03, 0.96], [-3, 1.04, 0.95], [2, 1.02, 0.97]],
+    float: [[0, 0.98, 1.04], [2, 0.97, 1.06], [-2, 0.98, 1.05]],
     dangle: [[2, 1.02, 1.04], [-2, 1.03, 1.05], [3, 1.01, 1.03]],
     kick: [[-3, 1.04, 1.02], [3, 1.03, 1.03], [-2, 1.05, 1.01]],
     swing: [[4, 1.02, 1.04], [-4, 1.03, 1.05], [3, 1.01, 1.03]],
@@ -1091,6 +1245,8 @@
   };
   //: Memoised per authored list; a property, not a global (`tests/test_global_scope_ratchet.py`).
   atlasRigLower.blend.cache = new Map();
+  //: The lower-body states, measured by `scratchpad/ui-sweeps/atlasluster.js`.
+  atlasRigLower.sweep = { ATLAS_LOWER_STATES };
   atlasRigLower.blend.of = (rows) => {
     if (!atlasRigLower.blend.cache.has(rows)) atlasRigLower.blend.cache.set(rows, atlasRigLower.blend(rows));
     return atlasRigLower.blend.cache.get(rows);
@@ -1104,11 +1260,16 @@
   //: before the pose changes (a new path every pose or variant, 5 to 9 s at rest). A pose scales it:
   //: [reach, rate], so asleep it is small and slow, walking and glad it is wide and quick. A new path starts
   //: from where the old one is, so a change of pose is never a step.
+  //: **The join** (L-world-class-873): the one point the lower body hangs from, the torso's fade into it
+  //: (`lowerPivot` in atlas.js, the boxes' `transform-origin` in the CSS). Every motion of the lower body is about it
+  //: and leaves it where the torso is: the pose turns and shears about it, nothing slides the box, the hem morph is still above it.
+  atlasRigLower.join = [31, 55.5];
   atlasRigLower.flowKeys = 7;
-  atlasRigLower.flowByState = { idle: [1, 1], walk: [1.5, 0.7], sit: [0.8, 1.15], lie: [0.6, 1.4], curl: [0.45, 1.7], gesture: [1.25, 0.8], think: [0.9, 1.1], happy: [1.45, 0.65], sad: [0.6, 1.5], startle: [1.6, 0.55], crouch: [0.8, 1.2], lounge: [0.9, 1.3], glide: [1.4, 0.75], drift: [1.3, 1.2], hang: [1.1, 0.9], billow: [1.5, 0.7], coil: [0.7, 1.2], ripple_calm: [0.9, 1.4], flutter: [1.4, 0.6], pool: [0.55, 1.5], hem_kick: [1.4, 0.7], spiral: [1.5, 0.65], heavy: [0.5, 1.6], fall: [1.7, 0.5], lean: [0.9, 1.1], dangle: [1.1, 1.0], kick: [1.5, 0.6], swing: [1.4, 0.8], sloth: [0.5, 1.6] };
-  //: Per part: [x px, y px] at a reach of 1. The lower body's own box barely moves (its join with the torso
-  //: must hold: INBOX 615); the wisps, the stream and the hair move most.
-  atlasRigLower.flowParts = { boxes: [0.3, 0.45], wisps: [1.5, 1.1], tails: [0.9, 0.8], hair: [0.9, 0.7], neb: [1.3, 1] };
+  atlasRigLower.flowByState = { idle: [1, 1], walk: [1.5, 0.7], sit: [0.8, 1.15], lie: [0.6, 1.4], curl: [0.45, 1.7], gesture: [1.25, 0.8], think: [0.9, 1.1], happy: [1.45, 0.65], sad: [0.6, 1.5], startle: [1.6, 0.55], crouch: [0.8, 1.2], lounge: [0.9, 1.3], glide: [1.4, 0.75], drift: [1.3, 1.2], hang: [1.1, 0.9], billow: [1.5, 0.7], coil: [0.7, 1.2], ripple_calm: [0.9, 1.4], flutter: [1.4, 0.6], pool: [0.55, 1.5], hem_kick: [1.4, 0.7], spiral: [1.5, 0.65], heavy: [0.5, 1.6], fall: [1.7, 0.5], lean: [0.9, 1.1], dangle: [1.1, 1.0], kick: [1.5, 0.6], swing: [1.4, 0.8], sloth: [0.5, 1.6], float: [1.15, 0.85] };
+  //: Per part: [x px, y px] at a reach of 1. The lower body's own box is not here: a `translate` slides it
+  //: off the torso at the join (L-world-class-873: up to 0.77 units, 1.7 px at 2.2x), and the join holds
+  //: (INBOX 615; it moves only about `atlasRigLower.join`); the wisps, the stream and the hair move most.
+  atlasRigLower.flowParts = { wisps: [1.5, 1.1], tails: [0.9, 0.8], hair: [0.9, 0.7], neb: [1.3, 1] };
   //: Where a path is now, from its own keys and clock (not the style: INBOX 1587), eased like the segments.
   atlasRigLower.flowAt = (anim) => {
     const share = Number(anim.effect?.getComputedTiming?.().progress);
@@ -1146,272 +1307,16 @@
           if (part === "neb") keys[j] = keys[j].map((v, k) => v + (j % 2 ? 1 : -1) * (k ? 0.6 : 1));
         }
         keys.push(start);
-        const frames = keys.map((v) => ({ translate: `${atlasFix(v[0])}px ${atlasFix(v[1])}px`, easing: "ease-in-out" }));
+        const frames = keys.map((v) => ({ translate: `${atlasFix(v[0])}px ${atlasFix(v[1])}px`, easing: NMB_CURVE.inOut }));
         const anim = el.animate(frames, { duration: Math.round((14 + ((n * 4.7) % 12)) * 1000 * rate), iterations: Infinity });
         Object.assign(anim, { keys, el });
         low.flow.push(anim);
         loops.push(anim);
+        //: Made during a rest (a new rest variant every 5 to 9 s), it starts held: nine loops ran on at rest, 15% of a core in the desk window (L744).
+        if (atlasTailCalm.rest.held) anim.pause(), atlasTailCalm.rest.held.push(anim);
       }
     }
   }
-  //: **The streams bend, not just drift** (INBOX 1709, the owner: "the in-app companion atlas's nebular flow as well as its lower
-  //: body arent animated and have no organic life or feel to them, they are just the same static frame"). The boxes above
-  //: move as rigid pieces a pixel or two; the drawings inside them never changed shape. Now the wisps' ribbons, the nebula
-  //: band, the dress and the glints are redrawn 10 times a second from their own points, each displaced by a travelling wave
-  //: of three octaves (11, 6.7 and 4.8 s, the desk companion's `Flow` periods and weights), so a ribbon sways root to tip with
-  //: the tip leading (`ribbon`), the band flows as one stream (`field`) and the hem swings and breathes (`hem`: a taper that
-  //: widens and narrows as it sways, still at the waist where the torso joins). A state scales the reach and the speed
-  //: (`flowByState`), eased, so walking streams harder and sleep barely moves. Paths are parsed once; a tick is sines and a
-  //: string per path, on a 100 ms timer (a path animation would take the figure off the compositor: test_atlas_composite_1101).
-  //: Reduced motion, a hidden tab, off screen, dragged and the lite set draw nothing and leave each drawn shape in place.
-  atlasRigLower.morph = {
-    tick: 100,
-    periods: [11, 6.7, 4.8],
-    weights: [0.4, 0.6, 1],
-    tip: 3.2,
-    stream: 1,
-    sway: 1.7,
-    breath: 0.03,
-    cmd: /([MCLQZA])|(-?\d*\.?\d+(?:e-?\d+)?)/gi,
-  };
-  //: A path's points and the letters between them, or null for a path with relative steps. An arc (`A`, a ribbon's round end)
-  //: keeps its radii and flags (`pre`) and moves its end point.
-  atlasRigLower.morph.parse = (d) => {
-    if (!d || /[^MCLQZA\d.\s,e+-]/.test(d)) return null;
-    const lead = [];
-    const pre = [];
-    const pts = [];
-    let cmd = "";
-    let pending = "";
-    let hold = [];
-    let tail = "";
-    for (const m of d.matchAll(atlasRigLower.morph.cmd)) {
-      if (m[1]) {
-        if (m[1].toUpperCase() === "Z") tail += "Z";
-        else {
-          cmd = m[1].toUpperCase();
-          pending = m[1];
-        }
-        continue;
-      }
-      hold.push(Number(m[2]));
-      if (cmd === "A" ? hold.length === 7 : hold.length === 2) {
-        pre.push(cmd === "A" ? hold.slice(0, 5).join(" ") + " " : "");
-        pts.push(hold[hold.length - 2], hold[hold.length - 1]);
-        lead.push(pending);
-        pending = "";
-        hold = [];
-      }
-    }
-    return !hold.length && pts.length >= 4 ? { lead, pre, pts, tail } : null;
-  };
-  //: The wave at a place (`prep` kept its delay along the strand as a cosine and sine per octave) for the octaves' angles now
-  //: (`angles`, a cosine and sine each): sin(a - s) = sin a cos s - cos a sin s, so a point costs no trigonometry. -1 to 1.
-  atlasRigLower.morph.at = (ang, ks, i) => {
-    const w = atlasRigLower.morph.weights;
-    return 0.5 * (w[0] * (ang[1] * ks[i] - ang[0] * ks[i + 1]) + w[1] * (ang[3] * ks[i + 2] - ang[2] * ks[i + 3]) + w[2] * (ang[5] * ks[i + 4] - ang[4] * ks[i + 5]));
-  };
-  atlasRigLower.morph.angles = (t, phase, out) => {
-    const M = atlasRigLower.morph;
-    for (let h = 0; h < 3; h += 1) {
-      const a = (2 * Math.PI * t) / M.periods[h] + phase * (h + 1);
-      out[h * 2] = Math.cos(a);
-      out[h * 2 + 1] = Math.sin(a);
-    }
-    return out;
-  };
-  //: The delays a wave has at a point, for `at`: six numbers a point (the octaves' cosine and sine of `s`, `1 + 0.35 h` times it).
-  atlasRigLower.morph.delays = (list) => {
-    const ks = new Float32Array(list.length * 6);
-    list.forEach((s, n) => {
-      for (let h = 0; h < 3; h += 1) {
-        ks[n * 6 + h * 2] = Math.cos(s * (1 + h * 0.35));
-        ks[n * 6 + h * 2 + 1] = Math.sin(s * (1 + h * 0.35));
-      }
-    });
-    return ks;
-  };
-  //: One target: a path and how a point of it moves. `put` writes the moved path.
-  atlasRigLower.morph.target = (el, kind, group, phase) => {
-    const p = atlasRigLower.morph.parse(el.getAttribute("d"));
-    if (!p) return null;
-    return { el, kind, group, phase, d0: el.getAttribute("d"), ...p, out: new Array(p.pts.length) };
-  };
-  //: The ribbons of an astral layer, a glow, core and edge to each, share the core's root and reach.
-  atlasRigLower.morph.build = (low) => {
-    const M = atlasRigLower.morph;
-    const targets = [];
-    let phase = 0;
-    const bounds = (list) => {
-      const b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
-      for (const t of list) for (let i = 0; i < t.pts.length; i += 2) {
-        b.x0 = Math.min(b.x0, t.pts[i]); b.x1 = Math.max(b.x1, t.pts[i]);
-        b.y0 = Math.min(b.y0, t.pts[i + 1]); b.y1 = Math.max(b.y1, t.pts[i + 1]);
-      }
-      return b;
-    };
-    for (const el of low.wisps) {
-      const paths = [...el.querySelectorAll("path.atl-astral-glow, path.atl-astral-core, path.atl-astral-edge")];
-      for (let i = 0; i < paths.length; i += 3) {
-        const trio = paths.slice(i, i + 3).map((e) => M.target(e, "ribbon", null, 0)).filter(Boolean);
-        if (!trio.length) continue;
-        const core = trio[Math.min(1, trio.length - 1)];
-        const g = { rx: core.pts[0], ry: core.pts[1], far: 1 };
-        for (const t of trio) for (let k = 0; k < t.pts.length; k += 2) g.far = Math.max(g.far, Math.hypot(t.pts[k] - g.rx, t.pts[k + 1] - g.ry));
-        phase += 1.9;
-        for (const t of trio) Object.assign(t, { group: g, phase });
-        targets.push(...trio);
-      }
-      for (const e of el.querySelectorAll("path.atl-wisp-glint")) {
-        const t = M.target(e, "field", null, (phase += 0.7));
-        if (t) targets.push(t);
-      }
-    }
-    for (const el of low.neb) {
-      const own = [...el.querySelectorAll("path")].map((e) => M.target(e, "field", null, 0.4)).filter(Boolean);
-      own.forEach((t, i) => (t.phase = 0.4 + i * 0.05));
-      targets.push(...own);
-      for (const e of el.querySelectorAll("ellipse.atl-band-cloud")) {
-        const t = { el, cloud: e, kind: "cloud", cx: Number(e.getAttribute("cx")), cy: Number(e.getAttribute("cy")), phase: (phase += 0.9) };
-        if (Number.isFinite(t.cx) && Number.isFinite(t.cy)) targets.push(t);
-      }
-    }
-    for (const el of low.boxes) {
-      const own = [...el.querySelectorAll("path")].map((e) => M.target(e, "hem", null, 0)).filter(Boolean);
-      const b = bounds(own);
-      for (const t of own) Object.assign(t, { group: { ...b, cx: (b.x0 + b.x1) / 2 } });
-      targets.push(...own);
-    }
-    for (const t of targets) M.prep(t);
-    return targets;
-  };
-  //: A target's delays, from where each point sits: a ribbon one (down its length), the band two, the dress three.
-  atlasRigLower.morph.prep = (t) => {
-    const M = atlasRigLower.morph;
-    const g = t.group;
-    if (t.kind === "cloud") {
-      t.ks = [M.delays([0.2 * t.cy]), M.delays([0.2 * t.cx])];
-      t.w = [];
-      return;
-    }
-    const p = t.pts;
-    const n = p.length / 2;
-    const at = (f) => Array.from({ length: n }, (_, i) => f(p[i * 2], p[i * 2 + 1]));
-    if (t.kind === "ribbon") {
-      const dist = at((x, y) => Math.hypot(x - g.rx, y - g.ry) || 1);
-      t.ks = [M.delays(dist.map((d) => 3.2 * (d / g.far)))];
-      t.perp = Float32Array.from(dist.flatMap((d, i) => [(-(p[i * 2 + 1] - g.ry) / d), (p[i * 2] - g.rx) / d]));
-      t.w = Float32Array.from(dist.map((d) => Math.pow(Math.min(1, d / g.far), 1.4)));
-    } else if (t.kind === "field") t.ks = [M.delays(at((x, y) => 0.16 * y + 0.1 * x)), M.delays(at((x, y) => 0.16 * x - 0.1 * y))];
-    else {
-      t.ks = [M.delays(at((x, y) => 0.12 * y)), M.delays(at((x, y) => 0.05 * y)), M.delays(at((x, y) => 0.1 * x))];
-      t.w = Float32Array.from(at((x, y) => Math.pow(Math.min(1, Math.max(0, (y - g.y0) / Math.max(1, g.y1 - g.y0))), 1.5)));
-    }
-  };
-  atlasRigLower.morph.draw = (t, clock, gain, ang) => {
-    const M = atlasRigLower.morph;
-    const p = t.pts;
-    const o = t.out;
-    const f = atlasFix;
-    const A = (phase, k) => M.angles(clock, phase, ang[k]);
-    if (t.kind === "cloud") {
-      t.cloud.setAttribute("cx", f(t.cx + M.stream * gain * M.at(A(t.phase, 0), t.ks[0], 0)));
-      t.cloud.setAttribute("cy", f(t.cy + M.stream * gain * M.at(A(t.phase + 1.3, 1), t.ks[1], 0)));
-      return;
-    }
-    const g = t.group;
-    const a0 = A(t.kind === "hem" ? 0.3 : t.phase, 0);
-    const a1 = t.kind === "ribbon" ? a0 : A(t.kind === "hem" ? 2.4 : t.phase + 2.1, 1);
-    const a2 = t.kind === "hem" ? A(1.1, 2) : a0;
-    for (let i = 0, n = 0; i < p.length; i += 2, n += 6) {
-      const x = p[i];
-      const y = p[i + 1];
-      let dx;
-      let dy;
-      if (t.kind === "ribbon") {
-        const amp = M.tip * gain * t.w[i / 2] * M.at(a0, t.ks[0], n);
-        dx = t.perp[i] * amp;
-        dy = t.perp[i + 1] * amp;
-      } else if (t.kind === "field") {
-        dx = M.stream * gain * M.at(a0, t.ks[0], n);
-        dy = 0.7 * M.stream * gain * M.at(a1, t.ks[1], n);
-      } else {
-        const w = t.w[i / 2];
-        dx = w * (M.sway * gain * M.at(a0, t.ks[0], n) + (x - g.cx) * M.breath * gain * M.at(a1, t.ks[1], n));
-        dy = w * 0.3 * gain * M.at(a2, t.ks[2], n);
-      }
-      o[i] = f(x + dx);
-      o[i + 1] = f(y + dy);
-    }
-    let d = "";
-    for (let i = 0, n = 0; i < o.length; i += 2, n += 1) d += `${t.lead[n] || " "}${t.pre[n]}${o[i]} ${o[i + 1]}`;
-    t.el.setAttribute("d", d.trim() + t.tail);
-  };
-  //: Put every moved path back to the shape it was drawn in (motion off, the lite set).
-  atlasRigLower.morph.rest = (low) => {
-    for (const t of low.morph?.targets || []) {
-      if (t.kind === "cloud") {
-        t.cloud.setAttribute("cx", t.cx);
-        t.cloud.setAttribute("cy", t.cy);
-      } else t.el.setAttribute("d", t.d0);
-    }
-    if (low.morph) low.morph.moved = false;
-  };
-  //: The timer: 100 ms while the figure is live, a second otherwise. It is the rig's, started by `atlasRigLowerAttach`.
-  atlasRigLower.morph.run = (rig, buddy) => {
-    const M = atlasRigLower.morph;
-    const low = rig.lower;
-    const m = (low.morph ||= { ang: [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], targets: null, clock: Math.random() * 40, gain: 1, speed: 1, n: 0, at: 0, moved: false, timer: 0 });
-    const step = () => {
-      clearTimeout(m.timer);
-      const box = rig.box;
-      if (!box.isConnected) return;
-      const root = document.documentElement;
-      const live = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !root.hasAttribute("data-atlas-lite") && !box.closest("#nm-buddy.nm-buddy-dragging");
-      if (!live) {
-        if (m.moved) M.rest(low);
-        m.at = 0;
-        m.timer = setTimeout(step, 1000);
-        return;
-      }
-      const now = performance.now();
-      //: At rest the paths keep the shape they have; the first input starts them again (`atlasTailCalm.rest`).
-      if (atlasTailCalm.rest.sync(box, low.state)) {
-        m.at = 0;
-        m.timer = setTimeout(step, 1000);
-        return;
-      }
-      m.targets ||= M.build(low);
-      const dt = m.at ? Math.min(0.25, (now - m.at) / 1000) : 0;
-      m.at = now;
-      const [reach, rate] = atlasRigLower.flowByState[low.state] || [1, 1];
-      const ease = 1 - Math.exp(-dt / 0.8);
-      m.gain += (reach ** 0.6 - m.gain) * ease;
-      m.speed += (1 / rate - m.speed) * ease;
-      m.clock += dt * m.speed;
-      //: The ribbons every tick (a tip travels furthest); the band, the dress and the glints, which move a pixel, on alternate ticks.
-      m.n += 1;
-      m.targets.forEach((t, i) => {
-        if (t.kind === "ribbon" || (m.n + i) % 2) M.draw(t, m.clock, m.gain, m.ang);
-      });
-      m.moved = true;
-      m.timer = setTimeout(step, M.tick);
-    };
-    clearTimeout(m.timer);
-    m.timer = setTimeout(step, 1500);
-    atlasTailCalm.rest.wake.delete(m.wake);
-    m.wake = () => {
-      if (!rig.box.isConnected) return;
-      atlasTailCalm.rest.sync(rig.box, low.state);
-      //: The pacer (avatars.js) sleeps a second at a time while it rests; input starts its next beat now.
-      if (typeof nmbTempo === "object" && nmbTempo.timer) {
-        clearTimeout(nmbTempo.timer);
-        nameMarkBuddyTempo();
-      }
-      if (m.at === 0 && m.targets) step();
-    };
-    atlasTailCalm.rest.wake.add(m.wake);
-  };
   //: **When the lower body spells a state of its own** (atlascat-1108 C5): the base state (`atlasLowerState`) read with how
   //: long it has lasted and what the figure is doing: a fast glide's first 1.5 s billows the hem; cross-legged meditation
   //: is a coil; 40 s of sitting spreads it into a pool; a calm idle ripples for 8 s of every 40 once 24 s in; an excited mood
@@ -1459,7 +1364,7 @@
       timer: 0,
     };
     atlasRigWake(box);
-    atlasRigLower.morph.run(box.atlasRig, box.closest("#nm-buddy"));
+    atlasRigLower.morph.run(box.atlasRig, box.closest("#nm-buddy, #desk-pet"));
   }
   //: The lower body's pose for the state: its variant (a new one as the
   //: state begins, and every 5 to 9 seconds at rest, on a timer), and the
@@ -1474,7 +1379,8 @@
     const state = base === "lie" && atlasRigLower.asleep(buddy) ? "curl" : base;
     const spec = { ...ATLAS_LOWER_STATES[state], v: atlasRigLower.blend.of(ATLAS_LOWER_STATES[state].v) };
     const fresh = state !== low.state;
-    if (fresh || (live && atlasRigLower.rests.has(state) && now >= low.at)) {
+    //: Not at rest (`atlasTailCalm.rest.on`): a rig frame there (the look beat) re-rolled the variant past its time, nine transitions about every 10 s in the desk window (L744).
+    if (fresh || (live && atlasRigLower.rests.has(state) && now >= low.at && !atlasTailCalm.rest.on)) {
       //: Reduced motion keeps each state's first pose and no idle variation.
       const pick = live ? Math.floor(Math.random() * spec.v.length) : 0;
       //: Never the one it took the last time it was in this state (Brief 88:
@@ -1494,7 +1400,10 @@
     //: off screen then (it waits, and does nothing meanwhile).
     const next = () => {
       if (!rig.box.isConnected) return;
-      if (document.hidden || rig.box.classList.contains("atl-off")) low.timer = setTimeout(next, 4000);
+      //: At rest the variant holds too, as the loops do: a pose change there was nine transitions every 5 to 9 s (L744).
+      if (document.hidden || rig.box.classList.contains("atl-off") || atlasTailCalm.rest.on) low.timer = setTimeout(next, 4000);
+      //: Nor while the page scrolls under the companion (`atlasTailCalm.scroll`): a new variant started five endless flow loops the hold never paused.
+      else if (buddy && atlasTailCalm.scroll.on) low.timer = setTimeout(next, atlasTailCalm.scroll.quiet);
       else atlasRigLower(rig, performance.now(), atlasMotionOK(rig.box), buddy);
     };
     if (live && atlasRigLower.rests.has(state)) low.timer = setTimeout(next, low.at - now + 10);
@@ -1510,7 +1419,7 @@
     low.shown = key;
     atlasRigLower.flow(rig, state, live);
     const go = (el, transform, lag = 0) => {
-      el.style.transition = live ? `transform ${spec.ms + lag * 2}ms ${spec.ease} ${lag}ms` : "none";
+      el.style.transition = live ? `transform ${spec.ms + lag * 2}ms ${NMB_CURVE[spec.ease]} ${lag}ms` : "none";
       el.style.transform = transform;
     };
     //: The lower body's own box shears about the join rather than turning
@@ -1521,7 +1430,8 @@
     //: lean and half its stretch: the torso's fade is three units deep, and a
     //: startle's full 8 degrees still opened 1.8px there. The tails and her
     //: wisps, which leave the body, take the whole pose.
-    for (const el of low.boxes) go(el, `skewX(${atlasFix((skew - rot) * way * 0.4)}deg) scale(1, ${(1 + (sy - 1) * 0.5).toFixed(3)})`);
+    const [shear, stretch] = spec.dress || [0.4, 0.5];
+    for (const el of low.boxes) go(el, `skewX(${atlasFix((skew - rot) * way * shear)}deg) scale(1, ${(1 + (sy - 1) * stretch).toFixed(3)})`);
     for (const el of low.wisps) go(el, pose(0.7), 40);
     for (const el of low.tails) go(el, `rotate(${atlasFix(tail * way)}deg)`, 70);
     for (const el of low.hair) go(el, `rotate(${atlasFix(hair)}deg)`, 90);
@@ -1529,12 +1439,16 @@
     for (const el of low.neb) go(el, `rotate(${atlasFix(neb * way)}deg) scale(${nsx}, ${nsy})`, 120);
   }
   //: The states that rest: a new variant every 5 to 9 s (INBOX 1680, 1683 B1: only standing did, so a sat or sleeping figure held one pose for minutes).
-  atlasRigLower.rests = new Set(["idle", "sit", "lie", "curl", "think", "sad", "hang", "happy", "billow", "coil", "ripple_calm", "flutter", "pool", "hem_kick", "spiral", "heavy"]);
+  atlasRigLower.rests = new Set(["idle", "float", "sit", "lie", "curl", "think", "sad", "hang", "happy", "billow", "coil", "ripple_calm", "flutter", "pool", "hem_kick", "spiral", "heavy"]);
   //: The states an act poses (INBOX 1681): the act's drawn variant picks the row, so the figure and its lower body agree. They last one act, so none re-rolls on the rest timer.
   atlasRigLower.acts = ["crouch", "lounge", "glide", "drift"];
   //: Asleep: the sleeping class, a nap, or a lying or curled pose (a property, not a global: `tests/test_global_scope_ratchet.py`).
   atlasRigLower.asleep = (buddy) => !!buddy && (buddy.classList.contains("nmb-sleep") || buddy.classList.contains("nmb-act-nap") || /^(lie|curl)/.test(buddy.dataset.pose || ""));
 
+  //: What scripts/render_desk_frames.js samples; `hold` is a tail the page's loop may not draw. A property, not a global (the scope ratchet).
+  atlasTailFrame.covered = atlasCornerCovered;
+  atlasTailFrame.kit = { draw: atlasTailDraw, bend: atlasTailBend, acts: ATLAS_TAIL_ACTS, swell: ATLAS_BREATH_SWELL, hold: null };
+
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { atlasPropLoops, atlasRigLower, atlasRigLowerAttach, atlasRingLoops, atlasTailAttach, atlasTailCalm, atlasTailFrame });
+  Object.assign(window, { atlasRigLower, atlasRigLowerAttach, atlasRingLoops, atlasTailAttach, atlasTailCalm, atlasTailFrame });
 })();

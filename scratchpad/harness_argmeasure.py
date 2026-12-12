@@ -8,8 +8,11 @@ from pathlib import Path
 
 from tessellate.ai import tools
 from tessellate.ai.provider import normalise_tool_calls
+from tessellate.ai import wiring
 from tessellate.core import deps
 from tessellate.entry import manager
+
+wiring.register()
 
 logging.disable(logging.WARNING)
 deps.init_app_state(data_dir=Path(tempfile.mkdtemp()))

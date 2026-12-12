@@ -14,7 +14,7 @@ from datetime import datetime
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, aliased
 
-from tessellate.core.database import Entry, EntryProperty
+from tessellate.core.database import Entry, EntryProperty, NoteType
 from tessellate.repo import NotFound
 
 MISSING = "That note has no such property."
@@ -210,3 +210,24 @@ def table(
     by_note = _cells(session, ids, wanted - {""})
     ordered = _ordered(ids, by_note, sort, descending)
     return _rows(session, ordered[: max(1, min(limit, TABLE_ROWS))], by_note, columns), len(ordered)
+
+
+def note_types(session: Session) -> list[NoteType]:
+    """The note types, by name."""
+    return list(session.scalars(select(NoteType).order_by(NoteType.name)))
+
+
+def type_by_id(session: Session, type_id: int) -> NoteType | None:
+    """One note type by id, or None."""
+    return session.get(NoteType, type_id)
+
+
+def add_type(session: Session, row: NoteType) -> NoteType:
+    """Add a note type the route built; the caller commits."""
+    session.add(row)
+    return row
+
+
+def delete_type(session: Session, row: NoteType) -> None:
+    """Delete a note type; notes keep their properties, `type:` included."""
+    session.delete(row)

@@ -60,13 +60,20 @@ def test_a_look_joins_a_config_written_on_one_line_and_leaves_one_it_cannot_edit
 @needs_node
 def test_a_title_has_no_link_syntax_and_is_never_a_name_another_document_has():
     # Review 1: links resolve `![[Title]]` to the first document of that title, `|` and `]]` end or split the reference, `#` starts a block reference.
-    assert _lift("const cleanTitle", "//: end freshTitle", "cleanTitle('  A [[b]] | c #d  ')") == "A b c d"
-    assert _lift("const cleanTitle", "//: end freshTitle", "cleanTitle('')") == ""
-    taken = "new Set(['login flow','login flow 2'])"
-    assert _lift("const cleanTitle", "//: end freshTitle", f"freshTitle('Login flow',{taken})") == "Login flow 3"
-    assert _lift("const cleanTitle", "//: end freshTitle", f"freshTitle('Plan',{taken})") == "Plan"
+    # L-documents-123 moved the helpers to the model (`diagramModel.clean`, `fresh`, `name`) and a repeat is " (2)", not " 2".
+    model = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
+    region = model[model.index("// DIAGRAM-MODEL-BEGIN") : model.index("// DIAGRAM-MODEL-END")]
+
+    def run(call):
+        return json.loads(subprocess.run(["node", "-e", region + f"process.stdout.write(JSON.stringify({call}));"], capture_output=True, text=True, check=True).stdout)
+
+    assert run("diagramModel.clean('  A [[b]] | c #d  ')") == "A b c d"
+    assert run("diagramModel.clean('')") == ""
+    taken = "new Set(['login flow','login flow (2)'])"
+    assert run(f"diagramModel.fresh('Login flow',{taken})") == "Login flow (3)"
+    assert run(f"diagramModel.fresh('Plan',{taken})") == "Plan"
     # The name comes from the server's whole list (the page's list may be stale), after the dialog has gone, so Done is still once.
-    assert 'apiPagedList("/documents", 200)' in EMBED and "onDone(next, changed, titleField ? await documentName(typed) : \"\")" in EMBED
+    assert 'apiPagedList("/documents", 200)' in model and "onDone(next, changed, titleField ? await diagramModel.name(next, typed) : \"\")" in EMBED
     assert "titleField.value.replace(/[\\[\\]|#]+/g, \"\")" in EMBED
 
 
@@ -110,8 +117,9 @@ def test_a_phone_opens_its_blocks_from_the_blocks_view_and_focus_starts_in_the_w
 
 def test_the_look_menu_offers_the_look_that_is_not_on():
     # UX 5: both rows were offered with nothing to say which was on. `kebabMenu` rows carry no checked state, so the row is the other look.
-    assert "get menu() {" in EMBED and "lookRow()," in EMBED
-    assert 'makeMenuItem("ph:rectangle Clean look"' in EMBED and 'makeMenuItem("ph:pencil-line Hand-drawn look"' in EMBED
+    # The stated intent moved: the Look submenu is a checkbox, so the row marks `current` when the look is on and pressing it takes it off.
+    assert "get menu() {" in EMBED and "items: [lookRow(), wrapRow()]" in EMBED
+    assert 'makeMenuItem("ph:pencil-line Hand-drawn look"' in EMBED and "current: hand" in EMBED
     assert "const hand = diagramModel.front(history[at]).front.some(" in EMBED
 
 

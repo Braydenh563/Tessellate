@@ -8,6 +8,8 @@ Settings window without its listeners and `ensureSettingsFoldAll`.
 
 from __future__ import annotations
 
+from tests._app_js import raw_with_pieces
+
 import re
 from pathlib import Path
 
@@ -16,7 +18,9 @@ JS = ROOT / "frontend" / "js"
 
 
 def _bundle() -> list[str]:
-    app = (JS / "app.js").read_text(encoding="utf-8")
+    from tests._app_js import lazy_modules_source
+
+    app = lazy_modules_source()
     line = re.search(r"^  settingsControls: \[(.*?)\],$", app, re.M).group(1)
     return re.findall(r'"(/[^"]+)"', line)
 
@@ -25,7 +29,7 @@ def test_the_prefs_file_loads_ahead_of_the_controls_that_call_it_at_load():
     files = _bundle()
     assert "/js/settings-prefs.js" in files and "/js/settings-controls.js" in files
     assert files.index("/js/settings-prefs.js") < files.index("/js/settings-controls.js")
-    controls = (JS / "settings-controls.js").read_text(encoding="utf-8")
+    controls = raw_with_pieces("settings-controls.js")
     assert re.search(r"^  wirePrefsDirtyMarks\(\);$", controls, re.M), "the load-time call this order protects"
 
 
@@ -39,6 +43,6 @@ def test_what_the_file_defines_is_no_longer_defined_at_boot():
 
 def test_the_callers_outside_the_bundle_reach_it_through_a_stand_in():
     app = (JS / "app.js").read_text(encoding="utf-8")
-    stubs = re.search(r"^  settingsControls: \[\"refreshSearxngHost\".*?\],$", app, re.M).group(0)
+    stubs = re.search(r"^  settingsControls: \[\"(?!/).*?\],$", app, re.M).group(0)
     for name in ("renderPrefs", "renderWebSearch", "syncEmbeddingPickerState"):
         assert f'"{name}"' in stubs, name

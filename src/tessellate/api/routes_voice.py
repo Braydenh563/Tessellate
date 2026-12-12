@@ -92,7 +92,7 @@ def _transcribe_upload(
     suffix = Path(file.filename or "").suffix.lower()
     suffix = suffix if re.fullmatch(r"\.[a-z0-9]{1,7}", suffix) else ".webm"
     # delete=True keeps the file open under this handle for the `with` block's
-    # whole lifetime: harmless on POSIX, where a second handle can still open
+    # whole lifetime: harmless on POSIX, where a second handle can open too
     # the same path, but Windows locks a file exclusively while any handle on
     # it is open. faster-whisper's own reader opening that path for decoding
     # then failed with "Permission denied" on every Windows machine, which
@@ -110,6 +110,8 @@ def _transcribe_upload(
                     Path(clip.name),
                     model_size=deps.get_config().get_preference("voice_model", "base"),
                 )
+        except voice.CutOffRecording as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         except RuntimeError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except Exception as exc:  # a bad clip must not 500 mysteriously

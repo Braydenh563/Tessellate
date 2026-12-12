@@ -46,15 +46,28 @@ from collections.abc import Callable, Iterator
 from itertools import chain
 from dataclasses import dataclass
 from dataclasses import field as dc_field
+from enum import Enum
+from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
 from tessellate.ai import presets
-from tessellate.ai import agent, budget as run_budget, plan_writes, skills, tools
+from tessellate.ai.lazy import LazyModule
+from tessellate.ai import budget as run_budget, plan_writes, skills, tools
+from tessellate.ai import skill_scan as scan_steps
+from tessellate.ai.skill_state import (  # noqa: F401  (re-exported: callers and tests read them here)
+    MAX_PAGES_PER_STEP,
+    _absorb,
+    _absorb_change,
+)
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient
+from tessellate.ai.steps import drive as drive_steps
 
 logger = logging.getLogger("tessellate.skills")
+
+agent = LazyModule("tessellate.ai.agent")
+
 
 # Rounds a single step may take before it has to earn more. Lower than a free
 # chat turn on purpose: a step is one instruction, and a model still looping
@@ -98,7 +111,7 @@ def _touched_clause(label: str, ids: list[int]) -> str:
     return f" [{label} touched this step: {text}]"
 
 
-def _step_answer(answer: str, step_changes: list[dict], truncated: str = "") -> str:
+def _step_answer(answer: str, step_changes: list[dict], truncated: str = "", limit: int = STEP_ANSWER_CHARS) -> str:
     """What the next step's history records for this one: the model's own
     words, plus which notes and documents it actually touched, if any did.
 
@@ -129,11 +142,11 @@ def _step_answer(answer: str, step_changes: list[dict], truncated: str = "") -> 
     if truncated:
         summary += f" [{truncated}]"
     if not summary:
-        return (answer[:STEP_ANSWER_CHARS] if answer else "") or "(nothing said)"
+        return (answer[:limit] if answer else "") or "(nothing said)"
     # Truncate the model's own words first, not the ids, a next step that
     # cannot see what happened is guessing; the prose is what it can afford
     # to lose.
-    base = answer[: max(0, STEP_ANSWER_CHARS - len(summary))] if answer else ""
+    base = answer[: max(0, limit - len(summary))] if answer else ""
     return (base or "(nothing said)") + summary
 
 
@@ -170,7 +183,7 @@ class Verification:
     one check made against the notebook rather than against the transcript.
 
     `ok` is False for a run that stopped early even when the skill declares no
-    postcondition: a run that did four of its nine steps has not done the job,
+    postcondition: a run that did four of its nine steps has not finished the job,
     whatever the notebook says, and reporting that as verified would be the
     same silent tick one level up.
     """
@@ -398,125 +411,6 @@ def _unmet_reason(spec: dict) -> str:
     )
 
 
-#: How much of a tool's own result the carried state remembers. One line, so a
-#: later step can see *what* the last call came back with without the whole
-#: payload being resent on every round of every step after it.
-STATE_RESULT_CHARS = 200
-
-#: How many ids or tags the state tracks in total. The state line itself names
-#: fewer (see `skills.MAX_STATE_IDS`); this is the ceiling on what a long run
-#: accumulates in memory before it starts forgetting the oldest.
-MAX_STATE_TRACKED = 40
-
-#: How many note ids a run's `seen_ids` ledger holds (Brief 13). Deliberately
-#: far larger than `MAX_STATE_TRACKED`, because the two answer different
-#: questions: that one is "which notes is this run talking about", where a
-#: forgotten oldest id costs a little precision, and this one is "how much of
-#: the notebook has this run actually looked at", where forgetting is the
-#: failure. Ints only, and nothing but the count reaches a prompt.
-MAX_SEEN_TRACKED = 2000
-
-#: **How many times one step may call its tool to page through a read.**
-#: CHAT_PLAN decision 10's "up to N tool calls (default 6)". A step that has
-#: paged this many times and still has pages left is reading something far
-#: larger than a step was meant to cover; the run says so rather than spending
-#: the rest of its budget on page seven.
-MAX_PAGES_PER_STEP = 6
-
-#: Argument names that carry tags. A name rule rather than a per-tool table for
-#: the same reason `tools.call_example` builds itself from the schema: a tool
-#: added later is covered without anyone remembering to come back here.
-#:
-#: `new` is deliberately **not** in this list, though `rename_tag(old, new)`
-#: puts a tag there: `rename_category` has the same argument and puts a
-#: category name in it, and this state is read back to the model as fact. A
-#: tag that is missing costs a little precision; a category listed as a tag is
-#: a wrong fact in the prompt, which is the more expensive of the two. See
-#: `_tag_arguments` for the narrow case where `new` is read after all.
-_TAG_ARGUMENT_KEYS = ("tags", "tag", "add")
-
-
-def _tag_arguments(event: dict) -> tuple[str, ...]:
-    """Which of a tool call's arguments name tags, for this particular call."""
-    if "tag" in str(event.get("tool") or ""):
-        # `rename_tag`, `delete_tag`, `tag_note`, the tag tools, where `new`
-        # is a tag by definition.
-        return (*_TAG_ARGUMENT_KEYS, "new")
-    return _TAG_ARGUMENT_KEYS
-
-
-def _remember(state: dict, key: str, value) -> None:
-    """Add one value to a list in the state, keeping order and no duplicates."""
-    seen = state.setdefault(key, [])
-    if value in seen:
-        return
-    seen.append(value)
-    if len(seen) > MAX_STATE_TRACKED:
-        del seen[0]
-
-
-def _absorb(state: dict, event: dict) -> None:
-    """Fold one tool event into the run's structured state.
-
-    **The third structural cause of the reported failure** (see this module's
-    header and AGENT_SKILLS_REFORM.md): only prose used to cross a step
-    boundary, so a step told to act on "those notes" got a sentence about them
-    rather than their ids, and either re-searched, finding a different set , 
-    or guessed. What a tool actually touched is already on the event, because
-    the chat transcript needs it for the same reason; this keeps it.
-    """
-    if event.get("type") != "tool":
-        return
-    for item in event.get("touched") or []:
-        if not isinstance(item, dict) or not isinstance(item.get("id"), int):
-            continue
-        if item.get("kind") == "document":
-            _remember(state, "document_ids", item["id"])
-        else:
-            _remember(state, "note_ids", item["id"])
-    arguments = event.get("arguments")
-    if isinstance(arguments, dict):
-        for key in _tag_arguments(event):
-            value = arguments.get(key)
-            for tag in value if isinstance(value, list) else [value]:
-                if isinstance(tag, str) and tag.strip():
-                    _remember(state, "tags", tag.strip())
-    if not event.get("ok"):
-        # A failed call touched nothing and read nothing. Recording it as
-        # "last tool run" would tell the next step a lie in one word.
-        return
-    # Every note this read returned, uncapped by the chip limit: the ledger a
-    # paging step is judged against (`_pages_left`), and the one number the
-    # state line carries so the model can tell page one from the whole
-    # notebook.
-    #
-    # A list and a linear membership test rather than a set, deliberately:
-    # the whole `state` dict is yielded on the `result` event and serialised
-    # straight to NDJSON, and a set there is a `TypeError` at the last line of
-    # a run that did everything right. Order is also what makes the ledger
-    # readable. Two thousand ints against a page of twenty is nothing.
-    ledger = state.setdefault("seen_ids", [])
-    for note_id in event.get("seen") or []:
-        if not isinstance(note_id, int) or note_id in ledger:
-            continue
-        if len(ledger) >= MAX_SEEN_TRACKED:
-            break
-        ledger.append(note_id)
-    if event.get("tool"):
-        state["last_tool"] = event["tool"]
-    summary = event.get("result_summary")
-    if isinstance(summary, str) and summary.strip():
-        state["last_tool_result"] = summary[:STATE_RESULT_CHARS]
-
-
-def _absorb_change(state: dict, change: dict) -> None:
-    """The ids a *write* touched, kept apart from the ids a read merely saw."""
-    for field, key in (("note_id", "note_ids"), ("document_id", "document_ids")):
-        if isinstance(change.get(field), int):
-            _remember(state, key, change[field])
-            _remember(state, "touched", change[field])
-
-
 def _pages_left(spec: dict, events: list[dict]) -> dict | None:
     """The unfinished page of a read this step made, or None if there is none.
 
@@ -714,6 +608,10 @@ def _plan_step_offer(setup: _RunSetup, index: int, offered: list[str] | None) ->
     return named[0] if offered is None and named and named[0] else offered
 
 
+#: The tools a write-up step keeps: asking the person changes nothing.
+ASKS = frozenset({"ask_user"})
+
+
 def _step_tools(spec: dict, allowed: list[str] | None, small_model: bool) -> list[str] | None:
     """Which tools this one step is offered.
 
@@ -728,6 +626,13 @@ def _step_tools(spec: dict, allowed: list[str] | None, small_model: bool) -> lis
     if not small_model:
         return allowed
     named = [name for name in (spec.get("tools") or []) if allowed is None or name in allowed]
+    if spec.get("expects") == "answer_only":
+        # **A write-up step is offered only what it names** (owner's eval,
+        # 2026-11-29): handed the whole list and told to use it, a 3B re-read
+        # notes 70, 69 and 68 until "List each loose end" ran out of rounds,
+        # and "Offer to save the explanation" called create_note. Asking the
+        # person is not a write, so it stays.
+        return named + [name for name in allowed or [] if name in ASKS and name not in named]
     return named or allowed
 
 
@@ -778,7 +683,7 @@ def _event_mark(session: Session) -> int:
     """The newest event id before a run starts (0 for an empty log)."""
     from sqlalchemy import func, select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     return int(session.scalar(select(func.max(AuditLog.id))) or 0)
 
@@ -793,7 +698,7 @@ def _undo_span(session: Session, mark: int) -> dict | None:
     span too; the plan the person confirms names every note it would touch."""
     from sqlalchemy import select
 
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     rows = session.execute(
         select(AuditLog.id, AuditLog.actor).where(
@@ -821,6 +726,7 @@ class _RunSetup:
     loop come out of a 682-line function (WORLD_CLASS_PLAN A5).
     """
 
+    session: Session
     skill: dict
     values: dict | None
     #: One parsed contract per step, from `skills.step_specs`.
@@ -863,6 +769,9 @@ class _RunState:
     #: What the run knows so far, as ids rather than prose (`_absorb`).
     known: dict
     started: bool = False
+    #: The runner helpers a scanning step calls (`skill_scan` reads them here,
+    #: so it never imports this module back).
+    kit: object = None
     #: The index the run did not get past, None when it finished.
     stopped_at: int | None = None
     paused: bool = False
@@ -926,6 +835,7 @@ class _Seen:
     said: list[str] = dc_field(default_factory=list)
     failures: list[str] = dc_field(default_factory=list)
     ran_out: bool = False
+    stuck: bool = False
     called: set[str] = dc_field(default_factory=set)
     #: Every tool event of the turn, in order, so the paging check can ask what
     #: the *last* call of the step's own tool came back with.
@@ -982,6 +892,9 @@ def _open_turn(setup: _RunSetup, run: _RunState, st: _StepState):
         run.step_history,
         f"I couldn't finish step {st.index + 1}: I used every round it had without reaching an answer.",
         st.offered,
+        # A step that has to call a tool asks a small model for the call up
+        # front (the model otherwise writes that it did, and the step retries).
+        must_call=bool(st.offered) and st.spec.get("expects") in ("tool_called", "notes_changed"),
     )
     first = next(events, None)
     if first is not None and first.get("type") == "unsupported":
@@ -1024,8 +937,11 @@ def _note_event(seen: _Seen, run: _RunState, event: dict) -> None:
             seen.failures.append(str(event.get("error") or event.get("label")))
     elif kind == "limit":
         # The step used every round it had and was still calling tools.
-        # Whatever it says next is a stopping notice, not the step's result.
-        seen.ran_out = True
+        # Whatever it says next is a stopping notice, not the step's result,
+        # unless the step had stopped: its last round only repeated or reached
+        # for tools it was not offered (`agent._settle`), and it answered.
+        seen.stuck = bool(event.get("stuck"))
+        seen.ran_out = not seen.stuck
         #: **A budget stop is not a rounds stop.** Out of rounds means "this
         #: step is bigger than a step": Resume it, split it, try again. Out of
         #: budget means the *run* is over, so re-planning this step would spend
@@ -1079,7 +995,7 @@ def _stop_reason(run: _RunState, seen: _Seen, answer: str):
         #: re-plan: a rewritten step is not a cheaper one, it is another turn.
         return "stalled", run.out_of_budget, "", False
     if seen.ran_out:
-        # **Stalled, not done.** The runner could only see that the turn
+        # **Stalled, unfinished.** The runner could only see that the turn
         # produced text, and the "I ran out of rounds" notice is text, so a step
         # cut off mid-job was ticked green and the next ran on half-finished
         # work. `stopped_at` is what Resume picks up from.
@@ -1137,6 +1053,10 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
     is over, and leaves it None when the step is to be tried again."""
     answer = "".join(seen.said).strip()
     step_changes = run.changes[seen.changes_before :]
+    if seen.stuck and st.spec.get("expects") == "notes_changed":
+        # A write step that stopped may have stopped half way through the
+        # notebook: Resume, not a tick (`tests/test_long_runs.py`).
+        seen.ran_out = True
     stop = _stop_reason(run, seen, answer)
     if stop is not None:
         state, reason, fail_reason, replannable = stop
@@ -1169,7 +1089,7 @@ def _judge_turn(run: _RunState, st: _StepState, seen: _Seen) -> Iterator[dict]:
         st.truncated = _truncation_note(run)
     if seen.handed_over or _contract_met(st.spec, seen.called, step_changes, answer):
         yield _done_event(st, step_changes, seen.called)
-        run.step_history.append({"question": st.step, "answer": _step_answer(answer, step_changes, st.truncated)})
+        run.step_history.append({"question": st.step, "answer": _step_answer(answer, step_changes, st.truncated), "whole": True})
         st.outcome = "done"
         return
     if st.attempt < st.attempts:
@@ -1254,20 +1174,82 @@ def _run_one_step(setup: _RunSetup, run: _RunState, index: int) -> Iterator[dict
     (WORLD_CLASS_PLAN A5). The order of the checks inside is load-bearing and
     each one's comment says why it is where it is.
     """
-    step = run.steps[index]
     _count_step()
-    st = _begin_step(setup, index, step)
-    while st.outcome is None:
-        source = yield from _open_turn(setup, run, st)
-        if source is None:
-            break
-        seen = yield from _observe_turn(run, source)
-        yield from _judge_turn(run, st, seen)
-    if st.outcome == "abort":
-        return "stop"
-    if st.outcome != "done":
-        return (yield from _replan_or_stop(setup, run, st))
-    return _after_done(setup, run, index)
+    st = _begin_step(setup, index, run.steps[index])
+    if st.spec.get("scan") or st.spec.get("reads") == "candidates":
+        run.kit = run.kit or _Kit(_absorb, _halt, _done_event, _step_answer)
+        yield from scan_steps.run(setup, run, st)
+        return _after_done(setup, run, index) if st.outcome == "done" else "stop"
+    attempt = _Attempt(setup, run, index, st)
+    return (yield from drive_steps(_ATTEMPT_STEPS, Step.OPEN, Step.DONE, attempt))
+
+
+class Step(Enum):
+    """`_run_one_step`'s states (WORLD_CLASS_PLAN decision 61), one function each.
+
+    OPEN starts an attempt's turn; OBSERVE reads what it did; JUDGE holds it
+    to the step's contract and either asks again (OPEN) or settles; SETTLE
+    turns the outcome into the run loop's next move ("next", "again", "stop").
+    """
+
+    OPEN = "open"
+    OBSERVE = "observe"
+    JUDGE = "judge"
+    SETTLE = "settle"
+    DONE = "done"
+
+
+@dataclass
+class _Attempt:
+    """What a `Step` function of `_run_one_step` reads or changes."""
+
+    setup: _RunSetup
+    run: _RunState
+    index: int
+    st: _StepState
+    source: object = None
+    seen: object = None
+    #: The run loop's next move, set by SETTLE; `drive_steps` returns it.
+    result: str | None = None
+
+
+def _attempt_open(at: _Attempt) -> Iterator[dict]:
+    if at.st.outcome is not None:
+        return Step.SETTLE
+    at.source = yield from _open_turn(at.setup, at.run, at.st)
+    return Step.SETTLE if at.source is None else Step.OBSERVE
+
+
+def _attempt_observe(at: _Attempt) -> Iterator[dict]:
+    at.seen = yield from _observe_turn(at.run, at.source)
+    return Step.JUDGE
+
+
+def _attempt_judge(at: _Attempt) -> Iterator[dict]:
+    yield from _judge_turn(at.run, at.st, at.seen)
+    return Step.OPEN
+
+
+def _attempt_settle(at: _Attempt) -> Iterator[dict]:
+    if at.st.outcome == "abort":
+        at.result = "stop"
+    elif at.st.outcome != "done":
+        at.result = yield from _replan_or_stop(at.setup, at.run, at.st)
+    else:
+        last = at.index == len(at.run.steps) - 1
+        if at.setup.small_model and at.st.spec.get("expects") == "answer_only" and last:
+            if line := scan_steps.unnamed_line(at.run, at.run.step_history[-1]["answer"]):
+                yield {"type": "answer", "delta": line}
+        at.result = _after_done(at.setup, at.run, at.index)
+    return Step.DONE
+
+
+_ATTEMPT_STEPS = {
+    Step.OPEN: _attempt_open,
+    Step.OBSERVE: _attempt_observe,
+    Step.JUDGE: _attempt_judge,
+    Step.SETTLE: _attempt_settle,
+}
 
 
 def _run_skill(
@@ -1351,6 +1333,7 @@ def _run_skill(
     only_step = _clamp_only_step(only_step, steps)
     if only_step is not None and step_text:
         skill, steps, specs = _reword_step(skill, steps, specs, only_step, step_text)
+    steps, specs = _filled_steps(skill, values, steps, specs)
     allowed = skill.get("tools") or None
     if small_model is None:
         # "Auto": the model's own name is the only size hint available before a
@@ -1377,6 +1360,7 @@ def _run_skill(
     #: are the same mechanism and naming a step is the more specific request.
     resume_from = only_step if only_step is not None else min(max(0, start_at), len(steps))
     setup = _RunSetup(
+        session=session,
         skill=skill,
         values=values,
         specs=specs,
@@ -1434,6 +1418,17 @@ def _reword_step(
     return {**skill, "steps": steps, "step_specs": specs}, steps, specs
 
 
+def _filled_steps(skill: dict, values: dict | None, steps: list[str], specs: list[dict]) -> tuple[list[str], list[dict]]:
+    """The steps as the person and the log read them, inputs filled in: the
+    prompt was already filled (`skills.step_instruction`), but the plan card
+    and every step event showed "notes on {{concept}}" (owner's eval run,
+    2026-11-29)."""
+    filled = skills.input_values(skill, values)
+    steps = [skills.fill(step, filled) for step in steps]
+    specs = [{**spec, "text": skills.fill(spec["text"], filled)} if isinstance(spec.get("text"), str) else spec for spec in specs]
+    return steps, specs
+
+
 def _plan_event(
     session: Session,
     skill: dict,
@@ -1486,7 +1481,12 @@ def _turn_for(
         turn_history: list[dict],
         note: str | None,
         offered: list[str] | None = allowed,
+        must_call: bool = False,
     ) -> Iterator[dict]:
+        # An empty offer means no tool at all (`_step_tools`), but an empty
+        # allowlist means the whole registry to `run_agent`: every tool is
+        # barred instead, off the wire and refused if written as text.
+        none = offered is not None and not offered
         return agent.run_agent(
             session,
             question,
@@ -1497,19 +1497,23 @@ def _turn_for(
             profile=profile,
             history=turn_history,
             persona_prompt=persona_prompt,
-            allowed_tools=offered,
+            allowed_tools=(allowed or sorted(tools.TOOLS)) if none else offered,
             # A run may not start another run. A skill that *declares* its
             # tools is already safe (`skills.NEVER_IN_A_SKILL` refuses these at
             # save time), but a skill with no allowlist, and every ad-hoc plan
             #, is offered the whole registry, `make_plan` included. A plan
             # step that plans again would nest runs with fresh rounds each.
-            blocked_tools=tools.RUN_STARTERS,
+            blocked_tools=tools.RUN_STARTERS | set(tools.TOOLS) if none else tools.RUN_STARTERS,
             max_rounds=STEP_ROUNDS if has_steps else agent.MAX_ROUNDS,
             earned_rounds=STEP_EARNED_ROUNDS if has_steps else agent.EARNED_ROUNDS,
+            # A step that has its result and only repeats or reaches for a
+            # tool it was not offered is told to answer (`agent._settle`).
+            settle=has_steps,
             exhausted_note=note,
             # The run draws its own card; a step's rounds are not a second one.
             show_plan=False,
             approved=True,
+            must_call=must_call,
         )
 
     return turn
@@ -1652,7 +1656,7 @@ def _close_run(
         # is the one case where offering the button would be a lie.
         "undo_available": all(change.get("undo") for change in run.changes),
         # The ids the run gathered, so whatever picks it up next, a Resume, a
-        # follow-up question, Phase C's run view: can talk about "those notes"
+        # later question, Phase C's run view: can talk about "those notes"
         # with the same precision the steps did.
         "state": run.known,
         # What the run spent against each cap (Phase E, decision 3), so a
@@ -1669,3 +1673,12 @@ def _collect(events: Iterator[dict], changes: list[dict], state: dict) -> Iterat
             _absorb_change(state, event["change"])
         _absorb(state, event)
         yield event
+
+
+class _Kit(NamedTuple):
+    """What a scanning step needs from the runner (`skill_scan`)."""
+
+    absorb: object
+    halt: object
+    done_event: object
+    step_answer: object

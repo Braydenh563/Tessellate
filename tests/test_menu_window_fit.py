@@ -8,10 +8,11 @@ it as its last step.
 """
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 MENUS = (ROOT / "frontend/js/menus.js").read_text(encoding="utf-8")
-NAV = (ROOT / "frontend/js/navigation.js").read_text(encoding="utf-8")
+NAV = unwrapped((ROOT / "frontend/js/navigation.js").read_text(encoding="utf-8"))
 
 
 def test_one_rule_decides_the_side_and_the_cap():
@@ -27,7 +28,7 @@ def test_the_dock_menu_uses_it_and_is_placed_again_on_resize_and_row_changes():
     assert "menuSidePlan(" in place
     assert "roomBelow < 240" not in place
     watch = NAV.split("function watchDockMenuPlacement(")[1].split("\n}\n")[0]
-    assert '"resize"' in watch
+    assert "onViewportResize(" in watch  # L-ui-modernisation-401: the resize is a job in the one phase (prefs.js)
     assert "MutationObserver" in watch
     assert "watchDockMenuPlacement(menu, list)" in NAV
 

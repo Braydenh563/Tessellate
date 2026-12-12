@@ -10,12 +10,13 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests import _js_scope
+from tests._app_js import frontend_text
+from tests._app_js import all_js_text, index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
-TOUR = _js_scope.unwrapped((ROOT / "frontend" / "js" / "tour.js").read_text(encoding="utf-8"))
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-JS_TEXT = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "js").glob("*.js"))
+TOUR = frontend_text("tour.js")
+HTML = index_html_text()
+JS_TEXT = all_js_text()
 
 _SELECTOR = re.compile(r"""^\s*(?:target|or)\s*:\s*["']([^"']+)["']""", re.M)
 _ID = re.compile(r"#([A-Za-z][\w-]*)")
@@ -38,3 +39,34 @@ def test_every_tour_id_is_in_the_page_or_made_by_a_script():
         if f'id="{i}"' not in HTML and f"'{i}'" not in JS_TEXT and f'"{i}"' not in JS_TEXT
     )
     assert not missing, f"tour targets with no element: {missing}"
+
+
+def _step_block(target: str) -> str:
+    """The text of the first tour step naming `target`, up to the next step."""
+    start = TOUR.index(f'target: "{target}"')
+    end = TOUR.find("target:", start + 10)
+    return TOUR[start:end]
+
+
+def test_a_step_on_a_control_a_phone_hides_is_left_out_by_media_not_dropped_mid_run():
+    """Source text: ui-modernisation 60. At 390 wide `#wb-add-note` is
+    display:none (07-whiteboard-misc.css, max-width 599.98px), so the step
+    was planned, counted 4, then dropped mid-run and the counter read 4/4/3.
+    The step carries the phone's way in, View's sidebar switch, as `or` with
+    its own words (the base's fix, kept over a media rule that left the step
+    out on a phone), and its words use the button's own name, Sidebar."""
+    block = _step_block("#wb-add-note")
+    assert "or: '#wb-topbar [aria-controls=\"wb-view-menu\"]'" in block
+    assert "orText:" in block
+    assert "Sidebar" in block and "Notes opens" not in block
+
+
+def test_the_make_something_new_step_follows_the_create_button_into_the_empty_state():
+    """Source text: ui-modernisation 60. On a notebook with nothing in it
+    library.js hides the dock's `#library-new-doc` and shows
+    `#library-empty-create` in its place, so the step lost its target and was
+    dropped mid-run (1440 Library counter 4/4/3). It carries the other button
+    as `or`, with the words for it."""
+    block = _step_block("#library-new-doc")
+    assert 'or: "#library-empty-create"' in block
+    assert "orText:" in block

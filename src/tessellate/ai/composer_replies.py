@@ -13,6 +13,8 @@ acknowledged now and then rather than every time.
 
 from __future__ import annotations
 
+from tessellate import data
+
 SOCIAL_NATURAL: dict[str, tuple[str, ...]] = {
     "morning": (
         "Good morning to you too.",
@@ -97,9 +99,9 @@ SOCIAL_NATURAL: dict[str, tuple[str, ...]] = {
         "Reading your notes so you don't have to is my job, as Atlas's assistant. Want to try me?",
     ),
     "about_app": (
-        "Plenty. I'm Atlas: I answer questions from your notes, set reminders, and tag, pin or move notes for you. With a model connected I can also write.",
-        "Atlas here: ask me what's on today, what you decided about something, or where a setting lives, and I'll answer from what you wrote.",
-        "I'm Atlas. Think of me as a search that answers: dates, lists, decisions and how things are going, all from your notes.",
+        "Plenty. I'm Atlas's assistant: I answer questions from your notes, set reminders, and tag, pin or move notes for you. With a model connected I can also write.",
+        "Atlas's assistant here: ask me what's on today, what you decided about something, or where a setting lives, and I'll answer from what you wrote.",
+        "I'm Atlas's assistant. Think of me as a search that answers: dates, lists, decisions and how things are going, all from your notes.",
         "Short version: Atlas finds things in your notes and does small jobs like reminders and tags. Want to try one?",
         "Mostly, Atlas reads your notes for you. Try “what did I do last week” or “remind me to call the dentist on Friday”.",
     ),
@@ -312,99 +314,14 @@ CALL_ASKS: tuple[str, ...] = (
 #: `composer_tables._FAMILIES`). Every "nothing" and "nothing_ask" line
 #: stays a question: no answer is said plainly and asked back (CHAT_PLAN
 #: decision 24). A "none_found" lead is followed by the words no note holds.
-NOTHING_FAMILIES: dict[str, dict[str, list[str]]] = {
-    "nothing": {
-        "natural": [
-            "I couldn't find that in your notes. Could you put it another way?",
-            "Nothing I found answers that. Is there a word you might have used in the note?",
-            "That doesn't seem to be in the notes I found. Which note might it be in?",
-            "No luck in your notes for that one. Want to try a different word?",
-            "I looked, but nothing answers that. Do you remember roughly when you wrote it?",
-            "Your notes don't seem to cover that. Did you mean something else?",
-            "Could you say that another way, since nothing I found answers it?",
-        ],
-        "professional": [
-            "No entry found answers that. Could you rephrase the question?",
-            "The notes found do not address that. Which entry might contain it?",
-            "That does not appear in the notes found. Is there another term you may have used?",
-            "No matching entry was found. Do you recall approximately when it was recorded?",
-            "The notes do not appear to cover that. Could you name the relevant note?",
-            "Nothing found answers the question. Would a different wording help?",
-            "Which note would hold it, since no record found answers that?",
-        ],
-    },
-    "none_found": {
-        "natural": [
-            "None of your notes mention ",
-            "I couldn't find anything on ",
-            "Your notes don't mention ",
-            "No note I found says anything about ",
-            "There's nothing in your notes about ",
-            "I found no mention of ",
-            "Nothing comes up for ",
-        ],
-        "professional": [
-            "No note found mentions ",
-            "No entry refers to ",
-            "The notes contain no mention of ",
-            "No record mentions ",
-            "Nothing on file refers to ",
-            "There is no entry about ",
-            "The notes found do not mention ",
-            "No reference was found to ",
-        ],
-    },
-    "nothing_ask": {
-        "natural": [
-            "Could you say it another way?",
-            "Is there another word you might have used?",
-            "Which note would it be in?",
-            "Do you remember when you wrote it?",
-            "Want to try a different word?",
-            "Could it be under another name?",
-            "Did you mean something close to it?",
-        ],
-        "professional": [
-            "Which note might hold it, or how else might it be phrased?",
-            "Could you rephrase the question?",
-            "Is there an alternative term?",
-            "Which entry might contain it?",
-            "Do you recall when it was recorded?",
-            "Would another wording help?",
-            "Might it be recorded under another name?",
-            "Which note should be checked?",
-        ],
-    },
-}
+NOTHING_FAMILIES: dict[str, dict[str, list[str]]] = data.table("composer_tables.json")["NOTHING_FAMILIES.1"]
 
 
 #: An act that waits for Confirm, said eight ways a voice (the composer
 #: ledger: "clarifying and confirmation families"). `{label}` is the change
 #: as the card says it ("Move the note “Gym plan” to the bin"), `{change}`
 #: the same with its first letter lowered. Every line names Confirm.
-CONFIRM: dict[str, tuple[str, ...]] = {
-    #: One frame, eight openers: each names the change and both buttons, Confirm and Cancel (B24).
-    "natural": (
-        "{label}. Confirm or Cancel below.",
-        "{label}? Confirm to do it, or Cancel.",
-        "I can do that: {change}. Confirm or Cancel.",
-        "Here's the change: {change}; Confirm it, or Cancel.",
-        "{label}. Nothing changes until you press Confirm. Cancel drops it.",
-        "Ready when you are: {change}. Confirm or Cancel.",
-        "This one waits for you: {change}. Confirm or Cancel below.",
-        "{label}. Press Confirm to do it, or Cancel.",
-    ),
-    "professional": (
-        "{label}. Confirm to proceed, or Cancel.",
-        "{label}. Select Confirm to apply this change, or Cancel.",
-        "Pending your confirmation: {change}; Confirm or Cancel.",
-        "{label}. This waits for Confirm or Cancel.",
-        "Proposed change: {change}. Confirm or Cancel below.",
-        "{label}. Please confirm to continue, or Cancel.",
-        "Ready to apply: {change}. Confirm or Cancel.",
-        "{label}. No change is made until you confirm; Cancel drops it.",
-    ),
-}
+CONFIRM: dict[str, tuple[str, ...]] = {k: tuple(v) for k, v in data.table("composer_tables.json")["CONFIRM.1"].items()}
 
 #: A note an act names that no note matches: one question, the words it
 #: looked for, eight ways a voice (decision 24's shape).
@@ -456,6 +373,7 @@ def act_line(family: dict[str, tuple[str, ...]], voice: str, recent: tuple[str, 
 
     lines = family.get(voice) or family["natural"]
     label = slots.get("label", "")
-    filled = {**slots, "change": label[:1].lower() + label[1:]}
+    label = label.rstrip(".")
+    filled = {**slots, "label": label, "change": label[:1].lower() + label[1:]}
     options = [line.format(**filled) for line in lines]
     return phrasing.choose(options, key="|".join(f"{k}={v}" for k, v in sorted(slots.items())), recent=recent)

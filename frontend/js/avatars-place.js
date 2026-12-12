@@ -1,0 +1,601 @@
+// avatars-place.js: placing, support, cover checks, the tick clock and the check
+// Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
+(() => {
+  const K = window.AvatarKit;
+  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
+  //: Chooses where it belongs on this tab now and goes there: your spot on
+  //: this tab while its panel is there, the place you pinned it on every
+  //: page, else the tab's best perch (the nearest good one, with `near`).
+  function placeNameMarkBuddy(buddy = document.getElementById("nm-buddy"), instant = false, near = null) {
+    if (!buddy || buddy.classList.contains("nm-buddy-dragging")) return;
+    const tab = nameMarkBuddyTab();
+    nmb.tab = tab;
+    nameMarkBuddyMoveTo(buddy, K.nameMarkBuddyNextSpot(tab, near), instant);
+  }
+
+  //: **Something under it** (INBOX 582, the owner: "bro's just perched on
+  //: nothing in the mindmap. the companion keeps being left floating in
+  //: places on various pages and sub tabs and tabs"). Its perch was chosen
+  //: once and then only checked for controls coming up under it, so a perch
+  //: that went (a sub-tab's dock hidden with its view, a card re-drawn, a
+  //: board's content panned away) left it sitting on the air where the edge
+  //: had been: measured (`scratchpad/ui-sweeps/smooth1005-perch.js`) on the
+  //: Library's Skills, seated on a dock its view had hidden. Asked of the
+  //: page itself, not of the perch it remembers: under the middle of its
+  //: seat, soles or hands, is there a visible element whose top edge (bottom,
+  //: hanging) is within 2px of that line? Floating, peeking over the bar,
+  //: leaning on a side or pinned where you put it is not a perch to check;
+  //: what is drawn on a board, a map or the graph is never one.
+  const NMB_CANVAS = "#whiteboard-container, #graph-canvas, #graph-pane-canvas, canvas";
+  function nameMarkBuddySupported() {
+    if (nmb.pinned) return true;
+    //: Peeking over a bar or leaning on a side holds on to its edge, which
+    //: can still go (a status bar emptied on a phone is `visibility: hidden`):
+    //: then it is in the air, as any other perch lost.
+    if (nmb.legs === "peek" || nmb.spot?.side) {
+      const held = nmb.spot?.edge?.el;
+      return !held || Boolean(held.isConnected && nameMarkBuddyPerchShown(held));
+    }
+    if (!["sit", "stand", "hang"].includes(nmb.pose)) return true;
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy) return true;
+    //: Where it is drawn: the host is not scaled (its face is, about this
+    //: same line), and a ride or a translate is in its box.
+    const at = buddy.getBoundingClientRect();
+    const hang = nmb.pose === "hang";
+    const line = at.top + (hang ? NMB_GRIP : nmb.pose === "sit" ? NMB_SEAT : NMB_FEET - 1);
+    const mid = at.left + NMB_W / 2;
+    //: The edge it chose, where it still is and still shows (a surface that
+    //: takes no pointer is missed by a hit test).
+    const el = nmb.spot?.edge?.el || nmb.spot?.anchor;
+    const box = el?.isConnected && (!el.closest(NMB_CANVAS) || el.matches(".wb-object")) ? nameMarkBuddyPerchShown(el) : null;
+    if (box && Math.abs((hang ? box.bottom : box.top) - line) <= 2 && box.left <= mid && box.right >= mid) return true;
+    const band = document.getElementById("nm-buddy-band");
+    //: A perch scrolled out of view is not a perch gone (INBOX 1673: five "its
+    //: perch went" in 38s of wheel, each a poof): where nothing can be tested, it stands.
+    let tested = false;
+    for (const f of [0.3, 0.5, 0.7]) {
+      const px = at.left + NMB_W * f;
+      const py = hang ? line - 1 : line + 1;
+      if (px < 0 || px >= innerWidth || py < 0 || py >= innerHeight) continue;
+      tested = true;
+      for (const el of document.elementsFromPoint(px, py)) {
+        if (band?.contains(el)) continue;
+        if (el === document.documentElement || el === document.body || el.classList.contains("tab-page")) break;
+        if (el.closest(NMB_CANVAS) && !el.matches("#whiteboard-container")) continue;
+        const r = el.getBoundingClientRect();
+        if (Math.abs((hang ? r.bottom : r.top) - line) <= 2 && !el.matches("#whiteboard-container")) return true;
+      }
+    }
+    if (!tested) return true;
+    return false;
+  }
+
+  //: Asked again whenever the page under it may have changed without a
+  //: scroll: a pan or a zoom on a canvas (a wheel there scrolls nothing), a
+  //: press that let go, and every 1.5s while it rests in view (three hit
+  //: tests). Gone from under it, it chooses again, now: a walk, a glide or a
+  //: float to the nearest good perch, or the window's bar.
+  //: Its timer is `nmbFollow.support`, beside the follow loop's own.
+  function nameMarkBuddySupportSoon() {
+    clearTimeout(nmbFollow.support);
+    nmbFollow.support = setTimeout(queueNameMarkBuddyCheck, 400);
+  }
+  document.addEventListener("wheel", nameMarkBuddySupportSoon, { passive: true, capture: true });
+  document.addEventListener("pointerup", nameMarkBuddySupportSoon, { passive: true, capture: true });
+
+  //: **A scroll over the companion scrolls what is under it** (INBOX 674, the
+  //: owner: "when hovering over the companion, I cant two finger scroll on the
+  //: trackpad"). It is `position: fixed`, so the browser's scroll chain from it
+  //: ends at the document, which does not scroll in this app: the list under
+  //: it never heard the wheel. The element beneath gets the same wheel (a
+  //: board or map pans by its own handler), and when nothing there takes it,
+  //: the nearest scroller under the pointer moves by the same amount.
+  //: **On the companion, not the document** (L-general-160): a non-passive wheel listener on the document made the whole
+  //: page a blocking wheel region, so every wheel tick on a list waited for the main thread; the figure only needs the
+  //: wheels that land on it, and `nameMarkBuddyBuild` attaches this to it.
+  function nameMarkBuddyWheel(event) {
+    const buddy = event.currentTarget;
+    if (event.ctrlKey || !buddy.contains(event.target)) return;
+    //: **Never while it is carried or flying** (INBOX 1634: "when I try to throw the companion, the page scrolls"):
+    //: a throw's wheel input is not a scroll, and the landing's pause queued it until it scrolled the list.
+    if (nmb.grabbed || nmb.flight) return event.preventDefault();
+    const under = document.elementsFromPoint(event.clientX, event.clientY).find((el) => !buddy.contains(el));
+    if (!under) return;
+    const passed = new WheelEvent("wheel", event);
+    under.dispatchEvent(passed);
+    if (passed.defaultPrevented) return event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    for (let el = under; el && el !== document.documentElement; el = el.parentElement) {
+      const style = getComputedStyle(el);
+      const y = event.deltaY && /auto|scroll/.test(style.overflowY) && el.scrollHeight > el.clientHeight;
+      const x = event.deltaX && /auto|scroll/.test(style.overflowX) && el.scrollWidth > el.clientWidth;
+      if (!x && !y) continue;
+      event.preventDefault();
+      el.scrollBy({ left: x ? event.deltaX * unit : 0, top: y ? event.deltaY * unit : 0 });
+      return;
+    }
+  }
+  //: **Behind the lock it is not drawn at all**: the lock screen covers it,
+  //: but its face's loops (a blink, a bounce) restyled the page under it
+  //: 264 times a minute. Out of the layout while locked, its loops stop;
+  //: back as it was when the lock lifts.
+  function nameMarkBuddyLockSync() {
+    const band = document.getElementById("nm-buddy-band");
+    const lock = document.getElementById("lock-overlay");
+    if (band) band.style.display = lock && !lock.classList.contains("hidden") && lock.dataset.mode !== "prompt" ? "none" : "";
+  }
+  //: `data-cover` (read by the CSS) moves it off a modal or the lock screen. A
+  //: document-wide `:has()` did this and cost 4.7 of each 16.7 ms drag frame.
+  const NMB_COVER_SEL = "dialog, .modal-overlay, .lock-overlay";
+  function nameMarkBuddyCoverCheck() {
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy) return;
+    const lock = document.querySelector("#lock-overlay:not(.hidden)");
+    //: A minimised panel (`data-panel-min`, panel-movable.js) is a pill in the tray, not a cover (the owner, 2026-11-04).
+    const cover = lock ? "lock" : document.querySelector("dialog[open]:modal:not([data-panel-min]), .modal-overlay:not(.hidden):not([data-panel-min]), .lock-overlay:not(.hidden)") ? "modal" : "";
+    const was = buddy.dataset.cover;
+    if (cover) buddy.dataset.cover = cover;
+    else delete buddy.dataset.cover;
+    //: The tail and lower-body loops rest while covered (`atlasCornerCovered`); the cover lifting starts them again.
+    //: A drawn figure box means the Atlas files are loaded, so the wake is there.
+    const box = !cover && was && buddy.querySelector(".atl-figure-box");
+    if (box) atlasRigWake(box);
+  }
+  //: **Nothing is measured behind a modal** (INBOX 1587, the owner's lag log:
+  //: `avatars.js TimerHandler:setTimeout 846ms (forced layout 810ms)` every one
+  //: to two seconds with Settings open). Covered, it is drawn at opacity 0, yet
+  //: the perch check went on walking every control in the open overlay (7,248
+  //: boxes in 10 s, the first read settling the whole page: 821ms at 4x CPU).
+  //: Every timer that looks at the page asks this first; the cover lifting
+  //: queues a check (`nameMarkBuddyCoverWatch`), which looks again. Not in its
+  //: large view (`nmb.visit`), which is the dialog.
+  function nameMarkBuddyBehindCover() {
+    return Boolean(document.getElementById("nm-buddy")?.dataset.cover) && !nmb.visit;
+  }
+  function nameMarkBuddyCoverWatch(records) {
+    const hit = (n) => n.nodeType === 1 && (n.matches(NMB_COVER_SEL) || n.querySelector(NMB_COVER_SEL));
+    const touched = records.some((m) => (m.type === "attributes" ? m.target.matches(NMB_COVER_SEL) : [...m.addedNodes, ...m.removedNodes].some(hit)));
+    //: Read on the perch check's own frame (`queueNameMarkBuddyCheck`).
+    if (touched) {
+      nmb.coverDirty = true;
+      queueNameMarkBuddyCheck();
+    }
+  }
+  //: `typeof MutationObserver`: tests/test_atlas_shape.py loads this file in a node vm with a bare `document`.
+  if (typeof MutationObserver === "function" && document.getElementById("lock-overlay")) {
+    new MutationObserver(nameMarkBuddyLockSync).observe(document.getElementById("lock-overlay"), { attributes: true, attributeFilter: ["class", "data-mode"] });
+  }
+  //: **The perch check runs when something could have changed** (Brief 34 decision 7): within 1.5s of
+  //: input, a resize or a toast, else once in 10s; never hidden or locked (it walked the controls 40 times a minute).
+  const NMB_CHECK_IDLE_MS = 10000;
+  const NMB_IDLE_LOOK_MS = 60000;
+  //: Armed, not polled (battery, INBOX 1351): one timer that sleeps the full
+  //: idle span and shortens only for input or a toast; none in a hidden window.
+  const NMB_IDLE_MARK_MS = 120000;
+  const nmbClock = { timer: 0, inputAt: Date.now() };
+  //: UX3: 20 s without input and Atlas's endless loops hold still (`.is-calm`, 07-whiteboard-misc.css).
+  //: **On each figure, not on `<html>`** (L-world-class-126, the at-rest long
+  //: task): the class on the root restyled the whole page to pause 73 loops,
+  //: 26 to 41 ms at 1x and 130 to 250 ms at 4x CPU, once every calm; on the
+  //: figure it restyles the figure alone. The DOM is touched only when the
+  //: state changes, so a pointermove that finds it awake costs a timer.
+  //: **On the loops, a quarter a task** (L-world-class-390): the class on the
+  //: figure paused all 95 in one frame, whose paint was 117 to 206 ms at 4x
+  //: CPU; four tasks of a quarter each stay under 50. Web Animations' pause()
+  //: costs nothing but takes the loops from CSS for good (atl-off and
+  //: data-atlas-hidden would stop holding them), so it is not used.
+  const NMB_CALM_LOOPS = '.atl-orbits *, .atl-lw-hair, .atl-lw-tail, .atl-lw-lower, .atl-lw-body, .atl-lw-breathe, .atl-lw-neb, .atl-lw-neb-front, .atl-lw-root, .atl-lw-drift-box, .atl-lw-wisps, .atl-lw-wisps-back, .atl-lw-glint-a, .atl-lw-glint-b, .atl-layer-front, .atl-layer-lower, .atl-layer-neb, .atl-layer-neb-front, .atl-lw-pose, .atl-lw-pose > svg, [class*="atl-lw-pose-"], [class*="atl-lw-pose-"] > svg';
+  const nmbCalmLoops = (on) => {
+    const run = (nmbClock.calmRun = (nmbClock.calmRun || 0) + 1);
+    const loops = [];
+    for (const box of document.querySelectorAll(".atl-figure-box")) loops.push(...box.querySelectorAll(NMB_CALM_LOOPS));
+    const per = Math.ceil(loops.length / 4);
+    const step = (from) => {
+      if (run !== nmbClock.calmRun) return; // woken or calmed again: the newer run has them
+      for (const loop of loops.slice(from, from + per)) loop.classList.toggle("atl-calm", on);
+      if (from + per < loops.length) setTimeout(step, 20, from + per);
+    };
+    step(0);
+  };
+  nmbClock.setCalm = (on) => {
+    clearTimeout(nmbClock.calm);
+    if (on !== nmbClock.isCalm) {
+      nmbClock.isCalm = on;
+      nmbCalmLoops(on);
+    }
+    if (!on) nmbClock.calm = setTimeout(nmbClock.setCalm, 20000, true);
+  };
+  nmbClock.setCalm(false);
+  function nmbTickArm(ms) {
+    clearTimeout(nmbClock.timer);
+    nmbClock.timer = document.hidden ? 0 : setTimeout(nmbTick, ms);
+  }
+  for (const type of ["pointerdown", "pointermove", "keydown", "wheel", "resize"]) {
+    (type === "resize" ? window : document).addEventListener(type, () => {
+      if (type === "pointermove") return nmbClock.setCalm(false);
+      if (type !== "resize") {
+        nmbClock.setCalm(false);
+        nmbClock.inputAt = Date.now();
+        //: Only when it is on (DX1): `remove` writes the attribute even when the
+        //: class is absent, so every key woke each observer of `<html>` (the
+        //: diagrams' theme redraw ran 13 times in 60 keys, a style read each).
+        const root = document.documentElement;
+        if (root.classList.contains("is-idle")) root.classList.remove("is-idle");
+      }
+      if (!nmb.checkDue) nmbTickArm(1500);
+      nmb.checkDue = true;
+    }, { passive: true, capture: true });
+  }
+  document.addEventListener("visibilitychange", () => nmbTickArm(1500));
+  function nmbTick() {
+    const now = Date.now();
+    //: Two minutes without input: the marks hold still (CSS `.is-idle`).
+    document.documentElement.classList.toggle("is-idle", now - nmbClock.inputAt > NMB_IDLE_MARK_MS);
+    const toasting = !!document.querySelector("#toast-box > :not(.hidden)");
+    if (!(nmb.away || !document.getElementById("nm-buddy") || K.nameMarkBuddyCurtained())
+        && (nmb.checkDue || toasting || now - (nmb.checkedAt || 0) >= NMB_CHECK_IDLE_MS)) {
+      nmb.idleLook = nmb.checkDue || toasting ? 0 : performance.now();
+      nmb.checkDue = false;
+      nmb.checkedAt = now;
+      queueNameMarkBuddyCheck();
+    }
+    nmbTickArm(nmb.checkDue || toasting ? 1500 : NMB_CHECK_IDLE_MS);
+  }
+  nmbTickArm(1500);
+
+  //: **Layout churn is not a reason to move** (L-ui-modernisation-317, the owner: "the in-app companion kept moving
+  //: constantly as I was flicking through multiple documents and views on the document editor"; 390x844, 10 documents
+  //: and 20 view switches in 15 s: 15 moves, "its perch went" and "covering a control" for each view's toolbar). The two
+  //: reasons a look moves it for what the layout did, its perch gone and a control under it, wait until it has held for
+  //: `NMB_COVER_HOLD_MS` without a clear look in between (a view switch settles inside it), and happen once in
+  //: `NMB_MOVE_GAP_MS` at most. The look asks again when the wait is up. A modal cover and a drag are not here.
+  const NMB_COVER_HOLD_MS = 600;
+  const NMB_MOVE_GAP_MS = 3000;
+  function nmbChurnClear(kind) {
+    if (nmb.churn) nmb.churn[kind] = 0;
+  }
+  function nmbChurnGate(kind) {
+    const now = performance.now();
+    const c = (nmb.churn = nmb.churn || { last: -Infinity });
+    if (!c[kind]) c[kind] = now;
+    const wait = Math.max(NMB_COVER_HOLD_MS - (now - c[kind]), NMB_MOVE_GAP_MS - (now - c.last));
+    if (wait > 0) {
+      clearTimeout(nmbFollow.recheck);
+      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, wait + 30);
+      return false;
+    }
+    c[kind] = 0;
+    c.last = now;
+    return true;
+  }
+
+  //: Where it is now still does: on screen, not lost, not held off its
+  //: panel, not over a control, and on something.
+  function nameMarkBuddyStillGood(obstacles) {
+    if (!Number.isFinite(nmb.x) || nmb.perch === "errand" || nmb.outOfSight) return false;
+    if (nmb.glue && (nmb.glue.lost || nmb.glue.held)) return false;
+    if (!nameMarkBuddySupported()) return false;
+    if (nmb.x < 0 || nmb.y < 0 || nmb.x > innerWidth - NMB_W || nmb.y > innerHeight - NMB_H) return false;
+    const buddy = document.getElementById("nm-buddy");
+    if (buddy && nameMarkBuddyFaceControls(buddy).length) return false;
+    return !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(obstacles, nmb.spot) : obstacles, nmb.legs);
+  }
+
+  //: **The controls under its face, as drawn now** (L-world-class-900: the face covered the Graph's options
+  //: gear at 1024x768, the chat's Plan button and a Library sub-tab). Five points of the face button, asked
+  //: of the page (`nmb.under` skips the companion itself): a control found there is a box the step-aside
+  //: must clear, whatever the kept boxes say (a control that moved since they were read, a transition).
+  //: A point above `cut` (the ride's clip line, `nameMarkBuddyCheck`) is behind the shutter, not drawn: a card
+  //: scrolled up under the bars found the top bar's tabs under the hidden face and stepped it off the card
+  //: (companionsmooth: 4 of 4 runs, off the card in 1; companionreact: its night tick met that walk, 3 of 14).
+  function nameMarkBuddyFaceControls(buddy, cut = -Infinity) {
+    const face = buddy.querySelector(".nm-buddy-face");
+    const box = face?.getBoundingClientRect();
+    if (!box || !box.width) return [];
+    const found = new Set();
+    //: **Peeking, the drawn part is the eyes strip** (L-general-117): the chooser and the tuck place a peek by `nameMarkBuddyShape`'s
+    //: strip, and the head's air above it is click-transparent; the five points are taken inside that same strip, as fractions of
+    //: the drawn box (so the size it is drawn at needs no second formula), not through the air over the head.
+    const [strip] = buddy.dataset.legs === "peek" ? nameMarkBuddyShapeAt1(0, 0, "sit", "peek") : [{ left: 0, top: 0, right: NMB_W, bottom: NMB_H }];
+    for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]]) {
+      const px = box.left + box.width * (strip.left + (strip.right - strip.left) * fx) / NMB_W;
+      const py = box.top + box.height * (strip.top + (strip.bottom - strip.top) * fy) / NMB_H;
+      if (px < 0 || py < 0 || py < cut || px >= innerWidth || py >= innerHeight) continue;
+      const control = nmb.under(px, py)?.closest(NAME_MARK_BUDDY_NEVER_COVER);
+      if (control && !control.closest("#nm-buddy")) found.add(control);
+    }
+    //: A control under the face that the kept boxes did not stop is a sign they are stale: measured afresh.
+    if (found.size) nameMarkBuddyIndexReset();
+    return [...found].map((el) => el.getBoundingClientRect());
+  }
+
+  //: The cheap check (a placement's worth of rects, no sampling unless it
+  //: has to move): a control has come up under it, and it steps aside along
+  //: the same edge. Nothing else moves it from here: a panel that moved is
+  //: followed (`nameMarkBuddyFollow`), and a new tab is looked at on its own
+  //: next beat (`nameMarkBuddyQueuePlace`).
+  function nameMarkBuddyCheck() {
+    const buddy = document.getElementById("nm-buddy");
+    //: Not under a board pan or zoom (`nameMarkBuddyCanvasZoom`): the sweep reads a box per control, a 500-topic map's
+    //: worth, inside the gesture's frames (mapperf: 44ms of its worst pan step). It asks again once the board is still.
+    if (buddy?.hasAttribute("data-board-moving")) {
+      setTimeout(queueNameMarkBuddyCheck, 400);
+      return;
+    }
+    //: Nor in flight (`nmb.flight`, a toss): the look found its perch gone while it flew and `nameMarkBuddyMoveTo` ends a
+    //: flight where it is, so a toss ended mid-air with no landing and no kept spot (L-general-106: companioninteract, 2 of 3 runs).
+    //: Its landing places it; the look runs again after.
+    //: Not while the size grip is held either (`nmb-sizing`): stepping aside moves the figure out from under the pointer
+    //: mid-pull, so the pull sized against a moving origin (L-general-106: companionlife read 1.24 against 1.3).
+    //: **A look dropped on a walk is asked again** (perchall.js "content grew", 1 run in 3 on a slow runner: a list grew under
+    //: the figure while it was still walking to its perch, the look was dropped here, and nothing asked again until the next
+    //: beat, 5s on). The walk's end is not a hook every walker shares, so the look comes back on a timer, as the two gates
+    //: below do; while it still walks, this line drops it again.
+    //: **Nor on a poof** (L-general-113, the owner: "stuck moving a little left to right ... getting larger and then
+    //: smaller"): the face is read where it is drawn, still over the Ask/Agent pill, and the shape where it is going, so
+    //: each look stepped aside to where it was already going, the quarter-second beat moved it again and every move
+    //: restarted the poof from where it stood (forced 0.75 peek over the pill at 1440: 6 moves in 1.5s, 281 ms/s).
+    if ((buddy?.classList.contains("nmb-poofing") || buddy?.classList.contains("nmb-walking")) && !nmb.pinned && !nmb.away && !nmb.visit && !nameMarkBuddyBehindCover()) {
+      clearTimeout(nmbFollow.recheck);
+      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 300);
+      return;
+    }
+    if (!buddy || nmb.pinned || nmb.away || nmb.visit || nameMarkBuddyBehindCover() || buddy.classList.contains("nm-buddy-dragging") || buddy.classList.contains("nmb-walking") || buddy.classList.contains("nmb-sizing") || nmb.flight) return;
+    //: Not while an answer is being written: its transcript dirties the layout
+    //: every frame and the sweep reads every control (the lag log: 94 to 160ms).
+    const thinking = buddy.classList.contains("nmb-think");
+    if (nameMarkBuddyMenuOpen() || thinking) {
+      clearTimeout(nmbFollow.recheck);
+      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, thinking ? 1500 : 600);
+      return;
+    }
+    const tab = nameMarkBuddyTab();
+    //: Another page than its room's: it is hidden with that page and moves nothing (INBOX 1673).
+    if (tab !== nmb.tab) return;
+    //: Held at the edge of the band, or floating with its panel gone, where
+    //: it is is not a place yet: its next beat (panel gone) or its own mind
+    //: (held, after a few minutes) chooses one.
+    if (nmb.glue && (nmb.glue.held || nmb.glue.lost)) return;
+    //: Not while the page is moving under it: once it has been still a
+    //: moment, looked at again. Whatever it is on: this was the glued case
+    //: only, and hanging from the top bar every `scrollend` (one per wheel
+    //: step) ran the whole obstacle sweep, 139ms over a 3s scroll.
+    if (performance.now() - nmbFollow.scrollAt < 400) {
+      clearTimeout(nmbFollow.recheck);
+      nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, 450);
+      return;
+    }
+    //: Its perch gone from under it (INBOX 582): never left sitting on the
+    //: air until its next beat. Not mid-move: where it is drawn then is on
+    //: the way, not a perch.
+    //: Once in three seconds at most, so a perch this cannot see from here is
+    //: never a loop.
+    const wait = 3000 - (Date.now() - (nmb.unheldAt || 0));
+    if (![nmb.anim, nmb.hopAnim, nmb.glideAnim].some((a) => a?.playState === "running") && !nameMarkBuddySupported()) {
+      //: Lost inside the three seconds: looked at again when they are up, not
+      //: left in the air until the next idle look.
+      if (wait > 0) {
+        clearTimeout(nmbFollow.recheck);
+        nmbFollow.recheck = setTimeout(queueNameMarkBuddyCheck, wait + 50);
+        return;
+      }
+      //: Out of your sight it is not re-placed (a start nobody sees was a poof): owed, and looked at when it is seen again.
+      if (nmb.outOfSight) {
+        nmb.owed = "its perch went";
+        return;
+      }
+      if (!nmbChurnGate("perch")) return;
+      nmb.unheldAt = Date.now();
+      nmb.moves = (nmb.moves || 0) + 1;
+      nmb.moveWhy = "its perch went";
+      nameMarkBuddyIndexReset();
+      nameMarkBuddyPerchGone(buddy, tab);
+      return;
+    }
+    nmbChurnClear("perch");
+    //: Near its shape first (`nameMarkBuddyNear`): the whole tab's controls
+    //: only once one is under it, to find the nearest clear place.
+    //: **A head its area has cut is not over what is under the cut** (INBOX 1598, the owner: "I scrolled down and up
+    //: on the ask subtab and the companion got carried to be cut off and floating at the top of the screen"; reproduced
+    //: at 1366x768 by a pixel diff of the top bar with it hidden and shown). Riding a perch scrolled back into view
+    //: from under the bars, its head is behind the bars and the sub-tab strip, and the look that finds a control
+    //: under the figure counted the top bar's tabs under that head, stepped aside, and the move set it down again
+    //: whole, its head drawn over the bar (44px of it). Controls wholly above the clip line, the top of what is seen
+    //: of the area it rides (under the top bar and the bars that stick in it, `nameMarkBuddyRideBox`), are not
+    //: covered by what is drawn.
+    const ride = nmb.ride;
+    const cut = ride && Number.isFinite(ride.lo) ? ride.lo : -Infinity;
+    const seen = (boxes) => (cut > -Infinity ? boxes.filter((box) => box.bottom + 4 > cut) : boxes);
+    const yours = (boxes) => seen(nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(boxes, nmb.spot) : boxes);
+    //: **Clear a moment ago, and nothing has been written since** (the lag log: this look ran twice a
+    //: tab press, 33 then 9ms at 4x on 320 notes, the second reading the same boxes): same place, same
+    //: window, same body children, no write to a tab page and no scroll since it found nothing under it.
+    const same = `${nmb.x}|${nmb.y}|${nmb.pose}|${nmb.legs}|${innerWidth}x${innerHeight}|${document.body.childElementCount}`;
+    const clear = nmb.lastClear;
+    //: **The timer's look at rest is not repeated over a page that did not change** (L-world-class-928: companionperf's idle
+    //: window caught the ten-second look in about 1 run in 3, 17 to 34ms at 4x of face samples and obstacle reads, against a 0.2ms
+    //: a frame budget): a look the timer alone asked for (`nmb.idleLook`, `nmbTick`; no input, no toast) takes the same guard for
+    //: a minute, not 600ms, so it still looks once a minute for what changes with no write the page's observers see.
+    const idle = nmb.idleLook && performance.now() - nmb.idleLook < 2000;
+    nmb.idleLook = 0;
+    if (clear && clear.same === same && performance.now() - clear.at < (idle ? NMB_IDLE_LOOK_MS : 600) && nmb.pageAt <= clear.at && nmbFollow.scrollAt <= clear.at) return;
+    //: The boxes above are read once and kept; the face is asked of the page as it is drawn now (L-world-class-900).
+    //: **A page being written is not scanned** (L-ui-modernisation-367: three scans in the half second after a Library press, 12 to 16
+    //: hit tests, the first of each laid out a page still being drawn: 52 to 76ms of forced layout at 4x). Written to in the last 100ms
+    //: and the last scan of this place, tab and window found nothing: it stands, and the look comes again 150ms on, so a control that
+    //: comes up under the face is found once the page is still, never lost. Keyed by where it is put, not by a box read (the read is the layout).
+    const scanned = `${tab}|${same}|${nmb.scale}|${cut}`;
+    if (nmb.faceScan === scanned && nmb.pageAt > 0 && performance.now() - nmb.pageAt < 100) {
+      clearTimeout(nmb.lookAgain);
+      nmb.lookAgain = setTimeout(queueNameMarkBuddyCheck, 150);
+      return;
+    }
+    const under = nameMarkBuddyFaceControls(buddy, cut);
+    //: Kept for `nameMarkBuddyNextSpot`, so the beat does not put it back where this look just moved it from (L-general-113).
+    if (under.length) nmb.faceBoxes = { tab, key: `${innerWidth}x${innerHeight}`, at: performance.now(), boxes: under };
+    //: **Clear is written only by a look that found it clear** (perchall, CI and here 1 run in 3: hung under the top bar over
+    //: the Timeline's view buttons, its legs on them, for a minute). Stamped before the scan, a look skipped above as "page being
+    //: written" left a clear it never measured, the look 150ms on took it, and nothing asked again until the minute's look; and
+    //: a face scan that found nothing while the legs hit a control was kept as a clear scan.
+    if (!under.length && !nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, yours(nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab)), nmb.legs)) {
+      nmb.faceScan = scanned;
+      nmb.lastClear = { same, at: performance.now() };
+      nmbChurnClear("cover");
+      return;
+    }
+    nmb.faceScan = "";
+    nmb.lastClear = null;
+    if (!nmbChurnGate("cover")) return;
+    const obstacles = [...yours(nameMarkBuddyObstacles(tab)), ...under];
+    const here = { ...(nmb.spot || {}), x: nmb.x, y: nmb.y, pose: nmb.pose, legs: nmb.legs };
+    const aside = nameMarkBuddyStepAside(here, obstacles);
+    nmb.moves = (nmb.moves || 0) + 1;
+    nmb.moveWhy = "covering a control";
+    //: Over a control with no clear place along its edge: the next beat is a quarter second away,
+    //: not 1.2 to 2.5s (companion dive 1107: a hang on Graph covered Search and Options 2.3 to 3.1s).
+    if (aside.x !== here.x) nameMarkBuddyMoveTo(buddy, aside);
+    else {
+      clearTimeout(nmb.placeTimer);
+      nmb.placeTimer = setTimeout(nameMarkBuddyBeat, 250);
+    }
+  }
+
+  //: **Its perch went while you are looking** (INBOX 582, never left on the
+  //: air; INBOX 1673, never a poof for a cat you can see). A perch under it
+  //: within 160px: it falls (gravity, `spot.falls`); else along the same edge or
+  //: to the nearest free perch within three of its widths, on foot; further, the
+  //: way `nameMarkBuddyGo` takes a far move. It is seen at the start, so the
+  //: route is never the poof of an unseen one.
+  function nameMarkBuddyPerchGone(buddy, tab) {
+    const dropped = nameMarkBuddyDrop(nmb.x, nmb.y, 48);
+    if (dropped && dropped.y >= nmb.y && dropped.y - nmb.y <= 160) {
+      nameMarkBuddyMoveTo(buddy, dropped);
+      return;
+    }
+    nameMarkBuddyMoveTo(buddy, nameMarkBuddyChoose(tab, nameMarkBuddyObstacles(tab), [nmb.x, nmb.y], 3));
+  }
+
+  //: A timer past the frame, not the frame callback: its sweep reads a box per
+  //: control on the tab, and run inside the frame the first read settled the
+  //: layout the frame was about to do anyway (the lag log: 94 to 160ms, 62 to
+  //: 136 of it forced); one timer on, the layout is clean, if nothing wrote
+  //: to the page since (`nmb.afterClean`).
+  //:
+  //: **A page still being written is not read** (INBOX 1667, the owner's 44-note log: `avatars.js
+  //: TimerHandler:setTimeout 4551ms (forced layout 4445ms)` after a dashboard list opened the notes tab).
+  //: `afterClean` gives up after six dirty tries and ran the sweep anyway: the notes tab keeps writing
+  //: (the rail, image sizes, observers) for longer than that, so the sweep's first box read laid the whole
+  //: page out. Dirty after the tries, it now waits for an idle frame (`later`) and asks again, three times
+  //: at most; only a page that never goes quiet is read dirty, as before. `coverDirty` is kept, so the
+  //: sweep owed is not lost by waiting.
+  function queueNameMarkBuddyCheck(later = 3) {
+    if (nmb.checkFrame || !document.getElementById("nm-buddy")) return;
+    nmb.checkFrame = 1;
+    const look = () => {
+      nmb.checkFrame = 0;
+      if (nmb.coverDirty) {
+        nmb.coverDirty = false;
+        nameMarkBuddyCoverCheck();
+      }
+      if (!nameMarkBuddyBehindCover()) nameMarkBuddyCheck();
+    };
+    const wait = () => {
+      nmb.checkFrame = 0;
+      if (later < 1) return look();
+      const again = () => queueNameMarkBuddyCheck(later - 1);
+      if (typeof requestIdleCallback === "function") requestIdleCallback(again, { timeout: 800 });
+      else setTimeout(again, 400);
+    };
+    nmb.afterClean(look, 6, wait);
+  }
+
+  //: **On its own time** (INBOX 426 m, the owner: "atlas needs to move and
+  //: work on its own time not based off how fast the user is switching tabs
+  //: or scrolling"). A tab switch, or its panel going away, only asks for a
+  //: look; the look comes on its own beat, one and a bit to two and a half
+  //: seconds after the first ask and never within five seconds of its last
+  //: move, and asks in between do not push it back. At the beat it stays
+  //: where it is if that still does, goes to your spot for the tab if you
+  //: gave it one, and otherwise walks to the nearest good perch. Pinned on
+  //: every page, it never moves on its own (INBOX 426 l).
+  function nameMarkBuddyQueuePlace() {
+    if (nmb.placeTimer || nmb.pinned || nmb.visit || !document.getElementById("nm-buddy")) return;
+    const since = Date.now() - (nmb.movedAt || 0);
+    nmb.placeTimer = setTimeout(nameMarkBuddyBeat, Math.max(1200 + Math.random() * 1300, 5000 - since));
+  }
+
+  //: **Its menu holds it where it is** (INBOX 426 x, 84.png: the menu open
+  //: in one corner and the companion in another). The menu is placed at it
+  //: when it opens; nothing it does on its own (a behaviour, an errand,
+  //: stepping aside, leaving an edge, its beat) moves it until the menu
+  //: closes, so the menu is never left behind.
+  function nameMarkBuddyMenuOpen() {
+    return !!(nmb.menu && nmb.menu.isConnected && !nmb.menu.classList.contains("hidden"));
+  }
+
+  function nameMarkBuddyBeat() {
+    nmb.placeTimer = 0;
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy || nmb.pinned || nmb.away || nmb.visit) return;
+    //: A board pan or zoom under it is busy too: a placement reads the page, inside the gesture's frames (mapperf); a poof (L-general-113).
+    const busy = buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing") || buddy.hasAttribute("data-board-moving")
+      || nameMarkBuddyMenuOpen() || buddy.classList.contains("nmb-think") || nameMarkBuddyBehindCover();
+    if (busy || document.hidden) {
+      nameMarkBuddyQueuePlace();
+      return;
+    }
+    //: Not while it is out of your sight (INBOX 1673): owed, and looked at when it is seen.
+    if (nmb.outOfSight) {
+      nmb.owed = "beat";
+      return;
+    }
+    //: **Looked after a frame has drawn** (INBOX 1560, the owner's lag log:
+    //: `nameMarkBuddyBeat` 156ms, 98 of it forced layout). A timer lands between
+    //: the page's writes and its frame, so the first box read below settled the
+    //: layout the frame was about to do anyway. One frame and a timer on (as
+    //: `queueNameMarkBuddyCheck`), the layout is clean and every read is cheap;
+    //: a page that stays hidden never draws one, so it does no look at all.
+    if (!nmb.beatDue) {
+      if (!nmb.beatFrame) {
+        nmb.beatFrame = 1;
+        nmb.afterClean(() => {
+          nmb.beatFrame = 0;
+          nmb.beatDue = true;
+          try {
+            nameMarkBuddyBeat();
+          } finally {
+            nmb.beatDue = false;
+          }
+        });
+      }
+      return;
+    }
+    const tab = nameMarkBuddyTab();
+    const own = nameMarkBuddySpots()[tab];
+    //: The page's measured spots (controls and surfaces) are kept across beats
+    //: while nothing has changed them: scroll, resize and the views observer
+    //: reset them, `NMB_COVERS_MAX_MS` bounds the rest (INBOX 1534: a beat on a
+    //: still page re-measured every control, 224ms at 4x, 31ms of it forced).
+    if (nmb.covers?.tab !== tab || performance.now() - nmb.covers.at >= NMB_COVERS_MAX_MS) nameMarkBuddyIndexReset();
+    //: A new view in the tab (`nameMarkBuddyViewChanged`): a window bar was
+    //: the last resort of the view it left, so it looks again, and by the
+    //: tab's own preference rather than the nearest (a bar 15px away beat a
+    //: card 400px away by 20 points).
+    const fresh = nmb.fresh;
+    nmb.fresh = false;
+    if (!own && nameMarkBuddyStillGood(Number.isFinite(nmb.x) ? nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs, tab) : [])) {
+      nmb.tab = tab;
+      if (fresh) K.nameMarkBuddyGlanceAtPage();
+      return;
+    }
+    nmb.quiet = fresh;
+    try {
+      placeNameMarkBuddy(buddy, false, fresh ? null : [nmb.x, nmb.y]);
+    } finally {
+      nmb.quiet = false;
+    }
+  }
+  Object.assign(K, { nameMarkBuddyBeat, nameMarkBuddyBehindCover, nameMarkBuddyCheck, nameMarkBuddyCoverCheck, nameMarkBuddyCoverWatch, nameMarkBuddyLockSync, nameMarkBuddyMenuOpen, nameMarkBuddyWheel, nameMarkBuddyQueuePlace, nameMarkBuddyStillGood, nameMarkBuddySupported, placeNameMarkBuddy, queueNameMarkBuddyCheck });
+  Object.assign(window, { nameMarkBuddyBehindCover, nameMarkBuddyMenuOpen, nameMarkBuddyQueuePlace, nmbTickArm, placeNameMarkBuddy, queueNameMarkBuddyCheck });
+})();

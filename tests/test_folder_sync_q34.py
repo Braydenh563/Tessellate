@@ -16,7 +16,8 @@ import pytest
 from sqlalchemy import select
 
 from tessellate.core import crypto, vault
-from tessellate.core.database import Attachment, AuditLog, Document, Entry, EntryRevision
+from tessellate.core.database import Attachment, Document, Entry, EntryRevision
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import folder_sync, manager, sync_pull, sync_segments
 from tessellate.entry.manager_private import set_private
 from tests.test_sync_segments import Link, Notebook

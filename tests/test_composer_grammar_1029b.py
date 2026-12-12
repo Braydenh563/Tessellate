@@ -20,11 +20,11 @@ from tessellate.ai import activity, composer, composer_compose, realise
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai import composer_empty
 from tessellate.ai import composer_quote
-from tessellate.api import routes_chat
-from tessellate.core import config
+from tessellate.api import chat_said
 from tessellate.entry import manager
 from tests.test_composer_frames_1029 import FAMILIES, _notes
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 29, 10, 0, 0)
 D = dt.datetime
@@ -35,8 +35,7 @@ MODES = pytest.mark.parametrize("chat", [False, True], ids=["ask", "chat"])
 @pytest.fixture
 def book(client, session, monkeypatch):
     """A notebook with `_notes` of a family plus the extra notes, and a way to ask."""
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
 
     def build(extra: list[tuple[str, dt.datetime]] = (), fam=FAMILIES[0]):  # noqa: ANN001
         for text, when in [*_notes(fam), *extra]:
@@ -153,7 +152,7 @@ def test_a_busy_day_is_not_one_endless_bullet():
     ("what did I write about atlas today", False), ("tell me about atlas", False),
 ])
 def test_only_a_bare_day_question_drops_the_related_line(question, only_time):
-    assert routes_chat._asks_only_a_time(question) is only_time
+    assert chat_said._asks_only_a_time(question) is only_time
 
 
 @MODES

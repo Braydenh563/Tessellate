@@ -51,6 +51,7 @@ that a new dependency is a decision rather than a side effect.
 
 from __future__ import annotations
 
+import logging
 import re
 import zipfile
 from dataclasses import dataclass
@@ -58,7 +59,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
-from tessellate.core import pdfpages
+from tessellate.core import parse_guard, pdfpages
 
 #: Files that are already text. Read straight off disk and decoded, no
 #: converter, no optional package, so these work on a bare install.
@@ -72,7 +73,7 @@ CODE_SUFFIXES = frozenset(
     {
         ".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".json", ".yaml",
         ".yml", ".toml", ".ini", ".cfg", ".sh", ".bash", ".zsh", ".sql",
-        ".html", ".htm", ".css", ".scss", ".xml", ".rs", ".go", ".java",
+        ".html", ".htm", ".css", ".scss", ".sass", ".styl", ".less", ".xml", ".rs", ".go", ".java",
         ".c", ".h", ".cpp", ".hpp", ".rb", ".php", ".swift", ".kt", ".r",
         # C#: reachable through the note-attachment picker (ATTACHMENT_SUFFIXES,
         # routes_files.py) but not readable here, so a .cs file could be
@@ -200,6 +201,7 @@ class _HtmlToMarkdown(HTMLParser):
     #: carry no text in any case.
     _DROP = {"script", "style", "head", "noscript", "svg", "iframe"}
     _BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "br", "tr"}
+    _MARKS = {"strong": "**", "b": "**", "em": "*", "i": "*", "code": "`"}
     _HEADINGS = {"h1": 1, "h2": 2, "h3": 3, "h4": 4, "h5": 5, "h6": 6}
 
     def __init__(self) -> None:
@@ -228,28 +230,30 @@ class _HtmlToMarkdown(HTMLParser):
         elif tag == "blockquote":
             self._break(2)
             self.out.append("> ")
-        elif tag in {"strong", "b"}:
-            self.out.append("**")
-        elif tag in {"em", "i"}:
-            self.out.append("*")
-        elif tag == "code":
-            self.out.append("`")
+        elif tag in self._MARKS:
+            self.out.append(self._MARKS[tag])
         elif tag == "a":
-            href = dict(attrs).get("href") or ""
-            #: Only an address a markdown reader can follow. `javascript:` and
-            #: `data:` in a link are exactly what this app's own
-            #: `test_markdown_link_schemes.py` exists to keep out of its text.
-            self._href = href if href[:5] in {"http:", "https", "mailt", "/"} or href.startswith("#") else ""
-            if self._href:
-                self.out.append("[")
-                self._link_start = len(self.out)
+            self._open_link(attrs)
         elif tag == "img":
-            values = dict(attrs)
-            src = values.get("src") or ""
-            if src and not src.startswith("data:"):
-                self.out.append(f"![{values.get('alt') or 'image'}]({src})")
+            self._image(attrs)
         elif tag in self._BLOCK:
             self._break(2 if tag != "br" else 1)
+
+    def _image(self, attrs) -> None:
+        values = dict(attrs)
+        src = values.get("src") or ""
+        if src and not src.startswith("data:"):
+            self.out.append(f"![{values.get('alt') or 'image'}]({src})")
+
+    def _open_link(self, attrs) -> None:
+        href = dict(attrs).get("href") or ""
+        #: Only an address a markdown reader can follow. `javascript:` and
+        #: `data:` in a link are exactly what this app's own
+        #: `test_markdown_link_schemes.py` exists to keep out of its text.
+        self._href = href if href[:5] in {"http:", "https", "mailt", "/"} or href.startswith("#") else ""
+        if self._href:
+            self.out.append("[")
+            self._link_start = len(self.out)
 
     def handle_endtag(self, tag: str) -> None:
         if tag in self._DROP:
@@ -265,12 +269,8 @@ class _HtmlToMarkdown(HTMLParser):
             self._break(2)
         elif tag == "li":
             self._break(1)
-        elif tag in {"strong", "b"}:
-            self.out.append("**")
-        elif tag in {"em", "i"}:
-            self.out.append("*")
-        elif tag == "code":
-            self.out.append("`")
+        elif tag in self._MARKS:
+            self.out.append(self._MARKS[tag])
         elif tag == "a" and self._href:
             #: An empty link text would render as `[](url)`, which is a
             #: markdown reader showing nothing you can click.
@@ -348,6 +348,7 @@ def _docx_part(archive: zipfile.ZipFile, name: str, parse) -> object | None:
             return None
         return parse(archive.read(name))
     except Exception:  # noqa: BLE001 - an optional part never sinks the import
+        logging.getLogger(__name__).debug("_docx_part: an optional part never sinks the import", exc_info=True)
         return None
 
 
@@ -476,7 +477,17 @@ def _docx_revision(node, links: dict[str, str]) -> str:  # noqa: ANN001
     words = _docx_inline(node, links, not inserted)
     if not words.strip():
         return ""
-    return f"{{++{words}++}}" if inserted else f"{{--{words}--}}"
+    mark = f"{{++{words}++}}" if inserted else f"{{--{words}--}}"
+    return mark + _docx_stamp(node)
+
+
+def _docx_stamp(node) -> str:  # noqa: ANN001
+    """`{>>name, date<<}`, the stamp the editor writes after a mark (L-documents-34); none without a date."""
+    date = (node.get(f"{_W}date") or "").strip()
+    if not date:
+        return ""
+    author = re.sub(r"[<>{}\r\n]", "", node.get(f"{_W}author") or "").strip()
+    return "{>>" + (f"{author}, " if author else "") + date + "<<}"
 
 
 def _docx_inline(node, links: dict[str, str], deleted: bool = False) -> str:  # noqa: ANN001
@@ -633,6 +644,7 @@ class _DocxLines:
         return f"{out}\n" if out else ""
 
 
+@parse_guard.isolated("document", timeout=60, on_stop=str)
 def docx_to_markdown(path: Path) -> str:
     """A .docx read without markitdown and without python-docx.
 
@@ -803,6 +815,31 @@ def extract(path: Path, vision_reader=None) -> ViewedFile:
     return ViewedFile(text=text, kind=kind_for(suffix), source="file", truncated=truncated)
 
 
+def _first_conversion(path: Path, suffix: str) -> str:
+    """markitdown's text, or "" when it is absent or cannot parse the file;
+    `ParseStopped` when its reader was stopped (L-world-class-321)."""
+    from tessellate.entry import importer
+
+    #: **A Word file with tracked changes is read here, markitdown or not.**
+    #: markitdown takes every insertion as written and drops every deletion,
+    #: which is accepting a reviewer's changes on the reader's behalf without
+    #: showing them; this reader keeps them as suggestion mode's marks to
+    #: accept or reject in the editor (INBOX 404).
+    if suffix == ".docx" and docx_has_revisions(path):
+        return docx_to_markdown(path)
+    if not importer.markitdown_available():
+        return ""
+    try:
+        return importer.convert_to_markdown(path)
+    except parse_guard.ParseStopped:
+        raise
+    except Exception:  # noqa: BLE001
+        # A file markitdown cannot parse is a viewer message, never a 500,
+        # the same contract `/import/document` keeps for the same reason.
+        logging.getLogger(__name__).debug("_first_conversion: markitdown could not read %s; the viewer says so", suffix, exc_info=True)
+        return ""
+
+
 def _extract_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
     """A .docx/.pdf/.pptx and friends, via markitdown, then vision OCR.
 
@@ -812,23 +849,12 @@ def _extract_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
     conversion came back with nothing, which is exactly the scanned-page case
     the fallback is for.
     """
-    from tessellate.entry import importer
-
-    converted = ""
-    #: **A Word file with tracked changes is read here, markitdown or not.**
-    #: markitdown takes every insertion as written and drops every deletion,
-    #: which is accepting a reviewer's changes on the reader's behalf without
-    #: showing them; this reader keeps them as suggestion mode's marks to
-    #: accept or reject in the editor (INBOX 404).
-    if suffix == ".docx" and docx_has_revisions(path):
-        converted = docx_to_markdown(path)
-    elif importer.markitdown_available():
-        try:
-            converted = importer.convert_to_markdown(path)
-        except Exception:  # noqa: BLE001
-            # A file markitdown cannot parse is a viewer message, never a 500, 
-            # the same contract `/import/document` keeps for the same reason.
-            converted = ""
+    try:
+        converted = _first_conversion(path, suffix)
+    except parse_guard.ParseStopped as exc:
+        # The reader's child hung, crashed or ran out of memory on this
+        # file (L-world-class-321): say which, and read it no further.
+        return ViewedFile(text="", kind="plain", source="converted", message=exc.sentence)
 
     #: **A Word file reads on a bare install too** (Phase 7). markitdown is
     #: better at it and stays first; this is what happens when it is absent,
@@ -854,6 +880,13 @@ def _extract_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
             text=text, kind="markdown", source="converted", truncated=truncated
         )
 
+    return _nothing_converted(path, suffix, vision_reader)
+
+
+def _nothing_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
+    """Why a file gave no text: a damaged PDF, a scan the vision reader read, or the message that says what is missing."""
+    from tessellate.entry import importer
+
     # Nothing usable came out. Before assuming "probably a scan", find out
     # whether PDFium can even open the file, a corrupted, truncated or
     # encrypted PDF fails here with zero pages, which looks identical to a
@@ -875,20 +908,9 @@ def _extract_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
             ),
         )
 
-    # Two different reasons, and they need two different messages, 
-    # "install markitdown" is unhelpful advice for a scanned page, and "this
-    # looks like a scan" is wrong when the converter was simply not there.
-    if suffix == ".pdf" and vision_reader is not None:
-        read = ""
-        try:
-            read = vision_reader(path) or ""
-        except Exception:  # noqa: BLE001  # a viewer must not 500 on a bad file
-            read = ""
-        if read.strip():
-            text, truncated = _clip(read)
-            return ViewedFile(
-                text=text, kind="plain", source="vision-ocr", truncated=truncated
-            )
+    scanned = _vision_view(path, suffix, vision_reader)
+    if scanned is not None:
+        return scanned
 
     if not importer.markitdown_available():
         return ViewedFile(
@@ -921,3 +943,21 @@ def _extract_converted(path: Path, suffix: str, vision_reader) -> ViewedFile:
             "model. Pick one in Settings, Models."
         ),
     )
+
+
+def _vision_view(path: Path, suffix: str, vision_reader) -> ViewedFile | None:
+    """A scanned PDF read by the vision reader, or None when there is none, it failed or it read nothing."""
+    # Two different reasons, and they need two different messages,
+    # "install markitdown" is unhelpful advice for a scanned page, and "this
+    # looks like a scan" is wrong when the converter was simply not there.
+    if suffix != ".pdf" or vision_reader is None:
+        return None
+    try:
+        read = vision_reader(path) or ""
+    except Exception:  # noqa: BLE001  # a viewer must not 500 on a bad file
+        logging.getLogger(__name__).debug("_vision_view: the vision reader failed on a %s; the viewer falls back", suffix, exc_info=True)
+        return None
+    if not read.strip():
+        return None
+    text, truncated = _clip(read)
+    return ViewedFile(text=text, kind="plain", source="vision-ocr", truncated=truncated)

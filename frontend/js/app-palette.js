@@ -9,12 +9,12 @@
 // Loaded on first use by `LAZY_MODULES.appPalette` (app.js), whose stand-in
 // for `openPalette` fetches this file and then calls the real one.
 //
-// **What stayed at boot, and why.** `paletteCommands` (the registry of rows),
-// `catalogueRun`, `paletteKeys`, `paletteAbouts` and `paletteRowParts` are
-// read synchronously by other surfaces that are not the palette: Quick access
+// **What stayed at boot, and why.** `paletteCommands` (the registry of rows)
+// and `catalogueRun` are read synchronously by other surfaces that are not the palette: Quick access
 // on the dashboard, Find anything's action rows, and the Tools and features
 // dialog. A stand-in returns a promise, so those could not be lazy without
-// making their callers asynchronous. `closePalette` and `renderPalette` are
+// making their callers asynchronous; `paletteKeys` and `paletteAbouts`
+// are in app-features.js, which every one of them loads first. `closePalette` and `renderPalette` are
 // called from boot code only behind a "the palette is open" check, and only
 // `openPalette` opens it, so the file is always in by then.
 //
@@ -23,40 +23,20 @@
 // run when the file loads, which is before `openPalette` shows the overlay.
 
 (() => {
+  //: The note, category and tag rows live in palette-notes.js, which the
+  //: appPalette bundle loads first (the file size ratchet, L624).
+  const kit = window.PaletteKit;
+  const { chatPaletteRows, notesPaletteCommands, utilityPaletteRows, paletteWorked, paletteObjectRows, PALETTE_OPEN } = kit;
   let paletteIndex = 0;
 
   //: **The notes that match what is typed** (audit 1018, item 10): typing a
   //: note's name found only "Search everything for". The top three from the
   //: search route, fetched after a short pause, kept with the words they answer
   //: so a stale answer is never drawn under other words. Commands stay first.
-  const paletteNoteHits = { query: "", hits: [], timer: null, run: 0 };
-  const PALETTE_NOTE_ROWS = 3;
+  const paletteNoteHits = kit.noteHits = { query: "", hits: [], timer: null, run: 0 };
   //: Asked for more than shown: the route also returns neighbours by meaning,
   //: and only the lexical matches are kept (every typed word in title or snippet).
-  const PALETTE_NOTE_ASK = 10;
-
-  //: The snippet without the heading the title already says.
-  function paletteNoteAbout(hit) {
-    let text = String(hit.snippet || "").replace(/\s+/g, " ").replace(/^#+\s*/, "").trim();
-    const title = String(hit.title || "").trim();
-    if (title && text.startsWith(title)) text = text.slice(title.length).trim();
-    return text.slice(0, 90) || "Open this note.";
-  }
-
-  function paletteNoteRows(typed) {
-    if (paletteNoteHits.query !== typed) return [];
-    return paletteNoteHits.hits.slice(0, PALETTE_NOTE_ROWS).map((hit) => ({
-      group: "Notes",
-      label: `ph:note-pencil ${hit.title || "Untitled note"}`,
-      about: paletteNoteAbout(hit),
-      paletteNote: true,
-      run: async () => {
-        closePalette();
-        await ensureModule("search");
-        FINDER_OPEN.note(hit);
-      },
-    }));
-  }
+  const PALETTE_NOTE_ASK = 15;
 
   function paletteAskNotes(query) {
     const typed = query.trim();
@@ -69,12 +49,12 @@
     if (state.query === typed) return;
     const run = ++state.run;
     state.timer = setTimeout(async () => {
-      const body = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", typed))}&kind=note&limit=${PALETTE_NOTE_ASK}`, { silent: true }).catch(() => null);
+      const body = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", typed))}&limit=${PALETTE_NOTE_ASK}`, { silent: true }).catch(() => null);
       if (run !== state.run || !body) return;
       const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
       const hits = (body.hits || []).filter((hit) => {
-        const text = `${hit.title || ""} ${hit.snippet || ""}`.toLowerCase();
-        return hit.kind === "note" && words.every((w) => text.includes(w));
+        const text = `${hit.title || ""} ${hit.snippet || ""} ${hit.type || ""}`.toLowerCase();
+        return Boolean(PALETTE_OPEN[hit.kind]) && words.every((w) => text.includes(w));
       });
       if ($("palette-overlay").classList.contains("hidden") || $("palette-input").value.trim() !== typed) return;
       state.query = typed;
@@ -98,6 +78,27 @@
     return usageFeatureName(match.label);
   }
 
+  //: **Recent commands** (L-ui-modernisation-285): the last few names run, newest
+  //: first, kept per browser like the learned order. With nothing typed they
+  //: sit in their own group above the rest.
+  const PALETTE_RECENT_MAX = 4;
+  function paletteRecentPush(name) {
+    const kept = prefs.json("palette-recent", []).filter((n) => n !== name);
+    prefs.setJSON("palette-recent", [name, ...kept].slice(0, PALETTE_RECENT_MAX));
+  }
+
+  //: The recent rows copied out of `base` (a run row may sit in no other
+  //: group), and the rest. A name no longer in the list is skipped.
+  function paletteRecentRows(base) {
+    const names = prefs.json("palette-recent", []);
+    const rows = [];
+    for (const name of names) {
+      const row = base.find((c) => !c.handoff && paletteFeature(c) === name);
+      if (row) rows.push({ ...row, group: "Recent" });
+    }
+    return rows;
+  }
+
   //: Every run goes through here, so a command run by click and by Enter is
   //: counted once either way. The handoff row ("Search everything for") is a
   //: way into another surface, not a feature, and is not counted.
@@ -106,7 +107,10 @@
     closePalette();
     if (!match.handoff) {
       const name = paletteFeature(match);
-      if (name) usageCount(name);
+      if (name) {
+        usageCount(name);
+        paletteRecentPush(name);
+      }
       if (name && typed) palettePick(typed, name);
     }
     //: The caught box is live for the row's own synchronous start only (`paletteCaughtNow`, settings-panes.js): a row run from the shortcuts dialog or the Guide, long after, finds none (INBOX 1530 g).
@@ -116,13 +120,32 @@
     } finally {
       paletteCaught.live = false;
     }
+    paletteSettleFocus();
   }
 
-  async function openPalette() {
+  //: **Focus follows what a command opened** (L-ui-modernisation-338): `closePalette` hands focus back to the
+  //: opener, and a command that navigates (Recordings, Dictate, Count words, Translate) left it there, on a tab
+  //: button of the page it had just left. Once the run has settled, a focus still on the opener, the tab bar or
+  //: the body moves into the topmost open dialog or popup, else the shown page's first control.
+  function paletteSettleFocus() {
+    setTimeout(() => {
+      if (document.activeElement !== document.body && !document.activeElement?.closest("#tab-bar")) return;
+      const open = [...document.querySelectorAll("dialog[open], [role=dialog]:not(.hidden), #space-menu:not(.hidden), .help-popover:not(.hidden)")].filter((el) => el.getClientRects().length && !el.closest("#palette-overlay"));
+      (open.pop() || document.querySelector("main [role=tabpanel]:not(.hidden)"))?.querySelector("button:not([disabled]), input:not([type=hidden]), select, textarea, a[href]")?.focus({ preventScroll: true });
+    }, 350);
+  }
+
+  async function openPalette(opts) {
+    //: The chord a second time closes it. Once this file loads it replaces the early wrapper in
+    //: settings-wiring.js, so the toggle lives here too; `paletteEarly` set means this is the first open.
+    if (opts?.toggle && !window.paletteEarly && !$("palette-overlay").classList.contains("hidden")) return closePalette();
     //: Opened early by settings-wiring.js's wrapper while this file loaded: what was typed
     //: meanwhile stays, and an Enter pressed meanwhile runs the first row.
     const early = window.paletteEarly;
     window.paletteEarly = null;
+    if (early?.cancelled) return;
+    //: "days until 25 Dec" is a different answer tomorrow: each opening asks again.
+    paletteWorked.clear();
     if (early) $("palette-input").removeEventListener("keydown", early.onKey);
     overlayReturnFocus = early ? early.returnFocus : document.activeElement;
     //: A text box keeps its own caret through a blur; a rich editor's lives in
@@ -137,6 +160,7 @@
     });
     const typed = early ? $("palette-input").value : "";
     paletteGen.memo.q = "";
+    paletteGen.features = null;
     //: The Settings index is read once for this open (`settingRows`, settings-find.js).
     $("palette-overlay").dataset.opened = String(performance.now());
     $("palette-overlay").classList.remove("hidden");
@@ -152,13 +176,20 @@
     //: their notes (E2E shell, 2026-10-27: only "Search everything for" showed).
     paletteAskNotes($("palette-input").value);
     quickAddAttach($("palette-input"), "palette");
+    //: The Settings index (its lazy bundle) is fetched in an idle slot after the open, not by the first key (L-ui-modernisation-384:
+    //: the first key was 100 to 140 ms at 4x, the bundle's load and a second full draw when it landed).
+    if (!paletteGen.settingsAsked) setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => paletteSettingRows("")) : paletteSettingRows("")), 300);
 
     apiJson("/usage/summary", { method: "POST", body: JSON.stringify({ known: [] }), silent: true })
       .then((res) => {
         paletteUsage.clear();
         paletteGen.memo.q = "";
         for (const f of res.features || []) paletteUsage.set(f.name, f.count);
-        if (!$("palette-input").value && !$("palette-overlay").classList.contains("hidden")) renderPalette("");
+        if ($("palette-input").value || $("palette-overlay").classList.contains("hidden")) return;
+        //: Redrawn only when the counts moved a row: an unchanged order redrew all 24 rows (66 ms at 4x CPU, L-ui-modernisation-384).
+        const next = paletteMatches("");
+        const shown = paletteView.query === "" ? paletteView.matches : [];
+        if (next.length !== shown.length || next.some((row, i) => row.label !== shown[i].label)) renderPalette("", next);
       })
       .catch(() => {});
   }
@@ -227,7 +258,9 @@
     const lowered = query.trim().toLowerCase();
     if (lowered.startsWith(">")) {
       const needle = lowered.slice(1).trim();
+      //: A bare ">" outside an editor lists the app's commands rather than an empty "0 results".
       const rows = paletteEditorMatches(needle);
+      if (!rows.length && !needle) return paletteBase("");
       //: Nothing in the editor's list is called that: a row carries the words to Find anything, notes only (audit 1028 S62).
       if (rows.length || !needle) return rows;
       const typed = query.trim().slice(1).trim();
@@ -246,8 +279,11 @@
       //: Most used first, within each group, so a group's heading still
       //: comes once; ties keep the registry's own order (a stable sort).
       const used = (c) => paletteUsage.get(paletteFeature(c)) || 0;
-      const groups = [...new Set(base.map((c) => c.group))];
-      return groups.flatMap((g) => base.filter((c) => c.group === g).sort((a, b) => used(b) - used(a)));
+      const recent = paletteRecentRows(base);
+      const seen = new Set(recent.map((c) => paletteFeature(c)));
+      const rest = base.filter((c) => !seen.has(paletteFeature(c)));
+      const groups = [...new Set(rest.map((c) => c.group))];
+      return [...recent, ...groups.flatMap((g) => rest.filter((c) => c.group === g).sort((a, b) => used(b) - used(a)))];
     }
     //: Typed text reaches the generated rows too (Brief 90): every feature,
     //: every act and every setting, ranked by `paletteRanked`. At rest the
@@ -300,71 +336,11 @@
       || (typeof wbPaletteActRow === "function" ? wbPaletteActRow(query) : null);
     //: A note that matches the words is the answer: the "Close in meaning"
     //: commands (guesses by the search model) would only sit above it.
-    const noteRows = paletteNoteRows(typed);
+    const noteRows = paletteObjectRows(typed);
     const shownCommands = noteRows.length ? commands.filter((row) => row.group !== "Close in meaning") : commands;
     //: Three words or more is a note's opening, not a command's name: its notes lead (audit 1031 N13).
     const sentence = noteRows.length && typed.split(/\s+/).length > 2;
     return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(sentence ? noteRows : []), ...shownCommands, ...(sentence ? [] : noteRows), handoff];
-  }
-
-  //: "timer 10 minutes", "25 min timer", "countdown 90s": a length read from
-  //: the words, minutes when no unit is given.
-  const PALETTE_TIMER = /^(?:start (?:a )?)?(?:timer|countdown)(?: for)? (\d+(?:\.\d+)?) ?([a-z]*)$|^(\d+(?:\.\d+)?) ?([a-z]*) (?:timer|countdown)$/;
-  const PALETTE_UNITS = { h: 60, hr: 60, hrs: 60, hour: 60, hours: 60, s: 1 / 60, sec: 1 / 60, secs: 1 / 60, second: 1 / 60, seconds: 1 / 60 };
-
-  //: The small tools' rows built from what was typed (UI_MODERNISATION
-  //: utilities rows 2 and 4): a timer of the length named, and the templates
-  //: (Settings, Templates) for "insert template" or "template meeting".
-  function utilityPaletteRows(lowered) {
-    const rows = [];
-    const timer = lowered.match(PALETTE_TIMER);
-    if (timer) {
-      const amount = Number(timer[1] || timer[3]);
-      const unit = timer[2] || timer[4] || "m";
-      const minutes = amount * (PALETTE_UNITS[unit] || (/^m/.test(unit) ? 1 : 0));
-      if (minutes > 0) {
-        rows.push({
-          group: "Do it",
-          label: `ph:timer Start a timer: ${amount} ${PALETTE_UNITS[unit] === 60 ? "hour" : PALETTE_UNITS[unit] ? "second" : "minute"}${amount === 1 ? "" : "s"}`,
-          about: "Starts it and opens the Clock.",
-          run: () => ensureModule("utilities").then(() => {
-            startUtilityTimer(minutes);
-            openClockPanel("timer");
-          }),
-        });
-      }
-    }
-    //: B55: the clipper lived only in Settings, Import & export. Typing clip, clipper
-    //: or bookmarklet finds it, and the row opens it with the bookmark in view.
-    if (/\b(?:clip(?:per)?|bookmarklet)\b/.test(lowered)) {
-      rows.push({
-        group: "Do it",
-        label: "ph:bookmark-simple Web clipper",
-        about: "Keep a page from your browser as a note: drag the bookmark to your bookmarks bar, then press it on the page.",
-        run: () => openSettingsModal("data", "web-clip-box"),
-      });
-    }
-    const asked = lowered.match(/^(?:insert )?(?:a )?(?:templates?|snippets?)\b ?(.*)$/);
-    if (asked) {
-      //: Before note-templates.js has loaded this is its stand-in's promise:
-      //: the rows come on the redraw it ends with.
-      const catalogue = templateCatalogue();
-      if (catalogue instanceof Promise) {
-        catalogue.then(() => renderPalette($("palette-input").value)).catch(() => {});
-        return rows;
-      }
-      const { builtin, custom } = catalogue;
-      const caught = { ...paletteCaught };
-      for (const template of [...custom, ...builtin].filter((t) => t.name.toLowerCase().includes(asked[1].trim())).slice(0, 10)) {
-        rows.push({
-          group: "Insert a template",
-          label: `ph:note-blank Insert template: ${template.name}`,
-          about: template.description || "From Settings, Templates; it goes in where the cursor was.",
-          run: () => ensureModule("utilities").then(() => insertTemplate(template, caught)),
-        });
-      }
-    }
-    return rows;
   }
 
   // ---- generated rows (UI_MODERNISATION "the command palette", rows 1, 3 and 5; Brief 90) ----
@@ -379,7 +355,7 @@
   //: `memo`: the last words ranked and what they ranked (`paletteMatches`); opening the palette, the meaning
   //: tables and the usage counts drop it, as anything that can change the order. `words`: a row's words for
   //: the nearest-word scan, split once per distinct text.
-  const paletteGen = { acts: null, actsAsked: false, settings: false, settingsAsked: false, near: null, nearAsked: "", memo: { q: "", at: 0, pool: null, commands: [] }, words: new Map() };
+  const paletteGen = { acts: null, actsAsked: false, settings: false, settingsAsked: false, near: null, nearAsked: "", typed: { q: "", act: null, timer: 0 }, memo: { q: "", at: 0, pool: null, commands: [] }, words: new Map(), features: null };
 
   //: Other words for a row, by where it lands: the words people type that the
   //: row's own name does not use. A key is a reveal target, `tab:<tab>` or
@@ -400,6 +376,7 @@
     "extra-row": "ocr tesseract rapidocr",
     "widget-focus": "timer pomodoro countdown stopwatch",
     "widget-pace": "statistics stats",
+    "widget-mix": "pie chart categories share statistics",
     "widget-heatmap": "statistics stats",
     "widget-streak": "statistics stats",
     "doc-word-goal": "word count reading time",
@@ -414,13 +391,13 @@
   //: (`notesPaletteCommands`, below, INBOX 432: a category to go to, a #tag to
   //: show, Move for the note in hand), each with a group.
   function paletteBase(lowered) {
-    return [...paletteCommands(), ...notesPaletteCommands(lowered)].map((c) => (c.group ? c : { ...c, group: "Everywhere" }));
+    return [...paletteCommands(), ...chatPaletteRows(), ...notesPaletteCommands(lowered)].map((c) => (c.group ? c : { ...c, group: "Everywhere" }));
   }
 
   //: Everything typed text can reach: the hand-written rows and the three
   //: generated sets.
   function palettePool(base, lowered) {
-    return [...base, ...paletteFeatureRows(base), ...paletteActRows(), ...paletteSettingRows(lowered)];
+    return [...base, ...paletteFeatureRows(base), ...paletteActRows(), ...paletteTypedActRows(lowered), ...paletteSettingRows(lowered)];
   }
 
   //: Where a row lands, the key `PALETTE_ALIASES` is read by.
@@ -446,17 +423,24 @@
   //: of them, so "note links" still finds its row.
   function paletteFeatureRows(commands) {
     const covered = new Set(commands.map(paletteTarget).filter(Boolean));
-    const said = commands.map((c) => paletteText(c.label));
+    //: One string of every hand-written name, so "does a command already say this" is one `includes` per item, not a pass over
+    //: ~120 labels (L-ui-modernisation-384: this ran at every key, a third of the 4x cost of one). A name holds no newline.
+    const said = commands.map((c) => paletteText(c.label)).join("\n");
+    //: The same hand-written rows as the last key: the same answer (the catalogue only changes with a reload).
+    const signature = `${said}\n${[...covered].join(",")}`;
+    if (paletteGen.features?.signature === signature) return paletteGen.features.rows;
     const items = featureCatalog().flatMap((group) => group.items);
     const landings = new Map();
     for (const item of items) landings.set(paletteTarget(item), (landings.get(paletteTarget(item)) || 0) + 1);
-    return items
+    const rows = items
       .filter((item) => {
         const target = paletteTarget(item);
-        if (said.some((label) => label.includes(paletteText(item.name)))) return false;
+        if (said.includes(paletteText(item.name))) return false;
         return !(target && covered.has(target) && landings.get(target) === 1);
       })
       .map((item) => ({ group: "Features", label: `ph:compass ${item.name}`, about: item.desc, reveal: item.reveal, tab: item.tab, run: item.run }));
+    paletteGen.features = { signature, rows };
+    return rows;
   }
 
   //: Every act Chat does from one sentence (`act_registry.palette_rows`), as a
@@ -478,6 +462,51 @@
       keywords: act.example,
       run: () => paletteStartAct(act.stem || `${String(act.example || "").split(" ")[0]} `),
     }));
+  }
+
+  //: **What the typed sentence would do** (CHAT_PLAN B24: "remind me Tuesday 9am
+  //: lecture" acts from the palette): the server reads it as Chat would
+  //: (`GET /read/act`, no model, nothing written) and the row says the exact
+  //: act. Enter sends the sentence to Chat, where the card still waits for
+  //: Confirm, so the preview is never the act. Asked 250ms after the last key,
+  //: for three words or more; a sentence that is not an act shows no row.
+  function paletteTypedActRows(query) {
+    const typed = paletteGen.typed;
+    //: As typed, capitals and all: the act's words are the person's own.
+    const text = ($("palette-input")?.value || query).trim();
+    if (text.split(/\s+/).length < 3) {
+      typed.q = "";
+      typed.act = null;
+      return [];
+    }
+    if (typed.q !== text) {
+      typed.q = text;
+      typed.act = null;
+      clearTimeout(typed.timer);
+      typed.timer = setTimeout(() => {
+        apiJson(`/read/act?q=${encodeURIComponent(text)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true })
+          .then((got) => {
+            if (typed.q !== text) return;
+            typed.act = got.act || null;
+            if (typed.act) paletteRefresh();
+          })
+          .catch(() => {});
+      }, 250);
+    }
+    const act = typed.q === text ? typed.act : null;
+    if (!act) return [];
+    return [
+      {
+        group: "Say it in Chat",
+        label: `ph:lightning ${act.label || act.line}`,
+        about: "Preview only: Enter sends it to Chat, where the card waits for your Confirm.",
+        keywords: text,
+        run: async () => {
+          await switchTab("chat");
+          sendChatMessage(text);
+        },
+      },
+    ];
   }
 
   //: Chat, with the act's opening words typed and the caret after them. After
@@ -502,6 +531,9 @@
       ensureModule("settingsUi").then((ok) => {
         paletteGen.settings = ok;
         paletteRefresh();
+        //: The first key read the Settings index cold (surface parse, ~100 ms at 4x CPU, -384): read it
+        //: now, in an idle slot, so a key finds it built.
+        if (ok) (window.requestIdleCallback || setTimeout)(() => findSettings("settings", 1));
       });
     }
     if (!paletteGen.settings) return [];
@@ -513,9 +545,13 @@
       help: settingRowIsTopic(row),
       label: `ph:${settingRowIsTopic(row) ? "book-open-text" : "gear"} ${row.text}`,
       about: `In Settings, ${row.sectionLabel}${row.where ? `, under ${row.where}` : ""}.`,
-      keywords: row.haystack,
+      //: Its other words are its keys, find words and synonyms; its element's
+      //: text is `body`, the loose match (L499: "Last backup" said "newest"
+      //: and ranked above New note for "new").
+      keywords: `${row.keys} ${row.find || ""} ${(row.synonyms || []).join(" ")}`,
+      body: row.haystack,
       run: paletteLater(async () => {
-        await openSettingsModal(row.section);
+        if (!row.el?.closest("#appearance-panel")) await openSettingsModal(row.section);
         openSettingRow(row);
       }),
     }));
@@ -536,14 +572,24 @@
   //: `things` is the query read by meaning (meaning.js, Brief 94): "trash" is
   //: the bin's other word, "keybord" a slip of "keyboard". A row its name or
   //: other words hold that way scores as another word for it (2).
+  //: A row's name as a person reads it: the label without its icon token.
+  function paletteName(row) {
+    return paletteText(row.label).replace(/(^|\s)ph:[\w-]+\s*/g, " ").trim();
+  }
+
   function paletteScore(row, phrase, words, things = null) {
-    const label = paletteText(row.label).replace(/(^|\s)ph:[\w-]+\s*/g, " ").trim();
+    const label = paletteName(row);
+    //: 5: the place these words name in full, one or many ("reminder" is Go to
+    //: Reminders), before every act and note that only mentions it (L-ui-
+    //: modernisation-32: the chat acts tied it at 4 and list position won).
+    const place = row.tab ? label.replace(/^go to /, "") : "";
+    if (place && (place === phrase || place === `${phrase}s` || `${place}s` === phrase)) return 5;
     if (label.startsWith(phrase) || label.includes(` ${phrase}`)) return 4;
     if (label.includes(phrase)) return 3;
     const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
     if (named.includes(phrase) || words.every((w) => named.includes(w))) return 2;
     if (things && meaningHolds(things, named)) return 2;
-    const about = `${named} ${paletteText(row.about)}`;
+    const about = `${named} ${paletteText(row.about)} ${paletteText(row.body)}`;
     if (words.every((w) => about.includes(w)) || (things && meaningHolds(things, about))) return 1;
     //: All but one of two or more things in its name ("what the ai remembers
     //: about me" is What it remembers): loose, so three at most, last.
@@ -587,13 +633,19 @@
       if (!score || (score === 1 && ++loose > 3)) return;
       const name = paletteFeature(row);
       //: Between rows of one score, the one nearer the words typed (meaning.js):
-      //: "change password" is the password row before the lock.
-      const near = 2 * meaningCloseness(things, paletteText(row.label)) + meaningCloseness(things, paletteText(row.keywords));
+      //: "change password" is the password row before the lock. Read on the
+      //: name without its icon token: "ph:pencil-simple New note" put "new" at
+      //: the 17th letter, so "Finding new versions" in Settings outranked
+      //: New note for "new" (L499, the README's palette shot).
+      const near = 2 * meaningCloseness(things, paletteName(row)) + meaningCloseness(things, paletteText(row.keywords));
       scored.push({ row, score, index, near, tier: paletteTier(row, score), picked: picks[name] || 0, used: paletteUsage.get(name) || 0 });
     });
+    //: A name that holds the words mid-word ("lock" in "block") is dropped when other rows start a word with them.
+    const wordStart = scored.some((s) => s.score >= 4);
+    if (wordStart) scored.splice(0, scored.length, ...scored.filter((s) => s.score !== 3));
     scored.sort((a, b) => b.picked - a.picked || a.tier - b.tier || b.score - a.score || b.near - a.near || b.used - a.used || a.index - b.index);
     const groups = [...new Set(scored.map((s) => s.row.group))];
-    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered) })));
+    return groups.flatMap((g) => scored.filter((s) => s.row.group === g).map((s) => ({ ...s.row, why: paletteWhy(s, lowered), place: s.score === 5 })));
   }
 
   //: **Learned ranking** (row 5): the row a person ran for these exact words
@@ -632,7 +684,7 @@
 
   //: Why a row is where it is, in one line: the row's title, so the order can
   //: be asked about with a hover rather than guessed.
-  const PALETTE_WHY = ["", "Its description has these words", "Another word for it matches", "Its name holds these words", "A word of its name starts with these letters"];
+  const PALETTE_WHY = ["", "Its description has these words", "Another word for it matches", "Its name holds these words", "A word of its name starts with these letters", "It is the place these words name"];
   function paletteWhy({ score, picked, used }, typed) {
     const times = (n) => (n === 1 ? "once" : `${n} times`);
     const reason = picked ? `First because you chose it for \u201c${typed}\u201d ${times(picked)}` : PALETTE_WHY[score];
@@ -764,9 +816,8 @@
     }
   }
 
-  function renderPalette(query) {
+  function renderPalette(query, matches = paletteMatches(query)) {
     const list = $("palette-list");
-    const matches = paletteMatches(query);
     paletteIndex = Math.min(paletteIndex, Math.max(0, matches.length - 1));
     list.replaceChildren();
     Object.assign(paletteView, { query, matches, abouts: paletteAbouts(), rows: [], lastGroup: null, needle: query.trim().toLowerCase() });
@@ -779,7 +830,9 @@
     }
     //: Only when it changes: arrowing re-renders the list and must not re-announce.
     const count = $("palette-count");
-    const said = matches.length === 1 ? "1 result" : `${matches.length} results`;
+    const counted = matches.length === 1 ? "1 result" : `${matches.length} results`;
+    //: The answer is said when it arrives (the count line is aria-live), not only "2 results".
+    const said = matches[0]?.group === "Answer" ? `Answer: ${matches[0].why.replace(/\.$/, "")}. ${counted}` : counted;
     if (count.textContent !== said) count.textContent = said;
     paletteLight();
   }
@@ -826,6 +879,7 @@
   }
 
   function paletteArrow(step) {
+    if (paletteFrame || paletteRank) paletteRenderNow();
     const last = paletteShown().length - 1;
     paletteIndex = Math.min(Math.max(paletteIndex + step, 0), Math.max(last, 0));
     //: Rows beyond the window are drawn as the lit one nears the end of it.
@@ -860,109 +914,42 @@
   }
 
   // Wired here, not at boot: see the header.
+  //: **Matched in a task of its own and drawn in the next frame, not inside the key** (L-ui-modernisation-384):
+  //: the key's own task (text insertion, 20 ms at 4x CPU) plus matching and drawing 24 rows came to 49 to
+  //: 123 ms per key, and matching plus drawing inside one frame still 54 to 58 ms. Keys typed faster than
+  //: that are matched and drawn once; an arrow or Enter before the frame reads what is typed.
+  let paletteFrame = 0;
+  let paletteFrames = 0;  // a fresh token per frame asked for, never reused
+  let paletteRank = 0;
+  function paletteRenderNow(ranked = null) {
+    clearTimeout(paletteRank);
+    paletteFrame = paletteRank = 0;
+    if ($("palette-overlay").classList.contains("hidden")) return;
+    const typed = $("palette-input").value;
+    renderPalette(typed, ranked?.query === typed ? ranked.matches : paletteMatches(typed));
+  }
   $("palette-input").addEventListener("input", () => {
     paletteIndex = 0;
-    renderPalette($("palette-input").value);
+    if (!paletteRank && !paletteFrame) {
+      paletteRank = setTimeout(() => {
+        paletteRank = 0;
+        const query = $("palette-input").value;
+        const ranked = { query, matches: paletteMatches(query) };
+        //: The shared frame loop (prefs.js afterFrames), not a loop of its own; a draw made before it (an arrow,
+        //: Enter, a close) zeroes paletteFrame, so this one stands down.
+        const frame = (paletteFrame = ++paletteFrames);
+        afterFrames(() => paletteFrame === frame && paletteRenderNow(ranked), 1);
+      });
+    }
     paletteAskNotes($("palette-input").value);
   });
   $("palette-input").addEventListener("keydown", paletteKeydown);
   wireBackdropClose($("palette-overlay"), () => closePalette(), "#palette-close, #palette-close *");
 
-  // ---- from palette.js (search-boot-1005): notesPaletteCommands ----
-  // Moved whole. Every use is in this file, so it is not needed before this file loads.
-
-  function notesPaletteCommands(query = "") {
-    const rows = [];
-    const ids = paletteNotesInHand();
-    if (ids.length) {
-      const one = ids.length === 1 ? allEntries.find((e) => e.id === ids[0]) : null;
-      rows.push({
-        group: "This note",
-        label: `ph:folder-open Move ${one ? "note" : "notes"} to category`,
-        about: one ? `Now in ${one.category}.` : `${ids.length} selected notes.`,
-        run: paletteLater(() => chooseNoteCategory(ids, one?.category || "")),
-      });
-      rows.push({
-        group: "This note",
-        label: `ph:tag Add or remove tags on ${one ? "this note" : "these notes"}`,
-        about: one ? `${one.tags.length ? one.tags.map((t) => `#${t}`).join(" ") : "No tags yet."}` : `${ids.length} selected notes.`,
-        run: paletteLater(() => openBulkTags(ids)),
-      });
-    }
-    //: Tidy (INBOX 691): the reviews, and two of them by name.
-    rows.push({
-      group: "Notes",
-      label: "ph:broom Tidy notes, links and tags",
-      about: "Weak links, stray tags, notes without a category, duplicates, old reminders. No AI needed.",
-      run: paletteLater(() => openTidySheet()),
-    });
-    rows.push({
-      group: "Notes",
-      label: "ph:link Name link reasons",
-      about: "Say what two linked notes share instead of “similar in meaning”.",
-      run: paletteLater(() => openTidySheet("link-reasons")),
-    });
-    rows.push({
-      group: "Notes",
-      label: "ph:copy-simple Find duplicate notes",
-      about: "Notes that say much the same thing, merged into one.",
-      run: paletteLater(() => openTidySheet("duplicates")),
-    });
-    rows.push({
-      group: "Tags",
-      label: "ph:hash Manage tags",
-      about: "Rename, merge or remove tags across every note.",
-      run: paletteLater(() => openTagsSheet()),
-    });
-    rows.push({
-      group: "Categories",
-      label: "ph:sliders-horizontal Manage categories",
-      about: "Rename, merge, split or delete categories.",
-      run: paletteLater(() => openManageCategories()),
-    });
-    if (!query) return rows;
-    const counts = new Map();
-    for (const e of allEntries) if (!e.is_draft) counts.set(e.category, (counts.get(e.category) || 0) + 1);
-    for (const [name, n] of [...counts].sort((a, b) => a[0].localeCompare(b[0]))) {
-      rows.push({
-        group: "Categories",
-        label: `ph:folder Go to category: ${name}`,
-        about: `${n} ${n === 1 ? "note" : "notes"}`,
-        run: paletteLater(() => paletteGoToCategory(name)),
-      });
-    }
-    if (query.startsWith("#")) {
-      const typed = query.slice(1).trim();
-      const tags = [...new Set(allEntries.flatMap((e) => e.tags || []))]
-        .filter((t) => !/\s/.test(t) && t.toLowerCase().startsWith(typed))
-        .sort()
-        .slice(0, 6);
-      if (typed && !/\s/.test(typed) && !tags.some((t) => t.toLowerCase() === typed)) tags.push(typed);
-      for (const tag of tags) {
-        rows.push({ group: "Tags", label: `ph:tag Show notes tagged #${tag}`, run: paletteLater(() => filterNotesByTag(tag)) });
-      }
-    }
-    return rows;
-  }
-
-  //: The note the palette was opened over: the phone's note page, the inline
-  //: edit, the batch selection, or the row that had the focus.
-  function paletteNotesInHand() {
-    if (selectMode && selectedIds.size) return [...selectedIds];
-    const row = overlayReturnFocus?.closest?.("#entry-list li[data-id]");
-    const id = notePageOpenId || editingId || Number(row?.dataset.id);
-    return id ? [Number(id)] : [];
-  }
-
-  //: The sidebar's own row is pressed, so the filter is the one a tap on it
-  //: sets (and on a phone the drawer stays shut). The last match, since "All"
-  //: comes first and a category may share its name.
-  async function paletteGoToCategory(name) {
-    await switchTab("notes");
-    const rows = [...$("category-list").children].filter((li) => li.querySelector(".category-name")?.title === name);
-    rows.pop()?.click();
-  }
-
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { closePalette, openPalette, paletteCaught, paletteFind, paletteNearestCommand, renderPalette });
+  //: Read by scratchpad/ui-sweeps/richpicker.js; a property, not a name in the shared scope.
+  renderPalette.sweep = { paletteMatches };
+  //: For palette-utility.js, which loads first.
+  kit.paletteText = paletteText;
 })();

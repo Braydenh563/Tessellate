@@ -84,60 +84,40 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import act_registry, composer_ack, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, composer_versus, grounding, phrasing, question_noise, spelling, typo_context, utilities
-from tessellate.ai import recognise as rec
+from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, spelling, typo_context, utilities
+from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
-from tessellate.ai.composer_ask import _ASKS_FIRST, _KNOWN, _SHAPE_RULES, _guessing_recent, _holds, _stem, _still_recent, _words, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
+from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _still_recent, _words, asked_whole, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
 from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
-from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, _ASKS_NOW, _Meaning, _score, select
-from tessellate.ai.composer_answer import _Answer, asks_now, _SESSION
+from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, QUOTED, _ASKS_NOW, _Meaning, _plain_quotes, _score, select
+from tessellate.ai.composer_answer import _Answer, asks_now, _RETRY, _SESSION
 from tessellate.ai.composer_unfound import _missing
-from tessellate.ai.composer_body import BROAD_NOTES, FULL_POINTS, _body, _compare, _confirmed_lead, _disagreement, _disagreements, _insight_close, _insight_lead, _newest, _still_open, _until_note, _versus_answer, length_wish, _LEARNED
+from tessellate.ai.composer_body import BROAD_FULL, BROAD_NOTES, FULL_POINTS, _body, _compare, _confirmed_lead, _disagreement, _disagreements, _insight_close, _insight_lead, _newest, _still_open, _until_note, _versus_answer, length_wish, style_length, STYLE_LENGTH, _LEARNED
 from tessellate.ai.composer_dialogue import Dialogue, _next_questions, follow_on
 from tessellate.ai.composer_intent import _ACT_VERBS, _lead_act_verb, plan, tag_gap
 from tessellate.ai.composer_help import _feature_instead, cannot_answer, _help_answer, _in_window, _result, _utility, help_line, offered
-from tessellate.ai.composer_empty import _absent, _as_phrase, _as_typed, _bare_title, _did_you_mean, _filtered, _nothing, _REGISTER, window_said
+from tessellate.ai.composer_empty import _absent, refusal, _as_phrase, _as_typed, _bare_title, _did_you_mean, _filtered, _nothing, _REGISTER, stray_reply, window_said
 from tessellate.ai.composer_recall import _BROAD, _overview_answer, _recall, _recall_next, trivia, window_as_topic
 
 
 # --- a question in two parts, and one that could mean two things -------------
 
-#: Where one question ends and the next begins inside one message: a question
-#: mark with more after it, or "and" before a question word ("when is the
-#: dentist and what should I pack"). At most `MAX_PARTS` are answered.
-#: `split_parts` collapses whitespace first, so one space is the break;
-#: `\s+` here was quadratic on a run of whitespace (CodeQL).
-_PART_BREAK = re.compile(r"(?<=\?) ")
-_PART_AND = re.compile(
-    r",? (?:and|also|plus) (?=(?:what|when|who|where|why|how|which|is|are|do|does|did|can|should|will)\b)",
-    re.I,
-)
-MAX_PARTS = 3
+#: Where one message's questions part (`asked_parts`, `MAX_PARTS`; `split_parts` is read there) is `composer_long`'s, with the rest of long input.
+from tessellate.ai.composer_long import MAX_PARTS, asked_parts  # noqa: E402
 
 
-def split_parts(question: str) -> list[str]:
-    """The questions one message asks, each as typed: two or three, or the
-    one. A comparison is one question however many "and"s it has."""
-    text = " ".join((question or "").split())
-    if not text or _SHAPE_RULES[0][1].search(text):
-        return [text]
-    pieces: list[str] = []
-    for chunk in _PART_BREAK.split(text):
-        pieces.extend(p for p in _PART_AND.split(chunk) if p.strip())
-    #: Each part must ask about something of its own: "and how?" is not a
-    #: second question, it leans on the first.
-    pieces = [p.strip(" ,") for p in pieces]
-    if len(pieces) < 2 or any(len(subject_terms(p)) == 0 for p in pieces):
-        return [text]
-    return pieces[:MAX_PARTS]
+def focus(text: str) -> str:
+    """What a long message asks, which retrieval searches for, model on or off (decision 75); the front door, so routes skip `composer_long`."""
+    return composer_long.focus(text)
 
 
 def _multi(question: str, parts: list[str], notes: list[dict], **kwargs) -> dict | None:
     """Each part answered on its own, under the person's own words for it in
-    bold: "**When is the dentist?** Check-up booked for the 21st."."""
-    answers = [(part, compose(part, notes, **kwargs)) for part in parts]
-    answers = [(part, a) for part, a in answers if a["grounding"]]
-    if len(answers) < 2:
+    bold: "**When is the dentist?** Check-up booked for the 21st.". Every part
+    is said in the order asked, one the notes do not answer with its own
+    no-answer; past `MAX_PARTS`, how many were left is said."""
+    answers = [(part, compose(part, notes, **kwargs)) for part in parts[:MAX_PARTS]]
+    if sum(bool(a["grounding"]) for _, a in answers) < 1:
         return None
     pieces: list[tuple] = []
     rows: list[dict] = []
@@ -155,7 +135,9 @@ def _multi(question: str, parts: list[str], notes: list[dict], **kwargs) -> dict
                 seen.add((row["note_id"], row["start"]))
                 rows.append(row)
         nexts += [p for p in answer["next_parts"] if p not in nexts]
-    text = "".join(piece[1] for piece in pieces)
+    if left := composer_long.left_line(len(parts) - MAX_PARTS):
+        pieces += [("template", PHRASES["para"]), ("template", left)]
+    text = realise.parts_text(pieces, rec._reads_month_first(None))
     return {
         "text": text,
         "grounding": rows,
@@ -172,17 +154,22 @@ def _multi(question: str, parts: list[str], notes: list[dict], **kwargs) -> dict
 CLARIFY_RATIO = 0.85
 
 
+def _best_sentences(views: list[NoteView]) -> dict[int, Sentence]:
+    best: dict[int, Sentence] = {}
+    for view in views:
+        for sentence in view.sentences:
+            if sentence.score and (view.id not in best or sentence.score > best[view.id].score):
+                best[view.id] = sentence
+    return best
+
+
 def _clarify(out: _Answer, shape: str, terms: list[str], lead: Sentence, meaning: _Meaning, views: list[NoteView]) -> None:
     """"Did you mean **Boiler service** or **House**?" after an answer to a
     short question two notes answer about equally and differently. The
     likelier is answered first, so the question is never all the reply."""
     if shape not in ("what", "yesno", "when", "where", "who") or not 1 <= len(terms) <= 2:
         return
-    best: dict[int, Sentence] = {}
-    for view in views:
-        for sentence in view.sentences:
-            if sentence.score and (view.id not in best or sentence.score > best[view.id].score):
-                best[view.id] = sentence
+    best = _best_sentences(views)
     top = best.get(lead.note_id)
     if not top or not out.views[lead.note_id].titled:
         return
@@ -211,16 +198,20 @@ READINGS_WORDS = 4
 MAX_READINGS = 4
 
 
+def _called(view: NoteView, stems: set[str]) -> bool:
+    return view.titled and not view.note.get("connected") and stems <= {w for t in view.title_words for w in (t, _stem(t))}
+
+
 def _readings(out: _Answer, question: str, terms: list[str], views: list[NoteView]) -> None:
     """The numbered readings of a question that only names something two or
     more notes are called (decision 45): "Which do you mean: 1. **Meeting
     with Sam**; 2. **Meeting notes, Thursday**?" With a model running it
     picks one (or asks); with none, the person does. Never added when
     `_clarify` already asked."""
-    if out.readings or not terms or len((question or "").split()) > READINGS_WORDS or _ASKS_FIRST.match(rephrase(question)):
+    if out.readings or not terms or len((question or "").split()) > READINGS_WORDS or asked_whole(question):
         return
     stems = {_stem(t) for t in terms}
-    named = [v for v in views if v.titled and not v.note.get("connected") and stems <= {w for t in v.title_words for w in (t, _stem(t))}]
+    named = [v for v in views if _called(v, stems)]
     if len(named) < 2:
         return
     out.readings = [v.id for v in named[:MAX_READINGS]]
@@ -239,6 +230,11 @@ def _meant(term: str, stem: str, vocabulary: set[str]) -> bool:
     return _holds(stem, vocabulary) or term.lower() in spelling.english()
 
 
+def _near_words(stem: str, vocabulary: set[str], allowed: float) -> list[tuple[float, str]]:
+    fits = (w for w in vocabulary if w[:1] == stem[:1] and len(w) >= max(4, len(stem)) and len(w) - len(stem) <= allowed)
+    return sorted((question_noise.distance(stem, word), word) for word in fits)
+
+
 def _fit_terms(terms: list[str], views: list[NoteView], report: list | None = None) -> list[str]:
     """The question's words, each one no note holds put right against the
     notes' own words ("lisbn" is "lisbon" when a note says Lisbon): one
@@ -248,29 +244,31 @@ def _fit_terms(terms: list[str], views: list[NoteView], report: list | None = No
     vocabulary: set[str] = set()
     for view in views:
         vocabulary |= view.words | view.title_words | view.filed_words
-    fitted: list[str] = []
-    for term in terms:
-        stem = _stem(term)
-        #: Four letters at least, the same first letter, and never to a
-        #: shorter word: "peru" is not a typo of "per", "hotle" is of "hotel".
-        if len(stem) < 4 or _meant(term, stem, vocabulary):
-            fitted.append(term)
-            continue
-        allowed = question_noise.allowance(stem)
-        near = sorted(
-            (question_noise.distance(stem, word), word) for word in vocabulary
-            if word[:1] == stem[:1] and len(word) >= max(4, len(stem)) and len(word) - len(stem) <= allowed
-        )
-        best = [word for d, word in near if near and d <= near[0][0] + 0.1]
-        chosen = best[0] if near and near[0][0] <= allowed and len(best) == 1 else term
-        fitted.append(chosen)
-        if chosen != term and report is not None:
-            #: A second note word nearly as near makes the reading unsure:
-            #: "Did you mean “hostel”?" is offered beside the answer.
-            others = [w for d, w in near if w != chosen and d <= allowed and d - near[0][0] <= question_noise.UNSURE_GAP]
-            if others:
-                report.append({"typed": term, "chosen": chosen, "alternative": others[0]})
-    return fitted
+    return [_fitted_term(term, vocabulary, report) for term in composer_tables.concepts(terms, vocabulary, _stem)]
+
+
+def _fitted_term(term: str, vocabulary: set[str], report: list | None) -> str:
+    stem = _stem(term)
+    #: Four letters at least, never to a shorter word: "peru" is not a typo of "per".
+    if len(stem) < 4 or _meant(term, stem, vocabulary):
+        return term
+    allowed = question_noise.allowance(stem)
+    near = _near_words(stem, vocabulary, allowed)
+    best = [word for d, word in near if d <= near[0][0] + 0.1]
+    chosen = best[0] if near and near[0][0] <= allowed and len(best) == 1 else term
+    if chosen != term and report is not None:
+        #: A second word nearly as near makes it unsure: "Did you mean “hostel”?" is offered.
+        others = [w for d, w in near if w != chosen and d <= allowed and d - near[0][0] <= question_noise.UNSURE_GAP]
+        if others:
+            report.append({"typed": term, "chosen": chosen, "alternative": others[0]})
+    return chosen
+
+
+def _seed(salt: str | None, turn: int, retry: int) -> str:
+    """The session seed. Ask again is turn n + 1 with `retry` n (`_compose_over`): seeded from the turn first
+    asked, so the retry's offset walks each pick's options in turn rather than landing on a fresh draw (L-chat-191)."""
+    first_turn = turn - retry if turn and retry and turn > retry else turn
+    return f"{salt}:{first_turn}" if (salt or turn) else ""
 
 
 def compose(
@@ -291,9 +289,11 @@ def compose(
     resolved: bool = False,
     learned=None,  # noqa: ANN001
     register: str = "",
+    retry: int = 0,
+    style: str = "",
 ) -> dict:
     """`{"text", "grounding", "support", "shape", "parts", "next", "next_parts"}`
-    for one question.
+    for one question. `retry` is Ask again's count (E62, L93): see `composer_retry`.
 
     `notes` are the route's retrieved notes, ranked (each with `id`,
     `content`, and `written` or `created_at`). `recent` is the retrieval's
@@ -312,41 +312,53 @@ def compose(
     before, keeps "tell me more" from quoting a sentence twice, and records
     this turn (`resolved`: the caller already read the follow-on); `prefer`
     is a correction's words ("no, the gym one"), whose notes come first.
+    `style`: the `communication_style` preference; "briefly" or "in detail" in the question wins.
     """
     composer_overview.read_pool(notes)
+    notes = composer_frame.with_titles(notes)
     if voice == "help":
         helped = _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)
         if helped:
             return helped
         voice = composer_tables.DEFAULT_VOICE
+    if help_surface.asks_about_a_part(question, notes) and (helped := _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)):
+        return helped
+    #: A message of several sentences is answered on its asking ones; an entry with nothing asked is met in kind (`composer_long`).
+    reading = composer_long.read(question)
+    if reading.statement:
+        return _statement(question, voice=voice, seed=f"{salt}:{turn}", dialogue=dialogue)
+    question = reading.question
     #: In a conversation (decisions 34, 35): turn and salt choose the wording; a terse turn is read against the ones before.
     names = composer_names.names_of(notes)
-    asked, question = question, composer_names.respell(composer_numbers.normalise(question), names)
+    asked, question = question, composer_small.only_list_question(composer_names.respell(composer_numbers.normalise(question), names), notes)
     if dialogue is not None:
         question, salt, turn, said, prefer, previous = _read_in_dialogue(
             question, dialogue, salt=salt, turn=turn, said=said, prefer=prefer, previous=previous, resolved=resolved
         )
-    token = _SESSION.set(f"{salt}:{turn}" if (salt or turn) else "")
-    registered = _REGISTER.set(register)
-    #: `learned`: what the person said of insights (`insights.memory`).
-    known = _LEARNED.set(learned)
-    words = _note_words(notes)
-    owned = _KNOWN.set(words)
+    token, again, registered = _SESSION.set(_seed(salt, turn, retry)), _RETRY.set(retry), _REGISTER.set(register)
+    lengthened = STYLE_LENGTH.set(style_length(style))
+    known = _LEARNED.set(learned)  # what the person said of insights (`insights.memory`)
+    owned = _KNOWN.set(words := _note_words(notes))
     minded = typo_context.CTX.set(typo_context.of_notes(notes, names, previous, history=dialogue.history if dialogue else ()))
     current = _ASKS_NOW.set(asks_now(question))
+    phrases = QUOTED.set(tuple(_plain_quotes(q) for q in composer_long.quoted(question)))
     try:
-        result = _answer_turn(question, notes, today=today, recent=recent, embed=embed, said=said, previous=previous,
-                              voice=voice, now=now, salt=salt, turn=turn, dialogue=dialogue, prefer=prefer)
+        answer = lambda pool: _answer_turn(question, pool, today=today, recent=recent, embed=embed, said=said, previous=previous, voice=voice, now=now, salt=salt,  # noqa: E731
+                                            turn=turn, dialogue=dialogue, prefer=prefer)
+        result = composer_retry.varied(answer(notes), notes, answer) if retry else answer(notes)
         result = offered(result, asked)
         result = _acknowledged(result, asked, voice=composer_tables.voice_of(voice), seed=f"{asked.strip().lower()}:{salt}:{turn}",
                                history=dialogue.history if dialogue is not None else [{"answer": previous}], previous=previous, known=words, names=names)
     finally:
         _SESSION.reset(token)
+        _RETRY.reset(again)
         _REGISTER.reset(registered)
+        STYLE_LENGTH.reset(lengthened)
         _LEARNED.reset(known)
         _KNOWN.reset(owned)
         typo_context.CTX.reset(minded)
         _ASKS_NOW.reset(current)
+        QUOTED.reset(phrases)
     #: A how-to the notes have nothing on that plainly names the app ("how do
     #: I connect a model") is the help register's (O1): it was answered 'No
     #: note I found says anything about "connect" or "model"'.
@@ -354,8 +366,20 @@ def compose(
         helped = _help_result(asked, salt=salt, turn=turn, dialogue=None, previous=previous)
         if helped:
             result = helped
+    #: Out of domain (step 11): the plain no-answer, the closest note, what the app can do.
+    result = composer_ood.framed(asked, result, notes)
     if dialogue is not None:
         dialogue.record(asked, result)
+    return result
+
+
+def _statement(said: str, *, voice: str, seed: str, dialogue: Dialogue | None) -> dict:
+    """An entry, not a question ("Had a long day at work today. ..."): a line
+    in kind and the offer to keep it as a note, never a search that missed."""
+    parts, offer = composer_long.statement_parts(said, voice=composer_tables.voice_of(voice), seed=seed)
+    result = {**_result(parts, "statement"), "answered": True, "offer": offer}
+    if dialogue is not None:
+        dialogue.record(said, result)
     return result
 
 
@@ -411,7 +435,7 @@ def _acknowledged(result: dict, asked: str, *, voice: str, seed: str, history: l
         return result
     fixed: list[tuple[str, str]] = []
     tidy = question_noise.tidy(" ".join(asked.split()))
-    repaired = composer_names.respell(question_noise.repair(tidy, fixed=fixed, known=known), names, fixed)
+    repaired = composer_names.respell(question_noise.repair(tidy, fixed=fixed, known=known), names, fixed, known)
     #: A worked answer says the reading the utility used, which may be a
     #: router's reading rather than the speller's: "what tmie is it in jaan"
     #: was answered for Tokyo under "I took that to mean 'what the is it in
@@ -423,7 +447,7 @@ def _acknowledged(result: dict, asked: str, *, voice: str, seed: str, history: l
     if not fixed:
         return result
     parts = [*composer_ack.acknowledge(repaired, voice=voice, seed=seed, history=history, previous=previous), *result["parts"]]
-    return {**result, "parts": parts, "text": "".join(part[1] for part in parts)}
+    return {**result, "parts": parts, "text": realise.parts_text(parts, rec._reads_month_first(None))}
 
 
 def _answer_turn(question: str, notes: list[dict], **kwargs) -> dict:
@@ -449,7 +473,7 @@ def _from_dialogue(out: "_Answer", dialogue) -> None:  # noqa: ANN001  # a Dialo
 
 
 def _checklist_or_until(out: "_Answer", said: object, question: str, views: list, today: date) -> dict | None:
-    """What is still open on a checklist, or the days until a note's day,
+    """The unticked items of a checklist, or the days until a note's day,
     when the question asks that and nothing was said before; else None.
     Read as repaired: "hw many days til the dentst" is the same count."""
     if said:
@@ -473,7 +497,7 @@ def _early_answer(question: str, notes: list[dict], *, said: str, recent: bool, 
     worked = _utility(question, now or datetime.combine(today, user_now().time()), salt) or composer_small.answer(question, notes, today=today, salt=salt, turn=turn)
     if worked:
         return worked
-    parts = split_parts(question) if not recent else []
+    parts = asked_parts(question) if not recent else []
     if len(parts) > 1:
         return _multi(question, parts, notes, today=today, embed=embed, voice=voice, salt=salt, turn=turn) or None
     return None
@@ -637,16 +661,13 @@ def _fill_selected(out: "_Answer", p, shape: str, question: str, terms: list, ty
     #: as one fact with the other notes tacked on by "Elsewhere").
     broad = _is_broad(shape, question)
     meaning = _meaning_maker(shape, views_list, embed)(terms)
-    wish = length_wish(question)
-    chosen = select(
-        shape, terms, views_list,
-        limit=BROAD_NOTES if broad else FULL_POINTS if wish == "full" else MAX_POINTS,
-        meaning=meaning,
-        per_note=1 if broad else MAX_PER_NOTE,
-        said=said,
-    )
+    wish = length_wish(question) or STYLE_LENGTH.get()
+    limit = (BROAD_FULL if wish == "full" else BROAD_NOTES) if broad else FULL_POINTS if wish == "full" else MAX_POINTS
+    chosen = select(shape, terms, views_list, limit=limit, meaning=meaning, per_note=1 if broad else MAX_PER_NOTE, said=said)
     if not chosen:
         chosen, terms = _by_the_day(p, shape, terms, views_list, said)
+    if stray := stray_reply(out, question, shape, terms, views_list, unsure, voice, chosen=chosen, said=said, plan=p):
+        return stray
     if not chosen:
         if _bare_title(out, terms, views_list) is not None:
             return _result(out.parts, shape, out.rows)
@@ -663,7 +684,7 @@ def _fill_selected(out: "_Answer", p, shape: str, question: str, terms: list, ty
 def _answer_dict(out: "_Answer", shape: str, question: str, terms: list, views_list: list, unsure: list) -> dict:
     quotes = "\n\n".join(row["sentence"] for row in out.rows)
     cited = {row["note_id"] for row in out.rows}
-    next_parts = (_did_you_mean(unsure) + _next_questions(question, shape, terms, views_list, cited))[:3]
+    next_parts = composer_dialogue.voiced_chips(out, (_did_you_mean(unsure) + _next_questions(question, shape, terms, views_list, cited))[:3])
     readings = [
         {"n": i, "note_id": out.views[v].note.get("source_id", v), "label": out.views[v].title}
         for i, v in enumerate(out.readings, 1)
@@ -703,7 +724,8 @@ def _fill_by_shape(out: "_Answer", p, shape: str, question: str, terms: list, ty
     """Write the answer the shape asks for; the (possibly changed) shape and a
     result only when there is nothing to say."""
     if shape == "recent":
-        _newest(out, views_list, guessing=_guessing_recent(question))
+        asked = note_recency.recency(question)  # "the last 7 notes I wrote" lists seven, not five (the owner, 2026-12-07)
+        _newest(out, views_list, guessing=_guessing_recent(question), limit=asked.count if asked and asked.said_count else 5)
         return shape, None
     sides = compare_sides(question) if shape == "compare" else None
     versus = None if sides else composer_versus.which_one(question, views_list, out.today, _stem)
@@ -716,21 +738,13 @@ def _fill_by_shape(out: "_Answer", p, shape: str, question: str, terms: list, ty
     return shape, _fill_selected(out, p, shape, question, terms, typed, unsure, views_list, said, embed, voice)
 
 
-def _refusal(refused: tuple, question: str, shape: str) -> dict:
-    """The answer that says the word asked about is one the notes are kept
-    from (a filter refused it)."""
-    key, word = refused
-    return _result([("template", PHRASES[key]), ("template", PHRASES["open_quote"]), ("asked", _as_typed(word, question)),
-                    ("template", PHRASES["close_quote"]), ("template", PHRASES["stop"])], shape)
-
-
 def _planned(question: str, today: date, recent: bool, embed, prefer: str, notes: list[dict], views_list: list):  # noqa: ANN001, ANN202
     """The plan for the question, the notes it may read, and the refusal when
     a word it asks about is one the notes are kept from (else None)."""
     p = plan(question, today, recent=recent, embed=embed)
     _steer_to_correction(p, prefer, notes)
     views_list, refused = _filtered(views_list, p)
-    return p, views_list, (_refusal(refused, question, p.shape) if refused else None)
+    return p, views_list, (refusal(refused, question, p.shape) if refused else None)
 
 
 def _compose(
@@ -809,18 +823,29 @@ BRIEF_PER_NOTE = 4
 BRIEF_WHOLE = 0.8
 
 
-def _raw(content: str, s: Sentence) -> str:
-    """The sentence as the note has it: the offsets, not the cleaned text, so a
-    model reads (and the grounding pass later matches) the person's words."""
-    return " ".join(content[s.start : s.end].split())
-
-
 def _add_matching(by_note: dict, view: NoteView, terms: list[str]) -> None:
     """Every sentence of `view` that holds a word of the question the pick lacks (R9-13)."""
     kept = by_note.setdefault(view.id, [])
     kept.extend(s for s in composer_brief.matching(view.sentences, {_stem(t) for t in terms}, _holds, kept) if s not in kept)
     if not kept:
         del by_note[view.id]
+
+
+def _briefable_views(notes: list[dict]) -> dict[int, NoteView]:
+    views: dict[int, NoteView] = {}
+    for i, note in enumerate(notes):
+        if note.get("attached") or not isinstance(note.get("id"), int):
+            continue
+        view = read_note(note, i)
+        if view is not None:
+            views[i] = view
+    return views
+
+
+def _add_spanned(by_note: dict[int, list[Sentence]], view: NoteView, spans: set) -> None:
+    for s in view.sentences:
+        if (view.id, s.start) in spans and s not in by_note.get(view.id, []):
+            by_note.setdefault(view.id, []).append(s)
 
 
 def brief(
@@ -864,18 +889,12 @@ def brief(
         return None
     shape = classify(question)
     terms = subject_terms(question)
-    views: dict[int, NoteView] = {}
-    for i, note in enumerate(notes):
-        if note.get("attached") or not isinstance(note.get("id"), int):
-            continue
-        view = read_note(note, i)
-        if view is not None:
-            views[i] = view
+    views = _briefable_views(notes)
     candidates = list(views.values())
-    pool = sorted(_score(shape, terms, candidates), key=lambda s: (-s.score, s.rank, s.order))[:MEANING_POOL]
+    pool = sorted(_score(shape, terms, candidates, carrier=True), key=lambda s: (-s.score, s.rank, s.order))[:MEANING_POOL]
     chosen = select(
         shape, terms, candidates,
-        limit=BRIEF_POINTS,
+        limit=BRIEF_POINTS, carrier=True,
         meaning=_Meaning(pool, embed, {_stem(t) for t in terms}),
         per_note=BRIEF_PER_NOTE,
     )
@@ -891,60 +910,23 @@ def brief(
     composed = composed if composed is not None else compose(question, notes, recent=recent, embed=embed)
     spans = {(row["note_id"], row["start"]) for row in composed.get("grounding") or []}
     for view in candidates:
-        for s in view.sentences:
-            if (view.id, s.start) in spans and s not in by_note.get(view.id, []):
-                by_note.setdefault(view.id, []).append(s)
+        _add_spanned(by_note, view, spans)
         _add_matching(by_note, view, terms)
-    out: list[dict] = []
-    shortened = before = after = 0
-    for i, note in enumerate(notes):
-        content = str(note.get("content") or "")
-        before += len(content)
-        view = views.get(i)
-        text = _brief_text(view, content, by_note) if view else None
-        if text is None or len(text) >= BRIEF_WHOLE * len(content.strip()):
-            out.append(note)
-            after += len(content)
-            continue
-        out.append({**note, "content": text, "briefed": True})
-        after += len(text)
-        shortened += 1
+    out, marks, shortened, before, after = cite_marks.pack(notes, views, by_note, BRIEF_WHOLE)
     return {
         "notes": out,
         "quoted": sum(len(kept) for kept in by_note.values()),
         "shortened": shortened,
         "chars_before": before,
         "chars_after": after,
+        "marks": marks,
     }
-
-
-def _brief_text(view: NoteView, content: str, by_note: dict[int, list[Sentence]]) -> str:
-    """One note's part of the brief: its name, then the sentences kept."""
-    if view.id in by_note:
-        picked = sorted(by_note[view.id], key=lambda s: s.order)
-    else:
-        picked = view.sentences[:1]
-    parts: list[str] = []
-    #: An untitled note is named by its first words; when its first sentence
-    #: is kept, the name would only say those words twice.
-    opens_with_name = bool(picked) and picked[0].order == 0 and _raw(content, picked[0]).startswith(view.title.rstrip("…"))
-    if view.title and not opens_with_name:
-        parts.append(view.title)
-    last = -1
-    for s in picked:
-        if parts and s.order != last + 1:
-            parts.append("…")
-        parts.append(_raw(content, s))
-        last = s.order
-    if last < len(view.sentences) - 1:
-        parts.append("…")
-    return " ".join(parts)
 
 
 act_registry.help_sentence = help_line
 
 
-def open_note_answer(question: str, note: dict, *, today: date, salt: str = "") -> dict | None:
+def open_note_answer(question: str, note: dict, *, today: date, salt: str = "", voice: str = "") -> dict | None:
     """The open note's answer to `question` as a composer result, or None
     when the question is not one of this module's kinds."""
     ask = composer_open.kind(question)
@@ -953,6 +935,6 @@ def open_note_answer(question: str, note: dict, *, today: date, salt: str = "") 
     view = read_note(note, 0)
     if view is None:
         return None
-    out = _fresh_answer([view], today, None, "", "", composer_open.composer_voice(), question)
+    out = _fresh_answer([view], today, None, "", "", voice or composer_open.composer_voice(), question)
     {"left": composer_open._left, "when": composer_open._when, "who": composer_open._who, "done": composer_open._done}[ask](out, view, question, salt)
     return _answer_dict(out, "open_" + ask, question, [], [view], [])

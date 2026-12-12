@@ -41,15 +41,19 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 from sqlalchemy import select, text
 
-from tessellate.ai import agent
+from tessellate.ai.lazy import LazyModule
 from tessellate.core import deps, events, jobruns
-from tessellate.core.database import Conversation
+from tessellate.core.database import Conversation, utcnow
 
 logger = logging.getLogger("tessellate.autonomous")
+
+#: `ai.agent` loads on first use (L678): it pulls the model stack.
+agent = LazyModule("tessellate.ai.agent")
+
 
 #: How long a run may take before the loop stops waiting on it at shutdown.
 _JOIN_TIMEOUT = 5.0
@@ -474,12 +478,12 @@ def _stage_night_shift(config, run: "jobruns.Run") -> None:  # noqa: ANN001
 
 def _stage_learned_audit(config) -> None:  # noqa: ANN001
     """Decision 68: after the night shift read the notes, re-read what it
-    learned against them. Under the night shift's own switch, so the learned
-    store is touched only while it may be."""
+    learned against them. Under the night shift's own switch (and its own, Settings,
+    What it learned), so the learned store is touched only while it may be."""
     try:
         from tessellate.ai import facts, learned_audit_run
 
-        if facts.enabled(config, "night_shift"):
+        if facts.enabled(config, "night_shift") and config.get_preference("learned_audit_enabled", True):
             learned_audit_run.run_job()
     except Exception as exc:  # noqa: BLE001  # top of a worker thread
         logger.error("learned audit failed: %s", exc, exc_info=True)
@@ -558,8 +562,10 @@ def _drive_agent(session, task_str: str, persona: str, run: "jobruns.Run", chang
             ollama=deps.get_ollama(),
             persona_prompt=persona,
             # Nothing here can be confirmed and nothing here should be
-            # deleted: there is no user in the loop to ask.
-            blocked_tools=frozenset({"ask_user", "delete_note"}) | agent.tools.CHANGE_TOOLS,
+            # deleted: there is no user in the loop to ask. Every destructive
+            # tool, not only delete_note (L565): one that parked failed the
+            # whole pass on a card nobody would see.
+            blocked_tools=frozenset({"ask_user"}) | agent.tools.CHANGE_TOOLS | {n for n, s in agent.tools.TOOLS.items() if s.destructive},
             max_rounds=MAX_ROUNDS,
             mode="autonomous",
             use_utility_model=True,
@@ -715,7 +721,7 @@ def _remember_pass(outcome: str, changes: list[dict]) -> None:
     since deliberately redone.
     """
     with _lock:
-        _last_pass["finished_at"] = datetime.now(timezone.utc).isoformat()
+        _last_pass["finished_at"] = utcnow().isoformat()
         _last_pass["outcome"] = outcome
         _last_pass["changes"] = list(changes)
 
@@ -786,7 +792,7 @@ def purge_old_conversations() -> int:
     if days <= 0:
         return 0
 
-    cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=days)
+    cutoff = utcnow().replace(tzinfo=None) - timedelta(days=days)
     db = deps.get_db()
     with db.session() as session:
         # `workspace_id="all"`: this is maintenance over the whole database,
@@ -908,10 +914,17 @@ def start() -> None:
             return
         _stop_event = threading.Event()
         _wake_event = threading.Event()
-        _loop_thread = threading.Thread(
-            target=_loop, args=(_stop_event, _wake_event), daemon=True, name="autonomous-agent"
+        from tessellate.core import jobs
+
+        stop_event, wake_event = _stop_event, _wake_event
+        #: A long-lived loop names its stop, so `jobs.join_threads` (every
+        #: test's teardown) skips it instead of waiting out its 5 s for a
+        #: thread that sleeps for hours: that wait slowed CI past its timeout.
+        _loop_thread = jobs.thread(
+            "autonomous-agent",
+            lambda: _loop(stop_event, wake_event),
+            stop=lambda: (stop_event.set(), wake_event.set()),
         )
-        _loop_thread.start()
 
 
 def stop() -> None:
@@ -980,7 +993,15 @@ def run_pass(scheduled: bool = False) -> None:
             return
         _working.set()
     try:
-        _run_optimization()
+        #: Its night shift and learned audit open runs below this one, on
+        #: this thread, and take the same origin and why.
+        if scheduled:
+            why = "The autonomous pass is due every few hours while background AI is switched on."
+            with jobruns.started_by("schedule", why):
+                _run_optimization()
+        else:
+            with jobruns.started_by("you", "You pressed Run now on the autonomous pass."):
+                _run_optimization()
     except Exception:  # noqa: BLE001  # one bad pass is a log line
         logger.error("autonomous pass error", exc_info=True)
         _working.clear()

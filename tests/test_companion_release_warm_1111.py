@@ -16,10 +16,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def test_the_pick_up_warms_the_boxes_after_the_class_is_drawn() -> None:
@@ -50,6 +50,8 @@ const afterFrames = (fn, n) => {{ calls.push("frames " + n); fn(); }};
 const nameMarkBuddyTab = () => "notes";
 const nameMarkBuddyControlBoxes = (tab) => calls.push("boxes " + tab);
 const nmb = {{}};
+//: The covers are fresh here (wc-lane-cp: a warm read in flight drops covers only once they are near their age limit).
+nmb.coversCool = () => false;
 {fn.group(0)}
 nmb.warmCovers();
 carried = false;

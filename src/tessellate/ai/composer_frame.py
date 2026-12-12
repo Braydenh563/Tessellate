@@ -129,7 +129,25 @@ def _joined(members: list[dict], links: list[tuple[int, int]], common: set[str])
     return tag, said
 
 
-def themes(notes: list[dict]) -> list[Group]:
+def skip_words(question: str, named: list[dict]) -> set[str]:
+    """What is no theme (L102): the question's own words, and the category the question names."""
+    return {*question.lower().split(), *(str(n.get("category") or "").strip().lower() for n in named)}
+
+
+def _category_pairs(notes: list[dict], joined: set[int], skip: set[str]) -> list[tuple[int, int]]:
+    """Pairs of notes not yet joined by a link or tag that sit in one category (L102). A category
+    on every note, or one the question names (`skip`), says nothing the question did not
+    ("all filed under Fun" for a Fun question), so it is no key."""
+    cats = {n["id"]: str(n.get("category") or "").strip().lower() for n in notes}
+    every = set(cats.values()) if len(set(cats.values())) == 1 else set()
+    holders: dict[str, list[int]] = {}
+    for i, c in cats.items():
+        if c and i not in joined and c not in skip and c not in every:
+            holders.setdefault(c, []).append(i)
+    return [(held[0], other) for held in holders.values() if len(held) > 1 for other in held[1:]]
+
+
+def themes(notes: list[dict], skip: set[str] | frozenset[str] = frozenset()) -> list[Group]:
     """The notes as groups, closest first; a note joined to no other is a
     group of one, after the rest."""
     if not notes:
@@ -137,10 +155,12 @@ def themes(notes: list[dict]) -> list[Group]:
     by_id = {n["id"]: n for n in notes}
     links = _links(notes)
     tag_pairs, common = _tag_pairs(notes)
+    touched = {i for p in (*links, *tag_pairs) for i in p}
+    cat_pairs = _category_pairs(notes, touched, {s.lower() for s in skip})
     groups = []
-    for ids in _components(list(by_id), links + tag_pairs):
+    for ids in _components(list(by_id), links + tag_pairs + cat_pairs):
         members = [by_id[i] for i in ids]
-        name, joined = _joined(members, links, common) if len(ids) > 1 else ("", "")
+        name, joined = _theme_name(members, ids, links, common) if len(ids) > 1 else ("", "")
         inside = [p for p in links if p[0] in ids and p[1] in ids]
         groups.append(Group(ids, name, joined, sum(_score(m) for m in members) / len(members), links=inside))
     order = {n["id"]: i for i, n in enumerate(notes)}
@@ -148,10 +168,19 @@ def themes(notes: list[dict]) -> list[Group]:
     return groups
 
 
-def groups(notes: list[dict]) -> list[Group]:
+def _theme_name(members: list[dict], ids: list[int], links: list[tuple[int, int]], common: set[str]) -> tuple[str, str]:
+    """A theme's name and what joins it: a shared tag, else (for notes no link holds) their category."""
+    name, joined = _joined(members, links, common)
+    if name or any(p[0] in ids and p[1] in ids for p in links):
+        return name, joined
+    cat = next((str(n.get("category") or "").strip() for n in members if n.get("category")), "")
+    return (cat, f"all filed under {cat}") if cat else (name, joined)
+
+
+def groups(notes: list[dict], skip: set[str] | frozenset[str] = frozenset()) -> list[Group]:
     """The groups an answer is said in, each with its band, or [] when a
     frame would not help (too few notes, or no two of them go together)."""
-    found = themes(notes)
+    found = themes(notes, skip)
     multi = [g for g in found if len(g.ids) > 1]
     if len(notes) < FRAME_MIN or not multi:
         return []
@@ -231,7 +260,9 @@ def _plain_lower(text: str) -> str:
 
 #: What a note's first line is when it is a name: a heading's or bold
 #: marks, the colon after "Ice Breakers:", a split "Follow- Up" (INBOX 1420).
-_MARK = lazy_compile(r"[*_`]")
+#: Only real marks: "**", "__" and "~~" runs, backticks, and a "*" or "_"
+#: at a word's edge. "my_file_name", "2 * 3" and "5*" keep theirs (1696).
+_MARK = lazy_compile(r"\*\*|~~|`+|(?<!\w)__|__(?!\w)|(?<![\w*])[*_](?=\w)|(?<=[^\W\d])[*_](?![\w*])")
 _SPLIT_HYPHEN = lazy_compile(r"(?<=[A-Za-z])- (?=[A-Z][a-z])")
 _ARTICLE = lazy_compile(r"(?:the|a|an)\b", re.I)
 #: Searched on right-stripped text with no leading `\s*`: `\s*(face)\s*$`
@@ -316,33 +347,26 @@ def _titled(title: str) -> str:
 _CLIP_WORDS = 6
 
 
-#: A stop after one of these is part of the word, not the end of a clause.
+#: A stop after one of these is part of the word, not the end of a sentence.
 _ABBREVIATIONS = frozenset("dr mr mrs ms st vs etc approx cf prof jr sr no".split())
+#: A sentence stop after a word of two letters or more (not "J." or "e.g.").
+_SENTENCE_END = lazy_compile(r"(?<![.\s])\w{2,}\.$")
 #: A list, task or heading mark at the start of a line: not part of its words.
 _LINE_MARK = lazy_compile(r"(?:#{1,6}[ \t]+|[-*+][ \t]+|\d{1,3}[.)][ \t]+)?(?:\[[ xX]\][ \t]+)?")
 
 
-def _clause_end(first: str) -> int:
-    """Where the first clause of a line ends: at a semicolon or sentence stop
-    followed by a space, but not after an abbreviation ("Dr. Smith") or a
-    single initial ("J. Smith"). A comma does not end it: "Here are some
-    refined, non-corny lines" is not named "Here are some refined" (1420)."""
-    for found in re.finditer(r"(?<=\w)[;.!?](?=\s|$)", first):
-        word = first[: found.start()].rsplit(None, 1)[-1].lower()
-        if found.group() == "." and (word in _ABBREVIATIONS or len(word) == 1 or "." in word):
-            continue
-        return found.start()
-    return len(first)
-
-
 def clipped_words(note: dict) -> str:
-    """The first clause of a title-less note, six words at most, cut with an
+    """The first line of a title-less note, six words at most, cut with an
     ellipsis, unquoted ("Dentist said to floss more and…"); "" for a note
-    with no words. The chip and the link text quote it themselves."""
+    with no words. The chip and the link text quote it themselves. Six words,
+    never the first sentence (owner decision, L-chat-333): "gym today. bench
+    60 kg" and "gym today. squats 80 kg" were two notes both named “gym today”."""
     first = _first_line(str(note.get("content") or "").strip())
-    first = _LINE_MARK.sub("", first, count=1).strip()
-    words = first[: _clause_end(first)].split()
+    words = _LINE_MARK.sub("", first, count=1).strip().split()
     said = " ".join(words[:_CLIP_WORDS]).rstrip(",;:")
+    #: Six words that end a sentence are the whole clause: no stop, no ellipsis ("…slept badly", voice 1110).
+    if len(words) > _CLIP_WORDS and _SENTENCE_END.search(said) and said.rsplit(None, 1)[-1].lower().rstrip(".") not in _ABBREVIATIONS:
+        return said[:-1]
     return said + ("…" if len(words) > _CLIP_WORDS else "") if said else ""
 
 
@@ -355,6 +379,20 @@ def without_own_day(name: str) -> str:
     """`name` without the note's own "today" ("Pottery: trimmed my first bowl"),
     unchanged when nothing else would be left."""
     return " ".join(_OWN_DAY.sub("", name).split()).replace(" ”", "”").replace("“ ", "“") or name
+
+
+def name_rest(note: dict, body: str) -> str:
+    """`body` without the words the note is named by, so a line after the name shows the rest, not the same
+    words again (L-chat-333): one rule for a summary line and a recap row."""
+    untitled = link_text(note) != note_title(note)
+    body = body or (" ".join(str(note.get("content") or "").split()) if untitled else "")
+    name = clipped_words(note).rstrip("…") if untitled else note_title(note)
+    if name and body.lower().startswith(name.lower()):
+        #: A name cut mid-sentence is carried on ("…sore."), a name that ends a sentence is followed by the next.
+        mid = untitled and body[len(name):len(name) + 1] not in ".!?:;"
+        body = body[len(name):].lstrip(" .:-,;")
+        body = ("…" + body if mid else body[:1].upper() + body[1:]) if body else ""
+    return body + "." if body and body[-1] not in ".!?”\"" else body
 
 
 def link_text(note: dict) -> str:
@@ -375,6 +413,19 @@ def _order_title(content: str) -> str:
     if re.search(r"[,;:.!?、。！？；：，]", line) or NON_LATIN.search(line) or _FINITE.search(line) or _WHEN_IN_LINE.search(line):
         return ""
     return line if _IMPERATIVE.match(line) else ""
+
+
+def with_titles(notes: list[dict]) -> list[dict]:
+    """The notes with each one's own `title` field read as the heading it names (L-chat-427): a note whose title
+    sits in the field and not in its body ("Dentist" over "Check-up on the 21st") is matched and named by it.
+    A copy per such note; a note whose first line already is its title, or with no title, is the same dict."""
+    out = []
+    for note in notes:
+        title = " ".join(str(note.get("title") or "").split())
+        body = str(note.get("content") or "")
+        first = _plain(re.sub(r"^#{1,6}\s+", "", body.lstrip().split("\n", 1)[0])).strip(" .:").lower()
+        out.append(note if not title or first == title.strip(" .:").lower() else {**note, "content": f"# {title}\n{body}"})
+    return out
 
 
 def name_of(note: dict) -> str:
@@ -498,7 +549,7 @@ _DIARY_VERB = lazy_compile(
 
 #: A first line that is only pictures ("![](/media/cat.png)"): no words to
 #: name the note by, never its markdown (INBOX 1512).
-_ONLY_PICTURES = lazy_compile(r"(?:!\[[^\]\n]*\]\([^)\s]*\)\s*)+")
+_ONLY_PICTURES = lazy_compile(r"(?:!\[[^\]\n]{0,300}\]\([^)\s]{0,1000}\)\s*)+")
 
 
 def short_name(note: dict, lower=_lower) -> str:  # noqa: ANN001
@@ -621,7 +672,7 @@ def group_line(group: Group, notes: list[dict], topic: str, lower=_lower, i: int
     return f"{line} {linked}" if linked else line
 
 
-_MEDIA = lazy_compile(r"!\[[^\]\n]*\]\([^)\n]*\)|\[Pictures in this note, as this app read them:")
+_MEDIA = lazy_compile(r"!\[[^\]\n]{0,300}\]\([^)\n]{0,1000}\)|\[Pictures in this note, as this app read them:")
 
 
 def thread_name(group: Group, by_id: dict[int, dict]) -> str:

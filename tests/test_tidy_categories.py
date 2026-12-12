@@ -14,7 +14,8 @@ from __future__ import annotations
 from sqlalchemy import select
 
 from tessellate.ai import lexical_filing
-from tessellate.core.database import AuditLog, Category
+from tessellate.core.database import Category
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager, tidy
 
 

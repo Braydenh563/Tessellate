@@ -1,0 +1,506 @@
+// navigation-tabs.js: tab switching and skeletons, out of navigation.js (L-world-class-914 size cap).
+// Classic script, loaded right after navigation.js, so top-level order is unchanged.
+
+async function switchTab(name) {
+  if (!(await confirmLeavingUnsavedWork(name))) return;
+  surfaceBuild(name);
+  SURFACES.idleArm();
+  infoOff();
+  usageCount(`tab:${name}`);
+  // Profiled directly: leaving the Graph tab left `graphSimulation` running (only `.stop()`-ed before a rebuild), so its
+  // tick handler cost main-thread time on every other tab until alpha decayed. Under 6x CPU throttling on a 120-note
+  // graph, Dashboard busy time measured 21% before opening Graph, 58% right after leaving it, back to ~20% only ~12s
+  // later: easily misread as "the app feels slow". Stopping on leave is safe: `renderGraph()` makes a fresh simulation.
+  const leavingGraph = prefs.get("activeTab", null) === "graph" && name !== "graph";
+  //: Leaving Notes forgets the last card clicked (L709): it is the open note only while you are there.
+  //: `getElementById`, not `$`: an unbuilt Notes surface has no card to forget, and `$` would build it (1,092 elements) on a Documents open.
+  if (name !== "notes") delete document.getElementById("entry-list")?.dataset.lastCard;
+  //: **An open document is parked, not closed, by a move to another top tab** (L-documents-184, the owner: boards and maps
+  //: stay open on the Library and a document did not). The editor, its caret, scroll and draft stay where they are (the page is only
+  //: hidden; `confirmLeavingUnsavedWork` saved it), and the Library tab press brings it back (phone-shell.js).
+  const from = prefs.get("activeTab", null);
+  if (name === "library" || name === "documents") window.docParked = false;
+  else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
+  recordTabVisit(name);
+  //: The next 400ms belong to the page arriving (INBOX 580): the companion's
+  //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
+  //: main thread's frames go to the new page.
+  window.uiSettlingUntil = performance.now() + 400;
+  revealTab(name);
+  if (leavingGraph) {
+    //: `typeof` first: leaving Graph before its bundle has arrived (a press on
+    //: another tab inside the fetch) reads a name graph.js declares, and a
+    //: bare read of an undeclared name throws (`graphcoldlayout.js`). With
+    //: no bundle there is no simulation to stop.
+    if (typeof graphSimulation !== "undefined") graphSimulation?.stop();
+    // The canvas renderer's simulation is in a Worker, so there is no
+    // `graphSimulation` to stop: the same "a cooling layout must not go on
+    // running in a tab nobody is looking at" rule needs its own message.
+    window.gcStop?.();
+    // Full screen is a state of the map, not of the app, and it now hides the
+    // top bar and the status bar with it. Leaving the tab while it is on (the
+    // command palette and the keyboard shortcuts still work with the chrome
+    // hidden) would otherwise land somebody on another tab with no tab bar to
+    // get back with.
+    if ($("graph-card")?.classList.contains("graph-fullscreen")) toggleGraphFullscreen();
+  }
+  // The generative-art animation only needs to run while it's on screen.
+  if (name !== "dashboard") stopArt();
+  // The Library's Images/Files sub-tab polls `/media` every six seconds
+  // (library.js), and only another Library *sub-tab* stopped it: leaving the
+  // Library itself left it fetching on every other tab until the person came
+  // back (INBOX 424 d). Stopped on leaving; restarted on return when that sub-tab is still the one showing.
+  if (typeof stopLibraryImagesPoll === "function") {
+    if (name !== "library") stopLibraryImagesPoll();
+    else if ($("library-view-media") && !$("library-view-media").classList.contains("hidden")) startLibraryImagesPoll();
+  }
+  //: **The page is revealed first and its data loaded second, with the tab's
+  //: own code fetched in between** (WORLD_CLASS_PLAN A1). Everything above
+  //: this line is DOM and it stays synchronous, so a tab press still paints
+  //: the new page in the same frame it was pressed in; everything below calls
+  //: into the file that draws the tab, which for Graph, Library and Documents
+  //: may not have been fetched yet. `ensureModule` resolves immediately once
+  //: a bundle is in, so this costs one microtask on every visit after the
+  //: first. Callers do not await this function (a tab press is not something
+  //: to wait on), and the three that do need the tab's code on the next line
+  //: say so: the back/forward restore, `#conv-browse-all`, and
+  //: `refreshActiveTab`.
+  const lazy = TAB_MODULES[name];
+  //: **The page is inert until its code is in.** The tab is drawn from
+  //: index.html, so between the reveal above and the bundle's arrival every
+  //: control on it is on screen and live while the functions its listeners
+  //: call (here, wiring.js) do not exist yet: measured on a held-back bundle,
+  //: changing the graph's layout threw "setGraphPhysicsEnabled is not
+  //: defined", and the zoom buttons, the options' switches and the fit button
+  //: read graph.js's state the same way (`scratchpad/ui-sweeps/graphcoldlayout.js`).
+  //: `inert` closes the window for every control at once, pointer and
+  //: keyboard, rather than one guard per listener; it is set only on the
+  //: first visit, so a later switch to a tab that holds focus does not blur it.
+  const lazyPage = lazy && !lazyTabsReady.has(lazy) ? $(`tab-${name}`) : null;
+  if (lazyPage) {
+    lazyPage.inert = true;
+    tabPlaceholder(lazyPage, true);
+  }
+  try {
+    if (lazy) await ensureModule(lazy);
+  } catch (error) {
+    if (lazyPage) tabPlaceholder(lazyPage, false);
+    throw error;
+  } finally {
+    if (lazyPage) lazyPage.inert = false;
+  }
+  if (lazy) lazyTabsReady.add(lazy);
+  let drawing = null;
+  if (name === "chat") {
+    //: The composer paints first (CHAT_PLAN 8 row 6): the welcome and the
+    //: starter chips cost 60 to 120 ms of layout at 390 and were drawn
+    //: before the frame that showed the box you came to type in.
+    //: The focus too (INBOX 1534: in the press it forced 100 to 140ms of style at 4x).
+    requestAnimationFrame(() => setTimeout(() => {
+      if (prefs.get("activeTab", null) !== "chat") return;
+      //: **The composer takes the caret, but not the focus ring, on arrival.**
+      //: Reported as "chat panel shadow". Measured on a freshly loaded Chat tab
+      //: (`scratchpad/ui-sweeps/chatshadow.js`): `.chat-dock` computed
+      //: `box-shadow: rgba(79,109,245,0.14) 0 0 0 3px` with an accent-mixed
+      //: border, and `dockFocusWithin: true` with `#chat-input` as the active
+      //: element, all before anyone had touched anything. It is not a shadow,
+      //: it is `.chat-dock:focus-within`'s accent ring, and the focus that
+      //: lights it is the one below, not the reader's. So every visit to Chat
+      //: opened with a permanent blue halo round the composer, the loudest
+      //: thing on the screen and the only element in the app that rings itself
+      //: on load.
+      //:
+      //: The focus stays (arriving able to type is the point of it); the ring
+      //: waits until the focus is the reader's own. `chatDockArmRing` below
+      //: takes the marker back off at the first key, the first press inside the
+      //: dock, or the moment focus leaves it, so a deliberate click into the
+      //: composer rings exactly as it did.
+      chatDockSuppressRing();
+      $("chat-input").focus({ preventScroll: true });
+      // Nothing in a hidden tab can be measured, so the composer's fit is done
+      // here rather than at startup, the window may well have changed size
+      // since the last time this tab was visible.
+      refitComposer();
+      renderChatEmptyState(); // welcome placeholder when the thread is empty
+      loadChatSuggestions();
+    }));
+  }
+  //: A return to the tab refreshes what is drawn in place (INBOX 602).
+  if (name === "dashboard") whenScriptsLoaded().then(() => renderDashboard({ refresh: true }));
+  if (name === "graph") {
+    // A fresh visit to the tab frames the whole map; the filter/slider
+    // changes that call renderGraph() again while already on this tab
+    // leave whatever the user last panned or zoomed to alone (graph.js).
+    graphAutoFitDone = false;
+    const layout = graphLayout();
+    const layoutSelect = $("graph-layout");
+    if (layoutSelect) layoutSelect.value = layout;
+    
+    // Same for what the colours mean (and, INBOX 430, what the sizes mean): a
+    // saved setting the control does not show is a control that lies about the
+    // map beside it.
+    for (const id of ["graph-colour", "graph-size"]) {
+      const saved = prefs.get(id, null);
+      const select = $(id);
+      if (saved && select && [...select.options].some((o) => o.value === saved)) select.value = saved;
+    }
+    // Match the saved layout on arrival, not only on change, otherwise a
+    // notebook left on Tree comes back with two live-looking dead sliders.
+    setGraphPhysicsEnabled(graphLayout());
+    setGraphOptionsOpen(prefs.get("graph-options-open", null) === "1");
+    setTracePanelOpen(prefs.get("graph-trace-open", null) === "1");
+    drawing = renderGraph();
+  }
+  if (name === "timeline") openTimelineTab();
+  if (name === "documents") {
+    drawing = loadDocuments();
+    renderDocStorage();
+  }
+  if (name === "library") drawing = loadLibrary();
+  if (name === "reminders") {
+    refreshReminderDefaults();
+    loadReminders();
+  }
+  //: The first visit's placeholder gives way once the tab has drawn, or
+  //: after 800ms whatever it is doing (`tabPlaceholder`).
+  if (lazyPage) Promise.race([drawing, new Promise((r) => setTimeout(r, 800))]).finally(() => tabPlaceholder(lazyPage, false));
+}
+
+//: **A heavy tab's first visit shows its shape, not its raw insides**
+//: (INBOX 580, the owner: "features like the graph etc need to be more
+//: smooth in transitions and cheap to hide the ugly loading glitches").
+//: Graph, Library and Documents fetch their own code the first time
+//: (`TAB_MODULES`), and until it and their first draw are in, the page was
+//: its bare markup: measured (`scratchpad/ui-sweeps/smooth1005-tabs.js`,
+//: 1440) four frames with nothing of the page under any of nine points,
+//: 488 to 550ms before it was whole. Now the page's own controls wait
+//: hidden under one skeleton the size of the page, which fades as they
+//: fade in (`.tab-loading`, `.tab-revealing`, 07-whiteboard-misc.css).
+//:
+//: **The page's shape, and its name when it is slow** (INBOX 598, the owner:
+//: "the loading screen on features like the graph tab and library is a blank
+//: screen with a horizontal line in the middle ... might have people thinking
+//: it is broken"). The one skeleton was a page-sized box whose title bar and
+//: sheen were the only marks on it, held 2.4 to 3.3s on a cold bundle at 4x
+//: CPU (`scratchpad/ui-sweeps/loading598.js`). Now each lazy surface draws its
+//: own outline from `TAB_SKELETONS` (a dock, then the graph's canvas and its
+//: dots, the library's chips and tiles, the documents list and the open
+//: page), all `.skeleton` pieces, and past `TAB_SKELETON_NAME_MS` a ring and
+//: the surface's name ("Opening the graph…") say it is on its way.
+//: Inline styles through the CSSOM (the CSP allows those) because the boot
+//: stylesheets are at their cap; every length is a token.
+const TAB_SKELETON_NAME_MS = 400;
+const TAB_SKELETONS = {
+  graph: { name: "the graph", rows: "auto 1fr", build: (add) => {
+    const canvas = add({ position: "relative" }, false);
+    //: A scatter of nodes where the map will be: fixed spots, so the shape
+    //: does not jump between visits, sized like the graph's own dots.
+    for (const [x, y, r] of [[22, 30, 1.1], [41, 52, 1.6], [58, 34, 0.9], [67, 61, 1.3], [35, 72, 0.8], [76, 24, 1], [50, 44, 0.7], [84, 58, 0.9]]) {
+      canvas.appendChild(tabSkeletonBar({ position: "absolute", left: `${x}%`, top: `${y}%`, width: `${r}rem`, height: `${r}rem`, borderRadius: "50%" }));
+    }
+  } },
+  library: { name: "the library", rows: "auto auto 1fr", build: (add) => {
+    //: The filter chips, then the tiles.
+    const chips = add({ display: "flex", gap: "var(--space-2)", background: "none", border: "0", animation: "none", overflow: "hidden" }, false);
+    for (let i = 0; i < 6; i++) chips.appendChild(tabSkeletonBar({ flex: "0 0 auto", width: "5.5rem", height: "1.9rem", borderRadius: "var(--radius-pill)" }));
+    const tiles = add({ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gridAutoRows: "9rem", gap: "var(--space-4)", alignContent: "start", background: "none", border: "0", animation: "none" }, false);
+    for (let i = 0; i < 12; i++) tiles.appendChild(tabSkeletonPiece({}));
+  } },
+  documents: { name: "documents", rows: "auto 1fr", build: (add) => {
+    //: The documents list beside the open page; a phone has the list alone.
+    const phone = matchMedia("(max-width: 599.98px)").matches;
+    const area = add({ display: "grid", gridTemplateColumns: phone ? "1fr" : "min(18rem, 32%) 1fr", gap: "var(--space-4)", background: "none", border: "0", animation: "none" }, false);
+    const list = document.createElement("div");
+    for (let i = 0; i < 7; i++) list.appendChild(tabSkeletonPiece({ height: "3.2rem", marginBottom: "var(--space-2)" }));
+    area.appendChild(list);
+    if (!phone) area.appendChild(tabSkeletonPiece({}));
+  } },
+};
+
+//: The `.skeleton` bar's own ink (02-chat-graph.css), for marks drawn inside
+//: a piece whose own bars are off.
+const TAB_SKELETON_INK = "color-mix(in srgb, var(--ink) 10%, transparent)";
+
+function tabSkeletonPiece(style, bars = true) {
+  const el = document.createElement("div");
+  el.className = "skeleton";
+  el.setAttribute("aria-hidden", "true");
+  Object.assign(el.style, { margin: "0", height: "auto", minHeight: "0" }, style);
+  //: The title and text bars `.skeleton` draws are right on a tile or a row
+  //: and wrong on a canvas, a dock or a wrapper: there they are the "line".
+  if (!bars) el.style.setProperty("--sk-bar", "transparent");
+  return el;
+}
+
+function tabSkeletonBar(style) {
+  const el = document.createElement("div");
+  el.setAttribute("aria-hidden", "true");
+  Object.assign(el.style, { background: TAB_SKELETON_INK, borderRadius: "var(--radius-sm)" }, style);
+  return el;
+}
+
+//: The dock every one of these pages opens with: its name, then its actions.
+//: A phone's dock is narrow, and its middle is where the named state goes,
+//: so it keeps one action and no name bar.
+function tabSkeletonDock() {
+  const phone = matchMedia("(max-width: 599.98px)").matches;
+  const dock = tabSkeletonPiece({ display: "flex", alignItems: "center", gap: "var(--space-3)", height: "calc(var(--target-min) + var(--space-4))", paddingInline: "var(--space-4)" }, false);
+  if (!phone) dock.appendChild(tabSkeletonBar({ width: "min(9rem, 30%)", height: "0.8rem" }));
+  dock.appendChild(tabSkeletonBar({ flex: "1", background: "none" }));
+  for (let i = 0; i < (phone ? 1 : 3); i++) dock.appendChild(tabSkeletonBar({ width: "2rem", height: "2rem", borderRadius: "var(--radius-md)" }));
+  return dock;
+}
+
+function tabPlaceholder(page, on) {
+  let ph = page.querySelector(":scope > .tab-placeholder");
+  if (on) {
+    if (ph) return;
+    const spec = TAB_SKELETONS[page.id.replace(/^tab-/, "")];
+    ph = document.createElement("div");
+    ph.className = "tab-placeholder";
+    //: **This was the "horizontal line in the middle".** The page is a flex
+    //: column that centres its children, and an absolutely placed child of a
+    //: flex box takes `align-self` from it: with both insets set it was not
+    //: stretched between them but shrunk to its content (49px, the old box's
+    //: two bars) and centred, 439px down a 799px page and wider than it
+    //: (measured, 1440). Stretched both ways, and `width` back to auto from
+    //: the page children's full width, it is the page's own box.
+    ph.style.alignSelf = "stretch";
+    ph.style.justifySelf = "stretch";
+    ph.style.width = "auto";
+    if (!spec) {
+      ph.classList.add("skeleton");
+      ph.setAttribute("aria-hidden", "true");
+    } else {
+      Object.assign(ph.style, { display: "grid", gridTemplateRows: spec.rows, gap: "var(--space-4)" });
+      ph.appendChild(tabSkeletonDock());
+      spec.build((style, bars) => ph.appendChild(tabSkeletonPiece(style, bars)));
+      const status = document.createElement("p");
+      status.className = "muted tab-ph-status";
+      status.setAttribute("role", "status");
+      //: In the middle of the dock, the one place on every surface the outline
+      //: leaves empty, so it never sits over a tile or the canvas.
+      Object.assign(status.style, { position: "absolute", insetInline: "0", top: "0", height: "calc(var(--target-min) + var(--space-4))", margin: "0", pointerEvents: "none", display: "flex", justifyContent: "center", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)", opacity: "0", transition: "opacity var(--motion-base) var(--ease-out)" });
+      setLabel(status, `ph:spin Opening ${spec.name}…`);
+      ph.appendChild(status);
+      ph.dataset.late = String(setTimeout(() => (status.style.opacity = "1"), TAB_SKELETON_NAME_MS));
+    }
+    page.prepend(ph);
+    page.classList.add("tab-loading");
+    return;
+  }
+  if (!ph) return;
+  clearTimeout(Number(ph.dataset.late));
+  page.classList.replace("tab-loading", "tab-revealing");
+  ph.classList.add("tab-placeholder-leaving");
+  setTimeout(() => {
+    ph.remove();
+    page.classList.remove("tab-revealing");
+  }, 260);
+}
+
+// --- Timeline: moved to timeline.js --------------------------------------------
+// The Timeline tab (§10B, TIMELINE_PLAN.md) lives in timeline.js, loaded at
+// boot right after dashboard.js. Two things that sat inside its old line
+// range stay here: `stripMarkdownPreview`, because `plainText` (earlier in
+// this file) is built on it and is called app-wide, and the graph's layout picker
+// listener, which is the graph's control. See timeline.js's header.
+
+// The preview is the raw note text sliced to 120 chars server-side (§37J): 
+// `**bold**` and `# a heading` showed their literal punctuation in the one
+// place they're smallest and most cramped to read. Full `renderMarkdown`
+// builds block-level DOM (headings, code blocks with a copy button) that
+// doesn't make sense clamped to two lines inside a button, so this strips the
+// syntax to plain words instead. The slice can land mid-token, `**bold te`
+// with no closing `**`, so every rule here deletes delimiter characters
+// outright rather than matching opening/closing pairs, which handles a
+// truncated run the same way as a complete one.
+function stripMarkdownPreview(text) {
+  return previewBlocks(text)
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^>\s?/gm, "")
+    .replace(/^[-*+]\s+/gm, "")
+    .replace(/^\d+\.\s+/gm, "")
+    .replace(/`{1,3}/g, "")
+    .replace(/\*\*/g, "")
+    .replace(/__/g, "")
+    .replace(/~~/g, "")
+    .replace(/[*_](?=\S)|(?<=\S)[*_]/g, "")
+    .replace(/!?\[([^[\]\n|]*)(?:\|[^[\]\n]*)?\]\([^()\n]*\)?/g, "$1");
+}
+
+
+// --- Notes sub-tabs ---------------------------------------------------------------
+// Four full-height cards stacked on one page meant scrolling past three forms
+// you weren't using to reach your notes (roadmap §10). Folding each card
+// helped, but it was mitigation: you still had four things to manage.
+//
+// The per-card collapse chevrons are retired here rather than kept alongside.
+// Two mechanisms for hiding the same card is exactly the trap that had the
+// Notes sections not collapsing at all a few sessions ago, one implementation
+// quietly undoing the other.
+
+const NOTES_SECTIONS = ["browse", "capture", "writing-room", "ask", "questions", "goals"];
+const NOTES_SECTION_STORE = "notesSection";
+
+// --- a new session starts at the front of every tab ----------------------------
+//
+// Reported directly: "Ive had times where I log into the app, click on the
+// notes tab, and the tab is selected on 'Writing room' instead of 'Your
+// Notes' because that must have been what I was on last."
+//
+// **Which sub-tab you are on is not a preference; it is where you happen to
+// be standing.** Reopening on the last *tab* is useful, you were working on
+// something. Reopening three levels in, on a sub-tab you visited once a week
+// ago, is not: it reads as the app being in a state you did not put it in,
+// and the deeper the restore the more true that is. So a new session lands on
+// each tab's front page.
+//
+// `sessionStorage`, not a timestamp or a login hook, and the distinction it
+// draws is exactly the right one: it survives a reload (F5, or the desktop
+// window reloading itself after an update) and is cleared when the tab or the
+// app window closes. So "I refreshed" keeps your place and "I started the app
+// again" does not.
+//
+// Only navigation is reset. `library-view`'s grid/list, the timeline's own
+// bucket size, reminders' list/calendar and the document editor's Live/Source
+// choice are display preferences someone deliberately set, and clearing those
+// would be a different, and unwanted, change.
+const SESSION_STARTED_KEY = "mm-session-started";
+const NAVIGATION_KEYS = [NOTES_SECTION_STORE];
+
+function resetNavigationForNewSession() {
+  try {
+    if (sessionStorage.getItem(SESSION_STARTED_KEY)) return false;
+    sessionStorage.setItem(SESSION_STARTED_KEY, "1");
+  } catch {
+    // Storage can throw outright (a private window, a shell with site data
+    // blocked). Not resetting is the safe answer, it leaves the previous
+    // behaviour rather than resetting on every single navigation.
+    return false;
+  }
+  for (const key of NAVIGATION_KEYS) prefs.remove(key);
+  return true;
+}
+
+// Run at load, before anything can have navigated. One-shot per session: a
+// reload inside the same session finds the marker and leaves your place
+// alone, which is the distinction sessionStorage draws for free.
+resetNavigationForNewSession();
+
+function resetNavigationToDefaults() {
+  for (const key of NAVIGATION_KEYS) prefs.remove(key);
+  // The Library's switcher keeps its state in the DOM (which button carries
+  // `.active`), not in storage, so clearing a key cannot reach it. Clicking
+  // its default button reuses the real handler, which also shows the right
+  // section, stops the gallery poll and lands the whiteboard view correctly.
+  // A second copy of that logic here is exactly the shape this codebase keeps
+  // getting bitten by.
+  const allTab = document.querySelector(
+    '#library-subtabs button[data-target="library-view-documents"]'
+  );
+  if (allTab && !allTab.classList.contains("active")) allTab.click();
+  // If the Notes strip is already built, put it back on its front page now;
+  // on a cold load it has not been built yet and will read the cleared key.
+  //: `getElementById`, not `$`: `$` would build the Notes pane before it exists on every unlock (audit 1030 Y5).
+  if (document.getElementById("notes-subtabs")?.dataset.ready) {
+    showNotesSection("browse");
+  }
+}
+
+function activeNotesSection() {
+  const saved = prefs.get(NOTES_SECTION_STORE, null);
+  return NOTES_SECTIONS.includes(saved) ? saved : "browse";
+}
+
+function showNotesSection(name, { focus = false } = {}) {
+  const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
+  //: The strip first, while only it is restyled: a new tabindex on the focused (pressed) button makes Blink
+  //: bring the style and layout up to date at once, and after the panels below had changed that was the
+  //: whole Notes list (L-general-435: 30 to 72 ms of style and 15 to 33 ms of layout forced per press).
+  for (const button of document.querySelectorAll("#notes-subtabs button")) {
+    const active = button.dataset.section === wanted;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", active);
+    // Roving tabindex: the strip is one tab stop, arrows move within it.
+    button.tabIndex = active ? 0 : -1;
+    if (active && focus) button.focus();
+  }
+  // The picker lists documents that may have been created since this page
+  // loaded: a stale list is how "add to document" ends up offering nothing.
+  if (name === "capture") {
+    loadCaptureDocuments();
+    extraNoticeMount($("xn-voice"), "voice");
+    //: The strip's More, line numbers and fold buttons are mounted by the Library bundle, which
+    //: waited for the box's first focus, so they were missing until the owner clicked in
+    //: (L-ui-modernisation-305). Fetched on showing Capture, they are there at rest.
+    ensureModule("library");
+  }
+  if (name === "writing-room") draftSaveMenuInit();
+  //: Questions (row 7) re-reads its list each time it is shown.
+  if (name === "questions") {
+    initQuestionsView();
+    loadQuestions();
+  }
+  //: Goals (Brief 98) re-reads too: the agent may have ticked an item in Chat.
+  if (name === "goals") {
+    ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
+  }
+  // A sub-tab move is a navigation, so it becomes a history step too. Recorded
+  // against the Notes tab specifically because that is the tab these sections
+  // belong to: switchTab records its own entry when the *tab* changes, and
+  // recordTabVisit ignores a repeat of where you already are, so arriving at
+  // Notes and then landing on a section does not produce two entries.
+  //
+  // **Only when Notes is the tab on screen** (INBOX 311). Setting a hidden
+  // tab's default section is not a navigation, and two boot steps do exactly
+  // that: `initNotesSubtabs` ends by selecting whichever section was last
+  // open, and the first `loadEntries` selects browse. Measured on a fresh
+  // load that never left the Dashboard, the stack was
+  // `["notes:browse", "dashboard", "notes:browse"]` with the pin on the last,
+  // so the history claimed you were in Notes while the Dashboard was drawn,
+  // Back went somewhere you had never been, and the owner reported exactly
+  // that. `revealTab` writes `activeTab` before any of a tab's own loading
+  // runs, so by the time a real arrival calls this, it reads "notes".
+  if ((prefs.get("activeTab", null) || "dashboard") === "notes") {
+    recordTabVisit("notes", wanted);
+  }
+  //: A switch inside Notes cross-fades the panel (L414): marked on the page for the frame that
+  //: shows it, since `@starting-style` cannot tell this from the page arriving (05-sidebars-themes.css).
+  const page = $("tab-notes");
+  if (page && !page.classList.contains("hidden") && $(wanted)?.classList.contains("hidden")) {
+    page.classList.add("section-switch");
+    setTimeout(() => page.classList.remove("section-switch"), 400);
+  }
+  //: A panel that was hidden and is on a Notes page already shown fades in; an
+  //: arrival is the page's own fade (`@starting-style` cannot tell the two apart).
+  const arriving = $(wanted);
+  const wasHidden = !!arriving && arriving.classList.contains("hidden");
+  const pageShown = !$("tab-notes")?.classList.contains("hidden") && !$("tab-notes")?.classList.contains("tab-loading");
+  for (const id of NOTES_SECTIONS) {
+    const card = $(id);
+    if (card) card.classList.toggle("hidden", id !== wanted);
+  }
+  toastLift();
+  if (wasHidden && pageShown) {
+    //: Hidden until now, so no fade of its runs: the class starts one with no layout read to restart it
+    //: (L-general-435: the `offsetWidth` read and `getAnimations()` laid the list out twice, 57 to 106 ms forced per press).
+    const settle = () => arriving.classList.remove("section-arriving");
+    arriving.classList.add("section-arriving");
+    arriving.addEventListener("animationend", settle, { once: true });
+    //: Reduced motion runs no animation, so nothing may fire animationend; the timer settles it then.
+    setTimeout(settle, 400);
+  }
+  prefs.set(NOTES_SECTION_STORE, wanted);
+  //: Ask's answer and the draft carry static assistant heads (INBOX 471).
+  paintAssistantHeads($(wanted) || document);
+  //: The connections rail belongs to the list (notes-list.js): it leaves with
+  //: Browse and comes back with it.
+  scheduleNotesRail();
+  // A textarea measured while its section is display:none reports
+  // scrollHeight 0, so autoGrow collapsed the capture box to its minimum and
+  // it only sprang open once clicked (user-reported). Re-measure now that the
+  // section is actually visible. Only the section just shown changed.
+  //: In the next frame, where the layout it reads is the one the frame draws, not a second one forced here.
+  afterFrames(() => autoGrowVisible($(wanted) || document), 1);
+}

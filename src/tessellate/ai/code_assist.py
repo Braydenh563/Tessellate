@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import offline, tool_fallback
+from tessellate.ai import directive_scope, offline, tool_fallback
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.provider import Provider
@@ -101,7 +101,9 @@ def build_messages(action: str, language: str, code: str, question: str = "", di
     if diagnostic.strip():
         parts.append(f"PROBLEM: {diagnostic.strip()}")
     parts.append(f"LANGUAGE: {language}\nCODE:\n```{language}\n{code[:MAX_CODE_CHARS]}\n```")
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": "\n\n".join(parts)}]
+    #: The assistant's held directives shape its prose, never the code (`directive_scope.prompt_line`).
+    system = " ".join(s for s in (SYSTEM, directive_scope.prompt_line()) if s)
+    return [{"role": "system", "content": system}, {"role": "user", "content": "\n\n".join(parts)}]
 
 
 def _from_model(action: str, reply: str) -> dict:

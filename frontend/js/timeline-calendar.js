@@ -44,6 +44,8 @@
     span: TIMELINE_CAL_SPANS.includes(prefs.get(TIMELINE_CAL_SPAN_STORE, "")) ? prefs.get(TIMELINE_CAL_SPAN_STORE, "") : "month",
     focus: timelineBucketKey(new Date(), "day"),
     url: "",
+    //: The locale's public holidays of the window, by day key (L-timeline-18).
+    holidays: {},
     rows: [],
     more: false,
     //: The reminders tab's door: a filter on top of the feed's kinds, shown as
@@ -59,8 +61,22 @@
   const TIMELINE_CAL_MONTH = new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" });
   const TIMELINE_CAL_LONG = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const TIMELINE_CAL_SHORT = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
-  const TIMELINE_CAL_TIME = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-  const TIMELINE_CAL_HOUR = new Intl.DateTimeFormat(undefined, { hour: "numeric" });
+  const TIMELINE_CAL_TIME = clockOptions.formatter({ hour: "numeric", minute: "2-digit" });
+  const TIMELINE_CAL_HOUR = clockOptions.formatter({ hour: "numeric" });
+
+  //: The day keys after `fromKey` through `until` (both "YYYY-MM-DD"), capped
+  //: at a year like the reader (timewords `_span`).
+  function timelineCalSpanKeys(fromKey, until) {
+    const keys = [];
+    const day = new Date(`${fromKey}T00:00:00`);
+    for (let i = 0; i < 366; i++) {
+      day.setDate(day.getDate() + 1);
+      const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+      if (key > until) break;
+      keys.push(key);
+    }
+    return keys;
+  }
 
   function timelineCalDate(key) {
     return new Date(`${key}T00:00:00`);
@@ -137,6 +153,18 @@
         day.dots.push(ghost);
       }
     }
+    //: A written range ("3 to 7 March") sits on its first day and continues on
+    //: each day through its last (decision 13): the same ghost, said as a span.
+    for (const row of rows) {
+      if (!row.until) continue;
+      for (const key of timelineCalSpanKeys(timelineBucketKey(row.when, "day"), row.until)) {
+        if (!days.has(key)) days.set(key, { rows: [], items: [], dots: [], page: null });
+        const day = days.get(key);
+        const ghost = { ...row, key: `${row.key}@${key}`, also: true, span: true, from: row.when, when: timelineCalDate(key), allDay: true };
+        day.rows.push(ghost);
+        day.dots.push(ghost);
+      }
+    }
     //: An event's own reminder (the add sheet's "Remind me at the start") is
     //: the event's chip, said in its title, not a second chip saying the same.
     for (const day of days.values()) {
@@ -173,7 +201,8 @@
       showSkeletons(loading, 5);
       let read = null;
       try {
-        read = await timelineCalFetch(url);
+        const marks = lazyScript("/js/timeline-cal-holidays.js").then((ok) => (ok ? timelineHolidays.load(first, last) : {}));
+        [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url), marks]);
       } catch {
         read = null;
       }
@@ -182,9 +211,11 @@
       if (!read) {
         timelineCal.url = "";
         surfaceFailed($("timeline-empty"), "your calendar", paintTimelineCalendar);
+        timelineBodyEmpty(true);
         return;
       }
       surfaceRecovered($("timeline-empty"));
+      timelineBodyEmpty(false);
       timelineCal.url = url;
       timelineCal.rows = read.rows;
       timelineCal.more = read.more;
@@ -213,7 +244,7 @@
     $("timeline-count").textContent = `${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"} · ${period}`;
     let trim = null;
     if (span === "agenda") {
-      timelineCalMount(box, head);
+      timelineCalMount(box, head, window.timelineHolidays?.list());
       paintTimelineFeed([...rows].sort((a, b) => b.when - a.when));
     } else {
       feed.replaceChildren();
@@ -245,12 +276,14 @@
   function timelineCalMoreHint(box) {
     const pane = box.closest(".timeline-scroll");
     if (!pane) return;
-    const set = () => pane.classList.toggle("is-more-below", pane.scrollHeight - pane.scrollTop - pane.clientHeight > 4);
+    const more = () => pane.scrollHeight - pane.scrollTop - pane.clientHeight > 4;
+    const mark = (on) => pane.classList.toggle("is-more-below", on);
+    const set = () => mark(more());
     set();
     if (pane.dataset.moreHint) return;
     pane.dataset.moreHint = "1";
     pane.addEventListener("scroll", set, { passive: true });
-    window.addEventListener("resize", set);
+    const stop = onViewportResize({ read: () => (pane.isConnected ? more() : stop()), write: (on) => on !== undefined && mark(on) }); // the one resize phase (prefs.js); ends with the pane
   }
 
   function timelineCalShowToday(box) {
@@ -363,6 +396,7 @@
   //: One label a screen reader hears for a day: the date, then what it holds.
   function timelineCalDayLabel(key, day) {
     const parts = [TIMELINE_CAL_LONG.format(timelineCalDate(key))];
+    if (timelineCal.holidays[key]) parts.push(`${timelineCal.holidays[key]}, a public holiday`);
     if (day?.page) parts.push("has a day page");
     if (day?.items.length) parts.push(`${day.items.length} at a time`);
     if (day?.dots.length) parts.push(`${day.dots.length} written`);
@@ -520,6 +554,7 @@
       number.textContent = String(Number(key.slice(8)));
       head.appendChild(number);
     }
+    if (timelineCal.holidays[key]) head.appendChild(timelineHolidays.mark(timelineCal.holidays[key]));
     if (day?.page) {
       const page = smallButton("ph:calendar-dot Day page", "Open this day's page", () => openDayPage(key));
       page.classList.add("timeline-cal-page");
@@ -558,8 +593,10 @@
   //: A row's glyph: a reminder's bell, a meeting's people, else the note's own
   //: (a note that talks about the day, a document, a map, or a note).
   function timelineCalGlyph(row) {
+    if (row.span) return "ph:arrows-horizontal";
     if (row.also) return "ph:arrow-bend-down-right";
     if (row.kind === "reminder") return "ph:bell-simple";
+    if (row.kind === "goal") return "ph:target";
     if (row.placedBy === "meeting") return "ph:users-three";
     if (row.kind === "document") return "ph:file-text";
     if (row.kind === "board") return "ph:graph";
@@ -570,7 +607,7 @@
     //: A written note's moment is when it was typed, which is not its time on the grid.
     const clocked = row.kind === "reminder" || row.placedBy === "meeting" || row.placedBy === "mentioned";
     const time = row.allDay || !clocked ? "" : TIMELINE_CAL_TIME.format(row.when);
-    const item = smallButton(`${timelineCalGlyph(row)} ${time ? `${time} ` : ""}${row.title}`, row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${row.reminded ? ", with a reminder" : ""}`, () => timelineCalOpenRow(row));
+    const item = smallButton(`${timelineCalGlyph(row)} ${time ? `${time} ` : ""}${row.title}`, row.span ? `Continues, ${TIMELINE_ROW_FULL_DATE.span(row.from, row.until)}: ${row.title}` : row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${row.reminded ? ", with a reminder" : ""}`, () => timelineCalOpenRow(row));
     item.classList.toggle("is-also", Boolean(row.also));
     const timed = row.kind === "reminder" || row.placedBy === "meeting";
     item.classList.add("timeline-cal-item", `is-${timed ? row.kind === "reminder" ? "reminder" : "meeting" : "note"}`);
@@ -642,6 +679,10 @@
   //: A row opens where it lives, as the feed's row actions do.
   function timelineCalOpenRow(row) {
     if (row.kind === "reminder") return flashReminder(row.id);
+    if (row.kind === "goal") {
+      switchTab("notes");
+      return showNotesSection("goals", { focus: true });
+    }
     if (row.kind === "document") {
       switchTab("documents");
       return openDocument(row.id);
@@ -936,6 +977,9 @@
       }
     })();
   });
+
+  //: Sweeps read the span drawn (scratchpad/ui-sweeps/calendar.js) through the entry point, not a new global.
+  paintTimelineCalendar.sweep = { timelineCalSpan };
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { TIMELINE_CAL_LONG, TIMELINE_CAL_SHORT, TIMELINE_CAL_TIME, paintTimelineCalendar, timelineCal, timelineCalAdd, timelineCalDate, timelineCalendarOn, timelineCalendarReminders, timelineCalendarToday });

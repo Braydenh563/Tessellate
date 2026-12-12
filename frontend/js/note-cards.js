@@ -25,25 +25,42 @@
 //: app.js is the one loaded before all of them (see index.html's script
 //: order).
 
-//: Take, discard or restore a suggested tag: tag-suggest.js's
-//: `answerSuggestedTags` (lazy: the boot gzip ratchet), fetched on the press.
-function answerTags(entry, body) {
-  ensureModule("tagSuggest").then(() => answerSuggestedTags(entry, body));
-}
-
 //: A miniature of what is on a board (map-preview.js draws it: lazy, for the boot
 //: gzip ratchet). The svg comes back empty at once, so every caller can class and
 //: place it, and the drawing lands in it when the file is in (a microtask later
 //: once it is). An empty board draws the empty state there, not nothing.
-function mapPreview(board, { size = "card" } = {}) {
+function mapPreview(board, { size = "card", crop = 0 } = {}) {
+  //: `crop`: the window aspect a map taller than it is cropped to around its root (L778); drawn, never the stored raster.
+  const cropped = crop > 0 && board?.type === "map" && board.preview_aspect < crop;
   //: The stored thumbnail (board-raster.js, lazy) when this board has a current one.
-  if (board?.thumb_v && window.mapRaster) return mapRaster(board, size);
+  if (!cropped && board?.thumb_v && window.mapRaster) return mapRaster(board, size);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  if (cropped) svg.dataset.crop = String(crop);
   svg.setAttribute("class", `board-minimap board-minimap-${size}`);
   svg.setAttribute("aria-hidden", "true");
-  ensureModule("mapPreview").then((ok) => ok && mapPreviewDraw(svg, board, size));
+  mapPreview.queue.push([svg, board, size]);
+  if (mapPreview.queue.length === 1) ensureModule("mapPreview").then((ok) => (ok ? mapPreview.drain() : (mapPreview.queue.length = 0)));
   return svg;
 }
+//: **Drawn a few at a time** (L-world-class-354): every miniature waiting on the lazy file drew in the
+//: one task its load ended, 92 to 119ms at 4x CPU at dashboard boot (bootlongtasks.js, 5,000 notes).
+//: Now each task draws until 12ms have gone, then yields, so no draw run is a long task on its own.
+mapPreview.queue = [];
+mapPreview.drain = async () => {
+  const queue = mapPreview.queue;
+  while (queue.length) {
+    const end = performance.now() + 12;
+    //: One bad board is logged and skipped, so the queue never sticks with an item in it.
+    while (queue.length && performance.now() < end) {
+      try {
+        mapPreviewDraw(...queue.shift());
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    if (queue.length) await (globalThis.scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0)));
+  }
+};
 
 //: How many things are on a board, as the sentence a person reads. On a map
 //: the objects *are* the nodes, so calling them "images", which every surface
@@ -302,67 +319,9 @@ const noteClampFit = new ResizeObserver((seen) => {
 const DOCUMENTS_PAGE_SIZE = 200;
 const MEDIA_PAGE_SIZE = 200;
 
-//: **The star that says a note is a favourite, in both states.**
-//:
-//: Reported with a screenshot: the active one rendered as an **empty circle**
-//:, no glyph at all. The cause is worth stating because it is a whole class
-//: of bug, not one icon: the off state asked for `ph:star` and the on state
-//: for `ph:star-slash`, and **`star-slash` is not in this app's vendored
-//: Phosphor subset.** A missing glyph in an icon font is not an error, the
-//: character simply has nothing to draw, so it fails silently, looks like a
-//: styling problem, and nothing in the suite could see it. One icon name out
-//: of 176 was wrong and there was no way to know. `tests/test_icon_names.py`
-//: now checks every one against the font.
-//:
-//: The fix is also the better design. A slashed star means "remove", which is
-//: a *verb* on a control whose job is to show *state*; every app the user has
-//: ever used shows a favourite as a star that has changed colour. So both
-//: states draw `ph:star` and the difference is `is-favourite`, plus
-//: `aria-pressed`, which is what makes the state readable without the colour.
-//: A meeting note (INBOX 644): typed Meeting, or tagged `meeting` as every
-//: meeting is (`entry/meetings.py`'s `is_meeting`, the same two tests).
-function noteIsMeeting(entry) {
-  return entry.tags.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
-}
-
 // One entry card, shared by the browse list, chat results, and the bin.
 // "2 hours ago" style, with the exact date kept for the hover tooltip
 // (Wave J). Anything older than a week just shows the date.
-
-// The row menu's "Move to bin", as one function, because the phone's swipe
-// (`initRowSwipe`) is the same action from a different gesture and must not
-// carry a second copy of it. Instant + one-click Undo, soft delete
-// underneath (Wave J). Also on the global undo stack (status bar / Ctrl+Z),
-// so it survives past the toast's own timeout.
-//: Move to bin keeps keyboard focus (W8): the neighbour is taken before the delete and focused only if focus was lost.
-async function binNoteWithUndo(entry) {
-  const list = document.getElementById("entry-list");
-  const rows = list ? entryListItems(list) : [];
-  const at = rows.findIndex((row) => row.dataset.id === String(entry.id));
-  const heirId = (rows[at + 1] || rows[at - 1])?.dataset.id;
-  await api(`/entries/${entry.id}`, { method: "DELETE" });
-  await refreshEntries([entry.id]);
-  const held = document.activeElement;
-  if (at >= 0 && (!held || held === document.body || !held.isConnected)) {
-    const heir = heirId && list.querySelector(`:scope > li[data-id="${heirId}"]`);
-    (heir || document.getElementById("capture-bar-input"))?.focus();
-  }
-  const restoreIt = async () => {
-    await api(`/entries/${entry.id}/restore`, { method: "POST" });
-    await refreshEntries([entry.id]);
-  };
-  const binIt = async () => {
-    await api(`/entries/${entry.id}`, { method: "DELETE" });
-    await refreshEntries([entry.id]);
-  };
-  const action = pushUndo("Moved a note to the bin", restoreIt, binIt);
-  window.nameMarkBuddyReact?.("binned");
-  toastAction("Moved to the bin.", "Undo", async () => {
-    settleUndoFromToast(action);
-    await restoreIt();
-    toast("Note restored.");
-  }, { also: GO_TO_BIN });
-}
 
 let notesSpanMemo = { list: null, many: false };
 
@@ -371,14 +330,34 @@ let notesSpanMemo = { list: null, many: false };
 //: six of ten seeded cards wrapped, and the time sat on a line of its own on
 //: some and beside the facts on others. The line is `nowrap`; what does not
 //: fit folds, from the end, into one "+N" chip: suggestions first, then tags.
-//: The other facts ellipsise if it is still too long (08-consistency.css).
+//: The other facts ellipsise if it is still too long (a component file (08-consistency.css until UI plan 13b)).
 //: Every line on a resize is reset in one pass, read in one layout and folded
 //: in a third, so a list of a hundred cards costs two layouts, not a hundred.
-const noteMetaFit = new ResizeObserver((seen) => fitNoteMetas(seen.map((s) => s.target)));
+//: The observer's own box says what a read would: a width of 0 is a row not drawn yet (it reports again when
+//: drawn), and the width a line was last fitted at needs no refit. The fit itself waits for a timer past the
+//: frame, all lines in one pass: inside the callback, while the row window was building rows, `checkVisibility`
+//: and then the width reads each paid a whole style pass, 476 ms in ten wheel steps at 4x CPU
+//: (L-ui-modernisation-334).
+const noteMetaFitWidth = new WeakMap();
+const noteMetaFitDue = new Set();
+const noteMetaFit = new ResizeObserver((seen) => {
+  for (const { target, contentRect: { width } } of seen) {
+    if (!width || noteMetaFitWidth.get(target) === width) continue;
+    noteMetaFitWidth.set(target, width);
+    if (noteMetaFitDue.size === 0) afterFrames(() => setTimeout(fitNoteMetasDue), 1);
+    noteMetaFitDue.add(target);
+  }
+});
+function fitNoteMetasDue() {
+  const due = [...noteMetaFitDue];
+  noteMetaFitDue.clear();
+  fitNoteMetas(due);
+}
 //: The icon font landing changes a chip's width but not the line's.
 document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 
 function fitNoteMetas(metas) {
+  if (!metas.length) return;
   const drawn = [];
   for (const meta of metas) {
     const more = meta.querySelector(":scope > .note-meta-more");
@@ -391,7 +370,15 @@ function fitNoteMetas(metas) {
       const row = meta.closest("li");
       if (row && !row.metaWait) {
         row.metaWait = 1;
-        row.addEventListener("contentvisibilityautostatechange", (event) => event.skipped || fitNoteMetas([meta]));
+        //: One shot: it unhooks when the row is drawn, and a fit that finds the row off screen again re-arms it, so
+        //: scrolling a fitted row in and out measures nothing (L-ui-modernisation-334).
+        const drawnAgain = (event) => {
+          if (event.skipped) return;
+          row.removeEventListener("contentvisibilityautostatechange", drawnAgain);
+          row.metaWait = 0;
+          fitNoteMetas([meta]);
+        };
+        row.addEventListener("contentvisibilityautostatechange", drawnAgain);
       }
     } else drawn.push({ meta, more, folds: [...meta.querySelectorAll(":scope > [data-tag]")] });
   }
@@ -467,14 +454,6 @@ async function showNoteInGraph(id, options = {}) {
   return graphShowNote(id, options);
 }
 
-//: Start a chat about one note. Named by its title in the words a person
-//: would use, so the agent's own search tools find it, rather than pasting the
-//: whole note into the box.
-function askAtlasAboutNote(entry) {
-  const name = (entry.title || noteNamePlain(entry.content) || "this note").trim();
-  askAtlasAboutThing("note", name);
-}
-
 //: One door into the chat for any object: a note, a document, a board, a
 //: file. Named, so the agent's own tools find it.
 function askAtlasAboutThing(kind, name) {
@@ -491,28 +470,37 @@ function askAtlasAboutThing(kind, name) {
 //: notes were 281 stops); tests/test_entry_list_keys_in_fields.py.
 const ENTRY_CARD_CONTROLS = 'button, a[href], summary, input[type="checkbox"], [tabindex="0"]';
 function entryCardControls(li, on) {
+  for (const write of entryCardControlWrites(li, on)) write();
+}
+//: Reads first, writes after (L-ui-modernisation-335): `el.tabIndex` forces a style recalc when a write came
+//: before it, so a read-write loop over a list's controls cost 179 ms at 4x CPU on opening one note's form.
+//: The writes come back as closures for the caller to run once every read is done.
+function entryCardControlWrites(li, on) {
   if (li.querySelector("textarea, .cm-editor")) on = true;
+  const writes = [];
   for (const el of li.querySelectorAll(ENTRY_CARD_CONTROLS)) {
     if (on && el.dataset.rovingOff !== undefined) {
-      if (el.dataset.rovingOff) el.setAttribute("tabindex", el.dataset.rovingOff);
-      else el.removeAttribute("tabindex");
-      delete el.dataset.rovingOff;
+      const was = el.dataset.rovingOff;
+      writes.push(() => {
+        if (was) el.setAttribute("tabindex", was);
+        else el.removeAttribute("tabindex");
+        delete el.dataset.rovingOff;
+      });
     } else if (!on && el.dataset.rovingOff === undefined && el.tabIndex >= 0) {
-      el.dataset.rovingOff = el.getAttribute("tabindex") || "";
-      el.tabIndex = -1;
+      const was = el.getAttribute("tabindex") || "";
+      writes.push(() => {
+        el.dataset.rovingOff = was;
+        el.tabIndex = -1;
+      });
     }
   }
-}
-function entryListFocusStop(event) {
-  const li = event.target.closest("li");
-  const items = entryListItems(event.currentTarget);
-  if (li && li.tabIndex !== 0 && items.includes(li)) entryListSetStop(items, li);
+  return writes;
 }
 function entryListSetStop(items, stop) {
-  for (const li of items) {
-    li.tabIndex = li === stop ? 0 : -1;
-    entryCardControls(li, li === stop);
-  }
+  const writes = [];
+  for (const li of items) writes.push(...entryCardControlWrites(li, li === stop));
+  for (const li of items) li.tabIndex = li === stop ? 0 : -1;
+  for (const write of writes) write();
 }
 
 // The `.unlink` "×" spans (detach/remove/dismiss) predate chip()'s own
@@ -534,11 +522,3 @@ function makeUnlinkAccessible(span) {
   });
 }
 
-//: A deduced link reason's confidence as a word, not a percentage (ledger
-//: 943): a percentage claimed a precision the guess does not have. Used
-//: by the card's link chips and the graph's line tooltip and peek.
-function deducedStrength(confidence) {
-  if (confidence >= 0.75) return "a strong guess";
-  if (confidence >= 0.5) return "a fair guess";
-  return "a loose guess";
-}

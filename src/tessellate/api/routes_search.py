@@ -21,10 +21,12 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core import companion_events
+from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
 from tessellate.search import engine
+from tessellate.search import extras as search_extras
 from tessellate.search import index as search_index
+from tessellate.search import nearest_title
 from tessellate.search import query as search_query
 
 router = APIRouter(prefix="/search", tags=["search"])
@@ -39,7 +41,6 @@ def warm(body: WarmBody, session: Session = Depends(get_session)) -> dict:
     """Speculative retrieval (WORLD_CLASS_PLAN H9): the Ask and chat boxes send
     their words on a typing pause, and the question's vector is made now, so
     Enter does not wait for the embedding model. `search_manager.warm`."""
-    from tessellate.core import deps
     from tessellate.search import search_manager
 
     try:
@@ -81,7 +82,8 @@ def _with_typo_fix(session: Session, q: str, hits: list, ctx: dict, want: int, h
     as "corrected".
     """
     retry = _corrected_query(session, q) if q.strip() else ""
-    if not retry or retry == q:
+    #: Case is not a correction: "Asia travel" is not shown as "asia travel".
+    if not retry or retry.lower() == q.lower():
         return hits, ""
     if not hits:
         hits = engine.search(session, retry, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
@@ -116,7 +118,7 @@ def search(
     answers and a bare empty list renders them identically, the same
     reasoning `/entries/tensions` states for its own status field.
     """
-    from tessellate.search import search_manager
+    from tessellate.search import hit_facts, search_manager
 
     if ids_only:
         #: The Notes list's filter box (INBOX 1525): its rows hold a note's first characters, the
@@ -126,30 +128,86 @@ def search(
     #: Its ask and distinctive words, not the whole paste (audit 1031 AI9, INBOX 1528): a 20,000-character query took
     #: 2,233 ms to search, and the finder's box can be pasted into.
     q = search_manager.clip_query(session, q)
-    kinds = [part.strip() for part in kind.split(",") if part.strip() in search_index.KINDS]
+    asked = [part.strip() for part in kind.split(",") if part.strip()]
+    kinds = [part for part in asked if part in search_index.KINDS]
+    #: The kinds the index does not hold (spaces, saved searches, templates, study sets, meetings): read when asked
+    #: (L-general-183). A filter naming only those leaves the index out.
+    extras = search_extras.find(session, deps.get_config(), q, asked, space)
     ctx = _scope_of(entry_id, space)
     #: Paged by ranking deeper and slicing: one more than the page asks for,
     #: so `more` is known without a count of the whole notebook.
     want = page * limit + 1
-    hits = engine.search(session, q, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
+    index_off = bool(asked) and not kinds
+    hits = [] if index_off else engine.search(session, q, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
     hits, corrected = _with_typo_fix(session, q, hits, ctx, want, hybrid, kinds)
     notices = _notices_for(q, hits)
-    if page == 1 and q.strip():
-        companion_events.searched(bool(hits))  # a kind and a time for the desk companion: not the query, not a hit (W31)
-    return {
+    near = _first_page_said(session, q, hits, page)
+    more = len(hits) > page * limit
+    found = {
         "query": q,
+        #: How many answer the query, so the count reads "30 of 152" rather than the page's 30
+        #: (L-ui-modernisation-330). Counted by ranking to the deepest page, and only on page 1
+        #: when there is a next page; null when the later pages are being read.
+        "total": _page_total(page, more, len(hits), len(extras), lambda: _deep_total(session, q, ctx, hybrid, kinds)),
         #: Said beside the results: a filter nothing answers, and a `title:`
         #: nothing is called (audit 1029 N4, N16).
         "notices": notices,
         #: The query the hits are for when it is not `query`: the view says
         #: "Showing results for ..." rather than letting a typo look matched.
         "corrected": corrected,
-        "hits": _with_categories(session, hits[(page - 1) * limit : page * limit]),
+        #: The title nearest a query that found nothing, for "Maybe you mean" (`search/nearest_title`).
+        "nearest": near,
+        "hits": _merged(_with_categories(session, hits[(page - 1) * limit : page * limit]), extras if page == 1 else []),
         "page": page,
         "limit": limit,
-        "more": len(hits) > page * limit,
+        "more": more,
         "counts": engine.index_counts(session),
+        #: What this search found per kind, every kind present: a query with no hits says zero
+        #: everywhere, where `counts` (the index's size) reads as matches (L-general-132).
+        "found": _found_per_kind([*hits, *extras], (*search_index.KINDS, *search_extras.EXTRA_KINDS)),
     }
+    session.info.pop(hit_facts.SPACE_NAMES, None)  # read for this search only: a later rename in the session is seen
+    return found
+
+
+def _first_page_said(session: Session, q: str, hits: list, page: int) -> str | None:
+    """A first page's side effects and its "Maybe you mean": the desk companion hears a search happened, and a search
+    that found nothing names the nearest title, if one is near (L-general-189)."""
+    if page != 1 or not q.strip():
+        return None
+    companion_events.searched(bool(hits))  # a kind and a time for the desk companion: not the query, not a hit (W31)
+    return nearest_title.nearest(session, q) if not hits and '"' not in q else None
+
+
+def _page_total(page: int, more: bool, shown: int, extra: int, deep) -> int | None:  # noqa: ANN001
+    """The count the finder says ("30 of 152"): every hit the deepest page reaches plus the extra kinds, on page 1 only."""
+    if page != 1:
+        return None
+    return (deep() if more else shown) + extra
+
+
+def _merged(page_hits: list[dict], extras: list[dict]) -> list[dict]:
+    """The page's hits with the extra kinds' among them by score; a note that is a meeting shows once, as the meeting."""
+    if not extras:
+        return page_hits
+    meetings = {hit["id"] for hit in extras if hit["kind"] == "meeting"}
+    kept = [hit for hit in page_hits if not (hit["kind"] == "note" and hit["id"] in meetings)]
+    return sorted([*kept, *extras], key=lambda hit: -hit["score"])
+
+
+def _found_per_kind(hits: list, kinds) -> dict[str, int]:
+    found = dict.fromkeys(kinds, 0)
+    for hit in hits:
+        kind = hit.get("kind") if isinstance(hit, dict) else getattr(hit, "kind", None)
+        if kind in found:
+            found[kind] += 1
+    return found
+
+
+def _deep_total(session: Session, q: str, ctx: dict, hybrid: bool, kinds: list[str]) -> int:
+    """Every hit the deepest page can reach, for the finder's "30 of 152"."""
+    deep = engine.search(session, q, ctx=ctx or None, limit=MAX_LIMIT * MAX_PAGE, hybrid=hybrid, kinds=kinds or None)
+    return len(deep)
 
 
 def _with_categories(session: Session, hits: list) -> list[dict]:
@@ -157,10 +215,13 @@ def _with_categories(session: Session, hits: list) -> list[dict]:
     filed under (`null` for anything that is not a note), one query for the
     page: a Group by category in Find anything needs it (INBOX 1332)."""
     from tessellate.repo import categories as categories_repo
+    from tessellate.search import hit_facts
 
     ids = [hit.ref_id for hit in hits if hit.kind == "note"]
     names = categories_repo.names_by_entry(session, ids)
-    return [{**hit.as_dict(), "category": names.get(hit.ref_id) if hit.kind == "note" else None} for hit in hits]
+    rows = [{**hit.as_dict(), "category": names.get(hit.ref_id) if hit.kind == "note" else None} for hit in hits]
+    #: Where it lives, what it is, a thumbnail (L-general-178, 179).
+    return hit_facts.decorate(session, rows)
 
 
 _PLAIN_WORD = re.compile(r"[^\W\d_][\w'-]*")
@@ -183,8 +244,11 @@ def _corrected_query(session: Session, q: str) -> str:
     if not words:
         return q
     fixed = dict(zip(words, search_manager._corrected_terms(session, words), strict=True))  # noqa: SLF001
+    #: Only a word the notes did not hold is swapped, and the others keep their own spelling
+    #: ("Harbor" stays "Harbor"): the box said "corrected" for a query nothing had changed.
     return " ".join(
-        fixed.get(token.lower(), token) if _PLAIN_WORD.fullmatch(token) else token for token in tokens
+        fixed[token.lower()] if _PLAIN_WORD.fullmatch(token) and fixed.get(token.lower(), token.lower()) != token.lower() else token
+        for token in tokens
     )
 
 

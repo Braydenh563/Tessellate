@@ -10,10 +10,9 @@ from __future__ import annotations
 import logging
 import re
 
-from tessellate.ai import AI_NAME, context, fence
+from tessellate.ai import AI_NAME, clock_words, context, fence, model_errors
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
-from tessellate.core.logbuffer import safe_value
 
 OFFLINE_MESSAGE = (
     "The AI answer isn't available right now (Ollama doesn't seem to be "
@@ -21,10 +20,7 @@ OFFLINE_MESSAGE = (
 )
 #: What a route says when the model call failed and the provider's own error
 #: (which names the model and carries the transport's text) went to the log.
-AI_FAILED_MESSAGE = (
-    "The AI couldn't finish that. Check that it is running and the model is "
-    "installed in Settings, Models, then try again."
-)
+AI_FAILED_MESSAGE = model_errors.FAILED_LINE
 #: The same line for a runner that took the probe and did not answer in time
 #: (busy with a generation or a load): not "doesn't seem to be running"
 #: (audit 1031 HR2).
@@ -61,21 +57,15 @@ def model_error_message(model: str, error: Exception) -> str:
     back negative, before any model was ever named. This is for every other
     failure, and says what actually happened instead of guessing.
 
-    `error` is interpolated through `safe_value` (CodeQL: "information
-    exposure through an exception") rather than straight into the string.
-    `OllamaError`'s own message is already a controlled f-string, not a raw
-    traceback, but the object reaching this function is typed as the base
-    `Exception`, some standard-library exceptions embed things in their own
-    `str()` that don't belong in a message shown back to whoever is running
-    this session (a file path, a connection detail), and there is nothing
-    here that verifies which subclass actually arrived. Same sanitiser the
-    Settings -> Logs viewer already trusts for exactly this: strip control
-    characters that could forge a rendered line, cap the length so one huge
-    message can't dominate the reply."""
-    return (
-        f"The model ({model}) couldn't answer this: "
-        f"{safe_value(error)}"
-    )
+    The error's own text goes to the log through `safe_value` (CodeQL:
+    "information exposure through an exception"), never to the person.
+    """
+    #: **The raw error is never the message** (L-general-131): "ProviderError('Ollama is not running at
+    #: http://127.0.0.1:11434')" is the transport talking, and it reached the Settings templates panel as written.
+    #: `model_errors.plain` logs it once and answers in the app's own words, "No model is connected" when the
+    #: server is not answering. `model` stays in the signature for the callers that name it.
+    return model_errors.plain(error, f"The model ({model})")
+
 
 # The persona is WHO the assistant is; the grounding is non-negotiable
 # and survives any persona swap, answers always come from the notes.
@@ -110,7 +100,7 @@ SYSTEM_PROMPT = f"{DEFAULT_PERSONA} {GROUNDING}"
 # `GROUNDING` alone produces a perfectly grounded answer in the wrong *shape*:
 # it ends "Would you like me to…", because that is what a chat assistant does
 # and nothing had told this surface it isn't one. The results panel beside the
-# answer already offers every follow-up the user could want, opening a note,
+# answer already offers every next step the user could want, opening a note,
 # a similar note, the note's own links: so an offer to do more here is a
 # question the UI has already answered, taking up the space the overview
 # should be using.
@@ -197,6 +187,10 @@ def resolve_persona_prompt(name: str | None, config) -> str | None:
     chat routes, the dashboard greeting, and chat auto-naming, so the voice the
     user picked is used consistently everywhere.
     """
+    #: "Personas off" (L161 c, INBOX 1841): no persona's words reach a prompt
+    #: or pick the composer's voice; the app's own persona answers.
+    if config.get_preference("personas_off", False):
+        return None
     wanted = name or config.get_preference("active_persona", "Atlas")
     custom = config.get_preference("personas", [])
     #: A custom persona saved under the old name wins over the alias, so an
@@ -306,7 +300,7 @@ def length_hint(mode: str | None) -> str:
     return presets.resolve(mode).length_hint
 
 
-# Follow-up memory (Round 1): keep the conversation short enough that a
+# Memory of earlier turns (Round 1): keep the conversation short enough that a
 # small local model never runs out of context. Only recent turns matter,
 # and a long past answer gets clipped.
 MAX_HISTORY_TURNS = 4
@@ -325,17 +319,23 @@ def history_dropped(history: list[dict] | None, messages: list[dict]) -> int:
 
     Audit 1028 E57: `context.fit_history` drops the oldest pairs without a
     word, so a model that "forgot" the start of a long chat looked wrong. The
-    turn's stats carry this count so the chat can say so. The fixed
-    MAX_HISTORY_TURNS clip is not counted: that is a rule, not an overflow.
+    turn's stats carry this count so the chat can say so. Counted from the
+    exchanges the client sent: 40 sent and 1 kept is 39 left out, not the 3 that
+    survived the MAX_HISTORY_TURNS clip (L-chat-366).
     """
-    return max(0, len(history_messages(history)) - max(0, len(messages) - 2)) // 2
+    sent = sum(
+        1
+        for turn in (history or [])
+        if str(turn.get("question", "")).strip() and str(turn.get("answer", "")).strip()
+    )
+    return max(0, sent - max(0, len(messages) - 2) // 2)
 
 
 def history_messages(history: list[dict] | None) -> list[dict]:
     """The recent turns as chat messages, oldest first.
 
     One clipping rule for every chat path, conversational, grounded and
-    agent: so a follow-up behaves the same wherever it lands: old answers
+    agent: so a later question behaves the same wherever it lands: old answers
     are clipped hard, the latest one travels nearly whole (see
     LAST_ANSWER_CHARS).
     """
@@ -347,9 +347,11 @@ def history_messages(history: list[dict] | None) -> list[dict]:
     ]
     messages: list[dict] = []
     for i, turn in enumerate(recent):
-        limit = (
-            LAST_ANSWER_CHARS if i == len(recent) - 1 else MAX_HISTORY_ANSWER_CHARS
-        )
+        # A skill step's answer is bounded where it is made (`skill_runner`
+        # `_step_answer`) and later steps act on it: Find loose ends' list
+        # reached its write-up cut to 600 characters.
+        whole = i == len(recent) - 1 or turn.get("whole")
+        limit = LAST_ANSWER_CHARS if whole else MAX_HISTORY_ANSWER_CHARS
         messages.append({"role": "user", "content": str(turn["question"]).strip()})
         messages.append(
             {"role": "assistant", "content": str(turn["answer"]).strip()[:limit]}
@@ -388,7 +390,11 @@ UNTOOLED_NOTE_CHARS = 2_400
 #: Said once above the notes when the composer cut any of them
 #: (`composer.brief`), so the model knows what "…" means and that a note it
 #: sees in part has more to it.
-BRIEF_HEADER = "(Each note is cut to the parts on my question, in its own words; … marks text left out.)"
+BRIEF_HEADER = "(Notes cut to what I asked; … is a gap.)"
+#: L-chat-59: the composer's chosen sentences carry `[Sn]` ids; the model is
+#: asked, after the question, to write the id after a sentence that uses one (`cite_marks` takes
+#: them back out and grounds on them).
+CITE_HEADER = "After each sentence of yours, add the [S] mark of the note sentence it uses."
 
 
 #: A note that only arrived by a link did not match the question, so it goes in
@@ -526,9 +532,12 @@ _NO_CATEGORY = frozenset({"", "none", "uncategorised", "uncategorized"})
 
 
 def category_hint(note: dict) -> str:
-    """" [Health]", or "" for a note in no category."""
+    """" [Health]", or "" for a note in no category; a note also put in
+    others by hand reads " [Health, Travel]"."""
     name = str(note.get("category") or "").strip()
-    return "" if name.lower() in _NO_CATEGORY else f" [{name}]"
+    names = [] if name.lower() in _NO_CATEGORY else [name]
+    names += [str(c) for c in note.get("also_in") or []]
+    return f" [{', '.join(names)}]" if names else ""
 
 
 def _written_hint(note: dict) -> str:
@@ -603,7 +612,7 @@ def _dates_hint(note: dict) -> str:
         precision = item.get("precision") or "day"
         day = f"{when:%A} {when.day} {when:%B %Y}"
         if precision == "minute" and hasattr(when, "hour"):
-            span = f"{day} at {when:%H:%M}"
+            span = f"{day} at {clock_words.clock_time(when)}"
         else:
             span = day if precision in ("day", "minute") else f"the {precision} of {day}"
         worded.append(f'"{item.get("phrase", "")}" meant {span}')
@@ -632,6 +641,22 @@ def _match_info_hint(match_info: dict | None) -> str:
         # is the other half.
         return f" (why: {match_info['reason']})"
     return ""
+
+
+def _shown_hint(note: dict, notes: list[dict]) -> str:
+    """" (why shown: Has the word “skye”) (linked to note 3: same trip)": why the
+    note was shown and which other notes in this prompt it links to, by their
+    numbers here (L101, INBOX 1310). `chat_pool._frame_matches` works both
+    out; the composer said them and the model was never told."""
+    numbers = {n.get("id"): i for i, n in enumerate(notes, start=1)}
+    why = str((note.get("match_info") or {}).get("why") or "").strip()
+    out = f" (why shown: {why})" if why else ""
+    reasons = note.get("link_reasons") or {}
+    for other in note.get("linked_to") or []:
+        if other in numbers and other != note.get("id"):
+            reason = reasons.get(other) or reasons.get(str(other))
+            out += f" (linked to note {numbers[other]}{': ' + reason if reason else ''})"
+    return out
 
 
 def system_content(
@@ -719,6 +744,42 @@ def _app_help(question: str) -> str:
     return help_chat.help_block_for(question)
 
 
+def _note_line(i: int, note: dict, notes: list[dict], question: str) -> str:
+    """One numbered note of the librarian prompt, its hints first."""
+    return (
+        # A note the user attached by hand is flagged, so the model treats it
+        # as the subject rather than as one more search hit, and a note that
+        # arrived because it is *linked* to a hit is flagged too, for the
+        # opposite reason: it did not match, and an answer that presents it as
+        # though it did is telling the user their search found something it
+        # did not.
+        f"{i}.{category_hint(note)}"
+        # The day the note was written, when the caller knows it matters: a
+        # note that says "tonight" means the night it was written, and a
+        # model that cannot see that date reads it as tonight (the weekly
+        # digest, reported 2026-09-23). Optional, so every other caller's
+        # prompt is exactly what it was.
+        f"{_written_hint(note)}"
+        f"{_dates_hint(note)}"
+        f"{' (my newest note)' if note.get('newest') else ''}"
+        f"{_pictures_hint(note, i, bool(PICTURE_ASK.search(question or '')))}"
+        f"{' (attached by me)' if note.get('attached') else ''}"
+        f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
+        f"{_match_info_hint(note.get('match_info'))}"
+        f"{_shown_hint(note, notes)}"
+        f"{_tags_files_hint(note)} "
+        # No tools on this path by definition, it is the plain librarian
+        # prompt: so notes get the larger allowance and an honest marker.
+        f"{note_for_prompt(note, UNTOOLED_NOTE_CHARS, can_fetch=False)}"
+    )
+
+
+def _brief_headers(notes: list[dict]) -> tuple[str, str]:
+    """The brief's header and the cite ask, each only when a note needs it."""
+    brief = " " + BRIEF_HEADER if any(note.get("briefed") for note in notes) else ""
+    return brief, " " + CITE_HEADER if any(note.get("marked") for note in notes) else ""
+
+
 def build_messages(
     question: str,
     notes: list[dict],
@@ -737,7 +798,7 @@ def build_messages(
     `history` is prior [{"question", "answer"}] turns, replayed as
     user/assistant messages so follow-ups ("and what about…") keep
     context. The freshly retrieved `notes` still ground the current
-    answer, so a follow-up searches the notebook anew.
+    answer, so a later question searches the notebook anew.
 
     `budget` is what stops this prompt overrunning the model's window.
     ``ai/context.py`` was written for exactly this and then only ever wired
@@ -778,32 +839,7 @@ def build_messages(
             lambda note: note_for_prompt(note, UNTOOLED_NOTE_CHARS, can_fetch=False),
         )
 
-    numbered = "\n".join(
-        # A note the user attached by hand is flagged, so the model treats it
-        # as the subject rather than as one more search hit, and a note that
-        # arrived because it is *linked* to a hit is flagged too, for the
-        # opposite reason: it did not match, and an answer that presents it as
-        # though it did is telling the user their search found something it
-        # did not.
-        f"{i}.{category_hint(note)}"
-        # The day the note was written, when the caller knows it matters: a
-        # note that says "tonight" means the night it was written, and a
-        # model that cannot see that date reads it as tonight (the weekly
-        # digest, reported 2026-09-23). Optional, so every other caller's
-        # prompt is exactly what it was.
-        f"{_written_hint(note)}"
-        f"{_dates_hint(note)}"
-        f"{' (my newest note)' if note.get('newest') else ''}"
-        f"{_pictures_hint(note, i, bool(PICTURE_ASK.search(question or '')))}"
-        f"{' (attached by me)' if note.get('attached') else ''}"
-        f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
-        f"{_match_info_hint(note.get('match_info'))}"
-        f"{_tags_files_hint(note)} "
-        # No tools on this path by definition, it is the plain librarian
-        # prompt: so notes get the larger allowance and an honest marker.
-        f"{note_for_prompt(note, UNTOOLED_NOTE_CHARS, can_fetch=False)}"
-        for i, note in enumerate(notes, start=1)
-    )
+    numbered = "\n".join(_note_line(i, note, notes, question) for i, note in enumerate(notes, start=1))
     attached_hint = (
         " The notes marked \"attached by me\" are the ones I specifically chose "
         "for this question: focus on those."
@@ -822,13 +858,16 @@ def build_messages(
         if dropped_notes
         else ""
     )
+    brief, cite = _brief_headers(notes)
     user_message = {
         "role": "user",
         "content": (
-            f"{_app_help(question)}My notes:"
-            f"{' ' + BRIEF_HEADER if any(note.get('briefed') for note in notes) else ''}"
+            f"{_app_help(question)}My notes:{brief}"
             f"\n{numbered}{dropped_hint}\n\n"
             f"My question: {question}{attached_hint}"
+            #: After the question, where a 1.5B model acts on it: measured
+            #: 0 of 12 answers cited from a line above the notes, 3 of 5 here.
+            f"{cite}"
         ),
     }
     if images:
@@ -1399,7 +1438,7 @@ def filing_corrections(session, categories: list[str]) -> list[dict]:
     usable when filing a new note, and "notes like this do not belong in A" is
     only usable if the model was about to choose A anyway.
     """
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
 
     wanted = {name.strip().lower() for name in categories if str(name or "").strip()}
     if not wanted:
@@ -1492,12 +1531,19 @@ def evidence_note(session, content: str, already: str = "", exclude_entry_id: in
 
     if not runner_enabled("corrections"):
         return ""
+    from tessellate.ai import verdicts
+
+    known = verdicts.known(session)
     lines: list[str] = []
     seen_moves: list[str] = []
     for item in learning.filing_evidence(
         session, content, limit=FILING_EVIDENCE_ROWS, exclude_entry_id=exclude_entry_id
     ):
-        excerpt = str(item.get("excerpt") or "")[:CORRECTION_EXCERPT_CHARS]
+        excerpt = str(item.get("excerpt") or "")
+        if item["kind"] == "neighbour" and known:
+            #: I7: a neighbour is quoted without the sentences marked wrong.
+            excerpt = " ".join(verdicts.without_wrong(excerpt, item["entry_id"], known).split())
+        excerpt = excerpt[:CORRECTION_EXCERPT_CHARS]
         #: Another note's words, fenced as data like the note itself (audit HR5).
         quoted = fence.inline("note", excerpt)
         if item["kind"] == "neighbour":
@@ -1539,6 +1585,14 @@ def filing_prompt(
     neighbour paths in the janitor never ask a model anything and have nothing
     to put them in.
     """
+    if exclude_entry_id is not None:
+        from tessellate.ai import verdicts
+
+        #: I7: a note re-filed is read without the sentences the person
+        #: marked wrong (on an evidence card or a cited line's peek).
+        known = verdicts.known(session)
+        if known:
+            content = verdicts.without_wrong(content, exclude_entry_id, known)
     parts = [f"Existing categories: {', '.join(categories) if categories else '(none yet)'}"]
     style = filing_style_note()
     if style:

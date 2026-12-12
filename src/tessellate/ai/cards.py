@@ -282,13 +282,29 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     # strictly more than a bare chip.
     "tag_note": (),
     "pin_note": (),
+    "archive_note": (),
+    "find_stale_notes": (_N("notes"),),
+    "get_person_page": (_N("mentioned_in"),),
+    # Month figures are counts and a list of bare ids; the sentence names them.
+    "count_month_figures": (),
     "link_notes": (),
     "unlink_notes": (),
     "delete_note": (),
     # --- documents --------------------------------------------------------
     "list_documents": (_D("documents"),),
+    #: Many kinds in one list, each with its own opener: no single card kind fits.
+    "list_everything": (),
+    "rename_board": (_Where("board", None, "board_id"),), "duplicate_board": (_Where("board", None, "board_id"),),
+    #: A file path and a setting name are not things the app opens as a card.
+    "export_note": (), "set_setting": (),
+    #: A quiz or a deck is said in the reply, one question at a time.
+    "start_quiz": (), "start_flashcards": (),
+    "list_boards": (_B("boards"),),
+    #: A history is a sentence and a few dated lines.
+    "object_history": (),
     "get_document": (_D(),),
     "create_document": (_D(),),
+    "edit_document": (_D(),),
     # Deleted: the id is gone and there is nothing left to open.
     "delete_document": (),
     # --- files ------------------------------------------------------------
@@ -338,9 +354,13 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "rename_tag": (),
     "delete_tag": (),
     "audit_link_reasons": (),  # a count of reasons written
+    "restore_link_reasons": (),
     "check_learned": (),  # counts and the rows' own words, which What it learned lists
     "search_chat_history": (),  # conversations, which the Library lists
     "list_skills": (),  # skills, which Settings lists
+    "list_goals": (),  # goals and lists, which the Goals tab lists
+    "edit_goals": (),  # a goal, a line or a tick, said in the card's own label
+    "edit_chats": (),  # a sort, a rename or a folder, said in the card's own label
     "save_skill": (),
     "delete_skill": (),
     "get_current_time": (),
@@ -353,6 +373,7 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     "save_user_preference": (),  # carries its own accept/decline card
     "web_search": (),  # the Sources panel draws these, see `_tool_sources`
     "read_url": (),  # ditto
+    "browser_open": (), "browser_read": (), "browser_follow": (), "browser_find": (), "browser_back": (),  # the panel shows the page
     "ask_user": (),  # ends the turn with a question card
     "run_skill": (),  # ends the turn and hands over to the runner
     "make_plan": (),  # ditto, and the plan card is the checklist

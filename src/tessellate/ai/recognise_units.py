@@ -51,6 +51,8 @@ for _args in (
     ("mass", 0.001, "grams", "g", "gram", "gr"),
     ("mass", 1.0, "kilograms", "kg", "kgs", "kilogram", "kilo", "kilos"),
     ("mass", 1000.0, "tonnes", "t", "tonne", "metric ton", "metric tons"),
+    #: "ton" alone is three weights: `utilities._convert` asks which (T2).
+    ("mass", 1000.0, "tons", "ton"),
     ("mass", 907.18474, "short tons", "short ton", "us ton", "us tons"),
     ("mass", 1016.0469088, "long tons", "long ton", "uk ton", "uk tons"),
     ("mass", 50.80234544, "hundredweight", "cwt"),
@@ -210,3 +212,36 @@ CURRENCY_NAMES = {
     "hkd": "HKD", "mxn": "MXN", "pesos": "MXN", "brl": "BRL", "reais": "BRL", "zar": "ZAR", "rand": "ZAR", "krw": "KRW",
     "won": "KRW", "pln": "PLN", "zloty": "PLN",
 }
+
+
+# --- counted things ("5 sets", "3 loaves of bread"): the `count` kind of `recognise` ---------------
+
+#: Number words a count may start with (the fact layer's reading, "a dozen of ...").
+COUNT_NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
+    "eighteen": 18, "nineteen": 19, "twenty": 20, "a dozen": 12, "half a dozen": 6,
+}
+#: A number with one of these is a duration, read as such, never counted.
+_COUNT_TIME = frozenset(
+    "second seconds secs sec minute minutes mins min hour hours hrs hr day days week weeks month months year years".split()
+)
+#: Words counted that no unit table holds.
+COUNTED_UNITS = frozenset(
+    "sets reps laps times steps pages words people notes loaves cups tbsp tsp grit items tickets users testers".split()
+)
+
+
+def counted_noun(word: str) -> bool:
+    """Whether the word after a number names things counted: a known one, or a plural of more than three letters."""
+    if word not in COUNTED_UNITS and not (word.endswith("s") and len(word) > 3 and word not in ("is", "was", "this", "has", "as", "less")):
+        return False
+    return word not in ("am", "pm", "st", "nd", "rd", "th") and word not in _COUNT_TIME
+
+
+def below_zero(kind: str, value: float) -> str:
+    """The one-line note for a negative size: a length, mass, area or volume has none (a temperature does), so the
+    number is converted as typed and said so, not refused (L-general-436)."""
+    if value >= 0 or kind not in ("length", "mass", "area", "volume"):
+        return ""
+    return f"\nNote: A {kind} is never below zero, so this converts the number as typed."

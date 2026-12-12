@@ -15,7 +15,7 @@ from tessellate.core.database import Entry, WhiteboardObject
 from sqlalchemy.orm import Session
 from tessellate.core import deps, events
 from tessellate.core.deps import get_session
-from sqlalchemy import select
+from tessellate.repo import whiteboard as wb_repo
 from tessellate.api.wb_board import BoardOut, _store_board_numbered, _store_board_settings
 from tessellate.api.wb_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.events import object_state as _object_state
@@ -56,7 +56,7 @@ def _proposal_notes(db: Session, note_ids: list[int]) -> list[Entry]:
     """
     found = {
         entry.id: entry
-        for entry in db.scalars(select(Entry).where(Entry.id.in_(note_ids))).all()
+        for entry in wb_repo.entries(db, note_ids)
         if not entry.is_deleted and not entry.is_private and not entry.is_board
     }
     return [found[note_id] for note_id in note_ids if note_id in found]
@@ -249,6 +249,83 @@ def _record_map_creation(
         )
 
 
+_Box = tuple[float, float, float, float, str]
+
+
+def _draft_objects(db: Session, board_id: int) -> tuple[list[_Box], list[_Box]]:
+    """The frames and the text boxes of a board as `(x, y, width, height, text)`."""
+    import json
+
+    frames: list[_Box] = []
+    items: list[_Box] = []
+    for obj in wb_repo.board_objects(db, board_id):
+        if obj.kind not in ("frame", "text"):
+            continue
+        try:
+            data = json.loads(obj.data or "{}")
+        except ValueError:
+            continue
+        text = str(data.get("content") or "").strip() if isinstance(data, dict) else ""
+        if text:
+            (frames if obj.kind == "frame" else items).append((obj.x, obj.y, obj.width, obj.height, text))
+    return frames, items
+
+
+def _draft_cards(db: Session, board_id: int) -> list[_Box]:
+    """A board's note cards as `[[link]]` boxes; a private or deleted note is
+    left out, as everywhere the model could read it."""
+    from tessellate.entry import manager_text
+
+    cards: list[_Box] = []
+    for node, entry in wb_repo.board_cards(db, board_id):
+        if entry is None or entry.is_deleted or entry.is_private:
+            continue
+        text = manager_text.readable_content(entry)
+        title = (manager_text.extract_title(text) or text.strip().split("\n")[0]).strip()
+        if title:
+            cards.append((node.x, node.y, node.width or 250.0, node.height or 150.0, f"[[{title[:100]}]]"))
+    return cards
+
+
+def _draft_blocks(frames: list[_Box], items: list[_Box]) -> list[str]:
+    """Markdown blocks: a heading per frame in reading order, under it what
+    lies inside (the smallest frame holding an item's centre), then the rest."""
+    frames = sorted(frames, key=lambda f: (round(f[1] / 40), f[0]))
+    held: dict[int, list[tuple[float, float, str]]] = {i: [] for i in range(len(frames))}
+    loose: list[tuple[float, float, str]] = []
+    for x, y, w, h, text in items:
+        cx, cy = x + w / 2, y + h / 2
+        inside = [i for i, f in enumerate(frames) if f[0] <= cx <= f[0] + f[2] and f[1] <= cy <= f[1] + f[3]]
+        target = min(inside, key=lambda i: frames[i][2] * frames[i][3]) if inside else None
+        (held[target] if target is not None else loose).append((y, x, text))
+    blocks: list[str] = []
+    for i, frame in enumerate(frames):
+        blocks.append(f"## {' '.join(frame[4].split())}")
+        blocks.extend(text for _, _, text in sorted(held[i]))
+    if loose and frames:
+        blocks.append("## Outside the frames")
+    blocks.extend(text for _, _, text in sorted(loose))
+    return blocks
+
+
+@router.post("/boards/{board_id}/draft")
+def draft_board_document(board_id: int, db: Session = Depends(get_session)) -> dict:
+    """A board's frames as a document draft, saving nothing (L-documents-4): a
+    heading per frame, a paragraph per sticky, text box or note card in it, then
+    whatever is outside every frame. The client makes the document, so one undo
+    removes it."""
+    from tessellate.api.wb_board import _board_entry
+    from tessellate.entry import manager_text
+
+    entry = _board_entry(db, board_id)
+    frames, items = _draft_objects(db, board_id)
+    items += _draft_cards(db, board_id)
+    if not frames and not items:
+        raise HTTPException(status_code=422, detail="There is nothing on this board to draft from yet.")
+    title = (manager_text.extract_title(manager_text.readable_content(entry)) or "Board").strip()
+    return {"title": title, "body": "\n\n".join(_draft_blocks(frames, items)), "frames": len(frames), "items": len(items)}
+
+
 @router.post("/boards/generate", response_model=BoardOut, status_code=201)
 def generate_map(body: MapGenerate, db: Session = Depends(get_session)) -> BoardOut:
     """Create the map the user accepted.
@@ -287,8 +364,7 @@ def generate_map(body: MapGenerate, db: Session = Depends(get_session)) -> Board
     name = body.name.strip()[:100] or "Generated map"
     entry = Entry(content=f"# {name}", is_board=True)
     _store_board_settings(entry, "map", DEFAULT_MAP_LAYOUT)
-    db.add(entry)
-    db.flush()
+    wb_repo.add_row(db, entry)
     created = _place_map_nodes(db, entry.id, parsed, reference_for)
     _record_map_creation(
         db,
@@ -347,8 +423,7 @@ def import_board(body: MapImport, db: Session = Depends(get_session)) -> BoardOu
         numbered = any(node.get("numbered") for node in _flatten_parsed(parsed))
     if numbered:
         _store_board_numbered(entry, True)
-    db.add(entry)
-    db.flush()  # the nodes need the board's id before they can point at it
+    wb_repo.add_row(db, entry)  # flushed: the nodes need the board's id before they can point at it
 
     created = _place_map_nodes(db, entry.id, parsed)
     crossed = _restore_import_links(db, entry.id, parsed, created)

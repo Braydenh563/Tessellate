@@ -20,6 +20,8 @@
   const EXTRA_NOTICE_WHAT = {
     pdfpages: "Opening scanned PDF pages needs the PDF pages package.",
     voice: "Voice notes need the voice package.",
+    vad: "Skipping silence in recordings needs the speech detection package.",
+    "vad-model": "Skipping silence in recordings needs the speech detection model.",
     desktop: "The desktop window needs the desktop package.",
     semantic: "Search by meaning needs the meaning package.",
     documents: "Importing documents needs the documents package.",
@@ -32,6 +34,11 @@
     "spell-es": "Spelling for Spanish needs the Spanish spelling pack.",
     needle: "Local tool calls need the Needle package.",
     translate: "Translating offline needs the translate package.",
+    "translate-fr": "Translating French offline needs the French translation package.",
+    "translate-de": "Translating German offline needs the German translation package.",
+    "translate-it": "Translating Italian offline needs the Italian translation package.",
+    "translate-pt": "Translating Portuguese offline needs the Portuguese translation package.",
+    "translate-es": "Translating Spanish into English offline needs the Spanish translation package.",
     localllm: "A built-in model needs the local model package.",
     captions: "Live captions need the captions package.",
     captionmodel: "Live captions need the captions model.",
@@ -39,6 +46,7 @@
     "naturalvoice-voice": "Read aloud in a natural voice needs the voice file.",
     speakers: "Labelling who speaks needs the speaker packages.",
     speakermodels: "Telling voices apart needs the two speaker models.",
+    ruff: "Checking Python files for mistakes needs Ruff.",
     searxng: "Private web search needs SearXNG, which is not installed.",
   };
   let cache = { at: 0, rows: null };
@@ -87,12 +95,20 @@
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  //: Waits for the one install lane to be free (`GET /extras` `running`).
-  async function extraNoticeWaitIdle() {
+  //: What the notice says while its package installs: the percent of a
+  //: download that knows its size, else the plain word (`GET /extras` `fraction`).
+  function extraNoticeProgressText(body) {
+    return typeof body?.fraction === "number" ? `Installing, ${Math.round(body.fraction * 100)}%` : "Installing…";
+  }
+
+  //: Waits for the one install lane to be free (`GET /extras` `running`);
+  //: `onTick(body)` sees each answer so a notice can show the progress.
+  async function extraNoticeWaitIdle(onTick = null) {
     for (let waited = 0; waited < 600; waited += 1) {
       await sleep(1500);
       const body = await apiJson("/extras", { silent: true }).catch(() => null);
       if (body && !body.running) return;
+      if (body && onTick) onTick(body);
     }
   }
 
@@ -110,7 +126,7 @@
     const asked = id === "speakers" ? apiJson("/extras/bulk", { method: "POST", body: JSON.stringify({ action: "install", bundle: "speakers" }) }) : apiJson(`/extras/${id}/install`, { method: "POST" });
     const result = await asked.catch((error) => ({ started: false, message: error.message }));
     if (!result.started) {
-      toast(result.message || "The install could not start.", "info", { action: ["Open Packages", () => openSettingsModal("extras")] });
+      toast(result.message || "The install could not start.", "info", { action: ["Open packages", () => openSettingsModal("extras")] });
       return false;
     }
     toast("Installing. Undo on the notice stops it.", "info");
@@ -131,7 +147,7 @@
     }
     const asked = id === "speakers" ? apiJson("/extras/bulk", { method: "POST", body: JSON.stringify({ action: "uninstall", bundle: "speakers" }) }) : apiJson(`/extras/${id}/uninstall`, { method: "POST" });
     const result = await asked.catch((error) => ({ started: false, message: error.message }));
-    if (!result.started) return toast(result.message || "It could not be removed.", "info", { action: ["Open Packages", () => openSettingsModal("extras")] });
+    if (!result.started) return toast(result.message || "It could not be removed.", "info", { action: ["Open packages", () => openSettingsModal("extras")] });
     await extraNoticeWaitIdle();
   }
 
@@ -167,7 +183,7 @@
       install.dataset.extraUndo = phase;
       install.title = phase === "installing" ? "Stops the download and removes what it fetched." : id === "searxng" ? "Stops SearXNG." : "Removes the package again.";
     } else {
-      install.textContent = manual ? "Open Packages" : "Install";
+      install.textContent = manual ? "Open packages" : "Install";
       install.title = manual ? row.unavailable : `Installs it from Settings, Packages.${row ? ` ${row.enables}` : ""}`;
     }
     install.addEventListener("click", async () => {
@@ -188,7 +204,7 @@
         return extraNoticeCheck(host, id, true, needed);
       }
       extraNoticeCheck(host, id, true, needed);
-      if (id !== "searxng") await extraNoticeWaitIdle();
+      if (id !== "searxng") await extraNoticeWaitIdle((body) => { const live = host.querySelector(".ai-offline-text"); if (live && pressed.get(id) === "installing") live.textContent = extraNoticeProgressText(body); });
       const after = await extraNoticeState(id, true);
       if (id === "searxng" || !after.missing) pressed.set(id, "installed");
       else pressed.delete(id);
@@ -196,13 +212,19 @@
       window.dispatchEvent(new CustomEvent("tessellate:extras-changed", { detail: { id } }));
       extraNoticeCheck(host, id, true, needed);
     });
-    host.append(text, install);
+    //: The action and the close are one group, so a row too narrow for them
+    //: beside the words moves both under it at the right, never the close alone.
+    const actions = document.createElement("span");
+    actions.className = "notice-end";
+    actions.append(install);
+    host.append(text, actions);
     const close = document.createElement("button");
     close.type = "button";
     close.className = "ghost small icon-only";
     close.dataset.dismiss = "notice";
     setLabel(close, "ph:x");
-    close.title = "Hide this until the package is installed or removed";
+    //: While it installs the x is the close and the minimise in one: the notice goes, the install stays, and Activity (status bar) shows its progress.
+    close.title = phase === "installing" ? "Hide this notice; the install carries on and Activity shows it" : "Hide this until the package is installed or removed";
     close.setAttribute("aria-label", "Hide this notice until the package is installed or removed");
     close.addEventListener("click", () => {
       //: Closing a finished install ends its Undo; it is not a "never ask".
@@ -211,7 +233,7 @@
       host.replaceChildren();
       host.classList.add("hidden");
     });
-    host.append(close);
+    actions.append(close);
   }
 
   //: Puts the notice as the first child of `parent` (one per package there) and

@@ -16,7 +16,8 @@
 //   BASE=http://127.0.0.1:8991 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules SCRATCH=/tmp/claude-0 \
 //     timeout 115 node libreadingfoot.js
-const { boot } = require('./lib.js');
+const { boot, seedLibtextIfEmpty } = require('./lib.js');
+
 
 let failures = 0;
 const check = (label, ok, detail) => {
@@ -65,6 +66,7 @@ async function openLibrary(page, subtab) {
 
 (async () => {
   const { browser, page } = await boot({ viewport: { width: 1440, height: 950 } });
+  await seedLibtextIfEmpty(page);
 
   // --- (3) the Files sub-tab's reading block ------------------------------
   await openLibrary(page, 'file');
@@ -82,13 +84,18 @@ async function openLibrary(page, subtab) {
   }, WALK);
   console.log(`files at rest: tile ${fileRest.tile}px, summary "${fileRest.summary}", ${fileRest.controls} controls`);
 
+  // The first tile is whichever file sorts first; on a notebook where it has no
+  // extracted text its fold holds the empty note, not a reading. Open the first
+  // tile that has one (marked so the measure below reads the same tile).
   await page.evaluate(() => {
-    const d = document.querySelector('.library-image-tile .library-image-reading');
-    if (d) d.open = true;
+    const d = [...document.querySelectorAll('.library-image-tile .library-image-reading')].find((e) =>
+      e.querySelector('.library-file-reading-text')
+    );
+    if (d) { d.open = true; d.closest('.library-image-tile').dataset.rf = '1'; }
   });
   await page.waitForTimeout(500);
   const fileOpen = await page.evaluate((walk) => {
-    const tile = document.querySelector('.library-image-tile');
+    const tile = document.querySelector('.library-image-tile[data-rf]') || document.querySelector('.library-image-tile');
     const reading = tile.querySelector('.library-image-reading');
     const body = reading.querySelector('.library-image-reading-body');
     return {
@@ -161,10 +168,14 @@ async function openLibrary(page, subtab) {
     if (!tile) return null;
     const chip = tile.querySelector('.library-image-text-chip');
     const fold = tile.querySelector('.library-image-reading');
+    // Same tile before and after: other cards (other sweeps' seeds) sit in
+    // other grid rows and may be taller, so the last card is not the baseline.
+    const before = Math.round(tile.getBoundingClientRect().height * 10) / 10;
     if (fold) fold.open = true;
     const fields = tile.querySelector('.library-image-fields');
     return {
       opensADialog: Boolean(chip),
+      before,
       card: Math.round(tile.getBoundingClientRect().height * 10) / 10,
       rows: eval(walk)(fields),
       provenanceOnFace: Boolean(
@@ -187,8 +198,8 @@ async function openLibrary(page, subtab) {
   );
   check(
     'images: asking for the text does not grow the card',
-    Boolean(opened) && Math.abs(opened.card - cards[cards.length - 1].card) < 1,
-    opened ? `${cards[cards.length - 1].card} -> ${opened.card}` : 'no card with a reading'
+    Boolean(opened) && Math.abs(opened.card - opened.before) < 1,
+    opened ? `${opened.before} -> ${opened.card}` : 'no card with a reading'
   );
 
   // The capability the chip must not have taken with the fold: correcting a

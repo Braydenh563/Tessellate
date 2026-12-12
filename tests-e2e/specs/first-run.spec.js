@@ -83,8 +83,14 @@ test("a new notebook starts in three steps, and the sample notebook comes and go
   // Offered once: not again on this notebook.
   await expect(await firstStepsMenu("Try a sample notebook", { present: false })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  const categories = (await api(page, "/categories")).map((c) => c.name);
-  expect(categories, "the sample's categories went with it").not.toContain("Recipes");
+  //: Remove bins the notes one commit at a time and drops the emptied
+  //: categories last, so `live` reads 0 a moment before the categories go
+  //: (CI 2026-11-30, #253). Wait for the request's end state, not a retry.
+  await expect
+    .poll(async () => (await api(page, "/categories")).map((c) => c.name), {
+      message: "the sample's categories went with it",
+    })
+    .not.toContain("Recipes");
   expect(errors).toEqual([]);
 });
 
@@ -155,7 +161,7 @@ test("a private note is encrypted, kept out of search, and readable again after 
   const word = `quokkaberry${Date.now() % 100000}`;
   const id = await captureNote(page, `My locker code is 4417, the ${word} one`);
   const row = await noteRow(page, id);
-  await menuItem(page, row, "Make private");
+  await menuItem(page, row, "Make private", "Manage");
   await confirm(page);
   await expect.poll(async () => (await api(page, `/entries/${id}`)).is_private).toBe(true);
 

@@ -7,10 +7,13 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
+
+from tests._app_js import documents_text
 
 ROOT = Path(__file__).resolve().parents[1]
-PROSE = (ROOT / "frontend/js/documents-prose.js").read_text(encoding="utf-8")
-DOCUMENTS = (ROOT / "frontend/js/documents.js").read_text(encoding="utf-8")
+PROSE = unwrapped((ROOT / "frontend/js/documents-prose.js").read_text(encoding="utf-8"))
+DOCUMENTS = documents_text()
 
 
 def _fn(text: str, name: str) -> str:
@@ -57,7 +60,7 @@ def test_escape_returns_focus_to_the_editor():
 def test_the_paste_modes_are_one_submenu():
     """Owner, 2026-11-10: "I feel like paste should be a submenu". One "Paste as" row with `items`
     (the menu helper's flyout), its rows without the repeated "Paste as a"."""
-    src = (ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8")
+    src = unwrapped((ROOT / "frontend" / "js" / "documents-prose.js").read_text(encoding="utf-8"))
     body = src[src.index("function docEditorMenuItems(") :][:2000]
     assert 'label: "Paste as"' in body and "items: DOC_PASTE_SPECIAL.map(" in body
     assert 'group: "Paste special"' not in body

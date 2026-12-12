@@ -23,17 +23,24 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import logging
+import math
 import re
 
+from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported; decision 43: a dated table, never fetched)
+    current_rates,
+)
+from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
 
 from tessellate.ai import arithmetic, recognise, recognise_units
 from tessellate.ai import recognise_questions
 from tessellate.core import cjk
 from tessellate.ai import when as when_words
+from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
 
 # --- units -----------------------------------------------------------------------
 
@@ -52,19 +59,12 @@ def _compile_convert() -> tuple:
     re.compile(rf"^{_LEAD}{_NUM}\s*({_UNIT_NAMES})\s+(?:to|into|in|as)\s+({_UNIT_NAMES})$", re.I),
     re.compile(rf"^how many\s+({_UNIT_NAMES})\s+(?:is|are|in|make|makes|equals?)\s+(?:a|an|{_NUM})\s*({_UNIT_NAMES})$", re.I),
     re.compile(rf"^how (?:much|far|long|heavy|big|hot|cold) is\s+{_NUM}\s*({_UNIT_NAMES})\s+in\s+({_UNIT_NAMES})$", re.I),
+    #: A compound amount, "3 hours 20 minutes to minutes", "5 feet and 10 inches in cm" (L-chat-388).
+    re.compile(rf"^{_LEAD}{_NUM}\s*({_UNIT_NAMES})(?:,|\s+and)?\s+{_NUM}\s*({_UNIT_NAMES})\s+(?:to|into|in|as)\s+({_UNIT_NAMES})$", re.I),
     )
 
 # --- currency (decision 43: a dated table, never fetched) ----------------------------
 
-#: Units of each currency to one US dollar: approximate mid-market rates, set
-#: by hand on `RATES_DATE` and said with every answer. A person who needs
-#: today's rate knows from the date that this is not it.
-RATES_DATE = date(2025, 6, 1)
-RATES: dict[str, float] = {
-    "USD": 1.0, "EUR": 0.88, "GBP": 0.74, "JPY": 144.0, "AUD": 1.55, "CAD": 1.37, "NZD": 1.67, "CHF": 0.82,
-    "CNY": 7.19, "INR": 85.5, "SEK": 9.6, "NOK": 10.1, "DKK": 6.56, "SGD": 1.29, "HKD": 7.85, "MXN": 19.2,
-    "BRL": 5.6, "ZAR": 17.9, "KRW": 1370.0, "PLN": 3.75,
-}
 _CURRENCY_NAMES = recognise_units.CURRENCY_NAMES
 _MONEY_NAMES = "|".join(sorted((re.escape(n) for n in _CURRENCY_NAMES), key=len, reverse=True))
 def _compile_money() -> tuple:
@@ -94,15 +94,18 @@ _TODAY = lazy_compile(
 )
 _YEAR = lazy_compile(r"^what (?:year|month) is it(?: now)?$", re.I)
 #: "15% of 240" (CHAT_PLAN section 7 row 1: it quoted a note instead of 36).
-_PERCENT = lazy_compile(r"^(?:what(?:'s| is)\s+|whats\s+|how much is\s+|work out\s+|calculate\s+)?(-?\d+(?:\.\d+)?)\s*(?:%|percent|per cent)\s+of\s+(-?\d[\d,]*(?:\.\d+)?)$", re.I)
+_PERCENT = lazy_compile(r"^(?:what(?:'s| is)\s+|whats\s+|how much is\s+|work out\s+|calculate\s+)?(?:an?\s+)?(-?\d+(?:\.\d+)?)\s*(?:%|percent|per cent)\s+(of|off|tip on|tip for|tip of)\s+(-?\d[\d,]*(?:\.\d+)?)$", re.I)
+#: "half of 90", "a third of 240", "three quarters of 60": a share said in words.
+_SHARE = lazy_compile(r"^(?:what(?:'s| is)\s+|whats\s+|how much is\s+)?(half|a third|a quarter|two thirds|three quarters) of (-?\d[\d,]*(?:\.\d+)?)$", re.I)
+_SHARES = {"half": (1, 2), "a third": (1, 3), "a quarter": (1, 4), "two thirds": (2, 3), "three quarters": (3, 4)}
 #: "how many days between 1 March and 2 April" (INBOX 1550): two days the
 #: device can count between, so never the web or the notes.
 _BETWEEN = lazy_compile(r"^(?:how many\s+)?(days|weeks)\s+(?:are there\s+)?(?:between|from)\s+(\S.*?)\s+(?:and|to|until|till)\s+(\S.*)$", re.I)
 _WEEKDAY_OF = lazy_compile(r"^what day(?: of the week)? (?:is|was|will be|falls on) (\S.*)$", re.I)
-_DIE = lazy_compile(r"^(?:roll|throw)\s+(?:a\s+|one\s+|the\s+)?(?:die|dice|d6)$|^roll\s+(\d{1,2})?d(\d{1,3})$", re.I)
+_DIE = lazy_compile(r"^(?:roll|throw)\s+(?:a\s+|one\s+|the\s+)?(?:die|dice|d6)$|^roll\s+(?:an?\s+)?(\d{1,2})?d(\d{1,3})$", re.I)
 _COIN = lazy_compile(r"^(?:flip|toss)\s+a\s+coin$|^heads or tails$", re.I)
-_PICK = lazy_compile(r"^(?:pick|choose|give me)\s+a\s+(?:random\s+)?number\s+(?:between|from)\s+(-?\d{1,6})\s+(?:and|to)\s+(-?\d{1,6})$", re.I)
-_WEATHER = lazy_compile(r"\b(?:weather|forecast|temperature outside|going to rain|will it rain)\b", re.I)
+_PICK = lazy_compile(r"^(?:(?:pick|choose|give me)\s+a\s+(?:random\s+)?|(?:a\s+)?random\s+)number\s+(?:between|from)\s+(-?\d{1,6})\s+(?:and|to)\s+(-?\d{1,6})$", re.I)
+_WEATHER = lazy_compile(r"\b(?:weather|forecast|temperature outside|going to (?:rain|snow)|will it (?:rain|snow)|need an umbrella|(?:hot|cold|warm) is it outside)\b", re.I)
 _TRANSLATE = lazy_compile(r"^(?:translate|say) \S.* (?:in|into|to) (?:french|spanish|german|italian|portuguese|dutch|japanese|chinese|korean|arabic|russian|hindi|greek|swedish|polish|turkish)$", re.I)
 #: **Generative asks** (audit 1028 E24): a model writes these, the composer
 #: only quotes. One list of verbs and one of things made; a note, a reminder or
@@ -146,20 +149,11 @@ def _clean(question: str) -> str:
     text = re.sub(r"^(?:hey|hi|ok|okay|so|please|can you|could you|tell me|do you know|let me know)[, ]+", "", text, flags=re.I)
     text = re.sub(r"^i(?:'d| would| wanna| want| need)?(?: like)?(?: to)? know[, ]+", "", text, flags=re.I)
     text = re.sub(r"^(?:can you |could you |please )?(?:tell me |work out |calculate )", "", text, flags=re.I)
+    #: "What does 1.5 kg convert to in pounds", "what is 1.5 kg converted to pounds": a conversion (L-chat-388).
+    text = re.sub(r"^what (?:does|do|is|are|would) (.{1,80}?) (?:convert(?:ed)?|come|work out|equal|make) (?:to )?(?:in(?:to)? )?(?=[^ ]+$|[^ ]+ [^ ]+$)", r"convert \1 to ", text, flags=re.I)
+    #: "How many minutes is 2 hours and 15 minutes", the other way round; single spaces, digits apart from letters (CodeQL).
+    text = re.sub(r"^how many (\w+) (?:is|are|in|make|makes|equals?) (-?\d[\d.]* ?[^\W\d_]+(?:,| and)? -?\d[\d.]* ?[^\W\d_]+)$", r"convert \2 to \1", text, flags=re.I)
     return re.sub(r"(?:,| |, )(?:please|thanks)$", "", text, flags=re.I).strip()
-
-
-def _number(raw: str) -> float:
-    return float(raw.replace(",", "."))
-
-
-def _said(value: float) -> str:
-    """A value to say: whole numbers whole, else to two places, never "-0"."""
-    if abs(value) >= 1000:
-        return f"{value:,.0f}" if abs(value - round(value)) < 0.05 else f"{value:,.1f}"
-    if abs(value - round(value)) < 0.005:
-        return str(int(round(value))) if round(value) else "0"
-    return f"{value:.2f}".rstrip("0").rstrip(".") if abs(value) >= 0.01 else f"{value:.4g}"
 
 
 def _day_words(day: date) -> str:
@@ -168,23 +162,6 @@ def _day_words(day: date) -> str:
 
 def _plural(n: int, word: str) -> str:
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
-
-
-_SINGULAR = {"inches": "inch", "feet": "foot", "stone": "stone"}
-
-
-def _one(value: float, name: str) -> str:
-    """A unit's name agreeing with its number: "1 litre", "2 litres"."""
-    if _said(value) not in ("1", "-1") or name.startswith("°") or name == "K":
-        return name
-    head, _, rest = name.partition(" ")
-    if name in _SINGULAR:
-        return _SINGULAR[name]
-    if head.endswith("s") and head not in ("US", "UK"):
-        return " ".join(filter(None, (head[:-1], rest)))
-    if head in ("US", "UK") and rest.endswith("s"):
-        return f"{head} {rest[:-1]}"
-    return name
 
 
 def _temperature(value: float, src: str, dst: str) -> float:
@@ -197,20 +174,32 @@ def _convert(text: str) -> list[tuple] | None:
         match = pattern.match(text)
         if not match:
             continue
+        if index == 3:
+            return _compound(match)
         if index == 1:
             dst, raw, src = match.group(1), match.group(2) or "1", match.group(3)
         else:
             raw, src, dst = match.group(1), match.group(2), match.group(3)
         a, b = _UNITS[src.lower()] if src.lower() in _UNITS else _UNITS[src], _UNITS[dst.lower()] if dst.lower() in _UNITS else _UNITS[dst]
+        if "tons" in (a[2], b[2]):
+            return [("computed", "A ton is three different weights: metric tonnes (1,000 kg), US short tons (907 kg) or UK long tons (1,016 kg). Which one do you mean?")]
         if a[0] != b[0]:
             return [("computed", f"{a[2].capitalize()} and {b[2]} measure different things ({a[0]} and {b[0]}), so one does not convert to the other.")]
         value = _number(raw)
         result = _temperature(value, a[2], b[2]) if a[0] == "temperature" else value * a[1] / b[1]
         return [
             ("computed", f"{_said(value)} {_one(value, a[2])} is {_said(result)} {_one(result, b[2])}."),
-            ("computed", f"\nRead as {_said(value)} {_one(value, a[2])} in {b[2]}."),
+            ("computed", f"\nRead as {_said(value)} {_one(value, a[2])} in {b[2]}.{recognise_units.below_zero(a[0], value)}"),
         ]
+    if halves := _pair_of(text, _patterns("convert")):
+        said = [(_convert(half) or [("computed", "")])[0][1] for half in halves]
+        return [("computed", " ".join(said))]
     return None
+
+
+def _is_conversion(text: str) -> bool:
+    patterns = _patterns("convert")
+    return any(p.match(text) for p in patterns) or _pair_of(text, patterns) is not None
 
 
 def _currency(text: str, rates: dict[str, float], rates_date: date) -> list[tuple] | None:
@@ -240,7 +229,18 @@ def _salted(salt: str, text: str, low: int, high: int) -> int:
     return low + int.from_bytes(digest[:4], "big") % (high - low + 1)
 
 
-def _days_to_or_from(asked: tuple, today: date) -> list[tuple] | None:
+def _weeks_and_days(days: int) -> str:
+    """17 days as "2 weeks and 3 days": "how many weeks until" is answered in weeks (L-chat-22)."""
+    whole, left = divmod(days, 7)
+    if not whole:
+        return _plural(left, "day")
+    return _plural(whole, "week") + (f" and {_plural(left, 'day')}" if left else "")
+
+
+_IN_WEEKS = lazy_compile(r"^(?:how many|(?:the )?(?:number of |count of )?)\s*weeks\b", re.I)
+
+
+def _days_to_or_from(asked: tuple, today: date, weeks: bool = False) -> list[tuple] | None:
     """"How many days until X" (future) or "since X" (past), or None when X is no day."""
     found = when_words.span(asked[1], today, asked[0] if asked[0] == "future" else "past")
     if found is None:
@@ -252,7 +252,7 @@ def _days_to_or_from(asked: tuple, today: date) -> list[tuple] | None:
     if days < 0:
         return [("computed", f"{_day_words(found[0])} was {_plural(-days, 'day')} ago."), ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}.")]
     return [
-        ("computed", f"{_day_words(found[0])} is {_plural(days, 'day')} away." if days else "That is today."),
+        ("computed", f"{_day_words(found[0])} is {_weeks_and_days(days) if weeks else _plural(days, 'day')} away." if days else "That is today."),
         ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}."),
     ]
 
@@ -278,18 +278,41 @@ def _weekday_of(match: re.Match, today: date) -> list[tuple] | None:
             ("computed", f"\nRead as {match.group(1)}{which}.")]
 
 
+def _span_words(start: date, end: date) -> str:
+    """"36 years, 8 months and 11 days" from `start` up to `end` (start first)."""
+    months = (end.year - start.year) * 12 + end.month - start.month - (end.day < start.day)
+    back = date(start.year + (start.month - 1 + months) // 12, (start.month - 1 + months) % 12 + 1, 1)
+    days = (end - back.replace(day=min(start.day, 28))).days - (start.day - min(start.day, 28))
+    parts = [(months // 12, "year"), (months % 12, "month"), (days, "day")]
+    said = [_plural(n, w) for n, w in parts if n]
+    return " and ".join([", ".join(said[:-1]), said[-1]] if len(said) > 1 else said) or "0 days"
+
+
+def _age_of(phrase: str, today: date) -> list[tuple] | None:
+    """T4: "how old is 3 March 1990" as years, months and days, from the date to today."""
+    found = when_words.span(phrase, today, "past")
+    if found is None or found[2] != "day":
+        return None
+    day = found[0]
+    first, last = sorted((day, today))
+    ago = "ago" if day <= today else "from today"
+    return [("computed", f"{_day_words(day)} is {_span_words(first, last)} {ago}." if day != today else "That is today."),
+            ("computed", f"\nRead as the time from {phrase} to today.")]
+
+
 def _dates(text: str, now: datetime) -> list[tuple] | None:
     today = now.date()
     asked = recognise_questions.days_question(text)
     if asked:
-        return _days_to_or_from(asked, today)
+        return _days_to_or_from(asked, today, bool(_IN_WEEKS.match(text)))
     offset = recognise_questions.offset_question(text)
     if offset:
         return _offset_day(offset, today)
     match = _WEEKDAY_OF.match(text)
     if match:
         return _weekday_of(match, today)
-    return None
+    phrase = recognise_questions.age_question(text)
+    return _age_of(phrase, today) if phrase else None
 
 
 def _between(text: str, today: date) -> tuple[str, tuple[date, date]] | None:
@@ -335,14 +358,42 @@ def until_subject(question: str) -> tuple[str, str] | None:
 #: divided by 4", "2 to the power of 8", read as its symbols, which the
 #: answer's "Read as" line then shows.
 _SAID_OPS = (
+    #: "15% of (650 + 140 + 45 + 30)": a share of a bracketed sum (L-chat-388).
+    (r"(\d(?:\.\d+)?)\s*(?:%|percent|per cent) of\s*(?=\()", r"\1 / 100 * "),
     (r"\bmultiplied by\b|\btimes\b", "*"), (r"\bdivided by\b|\bover\b", "/"), (r"\bplus\b|\badded to\b", "+"),
     (r"\bminus\b|\btake away\b", "-"), (r"\bto the power of\b|\bto the\b", "^"), (r"\bsquared\b", "^ 2"), (r"\bcubed\b", "^ 3"),
+    (r"\bmod(?:ulo)?\b", "%"),
 )
+
+#: Numbers said in words ("twelve plus thirty", "one hundred and five"), up to
+#: the thousands: read as digits before the sum is (L-chat-22).
+_UNITS_WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+                "sixteen seventeen eighteen nineteen").split()
+_TENS_WORDS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+_WORD_VALUE = {**{w: i for i, w in enumerate(_UNITS_WORDS)}, **{w: 20 + 10 * i for i, w in enumerate(_TENS_WORDS)}}
+_WORD = "(?:" + "|".join(sorted(_WORD_VALUE, key=len, reverse=True)) + ")"
+_WORD_NUMBER = lazy_compile(rf"\b{_WORD}(?:[ -](?:{_WORD}|hundred|thousand|and(?= {_WORD}\b)))*\b", re.I)
+
+
+def _word_number(said: str) -> str:
+    """"one hundred and five" as "105"; words that are no number stay as they were."""
+    total = part = 0
+    for word in re.split(r"[ -]", said.lower()):
+        if word == "and":
+            continue
+        if word == "hundred":
+            part = (part or 1) * 100
+        elif word == "thousand":
+            total, part = total + (part or 1) * 1000, 0
+        else:
+            part += _WORD_VALUE[word]
+    return str(total + part)
 
 
 def _in_symbols(text: str) -> str:
     text = re.sub(r"^(?:how much is|what(?:'?s| is| does)|calculate|compute|work out)\s+", "", text, flags=re.I)
     text = re.sub(r" (?:equal|make|come to)$", "", " ".join(text.split()), flags=re.I)
+    text = _WORD_NUMBER.sub(lambda m: _word_number(m.group(0)), text)
     for words, symbol in _SAID_OPS:
         text = re.sub(words, symbol, text, flags=re.I)
     return text
@@ -365,6 +416,12 @@ _LIST_OF = lazy_compile(
 )
 _LIST_WORDS = {"average": "mean", "biggest": "largest", "max": "largest", "maximum": "largest", "smallest": "smallest", "min": "smallest", "minimum": "smallest", "total": "sum"}
 _ROOT = lazy_compile(r"^(?:what(?:'?s| is) )?(?:the )?(square|cube) root of (-?\d+(?:\.\d+)?)$", re.I)
+#: "sqrt 144", "√2", "cbrt 27": the calculator's own spelling of a root (Utilities row 1, the 40-phrase set).
+_ROOT_SIGN = lazy_compile(r"^(sqrt|√|cbrt|∛)\s*\(?\s*(-?\d+(?:\.\d+)?)\s*\)?$", re.I)
+#: "what is 7!", "factorial of 5": `_clean` drops a closing "!", so this reads the question (L-chat-22).
+_FACTORIAL = lazy_compile(r"^(?:what(?:'?s| is) )?(?:(\d{1,3})!|(?:the )?factorial of (\d{1,3}))$", re.I)
+#: 17! is the last below `arithmetic.MAX_MAGNITUDE`.
+_FACTORIAL_MAX = 17
 _MONTH_DAYS = lazy_compile(r"^how many days (?:are )?(?:there )?in (?P<month>[a-z]+)(?: (?P<year>\d{4}))?$", re.I)
 _BORN = lazy_compile(r"^how old (?:is (?:someone|somebody|a person)|would i be|am i|are you)(?: if (?:i was|you were))? born in (?P<year>\d{4})$", re.I)
 _CLOCK_SWAP = lazy_compile(
@@ -412,8 +469,12 @@ def _heard(question: str) -> str:
     #: each of its words for a slip cost 0.5 s a pass (the route makes seven).
     if len(question.split()) > _UTILITY_MAX_WORDS:
         return question
-    from tessellate.ai import question_noise
+    from tessellate.ai import composer_numbers, question_noise
 
+    #: "in twenty-one days" is read as 21 (a number spelt in words, phrasing_1111).
+    counted = composer_numbers.normalise(question)
+    if counted != question and _kind_of(counted) is not None:
+        return counted
     fixed = question_noise.repair(question)
     if fixed != question and _kind_of(fixed) is not None:
         return fixed
@@ -473,23 +534,36 @@ def _calculation_kind(question: str, text: str) -> str | None:
         return "sum"
     if _list_of(text):
         return "list"
-    if _ROOT.match(text):
-        return "root"
+    found = _function_kind(question, text)
+    if found:
+        return found
     if _MONTH_DAYS.match(text) and _MONTH_DAYS.match(text).group("month").lower()[:3] in {m[:3].lower() for m in _MONTH_NAMES}:
         return "month_days"
     if _BORN.match(text):
         return "age"
     if _clock_swap(text):
         return "clock_swap"
-    if _PERCENT.match(text):
+    if _is_percent(text):
         return "percent"
     if _is_clock(text):
         return "clock"
-    if any(p.match(text) for p in _patterns("convert")):
+    if _is_conversion(text):
         return "units"
     if any(p.match(text) for p in _patterns("money")):
         return "currency"
     return None
+
+
+def _is_percent(text: str) -> bool:
+    """Whether the words are a share: "15% of 240", "25% off 80", "an 18% tip on 64" or "half of 90"."""
+    return bool(_PERCENT.match(text) or _SHARE.match(text))
+
+
+def _function_kind(question: str, text: str) -> str | None:
+    """A root or a factorial: a function of one number."""
+    if _ROOT.match(text) or _ROOT_SIGN.match(text):
+        return "root"
+    return "factorial" if _factorial_of(question) is not None else None
 
 
 def _date_kind(text: str) -> str | None:
@@ -501,6 +575,9 @@ def _date_kind(text: str) -> str | None:
     if _between(text, now_day()):
         return "dates"
     if recognise_questions.offset_question(text) or (_WEEKDAY_OF.match(text) and when_words.span(_WEEKDAY_OF.match(text).group(1), now_day(), "future")):
+        return "dates"
+    aged = recognise_questions.age_question(text)
+    if aged and when_words.span(aged, now_day(), "past"):
         return "dates"
     return None
 
@@ -612,6 +689,7 @@ def _zone_cities() -> dict[str, str]:
     try:
         zones = available_timezones()
     except Exception:  # noqa: BLE001  # no zone database: only the table's places are read
+        logging.getLogger(__name__).debug("_zone_cities: no zone database: only the table's places are read", exc_info=True)
         return {}
     return {z.rsplit("/", 1)[-1].replace("_", " ").lower(): z for z in sorted(zones) if "/" in z}
 
@@ -728,19 +806,18 @@ def _clock(text: str, now: datetime) -> list[tuple]:
     text, twelve = _twelve(text)
     match = _CLOCK_IN.match(text)
     if match:
-        from datetime import timezone
         from zoneinfo import ZoneInfo
 
         place = match.group("place").strip()
         several = SEVERAL_ZONES.get(" ".join(place.replace(".", "").lower().split()))
         if several:
-            base = now if now.tzinfo else datetime.now(timezone.utc)
+            base = now.astimezone(timezone.utc)
             times = ", ".join(f"{_hm(base.astimezone(ZoneInfo(z)), twelve)} in {city}" for city, z in several)
             return [("computed", f"{_place_said(place)} has several time zones. It is {times}."),
                     ("computed", "\nRead from this computer's clock; name a state or city for one of them.")]
         place = place_name_for(place) or place
         zone = zone_for(place)
-        there = (now if now.tzinfo else datetime.now(timezone.utc)).astimezone(ZoneInfo(zone))
+        there = now.astimezone(ZoneInfo(zone))
         return [("computed", f"It's {_hm(there, twelve)}{_other_day(there, now)} in {_where(place, zone)} ({_zone_said(there)})."),
                 ("computed", f"\nRead as {zone}, from this computer's clock.")]
     if _CLOCK.match(text):
@@ -778,6 +855,7 @@ def web_on() -> bool:
     try:
         return bool(config and config.get_preference("web_search_enabled", False))
     except Exception:  # noqa: BLE001  # no readable setting yet: off
+        logging.getLogger(__name__).debug("web_on: no readable setting yet: off", exc_info=True)
         return False
 
 
@@ -793,7 +871,7 @@ def _web_capability(text: str) -> bool:
 #: Decision 54: a computed sentence always says how the question was read.
 #: A sum says its expression as the sentence's subject ("12 * 7 is 84."),
 #: which is its reading; everything else carries a "Read as" line.
-_CLOCK_READ = ("computed", "\nRead as the date and time on this computer's clock.")
+_CLOCK_READ = ("computed", "\nRead as this computer's clock.")
 
 
 class _Ask(NamedTuple):
@@ -810,19 +888,31 @@ class _Ask(NamedTuple):
 def _answer_sum(ask: _Ask) -> list[tuple]:
     expr = _sum_of(ask.question, ask.text)
     value = arithmetic.spoken(arithmetic.evaluate(expr))
-    read = " ".join(expr.replace("*", " × ").replace("/", " ÷ ").replace("^", " to the power of ").split())
+    read = " ".join(expr.replace("*", " × ").replace("/", " ÷ ").replace("^", " to the power of ").replace("%", " mod ").split())
     said = [("computed", f"{expr.strip()} is {value}.")]
     #: A sum typed in symbols is its own reading; one said in words is shown as read.
     return said if arithmetic.sum_in(ask.question) or arithmetic.sum_in(ask.text) else [*said, ("computed", f"\nRead as {read}.")]
 
 
 def _answer_root(ask: _Ask) -> list[tuple] | None:
-    which, raw = _ROOT.match(ask.text).groups()
+    sign = _ROOT_SIGN.match(ask.text)
+    which, raw = (("square" if sign.group(1).lower() in {"sqrt", "√"} else "cube"), sign.group(2)) if sign else _ROOT.match(ask.text).groups()
     number = float(raw)
     if which.lower() == "square" and number < 0:
         return None
     value = abs(number) ** (1 / 2 if which.lower() == "square" else 1 / 3) * (-1 if number < 0 else 1)
     return [("computed", f"The {which.lower()} root of {raw} is {_said(value)}."), ("computed", f"\nRead as the {which.lower()} root of {raw}.")]
+
+
+def _factorial_of(question: str) -> int | None:
+    found = _FACTORIAL.match(" ".join(str(question or "").replace("?", " ").split()).strip(" ."))
+    n = int(found.group(1) or found.group(2)) if found else None
+    return n if n is not None and n <= _FACTORIAL_MAX else None
+
+
+def _answer_factorial(ask: _Ask) -> list[tuple]:
+    n = _factorial_of(ask.question)
+    return [("computed", f"{n}! is {arithmetic.spoken(math.factorial(n))}."), ("computed", f"\nRead as {n} factorial.")]
 
 
 def _answer_age(ask: _Ask) -> list[tuple] | None:
@@ -835,8 +925,24 @@ def _answer_age(ask: _Ask) -> list[tuple] | None:
 
 
 def _answer_percent(ask: _Ask) -> list[tuple]:
-    share, whole = _PERCENT.match(ask.text).groups()
-    worked = arithmetic.evaluate(f"{share} / 100 * {whole.replace(',', '')}")
+    said = _SHARE.match(ask.text)
+    if said:
+        name, whole = said.group(1).lower(), said.group(2)
+        top, bottom = _SHARES[name]
+        worked = arithmetic.evaluate(f"{whole.replace(',', '')} * {top} / {bottom}")
+        return [("computed", f"{name[0].upper()}{name[1:]} of {whole} is {arithmetic.spoken(worked)}."),
+                ("computed", f"\nRead as {whole} times {top}, divided by {bottom}.")]
+    share, how, whole = _PERCENT.match(ask.text).groups()
+    plain = whole.replace(",", "")
+    worked = arithmetic.evaluate(f"{share} / 100 * {plain}")
+    if how.lower() == "off":
+        left = arithmetic.evaluate(f"{plain} - {share} / 100 * {plain}")
+        return [("computed", f"{share}% off {whole} is {arithmetic.spoken(left)}, a saving of {arithmetic.spoken(worked)}."),
+                ("computed", f"\nRead as {whole} less {share} hundredths of it.")]
+    if how.lower().startswith("tip"):
+        total = arithmetic.evaluate(f"{plain} + {share} / 100 * {plain}")
+        return [("computed", f"A {share}% tip on {whole} is {arithmetic.spoken(worked)}, {arithmetic.spoken(total)} in all."),
+                ("computed", f"\nRead as {share} hundredths of {whole}, added to it.")]
     return [("computed", f"{share}% of {whole} is {arithmetic.spoken(worked)}."),
             ("computed", f"\nRead as {share} hundredths of {whole}.")]
 
@@ -865,13 +971,14 @@ _ANSWERERS = {
     "sum": _answer_sum,
     "list": lambda ask: _list_answer(*_list_of(ask.text)),
     "root": _answer_root,
+    "factorial": _answer_factorial,
     "month_days": lambda ask: _month_days(_MONTH_DAYS.match(ask.text), ask.now),
     "age": _answer_age,
     "clock_swap": lambda ask: _swap_answer(*_clock_swap(ask.text), ask.now),
     "percent": _answer_percent,
     "clock": lambda ask: _clock(ask.text, ask.now),
     "units": lambda ask: _convert(ask.text),
-    "currency": lambda ask: _currency(ask.text, ask.rates or RATES, ask.rates_date or RATES_DATE),
+    "currency": lambda ask: _currency(ask.text, ask.rates or current_rates()[0], ask.rates_date or current_rates()[1]),
     "dates": lambda ask: _between_answer(*b) if (b := _between(ask.text, ask.now.date())) else _dates(ask.text, ask.now),
     "chance": _answer_chance,
     "translate": lambda ask: [("phrase", "utility_translate")],
@@ -886,7 +993,7 @@ def answer(question: str, now: datetime | None = None, salt: str = "", rates: di
     kind = _kind_of(question)
     if kind is None or kind == "until_note":
         return None
-    ask = _Ask(question, _clean(question), now or datetime.now(), salt, rates, rates_date)
+    ask = _Ask(question, _clean(question), now or clock.wall(), salt, rates, rates_date)
     answerer = _ANSWERERS.get(kind)
     return answerer(ask) if answerer else [("phrase", "utility_weather")]
 

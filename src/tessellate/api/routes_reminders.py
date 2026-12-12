@@ -20,7 +20,7 @@ from urllib.parse import quote, urlencode
 
 from tessellate.ai import recognise as rec
 from tessellate.ai import recognise_reminders
-from tessellate.core import deps, ics_import, reminder_token
+from tessellate.core import activity, deps, ics_import, reminder_token
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space
@@ -112,7 +112,7 @@ def _reject_if_in_the_past(due_at: datetime) -> None:
     a "reminder" that isn't reminding of anything upcoming. A minute of
     slack covers submit latency and clock skew, not a real mistake.
     """
-    now = datetime.now(timezone.utc)
+    now = utcnow()  # the module's one clock, so a test fixes both checks at once
     compare_at = due_at if due_at.tzinfo else due_at.replace(tzinfo=timezone.utc)
     if compare_at < now - timedelta(minutes=1):
         raise HTTPException(
@@ -133,7 +133,7 @@ def _target(session: Session, reminder) -> tuple[str | None, str | None]:
         return "document", document.title or "Untitled"
     if reminder.entry_id is None:
         return None, None
-    entry = session.get(Entry, reminder.entry_id)
+    entry = reminder_repo.its_note(session, reminder)
     if entry is None or entry.is_deleted:
         return None, None
     text = strip_properties(readable_content(entry))
@@ -164,7 +164,7 @@ def _to_out(session: Session, reminder) -> dict:
     private = False
     target_kind, target_title = _target(session, reminder)
     if reminder.entry_id is not None:
-        entry = session.get(Entry, reminder.entry_id)
+        entry = reminder_repo.its_note(session, reminder)
         private = bool(entry is not None and entry.is_private)
         if entry is not None and not entry.is_deleted:
             # `readable_content`, not the raw column: a private note's
@@ -360,7 +360,7 @@ def _event_details(session: Session, reminder) -> str:
     own text and nothing of the note behind it."""
     if reminder.entry_id is None:
         return ""
-    entry = session.get(Entry, reminder.entry_id)
+    entry = reminder_repo.its_note(session, reminder)
     if entry is None or entry.is_deleted or entry.is_private:
         return ""
     return " ".join(readable_content(entry).split())[:280]
@@ -502,12 +502,13 @@ def import_ics(
     added: list[int] = []
     updated: list[int] = []
     skipped = list(reading.skipped)
-    for event in reading.events:
-        if _past_and_open(event):
-            skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already past"})
-            continue
-        verb, reminder = reminder_repo.import_event(session, event)
-        (added if verb == "added" else updated).append(reminder.id)
+    with activity.track("import", "Importing a calendar", stoppable=False):
+        for event in reading.events:
+            if _past_and_open(event):
+                skipped.append({"line": event.line, "text": event.text, "reason": f"line {event.line}: already past"})
+                continue
+            verb, reminder = reminder_repo.import_event(session, event)
+            (added if verb == "added" else updated).append(reminder.id)
     if added or updated:
         log_action(session, "created", "reminder", added[0] if added else updated[0], f"imported {len(added)}, updated {len(updated)}")
     session.commit()
@@ -523,6 +524,8 @@ def list_reminders(
     entry_id: int | None = Query(default=None, description="Only this note's reminders"),
     document_id: int | None = Query(default=None, description="Only this document's reminders"),
     include_done: bool = True,
+    only_done: bool = Query(default=False, description="Only the ticked-off ones (the Done section pages on this)"),
+    due_within_days: int | None = Query(default=None, ge=0, le=3650, description="Only reminders due within this many days (overdue ones included)"),
     session: Session = Depends(get_session),
 ) -> list[dict]:
     """A page of reminders, soonest first; the frontend groups them.
@@ -539,8 +542,10 @@ def list_reminders(
     the Reminders tab pages on it.
     """
     offset = paging.start(cursor, offset)
+    due_before = utcnow().replace(tzinfo=None) + timedelta(days=due_within_days) if due_within_days is not None else None
     rows, total = reminder_repo.page(
-        session, limit=limit, offset=offset, entry_id=entry_id, document_id=document_id, include_done=include_done
+        session, limit=limit, offset=offset, entry_id=entry_id, document_id=document_id,
+        include_done=include_done, only_done=only_done, due_before=due_before,
     )
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
@@ -786,10 +791,14 @@ def complete_reminder(
     in Auckland is Sunday evening in UTC. The answer keeps the time it was
     due, for the undo. `expected_due_at` is the occurrence the person saw: if
     the rule has moved on since (a double-click, a second tab) the answer is
-    409 and nothing rolls, so one occurrence is never skipped."""
+    409 and nothing rolls, so one occurrence is never skipped. The 409 carries
+    the reminder as it is now, so the caller can say where it went."""
     reminder = _writable(session, reminder_id)
     if expected_due_at and not _same_instant(expected_due_at, reminder.due_at):
-        raise HTTPException(status_code=409, detail="That reminder already moved on. Reload to see it.")
+        raise HTTPException(status_code=409, detail={
+            "message": "That reminder already moved on. Reload to see it.",
+            "reminder": _to_out(session, reminder),
+        })
     was = reminder.due_at.isoformat()
     reminder_repo.complete(session, reminder, tz_offset_minutes)
     session.commit()

@@ -7,6 +7,7 @@ so node runs it here. The run itself is driven in the browser by
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -17,9 +18,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-MAP_JS = (JS / "whiteboard-map.js").read_text(encoding="utf-8")
-BOARD = (JS / "whiteboard.js").read_text(encoding="utf-8")
-COMMANDS = (JS / "whiteboard-commands.js").read_text(encoding="utf-8")
+MAP_JS = frontend_text("whiteboard-map.js") + frontend_text("whiteboard-map-record.js")  # L-whiteboard-49: the Undo-recorded commands moved to whiteboard-map-record.js
+BOARD = frontend_text("whiteboard.js")
+COMMANDS = frontend_text("whiteboard-commands.js")
 
 
 def _run(expr: str, tree: dict) -> object:
@@ -180,6 +181,6 @@ def test_a_second_start_is_refused_and_a_shell_that_did_not_open_puts_the_map_ba
 
 
 def test_the_canvas_menu_greys_a_level_step_that_would_change_nothing():
-    menu = BOARD[BOARD.index("const openMapCanvasMenu") :][:2600]
+    menu = BOARD[BOARD.index("openMapCanvasMenu = (clientX") :][:2600]
     assert "moreLevel.disabled = !wbMapBuild.ring(index, hiddenByFold, 1).ids.length" in menu
     assert "lessLevel.disabled = !wbMapBuild.ring(index, hiddenByFold, -1).ids.length" in menu

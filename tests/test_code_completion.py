@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 #: documents.js, so a test that reads "the documents editor" reads all three.
 DOCUMENTS_JS = tuple(
     ROOT / "frontend" / "js" / name
-    for name in ("documents.js", "documents-code.js", "documents-prose.js", "documents-cm.js", "documents-cm-theme.js")
+    for name in ("documents.js", "documents-prose-check.js", "documents-complete.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code-format.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js", "documents-cm.js", "documents-cm-theme.js", "documents-cm-theme-rules.js")
 )
 
 
@@ -53,9 +53,13 @@ def _region() -> str:
 
 
 def _function(name: str) -> str:
+    """The function's text; a lazy piece indents it and a stand-in of the same name sits in another file, so the longest wins."""
     text = _source()
-    start = text.index(f"function {name}(")
-    return text[start : text.index("\n}\n", start)]
+    found = []
+    for m in re.finditer(rf"^( *)(?:async )?function {name}\(", text, re.M):
+        end = text.index("\n" + m.group(1) + "}\n", m.start())
+        found.append(text[m.start() : end])
+    return max(found, key=len)
 
 
 def run(calls: list) -> list:
@@ -283,7 +287,12 @@ def test_tab_accepts_the_suggestion_and_enter_stays_the_lists():
     assert 'key: "Tab"' in extras and "Prec.highest" in extras
     tab = _function("docCompleteTab")
     assert "acceptCompletion(view)" in tab and "docEmmetExpandAtCaret(view" in tab
-    assert "Enter" not in extras, "Enter belongs to the list's own keymap"
+    #: Intent moved (audit 1206 row 5): Enter is still the list's, except when the chosen row is the very word typed,
+    #: where taking it added no newline; `docCompleteEnter` closes the list then and lets the newline through.
+    assert extras.index("docCompleteEnterKeys(CM)") < extras.index("CM.autocomplete.autocompletion(config)"), "ahead of the list's own Enter"
+    assert 'key: "Enter", run: (view) => docCompleteEnter(view, CM)' in _function("docCompleteEnterKeys")
+    enter = _function("docCompleteEnter")
+    assert "closeCompletion(view)" in enter and "return false;" in enter and "acceptCompletion" not in enter
 
 
 def test_css_uses_its_own_source_in_place_of_the_packages():
@@ -296,7 +305,7 @@ def test_css_uses_its_own_source_in_place_of_the_packages():
 
 
 def test_the_ghost_and_the_preview_are_drawn_in_the_apps_ink():
-    theme = _source().split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = _source().split("function docCmChromeRules() {", 1)[1]
     ghost = theme.split('".cm-ghostText"', 1)[1].split("}", 1)[0]
     assert 'color: "var(--muted)"' in ghost
     info = theme.split('".cm-tooltip.cm-completionInfo"', 1)[1].split("}", 1)[0]
@@ -513,7 +522,7 @@ def test_swatches_are_drawn_from_the_tree_for_css_and_html():
     picker = _function("docColorAt")
     assert 'input.type = "color"' in picker and "input.showPicker()" in picker
     assert ".setAttribute(\"style\"" not in picker, "the CSP refuses a style attribute"
-    theme = _source().split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = _source().split("function docCmChromeRules() {", 1)[1]
     swatch = theme.split('".cm-color-swatch"', 1)[1].split("}", 1)[0]
     assert "var(--border)" in swatch and "var(--radius-inner)" in swatch
 
@@ -549,7 +558,7 @@ def test_hover_docs_are_our_own_words_and_on_the_hover_card():
     assert '{ PropertyName: "css", TagName: "html", AttributeName: "attr" }' in hover
     #: Python joined for its standard library signatures (OPEN 1070).
     assert '["css", "html", "py"].includes(type.ext) ? docHoverDocs(CM) : []' in _function("docCompletionExtras")
-    theme = source.split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = source.split("function docCmChromeRules() {", 1)[1]
     assert '".cm-hover-doc-values": { color: "var(--muted)"' in theme
 
 

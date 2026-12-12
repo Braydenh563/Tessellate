@@ -10,6 +10,14 @@ owns the answer for all four, one sentence per noun, and a read keeps its 404.
 from __future__ import annotations
 
 import pytest
+from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import frontend_text
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 def _note(client, text="a note about tram times") -> int:
@@ -203,9 +211,8 @@ def test_manager_restore_entry_flushes_and_never_commits(session):
 def test_the_library_bin_restores_through_the_one_route():
     """`binRoutes` named five restore routes; it names one (and readings keep
     theirs: a binned reading is a former value of a file's text, not a row)."""
-    from pathlib import Path
 
-    js = (Path(__file__).resolve().parents[1] / "frontend/js/library.js").read_text(encoding="utf-8")
+    js = frontend_text("library.js")
     body = js.split("function binRoutes(item) {")[1].split("\n}\n")[0]
     assert "restore: `/bin/${item.subtype}/${item.id}/restore`" in body
     for old in ("/documents/${item.id}/restore", "/reminders/${item.id}/restore", "/recordings/${item.id}/restore", "/entries/${item.id}/restore"):

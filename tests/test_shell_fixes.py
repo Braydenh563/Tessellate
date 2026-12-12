@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 from tests import _js_scope
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -53,7 +53,7 @@ def _node(script: str) -> str:
 
 
 def _extract(path: str, *heads: str) -> str:
-    source = (ROOT / "frontend" / "js" / path).read_text(encoding="utf-8")
+    source = frontend_text(path)
     out = []
     for head in heads:
         start = source.index(head)
@@ -110,19 +110,21 @@ console.log(JSON.stringify([
   importSummary({ imported: 1, already: 2, skipped: ["a.md: empty"] }),
   importSummary({ imported: 0, already: 3, skipped: [] }),
   importSummary({ ids: [7], skipped: ["x", "y"] }),
+  importSummary({ imported: 0, skipped: ["bad.md: empty"] }),
 ]));
 """
     )
     assert json.loads(_node(script)) == [
         "Imported 5 notes.",
-        "Imported 1 note, skipped 2 already here, 1 failed.",
+        "Imported 1 note, skipped 2 already here, 1 empty file left out.",
         "Imported 0 notes, skipped 3 already here.",
         "Imported 1 note, 2 failed.",
+        "Imported 0 notes, 1 empty file left out.",
     ]
 
 
 def test_an_import_that_made_nothing_still_says_what_happened():
-    js = (ROOT / "frontend" / "js" / "settings-data.js").read_text(encoding="utf-8")
+    js = frontend_text("settings-data.js")
     body = js[js.index("function undoImport(") :].split("\n}\n", 1)[0]
     assert body.index("toast(importSummary(result))") < body.index("offerUndo(")
 
@@ -136,3 +138,10 @@ def test_palette_is_a_combobox_with_a_live_count():
     assert 'id="palette-count" class="visually-hidden" role="status" aria-live="polite"' in html
     js = _js_scope.unwrapped((ROOT / "frontend" / "js" / "app-palette.js").read_text(encoding="utf-8"))
     assert 'aria-activedescendant' in js and "if (count.textContent !== said)" in js
+
+
+def test_onboarding_dialog_is_named_by_its_slide_heading():
+    """Onboarding dialog is named by its slide heading: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    tag = html[html.index('id="onboarding-overlay"') :].split(">", 1)[0]
+    assert 'aria-labelledby="onboarding-title"' in tag and "aria-label=" not in tag

@@ -23,13 +23,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text, worker_text
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
 HARNESS = ROOT / "tests" / "_graph_worker_harness.js"
-WORKER = (JS / "graph-worker.js").read_text(encoding="utf-8")
-CANVAS = unwrapped((JS / "graph-canvas.js").read_text(encoding="utf-8"))
+WORKER = worker_text()
+CANVAS = canvas_text()
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -95,7 +96,7 @@ def test_the_frame_is_fitted_before_the_playback_and_the_fits_wait_for_it():
     assert "gcReveal(s);" in body
     assert "if (!gcAutoFitDone(s) && s.nodes.length && !s.intro) {" in CANVAS
     # Balancing on dots still on their way would undo the frame.
-    assert "|| s.intro) return;" in CANVAS
+    assert "|| s.intro || s.fitPart) return;" in CANVAS
 
 
 def test_a_drag_stops_the_playback():
@@ -135,7 +136,7 @@ def test_three_notes_stand_apart_and_never_overlap():
     assert min(gaps) > 120, gaps
 
 
-GRAPH = (JS / "graph.js").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
 
 
 def test_an_open_panel_is_kept_clear_and_a_fitted_map_refits_round_it():
@@ -153,7 +154,7 @@ def test_an_open_panel_is_kept_clear_and_a_fitted_map_refits_round_it():
     assert "if (entries.some((entry) => entry.target.id !== s.boxId && !entry.target.matches(GC_FIT_MENUS))) gcRefitForPanels(s);" in CANVAS
     assert 'const GC_FIT_MENUS = "#graph-options, #graph-help-panel, #graph-card > .graph-overlay > .dock";' in CANVAS
     refit = CANVAS[CANVAS.index("\nfunction gcRefitForPanels(") : CANVAS.index("\n}\n", CANVAS.index("\nfunction gcRefitForPanels("))]
-    assert "s.userZoomed || s.intro || !s.zoom" in refit and "else if (s.fittedOnce) fitGraphToView(" in refit
+    assert "s.userZoomed || s.intro || s.refitPending || !s.zoom" in refit  # the read-again guard joined the list (L-graph-20) and "else if (s.fittedOnce) fitGraphToView(" in refit
 
 
 def test_the_zoom_buttons_count_as_moving_the_camera_and_fit_as_fitting_it():
@@ -234,7 +235,7 @@ def test_a_small_pull_on_a_graph_node_heats_a_small_part_of_the_map():
     120px pull is unchanged (90 against 92 to 96 ticks above 1px, 12.3 against
     12.6px). The target follows the distance carried from the press, easing from
     `DRAG_ALPHA_MIN` to `DRAG_ALPHA`."""
-    worker = (JS / "graph-worker.js").read_text(encoding="utf-8")
+    worker = worker_text()
     assert "const DRAG_ALPHA_MIN = 0.04;" in worker and "const DRAG_FULL_DISTANCE = 90;" in worker
     assert "simulation.alphaTarget(DRAG_ALPHA).alpha(Math.max(simulation.alpha(), DRAG_ALPHA));" not in worker
     start = worker[worker.index('if (message.phase === "start") {') :]

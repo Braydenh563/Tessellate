@@ -1,4 +1,4 @@
-"""Conversations: lifecycle, turns, retitling, personas.
+"""Source text: one test reads the chat scripts, because a reopened answer redraws its chart in a browser (the sweep measures it). Conversations: lifecycle, turns, retitling, personas.
 
 (The embedding status-pill tests that used to live here moved to
 test_models_api.py: same domain as the rest of /models/status's
@@ -70,7 +70,10 @@ def test_retitle_is_sentence_cased(ai_client, fake_ollama):
     assert named["title"] == "Saved jokes"
 
 
-def test_retitle_uses_the_active_persona(ai_client, fake_ollama):
+def test_retitle_stays_plain_with_an_active_persona(ai_client, fake_ollama):
+    # Intent moved: titles used to take the active persona's voice; the
+    # owner, 2026-12-07: "personas should not affect ... edits, or rewrites
+    # unless the user requests them in a specific persona" (`persona_scope`).
     ai_client.put(
         "/preferences",
         json={
@@ -82,9 +85,10 @@ def test_retitle_uses_the_active_persona(ai_client, fake_ollama):
         "/conversations", json={"question": "where is the treasure?", "answer": "Here."}
     ).json()
     fake_ollama.librarian_reply = "Treasure hunt"
-    ai_client.post(f"/conversations/{created['id']}/retitle")
+    named = ai_client.post(f"/conversations/{created['id']}/retitle").json()
     system = fake_ollama.chat_calls[-1][0]["content"]
-    assert "pirate captain" in system.lower()
+    assert "pirate captain" not in system.lower()
+    assert named["title"] == "Treasure hunt"
 
 
 def test_retitle_falls_back_without_ai(ai_client, fake_ollama):
@@ -605,3 +609,30 @@ def test_a_reply_without_them_has_neither_key(client):
     created = client.post("/conversations", json={"question": "hi", "answer": "hello"}).json()
     reply = client.get(f"/conversations/{created['id']}").json()["messages"][1]
     assert "by" not in reply and "why" not in reply
+
+
+def test_chat_turn_keeps_its_chart_for_reopening(client):
+    """L-chat-380: the bar of counts a Chat answer drew is saved with the turn, rebuilt from primitives."""
+    chart = {"title": "Notes per week", "kind": "bar", "by": "week", "total": 5, "evil": "x",
+             "rows": [{"label": "W1", "value": 2, "x": 1}, {"label": "W2", "value": 3}, {"label": "bad", "value": "z"}]}
+    created = client.post("/conversations", json={"question": "what did I write?", "answer": "Five notes.", "chart": chart}).json()
+    saved = client.get(f"/conversations/{created['id']}").json()["messages"][1]["chart"]
+    assert saved == {"title": "Notes per week", "kind": "bar", "by": "week", "total": 5,
+                     "rows": [{"label": "W1", "value": 2}, {"label": "W2", "value": 3}]}
+    strip = {"type": "panel", "panel": "timeline", "by": "week", "title": "Notes per week", "points": [1, 2], "labels": ["a", "b"], "from": "1 Dec", "to": "7 Dec", "x": 1}
+    bad = {"type": "panel", "panel": "timeline", "points": ["z"], "labels": []}
+    made = client.post("/conversations", json={"question": "this week?", "answer": "Two.", "panels": [strip, bad, {"panel": "calculator"}]}).json()
+    assert client.get(f"/conversations/{made['id']}").json()["messages"][1]["panels"] == [{k: v for k, v in strip.items() if k != "x"}]
+    plain = client.post("/conversations", json={"question": "hi", "answer": "Hello."}).json()
+    assert "chart" not in client.get(f"/conversations/{plain['id']}").json()["messages"][1]
+
+
+def test_chat_reload_and_live_path_draw_the_chart_with_one_recipe():
+    """Source text: the page draws in a browser, so the wiring is read from the script text (sweep: chart svg 806x220 live and reopened)."""
+    from tests._app_js import app_js_text
+
+    js = app_js_text()
+    assert "(t.panels ||= []).push(event)" in js and "panels: t.panels || null" in js
+    assert "drawAnswerPanels(handles.timeline.holder, message.panels)" in js
+    assert "t.chart = event.chart" in js and "chart: t.chart || null" in js
+    assert "if (message.chart) ensureModule(\"askHistory\").then(() => drawAskChart.inChat(handles.timeline.holder, message.chart))" in js

@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from tests.test_diagram_builder import NESTED, _script
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -22,7 +23,7 @@ SELECTS = (JS / "sheets-selects.js").read_text(encoding="utf-8") + (JS / "diagra
 TOUCH = (JS / "diagram-touch.js").read_text(encoding="utf-8")
 STEPS = (JS / "diagram-steps.js").read_text(encoding="utf-8")
 MERMAID_JS = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
-LIBRARY = (JS / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 
 
 def _rule(selector: str) -> str:
@@ -101,7 +102,7 @@ def test_r6_7_the_empty_library_text_names_diagrams():
 
 def test_r6_8_a_new_diagram_from_create_opens_the_walkthrough_and_offers_an_example():
     door = MERMAID_JS[MERMAID_JS.index("async function diagramDoor") : MERMAID_JS.index("diagramModel.starter =")]
-    anywhere = door[door.index("if (!box)") : door.rindex("return openDiagramBuilder({\n      source: diagramModel.starter")]
+    anywhere = door[door.index("if (!box)") : door.rindex("return openDiagramBuilder({\n      source: \"\"")]
     # Intent moved (DD-3b, 1107): the door opens on the drawn starter, not the blank walkthrough; the walkthrough still shows for
     # a blank page (Clear in the ... menu, a document with no blocks), and it still offers the example.
     assert "source: diagramModel.starter" in anywhere and 'source: "flowchart TD"' not in anywhere
@@ -125,10 +126,12 @@ def test_r6_10_the_phone_controls_are_44_px_and_a_row_names_its_connect_button()
     assert "Draw an arrow from this block to another" in BUILDER
 
 
-def test_r6_11_the_add_sheet_gives_every_glyph_the_same_slot():
-    assert "dgm-add-glyph" in TOUCH
-    rule = _rule(".dgm-add-glyph")
-    assert "inline-size: 1.5rem" in rule and "place-items: center" in rule
+def test_r6_11_the_add_menu_gives_every_glyph_the_same_slot():
+    # Intent moved (L-documents-137): the sheet's `.dgm-add-glyph` slot is the menu's `.dgm-menu-glyph` (1.25rem), the shelf menu's own.
+    """The add menu gives every glyph the same slot: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
+    assert "dgm-menu-glyph" in TOUCH
+    rule = _rule(".dgm-menu-glyph")
+    assert "inline-size: 1.25rem" in rule and "place-items: center" in rule
 
 
 def test_r6_12_the_hint_stays_in_view_and_the_library_counts_lines_as_the_status_bar_does(client):

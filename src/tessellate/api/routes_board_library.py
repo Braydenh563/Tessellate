@@ -41,10 +41,10 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.api.downloads import attachment_headers, safe_filename
+from tessellate.api.wb_model import PDF_PAGE_URL_RE
 from tessellate.api.routes_whiteboard import (
     BOARD_BG_COLOR_RE,
     BOARD_LAYOUTS,
@@ -66,17 +66,16 @@ from tessellate.api.routes_whiteboard import (
 )
 from tessellate.core.events import object_state as _object_state, sketch_state as _sketch_state
 from tessellate.core import deps, events, undo_bin
+from tessellate.repo import board_library as repo_bl
 from tessellate.core.database import (
     BoardLibrary,
     BoardLibraryItem,
-    BoardLibraryMark,
     Entry,
-    MediaUpload,
-    WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
     utcnow,
 )
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 
 router = APIRouter(tags=["board-library"])
@@ -121,10 +120,18 @@ def _fail(detail: str) -> HTTPException:
     return HTTPException(status_code=422, detail=detail)
 
 
+#: A `/media/<name>` reference, or a rendered page of an uploaded PDF
+#: (`/media/pdf-page/<name>.pdf/<n>`), which points at the PDF's own upload.
+_MEDIA_REF_RE = re.compile(r"/media/(?:pdf-page/([A-Za-z0-9][A-Za-z0-9._-]{0,115}\.pdf)/\d{1,3}|([A-Za-z0-9][A-Za-z0-9._-]{0,119}))")
+
+
+def _media_upload(match: re.Match) -> str:
+    return f"/media/{match.group(1) or match.group(2)}"
+
+
 def _media_urls(value: Any) -> list[str]:
-    """Every `/media/...` string anywhere in a payload."""
-    text = json.dumps(value)
-    return re.findall(r"/media/[A-Za-z0-9][A-Za-z0-9._-]{0,119}", text)
+    """The upload behind every `/media/...` string anywhere in a payload."""
+    return [_media_upload(m) for m in _MEDIA_REF_RE.finditer(json.dumps(value))]
 
 
 def _clean_number(value: Any, default: float = 0.0) -> float:
@@ -167,7 +174,8 @@ def _clean_object_item(raw: dict, item: dict[str, Any]) -> None:
     except ValueError as err:
         logger.info("board library: an item did not validate: %s", err)
         raise _fail("An item's data is not valid.") from None
-    if kind == "image" and not MEDIA_URL_RE.match(checked.get("url") or ""):
+    url = checked.get("url") or ""
+    if kind == "image" and not (MEDIA_URL_RE.match(url) or PDF_PAGE_URL_RE.match(url)):
         raise _fail("A picture in the library is one of this notebook's uploads.")
     item.update(
         kind="object", type=kind, data=checked,
@@ -456,11 +464,9 @@ def _item_out(row: BoardLibraryItem) -> LibraryItemOut:
 
 def _yours(db: Session) -> BoardLibrary:
     """The default library, made the first time anything asks for it."""
-    row = db.scalar(select(BoardLibrary).where(BoardLibrary.kind == "yours").order_by(BoardLibrary.id))
+    row = repo_bl.yours(db)
     if row is None:
-        row = BoardLibrary(name="Yours", kind="yours", sort=0)
-        db.add(row)
-        db.flush()
+        row = repo_bl.create_library(db, "Yours", "yours", 0)
     return row
 
 
@@ -482,21 +488,14 @@ def _name_matcher(words: list[str]):  # noqa: ANN202
 def _item_rows(db: Session, kind: str | None, library_id: int | None, favourites: bool, deleted: bool) -> list[BoardLibraryItem]:
     """The person's saved items, newest first, narrowed by the query string.
     Snippets stay out of the panel unless that kind is asked for by name."""
-    query = select(BoardLibraryItem)
-    query = query.where(BoardLibraryItem.deleted_at.is_not(None) if deleted else BoardLibraryItem.deleted_at.is_(None))
-    query = query.where(BoardLibraryItem.kind == kind if kind else BoardLibraryItem.kind != SNIPPET_KIND)
-    if library_id:
-        query = query.where(BoardLibraryItem.library_id == library_id)
-    if favourites:
-        query = query.where(BoardLibraryItem.favourite.is_(True))
-    return list(db.scalars(query.order_by(BoardLibraryItem.updated_at.desc(), BoardLibraryItem.id.desc())).all())
+    return repo_bl.items(db, kind, library_id, favourites, deleted, SNIPPET_KIND)
 
 
 def _marks_and_recent(db: Session, rows: list[BoardLibraryItem]) -> tuple[dict, list[str]]:
     """Favourite and use marks on built-ins, and the most recently used refs
     across the person's items and the built-ins together. `rows` is every
     matching item before the limit cut, so a recent item is never cut away."""
-    marked = db.scalars(select(BoardLibraryMark)).all()
+    marked = repo_bl.marks(db)
     marks = {
         m.key: {
             "favourite": bool(m.favourite),
@@ -554,7 +553,7 @@ def list_library(
     (the AI's `list_library` reads this; the panel filters on the client)."""
     yours = _yours(db)
     db.commit()
-    libraries = db.scalars(select(BoardLibrary).order_by(BoardLibrary.sort, BoardLibrary.id)).all()
+    libraries = repo_bl.libraries(db)
     rows = _item_rows(db, kind, library_id, favourites, deleted)
     words = (q or "").lower().split()
     matches = _name_matcher(words)
@@ -589,7 +588,7 @@ class LibraryItemCreate(BaseModel):
 def _library_or_404(db: Session, library_id: int | None) -> BoardLibrary:
     if library_id is None:
         return _yours(db)
-    row = db.get(BoardLibrary, library_id)
+    row = repo_bl.find_library(db, library_id)
     if row is None:
         raise HTTPException(status_code=404, detail="That library could not be found.")
     return row
@@ -600,12 +599,9 @@ def _library_or_404(db: Session, library_id: int | None) -> BoardLibrary:
 def create_library_item(body: LibraryItemCreate, db: Session = Depends(get_session)) -> dict:
     library = _library_or_404(db, body.library_id)
     payload = _clean_payload(body.kind, body.payload)
-    row = BoardLibraryItem(
-        library_id=library.id, kind=body.kind, name=body.name.strip()[:MAX_NAME],
-        tags=_clean_tags(body.tags), payload=payload, favourite=False, use_count=0, version=1,
+    row = repo_bl.create_item(
+        db, library.id, body.kind, body.name.strip()[:MAX_NAME], _clean_tags(body.tags), payload
     )
-    db.add(row)
-    db.flush()
     events.record(db, "created", "library_item", row.id, row.name[:80], payload={"after": {"name": row.name, "kind": row.kind}})
     db.commit()
     db.refresh(row)
@@ -613,7 +609,7 @@ def create_library_item(body: LibraryItemCreate, db: Session = Depends(get_sessi
 
 
 class LibraryItemUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=MAX_NAME)
+    name: bounds.name_of(MAX_NAME) | None = None
     tags: list[str] | None = None
     payload: dict | None = None
     favourite: bool | None = None
@@ -621,7 +617,7 @@ class LibraryItemUpdate(BaseModel):
 
 
 def _item_or_404(db: Session, item_id: int) -> BoardLibraryItem:
-    row = db.get(BoardLibraryItem, item_id)
+    row = repo_bl.find_item(db, item_id)
     if row is None:
         raise HTTPException(status_code=404, detail="That library item could not be found.")
     return row
@@ -672,16 +668,7 @@ def restore_library(body: LibraryRestoreBody, db: Session = Depends(get_session)
     """Undo of `DELETE /board-library/libraries/{id}`: the library, and the items it held, back (INBOX 898)."""
     config = deps.get_config()
     saved, _ = undo_bin.take(config.data_dir, "board-library", body.token)
-    data = saved["library"]
-    library = undo_bin.row_from(BoardLibrary, data, keep_id=db.get(BoardLibrary, data["id"]) is None)
-    db.add(library)
-    db.flush()
-    for item in saved["items"]:
-        existing = db.get(BoardLibraryItem, item["id"])
-        if existing is not None:
-            existing.library_id = library.id
-        elif saved["with_items"]:
-            db.add(undo_bin.row_from(BoardLibraryItem, {**item, "library_id": library.id}))
+    library = repo_bl.restore_library(db, saved)
     db.commit()
     db.refresh(library)
     undo_bin.finish(config.data_dir, body.token)
@@ -703,12 +690,10 @@ def restore_library_item(item_id: int, db: Session = Depends(get_session)) -> di
 @events.writes("library_item", "created")
 def duplicate_library_item(item_id: int, db: Session = Depends(get_session)) -> dict:
     src = _item_or_404(db, item_id)
-    row = BoardLibraryItem(
-        library_id=src.library_id, kind=src.kind, name=f"{src.name} (copy)"[:MAX_NAME], tags=list(src.tags or []),
-        payload=json.loads(json.dumps(src.payload or {})), favourite=False, use_count=0, version=1,
+    row = repo_bl.create_item(
+        db, src.library_id, src.kind, f"{src.name} (copy)"[:MAX_NAME], list(src.tags or []),
+        json.loads(json.dumps(src.payload or {})),
     )
-    db.add(row)
-    db.flush()
     events.record(db, "created", "library_item", row.id, row.name[:80], payload={"after": {"name": row.name, "kind": row.kind}})
     db.commit()
     db.refresh(row)
@@ -725,9 +710,7 @@ def mark_builtin(body: MarkBody, db: Session = Depends(get_session)) -> dict:
     """A built-in entry starred or unstarred."""
     if _builtin(body.key) is None:
         raise HTTPException(status_code=404, detail="That built-in shape could not be found.")
-    mark = db.get(BoardLibraryMark, body.key) or BoardLibraryMark(key=body.key, favourite=False, use_count=0)
-    mark.favourite = body.favourite
-    db.add(mark)
+    mark = repo_bl.set_mark_favourite(db, body.key, body.favourite)
     db.commit()
     return {"key": body.key, "favourite": mark.favourite}
 
@@ -739,8 +722,7 @@ class LibraryBody(BaseModel):
 @router.post("/board-library/libraries", status_code=201)
 def create_library(body: LibraryBody, db: Session = Depends(get_session)) -> dict:
     _yours(db)
-    row = BoardLibrary(name=body.name.strip(), kind="custom", sort=1 + (db.scalar(select(BoardLibrary.sort).order_by(BoardLibrary.sort.desc())) or 0))
-    db.add(row)
+    row = repo_bl.create_library(db, body.name.strip(), "custom", repo_bl.next_sort(db))
     db.commit()
     db.refresh(row)
     return _library_out(row)
@@ -765,20 +747,9 @@ def delete_library(library_id: int, with_items: bool = False, db: Session = Depe
     row = _library_or_404(db, library_id)
     if row.kind == "yours":
         raise HTTPException(status_code=409, detail="Yours is where everything you save goes; it stays.")
-    held = db.scalars(select(BoardLibraryItem).where(BoardLibraryItem.library_id == row.id)).all()
+    held = repo_bl.held_items(db, row.id)
     saved = {"library": undo_bin.row_dict(row), "with_items": with_items, "items": [undo_bin.row_dict(i) for i in held]}
-    moved = 0
-    if with_items:
-        for item in held:
-            db.delete(item)
-        db.flush()  # the items go before the library they point at
-    else:
-        yours = _yours(db)
-        for item in held:
-            item.library_id = yours.id
-            moved += 1
-    db.flush()
-    db.delete(row)
+    moved = repo_bl.remove_library(db, row, held, with_items, None if with_items else _yours(db))
     token = undo_bin.stash(deps.get_config().data_dir, "board-library", saved)
     db.commit()
     return {"deleted": library_id, "moved": moved, "undo_token": token}
@@ -789,13 +760,7 @@ def export_library(library_id: int | None = None, db: Session = Depends(get_sess
     """`memorymap-library-1.json`: one library and its live items."""
     library = _library_or_404(db, library_id)
     db.commit()
-    rows = db.scalars(
-        select(BoardLibraryItem).where(
-            BoardLibraryItem.library_id == library.id,
-            BoardLibraryItem.deleted_at.is_(None),
-            BoardLibraryItem.kind != SNIPPET_KIND,
-        )
-    ).all()
+    rows = repo_bl.live_items(db, library.id, SNIPPET_KIND)
     body = {
         "format": EXPORT_FORMAT,
         "version": 1,
@@ -823,7 +788,7 @@ def _import_item(raw: dict, have: set[str]) -> tuple[dict | None, str | None, in
     payload = raw.get("payload")
     if not isinstance(payload, dict) or kind not in ITEM_KINDS:
         return None, kind, 0
-    missing = [u for u in _media_urls(payload) if u not in have]
+    missing = list(dict.fromkeys(u for u in _media_urls(payload) if u not in have))
     if missing:
         payload = _drop_media(payload, set(missing))
     try:
@@ -841,12 +806,10 @@ def import_library(body: ImportBody, db: Session = Depends(get_session)) -> dict
         raise _fail("This is not a Tessellate library file.")
     if len(body.items) > 2000:
         raise _fail("A library file holds at most 2,000 items.")
-    have = {f"/media/{name}" for name in db.scalars(select(MediaUpload.filename)).all()}
+    have = {f"/media/{name}" for name in repo_bl.media_filenames(db)}
     name = str(body.library.get("name") or "Imported")[:80].strip() or "Imported"
     _yours(db)
-    library = BoardLibrary(name=name, kind="imported", sort=1 + (db.scalar(select(BoardLibrary.sort).order_by(BoardLibrary.sort.desc())) or 0))
-    db.add(library)
-    db.flush()
+    library = repo_bl.create_library(db, name, "imported", repo_bl.next_sort(db))
     made, skipped, dropped_media = 0, 0, 0
     for raw in body.items:
         clean, kind, lost = _import_item(raw, have)
@@ -854,10 +817,10 @@ def import_library(body: ImportBody, db: Session = Depends(get_session)) -> dict
         if clean is None:
             skipped += 1
             continue
-        db.add(BoardLibraryItem(
-            library_id=library.id, kind=kind, name=str(raw.get("name") or "Untitled")[:MAX_NAME],
-            tags=_clean_tags(raw.get("tags")), payload=clean, favourite=False, use_count=0, version=1,
-        ))
+        repo_bl.create_item(
+            db, library.id, kind, str(raw.get("name") or "Untitled")[:MAX_NAME], _clean_tags(raw.get("tags")), clean,
+            flush=False,
+        )
         made += 1
     events.record(db, "imported", "library_item", library.id, f"{made} into {name}"[:80],
                   payload={"after": {"library": name, "items": made, "skipped": skipped, "dropped_media": dropped_media}})
@@ -875,13 +838,38 @@ def _drop_media(payload: dict, missing: set[str]) -> dict:
         out["items"] = [i for i in out["items"] if keep(i)]
         keys = {i.get("key") for i in out["items"] if isinstance(i, dict)}
         out["links"] = [lk for lk in out.get("links") or [] if isinstance(lk, dict) and lk.get("from") in keys and lk.get("to") in keys]
-    return json.loads(re.sub(r"/media/[A-Za-z0-9][A-Za-z0-9._-]{0,119}", lambda m: "" if m.group(0) in missing else m.group(0), json.dumps(out)))
+    return json.loads(_MEDIA_REF_RE.sub(lambda m: "" if _media_upload(m) in missing else m.group(0), json.dumps(out)))
 
 
 # --- placing --------------------------------------------------------------------
 
 _PATH_TOKEN = re.compile(r"[MmLlCcQqTtSsHhVvAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 _ARGS = {"M": 2, "L": 2, "T": 2, "C": 6, "S": 4, "Q": 4, "H": 1, "V": 1, "A": 7, "Z": 0}
+
+
+def _path_num(v: float) -> str:
+    text = f"{v:.2f}".rstrip("0").rstrip(".")
+    return text if text not in ("-0", "") else "0"
+
+
+def _map_path_args(cmd: str, args: list[float], sx: float, sy: float, dx: float, dy: float) -> list[str]:
+    """One command's numbers, scaled and (when absolute) moved; arc radii scale, flags stay."""
+    num = _path_num
+    rel = cmd.islower()
+    up = cmd.upper()
+    if up == "A":
+        rx, ry, rot, large, sweep, x, y = args
+        px, py = (x * sx, y * sy) if rel else (x * sx + dx, y * sy + dy)
+        return [num(abs(rx * sx)), num(abs(ry * sy)), num(rot), str(int(large)), str(int(sweep)), num(px), num(py)]
+    if up == "H":
+        return [num(args[0] * sx if rel else args[0] * sx + dx)]
+    if up == "V":
+        return [num(args[0] * sy if rel else args[0] * sy + dy)]
+    out: list[str] = []
+    for k in range(0, len(args), 2):
+        x, y = args[k], args[k + 1]
+        out += [num(x * sx), num(y * sy)] if rel else [num(x * sx + dx), num(y * sy + dy)]
+    return out
 
 
 def transform_path(d: str, sx: float = 1.0, sy: float = 1.0, dx: float = 0.0, dy: float = 0.0) -> str:
@@ -892,10 +880,6 @@ def transform_path(d: str, sx: float = 1.0, sy: float = 1.0, dx: float = 0.0, dy
     out: list[str] = []
     i = 0
     cmd = None
-
-    def num(v: float) -> str:
-        text = f"{v:.2f}".rstrip("0").rstrip(".")
-        return text if text not in ("-0", "") else "0"
 
     while i < len(tokens):
         tok = tokens[i]
@@ -916,20 +900,7 @@ def transform_path(d: str, sx: float = 1.0, sy: float = 1.0, dx: float = 0.0, dy
             i += 1
         if len(args) < n:
             break
-        rel = cmd.islower()
-        up = cmd.upper()
-        if up == "A":
-            rx, ry, rot, large, sweep, x, y = args
-            px, py = (x * sx, y * sy) if rel else (x * sx + dx, y * sy + dy)
-            out += [num(abs(rx * sx)), num(abs(ry * sy)), num(rot), str(int(large)), str(int(sweep)), num(px), num(py)]
-        elif up == "H":
-            out.append(num(args[0] * sx if rel else args[0] * sx + dx))
-        elif up == "V":
-            out.append(num(args[0] * sy if rel else args[0] * sy + dy))
-        else:
-            for k in range(0, n, 2):
-                x, y = args[k], args[k + 1]
-                out += [num(x * sx), num(y * sy)] if rel else [num(x * sx + dx), num(y * sy + dy)]
+        out += _map_path_args(cmd, args, sx, sy, dx, dy)
         # A repeated pair after M is an implicit L.
         if cmd == "M":
             cmd = "L"
@@ -957,7 +928,7 @@ class PlaceBody(BaseModel):
 def _resolve(db: Session, body: PlaceBody) -> tuple[dict, dict]:
     """(entry, library_ref) for what is being placed."""
     if body.item_id is not None:
-        row = db.get(BoardLibraryItem, body.item_id)
+        row = repo_bl.find_item(db, body.item_id)
         if row is None or row.deleted_at is not None:
             raise HTTPException(status_code=404, detail="That library item could not be found.")
         row.use_count = (row.use_count or 0) + 1
@@ -968,10 +939,7 @@ def _resolve(db: Session, body: PlaceBody) -> tuple[dict, dict]:
         entry = _builtin(body.builtin)
         if entry is None:
             raise HTTPException(status_code=404, detail="That built-in shape could not be found.")
-        mark = db.get(BoardLibraryMark, body.builtin) or BoardLibraryMark(key=body.builtin, favourite=False, use_count=0)
-        mark.use_count = (mark.use_count or 0) + 1
-        mark.last_used_at = utcnow()
-        db.add(mark)
+        repo_bl.use_mark(db, body.builtin, utcnow())
         return entry, {"builtin": body.builtin}
     raise _fail("Say what to place: an item id or a built-in key.")
 
@@ -994,9 +962,7 @@ def _place_sketch_part(db: Session, board_id: int | None, item: dict, geo: tuple
     data["library_ref"] = ref
     row = WhiteboardSketch(board_id=board_id, data=json.dumps(data), x=0, y=0, z=int(item.get("z", 5)),
                            group_id=group_id)
-    db.add(row)
-    db.flush()
-    return row
+    return repo_bl.add_row(db, row)
 
 
 def _place_object_part(db: Session, board_id: int | None, item: dict, geo: tuple, ink: str, ref: dict,
@@ -1013,9 +979,7 @@ def _place_object_part(db: Session, board_id: int | None, item: dict, geo: tuple
         width=max(20.0, item["w"] * sx), height=max(20.0, item["h"] * sy),
         rotation=item.get("rotation"), group_id=group_id,
     )
-    db.add(row)
-    db.flush()
-    return row
+    return repo_bl.add_row(db, row)
 
 
 def _place_link_part(db: Session, board_id: int | None, link: dict, ends: tuple, geo: tuple, ink: str,
@@ -1037,9 +1001,7 @@ def _place_link_part(db: Session, board_id: int | None, link: dict, ends: tuple,
         ]
     data.update(sourceId=a[1], sourceKind=a[0], targetId=b[1], targetKind=b[0], library_ref=ref)
     row = WhiteboardSketch(board_id=board_id, data=json.dumps(data), x=0, y=0, z=1)
-    db.add(row)
-    db.flush()
-    return row
+    return repo_bl.add_row(db, row)
 
 
 def _grouped_parts(payload: dict) -> list[dict]:
@@ -1098,23 +1060,17 @@ def _map_has_no_centre(db: Session, board_id: int | None) -> bool:
     a map has no centre to want, and a map with one already has its trunk."""
     if board_id is None:
         return False
-    entry = db.get(Entry, board_id)
+    entry = repo_bl.find_entry(db, board_id)
     if entry is None or _board_settings(entry)[0] != "map":
         return False
-    roots = db.scalar(
-        select(WhiteboardObject.id)
-        .where(WhiteboardObject.board_id == board_id, WhiteboardObject.parent_id.is_(None),
-               WhiteboardObject.kind.in_(MAP_REFERENCE_KINDS | {MAP_TOPIC_KIND}))
-        .limit(1)
-    )
-    return roots is None
+    return not repo_bl.has_board_root(db, board_id, MAP_REFERENCE_KINDS | {MAP_TOPIC_KIND})
 
 
 def _place_branch(db: Session, board_id: int | None, payload: dict, body: PlaceBody, ref: dict,
                   name: str | None = None) -> dict:
     parent = None
     if body.parent_id is not None:
-        parent = db.get(WhiteboardObject, body.parent_id)
+        parent = repo_bl.find_object(db, body.parent_id)
         if parent is None or parent.board_id != board_id or parent.kind not in MAP_REFERENCE_KINDS | {MAP_TOPIC_KIND}:
             raise HTTPException(status_code=404, detail="That topic is not on this board.")
     made = []
@@ -1131,8 +1087,7 @@ def _place_branch(db: Session, board_id: int | None, payload: dict, body: PlaceB
             board_id=board_id, kind="topic", data=json.dumps(WhiteboardObjectData(**{k: v for k, v in data.items() if k != "library_ref"}).model_dump(exclude_none=True) | {"library_ref": ref}),
             x=body.x + depth * 220, y=body.y, z=1, width=180, height=48, parent_id=parent_id,
         )
-        db.add(row)
-        db.flush()
+        repo_bl.add_row(db, row)
         made.append(row)
         kids = [add(child, row.id, depth + 1) for child in node.get("children") or []]
         if kids:
@@ -1162,14 +1117,9 @@ def _band_tops(db: Session, board_id: int | None, made: dict) -> tuple[int, list
     """The highest z already on the board among the drawings and cards (one
     band since decision 43: notes, boxes, pictures, tables and strokes), and
     the frames' z values, leaving out the rows just placed."""
-    here = (lambda col: col.is_(None)) if board_id is None else (lambda col: col == board_id)
-    sketch_top = db.scalar(
-        select(func.max(WhiteboardSketch.z)).where(here(WhiteboardSketch.board_id), WhiteboardSketch.id.not_in({r.id for r in made["sketches"]}))
+    sketch_top, note_top, others = repo_bl.band_tops(
+        db, board_id, {r.id for r in made["sketches"]}, {r.id for r in made["objects"]}
     )
-    note_top = db.scalar(select(func.max(WhiteboardNode.z)).where(here(WhiteboardNode.board_id)))
-    others = db.scalars(
-        select(WhiteboardObject).where(here(WhiteboardObject.board_id), WhiteboardObject.id.not_in({r.id for r in made["objects"]}))
-    ).all()
     top = max([0, sketch_top or 0, note_top or 0, *[o.z or 0 for o in others if o.kind != "frame"]])
     return top, [o.z or 0 for o in others if o.kind == "frame"]
 
@@ -1235,7 +1185,7 @@ def place_library_item(board_id: int, body: PlaceBody, db: Session = Depends(get
     starts a board (`/board-library/new-board`)."""
     target = None if board_id == 0 else board_id
     if target is not None:
-        entry = db.get(Entry, target)
+        entry = repo_bl.find_entry(db, target)
         if entry is None or entry.is_deleted:
             raise HTTPException(status_code=404, detail="That board could not be found.")
         entry.is_board = True
@@ -1297,8 +1247,7 @@ def _paste_object(db: Session, target: int | None, item: PasteItem, keys: dict[s
         rotation=b.rotation, group_id=b.group_id,
         data=json.dumps(_on_current_layer(db, target, b.data.model_dump(mode="json", exclude_none=True)), separators=(",", ":")),
     )
-    db.add(row)
-    db.flush()
+    repo_bl.add_row(db, row)
     keys[item.key] = ("object", row.id)
     return row
 
@@ -1314,8 +1263,7 @@ def _paste_sketch(db: Session, target: int | None, item: PasteItem, keys: dict[s
         _point_link_ends(parsed, item, keys)
         data = json.dumps(_on_current_layer(db, target, parsed))
     row = WhiteboardSketch(board_id=target, data=data, x=b.x, y=b.y, z=b.z, group_id=b.group_id)
-    db.add(row)
-    db.flush()
+    repo_bl.add_row(db, row)
     keys[item.key] = ("sketch", row.id)
     return row
 
@@ -1423,8 +1371,7 @@ def new_board_from_template(body: NewBoardBody, db: Session = Depends(get_sessio
         _store_board_theme(entry, settings["theme"])
     if settings.get("background"):
         _store_board_background(entry, BoardBackground(**settings["background"]))
-    db.add(entry)
-    db.flush()
+    repo_bl.add_row(db, entry)
     events.record(db, "created", "board", entry.id, name[:80], payload={"after": {"title": name, "type": board_type, "from": ref}})
     _place_template_content(db, entry.id, entry_data, probe, ref, name)
     db.commit()

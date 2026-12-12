@@ -127,7 +127,7 @@ def with_article(head: str) -> str:
     words = head.split()
     if len(words) < 2 or not head[:1].islower() or _plural_head(words) or words[0] in _LEADING | {"your", "my"}:
         return head
-    return f"{'an' if head[0] in 'aeiou' else 'a'} {head}"
+    return realise.with_article(head)
 
 
 def voiced(text: str) -> str:
@@ -374,7 +374,7 @@ def lead_said(threads: list[str], seed: int = 0) -> str:
 
 _QUOTED = lazy_compile(r"“([^”\n]{3,600})”")
 _PIECE_END = lazy_compile(r"(?<=[.!?])\s+")
-_MARK_CHARS = lazy_compile(r"[*_`#>~]|!\[[^\]\n]*\]\([^)\n]*\)")
+_MARK_CHARS = lazy_compile(r"[*_`#>~]|!\[[^\]\n]{0,300}\]\([^)\n]{0,1000}\)")
 _TOKEN = lazy_compile(r"[a-z0-9']+")
 #: How much of a piece's words a note's sentence must hold to be what the
 #: piece was made from.

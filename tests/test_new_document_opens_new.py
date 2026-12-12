@@ -1,4 +1,4 @@
-"""New document makes a new document, and that is the one left open (found
+"""New document makes a new document, and that is the one showing (found
 by the e2e suite, tests-e2e/specs/documents.spec.js, 2026-10-05).
 
 Library, Create, New document on a session that had not opened Documents
@@ -26,7 +26,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import MOVED_OUT
+from tests._app_js import documents_text
+
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -39,7 +43,7 @@ def _function(source: str, head: str) -> str:
 
 
 def test_the_library_row_waits_for_the_tab_instead_of_a_timer():
-    source = (JS / "library.js").read_text(encoding="utf-8")
+    source = frontend_text("library.js")
     start = source.index('label: "ph:plus New document"')
     row = source[start : source.index("\n  },", start)]
     assert "setTimeout" not in row, row
@@ -54,7 +58,7 @@ def _run(scenario: str) -> dict:
     `with` over a proxy answers any free name with a function that returns
     itself, so the scenario reads only which document ends up open. A
     document's fetch takes `delays[id]` ms; the list takes 30 ms."""
-    source = (JS / "documents.js").read_text(encoding="utf-8")
+    source = documents_text()
     declarations = "\n".join(
         line for line in source.splitlines() if line.startswith(("let docOpenSeq", "const docLoadSeen"))
     )
@@ -168,7 +172,7 @@ def test_new_board_and_new_mind_map_wait_for_the_boards_code(kind, button):
     visit, so the button had no listener yet and nothing happened: no
     gallery, no board. Measured: the click reached the button, and
     `createNewBoard` was never called."""
-    source = (JS / "library.js").read_text(encoding="utf-8")
+    source = frontend_text("library.js")
     start = source.index(f"  {kind}: {{\n")
     row = source[start : source.index("\n  },", start)]
     wait = row.find('await ensureModule("boards")')
@@ -185,8 +189,8 @@ def test_a_door_into_a_library_sub_tab_waits_for_the_library():
     file outside the Library's own bundle that presses a Library sub-tab
     must await the tab first."""
     bundle = {
-        "library.js", "documents.js", "documents-code.js", "documents-prose.js",
-        "margin-reader.js", "undo-store.js", "whiteboard.js", "whiteboard-map.js",
+        *MOVED_OUT["library.js"], "library.js", "documents.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js",
+        "margin-reader.js", "undo-store.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js",
         "whiteboard-library.js", "whiteboard-commands.js", "whiteboard-format.js",
         "whiteboard-history.js", "whiteboard-interchange.js", "whiteboard-templates.js",
     }
@@ -214,8 +218,8 @@ def test_a_press_on_a_boards_button_from_outside_waits_for_the_boards_code():
     it. Since D22 (2026-11-11) that is the `boards` bundle, which carries the
     whiteboard files; `library` no longer does."""
     bundle = {
-        "documents.js", "documents-code.js", "documents-prose.js", "margin-reader.js",
-        "whiteboard.js", "whiteboard-map.js", "whiteboard-library.js", "whiteboard-commands.js",
+        "documents.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js", "margin-reader.js",
+        "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "whiteboard-map.js", "whiteboard-map-theme.js", "whiteboard-map-dialogs.js", "whiteboard-map-node.js", "whiteboard-map-link.js", "whiteboard-map-edit.js", "whiteboard-map-tidy.js", "whiteboard-map-radial.js", "whiteboard-library.js", "whiteboard-commands.js",
         "whiteboard-format.js", "whiteboard-history.js", "whiteboard-interchange.js",
         "whiteboard-templates.js",
     }

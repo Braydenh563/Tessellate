@@ -27,6 +27,7 @@ from datetime import date, datetime
 
 from tessellate.ai import realise
 from tessellate.core import clock
+from tessellate.core.lazyre import lazy_compile
 
 _REL = (
     r"sister|brother|mum|mom|mother|dad|father|partner|wife|husband|boyfriend|girlfriend|son|daughter|"
@@ -57,6 +58,9 @@ _READERS: tuple[tuple[str, re.Pattern, Callable[[re.Match], tuple[str, str]]], .
      lambda m: (f"you work {m.group(1)}", m.group(1))),
     ("work", re.compile(r"\bmy job is ([^,.;!?]+?)" + _STOP, re.I), lambda m: (f"your job is {m.group(1)}", m.group(1))),
     ("birthday", re.compile(r"\bmy (?:birthday|bday) is (?:on )?([^,.;!?]+?)" + _STOP, re.I),
+     lambda m: (f"your birthday is {m.group(1)}", m.group(1))),
+    #: "a gift from Priya on my birthday, 3 May": the date after the phrase is the birthday (L-chat-323).
+    ("birthday", re.compile(r"\bon my (?:birthday|bday),? ((?:\d{1,2}(?:st|nd|rd|th)? [A-Z][a-z]{2,8})|(?:[A-Z][a-z]{2,8} \d{1,2}(?:st|nd|rd|th)?))\b"),
      lambda m: (f"your birthday is {m.group(1)}", m.group(1))),
     ("born", re.compile(r"\bI was born (?:on |in )?([^,.;!?]+?)" + _STOP, re.I), lambda m: (f"you were born {m.group(1)}", m.group(1))),
     ("favourite", re.compile(r"\b(?:my )?fav(?:ou?rite)? ([a-z]+(?: [a-z]+)?) (?:is|are) ([^,.;!?]+?)" + _STOP, re.I),
@@ -346,9 +350,9 @@ _SELF: tuple[tuple[re.Pattern, str], ...] = (
     (re.compile(r"\b(feelings?|feel things|emotions?|conscious|alive|sentient)\b"),
      "No. I'm a program on this computer that reads your notes; I don't feel things, though I can tell you what you wrote on a hard day."),
     (re.compile(r"\b(?:who|what company|which company) (?:made|built|created|wrote|programmed) you\b|\bwho(?:'s| is) your (?:maker|creator|developer)\b"),
-     "I'm Atlas, the part of Tessellate that answers from your notes. Tessellate runs on this computer, and no one else sees what you ask."),
+     "I'm Atlas's assistant, the part of Tessellate that answers from your notes. Tessellate runs on this computer, and no one else sees what you ask."),
     (re.compile(r"\bhow old are you\b|\bwhen were you (?:made|born)\b"),
-     "Old enough to read your notes, young enough to have no birthday. I'm Atlas, and I live on this computer."),
+     "Old enough to read your notes, young enough to have no birthday. I'm Atlas's assistant, and I live on this computer."),
     #: "are u an ai??", "r u a real person" (INBOX 1485).
     (re.compile(r"\b(?:are|r) you (?:even |actually |really |just )?(?:an? )?(?:real |actual )?(?:real|human|person|robot|bot|ai|machine|program|computer|chatbot)\b"),
      "I'm a program, not a person: Atlas, reading your notes on this computer."),
@@ -362,7 +366,7 @@ _SELF: tuple[tuple[re.Pattern, str], ...] = (
 
 
 #: "am I a good person": not a thing a notebook can say, and not guessed.
-_JUDGE = re.compile(r"^am i (?:a |an )?(?:good|bad|smart|clever|stupid|dumb|ugly|pretty|attractive|normal|weird|boring|nice|kind|lazy|failure|loser)\b")
+_JUDGE = lazy_compile(r"^am i (?:a |an )?(?:good|bad|smart|clever|stupid|dumb|ugly|pretty|attractive|normal|weird|boring|nice|kind|lazy|failure|loser)\b")
 
 
 def about_me(question: str) -> str | None:
@@ -377,34 +381,44 @@ def about_me(question: str) -> str | None:
     return next((said for pattern, said in _SELF if pattern.search(q)), None)
 
 
-_GENERAL = re.compile(r"^(?:what|who|where|when|why|how|which)(?:'s| is| are| was| were| did| does| do| many| much| far| long| big)?\b")
+_GENERAL = lazy_compile(r"^(?:what|who|where|when|why|how|which)(?:'s| is| are| was| were| did| does| do| many| much| far| long| big)?\b")
 #: "what about knitting", "how about sourdough": a topic put forward (the notes
 #: are looked in and the thing named), not a question about the world.
-_TOPIC_NUDGE = re.compile(r"^(?:(?:and|so|hmm+|um+|well|ok(?:ay)?) )*(?:what|how) about\b")
-_PERSONAL = re.compile(r"\b(?:i|i'm|im|i've|me|my|mine|myself|we|our|us)\b")
+_TOPIC_NUDGE = lazy_compile(r"^(?:(?:and|so|hmm+|um+|well|ok(?:ay)?) )*(?:what|how) about\b")
+_PERSONAL = lazy_compile(r"\b(?:i|i'm|im|i've|me|my|mine|myself|we|our|us)\b")
 #: "the table number", "my booking number": a number only the person's own notes could hold, so a
 #: miss is theirs to hear ("None of your notes give ..."), not "general knowledge".
-_OWN_NUMBER = re.compile(r"\b(?:table|room|seat|booking|reservation|confirmation|reference|flight|ticket|locker|order|account|policy|membership|invoice|tracking)\s+(?:number|no\.?)(?!\w)")
+_OWN_NUMBER = lazy_compile(r"\b(?:table|room|seat|booking|reservation|confirmation|reference|flight|ticket|locker|order|account|policy|membership|invoice|tracking)\s+(?:number|no\.?)(?!\w)")
 #: "Who is Sam": a bare name is someone the notes may name, not the world's
 #: (the engine probe's P1 says "I found nothing about “Sam”").
-_WHO_NAME = re.compile(r"^who(?:'s| is| was) (?!the |a |an )\w+(?: \w+)?[?.]*$")
+_WHO_NAME = lazy_compile(r"^who(?:'s| is| was) (?!the |a |an )\w+(?: \w+)?[?.]*$")
 
 
 #: "how long until the tax return": a countdown to something the notes may date, so a miss says no note
 #: gives the day, never "general knowledge" (the composer's `_until`).
-_COUNTDOWN = re.compile(r"^how (?:long|many (?:days|weeks|months)) (?:is it |is there |left )?(?:until|till|before)\b")
+_COUNTDOWN = lazy_compile(r"^how (?:long|many (?:days|weeks|months)) (?:is it |is there |left )?(?:until|till|before)\b")
+
+
+#: "when did I last feed him", "which is due first", "what's left": a word that points back at the
+#: talk or at the person's own deadlines, never a question about the world (L-chat-329).
+_POINTS_BACK = lazy_compile(r"\b(?:it|its|that|this|they|them|those|these|he|she|him|her|his|hers|one|ones|due|left)\b")
+
+
+def points_back(question: str) -> bool:
+    """Whether `question` leans on the talk before (a pronoun) or the person's own deadlines."""
+    return bool(_POINTS_BACK.search(_clean(question)))
 
 
 def general(question: str) -> bool:
     """A question about the world, not the person or their notes ("what's
     the capital of France"): with nothing found it is said as such."""
     q = _clean(question)
-    if _WHO_NAME.match(q) or _TOPIC_NUDGE.match(q) or _COUNTDOWN.match(q):
+    if _WHO_NAME.match(q) or _TOPIC_NUDGE.match(q) or _COUNTDOWN.match(q) or _POINTS_BACK.search(q):
         return False
     return bool(_GENERAL.match(q)) and not _PERSONAL.search(q) and not _OWN_NUMBER.search(q) and not re.search(r"\b(?:you|your|note|notes)\b", q)
 
 
-_OWN_NOTES = re.compile(
+_OWN_NOTES = lazy_compile(
     r"\b(?:my|our|your)\s+(?:\w+\s+){0,2}(?:notes?|notebook|entries|entry)\b|\b(?:notes?|entry) (?:i|we) (?:ever )?(?:wrote|made|took|saved)\b"
     r"|\bi (?:ever )?(?:wrote|made|saved)\b|\bin (?:my|the) notes\b"
     #: The person's own doings ("what did I do last week", the composer's own
@@ -432,7 +446,7 @@ def about_own_notes(question: str) -> bool:
 #: password"); "I" names it only with a verb that reports a fact about them
 #: ("how much do I owe", "how far did I run", "have I been sleeping"). A bare
 #: "how do I install Python" is a how-to the web can answer, so it is not here.
-_OWN_RECORD = re.compile(
+_OWN_RECORD = lazy_compile(
     r"\b(?:my|mine|myself|our|ours)\b"
     r"|\b(?:did|have|had|was|am) (?:i|we)\b"
     r"|\bdo (?:i|we) (?:owe|own|weigh|earn|spend|pay|have)\b"

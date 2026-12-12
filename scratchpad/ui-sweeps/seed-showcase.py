@@ -10,7 +10,7 @@ webs, some connections have reasons and others dont etc. make sure all main
 features are properly shown."
 
 The earlier screenshots were taken over four seeds stacked on one data dir
-(seed.js, seed-timeline.js, seed-readme.js, seed-boardrich.js), each written
+(seed.js, seed-timeline.js, seed-boardrich.js and the retired seed-readme.js), each written
 for a sweep, and their notes did not belong to one person: "Plain note number
 7" sat beside a recipe in the Notes shot. This writes one notebook a person
 could have, in seven categories, and nothing else:

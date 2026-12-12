@@ -1,0 +1,116 @@
+"""The notebook's own words: what a typo fold must never rewrite (L-general-181).
+
+The anything eval measured 3 of 10 of a notebook's own words rewritten
+("bunnings" as "binnings", "signup" as "sign", "rest" as "reset") and
+"recipt" corrected to "recipe" though the till receipt's caption says
+"receipt": the corrector read only the notes' words. Two sets come from here:
+
+* `indexed`: every word of a title or tag of every kind `search_index`
+  holds, and a file's readings (its caption and the text read from it).
+  The index never holds a private row, so a correction offered from these
+  shows nothing private.
+* `protected`: those, the category names outside private spaces and the
+  entity names. These only stop a fold, so they are never shown.
+
+Read once per change of the notebook (one fingerprint statement a call); the
+protected words that are not words of the language go to `ai/own_words` for
+the speller and the app-words fold.
+"""
+
+from __future__ import annotations
+
+import re
+import threading
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from tessellate.ai import own_words, variants
+from tessellate.core import deps
+
+_WORD = re.compile(r"[^\W\d_]{3,}")
+#: Rows whose body is a file's reading (caption, OCR); pictures are their own kind.
+_READ_KINDS = frozenset({"file", "image"})
+#: One statement, the cost of asking whether anything changed.
+_FINGERPRINT = text(
+    "SELECT (SELECT count(*) FROM search_index), (SELECT coalesce(max(rowid), 0) FROM search_index),"
+    " (SELECT coalesce(sum(length(title)), 0) + coalesce(sum(length(tags)), 0) FROM search_index),"
+    " (SELECT coalesce(sum(length(body)), 0) FROM search_index WHERE kind IN ('file', 'image')),"
+    " (SELECT count(*) FROM categories), (SELECT count(*) FROM entities)"
+)
+_lock = threading.Lock()
+_cache: dict[str, tuple[tuple, frozenset[str], frozenset[str], frozenset[str]]] = {}
+
+
+def _words(*texts: str | None) -> set[str]:
+    return {word.lower() for value in texts for word in _WORD.findall(value or "")}
+
+
+def _read(session: Session) -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
+    from tessellate.core.database import _private_space_ids
+
+    indexed: set[str] = set()
+    for title, tags, kind, body in session.execute(text("SELECT title, tags, kind, body FROM search_index")):
+        indexed |= _words(title, tags, body if kind in _READ_KINDS else None)
+    protected = set(indexed)
+    private = set(_private_space_ids(session))
+    for name, space in session.execute(text("SELECT name, workspace_id FROM categories")):
+        if space not in private:
+            protected |= _words(name)
+    for (name,) in session.execute(text("SELECT name FROM entities WHERE merged_into IS NULL")):
+        protected |= _words(name)
+    #: A word of the language is already safe from the folds; only the rest is handed on.
+    handed = frozenset(word for word in protected if not variants.is_english(word))
+    return frozenset(indexed), frozenset(protected), handed
+
+
+def _current(session: Session) -> tuple[frozenset[str], frozenset[str]]:
+    key = str(session.get_bind().url)
+    try:
+        print_ = tuple(session.execute(_FINGERPRINT).one())
+    except Exception:  # noqa: BLE001 - a database older than the search index
+        return frozenset(), frozenset()
+    with _lock:
+        held = _cache.get(key)
+    if not held or held[0] != print_:
+        held = (print_, *_read(session))
+        with _lock:
+            _cache[key] = held
+    if own_words.current() is not held[3]:
+        own_words.remember(held[3])
+    return held[1], held[2]
+
+
+def indexed(session: Session) -> frozenset[str]:
+    """Words a correction may offer: they are on screen in the notebook."""
+    return _current(session)[0]
+
+
+def protected(session: Session) -> frozenset[str]:
+    """Words no fold may rewrite."""
+    return _current(session)[1]
+
+
+def nearer(session: Session, term: str, real: str | None) -> str | None:
+    """`real` (a note's word), or a word a title, tag or file reading holds
+    when that is nearer by the typing distance: "recipt" is the till
+    receipt's "receipt", not the banana bread's "recipe"."""
+    from tessellate.ai import spelling
+
+    best, best_d = real, (spelling.distance(term, real) if real else (1.0 if len(term) < 6 else 1.5) + 1e-9)
+    for word in indexed(session):
+        if word[0] != term[0] or abs(len(word) - len(term)) > 2 or word == real:
+            continue
+        d = spelling.distance(term, word)
+        if d < best_d:
+            best, best_d = word, d
+    return best
+
+
+def _forget() -> None:
+    with _lock:
+        _cache.clear()
+    own_words.clear()
+
+
+deps.register_cache_reset(_forget)

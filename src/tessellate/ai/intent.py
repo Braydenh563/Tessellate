@@ -26,7 +26,8 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_remark
+from tessellate.core import clock
+from tessellate.ai import composer_remark, sentiment
 
 SMALLTALK = "smalltalk"
 ABOUT_APP = "about_app"
@@ -54,7 +55,7 @@ _SMALLTALK_PATTERNS = (
     r"who are you|what(?:'?s| is) your name|tell me about yourself",
     r"are you (?:there|awake|ok|okay|alive|real|human|(?:an )?ai|a (?:robot|bot|person|real person))",
     r"nice to meet you|glad to meet you",
-    r"(?:tell|say) (?:me )?(?:a joke|something funny)|make me laugh|know any jokes",
+    r"(?:tell|say) (?:me )?(?:a joke|something funny)(?: (?:about|on|regarding) [a-z][a-z '-]{0,30})?|make me laugh|know any jokes",
     #: Closers and reactions that are whole turns (stress run 2026-10-30:
     #: "That helped, thank you", "bye for now", "Sorry, wrong chat" were
     #: searched for and answered with a note).
@@ -224,14 +225,13 @@ def classify(message: str) -> str:
 
 
 def _is_act(message: str) -> bool:
-    from datetime import datetime
 
     from tessellate.ai import act_registry
 
     # `commands` registers the typed reader when it loads, and the chat route
     # loads it (through the agent) before any question is classified. Naming it
     # here would make intent, agent and commands one import cycle.
-    act = act_registry.typed_reader(message, datetime.now())
+    act = act_registry.typed_reader(message, clock.wall())
     return bool((act and act["intent"] != "summarise") or act_registry.app_verb(message))
 
 
@@ -295,7 +295,22 @@ def _classify(message: str) -> str:
     if _matches_any(text, _SMALLTALK_PATTERNS) or _social_run(text):
         return SMALLTALK
 
-    return NOTES
+    return SMALLTALK if _feeling(message, text) else NOTES
+
+
+#: A message with a request word anywhere is searched however it feels ("what
+#: was my worst day", "Lisbon or Atlas, which is better"), and so is one that
+#: points at a subject ("that thing about sleeping better").
+_ASKS = frozenset("what which who when where why how show find list summarise summarize tell give open notes about".split())
+
+
+def _feeling(message: str, text: str) -> bool:
+    """A short statement that is clearly glad or upset and asks for nothing: a
+    remark to talk back to, not a search (VADER, L-chat-394)."""
+    words = text.split()
+    if "?" in message or len(words) > 8 or not _ASKS.isdisjoint(words):
+        return False
+    return sentiment.band(message) != "neu"
 
 
 #: Keys that sit next to each other on one row, three in a row either way.

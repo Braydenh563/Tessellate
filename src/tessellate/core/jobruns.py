@@ -38,6 +38,7 @@ run.
 
 from __future__ import annotations
 
+from tessellate.core import clock
 import contextvars
 import itertools
 import logging
@@ -84,6 +85,8 @@ KINDS: dict[str, str] = {
     "redate": "Reading dates in notes",
     "extra": "Package install",
     "searxng": "SearXNG setup",
+    #: One call from an outside program (an MCP client), named for the client.
+    "mcp": "Outside program request",
 }
 
 #: Kinds that are runs to watch but never a "last run" row (no database
@@ -119,7 +122,7 @@ def _clip(text: object) -> str:
     return one_line if len(one_line) <= _MAX_TEXT else one_line[: _MAX_TEXT - 1] + "…"
 
 
-def _failure_reason(exc: BaseException) -> str:
+def failure_reason(exc: BaseException) -> str:
     """The short worded reason an exception leaves on the last-run line.
 
     An `OSError`'s `str()` is "[Errno 28] No space left on device: '/home/x/
@@ -178,7 +181,26 @@ ORIGINS: dict[str, str] = {
     "schedule": "on its schedule",
     "start-up": "at start-up",
     "app": "the app",
+    #: A program outside the app (an MCP client) asked.
+    "outside": "an outside program",
+    #: Something that happened (a note saved, an image added) set it going.
+    "event": "after something happened",
 }
+
+#: Why a run started, when its caller did not say more (the History tab's
+#: "why" line; a caller that knows better passes `why=`).
+ORIGIN_WHY: dict[str, str] = {
+    "you": "You asked for it.",
+    "schedule": "It was due on its schedule.",
+    "start-up": "The app does it each time it starts.",
+    "app": "The app started it to do something else you asked for.",
+    "outside": "A program you connected asked for it.",
+    "event": "Something changed, so it ran.",
+}
+
+#: What the History tab keeps across restarts lives in `jobrun_log.py` (the file size cap).
+from tessellate.core import jobrun_log  # noqa: E402
+from tessellate.core.jobrun_log import KEEP_DAYS, KEEP_ROWS  # noqa: E402, F401
 
 _finished: deque[dict] = deque(maxlen=FINISHED_KEEP)
 _ids = itertools.count(1)
@@ -202,17 +224,22 @@ def origin_now() -> str:
     return getattr(_origin, "value", "")
 
 
+def why_now() -> str:
+    """The reason `started_by` gave for the work on this thread, or ""."""
+    return getattr(_origin, "why", "")
+
+
 @contextmanager
-def started_by(origin: str):  # noqa: ANN201
-    """Runs opened on this thread inside the block say who started them,
-    without an `origin=` at every call (a pool job runs a pass that opens
-    its own run three calls down)."""
-    before = getattr(_origin, "value", "")
-    _origin.value = origin
+def started_by(origin: str, why: str = ""):  # noqa: ANN201
+    """Runs opened on this thread inside the block say who started them
+    (and, with `why`, for what reason), without an `origin=` at every call
+    (a pool job runs a pass that opens its own run three calls down)."""
+    before = getattr(_origin, "value", ""), getattr(_origin, "why", "")
+    _origin.value, _origin.why = origin, why
     try:
         yield
     finally:
-        _origin.value = before
+        _origin.value, _origin.why = before
 
 
 def finished(limit: int = FINISHED_KEEP) -> list[dict]:
@@ -225,7 +252,27 @@ def clear_finished() -> None:
     """The history's Clear, and between tests."""
     with _live_lock:
         _finished.clear()
+    _forget_logged()
     _bump()
+
+
+def _persist(entry: dict, replaced: str = "", db=None) -> None:  # noqa: ANN001
+    jobrun_log.persist(entry, replaced, _database(db), _clip, KEEP_ROWS, KEEP_DAYS)
+
+
+def _forget_logged(db=None) -> None:  # noqa: ANN001
+    jobrun_log.forget(_database(db))
+
+
+def history(limit: int = KEEP_ROWS, db=None) -> list[dict]:  # noqa: ANN001
+    """Finished runs newest first: the stored history (it survives a restart)
+    with the ring's runs over it, the ring being the fresher copy of a run
+    both hold."""
+    ring = finished(FINISHED_KEEP)
+    stored = jobrun_log.stored(limit, _database(db), {run["run_id"] for run in ring})
+    out = ring + stored
+    out.sort(key=lambda run: run.get("ended") or 0.0, reverse=True)
+    return out[:limit]
 
 #: Runs that have started and not finished, for `live()` (INBOX 1006: the
 #: owner asked for "actual progress feedback and a log" on the background
@@ -233,6 +280,11 @@ def clear_finished() -> None:
 #: a restart ends the runs, and `mark_interrupted` settles their rows.
 _live: list["Run"] = []
 _live_lock = threading.Lock()
+#: The run whose start last wrote each kind's row. A run that finishes after
+#: a newer one of its kind started leaves the row alone; the start times can
+#: tie (two starts in one clock tick, a coarse clock, a pinned test clock),
+#: so the owner decides, not the times.
+_owners: dict[str, "Run"] = {}
 
 #: The scheduled passes someone pressed Stop on (`core/passes.py` adds and
 #: clears; a pass's own loop reads it between steps). Here, below both, so
@@ -254,6 +306,13 @@ def live() -> list[dict]:
     with _live_lock:
         runs = list(_live)
     return [run.snapshot() for run in runs]
+
+
+def live_kinds() -> set[str]:
+    """The kinds with a run in flight: a set, so a caller asking about many kinds
+    takes the lock once and builds no `/tasks` snapshot (log, steps) per run."""
+    with _live_lock:
+        return {run.kind for run in _live}
 
 
 def current(kind: str) -> "Run":
@@ -284,6 +343,7 @@ class Run:
         *,
         title: str = "",
         origin: str = "",
+        why: str = "",
         ledger: bool = True,
     ) -> None:
         self.kind = kind
@@ -292,6 +352,8 @@ class Run:
         #: where the kind's label says only what sort of job it is.
         self.title = _clip(title) or KINDS.get(kind, kind)
         self.origin = origin or origin_now()
+        #: Why it started, in a sentence; the origin's stock line when the caller said none.
+        self.why = _clip(why) or why_now() or ORIGIN_WHY.get(self.origin, "")
         #: False for a run seen only at its end (`note_finished`): its
         #: ending is already in `taskhistory`, and the ledger would list it twice.
         self._ledger = ledger
@@ -300,7 +362,7 @@ class Run:
         #: run (a pool job's): `/tasks` then adds its lines, not a second row.
         self.listed = False
         self.result = ""
-        self.started_at = datetime.now(timezone.utc)
+        self.started_at = clock.utc()
         self._t0 = time.monotonic()
         self._db = db
         self._status = "ok"
@@ -314,6 +376,8 @@ class Run:
         self._done = 0
         self._total = 0
         self._what = ""
+        #: The share of the whole bar `step` fills now (`within`), so a run of phases is one bar.
+        self._span = (0.0, 1.0)
         self._plan: list[str] = []
         #: (when, words): the time is what makes a line a process line.
         self._log: deque[tuple[float, str]] = deque(maxlen=LOG_LINES)
@@ -334,6 +398,11 @@ class Run:
         if what:
             self._what = what
 
+    def within(self, start: float, end: float) -> None:
+        """The steps that follow fill the bar from `start` to `end` (0 to 1): a pass in phases, each
+        counting its own `done of total`, reads as one bar that never runs back (L614)."""
+        self._span = (max(0.0, min(1.0, start)), max(0.0, min(1.0, end)))
+
     def say(self, line: object) -> None:
         """Add one plain sentence to the log; only the last `LOG_LINES` stay."""
         text = _clip(line)
@@ -348,7 +417,8 @@ class Run:
     def snapshot(self) -> dict:
         total = self._total
         done = min(self._done, total) if total else self._done
-        progress = max(0.0, min(1.0, done / total)) if total else None
+        low, high = self._span
+        progress = low + (high - low) * max(0.0, min(1.0, done / total)) if total else (low or None)
         if total:
             counts = f"{done} of {total}"
             detail = f"{self._what}: {counts}" if self._what else counts
@@ -368,6 +438,7 @@ class Run:
             "label": KINDS.get(self.kind) or WATCH_ONLY_KINDS.get(self.kind, self.kind),
             "title": self.title,
             "origin": self.origin,
+            "why": self.why,
             "started": self._started_epoch,
             "progress": progress,
             "detail": detail,
@@ -400,10 +471,13 @@ class Run:
         with _live_lock:
             if self not in _live:
                 _live.append(self)
+            if self._db is not None:
+                _owners[self.kind] = self
         _bump()
         #: In the app log under its run id, so Settings, Logs can show this
         #: run's lines (the Logs button filters on "[run-12]").
-        logger.info("[%s] %s started", self.id, str(self.title).replace("\r", " ").replace("\n", " "))
+        title = str(self.title).replace("\r", " ").replace("\n", " ")
+        logger.log(jobrun_log.level(self.kind, title), "[%s] %s started", self.id, title)
         if self._db is None:
             return
         try:
@@ -444,7 +518,8 @@ class Run:
                 _live.remove(self)
         self._to_ledger()
         if not self._skipped and not self._finished:
-            logger.info("[%s] %s %s", self.id, self.title, "failed" if self._status == "failed" else "finished")
+            word = "failed" if self._status == "failed" else "finished"
+            logger.log(jobrun_log.level(self.kind, self.title, word), "[%s] %s %s", self.id, self.title, word)
         if self._db is None or self._finished:
             return
         self._finished = True
@@ -459,11 +534,7 @@ class Run:
                 if row is None:
                     row = JobRun(kind=self.kind, started_at=self.started_at)
                     session.add(row)
-                elif (
-                    row.status == "running"
-                    and row.started_at is not None
-                    and row.started_at > self.started_at
-                ):
+                elif row.status == "running" and self._superseded():
                     return  # a newer run is still going and owns the row
                 self._write_ending(row)
                 session.commit()
@@ -471,9 +542,15 @@ class Run:
             logger.debug("could not record the end of %r", self.kind, exc_info=True)
 
 
+    def _superseded(self) -> bool:
+        """True when a newer run of this kind started and has not ended."""
+        with _live_lock:
+            owner = _owners.get(self.kind)
+            return owner is not None and owner is not self and not owner.ended
+
     def _undo_skipped(self, session, row) -> None:  # noqa: ANN001
         """A skipped run was never a run: put the row back as it was."""
-        if row is not None and row.started_at == self.started_at:
+        if row is not None and row.started_at == self.started_at and not self._superseded():
             if self._before is None:
                 session.delete(row)
             else:
@@ -483,7 +560,7 @@ class Run:
 
     def _write_ending(self, row) -> None:  # noqa: ANN001
         row.started_at = self.started_at
-        row.finished_at = datetime.now(timezone.utc)
+        row.finished_at = clock.utc()
         row.status = self._status
         row.result = _clip(self.result) if self._status != "failed" else ""
         row.error = self._error
@@ -504,6 +581,7 @@ class Run:
             "label": self.title,
             "title": self.title,
             "origin": self.origin,
+            "why": self.why,
             "outcome": outcome,
             "detail": self._error if outcome == "failed" else _clip(self.result),
             "started": self._started_epoch,
@@ -513,6 +591,7 @@ class Run:
             "lines": self.lines(),
             "count": 1,
         }
+        replaced = ""
         with _live_lock:
             last = _finished[-1] if _finished else None
             if (
@@ -523,8 +602,10 @@ class Run:
                 and entry["ended"] - last["ended"] <= MERGE_WITHIN_S
             ):
                 entry["count"] = last["count"] + 1
+                replaced = last["run_id"]
                 _finished.pop()
             _finished.append(entry)
+        _persist(entry, replaced, self._db)
 
 
 def merged_history(entries: list[dict], limit: int = FINISHED_KEEP) -> list[dict]:
@@ -548,7 +629,7 @@ def merged_history(entries: list[dict], limit: int = FINISHED_KEEP) -> list[dict
         )
         if twin is not None:
             ledger.remove(twin)
-            row.update({key: twin[key] for key in ("run_id", "origin", "lines", "started", "count")})
+            row.update({key: twin[key] for key in ("run_id", "origin", "why", "lines", "started", "count")})
         row.setdefault("ended", at)
         out.append(row)
     out.extend(ledger)
@@ -558,17 +639,17 @@ def merged_history(entries: list[dict], limit: int = FINISHED_KEEP) -> list[dict
     return out[:limit]
 
 
-def begin(kind: str, db=None, *, title: str = "", origin: str = "") -> Run:  # noqa: ANN001
+def begin(kind: str, db=None, *, title: str = "", origin: str = "", why: str = "") -> Run:  # noqa: ANN001
     """Start a run you will `finish()` yourself, for a job whose body is too
     long to indent into a `with` (a route that already has three try blocks).
     The caller owns calling `finish()` on every way out."""
-    run = Run(kind, _database(db), title=title, origin=origin)
+    run = Run(kind, _database(db), title=title, origin=origin, why=why)
     run.start()
     return run
 
 
 @contextmanager
-def job_run(kind: str, db=None, *, title: str = "", origin: str = "", persist: bool = True):  # noqa: ANN001, ANN201
+def job_run(kind: str, db=None, *, title: str = "", origin: str = "", why: str = "", persist: bool = True):  # noqa: ANN001, ANN201
     """Record one run of `kind`: started now, finished when the block leaves.
 
     `db` is only for a caller that already holds the `DatabaseManager`
@@ -576,7 +657,7 @@ def job_run(kind: str, db=None, *, title: str = "", origin: str = "", persist: b
     `persist=False` keeps the run in the live list and the ledger only: a
     chat answer is a run worth seeing, not a "last run" row per kind.
     """
-    run = Run(kind, _database(db) if persist else None, title=title, origin=origin)
+    run = Run(kind, _database(db) if persist else None, title=title, origin=origin, why=why)
     run.start()
     try:
         with bound(run):
@@ -584,7 +665,7 @@ def job_run(kind: str, db=None, *, title: str = "", origin: str = "", persist: b
     except BaseException as exc:
         # GeneratorExit and KeyboardInterrupt are not "failed", but nothing
         # may leave the row saying "running" forever either.
-        run.fail(_failure_reason(exc))
+        run.fail(failure_reason(exc))
         run.finish()
         raise
     run.finish()
@@ -607,7 +688,7 @@ def note_finished(
     """
     run = Run(kind, _database(db), ledger=False)
     if isinstance(duration_ms, (int, float)) and duration_ms >= 0:
-        run.started_at = datetime.now(timezone.utc) - timedelta(milliseconds=duration_ms)
+        run.started_at = clock.utc() - timedelta(milliseconds=duration_ms)
         run._t0 = time.monotonic() - duration_ms / 1000
     if outcome == "failed":
         run.fail(detail or "Failed.")
@@ -705,6 +786,8 @@ def describe_night_pass(run: "Run", outcome: dict) -> None:
     run.result = f"read {' and '.join(parts)}, found {derived} fact{'' if derived == 1 else 's'}"
     if outcome.get("stopped_reason") == "budget":
         run.result += " (stopped at its budget)"
+    elif outcome.get("stopped_reason") == "stopped":
+        run.result += " (stopped when asked)"
 
 
 # --- The thread's current run, and every model call (INBOX 805, B77) --------
@@ -742,141 +825,3 @@ def for_request(scope: dict):  # noqa: ANN201
         yield
     finally:
         _request_scope.reset(token)
-
-
-def _purpose() -> str:
-    """What the request is for, in words, from its endpoint's name."""
-    scope = _request_scope.get()
-    if not scope:
-        return ""
-    name = getattr(scope.get("endpoint"), "__name__", "") or ""
-    if name:
-        return name.replace("_", " ").strip().capitalize()
-    path = str(scope.get("path") or "")
-    return f"AI request for {path}" if path else ""
-
-
-def _seconds(t0: float) -> str:
-    took = time.monotonic() - t0
-    if took < 1:
-        return f"{max(1, round(took * 1000))} ms"
-    return f"{took:.1f} s" if took < 60 else f"{int(took // 60)} min {int(took % 60)} s"
-
-
-@contextmanager
-def _calling():  # noqa: ANN202
-    before = getattr(_bound, "calling", False)
-    _bound.calling = True
-    try:
-        yield
-    finally:
-        _bound.calling = before
-
-
-def _named(provider, model: str) -> str:  # noqa: ANN001
-    """What a call is logged under. Needle ignores the configured chat model
-    (it picks tools in process), so the ledger said "Asked <that model> with
-    tools" for a call it never made (INBOX 1345 b)."""
-    return "needle" if getattr(provider, "name", "") == "needle" else model
-
-
-def _open_call(model: str, tools: bool) -> tuple["Run", "Run | None", str]:
-    name = _clip(model) or "the model"
-    parent = active()
-    own = None
-    if parent is None:
-        scope = _request_scope.get()
-        own = Run("ai-call", None, title=_purpose() or f"AI request to {name}", origin="you" if scope else "app")
-        own.start()
-    run = parent or own
-    run.say(f"Asked {name}{' with tools' if tools else ''}.")
-    return run, own, name
-
-
-def model_call(method):  # noqa: ANN001, ANN201
-    """Wrap a provider's `chat` or `chat_tools`: every model call is in the
-    ledger. Inside a run (a pool job, a chat answer) it adds two timed lines
-    to that run; outside one it is a run of its own, named for the request
-    that made it, so no AI work happens unseen."""
-    tools = "tools" in method.__name__
-
-    def call(self, model, *args, **kwargs):  # noqa: ANN001, ANN202
-        if getattr(_bound, "calling", False):
-            return method(self, model, *args, **kwargs)
-        run, own, name = _open_call(_named(self, model), tools)
-        t0 = time.monotonic()
-        try:
-            with _calling(), bound(own or run):
-                reply = method(self, model, *args, **kwargs)
-        except BaseException as exc:
-            run.say(f"{name} did not answer ({_seconds(t0)}).")
-            if own is not None:
-                own.fail(_failure_reason(exc))
-            raise
-        else:
-            run.say(f"{name} answered in {_seconds(t0)}.")
-            if own is not None:
-                own.result = f"answered in {_seconds(t0)}"
-        finally:
-            if own is not None:
-                own.finish()
-        return reply
-
-    call.__name__ = method.__name__
-    call.__qualname__ = getattr(method, "__qualname__", method.__name__)
-    call.__doc__ = method.__doc__
-    call.__wrapped__ = method
-    call.ledgered = True
-    return call
-
-
-def model_stream(method):  # noqa: ANN001, ANN201
-    """`model_call` for a streamed reply: the run opens at the first chunk
-    and ends however the stream does (finished, closed by the reader, or
-    raised), so nothing stays "running"."""
-    tools = "tools" in method.__name__
-
-    def stream(self, model, *args, **kwargs):  # noqa: ANN001, ANN202
-        if getattr(_bound, "calling", False):
-            yield from method(self, model, *args, **kwargs)
-            return
-        run, own, name = _open_call(_named(self, model), tools)
-        t0 = time.monotonic()
-        source = None
-        try:
-            with _calling():
-                source = iter(method(self, model, *args, **kwargs))
-            while True:
-                with _calling(), bound(own or run):
-                    try:
-                        chunk = next(source)
-                    except StopIteration:
-                        break
-                yield chunk
-        except GeneratorExit:
-            run.say(f"Stopped reading {name} after {_seconds(t0)}.")
-            if own is not None:
-                own.cancel("closed before it finished")
-            raise
-        except BaseException as exc:
-            run.say(f"{name} did not answer ({_seconds(t0)}).")
-            if own is not None:
-                own.fail(_failure_reason(exc))
-            raise
-        else:
-            run.say(f"{name} answered in {_seconds(t0)}.")
-            if own is not None:
-                own.result = f"answered in {_seconds(t0)}"
-        finally:
-            close = getattr(source, "close", None)
-            if close is not None:
-                close()
-            if own is not None:
-                own.finish()
-
-    stream.__name__ = method.__name__
-    stream.__qualname__ = getattr(method, "__qualname__", method.__name__)
-    stream.__doc__ = method.__doc__
-    stream.__wrapped__ = method
-    stream.ledgered = True
-    return stream

@@ -15,7 +15,7 @@ import time
 import warnings
 from pathlib import Path
 
-from tessellate.core import launch_status, startup_status
+from tessellate.core import desktop_entry, startup_status
 from tessellate.launcher_loading import (
     _STARTUP_PHASE_PERCENT,
     _loading_html,
@@ -26,6 +26,63 @@ from tessellate.launcher_loading import (
     _LOADING_HTML,
     _recolour_loading_page,
 )
+from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
+    _app_icon_path,
+    _maybe_relaunch_hidden,
+    _relaunch_argv,
+    _set_windows_app_id,
+    _spawn_desktop,
+    _spawn_detached,
+    _stop_background_work,
+    _wait_for_exit,
+    _warn_webview2_missing,
+    _webview2_runtime_missing,
+    restart_in_console_mode,
+)
+from tessellate.launcher_tools import (  # noqa: F401  (re-exported: callers and tests read them here)
+    _apply_console_visibility,
+    _close_bootloader_splash,
+    _close_launch_splash,
+    _console_window_targets,
+    _export_markdown,
+    _password_exists,
+    _repair_install,
+    _reset_password,
+    _run_mcp,
+    _splash_status,
+    _start_frozen_splash,
+    _window_class_name,
+)
+
+logger = logging.getLogger("tessellate.launcher")
+
+desktop_entry.register(sys.modules[__name__])
+
+
+# Kept here, not in launcher_relaunch: tests patch `__main__.restart_in_console_mode`
+# and this is the caller that must see it.
+def restart_app() -> bool:
+    """Settings' Restart, in every way the app runs (INBOX 872).
+
+    It used to work only in the desktop app on Windows, and there it raced:
+    the new process started while this one still answered, read the notebook
+    as open, handed off to it and closed, and then this one exited, so the
+    restart ended with nothing running or a long wait. Now the new process is
+    told this pid (`--restart-after`) and waits for it to be gone first.
+    The desktop app on Windows keeps its console choice; every other launch
+    (browser or desktop, any system, source or packaged) restarts as it was
+    started. False when no new copy could be started: this one keeps running.
+    """
+    if os.getenv("TESSELLATE_DESKTOP") == "1" and sys.platform == "win32":
+        from tessellate.core.config import ConfigManager
+
+        show = bool(ConfigManager().get_preference("show_console_on_startup", True))
+        return restart_in_console_mode(not show)
+    if _spawn_detached(_relaunch_argv()) is None:
+        return False
+    _stop_background_work()
+    os._exit(0)
+    return True  # unreachable: os._exit() never returns
 
 #: Re-exported: tests read them as `__main__._LOADING_HTML`.
 __all__ = [
@@ -42,8 +99,6 @@ __all__ = [
 # every uninstall; and a per-machine install folder is not writable anyway.
 if getattr(sys, "frozen", False):
     sys.dont_write_bytecode = True
-
-logger = logging.getLogger("tessellate.launcher")
 
 HOST = "127.0.0.1"  # local only: this is a private app
 
@@ -288,6 +343,24 @@ def _run_server() -> None:
     _stop_lingering_worker_threads()
 
 
+#: The loggers whose INFO lines say what the LAN port did: opened, closed,
+#: dropped a connection, a handshake that failed. The root logger feeds only
+#: the in-app log viewer, so without this they never reached the terminal or
+#: a launcher's log file, and a reset connection could not be traced (L133 LAN row).
+LAN_LOGGERS = ("tessellate.core.lanserve", "tessellate.core.lanlive", "tessellate.core.lantrust")
+
+
+def _lan_logs_to_terminal() -> None:
+    for name in LAN_LOGGERS:
+        logger = logging.getLogger(name)
+        if not any(getattr(h, "_tessellate_lan", False) for h in logger.handlers):
+            handler = logging.StreamHandler(sys.stderr)
+            handler.setFormatter(logging.Formatter("%(levelname)s:     %(message)s"))
+            handler._tessellate_lan = True  # noqa: SLF001
+            logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+
+
 def _serve_with_lan(uvicorn, app, config) -> None:  # noqa: ANN001
     """Plain http on loopback as always, and LAN mode beside it, live.
 
@@ -309,6 +382,7 @@ def _serve_with_lan(uvicorn, app, config) -> None:  # noqa: ANN001
     from tessellate.core import deps, lanlive, netbind
 
     local = uvicorn.Server(uvicorn.Config(app, host=HOST, port=PORT, log_level="info"))
+    _lan_logs_to_terminal()
     listener = lanlive.Listener(uvicorn, app, config, local_port=PORT)
 
     def wanted() -> bool:
@@ -407,185 +481,6 @@ def _wait_for_server(timeout: float = 20.0) -> bool:
         except OSError:
             time.sleep(0.05)
     return False
-
-
-def _bootloader_splash():
-    """`pyi_splash`, when the bootloader really opened a splash, else None.
-
-    **The environment variable is checked before the import, not after.**
-    PyInstaller bundles `pyi_splash` into any build whose code names it, with
-    or without a `Splash` in the spec, and importing it where the bootloader
-    made no splash prints a traceback ("The environment does not allow
-    connecting to the splash screen", `KeyError: '_PYI_SPLASH_IPC'`) on the
-    way to failing. This spec has had no splash since 0.3.3, so every launch
-    of the packaged app wrote that traceback into `desktop-stdio.log`, twice,
-    the first thing anyone reading a support bundle saw (measured on the
-    Linux build of the Windows spec). `_PYI_SPLASH_IPC` is what the
-    bootloader sets when it has a splash to talk to.
-    """
-    if "_PYI_SPLASH_IPC" not in os.environ:
-        return None
-    try:
-        import pyi_splash  # type: ignore[import-not-found]
-    except Exception:  # noqa: BLE001  # ImportError, or the module's own failure
-        return None
-    return pyi_splash
-
-
-def _splash_status(text: str) -> None:
-    """Say what the app is doing on the packaged exe's bootloader splash.
-
-    The splash is a still card (tessellate.spec); this line under its rule is
-    the part that moves, so a slow first launch reads as work, not a hang.
-    Does nothing outside a PyInstaller build made with a splash."""
-    pyi_splash = _bootloader_splash()
-    if pyi_splash is None:
-        return
-    try:
-        pyi_splash.update_text(text)
-    except Exception as exc:  # noqa: BLE001  # the status line is cosmetic
-        logger.debug("couldn't update the bootloader splash: %s", exc)
-
-
-def _close_bootloader_splash() -> None:
-    """Take down the packaged exe's bootloader splash (tessellate.spec's
-    `Splash`), if this is a packaged build that has one.
-
-    `pyi_splash` exists only inside a PyInstaller build made with a splash,
-    so its absence is the normal case everywhere else, not an error. Closed
-    once the app window is shown rather than when it is created: between the
-    two there is nothing on screen, which is the gap the splash is for.
-    """
-    pyi_splash = _bootloader_splash()
-    if pyi_splash is None:
-        return
-    try:
-        pyi_splash.close()
-    except Exception as exc:  # noqa: BLE001  # a splash that won't close must not stop the app
-        logger.debug("couldn't close the bootloader splash: %s", exc)
-
-
-def _start_frozen_splash() -> None:
-    """Put scripts/splash.ps1 on screen for the packaged Windows exe.
-
-    The owner: a blank window titled "tk" after a double-click, and then no
-    splash at all once PyInstaller's Tcl/Tk card was dropped (0.3.3). The exe
-    never runs start.bat, so it shows the same PowerShell card start.bat does,
-    driven by the same MM_SPLASH_FILE protocol: `_close_launch_splash` deletes
-    the file once the loading window is up, and the atexit backstop deletes it
-    if this process dies first. Never raises: a splash that fails to start
-    must not stop the app.
-    """
-    if sys.platform != "win32" or not getattr(sys, "frozen", False) or os.environ.get("MM_SPLASH_FILE"):
-        return
-    base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
-    script = base / "scripts" / "splash.ps1"
-    if not script.is_file():
-        return
-    import atexit
-    import subprocess
-    import tempfile
-
-    from tessellate.core.subproc import NO_WINDOW
-
-    path = Path(tempfile.gettempdir()) / f"mm_splash_{os.getpid()}.txt"
-    shell = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
-    argv = [str(shell) if shell.is_file() else "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
-            "-WindowStyle", "Hidden", "-File", str(script), "-StatusFile", str(path), "-MaxMinutes", "3"]
-    icon = base / "frontend" / "icon.ico"
-    if icon.is_file():
-        argv += ["-IconPath", str(icon)]
-    try:
-        path.write_text("1|1|Start|Opening Tessellate|active\n", encoding="utf-8")
-        subprocess.Popen(argv, creationflags=NO_WINDOW, stdin=subprocess.DEVNULL,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
-    except OSError as exc:
-        logger.debug("couldn't start the packaged splash: %s", exc)
-        return
-    os.environ["MM_SPLASH_FILE"] = str(path)
-    atexit.register(lambda: path.unlink(missing_ok=True))
-
-
-def _close_launch_splash() -> None:
-    """Take down start.bat's pre-Python splash, if there is one.
-
-    The launcher shows a window (scripts/splash.ps1) for the phase before this
-    process exists at all, the git pull, building .venv, and a pip install
-    that can run to minutes. That window watches the file named in
-    MM_SPLASH_FILE and closes when it disappears, so this is the whole
-    protocol: delete the file.
-
-    Called the instant *this* process's own loading window is on screen, not
-    earlier and not later. Earlier leaves a gap with nothing on screen at the
-    slowest possible moment, which is the problem the splash exists to solve;
-    later leaves two windows stacked, with an always-on-top one covering the
-    real progress bar.
-
-    Never raises. A missing variable, a file already gone, a permission error
-    on TEMP: none of those are reasons to fail a launch that has otherwise
-    got this far.
-    """
-    path = os.environ.get("MM_SPLASH_FILE")
-    if not path:
-        return
-    _finish_splash_start_step(path)
-    try:
-        os.remove(path)
-    except OSError as exc:
-        logger.debug("couldn't close the launch splash: %s", exc)
-
-
-def _finish_splash_start_step(path: str) -> None:
-    """Tick the launcher's last step before its window goes, so the splash
-    ends on a finished list rather than on four of five.
-
-    Reported three times, the last with a screenshot of exactly this window:
-    Update, Python, Dependencies and Desktop window all ticked, Start on a blue
-    dot, "4 of 5 steps done", and then the app. The two rounds before this one
-    were real bugs in start.bat; this is not one. start.bat deliberately leaves
-    Start active in desktop mode, because this process's own loading window
-    inherits the same list and owns that step until the server answers, and
-    ticking it in both would put two Starts in one list. So the splash was
-    always going to end one step short, correctly, and that is still what a
-    person sees: a progress bar that gives up a step from the end.
-
-    The launcher's *own* Start step really is finished at this line, though.
-    It has built the environment, started this process, and this process has a
-    window ready to show: the handover is the completion, which is exactly what
-    browser mode has always written ("Handed over to the app"). Desktop mode
-    can say the same thing to the same file.
-
-    **Appended here rather than in start.bat**, and the ordering is the whole
-    trick: `_loading_html()` has already read this file by the time this runs
-    (see `_run_desktop`, the window is created first), so the list this process
-    seeds itself with still says Start is active, and its own row re-activates
-    and finishes on its own. The two windows tell one continuous story instead
-    of two Starts.
-
-    A beat before the delete, because splash.ps1 polls at 250ms: written and
-    removed in the same instant, the finished state would never be rendered.
-
-    Never raises, for the same reason the delete below does not: a missing
-    file, a permission error on TEMP, a malformed history, none of them are
-    reasons to fail a launch that has otherwise got this far.
-    """
-    try:
-        steps = launch_status.summarise(launch_status.read_file(path))
-        if not steps:
-            return
-        last = steps[-1]
-        if last.done or last.failed:
-            return
-        with open(path, "a", encoding="utf-8") as handle:
-            handle.write(f"{last.step}|{last.total}|{last.title}|Handed over to the app|done\n")
-        # Two of the splash's own poll ticks, so the completed list is drawn
-        # and read rather than flashed. The window is the only thing on screen
-        # at this point (`webview.start()` has not run yet), so this cannot
-        # leave two windows stacked, which is the failure the delete below is
-        # timed to avoid.
-        time.sleep(0.5)
-    except (OSError, ValueError, IndexError) as exc:
-        logger.debug("couldn't tick the launcher's last step: %s", exc)
 
 
 def _push_status_to_window(window, text: str) -> None:
@@ -779,8 +674,9 @@ def _boot_and_swap(window) -> None:
     from tessellate.core import instance_lock
 
     instance_lock.set_focus_handler(lambda: _bring_forward(window))
-    server = threading.Thread(target=_run_server, daemon=True)
-    server.start()
+    from tessellate.core import jobs
+
+    jobs.thread("desktop-server", _run_server)
     if _wait_for_server_with_progress(window):
         # Tick the step this process owns *before* the swap, not after: after
         # the swap this page no longer exists. The step is genuinely over at
@@ -793,8 +689,8 @@ def _boot_and_swap(window) -> None:
         # here first and the owner asked for it back ("remove the delay on the
         # other splash loading screen in the main window"): the list a person
         # watches finish is the launcher's splash (`scripts/splash.ps1`), or on
-        # a packaged build the bootloader's (`_close_bootloader_splash`). A
-        # later pass added a 1.5s sleep here for packaged builds; it only made
+        # a packaged build the bootloader's (`_close_bootloader_splash`). One
+        # change added a 1.5s sleep here for packaged builds; it only made
         # every launch 1.5s slower, and the missing splash it was aimed at is
         # the pre-Python one, which this page cannot be.
         _mark_start_step_done(window)
@@ -908,446 +804,6 @@ def _get_console_hwnd() -> int | None:
         return None
 
 
-def _pythonw_path() -> Path | None:
-    """`pythonw.exe` next to the interpreter currently running this, the
-    windowless CPython build every standard Windows install/venv ships
-    alongside `python.exe`. None if it isn't there (a non-standard Python
-    build) or this isn't Windows."""
-    if sys.platform != "win32":
-        return None
-    candidate = Path(sys.executable).with_name("pythonw.exe")
-    return candidate if candidate.is_file() else None
-
-
-def _spawn_desktop(hidden: bool, restart_after: int | None = None):
-    """Start a fresh `memorymap --desktop` process in the given console
-    mode, independent of whatever process/window is calling this, the one
-    spawn primitive `_maybe_relaunch_hidden` (startup), the tray's live
-    toggle, and the Settings-triggered restart (`routes_settings.py`'s
-    `/system/console-mode`) all share, so the three call sites can't drift
-    into three slightly different flag combinations. Returns the `Popen`,
-    or None if this isn't win32 or (for hidden) no pythonw.exe was found.
-
-    `restart_after` is this process's pid when it is about to exit: the new
-    process waits for it to be gone before anything else (`--restart-after`).
-    """
-    if sys.platform != "win32":
-        return None
-    after = ["--restart-after", str(restart_after)] if restart_after else []
-    try:
-        import subprocess
-
-        if getattr(sys, "frozen", False):
-            # The packaged exe is the interpreter and the app at once: no
-            # `-m tessellate` (its argparse exits on `-m`, so Settings'
-            # Restart closed the app and nothing came back), no pythonw.exe
-            # beside it, and no console to show or hide either way.
-            DETACHED_PROCESS = 0x00000008
-            CREATE_NEW_PROCESS_GROUP = 0x00000200
-            return subprocess.Popen(
-                [sys.executable, "--desktop", *after],
-                creationflags=DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
-                close_fds=True,
-                cwd=os.getcwd(),
-            )
-        if hidden:
-            pythonw = _pythonw_path()
-            if pythonw is None:
-                logger.warning(
-                    "no pythonw.exe next to %s, can't relaunch console-less",
-                    sys.executable,
-                )
-                return None
-            # CREATE_NO_WINDOW: even pythonw.exe can end up with a console
-            # if one is inherited from the parent rather than allocated
-            # fresh: this refuses one outright. DETACHED_PROCESS: don't
-            # inherit this process's own console/handles either, so the new
-            # process is fully independent of whatever cmd/terminal window
-            # launched it: which is what lets that window close on its own
-            # once this process exits, instead of staying open because
-            # something it spawned is still attached to it.
-            CREATE_NO_WINDOW = 0x08000000
-            DETACHED_PROCESS = 0x00000008
-            return subprocess.Popen(
-                [str(pythonw), "-m", "tessellate", "--desktop", "--hidden-relaunch", *after],
-                creationflags=CREATE_NO_WINDOW | DETACHED_PROCESS,
-                close_fds=True,
-                cwd=os.getcwd(),
-            )
-        # Going visible: a plain python.exe (console-subsystem) child with
-        # CREATE_NEW_CONSOLE explicitly gets a fresh console from Windows
-        # regardless of whether this process, hidden/console-less, if it
-        # got here via the pythonw.exe path above, has one of its own to
-        # offer it.
-        CREATE_NEW_CONSOLE = 0x00000010
-        return subprocess.Popen(
-            [sys.executable, "-m", "tessellate", "--desktop", *after],
-            creationflags=CREATE_NEW_CONSOLE,
-            close_fds=True,
-            cwd=os.getcwd(),
-        )
-    except Exception as exc:
-        logger.warning("couldn't relaunch in %s console mode: %s", "hidden" if hidden else "visible", exc, exc_info=True)
-        return None
-
-
-def restart_in_console_mode(hidden: bool) -> bool:
-    """Public entry point for switching Dev view / User view from outside
-    this process entirely: the HTTP route Settings' own toggle calls
-    (`/system/console-mode`), which runs on the server thread and has no
-    access to pywebview's `window`/`icon` objects the tray's own toggle
-    uses for a tidier teardown. Spawns the replacement first and only exits
-    this process if that succeeded, so a failed relaunch (no pythonw.exe,
-    Windows refused the spawn) leaves the running app running rather than
-    killing it for nothing.
-    """
-    process = _spawn_desktop(hidden, restart_after=os.getpid())
-    if process is None:
-        return False
-    _stop_background_work()
-    os._exit(0)
-    return True  # unreachable: os._exit() never returns; keeps every path explicit
-
-
-#: Arguments a relaunch never carries over: a restart is not a repair, and
-#: the pid to wait for is this process's own, added fresh.
-_NOT_CARRIED = ("--reinstall", "--hidden-relaunch")
-
-
-def _relaunch_argv() -> list[str]:
-    """This launch's command line, for a fresh copy of it."""
-    rest: list[str] = []
-    skip = False
-    for arg in sys.argv[1:]:
-        if skip:
-            skip = False
-            continue
-        if arg == "--restart-after":
-            skip = True
-            continue
-        if arg in _NOT_CARRIED or arg.startswith("--restart-after="):
-            continue
-        rest.append(arg)
-    head = [sys.executable] if getattr(sys, "frozen", False) else [sys.executable, "-m", "tessellate"]
-    return [*head, *rest, "--restart-after", str(os.getpid())]
-
-
-def _spawn_detached(argv: list[str]):  # noqa: ANN202  # a Popen, or None
-    """Start `argv` free of this process, which is about to exit.
-
-    Windows: the packaged app detached (it has no console); a source launch
-    in a console of its own, as `start.bat` gave it. Elsewhere: a session of
-    its own, so the terminal closing does not end it, with its output in the
-    data folder's `restart.log` rather than a terminal it no longer owns.
-    """
-    import subprocess
-
-    try:
-        if sys.platform == "win32":
-            if getattr(sys, "frozen", False):
-                flags = 0x00000008 | 0x00000200  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
-            else:
-                flags = 0x00000010  # CREATE_NEW_CONSOLE
-            return subprocess.Popen(argv, creationflags=flags, close_fds=True, cwd=os.getcwd())  # noqa: S603
-        from tessellate.core.config import resolved_data_dir
-        from tessellate.core.subproc import NO_WINDOW
-
-        log_path = Path(resolved_data_dir()) / "restart.log"
-        with open(log_path, "ab") as log:
-            return subprocess.Popen(  # noqa: S603
-                argv, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
-                start_new_session=True, close_fds=True, cwd=os.getcwd(), creationflags=NO_WINDOW,
-            )
-    except OSError as exc:
-        logger.warning("couldn't start a new copy to restart into: %s", exc)
-        return None
-
-
-def restart_app() -> bool:
-    """Settings' Restart, in every way the app runs (INBOX 872).
-
-    It used to work only in the desktop app on Windows, and there it raced:
-    the new process started while this one still answered, read the notebook
-    as open, handed off to it and closed, and then this one exited, so the
-    restart ended with nothing running or a long wait. Now the new process is
-    told this pid (`--restart-after`) and waits for it to be gone first.
-    The desktop app on Windows keeps its console choice; every other launch
-    (browser or desktop, any system, source or packaged) restarts as it was
-    started. False when no new copy could be started: this one keeps running.
-    """
-    if os.getenv("TESSELLATE_DESKTOP") == "1" and sys.platform == "win32":
-        from tessellate.core.config import ConfigManager
-
-        show = bool(ConfigManager().get_preference("show_console_on_startup", True))
-        return restart_in_console_mode(not show)
-    if _spawn_detached(_relaunch_argv()) is None:
-        return False
-    _stop_background_work()
-    os._exit(0)
-    return True  # unreachable: os._exit() never returns
-
-
-def _wait_for_exit(pid: int, timeout: float = 30.0) -> bool:
-    """Wait for the process this one replaces to be gone (its port and the
-    notebook's lock with it). True when it went; after `timeout` the launch
-    carries on and the single-instance check decides, as it always did."""
-    from tessellate.core import instance_lock
-
-    deadline = time.monotonic() + timeout
-    while instance_lock.pid_alive(pid):
-        if time.monotonic() > deadline:
-            logger.warning("the copy being restarted (pid %s) is still running", pid)
-            return False
-        time.sleep(0.1)
-    return True
-
-
-def _maybe_relaunch_hidden(show_on_startup: bool, already_relaunched: bool):
-    """"User view", done properly: instead of creating a console and then
-    trying to hide it, which `ShowWindow`/`GetConsoleWindow` turned out
-    not to reliably do, reported live as hiding "just changes what window
-    is currently focused" without anything actually disappearing, the
-    likely cause being Windows Terminal's ConPTY plumbing returning a
-    handle to a hidden pseudo-console host rather than the real on-screen
-    window: this relaunches via `pythonw.exe`, which never allocates a
-    console in the first place. Nothing to hide, nothing to get wrong.
-
-    Only for a *source* checkout (`start.bat`/`start-desktop.bat`): the
-    packaged installer's PyInstaller build already sets `console=False`, so
-    `_get_console_hwnd()` returns None there and this whole question never
-    comes up. `already_relaunched` is this function's own recursion guard, 
-    the relaunched pythonw.exe process runs this same code path again with
-    `--hidden-relaunch` set, and must not try to relaunch itself forever.
-
-    Returns the spawned `Popen` on success (the caller's job is to exit
-    right after: see `RELAUNCHED_HIDDEN_EXIT_CODE`), or None to mean
-    "carry on in this process", the platform is wrong, the preference asks
-    for the console to stay visible, this already *is* the relaunched
-    process, or spawning failed for a reason worth falling back from rather
-    than crashing the launcher over.
-    """
-    if (
-        sys.platform != "win32"
-        or getattr(sys, "frozen", False)
-        or show_on_startup
-        or already_relaunched
-    ):
-        return None
-    process = _spawn_desktop(hidden=True)
-    if process is None:
-        logger.warning(
-            "falling back to hiding the console window instead of never creating one"
-        )
-    return process
-
-
-def _ancestor_console_hwnds(own_hwnd: int | None) -> list[int]:
-    """Every other visible top-level window owned by this process's parent
-    chain (the shell that launched it, cmd.exe, and above that whatever
-    hosts it), skipping `own_hwnd` if it's already in that chain.
-
-    `GetConsoleWindow()` alone is reported not to be enough: hiding it was
-    seen live to change which window has focus without making anything
-    disappear: the one failure mode that fits is Windows Terminal, whose
-    ConPTY plumbing means the handle a child process gets back from
-    `GetConsoleWindow()` can belong to a hidden pseudo-console host rather
-    than the actual on-screen terminal tab (that window belongs to
-    WindowsTerminal.exe, several processes up, not to conhost.exe or to
-    this Python process at all). Walking the real parent-process chain and
-    hiding whatever top-level windows those processes own is a second,
-    independent way to reach the actual visible window regardless of which
-    terminal is hosting it, legacy conhost included, where this usually
-    just finds the same window `_get_console_hwnd` already did.
-
-    Unverified on real Windows, same as the rest of this file's console
-    handling: every step is wrapped so a wrong assumption here degrades to
-    "did nothing extra" rather than crashing the launcher.
-    """
-    import ctypes
-    import ctypes.wintypes as wintypes
-
-    hwnds: list[int] = []
-    try:
-        kernel32 = ctypes.windll.kernel32
-        user32 = ctypes.windll.user32
-
-        class PROCESSENTRY32(ctypes.Structure):
-            _fields_ = [
-                ("dwSize", wintypes.DWORD),
-                ("cntUsage", wintypes.DWORD),
-                ("th32ProcessID", wintypes.DWORD),
-                ("th32DefaultHeapID", ctypes.c_void_p),
-                ("th32ModuleID", wintypes.DWORD),
-                ("cntThreads", wintypes.DWORD),
-                ("th32ParentProcessID", wintypes.DWORD),
-                ("pcPriClassBase", ctypes.c_long),
-                ("dwFlags", wintypes.DWORD),
-                ("szExeFile", ctypes.c_char * 260),
-            ]
-
-        TH32CS_SNAPPROCESS = 0x00000002
-        snapshot = kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
-        if snapshot == -1:
-            return hwnds
-        try:
-            parent_of: dict[int, int] = {}
-            entry = PROCESSENTRY32()
-            entry.dwSize = ctypes.sizeof(PROCESSENTRY32)
-            if kernel32.Process32First(snapshot, ctypes.byref(entry)):
-                while True:
-                    parent_of[entry.th32ProcessID] = entry.th32ParentProcessID
-                    if not kernel32.Process32Next(snapshot, ctypes.byref(entry)):
-                        break
-        finally:
-            kernel32.CloseHandle(snapshot)
-
-        # Up to the shell (cmd.exe) and whatever hosts *that*, start.bat's
-        # own self-update relaunch (os.execv-free here, but the tray's
-        # Restart uses it elsewhere) means this can legitimately be several
-        # levels, not just one; capped so a corrupt/cyclic PPID chain (a
-        # dead process's PID reused by something unrelated) can't loop.
-        ancestry: set[int] = set()
-        pid = os.getpid()
-        for _ in range(8):
-            parent = parent_of.get(pid)
-            if not parent or parent in ancestry or parent == 0:
-                break
-            ancestry.add(parent)
-            pid = parent
-        if not ancestry:
-            return hwnds
-
-        found: list[int] = []
-        WNDENUMPROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-
-        def _each_window(hwnd, _lparam):
-            if hwnd == own_hwnd or not user32.IsWindowVisible(hwnd):
-                return True
-            owner_pid = wintypes.DWORD()
-            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner_pid))
-            # GetWindow(hwnd, GW_OWNER) != 0 means this is a child/owned
-            # window (a dialog, a tooltip) rather than a real top-level
-            # shell window: skipping those keeps this to "the terminal
-            # window itself", not every popup any ancestor process has open.
-            GW_OWNER = 4
-            if owner_pid.value in ancestry and not user32.GetWindow(hwnd, GW_OWNER):
-                found.append(hwnd)
-            return True
-
-        user32.EnumWindows(WNDENUMPROC(_each_window), 0)
-        hwnds = found
-    except Exception as exc:
-        logger.warning("couldn't walk the parent process chain for console windows: %s", exc, exc_info=True)
-    return hwnds
-
-
-def _window_class_name(hwnd: int) -> str:
-    """Diagnostic only: which window class actually owns a handle, so a log
-    line can tell "ConsoleWindowClass" (legacy conhost, expected to hide
-    cleanly) apart from anything else (Windows Terminal's own class,
-    or a handle that isn't what was intended at all) without needing
-    someone to attach a debugger to find out."""
-    import ctypes
-
-    try:
-        buf = ctypes.create_unicode_buffer(256)
-        ctypes.windll.user32.GetClassNameW(hwnd, buf, 256)
-        return buf.value or "?"
-    except Exception:  # noqa: BLE001  # a diagnostic label for a log line; "?" is the answer
-        return "?"
-
-
-def _console_window_targets(console_hwnd: int) -> dict[int, str]:
-    """Every window this app will show/hide together as "the console":
-    `console_hwnd` itself plus whatever `_ancestor_console_hwnds` finds,
-    each mapped to its window class name for the diagnostic log line in
-    `_apply_console_visibility`. Split out from applying visibility so the
-    startup path and the tray's live toggle act on the exact same set
-    computed once, rather than the ancestor walk (a live enumeration) maybe
-    disagreeing with itself between two separate calls.
-    """
-    targets = {console_hwnd: _window_class_name(console_hwnd)}
-    for hwnd in _ancestor_console_hwnds(console_hwnd):
-        targets.setdefault(hwnd, _window_class_name(hwnd))
-    return targets
-
-
-def _apply_console_visibility(targets: dict[int, str], hidden: bool) -> None:
-    """Hide or show a set of windows found by `_console_window_targets`, and
-    say what actually happened, reported live that the startup hide "just
-    changes what window is currently focused" rather than making anything
-    disappear, which a silent `ShowWindow` call gives no way to diagnose
-    after the fact. Every step here is logged (visible in Settings -> Logs,
-    or on stdout if the console itself is what's being tested) so the
-    *next* report can say which of these actually ran and what Windows
-    said back, instead of "still doesn't work."
-    """
-    import ctypes
-
-    user32 = ctypes.windll.user32
-    SW_HIDE, SW_SHOW = 0, 5
-    for hwnd, class_name in targets.items():
-        # One bad handle/API surface must not stop the rest, same reasoning
-        # as the AppUserModelID call's own try/except: an unexpected
-        # ctypes.windll shape this wasn't tested against should degrade to
-        # "skipped one window, logged why" rather than take the whole
-        # attempt down.
-        try:
-            was_visible = bool(user32.IsWindowVisible(hwnd))
-            user32.ShowWindow(hwnd, SW_HIDE if hidden else SW_SHOW)
-            now_visible = bool(user32.IsWindowVisible(hwnd))
-            logger.info(
-                "console %s: hwnd=%s class=%r was_visible=%s now_visible=%s",
-                "hide" if hidden else "show", hwnd, class_name, was_visible, now_visible,
-            )
-        except Exception as exc:
-            logger.warning(
-                "couldn't %s hwnd=%s class=%r: %s",
-                "hide" if hidden else "show", hwnd, class_name, exc,
-                exc_info=True,
-            )
-
-
-def _stop_background_work() -> None:
-    """Stop every background job before an exit that skips the normal one.
-
-    `os._exit` and `os.execv` both replace or end this process immediately:
-    no `finally`, no atexit, no uvicorn shutdown, and so no lifespan handler.
-    The server's own lifespan calls `jobs.stop_all()` for the graceful
-    paths (`/shutdown`, Ctrl+C); this is the same call for the two paths that
-    are deliberately abrupt.
-
-    Never raises and never blocks for long: the process is going away, and a
-    Quit button that hangs is worse than a stray subprocess.
-    """
-    # The corner companion's window goes first: a hidden second window would
-    # keep the web view's loop from ending, and it must not be shown by the
-    # main window's own hide on the way out.
-    from tessellate.core import desk_companion
-
-    desk_companion.shutdown()
-    try:
-        from tessellate.core import jobs
-
-        jobs.stop_all()
-    except Exception as exc:  # noqa: BLE001  # best effort on the way out
-        logger.warning("couldn't stop background work before exiting: %s", exc)
-    # **And the notebook's lock is let go.** Every caller ends the process
-    # with `os._exit` or an exec, which skip the `finally` in `_run_desktop`
-    # that releases it, so Quit, Restart and the console-mode switch all left
-    # `instance.lock` naming a dead pid. A restart's new process could find
-    # it still "live" (the old server answers until the exit lands) and open
-    # a window onto a server that was going away; and Windows reuses pids
-    # quickly, so a lock left behind could read as "starting" for up to
-    # BOOT_GRACE_SECONDS. Released only if it is still this process's own.
-    try:
-        from tessellate.core import instance_lock
-
-        instance_lock.release()
-    except Exception as exc:  # noqa: BLE001  # best effort on the way out
-        logger.warning("couldn't release the instance lock before exiting: %s", exc)
-
-
 def _replace_process(argv: list[str]) -> None:
     """Start `argv` in place of this process: `os.execv` where that is what
     it says, a new process and an exit on Windows.
@@ -1372,104 +828,6 @@ def _replace_process(argv: list[str]) -> None:
         subprocess.Popen(argv, close_fds=True, cwd=os.getcwd(), creationflags=flags)  # noqa: S603
         os._exit(0)
     os.execv(sys.executable, argv)
-
-
-def _webview2_runtime_missing() -> bool:
-    """True only when this is Windows and the WebView2 Runtime is provably
-    absent. Everything else (not Windows, the registry check itself failing,
-    an unexpected shape) answers False: this exists to turn one specific
-    silent failure into a clear message, never to add a new way to refuse to
-    start.
-
-    **Why this exists, not verified against a real machine** (the owner,
-    2026-09-21, testing the packaged .exe: "this graphic doesnt show").
-    Read from the code rather than reproduced: pywebview's Windows backend is
-    WebView2 (edgechromium), and the loader DLL this build already bundles
-    (WebView2Loader.dll, visible in the packaging log) only talks to the
-    system-wide WebView2 Runtime; it does not carry the runtime itself. Most
-    Windows 10/11 machines have it as a Windows Update component, but a clean
-    image, a minimal Windows Server, or an old LTSC build may not, and
-    pywebview's failure mode when it is missing ranges from an exception this
-    launcher never sees (the frozen build hides its console) to a legacy
-    engine that cannot render the inline SVG mark or the flexbox layout
-    `_LOADING_HTML` uses, which is exactly "the graphic doesn't show" with
-    nothing in any log to say why.
-
-    Detected the way Microsoft's own docs recommend: the Evergreen Runtime
-    registers its version under this registry key, one of a 32-bit and a
-    64-bit location depending on the machine, and a present, non-empty `pv`
-    value is the runtime being installed and current.
-    https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution
-    """
-    if sys.platform != "win32":
-        return False
-    try:
-        import winreg
-
-        client_id = "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
-        # Not raw strings: a raw string cannot end in a single backslash,
-        # which the client id's own leading brace made tempting to reach for.
-        for hive, subkey in (
-            (
-                winreg.HKEY_LOCAL_MACHINE,
-                "SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\" + client_id,
-            ),
-            (
-                winreg.HKEY_LOCAL_MACHINE,
-                "SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\" + client_id,
-            ),
-            (
-                winreg.HKEY_CURRENT_USER,
-                "SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\" + client_id,
-            ),
-        ):
-            try:
-                with winreg.OpenKey(hive, subkey) as key:
-                    version, _ = winreg.QueryValueEx(key, "pv")
-                    # Microsoft's page: a `pv` of "0.0.0.0" is an uninstalled
-                    # runtime whose key was left behind, like an empty one.
-                    if str(version).strip() not in ("", "0.0.0.0"):
-                        return False
-            except OSError:
-                continue
-        return True
-    except Exception as exc:  # noqa: BLE001 - a failed check must never block the app
-        logger.debug("WebView2 Runtime detection did not run: %s", exc, exc_info=True)
-        return False
-
-
-def _warn_webview2_missing() -> None:
-    """A native message box, since the thing it is reporting is the absence
-    of the only rendering surface this launcher has. `ShellExecuteW` opens
-    the official installer page in whatever browser is default; both calls
-    are best-effort, because a launcher that crashes while explaining a
-    problem has made the problem worse, not explained it.
-    """
-    message = (
-        "Tessellate needs the Microsoft Edge WebView2 Runtime to show its "
-        "window, and this machine does not have it installed.\n\n"
-        "Opening the Microsoft installer page now. Run the installer, then "
-        "start Tessellate again."
-    )
-    try:
-        import ctypes
-
-        ctypes.windll.user32.MessageBoxW(0, message, "Tessellate", 0x30)  # MB_ICONWARNING
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("could not show the WebView2 message box: %s", exc)
-    try:
-        import ctypes
-
-        ctypes.windll.shell32.ShellExecuteW(
-            None,
-            "open",
-            "https://developer.microsoft.com/microsoft-edge/webview2/",
-            None,
-            None,
-            1,
-        )
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("could not open the WebView2 download page: %s", exc)
 
 
 def _bring_forward(window) -> None:
@@ -1541,9 +899,12 @@ def _open_window_onto(port: int) -> None:
         return
     from tessellate.core.config import resolved_data_dir
 
+    from tessellate.core import window_fit
+
     window = webview.create_window(
-        "Tessellate", url=url, width=1200, height=800, min_size=(420, 500), text_select=True
+        "Tessellate", url=url, width=1200, height=800, min_size=window_fit.WINDOW_MIN, text_select=True
     )
+    window_fit.follow(window)
     storage = resolved_data_dir() / "webview"
     storage.mkdir(parents=True, exist_ok=True)
     try:
@@ -1655,12 +1016,14 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
 
     _claim_notebook()
     _splash_status("Opening the window...")
+    from tessellate.core import window_fit
+
     window = webview.create_window(
         "Tessellate",
         html=_loading_html(),
         width=1200,
         height=800,
-        min_size=(420, 500),
+        min_size=window_fit.WINDOW_MIN,
         # pywebview defaults this to False, which blocks selecting or
         # copying any text in the window, reported directly ("can't
         # highlight or copy text in the desktop view"). Applies to the real
@@ -1668,6 +1031,8 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
         text_select=True,
     )
     _track_window_state(window)
+    # Snap needs a smallest size that fits half the screen (L-general-433).
+    window_fit.follow(window)
     # The in-app Quit (POST /shutdown) closes this window and ends the
     # process the way the tray's Quit does; SIGINT, the server-mode path,
     # never reaches a main thread inside the window's event loop.
@@ -1799,12 +1164,20 @@ def _run_desktop(hidden_relaunch: bool = False) -> None:
     storage = resolved_data_dir() / "webview"
     storage.mkdir(parents=True, exist_ok=True)
     try:
-        webview.start(  # blocks until the window closes; daemon dies with us
-            _boot_and_swap,  # runs on its own thread once the window is open
-            window,
-            private_mode=False,
-            storage_path=str(storage),
-            **(({"icon": _icon}) if _icon else {}),
+        from tessellate.core.window_teardown import run_window
+
+        run_window(
+            lambda: webview.start(  # blocks until the window closes; daemon dies with us
+                _boot_and_swap,  # runs on its own thread once the window is open
+                window,
+                private_mode=False,
+                storage_path=str(storage),
+                **(({"icon": _icon}) if _icon else {}),
+            ),
+            # A restart's new copy that hit WebView2's benign teardown error
+            # starts its window again (L-world-class-117).
+            restarting="--restart-after" in sys.argv,
+            relaunch=lambda: _spawn_detached(_relaunch_argv()),
         )
     except TypeError:
         # An older pywebview without one of the keyword arguments above
@@ -1887,50 +1260,6 @@ def _close_to_tray(window, tray_icon, told_about_tray: dict) -> bool:  # noqa: A
     return False  # cancels the real close, pywebview just hides it
 
 
-def _app_icon_path() -> Path:
-    # The app icon: replaces the default Python snake in the taskbar and
-    # title bar. Two levels up from src/tessellate/__main__.py lands at the
-    # repo root; frontend/icon.ico sits there. A PyInstaller build has no
-    # "two levels up", everything bundled lands directly under the
-    # extraction root with the `src/` layer gone, same reasoning and same
-    # fix as FRONTEND_DIR in api/app.py. The ICO contains a 512px PNG entry,
-    # which pywebview on Windows and WebKit on macOS both accept. None is a
-    # valid fallback: a missing file never blocks the window.
-    #
-    # Linux gets the plain PNG instead: GTK's icon loading goes through
-    # GdkPixbuf, and unlike Windows/macOS this was never actually run
-    # against a Linux desktop to confirm ICO decodes there, icon-512.png
-    # is the one format every platform this app now ships on is known to
-    # accept, so there's no reason to gamble on the untested one for a
-    # cosmetic detail.
-    if getattr(sys, "frozen", False):
-        _frontend_dir = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "frontend"
-    else:
-        _frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
-    return _frontend_dir / ("icon-512.png" if sys.platform.startswith("linux") else "icon.ico")
-
-
-def _set_windows_app_id() -> None:
-    """Best-effort taskbar identity; never blocks the window."""
-    if sys.platform == "win32":
-        try:
-            import ctypes
-            # Setting a custom AppUserModelID tells Windows this is a distinct app,
-            # decoupling the taskbar icon from the Python executable's default snake.
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
-                "memorymap.desktop.app.1"
-            )
-        except Exception as exc:
-            # Best-effort cosmetic fix: a wrong or missing taskbar icon is not
-            # worth blocking the window over, so this must never crash the
-            # launcher. But CodeQL is right that a silent `except: pass` here
-            # hides a real failure mode too: an unexpected `ctypes.windll`
-            # shape (a Windows build this wasn't tested against) would fail
-            # every time with no way to tell a cosmetic no-op from a bug.
-            # Logged, not swallowed.
-            logger.warning("could not set the Windows AppUserModelID: %s", exc, exc_info=True)
-
-
 def _attach_desk_companion(webview, window, tray_icon):  # noqa: ANN001
     """The corner companion (`core/desk_companion.py`, BACKLOG 16): a second
     window shown while this one is in the tray and the preference is on.
@@ -1968,7 +1297,7 @@ def _attach_desk_companion(webview, window, tray_icon):  # noqa: ANN001
         window,
         _open_main,
         lambda: f"http://{window_host(PORT)}:{PORT}/desktop-companion.html",
-        on_change=getattr(tray_icon, "update_menu", None),
+        on_change=desk_companion.tray_marshal(tray_icon),
     )
 
 
@@ -2227,62 +1556,16 @@ def _tray_new_note(window) -> None:
     )
 
 
-def _start_tray(
-    window,
-    icon_path: Path,
-    console_hwnd: int | None,
-    console_hidden: bool,
-    console_targets: dict[int, str] | None = None,
-):
-    """The system tray icon: Open / View Logs / Restart / Quit.
-
-    Returns None: and the caller falls back to an ordinary window that
-    really closes on the X button, when pystray or Pillow aren't installed.
-    Both are optional for the same reason pywebview itself is (core/extras.py):
-    a source checkout that never asked for the desktop window shouldn't need
-    them, and the packaged Windows installer bundles both so this path is
-    always taken there.
-
-    Runs pystray's own event loop in a daemon thread: `webview.start()` below
-    blocks the main thread until the window is really destroyed, and pystray's
-    `run()` blocks too: two things that both want to block forever can't
-    share one thread. Windows' pystray backend (the only platform this ships
-    on) tolerates running off the main thread; that would not be true on
-    macOS, which is one reason the desktop build doesn't target it.
-    """
-    try:
-        import pystray
-        from PIL import Image
-    except ImportError:
-        logger.info(
-            "no system tray: install pystray + Pillow for one "
-            "(pip install pystray Pillow), or use the Windows installer, "
-            "which bundles both"
-        )
-        return None
-    except Exception as exc:
-        # Not just ImportError: pystray picks a backend at import time (Xorg,
-        # AppKit, win32...) and that backend's own init can raise anything, 
-        # found in this sandbox as Xlib.error.DisplayNameError on a headless
-        # Linux box with no X server. A missing tray icon is cosmetic; the
-        # window is not, so this must degrade the same way a genuinely
-        # missing package does rather than take the whole launcher down.
-        logger.warning("system tray unavailable, continuing without one: %s", exc, exc_info=True)
-        return None
-
+def _tray_menu_items(pystray, window, console_hwnd, console_hidden, console_targets=None) -> list:  # noqa: ANN001
+    """The tray's menu, in order, built from `pystray` (a parameter so a test
+    can pass a stand-in; the real module only imports on Windows desktops).
+    A separate step from `_start_tray` (L965) so the menu is testable without
+    a tray, a thread or a window."""
     from tessellate.core import desk_companion
 
-    image = _tray_image(Image, icon_path)
-
-    # Running from start.bat/start-desktop.bat rather than the packaged
-    # installer (whose PyInstaller build sets console=False, so there is no
-    # window to find) leaves a cmd.exe console sitting behind the app. This
-    # menu item is the *live* control for it; `console_hwnd` and its initial
-    # `console_hidden` state come from the caller, which already applied the
-    # show_console_on_startup preference before the window opened.
     console_state = {"hidden": console_hidden}
 
-    def _console_hidden(item) -> bool:
+    def _console_hidden(item) -> bool:  # noqa: ANN001
         return console_state["hidden"]
 
     # Everything a tray icon is for: capture something, ask something, check
@@ -2331,6 +1614,7 @@ def _start_tray(
         # The corner companion (core/desk_companion.py): the same switch as
         # Settings, so a person who finds the tray first can turn it on there.
         desk_companion.tray_menu_item(pystray),
+        desk_companion.tray_snooze_item(pystray),
     ]
     if console_hwnd is not None:
         menu_items.append(
@@ -2346,13 +1630,72 @@ def _start_tray(
         pystray.MenuItem("Restart", lambda icon, item: _tray_restart(window, icon)),
         pystray.MenuItem("Quit", lambda icon, item: _tray_quit(window, icon)),
     ]
+    return menu_items
+
+
+def _start_tray(
+    window,
+    icon_path: Path,
+    console_hwnd: int | None,
+    console_hidden: bool,
+    console_targets: dict[int, str] | None = None,
+):
+    """The system tray icon: Open / View Logs / Restart / Quit.
+
+    Returns None: and the caller falls back to an ordinary window that
+    really closes on the X button, when pystray or Pillow aren't installed.
+    Both are optional for the same reason pywebview itself is (core/extras.py):
+    a source checkout that never asked for the desktop window shouldn't need
+    them, and the packaged Windows installer bundles both so this path is
+    always taken there.
+
+    Runs pystray's own event loop in a daemon thread: `webview.start()` below
+    blocks the main thread until the window is really destroyed, and pystray's
+    `run()` blocks too: two things that both want to block forever can't
+    share one thread. Windows' pystray backend (the only platform this ships
+    on) tolerates running off the main thread; that would not be true on
+    macOS, which is one reason the desktop build doesn't target it.
+    """
+    try:
+        import pystray
+        from PIL import Image
+    except ImportError:
+        logger.info(
+            "no system tray: install pystray + Pillow for one "
+            "(pip install pystray Pillow), or use the Windows installer, "
+            "which bundles both"
+        )
+        return None
+    except Exception as exc:
+        # Not just ImportError: pystray picks a backend at import time (Xorg,
+        # AppKit, win32...) and that backend's own init can raise anything, 
+        # found in this sandbox as Xlib.error.DisplayNameError on a headless
+        # Linux box with no X server. A missing tray icon is cosmetic; the
+        # window is not, so this must degrade the same way a genuinely
+        # missing package does rather than take the whole launcher down.
+        logger.warning("system tray unavailable, continuing without one: %s", exc, exc_info=True)
+        return None
+
+    image = _tray_image(Image, icon_path)
+
+    # Running from start.bat/start-desktop.bat rather than the packaged
+    # installer (whose PyInstaller build sets console=False, so there is no
+    # window to find) leaves a cmd.exe console sitting behind the app. The
+    # "Hide console window" item is the *live* control for it; `console_hwnd`
+    # and its initial `console_hidden` state come from the caller, which
+    # already applied the show_console_on_startup preference before the
+    # window opened.
+    menu_items = _tray_menu_items(pystray, window, console_hwnd, console_hidden, console_targets)
     icon = pystray.Icon(
         "memorymap",
         image,
         "Tessellate",
         pystray.Menu(*menu_items),
     )
-    threading.Thread(target=_run_tray_loop, args=(icon,), daemon=True).start()
+    from tessellate.core import desk_companion, jobs
+
+    desk_companion.set_tray_refresh(desk_companion.tray_marshal(icon))
+    jobs.thread("tray-icon", lambda: _run_tray_loop(icon))
     return icon
 
 
@@ -2368,193 +1711,6 @@ def _run_tray_loop(icon) -> None:  # noqa: ANN001
         icon.run(setup=_ready)
     except Exception:  # noqa: BLE001
         logger.exception("system tray icon failed to start")
-
-
-def _run_mcp() -> int:
-    """The stdio MCP server (`mcp_server.serve`) for the packaged app, which
-    cannot run `python -m tessellate.mcp_server` (its exe is the interpreter).
-
-    The protocol lives on file descriptors 0 and 1, opened here rather than
-    read from `sys.stdin`/`sys.stdout`: a windowed build has no console, so
-    `_ensure_std_streams` has already pointed `sys.stdout` at a log file, and
-    an MCP client launches the exe with pipes on those descriptors. If they
-    are not there the client gets a message on stderr and a non-zero exit
-    instead of a hang. Live behaviour of a windowed exe is "needs device"."""
-    try:
-        stdin = open(0, encoding="utf-8", closefd=False)  # noqa: SIM115
-        stdout = open(1, "w", encoding="utf-8", newline="\n", closefd=False)  # noqa: SIM115
-    except OSError:
-        print("Tessellate --mcp needs standard input and output from an MCP client.", file=sys.stderr)
-        return 2
-    from tessellate import mcp_server
-
-    try:
-        mcp_server.serve(stdin=stdin, stdout=stdout)
-    finally:
-        stdin.close()
-        stdout.close()
-    return 0
-
-
-def _export_markdown(destination: str) -> int:
-    """Write the Markdown export zip to `destination`, with no server.
-
-    Exists for the uninstallers: `./uninstall.sh --export ~/notes.zip`
-    should be able to take someone's notes out before `--delete-data`
-    removes them, on a machine where the app is exactly what is being
-    removed and a browser download is not an option.
-
-    It calls the same `build_markdown_export` the Settings download uses,
-    so there is one archive format and not two. A destination that names a
-    directory gets the default filename inside it, which is what someone
-    typing `--export .` means.
-    """
-    from tessellate.api.routes_settings_transfer import build_markdown_export
-    from tessellate.core import deps
-
-    target = Path(destination).expanduser()
-    if target.is_dir():
-        target = target / "tessellate-markdown.zip"
-    if target.suffix.lower() != ".zip":
-        target = target.with_suffix(".zip")
-    try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-    except OSError as exc:
-        print(f"Could not create {target.parent}: {exc}")
-        return 1
-
-    db = deps.get_db()
-    with db.session() as session:
-        payload = build_markdown_export(session)
-    try:
-        target.write_bytes(payload)
-    except OSError as exc:
-        print(f"Could not write {target}: {exc}")
-        return 1
-    print(f"Exported your notes to {target} ({len(payload) // 1024} KB).")
-    return 0
-
-
-def _password_exists(db) -> bool:  # noqa: ANN001  # a DatabaseManager
-    """Whether the notebook has a password (a user row). Read at launch so
-    LAN mode never binds beyond loopback without one (SEC-01)."""
-    from tessellate.core.database import User
-    from sqlalchemy import select
-
-    try:
-        with db.session() as session:
-            return session.scalar(select(User.id).limit(1)) is not None
-    except Exception:  # noqa: BLE001  # an unreadable DB: the safe answer is "no"
-        return False
-
-
-def _reset_password() -> int:
-    """Forgotten password: clear the credential so setup runs again.
-
-    The terminal door to `core.password_reset.reset_password`, which the lock
-    screen's "I don't have it" path (`POST /auth/reset`) calls too, so the two
-    leave the same notebook behind (INBOX 663). This door asks for a typed
-    RESET and says what happened; the work is all in the shared function.
-
-    It is honest about the two halves of what happens, because they are very
-    different:
-
-    - Ordinary notes are NOT encrypted with the password. They are plain rows
-      in SQLite, and they come back untouched.
-    - Private notes ARE. Their data key is wrapped with a key derived from the
-      password, so without it (or a recovery key, which the lock screen takes)
-      they cannot be decrypted by anyone, including this command. Clearing the
-      credential leaves them sealed for good.
-    """
-    from tessellate.core import deps, password_reset
-    from tessellate.core.database import User
-    from sqlalchemy import select
-
-    config = deps.get_config()
-    db = deps.get_db()
-    with db.session() as session:
-        if session.scalar(select(User)) is None:
-            print("No password is set, start the app and it will ask you to choose one.")
-            return 0
-        private_count = password_reset.private_note_count(session)
-
-        print(f"Notebook: {config.data_dir}")
-        print("\nClearing the password will let you set a new one next start.")
-        print("  · Your ordinary notes, documents, boards and settings are not encrypted and are kept.")
-        if private_count:
-            print(
-                f"  · Your {private_count} PRIVATE note(s) are encrypted with the "
-                "current\n    password. Without it, or your recovery key, they stay "
-                "sealed for good:\n    not this command, not anyone, can open them."
-            )
-            print(
-                "    Have a recovery key? Use \"Forgot your password?\" on the lock "
-                "screen instead,\n    which keeps them."
-            )
-        else:
-            print("  · You have no private notes, so nothing is unrecoverable.")
-
-        #: The packaged app has no console, so there is nothing to read the
-        #: answer from; the flag itself is the confirmation there (it cannot
-        #: be typed by accident from a shortcut). A terminal still asks.
-        if sys.stdin is None:
-            print("No console to confirm on: the --reset-password flag is taken as the answer.")
-        else:
-            answer = input("\nType RESET to confirm: ").strip()
-            if answer != "RESET":
-                print("Cancelled: nothing was changed.")
-                return 1
-
-        outcome = password_reset.reset_password(session, config)
-
-    print("\nPassword cleared. Start the app and it will ask you to set a new one.")
-    if outcome.lan_was_on:
-        print(
-            "Other devices on this network can no longer open this notebook. "
-            "Turn that back on in Settings once a new password is set."
-        )
-    if outcome.private_notes:
-        print("The private notes that were encrypted with the old password stay sealed.")
-    return 0
-
-
-def _repair_install() -> None:
-    """What the "Repair Tessellate" shortcut (packaging/windows/
-    installer.iss, beside the ordinary Start Menu one) runs, and what
-    `--reinstall` means on a packaged build: INBOX 253, "automatically
-    recoverable and revivable for the user with one click."
-
-    A packaged build has no venv to rebuild - it is a single frozen
-    PyInstaller folder, not a checkout with its own Python environment
-    (see this module's own docstring, and CLAUDE.md section 7's install
-    line, which is source-checkout-only) - so `--reinstall` here does not
-    mean what it means in start.sh/start.bat. What a frozen desktop build
-    *can* get stuck in is its own cached window profile: `_run_desktop`
-    below passes `private_mode=False` and a fixed `storage_path` on
-    purpose, so settings and theme survive between ordinary launches, and
-    that is also the one thing CLAUDE.md's own trap note records as having
-    cost a full session's worth of "my bugs are still there" reports before
-    the cache-busting fix (`RevalidatedStatic`, now a content hash per asset URL) landed.
-    Clearing it is the same safety net that fix already relies on working,
-    just reachable without a terminal.
-
-    Never touches notes, attachments or preferences - those live in the
-    database and in `<data dir>/preferences.json`, both untouched by a bad
-    browser cache - and never asks for confirmation, unlike
-    `_reset_password`: nothing this clears is unrecoverable, it just gets
-    rebuilt fresh on the very next line this function returns to.
-    """
-    import shutil
-
-    from tessellate.core.config import resolved_data_dir
-
-    data_dir = resolved_data_dir()
-    storage = data_dir / "webview"
-    if storage.exists():
-        shutil.rmtree(storage, ignore_errors=True)
-        print(f"Repaired: cleared the cached window profile at {storage}.")
-    else:
-        print("Repaired: nothing cached to clear.")
 
 
 def _capture() -> int:
@@ -2577,6 +1733,16 @@ def _capture() -> int:
 
 def main() -> None:
     _ensure_std_streams()
+    #: `tessellate tool NAME --json ARGS` (L-general-8): a subcommand ahead of
+    #: the flags, so it is read before argparse sees an unknown positional.
+    if sys.argv[1:2] == ["tool"]:
+        _close_bootloader_splash()
+        from tessellate import mcp_server
+
+        #: Descriptor 1, as `_run_mcp` does: a windowed build has pointed
+        #: `sys.stdout` at a log file, and the caller reads the pipe.
+        with open(1, "w", encoding="utf-8", newline="\n", closefd=False) as out:  # noqa: SIM115
+            raise SystemExit(mcp_server.run_tool_command(sys.argv[2:], stdout=out))
     parser = argparse.ArgumentParser(prog="tessellate", description="Tessellate")
     parser.add_argument(
         "--desktop",
@@ -2699,4 +1865,10 @@ def _run_server_holding_lock() -> None:
 
 
 if __name__ == "__main__":
+    # First, before any window or server: in a packaged build the reader's
+    # child process (core/parse_guard.py) is this same exe started again, and
+    # this is what makes that start run the child instead of a second app.
+    import multiprocessing
+
+    multiprocessing.freeze_support()
     main()

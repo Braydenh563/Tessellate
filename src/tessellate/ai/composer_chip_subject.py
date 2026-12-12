@@ -69,6 +69,15 @@ def _owned(word: str, views: list) -> bool:
     return any(pattern.search(str(v.note.get("content") or "")) for v in views)
 
 
+def _said_together(core: list[str], views: list) -> bool:
+    """Whether the words of a several-word subject are side by side in some note ("Tom owe" is the question's
+    leftover, "Priya Raman" a name); a one-word subject and a possessive ("Anna's birthday") pass (L-chat-345)."""
+    if len(core) < 2 or core[0].endswith(("'s", "\u2019s")):
+        return True
+    pattern = re.compile(rf"\b{re.escape(' '.join(core))}(?:s|es|['\u2019]s)?\b", re.I)
+    return any(pattern.search(str(v.note.get("content") or "")) or pattern.search(str(v.title)) for v in views)
+
+
 def clean(subject: str, views: list, question: str = "") -> str:
     """`subject` as a chip names it, or "" when it is no noun phrase the notes use."""
     owner, core = _split_owner(subject)
@@ -85,6 +94,8 @@ def clean(subject: str, views: list, question: str = "") -> str:
         return titled if not owner else f"{owner} {name}"
     if not views:
         return name  # no notes to check it against, so no owner word either
+    if not _said_together(core, views):
+        return ""
     known = set().union(*(v.title_words | v.filed_words for v in views))
     if not _said_as_a_thing(core[-1], views) and not _holds(_stem(core[-1].lower()), known):
         return ""

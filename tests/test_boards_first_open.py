@@ -1,4 +1,6 @@
-"""The Boards & maps sub-tab paints its cards without waiting for the board code (INBOX 1772).
+"""Source text: the page code under test (script or stylesheet) runs only in a browser and there is no DOM here, so this asserts on its source.
+
+The Boards & maps sub-tab paints its cards without waiting for the board code (INBOX 1772).
 
 The press used to start the `boards` bundle (the documents' editors, d3 and nine
 whiteboard files, all parsed and run in document order) and only the gallery's own first line, in whiteboard.js, running after
@@ -16,15 +18,15 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import JS_DIR, lazy_modules_source
+from tests._app_js import JS_DIR, lazy_modules_source, frontend_text
 
 
 def _text(name: str) -> str:
-    return (JS_DIR / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name.startswith("whiteboard") else (JS_DIR / name).read_text(encoding="utf-8")
 
 
 def _press_branch() -> str:
-    source = _text("library.js")
+    source = frontend_text("library.js")
     start = source.index('if (targetId === "library-view-whiteboard") {')
     return source[start : start + 2600]
 
@@ -58,7 +60,7 @@ def test_the_gallery_takes_the_early_list_once_and_only_while_it_is_young() -> N
 
 def test_the_board_code_follows_the_cards_in_idle_time() -> None:
     source = _text("boards-gallery.js")
-    show = source[source.index("renderLibraryBoardsGallery.show = ") :][:700]
+    show = source[source.index("renderLibraryBoardsGallery.show = ") :][:1300]
     assert show.index("await renderLibraryBoardsGallery()") < show.index('ensureModule("boards")')
     assert "requestIdleCallback" in show
     assert "window.initWhiteboard" in show, "with the board code in, the landing is the board code's own (it leaves an open board)"
@@ -104,3 +106,4 @@ def test_the_gallery_file_is_in_both_bundles_that_call_it() -> None:
     app = _text("app.js")
     library = re.search(r"\n  library: \[(.*?)\],\n", app, re.S).group(1)
     assert '"/js/boards-gallery.js"' in library, "the board code calls the gallery, so every bundle that carries it carries the gallery"
+

@@ -40,11 +40,13 @@ import logging
 import os
 import re
 import sys
+from contextvars import ContextVar
 from typing import TextIO
 
-from tessellate.ai import tools
+from tessellate.ai import tools, wiring
 from tessellate.core import deps
 
+wiring.register()
 logger = logging.getLogger(__name__)
 
 #: Newest first. `initialize` answers with the client's own version when it is
@@ -64,18 +66,71 @@ SERVER_VERSION = "0.1.0"
 CHAT_ONLY = frozenset({"get_app_navigation", "search_chat_history"})
 
 
+#: The HTTP client a request came from (`routes_mcp`, INBOX 1860): its name and
+#: whether its token may change notes. Per request, so two clients at once never
+#: see each other's; unset over stdio, where the Settings switch and
+#: `initialize`'s client name decide.
+_caller: ContextVar[dict | None] = ContextVar("mcp_caller", default=None)
+
+
 def writes_allowed() -> bool:
     """Whether an outside client may change notes. Off until the person turns
     it on (audit 1028 K13): a prompt-injected client could otherwise edit notes
-    silently, and the activity panel is the only trace."""
+    silently, and the activity panel is the only trace. Over HTTP the token
+    decides: it was made able to write, or it was not."""
+    caller = _caller.get()
+    if caller is not None:
+        return bool(caller.get("writes"))
     return bool(deps.get_config().get_preference("mcp_writes_enabled", False))
+
+
+def _who() -> str:
+    caller = _caller.get()
+    if caller is not None:
+        return caller.get("name") or "mcp client"
+    return _client["name"] or "mcp client"
+
+
+def _scope() -> dict | None:
+    """The HTTP client's note scope (core/mcp_scope.py), or None for the whole notebook."""
+    from tessellate.core import mcp_scope
+
+    caller = _caller.get()
+    scope = (caller or {}).get("scope")
+    return None if mcp_scope.is_whole(scope) else mcp_scope.clean(scope)
+
+
+def handle_as(caller: dict, message) -> dict | None:  # noqa: ANN001  # any JSON value
+    """`handle_request` for one HTTP client (`{"name", "writes", "scope"}`).
+
+    A scoped client's ids are worked out once per message and set where the
+    reading tools' one gate reads them (`mcp_scope.current`)."""
+    from tessellate.core import mcp_scope
+
+    mark = _caller.set(caller)
+    ids = None
+    try:
+        if (scope := _scope()) is not None:
+            with deps.get_db().session() as session:
+                ids = mcp_scope.note_ids(session, scope)
+        scoped = mcp_scope.current.set(ids)
+        try:
+            return handle_request(message)
+        finally:
+            mcp_scope.current.reset(scoped)
+    finally:
+        _caller.reset(mark)
 
 
 def offered_tools() -> list[tools.ToolSpec]:
     """Every tool this server will list and run: not destructive, not
     interactive, not turned off in Settings -> Tools, and, unless writes are
-    switched on, read-only."""
+    switched on, read-only. A scoped token gets only the tools its scope can
+    hold (`mcp_scope.SCOPED_TOOLS`)."""
+    from tessellate.core import mcp_scope
+
     writes = writes_allowed()
+    allowed = mcp_scope.SCOPED_TOOLS if _scope() is not None else None
     return [
         spec
         for spec in tools.TOOLS.values()
@@ -84,6 +139,7 @@ def offered_tools() -> list[tools.ToolSpec]:
         and spec.name not in CHAT_ONLY
         and tools.tool_enabled(spec.name)
         and (writes or _is_read_only(spec))
+        and (allowed is None or spec.name in allowed)
     ]
 
 
@@ -136,7 +192,7 @@ def _annotations(spec: tools.ToolSpec) -> dict:
     return {
         "readOnlyHint": _is_read_only(spec),
         "destructiveHint": bool(spec.destructive),
-        "openWorldHint": spec.name in ("web_search", "read_url"),
+        "openWorldHint": spec.name in tools.ONLINE_TOOLS,
     }
 
 
@@ -159,7 +215,7 @@ def _run_tool(name: str, arguments: dict) -> dict:
     """One offered tool, run against a fresh session, its plain result."""
     session = deps.get_db().session()
     try:
-        return tools.execute_tool(session, name, arguments, agent=_client["name"] or "mcp client")
+        return tools.execute_tool(session, name, arguments, agent=_who())
     finally:
         session.close()
 
@@ -316,11 +372,13 @@ def _call_tool(name: str, arguments: dict) -> dict:
             "content": [{"type": "text", "text": f"Unknown or unavailable tool '{name}'"}],
             "isError": True,
         }
+    from tessellate.core import mcp_scope
+
     session = deps.get_db().session()
     try:
-        result = tools.execute_tool(
-            session, name, arguments or {}, agent=_client["name"] or "mcp client"
-        )
+        scope = _scope()
+        why = mcp_scope.write_refusal(session, scope, name, arguments or {}) if scope is not None else ""
+        result = {"error": why} if why else tools.execute_tool(session, name, arguments or {}, agent=_who())
     finally:
         session.close()
     result = _clean_label(result)
@@ -340,7 +398,8 @@ class _Refused(Exception):
 def _initialize(message: dict) -> dict:
     params = message.get("params") or {}
     info = params.get("clientInfo") or {}
-    _client["name"] = str(info.get("name") or "") if isinstance(info, dict) else ""
+    if _caller.get() is None:  # an HTTP client is named by its token, not here
+        _client["name"] = str(info.get("name") or "") if isinstance(info, dict) else ""
     asked = params.get("protocolVersion")
     if asked in SUPPORTED_PROTOCOLS:
         version = asked
@@ -351,11 +410,16 @@ def _initialize(message: dict) -> dict:
     capabilities: dict = {"tools": {}, "prompts": {}}
     if _resources_offered():
         capabilities["resources"] = {}
-    return {
+    answer = {
         "protocolVersion": version,
         "capabilities": capabilities,
         "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
     }
+    if (scope := _scope()) is not None:
+        from tessellate.core import mcp_scope
+
+        answer["instructions"] = f"This link reaches only {mcp_scope.describe(scope)}. A new note must be filed inside that."
+    return answer
 
 
 def _tools_call(message: dict) -> dict:
@@ -464,5 +528,135 @@ def _serve_lines(stdin: TextIO, stdout: TextIO) -> None:
             stdout.flush()
 
 
+def skill_md(command: list[str], data_dir: str) -> str:
+    """A SKILL.md an agent (Claude Code and the like) keeps in its skills folder
+    (L-general-34): its description routes "my notes" intents here, and its body
+    runs `tool NAME --json` per offered tool. No token: the CLI runs in the
+    person's own shell, the same boundary as stdio."""
+    import shlex
+
+    rows = "\n".join(
+        f"- `{spec.name}`: {spec.description.strip().splitlines()[0]}" for spec in offered_tools()
+    )
+    #: Shell-quoted, not wrapped in double quotes: a `"`, `$` or backtick in
+    #: the folder or the interpreter's path broke out of them (review).
+    command, env = shlex.join(command), shlex.quote(f"TESSELLATE_DATA_DIR={data_dir}")
+    return (
+        "---\nname: tessellate\ndescription: Read and search the person's Tessellate "
+        "notebook. Use when they ask about their notes, what they wrote, or what is due.\n---\n\n"
+        f"Run with {env} set:\n\n"
+        f"    {command} tool NAME --json '{{\"key\": \"value\"}}'\n\n"
+        f"`{command} tool --list` lists every tool with its arguments. "
+        f"{TOKEN_ENV} must also be set, to the token Settings, Tools it can use, shows; it is not written here. "
+        "Output is one JSON line; exit 1 means the tool failed.\n\n"
+        f"Tools:\n{rows}\n"
+    )
+
+
+def cli(argv: list[str], out: TextIO) -> int:
+    """`python -m tessellate tool [NAME] [--args JSON] [--json]`: list the
+    offered tools, or run one and print its result. Always JSON on `out`
+    (`--json` is accepted so a script states what it expects). Exit 0 on
+    success, 1 for a tool that is unavailable or errored, 2 for bad arguments.
+    The shell already has the notebook's files, the same boundary as stdio."""
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="tessellate tool", add_help=False)
+    parser.add_argument("name", nargs="?")
+    parser.add_argument("--args", default="{}")
+    parser.add_argument("--json", action="store_true")
+    try:
+        given = parser.parse_args(argv)
+    except SystemExit:
+        out.write(json.dumps({"error": "usage: tool [NAME] [--args JSON] [--json]"}) + "\n")
+        return 2
+    deps.init_app_state()
+    if not given.name:
+        out.write(json.dumps({"tools": _tool_list_payload()}) + "\n")
+        return 0
+    try:
+        arguments = json.loads(given.args)
+    except json.JSONDecodeError:
+        arguments = None
+    if not isinstance(arguments, dict):
+        out.write(json.dumps({"error": "--args must be a JSON object"}) + "\n")
+        return 2
+    reply = _call_tool(given.name, arguments)
+    text = json.loads(reply["content"][0]["text"]) if not reply["isError"] or reply["content"][0]["text"].startswith("{") else None
+    if text is None:
+        out.write(json.dumps({"tool": given.name, "error": reply["content"][0]["text"]}) + "\n")
+        return 1
+    out.write(json.dumps({"tool": given.name, "result": text}) + "\n")
+    return 1 if reply["isError"] else 0
+
+
 if __name__ == "__main__":
     serve()
+
+
+def run_tool_command(argv: list[str], stdout: TextIO = sys.stdout) -> int:
+    """`tessellate tool NAME [--json ARGS]` (L-general-8): one tool call from a
+    shell, for an agent that runs commands but speaks no MCP. The same tools
+    and the same token as the server: the ones `offered_tools()` lists, and
+    `TESSELLATE_MCP_TOKEN` set to this notebook's token. `tool --list` prints
+    them. The result is the tool's own JSON on one line; exit 1 on an error."""
+    import argparse
+
+    parser = argparse.ArgumentParser(prog="tessellate tool", description="Run one of this notebook's tools and print its JSON result.")
+    parser.add_argument("name", nargs="?", help="the tool to run (tool --list names them)")
+    parser.add_argument("--json", default="{}", metavar="ARGS", help="the tool's arguments as one JSON object")
+    parser.add_argument("--list", action="store_true", help="list the tools this notebook offers, one JSON line each")
+    args = parser.parse_args(argv)
+    deps.init_app_state()
+    denied = _check_token(os.environ.get(TOKEN_ENV, ""))
+    if denied:
+        print(json.dumps({"error": denied}), file=stdout)
+        return 2
+    if args.list or not args.name:
+        for spec in offered_tools():
+            print(json.dumps({"name": spec.name, "description": spec.description, "parameters": spec.parameters}), file=stdout)
+        return 0
+    try:
+        arguments = json.loads(args.json)
+    except json.JSONDecodeError as error:
+        print(json.dumps({"error": f"--json is not JSON: {error.msg}"}), file=stdout)
+        return 2
+    if not isinstance(arguments, dict):
+        print(json.dumps({"error": "--json must be one JSON object"}), file=stdout)
+        return 2
+    _client["name"] = _client["name"] or "command line"
+    result = _call_tool(args.name, arguments)
+    text = result["content"][0]["text"]
+    if result["isError"] and not text.startswith("{"):
+        text = json.dumps({"error": text})
+    print(text, file=stdout)
+    return 1 if result["isError"] else 0
+
+
+def skill_snippet(command: list[str], env: dict[str, str]) -> str:
+    """A SKILL.md an agent that runs shell commands can keep (Settings, Tools
+    it can use): when to reach for this notebook, then which tool a request
+    maps to, one line each, and the command that runs it."""
+    import shlex
+
+    prefix = " ".join([*(f"{key}={shlex.quote(value)}" for key, value in env.items()), *map(shlex.quote, command)])
+    lines = [
+        "---",
+        "name: tessellate-notebook",
+        (
+            "description: Read and search the person's Tessellate notebook (their notes, reminders and documents). "
+            "Use when they ask what they wrote, saved or planned, or to find a note."
+        ),
+        "---",
+        "",
+        "Run one tool and read its JSON result:",
+        "",
+        f"    {prefix} tool NAME --json '{{\"argument\": \"value\"}}'",
+        "",
+        f"`{prefix} tool --list` prints each tool's arguments. Pick the tool by what is asked:",
+        "",
+    ]
+    for spec in offered_tools():
+        first = re.split(r"(?<=\.)\s", spec.description.strip(), maxsplit=1)[0]
+        lines.append(f"- {spec.name}: {first}")
+    return "\n".join(lines) + "\n"

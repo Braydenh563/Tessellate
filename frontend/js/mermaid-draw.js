@@ -1,20 +1,9 @@
-// mermaid-draw.js: the page's half of drawing a ```mermaid fence.
-//
-// Lazy (app.js `LAZY_MODULES.mermaid`): nothing here runs until a fence is on
-// screen, and the library itself (5 MB) is not loaded by this file at all. It
-// lives in a hidden same-origin frame (`/mermaid-frame`, mermaid-frame.js)
-// because the app's policy refuses the <style> and style= attributes Mermaid
-// writes; see the header of that file. This side posts `{id, source,
-// themeVariables}`, gets back `{id, svg}` or `{id, error}`, and shows the
-// svg as an <img> from a blob: URL, which keeps its own styles and sits
-// outside the page policy. Every Mermaid kind draws the same way, so there is
-// no drawing code of ours left for any of them.
-//
-// Who calls it: `renderMarkdown` (navigation.js) for chat, Ask and every other
-// rendered Markdown, after a short settle so a streaming reply is not drawn
-// per token; documents.js for Read (so for the print and the HTML export) and
-// for the Live widget. A fence that cannot be read stays the code block it is
-// with the reason under it.
+// mermaid-draw.js: the page's half of drawing a ```mermaid fence. Lazy (`LAZY_MODULES.mermaid`): nothing runs until a
+// fence is on screen. The library (5 MB) lives in a hidden sandboxed frame (`/mermaid-frame`, mermaid-frame.js), as the
+// app's policy refuses Mermaid's <style> and style= attributes. This side sends `{id, source, themeVariables}` on the
+// frame's port, gets `{id, svg}` or `{id, error}`, and shows the svg as an <img> from a blob: URL, outside the page
+// policy. Callers: `renderMarkdown` (navigation.js; chat, Ask, every rendered Markdown, after a short settle) and
+// documents.js (Read, print, HTML export, the Live widget). A fence that cannot be read stays code with the reason under it.
 
 // MERMAID-DRAW-PROTOCOL-BEGIN
 //: The frame's answer is taken only from the window this page framed, from
@@ -75,6 +64,8 @@
 
   const mermaidState = {
     frame: null,
+    //: The frame document's end of its MessageChannel: the only way a diagram goes in (L-documents-180).
+    port: null,
     ready: null,
     waiting: new Map(),
     seq: 0,
@@ -91,11 +82,18 @@
   const MERMAID_WAIT_MS = 25000;
 
   function mermaidOnMessage(event) {
-    if (!mermaidResultAccepts(event, mermaidState.frame && mermaidState.frame.contentWindow, location.origin)) return;
+    if (!mermaidResultAccepts(event, mermaidState.frame && mermaidState.frame.contentWindow, "null")) return;
+    //: Only the first document's "ready" counts, with its port: one navigated to later gets no diagram (L-documents-180).
+    if (event.data.type !== "ready" || !mermaidState.readyDone || mermaidState.port || !event.ports?.[0]) return;
+    mermaidState.port = event.ports[0];
+    mermaidState.port.onmessage = mermaidOnResult;
+    mermaidState.readyDone(true);
+  }
+
+  //: A drawn diagram, on the port the frame's own document handed over.
+  function mermaidOnResult(event) {
     const data = event.data;
-    if (data.type === "ready" && mermaidState.readyDone) {
-      mermaidState.readyDone(true);
-    } else if (data.type === "result" && mermaidState.waiting.has(data.id)) {
+    if (data && data.type === "result" && mermaidState.waiting.has(data.id)) {
       const done = mermaidState.waiting.get(data.id);
       mermaidState.waiting.delete(data.id);
       done(typeof data.svg === "string" ? { svg: data.svg } : { error: String(data.error || "This diagram could not be drawn.") });
@@ -122,19 +120,27 @@
       frame.title = "Diagram renderer";
       frame.setAttribute("aria-hidden", "true");
       frame.tabIndex = -1;
+      //: Scripts only: an opaque origin ("null" on its messages, "*" on ours), so where sites are isolated (Chrome, Edge, WebView2) Mermaid loads and lays out in
+      //: another process, not on this page's thread (L-documents-130, dgm130.js, 4x CPU, cold 40-box flowchart: longest task 1,111 -> 113 ms).
+      frame.setAttribute("sandbox", "allow-scripts");
+      //: A second load is the frame navigated away from its page: it is dropped, and the next fence makes a new one.
+      frame.addEventListener("load", () => (frame.dataset.loaded ? mermaidDropFrame(frame) : (frame.dataset.loaded = "1")));
       frame.src = "/mermaid-frame";
       mermaidState.frame = frame;
       document.body.appendChild(frame);
     }).then((ok) => {
       //: A frame that never answered is dropped so the next fence tries again.
-      if (!ok) {
-        mermaidState.frame?.remove();
-        mermaidState.frame = null;
-        mermaidState.ready = null;
-      }
+      if (!ok) mermaidDropFrame(mermaidState.frame);
       return ok;
     });
     return mermaidState.ready;
+  }
+
+  function mermaidDropFrame(frame) {
+    if (!frame || frame !== mermaidState.frame) return;
+    frame.remove();
+    mermaidState.port?.close();
+    Object.assign(mermaidState, { frame: null, ready: null, port: null });
   }
 
   // --- the app's colours, as Mermaid's variables --------------------------------
@@ -337,6 +343,73 @@
     return `${themeKey}\u0000${source}`;
   }
 
+  //: **Drawn pictures outlast a reload** (L-documents-130): a 40-box flowchart took 3 s of the main
+  //: thread at 4x CPU to load Mermaid and lay it out on every open. The finished SVG is kept in
+  //: IndexedDB on this device, keyed as the memory cache is (theme and source), so a diagram seen
+  //: before is shown without the frame. The newest `MERMAID_DISK_MAX` are kept; the lock empties
+  //: the store with the undo histories (vault-unlock.js), since a picture holds its words.
+  // MERMAID-DISK-BEGIN
+  const MERMAID_DISK_MAX = 120;
+  //: The keys to drop so `max` remain: the ones used longest ago. `rows` is [key, usedAt].
+  function mermaidDiskPrune(rows, max) {
+    if (rows.length <= max) return [];
+    return rows.slice().sort((a, b) => a[1] - b[1]).slice(0, rows.length - max).map((row) => row[0]);
+  }
+  // MERMAID-DISK-END
+  const mermaidDisk = {
+    db: null,
+    open() {
+      if (this.db) return this.db;
+      this.db = new Promise((resolve) => {
+        if (typeof indexedDB === "undefined") return resolve(null);
+        try {
+          const request = indexedDB.open("memorymap-mermaid", 1);
+          request.onupgradeneeded = () => request.result.createObjectStore("svg");
+          //: The lock's delete is not held up by this open connection.
+          request.onsuccess = () => resolve(Object.assign(request.result, { onversionchange: () => (request.result.close(), (this.db = null)) }));
+          request.onerror = request.onblocked = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+      return this.db;
+    },
+    //: Resolves to the kept result or null; a store that will not open is simply a miss.
+    get(key) {
+      return this.open().then((db) => db && new Promise((resolve) => {
+        try {
+          const request = db.transaction("svg").objectStore("svg").get(key);
+          request.onsuccess = () => resolve(typeof request.result?.svg === "string" ? request.result : null);
+          request.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      }));
+    },
+    put(key, result) {
+      this.open().then((db) => {
+        if (!db) return;
+        try {
+          const store = db.transaction("svg", "readwrite").objectStore("svg");
+          store.put({ svg: result.svg, key: result.key, at: Date.now() }, key);
+          //: The count is read in the same transaction; pruning walks the rows only past the cap.
+          const count = store.count();
+          count.onsuccess = () => {
+            if (count.result <= MERMAID_DISK_MAX) return;
+            const rows = [];
+            store.openCursor().onsuccess = (event) => {
+              const cursor = event.target.result;
+              if (cursor) return rows.push([cursor.key, cursor.value.at || 0]), cursor.continue();
+              for (const old of mermaidDiskPrune(rows, MERMAID_DISK_MAX)) store.delete(old);
+            };
+          };
+        } catch {
+          /* a full or closed store keeps the memory cache only */
+        }
+      });
+    },
+  };
+
   //: The answer already known for this source in the theme in force, or null.
   //: A figure built from a known answer is complete at once, which is what lets
   //: a print or a redraw on a caret move be synchronous.
@@ -410,6 +483,16 @@
     const key = mermaidCacheKey(theme.key, source);
     const hit = mermaidState.cache.get(key);
     if (hit) return Promise.resolve(hit);
+    return mermaidDisk.get(key).then((kept) => {
+      if (!kept) return mermaidDrawn(source, theme, key, marks);
+      mermaidState.cache.set(key, kept);
+      if (mermaidState.cache.size > MERMAID_CACHE_MAX) mermaidState.cache.delete(mermaidState.cache.keys().next().value);
+      return kept;
+    });
+  }
+
+  //: A source neither cache holds, drawn by the frame and kept in both.
+  function mermaidDrawn(source, theme, key, marks) {
     return mermaidEnsureFrame().then((ok) => {
       if (!ok) return { error: "The diagram renderer did not load.", transient: true };
       return new Promise((resolve) => {
@@ -422,10 +505,7 @@
           clearTimeout(timer);
           resolve(result);
         });
-        mermaidState.frame.contentWindow.postMessage(
-          { type: "render", id, source: marks.reduce((text, [code, stand]) => text.split(code).join(stand), source), themeVariables: theme.variables },
-          location.origin
-        );
+        mermaidState.port.postMessage({ type: "render", id, source: marks.reduce((text, [code, stand]) => text.split(code).join(stand), source), themeVariables: theme.variables });
       });
     }).then((result) => {
       if (result.svg) {
@@ -436,6 +516,7 @@
         mermaidState.cache.set(key, result);
         if (mermaidState.cache.size > MERMAID_CACHE_MAX) mermaidState.cache.delete(mermaidState.cache.keys().next().value);
         mermaidState.bad.delete(source);
+        mermaidDisk.put(key, result);
       } else if (!result.transient) {
         mermaidState.bad.set(source, result.error);
       }
@@ -449,7 +530,10 @@
   //: its own styles and is outside the page policy). The old URL is revoked.
   function mermaidShow(figure, result, source) {
     const svg = result.svg;
-    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    //: A moving arrow (`e1@{ animate: true }`) holds still under reduced motion, the app's switch or the system's (L-documents-58).
+    const still = reducedMotionWanted();
+    const shown = still && /edge-animation/.test(svg) ? svg.replace(/(<svg\b[^>]*>)/, "$1<style>[class*='edge-animation']{animation:none !important}</style>") : svg;
+    const url = URL.createObjectURL(new Blob([shown], { type: "image/svg+xml" }));
     const img = document.createElement("img");
     img.className = "md-mermaid-img";
     img.alt = mermaidAltFor(source);
@@ -463,7 +547,76 @@
     figure.replaceChildren(img, ...figure.querySelectorAll(":scope > .dgm-overlay"));
     figure.classList.remove("md-mermaid-pending");
     figure.removeAttribute("aria-busy");
+    //: The builder's own picture selects blocks; only a document's picture follows a block's link.
+    if (!figure.closest(".dgm-picture, .dgm-template-figure")) mermaidShow.links(figure, svg, source);
   }
+
+  //: L-documents-78: the picture is an <img> under the strict level, so a `click` link cannot live in it. A layer of buttons over
+  //: it, one per linked block (`n.href`, https or `[[note]]` only), is placed from the node boxes of the drawn SVG (a node's
+  //: translate, on the node or on the link around it, and its rect, circle or polygon) as shares of the viewBox, so it follows the picture's size. A property of
+  //: `mermaidShow`, not a global.
+  mermaidShow.links = (figure, svg, source) => {
+    const model = window.diagramModel?.parse(source);
+    const linked = (model?.nodes || []).filter((n) => /^(?:https?:\/\/[^\s"]+|\[\[[^\]"\n]+\]\])$/i.test(n.href || ""));
+    if (!linked.length) return;
+    const svgDoc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    const view = (svgDoc.documentElement.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+    if (view.length !== 4 || !(view[2] > 0 && view[3] > 0)) return;
+    const layer = document.createElement("div");
+    layer.className = "md-mermaid-hit";
+    for (const n of linked) {
+      const g = [...svgDoc.querySelectorAll("g.node")].find((el) => new RegExp(`(?:^|-)flowchart-${n.id.replace(/[^\w-]/g, "\\$&")}-\\d+$`).test(el.id));
+      const at = /translate\(\s*(-?[\d.]+)[ ,]+(-?[\d.]+)\s*\)/.exec(g?.getAttribute("transform") || g?.parentNode.getAttribute?.("transform") || "");
+      if (!g || !at) continue;
+      const xs = [];
+      const ys = [];
+      for (const el of g.querySelectorAll("rect, circle, ellipse, polygon")) {
+        if (el.localName === "rect") {
+          const [x, y, w, h] = ["x", "y", "width", "height"].map((k) => Number(el.getAttribute(k)) || 0);
+          xs.push(x, x + w);
+          ys.push(y, y + h);
+        } else if (el.localName === "polygon") {
+          for (const pair of (el.getAttribute("points") || "").trim().split(/\s+/)) {
+            const [x, y] = pair.split(",").map(Number);
+            if (Number.isFinite(x) && Number.isFinite(y)) xs.push(x), ys.push(y);
+          }
+        } else {
+          const rx = Number(el.getAttribute("r") || el.getAttribute("rx")) || 0;
+          const ry = Number(el.getAttribute("r") || el.getAttribute("ry")) || 0;
+          xs.push(-rx, rx);
+          ys.push(-ry, ry);
+        }
+      }
+      if (!xs.length) continue;
+      const left = Number(at[1]) + Math.min(...xs);
+      const top = Number(at[2]) + Math.min(...ys);
+      const hit = document.createElement("button");
+      hit.type = "button";
+      hit.className = "md-mermaid-hit-node";
+      hit.title = n.tip || `Open ${n.href}`;
+      hit.setAttribute("aria-label", `Open the link of ${n.text}`);
+      hit.style.left = `${((left - view[0]) / view[2]) * 100}%`;
+      hit.style.top = `${((top - view[1]) / view[3]) * 100}%`;
+      hit.style.width = `${((Math.max(...xs) - Math.min(...xs)) / view[2]) * 100}%`;
+      hit.style.height = `${((Math.max(...ys) - Math.min(...ys)) / view[3]) * 100}%`;
+      //: A press on the figure puts the caret on its fence in Live, which swaps the figure for its text before the click lands.
+      for (const kind of ["mousedown", "pointerdown", "touchstart"]) hit.addEventListener(kind, (event) => event.stopPropagation(), { passive: true });
+      hit.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        //: The link path is the document bundle's; a figure in a chat answer asks for it first.
+        if (!(await ensureModule("library"))) return;
+        if (n.href.startsWith("[[")) docOpenWikiTarget(n.href.slice(2, -2));
+        else docOpenLink(n.href);
+      });
+      layer.append(hit);
+    }
+    if (!layer.childElementCount) return;
+    //: The layer is the picture's own box without a watcher: the image is as wide as its viewBox, or the figure when that is
+    //: narrower, centred, and the layer takes the same width and ratio (the CSS centres it).
+    layer.style.width = `min(100%, ${Math.ceil(view[2])}px)`;
+    layer.style.aspectRatio = `${Math.ceil(view[2])} / ${Math.ceil(view[3])}`;
+    figure.append(layer);
+  };
 
   //: Fill a figure for `source`; resolves to the result. `onDone(result)` runs
   //: once the picture (or the refusal) is known, whether that was at once or
@@ -543,7 +696,7 @@
         await openDocument(doc.id);
         offerCreateUndo(doc);
       } catch (error) {
-        toast(error.message || "Couldn't make the diagram.", true);
+        toast(error.message || voiceLine("failed", "make the diagram"), true);
       } finally {
         open.disabled = false;
       }
@@ -616,6 +769,8 @@
       if (!img.mermaidSvg || !into[i]) return;
       into[i].setAttribute("src", `data:image/svg+xml;charset=utf-8,${encodeURIComponent(img.mermaidSvg)}`);
     });
+    //: The layer of link buttons is for this page only; a saved file keeps the picture.
+    clone.querySelectorAll(".md-mermaid-hit").forEach((layer) => layer.remove());
   }
 
   // --- the theme moved ----------------------------------------------------------

@@ -145,7 +145,7 @@ def wrote_ago(out: _Answer, question: str, view: NoteView) -> bool:
     if not re.search(r"\bhow long ago\b", question, re.I):
         return False
     when = view.written
-    day = f"{when:%A} {when.day} {when:%B}" + (f" {when.year}" if when.year != out.today.year else "")
+    day = realise.say_day(when, out.today)
     out.m(f"You wrote the {view.title} note {ago((out.today - when).days)}, on {day}.")
     return True
 
@@ -266,8 +266,57 @@ def where_written(question: str, notes: list[dict], *, today: date | None = None
     out.parts.append(("template", f". It is in {realise.count_word(others)} other note{'s' if others != 1 else ''} too." if others else "."))
     if best is not None:  # the title alone may hold the words
         out.parts.append(("template", " It reads: "))
+        #: "It reads:" promises the note's own words, as "It begins:" does (L-chat-330): quoted, not shifted.
+        out.verbatim = True
         out.q(best, words)
     return _result(out.parts, "where", out.rows)
+
+
+_WHEN_ABOUT = lazy_compile(
+    r"^when (?:did|have|had) (?:i|we) (?:write|wrote|written|jot|jotted|note|noted|mention|mentioned|save|saved|record|recorded)"
+    r"(?: down)? (?:about|on) (?P<rest>\S.*)$",
+    re.I,
+)
+
+
+def _when_about_stems(question: str) -> set[str]:
+    """The subject's word stems in "when did I write about X", empty when it is not that question."""
+    found = _WHEN_ABOUT.match(_plain(question))
+    if not found:
+        return set()
+    words = re.findall(r"[\w'-]+", _FILLER.sub("", found.group("rest")))
+    return {_stem(w) for w in words if w.lower() not in _ASKED_STOP and len(w) > 1}
+
+
+def _say_ago_on(out: _Answer, day: date, today: date) -> None:
+    """", 3 days ago, on Tuesday": how long ago, then the day."""
+    out.m(ago((today - day).days))
+    out.parts.append(("template", f", on {realise.say_day(day, today)}"))
+
+
+def when_written_about(question: str, notes: list[dict], *, today: date | None = None) -> dict | None:
+    """"When did I write about Harbor pricing" leads with the day the best-matching
+    note was written, and edited when it was (L-chat-375); None when no note holds every word."""
+    stems = _when_about_stems(question)
+    if not stems:
+        return None
+    today = today or user_today()
+    views = _views(notes)
+    held = [v for v in views if v.written and all(_holds(st, v.words) for st in stems)]
+    if not held:
+        return None
+    view = min(held, key=lambda v: _where_rank(v, stems))
+    out = _Answer({v.id: v for v in views}, today)
+    out.parts.append(("template", "You wrote about it in "))
+    out.name(view)
+    out.listed(view)  # the note is the source: a row by its name, so the answer is grounded and cited
+    out.parts.append(("template", ", "))
+    _say_ago_on(out, view.written, today)
+    if (edited := _edited_day(view.note)) and edited != view.written:
+        out.parts.append(("template", ", and last edited it "))
+        _say_ago_on(out, edited, today)
+    out.parts.append(("template", "."))
+    return _result(out.parts, "when", out.rows)
 
 
 # --- R3-4: the first or last note about a subject ---------------------------------------
@@ -365,10 +414,38 @@ def something_old(question: str, notes: list[dict], *, today: date | None = None
         out.parts.append(("template", "."))
         return _result(out.parts, "what")
     out.parts.append(("template", ". It begins: "))
+    #: "It begins:" promises the note's own words, so they are quoted as written (L-chat-330).
+    out.verbatim = True
     out.q(first, [])
     return _result(out.parts, "what", out.rows)
 
 
 def answer(question: str, notes: list[dict], *, today: date | None = None, salt: str = "", turn: int | None = None) -> dict | None:
     """The first of the three that the question is."""
-    return what_if(question, notes, today=today) or where_written(question, notes, today=today) or something_old(question, notes, today=today, salt=salt, turn=turn)
+    return what_if(question, notes, today=today) or when_written_about(question, notes, today=today) or where_written(question, notes, today=today) or something_old(question, notes, today=today, salt=salt, turn=turn)
+
+
+# --- "what is on my list" when one note is the only list ------------------------------
+
+_MY_LIST = lazy_compile(r"^what(?:'s| is| are)? (?:on|in) (?:my|the) (?:check ?)?lists?$", re.I)
+_LIST_LINE = lazy_compile(r"(?:[-*+]|\d{1,3}[.)])\s|\[[ xX]\]")
+
+
+def only_list_question(question: str, notes: list[dict]) -> str:
+    """"what is on my list" when exactly one note is a list (a title, up to two
+    lines of intro, then two or more items) is asked of that note by name:
+    "What is in Packing?" (L-chat-14). The question as typed otherwise."""
+    from tessellate.ai import composer_frame
+
+    if not _MY_LIST.match(" ".join((question or "").split()).strip(" ?.!")):
+        return question
+    names = []
+    for note in notes:
+        content = str(note.get("content") or "")
+        lines = [ln.strip() for ln in content.splitlines() if ln.strip()][1:]
+        kinds = [bool(_LIST_LINE.match(ln)) for ln in lines]
+        first = kinds.index(True) if True in kinds else len(kinds)
+        title = composer_frame.title_line(content)
+        if title and first <= 2 and len(kinds) - first >= 2 and all(kinds[first:]):
+            names.append(title)
+    return f"What is in {names[0]}?" if len(names) == 1 else question

@@ -272,7 +272,6 @@ def test_rotate_vault_key_interrupted_leaves_notes_readable_with_the_old_key(
     """Simulates a failure partway through re-encryption (a corrupt row, a
     crash mid-loop) and proves nothing was committed: the vault row and every
     note's ciphertext are untouched, and the OLD password still opens them."""
-    from tessellate.api import routes_auth
     from tessellate.core import crypto
 
     headers = _setup(client)
@@ -290,7 +289,7 @@ def test_rotate_vault_key_interrupted_leaves_notes_readable_with_the_old_key(
         calls["n"] += 1
         raise RuntimeError("simulated crash mid-rotation")
 
-    monkeypatch.setattr(routes_auth.crypto, "encrypt", _boom)
+    monkeypatch.setattr(crypto, "encrypt", _boom)
     with pytest.raises(RuntimeError):
         client.post(
             "/auth/rotate-vault-key",
@@ -298,7 +297,7 @@ def test_rotate_vault_key_interrupted_leaves_notes_readable_with_the_old_key(
             headers=headers,
         )
     assert calls["n"] >= 1
-    monkeypatch.setattr(routes_auth.crypto, "encrypt", real_encrypt)
+    monkeypatch.setattr(crypto, "encrypt", real_encrypt)
 
     # The session token from before the crash is still valid, commit never
     # ran: and the note is still readable under the untouched, old key.
@@ -315,10 +314,18 @@ def test_unlock_throttles_a_run_of_wrong_passwords(client, monkeypatch):
     binds localhost, but people put it behind tunnels to reach it from a
     phone, a server log showed a public address arriving through a proxy , 
     and a four-character floor is PIN territory without a throttle."""
+    import time as real_time
+    import types
+
     from tessellate.api import routes_auth
 
     monkeypatch.setattr(routes_auth, "_failed_unlocks", [])
     _setup(client)
+    # A fixed clock (CI 0f37f1b69: five bcrypt checks on a loaded runner outlasted the wait they earned, so the right
+    # password got in): the throttle's own reads stand still, nothing else in the module's `time` changes.
+    clock = types.SimpleNamespace(**{k: getattr(real_time, k) for k in dir(real_time) if not k.startswith("__")})
+    clock.time = lambda: 1_900_000_000.0
+    monkeypatch.setattr(routes_auth, "time", clock)
     for _ in range(routes_auth._FAILURE_ALLOWANCE):
         response = client.post("/auth/unlock", json={"password": "nope"})
         assert response.status_code == 401
@@ -385,23 +392,48 @@ def test_the_jobs_stream_route_ends_when_its_header_session_is_signed_out(client
     and the `X-Auth-Token` header (EventSource cannot send one, so none is
     used), the same source `require_unlock` reads; the per-tick check reads it
     too. The session is signed out once the stream has passed its opening check."""
-    import time
-
     from tessellate.api import routes_auth, routes_tasks
 
     monkeypatch.setattr(routes_tasks, "_STREAM_POLL_SECONDS", 0.02)
     headers = _setup(client)
     real = routes_tasks.list_tasks
+    ticks: list[int] = []
+    still_open = routes_auth.session_still_open
+
+    def checked(*args, **kwargs):  # noqa: ANN002, ANN003, ANN202
+        ticks.append(1)
+        return still_open(*args, **kwargs)
+
+    monkeypatch.setattr(routes_auth, "session_still_open", checked)
+
+    listed: list[int] = []
 
     def list_then_sign_out() -> dict:
         body = real()
+        listed.append(1)
         routes_auth._active_tokens.clear()
         return body
 
     monkeypatch.setattr(routes_tasks, "list_tasks", list_then_sign_out)
-    started = time.monotonic()
     with client.stream("GET", "/jobs/stream?seconds=30", headers=headers) as reply:
         assert reply.status_code == 200
         body = "".join(reply.iter_text())
     assert "event: jobs" in body
-    assert time.monotonic() - started < 10
+    #: Event, not a clock: a stream that kept running would list the tasks again
+    #: on its second look, so one listing means it ended at the first check.
+    assert len(listed) == 1
+
+
+@pytest.mark.parametrize("act", ["lock-all", "change-password"])
+def test_lock_all_and_a_password_change_end_every_tool_token(client, act):
+    """L-general-450: an MCP token kept reading and writing after the panic
+    button and after a password change."""
+    from tessellate.core import mcp_clients
+
+    headers = _setup(client)
+    made = client.post("/mcp-clients", json={"name": "Claude", "writes": True}, headers=headers).json()
+    assert mcp_clients.match(made["token"]) is not None
+    body = {"current_password": "first-pass", "new_password": "second-pass"} if act == "change-password" else None
+    reply = client.post(f"/auth/{act}", json=body, headers=headers)
+    assert reply.status_code == 200
+    assert mcp_clients.match(made["token"]) is None

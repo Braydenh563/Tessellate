@@ -257,6 +257,41 @@ def _sources_block(sources: list[dict] | None) -> str:
     )
 
 
+_PLACEHOLDER = re.compile(r"\[([^\]\n]{2,40})\](?!\()")
+_TIME = re.compile(r"\b\d{1,2}(?::\d{2})?\s*[ap]\.?m\b", re.IGNORECASE)
+_NUMBER = re.compile(r"\b\d[\d,]*(?:\.\d+)?\b")
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[\s,.]", "", text.lower())
+
+
+def unsourced_specifics(draft: str, *given: str) -> list[str]:
+    """Times, numbers and `[Your Name]` placeholders in `draft` that none of
+    `given` (thoughts, the old draft, the notes) holds (L-documents-77).
+
+    A real 1.5B model invented "9 AM" against a prompt that forbids it; a
+    prompt cannot make a small model obey, so the pass names what to check.
+    Times are read before bare numbers, so "9 AM" is one item, not two."""
+    source = "\n".join(given)
+    times = {_norm(m.group()) for m in _TIME.finditer(source)}
+    numbers = {_norm(m.group()) for m in _NUMBER.finditer(_TIME.sub(" ", source))}
+    numbers |= {_norm(n) for t in times for n in re.findall(r"\d+", t)}
+    lowered = source.lower()
+    found = [m.group() for m in _PLACEHOLDER.finditer(draft) if re.search(r"[a-z]", m.group(1), re.IGNORECASE) and m.group(1).lower() not in lowered]
+    found += [m.group().strip() for m in _TIME.finditer(draft) if _norm(m.group()) not in times]
+    found += [m.group() for m in _NUMBER.finditer(_TIME.sub(" ", draft)) if _norm(m.group()) not in numbers]
+    # The draft's own order, each once.
+    order = {item: draft.find(item) for item in found}
+    return sorted(dict.fromkeys(found), key=lambda item: order[item])
+
+
+def _unsourced(text: str, thoughts: str, draft: str | None, instruction: str, sources: list[dict] | None) -> list[str]:
+    """`unsourced_specifics` against everything the pass was given."""
+    notes = [s.get("content") or "" for s in sources or []]
+    return unsourced_specifics(text, thoughts or "", draft or "", instruction, *notes)
+
+
 def build_messages(
     thoughts: str,
     draft: str | None,
@@ -402,6 +437,7 @@ def compose_stream(
         "thinking": "".join(thinking),
         "message": "",
         "ollama_running": True,
+        "unsourced": _unsourced(text, thoughts, draft, instruction, sources),
     }
 
 
@@ -421,14 +457,14 @@ def composed(
     `said` gives; else the draft untouched and `message` saying the pass
     needs a model. A plain revision (no kind) keeps the offline message it
     always had, which names the way to a model."""
-    from tessellate.ai import composer, composer_mermaid, composer_write
+    from tessellate.ai import composer, composer_extra, composer_mermaid, composer_write
 
     done = composer_write.compose(
         kind=kind, thoughts=thoughts, draft=draft or "", instruction=instruction, tone=tone, length=length,
         sources=sources, today=today or composer.user_today(),
     )
     if done.shape == "diagram":
-        text, said = composer_mermaid.drafted(draft if (draft or "").strip() else thoughts, instruction, sources)
+        text, said = composer_extra.more_drafted(instruction, sources) or composer_mermaid.drafted(draft if (draft or "").strip() else thoughts, instruction, sources)
         done = composer_write.Pass(text, said if text else "", "diagram") if text else composer_write.Pass("", said)
     if done.text.strip():
         return {"draft": done.text, "thinking": "", "message": "", "said": done.message, "by": "composer", "ollama_running": False}

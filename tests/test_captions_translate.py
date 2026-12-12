@@ -1,5 +1,5 @@
-"""Translate under the live captions (ledger libr-1011 row 1222: "Live
-translated captions not built").
+"""Translate under the live captions (ledger libr-1011 row 1222, live
+translated captions, built here).
 
 The dock translates each *finished* line through the offline translator's
 worker, in order, one at a time, and shows the last two under the running
@@ -17,10 +17,11 @@ from pathlib import Path
 
 import pytest
 from tests import _js_scope
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = _js_scope.unwrapped((ROOT / "frontend" / "js" / "captions.js").read_text(encoding="utf-8"))
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 
 
 def _block(start: str, end: str) -> str:

@@ -15,8 +15,9 @@ against now. `ai/timetravel.py` holds the reasoning; these are the spec's
 from __future__ import annotations
 
 import json
-import time
 from datetime import date, datetime, timedelta, timezone
+
+from sqlalchemy import event
 
 from tessellate.ai import timetravel
 from tessellate.core.database import EntryRevision
@@ -140,11 +141,19 @@ def test_the_gate_as_of_retrieval_over_200_candidates_is_under_a_second(session)
                 [0, 20, 40, 60],
             )
         )
-    started = time.perf_counter()
-    picked = timetravel.rewind(session, "reactor schedule draft", T0 + timedelta(days=30), entries, limit=5)
-    elapsed = time.perf_counter() - started
+    # Counted, not timed (L-general-70): the second came from reading every
+    # candidate's history in one query, so the bound is that query count, which a
+    # loaded runner cannot stretch (3.5 s on CI, 0.6 s here, the same work).
+    statements = []
+    engine = session.get_bind()
+    count = lambda *args: statements.append(args[2])  # noqa: E731
+    event.listen(engine, "before_cursor_execute", count)
+    try:
+        picked = timetravel.rewind(session, "reactor schedule draft", T0 + timedelta(days=30), entries, limit=5)
+    finally:
+        event.remove(engine, "before_cursor_execute", count)
     assert len(picked) == 5 and all(p.text.endswith("draft 1") for p in picked)
-    assert elapsed < 1.0, f"{elapsed:.3f}s"
+    assert len(statements) <= 1, statements
 
 
 def test_a_window_too_old_for_the_kept_history_is_marked_not_exact(session):
@@ -156,3 +165,10 @@ def test_a_window_too_old_for_the_kept_history_is_marked_not_exact(session):
     early = timetravel.text_as_of(session, entry, T0 + timedelta(days=5))
     assert early.text == "v1" and not early.exact
     assert date(2026, 3, 1) == T0.date()
+
+
+def test_an_attached_note_written_after_the_day_is_not_a_record(ai_client, fake_ollama, session):
+    """Deep audit 1212 ai row 2: a 2025 answer listed a later attached note as "You attached it"."""
+    entry = _note_with_history(session, BATCH, [0, 30, 60])
+    body = ai_client.post("/chat", json={"question": "what batch size?", "as_of": "2025-01-01", "note_ids": [entry.id]}).json()
+    assert [row["id"] for row in body["raw_results"]] == []

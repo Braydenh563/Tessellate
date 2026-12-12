@@ -1,0 +1,699 @@
+// Tessellate: the graph canvas, fit and motion (graph-canvas.js and its siblings).
+//
+// Fitting the view around the panels, the tween from the prior layout, the fades and
+// glides, cooling, and the one draw request that schedules a frame.
+
+(() => {
+  const GC = window.GraphCanvasKit;
+  const { GC_DIM_ALPHA, gcStill, gcTab, gcTreeFrameNodes } = GC;
+
+  const GC_HOVER_GROW = 3;         // half the gap from a core to its own halo
+
+  //: **A fit is balanced on what was drawn** (the owner, 2026-10-10, two
+  //: screenshots: "this is my graph's fitted view and it is a bit off",
+  //: "thats more fitted"). `fitGraphToView` pads every dot by the same 34
+  //: world units for a label that only some dots get, and only under them, so
+  //: the fitted map sat high or low and off to a side: measured on 60 notes at
+  //: 1440x900, margins left 318, right 351, top 96, bottom 80. After a fit
+  //: lands, the next frame's dots, placed names and topic plates are measured
+  //: on screen and the camera is set once so the drawing is centred with the
+  //: fit's own margin on the axis that limits it. The names keep their screen
+  //: size whatever the zoom, so the scale is solved with their overhang held
+  //: fixed rather than scaled with the dots.
+  //: `passes` more are allowed after this one: a new zoom places a different
+  //: set of names, so a second look settles what the first changed.
+  function gcBalanceFit(s, placed, passes = 0) {
+    //: Not gated on `userZoomed`: the Fit button is pressed after a pan, and
+    //: a gesture after the fit clears `fitCheck` instead (the zoom handler).
+    //: Nor while the warm-up plays (`gcFrameIntro`): the drawn notes are on
+    //: their way to the frame, not in it.
+    if (s.size !== "full" || !s.nodes.length || !s.svg || !s.zoom || s.intro || s.fitPart) return;
+    const t = s.transform;
+    const W = s.dims.w;
+    const H = s.dims.h;
+    let dMinX = Infinity, dMaxX = -Infinity, dMinY = Infinity, dMaxY = -Infinity;
+    for (const node of s.nodes) {
+      if (!Number.isFinite(node.x) || !GC.gcVisibleAtTime(node, s)) continue;
+      const r = node.r || 6;
+      dMinX = Math.min(dMinX, node.x - r);
+      dMaxX = Math.max(dMaxX, node.x + r);
+      dMinY = Math.min(dMinY, node.y - r);
+      dMaxY = Math.max(dMaxY, node.y + r);
+    }
+    if (!Number.isFinite(dMinX)) return;
+    let cMinX = dMinX, cMaxX = dMaxX, cMinY = dMinY, cMaxY = dMaxY;
+    for (const box of [...(placed || []), ...(s.topicPlates || [])]) {
+      cMinX = Math.min(cMinX, box.left);
+      cMaxX = Math.max(cMaxX, box.right);
+      cMinY = Math.min(cMinY, box.top);
+      cMaxY = Math.max(cMaxY, box.bottom);
+    }
+    //: Overhang past the dots, in screen pixels: constant under a zoom.
+    const over = {
+      left: (dMinX - cMinX) * t.k,
+      right: (cMaxX - dMaxX) * t.k,
+      top: (dMinY - cMinY) * t.k,
+      bottom: (cMaxY - dMaxY) * t.k,
+    };
+    const box = { minX: dMinX, maxX: dMaxX, minY: dMinY, maxY: dMaxY };
+    const insets = gcFitInsets(s);
+    const shown = s.nodes.filter((n) => Number.isFinite(n.x) && GC.gcVisibleAtTime(n, s));
+    const { k, x, y } = graphFitClear(graphFitFrame(box, W, H, insets, over), box, W, H, insets, over, shown, (n) => n.r || 6);
+    if (!graphMinimapFinite(x, y, k)) return;
+    //: Within a pixel and a percent is already balanced: no motion for nothing.
+    if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
+    const framed = d3.zoomIdentity.translate(x, y).scale(k);
+    const still = gcStill();
+    const again = () => {
+      if (passes <= 0) return;
+      s.fitCheck = passes;
+      gcRequestDraw(s);
+    };
+    if (still || s.canvas?.style.opacity === "0") {
+      s.svg.interrupt().call(s.zoom.transform, framed);
+      again();
+    } else graphGlide(s.svg, s.zoom, "transform", [framed], 220).on("end", again);
+  }
+
+  //: The overlays a fit keeps the notes out from under, as the depth each one
+  //: takes from an edge of the map, in screen pixels (`graphFitFrame`): the
+  //: dock along the top, the legend along the bottom, and whichever panel is
+  //: open over the map (the owner, INBOX 792: fitting "should be based on what
+  //: panels are currently showing and the screen resolution/size"). Each is
+  //: counted against the edge it costs the least of the map's width or height
+  //: to clear. A closed panel has no box and costs nothing.
+  //: **The minimap is one, folded or not** (the owner, 2026-11-30: it hid
+  //: nodes). INBOX 802 kept it out because a 178px box reserved a column and
+  //: put a fitted map 132px off centre; it folds to one button now and the
+  //: fit takes the box that is showing (its fade does not count, so the frame
+  //: never depends on it). The zoom strip stays corner furniture.
+  const GC_FIT_OVERLAYS = [
+    "#graph-card > .graph-overlay > .dock",
+    "#graph-card .graph-legend-row",
+    "#graph-options",
+    "#graph-help-panel",
+    "#graph-selection-dock",
+    "#graph-trace",
+    "#graph-trace-result",
+    "#graph-topic",
+    "#graph-minimap",
+  ];
+
+  //: **A menu is not a panel** (the owner, 2026-10-11: "opening and closing
+  //: the graph settings button dropdown and the menu button move the graph a
+  //: bit"). The gear's options and the dock (whose ⋯ menu opens inside it)
+  //: still keep a Fit clear of themselves, but opening or closing one does not
+  //: refit the map: a menu over the map moves nothing on it (graphmenustill.js).
+  const GC_FIT_MENUS = "#graph-options, #graph-help-panel, #graph-card > .graph-overlay > .dock";
+
+  const GC_FIT_GAP = 4;
+
+  //: **The overlays a name is kept out from under**, in world units for this
+  //: frame (INBOX 1300 C41: at 1.8x on the 57-note seed, 6 names were drawn
+  //: under the dock, the legend, the minimap or the zoom strip, half read).
+  //: The fit's overlays plus the corner furniture the fit leaves alone. Read
+  //: from the DOM at most every 300ms (a layout read per frame is not free),
+  //: then mapped through this frame's transform.
+  function gcOverlayBoxes(s, t) {
+    if (s.size !== "full" || !s.canvas) return [];
+    const now = performance.now();
+    if (!s._overlayRects || now - s._overlayAt > 300) {
+      s._overlayAt = now;
+      const c = s.canvas.getBoundingClientRect();
+      s._overlayRects = [];
+      for (const selector of [...GC_FIT_OVERLAYS, "#graph-minimap", "#graph-zoom"]) {
+        const el = document.querySelector(selector);
+        if (!el || el.hidden || !el.getClientRects().length) continue;
+        const b = el.getBoundingClientRect();
+        if (!b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
+        s._overlayRects.push({ left: b.left - c.left, right: b.right - c.left, top: b.top - c.top, bottom: b.bottom - c.top });
+      }
+    }
+    return s._overlayRects.map((r) => ({
+      left: (r.left - t.x) / t.k,
+      right: (r.right - t.x) / t.k,
+      top: (r.top - t.y) / t.k,
+      bottom: (r.bottom - t.y) / t.k,
+    }));
+  }
+
+  //: **The minimap is a corner, not a column** (the owner, 2026-12-07: the fit sat right, 350 px
+  //: empty on the left against 45 on the right). Its box cost less as a left inset than a top one, so
+  //: the fit reserved it over the whole height: measured on 41 notes at 2000x1180, margins 707 / 358.
+  //: It comes back as `corner`, and `graphFitClear` keeps the dots out from under that rectangle only;
+  //: `band` (a tree's frame, which has no dots to test) still takes it as a side.
+  function gcFitInsets(s = gcTab, band = false) {
+    const insets = { top: 0, right: 0, bottom: 0, left: 0 };
+    if (s.size !== "full" || !s.canvas || !s.dims.w || !s.dims.h) return insets;
+    const c = s.canvas.getBoundingClientRect();
+    if (!c.width || !c.height) return insets;
+    for (const selector of GC_FIT_OVERLAYS) {
+      const el = document.querySelector(selector);
+      //: No client rects is not displayed; `offsetParent` would also skip a
+      //: fixed sheet, which is the phone's panel.
+      if (!el || el.hidden || !el.getClientRects().length) continue;
+      const b = el.getBoundingClientRect();
+      if (!b.width || !b.height || b.right <= c.left || b.left >= c.right || b.bottom <= c.top || b.top >= c.bottom) continue;
+      if (!band && selector === "#graph-minimap") {
+        const g = GC_FIT_GAP;
+        insets.corner = { left: b.left - c.left - g, right: b.right - c.left + g, top: b.top - c.top - g, bottom: b.bottom - c.top + g };
+        continue;
+      }
+      const depth = {
+        top: b.bottom - c.top,
+        bottom: c.bottom - b.top,
+        left: b.right - c.left,
+        right: c.right - b.left,
+      };
+      const cost = (side) => depth[side] / (side === "top" || side === "bottom" ? c.height : c.width);
+      const side = ["top", "bottom", "left", "right"].reduce((best, next) => (cost(next) < cost(best) ? next : best));
+      insets[side] = Math.max(insets[side], depth[side] + GC_FIT_GAP);
+    }
+    return insets;
+  }
+
+  //: **A panel opening or closing refits a map that was fitted** (INBOX 792).
+  //: The overlays are watched by the canvas's own ResizeObserver (a panel
+  //: shown or hidden is a box going to or from no size); a camera the person
+  //: moved keeps where it is, and nothing refits before the first fit or
+  //: while the warm-up plays (`gcFrameIntro`).
+  //: **Not while the map is read again** (`refitPending`, L-graph-20 G29): a return to the tab shows the
+  //: panels during the read, and the refit glided the old picture 25 px toward a frame the first tick then
+  //: replaced with an instant one, a heavy frame at each step (4x CPU, 2,000 notes).
+  function gcRefitForPanels(s) {
+    if (s.userZoomed || s.intro || s.refitPending || !s.zoom || !s.svg || !s.nodes?.length) return;
+    if (s.tree) frameTree(s.svg, s.zoom, gcTreeFrameNodes(s.tree, s.nodes), s.dims.w, s.dims.h, s.tree.radial, s.tree.arc);
+    else if (s.fittedOnce) fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h);
+  }
+
+  //: Auto-fit turned back on: with it off a resize marks the camera as moved for good
+  //: (`userZoomed`), so the switch clears that and frames the map again.
+  function gcAutoFitTurnedOn(s = gcTab) {
+    if (!s) return;
+    s.userZoomed = false;
+    gcRefitForPanels(s);
+  }
+
+  //: **A computed layout moves in from the map that was there** (the owner,
+  //: round 2: "I just change views or reset it and it just suddenly
+  //: changes"). A tree, radial or arc has no simulation to carry the notes
+  //: across, so each note seen before glides from where it stood to its new
+  //: place, eased over `GC_LAYOUT_MS`, and a note new to the picture (a
+  //: category's heading) fades in where it lands (`node._born`). Less motion
+  //: keeps the cut.
+  const GC_LAYOUT_MS = 700;
+
+  function gcTweenFromPrior(s, nodes, prior, move = true) {
+    if (gcStill()) return;
+    const now = performance.now();
+    let moved = 0;
+    //: **A new note settles into its cell** (INBOX 1744): in the Map and the
+    //: Tessellation a note added to a map that was already there glides in from
+    //: its category's header to its place, as it fades in, where a cut left the
+    //: whole map to shuffle under it. Only a few at a time: a filter coming off
+    //: is a crowd, and that fades in place as before.
+    const rects = move && prior.size && s.tree && s.tree.treemap ? new Map(s.tree.treemap.map((r) => [r.category, r])) : null;
+    const fresh = rects ? nodes.filter((n) => !prior.has(n.id)).length : 0;
+    for (const node of nodes) {
+      const was = prior.get(node.id);
+      if (!was || !Number.isFinite(was.x) || !Number.isFinite(was.y)) {
+        node._born = now;
+        const home = rects && fresh <= 12 ? rects.get(node.category) : null;
+        if (home) {
+          node._fromX = (home.x0 + home.x1) / 2;
+          node._fromY = home.y0 + (home.head || 18) / 2;
+          node._toX = node.x;
+          node._toY = node.y;
+          node.x = node._fromX;
+          node.y = node._fromY;
+          moved += 1;
+        }
+        continue;
+      }
+      if (!move) continue;
+      node._fromX = was.x;
+      node._fromY = was.y;
+      node._toX = node.x;
+      node._toY = node.y;
+      node.x = was.x;
+      node.y = was.y;
+      moved += 1;
+    }
+    if (!moved) return;
+    s.glideFrom = now;
+    //: On the same token as `frameTree`'s camera, so frame and notes arrive
+    //: together; 1ms, not 0, is a cut (0 means "glide by tick").
+    s.glideMs = Math.max(1, graphGlideMs(GC_LAYOUT_MS));
+    s.gliding = true;
+    s.pathsStale = true;
+  }
+
+  //: How far a note new to the picture has faded in, 0 to 1 (`node._born`).
+  const GC_BORN_MS = 320;
+
+  function gcBornAlpha(node, now) {
+    if (node._born === undefined) return 1;
+    const share = (now - node._born) / GC_BORN_MS;
+    if (share >= 1) {
+      node._born = undefined;
+      return 1;
+    }
+    return Math.max(0, share);
+  }
+
+  //: **A note leaving the picture fades out where it stood** (a hidden
+  //: category, a filter, a local view's neighbours, a deleted note): drawn as
+  //: it was, its own sprite and its lines, fading over `GC_BORN_MS`, with no
+  //: hit tests or labels. Measured before (Brief 100, `graph100.js`, hiding a
+  //: category of 200 on the 2,000-note map): past 300 notes nothing faded at
+  //: all, and below it the dot lost its rim and glow and its lines in the
+  //: first frame, a flat disc being all that faded. Less motion cuts, as a note
+  //: arriving does.
+  const GC_LEAVING_MAX = 2500;
+
+  function gcMarkLeaving(s, before, nodes) {
+    s.leaving = null;
+    if (!before?.length || gcStill()) return;
+    const now = performance.now();
+    const staying = new Set(nodes.map((n) => n.id));
+    const gone = before.filter((n) => !staying.has(n.id) && Number.isFinite(n.x) && Number.isFinite(n.y) && n.colour);
+    if (!gone.length || gone.length > GC_LEAVING_MAX) return;
+    const scale = (s.transform?.k || 1) * (s.dpr || 1);
+    const goneIds = new Set(gone.map((n) => n.id));
+    const lines = new Path2D();
+    let lineCount = 0;
+    for (const edge of s.edges || []) {
+      const a = edge.source;
+      const b = edge.target;
+      if (!a || !b || !(goneIds.has(a.id) || goneIds.has(b.id))) continue;
+      if (!Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
+      lines.moveTo(a.x, a.y);
+      lines.lineTo(b.x, b.y);
+      lineCount += 1;
+    }
+    s.leaving = {
+      at: now,
+      lines: lineCount ? lines : null,
+      ghosts: gone.map((n) => ({
+        x: n.x,
+        y: n.y,
+        r: n.r || 6,
+        colour: n.colour,
+        sprite: n._sprite || null,
+        half: n._sprite ? n._sprite.half / scale : 0,
+        alpha: n._dim ? GC_DIM_ALPHA : 1,
+      })),
+    };
+  }
+
+  //: Their lines, under every dot: stroked with the edge pass.
+  function gcDrawLeavingLines(ctx, s, now) {
+    if (!s.leaving?.lines) return;
+    const share = (now - s.leaving.at) / GC_BORN_MS;
+    if (share >= 1) return;
+    ctx.globalAlpha = 0.35 * (1 - gcEaseOut(share));
+    ctx.strokeStyle = GC.s.gcTokens.muted;
+    ctx.lineWidth = 1 / (s.transform?.k || 1);
+    ctx.stroke(s.leaving.lines);
+  }
+
+  function gcDrawLeaving(ctx, s, now) {
+    if (!s.leaving) return;
+    const share = (now - s.leaving.at) / GC_BORN_MS;
+    if (share >= 1) {
+      s.leaving = null;
+      return;
+    }
+    const fade = 1 - gcEaseOut(share);
+    for (const ghost of s.leaving.ghosts) {
+      ctx.globalAlpha = ghost.alpha * fade;
+      if (ghost.sprite) {
+        ctx.drawImage(ghost.sprite.canvas, ghost.x - ghost.half, ghost.y - ghost.half, ghost.half * 2, ghost.half * 2);
+        continue;
+      }
+      ctx.fillStyle = ghost.colour;
+      ctx.beginPath();
+      ctx.arc(ghost.x, ghost.y, ghost.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    s.bornPending = true;
+  }
+
+  //: `1 - (1 - t)^3`: fast away from the start, settling at the end. The same
+  //: shape as the `cubic-bezier(0.2, 0.8, 0.3, 1)` the stylesheet uses for the
+  //: SVG renderer's version of this, so the two renderers feel the same.
+  function gcEaseOut(t) {
+    const c = Math.min(1, Math.max(0, t));
+    return 1 - (1 - c) * (1 - c) * (1 - c);
+  }
+
+  //: Called when the hovered node changes. Whatever was growing starts
+  //: shrinking from wherever it had got to, so a fast sweep across a cluster
+  //: does not leave a node stuck large.
+  function gcHoverChanged(nextId, s = gcTab) {
+    s.hoverFrom = s.hoverEase < 1 && s.hoverTo != null ? s.hoverTo : s.hoverFrom;
+    if (s.hoverEase >= 1) s.hoverFrom = s.hoverTo;
+    s.hoverTo = nextId;
+    s.hoverStart = performance.now();
+    s.hoverEase = 0;
+  }
+
+  //: How much bigger this node is drawing right now, in world units. Zero for
+  //: every node that is neither entering nor leaving the hover, which is all but
+  //: two of them.
+  //: **Past the name zoom a dot keeps its size on screen** (L-graph-36: dots
+  //: grew with the zoom and covered a third of the canvas at every zoom, so 0
+  //: of 230 notes in view were named at k 2 on 500 notes; 64 of 130 at k 2.67
+  //: now, 42 with the square root). The layout's radius, `node.r`, is untouched.
+  function gcDotScale(k, gate) {
+    return k > gate ? gate / k : 1;
+  }
+
+  //: The radius a dot is drawn, hit and kept clear at this frame.
+  function gcDotR(node, s = gcTab) {
+    return node.r * (s.dotScale || 1) + (node._grow || 0);
+  }
+
+  function gcHoverGrow(node, base, s = gcTab) {
+    if (node.id === s.hoverTo) return base * s.hoverEase;
+    if (node.id === s.hoverFrom) return base * (1 - s.hoverEase);
+    return 0;
+  }
+
+  //: Advances the ease and says whether another frame is owed. Called once per
+  //: draw, before anything is measured, so every radius in that frame agrees.
+  function gcHoverStep(s = gcTab) {
+    if (s.hoverEase >= 1) return false;
+    //: A reader who has asked for less motion gets the size change without the
+    //: travel: the node is simply already large. Removing the growth as well
+    //: would leave them with no hover feedback on this renderer at all, since
+    //: there is no CSS here to give them a colour change instead.
+    const still = gcStill();
+    const ms = GC.s.gcTokens.hoverMs ?? 190; // the hover grow, before the theme tokens are read
+    s.hoverEase = still || !ms ? 1 : gcEaseOut((performance.now() - s.hoverStart) / ms);
+    if (s.hoverEase >= 1) {
+      s.hoverEase = 1;
+      s.hoverFrom = null;
+      return false;
+    }
+    return true;
+  }
+
+  //: **What the hover changes fades; nothing pops** (the owner, 2026-10-04:
+  //: "when I hover over parts of the graph, the labels and stuff just suddenly
+  //: appear and it is very visually confronting"). The node growth above eased,
+  //: but everything else a hover changes flipped in one frame: every dot and
+  //: line outside the neighbourhood dropped to its dim alpha, the names of the
+  //: dimmed notes vanished, the hovered note's name and its similarity scores
+  //: appeared, and its ring was drawn at full strength (measured,
+  //: `scratchpad/ui-sweeps/graphfade.js`: each went from rest to its end in the
+  //: first frame, nothing in between). Now every one of them carries a
+  //: lit-ness (0 dim or gone, 1 full) that travels toward its target by the
+  //: frame's share of GC_FADE_MS and is drawn through a smoothstep, so a fast
+  //: sweep across a cluster reverses from wherever each one had got to rather
+  //: than restarting. A label that moves to another of its four places, or
+  //: changes its words (the hovered note's whole title), cross-fades: the old
+  //: one is left as a ghost fading out where it was. Reduced motion lands
+  //: every one of them on the first frame.
+  const GC_FADE_MS = 180;
+
+
+  function gcSmooth(t) {
+    const c = Math.min(1, Math.max(0, t));
+    return c * c * (3 - 2 * c);
+  }
+
+  function gcFadeToward(value, target, step) {
+    if (value == null) return target;
+    return value < target ? Math.min(target, value + step) : Math.max(target, value - step);
+  }
+
+  //: The alpha a dot (or its ring) is drawn at for a lit-ness.
+  function gcLitAlpha(lit) {
+    return GC_DIM_ALPHA + (1 - GC_DIM_ALPHA) * gcSmooth(lit);
+  }
+
+  //: This frame's step. A draw after an idle spell (the first frame of a hover)
+  //: counts as one ordinary frame, so a fade never starts by jumping a third of
+  //: the way; a slow frame mid-fade still advances by its real time, capped.
+  function gcFadeStep(s, still) {
+    const now = performance.now();
+    const last = s.fadeLast || 0;
+    s.fadeLast = now;
+    const ms = GC.s.gcTokens.fadeMs ?? GC_FADE_MS;
+    if (still || !ms || s.fadeSnap) {
+      s.fadeSnap = false;
+      s.hoverEase = 1;
+      return 1;
+    }
+    const dt = now - last > 100 ? 16.7 : Math.min(now - last, 64);
+    //: **A fade the frames cannot play is landed, not dragged** (L-graph-37): on a big map each fade
+    //: frame is two full-canvas blends, and at 45 ms a frame the 200 ms fade was four slow frames
+    //: in a row (hover p95 50 at 4x CPU on 2,000 notes). The frame that sees the gap lands it.
+    if (dt >= 45 && (s.nodes ? s.nodes.length : 0) >= 1000) {
+      s.hoverEase = 1;
+      return 1;
+    }
+    return dt / ms;
+  }
+
+  // --- the draw ------------------------------------------------------------------
+
+  //: The glide between two worker ticks (INBOX 586; see the tick handler in
+  //: `gcStartWorker`): how long it lasts follows how far apart ticks are
+  //: arriving, between one display frame and the slowest duty cycle the worker
+  //: takes on a big map.
+  const GC_GLIDE_MIN_MS = 16;
+
+  const GC_GLIDE_MAX_MS = 120;
+
+  //: **A map that costs more than this to draw is drawn once a tick** (audit
+  //: 1029 row 35): 2,000 notes drew 472 full frames for 141 ticks, 417 of them
+  //: glides at about 13 ms each. The cost is smoothed over full draws only (a
+  //: hover or a pan composes from layers and says nothing about the scene).
+  const GC_GLIDE_COST_MS = 8;
+
+  function gcNoteDrawCost(s, ms) {
+    s.drawCost = s.drawCost == null ? ms : s.drawCost * 0.7 + ms * 0.3;
+  }
+
+  function gcTickSnaps(s) {
+    return (s.drawCost || 0) > GC_GLIDE_COST_MS;
+  }
+
+  //: **A layout that is cooling is drawn a few times a second, not every tick**
+  //: (perf3 1031, lagfix item 4: the owner saw 51 draws a second on a layout
+  //: still cooling). Below `GC_COOL_ALPHA` the notes only shift a few pixels a
+  //: tick (measured: 1 to 22 screen px at alpha 0.001, never under half a pixel
+  //: while a few notes keep settling), so a draw per tick, every 16 ms on a fast
+  //: machine, buys nothing the eye can follow. Such a tick is drawn when the
+  //: notes have moved `GC_COOL_MOVE_PX` from where they were last drawn, and
+  //: at most every `GC_COOL_DRAW_MS` (80 ms, 12 a second); a draw held back is made when that time
+  //: is up, so the map never rests a step behind the layout.
+  const GC_COOL_ALPHA = 0.05;
+
+  const GC_COOL_MOVE_PX = 0.5;
+
+  const GC_COOL_DRAW_MS = 80;
+
+  //: **Motion the eye can follow is drawn about as often as it can be paid
+  //: for** (INBOX 1513: "less mechanical"). The 80 ms cap above was a flat rule,
+  //: so a cooling layout still moving 3 to 5 px a tick stepped at 12 Hz (500
+  //: notes, `gmo/gm.js`). A tick that carries a note `GC_COOL_SNAP_PX` (screen
+  //: px, summed since the last draw) is drawn after `GC_COOL_SHARE` times the
+  //: last full draw's cost (a sixth of the main thread at most), never sooner
+  //: than a display frame; the 80 ms cap holds for the slow drift it was
+  //: written for.
+  const GC_COOL_SNAP_PX = 1.5;
+
+  const GC_COOL_SHARE = 6;
+
+  const GC_COOL_MIN_MS = 16;
+
+  //: Points every note at the tick's position and answers how far (document
+  //: units) the one furthest from where it was last drawn now is.
+  function gcAimNodes(s, positions, count) {
+    let drift = 0;
+    for (let i = 0; i < count; i++) {
+      const node = s.nodes[i];
+      // A node being dragged is authoritative on this side: its position
+      // came from the pointer this frame and the worker's copy is one
+      // message behind.
+      if (node === s.dragNode) continue;
+      // From where the last glide was headed (or, the first time, from
+      // where the note is), to the new tick.
+      node._fromX = node._toX === undefined ? node.x : node._toX;
+      node._fromY = node._toY === undefined ? node.y : node._toY;
+      node._toX = positions[i * 2];
+      node._toY = positions[i * 2 + 1];
+      drift = Math.max(drift, Math.abs(node._toX - node.x), Math.abs(node._toY - node.y));
+    }
+    return drift;
+  }
+
+  //: A cooling layout, the notes not in the hand.
+  const gcCooling = (s) => s.alpha < GC_COOL_ALPHA && !s.dragNode;
+
+  //: Whether a tick puts the notes at its place at once rather than gliding to
+  //: it. A cooling layout does: a glide asks for a frame per display frame
+  //: until it ends, and ticks arriving every 16 ms keep restarting it, so the
+  //: cap below would hold the ticks' draws back and the glides would draw at
+  //: the display's rate anyway (synthetic ticks at 62 a second: 279 draws in 4 s).
+  const gcTickSettles = (s) => gcTickSnaps(s) || gcCooling(s);
+
+  //: Drawn.
+  function gcDrawTick(s, now) {
+    s.lastTickDraw = now;
+    s.heldDrift = 0;
+    gcRequestDraw(s);
+  }
+
+  //: What a tick asks of the canvas. `heldDrift` adds up what ticks moved the
+  //: notes since the last draw (more than the true gap, never less), so a map
+  //: that settles at each tick (`gcTickSettles`) cannot wander off unseen.
+  function gcCoolGap(s, seen) {
+    if (seen < GC_COOL_SNAP_PX) return GC_COOL_DRAW_MS;
+    return Math.min(GC_COOL_DRAW_MS, Math.max(GC_COOL_MIN_MS, (s.drawCost || 0) * GC_COOL_SHARE));
+  }
+
+  function gcTickDraw(s, now, drift) {
+    s.heldDrift = (s.heldDrift || 0) + drift;
+    const seen = s.heldDrift * (s.transform?.k || 1);
+    //: **A frame is owed only to motion the eye can see** (INBOX 1519): a hot
+    //: layout that has not moved a note half a pixel (a reheat of a placed map)
+    //: is no more drawn than a cooling one. A note in the hand always is.
+    if (!gcCooling(s)) return s.dragNode || seen >= GC_COOL_MOVE_PX ? gcDrawTick(s, now) : undefined;
+    if (seen < GC_COOL_MOVE_PX || s.coolTimer) return;
+    const wait = (s.lastTickDraw || 0) + gcCoolGap(s, seen) - now;
+    if (wait <= 0) return gcDrawTick(s, now);
+    s.coolTimer = setTimeout(() => {
+      s.coolTimer = 0;
+      gcDrawTick(s, performance.now());
+    }, wait);
+  }
+
+  //: At rest, whatever the last ticks moved and no draw showed is drawn.
+  function gcDrawHeld(s) {
+    if (s.heldDrift) gcDrawTick(s, performance.now());
+  }
+
+  //: Moves every note the share of the way from the tick before to the last
+  //: one that the time since the last one says, over the interval that brought
+  //: it, and reports whether there is more of the glide to draw. A note in the hand, and a note a new
+  //: render replaced, carry no target and are left alone.
+  function gcGlideStep(s) {
+    if (!s.gliding) return false;
+    //: A change of layout is one long eased glide (`gcTweenFromPrior`); a
+    //: tick's is short and linear.
+    const raw = Math.min(1, (performance.now() - s.glideFrom) / (s.glideMs || s.tickGap || GC_GLIDE_MIN_MS));
+    const share = s.glideMs ? gcSmooth(raw) : raw;
+    // Linear, not eased: glides follow one another tick after tick, and an
+    // eased one would speed up and slow down inside every tick interval, which
+    // is a pulse of its own.
+    for (const node of s.nodes) {
+      if (node._toX === undefined || node === s.dragNode) continue;
+      node.x = node._fromX + (node._toX - node._fromX) * share;
+      node.y = node._fromY + (node._toY - node._fromY) * share;
+    }
+    s.quadtreeDirty = true;
+    if (raw >= 1) gcGlideFinish(s);
+    return raw < 1;
+  }
+
+  function gcGlideFinish(s) {
+    if (!s.gliding) return;
+    s.gliding = false;
+    s.glideMs = 0;
+    for (const node of s.nodes) {
+      if (node._toX === undefined) continue;
+      if (node !== s.dragNode) {
+        node.x = node._toX;
+        node.y = node._toY;
+      }
+      node._toX = undefined;
+      node._toY = undefined;
+    }
+    s.quadtreeDirty = true;
+  }
+
+  //: **A map on a hidden tab is not drawn.** Leaving Graph stops the worker,
+  //: but its last ticks are already on their way and each asks for a frame:
+  //: measured, 37 draws and 60 ms (240 ms at 4x CPU) after the press on the
+  //: next tab, in the window where that tab's own page is being drawn. The
+  //: tab's map only; a local map lives in a panel that decides for itself.
+  //: Coming back is `switchTab` -> `renderGraph`, which draws in full.
+  function gcTabHidden(s) {
+    if (s.size !== "full") return false;
+    const page = document.getElementById("tab-graph");
+    return !!page && page.classList.contains("hidden");
+  }
+
+  //: Whether the camera is within `GC_COOL_MOVE_PX` of where the last frame
+  //: drew it: a pan or zoom of the whole map by less than half a pixel (the
+  //: scale's share is the width of the map it scales, at the canvas's edge).
+  function gcCameraStill(s) {
+    const was = s.drawnCamera;
+    const t = s.transform;
+    if (!was || !t) return false;
+    const edge = Math.max(s.dims?.w || 0, s.dims?.h || 0);
+    return Math.max(Math.abs(t.x - was.x), Math.abs(t.y - was.y), Math.abs(t.k - was.k) * edge) < GC_COOL_MOVE_PX;
+  }
+
+  //: **A map hidden until its first fit is not drawn** (GR1 1101). Behind the
+  //: first fade the camera is still the default one (zoom 1, the starting spiral
+  //: spilling far past the card), so a frame there is the costliest there is and
+  //: shows nothing: 2,000 notes at 4x CPU drew 15 such frames, a 1 to 2 s raster
+  //: each, back to back, and the worker's start and first tick waited behind
+  //: them (first tick at 25 s). The fit draws (`gcRevealAfterBalance`), and so
+  //: does `gcReveal`, whatever shows the map.
+  //: Frames in a row the draw may ask for by itself (about 5 s at 60 fps); a property, not a global.
+  gcRequestDraw.selfCap = 300;
+
+  const gcUnframed = (s) => s.canvas?.style.opacity === "0" && !s.fittedOnce;
+
+  //: `cheap`: only the camera or the hover changed, so the frame may be composed
+  //: from the scene layers (`gcDrawComposed`); anything else repaints them.
+  function gcRequestDraw(s = gcTab, cheap = false) {
+    if (!s.drawAsking) s.selfFrames = 0;
+    //: Anything but the label fade's own next frame means the picture under the
+    //: names may have changed (`gcDrawLabels.frame`).
+    if (!s.labelAsking) s.labelFrame = null;
+    if (!cheap) s.sceneStale = true;
+    if (s.drawQueued || !s.ctx || gcTabHidden(s) || gcUnframed(s)) return;
+    s.drawQueued = true;
+    requestAnimationFrame(() => {
+      s.drawQueued = false;
+      const full = s.sceneStale;
+      const drawn = performance.now();
+      s.lightDrawn = false;
+      GC.gcDraw(s);
+      if (full && !s.lightDrawn) gcNoteDrawCost(s, performance.now() - drawn);
+      if (s.minimapQueued) {
+        s.minimapQueued = false;
+        graphMinimapFrame();
+      }
+    });
+  }
+
+  //: **The minimap rides the draw's frame.** A pan used to repaint it
+  //: synchronously on every pointer event: measured over a forty-move pan,
+  //: forty full repaints, each one four passes over every node and three
+  //: document lookups, plus up to 700 fresh `<circle>` elements. Only the last
+  //: of those can be seen, exactly as with the canvas itself, so it belongs in
+  //: the frame with the draw rather than in the event. What does happen in the
+  //: event is the thing that has to: `gcTransform` is the new matrix before the
+  //: handler returns, so anything reading the camera reads the current one.
+  function gcRequestMinimapFrame(s = gcTab) {
+    //: There is one minimap and it belongs to the tab. A pane panning its own
+    //: camera must not move the picture of a map it is not drawing.
+    if (s.size !== "full") {
+      gcRequestDraw(s, true);
+      return;
+    }
+    s.minimapQueued = true;
+    gcRequestDraw(s, true);
+  }
+
+  Object.assign(GC, { gcDotR, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
+  Object.assign(window, { gcAutoFitTurnedOn, gcFitInsets, gcRequestDraw });
+})();

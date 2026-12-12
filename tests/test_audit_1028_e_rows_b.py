@@ -45,7 +45,8 @@ def test_a_pull_that_cannot_fit_stops_with_the_space_to_free(monkeypatch):
     assert job.status == "error" and "Not enough free space: free up 3.0 GB" in job.error
 
 
-def test_a_remote_ollama_disk_is_not_checked(monkeypatch):
+def test_a_remote_ollama_disk_is_not_checked(monkeypatch, tmp_path):
+    monkeypatch.setenv("TESSELLATE_DATA_DIR", str(tmp_path))  # a finished pull is logged under the data folder
     monkeypatch.setattr(model_manager.diskspace, "free_bytes", lambda path: 0)
     job = Job(kind="pull", name="big")
     client = _Pulling("http://10.0.0.5:11434", [{"status": "pulling", "total": 5 * 1024**3, "completed": 0}])

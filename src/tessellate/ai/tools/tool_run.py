@@ -14,14 +14,15 @@ import tessellate.ai.tools._common as _common
 import tessellate.ai.tools.contracts as contracts
 import tessellate.ai.tools.verify as verify
 from tessellate.ai.tools.tool_coerce import _coerce, _describe_param
-
 from sqlalchemy.orm import Session
 from tessellate.core import activity, deps, events
 from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
 from tessellate.ai.tools.tool_table import TOOLS
+from tessellate.ai.tools._common import off_pane
 from tessellate.ai.tools.tool_sets import WRITE_TOOLS, tool_enabled
 from tessellate.ai.tools.tool_read import _named
+from tessellate.ai.tools.tool_failure import handler_failure
 
 def _confirm_move_notes(arguments: dict) -> str:
     count = len(arguments.get("ids") or [])
@@ -40,12 +41,13 @@ _CONFIRM_LABELS = {
     "move_board_item": lambda a: f"Move {a.get('kind', 'item')} #{a.get('item_id', '?')} on the board",
     "edit_board_item": lambda a: f"Change {a.get('kind', 'item')} #{a.get('item_id', '?')} on the board",
     "delete_board_item": lambda a: f"Take {a.get('kind', 'item')} #{a.get('item_id', '?')} off the board",
-    "edit_note": lambda a: f"Change note #{a.get('note_id', '?')}",
+    "edit_note": lambda a: f"Change note #{a.get('note_id', '?')}", "edit_document": lambda a: f"Change document #{a.get('document_id', '?')}",
     "create_note": lambda a: "Make a new note",
     "save_skill": lambda a: f"Save the skill “{a.get('name', '?')}”",
     "set_reminder": lambda a: "Set a repeating reminder" if str(a.get("recurring") or "none").lower() in ("daily", "weekly", "monthly") else "Set a reminder",
     "read_url": lambda a: f"Open {a.get('url', 'a web page')}",
     "web_search": lambda a: f"Search the web for “{a.get('query', '?')}”",
+    **_common.BROWSER_CONFIRMS,
 }
 
 
@@ -181,6 +183,62 @@ def check_arguments(name: str, arguments: dict) -> tuple[dict, str | None]:
     return args, f"{name}: {'; '.join(problems)}. Example: {example_arguments(name)}"
 
 
+def _precheck(session: Session, name: str, arguments: dict) -> tuple[dict, dict | None]:
+    """(the folded arguments, None) when the call may run, else (them, the error to hand back)."""
+    spec = TOOLS.get(name)
+    if spec is None:
+        return {}, {"error": f"Unknown tool '{name}'"}
+    deps.get_config()  # a call runs inside the app: the user's settings, never the defaults
+    if not tool_enabled(name):
+        #: The web switch is its own pane (L-chat-363), the rest sit under Tools it can use.
+        pane = off_pane(name)
+        return {}, {"error": f"The '{name}' tool is turned off in Settings, {pane}"}
+    #: Stop landed while the model call that chose this write was in flight:
+    #: the write is discarded, not run late (the stream only sees Stop between
+    #: yields, `activity.bind`). Reads are harmless and still run.
+    if name in WRITE_TOOLS and activity.current_stopped():
+        return {}, {"error": "You stopped this run before this step ran, so nothing was changed."}
+    args, problem = check_arguments(name, dict(arguments or {}))
+    if problem:
+        # Logged like a handler's argument failure, so Settings, Logs shows
+        # what the model sent; the text is the app's own, safe to hand back.
+        logging.getLogger("tessellate.tools").warning("tool %s refused: %s", safe_value(name, 40), safe_value(problem, 200))
+        return args, {"error": problem}
+    # WORLD_CLASS_PLAN B5: what must be true of the notebook first, checked
+    # here rather than trusted to the model (`contracts.py` says which).
+    problem = contracts.precondition(session, name, args)
+    if problem:
+        logging.getLogger("tessellate.tools").info("tool %s refused: %s", safe_value(name, 40), safe_value(problem, 200))
+        return args, {"error": problem}
+    return args, None
+
+
+def _run_handler(session: Session, name: str, args: dict, context_tokens: int | None, model: str | None, agent: str | None) -> dict:
+    """The handler's result, run as this tool's doing (Brief 7); its exceptions propagate."""
+    if context_tokens is not None:
+        args["__context_tokens__"] = context_tokens
+    # Every write the handler makes, however deep in the managers it
+    # happens, is recorded as this tool's doing (Brief 7). Set here, at
+    # the one door every tool call comes through, rather than in each
+    # handler: a handler that forgot would silently file the AI's edit
+    # as something the user typed, which is the one question the event
+    # log exists to answer.
+    outside = _common.outside_seen()
+    flag_token = outside.set([False])
+    try:
+        outsider = agent or events.current_agent()
+        actor = events.agent_actor(name, outsider) if outsider else _ai_actor(name, model)
+        with events.acting_as(actor):
+            result = TOOLS[name].handler(session, args)
+        # SEC-02: the call put a clipped or imported note's words in front
+        # of the model; the agent taints the turn on this, as for a web read.
+        if outside.get()[0] and isinstance(result, dict) and "error" not in result:
+            result["from_outside"] = True
+    finally:
+        outside.reset(flag_token)
+    return result
+
+
 def execute_tool(
     session: Session,
     name: str,
@@ -188,6 +246,7 @@ def execute_tool(
     context_tokens: int | None = None,
     model: str | None = None,
     agent: str | None = None,
+    how: str = "",
 ) -> dict:
     """Run one tool call. Errors come back as {"error": ...} so the
     agent loop can hand them to the model instead of crashing.
@@ -204,87 +263,13 @@ def execute_tool(
     fragment of a row, so it goes to the log, and the caller gets a
     description of the *shape* of the problem, which is all a retry needs.
     """
-    spec = TOOLS.get(name)
-    if spec is None:
-        return {"error": f"Unknown tool '{name}'"}
-    deps.get_config()  # a call runs inside the app: the user's settings, never the defaults
-    if not tool_enabled(name):
-        return {"error": f"The '{name}' tool is turned off in Settings, Tools it can use"}
-    #: Stop landed while the model call that chose this write was in flight:
-    #: the write is discarded, not done late (the stream only sees Stop between
-    #: yields, `activity.bind`). Reads are harmless and still run.
-    if name in WRITE_TOOLS and activity.current_stopped():
-        return {"error": "You stopped this run before this step ran, so nothing was changed."}
-    args, problem = check_arguments(name, dict(arguments or {}))
-    if problem:
-        # Logged like a handler's argument failure, so Settings, Logs shows
-        # what the model sent; the text is the app's own, safe to hand back.
-        logging.getLogger("tessellate.tools").warning("tool %s refused: %s", safe_value(name, 40), safe_value(problem, 200))
-        return {"error": problem}
-    # WORLD_CLASS_PLAN B5: what must be true of the notebook first, checked
-    # here rather than trusted to the model (`contracts.py` says which).
-    problem = contracts.precondition(session, name, args)
-    if problem:
-        logging.getLogger("tessellate.tools").info("tool %s refused: %s", safe_value(name, 40), safe_value(problem, 200))
-        return {"error": problem}
+    args, refused = _precheck(session, name, arguments)
+    if refused is not None:
+        return refused
     try:
-        if context_tokens is not None:
-            args["__context_tokens__"] = context_tokens
-        # Every write the handler makes, however deep in the managers it
-        # happens, is recorded as this tool's doing (Brief 7). Set here, at
-        # the one door every tool call comes through, rather than in each
-        # handler: a handler that forgot would silently file the AI's edit
-        # as something the user typed, which is the one question the event
-        # log exists to answer.
-        outside = _common.outside_seen()
-        flag_token = outside.set([False])
-        try:
-            outsider = agent or events.current_agent()
-            actor = events.agent_actor(name, outsider) if outsider else _ai_actor(name, model)
-            with events.acting_as(actor):
-                result = spec.handler(session, args)
-            # SEC-02: the call put a clipped or imported note's words in front
-            # of the model; the agent taints the turn on this, as for a web read.
-            if outside.get()[0] and isinstance(result, dict) and "error" not in result:
-                result["from_outside"] = True
-        finally:
-            outside.reset(flag_token)
-    except _common.ToolError as exc:
-        # An explanation the handler wrote on purpose, safe to hand back.
-        session.rollback()
-        return exc.result(name)
-    except (KeyError, TypeError, ValueError) as exc:
-        # A missing or wrong-typed argument, or a bug. Keep the detail here.
-        session.rollback()
-        logging.getLogger("tessellate.tools").warning(
-            "tool %s failed on its arguments (%s)",
-            safe_value(name, 40),
-            type(exc).__name__,
-            exc_info=True,
-        )
-        return {
-            "error": (
-                f"{name}: the arguments were missing something or were the "
-                f"wrong type. Re-read the tool's schema and try once more."
-            )
-        }
-    except Exception as exc:  # noqa: BLE001  # the backstop, not the rule
-        # Anything else a handler can raise (a SQLAlchemy error, a filesystem
-        # error, a bug the two branches above don't name) used to propagate
-        # straight through: `agent.run_agent`'s tool loop has no try/except
-        # of its own, so one bad call killed the whole SSE stream mid-turn,
-        # with no rollback and no error the model or the user ever saw. A
-        # tool failing is not supposed to be fatal to the turn; it is
-        # supposed to be a result the model can read and try something else
-        # with, the same as every other tool error here.
-        session.rollback()
-        logging.getLogger("tessellate.tools").error(
-            "tool %s failed unexpectedly (%s)",
-            safe_value(name, 40),
-            type(exc).__name__,
-            exc_info=True,
-        )
-        return {"error": f"{name}: something went wrong running this tool. Try a different approach."}
+        result = _run_handler(session, name, args, context_tokens, model, agent)
+    except Exception as exc:  # noqa: BLE001  # the backstop, not the rule; _handler_failure sorts them
+        return handler_failure(session, name, exc)
     # ...and what the call claimed, re-read from the rows. A label is not a
     # change: a claim that did not hold goes back as an error, so neither the
     # model nor the skill verifier reports it as done.
@@ -297,7 +282,7 @@ def execute_tool(
         session,
         "ai_tool",
         "chat",
-        detail=f"{name} {json.dumps(arguments or {})[:200]}",
+        detail=f"{name} {json.dumps(arguments or {})[:200]}" + (f" ({how})" if how else ""),
         actor=_ai_actor(name, model),
     )
     session.commit()

@@ -93,22 +93,28 @@ def test_the_run_route_refuses_a_step_it_does_not_run(client, session):
     assert response.status_code == 404
 
 
-def test_the_ask_box_says_where_acts_are_done(client, session):
-    out = _ask(client, "delete the boiler note", notes_only=True, use_tools=False)
-    #: The act registry names the act Ask read (decision 53).
-    assert out["text"] == "That is something to do (delete a note) rather than to look up: say it in Chat and it is done there, with Undo."
+def test_the_ask_box_runs_an_act_in_place(client, session):
+    #: Intent moved (L-chat-392): Ask no longer sends an act to Chat; it answers with the same line and card, so Ask, Chat and the popup agree.
+    _seed(session)
+    out = _ask(client, "delete the gym note", notes_only=True, use_tools=False)
+    assert "say it in Chat" not in out["text"]
+    assert [s["name"] for s in out["act"][0]["steps"]] == ["delete_note"]
 
 
 def test_with_a_model_in_agent_mode_the_agent_takes_the_act(ai_client, fake_ollama, session):
     _seed(session)
     out = _ask(ai_client, "delete the boiler note", use_tools=True)
-    assert "act" not in out
+    #: Intent moved (L114, 2026-11-14): the agent still takes the act first (its own answer is there). The one card is the
+    #: registry's, drawn after a model turn that made no call (`unrun_act_events`), waiting for Confirm; it never runs unasked.
+    assert out["answer"] and len(out["act"]) == 1
+    assert [s["name"] for s in out["act"][0]["steps"]] == ["delete_note"]
 
 
 def test_the_capability_line_names_only_what_runs():
     for verb in ("set a reminder", "tag notes", "pin, link, rename or delete a note"):
         assert verb in commands.CAPABILITY_LINE
-    assert "archive" not in commands.CAPABILITY_LINE
+    # Intent moved (L-chat-46, f07a696ef): archive is an act now, so the line names it; the rule is that every verb it names runs.
+    assert "archive notes" in commands.CAPABILITY_LINE
 
 
 def test_delete_all_notes_about_names_every_match(client, session):

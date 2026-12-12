@@ -12,9 +12,8 @@
 //   .venv/bin/python scratchpad/fake_answer_server.py 8809   # FAKE_DELAY_MS=140
 //   BASE=http://127.0.0.1:8791 FAKE=http://127.0.0.1:8809/v1 \
 //     PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/chatlivecite.js
-const { boot } = require("./lib.js");
+const { boot, fakeAnswerer } = require("./lib.js");
 
-const FAKE = process.env.FAKE || "http://127.0.0.1:8809/v1";
 const NOTES = [
   "The sourdough starter is fed with rye flour every morning at seven.",
   "My hiking boots need resoling before the Snowdon trip in October.",
@@ -22,6 +21,7 @@ const NOTES = [
 ];
 
 async function run(viewport, phone, seed) {
+  const FAKE = await fakeAnswerer(140);
   const { page, browser } = await boot({ viewport, hasTouch: phone, isMobile: phone });
   await page.evaluate(async ({ base, notes, seed }) => {
     for (const content of seed ? notes : []) {

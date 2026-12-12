@@ -15,8 +15,7 @@ import shutil
 import subprocess
 
 import pytest
-from tests._app_js import JS_DIR, frontend_text
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text, worker_text
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -32,7 +31,7 @@ def _node(script: str) -> dict:
 
 @needs_node
 def test_a_hot_layout_that_moved_nothing_visible_is_not_drawn_and_a_hand_always_is():
-    source = unwrapped((JS_DIR / "graph-canvas.js").read_text(encoding="utf-8"))
+    source = canvas_text()
     consts = "".join(re.findall(r"^const GC_COOL_\w+ = [\d.]+;\n", source, re.M))
     funcs = "".join(_fn(source, n) for n in ("gcDrawTick", "gcCoolGap", "gcTickDraw", "gcDrawHeld"))
     out = _node(
@@ -60,7 +59,7 @@ console.log(JSON.stringify(out));
 
 @needs_node
 def test_a_camera_within_half_a_pixel_of_the_last_frame_is_still():
-    source = unwrapped((JS_DIR / "graph-canvas.js").read_text(encoding="utf-8"))
+    source = canvas_text()
     consts = "".join(re.findall(r"^const GC_COOL_MOVE_PX = [\d.]+;\n", source, re.M))
     out = _node(
         consts
@@ -75,7 +74,7 @@ console.log(JSON.stringify({ same: at(10, 20, 1), pan: at(10.4, 20, 1), far: at(
 
 
 def test_a_programmatic_camera_glide_skips_sub_pixel_frames_and_the_end_draws_the_rest():
-    js = frontend_text("graph-canvas.js")
+    js = canvas_text()
     zoom = js[js.index('.on("zoom", (event) => {') : js.index('.on("end", () => {', js.index('.on("zoom", (event) => {'))]
     assert "if (!event.sourceEvent && gcCameraStill(s)) {" in zoom
     # A person's own pan or zoom is never skipped (the gate is the programmatic glide).
@@ -88,7 +87,7 @@ def test_a_programmatic_camera_glide_skips_sub_pixel_frames_and_the_end_draws_th
 
 @needs_node
 def test_the_worker_calls_a_layout_calm_after_three_quiet_passes_and_not_before():
-    worker = (JS_DIR / "graph-worker.js").read_text(encoding="utf-8")
+    worker = worker_text()
     start = worker.index("const STILL_STEP")
     block = worker[start : worker.index("//: Every message that moves the layout", start)]
     out = _node(
@@ -116,7 +115,7 @@ console.log(JSON.stringify(out));
 
 
 def test_the_worker_asks_the_calm_pass_before_settling_and_a_drag_or_run_restarts_it():
-    worker = frontend_text("graph-worker.js")
+    worker = worker_text()
     loop = worker[worker.index("function loop()") :]
     loop = loop[: loop.index("\n}\n")]
     assert "calmPass(nodes, simulation.alpha(), ramp.n > 0 || shuffle.left > 0)" in loop

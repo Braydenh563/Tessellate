@@ -5,26 +5,29 @@ not a sheet uses: an opener that is gone, hidden or `<body>` falls to a named
 fallback, so a close never drops the page's focus on nothing."""
 
 from __future__ import annotations
+from tests._app_js import frontend_text, MOVED_OUT
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _src(name: str) -> str:
-    return (JS / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name == "documents.js" or name in MOVED_OUT else (JS / name).read_text(encoding="utf-8")
 
 
 def test_the_pair_lives_in_app_js_and_skips_body_and_hidden_openers():
     app = _src("sheets-selects.js")
-    body = app.split("function focusBackTo", 1)[1].split("function focusFirstIn", 1)[0]
+    body = app.split("function focusBackTo", 1)[1].split("\n}\n", 1)[0]
     assert "document.body" in body and "getClientRects" in body and "inert" in body
-    assert "function focusFirstIn(root, preferred = null)" in app
+    #: L-chat-255: focusFirstIn moved to notifications.js (its one caller) to win boot bytes back.
+    assert "function focusFirstIn(root, preferred = null)" in unwrapped(_src("notifications.js"))
 
 
 def test_notifications_take_focus_on_open_and_give_it_back_on_close():
-    assert 'focusFirstIn(panel, ".notif-row button, #notif-close")' in _src("notifications.js")
-    status = _src("status.js")
+    assert 'focusFirstIn(panel, ".notif-row button, #notif-close")' in unwrapped(_src("notifications.js"))
+    status = frontend_text("status.js")
     close = status.split("function closeNotifications", 1)[1].split("\n}\n", 1)[0]
     assert 'focusBackTo($("notif-btn"))' in close
 

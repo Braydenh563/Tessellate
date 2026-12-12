@@ -29,12 +29,19 @@ LISTY_CALLS = {"list", "sorted", "all", "_to_out_bulk", "scalars"}
 
 #: Unpaged list routes, each with why its size is bounded (2026-10-05).
 BOUNDED = {
+    "/read/fold-check": "the folds a search box asked about, cut at 40 pairs by the route",
+    "/files/readings": "one file's readings: a caption, two OCR texts and its page reads, bounded by the file's page count",
+    "/reminders/{reminder_id}/brief": "a reminder's last notes, cut at BRIEF_NOTES (5)",
+    "/timeline/holidays": "a window's public holidays, at most 400 days (the route refuses a longer one), about a dozen a year",
+    "/timeline/holidays/regions": "one country's subdivisions in the holidays library, a fixed set of at most 114 (Italy)",
+    "/timeline/digest": "a span's notes, cut at SPAN_NOTES_MAX (200); `more` says how many were left out",
     "/running-copies": "one row per copy of the app running on this computer, a handful at most",
     "/insights/patterns": "one line per pattern rule, a fixed set in ai/insights.py",
     "/insights/remarks": "the best six things the companion could say, cut by the route",
     "/ask-history/{turn_id}": "one saved turn's raw results, capped when the turn was saved",
     "/backups": "one row per backup file, made on purpose and few",
     "/chat/modes": "the chat modes this app ships",
+    "/goals/{goal_id}/history": "one repeating list's past periods, cut at goal_repeat.MAX_HISTORY (60)",
     "/chat/recent": "the last questions asked, capped by `_recent_questions`",
     "/chat/suggestions": "a handful of starter questions built from two categories",
     "/chat/tools": "the AI tools this app defines",
@@ -45,7 +52,6 @@ BOUNDED = {
     "/documents/{document_id}/bookmarks": "the bookmarks attached to one document",
     "/documents/{document_id}/revisions": "one document's revisions",
     "/embedding-models": "the embedding models this app offers, and its own install log",
-    "/entries/changes": "ids changed since a stamp, capped at CHANGES_IDS_MAX (60); `more` says to re-read the list",
     "/entries/link-suggestions": "at most twelve suggestions",
     "/entries/most-accessed": "the top five",
     "/entries/{entry_id}/bookmarks": "the bookmarks attached to one note",

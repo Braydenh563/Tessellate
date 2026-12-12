@@ -67,7 +67,7 @@ function connectionRowCues(rows) {
     const day = d.toLocaleDateString(undefined, thisYear
       ? { day: "numeric", month: "short" }
       : { day: "numeric", month: "short", year: "numeric" });
-    return withTime ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : day;
+    return withTime ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })}` : day;
   };
   //: The first of these that tells every note in the clash apart wins; the
   //: note's own number is the last resort, because two notes written in the
@@ -122,7 +122,7 @@ async function linkNoteMention(subjectId, row, button) {
     if (typeof textBefore === "string" && typeof textAfter === "string" && textBefore !== textAfter) {
       pushRequestUndo(`Linked a mention in ${row.title}`, sourcePath, "PUT", { content: textBefore }, { content: textAfter }, () => (row.kind === "note" ? refreshEntries([row.id]) : undefined));
     }
-    toast(`Linked from ${row.title}.`);
+    toast(voiceLine("done", `Linked from ${row.title}`));
   } catch (error) {
     toast(error.message, true);
   }
@@ -174,6 +174,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
           ["ph:file-text In these documents", data.documents, docRow, "documents"],
           ["ph:squares-four On these boards and maps", data.boards, boardRow, "boards"],
           ["ph:image Files it uses", data.files, fileRow, "files"],
+          ["ph:users People and projects it names", data.names, nameRow, "names"],
         ]
       : [
           ["ph:note Notes attached", data.notes, noteRow, "notes"],
@@ -207,7 +208,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     const kindName = link.link_label && link.link_type !== "related" ? link.link_label : "";
     //: The subline: the link's kind, then what tells this note apart (the
     //: category, or the day and time when two titles collide).
-    const sub = [kindName, cue || link.category || ""].filter(Boolean).join(" · ");
+    const sub = [kindName, link.space_name ? `In ${link.space_name}` : "", cue || link.category || ""].filter(Boolean).join(" · ");
     return row(label, `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}${why}`, () => flashEntry(link.id), sub);
   }
   function withContext(item, context) {
@@ -250,6 +251,12 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     return row(`${icon} ${board.title}`, `Open “${board.title}”`, () =>
       openWhiteboardBoard(board.id ?? null), board.kind === "map" ? "Mind map" : "Whiteboard"
     );
+  }
+  //: WORLD_CLASS B4: a name the note says opens its person or project page.
+  function nameRow(entity) {
+    const icon = { person: "ph:user", project: "ph:kanban", place: "ph:map-pin", organisation: "ph:buildings" }[entity.kind] || "ph:at";
+    const kind = entity.kind ? entity.kind[0].toUpperCase() + entity.kind.slice(1) : "Name";
+    return row(`${icon} ${entity.name}`, `Open the page for ${entity.name}`, () => openEntityPage(entity.id), kind);
   }
   function bookmarkRow(mark) {
     return row(`ph:bookmark-simple ${mark.title || mark.url}`, `Open ${mark.url}`, () =>

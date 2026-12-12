@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 
 from tessellate.api import routes_files
-from tessellate.core import deps
+from tessellate.core import deps, docview
 
 
 class _Ollama:
@@ -31,6 +31,8 @@ def pdf_attachment(client, monkeypatch):
     # already a factory (CodeQL's "unnecessary lambda").
     monkeypatch.setattr(deps, "get_ollama", _Ollama)
     monkeypatch.setattr(deps, "get_model_manager", _Models)
+    # A scan has no text layer; pinned, because the optional markitdown "converts" the stub's bytes into a table.
+    monkeypatch.setattr(routes_files.docview, "extract", lambda path, vision_reader=None: docview.ViewedFile("", "plain", "file"))
     monkeypatch.setattr(
         routes_files.vision_ocr,
         "pdf_vision_reader",

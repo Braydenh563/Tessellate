@@ -91,7 +91,14 @@ def test_dashboard_name_is_decided_by_the_server():
     assert address.dashboard_append("", ".", day, "x") is True  # no name saved: nothing is added either way
 
 
-def test_the_greeting_route_sends_the_flag(client):
+def test_the_greeting_route_sends_the_flag(client, monkeypatch):
+    # A fixed clock and a fresh day: the first of the day and the one-in-three both read the date,
+    # and an earlier test on the real day left `_LAST` holding it (failed on Dependabot's PRs).
+    from tests._clock import pin_clock
+
+    pin_clock(monkeypatch, datetime(2026, 3, 2, 9, 0))
+    monkeypatch.setitem(address._LAST, "day", None)
+    monkeypatch.setitem(address._LAST, "named", False)
     _name("Alex")
     body = client.get("/insights/greeting?block=morning").json()
     assert body["append_name"] is True
@@ -107,3 +114,16 @@ def test_the_first_hello_of_a_chat_takes_the_name_once():
 
 def test_the_name_is_cut_at_forty_characters():
     assert len(address.clean("A" * 80)) <= address.CUT
+
+
+def test_a_welcome_with_a_comma_after_the_greeting_takes_the_name():
+    """L-chat-114 (C12): "Good afternoon, and welcome back." was left nameless."""
+    assert address.greet("Good afternoon, and welcome back. Nothing is due.", "Sam", []) == "Good afternoon, Sam, and welcome back. Nothing is due."
+
+
+@pytest.mark.parametrize(("voice", "named"), [("natural", True), ("professional", False)])
+def test_the_first_hello_names_you_unless_the_voice_is_professional(client, voice, named):
+    _name("Sam")
+    deps.get_config().set_preference("composer_voice", voice)
+    said = _ask(client, "hello")["text"]
+    assert ("Sam" in said.split(".")[0]) is named, said

@@ -101,9 +101,9 @@ def run_facts(
 ) -> dict:
     """The review list behind one line of the card, paged."""
     offset = paging.start(cursor, offset)
-    from tessellate.core.database import NightRun
+    from tessellate.repo import night as night_repo
 
-    if session.get(NightRun, run_id) is None:
+    if not night_repo.run_exists(session, run_id):
         raise HTTPException(status_code=404, detail="That night run could not be found.")
     rows, total = facts.run_facts(session, run_id, kind=kind, limit=limit, offset=offset)
     paging.finish(response, offset, limit, total)

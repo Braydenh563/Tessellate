@@ -1,0 +1,137 @@
+# UI flows (L-general-20): `scratchpad/ui-sweeps/deepflows.js` drives each main
+# flow the way a person does, on a seeded notebook, at a desktop and a phone
+# width in both themes, and asserts what is on screen after each step. It ran
+# only by hand and rotted (twelve of nineteen flows failed on 2026-11-30, two of
+# them real app bugs); this keeps it running. The stable sweeps from
+# `scripts/gate.sh --sweeps` run after it on the same server.
+name: UI flows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - ".github/workflows/ui-sweeps.yml"
+      - "scratchpad/ui-sweeps/deepflows*.js"
+  workflow_dispatch:
+
+concurrency:
+  group: ui-flows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  flows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    # One leg per job: the deep flows alone take about 20 minutes and the stable sweeps about 45
+    # more, which did not fit one 50-minute job (run 46512980339, cancelled in fontmatrix). Each
+    # leg builds its own seeded notebook; fontmatrix is split by font (about six minutes each).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - leg: flows
+          - leg: sweeps-a
+            sweeps: "errors docks contrast leaks keyboard diskspace vibecheck vibefail graphminimap phonehead phoneswipe phonenotepage phoneshare phonedocs phonereminders draftreadonly wbexportimage ctrlwheelzoom hoveronly wbtopbar820 docdaily doctabs mindmapcurve tagoffer"
+          - leg: sweeps-b
+            sweeps: "imagecardfoot maptwokinds mapmidpan tourdim toursteps animcost mapdoors companionscroll companionbeats profilelook companionpin companionreact libtlscroll wbshapetext calheadalign touch wbgroupguides phonesidebar phonecapture graphphone wbphone libreader docfallback dockeyboard"
+          - leg: sweeps-c
+            sweeps: "wbtopbar spinners asktab slashicons uitrio noteobject canvasconventions companionperf maplinkcue deskcpu backtabs"
+          - leg: fonts-a
+            sweeps: "fontmatrix"
+            fonts: "system,serif,mono"
+          - leg: fonts-b
+            sweeps: "fontmatrix"
+            fonts: "arial,readable"
+    name: UI flows (${{ matrix.leg }})
+    env:
+      # The sweeps that pass alone (2026-11-30: 39 from `gate.sh --sweeps`, 20 more from
+      # L-general-80's triage); one that fails here twice is fixed or leaves this list
+      # with a LEDGER row. The rest wait on L-general-81 to L-general-83.
+      # asktab starts scratchpad/fake_answer_server.py with this interpreter.
+      SWEEP_PY: python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests-e2e/package-lock.json
+
+      - name: Install Playwright + browser
+        working-directory: tests-e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Start the app on a fresh notebook
+        run: |
+          mkdir -p "$RUNNER_TEMP/flows-data"
+          PYTHONPATH=src TESSELLATE_NO_AUTO_INSTALL=1 TESSELLATE_DATA_DIR="$RUNNER_TEMP/flows-data" \
+            nohup python -m uvicorn tessellate.api.app:create_app --factory --port 8792 > "$RUNNER_TEMP/flows-server.log" 2>&1 &
+          for _ in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8792/ && break; sleep 1; done
+
+      - name: Seed and run the deep flows
+        if: matrix.leg == 'flows'
+        env:
+          BASE: http://127.0.0.1:8792
+          SCRATCH: ${{ runner.temp }}
+        run: |
+          export NODE_PATH="$PWD/tests-e2e/node_modules"
+          node scratchpad/ui-sweeps/deepflows-seed.js
+          node scratchpad/ui-sweeps/deepflows.js 2>&1 | tee "$RUNNER_TEMP/deepflows.txt"
+
+      - name: Seed the notebook for the sweeps
+        if: matrix.leg != 'flows'
+        env:
+          BASE: http://127.0.0.1:8792
+          SCRATCH: ${{ runner.temp }}
+        run: |
+          export NODE_PATH="$PWD/tests-e2e/node_modules"
+          node scratchpad/ui-sweeps/deepflows-seed.js
+
+      - name: Run the stable sweeps
+        if: matrix.leg != 'flows'
+        env:
+          BASE: http://127.0.0.1:8792
+          SWEEPS: ${{ matrix.sweeps }}
+          FONTS: ${{ matrix.fonts }}
+          SCRATCH: ${{ runner.temp }}
+        run: |
+          export NODE_PATH="$PWD/tests-e2e/node_modules"
+          # uitrio's Files reading box (289) and libreadingfoot read the two rows these seed.
+          node scratchpad/ui-sweeps/seed-libtext.js
+          python scratchpad/ui-sweeps/seed-libtext.py "$RUNNER_TEMP/flows-data/tessellate.db"
+          failed=""
+          for s in $SWEEPS; do
+            echo "::group::$s"
+            node "scratchpad/ui-sweeps/$s.js" || failed="$failed $s"
+            echo "::endgroup::"
+          done
+          echo "failed sweeps (${{ matrix.leg }}):${failed:- none}" >> "$GITHUB_STEP_SUMMARY"
+          [ -z "$failed" ]
+
+      - name: Upload the server log on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-flows-server-log-${{ matrix.leg }}
+          path: ${{ runner.temp }}/flows-server.log
+          retention-days: 7

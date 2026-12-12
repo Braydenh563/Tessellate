@@ -198,9 +198,11 @@ function autoGrowInputs(el) {
 //: already the height `autoGrow` would give it. So every check is read first,
 //: in one pass (one layout for all of them), and only the boxes that were
 //: measured while hidden or whose inputs changed are grown, after it.
-function autoGrowVisible() {
+//: `root` narrows the walk to what was just shown: each box's `offsetParent` forces a layout,
+//: 5 to 11ms of the first Notes press at 5,000 notes for boxes in sections that stayed hidden (L603).
+function autoGrowVisible(root = document) {
   const due = [];
-  for (const box of document.querySelectorAll("textarea.autogrow")) {
+  for (const box of root.querySelectorAll("textarea.autogrow")) {
     if (box.classList.contains("note-surface-mirror") || box.offsetParent === null) continue;
     if (
       box.dataset.autogrowPending ||
@@ -277,7 +279,7 @@ function refitComposer() {
 //: it scroll"). Measured at 1440x720 with no model connected: the pane is
 //: 295px and the welcome 350px, so a new chat opened on a scrollbar. Below
 //: its own natural height the welcome drops the emblem and tightens its
-//: spacing (`.chat-empty.is-short`, 08-consistency.css), which is 110px back.
+//: spacing (`.chat-empty.is-short`, 07-whiteboard-misc.css), which is 110px back.
 //: The choice is made against the welcome's *full* height, and that is never
 //: read by taking the class off: doing so resized the pane whenever the pane's
 //: own height followed its content, the ResizeObserver fired on it, and the
@@ -291,6 +293,9 @@ function fitChatEmpty() {
   const pane = document.getElementById("chat-messages");
   const empty = pane?.querySelector(".chat-empty");
   if (!empty) return;
+  //: A hidden Chat has no room to read, and reading it forced the whole page's layout (the Notes tab's
+  //: 5,000 rows, 20ms) from the observer's frame as Chat went away. The class test costs no layout.
+  if (pane.closest(".tab-page.hidden")) return;
   const room = pane.clientHeight;
   if (!room) return;
   const short = empty.classList.contains("is-short");
@@ -410,7 +415,7 @@ function initComposerResize() {
   // the drag set it again, the observer fired again (reported: "it just
   // spasms and fails"). While the pointer is down on the grabber nothing
   // fights the drag; the final height is recorded once on release. The
-  // deferred frame stays: a synchronous autoGrow inside the callback is
+  // delayed frame stays: a synchronous autoGrow inside the callback is
   // the "ResizeObserver loop" console error.
   //: `pressed` is a pointer down on the box. Only a pointer resizes a textarea
   //: by hand, so a size change without one (the app's Ctrl +/- zoom, the
@@ -466,12 +471,12 @@ function watchOverlays() {
   // isn't an overlay, then coalesce the rest into one check per frame, the
   // lock must never become a cost on the hot path.
   const touchesOverlay = (record) => {
+    //: The editor's own lines never hold an overlay; scanning them cost 12 ms of a key at 4x CPU (L-documents-131).
     const target = record.target;
+    if ((target instanceof Element ? target : target.parentElement)?.closest(".cm-editor")) return false;
     if (target instanceof Element && target.matches(OVERLAY_SELECTOR)) return true;
     // An added/removed node may BE an overlay (the lightbox) or contain one.
-    const isOverlay = (node) =>
-      node instanceof Element &&
-      (node.matches(OVERLAY_SELECTOR) || node.querySelector(OVERLAY_SELECTOR) !== null);
+    const isOverlay = (node) => node instanceof Element && (node.matches(OVERLAY_SELECTOR) || node.querySelector(OVERLAY_SELECTOR) !== null);
     return [...record.addedNodes, ...record.removedNodes].some(isOverlay);
   };
 
@@ -575,6 +580,8 @@ async function reportTimezone() {
     method: "PUT",
     body: JSON.stringify(body),
     silent: true,
+    //: Not a person's change, so no Undo toast on first run (L-ui-modernisation-288).
+    noHistory: true,
   }).catch(() => prefsCache);
 }
 
@@ -643,11 +650,14 @@ const MIRRORED_PREFS = {
 // stale, and the next `savePrefs` overwrote it from a checkbox nobody had
 // touched. Anything outside the Preferences form should come through here.
 async function setPreference(key, value) {
+  setPreference.started += 1;
   try {
-    prefsCache = await apiJson("/preferences", {
+    const put = apiJson("/preferences", {
       method: "PUT",
       body: JSON.stringify({ [key]: value }),
     });
+    setPreference.last = put;
+    prefsCache = await put;
     for (const id of MIRRORED_PREFS[key] || []) {
       const box = $(id);
       if (box && box.checked !== value) box.checked = value;
@@ -656,9 +666,24 @@ async function setPreference(key, value) {
       $("autonomous-settings-panel")?.classList.toggle("hidden", !value);
     }
   } catch (error) {
-    toast(error.message || "Couldn't save that setting.", true);
+    toast(error.message || voiceLine("failed", "save that setting"), true);
   }
 }
+
+//: Saves begun by `setPreference`, and the last one: a read of /preferences begun before a save
+//: answered with the switch as it was, and the section that opened drew it back (L-general-73,
+//: deepflows settings: "pressing ... did not change it" on `#pref-mcp-writes`).
+setPreference.started = 0;
+setPreference.last = Promise.resolve();
+//: /preferences, asked again (after that save) when a save began while it was being read.
+setPreference.read = async () => {
+  for (let tries = 0; ; tries++) {
+    const at = setPreference.started;
+    const prefs = await apiJson("/preferences");
+    if (at === setPreference.started || tries === 2) return prefs;
+    await setPreference.last.catch(() => {});
+  }
+};
 
 async function savePrefs(options = {}) {
   const quiet = options?.quiet === true;
@@ -767,44 +792,11 @@ let prefsDirty = false;
 //: Every change schedules one quiet save a moment later, the same save the
 //: button used to run, so a burst of typing is one request, not one per key.
 let prefsAutoSaveTimer = 0;
-function markPrefsDirty() {
-  clearTimeout(prefsAutoSaveTimer);
-  prefsAutoSaveTimer = setTimeout(() => savePrefs({ quiet: true }), 700);
-  if (prefsDirty) return;
-  prefsDirty = true;
-  const button = $("prefs-save");
-  if (button) {
-    button.classList.add("primary");
-    button.textContent = "Save preferences";
-  }
-  const note = $("prefs-unsaved");
-  if (note) note.classList.remove("hidden");
-  const status = $("prefs-status");
-  if (status) status.textContent = "";
-}
-
 function markPrefsSaved() {
   prefsDirty = false;
-  const button = $("prefs-save");
-  if (button) button.classList.remove("primary");
-  const note = $("prefs-unsaved");
-  if (note) note.classList.add("hidden");
-}
-
-//: The prompt reads the first 600 characters of About me
-//: (`librarian.PROFILE_ABOUT_CAP_CHARS`); the box stops there, and the count
-//: says how much is left. A profile saved before the cap may be longer, and
-//: then the line says which part Atlas reads rather than hiding the rest.
-const PROFILE_ABOUT_CAP = 600;
-
-function updateProfileCount() {
-  const line = $("pref-profile-count");
-  const box = $("pref-profile");
-  if (!line || !box) return;
-  const used = box.value.length;
-  line.textContent = used > PROFILE_ABOUT_CAP
-    ? `${used} characters; Atlas reads the first ${PROFILE_ABOUT_CAP}.`
-    : `${used} of ${PROFILE_ABOUT_CAP} characters.`;
+  //: `getElementById`, not `$`: an unbuilt pane already looks saved, and `$` would build it (L675).
+  document.getElementById("prefs-save")?.classList.remove("primary");
+  document.getElementById("prefs-unsaved")?.classList.add("hidden");
 }
 
 // Downloads need the auth header, so plain <a href> won't do: fetch the
@@ -1004,46 +996,3 @@ function paletteCaughtNow() {
   return typeof paletteCaught === "undefined" || !paletteCaught.live ? { target: null, selection: "", start: null, end: null, range: null } : paletteCaught;
 }
 
-//: **A row's keycap: the way to run it without the palette.** A chord the
-//: row declares by its registry name (`chord`, read from the live
-//: `shortcuts` table, so a rebinding shows here as it is), the editor's own
-//: rows' `keys`, and for a tab the "t" then a letter jump. A palette that only
-//: performs an action teaches nobody the key for it.
-function paletteKeys(match) {
-  if (match.keys) return match.keys;
-  if (match.chord && typeof shortcuts !== "undefined") return shortcuts[match.chord]?.keys || "";
-  if (match.tab && typeof TAB_JUMP_KEYS !== "undefined") {
-    const letter = Object.keys(TAB_JUMP_KEYS).find((key) => TAB_JUMP_KEYS[key] === match.tab);
-    if (letter) return `T ${letter.toUpperCase()}`;
-  }
-  return "";
-}
-
-//: **A row's one line of what it does.** Its own `about` first; then the
-//: line "Tools and features" already writes for the same place (the rows
-//: share their `reveal` with `featureCatalog`, so the two lists cannot
-//: describe one control two ways); then the shortcut registry's label.
-function paletteAbouts() {
-  const abouts = new Map();
-  const catalog = typeof featureCatalog === "function" ? featureCatalog() : [];
-  for (const group of catalog) {
-    for (const item of group.items || []) {
-      if (item.reveal && item.desc && !abouts.has(item.reveal)) abouts.set(item.reveal, item.desc);
-    }
-  }
-  return abouts;
-}
-
-function paletteRowParts(match, abouts) {
-  const { icon, text } = richPickerSplitLabel(match.label);
-  const chordLabel = match.chord && typeof shortcuts !== "undefined" ? shortcuts[match.chord]?.label : "";
-  return {
-    icon: icon || "ph:dot-outline",
-    //: Atlas's own face stands in its tile (the owner: "find anything
-    //: search" should have the avatar too).
-    face: match.mark === "atlas" && typeof atlasAvatar === "function" ? atlasAvatar(20) : null,
-    label: text,
-    about: match.about || abouts.get(match.reveal) || chordLabel || "",
-    keys: paletteKeys(match),
-  };
-}

@@ -71,8 +71,8 @@
 // where I can see notes visually by what time they were made. Maybe I can even
 // group them by events or related places etc."
 //
-// What this replaced, and why, because the shape that went is the shape the
-// next session would otherwise reach for again (TIMELINE_PLAN.md §2, measured
+// What this replaced, and why, because the shape that went is the shape a
+// later change would otherwise reach for again (TIMELINE_PLAN.md §2, measured
 // over 48 notes and six months): a **grid** of one column per bucket and one
 // card per note, 8,800px wide against a 1,358px viewport with 79% of its cells
 // empty, and a **line** view drawn in SVG, 14 text nodes for 48 notes, no
@@ -113,6 +113,16 @@ function timelineRowMoment(entry) {
 const TIMELINE_ROW_FULL_DATE = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", year: "numeric" });
 //: The same without the year, for a date in the current one (unslop 1103, 23): the table's Date column took the width the titles needed. A property, not a global of its own.
 TIMELINE_ROW_FULL_DATE.thisYear = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+
+//: A written range as "3 Mar to 7 Mar" (decision 13): the year only when the
+//: last day is not in this one. `until` is the server's "YYYY-MM-DD". A
+//: property like `thisYear`, not a global of its own (the scope ratchet).
+TIMELINE_ROW_FULL_DATE.span = function timelineSpanLabel(from, until) {
+  const [y, m, d] = until.split("-").map(Number);
+  const last = new Date(y, m - 1, d);
+  const format = last.getFullYear() === new Date().getFullYear() && from.getFullYear() === last.getFullYear() ? TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE;
+  return `${format.format(from)} to ${format.format(last)}`;
+};
 
 function timelineRow(entry) {
   // A board *is* an `Entry` (MINDMAP_PLAN.md §2) and `/timeline` has always
@@ -159,6 +169,8 @@ function timelineRow(entry) {
     placedBy: entry.placed_by,
     //: The other days the note names (the row sits on the first): the calendar draws an "also on" chip there.
     alsoOn: entry.also_on || [],
+    //: The last day of a written range ("3 to 7 March"); the row sits on the first.
+    until: entry.until || null,
     phrase: entry.phrase || "",
     tags: Array.isArray(entry.tags) ? entry.tags : [],
     category: entry.category || "",
@@ -205,30 +217,6 @@ function timelineDailyNote(bucketKey, rows) {
   return rows.find((row) => TIMELINE_DAILY_KINDS.has(row.kind) && row.title.trim() === wanted) || null;
 }
 
-//: **The buckets are computed here, not fetched.** `/timeline` labels every
-//: entry with a bucket for the `scale` it was asked for, which made a change
-//: of scale a round trip, and made "auto" impossible: the rule for auto is a
-//: count of what is in range, which is only known once the range has arrived.
-//: Bucketing from the row's own moment instead makes Day/Week/Month/Year a
-//: repaint (measured at 0 requests), and keeps one definition of "which week
-//: is this" rather than one here and one in Python.
-//:
-//: Monday starts the week, matching `routes_timeline.py`'s `weekday()`, so the
-//: two agree for as long as the endpoint's own labels are still read by
-//: anything.
-function timelineBucketKey(when, scale) {
-  const day = new Date(when.getTime());
-  day.setHours(0, 0, 0, 0);
-  if (scale === "week") day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
-  if (scale === "month") day.setDate(1);
-  if (scale === "year") {
-    day.setMonth(0);
-    day.setDate(1);
-  }
-  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(
-    day.getDate()
-  ).padStart(2, "0")}`;
-}
 
 // The header a bucket wears. A day gets the words people use for it, which is
 // what makes the feed read as a journal rather than as a list of dates; a
@@ -272,6 +260,8 @@ const TIMELINE_KINDS = [
   { key: "board", label: "Boards and maps", glyph: "ph-tree-structure" },
   { key: "document", label: "Documents", glyph: "ph-file-text" },
   { key: "reminder", label: "Reminders", glyph: "ph-bell" },
+  //: An open goal with a target day, on that day (L-timeline-15).
+  { key: "goal", label: "Goals", glyph: "ph-target" },
 ];
 const TIMELINE_KIND_GLYPHS = Object.fromEntries(
   TIMELINE_KINDS.map((kind) => [kind.key, kind.glyph])
@@ -284,10 +274,14 @@ const TIMELINE_KIND_NAMES = {
   board: "Map",
   document: "Document",
   reminder: "Reminder",
+  goal: "Goal",
 };
 const TIMELINE_KINDS_STORE = "timeline-kinds";
+//: Set the first time the reader picks kinds with Goals in the list: a choice stored before it
+//: (four kinds) predates goals, so they come on for it instead of staying hidden by an old list.
+const TIMELINE_KINDS_GOALS_SEEN = "timeline-kinds-goals";
 
-//: All four unless this browser has been told otherwise. Stored rather than
+//: All of them unless this browser has been told otherwise. Stored rather than
 //: reset per visit: which kinds you read the journal for is a preference, and
 //: re-ticking three chips on every visit to the tab is the kind of thing that
 //: makes a filter not worth having.
@@ -298,8 +292,14 @@ function timelineKindChoice() {
   } catch {
     chosen = null;
   }
+  let goalsSeen = true;
+  try {
+    goalsSeen = prefs.get(TIMELINE_KINDS_GOALS_SEEN, "") === "1";
+  } catch {
+    goalsSeen = true;
+  }
   const kept = Array.isArray(chosen)
-    ? TIMELINE_KINDS.map((kind) => kind.key).filter((key) => chosen.includes(key))
+    ? TIMELINE_KINDS.map((kind) => kind.key).filter((key) => chosen.includes(key) || (key === "goal" && !goalsSeen))
     : [];
   //: Never empty. A feed with every kind switched off is a blank tab whose
   //: cause is four chips the reader cannot see the state of from the rows, so
@@ -408,7 +408,7 @@ function syncTimelineKindsLabel(chosen = timelineKindChoice()) {
   const button = $("timeline-kinds-btn");
   if (button) {
     button.title = all
-      ? "Which kinds of thing the journal shows: all four"
+      ? "Which kinds of thing the journal shows: all of them"
       : `Showing ${words.join(", ")}. Press to change which kinds the journal shows`;
   }
 }
@@ -422,6 +422,7 @@ async function toggleTimelineKind(key) {
   if (!next.length) return;
   try {
     prefs.set(TIMELINE_KINDS_STORE, JSON.stringify(next));
+    prefs.set(TIMELINE_KINDS_GOALS_SEEN, "1");
   } catch {
     /* a browser refusing storage still gets the filter for this visit */
   }
@@ -514,7 +515,13 @@ const TIMELINE_FIRST = 100;
 //: the render a page is being fetched for (0: none); a page in flight for a
 //: superseded range must not stop the new range asking for its own. `total`:
 //: how many rows the whole range holds (the first page's `total`), null until it lands.
-const timelineRenders = { n: 0, pagingFor: 0, total: null };
+//: `streak`: the strip's streak ask, kept per today (review 5907787263): walking the
+//: strip asked for 366 days on every step. Asked again on a new day, a timeline load
+//: (`fresh`), any write (`notebook-written`, from `api`) or a failed ask.
+const timelineRenders = { n: 0, pagingFor: 0, total: null, streak: null };
+document.addEventListener("notebook-written", () => {
+  timelineRenders.streak = null;
+});
 // Counts per day for the whole range (not just the loaded pages), which is
 // what the scrubber draws.
 let timelineDensity = {};
@@ -561,23 +568,33 @@ function timelineQuery() {
   return url;
 }
 
+//: The body takes no room while the empty state or its failure shows: a class, not a `:has` (restyled the feed per row fill, L-general-160).
+function timelineBodyEmpty(on) {
+  $("timeline-empty").previousElementSibling?.classList.toggle("is-empty", on);
+}
+
 async function renderTimeline() {
-  timelineRenders.n += 1;
+  const render = (timelineRenders.n += 1);
   const url = `${timelineQuery()}&limit=${TIMELINE_FIRST}`;
   //: Which of these entries are maps, awaited alongside the timeline rather
   //: than before it, because neither needs the other's answer.
   const feed = $("timeline-feed");
   if (!feed.closest(".hidden")) showSkeletons(feed, 5);
   const [body] = await Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
+  //: A newer render started while this one waited (a range chosen after the
+  //: tab's own render, L483): its answer is the one painted, this one is not.
+  if (render !== timelineRenders.n) return;
   clearSkeletons(feed);
   //: A null here is a request that failed, not a notebook with nothing in it,
   //: and the two used to look identical on screen: "Nothing to plot yet" over
   //: a notebook full of dated notes. See `surfaceFailed`.
   if (!body) {
     surfaceFailed($("timeline-empty"), "your timeline", renderTimeline);
+    timelineBodyEmpty(true);
     return;
   }
   surfaceRecovered($("timeline-empty"));
+  timelineBodyEmpty(false);
   timelineDensity = body?.density || {};
   timelineNextCursor = body?.next_cursor || null;
   timelineRenders.total = Number.isFinite(body?.total) ? body.total : null;
@@ -596,6 +613,7 @@ async function renderTimeline() {
   }
   fillTimelineBandOptions();
   renderTimelineKinds();
+  timelineRecall.hold();
   paintTimeline();
   if (timelineViewMode() === "feed") timelineScrollToToday();
   //: The rows are the answer to the click (TIMELINE_PLAN 10 row 8): they
@@ -606,7 +624,7 @@ async function renderTimeline() {
     setTimeout(() => {
       //: The strip, the recall row and the row gap's 0.3s ease all move Today.
       drawTimelineScrubber();
-      renderTimelineDayStrip();
+      renderTimelineDayStrip({ fresh: true });
       setTimeout(timelineScrollToToday, 700);
       //: **The two reads nobody is waiting for come after the first screen**
       //: (perf 1031 row 53: seven requests on open, the second page of rows and
@@ -628,9 +646,22 @@ async function renderTimeline() {
 //: How long after the rows the recall row and the second page are asked.
 const TIMELINE_LATE_MS = 1500;
 const timelineRecall = { day: "", memories: [], years: {} };
+//: **No 44px jump on a phone** (LEDGER L479). The chips arrive after the rows,
+//: so on a phone the row pushed the list down by one chip. The day's answer
+//: is remembered ("MM-DD:1" had chips, ":0" had none); a later open that day
+//: holds the row's one-chip slot from the first frame, and the chips fill it.
+//: Only the first open of a day can still move the list.
+timelineRecall.today = (now = new Date()) => `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+timelineRecall.hold = () => {
+  const row = $("timeline-recall");
+  if (!row || !window.matchMedia("(max-width: 599.98px)").matches || row.children.length) return;
+  const held = prefs.get("timeline-recall-day", "") === `${timelineRecall.today()}:1`;
+  row.classList.toggle("is-held", held);
+  row.classList.toggle("hidden", !held);
+};
 async function renderTimelineRecall() {
   const now = new Date();
-  const md = `${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const md = timelineRecall.today(now);
   if (timelineRecall.day !== md) {
     const [on, all] = await Promise.all([
       apiJson(`/timeline?days=0&on=${md}&tz=${-now.getTimezoneOffset()}&group=none&kind=note&limit=20`, { silent: true }).catch(() => null),
@@ -671,7 +702,9 @@ async function renderTimelineRecall() {
   }
   syncTimelineYears(range);
   row.replaceChildren(...chips);
+  row.classList.remove("is-held");
   row.classList.toggle("hidden", !chips.length);
+  prefs.set("timeline-recall-day", `${md}:${chips.length ? 1 : 0}`);
 }
 
 //: **The years, in the strip's head** (INBOX 842: "that year button in the
@@ -774,21 +807,30 @@ function timelineCountLine(shown, loaded, tail, rows = []) {
 //: 2,000 rows). `left` is how many of the first rows are built as they land,
 //: a screenful and some, the rest come with the first look. `guess` is a
 //: shell's height until its row has drawn once (`heights`, by key).
-const TIMELINE_ROW_GUESS = { full: 64, compact: 44, dense: 42 };
+const TIMELINE_ROW_GUESS = { full: 64, compact: 44, dense: 42, table: 34 };
 const TIMELINE_ROWS_BUILT_FIRST = 40;
-const timelineWindow = { win: null, heights: new Map(), density: "", left: 0 };
+//: `rows` is the L462 enter-only keyed list: a row that arrives after the first paint (same scale, filter and
+//: search) fades in; the first paint and any scope change never do.
+const timelineWindow = { win: null, heights: new Map(), density: "", left: 0, rows: windowRows.keyed(true) };
 
+//: The table is windowed the same way (L491): 1,214 rows were 13,375 nodes and
+//: a 246ms sort; its shells are `<tr>`s, its density "table".
+//: Rows a frame builds at once while the feed scrolls (`rowWindowQueue`): one repaint per batch, not per two rows.
+const TIMELINE_ROW_BATCH = 20;
 function newTimelineWindow(density) {
   timelineWindow.win?.stop();
   if (timelineWindow.density !== density) timelineWindow.heights.clear();
   timelineWindow.density = density;
   timelineWindow.left = TIMELINE_ROWS_BUILT_FIRST;
+  const table = density === "table";
   timelineWindow.win = windowRows($("timeline-scroll"), {
     heights: timelineWindow.heights,
     guess: TIMELINE_ROW_GUESS[density] || TIMELINE_ROW_GUESS.full,
+    shell: table ? "tr" : "li",
+    batch: TIMELINE_ROW_BATCH,
     keyOf: (row) => row.key,
     tag: (li, row) => { li.dataset.key = row.key; },
-    build: (row) => timelineRowElement(row, density),
+    build: table ? timelineTableRow : (row) => timelineWindow.rows.row(row.key, "", () => timelineRowElement(row, density)),
     stays: (li) => li.contains(document.activeElement) || li.getAttribute("aria-expanded") === "true",
   });
   return timelineWindow.win;
@@ -802,7 +844,8 @@ function timelineRowEls() {
 //: A row by key, built if it was a shell (focus needs a row that is drawn).
 function timelineRowByKey(key) {
   if (!key) return null;
-  const row = $("timeline-scroll").querySelector(`:is(.timeline-row, .row-shell)[data-key="${CSS.escape(key)}"]`);
+  //: The window's own map first (`rowFor`, L-world-class-873), the same lookup Notes uses.
+  const row = timelineWindow.win?.rowFor(key) || $("timeline-scroll").querySelector(`:is(.timeline-row, .row-shell)[data-key="${CSS.escape(key)}"]`);
   return row && (timelineWindow.win?.fill(row) ?? row);
 }
 
@@ -821,6 +864,8 @@ function appendTimelineRows(fresh) {
   const shownRows = timelineVisibleRows();
   const visible = new Set(shownRows.map((row) => row.key));
   const win = timelineWindow.win || newTimelineWindow(feed.dataset.density || "full");
+  //: A later page is not "arriving": its rows are seen before they build, so none fades (L462).
+  timelineWindow.rows.end(feed, [...visible], true);
   const runs = [];
   for (const row of fresh) {
     if (!visible.has(row.key)) continue;
@@ -831,6 +876,9 @@ function appendTimelineRows(fresh) {
   for (const run of runs) {
     const section = feed.lastElementChild;
     if (!section || section.dataset.bucket !== run.key) {
+      //: The gap before a section a later page brings (L-timeline-1).
+      const gap = section && timelineSpans.gapMarker(section.dataset.bucket, run.key, scale);
+      if (gap) feed.appendChild(gap);
       feed.appendChild(timelineBucketSection(run, scale, feed.dataset.density, false));
       continue;
     }
@@ -844,14 +892,6 @@ function appendTimelineRows(fresh) {
     visible.size, visible.size, timelineUnitText(feed.querySelectorAll(".timeline-bucket").length, scale),
     shownRows);
 }
-
-//: The end of the feed is the request for the next page. 600px of warning
-//: rather than the last pixel, so the rows are there before the scroll
-//: reaches them; on the scroll box itself rather than the window, because the
-//: feed is what scrolls (05-sidebars-themes.css).
-//: Once a frame, whatever the number of scroll events (libtl-0926: the
-//: strip's window was worked out, with its hit tests, per event).
-let timelineScrollFrame = 0;
 
 // What a row belongs to under the current grouping: the value the band filter
 // matches against. Threads are named by the note they continue, which is the
@@ -946,6 +986,7 @@ function paintTimeline() {
   //: with nothing in it is still a month to look at and drop a reminder on.
   const nothingLoaded = timelineRows.length === 0 && !calendar;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
+  timelineBodyEmpty(nothingLoaded);
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);
   $("tab-timeline").classList.toggle("is-calendar", calendar);
@@ -984,6 +1025,7 @@ function paintTimelineFeed(rows) {
   $("timeline-scale").options[0].textContent = `Auto (${scale} now)`;
   feed.dataset.scale = scale;
   feed.dataset.density = density;
+  timelineWindow.rows.begin(`${scale}|${timelineFilter}|${$("timeline-search").value}`, feed);
   feed.replaceChildren();
   newTimelineWindow(density);
 
@@ -1013,27 +1055,36 @@ function paintTimelineFeed(rows) {
   //: Phase 4, WORLD_CLASS_PLAN D6). A journal whose today is missing until you
   //: have written something is a journal you have to go elsewhere to start, and
   //: the feed's newest header being a date three days ago is the reading that
-  //: makes the tab feel out of date rather than empty. Only on the day scale:
-  //: "this week" and "this month" already contain today by definition.
+  //: makes the tab feel out of date rather than empty. On every scale (L-timeline-16):
+  //: an empty "this week" was not drawn, so the feed began at last week.
   const todayKey = timelineBucketKey(new Date(), "day");
-  const showsToday = scale === "day" && !timelineFilter && !$("timeline-search").value.trim();
-  for (const bucket of showsToday ? timelineAheadBuckets(buckets, todayKey) : buckets) {
-    fragment.appendChild(timelineBucketSection(bucket, scale, density, showsToday && bucket.key === todayKey));
+  const showsToday = !timelineFilter && !$("timeline-search").value.trim();
+  let newer = null;
+  for (const bucket of showsToday ? timelineAheadBuckets(buckets, todayKey, scale) : buckets) {
+    const gap = newer && timelineSpans.gapMarker(newer, bucket.key, scale);
+    if (gap) fragment.appendChild(gap);
+    fragment.appendChild(timelineBucketSection(bucket, scale, density, showsToday && scale === "day" && bucket.key === todayKey));
+    newer = bucket.key;
   }
   feed.appendChild(fragment);
+  timelineWindow.rows.end(feed, rows.map((row) => row.key));
   applyTimelineRowTabOrder();
 }
 
-//: Today and the week ahead whether or not anything is in them, newest first
-//: (INBOX 904 B72: "scroll above today's date to see future dates").
-function timelineAheadBuckets(buckets, todayKey) {
+//: Today's bucket and the one ahead (seven days, next week, next month) drawn
+//: even when empty, newest first (INBOX 904 B72, L-timeline-16).
+function timelineAheadBuckets(buckets, todayKey, scale = "day") {
   const all = [...buckets];
-  for (let n = 0; n <= 7; n += 1) {
-    const key = timelineDayShift(todayKey, n);
-    if (!all.some((b) => b.key === key)) all.push({ key, rows: [] });
-  }
+  const now = timelineBucketKey(new Date(`${todayKey}T00:00:00`), scale);
+  const keys = [now];
+  if (scale === "day") for (let n = 1; n <= 7; n += 1) keys.push(timelineDayShift(todayKey, n));
+  if (scale === "week") keys.push(timelineDayShift(now, 7));
+  if (scale === "month") keys.push(timelineDayShift(now, 32).slice(0, 8) + "01");
+  for (const key of keys) if (!all.some((b) => b.key === key)) all.push({ key, rows: [] });
   return all.sort((a, b) => (a.key < b.key ? 1 : -1));
 }
+
+
 
 //: One bucket: its header, its rows, and, on today, the journal's own action.
 function timelineBucketSection(bucket, scale, density, isToday = bucket.rows.length === 0) {
@@ -1050,6 +1101,8 @@ function timelineBucketSection(bucket, scale, density, isToday = bucket.rows.len
   const label = document.createElement("span");
   label.className = "timeline-bucket-label";
   label.textContent = timelineBucketLabel(bucket.key, scale);
+  //: The heading's name is the day: its Add and Start buttons sit inside it and read as "Wed, Dec 9Add" otherwise.
+  head.setAttribute("aria-label", label.textContent);
   const count = document.createElement("span");
   count.className = "muted timeline-bucket-count";
   count.textContent = `${bucket.rows.length}`;
@@ -1089,38 +1142,11 @@ function timelineBucketSection(bucket, scale, density, isToday = bucket.rows.len
     head.lastElementChild.classList.add("timeline-today-action");
   } else if (!bucket.rows.length) {
     const empty = document.createElement("p");
-    empty.className = "muted timeline-bucket-empty";
-    empty.textContent = "Nothing written today yet.";
+    empty.className = "muted timeline-bucket-empty empty-line";
+    empty.textContent = `Nothing written ${{ day: "today", week: "this week", month: "this month", year: "this year" }[scale] || "today"} yet.`;
     section.appendChild(empty);
   }
   return section;
-}
-
-//: The journal note itself: an ordinary note whose first line is the day
-//: (`dailyNoteTitle`). Nothing else about it is special, which is the point:
-//: it is searchable, it is in the graph, it exports, and a notebook opened in
-//: another editor still has it.
-//: **The button opens the composer, it does not write the note.** Asked for
-//: directly: "if I click on the 'start today's note' button in the timeline,
-//: it shouldnt make the note yet, it should open the capture tab and put in
-//: the date text in the title and focus on the main text area". It used to
-//: `POST /entries/daily/{day}` on the press, so a press you thought better of
-//: left an empty note dated today in the notebook, in the graph and in every
-//: export, and the day then had a note, which is what the button beside it
-//: checks: pressing it once took the offer away and gave you nothing to
-//: write in.
-//:
-//: Nothing is saved until the composer's own Save, which is also what makes
-//: the duplicate guard unnecessary: five presses now fill the same two fields
-//: five times rather than making five notes (INBOX 199). The endpoint stays
-//: for the agent's own `add to today's note` tool, which has no composer.
-//: `Ctrl+D` (WORLD_CLASS_PLAN D6): today's page if the day has one, else the
-//: composer with the day's title, exactly what the Timeline's own button does
-//: on today's bucket. Asked of `/timeline` for today, so the answer is the one
-//: the Timeline itself would give (a note or a document titled with the day,
-//: `timelineDailyNote`), and opened where that kind lives.
-async function openTodaysPage() {
-  return openDayPage(timelineBucketKey(new Date(), "day"));
 }
 
 //: **Any day's page, by the same rules as today's** (WORLD_CLASS_PLAN D6, the
@@ -1139,6 +1165,9 @@ async function openDayPage(key) {
     ? await apiJson(`/entries/daily/${key}`, { silent: true }).catch(() => null)
     : null;
   if (note?.id) {
+    //: The dot comes from the server and the list from this page's last read: a note written since (on another device, or by the
+    //: API) is not in it, and `flashEntry` would say "No such note." of a note that is there.
+    if (!allEntries.some((entry) => entry.id === note.id)) await refreshEntries([note.id]);
     flashEntry(note.id);
     return;
   }
@@ -1157,38 +1186,6 @@ async function openDayPage(key) {
   openDocument(Number(String(existing.key).split(":")[1]));
 }
 
-//: **The day before and the day after, in a daily note's head** (D6). The
-//: notes list calls this for a note whose title is the ISO day
-//: (`note-cards.js`); each button is `openDayPage` for its neighbour, which
-//: opens that day's page or starts it. Labelled by the neighbour's weekday and
-//: date rather than "Yesterday" and "Tomorrow", because the note being read
-//: is rarely today's.
-function dailyNotePair(key) {
-  const wrap = document.createElement("div");
-  wrap.className = "entry-daypair";
-  const side = (delta, icon) => {
-    const other = timelineDayShift(key, delta);
-    const day = new Date(`${other}T00:00:00`);
-    const short = day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-    const long = day.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    const verb = delta < 0 ? "The day before" : "The day after";
-    return smallButton(
-      delta < 0 ? `${icon} ${short}` : `${short} ${icon}`,
-      `${verb}: open or start ${long}`,
-      () => openDayPage(other)
-    );
-  };
-  wrap.append(side(-1, "ph:caret-left"), side(1, "ph:caret-right"));
-  return wrap;
-}
-
-//: The day `delta` days from `key`, as a key. Local time, like every other
-//: bucket key here; `setDate` carries over month ends and clock changes.
-function timelineDayShift(key, delta) {
-  const day = new Date(`${key}T00:00:00`);
-  day.setDate(day.getDate() + delta);
-  return timelineBucketKey(day, "day");
-}
 
 function startTodaysNote() {
   startDayNote(timelineBucketKey(new Date(), "day"));
@@ -1248,16 +1245,48 @@ function timelineDayLabel(key, has) {
   return { long, label: `${long}, ${has ? "has a page" : "no page yet"}` };
 }
 
-async function renderTimelineDayStrip() {
+async function renderTimelineDayStrip({ fresh = false } = {}) {
   const host = $("timeline-daystrip-days");
   if (!host) return;
   const today = timelineBucketKey(new Date(), "day");
   if (!timelineStripEnd || timelineStripEnd > today) timelineStripEnd = today;
   const end = timelineStripEnd;
   const first = timelineDayShift(end, 1 - TIMELINE_STRIP_DAYS);
-  const hasPage = await timelineDayPages(first, end);
+  if (fresh || timelineRenders.streak?.today !== today) {
+    const asked = apiJson(`/entries/daily?through=${today}&days=366`, { silent: true }).catch(() => null);
+    timelineRenders.streak = { today, asked };
+  }
+  //: The streak is asked through today over the endpoint's whole window, so a
+  //: run longer than the strip's seven days is not cut to seven.
+  const [hasPage, journal] = await Promise.all([
+    timelineDayPages(first, end),
+    timelineRenders.streak.asked,
+  ]);
+  if (journal === null) timelineRenders.streak = null; //: review of PR 222
   //: Stale answer: the person walked on while this was in flight.
   if (end !== timelineStripEnd) return;
+  const streak = $("timeline-streak");
+  if (streak) {
+    //: Hidden under two days: one day is not a run.
+    const days = journal?.streak;
+    const said = Number.isFinite(days) && days >= 2 ? `${nounCount(days, "day")} in a row` : "";
+    //: A flame and the number are the phone's whole badge; the words stay for a reader and for the wide strip.
+    streak.replaceChildren();
+    if (said) {
+      const flame = document.createElement("i");
+      flame.className = "ph ph-flame timeline-streak-icon";
+      flame.setAttribute("aria-hidden", "true");
+      const count = document.createElement("b");
+      count.className = "timeline-streak-n";
+      count.setAttribute("aria-hidden", "true");
+      count.textContent = String(days);
+      const words = document.createElement("span");
+      words.className = "timeline-streak-words";
+      words.textContent = said;
+      streak.append(flame, count, words);
+    }
+    streak.classList.toggle("hidden", !said);
+  }
 
   const lastDay = new Date(`${end}T00:00:00`);
   const firstDay = new Date(`${first}T00:00:00`);
@@ -1482,9 +1511,9 @@ function applyTimelineRowTabOrder() {
 //: the 62ms the feed took to build was this function's own time, nearly all
 //: of it in those calls. A formatter made with the same locale and options
 //: formats identically, so the text is unchanged.
-const TIMELINE_ROW_TIME = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
+const TIMELINE_ROW_TIME = clockOptions.formatter({ hour: "numeric", minute: "2-digit" });
 const TIMELINE_ROW_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
-const TIMELINE_ROW_WRITTEN = new Intl.DateTimeFormat(undefined, {
+const TIMELINE_ROW_WRITTEN = clockOptions.formatter({
   year: "numeric", month: "numeric", day: "numeric",
   hour: "numeric", minute: "numeric", second: "numeric",
 });
@@ -1506,30 +1535,7 @@ function timelineRowElement(row, density) {
   li.tabIndex = -1;
   li.setAttribute("aria-expanded", "false");
 
-  const mark = document.createElement("span");
-  mark.className = "timeline-row-mark";
-  mark.setAttribute("aria-hidden", "true");
-  const glyph = document.createElement("i");
-  //: The kind is carried by the glyph, and the *placement* by the clock: a
-  //: note plotted on a Friday it mentions is a different fact from one
-  //: plotted on the day it was typed, and the old view said so only in a
-  //: tooltip. Colour is deliberately not the signal here (decision 10 asks
-  //: for category tokens, and this app has none: the Library's chips are
-  //: accent-and-surface, not one hue per category), so the marker takes its
-  //: colour from `--accent` or `--ink-soft` and the icon does the work.
-  //: One glyph per kind (TIMELINE_PLAN Phase 4), with the two placement cases
-  //: keeping theirs: a note plotted on a Friday it mentions and a reminder due
-  //: on that Friday are both "here for what it is about", and the clock is
-  //: what says so. A document and a board are always plotted where they were
-  //: made, so their own glyph is free to say what they are.
-  glyph.className = `ph ${TIMELINE_KIND_GLYPHS[row.kind] || "ph-note"}`;
-  if (row.kind === "note" && row.placedBy === "mentioned") glyph.className = "ph ph-clock-countdown";
-  //: A meeting sits at its own `date:` (INBOX 644), and says it is a meeting.
-  if (row.kind === "note" && row.placedBy === "meeting") glyph.className = "ph ph-users-three";
-  //: The day's page carries the calendar whichever store holds it
-  //: (DOCUMENTS_PLAN section 14); `timelineIsDailyNote` is what knows the set.
-  if (timelineIsDailyNote(row)) glyph.className = "ph ph-calendar-dot";
-  mark.appendChild(glyph);
+  const mark = timelineRowElement.kindMark(row);
 
   const main = document.createElement("span");
   main.className = "timeline-row-main";
@@ -1583,10 +1589,12 @@ function timelineRowElement(row, density) {
   // header no longer says.
   when.textContent =
     density === "full"
-      ? row.allDay ? "All day" : TIMELINE_ROW_TIME.format(row.when)
-      : TIMELINE_ROW_DAY.format(row.when);
+      ? row.until ? `To ${TIMELINE_ROW_DAY.format(new Date(`${row.until}T00:00:00`))}` : row.allDay ? "All day" : TIMELINE_ROW_TIME.format(row.when)
+      : row.until ? TIMELINE_ROW_FULL_DATE.span(row.when, row.until) : TIMELINE_ROW_DAY.format(row.when);
   when.title =
-    row.placedBy === "mentioned"
+    row.until
+      ? `“${row.phrase}” in this note meant ${TIMELINE_ROW_FULL_DATE.span(row.when, row.until)}. Written ${shortDate(row.writtenAt)}.`
+      : row.placedBy === "mentioned"
       ? `“${row.phrase}” in this note meant ${TIMELINE_ROW_FULL_DATE.format(row.when)}. Written ${shortDate(row.writtenAt)}.`
       : row.placedBy === "meeting"
         ? `A meeting on ${TIMELINE_ROW_FULL_DATE.format(row.when)}. Written ${shortDate(row.writtenAt)}.`
@@ -1597,20 +1605,20 @@ function timelineRowElement(row, density) {
 
   // A row that continues another says so and goes there (decision 5's one
   // surviving thread affordance). Only where there is room to say it.
-  if (density === "full" && row.parentId) {
-    const parent = timelineById.get(row.parentId);
-    if (parent) {
-      const link = document.createElement("button");
-      link.type = "button";
-      link.className = "ghost small timeline-row-thread";
-      setLabel(link, `ph:arrow-bend-up-left ${parent.title}`);
-      link.title = `Continues “${parent.title}”`;
-      link.addEventListener("click", (event) => {
-        event.stopPropagation();
-        focusTimelineRow(parent.key);
-      });
-      main.appendChild(link);
-    }
+  //: A continuing row branches off the spine (L-world-class-176); the map is keyed "note:5".
+  const parent = row.parentId ? timelineById.get(`note:${row.parentId}`) : null;
+  if (parent) li.dataset.branch = "1";
+  if (density === "full" && parent) {
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "ghost small timeline-row-thread";
+    setLabel(link, `ph:arrow-bend-up-left ${parent.title}`);
+    link.title = `Continues “${parent.title}”`;
+    link.addEventListener("click", (event) => {
+      event.stopPropagation();
+      focusTimelineRow(parent.key);
+    });
+    main.appendChild(link);
   }
 
   li.addEventListener("click", (event) => {
@@ -1739,14 +1747,6 @@ function timelineStepScale(delta) {
   announce(`Grouped by ${to}.`);
   return true;
 }
-// A date with no time, in the reader's locale. Used where a full timestamp is
-// noise: a card header, a tooltip's second line.
-function shortDate(iso) {
-  const date = parseServerTime(iso) || new Date(iso);
-  return Number.isNaN(date.getTime())
-    ? ""
-    : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-}
 
 //: **The density strip** (TIMELINE_PLAN decision 7). The one thing the feed
 //: cannot show: how much was written across the *whole* range, including the
@@ -1799,719 +1799,145 @@ function timelineDensitySpan() {
   timelineSpanCache = { density: timelineDensity, head, span };
   return span;
 }
-function timelineDensitySpanOf(density, head = -Infinity) {
-  const days = Object.keys(density);
-  if (!days.length) return null;
-  let newest = head;
-  let oldest = Infinity;
-  for (const day of days) {
-    const at = new Date(`${day}T00:00:00`).getTime();
-    if (Number.isNaN(at)) continue;
-    if (at > newest) newest = at;
-    if (at < oldest) oldest = at;
-  }
-  if (!Number.isFinite(newest) || !Number.isFinite(oldest)) return null;
-  // A range of one day would divide by zero; a day is a day wide.
-  const width = Math.max(newest - oldest, 86400000);
-  return { newest, oldest: newest - width, width };
-}
-
-//: The strip itself is drawn by the lazy labels file (`drawTimelineStrip`,
-//: timeline-ticks.js), which the strip always needed anyway.
-function drawTimelineScrubber() {
-  lazyScript("/js/timeline-ticks.js").then((ok) => ok && drawTimelineStrip());
-}
-
-//: Where the reader is, as a band on the strip. Taken from the rows actually
-//: on screen rather than from `scrollTop / scrollHeight`, because the feed is
-//: linear in *rows* and the strip is linear in *time*: a fortnight of daily
-//: writing and a quiet year take the same scroll distance per note, and a
-//: marker computed from the scroll would drift further from the truth the more
-//: uneven the notebook is, which is exactly the notebook this strip is for.
-//: The rows that intersect the scroll box, kept by an observer rather than
-//: found by hit tests (`drawTimelineWindow`). Watched as each row is built,
-//: forgotten when a repaint throws the rows away.
-const timelineOnScreen = new Set();
-let timelineRowObserver = null;
-function timelineWatchRow(el) {
-  timelineRowObserver ||= new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting && entry.target.isConnected) timelineOnScreen.add(entry.target);
-      else timelineOnScreen.delete(entry.target);
-    }
-    drawTimelineWindow();
-  }, { root: $("timeline-scroll") });
-  timelineRowObserver.observe(el);
-}
-function timelineForgetRows() {
-  timelineRowObserver?.disconnect();
-  timelineOnScreen.clear();
-}
-
-function drawTimelineWindow() {
-  const strip = $("timeline-scrubber");
-  if (strip.classList.contains("hidden")) return;
-  const span = timelineDensitySpan();
-  if (!span) return;
-  //: **The rows on screen, from what the browser already knows** (libtl-0926).
-  //: This used to probe with up to sixteen `elementFromPoint` calls a frame
-  //: (several, because a sticky bucket header and the gap between the two
-  //: columns of the month and year densities both hide a row from a single
-  //: probe), and each probe after a scroll made the page lay itself out: 35
-  //: layouts a second while scrolling a thousand-note feed. An observer is
-  //: told which rows cross the scroll box's edges after the browser's own
-  //: layout, with no read here, and the newest and oldest of those are the
-  //: two ends of the window whichever column or header they sit beside.
-  let top = null;
-  let bottom = null;
-  for (const el of timelineOnScreen) {
-    if (!el.isConnected) {
-      timelineOnScreen.delete(el);
-      continue;
-    }
-    const at = el.dataset.empty ? new Date(`${el.dataset.bucket}T00:00:00`) : timelineById.get(el.dataset.key)?.when;
-    if (!at) continue;
-    const t = at.getTime();
-    if (top === null || t > top) top = t;
-    if (bottom === null || t < bottom) bottom = t;
-  }
-  top ??= span.newest;
-  bottom ??= top;
-  const y = (moment) =>
-    Math.min(1, Math.max(0, (span.newest - moment) / span.width)) * TIMELINE_SCRUBBER_HEIGHT;
-  const from = y(top);
-  const to = y(bottom);
-  const window_ = $("timeline-scrubber-window");
-  // A floor of 6 units, or a window over one busy day is a hairline nobody
-  // can see and nobody can aim at. Written only when it moves by half a unit
-  // or more: each write restyles and repaints the strip, and a scroll that
-  // stays inside one bucket does not move it at all (libtl-0926).
-  const yNew = Math.round(Math.min(from, to) * 2) / 2;
-  const hNew = Math.round(Math.max(6, Math.abs(to - from)) * 2) / 2;
-  if (window_.getAttribute("y") !== String(yNew)) window_.setAttribute("y", String(yNew));
-  if (window_.getAttribute("height") !== String(hNew)) window_.setAttribute("height", String(hNew));
-}
-
-//: Click or drag to go there. The strip is linear in time, so a position on it
-//: is a moment; the row to land on is the first one at or before that moment,
-//: which is a binary search over the array (it is sorted newest first and can
-//: hold thousands of rows).
-function timelineScrubTo(clientY) {
-  const span = timelineDensitySpan();
-  if (!span) return;
-  const box = $("timeline-scrubber").getBoundingClientRect();
-  const fraction = Math.min(1, Math.max(0, (clientY - box.top) / Math.max(box.height, 1)));
-  const target = span.newest - fraction * span.width;
-  const rows = timelineVisibleRows();
-  if (!rows.length) return;
-  let low = 0;
-  let high = rows.length - 1;
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    if (rows[mid].when.getTime() <= target) high = mid;
-    else low = mid + 1;
-  }
-  const row = rows[low];
-  // Past the end of what is loaded: go to the end and ask for the next page,
-  // which is what a reader dragging into the older half is asking for.
-  if (row.when.getTime() > target && timelineNextCursor) {
-    const box2 = $("timeline-scroll");
-    box2.scrollTop = box2.scrollHeight;
-    timelineLoadMore();
-    return;
-  }
-  focusTimelineRow(row.key);
-  drawTimelineWindow();
-}
 
 
-
-//: **The table** (TIMELINE_PLAN Phase 2, decision 6). The same rows the feed
-//: draws, in the shape you want when the question is "which of these" rather
-//: than "what happened then": every column at once, sortable, and several rows
-//: at a time. It is a real `<table>`, so the columns are a header row a screen
-//: reader announces, the sort lives on the header cells where a person looks
-//: for it, and `aria-sort` says which way round it is.
-//:
-//: Switching views is a repaint of the array, never a fetch: the two views
-//: cannot disagree about what a search matched, because they read the same
-//: `timelineVisibleRows()`.
-function timelineViewMode() {
-  const stored = prefs.get("timeline-view", null);
-  if (stored === "table" || stored === "feed" || stored === "calendar") return stored;
-  //: **A phone opens the timeline as the table** (UI_MODERNISATION_PLAN
-  //: Phase 11 item 8): the feed's two-column ribbon is a desktop's shape,
-  //: and the table is one row per event at any width. A choice made on
-  //: either surface still wins.
-  return window.matchMedia("(max-width: 599.98px)").matches ? "table" : "feed";
-}
-
-// The columns, in the order decision 6 sets them out, with how each one sorts.
-// `kind` and the counts are the reason this is a table at all: they are facts
-// about a note that a feed row has no room for.
-const TIMELINE_COLUMNS = [
-  { key: "when", label: "Date", type: "time" },
-  { key: "title", label: "Title", type: "text" },
-  { key: "kind", label: "Kind", type: "text" },
-  { key: "category", label: "Category", type: "text" },
-  { key: "space", label: "Space", type: "text" },
-  { key: "tags", label: "Tags", type: "text" },
-  { key: "words", label: "Words", type: "number" },
-  { key: "links", label: "Links", type: "number" },
-];
-
-// Newest first is the timeline's own order, so it is the table's default too.
-let timelineSort = { key: "when", dir: "desc" };
-
-function timelineSortValue(row, key) {
-  if (key === "when") return row.when.getTime();
-  if (key === "tags") return row.tags.join(", ");
-  //: The same word the cell shows, or the column sorts by one string and
-  //: displays another: a document sorted as "Note" and shown as "Document" is
-  //: a column that looks broken (`timelinetable.js` caught exactly that).
-  if (key === "kind") return timelineKindName(row);
-  if (key === "words" || key === "links") return row[key];
-  return row[key] || "";
-}
-
-function timelineSortedRows(rows) {
-  const { key, dir } = timelineSort;
-  const column = TIMELINE_COLUMNS.find((c) => c.key === key) || TIMELINE_COLUMNS[0];
-  const sign = dir === "asc" ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    const left = timelineSortValue(a, key);
-    const right = timelineSortValue(b, key);
-    // A column the endpoint has not filled in yet (`words` and `links` are
-    // null on an old payload) sorts last in both directions rather than
-    // pretending to be zero, which would put every unknown note at one end and
-    // read as a fact.
-    if (left === null || left === undefined) return 1;
-    if (right === null || right === undefined) return -1;
-    if (column.type === "text") return sign * String(left).localeCompare(String(right));
-    return sign * (left - right);
-  });
-}
-
-function paintTimelineTable(rows) {
-  const body = $("timeline-table-body");
-  body.replaceChildren();
-  const column = TIMELINE_COLUMNS.find((c) => c.key === timelineSort.key);
-  $("timeline-count").textContent = rows.length
-    ? timelineCountLine(rows.length, timelineRows.length, `by ${(column ? column.label : "date").toLowerCase()}`, rows)
-    : "";
-  const sorted = timelineSortedRows(rows);
-  const fragment = document.createDocumentFragment();
-  for (const row of sorted) fragment.appendChild(timelineTableRow(row));
-  body.appendChild(fragment);
-  //: No other year on the page: the Date column can be narrow (06-timeline-dialogs.css).
-  $("timeline-table").classList.toggle("timeline-this-year", sorted.every((row) => row.when.getFullYear() === new Date().getFullYear()));
-
-  // The head says what it is sorted by, to the eye and to a screen reader.
-  for (const button of $("timeline-table-head").querySelectorAll(".timeline-sort")) {
-    const on = button.dataset.sort === timelineSort.key;
-    button.classList.toggle("is-on", on);
-    button.closest("th").setAttribute(
-      "aria-sort",
-      on ? (timelineSort.dir === "asc" ? "ascending" : "descending") : "none"
-    );
-  }
-  for (const cell of document.querySelectorAll(".timeline-col-select")) {
-    cell.classList.toggle("hidden", !selectMode);
-  }
-  syncTimelineDetailSpans();
-  applyTimelineRowTabOrder();
-}
-
-//: **How many columns the table is actually drawing.** The tick column is
-//: `.hidden` unless the selection mode is on (`timelineTableRow` below), so the
-//: count is not `TIMELINE_COLUMNS.length + 1`: it is that, less the column that
-//: is not there.
-function timelineTableColumnCount() {
-  return TIMELINE_COLUMNS.length + (selectMode ? 1 : 0);
-}
-
-//: **And the open detail row spans exactly that many, never one more.**
-//:
-//: Reported as "the timeline table view shrinks horizontally when opening a
-//: note row" (INBOX 279). The detail was already a row of the table rather than
-//: a sibling pane, so nothing was reflowing the card: what shrank was the one
-//: column that has no width of its own. `table-layout: fixed` gives every
-//: auto-width column an equal share of what the sized columns leave, and a
-//: `colSpan` one past the last real column invents a tenth, auto-width column
-//: for the share to be split with. Measured at three widths with the second row
-//: opened, the Title column went 1032 to 516 at 1930, 702 to 351 at 1600 and
-//: 542 to 271 at 1440: exactly half, every time, with the other half drawn as
-//: empty space past the last header.
-//:
-//: Called from the paint (which is also where the tick column is shown and
-//: hidden) as well as from the opener, so turning the selection mode on under
-//: an open row re-spans it rather than leaving it a column short.
-function syncTimelineDetailSpans() {
-  const span = timelineTableColumnCount();
-  for (const cell of document.querySelectorAll(".timeline-detail-row > td")) {
-    if (cell.colSpan !== span) cell.colSpan = span;
-  }
-}
-
-function timelineKindName(row) {
-  return row.kind === "note" && row.placedBy === "meeting" ? "Meeting" : TIMELINE_KIND_NAMES[row.kind] || "Note";
-}
-
-function timelineTableRow(row) {
-  const tr = document.createElement("tr");
-  tr.className = "timeline-row timeline-trow";
-  tr.dataset.id = row.id;
-  tr.dataset.key = row.key;
-  tr.dataset.kind = row.kind;
-  if (row.placedBy === "mentioned" || row.placedBy === "meeting") tr.dataset.placed = row.placedBy;
-  tr.tabIndex = -1;
-  tr.setAttribute("aria-expanded", "false");
-
-  // The tick box only exists while the mode is on, the way the Notes list's
-  // does: a column of empty boxes down a table nobody is selecting in is a
-  // column of noise.
-  const select = document.createElement("td");
-  select.className = `timeline-col-select${selectMode ? "" : " hidden"}`;
-  //: **Only a row that is a note can be selected.** The selection bar is the
-  //: Notes list's (`#select-btn`'s code path, TIMELINE_PLAN decision 6), and
-  //: every action on it, delete, tag, move, is an action on an `Entry`. A
-  //: reminder ticked into that bar would be an id handed to the wrong table,
-  //: which is the shape of bug that deletes the wrong thing. A board is an
-  //: Entry and can be selected; a document and a reminder cannot.
-  const selectable = row.kind === "note" || row.kind === "board";
-  if (selectMode && selectable) {
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.className = "select-check";
-    check.checked = selectedIds.has(row.id);
-    check.setAttribute("aria-label", `Select ${row.title}`);
-    check.addEventListener("change", () => {
-      setTimelineRowSelected(tr, row, check.checked);
-    });
-    select.appendChild(check);
-  }
-  tr.appendChild(select);
-
-  const when = document.createElement("td");
-  const time = document.createElement("time");
-  time.dateTime = row.whenIso;
-  //: The year only when it is not this one; the hover below keeps the whole date either way.
-  time.textContent = (row.when.getFullYear() === new Date().getFullYear() ? TIMELINE_ROW_FULL_DATE.thisYear : TIMELINE_ROW_FULL_DATE).format(row.when);
-  time.title =
-    row.placedBy === "mentioned"
-      ? `“${row.phrase}” in this note meant ${TIMELINE_ROW_FULL_DATE.format(row.when)}. Written ${shortDate(row.writtenAt)}.`
-      : row.placedBy === "meeting"
-        ? `A meeting on ${TIMELINE_ROW_FULL_DATE.format(row.when)}. Written ${shortDate(row.writtenAt)}.`
-        : `Written ${TIMELINE_ROW_WRITTEN.format(new Date(row.writtenAt))}`;
-  when.appendChild(time);
-  tr.appendChild(when);
-
-  const title = document.createElement("td");
-  title.className = "timeline-col-title";
-  title.textContent = row.title;
-  title.title = row.title;
-  tr.appendChild(title);
-
-  const kind = document.createElement("td");
-  kind.className = "timeline-col-wide";
-  kind.textContent = timelineKindName(row);
-  tr.appendChild(kind);
-
-  const category = document.createElement("td");
-  category.className = "timeline-col-wide";
-  category.textContent = row.category || "";
-  tr.appendChild(category);
-
-  const space = document.createElement("td");
-  //: Its own class as well as the wide one: the tablet band hides this column
-  //: and the two number columns (`06-timeline-dialogs.css`), and the head cell
-  //: carries the same pair.
-  space.className = "timeline-col-wide timeline-col-space";
-  space.textContent = row.space || "";
-  tr.appendChild(space);
-
-  const tags = document.createElement("td");
-  tags.className = "timeline-col-wide timeline-col-tags";
-  tags.textContent = row.tags.join(", ");
-  tags.title = row.tags.join(", ");
-  tr.appendChild(tags);
-
-  for (const key of ["words", "links"]) {
-    const cell = document.createElement("td");
-    cell.className = "timeline-col-wide timeline-col-number";
-    // An em dash is not allowed and a 0 would be a claim: a blank cell with a
-    // title is what "the endpoint did not say" looks like.
-    cell.textContent = row[key] === null || row[key] === undefined ? "" : String(row[key]);
-    if (row[key] === null || row[key] === undefined) cell.title = "Not known for this note";
-    tr.appendChild(cell);
-  }
-
-  tr.addEventListener("click", (event) => {
-    if (event.target.closest("a, button, input, textarea, .chip, img")) return;
-    if (window.getSelection()?.toString()) return;
-    if (selectMode) {
-      setTimelineRowSelected(tr, row, !selectedIds.has(row.id));
-      return;
-    }
-    toggleTimelineRow(tr, row);
-  });
-  if (selectedIds.has(row.id)) tr.setAttribute("aria-selected", "true");
-  timelineWatchRow(tr);
-  return tr;
-}
-
-function setTimelineRowSelected(tr, row, on) {
-  if (on) selectedIds.add(row.id);
-  else selectedIds.delete(row.id);
-  tr.setAttribute("aria-selected", on ? "true" : "false");
-  const check = tr.querySelector(".select-check");
-  if (check) check.checked = on;
-  updateBatchCount();
-}
-
-// Opening a row in a table is a row of its own: a `<td>` spanning every
-// column, under the row it belongs to, which is the table's version of the
-// feed's detail box and uses the same builder.
-function openTimelineTableDetail(tr, row) {
-  const holder = document.createElement("tr");
-  holder.className = "timeline-detail-row";
-  const cell = document.createElement("td");
-  cell.colSpan = timelineTableColumnCount();
-  const detail = document.createElement("div");
-  detail.className = "timeline-row-detail";
-  cell.appendChild(detail);
-  holder.appendChild(cell);
-  tr.after(holder);
-  openTimelineRowDetail(detail, row);
-}
-
-//: The Select mode, in the Options menu because the row is at its
-//: seven-control ceiling. It is the app's one selection mode, not a second
-//: one: `enterSelectMode` clears the set, fills both bars and repaints both
-//: surfaces.
-function syncTimelineSelectUi() {
-  const table = timelineViewMode() === "table";
-  $("timeline-batch-bar").classList.toggle("hidden", !(selectMode && table));
-  $("timeline-select-btn").classList.toggle("is-on", selectMode);
-  $("timeline-select-btn").setAttribute("aria-pressed", String(selectMode));
-}
-
-
-
-
-//: **The calendar is a lazy file** (TIMELINE_PLAN section 9): the boot
-//: scripts are at their budget, so its code arrives the first time it is
-//: chosen, and every call into it goes through here.
-function timelineCalendarCall(name, ...args) {
-  return lazyScript("/js/timeline-calendar.js").then((ok) => ok && window[name](...args));
-}
-
-
-function syncTimelineViewSeg() {
-  const mode = timelineViewMode();
-  for (const button of $("timeline-view-seg").querySelectorAll("[data-timeline-view]")) {
-    const on = button.dataset.timelineView === mode;
-    button.classList.toggle("active", on);
-    button.setAttribute("aria-pressed", String(on));
-  }
-}
-
-
-//: Grouping decides what the band filter offers, so it rebuilds the options
-//: and repaints. It does not refetch either: every row already carries its
-//: category, its tags and the note it continues.
-//:
-//: **Remembered, as the scale is** (libtl-0926): the scale, the view and the
-//: kinds all came back after a reload and the grouping went back to
-//: Category, so a person who reads by tag set it again each visit. The band
-//: filter is not remembered: it hides rows, and a remembered filter shows a
-//: timeline with most of the notebook missing and no obvious reason why.
-const TIMELINE_GROUP_KEY = "timeline-group";
-
-
-
-
-
-
-
-
-//: Today's section at the top of the feed's window, the days ahead above it
-//: (INBOX 904 B72); a fresh read and the dock's Today both land here.
-function timelineScrollToToday() {
-  const feed = $("timeline-feed");
-  const today = timelineBucketKey(new Date(), feed.dataset.scale || "day");
-  const section = feed.querySelector(`.timeline-bucket[data-bucket="${today}"]`) || feed.firstElementChild;
-  const box = $("timeline-scroll");
-  //: **Today is the top row on open; the days ahead are above it, reached by
-  //: scrolling up** (INBOX 1300 C39). A feed shorter than its window cannot
-  //: scroll that far (measured: Today 316px down with scrollTop stuck at
-  //: 105), so the missing distance is added as space under the feed. Rows
-  //: below Today change height as they are scrolled past, hence the loop.
-  const gap = () => section.getBoundingClientRect().top - box.getBoundingClientRect().top;
-  if (section) {
-    feed.style.paddingBottom = "0px";
-    box.scrollTop += gap();
-    feed.style.paddingBottom = `${Math.max(0, gap())}px`;
-    box.scrollTop += gap();
-  }
-  return section;
-}
-
-//: **Search filters, it does not dim** (decision 2). Dimming left every row in
-//: place: the same scroll distance, the same Ctrl+F hits, 48 rows to read past
-//: to find the two that matched. 150ms is the debounce the Notes, Library and
-//: Graph boxes use, and a repaint costs no request.
-let timelineSearchDebounceTimeout;
-
-onSurface("timeline", () => {
-  $("timeline-scroll").addEventListener("scroll", () => {
-    if (timelineScrollFrame) return;
-    timelineScrollFrame = requestAnimationFrame(() => {
-      timelineScrollFrame = 0;
-      const box = $("timeline-scroll");
-      if (box.scrollTop + box.clientHeight > box.scrollHeight - 600) timelineLoadMore();
-    });
-  }, { passive: true });
-  //: The popover is wired once and its trigger is static markup. The capture
-  //: phase runs before the wiring's own press handler, so the grid is built
-  //: before the popover opens and placed at its real size; the focus follows
-  //: once it is open.
-  (() => {
-    const button = $("timeline-month-btn");
-    const pop = $("timeline-month-pop");
-    if (!button || !pop) return;
-    wireHelpPopover(button, pop);
-    button.addEventListener(
-      "click",
-      () => {
-        if (button.getAttribute("aria-expanded") === "true") return;
-        const end = timelineStripEnd || timelineBucketKey(new Date(), "day");
-        renderTimelineMonthPop(timelineMonthStart(end), null);
-        setTimeout(() => pop.querySelector('.timeline-monthday[tabindex="0"]')?.focus({ preventScroll: true }), 0);
+//: The timeline's gap lines and its brushed span (L-timeline-1, L-timeline-2),
+//: one name in the shared scope rather than four (the global-scope ratchet).
+const timelineSpans = {
+  //: **A run of empty weeks says so** (L-timeline-1, ANALYSIS 1190). Two
+  //: sections three weeks apart read as neighbours; the gap between them is the
+  //: part of the year a reader most wants to fill in. A week or more with
+  //: nothing, on the day and week scales only (a month bucket is too coarse to
+  //: name a gap in). `first` is the first empty day, the page the button opens.
+  gap(newerKey, olderKey, scale) {
+    if (scale !== "day" && scale !== "week") return null;
+    const step = scale === "week" ? 7 : 1;
+    const first = timelineDayShift(olderKey, step);
+    const days = Math.round((new Date(`${newerKey}T00:00:00`) - new Date(`${first}T00:00:00`)) / 86400000);
+    return days >= 7 ? { days, first } : null;
+  },
+  //: The line between two sections, or null. Not under a filter or a search,
+  //: where an empty week only means nothing matched. The button is
+  //: `openDayPage`: the composer for that day, nothing saved until Save.
+  gapMarker(newerKey, olderKey, scale) {
+    if (timelineFilter || $("timeline-search").value.trim()) return null;
+    const gap = timelineSpans.gap(newerKey, olderKey, scale);
+    if (!gap || gap.first >= timelineBucketKey(new Date(), "day")) return null;
+    const marker = document.createElement("div");
+    marker.className = "timeline-gap";
+    marker.dataset.gapFirst = gap.first;
+    const line = document.createElement("span");
+    line.className = "muted";
+    line.textContent = gap.days < 14 ? `Nothing written for ${nounCount(gap.days, "day")}` : `Nothing written for ${nounCount(Math.floor(gap.days / 7), "week")}`;
+    const long = new Date(`${gap.first}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    marker.append(line, smallButton("ph:question What happened here?", `Start a page for ${long}`, () => openDayPage(gap.first)));
+    return marker;
+  },
+  //: **A brush on the strip** (L-timeline-2, ANALYSIS 1186): Shift and a drag
+  //: marks a stretch of the strip, and its days are the span the sheet reads.
+  //: The top of the strip is the newest day, so whichever way the drag ran the
+  //: lower edge is the start. A press that hardly moved is the plain click's
+  //: jump, not a span of one pixel (under 4px).
+  fromBrush(y0, y1, box, span) {
+    if (!span || Math.abs(y1 - y0) < 4) return null;
+    const at = (y) => span.newest - Math.min(1, Math.max(0, (y - box.top) / Math.max(box.height, 1))) * span.width;
+    const key = (time) => timelineBucketKey(new Date(time), "day");
+    return { start: key(at(Math.max(y0, y1))), end: key(at(Math.min(y0, y1))) };
+  },
+  //: The brush is a mouse gesture and the strip is hidden on a phone, so
+  //: Options, Review some days asks for the two days on the sheet recipe:
+  //: the keyboard's and the phone's way to the same review. The last week
+  //: is filled in; From after To is turned round rather than refused.
+  ask() {
+    const key = (offset) => timelineBucketKey(new Date(Date.now() - offset * 86400000), "day");
+    openSheet({
+      label: "Review some days",
+      sub: "What you wrote between two days, with the notes beside it.",
+      name: "timeline-span-ask",
+      build: (card, close) => {
+        card.classList.add("inbox-card");
+        const body = document.createElement("div");
+        body.className = "inbox-body";
+        const field = (label, id, value) => {
+          const row = document.createElement("div");
+          row.className = "prop-row";
+          const name = Object.assign(document.createElement("label"), { className: "prop-key muted", textContent: label, htmlFor: id });
+          const input = Object.assign(document.createElement("input"), { type: "date", id, value, className: "prop-value" });
+          row.append(name, input);
+          body.appendChild(row);
+          return input;
+        };
+        const from = field("From", "timeline-span-from", key(6));
+        const to = field("To", "timeline-span-to", key(0));
+        //: A model says the review when one runs, which takes seconds: the
+        //: button waits busy (DESIGN.md's spinner recipe) and the sheet closes
+        //: as the review opens.
+        const go = async () => {
+          if (!from.value || !to.value || review.disabled) return;
+          const [start, end] = [from.value, to.value].sort();
+          setBusy(review, true, "Reading…");
+          await timelineSpans.open(start, end);
+          setBusy(review, false);
+          close();
+        };
+        for (const input of [from, to]) input.addEventListener("keydown", (event) => event.key === "Enter" && (event.preventDefault(), go()));
+        const actions = document.createElement("div");
+        actions.className = "row right space-dialog-actions";
+        const cancel = smallButton("Cancel", "Close without reviewing", close, false);
+        cancel.className = "ghost small";
+        const review = smallButton("ph:magnifying-glass Review", "Review what you wrote in these days", () => go(), false);
+        review.className = "accent small";
+        actions.append(cancel, review);
+        card.append(body, actions);
       },
-      true
-    );
-    pop.addEventListener("keydown", timelineMonthKeys);
-    $("timeline-month-prev").addEventListener("click", () => renderTimelineMonthPop(timelineMonthShift(timelineMonth.shown, -1), null));
-    $("timeline-month-next").addEventListener("click", () => renderTimelineMonthPop(timelineMonthShift(timelineMonth.shown, 1), null));
-    const walk = (delta) => {
-      timelineStripEnd = timelineDayShift(timelineStripEnd, delta * TIMELINE_STRIP_DAYS);
-      renderTimelineDayStrip();
-    };
-    $("timeline-daystrip-days").addEventListener("keydown", timelineDayKeys);
-    $("timeline-days-earlier").addEventListener("click", () => walk(-1));
-    $("timeline-days-later").addEventListener("click", () => walk(1));
-  })();
-  $("timeline-scroll").addEventListener("keydown", (event) => {
-    const row = event.target.closest?.(".timeline-row");
-    if (!row || event.target !== row) return;
-    const rows = timelineRowEls();
-    const at = rows.indexOf(row);
-    const go = (index) => {
-      const next = rows[Math.max(0, Math.min(rows.length - 1, index))];
-      if (next) {
-        event.preventDefault();
-        focusTimelineRow(next.dataset.key);
-      }
-    };
-    if (event.key === "ArrowDown") return go(at + 1);
-    if (event.key === "ArrowUp") return go(at - 1);
-    if (event.key === "Home") return go(0);
-    if (event.key === "End") return go(rows.length - 1);
-    if (event.key === " " && selectMode && row.tagName === "TR") {
-      event.preventDefault();
-      const model = timelineById.get(row.dataset.key);
-      //: Space selects, and only where a tick box exists: see `timelineTableRow`.
-      if (model && (model.kind === "note" || model.kind === "board")) {
-        setTimelineRowSelected(row, model, !selectedIds.has(model.id));
-      }
-      return;
-    }
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      const model = timelineById.get(row.dataset.key);
-      if (model) toggleTimelineRow(row, model);
-      return;
-    }
-    if (event.key === "Escape" && row.getAttribute("aria-expanded") === "true") {
-      event.preventDefault();
-      closeTimelineRow(row);
-      return;
-    }
-    //: + and - are the keyboard's way to the same steps as Ctrl and the wheel.
-    if ((event.key === "+" || event.key === "=" || event.key === "-") && timelineViewMode() === "feed") {
-      event.preventDefault();
-      timelineStepScale(event.key === "-" ? 1 : -1);
-    }
-  });
-  $("timeline-scroll").addEventListener(
-    "wheel",
-    (event) => {
-      //: The feed only: the table has no date groups to change, and there the
-      //: gesture stays the browser's.
-      if (!event.ctrlKey || timelineViewMode() !== "feed") return;
-      //: The browser's own page zoom would otherwise take the gesture.
-      event.preventDefault();
-      const now = performance.now();
-      //: Fields, not a new object: `timelineZoom` is a const, and assigning it
-      //: threw on the first gesture after a pause.
-      if (now - timelineZoom.at > TIMELINE_ZOOM_GAP) Object.assign(timelineZoom, { sum: 0, stepped: false });
-      timelineZoom.at = now;
-      if (timelineZoom.stepped) return;
-      timelineZoom.sum += event.deltaY;
-      if (Math.abs(timelineZoom.sum) < TIMELINE_ZOOM_STEP) return;
-      timelineZoom.stepped = true;
-      timelineStepScale(timelineZoom.sum < 0 ? -1 : 1);
-    },
-    { passive: false },
-  );
-  $("timeline-scrubber").addEventListener("pointerdown", (event) => {
-    // Pointer capture, so a drag that leaves the 40px strip keeps scrubbing
-    // instead of stopping the moment the pointer wanders into the feed.
-    $("timeline-scrubber").setPointerCapture(event.pointerId);
-    timelineScrubTo(event.clientY);
-  });
-  $("timeline-scrubber").addEventListener("pointermove", (event) => {
-    if (!event.buttons) return;
-    timelineScrubTo(event.clientY);
-  });
-  $("timeline-select-btn").addEventListener("click", () => {
-    if (selectMode) exitSelectMode();
-    else enterSelectMode();
-  });
-  $("timeline-batch-tag").addEventListener("click", batchTag);
-  $("timeline-batch-delete").addEventListener("click", batchDelete);
-  $("timeline-batch-done").addEventListener("click", exitSelectMode);
-  //: Sorting is a click on the column head, and clicking the column you are
-  //: already sorted by turns it around. Time starts newest first and text starts
-  //: A to Z, because those are the two orders a person means by "sort by this".
-  $("timeline-table-head").addEventListener("click", (event) => {
-    const button = event.target.closest(".timeline-sort");
-    if (!button) return;
-    const key = button.dataset.sort;
-    const column = TIMELINE_COLUMNS.find((c) => c.key === key);
-    if (!column) return;
-    timelineSort =
-      timelineSort.key === key
-        ? { key, dir: timelineSort.dir === "asc" ? "desc" : "asc" }
-        : { key, dir: column.type === "text" ? "asc" : "desc" };
-    paintTimeline();
-  });
-  $("timeline-view-seg").addEventListener("click", (event) => {
-    const button = event.target.closest("[data-timeline-view]");
-    if (!button) return;
-    const mode = button.dataset.timelineView;
-    if (mode === timelineViewMode()) return;
-    prefs.set("timeline-view", mode);
-    syncTimelineViewSeg();
-    // A repaint, not a reload: `timelineRows` is already in memory and both
-    // views render from it. A feed painted from the table or the calendar has
-    // scrollTop 0, which is the days ahead, not Today (INBOX 1733).
-    paintTimeline();
-    if (mode === "feed") timelineScrollToToday();
-  });
-  //: Scale is a repaint, not a request (see `timelineBucketKey`), and it is
-  //: remembered the way the graph's layout is: which bucket suits a notebook is
-  //: a property of the notebook rather than of one visit. "Auto" is stored like
-  //: any other choice, so a notebook that grows past the day threshold re-cuts
-  //: its own headers without anyone touching the control.
-  $("timeline-scale").addEventListener("change", (event) => {
-    prefs.set("timeline-scale", event.target.value);
-    paintTimeline();
-    //: A re-cut feed is empty for a frame, so its scroll is 0; stepScale's own
-    //: anchoring runs after this and wins.
-    if (timelineViewMode() === "feed") timelineScrollToToday();
-  });
-  (() => {
-    const select = $("timeline-group");
-    let stored = null;
-    try { stored = prefs.get(TIMELINE_GROUP_KEY, null); } catch { /* a private window */ }
-    if (stored && [...select.options].some((o) => o.value === stored)) select.value = stored;
-  })();
-  $("timeline-group").addEventListener("change", (event) => {
-    try { prefs.set(TIMELINE_GROUP_KEY, event.target.value); } catch { /* a private window */ }
-    timelineFilter = null;
-    fillTimelineBandOptions();
-    paintTimeline();
-  });
-  //: **The bands are a filter now, not lanes** (TIMELINE_PLAN decision 5). As
-  //: lanes they were mostly empty: eight rows of whitespace with a handful of
-  //: dots in each. The same choice is worth more as "show me only this", which
-  //: is what the rest of the app does with a category.
-  $("timeline-band").addEventListener("change", (event) => {
-    timelineFilter = event.target.value || null;
-    syncTimelineFilterChip();
-    paintTimeline();
-  });
-  //: One delegated handler on the list, not one per row: the rows are rebuilt
-  //: after every fetch, and a listener bound per row would accumulate with them
-  //: (`tests/test_frontend_handlers.py` exists because of exactly that shape).
-  //:
-  //: `change`, not `click`, since INBOX 214: the control is a checkbox inside
-  //: its own `<label>`, so a press on the words fires a click on the label and a
-  //: second one on the input it labels, and a click handler would toggle the
-  //: kind twice and land back where it started.
-  $("timeline-kinds")?.addEventListener("change", (event) => {
-    const box = event.target.closest("[data-timeline-kind]");
-    if (!box || box.disabled) return;
-    toggleTimelineKind(box.dataset.timelineKind);
-  });
-  $("timeline-filter-clear").addEventListener("click", () => {
-    timelineFilter = null;
-    $("timeline-band").value = "";
-    syncTimelineFilterChip();
-    paintTimeline();
-  });
-  $("timeline-start-date")?.addEventListener("change", () => {
-    if ($("timeline-end-date").value) renderTimeline();
-  });
-  $("timeline-end-date")?.addEventListener("change", () => {
-    if ($("timeline-start-date").value) renderTimeline();
-  });
-  //: Today is under the days ahead in a newest-first feed, so this is a scroll
-  //: rather than a search. It still looks the bucket up by key rather than assuming the
-  //: first section is today's: a notebook with nothing written today should land
-  //: on the newest day it has, not claim that day is today.
-  //: The Options menu's switches are wired by the lazy ticks file (C36).
-  $("timeline-options-menu").addEventListener("toggle", () => lazyScript("/js/timeline-ticks.js"), { once: true });
-  $("timeline-jump-today")?.addEventListener("click", () => {
-    if (timelineViewMode() === "calendar") return void timelineCalendarCall("timelineCalendarToday");
-    //: Home for the strip too, when it was walked back to an earlier week.
-    if (timelineStripEnd) {
-      timelineStripEnd = null;
-      renderTimelineDayStrip();
-    }
-    timelineFocusFirstIn(timelineScrollToToday());
-  });
-  $("timeline-search").addEventListener("input", () => {
-    clearTimeout(timelineSearchDebounceTimeout);
-    timelineSearchDebounceTimeout = setTimeout(paintTimeline, 150);
-  });
-  $("timeline-clear-search")?.addEventListener("click", () => {
-    $("timeline-search").value = "";
-    paintTimeline();
-    $("timeline-search").focus();
-  });
-  //: The count line is its own tooltip: under 1100 the chip ellipsises ("11 items
-  //: (6 notes, 2 maps, 3 documents) · 1 day" is 275px, which a 720px dock cannot
-  //: spare), and a cut word should still be readable (INBOX 1717). Written when the
-  //: pointer arrives, so the four places that write the line need not know.
-  {
-    const chip = $("timeline-count");
-    chip?.addEventListener("pointerenter", () => { chip.title = chip.textContent; });
-  }
-  const timelineDays = $("timeline-days");
-  if (timelineDays) {
-    timelineDays.addEventListener("change", () => {
-      const isCustom = timelineDays.value === "custom";
-      const customRangeEl = $("timeline-custom-range");
-      if (customRangeEl) {
-        customRangeEl.classList.toggle("hidden", !isCustom);
-      }
-      // A range is the one control that has to go back to the server.
-      if (!isCustom || ($("timeline-start-date").value && $("timeline-end-date").value)) {
-        renderTimeline();
-      }
     });
-  }
-});
+  },
+  //: The brushed span on the sheet recipe: the composed review (no model,
+  //: `/timeline/digest`) with the span's notes listed beside it, each one a
+  //: connection row that opens the note. Nothing is written.
+  async open(start, end) {
+    //: The rows are connections.js's (lazy, the Connections sheet's own bundle).
+    const [body] = await Promise.all([
+      apiJson(`/timeline/digest?start=${start}&end=${end}`).catch(() => null),
+      ensureModule("connections"),
+    ]);
+    if (!body) return;
+    const day = (key) => new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+    openSheet({
+      label: start === end ? day(start) : `${day(start)} to ${day(end)}`,
+      sub: body.notes.length + (body.more || 0) === 1 ? "One note in these days." : `${nounCount(body.notes.length + (body.more || 0), "note")} in these days.`,
+      name: "timeline-span",
+      build: (card, close) => {
+        card.classList.add("inbox-card");
+        const grid = document.createElement("div");
+        grid.className = "timeline-span-body";
+        const said = document.createElement("div");
+        said.className = "timeline-span-review";
+        renderMarkdown(said, body.text);
+        const notes = document.createElement("div");
+        notes.className = "timeline-span-notes";
+        notes.setAttribute("role", "list");
+        notes.setAttribute("aria-label", "Notes in these days");
+        for (const note of body.notes) {
+          const row = connectionRowEl("ph:note", note.title, `Open ${note.title}`, [day(note.day), note.category].filter(Boolean).join(" · "), () => {
+            close();
+            flashEntry(note.id);
+          });
+          row.setAttribute("role", "listitem");
+          notes.appendChild(row);
+        }
+        grid.append(said, notes);
+        card.appendChild(grid);
+      },
+    });
+  },
+};
+
+//: The Timeline tab's arrival (navigation-tabs.js), here so the tab's first press loads this file through one
+//: stand-in (L-general-153). Match the saved bucket choice on arrival, not only on change: a notebook left on
+//: Month that comes back on Auto is a control that lies about the feed beside it; the same for which view.
+function openTimelineTab() {
+  $("timeline-scale").value = timelineScaleChoice();
+  syncTimelineViewSeg();
+  renderTimeline();
+}

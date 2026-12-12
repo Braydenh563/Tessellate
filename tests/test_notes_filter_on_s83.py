@@ -9,12 +9,13 @@ mark their summary from their checkbox, the one style `.dock-menu > summary.is-o
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def test_the_notes_filter_summary_follows_meaning_search():
-    src = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    src = frontend_text("phone-shell.js")
     handler = src[src.index('$("semantic-search-toggle")?.addEventListener("change", () => {') :]
     handler = handler[: handler.index("\n});\n")]
     assert 'const summary = $("notes-filter-menu")?.firstElementChild;' in handler

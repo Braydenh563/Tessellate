@@ -10,8 +10,10 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 from __future__ import annotations
 
 import functools
+import hashlib
 import re
-from dataclasses import dataclass, field
+from collections import OrderedDict
+from dataclasses import dataclass, field, replace
 from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables, realise, recognise as rec
@@ -56,12 +58,19 @@ class Sentence:
     done: bool | None = None
     order: int = 0
     score: float = 0.0
+    #: Whether the sentence's own words match the question; False when it
+    #: scores only on its note's name or tags (`composer_select.relevance`).
+    own: bool = True
     #: How far a list item is indented under the one before it (a map's
     #: children, an outline's sub-points); 0 for everything else.
     depth: int = 0
     #: Sentences of other notes that say the same thing, dropped so the answer
     #: says it once, and counted: "(Your notes say this three times.)".
     echoes: list = field(default_factory=list)
+    #: A table row's cells and its table's header cells (L-chat-319): the row
+    #: reads as label and column, not as one run of figures.
+    cells: tuple = ()
+    columns: tuple = ()
 
     @property
     def key(self) -> tuple[int, int, int]:
@@ -91,6 +100,8 @@ class NoteView:
     #: "document", "file" or "web". Said in its citation and on its row, so
     #: the page opens it in its own place.
     kind: str = "note"
+    #: The header cells of the table being read, kept for its rows.
+    table_head: tuple = ()
 
     @property
     def id(self) -> int:
@@ -99,6 +110,27 @@ class NoteView:
 
 #: Only a heading's marks: the text after them is read in code, as a pattern
 #: running on to the line's end backtracks over runs of whitespace (CodeQL).
+_SALUTATION = lazy_compile(r"^(?:dear|hi|hello|hey)\s+(?:diary|journal|notebook)\s*[,:]\s*(?=\S)", re.I)
+_REPEATED_STOP = lazy_compile(r"([!?])[!?]+")
+#: A line of code ("rent = 280", "print(rent + food)") keeps its case: quoted as written, never raised as prose (L-chat-330).
+_CODE_START = lazy_compile(r"^[a-z_][\w.]*(?:\(|\s*[-+*/]?=\s*\S)")
+def _tidy_prose(text: str, kind: str) -> str:
+    """Prose without its salutation and doubled stops (L-chat-331)."""
+    return _REPEATED_STOP.sub(r"\1", _SALUTATION.sub("", text, count=1)) if kind == "prose" else text
+
+
+def as_written(s: Sentence, content: str) -> str:
+    """The sentence with its doubled stops kept: a note quoted whole is its own words
+    ("Uni is done!!", INBOX 1739); only prose retold drops them (L-chat-331)."""
+    text = _SALUTATION.sub("", plain_words(" ".join(content[s.start:s.end].split())), count=1) if s.kind == "prose" else ""
+    return _raise_first(text) if text and len(text) <= MAX_QUOTE_CHARS else s.text
+
+
+def _raise_first(text: str) -> str:
+    """The first letter raised, except on a line of code (L-chat-330)."""
+    return text[0].upper() + text[1:] if text[0].islower() and not _CODE_START.match(text) else text
+
+
 _HEADING_LEAD = lazy_compile(r"[ \t]{0,3}#{1,6}[ \t]+")
 
 
@@ -284,14 +316,16 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
         raw = raw[discourse.end():]
     end = start + len(raw)
     text = plain_words(" ".join(raw.split()))
+    #: A salutation opens no claim ("Dear diary, today ...") and "!!" is one
+    #: stop said twice (L-chat-331); both leave a span of the note itself.
+    text = _tidy_prose(text, kind)
     if not text:
         return None
     if len(text) > MAX_QUOTE_CHARS:
         cut = text[:MAX_QUOTE_CHARS]
         space = cut.rfind(" ")
         text = (cut[:space] if space > MAX_QUOTE_CHARS // 2 else cut).rstrip(" ,;:") + "…"
-    if text[0].islower():
-        text = text[0].upper() + text[1:]
+    text = _raise_first(text)
     words = _words(text)
     #: A fragment of one or two words ("Booked.", "Ideas") is not a claim and
     #: reads as noise quoted on its own. A list item is read inside its list,
@@ -331,7 +365,8 @@ def _short_fact(text: str) -> bool:
     #: "Skipped meditation.": a past verb and what it was done to (R9-2).
     if len(parts) == 2 and re.fullmatch(r"[A-Za-z]{4,}ed", parts[0]) and re.fullmatch(r"[a-z]{6,}", parts[1]):
         return True
-    return any(ch.isdigit() for ch in text) or ":" in parts[0]
+    #: "Email amy.chen@uni.example": a label and an address is a property line (L-chat-338).
+    return any(ch.isdigit() for ch in text) or ":" in parts[0] or "@" in parts[-1]
 
 
 #: The block `routes_chat._media_readings` adds under a note that is mostly
@@ -499,6 +534,9 @@ def _table_row(view: NoteView, content: str, line_start: int, line: str, header:
     (round 2 E1: a table was "only a title"). The header row and the rule
     under it name the columns and are no claim."""
     stripped = line.strip()
+    cells = tuple(c.strip() for c in stripped.strip("|").split("|"))
+    if header:
+        view.table_head = cells
     if header or is_table_rule(stripped):
         return
     lead = len(line) - len(line.lstrip())
@@ -508,6 +546,7 @@ def _table_row(view: NoteView, content: str, line_start: int, line: str, header:
     if unit:
         unit.text = " ".join(c for c in (cell.strip() for cell in unit.text.split("|")) if c)
         unit.words = _words(unit.text)
+        unit.cells, unit.columns = cells, view.table_head
         view.sentences.append(unit)
 
 
@@ -578,7 +617,49 @@ def _read_title(view: NoteView, content: str, front: int, body_start: int, title
             _title_unit(view, content, front, lines[0])
 
 
+#: Reads kept between answers (F8, L-chat-157): an answer parsed every one of the route's 400 notes, 40 ms of
+#: 100 to 150. A read is kept by what it was made from, so an edit parses that note again and no other.
+READ_CACHE_MAX = 600
+_READ_CACHE_CHARS = 20_000
+_reads: OrderedDict[tuple, NoteView] = OrderedDict()
+
+
+def forget_reads() -> None:
+    _reads.clear()
+
+
+def cached_reads() -> int:
+    return len(_reads)
+
+
+def _copy_view(view: NoteView, note: dict, rank: int) -> NoteView:
+    """A view of its own: a question scores and echoes sentences in place, so none may be shared."""
+    sentences = [replace(s, rank=rank, words=list(s.words), echoes=list(s.echoes)) for s in view.sentences]
+    return replace(view, note=note, rank=rank, sentences=sentences, words=set(view.words),
+                   title_words=set(view.title_words), filed_words=set(view.filed_words))
+
+
 def read_note(note: dict, rank: int) -> NoteView | None:
+    """`_read_note_fresh`, remembered by the note's id, words, tags, category and day."""
+    content = str(note.get("content") or "")
+    if len(content) > _READ_CACHE_CHARS or note.get("id") is None:
+        return _read_note_fresh(note, rank)
+    key = (note["id"], hashlib.blake2b(content.encode("utf-8", "replace"), digest_size=16).digest(),
+           tuple(str(t) for t in (note.get("tags") or [])), str(note.get("category") or ""),
+           str(note.get("created_at") or ""), str(note.get("written") or ""), str(note.get("kind") or ""))
+    kept = _reads.get(key)
+    if kept is not None:
+        _reads.move_to_end(key)
+        return _copy_view(kept, note, rank)
+    view = _read_note_fresh(note, rank)
+    if view is not None:
+        _reads[key] = _copy_view(view, {"id": note["id"]}, rank)
+        while len(_reads) > READ_CACHE_MAX:
+            _reads.popitem(last=False)
+    return view
+
+
+def _read_note_fresh(note: dict, rank: int) -> NoteView | None:
     """A note as its units: prose split into sentences, each list item one."""
     content = str(note.get("content") or "")
     if not content.strip() or note.get("id") is None:
@@ -604,11 +685,18 @@ def read_note(note: dict, rank: int) -> NoteView | None:
     filed = [str(t) for t in (note.get("tags") or [])] + [str(note.get("category") or "")]
     view.filed_words = set(_words(" ".join(filed)))
     view.words = set(_words(content))
+    _read_title(view, content, front, body_start, title)
+    _read_lines(view, content, body_start)
+    for i, sentence in enumerate(view.sentences):
+        sentence.order = i
+    return view
+
+
+def _read_lines(view: NoteView, content: str, body_start: int) -> None:
     in_fence = False
     in_pictures = False
     item_open: tuple[int, int, str, bool | None] | None = None
     offset = 0
-    _read_title(view, content, front, body_start, title)
     lines = content.splitlines(keepends=True)
     for at, line in enumerate(lines):
         line_start, offset = offset, offset + len(line)
@@ -629,9 +717,6 @@ def read_note(note: dict, rank: int) -> NoteView | None:
             item_open = None
             continue
         item_open = _read_line(view, content, line_start, line, item_open)
-    for i, sentence in enumerate(view.sentences):
-        sentence.order = i
-    return view
 
 
 def _line_units(view: NoteView, content: str, line_start: int, line: str) -> None:
@@ -646,12 +731,12 @@ def _line_units(view: NoteView, content: str, line_start: int, line: str) -> Non
     item = _ITEM.match(line)
     if item:
         box = item.group(2)
-        #: A plain "- " line under a to-do title is a task not yet done (bt-compcomp-1109 item 9).
-        todo = not box and realise.todo_titled(view.title)
+        #: A plain "- " line under a to-do title is a task not yet ticked (bt-compcomp-1109 item 9).
+        to_do_list = not box and realise.todo_titled(view.title)
         unit = _unit(
             view, content, line_start + item.end(), line_end,
-            "task" if box or todo else "item",
-            False if todo else None if not box else box.strip("[] \t").lower() == "x",
+            "task" if box or to_do_list else "item",
+            False if to_do_list else None if not box else box.strip("[] \t").lower() == "x",
         )
         if unit:
             unit.depth = _depth(line)

@@ -15,6 +15,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 PANELS = JS / "note-edit-panels.js"
@@ -27,7 +28,7 @@ def _function(source: str, head: str) -> str:
 
 
 def test_every_change_is_kept_and_save_or_cancel_forgets_it():
-    source = PANELS.read_text(encoding="utf-8")
+    source = frontend_text("note-edit-panels.js")
     keep = source[source.index("const keepDraft = () => {") :]
     keep = keep[: keep.index("\n  };")]
     assert "keepNoteEditLocally(noteFormDraft)" in keep
@@ -35,14 +36,14 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
     assert "forgetNoteEditLocally()" in save
     assert "forgetNoteEditLocally()" in _function(source, "function closeNoteForm() {")
     # Opening another note's form drops the other note's kept edit.
-    opener = _function((JS / "notes-list.js").read_text(encoding="utf-8"), "async function openNoteEditor(")
+    opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
     assert "forgetNoteEditLocally" in opener
     # And the offer runs when the file arrives.
     assert "\nofferKeptNoteEdit();" in source
 
 
 def _offer(kept: dict | None, note_content: str, api_error: str | None = None) -> dict:
-    source = PANELS.read_text(encoding="utf-8")
+    source = frontend_text("note-edit-panels.js")
     parts = [
         _function(source, "function keepNoteEditLocally(draft) {"),
         _function(source, "function forgetNoteEditLocally() {"),
@@ -58,7 +59,7 @@ const prefs = {
   remove: (k) => { delete store[k]; },
   json: (k, fallback) => { try { const v = JSON.parse(store[k]); return v && typeof v === "object" ? v : fallback; } catch { return fallback; } },
 };
-let editingId = null;
+let editingId = null; const appState = { get: () => editingId }; const setEditingNote = (id) => { editingId = id; };
 const toasts = [];
 function toastAction(message, label) { toasts.push([message, label]); }
 const keptEdit = { awaitsUnlock: false };

@@ -675,7 +675,7 @@
 
   async function docSnippetRename(entry) {
     const shown = [entry.name, ...entry.tags.map((t) => `#${t}`)].join(" ");
-    const answer = await promptDialog(`Rename the ${docKitNoun()} (#words become tags)`, shown, { confirmLabel: "Rename" });
+    const answer = await promptDialog(`Rename the ${docKitNoun()} (#words become tags)`, shown, { confirmLabel: "Rename", required: true });
     if (answer === null || answer === undefined || answer.trim() === shown) return;
     const { name, tags } = docKitSplitName(answer);
     if (!name) return toast(`A ${docKitNoun()} needs a name.`, "info");
@@ -725,7 +725,7 @@
   //: `controller` the ask in flight.
   const docAssist = { proposal: null, controller: null };
 
-  const docAssistModelOff = () => Boolean(modelStatus && modelStatus.ollama_running === false);
+  const docAssistModelOff = () => aiIsOff(true);
 
   //: What an ask is about: the selected lines, widened to whole lines so a
   //: change replaces what it was shown, or the whole file.
@@ -848,8 +848,10 @@
       const body = await apiJson(`/documents/${currentDoc.id}/code-assist`, {
         method: "POST",
         signal: docAssist.controller.signal,
-        body: JSON.stringify({ action, code: target.text, question, diagnostic }),
+        //: The last exchange and its held directives ("be brief" until stopped, `api/chat_held.py`).
+        body: JSON.stringify({ action, code: target.text, question, diagnostic, last: docAssist.last || null }),
       });
+      if (body.held !== undefined) docAssist.last = { question, answer: String(body.text || "").slice(0, 20000), held: body.held };
       //: The proposal is drawn as a diff, which documents-history.js holds.
       await lazyScript("/js/documents-history.js");
       docAssistShow(body, action, target);
@@ -873,6 +875,8 @@
       renderMarkdown(prose, body.text);
       area.appendChild(prose);
     }
+    //: A held directive's one-tap choice, the strip Chat draws (`api/chat_held.py`); a tap asks it as the next question.
+    if (body.asks?.length) ensureModule("chatTurn").then(() => area.appendChild(AnswerKit.followupStrip(body.asks, (pick) => { $("doc-assist-question").value = pick; docAssistAsk("ask"); })));
     if (body.kind === "change" && body.code) docAssistPropose(area, action, target, body.code);
     if (body.answered_by) {
       const by = document.createElement("p");

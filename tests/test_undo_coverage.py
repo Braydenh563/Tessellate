@@ -34,7 +34,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 from tests import _js_scope
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -44,6 +44,8 @@ SEEDS = {
     "docUndo", "wbUndo", "wbPushUndo", "wbPushDragUndo", "wbPushMoveBatch", "wbPushCall",
     #: Records the board rows before and after its callback and pushes the diff (whiteboard.js).
     "wbRecordGesture",
+    #: Binds a command to `wbRecordGesture` once, wherever it is called from (whiteboard-map.js, L-whiteboard-49).
+    "wbRecorded",
     #: Chat loads its helpers (chat-undo.js) on the first write and names one.
     "chatWriteRecord",
     #: Takes an act and its inverse and puts the step on the stack (skills.js).
@@ -52,7 +54,7 @@ SEEDS = {
 #: Whole acts that do their write and put the step on the stack themselves, so
 #: a caller that hands them the work is covered.
 #: `announceSavedNote` pushes the made note's Undo itself (quick-note.js).
-WRAPPERS = {"announceSavedNote", "toastEntityMerge", "graphRemoveLink", "wbBoardMadeStep", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
+WRAPPERS = {"announceSavedNote", "toastEntityMerge", "graphRemoveLink", "graphPinStep", "wbBoardPutStep", "wbLibPairStep"}
 #: Closures that are the inverse of an act, named for it. They take the
 #: coverage of the function that owns them.
 INVERSE_NAMES = {
@@ -66,6 +68,7 @@ NOT_FUNCTION = {
 }
 CALL = re.compile(r"\b(?:api\.upload|api\.stream|apiJson|api|fetch)\(")
 CALLID = re.compile(r"\b([A-Za-z_$][\w$]*)\(")
+PREFS_PUT = re.compile(r"\s*[\"']/preferences[\"']")
 METHOD = re.compile(r"\bmethod\s*:\s*([^,}\n]+)")
 
 
@@ -395,7 +398,12 @@ def analyse():
             near = next(iter(chain_of(fn, c.start())), None)
             hi = near[1] if near else len(m)
             ahead = any(c.start() <= a <= min(hi, c.start() + 1000) for a, _ in arg_spans[fn])
-            raw.append((fn, c.start(), named_i, owner_i, value, reaches(fn, c.start()) or ahead))
+            #: A PUT /preferences passes the wrapper in status.js, which puts every
+            #: change on the stack and in Settings, Recent changes, wherever it is
+            #: made (L-world-class-31); `noHistory` opts a write out of it.
+            call_text = src[c.end():end]
+            choke = bool(PREFS_PUT.match(call_text)) and value in ('"PUT"', "'PUT'") and "noHistory" not in call_text
+            raw.append((fn, c.start(), named_i, owner_i, value, reaches(fn, c.start()) or ahead or choke))
 
     #: Where each name is written, for the helper-callers rule below.
     wanted = {files[r[0]][2][r[2]][2] for r in raw if r[2] is not None and not r[5]}
@@ -456,18 +464,30 @@ def uncovered() -> dict[str, list[int]]:
 
 
 EXEMPT: dict[str, str] = {
+    "whiteboard-boards.js:createNewBoard": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-boards.js:wbCreateBlankBoard": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-export.js:wbImportOutlineFile": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-library.js:wbLibNewBoardFrom": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-map-marks.js:wbMapFromDocument": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "whiteboard-present.js:wbGenerateMapFromNotes": "job: makes a board and opens it; Undo on the open board must never bin it (L-whiteboard-84), so the gallery card's Delete (a bin call with Undo) removes it",
+    "note-groups.js:toggle": "settings: a check row that is its own undo (press again) and no note text is changed",
+    "note-groups.js:save": "settings: a check row that is its own undo (press again) and no note text is changed",
+    "whiteboard-convert.js:cvKeepEmf": "inverse: files the original EMF on a new note of its own; the note is an ordinary one and deleting it goes to the Recycle bin",
+    "whiteboard-config.js:cfgImportText": "read: the POST only checks the file and stores nothing; what it applies goes through wbSetBackground (one Undo) and wbLibCreate (a bin call)",
+    "whiteboard-convert.js:cvRun": "read: the POST only reads the file into a graph and stores nothing; the placing goes through wbImportMermaid, which is one Undo",
     "answer-kit.js:send": "job: remembers how a card was answered (Confirm, Cancel, Undo); the card has its own Undo and no note is changed",
     "settings-rows.js:syncPair": "job: pairs with another computer; Unpair undoes it and no note is changed",
     "settings-rows.js:syncUnpair": "job: forgets the pairing; Pair again restores it and no note is changed",
     "settings-rows.js:syncReset": "job: a new sync id for this notebook, after a confirm; the other computers pair again and no note is changed",
-    "settings-controls.js:saveAddressNames": "settings: a setting with its own Reset or the settings history",
+    "settings-controls-lan.js:saveAddressNames": "settings: a setting with its own Reset or the settings history",
     "studio.js:speakNatural": "read: speaks a note aloud; nothing is written",
     "studio.js:follow": "job: stops a studio run; deletes no user data",
     "studio.js:start": "job: starts a studio run that saves a new recording the person can delete; changes no existing note",
     "sync-folder.js:build": "send: a sync keeps the older text of any note it replaces in that note's History, and a note it binned is in the recycle bin",
-    "answer-kit.js:toolChip": "send: Fetch again refreshes the kept copy of a web page from the web; nothing the person wrote changes",
-    "answer-kit.js:keptPagesRow": "read: asks how old the kept web pages are; its Fetch again refreshes a kept copy, nothing the person wrote changes",
+    "answer-tools.js:toolChip": "send: Fetch again refreshes the kept copy of a web page from the web; nothing the person wrote changes",
+    "answer-kit.js:chatKeptPagesRow": "read: asks how old the kept web pages are; its Fetch again refreshes a kept copy, nothing the person wrote changes",
     "settings-controls.js:(anonymous /websearch/stored)": "send: clears the cache of fetched web pages; each fetches again when next asked, nothing the person wrote is lost",
+    "settings-controls-learned.js:renderLearnedFromYou": "send: forgets the answers marked not right, kept only on this device; nothing the person wrote is lost and the button names it",
     "whiteboard-format.js:(anonymous /media/${meta.id}/library)": "send: files a board picture into the Library on request (K18); deleting it from the Library takes it out again, the board keeps it",
     "extra-notice.js:extraNoticeInstall": "job: installs an optional package; the notice turns to Undo, which stops or removes it",
     "extra-notice.js:extraNoticeUndo": "inverse: the Undo of extraNoticeInstall, stops the download or removes the package it installed",
@@ -482,6 +502,7 @@ EXEMPT: dict[str, str] = {
     "chat-turn.js:offerReminder": "read: reads a reminder out of the message (/reminders/suggest); the chip that makes one pushes Undo",
     "lightbox-view.js:openLightbox": "auth: a two-minute link to one file for the system browser; no user data",
     "diagram-ai.js:ask": "read: asks /drafts/diagram-ask for a change to show as a preview; nothing is written until Apply",
+    "diagram-ai-kinds.js:ask": "read: the same /drafts/diagram-ask preview for a mind map, timeline or sequence; Apply is the one write, with its Undo",
     "diagram-ai.js:applyPreview": "board: the change goes in through the builder's own history (h.commit, Ctrl+Z); the POST only names the saved version",
     "private-spaces.js:unlock": "auth: sign-in, recovery or lock; no user data",
     "private-spaces.js:report": "auth: sign-in, recovery or lock; no user data",
@@ -491,34 +512,33 @@ EXEMPT: dict[str, str] = {
     "account-recovery.js:onclick": "inverse: restoring a backup on the lock screen snapshots the empty notebook first (POST /backups/restore), and that snapshot is the way back; there is no session to hold an Undo",
     "settings-health.js:onclick": "job: the data folder check only makes missing folders again and lists missing files; it deletes and overwrites nothing",
     "statistics.js:ask": "read: a counted answer to a question about the notebook (readOnly); nothing is written",
+    "whiteboard-interchange-drawio.js:picture": "board: stores a picture read out of a .drawio file; the import that places it is one undo step and the file is unused if that is undone",
+    "whiteboard-library-more.js:splitLink": "board: runs only inside the library drop's wbRecordGesture (whiteboard-library.js wbLibPlace, through wbFmtState.libraryMore), so the split is the drop's one Undo step",
     "whiteboard-interchange.js:wbThumbFlush": "board: stores the board's preview picture, rebuilt from the board itself; nothing of the person's changes",
-    "documents-prose.js:docLinkOfferAsk": "read: asks which note names the text mentions; applying an offer is an editor change, undone by the editor's own history",
+    "documents-prose-grammar.js:docLinkOfferAsk": "read: asks which note names the text mentions; applying an offer is an editor change, undone by the editor's own history",
     "lan-watch.js:lanAnswerDevice": "auth: a sign-in decision for a device; Other devices lists it again to remove",
     "lan-watch.js:lanDismissSwitchedOff": "settings: dismisses a notice; nothing of the person's is changed",
     "meaning.js:meaningNear": "read: asks which words are near the typed ones, shown as a filter",
     "meetings.js:enhanceRecording": "send: part of finishing a recording; the cleaned copy becomes the take and the save is the step",
-    "meetings.js:startRecordingTranscription": "job: starts or stops work or a model; deletes no user data",
-    "meetings.js:stopRecordingTranscription": "job: starts or stops work or a model; deletes no user data",
+    "meetings-recordings-more.js:startRecordingTranscription": "job: starts or stops work or a model; deletes no user data",
+    "meetings-recordings-more.js:stopRecordingTranscription": "job: starts or stops work or a model; deletes no user data",
     "whiteboard-map.js:wbMapExpandFromNote": "read: asks which headings and links to offer; the add is wbMapAddChosenBranches, one Undo step",
-    "whiteboard-map.js:wbMapSuggestBranches": "read: asks which notes to offer as branches; the add is wbMapAddChosenBranches, one Undo step",
+    "whiteboard-map-marks.js:wbMapSuggestBranches": "read: asks which notes to offer as branches; the add is wbMapAddChosenBranches, one Undo step",
     "settings-controls.js:(anonymous /auth/pin)": "auth: sign-in, recovery or lock; no user data",
     "settings-controls.js:(anonymous /auth/pin/forget)": "auth: sign-in, recovery or lock; no user data",
-    "settings-controls.js:makeMaintenanceShortcut": "job: starts or stops work or a model; deletes no user data",
-    "settings-controls.js:openMaintenanceFolder": "read: opens the launcher logs folder; writes nothing",
-    "settings-controls.js:setMaintenanceReinstall": "settings: a setting with its own Reset or the settings history",
-    "settings-data.js:saveBackupCopyDir": "settings: a setting with its own Reset or the settings history",
+    "settings-controls-data.js:mcpSignInRow": "auth: approves or refuses an outside app's sign-in; the grant it makes is revoked from the list, with its own Undo",
+    "settings-controls-lan.js:showLanQr": "auth: opens the LAN trust page for a few minutes so a phone can fetch the certificate; no user data",
+    "settings-controls-maintenance.js:makeMaintenanceShortcut": "job: starts or stops work or a model; deletes no user data",
+    "settings-controls-maintenance.js:openMaintenanceFolder": "read: opens the launcher logs folder; writes nothing",
+    "settings-controls-maintenance.js:setMaintenanceReinstall": "settings: a setting with its own Reset or the settings history",
     "tag-suggest.js:noteTagChoices": "read: asks the model for tag suggestions, shown for review",
-    "wiring.js:(anonymous /preferences)": "settings: a setting with its own Reset or the settings history",
-    "graph.js:graphUnpinAllNow": "inverse: the one door for Unpin all; its callers (Reset, the More menu) offer Undo, which writes the released rows back",
+    "documents-subpages.js:place": "inverse: the one door for a page's parent; Move under and Move to the top level offer Undo and Redo, which call it with the parent before and after",
+    "graph-layout.js:graphUnpinAllNow": "inverse: the one door for Unpin all; its callers (Reset, the More menu) offer Undo, which writes the released rows back",
     "lag-watch.js:lagFlush": "telemetry: sends lag reports to this app's own log file; nothing of the person's",
     "chat-docs.js:keepUnreadableChatFile": "send: keeps a dropped file the chat cannot read in Library > Files, which says so in its toast; deleting it there is the way back",
-    "documents.js:docDropIfUntouched": "purge: bins only a document never written in, so there is nothing to restore",
-    "wiring.js:toggleWebSearch": "settings: the Web switch is its own on/off and toasts the new state; clicking again undoes it",
+    "documents-templates.js:docDropIfUntouched": "purge: bins only a document never written in, so there is nothing to restore",
     "palette.js:agentCommitFiles": "send: stages files for the popup agent's turn, deleting them again if the send fails",
-    "usage-ledger.js:(anonymous /usage)": "telemetry: telemetry or a background warm-up; no user data",
-    "status.js:(anonymous /preferences)": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:(anonymous /models/sampling)": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:(anonymous /debug/health/integrity)": "telemetry: telemetry or a background warm-up; no user data",
+    "settings-controls-appearance.js:(anonymous /debug/health/integrity)": "telemetry: telemetry or a background warm-up; no user data",
     "settings-data.js:(anonymous /suggestions/dismissed/clear)": "settings: clears the dismissed-suggestions list, a preference",
     "settings-data.js:dismissedRestore": "settings: restores one dismissed suggestion, a preference; its Undo is settingsClearDone's (offerUndo and Recent changes)",
     "settings-controls.js:(anonymous /websearch/searxng/stop)": "job: starts or stops work or a model; deletes no user data",
@@ -529,9 +549,7 @@ EXEMPT: dict[str, str] = {
     "settings-controls.js:(anonymous /tasks/history/clear)": "telemetry: clears the list of finished background tasks",
     "settings-controls.js:(anonymous /tasks/autonomous/last/clear)": "telemetry: clears the last background-run note",
     "settings-controls.js:(anonymous /system/console-mode)": "job: starts or stops work or a model; deletes no user data",
-    "settings-controls.js:(anonymous /preferences)": "settings: a setting with its own Reset or the settings history",
     "settings-controls.js:(anonymous /files/open-exports-folder)": "job: starts or stops work or a model; deletes no user data",
-    "settings-controls.js:(anonymous /backups/retention)": "settings: a setting with its own Reset or the settings history",
     "settings-controls.js:(anonymous /auth/password-on-open)": "auth: sign-in, recovery or lock; no user data",
     "settings-controls.js:(anonymous /auth/lock-all)": "auth: sign-in, recovery or lock; no user data",
     "settings-controls.js:(anonymous /auth/lan-certificate)": "auth: sign-in, recovery or lock; no user data",
@@ -539,45 +557,49 @@ EXEMPT: dict[str, str] = {
     "settings-controls.js:(anonymous /activity/model/stop)": "job: starts or stops work or a model; deletes no user data",
     "navigation.js:(anonymous /search/warm)": "telemetry: telemetry or a background warm-up; no user data",
     "model-bench.js:(anonymous /models/bench/stop)": "job: starts or stops work or a model; deletes no user data",
-    "library.js:(anonymous /recycle-bin/empty)": "purge: Empty bin is permanent by design, behind a confirm that says so",
-    "library.js:(anonymous /entries/${id}/purge)": "purge: Delete for good is permanent by design, behind a confirm that says so",
-    "library.js:(anonymous /audit?entity_type=skill)": "telemetry: clears a skill's run log, not the person's data",
-    "library.js:(anonymous ${base}/page-caption?page=${ocrWorks)": "read: reads a page's caption, shown for review",
-    "library.js:(anonymous ${base}/ocr-page-read?page=${page}&r)": "read: reads a page's text, shown for review",
-    "documents.js:(anonymous /preferences)": "settings: a setting with its own Reset or the settings history",
-    "dashboard.js:(anonymous /recordings/recover)": "job: starts or stops work or a model; deletes no user data",
+    "library-cards.js:(anonymous /recycle-bin/empty)": "purge: Empty bin is permanent by design, behind a confirm that says so",
+    "library-cards.js:(anonymous /entries/${id}/purge)": "purge: Delete for good is permanent by design, behind a confirm that says so",
+    "library-skills-docs.js:(anonymous /audit?entity_type=skill)": "telemetry: clears a skill's run log, not the person's data",
+    "library-ocr-edit.js:(anonymous ${base}/page-caption?page=${ocrWorks)": "read: reads a page's caption, shown for review",
+    "library-ocr-edit.js:(anonymous ${base}/ocr-page-read?page=${page}&r)": "read: reads a page's text, shown for review",
+    "dashboard-activity.js:(anonymous /recordings/recover)": "job: starts or stops work or a model; deletes no user data",
     "app.js:(anonymous path)": "read: the api.upload shorthand itself; each caller is scanned as its own site",
-    "whiteboard.js:wbPlaceUploadedImage": "board: the image is placed by wbCreateObject, which pushes the board's create step; the file stays in the Library",
-    "whiteboard.js:wbApplyHistoryEntry": "inverse: applies the board history's own undo and redo",
-    "whiteboard.js:initWhiteboard": "board: the background image is set through wbSetBackground, which pushes the board step; the file stays in the Library",
-    "whiteboard-map.js:wbMapTakePicture": "board: the picture is set on the topic through wbMapSetNodeStyle, which pushes the board step; the file stays in the Library",
+    "whiteboard-pdf.js:upload": "board: the PDF is placed by wbCreateObject inside one wbRecordGesture, so Undo takes the pages back; the file stays on disk like a placed picture",
+    "whiteboard-pointer-more.js:wbPlaceUploadedImage":"board: the image is placed by wbCreateObject, which pushes the board's create step; the file stays in the Library",
+    "whiteboard-textedit.js:wbApplyHistoryEntry": "inverse: applies the board history's own undo and redo",
+    "whiteboard.js:openWhiteboardBoard": "board: the bind sync moves cards to match notes edited elsewhere, the notes' state, not a user edit to undo",
+    "whiteboard-pan.js:wbInitPanPart8": "board: the background image is set through wbSetBackground, which pushes the board step; the file stays in the Library",
+    "whiteboard-map-strip.js:wbMapTakePicture": "board: the picture is set on the topic through wbMapSetNodeStyle, which pushes the board step; the file stays in the Library",
     "tidy.js:tidyRunLinkReasons": "job: starts a background pass",
-    "meetings.js:recordingMenu": "job: Label speakers by voice is a background run on the card, asked first when it would replace names",
-    "meetings.js:nameRecordingSpeakers": "read: asks the model to name speakers, shown for review",
-    "library.js:ocrRunRegion": "read: reads a region of a picture, shows the text for review",
+    "library-links.js:refresh": "job: fetches the page again and refills its icon and excerpt; nothing the person wrote changes",
+    "meetings-recordings-more.js:recordingMenu": "job: Label speakers by voice is a background run on the card, asked first when it would replace names",
+    "meetings-recordings-more.js:nameRecordingSpeakers": "read: asks the model to name speakers, shown for review",
+    "library-ocr-regions.js:ocrRunRegion": "read: reads a region of a picture, shows the text for review",
     "chat-edit.js:chatTooLong": "send: saves an over-long message as a note on the person's own click so it can be asked about; deleting it in Notes is the way back",
     "chat-edit.js:regenerateFrom": "send: cuts the turns after the question it re-asks, as Regenerate always replaced them; asks first when an answer wrote",
     "chat.js:compressChatContext": "read: asks the model to shorten the chat's context; writes nothing",
-    "graph.js:graphPinSave": "inverse: the one door for pin writes; each caller pushes its pin step (graphPinStep) and graphSetPin replays it for Undo and Redo",
-    "whiteboard.js:wbRestoreLinks": "inverse: draws a deleted item's links again for the board history's own Undo",
-    "whiteboard-map.js:wbMapRestoreRows": "inverse: puts back a deleted branch for the board history's own Undo and Redo",
-    "whiteboard-map.js:wbMapAdoptProvisional": "board: gives a topic already on the board's history (its create step is remapped to the server id)",
+    "graph-layout.js:graphPinSave": "inverse: the one door for pin writes; each caller pushes its pin step (graphPinStep) and graphSetPin replays it for Undo and Redo",
+    "whiteboard-clipboard.js:wbRestoreLinks": "inverse: draws a deleted item's links again for the board history's own Undo",
+    "whiteboard-map-tidy.js:wbMapRestoreRows": "inverse: puts back a deleted branch for the board history's own Undo and Redo",
     #: The note's create step is now pushed before the staged files go (INBOX e2e "Undo takes a new note back"), so the
     #: pictures uploaded first sit inside the step and the files attached after it are the exempt send.
-    "settings-wiring.js:uploadStagedFiles": "send: attaches the staged files to the note just saved; the save is the step (Undo bins the note with them)",
+    "capture-upload.js:uploadStagedFiles": "send: attaches the staged files to the note just saved; the save is the step (Undo bins the note with them)",
     "settings-rows.js:syncNow": "job: pulls the paired computer's changes (WORLD_CLASS_PLAN B6); an Undo would be pulled back by the next sync, each note keeps its own history",
-    "library.js:noteRead": "telemetry: opening a saved link marks it read, as visiting a page does; reading is not an edit",
+    "library-contents.js:noteRead": "telemetry: opening a saved link marks it read, as visiting a page does; reading is not an edit",
     "chat-undo.js:chatPut": "inverse: the chat undo helpers' own PUT",
     "batch-space.js:batchSpaceRequest": "inverse: the move request itself; batchMoveToSpace pushes the step with the answer's old places",
-    "settings-controls.js:restoreFullBackup": "job: a confirmed restore that snapshots the current notebook first; the snapshot is the way back",
+    "settings-controls-data.js:restoreFullBackup": "job: a confirmed restore that snapshots the current notebook first; the snapshot is the way back",
     "meetings.js:meetingTakeFlush": "job: uploads the audio chunks of a take in progress; Discard is the take's own undo",
     "gesture-kit.js:toggleDictation": "read: transcribes speech into the box being typed in",
-    "documents.js:docImageUpload": "send: uploads the picked image; the embed it writes is in the document's own undo (Ctrl+Z takes it out)",
-    "documents.js:docAiReview": "read: asks the model to check a document, shows a result",
+    "documents-md-actions.js:docImageUpload": "send: uploads the picked image; the embed it writes is in the document's own undo (Ctrl+Z takes it out)",
+    "documents-suggest.js:docAiReview": "read: asks the model to check a document, shows a result",
+    "documents-history.js:docHistoryStory": "read: asks for an account of the newest versions' changes (readOnly); nothing is written",
+    "documents-check-ai.js:claims": "read: asks which sentences the notes back (claim check), shows a result",
     "answer-kit.js:streamChatEvents": "send: streams the Ask box's answer; the question is kept in Ask history",
     "account-recovery.js:openResetLogs": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:requestResetCode": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:onMake": "auth: sign-in, recovery or lock; no user data",
+    "onboarding.js:renderRecovery": "auth: a recovery key is shown once and replaces the last; there is no previous key to restore",
     "account-recovery.js:saveRecoveryKeyFile": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:submit": "auth: sign-in, recovery or lock; no user data",
     "account-recovery.js:submitPasswordReset": "auth: sign-in, recovery or lock; no user data",
@@ -585,14 +607,12 @@ EXEMPT: dict[str, str] = {
     "activity-panel.js:stopActivityJob": "job: starts or stops work or a model; deletes no user data",
     "activity-panel.js:stopActivityModel": "job: starts or stops work or a model; deletes no user data",
     "activity-panel.js:stopAllActivity": "job: starts or stops work or a model; deletes no user data",
-    "settings-controls.js:applyEmbeddingBackend": "settings: a setting with its own Reset or the settings history",
-    "ai-tools.js:applyFeatureModel": "settings: a setting with its own Reset or the settings history",
     "chat-tasks.js:renderTasks": "job: starts or stops work or a model; deletes no user data",
     "improve-panel.js:runImprove": "read: reads or asks the model; shows a result, writes nothing",
-    "ai-tools.js:saveUiState": "settings: a setting with its own Reset or the settings history",
-    "ai-tools.js:wireReindexButton": "job: starts or stops work or a model; deletes no user data",
+    "status-settings.js:wireReindexButton": "job: starts or stops work or a model; deletes no user data",
     "app-palette.js:openPalette": "telemetry: telemetry or a background warm-up; no user data",
     "app.js:lockNow": "auth: sign-in, recovery or lock; no user data",
+    "lightbox.js:submit": "auth: a locked PDF's password, kept in memory for the run (askPdfPassword); no user data",
     "app.js:startApp": "telemetry: telemetry or a background warm-up; no user data",
     "app.js:startWithoutPassword": "auth: sign-in, recovery or lock; no user data",
     "ask-chart.js:renderAskChart": "read: reads or asks the model; shows a result, writes nothing",
@@ -603,56 +623,49 @@ EXEMPT: dict[str, str] = {
     "captions.js:captionSendNext": "read: reads or asks the model; shows a result, writes nothing",
     "captions.js:startLiveCaptions": "read: reads or asks the model; shows a result, writes nothing",
     "captions.js:stopLiveCaptions": "read: reads or asks the model; shows a result, writes nothing",
-    "answer-kit.js:renderAnswerGrounding": "telemetry: a click on a source records that the note was opened after the question, to rank later answers; there is nothing to take back",
+    "answer-ground.js:renderAnswerGrounding": "telemetry: a click on a source records that the note was opened after the question, to rank later answers; there is nothing to take back",
     "ask-compose.js:renderAskFollowups": "read: reads or asks the model; shows a result, writes nothing",
-    "capture-ask.js:scheduleCaptureTagSuggestions": "read: reads or asks the model; shows a result, writes nothing",
+    "capture-ask-more.js:scheduleCaptureTagSuggestions": "read: reads or asks the model; shows a result, writes nothing",
     "categories-panel.js:propose": "read: asks for a split proposal",
-    "answer-kit.js:renderToolConfirm": "send: runs a tool the agent asked for, in the chat's own turn history",
     "chat-turn.js:commitStagedImages": "send: uploads the pictures of a chat message at the moment it is sent; the message is in the chat's own turn history",
     "chat-turn.js:offerFollowups": "read: reads or asks the model; shows a result, writes nothing",
     "chat-attach.js:openExtractPreview": "read: reads or asks the model; shows a result, writes nothing",
     "chat-turn.js:saveFollowups": "telemetry: stores suggested follow-up chips",
-    "chat-turn.js:writeCheckpoint": "send: a chat message, kept by the chat's own turn history",
-    "chat-turn.js:persist": "send: a chat message, kept by the chat's own turn history (its Undo word case went to `ask` in the E44 split)",
-    "chat.js:setResponseMode": "settings: a setting with its own Reset or the settings history",
+    "chat-turn-after.js:writeCheckpoint": "send: a chat message, kept by the chat's own turn history",
+    "chat-turn-after.js:persist": "send: a chat message, kept by the chat's own turn history (its Undo word case went to `ask` in the E44 split)",
     "web-results.js:setWebSearxngRunning": "job: starts or stops work or a model; deletes no user data",
     "web-results.js:startSearxng": "job: starts or stops work or a model; deletes no user data",
     "dash-night.js:renderNightCard": "job: starts or stops work or a model; deletes no user data",
-    "dashboard.js:saveDashLayout": "settings: a setting with its own Reset or the settings history",
-    "dashboard.js:saveQuickAccess": "settings: a setting with its own Reset or the settings history",
-    "dashboard.js:saveQuickTints": "settings: a setting with its own Reset or the settings history",
-    "dashboard.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
-    "dashboard.js:undoActorFrom": "inverse: reverses an actor's changes through /events/undo (existing UNFOLDED entry)",
+    "dashboard-cards.js:streamDigest": "read: reads or asks the model; shows a result, writes nothing",
     "date-field.js:foot": "read: reads or asks the model; shows a result, writes nothing",
-    "documents-code.js:docFormatRemoteRefusal": "read: reads or asks the model; shows a result, writes nothing",
-    "documents-code.js:docRemoteDiagnostics": "read: reads or asks the model; shows a result, writes nothing",
+    "documents-code-format.js:docFormatRemoteRefusal": "read: reads or asks the model; shows a result, writes nothing",
+    "documents-code-check.js:docRemoteDiagnostics": "read: reads or asks the model; shows a result, writes nothing",
     "documents-codekit.js:docAssistAsk": "read: reads or asks the model; shows a result, writes nothing",
     "documents-word.js:docWordUploadPicture": "job: a picture inside a Word file being imported goes to the media store; the imported document is the step (Undo bins it)",
-    "documents.js:docDesktopFullscreenToggle": "job: starts or stops work or a model; deletes no user data",
-    "documents.js:docDictionaryWrite": "settings: a setting with its own Reset or the settings history",
-    "documents.js:docSuggestAnswers": "read: reads or asks the model; shows a result, writes nothing",
-    "documents.js:ensureDocumentExists": "board: creates the document being typed into; the editor's history starts there",
-    "documents.js:openDocAiHistory": "inverse: reverts an AI edit from its log, which is itself the undo",
+    "documents-focus.js:docDesktopFullscreenToggle": "job: starts or stops work or a model; deletes no user data",
+    "documents-suggest.js:docSuggestAnswers": "read: reads or asks the model; shows a result, writes nothing",
+    "documents-templates.js:ensureDocumentExists": "board: creates the document being typed into; the editor's history starts there",
+    "documents-ai-edit.js:openDocAiHistory": "inverse: reverts an AI edit from its log, which is itself the undo",
     "documents-ai.js:runDocAiEdit": "read: asks the model for a revision shown for review; accepting it pushes pushDocAiUndo",
-    "documents.js:docSaveOnce": "board: the document editor's autosave; typing is the editor's own docUndo history",
-    "editor.js:inlineAiSubmit": "read: asks the model for a revision shown for review; accepting it is an editor change with the document's own history",
+    "documents-save.js:docSaveOnce": "board: the document editor's autosave; typing is the editor's own docUndo history",
     "embed-choices.js:embedChoiceInstall": "job: starts or stops work or a model; deletes no user data",
     "embed-choices.js:embedChoiceUninstall": "job: starts or stops work or a model; deletes no user data",
     "embed-choices.js:embedLegacyRemove": "job: removes the old engine's program and model files after a confirm; deletes no user data",
-    "embed-choices.js:embedChoiceUse": "settings: a setting with its own Reset or the settings history",
     "embed-choices.js:embedPullTyped": "job: starts or stops work or a model; deletes no user data",
     "first-run.js:firstStepName": "settings: a setting with its own Reset or the settings history",
+    "settings-panes.js:reportTimezone": "settings: the browser's own zone and locale, reported once at boot; the user chose nothing to undo (L-ui-modernisation-288)",
     "first-run.js:firstStepsSample": "job: starts or stops work or a model; deletes no user data",
-    "graph-canvas.js:gcShowTopic": "read: reads a topic summary",
-    "graph.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
-    "help-chat.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
-    "library.js:analyseMediaRow": "read: asks the model to read a picture",
-    "library.js:libraryActions": "purge: Delete for good in the bin is permanent by design, behind a confirm that says so",
-    "library.js:ocrReadRange": "read: reads or asks the model; shows a result, writes nothing",
-    "lightbox-view.js:buildMoreMenu": "read: menu of analysis actions on a picture",
+    "graph-canvas-regions.js:gcShowTopic": "read: reads a topic summary",
+    "graph-popup.js:openGraphLinkPanel": "read: reads or asks the model; shows a result, writes nothing",
+    "help-chat-stream.js:helpChatStreamTurn": "read: reads or asks the model; shows a result, writes nothing",
+    "library-ocr-edit.js:analyseMediaRow": "read: asks the model to read a picture",
+    "library-render.js:libraryActions": "purge: Delete for good in the bin is permanent by design, behind a confirm that says so",
+    "library-ocr-readers.js:ocrReadRange": "read: reads or asks the model; shows a result, writes nothing",
+    "lightbox-read.js:buildMoreMenu": "read: menu of analysis actions on a picture",
     "lightbox-actions.js:reevaluateEntry": "read: asks the model to re-check a note, applied through renderReevaluateResult",
     "entry-card.js:renderInlineAction": "read: asks the model about a note",
     "margin-reader.js:marginAsk": "read: reads or asks the model; shows a result, writes nothing",
+    "meetings.js:meetingBinPair": "inverse: builds the undo and redo pair its callers hand to pushUndo",
     "meetings.js:meetingSummarise": "read: asks the model for a summary",
     "meetings.js:meetingTakeFinish": "send: closes the take started by meetingTakeBegin; the finished recording is the step (Undo bins it)",
     "meetings.js:meetingTakeBegin": "job: opens the recording's object when a take starts; the finished recording is the step (Undo bins it)",
@@ -661,35 +674,22 @@ EXEMPT: dict[str, str] = {
     "navigation.js:usageFlush": "telemetry: telemetry or a background warm-up; no user data",
     "entry-card.js:entryItem": "job: stops the background filing pass on a note; the note's category changes are edits with their own Undo",
     "note-history.js:toggleThenAndNow": "read: reads a comparison",
-    "note-history.js:undoSkillRun": "inverse: reverses a skill run's writes after a confirm (existing UNFOLDED entry)",
     "ocr-engine.js:ocrEngineLanguagePicker": "settings: a setting with its own Reset or the settings history",
     "ocr-engine.js:ocrEngineStartInstall": "job: starts or stops work or a model; deletes no user data",
     "onboarding.js:maybeShowConsoleViewIntro": "settings: a setting with its own Reset or the settings history",
     "onboarding.js:renderOnboardingActions": "job: starts or stops work or a model; deletes no user data",
     "onboarding.js:renderPrefs": "settings: a setting with its own Reset or the settings history",
-    "phone-shell.js:clearAppCache": "job: starts or stops work or a model; deletes no user data",
+    "app-reset.js:clearAppCache": "job: starts or stops work or a model; deletes no user data",
+    "onboarding.js:saveUpdateChoice": "settings: the first-run answer to update checks; Settings, Updates changes it back",
     "notifications.js:openExportsFromNotification": "job: starts or stops work or a model; deletes no user data",
-    "phone-shell.js:quitApp": "auth: sign-in, recovery or lock; no user data",
+    "app-reset.js:quitApp": "auth: sign-in, recovery or lock; no user data",
     "questions-view.js:initQuestionsView": "job: starts or stops work or a model; deletes no user data",
     "quickadd.js:noteOffersFetch": "read: reads or asks the model; shows a result, writes nothing",
     "reminder-notify.js:showReminderNotification": "telemetry: telemetry or a background warm-up; no user data",
-    "search.js:persistSavedFinds": "settings: a setting with its own Reset or the settings history",
-    "semantic-notice.js:semanticSetAutoInstall": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:addPersona": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:applyBackendChoice": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:applyChatModel": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:applyOcrModel": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:applyUtilityModel": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:applyVisionModel": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:deleteProfile": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",
-    "settings-controls.js:resetAllFeatureModels": "settings: a setting with its own Reset or the settings history",
+    "settings-controls-data.js:exportFullBackup": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:restartMemoryMap": "job: starts or stops work or a model; deletes no user data",
     "settings-controls.js:runEmbeddingFallback": "job: starts or stops work or a model; deletes no user data",
-    "settings-controls.js:saveExportSaveDir": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:saveModelContextWindow": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:saveRunBudget": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:saveWebSearchSettings": "settings: a setting with its own Reset or the settings history",
+    "settings-controls-lan.js:submit": "auth: sign-in, recovery or lock; no user data",
     "settings-controls.js:submit": "auth: sign-in, recovery or lock; no user data",
     "settings-data.js:backupNow": "job: starts or stops work or a model; deletes no user data",
     "settings-data.js:importDirectory": "job: starts or stops work or a model; deletes no user data",
@@ -700,39 +700,23 @@ EXEMPT: dict[str, str] = {
     "settings-models.js:modelDownload": "job: starts or stops work or a model; deletes no user data",
     "settings-models.js:modelRemove": "job: starts or stops work or a model; deletes no user data",
     "settings-packages.js:voiceModelsWire": "job: removes a downloaded dictation model behind a confirm that names the size freed; deletes no user data and it downloads again on the next dictation",
-    "settings-models.js:modelUse": "settings: picks the active model",
     "settings-models.js:run": "settings: a setting with its own Reset or the settings history",
     "settings-controls.js:changePassword": "auth: sign-in, recovery or lock; no user data",
-    "settings-panes.js:reportTimezone": "settings: a setting with its own Reset or the settings history",
-    "settings-panes.js:savePrefs": "settings: a setting with its own Reset or the settings history",
-    "settings-prefs.js:saveSearchProvider": "settings: a setting with its own Reset or the settings history",
-    "settings-panes.js:setPreference": "settings: a setting with its own Reset or the settings history",
-    "settings-wiring.js:persistSavedSearches": "settings: a setting with its own Reset or the settings history",
     "settings-wiring.js:lockRequest": "auth: sign-in, recovery or lock; no user data",
-    "settings.js:clearLogs": "telemetry: telemetry or a background warm-up; no user data",
-    "settings.js:deleteSavedTheme": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:learnedRunNow": "job: starts or stops work or a model; deletes no user data",
-    "settings-controls.js:learnedSetSwitch": "settings: a setting with its own Reset or the settings history",
-    "settings.js:renderJobOverview": "job: starts or stops work or a model; deletes no user data",
-    "settings-health.js:renderSamplingRows": "settings: a setting with its own Reset or the settings history",
-    "settings-health.js:save": "settings: a setting with its own Reset or the settings history",
-    "settings.js:saveCurrentLook": "settings: a setting with its own Reset or the settings history",
+    "settings-log.js:clearLogs": "telemetry: telemetry or a background warm-up; no user data",
+    "settings-controls-learned.js:learnedRunNow": "job: starts or stops work or a model; deletes no user data",
+    "settings-sections.js:renderJobOverview": "job: starts or stops work or a model; deletes no user data",
     "personas-pane.js:renderPersonas": "read: reads or asks the model; shows a result, writes nothing",
-    "personas-pane.js:savePersonaList": "settings: a setting with its own Reset or the settings history",
     "shell-reminders.js:refreshMediaSession": "auth: sign-in, recovery or lock; no user data",
-    "settings-controls.js:onchange": "settings: a setting with its own Reset or the settings history",
+    "settings-data.js:onclick": "job: deletes media files no note, document, board or chat points at, after a confirm that says it cannot be undone (the bin and older versions are counted as users)",
     "skills.js:saveFile": "job: writes an export the person asked for to the exports folder, as a download does; it deletes nothing",
-    "skills.js:saveSkillList": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:saveToolSwitch": "settings: a setting with its own Reset or the settings history",
-    "settings-controls.js:saveToolGroup": "settings: a setting with its own Reset or the settings history",
-    "spaces-find.js:saveTemplateList": "settings: a setting with its own Reset or the settings history",
     "status.js:insightSend": "settings: a verdict on an insight, either way reversible by the other verdict",
-    "status.js:setChatMode": "settings: a setting with its own Reset or the settings history",
-    "status.js:toggleNotificationMute": "settings: a setting with its own Reset or the settings history",
     "suggestions-inbox.js:fillReasons": "read: reads or asks the model; shows a result, writes nothing",
     "suggestions-inbox.js:run": "read: reads or asks the model; shows a result, writes nothing",
     "tag-manager.js:drawTurnedDown": "settings: turned-down tag suggestions list, a preference",
     "tidy.js:tidyHistory": "inverse: undoes a past tidy run from the history list",
+    "tidy.js:tidyPatternSettled": "inverse: the row's Undo of Not right (INBOX 830, T3); the pattern comes back with its pair, so Not right again is the redo",
+    "tidy.js:tidyPatterns": "inverse: the row's Undo of Confirm (INBOX 830, T3); the pattern comes back with its pair, so Confirm again is the redo",
     "tidy.js:tidyTools": "settings: a setting with its own Reset or the settings history",
     "update-dialogs.js:applyUpdateNow": "job: installs an update, with its own confirm",
     "update-dialogs.js:askUpdateChoiceOnce": "settings: a setting with its own Reset or the settings history",
@@ -740,17 +724,19 @@ EXEMPT: dict[str, str] = {
     "vault-unlock.js:unlockPrivateNotes": "auth: sign-in, recovery or lock; no user data",
     "whiteboard-history.js:build": "board: board snapshot list, the board's version history",
     "whiteboard-history.js:wbSnapshotRow": "board: board snapshot list, the board's version history",
-    "whiteboard-map.js:wbMapSummariseBranch": "read: asks the model for a summary",
-    "whiteboard.js:uploadToLibrary": "job: a board export saved to the Library as a picture; the Library's Delete (with Undo) removes it",
-    "whiteboard.js:wbCreateCopies": "board: low-level board create; its callers push wbPushUndo",
-    "whiteboard.js:wbPaintStickyDates": "read: reads dates out of sticky text",
-    "whiteboard.js:wbSaveManyBatch": "board: low-level board save of a selection in one request; its callers push wbPushUndo, as they did around the per-item saves it replaced",
-    "whiteboard.js:wbSaveMapBulkMove": "board: low-level board save; its callers push wbPushUndo",
-    "whiteboard.js:wbSaveNode": "board: low-level board save; its callers push wbPushUndo",
-    "whiteboard.js:wbSaveObject": "board: low-level board save; its callers push wbPushUndo",
-    "whiteboard.js:wbSaveSketchProps": "board: low-level board save; its callers push wbPushUndo",
+    "whiteboard-map-marks.js:wbMapSummariseBranch": "read: asks the model for a summary",
+    "whiteboard-export.js:uploadToLibrary": "job: a board export saved to the Library as a picture; the Library's Delete (with Undo) removes it",
+    "whiteboard-export.js:wbExportBoardFolder": "job: a board export the person asked for, built on the server and saved as a download; it writes and deletes nothing",
+    "whiteboard-gesture.js:wbCreateCopies": "board: low-level board create; its callers push wbPushUndo",
+    "whiteboard-items.js:wbPaintStickyDates": "read: reads dates out of sticky text",
+    "whiteboard-items.js:wbSaveManyBatch": "board: low-level board save of a selection in one request; its callers push wbPushUndo, as they did around the per-item saves it replaced",
+    "whiteboard-gesture.js:wbSaveMapBulkMove": "board: low-level board save; its callers push wbPushUndo",
+    "whiteboard-items.js:wbSaveNode": "board: low-level board save; its callers push wbPushUndo",
+    "whiteboard-items.js:wbSaveObject": "board: low-level board save; its callers push wbPushUndo",
+    "whiteboard-sketch-text.js:wbSaveSketchProps": "board: low-level board save; its callers push wbPushUndo",
     "documents-languagetool.js:ask": "read: sends a document's paragraphs to the local grammar checker; shows matches, writes nothing",
     "whiteboard-format.js:(anonymous /media/upload)": "board: Replace picture uploads the file; the address swap is wbFmtApply's one board Undo step",
+    "whiteboard-effects.js:uploadPicture": "board: Picture fill uploads the file; the address swap is wbFmtApply's one board Undo step",
     "answer-kit.js:applyPendingChatTitle": "send: names a chat as its first message creates it; renaming a chat afterwards has Undo",
 }
 
@@ -779,6 +765,22 @@ def test_exempt_only_shrinks():
     now = uncovered()
     stale = sorted(k for k in EXEMPT if k not in now)
     assert not stale, "Remove from EXEMPT, they now offer undo or are gone:\n  " + "\n  ".join(stale)
+
+
+#: **A new write offers Undo, it does not join EXEMPT** (L-ui-modernisation-320,
+#: the owner 2026-12-06: "everything should be undo or redoable"). The counts
+#: as measured when the row was worked; each may only go down. A write whose
+#: undo is meaningless takes the place of one that gained an Undo.
+EXEMPT_CAPS = {"job": 72, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 66, "auth": 34, "telemetry": 16}
+
+
+def test_exempt_does_not_grow():
+    counts = collections.Counter(v.split(":", 1)[0] for v in EXEMPT.values())
+    over = {k: (counts[k], cap) for k, cap in EXEMPT_CAPS.items() if counts[k] > cap}
+    assert not over, (
+        "EXEMPT grew (class: (now, cap)). A new write offers Undo and Redo "
+        f"(offerUndo or pushUndo, status.js) instead of an exemption: {over}"
+    )
 
 
 def test_exempt_reasons_are_classed():
@@ -877,7 +879,7 @@ def test_the_standalone_windows_put_what_they_save_on_an_undo():
 
 
 def test_ctrl_z_belongs_to_a_board_only_while_the_board_is_showing():
-    status = (JS / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     body = status[status.index("function boardHistoryActive()"):][:900]
     assert "getClientRects().length" in body, (
         "an open board's view keeps no `hidden` class when another tab covers it, "
@@ -886,10 +888,33 @@ def test_ctrl_z_belongs_to_a_board_only_while_the_board_is_showing():
 
 
 def test_a_history_remap_translates_each_id_once():
-    board = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    board = frontend_text("whiteboard.js")
     remap = board[board.index("function wbRemapUndoIds("):][:3500]
     assert "wbRemapSeen" in remap and "once(" in remap, (
         "items brought back reuse the ids just deleted (8 comes back as 9 and 9 as 8); "
         "a second translation of an already translated id duplicates and drops steps"
     )
-    assert 'wbRemapSeen.set(made, new Set(["id"]))' in board, "a recreated item's own step is already in the new ids"
+    #: L-whiteboard-52: the remap memory is read through the `wbStacks` surface outside whiteboard-undo.js.
+    assert 'wbStacks.remapSeen.set(made, new Set(["id"]))' in board, "a recreated item's own step is already in the new ids"
+
+
+def test_every_preferences_write_reaches_the_history_wrapper():
+    """The rule above (a PUT /preferences is covered) is true only while the wrapper is."""
+    status = frontend_text("status.js")
+    wrapper = status[status.index("apiJson = async (path, options = {}) => {") :][:900]
+    assert 'options.method === "PUT"' in wrapper and "!options.noHistory" in wrapper
+    assert "settingsOpen()" not in wrapper, "a write made with Settings closed must be kept too"
+    data = frontend_text("settings-data.js")
+    assert "settingsRepaintDock(body)" in data, "an Undo of a dock switch must repaint it"
+    #: A write that opts out has its own Undo, is the Undo's own write, or is a setup step.
+    opted = {p.name for p in JS.glob("*.js") if "noHistory" in p.read_text(encoding="utf-8")}
+    #: Not ai-tools.js: its `ui_state` mirror is how a look change is noted (L-world-class-49).
+    assert opted == {"dashboard.js", "documents-prose-grammar.js", "first-run.js", "onboarding.js", "settings-data.js", "settings-panes.js", "status.js"}
+
+
+def test_the_feature_model_reset_reads_its_count_and_can_be_undone():
+    """`api()` answers a Response, so `body.cleared` was always 0 and every reset said "Nothing to reset" (L-ui-modernisation-320)."""
+    text = frontend_text("settings-controls.js")
+    body = text[text.index("async function resetAllFeatureModels()"):][:1800]
+    assert 'apiJson("/models/feature-models/reset"' in body
+    assert 'offerUndo("Reset the feature models"' in body

@@ -11,8 +11,8 @@ GUARDS = {
     "shell-reminders.js": 'typeof sizeDashWidgets === "function"',  # a resize before dashboard.js ran (a real log)
     "markdown.js": 'typeof calloutKindOf === "function"',  # cards render callouts before editor.js ran
     "navigation.js": 'typeof settingsScroller !== "function"',  # settings.js is the last script
-    "status.js": 'typeof GUIDE_NAME === "string"',
-    "settings-panes.js": 'typeof TAB_JUMP_KEYS !== "undefined"',
+    "status-bar.js": 'typeof GUIDE_NAME === "string"',
+    "app-features.js": 'typeof TAB_JUMP_KEYS !== "undefined"',  # paletteKeys moved here from settings-panes.js (boot cut, 2026-11-21); the guard went with it
 }
 
 

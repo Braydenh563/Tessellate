@@ -30,11 +30,13 @@ checked against the note it came from.
 
 from __future__ import annotations
 
+import calendar
 import re
 
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
+from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
 from tessellate.search.snippet import clip_words
 
 _NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
@@ -50,6 +52,7 @@ _WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 VOICE = {
     "failed": "Couldn't {what}.",
     "failed_why": "Couldn't {what}: {why}",
+    "done": "{what}.",
 }
 
 
@@ -78,6 +81,12 @@ _PHRASES = (
     (r"\bwas I\b", "were you"),
     (r"\bAm I\b", "Are you"),
     (r"\bWas I\b", "Were you"),
+    #: The writer's group is the reader's too (L-chat-331: "You said that we agreed" was half
+    #: shifted): "we", "our" and "us" are "you", "your" and "you", one shifter for both.
+    (r"\bwe're\b", "you're"), (r"\bWe're\b", "You're"),
+    (r"\bwe've\b", "you've"), (r"\bWe've\b", "You've"),
+    (r"\bwe'll\b", "you'll"), (r"\bWe'll\b", "You'll"),
+    (r"\bwe'd\b", "you'd"), (r"\bWe'd\b", "You'd"),
 )
 _PHRASE_RES = tuple((re.compile(p), r) for p, r in _PHRASES)
 #: A "was" that shares the writer's "I" across "and": "I walked and was 20
@@ -88,14 +97,21 @@ _AND_WAS = lazy_compile(
 )
 #: "Sam and I", "Sam and me": the person first, as people say it of others.
 _AND_I = lazy_compile(r"\b([A-Z][a-z]+(?: [A-Z][a-z]+)?) and (?:I|me)\b")
+_YOU_AND_WAS = lazy_compile(r"\b(you and [A-Z][a-z]+(?: [A-Z][a-z]+)?) was(n't)?\b")
 #: A sentence's opening word is not a person: "Then Sam and I" is Sam.
 _NOT_A_NAME = frozenset(
     "Then And But So When After Before Yesterday Today Tomorrow Later Also Now Once Last This Next Finally".split()
 )
-_WORDS = {"i": "you", "me": "you", "my": "your", "mine": "yours", "myself": "yourself"}
-_WORD_RE = lazy_compile(r"\b(I|me|my|mine|myself|Me|My|Mine|Myself|MY)\b")
-#: Where someone else's words start: a quotation mark, or "said:"-like.
-_THEIRS = lazy_compile(r"[\"“][^\"“”]*[\"”]|\b(?:said|says|wrote|writes|told me|asked|replied)\s*:.*$", re.S)
+_WORDS = {"i": "you", "me": "you", "my": "your", "mine": "yours", "myself": "yourself",
+          "we": "you", "us": "you", "our": "your", "ours": "yours", "ourselves": "yourselves"}
+_WORD_RE = lazy_compile(r"\b(I|me|my|mine|myself|Me|My|Mine|Myself|MY|[Ww]e|us|[Oo]ur|[Oo]urs|[Oo]urselves)\b")
+#: Where someone else's words start: a quotation mark, or "said:"-like. A
+#: single-quoted title is theirs too: "Read 'Why We Sleep'" was said back as
+#: "Why You Sleep" (owner, 2026-12-07); an apostrophe ("didn't") opens none.
+_THEIRS = lazy_compile(
+    r"[\"“][^\"“”]*[\"”]|‘[^’\n]*’|(?<![\w'])'(?:[^'\n]|'(?=\w))+?'(?![\w'])|\b(?:said|says|wrote|writes|told me|asked|replied)\s*:.*$",
+    re.S,
+)
 
 
 def _case_like(word: str, said: str) -> str:
@@ -112,7 +128,7 @@ def _case_like(word: str, said: str) -> str:
 #: "oh my", "my bad") or a numeral ("Part I", "World War I", "I/O"). Said as
 #: written; each has a pair in the tests.
 _KEEP = lazy_compile(
-    r"(?i:\b(?:let|excuse|trust|believe|pardon|beats)\s+me\b|\boh my\b|\bmy (?:god|goodness|gosh|bad)\b)"
+    r"(?i:\b(?:let|excuse|trust|believe|pardon|beats)\s+(?:me|us)\b|\bbetween you and me\b|\boh my\b|\bmy (?:god|goodness|gosh|bad)\b)"
     r"|\b(?:Part|Chapter|Book|War|Phase|Season|Volume|Act|Henry|Elizabeth|Charles|George|Louis|Type|Level|Grade|Class)\s+I\b"
     r"|\bI/O\b|\bI-\d",
 )
@@ -137,11 +153,23 @@ def _with_you(match: re.Match) -> str:
     return f"you and {match.group(1)}"
 
 
+#: "ran into a uni friend and we caught the next one": one companion, named
+#: before "we" in the same sentence, is "the two of you" (L-chat-39); "we" alone
+#: or with a group ("her kids") keeps its own word.
+_WE_TWO = lazy_compile(
+    r"\b((?:[Aa]n?|[Mm]y|[Yy]our|[Tt]he) (?:[\w-]+ )?(?:friend|mate|partner|colleague|classmate|flatmate|housemate|mum|dad|"
+    r"brother|sister|neighbour)\b(?:(?! and (?:his|her|their)\b)[^.!?;])*?)\bwe\b"
+)
+
+
 def _shift_words(text: str) -> str:
     text = _AND_I.sub(_with_you, text)
+    #: "Sam and I was late" is "you and Sam were late": the pair takes the plural.
+    text = _YOU_AND_WAS.sub(r"\1 were\2", text)
     text = _AND_WAS.sub(lambda m: f"I{m.group(1)} were{m.group(2) or ''}", text)
     for pattern, said in _PHRASE_RES:
         text = pattern.sub(said, text)
+    text = _WE_TWO.sub(lambda m: f"{m.group(1)}the two of you", text)
     return _WORD_RE.sub(lambda m: _case_like(m.group(1), _WORDS[m.group(1).lower()]), text)
 
 
@@ -169,6 +197,27 @@ def shift_person(text: str, quoted: bool = False) -> str:
         cursor = match.end()
     out.append(_shift_part(text[cursor:]))
     return "".join(out)
+
+
+#: "you called mum, she was fine": two sentences joined by a comma alone. Only a comma before a
+#: subject pronoun and its verb, so a list ("fed the dog, took the bins out") is left as written.
+_SPLICE = lazy_compile(
+    r"(?<=[a-z0-9)]), (?!and |but |so |or |then |which |who )(?=(?:he|she|it|they|you|we|I|there) "
+    r"(?:was|is|were|are|had|has|have|did|felt|said|got|went|will|would|could|can|seemed|looked|loved|liked)\b)"
+)
+
+
+#: "In Rome, it was hot", "After you called, she was fine": a clause that leads in, not a sentence.
+_LEADS_IN = lazy_compile(r"^\W*(?:after|when|if|because|since|while|before|as|although|though|once|in|on|at|by|for|with|from|during|until|then|so|but|and)\b", re.I)
+_HAS_VERB = lazy_compile(r"\b(?:is|was|are|were|has|had|have|got|went|did|[a-z]{3,}ed)\b")
+
+
+def mend_splice(text: str) -> str:
+    """A comma splice in a sentence said back joined with "and" (L-chat-331); one at most."""
+    head = text.split(",", 1)[0]
+    if text.count(",") != 1 or _LEADS_IN.match(head) or not _HAS_VERB.search(head):
+        return text
+    return _SPLICE.sub(", and ", text, count=1)
 
 
 def first_person(text: str) -> bool:
@@ -202,6 +251,20 @@ def past_plan(text: str, due: date | None, today: date) -> str:
     for pattern, said in _PLAN_PAST:
         text = pattern.sub(said, text)
     return text
+
+
+def pin_deictic(text: str, written: date | None, today: date) -> str:
+    """"yesterday", "today" and "this morning" in a note written before today
+    are said as the day they meant ("on 4 November"): said now they are stale
+    (L-chat-331). Unchanged for a note written today or with no day."""
+    if written is None or written >= today:
+        return text
+
+    def said(m: re.Match) -> str:
+        day = deictic_day(m.group("w"), written)
+        return f"on {day.day} {calendar.month_name[day.month]}" + ("" if day.year == today.year else f" {day.year}")
+
+    return NOTE_DEICTIC.sub(said, text)
 
 
 # --- days and counts ------------------------------------------------------------------
@@ -246,21 +309,51 @@ def relative_day(day: date, today: date) -> str:
     if 14 <= delta <= 34:
         return f"{count_word(weeks_gone(delta))} weeks ago"
     if day.year == today.year:
-        return f"on {day.day} {_MONTHS[day.month - 1]}"
-    return f"on {day.day} {_MONTHS[day.month - 1]} {day.year}"
+        return localised_days(f"on {day.day} {_MONTHS[day.month - 1]}")
+    return localised_days(f"on {day.day} {_MONTHS[day.month - 1]} {day.year}")
 
 
 _IRREGULAR_PLURALS = {"day": "days", "week": "weeks", "person": "people", "child": "children", "entry": "entries", "copy": "copies"}
 
 
+_INFLECT: list = []
+
+
+def _engine():  # noqa: ANN202
+    """`inflect`'s engine, built on first use: the import costs over a second, and most turns count no noun."""
+    if not _INFLECT:
+        import inflect
+
+        _INFLECT.append(inflect.engine())
+    return _INFLECT[0]
+
+
+def _plain_words(text: str) -> bool:
+    """Plain lower-case words, one or a phrase ("box", "case study"): what `inflect` is handed; a unit or a name is not."""
+    words = text.split()
+    return bool(words) and all(w.isalpha() and w.islower() for w in words)
+
+
+def plural_of(noun: str) -> str:
+    """A plain word or phrase pluralised by `inflect` ("box" to "boxes", "case study" to "case studies"); a unit or a
+    name ("km", "MP") takes the plain "s"."""
+    if noun in _IRREGULAR_PLURALS:
+        return _IRREGULAR_PLURALS[noun]
+    if _plain_words(noun) and len(noun) >= 3:
+        return _engine().plural_noun(noun) or noun + "s"
+    return noun[:-1] + "ies" if noun.endswith("y") and noun[-2:-1] not in "aeiou" else noun + "s"
+
+
+def with_article(noun: str) -> str:
+    """"an hour", "a user", "an hour long call": by the sound, which `inflect` knows and the first letter does not."""
+    return _engine().a(noun) if _plain_words(noun.split(" ", 1)[0]) else f"{'an' if noun[:1].lower() in 'aeiou' else 'a'} {noun}"
+
+
 def count_noun(n: int, noun: str, *, article: bool = False) -> str:
     """"one note", "two notes"; with `article`, "a day", "three days"."""
     if n == 1:
-        if article:
-            return f"{'an' if noun[:1].lower() in 'aeiou' else 'a'} {noun}"
-        return f"one {noun}"
-    plural = _IRREGULAR_PLURALS.get(noun) or (noun[:-1] + "ies" if noun.endswith("y") and noun[-2:-1] not in "aeiou" else noun + "s")
-    return f"{count_word(n)} {plural}"
+        return with_article(noun) if article else f"one {noun}"
+    return f"{count_word(n)} {plural_of(noun)}"
 
 
 def join_items(items: list[str]) -> str:
@@ -343,6 +436,30 @@ _STOP_AFTER_STOP = lazy_compile(r"([?!])\.(?!\.)")
 _COMMA_AFTER_STOP = lazy_compile(r"([?!]),(\s+)(\w)")
 
 
+_DAY_FIRST = re.compile(r"\b(\d{1,2}) (" + "|".join(_MONTHS) + "|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec" + r")(?: (\d{4}))?\b")
+
+
+def month_first_days(text: str) -> str:
+    """"3 April 2025" said the way a month-first locale reads it: "April 3, 2025"
+    (CHAT_PLAN decision 43). Only a day the app measured goes through here; a
+    note's own words are never reordered."""
+    return _DAY_FIRST.sub(lambda m: f"{m.group(2)} {m.group(1)}" + (f", {m.group(3)}" if m.group(3) else ""), text)
+
+
+def localised_days(text: str) -> str:
+    """`text` with its days said the way the person's date order reads them: month
+    first for en-US or Settings, Dates like 3/4 mean, Month first; day first otherwise."""
+    from tessellate.ai import recognise
+
+    return month_first_days(text) if recognise._reads_month_first(None) else text
+
+
+def parts_text(parts: list[tuple], month_first: bool) -> str:
+    """The join of an answer's tagged parts; a measured day (never a quote or a
+    title) is said month first where the person's date order reads that way."""
+    return "".join(month_first_days(part[1]) if month_first and part[0] == "measure" else part[1] for part in parts)
+
+
 def mend_stops(text: str) -> str:
     """`text` without the stop a frame adds after a quote that ends a
     question or an exclamation: "theme?." is "theme?", and "next?, from your
@@ -392,7 +509,8 @@ def variety(results: list[dict]) -> dict:
     return {
         "openers": len({opener(r["parts"]) for r in results}),
         "wordings": len({wording(r["parts"]) for r in results}),
-        "facts": len({protected(r["parts"]) for r in results}),
+        #: Which note said it is not a fact: an opener that names the note stands in for its title (E23).
+        "facts": len({tuple(p for p in protected(r["parts"]) if p[0] != "title") for r in results}),
     }
 
 
@@ -453,6 +571,19 @@ def bullets(items: list[str]) -> str:
     return "\n".join(f"- {_cell(item)}" for item in items)
 
 
+def say_day(day: date, today: date | None = None, *, weekday: bool = True, short: bool = False) -> str:
+    """The one way an answer says a day: "Wednesday 9 December" ("Wed 9 Dec" short), the year
+    only when it is not `today`'s, in the person's date order (L-chat-335)."""
+    said = f"{day:%a} {day.day} {day:%b}" if short else f"{day:%A} {day.day} {day:%B}"
+    said = said if weekday else said.split(" ", 1)[1]
+    return localised_days(said + (f" {day.year}" if today is not None and day.year != today.year else ""))
+
+
+def capped(lines: list[str], cap: int) -> list[str]:
+    """A list whole up to its cap, then one line for the rest: never cut without a word (L-chat-335)."""
+    return lines if len(lines) <= cap else [*lines[:cap], "", f"And {len(lines) - cap} more."]
+
+
 def card(title: str, fields: dict) -> str:
     """One object as a callout with a line per field (the renderer's card)."""
     lines = [f"> [!note] {_cell(title)}"]
@@ -492,8 +623,9 @@ def _when(raw: object, today: date) -> str:
         moment = datetime.fromisoformat(str(raw))
     except ValueError:
         return ""
-    clock = f"{moment.hour % 12 or 12}{f':{moment.minute:02d}' if moment.minute else ''}{'am' if moment.hour < 12 else 'pm'}"
-    return f"{relative_day(moment.date(), today).removeprefix('on ')} at {clock}"
+    from tessellate.ai import clock_words
+
+    return f"{relative_day(moment.date(), today).removeprefix('on ')} at {clock_words.clock_time(moment)}"
 
 
 _EMPTY = {"form": None, "text": "", "chart": None}
@@ -635,7 +767,7 @@ _TODO_TITLE = frozenset({"todo", "todos", "to-do", "to-dos", "tasks", "chores", 
 
 
 def todo_titled(title: str | None) -> bool:
-    """Whether a note's title names it a to-do list ("Todo", "Weekend todo", "Things to do"): its plain "- "
-    lines are tasks not yet done (bt-compcomp-1109 item 9)."""
+    """Whether a note's title names it a to-do list ("To-do", "Weekend to-do", "Things to do", and their one-word spellings): its plain "- "
+    lines are tasks not yet ticked (bt-compcomp-1109 item 9)."""
     words = [w for w in str(title or "")[:200].lower().split(" ") if w]
     return bool(words) and (words[-1] in _TODO_TITLE or words[-2:] == ["to", "do"])

@@ -9,7 +9,7 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 
 from __future__ import annotations
 
-from tessellate.ai import composer_ack, composer_open, composer_tables, composer_versus
+from tessellate.ai import composer_ack, composer_flavor, composer_long, composer_open, composer_tables, composer_versus
 
 
 #: The fixed connective phrases: the only words this module writes. Named so
@@ -40,6 +40,9 @@ PHRASES: dict[str, str] = {
     "cite_from": " From your ",
     "cite_note": " note.",
     "cite_from_note": " From your note ",
+    #: A note on another subject has no connector (L-chat-332), so its citation is where Ask again varies.
+    "cite_apart": " That is in your ",
+    "cite_apart_note": " That is in your note ",
     #: "2 + 2 is 4." (`_sum`): the sum as asked, then its value.
     "sum_is": " is ",
     "and": " and ",
@@ -61,6 +64,8 @@ PHRASES: dict[str, str] = {
     "closest_a": "The closest your notes come is this: ",
     "closest_b": "Nothing here says it outright. The nearest is: ",
     "going_by": "Going by your notes",
+    "not_that": "Not that I can see; the nearest thing is: ",
+    "only_plan": "Only as a plan: ",
     # A question that could mean two notes: answered by the likelier, then
     # asked which was meant.
     "clarify_a": "Did you mean ",
@@ -149,6 +154,9 @@ PHRASES: dict[str, str] = {
     "each_side": "Here is what each says.",
     "side_notes": " notes",
     "side_note": " note",
+    "comes_up_in": " comes up in ",
+    "compare_lead": "Side by side, ",
+    "side_in": " in ",
     "both": "Both together",
     "side_none": "Nothing found is about this one on its own.",
     # The close.
@@ -183,6 +191,10 @@ PHRASES: dict[str, str] = {
     ),
     # Recall by time (decision 31): "You wrote three notes last week, newest first:".
     "recall_a": "You wrote ",
+    #: A window that holds a note written earlier and edited in it (L-chat-310).
+    "recall_a_changed": "You wrote or changed ",
+    "next_that_week": "What did I make or change that week?",
+    "changed_on": ", changed ",
     "recall_note": " note ",
     "recall_notes": " notes ",
     "recall_b": ", newest first:",
@@ -270,6 +282,7 @@ PHRASES.update(composer_tables.OVERVIEW_PHRASES)
 
 
 PHRASES.update(composer_tables.EXTRA_PHRASES)
+PHRASES.update(composer_flavor.EXTRA)
 
 
 PHRASES.update(composer_ack.PHRASES)
@@ -286,3 +299,6 @@ def phrase_options(key: str, voice: str | None = None) -> tuple[str, ...]:
     for name in composer_tables.VOICES if voice is None else (voice,):
         names.update(composer_tables.VOICE_VARIANTS[name].get(key, ()))
     return tuple(sorted(PHRASES[n] for n in names))
+
+
+PHRASES.update(composer_long.PHRASES)

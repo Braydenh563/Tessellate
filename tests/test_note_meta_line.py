@@ -1,4 +1,6 @@
-"""A note's details line is one line (INBOX 455 (1)).
+"""Source text: the one-line details row is a CSS and JS layout rule, and pytest has no layout engine.
+
+A note's details line is one line (INBOX 455 (1)).
 
 The owner: "note metadata wraps now and needs a better redesign and
 structure. also I think the note date should be consistent in where it is on
@@ -16,6 +18,8 @@ from __future__ import annotations
 import re
 
 from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
+from tests._css_paths import FORMER_10, sheets
 
 CSS_DIR = JS_DIR.parent / "css"
 
@@ -29,7 +33,7 @@ def _css(name: str) -> str:
 
 
 def test_the_line_never_wraps():
-    css = _css("08-consistency.css")
+    css = "\n".join(_css(n) for n in ("01-forms-settings.css", "05-sidebars-themes.css", "07-whiteboard-misc.css"))
     rules = re.findall(r"\n\.entry-meta\.note-meta \{([^}]*)\}", css)
     assert any("flex-wrap: nowrap" in rule for rule in rules)
     # Measuring sees every fact at its own width; only then may some shrink.
@@ -58,21 +62,23 @@ def test_what_does_not_fit_folds_into_one_more_chip():
     assert "const lines = drawn.filter(" in fit
     # A count chip patched in later is fitted again (INBOX 1446: once for the
     # batch, after every chip is in, not once per card).
-    assert "fitNoteMetas(fitted)" in _read("notes-list.js")
+    assert "fitNoteMetas(fitted)" in frontend_text("notes-list.js")
 
 
 def test_the_time_is_the_lines_last_fact_everywhere():
     cards = (_read("note-cards.js") + _read("entry-card.js"))
     block = cards[cards.index('date.className = "entry-date";'):]
     assert "meta.appendChild(date);" in block[:2000]
-    # The imported file's chip goes before it, not after.
-    assert "meta.insertBefore(fileChip, date);" in cards
+    # The imported file's chip goes before it, not after (since L-general-13
+    # one provenance chip carries the file, the page, the document section
+    # and the recording).
+    assert "meta.insertBefore(provenance, date);" in cards
     # One auto margin on the phone's line (the time's), not two: two split the
     # room and moved the time on every card.
-    phone = _css("10-responsive.css")
+    phone = sheets(*FORMER_10)
     actions = phone[phone.index("#entry-list > li :is(.entry-actions, .entry-meta-end) {\n    position: static;"):][:120]
     assert "margin-left: 0;" in actions
-    assert "#entry-list > li .entry-meta > .entry-date {\n  margin-inline-start: auto;" in _css("08-consistency.css")
+    assert "#entry-list > li .entry-meta > .entry-date {\n  margin-inline-start: auto;" in "\n".join(_css(n) for n in ("01-forms-settings.css", "05-sidebars-themes.css", "07-whiteboard-misc.css"))
 
 
 def test_the_low_score_sits_with_the_category():

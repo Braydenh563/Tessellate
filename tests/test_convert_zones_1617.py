@@ -11,11 +11,13 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from tests._app_js import frontend_text, with_pieces
+
 from tessellate.ai import utilities
 
 ROOT = Path(__file__).resolve().parents[1]
-KIT = (ROOT / "frontend/js/reply-kit.js").read_text(encoding="utf-8")
-DASH = (ROOT / "frontend/js/dashboard.js").read_text(encoding="utf-8")
+KIT = frontend_text("reply-kit.js")
+DASH = with_pieces("dashboard.js")
 PANES = (ROOT / "frontend/js/settings-panes.js").read_text(encoding="utf-8")
 
 NOON = datetime(2026, 11, 4, 12, 0)

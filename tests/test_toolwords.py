@@ -12,7 +12,7 @@ import pytest
 from tessellate.ai import tools, toolwords
 from tessellate.ai import agent_policy
 
-CORE = set(tools.CORE_TOOLS) | {"web_search", "read_url"}
+CORE = set(tools.CORE_TOOLS) | {"web_search", "read_url", "browser_open"}
 
 
 def extras(question: str, recent: str = "") -> list[str]:
@@ -133,7 +133,7 @@ def test_a_broad_request_gets_everything():
 
 def test_a_follow_through_reads_the_previous_turn():
     """Reported: asking for category suggestions and then "implement those"
-    produced the suggestions again, the follow-up named no category, so no
+    produced the suggestions again, the follow-on named no category, so no
     category tool was offered and the model had nothing it could call.
 
     What matters is that the tool ends up reachable, not that the focus stayed

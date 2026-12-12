@@ -1,4 +1,6 @@
-"""Selecting text and asking about it: what must stay true.
+"""Source text: the behaviour is front-end script that pytest cannot run without a browser, so these pin the code's text.
+
+Selecting text and asking about it: what must stay true.
 
 REDESIGN.md §R7.1 item 1, quoted from the request behind it: *"able to
 highlight text and say something in the chat and the agent gets the context of
@@ -25,7 +27,7 @@ def _read(name: str) -> str:
 
 
 def test_the_selection_bar_offers_asking_about_the_selection():
-    editor = _read("editor.js")
+    editor = frontend_text("editor.js")
     assert "ask: true" in editor, (
         "the ask action lives in SELECTION_BAR_ACTIONS so it is offered "
         "wherever a selection already raises the bar"
@@ -39,7 +41,7 @@ def test_the_selection_bar_offers_asking_about_the_selection():
 def test_the_ask_action_never_formats_and_the_format_actions_never_ask():
     """One handler, two jobs, and the wrong branch would either mangle the
     note or send nothing."""
-    editor = _read("editor.js")
+    editor = frontend_text("editor.js")
     start = editor.index("button.addEventListener(\"mousedown\"")
     handler = editor[start : start + 1800]
     assert "if (action.ask)" in handler
@@ -102,7 +104,7 @@ def test_a_selection_is_already_in_the_documents_coordinates():
     made in the editor reports `surfaceId: "doc-content"`, `kind: "document"`
     and the line it is actually on.
     """
-    editor = _read("editor.js")
+    editor = frontend_text("editor.js")
     assert "docLiveBlockOffset" not in editor, (
         "the per-paragraph translation is gone with the per-paragraph boxes"
     )
@@ -159,3 +161,19 @@ def test_applying_a_marker_tells_the_box_it_changed():
         "the inline doc-content-only ending is what caused the bug; it must "
         "not come back"
     )
+
+
+def test_selection_bar_lookup_skips_the_surface_fallback():
+    """L-documents-26: `selectionBarHide` runs on every key of every editor.
+
+    `$` falls back to `surfaceFind` when the id is missing, and the bar is built
+    lazily on `document.body`, so before its first show every key walked each
+    surface not yet made (about 2 ms a key at 4x CPU in the document editor). The bar
+    never lives in a surface, so both lookups read the document directly.
+    """
+    src = frontend_text("editor.js")
+    start = src.index("function selectionBarElement()")
+    end = src.index("function selectionBarShow(")
+    block = src[start:end]
+    assert '$("selection-bar")' not in block
+    assert block.count('document.getElementById("selection-bar")') == 2
