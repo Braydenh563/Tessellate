@@ -105,8 +105,13 @@ _NOT_A_NAME = frozenset(
 _WORDS = {"i": "you", "me": "you", "my": "your", "mine": "yours", "myself": "yourself",
           "we": "you", "us": "you", "our": "your", "ours": "yours", "ourselves": "yourselves"}
 _WORD_RE = lazy_compile(r"\b(I|me|my|mine|myself|Me|My|Mine|Myself|MY|[Ww]e|us|[Oo]ur|[Oo]urs|[Oo]urselves)\b")
-#: Where someone else's words start: a quotation mark, or "said:"-like.
-_THEIRS = lazy_compile(r"[\"“][^\"“”]*[\"”]|\b(?:said|says|wrote|writes|told me|asked|replied)\s*:.*$", re.S)
+#: Where someone else's words start: a quotation mark, or "said:"-like. A
+#: single-quoted title is theirs too: "Read 'Why We Sleep'" was said back as
+#: "Why You Sleep" (owner, 2026-12-07); an apostrophe ("didn't") opens none.
+_THEIRS = lazy_compile(
+    r"[\"“][^\"“”]*[\"”]|‘[^’\n]*’|(?<![\w'])'(?:[^'\n]|'(?=\w))+?'(?![\w'])|\b(?:said|says|wrote|writes|told me|asked|replied)\s*:.*$",
+    re.S,
+)
 
 
 def _case_like(word: str, said: str) -> str:
