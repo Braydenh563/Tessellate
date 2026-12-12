@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 4 | 0 | 0 | 0 | 4 |
+| chat | 0 | 3 | 0 | 0 | 0 | 3 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,12 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 14 | 0 | 0 | 0 | 14 |
+| all | 0 | 13 | 0 | 0 | 0 | 13 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-381** `chat` open, S: Digest a/an and plurals by inflect, multi-word nouns too. From owner 2026-12-07 library utilisation. Evidence: composer_threads.py:130 and composer_digest.py:293 pick a/an by first letter (a hour long call, an user story); composer_digest_gist.py:102 hand plural (activitys, case studys); realise.py:326-338 sends only one-word nouns to inflect
 - [ ] **L-chat-382** `chat` open, S: Dense cosine loops use the numpy helper. From owner 2026-12-07 library utilisation. Evidence: composer_suggest.py:170 and question_meaning.py:51 cosine as Python loops over 384-dim vectors; embeddings_pairs.py:17 cosine_similarity is the numpy one
 - [ ] **L-chat-383** `chat` open, M: One rapidfuzz close-name helper for every match against the person's own names. From owner 2026-12-07 library utilisation. Evidence: rapidfuzz WRatio only in object_acts.py:228; difflib close-name picks over the person's own names in notebook_filters.py:102 (categories), greeting_names.py:37 and 52 (the saved name), tools/contracts.py:90 (near category), search/query.py:523 (filter values). WRatio reads word order and part names (notes meeting to Meeting notes), which SequenceMatcher misses
 - [ ] **L-chat-384** `chat` open, L: Composer draws kanban, xychart, quadrant and sequence diagrams. From owner 2026-12-07 library utilisation. Evidence: composer_mermaid.py:70-78 asks for 8 shapes (flowchart, timeline, mindmap, gantt, pie, er, class, state); Mermaid 12.2.0 bundled also draws kanban, xychart, quadrantChart, sequenceDiagram, sankey, journey. Kanban from a note's checklist (done, to do), xychart from numbers in a money or habit note, quadrant for a priority matrix, sequence from a dialogue note

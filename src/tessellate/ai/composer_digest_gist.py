@@ -99,16 +99,11 @@ def _part_name(text: str) -> str:
     return re.sub(r"^The\b", "the", name)
 
 
-def _plural(word: str) -> str:
-    word = word.lower()
-    return word + ("es" if re.search(r"(s|x|ch|sh)$", word) else "s")
-
-
 def _parts_said(names: list[str], kind: str) -> str:
     count = realise.count_word(len(names))
     said = realise.join_items(names) if len(names) <= 6 else f"{names[0]} to {names[-1]}"
     if kind:
-        return PHRASES["in_parts"].format(count=count, kind=_plural(kind), names=said)
+        return PHRASES["in_parts"].format(count=count, kind=realise.plural_of(kind.lower()), names=said)
     return PHRASES["has_parts"].format(count=count, names=said)
 
 

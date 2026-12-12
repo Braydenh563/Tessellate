@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Chat digests: plurals and a/an come from `inflect` (bundled) for whole phrases, so "two case studies", "two activities", "an hour long call" and "a user story"; three hand rules in the digest, gist and threads composers now share `realise.plural_of` and `realise.with_article` (L-chat-381).
 - Suggestions inbox: near people and place names are scored by `rapidfuzz` with a cutoff instead of three `SequenceMatcher` ratios per pair; 5,000 entities 0.19 to 0.15 s CPU, the same 20 merges (L-general-178).
 - Categories, Tidy: near names are scored by `rapidfuzz` (bundled) instead of a standard-library `SequenceMatcher` per pair, and each name is normalised once: 400 categories 0.73 to 0.02 s for the ratio, no pair of 19,900 moved across the 84% line (L-general-177).
 - Boards: the panel metrics (`--wb-h-*`, `--wb-w-*` and the tools row's wrap) and the toast lift are jobs in the one resize phase. As three observers of their own, each one's property on the board's section was restyled by the next one's read of the tools row. Eight resizes on a board at 4x, three runs of three: ResizeObserver time 529 to 769 ms before, 35 to 78 ms after; the style pass forced inside it 485 to 705 ms before, 0 after; all style 1539 to 2032 ms before, 1349 to 1744 ms after.
