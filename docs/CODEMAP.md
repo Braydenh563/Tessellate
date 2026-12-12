@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9652, frontend ids 2932, CSS sections 557, backend routes 800, backend modules 13911, test files 4060, tests 28656, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9652, frontend ids 2932, CSS sections 557, backend routes 800, backend modules 13911, test files 4061, tests 28657, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9652)
 
@@ -7978,12 +7978,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `notesRailClamp` | frontend/js/notes-rail-spy.js:178 |
-| `notesRailKeyWidth` | frontend/js/notes-rail-spy.js:184 |
-| `notesRailMark` | frontend/js/notes-rail-spy.js:93 |
+| `notesRailClamp` | frontend/js/notes-rail-spy.js:179 |
+| `notesRailKeyWidth` | frontend/js/notes-rail-spy.js:185 |
+| `notesRailMark` | frontend/js/notes-rail-spy.js:94 |
 | `notesSpyActive` | frontend/js/notes-rail-spy.js:34 |
 | `notesSpyPick` | frontend/js/notes-rail-spy.js:46 |
-| `notesSpySchedule` | frontend/js/notes-rail-spy.js:84 |
+| `notesSpySchedule` | frontend/js/notes-rail-spy.js:85 |
 
 ### frontend/js/notes-sidebar.js (9)
 
@@ -35592,7 +35592,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28656)
+## Tests (28657)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38194,6 +38194,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_rail_resize.py | 4 |
 | tests/test_notes_rows_719.py | 10 |
 | tests/test_notes_scroll_cost_334.py | 5 |
+| tests/test_notes_scroll_l508.py | 1 |
 | tests/test_notes_section_crossfade_l414.py | 2 |
 | tests/test_notes_section_fade.py | 2 |
 | tests/test_notes_select_tick.py | 4 |
