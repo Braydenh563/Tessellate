@@ -43,10 +43,15 @@
     return [nmb.x + NMB_W / 2, nmb.y + NMB_HEAD / 2 + (nmb.pose === "hang" ? NMB_DROP : 0), Math.max(0.7, nmb.scale || 1)];
   }
   //: A wave when the pointer rests near (INBOX 1711 b, the desk's WAVE_*); on `nmb` to keep the name count down.
+  //: **Begun on a page a frame has drawn** (L-general-439, the owner's lag log: `bundle.js setTimeout 234ms (forced
+  //: layout 218)` on Notes as the wave began): the act's hand-over reads every part, and the bare timer landed
+  //: between the page's writes and its frame. `afterCalm` starts it inside a frame's own update, never on a dirty page.
   nmb.waveRest = (x, y) => {
     const NMB_WAVE_IDLE = 8000, NMB_WAVE_NEAR = 420, NMB_WAVE_GAP = 150000;
     clearTimeout(nmb.waveRestTimer);
-    nmb.waveRestTimer = setTimeout(() => {
+    const own = (nmb.waveRestSerial = (nmb.waveRestSerial || 0) + 1);
+    nmb.waveRestTimer = setTimeout(() => nmb.afterCalm(() => {
+      if (own !== nmb.waveRestSerial) return;
       const buddy = document.getElementById("nm-buddy");
       const now = Date.now();
       if (!buddy || nmb.act || nmb.pose !== "stand" || nameMarkBuddyStill() || document.hidden || nameMarkBuddyActOff("wavepointer")) return;
@@ -55,7 +60,7 @@
       if (Math.hypot(x - cx, y - cy) > NMB_WAVE_NEAR * Math.max(0.7, size)) return;
       nmb.waveAt = now;
       nameMarkBuddyAct("wavepointer", 2400);
-    }, NMB_WAVE_IDLE);
+    }), NMB_WAVE_IDLE);
   };
   //: The visible card it sits on the top edge of, or null: a nap curls on a real edge, never on nothing.
   nmb.cardEdge = () => {

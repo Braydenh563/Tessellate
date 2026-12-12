@@ -76,7 +76,6 @@ SETTINGS: dict[str, dict] = {
     "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run (autonomous optimisation)", "default": False},
 }
 _OFF_WORDS = frozenset({"off", "of", "disable", "stop", "hide"})
-_SIZES = ("small", "normal", "large")
 _SIZE_WORD = {
     "bigger": "+1", "larger": "+1", "big": "+1", "up": "+1", "smaller": "-1", "down": "-1", "small": "small", "normal": "normal", "large": "large",
     "largest": "large", "biggest": "large", "huge": "large", "extra large": "large", "smallest": "small", "tiny": "small", "extra small": "small",

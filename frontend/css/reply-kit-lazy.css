@@ -650,7 +650,7 @@ button.reply-by {
 }
 
 /* **A Matching records card** (INBOX 1735, the owner: "messy and
-   unprofessional"): a title, two lines of the note, one quiet facts line
+   unprofessional"): a title, three lines of the note, one quiet facts line
    (`category · date · score`, each present only when it has something to
    say, the dot drawn by the next fact so no slot is ever empty), the reason
    (INBOX 1310) as one plain secondary line and the links behind one "N links"
@@ -662,7 +662,25 @@ button.reply-by {
 :is(#raw-results, .records-cards) > li.record-card[data-id],
 :is(#raw-results, .records-cards) > li.record-card.is-numbered[data-id] {
   padding-inline: var(--space-5);
-  --note-preview-lines: 2;
+  --note-preview-lines: 3;
+}
+
+/* **Three lines cut at a line, faded, never an ellipsis** (L-chat-466, the
+   owner: one line of preview, then "connections...."). The note list's
+   `line-clamp` draws its own ellipsis after the last line, so a line ending
+   on a full stop read as a doubled stop. Here the box is the lines' height
+   and the end of the last line fades; "Show more" says the rest is there.
+   `noteClampFit` still measures it (scrollHeight against clientHeight). */
+:is(#raw-results, .records-cards) > li.record-card > .entry-content.entry-clamped {
+  -webkit-line-clamp: none;
+  line-clamp: none;
+  max-height: calc(var(--note-preview-lines) * 1lh);
+  -webkit-mask:
+    linear-gradient(currentColor, currentColor) top / 100% calc(100% - 1lh) no-repeat,
+    linear-gradient(to right, currentColor calc(100% - 6em), transparent) bottom / 100% 1lh no-repeat;
+  mask:
+    linear-gradient(currentColor, currentColor) top / 100% calc(100% - 1lh) no-repeat,
+    linear-gradient(to right, currentColor calc(100% - 6em), transparent) bottom / 100% 1lh no-repeat;
 }
 
 :is(#raw-results, .records-cards) > li.record-card > .record-index {
@@ -934,4 +952,17 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+}
+
+/* On the page the panes are as tall as they are (L-general-436): the dialog's scrolling middle hid the entry above the pad. */
+.calc-inline .calc-panes {
+  flex: none;
+  overflow: visible;
+}
+
+/* The Calculator and Convert widgets are as tall as entry, result and pad (L-general-436): a 320px body hid the entry. Here,
+   with the module both widgets load, not in boot CSS (tests/test_boot_budget.py). */
+.dash-widget:is([data-widget="calculator"], [data-widget="convert"]) .dash-body {
+  max-height: none;
+  overflow: visible;
 }

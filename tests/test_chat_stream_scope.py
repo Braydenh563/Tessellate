@@ -38,7 +38,7 @@ def test_every_bare_turn_name_is_destructured():
     assert "viewing" in names
     for group, taken, body in _groups():
         code = re.sub(r"//.*", "", body)
-        code = re.sub(r"`(?:\\.|[^`])*`|\"(?:\\.|[^\"])*\"|'(?:\\.|[^'])*'", "''", code)
+        code = re.sub(r"`[^`\\]*(?:\\.[^`\\]*)*`|\"[^\"\\]*(?:\\.[^\"\\]*)*\"|'[^'\\]*(?:\\.[^'\\]*)*'", "''", code)
         bare = {n for n in names if re.search(rf"(?<![\w.$]){n}\b(?!\s*:)", code)}
         missing = sorted(bare - taken - {"t"})
         assert not missing, f"{group} uses {missing} without taking them from t"

@@ -270,8 +270,7 @@
     }
     for (const id of gone) {
       docHistories.delete(Number(id));
-      if (typeof undoStoreClear === "function") undoStoreClear.purged("document", id);
-      else forgetDocEditLocally(id);
+      undoStoreClear.purged("document", id); //: undo-store.js runs first in this bundle.
     }
     loadDocuments();
   }

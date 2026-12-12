@@ -755,10 +755,10 @@ async function refreshLibrarySemantic() {
 // tag card is two, so a row-aligned grid would leave a hole under every tag),
 // and the arrow keys can move by one card or by n.
 //
-// n comes from the grid's own width against the 17rem card the masonry used,
+// n comes from the grid's own width against the 17rem card the masonry used
+// (`CARD_MIN_REM`, notes-list-view.js: Notes' Cards gallery counts by it too, L-ui-modernisation-414),
 // so the count of columns at every width is what it was. One column in Rows,
 // and below 600, where the phone band has always drawn a single column.
-const LIBRARY_CARD_MIN_REM = 17;
 let libraryColumnsShown = 1, libraryColumnsObserver = null;
 
 function libraryColumnCount(grid) {
@@ -774,7 +774,7 @@ function libraryColumnCount(grid) {
   if (!width) return 1;
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const gap = parseFloat(getComputedStyle(grid).columnGap) || rem * 1.5;
-  return Math.max(1, Math.floor((width + gap) / (LIBRARY_CARD_MIN_REM * rem + gap)));
+  return Math.max(1, Math.floor((width + gap) / (CARD_MIN_REM * rem + gap)));
 }
 
 // Re-deals the cards when the width changes the column count (a resize, the

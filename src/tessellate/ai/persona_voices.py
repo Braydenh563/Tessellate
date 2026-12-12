@@ -108,7 +108,14 @@ def tone(text: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(name for *_rank, name in sorted(scores, reverse=True)))[:2]
 
 
+#: What a persona is for, not how it sounds: "a helpful assistant" states no
+#: tone, yet VADER reads it glad, and 50 made-up personas shared 5 voices
+#: (L-world-class-933).
+_DUTY = re.compile(r"\b(?:help(?:s|ed|ing|ful|fully|er)?|assist(?:s|ed|ing|ant|ance)?|useful|please|thanks?(?:\s+you)?)\b", re.I)
+
+
 def lean_tone(text: str) -> tuple[str, ...]:
-    """The last resort when no cue and no tone word is found: a clearly glad
-    prompt leans warm, a clearly harsh or sad one stern (VADER, L-chat-394)."""
-    return {"pos": ("warm",), "neg": ("stern",)}.get(sentiment.band(text), ())
+    """The last resort when no cue and no tone word is found: a prompt that
+    states a glad tone leans warm, a harsh or sad one stern (VADER,
+    L-chat-394); its job words are read as no tone at all."""
+    return {"pos": ("warm",), "neg": ("stern",)}.get(sentiment.band(_DUTY.sub(" ", text)), ())

@@ -117,6 +117,8 @@
   //: State that moved here from documents.js (L-documents-118).
   let docs = [];
   let currentDoc = null;   // {id, title, content, ...}
+  //: Whether a document is open (the Library tab press asks, to bring it back; L-documents-184).
+  const docIsOpen = () => Boolean(currentDoc);
   let docDirty = false;
   //: Which `openDocument` call is the newest (see there).
   let docOpenSeq = 0;
@@ -894,12 +896,10 @@
     scheduleUndoBar();
     docDirty = false;
     $("doc-saved").textContent = "Saved";
-    // Before the renders below: it decides which of them are even reachable
-    // (a code document has no Live or Split) and puts the editor into the
-    // right mode first, so nothing paints twice.
+    // Before the renders: it decides which are reachable (a code document has
+    // no Live or Split) and sets the mode first, so nothing paints twice.
     syncDocFileType({ prose: false });
-    //: This document's last output comes back with its panel (L-documents-224).
-    if (typeof DOC_PANEL !== "undefined") DOC_PANEL.reopen();
+    if (typeof DOC_PANEL !== "undefined") DOC_PANEL.reopen(); //: Its last output returns (L-documents-224).
     renderDocPreview();
     renderDocStats();
     renderDocProperties();
@@ -1146,7 +1146,7 @@
   }
 
   //: The file's surface: what other files call (L-documents-117).
-  Object.assign(window, { docPreviewShowing, noteSurfaceMeta, noteSurfaceViews, noteSurfaceFor, docActiveBox, docBoxEl, docSetPlaceholder, docPlaceholderFor, textareaSurface, cmSurface, docSurfaceChanged, docSurface, docStr, docText, docSurfaceById, docEventFromCm, docListen, asSurface, setDocView, loadDocuments, renderDocList, showNoDocument, openDocument, docRememberPositionNow, docRememberPosition, keepDocEditLocally, forgetDocEditLocally });
+  Object.assign(window, { docIsOpen, docPreviewShowing, noteSurfaceMeta, noteSurfaceViews, noteSurfaceFor, docActiveBox, docBoxEl, docSetPlaceholder, docPlaceholderFor, textareaSurface, cmSurface, docSurfaceChanged, docSurface, docStr, docText, docSurfaceById, docEventFromCm, docListen, asSurface, setDocView, loadDocuments, renderDocList, showNoDocument, openDocument, docRememberPositionNow, docRememberPosition, keepDocEditLocally, forgetDocEditLocally });
 
   //: These lets keep their bare names for the other files as window accessors, so one store answers every reader and writer (L-documents-118).
   for (const [name, get, set] of [

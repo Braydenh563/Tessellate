@@ -43,7 +43,7 @@ from tessellate.core import (
     sync_state,
     vault,
 )
-from tessellate.core import lantrust_names
+from tessellate.core import lantrust_names, mcp_clients
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.core.database import User
@@ -540,11 +540,12 @@ def _refuse_if_throttled(client: str = "unknown") -> None:
         )
 
 
-def _unlock_failed(client: str = "unknown") -> None:
+def _unlock_failed(client: str = "unknown", counted: bool = True) -> None:
     client = _bucket(client)
     with _throttle_lock:
         _answered(client)
-        _record_failure(client)
+        if counted:  # an empty field answers the attempt without a strike (L-general-457)
+            _record_failure(client)
 
 
 def _record_failure(client: str) -> None:
@@ -1051,11 +1052,11 @@ def unlock(
     session: Session = Depends(get_session),
     config: ConfigManager = Depends(get_config),
 ) -> dict:
-    client = _client_key(request)
-    _refuse_if_throttled(client)
     user = _get_user(session)
     if user is None:
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
+    client = _client_key(request)
+    _refuse_if_throttled(client)
     pin_dek = None
     if not _password_matches(body.password, user.password_hash):
         pin_dek = _unlock_with_pin(request, session, user, body.password, config)
@@ -1212,11 +1213,11 @@ def unlock_vault(
     session without a password is not a second, unthrottled place to guess
     it. The session's token is kept; only the key is loaded.
     """
-    client = _client_key(request)
-    _refuse_if_throttled(client)
     user = _get_user(session)
     if user is None:
         raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
+    client = _client_key(request)
+    _refuse_if_throttled(client)
     if not _password_matches(body.password, user.password_hash):
         _unlock_failed(client)
         raise HTTPException(status_code=401, detail="That password is wrong.")
@@ -1275,8 +1276,7 @@ def set_password_on_open(
         if not body.current_password or not _password_matches(
             body.current_password, user.password_hash
         ):
-            if body.current_password:
-                _unlock_failed(client)
+            _unlock_failed(client, counted=bool(body.current_password))
             raise HTTPException(status_code=401, detail="That isn't your current password.")
         _unlock_succeeded(client)
     config.set_preference(PASSWORD_ON_OPEN_KEY, body.enabled)
@@ -1454,6 +1454,7 @@ def change_password(
     _media_tickets.clear()
     vault.revoke_all()
     sync_state.revoke_passes(get_config().data_dir)  # a paired computer pairs again with the new password
+    mcp_clients.revoke_all()  # an app connected with the old password connects again (L-general-450)
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -1576,8 +1577,8 @@ def forget_pin(
 
 @router.post("/lock-all", dependencies=[Depends(require_unlock)])
 def lock_all(request: Request, response: Response) -> dict:
-    """End every session, including this one. The panic button."""
-    ended = len(_active_tokens)
+    """End every session, including this one, and every tool token and OAuth grant (L-general-450)."""
+    ended, _ = len(_active_tokens), mcp_clients.revoke_all()
     # SEC-A5: as `/auth/lock`, a notification left on screen must not act.
     reminder_token.rotate(get_config().data_dir)
     _active_tokens.clear()

@@ -31,6 +31,7 @@ from tessellate.entry import importer, manager
 from tessellate.entry import frontmatter_keys, manager_text, manager_wiki
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import relation_types, relations
+from tessellate.api.routes_settings_audit import _csv_safe
 from tessellate.repo.content import walk as content_walk
 from tessellate.entry.cleantext import import_path
 from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
@@ -845,7 +846,6 @@ def _create_document_notes(session: Session, sections: list[str], source_name: s
     return ids
 
 
-
 # web search (routes_websearch.py) and backups (routes_backups.py) moved out
 
 @router.get("/export/csv")
@@ -860,9 +860,9 @@ def export_csv(session: Session = Depends(get_session)) -> Response:
     category_names = manager.bulk_category_names(session, entries)
     also_in, in_groups = memberships.also_in_bulk(session, entries), memberships.groups_bulk(session, [e.id for e in entries])
     
-    for e in entries:
+    for e in entries:  # every cell through the formula guard (L-ui-modernisation-416)
         writer.writerow(
-            [
+            [_csv_safe(cell) for cell in [
                 e.id,
                 manager_text.readable_content(e),
                 category_names.get(e.category_id, manager.UNCATEGORISED),
@@ -872,7 +872,7 @@ def export_csv(session: Session = Depends(get_session)) -> Response:
                 e.is_deleted,
                 "|".join(also_in.get(e.id, [])),
                 "|".join(in_groups.get(e.id, [])),
-            ]
+            ]]
         )
     manager.log_action(session, "exported", "data", detail="csv")
     session.commit()

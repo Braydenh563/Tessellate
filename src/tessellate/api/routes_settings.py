@@ -304,6 +304,10 @@ class PreferencesBody(BaseModel):
     #: Settings to put back to "never set" (their default), which a value cannot
     #: say: Settings, Recent changes uses it to undo a first change (INBOX 898).
     unset: list[Annotated[str, Field(min_length=1, max_length=80)]] | None = Field(default=None, max_length=64)
+    #: The ask-once question this write answers (the notice's buttons, or its switch in
+    #: Settings). Only this sets `<question>_choice_made`: a switch arriving in a general
+    #: write (a settings file, a restore) is not an answer (L-world-class-943).
+    answered: Literal["update", "semantic"] | None = None
     recycle_bin_days: int | None = Field(default=None, ge=1, le=365)
     # 0 means "keep everything", which is the default, see
     # `autonomous.purge_old_conversations` for why this is opt-in rather than
@@ -342,6 +346,8 @@ class PreferencesBody(BaseModel):
     #: "on my birthday" (reading.py `_known`): a real YYYY-MM-DD, or "" to clear.
     birthday: str | None = Field(default=None, max_length=10, pattern=r"^(\d{4}-\d{2}-\d{2})?$")
     season_locale: str | None = Field(default=None, max_length=35)
+    #: Settings, General, State or region (L-timeline-20): "AU-QLD", or "" for most states.
+    holiday_region: str | None = Field(default=None, max_length=43, pattern=r"^([A-Z]{2}-[^<>\x00-\x1f]{1,40})?$")
     #: Minutes of no use after which the search-by-meaning model is dropped from
     #: memory (decision 62; it loads again on the next search or save). 0 keeps it.
     embedder_idle_unload_minutes: int | None = Field(default=None, ge=0, le=1440)
@@ -807,6 +813,7 @@ def _prefs_notebook(config) -> dict:
         "season_hemisphere": config.get_preference("season_hemisphere", "auto"),
         "birthday": config.get_preference("birthday", ""),
         "season_locale": config.get_preference("season_locale", ""),
+        "holiday_region": config.get_preference("holiday_region", ""),
         "embedder_idle_unload_minutes": config.get_preference("embedder_idle_unload_minutes", 60),
         "insight_level": config.get_preference("insight_level", "one"),
         "writing_dictionary": config.get_preference("writing_dictionary", []),
@@ -1010,6 +1017,11 @@ _THIS_COMPUTER_PREFERENCES: dict[str, object] = {
     "local_only_ai": True,
     "session_idle_ttl_minutes": "shorter",
     "private_space_idle_minutes": "shorter",
+    #: Both act on this computer (backup_bundle.KEPT_ON_RESTORE keeps them
+    #: through a restore for the same reason): another device may turn them
+    #: off, never on (L-general-449).
+    "autonomous_tasks_enabled": False,
+    "tools_enabled": False,
 }
 
 
@@ -1055,6 +1067,13 @@ def update_preferences(
     current = get_preferences()
     if any(_refused_elsewhere(request, k, v, current) for k, v in body.model_dump(exclude_none=True).items()):
         raise HTTPException(status_code=403, detail=REFUSAL)
+    #: An unset is a write of the default: it gets the same refusal, or a
+    #: phone could loosen a this-computer setting by clearing it (L-general-449).
+    unsetting = [k for k in (body.unset or []) if k in _THIS_COMPUTER_PREFERENCES]
+    if unsetting:
+        defaults = _preferences_from(_FreshConfig())
+        if any(_refused_elsewhere(request, k, defaults.get(k), current) for k in unsetting):
+            raise HTTPException(status_code=403, detail=REFUSAL)
     changed_keys = set()
     values = body.model_dump(exclude_none=True)
     for key in values.pop("unset", None) or []:
@@ -1066,6 +1085,9 @@ def update_preferences(
 
             currency_rates.configure_rates(None)
         changed_keys.add(key)
+    answered = values.pop("answered", None)
+    if answered:
+        config.set_preference(f"{answered}_choice_made", True)
     for key, value in values.items():
         _apply_preference(config, session, key, value)
         changed_keys.add(key)

@@ -422,3 +422,18 @@ def test_the_jobs_stream_route_ends_when_its_header_session_is_signed_out(client
     #: Event, not a clock: a stream that kept running would list the tasks again
     #: on its second look, so one listing means it ended at the first check.
     assert len(listed) == 1
+
+
+@pytest.mark.parametrize("act", ["lock-all", "change-password"])
+def test_lock_all_and_a_password_change_end_every_tool_token(client, act):
+    """L-general-450: an MCP token kept reading and writing after the panic
+    button and after a password change."""
+    from tessellate.core import mcp_clients
+
+    headers = _setup(client)
+    made = client.post("/mcp-clients", json={"name": "Claude", "writes": True}, headers=headers).json()
+    assert mcp_clients.match(made["token"]) is not None
+    body = {"current_password": "first-pass", "new_password": "second-pass"} if act == "change-password" else None
+    reply = client.post(f"/auth/{act}", json=body, headers=headers)
+    assert reply.status_code == 200
+    assert mcp_clients.match(made["token"]) is None

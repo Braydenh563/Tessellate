@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from pathlib import Path
 
 from sqlalchemy import delete as sa_delete
 from sqlalchemy import func
@@ -185,26 +186,56 @@ def has_rows(session: Session, space_id: str) -> bool:
     return False
 
 
-def purge_sources(session: Session, space_id: str) -> tuple[list, list, dict[str, list]]:
-    """The space's attachments and uploads, and the ids of every kind a purge
-    takes. Read with the space's bin included by the caller."""
-    from tessellate.core.database import Bookmark, Document, MediaUpload, Reminder, Attachment
+def file_kinds(config) -> dict:  # noqa: ANN001  # ConfigManager
+    """Every space-scoped kind that keeps a file on disk, and where its file
+    is. One registry, so a purge cannot miss a kind: a recording's audio
+    once survived a total purge because only attachments and uploads were
+    listed (L-world-class-938); `tests/test_space_purge_files_938.py` fails
+    on a scoped model with a file column that is not here."""
+    from tessellate.core.database import Attachment, MediaUpload, Recording
 
-    attachments = space_rows(session, Attachment, space_id).all()
-    uploads = space_rows(session, MediaUpload, space_id).all()
+    data_dir = Path(config.data_dir)
+    return {
+        Attachment: lambda row: Path(config.uploads_dir) / row.stored_name,
+        MediaUpload: lambda row: data_dir / "media" / row.filename,
+        Recording: lambda row: data_dir / "recordings" / Path(row.filename).name,
+    }
+
+
+def purge_sources(session: Session, space_id: str, config) -> tuple[list[Path], dict[str, list]]:  # noqa: ANN001
+    """The files on disk a purge of the space unlinks, and the ids of every
+    kind it takes. Read with the space's bin included by the caller."""
+    from tessellate.core import board_thumbs
+    from tessellate.core.database import Bookmark, Document, MediaUpload, Reminder, Attachment
 
     def ids_of(model):  # noqa: ANN001
         return [row.id for row in space_rows(session, model, space_id).all()]
 
-    return attachments, uploads, {
-        "attachment": [a.id for a in attachments],
-        "upload": [u.id for u in uploads],
+    files: list[Path] = []
+    for model, path_of in file_kinds(config).items():
+        files += [path_of(row) for row in space_rows(session, model, space_id).all() if _stored(row)]
+    entries = ids_of(Entry)
+    # A board's thumbnail is named by its note's id (`core/board_thumbs.py`).
+    wanted = {str(i) for i in entries}
+    try:
+        files += [p for p in board_thumbs.thumb_dir(Path(config.data_dir)).iterdir() if p.name.split("-", 1)[0] in wanted]
+    except OSError:
+        pass  # no thumbnail folder yet
+    return files, {
+        "attachment": ids_of(Attachment),
+        "upload": ids_of(MediaUpload),
         "document": ids_of(Document),
-        "entry": ids_of(Entry),
+        "entry": entries,
         "bookmark": ids_of(Bookmark),
         "reminder": ids_of(Reminder),
         "category": ids_of(Category),
     }
+
+
+def _stored(row) -> bool:  # noqa: ANN001
+    """Whether the row names a file at all (a recording made but never
+    written has an empty name, which would point at the folder itself)."""
+    return bool(getattr(row, "stored_name", None) or getattr(row, "filename", None))
 
 
 def move_contents(session: Session, source: str, target: str) -> dict:

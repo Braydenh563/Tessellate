@@ -37,6 +37,7 @@
     { key: "writing_style", id: "pref-writing-style" },
     { key: "week_start", id: "pref-week-start" },
     { key: "season_hemisphere", id: "pref-season-hemisphere" },
+    { key: "holiday_region", id: "pref-holiday-region" },
     { key: "before_includes_day", id: "pref-before-includes-day" },
     { key: "date_order", id: "pref-date-order" },
     { key: "time_format", id: "pref-time-format" },

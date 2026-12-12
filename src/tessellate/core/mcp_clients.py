@@ -124,6 +124,20 @@ def revoke(client_id: str) -> bool:
     return True
 
 
+def revoke_all() -> int:
+    """Lock everywhere and a password change end every lasting credential,
+    tool tokens and OAuth grants included (L-general-450); each row still
+    waits `RESTORE_WINDOW` for an Undo in Settings. Returns how many."""
+    with _lock:
+        rows = _all_rows()
+        live = [row for row in rows if not row.get("revoked_at")]
+        for row in live:
+            row["revoked_at"] = _now()
+        if live:
+            _save(rows)
+    return len(live)
+
+
 def restore(client_id: str) -> bool:
     """Undo a revoke inside the window: the same token works again."""
     with _lock:

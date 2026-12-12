@@ -441,7 +441,8 @@ def talk_events(session: Session, typed: str, history: list[dict], seed: str, qu
         return [{"type": "answer", "delta": itself}] if itself else None
     out: list[dict] = [{"type": "answer", "delta": said}]
     subject = composer_chat.feeling_subject(typed)
-    if subject and mentioning(session, subject.split()[-1]):
+    #: A note must name the subject itself: the search also reads related words, and "visa" is not the Passport note.
+    if subject and note_bearing(session, subject.split()[-1]) and mentioning(session, subject.split()[-1]):
         out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [f"What do my notes say about {subject}?"]}})
     return out
 

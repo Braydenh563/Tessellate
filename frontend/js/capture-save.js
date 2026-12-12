@@ -292,9 +292,16 @@ async function saveEntry() {
     return;
   }
   if (captureNeedsWords.overLimit(content)) return;
+  //: One save at a time, Save and Save as draft together (L-ui-modernisation-436):
+  //: a double-click reached the POST twice because the button was only disabled after awaits.
+  if (saveEntry.busy) return;
+  saveEntry.busy = true;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
   const category = await resolveCategoryChoice($("entry-category"));
-  if (category === undefined) return;
+  if (category === undefined) {
+    saveEntry.busy = false;
+    return;
+  }
 
   // Filing in the background is the default, and the reason is the whole
   // point of the preference: filing asks a local model, so on a small
@@ -380,6 +387,7 @@ async function saveEntry() {
     status.classList.add("error");
   } finally {
     button.disabled = false;
+    saveEntry.busy = false;
   }
 }
 
@@ -411,6 +419,8 @@ async function saveEntryAsDraft() {
   if (captureNeedsWords.overLimit(content)) return;
   const tags = $("entry-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
 
+  if (saveEntry.busy) return;
+  saveEntry.busy = true;
   const payload = { content, tags, document_ids: [...captureDocuments], is_draft: true, inline_tags: true, defer_filing: true, ...createNoteSafely.lock?.ask() };
   button.disabled = true;
   status.classList.remove("error");
@@ -438,5 +448,6 @@ async function saveEntryAsDraft() {
     status.classList.add("error");
   } finally {
     button.disabled = false;
+    saveEntry.busy = false;
   }
 }

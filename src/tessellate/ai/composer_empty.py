@@ -199,11 +199,6 @@ def _window_voice(voice: str, register: str) -> str:
     return "professional" if composer_tables.voice_of(voice) == "professional" else "natural"
 
 
-def _nothing_planned(when: str) -> str:
-    """A day that has not come holds no notes written then: what is on it is what is planned (R9-8)."""
-    return f"Nothing is planned {when if when.startswith(('on ', 'for ', 'in ', 'next ', 'this ')) else 'for ' + when}."
-
-
 #: The one line an empty notebook gets on every surface (second audit, composed list).
 EMPTY_NOTEBOOK = "Nothing yet. Write a first note and I'll have something to say."
 
@@ -219,7 +214,7 @@ def empty_window(when: str, first: date | None, last: date | None, *, voice: str
     today = today or user_today()
     when = window_said(when, window)
     if window and window[0] > today:
-        return _nothing_planned(when)
+        return realise.nothing_planned(when)
     lead = _pick(seed or when, "empty_window", list(_EMPTY_WINDOW[voice])).format(when=when, When=when[:1].upper() + when[1:])
     if first is None or last is None:
         return EMPTY_NOTEBOOK if voice in ("natural", "professional") else lead

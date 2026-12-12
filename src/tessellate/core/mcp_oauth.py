@@ -39,6 +39,7 @@ PREF = "mcp_oauth_clients"
 SCOPES = ("notes:read", "notes:write")
 MAX_REGISTERED = 50
 MAX_PENDING = 20
+PENDING_PER_CLIENT = 3
 REQUEST_SECONDS = 600.0
 CODE_SECONDS = 300.0
 REFRESH_PREFIX = "tsl_mcr_"
@@ -130,6 +131,21 @@ def _sweep() -> None:
             store.pop(key, None)
 
 
+def _make_room(client_id: str) -> None:
+    """Unanswered requests need no session, so a flood used to fill every
+    slot for ten minutes (L-general-454): a client keeps its newest few, and
+    a full table gives up its oldest waiting request. Caller holds `_lock`."""
+    waiting = sorted((row for row in _pending.values() if row["status"] == "waiting"), key=lambda row: row["expires"])
+    mine = [row for row in waiting if row["client_id"] == client_id]
+    for row in mine[: max(0, len(mine) - PENDING_PER_CLIENT + 1)]:
+        _pending.pop(row["id"], None)
+    if len(_pending) >= MAX_PENDING:
+        oldest = next((row for row in waiting if row["id"] in _pending), None)
+        if oldest is None:
+            raise OAuthError("temporarily_unavailable", "Too many sign-ins are waiting. Approve or deny one first.")
+        _pending.pop(oldest["id"], None)
+
+
 def begin(params: dict) -> dict:
     """Check an authorize request and park it for the person; its id."""
     found = client(params.get("client_id", ""))
@@ -148,8 +164,7 @@ def begin(params: dict) -> dict:
         raise OAuthError("invalid_scope", "The scopes served are notes:read and notes:write.")
     with _lock:
         _sweep()
-        if len(_pending) >= MAX_PENDING:
-            raise OAuthError("temporarily_unavailable", "Too many sign-ins are waiting. Approve or deny one first.")
+        _make_room(found["client_id"])
         request_id = secrets.token_urlsafe(24)
         _pending[request_id] = {
             "id": request_id,

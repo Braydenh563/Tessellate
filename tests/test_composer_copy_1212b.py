@@ -1,21 +1,21 @@
-"""Composer audit 1212 answer copy: group headings are sentences (L-chat-490).
+"""Composer audit 1212 answer copy: group headings are sentences (L-chat-490, built as L-chat-465 on the hub).
 
 Source text: deep audit Composer 2026-12-12 row 21, "More loosely related to
 cloud computing." and "More from social connections." printed as sentences.
 """
-from tessellate.ai import composer_clean, composer_frame
+from tessellate.ai import composer_casing, composer_clean, composer_frame
 
 
 def test_loose_group_heading_is_a_full_sentence():
     loose = composer_frame.Group(ids=[1, 2], band="loose")
     said = composer_frame.group_line(loose, [], "cloud computing")
-    assert said == "Two more notes touch on cloud computing only loosely:"
+    assert said == "The rest are only loosely related to cloud computing."
     near = composer_frame.Group(ids=[3], band="loose", in_topic=True)
-    assert composer_frame.group_line(near, [], "social connections") == "One more note touches on social connections:"
+    assert composer_frame.group_line(near, [], "social connections") == "The last note is also filed under social connections."
 
 
 def test_the_new_heading_is_still_dropped_when_nothing_follows():
-    head = "Two more notes touch on cloud computing only loosely:"
+    head = "The rest are only loosely related to cloud computing."
     assert composer_clean.paragraphs(["A.", head]) == ["A."]
     assert composer_clean.paragraphs(["A.", head, "B."]) == ["A.", head, "B."]
 
@@ -33,9 +33,8 @@ def test_the_search_by_meaning_hint_is_said_once_per_conversation():
 
 def test_a_name_keeps_the_casing_the_notes_write():
     """L-chat-491: "Aws comes up in two notes", "Your japan notes"."""
-    from tessellate.ai import realise
 
-    assert realise.own_casing("aws", ["Aws is at the start.", "Deploy on AWS."]) == "AWS"
-    assert realise.own_casing("japan", ["Trip to Japan"]) == "Japan"
-    assert realise.own_casing("japan", ["no mention in lower japan"]) == "japan"
-    assert realise.own_casing("Tom", ["tom"]) == "Tom"
+    assert composer_casing.own_casing("aws", ["Aws is at the start.", "Deploy on AWS."]) == "AWS"
+    assert composer_casing.own_casing("japan", ["Trip to Japan"]) == "Japan"
+    assert composer_casing.own_casing("japan", ["no mention in lower japan"]) == "japan"
+    assert composer_casing.own_casing("Tom", ["tom"]) == "Tom"

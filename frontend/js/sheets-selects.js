@@ -491,6 +491,7 @@ function enhanceAllSelects(root) {
 //: lazy piece (date-field.js, the boot scripts are at their gzip cap): the
 //: first press loads it, wires it and presses again.
 function dateFieldFace(value, isTime) {
+  if (value.includes("T")) return `${dateFieldFace(value.slice(0, 10), false)}, ${dateFieldFace(value.slice(11, 16), true)}`;
   if (isTime) {
     const [h, m] = value.split(":").map(Number);
     return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() });
@@ -501,10 +502,10 @@ function dateFieldFace(value, isTime) {
 }
 
 function enhanceDateField(input) {
-  if (!input || input.dataset.dateField || !/^(date|time)$/.test(input.type)) return;
+  if (!input || input.dataset.dateField || !/^(date|time|datetime-local)$/.test(input.type)) return;
   input.dataset.dateField = "1";
   const isTime = input.type === "time";
-  const label = input.getAttribute("aria-label") || (isTime ? "Time" : "Date");
+  const label = input.getAttribute("aria-label") || (isTime ? "Time" : input.type === "date" ? "Date" : "Date and time");
   const shell = document.createElement("span");
   shell.className = "select-shell date-field";
   const opener = document.createElement("button");
@@ -582,7 +583,7 @@ function watchForSelects() {
   //: L-world-class-14).
   for (const select of document.querySelectorAll("select")) if (!select.closest("#settings-modal")) enhanceSelect(select);
   enhanceAllSelects.stampSwitches?.(document);
-  for (const field of document.querySelectorAll('input:is([type="date"], [type="time"])')) enhanceDateField(field);
+  for (const field of document.querySelectorAll('input:is([type="date"], [type="time"], [type="datetime-local"])')) enhanceDateField(field);
   annotateSliders(document);
   new MutationObserver((records) => {
     for (const record of records) {
@@ -597,7 +598,7 @@ function watchForSelects() {
         //: panel's typed rows, INBOX 904 B16) is the picker too, not the
         //: browser's grey calendar.
         if (node.tagName === "INPUT") enhanceDateField(node);
-        else for (const field of node.querySelectorAll('input:is([type="date"], [type="time"])')) enhanceDateField(field);
+        else for (const field of node.querySelectorAll('input:is([type="date"], [type="time"], [type="datetime-local"])')) enhanceDateField(field);
         if (node.tagName === "INPUT") annotateSliders(node.parentNode || document);
         else annotateSliders(node);
       }
@@ -1405,6 +1406,28 @@ let personaEditing = null; // name currently in inline-edit mode
 document.addEventListener("change", (event) => {
   if (event.target?.id === "persona-select") paintDashboardPersonaMark();
 });
+
+//: One filled button per dialog (DESIGN.md, "Buttons: the ramp"): a stage-gated pair hands the fill from `a` to `b` when b's turn comes.
+function stagePrimary(a, b, bTurn) {
+  $(a)?.classList.toggle("ghost", !!bTurn);
+  $(b)?.classList.toggle("ghost", !bTurn);
+}
+
+//: **A dialog with a request in flight holds its close until it settles** (L-world-class-939, `setBusy(dialog, …)`
+//: in app.js): the recovery offer closed on Escape while its key was being made, and a key nobody saw was stored.
+//: Escape and every [data-close-dialog] inside are held while the dialog is busy.
+setBusy.dialog = (dialog, busy) => {
+  //: The container's own state (the ARIA reflection), not a button's: setBusy on a button stays the recipe there.
+  dialog.ariaBusy = busy ? "true" : null;
+  if (dialog._busyHold) return;
+  dialog._busyHold = () => dialog.getAttribute("aria-busy") === "true";
+  dialog.addEventListener("cancel", (event) => { if (dialog._busyHold()) event.preventDefault(); });
+  dialog.addEventListener("click", (event) => {
+    if (!dialog._busyHold() || !event.target.closest("[data-close-dialog]")) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+};
 
 // --- where focus goes when a dialog closes (SH5, SH2, BD13, DC11, GR6) -------------
 //: One pair for every dialog and panel that is not a sheet: `focusBackTo`

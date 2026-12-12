@@ -2361,7 +2361,7 @@ def test_the_row_swipe_presses_the_rows_own_actions():
     assert "binNoteWithUndo(" in body
     assert 'input[type="checkbox"]' in body, "the reminder swipe presses the row's own Done"
     assert "fetch(" not in body and "api(" not in body, "the swipe calls the row's actions, never the API"
-    menu = app[app.index('label: "ph:trash Move to bin"') :][:200]
+    menu = app[app.index('label: "ph:trash Move to bin",\n') :][:200]
     assert "binNoteWithUndo(" in menu, "the menu row and the swipe must call the same function"
     assert "favourite-btn" in app[app.index("function favouriteButton(") :][:800]
 
@@ -5719,7 +5719,7 @@ def test_a_date_or_time_field_is_the_picker_recipe() -> None:
     selects = with_pieces("sheets-selects.js")
     boot = selects[selects.index("function watchForSelects()"):]
     boot = boot[: boot.index("new MutationObserver")]
-    assert 'querySelectorAll(\'input:is([type="date"], [type="time"])\')' in boot and "enhanceDateField(field)" in boot
+    assert 'querySelectorAll(\'input:is([type="date"], [type="time"], [type="datetime-local"])\')' in boot and "enhanceDateField(field)" in boot
     body = selects[selects.index("function enhanceDateField(input)"):]
     body = body[: body.index("\n}\n")]
     for need in ('Object.defineProperty(input, "value"', "input.focus = (options) => opener.focus(options)",
@@ -8754,3 +8754,38 @@ def test_the_board_measures_its_panels_in_the_one_resize_phase() -> None:
     menus = frontend_text("whiteboard-menus.js")
     assert "observeSize(toolsPanel, { read: liftRead, write: liftWrite });" in menus
     assert "wb-panel-resize" not in menus + pan
+
+
+def test_the_ocr_region_bar_keeps_its_buttons_one_size_on_one_line() -> None:
+    """L-general-443 (owner: "buttons not same size or height"): the bar is
+    absolutely placed, so with `width: auto` it shrank to the room right of its
+    last `left` and "Read text" wrapped (42.8px against Describe's 32 at 1280).
+    It takes its own natural width, wraps its parts rather than a label, and is
+    measured from the pane's left edge."""
+    css = sheets("07-whiteboard-misc.css")
+    bar = next(body for sel, body in _rules(css) if sel == ".ocr-region-popover")
+    assert "width: max-content" in bar and "flex-wrap: wrap" in bar
+    assert "max-width: calc(100% - var(--space-4))" in bar
+    buttons = next(body for sel, body in _rules(css) if sel == ".ocr-region-popover > button")
+    assert "white-space: nowrap" in buttons and "flex: none" in buttons
+    place = frontend_text("library-ocr-regions.js").split("function ocrPlaceRegionPopover()")[1].split("const size =")[0]
+    assert 'popover.style.left = "0px"' in place
+    assert "label.textContent" in place, "the size label is written before the bar is measured"
+
+
+def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
+    """L-ui-modernisation-414: Notes' Cards and the Library are galleries dealt left to right by script, both
+    counting columns by `CARD_MIN_REM`; CSS columns read down a column first and `dense` reorders the cards."""
+    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    index = design[design.index("## The recipe index") :]
+    assert "**Dealt row-major by script**" in index and "`CARD_MIN_REM`" in index
+    for path in CSS:
+        for selector, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", _unwrap(path.read_text(encoding="utf-8"))):
+            # The Library's `.library-grid` still falls back to `column-width` where it deals one column (L-world-class-958).
+            if "#entry-list" in selector:
+                assert not re.search(r"(^|[;\s])(columns|column-count|column-width)\s*:|dense", body), (path.name, selector)
+    notes = frontend_text("notes-list-view-late.js")
+    library = frontend_text("library-doc-types.js")
+    assert "group % cols" in notes
+    for text in (notes, library):
+        assert "CARD_MIN_REM * " in text

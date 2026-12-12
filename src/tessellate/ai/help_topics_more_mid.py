@@ -514,18 +514,17 @@ MID_TOPICS.extend(
                 "table in a note", "code block in a note", "remote image",
                 "picture from the web", "image not loaded", "note card",
                 "what a card shows", "create a linked note", "link mode", "headings", "outline of a note", "jump to a heading",
+                "notes as cards", "notes gallery", "masonry", "card columns", "gallery", "cards view", "columns of notes",
             ),
             "body": (
-                "A table or a code block is drawn the "
-                "way a document draws it, with its Copy button, and a code block "
-                "that names its language is coloured; a search does not "
-                "mark words inside one. A picture from the web is not loaded, "
-                "because this notebook works offline: the card says so and links "
-                "to it, to open in a new tab. A [[link]] to a note that does not "
-                "exist has a Create chip beside it, which offers to make the note "
-                "or a document of that name. Esc leaves link mode (Link to "
-                "another) and takes its notice down. A note with three or more "
-                "headings has a Headings row in its ... menu: pick one and the card "
+                "Cards is a gallery: as many columns as fit a card 17rem wide (one on a phone), newest at the top left, "
+                "read left to right, a reply thread in its parent's column, the arrow keys moving across and down. "
+                "A table or a code block is drawn the way a document draws it, with its Copy button, and a code block "
+                "that names its language is coloured; a search does not mark words inside one. A picture from the web is not loaded, "
+                "because this notebook works offline: the card says so and links to it, to open in a new tab. "
+                "A [[link]] to a note that does not exist has a Create chip beside it, which offers to make the note "
+                "or a document of that name. Esc leaves link mode (Link to another) and takes its notice down. "
+                "A note with three or more headings has a Headings row in its ... menu: pick one and the card "
                 "opens out and scrolls to it."
             ),
             "badge": {"label": "Notes", "tab": "notes"},

@@ -826,6 +826,25 @@ def test_a_signed_in_json_body_has_the_json_cap(client):
 
 
 @pytest.mark.usefixtures("_auth_hardening_clean")
+def test_an_upload_type_on_a_json_route_keeps_the_json_cap(client):
+    """L-general-452: sending an upload's content type lifted any route to the
+    320 MB cap, so `POST /entries` read 60 MB of octet-stream whole before its
+    422. The cap is the route's: a JSON model body gets the JSON cap whatever
+    type is declared; a route that takes a file keeps the large one."""
+    local = _local(client)
+    token = local.post("/auth/setup", json={"password": PASSWORD}).json()["token"].encode()
+    over = security.JSON_BODY_BYTES + 1
+    for kind in (b"application/octet-stream", b"multipart/form-data; boundary=x", b"image/png"):
+        status, pulled = _asgi_post(
+            client.app, "/entries", [b"{}"],
+            [(b"x-auth-token", token), (b"content-type", kind), (b"content-length", str(over).encode())],
+        )
+        assert (status, pulled) == (413, 0), kind
+    upload = Headers(raw=[(b"x-auth-token", token), (b"content-type", b"multipart/form-data; boundary=x")])
+    assert security._body_limit("/media/upload", upload, client.app, "POST") == security.LARGE_BODY_BYTES
+
+
+@pytest.mark.usefixtures("_auth_hardening_clean")
 def test_a_restore_across_a_key_rotation_strands_nothing(client):
     """SEC-07: a backup from before a vault-key rotation, restored, left the
     post-rotation key in memory: the restored private notes read as "couldn't

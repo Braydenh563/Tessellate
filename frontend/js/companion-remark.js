@@ -39,9 +39,6 @@
     chip.type = "button";
     chip.className = "ghost small nm-say-act";
     chip.textContent = act.label;
-    //: The bubble ignores the pointer (`.nm-say`), its one chip does not.
-    chip.style.pointerEvents = "auto";
-    chip.style.marginTop = "var(--space-1)";
     chip.addEventListener("click", async () => {
       chip.disabled = true;
       try {
@@ -53,7 +50,12 @@
         toast(error.message || voiceLine("failed", "make that reminder"), true);
       }
     });
-    bubble.appendChild(chip);
+    //: Its own row under the text (L-general-444: inline, the chip ran on from the full stop and its height
+    //: pushed the last line down); `.nm-say-acts` gives the gap and takes the pointer the bubble ignores.
+    const row = document.createElement("span");
+    row.className = "nm-say-acts";
+    row.appendChild(chip);
+    bubble.appendChild(row);
   }
 
   async function nameMarkBuddyRemark() {

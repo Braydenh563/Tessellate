@@ -132,6 +132,11 @@
 .layout-sidebar-collapsed>.sidebar-collapsed:hover,
 .layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) {
   box-shadow: var(--glass-shadow);
+  /* It floats over the page's text, so it takes the opaque ground, not `.card`'s `--card`, which
+     follows the glass slider and let the page show through the list (L-ui-modernisation-412). */
+  background-color: var(--modal-bg-opaque);
+  /* A floating ground has corners (INBOX 856). */
+  border-radius: var(--radius-md);
   /* Over the page, the dock (31) and the top bar (36), under the sheets and
      the menus; the literal 100 sat above the modals too (L-ui-modernisation-266). */
   z-index: var(--layer-panel);
@@ -166,6 +171,10 @@
 .layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) .sidebar-collapse-toggle {
   right: 1rem;
   left: auto;
+  /* Above the sticky head (--layer-stuck), as the pinned-open toggle is (05-sidebars-themes.css):
+     at the base rule's raised + 1 the head covered the pin and it took no hover or press
+     (L-ui-modernisation-412, elementFromPoint at its centre returned `.sidebar-head`). */
+  z-index: calc(var(--layer-stuck) + 1);
 }
 .layout-sidebar-collapsed>.sidebar-collapsed:hover .sidebar-collapse-toggle .icon-collapsed,
 .layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) .sidebar-collapse-toggle .icon-collapsed {
@@ -2463,8 +2472,11 @@ dialog[data-panel-moved]::backdrop {
 .note-composer .note-surface:focus-within {
   outline: none;
 }
+.note-composer > .entry-read:focus-visible {
+  outline: none;
+}
 .note-composer:has(.note-surface:focus-within),
-.note-composer:has(> input:focus-visible, > textarea:focus-visible, > .gutter-wrap > textarea:focus-visible) {
+.note-composer:has(> input:focus-visible, > textarea:focus-visible, > .gutter-wrap > textarea:focus-visible, > .entry-read:focus-visible) {
   border-color: var(--accent-text);
   box-shadow: inset 0 0 0 1px var(--accent-text);
 }
@@ -5946,8 +5958,16 @@ body.library-media-selecting
   position: absolute;
   z-index: calc(var(--layer-stuck) + 1);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  /* Its own natural width, never the room left of where it was last put
+     (L-general-443: an absolute box shrinks to the space right of its `left`,
+     so "Read text" wrapped to two lines and stood taller than "Describe").
+     The bar wraps its parts when the pane is narrower than all of them; a
+     label never wraps. */
+  width: max-content;
+  max-width: calc(100% - var(--space-4));
   padding: var(--space-2);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
@@ -5955,6 +5975,10 @@ body.library-media-selecting
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+}
+.ocr-region-popover > button {
+  flex: none;
+  white-space: nowrap;
 }
 .ocr-region-popover.hidden {
   display: none;
@@ -12488,19 +12512,14 @@ body .chip.item-label,
    - the formatting bar stands above the tab bar rather than over it, rides
      the keyboard when it is up, and is not drawn while reading. */
 @media (max-width: 599.98px) {
-  #tab-documents .doc-dock > .doc-dock-identity {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  /* The back and the title take a row of their own, as a diagram's do: beside
-     the actions the title was 55px at 390, four letters of its name, and 10px
-     at 320 (overlap.js, L-world-class-132; L-documents-191). The :not()
-     outranks the boards bundle's nowrap under 600. */
-  #tab-documents:not(.doc-is-diagram) .doc-dock {
+  /* Back and title get their own row under the actions, a diagram's too: beside
+     them the title was 55px at 390 (L-world-class-132, L-documents-191). */
+  #tab-documents .doc-dock {
     flex-wrap: wrap;
   }
-  #tab-documents:not(.doc-is-diagram) .doc-dock > .doc-dock-identity {
+  #tab-documents .doc-dock > .doc-dock-identity {
     flex: 1 0 100%;
+    min-width: 0;
     order: 1;
   }
 
@@ -17763,6 +17782,10 @@ header#top-bar[data-scrolled="1"],
   #entry-list > li:not(:has(textarea)) {
     padding-top: var(--space-4);
   }
+  /* The facts line shrinks (L-ui-modernisation-439). */
+  #entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)) > .entry-meta.note-meta {
+    flex-shrink: 1;
+  }
   /* The meta line's height (a 44px box hung off the card's corner, owner);
      the ::after, placed on .menu-wrap (positioned for its menu), gives a
      finger the 44px (L425). */
@@ -17777,16 +17800,6 @@ header#top-bar[data-scrolled="1"],
   #entry-list > li .link-connection > .menu-wrap > button::after {
     inset: calc((var(--control-h-hit) - var(--target-min)) / 2) 0;
   }
-  /* The list is the page: the card that framed it on a desktop is a second
-     frame inside the window's own, and cost each row 33px of its width. */
-  #tab-notes .layout > .tab-main {
-    /* Not 0: the cards stand on this edge, and their focus ring needs
-       `--ring-room` (07-whiteboard-misc.css, "Ring room"; the margin there takes
-       it back out). */
-  }
-  /* The list ends above the floating New note, 53.6px of back-to-top
-     clearance being less than the fab's own height, offset and a step. Only
-     while scrolled (the clearance rule's own condition). */
 }
 
 /* A suggested tag's two controls are buttons (N37) that keep the chip's face. */

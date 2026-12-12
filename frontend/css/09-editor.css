@@ -393,7 +393,7 @@
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 var(--space-2);
   border: 0;
   background: none;
   box-shadow: none;
