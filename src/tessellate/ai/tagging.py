@@ -111,6 +111,8 @@ _FEELING = re.compile(
 #: #social tag is backed by when the notebook has no such words in the note.
 _COMPANY = re.compile(r"\bwith\s+([A-Z][a-z]{2,})(?:\s+and\s+([A-Z][a-z]{2,}))?")
 _COMPANY_TAGS = {"friends", "friend", "social", "people"}
+#: A word long enough to be read as a slip of a tag's word.
+_SLIP_WORD = re.compile(r"[A-Za-z]{4,}")
 
 
 def _lexicon_grounds(tag: str, content: str) -> list[str]:
@@ -398,8 +400,7 @@ def suggest(
 ) -> list[str]:
     """Tags this note probably wants, from the notebook's own, best first,
     each one the note has a word for; [] when nothing is close enough."""
-    ask = _read(content)
-    if not ask.words:
+    if not tokens(clean(content)):
         return []
     with lexical_filing._corpus_lock:
         corpus = lexical_filing._corpus_for(session)
@@ -407,6 +408,7 @@ def suggest(
         docs = [(i, doc) for i, doc in corpus.docs.items() if doc.tags and i != exclude_entry_id and scope(doc)]
         if not docs:
             return []
+        ask = _read(_slips_as_tags(content, docs))
         votes = _neighbour_votes(corpus, ask, docs)
         vocab = _vocabulary(docs)
         _link_votes(session, corpus, exclude_entry_id, votes)
@@ -414,6 +416,22 @@ def suggest(
     _damp(session, votes)
     ranked = sorted((key for key in votes if key in vocab.spelled and votes[key] >= TAG_MIN_VOTE), key=votes.get, reverse=True)
     return [vocab.spelled[key] for key in _choose(ask, vocab, ranked, own, have)[:limit]]
+
+
+def _slips_as_tags(content: str, docs: list) -> str:
+    """`content` with a slip of a tag's word read as that word: "Japn trip"
+    is #japan's (L-general-182), by the same fold as a search word
+    (`meaning.fold_typo`: never a word of the language or the person's own)."""
+    from tessellate.ai import meaning
+
+    known = {word for _id, doc in docs for tag in doc.tags for word in tag_words(tag)}
+
+    def read(found: re.Match) -> str:
+        word = found.group(0)
+        folded = meaning.fold_typo(word.lower(), known)
+        return word if not folded else (folded.capitalize() if word[0].isupper() else folded)
+
+    return _SLIP_WORD.sub(read, content)
 
 
 def _choose(ask: _Ask, vocab: _Vocab, ranked: list[str], own: set[str], have: list[str]) -> list[str]:

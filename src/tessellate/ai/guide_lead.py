@@ -370,3 +370,11 @@ def short_opening(question: str, topic: dict) -> str:
     first = re.split(r"(?<=[.!?])\s+(?=[A-Z\"“(])", str(topic.get("body") or "").strip(), maxsplit=1)[0]
     #: A heading ("Settings, Import & export.") has no verb and is not a line.
     return first if first.endswith(".") and 2 <= len(first.split()) < 5 and _SHORT_VERB.search(first) else ""
+
+
+def reached(question: str, head: str, tail: str) -> str:
+    """Where a place is reached: "where is the bin" is not "It's in the bin"
+    (L-general-182), it is how the bin is reached."""
+    if head.lower() in question.lower():
+        return f"{head[0].upper()}{head[1:]} is reached with {tail}."
+    return f"It's in {head}, reached with {tail}."

@@ -200,10 +200,22 @@
     return things.filter((group) => meaningAt(group, lowered) < 0).length;
   }
 
-  function meaningHolds(things, text) {
+  function meaningHolds(things, text, mostly) {
     //: Nothing read from the words (Japanese has no a-z word) holds nothing: an empty list is
     //: not "every thing is held", which listed every command for 考え (audit 1031 N13).
-    return things.length > 0 && meaningMissing(things, text) === 0;
+    const every = things.length > 0 && meaningMissing(things, text) === 0;
+    return every || (mostly === true && heldMostly(things, text));
+  }
+
+  //: **Most words, not every word** (L-general-182, `meaningHolds(things, text, true)`):
+  //: of two or more things, a thing that names a group held and only bare words
+  //: missing ("bigger letters" is the text size; "letters" names no group).
+  function heldMostly(things, text) {
+    if (things.length < 2) return false;
+    const lowered = meaningText(text);
+    const grouped = (group) => group[0].includes(" ") || meaningGroupOf(group[0]) !== null;
+    const held = things.filter((group) => meaningAt(group, lowered) >= 0);
+    return held.some(grouped) && things.every((group) => held.includes(group) || !grouped(group));
   }
 
   //: How close `text` comes to the words typed: for each thing it holds, 1 for
