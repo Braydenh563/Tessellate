@@ -78,6 +78,17 @@ async function renderPrefs() {
     el.checked = prefsCache.personal_wording !== false;
     el.onchange = (event) => setPreference("personal_wording", event.target.checked);
   });
+  //: Settings, General, State or region (L-timeline-20): the locale's country's states from the holidays library, the
+  //: saved one chosen; the row stays hidden for a country with none, and a pick saved under another country shows as
+  //: Most states (the server reads it as unset there too).
+  SURFACES.fill("pref-holiday-region", async (el) => {
+    const body = await apiJson(`/timeline/holidays/regions?locale=${encodeURIComponent(navigator.language || "")}`).catch(() => ({ regions: [] }));
+    const regions = body.regions || [];
+    el.replaceChildren(new Option("Most states (default)", ""), ...regions.map((r) => new Option(r.name, r.value)));
+    el.value = regions.some((r) => r.value === prefsCache.holiday_region) ? prefsCache.holiday_region : "";
+    el.onchange = (event) => setPreference("holiday_region", event.target.value);
+    $("pref-holiday-region-row")?.classList.toggle("hidden", !regions.length);
+  });
   paintUserMarks();
   //: The fields now hold what the server holds, so nothing is unsaved: this
   //: also covers the reopen, since `showSettingsSection` re-renders.

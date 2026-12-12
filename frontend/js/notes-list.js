@@ -562,16 +562,19 @@ const MD_INLINE_MARKS = {
 // excluding their own delimiter. The eight colours are the toolbars' eight
 // (MD_COLOURS, documents.js) and the stylesheet's: a missing one printed its
 // own name ("red|text"). tests/test_highlight_colours.py pins all three.
-// The last alternative is a board text run, `{{size=24 ink=red|words}}`: the
+// Then a board text run, `{{size=24 ink=red|words}}`: the
 // grammar is read here, at boot, and drawn by documents.js (`MD_RUN`, `mdRunNode`).
+// The last is `<u>`, `<sup>` or `<sub>`, the three the Underline, Superscript and Subscript actions write
+// (documents-md-actions.js): balanced, no attributes, plain text inside; appendInlineRun builds each as an element
+// of our own, and any other tag, or one with an attribute, stays text (L-general-437).
 const INLINE_MD =
-  /`([^`\n]+)`|\*\*([^*\n]+?)\*\*|~~([^~\n]+?)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=\n]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+\n]+?)\+\+|\*([^*\n]+?)\*|!\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}/g;
+  /`([^`\n]+)`|\*\*([^*\n]+?)\*\*|~~([^~\n]+?)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=\n]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+\n]+?)\+\+|\*([^*\n]+?)\*|!\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}|<(?<htmlmark>u|sup|sub)>([^<\n]{1,500}?)<\/\k<htmlmark>>/g;
 
 // `appendInline`'s own grammar, before it was merged into renderInlineMarkdown
 // below: adds `__bold__`/`_italic_` and bare `https://…` autolinking, and its
 // Kept textually separate from INLINE_MD so neither caller's matching moves; selected by `options.underscoreSyntax`.
 const INLINE_MD_LEGACY =
-  /`([^`]+)`|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+]+?)\+\+|\*([^*]+)\*|(?<![\w])_([^_]+)_(?![\w])|!\[([^\]]{0,200})\]\(([^)\s]{1,500})\)|\[([^\]]{0,200})\]\(([^)\s]{1,500})\)|(https?:\/\/[^\s)]+)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}/g;
+  /`([^`]+)`|\*\*([^*]+)\*\*|__([^_]+)__|~~([^~]+)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+]+?)\+\+|\*([^*]+)\*|(?<![\w])_([^_]+)_(?![\w])|!\[([^\]]{0,200})\]\(([^)\s]{1,500})\)|\[([^\]]{0,200})\]\(([^)\s]{1,500})\)|(https?:\/\/[^\s)]+)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}|<(?<htmlmark>u|sup|sub)>([^<\n]{1,500}?)<\/\k<htmlmark>>/g;
 
 // Same allowlist an <img src> or <a href> built from note text has to pass:
 // an absolute http(s) URL, or a same-origin relative path (one leading
@@ -1168,16 +1171,16 @@ function appendInlineRun(element, text, terms, compact, options) {
       }
       continue;
     }
-    //: A run (`{{size=24 ink=red|words}}`, documents.js `mdRunNode`): its words
-    //: are read as inline text again, so bold or a link inside it still draws.
-    //: Drawn plain until the Library's scripts are in (the grammar is here so
-    //: a preview and a search read the words either way).
+    //: A run (`{{size=24 ink=red|words}}`, documents.js `mdRunNode`): its words are read as inline text again, so bold or
+    //: a link inside it still draws. Drawn plain until the Library's scripts are in (the grammar is here so a preview and
+    //: a search read the words either way).
     if (runText !== undefined) {
       const [node, host] = typeof mdRunNode === "function" ? mdRunNode(runSpec) : Array(2).fill(document.createElement("span"));
       appendInlineRun(host, runText, terms, compact, options);
       element.appendChild(node);
       continue;
     }
+    if (match.groups?.htmlmark) { const el = document.createElement(match.groups.htmlmark); highlightInto(el, match[match.length - 1], terms); element.appendChild(el); continue; }
     const tag = code
       ? "code"
       : bold

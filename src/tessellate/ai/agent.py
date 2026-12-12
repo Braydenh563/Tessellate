@@ -24,6 +24,7 @@ from tessellate.ai import act_registry, consent_store, librarian, tools
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools import _common as tools_common
 from tessellate.ai.agent_policy import (
+    _ROW_ICON,
     _CLAIMED_ACTIONS,
     _WRITE_TOOLS,
     BUDGET_EXHAUSTED,
@@ -370,6 +371,10 @@ def _hold_result(plan: _TurnPlan, state: _TurnState, name: str, result: dict) ->
     # tokens of tool output, which is prefill time on every subsequent
     # round for material the model has usually finished with.
     result_cap = min(plan.budget.tool_result_chars, TOOL_RESULT_BUDGET_CHARS)
+    #: The label's icon ("ph:tag Listed your tags") is for the activity row; the
+    #: model read it and repeated it (deep audit 1212 harness row 13).
+    if isinstance(result.get("label"), str):
+        result = {**result, "label": _ROW_ICON.sub("", result["label"])}
     payload = _fit_result(result, name, result_cap - state.spent)
     if payload is None:
         # Not even a shortened copy fits. Hand back the notice instead and

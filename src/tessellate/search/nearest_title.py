@@ -11,6 +11,7 @@ or more meets, or half of the words do, so a stray "the" is never a suggestion.
 
 from __future__ import annotations
 
+import functools
 import re
 
 from sqlalchemy import text
@@ -25,13 +26,20 @@ LONG_WORD = 5
 _WORD = re.compile(r"[^\W\d_]{3,}")
 
 
-def _same(word: str, other: str) -> bool:
-    return bool(set(related_terms.forms(word)) & set(related_terms.forms(other)))
+@functools.lru_cache(maxsize=16384)
+def _forms(word: str) -> frozenset[str]:
+    return frozenset(related_terms.forms(word))
 
 
-def _meets(word: str, title_words: list[str], related: tuple[str, ...]) -> bool:
+def _reach(word: str, related: tuple[str, ...]) -> frozenset[str]:
+    """Every form a title word may share to meet `word`: its own and its related words'. Built once per search, not
+    once per title word (5,000 titles took 140 ms of CPU on a miss when each pair was formed again)."""
+    return _forms(word).union(*(_forms(near) for near in related))
+
+
+def _meets(word: str, title_words: list[str], reach: frozenset[str]) -> bool:
     for other in title_words:
-        if _same(word, other) or any(_same(other, near) for near in related):
+        if _forms(other) & reach:
             return True
         if len(word) >= 4 and abs(len(word) - len(other)) <= 2 and other[0] == word[0] and question_noise.distance(word, other) <= question_noise.allowance(word):
             return True
@@ -44,7 +52,7 @@ def _met(words: list[str], joined: dict, related: dict, title: str) -> set[str]:
     title_all = title_words + [a + b for a, b in zip(title_words, title_words[1:])]
     met = {word for word in words if _meets(word, title_all, related[word])}
     for run, parts in joined.items():
-        if _meets(run, title_all, ()):
+        if _meets(run, title_all, _forms(run)):
             met |= set(parts)
     return met
 
@@ -65,7 +73,7 @@ def nearest(session: Session, query: str, kinds: list[str] | None = None) -> dic
     #: "sour dough" is the title's "sourdough": two typed words that run together are one more word, covering both.
     joined = {a + b: (a, b) for a, b in zip(said, said[1:])}
     rows = session.execute(text("SELECT kind, ref_id, title FROM search_index ORDER BY rowid DESC LIMIT :n"), {"n": MAX_TITLES}).all()
-    related = {word: related_terms.related(word) for word in words}
+    related = {word: _reach(word, related_terms.related(word)) for word in words}
     best, best_key = None, (0.0, 0)
     for kind, ref_id, title in rows:
         met = _met(words, joined, related, title or "") if not kinds or kind in kinds else set()

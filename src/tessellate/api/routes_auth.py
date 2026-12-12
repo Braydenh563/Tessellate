@@ -43,7 +43,7 @@ from tessellate.core import (
     sync_state,
     vault,
 )
-from tessellate.core import lantrust_names
+from tessellate.core import lantrust_names, mcp_clients
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.core.database import User
@@ -1454,6 +1454,7 @@ def change_password(
     _media_tickets.clear()
     vault.revoke_all()
     sync_state.revoke_passes(get_config().data_dir)  # a paired computer pairs again with the new password
+    mcp_clients.revoke_all()  # an app connected with the old password connects again (L-general-450)
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -1576,8 +1577,8 @@ def forget_pin(
 
 @router.post("/lock-all", dependencies=[Depends(require_unlock)])
 def lock_all(request: Request, response: Response) -> dict:
-    """End every session, including this one. The panic button."""
-    ended = len(_active_tokens)
+    """End every session, including this one, and every tool token and OAuth grant (L-general-450)."""
+    ended, _ = len(_active_tokens), mcp_clients.revoke_all()
     # SEC-A5: as `/auth/lock`, a notification left on screen must not act.
     reminder_token.rotate(get_config().data_dir)
     _active_tokens.clear()

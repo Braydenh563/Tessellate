@@ -750,6 +750,7 @@ onSurface("chat", () => {
 //: toggle, no Preview"): the box already renders as you type; Source shows the markdown as typed. One choice for
 //: every note box, remembered (`noteSourceWanted`).
 //: **Read, in the new-note box only** (L-documents-53): the finished note, the editor hidden, not remembered.
+//: Drawn by `renderMarkdown`, the document's reader (lists, headings, tables), not a card's `renderNoteText`, which flattens them (L-general-437). Only `<u>`, `<sup>` and `<sub>` draw as marks (renderInlineMarkdown); other HTML stays text.
 function noteSourceOn() {
   try {
     return prefs.get("note-source-view", null) === "1";
@@ -779,7 +780,7 @@ function setNoteSource(on) {
   if (pane) {
     pane.classList.toggle("hidden", !reading);
     pane.parentNode.classList.toggle("is-reading", reading);
-    if (reading) renderNoteText(pane, $("entry-content").value, []);
+    if (reading) renderMarkdown(pane, $("entry-content").value);
   }
   //: A box not mounted yet reads the choice when it mounts.
   for (const id of ["entry-content", "entry-edit-content"]) {

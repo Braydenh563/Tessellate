@@ -4,6 +4,11 @@
    "title": "In the server",
    "rows": [
     {
+     "name": "VADER sentiment",
+     "licence": "MIT",
+     "source": "https://github.com/cjhutto/vaderSentiment"
+    },
+    {
      "name": "FlashText",
      "licence": "MIT",
      "source": "https://github.com/vi3k6i5/flashtext"

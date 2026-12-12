@@ -289,9 +289,27 @@ def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
     }
 
 
+def _attached_then(session: Session, attached: list, as_of, found: _Found) -> list:  # noqa: ANN001
+    """An attached note is read as of the day too, and one written after it is
+    dropped: a 2020 answer listed today's note as "You attached it" (deep audit
+    1212 ai row 2)."""
+    from tessellate.ai import timetravel
+
+    when = timetravel.end_of_day(as_of, user_now(deps.get_config()).tzinfo)
+    kept = []
+    for entry in attached:
+        then = timetravel.text_as_of(session, entry, when)
+        if then is not None:
+            found.as_of_then.setdefault(entry.id, then)
+            kept.append(entry)
+    return kept
+
+
 def _context_notes(session: Session, found: _Found, attached: list, attached_docs: list, attached_files: list, attached_boards: list, as_of) -> list[dict]:  # noqa: ANN001
     # Attached notes come first and are never dropped by the retrieval limit.
     # Anything retrieval also found is de-duplicated against them.
+    if as_of is not None and attached:
+        attached = _attached_then(session, attached, as_of, found)
     attached_ids = {entry.id for entry in attached}
     found.entries = attached + [e for e in found.entries if e.id not in attached_ids]
     if attached:

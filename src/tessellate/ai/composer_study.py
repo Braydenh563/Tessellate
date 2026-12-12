@@ -201,8 +201,26 @@ def _summary_line(note: dict) -> str:
         parts = study.summary(str(note.get("content") or ""), 1)
     body = " ".join(_stopped(sents) for _t, sents in parts[:3] if sents)
     body = " ".join(re.split(r"(?<=[.!?])\s+", body)[:4]) if len(parts) < 2 else body
-    body = composer_frame.name_rest(note, body)
+    body = composer_frame.name_rest(note, body) or _items_line(str(note.get("content") or ""))
     return f"- {_link(note)}: {body or 'Only a title, nothing more to say.'}"
+
+
+_LIST_LINE = lazy_compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(\[[ xX]\]\s+)?(.+?)\s*$", re.M)
+
+
+def _items_line(content: str) -> str:
+    """A note that is only a list (a packing checklist) has no sentences for
+    the summary; its items are its content, so they are said, never "only a
+    title" (deep audit 1212 row 7)."""
+    found = [(box, text) for box, text in _LIST_LINE.findall(content) if text.strip()]
+    if not found:
+        return ""
+    names = [text.rstrip(".") for _box, text in found]
+    shown = ", ".join(names[:4]) + (f" and {realise.count_word(len(names) - 4)} more" if len(names) > 4 else "")
+    boxes = [box for box, _text in found if box]
+    left = sum(1 for box in boxes if box.strip().lower() == "[ ]")
+    tail = f", {realise.count_word(left)} still open" if boxes and left else ""
+    return f"{realise.count_word(len(names)).capitalize()} items{tail}: {shown}."
 
 
 def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
