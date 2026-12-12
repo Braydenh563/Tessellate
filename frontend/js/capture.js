@@ -47,7 +47,7 @@
     $("capture-save").disabled = true;
     status("Saving…");
     try {
-      const response = await call("/entries", "POST", { content });
+      const response = await call("/entries", "POST", { content, defer_filing: true });
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
         throw new Error(response.status === 401 ? "Sign in to Tessellate in this browser first, then capture again." : (typeof body.detail === "string" && body.detail) || "Couldn't save that note.");

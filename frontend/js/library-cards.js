@@ -586,7 +586,6 @@ onSurface("library", () => $("skills-add-new")?.addEventListener("click", async 
 // The Library (§4, §36F). Filter and sort are first-class here rather than an
 // afterthought, so they are wired like controls: every change re-renders from
 // the list already in memory, with no round trip.
-let librarySearchDebounceTimeout;
 //: A search in a notebook bigger than one page asks the server, which
 //: matches before it cuts; the kinds it did not cut stay filtered here, as
 //: they always were. Each match is flagged so the local word filter, which
@@ -647,10 +646,7 @@ onSurface("library", () => {
   });
 });
 onSurface("library", () => {
-  $("library-search").addEventListener("input", () => {
-    clearTimeout(librarySearchDebounceTimeout);
-    librarySearchDebounceTimeout = setTimeout(runLibrarySearch, 150);
-  });
+  $("library-search").addEventListener("input", debounced(runLibrarySearch));
 });
 //: **The sort is remembered, as every other Library sort is** (libtl-0926):
 //: Documents (`library-docs-sort`) and Images (`LIBRARY_MEDIA_SORT_KEY`)
