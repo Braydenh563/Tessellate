@@ -448,7 +448,8 @@ def drop_dangling(words: list[str]) -> list[str]:
     return words
 
 
-_STOP_AFTER_STOP = lazy_compile(r"([?!])\.(?!\.)")
+#: A stop after "?", "!" or a clip's "…", also past the quote or link that closes it: the mark ends the sentence (L-chat-469).
+_STOP_AFTER_STOP = lazy_compile(r"([?!…][”’\"]?(?:\]\([^)\s]*\))?)\.(?!\.)")
 _COMMA_AFTER_STOP = lazy_compile(r"([?!]),(\s+)(\w)")
 
 
@@ -479,7 +480,8 @@ def parts_text(parts: list[tuple], month_first: bool) -> str:
 def mend_stops(text: str) -> str:
     """`text` without the stop a frame adds after a quote that ends a
     question or an exclamation: "theme?." is "theme?", and "next?, from your
-    note" is "next? From your note" (audit 1029 C13)."""
+    note" is "next? From your note" (audit 1029 C13). A clipped quote ends
+    the sentence by itself: "“I've done legs the past…”." is "…”" (L-chat-469)."""
     text = _STOP_AFTER_STOP.sub(r"\1", text)
     return _COMMA_AFTER_STOP.sub(lambda m: f"{m.group(1)}{m.group(2)}{m.group(3).upper()}", text)
 
