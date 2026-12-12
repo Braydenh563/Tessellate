@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Format on a Python file no longer says Already formatted: it says what the plain pass does
 - On a phone a code file's More menu gains Find, Go to line, Go to symbol, Debug and Tests, and no longer lists Edit as views it cannot take
 - A code file hides the Edit and Read buttons, so its name has room in the phone dock (10 px to 99 px at 390 wide)
 - A JSX file runs: markup becomes plain objects you can log, with a note that nothing is drawn; a missing runner library says so in words, not a path
