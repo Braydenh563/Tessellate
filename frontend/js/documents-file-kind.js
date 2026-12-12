@@ -264,6 +264,8 @@
     //: A diagram's head menu keeps what is a verb on a diagram (Download first, Connections, History, Delete): the editor and writing
     //: switches, Read aloud and Extract notes mean nothing for a picture (OPEN W18, Q26: hide the file chrome).
     for (const el of [...(syncDocFileType.groups || []), $("doc-read-aloud"), $("doc-extract")]) el?.classList.toggle("hidden", type.ext === "mmd");
+    //: Rows that read or reshape prose mean nothing in a code file (L-documents-211); `hidden`, since the group flyout leaves `#tab-documents`.
+    for (const id of ["doc-extract", "doc-read-aloud", "doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row"]) $(id)?.classList.toggle("hidden", code || type.ext === "mmd");
 
     //: **The prose check depends on the type, so a type change has to re-run
     //: it.** `openDocument` gets this through `renderDocTools`; changing the
@@ -528,7 +530,8 @@
   const anchor = document.querySelector('[data-click-proxy="doc-code-format"]');
   for (const [icon, label, act] of DOC_CODE_PHONE_ROWS) {
     const row = document.createElement("button");
-    row.className = "menu-item doc-dock-menu-item doc-phone-only doc-code-only";
+    //: Debug and Tests have no other visible control on any screen (L-documents-222), so they are not phone-only.
+    row.className = `menu-item doc-dock-menu-item doc-code-only${["Debug", "Tests"].includes(label) ? "" : " doc-phone-only"}`;
     row.type = "button";
     setLabel(row, `${icon} ${label}`);
     row.addEventListener("click", () => setTimeout(act));

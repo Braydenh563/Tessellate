@@ -1,0 +1,45 @@
+"""Source text: these are menu and shortcut-sheet rows built in browser JavaScript; each was also driven in Chromium.
+
+L-documents-216 (keys sheet), 222 (Debug and Tests rows on every screen), 211 (prose rows hidden in a code file).
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
+
+
+def _read(name: str) -> str:
+    return (JS / name).read_text(encoding="utf-8")
+
+
+def _row(source: str, row_id: str) -> str:
+    start = source.index(f'{{ id: "{row_id}",')
+    return source[start : source.index("\n", start)]
+
+
+def test_prose_rows_stay_out_of_a_code_files_key_sheet():
+    commands = _read("documents-commands.js")
+    for row_id in ("comment", "move-block-up", "move-block-down", "typewriter", "goal", "extract", "map-headings", "case-title"):
+        start = commands.index(f'{{ id: "{row_id}",')
+        head = commands[start : commands.index("run:", start)]
+        assert "prose: true" in head, row_id
+
+
+def test_the_keys_a_code_file_really_has_are_listed():
+    commands = _read("documents-commands.js")
+    for keys in ("Ctrl+/", "Alt+↑ / Alt+↓", "Ctrl+Shift+K", "Ctrl+D", "Alt+click", "Ctrl+Space"):
+        assert re.search(rf'keys: "{re.escape(keys)}", code: true', commands), keys
+
+
+def test_debug_and_tests_rows_are_not_phone_only():
+    kind = _read("documents-file-kind.js")
+    assert '["Debug", "Tests"].includes(label)' in kind
+
+
+def test_a_code_file_hides_the_prose_menu_rows():
+    kind = _read("documents-file-kind.js")
+    assert '"doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row"]' in kind
+    assert 'toggle("hidden", code || type.ext === "mmd")' in kind
