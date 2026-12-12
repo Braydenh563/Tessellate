@@ -198,7 +198,7 @@ MORE_TOPICS: list[dict] = [
             "the words already searched. Typing a note, a meeting or a search in plain words (note: buy clay, new meeting with Sam) adds a matching Do it row. As you type it suggests your recent searches, "
             "then note titles, tags and categories, with the best match in grey: Tab or "
             "Right takes it, and Settings, General, Search turns it off. Chat and Ask find the same things from a "
-            "sentence (find the Signup flow diagram, how many images do I have), each with an Open button, and say "
+            "sentence (find the Signup flow diagram, find my saved graph view Weekly, how many images do I have), each with an Open button, and say "
             "when a note, board or document was edited (how many times did I edit it)."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},

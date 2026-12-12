@@ -219,20 +219,21 @@ def _goals(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
     return [_Item("goal", g.id, _clip(g.title, 80), g.created_at, g.done_at, goal_kind=g.kind, done=g.done_at is not None) for g in session.scalars(query)]
 
 
-def _graph_views(since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
-    """Saved graph views kept in the settings mirror; none have a date, so a window leaves them out."""
-    if "graph_view" not in kinds or since or until:
-        return []
+def graph_view_names() -> list[str]:
+    """The names of the saved graph views, as the page last mirrored them."""
     state = deps.get_config().get_preference("ui_state", {}) or {}
     try:
-        views = json.loads(state.get("graph-saved-views") or "[]")
+        names = json.loads(state.get("graph-view-names") or "[]")
     except (TypeError, ValueError):
         return []
-    return [
-        _Item("graph_view", n, _clip(str(v.get("name") or v.get("title") or f"View {n + 1}"), 80), None, layout=v.get("layout"))
-        for n, v in enumerate(views)
-        if isinstance(v, dict)
-    ]
+    return [n for n in names if isinstance(n, str) and n.strip()] if isinstance(names, list) else []
+
+
+def _graph_views(since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
+    """Saved graph views by name, from the settings mirror (the page keeps each view whole in its own browser and mirrors the names, L-chat-422); none have a date, so a window leaves them out."""
+    if "graph_view" not in kinds or since or until:
+        return []
+    return [_Item("graph_view", n, _clip(name, 80), None) for n, name in enumerate(graph_view_names())]
 
 
 def gather(session: Session, kinds: set[str], since=None, until=None) -> list[_Item]:  # noqa: ANN001

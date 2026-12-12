@@ -502,6 +502,7 @@ const MIRRORED_UI_EXTRAS = [
   "activeTab",
   "graph-layout",
   "graph-colour",
+  "graph-view-names",
   "graph-size",
   "graph-options-open",
   "graph-trace-open",
