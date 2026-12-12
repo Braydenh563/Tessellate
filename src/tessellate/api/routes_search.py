@@ -118,7 +118,7 @@ def search(
     answers and a bare empty list renders them identically, the same
     reasoning `/entries/tensions` states for its own status field.
     """
-    from tessellate.search import search_manager
+    from tessellate.search import hit_facts, search_manager
 
     if ids_only:
         #: The Notes list's filter box (INBOX 1525): its rows hold a note's first characters, the
@@ -143,7 +143,7 @@ def search(
     notices = _notices_for(q, hits)
     near = _first_page_said(session, q, hits, page)
     more = len(hits) > page * limit
-    return {
+    found = {
         "query": q,
         #: How many answer the query, so the count reads "30 of 152" rather than the page's 30
         #: (L-ui-modernisation-330). Counted by ranking to the deepest page, and only on page 1
@@ -166,6 +166,8 @@ def search(
         #: everywhere, where `counts` (the index's size) reads as matches (L-general-132).
         "found": _found_per_kind([*hits, *extras], (*search_index.KINDS, *search_extras.EXTRA_KINDS)),
     }
+    session.info.pop(hit_facts.SPACE_NAMES, None)  # read for this search only: a later rename in the session is seen
+    return found
 
 
 def _first_page_said(session: Session, q: str, hits: list, page: int) -> str | None:

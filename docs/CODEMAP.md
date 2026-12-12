@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13834, test files 4008, tests 28391, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13835, test files 4008, tests 28390, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -16903,7 +16903,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/statistics/ask` | POST | `ask_statistics` | src/tessellate/api/routes_statistics.py:39 |
 | `/stats` | GET | `ask_history_stats` | src/tessellate/api/routes_ask_history.py:72 |
 | `/stats` | GET | `stats` | src/tessellate/api/routes_insights.py:43 |
-| `/stats` | GET | `stats` | src/tessellate/api/routes_search.py:253 |
+| `/stats` | GET | `stats` | src/tessellate/api/routes_search.py:255 |
 | `/status` | GET | `status` | src/tessellate/api/routes_auth.py:840 |
 | `/status` | GET | `status` | src/tessellate/api/routes_models.py:720 |
 | `/status` | GET | `status` | src/tessellate/api/routes_translate.py:22 |
@@ -17137,7 +17137,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13834)
+## Backend modules (13835)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -22489,18 +22489,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `_about_app_first` | src/tessellate/ai/intent.py:197 |
 | `_classify` | src/tessellate/ai/intent.py:253 |
-| `_feeling` | src/tessellate/ai/intent.py:306 |
+| `_feeling` | src/tessellate/ai/intent.py:307 |
 | `_is_act` | src/tessellate/ai/intent.py:227 |
-| `_laughs` | src/tessellate/ai/intent.py:323 |
-| `_mash_word` | src/tessellate/ai/intent.py:340 |
+| `_laughs` | src/tessellate/ai/intent.py:324 |
+| `_mash_word` | src/tessellate/ai/intent.py:341 |
 | `_matches_any` | src/tessellate/ai/intent.py:132 |
 | `_normalise` | src/tessellate/ai/intent.py:120 |
 | `_reads_as_app_question` | src/tessellate/ai/intent.py:243 |
 | `_social_run` | src/tessellate/ai/intent.py:139 |
 | `classify` | src/tessellate/ai/intent.py:203 |
-| `is_mash` | src/tessellate/ai/intent.py:362 |
-| `is_test` | src/tessellate/ai/intent.py:387 |
-| `needs_retrieval` | src/tessellate/ai/intent.py:399 |
+| `is_mash` | src/tessellate/ai/intent.py:363 |
+| `is_test` | src/tessellate/ai/intent.py:388 |
+| `needs_retrieval` | src/tessellate/ai/intent.py:400 |
 | `request_core` | src/tessellate/ai/intent.py:187 |
 
 ### src/tessellate/ai/janitor.py (35)
@@ -29007,18 +29007,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `WarmBody` | src/tessellate/api/routes_search.py:35 |
-| `_corrected_query` | src/tessellate/api/routes_search.py:228 |
-| `_deep_total` | src/tessellate/api/routes_search.py:205 |
-| `_first_page_said` | src/tessellate/api/routes_search.py:171 |
-| `_found_per_kind` | src/tessellate/api/routes_search.py:196 |
-| `_merged` | src/tessellate/api/routes_search.py:187 |
+| `_corrected_query` | src/tessellate/api/routes_search.py:230 |
+| `_deep_total` | src/tessellate/api/routes_search.py:207 |
+| `_first_page_said` | src/tessellate/api/routes_search.py:173 |
+| `_found_per_kind` | src/tessellate/api/routes_search.py:198 |
+| `_merged` | src/tessellate/api/routes_search.py:189 |
 | `_notices_for` | src/tessellate/api/routes_search.py:93 |
-| `_page_total` | src/tessellate/api/routes_search.py:180 |
+| `_page_total` | src/tessellate/api/routes_search.py:182 |
 | `_scope_of` | src/tessellate/api/routes_search.py:62 |
-| `_with_categories` | src/tessellate/api/routes_search.py:211 |
+| `_with_categories` | src/tessellate/api/routes_search.py:213 |
 | `_with_typo_fix` | src/tessellate/api/routes_search.py:71 |
 | `search` | src/tessellate/api/routes_search.py:102 |
-| `stats` | src/tessellate/api/routes_search.py:254 |
+| `stats` | src/tessellate/api/routes_search.py:256 |
 | `warm` | src/tessellate/api/routes_search.py:40 |
 
 ### src/tessellate/api/routes_settings.py (37)
@@ -35030,37 +35030,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `has` | src/tessellate/search/explain_words.py:8 |
 | `where_in_body` | src/tessellate/search/explain_words.py:45 |
 
-### src/tessellate/search/extras.py (10)
+### src/tessellate/search/extras.py (11)
 
 | Name | File:line |
 |---|---|
-| `_first_other` | src/tessellate/search/extras.py:98 |
+| `_first_other` | src/tessellate/search/extras.py:124 |
 | `_hit` | src/tessellate/search/extras.py:36 |
+| `_present` | src/tessellate/search/extras.py:46 |
 | `_score` | src/tessellate/search/extras.py:28 |
-| `_spaces` | src/tessellate/search/extras.py:46 |
-| `_study` | src/tessellate/search/extras.py:82 |
-| `_templates` | src/tessellate/search/extras.py:70 |
+| `_spaces` | src/tessellate/search/extras.py:74 |
+| `_study` | src/tessellate/search/extras.py:108 |
+| `_templates` | src/tessellate/search/extras.py:96 |
 | `_terms` | src/tessellate/search/extras.py:23 |
-| `_views` | src/tessellate/search/extras.py:57 |
-| `find` | src/tessellate/search/extras.py:124 |
-| `meetings` | src/tessellate/search/extras.py:106 |
+| `_views` | src/tessellate/search/extras.py:83 |
+| `find` | src/tessellate/search/extras.py:150 |
+| `meetings` | src/tessellate/search/extras.py:132 |
 
 ### src/tessellate/search/hit_facts.py (13)
 
 | Name | File:line |
 |---|---|
-| `_Page` | src/tessellate/search/hit_facts.py:88 |
-| `_attachment_facts` | src/tessellate/search/hit_facts.py:111 |
-| `_code_facts` | src/tessellate/search/hit_facts.py:131 |
-| `_in` | src/tessellate/search/hit_facts.py:68 |
-| `_note_titles` | src/tessellate/search/hit_facts.py:72 |
-| `_recording_facts` | src/tessellate/search/hit_facts.py:142 |
-| `_rows` | src/tessellate/search/hit_facts.py:81 |
-| `_snippet_facts` | src/tessellate/search/hit_facts.py:136 |
+| `_Page` | src/tessellate/search/hit_facts.py:96 |
+| `_attachment_facts` | src/tessellate/search/hit_facts.py:119 |
+| `_code_facts` | src/tessellate/search/hit_facts.py:139 |
+| `_in` | src/tessellate/search/hit_facts.py:76 |
+| `_note_titles` | src/tessellate/search/hit_facts.py:80 |
+| `_recording_facts` | src/tessellate/search/hit_facts.py:150 |
+| `_rows` | src/tessellate/search/hit_facts.py:89 |
+| `_snippet_facts` | src/tessellate/search/hit_facts.py:144 |
 | `_space_names` | src/tessellate/search/hit_facts.py:60 |
-| `_upload_facts` | src/tessellate/search/hit_facts.py:121 |
-| `decorate` | src/tessellate/search/hit_facts.py:162 |
-| `own_snippet` | src/tessellate/search/hit_facts.py:173 |
+| `_upload_facts` | src/tessellate/search/hit_facts.py:129 |
+| `decorate` | src/tessellate/search/hit_facts.py:170 |
+| `own_snippet` | src/tessellate/search/hit_facts.py:181 |
 | `type_word` | src/tessellate/search/hit_facts.py:40 |
 
 ### src/tessellate/search/index.py (35)
@@ -35465,7 +35466,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28391)
+## Tests (28390)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35548,7 +35549,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_answer_versions_l165.py | 9 |
 | tests/test_answer_voice.py | 5 |
 | tests/test_answered_by_served.py | 3 |
-| tests/test_anything_eval_1207.py | 4 |
+| tests/test_anything_eval_1207.py | 3 |
 | tests/test_apg_comparison_p12.py | 7 |
 | tests/test_api_contract_b7.py | 12 |
 | tests/test_api_entries.py | 18 |

@@ -43,14 +43,40 @@ def _hit(kind: str, source: str, ref: Any, title: str, snippet: str, score: floa
     }
 
 
-def _spaces(session: Session, terms: list[str]) -> list[dict]:
-    from tessellate.core.database import Space
+def _present(session: Session, want: set[str]) -> dict[str, list[tuple[str, str]]]:
+    """What the notebook holds of the row kinds, in one statement (the 2,000-note search budget): every public space
+    as (id, name) (a private one as "private", never shown), and the ids of any study-set document and Meeting-typed note, so those two are read only when one
+    exists."""
+    from sqlalchemy import String, case, cast, literal, union_all
 
+    from tessellate.search.hit_facts import SPACE_NAMES
+
+    from tessellate.core.database import EntryProperty, Space
+    from tessellate.core.database_models_more import Document
+
+    parts = []
+    if "space" in want:
+        parts.append(select(case((Space.is_private.is_(True), "private"), else_="space"), cast(Space.id, String), Space.name))
+    if "study" in want:
+        parts.append(select(literal("study"), cast(Document.id, String), literal("")).where(Document.properties.like("%study%"), Document.deleted_at.is_(None)).limit(1))
+    if "meeting" in want:
+        typed = (EntryProperty.key == "type", func.lower(EntryProperty.value) == "meeting")
+        parts.append(select(literal("meeting"), cast(EntryProperty.entry_id, String), literal("")).where(*typed).limit(1))
+    found: dict[str, list[tuple[str, str]]] = {}
+    if parts:
+        for kind, ref, name in session.execute(union_all(*(part.subquery().select() for part in parts))):
+            found.setdefault(kind, []).append((ref, name or ""))
+    if "space" in want:  # every space's name, private ones too, so the hits' space names need no second read
+        session.info[SPACE_NAMES] = {ref: name for ref, name in [*found.get("space", []), *found.get("private", [])]}
+    return found
+
+
+def _spaces(rows: list[tuple[str, str]], terms: list[str]) -> list[dict]:
     out = []
-    for space in session.scalars(select(Space).where(Space.is_private.is_(False))):
-        score = _score(terms, space.name or "", "")
+    for ref, name in rows:
+        score = _score(terms, name, "")
         if score:
-            out.append(_hit("space", "spaces", space.id, space.name, "", score, why="matched the name", where="Spaces", type_word="Space"))
+            out.append(_hit("space", "spaces", ref, name, "", score, why="matched the name", where="Spaces", type_word="Space"))
     return out
 
 
@@ -127,15 +153,14 @@ def find(session: Session, config, q: str, kinds: list[str], space: str = "") ->
     if not terms:
         return []
     want = set(kinds) & set(EXTRA_KINDS) if kinds else set(EXTRA_KINDS)
-    out: list[dict] = []
-    if "space" in want:
-        out += _spaces(session, terms)
+    present = _present(session, want)
+    out: list[dict] = _spaces(present.get("space", []), terms)
     if "view" in want:
         out += _views(config, terms)
     if "template" in want:
         out += _templates(config, terms)
-    if "study" in want:
+    if present.get("study"):
         out += _study(session, terms, space)
-    if "meeting" in want:
+    if present.get("meeting"):
         out += meetings(session, terms, space)
     return sorted(out, key=lambda hit: -hit["score"])
