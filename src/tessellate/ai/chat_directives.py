@@ -341,6 +341,7 @@ class _Read:
     session: object
     private: bool
     acts: bool = False
+    own_shorter: bool = False
 
     @property
     def saved_keys(self) -> list[str]:
@@ -391,6 +392,10 @@ def _again(turn: Turn, r: _Read) -> bool:
     """"Make it shorter", "say that in 24 hour time": the last answer again."""
     m = _AGAIN.match(r.low)
     if not m or not r.last_a.strip():
+        return False
+    #: With nothing held, Chat's composer says its own "shorter" (a list in one sentence, every item kept,
+    #: L-329); the cut here kept three rows of four.
+    if r.own_shorter and not m.group("how") and not effective(turn.held, r.saved_keys):
         return False
     extra = targets(m.group("how")) if m.group("how") else ["brief"]
     if not extra:
@@ -500,15 +505,16 @@ def _without(text: str) -> str:
     return out.strip(" ,;") or text
 
 
-def begin(question: str, history, session=None, *, private: bool = False, acts: bool = False) -> Turn:  # noqa: ANN001
+def begin(question: str, history, session=None, *, private: bool = False, acts: bool = False, own_shorter: bool = False) -> Turn:  # noqa: ANN001
     """One message read against its conversation: the held list after it, the
     keys in force, and the app's own reply when it was a directive, a cancel,
     a choice or a reshaping of the last answer. Any other message is answered
     as it would be, with the keys in force. `acts`: the surface has the
-    composer's acts, so "remember that ..." is left to its remember card."""
+    composer's acts, so "remember that ..." is left to its remember card.
+    `own_shorter`: the surface says a bare "shorter" itself when nothing is held (Chat)."""
     saved = [] if private else _saved(session)
     last_q, last_a = _last(history)
-    r = _Read(plain(question), str(question or ""), last_q, last_a, saved, session, private, acts)
+    r = _Read(plain(question), str(question or ""), last_q, last_a, saved, session, private, acts, own_shorter)
     turn = Turn(held=held_from(history))
     for step in (_choice, _again, _cancel_all, _cancel_named, _remember, _hold):
         if step(turn, r):

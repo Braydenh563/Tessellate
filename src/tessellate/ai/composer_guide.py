@@ -27,7 +27,8 @@ _FRAMED = re.compile(
 _FRAME = frozenset(
     "how do does can should would i you we one the a an my to where are is what which there way can it its in on of for "
     "work works working use using used make get find see keyboard shortcut shortcuts key keys hotkey possible "
-    "note notes do this that app tessellate".split()
+    "note notes do this that app tessellate from with and but than into about at by as be was were will your our "
+    "their them they me us so if then just also".split()
 )
 _PLACE = re.compile(r"\b(?:Library|menu|filter|tab|Settings|sidebar|panel|bar|button|section|list)\b")
 _KEYS = re.compile(r"\b(?:Ctrl|Cmd|Alt|Shift)\b")
@@ -45,17 +46,13 @@ def _content(question: str) -> list[str]:
     return [w for w in re.findall(r"[a-z]+", question.lower()) if w not in _FRAME and len(w) > 2]
 
 
-def _in_notes(session: Session, words: list[str]) -> bool:
-    """Every content word is in some note: the question is about the notes, not the app."""
+def _not_in_notes(session: Session, words: list[str]) -> list[str]:
+    """The content words no note holds: the app's words. None of them means the question is about the notes."""
     from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
 
-    for word in words:
-        hit = session.scalar(
-            select(Entry.id).where(Entry.is_deleted == False, Entry.content.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE)).limit(1)  # noqa: E712
-        )
-        if hit is None:
-            return False
-    return True
+    return [word for word in words if session.scalar(
+        select(Entry.id).where(Entry.is_deleted == False, Entry.content.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE)).limit(1)  # noqa: E712
+    ) is None]
 
 
 def _keys_said(sentence: str) -> str:
@@ -107,8 +104,15 @@ def answer(session: Session, typed: str) -> str | None:
     question = " ".join(str(typed or "").replace("?", " ").split())
     if len(question) > 140 or not _FRAMED.match(question):
         return None
-    words = _content(question)
-    if not words or _in_notes(session, words):
+    #: A time named ("how should I spread my tasks this week") is the person's days, never the app's (z57).
+    from tessellate.ai import when
+
+    if when.find(question):
+        return None
+    #: Only the words the notes do not hold pick the Guide's sentences: "how does my biology note differ from
+    #: my study plan" matched the study topic on "study", a word of the notes (e16, z57).
+    words = _not_in_notes(session, _content(question))
+    if not words:
         return None
     topics = help_chat.topics_for(question)[:3]
     if not topics or _howto_reads_it(question, words, topics):

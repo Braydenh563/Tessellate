@@ -619,7 +619,9 @@ def _count_notes(session: Session, args: dict) -> dict:
     """
     args = _span_not_category(session, args)
     tag = str(args.get("tag") or "").strip()
-    tag = names.tag(session, tag) if tag else tag
+    #: A slip folds to the notebook's tag ("japn" is japan); a tag that is one already, case aside, is said as asked.
+    folded = names.tag(session, tag) if tag else tag
+    tag = tag if folded.lower() == tag.lower() else folded
     wanted = str(args.get("category") or "").strip()
     extra = _scope_filters(args)
     if query := str(args.get("query") or "").strip():
