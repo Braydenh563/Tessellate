@@ -247,6 +247,13 @@ def test_the_non_streaming_route_holds_cancels_and_shapes_like_the_stream(client
     assert _plain(client, "hello")["held"] is None
 
 
+def test_a_held_directive_never_shapes_the_status_lead_on_the_plain_route(client):
+    history = [{"question": "talk like a pirate", "answer": "ok", "held": ["pirate"]}]
+    said = _plain(client, "what did I write about sourdough", history)["ai_response"]
+    assert said.startswith("The AI is not running, so this comes from your notes alone.\n\n"), said
+    assert any(w in said.split("\n\n", 1)[1].lower() for w in ("arr", "ahoy", "aye")), said
+
+
 def test_ask_box_holds_on_the_same_endpoint(client):
     said = _ask(client, "be brief from now on", notes_only=True)
     assert said["held_now"] == ["brief"]
