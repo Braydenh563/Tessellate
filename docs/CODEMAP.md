@@ -1721,12 +1721,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paletteCommands` | frontend/js/app-features.js:357 |
 | `paletteFilterRows` | frontend/js/app-features.js:327 |
 | `paletteKeys` | frontend/js/app-features.js:16 |
-| `paletteRowParts` | frontend/js/app-features.js:716 |
+| `paletteRowParts` | frontend/js/app-features.js:717 |
 | `popupToolMaths` | frontend/js/app-features.js:291 |
-| `quickAccessCurrent` | frontend/js/app-features.js:684 |
-| `quickAccessItems` | frontend/js/app-features.js:675 |
-| `quickCatalogue` | frontend/js/app-features.js:653 |
-| `renderQuickLinks` | frontend/js/app-features.js:689 |
+| `quickAccessCurrent` | frontend/js/app-features.js:685 |
+| `quickAccessItems` | frontend/js/app-features.js:676 |
+| `quickCatalogue` | frontend/js/app-features.js:654 |
+| `renderQuickLinks` | frontend/js/app-features.js:690 |
 | `renderToolShortcutList` | frontend/js/app-features.js:307 |
 
 ### frontend/js/app-import.js (6)
