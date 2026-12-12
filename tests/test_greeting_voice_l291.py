@@ -133,6 +133,12 @@ def no_model(monkeypatch):
 def test_route_speaks_as_the_banner_persona_and_regenerate_rotates(ai_client, no_model):
     ai_client.put("/preferences", json={"personas": [{"name": "Pirate", "prompt": PIRATE}], "dashboard_persona": "Pirate"})
     pool = {p for s in tables.SLOTS["pirate"].values() for p in s} | set(tables.ANY["pirate"]) | {"Pirate here"}
+    #: The voice's own welcomes built from its parts count too (the owner,
+    #: 2026-12-07: "personas should also be obvious on dashboard greetings").
+    from tessellate.ai import persona_build
+
+    names = gv.voice_of(PIRATE, "Pirate").names
+    pool |= {p for slot in tables.SLOTS["pirate"] for p in persona_build.greetings(names, slot)}
     seen = []
     for n in range(4):
         body = ai_client.get(f"/insights/greeting?block=morning&rotate={n}").json()

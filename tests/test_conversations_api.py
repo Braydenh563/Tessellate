@@ -70,7 +70,10 @@ def test_retitle_is_sentence_cased(ai_client, fake_ollama):
     assert named["title"] == "Saved jokes"
 
 
-def test_retitle_uses_the_active_persona(ai_client, fake_ollama):
+def test_retitle_stays_plain_with_an_active_persona(ai_client, fake_ollama):
+    # Intent moved: titles used to take the active persona's voice; the
+    # owner, 2026-12-07: "personas should not affect ... edits, or rewrites
+    # unless the user requests them in a specific persona" (`persona_scope`).
     ai_client.put(
         "/preferences",
         json={
@@ -82,9 +85,10 @@ def test_retitle_uses_the_active_persona(ai_client, fake_ollama):
         "/conversations", json={"question": "where is the treasure?", "answer": "Here."}
     ).json()
     fake_ollama.librarian_reply = "Treasure hunt"
-    ai_client.post(f"/conversations/{created['id']}/retitle")
+    named = ai_client.post(f"/conversations/{created['id']}/retitle").json()
     system = fake_ollama.chat_calls[-1][0]["content"]
-    assert "pirate captain" in system.lower()
+    assert "pirate captain" not in system.lower()
+    assert named["title"] == "Treasure hunt"
 
 
 def test_retitle_falls_back_without_ai(ai_client, fake_ollama):

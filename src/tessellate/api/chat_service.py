@@ -147,7 +147,7 @@ def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
         "style": prepared["style"],
         "profile": prepared["profile"],
         "history": [turn.model_dump(exclude_none=True) for turn in body.history],
-        "persona_prompt": _resolve_persona(body.persona, session),
+        "persona_prompt": _resolve_persona(body.persona, session, None if body.persona_asked else body.question),
     }
     ai_response, ai_thinking = _chat_reply(
         body, prepared, model_manager, ollama, mode, images, image_context, shared, conversational
@@ -522,7 +522,7 @@ def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = No
     #: surface's answer without knowing features exist.
     model_manager = one_turn_models(body, _feature_for(body))
     history = [turn.model_dump(exclude_none=True) for turn in body.history]
-    persona_prompt = _resolve_persona(body.persona, session)
+    persona_prompt = _resolve_persona(body.persona, session, None if body.persona_asked else body.question)
     mode = _resolve_mode(body.mode)
     images_raw, images, image_context = seen or _chat_images(session, body, model_manager, ollama)
     use_tools = (

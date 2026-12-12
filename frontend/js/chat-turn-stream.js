@@ -18,6 +18,7 @@
         history: chatHistoryToSend(),
         attempt: opts.attempt,
         persona: sentPersona,
+        personaAsked: Boolean(opts.persona),
         oneModel: opts.oneModel,
         mode: $("response-mode-select").value || null,
         useTools: effectiveUseTools,
