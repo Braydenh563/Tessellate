@@ -229,7 +229,9 @@
     else if (m.attributeName !== "d") f.dirty.add(m.target);
   };
   //: The two flags no drawn rule reads change no picture (a pointer near the companion sets `data-nmb-far`).
-  atlasTailCalm.flat.quiet = (m) => m.type === "attributes" && m.target !== document.documentElement && ATLAS_FLAT_QUIET.has(m.attributeName);
+  //: `data-scrolling` on the root (a page scroll gesture) names only list rows: no drawn rule reads it, and each toggle
+  //: dropped every kept style and redrew all 926 parts (L-chat-534).
+  atlasTailCalm.flat.quiet = (m) => m.type === "attributes" && (m.target === document.documentElement ? m.attributeName === "data-scrolling" : ATLAS_FLAT_QUIET.has(m.attributeName));
   atlasTailCalm.flat.unwatch = () => {
     const f = atlasTailCalm.flat;
     const box = f.watchBox;

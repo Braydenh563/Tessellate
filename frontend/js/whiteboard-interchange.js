@@ -1050,7 +1050,7 @@
   function wbThumbMark() {
     wbThumbState.pending = wbThumbBoardId();
     clearTimeout(wbThumbState.timer);
-    wbThumbState.timer = setTimeout(wbThumbFlush, WB_THUMB.delayMs);
+    wbThumbState.timer = setTimeout(() => wbThumbFlush(true), WB_THUMB.delayMs);
   }
 
   //: What the thumbnail is drawn from, as one string; null when it cannot be written (then it draws).
@@ -1064,7 +1064,7 @@
     }
   }
 
-  async function wbThumbFlush() {
+  async function wbThumbFlush(settled = false) {
     clearTimeout(wbThumbState.timer);
     const id = wbThumbState.pending;
     wbThumbState.pending = null;
@@ -1078,14 +1078,18 @@
     const rows = wbThumbRows(id);
     if (rows !== null && rows === wbThumbState.drawn) return;
     let built;
-    try {
-      built = wbBuildExportSvg("board");
-    } catch {
-      return;
-    }
+    let state = null;
     wbThumbState.busy = true;
     try {
-      const state = await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
+      //: **Settled edits ask the server before drawing** (L-general-521: 117 to 291 ms frame, 4x, 3.6 to 4.4 s after
+      //: a map opens whose picture was current). A click away or a hidden page still draws first: it hides the board.
+      if (settled) {
+        state = await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
+        if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
+        if (container.offsetParent === null || String(wbThumbBoardId()) !== String(id)) return;
+      }
+      built = wbBuildExportSvg("board");
+      state ||= await apiJson(`/whiteboard/boards/${id}/thumbnail/state`);
       if (state.stored === state.fp) return void (wbThumbState.drawn = rows);
       const w = Math.max(1, Math.min(WB_THUMB.width, Math.round(built.width)));
       const h = Math.max(1, Math.min(WB_THUMB.maxHeight, Math.round((built.height * w) / built.width)));

@@ -251,6 +251,10 @@ Object.assign(LAZY_MODULES, {
   companionSettings: ["/js/settings-panes-late.js", "/js/companion-settings.js"],
   //: What a click, a hover or a focus brings onto the screen fades in, and out where it floats (INBOX 1565): ui-reveal-lazy.css.
   uiReveal: ["/css/ui-reveal-lazy.css"],
+  //: The highlight tints, a quoted passage's mark (reveal-targets.js `markNotePassage`) and the Library reader's find
+  //: (library-links.js), each loaded by the first range it paints, not with a bundle: a universal `::highlight`
+  //: rule restyled every element on the page as it landed, 1,030 of them on Find anything's first open (68 ms at 4x CPU).
+  highlightTints: ["/css/reveal-lazy.css"],
   //: The ```graph and ```base blocks in a document (documents-graph.js, documents-base.js; documents-math.js asks by name),
   //: and a synced block's edit box (documents-synced.js; documents-embeds.js asks on the pencil).
   docGraph: ["/css/doc-graph-lazy.css", "/js/documents-graph.js"],

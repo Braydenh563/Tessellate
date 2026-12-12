@@ -556,6 +556,7 @@
     };
     const sentText = JSON.stringify(body.data);
     try {
+      wbInstances.outbox.check(body); // a picture still on this tab: held with it (L-whiteboard-118)
       const saved = await apiJson(`/whiteboard/objects/${d.id}`, {
         method: "PUT",
         body: JSON.stringify(body),
@@ -641,6 +642,7 @@
       } else body[WB_KIND_INFO[kind].list].push(row);
     }
     try {
+      wbInstances.outbox.check(body);
       await apiJson("/whiteboard/items/save-many", { method: "PUT", body: JSON.stringify(body) });
       const known = (wbSaveManyBatch.sent ??= new WeakMap());
       for (const [item, text] of sent) known.set(item, text);

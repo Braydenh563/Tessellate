@@ -706,7 +706,6 @@ TAIL_TOPICS.extend(
                 "vote dot",
                 "dots on a note",
                 "workshop",
-                "timer",
                 "workshop timer",
                 "countdown",
                 "time box",

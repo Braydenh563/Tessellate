@@ -51,6 +51,7 @@ in the panel beside the file readings (`reading`, a Job on the request's thread)
 from __future__ import annotations
 
 import contextlib
+import contextvars
 import importlib
 import itertools
 import logging
@@ -857,23 +858,23 @@ def readings() -> list[dict]:
 
 # -- jobs off the pool: a thread of its own (WORLD_CLASS_PLAN 26.2, decision 58)
 #
-# A thread nobody can list or stop is the bug behind "the app would not quit"
-# and "a second embedding pass started under the first". Work with progress
-# goes through the pool and `jobruns`; a one-shot or a watcher that does not
-# is a `thread` Job: `thread(name, target, stop=...)` runs `target` on a
-# daemon thread and keeps the Job until it returns, so the Tasks panel and a
-# shutdown can ask what is running and ask it to stop. `stop` is optional on
-# purpose: a thread that ends by itself within seconds (a DNS probe) has
-# nothing to stop; a long-lived one names how it stops.
+# A thread nobody can list or stop is the bug behind "the app would not quit" and "a second embedding pass started
+# under the first". Work with progress goes through the pool and `jobruns`; a one-shot or a watcher is a `thread` Job:
+# `thread(name, target, stop=...)` keeps the Job until `target` returns, so the Tasks panel and a shutdown can ask
+# what runs and ask it to stop. `stop` is optional: a thread that ends within seconds (a DNS probe) has nothing to stop.
 
 
 def thread(name: str, target: Callable[[], None], stop: Callable[[], None] | None = None) -> threading.Thread:
     """Run `target` on a named daemon thread, listed as a Job until it returns."""
     job = Job(next(_side_seq), name, None, name=name, seat="thread", stopper=stop)
+    #: Carry over the request in flight (its model calls are named for it), the run advanced and who started it (L-chat-559).
+    context = contextvars.copy_context()
+    parent, started, why = jobruns.active(), jobruns.origin_now(), jobruns.why_now()
 
     def run() -> None:
         try:
-            target()
+            with jobruns.bound(parent), jobruns.started_by(started, why):
+                context.run(target)
         finally:
             _unseat(job)
 

@@ -4,7 +4,9 @@ A stroke or shape drawn offline used to be thrown away, and a drag went back whe
 said "Retrying". Now the tab keeps them (`wbInstances.outbox`, whiteboard-instances.js) and sends them when the
 server answers again; a sketch, card or object create carries a `client_key`, so a resend whose first answer was lost does not
 draw twice. The live half aborts every non-GET /whiteboard/ request in a browser, draws, drags, lets the writes
-through and reads the server back.
+through and reads the server back. A card that makes its note first (a note card's clone, a mind-map branch) waits
+as one job with its note (L-whiteboard-118), and a picture uploaded for a board item's address keeps its bytes on
+the tab the same way.
 """
 
 from __future__ import annotations
@@ -68,6 +70,15 @@ def test_an_object_sent_twice_with_one_client_key_is_one_object(client):
     assert len(client.get("/whiteboard/").json()["objects"]) == 3
 
 
+def test_a_note_resent_with_one_client_key_is_one_note(client):
+    """The board outbox sends a card's note with its own key (L-whiteboard-118): a resend is the note it made."""
+    body = {"content": "New note", "defer_filing": True, "client_key": "wb-n9-note"}
+    first = client.post("/entries", json=body)
+    again = client.post("/entries", json=body)
+    assert first.status_code == again.status_code == 201, again.text
+    assert again.json()["id"] == first.json()["id"]
+
+
 def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -110,8 +121,8 @@ def measured(tmp_path_factory: pytest.TempPathFactory):
 
 def test_a_stroke_and_a_shape_drawn_offline_stay_drawn_and_reach_the_server_once(measured) -> None:
     assert measured["offline"]["sketches"] == 2, measured
-    assert measured["server"]["sketches"] == 2, measured
-    assert measured["after"] == {**measured["after"], "sketches": 2, "unsaved": 0}, measured
+    assert measured["server"]["sketches"] == 4, measured  # and the two links of L-whiteboard-118
+    assert measured["after"] == {**measured["after"], "sketches": 4, "unsaved": 0}, measured
 
 
 def test_a_drag_made_offline_stays_where_it_was_dropped_and_is_saved(measured) -> None:
@@ -124,8 +135,8 @@ def test_a_card_and_a_text_box_made_offline_stay_drawn_and_reach_the_server_once
     """Read 1.5 s after the last one landed: one card, the moved text box plus the new one and the picture, nothing twice."""
     assert measured["offline"]["nodes"] == 1 and measured["offline"]["objects"] == 3, measured
     assert measured["offline"]["unsavedDrawn"] == 5, measured  # two sketches, the card, the text box and the picture, faded
-    assert measured["server"]["nodes"] == 1 and measured["server"]["objects"] == 3, measured
-    assert measured["after"]["nodes"] == 1 and measured["after"]["objects"] == 3, measured
+    assert measured["server"]["nodes"] == 3 and measured["server"]["objects"] == 3, measured  # and two of L-whiteboard-118
+    assert measured["after"]["nodes"] == 3 and measured["after"]["objects"] == 3, measured
 
 
 def test_a_picture_pasted_offline_is_uploaded_with_its_create(measured) -> None:
@@ -137,10 +148,34 @@ def test_what_was_typed_into_a_pending_text_box_rides_on_its_create(measured) ->
 
 
 def test_each_create_is_one_undo_step_once_it_lands(measured) -> None:
-    assert sorted(measured["after"]["undo"]) == ["node:number", "object:number", "object:number", "sketch:number", "sketch:number"], measured
+    links = ["sketch:number", "sketch:number"]  # the clone's and the branch's links (L-whiteboard-118)
+    assert sorted(measured["after"]["undo"]) == ["node:number", "object:number", "object:number", *links, "sketch:number", "sketch:number"], measured
+    assert measured["after"]["noteSteps"] == 2, measured  # each new note and its card, one step
 
 
 def test_the_toast_says_what_is_kept_not_retrying(measured) -> None:
     said = " | ".join(measured["offline"]["toasts"])
     assert "Couldn't" not in said and "went back" not in said, said
     assert "Kept on this tab until it's back: 2 drawings, 1 card, 1 text box, 1 picture and 1 move." in said, said
+
+
+def test_a_clone_and_a_branch_made_offline_stay_drawn_with_their_words(measured) -> None:
+    """POST /entries refused too: each card is drawn at once, faded, reading its note's words (L-whiteboard-118)."""
+    off = measured["offline2"]
+    assert off["error"] is None, off
+    assert off["nodes"] == 3 and off["sketches"] == 4, off
+    assert sorted(off["cardWords"]) == ["New branch", "a card made offline", "clone typed offline"], off
+
+
+def test_a_clone_and_a_branch_made_offline_reach_the_server_once_with_their_notes(measured) -> None:
+    """Read 1.5 s after they landed: one note each (the clone's with its typed words), each new card naming its
+    note, both links joining real cards, nothing twice."""
+    server = measured["server"]
+    assert server["notes"] == ["New branch", "clone typed offline"], server
+    assert server["cardsLinked"] == 2, server
+    assert server["links"] == 2 and server["linksJoined"] == 2, server
+
+
+def test_the_toast_names_the_new_notes_and_links(measured) -> None:
+    said = " | ".join(measured["offline2"]["toasts"])
+    assert "Kept on this tab until it's back: 2 drawings, 1 card, 1 text box, 1 picture, 2 new note cards, 2 links and 1 move." in said, said

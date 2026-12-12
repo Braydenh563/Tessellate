@@ -487,19 +487,14 @@ function watchOverlays() {
     return [...record.addedNodes, ...record.removedNodes].some(isOverlay);
   };
 
-  const observer = new MutationObserver((records) => {
-    if (queued || !records.some(touchesOverlay)) return;
+  //: The body's one watch (status-bar.js `bodyNodesAdded.watch`), not an observer of its own; this one wants nodes and `class` flips only.
+  bodyNodesAdded.watch.push((records) => {
+    if (queued || !records.some((r) => r.type === "childList" || r.attributeName === "class") || !records.some(touchesOverlay)) return;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
       syncScrollLock();
     });
-  });
-  observer.observe(document.body, {
-    subtree: true,
-    childList: true, // lightbox-style overlays appended at runtime
-    attributes: true,
-    attributeFilter: ["class"], // the `hidden` toggle on existing dialogs
   });
   syncScrollLock();
 }

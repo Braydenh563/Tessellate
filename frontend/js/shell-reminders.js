@@ -712,6 +712,9 @@ document.addEventListener(
     //: Nor does the Timeline's feed: its 2,000 row shells are `li`s, so the flag cost 300 ms of style recalc over 15
     //: wheel ticks at 4x CPU (1,375 to 1,060), and its rows' hover fade is two properties on one row (L-general-160).
     if (event.target.id === "timeline-scroll") return;
+    //: Nor does the chat pane: it scrolls on every streamed block (the pin), and the flag restyled every `li` in the page
+    //: each time and woke the companion's picture redraw (L-chat-534; the transcript has no list rows to calm).
+    if (event.target.id === "chat-messages") return;
     if (pageScrollingTimer) clearTimeout(pageScrollingTimer);
     else document.documentElement.setAttribute("data-scrolling", "");
     pageScrollingTimer = setTimeout(() => {
