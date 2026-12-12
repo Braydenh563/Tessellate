@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9709, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14006, test files 4146, tests 29005, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9709, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14006, test files 4148, tests 29012, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9709)
 
@@ -138,22 +138,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutThing` | frontend/js/note-cards.js:471 |
-| `entryCardControlWrites` | frontend/js/note-cards.js:490 |
-| `entryCardControls` | frontend/js/note-cards.js:484 |
-| `entryListSetStop` | frontend/js/note-cards.js:511 |
+| `askAtlasAboutThing` | frontend/js/note-cards.js:475 |
+| `entryCardControlWrites` | frontend/js/note-cards.js:494 |
+| `entryCardControls` | frontend/js/note-cards.js:488 |
+| `entryListSetStop` | frontend/js/note-cards.js:515 |
 | `fitNoteMetas` | frontend/js/note-cards.js:359 |
 | `fitNoteMetasDue` | frontend/js/note-cards.js:351 |
 | `libraryListsBoard` | frontend/js/note-cards.js:245 |
 | `loadMapBoardIndex` | frontend/js/note-cards.js:180 |
-| `makeUnlinkAccessible` | frontend/js/note-cards.js:524 |
+| `makeUnlinkAccessible` | frontend/js/note-cards.js:528 |
 | `mapBoardById` | frontend/js/note-cards.js:208 |
 | `mapBoardRows` | frontend/js/note-cards.js:234 |
 | `mapBoardTitled` | frontend/js/note-cards.js:220 |
 | `mapChip` | frontend/js/note-cards.js:118 |
 | `mapCountLabel` | frontend/js/note-cards.js:69 |
 | `mapPreview` | frontend/js/note-cards.js:32 |
-| `showNoteInGraph` | frontend/js/note-cards.js:464 |
+| `showNoteInGraph` | frontend/js/note-cards.js:468 |
 
 ### frontend/js/menus.js (33)
 
@@ -22422,30 +22422,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Led` | src/tessellate/ai/guide_lead.py:49 |
-| `_bare` | src/tessellate/ai/guide_lead.py:175 |
+| `_bare` | src/tessellate/ai/guide_lead.py:180 |
 | `_first_clause` | src/tessellate/ai/guide_lead.py:78 |
-| `_fronted` | src/tessellate/ai/guide_lead.py:155 |
+| `_fronted` | src/tessellate/ai/guide_lead.py:160 |
 | `_has_phrase` | src/tessellate/ai/guide_lead.py:124 |
-| `_help_sentences` | src/tessellate/ai/guide_lead.py:319 |
-| `_opening_lead` | src/tessellate/ai/guide_lead.py:159 |
+| `_help_sentences` | src/tessellate/ai/guide_lead.py:324 |
+| `_opening_lead` | src/tessellate/ai/guide_lead.py:164 |
 | `_sentences` | src/tessellate/ai/guide_lead.py:97 |
 | `_stem` | src/tessellate/ai/guide_lead.py:66 |
 | `_stems` | src/tessellate/ai/guide_lead.py:74 |
-| `_subject_lead` | src/tessellate/ai/guide_lead.py:180 |
+| `_subject_lead` | src/tessellate/ai/guide_lead.py:185 |
 | `_subject_sentence` | src/tessellate/ai/guide_lead.py:106 |
 | `_titled` | src/tessellate/ai/guide_lead.py:101 |
-| `follow_topics` | src/tessellate/ai/guide_lead.py:285 |
-| `hands_over` | src/tessellate/ai/guide_lead.py:231 |
-| `help_sentences` | src/tessellate/ai/guide_lead.py:302 |
-| `lead_for` | src/tessellate/ai/guide_lead.py:203 |
+| `follow_topics` | src/tessellate/ai/guide_lead.py:290 |
+| `hands_over` | src/tessellate/ai/guide_lead.py:236 |
+| `help_sentences` | src/tessellate/ai/guide_lead.py:307 |
+| `lead_for` | src/tessellate/ai/guide_lead.py:208 |
 | `own_topic` | src/tessellate/ai/guide_lead.py:60 |
-| `place_last` | src/tessellate/ai/guide_lead.py:358 |
-| `reached` | src/tessellate/ai/guide_lead.py:375 |
-| `related_titles` | src/tessellate/ai/guide_lead.py:341 |
-| `short_opening` | src/tessellate/ai/guide_lead.py:364 |
-| `state_line` | src/tessellate/ai/guide_lead.py:332 |
+| `place_last` | src/tessellate/ai/guide_lead.py:363 |
+| `reached` | src/tessellate/ai/guide_lead.py:380 |
+| `related_titles` | src/tessellate/ai/guide_lead.py:346 |
+| `short_opening` | src/tessellate/ai/guide_lead.py:369 |
+| `state_line` | src/tessellate/ai/guide_lead.py:337 |
 | `subject_of` | src/tessellate/ai/guide_lead.py:86 |
-| `yes_no` | src/tessellate/ai/guide_lead.py:258 |
+| `yes_no` | src/tessellate/ai/guide_lead.py:263 |
 
 ### src/tessellate/ai/guide_outside.py (6)
 
@@ -31408,51 +31408,51 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_calling` | src/tessellate/core/jobruns_calls.py:45 |
-| `_named` | src/tessellate/core/jobruns_calls.py:54 |
-| `_open_call` | src/tessellate/core/jobruns_calls.py:71 |
-| `_origin_of` | src/tessellate/core/jobruns_calls.py:61 |
-| `_outside` | src/tessellate/core/jobruns_calls.py:24 |
-| `_purpose` | src/tessellate/core/jobruns_calls.py:28 |
-| `_seconds` | src/tessellate/core/jobruns_calls.py:37 |
-| `_why_of` | src/tessellate/core/jobruns_calls.py:67 |
-| `model_call` | src/tessellate/core/jobruns_calls.py:84 |
-| `model_stream` | src/tessellate/core/jobruns_calls.py:121 |
+| `_calling` | src/tessellate/core/jobruns_calls.py:50 |
+| `_named` | src/tessellate/core/jobruns_calls.py:59 |
+| `_open_call` | src/tessellate/core/jobruns_calls.py:76 |
+| `_origin_of` | src/tessellate/core/jobruns_calls.py:66 |
+| `_outside` | src/tessellate/core/jobruns_calls.py:29 |
+| `_purpose` | src/tessellate/core/jobruns_calls.py:33 |
+| `_seconds` | src/tessellate/core/jobruns_calls.py:42 |
+| `_why_of` | src/tessellate/core/jobruns_calls.py:72 |
+| `model_call` | src/tessellate/core/jobruns_calls.py:89 |
+| `model_stream` | src/tessellate/core/jobruns_calls.py:126 |
 
 ### src/tessellate/core/jobs.py (30)
 
 | Name | File:line |
 |---|---|
-| `Job` | src/tessellate/core/jobs.py:276 |
-| `JobStopped` | src/tessellate/core/jobs.py:251 |
-| `Pool` | src/tessellate/core/jobs.py:376 |
-| `_cpu_width` | src/tessellate/core/jobs.py:69 |
-| `_resolve` | src/tessellate/core/jobs.py:979 |
-| `_seat` | src/tessellate/core/jobs.py:811 |
-| `_seated` | src/tessellate/core/jobs.py:821 |
-| `_start_heartbeat` | src/tessellate/core/jobs.py:197 |
-| `_unseat` | src/tessellate/core/jobs.py:816 |
-| `cancel_kind` | src/tessellate/core/jobs.py:984 |
-| `check_stop` | src/tessellate/core/jobs.py:263 |
-| `enqueue` | src/tessellate/core/jobs.py:1036 |
-| `forget` | src/tessellate/core/jobs.py:1063 |
-| `future` | src/tessellate/core/jobs.py:886 |
-| `in_flight` | src/tessellate/core/jobs.py:1051 |
-| `join_threads` | src/tessellate/core/jobs.py:926 |
-| `label_for` | src/tessellate/core/jobs.py:237 |
-| `pending` | src/tessellate/core/jobs.py:1047 |
-| `pool` | src/tessellate/core/jobs.py:1022 |
-| `reading` | src/tessellate/core/jobs.py:827 |
-| `readings` | src/tessellate/core/jobs.py:840 |
-| `resubmit` | src/tessellate/core/jobs.py:1059 |
-| `resume` | src/tessellate/core/jobs.py:1071 |
-| `shutdown` | src/tessellate/core/jobs.py:1094 |
-| `stop_all` | src/tessellate/core/jobs.py:1000 |
-| `stop_requested` | src/tessellate/core/jobs.py:256 |
-| `stop_running` | src/tessellate/core/jobs.py:1083 |
-| `stop_threads` | src/tessellate/core/jobs.py:912 |
-| `thread` | src/tessellate/core/jobs.py:870 |
-| `threads` | src/tessellate/core/jobs.py:902 |
+| `Job` | src/tessellate/core/jobs.py:277 |
+| `JobStopped` | src/tessellate/core/jobs.py:252 |
+| `Pool` | src/tessellate/core/jobs.py:377 |
+| `_cpu_width` | src/tessellate/core/jobs.py:70 |
+| `_resolve` | src/tessellate/core/jobs.py:986 |
+| `_seat` | src/tessellate/core/jobs.py:812 |
+| `_seated` | src/tessellate/core/jobs.py:822 |
+| `_start_heartbeat` | src/tessellate/core/jobs.py:198 |
+| `_unseat` | src/tessellate/core/jobs.py:817 |
+| `cancel_kind` | src/tessellate/core/jobs.py:991 |
+| `check_stop` | src/tessellate/core/jobs.py:264 |
+| `enqueue` | src/tessellate/core/jobs.py:1043 |
+| `forget` | src/tessellate/core/jobs.py:1070 |
+| `future` | src/tessellate/core/jobs.py:893 |
+| `in_flight` | src/tessellate/core/jobs.py:1058 |
+| `join_threads` | src/tessellate/core/jobs.py:933 |
+| `label_for` | src/tessellate/core/jobs.py:238 |
+| `pending` | src/tessellate/core/jobs.py:1054 |
+| `pool` | src/tessellate/core/jobs.py:1029 |
+| `reading` | src/tessellate/core/jobs.py:828 |
+| `readings` | src/tessellate/core/jobs.py:841 |
+| `resubmit` | src/tessellate/core/jobs.py:1066 |
+| `resume` | src/tessellate/core/jobs.py:1078 |
+| `shutdown` | src/tessellate/core/jobs.py:1101 |
+| `stop_all` | src/tessellate/core/jobs.py:1007 |
+| `stop_requested` | src/tessellate/core/jobs.py:257 |
+| `stop_running` | src/tessellate/core/jobs.py:1090 |
+| `stop_threads` | src/tessellate/core/jobs.py:919 |
+| `thread` | src/tessellate/core/jobs.py:871 |
+| `threads` | src/tessellate/core/jobs.py:909 |
 
 ### src/tessellate/core/jobstore.py (40)
 
@@ -35828,7 +35828,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29005)
+## Tests (29012)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37810,6 +37810,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_guide_audit_g5_l252.py | 2 |
 | tests/test_guide_call_me_l241.py | 2 |
 | tests/test_guide_composed_787.py | 18 |
+| tests/test_guide_control_aliases_l560.py | 3 |
 | tests/test_guide_gaps.py | 3 |
 | tests/test_guide_intent.py | 9 |
 | tests/test_guide_lead_1110.py | 12 |
@@ -38333,6 +38334,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_mindmap_fill.py | 3 |
 | tests/test_mindmap_fresh_topic_undo_l672.py | 2 |
 | tests/test_misspelling_provenance.py | 3 |
+| tests/test_model_call_named_by_cause_l559.py | 3 |
 | tests/test_model_cards.py | 30 |
 | tests/test_model_connect_timeout.py | 2 |
 | tests/test_model_context_z70.py | 3 |
@@ -38436,7 +38438,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_making.py | 1 |
 | tests/test_note_memberships.py | 18 |
 | tests/test_note_menu_groups_129.py | 4 |
-| tests/test_note_meta_line.py | 8 |
+| tests/test_note_meta_line.py | 9 |
 | tests/test_note_offer_calendar.py | 3 |
 | tests/test_note_offers.py | 14 |
 | tests/test_note_open_cap_467.py | 2 |
@@ -40406,12 +40408,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:76 |
+| Needs hardware | docs/roadmap/LEDGER.md:73 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:71 |
+| Owner calls | docs/roadmap/LEDGER.md:69 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40593,7 +40595,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:81 |
+| Plan session briefs | docs/roadmap/LEDGER.md:78 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40655,25 +40657,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:97 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:181 |
-| documents | docs/roadmap/LEDGER.md:46 |
-| documents | docs/roadmap/LEDGER.md:121 |
-| general | docs/roadmap/LEDGER.md:60 |
+| chat | docs/roadmap/LEDGER.md:94 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:178 |
+| documents | docs/roadmap/LEDGER.md:44 |
+| documents | docs/roadmap/LEDGER.md:118 |
+| general | docs/roadmap/LEDGER.md:58 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:85 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:193 |
+| graph | docs/roadmap/LEDGER.md:82 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:190 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:48 |
-| mindmap | docs/roadmap/LEDGER.md:133 |
-| timeline | docs/roadmap/LEDGER.md:53 |
-| timeline | docs/roadmap/LEDGER.md:157 |
-| ui-modernisation | docs/roadmap/LEDGER.md:50 |
-| ui-modernisation | docs/roadmap/LEDGER.md:145 |
-| whiteboard | docs/roadmap/LEDGER.md:43 |
-| whiteboard | docs/roadmap/LEDGER.md:109 |
-| world-class | docs/roadmap/LEDGER.md:56 |
-| world-class | docs/roadmap/LEDGER.md:169 |
+| mindmap | docs/roadmap/LEDGER.md:46 |
+| mindmap | docs/roadmap/LEDGER.md:130 |
+| timeline | docs/roadmap/LEDGER.md:51 |
+| timeline | docs/roadmap/LEDGER.md:154 |
+| ui-modernisation | docs/roadmap/LEDGER.md:48 |
+| ui-modernisation | docs/roadmap/LEDGER.md:142 |
+| whiteboard | docs/roadmap/LEDGER.md:41 |
+| whiteboard | docs/roadmap/LEDGER.md:106 |
+| world-class | docs/roadmap/LEDGER.md:54 |
+| world-class | docs/roadmap/LEDGER.md:166 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

@@ -79,6 +79,7 @@ HELP_TOPICS: list[dict] = [
             "conversion",
             "units",
             "currency",
+            "no-model badge",
         ),
         "body": (
             '"Ask your notebook" (Notes tab) and the Chat tab both answer from '
