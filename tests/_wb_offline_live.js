@@ -1,7 +1,8 @@
 // Driver for tests/test_wb_offline_outbox.py (L-whiteboard-109): the board's writes are refused (every non-GET
 // /whiteboard/ request aborted, as a dropped server answers them), a pen stroke, a placed shape and a text box's drag
-// are made, then a card, a text box (typed into) and a pasted picture are added, the writes are let through again and the server is
-// read back.
+// are made, then a card, a text box (typed into) and a pasted picture are added; then, with POST /entries refused too, the card
+// is cloned (a new note and its card, typed into) and given a mind-map branch (L-whiteboard-118); the writes are let through
+// again and the server is read back.
 const { openBoard } = require(process.env.SWEEPS + "/wb1005-lib.js");
 
 (async () => {
@@ -22,6 +23,7 @@ const { openBoard } = require(process.env.SWEEPS + "/wb1005-lib.js");
   const block = (route) => (refuse && route.request().method() !== "GET" ? route.abort() : route.continue());
   await ctx.route("**/whiteboard/**", block);
   await ctx.route("**/media/upload", block);
+  await ctx.route("**/entries", block);
 
   // A text box dragged 200px right while the writes are refused.
   const el = await page.$(`.wb-object[data-id="${text.id}"]`);
@@ -79,14 +81,39 @@ const { openBoard } = require(process.env.SWEEPS + "/wb1005-lib.js");
     toasts: [...document.querySelectorAll("#toast-box .toast-msg")].map((t) => t.textContent),
   }));
 
+  // The card's clone (typed into while it waits) and a branch off it: each a note first, then its card and a link.
+  const first = await page.evaluate(() => wbState.nodes[0]?.id);
+  await page.evaluate((id) => { wbSelectToolRef?.("select"); selectWbItem("node", id); }, first);
+  await page.evaluate(() => wbCloneConnect("right").catch((e) => { window.wbErr118 = String(e); }));
+  await page.waitForTimeout(600);
+  out.cloneEditing = await page.evaluate(() => Boolean(document.activeElement?.closest?.(".node-card")));
+  if (out.cloneEditing) {
+    await page.keyboard.type("clone typed offline");
+    await page.evaluate(() => document.activeElement.blur()); // a click away commits, as Enter does
+  }
+  await page.waitForTimeout(300);
+  await page.evaluate((id) => wbMindMapAddChild(id).catch((e) => { window.wbErr118 = String(e); }), first);
+  await page.waitForTimeout(600);
+  if (await page.evaluate(() => Boolean(document.activeElement?.closest?.(".node-card")))) await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+  out.offline2 = await page.evaluate(() => ({
+    nodes: wbState.nodes.length,
+    sketches: wbState.sketches.length,
+    unsavedDrawn: document.querySelectorAll("#whiteboard-container .wb-unsaved").length,
+    cardWords: [...document.querySelectorAll("#whiteboard-container .node-card.wb-unsaved .wb-card-content")].map((t) => t.textContent.trim()),
+    toasts: [...document.querySelectorAll("#toast-box .toast-msg")].map((t) => t.textContent),
+    error: window.wbErr118 || null,
+  }));
+
   refuse = false;
   await ctx.unroute("**/whiteboard/**");
   await ctx.unroute("**/media/upload");
+  await ctx.unroute("**/entries");
   //: The app learns the server answers again the way it does after a real outage: the banner's poll or the next request.
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   const read = () => page.evaluate(async (b) => (await api(`/whiteboard/?board_id=${b}`)).json(), board.id);
   let state = await read();
-  for (let t = 0; t < 40 && (state.sketches.length < 2 || state.nodes.length < 1 || state.objects.length < 3); t++) {
+  for (let t = 0; t < 40 && (state.sketches.length < 4 || state.nodes.length < 3 || state.objects.length < 3); t++) {
     await page.waitForTimeout(500);
     state = await read();
   }
@@ -98,12 +125,23 @@ const { openBoard } = require(process.env.SWEEPS + "/wb1005-lib.js");
     typed: state.objects.filter((o) => o.kind === "text" && o.id !== text.id).map((o) => o.data?.content),
     pictures: state.objects.filter((o) => o.kind === "image").map((o) => o.data?.url?.slice(0, 7)),
   };
+  //: The notes the clone and the branch made, and whether each new card and link names them.
+  const notes = await page.evaluate(() => apiJson("/entries?limit=200"));
+  const made = notes.filter((n) => n.id !== note.id && /New note|New branch|clone typed offline/.test(n.content || ""));
+  out.server.notes = made.map((n) => (n.content || "").trim()).sort();
+  const cards = state.nodes.filter((n) => n.entry_id !== note.id);
+  out.server.cardsLinked = cards.filter((c) => made.some((n) => n.id === c.entry_id)).length;
+  const ids = new Set(state.nodes.map((n) => n.id));
+  const links = state.sketches.map((s) => JSON.parse(s.data || "{}")).filter((d) => /^link-/.test(d.type || ""));
+  out.server.links = links.length;
+  out.server.linksJoined = links.filter((d) => ids.has(d.sourceId) && ids.has(d.targetId) && d.sourceId !== d.targetId).length;
   out.after = await page.evaluate(() => ({
     sketches: wbState.sketches.length,
     nodes: wbState.nodes.length,
     objects: wbState.objects.length,
     unsaved: ["sketches", "nodes", "objects"].reduce((n, list) => n + wbState[list].filter((s) => typeof s.id !== "number").length, 0),
     undo: wbStacks.undo.filter((e) => e.action === "create").map((e) => `${e.kind}:${typeof e.id}`),
+    noteSteps: wbStacks.undo.filter((e) => e.action === "batch" && e.entries.some((s) => s.action === "noteMade" && typeof s.entryId === "number")).length,
     toasts: [...document.querySelectorAll("#toast-box .toast-msg")].map((t) => t.textContent),
   }));
   await browser.close();

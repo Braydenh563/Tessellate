@@ -100,7 +100,8 @@ def test_replace_picture_is_a_pictures_only_row_that_uploads_then_swaps_the_addr
         assert '"replace"' not in re.search(rf"^  {kind}: \[(.*)\],$", FMT, re.M).group(1)
     assert 'data-fmt="replace"' in HTML and 'id="wb-fmt-replace"' in HTML and 'id="wb-fmt-replace-file"' in HTML
     handler = FMT[FMT.index('on("wb-fmt-replace-file"') :][:900]
-    assert '"/media/upload"' in handler and 'wbFmtApply("replace", () => ({ url: uploaded.url })' in handler
+    #: Through the board outbox's upload (L-whiteboard-118): offline the file stays on the tab and goes with the save.
+    assert "wbInstances.outbox.upload(file)" in handler and 'wbFmtApply("replace", () => ({ url })' in handler
 
 
 def test_a_picture_has_a_draggable_crop_box_that_writes_the_same_trim() -> None:
