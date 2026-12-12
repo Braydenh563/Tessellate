@@ -132,6 +132,9 @@
 .layout-sidebar-collapsed>.sidebar-collapsed:hover,
 .layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) {
   box-shadow: var(--glass-shadow);
+  /* It floats over the page's text, so it takes the opaque ground, not `.card`'s `--card`, which
+     follows the glass slider and let the page show through the list (L-ui-modernisation-412). */
+  background-color: var(--modal-bg-opaque);
   /* Over the page, the dock (31) and the top bar (36), under the sheets and
      the menus; the literal 100 sat above the modals too (L-ui-modernisation-266). */
   z-index: var(--layer-panel);
@@ -166,6 +169,10 @@
 .layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) .sidebar-collapse-toggle {
   right: 1rem;
   left: auto;
+  /* Above the sticky head (--layer-stuck), as the pinned-open toggle is (05-sidebars-themes.css):
+     at the base rule's raised + 1 the head covered the pin and it took no hover or press
+     (L-ui-modernisation-412, elementFromPoint at its centre returned `.sidebar-head`). */
+  z-index: calc(var(--layer-stuck) + 1);
 }
 .layout-sidebar-collapsed>.sidebar-collapsed:hover .sidebar-collapse-toggle .icon-collapsed,
 .layout-sidebar-collapsed>.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) .sidebar-collapse-toggle .icon-collapsed {

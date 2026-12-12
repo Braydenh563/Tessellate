@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
+| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 19 | 0 | 0 | 0 | 19 |
 | general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 89 | 0 | 0 | 0 | 89 |
+| all | 0 | 88 | 0 | 0 | 0 | 88 |
 
 ## graph
 
@@ -88,7 +88,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-411** `ui-modernisation` open, M: Settings, Models extras cards (owner: 'some areas of poor ui'): the warning line runs off the card on one line with its icon drawn as a broken bold A over the text; the llama-cpp-python card's note is developer prose (wheels, CUDA/ROCm, owning load/unload) over three lines; Install shows on a card marked Not ready yet; '2 of 3 installed ... Not installable in one click yet. The package below says what is left.' Then a ux-auditor pass over Settings. From owner 2026-12-12 ~14:40Z (chat, screenshots).
-- [ ] **L-ui-modernisation-412** `ui-modernisation` open, S: Collapsed notes sidebar: the flyout's pin button takes no hover or click, so the sidebar cannot be pinned open again; the flyout is also see-through over the Ask page behind it (owner screenshot). From owner 2026-12-12.
 - [ ] **L-ui-modernisation-414** `ui-modernisation` open, M: Notes Cards view (#notes-view-cards) is one full-width column, the same shape as Rows with more text; at a wide window it becomes a masonry of note cards (column count from the list's width against a min card width, 1 column on a phone), placed row-major so reading order stays newest-first left to right, placement stable across renders and loads (no reshuffle, cf L-general-445), a reply thread kept together inside its parent card; Rows unchanged. From owner 2026-12-12.
 
 ## timeline
