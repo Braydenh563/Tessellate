@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9640, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4022, tests 28475, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9640, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4023, tests 28476, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9640)
 
@@ -35504,7 +35504,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28475)
+## Tests (28476)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39251,6 +39251,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_warm12_1101.py | 10 |
 | tests/test_warm_no_bundle_pull.py | 6 |
 | tests/test_warm_reads_l169.py | 3 |
+| tests/test_warm_timer_955.py | 1 |
 | tests/test_watched_run_after_reload_l514.py | 2 |
 | tests/test_wb2_1025.py | 14 |
 | tests/test_wb3_format_1026.py | 2 |
@@ -40211,7 +40212,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:381 |
 | documents | docs/roadmap/LEDGER.md:127 |
 | documents | docs/roadmap/LEDGER.md:321 |
-| general | docs/roadmap/LEDGER.md:229 |
+| general | docs/roadmap/LEDGER.md:228 |
 | graph | docs/roadmap/LEDGER.md:22 |
 | graph | docs/roadmap/LEDGER.md:285 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:393 |
