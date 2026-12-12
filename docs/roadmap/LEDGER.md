@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 21 | 0 | 0 | 0 | 21 |
+| chat | 0 | 20 | 0 | 0 | 0 | 20 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 1 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 6 | 0 | 0 | 0 | 6 |
-| all | 0 | 32 | 1 | 0 | 0 | 33 |
+| all | 0 | 31 | 1 | 0 | 0 | 32 |
 
 ## graph
 
@@ -42,7 +42,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-407** `chat` open, S: Held directives: the non-streaming /chat route (_composed_chat) is not hooked; only /chat/stream holds. From INBOX-2026-12-07-held-context. Evidence: chat_service.stream_lines hooked; blocking_turn and _composed_chat are not, and no client surface posts to /chat (API and scripts only)
 - [ ] **L-chat-408** `chat` open, S: Held directives: the popup agent and the documents assistant show the Just this chat or Always choice as text, without one-tap chips. From INBOX-2026-12-07-held-context. Evidence: palette.js and documents-codekit.js do not render the asks offer
 - [ ] **L-chat-409** `chat` open, S: Held directives: a real-model check of the prompt line (pirate, 24 hour time, British spelling) is unverified; tests use the fake transport. From INBOX-2026-12-07-held-context. Evidence: tests/test_chat_directives.py uses fake_ollama
-- [ ] **L-chat-414** `chat` open, L: Composer draws kanban, xychart, quadrant and sequence diagrams. From owner 2026-12-07 library utilisation. Evidence: composer_mermaid.py:70-78 asks for 8 shapes (flowchart, timeline, mindmap, gantt, pie, er, class, state); Mermaid 12.2.0 bundled also draws kanban, xychart, quadrantChart, sequenceDiagram, sankey, journey. Kanban from a note's checklist (done, to do), xychart from numbers in a money or habit note, quadrant for a priority matrix, sequence from a dialogue note
 
 ## whiteboard
 - [ ] **L-whiteboard-107** `whiteboard` open, M: Quick sketch brush strokes drawn by perfect-freehand. From owner 2026-12-07 library utilisation. Evidence: sketch-pad.js:1001-1006 brush is quadratic midpoints with one pressure scale per segment (944-945), so width steps at each segment; perfect-freehand 1.2.3 is bundled and used only by whiteboard-ink-more.js:41. Pass getStroke through the host object so the pad stays self-contained
