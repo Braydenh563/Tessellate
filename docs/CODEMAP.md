@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14022, test files 4159, tests 29062, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14023, test files 4159, tests 29062, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9721)
 
@@ -17240,7 +17240,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14022)
+## Backend modules (14023)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31395,6 +31395,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `wait_until_answering` | src/tessellate/core/instance_lock.py:300 |
 | `write_lock` | src/tessellate/core/instance_lock.py:99 |
 
+### src/tessellate/core/jobcarry.py (1)
+
+| Name | File:line |
+|---|---|
+| `carried` | src/tessellate/core/jobcarry.py:18 |
+
 ### src/tessellate/core/jobrun_log.py (5)
 
 | Name | File:line |
@@ -31460,36 +31466,36 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Job` | src/tessellate/core/jobs.py:277 |
-| `JobStopped` | src/tessellate/core/jobs.py:252 |
-| `Pool` | src/tessellate/core/jobs.py:377 |
-| `_cpu_width` | src/tessellate/core/jobs.py:70 |
-| `_resolve` | src/tessellate/core/jobs.py:986 |
-| `_seat` | src/tessellate/core/jobs.py:812 |
-| `_seated` | src/tessellate/core/jobs.py:822 |
-| `_start_heartbeat` | src/tessellate/core/jobs.py:198 |
-| `_unseat` | src/tessellate/core/jobs.py:817 |
-| `cancel_kind` | src/tessellate/core/jobs.py:991 |
-| `check_stop` | src/tessellate/core/jobs.py:264 |
-| `enqueue` | src/tessellate/core/jobs.py:1043 |
-| `forget` | src/tessellate/core/jobs.py:1070 |
-| `future` | src/tessellate/core/jobs.py:893 |
-| `in_flight` | src/tessellate/core/jobs.py:1058 |
-| `join_threads` | src/tessellate/core/jobs.py:933 |
-| `label_for` | src/tessellate/core/jobs.py:238 |
-| `pending` | src/tessellate/core/jobs.py:1054 |
-| `pool` | src/tessellate/core/jobs.py:1029 |
-| `reading` | src/tessellate/core/jobs.py:828 |
-| `readings` | src/tessellate/core/jobs.py:841 |
-| `resubmit` | src/tessellate/core/jobs.py:1066 |
-| `resume` | src/tessellate/core/jobs.py:1078 |
-| `shutdown` | src/tessellate/core/jobs.py:1101 |
-| `stop_all` | src/tessellate/core/jobs.py:1007 |
-| `stop_requested` | src/tessellate/core/jobs.py:257 |
-| `stop_running` | src/tessellate/core/jobs.py:1090 |
-| `stop_threads` | src/tessellate/core/jobs.py:919 |
-| `thread` | src/tessellate/core/jobs.py:871 |
-| `threads` | src/tessellate/core/jobs.py:909 |
+| `Job` | src/tessellate/core/jobs.py:276 |
+| `JobStopped` | src/tessellate/core/jobs.py:251 |
+| `Pool` | src/tessellate/core/jobs.py:376 |
+| `_cpu_width` | src/tessellate/core/jobs.py:69 |
+| `_resolve` | src/tessellate/core/jobs.py:980 |
+| `_seat` | src/tessellate/core/jobs.py:811 |
+| `_seated` | src/tessellate/core/jobs.py:821 |
+| `_start_heartbeat` | src/tessellate/core/jobs.py:197 |
+| `_unseat` | src/tessellate/core/jobs.py:816 |
+| `cancel_kind` | src/tessellate/core/jobs.py:985 |
+| `check_stop` | src/tessellate/core/jobs.py:263 |
+| `enqueue` | src/tessellate/core/jobs.py:1037 |
+| `forget` | src/tessellate/core/jobs.py:1064 |
+| `future` | src/tessellate/core/jobs.py:887 |
+| `in_flight` | src/tessellate/core/jobs.py:1052 |
+| `join_threads` | src/tessellate/core/jobs.py:927 |
+| `label_for` | src/tessellate/core/jobs.py:237 |
+| `pending` | src/tessellate/core/jobs.py:1048 |
+| `pool` | src/tessellate/core/jobs.py:1023 |
+| `reading` | src/tessellate/core/jobs.py:827 |
+| `readings` | src/tessellate/core/jobs.py:840 |
+| `resubmit` | src/tessellate/core/jobs.py:1060 |
+| `resume` | src/tessellate/core/jobs.py:1072 |
+| `shutdown` | src/tessellate/core/jobs.py:1095 |
+| `stop_all` | src/tessellate/core/jobs.py:1001 |
+| `stop_requested` | src/tessellate/core/jobs.py:256 |
+| `stop_running` | src/tessellate/core/jobs.py:1084 |
+| `stop_threads` | src/tessellate/core/jobs.py:913 |
+| `thread` | src/tessellate/core/jobs.py:870 |
+| `threads` | src/tessellate/core/jobs.py:903 |
 
 ### src/tessellate/core/jobstore.py (40)
 

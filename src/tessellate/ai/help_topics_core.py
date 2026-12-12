@@ -83,8 +83,7 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             '"Ask your notebook" (Notes tab) and the Chat tab both answer from '
-            "saved notes, with the raw notes beside the answer, each saying why "
-            "it is there; "
+            "saved notes, with the raw notes beside the answer, each saying why it is there; "
             "Enter asks and Escape clears the question, and the clock button "
             "answers from your notes as they were on a day you pick. Its AI switch "
             "picks who answers: off, the answer is marked Composer, from your notes, quoted from your "
