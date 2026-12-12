@@ -132,7 +132,7 @@ def test_the_slash_code_block_never_leaves_an_open_fence_on_undo():
     editor = _js("editor.js")
     row = next(line for line in editor.splitlines() if 'id: "codeblock"' in line)
     assert 'editorBlock(t, "```", "", "\\n\\n```", { caretInside: true })' in row
-    finish = editor.split("function editorFinishFence(")[1].split("\n}\n")[0]
+    finish = _js("editor-selection-bar.js").split("function editorFinishFence(")[1].split("\n}\n")[0]
     assert "closed ? word :" in finish
 
 

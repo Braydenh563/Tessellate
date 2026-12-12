@@ -1278,12 +1278,18 @@ body.scroll-top-visible .skills-split > .tab-main {
 }
 
 
-/* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Learned
-       switches (9px hover bleed) and the Library's filter row (4px focus bleed)
-       counted as horizontal overflow of their box; `overflow: clip` with a
-       margin keeps the bleed drawn and the box's scroll width its own. */
+/* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Library's
+       filter row (4px focus bleed) counted as horizontal overflow of its box;
+       `overflow: clip` with a margin keeps the bleed drawn and the box's scroll
+       width its own. The Learned switches' 9px bleed is held by the box itself:
+       it takes the bleed as padding and gives it back as margin, so the rows
+       sit where they did and the box no longer scrolls sideways (717 over 708
+       at 1440, 329 over 320 at 390: L-chat-523). */
 #learned-switches,
-#learned-switches .learned-switch-stack,
+#learned-switches .learned-switch-stack {
+  margin-inline: calc(-1 * var(--space-3) - 1px);
+  padding-inline: calc(var(--space-3) + 1px);
+}
 .library-controls {
   overflow: clip;
   overflow-clip-margin: 14px;

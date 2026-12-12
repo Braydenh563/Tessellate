@@ -630,7 +630,7 @@ function editorBlockRows(context) {
   if (inDocument) {
     add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
   }
-  add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { editorBlock(t, "```", "", "\n\n```", { caretInside: true }); editorOpenMenu(t, "```"); } });
+  add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { t.codeBlockStart = { text: t.value, from: t.selectionStart, to: t.selectionEnd }; editorBlock(t, "```", "", "\n\n```", { caretInside: true }); editorOpenMenu(t, "```"); } });
   if (inDocument) {
     //: A starter the document's Live view draws at once (OPEN 1119): an empty
     //: ```mermaid fence drew nothing until its syntax was looked up.
@@ -903,22 +903,7 @@ function editorCloseMenu(reason = "") {
   if (trigger === "```" && reason !== "ran" && textarea && editorTokenAt(textarea, "```")) {
     editorFinishFence(textarea, editorTokenAt(textarea, "```").fragment.trim());
   }
-}
-
-//: Write the rest of a code block after "```lang" and put the caret on its
-//: first line.
-function editorFinishFence(textarea, fence) {
-  const token = editorTokenAt(textarea, "```");
-  if (!token) return;
-  const at = token.start + 3;
-  const word = String(fence || "").replace(/[^\w#+.-]/g, "");
-  //: The / menu's Code block writes both fences at once, so no undo step leaves one open
-  //: (L-documents-197); a fence typed by hand is closed here.
-  const closed = String(textarea.value || "").startsWith("\n\n```", textarea.selectionEnd);
-  editorSplice(textarea, at, textarea.selectionStart, closed ? word : `${word}\n\n\`\`\``, {
-    from: word.length + 1,
-    to: word.length + 1,
-  });
+  if (textarea && reason !== "ran") textarea.codeBlockStart = null;
 }
 
 // The half-typed token immediately before the caret, or null.
@@ -1521,7 +1506,7 @@ function editorRefreshMenu() {
 //:
 //: So the body is a function, and documents.js's update listener calls it for
 //: the engine. One implementation, two ways in.
-function editorHandleInput(textarea) {
+function editorHandleInput(textarea, typed = false) {
   if (!textarea) return;
   if (!editorSurfaceKind(textarea)) return;
   //: A code file's "/" is a comment or a path and "[[" is an index: neither
@@ -1548,5 +1533,6 @@ function editorHandleInput(textarea) {
       return;
     }
   }
+  if (editorHandleInput.fenceOpens(textarea, typed)) editorOpenMenu(textarea, "```");
 }
 

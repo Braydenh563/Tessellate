@@ -17590,6 +17590,28 @@ input[type="color"].wb-mixed {
   gap: var(--space-1);
 }
 
+/* The panel's options button is for a phone only: there the panel folds to one row
+   (search, Next, Previous, Options, Close) and the rest opens from Options
+   (L-documents-235: 348 of the editor's 443 px at 390). */
+:is(.doc-editor, .note-surface) .cm-search .cm-search-more {
+  display: none;
+}
+
+@media (max-width: 599.98px) {
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-more {
+    display: inline-block;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search.cm-search-folded > :not(input[name="search"], button[name="next"], button[name="prev"], .cm-search-more, button[name="close"]) {
+    display: none;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search.cm-search-folded input[name="search"] {
+    flex: 1 1 var(--space-6);
+    min-inline-size: 0;
+  }
+}
+
 :is(.doc-editor, .note-surface) .cm-search button[name="close"] {
   color: var(--muted);
   background: none;

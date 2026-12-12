@@ -74,6 +74,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Documents: the Find panel folds to one row on a phone with an Options button for the rest, 348 px down to 56 (L-documents-235).
+- Documents: the language pick after Code block joins its undo step, and typing three backticks at a line start opens the language menu (L-documents-233, 236, 234).
+- Chat: persona faces, licence links, Ask history buttons and web result titles meet the target size, and learned switches no longer scroll sideways (L-chat-523, 545).
 - Ask: a reload shows the answer the tab last asked again, from Ask history with its sources, without asking again (L-chat-554).
 - Chat: a new chat gets its address (#/chat/<id>) on its first save, so a reload reopens it rather than starting a new chat (L-chat-549).
 - Chat: a group heading in an answer is a sentence ("Two more notes touch on cloud computing only loosely:"), a name keeps the casing the notes write ("AWS", "Japan"), the search-by-meaning hint shows once per conversation and not under a world question, and a found answer's tail no longer says "your notes" without naming one (L-chat-490, L-chat-491, L-chat-488, L-chat-503).

@@ -2904,8 +2904,9 @@ li.link-source {
 .ask-history-toolbar > input,
 .ask-history-toolbar > label,
 .ask-history-toolbar > button:not(.menu-item) {
-  height: var(--control-h);
-  min-height: var(--control-h);
+  /* Clear and Close were 32 tall on a phone (L-chat-545): the target token is the floor. */
+  height: max(var(--control-h), var(--target-min));
+  min-height: max(var(--control-h), var(--target-min));
   padding-block: 0;
   margin: 0;
 }
@@ -2960,8 +2961,9 @@ li.link-source {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--control-h-dense);
-  height: var(--control-h-dense);
+  /* Pin and delete in the Ask history were 40 on a phone (L-chat-545): the target token is the floor. */
+  width: max(var(--control-h-dense), var(--target-min));
+  height: max(var(--control-h-dense), var(--target-min));
   padding: 0;
   background: none;
   border: none;
@@ -6113,6 +6115,12 @@ select {
 }
 .model-card-facts {
   margin: 0;
+}
+/* The licence link is a control: it was 15 px tall inline (L-chat-523), now the target token (28, 44 on touch). */
+.model-card-facts a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
 }
 .model-card-good {
   margin: 0;

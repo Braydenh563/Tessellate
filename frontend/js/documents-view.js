@@ -536,7 +536,7 @@ function docCmUpdate(update) {
     //: which the engine never raises for a typed character: it applies the
     //: change itself. Called rather than dispatched, so there is no synthetic
     //: event on a contenteditable and no second pass through this pipeline.
-    if (typeof editorHandleInput === "function") editorHandleInput(docSurface());
+    if (typeof editorHandleInput === "function") editorHandleInput(docSurface(), update.transactions.some((tr) => tr.isUserEvent("input.type")));
     if (!$("doc-suggest-menu")?.classList.contains("hidden")) closeDocSuggest();
   } else if (!$("doc-suggest-menu")?.classList.contains("hidden")) {
     //: **The word moved without a scroll.** Putting the caret on a line, or
