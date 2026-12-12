@@ -64,7 +64,12 @@ function read(page) {
         if ((nx - n.x) ** 2 + (ny - n.y) ** 2 < r * r) { onDots += 1; break; }
       }
     }
-    return { k: Math.round(k * 100) / 100, inView: s.nodes.filter(inView).length, drawn: boxes.length, wanted: s.labelsWanted, hubs: top.filter((n) => named.has(n.id)).length, overlaps, onDots };
+    //: Names drawn shorter than the note's preview (the server's 40 characters), and their mean
+    //: length (L-graph-61: every name was cut at 26 to 36 whatever the room).
+    const texts = boxes.map((b) => (s.byId.get(b.id) || {})._labelText || '');
+    const cut = boxes.filter((b, i) => texts[i].length < ((s.byId.get(b.id) || {}).preview || '').length).length;
+    const chars = texts.length ? Math.round(texts.reduce((a, x) => a + x.length, 0) / texts.length) : 0;
+    return { k: Math.round(k * 100) / 100, inView: s.nodes.filter(inView).length, drawn: boxes.length, cut, chars, wanted: s.labelsWanted, hubs: top.filter((n) => named.has(n.id)).length, overlaps, onDots };
   });
 }
 

@@ -258,6 +258,39 @@
       });
   }
 
+  //: **The free width beside each name, in screen px** (L-graph-61: every name was cut at 26 to 36
+  //: characters, 14 on a phone, even at k 3.66 with room beside it). A name centred under its dot
+  //: may reach the nearest other dot at its height, less 4 px; two names that then meet are the
+  //: placer's to part (`gcPlaceLabels`). Halving the gap left 9 of 16 names cut at k 3.66 on 40
+  //: notes, against 3 of 15. The dots are sorted by height once a frame, so each name reads only its band.
+  function gcLabelRooms(f, labelled, drawn) {
+    const { s, k } = f;
+    const dots = drawn.map((node) => ({ node, x: node.x, y: node.y, r: gcDotR(node, s) })).sort((a, b) => a.y - b.y);
+    const rooms = new Map();
+    const bandPx = 20 / k;
+    let reach = 0;
+    for (const dot of dots) reach = Math.max(reach, dot.r);
+    for (const node of labelled) {
+      const r = gcDotR(node, s);
+      let lo = 0, hi = dots.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (dots[mid].y < node.y - r - reach - bandPx) lo = mid + 1;
+        else hi = mid;
+      }
+      let free = Infinity;
+      for (let i = lo; i < dots.length && dots[i].y <= node.y + r + reach + bandPx; i++) {
+        const dot = dots[i];
+        if (dot.node === node || Math.abs(dot.y - node.y) > Math.max(r, dot.r) + bandPx) continue;
+        free = Math.min(free, 2 * (Math.abs(dot.x - node.x) - dot.r) - 8 / k);
+      }
+      //: The view's own edges bound it too: a name past the edge is not read.
+      const left = (node.x * k + f.t.x), right = s.dims.w - left;
+      rooms.set(node, Math.max(0, Math.min(free * k, 2 * Math.min(left, right))));
+    }
+    return rooms;
+  }
+
   function gcLabelItems(f, labelled, drawn, book, size, beside) {
     const { s, k, hl } = f;
     // **Labels do not stack.** Reported with a screenshot: with the Labels
@@ -332,8 +365,9 @@
     //: Past the name zoom (`gcDotScale` below 1) a name may cross a line (`GC_LABEL_ZOOM_SHARE`).
     const zoomed = !beside && Boolean(s.dotZoomed);
     const items = [];
+    const rooms = beside ? null : gcLabelRooms(f, labelled, drawn);
     for (const node of labelled) {
-      const text = GC.gcLabelText(node, s);
+      const text = GC.gcLabelText(node, s, rooms && rooms.get(node));
       // `measureText` is cheap but not free at a few hundred labels a frame,
       // and the answer only changes when the text or the zoom does. The zoom
       // is only a scale: see `gcLabelWidth` for why that is not a re-measure.
@@ -604,5 +638,5 @@
     }
   }
 
-  Object.assign(GC, { gcAddLandmarkLabels, gcDrawRings, gcDrawScorePills, gcFrameEnd, gcPaintNodes, gcSeatLabels });
+  Object.assign(GC, { gcAddLandmarkLabels, gcDrawRings, gcDrawScorePills, gcFrameEnd, gcLabelRooms, gcPaintNodes, gcSeatLabels });
 })();
