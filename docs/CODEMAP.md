@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9686, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4112, tests 28881, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9686, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4112, tests 28883, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9686)
 
@@ -4383,9 +4383,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `found` | frontend/js/documents-code-lint.js:24 |
 | `js` | frontend/js/documents-code-lint.js:26 |
-| `load` | frontend/js/documents-code-lint.js:160 |
-| `py` | frontend/js/documents-code-lint.js:125 |
-| `ruffReady` | frontend/js/documents-code-lint.js:104 |
+| `load` | frontend/js/documents-code-lint.js:162 |
+| `py` | frontend/js/documents-code-lint.js:127 |
+| `ruffReady` | frontend/js/documents-code-lint.js:106 |
 
 ### frontend/js/documents-code-run.js (43)
 
@@ -4440,35 +4440,35 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCodeSymbols` | frontend/js/documents-code-tools.js:8 |
-| `docDebugAct` | frontend/js/documents-code-tools.js:639 |
-| `docDebugBegin` | frontend/js/documents-code-tools.js:609 |
-| `docDebugBreaks` | frontend/js/documents-code-tools.js:677 |
-| `docDebugEnded` | frontend/js/documents-code-tools.js:627 |
-| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:712 |
-| `docDebugKey` | frontend/js/documents-code-tools.js:667 |
-| `docDebugOn` | frontend/js/documents-code-tools.js:576 |
-| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:701 |
-| `docDebugStopped` | frontend/js/documents-code-tools.js:596 |
-| `docDefinitionsOf` | frontend/js/documents-code-tools.js:283 |
-| `docFindInDocuments` | frontend/js/documents-code-tools.js:374 |
-| `docGoToDefinition` | frontend/js/documents-code-tools.js:327 |
-| `docMeasureNextFrame` | frontend/js/documents-code-tools.js:98 |
-| `docPickDefinition` | frontend/js/documents-code-tools.js:316 |
-| `docPyHost` | frontend/js/documents-code-tools.js:477 |
-| `docPyWarm` | frontend/js/documents-code-tools.js:497 |
-| `docPythonDefines` | frontend/js/documents-code-tools.js:272 |
-| `docReferencesOf` | frontend/js/documents-code-tools.js:247 |
-| `docRenameSymbol` | frontend/js/documents-code-tools.js:733 |
-| `docRunOpenPythonExtra` | frontend/js/documents-code-tools.js:555 |
-| `docRunPythonReady` | frontend/js/documents-code-tools.js:461 |
-| `docRunSelectFrame` | frontend/js/documents-code-tools.js:506 |
-| `docRunSyncAvailability` | frontend/js/documents-code-tools.js:524 |
-| `docRunnable` | frontend/js/documents-code-tools.js:454 |
-| `docSetRunTimeout` | frontend/js/documents-code-tools.js:428 |
-| `docShowReferences` | frontend/js/documents-code-tools.js:348 |
-| `docStickyHeaders` | frontend/js/documents-code-tools.js:82 |
-| `docStickyScroll` | frontend/js/documents-code-tools.js:146 |
-| `docWordAt` | frontend/js/documents-code-tools.js:236 |
+| `docDebugAct` | frontend/js/documents-code-tools.js:645 |
+| `docDebugBegin` | frontend/js/documents-code-tools.js:615 |
+| `docDebugBreaks` | frontend/js/documents-code-tools.js:683 |
+| `docDebugEnded` | frontend/js/documents-code-tools.js:633 |
+| `docDebugKeepBreaks` | frontend/js/documents-code-tools.js:718 |
+| `docDebugKey` | frontend/js/documents-code-tools.js:673 |
+| `docDebugOn` | frontend/js/documents-code-tools.js:582 |
+| `docDebugSavedBreaks` | frontend/js/documents-code-tools.js:707 |
+| `docDebugStopped` | frontend/js/documents-code-tools.js:602 |
+| `docDefinitionsOf` | frontend/js/documents-code-tools.js:289 |
+| `docFindInDocuments` | frontend/js/documents-code-tools.js:380 |
+| `docGoToDefinition` | frontend/js/documents-code-tools.js:333 |
+| `docMeasureNextFrame` | frontend/js/documents-code-tools.js:104 |
+| `docPickDefinition` | frontend/js/documents-code-tools.js:322 |
+| `docPyHost` | frontend/js/documents-code-tools.js:483 |
+| `docPyWarm` | frontend/js/documents-code-tools.js:503 |
+| `docPythonDefines` | frontend/js/documents-code-tools.js:278 |
+| `docReferencesOf` | frontend/js/documents-code-tools.js:253 |
+| `docRenameSymbol` | frontend/js/documents-code-tools.js:739 |
+| `docRunOpenPythonExtra` | frontend/js/documents-code-tools.js:561 |
+| `docRunPythonReady` | frontend/js/documents-code-tools.js:467 |
+| `docRunSelectFrame` | frontend/js/documents-code-tools.js:512 |
+| `docRunSyncAvailability` | frontend/js/documents-code-tools.js:530 |
+| `docRunnable` | frontend/js/documents-code-tools.js:460 |
+| `docSetRunTimeout` | frontend/js/documents-code-tools.js:434 |
+| `docShowReferences` | frontend/js/documents-code-tools.js:354 |
+| `docStickyHeaders` | frontend/js/documents-code-tools.js:88 |
+| `docStickyScroll` | frontend/js/documents-code-tools.js:152 |
+| `docWordAt` | frontend/js/documents-code-tools.js:242 |
 
 ### frontend/js/documents-code.js (27)
 
@@ -5766,31 +5766,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `docCmApplySpellcheck` | frontend/js/documents-view.js:492 |
-| `docCmChanged` | frontend/js/documents-view.js:886 |
-| `docCmDrawFor` | frontend/js/documents-view.js:799 |
+| `docCmChanged` | frontend/js/documents-view.js:900 |
+| `docCmDrawFor` | frontend/js/documents-view.js:813 |
 | `docCmExtensions` | frontend/js/documents-view.js:352 |
-| `docCmGutter` | frontend/js/documents-view.js:922 |
+| `docCmGutter` | frontend/js/documents-view.js:936 |
 | `docCmKeymap` | frontend/js/documents-view.js:184 |
-| `docCmLanguageEffects` | frontend/js/documents-view.js:893 |
-| `docCmRepaintFindings` | frontend/js/documents-view.js:670 |
+| `docCmLanguageEffects` | frontend/js/documents-view.js:907 |
+| `docCmRepaintFindings` | frontend/js/documents-view.js:684 |
 | `docCmSpellcheck` | frontend/js/documents-view.js:481 |
-| `docCmSyncFileType` | frontend/js/documents-view.js:832 |
-| `docCmSyncGutter` | frontend/js/documents-view.js:908 |
-| `docCmSyncLanguage` | frontend/js/documents-view.js:867 |
+| `docCmSyncFileType` | frontend/js/documents-view.js:846 |
+| `docCmSyncGutter` | frontend/js/documents-view.js:922 |
+| `docCmSyncLanguage` | frontend/js/documents-view.js:881 |
 | `docCmUpdate` | frontend/js/documents-view.js:504 |
-| `docCmViewLanguage` | frontend/js/documents-view.js:857 |
-| `docFenceGutterOn` | frontend/js/documents-view.js:904 |
-| `docFindingsPlugin` | frontend/js/documents-view.js:611 |
-| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:765 |
+| `docCmViewLanguage` | frontend/js/documents-view.js:871 |
+| `docFenceGutterOn` | frontend/js/documents-view.js:918 |
+| `docFindingsPlugin` | frontend/js/documents-view.js:625 |
+| `docGuardGlobalShortcuts` | frontend/js/documents-view.js:779 |
 | `docIdeCall` | frontend/js/documents-view.js:335 |
 | `docProseChord` | frontend/js/documents-view.js:166 |
 | `docRedoChord` | frontend/js/documents-view.js:127 |
 | `docTableCellClick` | frontend/js/documents-view.js:297 |
-| `docToggleCodeDraw` | frontend/js/documents-view.js:808 |
-| `docWatchAppearance` | frontend/js/documents-view.js:783 |
-| `ensureDocEditor` | frontend/js/documents-view.js:724 |
-| `mountDocEditor` | frontend/js/documents-view.js:693 |
-| `noteSurfaceGutter` | frontend/js/documents-view.js:956 |
+| `docToggleCodeDraw` | frontend/js/documents-view.js:822 |
+| `docWatchAppearance` | frontend/js/documents-view.js:797 |
+| `ensureDocEditor` | frontend/js/documents-view.js:738 |
+| `mountDocEditor` | frontend/js/documents-view.js:707 |
+| `noteSurfaceGutter` | frontend/js/documents-view.js:970 |
 
 ### frontend/js/documents-warm.js (2)
 
@@ -35725,7 +35725,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28881)
+## Tests (28883)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36355,7 +36355,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_perf_live_c.py | 2 |
 | tests/test_code_split_l232.py | 3 |
 | tests/test_code_type_1101.py | 5 |
-| tests/test_code_vscode.py | 29 |
+| tests/test_code_vscode.py | 30 |
 | tests/test_code_worker_1206.py | 10 |
 | tests/test_codemap_closure_z10.py | 3 |
 | tests/test_codemap_fresh.py | 1 |
@@ -37170,7 +37170,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_translate_engine.py | 1 |
 | tests/test_doc_type_fields.py | 2 |
 | tests/test_doc_type_picker.py | 6 |
-| tests/test_doc_typing_dx1.py | 16 |
+| tests/test_doc_typing_dx1.py | 17 |
 | tests/test_doc_typing_l342.py | 14 |
 | tests/test_doc_video.py | 7 |
 | tests/test_doc_view_cluster_row.py | 2 |
