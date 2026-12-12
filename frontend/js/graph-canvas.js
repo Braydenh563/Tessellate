@@ -642,10 +642,7 @@
           fewest = 0;
           return spot;
         }
-        if (lines < fewest) {
-          fewest = lines;
-          pick = spot;
-        }
+        if (lines < fewest) (fewest = lines), (pick = spot);
       }
       return pick;
     };
@@ -673,7 +670,7 @@
     //: 2 drawn). A hub in the dense middle has no free place; the overview
     //: queues more candidates than it wants and stops at `candCap` placed, so
     //: the best-connected notes that have room are named instead.
-    let candPlaced = 0;
+    let candPlaced = 0, plated = 0;
     for (const box of items) {
       if (box.cand && !box.force && candPlaced >= candCap) continue;
       const spots = [box, ...(box.alts || []).map((spot) => ({ ...box, ...spot, alts: undefined }))];
@@ -690,11 +687,12 @@
       }
       //: A landmark, or a spare under the cap (L-graph-65: else 0 names at k 1 on 2,000 notes), takes the least-crossed
       //: clear place, else the ring (`gcLabelRing`), else `far` (`gcLabelFar`); any other name only a line-free place.
-      const mark = box.landmark || box.cand, pick = best(spots, clear) || (mark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
+      //: On a phone's overview a landmark with none stands on its plate over the dots, clear of names (L-graph-68).
+      let mark = box.landmark || box.cand, pick = best(spots, clear) || (mark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
       if (pick && (mark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
         placed.push(pick);
         if (box.cand) candPlaced += 1;
-      }
+      } else if (box.plated && plated < GC_LABEL_LANDMARKS && (pick = best(spots, (spot) => !clashes(spot)))) placed.push(pick), (plated += 1);
     }
     return placed;
   }

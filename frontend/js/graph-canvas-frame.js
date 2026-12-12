@@ -36,10 +36,10 @@
   const GC_LINE_CONTRAST = 3.1;
   const GC_LINE_COVER = 0.75;
 
-  function gcInkAlpha(ink, ground) {
+  function gcInkAlpha(ink, ground, reach = false) {
     const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
     const ratio = (a) => { const L = [lum(ground.map((g, i) => g + (ink[i] - g) * a * GC_LINE_COVER)), lum(ground)].sort((p, q) => q - p); return (L[0] + 0.05) / (L[1] + 0.05); };
-    if (ratio(1) < GC_LINE_CONTRAST) return 1;
+    if (ratio(1) < GC_LINE_CONTRAST) return reach ? null : 1;
     let lo = 0, hi = 1;
     for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (ratio(mid) < GC_LINE_CONTRAST) lo = mid; else hi = mid; }
     return hi;
@@ -55,8 +55,28 @@
       if (c.length >= 3 && (c.length < 4 || c[3] > 0.9)) ground = c.slice(0, 3);
     }
     const ink = GC.gcHexToRgb(tokens.ink);
+    tokens.ground = ground;
     tokens.inkFloor = ink && ground ? gcInkAlpha(ink, ground) : 0;
     return tokens.inkFloor;
+  }
+
+  //: **Every colour rule's lines hold 3:1, not ink's alone** (L-graph-60: under Colour by Age a pale blue line
+  //: peaked at 1.36:1 in light). A line's colour, a tint or a token, gets its own floor, and one that cannot reach
+  //: 3:1 at full strength is mixed toward the ink a tenth at a time until it can. Once per colour per token read.
+  function gcLineInk(s, colour) {
+    const tokens = GC.s.gcTokens;
+    const memo = (tokens.lineInk ||= new Map());
+    if (memo.has(colour)) return memo.get(colour);
+    gcInkFloor(s);
+    const [ground, ink, rgb] = [tokens.ground, GC.gcHexToRgb(tokens.ink), GC.gcHexToRgb(colour)];
+    let line = { colour, floor: 0 };
+    for (let t = 0; ground && ink && rgb && t <= 1.001; t += 0.1) {
+      const mix = rgb.map((v, i) => Math.round(v + (ink[i] - v) * t));
+      const floor = gcInkAlpha(mix, ground, true);
+      if (floor != null) { line = { colour: t ? `rgb(${mix.join(",")})` : colour, floor }; break; }
+    }
+    memo.set(colour, line);
+    return line;
   }
 
   //: A camera that has not moved for this long is at rest (`gcDraw`'s kept canvas).
@@ -343,13 +363,14 @@
     }
     const strokeBucket = (bucket) => {
       const style = bucket.style;
-      ctx.strokeStyle = bucket.tint || GC.s.gcTokens[style.colour] || GC.s.gcTokens.muted;
+      const line = gcLineInk(s, bucket.tint || GC.s.gcTokens[style.colour] || GC.s.gcTokens.muted);
+      ctx.strokeStyle = line.colour;
       // `.graph-edge.graph-dim` is opacity 0.06 in the stylesheet; kept, because
       // a dimmed edge that is still readable defeats the spotlight.
       //: The Map of meaning is about distance: its lines are a footnote, 0.6 of a link's strength.
       let alpha = (over ? 0 : 0.06) + (style.alpha - (over ? 0 : 0.06)) * (bucket.level / 10);
-      //: An ink line is no fainter than 3:1 (`gcInkFloor`); a dimmed one keeps its dimming.
-      if (!bucket.tint && style.colour === "ink") alpha = Math.max(alpha, gcInkFloor(s) * (bucket.level / 10));
+      //: A line is no fainter than 3:1 (`gcLineInk`); a dimmed one keeps its dimming.
+      alpha = Math.max(alpha, line.floor * (bucket.level / 10));
       alpha *= s.tree?.map ? 0.6 : 1;
       //: An arrowed link thins from its source half to its target half.
       gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!style.dash);
