@@ -29,6 +29,7 @@ HOLIDAY_NAMES = (
     r"christmas(?: day| eve)?|new year'?s? (?:day|eve)|new year|easter(?: sunday| monday)?|good friday|boxing day"
     r"|thanksgiving(?: day)?|memorial day|labor day|mlk day|martin luther king day|presidents'? day|juneteenth|veterans day"
     r"|columbus day|anzac day|australia day|waitangi day|matariki|canada day|diwali|(?:st|saint) patrick'?s day"
+    r"|labou?r day|king'?s birthday"
 )
 POINTED_HOLIDAY = lazy_compile(r"(?:last|next|this) (?:" + HOLIDAY_NAMES + ")", re.I)
 
@@ -77,6 +78,38 @@ _CALENDAR_HOLIDAYS = {
 CALENDAR_TOPICS = frozenset(name.replace("'", "") for name in _CALENDAR_HOLIDAYS)
 
 
+#: Days several countries keep on their own dates, so only the locale's country can place them (L-timeline-17):
+#: the calendar's names for each ("Labor Day" in the US).
+_COUNTRY_HOLIDAYS = {
+    "labour day": ("Labour Day", "Labor Day"), "king's birthday": ("King's Birthday",), "kings birthday": ("King's Birthday",),
+}
+
+
+def country_of(locale: str | None) -> str | None:
+    """The region of a locale ("en-NZ" is "NZ"), None for a bare language."""
+    for part in re.split(r"[-_]", str(locale or ""))[1:]:
+        if len(part) == 2 and part.isalpha():
+            return part.upper()
+    return None
+
+
+def _country_day(text: str, year: int, country: str | None) -> date | None:
+    names = _COUNTRY_HOLIDAYS.get(text)
+    if names is None or country is None:
+        return None
+    import holidays  # noqa: PLC0415
+
+    try:
+        calendar = holidays.country_holidays(country, years=year)
+    except NotImplementedError:
+        return None
+    for name in names:
+        days = calendar.get_named(name, lookup="exact")
+        if days:
+            return min(days)
+    return None
+
+
 def _calendar_day(text: str, year: int) -> date | None:
     """The day of a moving holiday in `year`, None for a word that is not one."""
     found = _CALENDAR_HOLIDAYS.get(text)
@@ -89,9 +122,23 @@ def _calendar_day(text: str, year: int) -> date | None:
     return min(days) + timedelta(days=after) if days else None
 
 
-def holiday_day(text: str, year: int) -> date | None:
-    """A named holiday's day in `year`: the fixed table first, then the calendars."""
+def holiday_day(text: str, year: int, country: str | None = None) -> date | None:
+    """A named holiday's day in `year`: the fixed table first, then the calendars; `country` (a region code) places the
+    days that differ by country."""
     if text in HOLIDAYS:
         month, day_n = HOLIDAYS[text]
         return date(year, month, day_n)
-    return _calendar_day(text, year)
+    return _calendar_day(text, year) or _country_day(text, year, country)
+
+
+def public_holidays(country: str | None, first: date, last: date) -> list[tuple[date, str]]:
+    """The country's public holidays from `first` to `last`, by day (L-timeline-18); none for no or an unknown country."""
+    if country is None:
+        return []
+    import holidays  # noqa: PLC0415
+
+    try:
+        calendar = holidays.country_holidays(country, years=range(first.year, last.year + 1))
+    except NotImplementedError:
+        return []
+    return sorted((day, name) for day, name in calendar.items() if first <= day <= last)

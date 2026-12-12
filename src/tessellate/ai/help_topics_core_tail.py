@@ -1886,7 +1886,7 @@ TAIL_TOPICS.extend(
                 "None or Everything) and show only one group, how far back (the last 3 months, the last "
                 "year, everything or a custom range), and which kinds of thing it shows; Jump to today "
                 'returns. A note that names a date ("the deadline is next Friday", "2026-10-25") sits on '
-                "that day, marked with a clock; a second date shows an arrow chip in the calendar. The "
+                "that day, marked with a clock; a second date shows an arrow chip; public holidays are named. The "
                 "arrow keys walk the rows, Home and End jump to the ends, Enter opens a row where it sits"
                 " and Esc closes it; in Select mode Space ticks a row, and the bar moves, tags or deletes"
                 " them. The density strip beside the feed shows how much was written when: click or drag "

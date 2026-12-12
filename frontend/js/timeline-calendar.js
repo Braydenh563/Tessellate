@@ -44,6 +44,8 @@
     span: TIMELINE_CAL_SPANS.includes(prefs.get(TIMELINE_CAL_SPAN_STORE, "")) ? prefs.get(TIMELINE_CAL_SPAN_STORE, "") : "month",
     focus: timelineBucketKey(new Date(), "day"),
     url: "",
+    //: The locale's public holidays of the window, by day key (L-timeline-18).
+    holidays: {},
     rows: [],
     more: false,
     //: The reminders tab's door: a filter on top of the feed's kinds, shown as
@@ -199,7 +201,8 @@
       showSkeletons(loading, 5);
       let read = null;
       try {
-        read = await timelineCalFetch(url);
+        const marks = lazyScript("/js/timeline-cal-holidays.js").then((ok) => (ok ? timelineHolidays.load(first, last) : {}));
+        [read, timelineCal.holidays] = await Promise.all([timelineCalFetch(url), marks]);
       } catch {
         read = null;
       }
@@ -241,7 +244,7 @@
     $("timeline-count").textContent = `${shown}${timelineCal.more ? "+" : ""} ${shown === 1 ? "item" : "items"} · ${period}`;
     let trim = null;
     if (span === "agenda") {
-      timelineCalMount(box, head);
+      timelineCalMount(box, head, window.timelineHolidays?.list());
       paintTimelineFeed([...rows].sort((a, b) => b.when - a.when));
     } else {
       feed.replaceChildren();
@@ -393,6 +396,7 @@
   //: One label a screen reader hears for a day: the date, then what it holds.
   function timelineCalDayLabel(key, day) {
     const parts = [TIMELINE_CAL_LONG.format(timelineCalDate(key))];
+    if (timelineCal.holidays[key]) parts.push(`${timelineCal.holidays[key]}, a public holiday`);
     if (day?.page) parts.push("has a day page");
     if (day?.items.length) parts.push(`${day.items.length} at a time`);
     if (day?.dots.length) parts.push(`${day.dots.length} written`);
@@ -550,6 +554,7 @@
       number.textContent = String(Number(key.slice(8)));
       head.appendChild(number);
     }
+    if (timelineCal.holidays[key]) head.appendChild(timelineHolidays.mark(timelineCal.holidays[key]));
     if (day?.page) {
       const page = smallButton("ph:calendar-dot Day page", "Open this day's page", () => openDayPage(key));
       page.classList.add("timeline-cal-page");

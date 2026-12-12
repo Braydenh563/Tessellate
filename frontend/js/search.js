@@ -61,6 +61,12 @@ const FINDER_KINDS = [
   //: A kept recording, found by its name and by what was said in it.
   { key: "recording", icon: "ph:microphone", one: "recording", many: "recordings" },
   { key: "goal", icon: "ph:target", one: "goal", many: "goals" },
+  //: Read when asked, not indexed (`search/extras.py`, L-general-183).
+  { key: "meeting", icon: "ph:users-three", one: "meeting", many: "meetings" },
+  { key: "study", icon: "ph:cards", one: "study set", many: "study sets" },
+  { key: "space", icon: "ph:circles-four", one: "space", many: "spaces" },
+  { key: "view", icon: "ph:funnel", one: "saved search", many: "saved searches" },
+  { key: "template", icon: "ph:file-dashed", one: "template", many: "templates" },
   { key: "action", icon: "ph:lightning", one: "action", many: "actions" },
 ];
 
@@ -94,8 +100,15 @@ const FINDER_OPEN = {
   map: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "map", id: hit.id })),
   //: A diagram and a code file are documents of a type; a picture opens on its note, or in the Library when it is an upload.
   diagram: (hit) => { switchTab("documents"); openDocument(hit.id); },
-  code: (hit) => (hit.source === "snippets" ? switchTab("library") : (switchTab("documents"), openDocument(hit.id))),
+  code: (hit) => (hit.source === "snippets" ? finderState.kinds.openSnippet(hit) : (switchTab("documents"), openDocument(hit.id))),
   image: (hit) => flashLibraryItem("image", hit.id),
+  //: Kinds the index does not hold (`search/extras.py`, L-general-183): a space, a saved search or filter, a template, a
+  //: flashcard or quiz set (a document) and a meeting (a note).
+  space: (hit) => setActiveSpace(hit.id),
+  view: (hit) => finderState.kinds.openView(hit),
+  template: () => openSettingsModal("templates"),
+  study: (hit) => { switchTab("documents"); openDocument(hit.id); },
+  meeting: (hit) => { switchTab("notes"); flashEntry(hit.id, { terms: finderState.terms() }); },
   goal: () => { switchTab("reminders"); document.querySelector('[data-section="goals"]')?.click(); },
   file: (hit) => flashLibraryItem("file", hit.id),
   bookmark: (hit) => flashLibraryItem("link", hit.id),
@@ -337,22 +350,11 @@ function finderWhyNothing(query) {
 
 async function finderOffer(button, query) {
   const run = finderState.run;
-  const offer = finderKindOffer() || (finderState.nearest && { label: `ph:lightbulb Maybe you mean “${finderState.nearest}”`, run: () => finderUse(finderState.nearest) }) || (await finderSpellingOffer(query)) || (await finderFeatureOffer(query));
+  const offer = finderState.kinds.kindOffer() || (finderState.nearest && { label: `ph:lightbulb Maybe you mean “${finderState.nearest}”`, run: () => finderUse(finderState.nearest) }) || (await finderSpellingOffer(query)) || (await finderFeatureOffer(query));
   if (!offer || run !== finderState.run || !button.isConnected) return;
   setLabel(button, offer.label);
   button.addEventListener("click", offer.run);
   button.classList.remove("hidden");
-}
-
-function finderKindOffer() {
-  if (!finderKind) return null;
-  return {
-    label: "ph:funnel-simple Search every kind",
-    run: () => {
-      finderKind = "";
-      finderSearch();
-    },
-  };
 }
 
 function finderUse(text) {
