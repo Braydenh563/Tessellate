@@ -2733,7 +2733,6 @@ label.setting-check,
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
-  text-decoration-skip-ink: auto;
   cursor: pointer;
 }
 
