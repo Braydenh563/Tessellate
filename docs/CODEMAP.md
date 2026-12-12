@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9647, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13902, test files 4048, tests 28602, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9647, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13902, test files 4048, tests 28603, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9647)
 
@@ -31137,25 +31137,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_database` | src/tessellate/core/jobruns.py:153 |
 | `_forget_logged` | src/tessellate/core/jobruns.py:263 |
 | `_persist` | src/tessellate/core/jobruns.py:259 |
-| `active` | src/tessellate/core/jobruns.py:815 |
-| `begin` | src/tessellate/core/jobruns.py:642 |
-| `bound` | src/tessellate/core/jobruns.py:805 |
+| `active` | src/tessellate/core/jobruns.py:816 |
+| `begin` | src/tessellate/core/jobruns.py:643 |
+| `bound` | src/tessellate/core/jobruns.py:806 |
 | `clear_finished` | src/tessellate/core/jobruns.py:251 |
 | `clear_live` | src/tessellate/core/jobruns.py:295 |
 | `current` | src/tessellate/core/jobruns.py:318 |
-| `describe_night_pass` | src/tessellate/core/jobruns.py:773 |
+| `describe_night_pass` | src/tessellate/core/jobruns.py:774 |
 | `failure_reason` | src/tessellate/core/jobruns.py:125 |
 | `finished` | src/tessellate/core/jobruns.py:245 |
-| `for_request` | src/tessellate/core/jobruns.py:822 |
+| `for_request` | src/tessellate/core/jobruns.py:823 |
 | `history` | src/tessellate/core/jobruns.py:267 |
-| `job_run` | src/tessellate/core/jobruns.py:652 |
+| `job_run` | src/tessellate/core/jobruns.py:653 |
 | `lane_of` | src/tessellate/core/jobruns.py:110 |
-| `last_runs` | src/tessellate/core/jobruns.py:731 |
+| `last_runs` | src/tessellate/core/jobruns.py:732 |
 | `live` | src/tessellate/core/jobruns.py:304 |
 | `live_kinds` | src/tessellate/core/jobruns.py:311 |
-| `mark_interrupted` | src/tessellate/core/jobruns.py:702 |
-| `merged_history` | src/tessellate/core/jobruns.py:611 |
-| `note_finished` | src/tessellate/core/jobruns.py:674 |
+| `mark_interrupted` | src/tessellate/core/jobruns.py:703 |
+| `merged_history` | src/tessellate/core/jobruns.py:612 |
+| `note_finished` | src/tessellate/core/jobruns.py:675 |
 | `origin_now` | src/tessellate/core/jobruns.py:222 |
 | `peek_database` | src/tessellate/core/jobruns.py:157 |
 | `set_database_source` | src/tessellate/core/jobruns.py:146 |
@@ -35569,7 +35569,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28602)
+## Tests (28603)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35801,7 +35801,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_audit_1030_ai_web.py | 17 |
 | tests/test_audit_card_148.py | 1 |
 | tests/test_audit_export.py | 9 |
-| tests/test_audit_lane_h.py | 11 |
+| tests/test_audit_lane_h.py | 12 |
 | tests/test_auth_headers_space.py | 4 |
 | tests/test_autocorrect.py | 13 |
 | tests/test_autonomous.py | 28 |

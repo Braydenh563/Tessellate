@@ -204,3 +204,26 @@ def test_a_stopped_model_row_says_stopped_not_zero_percent():
     from tests._app_js import frontend_text
 
     assert 'row.stopped ? "Stopped before it finished, so no score."' in frontend_text("model-bench.js")
+
+
+# --- L-chat-522: repeats fold into one history row -------------------------
+
+
+def test_repeats_fold_into_one_row_even_with_other_runs_between(monkeypatch):
+    from tessellate.core import jobruns
+
+    monkeypatch.setattr(jobruns, "_persist", lambda *a, **k: None)
+    jobruns.clear_finished()
+    now = [1000.0]
+    monkeypatch.setattr(jobruns.time, "time", lambda: now[0])
+    for title in ("Warming up: the search model", "AI request to llama3.2", "Warming up: the search model",
+                  "AI request to llama3.2", "Warming up: the search model"):
+        run = jobruns.Run("warm" if title.startswith("Warming") else "ai-call", None, title=title)
+        run.start()
+        run.finish()
+        now[0] += 5
+    rows = jobruns.finished()
+    assert [(r["title"], r["count"]) for r in rows] == [
+        ("Warming up: the search model", 3), ("AI request to llama3.2", 2),
+    ]
+    jobruns.clear_finished()
