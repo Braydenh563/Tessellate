@@ -231,7 +231,7 @@ def test_y16_the_library_preload_waits_when_the_browser_saves_data():
     assert 'warmOnFirst(type, "#tab-btn-library, #tab-library", "libraryList")' in js
     line = next(row for row in js.splitlines() if '"dragEdge", "search"' in row and "setTimeout" in row)
     assert '"library"' not in line  # not at boot
-    assert line.rstrip().endswith(".forEach(ensureModule)), 3000);")
+    assert line.rstrip().endswith(".forEach(ensureModule), 3000));")  #: set after the parse (L-world-class-949)
 
 
 def test_the_clock_chip_rides_the_one_second_tick():

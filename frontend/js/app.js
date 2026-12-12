@@ -1284,15 +1284,12 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
 
     let settled = false;
     const accept = () => {
-      //: `check(text)` returns the sentence a bad value earns; the dialog stays open and says it on the field.
-      const bad = (required && !input.value.trim() && "Type a name first") || check?.(input.value.trim());
-      if (bad) {
-        input.setCustomValidity(bad);
-        //: A blank name is said on the page too (L-world-class-948), by menus.js for this file's gzip budget.
-        if (!input.value.trim()) promptDialog.saysBlank(input);
-        else input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
-      }
-      if (input.checkValidity()) close(input.value.trim());
+      const text = input.value.trim();
+      //: A blank required name, or the sentence `check(text)` returns, keeps the dialog open and is said on the page (L-world-class-948, menus.js).
+      if (required && !text) input.setCustomValidity("Type a name first");
+      else if (check) input.setCustomValidity(check(text) || "");
+      if (input.checkValidity()) close(text);
+      else promptDialog.says(input);
     };
     const close = (answer) => {
       if (settled) return;
@@ -1847,5 +1844,5 @@ installStandIns(LAZY_ENTRY_POINTS);
 //: the server is gone, when no script can be fetched (quick-note.js).
 //: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
 //: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
-//: After the parse: `ensureModule` needs lazy-entries.js, a later script a slow boot had not run at 3 s (L-world-class-949; a timer fired first threw on `lazyFiles`, L-world-class-955).
-setTimeout(() => whenScriptsLoaded().then(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule)), 3000);
+//: After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
+whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000));

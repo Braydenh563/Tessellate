@@ -47,18 +47,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `clearApiCache` | frontend/js/app.js:479 |
 | `confirmDialog` | frontend/js/app.js:1147 |
 | `confirmVerb` | frontend/js/app.js:1135 |
-| `ensureModule` | frontend/js/app.js:1641 |
+| `ensureModule` | frontend/js/app.js:1638 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:744 |
 | `initAuth` | frontend/js/app.js:757 |
-| `installStandIns` | frontend/js/app.js:1827 |
-| `lazyAssetStamp` | frontend/js/app.js:1598 |
-| `lazyScript` | frontend/js/app.js:1616 |
+| `installStandIns` | frontend/js/app.js:1824 |
+| `lazyAssetStamp` | frontend/js/app.js:1595 |
+| `lazyScript` | frontend/js/app.js:1613 |
 | `lockFieldForPin` | frontend/js/app.js:647 |
 | `lockNow` | frontend/js/app.js:716 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1673 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1670 |
 | `promptDialog` | frontend/js/app.js:1252 |
 | `purgeLockedContent` | frontend/js/app.js:689 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
@@ -71,13 +71,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `settleLockPrompt` | frontend/js/app.js:579 |
 | `show` | frontend/js/app.js:161 |
 | `showLockScreen` | frontend/js/app.js:595 |
-| `smallButton` | frontend/js/app.js:1366 |
+| `smallButton` | frontend/js/app.js:1363 |
 | `spinnerEl` | frontend/js/app.js:1091 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:806 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1579 |
-| `wireBackdropClose` | frontend/js/app.js:1353 |
+| `whenScriptsLoaded` | frontend/js/app.js:1576 |
+| `wireBackdropClose` | frontend/js/app.js:1350 |
 
 ### frontend/js/prefs.js (8)
 
@@ -183,7 +183,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nearestScrollParent` | frontend/js/menus.js:187 |
 | `openActionMenu` | frontend/js/menus.js:288 |
 | `placeEscapedMenu` | frontend/js/menus.js:465 |
-| `promptSegmentField` | frontend/js/menus.js:1486 |
+| `promptSegmentField` | frontend/js/menus.js:1487 |
 | `refitOpenMenu` | frontend/js/menus.js:280 |
 | `restoreEscapedMenu` | frontend/js/menus.js:601 |
 | `restoreEscapedMenuAfterExit` | frontend/js/menus.js:582 |
@@ -1046,46 +1046,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:963 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1074 |
-| `dockChatTools` | frontend/js/phone-shell.js:1132 |
-| `dockPhoneStatus` | frontend/js/phone-shell.js:830 |
-| `dockTabBar` | frontend/js/phone-shell.js:669 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:959 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1070 |
+| `dockChatTools` | frontend/js/phone-shell.js:1128 |
+| `dockPhoneStatus` | frontend/js/phone-shell.js:826 |
+| `dockTabBar` | frontend/js/phone-shell.js:665 |
 | `drawAboutEmblem` | frontend/js/phone-shell.js:215 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1667 |
-| `focusTabPage` | frontend/js/phone-shell.js:396 |
-| `initBottomTabBar` | frontend/js/phone-shell.js:700 |
-| `initHeaderHeightToken` | frontend/js/phone-shell.js:565 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1582 |
-| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:600 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1032 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1187 |
-| `initPhoneHeaderMore` | frontend/js/phone-shell.js:744 |
-| `initPhoneStatus` | frontend/js/phone-shell.js:866 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1693 |
-| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:900 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:996 |
-| `openSheet` | frontend/js/phone-shell.js:1247 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1535 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1500 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1053 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1663 |
+| `focusTabPage` | frontend/js/phone-shell.js:392 |
+| `initBottomTabBar` | frontend/js/phone-shell.js:696 |
+| `initHeaderHeightToken` | frontend/js/phone-shell.js:561 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1578 |
+| `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:596 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1028 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1183 |
+| `initPhoneHeaderMore` | frontend/js/phone-shell.js:740 |
+| `initPhoneStatus` | frontend/js/phone-shell.js:862 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1689 |
+| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:896 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:992 |
+| `openSheet` | frontend/js/phone-shell.js:1243 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1531 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1496 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1049 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:220 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:257 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1199 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1195 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1544 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1509 |
-| `tabFromTop` | frontend/js/phone-shell.js:497 |
-| `tabPageScroller` | frontend/js/phone-shell.js:412 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1540 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1505 |
+| `tabFromTop` | frontend/js/phone-shell.js:493 |
+| `tabPageScroller` | frontend/js/phone-shell.js:408 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
-| `watchStatusBarIdle` | frontend/js/phone-shell.js:812 |
+| `watchStatusBarIdle` | frontend/js/phone-shell.js:808 |
 
 ### frontend/js/wiring.js (33)
 
@@ -15824,7 +15824,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Quiet utilitarian: the default look (UI_MODERNISATION_PLAN decisions, | frontend/css/05-sidebars-themes.css:3399 |
 | RESPONSIVE BY DEVICE (UI_MODERNISATION_PLAN.md: Phase 9) | frontend/css/07-whiteboard-misc.css:9428 |
 | Reading and focus (DOCUMENTS_PLAN Phase 5 item 4, PLAN D9) | frontend/css/library-lazy.css:9781 |
-| Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6772 |
+| Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6729 |
 | Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:16503 |
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3364 |
 | Rows: the default way a list of notes is shown | frontend/css/01-forms-settings.css:1525 |
@@ -15839,7 +15839,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Settings form rows share a label column (Phase 5.1) | frontend/css/07-whiteboard-misc.css:8082 |
 | Settings headings sit at one left edge | frontend/css/07-whiteboard-misc.css:1136 |
 | Settings rows that wrap their actions under the title (INBOX 82) | frontend/css/07-whiteboard-misc.css:10913 |
-| Settings, About, Maintenance (settings-controls.js, renderMaintenance). | frontend/css/01-forms-settings.css:6553 |
+| Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from | frontend/css/settings-controls-lazy.css:547 |
 | Settings: a section's intro sits under its heading, not above it | frontend/css/04-chat-dock-appearance.css:5171 |
 | TENSIONS: THE DISAGREEMENT REVIEW | frontend/css/inbox-lazy.css:260 |
 | THE CHAT ON A PHONE, MEASURED | frontend/css/04-chat-dock-appearance.css:5607 |
@@ -16074,7 +16074,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one column of full-width cards | frontend/css/library-lazy.css:910 |
 | one control height per Library header row | frontend/css/07-whiteboard-misc.css:5515 |
 | one gap under every card heading | frontend/css/01-forms-settings.css:5040 |
-| one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6674 |
+| one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6631 |
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:15962 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5003 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2266 |
@@ -16283,7 +16283,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | File | Lines |
 |---|---|
 | frontend/css/00-tokens-shell.css | 3509 |
-| frontend/css/01-forms-settings.css | 6816 |
+| frontend/css/01-forms-settings.css | 6773 |
 | frontend/css/02-chat-graph.css | 5496 |
 | frontend/css/03-dashboard-widgets.css | 5282 |
 | frontend/css/04-chat-dock-appearance.css | 6707 |
@@ -16354,7 +16354,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/reveal-lazy.css | 10 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 545 |
+| frontend/css/settings-controls-lazy.css | 589 |
 | frontend/css/settings-data-lazy.css | 60 |
 | frontend/css/sidebar-folds-lazy.css | 35 |
 | frontend/css/sketch-pad.css | 793 |

@@ -1465,16 +1465,17 @@
       icon.classList.add(pressed ? on : off);
     }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true });
-  //: **A blank required name says why on the page** (L-world-class-948): the browser's validity bubble
-  //: never showed in the desktop shell or headless, so a blank rename read as Enter doing nothing. The
-  //: line is the field's description, added only while it says something (an empty one would hold a
-  //: gap in the card's column), and goes with the first keystroke. A property of promptDialog, its one
-  //: caller, kept here beside promptSegmentField for the boot script's gzip budget.
-  promptDialog.saysBlank = (input) => {
+  //: **A refused name says why on the page** (L-world-class-948): the browser's validity bubble
+  //: never showed in the desktop shell or headless, so a blank rename read as Enter doing nothing,
+  //: and a `check` sentence (L-documents-217) was not shown at all. The line is the field's
+  //: description, added only while it says something (an empty one would hold a gap in the card's
+  //: column), and goes with the first keystroke. A property of promptDialog, its one caller, kept
+  //: here beside promptSegmentField for the boot script's gzip budget.
+  promptDialog.says = (input) => {
     const id = `${input.closest("[aria-labelledby]").getAttribute("aria-labelledby")}-why`;
     const why = document.getElementById(id) || Object.assign(document.createElement("p"), { className: "status error", id });
     why.setAttribute("role", "alert");
-    why.textContent = "Type a name first. A blank name is not saved.";
+    why.textContent = input.value.trim() ? input.validationMessage : "Type a name first. A blank name is not saved.";
     input.after(why);
     input.setAttribute("aria-describedby", why.id);
     input.addEventListener("input", () => (input.setCustomValidity(""), why.remove(), input.removeAttribute("aria-describedby")), { once: true });

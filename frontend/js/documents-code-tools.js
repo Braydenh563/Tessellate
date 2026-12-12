@@ -702,9 +702,8 @@ async function docRenameSymbol() {
   const onMember = text[word.from - 1] === ".";
   const refs = docReferencesOf(CM, view.state, word.name).filter((ref) => member(ref) === onMember);
   if (!refs.length) return false;
-  const next = ((await promptDialog(`Rename ${word.name} in ${refs.length} ${refs.length === 1 ? "place" : "places"}`, word.name, {
+  const next = ((await promptDialog(`Rename ${word.name} in ${refs.length} ${refs.length === 1 ? "place" : "places"}`, word.name, { required: true,
     confirmLabel: "Rename",
-    required: true,
     check: (name) => (!/^[A-Za-z_$][\w$]*$/.test(name)
       ? "A name starts with a letter, _ or $ and holds only letters, digits, _ and $."
       : docRenameSymbol.reserved.has(name) ? `${name} is a reserved word.` : ""),

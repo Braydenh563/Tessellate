@@ -52,7 +52,7 @@ def test_a_batch_is_capped(client):
 
 def test_the_watcher_is_lazy_and_preloaded():
     app = (ROOT / "frontend/js/app.js").read_text()
-    assert '"dragEdge"' in app.split("forEach(ensureModule)), 3000")[0].rsplit("setTimeout", 1)[-1]
+    assert '"dragEdge"' in app.split("forEach(ensureModule), 3000))")[0].rsplit("setTimeout", 1)[-1]
     assert 'lazyScript("/js/lag-watch.js")' in (ROOT / "frontend/js/drag-edge.js").read_text()
     index = (ROOT / "frontend/index.html").read_text()
     assert "lag-watch.js" not in index
