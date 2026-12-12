@@ -8382,7 +8382,8 @@ input.doc-title-input::placeholder {
   /* A phone drops facts rather than cutting every item short: the words
      alone, and an unset goal as its flag (its title names it). At 390 the
      strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
-  #doc-counts > :is(.doc-count-chars, .doc-count-more),
+  #doc-counts > .doc-count-chars,
+  #doc-counts > .doc-count-more,
   #doc-word-goal[aria-pressed="false"] > #doc-goal-label {
     display: none;
   }
