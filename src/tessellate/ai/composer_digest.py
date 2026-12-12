@@ -142,7 +142,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         #: The sentence that holds the ask's own verb, in a note that holds the rest of the subject (R9-2).
         says_it = _says_the_ask(f, words, asks, stems, predicate)
         #: "when did I bake banana bread": the sentence that says the whole doing leads, whatever else the note holds (audit 1031 C16).
-        acts = bool(did_ask and stems and all(composer._holds(st, set(f.sentence.words)) for st in stems))
+        acts = did_ask and composer_select.says_all(stems, set(f.sentence.words))
         #: A sentence that is itself a question answers none ("What are you reading at the moment?" in an ice-breakers note, audit 1031 C18).
         asked_back = f.sentence.text.rstrip().endswith("?")
         #: A bare list item ("Passport") is no news of a subject: prose leads a latest ask. Said in the tuple itself: CodeQL lost the local in this closure and read it as possibly unset.
@@ -157,7 +157,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         is_the_subject = _title_is_subject(f, stems)
         #: A note filed or titled under the subject leads one that only uses its word (L-chat-470: "which run was faster" led with "you run functions").
         #: Not for a "latest" ask: the news leads, wherever it is filed.
-        filed = not latest and bool(stems) and all(composer._holds(st, f.view.filed_words | f.view.title_words) for st in stems)
+        filed = not latest and composer_select.says_all(stems, f.view.filed_words | f.view.title_words)
         return (not asked_back, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
@@ -221,7 +221,7 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
         body = f"{lead.label} on {body}"
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
-    if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not _CLAUSE_PART.match(body) and not any(_CLAUSE_PART.match(i) for i in items[1:]):
+    if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not any(_CLAUSE_PART.match(i) for i in (body, *items[1:])):
         _say_list(out, lead, items, today, question)
     elif _from_name(lead, body, today):
         out.lines.append(_from_name(lead, body, today))

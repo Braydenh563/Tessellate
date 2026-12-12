@@ -541,3 +541,10 @@ def _plain_quotes(text: str) -> str:
 
 
 _ASKS_NOW: contextvars.ContextVar[bool] = contextvars.ContextVar("composer_asks_now", default=False)
+
+
+def says_all(stems: set[str], words: set[str]) -> bool:
+    """Every subject stem is in these words, and there is a subject: the
+    lead's "says the whole doing" and "filed under it" tests (kept out of
+    composer_digest's rank, which the complexity ratchet holds at 15)."""
+    return bool(stems) and all(_holds(st, words) for st in stems)
