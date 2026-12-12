@@ -358,13 +358,21 @@ def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> 
     return personal.general_reply(_web_allowed(req), web_pref=_web_pref_on(), by_choice=req.body.answer_from == "notes" and req.ollama.is_running()) if world else ""
 
 
+def _once_per_chat(footer: str, history: list | None) -> str:
+    """`footer` unless an earlier answer of this conversation already carried it."""
+    said = footer.strip()
+    return "" if said and any(said in str(row.get("answer") or "") for row in history or []) else footer
+
+
 def _composed_text(req: _StreamRequest, prepared: dict, result: dict, follow, *, missed: bool, said_none: bool) -> tuple[str, list[str]]:  # noqa: ANN001
     """The composed text and the asks that close it (`_with_next_step`)."""
     text = result["text"]
     asks: list[str] = []
-    text = _world_reply(req, result, missed=missed, follow=follow) or text
-    if missed:
-        text += _search_footer(prepared, result)
+    world = _world_reply(req, result, missed=missed, follow=follow)
+    text = world or text
+    #: Said once per conversation, and never under a question about the world (L-chat-488).
+    if missed and not world:
+        text += _once_per_chat(_search_footer(prepared, result), req.history)
     size = composer_tone.length(_resolve_mode(req.body.mode))
     if not follow and ((result["grounding"] and not said_none) or (said_none and req.body.screen)):
         text, asks = _with_next_step(composer_tone.fit(text, size, composer_tone.supporting(text, _cited_bodies(req.session, result)) if size == "long" else ()), size, req, _cited_titles(req.session, result), _first_cited_has_list(req.session, result))
