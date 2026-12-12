@@ -11,17 +11,22 @@
 // under the area's top, so the figure's head is over the gap or the bar).
 // The area is then scrolled with the wheel so the perch passes under the top
 // bar, and back the other way so it passes under the bottom bar. Every frame
-// records how many px of the drawn figure are visible (the figure's box
-// clipped by the band's box, and by the shutter's inside it, when it rides):
+// records which rows of the figure's box are seen, by a hit test of each
+// row (the figure made hittable for the sweep): riding in its area's
+// content (L-general-173), the area clips it and the bars that stick in the
+// area paint over it, which no box sum shows:
 //   overTop   rows inside the top bar's rect;
 //   overBot   rows inside the bottom bar's rect;
 //   pastClip  rows outside the perch's own clip box (its scroll area's
 //             visible box under the top bar and any bar sticking in it, over
 //             the bottom bar: `nmb.sweep.nameMarkBuddyBand`).
 // Each is judged only on the frames its perch (the card's top edge) has
-// itself gone under that line: "exactly like its perch". At rest, a head
-// over a bar is drawn whole, by design (the band is widened for it), so
-// rest frames are reported (`restPastClip`) and not failed.
+// itself gone under that line: "exactly like its perch". At rest, before the
+// scroll, it is drawn whole (L-general-173): `restHidden` is the rows of the
+// figure's box between the bars that are not seen (its own empty rows
+// included), and `restPastClip` the rows seen past its perch's clip. A third
+// placement, deep, puts the card's top edge 18px over the area's bottom, so
+// its feet reach past the area into the strip over the bottom bar.
 // A last case hangs it under the top bar (a perch on the bar itself) and
 // checks it is drawn in front: not riding, band z-index over the bar's.
 // Env: BASE, KIND (atlas), CASES (chat,library,notes,dashboard), SCALE (1;
@@ -31,6 +36,9 @@ const { boot } = require('./lib.js');
 const KIND = process.env.KIND || 'atlas';
 const CASES = (process.env.CASES || 'chat,library,notes,dashboard').split(',');
 const SCALE = Number(process.env.SCALE || 1);
+const WHERES = (process.env.WHERES || 'low,high,deep').split(',');
+const W = Number(process.env.W || 1440);
+const H = Number(process.env.H || 900);
 const CARD = {
   chat: '#chat-messages > .msg',
   library: '#tab-library article.library-card',
@@ -39,7 +47,7 @@ const CARD = {
 };
 
 (async () => {
-  const { browser, ctx, page } = await boot({ viewport: { width: 1440, height: 900 } });
+  const { browser, ctx, page } = await boot({ viewport: { width: W, height: H } });
   void ctx;
   const have = await page.evaluate(async () => (await apiJson('/entries?limit=60')).length || 0);
   if (have < 40) {
@@ -79,7 +87,7 @@ const CARD = {
       });
     }
     await page.waitForTimeout(1500);
-    for (const where of ['low', 'high']) {
+    for (const where of WHERES) {
       const setup = await page.evaluate(({ sel, where }) => {
         const cards = [...document.querySelectorAll(sel)].filter((el) => el.getBoundingClientRect().width > 200);
         if (!cards.length) return { error: `no ${sel}` };
@@ -98,7 +106,9 @@ const CARD = {
         let card = cards[start];
         let landed = null;
         for (let i = start; i < Math.min(cards.length, start + 8) && !landed; i += 1) {
-          scroller.scrollTop += cards[i].getBoundingClientRect().top - (clipTop + (where === 'low' ? 260 : 20));
+          const sr = scroller ? scroller.getBoundingClientRect() : { top: 0 };
+          const goal = where === 'deep' ? sr.top + scroller.clientTop + scroller.clientHeight - 18 : clipTop + (where === 'low' ? 260 : 20);
+          scroller.scrollTop += cards[i].getBoundingClientRect().top - goal;
           const top = cards[i].getBoundingClientRect().top;
           nameMarkBuddyIndexReset();
           for (let x = cards[i].getBoundingClientRect().left + 8; x < cards[i].getBoundingClientRect().right - 72; x += 32) {
@@ -113,6 +123,10 @@ const CARD = {
         card.dataset.probeCard = '1';
         const r = card.getBoundingClientRect();
         if (!landed) landed = nameMarkBuddyDrop(Math.round(r.left + Math.min(360, r.width / 2)), Math.round(r.top - 74));
+        //: A change of tab sends it away (`nmb-away`: hidden) until it walks back in on its own time; a drop is
+        //: of a companion you can see, so it is back first. Before this, every tab after the first was measured
+        //: with the figure hidden (seen none, hidden 92 rows), which read as a pass.
+        if (buddy.classList.contains('nmb-away')) { nmb.away = false; nmb.absent = false; buddy.classList.remove('nmb-away'); }
         nameMarkBuddyMoveTo(buddy, landed, true);
         return { cardTop: Math.round(r.top), clipTop, clipBot, landed: { kind: landed.kind, pose: landed.pose, y: landed.y, edge: landed.edge?.kind }, riding: !!nmb.ride, glued: nmb.glue ? nmb.glue.el === card || card.contains(nmb.glue.el) || nmb.glue.el.contains(card) : false, st: scroller.scrollTop, max: scroller.scrollHeight - scroller.clientHeight };
       }, { sel: CARD[tab], where });
@@ -124,29 +138,66 @@ const CARD = {
         const buddy = document.getElementById('nm-buddy');
         const face = buddy.querySelector('.nm-buddy-face');
         const band = document.getElementById('nm-buddy-band');
-        const shutter = band.querySelector('.nm-buddy-shutter');
+        //: The figure made hittable through its own style: a `<style>` tag is refused by the page's CSP, and a
+        //: sitting or standing face takes no pointer (characters-lazy.css), so the hit test saw nothing there.
+        const hittable = () => { for (const el of [buddy, ...buddy.querySelectorAll('*')]) el.style.setProperty('pointer-events', 'auto', 'important'); };
         const card = document.querySelector('[data-probe-card]');
+        const scroller = nmb.sweep.nameMarkBuddyScroller(card);
         const tb = document.getElementById('top-bar');
         const bb = document.getElementById('phone-tab-dock')?.getBoundingClientRect().height ? document.getElementById('phone-tab-dock') : document.getElementById('status-bar');
-        const cut = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
         const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
-        const rows = (r) => (r.right > r.left ? Math.max(0, r.bottom - r.top) : 0);
+        //: The rows of the figure's box something of it is seen on, every 2px, five points across: what is
+        //: on top at a point is the figure, or what covers it there (a bar, the area's clip, a menu).
+        const seenRows = (f) => {
+          const xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((k) => f.left + k * (f.right - f.left)).filter((x) => x >= 0 && x < innerWidth);
+          const ys = [];
+          for (let y = Math.floor(f.top) + 0.5; y < f.bottom; y += 2) {
+            if (y < 0 || y >= innerHeight) continue;
+            if (xs.some((x) => buddy.contains(document.elementFromPoint(x, y)))) ys.push(y);
+          }
+          return ys;
+        };
+        const rowsIn = (ys, top, bottom) => 2 * ys.filter((y) => y >= top && y < bottom).length;
+        //: Past the area's clip line, a seen row is a fault only where what lies under the figure there is a
+        //: bar that sticks in the area or something outside it: where the panel itself shows (the gap between
+        //: two sticky strips, beside a narrower dock) the figure shows with it, as it does at rest.
+        const overBar = (f, y) => [0.1, 0.3, 0.5, 0.7, 0.9].map((k) => f.left + k * (f.right - f.left)).some((x) => {
+          if (x < 0 || x >= innerWidth) return false;
+          const stack = document.elementsFromPoint(x, y);
+          if (!stack.length || !buddy.contains(stack[0])) return false;
+          const under = stack.find((el) => !buddy.contains(el) && !el.contains(buddy));
+          if (!under || !scroller?.contains(under)) return true;
+          for (let el = under; el && el !== scroller; el = el.parentElement) if (getComputedStyle(el).position === 'sticky') return true;
+          return false;
+        });
         const record = () => {
+          hittable();
           const f = face.getBoundingClientRect();
-          const riding = band.classList.contains('nmb-riding');
-          let seen = riding ? cut(f, band.getBoundingClientRect()) : { left: f.left, top: f.top, right: f.right, bottom: f.bottom };
-          if (riding && shutter) seen = cut(seen, shutter.getBoundingClientRect());
+          const riding = band.classList.contains('nmb-riding') || !!nmb.ride;
+          const ys = seenRows(f);
+          const pastYs = ys.filter((y) => (y < clipTop || y >= clipBot) && overBar(f, y));
+          const seen = ys.length ? { left: f.left, right: f.right, top: ys[0] - 1, bottom: ys[ys.length - 1] + 1 } : { left: 0, right: 0, top: 0, bottom: 0 };
           const t = tb.getBoundingClientRect();
           const b = bb.getBoundingClientRect();
           const c = card.getBoundingClientRect();
-          const win = { left: -1e5, right: 1e5 };
+          const sr = scroller ? scroller.getBoundingClientRect() : { top: 0 };
+          const seenSet = new Set(ys);
+          let hidden = 0;
+          for (let y = Math.floor(f.top) + 0.5; y < f.bottom; y += 2) if (y >= t.bottom && y < b.top && !seenSet.has(y)) hidden += 2;
+          const mid = document.elementFromPoint((f.left + f.right) / 2, (f.top + f.bottom) / 2);
           window.__trace.push({
+            hit: mid ? `${mid.tagName.toLowerCase()}.${String(mid.className?.baseVal ?? mid.className).split(' ')[0]}` : null,
+            hidden,
+            face: [Math.round(f.top), Math.round(f.bottom)],
+            seen: ys.length ? [Math.round(ys[0]), Math.round(ys[ys.length - 1])] : null,
+            areaBox: scroller ? [Math.round(sr.top + scroller.clientTop), Math.round(sr.top + scroller.clientTop + scroller.clientHeight)] : null,
+            bars: [Math.round(t.bottom), Math.round(b.top)],
             riding,
             glued: !!nmb.glue && (nmb.glue.el === card || card.contains(nmb.glue.el)),
-            overTop: Math.round(rows(cut(seen, t))),
-            overBot: Math.round(rows(cut(seen, b))),
-            pastTop: Math.round(rows(cut(seen, { ...win, top: -1e5, bottom: clipTop }))),
-            pastBot: Math.round(rows(cut(seen, { ...win, top: clipBot, bottom: 1e5 }))),
+            overTop: rowsIn(ys, t.top, t.bottom),
+            overBot: rowsIn(ys, b.top, b.bottom),
+            pastTop: rowsIn(pastYs, -1e5, clipTop),
+            pastBot: rowsIn(pastYs, clipBot, 1e5),
             tbBottom: t.bottom,
             bbTop: b.top,
             cardTopF: c.top,
@@ -154,12 +205,13 @@ const CARD = {
             figTop: Math.round(f.top),
             cardTop: Math.round(c.top),
             bandTop: riding ? Math.round(band.getBoundingClientRect().top) : null,
+            bandIn: band.parentNode?.id || band.parentNode?.className || null,
           });
         };
         const loop = () => { if (!window.__stop) requestAnimationFrame(loop); setTimeout(record, 0); };
         requestAnimationFrame(loop);
       }, setup);
-      await page.mouse.move(720, Math.round((setup.clipTop + setup.clipBot) / 2));
+      await page.mouse.move(Math.round(W / 2), Math.round((setup.clipTop + setup.clipBot) / 2));
       // Up under the top bar: the content moves up, so the wheel goes down.
       for (let i = 0; i < 14; i += 1) { await page.mouse.wheel(0, 40); await page.waitForTimeout(50); }
       await page.waitForTimeout(300);
@@ -180,7 +232,10 @@ const CARD = {
         overBotMax: Math.max(0, ...ride.filter((r) => r.cardTopF > r.bbTop).map((r) => r.overBot)),
         pastClipMax: Math.max(0, ...past),
         pastClipFrames: past.filter((n) => n > 0).length,
+        pastAt: [...underTop, ...underBot].filter((r) => r.pastTop + r.pastBot > 0).slice(0, 3).map((r) => ({ i: trace.indexOf(r), card: Math.round(r.cardTopF), face: r.face, seen: r.seen, band: r.bandIn })),
         restPastClip: rest ? rest.pastTop + rest.pastBot : null,
+        restHidden: rest ? rest.hidden : null,
+        rest: rest ? { face: rest.face, seen: rest.seen, area: rest.areaBox, bars: rest.bars, band: rest.bandIn, hit: rest.hit } : null,
         bandTops: [...new Set(ride.map((r) => r.bandTop))].slice(0, 4),
         clipTop: setup.clipTop,
         notRidingOverTop: Math.max(0, ...trace.filter((r) => !r.riding).map((r) => r.overTop)),

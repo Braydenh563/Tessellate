@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyRideFrames, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
+  const { NAME_MARK_BUDDY_NEVER_COVER, NMB_COVERS_MAX_MS, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyDrop, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyMoveTo, nameMarkBuddyNear, nameMarkBuddyObstacles, nameMarkBuddyPerchShown, nameMarkBuddyShapeAt1, nameMarkBuddySpots, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb, nmbFollow } = K;
   //: Chooses where it belongs on this tab now and goes there: your spot on
   //: this tab while its panel is there, the place you pinned it on every
   //: page, else the tab's best perch (the nearest good one, with `near`).
@@ -396,15 +396,16 @@
     nmbChurnClear("perch");
     //: Near its shape first (`nameMarkBuddyNear`): the whole tab's controls
     //: only once one is under it, to find the nearest clear place.
-    //: **A head the shutter has cut is not over what is under the cut** (INBOX 1598, the owner: "I scrolled down and up
+    //: **A head its area has cut is not over what is under the cut** (INBOX 1598, the owner: "I scrolled down and up
     //: on the ask subtab and the companion got carried to be cut off and floating at the top of the screen"; reproduced
     //: at 1366x768 by a pixel diff of the top bar with it hidden and shown). Riding a perch scrolled back into view
     //: from under the bars, its head is behind the bars and the sub-tab strip, and the look that finds a control
     //: under the figure counted the top bar's tabs under that head, stepped aside, and the move set it down again
-    //: whole, its head drawn over the bar (44px of it). Controls wholly above the clip line, the band's top as the
-    //: shutter has brought it down by this scroll, are not covered by what is drawn.
+    //: whole, its head drawn over the bar (44px of it). Controls wholly above the clip line, the top of what is seen
+    //: of the area it rides (under the top bar and the bars that stick in it, `nameMarkBuddyRideBox`), are not
+    //: covered by what is drawn.
     const ride = nmb.ride;
-    const cut = ride?.height ? ride.top + Math.max(0, nameMarkBuddyRideFrames(ride.s0, ride.up, ride.down, ride.upSpan, ride.downSpan).shut(ride.el.scrollTop)) : -Infinity;
+    const cut = ride && Number.isFinite(ride.lo) ? ride.lo : -Infinity;
     const seen = (boxes) => (cut > -Infinity ? boxes.filter((box) => box.bottom + 4 > cut) : boxes);
     const yours = (boxes) => seen(nmb.perch === "yours" ? nameMarkBuddyYoursObstacles(boxes, nmb.spot) : boxes);
     //: **Clear a moment ago, and nothing has been written since** (the lag log: this look ran twice a

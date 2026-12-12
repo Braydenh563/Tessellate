@@ -41,7 +41,7 @@
 .timeline-bucket-head {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: var(--layer-stuck);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -520,7 +520,7 @@
 .timeline-table thead th {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: var(--layer-stuck);
   /* Bare at rest: the card's own wash shows through. The opaque ground
      while rows pass under it is the stuck-ground recipe in
      07-whiteboard-misc.css (INBOX 1489, L-ui-modernisation-28). */
@@ -1457,7 +1457,7 @@
 .chat-toolbar {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: var(--layer-stuck);
 }
 /* The changelog inside Settings, About (§36E). Capped and scrollable: it is
    the whole project history, and letting it push the rest of the About panel

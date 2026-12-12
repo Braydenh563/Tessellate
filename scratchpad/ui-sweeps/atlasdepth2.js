@@ -5,7 +5,7 @@
 // Which loops Atlas runs per look (idle, walk, float, wave): the animation
 // names on the companion's char box, the body layer, the lower layer and the
 // right arm in a stand-in `#nm-buddy` (the real one rides inside
-// `#nm-buddy-rider`), plus how far the char box travels up in a walk cycle.
+// `#nm-buddy-band`), plus how far the char box travels up in a walk cycle.
 //   BASE=... node atlasdepth2.js atlasgait
 async function atlasgait() {
   const {boot}=require('./lib.js');

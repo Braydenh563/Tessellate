@@ -35,11 +35,6 @@
       // This session only.
     }
     nameMarkBuddySizeSelect();
-    //: A new size is a new overhang (`nameMarkBuddyOverhang`): the band it
-    //: rides in is measured again now, not at its next placement, or a
-    //: companion made Large where it stands keeps the smaller band and loses
-    //: its rings to it. Once per chosen size, not per frame of a handle drag.
-    if (nmb.ride) K.nameMarkBuddyRideBox(nmb.x, nmb.y, true);
     queueNameMarkBuddyCheck();
   }
   //: Back to its own size (Medium) from the handle (INBOX 601: a double-click

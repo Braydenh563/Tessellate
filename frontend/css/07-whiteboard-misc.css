@@ -4140,7 +4140,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .modal-card > .dialog-head {
   position: sticky;
   top: calc(-1 * var(--card-pad-y));
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   margin-top: calc(-1 * var(--card-pad-y));
   padding-top: var(--card-pad-y);
   background: var(--modal-bg-opaque);
@@ -5367,7 +5367,7 @@ body.library-media-selecting
 .tool-filter-row {
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: var(--layer-stuck);
   /* **Opaque, matching what is actually behind it, not `--card-bg`.** This
      is `.modal-bg` glass hiding in a token name again, `--card-bg` resolves
      to `--card`, a 0.62-alpha tint (00-tokens-shell.css), and this row sits
@@ -5944,7 +5944,7 @@ body.library-media-selecting
    room and above it when there is not. */
 .ocr-region-popover {
   position: absolute;
-  z-index: calc(var(--layer-raised) + 1);
+  z-index: calc(var(--layer-stuck) + 1);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -13046,7 +13046,7 @@ summary,
 .finder-group {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   margin: var(--space-2) 0 0;
   background: var(--modal-bg);
   font-weight: 600;

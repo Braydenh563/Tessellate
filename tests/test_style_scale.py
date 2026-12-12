@@ -477,8 +477,11 @@ def test_every_token_the_stylesheet_uses_is_declared_somewhere():
     text = _stylesheet()
     declared = set(DECLARED.findall(text))
     # Set from JavaScript rather than in the stylesheet (`--glide-w`, `--glide-h`: glideStrip, shell-reminders.js:344, paid for the five `--layer-*` bases). Each one is written
-    # with `setProperty` on an element, so the sheet never declares it.
-    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h"}
+    # with `setProperty` on an element, so the sheet never declares it. `--sw-*` (L-general-173, paying for
+    # `--layer-stuck`): every `.theme-preview` that draws them gets all three from its palette
+    # (settings-appearance.js; all 13 palettes carry card, accent and border in both themes), so the
+    # `:root` defaults never rendered.
+    SET_BY_JS = {"--zoom", "--density", "--glass-blur", "--radius", "--page", "--bg-art-opacity", "--glide-w", "--glide-h", "--sw-card", "--sw-border", "--sw-accent"}
     missing = sorted({n for n in VAR_NO_FALLBACK.findall(text) if n not in declared} - SET_BY_JS)
     assert not missing, (
         "These tokens are used but declared nowhere, so they render as nothing "
@@ -1003,7 +1006,8 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: keeps out of the rules. A merge that lowers it lowers this too.
 #: 408 (L-ui-modernisation-266): `--bg` and `--font-sans`, root-only aliases of
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
-TOKEN_BUDGET = 407
+#: 405 (L-general-173): `--layer-stuck` came in, and the three `--sw-*` defaults no preview ever read went.
+TOKEN_BUDGET = 405
 
 
 def test_the_token_count_only_falls():

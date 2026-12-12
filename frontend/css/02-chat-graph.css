@@ -209,7 +209,9 @@
      click aimed at the text under this. */
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-out);
-  z-index: 2;
+  /* 1, over the next bubble and under a companion riding the list, which
+     is at the raised step (characters-lazy.css, `.nmb-riding`). */
+  z-index: 1;
 }
 .msg.assistant .msg-actions {
   left: 0;

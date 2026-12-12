@@ -708,7 +708,7 @@
     nameMarkBuddyBurst(buddy, 0, 0, out);
   }
 
-  //: The stars: beside the figure in its rider, not inside it, so they are
+  //: The stars: beside the figure in its band, not inside it, so they are
   //: not faded with it; eight of them flung out on transforms, gone with
   //: their element 240ms after they start.
   function nameMarkBuddyBurst(buddy, dx, dy, delay) {

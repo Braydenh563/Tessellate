@@ -41,7 +41,7 @@ def _look(*, idle: bool, age_ms: int, written: bool = False) -> int:
             "let reads = 0;",
             "const nameMarkBuddyBehindCover = () => false, nameMarkBuddyMenuOpen = () => false, nameMarkBuddyTab = () => 'chat';",
             "const nameMarkBuddySupported = () => true, nameMarkBuddyIndexReset = () => {}, nameMarkBuddyPerchGone = () => {};",
-            "const nameMarkBuddyAsleep = () => false, nameMarkBuddyRideFrames = () => ({ shut: () => 0 });",
+            "const nameMarkBuddyAsleep = () => false;",
             "const nameMarkBuddyFaceControls = () => { reads += 1; return []; };",
             "const nameMarkBuddyNear = () => [], nameMarkBuddyObstacles = () => [], nameMarkBuddyYoursObstacles = (b) => b;",
             "const nameMarkBuddyHits = () => false, nameMarkBuddyStepAside = (here) => here;",

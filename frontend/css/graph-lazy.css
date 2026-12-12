@@ -461,7 +461,7 @@
 #graph-new .row:has(#graph-new-save) {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: var(--layer-stuck);
   padding-block: var(--space-2);
   background: var(--modal-bg);
 }

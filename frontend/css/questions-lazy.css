@@ -41,7 +41,7 @@
 .question-group {
   position: sticky;
   top: calc(var(--notes-sticky-top) - var(--space-4));
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   margin: var(--space-3) 0 0;
   padding-block: var(--space-1);
   background: var(--modal-bg-opaque);

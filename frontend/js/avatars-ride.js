@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_CURVE, NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyEdges, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyObstacles, nameMarkBuddySelector, nameMarkBuddyStances, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb } = K;
+  const { NMB_FEET, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, nameMarkBuddyChoose, nameMarkBuddyEdges, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyObstacles, nameMarkBuddySelector, nameMarkBuddyStances, nameMarkBuddyStepAside, nameMarkBuddyTab, nameMarkBuddyYoursObstacles, nmb } = K;
   function nameMarkBuddyDrop(x, y, reach = 48, bounded = false) {
     //: Put somewhere by you: no wander to come back from.
     nmb.home = null;
@@ -114,163 +114,169 @@
   //: **Leaves with its panel, like the page does** (INBOX 426 x, the owner:
   //: "if I scroll really fast the companion will just float in the corner
   //: ... then it will disappear"). On a panel inside a scroll area it rides
-  //: that area's scroll: the rider is moved by a scroll-driven animation
-  //: (a `ScrollTimeline` on the area, one pixel of travel per pixel
-  //: scrolled), which the browser runs with the scroll itself, however fast,
-  //: with no script in the way. The band clips it to the area's visible
-  //: box, below the top bar and any bar that sticks, so it goes out of sight
-  //: with its panel and is still there when the panel comes back. It moves
-  //: to a new perch only on its own beat (`nameMarkBuddySeen`). Where there
-  //: is no `ScrollTimeline` (an older WebKit) it keeps being followed by
-  //: script, held at the edge (`nameMarkBuddyFollow`).
-  const NMB_RIDE_PX = 1e6;
+  //: in that area: the band is moved into the area's own content (absolute
+  //: at its corner, the area made its containing block by `.nmb-ridden`),
+  //: so the browser scrolls it with the panel in the same frame, however fast, with no script and no timeline in the way, and the
+  //: area clips it as it clips the panel. It goes out of sight with its
+  //: panel and is still there when the panel comes back. It moves to a new
+  //: perch only on its own beat (`nameMarkBuddySeen`).
+  //: It was a `ScrollTimeline` on a band under `<html>` (L-general-173): on
+  //: Chrome 159 the rider swung a frame against its card at a gesture's start
+  //: and turn (3 to 13 off frames a companionsmooth run, red on about 40% of
+  //: CI runs) with every surface of the page hidden, and in the area it was
+  //: 0 in 7 runs at the same cost.
   function nameMarkBuddyRide(scroller, x = nmb.x, y = nmb.y) {
     const buddy = document.getElementById("nm-buddy");
-    const band = document.getElementById("nm-buddy-band");
-    const shutter = band?.firstElementChild;
-    const rider = shutter?.firstElementChild;
-    if (!buddy || !band || !rider || nmb.visit) return;
-    const want = scroller && typeof ScrollTimeline === "function" && typeof rider.animate === "function" ? scroller : null;
+    if (!buddy || !nmb.band || nmb.visit) return;
+    const want = scroller || null;
     if ((nmb.ride?.el || null) !== want) {
-      nmb.rideAnim?.cancel();
-      nmb.shutterAnim?.cancel();
-      nmb.rideAnim = nmb.shutterAnim = null;
-      nmb.ride = want ? { el: want, s0: 0, up: 0, down: 0 } : null;
-      band.classList.toggle("nmb-riding", !!want);
-      if (want) {
-        //: One timeline, two transforms on it: the rider, and the shutter
-        //: (below) it sits in, so the compositor moves both in the scroll's own
-        //: frame. Their keyframes are set from the perch by the band's
-        //: measure just below (`nameMarkBuddyRideClip`), which also makes the
-        //: shutter's animation, only for a perch with a bar gap.
-        const timeline = new ScrollTimeline({ source: want, axis: "block" });
-        nmb.ride.opts = { timeline, fill: "both", easing: NMB_CURVE.linear, rangeStart: "0px", rangeEnd: `${NMB_RIDE_PX}px` };
-        nmb.rideAnim = rider.animate(nameMarkBuddyRideFrames(0, 0, 0).rider, nmb.ride.opts);
-      } else {
-        for (const k of ["left", "top", "width", "height"]) band.style[k] = "";
-      }
+      nmb.ride = want ? { el: want } : null;
+      if (!want) nameMarkBuddyLodge();
     }
-    if (nmb.ride) nameMarkBuddyRideBox(x, y, true);
+    if (nmb.ride) nameMarkBuddyRideBox(true);
     if (Number.isFinite(x) && Number.isFinite(y)) nameMarkBuddyPut(buddy, x, y);
+    if (!nmb.ride) return;
+    nmb.ride.s0 = nmb.place.client(nmb.ride.el).st;
+    nameMarkBuddyRest();
   }
 
-  //: **Behind the bar its perch goes under** (INBOX 431 (5), the owner: "if
-  //: it is perched on like a chat message bubble or a library card, when it
-  //: scrolls with them it should probably go behind the top bar like the
-  //: thing it is perched on not in front of it"). The band is widened at
-  //: placement to take in a head that reaches over the top bar (or a bar that
-  //: sticks in the area), so a perch at the very top of a panel is drawn
-  //: whole where it stands; and while it stayed widened, the scroll carried
-  //: the figure up over the bar its perch had gone under (measured,
-  //: companionstack.js: 62px past its perch's clip line on a chat message, a
-  //: library card and a note card; 41px over the top bar at the Large size).
-  //: A shutter inside the band, a clipping box the band's size, is moved by
-  //: the same scroll: from the scroll it was perched at (`s0`), every px the
-  //: panel scrolls up brings the shutter's top edge down a px, until it is at
-  //: the bar's edge (`up` px down) and the figure is cut there exactly as its
-  //: perch is; scrolled the other way, its bottom edge comes up to the bottom
-  //: bar's edge (`down` px) the same way. It is shut by the time the line it
-  //: touches its perch on reaches the bar (`upSpan`, `downSpan`: the scroll
-  //: that takes), so a head over the bar is gone when its perch is, and
-  //: never slower than the panel moves (a span is at most its gap). Back
-  //: where it was perched, it is drawn whole again. The rider inside takes
-  //: the shutter's move back out, so it still goes one px per px scrolled
-  //: wherever the shutter is. Both are piecewise linear in the scroll offset,
-  //: so they are keyframes on the one timeline, at offsets of scroll px over
-  //: `NMB_RIDE_PX`. On the top bar itself it rides nothing
-  //: (`nameMarkBuddyGlue`: the bars hold nothing), in a band over the bar,
-  //: so it stays in front of it.
-  function nameMarkBuddyRideFrames(s0, up, down, upSpan = up, downSpan = down) {
-    const R = NMB_RIDE_PX;
-    const at = Math.min(Math.max(0, s0), R / 2);
-    const spanUp = Math.min(Math.max(1, upSpan), Math.max(1, up));
-    const spanDown = Math.min(Math.max(1, downSpan), Math.max(1, down));
-    const shut = (u) => (u < at ? -down * Math.min(1, (at - u) / spanDown) : up * Math.min(1, (u - at) / spanUp));
-    const us = [...new Set([0, Math.max(0, at - spanDown), at, at + spanUp, R])].sort((a, b) => a - b);
-    return {
-      shut,
-      shutter: us.map((u) => ({ offset: u / R, transform: `translateY(${shut(u)}px)` })),
-      rider: us.map((u) => ({ offset: u / R, transform: `translateY(${-(u + shut(u))}px)` })),
-    };
-  }
-
-  //: No gap over either bar (up = down = 0) runs no shutter animation at all:
-  //: keyframes that are all translateY(0) are refused by the compositor (bit
-  //: 1 << 17, no visible change), so the shutter was ticked on the main thread
-  //: every frame of a scroll, the parent of the composited rider, which then
-  //: drew a frame behind its card on a slow runner (L-general-173: 250 refusals
-  //: in a CI trace, companionsmooth wheel offShare 0.12).
-  function nameMarkBuddyRideClip(r) {
-    const frames = nameMarkBuddyRideFrames(r.s0, r.up, r.down, r.upSpan, r.downSpan);
-    if (!(r.up > 0 || r.down > 0)) {
-      nmb.shutterAnim?.cancel();
-      nmb.shutterAnim = null;
-    } else if (nmb.shutterAnim) nmb.shutterAnim.effect?.setKeyframes(frames.shutter);
-    else if (r.opts) nmb.shutterAnim = document.getElementById("nm-buddy-band")?.firstElementChild?.animate(frames.shutter, r.opts) || null;
-    nmb.rideAnim?.effect?.setKeyframes(frames.rider);
-  }
-
-  //: The band's box: the area's visible box, from under the top bar (or a
-  //: bar that sticks in it) to over the bottom one, widened to take in where
-  //: it was put, so a perch with its head a little over a sticking bar is
-  //: not clipped where it stands (the shutter above closes that widening as
-  //: the panel scrolls away). `fresh` measures the bars again (a placement);
-  //: otherwise the insets found then are kept and only the area's own box is
-  //: read.
-  function nameMarkBuddyRideBox(x = nmb.x, y = nmb.y, fresh = false, pose = undefined) {
+  //: **Whole where it rests** (L-general-173): the area clips what it holds,
+  //: and a figure put near its edge reached past it before the ride, its head
+  //: over a bar above the area, its feet over the empty strip to the bar
+  //: below (L-ui-modernisation-253). So at the scroll it was put at, a figure
+  //: the area would cut waits under `<html>`, uncut; the area's next scroll
+  //: takes it back in (avatars-travel.js), to be cut with its panel as it
+  //: goes, and the scroll's end back at that place takes it out again.
+  function nameMarkBuddyRestsWhole() {
     const r = nmb.ride;
-    const band = document.getElementById("nm-buddy-band");
+    if (!r || nmb.aloft || r.left === undefined || !r.el.isConnected) return false;
+    const st = nmb.place.client(r.el).st;
+    if (!(Math.abs(st - r.s0) < 1)) return false;
+    const over = nameMarkBuddyOverhang();
+    const x = r.left + nmb.lx;
+    const y = r.top + nmb.ly - st;
+    return y - over.top < Math.max(r.lo, r.top) || y + NMB_H + over.bottom > r.top + r.ch || x - over.left < r.left || x + NMB_W + over.right > r.left + r.cw;
+  }
+  function nameMarkBuddyRest() {
+    const whole = nameMarkBuddyRestsWhole();
+    if (whole === Boolean(nmb.whole)) return;
+    nmb.whole = whole;
+    nameMarkBuddyLodge();
+  }
+
+  //: **Where the band is: in the area it rides, or under `<html>`.** Both put
+  //: its corner at the same point (the area's content corner, scrolled), so
+  //: `nameMarkBuddyPut`'s transform is right either way. Under `<html>` it is
+  //: fixed there by script: out of a ride (at the window's corner), and while a
+  //: move plays (`nameMarkBuddyAloft`: a move is whole in the air, and the area
+  //: would clip it). Into the area it goes once the task's writes are done (a
+  //: microtask), so a move that lifts it in the same task never moves it twice:
+  //: every node moved under `<body>` re-asks the page's `:has()` subjects
+  //: (INBOX 1726). Out of it, at once. `moveBefore` keeps the figure's own
+  //: animations running across the move; a browser without it restarts them.
+  function nameMarkBuddyLodge() {
+    const band = nmb.band;
+    const r = nmb.ride;
+    if (!band) return;
+    if (!r) {
+      nameMarkBuddyRidden(null);
+      nmb.whole = false;
+    }
+    const area = r && !nmb.aloft && !nmb.whole && r.el.isConnected ? r.el : null;
+    if (band.parentNode === area) return;
+    if (band.parentNode !== document.documentElement) nameMarkBuddyMoveBand(band, document.documentElement);
+    band.classList.remove("nmb-riding");
+    band.style.height = "";
+    const top = r ? r.top - nmb.place.client(r.el).st : 0;
+    band.style.left = r ? `${r.left}px` : "";
+    band.style.top = r ? `${top}px` : "";
+    if (r) band.style.clipPath = nmb.aloft === "cut" ? K.nameMarkBuddyAloft.cut(r, top) : "";
+    if (!area || nmb.lodgeQueued) return;
+    nmb.lodgeQueued = true;
+    queueMicrotask(() => {
+      nmb.lodgeQueued = false;
+      const now = nmb.ride;
+      if (!now || nmb.aloft || nmb.whole || !now.el.isConnected || band.parentNode === now.el || !band.isConnected) return;
+      nameMarkBuddyRidden(now.el);
+      nameMarkBuddyMoveBand(band, now.el);
+      band.classList.add("nmb-riding");
+      band.style.left = band.style.top = band.style.clipPath = "";
+      band.style.height = `${now.sh}px`;
+    });
+  }
+  //: The area it rides is the band's containing block (`.nmb-ridden`, a `position: relative` of no weight):
+  //: kept while the band is lifted out for a move, so the area is not laid out again for every move.
+  function nameMarkBuddyRidden(el) {
+    if (nmb.ridden === el) return;
+    nmb.ridden?.classList.remove("nmb-ridden");
+    el?.classList.add("nmb-ridden");
+    nmb.ridden = el || null;
+  }
+  //: The page's watch of `<body>` (`nameMarkBuddyBuild`), riding: an area emptied whole (a new chat's
+  //: `replaceChildren`) takes the band along, so it is back under `<html>` before the frame, off the ride (its
+  //: perch went with it and the follow places it again); and its own drawing's changes are not covers.
+  function nameMarkBuddyBodyRecords(records) {
+    const band = nmb.band;
+    if (!band || band.parentNode === document.documentElement) return records;
+    if (!band.isConnected) {
+      nmb.ride = null;
+      document.documentElement.appendChild(band);
+      nameMarkBuddyLodge();
+      return records;
+    }
+    return records.filter((r) => !band.contains(r.target));
+  }
+  function nameMarkBuddyMoveBand(band, parent) {
+    try {
+      if (typeof parent.moveBefore === "function" && band.isConnected && parent.isConnected) return parent.moveBefore(band, null);
+    } catch {
+      //: Refused (a browser that cannot move it here): appended, its figure's loops start over.
+    }
+    parent.appendChild(band);
+  }
+
+  //: The area's content corner in the window, and the band's height in it
+  //: (the area's whole scroll height, so the band clips nothing of the
+  //: area's content and a figure low on the last panel never lengthens the
+  //: scroll). `fresh` measures again the lines the look and the aloft cut
+  //: use: the top of what is seen of the area (under the top bar and any bar
+  //: that sticks in it, `nameMarkBuddyBand`) and the bars' own edges, whole
+  //: px (a cut on a fraction left a row of figure over the bar's last pixel).
+  //: Otherwise only the area's own box is read.
+  function nameMarkBuddyRideBox(fresh = false) {
+    const r = nmb.ride;
+    const band = nmb.band;
     if (!r || !band) return;
+    const inside = band.parentNode === r.el;
+    //: Its own height is part of the area's scroll height: none for the read, or a page made shorter
+    //: (a filter, a note deleted) would keep its old length to scroll through.
+    if (inside) band.style.height = "0px";
     const box = nmb.place.rect(r.el);
-    let lines = null;
-    if (fresh || r.insetTop === undefined) {
+    const own = nmb.place.client(r.el);
+    if (inside) band.style.height = `${own.sh}px`;
+    //: A class list written whole (`className =`) takes the area's containing block with it: put back.
+    if (inside && !r.el.classList.contains("nmb-ridden")) r.el.classList.add("nmb-ridden");
+    if (fresh || r.lo === undefined) {
       const { lo, hi } = nameMarkBuddyBand(r.el, nmb.glue?.el);
-      const over = nameMarkBuddyOverhang(pose);
-      //: The bars' own edges, whole px (a cut on a fraction left a row of figure over the bar's last pixel), for the cut a move keeps while it is aloft (`nameMarkBuddyAloft.cut`).
       const bars = nameMarkBuddyLedges();
       r.barLo = bars.top ? Math.ceil(bars.top.bottom) : 0;
       r.barHi = bars.bottom ? Math.floor(bars.bottom.top) : innerHeight;
-      r.insetTop = Math.min(lo, y - over.top) - box.top;
-      r.insetBottom = box.bottom - Math.max(hi, y + NMB_H + over.bottom);
-      const own = nmb.place.client(r.el);
-      r.insetLeft = Math.min(box.left + own.cl, x - over.left) - box.left;
-      r.insetRight = box.right - Math.max(box.left + own.cl + own.cw, x + NMB_W + over.right);
-      lines = { lo, hi };
+      r.lo = lo;
+      r.hi = hi;
     }
-    const left = Math.round(box.left + r.insetLeft);
-    const top = Math.round(box.top + r.insetTop);
-    const width = Math.max(0, Math.round(box.right - r.insetRight) - left);
-    const height = Math.max(0, Math.round(box.bottom - r.insetBottom) - top);
-    if (lines) {
-      //: How far the band reaches over each bar, from the band as drawn
-      //: (rounded) to the bar's own edge, never short of it; the scroll it
-      //: was perched at; and how far the line it touches its perch on (its
-      //: seat, its soles, its hands) is from each bar.
-      const touch = { sit: NMB_SEAT, stand: NMB_FEET, hang: NMB_GRIP }[nmb.glue?.pose || nmb.pose] ?? 0;
-      r.s0 = nmb.place.client(r.el).st;
-      r.up = Math.max(0, Math.ceil(lines.lo) - top);
-      r.down = Math.max(0, top + height - Math.floor(lines.hi));
-      r.upSpan = y + touch - lines.lo;
-      r.downSpan = lines.hi - (y + touch);
-      nameMarkBuddyRideClip(r);
-    }
-    if (left !== r.left || top !== r.top || width !== r.width || height !== r.height) {
-      Object.assign(r, { left, top, width, height });
-      band.style.left = `${left}px`;
-      band.style.top = `${top}px`;
-      band.style.width = `${width}px`;
-      band.style.height = `${height}px`;
-      if (band.style.clipPath) band.style.clipPath = nameMarkBuddyAloft.cut(r);
-    }
+    const left = box.left + own.cl;
+    const top = box.top + own.ct;
+    if (left === r.left && top === r.top && own.sh === r.sh && own.ch === r.ch && own.cw === r.cw) return;
+    Object.assign(r, { left, top, sh: own.sh, ch: own.ch, cw: own.cw });
+    if (!inside) nameMarkBuddyLodge();
   }
 
   //: How far the drawing reaches past its 64 by 92 box, per side, in px.
-  //: The band above was widened to the box, but the box is not the drawing:
-  //: at the Large size the figure is scaled up about the point it touches its
-  //: perch, and Atlas's rings and tail reach past the box as drawn, so on a
-  //: perch at the very top of a panel the band cut its rings off (the owner,
-  //: with the README's companion shot: "the atlas avatar gets cut off at the
-  //: top"; measured, the figure's top at y=55 against the band's at 77).
+  //: The box is not the drawing: at the Large size the figure is scaled up
+  //: about the point it touches its perch, and Atlas's rings and tail reach
+  //: past the box as drawn (the owner, with the README's companion shot: "the
+  //: atlas avatar gets cut off at the top"; measured, the figure's top at y=55
+  //: against a band cut at 77).
   //: Worked out from the size and the pose's pivot (the same origins as the
   //: CSS in characters-lazy.css, `.nm-buddy-face`), not measured: a placement
   //: often lands while the figure is mid-way through its appear, and a rect
@@ -377,7 +383,7 @@
     //: A scroller's client box and scroll, read with its rect (INBOX 1634: the band's and `Put`'s
     //: reads of them came after the ride's writes, two more whole-page layouts on a landing).
     client(el) {
-      return this.sizes?.get(el) || { cl: el.clientLeft, cw: el.clientWidth, st: el.scrollTop };
+      return this.sizes?.get(el) || { cl: el.clientLeft, ct: el.clientTop, st: el.scrollTop, sh: el.scrollHeight, ch: el.clientHeight, cw: el.clientWidth };
     },
     glueEl(spot) {
       return spot.kind === "pinned" ? null : spot.anchor || (spot.edge && !["bar", "hang"].includes(spot.edge.kind) ? spot.edge.el : null);
@@ -407,7 +413,7 @@
       this.areas.set(el, scroller);
       if (scroller && !this.boxes.has(scroller)) {
         this.boxes.set(scroller, scroller.getBoundingClientRect());
-        this.sizes.set(scroller, { cl: scroller.clientLeft, cw: scroller.clientWidth, st: scroller.scrollTop });
+        this.sizes.set(scroller, { cl: scroller.clientLeft, ct: scroller.clientTop, st: scroller.scrollTop, sh: scroller.scrollHeight, ch: scroller.clientHeight, cw: scroller.clientWidth });
       }
       this.bands.set(el, { scroller, ...nameMarkBuddyBand(scroller, el) });
     },
@@ -476,6 +482,6 @@
     g.band = { lo: Math.min(band.lo, y), hi: Math.max(band.hi, y + NMB_H) };
     return g.band;
   }
-  Object.assign(K, { nameMarkBuddyBand, nameMarkBuddyDrop, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyOverhang, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyRideBox, nameMarkBuddyRideFrames, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySeen, nameMarkBuddySway });
+  Object.assign(K, { nameMarkBuddyBand, nameMarkBuddyBodyRecords, nameMarkBuddyDrop, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyOverhang, nameMarkBuddyPut, nameMarkBuddyLodge, nameMarkBuddyRest, nameMarkBuddyRestsWhole, nameMarkBuddyRide, nameMarkBuddyRideBox, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySeen, nameMarkBuddySway });
   Object.assign(window, { nameMarkBuddyDrop, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddySway });
 })();
