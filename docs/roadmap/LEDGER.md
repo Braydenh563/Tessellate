@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 17 | 0 | 0 | 0 | 17 |
+| chat | 0 | 13 | 0 | 0 | 0 | 13 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 7 | 0 | 0 | 0 | 7 |
-| all | 0 | 25 | 0 | 0 | 0 | 25 |
+| all | 0 | 21 | 0 | 0 | 0 | 21 |
 
 ## graph
 
@@ -31,14 +31,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-388** `chat` open, S: Composer units and sums: durations (h and min), 'convert X to in Y' phrasing, and adding up the figures in a named note. Owner: "calculate this, or what does this equal? or what does this value convert to in these units". From owner 2026-12-07 (anything audit). Evidence: Chat 8/10 units, 9/10 calculation: un06 'convert 3 hours 20 minutes to minutes' and un10 'what does 1.5 kg convert to in pounds' miss; ca08 'add up my November budget' does not sum the note's figures (650+140+45+30=865). Evals un06 un10 ca08. Lane 2.
 - [ ] **L-chat-393** `chat` open, M: Composer openers, nothing-found lines, confirmations and follow-on offers built from seeded parts by the persona generator (persona_answer.py, greeting_voice.py), read through ai/spelling.py, ai/meaning.py and ai/question_noise.py, with a floor in its test: at least 12 distinct wordings per shape over 200 seeds and none twice in a row. Owner (via the hub): the composer's own responses as varied as the avatar procedural generation. From owner 2026-12-07 (anything audit). Evidence: Distinct wordings over 200 chat seeds today: found answer 1, nothing found 1, count 1, list 1, act confirm 6, reminder confirm 5; follow-on offers 0 or 1 (scratchpad vary_probe, history-seeded salts). Lane 6, after the persona-voice lane (it owns persona_answer.py and greeting_voice*.py).
 - [ ] **L-chat-394** `chat` open, M: Vendor VADER (MIT; check the licence file and size) with the test_outbound_inventory, ruff and CodeQL exclusions BACKLOG L3880 lists; prove by an eval of at least 60 labelled sentences per task that it beats the 300-word lexicon on (a) tone from persona prompts, (b) the person's mood in a question so the persona answers to it, (c) intent routing; keep it only where the eval shows the gain, else extend the lexicon. Owner: the library meant is VADER, thought already bundled. From owner 2026-12-07 (anything audit). Evidence: CHAT_PLAN L399 decided 'polarity by a 300-word lexicon with negation scope (no VADER; dropped if no tested feature uses it)'; BACKLOG L3861 'vaderSentiment only where a test shows the gain'; BACKLOG L3880 records it once vendored at vendor/vaderSentiment.py (Brief 39) and stripped; the lexicon lives in ai/factgraph.py and insights.py. Lane 6, after the persona-voice lane.
-- [ ] **L-chat-395** `chat` open, M: Quiz and flashcards from thin notes, a count of questions, and review my flashcards resuming the saved deck (study_open act reads it; the composer's study reader needs to feed it). From L-chat-391 residue, anything eval 1207. Evidence: st05 st06 st07: notes too thin for study.cards; st08: no saved deck in the eval notebook (composer_study*.py, off-limits to this lane)
-- [ ] **L-chat-396** `chat` open, M: Ask hosts the quiz and flashcard flow itself (a one-tap hand-off card at least), so study answers alike on Ask and Chat. From L-chat-392 residue, anything eval 1207. Evidence: composer_study.py:90 sends Ask's quiz and flash asks to Chat (ctx.ask); ask column study 0 of 8 against chat 4
 - [ ] **L-chat-401** `chat` open, M: Mirror saved graph views to the server so the agent can list them. From L-chat-381. Evidence: list_everything kind graph_view is empty server-side; saved graph views live in the browser only
 - [ ] **L-chat-402** `chat` open, S: Add a recording to the anything eval fixture and its agent rows. From L-chat-381. Evidence: tests/_anything_eval.py fixture holds no recording; list_everything reads Recording rows
-- [ ] **L-chat-403** `chat` open, S: Agent change of device-only settings (text size, zoom, theme) needs a browser round trip. From L-chat-381. Evidence: notebook_actions._set_setting refuses text size, zoom, theme: kept in the browser
-- [ ] **L-chat-404** `chat` open, S: export_note could push a browser download as well as saving to the exports folder. From L-chat-381. Evidence: notebook_actions._export_note writes to the exports folder, no browser download
 - [ ] **L-chat-405** `chat` open, S: Fold space names through the speller once a tool takes one. From L-chat-381. Evidence: names.py folds tag, category, board and note names; no tool takes a space name
-- [ ] **L-chat-406** `chat` open, S: start_quiz and start_flashcards could draft questions from prose notes. From L-chat-381. Evidence: notebook_actions._study refuses notes with no definitions or lists (Harbor launch plan)
+- [ ] **L-chat-407** `chat` open, S: Review my flashcards: reopen the saved deck or run it, one answer in the eval and the composer. From L-chat-395 residue. Evidence: st08 review my flashcards: the composer offers a Confirm card to reopen the saved deck (right), but the eval wants a deck run; settle which the eval should expect, then fix the one that is wrong
 
 ## whiteboard
 

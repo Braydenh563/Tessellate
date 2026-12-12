@@ -161,6 +161,26 @@
     }
     return list;
   }
+  //: One setting this page keeps itself: returns [what it was, what it is now]. The Settings page, an act's
+  //: card and the agent's `set_setting` (L-chat-403) all land here, so each reads the same way.
+  function applyPageSetting(key, value) {
+    const was = appearancePref(key, key === "fontsize" ? "normal" : "off");
+    if (key === "theme") {
+      applyThemeChoice(value, true);
+      return [was, value];
+    }
+    const sizes = ["small", "normal", "large"];
+    const next = key === "fontsize" && (value === "+1" || value === "-1") ? sizes[Math.min(2, Math.max(0, sizes.indexOf(was) + Number(value)))] : value;
+    prefs.set(key, next);
+    applyAppearance();
+    return [was, next];
+  }
+  //: What a tool result asks of the page (`client`): a device-only setting to apply, a file to download (L-chat-403, 404).
+  function applyToolClient(client) {
+    if (!client) return;
+    if (client.setting) applyPageSetting(client.setting.key, client.setting.value);
+    if (client.download) chatOpenActTarget({ kind: "export", id: 1, path: client.download });
+  }
   //: The theme is a preference of this page (`applyThemeChoice`), so the server's `set_theme` step only
   //: acknowledges it: the page applies it here, and the step that undoes it names the theme that was showing.
   //: The settings this page keeps itself (the corner companion, the text size) go the same way (`set_setting`, L-chat-390).
@@ -174,11 +194,7 @@
     }
     for (const step of (steps || []).filter((one) => one.name === "set_setting" && one.arguments?.store === "page")) {
       const { key, value } = step.arguments;
-      const was = appearancePref(key, key === "fontsize" ? "normal" : "off");
-      const sizes = ["small", "normal", "large"];
-      const next = value === "+1" || value === "-1" ? sizes[Math.min(2, Math.max(0, sizes.indexOf(was) + Number(value)))] : value;
-      prefs.set(key, next);
-      applyAppearance();
+      const [was, next] = applyPageSetting(key, value);
       for (const inverse of result.undo || []) if (inverse.name === "set_setting" && inverse.arguments?.key === key) inverse.arguments = { ...inverse.arguments, value: was, previous: next };
     }
     return result;

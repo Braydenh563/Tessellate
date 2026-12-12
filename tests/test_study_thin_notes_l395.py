@@ -19,14 +19,14 @@ ONE_LINE = "# Subjects\n\nI'm taking one Information Technology (IT) subject and
 
 
 def test_a_fact_note_makes_one_gap_card_per_fact():
-    cards = study.cards(HARBOR)
+    cards = study.cards(HARBOR, facts=True)
     assert [c.kind for c in cards] == ["gap"] * 4
     by_q = {c.q: c.a for c in cards}
     assert by_q["Fill the gap: Ship the Harbor app on ____."] == "14 December"
     assert "Mia owns the ____ build." in " ".join(by_q) or any(a == "Android" for a in by_q.values())
     assert any(a == "1 December" for a in by_q.values())
-    assert {c.a for c in study.cards(KYOTO)} == {"Inari", "Gion"}
-    assert "$4,500" in {c.a for c in study.cards(JAPAN)} and "12 March" in {c.a for c in study.cards(JAPAN)}
+    assert {c.a for c in study.cards(KYOTO, facts=True)} == {"Inari", "Gion"}
+    assert "$4,500" in {c.a for c in study.cards(JAPAN, facts=True)} and "12 March" in {c.a for c in study.cards(JAPAN, facts=True)}
 
 
 def test_a_note_with_real_cards_gets_no_fact_cards():
@@ -39,7 +39,7 @@ def test_one_line_is_still_too_thin():
 
 
 def test_a_fact_gap_is_graded_by_its_answer():
-    card = next(c for c in study.cards(HARBOR) if c.a == "14 December")
+    card = next(c for c in study.cards(HARBOR, facts=True) if c.a == "14 December")
     assert study.grade("14 December", card) == "right"
     assert study.grade("the 3rd of May", card) == "wrong"
 

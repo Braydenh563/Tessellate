@@ -401,8 +401,8 @@ _FACT_VALUE = re.compile(
     rf"\b\d{{1,2}}\s+{_MONTH}(?:\s+\d{{4}})?\b|\b{_MONTH}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
     r"|\b\d[\d,.]*\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*\b", re.I)
 _FACT_NAME = re.compile(r"(?<=\s)[A-Z][a-z]+(?:\s[A-Z][a-z]+)*")
-#: A note with fewer real cards than this is asked from its plain facts too.
-_FACT_BELOW = 3
+#: Fewer real cards than this and a note (or a set of notes) is asked from its plain facts.
+_FACT_BELOW = 2
 
 
 def _fact_gap(sentence: str, where: str) -> Card | None:
@@ -429,8 +429,10 @@ def _fact_cards(content: str, title: str) -> list[Card]:
     return out[:6]
 
 
-def cards(content: str) -> list[Card]:
-    """Every question and answer the note holds, in the note's order."""
+def cards(content: str, *, facts: bool = False) -> list[Card]:
+    """Every question and answer the note holds, in the note's order. With `facts`, a note with fewer than
+    two real cards is asked from its plain facts too (`_fact_cards`): a request for that note, or for notes
+    that hold nothing else (`pool_needs_facts`), never padding a set that has real cards."""
     out: list[Card] = []
     seen: set[str] = set()
     found = [Card(clean(m.group("q").rstrip()), _answer_text(m.group("a").rstrip()), "pair") for m in _QA.finditer(content or "")]
@@ -442,8 +444,13 @@ def cards(content: str) -> list[Card]:
             seen.add(card.q)
             out.append(card)
     #: One fact is no quiz: a note needs two to be asked from.
-    facts = _fact_cards(content, title) if len(out) < _FACT_BELOW else []
-    return out + facts if len(facts) >= 2 else out
+    more = _fact_cards(content, title) if facts and len(out) < _FACT_BELOW else []
+    return out + more if len(more) >= 2 else out
+
+
+def pool_needs_facts(contents: list[str]) -> bool:
+    """Whether a set of notes holds too few real cards between them to ask from, so each is asked from its facts."""
+    return sum(len(cards(c)) for c in contents) < _FACT_BELOW
 
 
 def ordered(deck: list[Card], topic: str, limit: int = 8) -> list[Card]:

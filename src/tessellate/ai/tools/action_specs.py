@@ -45,14 +45,14 @@ ACTION_SPECS = (
     ),
     ToolSpec(
         "export_note",
-        "Save one note as a markdown file in the exports folder.",
+        "Save one note as a markdown file in the exports folder and download it in the browser.",
         {"type": "object", "properties": {"note_id": {"type": "integer"}, "title": {"type": "string"}}},
         _export_note,
         skill_only=True,
     ),
     ToolSpec(
         "set_setting",
-        "Change an app setting. One of: " + ", ".join(SETTINGS) + ". Value on, off or a persona name.",
+        "Change an app setting. One of: " + ", ".join(SETTINGS) + ". Value on, off or a persona name. Text size, zoom and theme change on the person's screen.",
         {"type": "object", "properties": {"setting": {"type": "string"}, "value": {"type": "string"}}, "required": ["setting", "value"]},
         _set_setting,
         skill_only=True,
