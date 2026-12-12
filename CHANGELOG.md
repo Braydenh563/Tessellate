@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Speed: the theme toggle no longer flushes style in the click (forced layout 148/227/50 to 0 ms at 4x) and closing Find focuses its opener 50 ms later (74/99/80 to 0 ms); the help popover reads all its boxes before its writes (L-general-501, 502, 503).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 
