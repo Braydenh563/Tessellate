@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Boards: moving a selection saves where each item sits without sending its contents again, so a 300-card nudge uploads 32 KB instead of 571 KB (L-general-492).
 - Boards: an open board's items arrive without their unset fields, so a 300-card board loads 54 KB instead of 578 KB (L-general-491).
 - MCP: an outside client asking for a private note is told there is no such note, not that it is private (L-general-458).
 - Calculator popup: working out a sum no longer writes an AI tool row holding it to the activity log (L-general-453).

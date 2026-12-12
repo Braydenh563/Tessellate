@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 0 | 40 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 70 | 0 | 0 | 0 | 70 |
-| all | 0 | 117 | 0 | 0 | 0 | 117 |
+| general | 0 | 69 | 0 | 0 | 0 | 69 |
+| all | 0 | 116 | 0 | 0 | 0 | 116 |
 
 ## graph
 
@@ -120,7 +120,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-488** `general` open, S: Revealed note rows fetch 4 count routes per single id; batch per frame. From deep-audit-notes 2026-12-12 #29. Evidence: reminders/counts, graph/topics/of, questions/counts, reference-counts per single id
 - [ ] **L-general-489** `general` open, S: History dialog rows share one button name; name the row. From deep-audit-notes 2026-12-12 #30. Evidence: note-history.js:143, 252 three 'Restore this version' buttons
 - [ ] **L-general-490** `general` open, M: Deleting a tag leaves the inline #tag in the note body. From deep-audit-notes 2026-12-12 #31. Evidence: inline #inlinetag stays in body after DELETE /tags
-- [ ] **L-general-492** `general` open, M: Moving a selection saves whole objects; 300-card nudge uploads 654 KB, save-many 444-627 ms. From deep-audit-perf 2026-12-12. Evidence: #2 wb_items.py:356-393
 - [ ] **L-general-493** `general` open, M: Select all on a 300-object board blocks 1,275 ms; selection boxes read from the DOM 3+ times. From deep-audit-perf 2026-12-12. Evidence: #3 wbApplySelectionHighlight 1,003 ms, 10,840 layout reads
 - [ ] **L-general-494** `general` open, M: Each arrow nudge with 300 selected re-renders the whole board (408 ms keydown). From deep-audit-perf 2026-12-12. Evidence: #4 renderWhiteboard 1,477 ms over 5 nudges
 - [ ] **L-general-495** `general` open, S: Marquee pointerdown on a big board ran 718 ms once; reproduce under a profile. From deep-audit-perf 2026-12-12. Evidence: #5 #whiteboard-container pointerdown, input delay 840 ms

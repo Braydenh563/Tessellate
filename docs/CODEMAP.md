@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9637, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4016, tests 28423, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9638, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13846, test files 4016, tests 28425, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9637)
+## Frontend functions (9638)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -10383,17 +10383,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `createNewBoard` | frontend/js/whiteboard-boards.js:413 |
+| `createNewBoard` | frontend/js/whiteboard-boards.js:414 |
 | `fetchWhiteboardState` | frontend/js/whiteboard-boards.js:135 |
-| `refreshBoardList` | frontend/js/whiteboard-boards.js:178 |
-| `renameCurrentBoard` | frontend/js/whiteboard-boards.js:292 |
+| `refreshBoardList` | frontend/js/whiteboard-boards.js:179 |
+| `renameCurrentBoard` | frontend/js/whiteboard-boards.js:293 |
 | `renderWbLibrary` | frontend/js/whiteboard-boards.js:56 |
-| `wbBoardCountWords` | frontend/js/whiteboard-boards.js:267 |
-| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:487 |
-| `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:361 |
+| `wbBoardCountWords` | frontend/js/whiteboard-boards.js:268 |
+| `wbCreateBlankBoard` | frontend/js/whiteboard-boards.js:488 |
+| `wbNewUntitledBoard` | frontend/js/whiteboard-boards.js:362 |
 | `wbPlaceNote` | frontend/js/whiteboard-boards.js:8 |
-| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:395 |
-| `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:273 |
+| `wbRememberedBoardKind` | frontend/js/whiteboard-boards.js:396 |
+| `wbSyncBoardCount` | frontend/js/whiteboard-boards.js:274 |
 
 ### frontend/js/whiteboard-caps.js (15)
 
@@ -11232,18 +11232,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbPathBBox` | frontend/js/whiteboard-items-drag.js:415 |
 | `wbTransformPathD` | frontend/js/whiteboard-items-drag.js:267 |
 
-### frontend/js/whiteboard-items.js (35)
+### frontend/js/whiteboard-items.js (36)
 
 | Name | File:line |
 |---|---|
-| `objectRotateDrag` | frontend/js/whiteboard-items.js:772 |
-| `renderWbObjects` | frontend/js/whiteboard-items.js:1194 |
-| `resizeDrag` | frontend/js/whiteboard-items.js:693 |
-| `wbApplyMoveRun` | frontend/js/whiteboard-items.js:535 |
-| `wbBuildObject` | frontend/js/whiteboard-items.js:991 |
-| `wbBuildObjectHandles` | frontend/js/whiteboard-items.js:832 |
-| `wbBuildObjectImage` | frontend/js/whiteboard-items.js:855 |
-| `wbBuildObjectText` | frontend/js/whiteboard-items.js:883 |
+| `objectRotateDrag` | frontend/js/whiteboard-items.js:796 |
+| `renderWbObjects` | frontend/js/whiteboard-items.js:1218 |
+| `resizeDrag` | frontend/js/whiteboard-items.js:717 |
+| `wbApplyMoveRun` | frontend/js/whiteboard-items.js:559 |
+| `wbBuildObject` | frontend/js/whiteboard-items.js:1015 |
+| `wbBuildObjectHandles` | frontend/js/whiteboard-items.js:856 |
+| `wbBuildObjectImage` | frontend/js/whiteboard-items.js:879 |
+| `wbBuildObjectText` | frontend/js/whiteboard-items.js:907 |
 | `wbCardFitHeight` | frontend/js/whiteboard-items.js:210 |
 | `wbCloseOrphanedPopovers` | frontend/js/whiteboard-items.js:19 |
 | `wbDeleteNode` | frontend/js/whiteboard-items.js:57 |
@@ -11251,26 +11251,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbDeleteSketch` | frontend/js/whiteboard-items.js:32 |
 | `wbFitImage` | frontend/js/whiteboard-items.js:263 |
 | `wbImageFitHeight` | frontend/js/whiteboard-items.js:256 |
-| `wbMapNodeTakeBack` | frontend/js/whiteboard-items.js:549 |
-| `wbMeasureMapNodes` | frontend/js/whiteboard-items.js:1145 |
-| `wbObjectDrag` | frontend/js/whiteboard-items.js:618 |
-| `wbObjectGripDrag` | frontend/js/whiteboard-items.js:679 |
-| `wbObjectHeight` | frontend/js/whiteboard-items.js:611 |
-| `wbPaintObject` | frontend/js/whiteboard-items.js:1031 |
-| `wbPaintStickyDates` | frontend/js/whiteboard-items.js:563 |
+| `wbMapNodeTakeBack` | frontend/js/whiteboard-items.js:573 |
+| `wbMeasureMapNodes` | frontend/js/whiteboard-items.js:1169 |
+| `wbObjectDrag` | frontend/js/whiteboard-items.js:642 |
+| `wbObjectGripDrag` | frontend/js/whiteboard-items.js:703 |
+| `wbObjectHeight` | frontend/js/whiteboard-items.js:635 |
+| `wbPaintObject` | frontend/js/whiteboard-items.js:1055 |
+| `wbPaintStickyDates` | frontend/js/whiteboard-items.js:587 |
 | `wbResetRotation` | frontend/js/whiteboard-items.js:158 |
 | `wbResizeHandleTitle` | frontend/js/whiteboard-items.js:247 |
-| `wbSaveMany` | frontend/js/whiteboard-items.js:445 |
-| `wbSaveManyBatch` | frontend/js/whiteboard-items.js:476 |
+| `wbSaveMany` | frontend/js/whiteboard-items.js:447 |
+| `wbSaveManyBatch` | frontend/js/whiteboard-items.js:488 |
 | `wbSaveNode` | frontend/js/whiteboard-items.js:379 |
 | `wbSaveObject` | frontend/js/whiteboard-items.js:404 |
-| `wbSaveRow` | frontend/js/whiteboard-items.js:496 |
+| `wbSaveRow` | frontend/js/whiteboard-items.js:520 |
 | `wbScheduleRender` | frontend/js/whiteboard-items.js:5 |
-| `wbScheduleStickyDates` | frontend/js/whiteboard-items.js:558 |
-| `wbSketchSetD` | frontend/js/whiteboard-items.js:502 |
-| `wbSketchSetProps` | frontend/js/whiteboard-items.js:512 |
-| `wbStickyRemind` | frontend/js/whiteboard-items.js:596 |
-| `wbTakeMoveRun` | frontend/js/whiteboard-items.js:529 |
+| `wbScheduleStickyDates` | frontend/js/whiteboard-items.js:582 |
+| `wbSentData` | frontend/js/whiteboard-items.js:480 |
+| `wbSketchSetD` | frontend/js/whiteboard-items.js:526 |
+| `wbSketchSetProps` | frontend/js/whiteboard-items.js:536 |
+| `wbStickyRemind` | frontend/js/whiteboard-items.js:620 |
+| `wbTakeMoveRun` | frontend/js/whiteboard-items.js:553 |
 
 ### frontend/js/whiteboard-keys.js (17)
 
@@ -16652,7 +16653,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/instance` | GET | `instance` | src/tessellate/api/app.py:1236 |
 | `/instance/focus` | POST | `instance_focus` | src/tessellate/api/app.py:1250 |
 | `/instance/shutdown` | POST | `instance_shutdown` | src/tessellate/api/app.py:1270 |
-| `/items/save-many` | PUT | `save_items` | src/tessellate/api/wb_items.py:356 |
+| `/items/save-many` | PUT | `save_items` | src/tessellate/api/wb_items.py:371 |
 | `/jobs` | GET | `list_jobs` | src/tessellate/api/routes_tasks.py:625 |
 | `/jobs/cancel` | POST | `cancel_job` | src/tessellate/api/routes_models.py:1317 |
 | `/jobs/last-runs` | GET | `jobs_last_runs` | src/tessellate/api/routes_tasks.py:588 |
@@ -16765,7 +16766,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/oauth/register` | POST | `register` | src/tessellate/api/routes_mcp_oauth.py:88 |
 | `/oauth/token` | POST | `token` | src/tessellate/api/routes_mcp_oauth.py:155 |
 | `/objects` | POST | `create_object` | src/tessellate/api/wb_items.py:235 |
-| `/objects/{object_id}` | DELETE | `delete_object` | src/tessellate/api/wb_items.py:396 |
+| `/objects/{object_id}` | DELETE | `delete_object` | src/tessellate/api/wb_items.py:413 |
 | `/objects/{object_id}` | PUT | `update_object` | src/tessellate/api/wb_items.py:279 |
 | `/ocr-model` | POST | `set_ocr_model` | src/tessellate/api/routes_models.py:1163 |
 | `/ocr-readers` | GET | `ocr_readers` | src/tessellate/api/routes_files_ocr.py:1285 |
@@ -17139,7 +17140,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13843)
+## Backend modules (13846)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29800,29 +29801,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_xmind_marks` | src/tessellate/api/wb_import.py:365 |
 | `_xmind_style` | src/tessellate/api/wb_import.py:347 |
 
-### src/tessellate/api/wb_items.py (22)
+### src/tessellate/api/wb_items.py (24)
 
 | Name | File:line |
 |---|---|
-| `ItemsSaveMany` | src/tessellate/api/wb_items.py:339 |
-| `SaveManyNode` | src/tessellate/api/wb_items.py:327 |
-| `SaveManyObject` | src/tessellate/api/wb_items.py:335 |
-| `SaveManySketch` | src/tessellate/api/wb_items.py:331 |
+| `ItemsSaveMany` | src/tessellate/api/wb_items.py:352 |
+| `SaveManyNode` | src/tessellate/api/wb_items.py:334 |
+| `SaveManyObject` | src/tessellate/api/wb_items.py:342 |
+| `SaveManyPlace` | src/tessellate/api/wb_items.py:346 |
+| `SaveManySketch` | src/tessellate/api/wb_items.py:338 |
 | `_apply_comments` | src/tessellate/api/wb_items.py:30 |
-| `_delete_one_object` | src/tessellate/api/wb_items.py:469 |
+| `_delete_one_object` | src/tessellate/api/wb_items.py:486 |
+| `_place_object` | src/tessellate/api/wb_items.py:313 |
 | `_require_diagram_row` | src/tessellate/api/wb_items.py:223 |
-| `_rows_by_id` | src/tessellate/api/wb_items.py:347 |
+| `_rows_by_id` | src/tessellate/api/wb_items.py:362 |
 | `_save_node` | src/tessellate/api/wb_items.py:91 |
 | `_save_object` | src/tessellate/api/wb_items.py:302 |
 | `_save_sketch` | src/tessellate/api/wb_items.py:177 |
-| `_subtree` | src/tessellate/api/wb_items.py:443 |
+| `_subtree` | src/tessellate/api/wb_items.py:460 |
 | `create_node` | src/tessellate/api/wb_items.py:39 |
 | `create_object` | src/tessellate/api/wb_items.py:237 |
 | `create_sketch` | src/tessellate/api/wb_items.py:137 |
 | `delete_node` | src/tessellate/api/wb_items.py:116 |
-| `delete_object` | src/tessellate/api/wb_items.py:398 |
+| `delete_object` | src/tessellate/api/wb_items.py:415 |
 | `delete_sketch` | src/tessellate/api/wb_items.py:196 |
-| `save_items` | src/tessellate/api/wb_items.py:358 |
+| `save_items` | src/tessellate/api/wb_items.py:373 |
 | `update_node` | src/tessellate/api/wb_items.py:78 |
 | `update_object` | src/tessellate/api/wb_items.py:281 |
 | `update_sketch` | src/tessellate/api/wb_items.py:166 |
@@ -29873,7 +29876,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `move_map_nodes` | src/tessellate/api/wb_map.py:448 |
 | `paste_map_outline` | src/tessellate/api/wb_map.py:195 |
 
-### src/tessellate/api/wb_model.py (25)
+### src/tessellate/api/wb_model.py (26)
 
 | Name | File:line |
 |---|---|
@@ -29882,13 +29885,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `WhiteboardComment` | src/tessellate/api/wb_model.py:265 |
 | `WhiteboardNodeBase` | src/tessellate/api/wb_model.py:318 |
 | `WhiteboardNodeOut` | src/tessellate/api/wb_model.py:341 |
-| `WhiteboardObjectBase` | src/tessellate/api/wb_model.py:1007 |
+| `WhiteboardObjectBase` | src/tessellate/api/wb_model.py:1020 |
 | `WhiteboardObjectData` | src/tessellate/api/wb_model.py:503 |
-| `WhiteboardObjectOut` | src/tessellate/api/wb_model.py:1030 |
+| `WhiteboardObjectOut` | src/tessellate/api/wb_model.py:1035 |
+| `WhiteboardObjectPlace` | src/tessellate/api/wb_model.py:1007 |
 | `WhiteboardSketchBase` | src/tessellate/api/wb_model.py:350 |
 | `WhiteboardSketchIn` | src/tessellate/api/wb_model.py:453 |
 | `WhiteboardSketchOut` | src/tessellate/api/wb_model.py:463 |
-| `WhiteboardStateOut` | src/tessellate/api/wb_model.py:1141 |
+| `WhiteboardStateOut` | src/tessellate/api/wb_model.py:1146 |
 | `_bad_effect` | src/tessellate/api/wb_model.py:406 |
 | `_bad_port` | src/tessellate/api/wb_model.py:389 |
 | `_bad_ports` | src/tessellate/api/wb_model.py:402 |
@@ -29897,10 +29901,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_clamp` | src/tessellate/api/wb_model.py:301 |
 | `_is_one_emoji` | src/tessellate/api/wb_model.py:218 |
 | `_number` | src/tessellate/api/wb_model.py:385 |
-| `_object_to_out` | src/tessellate/api/wb_model.py:1084 |
-| `_require_object_data` | src/tessellate/api/wb_model.py:1112 |
-| `_require_table_cells` | src/tessellate/api/wb_model.py:1089 |
-| `_require_table_merges` | src/tessellate/api/wb_model.py:1099 |
+| `_object_to_out` | src/tessellate/api/wb_model.py:1089 |
+| `_require_object_data` | src/tessellate/api/wb_model.py:1117 |
+| `_require_table_cells` | src/tessellate/api/wb_model.py:1094 |
+| `_require_table_merges` | src/tessellate/api/wb_model.py:1104 |
 | `check_sketch_data` | src/tessellate/api/wb_model.py:433 |
 
 ### src/tessellate/api/wb_narrate.py (8)
@@ -35476,7 +35480,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28423)
+## Tests (28425)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35792,7 +35796,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_board_open_fit_1428.py | 5 |
 | tests/test_board_pan_layers.py | 2 |
 | tests/test_board_paper_frames.py | 4 |
-| tests/test_board_perf_1212.py | 1 |
+| tests/test_board_perf_1212.py | 3 |
 | tests/test_board_present_focus_1108.py | 1 |
 | tests/test_board_preview.py | 16 |
 | tests/test_board_selection_batches.py | 3 |
@@ -39924,12 +39928,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:161 |
+| Needs hardware | docs/roadmap/LEDGER.md:160 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:157 |
+| Owner calls | docs/roadmap/LEDGER.md:156 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40111,7 +40115,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:166 |
+| Plan session briefs | docs/roadmap/LEDGER.md:165 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40173,25 +40177,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:182 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:266 |
+| chat | docs/roadmap/LEDGER.md:181 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:265 |
 | documents | docs/roadmap/LEDGER.md:33 |
-| documents | docs/roadmap/LEDGER.md:206 |
+| documents | docs/roadmap/LEDGER.md:205 |
 | general | docs/roadmap/LEDGER.md:85 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:170 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:278 |
+| graph | docs/roadmap/LEDGER.md:169 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:277 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:36 |
-| mindmap | docs/roadmap/LEDGER.md:218 |
+| mindmap | docs/roadmap/LEDGER.md:217 |
 | timeline | docs/roadmap/LEDGER.md:80 |
-| timeline | docs/roadmap/LEDGER.md:242 |
+| timeline | docs/roadmap/LEDGER.md:241 |
 | ui-modernisation | docs/roadmap/LEDGER.md:38 |
-| ui-modernisation | docs/roadmap/LEDGER.md:230 |
+| ui-modernisation | docs/roadmap/LEDGER.md:229 |
 | whiteboard | docs/roadmap/LEDGER.md:31 |
-| whiteboard | docs/roadmap/LEDGER.md:194 |
+| whiteboard | docs/roadmap/LEDGER.md:193 |
 | world-class | docs/roadmap/LEDGER.md:83 |
-| world-class | docs/roadmap/LEDGER.md:254 |
+| world-class | docs/roadmap/LEDGER.md:253 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

@@ -1004,9 +1004,9 @@ class WhiteboardObjectData(BaseModel):
         return text
 
 
-class WhiteboardObjectBase(BaseModel):
-    kind: str
-    data: WhiteboardObjectData
+class WhiteboardObjectPlace(BaseModel):
+    """Where an object sits, all a move changes: `save-many` takes it without `data` (L-general-492)."""
+
     board_id: int | None = None
     x: Coord = 0.0
     y: Coord = 0.0
@@ -1015,6 +1015,11 @@ class WhiteboardObjectBase(BaseModel):
     height: float = Field(default=120.0, ge=20, le=4000)
     rotation: float | None = Field(default=None, ge=-360, le=360)
     group_id: str | None = Field(default=None, max_length=GROUP_ID_MAX_LEN)
+
+
+class WhiteboardObjectBase(WhiteboardObjectPlace):
+    kind: str
+    data: WhiteboardObjectData
 
     @field_validator("kind")
     @classmethod
