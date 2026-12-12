@@ -43,7 +43,15 @@ def scores(terms: list, matching, on: bool = True, loose: bool = False) -> dict:
     with its related words; `loose`, any term with its related words), or {}
     when `on` is off. Runs only once no typed word matched at all: "shrine at
     dawn" is the note that says "sunrise" (L-chat-464). A topic's name is read
-    whole: "sailing" is no note that says "water" (Chat's find, under the words as typed)."""
+    whole: "sailing" is no note that says "water" (Chat's find, under the words as typed).
+    The loose one needs a related word for every term: a word nothing relates to
+    is the asker's own, and "my yoga class" is no Running note through "yoga"'s sport."""
     if not on:
         return {}
+    if loose:
+        from tessellate.ai import related_terms
+
+        plain = [term for term in terms if not cjk.has(term) and term.isalnum()]
+        if not all(len(group) > 1 for group in related_terms.expand(plain, whole=True)):
+            return {}
     return next((found for expression in expressions(terms, [], whole=True)[1 if loose else 0:][:1] if (found := matching(require_all=True, expr=expression))), {})
