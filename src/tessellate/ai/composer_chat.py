@@ -103,8 +103,14 @@ def _simpler(answer: str, history: list[dict] | None, seed: str) -> str:
     return f"{_lead(_SIMPLE_LEADS, 'simple', history, seed)} {' '.join(keep)}"
 
 
+#: "6 notes match." or "This week you made four notes:" heads the list, never its first bullet (L-chat-479).
+_HEADER = re.compile(r"(?:\bnotes? (?:match|about|on|in)\b.*|:)$", re.I)
+
+
 def _bullets(answer: str) -> str:
-    return "\n".join(f"- {s}" for s in _sentences(answer))
+    said = [s.lstrip("- ").strip() for s in _sentences(answer)]
+    head = said[:1] if said and len(said[0].split()) <= 14 and _HEADER.search(said[0]) else []
+    return "\n".join([*head, *(f"- {s}" for s in said[len(head):])])
 
 
 def _steer(said: str, history: list[dict] | None, seed: str) -> str | None:
