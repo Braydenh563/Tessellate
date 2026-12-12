@@ -25900,15 +25900,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_ai_actor` | src/tessellate/ai/tools/tool_run.py:27 |
-| `_coerce_in_place` | src/tessellate/ai/tools/tool_run.py:86 |
-| `_fold_key` | src/tessellate/ai/tools/tool_run.py:37 |
-| `_precheck` | src/tessellate/ai/tools/tool_run.py:133 |
-| `_run_handler` | src/tessellate/ai/tools/tool_run.py:163 |
-| `_schema_key` | src/tessellate/ai/tools/tool_run.py:69 |
-| `check_arguments` | src/tessellate/ai/tools/tool_run.py:101 |
-| `example_arguments` | src/tessellate/ai/tools/tool_run.py:43 |
-| `execute_tool` | src/tessellate/ai/tools/tool_run.py:189 |
+| `_ai_actor` | src/tessellate/ai/tools/tool_run.py:26 |
+| `_coerce_in_place` | src/tessellate/ai/tools/tool_run.py:85 |
+| `_fold_key` | src/tessellate/ai/tools/tool_run.py:36 |
+| `_precheck` | src/tessellate/ai/tools/tool_run.py:132 |
+| `_run_handler` | src/tessellate/ai/tools/tool_run.py:162 |
+| `_schema_key` | src/tessellate/ai/tools/tool_run.py:68 |
+| `check_arguments` | src/tessellate/ai/tools/tool_run.py:100 |
+| `example_arguments` | src/tessellate/ai/tools/tool_run.py:42 |
+| `execute_tool` | src/tessellate/ai/tools/tool_run.py:188 |
 
 ### src/tessellate/ai/tools/tool_schema.py (12)
 
