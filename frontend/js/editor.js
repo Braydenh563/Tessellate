@@ -794,9 +794,12 @@ function editorCommands(context) {
         about: template.hint || "Insert this template",
         keywords: ["template", template.title],
         sample: text().split("\n").slice(0, 8).join("\n"),
+        //: The caret goes to the first blank, a space straight before a comma
+        //: or a line end ("Dear ,", "Thesis: "), so typing starts there.
         run: (textarea) => {
           const filled = text();
-          editorSplice(textarea, textarea.selectionStart, textarea.selectionEnd, filled, { from: filled.length, to: filled.length });
+          const at = filled.search(/ (?=[,\n])/) + 1 || filled.length;
+          editorSplice(textarea, textarea.selectionStart, textarea.selectionEnd, filled, { from: at, to: at });
         },
       });
     }

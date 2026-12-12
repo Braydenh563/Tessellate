@@ -134,3 +134,18 @@ def test_the_slash_code_block_never_leaves_an_open_fence_on_undo():
     assert 'editorBlock(t, "```", "", "\\n\\n```", { caretInside: true })' in row
     finish = editor.split("function editorFinishFence(")[1].split("\n}\n")[0]
     assert "closed ? word :" in finish
+
+
+def test_selection_commands_templates_and_table_land_where_typing_starts():
+    """L-documents-198: "Comment on this" with nothing selected inserted an empty `%%%%` silently, a / menu
+    template left the caret at its end rather than its first blank ("Dear ,"), and Table added a blank
+    line above on a line that already had one."""
+    annotate = _js("documents-comments.js").split("function docAnnotateSelection(")[1].split("\n  }\n")[0]
+    assert 'if (!selected) return toast("Select some text first.", "info");' in annotate
+    assert ': "%%%%"' not in annotate
+    editor = _js("editor.js")
+    templates = editor.split('if (context === "document" && typeof DOC_TEMPLATES !== "undefined") {')[1].split("\n  }\n")[0]
+    # A space straight before a comma or a line end is a blank left to fill.
+    assert "/ (?=[,\\n])/" in templates and "filled.length, to: filled.length" not in templates
+    table = _js("documents-md-actions.js").split('if (action.custom === "table") {')[1].split("return;")[0]
+    assert 'value.slice(0, start).endsWith("\\n\\n")' in table
