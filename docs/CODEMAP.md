@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9685, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4110, tests 28872, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9685, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4111, tests 28874, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9685)
 
@@ -5514,7 +5514,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `chosenTitle` | frontend/js/documents-subpages.js:153 |
 | `create` | frontend/js/documents-subpages.js:82 |
-| `crumbs` | frontend/js/documents-subpages.js:190 |
+| `crumbs` | frontend/js/documents-subpages.js:191 |
 | `decorate` | frontend/js/documents-subpages.js:45 |
 | `keepOpened` | frontend/js/documents-subpages.js:12 |
 | `menuItems` | frontend/js/documents-subpages.js:159 |
@@ -35724,7 +35724,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28872)
+## Tests (28874)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37129,6 +37129,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_new_glyph.py | 2 |
 | tests/test_doc_notes_row_icon_l421.py | 1 |
 | tests/test_doc_open_layout_1530.py | 6 |
+| tests/test_doc_open_one_fetch_l_general_511.py | 2 |
 | tests/test_doc_open_waterfall_l40.py | 2 |
 | tests/test_doc_outline_reuse.py | 2 |
 | tests/test_doc_page_break.py | 3 |
