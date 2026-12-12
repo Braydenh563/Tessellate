@@ -63,7 +63,8 @@ def test_a_cover_over_the_page_is_a_flag_the_script_sets() -> None:
     assert re.search(r"#nm-buddy\[data-cover\]:not\(\.nm-viewer-figure > \*\)\s*\{[^}]*opacity:\s*0", css)
     fn = _fn("nameMarkBuddyCoverCheck")
     assert "dataset.cover" in fn and ":modal" in fn and "lock-overlay" in fn
-    assert "MutationObserver" in AV[AV.index("nmb.coverObserver") - 200 : AV.index("nmb.coverObserver") + 400]
+    # The watch is the body's one shared observer (status-bar.js), no longer one of its own (L-general-523).
+    assert "bodyNodesAdded.watch.push(nmb.coverWatch)" in AV
 
 
 def test_sway_is_written_on_the_parts_that_wear_it_not_on_the_companion() -> None:

@@ -585,7 +585,8 @@ function watchForSelects() {
   enhanceAllSelects.stampSwitches?.(document);
   for (const field of document.querySelectorAll('input:is([type="date"], [type="time"], [type="datetime-local"])')) enhanceDateField(field);
   annotateSliders(document);
-  new MutationObserver((records) => {
+  //: The body's one childList watch (status-bar.js `bodyNodesAdded`), not an observer of its own: each is a callback on every DOM mutation.
+  bodyNodesAdded.records.push((records) => {
     for (const record of records) {
       for (const node of record.addedNodes) {
         if (node.nodeType !== 1) continue;
@@ -603,7 +604,7 @@ function watchForSelects() {
         else annotateSliders(node);
       }
     }
-  }).observe(document.body, { childList: true, subtree: true });
+  });
 }
 
 // **On a phone a ⋯ menu is an action sheet** (INBOX 392, UI_MODERNISATION_PLAN

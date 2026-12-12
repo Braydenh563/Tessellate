@@ -19,7 +19,7 @@ def test_the_observer_enhances_date_fields_added_later():
     selects = with_pieces("sheets-selects.js")
     watch = selects[selects.index("function watchForSelects()"):]
     watch = watch[: watch.index("\n}\n")]
-    observer = watch[watch.index("new MutationObserver"):]
+    observer = watch[watch.index("bodyNodesAdded.records.push"):]
     assert "enhanceDateField(" in observer
     assert 'input:is([type="date"], [type="time"], [type="datetime-local"])' in observer
 

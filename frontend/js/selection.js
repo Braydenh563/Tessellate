@@ -826,7 +826,7 @@ function initSelectionPopup() {
   document.addEventListener("touchend", (event) => {
     const touch = event.changedTouches && event.changedTouches[0];
     if (touch) selectionPointerPoint = { x: touch.clientX, y: touch.clientY };
-  });
+  }, { passive: true });
   // A keyboard selection has no pointer, so fall back to the range rectangle
   // rather than anchoring to wherever the mouse happened to be last.
   document.addEventListener("keydown", (event) => {

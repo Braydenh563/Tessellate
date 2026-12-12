@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9716, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14008, test files 4151, tests 29029, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14008, test files 4155, tests 29044, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9716)
+## Frontend functions (9721)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -586,36 +586,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aiNameNow` | frontend/js/sheets-selects.js:1291 |
+| `aiNameNow` | frontend/js/sheets-selects.js:1292 |
 | `annotateSliders` | frontend/js/sheets-selects.js:463 |
-| `builtinPersonas` | frontend/js/sheets-selects.js:1390 |
-| `builtinThinkingWords` | frontend/js/sheets-selects.js:1340 |
-| `clampToolbarMenu` | frontend/js/sheets-selects.js:929 |
+| `builtinPersonas` | frontend/js/sheets-selects.js:1391 |
+| `builtinThinkingWords` | frontend/js/sheets-selects.js:1341 |
+| `clampToolbarMenu` | frontend/js/sheets-selects.js:930 |
 | `dateFieldFace` | frontend/js/sheets-selects.js:493 |
-| `editedMarker` | frontend/js/sheets-selects.js:1209 |
+| `editedMarker` | frontend/js/sheets-selects.js:1210 |
 | `enhanceAllSelects` | frontend/js/sheets-selects.js:474 |
 | `enhanceDateField` | frontend/js/sheets-selects.js:504 |
 | `enhanceSelect` | frontend/js/sheets-selects.js:125 |
-| `focusBackTo` | frontend/js/sheets-selects.js:1438 |
+| `focusBackTo` | frontend/js/sheets-selects.js:1439 |
 | `focusSelect` | frontend/js/sheets-selects.js:567 |
-| `formatTokens` | frontend/js/sheets-selects.js:1157 |
-| `kebabMenu` | frontend/js/sheets-selects.js:828 |
+| `formatTokens` | frontend/js/sheets-selects.js:1158 |
+| `kebabMenu` | frontend/js/sheets-selects.js:829 |
 | `labelledMenu` | frontend/js/sheets-selects.js:31 |
-| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1128 |
-| `listFilter` | frontend/js/sheets-selects.js:664 |
-| `loadChatSuggestions` | frontend/js/sheets-selects.js:1218 |
+| `lightboxReadingsFor` | frontend/js/sheets-selects.js:1129 |
+| `listFilter` | frontend/js/sheets-selects.js:665 |
+| `loadChatSuggestions` | frontend/js/sheets-selects.js:1219 |
 | `makeMenuItem` | frontend/js/sheets-selects.js:11 |
-| `menuRowFits` | frontend/js/sheets-selects.js:731 |
-| `parseServerTime` | frontend/js/sheets-selects.js:1166 |
-| `personaDisplayName` | frontend/js/sheets-selects.js:1297 |
-| `relativeTime` | frontend/js/sheets-selects.js:1176 |
-| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1037 |
-| `rowActions` | frontend/js/sheets-selects.js:639 |
+| `menuRowFits` | frontend/js/sheets-selects.js:732 |
+| `parseServerTime` | frontend/js/sheets-selects.js:1167 |
+| `personaDisplayName` | frontend/js/sheets-selects.js:1298 |
+| `relativeTime` | frontend/js/sheets-selects.js:1177 |
+| `replaceOpenToolbarMenus` | frontend/js/sheets-selects.js:1038 |
+| `rowActions` | frontend/js/sheets-selects.js:640 |
 | `selectFaceText` | frontend/js/sheets-selects.js:114 |
-| `shortModelName` | frontend/js/sheets-selects.js:1083 |
-| `stagePrimary` | frontend/js/sheets-selects.js:1411 |
-| `thinkingWordsFor` | frontend/js/sheets-selects.js:1356 |
-| `wantsThinkingWords` | frontend/js/sheets-selects.js:1377 |
+| `shortModelName` | frontend/js/sheets-selects.js:1084 |
+| `stagePrimary` | frontend/js/sheets-selects.js:1412 |
+| `thinkingWordsFor` | frontend/js/sheets-selects.js:1357 |
+| `wantsThinkingWords` | frontend/js/sheets-selects.js:1378 |
 | `watchForSelects` | frontend/js/sheets-selects.js:579 |
 
 ### frontend/js/skills-boot.js (10)
@@ -774,17 +774,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:417 |
-| `askReloadAnswer` | frontend/js/navigation-tabs.js:425 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:378 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:397 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:439 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:324 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:418 |
+| `askReloadAnswer` | frontend/js/navigation-tabs.js:426 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:379 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:398 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:440 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:325 |
 | `switchTab` | frontend/js/navigation-tabs.js:4 |
-| `tabPlaceholder` | frontend/js/navigation-tabs.js:260 |
-| `tabSkeletonBar` | frontend/js/navigation-tabs.js:241 |
-| `tabSkeletonDock` | frontend/js/navigation-tabs.js:251 |
-| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:230 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:261 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:242 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:252 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:231 |
 
 ### frontend/js/navigation-scroll.js (12)
 
@@ -829,26 +829,26 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `autoGrowLimit` | frontend/js/settings-panes.js:32 |
 | `autoGrowStillFits` | frontend/js/settings-panes.js:170 |
 | `autoGrowVisible` | frontend/js/settings-panes.js:203 |
-| `catalogueRun` | frontend/js/settings-panes.js:936 |
+| `catalogueRun` | frontend/js/settings-panes.js:931 |
 | `chatDockReleaseRing` | frontend/js/settings-panes.js:360 |
 | `chatDockSuppressRing` | frontend/js/settings-panes.js:341 |
-| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:636 |
-| `currentZoom` | frontend/js/settings-panes.js:837 |
-| `downloadExport` | frontend/js/settings-panes.js:811 |
+| `checkForSourceUpdateNotice` | frontend/js/settings-panes.js:631 |
+| `currentZoom` | frontend/js/settings-panes.js:832 |
+| `downloadExport` | frontend/js/settings-panes.js:806 |
 | `fitChatEmpty` | frontend/js/settings-panes.js:292 |
 | `fitComposerToDock` | frontend/js/settings-panes.js:246 |
-| `hud` | frontend/js/settings-panes.js:883 |
+| `hud` | frontend/js/settings-panes.js:878 |
 | `initAutoGrow` | frontend/js/settings-panes.js:462 |
 | `initComposerResize` | frontend/js/settings-panes.js:376 |
-| `loadPreferences` | frontend/js/settings-panes.js:611 |
-| `markPrefsSaved` | frontend/js/settings-panes.js:802 |
-| `nudgeZoom` | frontend/js/settings-panes.js:904 |
-| `paletteCaughtNow` | frontend/js/settings-panes.js:1002 |
+| `loadPreferences` | frontend/js/settings-panes.js:606 |
+| `markPrefsSaved` | frontend/js/settings-panes.js:797 |
+| `nudgeZoom` | frontend/js/settings-panes.js:899 |
+| `paletteCaughtNow` | frontend/js/settings-panes.js:997 |
 | `refitComposer` | frontend/js/settings-panes.js:271 |
-| `reportTimezone` | frontend/js/settings-panes.js:553 |
-| `savePrefs` | frontend/js/settings-panes.js:695 |
-| `setPreference` | frontend/js/settings-panes.js:659 |
-| `setZoom` | frontend/js/settings-panes.js:841 |
+| `reportTimezone` | frontend/js/settings-panes.js:548 |
+| `savePrefs` | frontend/js/settings-panes.js:690 |
+| `setPreference` | frontend/js/settings-panes.js:654 |
+| `setZoom` | frontend/js/settings-panes.js:836 |
 | `watchOverlays` | frontend/js/settings-panes.js:474 |
 
 ### frontend/js/media.js (9)
@@ -989,7 +989,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderStatusBar` | frontend/js/status-bar.js:88 |
 | `setChatMode` | frontend/js/status-bar.js:312 |
 | `showAgentNoModelHint` | frontend/js/status-bar.js:307 |
-| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:720 |
+| `syncAgentPaletteAvailability` | frontend/js/status-bar.js:728 |
 | `syncModelGatedControls` | frontend/js/status-bar.js:606 |
 | `toggleAiStatusPopup` | frontend/js/status-bar.js:233 |
 
@@ -6327,16 +6327,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:456 |
 | `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:64 |
 
-### frontend/js/graph-canvas-render.js (7)
+### frontend/js/graph-canvas-render.js (12)
 
 | Name | File:line |
 |---|---|
+| `gcBoxResized` | frontend/js/graph-canvas-render.js:534 |
 | `gcKeepStraight` | frontend/js/graph-canvas-render.js:142 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:543 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:52 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:86 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:126 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:24 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:61 |
+| `gcSimRange` | frontend/js/graph-canvas-render.js:507 |
+| `gcVisitHolds` | frontend/js/graph-canvas-render.js:528 |
+| `gcVisitKey` | frontend/js/graph-canvas-render.js:516 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:147 |
 
 ### frontend/js/graph-canvas-scene.js (23)
@@ -6618,27 +6623,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:615 |
-| `focusGraphNode` | frontend/js/graph-render.js:282 |
+| `fitGraphToView` | frontend/js/graph-render.js:618 |
+| `focusGraphNode` | frontend/js/graph-render.js:285 |
 | `graphCalmScheme` | frontend/js/graph-render.js:149 |
 | `graphCategoryScale` | frontend/js/graph-render.js:160 |
-| `graphDensestBox` | frontend/js/graph-render.js:600 |
-| `graphEndpoint` | frontend/js/graph-render.js:200 |
+| `graphDensestBox` | frontend/js/graph-render.js:603 |
+| `graphEndpoint` | frontend/js/graph-render.js:203 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
-| `graphFill` | frontend/js/graph-render.js:226 |
-| `graphFitClear` | frontend/js/graph-render.js:573 |
-| `graphFitFrame` | frontend/js/graph-render.js:547 |
+| `graphFill` | frontend/js/graph-render.js:229 |
+| `graphFitClear` | frontend/js/graph-render.js:576 |
+| `graphFitFrame` | frontend/js/graph-render.js:550 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:333 |
-| `graphLocalQuery` | frontend/js/graph-render.js:191 |
-| `graphNeighbourInDirection` | frontend/js/graph-render.js:261 |
-| `graphNodeById` | frontend/js/graph-render.js:254 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:314 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:336 |
+| `graphLocalQuery` | frontend/js/graph-render.js:194 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:264 |
+| `graphNodeById` | frontend/js/graph-render.js:257 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:317 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:368 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:371 |
 | `renderGraph` | frontend/js/graph-render.js:165 |
 
 ### frontend/js/graph-search.js (9)
@@ -10224,11 +10229,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyUpdateNow` | frontend/js/update-dialogs.js:139 |
-| `askUpdateChoiceOnce` | frontend/js/update-dialogs.js:92 |
+| `applyUpdateNow` | frontend/js/update-dialogs.js:140 |
+| `askUpdateChoiceOnce` | frontend/js/update-dialogs.js:93 |
 | `checkForUpdate` | frontend/js/update-dialogs.js:18 |
-| `showSourceUpdatedDialog` | frontend/js/update-dialogs.js:220 |
-| `showUpdateBar` | frontend/js/update-dialogs.js:165 |
+| `showSourceUpdatedDialog` | frontend/js/update-dialogs.js:221 |
+| `showUpdateBar` | frontend/js/update-dialogs.js:166 |
 | `untilNoDialogOpen` | frontend/js/update-dialogs.js:79 |
 
 ### frontend/js/usage-ledger.js (6)
@@ -35837,7 +35842,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29029)
+## Tests (29044)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36192,6 +36197,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_bookmarks_said_once.py | 1 |
 | tests/test_boot_budget.py | 4 |
 | tests/test_boot_diet3.py | 11 |
+| tests/test_boot_global_assign_order.py | 1 |
 | tests/test_boot_guards_late_scripts.py | 2 |
 | tests/test_boot_has_no_p5_or_d3.py | 4 |
 | tests/test_boot_integrity.py | 6 |
@@ -37803,6 +37809,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_view_find_l422.py | 4 |
 | tests/test_graph_view_link_kinds.py | 3 |
 | tests/test_graph_view_positions.py | 6 |
+| tests/test_graph_visit_keeps_map_l505.py | 9 |
 | tests/test_graph_w26_1111.py | 4 |
 | tests/test_graph_worker_1206.py | 7 |
 | tests/test_graph_worker_buffers.py | 1 |
@@ -37977,6 +37984,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_joke_about_nothing.py | 2 |
 | tests/test_joke_note_names_l236.py | 2 |
 | tests/test_joke_source_1114.py | 3 |
+| tests/test_js_branch_count.py | 3 |
 | tests/test_js_function_size.py | 4 |
 | tests/test_js_link_regex_redos.py | 3 |
 | tests/test_js_link_strip_redos.py | 2 |
@@ -39923,6 +39931,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_webview2_detection.py | 8 |
 | tests/test_week_review_paths.py | 1 |
 | tests/test_welcome_footer_one_row_ui5.py | 2 |
+| tests/test_wheel_touch_passive.py | 2 |
 | tests/test_when.py | 37 |
 | tests/test_when_ahead_1027.py | 5 |
 | tests/test_when_class_1026.py | 7 |
@@ -40420,12 +40429,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:69 |
+| Needs hardware | docs/roadmap/LEDGER.md:65 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:65 |
+| Owner calls | docs/roadmap/LEDGER.md:61 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40607,7 +40616,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:74 |
+| Plan session briefs | docs/roadmap/LEDGER.md:70 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40669,25 +40678,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:90 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:174 |
+| chat | docs/roadmap/LEDGER.md:86 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:170 |
 | documents | docs/roadmap/LEDGER.md:40 |
-| documents | docs/roadmap/LEDGER.md:114 |
+| documents | docs/roadmap/LEDGER.md:110 |
 | general | docs/roadmap/LEDGER.md:54 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:78 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:186 |
+| graph | docs/roadmap/LEDGER.md:74 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:182 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:42 |
-| mindmap | docs/roadmap/LEDGER.md:126 |
+| mindmap | docs/roadmap/LEDGER.md:122 |
 | timeline | docs/roadmap/LEDGER.md:47 |
-| timeline | docs/roadmap/LEDGER.md:150 |
+| timeline | docs/roadmap/LEDGER.md:146 |
 | ui-modernisation | docs/roadmap/LEDGER.md:45 |
-| ui-modernisation | docs/roadmap/LEDGER.md:138 |
+| ui-modernisation | docs/roadmap/LEDGER.md:134 |
 | whiteboard | docs/roadmap/LEDGER.md:38 |
-| whiteboard | docs/roadmap/LEDGER.md:102 |
+| whiteboard | docs/roadmap/LEDGER.md:98 |
 | world-class | docs/roadmap/LEDGER.md:50 |
-| world-class | docs/roadmap/LEDGER.md:162 |
+| world-class | docs/roadmap/LEDGER.md:158 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
