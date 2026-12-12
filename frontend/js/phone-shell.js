@@ -315,7 +315,11 @@ document.addEventListener("click", (event) => {
   //: `.action-menu` rather than `.select-menu` alone: every escaped menu in
   //: this app carries it, so a panel that grows a second kind of menu later
   //: does not have to rediscover this.
-  if (event.target.closest(".notif-wrap, .action-menu")) return;
+  //: **Asked of the path taken at dispatch, not of the target now** (L-ui-modernisation-437):
+  //: the bell's own click handler repaints its glyph, which detaches the
+  //: clicked node before this listener runs, so `closest` on it found no
+  //: `.notif-wrap` and the panel the bell had just opened was hidden again.
+  if (event.composedPath().some((node) => node.matches?.(".notif-wrap, .action-menu"))) return;
   closeNotifications();
   $("notif-btn").setAttribute("aria-expanded", "false");
 });

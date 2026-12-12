@@ -74,6 +74,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Capture: Save and Save as draft ignore a second press while one is in flight, so a double-click saves one note, not two (L-ui-modernisation-436).
+- Notifications: the bell reopens the panel every time; the click-away no longer reads the bell's repainted glyph as a click outside (L-ui-modernisation-437).
+- Library: Boards & maps rows on a phone give the title track way, so the card menu stays inside the card (L-ui-modernisation-438).
+- Notes: on a phone the facts line wraps and shrinks, so the date and More actions are no longer clipped (L-ui-modernisation-439).
 - Lock screen: the window title reads only "Tessellate" while locked, with no reminder count or open view (L-ui-modernisation-432).
 - Calendar: a missing holidays package answers no holidays, labelled, instead of a 500 on every open (L-ui-modernisation-423).
 - Capture: choosing, pasting or dropping a file attaches it again; the hand-off had landed on the lazy stand-in at boot and every attach threw (L-general-460).

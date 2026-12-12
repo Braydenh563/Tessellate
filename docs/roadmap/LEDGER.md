@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 40 | 0 | 0 | 0 | 40 |
+| ui-modernisation | 0 | 36 | 0 | 0 | 0 | 36 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 53 | 0 | 0 | 0 | 53 |
-| all | 0 | 100 | 0 | 0 | 0 | 100 |
+| all | 0 | 96 | 0 | 0 | 0 | 96 |
 
 ## graph
 
@@ -58,10 +58,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-433** `ui-modernisation` open, S: Notes filter 'tag:' with no value filters to 21 notes. From deep-audit-shell 2026-12-12 #19. Evidence: tag: with no value returns 21 of 265
 - [ ] **L-ui-modernisation-434** `ui-modernisation` open, S: Copy: old backup file name, doubled export wording, settings search counts, onboarding offline claim, week title one month. From deep-audit-shell 2026-12-12 #20. Evidence: #export-backup-zip memorymap_backup.zip; 'Notebook export exported'; '1 setting in 0 sections'; week 30 Nov-6 Dec titled November
 - [ ] **L-ui-modernisation-435** `ui-modernisation` open, S: Guided tour has no Dashboard section. From deep-audit-shell 2026-12-12 #21. Evidence: tour 41 steps, none in #tab-dashboard
-- [ ] **L-ui-modernisation-436** `ui-modernisation` open, S: Capture Save double-click saves the note twice; no in-flight guard. From deep-audit-ux 2026-12-12. Evidence: #1 saveEntry capture-save.js:276; count 212 to 214 per double-click, 3 of 3
-- [ ] **L-ui-modernisation-437** `ui-modernisation` open, S: Notifications bell click opens then hides 20 ms later after first close. From deep-audit-ux 2026-12-12. Evidence: #2 phone-shell.js:285, click-away :310-320; open,closed,closed pattern 2 of 2
-- [ ] **L-ui-modernisation-438** `ui-modernisation` open, S: Library Boards & maps card kebab off-screen on phones (title flex 0 0 20rem). From deep-audit-ux 2026-12-12. Evidence: #3 library-lazy.css:10953; kebab cut 202 px at 390
-- [ ] **L-ui-modernisation-439** `ui-modernisation` open, M: Notes rows with favourite, category, tags clip date and More actions on phones. From deep-audit-ux 2026-12-12. Evidence: #4 .entry-meta.note-meta nowrap 482 px in 358; wrap rule 01-forms-settings.css:6714 only :has(.is-icon)
 - [ ] **L-ui-modernisation-440** `ui-modernisation` open, S: #ai-status-popup opens off the left edge on phones. From deep-audit-ux 2026-12-12. Evidence: #5 left -268px at 390
 - [ ] **L-ui-modernisation-441** `ui-modernisation` open, M: Library Documents dock takes 35% of the screen at 360. From deep-audit-ux 2026-12-12. Evidence: #6 .dock 262 px of 740
 - [ ] **L-ui-modernisation-442** `ui-modernisation` open, M: Mind map task and note controls under touch floor at fit zoom. From deep-audit-ux 2026-12-12. Evidence: #7 .wb-map-task 11 px at 64% zoom

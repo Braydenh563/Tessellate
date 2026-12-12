@@ -10963,6 +10963,22 @@ body.printing-doc #doc-preview p,
   min-width: 0;
 }
 
+/* **On a phone the title track gives way** (L-ui-modernisation-438): the fixed
+   20rem track pushed the card's menu 220px past the right edge at 390. */
+@media (max-width: 599.98px) {
+  .library-list .library-board-card .library-card-title {
+    flex: 1 1 8rem;
+  }
+
+  .library-list .library-board-card {
+    flex-wrap: wrap;
+  }
+
+  .library-list .library-board-card .library-card-meta {
+    flex: 0 1 auto;
+  }
+}
+
 .library-image-usage-lead {
   flex: 0 0 auto;
 }
