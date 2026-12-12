@@ -241,6 +241,7 @@
     for (const kind of ["node", "sketch", "object"]) {
       const { list, payload } = WB_KIND_INFO[kind];
       for (const item of wbState?.[list] || []) {
+        if (wbInstances.outbox.pending(item)) continue; // its Undo step comes when it lands (L-whiteboard-109)
         rows.set(`${kind}:${item.id}`, { kind, id: item.id, parent: item.parent_id ?? null, json: JSON.stringify(payload(item)) });
       }
     }

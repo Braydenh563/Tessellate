@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 19 | 0 | 0 | 0 | 19 |
-| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
+| whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 3 | 0 | 1 | 0 | 3 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 20 | 0 | 0 | 0 | 20 |
-| all | 0 | 44 | 0 | 1 | 2 | 44 |
+| all | 0 | 45 | 0 | 1 | 2 | 45 |
 
 ## graph
 - [ ] **L-graph-67** `graph` open, L: Opening the map blocks the main thread for seconds at 4x CPU (long tasks up to 2.6 s at 500 notes). From deep audit 2026-12-12 graph (med, perf, run). Evidence: renderGraph graph-render.js:165, graph-worker.js. 4x CPU throttle, 1440x900: 40 notes first paint 3.0 s, settled 11.7 s, 35 long tasks (max 3,094 ms); 500 notes first paint 3.5 s, settled 10.8 s, 51 long tasks (max 2,617 ms, 15 over 200 ms, sum 14.2 s); 2,000 notes with cached positions first paint 4.6 s, 45 long tasks (max 1,445 ms), then 16 more long tasks (max 206 ms, frame p50 100 ms) in the next 3 s while it settles; the first open with no cache took 27.8 s to first paint and 63.5 s to settle with 114 long tasks (max 9,444 ms) under load 30, a ceiling. Unthrottled renderer CPU to rest: 2.5 s main at 500, 2.9 s main plus 2.2 s worker at 2,000. Fix class: first frame from cached positions before anything else, the rest in slices under 50 ms. Effort M Re-measured 2026-12-12 on an idle machine (load 1, lane D): 4x CPU, 1440x900, 2,000 notes, first open: 27 to 40 long tasks, max 434 to 490 ms, 4 to 5 over 200 ms, sum 4.0 to 5.1 s, so the audit's 2.6 s and 9.4 s maxima were the load of 30. What is left is per frame, not a single block: a settling frame is 150 to 1,090 ms, of it gcDraw 300 to 440 ms (gcSeatLabels about half: gcPlaceLabels, gcLabelItems, gcLabelFar, gcLabelCallouts) and the canvas commit about 90 ms; the data step after the read is 740 ms (renderGraphCanvas 205, garbage collection 157). Slicing label seating across frames or into the worker is a renderer change of size L, not done in lane D.
@@ -44,6 +44,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-561** `chat` open, S: Small targets left: the sidebar resize handle (11 px wide) and one DOM target-size lint over every surface. From Narrowed from L-chat-545 (audit lane H, 2026-12-12). Evidence: Measured on a589380: desktop #sidebar-resize 11x801 (a drag handle); web result titles 244x18 (since given min-height by lane A). Still to build: the handle's hit area, the web titles' spacing, and one DOM target-size lint over every surface.
 
 ## whiteboard
+- [ ] **L-whiteboard-118** `whiteboard` open, M: Board card creates that make a note first, and media uploads outside the board create path, still fail offline. From L-whiteboard-109 follow-up 2026-12-12. Evidence: Covered offline: wbPlaceNote cards, wbCreateObject items, pictures via the board outbox (11f201d50). Not covered: wbCloneNoteCard, whiteboard-tree and attach-to make a note first (POST /entries), which the notes outbox owns and the board outbox cannot name until it lands; joining the two needs a handoff from the notes outbox's real id to the pending card. Other /media/upload callers (format, pdf, map-strip, export, effects, drawio) do not go through the outbox.
 
 ## documents
 

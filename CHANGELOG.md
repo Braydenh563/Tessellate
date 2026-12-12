@@ -105,6 +105,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Security: Confirm on a card runs only what the card proposed, and requests without a token can no longer open private spaces.
 - Performance: the palette keeps its ranking briefly for the same words, a grammar pass that lands during typing waits for a pause, and lighter start-up code moved into lazily loaded files.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
+- Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
 - Documents: the pause after typing draws the document's facts (stats, outline, counts, comments, properties) one idle slice at a time, so a 456,000-character file's pass is five short tasks: the longest task after typing at 4x under load 3 to 6 went from 107-148 ms to 85-107 ms (the hub's test_code_perf_live_c failure at 196-235 ms).
