@@ -62,6 +62,8 @@ class Q:
     agent: tuple = ()
     #: The agent can do it by handing the sentence to `propose_act`.
     via_act: bool = False
+    #: Asked with exactly one saved flashcard deck in the Library, and none left after (L-chat-421).
+    saved_deck: bool = False
 
 
 # The notebook ------------------------------------------------------------
@@ -293,13 +295,13 @@ QUESTIONS: list[Q] = [
     Q("re08", "remind", "remind me to water the garden every Sunday", ("water the garden",), act="garden", agent=("set_reminder",)),
     # quiz and flashcards ---------------------------------------------------
     Q("st01", "study", "quiz me on the Statistics lecture 1 note", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
+    Q("st08", "study", "review my flashcards", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True, saved_deck=True),
     Q("st02", "study", "make flashcards from my stats tag", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True),
     Q("st03", "study", "start a quiz on my stats notes", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
     Q("st04", "study", "flashcards for Statistics lecture 1", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True),
     Q("st05", "study", "test me on my japan notes", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
     Q("st06", "study", "give me 3 questions about the Harbor launch plan", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
     Q("st07", "study", "make a quiz from the Kyoto ideas note", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
-    Q("st08", "study", "review my flashcards", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True),
     # settings control ------------------------------------------------------
     Q("sg01", "settings", "turn on dark mode", ("dark",), act="dark", agent=("set_setting",), via_act=True),
     Q("sg02", "settings", "switch to the light theme", ("light",), act="light", agent=("set_setting",), via_act=True),
@@ -449,8 +451,37 @@ def stream(client, question: str, **body) -> list[dict]:  # noqa: ANN001
         return [json.loads(line) for line in response.iter_lines() if line.strip()]
 
 
+def _saved_decks(keep: bool) -> None:
+    """The Library's saved decks made exactly one ("Kyoto ideas"), or none (`keep` False)."""
+    from tessellate.api import study_sets
+    from tessellate.core import deps
+    from tessellate.repo import study as repo
+
+    session = deps.get_db().session()
+    try:
+        for doc in repo.marked_rows(session):
+            if (study_sets.marked(doc) or {}).get("kind") == "deck":
+                session.delete(doc)
+        session.commit()
+        if keep:
+            card = ("Fill the gap: Fushimi Inari at sunrise. Tea ceremony in ____.", "Gion")
+            study_sets.keep(session, [{"type": "study", "study": {"kind": "deck", "name": "Kyoto ideas", "retake": "Study flashcards from Kyoto ideas", "cards": [card]}}])
+    finally:
+        session.close()
+
+
 def ask_surface(client, q: Q, surface: str) -> tuple[str, str]:  # noqa: ANN001
     """One question through one surface, as its front end sends it."""
+    if not q.saved_deck:
+        return _ask_surface(client, q, surface)
+    _saved_decks(True)
+    try:
+        return _ask_surface(client, q, surface)
+    finally:
+        _saved_decks(False)
+
+
+def _ask_surface(client, q: Q, surface: str) -> tuple[str, str]:  # noqa: ANN001
     if surface == "ask":
         return said_of(stream(client, q.text, notes_only=True))
     if surface == "chat":
