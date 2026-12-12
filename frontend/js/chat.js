@@ -213,8 +213,9 @@ function chatOpenActTarget(target) {
 }
 
 //: One setting this page keeps itself: returns [what it was, what it is now]. The Settings page, an act's
-//: card and the agent's `set_setting` (L-chat-403) all land here, so each reads the same way.
-function applyPageSetting(key, value) {
+//: card and the agent's `set_setting` (L-chat-403) all land here, so each reads the same way. Kept on
+//: `chatOpenActTarget`, as the act's other page-side halves, so the shared scope does not grow (ranked row 37a).
+chatOpenActTarget.setting = function applyPageSetting(key, value) {
   const was = appearancePref(key, key === "fontsize" ? "normal" : "off");
   if (key === "theme") {
     applyThemeChoice(value, true);
@@ -225,13 +226,13 @@ function applyPageSetting(key, value) {
   prefs.set(key, next);
   applyAppearance();
   return [was, next];
-}
+};
 //: What a tool result asks of the page (`client`): a device-only setting to apply, a file to download (L-chat-403, 404).
-function applyToolClient(client) {
+chatOpenActTarget.client = function applyToolClient(client) {
   if (!client) return;
-  if (client.setting) applyPageSetting(client.setting.key, client.setting.value);
+  if (client.setting) chatOpenActTarget.setting(client.setting.key, client.setting.value);
   if (client.download) chatOpenActTarget({ kind: "export", id: 1, path: client.download });
-}
+};
 
 const regenerateFromBubble = (bubble, opts) => lazyScript("/js/chat-edit.js").then(() => regenerateFrom(bubble, opts));
 

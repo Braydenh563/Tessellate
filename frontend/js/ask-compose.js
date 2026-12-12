@@ -174,7 +174,7 @@
     }
     for (const step of (steps || []).filter((one) => one.name === "set_setting" && one.arguments?.store === "page")) {
       const { key, value } = step.arguments;
-      const [was, next] = applyPageSetting(key, value);
+      const [was, next] = chatOpenActTarget.setting(key, value);
       for (const inverse of result.undo || []) if (inverse.name === "set_setting" && inverse.arguments?.key === key) inverse.arguments = { ...inverse.arguments, value: was, previous: next };
     }
     return result;
