@@ -7,7 +7,12 @@ long-animation-frame API and a trace, at 4x CPU with 300 notes; its numbers are 
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
+
+import pytest
+
+from tests.test_lag_attribution_1031 import _node as _lag_node
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -37,3 +42,21 @@ def test_a_notes_subtab_switch_styles_the_arriving_panel_once() -> None:
     assert ".focus(" not in show[loop:loop_end]
     assert show.index(".focus(", loop_end) > loop_end
     assert 'card.classList.remove("section-arriving")' in show
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_hover_that_ran_no_work_of_its_own_is_not_a_slow_input() -> None:
+    # pointerout on #whiteboard-container: 352 ms, 343 of them after its handlers. At 4x CPU the
+    # same move ran 0 ms of handlers in 16 to 48 ms; its delay is the frame it queued behind,
+    # which has its own row. A hover that ran work (the 255 ms strip `pointerover`) still logs.
+    out = _lag_node(
+        r"""
+let t = 9_000_000; Date.now = () => (t += 1000);
+const board = el("DIV", "whiteboard-container", root);
+run("lagInput")({ name: "pointerout", duration: 352, target: board, startTime: 0, processingStart: 0, processingEnd: 9 });
+run("lagInput")({ name: "pointerover", duration: 300, target: board, startTime: 0, processingStart: 5, processingEnd: 260 });
+run("lagInput")({ name: "pointerup", duration: 456, target: board, startTime: 0, processingStart: 0, processingEnd: 4 });
+console.log(JSON.stringify(run("LAG.queue").map((e) => e.cause)));
+"""
+    )
+    assert out == ["pointerover on div#whiteboard-container", "pointerup on div#whiteboard-container"]

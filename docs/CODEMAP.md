@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9636, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13846, test files 4013, tests 28413, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9636, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13846, test files 4013, tests 28414, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9636)
 
@@ -6918,29 +6918,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `lagApi` | frontend/js/lag-watch.js:121 |
 | `lagApiWho` | frontend/js/lag-watch.js:132 |
 | `lagBuddy` | frontend/js/lag-watch.js:70 |
-| `lagErrorsStart` | frontend/js/lag-watch.js:530 |
+| `lagErrorsStart` | frontend/js/lag-watch.js:534 |
 | `lagFile` | frontend/js/lag-watch.js:87 |
 | `lagFlush` | frontend/js/lag-watch.js:197 |
 | `lagFrame` | frontend/js/lag-watch.js:204 |
 | `lagFrameWhy` | frontend/js/lag-watch.js:214 |
-| `lagInput` | frontend/js/lag-watch.js:251 |
-| `lagInputExtension` | frontend/js/lag-watch.js:242 |
+| `lagInput` | frontend/js/lag-watch.js:252 |
+| `lagInputExtension` | frontend/js/lag-watch.js:243 |
 | `lagIsExtension` | frontend/js/lag-watch.js:83 |
 | `lagNote` | frontend/js/lag-watch.js:138 |
-| `lagNoteError` | frontend/js/lag-watch.js:517 |
-| `lagObserve` | frontend/js/lag-watch.js:277 |
-| `lagRafClose` | frontend/js/lag-watch.js:341 |
-| `lagRafInstall` | frontend/js/lag-watch.js:360 |
-| `lagRafOwner` | frontend/js/lag-watch.js:300 |
-| `lagRafTop` | frontend/js/lag-watch.js:334 |
-| `lagRequest` | frontend/js/lag-watch.js:264 |
+| `lagNoteError` | frontend/js/lag-watch.js:521 |
+| `lagObserve` | frontend/js/lag-watch.js:281 |
+| `lagRafClose` | frontend/js/lag-watch.js:345 |
+| `lagRafInstall` | frontend/js/lag-watch.js:364 |
+| `lagRafOwner` | frontend/js/lag-watch.js:304 |
+| `lagRafTop` | frontend/js/lag-watch.js:338 |
+| `lagRequest` | frontend/js/lag-watch.js:268 |
 | `lagScriptCause` | frontend/js/lag-watch.js:93 |
-| `lagSnapshot` | frontend/js/lag-watch.js:548 |
-| `lagStackOwner` | frontend/js/lag-watch.js:284 |
-| `lagStart` | frontend/js/lag-watch.js:583 |
+| `lagSnapshot` | frontend/js/lag-watch.js:552 |
+| `lagStackOwner` | frontend/js/lag-watch.js:288 |
+| `lagStart` | frontend/js/lag-watch.js:587 |
 | `lagTarget` | frontend/js/lag-watch.js:60 |
 | `lagView` | frontend/js/lag-watch.js:53 |
-| `lagWireSettings` | frontend/js/lag-watch.js:570 |
+| `lagWireSettings` | frontend/js/lag-watch.js:574 |
 
 ### frontend/js/lan-watch.js (19)
 
@@ -35482,7 +35482,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28413)
+## Tests (28414)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37598,7 +37598,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_models_status_1662.py | 5 |
 | tests/test_lag_observers_batched.py | 5 |
 | tests/test_lag_owner_log_1122.py | 3 |
-| tests/test_lag_owner_log_1212b.py | 1 |
+| tests/test_lag_owner_log_1212b.py | 2 |
 | tests/test_lag_panel_moving_1591.py | 4 |
 | tests/test_lag_reader_1716.py | 2 |
 | tests/test_lag_request_names_1848.py | 2 |

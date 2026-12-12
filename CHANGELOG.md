@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Lag log: a hover event whose own handlers ran under 16 ms is no longer logged as a slow input. Its delay is the frame it queued behind, which has its own row. At 4x CPU, the owner's 352 ms `pointerout` on the board ran 0 ms of handlers in 16 to 48 ms (L-general-440, part).
 - Notes sub-tabs: an arrow-key switch styles the arriving panel once, down from three passes. The fade no longer restarts by a width read, and focus moves after the buttons are written. At 4x CPU with 300 notes, the handler median went from 60-70 to 54-58 ms and forced layout from 38-46 to 36-37 ms (L-general-440, part).
 - Quick sketch: the brush ring under the pointer is filled in the ink colour at the brush's size (it was a hollow ring); the eraser stays an open ring (L-general-442).
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).
