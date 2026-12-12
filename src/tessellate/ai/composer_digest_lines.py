@@ -257,13 +257,26 @@ def _left_out(view: composer.NoteView, s, known) -> bool:  # noqa: ANN001
 _IT_IS = lazy_compile(r"^it(?:'s|’s| is)\s+", re.I)
 
 
+#: "This guide covers ...": the note speaking of itself, by a document noun or its title's last word.
+_THIS_ONE = lazy_compile(r"^this\s+([a-z]+)\s+(?=[a-z])", re.I)
+_SELF_NOUNS = frozenset("note guide list page summary document doc article post plan checklist sheet outline write-up".split())
+
+
 def _its_title(view: composer.NoteView, text: str, i: int) -> str:
     """A titled note's first "It's in four phases" said with what "it" is:
-    "your Complete Social Skills Guide is in four phases" (INBOX 1420)."""
-    if i or not view.titled or not view.title or not _IT_IS.match(text):
+    "your Complete Social Skills Guide is in four phases" (INBOX 1420), and
+    its "This guide covers ..." as "your Complete Social Skills Guide
+    covers ...", never a bare "This guide" out of its note (L-chat-465)."""
+    if i or not view.titled or not view.title:
         return text
-    name = re.sub(r"^(?:the|a|an|my|your)\s+", "", view.title, flags=re.I)
-    return f"your {name} is " + text[_IT_IS.match(text).end():]
+    name = composer_quote.bare_title(view.title)
+    if _IT_IS.match(text):
+        return f"your {name} is " + text[_IT_IS.match(text).end():]
+    this = _THIS_ONE.match(text)
+    noun = this.group(1).lower() if this else ""
+    if noun and (noun in _SELF_NOUNS or noun == name.split()[-1].lower()):
+        return f"your {name} " + text[this.end():]
+    return text
 
 
 def _facts(view: composer.NoteView, names: set[str], subject: set[str] | None = None) -> list[Fact]:
@@ -712,6 +725,7 @@ def _lines(out: _Out, facts: list[Fact], limit: int, skip: set[tuple] | None = N
         said = _capitalised_items(said) if label == PHRASES["also"] else said
         if not (said := whole_clause(said, _sentence_ends(held))):
             continue
+        said, line_body = composer_quote.with_referent(said, held[0].view), composer_quote.with_referent(line_body, held[0].view)
         listed = _clause_list(said)
         (out.lines if i < limit else out.more).append(
             (f"**{label}:**\n{listed}" if listed and not heading else listed or (f"{said}." if heading else f"**{label}:** {_as_the_note_began(said, held)}.")))
@@ -1322,7 +1336,7 @@ def _overview_opening(out: _Out, question: str, members, facts, today: date, kin
 
 def _with_loose(opening: str, question: str, members, counted) -> str:  # noqa: ANN001
     """"You have three notes about bread, and one more only loosely related.": the notes the lead does not count but the
-    answer tells under "More loosely related to" are counted beside it, so the lead and the list agree (L-chat-424).
+    answer tells under "The rest are only loosely related to" are counted beside it, so the lead and the list agree (L-chat-424).
     A loose note that holds no word of the question is padding the answer leaves out (`_below_the_floor`), so it is not said."""
     stems = {composer._stem(w) for w in composer.subject_terms(clean(question))}  # noqa: SLF001
     kept = {v.id for v in counted or ()}

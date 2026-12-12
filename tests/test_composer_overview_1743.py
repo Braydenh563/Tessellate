@@ -83,7 +83,7 @@ def test_the_lead_names_the_span_and_the_arc(answer):
     assert lead.startswith("You have eleven notes about") and "follow one semester, July to early November" in lead, lead
 
 
-@pytest.mark.parametrize("filler", ["Show ", "more on the right", "More from", "More loosely", "Two notes more", "Nothing yet on"])
+@pytest.mark.parametrize("filler", ["Show ", "more on the right", "More from", "More loosely", "only loosely related to", "also filed under", "Two notes more", "Nothing yet on"])
 def test_no_filler_and_no_read_back(answer, filler):
     assert filler not in answer["text"], answer["text"]
     assert not (answer["support"] or {}).get("more")
@@ -206,7 +206,7 @@ def test_four_notes_a_frame_would_pad_are_an_overview_not_the_lines():
 
     text = composer_digest.answer("what have I written about uni", social.uni_notes(), today=social.TODAY)["text"]
     assert text.startswith("You have four notes about university, all written in July."), text
-    for filler in ("Show ", "more on the right", "More from", "More loosely", "Two notes more"):
+    for filler in ("Show ", "more on the right", "More from", "More loosely", "only loosely related to", "also filed under", "Two notes more"):
         assert filler not in text, text
 
 

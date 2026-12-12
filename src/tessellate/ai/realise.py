@@ -410,6 +410,22 @@ def _clip_spaceless(flat: str, limit: int) -> str:
     return flat[:limit].rstrip("：:、，,") + "…"
 
 
+#: Marks a name may arrive wrapped in, reversed ones too: none is kept, the pair is put back the right way round.
+_NAME_QUOTES = "\"“”„‟«»"
+
+
+def quoted_name(name: str) -> str:
+    """A name as it sits inside quote marks: spaces folded, no quote marks of
+    its own at either end and no trailing colon ("Ice Breakers:" is "Ice
+    Breakers"; L-chat-465)."""
+    return " ".join((name or "").split()).strip(_NAME_QUOTES + " ").rstrip(":;, ").strip(_NAME_QUOTES + " ")
+
+
+def in_quotes(name: str) -> str:
+    """The one way a chip or an answer quotes a name: “name”, paired."""
+    return f"“{quoted_name(name)}”"
+
+
 def cut_title(title: str, limit: int) -> str:
     """The one clip for a name or a line said back (audit 1029 C9): at most
     `limit` characters, cut at a word with an ellipsis, never through a word

@@ -18,7 +18,7 @@ from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_tables, composer_frame, composer_shift, question_noise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_chip_subject, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -77,7 +77,7 @@ def _unquoted_note_pick(views: list[NoteView], asked: set[str], cited: set[int])
             continue
         if (view.title_words and view.title_words <= asked) or not any(s.score >= best / 2 > 0 for s in view.sentences):
             continue
-        return [("template", PHRASES["next_note_a"]), ("title", view.title, view.id), ("template", PHRASES["next_note_b"])]
+        return [("template", PHRASES["next_note_a"]), ("title", realise.quoted_name(view.title), view.id), ("template", PHRASES["next_note_b"])]
     return None
 
 

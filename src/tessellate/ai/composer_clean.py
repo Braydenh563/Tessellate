@@ -4,7 +4,7 @@ Each rule is on one line of the answer, after it is worded: a quote of text that
 is mostly symbols or emoji (it shows as tofu), a quote left unclosed or cut after
 a word or two ("described as “A vibrant."), a raw arrow or an inline bold mark in a
 sentence, reported speech that keeps its capital ("You said that What..."), and a
-"More loosely related to X." heading with nothing after it.
+"The rest are only loosely related to X." line with nothing after it.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ _REPORTED = re.compile(
 _CUT_QUOTE = re.compile(r"(?:described|shown|reads?|says?) (?:as|:)? ?“[^”\s]+(?: [^”\s]+)?\.”?$")
 #: A markdown table the note held, flattened onto one line: "| Lift | Oct | | --- | --- | | Squat | 70 |".
 _TABLE_ROW = re.compile(r"\|(?:\s*:?-{3,}:?\s*\|)+")
-_DANGLING = re.compile(r"^More (?:loosely related to|from) .+\.$")
+_DANGLING = re.compile(r"^The (?:last note is|rest are) (?:only loosely related to|also filed under) .+\.$")
 
 
 def mostly_symbols(text: str) -> bool:
@@ -69,5 +69,5 @@ def line(text: str) -> str:
 
 
 def paragraphs(parts: list[str]) -> list[str]:
-    """`parts` without a "More loosely related to X." heading that nothing follows."""
+    """`parts` without a "The rest are only loosely related to X." line that nothing follows."""
     return [p for i, p in enumerate(parts) if not (_DANGLING.match(p.strip()) and (i + 1 == len(parts) or _DANGLING.match(parts[i + 1].strip())))]

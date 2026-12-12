@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences
-from tessellate.ai import composer_dialogue, persona_vary, task_routing
+from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
@@ -557,8 +557,8 @@ def model_chips(session: Session, t: "_Turn", grounding: list[dict]) -> list[dic
     from tessellate.ai import ask_chips
 
     result = {"grounding": grounding}
-    titles = _cited_titles(session, result)[:1]
-    asks = [f"Open \u201c{titles[0]}\u201d", *([f"What is left in \u201c{titles[0]}\u201d?"] if _first_cited_has_list(session, result) else [])] if titles else []
+    titles = [realise.in_quotes(title) for title in _cited_titles(session, result)[:1]]
+    asks = [f"Open {titles[0]}", *([f"What is left in {titles[0]}?"] if _first_cited_has_list(session, result) else [])] if titles else []
     asks += [q for q in ask_chips.lift(t.answer_text) if q not in asks]
     return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks[:4]}}] if asks else []
 
