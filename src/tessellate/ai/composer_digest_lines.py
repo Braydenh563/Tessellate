@@ -686,7 +686,9 @@ def whole_clause(text: str, whole_ends: frozenset[str] = frozenset()) -> str:
 
 
 def _capitalised_items(said: str) -> str:
-    #: One sentence each, never "; Costs $220" (L-chat-489).
+    #: One sentence each, never "; Costs $220" (L-chat-489); three short clauses stay for `_clause_list`'s bullets (E63).
+    if _clause_list(said):
+        return said
     return ". ".join(c[:1].upper() + c[1:].rstrip(".") for c in said.split("; "))
 
 
