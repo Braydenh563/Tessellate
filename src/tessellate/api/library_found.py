@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import json
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.repo import bookmarks as bookmarks_repo
+from tessellate.repo import library as library_repo
 from tessellate.search import engine
 from tessellate.search import index_kinds
 from tessellate.search.hit_facts import type_word
@@ -41,25 +42,13 @@ def _text(*parts: str | None) -> str:
 def pictures(session: Session, q: str, found: dict[str, dict[int, object]]) -> list[dict]:
     """Every picture: one attached to a note and one uploaded to the Library, newest first.
     With a query, the ones the engine found by title, caption or OCR text."""
-    from tessellate.core.database import Attachment, Entry, MediaUpload
-
     items: list[dict] = []
-    stmt = (
-        select(Attachment)
-        .join(Entry, Attachment.entry_id == Entry.id)
-        .where(Entry.is_deleted == False, Entry.is_private == False, Attachment.mime.like("image/%"))  # noqa: E712
-        .order_by(Attachment.created_at.desc())
-    )
-    if q:
-        stmt = stmt.where(Attachment.id.in_(list(found.get("attachment_images", {})) or [0]))
-    for att in session.scalars(stmt.limit(PER_KIND_LIMIT)):
+    narrowed = list(found.get("attachment_images", {})) if q else None
+    for att in library_repo.found_attachment_images(session, narrowed, PER_KIND_LIMIT):
         hit = found.get("attachment_images", {}).get(att.id)
         items.append(_picture(att.id, "attachment", att.filename, _text(att.caption, att.ocr_text), att.created_at, att.size, att.mime, att.entry_id, hit, thumb_attachment_id=att.id))
-    stmt = select(MediaUpload).where(MediaUpload.board_only == False).order_by(MediaUpload.created_at.desc())  # noqa: E712
     ids = found.get("media_images", {})
-    if q:
-        stmt = stmt.where(MediaUpload.id.in_(list(ids) or [0]))
-    for media in session.scalars(stmt.limit(PER_KIND_LIMIT)):
+    for media in library_repo.found_media(session, list(ids) if q else None, PER_KIND_LIMIT):
         if not index_kinds._media_is_image(media.filename):
             continue
         items.append(_picture(media.id, "media", media.original_name or media.filename, _text(media.caption, media.ocr_text), media.created_at, 0, "image/" + media.filename.rsplit(".", 1)[-1].lower(), None, ids.get(media.id), thumb_url=f"/media/{media.filename}"))
@@ -86,13 +75,11 @@ def _picture(ref, source, title, own_text, when, size, mime, entry_id, hit, **th
 
 def recordings(session: Session, found: dict[str, dict[int, object]]) -> list[dict]:
     """Recordings the search found by title or transcript."""
-    from tessellate.core.database import Recording
-
     ids = found.get("recordings", {})
     if not ids:
         return []
     out = []
-    for rec in session.scalars(select(Recording).where(Recording.id.in_(list(ids)))):
+    for rec in library_repo.recordings_by_ids(session, list(ids)):
         seconds = (rec.duration_ms or 0) // 1000
         out.append(
             {
@@ -113,12 +100,10 @@ def recordings(session: Session, found: dict[str, dict[int, object]]) -> list[di
 
 def links(session: Session, found: dict[str, dict[int, object]]) -> list[dict]:
     """Saved links the search found by title, address or note."""
-    from tessellate.core.database import Bookmark
-
     ids = found.get("bookmarks", {})
     if not ids:
         return []
-    marks = session.scalars(select(Bookmark).where(Bookmark.id.in_(list(ids))))
+    marks = bookmarks_repo.by_ids(session, list(ids))
     return [
         {
             "kind": "link",
@@ -139,12 +124,10 @@ def links(session: Session, found: dict[str, dict[int, object]]) -> list[dict]:
 
 def extra_entries(session: Session, found: dict[str, dict[int, object]], have: set[int]) -> list:
     """Boards and maps the engine found by the words on them, which the notes' text match missed."""
-    from tessellate.core.database import Entry
-
     ids = (set(found.get("boards", {})) | set(found.get("maps", {}))) - have
     if not ids:
         return []
-    return list(session.scalars(select(Entry).where(Entry.id.in_(ids), Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == True)))  # noqa: E712
+    return library_repo.boards_by_ids(session, ids)
 
 
 def file_facts(att, hit) -> tuple[str, str]:  # noqa: ANN001

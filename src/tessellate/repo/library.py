@@ -17,6 +17,8 @@ from tessellate.core.database import (
     Category,
     Conversation,
     Entry,
+    MediaUpload,
+    Recording,
     like_escape,
 )
 from tessellate.core.database_models_more import AuditLog
@@ -216,3 +218,37 @@ def activity(session: Session, q: str, limit: int) -> list:
     return session.execute(
         query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(limit)
     ).all()
+
+
+def found_attachment_images(session: Session, ids: list[int] | None, limit: int) -> list[Attachment]:
+    """Pictures attached to a live, non-private note, newest first; `ids` narrows to what a search found."""
+    stmt = (
+        select(Attachment)
+        .join(Entry, Attachment.entry_id == Entry.id)
+        .where(Entry.is_deleted == False, Entry.is_private == False, Attachment.mime.like("image/%"))  # noqa: E712
+        .order_by(Attachment.created_at.desc())
+    )
+    if ids is not None:
+        stmt = stmt.where(Attachment.id.in_(ids or [0]))
+    return list(session.scalars(stmt.limit(limit)))
+
+
+def found_media(session: Session, ids: list[int] | None, limit: int) -> list[MediaUpload]:
+    """Library uploads that are not board-only, newest first; `ids` narrows to what a search found."""
+    stmt = select(MediaUpload).where(MediaUpload.board_only == False).order_by(MediaUpload.created_at.desc())  # noqa: E712
+    if ids is not None:
+        stmt = stmt.where(MediaUpload.id.in_(ids or [0]))
+    return list(session.scalars(stmt.limit(limit)))
+
+
+def recordings_by_ids(session: Session, ids: list[int]) -> list[Recording]:
+    return list(session.scalars(select(Recording).where(Recording.id.in_(ids))))
+
+
+def boards_by_ids(session: Session, ids: set[int]) -> list[Entry]:
+    """Live, non-private boards and maps among `ids`."""
+    return list(
+        session.scalars(
+            select(Entry).where(Entry.id.in_(ids), Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == True)  # noqa: E712
+        )
+    )
