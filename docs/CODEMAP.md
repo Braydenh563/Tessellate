@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9704, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13970, test files 4127, tests 28940, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9704, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13972, test files 4127, tests 28943, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9704)
 
@@ -9307,13 +9307,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `collapseLongSettingHints` | frontend/js/settings-pane-tools.js:317 |
-| `filterSettings` | frontend/js/settings-pane-tools.js:169 |
-| `focusSettingsHeading` | frontend/js/settings-pane-tools.js:259 |
-| `focusSettingsPane` | frontend/js/settings-pane-tools.js:251 |
-| `helpGroupFold` | frontend/js/settings-pane-tools.js:418 |
+| `collapseLongSettingHints` | frontend/js/settings-pane-tools.js:337 |
+| `filterSettings` | frontend/js/settings-pane-tools.js:188 |
+| `focusSettingsHeading` | frontend/js/settings-pane-tools.js:279 |
+| `focusSettingsPane` | frontend/js/settings-pane-tools.js:271 |
+| `helpGroupFold` | frontend/js/settings-pane-tools.js:438 |
 | `loadChangelog` | frontend/js/settings-pane-tools.js:28 |
-| `loadSamplingSettings` | frontend/js/settings-pane-tools.js:286 |
+| `loadSamplingSettings` | frontend/js/settings-pane-tools.js:306 |
 | `paintIntegrity` | frontend/js/settings-pane-tools.js:80 |
 | `settingsSectionText` | frontend/js/settings-pane-tools.js:131 |
 
@@ -16474,8 +16474,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/answer-verdicts` | GET | `count_answer_verdicts` | src/tessellate/api/routes_learned.py:150 |
 | `/apply` | POST | `apply_update` | src/tessellate/api/routes_update.py:759 |
 | `/apply/status` | GET | `apply_status` | src/tessellate/api/routes_update.py:848 |
-| `/ask` | POST | `ask` | src/tessellate/api/routes_help.py:91 |
-| `/ask/stream` | POST | `ask_stream` | src/tessellate/api/routes_help.py:117 |
+| `/ask` | POST | `ask` | src/tessellate/api/routes_help.py:107 |
+| `/ask/stream` | POST | `ask_stream` | src/tessellate/api/routes_help.py:133 |
 | `/audit` | DELETE | `clear_audit_log` | src/tessellate/api/routes_settings_audit.py:297 |
 | `/audit` | GET | `audit_log` | src/tessellate/api/routes_settings_audit.py:40 |
 | `/audit/export.csv` | GET | `audit_export_csv` | src/tessellate/api/routes_settings_audit.py:100 |
@@ -16952,9 +16952,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/runs/{run_id}` | GET | `run_state` | src/tessellate/api/routes_studio.py:110 |
 | `/runs/{run_id}/facts` | GET | `run_facts` | src/tessellate/api/routes_night.py:92 |
 | `/runs/{run_id}/stop` | POST | `stop_run` | src/tessellate/api/routes_studio.py:119 |
-| `/sample-notebook` | DELETE | `remove_sample_notebook` | src/tessellate/api/routes_help.py:198 |
-| `/sample-notebook` | GET | `sample_notebook_state` | src/tessellate/api/routes_help.py:167 |
-| `/sample-notebook` | POST | `add_sample_notebook` | src/tessellate/api/routes_help.py:176 |
+| `/sample-notebook` | DELETE | `remove_sample_notebook` | src/tessellate/api/routes_help.py:214 |
+| `/sample-notebook` | GET | `sample_notebook_state` | src/tessellate/api/routes_help.py:183 |
+| `/sample-notebook` | POST | `add_sample_notebook` | src/tessellate/api/routes_help.py:192 |
 | `/sampling` | GET | `sampling_settings` | src/tessellate/api/routes_models.py:875 |
 | `/sampling` | PUT | `save_sampling_settings` | src/tessellate/api/routes_models.py:923 |
 | `/seed-examples` | POST | `seed_example_entries` | src/tessellate/api/routes_entries.py:520 |
@@ -17045,7 +17045,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/today-line` | GET | `today_line` | src/tessellate/api/routes_insights.py:483 |
 | `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:154 |
 | `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:187 |
-| `/topics` | GET | `topics` | src/tessellate/api/routes_help.py:68 |
+| `/topics` | GET | `topics` | src/tessellate/api/routes_help.py:76 |
 | `/transcribe` | POST | `transcribe` | src/tessellate/api/routes_voice.py:131 |
 | `/turned-down` | GET | `list_turned_down` | src/tessellate/api/routes_tags.py:127 |
 | `/turned-down/offer-again` | POST | `offer_tag_again` | src/tessellate/api/routes_tags.py:150 |
@@ -17222,7 +17222,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13970)
+## Backend modules (13972)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28536,18 +28536,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `forget` | src/tessellate/api/routes_hello.py:201 |
 | `unlock` | src/tessellate/api/routes_hello.py:286 |
 
-### src/tessellate/api/routes_help.py (8)
+### src/tessellate/api/routes_help.py (10)
 
 | Name | File:line |
 |---|---|
 | `AskBody` | src/tessellate/api/routes_help.py:34 |
 | `HistoryTurn` | src/tessellate/api/routes_help.py:27 |
-| `add_sample_notebook` | src/tessellate/api/routes_help.py:177 |
-| `ask` | src/tessellate/api/routes_help.py:92 |
-| `ask_stream` | src/tessellate/api/routes_help.py:118 |
-| `remove_sample_notebook` | src/tessellate/api/routes_help.py:199 |
-| `sample_notebook_state` | src/tessellate/api/routes_help.py:168 |
-| `topics` | src/tessellate/api/routes_help.py:69 |
+| `_haystack` | src/tessellate/api/routes_help.py:72 |
+| `_slim` | src/tessellate/api/routes_help.py:68 |
+| `add_sample_notebook` | src/tessellate/api/routes_help.py:193 |
+| `ask` | src/tessellate/api/routes_help.py:108 |
+| `ask_stream` | src/tessellate/api/routes_help.py:134 |
+| `remove_sample_notebook` | src/tessellate/api/routes_help.py:215 |
+| `sample_notebook_state` | src/tessellate/api/routes_help.py:184 |
+| `topics` | src/tessellate/api/routes_help.py:77 |
 
 ### src/tessellate/api/routes_import.py (18)
 
@@ -35766,7 +35768,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28940)
+## Tests (28943)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39125,7 +39127,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_row_bar.py | 7 |
 | tests/test_settings_row_heads.py | 2 |
 | tests/test_settings_rows.py | 16 |
-| tests/test_settings_search_bytes_l_general_514.py | 4 |
+| tests/test_settings_search_bytes_l_general_514.py | 7 |
 | tests/test_settings_section_wrap.py | 1 |
 | tests/test_settings_skeletons.py | 5 |
 | tests/test_settings_surface_760.py | 8 |
