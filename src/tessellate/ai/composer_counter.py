@@ -38,7 +38,9 @@ _DAYS = re.compile(r"^(?:\d{4}-\d{2}-\d{2}): ([+-]\d+)\s*$")
 def key(name: str) -> str:
     """"Coffees", "coffee" and "my coffee counter" are one counter."""
     low = re.sub(r"^(?:my|the|our)\s+", "", (name or "").strip().lower())
-    low = re.sub(r"\s+(?:counter|tally|count)$", "", low)
+    #: Split, not a `\s+...$` regex: CodeQL 2613 read that as slow on a run of tabs.
+    parts = low.rsplit(None, 1)
+    low = parts[0] if len(parts) == 2 and parts[1] in {"counter", "tally", "count"} else low
     if len(low) > 3 and low.endswith("ies"):
         return low[:-3] + "y"
     return low[:-1] if len(low) > 3 and low.endswith("s") and not low.endswith("ss") else low

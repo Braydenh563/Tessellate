@@ -877,7 +877,8 @@ def _plan_new_note(session: Session, parsed: dict) -> dict:
     #: `“X”: Y`, never with the line break in the sentence.
     title, _, body = parsed["content"].partition("\n")
     title = title.lstrip("# ")
-    body = "" if re.fullmatch(r"(?:[-*+]\s+\[ \]\s*)+", body.strip()) else body  # an empty checklist line is not words to say (L194)
+    #: An empty checklist line is not words to say (L194); read line by line, not one `(...\s+...)+` regex (CodeQL 2612).
+    body = "" if body.strip() and all(" ".join(ln.split()) in {"- [ ]", "* [ ]", "+ [ ]"} for ln in body.strip().splitlines()) else body
     label = f"Make a new note “{_clip(title, 50)}”: {_clip(body.strip(), 50)}" if body.strip() else f"Make a new note: “{_clip(title, 80)}”"
     card = _card(label, steps)
     if _has_note_saying(session, parsed["content"]):
