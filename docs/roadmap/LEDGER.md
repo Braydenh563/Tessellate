@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 8 | 1 | 0 | 0 | 9 |
-| chat | 0 | 55 | 0 | 0 | 0 | 55 |
+| chat | 0 | 56 | 0 | 0 | 0 | 56 |
 | whiteboard | 0 | 1 | 0 | 1 | 0 | 1 |
 | documents | 0 | 24 | 0 | 0 | 0 | 24 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 11 | 0 | 0 | 2 | 11 |
 | general | 0 | 33 | 2 | 0 | 0 | 35 |
-| all | 0 | 136 | 3 | 1 | 2 | 139 |
+| all | 0 | 137 | 3 | 1 | 2 | 140 |
 
 ## graph
 - [ ] **L-graph-58** `graph` partly, S: Reset, Undo and a saved view re-fetch and rebuild the map once per changed control. From deep audit 2026-12-12 graph (med, perf, run). Evidence: graphApplySettings graph.js:1219 fires a change per control, then calls renderGraph again; run on 40 notes: reset after 2 changed settings gave 3 renderGraph calls and 3 GET /graph. /graph is 1,397,799 bytes (125,755 gzip, no ETag, no-store) at 2,000 notes; a tab open asked for /graph?slim=1 twice at 2,000 notes and once at 500 (graph-render.js:213 and dashboard.js:482 both call it, not traced further). Fix class: apply settings silently, render once; share the in-flight /graph. Effort S Built 28204f73a: apply is silent and renders once (reset of 2 changed settings: 3 renders and 3 GET /graph to 1 and 1; test_apply_settings_is_silent_and_renders_once). Left: share the in-flight /graph?slim=1 between graph-render.js:213 and dashboard.js:482.
@@ -86,6 +86,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-550** `chat` open, S: AI audit 28 (low, ai): Reminder text keeps time words it could not read, and an empty reminder is accepted. Fix: An unreadable or past time is named back ("25:00 is not a time"); an empty reminder asks what for. From deep audit AI 2026-12-12 row 28. Evidence: "remind me to" -> "When's good for a reminder to to?"; "remind me in -5 minutes to stretch" -> "When do you want the reminder to in -5 minutes to stretch?"; "at 25:00" likewise; "remind me yesterday to pay rent" parses 2026-12-11 and then asks when.
 - [ ] **L-chat-551** `chat` open, M: AI audit 29 (low, perf): Each model turn makes a second model call for follow-ups, and a failed turn makes it twice. Fix: Follow-ups come from the same call or only on request; no follow-ups call after a fallback. From deep audit AI 2026-12-12 row 29. Evidence: fake_llm.log: one non-stream call after every answer (src/tessellate/ai/followups.py:184); after an HTTP 500 the stream was called twice and follow-ups twice.
 - [ ] **L-chat-553** `chat` open, S: Chat: the follow-up trail read 'Follow-up of whatsupp#' (stray #) in the owner's screenshot. From L-chat-467 (owner screenshot, 2026-12-12). Evidence: Not reproduced on 4dc05963b plus the 467 fix: after 'whatsupp' then 'What's on today?', #chat trail innerText is 'Follow-up of\nwhatsupp' in light and dark at 1440, no pseudo content but the lead icon. Needs the owner's width, theme or the exact message typed.
+- [ ] **L-chat-554** `chat` open, M: Related words are one way: fitness misses running, so "what have I done for fitness" tells the two gym notes and not the Running note. From PR 222 CI fix, tests/test_engine_dialogue.py seed. Evidence: src/tessellate/ai/related_terms.py:177, related('fitness') is (exercise, workout, gym), no running; related('running') holds fitness
 
 ## whiteboard
 - [ ] **L-whiteboard-109** `whiteboard` owner-call, M: med, bug (open, re-verified: WHITEBOARD_PLAN row 7): a stroke or shape drawn while the server cannot be reached is thrown away and never sent again, and the toast says Retrying. Fix the class: board writes go through an outbox, the item stays drawn as unsaved and is replayed, the copy says what happened. From deep audit 2026-12-12 (whiteboard, owner-requested). Evidence: run: o1.js, non-GET /whiteboard/ requests aborted: a rectangle drawn offline leaves wbState.sketches 0 and the toast 'Couldn't save that drawing: Can't reach Tessellate. Retrying…'; 6 s after the route is restored the server still has 0 sketches and no retry control is offered; a drag goes back with 'Couldn't save the move: the item went back where it was'. frontend/js/whiteboard-strokes.js:256, frontend/js/whiteboard-caps.js:403, frontend/js/status-banners.js:85, docs/roadmap/WHITEBOARD_PLAN.md:1213. From deep-audit-board-1212. Owner call (lane D, 2026-12-12): the quick-note outbox cannot be reused (keyed on entries and client_key, flushed through /entries); a board outbox needs server idempotency (a client_key on sketches and objects, or a replay after a lost response draws twice), a render path for unsaved items and undo and id-remap rules for replayed items. Recommendation: build it as one M-L step with a client_key column on whiteboard rows; decide whether unsaved items survive a reload (IndexedDB) or only the tab.
