@@ -277,16 +277,23 @@ def test_model_and_composer_shape_alike(client, ai_client, fake_ollama):
         assert out["text"].lower().startswith(("arr", "ahoy", "aye")), out["text"]
 
 
-def test_a_question_grounded_time_survives_the_notes_check_under_24_hour_time(ai_client, fake_ollama):
-    """L-chat-409, the real-model check: the model's "15:30" for the question's "3:30 pm" was judged unbacked by
-    the notes check (`chat_degrade.falls_back`), so the reply was the notes answer with no time in it (1 to 2 of 3)."""
+def test_a_question_grounded_time_survives_the_notes_check_under_24_hour_time(ai_client, fake_ollama, monkeypatch):
+    """L-chat-409, the real-model check: the model's "15:30" for the question's "3:30 pm", or today's date from the
+    prompt's own clock, was judged unbacked by the notes check (`chat_degrade.falls_back`), so the reply was the notes
+    answer with no time in it (0 to 2 of 3); and "3:30 pm. It's" lost its full stop when it was reshaped."""
+    from datetime import datetime, timezone
+
+    from tessellate.core import config
+
+    monkeypatch.setattr(config, "user_now", lambda _config=None: datetime(2026, 12, 12, 9, 0, tzinfo=timezone.utc))
     for content in ("Snowdon trip: start at Pen-y-Pass at 7am", "Planning meeting whiteboard"):
         ai_client.post("/entries", json={"content": content})
     held = [{"question": "use 24 hour time", "answer": "ok", "held": ["clock24"]}]
-    for reply in ("The meeting starts at 15:30.", "The meeting starts at 3:30 pm."):
+    for reply in ("The meeting starts at 15:30.", "The meeting starts at 3:30 pm on Saturday, December 12, 2026.",
+                  "The meeting starts at 3:30 pm. It's on Saturday, December 12, 2026."):
         fake_ollama.librarian_reply = reply
         out = _ask(ai_client, "A meeting starts at 3:30 pm. When is it?", held, use_tools=False)
-        assert "15:30" in out["text"] and "3:30 pm" not in out["text"], out["text"]
+        assert "15:30" in out["text"] and "3:30 pm" not in out["text"] and "15:30 It" not in out["text"], out["text"]
         assert not any((e.get("composition") or {}).get("fallback") for e in out.get("stats", [])), out["text"]
 
 

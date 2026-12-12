@@ -76,8 +76,10 @@ def _to24(text: str) -> str:
         return f"{_h24(m.group(1), m.group(2), first)}{' ' if m.group(3) != '-' else ''}{m.group(3)}{' ' if m.group(3) != '-' else ''}{_h24(m.group(4), m.group(5), mark)}"
 
     def one(m: re.Match) -> str:
-        #: "7 p.m. Then": the dotted form's last stop also ended the sentence.
-        tail = "." if m.group(4) and m.group(5) and re.match(r"\s*(?:$|[A-Z\n])", m.string[m.end() :]) else ""
+        #: "7 p.m. Then": the dotted form's last stop also ended the sentence; "3:30 pm. It's" (no first stop)
+        #: is all the sentence's, and was dropped ("15:30 It's", L-chat-409).
+        ends = re.match(r"\s*(?:$|[A-Z\n])", m.string[m.end() :])
+        tail = m.group(5) if not m.group(4) else ("." if m.group(5) and ends else "")
         return _h24(m.group(1), m.group(2), m.group(3)) + tail
 
     return _TIME12.sub(one, _RANGE12.sub(span, text))

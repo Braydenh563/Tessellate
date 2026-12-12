@@ -15,28 +15,30 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from tessellate.ai import librarian, validate
+from tessellate.ai import librarian, source_check, validate
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, MODEL_UNBACKED_NOTE
 
 _SENTENCE = re.compile(r"(?<=[.?!])\s+")
 
 
-def _unbacked_throughout(text: str, prepared: dict, question: str) -> bool:
+def _unbacked_throughout(text: str, prepared: dict, question: str, clock: list[str]) -> bool:
     sentences = [s for s in _SENTENCE.split(text.strip()) if len(s.split()) >= 3]
     if not sentences:
         return False
     #: The time words the prompt worked out for each note ("in 5 days") back the model as they do in the
     #: final check (`chat_turn._note_with_hint`, Z69): without them a right answer was thrown away.
-    sources = [question, *(f"{note.get('content') or ''}{librarian._dates_hint(note)}" for note in prepared.get("notes") or [])]
+    #: Today's date from the prompt's clock backs "Saturday, 12 December" as it does in the final check (L-chat-409).
+    sources = [question, *clock, *(f"{note.get('content') or ''}{librarian._dates_hint(note)}" for note in prepared.get("notes") or [])]
     return all(validate.source_check(sentence, sources, question) for sentence in sentences)
 
 
-def falls_back(text: str, prepared: dict, question: str) -> bool:
-    """Whether a finished model answer is replaced by the composed draft: there is one, and the answer says nothing the notes back."""
+def falls_back(text: str, prepared: dict, question: str, messages: list[dict]) -> bool:
+    """Whether a finished model answer is replaced by the composed draft: there is one, and the answer says nothing
+    the notes back. `messages` is the prompt the model read, for its clock."""
     preview = prepared.get("preview") or {}
     if not preview.get("text"):
         return False
-    return not text.strip() or _unbacked_throughout(text, prepared, question)
+    return not text.strip() or _unbacked_throughout(text, prepared, question, source_check.prompt_clock(messages))
 
 
 def fallback_events(prepared: dict, stats: dict | None, composition: dict, streamed_any: bool, rejected: str = "") -> Iterator[dict]:

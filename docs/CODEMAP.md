@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13824, test files 4007, tests 28388, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13825, test files 4007, tests 28388, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -17137,7 +17137,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13824)
+## Backend modules (13825)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17904,24 +17904,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_cased` | src/tessellate/ai/chat_directives_render.py:44 |
-| `_day_first` | src/tessellate/ai/chat_directives_render.py:102 |
-| `_figure` | src/tessellate/ai/chat_directives_render.py:130 |
-| `_formal` | src/tessellate/ai/chat_directives_render.py:180 |
+| `_day_first` | src/tessellate/ai/chat_directives_render.py:104 |
+| `_figure` | src/tessellate/ai/chat_directives_render.py:132 |
+| `_formal` | src/tessellate/ai/chat_directives_render.py:182 |
 | `_h24` | src/tessellate/ai/chat_directives_render.py:66 |
-| `_lowered_start` | src/tessellate/ai/chat_directives_render.py:237 |
-| `_month_first` | src/tessellate/ai/chat_directives_render.py:106 |
-| `_named` | src/tessellate/ai/chat_directives_render.py:247 |
+| `_lowered_start` | src/tessellate/ai/chat_directives_render.py:239 |
+| `_month_first` | src/tessellate/ai/chat_directives_render.py:108 |
+| `_named` | src/tessellate/ai/chat_directives_render.py:249 |
 | `_outside` | src/tessellate/ai/chat_directives_render.py:34 |
-| `_pirate_frame` | src/tessellate/ai/chat_directives_render.py:253 |
-| `_short` | src/tessellate/ai/chat_directives_render.py:222 |
+| `_pirate_frame` | src/tessellate/ai/chat_directives_render.py:255 |
+| `_short` | src/tessellate/ai/chat_directives_render.py:224 |
 | `_swap_words` | src/tessellate/ai/chat_directives_render.py:50 |
-| `_to12` | src/tessellate/ai/chat_directives_render.py:86 |
+| `_to12` | src/tessellate/ai/chat_directives_render.py:88 |
 | `_to24` | src/tessellate/ai/chat_directives_render.py:71 |
-| `_units` | src/tessellate/ai/chat_directives_render.py:135 |
-| `local` | src/tessellate/ai/chat_directives_render.py:205 |
-| `uk_to_us` | src/tessellate/ai/chat_directives_render.py:158 |
-| `us_to_uk` | src/tessellate/ai/chat_directives_render.py:145 |
-| `whole` | src/tessellate/ai/chat_directives_render.py:274 |
+| `_units` | src/tessellate/ai/chat_directives_render.py:137 |
+| `local` | src/tessellate/ai/chat_directives_render.py:207 |
+| `uk_to_us` | src/tessellate/ai/chat_directives_render.py:160 |
+| `us_to_uk` | src/tessellate/ai/chat_directives_render.py:147 |
+| `whole` | src/tessellate/ai/chat_directives_render.py:276 |
 
 ### src/tessellate/ai/chunks.py (4)
 
@@ -24581,18 +24581,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `tag_counts` | src/tessellate/ai/slash_more.py:207 |
 | `timeline_panel` | src/tessellate/ai/slash_more.py:165 |
 
-### src/tessellate/ai/source_check.py (8)
+### src/tessellate/ai/source_check.py (9)
 
 | Name | File:line |
 |---|---|
 | `Sources` | src/tessellate/ai/source_check.py:91 |
 | `_number_key` | src/tessellate/ai/source_check.py:85 |
-| `_unbacked_names` | src/tessellate/ai/source_check.py:186 |
-| `_unbacked_numbers` | src/tessellate/ai/source_check.py:174 |
-| `_without_computed` | src/tessellate/ai/source_check.py:227 |
-| `heads_up` | src/tessellate/ai/source_check.py:235 |
+| `_unbacked_names` | src/tessellate/ai/source_check.py:191 |
+| `_unbacked_numbers` | src/tessellate/ai/source_check.py:179 |
+| `_without_computed` | src/tessellate/ai/source_check.py:232 |
+| `heads_up` | src/tessellate/ai/source_check.py:240 |
+| `prompt_clock` | src/tessellate/ai/source_check.py:166 |
 | `sources_from_messages` | src/tessellate/ai/source_check.py:152 |
-| `unbacked_claims` | src/tessellate/ai/source_check.py:218 |
+| `unbacked_claims` | src/tessellate/ai/source_check.py:223 |
 
 ### src/tessellate/ai/speakers.py (3)
 
@@ -26404,9 +26405,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_unbacked_throughout` | src/tessellate/api/chat_degrade.py:24 |
-| `agent_or_notes` | src/tessellate/api/chat_degrade.py:57 |
-| `fallback_events` | src/tessellate/api/chat_degrade.py:42 |
-| `falls_back` | src/tessellate/api/chat_degrade.py:34 |
+| `agent_or_notes` | src/tessellate/api/chat_degrade.py:59 |
+| `fallback_events` | src/tessellate/api/chat_degrade.py:44 |
+| `falls_back` | src/tessellate/api/chat_degrade.py:35 |
 
 ### src/tessellate/api/chat_extra.py (35)
 
