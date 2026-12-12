@@ -334,6 +334,11 @@ _OPERATOR = lazy_compile(
     re.IGNORECASE,
 )
 
+#: An operator with no value yet (`tag:` or `tag:#` as the box is being typed)
+#: narrows nothing, as the Notes filter reads it; left in, it was searched as
+#: the word "tag" (L-ui-modernisation-433).
+_BARE_OPERATOR = lazy_compile(r"(?<!\S)(?:" + "|".join(_OPERATOR_NAMES) + r"):#?(?!\S)", re.IGNORECASE)
+
 #: A quoted run. Non-greedy would be wrong here: `"a" and "b"` is two phrases,
 #: and `[^"]+` gets that right without backtracking, which matters because this
 #: runs on search-box text (see `_tidy` on the two ReDoS alerts this file has
@@ -494,7 +499,7 @@ def _parse_operators(
                 filters[key].append(value_part)
         return " "
 
-    remainder = _OPERATOR.sub(take_operator, remainder)
+    remainder = _OPERATOR.sub(take_operator, _BARE_OPERATOR.sub(" ", remainder))
 
     phrases = [m.group(1).strip() for m in _PHRASE.finditer(remainder) if m.group(1).strip()]
     # The quotes come off but the words stay: see `Understood.phrases`.

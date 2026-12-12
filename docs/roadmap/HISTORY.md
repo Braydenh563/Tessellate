@@ -57248,6 +57248,7 @@ keystroke-to-margin update.
 **State 2026-10-05:** I5 (b), built as row 23 (HISTORY.md, "Moved from the plans, 2026-10-05 (row 23: time travel)"), without the month grouping or a date slider (a day picker); I2 (c).
 
 ## Moved from the LEDGER
+- [x] **L-ui-modernisation-433** `ui-modernisation` open, S: Notes filter 'tag:' with no value filters to 21 notes. From deep-audit-shell 2026-12-12 #19. Evidence: tag: with no value returns 21 of 265 Built: search/query.py _BARE_OPERATOR drops a valueless operator; tests/test_search_operators_1029.py::test_an_operator_with_no_value_yet_narrows_nothing
 - [x] **L-ui-modernisation-428** `ui-modernisation` open, S: Timeline feed rows focusable with no role. From deep-audit-shell 2026-12-12 #14. Evidence: #timeline li[tabindex=0] 62 rows, no role Built: timeline row role=button; tests/test_shell_row_names_424_428.py
 - [x] **L-ui-modernisation-424** `ui-modernisation` open, S: Reminder inline edit inputs have no accessible name. From deep-audit-shell 2026-12-12 #10. Evidence: #reminder-groups li input[type=text], input[type=datetime-local] no name Built: reminder-edit aria-labels; tests/test_shell_row_names_424_428.py
 - [x] **L-ui-modernisation-421** `ui-modernisation` open, S: toastLift forces layout on every tab switch. From deep-audit-shell 2026-12-12 #7. Evidence: status.js:1076-1085 toastLift reads getClientRects before width test; 256 ms on Notes at 4x Built: toastLift and graph clearance skip layout reads when idle; tests/test_toast_lift_no_layout_421.py
