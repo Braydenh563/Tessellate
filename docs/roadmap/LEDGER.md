@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 27 | 0 | 0 | 0 | 27 |
-| all | 0 | 38 | 0 | 0 | 0 | 38 |
+| general | 0 | 25 | 0 | 0 | 0 | 25 |
+| all | 0 | 36 | 0 | 0 | 0 | 36 |
 
 ## graph
 
@@ -60,7 +60,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-443** `general` open, S: Library OCR region bar ("15% x 17% of page 1", library-ocr-regions.js:535): the Read text and Describe buttons differ in width and height, Read text wraps to two lines (owner: buttons not same size or height). From owner 2026-12-12.
 - [ ] **L-general-444** `general` open, S: Companion speech popup: the inline act button ("Set a reminder") sits on the text line with no gap, is taller than the line so the last line's leading jumps, and the bubble has no space between text and act; acts go on their own row below the text with token spacing, button at the bubble's control height. From owner 2026-12-12.
 - [ ] **L-general-445** `general` open, M: Dashboard widgets keep changing column and row between visits and renders (owner screenshot: Stopwatch and Convert in column 1, an alarm form in column 2 with a gap below, Calculator in column 3); a widget's place must hold steady across renders, resizes and widget loads, and only the user's own arrangement moves it. From owner 2026-12-12.
-- [ ] **L-general-446** `general` open, S: Restoring the oldest backup at the retention count destroys it: the pre-restore copy prunes the source, then sqlite3.connect creates it empty (high, data loss). From deep-audit-backend 2026-12-12. Evidence: core/backup.py restore_file ~:592 backup_now then prune; ~:606 sqlite3.connect(source); keep=3 leaves 0-byte file
 - [ ] **L-general-447** `general` open, M: Full backup file omits recordings and the skills folder; one table of content folders for backup, restore, seal and GC (high, data loss). From deep-audit-backend 2026-12-12. Evidence: core/backup_bundle.py:45 _FOLDERS=(media,uploads); recordings core/recordings.py:64, skills ai/skill_folder.py
 - [ ] **L-general-448** `general` open, M: Private-space item text readable in the activity log while locked, plaintext in audit_log.detail (contradicts SECURITY.md T9). From deep-audit-backend 2026-12-12. Evidence: GET /events, /audit, /audit/export.csv, /library?q= show bookmark title and reminder text with space locked; manager_private.py:396 scrub skips audit rows
 - [ ] **L-general-449** `general` open, S: This-computer settings changeable from another device via the unset list; autonomous_tasks_enabled and tools_enabled also accepted. From deep-audit-backend 2026-12-12. Evidence: routes_settings.py:1058-1068; PUT /preferences unset:[session_idle_ttl_minutes] 200 from another device, 5->720
@@ -69,7 +68,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-452** `general` open, S: Signed-in caller lifts the 16 MB JSON cap to 320 MB by sending an upload content type; cap by route table. From deep-audit-backend 2026-12-12. Evidence: core/security.py _signed_in_limit; POST /entries 60 MB as octet-stream read whole body, 422
 - [ ] **L-general-453** `general` open, S: A GET answering a question writes audit rows holding the query text. From deep-audit-backend 2026-12-12. Evidence: /events after GET sweep showed calculate {question} ai_tool rows, 3 per request
 - [ ] **L-general-454** `general` open, S: Unauthenticated OAuth authorize requests fill every waiting slot for ten minutes; cap per client, evict oldest. From deep-audit-backend 2026-12-12. Evidence: core/mcp_oauth.py:40 MAX_PENDING, ~:133; 25 unauth GET /oauth/authorize filled all 20 slots
-- [ ] **L-general-455** `general` open, S: Restore replaces the db before removing old -wal and -shm; a crash between replays the old WAL. From deep-audit-backend 2026-12-12. Evidence: core/backup.py ~:648 os.replace before -wal/-shm unlink
 - [ ] **L-general-456** `general` open, S: /origin-handoff put and take need no session; bind to a one-time secret. From deep-audit-backend 2026-12-12. Evidence: routes_origin_handoff.py OPEN gate, put/take answered without token
 - [ ] **L-general-457** `general` open, S: Unlock-throttle pending entries not released on some early exits. From deep-audit-backend 2026-12-12. Evidence: routes_auth.py _refuse_if_throttled early returns before _answered (password-on-open without password)
 - [ ] **L-general-458** `general` open, S: MCP reveals a private item's existence and a private reminder's due date. From deep-audit-backend 2026-12-12. Evidence: MCP tools/call: 'Note #10 is private', private reminder due date shown
