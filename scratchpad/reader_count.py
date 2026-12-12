@@ -78,6 +78,11 @@ VERDICT = {
     # 2026-11-14 (verify-d): tables the ratchet found, judged.
     "src/tessellate/ai/composer_edit.py": "not a reader: day and month names to write a heading back in the person's own order; no word becomes a value",
     "src/tessellate/ai/composer_entity.py": "not a reader: day and month names kept out of a who answer's names (a stop list)",
+    # 2026-12-12 (PR 222 lanes merged): cues judged by hand, none turns a word into a value.
+    "src/tessellate/ai/chat_directives.py": "not a reader: `_TARGETS` clock24 and clock12 are mask cues that spot a standing request ('use 24-hour time') and name the preference it sets; no clock time, date or quantity is read, the unit in the cue is the person's setting name",
+    "src/tessellate/ai/composer_advice.py": "not a reader: `_STUDY` is a mask that tells 'what should I study before the exam' from a lookup; no word becomes a date, window or quantity, recognise reads any window",
+    "src/tessellate/ai/composer_long.py": "not a reader: `_NARRATIVE` is a mask that tells a first-person day entry from a list (today and yesterday are two of its cue words); no word becomes a date or window",
+    "src/tessellate/ai/persona_vary.py": "not a reader: `_SPAN` is a mask that keeps the answer's own span ('from 17 July to 4 August') whole when a lead-in is added; the span is copied, never turned into a value",
     "src/tessellate/ai/composer_graph.py": "not a reader: the spelling a quoted figure's unit is labelled with on a chart axis; no value is converted, the figure is the note's own",
 }
 

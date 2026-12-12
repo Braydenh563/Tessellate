@@ -156,6 +156,10 @@ def page(session: Session, *, limit: int, offset: int) -> tuple[list[Bookmark], 
     return list(rows), total
 
 
+def by_ids(session: Session, ids: list[int]) -> list[Bookmark]:
+    return list(session.scalars(select(Bookmark).where(Bookmark.id.in_(ids))))
+
+
 def create(session: Session, **fields) -> tuple[Bookmark, int | None]:
     """A new bookmark, and the id of an earlier one with the same address.
 
