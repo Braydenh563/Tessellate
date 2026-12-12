@@ -621,7 +621,7 @@
           document.getElementById("wb-zoom-fit")?.click()
         ),
       ];
-      openMenuAtPoint(items, "This map", clientX, clientY);
+      openMenuAtPoint(items, "This map", clientX, clientY, boardEl());
     };
 
     //: **And a board's canvas has its own menu** (the conventions pass): the
@@ -666,7 +666,7 @@
           "Ctrl+Shift+L with nothing selected", () => wbUnlockAll()
         ));
       }
-      openMenuAtPoint(items, "This board", clientX, clientY);
+      openMenuAtPoint(items, "This board", clientX, clientY, boardEl());
     };
 
     //: The first press on a locked item, which lets the pointer through, says how to unlock it.

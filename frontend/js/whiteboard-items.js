@@ -975,6 +975,8 @@
       el.append("div")
         .attr("class", "wb-resize-handle")
         .attr("data-handle", handle)
+        .attr("role", "img")
+        .attr("aria-label", wbHandleLabel(handle))
         //: **The gesture says it exists.** The rotate grip beside these has
         //: carried a title explaining its own modifier since it was built;
         //: these had none, so double-tapping to fit was real and invisible,
@@ -989,6 +991,8 @@
     if (kind === "table") return;
     el.append("div")
       .attr("class", "wb-rotate-handle")
+      .attr("role", "img")
+      .attr("aria-label", "Rotate handle")
       .attr("title", wbRotateGripTitle(kind))
       .call(objectRotateDrag());
   }

@@ -1005,6 +1005,9 @@
   // single-item one: the two are mutually exclusive by construction
   // (`wbHandleItemClick`/marquee-select always clear one when populating the
   // other), but checking the set first is the honest way to say so.
+  //: Said after a Delete: the walked item's own announcement goes with it (L-whiteboard-114).
+  const wbAnnounceDeleted = (said, count) => wbAnnounce(`Deleted ${said}. ${(count = wbState.nodes.length + wbState.sketches.length + (wbState.objects?.length || 0) - count) ? `${nounCount(count, "item")} left` : "The board is empty"}.`);
+
   function deleteWbSelection() {
     if (wbMultiSelection.size > 0) {
       //: **One request, one render and one Undo step for the whole selection** (INBOX 537, then
@@ -1018,6 +1021,7 @@
         if (item) rows.push({ kind, item });
       }
       wbMultiSelection.clear();
+      if (rows.length) wbAnnounceDeleted(nounCount(rows.length, "item"), rows.length);
       wbDeleteItems(rows);
       wbApplySelectionHighlight();
       return true;
@@ -1027,6 +1031,7 @@
     const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
     clearWbSelection();
     if (!item) return false;
+    wbAnnounceDeleted(wbItemSpokenName(kind, item), 1);
     if (kind === "sketch") wbDeleteSketch(item);
     else if (kind === "node") wbDeleteNode(item);
     else wbDeleteObject(item);

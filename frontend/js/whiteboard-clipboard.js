@@ -97,7 +97,7 @@
     } catch {
       // No async clipboard here.
     }
-    toast(copied.things > 1 ? `Copied ${copied.things} items.` : "Copied.");
+    wbAnnounce(copied.things > 1 ? `Copied ${copied.things} items.` : "Copied.");
     return true;
   }
 
@@ -277,6 +277,20 @@
   //: item, focus entering it or the selection naming it calls `wbEnsureHandles`.
   const WB_HANDLE_BUILDERS = new WeakMap();
 
+  //: The name a resize handle carries for a screen reader (L-whiteboard-115); the keys' way to the same job is the Format panel's size fields.
+  const WB_HANDLE_SIDES = { nw: "top left", n: "top", ne: "top right", e: "right", se: "bottom right", s: "bottom", sw: "bottom left", w: "left" };
+  function wbHandleLabel(handle) {
+    return `Resize handle, ${WB_HANDLE_SIDES[handle] || handle}`;
+  }
+
+  //: Names a d3 selection of grips for a screen reader: a resize grip by its side, the other one as the rotate grip.
+  function wbNameHandle(selection) {
+    return selection.attr("role", "img").attr("aria-label", function () {
+      const side = this.getAttribute("data-handle");
+      return side ? wbHandleLabel(side) : "Rotate handle";
+    });
+  }
+
   function wbArmHandles(el, build) {
     WB_HANDLE_BUILDERS.set(el, build);
   }
@@ -365,12 +379,17 @@
       toast("The default board cannot be deleted. Use Clear to empty it.");
       return;
     }
+    //: The name comes from the board's own row, as `wbAddBoardToNote` reads it; the picker's option text carries its own decoration (L-whiteboard-113).
     const select = $("wb-board-select");
     const title =
-      select?.options?.[select.selectedIndex]?.textContent?.trim() || "this board";
+      mapBoardById(boardId)?.title || select?.selectedOptions?.[0]?.dataset?.title || "this board";
     if (!(await wbDeleteBoard(boardId, title))) return;
     window.currentBoardId = null;
     wbShowBoardsLanding();
+    //: Focus goes to the list's heading: the board it was on is gone, and the page's top is nowhere to continue from (L-whiteboard-114).
+    const heading = $("wb-boards-landing")?.querySelector("h2");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
   }
 
   //: A board is a note, so deleting one moves it to the recycle bin, and the
@@ -633,5 +652,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
+  Object.assign(window, { wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbHandleLabel, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
 })();

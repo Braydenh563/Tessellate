@@ -829,6 +829,8 @@ renderWhiteboard.parts.wbArmCardHandles = function wbArmCardHandles() {
       card.append("div")
         .attr("class", "wb-resize-handle")
         .attr("data-handle", handle)
+        .attr("role", "img")
+        .attr("aria-label", wbHandleLabel(handle))
         //: The same title the object handles carry, for the same reason: the
         //: double-click-to-fit gesture had nothing on screen saying it existed.
         .attr("title", "Drag to resize: Shift keeps the proportions, double-click fits the card to its note")
@@ -836,6 +838,8 @@ renderWhiteboard.parts.wbArmCardHandles = function wbArmCardHandles() {
     }
     card.append("div")
       .attr("class", "wb-rotate-handle")
+      .attr("role", "img")
+      .attr("aria-label", "Rotate handle")
       .attr("title", "Drag to rotate: Shift snaps to 15°, double-click stands it upright")
       .call(renderWhiteboard.parts.nodeRotateDrag());
   });
