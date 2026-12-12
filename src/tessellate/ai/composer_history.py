@@ -102,7 +102,7 @@ def _aware(at: datetime | None) -> datetime | None:
 
 
 def _note_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
-    from tessellate.core.database_models_more import AuditLog
+    from tessellate.core.database import AuditLog
 
     rows = session.scalars(
         select(AuditLog).where(AuditLog.entity_type == "entry", AuditLog.entity_id == thing["id"], AuditLog.action == "edited").order_by(AuditLog.id)
@@ -113,7 +113,7 @@ def _note_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]
 
 
 def _board_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
-    from tessellate.core.database_models_more import WhiteboardNode, WhiteboardObject, WhiteboardSketch
+    from tessellate.core.database import WhiteboardNode, WhiteboardObject, WhiteboardSketch
 
     stamps = [
         at
@@ -124,7 +124,7 @@ def _board_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str
 
 
 def _document_edits(session: Session, thing: dict) -> list[tuple[datetime, str, str]]:
-    from tessellate.core.database_models_more import DocumentRevision
+    from tessellate.core.database import DocumentRevision
 
     revisions = session.scalars(select(DocumentRevision).where(DocumentRevision.document_id == thing["id"]).order_by(DocumentRevision.id)).all()
     out = [(_aware(r.created_at), "", "") for r in revisions if r.created_at is not None]

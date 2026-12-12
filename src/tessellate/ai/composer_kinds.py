@@ -108,13 +108,20 @@ def _card(kind: str, ident: int, title: str) -> dict:
 _FIND_SHOWN = 5
 
 
-def _asked(text: str, today: date) -> tuple[str | None, str] | None:
-    """(the kind named, the words to search) of a find question, or None when it is not one."""
+def _panel(items: list[dict]) -> dict:
+    """The Open buttons (reply-kit.js `replyOpenPanel`), the open act's panel (`ai/open_acts.panel`) with no verb read."""
+    return {"type": "panel", "panel": "open_items", "items": items}
+
+
+def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, str] | None:
+    """(the kind named, the words to search) of a find question, or None when it is not one. `titled`: the
+    question names a kind and a title ("find the document Test Document"), which the open act answers with its
+    own "I found no document called" line (`api/chat_extra`, which reads it with `open_acts`)."""
     inside = _SEARCH_IN.match(text)
     asked = _FIND.match(text)
     if not (inside or asked) or len(text) > 160 or activity._window(text, today):
         return None
-    if _a_title(text):
+    if titled:
         return None
     if inside:
         said = _kind_said(inside.group("kind"))
@@ -142,15 +149,6 @@ def _searched(session: Session, query: str, said: str | None) -> list | None:
     return hits
 
 
-def _a_title(text: str) -> bool:
-    """"Find the document Test Document", "find the Kitchen plan board": a kind and a title, which the open act
-    answers (`open_acts`, with its own "I found no document called" line); "find the board about Harbor" is a search."""
-    from tessellate.ai import open_acts
-
-    opened = open_acts.read(text)
-    return bool(opened and opened["kind"] and not re.match(r"(?:about|with|that|which|containing|mentioning|on|for|where)\b", opened["name"], re.I))
-
-
 def _matching(session: Session, hits: list, said: str | None) -> list[tuple[str, object]]:
     """(kind, hit) for each hit of the kind asked; a diagram asked with only plain documents matching says them."""
     kinds = [(_hit_kind(session, hit), hit) for hit in hits if hit.kind not in ("chat", "reminder", "bookmark", "note")]
@@ -174,14 +172,12 @@ def _found_said(found: list[tuple[str, object]]) -> str:
     return lead
 
 
-def find(session: Session, typed: str, today: date) -> list[dict] | None:
+def find(session: Session, typed: str, today: date, titled: bool = False) -> list[dict] | None:
     """"Find the Signup flow diagram": the things of the kind named whose title or content holds the rest of the
     question, each with an Open button. With no kind named, only when no note matches (the notes' own readers
     answer those)."""
-    from tessellate.ai import open_acts
-
     text = " ".join(str(typed or "").replace("?", " ").split())
-    if (asked := _asked(text, today)) is None:
+    if (asked := _asked(text, today, titled)) is None:
         return None
     said, rest = asked
     if not _SEARCH_IN.match(text) and (several := _several(session, rest, today)) is not None:
@@ -200,14 +196,13 @@ def find(session: Session, typed: str, today: date) -> list[dict] | None:
             return None
         return [{"type": "answer", "delta": f"No {_WORD[said]} matches “{query}”. Find anything (Ctrl+P) searches every kind at once."}]
     items = [_card(k, h.ref_id, h.title) for k, h in found[:_FIND_SHOWN]]
-    return [{"type": "answer", "delta": _found_said(found)}, open_acts.panel(None, items)]
+    return [{"type": "answer", "delta": _found_said(found)}, _panel(items)]
 
 
 def _views(query: str) -> list[dict]:
     """Saved graph views by name (L-chat-422): the page mirrors the names, and the Open button applies the view
     from the browser's own copy."""
-    from tessellate.ai import open_acts
-    from tessellate.ai.tools.everything import graph_view_names
+    from tessellate.ai.tools._common import graph_view_names
 
     words = query.split()
     names = [(n, name) for n, name in enumerate(graph_view_names()) if all(w in name.lower() for w in words)]
@@ -215,14 +210,12 @@ def _views(query: str) -> list[dict]:
         return [{"type": "answer", "delta": f"No graph view is saved{f' as “{query}”' if query else ''}. Graph, Save this view, keeps one."}]
     noun = "graph view" if len(names) == 1 else "graph views"
     said = f"I found {activity._n(len(names))} {noun}: " + _say_list([f"**{name}**" for _, name in names[:_FIND_SHOWN]]) + "."
-    return [{"type": "answer", "delta": said}, open_acts.panel(None, [_card("graph_view", n, name) for n, name in names[:_FIND_SHOWN]])]
+    return [{"type": "answer", "delta": said}, _panel([_card("graph_view", n, name) for n, name in names[:_FIND_SHOWN]])]
 
 
 def _several(session: Session, rest: str, today: date) -> list[dict] | None:
     """"Find the diagram with confirm email and the board about Harbor": each part found on its own, the
     sentences said in turn and the Open buttons in one panel. Only when every part names a kind."""
-    from tessellate.ai import open_acts
-
     parts = re.split(r"\s+and (?:also )?(?=(?:the|my|a|an) )", rest, flags=re.I)
     if len(parts) < 2 or any(_kind_said(p) is None for p in parts):
         return None
@@ -235,7 +228,7 @@ def _several(session: Session, rest: str, today: date) -> list[dict] | None:
     if not said:
         return None
     out: list[dict] = [{"type": "answer", "delta": " ".join(said)}]
-    return out + [open_acts.panel(None, items)] if items else out
+    return out + [_panel(items)] if items else out
 
 
 # The inventory -------------------------------------------------------------
@@ -262,7 +255,7 @@ def _documents(session: Session, kind: str) -> list[dict]:
 
 
 def _images(session: Session, kind: str) -> list[dict]:
-    from tessellate.core.database_models_more import MediaUpload
+    from tessellate.core.database import MediaUpload
 
     return [{"id": m.id, "title": m.original_name or m.filename, "made": m.created_at, "card": "image"}
             for m in session.scalars(select(MediaUpload)).all() if not getattr(m, "board_only", False)]
@@ -277,7 +270,7 @@ def _files(session: Session, kind: str) -> list[dict]:
 
 
 def _recordings(session: Session, kind: str) -> list[dict]:
-    from tessellate.core.database_models_more import Recording
+    from tessellate.core.database import Recording
 
     return [{"id": r.id, "title": (r.title or "Untitled recording").strip(), "made": r.created_at}
             for r in session.scalars(select(Recording).where(Recording.deleted_at.is_(None))).all()]
@@ -432,16 +425,16 @@ def besides_notes(session: Session) -> str:
     return f"Besides notes, you have {_say_list(parts)}." if parts else ""
 
 
-def events(session: Session, typed: str, now: datetime) -> list[dict] | None:
+def events(session: Session, typed: str, now: datetime, titled: bool = False) -> list[dict] | None:
     """The early readers of the things that are not notes, and of edits, advice and the Guide, or None."""
     try:
-        return _events(session, typed, now)
+        return _events(session, typed, now, titled)
     except Exception:  # noqa: BLE001  # a reader's failure leaves the question to the older readers
         log.exception("chat: the kinds reader failed")
         return None
 
 
-def _events(session: Session, typed: str, now: datetime) -> list[dict] | None:
+def _events(session: Session, typed: str, now: datetime, titled: bool) -> list[dict] | None:
     from tessellate.ai import composer_advice, composer_guide, composer_history
 
     today = now.date()
@@ -449,7 +442,7 @@ def _events(session: Session, typed: str, now: datetime) -> list[dict] | None:
         return [{"type": "answer", "delta": said}]
     if (listed := inventory(session, typed, today)) is not None:
         return [{"type": "answer", "delta": listed}]
-    if (found := find(session, typed, today)) is not None:
+    if (found := find(session, typed, today, titled)) is not None:
         return found
     if (advised := composer_advice.answer(session, typed, now)) is not None:
         return [{"type": "answer", "delta": advised}]

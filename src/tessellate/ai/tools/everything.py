@@ -17,14 +17,13 @@ left out here once, as `_visible` does for notes.
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible, graph_view_names
 from tessellate.core import config as cfg
 from tessellate.core import deps, filetypes, mcp_scope
 from tessellate.core.database import Attachment, Entry, MediaUpload, Reminder
@@ -216,16 +215,6 @@ def _goals(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
     window = windows.clause(since, until, (Goal.created_at, Goal.done_at))
     query = select(Goal).where(*([] if window is None else [window]))
     return [_Item("goal", g.id, _clip(g.title, 80), g.created_at, g.done_at, goal_kind=g.kind, done=g.done_at is not None) for g in session.scalars(query)]
-
-
-def graph_view_names() -> list[str]:
-    """The names of the saved graph views, as the page last mirrored them."""
-    state = deps.get_config().get_preference("ui_state", {}) or {}
-    try:
-        names = json.loads(state.get("graph-view-names") or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [n for n in names if isinstance(n, str) and n.strip()] if isinstance(names, list) else []
 
 
 def _graph_views(since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001

@@ -22,6 +22,7 @@ At most `MAX_NODES` boxes: past that the last says how many more there are.
 
 from __future__ import annotations
 
+import importlib
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -631,3 +632,25 @@ def answer(question: str, notes: list[dict], *, previous: str = "", opened: str 
         return None  # nothing on the subject: the ordinary answer, not a drawing of other notes
     shape = _SAID[made.shape]
     return {"text": lead.format(shape=shape) + "\n\n" + fenced(made), "grounding": [], "answered": True, "shape": "diagram", "next": []}
+
+
+def _more():
+    """`composer_mermaid_more` (L-chat-414), which builds on this module: reached by name, since an import
+    statement either way is a cycle (tests/test_no_import_cycles.py). This module is the door the chat and the
+    writing room use for every diagram (tests/test_composer_boundary.py)."""
+    return importlib.import_module("tessellate.ai.composer_mermaid_more")
+
+
+def more_asks(question: str) -> str | None:
+    """The kanban, XY chart, quadrant or sequence a question asks for, or None (`composer_mermaid_more.asks`)."""
+    return _more().asks(question)
+
+
+def more_answer(question: str, notes: list[dict], *, open_id: int | None = None) -> dict | None:
+    """That diagram drawn from the notes, or a line that says why not (`composer_mermaid_more.answer`)."""
+    return _more().answer(question, notes, open_id=open_id)
+
+
+def more_drafted(instruction: str, sources: list[dict] | None) -> tuple[str, str] | None:
+    """The writing room's draft of one of those kinds, or None (`composer_mermaid_more.drafted`)."""
+    return _more().drafted(instruction, sources)

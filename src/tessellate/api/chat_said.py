@@ -934,12 +934,12 @@ def _search_footer(prepared: dict, result: dict) -> str:
 def _more_diagram_events(req: _StreamRequest) -> list | None:
     """A kanban, XY chart, quadrant or sequence asked for, drawn from the whole
     notebook, or a line that says why not (L-chat-414)."""
-    from tessellate.ai import composer_mermaid_more
+    from tessellate.ai import composer_mermaid
 
     question = req.question or ""
-    if not composer_mermaid_more.asks(question):
+    if not composer_mermaid.more_asks(question):
         return None
-    drawn = composer_mermaid_more.answer(question, chat_extra._notes(req.session), open_id=req.body.open_note_id)  # noqa: SLF001
+    drawn = composer_mermaid.more_answer(question, chat_extra._notes(req.session), open_id=req.body.open_note_id)  # noqa: SLF001
     return [{"type": "answer", "delta": drawn["text"]}] if drawn else None
 
 

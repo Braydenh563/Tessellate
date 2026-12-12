@@ -5,7 +5,7 @@ before its subject is read, and honoured on the answer.
 count; "list my notes about bread in one line" searched for "bread in one
 line"; "keep it short" took words from earlier turns; "when did I last write
 something about bread" said "about something about bread". The reader is
-`ai/composer_brevity.py`, applied in `api/chat_service.stream_lines`.
+`ai/answer_brevity.py`, applied in `api/chat_service.stream_lines`.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.ai import composer_brevity as brevity
+from tessellate.ai import answer_brevity as brevity
 from tessellate.entry import manager
 from tests._clock import pin_clock
 

@@ -20,7 +20,7 @@ from itertools import chain
 from sqlalchemy.orm import Session
 
 from tessellate.ai import verdicts, vocative, composer_intent, composer_talk, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import cite_marks, composer_brevity, composer_story, consent, recognise, timetravel, why
+from tessellate.ai import cite_marks, answer_brevity, composer_story, consent, recognise, timetravel, why
 from tessellate.ai import (
     acts,
     intent,
@@ -608,8 +608,8 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
         body, shapes = _brief(body, again=False)
     with chat_directives.scope(held):
         req = _stream_request(body, session)
-    req.bare = composer_brevity.bare(shapes)
-    lines = composer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req)
+    req.bare = answer_brevity.bare(shapes)
+    lines = answer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req)
     lines = private_turn.stepped(chat_directives.stepped(lines, held), body.private)
     return _stop_when_gone(req, chat_held.shaped(lines, held, said))
 
@@ -617,9 +617,9 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
 def _brief(body: ChatRequest, *, again: bool) -> tuple[ChatRequest, frozenset[str]]:
     """"Just the count", "in one line", "keep it short": taken off before the subject is read, then honoured
     (L-chat-420). `again` reads only a turn that is nothing but those words."""
-    if again != composer_brevity.alone(body.question) or (again and chat_directives.reshapes(body.question)):
+    if again != answer_brevity.alone(body.question) or (again and chat_directives.reshapes(body.question)):
         return body, frozenset()
-    asked, shapes = composer_brevity.read(body.question, [t.model_dump() for t in body.history])
+    asked, shapes = answer_brevity.read(body.question, [t.model_dump() for t in body.history])
     if asked != body.question:
         body = body.model_copy(update={"question": asked, "raw_question": None})
     return body, shapes

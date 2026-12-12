@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import contextvars
+import json
 import logging
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta, timezone
@@ -595,6 +596,16 @@ def _refresh_embedding(session: Session, entry: Entry) -> None:
 
 
 
+
+
+def graph_view_names() -> list[str]:
+    """The names of the saved graph views, as the page last mirrored them (the find tools and Chat's find, `composer_kinds`)."""
+    state = deps.get_config().get_preference("ui_state", {}) or {}
+    try:
+        names = json.loads(state.get("graph-view-names") or "[]")
+    except (TypeError, ValueError):
+        return []
+    return [n for n in names if isinstance(n, str) and n.strip()] if isinstance(names, list) else []
 
 
 def off_pane(name: str) -> str:

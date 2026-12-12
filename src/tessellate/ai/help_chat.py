@@ -368,9 +368,12 @@ def _act_of(question: str) -> tuple[str, bool] | None:
     if act_registry.reader is None:
         return None
     got = act_registry.reader(inner, now=clock.wall())
-    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "open_object", "find"):
-        return got.intent, True
     first = inner.split()[0].lower()
+    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "open_object", "find"):
+        #: Read whole only when the how-to opens with the act's own verb: "favourite a note" is the pin act, but
+        #: Favourites is the topic it asks about; "export everything" reads as a note's export, but Storage is.
+        act = act_registry.ACTS[got.intent]
+        return got.intent, first in (act.verb, act.intent, act.intent.split("_")[0])
     for act in act_registry.ACTS.values():
         if act.writes and (act.intent == first or act.verb == first) and act.intent not in ("meeting", "new_note", "append"):
             return act.intent, False

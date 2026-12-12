@@ -73,6 +73,12 @@ def answer(ctx: Ctx) -> Reply | None:
     return composer_ages.answer(ctx) or composer_amounts.answer(ctx) or composer_follow.answer(ctx) or composer_notes.answer(ctx) or composer_reminders.answer(ctx) or composer_plan.answer(ctx) or composer_quick.answer(ctx) or composer_calc.answer(ctx) or composer_study.answer(ctx)
 
 
+def when(ctx: Ctx, text: str) -> Reply | None:
+    """The reminders' answer or the plan's "when", for the turn a model answers too (`api/chat_extra`, audit 2 G3
+    parity): through this door, not the two modules."""
+    return composer_reminders.answer(ctx) or composer_plan._when_reply(ctx, text)  # noqa: SLF001
+
+
 def _plain(ctx: Ctx) -> str:
     text = ctx.question
     if ctx.follow_kind == "length" and text.lower().startswith("briefly,"):

@@ -164,7 +164,7 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
     #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388).
-    if (kinds := composer_kinds.events(session, typed, now)) is not None:
+    if (kinds := composer_kinds.events(session, typed, now, _titled(typed))) is not None:
         return kinds
     #: A follow-on that reads the turn before ("any other diagrams", "what are those tags", INBOX 1729 b).
     if (talked := composer_talk.reply(session, typed, history, now.date(), voice=voice)) is not None:
@@ -199,6 +199,15 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
 
         said = [*said, open_acts.panel(parsed, opened)]
     return said
+
+
+def _titled(text: str) -> bool:
+    """"Find the document Test Document", "find the Kitchen plan board": a kind and a title, which the open act
+    answers (`open_acts`, with its own "I found no document called" line); "find the board about Harbor" is a search."""
+    from tessellate.ai import open_acts
+
+    opened = open_acts.read(" ".join(str(text or "").replace("?", " ").split()))
+    return bool(opened and opened["kind"] and not re.match(r"(?:about|with|that|which|containing|mentioning|on|for|where)\b", opened["name"], re.I))
 
 
 def _to_open(session: Session, typed: str) -> tuple[dict | None, list[dict]]:
@@ -265,13 +274,13 @@ def reminder_events(session: Session, question: str, *, now: datetime) -> list[d
     "did I pay the phone bill", "when do the bins go out"), as an answer event,
     or None. With no model it is the answer (`composer_extra`); with one it is
     handed over as facts, so both paths read the same reminders (audit 2 G3 parity)."""
-    from tessellate.ai import composer_plan, composer_reminders
+    from tessellate.ai import composer_plan
     from tessellate.ai.composer_study import Ctx
 
     text = " ".join((question or "").split())
     try:
         ctx = Ctx(question=text, notes=[], now=now, reminders=_reminders(session))
-        reply = composer_reminders.answer(ctx) or composer_plan._when_reply(ctx, text)  # noqa: SLF001
+        reply = composer_extra.when(ctx, text)
         if reply is None:
             #: "what's on today": the agenda the composer lays out, the notes' dates and the reminders together.
             reply = composer_plan.answer(Ctx(question=text, notes=_notes(session), now=now, reminders=ctx.reminders, goals=_goals(session)))
