@@ -99,6 +99,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Security: an upload content type no longer lifts a JSON route to the 320 MB body cap; the cap follows the route's own body (L-general-452).
 - Privacy: a bookmark or recording made in a private space now shows as "a private bookmark" or "a private recording" in the activity log and audit (L-general-448).
 - Privacy: a library upload's file name made in a private space is sealed like its caption (L-general-451).
+- Reminders: "every monday at 9am" after an unfinished reminder keeps its own day, and the form's error line clears once the magic field adds a reminder (L-ui-modernisation-415, 447).
 - Calendar: a missing holidays package answers no holidays, labelled, instead of a 500 on every open (L-ui-modernisation-423).
 - Capture: choosing, pasting or dropping a file attaches it again; the hand-off had landed on the lazy stand-in at boot and every attach threw (L-general-460).
 - Export: the notes CSV guards every cell against spreadsheet formulas, as the activity log export already did (L-ui-modernisation-416).

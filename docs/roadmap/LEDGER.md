@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 25 | 0 | 0 | 0 | 25 |
+| ui-modernisation | 0 | 23 | 0 | 0 | 0 | 23 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 51 | 0 | 0 | 0 | 51 |
-| all | 0 | 83 | 0 | 0 | 0 | 83 |
+| all | 0 | 81 | 0 | 0 | 0 | 81 |
 
 ## graph
 
@@ -40,7 +40,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-412** `ui-modernisation` open, S: Collapsed notes sidebar: the flyout's pin button takes no hover or click, so the sidebar cannot be pinned open again; the flyout is also see-through over the Ask page behind it (owner screenshot). From owner 2026-12-12.
 - [ ] **L-ui-modernisation-413** `ui-modernisation` open, S: New meeting's When field opens the native Windows date-time picker, not the app's own (owner: not custom one): enhanceDateField in sheets-selects.js takes date and time inputs but not datetime-local, used by meetings.js:156, entry-card.js:142 and reminder-edit.js:31. From owner 2026-12-12.
 - [ ] **L-ui-modernisation-414** `ui-modernisation` open, M: Notes Cards view (#notes-view-cards) is one full-width column, the same shape as Rows with more text; at a wide window it becomes a masonry of note cards (column count from the list's width against a min card width, 1 column on a phone), placed row-major so reading order stays newest-first left to right, placement stable across renders and loads (no reshuffle, cf L-general-445), a reply thread kept together inside its parent card; Rows unchanged. From owner 2026-12-12.
-- [ ] **L-ui-modernisation-415** `ui-modernisation` open, S: A held date from an unfinished reminder joins the next recurring reminder. From deep-audit-shell 2026-12-12 #1. Evidence: quickadd.js:415-435 qaResume joins held date; recurrence span not counted as date; saved 2027-01-31 vs 2026-12-15
 - [ ] **L-ui-modernisation-417** `ui-modernisation` open, S: Setup accepts 'password'; weakness warning only after commit in a short toast. From deep-audit-shell 2026-12-12 #3. Evidence: routes_auth.py:615-670 _new_password_problem; :881-900 warning after write, 8 s toast
 - [ ] **L-ui-modernisation-418** `ui-modernisation` open, M: JSON, CSV and Markdown exports hold notes only and do not say documents, boards, reminders, bookmarks, chats are left out. From deep-audit-shell 2026-12-12 #4. Evidence: GET /export/json keys categories, entries, links only; #export-json/csv/md
 - [ ] **L-ui-modernisation-419** `ui-modernisation` open, S: Notes filter suggestion list rebuilt per keystroke with forced layout. From deep-audit-shell 2026-12-12 #5. Evidence: 4x CPU 'note 1' 15 long tasks 1121 ms; search-suggest.js:315 fillSearchSuggest 250 ms; debounce settings-wiring.js:1335-1350
@@ -57,7 +56,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-442** `ui-modernisation` open, M: Mind map task and note controls under touch floor at fit zoom. From deep-audit-ux 2026-12-12. Evidence: #7 .wb-map-task 11 px at 64% zoom Not fixed (fix-ux1): no zoom variable exists; the ::after reach (library-lazy.css:11811, inset -4px) needs the map zoom fed to CSS from whiteboard-map JS.
 - [ ] **L-ui-modernisation-444** `ui-modernisation` open, S: Graph legend scrolls with no cue. From deep-audit-ux 2026-12-12. Evidence: #10 #graph-legend max-height 66.56 px, 3 of 9 visible at 390 Not fixed (fix-ux1): cue needs the legend ground colour (graph-lazy.css:536); try a scroll-driven mask.
 - [ ] **L-ui-modernisation-446** `ui-modernisation` open, S: Chat empty-state 4th chip under the dock with no-model banner on phones. From deep-audit-ux 2026-12-12. Evidence: #12 chip y 534..578, dock top 540 at 390x844 Not fixed (fix-ux1): not reproduced or reached.
-- [ ] **L-ui-modernisation-447** `ui-modernisation` open, S: Reminder form error stays after a successful add via the magic field. From deep-audit-ux 2026-12-12. Evidence: #13 #reminder-form-error and aria-invalid remain Not fixed (fix-ux1): lives in frontend/js/quickadd.js:509-520, owned by another agent.
 - [ ] **L-ui-modernisation-449** `ui-modernisation` open, S: Documents and Skills empty states skip .empty-state; full-width plus in copy. From deep-audit-ux 2026-12-12. Evidence: #15 #doc-empty 'press ＋ New' Partly fixed (fix-ux1): the full-width plus is gone from #doc-empty copy; the .empty-state shape is not, because surfaceFailed (documents-surface.js:669) writes into that node.
 - [ ] **L-ui-modernisation-452** `ui-modernisation` open, S: Settings Learned clips 9 px at 360. From deep-audit-ux 2026-12-12. Evidence: #18 .learned-switch-stack scrollWidth 299 clientWidth 290 Not fixed (fix-ux1): not reached; the 14px overflow-clip rule is 07-whiteboard-misc.css:1286.
 - [ ] **L-ui-modernisation-453** `ui-modernisation` open, S: Disabled-row explanation text 1.91:1 contrast. From deep-audit-ux 2026-12-12. Evidence: #19 Learned Model bench row Not fixed (fix-ux1): not reached.
