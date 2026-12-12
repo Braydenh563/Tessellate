@@ -1388,14 +1388,17 @@
     }
     tourRun.index += 1;
     tourRun.direction = 1;
-    tourStep();
+    tourStepSoon();
   }
+
+  //: No geometry in an input handler (L-world-class-945): a press moves the index, the walk runs once, next frame.
+  const tourStepSoon = () => void (tourStepSoon.frame ||= requestAnimationFrame(() => tourStep((tourStepSoon.frame = 0))));
 
   function tourBack() {
     if (!tourRun || tourRun.index === 0) return;
     tourRun.index -= 1;
     tourRun.direction = -1;
-    tourStep();
+    tourStepSoon();
   }
 
   // --- wiring -----------------------------------------------------------------
@@ -1461,10 +1464,7 @@
     true
   );
 
-  //: A window resized, or a surface scrolled under a step, moves the control the
-  //: card is pointing at, and a card left where it was is then pointing at
-  //: nothing. Captured on scroll so it hears scrolling inside a panel too, which
-  //: does not bubble.
+  //: A resize, or a scroll under a step (captured: a panel's scroll does not bubble), moves the control the card points at.
   function tourReflowRead() {
     if (!tourRun || !tourRun.el || !tourRun.step) return null;
     //: A resize can carry the window across the phone breakpoint, where a step
@@ -1491,9 +1491,9 @@
     }
     tourPosition();
   }
-  const tourReflow = () => tourReflowWrite(tourReflowRead()); // the resize job (prefs.js) runs the two halves apart
   onViewportResize({ read: tourReflowRead, write: tourReflowWrite });
-  window.addEventListener("scroll", tourReflow, true);
+  const tourReflow = { read: tourReflowRead, write: tourReflowWrite }; // a scroll asks for it next frame (L-world-class-945)
+  window.addEventListener("scroll", () => tourRun && resizeNextFrame(tourReflow), { capture: true, passive: true });
 
   //: Settings, help and guide: one filled button for the whole tour, then one
   //: row per section, built from TOUR_SECTIONS so a section added to that

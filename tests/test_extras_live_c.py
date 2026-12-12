@@ -90,3 +90,14 @@ def test_first_run_answers_are_not_announced_as_settings(scenario) -> None:
     got = scenario("flagsQuiet", UPDATE_ASK="1", SEMANTIC_ASK="1")
     said = got["toasts"] + got["history"]
     assert not any("choice made" in line.lower() for line in said), f"a first-run flag was announced: {got}"
+
+
+def test_tour_keys_read_no_geometry_in_the_handler(scenario) -> None:
+    """L-world-class-945: Next ran the whole step (navigation, measuring) inside keydown; the walk is a frame later."""
+    got = scenario("tourKeys")
+    assert "error" not in got, got
+    for press in got["presses"]:
+        assert press["reads"] == 0, f"geometry read inside the {press['key']} handler: {got}"
+    steps = [p["now"] - p["was"] for p in got["presses"]]
+    assert steps == [1, 1, -1, 1, 0], f"the keys did not move the tour a step each: {got}"
+    assert got["end"]["index"] == 2 and got["end"]["busy"] != "true", got

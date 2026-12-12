@@ -58,6 +58,41 @@ const SCENARIOS = {
       history: (prefs.json('settingsHistory', []) || []).map((c) => c.label),
     }));
   },
+  //: L-world-class-945: geometry read inside the tour's key and scroll handlers (a forced layout per press).
+  async tourKeys(page) {
+    await page.evaluate(() => openTour('basics'));
+    const settle = () => page.waitForFunction(
+      () => openTour.inspect().run && document.getElementById('tour-card').getAttribute('aria-busy') !== 'true',
+      null, { timeout: 10000 });
+    await settle();
+    await page.waitForTimeout(300);
+    const presses = [];
+    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'scroll']) {
+      presses.push(await page.evaluate((key) => {
+        const proto = Element.prototype;
+        const real = proto.getBoundingClientRect;
+        const top = Object.getOwnPropertyDescriptor(proto, 'scrollTop');
+        let reads = 0;
+        proto.getBoundingClientRect = function () { reads += 1; return real.call(this); };
+        Object.defineProperty(proto, 'scrollTop', { configurable: true, get() { reads += 1; return top.get.call(this); }, set(v) { top.set.call(this, v); } });
+        const was = openTour.inspect().run.index;
+        const t0 = performance.now();
+        try {
+          if (key === 'scroll') window.dispatchEvent(new Event('scroll'));
+          else document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        } finally {
+          proto.getBoundingClientRect = real;
+          Object.defineProperty(proto, 'scrollTop', top);
+        }
+        return { key, reads, ms: Math.round(performance.now() - t0), was, now: openTour.inspect().run.index };
+      }, key));
+      await settle();
+      await page.waitForTimeout(250);
+    }
+    const end = await page.evaluate(() => ({ index: openTour.inspect().run.index, busy: document.getElementById('tour-card').getAttribute('aria-busy') }));
+    await page.evaluate(() => document.getElementById('tour-close').click());
+    return { presses, end };
+  },
 };
 
 (async () => {
