@@ -216,7 +216,7 @@ function renderLibrary(options) {
   } else {
     //: A newer render skips this one; its `ready` then rejects "Transition was skipped" with nobody listening
     //: (an unhandled error on going to the bin; L-general-475). The redraw itself still ran.
-    const fading = fade.startViewTransition(() => updateDOM());
+    const fading = fade.startViewTransition(() => updateDOM()) || {}; // a stub returns nothing
     for (const done of [fading.ready, fading.finished, fading.updateCallbackDone]) done?.catch?.(() => {});
   }
 }
