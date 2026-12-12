@@ -235,7 +235,9 @@
     const finish = async (save) => {
       if (settled) return;
       settled = true;
-      listening.abort();
+      //: **A task later, not now** (L-mindmap-33): the Enter that finishes is still bubbling, and with the
+      //: guard gone and the editor removed the board read it as Enter on the selected card and added a branch.
+      setTimeout(() => listening.abort(), 0);
       const text = box.value.trim();
       const keep = save && text ? text : original;
       if (save && text && text !== original && node.note && node.entry_id == null) node.note.content = text; // sent with its card
