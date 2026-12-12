@@ -52,3 +52,12 @@ def test_a_documents_run_output_is_kept_and_its_panel_returns():
     assert "Stopped when you left." in debug
     assert "DOC_PANEL.reopen()" in _read("documents-surface.js")
     assert "DOC_PANEL.kept.delete(" in _read("documents-code-run.js")
+
+
+def test_the_dock_title_keeps_a_readable_floor():
+    """L-documents-210: Chromium at 390 wide measured the title 99px; the rule that keeps it from being crushed must stay at 80px or more."""
+    css = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    block = css[css.index(".doc-title-input {") :]
+    block = block[: block.index("}")]
+    floor = re.search(r"min-width:\s*([\d.]+)rem", block)
+    assert floor and float(floor.group(1)) * 16 >= 80

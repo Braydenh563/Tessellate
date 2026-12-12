@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 64 | 0 | 0 | 0 | 64 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 26 | 0 | 0 | 0 | 26 |
+| documents | 0 | 25 | 0 | 0 | 0 | 25 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 108 | 0 | 0 | 0 | 108 |
+| all | 0 | 107 | 0 | 0 | 0 | 107 |
 
 ## graph
 
@@ -113,7 +113,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-204** `documents` open, M: Docs audit 20 (low, perf): 4x CPU throttle, 112k-character document: open has 12 long tasks, longest 333 ms, about 1.5 s of blocked time in total; typing p50 42 ms, p95 205 ms, max 267 ms (dispatch to second frame); the idle pass after typing (autosave, prose check) runs 13 long tasks up to 184 ms; Read view 260 ms; slash open 136 ms. Unthrottled: mermaid document 286 ms, export 256 ms. The app's own lag log (`GET /logs/lag`) recorded 304 ms and 396 ms frames in documents. Fix: Whole-document passes (prose check, counts, outline) run in a worker or in idle slices bounded to the viewport. From deep audit Docs 2026-12-12 row 20. Evidence: `s20.js`, `s21.js`.
 - [ ] **L-documents-205** `documents` open, M: Docs audit 21 (low, perf): Opening "Replace in every document" downloads every document's full text: 117,733 bytes for 10 documents; up to 1,000 documents of 500,000 characters each are allowed. Fix: Search on the server and return matches, not corpora. From deep audit Docs 2026-12-12 row 21. Evidence: `src/tessellate/api/routes_documents.py:592-646`; `s8.js`.
 - [ ] **L-documents-213** `documents` open, M: Code audit 8 (med, perf): A 465,280-character, 8,500-line JavaScript file at 4x CPU: wheel scrolling runs a 127 to 201 ms long task per step, opening has a 702 ms task then five of about 100 ms, each keystroke a 52 to 96 ms task and one of 339 to 400 ms, slowest input event 184 ms. At 1x: open 276 ms, scroll 66 to 170 ms. Fix: Profile the scroll path first (sticky scroll, minimap, bracket colours, debug gutter all measure on scroll: `frontend/js/documents-code-tools.js:106`); per-viewport work only, lint and outline off the keystroke. From deep audit Code 2026-12-12 row 8. Evidence: `p13.js`, PerformanceObserver longtask and event entries; 1,207 highlighted spans in view
-- [ ] **L-documents-215** `documents` open, L: Code audit 10 (med, missing): Against VS Code and Replit: no diagnostics for CSS (`colr: red`, `color: ;` give 0 marks) or SQL (`selec * frm t` gives 0 marks); TypeScript runs with types removed and `const bad: number = "str"` is never flagged; one file per run (no imports between documents); no terminal. Fix: A lint source per language behind one interface (CSS property table already ships for completion; sql.js can prepare a statement to find the error line); state the limits in the Guide topic. From deep audit Code 2026-12-12 row 10. Evidence: Lint sweep over 11 languages: css 0 marks, sql 0 marks, the other 9 mark the error; `ty.ts` ran with the notice only
 - [ ] **L-documents-227** `documents` open, M: Code audit 22 (low, perf): CodeMirror warned "Measure loop restarted more than 5 times" in 2 of about 25 runs (the 465k file while typing and scrolling at 4x; the IDE run that used split, minimap, compare and Vim). Trigger not isolated: a 1,200-line file with scroll, split, minimap, run and compare did not reproduce it. Fix: A measure never dispatches or requests another measure in the same frame; name the plugin in the lag log. From deep audit Code 2026-12-12 row 22. Evidence: Console warning in `p13.js` and `p21.js`; 0 in `p22.js`; candidates `docStickyScroll` and `docMeasureNextFrame` (`frontend/js/documents-code-tools.js:98-134`)
 - [ ] **L-documents-232** `documents` open, M: Code audit 27 (low, complexity): Long functions in scope with no ratchet entry (`tests/complexity_seed.json` holds none for these files): `docRunPanel` about 278 lines, `docDebugView` about 80, the run message handler 96 lines, `docCodeScan` and its helpers 427 lines. Fix: Split the panel builder by tab; a table of message handlers by `data.t`. From deep audit Code 2026-12-12 row 27. Evidence: `frontend/js/documents-code-debug.js:433-710`, `:172-252`; `frontend/js/documents-code.js:411-507`, `:694-1121`
 

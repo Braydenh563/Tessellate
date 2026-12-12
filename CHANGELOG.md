@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- The Guide's lint topic says what the code editor does not check yet: CSS, SQL and TypeScript types (L-documents-215, the guide part).
 - A code file's last run output comes back with its panel when you return to it, saying the run stopped when you left (L-documents-224).
 - Searching a language's name, such as python, finds that language's code files (L-documents-226).
 - The code editor's shortcut sheet lists the keys a code file really has (comment, move and copy line, delete line, next match, completions) and no prose commands; Debug and Tests are menu rows on every screen; Extract notes, Read aloud and the prose writing switches leave a code file's menu (L-documents-216, 222).
