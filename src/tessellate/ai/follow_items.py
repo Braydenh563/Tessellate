@@ -20,7 +20,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from tessellate.ai import follow_dates, task_acts
+from tessellate.ai import ask_chips, follow_dates, task_acts
 
 #: The reading of a turn: what to say instead of the question, and/or what to ask.
 Reading = tuple[str | None, str | None]
@@ -218,3 +218,10 @@ def read(question: str, history: list[dict] | None, now: datetime | None = None)
     if now is None:
         return None, None
     return follow_dates.read(question, history, now, shown(str(history[-1].get("answer") or "")))
+
+
+def suggested(answer: str) -> list[str]:
+    """The questions an answer's own words suggest, read off its text like the rest of this
+    module; the composer's closing takes them through here (the composer boundary counts
+    each module it imports, `tests/test_composer_boundary.py`)."""
+    return ask_chips.lift(answer)
