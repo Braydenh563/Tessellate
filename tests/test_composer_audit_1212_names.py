@@ -4,7 +4,7 @@ notes were named six ways, often as the grammatical subject of "has":
 Inari at sunrise, Arashiyama… note has Kyoto: ...", "From your Jonas note:
 climbs at ...", "[Ice Breakers:]" (colon kept), "[Standup notes Raj is
 blocked on the API keys.]" (title glued to body), and "which notes have no
-title" listed Todo and Standup notes, which have one.
+title" listed To-do and Standup notes, which have one.
 
 The name stays the owner's one name (HANDOVER, 2026-11-10: a title, else the
 first line cut at about six words in quotes); what changes is that a clipped
@@ -58,7 +58,7 @@ def test_a_first_line_title_is_a_title(client, session, monkeypatch):
     seed(session)
     said = _chat(client, "which notes have no title")["text"]
     assert "Standup notes" not in said and "Todo" not in said, said
-    #: 36 notes; the headed ones, "Standup notes", "Todo" and the "Ice Breakers:" list have titles.
+    #: 36 notes; the headed ones, "Standup notes", "To-do" and the "Ice Breakers:" list have titles.
     assert said.startswith("24 notes out of 36 have no title."), said
 
 
