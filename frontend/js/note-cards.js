@@ -419,7 +419,10 @@ function fitNoteMetas(metas) {
     //: title, from the end; the low-score warning goes last.
     //: Ask's match reason folds last too (INBOX 728): an icon-only "70%
     //: similar" beside a worded one read as two different facts.
-    const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip");
+    //: The "Tag with Atlas" offer is an action named by its words (INBOX
+    //: 292): a gallery card folded it to a lone sparkle beside a worded
+    //: "Untagged" (L-ui-modernisation-414), so the status folds first.
+    const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
     const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag]) > .ph-text")]
       .reverse().sort((x, y) => isLast(x) - isLast(y));
     for (const text of words) {
