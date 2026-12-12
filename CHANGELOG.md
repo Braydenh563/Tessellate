@@ -99,6 +99,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
 
 ### All changes
+- Fixed: the search boxes wait for one shared pause (`debounced`, prefs.js, 300 ms) instead of asking per key. Typing 25 characters at 200 ms a key sent 25 requests in each of Documents (`GET /documents?q=`), Reminders (`GET /read`), Timeline (`GET /read`) and Graph (`GET /read/filter`) and sends 1 now; the Library search shares the pause. The dashboard widget filter sent none (Playwright request counts, tests/test_search_boxes_debounce_l_general_512.py; L-general-512).
 - Fixed: opening a document fetches it once. The breadcrumb asked for `GET /documents/N` again for `parents` the first response already carried; a cold open of Documents went from 2 to 1 and a later open from 2 to 1 (Playwright request counts, tests/test_doc_open_one_fetch_l_general_511.py; L-general-511).
 - Chat: the hobbies answer keeps its theme groups on hub-next (test_composer_relevance_1310, 15 passed; L-chat-555 closed as measured).
 - Chat: the lead note is the one filed or titled under the subject; "who do I mention most", "what have I finished", coffee, "why not mongodb" and world questions answer right (L-chat-470).
