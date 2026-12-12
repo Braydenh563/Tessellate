@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 26 | 0 | 0 | 0 | 26 |
+| ui-modernisation | 0 | 25 | 0 | 0 | 0 | 25 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 70 | 0 | 0 | 0 | 70 |
-| all | 0 | 103 | 0 | 0 | 0 | 103 |
+| general | 0 | 69 | 0 | 0 | 0 | 69 |
+| all | 0 | 101 | 0 | 0 | 0 | 101 |
 
 ## graph
 
@@ -58,7 +58,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-444** `ui-modernisation` open, S: Graph legend scrolls with no cue. From deep-audit-ux 2026-12-12. Evidence: #10 #graph-legend max-height 66.56 px, 3 of 9 visible at 390 Not fixed (fix-ux1): cue needs the legend ground colour (graph-lazy.css:536); try a scroll-driven mask.
 - [ ] **L-ui-modernisation-446** `ui-modernisation` open, S: Chat empty-state 4th chip under the dock with no-model banner on phones. From deep-audit-ux 2026-12-12. Evidence: #12 chip y 534..578, dock top 540 at 390x844 Not fixed (fix-ux1): not reproduced or reached.
 - [ ] **L-ui-modernisation-447** `ui-modernisation` open, S: Reminder form error stays after a successful add via the magic field. From deep-audit-ux 2026-12-12. Evidence: #13 #reminder-form-error and aria-invalid remain Not fixed (fix-ux1): lives in frontend/js/quickadd.js:509-520, owned by another agent.
-- [ ] **L-ui-modernisation-448** `ui-modernisation` open, S: Timeline has no page max-width at 2560. From deep-audit-ux 2026-12-12. Evidence: #14 card 2544 px; others cap 1208 to 1800 Not fixed (fix-ux1): 00-tokens-shell.css:2905-2912 sets --content-max none on #tab-timeline on purpose (canvas decision); needs an owner call before capping.
 - [ ] **L-ui-modernisation-449** `ui-modernisation` open, S: Documents and Skills empty states skip .empty-state; full-width plus in copy. From deep-audit-ux 2026-12-12. Evidence: #15 #doc-empty 'press ＋ New' Partly fixed (fix-ux1): the full-width plus is gone from #doc-empty copy; the .empty-state shape is not, because surfaceFailed (documents-surface.js:669) writes into that node.
 - [ ] **L-ui-modernisation-452** `ui-modernisation` open, S: Settings Learned clips 9 px at 360. From deep-audit-ux 2026-12-12. Evidence: #18 .learned-switch-stack scrollWidth 299 clientWidth 290 Not fixed (fix-ux1): not reached; the 14px overflow-clip rule is 07-whiteboard-misc.css:1286.
 - [ ] **L-ui-modernisation-453** `ui-modernisation` open, S: Disabled-row explanation text 1.91:1 contrast. From deep-audit-ux 2026-12-12. Evidence: #19 Learned Model bench row Not fixed (fix-ux1): not reached.
@@ -84,7 +83,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-445** `general` open, M: Dashboard widgets keep changing column and row between visits and renders (owner screenshot: Stopwatch and Convert in column 1, an alarm form in column 2 with a gap below, Calculator in column 3); a widget's place must hold steady across renders, resizes and widget loads, and only the user's own arrangement moves it. From owner 2026-12-12.
 - [ ] **L-general-448** `general` open, M: Private-space item text readable in the activity log while locked, plaintext in audit_log.detail (contradicts SECURITY.md T9). From deep-audit-backend 2026-12-12. Evidence: GET /events, /audit, /audit/export.csv, /library?q= show bookmark title and reminder text with space locked; manager_private.py:396 scrub skips audit rows
 - [ ] **L-general-451** `general` open, M: Board title tokens in FTS segments and upload original names stored in clear when created inside a private space. From deep-audit-backend 2026-12-12. Evidence: entries_fts_data/search_index_data held board title; media_uploads.original_name clear; manager_private.py:396
-- [ ] **L-general-452** `general` open, S: Signed-in caller lifts the 16 MB JSON cap to 320 MB by sending an upload content type; cap by route table. From deep-audit-backend 2026-12-12. Evidence: core/security.py _signed_in_limit; POST /entries 60 MB as octet-stream read whole body, 422
 - [ ] **L-general-462** `general` open, M: Pure filter operators (space:, kind:, has:, is:) stop silently at 200 hits. From deep-audit-notes 2026-12-12 #3. Evidence: search/engine.py:97 CANDIDATE_DEPTH=200; space:default 198 of 207
 - [ ] **L-general-465** `general` open, M: Long notes stall the notes list and editor (long tasks up to 761 ms). From deep-audit-notes 2026-12-12 #6. Evidence: 4x CPU 211 notes: list open 575 ms task, scroll 65 long tasks max 635 ms; editor 36k note opens 3471 ms
 - [ ] **L-general-468** `general` open, M: No-model answers state a list cap as the count; broken English in category answer. From deep-audit-notes 2026-12-12 #9. Evidence: no-model chat: 'You wrote 40 notes today' for ~199; '40 unticked' for >120; '24 notes' Uncategorised >203

@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9637, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4018, tests 28438, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9637, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13845, test files 4018, tests 28439, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9637)
 
@@ -17139,7 +17139,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13843)
+## Backend modules (13845)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -31188,6 +31188,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `supersede` | src/tessellate/core/jobstore.py:344 |
 | `version` | src/tessellate/core/jobstore.py:165 |
 
+### src/tessellate/core/json_body_routes.py (2)
+
+| Name | File:line |
+|---|---|
+| `_route_table` | src/tessellate/core/json_body_routes.py:26 |
+| `parses_json` | src/tessellate/core/json_body_routes.py:17 |
+
 ### src/tessellate/core/lagwatch.py (5)
 
 | Name | File:line |
@@ -32683,33 +32690,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `BodyCapMiddleware` | src/tessellate/core/security.py:209 |
-| `CspForPage` | src/tessellate/core/security.py:528 |
-| `HostCheckMiddleware` | src/tessellate/core/security.py:100 |
-| `OriginCheckMiddleware` | src/tessellate/core/security.py:349 |
-| `SecurityHeadersMiddleware` | src/tessellate/core/security.py:576 |
-| `UnsafeUrl` | src/tessellate/core/security.py:899 |
-| `_BodyTooLarge` | src/tessellate/core/security.py:200 |
-| `_backend_addresses` | src/tessellate/core/security.py:695 |
-| `_body_limit` | src/tessellate/core/security.py:279 |
-| `_is_same_site` | src/tessellate/core/security.py:57 |
-| `_nat64_embedded` | src/tessellate/core/security.py:910 |
-| `_notebook_has_password` | src/tessellate/core/security.py:317 |
-| `_origin_of` | src/tessellate/core/security.py:42 |
-| `_refuses` | src/tessellate/core/security.py:778 |
-| `_resolve` | src/tessellate/core/security.py:687 |
-| `_sandbox_runtime_read` | src/tessellate/core/security.py:336 |
-| `_session_is_live` | src/tessellate/core/security.py:312 |
-| `_signed_in_limit` | src/tessellate/core/security.py:291 |
-| `_too_large` | src/tessellate/core/security.py:271 |
-| `assert_public_url` | src/tessellate/core/security.py:977 |
-| `build_csp` | src/tessellate/core/security.py:421 |
-| `check_backend_url` | src/tessellate/core/security.py:807 |
-| `embedded_ipv4` | src/tessellate/core/security.py:767 |
-| `is_internal_address` | src/tessellate/core/security.py:917 |
-| `public_addresses` | src/tessellate/core/security.py:944 |
-| `register_auth` | src/tessellate/core/security.py:307 |
-| `without_userinfo` | src/tessellate/core/security.py:87 |
+| `BodyCapMiddleware` | src/tessellate/core/security.py:210 |
+| `CspForPage` | src/tessellate/core/security.py:529 |
+| `HostCheckMiddleware` | src/tessellate/core/security.py:101 |
+| `OriginCheckMiddleware` | src/tessellate/core/security.py:350 |
+| `SecurityHeadersMiddleware` | src/tessellate/core/security.py:577 |
+| `UnsafeUrl` | src/tessellate/core/security.py:900 |
+| `_BodyTooLarge` | src/tessellate/core/security.py:201 |
+| `_backend_addresses` | src/tessellate/core/security.py:696 |
+| `_body_limit` | src/tessellate/core/security.py:280 |
+| `_is_same_site` | src/tessellate/core/security.py:58 |
+| `_nat64_embedded` | src/tessellate/core/security.py:911 |
+| `_notebook_has_password` | src/tessellate/core/security.py:318 |
+| `_origin_of` | src/tessellate/core/security.py:43 |
+| `_refuses` | src/tessellate/core/security.py:779 |
+| `_resolve` | src/tessellate/core/security.py:688 |
+| `_sandbox_runtime_read` | src/tessellate/core/security.py:337 |
+| `_session_is_live` | src/tessellate/core/security.py:313 |
+| `_signed_in_limit` | src/tessellate/core/security.py:292 |
+| `_too_large` | src/tessellate/core/security.py:272 |
+| `assert_public_url` | src/tessellate/core/security.py:978 |
+| `build_csp` | src/tessellate/core/security.py:422 |
+| `check_backend_url` | src/tessellate/core/security.py:808 |
+| `embedded_ipv4` | src/tessellate/core/security.py:768 |
+| `is_internal_address` | src/tessellate/core/security.py:918 |
+| `public_addresses` | src/tessellate/core/security.py:945 |
+| `register_auth` | src/tessellate/core/security.py:308 |
+| `without_userinfo` | src/tessellate/core/security.py:88 |
 
 ### src/tessellate/core/security_csp_hash.py (1)
 
@@ -35476,7 +35483,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28438)
+## Tests (28439)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38676,7 +38683,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_searxng_report_current_l115.py | 6 |
 | tests/test_season_hemisphere_1027.py | 14 |
 | tests/test_secret_settings_q22.py | 7 |
-| tests/test_security_boundaries.py | 61 |
+| tests/test_security_boundaries.py | 62 |
 | tests/test_security_hardening.py | 13 |
 | tests/test_security_log_and_origin.py | 2 |
 | tests/test_seed_examples.py | 6 |
@@ -39926,12 +39933,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:147 |
+| Needs hardware | docs/roadmap/LEDGER.md:145 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:143 |
+| Owner calls | docs/roadmap/LEDGER.md:141 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40113,7 +40120,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:152 |
+| Plan session briefs | docs/roadmap/LEDGER.md:150 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40175,25 +40182,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:168 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:252 |
+| chat | docs/roadmap/LEDGER.md:166 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:250 |
 | documents | docs/roadmap/LEDGER.md:33 |
-| documents | docs/roadmap/LEDGER.md:192 |
-| general | docs/roadmap/LEDGER.md:71 |
+| documents | docs/roadmap/LEDGER.md:190 |
+| general | docs/roadmap/LEDGER.md:70 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:156 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:264 |
+| graph | docs/roadmap/LEDGER.md:154 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:262 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:36 |
-| mindmap | docs/roadmap/LEDGER.md:204 |
-| timeline | docs/roadmap/LEDGER.md:66 |
-| timeline | docs/roadmap/LEDGER.md:228 |
+| mindmap | docs/roadmap/LEDGER.md:202 |
+| timeline | docs/roadmap/LEDGER.md:65 |
+| timeline | docs/roadmap/LEDGER.md:226 |
 | ui-modernisation | docs/roadmap/LEDGER.md:38 |
-| ui-modernisation | docs/roadmap/LEDGER.md:216 |
+| ui-modernisation | docs/roadmap/LEDGER.md:214 |
 | whiteboard | docs/roadmap/LEDGER.md:31 |
-| whiteboard | docs/roadmap/LEDGER.md:180 |
-| world-class | docs/roadmap/LEDGER.md:69 |
-| world-class | docs/roadmap/LEDGER.md:240 |
+| whiteboard | docs/roadmap/LEDGER.md:178 |
+| world-class | docs/roadmap/LEDGER.md:68 |
+| world-class | docs/roadmap/LEDGER.md:238 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
