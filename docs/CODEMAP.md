@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13838, test files 4008, tests 28393, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13838, test files 4008, tests 28394, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -1295,66 +1295,66 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDashDensity` | frontend/js/dashboard.js:1341 |
+| `applyDashDensity` | frontend/js/dashboard.js:1349 |
 | `cachedGreetingPhrase` | frontend/js/dashboard.js:336 |
-| `closeFeatures` | frontend/js/dashboard.js:1662 |
-| `dashContinueNote` | frontend/js/dashboard.js:1490 |
-| `dashCustomiseItems` | frontend/js/dashboard.js:1557 |
-| `dashDensity` | frontend/js/dashboard.js:1209 |
-| `dashDensityChosen` | frontend/js/dashboard.js:1215 |
+| `closeFeatures` | frontend/js/dashboard.js:1670 |
+| `dashContinueNote` | frontend/js/dashboard.js:1498 |
+| `dashCustomiseItems` | frontend/js/dashboard.js:1565 |
+| `dashDensity` | frontend/js/dashboard.js:1217 |
+| `dashDensityChosen` | frontend/js/dashboard.js:1223 |
 | `dashDragOverCard` | frontend/js/dashboard.js:23 |
 | `dashEntries` | frontend/js/dashboard.js:498 |
 | `dashGlanceFacts` | frontend/js/dashboard.js:639 |
-| `dashGridShape` | frontend/js/dashboard.js:1890 |
+| `dashGridShape` | frontend/js/dashboard.js:1898 |
 | `dashLayout` | frontend/js/dashboard.js:192 |
 | `dashLineDraw` | frontend/js/dashboard.js:512 |
-| `dashMarkMenu` | frontend/js/dashboard.js:1309 |
+| `dashMarkMenu` | frontend/js/dashboard.js:1317 |
 | `dashMeetingWhen` | frontend/js/dashboard.js:739 |
-| `dashMoreItems` | frontend/js/dashboard.js:1516 |
+| `dashMoreItems` | frontend/js/dashboard.js:1524 |
 | `dashboardGreetingText` | frontend/js/dashboard.js:316 |
-| `dashboardMarkSeed` | frontend/js/dashboard.js:1245 |
+| `dashboardMarkSeed` | frontend/js/dashboard.js:1253 |
 | `fallbackGreetingPhrase` | frontend/js/dashboard.js:284 |
-| `featureRow` | frontend/js/dashboard.js:1674 |
-| `featuresPaint` | frontend/js/dashboard.js:1692 |
+| `featureRow` | frontend/js/dashboard.js:1682 |
+| `featuresPaint` | frontend/js/dashboard.js:1700 |
 | `fetchDashGraph` | frontend/js/dashboard.js:475 |
 | `fetchDashStats` | frontend/js/dashboard.js:450 |
 | `greetingBlock` | frontend/js/dashboard.js:275 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:323 |
-| `mountWidgetBody` | frontend/js/dashboard.js:1798 |
-| `noteSkillRun` | frontend/js/dashboard.js:1073 |
-| `openAskFromDashboard` | frontend/js/dashboard.js:977 |
-| `openFeatures` | frontend/js/dashboard.js:1647 |
+| `mountWidgetBody` | frontend/js/dashboard.js:1806 |
+| `noteSkillRun` | frontend/js/dashboard.js:1081 |
+| `openAskFromDashboard` | frontend/js/dashboard.js:985 |
+| `openFeatures` | frontend/js/dashboard.js:1655 |
 | `paintDashClock` | frontend/js/dashboard.js:416 |
-| `paintDashEmblem` | frontend/js/dashboard.js:1271 |
-| `paintDashFace` | frontend/js/dashboard.js:1258 |
-| `quickLinkButton` | frontend/js/dashboard.js:1409 |
-| `quickTintColours` | frontend/js/dashboard.js:1403 |
-| `quickTintKey` | frontend/js/dashboard.js:1392 |
-| `quickTints` | frontend/js/dashboard.js:1459 |
-| `recentSkillLinks` | frontend/js/dashboard.js:1144 |
+| `paintDashEmblem` | frontend/js/dashboard.js:1279 |
+| `paintDashFace` | frontend/js/dashboard.js:1266 |
+| `quickLinkButton` | frontend/js/dashboard.js:1417 |
+| `quickTintColours` | frontend/js/dashboard.js:1411 |
+| `quickTintKey` | frontend/js/dashboard.js:1400 |
+| `quickTints` | frontend/js/dashboard.js:1467 |
+| `recentSkillLinks` | frontend/js/dashboard.js:1152 |
 | `refreshAiGreeting` | frontend/js/dashboard.js:359 |
-| `refreshDashWidgets` | frontend/js/dashboard.js:1861 |
+| `refreshDashWidgets` | frontend/js/dashboard.js:1869 |
 | `renderDashGlance` | frontend/js/dashboard.js:756 |
-| `renderDashMore` | frontend/js/dashboard.js:1617 |
+| `renderDashMore` | frontend/js/dashboard.js:1625 |
 | `renderDashSubmessage` | frontend/js/dashboard.js:514 |
 | `renderDashboardGreeting` | frontend/js/dashboard.js:592 |
-| `renderFeatures` | frontend/js/dashboard.js:1726 |
-| `renderFirstStepsLazy` | frontend/js/dashboard.js:1780 |
+| `renderFeatures` | frontend/js/dashboard.js:1734 |
+| `renderFirstStepsLazy` | frontend/js/dashboard.js:1788 |
 | `renderNameNudge` | frontend/js/dashboard.js:821 |
 | `saveDashLayout` | frontend/js/dashboard.js:228 |
-| `saveQuickAccess` | frontend/js/dashboard.js:1447 |
-| `saveQuickTints` | frontend/js/dashboard.js:1464 |
+| `saveQuickAccess` | frontend/js/dashboard.js:1455 |
+| `saveQuickTints` | frontend/js/dashboard.js:1472 |
 | `sizeDashWidgetSpan` | frontend/js/dashboard.js:877 |
 | `sizeDashWidgets` | frontend/js/dashboard.js:881 |
-| `skillRunTimes` | frontend/js/dashboard.js:1064 |
+| `skillRunTimes` | frontend/js/dashboard.js:1072 |
 | `startDashClock` | frontend/js/dashboard.js:389 |
 | `stopDashClock` | frontend/js/dashboard.js:384 |
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:249 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:257 |
-| `watchDashWidgets` | frontend/js/dashboard.js:939 |
-| `wireDashDensity` | frontend/js/dashboard.js:1377 |
+| `watchDashWidgets` | frontend/js/dashboard.js:947 |
+| `wireDashDensity` | frontend/js/dashboard.js:1385 |
 | `withDisplayName` | frontend/js/dashboard.js:299 |
-| `withoutLeadingEmoji` | frontend/js/dashboard.js:1130 |
+| `withoutLeadingEmoji` | frontend/js/dashboard.js:1138 |
 
 ### frontend/js/dashboard-widgets.js (13)
 
@@ -35469,7 +35469,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28393)
+## Tests (28394)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36598,7 +36598,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dash_more_preview_l84.py | 1 |
 | tests/test_dash_one_category_pie_l_ui_267.py | 2 |
 | tests/test_dash_pie_179.py | 4 |
-| tests/test_dash_stay_put.py | 4 |
+| tests/test_dash_stay_put.py | 5 |
 | tests/test_dash_widget_markdown_178.py | 2 |
 | tests/test_dash_widget_markdown_l_ui_67.py | 2 |
 | tests/test_dash_widget_stall.py | 3 |
@@ -39909,12 +39909,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:59 |
+| Needs hardware | docs/roadmap/LEDGER.md:58 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:55 |
+| Owner calls | docs/roadmap/LEDGER.md:54 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40096,7 +40096,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:64 |
+| Plan session briefs | docs/roadmap/LEDGER.md:63 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40158,25 +40158,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:80 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:164 |
+| chat | docs/roadmap/LEDGER.md:79 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:163 |
 | documents | docs/roadmap/LEDGER.md:30 |
-| documents | docs/roadmap/LEDGER.md:104 |
+| documents | docs/roadmap/LEDGER.md:103 |
 | general | docs/roadmap/LEDGER.md:44 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:68 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:176 |
+| graph | docs/roadmap/LEDGER.md:67 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:175 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:33 |
-| mindmap | docs/roadmap/LEDGER.md:116 |
+| mindmap | docs/roadmap/LEDGER.md:115 |
 | timeline | docs/roadmap/LEDGER.md:39 |
-| timeline | docs/roadmap/LEDGER.md:140 |
+| timeline | docs/roadmap/LEDGER.md:139 |
 | ui-modernisation | docs/roadmap/LEDGER.md:35 |
-| ui-modernisation | docs/roadmap/LEDGER.md:128 |
+| ui-modernisation | docs/roadmap/LEDGER.md:127 |
 | whiteboard | docs/roadmap/LEDGER.md:28 |
-| whiteboard | docs/roadmap/LEDGER.md:92 |
+| whiteboard | docs/roadmap/LEDGER.md:91 |
 | world-class | docs/roadmap/LEDGER.md:42 |
-| world-class | docs/roadmap/LEDGER.md:152 |
+| world-class | docs/roadmap/LEDGER.md:151 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

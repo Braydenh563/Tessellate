@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Dashboard widgets keep their column and order whatever loads first or how tall it is: columns now come from the saved order alone, not from measured heights or which cards had drawn (L-general-445).
 - Fixed every Dashboard widget drawing its content twice after a return to the tab: two refreshes in flight each kept their drawn body, now a newer refresh drops the pending one and a body whose old one is gone drops itself (L-general-441).
 - Held 24 hour time on a real model (Qwen2.5-1.5B): the notes check threw away a right answer whose time was on the other clock from the question ("15:30" for "3:30 pm") or which named today's date from the prompt's clock, and showed the notes answer with no time in it; both are now backed, and "3:30 pm." keeps its full stop when reshaped. The held-directive eval went from clock24 0 to 2 of 3 to 3 of 3 (pirate 3 of 3, British spelling 3 of 3). L-chat-409.
 - Vendored VADER (MIT, 3.3.2, demo and network code removed) as a fallback behind the 300-word tables where they find no word: a person's mood, a persona's tone and a remark against a request. Measured on 69, 72 and 79 labelled sentences (threshold 0.4 fixed first): 49 to 66, 49 to 67 and 45 to 66 correct.
