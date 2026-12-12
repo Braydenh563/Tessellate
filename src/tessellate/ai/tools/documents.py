@@ -11,6 +11,7 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
+from tessellate.ai import loose_match
 from tessellate.core import cjk
 from tessellate.entry import manager
 
@@ -26,14 +27,22 @@ from ._common import (
     mark_outside,
 )
 
-def _text_filter(term: str):  # noqa: ANN202
-    """The phrase, or every word anywhere in any order ("signup flow" finds "flow for sign up"): per-word, as search_files reads a query."""
+def _text_filter(session: Session, term: str):  # noqa: ANN202
+    """The phrase, or every word anywhere in any order ("signup flow" finds "flow for sign up"): per-word, as search_files reads a query.
+    Words that match no document are read by meaning: "new users registering" is the Signup flow (L-chat-464)."""
     from tessellate.core.database import LIKE_ESCAPE, Document, like_escape
 
     like = f"%{like_escape(term)}%"
     phrase = Document.title.ilike(like, escape=LIKE_ESCAPE) | Document.content.ilike(like, escape=LIKE_ESCAPE)
     each = [Document.title.ilike(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) | Document.content.ilike(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in term.split() if len(w) > 1]
-    return phrase | and_(*each) if len(each) > 1 else phrase
+    typed = phrase | and_(*each) if len(each) > 1 else phrase
+    if session.scalar(select(func.count(Document.id)).where(typed)):
+        return typed
+    texts = session.execute(select(Document.id, Document.title, Document.content)).all()
+    for test in loose_match.tests(term):
+        if ids := [row.id for row in texts if test(f"{row.title} {row.content or ''}")]:
+            return Document.id.in_(ids)
+    return typed
 
 
 def _window_filter(session: Session, args: dict):  # noqa: ANN202
@@ -51,7 +60,7 @@ def _window_filter(session: Session, args: dict):  # noqa: ANN202
 
 def _document_filters(session: Session, args: dict, term: str) -> list:
     """One list of filters, applied to both the page and the count, so the total can never describe a different set than the rows."""
-    filters = [_text_filter(term)] if term else []
+    filters = [_text_filter(session, term)] if term else []
     if args.get("since") or args.get("until") or str(args.get("kind") or "").strip():
         filters.append(_window_filter(session, args))
     return filters

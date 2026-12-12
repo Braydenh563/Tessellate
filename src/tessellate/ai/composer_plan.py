@@ -1034,8 +1034,8 @@ def answer(ctx: Ctx) -> Reply | None:
 
 
 def _answer_text(ctx: Ctx, text: str) -> Reply | None:
-    #: "schedule a reminder" starts one; it is not a plan to lay out (INBOX 1668 a).
-    if reminder_parser.canonical_ask(text) != text:
+    #: "schedule a reminder" or "a study session for Saturday at 2pm" starts one; it is not a plan to lay out (INBOX 1668 a, L-chat-464).
+    if reminder_parser.canonical_ask(text) != text or reminder_parser.session_ask(text):
         return None
     today = ctx.now.date()
     if _BARE_ON.match(text):

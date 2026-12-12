@@ -213,9 +213,7 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
             scores = matching(require_all=True, words=corrected)
             if scores:
                 phrase_terms = corrected
-    scores = scores or related_match.scores(terms, matching, related)
-    if not scores:
-        scores = matching(require_all=False, words=_any_words(terms))
+    scores = scores or _missed_every_word(terms, matching, related)
     if not scores:
         return []
 
@@ -236,10 +234,12 @@ def keyword_search(session: Session, query: str, limit: int = 10, related: bool 
     return entries[:limit]
 
 
-def _any_words(terms: list[str]) -> list[str]:
-    """The words an "any of them" search ORs: a year or number is no subject beside words (L-chat-254), so
-    "tax return 2019" is not a note that only holds 2019; numbers alone are kept."""
-    return [t for t in terms if not t.isdigit()] or terms
+def _missed_every_word(terms: list[str], matching, related: bool) -> dict:  # noqa: ANN001
+    """Once no note holds every word: every word or a related one, then any word (a year or number is no subject
+    beside words, L-chat-254: "tax return 2019" is not a note holding only 2019), then any related one (L-chat-464)."""
+    if found := related_match.scores(terms, matching, related):
+        return found
+    return matching(require_all=False, words=[t for t in terms if not t.isdigit()] or terms) or related_match.scores(terms, matching, related, loose=True)
 
 
 def _substring_entries(session: Session, terms: list[str], base: tuple, limit: int) -> list[Entry]:

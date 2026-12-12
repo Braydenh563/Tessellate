@@ -120,6 +120,9 @@ FILES = [
     ("tax", "2026-10-20T10:00", "garden", "tax-return-2025.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
 ]
 
+#: (key, made, title, seconds): a voice memo the Recorder kept (L-chat-402)
+RECORDINGS = [("podcast", "2026-10-28T10:00", "Podcast idea voice memo", 95)]
+
 #: (text, due)
 REMINDERS = [("Renew passport", "2026-11-18T09:00"), ("Call the dentist", "2026-11-25T09:00")]
 
@@ -132,7 +135,7 @@ def build(client, session, moment: dict) -> dict:
     """Fill an empty notebook through the app's own managers and routes, with
     the clock (`moment["now"]`) set to each thing's day, so every created and
     edited stamp, revision and audit row is the one the app would have written."""
-    from tessellate.core.database import Attachment, MediaUpload, Reminder
+    from tessellate.core.database import Attachment, MediaUpload, Recording, Reminder
     from tessellate.entry import manager
 
     ids: dict[str, int] = {}
@@ -170,6 +173,13 @@ def build(client, session, moment: dict) -> dict:
         session.add(attached)
         session.flush()
         ids[key] = attached.id
+    for key, made, title, seconds in RECORDINGS:
+        moment["now"] = _at(made)
+        kept = Recording(title=title, mime="audio/webm", filename=f"{key}.webm", size_bytes=4096, duration_ms=seconds * 1000,
+                         state="done", created_at=_at(made), updated_at=_at(made))
+        session.add(kept)
+        session.flush()
+        ids[key] = kept.id
     for text, due in REMINDERS:
         session.add(Reminder(text=text, due_at=_at(due)))
     session.commit()
@@ -400,6 +410,10 @@ QUESTIONS: list[Q] = [
       shape=r"(?i)file", agent=(("search_files", {}),)),
     Q("in16", "inventory", "what diagrams do I have and when did I make them", ("Signup flow", "8 Nov", "Deploy pipeline", "1 Oct"),
       shape=r"(?i)diagram", agent=(("list_documents", {"query": "flowchart"}),)),
+    Q("in17", "inventory", "how many recordings do I have", (("1 recording", "one recording"),), shape=r"(?i)recording",
+      agent=(("list_everything", {"kind": "recording"}),)),
+    Q("in18", "inventory", "what voice memos have I recorded", ("Podcast idea voice memo",), shape=r"(?i)record|memo",
+      agent=(("list_everything", {"kind": "recording"}),)),
     Q("se12", "search objects", "find the diagram with confirm email and the board about Harbor", ("Signup flow", "Harbor roadmap"),
       shape=r"(?i)diagram|board", agent=(("list_everything", {"query": "confirm email | Harbor"}),)),
     Q("se13", "search objects", "find the image with BUNNINGS on it", ("receipt",), shape=r"(?i)image|picture|receipt", agent=(("search_files", {"query": "BUNNINGS"}),)),

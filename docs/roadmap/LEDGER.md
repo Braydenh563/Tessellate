@@ -22,10 +22,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## graph
 
 ## chat
-- [ ] **L-chat-402** `chat` open, S: Add a recording to the anything eval fixture and its agent rows. From L-chat-381. Evidence: tests/_anything_eval.py fixture holds no recording; list_everything reads Recording rows
-- [ ] **L-chat-405** `chat` open, S: Fold space names through the speller once a tool takes one. From L-chat-381. Evidence: names.py folds tag, category, board and note names; no tool takes a space name
 - [ ] **L-chat-409** `chat` open, S: Held directives: a real-model check of the prompt line (pirate, 24 hour time, British spelling) is unverified; tests use the fake transport. From INBOX-2026-12-07-held-context. Evidence: tests/test_chat_directives.py uses fake_ollama. Eval cases added (tests/test_held_directive_evals.py, skipped without a model); the GGUF is fetched into /tmp/memorymap-llama but `scratchpad/llama-dev.sh serve` stops at "No llama-server found, so there is nothing to run a model with" (the script never downloads a binary), so no number yet
-- [ ] **L-chat-464** `chat` open, M: Anything eval: the leftover Chat and agent rows (re03, mn02, mn03, mn07, mn11 to mn13) that no tool answers yet. From tests/test_anything_eval_1207.py:23. Evidence: tests/test_anything_eval_1207.py CHAT_FAILS re03 mn02 mn03 mn07 mn11 mn12 mn13 and AGENT_FAILS mn02 mn03 mn07 mn11 mn12 mn13 still fail (strict xfail, measured 2026-12-12 after L-chat-423; mn04 to mn06 now pass)
 
 ## whiteboard
 

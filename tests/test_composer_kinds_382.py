@@ -170,7 +170,8 @@ def test_besides_notes(notebook):
     from tessellate.ai import composer_kinds
 
     assert composer_kinds.besides_notes(notebook) == (
-        "Besides notes, you have two boards, two mind maps, four documents, two files and two images."
+        # The eval notebook keeps a voice memo since L-chat-402, so it is counted too.
+        "Besides notes, you have two boards, two mind maps, four documents, two files, two images and one recording."
     )
 
 

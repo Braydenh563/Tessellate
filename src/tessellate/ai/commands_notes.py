@@ -242,7 +242,14 @@ def _asks_an_order(text: str) -> bool:
     return list_pool.asks_an_order(text)
 
 
+#: "the note about the shrine at dawn": a note named by what it holds, with no verb, is a find (L-chat-464).
+_NOTE_ABOUT = lazy_compile(r"(?:the|my|that) (?:note|entry) (?:about|on|regarding) (?P<topic>.+?)[?.!\s]*", re.I)
+
+
 def _find(text: str) -> dict | None:
+    bare = _NOTE_ABOUT.fullmatch(text.strip())
+    if bare and _note_topic(bare["topic"]) and (about := _drop_article(bare["topic"].strip())):
+        return {"intent": "find", "about": about}
     whats =_WHATS_IN.fullmatch(text.strip())
     if whats:
         filed = (whats["a"] or whats["b"]).strip()
