@@ -1,15 +1,15 @@
 """The sources and rows for the kinds that were once filed under another: diagrams and code files
 (documents), pictures (files), snippets and goals (L-general-177 to 179). Split out of `index.py`
 (the file size bar, LEDGER L624); `index` calls `register_kinds` while it registers the rest, and
-imports this module only inside functions, so the two never meet at import."""
+imports it at the top; both read `index_core`, so there is no cycle."""
 
 from __future__ import annotations
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, object_session
 
-from tessellate.search import index as _ix
-from tessellate.search.index import (
+from tessellate.search import index_core as _ix
+from tessellate.search.index_core import (
     SLOT_STRIDE,
     Row,
     Source,
