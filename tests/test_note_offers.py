@@ -137,3 +137,27 @@ def test_an_equals_with_no_answer_gets_it_on_the_same_line_not_after_the_blank_l
         sums = [o for o in offers.offers(session, text, now=NOW) if o["kind"] == "sum"]
         assert len(sums) == 1, (text, sums)
         assert text[: sums[0]["start"]] + sums[0]["value"]["replace"] + text[sums[0]["end"] :] == after, text
+
+
+def test_a_long_note_sends_a_window_under_the_route_cap_never_the_whole_note():
+    """L-general-466: the editor posted the whole note per pause and /read/offers refused over 100,000."""
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if not shutil.which("node"):
+        pytest.skip("needs node")
+    js = (ROOT / "frontend/js/quickadd.js").read_text(encoding="utf-8")
+    start = js.index("const NOTE_OFFER_WINDOW")
+    body = js[start : js.index("\n  }\n", start) + 4]
+    script = body + """
+const text = "a".repeat(100) + "NEEDLE" + "b".repeat(424000);
+const at = (n) => noteOfferWindow({ selectionStart: n }, text);
+console.log(JSON.stringify({ short: noteOfferWindow({ selectionStart: 3 }, "hi"), head: at(100).length, caret: at(100).includes("NEEDLE"), tail: at(text.length).length, mid: at(200000).length }));
+"""
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+    assert out == {"short": "hi", "head": 20000, "caret": True, "tail": 20000, "mid": 20000}
+    assert out["mid"] < 100_000  # OffersBody.content max_length
+    assert "content: noteOfferWindow(state.field, text)" in js
