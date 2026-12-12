@@ -123,6 +123,16 @@ def test_a_country_bound_holiday_reads_the_locales_country(phrase, locale, day):
     assert found is not None and found[0] == found[1] == day, found
 
 
+@pytest.mark.parametrize(
+    ("phrase", "day"), [("labour day", date(2027, 10, 4)), ("king's birthday", date(2027, 6, 14))]
+)
+def test_an_australian_state_holiday_reads_the_day_most_states_keep(phrase, day):
+    """L-timeline-19: Australia keeps Labour Day and King's Birthday by state, and an en-AU locale names no state, so
+    the day most states keep is read (Labour Day in NSW, ACT and SA; King's Birthday everywhere but QLD and WA)."""
+    found = recognise.span(phrase, TODAY, "future", "en-AU")
+    assert found is not None and found[0] == found[1] == day, found
+
+
 @pytest.mark.parametrize(("phrase", "locale"), [("labour day", "en"), ("king's birthday", "en-US"), ("labour day", "en-GB")])
 def test_a_country_bound_holiday_with_no_calendar_reads_as_nothing(phrase, locale):
     assert recognise.span(phrase, TODAY, "future", locale) is None

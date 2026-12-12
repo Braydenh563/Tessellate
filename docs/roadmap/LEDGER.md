@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
-| timeline | 0 | 1 | 1 | 0 | 0 | 2 |
+| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 3 | 0 | 0 | 0 | 3 |
-| all | 0 | 8 | 1 | 0 | 0 | 9 |
+| general | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 5 | 0 | 0 | 0 | 5 |
 
 ## graph
 
@@ -36,7 +36,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## ui-modernisation
 
 ## timeline
-- [ ] **L-timeline-19** `timeline` open, S: Australian state-level Labour Day and King's Birthday for holiday words. From worker L-timeline-17, 2026-12-12. Evidence: holidays package has Labour Day and King's Birthday per state for AU, not nationally; recognise_holidays._country_day reads the country only
 
 ## world-class
 

@@ -107,7 +107,21 @@ def _country_day(text: str, year: int, country: str | None) -> date | None:
         days = calendar.get_named(name, lookup="exact")
         if days:
             return min(days)
-    return None
+    return _most_states_day(country, names, year)
+
+
+def _most_states_day(country: str, names: tuple[str, ...], year: int) -> date | None:
+    """The day most of a country's states keep a holiday the nation does not (Australia's Labour Day, L-timeline-19): a
+    locale names no state, so the commonest day is read, the earlier on a tie; None when no state keeps it."""
+    import holidays  # noqa: PLC0415
+
+    kept: dict[date, int] = {}
+    for state in getattr(holidays.country_holidays(country), "subdivisions", ()):
+        calendar = holidays.country_holidays(country, subdiv=state, years=year)
+        days = [day for name in names for day in calendar.get_named(name, lookup="exact")]
+        if days:
+            kept[min(days)] = kept.get(min(days), 0) + 1
+    return min(kept, key=lambda day: (-kept[day], day)) if kept else None
 
 
 def _calendar_day(text: str, year: int) -> date | None:
