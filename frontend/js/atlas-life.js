@@ -603,7 +603,11 @@
     const pace = box.closest("#nm-buddy")?.classList.contains("nmb-act-blanket") ? 1 / 3 : 1;
     if ((pace !== 1 || box.atlasPace) && now - (box.atlasPaceAt || 0) > 1000) {
       box.atlasPaceAt = now;
-      for (const anim of box.getAnimations({ subtree: true })) if (anim.effect?.target?.closest?.(".atl-orbits")) anim.updatePlaybackRate(pace);
+      //: The planets only: the rings' own box turns back by the figure's lean (L-world-class-957), on the lean's clock.
+      for (const anim of box.getAnimations({ subtree: true })) {
+        const el = anim.effect?.target;
+        if (el?.closest?.(".atl-orbits") && !el.classList.contains("atl-orbits")) anim.updatePlaybackRate(pace);
+      }
       for (const anim of box.atlasLoops || []) anim.updatePlaybackRate(pace);
       box.atlasPace = pace !== 1;
     }
