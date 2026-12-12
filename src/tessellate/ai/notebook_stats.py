@@ -309,6 +309,8 @@ def _answer(message: str, session: Session) -> StatAnswer | None:
     totalled = _total_or_window_count(text, session)
     if totalled is not None:
         return totalled
+    if (spanned := _subjects_in_span(text, session)) is not None:
+        return spanned
     for ask, reader in _LATER_RULES:
         if ask(text):
             return reader(session)
@@ -420,15 +422,28 @@ def _word_subjects(rows: list) -> StatAnswer:
     return StatAnswer("subjects", f"The words the most notes use are {listed}.", [{"label": w, "count": n} for w, n in top])
 
 
-def _top_subjects(session: Session) -> StatAnswer:
+def _top_subjects(session: Session, window: tuple[datetime, datetime, str] | None = None) -> StatAnswer:
     """What the notebook is most about, by what it is filed under first (its
     tags, then its categories) and, with neither, by the words the most notes
     use (engine probe P7: "what did I write most about" listed the newest
-    notes). Every figure is a count of notes."""
-    rows = session.execute(_visible(select(Entry.tags, Entry.content))).all()
+    notes). Every figure is a count of notes; a span asked ("this month") is
+    the notes written in it, said first (L-chat-485)."""
+    query = select(Entry.tags, Entry.content)
+    if window is not None:
+        query = query.where(Entry.created_at >= window[0], Entry.created_at <= window[1])
+    rows = session.execute(_visible(query)).all()
     if not rows:
-        return StatAnswer("subjects", "There are no notes to read yet.")
-    return _tag_subjects(rows) or _word_subjects(rows)
+        return StatAnswer("subjects", f"You wrote no notes {window[2]}." if window else "There are no notes to read yet.")
+    got = _tag_subjects(rows) or _word_subjects(rows)
+    if window is None:
+        return got
+    return StatAnswer("subjects", f"{window[2][:1].upper()}{window[2][1:]}, {got.text[:1].lower()}{got.text[1:]}", got.facts)
+
+
+def _subjects_in_span(text: str, session: Session) -> StatAnswer | None:
+    """"What did I write about most this month" keeps its month (L-chat-485)."""
+    span = _window(text) if _asks(text, *_MOST_ABOUT) else None
+    return _top_subjects(session, span) if span else None
 
 
 def _top_tags(session: Session) -> StatAnswer:
@@ -1450,12 +1465,15 @@ def _names_a_thing(text: str) -> bool:
 #: Added with the spelling pass, because "improve" was the other half of the
 #: same request: each is a question about the collection, not about any note
 #: in it, which retrieval answers badly.
+_MOST_ABOUT = (r"\b(?:write|wrote|written|writing)\b", r"\bmost\b", r"\babout\b")
 _LATER_RULES = (
     (lambda t: _asks(t, _COUNT, r"\bdocuments?\b"), _document_count),
     (lambda t: _asks(t, r"\bmost linked|linked (?:to )?the most|best connected|most connect"), _most_linked),
     (lambda t: _asks(t, r"orphan|unlinked|not linked|no links"), _orphans),
     (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day"), _busiest),
-    (lambda t: _asks(t, r"\b(?:write|wrote|written|writing)\b", r"\bmost\b", r"\babout\b"), _top_subjects),
+    (lambda t: _asks(t, *_MOST_ABOUT), _top_subjects),
+    #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
+    (lambda t: _asks(t, r"\b(?:main|common|recurring|biggest|key) (?:themes|topics|subjects)\b"), _top_subjects),
     (lambda t: _asks(t, r"\bwords?\b|word count|wordcount", r"\bhow many|\btotal|\bwritten|\bcount") and not _names_a_thing(t), _word_count),
     (lambda t: _asks(t, r"longest|biggest|largest", r"\bnotes?\b"), _longest_notes),
     (lambda t: _asks(t, r"shortest|smallest", r"\bnotes?\b"), _shortest_notes),
