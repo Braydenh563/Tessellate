@@ -129,3 +129,14 @@ def test_the_edited_suffix_goes_before_any_fact_loses_its_words():
     first_fold = body.index("for (let i = line.folds.length - 1")
     assert body.index("line.edited") < first_fold, "the suffix is counted before any tag folds"
     assert "edited.hidden = false" in body and "line.edited.hidden = true" in body
+
+
+def test_the_category_folds_to_its_dot_before_the_atlas_offer_loses_its_words():
+    """L-ui-modernisation-454: on a 273px card (tagoffer scenario, Connections rail off) the offer was a 24px
+    icon beside a 104px "Uncategorised"; the category now folds after the other facts and before the last ones
+    (offer 24 to 105px, category 104 to 24px), and keeps its own aria-label."""
+    cards = _read("note-cards.js")
+    body = cards[cards.index("function fitNoteMetas(") :]
+    body = body[: body.index("\n}\n")]
+    assert "words.splice(lastAt < 0 ? words.length : lastAt, 0," in body and ":scope > .chip.category > .ph-text" in body
+    assert '!el.matches(".category[aria-label]")' in body, "the category keeps its richer name"

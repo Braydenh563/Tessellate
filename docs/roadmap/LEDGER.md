@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 14 | 2 | 0 | 0 | 16 |
+| chat | 0 | 13 | 2 | 0 | 0 | 15 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 1 | 0 | 1 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 9 | 0 | 0 | 0 | 9 |
-| all | 0 | 27 | 2 | 1 | 2 | 29 |
+| all | 0 | 26 | 2 | 0 | 2 | 28 |
 
 ## graph
 - [ ] **L-graph-67** `graph` open, L: Opening the map blocks the main thread for seconds at 4x CPU (long tasks up to 2.6 s at 500 notes). From deep audit 2026-12-12 graph (med, perf, run). Evidence: renderGraph graph-render.js:165, graph-worker.js. 4x CPU throttle, 1440x900: 40 notes first paint 3.0 s, settled 11.7 s, 35 long tasks (max 3,094 ms); 500 notes first paint 3.5 s, settled 10.8 s, 51 long tasks (max 2,617 ms, 15 over 200 ms, sum 14.2 s); 2,000 notes with cached positions first paint 4.6 s, 45 long tasks (max 1,445 ms), then 16 more long tasks (max 206 ms, frame p50 100 ms) in the next 3 s while it settles; the first open with no cache took 27.8 s to first paint and 63.5 s to settle with 114 long tasks (max 9,444 ms) under load 30, a ceiling. Unthrottled renderer CPU to rest: 2.5 s main at 500, 2.9 s main plus 2.2 s worker at 2,000. Fix class: first frame from cached positions before anything else, the rest in slices under 50 ms. Effort M Re-measured 2026-12-12 on an idle machine (load 1, lane D): 4x CPU, 1440x900, 2,000 notes, first open: 27 to 40 long tasks, max 434 to 490 ms, 4 to 5 over 200 ms, sum 4.0 to 5.1 s, so the audit's 2.6 s and 9.4 s maxima were the load of 30. What is left is per frame, not a single block: a settling frame is 150 to 1,090 ms, of it gcDraw 300 to 440 ms (gcSeatLabels about half: gcPlaceLabels, gcLabelItems, gcLabelFar, gcLabelCallouts) and the canvas commit about 90 ms; the data step after the read is 740 ms (renderGraphCanvas 205, garbage collection 157). Slicing label seating across frames or into the worker is a renderer change of size L, not done in lane D.
@@ -37,7 +37,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-542** `chat` open, M: AI audit 20 (low, ui): On a phone, one short answer does not fit beside its question. Fix: Collapse the steps and foot of a composer answer to one line on narrow screens. From deep audit AI 2026-12-12 row 20. Evidence: 390x844: transcript pane 426 px (toolbar 82, dock 116); a one-line answer bubble is 374 px (header 118, steps 150, foot 77); the question scrolls out (top 59 against pane top 170).
 - [ ] **L-chat-559** `chat` open, S: Activity history: a model call made outside a request names the person's action that caused it, not the stock 'The app started it' line. From L-chat-522 remainder. Evidence: Audit 2026-12-12: 'AI request to llama3.2' rows with origin app and the stock why 'The app started it to do something else you asked for' (core/jobruns.py ORIGIN_WHY). Such a row is a model call with no request scope and no bound run (core/jobruns_calls.py _open_call); which thread makes it needs a real-model repro (none in this sandbox), so its cause is not named yet.
 - [ ] **L-chat-560** `chat` open, M: Guide: Evidence, the regenerate lead sentence, 'what is Ask' and 'what is agent mode' reach their topic and lead sentence; every control name is an alias (lint). From Narrowed from L-chat-528 (audit lane H, 2026-12-12). Evidence: Measured with help_chat.offline_answer on 0f557da: 'what does Evidence show' leads with Chat controls; 'how do I regenerate an answer' reaches chat-controls (ratcheted by tests/test_guide_lead_topics.py) but its lead sentence is the Enter and Shift+Enter line (act_registry.help_sentence or guide_lead); 'what is Ask' leads with Troubleshooting (guide_lead._subject_sentence); 'what is agent mode' leads with the Notes Ask AI-switch sentence. A keyword alone breaks other ratchets: 'regenerate an answer' on answer-menu broke test_help_retrieval top-3; 'snooze' on reminders-controls took the bank's 'how do i snooze a reminder' from reminders (the bank's topic, kept) and dropped test_guide_wordlist_vc15 to 27. Still to build: the alias lint over every control name in the manual-parity list, and the floor score.
-- [ ] **L-chat-561** `chat` open, S: Small targets left: the sidebar resize handle (11 px wide) and one DOM target-size lint over every surface. From Narrowed from L-chat-545 (audit lane H, 2026-12-12). Evidence: Measured on a589380: desktop #sidebar-resize 11x801 (a drag handle); web result titles 244x18 (since given min-height by lane A). Still to build: the handle's hit area, the web titles' spacing, and one DOM target-size lint over every surface.
 - [ ] **L-chat-562** `chat` open, S: Composer follow-ups: a pronoun slot question on a follow-on turn ('where does he climb', 'is he moving', bare 'how heavy') skips the digest because the turn is not restated, and 'how do my two voice memo ideas differ' routes to the help topic on the word voice; resolve the pronoun from the last turn's subject and keep the router off a notes compare. From L-chat-483 and 487 follow-up, c481 1212. Evidence: probe on tests/_seed_composer_1212.py: 'where does he climb' after a Jonas turn gives None from the digest; 'how do my two voice memo ideas differ' answers the Answer style help topic
 
 ## whiteboard
@@ -71,7 +70,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## Owner calls
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
-- [ ] **L-ui-modernisation-454** `ui-modernisation` owner-call, S: A 273px note card cannot keep the Tag with Atlas offer's words: fold Uncategorised to its icon first, or accept the icon there. From sweepfix 2026-12-12 (tagoffer CI). Evidence: frontend/js/note-cards.js fitNoteMetas; 01-forms-settings.css .chip.category 'gives way last'; tagoffer.js at 1440 with the Connections rail off (or before it picks a subject): cards 273px, facts line 236px, the offer needs 85px more after every other fold, so it is a 24x24 icon
 
 ## Needs hardware
 
