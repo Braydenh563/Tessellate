@@ -923,6 +923,8 @@
     };
     //: Inline, over sketch-pad.css's `.sp-ring` border and halo, which stay the eraser's and the default.
     ring.style.borderColor = erase ? "" : S.ink;
+    //: A brush shows as it will paint, filled in the ink (L-general-442: the ring was hollow); the eraser stays an open ring.
+    ring.style.background = erase ? "" : S.tool === "highlighter" ? `color-mix(in srgb, ${S.ink} 45%, transparent)` : S.ink;
     ring.style.boxShadow = `0 0 0 1px var(${gap("--ink") >= gap("--modal-bg-opaque") ? "--ink" : "--modal-bg-opaque"})`;
   }
 

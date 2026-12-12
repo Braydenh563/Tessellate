@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 17 | 0 | 0 | 0 | 17 |
+| general | 0 | 9 | 0 | 0 | 0 | 9 |
+| all | 0 | 16 | 0 | 0 | 0 | 16 |
 
 ## graph
 
@@ -52,7 +52,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-439** `general` open, M: Forced layouts in companion timers and observers: bundle.js ResizeObserverCallback 236 ms (forced layout 213) on dashboard, bundle.js setTimeout 234 ms (forced layout 218) on notes during nmb-act-wavepointer, frames of 562 and 710 ms on notes before rendering with no script (style and layout) while the companion is away. From owner lag log 2026-12-12b.
 - [ ] **L-general-440** `general` open, M: Slow inputs: pointerup on the hidden #settings-modal overlay 456 ms (after the handlers 452), keydown on the active #notes-subtabs button 360 ms (after 352), pointerout on #whiteboard-container 352 ms (after 343). From owner lag log 2026-12-12b.
 - [ ] **L-general-441** `general` open, S: Dashboard Tag cloud widget draws its whole tag list twice in one card (owner screenshot: university to late-night, then again). From owner 2026-12-12.
-- [ ] **L-general-442** `general` open, S: Quick sketch: the brush cursor is a hollow ring (dark rim, blue band, empty centre) where it should show the brush as it will paint (filled in the brush colour, at the brush size) like the whiteboard's pen cursor. From owner 2026-12-12.
 
 ## Owner calls
 
