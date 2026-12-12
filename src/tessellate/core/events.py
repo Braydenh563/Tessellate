@@ -221,7 +221,7 @@ def _private_words(session: Session, entity_type: str, entity_id: int | None, de
     """`detail` and `payload` as the log may keep them for this row."""
     if entity_id is not None and entity_type in _PRIVATE_LABELS and _owner_private(session, entity_type, entity_id):
         return _PRIVATE_LABELS[entity_type], None
-    return detail, payload
+    return (detail[:500] if detail else detail), payload  # a label, not a copy of the input (L-general-483)
 
 
 def _owner_private(session: Session, entity_type: str, entity_id: int) -> bool:

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 0 | 40 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 70 | 0 | 0 | 0 | 70 |
-| all | 0 | 117 | 0 | 0 | 0 | 117 |
+| general | 0 | 64 | 0 | 0 | 0 | 64 |
+| all | 0 | 111 | 0 | 0 | 0 | 111 |
 
 ## graph
 
@@ -109,17 +109,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-474** `general` open, S: Notes tab has no way to the bin or archive; is:archived returns nothing. From deep-audit-notes 2026-12-12 #15. Evidence: status.js:1394 GO_TO_BIN; is:archived gives 0 for an archived note
 - [ ] **L-general-476** `general` open, S: Lightbox .txt preview logs 4 sandbox script errors. From deep-audit-notes 2026-12-12 #17. Evidence: lightbox att.txt: 4 'Blocked script execution in about:blank' errors
 - [ ] **L-general-479** `general` open, S: Arabic notes laid out left to right; dir=auto on user text. From deep-audit-notes 2026-12-12 #20. Evidence: RTL note: direction ltr on card title, body, editor, timeline
-- [ ] **L-general-480** `general` open, S: #tag is a tag in the notes filter but a word in global search. From deep-audit-notes 2026-12-12 #21. Evidence: #note-search vs GET /search?q=%23pottery: 7 vs 8
-- [ ] **L-general-481** `general` open, S: Two notes with the same title list each other as unlinked mentions. From deep-audit-notes 2026-12-12 #22. Evidence: Connections of note 191 lists 192 as Mentions it (same title)
-- [ ] **L-general-482** `general` open, S: Every open of a private note writes a decrypted History row. From deep-audit-notes 2026-12-12 #23. Evidence: routes_entries.py:645-650; 3 opens = 3 decrypted rows
-- [ ] **L-general-483** `general` open, S: History detail stores unbounded raw input; cap at the event writer. From deep-audit-notes 2026-12-12 #24. Evidence: category name 5,000 chars clipped to 100 but history detail 5,009
-- [ ] **L-general-484** `general` open, S: API allows renaming the built-in Uncategorised category. From deep-audit-notes 2026-12-12 #25. Evidence: routes_categories.py:345 PUT rename Uncategorised 200; to_review 203 -> 1
 - [ ] **L-general-485** `general` open, S: Timeline rows show raw task markup and cards show raw footnotes; one preview helper. From deep-audit-notes 2026-12-12 #26. Evidence: timeline row raw '[ ] alpha [x] done'; footnotes [^1] unrendered in cards
 - [ ] **L-general-486** `general` open, S: Card chips 24 px and task checkboxes 18 px on phone; target size. From deep-audit-notes 2026-12-12 #27. Evidence: 390x844: tag chip 33x24, category 104x24, checkboxes 18x18
 - [ ] **L-general-487** `general` open, S: Capture bar shows no cue that a draft is held after Esc. From deep-audit-notes 2026-12-12 #28. Evidence: capture bar after Esc keeps draft with no cue
 - [ ] **L-general-488** `general` open, S: Revealed note rows fetch 4 count routes per single id; batch per frame. From deep-audit-notes 2026-12-12 #29. Evidence: reminders/counts, graph/topics/of, questions/counts, reference-counts per single id
 - [ ] **L-general-489** `general` open, S: History dialog rows share one button name; name the row. From deep-audit-notes 2026-12-12 #30. Evidence: note-history.js:143, 252 three 'Restore this version' buttons
-- [ ] **L-general-490** `general` open, M: Deleting a tag leaves the inline #tag in the note body. From deep-audit-notes 2026-12-12 #31. Evidence: inline #inlinetag stays in body after DELETE /tags
 - [ ] **L-general-491** `general` open, S: Board objects sent with ~120 null keys; Board 0 is 578 KB JSON. From deep-audit-perf 2026-12-12. Evidence: #1 wb_board.py:115 response_model; 300 cards 578,339 b
 - [ ] **L-general-492** `general` open, M: Moving a selection saves whole objects; 300-card nudge uploads 654 KB, save-many 444-627 ms. From deep-audit-perf 2026-12-12. Evidence: #2 wb_items.py:356-393
 - [ ] **L-general-493** `general` open, M: Select all on a 300-object board blocks 1,275 ms; selection boxes read from the DOM 3+ times. From deep-audit-perf 2026-12-12. Evidence: #3 wbApplySelectionHighlight 1,003 ms, 10,840 layout reads
