@@ -103,6 +103,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
 
 ### All changes
+- Documents: the pause after typing draws the document's facts (stats, outline, counts, comments, properties) one idle slice at a time, so a 456,000-character file's pass is five short tasks: the longest task after typing at 4x under load 3 to 6 went from 107-148 ms to 85-107 ms (the hub's test_code_perf_live_c failure at 196-235 ms).
 - Chat: the hobbies answer keeps its theme groups on hub-next (test_composer_relevance_1310, 15 passed; L-chat-555 closed as measured).
 - Chat: the lead note is the one filed or titled under the subject; "who do I mention most", "what have I finished", coffee, "why not mongodb" and world questions answer right (L-chat-470).
 - Code editor: `docRunPanel` (275 lines) is built from parts hung on it, one for each thing the panel holds, `docCodeScan` (425 lines) is a loop over per-mode steps, and the run message listener is a table keyed by the worker's `t`; `docDebugView` is split the same way; no behaviour change, no new global name (L-documents-232).

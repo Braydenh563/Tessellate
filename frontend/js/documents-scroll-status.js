@@ -507,18 +507,28 @@
   //: since the last pass left the heading, fence and task lines alone
   //: (`runDocFacts.outlineSame`, kept by `docCmUpdate`; DX1). Any other caller
   //: draws everything.
-  function runDocFacts(typed = false) {
+  //: `slices` (the pause after typing only): one idle callback per fact, so a big file's five whole-text
+  //: walks are five short tasks, not one long one (107 to 235 ms at 4x on a 456,000-character file), and
+  //: a key withdraws the rest (`docFactsIdle`). The properties panel redraws only when the frontmatter moves.
+  function runDocFacts(typed = false, slices = false) {
     docFactsStale = false;
     const outlineSame = typed && runDocFacts.outlineSame === true;
     runDocFacts.outlineSame = undefined;
-    renderDocStats();
-    if (!outlineSame) renderDocOutline();
-    renderDocCounts();
-    renderDocComments();
-    //: The properties panel is drawn from the frontmatter's own text and
-    //: redraws only when that text moves, so it costs one parse of the top
-    //: of the document per pause in the typing.
-    renderDocProperties();
+    const steps = [renderDocStats, ...(outlineSame ? [] : [renderDocOutline]), renderDocCounts, renderDocComments, renderDocProperties];
+    if (!slices) {
+      for (const step of steps) step();
+      return;
+    }
+    const next = () => {
+      docFactsIdle = 0;
+      if ($("tab-documents")?.classList.contains("hidden")) {
+        docFactsStale = true;
+        return;
+      }
+      steps.shift()();
+      if (steps.length) docFactsIdle = requestIdleCallback(next);
+    };
+    next();
   }
 
   //: **A big document waits longer for its facts** (audit 1031 row 23 CE3, audit
@@ -549,7 +559,7 @@
     const gap = scheduleDocFacts.gap || 0;
     docFactsTimer = setTimeout(() => {
       docFactsTimer = null;
-      const run = () => {
+      const run = (slices = false) => {
         //: **Not while nobody can see it** (audit 1028 D20). A change that lands
         //: with another tab in front (a sync, a restore, the AI's edit arriving)
         //: used to rebuild the stats, outline, counts, comments and properties
@@ -559,7 +569,7 @@
           docFactsStale = true;
           return;
         }
-        runDocFacts(true);
+        runDocFacts(true, slices);
       };
       //: One queued pass at most: a second pause that arrives before the idle
       //: callback has run replaces it, so a busy tab does not stack two.
@@ -567,9 +577,9 @@
         if (docFactsIdle) cancelIdleCallback(docFactsIdle);
         docFactsIdle = requestIdleCallback(() => {
           docFactsIdle = 0;
-          run();
+          run(true);
         });
-      } else requestAnimationFrame(run);
+      } else requestAnimationFrame(() => run());
     }, Math.max(docFactsDelay(), Math.min(600, 1.5 * gap)));
   }
 
