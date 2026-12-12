@@ -18120,6 +18120,13 @@ input[type="color"].wb-mixed {
    goes too (44 px). Edit and Read are their icons (the words stay their names for
    a screen reader), since the title had 45 px of the row beside them. Moved here
    from the boot sheet it first went in, which was 45 bytes over its budget. */
+/* Vim keys are keys: a touch screen with no pointer to hover has none to press (audit 1212).
+   A row already on stays, so it can be turned off again. */
+@media (pointer: coarse) and (hover: none) {
+  #doc-vim-row:not(:has(#doc-vim:checked)) {
+    display: none;
+  }
+}
 @container docdock (min-width: 600px) {
   #tab-documents .doc-phone-only {
     display: none;

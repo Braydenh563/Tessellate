@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Documents: a grammar finding whose options only spell out a contraction ("It's" or "It has" for "Its a shame") offers Change it to "It's"; the Vim keys row is not offered on a touch screen unless it is already on (L-documents-203).
 - Documents: offline, a failed save leaves the one "Can't reach Tessellate" banner and the status bar says the text is kept on this device, with no second toast ending "Retrying…."; read aloud names a stopped voice in words, not the engine's code (L-documents-202).
 - Documents: a / command that matches nothing empties the preview pane, so no stale sample sits behind "No command matches" (L-documents-199).
 - Documents: Comment on this with nothing selected says "Select some text first.", a / menu template puts the caret on its first blank, and Table adds no second blank line above (L-documents-198).

@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9641, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4011, tests 28418, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9642, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4011, tests 28419, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9641)
+## Frontend functions (9642)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5185,48 +5185,49 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docPropsTypeRows` | frontend/js/documents-props.js:571 |
 | `renderDocProperties` | frontend/js/documents-props.js:756 |
 
-### frontend/js/documents-prose-check.js (38)
+### frontend/js/documents-prose-check.js (39)
 
 | Name | File:line |
 |---|---|
-| `closeDocProsePanel` | frontend/js/documents-prose-check.js:998 |
-| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1429 |
-| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1421 |
-| `docCodeProseMask` | frontend/js/documents-prose-check.js:390 |
-| `docCodeSpellFindings` | frontend/js/documents-prose-check.js:426 |
-| `docCodeWindow` | frontend/js/documents-prose-check.js:678 |
-| `docFindingKind` | frontend/js/documents-prose-check.js:816 |
-| `docFocusSyncProse` | frontend/js/documents-prose-check.js:1009 |
-| `docIgnoreLabel` | frontend/js/documents-prose-check.js:1226 |
-| `docLongSentences` | frontend/js/documents-prose-check.js:183 |
-| `docProseApply` | frontend/js/documents-prose-check.js:1376 |
-| `docProseDismissed` | frontend/js/documents-prose-check.js:932 |
-| `docProseFindings` | frontend/js/documents-prose-check.js:231 |
-| `docProseFix` | frontend/js/documents-prose-check.js:1379 |
-| `docProseFixAll` | frontend/js/documents-prose-check.js:1398 |
-| `docProseGroupList` | frontend/js/documents-prose-check.js:1255 |
-| `docProseHeader` | frontend/js/documents-prose-check.js:839 |
-| `docProseIgnore` | frontend/js/documents-prose-check.js:1230 |
-| `docProseJump` | frontend/js/documents-prose-check.js:1345 |
-| `docProsePanelSoon` | frontend/js/documents-prose-check.js:791 |
-| `docProseRowAnswers` | frontend/js/documents-prose-check.js:1148 |
-| `docProseRowCollapse` | frontend/js/documents-prose-check.js:1140 |
-| `docProseRowKeys` | frontend/js/documents-prose-check.js:1246 |
-| `docProseScrolled` | frontend/js/documents-prose-check.js:724 |
-| `docProseSetHidden` | frontend/js/documents-prose-check.js:924 |
-| `docProseSideView` | frontend/js/documents-prose-check.js:946 |
-| `docProseSkipMask` | frontend/js/documents-prose-check.js:154 |
-| `docProseWindow` | frontend/js/documents-prose-check.js:692 |
-| `docSaveToolPref` | frontend/js/documents-prose-check.js:1519 |
-| `docSpellConfident` | frontend/js/documents-prose-check.js:41 |
+| `closeDocProsePanel` | frontend/js/documents-prose-check.js:1006 |
+| `docAutocorrectAt` | frontend/js/documents-prose-check.js:1437 |
+| `docAutocorrectEnabled` | frontend/js/documents-prose-check.js:1429 |
+| `docCodeProseMask` | frontend/js/documents-prose-check.js:398 |
+| `docCodeSpellFindings` | frontend/js/documents-prose-check.js:434 |
+| `docCodeWindow` | frontend/js/documents-prose-check.js:686 |
+| `docFindingKind` | frontend/js/documents-prose-check.js:824 |
+| `docFocusSyncProse` | frontend/js/documents-prose-check.js:1017 |
+| `docIgnoreLabel` | frontend/js/documents-prose-check.js:1234 |
+| `docLongSentences` | frontend/js/documents-prose-check.js:191 |
+| `docProseApply` | frontend/js/documents-prose-check.js:1384 |
+| `docProseDismissed` | frontend/js/documents-prose-check.js:940 |
+| `docProseFindings` | frontend/js/documents-prose-check.js:239 |
+| `docProseFix` | frontend/js/documents-prose-check.js:1387 |
+| `docProseFixAll` | frontend/js/documents-prose-check.js:1406 |
+| `docProseGroupList` | frontend/js/documents-prose-check.js:1263 |
+| `docProseHeader` | frontend/js/documents-prose-check.js:847 |
+| `docProseIgnore` | frontend/js/documents-prose-check.js:1238 |
+| `docProseJump` | frontend/js/documents-prose-check.js:1353 |
+| `docProseOneAnswer` | frontend/js/documents-prose-check.js:35 |
+| `docProsePanelSoon` | frontend/js/documents-prose-check.js:799 |
+| `docProseRowAnswers` | frontend/js/documents-prose-check.js:1156 |
+| `docProseRowCollapse` | frontend/js/documents-prose-check.js:1148 |
+| `docProseRowKeys` | frontend/js/documents-prose-check.js:1254 |
+| `docProseScrolled` | frontend/js/documents-prose-check.js:732 |
+| `docProseSetHidden` | frontend/js/documents-prose-check.js:932 |
+| `docProseSideView` | frontend/js/documents-prose-check.js:954 |
+| `docProseSkipMask` | frontend/js/documents-prose-check.js:162 |
+| `docProseWindow` | frontend/js/documents-prose-check.js:700 |
+| `docSaveToolPref` | frontend/js/documents-prose-check.js:1527 |
+| `docSpellConfident` | frontend/js/documents-prose-check.js:49 |
 | `docSpellContraction` | frontend/js/documents-prose-check.js:22 |
-| `docSpellLookup` | frontend/js/documents-prose-check.js:73 |
-| `docSpellTransposed` | frontend/js/documents-prose-check.js:63 |
-| `docToolPref` | frontend/js/documents-prose-check.js:1511 |
-| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1600 |
-| `docToolsOnInput` | frontend/js/documents-prose-check.js:1529 |
-| `renderDocProse` | frontend/js/documents-prose-check.js:734 |
-| `renderDocProsePanel` | frontend/js/documents-prose-check.js:1022 |
+| `docSpellLookup` | frontend/js/documents-prose-check.js:81 |
+| `docSpellTransposed` | frontend/js/documents-prose-check.js:71 |
+| `docToolPref` | frontend/js/documents-prose-check.js:1519 |
+| `docToolsBoxFor` | frontend/js/documents-prose-check.js:1608 |
+| `docToolsOnInput` | frontend/js/documents-prose-check.js:1537 |
+| `renderDocProse` | frontend/js/documents-prose-check.js:742 |
+| `renderDocProsePanel` | frontend/js/documents-prose-check.js:1030 |
 
 ### frontend/js/documents-prose-fill.js (19)
 
@@ -15924,7 +15925,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:2002 |
 | assistant message layout | frontend/css/05-sidebars-themes.css:4304 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2973 |
-| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18192 |
+| audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18199 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:3302 |
 | back-to-top button | frontend/css/04-chat-dock-appearance.css:2765 |
 | band 2 (820 to 1200): the tabs keep their names, set small | frontend/css/10-responsive.css:90 |
@@ -15936,7 +15937,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:10287 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:246 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1367 |
-| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19324 |
+| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19331 |
 | boot splash | frontend/css/00-tokens-shell.css:3324 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1327 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2851 |
@@ -15958,7 +15959,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | document formatting toolbar | frontend/css/05-sidebars-themes.css:2056 |
 | documents tab | frontend/css/04-chat-dock-appearance.css:3882 |
 | documents: outline, live stats, and where the file actually is | frontend/css/05-sidebars-themes.css:2933 |
-| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18297 |
+| documents: the comments panel (DOCUMENTS_PLAN Phase 5 item 1) | frontend/css/library-lazy.css:18304 |
 | drag to delete (INBOX 660) | frontend/css/library-lazy.css:13010 |
 | duplicate tidy-up | frontend/css/05-sidebars-themes.css:1821 |
 | editing a question in place | frontend/css/05-sidebars-themes.css:371 |
@@ -16077,7 +16078,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1853 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2000 |
 | status and foot | frontend/css/sketch-pad.css:520 |
-| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19188 |
+| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19195 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2725 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:229 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:906 |
@@ -16175,7 +16176,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5008 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12465 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:8432 |
-| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19350 |
+| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19357 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1643 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1823 |
 | the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:5184 |
@@ -16299,7 +16300,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 322 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 131 |
-| frontend/css/library-lazy.css | 19613 |
+| frontend/css/library-lazy.css | 19620 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/manual-lazy.css | 178 |
 | frontend/css/math-editor-lazy.css | 174 |
@@ -35480,7 +35481,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28418)
+## Tests (28419)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36913,7 +36914,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_docs_1102_dx22.py | 2 |
 | tests/test_docs_1102_dx9.py | 6 |
 | tests/test_docs_audit_1206.py | 9 |
-| tests/test_docs_deep_audit_1212.py | 15 |
+| tests/test_docs_deep_audit_1212.py | 16 |
 | tests/test_docs_drag_handle_dx29.py | 7 |
 | tests/test_docs_editor_1025.py | 9 |
 | tests/test_docs_layout.py | 5 |
@@ -39923,12 +39924,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:144 |
+| Needs hardware | docs/roadmap/LEDGER.md:143 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:140 |
+| Owner calls | docs/roadmap/LEDGER.md:139 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40110,7 +40111,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:149 |
+| Plan session briefs | docs/roadmap/LEDGER.md:148 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40172,25 +40173,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:165 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:249 |
+| chat | docs/roadmap/LEDGER.md:164 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:248 |
 | documents | docs/roadmap/LEDGER.md:105 |
-| documents | docs/roadmap/LEDGER.md:189 |
-| general | docs/roadmap/LEDGER.md:125 |
+| documents | docs/roadmap/LEDGER.md:188 |
+| general | docs/roadmap/LEDGER.md:124 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:153 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:261 |
+| graph | docs/roadmap/LEDGER.md:152 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:260 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:112 |
-| mindmap | docs/roadmap/LEDGER.md:201 |
-| timeline | docs/roadmap/LEDGER.md:120 |
-| timeline | docs/roadmap/LEDGER.md:225 |
-| ui-modernisation | docs/roadmap/LEDGER.md:114 |
-| ui-modernisation | docs/roadmap/LEDGER.md:213 |
+| mindmap | docs/roadmap/LEDGER.md:111 |
+| mindmap | docs/roadmap/LEDGER.md:200 |
+| timeline | docs/roadmap/LEDGER.md:119 |
+| timeline | docs/roadmap/LEDGER.md:224 |
+| ui-modernisation | docs/roadmap/LEDGER.md:113 |
+| ui-modernisation | docs/roadmap/LEDGER.md:212 |
 | whiteboard | docs/roadmap/LEDGER.md:103 |
-| whiteboard | docs/roadmap/LEDGER.md:177 |
-| world-class | docs/roadmap/LEDGER.md:123 |
-| world-class | docs/roadmap/LEDGER.md:237 |
+| whiteboard | docs/roadmap/LEDGER.md:176 |
+| world-class | docs/roadmap/LEDGER.md:122 |
+| world-class | docs/roadmap/LEDGER.md:236 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

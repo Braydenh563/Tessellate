@@ -183,3 +183,18 @@ def test_a_failed_save_and_a_stopped_voice_are_said_in_whole_sentences():
     assert "`Reading stopped: ${event.error" not in speak
     assert '"synthesis-failed"' not in speak  # the fallback line covers it; no raw code reaches the toast
     assert "Reading stopped: the voice did not answer." in speak
+
+
+def test_a_contraction_finding_offers_its_change_and_vim_keys_leave_a_touch_screen():
+    """L-documents-203: "Its a shame" came back from Harper as "It's" or "It has" and the row offered only Ignore;
+    the Vim keys row was offered on a phone with no keyboard."""
+    check = _js("documents-prose-check.js")
+    one = check.split("function docProseOneAnswer(")[1].split("\n  }\n")[0]
+    # The contraction carries every reading the longer options spell out ("It's" is "It is" and "It has").
+    assert "every((other) => other.startsWith(`${stem} `))" in one
+    assert "docProseOneAnswer(finding.alternatives)" in check
+    lazy = _css("library-lazy.css")
+    rule = lazy.split("@media (pointer: coarse) and (hover: none) {\n  #doc-vim-row:not(:has(#doc-vim:checked)) {")[1].split("}")[0]
+    assert "display: none;" in rule
+    help_text = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_mid.py").read_text(encoding="utf-8")
+    assert "not on a touch screen" in help_text
