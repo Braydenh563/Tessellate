@@ -476,9 +476,9 @@ function repaintThemeAtOnce(apply) {
   const root = document.documentElement;
   root.classList.add("theme-switching");
   apply(), document.dispatchEvent(new Event("appearance-changed")); // boards re-render on it (whiteboard-clipboard.js)
-  //: Force the new custom properties to be computed while the suppression is
-  //: still on, so no transition can be started from the old values.
-  void getComputedStyle(root).backgroundColor;
+  //: No read here (L-general-502: a getComputedStyle flush was 50 to 227 ms forced at 4x): the
+  //: class and the new values are written in the same task, so the first style pass sees both and
+  //: no transition starts from the old values.
   //: Two frames: one for the browser to paint the new colours, one to be sure
   //: that paint has happened before transitions are allowed back. Removing it
   //: in the first frame re-arms them against values that have not landed yet,

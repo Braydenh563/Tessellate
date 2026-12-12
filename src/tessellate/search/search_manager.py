@@ -1317,6 +1317,7 @@ def _category_notes(session: Session, category_id: int, limit: int) -> list[Entr
                 Entry.is_deleted == False,  # noqa: E712
                 Entry.is_private == False,  # noqa: E712
                 Entry.is_board == False,  # noqa: E712
+                Entry.archived_at.is_(None),  # archived notes are in no count (L-general-526)
                 memberships.in_category(category_id),
             )
             .order_by(Entry.created_at.desc(), Entry.id.desc())
