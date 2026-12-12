@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: a notes question that leads with show, tell, give, use or keep no longer holds a chat directive (L-world-class-932): a target counts only in a directive shape ("use metric", "keep it formal", "give me the time in 24 hour time", "pirate mode on"), never as the thing asked for or before a notes noun ("give me the metric for churn", "show me the formal tone guidelines note"); 8 of 30 review cases were read wrong, now 0.
 - Fixed: a custom persona whose prompt only says what it is for ("You are Kalo, a helpful assistant") keeps a voice of its own again (L-world-class-933): the VADER lean now reads the prompt without its job words (help, assistant, useful, please, thanks), so 50 made-up names give 46 and 49 voices on two generic prompts, not 5; a prompt that states a glad or harsh tone still leans warm or stern.
 - Quick sketch: the brush ring under the pointer is filled in the ink colour at the brush's size (it was a hollow ring); the eraser stays an open ring (L-general-442).
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).

@@ -86,7 +86,7 @@ _TARGETS = {
     "clock12": r"\b(?:12|twelve)[ -]?(?:hour|hr|h)s?[ -]?(?:time|times|clock|format|notation)\b|\bam (?:and |or |/ ?)pm\b",
     "uk": r"\b(?:british|uk|english|proper|aussie|australian) (?:spelling|spellings|english)\b|\bspell(?:ing|s)? (?:it |things |words |everything )?(?:the )?british(?: way)?\b|\bbritish english\b",
     "us": r"\b(?:american|us) (?:spelling|spellings|english)\b|\bspell(?:ing|s)? (?:it |things |words |everything )?(?:the )?american(?: way)?\b",
-    "metric": r"\bmetric\b(?! tons?\b)",
+    "metric": r"\bmetric (?:system|units?|measurements?)\b|(?<!\bthe )(?<!\ba )(?<!\bmy )(?<!\bthis )(?<!\bthat )(?<!\byour )\bmetric\b(?! tons?\b)",
     "imperial": r"\bimperial (?:units|measurements|system)\b|\b(?:use|in|switch to) imperial\b",
     "dayfirst": r"\b(?:dates? )?day first\b|\bday before (?:the )?month\b|\b(?:british|uk) dates?\b",
     "monthfirst": r"\b(?:dates? )?month first\b|\bmonth before (?:the )?day\b|\b(?:american|us) dates?\b",
@@ -102,6 +102,21 @@ _CUE = lazy_compile(
     r"^(?:(?:please|ok|okay|hey|and|also|now|so|right|oh|actually|atlas)\s+)*"
     r"(?:(?:can|could|would|will) you (?:please )?|i (?:want|need|would like|prefer|like|wish) (?:you to |it )?|i'?d (?:like|prefer|rather) (?:you to |it )?|let'?s |you (?:should|must|can|will) |please )?"
     r"(?:use|speak|talk|answer|reply|respond|write|give|show|tell|say|be|keep|switch|stick|call|put|do|spell|start|go|act|pretend|make|always|only|stay|from now on)\b"
+)
+#: "Pirate mode on", "turn on pirate mode": told with no leading verb.
+_MODE_ON = lazy_compile(r"\bmode on\b|\b(?:turn|switch) on\b")
+#: Show, tell, give and say ask for something: a target after them is a
+#: directive only in a manner shape ("give me the time in 24 hour time"),
+#: never as the thing asked for ("give me the metric for churn", L-world-class-932).
+_ASKS = lazy_compile(r"\b(?:show|tell|give|say)\b")
+_SHAPE_BEFORE = lazy_compile(r"\b(?:in|using|with|like|as|on|use|switch to|be|keep it|stay|talk|speak|answer|reply|write|go)\s+(?:more\s+|very\s+)?$")
+_SHAPE_AT = lazy_compile(r"(?:in|like|as|be|keep|stay|talk|speak|answer|reply|write|less|military)\b")
+#: A notes noun straight after a target makes it part of a name: "metric
+#: conversions", "formal tone guidelines note", "keep it short notes".
+_OBJECT = lazy_compile(
+    r"\s*(?:notes?|notebook|essays?|docs?|documents?|guidelines?|guides?|plans?|meetings?|conversions?|classe?s?|homework"
+    r"|files?|lists?|pages?|entry|entries|articles?|reports?|projects?|ideas?|party|tours?|recipes?|lessons?|worksheets?"
+    r"|charts?|tables?|letters?|emails?|dinners?|templates?|membership|number|chats? (?:log|history))\b"
 )
 _ANYWHERE = lazy_compile(r"\bfrom now on\b|\bgoing forward\b|\bfor the rest of (?:this|the) (?:chat|conversation|session)\b|\bin this (?:chat|conversation|session)\b|\buntil i say\b|\bfrom here on\b")
 _ALWAYS = lazy_compile(r"\b(?:always|every (?:chat|conversation|time)|all (?:my )?chats|permanently|for good|forever|everywhere|by default)\b")
@@ -168,7 +183,20 @@ def _called(low: str, original: str) -> str:
 
 
 def _is_told(low: str) -> bool:
-    return bool(_CUE.search(low) or _ANYWHERE.search(low))
+    return bool(_CUE.search(low) or _ANYWHERE.search(low) or _MODE_ON.search(low))
+
+
+def _shaped(low: str, key: str) -> bool:
+    """The target stands where a directive puts it, not as a notes noun:
+    "use metric" and "keep it formal" are told; "show my notes on metric
+    conversions" and "use the metric notes" ask (L-world-class-932)."""
+    found = _TARGET_RE[key].search(low) if key in _TARGET_RE else None
+    if found is None:
+        return True
+    if _OBJECT.match(low, found.end()):
+        return False
+    manner = bool(_SHAPE_BEFORE.search(low, 0, found.start()) or _SHAPE_AT.match(low, found.start()))
+    return manner or bool(_ANYWHERE.search(low) or _MODE_ON.search(low) or not _ASKS.search(low, 0, found.start()) and _CUE.search(low))
 
 
 def _rest(low: str) -> str:
@@ -467,6 +495,9 @@ def _hold(turn: Turn, r: _Read) -> bool:
         return False
     if not _is_told(r.low):
         return _once(turn, r, keys)
+    keys = [k for k in keys if _shaped(r.low, k)]
+    if not keys:
+        return False
     said = "; ".join(spec(k).said for k in keys)
     words = _save(r.session, keys) if _ALWAYS.search(r.low) and not r.private and r.session is not None else None
     if words:
