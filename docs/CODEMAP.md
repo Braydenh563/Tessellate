@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13790, test files 4004, tests 28351, plan headings 703, app scripts 43, boot scripts 58, script files 635.
+Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13791, test files 4004, tests 28351, plan headings 703, app scripts 43, boot scripts 58, script files 635.
 
 ## Frontend functions (9626)
 
@@ -17122,7 +17122,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13790)
+## Backend modules (13791)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25111,116 +25111,111 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `recorded` | src/tessellate/ai/tool_history.py:59 |
 | `slash` | src/tessellate/ai/tool_history.py:82 |
 
-### src/tessellate/ai/tool_say.py (106)
+### src/tessellate/ai/tool_say.py (101)
 
 | Name | File:line |
 |---|---|
-| `_archived` | src/tessellate/ai/tool_say.py:707 |
-| `_ask` | src/tessellate/ai/tool_say.py:938 |
-| `_audit` | src/tessellate/ai/tool_say.py:749 |
-| `_audit_restored` | src/tessellate/ai/tool_say.py:756 |
-| `_board_card` | src/tessellate/ai/tool_say.py:842 |
-| `_board_write` | src/tessellate/ai/tool_say.py:852 |
-| `_calculate` | src/tessellate/ai/tool_say.py:60 |
-| `_category` | src/tessellate/ai/tool_say.py:775 |
-| `_category_named` | src/tessellate/ai/tool_say.py:91 |
-| `_chat_history` | src/tessellate/ai/tool_say.py:522 |
-| `_chat_row` | src/tessellate/ai/tool_say.py:542 |
-| `_chats_edited` | src/tessellate/ai/tool_say.py:912 |
-| `_chats_listed` | src/tessellate/ai/tool_say.py:533 |
-| `_check` | src/tessellate/ai/tool_say.py:619 |
-| `_compress` | src/tessellate/ai/tool_say.py:953 |
-| `_contradictions` | src/tessellate/ai/tool_say.py:256 |
-| `_count` | src/tessellate/ai/tool_say.py:66 |
-| `_created_document` | src/tessellate/ai/tool_say.py:794 |
-| `_created_note` | src/tessellate/ai/tool_say.py:659 |
-| `_deleted_document` | src/tessellate/ai/tool_say.py:806 |
-| `_diagram` | src/tessellate/ai/tool_say.py:860 |
-| `_did` | src/tessellate/ai/tool_say.py:384 |
-| `_documents` | src/tessellate/ai/tool_say.py:346 |
-| `_due_day` | src/tessellate/ai/tool_say.py:450 |
-| `_edited_document` | src/tessellate/ai/tool_say.py:799 |
-| `_edited_note` | src/tessellate/ai/tool_say.py:667 |
-| `_error` | src/tessellate/ai/tool_say.py:1007 |
-| `_filed_lead` | src/tessellate/ai/tool_say.py:83 |
-| `_filed_where` | src/tessellate/ai/tool_say.py:208 |
-| `_files` | src/tessellate/ai/tool_say.py:548 |
-| `_found` | src/tessellate/ai/tool_say.py:647 |
-| `_found_notes` | src/tessellate/ai/tool_say.py:38 |
-| `_get_document` | src/tessellate/ai/tool_say.py:412 |
-| `_get_note` | src/tessellate/ai/tool_say.py:215 |
-| `_goals_edited` | src/tessellate/ai/tool_say.py:917 |
-| `_goals_listed` | src/tessellate/ai/tool_say.py:923 |
-| `_help` | src/tessellate/ai/tool_say.py:468 |
-| `_history_said` | src/tessellate/ai/tool_say.py:392 |
-| `_learned_checked` | src/tessellate/ai/tool_say.py:763 |
-| `_library` | src/tessellate/ai/tool_say.py:608 |
-| `_linked` | src/tessellate/ai/tool_say.py:739 |
-| `_list_notes` | src/tessellate/ai/tool_say.py:153 |
-| `_list_notes_said` | src/tessellate/ai/tool_say.py:342 |
-| `_list_notes_table` | src/tessellate/ai/tool_say.py:331 |
-| `_listed_notes` | src/tessellate/ai/tool_say.py:715 |
-| `_lower_first` | src/tessellate/ai/tool_say.py:881 |
-| `_map_from_note` | src/tessellate/ai/tool_say.py:817 |
-| `_map_link` | src/tessellate/ai/tool_say.py:836 |
-| `_map_node` | src/tessellate/ai/tool_say.py:831 |
-| `_mindmap` | src/tessellate/ai/tool_say.py:600 |
-| `_mindmap_made` | src/tessellate/ai/tool_say.py:810 |
-| `_month` | src/tessellate/ai/tool_say.py:726 |
-| `_moved` | src/tessellate/ai/tool_say.py:823 |
-| `_named_counts` | src/tessellate/ai/tool_say.py:290 |
-| `_note_deleted` | src/tessellate/ai/tool_say.py:892 |
-| `_note_restored` | src/tessellate/ai/tool_say.py:896 |
-| `_overview` | src/tessellate/ai/tool_say.py:303 |
-| `_path` | src/tessellate/ai/tool_say.py:246 |
-| `_person` | src/tessellate/ai/tool_say.py:733 |
-| `_pinned` | src/tessellate/ai/tool_say.py:695 |
-| `_placed` | src/tessellate/ai/tool_say.py:868 |
-| `_plan` | src/tessellate/ai/tool_say.py:943 |
-| `_preference` | src/tessellate/ai/tool_say.py:901 |
-| `_propose` | src/tessellate/ai/tool_say.py:626 |
-| `_read_file` | src/tessellate/ai/tool_say.py:561 |
-| `_read_text` | src/tessellate/ai/tool_say.py:569 |
-| `_read_url` | src/tessellate/ai/tool_say.py:640 |
-| `_related` | src/tessellate/ai/tool_say.py:236 |
-| `_reminder_done` | src/tessellate/ai/tool_say.py:886 |
-| `_reminder_set` | src/tessellate/ai/tool_say.py:873 |
-| `_reminders` | src/tessellate/ai/tool_say.py:419 |
-| `_rows_under` | src/tessellate/ai/tool_say.py:323 |
-| `_run_skill` | src/tessellate/ai/tool_say.py:949 |
-| `_screen` | src/tessellate/ai/tool_say.py:1000 |
-| `_search_board` | src/tessellate/ai/tool_say.py:590 |
-| `_search_notes` | src/tessellate/ai/tool_say.py:185 |
-| `_similar` | src/tessellate/ai/tool_say.py:227 |
-| `_skill_deleted` | src/tessellate/ai/tool_say.py:931 |
-| `_skill_saved` | src/tessellate/ai/tool_say.py:906 |
-| `_skills` | src/tessellate/ai/tool_say.py:458 |
-| `_span_chips` | src/tessellate/ai/tool_say.py:131 |
-| `_span_lead` | src/tessellate/ai/tool_say.py:103 |
-| `_span_list` | src/tessellate/ai/tool_say.py:138 |
-| `_span_parts` | src/tessellate/ai/tool_say.py:114 |
-| `_span_split` | src/tessellate/ai/tool_say.py:125 |
-| `_stale` | src/tessellate/ai/tool_say.py:719 |
-| `_structure` | src/tessellate/ai/tool_say.py:314 |
-| `_studying` | src/tessellate/ai/tool_say.py:403 |
-| `_summary` | src/tessellate/ai/tool_say.py:270 |
-| `_summary_line` | src/tessellate/ai/tool_say.py:359 |
-| `_summary_said` | src/tessellate/ai/tool_say.py:369 |
-| `_tag` | src/tessellate/ai/tool_say.py:787 |
-| `_tagged` | src/tessellate/ai/tool_say.py:682 |
-| `_time` | src/tessellate/ai/tool_say.py:54 |
-| `_tool_described` | src/tessellate/ai/tool_say.py:509 |
-| `_tool_name` | src/tessellate/ai/tool_say.py:487 |
-| `_tools` | src/tessellate/ai/tool_say.py:494 |
-| `_total` | src/tessellate/ai/tool_say.py:180 |
-| `_web` | src/tessellate/ai/tool_say.py:631 |
-| `_whiteboard` | src/tessellate/ai/tool_say.py:577 |
-| `_window_said` | src/tessellate/ai/tool_say.py:438 |
-| `_written_rows` | src/tessellate/ai/tool_say.py:98 |
-| `count_word_of` | src/tessellate/ai/tool_say.py:327 |
-| `form_args` | src/tessellate/ai/tool_say.py:1032 |
-| `matched` | src/tessellate/ai/tool_say.py:171 |
-| `say` | src/tessellate/ai/tool_say.py:1037 |
+| `_archived` | src/tessellate/ai/tool_say.py:655 |
+| `_ask` | src/tessellate/ai/tool_say.py:886 |
+| `_audit` | src/tessellate/ai/tool_say.py:697 |
+| `_audit_restored` | src/tessellate/ai/tool_say.py:704 |
+| `_board_card` | src/tessellate/ai/tool_say.py:790 |
+| `_board_write` | src/tessellate/ai/tool_say.py:800 |
+| `_calculate` | src/tessellate/ai/tool_say.py:61 |
+| `_category` | src/tessellate/ai/tool_say.py:723 |
+| `_category_named` | src/tessellate/ai/tool_say.py:92 |
+| `_chat_history` | src/tessellate/ai/tool_say.py:470 |
+| `_chat_row` | src/tessellate/ai/tool_say.py:490 |
+| `_chats_edited` | src/tessellate/ai/tool_say.py:860 |
+| `_chats_listed` | src/tessellate/ai/tool_say.py:481 |
+| `_check` | src/tessellate/ai/tool_say.py:567 |
+| `_compress` | src/tessellate/ai/tool_say.py:901 |
+| `_contradictions` | src/tessellate/ai/tool_say.py:257 |
+| `_count` | src/tessellate/ai/tool_say.py:67 |
+| `_created_document` | src/tessellate/ai/tool_say.py:742 |
+| `_created_note` | src/tessellate/ai/tool_say.py:607 |
+| `_deleted_document` | src/tessellate/ai/tool_say.py:754 |
+| `_diagram` | src/tessellate/ai/tool_say.py:808 |
+| `_documents` | src/tessellate/ai/tool_say.py:347 |
+| `_due_day` | src/tessellate/ai/tool_say.py:398 |
+| `_edited_document` | src/tessellate/ai/tool_say.py:747 |
+| `_edited_note` | src/tessellate/ai/tool_say.py:615 |
+| `_error` | src/tessellate/ai/tool_say.py:955 |
+| `_filed_lead` | src/tessellate/ai/tool_say.py:84 |
+| `_filed_where` | src/tessellate/ai/tool_say.py:209 |
+| `_files` | src/tessellate/ai/tool_say.py:496 |
+| `_found` | src/tessellate/ai/tool_say.py:595 |
+| `_found_notes` | src/tessellate/ai/tool_say.py:39 |
+| `_get_document` | src/tessellate/ai/tool_say.py:360 |
+| `_get_note` | src/tessellate/ai/tool_say.py:216 |
+| `_goals_edited` | src/tessellate/ai/tool_say.py:865 |
+| `_goals_listed` | src/tessellate/ai/tool_say.py:871 |
+| `_help` | src/tessellate/ai/tool_say.py:416 |
+| `_learned_checked` | src/tessellate/ai/tool_say.py:711 |
+| `_library` | src/tessellate/ai/tool_say.py:556 |
+| `_linked` | src/tessellate/ai/tool_say.py:687 |
+| `_list_notes` | src/tessellate/ai/tool_say.py:154 |
+| `_list_notes_said` | src/tessellate/ai/tool_say.py:343 |
+| `_list_notes_table` | src/tessellate/ai/tool_say.py:332 |
+| `_listed_notes` | src/tessellate/ai/tool_say.py:663 |
+| `_lower_first` | src/tessellate/ai/tool_say.py:829 |
+| `_map_from_note` | src/tessellate/ai/tool_say.py:765 |
+| `_map_link` | src/tessellate/ai/tool_say.py:784 |
+| `_map_node` | src/tessellate/ai/tool_say.py:779 |
+| `_mindmap` | src/tessellate/ai/tool_say.py:548 |
+| `_mindmap_made` | src/tessellate/ai/tool_say.py:758 |
+| `_month` | src/tessellate/ai/tool_say.py:674 |
+| `_moved` | src/tessellate/ai/tool_say.py:771 |
+| `_named_counts` | src/tessellate/ai/tool_say.py:291 |
+| `_note_deleted` | src/tessellate/ai/tool_say.py:840 |
+| `_note_restored` | src/tessellate/ai/tool_say.py:844 |
+| `_overview` | src/tessellate/ai/tool_say.py:304 |
+| `_path` | src/tessellate/ai/tool_say.py:247 |
+| `_person` | src/tessellate/ai/tool_say.py:681 |
+| `_pinned` | src/tessellate/ai/tool_say.py:643 |
+| `_placed` | src/tessellate/ai/tool_say.py:816 |
+| `_plan` | src/tessellate/ai/tool_say.py:891 |
+| `_preference` | src/tessellate/ai/tool_say.py:849 |
+| `_propose` | src/tessellate/ai/tool_say.py:574 |
+| `_read_file` | src/tessellate/ai/tool_say.py:509 |
+| `_read_text` | src/tessellate/ai/tool_say.py:517 |
+| `_read_url` | src/tessellate/ai/tool_say.py:588 |
+| `_related` | src/tessellate/ai/tool_say.py:237 |
+| `_reminder_done` | src/tessellate/ai/tool_say.py:834 |
+| `_reminder_set` | src/tessellate/ai/tool_say.py:821 |
+| `_reminders` | src/tessellate/ai/tool_say.py:367 |
+| `_rows_under` | src/tessellate/ai/tool_say.py:324 |
+| `_run_skill` | src/tessellate/ai/tool_say.py:897 |
+| `_screen` | src/tessellate/ai/tool_say.py:948 |
+| `_search_board` | src/tessellate/ai/tool_say.py:538 |
+| `_search_notes` | src/tessellate/ai/tool_say.py:186 |
+| `_similar` | src/tessellate/ai/tool_say.py:228 |
+| `_skill_deleted` | src/tessellate/ai/tool_say.py:879 |
+| `_skill_saved` | src/tessellate/ai/tool_say.py:854 |
+| `_skills` | src/tessellate/ai/tool_say.py:406 |
+| `_span_chips` | src/tessellate/ai/tool_say.py:132 |
+| `_span_lead` | src/tessellate/ai/tool_say.py:104 |
+| `_span_list` | src/tessellate/ai/tool_say.py:139 |
+| `_span_parts` | src/tessellate/ai/tool_say.py:115 |
+| `_span_split` | src/tessellate/ai/tool_say.py:126 |
+| `_stale` | src/tessellate/ai/tool_say.py:667 |
+| `_structure` | src/tessellate/ai/tool_say.py:315 |
+| `_summary` | src/tessellate/ai/tool_say.py:271 |
+| `_tag` | src/tessellate/ai/tool_say.py:735 |
+| `_tagged` | src/tessellate/ai/tool_say.py:630 |
+| `_time` | src/tessellate/ai/tool_say.py:55 |
+| `_tool_described` | src/tessellate/ai/tool_say.py:457 |
+| `_tool_name` | src/tessellate/ai/tool_say.py:435 |
+| `_tools` | src/tessellate/ai/tool_say.py:442 |
+| `_total` | src/tessellate/ai/tool_say.py:181 |
+| `_web` | src/tessellate/ai/tool_say.py:579 |
+| `_whiteboard` | src/tessellate/ai/tool_say.py:525 |
+| `_window_said` | src/tessellate/ai/tool_say.py:386 |
+| `_written_rows` | src/tessellate/ai/tool_say.py:99 |
+| `count_word_of` | src/tessellate/ai/tool_say.py:328 |
+| `form_args` | src/tessellate/ai/tool_say.py:980 |
+| `matched` | src/tessellate/ai/tool_say.py:172 |
+| `say` | src/tessellate/ai/tool_say.py:985 |
 
 ### src/tessellate/ai/tool_say_links.py (16)
 
@@ -25242,6 +25237,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `link` | src/tessellate/ai/tool_say_links.py:49 |
 | `note_at` | src/tessellate/ai/tool_say_links.py:29 |
 | `settings_at` | src/tessellate/ai/tool_say_links.py:41 |
+
+### src/tessellate/ai/tool_say_lists.py (6)
+
+| Name | File:line |
+|---|---|
+| `_did` | src/tessellate/ai/tool_say_lists.py:41 |
+| `_history_said` | src/tessellate/ai/tool_say_lists.py:49 |
+| `_studying` | src/tessellate/ai/tool_say_lists.py:60 |
+| `_summary_lead` | src/tessellate/ai/tool_say_lists.py:23 |
+| `_summary_line` | src/tessellate/ai/tool_say_lists.py:13 |
+| `_summary_said` | src/tessellate/ai/tool_say_lists.py:32 |
 
 ### src/tessellate/ai/toolrank.py (9)
 
