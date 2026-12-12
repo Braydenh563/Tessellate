@@ -677,6 +677,8 @@
       }
       count.textContent = `${at + 1} of ${ranges.length}`;
       if (globalThis.CSS?.highlights && globalThis.Highlight) {
+        //: The tint's sheet comes with the first find (`LAZY_MODULES.highlightTints`): a `::highlight` rule restyles the whole page when its sheet lands.
+        ensureModule("highlightTints");
         globalThis.CSS.highlights.set("reading-find", new globalThis.Highlight(...ranges));
       }
       const rect = ranges[at].getBoundingClientRect();

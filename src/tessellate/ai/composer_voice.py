@@ -63,7 +63,7 @@ VOICE: dict[str, str] = {
     "open_quote": "“",
     "close_quote": "”",
     "open_paren": " (",
-    "close_paren": ")",
+    "close_paren": ")", "close_each": " each)",
     "and": " and ",
     "to_span": " to ",
     "on_day": ", on ",
@@ -761,7 +761,7 @@ def _review_filed(v: _Voice, views: list[NoteView]) -> None:
         v.t("and" if tied else "v_review_then") if i else None
         v.t("bold").filed(cat, next(w for w in views if str(w.note.get("category")) == cat).id).t("bold")
         if not tied or i:
-            v.t("open_paren").m(_count_word(n) + (" each" if tied else "")).t("close_paren")
+            v.t("open_paren").m(_count_word(n)).t("close_each" if tied else "close_paren")
     v.t("stop")
 
 

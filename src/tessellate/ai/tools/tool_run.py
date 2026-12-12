@@ -19,7 +19,6 @@ from tessellate.core import activity, deps, events
 from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
 from tessellate.ai.tools.tool_table import TOOLS
-from tessellate.ai.tools._common import off_pane
 from tessellate.ai.tools.tool_sets import WRITE_TOOLS, tool_enabled
 from tessellate.ai.tools.tool_failure import handler_failure
 
@@ -137,7 +136,7 @@ def _precheck(session: Session, name: str, arguments: dict) -> tuple[dict, dict 
     deps.get_config()  # a call runs inside the app: the user's settings, never the defaults
     if not tool_enabled(name):
         #: The web switch is its own pane (L-chat-363), the rest sit under Tools it can use.
-        pane = off_pane(name)
+        pane = _common.off_pane(name)
         return {}, {"error": f"The '{name}' tool is turned off in Settings, {pane}"}
     #: Stop landed while the model call that chose this write was in flight:
     #: the write is discarded, not run late (the stream only sees Stop between

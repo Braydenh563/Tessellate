@@ -5729,7 +5729,7 @@ def test_a_date_or_time_field_is_the_picker_recipe() -> None:
     read typed words with `ai/when`, never a second picker built by hand."""
     selects = with_pieces("sheets-selects.js")
     boot = selects[selects.index("function watchForSelects()"):]
-    boot = boot[: boot.index("new MutationObserver")]
+    boot = boot[: boot.index("bodyNodesAdded.records.push")]
     assert 'querySelectorAll(\'input:is([type="date"], [type="time"], [type="datetime-local"])\')' in boot and "enhanceDateField(field)" in boot
     body = selects[selects.index("function enhanceDateField(input)"):]
     body = body[: body.index("\n}\n")]

@@ -46,7 +46,7 @@
     outline: 2px solid Highlight;
     outline-offset: 1px;
   }
-  :disabled, [aria-disabled="true"] {
+  :is(button, input, select, textarea, option, optgroup, fieldset):disabled, [aria-disabled="true"] {
     color: GrayText;
   }
 }

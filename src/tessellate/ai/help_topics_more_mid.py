@@ -848,7 +848,7 @@ MID_TOPICS.extend(
                 "after it, \"before the edit\". In Ask, the same menu keeps the answer as a "
                 "note, a document, a mind map or flashcards, or sets a reminder to come back "
                 "to it, and rates it good or not good (kept in answer_gold.jsonl in your data "
-                "folder, never sent anywhere), each with Undo."
+                "folder, never sent anywhere), each with Undo. On a phone a Chat answer shows only Copy and the dots."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

@@ -159,14 +159,23 @@ function syncChatJumpLatest() {
   if (transcript?.classList.contains("chat-transcript")) {
     const had = transcript.classList.contains("has-jump-gap");
     const spare = pane.scrollHeight - pane.clientHeight; // read before the strip changes the pane's height
-    if (!had) transcript.classList.add("has-jump-gap");
-    const gap = parseFloat(getComputedStyle(transcript).paddingBottom) || 0;
+    //: **Both reads before any write** (L-chat-534): the strip's height is a CSS constant per width, kept from the
+    //: last time it was read with the strip on, so a frame that changes nothing writes nothing (adding the class to
+    //: read the gap and removing it again forced a style pass and a layout at every streamed block, 4x CPU).
+    const width = typeof innerWidth === "number" ? innerWidth : 0;
+    const kept = (syncChatJumpLatest.gaps ||= {});
+    if (kept[width] === undefined) {
+      if (!had) transcript.classList.add("has-jump-gap");
+      kept[width] = parseFloat(getComputedStyle(transcript).paddingBottom) || 0;
+      if (!had) transcript.classList.remove("has-jump-gap");
+    }
+    const gap = kept[width]; // the strip's height, kept per window width: read with the class on, once
     //: **`spare > 0` first (INBOX 1696, "spasm up and down really fast").** A pane never reports a scrollHeight
     //: under its clientHeight, so a thread that fits reads a spare of 0 and `0 + gap` beat the slack on every
     //: other call: the strip went on, off, on, off at each stream delta, resizing the pane by 45px each time
     //: (69 reversals in 3.5s at 4x). A strip is only for a thread that really overflows.
     const needed = hasMessages && spare > 0 && spare + (had ? 0 : gap) > SCROLL_STICK_SLACK;
-    if (!needed) transcript.classList.remove("has-jump-gap");
+    if (needed !== had) transcript.classList[needed ? "add" : "remove"]("has-jump-gap");
     //: A pane that was following the end keeps following it through the resize.
     if (needed !== had && pane.dataset.stuck !== "0") pane.scrollTop = pane.scrollHeight;
   }

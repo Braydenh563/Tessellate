@@ -12217,10 +12217,6 @@ body.printing-doc #doc-preview p,
 .library-file-find-count {
   white-space: nowrap;
 }
-::highlight(reading-find) {
-  background-color: var(--accent-soft);
-  color: var(--ink);
-}
 
 /* **Text inside a shape** (WHITEBOARD_PLAN decision 12; `wbPaintShapeLabel`).
    The label is the shape's own SVG text, in board units, so it scales with
