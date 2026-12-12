@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9658, frontend ids 2930, CSS sections 557, backend routes 801, backend modules 13917, test files 4069, tests 28672, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9658, frontend ids 2930, CSS sections 557, backend routes 801, backend modules 13917, test files 4070, tests 28678, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9658)
 
@@ -636,46 +636,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addReminder` | frontend/js/shell-reminders.js:1573 |
+| `addReminder` | frontend/js/shell-reminders.js:1569 |
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:874 |
-| `curtainShell` | frontend/js/shell-reminders.js:1715 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1624 |
-| `edgeFadeRead` | frontend/js/shell-reminders.js:453 |
-| `edgeFadeWire` | frontend/js/shell-reminders.js:490 |
+| `clipText` | frontend/js/shell-reminders.js:870 |
+| `curtainShell` | frontend/js/shell-reminders.js:1711 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1620 |
+| `edgeFadeRead` | frontend/js/shell-reminders.js:449 |
+| `edgeFadeWire` | frontend/js/shell-reminders.js:486 |
 | `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1739 |
-| `loadReminders` | frontend/js/shell-reminders.js:969 |
-| `markScrollEdge` | frontend/js/shell-reminders.js:568 |
-| `markTabBarRecede` | frontend/js/shell-reminders.js:643 |
-| `notePreviewText` | frontend/js/shell-reminders.js:909 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1519 |
-| `onScrollEdge` | frontend/js/shell-reminders.js:675 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1345 |
-| `presetDate` | frontend/js/shell-reminders.js:1407 |
-| `previewBlocks` | frontend/js/shell-reminders.js:901 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1679 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1540 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1387 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1528 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1382 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1074 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1066 |
-| `reminderItem` | frontend/js/shell-reminders.js:1156 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1564 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1552 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1362 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1735 |
+| `loadReminders` | frontend/js/shell-reminders.js:965 |
+| `markScrollEdge` | frontend/js/shell-reminders.js:564 |
+| `markTabBarRecede` | frontend/js/shell-reminders.js:639 |
+| `notePreviewText` | frontend/js/shell-reminders.js:905 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1515 |
+| `onScrollEdge` | frontend/js/shell-reminders.js:671 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1341 |
+| `presetDate` | frontend/js/shell-reminders.js:1403 |
+| `previewBlocks` | frontend/js/shell-reminders.js:897 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1675 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1536 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1383 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1524 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1378 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1070 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1062 |
+| `reminderItem` | frontend/js/shell-reminders.js:1152 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1560 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1548 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1358 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:788 |
-| `setDue` | frontend/js/shell-reminders.js:1456 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:784 |
+| `setDue` | frontend/js/shell-reminders.js:1452 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:884 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1470 |
-| `syncEdgeFade` | frontend/js/shell-reminders.js:462 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1462 |
-| `syncScrollEdges` | frontend/js/shell-reminders.js:729 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:880 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1466 |
+| `syncEdgeFade` | frontend/js/shell-reminders.js:458 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1458 |
+| `syncScrollEdges` | frontend/js/shell-reminders.js:725 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
 | `tabBarRead` | frontend/js/shell-reminders.js:252 |
@@ -683,12 +683,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1400 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1482 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1121 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:835 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:861 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:852 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1396 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1478 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1117 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:831 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:857 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:848 |
 
 ### frontend/js/markdown.js (33)
 
@@ -2196,34 +2196,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAct` | frontend/js/avatars-act.js:126 |
-| `nameMarkBuddyAim` | frontend/js/avatars-act.js:392 |
-| `nameMarkBuddyCurlUp` | frontend/js/avatars-act.js:517 |
-| `nameMarkBuddyFrames` | frontend/js/avatars-act.js:489 |
-| `nameMarkBuddyGetUp` | frontend/js/avatars-act.js:521 |
-| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars-act.js:715 |
-| `nameMarkBuddyHalt` | frontend/js/avatars-act.js:537 |
-| `nameMarkBuddyHasAtlas` | frontend/js/avatars-act.js:486 |
-| `nameMarkBuddyKeepFrame` | frontend/js/avatars-act.js:528 |
-| `nameMarkBuddyLieDown` | frontend/js/avatars-act.js:507 |
-| `nameMarkBuddyLieRoom` | frontend/js/avatars-act.js:278 |
-| `nameMarkBuddyNextVariant` | frontend/js/avatars-act.js:116 |
-| `nameMarkBuddyPickVariant` | frontend/js/avatars-act.js:298 |
+| `nameMarkBuddyAct` | frontend/js/avatars-act.js:130 |
+| `nameMarkBuddyAim` | frontend/js/avatars-act.js:396 |
+| `nameMarkBuddyCurlUp` | frontend/js/avatars-act.js:521 |
+| `nameMarkBuddyFrames` | frontend/js/avatars-act.js:493 |
+| `nameMarkBuddyGetUp` | frontend/js/avatars-act.js:525 |
+| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars-act.js:719 |
+| `nameMarkBuddyHalt` | frontend/js/avatars-act.js:541 |
+| `nameMarkBuddyHasAtlas` | frontend/js/avatars-act.js:490 |
+| `nameMarkBuddyKeepFrame` | frontend/js/avatars-act.js:532 |
+| `nameMarkBuddyLieDown` | frontend/js/avatars-act.js:511 |
+| `nameMarkBuddyLieRoom` | frontend/js/avatars-act.js:282 |
+| `nameMarkBuddyNextVariant` | frontend/js/avatars-act.js:120 |
+| `nameMarkBuddyPickVariant` | frontend/js/avatars-act.js:302 |
 | `nameMarkBuddyQuietEnter` | frontend/js/avatars-act.js:27 |
 | `nameMarkBuddyQuietWay` | frontend/js/avatars-act.js:23 |
-| `nameMarkBuddyRefit` | frontend/js/avatars-act.js:66 |
-| `nameMarkBuddyRefitClear` | frontend/js/avatars-act.js:101 |
-| `nameMarkBuddyRelease` | frontend/js/avatars-act.js:566 |
-| `nameMarkBuddyScene` | frontend/js/avatars-act.js:349 |
-| `nameMarkBuddySchedule` | frontend/js/avatars-act.js:593 |
-| `nameMarkBuddySettleIn` | frontend/js/avatars-act.js:700 |
-| `nameMarkBuddySettleKind` | frontend/js/avatars-act.js:694 |
+| `nameMarkBuddyRefit` | frontend/js/avatars-act.js:64 |
+| `nameMarkBuddyRefitClear` | frontend/js/avatars-act.js:105 |
+| `nameMarkBuddyRelease` | frontend/js/avatars-act.js:570 |
+| `nameMarkBuddyScene` | frontend/js/avatars-act.js:353 |
+| `nameMarkBuddySchedule` | frontend/js/avatars-act.js:597 |
+| `nameMarkBuddySettleIn` | frontend/js/avatars-act.js:704 |
+| `nameMarkBuddySettleKind` | frontend/js/avatars-act.js:698 |
 | `nameMarkBuddyShowy` | frontend/js/avatars-act.js:16 |
-| `nameMarkBuddyState` | frontend/js/avatars-act.js:650 |
-| `nameMarkBuddyStateOf` | frontend/js/avatars-act.js:643 |
-| `nameMarkBuddyTilt` | frontend/js/avatars-act.js:465 |
-| `nameMarkBuddyTraits` | frontend/js/avatars-act.js:627 |
-| `nameMarkBuddyVary` | frontend/js/avatars-act.js:319 |
+| `nameMarkBuddyState` | frontend/js/avatars-act.js:654 |
+| `nameMarkBuddyStateOf` | frontend/js/avatars-act.js:647 |
+| `nameMarkBuddyTilt` | frontend/js/avatars-act.js:469 |
+| `nameMarkBuddyTraits` | frontend/js/avatars-act.js:631 |
+| `nameMarkBuddyVary` | frontend/js/avatars-act.js:323 |
 | `nameMarkBuddyWalkIn` | frontend/js/avatars-act.js:44 |
 
 ### frontend/js/avatars-acts.js (7)
@@ -2299,28 +2299,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyNapMs` | frontend/js/avatars-follow.js:250 |
 | `nameMarkBuddyPanelMoving` | frontend/js/avatars-follow.js:348 |
 | `nameMarkBuddyPropGaps` | frontend/js/avatars-follow.js:429 |
-| `nameMarkBuddyTempo` | frontend/js/avatars-follow.js:498 |
+| `nameMarkBuddyTempo` | frontend/js/avatars-follow.js:505 |
 | `nameMarkBuddyTempoLaid` | frontend/js/avatars-follow.js:491 |
 
 ### frontend/js/avatars-go.js (15)
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyBurst` | frontend/js/avatars-go.js:714 |
-| `nameMarkBuddyFlip` | frontend/js/avatars-go.js:638 |
+| `nameMarkBuddyBurst` | frontend/js/avatars-go.js:712 |
+| `nameMarkBuddyFlip` | frontend/js/avatars-go.js:636 |
 | `nameMarkBuddyGo` | frontend/js/avatars-go.js:6 |
-| `nameMarkBuddyHover` | frontend/js/avatars-go.js:389 |
-| `nameMarkBuddyLandNear` | frontend/js/avatars-go.js:363 |
-| `nameMarkBuddyLedgeRuns` | frontend/js/avatars-go.js:311 |
-| `nameMarkBuddyPet` | frontend/js/avatars-go.js:411 |
-| `nameMarkBuddyPivot` | frontend/js/avatars-go.js:461 |
-| `nameMarkBuddyPoof` | frontend/js/avatars-go.js:662 |
-| `nameMarkBuddyReleaseVelocity` | frontend/js/avatars-go.js:291 |
-| `nameMarkBuddyRubbed` | frontend/js/avatars-go.js:472 |
-| `nameMarkBuddySquash` | frontend/js/avatars-go.js:248 |
-| `nameMarkBuddyStride` | frontend/js/avatars-go.js:234 |
-| `nameMarkBuddyStrokes` | frontend/js/avatars-go.js:429 |
-| `nameMarkBuddyWorld` | frontend/js/avatars-go.js:324 |
+| `nameMarkBuddyHover` | frontend/js/avatars-go.js:387 |
+| `nameMarkBuddyLandNear` | frontend/js/avatars-go.js:361 |
+| `nameMarkBuddyLedgeRuns` | frontend/js/avatars-go.js:309 |
+| `nameMarkBuddyPet` | frontend/js/avatars-go.js:409 |
+| `nameMarkBuddyPivot` | frontend/js/avatars-go.js:459 |
+| `nameMarkBuddyPoof` | frontend/js/avatars-go.js:660 |
+| `nameMarkBuddyReleaseVelocity` | frontend/js/avatars-go.js:289 |
+| `nameMarkBuddyRubbed` | frontend/js/avatars-go.js:470 |
+| `nameMarkBuddySquash` | frontend/js/avatars-go.js:246 |
+| `nameMarkBuddyStride` | frontend/js/avatars-go.js:232 |
+| `nameMarkBuddyStrokes` | frontend/js/avatars-go.js:427 |
+| `nameMarkBuddyWorld` | frontend/js/avatars-go.js:322 |
 
 ### frontend/js/avatars-lines.js (11)
 
@@ -2357,7 +2357,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyCue` | frontend/js/avatars-mind.js:599 |
+| `nameMarkBuddyCue` | frontend/js/avatars-mind.js:601 |
 | `nameMarkBuddyDecide` | frontend/js/avatars-mind.js:9 |
 | `nameMarkBuddyDrift` | frontend/js/avatars-mind.js:326 |
 | `nameMarkBuddyExpress` | frontend/js/avatars-mind.js:233 |
@@ -2497,7 +2497,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyHint` | frontend/js/avatars-sync.js:133 |
+| `nameMarkBuddyHint` | frontend/js/avatars-sync.js:134 |
 | `nameMarkBuddyNudge` | frontend/js/avatars-sync.js:8 |
 | `syncNameMarkBuddy` | frontend/js/avatars-sync.js:19 |
 
@@ -2520,10 +2520,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyObserver` | frontend/js/avatars-travel.js:12 |
 | `nameMarkBuddyOnBoard` | frontend/js/avatars-travel.js:210 |
 | `nameMarkBuddyRoute` | frontend/js/avatars-travel.js:531 |
-| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:640 |
+| `nameMarkBuddyTravel` | frontend/js/avatars-travel.js:638 |
 | `nameMarkBuddyTuck` | frontend/js/avatars-travel.js:253 |
 | `nameMarkBuddyWatch` | frontend/js/avatars-travel.js:51 |
-| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:628 |
+| `nameMarkBuddyWay` | frontend/js/avatars-travel.js:626 |
 | `nmbArmKeys` | frontend/js/avatars-travel.js:575 |
 
 ### frontend/js/avatars-views.js (12)
@@ -3178,19 +3178,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `companionMenuStopWalk` | frontend/js/companion-menu.js:212 |
-| `companionPathAt` | frontend/js/companion-menu.js:1183 |
-| `companionPathEase` | frontend/js/companion-menu.js:1175 |
-| `companionPathKind` | frontend/js/companion-menu.js:1199 |
-| `companionPathPeak` | frontend/js/companion-menu.js:1206 |
-| `companionPathPlan` | frontend/js/companion-menu.js:1216 |
+| `companionPathAt` | frontend/js/companion-menu.js:1181 |
+| `companionPathEase` | frontend/js/companion-menu.js:1173 |
+| `companionPathKind` | frontend/js/companion-menu.js:1197 |
+| `companionPathPeak` | frontend/js/companion-menu.js:1204 |
+| `companionPathPlan` | frontend/js/companion-menu.js:1214 |
 | `mountBuddyPresets` | frontend/js/companion-menu.js:667 |
 | `nameMarkBuddyApplyPreset` | frontend/js/companion-menu.js:647 |
-| `nameMarkBuddyHome` | frontend/js/companion-menu.js:1127 |
+| `nameMarkBuddyHome` | frontend/js/companion-menu.js:1125 |
 | `nameMarkBuddyKeepPresets` | frontend/js/companion-menu.js:616 |
 | `nameMarkBuddyMenu` | frontend/js/companion-menu.js:248 |
 | `nameMarkBuddyPresets` | frontend/js/companion-menu.js:608 |
 | `nameMarkBuddySavePreset` | frontend/js/companion-menu.js:624 |
-| `nameMarkBuddyVisit` | frontend/js/companion-menu.js:1049 |
+| `nameMarkBuddyVisit` | frontend/js/companion-menu.js:1047 |
 | `nameMarkViewerActs` | frontend/js/companion-menu.js:188 |
 | `nameMarkViewerBlinks` | frontend/js/companion-menu.js:586 |
 | `nameMarkViewerFace` | frontend/js/companion-menu.js:567 |
@@ -3269,7 +3269,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `companionTravelChoose` | frontend/js/companion-travel.js:64 |
 | `companionTravelEnd` | frontend/js/companion-travel.js:105 |
 | `companionTravelFx` | frontend/js/companion-travel.js:84 |
-| `companionTravelPlay` | frontend/js/companion-travel.js:313 |
+| `companionTravelPlay` | frontend/js/companion-travel.js:311 |
 | `companionTravelSteps` | frontend/js/companion-travel.js:129 |
 | `companionTravelWeights` | frontend/js/companion-travel.js:45 |
 
@@ -35603,7 +35603,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28672)
+## Tests (28678)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37748,7 +37748,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_models_status_1662.py | 5 |
 | tests/test_lag_observers_batched.py | 5 |
 | tests/test_lag_owner_log_1122.py | 3 |
-| tests/test_lag_owner_log_1212b.py | 2 |
+| tests/test_lag_owner_log_1212b.py | 7 |
 | tests/test_lag_panel_moving_1591.py | 4 |
 | tests/test_lag_reader_1716.py | 2 |
 | tests/test_lag_request_names_1848.py | 2 |
@@ -39391,6 +39391,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_warm12_1101.py | 10 |
 | tests/test_warm_no_bundle_pull.py | 6 |
 | tests/test_warm_reads_l169.py | 3 |
+| tests/test_warm_timer_955.py | 1 |
 | tests/test_watched_run_after_reload_l514.py | 2 |
 | tests/test_wb2_1025.py | 14 |
 | tests/test_wb3_format_1026.py | 2 |
@@ -40104,12 +40105,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:227 |
+| Needs hardware | docs/roadmap/LEDGER.md:226 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:223 |
+| Owner calls | docs/roadmap/LEDGER.md:222 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40291,7 +40292,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:231 |
+| Plan session briefs | docs/roadmap/LEDGER.md:230 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40353,25 +40354,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:33 |
-| chat | docs/roadmap/LEDGER.md:247 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:331 |
+| chat | docs/roadmap/LEDGER.md:246 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:330 |
 | documents | docs/roadmap/LEDGER.md:94 |
-| documents | docs/roadmap/LEDGER.md:271 |
-| general | docs/roadmap/LEDGER.md:164 |
+| documents | docs/roadmap/LEDGER.md:270 |
+| general | docs/roadmap/LEDGER.md:162 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:235 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:343 |
+| graph | docs/roadmap/LEDGER.md:234 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:342 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:120 |
-| mindmap | docs/roadmap/LEDGER.md:283 |
+| mindmap | docs/roadmap/LEDGER.md:282 |
 | timeline | docs/roadmap/LEDGER.md:145 |
-| timeline | docs/roadmap/LEDGER.md:307 |
+| timeline | docs/roadmap/LEDGER.md:306 |
 | ui-modernisation | docs/roadmap/LEDGER.md:122 |
-| ui-modernisation | docs/roadmap/LEDGER.md:295 |
+| ui-modernisation | docs/roadmap/LEDGER.md:294 |
 | whiteboard | docs/roadmap/LEDGER.md:90 |
-| whiteboard | docs/roadmap/LEDGER.md:259 |
+| whiteboard | docs/roadmap/LEDGER.md:258 |
 | world-class | docs/roadmap/LEDGER.md:147 |
-| world-class | docs/roadmap/LEDGER.md:319 |
+| world-class | docs/roadmap/LEDGER.md:318 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

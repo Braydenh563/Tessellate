@@ -1845,7 +1845,7 @@ installStandIns(LAZY_ENTRY_POINTS);
 //: the server is gone, when no script can be fetched (quick-note.js).
 //: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
 //: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
-//: After the parse: `ensureModule` needs lazy-entries.js, a later script a slow boot had not run at 3 s (L-world-class-949).
+//: After the parse: `ensureModule` needs lazy-entries.js, a later script a slow boot had not run at 3 s (L-world-class-949; a timer fired first threw on `lazyFiles`, L-world-class-955).
 whenScriptsLoaded().then(() => {
   setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000);
 });
