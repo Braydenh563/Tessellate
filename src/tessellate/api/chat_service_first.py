@@ -182,6 +182,11 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
             yield event
         return
     yield {"type": "answer", "delta": planned["line"]}
+    yield from _planned_tail(planned, parsed, card, say)
+
+
+def _planned_tail(planned: dict, parsed: dict, card: dict | None, say: dict) -> Iterator[dict]:
+    """What follows an act's line: its Confirm card, the buttons for what the name matched, or the page it opens."""
     if card:
         yield {**card, "_say": say}
     elif planned.get("open"):

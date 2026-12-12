@@ -377,6 +377,11 @@ def _choice(turn: Turn, r: _Read) -> bool:
     return True
 
 
+def reshapes(question: str) -> bool:
+    """True for "make it shorter", "tl;dr": the last answer cut, not asked again (`api/chat_service._brief`)."""
+    return bool(_AGAIN.match(plain(question)))
+
+
 def _again(turn: Turn, r: _Read) -> bool:
     """"Make it shorter", "say that in 24 hour time": the last answer again."""
     m = _AGAIN.match(r.low)

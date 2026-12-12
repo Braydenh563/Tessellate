@@ -596,21 +596,31 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
         body.answer_from = "notes"
     _apply_scope(session, body)
     _apply_open(session, body)
+    #: A bare "keep it short" asks the turn before again (L-chat-420), so it is read before a held directive could take it.
+    body, shapes = _brief(body, again=True)
     #: Held directives ("talk like a pirate" until stopped, `api/chat_held.py`): one hook for Chat, Ask and the popup agent.
     held = chat_held.begin(body, session)
     if held is not None and held.reply is not None:
         return chat_held.replied(held)
     said = body.question
-    #: "Just the count", "in one line", "keep it short": taken off before the subject is read, then honoured (L-chat-420).
-    asked, shapes = composer_brevity.read(body.question, [t.model_dump() for t in body.history])
-    if asked != body.question:
-        body = body.model_copy(update={"question": asked, "raw_question": None})
+    if not shapes:
+        body, shapes = _brief(body, again=False)
     with chat_directives.scope(held):
         req = _stream_request(body, session)
     lines = composer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req)
     lines = private_turn.stepped(chat_directives.stepped(lines, held), body.private)
     return _stop_when_gone(req, chat_held.shaped(lines, held, said))
 
+
+def _brief(body: ChatRequest, *, again: bool) -> tuple[ChatRequest, frozenset[str]]:
+    """"Just the count", "in one line", "keep it short": taken off before the subject is read, then honoured
+    (L-chat-420). `again` reads only a turn that is nothing but those words."""
+    if again != composer_brevity.alone(body.question) or (again and chat_directives.reshapes(body.question)):
+        return body, frozenset()
+    asked, shapes = composer_brevity.read(body.question, [t.model_dump() for t in body.history])
+    if asked != body.question:
+        body = body.model_copy(update={"question": asked, "raw_question": None})
+    return body, shapes
 
 async def _stop_when_gone(req, lines):  # noqa: ANN001
     """The chat turn's lines, with the browser's Stop made the model's Stop (audit 1028 E3);

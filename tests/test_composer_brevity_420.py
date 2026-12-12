@@ -87,4 +87,5 @@ def test_the_four_reported_questions(client, session, monkeypatch, notes_only):
     assert _said(client, "When did I last write something about bread", notes_only=notes_only).startswith("You last wrote about bread on ")
     history = [{"question": "what did I write about bread", "answer": "You have three notes about bread.\n\nYou wrote x."}]
     #: The turn before asked again, its lead alone (the composer varies its opening after a turn).
-    assert re.fullmatch(r"(?:You have|There are) three notes about bread\.", _said(client, "keep it short", history=history, notes_only=notes_only))
+    #: One sentence with the count; the opener's words vary (L-chat-393).
+    assert re.fullmatch(r"[^.\n]*\bthree notes about bread\.", _said(client, "keep it short", history=history, notes_only=notes_only))

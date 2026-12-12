@@ -26,7 +26,8 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import notebook_stats, question_noise, realise
+from tessellate.ai import question_noise, realise
+from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
 from tessellate.ai import when as when_words
 
@@ -719,7 +720,7 @@ def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | N
     return themed
 
 
-def answer(question: str, session: Session, now: datetime) -> notebook_stats.StatAnswer | None:
+def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """The activity recap, or None when `question` is not an own-activity
     question with a window."""
     from tessellate.ai import question_noise
@@ -732,9 +733,9 @@ def answer(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     rows = _filtered(_events(session, asked.start, asked.end, zone), asked)
     named = _named_on(session, asked.start) if asked.start == asked.end and asked.verb == "all" else []
     if named and not rows:
-        return notebook_stats.StatAnswer(kind="activity", text="\n".join([f"{_head(asked, today)}, your notes say:", *named]), facts=[])
+        return StatAnswer(kind="activity", text="\n".join([f"{_head(asked, today)}, your notes say:", *named]), facts=[])
     if not rows:
-        return notebook_stats.StatAnswer(kind="activity", text=_empty(asked, session, today, zone), facts=[])
+        return StatAnswer(kind="activity", text=_empty(asked, session, today, zone), facts=[])
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
     themed = _themed(session, rows, asked)
@@ -744,14 +745,14 @@ def answer(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     if len(rows) > _LIMIT and not themed:
         lines.append(f"And {len(rows) - _LIMIT} more.")
     facts = [{"when": r[0].isoformat(), "doing": r[1], "kind": r[2], "what": r[3]} for r in rows[:_LIMIT]]
-    return notebook_stats.StatAnswer(kind="activity", text="\n".join(lines), facts=facts)
+    return StatAnswer(kind="activity", text="\n".join(lines), facts=facts)
 
 
 _BOARD_NOUNS = {"board": "(?:white)?boards?|canvas(?:es)?", "map": "mind ?maps?|mindmaps?|maps?"}
 _BOARD_SHOWN = 12
 
 
-def boards(question: str, session: Session, now: datetime) -> notebook_stats.StatAnswer | None:
+def boards(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """"show me my boards", "what maps do I have": the boards or mind maps
     themselves, linked, last changed first (INBOX 1357, class F: both were
     answered from the notes' text). None for any other question."""
@@ -772,7 +773,7 @@ def boards(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     ]
     word = _KIND_WORD[kind]
     if not rows:
-        return notebook_stats.StatAnswer(kind="boards", text=f"You have no {word}s yet.", facts=[])
+        return StatAnswer(kind="boards", text=f"You have no {word}s yet.", facts=[])
     lead = f"You have one {word}:" if len(rows) == 1 else f"You have {_n(len(rows))} {word}s, last changed first:"
     lines = [lead]
     for e in rows[:_BOARD_SHOWN]:
@@ -781,4 +782,4 @@ def boards(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     if len(rows) > _BOARD_SHOWN:
         lines.append(f"And {_n(len(rows) - _BOARD_SHOWN)} more in the Library.")
     facts = [{"kind": kind, "id": e.id, "title": _title_of(e.content)} for e in rows[:_BOARD_SHOWN]]
-    return notebook_stats.StatAnswer(kind="boards", text="\n".join(lines), facts=facts)
+    return StatAnswer(kind="boards", text="\n".join(lines), facts=facts)

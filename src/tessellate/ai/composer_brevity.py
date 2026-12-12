@@ -35,6 +35,11 @@ _COMPILED = tuple((re.compile(pattern, re.I), into, shape) for pattern, into, sh
 _ALONE = re.compile(r"^(?:please )?(?:(?:keep|make) it (?:short|brief|shorter)|shorter|one line|in one line|just the (?:number|count))(?: please)?[.!]?$", re.I)
 
 
+def alone(question: str) -> bool:
+    """True for a turn that is only "keep it short" or "just the count": the turn before, asked again."""
+    return bool(_ALONE.match(" ".join(str(question or "").split()).rstrip("?").rstrip()))
+
+
 def read(question: str, history: Iterable[dict] = ()) -> tuple[str, frozenset[str]]:
     """(the question with its brevity words off, the shapes asked). A turn that is only "keep it short" asks
     the turn before again, shorter; with no turn before it is left as it was."""
