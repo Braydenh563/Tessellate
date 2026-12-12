@@ -875,7 +875,7 @@ function startApp() {
     applyStatusClock();
   });
   const entriesReady = step("load entries", loadEntries);
-  onSurface("notes", () => { loadRecentQuestions(); loadAskHistoryBadge(); loadSuggestions(); loadMostUsed(); });
+  onSurface("notes", () => { loadRecentQuestions(); loadAskHistoryBadge(5000); loadSuggestions(); loadMostUsed(); });
   const templatesReady = step("load templates", loadTemplates);
   templatesReady.then(() =>
     step("set up chat options", () => onSurface("chat", () => {
@@ -1249,7 +1249,7 @@ function confirmDialog(message, options = {}) {
 //: `segment`, when given, adds **one** segmented control under the field: `{label, options: [{value, label, title}], value}`. The dialog then resolves `{text, choice}` instead of a bare string.  One extra control in the dialog that already exists, rather than a second dialog after this one. CLAUDE.md records why in as many words: bookmark URL editing was reported broken five times while working end-to-end every time, and the fault was never the handler, "a second modal that only appears *after* you commit the first is a bad way to expose a second field". Naming a new board and saying what kind of board it is are one decision.
 //: `required: true` (L-general-135): a rename or a name is never blank. Save and Enter then keep the dialog open
 //: with "Type a name first" on the field (spaces count as blank), and Cancel and Escape still answer "".
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false } = {}) {
+function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null } = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay";
@@ -1284,11 +1284,12 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
 
     let settled = false;
     const accept = () => {
-      if (required && !input.value.trim()) {
-        input.setCustomValidity("Type a name first");
-        input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
-      }
-      if (input.reportValidity()) close(input.value.trim());
+      const text = input.value.trim();
+      //: A blank required name, or the sentence `check(text)` returns, keeps the dialog open and is said on the page (L-world-class-948, menus.js).
+      if (required && !text) input.setCustomValidity("Type a name first");
+      else if (check) input.setCustomValidity(check(text) || "");
+      if (input.checkValidity()) close(text);
+      else promptDialog.says(input);
     };
     const close = (answer) => {
       if (settled) return;
@@ -1843,7 +1844,5 @@ installStandIns(LAZY_ENTRY_POINTS);
 //: the server is gone, when no script can be fetched (quick-note.js).
 //: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
 //: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
-//: Started once the scripts have loaded: on a slow load the timer fired before lazy-entries.js defined `lazyFiles` (ReferenceError, L-world-class-955).
-whenScriptsLoaded().then(() => {
-  setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000);
-});
+//: After the parse: `ensureModule` needs lazy-entries.js, which a slow boot had not run at 3 s (L-world-class-949, 955).
+whenScriptsLoaded().then(() => setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000));

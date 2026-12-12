@@ -43,6 +43,8 @@
     chatSendTurn.stage.settle(t);
     if (!t.answerRaw) {
       chatSendTurn.stage.empty(t);
+      //: A turn stopped before its first word is still saved, so the question survives a reload (L-chat-535).
+      if (t.stopped && !opts.replaceLast) await chatSendTurn.stage.persist(t);
       return;
     }
     await chatSendTurn.stage.persist(t);
@@ -241,7 +243,7 @@
       t.chatTip = "";
       t.whyLines = null; // the why event (B30), drawn last
       t.groundingSupport = null; // the stream's own support, saved with a composed turn (INBOX 1706)
-      t.composedNext = []; // a composed answer's own next questions (INBOX 725)
+      t.composedNext = t.previewNext = []; // a composed answer's own next questions (INBOX 725), the draft's (L-chat-551)
       t.turnFrame = null; // what the composed answer showed, echoed with the next turn
       //: **Numbered while it streams, as the Ask tab is** (INBOX 320, the
       //: askcite row): the backend sends the rows so far each time a sentence

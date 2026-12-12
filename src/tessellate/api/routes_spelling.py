@@ -1,8 +1,8 @@
-"""`GET /spelling/own-words`: the words the person's own notes use twice or more
+"""`GET /spelling/own-words`: the words two or more of the person's own notes use
 (INBOX 1731).
 
 The spelling second opinion (`frontend/js/harper-worker.js`) never flags a word
-the person has written at least twice: "arvo", "doco", a friend's surname. The
+the person has written in two notes or documents: "arvo", "doco", a friend's surname. The
 page sends this list to the worker, which keeps it in memory.
 
 **Private notes never contribute.** A note or document marked private, and

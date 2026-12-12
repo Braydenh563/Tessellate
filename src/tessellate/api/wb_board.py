@@ -12,6 +12,7 @@ import json
 import re
 from typing import Literal
 
+from tessellate.repo import NotFound
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
 from pydantic import BaseModel, Field, field_validator
@@ -116,6 +117,12 @@ def _require_board(session: Session, board_id: int | None) -> None:
 def get_whiteboard_state(
     board_id: int | None = None, db: Session = Depends(get_session)
 ) -> WhiteboardStateOut:
+    #: A link to a board that is gone drew an empty board that saved nothing (L-whiteboard-111):
+    #: 404 for no note or a binned one; 0 and no id are the scratch board, which has no note.
+    if board_id:
+        board = BOARDS.find_any(db, board_id)
+        if board is None or BOARDS.is_binned(db, board):
+            raise NotFound("That board is in the bin." if board else "That board could not be found.")
     nodes = whiteboard_repo.rows_on(db, WhiteboardNode, board_id)
     sketches = whiteboard_repo.rows_on(db, WhiteboardSketch, board_id)
     objects = whiteboard_repo.rows_on(db, WhiteboardObject, board_id)

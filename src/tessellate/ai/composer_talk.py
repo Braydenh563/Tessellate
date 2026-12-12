@@ -28,7 +28,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_chips, composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
+from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
 
 #: The charts the app can already draw from the notes, in the order offered.
@@ -514,9 +514,11 @@ class Closing:
     "open" button carries the chips inside it (`also`), since the page keeps
     one offer a turn. `active=False` makes every call a no-op."""
 
-    def __init__(self, session: Session, question: str, today: date, active: bool = True, history: list[dict] | None = None) -> None:
+    def __init__(self, session: Session, question: str, today: date, active: bool = True, history: list[dict] | None = None, lift=None) -> None:  # noqa: ANN001
         self.session, self.question, self.today, self.active = session, question, today, active
         self.history = history
+        #: The questions an answer suggests ("Try ..."), read by the caller (`ask_chips.lift`) so the composer stays inside its boundary.
+        self.lift = lift
         self.chipped = not active
         self.shown: set = set()
         #: A frame was sent: the answer has a subject, so the generic trio is not its chips (F5).
@@ -551,7 +553,7 @@ class Closing:
         prev = previous(self.question, answer, self.today)
         prev.shown |= self.shown
         #: A question the answer suggests ("Try ...") is its first chip, so it can be sent (L-chat-468).
-        lifted = ask_chips.lift(answer)
+        lifted = self.lift(answer) if self.lift else []
         acts = [*lifted, *(c for c in acts_for(self.session, prev, self.today, generic=not self.framed) if c not in lifted)]
         #: A chip that is the question just asked is not a next question (L-chat-327).
         return [c for c in acts if not composer_chips.spent(c, [self.question])][:4]

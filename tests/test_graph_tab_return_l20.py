@@ -42,4 +42,4 @@ def test_the_panel_refit_waits_while_the_map_is_read_again() -> None:
 def test_the_flag_is_set_for_a_reload_of_a_shown_map_and_cleared_after_the_read() -> None:
     body = CANVAS[CANVAS.index("s.refitPending = reframe"):]
     assert "s.refitPending = reframe && Boolean(s.shown);" in body
-    assert body.index("await apiJson(endpoint)") < body.index("s.refitPending = false;")
+    assert body.index("const data = await (endpoint === ") < body.index("s.refitPending = false;")

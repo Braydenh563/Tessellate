@@ -42,7 +42,7 @@
     //: frame after an answer, which can be before the server has kept it; E2E
     //: first-run, 2026-11-03), and a stale 0 left the step unticked.
     const [asks, chats, sample] = await Promise.all([
-      askBadgeTotal ? { total: askBadgeTotal } : apiJson("/ask-history/stats").catch(() => ({ total: 0 })),
+      askBadgeTotal ? { total: askBadgeTotal } : apiJson("/ask-history/stats", { cacheMs: 5000 }).catch(() => ({ total: 0 })),
       apiJson("/conversations?limit=1").catch(() => []),
       apiJson("/help/sample-notebook").catch(() => ({ live: 0, added: true })),
     ]);

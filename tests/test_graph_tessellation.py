@@ -381,10 +381,9 @@ console.log(JSON.stringify({
 def test_a_saved_view_keeps_the_tessellation_look():
     """INBOX 1744 (q31-1110): the view captures the Look and puts it back before
     the layout's change event re-lays the cells out."""
-    capture = _function(GRAPH, "graphCaptureView")
-    assert 'tessLook: prefs.get("graph-tess-look", null) === "hexes" ? "hexes" : "cells"' in capture
-    apply = _function(GRAPH, "graphApplyView")
-    assert apply.index('prefs.set("graph-tess-look", view.tessLook)') < apply.index('prefs.set("graph-layout", view.layout)')
+    assert "graphCaptureSettings()" in _function(GRAPH, "graphCaptureView")  # "graph-tess-look" is a table row
+    apply = _function(GRAPH, "graphApplySettings")
+    assert apply.index('"graph-tess-look"') < apply.index("layout.dispatchEvent")
 
 
 def test_a_new_note_glides_into_its_cell_from_its_category_header():

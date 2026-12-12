@@ -5,7 +5,7 @@ async function renderStatsWidget(body) {
   const stats = await fetchDashStats();
   const total = document.createElement("p");
   total.className = "dash-big";
-  total.textContent = nounCount(stats.total_entries, "note");
+  total.textContent = nounCount(noteEngine.shownTotal(stats.total_entries), "note");
   body.appendChild(total);
 
   // Last-14-days activity strip (theme colours, height = volume).
@@ -516,7 +516,7 @@ async function renderRemindersWidget(body) {
 //: Open goals (kind "goal", not lists), newest first, each a button to the
 //: Goals section with "X of Y done" and the bar the Goals tab draws.
 DASH_WIDGETS.goals.render = async function renderGoalsWidget(body) {
-  const data = await apiJson("/goals?kind=goal&state=open").catch(() => null);
+  const data = await apiJson("/goals?kind=goal&state=open", { cacheMs: 4000 }).catch(() => null);
   const goals = (data?.goals || []).slice(0, 4);
   if (!goals.length) {
     dashEmpty(body, data ? "No open goals." : "Couldn't load your goals.", { label: "ph:plus Add a goal", run: "goals", tab: "notes" });

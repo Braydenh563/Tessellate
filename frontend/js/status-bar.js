@@ -65,6 +65,26 @@ function paintStatusItem(id, { icon, value, label, title, tone = "", shortcut = 
   button.classList.toggle("status-due", tone === "due");
 }
 
+//: The notebook's own total (`/entries/count`, `count_notes`: archived in), with the list's
+//: later adds and bins applied, so the bar and the dashboard say one number: five totals
+//: were on screen at once (L-general-470). The list's own count until it answers. On
+//: `noteEngine` (notes-list.js), not new globals (test_global_scope_ratchet).
+(() => {
+  let counted = null;
+  noteEngine.refreshTotal = () => {
+    const base = noteCountExcludingDrafts();
+    apiJson("/entries/count").then((got) => { counted = { server: Number(got?.count) || 0, base }; renderStatusBar(); }).catch(() => {});
+  };
+  noteEngine.notebookTotal = () => {
+    //: A meaning search makes the list its answer; the notebook is still its own size.
+    if (counted && noteSemanticLoaded()) return counted.server;
+    const now = noteCountExcludingDrafts();
+    return counted ? Math.max(0, counted.server + now - counted.base) : now;
+  };
+  //: What a dashboard total says: the notebook count once known, else the stats route's own.
+  noteEngine.shownTotal = (fallback) => (counted ? noteEngine.notebookTotal() : fallback);
+})();
+
 function renderStatusBar() {
   if (!$("status-bar")) return;
 
@@ -82,8 +102,8 @@ function renderStatusBar() {
     //: Drafts left out, as the Notes list and its sidebar count leave them
     //: out: three places saying three numbers was the owner's "do I have
     //: 29, 30, or 31 notes?".
-    value: entriesEverLoaded ? noteCountExcludingDrafts() : "–",
-    label: noteCountExcludingDrafts() === 1 && entriesEverLoaded ? "note" : "notes",
+    value: entriesEverLoaded ? noteEngine.notebookTotal() : "–",
+    label: noteEngine.notebookTotal() === 1 && entriesEverLoaded ? "note" : "notes",
     title: "Your notebook: click to browse it",
   });
 

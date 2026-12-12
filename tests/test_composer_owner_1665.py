@@ -67,8 +67,8 @@ def test_dump(client, notebook):
 # --- the classes ---------------------------------------------------------------
 
 #: What a paragraph that tells no note says: the count, a group's line, a heading.
-#: The loose line is a sentence since L-chat-465 ("The rest are only loosely related to X.").
-_FRAME = ("You have", "Your university", "The last note is", "The rest are")
+#: The loose line is a heading since L-chat-490 ("Two more notes touch on X only loosely:").
+_FRAME = ("You have", "Your university", "One more note touches", "Two more notes touch", "Three more notes touch", "Four more notes touch")
 QUESTIONS = [QUESTION, "what do I have on courses and study", "Tell me about my courses & study notes"]
 _NUMBERS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12}
 

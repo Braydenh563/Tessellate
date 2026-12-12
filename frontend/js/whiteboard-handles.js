@@ -660,7 +660,8 @@
       return bbox ? { minX: bbox.minX, minY: bbox.minY, maxX: bbox.maxX, maxY: bbox.maxY } : null;
     }
     const { item } = entry;
-    const el = document.querySelector(WB_SELECTOR_BY_KIND[entry.kind](item.id));
+    //: The element only for a size the row does not hold (a card never resized), through the item index.
+    const el = item.width && item.height ? null : wbItemElement(entry.kind, item.id);
     const w = item.width || el?.offsetWidth || WB_CARD_DEFAULT_SIZE.w;
     const h = item.height || el?.offsetHeight || WB_CARD_DEFAULT_SIZE.h;
     return { minX: item.x, minY: item.y, maxX: item.x + w, maxY: item.y + h };
@@ -907,7 +908,7 @@
       let rawDX = 0, rawDY = 0;
       const handleEl = group.append("rect")
         .attr("class", "wb-sketch-resize-handle")
-        .attr("data-handle", handle)
+        .attr("data-handle", handle).call(wbNameHandle)
         .attr("x", hx - 5).attr("y", hy - 5)
         .attr("width", 10).attr("height", 10)
         .style("cursor", `${handle}-resize`)
@@ -1025,7 +1026,7 @@
       .attr("x1", centerX).attr("y1", bbox.minY).attr("x2", centerX).attr("y2", handleY);
     let spin = null, spinLinks = [];
     spinDot = group.append("circle")
-      .attr("class", "wb-sketch-rotate-handle")
+      .attr("class", "wb-sketch-rotate-handle").call(wbNameHandle)
       .attr("cx", centerX).attr("cy", handleY).attr("r", 6)
       .style("cursor", "grab")
       .call(
@@ -1227,7 +1228,7 @@
       let rawDX = 0, rawDY = 0; // this handle's own running total for the drag closure below
       group.append("rect")
         .attr("class", "wb-sketch-resize-handle")
-        .attr("data-handle", handle)
+        .attr("data-handle", handle).call(wbNameHandle)
         .attr("x", hx - 5).attr("y", hy - 5)
         .attr("width", 10).attr("height", 10)
         .style("cursor", `${handle}-resize`)
@@ -1325,7 +1326,7 @@
     // already established for cards.
     let rotateOriginalD = null, rotateLiveD = null, rotateLiveAngle = 0, spinEls = null;
     const shapeGrip = group.append("circle")
-      .attr("class", "wb-sketch-rotate-handle")
+      .attr("class", "wb-sketch-rotate-handle").call(wbNameHandle)
       // r 6, not 7: the card and text-box grip is 12px across
       // (`.wb-rotate-handle`), and 14 against 12 was the one measured difference
       // left between the two recipes.

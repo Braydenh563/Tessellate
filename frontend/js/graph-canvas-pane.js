@@ -379,7 +379,8 @@
         graphPaneFollow();
         return result;
       };
-      wrapped.__graphPaneWrapped = true;
+      //: The original's own fields ride along: `switchTab.sectionOnScreen` read through the wrapper was undefined, so every tab press threw once the map had opened.
+      Object.assign(wrapped, original, { __graphPaneWrapped: true });
       window[name] = wrapped;
     }
     graphPaneFollow();

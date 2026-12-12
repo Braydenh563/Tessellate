@@ -39,6 +39,8 @@
   function askAiOffCause() {
     const s = modelStatus || {};
     const server = s.provider && s.provider !== "ollama" ? "The model server" : "Ollama";
+    //: A fresh install chose no provider: say what Ask does, not that Ollama failed (deep audit 1212 AI row 15).
+    if (s.chat_model_chosen === false && s.ollama_running === false) return "No model is set up, so Ask answers from your notes alone.";
     if (s.ollama_running === false) return `${server} is not answering${s.base_url ? ` at ${s.base_url}` : ""}.`;
     if (!(s.installed_models || []).length) return `${server} is answering but has no models pulled.`;
     return `The chat model "${s.chat_model || "none chosen"}" is not installed.`;
@@ -848,6 +850,11 @@
   //:
   //: Silent on every failure, including the AI not running: an answer that
   //: arrived is not made worse by having nothing to offer after it.
+  //: L-chat-551: a model answer takes the composer's from this turn too, and none after a fallback (decision 21).
+  function askNextInHand(meta, composedNext, stats) {
+    return meta?.composed || composedNext.length ? composedNext : stats?.composition?.fallback ? [] : null;
+  }
+
   async function renderAskFollowups(question, answer, given = null) {
     const strip = $("ask-followups");
     if (!strip) return;
@@ -1315,7 +1322,7 @@
         //: screen. The same contract `offerFollowups` has in the Chat tab. An
         //: answer composed from the notes brings its own (INBOX 725), built
         //: from what it found and did not say, and asks no model for them.
-        const followups = () => renderAskFollowups(question, answerRaw, answerMeta?.composed ? composedNext : null);
+        const followups = () => renderAskFollowups(question, answerRaw, askNextInHand(answerMeta, composedNext, answerStats));
         CLIP_LIMITS.afterAnswer(() => ensureModule("askCompose").then(followups).catch(() => {}).then(announceAskFoot));
       }
       askStatusText("");
@@ -1325,7 +1332,7 @@
         loadRecentQuestions();
         loadMostUsed();
         if (!hinted) {
-          loadAskHistoryBadge();
+          loadAskHistoryBadge(), askReloadAnswer(question);
           if (askHistoryOpen) loadAskHistoryPage(true);
         }
       });

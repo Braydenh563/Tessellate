@@ -18,7 +18,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import tools
+from tessellate.ai import tools, toolwords
 from tessellate.ai.agent_policy import (
     _OUTBOUND_TOOLS,
     _RECOVERY_HINTS,
@@ -146,7 +146,7 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     if c.spec is None:
         return None
     outside = c.state.tainted and parks_when_tainted(c.name) and not _cleared_page(c.state, c.name, c.arguments)
-    if not (tools.needs_confirm(c.name, c.arguments, c.state.approved) or outside):
+    if not (tools.needs_confirm(c.name, c.arguments, c.state.approved) or outside or _unasked_web(c)):
         return None
     if (whole := all_it_names(c.session, c.state, c.name, c.arguments, plan_now) or exact_act_instead(c.session, c.state, c.name, plan_now)) is not None:
         return whole
@@ -173,6 +173,13 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
     #: note text and outside text, and a clipped page could write the line that approves its own request.
     #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).
     return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": c.arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
+
+
+def _unasked_web(c: _Call) -> bool:
+    """L-chat-527: no question words leave the machine unless the person's own message this turn asks for the web.
+    A follow-up such as "what about Zotero" after a web turn parks its search for a card; a skill step or a
+    run the person started (no typed `why`, or `approved`) already chose its tools."""
+    return c.name == "web_search" and bool(c.state.why) and not c.state.approved and not toolwords.asks_web(c.state.asked)
 
 
 def _audit_parked(c: _Call) -> None:

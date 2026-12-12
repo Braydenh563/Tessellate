@@ -33,7 +33,7 @@
  "documents-cm.js::arrow": 413,
  "documents-cm.js::docLiveScanPass": 247,
  "documents-cm.js::docLiveTreePass": 421,
- "documents-code-debug.js::docRunPanel": 275,
+ "documents-code-debug.js::docRunPanel": 259,
  "documents-code-format.js::docFormatMarkupText": 206,
  "documents-code.js::docCodeScan": 425,
  "documents-commands.js::renderDocOutline": 241,

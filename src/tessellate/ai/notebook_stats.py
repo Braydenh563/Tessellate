@@ -327,7 +327,10 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
     #: `ai/recognise.py` (CHAT_PLAN decision 46), so "in March" and "since
     #: Friday" count too.
     window = _window(text) if re.search(_COUNT, text) else None
-    if window is not None and not _SUBJECT_AFTER.search(text):
+    #: "notes I wrote on Tuesday" ends on its window, not a subject: the "on" is
+    #: the day's, so the window is taken out before looking (L-world-class-937).
+    bare = re.sub(re.escape(window[2].lower()) + r"\W*$", "", text) if window else text
+    if window is not None and not _SUBJECT_AFTER.search(bare):
         return _recent_count(session, window)
     if _asks(text, _COUNT, r"\bnotes?\b") and not _SUBJECT_AFTER.search(text):
         return _note_count(session)
@@ -337,8 +340,11 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
 def _counted(text: str, message: str, session: Session) -> StatAnswer | None:
     """A count of notes narrowed by a filter or named by a category or tag, or
     of boards and maps, reminders and open items; None for the rest."""
-    from tessellate.ai import notebook_tasks, recognise
+    from tessellate.ai import notebook_kind_counts, notebook_tasks, recognise
 
+    #: "how many private notes", "how many notes in the bin": the kind is the question, not the total (L-general-469).
+    if kind := notebook_kind_counts.answer(text, session):
+        return StatAnswer(*kind)
     #: "how many notes have the word Lisbon" counts the notes that hold it; it
     #: said the notebook's total, with the subject dropped (round 1 D4).
     if holding := _held_word(text, message):

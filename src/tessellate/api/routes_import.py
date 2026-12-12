@@ -323,7 +323,7 @@ def folder_zip(session: Session, background_tasks: BackgroundTasks, filename: st
     with jobruns.job_run("export", origin="you") as run, zipfile.ZipFile(tmp_path, "w", zipfile.ZIP_DEFLATED) as archive:
         done = export_folder.export(session, uploads_dir, archive, progress=lambda n, total: run.step(n, total, "Writing notes"))
         counts = done.manifest["counts"]
-        run.result = f"exported {counts['notes']} notes, {counts['attachments']} attachments" + (
+        run.result = f"{counts['notes']} notes, {counts['attachments']} attachments" + (
             f", {counts['missing']} attachment files missing" if counts["missing"] else "")
     manager.log_action(session, "exported", "data", detail=detail)
     session.commit()

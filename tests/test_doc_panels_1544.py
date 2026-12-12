@@ -133,7 +133,7 @@ def test_each_panel_is_a_markdown_action_the_toolbars_and_menus_press():
 def test_the_documents_insert_menu_lists_every_panel():
     # Insert opens the "/" menu (DX6), so every panel is a row of that catalogue.
     rows = frontend_text("editor.js")
-    rows = rows[rows.index("function editorBlockRows") : rows.index("function editorBackOverTrail")]
+    rows = rows[rows.index("function editorBlockRows") : rows.index("const EDITOR_CONTEXT_ROWS")]
     for row in ('id: "emoji"', 'id: "symbol"', 'id: "equation"', "id: `tool-${tool.id}`"):
         assert row in rows, f"the slash catalogue lacks {row}"
     assert 'data-md="insert"' in INDEX[INDEX.index('id="doc-toolbar-insert"') - 40 :][:200]

@@ -297,10 +297,11 @@ def test_a_composed_answers_next_questions_are_drawn_as_its_chips():
 
     ask_js = with_pieces("capture-ask.js")
     assert "composedNext = Array.isArray(event.next) ? event.next : [];" in ask_js
-    assert "renderAskFollowups(question, answerRaw, answerMeta?.composed ? composedNext : null);" in ask_js
+    #: L-chat-551 widened the rule (a model answer takes the composer's too); a composed answer still passes its own.
+    assert "meta?.composed || composedNext.length ? composedNext" in ask_js and "askNextInHand(answerMeta, composedNext, answerStats)" in ask_js
     chat_js = with_pieces("chat-attach.js")
     assert "composedNext = Array.isArray(event.next) ? event.next : [];" in chat_js
-    assert "offerFollowups(bubble, question, answerRaw, t.meta?.composed ? t.composedNext : null);" in chat_js
+    assert "if (t.meta?.composed) return t.composedNext || [];" in chat_js and "offerFollowups(bubble, question, answerRaw, followupsInHand(t));" in chat_js
     routes = __import__("tests._chat_service_src", fromlist=["x"]).chat_service_text()
     assert '"next": result["next"],' in routes
 

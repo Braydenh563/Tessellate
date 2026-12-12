@@ -39,7 +39,7 @@ def test_an_ask_about_the_exception_still_gets_it(ask):
     ("ask", "topic", "start"),
     [
         ("pin a note", "favourites", "Starring (pinning)"),
-        ("export my notes", "import-export", "Export your data"),
+        ("export my notes", "import-export", "Export notes only"),  # the topic leads with the button's name since L-ui-modernisation-418
         ("share a note", "share-note", "Three ways"),
         ("lock the app", "security", "The lock button"),
         ("hide a note", "archive", "Archiving keeps"),

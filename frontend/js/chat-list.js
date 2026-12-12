@@ -270,6 +270,10 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     }
     if (message.content) handles.timeline.answer(message.content);
   }
+  //: A turn stopped before its first word reloads with the line it had live (L-chat-535).
+  if (message.stopped && !message.content && !message.steps?.length && !message.tools?.length) {
+    handles.bubble.append(Object.assign(document.createElement("div"), { className: "msg-meta", textContent: "Stopped before an answer." }));
+  }
   handles.timeline.finalise();
   //: …and the step group, so a replayed turn does not reopen with
   //: "Working: 3 steps" over a conversation that finished yesterday.

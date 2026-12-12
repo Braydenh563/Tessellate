@@ -897,6 +897,7 @@
   //:   saved          the recording kept with its length (no add-on, or no
   //:                  words heard), and Record for the next one
   function setMeetingState(state) {
+    const held = $("meeting-card").contains(document.activeElement);
     $("meeting-card").dataset.state = state;
     const live = state === "recording" || state === "paused";
     $("meeting-stage").classList.toggle("hidden", state === "review" || state === "done");
@@ -917,7 +918,12 @@
     stagePrimary("meeting-save", "meeting-done-open", state === "done");
     stagePrimary("meeting-record", "meeting-save", review);
     syncRecordingDock();
+    //: A state can hide the control that was pressed (Stop hides the controls while the take saves): focus goes to
+    //: the new state's own act, never the page body (L-world-class-935, WCAG 2.4.3).
+    const now = document.activeElement;
+    if (held && (now === document.body || !now?.getClientRects().length)) focusBackTo($(MEETING_FOCUS[state] || "meeting-record"), "#meeting-close");
   }
+  const MEETING_FOCUS = { transcribing: "meeting-stop-transcribe", review: "meeting-save", done: "meeting-done-open" };
 
   //: **A recording outlives its dialog** (UI_MODERNISATION V1, INBOX 828):
   //: closed while recording, the dialog folds into this dock over every

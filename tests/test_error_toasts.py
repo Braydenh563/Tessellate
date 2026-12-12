@@ -267,7 +267,7 @@ EXPECTED = {
 
 #: Rule 4 (2026-10-10): situations the app expects, moved here from FAULTS.
 EXPECTED_RULE4 = {'settings-wiring.js': ['body.warning'], 'attachment-actions.js': ['"That upload is no longer in the Library; it may have been deleted."',
-        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library-ocr-edit.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${event.error || "the voice did not answer"}.`']}
+        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'library-ocr-edit.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${said[event.error] || "the voice did not answer"}.`', '"Reading stopped: the voice did not answer."']}
 for _name, _messages in EXPECTED_RULE4.items():
     EXPECTED.setdefault(_name, []).extend(_messages)
 
@@ -422,6 +422,10 @@ FAULTS = {
     'whiteboard-textedit.js': {
         'voiceLine("failed", "undo that")': 'undo threw an exception',
         'voiceLine("failed", "redo that")': 'redo threw an exception',
+    },
+    #: A bulk delete (selection or Clear) is one request that can fail whole (L-whiteboard-108).
+    'whiteboard-items.js': {
+        'voiceLine("failed", "delete that")': 'the bulk delete request failed (it offers Try again)',
     },
     'whiteboard-export.js': {
         'voiceLine("failed", "read that file")': 'reading the chosen file threw',

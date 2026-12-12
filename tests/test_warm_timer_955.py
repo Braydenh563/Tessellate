@@ -20,9 +20,9 @@ const vm = require("vm");
 const src = process.argv[1];
 const fn = (name) => { const a = src.indexOf(`function ${name}(`); let d = 0;
   for (let i = src.indexOf(") {", a) + 2; i < src.length; i++) { d += src[i] === "{"; d -= src[i] === "}"; if (!d) return src.slice(a, i + 1); } };
-const at = src.indexOf('setTimeout(() => ["quickNote"');
-const start = src.lastIndexOf("\n", src.lastIndexOf("\n", at) - 1) + 1;
-const timerLine = src.slice(start, src.indexOf("\n", src.indexOf("\n", at) + 1));
+//: The timer is set after the parse (the L-world-class-949 lint's form): before it there is none to fire.
+const timer = src.slice(src.indexOf('whenScriptsLoaded().then(() => setTimeout(() => ["quickNote"'));
+const timerLine = timer.slice(0, timer.indexOf("\n"));
 let fire, ready, warmed = [], errors = [];
 const ctx = {
   Promise, console,
@@ -37,8 +37,7 @@ const before = warmed.length;
 vm.runInContext("var lazyFiles = () => []", ctx);
 ctx.document.readyState = "interactive";
 ready();
-Promise.resolve().then(() => Promise.resolve()).then(() => { try { fire(); } catch (e) { errors.push(String(e)); }
-  console.log(JSON.stringify({ before, after: warmed.length, errors })); });
+Promise.resolve().then(() => Promise.resolve()).then(() => { fire(); console.log(JSON.stringify({ before, after: warmed.length, errors })); });
 """
 
 

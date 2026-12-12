@@ -97,7 +97,7 @@
     } catch {
       // No async clipboard here.
     }
-    toast(copied.things > 1 ? `Copied ${copied.things} items.` : "Copied.");
+    wbAnnounce(copied.things > 1 ? `Copied ${copied.things} items.` : "Copied.");
     return true;
   }
 
@@ -277,6 +277,21 @@
   //: item, focus entering it or the selection naming it calls `wbEnsureHandles`.
   const WB_HANDLE_BUILDERS = new WeakMap();
 
+  //: The name a resize handle carries for a screen reader (L-whiteboard-115); the keys' way to the same job is the Format panel's size fields.
+  const WB_HANDLE_SIDES = { nw: "top left", n: "top", ne: "top right", e: "right", se: "bottom right", s: "bottom", sw: "bottom left", w: "left" };
+  function wbHandleLabel(handle) {
+    return `Resize handle, ${WB_HANDLE_SIDES[handle] || handle}`;
+  }
+
+  //: Names a d3 selection of grips for a screen reader: a resize grip by its side, the other one as the rotate grip.
+  function wbNameHandle(selection) {
+    return selection.attr("role", "img").attr("aria-label", function () {
+      const side = this.getAttribute("data-handle");
+      return side ? wbNameHandle.label(side) : "Rotate handle";
+    });
+  }
+  wbNameHandle.label = wbHandleLabel;
+
   function wbArmHandles(el, build) {
     WB_HANDLE_BUILDERS.set(el, build);
   }
@@ -365,12 +380,17 @@
       toast("The default board cannot be deleted. Use Clear to empty it.");
       return;
     }
+    //: The name comes from the board's own row, as `wbAddBoardToNote` reads it; the picker's option text carries its own decoration (L-whiteboard-113).
     const select = $("wb-board-select");
     const title =
-      select?.options?.[select.selectedIndex]?.textContent?.trim() || "this board";
+      mapBoardById(boardId)?.title || select?.selectedOptions?.[0]?.dataset?.title || "this board";
     if (!(await wbDeleteBoard(boardId, title))) return;
     window.currentBoardId = null;
     wbShowBoardsLanding();
+    //: Focus goes to the list's heading: the board it was on is gone, and the page's top is nowhere to continue from (L-whiteboard-114).
+    const heading = $("wb-boards-landing")?.querySelector("h2");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus({ preventScroll: true });
   }
 
   //: A board is a note, so deleting one moves it to the recycle bin, and the
@@ -422,18 +442,15 @@
     //: One Undo step (INBOX 537), read off the board before and after; and an
     //: item the server already dropped with another (a card's links, a topic's
     //: branch) is skipped rather than ending the clear part way.
-    await wbRecordGesture(async () => {
-      for (const kind of ["sketch", "node", "object"]) {
-        const { base, list } = WB_KIND_INFO[kind];
-        for (const item of [...(wbState[list] || [])]) {
-          await apiJson(`${base}/${item.id}`, { method: "DELETE", silent: true }).catch(() => null);
-        }
-      }
-      await fetchWhiteboardState();
-    });
+    const everything = [];
+    for (const kind of ["sketch", "node", "object"]) for (const item of wbState[WB_KIND_INFO[kind].list] || []) everything.push({ kind, item });
+    //: One request for all of it (L-whiteboard-108: 200 items were 200 `DELETE`s, one render each).
+    const cleared = await wbDeleteItems(everything, { all: true });
+    if (cleared) await fetchWhiteboardState();
     wbSelectedItem = null;
     wbScheduleRender();
     await refreshBoardList();
+    if (!cleared) return; // the failure was said by the delete itself
     const left = wbState.nodes.length + wbState.sketches.length + (wbState.objects?.length || 0);
     toast(left ? voiceLine("failed", "clear the whole board; what is left is shown") : "Board cleared.", Boolean(left));
   }
@@ -636,5 +653,5 @@
   }
 
   //: The file's surface: what other files call (L634).
-  Object.assign(window, { wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
+  Object.assign(window, { wbPointerOnBoard, wbCopyableSelection, wbIsLinkSketch, wbCopySelection, wbPlaceCopies, wbPasteClipboard, wbDefaultInk, wbBoardBg, wbOnFrame, wbLinksTouching, wbForgetLinks, wbRestoreLinks, wbArmHandles, wbNameHandle, wbEnsureHandles, wbStableDragContainer, wbPlaceBox, wbSquareCorner, wbAddBoardToNote, wbDeleteCurrentBoard, wbBinBoard, wbDeleteBoard, wbClearBoard, wbBoardBounds, wbSelectionBounds, wbPointInSelectionBounds, wbSelectionDragOrigin, wbVisibleBounds, wbSelectedKeys, wbFoldMenuSubmenus, wbStampMenuRoles });
 })();

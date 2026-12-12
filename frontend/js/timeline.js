@@ -521,7 +521,14 @@ const TIMELINE_FIRST = 100;
 const timelineRenders = { n: 0, pagingFor: 0, total: null, streak: null };
 document.addEventListener("notebook-written", () => {
   timelineRenders.streak = null;
+  timelineRenders.shown = null;
 });
+//: What a painted feed was asked for: the range, and the notes it was drawn over.
+timelineRenders.key = () => {
+  let stamp = "";
+  for (const e of allEntries) if ((e.edited_at || "") > stamp) stamp = e.edited_at;
+  return `${timelineQuery()}|${allEntries.length}|${stamp}`;
+};
 // Counts per day for the whole range (not just the loaded pages), which is
 // what the scrubber draws.
 let timelineDensity = {};
@@ -589,6 +596,7 @@ async function renderTimeline() {
   //: and the two used to look identical on screen: "Nothing to plot yet" over
   //: a notebook full of dated notes. See `surfaceFailed`.
   if (!body) {
+    timelineRenders.shown = null;
     surfaceFailed($("timeline-empty"), "your timeline", renderTimeline);
     timelineBodyEmpty(true);
     return;
@@ -1545,6 +1553,7 @@ function timelineRowElement(row, density) {
   main.className = "timeline-row-main";
   const title = document.createElement("span");
   title.className = "timeline-row-title";
+  title.dir = "auto"; // L-general-479
   //: Through the app's preview cleaner, as every other list does: a title or
   //: snippet that holds a wiki link showed its raw `[[...]]` here (and a
   //: heading its `#`), the one list in the app that printed markup.
@@ -1557,6 +1566,7 @@ function timelineRowElement(row, density) {
   if (density === "full" && row.snippet) {
     const snippet = document.createElement("span");
     snippet.className = "timeline-row-snippet";
+    snippet.dir = "auto";
     snippet.textContent = notePreviewText(row.snippet);
     //: Cut with an ellipsis like the title beside it, so it carries the same
     //: tooltip (audit 2026-10-05, FE-19: 250 snippets truncated with none).
@@ -1943,5 +1953,13 @@ const timelineSpans = {
 function openTimelineTab() {
   $("timeline-scale").value = timelineScaleChoice();
   syncTimelineViewSeg();
+  //: **A warm visit with nothing new keeps its rows** (L-general-506: seven
+  //: requests and every row rebuilt per visit). The same range, the same notes
+  //: (a write here empties `shown`; one elsewhere moves the notes' stamp) and
+  //: under a minute old: the feed on screen is the answer.
+  const shown = timelineRenders.shown;
+  const key = timelineRenders.key();
+  if (shown && shown.key === key && Date.now() - shown.at < 60_000 && timelineRows.length) return;
+  timelineRenders.shown = { key, at: Date.now() };
   renderTimeline();
 }

@@ -64,8 +64,8 @@ def test_the_bar_on_a_board_keeps_the_seven_and_adds_a_list():
 def test_formatting_turns_the_rendered_view_on_for_that_box():
     text = frontend_text("whiteboard.js")
     assert "wbFormatted" in _body("whiteboard.js", "wbEditorSurfaceById")
-    blur = text[text.index('content.on("blur", function () {'):]
-    blur = blur[: blur.index("content.on(\"keydown\"")]
+    blur = text[text.index('on("focusout", function (d) {'):]
+    blur = blur[: blur.index('on("keydown"')]
     assert "wbFormatted" in blur and "md: true" in blur
 
 

@@ -138,13 +138,11 @@
   color: var(--muted);
   margin-bottom: 0.25rem;
 }
-.msg.user .msg-role {
-  /* The right-hand alignment is `flex-direction: row-reverse` in
-     03-dashboard-widgets.css, not `text-align`, this is a flex container,
-     and `text-align: right` sat here doing nothing while the label rendered
-     on the left. Kept as a pointer rather than deleted silently: the wrong
-     property looks so obviously correct that it is worth naming once. */
-}
+/* `.msg.user .msg-role`: the right-hand alignment is `flex-direction:
+   row-reverse` in 03-dashboard-widgets.css, not `text-align`, this is a flex
+   container, and `text-align: right` sat here doing nothing while the label
+   rendered on the left. Kept as a pointer rather than deleted silently: the
+   wrong property looks so obviously correct that it is worth naming once. */
 .msg-body {
   white-space: pre-wrap;
 }
@@ -3391,9 +3389,6 @@ mark.lightbox-hit {
   justify-content: center;
   border: 1px solid transparent;
 }
-.lightbox-page-chip:hover,
-.lightbox-page-chip:focus-visible {
-}
 /* Read is a *fill*, current is an *edge*, two different claims about the same
    chip, so they have to be legible together (a page can be both). The surface
    tiers rule in DESIGN.md says a selected row is a fill and never a fill plus
@@ -3485,9 +3480,6 @@ mark.lightbox-hit {
    as `translate`/`scale` now (01-forms-settings.css), which compose with this
    rule's `transform` instead of replacing it, so the restatement is gone: it
    would have multiplied its own `scale(0.985)` with the global one. */
-.lightbox-nav:hover,
-.lightbox-nav:focus-visible {
-}
 /* **Out to the edges of the screen, without giving up the fix above.**
    Asked for directly: "maybe move the next and prev arrow buttons to near
    the edges of the screen again". The word doing the work is *again*, 

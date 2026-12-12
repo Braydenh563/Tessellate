@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
+- Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 
 ### Highlights
 
@@ -15,6 +17,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Date-and-time fields (New meeting's When, a reminder's due, an entry's due) open the app's own picker, the month grid with the day's times, in place of the Windows grey one; the value stays `YYYY-MM-DDTHH:MM`. L-ui-modernisation-413.
 - Capture, Read mode: the finished note now draws as the document reader does (headings, lists, tables; `<u>`, `<sup>` and `<sub>` draw as marks, other HTML stays text), and the pane's focus ring no longer runs 4px past the card on each side; the card takes the ring, as for the title and note box (L-general-437).
 - The collapsed sidebar's pin takes hover and press again: peeked open, the pin sat at z-index 3 under the sticky head's 4 (`elementFromPoint` at its centre returned `.sidebar-head`), so it could not be pinned open; it now stands at `--layer-stuck` + 1 like the pinned-open one. The flyout also takes `--modal-bg-opaque`: with glass on at 55% its ground was alpha 0.30 and the page's text showed through the list, now 1.0. L-ui-modernisation-412.
+- Composer boundary kept at 63 dependencies: the suggested-question chip (L-chat-468) is read by the caller and handed to the closing, not imported by the composer.
 - Tag suggest on save: the note is cleaned once for both passes and the related pass is skipped when no related word changes its reading, so a save tokenises 30 texts at the 40 bound again (55 since the two-pass suggest, L-general-432).
 - Chat: the question an answer suggests (Try "what did I do last week?") is its first chip, so the capability answer can be followed with one click, with or without a model, and keeps its own follow-on chips (L-chat-468).
 - Chat's "notes about" lead counts a loosely related note only when its title or tags name the subject: "from when to when did I write about running" says "three notes about running, 1 to 25 October." and no longer counts "PaaS runs your code" (L-chat-424 kept: Banana bread is still counted for bread).
@@ -85,11 +88,36 @@ below). Versioning is `0.x` while the app stabilises.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
 
 ### All changes
-- Fixed: the 3 s module warm at start is armed once the scripts have loaded, keeping its plain list form so the characters-preload check reads it again (tests/test_characters_lazy.py failed after L-world-class-955).
 - Changed: the route warm thread imports 0.12 s less (1.39 to 1.27 s median of 3, 118 router modules): `composer_jokes` no longer builds the 87,000-word spelling table at import (its context stems are made at first use) and `timetravel` imports numpy inside the functions that use it; first-20-request sum after login over 4 alternating cold runs 2819 ms mean before (2337 to 3116) to 2293 ms after (2085 to 2643), tests/test_route_warm_imports.py (L-world-class-950, still open).
 - Atlas's spells (journal, fishing, the stars, the blanket, watering) lean the figure's one wrapper on the compositor instead of animating the lean on all 24 figure layers. A stars act at 4x CPU went from 60.1 to 17.1 ms of main thread a frame and from 95 to 27 restyled elements a frame, with no long animation frames left (57 a 6 s trace before; medians of 5). Frames at fixed animation times match the old ones to a mean channel difference of 0.0 to 1.6 of 255 (edge smoothing only), the tail included: it turns back by the wrapper's lean in a box of its own, as the rings do, and ending a spell eases both with the figure. The lean and its turn-backs rest off screen and while the figure is hidden, as its other loops do (L-world-class-957).
 - Reminders and Settings tab strips: the sliding fill's animation now starts before its position is written, so the resize write phase no longer forces a style pass over every descendant. At 4x CPU the forced UpdateLayoutTree under `glideStrip` went from 3.4 to 10.3 ms per tab switch to none in three traces (L-world-class-952).
 - Fixed: the 3 s module warm timer (app.js) waits for `whenScriptsLoaded` before calling `ensureModule`; on a slow load it fired before lazy-entries.js defined `lazyFiles` and threw "lazyFiles is not defined" (0 of 10 warms run before the scripts now, was 10 of 10 throwing in the stubbed race; tests/test_warm_timer_955.py). L-world-class-955.
+
+- The map joins the dashboard's /graph read when one is in flight instead of asking again: 2 reads to 1 on a tab open (L-graph-58).
+- Map at 2,000 notes keeps its names as you zoom in: dots shrink while the view is crowded (names per zoom 12 5 0 2 21 86 to 12 12 12 34 66 81) (L-graph-65).
+- Dragging a note on a big map repaints only what moves over a still layer: 2,000 notes at 4x, frame p50 100 to 17-33 ms (L-graph-66).
+- A name on the map is cut to the room beside it, not a fixed length: at a close zoom 19 of 19 names cut to 3 of 15 (L-graph-61).
+- On a phone the map's legend shows two whole rows of categories, 3 to 6 (L-graph-68).
+- Map options on a phone: the six pickers are 44px tall, the touch floor the panel's switches and sliders already met (L-graph-64).
+- Settings and the other surfaces warm up in real idle time only: a slot that came by its timeout or with a sliver of time left waits again, so the warm-up no longer runs inside the map's settling (L-graph-69).
+- Fixed: once the map had opened, every tab press threw, as the map pane's wrapper of the tab switch dropped its helper (L-whiteboard-112 follow-up).
+- Boards: deleting a selection, Clear and their undo are one request each (200 items: 200 requests and 61 s to 1 request in about 180 ms), and Undo waits for the delete (L-whiteboard-108).
+
+- Maps: Enter commits a topic's name and Enter again adds the one beside it; Shift+Enter is a new line (L-mindmap-32).
+
+- Boards: the Boards and maps rows fit a phone, the delete toast names the board, focus lands on the board or the list after a menu or a delete and a delete is announced, grips are 24 px (44 on touch) and named, and an export says so once with GIF off until there are pen strokes (L-whiteboard-110, 113, 114, 115, 116).
+
+- The map: New note asks before it drops typed text; Reset covers Shape; Reset, Undo and a saved view render once (3 renders and 3 fetches to 1 and 1); a saved view keeps every setting its menu names and 'All time' stays all time; Ctrl+S and Ctrl+Enter save the note popup and New note (L-graph-56, 57, 58, 59, 62).
+
+- The map: right-click on empty ground opens New note here, Fit to view, Select all and Paste as a note (L-graph-63).
+
+- The map: search shows which match you are on ('2 of 16') and how many a filter hid; Arc layout's fit frames every node (1 outside to 0) (L-graph-70, 71).
+
+- A board left open on the Library keeps its address after a trip to another tab, so a reload reopens it rather than the All list (L-whiteboard-112).
+
+- A link to a board that is gone (no note, or in the bin) now says so and opens the boards list, instead of an empty board that saved nothing: the state route answers 404 (L-whiteboard-111).
+
+- A slow boot no longer skips the quick-note outbox warm-up: app.js's 3 s timer waits for the parse, since `ensureModule` needs lazy-entries.js (it threw 'lazyFiles is not defined' about 1 boot in 25 under load) (L-world-class-949).
 - Changed: the web clipper in Settings, Import & export says what it does in one line, gives its three steps with the hidden bookmarks bar (Ctrl+Shift+B, Cmd+Shift+B on a Mac), says what Try it does before it is pressed, and what to do when the button cannot be dragged. Try opens its window a frame after the press and dragging the bookmark carries its address with a small ghost instead of a picture of the page, for the 387ms press and 310ms drag in the lag log (this sandbox measured the old press at about 1ms, so the saving is unverified on Windows; L-general-434).
 - Fixed: Settings, Models, Packages cards. A bundle whose last package cannot be installed said why in a one-line column that ran off the card and squeezed its name to "A" over "I" (card 2464px wide in a 708px box, now 708); it is now a line of the card, in the package's own words. A package that cannot be installed has a chip and no Install button, and the built-in model runner's note is one line (llama-server already works through Settings, Models) with the longer reason behind the Packages ? (L-ui-modernisation-411).
 
@@ -100,8 +128,76 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: persona scope reads an edit by its verb and the text it works on (L-world-class-934): "summarise my week", "Fix my mood, tell me a joke" and "edit history of my bread note" keep the chat persona, "the intro is clunky, rewrite it", "give it a better title", "change the title to Bread" and "spruce up my bio note" are edits; a named role is parsed cleanly ("as if you were a pirate", "as Yoda would say it", "pirate style", "pirate-ify", "in pirate speak", "as a professional", "as a kid would") and an output form after it ("as a pirate map", "as a wizard spell") is not a persona; the review's 61 cases: 25 wrong to 1 (Shakespeare reads the shakespearean voice where it expected poet).
 - Fixed: a notes question that leads with show, tell, give, use or keep no longer holds a chat directive (L-world-class-932): a target counts only in a directive shape ("use metric", "keep it formal", "give me the time in 24 hour time", "pirate mode on"), never as the thing asked for or before a notes noun ("give me the metric for churn", "show me the formal tone guidelines note"); 8 of 30 review cases were read wrong, now 0.
 - Fixed: a custom persona whose prompt only says what it is for ("You are Kalo, a helpful assistant") keeps a voice of its own again (L-world-class-933): the VADER lean now reads the prompt without its job words (help, assistant, useful, please, thanks), so 50 made-up names give 46 and 49 voices on two generic prompts, not 5; a prompt that states a glad or harsh tone still leans warm or stern.
+- Fixed: Chat, model off: "what have I done for fitness" answers from every note on it again, not one fact from the best note. Since the keyword search reads a related word ("fitness" finds the gym notes), the digest answers it, and it read past doing as one fact; Try again then led from a different note. "What have I done" is now an overview, like "what have I saved".
 - Notes' Cards view is a gallery (L-ui-modernisation-414): as many columns as fit a 17rem card (`CARD_MIN_REM`, the Library's), newest at the top left and read left to right, a reply thread in its parent's column, the arrow keys moving across and down; one column on a phone and Rows unchanged. Measured: at 2000 the list is 1490 px in 5 tracks of 291.7 px (1162 px, 4 tracks, with Connections open), top row y 236, 0 overlaps, the same placement after a redraw and a deep scroll, drag reorder 0 overlaps; at 1200, 874 px in 3 tracks; at 390, 350 px, one column.
+- Chat: a web search the turn did not ask for ("what about Zotero" after a web turn) waits on a card; no question words leave the machine until the person allows it (L-chat-527).
+- Chat and Ask: a model answer takes its next questions from the composer in the same turn, and none after a fallback, so no second model call is made for them (L-chat-551, decision 21).
+- Chat: the whole request is held to the model's window after it is built; the oldest exchanges go first, then the middle of a message too long to fit, and a line under the reply says so (L-chat-513).
 
+- Boards: deleting a selection, Clear and their undo are one request each (200 items: 200 requests and 61 s to 1 request in about 180 ms), and Undo waits for the delete (L-whiteboard-108).
+- Maps: Enter commits a topic's name and Enter again adds the one beside it; Shift+Enter is a new line (L-mindmap-32).
+- Boards: the Boards and maps rows fit a phone, the delete toast names the board, focus lands on the board or the list after a menu or a delete and a delete is announced, grips are 24 px (44 on touch) and named, and an export says so once with GIF off until there are pen strokes (L-whiteboard-110, 113, 114, 115, 116).
+- The map: New note asks before it drops typed text; Reset covers Shape; Reset, Undo and a saved view render once (3 renders and 3 fetches to 1 and 1); a saved view keeps every setting its menu names and 'All time' stays all time; Ctrl+S and Ctrl+Enter save the note popup and New note (L-graph-56, 57, 58, 59, 62).
+- The map: right-click on empty ground opens New note here, Fit to view, Select all and Paste as a note (L-graph-63).
+- The map: search shows which match you are on ('2 of 16') and how many a filter hid; Arc layout's fit frames every node (1 outside to 0) (L-graph-70, 71).
+- A board left open on the Library keeps its address after a trip to another tab, so a reload reopens it rather than the All list (L-whiteboard-112).
+- A link to a board that is gone (no note, or in the bin) now says so and opens the boards list, instead of an empty board that saved nothing: the state route answers 404 (L-whiteboard-111).
+- A slow boot no longer skips the quick-note outbox warm-up: app.js's 3 s timer waits for the parse, since `ensureModule` needs lazy-entries.js (it threw 'lazyFiles is not defined' about 1 boot in 25 under load) (L-world-class-949).
+- Graph legend fades at the edge that has more entries to scroll to, a burst of keys in a suggestion box rebuilds its list once, and the Learned switches' 9 px hover bleed was measured as drawn in full (L-ui-modernisation-444, 419, 452).
+- Shell fixes: a reminder click from the calendar scrolls to the row, flashes it and takes focus, Enter during the lock countdown unlocks when the wait ends, setup warns about a weak password, the Library pager says when only the newest are shown, the tour covers the Dashboard, failed panels retry on reconnect, and the export help says what each format leaves out.
+- Copy and targets: the backup file is tessellate_backup.zip, the notebook export no longer reads "Notebook export exported", settings search counts the sections of the settings found, the welcome step no longer says fully offline, a week across two months names both, standalone Settings links are 28 px tall, the not-ready chip is 4.5:1 and a disabled row dims its controls, not its words (L-ui-modernisation-434, 426, 427, 453).
+- Boot: open goals and the Ask history count are asked once, not twice (L-general-516, partly).
+- Library, Skills, Bookmarks and Timeline: a return visit within a minute with nothing written keeps the list it drew instead of asking for it again and rebuilding it; a change from another window or device still asks again (L-general-506).
+- Dashboard: a return visit with nothing new keeps the widgets it drew (a write, a note changed elsewhere, another space or layout, or a minute gone draws them again), and a lag report no longer counts as a notebook write: 16 requests and 238 to 741 ms blocking per warm visit to 0 or 1 and 33 to 49 ms (L-general-504).
+- Boards: a board opened with its Library side open fetches only the sets it shows (open folds, favourites, recent, the two template sets; every set on a search), and a text box and its right-click menu are wired once per layer instead of on each object: 24 to 12 requests (164 to 61 KB) and 5,853 to 2,863 listeners on a 300-object open (L-general-497).
+- Notes audit, screen side: an empty search names the private notes it skipped, Archived notes and the bin open from the Notes menu, Arabic and Hebrew notes read right to left, footnote marks and task boxes read cleanly in previews, a kept capture draft is cued on the bar, count chips load once per frame, history restore buttons have their own names, and a filter alone lists every match past 200 (L-general-473, 474, 479, 485 to 489, 462).
+- Notes audit, server side: `#word` in the search box is the tag the Notes filter reads (L-general-480); a note titled the same as another is not listed as mentioning it (481); opening a private note writes one History row an hour, not one per open (482); a History detail is capped at 500 characters (483); Uncategorised cannot be renamed through the API (484); deleting a tag leaves the note's inline `#tag` words alone and the tag does not return (490).
+- MCP: reminders in a private space are left out of an outside client's reminder lists (L-general-524).
+- Boards: the board's thumbnail is only drawn again when the board itself changed, not after every selection or pan (L-general-496).
+- Boards: an arrow nudge moves the selected cards where they are drawn instead of drawing the whole board again, and tidies the selection outline once when the nudging stops (L-general-494).
+- Boards: select all works out the selection's boxes once per change instead of once per caller, so Ctrl+A on 300 cards takes about half as long (L-general-493).
+- Boards: moving a selection saves where each item sits without sending its contents again, so a 300-card nudge uploads 32 KB instead of 571 KB (L-general-492).
+- Boards: an open board's items arrive without their unset fields, so a 300-card board loads 54 KB instead of 578 KB (L-general-491).
+- Library: a one-column deal (Activity, a narrow window) is one column read top to bottom; the CSS-columns fallback under the dealt columns is gone, and the gallery lint covers the Library's grids (L-world-class-958).
+- The Recordings list measures every waveform in one pass and then paints them, so a redraw lays out once, not once per row (L-world-class-946).
+- Tour steps are announced to screen readers, dense chart marks are 44 px targets under a coarse pointer and settings text links are 24 px tall (L-world-class-936).
+- The Statistics page's Ask box answers what the Ask tab does ("how many notes did I write on Tuesday", "what did I do last week") through one shared answerer, and its miss line names what it counts (L-world-class-937).
+- Meeting notes made without a title now carry their date ("Meeting 2026-12-12 09:30"), a blank required name says why on the page, and no sentence of page copy carries two colons (L-world-class-948).
+- Recordings, Trim: the End slider's last stop is the true end of the take, Save waits until at least a tenth of a second is cut, and the status line drops its error style when a later choice is valid (L-world-class-947).
+- Recorder and Recordings: Stop hands focus to the new state's own act (Stop transcribing, Record, Save), and a redrawn Recordings list (Delete, its Undo, a rename) hands it to the same row or the one in its place, never the page body (L-world-class-935).
+- Documents: the Find panel folds to one row on a phone with an Options button for the rest, 348 px down to 56 (L-documents-235).
+- Documents: the language pick after Code block joins its undo step, and typing three backticks at a line start opens the language menu (L-documents-233, 236, 234).
+- Chat: persona faces, licence links, Ask history buttons and web result titles meet the target size, and learned switches no longer scroll sideways (L-chat-523, 545).
+- Ask: a reload shows the answer the tab last asked again, from Ask history with its sources, without asking again (L-chat-554).
+- Chat: a new chat gets its address (#/chat/<id>) on its first save, so a reload reopens it rather than starting a new chat (L-chat-549).
+- Chat: a group heading in an answer is a sentence ("Two more notes touch on cloud computing only loosely:"), a name keeps the casing the notes write ("AWS", "Japan"), the search-by-meaning hint shows once per conversation and not under a world question, and a found answer's tail no longer says "your notes" without naming one (L-chat-490, L-chat-491, L-chat-488, L-chat-503).
+- Chat: when the attach file list cannot load (offline), the picture button no longer logs an error and tries again on the next click (L-chat-553).
+- Chat: a turn stopped before its first word offers Try again and Edit the question, and puts the question back in an empty box (L-chat-517).
+- Chat acts: "put a pin on X" pins, a question about deleting is answered not obeyed, an empty or unreadable reminder time is asked about, "my last note" is the newest in every act, writing acts say they need a model, "change X to 19 December" reschedules, a note's Actions section lists as reminders, a quiz made in chat says so with undo, snooze times are stored with their zone, Confirm lines open with the change, same-named reminder and task get buttons (L-chat-499, 500, 501, 502, 530, 533, 550).
+- Chat chips: "Which is higher?" only after two amounts, the day-before chip only for a named note, the week chip only when the answer cites a date (L-chat-492).
+- Chat: a sentence with two acts runs the first and names the second as not done yet, with a button for it (L-chat-532).
+- Chat: a turn stopped before its first word is saved, so its question is still there after a reload, marked Stopped before an answer (L-chat-535).
+- Chat: the Why trail counts an answer's own numbered marks, so a model answer holding [1] no longer says it cited none (L-chat-538).
+- Ask on a fresh install says it answers from your notes alone instead of an Ollama error, and names a provider only once one is chosen (L-chat-537).
+- Chat with a model: the app's help goes into the prompt only for a how-to or a question about the app, never on one shared word ("what is the boiler code?" carried the Code documents topic) (L-chat-529).
+- Chat: a one-word question naming something the app does not know ("Zotero", "Tesco") is asked, not taken as a name for the assistant (L-chat-524).
+- The Guide's lint topic says what the code editor does not check yet: CSS, SQL and TypeScript types (L-documents-215, the guide part).
+- A code file's last run output comes back with its panel when you return to it, saying the run stopped when you left (L-documents-224).
+- Searching a language's name, such as python, finds that language's code files (L-documents-226).
+- The code editor's shortcut sheet lists the keys a code file really has (comment, move and copy line, delete line, next match, completions) and no prose commands; Debug and Tests are menu rows on every screen; Extract notes, Read aloud and the prose writing switches leave a code file's menu (L-documents-216, 222).
+- A disabled Run button in the code editor points a screen reader at the line that says why (L-documents-231).
+- The run panel is a named region, lint marks say Error on this line, picture-only gutters are hidden from screen readers, and a colour swatch has a 24 px target
+- A p5.js sketch no longer logs two permissions policy errors per run
+- console.log of an object that holds itself prints [Circular] instead of nesting to the depth limit
+- Saving a snippet under a name the language already has asks Replace it or Keep both
+- Rename (F2) skips members after a dot and refuses reserved words; a prompt can check its value in place, so the run time limit dialog stays open with the message on the field
+- The code assistant clips a file over 200,000 characters to whole lines and says it read only the first lines
+- Format on a Python file no longer says Already formatted: it says what the plain pass does
+- On a phone a code file's More menu gains Find, Go to line, Go to symbol, Debug and Tests, and no longer lists Edit as views it cannot take
+- A code file hides the Edit and Read buttons, so its name has room in the phone dock (10 px to 99 px at 390 wide)
+- A JSX file runs: markup becomes plain objects you can log, with a note that nothing is drawn; a missing runner library says so in words, not a path
+- A code file keeps its real name through import and export (a.tsx, s.sh), imports any text file as plain text, refuses binary bytes, and Ctrl+Shift+K in the editor only deletes the line
+- Importing a file longer than 400,000 characters now says only the first part was kept, in the Library, Chat and agent attach paths
 - Changed: the web clipper in Settings, Import & export says what it does in one line, gives its three steps with the hidden bookmarks bar (Ctrl+Shift+B, Cmd+Shift+B on a Mac), says what Try it does before it is pressed, and what to do when the button cannot be dragged. Try opens its window a frame after the press and dragging the bookmark carries its address with a small ghost instead of a picture of the page, for the 387ms press and 310ms drag in the lag log (this sandbox measured the old press at about 1ms, so the saving is unverified on Windows; L-general-434).
 - Fixed: Settings, Models, Packages cards. A bundle whose last package cannot be installed said why in a one-line column that ran off the card and squeezed its name to "A" over "I" (card 2464px wide in a 708px box, now 708); it is now a line of the card, in the package's own words. A package that cannot be installed has a chip and no Install button, and the built-in model runner's note is one line (llama-server already works through Settings, Models) with the longer reason behind the Packages ? (L-ui-modernisation-411).
 - Chat and Ask, model off: "What's on today?" (and "what do I have today", "anything on today", "what's happening tomorrow") answers the day's agenda, "Nothing is planned for today." with the next thing coming, rather than the recall's "Today, you wrote nothing down"; "what did I write today" still answers what was written. The chart's "The numbers" fold is an answer fold, not a boxed bar (33 to 28 px; L-chat-467).
@@ -111,6 +207,12 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: persona scope reads an edit by its verb and the text it works on (L-world-class-934): "summarise my week", "Fix my mood, tell me a joke" and "edit history of my bread note" keep the chat persona, "the intro is clunky, rewrite it", "give it a better title", "change the title to Bread" and "spruce up my bio note" are edits; a named role is parsed cleanly ("as if you were a pirate", "as Yoda would say it", "pirate style", "pirate-ify", "in pirate speak", "as a professional", "as a kid would") and an output form after it ("as a pirate map", "as a wizard spell") is not a persona; the review's 61 cases: 25 wrong to 1 (Shakespeare reads the shakespearean voice where it expected poet).
 - Fixed: a notes question that leads with show, tell, give, use or keep no longer holds a chat directive (L-world-class-932): a target counts only in a directive shape ("use metric", "keep it formal", "give me the time in 24 hour time", "pirate mode on"), never as the thing asked for or before a notes noun ("give me the metric for churn", "show me the formal tone guidelines note"); 8 of 30 review cases were read wrong, now 0.
 - Fixed: a custom persona whose prompt only says what it is for ("You are Kalo, a helpful assistant") keeps a voice of its own again (L-world-class-933): the VADER lean now reads the prompt without its job words (help, assistant, useful, please, thanks), so 50 made-up names give 46 and 49 voices on two generic prompts, not 5; a prompt that states a glad or harsh tone still leans warm or stern.
+- The Recordings list measures every waveform in one pass and then paints them, so a redraw lays out once, not once per row (L-world-class-946).
+- Tour steps are announced to screen readers, dense chart marks are 44 px targets under a coarse pointer and settings text links are 24 px tall (L-world-class-936).
+- The Statistics page's Ask box answers what the Ask tab does ("how many notes did I write on Tuesday", "what did I do last week") through one shared answerer, and its miss line names what it counts (L-world-class-937).
+- Meeting notes made without a title now carry their date ("Meeting 2026-12-12 09:30"), a blank required name says why on the page, and no sentence of page copy carries two colons (L-world-class-948).
+- Recordings, Trim: the End slider's last stop is the true end of the take, Save waits until at least a tenth of a second is cut, and the status line drops its error style when a later choice is valid (L-world-class-947).
+- Recorder and Recordings: Stop hands focus to the new state's own act (Stop transcribing, Record, Save), and a redrawn Recordings list (Delete, its Undo, a rename) hands it to the same row or the one in its place, never the page body (L-world-class-935).
 - Tour: closing it, at the last card, Skip or Escape, returns to the tab and Notes section it was started from (L-world-class-944).
 - Tour: Next, Back and the arrow keys move the step and leave the walk to the next frame, and a scroll under a step is re-placed in the shared resize phase, so no key or scroll handler reads the layout (L-world-class-945).
 - Clipping a page again with a new passage selected adds it to the page's note as a dated highlight, with Undo in the clip window; before, the selection was dropped (L-world-class-942).
@@ -125,6 +227,40 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).
 - Settings, General, State or region: public holidays on the Timeline calendar and its agenda, and holiday words such as Labour Day in chat and search, use your state's days (Queensland's Labour Day is 3 May 2027); Most states, the default, keeps the day most states keep, and a state picked under another country reads as unset (L-timeline-20).
 - Fixed: the Library OCR region bar keeps "Read text" and "Describe" one size on one line (32px both at 1280, was 42.8 against 32): the bar takes its natural width, wraps its parts rather than a label, and the size label is written before the bar is measured (L-general-443).
+- Ask: a reload shows the answer the tab last asked again, from Ask history with its sources, without asking again (L-chat-554).
+- Chat: a new chat gets its address (#/chat/<id>) on its first save, so a reload reopens it rather than starting a new chat (L-chat-549).
+- Chat: a group heading in an answer is a sentence ("Two more notes touch on cloud computing only loosely:"), a name keeps the casing the notes write ("AWS", "Japan"), the search-by-meaning hint shows once per conversation and not under a world question, and a found answer's tail no longer says "your notes" without naming one (L-chat-490, L-chat-491, L-chat-488, L-chat-503).
+- Chat: when the attach file list cannot load (offline), the picture button no longer logs an error and tries again on the next click (L-chat-553).
+- Chat: a turn stopped before its first word offers Try again and Edit the question, and puts the question back in an empty box (L-chat-517).
+- Chat: a turn stopped before its first word is saved, so its question is still there after a reload, marked Stopped before an answer (L-chat-535).
+- Chat: the Why trail counts an answer's own numbered marks, so a model answer holding [1] no longer says it cited none (L-chat-538).
+- Ask on a fresh install says it answers from your notes alone instead of an Ollama error, and names a provider only once one is chosen (L-chat-537).
+- Chat with a model: the app's help goes into the prompt only for a how-to or a question about the app, never on one shared word ("what is the boiler code?" carried the Code documents topic) (L-chat-529).
+- Chat: a one-word question naming something the app does not know ("Zotero", "Tesco") is asked, not taken as a name for the assistant (L-chat-524).
+- The Guide's lint topic says what the code editor does not check yet: CSS, SQL and TypeScript types (L-documents-215, the guide part).
+- A code file's last run output comes back with its panel when you return to it, saying the run stopped when you left (L-documents-224).
+- Searching a language's name, such as python, finds that language's code files (L-documents-226).
+- The code editor's shortcut sheet lists the keys a code file really has (comment, move and copy line, delete line, next match, completions) and no prose commands; Debug and Tests are menu rows on every screen; Extract notes, Read aloud and the prose writing switches leave a code file's menu (L-documents-216, 222).
+- A disabled Run button in the code editor points a screen reader at the line that says why (L-documents-231).
+- The run panel is a named region, lint marks say Error on this line, picture-only gutters are hidden from screen readers, and a colour swatch has a 24 px target
+- A p5.js sketch no longer logs two permissions policy errors per run
+- console.log of an object that holds itself prints [Circular] instead of nesting to the depth limit
+- Saving a snippet under a name the language already has asks Replace it or Keep both
+- Rename (F2) skips members after a dot and refuses reserved words; a prompt can check its value in place, so the run time limit dialog stays open with the message on the field
+- The code assistant clips a file over 200,000 characters to whole lines and says it read only the first lines
+- Format on a Python file no longer says Already formatted: it says what the plain pass does
+- On a phone a code file's More menu gains Find, Go to line, Go to symbol, Debug and Tests, and no longer lists Edit as views it cannot take
+- A code file hides the Edit and Read buttons, so its name has room in the phone dock (10 px to 99 px at 390 wide)
+- A JSX file runs: markup becomes plain objects you can log, with a note that nothing is drawn; a missing runner library says so in words, not a path
+- A code file keeps its real name through import and export (a.tsx, s.sh), imports any text file as plain text, refuses binary bytes, and Ctrl+Shift+K in the editor only deletes the line
+- Importing a file longer than 400,000 characters now says only the first part was kept, in the Library, Chat and agent attach paths
+- Composer: comparing two notes no longer calls one "the longer, 10 words to 8"; two runs are compared on the times they give (L-chat-487, in part).
+- Composer: "Booked for 18 December at 10:30" is said as written, not "You booked for 18 December"; a thing set for a day is not the writer's act (L-chat-474, in part).
+- Composer: "what is cloud computing" leads with the sentence that says what it is, not a dated timetable line counted as three things (L-chat-471, in part).
+- Composer days: a note's "this week" schedule ("my uni days this week are Tuesday and Thursday") is that week, not every week, and a weekly habit on its day offers no "Remind me" chip (L-chat-473).
+- Chat: a quiz or flashcard deck made from the notes is no longer a source for "what do I know" or a day's recap; named by its title it still comes in (L-chat-477).
+- Search: "how much is my rent" no longer brings a note in on the word "much", nor "how many times did I run" a note on "three times"; the quantifier is dropped from the word matches after the search (L-chat-496).
+- Composer dates: a day and month with no year is the one nearest today, ahead or gone (only a birthday, an anniversary or a yearly day rolls on from today), and "what is due on 14 November" asked in December lists this 14 November's items; "what exams are coming up" no longer says 24 November 2027 for last month's timetable (L-chat-472).
 - Chat: the wait before an answer no longer grows with history; an earlier turn is read once per question and only its head (ten 19k-character turns took 2.8 s, now 0.05 s) (L-chat-514).
 - Composer answers: a citation mark never drops under the smallest text step (it was 8.59 px); its hit area and the reply-by chip's already reach the target floor through an overhang (L-chat-505).
 - Help answers use curly quotes and keep their commas (L-chat-504).
@@ -132,6 +268,24 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat and Ask: a finished answer is announced, and previewed in Ask history, as plain text (L-chat-539).
 - Ask: answering as of a day reads attached notes as of that day too, and drops one written later (L-chat-525).
 - Models: the header and the answer badge name the same model, from one resolver (L-chat-536).
+- Documents: Replace all says "Replaced 3 matches" in the find panel, and a search pasted from the context menu or dropped in updates the count at once (L-documents-201).
+- Documents: a grammar finding whose options only spell out a contraction ("It's" or "It has" for "Its a shame") offers Change it to "It's"; the Vim keys row is not offered on a touch screen unless it is already on (L-documents-203).
+- Documents: offline, a failed save leaves the one "Can't reach Tessellate" banner and the status bar says the text is kept on this device, with no second toast ending "Retrying…."; read aloud names a stopped voice in words, not the engine's code (L-documents-202).
+- Documents: a / command that matches nothing empties the preview pane, so no stale sample sits behind "No command matches" (L-documents-199).
+- Documents: Comment on this with nothing selected says "Select some text first.", a / menu template puts the caret on its first blank, and Table adds no second blank line above (L-documents-198).
+- The / menu's Code block writes both fences at once, so an undo never leaves an open fence that turns the rest of the page into code (L-documents-197).
+- The / menu puts the closer label first among prefix matches from four letters, so "/tabl" then Enter inserts Table, not Table of contents (L-documents-196).
+- Focus goes back to the document's ⋯ button after Copy app link, Print and Delete, and into the Extract notes panel as it opens, instead of falling to the page (L-documents-195).
+- Exported HTML has one opening h1 and no app-only aria-level on its headings (L-documents-194).
+- Find and replace opened from Read switches to Edit, so its panel shows (a phone opens a document in Read), and its fields and buttons are 44px targets on a phone (L-documents-192, L-documents-193).
+- A phone reaches Find and replace in a document from the dock's ⋯ menu; the formatting bar's magnifier is hidden there (L-documents-192).
+- On a phone the document title takes its own row in the dock and the status bar drops facts (the words alone, the goal as its flag) instead of cutting every item short (L-documents-191).
+- A \newpage page break exports to Word as a real page break, not a paragraph reading "Page break" (L-documents-190).
+- Documents: the slash row for `%%text%%` is now "Hidden comment" (hidden while reading, a footnote in exports), and the Word export turns it into a footnote instead of writing the raw marks (L-documents-189).
+- Spelling: a word now has to appear in two notes or documents (not twice in one) to count as one of your own words, and usual slips of English words (recieved, seperate, begining) never do, so they are flagged (L-documents-188).
+- Documents: a save that could not reach the server is tried again (2 to 60 seconds apart, and at once when the server or the connection comes back), as the status already said (L-documents-187).
+- Documents: a private document's undo history is kept for the session only, never written to IndexedDB, and any stored one goes when private spaces lock (L-documents-186).
+- Private spaces: a private document open when its space locks (idle timeout, or a save refused as locked) now closes by itself, its kept copy and undo history leave the device and the list drops it (L-documents-185).
 - Ask: a future day typed for time travel reads today's notes and says so (L-chat-548).
 - Guide: the progress line is at full strength, so it passes contrast in light (L-chat-546).
 - Web search: a refused address in read and refetch is a 400, not a gateway error (L-chat-540).
@@ -151,6 +305,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a long quiet act (stars, tea, knit and the other presence spells) no longer wakes the companion's 103 idle loops for its two to seven minutes: the rest holds them and the spell's own motion plays on, so the dashboard is no longer pegged at 1000 ms a second while Atlas watches the stars (L-general-438).
 - Fixed: the wave at a resting pointer starts on a page a frame has drawn, not in a bare timer that laid the whole Notes page out inside its read (L-general-439).
 - Lock screen: the window title reads only "Tessellate" while locked, with no reminder count or open view (L-ui-modernisation-433).
+- Chat counts: "how many private notes" and "how many notes in the bin" answer their own count and not the total, and "tell me about Note 7" finds the note titled Note 7 first instead of the newest five (L-general-469; notes 3 private, 2 binned, 12 in the total in the test notebook).
+- Chat counts: a no-model answer over a cut list states the true count and how many it lists: "You wrote 230 notes today" (was 40), "153 unticked checklist items ... 40 of 153 shown" (was "40 unticked"), "You have 172 notes in Uncategorised. 24 of 172 shown." (was "24 notes") (L-general-468).
+- Lightbox: opening a .txt (or any non-HTML file) no longer logs four "Blocked script execution in about:blank" console errors; the sandboxed preview frame is made only when the HTML preview is asked for and removed when it closes, and its sandbox keeps no allow token (L-general-476; console errors 4 to 0, frames 1 to 0).
 - MCP: an outside client asking for a private note is told there is no such note, not that it is private (L-general-458).
 - Calculator popup: working out a sum no longer writes an AI tool row holding it to the activity log (L-general-453).
 - MCP sign-in: a flood of unanswered authorize requests can no longer fill every waiting slot; an app keeps its newest three and a full table gives up its oldest (L-general-454).
@@ -172,6 +329,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Full backup: the zip now carries meeting recordings and the skills folder, which a restore onto a new machine lost (L-general-447).
 - Security: an upload content type no longer lifts a JSON route to the 320 MB body cap; the cap follows the route's own body (L-general-452).
 - Privacy: a bookmark or recording made in a private space now shows as "a private bookmark" or "a private recording" in the activity log and audit (L-general-448).
+- Privacy: a library upload's file name made in a private space is sealed like its caption (L-general-451).
+- Reminders: "every monday at 9am" after an unfinished reminder keeps its own day, and the form's error line clears once the magic field adds a reminder (L-ui-modernisation-415, 447).
+- Notes: the status bar and the dashboard's total say one number, the notebook's own count with archived notes in (L-general-470).
 - Calendar: a missing holidays package answers no holidays, labelled, instead of a 500 on every open (L-ui-modernisation-423).
 - Capture: choosing, pasting or dropping a file attaches it again; the hand-off had landed on the lazy stand-in at boot and every attach threw (L-general-460).
 - Export: the notes CSV guards every cell against spreadsheet formulas, as the activity log export already did (L-ui-modernisation-416).

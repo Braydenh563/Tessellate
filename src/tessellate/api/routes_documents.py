@@ -18,7 +18,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
 from fastapi.responses import StreamingResponse
 
-from tessellate.api import paging
+from tessellate.api import document_files, paging
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.api.downloads import attachment_headers, safe_filename
 from pydantic import BaseModel, Field, field_validator
@@ -685,20 +685,13 @@ def import_document(
     """
     name = (file.filename or "file").strip() or "file"
     suffix = docview.effective_suffix(name)
-    if suffix not in docview.VIEWABLE_SUFFIXES:
-        raise HTTPException(
-            status_code=415,
-            detail=(
-                f"Can't read a {suffix or 'file'}. This takes documents, "
-                "spreadsheets, PDFs, and text or code files."
-            ),
-        )
+    stage_as = document_files.import_suffix(file, suffix)
 
     # Written to a scratch file rather than held in memory: docview reads a
     # path (so does every extractor behind it), and a 50 MB upload buffered
     # whole is 50 MB of this process for as long as the request runs.
     with tempfile.TemporaryDirectory(prefix="mm-import-") as scratch:
-        staged = Path(scratch) / f"upload{suffix}"
+        staged = Path(scratch) / f"upload{stage_as}"
         size = 0
         with staged.open("wb") as out:
             while chunk := file.file.read(1024 * 1024):
@@ -744,7 +737,7 @@ def import_document(
 
     document = document_repo.create(
         session,
-        title=Path(name).stem[:200] or "Imported",
+        title=document_files.import_title(name, suffix, viewed),
         content=viewed.text,
         # The extracted text is markdown-ish prose whatever it came from, so
         # it opens in the editor that suits it. A code file keeps its own type
@@ -758,12 +751,16 @@ def import_document(
         file_type=(
             "md"
             if viewed.kind == "markdown" and viewed.source == "converted"
-            else filetypes.normalise(suffix.lstrip("."))
+            else document_files.import_type(suffix)
         ),
     )
     log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
     session.commit()
-    return {**_full(document, session), "truncated": viewed.truncated}
+    return {
+        **_full(document, session),
+        "truncated": viewed.truncated,
+        "kept_chars": docview.MAX_VIEW_CHARS,
+    }
 
 
 @router.get("/{document_id}")
@@ -1092,8 +1089,9 @@ def export_markdown(
     return Response(
         content=body,
         media_type=media_type,
-        headers=attachment_headers(safe_filename(document.title, kind.ext, "document")),
+        headers=attachment_headers(document_files.export_name(document.title, kind.ext)),
     )
+
 
 
 @router.get("/{document_id}/export.zip")
