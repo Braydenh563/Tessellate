@@ -6,6 +6,16 @@ One server per module; each test runs the `bigCodeFile` scenario of `tests/_lane
 223 ms long task; after, 96 to 122 ms. Keys (50 to 110 ms) and scrolling (CodeMirror's own
 measure and style pass, 100 to 167 ms a step) did not move measurably and are not bounded here;
 the bracket scan a key no longer redoes is pinned in tests/test_code_vscode.py.
+
+L-timeline-21 (2026-12-12, three runs each): the symbol walk and the small lint no longer build a
+node object for every node (docCodeSymbols 40 to 62 ms at 4x, now 23 to 25; the lint walk 15 to
+16, now 10 to 12), and a one-line code edit with no declaration, bracket or indent change keeps
+the outline. The pause's longest task went from 105 to 141 ms to 97 to 104. Per extension, a
+wheel step's median (107 to 112 ms with everything on): without syntax highlighting 78 to 80,
+without the language 64 to 67, without all of our code tools 90 to 102, without the bracket
+colours 98 to 111, any one other extension within noise; `contain` on the scroller or content
+and dropping the 322 rules in Chrome's universal bucket (85 to 96) did not cut it either. What is
+left is CodeMirror's redraw of the token spans and its synchronous measure (upstream).
 """
 
 from __future__ import annotations
@@ -81,9 +91,10 @@ def big(scenario) -> dict:
 def test_the_pause_after_typing_does_not_hold_the_lint_in_one_task(big) -> None:
     """L-documents-213: the lint ran the indent-mix scan over every line and the tree pass in one
     task (223 ms at 4x); the scan now stops at a file with no wrong indent, and the lint yields
-    between its passes."""
+    between its passes. L-timeline-21: the symbol and lint walks read a node's name before
+    building it (97 to 104 ms measured)."""
     assert big["chars"] > 400_000 and big["rate"] == 4, big
-    assert max(big["after"] or [0]) < 170, f"the pause after typing held one long task: {big['after']}"
+    assert max(big["after"] or [0]) < 140, f"the pause after typing held one long task: {big['after']}"
 
 
 def test_the_measure_loop_settles_and_is_watched(big) -> None:
