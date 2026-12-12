@@ -34,3 +34,9 @@ def test_a_phone_has_rows_for_the_code_commands_that_only_had_keys():
     for label in ("Find in file", "Go to line", "Go to symbol", '"Debug"', '"Tests"'):
         assert label in kind, label
     assert "row.classList.toggle(\"hidden\", button.disabled)" in kind
+
+
+def test_console_marks_a_cycle_instead_of_nesting_to_the_depth_limit():
+    """L-documents-220: the printer lives in a JS string in the sandbox page; Chromium printed `{"n":1,"self":[Circular]}`."""
+    page = (Path(__file__).resolve().parents[1] / "src/tessellate/api/run_sandbox_assets/sandbox_page.html").read_text()
+    assert "return '[Circular]'" in page and "P.indexOf(v)>-1" in page

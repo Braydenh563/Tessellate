@@ -20,7 +20,8 @@ iframe{border:0;width:100%;height:100%;display:block;background:#fff}</style>
   //: finder in `L` still sees the console method then the caller. Nothing here may contain a closing script tag.
   function consoleShim() {
     return "var C=(function(){var ind='',cnt={},tim={};" +
-      "function J(v,d){if(d>8)return '...';if(v instanceof Map){var m=[];v.forEach(function(x,k){m.push(J(k,d+1)+' => '+J(x,d+1))});return 'Map('+v.size+') {'+m.join(', ')+'}'}" +
+      "var P=[];function J(v,d){if(v&&typeof v==='object'){if(P.indexOf(v)>-1)return '[Circular]';P.push(v);try{return K(v,d)}finally{P.pop()}}return K(v,d)}" +
+      "function K(v,d){if(d>8)return '...';if(v instanceof Map){var m=[];v.forEach(function(x,k){m.push(J(k,d+1)+' => '+J(x,d+1))});return 'Map('+v.size+') {'+m.join(', ')+'}'}" +
       "if(v instanceof Set){var t=[];v.forEach(function(x){t.push(J(x,d+1))});return 'Set('+v.size+') {'+t.join(', ')+'}'}" +
       "if(v instanceof Error)return v.name+': '+v.message;if(typeof v==='function')return '[Function: '+(v.name||'anonymous')+']';" +
       "if(typeof v==='bigint')return v+'n';if(typeof v==='symbol')return String(v);if(v===undefined)return 'undefined';" +
