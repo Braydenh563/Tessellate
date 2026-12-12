@@ -265,6 +265,10 @@ def _filed_said(req: _StreamRequest, asked: str, now: datetime) -> tuple[str, st
     #: In Ask "show me my X notes" is the overview, not this listing (decision 81).
     if req.body.notes_only and filed_name.shows_the_lot(asked):
         filed = None
+    #: "show my goals" is the notes tagged or titled goal (L254, `composer_lists`): the tag lookup now folds "goals"
+    #: into the tag goal (`tools.names`), which listed the tagged ones and left out a note headed "Goals 2026".
+    if filed_name.kept_word(asked):
+        filed = None
     for key in ("category", "tag") if filed else ():
         args = {key: filed}
         result = agent_tools.execute_tool(req.session, "list_notes", args)
