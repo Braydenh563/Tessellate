@@ -103,7 +103,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
 
 ### All changes
-- LEDGER: L-chat-481, 483, 486 and 487 closed; 484 and 485 partly, with what is left; L-chat-559 holds the pronoun follow-on and voice memo router cases.
+- LEDGER: L-chat-481, 483, 486 and 487 closed; 484 and 485 partly, with what is left; L-chat-562 holds the pronoun follow-on and voice memo router cases.
 - Composer: "what did I write about most this month" keeps its month and "what are the main themes in my notes" lists the notebook's subjects by tag (L-chat-485, in part).
 - Composer: a clipped quote is never the subject of a sentence ("You noted gym maxes: squat 80kg ..." not "“Gym maxes: squat…” has"), a note opening on a name says what that person does ("Jonas climbs at the Northside gym ..."), a title loses its trailing colon, and a plain first line over a new sentence or list counts as a title (L-chat-481).
 - Composer: a slot question answers with its span: "You can squat 80kg.", "You have 3 nights in Kyoto.", nights added up "in total", "Jonas climbs at the Northside gym on Thursdays.", "Cal Newport wrote Deep Work.", "Yes, Jonas is moving to Berlin in June.", and "am I free on 18 December" opens on No or Yes (L-chat-483).
