@@ -84,6 +84,14 @@ def test_closing_parks_the_panes_and_the_close_button_goes_through_the_wrapper()
     assert 'classList.contains("hidden")' in wrapper, "a window opened again before the park must keep its panes"
 
 
+def test_closed_panes_stay_five_minutes_so_a_reopen_reuses_them():
+    # L-general-498: parked 600 ms after the close, every reopen rebuilt 3,180 nodes (737 to 807 ms at 4x CPU).
+    wrapper = CONTROLS[CONTROLS.index("function closeSettingsModalEndingPreview(") :][:900]
+    assert "clearTimeout(settingsControlState.parkTimer)" in wrapper, "one timer, restarted by each close"
+    assert "}, 300000);" in wrapper
+    assert "}, 600);" not in wrapper
+
+
 def test_the_search_index_reading_stops_when_the_window_is_closed():
     # L-general-152: a queued idle slot of `settingRowsWarm` rebuilt all 21 panes after the close parked them.
     find = (JS / "settings-find.js").read_text(encoding="utf-8")

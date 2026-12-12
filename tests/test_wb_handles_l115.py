@@ -34,3 +34,13 @@ def test_every_grip_builder_names_its_handle():
 def test_a_small_item_keeps_its_corners_only():
     assert "wb-thin-grips" in (JS / "whiteboard-render.js").read_text()
     assert re.search(r"\.wb-thin-grips \.wb-resize-handle:where\(\[data-handle=\"n\"\]", CSS)
+
+
+def test_a_long_item_keeps_its_edge_grips():
+    """A one-line text box fitted to its words is 300 by 50 at 100%: it has a body
+    to grab along its length, so it keeps all eight grips; only an item small both
+    ways thins to its corners (canvasconventions.js 12b found 4 of 8)."""
+    src = (JS / "whiteboard-render.js").read_text()
+    rule = re.search(r"const thin = [^;]*;", src).group(0)
+    assert re.search(r"\* k < WB_THIN_SCREEN_W && \(d\.height", rule), rule
+    assert "WB_THIN_SCREEN_W ||" not in rule, "either side small was enough to drop the edge grips"

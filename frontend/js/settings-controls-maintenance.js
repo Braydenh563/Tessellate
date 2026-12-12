@@ -298,10 +298,11 @@
     const close = closeSettingsModal;
     closeSettingsModal = function closeSettingsModalEndingPreview() {
       if (settingsControlState.themeHold) releaseThemeHold();
-      //: Closed, the window keeps no pane in the page (L676): a moment on, each built pane is parked.
-      setTimeout(() => {
+      //: Closed, panes stay five minutes, then park (L-general-498: parked at 600 ms, a reopen rebuilt 3,180 nodes).
+      clearTimeout(settingsControlState.parkTimer);
+      settingsControlState.parkTimer = setTimeout(() => {
         if ($("settings-modal").classList.contains("hidden")) for (const name of SETTINGS_SECTIONS) SURFACES.park(`settings-${name}`);
-      }, 600);
+      }, 300000);
       return close();
     };
     const show = showSettingsSection;

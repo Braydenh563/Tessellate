@@ -604,7 +604,7 @@ _FRAME_WORDS = _stems("look looking new idea ideas thought thinking about some")
 #: in psych" is about psych; "when are my uni days" about uni).
 _ASKING = _stems(
     "learned learnt saved save written wrote noted kept think thought know day days date dates week weeks time times "
-    "thing things stuff note notes plan plans going"
+    "thing things stuff note notes plan plans going changed mention mentioned not"
 )
 
 #: Verbs a question names its subject with ("spend on groceries"): never the
