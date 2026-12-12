@@ -57,7 +57,8 @@ def test_a_one_point_note_is_one_sentence(client, notebook):
 
 def test_with_no_note_open_the_open_category_is_summed_up(client, notebook):
     text = _turn(client, "what's this about?", open_category="Travel")
-    assert text.startswith("Two notes in Travel")
+    #: L-general-468 (f88f8f6d3) said the category's count as a sentence: "You have two notes in Travel." (was "Two notes in Travel:").
+    assert text.startswith("You have two notes in Travel")
     assert "adapter" in text and "Lisbon" in text and "squats" not in text
 
 
@@ -70,7 +71,8 @@ def test_with_nothing_open_it_says_so(client, notebook):
 @pytest.mark.parametrize("question", ["summarise Travel", "what's in Travel?", "what do I have in my travel notes?"])
 def test_a_named_category_reads_all_its_notes(client, notebook, question):
     text = _turn(client, question)
-    assert text.startswith("Two notes in Travel"), text
+    #: Same wording change as above (L-general-468).
+    assert text.startswith("You have two notes in Travel"), text
     assert "adapter" in text and "Lisbon" in text and "squats" not in text
 
 
