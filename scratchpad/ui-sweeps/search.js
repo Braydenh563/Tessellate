@@ -18,8 +18,9 @@ const AXE_JS = process.env.AXE_JS || '/tmp/axe-core/package/axe.min.js';
 const KINDS = {
   note: 'quillnote', document: 'quilldoc', board: 'quillboard', map: 'quillmap', file: 'quillfile',
   bookmark: 'quillmark', reminder: 'quillremind', chat: 'quillchat',
+  image: 'quillimage', ocr: 'quillocr', diagram: 'quilldiagram', code: 'quillcode', recording: 'quillrecording', goal: 'quillgoal',
 };
-const CHIP = { note: 'Note', document: 'Document', board: 'Board', map: 'Mind map', file: 'File', bookmark: 'Bookmark', reminder: 'Reminder', chat: 'Chat' };
+const CHIP = { note: 'Note', document: 'Document', board: 'Board', map: 'Mind map', file: 'PDF', bookmark: 'Bookmark', reminder: 'Reminder', chat: 'Chat', image: 'Image', ocr: 'Image', diagram: 'Diagram', code: 'Python', recording: 'Recording', goal: 'Goal' };
 
 (async () => {
   if (process.env.DATA) {
@@ -44,19 +45,49 @@ const CHIP = { note: 'Note', document: 'Document', board: 'Board', map: 'Mind ma
     await page.fill('#finder-input', '');
     await page.type('#finder-input', word, { delay: 20 });
     const t0 = Date.now();
-    const ok = await page.waitForFunction((w) => [...document.querySelectorAll('#finder-results .finder-row')]
-      .some((r) => r.textContent.toLowerCase().includes(w)), word, { timeout: 8000 }).then(() => true).catch(() => false);
-    const row = await page.evaluate((w) => {
-      const rowEl = [...document.querySelectorAll('#finder-results .finder-row')].find((r) => r.textContent.toLowerCase().includes(w));
+    //: The row of the wanted kind: a file's or picture's words also reach the note it hangs on, which is a row too.
+        const ok = await page.waitForFunction(([w, c]) => [...document.querySelectorAll('#finder-results .finder-row')]
+      .some((r) => r.textContent.toLowerCase().includes(w) && r.querySelector('.finder-kind')?.textContent.trim() === c), [word, CHIP[kind]], { timeout: 8000 }).then(() => true).catch(() => false);
+    const row = await page.evaluate(([w, c]) => {
+      const rowEl = [...document.querySelectorAll('#finder-results .finder-row')].find((r) => r.textContent.toLowerCase().includes(w) && r.querySelector('.finder-kind')?.textContent.trim() === c);
       if (!rowEl) return null;
       const chipEl = rowEl.querySelector('.finder-kind');
       const box = rowEl.getBoundingClientRect();
       return { chip: chipEl ? chipEl.textContent.trim() : '', chipH: chipEl ? chipEl.getBoundingClientRect().height : 0, right: box.right, overflow: rowEl.scrollWidth - rowEl.clientWidth };
-    }, word);
+    }, [word, CHIP[kind]]);
     out.found[kind] = ok && row && row.chip === CHIP[kind] ? `ok ${Date.now() - t0}ms` : `MISSING ${JSON.stringify(row)}`;
     if (row && (row.right > WIDTH + 0.5 || row.overflow > 1)) out.problems.push(`${kind} row overflows: ${JSON.stringify(row)}`);
   }
 
+  // The command palette (L-general-177): each kind's word typed there, the rows it draws and their glyph groups.
+  await page.keyboard.press('Escape');
+  out.palette = {};
+  for (const [kind, word] of Object.entries(KINDS)) {
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('#palette-input', { state: 'visible', timeout: 8000 });
+    await page.fill('#palette-input', '');
+    await page.type('#palette-input', word, { delay: 15 });
+    const seen = await page.waitForFunction((w) => [...document.querySelectorAll('#palette-list > *, #palette-results > *, #palette-overlay [role="option"]')]
+      .some((r) => r.textContent.toLowerCase().includes(w) && r.textContent.length < 400), word, { timeout: 4000 }).then(() => 'ok').catch(() => 'MISSING');
+    out.palette[kind] = seen;
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+  }
+  out.paletteFound = Object.values(out.palette).filter((v) => v === 'ok').length + ' of ' + Object.keys(KINDS).length;
+  // The Library box (L-general-178): the same words through /library?q= in the page's own session.
+  out.library = await page.evaluate(async (kinds) => {
+    const got = {};
+    for (const [kind, word] of Object.entries(kinds)) {
+      const body = await apiJson('/library?q=' + word, { silent: true });
+      got[kind] = (body.items || []).filter((i) => i.title.toLowerCase().includes(word) || (i.preview || '').toLowerCase().includes(word)).map((i) => i.kind).join(',') || 'MISSING';
+    }
+    return got;
+  }, KINDS);
+  //: A reminder and a goal have their own tabs and lists, not Library cards: 12 of 12 Library kinds.
+  out.libraryFound = Object.values(out.library).filter((v) => v !== 'MISSING').length + ' of ' + Object.keys(KINDS).length + ' (reminder and goal live on their own tabs)';
+
+  await page.keyboard.press('Control+p');
+  await page.waitForSelector('#finder-input', { state: 'visible', timeout: 10000 });
   // The route and the render, measured apart (render: `finderRender` on the hits in hand).
   out.timing = await page.evaluate(async () => {
     const route = [];

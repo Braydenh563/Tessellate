@@ -61,6 +61,8 @@ from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks
 from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
+from tessellate.search.explain_words import explain_words as _explain_words
+from tessellate.search.explain_words import where_in_body as _where_in_body  # noqa: F401  # tests read it here
 from tessellate.search import query as query_understanding
 from tessellate.search import search_manager, title_rank
 from tessellate.repo import memberships
@@ -1044,34 +1046,6 @@ def _normalised_bm25(raw: float, best: float) -> float:
     return max(0.0, min(1.0, raw / best))
 
 
-def _explain_words(weight: float, row: dict, terms: list[str]) -> tuple[float, str]:
-    """Where the words matched: the title, a tag, or the body."""
-    title = (row.get("title") or "").lower()
-    body = " ".join((row.get("body") or "").split()).lower()
-    # A note's "title" is its own first line, so on a one-line note the title
-    # and the body are the same words and "matched the title" would be a
-    # distinction the person cannot see. Only say it when there is a title to
-    # match that the body does not repeat.
-    if title and body != title and any(term in title for term in terms):
-        return weight + 0.01, "matched the title"
-    tags = (row.get("tags") or "").lower()
-    if tags and any(term in tags for term in terms):
-        return weight, "matched a tag"
-    return weight, _where_in_body(row.get("body") or "", terms)
-
-
-def _where_in_body(body: str, terms: list[str]) -> str:
-    """Which part of a longer note carried the words (audit 1031 N19): a
-    title-less note's opening line is what the list shows as its name, so a
-    hit there says so; a one-line note has no "where" to say."""
-    lines = [line.lower() for line in body.splitlines() if line.strip()]
-    if len(lines) < 2 or not terms:
-        return "matched your words"
-    if any(term in lines[0] for term in terms):
-        return "matched the first line"
-    return "matched the text" if any(term in " ".join(lines[1:]) for term in terms) else "matched your words"
-
-
 def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | None) -> list[str]:
     """Why this hit is here, in the words the Notes list renders.
 
@@ -1407,6 +1381,20 @@ def _without(rows: list, asked) -> list:  # noqa: ANN001
     return [row for row in rows if not any(test(row, value) for test, value in tests)] if tests else rows
 
 
+def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
+    """The row's quoted line; never the title again (L-general-179): a board whose words matched
+    only through a card, or a file read by its caption, quoted its own heading and nothing of why."""
+    snippet = _snippet(row["body"], terms)
+    title = " ".join((row.get("title") or "").lstrip("# ").split()).lower()
+    if snippet and " ".join(snippet.lstrip("# ").split()).lower() != title:
+        return snippet
+    for line in (row["body"] or "").splitlines():
+        flat = " ".join(line.lstrip("# ").split())
+        if flat and flat.lower() != title:
+            return _snippet(flat, terms)
+    return snippet
+
+
 def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict, terms: list) -> Hit | None:  # noqa: ANN001
     """One row as a ranked, explained hit, or None when it scores too low."""
     is_entry = row["kind"] in search_index.ENTRY_KINDS
@@ -1431,7 +1419,7 @@ def _hit_for(row, best_raw: float, filters_only: bool, cosines: dict, hops: dict
         ref_id=row["ref_id"],
         source=row["source"],
         title=row["title"] or _snippet(row["body"], terms, 60),
-        snippet=_snippet(row["body"], terms),
+        snippet=_own_snippet(row, terms),
         scores=scores,
         score=blended,
         explain=_explain(scores, row, terms, hop),

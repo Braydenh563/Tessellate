@@ -399,6 +399,11 @@ const LIBRARY_KINDS = [
   { key: "document", icon: "ph:file-text", label: "Documents", subtab: true },
   { key: "chat", icon: "ph:chat-circle", label: "Chats" },
   { key: "file", icon: "ph:paperclip", label: "Files", subtab: true },
+  //: Pictures, recordings and saved links, found by their caption, OCR text, transcript or note
+  //: (L-general-178): the sub-tabs list them whole; these are the kinds a search of this box returns.
+  { key: "image", icon: "ph:image", label: "Images", subtab: true },
+  { key: "recording", icon: "ph:microphone", label: "Recordings", subtab: true },
+  { key: "link", icon: "ph:bookmark-simple", label: "Links", subtab: true },
   { key: "tag", icon: "ph:tag", label: "Tags" },
   //: A board and a mind map are `Entry` rows carrying `is_board`
   //: (MINDMAP_PLAN §4 chose option B), so "Everything" listed them with a
@@ -459,7 +464,8 @@ function libraryView() {
 }
 
 function libraryKeyOf(item) {
-  return `${item.kind}:${item.id}`;
+  //: A picture is an attachment or an upload, two tables whose ids meet.
+  return `${item.kind}:${item.source ? `${item.source}:` : ""}${item.id}`;
 }
 
 function renderLibraryView() {

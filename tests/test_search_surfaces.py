@@ -139,12 +139,13 @@ def test_the_palette_does_not_search_content():
     """INBOX 666: the palette is commands and places; content search is Find
     anything's. Audit 1018 (item 10) moved one thing: the top three notes
     whose title matches are offered under the commands, from one `/search`
-    ask limited to `kind=note`. Nothing else is searched, no engine state is
-    held, and no documents, reminders, conversations, files or boards are
-    listed."""
+    ask. L-general-177 moved the intent from notes only to every kind the
+    route finds (boards, diagrams, files, images, recordings and so on), still
+    that one ask; no engine state is held and the commands' own matcher lists
+    no content."""
     text = _js_scope.unwrapped(_read("app-palette.js"))
     code = re.sub(r"//.*", "", text)
-    assert code.count("/search") == 1 and "kind=note&limit=${PALETTE_NOTE_ASK}" in code
+    assert code.count("/search") == 1 and "&limit=${PALETTE_NOTE_ASK}" in code and "kind=note" not in code
     assert "paletteAskEngine" not in text and "paletteEngine" not in text
     matches = _function(text, "paletteMatches")
     for group in ("Notes", "Documents", "Reminders", "Conversations", "Files", "Boards & maps"):

@@ -39,7 +39,7 @@ from tessellate.entry import highlights as note_highlights
 from tessellate.entry.manager import shown_tags
 from tessellate.entry.manager_text import extract_title, join_blocks, readable_embeds, remove_title, strip_inline_markdown
 from tessellate.entry.properties import strip as strip_properties
-from tessellate.api import study_sets
+from tessellate.api import library_found, study_sets
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import library as library_repo
@@ -313,7 +313,13 @@ def _chats(session: Session, q: str = "") -> list[dict]:
     return items
 
 
-def _images(session: Session) -> list[dict]:
+def _found_boards(session: Session, found: dict, have: set[int]) -> list[dict]:
+    entries = library_found.extra_entries(session, found, have)
+    thumbs = _first_image_by_entry(session, [entry.id for entry in entries])
+    return [_note_item(entry, None, thumbs.get(entry.id)) for entry in entries]
+
+
+def _images(session: Session, q: str = "", found: dict | None = None) -> list[dict]:
     """Attached files, images first, but not images *only*.
 
     §4 says "images", and a Library that showed the photo you attached and
@@ -321,22 +327,16 @@ def _images(session: Session) -> list[dict]:
     filter is called Files for that reason, and images are what it mostly is.
     """
     rows = library_repo.attached_files(session, PER_KIND_LIMIT)
+    hits = (found or {}).get("attachments", {})
     items = []
     for attachment, entry in rows:
-        # Reported: "sketches appear in the files section in the library all
-        # tab with other file attachments." A sketch is a note whose whole
-        # content is its drawing (`![sketch](...)` and nothing else), stored
-        # as an Attachment: it is a picture, and the Images sub-tab already
-        # lists it as one. Listing its attachment here again as a "file"
-        # put every sketch in two places, one of them wrong.
-        # An image attachment is never a "file" here: it has the Images
-        # sub-tab and the note card's own thumbnail. Reported with a
-        # screenshot: "sketches still show in the library all tab's files
-        # section". The old rule only skipped images on notes with no text,
-        # so a captioned sketch counted as a PDF-shaped file.
+        if q and attachment.id not in hits and q.casefold() not in attachment.filename.casefold():
+            continue
+        # An image attachment is never a "file" here: the Images sub-tab and the note card's thumbnail
+        # show it (reported twice: a sketch listed in two places, one of them wrong).
         if (attachment.mime or "").startswith("image/"):
             continue
-        kind_word = (attachment.mime or "").split("/")[-1].upper() or "FILE"
+        kind_word, own_text = library_found.file_facts(attachment, hits.get(attachment.id))
         items.append(
             {
                 "kind": "file",
@@ -344,7 +344,7 @@ def _images(session: Session) -> list[dict]:
                 "title": attachment.filename,
                 # The note it hangs on: an attachment with no context is a
                 # filename, and the reason you kept it is the note.
-                "preview": _clip(entry.content),
+                "preview": own_text or _clip(entry.content),
                 "updated_at": attachment.created_at.isoformat(),
                 "detail": f"{_human_size(attachment.size)} · {kind_word}",
                 "size": attachment.size,
@@ -945,13 +945,19 @@ def library(
     see *before* pressing it. `overview` is the same argument one level up.
     """
     q = q.strip()
+    found = library_found.hits_by_source(session, q)  # L-general-178: one engine for what LIKE cannot read
+    notes = _notes(session, q)
     items = (
-        _notes(session, q)
+        notes
+        + _found_boards(session, found, {item["id"] for item in notes})
         + _highlights(session, q)
         + _documents(session, q)
         + _chats(session, q)
-        + _images(session)
-        + _tags(session)
+        + _images(session, q, found)
+        + library_found.pictures(session, q, found)
+        + library_found.recordings(session, found)
+        + library_found.links(session, found)
+        + [tag for tag in _tags(session) if not q or q.casefold() in str(tag["title"]).casefold()]
         + _archive(session)
         + _shelved(session)
         + _drafts(session)

@@ -76,7 +76,11 @@ logger = logging.getLogger("tessellate.search.index")
 #: about that" was the one question the box could not answer.
 #: `recording` came with the audio set (ledger libr-1011 row 1218): a kept
 #: take is found by its title and by what was said in it.
-KINDS = ("note", "document", "board", "map", "file", "bookmark", "reminder", "chat", "recording")
+#: `image`, `diagram`, `code` and `goal` came with "search finds every kind"
+#: (L-general-177/178): a picture, a Mermaid diagram, a code file or snippet and a goal
+#: were each found as a `file` or a `document`, or not at all, so a chip could not ask
+#: for them and a row could not wear their own glyph and word.
+KINDS = ("note", "document", "board", "map", "file", "bookmark", "reminder", "chat", "recording", "image", "diagram", "code", "goal")
 
 #: The kinds whose `ref_id` is an `entries.id`: the ones the embedding matrix
 #: and the link graph know, so the only ones cosine and graph distance can
@@ -320,6 +324,9 @@ def _flush_work(session: Session) -> list[tuple[Source, int, Row | None]]:
                 logger.warning("could not index %s %s", source.name, ref_id, exc_info=True)
     work.extend(_boards_touched_by_objects(session, {(s.name, ref) for s, ref, _ in work}))
     work.extend(_notes_touched_by_files(session, {(s.name, ref) for s, ref, _ in work}))
+    from tessellate.search.index_kinds import goals_touched_by_items
+
+    work.extend(goals_touched_by_items(session, {(s.name, ref) for s, ref, _ in work}))
     return work
 
 
@@ -494,8 +501,9 @@ def touch(session: Session, source_name: str, ref_id: int) -> None:
         return
     source = source_for(source_name)
     obj = session.get(source.model, ref_id)
-    row = source.read(obj) if obj is not None else None
-    _write(session.connection(), source, ref_id, row)
+    #: Every source of the model: a file and a picture are one table, each reading None for the other's.
+    for each in _BY_MODEL.get(source.model, (source,)):
+        _write(session.connection(), each, ref_id, each.read(obj) if obj is not None else None)
     if source_name == "attachments" and obj is not None:
         # The note carries its files' words (L564): refresh it with them.
         touch(session, "notes", int(obj.entry_id))
@@ -754,6 +762,7 @@ def _register_all() -> None:
         Recording,
         Reminder,
     )
+    from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, register_kinds
 
     register(
         Source(
@@ -800,6 +809,7 @@ def _register_all() -> None:
             ),
         )
     )
+    register_kinds()
     register(
         Source(
             name="attachments",
@@ -883,67 +893,6 @@ def _register_all() -> None:
                 (rec.id, _recording_row(rec)) for rec in session.scalars(select(Recording))
             ),
         )
-    )
-
-
-def _document_row(doc) -> Row | None:  # noqa: ANN001
-    #: A binned document is out of search until it is restored (5 item 10),
-    #: and a private one (INBOX 1727) never is in, as a private note is not.
-    if doc is None or getattr(doc, "deleted_at", None) is not None or getattr(doc, "is_private", False):
-        return None
-    flags = ["archived"] if getattr(doc, "archived_at", None) else []
-    return Row(
-        title=doc.title or "",
-        body=doc.content or "",
-        tags=getattr(doc, "file_type", "") or "",
-        space=getattr(doc, "workspace_id", "default") or "default",
-        flags=" ".join(flags),
-        written=_written(getattr(doc, "created_at", None)),
-    )
-
-
-def _attachment_row(att) -> Row | None:  # noqa: ANN001
-    """A file attached to a note: its name and whatever it says.
-
-    The caption, the OCR text and the vision reading are one body rather than
-    three columns: a person searching for a word in a scanned page does not
-    know or care which extractor found it, and B3's promise is that the file's
-    *text* is findable.
-    """
-    if att is None:
-        return None
-    from tessellate.core import readings
-    from tessellate.core.database import Entry
-
-    # SEC-A2: a private note's files are never indexed, as the note is not.
-    owner = object_session(att)
-    if owner is not None and getattr(owner.get(Entry, att.entry_id), "is_private", False):
-        return None
-    if _in_private_space(att):
-        return None
-    return Row(
-        title=att.filename or "",
-        # Every reading, pages included (F10, `core/readings.text_of`).
-        body=readings.text_of(att, "attachment"),
-        tags=getattr(att, "mime", "") or "",
-        space=getattr(att, "workspace_id", "default") or "default",
-        written=_written(getattr(att, "created_at", None)),
-    )
-
-
-def _media_row(media) -> Row | None:  # noqa: ANN001
-    #: A picture only a board uses is not searchable until Save to Library (K18).
-    if media is None or getattr(media, "board_only", False) or _in_private_space(media):
-        return None
-    from tessellate.core import readings
-
-    return Row(
-        title=getattr(media, "original_name", "") or "",
-        # Every reading (F10): the vision model's reading of an upload, and
-        # its pages, were the two the search could not find words in.
-        body=readings.text_of(media, "upload"),
-        space=getattr(media, "workspace_id", "default") or "default",
-        written=_written(getattr(media, "created_at", None)),
     )
 
 
@@ -1062,7 +1011,7 @@ def _recording_row(rec) -> Row | None:  # noqa: ANN001
 #: Sources added after notebooks had already been indexed. The write path only
 #: sees what changes from now on, so a chat saved before chats were a kind
 #: would never be found; `reconcile_sources` fills each one once.
-_LATE_SOURCES = ("conversations", "ask_turns", "recordings")
+_LATE_SOURCES = ("conversations", "ask_turns", "recordings", "diagrams", "code_files", "attachment_images", "media_images", "snippets", "goals")
 
 
 def reconcile_sources(session: Session) -> bool:
@@ -1128,25 +1077,25 @@ def reconcile_private_files(session: Session) -> bool:
 
     if _table_missing(session):
         return False
-    source = _SOURCES["attachments"]
-    low, high = source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE
     connection = session.connection()
-    held = {
-        int(ref_id)
-        for (ref_id,) in connection.exec_driver_sql(
-            "SELECT ref_id FROM search_index WHERE rowid >= ? AND rowid < ?", (low, high)
-        ).all()
-    }
-    if not held:
-        return False
     private = set(
         session.scalars(
             select(Attachment.id).join(Entry, Entry.id == Attachment.entry_id).where(Entry.is_private == True)  # noqa: E712
         ).all()
     )
-    stale = held & private
-    for ref_id in stale:
-        _write(connection, source, ref_id, None)
+    stale: set[int] = set()
+    for name in ("attachments", "attachment_images"):
+        source = _SOURCES[name]
+        low, high = source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE
+        held = {
+            int(ref_id)
+            for (ref_id,) in connection.exec_driver_sql(
+                "SELECT ref_id FROM search_index WHERE rowid >= ? AND rowid < ?", (low, high)
+            ).all()
+        }
+        for ref_id in held & private:
+            _write(connection, source, ref_id, None)
+            stale.add(ref_id)
     return bool(stale)
 
 

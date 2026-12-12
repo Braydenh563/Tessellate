@@ -48,13 +48,19 @@ const FINDER_KINDS = [
   //: with the words on its topics, and it wears the glyph a map wears in the
   //: Library and the tab strip.
   { key: "map", icon: "ph:tree-structure", one: "mind map", many: "mind maps" },
+  //: A Mermaid diagram, a code file and a picture are kinds of their own (L-general-177, 178): each was
+  //: found as a document or a file, so a chip could not ask for it and a row could not say what it was.
+  { key: "diagram", icon: "ph:flow-arrow", one: "diagram", many: "diagrams" },
+  { key: "code", icon: "ph:code", one: "code file", many: "code files" },
   { key: "file", icon: "ph:paperclip", one: "file", many: "files" },
+  { key: "image", icon: "ph:image", one: "image", many: "images" },
   { key: "bookmark", icon: "ph:bookmark-simple", one: "bookmark", many: "bookmarks" },
   { key: "reminder", icon: "ph:alarm", one: "reminder", many: "reminders" },
   //: A saved chat and an Ask turn, both `chat` in the index (decision 46).
   { key: "chat", icon: "ph:chat-circle", one: "chat", many: "chats" },
   //: A kept recording, found by its name and by what was said in it.
   { key: "recording", icon: "ph:microphone", one: "recording", many: "recordings" },
+  { key: "goal", icon: "ph:target", one: "goal", many: "goals" },
   { key: "action", icon: "ph:lightning", one: "action", many: "actions" },
 ];
 
@@ -86,29 +92,17 @@ const FINDER_OPEN = {
   document: (hit) => { switchTab("documents"); openDocument(hit.id); },
   board: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "board", id: hit.id })),
   map: (hit) => ensureModule("boards").then(() => openLibraryItem({ kind: "map", id: hit.id })),
+  //: A diagram and a code file are documents of a type; a picture opens on its note, or in the Library when it is an upload.
+  diagram: (hit) => { switchTab("documents"); openDocument(hit.id); },
+  code: (hit) => (hit.source === "snippets" ? switchTab("library") : (switchTab("documents"), openDocument(hit.id))),
+  image: (hit) => flashLibraryItem("image", hit.id),
+  goal: () => { switchTab("reminders"); document.querySelector('[data-section="goals"]')?.click(); },
   file: (hit) => flashLibraryItem("file", hit.id),
   bookmark: (hit) => flashLibraryItem("link", hit.id),
   reminder: () => switchTab("reminders"),
   recording: (hit) => ensureModule("meetings").then(() => openRecordings(hit.id)),
-  //: A chat opens in Chat; an Ask turn where a live answer renders, the Ask
-  //: section of Notes (`viewAskHistoryTurn`, ask-history.js).
-  chat: (hit) => {
-    if (hit.source === "ask_turns") {
-      switchTab("notes");
-      showNotesSection("ask");
-      viewAskHistoryTurn(hit.id);
-    } else {
-      //: L562: the index holds one row per chat, so the hit cannot say which turn matched. The chat opens, then
-      //: the first bubble holding a typed word is rung and scrolled to (`flashRevealed`), as a note hit marks its words.
-      switchTab("chat");
-      openConversation(hit.id).then(() => {
-        const terms = finderState.terms().map((term) => term.toLowerCase());
-        const bubbles = [...(document.getElementById("chat-messages")?.children || [])];
-        const turn = terms.length && bubbles.find((bubble) => terms.some((term) => (bubble.textContent || "").toLowerCase().includes(term)));
-        if (turn) flashRevealed(turn);
-      });
-    }
-  },
+  //: A chat opens in Chat, an Ask turn in the Ask section (`finderState.kinds.openChat`, search-kinds.js).
+  chat: (hit) => finderState.kinds.openChat(hit),
 };
 
 //: The query's words and phrases, as the Notes filter would mark them.
@@ -587,11 +581,8 @@ function finderRender() {
     //: kind only while the list is grouped, and a date sort or a filtered
     //: list is not. The display chip, the one the quick-add row draws under
     //: a field (quickadd.js), not a control: the row is the control.
-    const kindName = names[hit.kind];
-    if (kindName) {
-      const word = kindName.one.charAt(0).toUpperCase() + kindName.one.slice(1);
-      head.appendChild(chip(word, "tag finder-kind"));
-    }
+    const kindWord = finderState.kinds.kindWord(hit, names);
+    if (kindWord) head.appendChild(chip(kindWord, "tag finder-kind"));
     if (hit.written) {
       const when = document.createElement("span");
       when.className = "finder-row-when muted text-xs";
@@ -609,6 +600,7 @@ function finderRender() {
       head.appendChild(when);
     }
     row.appendChild(head);
+    if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
     if (hit.snippet && hit.snippet !== hit.title) {
       const snippet = document.createElement("span");
       snippet.className = "finder-row-snippet muted";
@@ -641,7 +633,8 @@ function finderRender() {
     //: dot separators, `--text-xs`, `--muted`, one rank"). Chips here read as
     //: things you could press, and two of them under every row turned the
     //: list into a field of badges. Reported with a screenshot.
-    const reasons = (hit.explain || []).filter(Boolean);
+    //: Where it lives first (L-general-179): the space, or the note a file hangs on.
+    const reasons = [hit.where, ...(hit.explain || [])].filter(Boolean);
     if (reasons.length) {
       const why = document.createElement("span");
       why.className = "finder-why muted";
