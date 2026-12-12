@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Searching a language's name, such as python, finds that language's code files (L-documents-226).
 - The code editor's shortcut sheet lists the keys a code file really has (comment, move and copy line, delete line, next match, completions) and no prose commands; Debug and Tests are menu rows on every screen; Extract notes, Read aloud and the prose writing switches leave a code file's menu (L-documents-216, 222).
 - A disabled Run button in the code editor points a screen reader at the line that says why (L-documents-231).
 - The run panel is a named region, lint marks say Error on this line, picture-only gutters are hidden from screen readers, and a colour swatch has a 24 px target
