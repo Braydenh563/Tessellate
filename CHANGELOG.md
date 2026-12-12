@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: a custom persona whose prompt only says what it is for ("You are Kalo, a helpful assistant") keeps a voice of its own again (L-world-class-933): the VADER lean now reads the prompt without its job words (help, assistant, useful, please, thanks), so 50 made-up names give 46 and 49 voices on two generic prompts, not 5; a prompt that states a glad or harsh tone still leans warm or stern.
 - Quick sketch: the brush ring under the pointer is filled in the ink colour at the brush's size (it was a hollow ring); the eraser stays an open ring (L-general-442).
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).
 - Fixed: a short message with a request word anywhere, or one pointing at a subject ("Lisbon or Atlas, which is better", "that thing about sleeping better"), is searched again rather than read as a mood and answered with small talk; search reads the extra kinds and every space's name in one statement, back inside the 2,000-note budget.
