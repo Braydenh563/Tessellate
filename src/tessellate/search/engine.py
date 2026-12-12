@@ -1379,7 +1379,7 @@ def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
     title = " ".join((row.get("title") or "").lstrip("# ").split()).lower()
     if snippet and " ".join(snippet.lstrip("# ").split()).lower() != title:
         return snippet
-    for line in (row["body"] or "").splitlines():
+    for line in strip_properties(row["body"] or "").splitlines():  # not the properties block: data, never what a result quotes
         flat = " ".join(line.lstrip("# ").split())
         if flat and flat.lower() != title:
             return _snippet(flat, terms)

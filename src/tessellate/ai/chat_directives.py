@@ -29,6 +29,7 @@ in this conversation only.
 
 from __future__ import annotations
 
+import logging
 import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -36,6 +37,8 @@ from dataclasses import dataclass, field
 from tessellate.ai import directive_scope, meaning, variants
 from tessellate.ai.chat_directives_render import local, whole
 from tessellate.core.lazyre import lazy_compile
+
+log = logging.getLogger(__name__)
 
 __all__ = ["Spec", "SPECS", "Turn", "begin", "local", "whole", "prompt_line", "scope", "stepped"]
 
@@ -258,6 +261,7 @@ def _saved(session) -> list[tuple[object, list[str]]]:  # noqa: ANN001
     try:
         rows = preferences.active(session)
     except Exception:  # noqa: BLE001  # a notebook before the table: no saved keys, never a failed turn
+        log.debug("saved preferences unreadable; no directives this turn", exc_info=True)
         return []
     out = []
     for row in rows:

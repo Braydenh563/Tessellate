@@ -19,14 +19,14 @@ import pytest
 from tests import _anything_eval as ev
 from tests._clock import pin_clock
 
-#: What the Chat composer gets wrong today (measured 2026-12-07, eval6; L-chat-382 to 388 fixed on 2026-12-12).
+#: What the Chat composer gets wrong today (measured 2026-12-07, eval6; L-chat-382 to 388 fixed on 2026-12-12; the rest is L-chat-464).
 CHAT_FAILS = set(
-    "re03 mn02 mn03 mn04 mn06 mn07 mn11 mn12 mn13".split()
+    "re03 mn02 mn03 mn07 mn11 mn12 mn13".split()
 )
 
 #: What no agent tool can do today (measured 2026-12-12 on the merge of lanes 2 and 7):
-#: the exact and compound rows L-chat-423 owns, and reads that match no word by meaning.
-AGENT_FAILS = set("mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split())
+#: the rows L-chat-464 owns (L-chat-423 built the exact and compound ones), and reads that match no word by meaning.
+AGENT_FAILS = set("mn02 mn03 mn07 mn11 mn12 mn13".split())
 
 
 @pytest.fixture(scope="module")
@@ -83,7 +83,7 @@ def test_the_fail_lists_name_real_questions():
 
 def _marked(ids: set[str]) -> list:
     return [
-        pytest.param(q, id=q.id, marks=pytest.mark.xfail(strict=True, reason="fails today (anything eval 1207; the 133 questions alike are LEDGER L-chat-392)"))
+        pytest.param(q, id=q.id, marks=pytest.mark.xfail(strict=True, reason="fails today (anything eval 1207; the rows left are LEDGER L-chat-464)"))
         if q.id in ids else pytest.param(q, id=q.id)
         for q in ev.QUESTIONS
     ]

@@ -141,6 +141,7 @@ def _searched(session: Session, query: str, said: str | None) -> list | None:
     try:
         hits = engine.search(session, query, kinds=list(_SEARCHED[said]) if said else None, limit=12, hybrid=False)
     except Exception:  # noqa: BLE001  # the search's own failure leaves the question to the older readers
+        log.debug("find-anything search failed; the older readers answer", exc_info=True)
         return None
     #: A past chat that said the words is not a thing found (Ask's own turn is indexed before Chat asks the same).
     hits = [h for h in hits if h.kind != "chat"]

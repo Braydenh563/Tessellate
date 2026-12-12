@@ -166,10 +166,10 @@
   //: The settings this page keeps itself (the corner companion, the text size) go the same way (`set_setting`, L-chat-390).
   function applyThemeSteps(steps, result) {
     if (!result) return result;
-    const theme = (steps || []).find((one) => one.name === "set_theme");
-    if (theme) {
+    const step = (steps || []).find((one) => one.name === "set_theme");
+    if (step) {
       const before = prefs.get("theme", null) || "system";
-      applyThemeChoice(theme.arguments.theme, true);
+      applyThemeChoice(step.arguments.theme, true);
       for (const inverse of result.undo || []) if (inverse.name === "set_theme") inverse.arguments = { theme: before };
     }
     for (const step of (steps || []).filter((one) => one.name === "set_setting" && one.arguments?.store === "page")) {

@@ -3,7 +3,7 @@
   // app-palette.js (the 800-line bar, LEDGER L624); the appPalette bundle loads it before that file, which
   // reads `paletteObjectRows` and `PALETTE_OPEN` through `PaletteKit`, and keeps the hits in `kit.noteHits`.
   const kit = window.PaletteKit;
-  const PALETTE_NOTE_ROWS = 5;
+  const PALETTE_NOTE_ROWS = 3;
 
   //: The snippet without the heading the title already says.
   function paletteNoteAbout(hit) {

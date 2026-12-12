@@ -17847,42 +17847,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Spec` | src/tessellate/ai/chat_directives.py:44 |
-| `Turn` | src/tessellate/ai/chat_directives.py:318 |
-| `_Read` | src/tessellate/ai/chat_directives.py:331 |
-| `_add` | src/tessellate/ai/chat_directives.py:201 |
-| `_again` | src/tessellate/ai/chat_directives.py:385 |
-| `_called` | src/tessellate/ai/chat_directives.py:158 |
-| `_cancel_all` | src/tessellate/ai/chat_directives.py:397 |
-| `_cancel_named` | src/tessellate/ai/chat_directives.py:423 |
-| `_choice` | src/tessellate/ai/chat_directives.py:361 |
-| `_family` | src/tessellate/ai/chat_directives.py:197 |
-| `_hold` | src/tessellate/ai/chat_directives.py:452 |
-| `_is_told` | src/tessellate/ai/chat_directives.py:167 |
-| `_labels` | src/tessellate/ai/chat_directives.py:350 |
-| `_last` | src/tessellate/ai/chat_directives.py:345 |
-| `_line` | src/tessellate/ai/chat_directives.py:514 |
-| `_named` | src/tessellate/ai/chat_directives.py:406 |
-| `_once` | src/tessellate/ai/chat_directives.py:478 |
-| `_remember` | src/tessellate/ai/chat_directives.py:437 |
-| `_replayed` | src/tessellate/ai/chat_directives.py:237 |
-| `_rest` | src/tessellate/ai/chat_directives.py:171 |
-| `_save` | src/tessellate/ai/chat_directives.py:271 |
-| `_saved` | src/tessellate/ai/chat_directives.py:250 |
-| `_saved_line` | src/tessellate/ai/chat_directives.py:355 |
-| `_still_saved` | src/tessellate/ai/chat_directives.py:413 |
-| `_unsave` | src/tessellate/ai/chat_directives.py:300 |
-| `_without` | src/tessellate/ai/chat_directives.py:487 |
-| `begin` | src/tessellate/ai/chat_directives.py:496 |
-| `clean` | src/tessellate/ai/chat_directives.py:186 |
-| `effective` | src/tessellate/ai/chat_directives.py:207 |
-| `held_from` | src/tessellate/ai/chat_directives.py:221 |
-| `plain` | src/tessellate/ai/chat_directives.py:136 |
-| `reshapes` | src/tessellate/ai/chat_directives.py:380 |
-| `scope` | src/tessellate/ai/chat_directives.py:530 |
-| `spec` | src/tessellate/ai/chat_directives.py:68 |
-| `stepped` | src/tessellate/ai/chat_directives.py:538 |
-| `targets` | src/tessellate/ai/chat_directives.py:149 |
+| `Spec` | src/tessellate/ai/chat_directives.py:47 |
+| `Turn` | src/tessellate/ai/chat_directives.py:322 |
+| `_Read` | src/tessellate/ai/chat_directives.py:335 |
+| `_add` | src/tessellate/ai/chat_directives.py:204 |
+| `_again` | src/tessellate/ai/chat_directives.py:389 |
+| `_called` | src/tessellate/ai/chat_directives.py:161 |
+| `_cancel_all` | src/tessellate/ai/chat_directives.py:401 |
+| `_cancel_named` | src/tessellate/ai/chat_directives.py:427 |
+| `_choice` | src/tessellate/ai/chat_directives.py:365 |
+| `_family` | src/tessellate/ai/chat_directives.py:200 |
+| `_hold` | src/tessellate/ai/chat_directives.py:456 |
+| `_is_told` | src/tessellate/ai/chat_directives.py:170 |
+| `_labels` | src/tessellate/ai/chat_directives.py:354 |
+| `_last` | src/tessellate/ai/chat_directives.py:349 |
+| `_line` | src/tessellate/ai/chat_directives.py:518 |
+| `_named` | src/tessellate/ai/chat_directives.py:410 |
+| `_once` | src/tessellate/ai/chat_directives.py:482 |
+| `_remember` | src/tessellate/ai/chat_directives.py:441 |
+| `_replayed` | src/tessellate/ai/chat_directives.py:240 |
+| `_rest` | src/tessellate/ai/chat_directives.py:174 |
+| `_save` | src/tessellate/ai/chat_directives.py:275 |
+| `_saved` | src/tessellate/ai/chat_directives.py:253 |
+| `_saved_line` | src/tessellate/ai/chat_directives.py:359 |
+| `_still_saved` | src/tessellate/ai/chat_directives.py:417 |
+| `_unsave` | src/tessellate/ai/chat_directives.py:304 |
+| `_without` | src/tessellate/ai/chat_directives.py:491 |
+| `begin` | src/tessellate/ai/chat_directives.py:500 |
+| `clean` | src/tessellate/ai/chat_directives.py:189 |
+| `effective` | src/tessellate/ai/chat_directives.py:210 |
+| `held_from` | src/tessellate/ai/chat_directives.py:224 |
+| `plain` | src/tessellate/ai/chat_directives.py:139 |
+| `reshapes` | src/tessellate/ai/chat_directives.py:384 |
+| `scope` | src/tessellate/ai/chat_directives.py:534 |
+| `spec` | src/tessellate/ai/chat_directives.py:71 |
+| `stepped` | src/tessellate/ai/chat_directives.py:542 |
+| `targets` | src/tessellate/ai/chat_directives.py:152 |
 
 ### src/tessellate/ai/chat_directives_render.py (19)
 
@@ -19740,37 +19740,37 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_asked` | src/tessellate/ai/composer_kinds.py:116 |
-| `_asked_kind` | src/tessellate/ai/composer_kinds.py:313 |
-| `_aware` | src/tessellate/ai/composer_kinds.py:237 |
-| `_beside` | src/tessellate/ai/composer_kinds.py:367 |
-| `_boards` | src/tessellate/ai/composer_kinds.py:241 |
+| `_asked_kind` | src/tessellate/ai/composer_kinds.py:314 |
+| `_aware` | src/tessellate/ai/composer_kinds.py:238 |
+| `_beside` | src/tessellate/ai/composer_kinds.py:368 |
+| `_boards` | src/tessellate/ai/composer_kinds.py:242 |
 | `_card` | src/tessellate/ai/composer_kinds.py:103 |
-| `_documents` | src/tessellate/ai/composer_kinds.py:248 |
-| `_events` | src/tessellate/ai/composer_kinds.py:437 |
-| `_files` | src/tessellate/ai/composer_kinds.py:264 |
-| `_found_said` | src/tessellate/ai/composer_kinds.py:161 |
+| `_documents` | src/tessellate/ai/composer_kinds.py:249 |
+| `_events` | src/tessellate/ai/composer_kinds.py:438 |
+| `_files` | src/tessellate/ai/composer_kinds.py:265 |
+| `_found_said` | src/tessellate/ai/composer_kinds.py:162 |
 | `_hit_kind` | src/tessellate/ai/composer_kinds.py:71 |
-| `_images` | src/tessellate/ai/composer_kinds.py:257 |
-| `_in_window` | src/tessellate/ai/composer_kinds.py:331 |
+| `_images` | src/tessellate/ai/composer_kinds.py:258 |
+| `_in_window` | src/tessellate/ai/composer_kinds.py:332 |
 | `_kind_said` | src/tessellate/ai/composer_kinds.py:59 |
-| `_matching` | src/tessellate/ai/composer_kinds.py:152 |
+| `_matching` | src/tessellate/ai/composer_kinds.py:153 |
 | `_name` | src/tessellate/ai/composer_kinds.py:97 |
-| `_notes_count` | src/tessellate/ai/composer_kinds.py:402 |
+| `_notes_count` | src/tessellate/ai/composer_kinds.py:403 |
 | `_panel` | src/tessellate/ai/composer_kinds.py:111 |
 | `_query` | src/tessellate/ai/composer_kinds.py:64 |
-| `_recordings` | src/tessellate/ai/composer_kinds.py:272 |
+| `_recordings` | src/tessellate/ai/composer_kinds.py:273 |
 | `_say_list` | src/tessellate/ai/composer_kinds.py:93 |
 | `_searched` | src/tessellate/ai/composer_kinds.py:136 |
-| `_several` | src/tessellate/ai/composer_kinds.py:216 |
-| `_views` | src/tessellate/ai/composer_kinds.py:202 |
+| `_several` | src/tessellate/ai/composer_kinds.py:217 |
+| `_views` | src/tessellate/ai/composer_kinds.py:203 |
 | `_wanted` | src/tessellate/ai/composer_kinds.py:86 |
-| `_window_phrase` | src/tessellate/ai/composer_kinds.py:411 |
-| `besides_notes` | src/tessellate/ai/composer_kinds.py:417 |
-| `counts` | src/tessellate/ai/composer_kinds.py:378 |
-| `events` | src/tessellate/ai/composer_kinds.py:428 |
-| `find` | src/tessellate/ai/composer_kinds.py:175 |
-| `inventory` | src/tessellate/ai/composer_kinds.py:339 |
-| `rows_of` | src/tessellate/ai/composer_kinds.py:282 |
+| `_window_phrase` | src/tessellate/ai/composer_kinds.py:412 |
+| `besides_notes` | src/tessellate/ai/composer_kinds.py:418 |
+| `counts` | src/tessellate/ai/composer_kinds.py:379 |
+| `events` | src/tessellate/ai/composer_kinds.py:429 |
+| `find` | src/tessellate/ai/composer_kinds.py:176 |
+| `inventory` | src/tessellate/ai/composer_kinds.py:340 |
+| `rows_of` | src/tessellate/ai/composer_kinds.py:283 |
 
 ### src/tessellate/ai/composer_label.py (2)
 
@@ -39817,12 +39817,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:55 |
+| Needs hardware | docs/roadmap/LEDGER.md:56 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:51 |
+| Owner calls | docs/roadmap/LEDGER.md:52 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40004,7 +40004,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:60 |
+| Plan session briefs | docs/roadmap/LEDGER.md:61 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40066,25 +40066,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:76 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:160 |
-| documents | docs/roadmap/LEDGER.md:32 |
-| documents | docs/roadmap/LEDGER.md:100 |
-| general | docs/roadmap/LEDGER.md:44 |
+| chat | docs/roadmap/LEDGER.md:77 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:161 |
+| documents | docs/roadmap/LEDGER.md:33 |
+| documents | docs/roadmap/LEDGER.md:101 |
+| general | docs/roadmap/LEDGER.md:45 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:64 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:172 |
+| graph | docs/roadmap/LEDGER.md:65 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:173 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:34 |
-| mindmap | docs/roadmap/LEDGER.md:112 |
-| timeline | docs/roadmap/LEDGER.md:38 |
-| timeline | docs/roadmap/LEDGER.md:136 |
-| ui-modernisation | docs/roadmap/LEDGER.md:36 |
-| ui-modernisation | docs/roadmap/LEDGER.md:124 |
-| whiteboard | docs/roadmap/LEDGER.md:30 |
-| whiteboard | docs/roadmap/LEDGER.md:88 |
-| world-class | docs/roadmap/LEDGER.md:42 |
-| world-class | docs/roadmap/LEDGER.md:148 |
+| mindmap | docs/roadmap/LEDGER.md:35 |
+| mindmap | docs/roadmap/LEDGER.md:113 |
+| timeline | docs/roadmap/LEDGER.md:39 |
+| timeline | docs/roadmap/LEDGER.md:137 |
+| ui-modernisation | docs/roadmap/LEDGER.md:37 |
+| ui-modernisation | docs/roadmap/LEDGER.md:125 |
+| whiteboard | docs/roadmap/LEDGER.md:31 |
+| whiteboard | docs/roadmap/LEDGER.md:89 |
+| world-class | docs/roadmap/LEDGER.md:43 |
+| world-class | docs/roadmap/LEDGER.md:149 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
