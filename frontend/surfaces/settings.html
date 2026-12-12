@@ -3109,6 +3109,27 @@
                   <option value="south">Southern hemisphere</option>
                 </select>
               </div>
+              <!-- L-timeline-20: shown once the locale's country has states in the holidays library (settings-prefs.js). -->
+              <div class="row align-center hidden" id="pref-holiday-region-row">
+                <label for="pref-holiday-region" class="muted">State or region</label>
+                <select id="pref-holiday-region" title="Whose public holidays the calendar and dates use">
+                  <option value="">Most states (default)</option>
+                </select>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="holiday-region-help" aria-controls="holiday-region-help" aria-expanded="false"
+                  title="About state or region" aria-label="About state or region">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="help-body hidden" id="holiday-region-help" role="dialog" aria-label="About state or region">
+                <p>
+                  Some public holidays fall on different days by state, such as
+                  Labour Day and the King's Birthday in Australia. Pick yours and
+                  the Timeline calendar, its agenda and questions like "what did I
+                  do on Labour Day" use your state's days. Most states uses the
+                  day most states keep. The list follows your language and region.
+                </p>
+              </div>
               <h3>Search</h3>
               <label class="check-row">
                 <input type="checkbox" id="pref-before-includes-day">

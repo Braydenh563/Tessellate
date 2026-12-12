@@ -488,16 +488,16 @@ FRONT_TOPICS: list[dict] = [
         "keywords": (
             "smart quotes", "link offers", "offer links", "auto clear",
             "empty the bin", "delete old chats", "chat history", "mute notifications",
-            "general settings", "seasons", "hemisphere", "southern hemisphere", "summer", "winter",
+            "general settings", "seasons", "hemisphere", "southern hemisphere", "summer", "winter", "state or region",
             "my birthday", "on my birthday", "date order", "day first", "month first", "12 hour", "24 hour", "clock", "before:", "first run preferences",
         ),
         "body": (
             "Settings, General sets how the calendar and dates read: First day of the week, Seasons, which half of the year "
-            "summer, winter, spring and autumn mean (northern or southern hemisphere; automatic follows "
-            "your language and region, so en-AU, en-NZ and en-ZA read summer as December to February), "
+            "summer, winter, spring and autumn mean (northern or southern hemisphere; automatic follows your language and region, "
+            "so en-AU, en-NZ and en-ZA read summer as December to February), State or region (when your country has states: whose "
+            "public holidays the Timeline calendar and dates like Labour Day use; Most states, the default, uses the day most states keep), "
             "Dates like 3/4 mean (day first or month first; automatic follows your region; answers say a day the same way round), "
-            "Clock (a 12 or 24 hour clock everywhere), "
-            "and My birthday, which \"on my birthday\" in a reminder uses. "
+            "Clock (a 12 or 24 hour clock everywhere), and My birthday, which \"on my birthday\" in a reminder uses. "
             "Search: Count the day itself in before: searches (off, before:2026-03-10 stops at the 9th). "
             "The welcome's preferences card offers the same choices once, and Skip passes them by. "
             "Bin: auto-clear binned notes, documents, reminders and OCR readings after a "

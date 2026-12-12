@@ -129,6 +129,9 @@ DEFAULT_PREFERENCES: dict[str, Any] = {
     # pick, "north" or "south" (ai/recognise.py `configure_hemisphere`).
     "season_hemisphere": "auto",
     "season_locale": "",
+    # Whose public holidays the calendar and holiday phrases use (L-timeline-20): "AU-QLD", a country and one of its
+    # subdivisions in the `holidays` library; empty is the day most states keep (ai/recognise_holidays.py).
+    "holiday_region": "",
     # The person's birthday as YYYY-MM-DD (the year is free to be 2000), so "on my
     # birthday" resolves without a note saying it (`ai/reading.py` `_known`). Empty: unset.
     "birthday": "",

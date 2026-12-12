@@ -93,15 +93,52 @@ def country_of(locale: str | None) -> str | None:
     return None
 
 
-def _country_day(text: str, year: int, country: str | None) -> date | None:
-    names = _COUNTRY_HOLIDAYS.get(text)
-    if names is None or country is None:
-        return None
+#: The person's State or region (Settings, General, Calendar; L-timeline-20) as "AU-QLD": a country's code, then the
+#: `holidays` library's code for one of its subdivisions. Empty is "Most states".
+_SAVED_REGION = {"value": ""}
+
+
+def configure_holiday_region(value: str | None) -> None:
+    _SAVED_REGION["value"] = str(value or "")
+
+
+def region_subdiv(country: str | None, saved: str | None = None) -> str | None:
+    """The saved subdivision when it is one of `country`'s, else None: a region picked under another locale's country
+    is stale, never applied (Tasmania is a state of Australia and a region of New Zealand)."""
+    code, _, subdiv = (_SAVED_REGION["value"] if saved is None else saved).partition("-")
+    return subdiv if country and code == country and subdiv else None
+
+
+def _calendar_of(country: str, years, subdiv: str | None = None):  # noqa: ANN001, ANN202
+    """The country's holiday calendar, its subdivision's when `subdiv` is one it has; None for a country the library
+    does not know. A subdivision it lacks reads as none, never an error."""
     import holidays  # noqa: PLC0415
 
-    try:
-        calendar = holidays.country_holidays(country, years=year)
-    except NotImplementedError:
+    for state in (subdiv, None) if subdiv else (None,):
+        try:
+            return holidays.country_holidays(country, subdiv=state, years=years)
+        except NotImplementedError:
+            continue
+    return None
+
+
+def holiday_regions(country: str | None) -> list[tuple[str, str]]:
+    """The country's subdivisions as (code, name), by name; the name is the library's longest alias for the code (its
+    full name rather than an abbreviation), else the code. None for no country or one the library lacks."""
+    calendar = _calendar_of(country, ()) if country else None
+    if calendar is None:
+        return []
+    names: dict[str, str] = {}
+    for alias, code in (getattr(calendar, "subdivisions_aliases", None) or {}).items():
+        if len(alias) > len(names.get(code, "")):
+            names[code] = alias
+    return sorted(((code, names.get(code, code)) for code in calendar.subdivisions), key=lambda row: row[1].casefold())
+
+
+def _country_day(text: str, year: int, country: str | None, subdiv: str | None = None) -> date | None:
+    names = _COUNTRY_HOLIDAYS.get(text)
+    calendar = None if names is None or country is None else _calendar_of(country, year, subdiv)
+    if calendar is None:
         return None
     for name in names:
         days = calendar.get_named(name, lookup="exact")
@@ -136,23 +173,19 @@ def _calendar_day(text: str, year: int) -> date | None:
     return min(days) + timedelta(days=after) if days else None
 
 
-def holiday_day(text: str, year: int, country: str | None = None) -> date | None:
+def holiday_day(text: str, year: int, country: str | None = None, subdiv: str | None = None) -> date | None:
     """A named holiday's day in `year`: the fixed table first, then the calendars; `country` (a region code) places the
-    days that differ by country."""
+    days that differ by country, and `subdiv` (one of its states) the days that differ by state (L-timeline-20)."""
     if text in HOLIDAYS:
         month, day_n = HOLIDAYS[text]
         return date(year, month, day_n)
-    return _calendar_day(text, year) or _country_day(text, year, country)
+    return _calendar_day(text, year) or _country_day(text, year, country, subdiv)
 
 
-def public_holidays(country: str | None, first: date, last: date) -> list[tuple[date, str]]:
-    """The country's public holidays from `first` to `last`, by day (L-timeline-18); none for no or an unknown country."""
-    if country is None:
-        return []
-    import holidays  # noqa: PLC0415
-
-    try:
-        calendar = holidays.country_holidays(country, years=range(first.year, last.year + 1))
-    except NotImplementedError:
+def public_holidays(country: str | None, first: date, last: date, subdiv: str | None = None) -> list[tuple[date, str]]:
+    """The country's public holidays from `first` to `last`, by day (L-timeline-18), its state's with `subdiv`
+    (L-timeline-20); none for no or an unknown country."""
+    calendar = _calendar_of(country, range(first.year, last.year + 1), subdiv) if country else None
+    if calendar is None:
         return []
     return sorted((day, name) for day, name in calendar.items() if first <= day <= last)
