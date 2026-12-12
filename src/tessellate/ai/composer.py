@@ -102,8 +102,8 @@ from tessellate.ai.composer_recall import _BROAD, _overview_answer, _recall, _re
 
 # --- a question in two parts, and one that could mean two things -------------
 
-#: Where one message's questions part (`asked_parts`, `split_parts`, `MAX_PARTS`) is `composer_long`'s, with the rest of long input.
-from tessellate.ai.composer_long import MAX_PARTS, asked_parts, split_parts  # noqa: E402, F401  (split_parts: tests read it here)
+#: Where one message's questions part (`asked_parts`, `MAX_PARTS`; `split_parts` is read there) is `composer_long`'s, with the rest of long input.
+from tessellate.ai.composer_long import MAX_PARTS, asked_parts  # noqa: E402
 
 
 def focus(text: str) -> str:

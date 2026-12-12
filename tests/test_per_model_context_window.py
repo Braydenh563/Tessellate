@@ -132,6 +132,6 @@ def test_an_infinite_window_means_auto():
     the cleaner did not catch (the final scan, 2026-10-06). The route's model
     types the field as int, so this is the cleaner's own contract: a value
     that reaches it some other way means auto, never an exception."""
-    from tessellate.api.routes_settings import _validated_context_windows
+    from tessellate.api.settings_apply import _validated_context_windows
 
     assert _validated_context_windows({"m": float("inf"), "n": float("-inf")}) == {"m": None, "n": None}

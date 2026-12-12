@@ -27,11 +27,12 @@ _VERBS = (
     r"|translate|re-?format|copy-?edit|make\s+(?:this|it|that|my|the)\b)"
 )
 #: An ask whose result is text for the notebook: an edit verb leading a sentence.
-EDIT_ASK = re.compile(rf"(?:^|[.!?;\n]\s*){_LEAD}{_VERBS}\b", re.I)
+#: Read on `_spaced` text, so one space at most follows the stop (CodeQL: a run of spaces read twice is slow).
+EDIT_ASK = re.compile(rf"(?:^|[.!?;\n] ?){_LEAD}{_VERBS}\b", re.I)
 #: Words written into a note or document: "add this to my note", "write a note about".
 _INTO = re.compile(
-    r"\b(?:write|add|put|save|append|insert|draft)\b[^.?!\n]{0,60}?\b(?:in(?:to)?|to|as)\s+(?:a|an|the|my|this|that|new)?"
-    r"\s*(?:[a-z]+\s+){0,2}?(?:note|document|doc|draft|page|entry)\b|\b(?:write|draft|make|create|start)\s+(?:me\s+)?(?:a|an)\s+(?:new\s+)?"
+    r"\b(?:write|add|put|save|append|insert|draft)\b[^.?!\n]{0,60}?\b(?:in(?:to)?|to|as)\s+(?:(?:a|an|the|my|this|that|new)\s+)?"
+    r"(?:[a-z]+\s+){0,2}?(?:note|document|doc|draft|page|entry)\b|\b(?:write|draft|make|create|start)\s+(?:me\s+)?(?:a|an)\s+(?:new\s+)?"
     r"(?:note|document|doc)\b",
     re.I,
 )
@@ -53,8 +54,13 @@ _NAMED = re.compile(
 
 def is_edit(question: str | None) -> bool:
     """The request asks for text that lands in a note, a document, a title or a tag."""
-    text = (question or "").strip()
+    text = _spaced(question)
     return bool(text and (EDIT_ASK.search(text) or _INTO.search(text)))
+
+
+def _spaced(question: str | None) -> str:
+    """Each line with its runs of spaces and tabs made one space, lines kept apart as sentence ends."""
+    return "\n".join(filter(None, (" ".join(line.split()) for line in (question or "").splitlines())))
 
 
 @dataclass(frozen=True)

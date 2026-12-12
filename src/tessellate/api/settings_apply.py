@@ -293,6 +293,8 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
 
 def _wake_autonomous(config, changed_keys: set) -> None:
     """Wake the librarian after one of its settings changed; stop a pass that was switched off."""
+    if not changed_keys & _AUTONOMOUS_PREFS:
+        return
     from tessellate.ai import autonomous
 
     #: **Switching it off stops the pass that is running, not only the next

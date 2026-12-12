@@ -29,7 +29,6 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai.tools.windows import file_kind
 
 from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _keyword_context, _limit_arg, _readable
 
@@ -167,7 +166,7 @@ def _search_files(session: Session, args: dict) -> dict:
     counts: dict[str, int] = {}
 
     def take(row, made, build) -> None:  # noqa: ANN001
-        kind = file_kind(row)
+        kind = windows.file_kind(row)
         if (wanted and kind != wanted) or not _matches(row, needle) or ((since or until) and not windows.inside([made], since, until)):
             return
         counts[kind] = counts.get(kind, 0) + 1

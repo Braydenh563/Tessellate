@@ -24,7 +24,6 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai.tools.windows import file_kind
 from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible
 from tessellate.core import config as cfg
 from tessellate.core import deps, filetypes, mcp_scope
@@ -176,7 +175,7 @@ def _files(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
     out = []
     window = windows.clause(since, until, (MediaUpload.created_at,))
     for up in session.scalars(select(MediaUpload).where(MediaUpload.board_only.is_(False), *([] if window is None else [window]))):
-        kind = file_kind(up)
+        kind = windows.file_kind(up)
         if kind in kinds:
             out.append(_Item(kind, up.id, _clip(up.original_name or up.filename, 80), up.created_at, source="upload", caption=_clip(up.caption or "", 80)))
     window = windows.clause(since, until, (Attachment.created_at,))
@@ -184,7 +183,7 @@ def _files(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
         select(Attachment, Entry).join(Entry, Entry.id == Attachment.entry_id).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), *([] if window is None else [window]))
     )
     for att, entry in pairs:
-        kind = file_kind(att)
+        kind = windows.file_kind(att)
         if kind in kinds:
             out.append(_Item(kind, att.id, _clip(att.filename, 80), att.created_at, source="attachment", attached_to_note=entry.id))
     return out

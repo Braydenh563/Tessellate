@@ -44,7 +44,7 @@ from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling
-from tessellate.ai.stat_answer import Measure, StatAnswer, source_of  # noqa: F401  # callers read them here
+from tessellate.ai.stat_answer import StatAnswer
 from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
 from tessellate.entry import manager
 

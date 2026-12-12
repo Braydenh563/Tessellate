@@ -150,9 +150,11 @@ def _clean(question: str) -> str:
     text = re.sub(r"^i(?:'d| would| wanna| want| need)?(?: like)?(?: to)? know[, ]+", "", text, flags=re.I)
     text = re.sub(r"^(?:can you |could you |please )?(?:tell me |work out |calculate )", "", text, flags=re.I)
     #: "What does 1.5 kg convert to in pounds", "what is 1.5 kg converted to pounds": a conversion (L-chat-388).
-    text = re.sub(r"^what (?:does|do|is|are|would)\s+(.+?)\s+(?:convert(?:ed)?|come|work out|equal|make)\s+(?:to\s+)?(?:in(?:to)?\s+)?(?=\S+$|\S+\s+\S+$)", r"convert \1 to ", text, flags=re.I)
+    text = re.sub(r"^what (?:does|do|is|are|would) (.{1,80}?) (?:convert(?:ed)?|come|work out|equal|make) (?:to )?(?:in(?:to)? )?(?=[^ ]+$|[^ ]+ [^ ]+$)", r"convert \1 to ", text, flags=re.I)
     #: "How many minutes is 2 hours and 15 minutes": a compound amount asked the other way round.
-    text = re.sub(r"^how many (\w+) (?:is|are|in|make|makes|equals?) (-?\d\S* ?\w+(?:,| and)? -?\d\S* ?\w+)$", r"convert \2 to \1", text, flags=re.I)
+    #: Spaces are single here (the first line), the amount is bounded, a number is digits and points and a unit
+    #: letters, so no character is read two ways (CodeQL: polynomial regex).
+    text = re.sub(r"^how many (\w+) (?:is|are|in|make|makes|equals?) (-?\d[\d.]* ?[^\W\d_]+(?:,| and)? -?\d[\d.]* ?[^\W\d_]+)$", r"convert \2 to \1", text, flags=re.I)
     return re.sub(r"(?:,| |, )(?:please|thanks)$", "", text, flags=re.I).strip()
 
 

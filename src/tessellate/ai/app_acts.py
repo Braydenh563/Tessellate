@@ -366,8 +366,7 @@ def _set_server(session: Session, key: str, value) -> dict:  # noqa: ANN001
     config = deps.get_config()
     settings_apply._apply_preference(config, session, key, value)
     session.commit()
-    if key in settings_apply._AUTONOMOUS_PREFS:
-        settings_apply._wake_autonomous(config, {key})
+    settings_apply._wake_autonomous(config, {key})
     return {}
 
 

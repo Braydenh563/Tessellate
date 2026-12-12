@@ -20,23 +20,9 @@ from sqlalchemy.orm import Session
 from tessellate import __version__
 from tessellate.ai import budget as run_budget
 from tessellate.ai import librarian, presets, skill_composer, skills
-from tessellate.api.settings_apply import (  # noqa: F401  # the write path lives there; names kept here for callers and tests
-    _AUTONOMOUS_PREFS,
-    _MAX_SETTABLE_CONTEXT,
-    _QUIET_PREFERENCE_KEYS,
-    QUICK_ACCESS_MAX,
-    QUICK_TINT_KEYS,
+from tessellate.api.settings_apply import (  # the write path lives there
     _apply_preference,
-    _preference_detail,
-    _validated_backup_copy_dir,
-    _validated_birthday,
-    _validated_context_windows,
-    _validated_currency_rates,
-    _validated_export_dir,
     _validated_preference,
-    _validated_quick_access,
-    _validated_quick_tints,
-    _validated_templates,
     _wake_autonomous,
     register_validator,
 )
@@ -576,7 +562,7 @@ class PreferencesBody(BaseModel):
     #: L584: the scheduled Check what it learned (Settings, What it learned).
     learned_audit_enabled: bool | None = None
     #: ANALYSIS.md §60 item 2. Declared here as well as in the response and
-    #: `_AUTONOMOUS_PREFS` below: the comment above this block records what
+    #: `settings_apply._AUTONOMOUS_PREFS`: the comment above this block records what
     #: happens when it is not: Pydantic drops the key, every PUT that turns it
     #: on is a silent no-op, and the checkbox shows a state the backend never
     #: had.
@@ -1084,8 +1070,7 @@ def update_preferences(
         _apply_preference(config, session, key, value)
         changed_keys.add(key)
     session.commit()
-    if changed_keys & _AUTONOMOUS_PREFS:
-        _wake_autonomous(config, changed_keys)
+    _wake_autonomous(config, changed_keys)
     return get_preferences()
 
 

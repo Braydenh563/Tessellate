@@ -65,9 +65,15 @@ def compound(match: re.Match) -> list[tuple] | None:
 def pair(text: str, patterns: tuple) -> tuple[str, str] | None:
     """"Convert 250 g to ounces and 175 degrees celsius to fahrenheit": two conversions in one question, each
     matching the plain or the compound conversion pattern."""
-    m = re.match(r"^(convert\s+)?(.+?)\s+and\s+(?:convert\s+)?(.+)$", text, re.I)
-    if not m:
+    words = text.split()
+    start = 1 if words[:1] and words[0].lower() == "convert" else 0
+    lead = "convert " if start else ""
+    #: Split on the first "and" by words, not by a regex that reads a run of spaces twice (CodeQL: polynomial regex).
+    at = next((i for i in range(start + 1, len(words) - 1) if words[i].lower() == "and"), None)
+    if at is None:
         return None
-    lead = m.group(1) or ""
-    halves = (lead + m.group(2), lead + m.group(3))
+    rest = words[at + 1:]
+    if len(rest) > 1 and rest[0].lower() == "convert":
+        rest = rest[1:]
+    halves = (lead + " ".join(words[start:at]), lead + " ".join(rest))
     return halves if all(patterns[0].match(h) or patterns[3].match(h) for h in halves) else None

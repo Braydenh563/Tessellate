@@ -23,9 +23,6 @@ ROLES: dict[str, dict[str, str]] = {**persona_roles.ROLES, **persona_roles_more.
 MOODS: dict[str, dict[str, str]] = {**persona_moods.MOODS, **persona_moods_more.MOODS}
 NAMES: tuple[str, ...] = (*ROLES, *MOODS)
 
-#: The cue words that pick each voice, roles first so a role wins a tie with a tone.
-ROLE_CUES: tuple[tuple[str, str], ...] = tuple((n, r["cue"]) for n, r in ROLES.items() if r.get("cue"))
-MOOD_CUES: tuple[tuple[str, str], ...] = tuple((n, m["cue"]) for n, m in MOODS.items() if m.get("cue"))
 
 _SLOT = re.compile(r"\{([iamcbIAMCBtT])(\d?)\}")
 

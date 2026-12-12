@@ -91,7 +91,8 @@ def test_a_board_copy_is_made_and_undo_bins_it(client, session):
     _planned, done = _confirm(session, "duplicate the Harbor roadmap board")
     session.expire_all()
     made = {e.id for e in session.query(Entry).filter(Entry.deleted_at.is_(None))} - before
-    assert len(made) == 1 and "(copy)" in session.get(Entry, made.pop()).content
+    assert len(made) == 1
+    assert "(copy)" in session.get(Entry, next(iter(made))).content
     commands.run(session, [{"name": s["name"], "arguments": s["arguments"]} for s in done["undo"]])
     session.expire_all()
     assert {e.id for e in session.query(Entry).filter(Entry.deleted_at.is_(None))} == before

@@ -62,7 +62,6 @@ from tessellate.search import chunks as search_chunks
 from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
-from tessellate.search.explain_words import where_in_body as _where_in_body  # noqa: F401  # tests read it here
 from tessellate.search import query as query_understanding
 from tessellate.search import related_pass, search_manager, title_rank
 from tessellate.repo import memberships
