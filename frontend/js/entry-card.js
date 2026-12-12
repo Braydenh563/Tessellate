@@ -26,8 +26,10 @@
     for (const type of ROW_EVENTS) host.addEventListener(type, (event) => rowRun(event, host));
     wireLongPress(host, (event, point) => rowRun(event, host, "hold", point), { selector: "[data-row-hold]" });
   }
-  const chip = (text, cls, onClick) => window.chip(text, cls, onClick, rowOn);
-  const smallButton = (label, title, onClick, ghost) => window.smallButton(label, title, onClick, ghost, rowOn);
+  //: The shared `chip` and `smallButton`, with their handlers filed on the row rather than on each control.
+  const chip = (text, cls, onClick, span = window.chip(text, cls)) => !onClick ? span : (span.classList.add("chip-interactive"), span.setAttribute("role", "button"), (span.tabIndex = 0),
+    rowOn(span, "click", onClick), rowOn(span, "keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onClick(e))), span);
+  const smallButton = (label, title, onClick, ghost, b = window.smallButton(label, title, null, ghost)) => (onClick && rowOn(b, "click", onClick), b);
 
   //: Brief 89: which add-tags chip a card draws. "add" is the empty note's
   //: "Add tags" (the edit form, cursor in the tags field), "more" the quiet

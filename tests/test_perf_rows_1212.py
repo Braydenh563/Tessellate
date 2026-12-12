@@ -99,7 +99,8 @@ def test_a_note_card_files_its_handlers_with_the_list():
     body = card[card.index("function entryItem(") : card.index("function noteReviewActions(")]
     assert ".addEventListener(" not in body and "wireLongPress(" not in body
     assert "rowHost(options.host || li);" in body
-    assert 'window.chip(text, cls, onClick, rowOn)' in card and "window.smallButton(label, title, onClick, ghost, rowOn)" in card
+    assert 'rowOn(span, "click", onClick)' in card and 'rowOn(b, "click", onClick)' in card
+    assert "window.smallButton(label, title, null, ghost)" in card
     #: The menu's arrow keys arrive with its rows, on first open.
     assert "wireMenuKeyboard(menu, opener), true)" in card
     for name, call in (("notes-list.js", "host: list })"), ("notes-list-view.js", "host: list })"), ("phone-gestures.js", "host: card })")):
@@ -111,7 +112,7 @@ def test_the_host_runs_handlers_from_the_target_out_and_stops_where_told():
     import subprocess
 
     card = _js("entry-card.js")
-    block = card[card.index("  const rowHandlers = new WeakMap()") : card.index("  const chip = (text, cls, onClick)")]
+    block = card[card.index("  const rowHandlers = new WeakMap()") : card.index("  const chip = (text, cls, onClick")]
     script = r"""
 const vm = require("node:vm");
 const ctx = { added: [], wireLongPress: () => {} };

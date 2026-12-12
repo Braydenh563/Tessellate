@@ -1065,8 +1065,7 @@ function chipWords(el, text) {
   return el;
 }
 
-//: `on` lets a list hold one listener for all its rows (entry-card.js `rowOn`, L-general-507).
-function chip(text, extraClass = "", onClick = null, on = chip.on) {
+function chip(text, extraClass = "", onClick = null) {
   const span = document.createElement("span");
   span.className = `chip ${extraClass}`.trim();
   setLabel(span, text);
@@ -1077,8 +1076,8 @@ function chip(text, extraClass = "", onClick = null, on = chip.on) {
     span.classList.add("chip-interactive");
     span.setAttribute("role", "button");
     span.tabIndex = 0;
-    on(span, "click", onClick);
-    on(span, "keydown", (event) => {
+    span.addEventListener("click", onClick);
+    span.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         onClick(event);
@@ -1087,7 +1086,6 @@ function chip(text, extraClass = "", onClick = null, on = chip.on) {
   }
   return span;
 }
-chip.on = (el, type, fn) => el.addEventListener(type, fn);
 
 //: The one "working" ring (DESIGN.md, "Something is working on it"): in a label write `ph:spin Working…`. All of it is the `.spinner` class.
 function spinnerEl() {
@@ -1362,7 +1360,7 @@ function wireBackdropClose(overlay, close, alsoBackdrop = "") {
   });
 }
 
-function smallButton(label, title, onClick, ghost = true, on = chip.on) {
+function smallButton(label, title, onClick, ghost = true) {
   const button = document.createElement("button");
   button.className = ghost ? "ghost small" : "small";
   setLabel(button, label);
@@ -1377,7 +1375,7 @@ function smallButton(label, title, onClick, ghost = true, on = chip.on) {
   button.title = title;
   //: The title names a glyph only; words name themselves (WCAG 2.5.3).
   if (title && button.classList.contains("icon-only")) button.setAttribute("aria-label", title);
-  if (onClick) on(button, "click", onClick);
+  button.addEventListener("click", onClick);
   return button;
 }
 

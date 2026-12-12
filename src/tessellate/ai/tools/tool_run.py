@@ -21,7 +21,6 @@ from tessellate.core.logbuffer import safe_value
 from tessellate.ai.tools.tool_table import TOOLS
 from tessellate.ai.tools._common import off_pane
 from tessellate.ai.tools.tool_sets import WRITE_TOOLS, tool_enabled
-from tessellate.ai.tools.tool_confirm import confirm_label  # noqa: F401  (re-exported)
 from tessellate.ai.tools.tool_failure import handler_failure
 
 def _ai_actor(name: str, model: str | None) -> str:
