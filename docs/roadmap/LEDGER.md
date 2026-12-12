@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 0 | 40 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 71 | 0 | 0 | 0 | 71 |
-| all | 0 | 118 | 0 | 0 | 0 | 118 |
+| general | 0 | 70 | 0 | 0 | 0 | 70 |
+| all | 0 | 117 | 0 | 0 | 0 | 117 |
 
 ## graph
 
@@ -153,7 +153,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-521** `general` open, M: Heavy opens: privacy chip +7,886 nodes, guide leaves +2,528, palette +619 per open, map open 603 ms frame. From deep-audit-perf 2026-12-12. Evidence: #33 shell.txt boards.txt
 - [ ] **L-general-522** `general` open, M: No JS branch-count ratchet; entryItem 1,045 lines in hot paths. From deep-audit-perf 2026-12-12. Evidence: #34 tests/js_size_seed.json
 - [ ] **L-general-523** `general` open, S: 11 non-passive wheel or touch listeners; 5 MutationObservers on the whole document. From deep-audit-perf 2026-12-12. Evidence: #35 whiteboard-pan.js:47; sheets-selects.js:605; status-bar.js:695
-- [ ] **L-general-524** `general` open, S: MCP lists a private-space reminder's due date; filter reminders in private spaces for outside agents. From L-general-458 split. Evidence: the note half of L-general-458 is built; reminders in a private space still show their due date to MCP (everything.py:206, tool_write.py:488, looking_back.py:115 select(Reminder) with no private-space filter)
 
 ## Owner calls
 

@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.tools._common import ToolError, ToolSpec
+from tessellate.ai.tools._common import ToolError, ToolSpec, outside_reminder_clauses
 from tessellate.ai.tools.tool_read import _named
 from tessellate.core import config as core_config
 from tessellate.core import deps
@@ -112,7 +112,7 @@ def _naming(session: Session, entity: Entity, note_ids: set[int]) -> list[Remind
     """Open reminders attached to one of the notes or naming the person in their own words."""
     names = sorted([entity.name, *(entity.aliases or [])], key=len, reverse=True)
     pattern = re.compile("|".join(re.escape(n) for n in names), re.I)
-    open_ones = session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None)).order_by(Reminder.due_at))
+    open_ones = session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), *outside_reminder_clauses(session)).order_by(Reminder.due_at))
     return [r for r in open_ones if r.entry_id in note_ids or pattern.search(r.text or "")]
 
 

@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- MCP: reminders in a private space are left out of an outside client's reminder lists (L-general-524).
 - MCP: an outside client asking for a private note is told there is no such note, not that it is private (L-general-458).
 - Calculator popup: working out a sum no longer writes an AI tool row holding it to the activity log (L-general-453).
 - MCP sign-in: a flood of unanswered authorize requests can no longer fill every waiting slot; an app keeps its newest three and a full table gives up its oldest (L-general-454).

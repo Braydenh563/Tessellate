@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent, outside_reminder_clauses
 from tessellate.core.database import Entry, Reminder
 from sqlalchemy.orm import Session
 from tessellate.core import deps
@@ -482,7 +482,7 @@ def _list_reminders(session: Session, args: dict) -> dict:
     """
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
     offset = max(0, int(args.get("offset") or 0))
-    filters = [] if args.get("include_done") else [Reminder.done.is_(False)]
+    filters = [*([] if args.get("include_done") else [Reminder.done.is_(False)]), *outside_reminder_clauses(session)]
     total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
     rows = session.scalars(
         select(Reminder).where(*filters).order_by(Reminder.due_at).limit(limit).offset(offset)
