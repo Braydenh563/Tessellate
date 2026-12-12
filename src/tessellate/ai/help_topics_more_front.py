@@ -704,9 +704,9 @@ FRONT_TOPICS: list[dict] = [
             "gets a fresh backup. A settings file the app cannot read is kept beside "
             "itself and the defaults are used. A deleted or damaged notebook file is "
             "never replaced on its own: the lock screen offers the newest backup "
-            "that holds notes, Restore backup or Start a new notebook, and a "
-            "damaged file is kept aside. Attached files that are gone are listed "
-            "with their notes; a full backup file holds them. Nothing is deleted."
+            "that holds notes, Restore backup or Start a new notebook, and a damaged "
+            "file is kept aside. Attached files that are gone are listed with their "
+            "notes; a full backup holds them. Only recording audio no recording names is deleted, by Check and repair."
         ),
         "badge": {"label": "About", "section": "about"},
     },
