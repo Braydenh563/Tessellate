@@ -198,3 +198,13 @@ def test_a_contraction_finding_offers_its_change_and_vim_keys_leave_a_touch_scre
     assert "display: none;" in rule
     help_text = (ROOT / "src" / "tessellate" / "ai" / "help_topics_core_mid.py").read_text(encoding="utf-8")
     assert "not on a touch screen" in help_text
+
+
+def test_replace_all_says_how_many_and_the_count_follows_any_input():
+    """L-documents-201: after Replace all the count read "No matches" with no number of what changed, and a
+    pasted or dropped search (no key event) left the count on the old words."""
+    count = _js("documents-cm-load.js").split("function docCmSearchCount(CM) {")[1].split("\n  }\n")[0]
+    assert 'tr.isUserEvent("input.replace.all")' in count
+    assert "`Replaced ${n} match${n === 1 ? \"\" : \"es\"}`" in count
+    # CodeMirror's panel commits its query on change and keyup only.
+    assert 'panel.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && event.target.dispatchEvent(new Event("change")));' in count
