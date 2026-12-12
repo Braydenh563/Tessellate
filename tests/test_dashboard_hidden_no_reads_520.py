@@ -1,4 +1,6 @@
-"""L-general-520: a dashboard that is not on screen draws nothing and asks for nothing."""
+"""Source text: the timing and layout this pins are measured in a browser (the 4x CPU numbers are on the row), and pytest has none, so these pin the script that gives them.
+
+L-general-520: a dashboard that is not on screen draws nothing and asks for nothing."""
 from pathlib import Path
 
 JS = (Path(__file__).resolve().parent.parent / "frontend/js/dashboard-widgets.js").read_text()

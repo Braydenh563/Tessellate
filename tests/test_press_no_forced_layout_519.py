@@ -1,4 +1,6 @@
-"""L-general-519: a press over a control does not read the selection (a forced style and layout pass)."""
+"""Source text: the timing and layout this pins are measured in a browser (the 4x CPU numbers are on the row), and pytest has none, so these pin the script that gives them.
+
+L-general-519: a press over a control does not read the selection (a forced style and layout pass)."""
 from pathlib import Path
 
 SEL = (Path(__file__).resolve().parent.parent / "frontend/js/selection.js").read_text()

@@ -1,4 +1,6 @@
-"""L-general-521: a settled board asks the server whether its thumbnail is current before it draws the export SVG."""
+"""Source text: the timing and layout this pins are measured in a browser (the 4x CPU numbers are on the row), and pytest has none, so these pin the script that gives them.
+
+L-general-521: a settled board asks the server whether its thumbnail is current before it draws the export SVG."""
 from pathlib import Path
 
 JS = (Path(__file__).resolve().parent.parent / "frontend/js/whiteboard-interchange.js").read_text()

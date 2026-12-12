@@ -1,4 +1,6 @@
-"""L-general-517: the lag reporter's floors are the lag budget's, its idle beat is slow, and
+"""Source text: the timing and layout this pins are measured in a browser (the 4x CPU numbers are on the row), and pytest has none, so these pin the script that gives them.
+
+L-general-517: the lag reporter's floors are the lag budget's, its idle beat is slow, and
 `apiJson` does not take a stack a request."""
 import re
 from pathlib import Path
