@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Writing room: the diagram check reads kanban, XY chart, quadrant and sequence asks with the reader Chat uses, and draws them from the sources (L-chat-425).
 - Held directives: `POST /chat` (the non-streaming route) holds, cancels and reshapes like the stream, and returns `held` and `asks`; the popup agent and the documents assistant draw "Just this chat" and "Always" as the Next chips Chat draws (one `followupStrip`); evals for the prompt line (pirate, 24 hour time, British spelling) wait for a model server. L-chat-407, L-chat-408, L-chat-409.
 - Vendored libraries used further: the Quick sketch brush is drawn by perfect-freehand (one smoothed outline, width following speed or pen pressure); a note's menu and a chat answer download as Word; Quick note and the meeting transcript underline grammar slips like the chat box; MathLive redraws a formula the TeX subset could not read and gives every formula a spoken label, all loaded on first use.
 - Search: every stored kind is found, by title and by content, in Find anything, the command palette, the Library box and `GET /search`. Pictures, diagrams, code files and snippets, goals and recordings are kinds of their own with their own glyph, chip and type word (Spreadsheet, PDF, Python); a picture is found by its caption or OCR text and shows a thumbnail; each row says where it lives and why it matched; a board's snippet is its card text; nothing is shown as corrected when nothing was.

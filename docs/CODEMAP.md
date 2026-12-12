@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9625, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13757, test files 3999, tests 28317, plan headings 703, app scripts 43, boot scripts 58, script files 635.
+Counts: frontend functions 9625, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13758, test files 4000, tests 28321, plan headings 703, app scripts 43, boot scripts 58, script files 635.
 
 ## Frontend functions (9625)
 
@@ -17120,7 +17120,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13757)
+## Backend modules (13758)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19911,46 +19911,46 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `Diagram` | src/tessellate/ai/composer_mermaid.py:60 |
-| `_about` | src/tessellate/ai/composer_mermaid.py:586 |
-| `_capped` | src/tessellate/ai/composer_mermaid.py:316 |
-| `_checklist` | src/tessellate/ai/composer_mermaid.py:196 |
-| `_day_words` | src/tessellate/ai/composer_mermaid.py:434 |
-| `_drawn` | src/tessellate/ai/composer_mermaid.py:499 |
-| `_event` | src/tessellate/ai/composer_mermaid.py:146 |
-| `_fence_body` | src/tessellate/ai/composer_mermaid.py:374 |
-| `_given_text` | src/tessellate/ai/composer_mermaid.py:562 |
-| `_kind` | src/tessellate/ai/composer_mermaid.py:490 |
-| `_lines` | src/tessellate/ai/composer_mermaid.py:154 |
-| `_listed_steps` | src/tessellate/ai/composer_mermaid.py:184 |
-| `_named` | src/tessellate/ai/composer_mermaid.py:459 |
-| `_note_day` | src/tessellate/ai/composer_mermaid.py:421 |
-| `_notes_branches` | src/tessellate/ai/composer_mermaid.py:447 |
-| `_notes_flowchart` | src/tessellate/ai/composer_mermaid.py:438 |
-| `_notes_lead` | src/tessellate/ai/composer_mermaid.py:597 |
-| `_outline` | src/tessellate/ai/composer_mermaid.py:296 |
-| `_outline_branches` | src/tessellate/ai/composer_mermaid.py:250 |
-| `_rooted` | src/tessellate/ai/composer_mermaid.py:282 |
-| `_sentences` | src/tessellate/ai/composer_mermaid.py:178 |
-| `_skip_blank` | src/tessellate/ai/composer_mermaid.py:368 |
-| `_sort_key` | src/tessellate/ai/composer_mermaid.py:221 |
-| `_subject` | src/tessellate/ai/composer_mermaid.py:574 |
-| `_words` | src/tessellate/ai/composer_mermaid.py:121 |
-| `answer` | src/tessellate/ai/composer_mermaid.py:603 |
-| `asks` | src/tessellate/ai/composer_mermaid.py:110 |
-| `dated` | src/tessellate/ai/composer_mermaid.py:234 |
-| `diagram` | src/tessellate/ai/composer_mermaid.py:528 |
-| `drafted` | src/tessellate/ai/composer_mermaid.py:541 |
-| `fenced` | src/tessellate/ai/composer_mermaid.py:356 |
-| `flowchart` | src/tessellate/ai/composer_mermaid.py:320 |
-| `from_notes` | src/tessellate/ai/composer_mermaid.py:466 |
-| `label` | src/tessellate/ai/composer_mermaid.py:132 |
-| `mind_label` | src/tessellate/ai/composer_mermaid.py:138 |
-| `mindmap` | src/tessellate/ai/composer_mermaid.py:344 |
-| `source_of` | src/tessellate/ai/composer_mermaid.py:395 |
-| `steps` | src/tessellate/ai/composer_mermaid.py:207 |
-| `timeline` | src/tessellate/ai/composer_mermaid.py:328 |
-| `tree` | src/tessellate/ai/composer_mermaid.py:266 |
-| `wanted` | src/tessellate/ai/composer_mermaid.py:101 |
+| `_about` | src/tessellate/ai/composer_mermaid.py:594 |
+| `_capped` | src/tessellate/ai/composer_mermaid.py:323 |
+| `_checklist` | src/tessellate/ai/composer_mermaid.py:203 |
+| `_day_words` | src/tessellate/ai/composer_mermaid.py:441 |
+| `_drawn` | src/tessellate/ai/composer_mermaid.py:506 |
+| `_event` | src/tessellate/ai/composer_mermaid.py:153 |
+| `_fence_body` | src/tessellate/ai/composer_mermaid.py:381 |
+| `_given_text` | src/tessellate/ai/composer_mermaid.py:570 |
+| `_kind` | src/tessellate/ai/composer_mermaid.py:497 |
+| `_lines` | src/tessellate/ai/composer_mermaid.py:161 |
+| `_listed_steps` | src/tessellate/ai/composer_mermaid.py:191 |
+| `_named` | src/tessellate/ai/composer_mermaid.py:466 |
+| `_note_day` | src/tessellate/ai/composer_mermaid.py:428 |
+| `_notes_branches` | src/tessellate/ai/composer_mermaid.py:454 |
+| `_notes_flowchart` | src/tessellate/ai/composer_mermaid.py:445 |
+| `_notes_lead` | src/tessellate/ai/composer_mermaid.py:605 |
+| `_outline` | src/tessellate/ai/composer_mermaid.py:303 |
+| `_outline_branches` | src/tessellate/ai/composer_mermaid.py:257 |
+| `_rooted` | src/tessellate/ai/composer_mermaid.py:289 |
+| `_sentences` | src/tessellate/ai/composer_mermaid.py:185 |
+| `_skip_blank` | src/tessellate/ai/composer_mermaid.py:375 |
+| `_sort_key` | src/tessellate/ai/composer_mermaid.py:228 |
+| `_subject` | src/tessellate/ai/composer_mermaid.py:582 |
+| `_words` | src/tessellate/ai/composer_mermaid.py:128 |
+| `answer` | src/tessellate/ai/composer_mermaid.py:611 |
+| `asks` | src/tessellate/ai/composer_mermaid.py:117 |
+| `dated` | src/tessellate/ai/composer_mermaid.py:241 |
+| `diagram` | src/tessellate/ai/composer_mermaid.py:535 |
+| `drafted` | src/tessellate/ai/composer_mermaid.py:548 |
+| `fenced` | src/tessellate/ai/composer_mermaid.py:363 |
+| `flowchart` | src/tessellate/ai/composer_mermaid.py:327 |
+| `from_notes` | src/tessellate/ai/composer_mermaid.py:473 |
+| `label` | src/tessellate/ai/composer_mermaid.py:139 |
+| `mind_label` | src/tessellate/ai/composer_mermaid.py:145 |
+| `mindmap` | src/tessellate/ai/composer_mermaid.py:351 |
+| `source_of` | src/tessellate/ai/composer_mermaid.py:402 |
+| `steps` | src/tessellate/ai/composer_mermaid.py:214 |
+| `timeline` | src/tessellate/ai/composer_mermaid.py:335 |
+| `tree` | src/tessellate/ai/composer_mermaid.py:273 |
+| `wanted` | src/tessellate/ai/composer_mermaid.py:107 |
 
 ### src/tessellate/ai/composer_mermaid_kinds.py (14)
 
@@ -19971,7 +19971,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pie` | src/tessellate/ai/composer_mermaid_kinds.py:82 |
 | `state` | src/tessellate/ai/composer_mermaid_kinds.py:104 |
 
-### src/tessellate/ai/composer_mermaid_more.py (40)
+### src/tessellate/ai/composer_mermaid_more.py (41)
 
 | Name | File:line |
 |---|---|
@@ -20015,6 +20015,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_xychart` | src/tessellate/ai/composer_mermaid_more.py:279 |
 | `answer` | src/tessellate/ai/composer_mermaid_more.py:501 |
 | `asks` | src/tessellate/ai/composer_mermaid_more.py:57 |
+| `drafted` | src/tessellate/ai/composer_mermaid_more.py:517 |
 
 ### src/tessellate/ai/composer_mermaid_more_kinds.py (10)
 
@@ -35336,7 +35337,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28317)
+## Tests (28321)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39330,6 +39331,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_writing_nomodel_1488.py | 19 |
 | tests/test_writing_offline_view_1488.py | 7 |
 | tests/test_writing_room_foot_l303.py | 3 |
+| tests/test_writing_room_more_diagrams_l_chat_425.py | 4 |
 | tests/test_writing_room_one_offline_note_1111.py | 2 |
 | tests/test_writing_room_tray_1696.py | 2 |
 | tests/test_writing_stretch_l7.py | 3 |
@@ -39767,12 +39769,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:64 |
+| Needs hardware | docs/roadmap/LEDGER.md:63 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:60 |
+| Owner calls | docs/roadmap/LEDGER.md:59 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -39954,7 +39956,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:69 |
+| Plan session briefs | docs/roadmap/LEDGER.md:68 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40016,25 +40018,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:85 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:169 |
-| documents | docs/roadmap/LEDGER.md:38 |
-| documents | docs/roadmap/LEDGER.md:109 |
-| general | docs/roadmap/LEDGER.md:50 |
+| chat | docs/roadmap/LEDGER.md:84 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:168 |
+| documents | docs/roadmap/LEDGER.md:37 |
+| documents | docs/roadmap/LEDGER.md:108 |
+| general | docs/roadmap/LEDGER.md:49 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:73 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:181 |
+| graph | docs/roadmap/LEDGER.md:72 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:180 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:40 |
-| mindmap | docs/roadmap/LEDGER.md:121 |
-| timeline | docs/roadmap/LEDGER.md:44 |
-| timeline | docs/roadmap/LEDGER.md:145 |
-| ui-modernisation | docs/roadmap/LEDGER.md:42 |
-| ui-modernisation | docs/roadmap/LEDGER.md:133 |
-| whiteboard | docs/roadmap/LEDGER.md:36 |
-| whiteboard | docs/roadmap/LEDGER.md:97 |
-| world-class | docs/roadmap/LEDGER.md:48 |
-| world-class | docs/roadmap/LEDGER.md:157 |
+| mindmap | docs/roadmap/LEDGER.md:39 |
+| mindmap | docs/roadmap/LEDGER.md:120 |
+| timeline | docs/roadmap/LEDGER.md:43 |
+| timeline | docs/roadmap/LEDGER.md:144 |
+| ui-modernisation | docs/roadmap/LEDGER.md:41 |
+| ui-modernisation | docs/roadmap/LEDGER.md:132 |
+| whiteboard | docs/roadmap/LEDGER.md:35 |
+| whiteboard | docs/roadmap/LEDGER.md:96 |
+| world-class | docs/roadmap/LEDGER.md:47 |
+| world-class | docs/roadmap/LEDGER.md:156 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

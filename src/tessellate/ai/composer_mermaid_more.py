@@ -512,3 +512,13 @@ def answer(question: str, notes: list[dict], *, open_id: int | None = None) -> d
     if kind == "quadrant":
         return _quadrant(question, live)
     return _sequence(question, live, open_id)
+
+
+def drafted(instruction: str, sources: list[dict] | None) -> tuple[str, str] | None:
+    """The Writing room's pass for these kinds (L-chat-425): (the fenced diagram, the line to say), or ("", why)
+    when asked for and not drawable; None when `instruction` asks for none of the four."""
+    drawn = answer(instruction, list(sources or []))
+    if drawn is None:
+        return None
+    lead, fence, source = drawn["text"].partition("\n\n```mermaid")
+    return ("```mermaid" + source, lead) if fence else ("", lead)
