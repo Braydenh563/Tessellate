@@ -364,11 +364,18 @@
             openDocReplace({ find: q.search, replace: q.replace, caseSensitive: q.caseSensitive, regexp: q.regexp, wholeWord: q.wholeWord });
           });
           all.append(find, swap);
+          //: A paste from the context menu or a drop is input with no key: the panel commits on change and keyup only (audit 1212).
+          panel.addEventListener("input", (event) => event.target.matches?.(".cm-textfield") && event.target.dispatchEvent(new Event("change")));
           const lineBreak = panel.querySelector("br");
           if (lineBreak) lineBreak.before(out, all);
           else panel.append(out, all);
         }
         out.textContent = docSearchCountText(view.state, CM);
+        //: Replace all says what it did; the count alone read "No matches" (audit 1212).
+        const replaced = update.transactions?.find((tr) => tr.isUserEvent("input.replace.all"));
+        let n = 0;
+        replaced?.changes.iterChanges(() => { n += 1; });
+        if (replaced) out.textContent = `Replaced ${n} match${n === 1 ? "" : "es"}`;
         const field = panel.querySelector("input[name=search]");
         if (query.search && !query.valid) field?.setAttribute("aria-invalid", "true");
         else field?.removeAttribute("aria-invalid");
@@ -516,6 +523,8 @@
     const CM = window.CM6;
     const field = CM?.commands?.historyField;
     if (typeof undoStorePut !== "function" || !field || !docCmView || docHistoryOwner == null) return;
+    //: A private document's history holds its words in plain text: kept for this session only (L-documents-186).
+    if (currentDoc?.is_private) return;
     try {
       //: Serialised at the store's pause, not per keystroke (audit 1028 D6).
       const state = docCmView.state;

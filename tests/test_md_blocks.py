@@ -94,6 +94,7 @@ const rows = [
 ];
 out.rank = {
   table: editorFuzzyRank(rows, "table").map((r) => r.id),
+  tabl: editorFuzzyRank(rows, "tabl").map((r) => r.id),
   ta: editorFuzzyRank(rows, "ta").map((r) => r.id),
   toc: editorFuzzyRank(rows, "toc").map((r) => r.id),
   twcl: editorFuzzyRank(rows, "twcl").map((r) => r.id),
@@ -194,6 +195,7 @@ def test_fuzzy_rank(result):
     rank = result["rank"]
     assert rank["ta"][:2] == ["toc", "tbl"], "a prefix of both keeps the menu order"
     assert rank["table"][:2] == ["tbl", "toc"], "a label that is the query ranks above a longer one that starts with it"
+    assert rank["tabl"][:2] == ["tbl", "toc"], "from four letters the closer of two prefixes leads (L-documents-196)"
     assert rank["toc"][0] == "toc", "a keyword prefix finds the table of contents"
     # DX7 (audit 1102): letters in order is for abbreviations of up to three letters. At four
     # a word that matched nothing else is a word: "/file" ranked the Failure callout first and

@@ -30,6 +30,14 @@
     }
     return null;
   }
+  //: A grammar finding's one answer (audit 1212): a single option, or a contraction whose other options only spell
+  //: it out ("It's", "It has" for "Its a shame"), since the short form is right whichever reading is meant.
+  function docProseOneAnswer(alternatives = []) {
+    if (alternatives.length === 1) return alternatives[0];
+    const [first, ...rest] = alternatives;
+    const stem = /^(\w+)['\u2019](?:s|re|ve|ll|d|m)$/i.exec(first || "")?.[1];
+    return stem && rest.length && rest.every((other) => other.startsWith(`${stem} `)) ? first : null;
+  }
   //: **The one answer, or none.** A correction this app is willing to make
   //: without being asked, or to put behind a single check button, has to be the
   //: only candidate of its kind: exactly one real word reachable by a swap of
@@ -1294,7 +1302,7 @@
       //: **One answer, one press** (audit 1206 row 19): a grammar finding with one wording and a
       //: misspelling whose row says "Did you mean …?" offered only Ignore. Their answer is the row's
       //: Change too; Fix all still leaves them alone, since neither was sure.
-      const one = finding.replacement ?? (finding.rule === "ai" ? null : finding.alternatives?.length === 1 ? finding.alternatives[0] : docSpellGuesses.hint(finding) || null);
+      const one = finding.replacement ?? (finding.rule === "ai" ? null : (docProseOneAnswer(finding.alternatives) ?? (docSpellGuesses.hint(finding) || null)));
       if (one !== null) {
         acts.appendChild(act("ph:check", `Change it to \u201c${one}\u201d`, () => docProseFix({ ...finding, replacement: one }), "doc-prose-fix"));
       }

@@ -350,7 +350,9 @@ function editorFuzzyRank(rows, query) {
     const keywords = (row.keywords || []).map((k) => String(k).toLowerCase());
     let score = -1;
     if (label === needle) score = 0;
-    else if (label.startsWith(needle)) score = 0.5;
+    //: From four letters (a word, as below) the closer label leads among prefixes: "/tabl" took Table
+    //: of contents, first in menu order, over Table (L-documents-196). Shorter keeps the menu order.
+    else if (label.startsWith(needle)) score = 0.5 + (needle.length >= 4 ? Math.min(label.length, 400) / 1000 : 0);
     else if (label.split(/[\s-]+/).some((word) => word.startsWith(needle)) || ` ${label}`.includes(` ${needle}`)) score = 1;
     else if (keywords.some((k) => k.startsWith(needle))) score = 2;
     else if (label.includes(needle)) score = 3;

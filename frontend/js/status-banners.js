@@ -122,6 +122,8 @@ function noteServerUp() {
     serverDownNote = null;
   }
   flushNoteOutbox(); // notes kept on this device while it was gone
+  //: Anything else that kept work while it was gone (a document's save, documents-save.js) goes now.
+  document.dispatchEvent(new Event("server-back"));
 }
 
 function scheduleServerDownRetry() {
