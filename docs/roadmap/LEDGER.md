@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,12 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 2 | 0 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 12 | 0 | 0 | 0 | 12 |
+| all | 0 | 11 | 0 | 0 | 0 | 11 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-383** `chat` open, M: One rapidfuzz close-name helper for every match against the person's own names. From owner 2026-12-07 library utilisation. Evidence: rapidfuzz WRatio only in object_acts.py:228; difflib close-name picks over the person's own names in notebook_filters.py:102 (categories), greeting_names.py:37 and 52 (the saved name), tools/contracts.py:90 (near category), search/query.py:523 (filter values). WRatio reads word order and part names (notes meeting to Meeting notes), which SequenceMatcher misses
 - [ ] **L-chat-384** `chat` open, L: Composer draws kanban, xychart, quadrant and sequence diagrams. From owner 2026-12-07 library utilisation. Evidence: composer_mermaid.py:70-78 asks for 8 shapes (flowchart, timeline, mindmap, gantt, pie, er, class, state); Mermaid 12.2.0 bundled also draws kanban, xychart, quadrantChart, sequenceDiagram, sankey, journey. Kanban from a note's checklist (done, to do), xychart from numbers in a money or habit note, quadrant for a priority matrix, sequence from a dialogue note
 
 ## whiteboard

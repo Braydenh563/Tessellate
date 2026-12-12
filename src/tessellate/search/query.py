@@ -513,15 +513,15 @@ def operator_notices(remainder: str, filters: dict[str, list[str]]) -> list[str]
     `name:` still in it is one the parser does not know. Reported, and left in
     the text as words, which is what searching it always did.
     """
-    import difflib
+    from tessellate.ai import close_names  # noqa: PLC0415
 
     notices: list[str] = []
     for key, known in _KNOWN_VALUES.items():
         for value in filters.get(key, []):
             if value.lower() in known:
                 continue
-            near = difflib.get_close_matches(value.lower(), known, n=1)
-            hint = f"Did you mean {key}:{near[0]}?" if near else f"Try {', '.join(f'{key}:{word}' for word in known[:4])}."
+            near = close_names.closest(value, list(known))
+            hint = f"Did you mean {key}:{near}?" if near else f"Try {', '.join(f'{key}:{word}' for word in known[:4])}."
             notices.append(f"No filter called {key}:{value}. {hint}")
     for match in _UNKNOWN_OPERATOR.finditer(remainder):
         name = match.group(1).lower()

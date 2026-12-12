@@ -9,7 +9,6 @@ does not hold says so and offers the nearest one. Dates are read by
 
 from __future__ import annotations
 
-import difflib
 import json
 import re
 from dataclasses import dataclass
@@ -18,6 +17,7 @@ from datetime import datetime
 from sqlalchemy import literal, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import close_names
 from tessellate.core.database import Category, Entry, EntryLink
 
 _UNLINKED = re.compile(
@@ -99,8 +99,7 @@ def read(text: str, raw: str, names: list[str], window: tuple | None, is_date) -
 
 
 def _nearest(value: str, names: list[str]) -> str:
-    close = difflib.get_close_matches(value.lower(), [n.lower() for n in names], n=1, cutoff=0.6)
-    return next((n for n in names if close and n.lower() == close[0]), "")
+    return close_names.closest(value, names)
 
 
 def _listed(label: str, names: list[str]) -> str:

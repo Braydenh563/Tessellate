@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Close names: a category asked for in chat, a category being made, a search filter value and the saved name in a greeting are matched by one `close_names` helper on the bundled `rapidfuzz`, which also reads the words in another order ("notes meeting" finds Meeting notes); four standard-library SequenceMatcher call sites removed, the same pick in 156 of 156 slips and 50,086 of 50,086 greeting pairs (L-chat-383).
 - Chat suggestions: the closest acts are scored by the numpy cosine in `embeddings_pairs` instead of a Python loop over 384 numbers; 71 acts 8.6 to 0.27 ms, scores within 2e-8 (L-chat-382).
 - Chat digests: plurals and a/an come from `inflect` (bundled) for whole phrases, so "two case studies", "two activities", "an hour long call" and "a user story"; three hand rules in the digest, gist and threads composers now share `realise.plural_of` and `realise.with_article` (L-chat-381).
 - Suggestions inbox: near people and place names are scored by `rapidfuzz` with a cutoff instead of three `SequenceMatcher` ratios per pair; 5,000 entities 0.19 to 0.15 s CPU, the same 20 merges (L-general-178).
