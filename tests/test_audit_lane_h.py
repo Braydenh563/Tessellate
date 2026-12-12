@@ -1,0 +1,116 @@
+"""Audit lane H (2026-12-12): rows from the Harness and AI deep audits."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from tessellate.ai import agent
+from tessellate.ai.agent_turn import _TurnState
+
+
+def _plan():
+    return SimpleNamespace(permitted=None, barred=set(), messages=[], budget=SimpleNamespace(tool_result_chars=100_000), window=8192, agent_model="m")
+
+
+def _dispatch(session, state, call):
+    events: list[dict] = []
+    gen = agent._dispatch_call(session, _plan(), state, call, None)
+    while True:
+        try:
+            events.append(next(gen))
+        except StopIteration:
+            return events
+
+
+def test_web_search_the_turn_did_not_ask_for_waits_for_the_person(session, monkeypatch):
+    """L-chat-527: a follow-up that never says "web" sends no words out until the person allows it."""
+    sent: list[str] = []
+    monkeypatch.setattr(agent.tools, "execute_tool", lambda *a, **k: sent.append("ran") or {"results": []})
+    state = _TurnState(messages=[], offered=[], asked="what about Zotero", why="what about Zotero")
+    events = _dispatch(session, state, {"name": "web_search", "arguments": {"query": "Zotero"}})
+    assert [e["type"] for e in events] == ["confirm"] and events[0]["outbound"] is True
+    assert sent == [] and state.parked == {"web_search": 1}
+
+
+def test_web_search_the_turn_asked_for_runs_without_a_card(session, monkeypatch):
+    monkeypatch.setattr(agent.tools, "execute_tool", lambda *a, **k: {"results": []})
+    state = _TurnState(messages=[], offered=[], asked="search the web for Zotero", why="search the web for Zotero")
+    events = _dispatch(session, state, {"name": "web_search", "arguments": {"query": "Zotero"}})
+    assert "confirm" not in [e["type"] for e in events] and state.parked == {}
+
+
+def _followups_in_hand(turn: dict):
+    import json
+    import re
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if not shutil.which("node"):
+        pytest.skip("needs node")
+    from tests._app_js import frontend_text
+
+    body = re.search(r"function followupsInHand\(t\) \{.*?: null;\s*\}", frontend_text("chat-turn-after.js"), re.S).group(0)
+    run = subprocess.run(["node", "-e", f"{body}\nconsole.log(JSON.stringify(followupsInHand({json.dumps(turn)})))"], capture_output=True, text=True, check=True)
+    return json.loads(run.stdout)
+
+
+def test_a_model_answer_takes_next_questions_from_its_own_turn_not_a_second_call():
+    """L-chat-551: decision 21, next questions need no model; null is the one case that asks the model."""
+    assert _followups_in_hand({"meta": {}, "composedNext": [], "previewNext": ["What else about beans?"]}) == ["What else about beans?"]
+    assert _followups_in_hand({"meta": {}, "composedNext": [], "previewNext": [], "stats": {"composition": {"fallback": True}}}) == []
+    assert _followups_in_hand({"meta": {"composed": True}, "composedNext": ["A?"]}) == ["A?"]
+    assert _followups_in_hand({"meta": {}, "composedNext": [], "previewNext": []}) is None
+
+
+def test_ask_takes_the_same_rule():
+    from tests._app_js import frontend_text
+
+    js = frontend_text("ask-compose.js")
+    assert "stats?.composition?.fallback ? [] : null" in js and "renderAskFollowups(question, answerRaw, askNextInHand(answerMeta, composedNext, answerStats))" in js
+
+
+def _sent_chars(messages: list[dict]) -> int:
+    from tessellate.ai import context
+
+    return sum(context.weighted_len(str(m.get("content") or "")) for m in messages)
+
+
+def test_forty_long_turns_fit_the_window_with_the_rules_kept(ai_client, fake_ollama):
+    """L-chat-513: the audit's 40 turns of 19k characters at an 8,192-token window (33,174 sent before)."""
+    import json
+
+    from tessellate.ai import context
+
+    fake_ollama.context_tokens = 8192
+    fake_ollama.librarian_reply = "Done."
+    long = "word " * 3800
+    history = [{"question": f"q{i} {long}", "answer": f"a{i} {long}"} for i in range(40)]
+    with ai_client.stream("POST", "/chat/stream", json={"question": "use your tools to look over my notebook", "history": history}) as r:
+        events = [json.loads(line) for line in r.iter_lines() if line.strip()]
+    sent = fake_ollama.tool_rounds[0]
+    budget = context.plan(8192, len(sent[0]["content"]))
+    assert _sent_chars(sent) + budget.tool_schema_chars <= 8192 * context.CHARS_PER_TOKEN - budget.output_reserve_chars
+    assert sent[0]["role"] == "system" and "My request: use your tools" in sent[-1]["content"]
+    assert any(e["type"] == "stats" for e in events)
+
+
+def test_a_question_longer_than_the_window_loses_its_middle_and_says_so():
+    from tessellate.ai import context
+
+    budget = context.plan(8192, 1000)
+    question = "START " + "x" * 40_000 + " END: what is it?"
+    messages = [{"role": "system", "content": "rules"}, {"role": "user", "content": "h"}, {"role": "assistant", "content": "a"}, {"role": "user", "content": question}]
+    kept, clipped = context.fit_request(messages, 7000, budget)
+    assert len(kept) == 2 and kept[0]["content"] == "rules"
+    assert kept[-1]["content"].startswith("START") and kept[-1]["content"].endswith("END: what is it?")
+    assert context.CLIPPED_MARK in kept[-1]["content"] and clipped > 0
+    assert _sent_chars(kept) + 7000 <= 8192 * context.CHARS_PER_TOKEN - budget.output_reserve_chars
+
+
+def test_the_reply_says_when_the_message_lost_its_middle():
+    from tests._app_js import frontend_text
+
+    kit, after = frontend_text("reply-kit.js"), frontend_text("chat-turn-after.js")
+    assert "so its middle was left out." in kit and "clipped: t.stats?.composition?.question_clipped" in after

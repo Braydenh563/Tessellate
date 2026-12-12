@@ -850,6 +850,11 @@
   //:
   //: Silent on every failure, including the AI not running: an answer that
   //: arrived is not made worse by having nothing to offer after it.
+  //: L-chat-551: a model answer takes the composer's from this turn too, and none after a fallback (decision 21).
+  function askNextInHand(meta, composedNext, stats) {
+    return meta?.composed || composedNext.length ? composedNext : stats?.composition?.fallback ? [] : null;
+  }
+
   async function renderAskFollowups(question, answer, given = null) {
     const strip = $("ask-followups");
     if (!strip) return;
@@ -1317,7 +1322,7 @@
         //: screen. The same contract `offerFollowups` has in the Chat tab. An
         //: answer composed from the notes brings its own (INBOX 725), built
         //: from what it found and did not say, and asks no model for them.
-        const followups = () => renderAskFollowups(question, answerRaw, answerMeta?.composed ? composedNext : null);
+        const followups = () => renderAskFollowups(question, answerRaw, askNextInHand(answerMeta, composedNext, answerStats));
         CLIP_LIMITS.afterAnswer(() => ensureModule("askCompose").then(followups).catch(() => {}).then(announceAskFoot));
       }
       askStatusText("");

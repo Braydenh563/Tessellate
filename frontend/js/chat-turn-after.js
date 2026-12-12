@@ -24,6 +24,17 @@
     recordTabVisit("chat", `conv:${created.id}`, created.title || "", { refine: true });
   }
 
+  //: **Next questions need no model** (CHAT_PLAN decision 21, L-chat-551): a composed answer's own, else the
+  //: composer's draft's from this same turn, else none after a fallback; null (one model call) only when the
+  //: composer had nothing to offer a model answer that stood.
+  function followupsInHand(t) {
+    if (t.meta?.composed) return t.composedNext || [];
+    if (t.composedNext?.length) return t.composedNext;
+    if (t.previewNext?.length) return t.previewNext;
+    return t.stats?.composition?.fallback ? [] : null;
+  }
+  Kit.followupsInHand = followupsInHand;
+
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
   Object.assign(Kit.chatSendTurn.stage, {
     // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
@@ -174,7 +185,7 @@
       //: Who wrote it (INBOX 1300 C14), as a badge beside the name in the head.
       const head = bubble.querySelector(".msg-role");
       const model = t.stats?.model || t.meta?.answered_by;
-      finishReply(answerEls, { composed: t.meta?.composed, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped });
+      finishReply(answerEls, { composed: t.meta?.composed, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped, clipped: t.stats?.composition?.question_clipped });
       //: An answer's one acting offer, the Ask box's (`digestOffer`): a place's link.
       if (t.chatOffer) ensureModule("askCompose").then(() => digestOffer([...bubble.querySelectorAll(".bubble-answer")].pop(), t.chatOffer)).catch(() => {});
       const answerRaw = timeline.text();
@@ -417,7 +428,7 @@
       CLIP_LIMITS.afterAnswer(() => {
         loadRecentQuestions();
         loadMostUsed();
-        Kit.offerFollowups(bubble, question, answerRaw, t.meta?.composed ? t.composedNext : null);
+        Kit.offerFollowups(bubble, question, answerRaw, followupsInHand(t));
         Kit.offerReminder(bubble, question);
       });
     },
