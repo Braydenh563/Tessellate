@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Windows: the app window snaps to half the screen again (Win+Left, Win+Right). WinForms scaled its smallest size a second time, so at 200% the asked 420 by 500 became 1680 by 2000 physical, wider than half the screen and taller than all of it; once shown, the window's smallest size is set in physical pixels at its own dpi and held to half the work area (`core/window_fit.py`, L-general-433). Unverified on a real Windows machine: the log now says the size it replaced.
 - Fixed: a short message with a request word anywhere, or one pointing at a subject ("Lisbon or Atlas, which is better", "that thing about sleeping better"), is searched again rather than read as a mood and answered with small talk; search reads the extra kinds and every space's name in one statement, back inside the 2,000-note budget.
 - Holiday words: Labour Day and King's Birthday under an Australian locale read the day most states keep, since the nation keeps neither (L-timeline-19).
 - Chat and the agent answer the last seven anything-eval rows (L-chat-464): a find by meaning ("shrine at dawn") falls back to any related word; `search_files`, `list_documents` and `search_whiteboard` read a missed name by its forms and related words (`ai/loose_match.py`); "the diagram about new users registering" and "the note about ..." are finds; "schedule a study session" is a session, not a day plan.
