@@ -244,11 +244,11 @@
 
   function closeSearchSuggest() {
     if (!searchSuggest) return;
-    const { input, box, ghost, onInput, onKey, onBlur, onWindow, onScroll } = searchSuggest;
+    const { input, box, ghost, onInput, onKey, onBlur, onScroll, stopResize } = searchSuggest;
     input.removeEventListener("input", onInput);
     input.removeEventListener("keydown", onKey, true);
     input.removeEventListener("blur", onBlur);
-    window.removeEventListener("resize", onWindow);
+    stopResize();
     window.removeEventListener("scroll", onScroll, true);
     input.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
@@ -565,9 +565,9 @@
     input.addEventListener("input", onInput);
     input.addEventListener("keydown", onKey, true);
     input.addEventListener("blur", onBlur);
-    window.addEventListener("resize", onWindow);
+    const stopResize = onViewportResize({ write: onWindow }); // the one resize phase (prefs.js)
     window.addEventListener("scroll", onScroll, true);
-    searchSuggest = { input, box, list, foot, ghost, items: [], rows: [], active: -1, moved: false, quiet: false, accepting: false, ghostItem: null, announced: 0, touched: performance.now(), onInput, onKey, onBlur, onWindow, onScroll };
+    searchSuggest = { stopResize, input, box, list, foot, ghost, items: [], rows: [], active: -1, moved: false, quiet: false, accepting: false, ghostItem: null, announced: 0, touched: performance.now(), onInput, onKey, onBlur, onWindow, onScroll };
     fillSearchSuggest();
     placeSearchSuggestSoon();
   }

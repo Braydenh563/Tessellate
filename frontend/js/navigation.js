@@ -1496,11 +1496,12 @@ function watchDockMenuPlacement(menu, list) {
   };
   const observer = new MutationObserver(again);
   observer.observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden"] });
-  window.addEventListener("resize", again);
+  //: The one resize phase (prefs.js): placed in the frame after the resize, with the other jobs.
+  const stopResize = onViewportResize({ write: () => menu.open && placeDockMenuInWindow(menu, list) });
   menu._placementWatch = {
     disconnect() {
       observer.disconnect();
-      window.removeEventListener("resize", again);
+      stopResize();
       cancelAnimationFrame(frame);
       frame = 0;
       menu._placementWatch = null;

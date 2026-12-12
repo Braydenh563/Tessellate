@@ -151,9 +151,10 @@ def test_bottom_dock_wraps_between_600_and_819_instead_of_scrolling():
 def test_toast_box_clears_the_bottom_dock():
     # Item 22: the toast box's bottom follows the dock's top, and is given back
     # (empty string) when the dock is hidden, at the side, or the window a phone's.
-    body = WB[WB.index("const liftToasts = () => {") :]
+    #: L-ui-modernisation-401: the lift is a resize-phase job, `liftRead` working it out and `liftWrite` writing it.
+    body = WB[WB.index("const liftRead = () => {") :]
     body = body[: body.index("    };")]
-    assert "toastBox.style.bottom = low ?" in body and ': ""' in body
+    assert "return low ?" in body and ': ""' in body
     assert 'dataset.dock !== "side"' in body and "innerWidth >= 600" in body
 
 

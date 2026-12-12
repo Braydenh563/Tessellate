@@ -55,9 +55,13 @@ def test_the_widths_are_measured_where_something_else_may_have_moved_them() -> N
     measure = _block(SPLIT, "const measure = () =>")
     for box in ("body", "handle", "S.pane"):
         assert box in measure
+    #: L-ui-modernisation-401: the class and the bound are `fitTight`, which the resize phase runs as the job's write
+    #: after its read (`measure`); a reset and a view change still measure and then fit, in `tight`.
     tight = _code(_block(SPLIT, "const tight = () =>"))
-    assert tight.index("measure();") < tight.index("size.pane < TIGHT"), "a resize, a reset and a view change measure first"
-    assert 'window.addEventListener("resize", tight);' in SPLIT
+    assert tight.index("measure();") < tight.index("fitTight();"), "a resize, a reset and a view change measure first"
+    assert "size.pane < TIGHT" in _code(_block(SPLIT, "const fitTight = () =>"))
+    #: L-ui-modernisation-401: a resize is a job in the one phase (prefs.js): `measure` its read, the class its write.
+    assert "read: () => (body.isConnected ? (measure(), true) : stop())," in SPLIT and "write: (live) => live && fitTight()," in SPLIT
 
 
 def test_the_shelf_button_reads_then_writes_in_a_task_after_a_drawn_frame() -> None:

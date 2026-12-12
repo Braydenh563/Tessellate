@@ -26,6 +26,10 @@
     sway: 1.7,
     breath: 0.03,
     px: 0.5,
+    //: Most targets one step draws (L-ui-modernisation-405). After a pause (the cover lifting, `rest`) every target is due at once
+    //: (`dc` null): 37 paths in one step was 5 to 15 ms at 4x, and the owner's trace had that step at 128 ms with the page's own work
+    //: beside it. The most overdue go first; the rest stay due and draw on the next 100 ms ticks, so none waits more than a few.
+    maxDraw: 12,
     cmd: /([MCLQZA])|(-?\d*\.?\d+(?:e-?\d+)?)/gi,
   };
   //: **The join** (L-world-class-873): the dress's top is drawn again in the body's layer (`.atl-lower-band`, atlas.js) and
@@ -189,15 +193,20 @@
   //: to 19); a whole pixel was 19 to 49. A slow band waits a few ticks. Returns how many it drew.
   atlasRigLower.morph.pass = (m, limit) => {
     const M = atlasRigLower.morph;
-    let n = 0;
+    let due = [];
     for (const t of m.targets) {
-      if (M.due(t, m) < limit) continue;
+      const by = M.due(t, m);
+      if (by >= limit) due.push([t, by]);
+    }
+    //: Over the cap, the most overdue (never drawn: Infinity) first; the others keep their `dc` and are due again next tick.
+    //: Compared with `<`, never a subtraction: Infinity minus Infinity is NaN, and a sort with a NaN answer orders nothing.
+    if (due.length > M.maxDraw) due = due.sort((a, b) => (a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0)).slice(0, M.maxDraw);
+    for (const [t] of due) {
       M.draw(t, m.clock, m.gain, m.ang);
       t.dc = m.clock;
       t.dg = m.gain;
-      n += 1;
     }
-    return n;
+    return due.length;
   };
   //: Device pixels per unit of the drawing (its screen matrix and the screen's ratio), read once in five seconds; the
   //: large view is larger, so it draws more often. The matrix is read after the frame's layout (`nmb.afterLayout`), the

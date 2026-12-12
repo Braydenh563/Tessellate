@@ -2080,7 +2080,8 @@ def test_the_cut_out_is_never_drawn_where_it_cannot_be_seen() -> None:
         "the counter renumbers and the tour moves to one that can be pointed "
         "at (DESIGN.md, the recipe index)"
     )
-    reflow = _function_body(js, "tourReflow")
+    #: L-ui-modernisation-401: the reflow is a resize-phase job; its reads moved to `tourReflowRead` (same intent).
+    reflow = _function_body(js, "tourReflowRead")
     assert "tourOnScreen(" in reflow, (
         "and a control that leaves the window under the tour costs its step "
         "too, or the card hangs on beside a rectangle that has gone"
@@ -2151,7 +2152,7 @@ def test_a_tour_steps_second_control_exists_and_says_where_it_went() -> None:
     assert "run.step.orText" in _function_body(js, "tourRender"), (
         "tourRender shows `orText` when the step is pointing at its `or` control"
     )
-    assert "tourResolve(" in _function_body(js, "tourReflow"), (
+    assert "tourResolve(" in _function_body(js, "tourReflowRead"), (  # the reflow's read, L-ui-modernisation-401
         "a resize across the phone breakpoint moves the step between its two "
         "controls rather than dropping it"
     )
@@ -8716,7 +8717,7 @@ def test_a_dock_that_scrolls_keeps_its_menu_in_reach():
 #: L-ui-modernisation-396, DESIGN.md's "One resize phase": a window resize listener of its own reads
 #: the layout another listener has just written. Work on a resize is a job in the one phase
 #: (prefs.js `onViewportResize`, `observeSize`); the listeners left only fall.
-WINDOW_RESIZE_LISTENERS = 25
+WINDOW_RESIZE_LISTENERS = 2
 
 
 def test_work_on_a_resize_is_a_job_in_the_one_phase() -> None:
@@ -8730,3 +8731,26 @@ def test_work_on_a_resize_is_a_job_in_the_one_phase() -> None:
     assert "**One resize phase** (prefs.js)" in index and "`onViewportResize(job)`" in index
     prefs = frontend_text("prefs.js")
     assert prefs.count("new ResizeObserver(") == 1 and prefs.count('window.addEventListener("resize"') == 1
+
+
+#: L-ui-modernisation-401: on a board, eight window resizes at 4x spent 520 of 574ms of ResizeObserver time in the
+#: panel metrics' `publish`: three observers of their own, each writing a property on the board's section that the
+#: next one's read (the tools row's `offsetTop`) restyled the whole board for (7,254 elements). The board's own
+#: observers only fall; its size work is a job in the one phase, every read before any write.
+BOARD_RESIZE_OBSERVERS = 2
+
+
+def test_the_board_measures_its_panels_in_the_one_resize_phase() -> None:
+    found = sum(p.read_text(encoding="utf-8").count("new ResizeObserver(") for p in JS if p.name.startswith("whiteboard"))
+    assert found <= BOARD_RESIZE_OBSERVERS, f"{found} board ResizeObservers against {BOARD_RESIZE_OBSERVERS}"
+    pan = frontend_text("whiteboard-pan.js")
+    block = pan[pan.index("const panelRead = (entries) =>") :]
+    block = block[: block.index("observeSize(panel, { read: panelRead, write: panelWrite });")]
+    read, write = block.split("const panelWrite = ", 1)
+    assert "offsetTop" in read and "borderBoxSize" in read
+    for writes in ("setProperty", "classList", "dispatchEvent", ".style."):
+        assert writes not in read, f"the read half writes ({writes})"
+    assert "setProperty" in write and 'classList.toggle("wb-rail-wrapped"' in write
+    menus = frontend_text("whiteboard-menus.js")
+    assert "observeSize(toolsPanel, { read: liftRead, write: liftWrite });" in menus
+    assert "wb-panel-resize" not in menus + pan

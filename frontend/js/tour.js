@@ -1465,29 +1465,34 @@
   //: card is pointing at, and a card left where it was is then pointing at
   //: nothing. Captured on scroll so it hears scrolling inside a panel too, which
   //: does not bubble.
-  function tourReflow() {
-    if (!tourRun || !tourRun.el || !tourRun.step) return;
+  function tourReflowRead() {
+    if (!tourRun || !tourRun.el || !tourRun.step) return null;
     //: A resize can carry the window across the phone breakpoint, where a step
     //: with an `or` control moves between the two (the gear and More). Asked
     //: again here, so the card follows the control that is showing rather than
     //: dropping the step because the one it started on went away.
     const found = tourResolve(tourRun.step);
-    if (found.el !== tourRun.el && tourVisible(found.el)) {
-      tourRun.el = found.el;
-      tourRun.alt = found.alt;
+    const moved = found.el !== tourRun.el && tourVisible(found.el);
+    return { found, moved, shown: tourVisible(moved ? found.el : tourRun.el) && tourOnScreen(moved ? found.el : tourRun.el) };
+  }
+  function tourReflowWrite(seen) {
+    if (!seen || !tourRun || !tourRun.el || !tourRun.step) return;
+    if (seen.moved) {
+      tourRun.el = seen.found.el;
+      tourRun.alt = seen.found.alt;
       tourRender();
     }
-    if (!tourVisible(tourRun.el) || !tourOnScreen(tourRun.el)) {
+    if (!seen.shown) {
       // The control went away under the tour (a window narrowed past the width
       // that shows it, a panel scrolled it out of the window). The step goes
       // with it rather than the card hanging on beside a rectangle that is not
       // there any more.
-      tourStep();
-      return;
+      return tourStep();
     }
     tourPosition();
   }
-  window.addEventListener("resize", tourReflow);
+  const tourReflow = () => tourReflowWrite(tourReflowRead()); // the resize job (prefs.js) runs the two halves apart
+  onViewportResize({ read: tourReflowRead, write: tourReflowWrite });
   window.addEventListener("scroll", tourReflow, true);
 
   //: Settings, help and guide: one filled button for the whole tour, then one

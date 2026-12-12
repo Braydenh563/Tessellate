@@ -25,7 +25,7 @@ _SCRIPT = r"""
 const fs = require("fs");
 const vm = require("vm");
 const noop = () => {};
-const box = { document: { addEventListener: noop }, window: { addEventListener: noop }, navigator: {}, performance: { now: () => 0 }, console };
+const box = { document: { addEventListener: noop }, window: { addEventListener: noop }, onViewportResize: noop, navigator: {}, performance: { now: () => 0 }, console };
 vm.createContext(box);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8") + `
 this.out = { bgGrid, bgAlpha, BG_ALPHAS, BG_ALPHA_STEPS };

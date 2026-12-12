@@ -1469,10 +1469,11 @@ function wbMapBranchPicker(rows, { title, about, meta, node }) {
       ghost.classList.toggle("is-taken", on);
       ghost.setAttribute("aria-pressed", String(on));
     };
+    let stopResize = () => {};
     const finish = (chosen) => {
       window.removeEventListener("pointerdown", outside, true);
       window.removeEventListener("wheel", away, true);
-      window.removeEventListener("resize", away);
+      stopResize();
       layer.remove();
       wbInstances.container()?.focus?.();
       resolve(chosen);
@@ -1513,7 +1514,7 @@ function wbMapBranchPicker(rows, { title, about, meta, node }) {
     layer.style.top = `${Math.max(top, 8)}px`;
     window.addEventListener("pointerdown", outside, true);
     window.addEventListener("wheel", away, { capture: true, passive: true });
-    window.addEventListener("resize", away);
+    stopResize = onViewportResize({ write: away }); // the one resize phase (prefs.js)
     buttons[0]?.focus();
     wbAnnounce(`${rows.length} suggested branch${rows.length === 1 ? "" : "es"}. ${about} Tab takes one, Enter adds, Escape drops them.`);
   });

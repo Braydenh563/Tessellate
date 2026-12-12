@@ -25,7 +25,16 @@ const pngMeasure = async (page, source) => page.evaluate(async (src) => {
   const width = Number(process.argv[2] || 1440);
   const {browser, page, errors} = await openFresh({width});
   const sample = 'flowchart TD\n  A[Start] --> B{Ready?}\n  B -->|yes| C[Ship it]\n\n';
-  await page.evaluate((s) => wbInsertDiagram(s), sample);
+  // wbInsertDiagram is private to its module, so go in by the board's Insert sheet, as a person does: a diagram already made
+  // (a .mmd document holding the sample) is picked and Insert takes it onto the board, linked to that document.
+  await page.evaluate(async (s) => {
+    const row = await apiJson('/documents', {method: 'POST', body: JSON.stringify({title: 'Sweep diagram ' + Date.now(), content: s, file_type: 'mmd'})});
+    if (typeof docs !== 'undefined') docs = [row, ...(Array.isArray(docs) ? docs : [])];
+  }, sample);
+  await page.evaluate(() => wbRunCommand('insert-diagram'));
+  await page.waitForSelector('.dgm-choose-dialog', {timeout: 15000});
+  await page.click('.dgm-choose-dialog .doc-template-choice[aria-checked="false"]');
+  await page.click('.dgm-choose-dialog .space-dialog-actions button:text-is("Insert")');
   await page.waitForFunction(() => document.querySelector('.wb-object-diagram img')?.naturalWidth > 0, null, {timeout: 20000});
   const stored = () => page.evaluate(() => wbState.objects.find((o) => o.kind === 'diagram')?.data.mermaid);
   const first = await stored();
@@ -78,7 +87,8 @@ const pngMeasure = async (page, source) => page.evaluate(async (src) => {
   await page.waitForSelector('.dgm-dialog .dgm-block', {timeout: 15000, state: 'attached'});
   await page.waitForTimeout(1200);
   // L258: the picked connector's end handles, Reverse direction and the delete keys, with the real mouse and keys in the builder.
-  await page.click('.dgm-dialog button[aria-label^="Open the list"]');
+  // The list opens as the person left it: a folded one is opened by its rail, an open one needs nothing.
+  if (await page.locator('.dgm-dialog button[aria-label^="Open the list"]').isVisible()) await page.click('.dgm-dialog button[aria-label^="Open the list"]');
   await page.waitForTimeout(500);
   const edgesNow = () => page.evaluate(() => [...document.querySelectorAll('.dgm-dialog .dgm-join')].map((j) => /Connector from (.+) to (.+)\.$/.exec(j.getAttribute('aria-label'))?.slice(1, 3).join('>')).sort());
   const arrowPoint = async () => page.evaluate(() => {
@@ -87,11 +97,20 @@ const pngMeasure = async (page, source) => page.evaluate(async (src) => {
     const pt = p.getPointAtLength(p.getTotalLength() / 2).matrixTransform(p.getScreenCTM());
     return {x: pt.x, y: pt.y, ends: [...document.querySelectorAll('.dgm-dialog .dgm-end')].filter((e) => !e.classList.contains('hidden')).length};
   });
+  // Picks the first block's first connector. At phone width the list is a sheet behind the Blocks list button, so open it
+  // first and let it go again after, as a person does, so the picture is what the pointer then meets.
+  const pickFirstConnector = async () => {
+    const sheetBtn = page.locator('.dgm-dialog .dgm-listbtn');
+    const phoneList = await sheetBtn.isVisible();
+    if (phoneList) { await sheetBtn.click(); await page.waitForTimeout(500); }
+    await page.click('.dgm-block >> nth=0', {position: {x: 6, y: 6}});
+    await page.waitForTimeout(300);
+    await page.click('.dgm-join >> nth=0');
+    await page.waitForTimeout(500);
+    if (phoneList) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
+  };
   const base = await edgesNow();
-  await page.click('.dgm-dialog .dgm-block >> nth=0', {position: {x: 6, y: 6}});
-  await page.waitForTimeout(300);
-  await page.click('.dgm-dialog .dgm-join >> nth=0');
-  await page.waitForTimeout(500);
+  await pickFirstConnector();
   const spot = await arrowPoint();
   console.log('connector picked', JSON.stringify({spot, edges: base}));
   // let go, then pick it again with a click on the drawn line
@@ -117,10 +136,7 @@ const pngMeasure = async (page, source) => page.evaluate(async (src) => {
   await page.waitForTimeout(1500);
   const restored = await edgesNow();
   console.log('reverse undone', JSON.stringify({edges: restored, back: restored.join() === base.join()}));
-  await page.click('.dgm-dialog .dgm-block >> nth=0', {position: {x: 6, y: 6}});
-  await page.waitForTimeout(300);
-  await page.click('.dgm-dialog .dgm-join >> nth=0');
-  await page.waitForTimeout(500);
+  await pickFirstConnector();
   const spot2 = await arrowPoint();
   await page.mouse.click(spot2.x, spot2.y);
   await page.waitForTimeout(400);
@@ -133,10 +149,7 @@ const pngMeasure = async (page, source) => page.evaluate(async (src) => {
   const undone2 = await edgesNow();
   console.log('undo restores', JSON.stringify({after: undone2, back: undone2.join() === base.join()}));
   // the menu's Remove connector
-  await page.click('.dgm-dialog .dgm-block >> nth=0', {position: {x: 6, y: 6}});
-  await page.waitForTimeout(300);
-  await page.click('.dgm-dialog .dgm-join >> nth=0');
-  await page.waitForTimeout(500);
+  await pickFirstConnector();
   const spot3 = await arrowPoint();
   await page.mouse.click(spot3.x, spot3.y, {button: 'right'});
   await page.waitForTimeout(500);

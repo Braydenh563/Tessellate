@@ -811,3 +811,7 @@ function applyPalette(id, remember = true) {
   // (`artHolder` is null), so the call returns at once anyway.
   refreshArtForTheme();
 }
+
+//: Last in the file: onSurface runs its hook at once when the surface is built, and the hook reads this file's own
+//: consts (FEATURE_MODEL_SELECTS, LOOK_KEYS); above their declarations that threw before initialisation (phoneshare).
+onSurface("chat", () => { renderChatActiveModelBadge(); syncFeatureModelSelects(); wireFeatureModelSelects(); });

@@ -138,7 +138,8 @@ def test_the_canvas_box_is_measured_once_per_gesture() -> None:
     assert "if (wbCanvasRectCache) return wbCanvasRectCache;" in _body("wbCanvasOriginRect")
     for event in ("pointerdown", "pointerup", "pointercancel"):
         assert f'window.addEventListener("{event}", wbClearCanvasRectCache, true);' in WB
-    assert 'window.addEventListener("resize", wbClearCanvasRectCache);' in WB
+    #: L-ui-modernisation-401: the resize is a job in the one phase (prefs.js); same intent, the marker moved with it.
+    assert "onViewportResize({ write: wbClearCanvasRectCache });" in WB
     # And the gap the five leave: a keyboard shortcut can move the canvas with
     # no pointer event at all, so a hovering pointer re-measures, which is what
     # it did before the cache, while a gesture (buttons non-zero) keeps it.

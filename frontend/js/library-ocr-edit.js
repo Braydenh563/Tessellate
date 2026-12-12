@@ -310,9 +310,7 @@ onSurface("ocr", () => {
     ocrSyncZoomButtons();
     ocrFitLiveText();
   });
-  window.addEventListener("resize", () => {
-    if (!$("ocr-workspace")?.classList.contains("hidden")) ocrApplyZoom();
-  });
+  onViewportResize({ write: () => !$("ocr-workspace")?.classList.contains("hidden") && ocrApplyZoom() }); // the one resize phase (prefs.js)
   $("ocr-regions")?.addEventListener("click", (event) => {
     const button = event.currentTarget;
     if (button.getAttribute("aria-disabled") === "true") {

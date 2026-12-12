@@ -59,18 +59,31 @@
     wired.set(input, state);
 
     //: Geometry and look, re-read on every paint: the box grows as the draft does.
-    function place() {
+    function placeRead() {
       const style = getComputedStyle(input);
-      for (const name of COPIED) ms[name] = style[name];
-      ms.left = `${input.offsetLeft}px`;
-      ms.top = `${input.offsetTop}px`;
-      ms.width = `${input.offsetWidth}px`;
-      ms.height = `${input.offsetHeight}px`;
-      //: A one-line input centres its text; a mirror div would start at the top, so the line is as tall as the content box.
-      if (!area) ms.lineHeight = `${input.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)}px`;
-      mirror.scrollTop = input.scrollTop;
-      mirror.scrollLeft = input.scrollLeft;
+      return {
+        look: COPIED.map((name) => style[name]),
+        left: input.offsetLeft,
+        top: input.offsetTop,
+        width: input.offsetWidth,
+        height: input.offsetHeight,
+        //: A one-line input centres its text; a mirror div would start at the top, so the line is as tall as the content box.
+        line: input.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+        scrollTop: input.scrollTop,
+        scrollLeft: input.scrollLeft,
+      };
     }
+    function placeWrite(at) {
+      COPIED.forEach((name, i) => (ms[name] = at.look[i]));
+      ms.left = `${at.left}px`;
+      ms.top = `${at.top}px`;
+      ms.width = `${at.width}px`;
+      ms.height = `${at.height}px`;
+      if (!area) ms.lineHeight = `${at.line}px`;
+      mirror.scrollTop = at.scrollTop;
+      mirror.scrollLeft = at.scrollLeft;
+    }
+    const place = () => placeWrite(placeRead());
 
     function paint() {
       const live = state.findings.filter((finding) => input.value.slice(finding.start, finding.end) === finding.text);
@@ -144,7 +157,7 @@
       mirror.scrollLeft = input.scrollLeft;
     });
     //: The box grows on input (paint re-places it); a window resize is the only other change of width.
-    window.addEventListener("resize", () => state.findings.length && place());
+    onViewportResize({ read: () => state.findings.length && placeRead(), write: (at) => at && placeWrite(at) });
     input.addEventListener("click", (event) => {
       const caret = input.selectionStart;
       if (caret !== input.selectionEnd || !state.findings.length) return;

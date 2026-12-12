@@ -285,7 +285,7 @@ function afterFrames(fn, count = 2) {
 //: listeners and observers, each reading the layout another had just written (52 layouts and 96 style passes per
 //: eight resizes on Notes at 4x; the owner's log, `ResizeObserverCallback` 194ms). A job is `{ read, write }`:
 //: every due job's `read` runs, returning what its `write` needs, then every `write`. `onViewportResize(job)` runs
-//: in the frame after a window resize; `observeSize(el, job)` in one shared observer's report, where the layout is
+//: in the frame after a window resize (it returns the call that stops the job); `observeSize(el, job)` in one shared observer's report, where the layout is
 //: clean and the reads are free; `observeSize(el, job, true)` in the next frame, for a write that resizes what it
 //: watches (in the report it ended "loop completed with undelivered notifications"). Observing again reports again.
 //: One closure, so only the three calls are names in the shared scope (tests/test_global_scope_ratchet.py).
@@ -321,6 +321,7 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
   function onViewportResize(job) {
     if (!resizePhase.window.size) window.addEventListener("resize", () => resizePhase.window.forEach(resizeNextFrame), { passive: true });
     resizePhase.window.add(job);
+    return () => resizePhase.window.delete(job); // a popup's job ends with the popup
   }
   function observeSize(el, job, nextFrame = false) {
     if (!el || typeof ResizeObserver !== "function") return;

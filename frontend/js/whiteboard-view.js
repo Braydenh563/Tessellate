@@ -318,7 +318,8 @@ window.addEventListener("pointerup", wbClearCanvasRectCache, true);
 
 window.addEventListener("pointercancel", wbClearCanvasRectCache, true);
 
-window.addEventListener("resize", wbClearCanvasRectCache);
+//: The resize phase (prefs.js): the cache is dropped in the frame after a resize, before any layout read of the next.
+onViewportResize({ write: wbClearCanvasRectCache });
 
 window.addEventListener("scroll", wbClearCanvasRectCache, true);
 

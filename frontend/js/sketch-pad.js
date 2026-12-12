@@ -1823,9 +1823,11 @@
     S.rect = null;
     if (S.open && S.fitted) fit();
   }) : null;
-  window.addEventListener("resize", () => {
-    S.rect = null;
-    if (!viewportWatch && S.open && S.fitted) fit();
+  onViewportResize({ // the one resize phase (prefs.js)
+    write: () => {
+      S.rect = null;
+      if (!viewportWatch && S.open && S.fitted) fit();
+    },
   });
 
   window.SketchPad = {

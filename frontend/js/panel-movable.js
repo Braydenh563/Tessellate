@@ -1186,7 +1186,7 @@
     document.addEventListener("keydown", (e) => {
       if (e.target instanceof Element && e.target.closest(".panel-grip")) panelGripKey(e);
     }, true);
-    window.addEventListener("resize", panelWindowResized);
+    onViewportResize({ write: panelWindowResized }); // the one resize phase (prefs.js); it debounces its own work
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

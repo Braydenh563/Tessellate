@@ -273,12 +273,14 @@
   function timelineCalMoreHint(box) {
     const pane = box.closest(".timeline-scroll");
     if (!pane) return;
-    const set = () => pane.classList.toggle("is-more-below", pane.scrollHeight - pane.scrollTop - pane.clientHeight > 4);
+    const more = () => pane.scrollHeight - pane.scrollTop - pane.clientHeight > 4;
+    const mark = (on) => pane.classList.toggle("is-more-below", on);
+    const set = () => mark(more());
     set();
     if (pane.dataset.moreHint) return;
     pane.dataset.moreHint = "1";
     pane.addEventListener("scroll", set, { passive: true });
-    window.addEventListener("resize", set);
+    const stop = onViewportResize({ read: () => (pane.isConnected ? more() : stop()), write: (on) => on !== undefined && mark(on) }); // the one resize phase (prefs.js); ends with the pane
   }
 
   function timelineCalShowToday(box) {

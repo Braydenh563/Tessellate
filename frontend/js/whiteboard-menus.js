@@ -325,16 +325,20 @@
     //: phone's (under 600, whose toasts have their own place), which leaves
     //: the stylesheet's placement as it was.
     if (toolsPanel) {
-      const liftToasts = () => {
-        const toastBox = document.getElementById("toast-box");
-        if (!toastBox) return;
+      const liftRead = () => {
         const box = toolsPanel.getBoundingClientRect();
         const low = box.width > 0 && toolsPanel.dataset.dock !== "side" && window.innerWidth >= 600
           && box.top > window.innerHeight / 2;
-        toastBox.style.bottom = low ? `calc(${Math.round(window.innerHeight - box.top)}px + var(--space-2))` : "";
+        return low ? `calc(${Math.round(window.innerHeight - box.top)}px + var(--space-2))` : "";
       };
-      toolsPanel.addEventListener("wb-panel-resize", liftToasts);
-      window.addEventListener("resize", liftToasts);
+      const liftWrite = (bottom) => {
+        const toastBox = document.getElementById("toast-box");
+        if (toastBox) toastBox.style.bottom = bottom;
+      };
+      //: Both in the one resize phase (prefs.js): the dock's own size read with the panel metrics' reads,
+      //: before their writes (whiteboard-pan.js), and the window's.
+      observeSize(toolsPanel, { read: liftRead, write: liftWrite });
+      onViewportResize({ read: liftRead, write: liftWrite });
     }
 
     // **The ink swatch on the rail is the drawing colour** (WHITEBOARD_PLAN.md

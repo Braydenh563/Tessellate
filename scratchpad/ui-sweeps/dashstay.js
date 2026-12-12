@@ -4,10 +4,13 @@
 // Grows three cards and scrolls the page; no card may change column, and no two cards in a column may overlap.
 // Second phase (was dashhang.js, INBOX 513): the stats request is held open, so Stats and Streak end on
 // Retry, never "Loading…" for good, and Retry draws them.
-const { boot } = require('./lib.js');
+// Third phase (L-ui-modernisation-402): with the widget requests held, the grid's loading outline scrolls with
+// the page by the grid's own delta. Fourth (L-ui-modernisation-403): with widget data 2 s late, each card's
+// place is the same at first load, after Edit layout then Done, and after a reload.
+const { boot, fillLock } = require('./lib.js');
 (async () => {
-  const { browser, page } = await boot();
-  await page.setViewportSize({ width: 1600, height: 820 });
+  const { browser, ctx, page } = await boot();
+  await page.setViewportSize({ width: +process.env.W || 1600, height: +process.env.H || 820 });
   await page.evaluate(() => {
     window.__realFetch = window.fetch;
     window.fetch = (u, o) => String(u).includes('/insights/stats')
@@ -44,8 +47,50 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(1500);
   const drawn = await body('stats');
   const retried = stuck.every((t) => /retry/i.test(t)) && !/retry|loading/i.test(drawn);
-  const ok = before.length > 8 && moved.length === 0 && overlaps.length === 0 && retried;
-  console.log(JSON.stringify({ cards: before.length, moved, overlaps, stuck, drawn, ok }));
+  await page.evaluate(() => {
+    window.fetch = (u, o) => (/preferences/.test(String(u)) ? window.__realFetch(u, o) : new Promise(() => {}));
+    dashStatsInflight = null;
+    renderDashboard();
+  });
+  await page.waitForTimeout(250);
+  const tops = () => page.evaluate(() => ({
+    grid: Math.round($('dash-grid').getBoundingClientRect().top),
+    outline: Math.round(document.querySelector('.dash-grid-skeleton:not([style*="display: none"]) > .skeleton')?.getBoundingClientRect().top ?? NaN),
+  }));
+  const held = await tops();
+  await page.evaluate(() => { $('tab-dashboard').scrollTop += 300; });
+  await page.waitForTimeout(60);
+  const scrolled = await tops();
+  const follows = Number.isFinite(held.outline) && held.grid - scrolled.grid === 300 && held.outline - scrolled.outline === 300;
+  await page.evaluate(() => { window.fetch = window.__realFetch; $('tab-dashboard').scrollTop = 0; });
+  let slow = true;
+  await ctx.route((u) => slow && !/[.](js|css|svg|png|woff2?|json)$|auth|preferences|^[/]entries$|^[/]$/.test(u.pathname), async (r) => {
+    await new Promise((z) => setTimeout(z, 2000));
+    r.continue().catch(() => {});
+  });
+  const places = () => page.evaluate(() => [...document.querySelectorAll('#dash-grid > .dash-widget')].filter((c) => c.getClientRects().length).map((c) => {
+    const r = c.getBoundingClientRect();
+    return `${c.dataset.widget}@${Math.round(r.left)},${Math.round(r.top + $('tab-dashboard').scrollTop)}`;
+  }).join(' ') + ' | ' + [...$('tab-dashboard').children].filter((c) => c.getClientRects().length).map((c) => `${c.id || c.className.split(' ')[0]}:${Math.round(c.getBoundingClientRect().height)}`).join(' '));
+  const reload = async () => {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(800);
+    if (await page.isVisible('#lock-password')) await fillLock(page);
+    await page.waitForTimeout(9500);
+    return places();
+  };
+  const first = await reload();
+  slow = false;
+  await page.evaluate(() => $('dash-edit').click());
+  await page.waitForTimeout(3000);
+  await page.evaluate(() => $('dash-edit').click());
+  await page.waitForTimeout(4000);
+  const done = await places();
+  slow = true;
+  const reloaded = await reload();
+  const same = first === done && done === reloaded;
+  const ok = before.length > 8 && moved.length === 0 && overlaps.length === 0 && retried && follows && same;
+  console.log(JSON.stringify({ cards: before.length, moved, overlaps, stuck, drawn, held, scrolled, follows, first, done, reloaded, same, ok }));
   await browser.close();
   process.exit(ok ? 0 : 1);
 })();

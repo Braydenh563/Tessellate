@@ -1793,12 +1793,14 @@
   // still is an image of one size, so a resize rebuilds either, once the
   // resizing stops (a drag fires this every frame). A CSS style is laid out
   // in viewport units and needs nothing.
-  window.addEventListener("resize", () => {
-    clearTimeout(bgArtResizeTimer);
-    bgArtResizeTimer = setTimeout(() => {
-      const canvasStyle = bgArtInstance || (bgArtLayer && bgArtLayer.id === "bg-art-still");
-      if (canvasStyle && bgArtRestart) bgArtRestart();
-    }, 250);
+  onViewportResize({ // the one resize phase (prefs.js): the debounce is its own
+    write: () => {
+      clearTimeout(bgArtResizeTimer);
+      bgArtResizeTimer = setTimeout(() => {
+        const canvasStyle = bgArtInstance || (bgArtLayer && bgArtLayer.id === "bg-art-still");
+        if (canvasStyle && bgArtRestart) bgArtRestart();
+      }, 250);
+    },
   });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

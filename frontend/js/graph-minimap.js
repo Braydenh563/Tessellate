@@ -661,17 +661,20 @@ function initGraphToastClearance() {
   const box = document.getElementById("toast-box");
   if (!row || !box || row._liftWired) return;
   row._liftWired = true;
-  const write = () => {
+  const read = () => {
     const at = row.getBoundingClientRect();
-    const lift = at.height > 0 ? Math.max(0, Math.round(window.innerHeight - at.top)) : 0;
+    return at.height > 0 ? Math.max(0, Math.round(window.innerHeight - at.top)) : 0;
+  };
+  const apply = (lift) => {
     box.style.bottom = lift > 0 ? `${lift + 8}px` : "";
   };
+  const write = () => apply(read());
   //: `toastLift` clears the box's bottom on every toast; it runs this right after (L-graph-34).
   box._keepClear = write;
   //: The popups' observer (`watchGraphPopupSize`) calls `graphPlace` on any element it watches,
   //: so the legend row rides it rather than owning a second observer.
   watchGraphPopupSize(row, write);
-  window.addEventListener("resize", write);
+  onViewportResize({ read, write: apply }); // the one resize phase (prefs.js)
   write();
 }
 

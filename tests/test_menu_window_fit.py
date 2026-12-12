@@ -28,7 +28,7 @@ def test_the_dock_menu_uses_it_and_is_placed_again_on_resize_and_row_changes():
     assert "menuSidePlan(" in place
     assert "roomBelow < 240" not in place
     watch = NAV.split("function watchDockMenuPlacement(")[1].split("\n}\n")[0]
-    assert '"resize"' in watch
+    assert "onViewportResize(" in watch  # L-ui-modernisation-401: the resize is a job in the one phase (prefs.js)
     assert "MutationObserver" in watch
     assert "watchDockMenuPlacement(menu, list)" in NAV
 

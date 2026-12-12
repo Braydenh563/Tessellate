@@ -1188,7 +1188,7 @@
     document.removeEventListener("keydown", chip.onKey, true);
     document.removeEventListener("keyup", chip.onKeyUp, true);
     document.removeEventListener("mousedown", chip.onMouse, true);
-    window.removeEventListener("resize", chip.onResize);
+    chip.stopResize();
   }
 
   function wbPasteChipPlace(chip) {
@@ -1281,7 +1281,7 @@
     document.addEventListener("keydown", chip.onKey, true);
     document.addEventListener("keyup", chip.onKeyUp, true);
     document.addEventListener("mousedown", chip.onMouse, true);
-    window.addEventListener("resize", chip.onResize);
+    chip.stopResize = onViewportResize({ write: chip.onResize }); // the one resize phase (prefs.js)
     wbPasteChip = chip;
     wbPasteChipPlace(chip);
   }

@@ -24,11 +24,11 @@ function tagSuggestToken(input) {
 
 function closeTagSuggest() {
   if (!tagSuggest) return;
-  const { input, box, onInput, onKey, onBlur, onWindow } = tagSuggest;
+  const { input, box, onInput, onKey, onBlur, onWindow, stopResize } = tagSuggest;
   input.removeEventListener("input", onInput);
   input.removeEventListener("keydown", onKey, true);
   input.removeEventListener("blur", onBlur);
-  window.removeEventListener("resize", onWindow);
+  stopResize();
   window.removeEventListener("scroll", onWindow, true);
   input.setAttribute("aria-expanded", "false");
   input.removeAttribute("aria-activedescendant");
@@ -208,9 +208,9 @@ async function openTagSuggest(input) {
   input.addEventListener("input", onInput);
   input.addEventListener("keydown", onKey, true);
   input.addEventListener("blur", onBlur);
-  window.addEventListener("resize", onWindow);
+  const stopResize = onViewportResize({ write: onWindow }); // the one resize phase (prefs.js)
   window.addEventListener("scroll", onWindow, true);
-  tagSuggest = { input, box, list, counts, rows: [], active: -1, moved: false, onInput, onKey, onBlur, onWindow };
+  tagSuggest = { stopResize, input, box, list, counts, rows: [], active: -1, moved: false, onInput, onKey, onBlur, onWindow };
   fillTagSuggest();
 }
 

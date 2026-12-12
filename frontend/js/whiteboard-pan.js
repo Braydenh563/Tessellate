@@ -590,24 +590,28 @@
       for (const [panelId, name] of [["topbar", "topbar"], ["tools", "tools"], ["zoom", "zoom"]]) {
         const panel = document.querySelector(`[data-panel-id="${panelId}"]`);
         if (!panel) continue;
-        //: The observer's first callback runs right after layout, so the panel
-        //: is read there with no forced layout; a synchronous first `publish()`
+        //: The observer's first report runs right after layout, so the panel
+        //: is read there with no forced layout; a synchronous first measure
         //: forced the whole board's first layout inside `initWhiteboard`
-        //: (78ms at 4x throttle, INBOX 1426 L5). The listeners (the toasts
-        //: above the dock) are told BEFORE the property is written, so they
-        //: read a clean layout rather than flushing the style change.
-        const publish = (entries) => {
+        //: (78ms at 4x throttle, INBOX 1426 L5).
+        //: **A job in the one resize phase** (prefs.js, L-ui-modernisation-401):
+        //: as three observers of their own, each one's property on the board's
+        //: section was restyled (7,254 elements) by the next one's read of the
+        //: tools row, 520 of 574ms of observer time in eight resizes at 4x. Every
+        //: panel is read first (the toast lift too, whiteboard-menus.js), then written.
+        const panelRead = (entries) => {
           const size = entries && entries[0] && entries[0].borderBoxSize && entries[0].borderBoxSize[0];
           const box = size ? { width: size.inlineSize, height: size.blockSize } : panel.getBoundingClientRect();
           //: The tools row is a pill on one line and a card once wrapped: its
-          //: first and last shown sections' rows, read before anything below
-          //: writes a style (the listeners and the properties).
+          //: first and last shown sections' rows.
           let wrapped = false;
           if (name === "tools") {
             const shown = [...(panel.querySelector(".wb-tool-group")?.children || [])].filter((el) => el.offsetParent);
             wrapped = shown.length > 1 && shown[shown.length - 1].offsetTop > shown[0].offsetTop + 4;
           }
-          panel.dispatchEvent(new Event("wb-panel-resize"));
+          return { box, wrapped };
+        };
+        const panelWrite = ({ box, wrapped }) => {
           // A hidden panel measures 0, and a 0 here would collapse the offset
           // of whatever is clearing it right on top of the panel above. The
           // CSS fallbacks stay in charge until there is a real size to use.
@@ -618,7 +622,7 @@
           if (box.width > 0 && (name !== "tools" || panel.dataset.dock === "side")) wbPanelMetricsRoot.style.setProperty(`--wb-w-${name}`, `${Math.round(box.width)}px`);
           if (name === "tools") panel.classList.toggle("wb-rail-wrapped", wrapped && panel.dataset.dock !== "side");
         };
-        new ResizeObserver(publish).observe(panel);
+        observeSize(panel, { read: panelRead, write: panelWrite });
       }
     }
 

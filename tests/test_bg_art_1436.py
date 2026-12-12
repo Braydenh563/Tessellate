@@ -26,7 +26,7 @@ const luma = fs.readFileSync(process.argv[3], "utf8").match(/function bgLuma[\s\
 const src = luma + fs.readFileSync(process.argv[2], "utf8");
 const noop = () => {};
 const box = {
-  document: { addEventListener: noop }, window: { addEventListener: noop },
+  document: { addEventListener: noop }, window: { addEventListener: noop }, onViewportResize: noop,
   navigator: {}, performance: { now: () => 0 }, console,
 };
 vm.createContext(box);

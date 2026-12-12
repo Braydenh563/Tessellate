@@ -491,12 +491,13 @@
     pop.setAttribute("aria-label", "Edit equation");
     const rect = () => (host?.isConnected ? host.getBoundingClientRect() : view.coordsAtPos(from) || { left: 8, top: 8, width: 0 });
     let finished = false;
+    let stopResize = () => {};
     const finish = (write, back = true) => {
       if (finished) return;
       finished = true;
       const next = pane.tex();
       document.removeEventListener("pointerdown", outside, true);
-      window.removeEventListener("resize", place);
+      stopResize();
       window.removeEventListener("scroll", place, true);
       pop.remove();
       if (mathFieldState.open?.pop === pop) mathFieldState.open = null;
@@ -519,7 +520,7 @@
     document.body.appendChild(pop);
     place();
     document.addEventListener("pointerdown", outside, true);
-    window.addEventListener("resize", place);
+    stopResize = onViewportResize({ write: place }); // the one resize phase (prefs.js)
     window.addEventListener("scroll", place, true);
     pane.start();
     mathFieldState.open = { pop, close: (back = true) => finish(false, back) };
