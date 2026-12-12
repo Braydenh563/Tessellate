@@ -49,6 +49,12 @@
     return RUN_CORE.loads.get(key);
   }
 
+  //: What the person reads when a vendored runner script is missing (not a path).
+  function runVendorLoadLine(url) {
+    const what = /sucrase/.test(url) ? "The TypeScript reader" : /p5/.test(url) ? "The p5.js library" : "A runner library";
+    return `${what} did not load. Check the connection to the app and run again.`;
+  }
+
   //: A vendored script that runs in this page (the TypeScript pass), loaded
   //: once as a `<script>` from the app's own origin under the app's policy.
   function runVendorScript(url, global) {
@@ -59,10 +65,10 @@
         const script = document.createElement("script");
         script.src = url;
         script.async = true;
-        script.addEventListener("load", () => (window[global] ? resolve(window[global]) : reject(new Error(`${url} did not load`))));
+        script.addEventListener("load", () => (window[global] ? resolve(window[global]) : reject(new Error(runVendorLoadLine(url)))));
         script.addEventListener("error", () => {
           RUN_CORE.loads.delete(key);
-          reject(new Error(`${url} did not load`));
+          reject(new Error(runVendorLoadLine(url)));
         });
         document.head.appendChild(script);
       }));
@@ -131,9 +137,17 @@
     return /\.jsx$/i.test(String(request.path || "")) || RUN_JSX_MARKUP.test(String(request.source || ""));
   }
 
+  const RUN_JSX_NOTICE = "JSX runs as plain objects here: nothing is drawn, so log a value to see it.";
+
   async function runJsRequest(request) {
     const base = runBase(request, "js");
-    return runIsJsx(request) ? { ...base, source: await runStripTypes(base.source, { jsx: true, types: false }) } : base;
+    if (!runIsJsx(request)) return base;
+    const source = await runStripTypes(base.source, { jsx: true, types: false });
+    //: Nothing here defines React, and the run is a worker with no page to draw into, so markup is
+    //: lowered to plain objects (`{ type, props, children }`) you can log. One line, no newline, so
+    //: every error still names its own line.
+    const shim = /\bReact\b/.test(base.source) ? "" : `var React={createElement:function(t,p){return{type:t,props:p||{},children:[].slice.call(arguments,2)}},Fragment:"Fragment"};`;
+    return { ...base, source: shim + source, notice: RUN_JSX_NOTICE };
   }
 
   //: The languages. `page`: which sandbox page; `shows`: the run makes a page
@@ -234,7 +248,7 @@
     if (mode === "run" && lang.test && runLooksLikeTests(request.ext, String(request.source || ""))) mode = "test";
     const act = mode === "test" ? lang.test : mode === "debug" ? lang.debug : lang.run;
     if (typeof act !== "function") throw new Error(mode === "debug" ? `Debug steps JavaScript, TypeScript and Python; ${lang.label} runs with Run.` : `${lang.label} has no tests to run here.`);
-    const { page, shows, preview, ...message } = await act(request);
+    const { page, shows, preview, notice, ...message } = await act(request);
     return {
       page: page || lang.page,
       shows: Boolean(shows ?? lang.shows),
@@ -243,7 +257,7 @@
       //: Debug on a Python file of tests lists them too (row 563).
       tests: mode === "test" || Boolean(message.tests),
       debug: mode === "debug",
-      notice: lang.notice || "",
+      notice: notice || lang.notice || "",
       message,
     };
   }

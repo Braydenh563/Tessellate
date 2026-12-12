@@ -110,6 +110,28 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).
 - Settings, General, State or region: public holidays on the Timeline calendar and its agenda, and holiday words such as Labour Day in chat and search, use your state's days (Queensland's Labour Day is 3 May 2027); Most states, the default, keeps the day most states keep, and a state picked under another country reads as unset (L-timeline-20).
 - Fixed: the Library OCR region bar keeps "Read text" and "Describe" one size on one line (32px both at 1280, was 42.8 against 32): the bar takes its natural width, wraps its parts rather than a label, and the size label is written before the bar is measured (L-general-443).
+- Chat: a turn stopped before its first word is saved, so its question is still there after a reload, marked Stopped before an answer (L-chat-535).
+- Chat: the Why trail counts an answer's own numbered marks, so a model answer holding [1] no longer says it cited none (L-chat-538).
+- Ask on a fresh install says it answers from your notes alone instead of an Ollama error, and names a provider only once one is chosen (L-chat-537).
+- Chat with a model: the app's help goes into the prompt only for a how-to or a question about the app, never on one shared word ("what is the boiler code?" carried the Code documents topic) (L-chat-529).
+- Chat: a one-word question naming something the app does not know ("Zotero", "Tesco") is asked, not taken as a name for the assistant (L-chat-524).
+- The Guide's lint topic says what the code editor does not check yet: CSS, SQL and TypeScript types (L-documents-215, the guide part).
+- A code file's last run output comes back with its panel when you return to it, saying the run stopped when you left (L-documents-224).
+- Searching a language's name, such as python, finds that language's code files (L-documents-226).
+- The code editor's shortcut sheet lists the keys a code file really has (comment, move and copy line, delete line, next match, completions) and no prose commands; Debug and Tests are menu rows on every screen; Extract notes, Read aloud and the prose writing switches leave a code file's menu (L-documents-216, 222).
+- A disabled Run button in the code editor points a screen reader at the line that says why (L-documents-231).
+- The run panel is a named region, lint marks say Error on this line, picture-only gutters are hidden from screen readers, and a colour swatch has a 24 px target
+- A p5.js sketch no longer logs two permissions policy errors per run
+- console.log of an object that holds itself prints [Circular] instead of nesting to the depth limit
+- Saving a snippet under a name the language already has asks Replace it or Keep both
+- Rename (F2) skips members after a dot and refuses reserved words; a prompt can check its value in place, so the run time limit dialog stays open with the message on the field
+- The code assistant clips a file over 200,000 characters to whole lines and says it read only the first lines
+- Format on a Python file no longer says Already formatted: it says what the plain pass does
+- On a phone a code file's More menu gains Find, Go to line, Go to symbol, Debug and Tests, and no longer lists Edit as views it cannot take
+- A code file hides the Edit and Read buttons, so its name has room in the phone dock (10 px to 99 px at 390 wide)
+- A JSX file runs: markup becomes plain objects you can log, with a note that nothing is drawn; a missing runner library says so in words, not a path
+- A code file keeps its real name through import and export (a.tsx, s.sh), imports any text file as plain text, refuses binary bytes, and Ctrl+Shift+K in the editor only deletes the line
+- Importing a file longer than 400,000 characters now says only the first part was kept, in the Library, Chat and agent attach paths
 - Chat: the wait before an answer no longer grows with history; an earlier turn is read once per question and only its head (ten 19k-character turns took 2.8 s, now 0.05 s) (L-chat-514).
 - Composer answers: a citation mark never drops under the smallest text step (it was 8.59 px); its hit area and the reply-by chip's already reach the target floor through an overhang (L-chat-505).
 - Help answers use curly quotes and keep their commas (L-chat-504).

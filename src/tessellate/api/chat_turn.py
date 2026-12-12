@@ -754,7 +754,7 @@ def _why(req, prepared, grounding, composing, will_answer, tools_only, ollama_ru
     """B30's lines for this turn (`ai/why.py`). A note the answer links is a
     note it used, whether or not retrieval or a grounding row counted it
     (audit 1028 E72: a summary read its note and said "nothing matched")."""
-    linked = set(re.findall(r"\(#/notes/(\d+)\)", text or ""))
+    linked = set(re.findall(r"\(#/notes/(\d+)\)", text or "")) | why.numbered_cites(text, prepared.get("notes") or [])
     return why.lines(
         intent=prepared["intent"],
         mode=prepared.get("search_mode"),
