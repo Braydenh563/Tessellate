@@ -41,8 +41,12 @@ MAGIC = b"MMBK1\n"
 CHUNK_BYTES = 1024 * 1024
 _TAG_BYTES = 16
 _PREFIX_BYTES = 8
-#: The folders of the data directory a bundle carries besides the database.
-_FOLDERS = ("media", "uploads")
+#: The folders of the data directory a bundle carries besides the database:
+#: every folder of the person's own content. `recordings` (a meeting's audio,
+#: `core/recordings.py`) and `skills` (skill files, `ai/skill_folder.py`) were
+#: missing, so a restore onto a new machine lost both (L-general-447).
+#: `backups` stays out: a backup of the backups doubles every zip.
+_FOLDERS = ("media", "uploads", "recordings", "skills")
 #: A zip that claims more than this once unpacked is refused before anything
 #: is written (a zip bomb, or a notebook this app was never going to hold).
 MAX_UNPACKED_BYTES = 64 * 1024**3
@@ -163,7 +167,7 @@ def decrypt_file(source: Path, destination: Path, password: str) -> None:
 def build_zip(data_dir: Path, db_path: Path, destination: Path) -> None:
     """The portable zip: a cleaned snapshot of the database (never the live
     WAL-mode file, which misses what the log still holds, ARCH-18), every
-    file under `media/` and `uploads/`, and the settings file minus the keys
+    file under the `_FOLDERS`, and the settings file minus the keys
     in `_NOT_BACKED_UP`."""
     snapshot_fd, snapshot_name = tempfile.mkstemp(suffix=".db", prefix="tessellate_snapshot_")
     os.close(snapshot_fd)
@@ -207,7 +211,7 @@ def _readable_preferences(path: Path) -> dict:
 
 def _safe_target(data_dir: Path, member: str) -> Path | None:
     """Where a member lands, or None when it is not ours to write: not under
-    `media/` or `uploads/`, or a path that climbs out of them."""
+    one of the `_FOLDERS`, or a path that climbs out of it."""
     parts = Path(member.replace("\\", "/")).parts
     if len(parts) < 2 or parts[0] not in _FOLDERS:
         return None

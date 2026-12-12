@@ -304,6 +304,10 @@ class PreferencesBody(BaseModel):
     #: Settings to put back to "never set" (their default), which a value cannot
     #: say: Settings, Recent changes uses it to undo a first change (INBOX 898).
     unset: list[Annotated[str, Field(min_length=1, max_length=80)]] | None = Field(default=None, max_length=64)
+    #: The ask-once question this write answers (the notice's buttons, or its switch in
+    #: Settings). Only this sets `<question>_choice_made`: a switch arriving in a general
+    #: write (a settings file, a restore) is not an answer (L-world-class-943).
+    answered: Literal["update", "semantic"] | None = None
     recycle_bin_days: int | None = Field(default=None, ge=1, le=365)
     # 0 means "keep everything", which is the default, see
     # `autonomous.purge_old_conversations` for why this is opt-in rather than
@@ -1081,6 +1085,9 @@ def update_preferences(
 
             currency_rates.configure_rates(None)
         changed_keys.add(key)
+    answered = values.pop("answered", None)
+    if answered:
+        config.set_preference(f"{answered}_choice_made", True)
     for key, value in values.items():
         _apply_preference(config, session, key, value)
         changed_keys.add(key)
@@ -1290,6 +1297,7 @@ def _validated_skills(raw: list[dict]) -> list[dict]:
 
     known = set(tools.TOOLS)
     shipped = {skill["name"] for skill in skills.builtins()}
+    before = {s.get("name"): s for s in skills.stored(deps.get_config())}
     out = []
     for item in raw:
         try:
@@ -1306,6 +1314,8 @@ def _validated_skills(raw: list[dict]) -> list[dict]:
                 status_code=422,
                 detail=f"“{skill['name']}” is a built-in skill. Pick another name.",
             )
+        if origin := skills.saved_from(before.get(skill["name"]), skill):
+            skill["origin"] = origin
         out.append(skill)
     return out
 

@@ -694,10 +694,8 @@
   });
 
   (() => {
-    //: The reader's first answer loads its tables (measured: over 4 s cold,
-    //: and 305 ms for the first note after a reminder: the chat path's own
-    //: modules); both asked now, a few seconds after boot, so the first word
-    //: typed is not the one that waits.
+    //: The reader's first answer loads its tables (over 4 s cold); asked now, a few seconds after boot, so the
+    //: first word typed is not the one that waits.
     qaPrewarm();
     const palette = $("palette-input");
     if (palette) {
@@ -711,14 +709,11 @@
 
   // --- The note editor's offers (CHAT_PLAN section 2, the note editor row) ---
   //
-  // A day in the text is a reminder offer, a sum written with a wrong answer is
-  // caught, a name another note opens with is a `[[link]]` offer, and the
-  // filing suggestion says why. The offers are the server's (`POST
-  // /read/offers`, ai/offers.py, through the one recogniser), never on quoted
-  // words, drawn as this file's chip row under the box once typing pauses,
-  // inside the 300 ms the plan sets. The new note composer is attached when
-  // this bundle loads, an opened note's form when it opens
-  // (note-edit-panels.js, guarded).
+  // A day is a reminder offer, a wrong sum is caught, a name another note opens
+  // with is a `[[link]]` offer, and the filing suggestion says why: the server's
+  // (`POST /read/offers`, ai/offers.py), drawn as a chip row under the box once
+  // typing pauses. The composer is attached when this bundle loads, an opened
+  // note's form when it opens (note-edit-panels.js, guarded).
 
   const NOTE_OFFER_ICONS = {
     reminder: "ph:bell-simple",
@@ -726,9 +721,7 @@
     link: "ph:link-simple",
     filing: "ph:folder-simple",
   };
-  //: A pause, not a keystroke: short enough that the offers land inside the
-  //: 300 ms the plan sets after the last key, long enough that a word typed at
-  //: speed asks once.
+  //: A pause, not a keystroke: inside the plan's 300 ms, long enough that a word typed at speed asks once.
   const NOTE_OFFER_WAIT_MS = 150;
   const noteOfferFields = new WeakMap();
 
@@ -736,10 +729,8 @@
     return `${offer.kind}:${offer.said}:${offer.label}`;
   }
 
-  //: `opts.after`: the element the row goes after (the box, not the textarea,
-  //: which a live editor wraps); `opts.category`: the select a filing offer
-  //: sets; `opts.title`: Capture's title field, filed with the words as a save
-  //: files it (INBOX 1583); `opts.entryId`: the note being edited, never linked to itself.
+  //: `opts.after`: the element the row goes after (the box a live editor wraps); `opts.category`: the select a
+  //: filing offer sets; `opts.title`: Capture's title field (INBOX 1583); `opts.entryId`: the note being edited.
   function noteOffersAttach(field, opts = {}) {
     if (!field) return null;
     let state = noteOfferFields.get(field);
@@ -771,6 +762,14 @@
     state.timer = setTimeout(() => noteOffersFetch(state), NOTE_OFFER_WAIT_MS);
   }
 
+  //: Only the words around the caret go to the server past this many characters (L-general-466): the route
+  //: refuses a draft over 100,000, so a long note lost its offers.
+  const NOTE_OFFER_WINDOW = 20000;
+  function noteOfferWindow(field, text) {
+    const from = Math.max(0, Math.min((field.selectionStart ?? 0) - NOTE_OFFER_WINDOW / 2, text.length - NOTE_OFFER_WINDOW));
+    return text.length <= NOTE_OFFER_WINDOW ? text : text.slice(from, from + NOTE_OFFER_WINDOW);
+  }
+
   async function noteOffersFetch(state) {
     const text = state.field.value;
     if (text === state.text) return;
@@ -786,7 +785,7 @@
       const result = await apiJson("/read/offers", {
         method: "POST",
         body: JSON.stringify({
-          content: text,
+          content: noteOfferWindow(state.field, text),
           entry_id: state.opts.entryId || null,
           category: select && select.value && select.value !== "__new__" ? select.value : null,
           title: state.opts.title?.value || "",

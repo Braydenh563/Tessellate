@@ -305,10 +305,11 @@ def fts_group(term: str) -> str:
 
 
 def lean(text: str) -> str:
-    """pos, neg or neu: how clearly glad or upset `text` reads (`sentiment`, VADER).
+    """pos, neg or neu: how clearly glad or upset `text` reads (`sentiment`, VADER),
+    neu for anything not shaped like a remark (L-world-class-931).
 
     Here because the composer may not gain a new dependency (the boundary
     test, L-world-class-909) and this module is one it already reaches."""
     from tessellate.ai import sentiment
 
-    return sentiment.band(text)
+    return sentiment.remark_band(text, loose=True)

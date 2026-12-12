@@ -162,3 +162,13 @@ def test_the_route_carries_the_notices(client):
     plain = _search(client, "file")
     assert unknown["notices"][0].startswith("No filter called has:zzz")
     assert plain["notices"] == []
+
+
+@pytest.mark.parametrize("typed", ["tag:", "tag:#", "kind:", "TAG:"])
+def test_an_operator_with_no_value_yet_narrows_nothing(typed):
+    """L-ui-modernisation-433: a bare `tag:` was searched as the word "tag",
+    so the Semantic list showed the notes that say "tag" while it was typed."""
+    understood = query_understanding.understand(typed)
+    assert understood.subject == ""
+    assert not any(understood.filters.values())
+    assert query_understanding.understand(f"{typed} garden").subject == "garden"

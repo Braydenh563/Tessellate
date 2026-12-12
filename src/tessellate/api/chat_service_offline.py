@@ -151,7 +151,9 @@ def _app_said(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list
     if itself:
         return itself
     if _asks_capability(req, prepared):
-        return [{"type": "answer", "delta": _capability_answer(req, ollama_running, _composer_voice())}]
+        #: The question the rundown suggests is a chip beside its follow-ons, with or without a model (L-chat-468).
+        said = [{"type": "answer", "delta": _capability_answer(req, ollama_running, _composer_voice())}]
+        return composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history).apply(said)
     if req.address is not None and req.address.call:
         return _call_events(req)
     placed = find_it.answer(req.question or "") if not req.images_raw else None

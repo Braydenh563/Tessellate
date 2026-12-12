@@ -381,6 +381,19 @@ def repair(reading: Reading | None, *, error: str | None = None, composed: str |
 #: The reading without the reference step, for the turns a reference leans on.
 _read = read.__wrapped__
 
+#: How much of an earlier turn is read to lean on it: its subject and intent
+#: are in its head, and reading all of a 19k-character turn on every question
+#: made the wait grow with history (ten such turns, 5.1 s; deep audit 1212
+#: harness row 8).
+_TURN_SCAN = 600
+
+
+@functools.lru_cache(maxsize=64)
+def _turn_read(text: str, now: datetime) -> Reading:
+    """An earlier turn's reading, read once per question: `follow` and
+    `cited_follow` both lean on the same turns."""
+    return _read(text[:_TURN_SCAN], now=now)
+
 
 # --- spoken follow-ups over the last turns (decision 59, step 3; decision 58's context) ----
 
@@ -568,7 +581,7 @@ def cited_follow(text: str, turns: list[dict] | None, now: datetime) -> str | No
 def _turn_object(turn: dict, now: datetime) -> str | None:
     """What a turn was about: the object its words named (an act's note or a
     question's subject), else the first object its answer named."""
-    got = _read(str(turn.get("text") or ""), now=now)
+    got = _turn_read(str(turn.get("text") or ""), now)
     about = got.slots.get("about") or got.slots.get("subject")
     if about:
         return str(about)
@@ -629,7 +642,7 @@ def _leaned_on(turns: list[dict] | None, now: datetime) -> list[dict]:
     """The last turns with words, less small talk: "thanks" between is not a
     turn to lean on (INBOX 741's rule)."""
     turns = [t for t in (turns or []) if str(t.get("text") or "").strip()][-FOLLOW_TURNS:]
-    return [t for t in turns if _read(str(t["text"]), now=now).intent not in ("smalltalk", "unknown")]
+    return [t for t in turns if _turn_read(str(t["text"]), now).intent not in ("smalltalk", "unknown")]
 
 
 def _follow_slot(raw: str, turn: dict, now: datetime) -> str | None:

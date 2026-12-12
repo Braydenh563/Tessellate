@@ -35,7 +35,7 @@ import string
 from dataclasses import dataclass, field
 
 from tessellate.ai import composer_lines as lines
-from tessellate.ai import recognise, variants
+from tessellate.ai import realise, recognise, variants
 from tessellate.core.lazyre import lazy_compile
 
 #: Voice names the rest of the app uses (the `composer_voice` preference and
@@ -228,7 +228,8 @@ def frame(ability: str, mood: Mood, **facts: object) -> str:
     if not pool:
         raise KeyError(f"no frame of {ability!r} holds {sorted(have)}")
     chosen = pick(pool, f"frame:{ability}", mood, lambda t: _fill(t, facts))
-    return _fill((chosen or pool[0]).text, facts)
+    #: Where every frame's sentence is closed, so a clipped fact never ends "…”." (L-chat-469).
+    return realise.mend_stops(_fill((chosen or pool[0]).text, facts))
 
 
 def said_plain(ability: str, asked: str = "", voice: str | None = None, **facts: object) -> str:

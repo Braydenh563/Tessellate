@@ -427,7 +427,7 @@ function showNotesSection(name, { focus = false } = {}) {
     button.tabIndex = active ? 0 : -1;
     if (active && focus) focusing = button;
   }
-  //: Focus after the strip's writes: inside the loop it styled the strip once per button (L-general-440).
+  //: Focus after every write (L-general-440): inside the loop it styled the page once per button.
   focusing?.focus();
   // The picker lists documents that may have been created since this page
   // loaded: a stale list is how "add to document" ends up offering nothing.
@@ -480,7 +480,7 @@ function showNotesSection(name, { focus = false } = {}) {
   const arriving = $(wanted);
   const wasHidden = !!arriving && arriving.classList.contains("hidden");
   const pageShown = !$("tab-notes")?.classList.contains("hidden") && !$("tab-notes")?.classList.contains("tab-loading");
-  //: **The fade restarts without a read** (L-general-435 and 440, keydown on #notes-subtabs: the
+  //: **The fade restarts without a read** (L-general-440, keydown on #notes-subtabs: the
   //: restart by a width read forced the panel's style and layout, 39 + 20 ms at 4x, then styled
   //: it again for the class). A panel loses the class as it is hidden, and an animation starts
   //: when a `display: none` element is shown wearing it, so the class goes on with the write.
@@ -491,10 +491,14 @@ function showNotesSection(name, { focus = false } = {}) {
     if (id !== wanted) card.classList.remove("section-arriving");
   }
   toastLift();
-  const motion = !reducedMotionWanted() && document.documentElement.dataset.uiMotion !== "off";
-  if (wasHidden && pageShown && motion) {
+  if (wasHidden && pageShown) {
+    //: Hidden until now, so no fade of its runs: the class starts one with no layout read to restart it
+    //: (L-general-435: a width read and an animations query laid the list out twice, 57 to 106 ms forced per press).
+    const settle = () => arriving.classList.remove("section-arriving");
     arriving.classList.add("section-arriving");
-    arriving.addEventListener("animationend", () => arriving.classList.remove("section-arriving"), { once: true });
+    arriving.addEventListener("animationend", settle, { once: true });
+    //: Reduced motion runs no animation, so nothing may fire animationend; the timer settles it then.
+    setTimeout(settle, 400);
   }
   prefs.set(NOTES_SECTION_STORE, wanted);
   //: Ask's answer and the draft carry static assistant heads (INBOX 471).

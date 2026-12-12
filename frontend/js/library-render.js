@@ -212,7 +212,10 @@ function renderLibrary(options) {
   if (!fade.startViewTransition || typing || still || quiet) {
     updateDOM();
   } else {
-    fade.startViewTransition(() => updateDOM());
+    //: A newer render skips this one; its `ready` then rejects "Transition was skipped" with nobody listening
+    //: (an unhandled error on going to the bin; L-general-475). The redraw itself still ran.
+    const fading = fade.startViewTransition(() => updateDOM());
+    for (const done of [fading.ready, fading.finished, fading.updateCallbackDone]) done?.catch?.(() => {});
   }
 }
 

@@ -668,7 +668,8 @@ function initGraphToastClearance() {
   const apply = (lift) => {
     box.style.bottom = lift > 0 ? `${lift + 8}px` : "";
   };
-  const write = () => apply(read());
+  //: Off the graph tab nothing is read: the rect forced a layout on every tab switch once the graph had been seen (L-ui-modernisation-421).
+  const write = () => apply(row.closest(".tab-page.hidden") ? 0 : read());
   //: `toastLift` clears the box's bottom on every toast; it runs this right after (L-graph-34).
   box._keepClear = write;
   //: The popups' observer (`watchGraphPopupSize`) calls `graphPlace` on any element it watches,

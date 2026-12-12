@@ -918,13 +918,12 @@ function sizeDashWidgets() {
   cards.forEach((card, i) => {
     if (!heights[i]) return; // not drawn (0px): no place
     const span = spans[i];
-    const end = sizeDashWidgetSpan(heights[i], rowUnit, rowGap, cardGap);
-    const rows = Number(end.slice(5));
     const col = columnOf.get(card.dataset.widget);
     const top = Math.max(...tops.slice(col, col + span));
     card.style.gridColumn = `${col + 1} / span ${span}`;
     card.style.gridRowStart = String(top + 1);
-    card.style.gridRowEnd = end;
+    card.style.gridRowEnd = sizeDashWidgetSpan(heights[i], rowUnit, rowGap, cardGap);
+    const rows = Number(card.style.gridRowEnd.slice(5)); // the style we just wrote: no layout read
     tops.fill(top + rows, col, col + span);
   });
   grid.classList.add("spans-ready");

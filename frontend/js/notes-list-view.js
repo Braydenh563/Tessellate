@@ -95,6 +95,8 @@ function setNotesViewMode(mode) {
   notesViewMode = mode === "cards" ? "cards" : "rows";
   prefs.set("notesViewMode", notesViewMode);
   applyNotesViewMode();
+  //: Redrawn, not restyled: the gallery places every card, and a shell's height is the other view's.
+  renderEntries();
 }
 
 //: Which rows the reader has opened out. Asked for directly: "I think the
@@ -390,6 +392,9 @@ function renderEntries(appendOnly = false) {
   noMatch.classList.toggle("hidden", notebookEmpty || visible.length > 0);
   noMatchHint(noMatch);
 
+  //: Cards past one column is a gallery placed by script (notes-list-view-late.js, L-ui-modernisation-414), set
+  //: before the draw: the window measures its first rows at the width the view gives them.
+  noteWindow.masonry?.sync(list);
   renderWindowed(
     list,
     ordered,
@@ -406,6 +411,7 @@ function renderEntries(appendOnly = false) {
       grown,
       afterChunk: () => {
         applyEntryListTabOrder(list);
+        if (noteEngine.landOnFirst) noteEngine.landOnFirstNote(list);
         ensureCardCounts(list, _entriesLoadGeneration);
         // Expand-all reads the rendered rows, and `applyNotesViewMode` runs
         // at the *top* of this function, when the list is empty: refreshed
@@ -430,6 +436,17 @@ function renderEntries(appendOnly = false) {
 // the list would focus an invisible element and appear to do nothing.
 //: A run (L-world-class-873) stands in the walk for the rows it holds: `noteWindow.fill` opens it.
 const entryListItems = (list) => Array.from(list.querySelectorAll(":scope > li[data-id], :scope > li.row-run"));
+
+//: After a page turn: the heading is scrolled to the top of the view and the first row takes focus (L-general-472).
+noteEngine.landOnFirstNote = function (list) {
+  const run = entryListItems(list)[0];
+  if (!run) return;
+  noteEngine.landOnFirst = false;
+  const first = noteWindow.fill(run); // a page that arrives as a collapsed run is opened at its first row
+  list.closest(".tab-main")?.scrollTo({ top: 0, behavior: "auto" }); // the heading is sticky, so scrollIntoView did not move
+  if (!first.hasAttribute("tabindex")) first.tabIndex = -1;
+  first.focus({ preventScroll: true });
+};
 
 function applyEntryListTabOrder(list) {
   const items = entryListItems(list);
@@ -590,6 +607,10 @@ function wireSidebarRowKeys(li) {
 //: batch bar), or by dragging a note's category label onto a category in
 //: the sidebar.
 
+//: A gallery card's least width in rem (L-ui-modernisation-414): Notes' Cards (notes-list-view-late.js) and the
+//: Library (`libraryColumnCount`) each fit a column per card this wide, so the two galleries count alike.
+const CARD_MIN_REM = 17;
+
 // Loading skeletons (Wave I): shimmer placeholders instead of a blank
 // list on the very first load, so a slow disk never looks broken.
 function showEntrySkeletons() {
@@ -601,6 +622,7 @@ function showEntrySkeletons() {
     li.setAttribute("aria-hidden", "true");
     list.appendChild(li);
   }
+  noteWindow.masonry?.changed();
 }
 
 //: The same placeholders for any list that fetches before it can draw

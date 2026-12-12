@@ -80,7 +80,7 @@
     const form = new FormData();
     for (const file of files) form.append("files", file, file.name);
     try {
-      const body = await (await api.upload("/import/app?source=obsidian", form)).json();
+      const body = await (await api.upload("/import/app?source=obsidian&dropped=1", form)).json();
       if (body.ids?.length && (await ensureModule("settingsData"))) undoImport(body, null);
       else toast(body.found ? "Those notes were already here." : "No notes in what you dropped.");
       refreshEntries(body.ids || []).catch(() => {});

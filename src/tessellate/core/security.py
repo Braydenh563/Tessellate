@@ -26,6 +26,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
+from tessellate.core.json_body_routes import parses_json
 
 # Loopback spellings that all mean this machine. A person who typed
 # "localhost:8000" and a desktop shell that loaded "127.0.0.1:8000" are the
@@ -233,7 +234,7 @@ class BodyCapMiddleware:
             # need not pay for the session lookup below.
             await self.app(scope, receive, send)
             return
-        limit = _body_limit(scope.get("path") or "", headers)
+        limit = _body_limit(scope.get("path") or "", headers, scope.get("app"), scope.get("method", "POST"))
         if declared is not None:
             try:
                 too_big = int(declared) > limit
@@ -276,21 +277,21 @@ async def _too_large(scope, receive, send) -> None:  # noqa: ANN001  # ASGI
     await response(scope, receive, send)
 
 
-def _body_limit(path: str, headers: Headers) -> int:
+def _body_limit(path: str, headers: Headers, app=None, method: str = "POST") -> int:  # noqa: ANN001  # the ASGI app
     if path.startswith(_ALWAYS_SMALL):
         return SMALL_BODY_BYTES
     token = headers.get("x-auth-token")
     if token and _session_is_live(token):
-        return _signed_in_limit(path, headers)
+        return _signed_in_limit(path, headers, app, method)
     # No session shown. Before a password exists there is nothing to sign in
     # with and every route is open on this computer (`require_unlock`), so the
     # signed-in caps; after, the small one.
-    return SMALL_BODY_BYTES if _notebook_has_password() else _signed_in_limit(path, headers)
+    return SMALL_BODY_BYTES if _notebook_has_password() else _signed_in_limit(path, headers, app, method)
 
 
-def _signed_in_limit(path: str, headers: Headers) -> int:
+def _signed_in_limit(path: str, headers: Headers, app=None, method: str = "POST") -> int:  # noqa: ANN001
     kind = (headers.get("content-type") or "").lower()
-    if kind.startswith(_UPLOAD_TYPES) or path.startswith(_FILE_TEXT_PATHS):
+    if path.startswith(_FILE_TEXT_PATHS) or (kind.startswith(_UPLOAD_TYPES) and not parses_json(app, method, path)):
         return LARGE_BODY_BYTES
     return JSON_BODY_BYTES
 

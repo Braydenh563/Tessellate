@@ -237,10 +237,12 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: `notebook-locked` on the body while the lock screen (not the password prompt over
 //: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
 //: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
-lockSeen.quiet = () => (document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt"), paintTitle());
+lockSeen.quiet = () => document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
 lockSeen.quiet();
 new MutationObserver(() => {
   lockSeen.quiet();
+  // The window title is bare while that class is on, so it repaints with it.
+  paintTitle();
   if (lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
@@ -261,6 +263,7 @@ new MutationObserver(() => {
     $("lock-password").focus();
   }
 }).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class", "data-mode"] });
+paintTitle();
 
 // **Locking has to reach every open tab, not just the one you clicked in.**
 // Locking in tab A cleared tab A and dropped the shared token, so the API
@@ -1403,17 +1406,16 @@ onSurface("notes", () => {
   });
 });
 onSurface("notes", () => {
-  $("notes-page-prev").addEventListener("click", () => {
-    if (notesCurrentPage <= 1) return;
-    notesCurrentPage -= 1;
+  //: A page turn lands on the new page's first row (L-general-472): the list paints in chunks after this returns,
+  //: so the landing is done by the first chunk (`noteEngine.landOnFirstNote`, notes-list-view.js), not here.
+  const turnNotesPage = (step) => {
+    if (notesCurrentPage + step < 1) return;
+    notesCurrentPage += step; // clamped back down inside renderEntries if this overshoots
+    noteEngine.landOnFirst = true;
     renderEntries();
-    $("entries-heading").scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
-  });
-  $("notes-page-next").addEventListener("click", () => {
-    notesCurrentPage += 1; // clamped back down inside renderEntries if this overshoots
-    renderEntries();
-    $("entries-heading").scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
-  });
+  };
+  $("notes-page-prev").addEventListener("click", () => turnNotesPage(-1));
+  $("notes-page-next").addEventListener("click", () => turnNotesPage(1));
 });
 //: **The files a note's text points at, as attachment cards** (INBOX 440 (2)),
 //: in the Capture box and in a note's edit form alike. The text is where an

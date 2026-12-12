@@ -1,0 +1,112 @@
+"""The extras audit's browser findings (L-world-class-935 to 948), measured in the real app.
+
+One server per module; each test runs one scenario of `tests/_lane_c_live.js` and reads its JSON.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture(scope="module")
+def scenario(tmp_path_factory: pytest.TempPathFactory):
+    data = tmp_path_factory.mktemp("lane-c-data")
+    port = _free_port()
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_NO_AUTO_INSTALL": "1", "TESSELLATE_DATA_DIR": str(data)}
+    log = (data / "server.log").open("w")
+    server = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)],
+        env=env, stdout=log, stderr=log, cwd=ROOT,
+    )
+    try:
+        for _ in range(80):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=1)
+                break
+            except OSError:
+                time.sleep(0.5)
+        else:
+            pytest.skip("the server did not come up")
+        node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data)}
+        node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
+        node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
+
+        def run(name: str, **extra: str) -> dict:
+            got = subprocess.run(
+                ["node", str(ROOT / "tests" / "_lane_c_live.js")], capture_output=True, text=True,
+                env={**node_env, "SCENARIO": name, **extra}, timeout=240,
+            )
+            if "Executable doesn't exist" in got.stderr or "Cannot find module" in got.stderr:
+                pytest.skip("needs playwright and its browser")
+            assert got.returncode == 0, got.stderr[-2000:]
+            out = json.loads(got.stdout.strip().splitlines()[-1])
+            assert "error" not in out, out["error"]
+            return out
+
+        yield run
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
+
+
+def test_the_recovery_offer_holds_its_close_while_the_key_is_made(scenario) -> None:
+    """L-world-class-939: Escape, Skip and the X were taken mid-request; the key was stored unseen."""
+    got = scenario("recoveryHold", RECOVERY_ASK="1")
+    assert got["posted"] == 1, got
+    assert got["afterEscape"] and got["afterSkip"], f"the dialog closed while the key was being made: {got}"
+    assert got["shown"]["open"] and got["shown"]["key"] > 10, f"the key made was not shown: {got}"
+    assert not any("later in Settings" in t for t in got["shown"]["toasts"]), got
+    assert got["closedAfter"], "once settled, the dialog closes as before"
+
+
+def test_one_voice_take_is_one_recording(scenario) -> None:
+    """L-world-class-940: the enhanced copy and its original were both listed until a transcript was saved."""
+    got = scenario("oneTakeOneRow")
+    assert got["state"] == "saved", got
+    assert got["after"] - got["before"] == 1, f"one take left {got['after'] - got['before']} recordings: {got}"
+
+
+def test_first_run_answers_are_not_announced_as_settings(scenario) -> None:
+    """L-world-class-941: 'Update choice made: off to on | Undo' and the semantic one were toasts."""
+    got = scenario("flagsQuiet", UPDATE_ASK="1", SEMANTIC_ASK="1")
+    said = got["toasts"] + got["history"]
+    assert not any("choice made" in line.lower() for line in said), f"a first-run flag was announced: {got}"
+
+
+def test_tour_keys_read_no_geometry_in_the_handler(scenario) -> None:
+    """L-world-class-945: Next ran the whole step (navigation, measuring) inside keydown; the walk is a frame later."""
+    got = scenario("tourKeys")
+    assert "error" not in got, got
+    for press in got["presses"]:
+        assert press["reads"] == 0, f"geometry read inside the {press['key']} handler: {got}"
+    steps = [p["now"] - p["was"] for p in got["presses"]]
+    assert steps == [1, 1, -1, 1, 0], f"the keys did not move the tour a step each: {got}"
+    assert got["end"]["index"] == 2 and got["end"]["busy"] != "true", got
+
+
+def test_closing_the_tour_returns_to_where_it_started(scenario) -> None:
+    """L-world-class-944: a tour opened on Dashboard and left nine steps on stayed on Chat."""
+    got = scenario("tourReturns")
+    assert "error" not in got, got
+    for run in (got["basics"], got["notes"]):
+        assert run["during"] != run["before"], f"the walk never moved, so it proves nothing: {got}"
+        assert run["after"] == run["before"], f"the tour did not hand the page back: {got}"

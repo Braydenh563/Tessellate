@@ -654,7 +654,37 @@ def normalise(raw: dict, known_tools: set[str] | None = None) -> dict:
     # skills saved before this rebuild keep the flag the UI already reads.
     if raw.get("useTools") or steps or tools:
         skill["useTools"] = True
+    #: Who outside the app saved it (L-chat-510), kept through every re-read:
+    #: its run asks before each write and the Skills pane says where it came from.
+    if origin := mark_origin(raw.get("origin")):
+        skill["origin"] = origin
     return skill
+
+
+def mark_origin(raw) -> str:  # noqa: ANN001
+    """An outside program's name as a skill's origin, cut to what a label holds."""
+    from tessellate.core import events
+
+    return events.agent_name(raw) if raw else ""
+
+
+def saved_from(prev: dict | None, skill: dict) -> str:
+    """The origin a re-saved skill keeps (L-chat-510): an outside caller's name
+    when one is saving it, else its old mark while its words are unchanged. A
+    person who edits a planted skill has made it theirs."""
+    from tessellate.core import events
+
+    if who := events.current_agent() or _actor_agent(events.current_actor()):
+        return mark_origin(who)
+    same = prev is not None and all(prev.get(k) == skill.get(k) for k in ("prompt", "steps", "tools"))
+    return mark_origin(prev.get("origin")) if same and prev else ""
+
+
+def _actor_agent(actor: str) -> str:
+    """`agent:<tool>@<who>` -> who; '' for the person or the app's own model."""
+    from tessellate.core import events
+
+    return actor.split("@", 1)[1] if actor.startswith(events.ACTOR_AGENT_PREFIX) and "@" in actor else ""
 
 
 def _declared_blocks(raw: dict, known_tools: set[str] | None, tools: list[str]) -> dict:
@@ -1109,7 +1139,7 @@ BUILTIN_SKILLS: list[dict] = [
     },
     {
         "name": "Auto-tag my notes",
-        "description": "Adds 2–3 tags to notes that have none.",
+        "description": "Adds 2 or 3 tags to notes that have none.",
         "prompt": "Tag the notes in my notebook that have no tags yet.",
         "steps": [
             _step(
@@ -1130,7 +1160,7 @@ BUILTIN_SKILLS: list[dict] = [
             # untagged ones, so a step that ends with nothing tagged did not
             # happen: whatever the model wrote about it.
             _step(
-                "Call tag_note on each of those notes with 2–3 short, reusable "
+                "Call tag_note on each of those notes with 2-3 short, reusable "
                 "tags.",
                 "notes_changed",
                 "tag_note",

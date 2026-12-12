@@ -67,7 +67,12 @@ def test_no_turns_both_off_and_remembers(client, app_state):
 
 
 def test_turning_a_switch_in_settings_is_an_answer(client, app_state):
+    """The switch's handler says the answer (intent moved by
+    L-world-class-943: the general write alone no longer settles it)."""
     assert client.put("/preferences", json={"update_check_enabled": False}).status_code == 200
+    assert app_state.get_preference("update_choice_made") is False
+    answered = client.put("/preferences", json={"answered": "update"})
+    assert answered.status_code == 200
     assert app_state.get_preference("update_choice_made") is True
 
 

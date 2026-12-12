@@ -47,7 +47,8 @@ _FIND = re.compile(
     re.I,
 )
 #: "the board with the arrows for the launch": a kind named and what it holds, with no verb, is a find (L-chat-464).
-_BARE = re.compile(r"^(?:the|my) (?P<rest>(?P<noun>[\w ]{2,24}?) (?:about|with|of|for|on|from|showing) .+)$", re.I)
+#: Only "the" names one thing: "my documents about the harbor" asks for the list (L-chat-223).
+_BARE = re.compile(r"^the (?P<rest>(?P<noun>[\w ]{2,24}?) (?:about|with|of|for|on|from|showing) .+)$", re.I)
 #: "search my boards for roadmap card": the kind first, then the words.
 _SEARCH_IN = re.compile(r"^(?:search|look through|look in|check) (?:my |the |all my |all the )?(?P<kind>[\w ]+?) (?:for|about) (?P<rest>.+)$", re.I)
 #: The frame's own words, never searched for.
