@@ -74,6 +74,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Models: model names are capped at 200 characters (a 300k name was echoed whole in the error), /models/warm-filing says whether a warm-up was queued, and tool labels reach the model without their icon prefix (L-chat-519, 520, 521).
+- Chat: a model silent for over 5 seconds no longer ends the turn with "viewing is not defined" and an empty saved answer; the waiting heartbeat reads the turn's own `viewing` (L-chat-507).
 - Chat: "which notes are linked" counts links stored in the links table, not only those written in the text (it said none with six), and a summary of a checklist-only note names its items ("Five items, three still open: Passport, ...") instead of "Only a title" (L-chat-475, L-chat-476).
 - Fixed: a short message with a request word anywhere, or one pointing at a subject ("Lisbon or Atlas, which is better", "that thing about sleeping better"), is searched again rather than read as a mood and answered with small talk; search reads the extra kinds and every space's name in one statement, back inside the 2,000-note budget.
 - Holiday words: Labour Day and King's Birthday under an Australian locale read the day most states keep, since the nation keeps neither (L-timeline-19).

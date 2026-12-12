@@ -39,8 +39,13 @@ from tessellate.api.this_computer import this_computer_only
 router = APIRouter(prefix="/models", tags=["models"])
 
 
+#: A model name is a short tag ("qwen2.5:1.5b-instruct-q4_K_M"); unbounded, a
+#: 300k-character name was echoed whole in the 400 (deep audit 1212 harness row 15).
+MODEL_NAME_MAX = 200
+
+
 class ChatModelBody(BaseModel):
-    name: str
+    name: str = Field(max_length=MODEL_NAME_MAX)
 
 
 class EmbeddingBackendBody(BaseModel):
@@ -51,12 +56,12 @@ class EmbeddingBackendBody(BaseModel):
 
 
 class PullBody(BaseModel):
-    name: str
+    name: str = Field(max_length=MODEL_NAME_MAX)
 
 
 class UtilityModelBody(BaseModel):
     # "" means "use the chat model".
-    name: str = ""
+    name: str = Field(default="", max_length=MODEL_NAME_MAX)
 
 
 class FeatureModelBody(BaseModel):
@@ -68,13 +73,13 @@ class FeatureModelBody(BaseModel):
     """
 
     feature: str = Field(min_length=1, max_length=40)
-    name: str = ""
+    name: str = Field(default="", max_length=MODEL_NAME_MAX)
 
 
 class VisionModelBody(BaseModel):
     # "" means "auto-detect", the first installed model that declares the
     # "vision" capability. See ModelManager.resolve_vision_model.
-    name: str = ""
+    name: str = Field(default="", max_length=MODEL_NAME_MAX)
 
 
 class ProviderBody(BaseModel):
@@ -465,7 +470,9 @@ def warm_filing() -> dict:
     #: 2026-10-11, one more row per page load).
     if filing_background.stand_ins_waiting():
         jobs.enqueue("file-entry", filing_background.retry_stand_ins, dedupe_key="retry-stand-ins")
-    return {"status": "ok"}
+    #: Says what it did: `{"status": "ok"}` alone read as a warm model with
+    #: none reachable (deep audit 1212 harness row 14).
+    return {"status": "ok", "warming": reachable}
 
 def _embedding_coverage(session: Session) -> dict:
     """How many live notes search by meaning can find, out of how many there

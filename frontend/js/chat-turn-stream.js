@@ -228,7 +228,7 @@
     },
     // Handlers for web sources, charts, panels, the questions the AI asks, offers, tips and stats.
     onStreamExtras(t) {
-      const { status, bubble, recordsHolder, timeline, toolEvents, clearPending } = t;
+      const { status, bubble, recordsHolder, timeline, toolEvents, clearPending, viewing } = t;
       return {
         //: The composer's answer, drawn as a muted draft while the model starts (L-chat-59, CHAT_PLAN handoff);
         //: `onAnswer` removes it at the first token, so a slow model shows something quoted at once.

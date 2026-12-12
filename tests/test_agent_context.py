@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 
 from tessellate.ai import agent
+import tessellate.ai.plan_writes  # noqa: F401 - registers the plan reader agent.py asks for; run alone, this file failed without it
 
 
 class _Session:
@@ -190,3 +191,15 @@ def test_a_round_with_no_thinking_is_replayed_unchanged(monkeypatch, app_state):
     )
     assistant = [m for m in sent if m.get("role") == "assistant"][-1]
     assert "my reasoning so far" not in assistant["content"]
+
+
+def test_a_labels_icon_is_not_sent_to_the_model(monkeypatch, app_state):
+    """Deep audit 1212 harness row 13: "ph:tag Listed your tags" reached the
+    model, which spent budget on it and repeated it."""
+    sent, _executed, _events = _drive(
+        monkeypatch,
+        [[{"name": "list_tags", "arguments": {}}], []],
+        [{"tags": [], "label": "ph:tag Listed your tags"}],
+    )
+    payloads = [json.loads(m["content"]) for m in sent if m.get("role") == "tool"]
+    assert payloads and payloads[0]["label"] == "Listed your tags", payloads

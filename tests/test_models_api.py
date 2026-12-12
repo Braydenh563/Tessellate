@@ -464,7 +464,25 @@ def test_warm_filing_is_served_where_the_page_asks_for_it(client):
     # router already carries the /models prefix; a path repeating it served
     # the route at /models/models/warm-filing, and every tab's load logged a
     # 405 that failed the E2E smoke suite.
-    assert client.post("/models/warm-filing").json() == {"status": "ok"}
+    #: The answer now also says whether a warm-up was queued (deep audit 1212 harness row 14).
+    answer = client.post("/models/warm-filing").json()
+    assert answer["status"] == "ok"
+
+
+def test_warm_filing_says_no_warm_up_with_no_model(client, monkeypatch):
+    from tessellate.core import deps
+
+    monkeypatch.setattr(deps.get_ollama(), "is_running", lambda: False)
+    answer = client.post("/models/warm-filing").json()
+    assert answer == {"status": "ok", "warming": False}
+
+
+@pytest.mark.parametrize("path", ["/models/chat-model", "/models/utility-model", "/models/vision-model", "/models/ocr-model", "/models/pull"])
+def test_a_huge_model_name_is_refused_and_never_echoed(client, path):
+    """Deep audit 1212 harness row 15: a 300k-character name came back whole in the 400."""
+    name = "x" * 300_000
+    r = client.post(path, json={"name": name})
+    assert r.status_code == 422 and name[:1000] not in r.text, (r.status_code, len(r.text))
 
 
 def test_a_launch_with_no_waiting_notes_queues_no_filing_row(client, monkeypatch):
