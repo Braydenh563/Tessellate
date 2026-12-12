@@ -401,7 +401,11 @@
   const newKey = () => `wb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   const plural = (n, one) => `${n} ${one}${n === 1 ? "" : /[sx]$/.test(one) ? "es" : "s"}`;
   const OBJECT_NOUNS = { text: "text box", image: "picture", frame: "frame", table: "table", diagram: "diagram" };
-  const noun = (job) => (!job.create ? "move" : job.kind === "sketch" ? "drawing" : job.kind === "node" ? "card" : OBJECT_NOUNS[job.item.kind] || "board item");
+  //: A held change that names a picture still on this tab is a "picture change"; a card made with its note a "new note card".
+  const noun = ({ create, kind, item }) => (!create ? (holds(item) ? "picture change" : "move") : kind === "sketch" ? (/"type":"link-/.test(item.data) ? "link" : "drawing")
+    : kind === "node" ? (item.note ? "new note card" : "card") : OBJECT_NOUNS[item.kind] || "board item");
+  //: True when what is about to be sent names a picture whose bytes are still only on this tab.
+  const holds = (body) => files.size > 0 && [...files.keys()].some((url) => JSON.stringify(body ?? null).includes(url));
   const live = () => jobs.filter((j) => !j.dropped);
   //: "2 drawings, 1 card and 1 move": each noun once, in the order first kept, moves last.
   function say() {
@@ -417,26 +421,65 @@
   }
   //: A create of `kind` (sketch, node, object), with its one Undo step: offline, drawn now under a pending id and
   //: sent with its key (the Undo comes when it lands, `sendOne`). Answers the row for the caller to put on the board.
-  async function create(kind, body) {
+  //: `note`, for a card that makes its note first (a note card's clone, a branch; L-whiteboard-118), is that note's
+  //: body: made first under its own key; offline the two wait as one job, the card reading the note's words.
+  async function create(kind, body, note = null) {
     const key = newKey();
     try {
-      if (files.has(body.data?.url)) throw new TypeError("its picture is still on this tab");
+      check(body);
+      if (note) body = { ...body, entry_id: (await makeNote(note, key)).id };
       const res = await apiJson(WB_KIND_INFO[kind].base, { method: "POST", body: JSON.stringify({ ...body, client_key: key }) });
       wbPushUndo({ action: "create", kind, id: res.id });
       return res;
     } catch (err) {
       if (!(err instanceof TypeError)) throw err;
-      const item = { ...body, id: `pending-${key}`, created_at: new Date().toISOString() };
+      const item = { ...body, id: `pending-${key}`, created_at: new Date().toISOString(), ...(note && body.entry_id == null ? { note } : {}) };
       jobs.push({ create: true, kind, key, item, boardId: body.board_id ?? null });
       say();
       return item;
     }
+  }
+  //: A note a card is made for, under its card's key plus `-note`: a resend is the note the first one made.
+  async function makeNote(note, key) {
+    const entry = await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...note, client_key: `${key}-note` }) });
+    wbPushUndo({ action: "noteMade", entryId: entry.id });
+    return entry;
   }
   //: A picture whose upload found no server: its bytes kept for this tab, named by an object URL the board can draw.
   function keepFile(file) {
     const url = URL.createObjectURL(file);
     files.set(url, file);
     return url;
+  }
+  //: A picture for a board item's address (a replaced picture, a fill, a topic's picture): its stored address, or
+  //: with no server its bytes kept here (`keepFile`) and uploaded when the item's save is sent (L-whiteboard-118).
+  async function upload(file) {
+    try {
+      return await store(file);
+    } catch (err) {
+      if (!(err instanceof TypeError)) throw err;
+      return keepFile(file);
+    }
+  }
+  //: A save that names a picture still on this tab waits for it: thrown as a lost server is, so `hold` keeps it.
+  function check(body) {
+    if (holds(body)) throw new TypeError("its picture is still on this tab");
+  }
+  async function store(file) {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("board", "true"); // board-only until Save to Library, as a picture placed online (K18)
+    return (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form })).url;
+  }
+  //: The pictures an item names that are still on this tab go up first; the item then names the stored copies.
+  async function sendFiles(item) {
+    for (const [url, file] of files) {
+      if (!JSON.stringify(item.data ?? null).includes(url)) continue;
+      const stored = await store(file);
+      URL.revokeObjectURL(url);
+      files.delete(url);
+      item.data = typeof item.data === "string" ? item.data.split(url).join(stored) : JSON.parse(JSON.stringify(item.data).split(url).join(stored));
+    }
   }
   //: A save that failed for want of the server: kept (one per item, the latest state wins). True when held.
   function hold(err, kind, item) {
@@ -503,25 +546,19 @@
   }
   async function sendOne(job) {
     if (job.dropped) return;
+    await sendFiles(job.item);
     if (job.create) {
       const { kind, item } = job;
-      //: A picture kept on this tab goes up first; its create then names the stored copy.
-      const file = files.get(item.data?.url);
-      if (file) {
-        const form = new FormData();
-        form.append("file", file);
-        form.append("board", "true"); // board-only until Save to Library, as a picture placed online (K18)
-        const stored = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
-        URL.revokeObjectURL(item.data.url);
-        files.delete(item.data.url);
-        item.data = { ...item.data, url: stored.url };
-      }
+      //: A card made with its note: the note first, under its own key, and the card then names it.
+      if (item.note && item.entry_id == null) item.entry_id = job.noteId = (await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...item.note, client_key: `${job.key}-note` }) })).id;
       const body = { ...WB_KIND_INFO[kind].payload(item), board_id: job.boardId, client_key: job.key };
       job.sent = JSON.stringify(WB_KIND_INFO[kind].payload(item));
       const res = await apiJson(WB_KIND_INFO[kind].base, { method: "POST", body: JSON.stringify(body) });
       //: Deleted while its create was out: it is taken back off the server too.
       if (job.dropped) return void (await apiJson(`${WB_KIND_INFO[kind].base}/${res.id}`, { method: "DELETE" }));
-      if (landed(job, res)) wbPushUndo({ action: "create", kind, id: res.id });
+      if (job.noteId) await refreshEntries([job.noteId]).catch(() => {}); // the card reads its words from the note list
+      const step = { action: "create", kind, id: res.id };
+      if (landed(job, res)) wbPushUndo(job.noteId ? { action: "batch", entries: [step, { action: "noteMade", entryId: job.noteId }] } : step);
       return;
     }
     const saved = await apiJson(`${WB_KIND_INFO[job.kind].base}/${job.item.id}`, { method: "PUT", body: JSON.stringify(WB_KIND_INFO[job.kind].payload(job.item)) });
@@ -554,7 +591,7 @@
   }
   window.addEventListener("online", flush);
   const createSketch = (body) => create("sketch", body);
-  const outbox = { create, createSketch, keepFile, hold, pending, drop, keep, flush, get size() { return live().length; } };
+  const outbox = { create, createSketch, keepFile, upload, check, hold, pending, drop, keep, flush, get size() { return live().length; } };
 
   const wbInstances = {
     outbox, page, list, mount: mountInstance, unmount: unmountInstance, activate: activateInstance, container: activeContainer, layer: activeLayer, query: queryOne, queryAll: queryEvery, changed: notifyChanged, on: bindBoard, embedFor,

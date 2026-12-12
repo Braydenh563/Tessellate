@@ -831,18 +831,8 @@
       return;
     }
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("board", "true");
-      // The same request `wbPlaceUploadedImage` makes, header and all: the
-      // token goes in `X-Auth-Token` because the body is a FormData and
-      // `apiJson` leaves the content type to the browser for one.
-      const uploaded = await apiJson("/media/upload", {
-        method: "POST",
-        headers: authHeaders(),
-        body: formData,
-      });
-      await wbMapSetNodeStyle(node, { image: uploaded.url });
+      //: Board-only, as a pasted picture; offline its bytes stay on this tab and go up with the topic's save (L-whiteboard-118).
+      await wbMapSetNodeStyle(node, { image: await wbInstances.outbox.upload(file) });
       renderWhiteboardNow();
     } catch (err) {
       toast(err.message || voiceLine("failed", "add that picture"), true);
