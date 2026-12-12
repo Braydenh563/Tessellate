@@ -110,3 +110,56 @@ def test_closing_the_tour_returns_to_where_it_started(scenario) -> None:
     for run in (got["basics"], got["notes"]):
         assert run["during"] != run["before"], f"the walk never moved, so it proves nothing: {got}"
         assert run["after"] == run["before"], f"the tour did not hand the page back: {got}"
+
+
+def test_focus_has_somewhere_to_go_after_stop_delete_and_undo(scenario) -> None:
+    """L-world-class-935: after Stop, Delete and its Undo document.activeElement was BODY (WCAG 2.4.3)."""
+    got = scenario("focusAfterActs")
+    assert "error" not in got, got
+    for act in ("whileSaving", "afterStop", "afterDelete", "afterUndo"):
+        assert got[act] != "BODY", f"focus fell to the page after {act}: {got}"
+    assert got["afterStop"].startswith("BUTTON#meeting-"), got
+    assert "|" in got["afterDelete"] and not got["afterDelete"].endswith("|"), f"Delete should hand focus to a row: {got}"
+    assert "|" in got["afterUndo"] and not got["afterUndo"].endswith("|"), f"Undo from the toast should hand focus to a row: {got}"
+
+
+def test_trim_keeps_the_true_end_and_offers_no_empty_trim(scenario) -> None:
+    """L-world-class-947: End stopped up to 99 ms short, Save was offered unchanged, and the error style stuck."""
+    got = scenario("trimSheet")
+    assert "error" not in got or isinstance(got.get("error"), bool), got
+    assert got["duration"] == 4950, got
+    assert got["opened"]["save"] is True, f"nothing trimmed yet, Save should wait: {got}"
+    assert got["opened"]["endShown"][1] == got["endAtEnd"]["endShown"][1], f"End should show the true end: {got}"
+    assert got["startMoved"]["save"] is False, f"one whole step in from the start is a trim: {got}"
+    assert got["bad"]["error"] is True, f"an end before the start is an error: {got}"
+    assert got["good"]["error"] is False and got["good"]["save"] is False, f"a valid choice clears the error: {got}"
+    assert got["posted"] and got["posted"][0]["end_ms"] == 4950, f"the far right keeps the true end: {got}"
+    assert got["failed"]["error"] is True, got
+    assert got["after"]["error"] is False, f"rewriting the status clears its error style: {got}"
+
+
+def test_a_blank_required_name_says_why_on_the_page(scenario) -> None:
+    """L-world-class-948: Rename with the name cleared kept the dialog open and said nothing visible."""
+    got = scenario("promptBlank")
+    assert "error" not in got, got
+    assert got["blank"]["open"] and got["blank"]["lines"], f"a refused blank name must say why on the page: {got}"
+    assert got["blank"]["described"], f"the line is the field's description, so a screen reader hears it: {got}"
+    assert not got["typing"]["lines"], f"the line goes once a name is typed: {got}"
+    assert got["answered"] == "Interview", got
+
+
+def test_targets_are_announced_and_big_enough_on_a_phone(scenario) -> None:
+    """L-world-class-936: the tour's title and text are read out as it moves on; on a phone the chips
+    under a Statistics chart take the press (audit 1031 Z5) at 44 px; a .linklike is 24 px high."""
+    got = scenario("targets", VIEW="phone")
+    assert got["live"] == [True, True], got
+    assert got["chips"] and min(got["chips"]) >= 44 and got["marks"] == ["none"], got
+    assert got["links"] and all(link["h"] >= 24 for link in got["links"]), got["links"]
+
+
+def test_a_dense_chart_mark_is_a_44px_target_on_a_tablet(scenario) -> None:
+    """L-world-class-936: on a touch screen wider than a phone the marks are the targets; a 31-day chart's
+    marks sit closer than 44 px, so each hit area is 44 wide and a press goes to the nearest mark."""
+    got = scenario("targets", VIEW="tablet")
+    assert got["slot"] < 44 and min(got["widths"]) >= 44, got
+    assert got["nearTip"] == got["labels"][3], got

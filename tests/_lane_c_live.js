@@ -2,6 +2,17 @@
 // prints one JSON object of measurements. Env: BASE, SWEEPS (scratchpad/ui-sweeps), SCENARIO.
 const { boot } = require(process.env.SWEEPS + '/lib.js');
 
+//: A silent mono 16-bit wav with `bytes` of samples, as plain numbers for page.evaluate (the CSP refuses eval).
+function WAV(bytes) {
+  const view = new DataView(new ArrayBuffer(44 + bytes));
+  const text = (at, str) => [...str].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); view.setUint32(4, 36 + bytes, true); text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true); view.setUint32(28, 16000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, bytes, true);
+  return [...new Uint8Array(view.buffer)];
+}
+
 const SCENARIOS = {
   //: L-world-class-939: Escape and Skip while the recovery key is being made.
   async recoveryHold(page) {
@@ -127,11 +138,187 @@ const SCENARIOS = {
       notes: await walk('notes', ['notes', 'questions'], 4, 'close'),
     };
   },
+  //: L-world-class-935: focus fell to the page body after Stop in the recorder and after Delete (and its Undo) on a recording.
+  async focusAfterActs(page) {
+    const focused = () => page.evaluate(() => {
+      const el = document.activeElement;
+      return el === document.body || !el ? 'BODY' : `${el.tagName}#${el.id}.${el.className}|${el.closest('.recording-row')?.dataset.recordingId || ''}`;
+    });
+    await page.evaluate(() => openMeetingRecorder());
+    await page.waitForFunction(() => !document.getElementById('meeting-overlay')?.classList.contains('hidden'), null, { timeout: 15000 });
+    await page.focus('#meeting-record');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(2000);
+    await page.focus('#meeting-record');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.getElementById('meeting-card').dataset.state === 'transcribing', null, { timeout: 10000 }).catch(() => {});
+    const whileSaving = await focused();
+    await page.waitForFunction(() => ['saved', 'review'].includes(document.getElementById('meeting-card').dataset.state), null, { timeout: 30000 });
+    await page.waitForTimeout(400);
+    const afterStop = await focused();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    // Two more recordings, so a deleted row has a neighbour.
+    await page.evaluate(async (wav) => {
+      for (const title of ['Focus two', 'Focus three']) {
+        const row = await apiJson('/recordings', { method: 'POST', body: JSON.stringify({ title, mime: 'audio/wav' }) });
+        const form = new FormData();
+        form.append('file', new Blob([new Uint8Array(wav)], { type: 'audio/wav' }), 'a.wav');
+        form.append('duration_ms', '1000');
+        await api.upload(`/recordings/${row.id}/chunk`, form);
+        await apiJson(`/recordings/${row.id}/finish`, { method: 'POST', body: JSON.stringify({ duration_ms: 1000 }) });
+      }
+    }, WAV(16000));
+    await page.evaluate(() => MeetingsKit.openRecordings());
+    await page.waitForFunction(() => document.querySelectorAll('#recordings-list .recording-row').length >= 3, null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const firstId = await page.evaluate(() => document.querySelector('#recordings-list .recording-row').dataset.recordingId);
+    const opener = `#recordings-list .recording-row[data-recording-id="${firstId}"] .menu-wrap > button`;
+    await page.focus(opener);
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    const item = page.locator('.action-menu:not(.hidden) [role="menuitem"]', { hasText: 'Delete' });
+    await item.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((id) => !document.querySelector(`#recordings-list [data-recording-id="${id}"]`), firstId, { timeout: 10000 });
+    await page.waitForTimeout(500);
+    const afterDelete = await focused();
+    await page.locator('.toast button', { hasText: 'Undo' }).first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((id) => document.querySelector(`#recordings-list [data-recording-id="${id}"]`), firstId, { timeout: 10000 });
+    await page.waitForTimeout(500);
+    const afterUndo = await focused();
+    return { whileSaving, afterStop, afterDelete, afterUndo, firstId };
+  },
+  //: L-world-class-947: the End slider short of a 4950 ms take, Save offered with nothing trimmed, a sticky error style.
+  async trimSheet(page) {
+    await page.evaluate(() => ensureModule('meetings'));
+    const rec = await page.evaluate(async (wav) => {
+      const row = await apiJson('/recordings', { method: 'POST', body: JSON.stringify({ title: 'Trim me', mime: 'audio/wav' }) });
+      const form = new FormData();
+      form.append('file', new Blob([new Uint8Array(wav)], { type: 'audio/wav' }), 'a.wav');
+      form.append('duration_ms', '4950');
+      await api.upload(`/recordings/${row.id}/chunk`, form);
+      await apiJson(`/recordings/${row.id}/finish`, { method: 'POST', body: JSON.stringify({ duration_ms: 4950 }) });
+      return (await apiJson('/recordings')).recordings.find((r) => r.id === row.id);
+    }, WAV(79200));
+    await page.evaluate((rec) => MeetingsKit.recordingMenu(rec).find((item) => /Trim/.test(item.label)).run(), rec);
+    await page.waitForSelector('#recording-trim-save', { timeout: 10000 });
+    const read = () => page.evaluate(() => ({
+      end: document.getElementById('recording-trim-end')?.value,
+      endShown: [...document.querySelectorAll('.recording-trim-at')].map((o) => o.textContent),
+      save: document.getElementById('recording-trim-save').disabled,
+      status: document.querySelector('.recording-trim .status')?.textContent,
+      error: document.querySelector('.recording-trim .status')?.classList.contains('error'),
+    }));
+    const opened = await read();
+    // To the far right with the keyboard: the End slider's last stop.
+    await page.focus('#recording-trim-start');
+    await page.keyboard.press('ArrowRight');
+    const startMoved = await read();
+    await page.focus('#recording-trim-end');
+    await page.keyboard.press('End');
+    const endAtEnd = await read();
+    // An end before the start is an error; a later valid choice clears its style.
+    await page.evaluate(() => {
+      const end = document.getElementById('recording-trim-end');
+      end.value = '0';
+      end.dispatchEvent(new Event('input'));
+    });
+    const bad = await read();
+    await page.evaluate(() => {
+      const end = document.getElementById('recording-trim-end');
+      end.value = '3000';
+      end.dispatchEvent(new Event('input'));
+    });
+    const good = await read();
+    const posted = [];
+    await page.route('**/recordings/*/trim', async (route) => {
+      posted.push(JSON.parse(route.request().postData()));
+      await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'No room to write the trim.' }) });
+    });
+    await page.evaluate(() => {
+      const end = document.getElementById('recording-trim-end');
+      end.value = end.max;
+      end.dispatchEvent(new Event('input'));
+    });
+    await page.click('#recording-trim-save');
+    await page.waitForTimeout(600);
+    const failed = await read();
+    await page.evaluate(() => {
+      const start = document.getElementById('recording-trim-start');
+      start.value = '200';
+      start.dispatchEvent(new Event('input'));
+    });
+    const after = await read();
+    return { duration: rec.duration_ms, opened, startMoved, endAtEnd, bad, good, posted, failed, after };
+  },
+  //: L-world-class-948: a required name cleared and Enter left the dialog open with no message on the page.
+  async promptBlank(page) {
+    await page.evaluate(() => { window.__answer = promptDialog('Name this recording', 'Take one', { confirmLabel: 'Rename', required: true }).then((a) => (window.__answered = a)); });
+    await page.waitForSelector('.prompt-card input', { timeout: 5000 });
+    await page.fill('.prompt-card input', '   ');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(200);
+    const said = () => page.evaluate(() => {
+      const card = document.querySelector('.prompt-card');
+      const lines = [...(card?.querySelectorAll('[role="alert"], .status') || [])].filter((el) => el.getBoundingClientRect().height > 0 && el.textContent.trim());
+      const input = card?.querySelector('input');
+      return { open: Boolean(card), lines: lines.map((el) => el.textContent.trim()), described: Boolean(input && lines.some((el) => (input.getAttribute('aria-describedby') || '').split(' ').includes(el.id))) };
+    });
+    const blank = await said();
+    await page.keyboard.type('Interview');
+    const typing = await said();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(200);
+    return { blank, typing, answered: await page.evaluate(() => window.__answered) };
+  },
+  //: L-world-class-936: the tour's step is announced; on a phone the chips under a Statistics chart take
+  //: the press (audit 1031 Z5) at the 44 px floor; on a tablet a dense chart's mark is a 44 px target and
+  //: a pointer between two marks picks the nearer; a link-styled button is at least 24 px high.
+  async targets(page) {
+    const live = await page.evaluate(() => ['tour-title', 'tour-text'].map((id) => Boolean(document.getElementById(id)?.closest('[aria-live]'))));
+    if (process.env.VIEW === 'phone') {
+      await page.evaluate(() => openStatistics());
+      await page.waitForSelector('.ask-chart-chip', { timeout: 15000 });
+      await page.waitForTimeout(500);
+      const chips = await page.evaluate(() => [...document.querySelectorAll('.ask-chart-chip')].filter((c) => c.offsetParent).map((c) => Math.round(c.getBoundingClientRect().height)));
+      const marks = await page.evaluate(() => [...new Set([...document.querySelectorAll('.stats-chart .ask-chart-pt')].map((g) => getComputedStyle(g).pointerEvents))]);
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => openSettingsModal('privacy'));
+      await page.waitForSelector('#privacy-verdict .linklike', { timeout: 15000 });
+      const links = await page.evaluate(() => [...document.querySelectorAll('#settings-modal .linklike')].filter((b) => b.offsetParent).map((b) => ({ text: b.textContent.trim().slice(0, 30), h: Math.round(b.getBoundingClientRect().height * 10) / 10 })));
+      return { live, chips, marks, links };
+    }
+    await page.evaluate(() => ensureModule('chartMaker'));
+    const host = await page.evaluateHandle(() => {
+      const div = document.createElement('div');
+      div.className = 'ask-chart lane-c-probe';
+      document.body.prepend(div);
+      drawAskChart(div, { kind: 'bar', title: 'Days', rows: Array.from({ length: 31 }, (_, i) => ({ label: `Day ${i + 1}`, value: i + 1 })) });
+      return div;
+    });
+    await page.waitForTimeout(600);
+    const geo = await host.evaluate((div) => ({
+      widths: [...div.querySelectorAll('.ask-chart-pt')].map((g) => Math.round(g.getBoundingClientRect().width)),
+      centres: [...div.querySelectorAll('.ask-chart-pt > :last-child')].map((m) => { const r = m.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }),
+      labels: [...div.querySelectorAll('.ask-chart-pt')].map((g) => g.getAttribute('aria-label')),
+      y: div.querySelector('.ask-chart-hit').getBoundingClientRect().top + 20,
+    }));
+    const [x3] = geo.centres[3];
+    const [x4] = geo.centres[4];
+    await page.mouse.move(x3 + (x4 - x3) * 0.4, geo.y);
+    await page.waitForTimeout(150);
+    const nearTip = await host.evaluate((div) => div.querySelector('.ask-chart-tip:not(.hidden)')?.textContent || '');
+    return { live, widths: geo.widths, slot: x4 - x3, labels: geo.labels, nearTip };
+  },
 };
 
 (async () => {
   const fakeMic = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'];
-  const { browser, ctx, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', args: fakeMic });
+  const sizes = { phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1180 } };
+  const phone = sizes[process.env.VIEW] ? { viewport: sizes[process.env.VIEW], hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } };
+  const { browser, ctx, page } = await boot({ ...phone, serviceWorkers: 'block', args: fakeMic });
   await ctx.grantPermissions(['microphone']);
   await page.waitForTimeout(1500);
   let out;

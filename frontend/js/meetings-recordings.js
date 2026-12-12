@@ -59,9 +59,25 @@
     //: Speaker labels are an optional package: the notice shows where transcripts are, until it is installed or hidden.
     if (rows.some((row) => row.transcribed)) extraNoticeMount($("xn-speakers"), "speakers");
     if (!q) nounCount.dock?.("library-recordings", rows.length, "recording");
+    const was = document.activeElement;
+    const refocus = recordingsFocus && (was === document.body || list.contains(was) || was?.closest(".toast")); // a toast's Undo goes with its toast
     list.replaceChildren(...rows.map(recordingRow));
     if (!rows.length) list.appendChild(recordingsEmpty(q ? "match" : "none"));
+    if (refocus) {
+      const drawn = [...list.querySelectorAll(".recording-row")];
+      const row = drawn.find((each) => each.dataset.recordingId === recordingsFocus.id) || drawn[Math.min(recordingsFocus.index, drawn.length - 1)];
+      focusBackTo(row?.querySelector(".kebab-opener"), "#recordings-search");
+    }
   }
+  //: **A redrawn list keeps its place** (L-world-class-935, WCAG 2.4.3): the row focus was last in, so a redraw (a
+  //: delete, its Undo from the toast, a rename) hands focus to that row, or the one now in its place, never the page
+  //: body. Forgotten once focus settles anywhere else but a toast.
+  let recordingsFocus = null;
+  document.addEventListener("focusin", (event) => {
+    const row = event.target.closest?.("#recordings-list .recording-row");
+    if (row) recordingsFocus = { id: row.dataset.recordingId, index: [...row.parentNode.children].indexOf(row) };
+    else if (!event.target.closest?.(".toast")) recordingsFocus = null;
+  });
 
   //: **Import audio** (L2): a file already on this computer becomes a recording the
   //: same way a take does (create, one slice, finish), so it plays, transcribes and

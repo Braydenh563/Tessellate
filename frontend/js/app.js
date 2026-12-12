@@ -1288,9 +1288,11 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
       const bad = (required && !input.value.trim() && "Type a name first") || check?.(input.value.trim());
       if (bad) {
         input.setCustomValidity(bad);
-        input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
+        //: A blank name is said on the page too (L-world-class-948), by menus.js for this file's gzip budget.
+        if (!input.value.trim()) promptDialog.saysBlank(input);
+        else input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
       }
-      if (input.reportValidity()) close(input.value.trim());
+      if (input.checkValidity()) close(input.value.trim());
     };
     const close = (answer) => {
       if (settled) return;

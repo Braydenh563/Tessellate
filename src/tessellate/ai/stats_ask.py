@@ -44,7 +44,7 @@ _LATEST = re.compile(
 )
 
 #: Two examples, not the capability paragraph: "hello" and every unknown got the whole list (second audit, composed list).
-HELP_LINE = 'I did not catch which figure you mean. Try "summarise my month" or "when did I write my first note".'
+HELP_LINE = 'I did not catch that. I count notes by day or week, streaks, tags, links and feature use. Try "summarise my month".'
 
 
 
@@ -310,5 +310,9 @@ def ask(question: str, session: Session, now: datetime, usage_summary: dict, fir
         return _compare(text, session, now, first_day)
     if _SUMMARY.search(text) and re.search(r"\b(?:month|week|going|doing)\b", text):
         return _summary(text, session, now, first_day)
-    fallback = ns.answer(text, session) if text else None
+    #: The Ask tab's two counting answerers before the miss, the same calls with
+    #: the same clock, so both boxes agree (L-world-class-937).
+    from tessellate.ai import activity_ask
+
+    fallback = (ns.answer_chat(text, session, None, now) or activity_ask.answer(question, session, now)) if text else None
     return fallback or StatAnswer("none", HELP_LINE)
