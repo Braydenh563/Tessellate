@@ -768,6 +768,8 @@ async function saveGraphPopup() {
 
 async function openGraphNewNote(event, linkFrom = null) {
   if (!(await closeGraphPopup())) return;
+  //: Opened again over typed text (the map's New note while one is open): ask first.
+  if (!(await graphNewMayLeave())) return;
   graphNewLinkFrom = linkFrom;
   const popup = $("graph-new");
   if (popup.classList.contains("hidden")) graphLate.newOpener = document.activeElement;

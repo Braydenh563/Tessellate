@@ -23,14 +23,15 @@ def _run(board_id, canvas_hidden: bool, view_hidden: bool, tab: str = "library")
     if not Path(node).exists():
         pytest.skip("node is not installed")
     text = (JS / "navigation-tabs.js").read_text(encoding="utf-8")
-    m = re.search(r"(?m)^function tabSectionOnScreen\(.*?\n}\n", text, re.S)
-    assert m, "navigation-tabs.js has no tabSectionOnScreen"
+    m = re.search(r"(?m)^switchTab\.sectionOnScreen = .*?\n};\n", text, re.S)
+    assert m, "navigation-tabs.js has no switchTab.sectionOnScreen"
     script = f"""
 const hidden = {{ "wb-canvas-view": {json.dumps(canvas_hidden)}, "library-view-whiteboard": {json.dumps(view_hidden)} }};
 const document = {{ getElementById: (id) => (id in hidden ? {{ classList: {{ contains: (c) => c === "hidden" && hidden[id] }} }} : null) }};
 const window = {{ currentBoardId: {json.dumps(board_id)} }};
+const switchTab = {{}};
 {m.group(0)}
-console.log(JSON.stringify(tabSectionOnScreen({json.dumps(tab)})));
+console.log(JSON.stringify(switchTab.sectionOnScreen({json.dumps(tab)})));
 """
     res = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30)
     assert res.returncode == 0, res.stderr
@@ -41,7 +42,7 @@ def test_switch_tab_records_what_is_on_screen() -> None:
     text = (JS / "navigation-tabs.js").read_text(encoding="utf-8")
     body = text[text.index("async function switchTab(") :]
     body = body[: body.index("\n}\n")]
-    assert "recordTabVisit(name, tabSectionOnScreen(name))" in body
+    assert "recordTabVisit(name, switchTab.sectionOnScreen(name))" in body
 
 
 def test_an_open_board_names_itself() -> None:

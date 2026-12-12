@@ -34,6 +34,7 @@ function graphSearchGo(dir) {
   found.current = node.id;
   //: The suggestions list sits over the map's left side; a jump is the end of typing.
   if (typeof searchSuggestHold === "function" && searchSuggestHold(box)) fillSearchSuggest();
+  graphSearchRefresh(box.value.trim().toLowerCase());
   announce(`Match ${at + 1} of ${found.list.length}: ${node.preview}`);
   graphPanToNode(node);
   gcRequestDraw(gcTab, true);

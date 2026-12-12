@@ -80,6 +80,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- The map: New note asks before it drops typed text; Reset covers Shape; Reset, Undo and a saved view render once (3 renders and 3 fetches to 1 and 1); a saved view keeps every setting its menu names and 'All time' stays all time; Ctrl+S and Ctrl+Enter save the note popup and New note (L-graph-56, 57, 58, 59, 62).
+
+- The map: right-click on empty ground opens New note here, Fit to view, Select all and Paste as a note (L-graph-63).
+
+- The map: search shows which match you are on ('2 of 16') and how many a filter hid; Arc layout's fit frames every node (1 outside to 0) (L-graph-70, 71).
+
 - A board left open on the Library keeps its address after a trip to another tab, so a reload reopens it rather than the All list (L-whiteboard-112).
 
 - A link to a board that is gone (no note, or in the bin) now says so and opens the boards list, instead of an empty board that saved nothing: the state route answers 404 (L-whiteboard-111).
