@@ -95,3 +95,32 @@ def test_right_click_on_empty_map_opens_the_ground_menu_through_the_pointer_reci
     assert "openMenuAtPoint(" in menu
     for label in ("New note here", "Fit to view", "Select all", "Paste as a note"):
         assert label in menu, label
+
+
+# --- L-graph-70 ---------------------------------------------------------------
+SEARCH = raw_with_pieces("graph-search.js")
+
+
+def test_search_says_which_match_you_are_on_and_that_a_filter_hid_some():
+    assert "graphSearch.positionText = " in SEARCH
+    refresh = _fn(SEARCH, "graphSearchRefresh")
+    assert "graphSearch.positionText(" in refresh and "graph-search-hidden" in refresh
+    assert "graphSearch.hiddenText = " in SEARCH
+    assert 'id="graph-search-hidden"' in HTML and 'role="status"' in HTML[HTML.index('id="graph-search-hidden"') :][:200]
+    # a step refreshes the count, so '2 of 4' shows and is not only announced
+    go = _fn(raw_with_pieces("graph-popup.js"), "graphSearchGo")
+    assert "graphSearchRefresh(" in go[go.index("found.at = at") :]
+    # the unfiltered node list is kept for the hidden count
+    assert "fullNodes" in _fn(raw_with_pieces("graph-render.js"), "graphFill")
+
+
+# --- L-graph-71 ---------------------------------------------------------------
+def test_an_arc_that_nearly_fits_is_framed_whole_and_a_long_one_keeps_the_floor():
+    """At 1440x900 with 47 notes the arc's fit was 0.347 and the floor 0.45 pushed the last
+    note 23px past the map's edge; L770's floor still holds for a line that is far too long."""
+    layout = raw_with_pieces("graph-layout.js")
+    body = layout[layout.index("function frameTree(") :]
+    body = body[: body.index("\n}\n")]
+    assert re.search(r"const lowest = arc && fit >= floor \* 0\.75 \? 0 : floor;", body)
+    assert "Math.max(lowest, Math.min(1, fit))" in body
+    assert re.search(r"const floor = arc \? 0\.45\b", body)

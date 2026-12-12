@@ -224,6 +224,8 @@ function graphEndpoint() {
 //: node that carries its keys (`/graph/local`, an entity, a tag) is left as
 //: it came.
 function graphFill(data) {
+  //: The whole answer, before the legend and the other filters take notes off the map: the search counts what they hid (L-graph-70).
+  graphLate.fullNodes = data?.nodes || [];
   for (const n of data?.nodes || []) {
     if (n.kind && n.kind !== "note") continue;
     n.kind ??= "note";

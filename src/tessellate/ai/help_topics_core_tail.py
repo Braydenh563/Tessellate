@@ -1598,7 +1598,8 @@ TAIL_TOPICS.extend(
                 "asks before typed text is thrown away. Reset to defaults puts the Shape back too. A saved view keeps "
                 "every option in the panel (layout, Shape, colour, size, physics, the switches, the time filter, the "
                 "minimap), the groups, the pan and zoom and where each note sits. Right-click empty map for New note here, "
-                "Fit to view, Select all and Paste as a note."
+                "Fit to view, Select all and Paste as a note. Search beside the map shows which match Enter is on "
+                "(2 of 4) and says when the legend, a group or the time slider hid some."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
