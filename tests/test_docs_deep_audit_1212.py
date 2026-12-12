@@ -163,3 +163,9 @@ def test_the_document_title_field_holds_what_the_server_keeps():
     cap = re.search(r"title: str = Field\([^)]*max_length=(\d+)\)", body).group(1)
     assert f'maxlength="{cap}"' in field
     assert f"title: bounds.name_of({cap})" in patch
+
+
+def test_an_empty_slash_menu_clears_the_preview_it_hid():
+    """L-documents-199: "No command matches" sat beside the hidden preview of the last row, still in the DOM."""
+    preview = _js("editor.js").split("function editorRenderPreview(item) {")[1].split("\n}\n")[0]
+    assert "if (!show) return void (pane.replaceChildren(), delete pane.dataset.for);" in preview

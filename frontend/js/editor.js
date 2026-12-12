@@ -1262,7 +1262,8 @@ function editorRenderPreview(item) {
   const show = Boolean(item) && says && window.innerWidth >= EDITOR_PREVIEW_MIN;
   menu.classList.toggle("editor-menu-wide", show);
   pane.classList.toggle("hidden", !show);
-  if (!show) return;
+  //: A hidden pane keeps nothing: "No command matches" sat beside the last row's sample (audit 1212).
+  if (!show) return void (pane.replaceChildren(), delete pane.dataset.for);
   if (pane.dataset.for === item.id) return;
   pane.dataset.for = item.id || "";
   let sample = null;

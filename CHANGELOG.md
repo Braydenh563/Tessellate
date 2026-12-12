@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Documents: a / command that matches nothing empties the preview pane, so no stale sample sits behind "No command matches" (L-documents-199).
 - Documents: Comment on this with nothing selected says "Select some text first.", a / menu template puts the caret on its first blank, and Table adds no second blank line above (L-documents-198).
 - The / menu's Code block writes both fences at once, so an undo never leaves an open fence that turns the rest of the page into code (L-documents-197).
 - The / menu puts the closer label first among prefix matches from four letters, so "/tabl" then Enter inserts Table, not Table of contents (L-documents-196).
