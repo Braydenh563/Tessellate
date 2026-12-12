@@ -50,3 +50,25 @@ def test_connections_and_chips_say_the_same_thing(ai_client, open_vault):
     chip = ai_client.get(f"/entries/{public['id']}").json()["links"][0]["preview"]
     sheet = ai_client.get(f"/entries/{public['id']}/connections").json()["outgoing"][0]["preview"]
     assert chip == sheet == manager.PRIVATE_LABEL
+
+
+def test_the_graph_masks_a_private_note_with_the_vault_open(ai_client, open_vault):
+    """L-general-464: /graph and /graph/local give no private preview, open vault or locked."""
+    public, secret = _linked_pair(ai_client)
+    full = ai_client.get("/graph").json()
+    local = ai_client.get(f"/graph/local/{public['id']}", params={"depth": 2}).json()
+    for body in (full, local):
+        assert "SECRET" not in str(body)
+        node = next(n for n in body["nodes"] if n["id"] == secret["id"])
+        assert node["preview"] == manager.PRIVATE_LABEL
+
+
+def test_the_dashboard_widget_masks_a_private_note():
+    """The mini list (Recently added, Pinned, Most opened) names a private note by the one label."""
+    from tests._app_js import frontend_text
+
+    source = frontend_text("dashboard-cards.js")
+    mini = source[source.index("function miniEntryList(") :]
+    mini = mini[: mini.index("\n}\n")]
+    assert 'entry.is_private ? "Private note"' in mini
+    assert "!entry.is_private && noteRowImage" in mini

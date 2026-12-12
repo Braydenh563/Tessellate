@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- A private note's words no longer show in the dashboard widget or in the Graph and local graph previews: they read "Private note" there, as in Library. (L-general-464)
 - Notes: a kept unsaved edit comes back when its note's Edit form opens, and goes only on Save, Cancel or Discard (L-general-461).
 - Another device: clearing a this-computer setting (the unset list) gets the same refusal as loosening it, and the agent tools and autonomous tasks can only be turned off from there (L-general-449).
 - Backups: restoring the oldest backup at the retention count no longer deletes it (the safety copy is taken after the source is checked, and the source opens read-only); the old WAL goes before the swap, not after (L-general-446, L-general-455).

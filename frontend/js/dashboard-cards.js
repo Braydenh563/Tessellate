@@ -95,8 +95,9 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
     // The wiki-link unwrap notePreviewText also did, renderInlineMarkdown
     // itself doesn't know `[[...]]`, only the full note-body renderer does.
     //: A `---` properties block is never the note's words (stripFrontmatter).
-    const raw = stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1");
-    const image = noteRowImage(entry);
+    //: A private note is "Private note" outside its own row and editor (Library, Connections, the graph; L-general-464).
+    const raw = entry.is_private ? "Private note" : stripFrontmatter(entry.content || "").replace(/\[\[([^[\]]{1,120})\]\]/g, "$1");
+    const image = !entry.is_private && noteRowImage(entry);
     if (image) {
       li.classList.add("dash-has-thumb");
       const thumb = document.createElement("img");
@@ -106,7 +107,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null) {
       thumb.className = "dash-list-thumb";
       li.appendChild(thumb);
     }
-    const file = !image && noteRowFile(entry);
+    const file = !image && !entry.is_private && noteRowFile(entry);
     const textEl = document.createElement("span");
     textEl.className = "dash-list-text";
     // Block syntax first. renderInlineMarkdown is exactly that, INLINE, so a
