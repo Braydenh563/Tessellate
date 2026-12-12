@@ -58,6 +58,11 @@ def _count(n: int, noun: str) -> str:
     return realise.count_noun(n, noun).capitalize()
 
 
+def _due_in(win):  # noqa: ANN001, ANN202
+    """"due in the next seven days", never "due the next seven days" (L-chat-484)."""
+    return (win[0], win[1], f"in {win[2]}") if win and win[2].startswith("the ") else win
+
+
 def _shown(rows: list[dict], today: date, text: str, win) -> tuple[list[dict], str] | None:  # noqa: ANN001
     """The reminders a "do I have any reminders ..." asks for, and the sentence's head."""
     gap = lambda r: (r["due_at"].date() - today).days  # noqa: E731
@@ -73,6 +78,31 @@ def _shown(rows: list[dict], today: date, text: str, win) -> tuple[list[dict], s
     return None
 
 
+def _every(rows: list[dict], today: date, now: datetime) -> tuple[list[dict], str] | None:
+    """"what reminders do I have", no day named: all of them, the total first and the ones due
+    or late counted in it ("You have seven open reminders: one due today, two overdue and four
+    later."), so the list and "how many reminders" say one number (L-chat-484). None when every
+    open one is due by today, which the day's own head says."""
+    later = sum(1 for r in rows if r["due_at"].date() > today)
+    due = due_summary.say(due_summary.of(rows, now)).lower()
+    if not later or not due:
+        return None
+    return rows, f"You have {realise.count_noun(len(rows), 'open reminder')}: {due} and {realise.count_word(later)} later."
+
+
+def _due_by_today(rows: list[dict], today: date, now: datetime) -> tuple[list[dict], str]:
+    """The reminders due by today and their head; with none due, every open one is named while
+    they are few, else the next few and a count (the caller caps `rows` at `_COMING`)."""
+    shown = [r for r in rows if r["due_at"].date() <= today]
+    if shown:
+        return shown, f"You have {due_summary.say(due_summary.of(rows, now)).lower()}."
+    if not rows:
+        return [], "You have no open reminders."
+    first = f"“{str(rows[0].get('text') or '').strip()}”, {_day_said(rows[0]['due_at'], today)}"
+    head = f"Nothing is due today. The next is {first}." if len(rows) == 1 else f"Nothing is due today. You have {len(rows)} open reminders, the next is {first}."
+    return rows, head
+
+
 def _have(ctx: Ctx, found: re.Match) -> Reply | None:
     today = ctx.now.date()
     win = composer_plan.window(found.string, today)
@@ -80,19 +110,10 @@ def _have(ctx: Ctx, found: re.Match) -> Reply | None:
         return None  # "reminders about the boiler" is a search, not a count
     rows = _open(ctx)
     cap = 10
-    got = _shown(rows, today, found.string, win)
+    got = _shown(rows, today, found.string, _due_in(win)) or (_every(rows, today, ctx.now) if win is None else None)
     if got is None:
-        shown = [r for r in rows if r["due_at"].date() <= today]
-        if shown:
-            head = f"You have {due_summary.say(due_summary.of(rows, ctx.now)).lower()}."
-        elif rows:
-            #: Every open reminder is named while they are few, else the next few and a count.
-            first = f"“{str(rows[0].get('text') or '').strip()}”, {_day_said(rows[0]['due_at'], today)}"
-            head = f"Nothing is due today. The next is {first}." if len(rows) == 1 else f"Nothing is due today. You have {len(rows)} open reminders, the next is {first}."
-            shown, cap = rows, _COMING
-        else:
-            head = "You have no open reminders."
-        got = shown, head
+        got = _due_by_today(rows, today, ctx.now)
+        cap = cap if got[0] is not rows else _COMING
     shown, head = got
     more = [f"and {len(shown) - cap} more."] if len(shown) > cap else []
     #: A count with nothing in it goes on to the weeks ahead, not the statistics chips (F5).

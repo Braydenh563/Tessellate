@@ -164,6 +164,7 @@ VOICE: dict[str, str] = {
     "v_review_lead_one": "You wrote one note",
     "v_review_notes": " notes",
     "v_review_span": " in the last seven days, from ",
+    "v_review_span_week": " this week, from ",
     "v_review_most": " Most went under ",
     "v_review_then": ", then ",
     "v_review_stand": "What stands out:",
@@ -688,16 +689,16 @@ def _today_opening(v: _Voice, dated: list, today: date, k: int, counts: dict[dat
         v.t("stop")
 
 
-def week_review(notes: list[dict], *, today: date, unlinked: set[int] | None = None) -> dict:
+def week_review(notes: list[dict], *, today: date, unlinked: set[int] | None = None, since: date | None = None) -> dict:
     """The week in review, composed: how many notes and where they went, the
     sentence each standout note leads with, what is left unticked, and which of
-    the week's notes are linked to nothing. Markdown, every clause traced."""
-    views = _this_week(_views(notes), today)
+    the week's notes are linked to nothing; `since` is its Monday, else the last seven days."""
+    views = [w for w in _views(notes) if w.written and since <= w.written <= today] if since else _this_week(_views(notes), today)
     v = _Voice({w.id: w for w in views}, today)
     if not views:
         v.t("v_review_none")
         return v.done("week_review")
-    _review_span(v, views, today)
+    _review_span(v, views, today, "v_review_span_week" if since else "v_review_span")
     _review_rest(v, views, unlinked)
     return v.done("week_review")
 
@@ -734,7 +735,7 @@ def _review_rest(v: _Voice, views: list[NoteView], unlinked: set[int] | None) ->
         v.t("para", "v_review_loose").names(loose).t("stop")
 
 
-def _review_span(v: _Voice, views: list[NoteView], today: date) -> None:
+def _review_span(v: _Voice, views: list[NoteView], today: date, span: str = "v_review_span") -> None:
     """"You wrote three notes in the last seven days, from 30 September to today."""
     if len(views) == 1:
         v.t("v_review_lead_one")
@@ -745,7 +746,7 @@ def _review_span(v: _Voice, views: list[NoteView], today: date) -> None:
         #: "from today to today" is just today.
         v.word(" today").t("stop")
         return
-    v.t("v_review_span").m(v.day(oldest)).t("to_span").m(v.day(today)).t("stop")
+    v.t(span).m(v.day(oldest)).t("to_span").m(v.day(today)).t("stop")
 
 
 def _review_filed(v: _Voice, views: list[NoteView]) -> None:
