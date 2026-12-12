@@ -315,13 +315,21 @@ function lockFailed(error) {
     }
     submit.textContent = submit.dataset.label;
     submit.disabled = false;
+    submit._waitTimer = 0;
     $("lock-error").textContent = "";
     $("lock-password").removeAttribute("aria-invalid");
     $("lock-password").focus();
+    //: An Enter pressed inside the wait is kept and sent now (L-ui-modernisation-430: it was dropped without a word).
+    if (submit._queued && !(submit._queued = false)) submitLockForm();
   };
   tick();
 }
 async function submitLockForm() {
+  if ($("lock-submit").disabled && $("lock-submit")._waitTimer) {
+    $("lock-submit")._queued = true;
+    $("lock-error").textContent = "Got it. Unlocking as soon as the wait ends.";
+    return;
+  }
   const password = $("lock-password").value;
   const errorLine = $("lock-error");
   errorLine.textContent = "";
@@ -356,6 +364,17 @@ async function submitLockForm() {
     }
     settleLockPrompt(true);
     return;
+  }
+  //: A weak password is said before it is chosen, once; sending it again takes it (L-ui-modernisation-417).
+  if (mode === "setup" && submitLockForm.weakSeen !== password) {
+    submitLockForm.weakSeen = password;
+    const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
+    if (warning) {
+      $("lock-weak").textContent = warning;
+      $("lock-weak").classList.remove("hidden");
+      $("lock-submit").textContent = "Use it anyway";
+      return;
+    }
   }
   try {
     lockOpened(await lockRequest(mode, password, errorLine), mode, password);
@@ -417,7 +436,7 @@ async function lockRequest(mode, password, errorLine) {
   const until = Date.now() + LOCK_DEVICE_WAIT_MS;
   for (;;) {
     try {
-      const body = await apiJson(`/auth/${mode === "setup" ? "setup" : "unlock"}`, {
+      const body = await apiJson(`/auth/${{ setup: "setup", check: "password-check" }[mode] || "unlock"}`, {
         method: "POST",
         body: JSON.stringify({ password }),
         //: A 401 here is "that password is wrong", said under the field. Left
@@ -461,7 +480,11 @@ $("lock-password-show").addEventListener("click", (event) => {
   button.querySelector("i").className = `ph ${show ? "ph-eye-slash" : "ph-eye"}`;
   field.focus();
 });
-$("lock-password").addEventListener("input", () => $("lock-password").removeAttribute("aria-invalid"));
+$("lock-password").addEventListener("input", () => {
+  $("lock-password").removeAttribute("aria-invalid");
+  if (submitLockForm.weakSeen) ($("lock-weak").classList.add("hidden"), ($("lock-submit").textContent = "Set password and start"));
+  submitLockForm.weakSeen = "";
+});
 $("lock-password-confirm").addEventListener("input", () => $("lock-password-confirm").removeAttribute("aria-invalid"));
 $("lock-password-confirm").addEventListener("keydown", (e) => {
   if (e.key === "Enter") submitLockForm();

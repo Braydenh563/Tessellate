@@ -533,3 +533,13 @@
 #settings-modal .settings-section .theme-reset-row {
   margin-top: var(--space-4);
 }
+
+/* A link that stands alone takes the target floor (426); the not-ready chip takes the ink (427: 4.30:1 muted on the row's veil). */
+#settings-modal :is(.tool-group-fold, #help-topics .linklike, #privacy-verdict .linklike, [data-goto-section].linklike) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+.extras-row .chip.extras-soon {
+  color: var(--ink);
+}

@@ -99,14 +99,14 @@ MORE_TOPICS: list[dict] = [
             "export csv", "export json", "exports folder", "zip",
         ),
         "body": (
-            "Settings, Import & export. Export your data as JSON, CSV, Markdown "
+            "Settings, Import & export. Export notes only as JSON, CSV, Markdown "
             "or a full backup (the database, media and attached files as one "
             "file, sealed with a password if you type one: a .mmenc, else a "
             ".zip); Restore a full backup, just below, reads either back and "
             "replaces the notebook after a safety snapshot; Open exports "
             "folder and Save exports to set where files land. Tidy up "
             "duplicates finds notes that say much the same thing, no AI "
-            "needed, and merging keeps every tag and bins the rest. Import "
+            "needed; merging keeps every tag, bins the rest. Import "
             "markdown files or a folder (Obsidian frontmatter is understood; a "
             "preview lists the files first, so you can untick any), "
             "or a PDF, Word file or slide deck, one note per chapter or slide (once installed). "

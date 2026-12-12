@@ -338,7 +338,9 @@
     const title = document.createElement("h3");
     title.className = "timeline-cal-title";
     title.setAttribute("role", "status");
-    title.textContent = span === "day" ? TIMELINE_CAL_LONG.format(timelineCalDate(first)) : TIMELINE_CAL_MONTH.format(timelineCalDate(first));
+    //: A week across two months names both ("Nov to Dec 2026").
+    const [from, to] = [timelineCalDate(first), timelineCalDate(timelineCalRange(span, first)[1])];
+    title.textContent = span === "day" ? TIMELINE_CAL_LONG.format(from) : span === "week" && to.getMonth() !== from.getMonth() ? `${from.toLocaleDateString(undefined, { month: "short" })} to ${TIMELINE_CAL_MONTH.format(to)}` : TIMELINE_CAL_MONTH.format(from);
     //: Today is the dock's own button (and T), not a second one here.
     back.dataset.calAct = "earlier";
     on.dataset.calAct = "later";

@@ -372,18 +372,27 @@ async function flashReminder(id) {
     setActiveChoice(b, b.dataset.filter === "all");
   }
   await loadReminders();
-  requestAnimationFrame(() => {
-    const item = document.querySelector(`#reminder-groups li[data-id="${id}"]`);
-    if (!item) return;
-    const reduced = reducedMotionWanted();
-    item.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-    item.classList.remove("flash");
-    void item.offsetWidth;
-    item.classList.add("flash");
-    announce(`Showing reminder: ${(item.textContent || "").trim().slice(0, 80)}`);
-    clearTimeout(flashReminder.timer);
-    flashReminder.timer = setTimeout(() => item.classList.remove("flash"), 2700);
-  });
+  //: **The row is waited for, not assumed** (L-ui-modernisation-429, 425): a calendar click drew no mark
+  //: when the list was still being replaced by a load the click had superseded, and the row was
+  //: looked for once, in one frame. A few frames cover it; a reminder that is not in the list (a done
+  //: one past the first page) is said, not silently skipped. The row then takes focus, so the
+  //: person's place is the reminder rather than the page's body.
+  let item = null;
+  for (let tries = 0; tries < 12 && !item; tries++) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    item = document.querySelector(`#reminder-groups li[data-id="${id}"]`);
+  }
+  if (!item) return toast("That reminder is not in the list. Show more completed to find it.", "info");
+  const reduced = reducedMotionWanted();
+  item.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  item.classList.remove("flash");
+  void item.offsetWidth;
+  item.classList.add("flash");
+  item.tabIndex = -1;
+  item.focus({ preventScroll: true });
+  announce(`Showing reminder: ${(item.textContent || "").trim().slice(0, 80)}`);
+  clearTimeout(flashReminder.timer);
+  flashReminder.timer = setTimeout(() => item.classList.remove("flash"), 2700);
 }
 
 // Categories have no single note to scroll to, "View" means "show me what's
