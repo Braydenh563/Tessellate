@@ -228,3 +228,17 @@ def test_the_help_topic_says_what_the_companion_now_says_and_its_limits():
     body = next(t["body"] for t in MORE_TOPICS if t["id"] == "companion-remarks")
     for phrase in ("three times a day", "within the hour", "unticked", "disagree", "Set a reminder", "20 seconds", "only once"):
         assert phrase in body
+
+
+def test_l_general_444_the_act_chip_has_its_own_row_under_the_text_with_token_gaps():
+    """The owner (dark, 12-12): "set.Set a reminder", the chip inline at the end of the last line and taller than
+    it, so that line sat lower than the rest. The chip goes in `.nm-say-acts`, a flex row of its own."""
+    lazy = (_ROOT / "frontend/js/companion-remark.js").read_text(encoding="utf-8")
+    assert 'row.className = "nm-say-acts"' in lazy and "row.appendChild(chip)" in lazy and "bubble.appendChild(row)" in lazy
+    assert "bubble.appendChild(chip)" not in lazy and "chip.style." not in lazy
+    from tests._css_paths import sheets, FORMER_08
+
+    css = sheets(*FORMER_08)
+    rule = css[css.index(".nm-say-acts {"):].split("}", 1)[0]
+    for need in ("display: flex", "gap: var(--space-2)", "margin-top: var(--space-2)", "pointer-events: auto"):
+        assert need in rule
