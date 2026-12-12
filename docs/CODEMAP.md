@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9631, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13823, test files 4007, tests 28382, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9631, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13824, test files 4007, tests 28382, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9631)
 
@@ -16899,7 +16899,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/statistics/ask` | POST | `ask_statistics` | src/tessellate/api/routes_statistics.py:39 |
 | `/stats` | GET | `ask_history_stats` | src/tessellate/api/routes_ask_history.py:72 |
 | `/stats` | GET | `stats` | src/tessellate/api/routes_insights.py:43 |
-| `/stats` | GET | `stats` | src/tessellate/api/routes_search.py:247 |
+| `/stats` | GET | `stats` | src/tessellate/api/routes_search.py:253 |
 | `/status` | GET | `status` | src/tessellate/api/routes_auth.py:840 |
 | `/status` | GET | `status` | src/tessellate/api/routes_models.py:720 |
 | `/status` | GET | `status` | src/tessellate/api/routes_translate.py:22 |
@@ -17133,7 +17133,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13823)
+## Backend modules (13824)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -28983,22 +28983,23 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `ranked` | src/tessellate/api/routes_resurface.py:130 |
 | `today` | src/tessellate/api/routes_resurface.py:107 |
 
-### src/tessellate/api/routes_search.py (13)
+### src/tessellate/api/routes_search.py (14)
 
 | Name | File:line |
 |---|---|
 | `WarmBody` | src/tessellate/api/routes_search.py:35 |
-| `_corrected_query` | src/tessellate/api/routes_search.py:222 |
-| `_deep_total` | src/tessellate/api/routes_search.py:199 |
-| `_found_per_kind` | src/tessellate/api/routes_search.py:190 |
-| `_merged` | src/tessellate/api/routes_search.py:181 |
+| `_corrected_query` | src/tessellate/api/routes_search.py:228 |
+| `_deep_total` | src/tessellate/api/routes_search.py:205 |
+| `_first_page_said` | src/tessellate/api/routes_search.py:171 |
+| `_found_per_kind` | src/tessellate/api/routes_search.py:196 |
+| `_merged` | src/tessellate/api/routes_search.py:187 |
 | `_notices_for` | src/tessellate/api/routes_search.py:93 |
-| `_page_total` | src/tessellate/api/routes_search.py:174 |
+| `_page_total` | src/tessellate/api/routes_search.py:180 |
 | `_scope_of` | src/tessellate/api/routes_search.py:62 |
-| `_with_categories` | src/tessellate/api/routes_search.py:205 |
+| `_with_categories` | src/tessellate/api/routes_search.py:211 |
 | `_with_typo_fix` | src/tessellate/api/routes_search.py:71 |
 | `search` | src/tessellate/api/routes_search.py:102 |
-| `stats` | src/tessellate/api/routes_search.py:248 |
+| `stats` | src/tessellate/api/routes_search.py:254 |
 | `warm` | src/tessellate/api/routes_search.py:40 |
 
 ### src/tessellate/api/routes_settings.py (37)

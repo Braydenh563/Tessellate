@@ -141,10 +141,7 @@ def search(
     hits = [] if index_off else engine.search(session, q, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
     hits, corrected = _with_typo_fix(session, q, hits, ctx, want, hybrid, kinds)
     notices = _notices_for(q, hits)
-    #: A search that found nothing names the nearest title, if one is near (L-general-189).
-    near = nearest_title.nearest(session, q) if not hits and page == 1 and q.strip() and '"' not in q else None
-    if page == 1 and q.strip():
-        companion_events.searched(bool(hits))  # a kind and a time for the desk companion: not the query, not a hit (W31)
+    near = _first_page_said(session, q, hits, page)
     more = len(hits) > page * limit
     return {
         "query": q,
@@ -169,6 +166,15 @@ def search(
         #: everywhere, where `counts` (the index's size) reads as matches (L-general-132).
         "found": _found_per_kind([*hits, *extras], (*search_index.KINDS, *search_extras.EXTRA_KINDS)),
     }
+
+
+def _first_page_said(session: Session, q: str, hits: list, page: int) -> str | None:
+    """A first page's side effects and its "Maybe you mean": the desk companion hears a search happened, and a search
+    that found nothing names the nearest title, if one is near (L-general-189)."""
+    if page != 1 or not q.strip():
+        return None
+    companion_events.searched(bool(hits))  # a kind and a time for the desk companion: not the query, not a hit (W31)
+    return nearest_title.nearest(session, q) if not hits and '"' not in q else None
 
 
 def _page_total(page: int, more: bool, shown: int, extra: int, deep) -> int | None:  # noqa: ANN001
