@@ -24,3 +24,10 @@ def test_ai_tools_hooks_its_own_chat_badge() -> None:
     hooked = " ".join(_hook_lines("ai-tools.js"))
     for name in ("renderChatActiveModelBadge", "syncFeatureModelSelects", "wireFeatureModelSelects"):
         assert f"{name}()" in hooked, name
+
+
+def test_ai_tools_chat_hook_runs_after_its_consts() -> None:
+    text = (ROOT / "frontend" / "js" / "ai-tools.js").read_text(encoding="utf-8")
+    hook = text.index('onSurface("chat", () => { renderChatActiveModelBadge();')
+    for const in ("const FEATURE_MODEL_SELECTS", "const LOOK_KEYS"):
+        assert text.index(const) < hook, const
