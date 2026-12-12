@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- The Statistics page's Ask box answers what the Ask tab does ("how many notes did I write on Tuesday", "what did I do last week") through one shared answerer, and its miss line names what it counts (L-world-class-937).
 - Meeting notes made without a title now carry their date ("Meeting 2026-12-12 09:30"), a blank required name says why on the page, and no sentence of page copy carries two colons (L-world-class-948).
 - Recordings, Trim: the End slider's last stop is the true end of the take, Save waits until at least a tenth of a second is cut, and the status line drops its error style when a later choice is valid (L-world-class-947).
 - Recorder and Recordings: Stop hands focus to the new state's own act (Stop transcribing, Record, Save), and a redrawn Recordings list (Delete, its Undo, a rename) hands it to the same row or the one in its place, never the page body (L-world-class-935).
