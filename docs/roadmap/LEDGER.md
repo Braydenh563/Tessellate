@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 11 | 0 | 0 | 0 | 11 |
-| all | 0 | 20 | 0 | 0 | 0 | 20 |
+| general | 0 | 12 | 0 | 0 | 0 | 12 |
+| all | 0 | 21 | 0 | 0 | 0 | 21 |
 
 ## graph
 
@@ -56,6 +56,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-441** `general` open, S: Dashboard Tag cloud widget draws its whole tag list twice in one card (owner screenshot: university to late-night, then again). From owner 2026-12-12.
 - [ ] **L-general-442** `general` open, S: Quick sketch: the brush cursor is a hollow ring (dark rim, blue band, empty centre) where it should show the brush as it will paint (filled in the brush colour, at the brush size) like the whiteboard's pen cursor. From owner 2026-12-12.
 - [ ] **L-general-443** `general` open, S: Library OCR region bar ("15% x 17% of page 1", library-ocr-regions.js:535): the Read text and Describe buttons differ in width and height, Read text wraps to two lines (owner: buttons not same size or height). From owner 2026-12-12.
+- [ ] **L-general-444** `general` open, S: Companion speech popup: the inline act button ("Set a reminder") sits on the text line with no gap, is taller than the line so the last line's leading jumps, and the bubble has no space between text and act; acts go on their own row below the text with token spacing, button at the bubble's control height. From owner 2026-12-12.
 
 ## Owner calls
 
