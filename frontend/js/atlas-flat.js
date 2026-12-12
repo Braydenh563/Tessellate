@@ -275,7 +275,9 @@
       if (!atlasTailCalm.rest.on || f.ready || f.job || atlasTailCalm.scroll.on) return;
       //: A blink or the entrance still running, or a pointer passing (`data-atlas-pass`, L-ui-modernisation-367: drawn
       //: there, the copy's style reads and clone landed between two moves of the pass): look again in a second.
-      if (!f.still(buddy) || document.documentElement.hasAttribute("data-atlas-pass")) f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000);
+      //: A spell resting (L-general-438) keeps its own keyframes running, so the figure is never still: asked each
+      //: second, `still` was a style flush a second for the spell's minutes. Its class is looked at, not its animations.
+      if (/\bnmb-act-/.test(buddy.className) || !f.still(buddy) || document.documentElement.hasAttribute("data-atlas-pass")) f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000);
       else f.prepare(buddy);
     }, { timeout: 1000 });
   };

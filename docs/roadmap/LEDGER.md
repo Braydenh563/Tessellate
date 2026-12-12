@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 17 | 0 | 0 | 0 | 17 |
-| general | 0 | 3 | 0 | 0 | 0 | 3 |
-| all | 0 | 89 | 0 | 0 | 0 | 89 |
+| general | 0 | 2 | 0 | 0 | 0 | 2 |
+| all | 0 | 88 | 0 | 0 | 0 | 88 |
 
 ## graph
 
@@ -122,7 +122,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-949** `world-class` open, S: low, bug: when the page takes more than 3 s to load its scripts, the warm-up of the quick note outbox, search, notifications and seven other bundles throws and is skipped, so the outbox is not there if the server then goes away. Fix the class: a timer in an early script calls only what that script declares, or waits for the boot's ready signal. From deep audit 2026-12-12 (whiteboard, owner-requested). Evidence: run: ph1.js boot under load: PAGEERROR 'lazyFiles is not defined' at ensureModule, frontend/js/app.js:1652, called from the 3 s timer at frontend/js/app.js:1851; lazyFiles is declared in frontend/js/lazy-entries.js:579, a later script. Seen once in about 25 boots. From deep-audit-board-1212.
 
 ## general
-- [ ] **L-general-438** `general` open, M: Dashboard main thread pegged at 1000 ms/s for minutes with no input while the companion plays its stars act (nmb-act-stars.nmb-arms): atlasTailFrame 50 to 90 ms x25 to 45 per 10 s, atlasRigFrame 30 to 155 ms, a bundle.js frame loop 80 to 230 ms, #nm-buddy 105 running animations; frames 200 to 512 ms throughout. From owner lag log 2026-12-12b.
 - [ ] **L-general-439** `general` open, M: Forced layouts in companion timers and observers: bundle.js ResizeObserverCallback 236 ms (forced layout 213) on dashboard, bundle.js setTimeout 234 ms (forced layout 218) on notes during nmb-act-wavepointer, frames of 562 and 710 ms on notes before rendering with no script (style and layout) while the companion is away. From owner lag log 2026-12-12b.
 - [ ] **L-general-440** `general` open, M: Slow inputs: pointerup on the hidden #settings-modal overlay 456 ms (after the handlers 452), keydown on the active #notes-subtabs button 360 ms (after 352), pointerout on #whiteboard-container 352 ms (after 343). From owner lag log 2026-12-12b.
 
