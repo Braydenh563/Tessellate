@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9704, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 13974, test files 4132, tests 28953, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9704, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 13974, test files 4132, tests 28954, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9704)
 
@@ -1463,62 +1463,62 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `accentInk` | frontend/js/settings.js:1014 |
-| `accentTone` | frontend/js/settings.js:1018 |
-| `activeAccent` | frontend/js/settings.js:564 |
-| `activePalette` | frontend/js/settings.js:1494 |
-| `activeThemePreset` | frontend/js/settings.js:895 |
-| `appearancePref` | frontend/js/settings.js:912 |
-| `applyAppearance` | frontend/js/settings.js:1238 |
-| `applyCustomAccent` | frontend/js/settings.js:1042 |
-| `applyCustomCss` | frontend/js/settings.js:1086 |
-| `applyCustomCssLegacy` | frontend/js/settings.js:1109 |
-| `applyEffectiveAccent` | frontend/js/settings.js:626 |
-| `applyPageBackground` | frontend/js/settings.js:1059 |
-| `applyResolvedMode` | frontend/js/settings.js:1339 |
-| `applyThemeChoice` | frontend/js/settings.js:1361 |
-| `applyZoomVar` | frontend/js/settings.js:1234 |
-| `bgArtOn` | frontend/js/settings.js:1518 |
-| `bgArtRefreshSeed` | frontend/js/settings.js:1512 |
-| `bgArtStyle` | frontend/js/settings.js:1531 |
-| `bgLuma` | frontend/js/settings.js:1000 |
-| `bumpLogErrorBadge` | frontend/js/settings.js:414 |
-| `closeSettingsModal` | frontend/js/settings.js:335 |
-| `currentAccentHex` | frontend/js/settings.js:581 |
-| `currentPageBackground` | frontend/js/settings.js:1070 |
-| `effectiveDensity` | frontend/js/settings.js:1153 |
-| `effectiveTheme` | frontend/js/settings.js:1301 |
-| `hexRatio` | frontend/js/settings.js:1005 |
-| `hexToHsl` | frontend/js/settings.js:942 |
-| `hexToRgbParts` | frontend/js/settings.js:982 |
-| `hslToHex` | frontend/js/settings.js:963 |
-| `jobDurationWords` | frontend/js/settings.js:1808 |
-| `jobRunLine` | frontend/js/settings.js:1819 |
-| `lessTransparencyWanted` | frontend/js/settings.js:1133 |
-| `logLevelRank` | frontend/js/settings.js:392 |
-| `measureLabelOptics` | frontend/js/settings.js:1190 |
-| `noticePerfMode` | frontend/js/settings.js:1751 |
-| `openSettingsModal` | frontend/js/settings.js:206 |
-| `paintJobLine` | frontend/js/settings.js:1851 |
-| `perfModeOn` | frontend/js/settings.js:1139 |
-| `refreshJobRuns` | frontend/js/settings.js:1867 |
-| `renderActiveLogView` | frontend/js/settings.js:407 |
-| `renderLogErrorBadge` | frontend/js/settings.js:420 |
-| `renderThemeToggle` | frontend/js/settings.js:1329 |
-| `repaintThemeAtOnce` | frontend/js/settings.js:475 |
-| `resolvedTheme` | frontend/js/settings.js:1312 |
-| `scheduleThemeArt` | frontend/js/settings.js:491 |
-| `setSettingsPeek` | frontend/js/settings.js:182 |
+| `accentInk` | frontend/js/settings.js:1022 |
+| `accentTone` | frontend/js/settings.js:1026 |
+| `activeAccent` | frontend/js/settings.js:572 |
+| `activePalette` | frontend/js/settings.js:1502 |
+| `activeThemePreset` | frontend/js/settings.js:903 |
+| `appearancePref` | frontend/js/settings.js:920 |
+| `applyAppearance` | frontend/js/settings.js:1246 |
+| `applyCustomAccent` | frontend/js/settings.js:1050 |
+| `applyCustomCss` | frontend/js/settings.js:1094 |
+| `applyCustomCssLegacy` | frontend/js/settings.js:1117 |
+| `applyEffectiveAccent` | frontend/js/settings.js:634 |
+| `applyPageBackground` | frontend/js/settings.js:1067 |
+| `applyResolvedMode` | frontend/js/settings.js:1347 |
+| `applyThemeChoice` | frontend/js/settings.js:1369 |
+| `applyZoomVar` | frontend/js/settings.js:1242 |
+| `bgArtOn` | frontend/js/settings.js:1526 |
+| `bgArtRefreshSeed` | frontend/js/settings.js:1520 |
+| `bgArtStyle` | frontend/js/settings.js:1539 |
+| `bgLuma` | frontend/js/settings.js:1008 |
+| `bumpLogErrorBadge` | frontend/js/settings.js:422 |
+| `closeSettingsModal` | frontend/js/settings.js:343 |
+| `currentAccentHex` | frontend/js/settings.js:589 |
+| `currentPageBackground` | frontend/js/settings.js:1078 |
+| `effectiveDensity` | frontend/js/settings.js:1161 |
+| `effectiveTheme` | frontend/js/settings.js:1309 |
+| `hexRatio` | frontend/js/settings.js:1013 |
+| `hexToHsl` | frontend/js/settings.js:950 |
+| `hexToRgbParts` | frontend/js/settings.js:990 |
+| `hslToHex` | frontend/js/settings.js:971 |
+| `jobDurationWords` | frontend/js/settings.js:1816 |
+| `jobRunLine` | frontend/js/settings.js:1827 |
+| `lessTransparencyWanted` | frontend/js/settings.js:1141 |
+| `logLevelRank` | frontend/js/settings.js:400 |
+| `measureLabelOptics` | frontend/js/settings.js:1198 |
+| `noticePerfMode` | frontend/js/settings.js:1759 |
+| `openSettingsModal` | frontend/js/settings.js:214 |
+| `paintJobLine` | frontend/js/settings.js:1859 |
+| `perfModeOn` | frontend/js/settings.js:1147 |
+| `refreshJobRuns` | frontend/js/settings.js:1875 |
+| `renderActiveLogView` | frontend/js/settings.js:415 |
+| `renderLogErrorBadge` | frontend/js/settings.js:428 |
+| `renderThemeToggle` | frontend/js/settings.js:1337 |
+| `repaintThemeAtOnce` | frontend/js/settings.js:483 |
+| `resolvedTheme` | frontend/js/settings.js:1320 |
+| `scheduleThemeArt` | frontend/js/settings.js:499 |
+| `setSettingsPeek` | frontend/js/settings.js:190 |
 | `settingsScroller` | frontend/js/settings.js:71 |
-| `showSettingsSection` | frontend/js/settings.js:118 |
-| `smallMachine` | frontend/js/settings.js:1126 |
-| `sortLogRecords` | frontend/js/settings.js:398 |
-| `startBgArt` | frontend/js/settings.js:1536 |
-| `stopBgArt` | frontend/js/settings.js:1522 |
-| `taskLogButton` | frontend/js/settings.js:1728 |
-| `themeValue` | frontend/js/settings.js:905 |
-| `toggleTheme` | frontend/js/settings.js:503 |
-| `updatePeekAvailability` | frontend/js/settings.js:194 |
+| `showSettingsSection` | frontend/js/settings.js:120 |
+| `smallMachine` | frontend/js/settings.js:1134 |
+| `sortLogRecords` | frontend/js/settings.js:406 |
+| `startBgArt` | frontend/js/settings.js:1544 |
+| `stopBgArt` | frontend/js/settings.js:1530 |
+| `taskLogButton` | frontend/js/settings.js:1736 |
+| `themeValue` | frontend/js/settings.js:913 |
+| `toggleTheme` | frontend/js/settings.js:511 |
+| `updatePeekAvailability` | frontend/js/settings.js:202 |
 
 ### frontend/js/account-recovery.js (20)
 
@@ -35771,7 +35771,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28953)
+## Tests (28954)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37763,7 +37763,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_guide_titles_l195.py | 5 |
 | tests/test_guide_what_is_keyword_l_chat_1.py | 2 |
 | tests/test_guide_wordlist_vc15.py | 4 |
-| tests/test_handler_lag_static.py | 25 |
+| tests/test_handler_lag_static.py | 26 |
 | tests/test_hardware_profile.py | 15 |
 | tests/test_harness_audit_1206.py | 18 |
 | tests/test_harness_evals.py | 3 |
@@ -40335,12 +40335,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:84 |
+| Needs hardware | docs/roadmap/LEDGER.md:83 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:79 |
+| Owner calls | docs/roadmap/LEDGER.md:78 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40522,7 +40522,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:89 |
+| Plan session briefs | docs/roadmap/LEDGER.md:88 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40584,25 +40584,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:105 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:189 |
+| chat | docs/roadmap/LEDGER.md:104 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:188 |
 | documents | docs/roadmap/LEDGER.md:45 |
-| documents | docs/roadmap/LEDGER.md:129 |
-| general | docs/roadmap/LEDGER.md:59 |
+| documents | docs/roadmap/LEDGER.md:128 |
+| general | docs/roadmap/LEDGER.md:58 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:93 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:201 |
+| graph | docs/roadmap/LEDGER.md:92 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:200 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:47 |
-| mindmap | docs/roadmap/LEDGER.md:141 |
-| timeline | docs/roadmap/LEDGER.md:52 |
-| timeline | docs/roadmap/LEDGER.md:165 |
+| mindmap | docs/roadmap/LEDGER.md:140 |
+| timeline | docs/roadmap/LEDGER.md:51 |
+| timeline | docs/roadmap/LEDGER.md:164 |
 | ui-modernisation | docs/roadmap/LEDGER.md:49 |
-| ui-modernisation | docs/roadmap/LEDGER.md:153 |
+| ui-modernisation | docs/roadmap/LEDGER.md:152 |
 | whiteboard | docs/roadmap/LEDGER.md:43 |
-| whiteboard | docs/roadmap/LEDGER.md:117 |
-| world-class | docs/roadmap/LEDGER.md:55 |
-| world-class | docs/roadmap/LEDGER.md:177 |
+| whiteboard | docs/roadmap/LEDGER.md:116 |
+| world-class | docs/roadmap/LEDGER.md:54 |
+| world-class | docs/roadmap/LEDGER.md:176 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

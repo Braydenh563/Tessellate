@@ -205,7 +205,7 @@ def test_select_observer_skips_the_shell_it_made():
 def test_settings_panes_are_built_lazily_and_only_the_shown_one_is_visible():
     # The pane-switch budget (scratchpad/ui-sweeps/handlerlag.js, SETTINGS_BAR) rests on these: a pane is built on its
     # first visit (surfaceBuild), and a switch only flips `hidden` on the panes, so no pane but the shown one is styled.
-    body = read("settings.js").split("function showSettingsSection(name)", 1)[1].split("\n}\n", 1)[0]
+    body = read("settings.js").split("function showSettingsSection(name, settle = false)", 1)[1].split("\n}\n", 1)[0]
     assert "surfaceBuild(`settings-${name}`)" in body
     assert '$(`settings-${section}`).classList.toggle("hidden", section !== name)' in body
     assert 'for (const name of SETTINGS_SECTIONS) surfaceBuild' not in body
@@ -238,3 +238,16 @@ def test_settings_search_builds_the_unbuilt_panes_before_the_first_key():
     # The scan takes a deadline since L-world-class-621 (a slice per idle slot); the order asserted is the same.
     assert build < body.index("settingRowsScan.pane(pane, ")
     assert "settingIdle(settingRowsWarm);\n      return;" in body[build:]
+
+
+def test_first_settings_match_paints_before_history_selects_and_job_runs():
+    # L-ui-modernisation-455: recordTabVisit, enhanceAllSelects and refreshJobRuns were 27, 29 and part of
+    # the 55-141 ms showFirstSettingsMatch timer at 4x CPU; they run two frames on, for the pane still shown.
+    tools = read("settings-pane-tools.js")
+    assert "showSettingsSection(first, true)" in tools
+    body = read("settings.js").split("function showSettingsSection(name, settle", 1)[1].split("\n}\n", 1)[0]
+    assert 'if (!settle) recordTabVisit("settings", name);' in body
+    assert "if (!settle) enhanceAllSelects(" in body
+    later = body.split("afterFrames(() => {", 1)[1]
+    assert "currentSettingsSection !== name" in later and "recordTabVisit(" in later and "enhanceAllSelects(" in later
+    assert "function showSettingsSectionEndingPreview(name, settle)" in read("settings-controls-maintenance.js")
