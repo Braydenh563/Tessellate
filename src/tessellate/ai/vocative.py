@@ -155,7 +155,7 @@ def _head(text: str, tokens: list[re.Match], known) -> Address | None:  # noqa: 
         words = [t.group(0) for t in tokens[start:end]]
         after = text[tokens[end - 1].end() :]
         alone = not _WORD.search(after)
-        if not _named_here(words, tokens, end, after, known, kind):
+        if _bare_proper(words[-1], kind, after) or not _named_here(words, tokens, end, after, known, kind):
             continue
         greeting = text[: tokens[start].start()].strip(" ,") if start else ""
         return _addressed(" ".join(words), greeting, after, alone, kind)
@@ -175,6 +175,17 @@ def _named_here(words: list[str], tokens: list[re.Match], end: int, after: str, 
     if _name(words, known, bool(kind) or comma):
         return True
     return kind == "hail" and alone and len(words) == 1 and words[0].lower() not in known and words[0].isalpha()
+
+
+def _bare_proper(word: str, kind: str | None, after: str) -> bool:
+    """A capitalised word standing bare, with no greeting or comma to make it
+    a call, is a thing asked about: "Zotero", "Tesco", "Spotify please"
+    were answered "That's me" (deep audit 1212 AI row 1). A word people call
+    each other by and a "bro" word stay names however they are typed."""
+    if kind or after.lstrip().startswith(","):
+        return False
+    low = word.lower()
+    return word[:1].isupper() and low not in ADDRESS and not _BRO.match(low)
 
 
 def _addressed(name: str, greeting: str, after: str, alone: bool, kind: str | None) -> Address:
