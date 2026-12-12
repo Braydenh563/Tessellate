@@ -15,10 +15,11 @@ from __future__ import annotations
 
 #: After a found answer said in the note's own words, where it came from: the fact
 #: still opens the answer ("and kyoto?" reads the last answer's first words).
+#: None names a note it did not cite, so none says "your notes" or "your note" alone (L-chat-503).
 FOUND_TAILS: tuple[str, ...] = (
-    "That's what you wrote.", "Those are your own words.", "That's straight from your notes.", "You noted that yourself.",
-    "That's how your note puts it.", "Your notes say so.", "That comes from your notes.", "So your notes say.",
-    "That's in your notes.", "You wrote that down.", "That's what your notes have.", "Your note has it that way.",
+    "That's what you wrote.", "Those are your own words.", "You noted that yourself.", "You wrote that down.",
+    "That's how you put it.", "Those are the words you used.", "That is what you recorded.", "You saved that yourself.",
+    "Those are the exact words.", "That is how you worded it.", "You phrased it that way.", "That was your own phrasing.",
 )
 
 #: A measured answer, "Your notes say 50 minutes, in Banana bread: <quote>": `{v}` the value, `{t}` the note.
