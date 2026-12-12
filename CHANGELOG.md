@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- The first-run recovery key offer holds Escape, Skip and the close button while the key is being made, and a key that lands on a closed dialog opens it again: before, Escape mid-request stored a key nobody saw and toasted that none was made. `setBusy(dialog, true)` is the recipe for any dialog whose reply must be seen. L-world-class-939.
 - Deleting a space with its contents now removes its recordings' audio (binned ones too) and its boards' thumbnails from disk: the purge reads every file-backed kind from one registry (`repo/spaces.py` `file_kinds`, a test fails on a scoped model with a file column it lacks). Before, the audio stayed on disk with no row naming it. Check and repair removes recording audio no recording names, older than an hour. L-world-class-938.
 - Quick sketch: the brush ring under the pointer is filled in the ink colour at the brush's size (it was a hollow ring); the eraser stays an open ring (L-general-442).
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).

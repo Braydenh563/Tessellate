@@ -388,10 +388,10 @@
     $("recovery-key-offer").classList.remove("hidden");
     $("recovery-key-show").classList.add("hidden");
     const make = $("recovery-key-make");
-    const skip = $("recovery-key-skip");
     let made = false;
     const onMake = async () => {
       setBusy(make, true, "Making…");
+      setBusy(dialog, true);
       try {
         const body = await apiJson("/auth/recovery-key", {
           method: "POST",
@@ -399,6 +399,8 @@
           ownsAuthErrors: true,
         });
         made = true;
+        //: A key made is a key shown: one that lands on a closed dialog opens it again.
+        if (!dialog.open) return void showRecoveryKey(body.recovery_key);
         $("recovery-key-title").textContent = "Your recovery key";
         $("recovery-key-lead").textContent = RECOVERY_LEAD;
         $("recovery-key-offer").classList.add("hidden");
@@ -410,18 +412,16 @@
         $("recovery-key-error").textContent = error.message;
       } finally {
         setBusy(make, false);
+        setBusy(dialog, false);
       }
     };
-    const onSkip = () => dialog.close();
     make.addEventListener("click", onMake);
-    skip.addEventListener("click", onSkip);
     dialog.addEventListener(
       "close",
       () => {
         make.removeEventListener("click", onMake);
-        skip.removeEventListener("click", onSkip);
         password = "";
-        if (!made) toast("You can make a recovery key later in Settings, Account & security.", "info");
+        if (!made && dialog.getAttribute("aria-busy") !== "true") toast("You can make a recovery key later in Settings, Account & security.", "info");
       },
       { once: true }
     );

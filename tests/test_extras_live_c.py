@@ -1,0 +1,78 @@
+"""The extras audit's browser findings (L-world-class-935 to 948), measured in the real app.
+
+One server per module; each test runs one scenario of `tests/_lane_c_live.js` and reads its JSON.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture(scope="module")
+def scenario(tmp_path_factory: pytest.TempPathFactory):
+    data = tmp_path_factory.mktemp("lane-c-data")
+    port = _free_port()
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "TESSELLATE_NO_AUTO_INSTALL": "1", "TESSELLATE_DATA_DIR": str(data)}
+    log = (data / "server.log").open("w")
+    server = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)],
+        env=env, stdout=log, stderr=log, cwd=ROOT,
+    )
+    try:
+        for _ in range(80):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=1)
+                break
+            except OSError:
+                time.sleep(0.5)
+        else:
+            pytest.skip("the server did not come up")
+        node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data)}
+        node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
+        node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
+
+        def run(name: str, **extra: str) -> dict:
+            got = subprocess.run(
+                ["node", str(ROOT / "tests" / "_lane_c_live.js")], capture_output=True, text=True,
+                env={**node_env, "SCENARIO": name, **extra}, timeout=240,
+            )
+            if "Executable doesn't exist" in got.stderr or "Cannot find module" in got.stderr:
+                pytest.skip("needs playwright and its browser")
+            assert got.returncode == 0, got.stderr[-2000:]
+            out = json.loads(got.stdout.strip().splitlines()[-1])
+            assert "error" not in out, out["error"]
+            return out
+
+        yield run
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
+
+
+def test_the_recovery_offer_holds_its_close_while_the_key_is_made(scenario) -> None:
+    """L-world-class-939: Escape, Skip and the X were taken mid-request; the key was stored unseen."""
+    got = scenario("recoveryHold", RECOVERY_ASK="1")
+    assert got["posted"] == 1, got
+    assert got["afterEscape"] and got["afterSkip"], f"the dialog closed while the key was being made: {got}"
+    assert got["shown"]["open"] and got["shown"]["key"] > 10, f"the key made was not shown: {got}"
+    assert not any("later in Settings" in t for t in got["shown"]["toasts"]), got
+    assert got["closedAfter"], "once settled, the dialog closes as before"
