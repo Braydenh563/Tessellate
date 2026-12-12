@@ -134,6 +134,11 @@ def entries(db: Session, ids: list[int]) -> list[Entry]:
     return list(db.scalars(select(Entry).where(Entry.id.in_(ids))).all()) if ids else []
 
 
+def made_by_key(db: Session, model: type, key: str):
+    """The row of `model` a board outbox resend already made under `client_key`, or None."""
+    return db.scalars(select(model).where(model.client_key == key)).first()
+
+
 def object_by_id(db: Session, object_id: int) -> WhiteboardObject | None:
     """One board object (a map topic, a card) by id, or None."""
     return db.get(WhiteboardObject, object_id)

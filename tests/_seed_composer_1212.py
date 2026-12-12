@@ -63,3 +63,25 @@ def seed(session) -> dict[str, int]:
         ids[content.split("\n", 1)[0].lstrip("# ")] = entry.id
     session.commit()
     return ids
+
+
+#: (text, due, made, done): seven reminders as the audit's notebook had them,
+#: two overdue, one due today, four ahead (L-chat-484).
+REMINDERS = [
+ ("Book car service", "2026-12-09T09:00", "2026-12-01T10:00", False),
+ ("Renew passport", "2026-12-11T09:00", "2026-12-01T10:00", False),
+ ("Call the bank", "2026-12-12T16:00", "2026-12-07T10:00", False),
+ ("Send Dana the plan", "2026-12-18T09:00", "2026-12-11T10:00", False),
+ ("Dentist filling", "2026-12-18T10:00", "2026-12-01T11:00", False),
+ ("Pay rent", "2026-12-31T09:00", "2026-12-02T10:00", False),
+ ("Email the beta testers", "2026-12-15T09:00", "2026-12-09T15:00", False),
+]
+
+
+def seed_reminders(session) -> None:
+    """Add `REMINDERS`, dated as the audit dated them."""
+    from tessellate.core.database import Reminder
+
+    for text, due, made, done in REMINDERS:
+        session.add(Reminder(text=text, due_at=datetime.fromisoformat(due), done=done, created_at=datetime.fromisoformat(made)))
+    session.commit()

@@ -447,6 +447,18 @@ def test_code_symbols(ext, text, symbols):
     assert run(["docCodeSymbols"], _const("DOC_SYMBOL_EXTS") + _SYMBOLS, [["symbols", ext, text]])[0] == symbols
 
 
+def test_the_symbol_walk_builds_a_node_only_for_a_name_it_reads():
+    """L-timeline-21: `ref.node` for every node of a 456,000-character file was
+    40 to 62 ms of each pause at 4x CPU; the name check first makes it 23 to 25.
+    Every name the switch reads is in the set, or that symbol kind would vanish."""
+    body = _function("docCodeSymbols")
+    check = body.index("if (!docCodeSymbols.nodes.has(ref.name)) return;")
+    assert check < body.index("const node = ref.node;")
+    names = set(re.findall(r'"(\w+)"', body[body.index("docCodeSymbols.nodes ||= new Set([") :].split("]);")[0]))
+    cases = set(re.findall(r'case "(\w+)":', body))
+    assert cases and cases == names, (cases ^ names)
+
+
 def test_the_outline_reads_symbols_for_code_and_never_moves_them():
     outline = _function("renderDocOutline")
     assert "if (fileType.previewable) headings = docScanHeadings(text);" in outline

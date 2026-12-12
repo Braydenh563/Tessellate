@@ -516,7 +516,7 @@ function showNotesSection(name, { focus = false } = {}) {
   paintAssistantHeads($(wanted) || document);
   //: The connections rail belongs to the list (notes-list.js): it leaves with
   //: Browse and comes back with it.
-  scheduleNotesRail();
+  scheduleNotesRail(wanted === "browse");
   // A textarea measured while its section is display:none reports
   // scrollHeight 0, so autoGrow collapsed the capture box to its minimum and
   // it only sprang open once clicked (user-reported). Re-measure now that the

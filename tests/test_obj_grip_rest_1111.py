@@ -20,7 +20,8 @@ def test_a_card_gets_its_grip_after_the_pointer_rests_on_it() -> None:
     look = _look()
     # One `show(` call per look (test_open_note_lag_1667): both paths go through `showNext`.
     assert "const showNext = () => show(next);" in look
-    assert "rested = setTimeout(showNext, OBJ_GRIP_REST_MS)" in look, "a new card waits for the rest"
+    #: The rest's end now also waits for a frame (L-general-508), so the timer's callback is a closure.
+    assert re.search(r"rested = setTimeout\(\(\) => afterFrames\([\s\S]*showNext\(\)[\s\S]*OBJ_GRIP_REST_MS\)", look), "a new card waits for the rest"
     assert "if (next === card) return showNext()" in look, "the card already holding the grip is kept at once"
     assert re.search(r"const OBJ_GRIP_REST_MS = \d+;", JS)
 

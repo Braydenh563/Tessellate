@@ -1,4 +1,4 @@
-"""Source text: the follow-up label and the reset button's words are copy in the page and its script, so the check reads them as text (L-chat-547)."""
+"""Source text: the next-question label and the reset button's words are copy in the page and its script, so the check reads them as text (L-chat-547)."""
 
 from __future__ import annotations
 

@@ -109,7 +109,9 @@ def test_reminders_asked_for_a_window_are_that_windows(client, session):
     session.commit()
     text = _ask(client, "what reminders do I have this week", use_tools=False)["text"]
     assert "Water the plants" in text and "Book the venue" not in text
-    assert "this week" in text and "Heads up" not in text
+    #: The suite clock is a Saturday: "this week" asked then is the seven days ahead (C50), now said
+    #: as "the next seven days" so "this week" in an answer is only ever Monday to Sunday (L-chat-484).
+    assert "in the next seven days" in text and "Heads up" not in text
 
 
 @pytest.mark.parametrize(

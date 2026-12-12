@@ -30,6 +30,9 @@ _FRAME = frozenset(
     "note notes do this that app tessellate from with and but than into about at by as be was were will your our "
     "their them they me us so if then just also".split()
 )
+#: "how do my two voice memo ideas differ": comparing the person's own things is a notes compare, never the
+#: Guide's topic on a word it shares ("voice", L-chat-562).
+_NOTES_COMPARE = re.compile(r"\b(?:my|our)\b.*\b(?:differ|differs|different|difference|compare|versus|vs)\b", re.I)
 _PLACE = re.compile(r"\b(?:Library|menu|filter|tab|Settings|sidebar|panel|bar|button|section|list)\b")
 _KEYS = re.compile(r"\b(?:Ctrl|Cmd|Alt|Shift)\b")
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z“\"])")
@@ -102,7 +105,7 @@ def answer(session: Session, typed: str) -> str | None:
     from tessellate.ai import help_chat
 
     question = " ".join(str(typed or "").replace("?", " ").split())
-    if len(question) > 140 or not _FRAMED.match(question):
+    if len(question) > 140 or not _FRAMED.match(question) or _NOTES_COMPARE.search(question):
         return None
     #: A time named ("how should I spread my tasks this week") is the person's days, never the app's (z57).
     from tessellate.ai import when

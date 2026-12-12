@@ -54,7 +54,7 @@ def test_a_card_over_the_open_tray_is_carried_not_reordered():
 
 def test_the_grip_stays_off_a_popup_over_the_card():
     drag = frontend_text("js/obj-drag.js")
-    show = drag[drag.index("document.elementsFromPoint(left"):]
+    show = drag[drag.index("const under = objTopAt(left"):]  # the top hit first (L-general-508)
     assert "return hide();" in show[: show.index("grip.classList.add(\"is-on\")")]
 
 

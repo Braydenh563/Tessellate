@@ -22,7 +22,8 @@ def test_a_long_first_clause_is_six_words_then_an_ellipsis():
 
 
 def test_a_title_only_note_is_still_only_a_title():
-    assert "Only a title" in _line("Moss monster names")
+    #: L-chat-485 (audit 16): a summary line never says "Only a title"; a note that is all name is its link alone.
+    assert _line("Moss monster names") == "- [**Moss monster names**](#/notes/1)"
 
 
 def test_two_notes_that_start_alike_get_two_names():
