@@ -13676,7 +13676,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 }
 
 #entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links) > .entry-meta {
-  flex: 1 0 auto;
+  /* Shrinks (min-width 0 above): at shrink 0 the line kept its content width
+     inside a 272px card, `fitNoteMetas` saw no overflow to fold, and a
+     suggested tag's buttons sat 43px past the viewport (fonts-a, system
+     font, 1440). */
+  flex: 1 1 auto;
   width: auto;
   order: 2;
 }
@@ -17786,10 +17790,6 @@ header#top-bar[data-scrolled="1"],
 @media (max-width: 599.98px) {
   #entry-list > li:not(:has(textarea)) {
     padding-top: var(--space-4);
-  }
-  /* The facts line shrinks (L-ui-modernisation-439). */
-  #entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)) > .entry-meta.note-meta {
-    flex-shrink: 1;
   }
   /* The meta line's height (a 44px box hung off the card's corner, owner);
      the ::after, placed on .menu-wrap (positioned for its menu), gives a
