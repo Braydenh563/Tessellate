@@ -28,7 +28,19 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+import tessellate.ai.tools.windows as windows
+from tessellate.ai.tools.windows import file_kind
+
 from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _keyword_context, _limit_arg
+
+#: Words that carry no search meaning in a request like "the receipt from the hardware store".
+_FILLER = {"a", "an", "the", "of", "from", "for", "to", "in", "on", "my", "me", "and", "or", "with", "about", "that", "this", "file", "files"}
+
+
+def _words(query: str) -> list[str]:
+    """The words of a query worth matching: no filler, and no word a plural of another."""
+    words = [w for w in "".join(c if c.isalnum() else " " for c in query.lower()).split() if w not in _FILLER]
+    return words or query.lower().split()
 
 #: How much extracted text one `read_file` may return. A scanned page can run
 #: to thousands of characters and every one of them is prompt tokens; a
@@ -67,6 +79,8 @@ def _file_text(row) -> str:  # noqa: ANN001  # MediaUpload or Attachment
 
 
 def _matches(row, needle: str) -> bool:  # noqa: ANN001
+    """Every word of the query is somewhere in the name, caption or text, in any order; a plural
+    ("receipts") matches its singular, and a query that is one phrase still matches as one."""
     if not needle:
         return True
     haystack = " ".join(
@@ -77,7 +91,10 @@ def _matches(row, needle: str) -> bool:  # noqa: ANN001
             _file_text(row),
         )
     )
-    return needle in haystack.lower()
+    lowered = haystack.lower()
+    if needle in lowered:
+        return True
+    return all(word in lowered or (word.endswith("s") and word[:-1] in lowered) for word in _words(needle))
 
 
 def _media_row(upload, needle: str = "") -> dict:  # noqa: ANN001
@@ -119,19 +136,33 @@ def _attachment_row(attachment, entry, needle: str = "") -> dict:  # noqa: ANN00
 
 
 def _search_files(session: Session, args: dict) -> dict:
+    """Uploaded files by words, by `kind` (image, audio, file; or `upload` / `attachment` for the table) and by the day they were added."""
+    from tessellate.ai.tools.everything import kind_of
     from tessellate.core.database import Attachment, Entry, MediaUpload
 
     needle = str(args.get("query") or "").strip().lower()
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
+    word = str(args.get("kind") or "").strip().lower()
+    source = word if word in ("upload", "attachment") else ""
+    wanted = "" if source else kind_of(word)
+    if wanted and wanted not in ("image", "audio", "file"):
+        raise ToolError("kind is image, audio or file (or upload, attachment); list_everything lists the other kinds.")
+    since, until = args.get("since"), args.get("until")
     rows: list[dict] = []
+    counts: dict[str, int] = {}
 
-    for upload in session.scalars(select(MediaUpload).where(MediaUpload.board_only.is_(False)).order_by(MediaUpload.id.desc())):
-        if _matches(upload, needle):
-            rows.append(_media_row(upload, needle))
-        if len(rows) >= limit:
-            break
+    def take(row, made, build) -> None:  # noqa: ANN001
+        kind = file_kind(row)
+        if (wanted and kind != wanted) or not _matches(row, needle) or ((since or until) and not windows.inside([made], since, until)):
+            return
+        counts[kind] = counts.get(kind, 0) + 1
+        if len(rows) < limit:
+            rows.append({**build(), "type": kind})
 
-    if len(rows) < limit:
+    if source != "attachment":
+        for upload in session.scalars(select(MediaUpload).where(MediaUpload.board_only.is_(False)).order_by(MediaUpload.id.desc())):
+            take(upload, upload.created_at, lambda u=upload: _media_row(u, needle))
+    if source != "upload":
         pairs = session.execute(
             select(Attachment, Entry)
             .join(Entry, Entry.id == Attachment.entry_id)
@@ -139,21 +170,22 @@ def _search_files(session: Session, args: dict) -> dict:
             .order_by(Attachment.id.desc())
         )
         for attachment, entry in pairs:
-            if _matches(attachment, needle):
-                rows.append(_attachment_row(attachment, entry, needle))
-            if len(rows) >= limit:
-                break
+            take(attachment, attachment.created_at, lambda a=attachment, e=entry: _attachment_row(a, e, needle))
 
+    total = sum(counts.values())
+    window = windows.said(since, until)
     return {
         "files": rows,
         "found": len(rows),
+        "total_matching": total,
+        "counts": counts,
         "note_to_model": (
             "`kind` says which table a row is in and the two have separate id "
-            "spaces: pass both back to read_file. Text comes from OCR or a "
-            "vision model, so it can be imperfect; quote it as what the file "
+            "spaces: pass both back to read_file. `type` says image, audio or file. "
+            "Text comes from OCR or a vision model, so it can be imperfect; quote it as what the file "
             "appears to say rather than as fact."
         ),
-        "label": f"ph:folder-open Searched files for “{_clip(needle, 30) or 'everything'}”",
+        "label": f"ph:folder-open Searched files for “{_clip(needle, 30) or 'everything'}”" + (f" ({window})" if window else ""),
     }
 
 
