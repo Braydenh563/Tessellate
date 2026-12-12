@@ -238,8 +238,7 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
 //: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
 lockSeen.quiet = () => document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
-//: The window title is bare while that class is on, so it repaints with it.
-lockSeen.paint = () => (lockSeen.quiet(), paintTitle());
+lockSeen.paint = () => (lockSeen.quiet(), paintTitle()); //: the window title is bare while that class is on
 lockSeen.quiet();
 new MutationObserver(() => {
   lockSeen.paint();
@@ -326,8 +325,7 @@ function lockFailed(error) {
 }
 async function submitLockForm() {
   if ($("lock-submit").disabled && $("lock-submit")._waitTimer) {
-    $("lock-submit")._queued = true;
-    $("lock-error").textContent = "Got it. Unlocking as soon as the wait ends.";
+    ($("lock-submit")._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends.");
     return;
   }
   const password = $("lock-password").value;
@@ -1429,8 +1427,7 @@ onSurface("notes", () => {
   });
 });
 onSurface("notes", () => {
-  //: A page turn lands on the new page's first row (L-general-472): the list paints in chunks after this returns,
-  //: so the landing is done by the first chunk (`noteEngine.landOnFirstNote`, notes-list-view.js), not here.
+  //: A page turn lands on the new page's first row (L-general-472), done by the first chunk (`noteEngine.landOnFirstNote`).
   const turnNotesPage = (step) => {
     if (notesCurrentPage + step < 1) return;
     notesCurrentPage += step; // clamped back down inside renderEntries if this overshoots
