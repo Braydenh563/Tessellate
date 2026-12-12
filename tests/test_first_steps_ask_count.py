@@ -9,5 +9,6 @@ FIRST_RUN = Path(__file__).resolve().parents[1] / "frontend" / "js" / "first-run
 
 def test_a_cached_zero_is_read_again() -> None:
     body = FIRST_RUN.read_text(encoding="utf-8").split("async function firstStepsRead()", 1)[1].split("\n}\n", 1)[0]
-    assert 'askBadgeTotal ? { total: askBadgeTotal } : apiJson("/ask-history/stats")' in body
+    #: The read gained `{ cacheMs: 5000 }` and a catch (a request cache, not a trust in the badge); the 0 is still re-read.
+    assert 'askBadgeTotal ? { total: askBadgeTotal } : apiJson("/ask-history/stats", ' in body
     assert "askBadgeTotal === null ?" not in body, "a 0 the badge read before the answer was kept is trusted"

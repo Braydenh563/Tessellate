@@ -580,7 +580,7 @@ def _feeling(text: str) -> bool:
 #: Labels for a fact in a note with no heading of its own, first match wins.
 _CUES: tuple[tuple[str, re.Pattern], ...] = (
     ("Booked", re.compile(r"\b(is|are|was|were|all) booked\b", re.I)),
-    ("Where you landed", re.compile(r"\b(leaning towards|decided|going with|chose|picked|settled on)\b", re.I)),
+    ("Where you landed", re.compile(r"\b(leaning towards|decided|going with|chose|picked|settled on|changed (?:my|our) mind)\b", re.I)),
     ("What you want", re.compile(r"\b(i|you) (want|need) (it|one|them)\b|\blooking for\b", re.I)),
     ("Prices", re.compile(r"\$\s?\d.*\$\s?\d")),
     ("Your aim", re.compile(r"^(trying|aiming|hoping|planning) to\b", re.I)),

@@ -1111,7 +1111,7 @@ docCodeScan.kit = {
     st.i += 1;
   },
 
-  //: The end of the text: the last line closes, and whatever is still open is a problem.
+  //: The end of the text: the last line closes, and any bracket left unclosed is a problem.
   finish(st) {
     const { text, profile, problems, n } = st;
     const { line, mode, quote } = st;

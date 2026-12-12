@@ -176,6 +176,56 @@ console.log(JSON.stringify({
     assert not any(got[k] for k in ("heading", "task", "aboveUnderline", "fence", "newline", "joinLines")), got
 
 
+@needs_node
+def test_a_code_edit_is_outline_neutral_only_away_from_declarations_brackets_and_indent():
+    """L-timeline-21: a code file's outline is its symbols, and rebuilding them
+    after every pause was 49 ms of docCodeSymbols in a 74 ms renderDocOutline
+    (4x CPU, 456,000-character JS file). A symbol's name sits on its own line,
+    next to a keyword or a bracket; a one-line edit touching neither, nor the
+    indent, leaves every symbol and line number as it was. CSS selectors can
+    span lines, so CSS edits always count."""
+    nested = _function(DOCS, "  function outlineNeutral() {", "  ")
+    js = "function a(x) {\\n  total += step;\\n  // a note here\\n  const f = () => 1;\\n  const g =\\n}\\n"
+    py = "def a(x):\\n    total += step\\n"
+    got = _node(
+        _FAKE_DOC
+        + "const DOC_SYMBOL_EXTS = new Set([\"js\", \"ts\", \"py\", \"css\"]);\n"
+        + "let ext = \"js\";\n"
+        + "const docFileType = () => ({ previewable: false, ext });\n"
+        + "const neutral = (update, kind = \"js\") => {\n  ext = kind;\n"
+        + nested
+        + "\n  return outlineNeutral();\n};\n"
+        + f"const J = \"{js}\", P = \"{py}\";\n"
+        + """
+const at = (T, s) => T.indexOf(s);
+const put = (T, s, insert, kind) => neutral(edit(T, at(T, s), at(T, s), insert), kind);
+console.log(JSON.stringify({
+  plain: put(J, "step", "x"),
+  comment: put(J, "note", "x"),
+  blockComment: put(J, "note", "/*"),
+  continued: put(J, "g =", "h"),
+  declaration: put(J, "a(x)", "b"),
+  arrow: put(J, "f =", "g"),
+  bracket: put(J, "step", "("),
+  quote: put(J, "step", "'"),
+  newline: put(J, "step", "\\n"),
+  indent: put(J, "total", " "),
+  pyPlain: put(P, "step", "x", "py"),
+  pyDef: put(P, "a(x)", "b", "py"),
+  pyIndent: neutral(edit(P, at(P, "total") - 4, at(P, "total") - 3, ""), "py"),
+  css: neutral(edit("a {\\n  color: red;\\n}\\n", 12, 12, "x"), "css"),
+  noSymbols: put(J, "a(x)", "(", "json"),
+}));
+"""
+    )
+    assert got["plain"] is True and got["comment"] is True, got
+    assert got["pyPlain"] is True and got["noSymbols"] is True, got
+    assert not any(
+        got[k]
+        for k in ("declaration", "arrow", "continued", "blockComment", "bracket", "quote", "newline", "indent", "pyDef", "pyIndent", "css")
+    ), got
+
+
 def test_the_caret_spy_waits_for_a_line_change_and_reads_in_the_engines_measure():
     update = _function(DOCS, "function docCmUpdate(")
     assert "if (line !== docCmUpdate.spyLine)" in update

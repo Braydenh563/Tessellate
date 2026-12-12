@@ -51,7 +51,6 @@ in the panel beside the file readings (`reading`, a Job on the request's thread)
 from __future__ import annotations
 
 import contextlib
-import contextvars
 import importlib
 import itertools
 import logging
@@ -62,7 +61,7 @@ import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future
 
-from tessellate.core import jobruns, jobstore, model_gate, origin
+from tessellate.core import jobcarry, jobruns, jobstore, model_gate, origin
 
 logger = logging.getLogger("tessellate.jobs")
 
@@ -858,29 +857,20 @@ def readings() -> list[dict]:
 
 # -- jobs off the pool: a thread of its own (WORLD_CLASS_PLAN 26.2, decision 58)
 #
-# A thread nobody can list or stop is the bug behind "the app would not quit"
-# and "a second embedding pass started under the first". Work with progress
-# goes through the pool and `jobruns`; a one-shot or a watcher that does not
-# is a `thread` Job: `thread(name, target, stop=...)` runs `target` on a
-# daemon thread and keeps the Job until it returns, so the Tasks panel and a
-# shutdown can ask what is running and ask it to stop. `stop` is optional on
-# purpose: a thread that ends by itself within seconds (a DNS probe) has
-# nothing to stop; a long-lived one names how it stops.
+# A thread nobody can list or stop is the bug behind "the app would not quit" and "a second embedding pass started
+# under the first". Work with progress goes through the pool and `jobruns`; a one-shot or a watcher is a `thread` Job:
+# `thread(name, target, stop=...)` keeps the Job until `target` returns, so the Tasks panel and a shutdown can ask
+# what runs and ask it to stop. `stop` is optional: a thread that ends within seconds (a DNS probe) has nothing to stop.
 
 
 def thread(name: str, target: Callable[[], None], stop: Callable[[], None] | None = None) -> threading.Thread:
     """Run `target` on a named daemon thread, listed as a Job until it returns."""
     job = Job(next(_side_seq), name, None, name=name, seat="thread", stopper=stop)
-    #: What caused it, carried over: the request in flight (a model call this thread makes is named for it, "Write the
-    #: dashboard greeting", not "AI request to <model>"), the run being advanced (its lines go there) and who started
-    #: the work (`jobruns.started_by`). A new thread has none of them (L-chat-559).
-    context = contextvars.copy_context()
-    parent, started, why = jobruns.active(), jobruns.origin_now(), jobruns.why_now()
+    work = jobcarry.carried(target)  #: what caused it comes along (L-chat-559)
 
     def run() -> None:
         try:
-            with jobruns.bound(parent), jobruns.started_by(started, why):
-                context.run(target)
+            work()
         finally:
             _unseat(job)
 
