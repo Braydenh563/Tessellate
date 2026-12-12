@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 11 | 0 | 0 | 0 | 11 |
-| all | 0 | 19 | 0 | 0 | 0 | 19 |
+| general | 0 | 10 | 0 | 0 | 0 | 10 |
+| all | 0 | 18 | 0 | 0 | 0 | 18 |
 
 ## graph
 
@@ -54,7 +54,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-440** `general` open, M: Slow inputs: pointerup on the hidden #settings-modal overlay 456 ms (after the handlers 452), keydown on the active #notes-subtabs button 360 ms (after 352), pointerout on #whiteboard-container 352 ms (after 343). From owner lag log 2026-12-12b.
 - [ ] **L-general-441** `general` open, S: Dashboard Tag cloud widget draws its whole tag list twice in one card (owner screenshot: university to late-night, then again). From owner 2026-12-12.
 - [ ] **L-general-442** `general` open, S: Quick sketch: the brush cursor is a hollow ring (dark rim, blue band, empty centre) where it should show the brush as it will paint (filled in the brush colour, at the brush size) like the whiteboard's pen cursor. From owner 2026-12-12.
-- [ ] **L-general-443** `general` open, S: Library OCR region bar ("15% x 17% of page 1", library-ocr-regions.js:535): the Read text and Describe buttons differ in width and height, Read text wraps to two lines (owner: buttons not same size or height). From owner 2026-12-12.
 
 ## Owner calls
 
