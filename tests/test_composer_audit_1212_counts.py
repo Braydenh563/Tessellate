@@ -24,3 +24,13 @@ def test_tied_categories_are_said_together(client, session, monkeypatch):
     said = _chat(client, "summarise my week")["text"]
     assert "then **" not in said, said
     assert "(two each)" in said, said
+
+
+def test_also_says_each_fact_as_its_own_sentence(client, session, monkeypatch):
+    """Row 20 (L-chat-489), in part: "**Also:** Booked for 18 November at 10:30; Costs $220." joined two sentences with "; Capital"."""
+    pin_clock(monkeypatch, NOW)
+    manager.create_entry(session, "Dentist said I need a filling. Booked for 18 November at 10:30. Costs $220.", "Health", tags=["dentist"])
+    session.commit()
+    said = _chat(client, "tell me about the dentist")["text"]
+    assert "; Costs" not in said and "; Booked" not in said, said
+    assert "Costs $220." in said, said
