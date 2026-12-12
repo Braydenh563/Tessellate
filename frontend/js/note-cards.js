@@ -342,12 +342,29 @@ const noteMetaFitWidth = new WeakMap();
 const noteMetaFitDue = new Set();
 const noteMetaFit = new ResizeObserver((seen) => {
   for (const { target, contentRect: { width } } of seen) {
-    if (!width || noteMetaFitWidth.get(target) === width) continue;
+    //: A line still measuring was never fitted (its list hid before the fit): shown again, it is fitted then.
+    if (!width || (noteMetaFitWidth.get(target) === width && !target.classList.contains("is-measuring"))) continue;
     noteMetaFitWidth.set(target, width);
     if (noteMetaFitDue.size === 0) afterFrames(() => setTimeout(fitNoteMetasDue), 1);
     noteMetaFitDue.add(target);
   }
 });
+//: **A line is born measuring** (L-general-508): built in the state the fit measures in (`is-measuring`, every tag
+//: shown, the "+N" counting them all but not seen), so its first fit reads the frame's own layout and writes once.
+//: Reset first, as a refit is, every fit in a 30-step wheel forced a layout of the rows the window had just built
+//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn,
+//: and so is a phone's: it wraps rather than folds (L-ui-modernisation-439), so it is never over as drawn.
+noteMetaFit.observe = (meta) => {
+  const more = meta.querySelector(":scope > .note-meta-more");
+  if (more && !noteMetaFitWidth.has(meta) && !matchMedia("(max-width: 599.98px)").matches) {
+    const folds = meta.querySelectorAll(":scope > [data-tag]").length;
+    more.hidden = !folds;
+    more.firstChild.textContent = `+${folds}`;
+    more.style.visibility = "hidden";
+    meta.classList.add("is-measuring");
+  }
+  ResizeObserver.prototype.observe.call(noteMetaFit, meta);
+};
 function fitNoteMetasDue() {
   const due = [...noteMetaFitDue];
   noteMetaFitDue.clear();
@@ -382,12 +399,29 @@ function fitNoteMetas(metas) {
       }
     } else drawn.push({ meta, more, folds: [...meta.querySelectorAll(":scope > [data-tag]")] });
   }
+  const right = (el) => el.getBoundingClientRect().right;
+  //: A first child has no left neighbour (a phone resize, seen in the perch
+  //: sweep): measure from its parent's left edge instead.
+  const before = (el) => (el.previousElementSibling ? right(el.previousElementSibling) : el.parentElement.getBoundingClientRect().left);
+  const span = (el) => right(el) - before(el);
   //: Most lines fit as drawn: nothing folded, nothing cut, nothing over.
   //: Those are left alone (one shared read), and only the rest are refitted.
+  //: A line born measuring is over only by more than its "+N", and one that is not is settled with the writes.
+  const born = new Set();
+  const settled = [];
   const cut = (meta) => [...meta.querySelectorAll(":scope > .chip > .ph-text")].some((t) => t.scrollWidth > t.clientWidth);
-  const lines = drawn.filter(({ meta }) => meta.scrollWidth > meta.clientWidth
-    || meta.querySelector(":scope > [data-tag][hidden], :scope > .is-icon, :scope > .entry-date > .entry-edited[hidden]") || cut(meta));
+  const lines = drawn.filter(({ meta, more }) => {
+    if (!meta.classList.contains("is-measuring")) {
+      return meta.scrollWidth > meta.clientWidth
+        || meta.querySelector(":scope > [data-tag][hidden], :scope > .is-icon, :scope > .entry-date > .entry-edited[hidden]") || cut(meta);
+    }
+    born.add(meta);
+    if (meta.scrollWidth - (more.hidden ? 0 : span(more)) > meta.clientWidth) return true;
+    settled.push({ meta, more, fits: true });
+    return false;
+  });
   for (const { meta, more, folds } of lines) {
+    if (born.has(meta)) continue;
     for (const el of folds) el.hidden = false;
     const edited = meta.querySelector(":scope > .entry-date > .entry-edited");
     if (edited) edited.hidden = false;
@@ -396,10 +430,6 @@ function fitNoteMetas(metas) {
     more.firstChild.textContent = `+${folds.length}`;
     meta.classList.add("is-measuring");
   }
-  const right = (el) => el.getBoundingClientRect().right;
-  //: A first child has no left neighbour (a phone resize, seen in the perch
-  //: sweep): measure from its parent's left edge instead.
-  const before = (el) => (el.previousElementSibling ? right(el.previousElementSibling) : el.parentElement.getBoundingClientRect().left);
   for (const line of lines) {
     let over = line.meta.scrollWidth - line.meta.clientWidth;
     line.fold = [];
@@ -452,6 +482,11 @@ function fitNoteMetas(metas) {
     more.firstChild.textContent = `+${fold.length}`;
     more.setAttribute("aria-label", nounCount(fold.length, "more tag", "more tags"));
     more.title = fold.map((el) => `#${el.dataset.tag}`).reverse().join(" ");
+    settled.push(line);
+  }
+  for (const { meta, more, fits } of settled) {
+    if (fits) more.hidden = true;
+    more.style.visibility = "";
     meta.classList.remove("is-measuring");
   }
 }
