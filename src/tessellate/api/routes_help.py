@@ -62,25 +62,30 @@ class AskBody(BaseModel):
     actions: list[str] = Field(default_factory=list, max_length=10)
 
 
-_TOPICS_CACHE: dict[str, object] = {}
+_TOPICS_CACHE: dict[str, tuple[bytes, str]] = {}
 
 
 @router.get("/topics")
-def topics(request: Request) -> Response:
+def topics(request: Request, slim: bool = False) -> Response:
     """Every help entry, grouped, for Settings, Help to list (INBOX 448): one
     source for the page and the Guide, where the page used to be a copy.
 
     The listing is fixed for the life of the process, so it is encoded once and
     answered 304 to a repeat ask (L-general-120: 445 KB, built and encoded per call)."""
-    if not _TOPICS_CACHE:
-        raw = json.dumps(help_chat.help_listing(), separators=(",", ":")).encode()
-        _TOPICS_CACHE["body"] = raw
-        _TOPICS_CACHE["tag"] = '"' + hashlib.sha1(raw).hexdigest()[:16] + '"'
-    tag = str(_TOPICS_CACHE["tag"])
+    #: `slim=true` leaves out each entry's text and picture: the Settings search lists and matches the titles, leads and keywords from
+    #: 129 KB instead of 454 KB (L-general-514); the Help pane and the Guide ask for the whole.
+    key = "slim" if slim else "full"
+    if key not in _TOPICS_CACHE:
+        listing = help_chat.help_listing()
+        if slim:
+            listing = {"groups": [{"title": g["title"], "topics": [{k: v for k, v in t.items() if k not in ("body", "image")} for t in g["topics"]]} for g in listing["groups"]]}
+        raw = json.dumps(listing, separators=(",", ":")).encode()
+        _TOPICS_CACHE[key] = (raw, '"' + hashlib.sha1(raw).hexdigest()[:16] + '"')
+    raw, tag = _TOPICS_CACHE[key]
     headers = {"ETag": tag, "Cache-Control": "no-cache"}
     if request.headers.get("if-none-match") == tag:
         return Response(status_code=304, headers=headers)
-    return Response(content=_TOPICS_CACHE["body"], media_type="application/json", headers=headers)
+    return Response(content=raw, media_type="application/json", headers=headers)
 
 
 @router.post("/ask")

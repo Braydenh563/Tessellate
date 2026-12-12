@@ -8295,7 +8295,7 @@ def test_the_help_accordion_is_thirteen_named_groups_drawn_by_one_builder() -> N
 
     assert tuple(title for title, _ in HELP_GROUPS) == HELP_ACCORDIONS
     js = frontend_text("settings-find.js")
-    draw = js[js.index("function renderHelpTopics()") :][:1800]
+    draw = js[js.index("function renderHelpTopics(") :][:2200]
     assert 'list.className = "help-accordion"' in draw and "list.dataset.helpGroup = group.title" in draw
     assert 'document.createElement("h3")' in draw, "a group head is an h3 above its accordion"
     row = js[js.index("function helpTopicRow(") :][:600]

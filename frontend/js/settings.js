@@ -125,7 +125,7 @@ function showSettingsSection(name) {
   if (name === "help") renderTourReplay();
   //: Help's topics (about 2,100 nodes, from the Guide's own table, settings-find.js) are
   //: drawn when Help is shown or Settings is searched (filterSettings), not on every open; `?.` covers a bundle that failed to load.
-  if (name === "help") window.renderHelpTopics?.();
+  if (name === "help") window.renderHelpTopics?.(true);
   //: Reported: reopening Settings lands on Models "but the scroll doesn't
   //: reset", so the first section opened halfway down. The section's own
   //: scrolling ancestor goes back to the top whenever the section changes.
