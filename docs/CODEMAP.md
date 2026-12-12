@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9642, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13871, test files 4030, tests 28516, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9642, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13871, test files 4031, tests 28529, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9642)
 
@@ -247,114 +247,114 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `rowWindowCarry` | frontend/js/row-window.js:43 |
 | `rowWindowFarRows` | frontend/js/row-window.js:83 |
-| `rowWindowFold` | frontend/js/row-window.js:205 |
+| `rowWindowFold` | frontend/js/row-window.js:206 |
 | `rowWindowFoldGroups` | frontend/js/row-window.js:104 |
-| `rowWindowGather` | frontend/js/row-window.js:218 |
+| `rowWindowGather` | frontend/js/row-window.js:219 |
 | `rowWindowHeights` | frontend/js/row-window.js:123 |
-| `rowWindowMeasured` | frontend/js/row-window.js:241 |
-| `rowWindowQueue` | frontend/js/row-window.js:165 |
+| `rowWindowMeasured` | frontend/js/row-window.js:242 |
+| `rowWindowQueue` | frontend/js/row-window.js:166 |
 | `rowWindowRetune` | frontend/js/row-window.js:138 |
 | `rowWindowRunEl` | frontend/js/row-window.js:64 |
-| `rowWindowRunHolding` | frontend/js/row-window.js:246 |
-| `rowWindowRunStyle` | frontend/js/row-window.js:74 |
+| `rowWindowRunHeight` | frontend/js/row-window.js:74 |
+| `rowWindowRunHolding` | frontend/js/row-window.js:247 |
 | `rowWindowShellEl` | frontend/js/row-window.js:52 |
 | `rowWindowSpacers` | frontend/js/row-window.js:96 |
-| `windowRows` | frontend/js/row-window.js:262 |
+| `windowRows` | frontend/js/row-window.js:263 |
 
 ### frontend/js/notes-list.js (55)
 
 | Name | File:line |
 |---|---|
-| `appendInline` | frontend/js/notes-list.js:1235 |
-| `appendInlineRun` | frontend/js/notes-list.js:998 |
-| `appendPictureBox` | frontend/js/notes-list.js:928 |
-| `appendPlainText` | frontend/js/notes-list.js:1712 |
-| `attachmentCard` | frontend/js/notes-list.js:666 |
-| `attachmentFacts` | frontend/js/notes-list.js:635 |
-| `attachmentKind` | frontend/js/notes-list.js:626 |
-| `boardEmbedRef` | frontend/js/notes-list.js:1315 |
-| `boardEmbedTarget` | frontend/js/notes-list.js:1335 |
-| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1252 |
-| `engineQueryIds` | frontend/js/notes-list.js:273 |
-| `entryNeedsReview` | frontend/js/notes-list.js:296 |
-| `expandAngleAutolinks` | frontend/js/notes-list.js:874 |
-| `fileCard` | frontend/js/notes-list.js:740 |
-| `fillCategoryOptions` | frontend/js/notes-list.js:160 |
+| `appendInline` | frontend/js/notes-list.js:1236 |
+| `appendInlineRun` | frontend/js/notes-list.js:999 |
+| `appendPictureBox` | frontend/js/notes-list.js:929 |
+| `appendPlainText` | frontend/js/notes-list.js:1713 |
+| `attachmentCard` | frontend/js/notes-list.js:667 |
+| `attachmentFacts` | frontend/js/notes-list.js:636 |
+| `attachmentKind` | frontend/js/notes-list.js:627 |
+| `boardEmbedRef` | frontend/js/notes-list.js:1316 |
+| `boardEmbedTarget` | frontend/js/notes-list.js:1336 |
+| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1253 |
+| `engineQueryIds` | frontend/js/notes-list.js:274 |
+| `entryNeedsReview` | frontend/js/notes-list.js:297 |
+| `expandAngleAutolinks` | frontend/js/notes-list.js:875 |
+| `fileCard` | frontend/js/notes-list.js:741 |
+| `fillCategoryOptions` | frontend/js/notes-list.js:161 |
 | `foldNoteToolbarForFirstPaint` | frontend/js/notes-list.js:17 |
 | `heldNoteControl` | frontend/js/notes-list.js:88 |
-| `highlightIconsInto` | frontend/js/notes-list.js:1733 |
-| `highlightInto` | frontend/js/notes-list.js:1760 |
-| `isRemoteImage` | frontend/js/notes-list.js:934 |
-| `isRenderableUrl` | frontend/js/notes-list.js:586 |
-| `linkAppAddresses` | frontend/js/notes-list.js:888 |
-| `liveQueryIds` | frontend/js/notes-list.js:224 |
-| `loadEmbedDocuments` | frontend/js/notes-list.js:1448 |
-| `matchesSearch` | frontend/js/notes-list.js:465 |
-| `matchesTagCount` | frontend/js/notes-list.js:442 |
-| `meaningEngineMissing` | frontend/js/notes-list.js:320 |
-| `noteEditedTime` | frontend/js/notes-list.js:1796 |
+| `highlightIconsInto` | frontend/js/notes-list.js:1734 |
+| `highlightInto` | frontend/js/notes-list.js:1761 |
+| `isRemoteImage` | frontend/js/notes-list.js:935 |
+| `isRenderableUrl` | frontend/js/notes-list.js:587 |
+| `linkAppAddresses` | frontend/js/notes-list.js:889 |
+| `liveQueryIds` | frontend/js/notes-list.js:225 |
+| `loadEmbedDocuments` | frontend/js/notes-list.js:1449 |
+| `matchesSearch` | frontend/js/notes-list.js:466 |
+| `matchesTagCount` | frontend/js/notes-list.js:443 |
+| `meaningEngineMissing` | frontend/js/notes-list.js:321 |
+| `noteEditedTime` | frontend/js/notes-list.js:1797 |
 | `noteFormMayClose` | frontend/js/notes-list.js:61 |
-| `noteQueryIsEmpty` | frontend/js/notes-list.js:424 |
-| `noteRowFor` | frontend/js/notes-list.js:1862 |
-| `noteSemanticLoaded` | frontend/js/notes-list.js:459 |
-| `noteSortName` | frontend/js/notes-list.js:1800 |
-| `notesScroller` | frontend/js/notes-list.js:1843 |
+| `noteQueryIsEmpty` | frontend/js/notes-list.js:425 |
+| `noteRowFor` | frontend/js/notes-list.js:1863 |
+| `noteSemanticLoaded` | frontend/js/notes-list.js:460 |
+| `noteSortName` | frontend/js/notes-list.js:1801 |
+| `notesScroller` | frontend/js/notes-list.js:1844 |
 | `openNoteEditor` | frontend/js/notes-list.js:106 |
-| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1957 |
-| `paginateNotesForDisplay` | frontend/js/notes-list.js:1923 |
-| `parseNoteQuery` | frontend/js/notes-list.js:330 |
-| `readableUrl` | frontend/js/notes-list.js:904 |
-| `remoteImageNote` | frontend/js/notes-list.js:938 |
-| `renderInlineMarkdown` | frontend/js/notes-list.js:954 |
-| `renderNoteInline` | frontend/js/notes-list.js:1624 |
-| `renderNoteText` | frontend/js/notes-list.js:1463 |
-| `renderWindowed` | frontend/js/notes-list.js:1870 |
-| `resolveCategoryChoice` | frontend/js/notes-list.js:188 |
-| `resolveWikiTarget` | frontend/js/notes-list.js:1343 |
+| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1970 |
+| `paginateNotesForDisplay` | frontend/js/notes-list.js:1936 |
+| `parseNoteQuery` | frontend/js/notes-list.js:331 |
+| `readableUrl` | frontend/js/notes-list.js:905 |
+| `remoteImageNote` | frontend/js/notes-list.js:939 |
+| `renderInlineMarkdown` | frontend/js/notes-list.js:955 |
+| `renderNoteInline` | frontend/js/notes-list.js:1625 |
+| `renderNoteText` | frontend/js/notes-list.js:1464 |
+| `renderWindowed` | frontend/js/notes-list.js:1874 |
+| `resolveCategoryChoice` | frontend/js/notes-list.js:189 |
+| `resolveWikiTarget` | frontend/js/notes-list.js:1344 |
 | `restoreFocusTo` | frontend/js/notes-list.js:72 |
 | `restoreNoteControl` | frontend/js/notes-list.js:94 |
-| `safeHref` | frontend/js/notes-list.js:849 |
-| `showNotesFilter` | frontend/js/notes-list.js:307 |
-| `sortEntries` | frontend/js/notes-list.js:1804 |
+| `safeHref` | frontend/js/notes-list.js:850 |
+| `showNotesFilter` | frontend/js/notes-list.js:308 |
+| `sortEntries` | frontend/js/notes-list.js:1805 |
 | `swapNoteRows` | frontend/js/notes-list.js:136 |
-| `unlatex` | frontend/js/notes-list.js:784 |
-| `wikiForms` | frontend/js/notes-list.js:1281 |
-| `wikiStem` | frontend/js/notes-list.js:1299 |
+| `unlatex` | frontend/js/notes-list.js:785 |
+| `wikiForms` | frontend/js/notes-list.js:1282 |
+| `wikiStem` | frontend/js/notes-list.js:1300 |
 
 ### frontend/js/notes-list-view.js (30)
 
 | Name | File:line |
 |---|---|
-| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:446 |
+| `applyEntryListTabOrder` | frontend/js/notes-list-view.js:451 |
 | `applyNotesViewMode` | frontend/js/notes-list-view.js:37 |
-| `captureBar` | frontend/js/notes-list-view.js:141 |
-| `categoryAutoDot` | frontend/js/notes-list-view.js:480 |
-| `categoryColour` | frontend/js/notes-list-view.js:475 |
-| `categoryColoursChanged` | frontend/js/notes-list-view.js:492 |
-| `categoryDotColour` | frontend/js/notes-list-view.js:485 |
-| `compareCategoryNames` | frontend/js/notes-list-view.js:545 |
-| `entryListItems` | frontend/js/notes-list-view.js:433 |
-| `filterNotesBy` | frontend/js/notes-list-view.js:182 |
-| `filterNotesByTag` | frontend/js/notes-list-view.js:177 |
-| `libraryVisibleRows` | frontend/js/notes-list-view.js:196 |
+| `captureBar` | frontend/js/notes-list-view.js:143 |
+| `categoryAutoDot` | frontend/js/notes-list-view.js:485 |
+| `categoryColour` | frontend/js/notes-list-view.js:480 |
+| `categoryColoursChanged` | frontend/js/notes-list-view.js:497 |
+| `categoryDotColour` | frontend/js/notes-list-view.js:490 |
+| `compareCategoryNames` | frontend/js/notes-list-view.js:550 |
+| `entryListItems` | frontend/js/notes-list-view.js:438 |
+| `filterNotesBy` | frontend/js/notes-list-view.js:184 |
+| `filterNotesByTag` | frontend/js/notes-list-view.js:179 |
+| `libraryVisibleRows` | frontend/js/notes-list-view.js:198 |
 | `listedNoteIds` | frontend/js/notes-list-view.js:57 |
-| `loadCategories` | frontend/js/notes-list-view.js:501 |
-| `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:167 |
-| `noteListGrownBy` | frontend/js/notes-list-view.js:228 |
-| `noteListed` | frontend/js/notes-list-view.js:163 |
-| `openDrafts` | frontend/js/notes-list-view.js:518 |
-| `paintCategoryDot` | frontend/js/notes-list-view.js:488 |
-| `rememberNoteFilter` | frontend/js/notes-list-view.js:264 |
-| `renderEntries` | frontend/js/notes-list-view.js:276 |
-| `renderSidebar` | frontend/js/notes-list-view.js:527 |
-| `resetNoteList` | frontend/js/notes-list-view.js:238 |
+| `loadCategories` | frontend/js/notes-list-view.js:506 |
+| `noteCountExcludingDrafts` | frontend/js/notes-list-view.js:169 |
+| `noteListGrownBy` | frontend/js/notes-list-view.js:230 |
+| `noteListed` | frontend/js/notes-list-view.js:165 |
+| `openDrafts` | frontend/js/notes-list-view.js:523 |
+| `paintCategoryDot` | frontend/js/notes-list-view.js:493 |
+| `rememberNoteFilter` | frontend/js/notes-list-view.js:266 |
+| `renderEntries` | frontend/js/notes-list-view.js:278 |
+| `renderSidebar` | frontend/js/notes-list-view.js:532 |
+| `resetNoteList` | frontend/js/notes-list-view.js:240 |
 | `resolveNotePage` | frontend/js/notes-list-view.js:10 |
 | `setNotesViewMode` | frontend/js/notes-list-view.js:94 |
-| `showEntrySkeletons` | frontend/js/notes-list-view.js:607 |
-| `showSkeletons` | frontend/js/notes-list-view.js:628 |
+| `showEntrySkeletons` | frontend/js/notes-list-view.js:616 |
+| `showSkeletons` | frontend/js/notes-list-view.js:638 |
 | `toggleExpandAllRows` | frontend/js/notes-list-view.js:83 |
 | `updateExpandAllButton` | frontend/js/notes-list-view.js:63 |
-| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:553 |
+| `wireSidebarRowKeys` | frontend/js/notes-list-view.js:558 |
 
 ### frontend/js/notes-list-load.js (29)
 
@@ -8014,7 +8014,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `initEntryListKeyboardNav` | frontend/js/notes-wire.js:23 |
-| `offerWikiRename` | frontend/js/notes-wire.js:163 |
+| `offerWikiRename` | frontend/js/notes-wire.js:182 |
 | `selectNoteRange` | frontend/js/notes-wire.js:7 |
 
 ### frontend/js/notifications.js (10)
@@ -8124,28 +8124,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `objOrderHintSync` | frontend/js/obj-reorder.js:243 |
-| `objOrderHints` | frontend/js/obj-reorder.js:258 |
-| `objRefocus` | frontend/js/obj-reorder.js:210 |
-| `objReorderBegin` | frontend/js/obj-reorder.js:115 |
-| `objReorderCommit` | frontend/js/obj-reorder.js:86 |
-| `objReorderDrop` | frontend/js/obj-reorder.js:156 |
-| `objReorderGrab` | frontend/js/obj-reorder.js:110 |
-| `objReorderKey` | frontend/js/obj-reorder.js:181 |
-| `objReorderKeysNamed` | frontend/js/obj-reorder.js:272 |
-| `objReorderKick` | frontend/js/obj-reorder.js:231 |
-| `objReorderRelease` | frontend/js/obj-reorder.js:150 |
-| `objReorderRoute` | frontend/js/obj-reorder.js:169 |
-| `objReorderStep` | frontend/js/obj-reorder.js:197 |
-| `objReorderUpdate` | frontend/js/obj-reorder.js:135 |
-| `objScrollerOf` | frontend/js/obj-reorder.js:128 |
-| `objSetSort` | frontend/js/obj-reorder.js:68 |
-| `objShownUnder` | frontend/js/obj-reorder.js:76 |
-| `objSurfaceAt` | frontend/js/obj-reorder.js:59 |
-| `objUnitKey` | frontend/js/obj-reorder.js:47 |
-| `objUnitRef` | frontend/js/obj-reorder.js:43 |
-| `objUnitsOf` | frontend/js/obj-reorder.js:54 |
-| `objWireSorts` | frontend/js/obj-reorder.js:283 |
+| `objOrderHintSync` | frontend/js/obj-reorder.js:248 |
+| `objOrderHints` | frontend/js/obj-reorder.js:263 |
+| `objRefocus` | frontend/js/obj-reorder.js:215 |
+| `objReorderBegin` | frontend/js/obj-reorder.js:117 |
+| `objReorderCommit` | frontend/js/obj-reorder.js:88 |
+| `objReorderDrop` | frontend/js/obj-reorder.js:161 |
+| `objReorderGrab` | frontend/js/obj-reorder.js:112 |
+| `objReorderKey` | frontend/js/obj-reorder.js:186 |
+| `objReorderKeysNamed` | frontend/js/obj-reorder.js:277 |
+| `objReorderKick` | frontend/js/obj-reorder.js:236 |
+| `objReorderRelease` | frontend/js/obj-reorder.js:154 |
+| `objReorderRoute` | frontend/js/obj-reorder.js:174 |
+| `objReorderStep` | frontend/js/obj-reorder.js:202 |
+| `objReorderUpdate` | frontend/js/obj-reorder.js:138 |
+| `objScrollerOf` | frontend/js/obj-reorder.js:131 |
+| `objSetSort` | frontend/js/obj-reorder.js:70 |
+| `objShownUnder` | frontend/js/obj-reorder.js:78 |
+| `objSurfaceAt` | frontend/js/obj-reorder.js:61 |
+| `objUnitKey` | frontend/js/obj-reorder.js:49 |
+| `objUnitRef` | frontend/js/obj-reorder.js:45 |
+| `objUnitsOf` | frontend/js/obj-reorder.js:56 |
+| `objWireSorts` | frontend/js/obj-reorder.js:288 |
 
 ### frontend/js/obj-tray.js (17)
 
@@ -8456,16 +8456,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `announceSavedNote` | frontend/js/quick-note.js:374 |
-| `chatKeep` | frontend/js/quick-note.js:662 |
-| `chatProposalBar` | frontend/js/quick-note.js:682 |
-| `clearQuickNote` | frontend/js/quick-note.js:362 |
-| `clipPastedLink` | frontend/js/quick-note.js:491 |
+| `announceSavedNote` | frontend/js/quick-note.js:375 |
+| `chatKeep` | frontend/js/quick-note.js:663 |
+| `chatProposalBar` | frontend/js/quick-note.js:683 |
+| `clearQuickNote` | frontend/js/quick-note.js:363 |
+| `clipPastedLink` | frontend/js/quick-note.js:492 |
 | `createNoteSafely` | frontend/js/quick-note.js:125 |
-| `flashSavedRow` | frontend/js/quick-note.js:392 |
+| `flashSavedRow` | frontend/js/quick-note.js:393 |
 | `flushNoteOutbox` | frontend/js/quick-note.js:148 |
-| `focusOpener` | frontend/js/quick-note.js:406 |
-| `keepQuickNoteDraft` | frontend/js/quick-note.js:352 |
+| `focusOpener` | frontend/js/quick-note.js:407 |
+| `keepQuickNoteDraft` | frontend/js/quick-note.js:353 |
 | `newNoteClientKey` | frontend/js/quick-note.js:52 |
 | `noteEditOutboxAdd` | frontend/js/quick-note.js:109 |
 | `noteFileForm` | frontend/js/quick-note.js:83 |
@@ -8476,19 +8476,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteOutbox` | frontend/js/quick-note.js:31 |
 | `noteOutboxAdd` | frontend/js/quick-note.js:88 |
 | `noteServerGone` | frontend/js/quick-note.js:57 |
-| `openQuickNote` | frontend/js/quick-note.js:320 |
-| `pasteClipboardAsNote` | frontend/js/quick-note.js:591 |
-| `quickNoteBox` | frontend/js/quick-note.js:310 |
-| `quickNoteReminder` | frontend/js/quick-note.js:452 |
-| `quickNoteStatus` | frontend/js/quick-note.js:314 |
-| `quickNoteToCapture` | frontend/js/quick-note.js:469 |
-| `reminderFromChatAnswer` | frontend/js/quick-note.js:753 |
+| `openQuickNote` | frontend/js/quick-note.js:321 |
+| `pasteClipboardAsNote` | frontend/js/quick-note.js:592 |
+| `quickNoteBox` | frontend/js/quick-note.js:311 |
+| `quickNoteReminder` | frontend/js/quick-note.js:453 |
+| `quickNoteStatus` | frontend/js/quick-note.js:315 |
+| `quickNoteToCapture` | frontend/js/quick-note.js:470 |
+| `reminderFromChatAnswer` | frontend/js/quick-note.js:754 |
 | `renderNoteOutbox` | frontend/js/quick-note.js:216 |
 | `renderPendingNoteRows` | frontend/js/quick-note.js:235 |
 | `returnNoteToCapture` | frontend/js/quick-note.js:206 |
-| `saveChatAnswerAsNote` | frontend/js/quick-note.js:725 |
-| `saveChatAsDocument` | frontend/js/quick-note.js:636 |
-| `saveQuickNote` | frontend/js/quick-note.js:415 |
+| `saveChatAnswerAsNote` | frontend/js/quick-note.js:726 |
+| `saveChatAsDocument` | frontend/js/quick-note.js:637 |
+| `saveQuickNote` | frontend/js/quick-note.js:416 |
 | `scheduleNoteOutboxFlush` | frontend/js/quick-note.js:140 |
 | `stripStagedUrls` | frontend/js/quick-note.js:85 |
 | `writeNoteOutbox` | frontend/js/quick-note.js:43 |
@@ -35518,7 +35518,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28516)
+## Tests (28529)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37804,7 +37804,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_malloc_arena_cap.py | 2 |
 | tests/test_manage_lists_504.py | 5 |
 | tests/test_manual_entry_points.py | 3 |
-| tests/test_manual_parity.py | 48 |
+| tests/test_manual_parity.py | 49 |
 | tests/test_manual_print_output.py | 2 |
 | tests/test_map_actions_clear_of_label.py | 1 |
 | tests/test_map_add_speed.py | 10 |
@@ -38091,6 +38091,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_filter_day_words_p16.py | 2 |
 | tests/test_notes_filter_on_s83.py | 1 |
 | tests/test_notes_filter_private_130.py | 1 |
+| tests/test_notes_gallery_414.py | 11 |
 | tests/test_notes_last_card_open.py | 2 |
 | tests/test_notes_live_sync_l585.py | 5 |
 | tests/test_notes_menu_1518.py | 4 |
@@ -39174,7 +39175,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 337 |
+| tests/test_ui_recipes.py | 338 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
@@ -40240,13 +40241,13 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:174 |
 | mindmap | docs/roadmap/LEDGER.md:366 |
-| timeline | docs/roadmap/LEDGER.md:215 |
+| timeline | docs/roadmap/LEDGER.md:214 |
 | timeline | docs/roadmap/LEDGER.md:390 |
 | ui-modernisation | docs/roadmap/LEDGER.md:177 |
 | ui-modernisation | docs/roadmap/LEDGER.md:378 |
 | whiteboard | docs/roadmap/LEDGER.md:112 |
 | whiteboard | docs/roadmap/LEDGER.md:342 |
-| world-class | docs/roadmap/LEDGER.md:217 |
+| world-class | docs/roadmap/LEDGER.md:216 |
 | world-class | docs/roadmap/LEDGER.md:402 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |

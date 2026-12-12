@@ -152,6 +152,7 @@ function swapNoteRows(...ids) {
     }
     old.replaceWith(li);
   }
+  noteWindow.masonry?.changed();
   applyEntryListTabOrder(list);
   return true;
 }
@@ -1862,7 +1863,10 @@ const NOTE_WINDOW = { first: 12, run: 50 };
 function noteRowFor(id) {
   const list = document.getElementById("entry-list");
   if (!list || id == null || id === "") return null;
-  if (noteWindow.win && noteWindow.list === list) noteWindow.win.rowFor(Number(id));
+  if (noteWindow.win && noteWindow.list === list) {
+    noteWindow.win.rowFor(Number(id));
+    noteWindow.masonry?.changed();
+  }
   const key = CSS.escape(String(id));
   return list.querySelector(`:scope > li[data-id="${key}"]`) || list.querySelector(`li[data-id="${key}"]`);
 }
@@ -1872,6 +1876,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
     //: The window stays; the new rows join its end and the rows built say how many there are now.
     noteWindow.items = items;
     noteWindow.win.add(list, grown);
+    noteWindow.masonry?.changed();
     for (const li of list.querySelectorAll(":scope > li[aria-setsize]")) li.setAttribute("aria-setsize", items.length);
     afterChunk?.();
     return;
@@ -1899,14 +1904,22 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
     },
     stays: (li) => li.contains(document.activeElement) || Number(li.dataset.id) === appState.get("note")
       || li.matches(':has(textarea, details[open], [contenteditable="true"], .action-menu:not(.hidden))'),
-    onFill: (li) => entryCardControls(li, li.tabIndex === 0),
-    onSettle: settled,
+    //: Every row the window builds or folds back is placed again in the Cards gallery (notes-list-view-late.js).
+    onFill: (li) => {
+      entryCardControls(li, li.tabIndex === 0);
+      noteWindow.masonry?.changed();
+    },
+    onSettle: () => {
+      noteWindow.masonry?.changed();
+      settled?.();
+    },
   });
   noteWindow.win = win;
   noteWindow.fill = win.fill;
   //: A redraw builds the rows that were built before it (the same place in
   //: the list), the note being jumped to or edited, or the first screenful.
   win.add(list, items, (item, i) => (keep.size ? keep.has(item[0].id) : i < NOTE_WINDOW.first));
+  noteWindow.masonry?.changed();
   afterChunk?.();
 }
 
