@@ -533,3 +533,19 @@
 #settings-modal .settings-section .theme-reset-row {
   margin-top: var(--space-4);
 }
+
+/* The licence link is a control: it was 15 px tall inline (L-chat-523), now the target token (28, 44 on touch). */
+.model-card-facts a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+}
+
+/* The Learned switches' 9px bleed is held by the box itself: it takes the bleed as padding and gives it back as
+   margin, so the rows sit where they did and the box no longer scrolls sideways (717 over 708 at 1440, 329 over
+   320 at 390: L-chat-523). */
+#learned-switches,
+#learned-switches .learned-switch-stack {
+  margin-inline: calc(-1 * var(--space-3) - 1px);
+  padding-inline: calc(var(--space-3) + 1px);
+}

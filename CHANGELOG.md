@@ -87,6 +87,9 @@ below). Versioning is `0.x` while the app stabilises.
 ### All changes
 - Notes' Cards view is a gallery (L-ui-modernisation-414): as many columns as fit a 17rem card (`CARD_MIN_REM`, the Library's), newest at the top left and read left to right, a reply thread in its parent's column, the arrow keys moving across and down; one column on a phone and Rows unchanged. Measured: at 2000 the list is 1490 px in 5 tracks of 291.7 px (1162 px, 4 tracks, with Connections open), top row y 236, 0 overlaps, the same placement after a redraw and a deep scroll, drag reorder 0 overlaps; at 1200, 874 px in 3 tracks; at 390, 350 px, one column.
 
+- Documents: the Find panel folds to one row on a phone with an Options button for the rest, 348 px down to 56 (L-documents-235).
+- Documents: the language pick after Code block joins its undo step, and typing three backticks at a line start opens the language menu (L-documents-233, 236, 234).
+- Chat: persona faces, licence links, Ask history buttons and web result titles meet the target size, and learned switches no longer scroll sideways (L-chat-523, 545).
 - Ask: a reload shows the answer the tab last asked again, from Ask history with its sources, without asking again (L-chat-554).
 - Chat: a new chat gets its address (#/chat/<id>) on its first save, so a reload reopens it rather than starting a new chat (L-chat-549).
 - Chat: a group heading in an answer is a sentence ("Two more notes touch on cloud computing only loosely:"), a name keeps the casing the notes write ("AWS", "Japan"), the search-by-meaning hint shows once per conversation and not under a world question, and a found answer's tail no longer says "your notes" without naming one (L-chat-490, L-chat-491, L-chat-488, L-chat-503).

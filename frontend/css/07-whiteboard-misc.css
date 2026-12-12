@@ -1287,12 +1287,11 @@ body.scroll-top-visible .skills-split > .tab-main {
 }
 
 
-/* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Learned
-       switches (9px hover bleed) and the Library's filter row (4px focus bleed)
-       counted as horizontal overflow of their box; `overflow: clip` with a
-       margin keeps the bleed drawn and the box's scroll width its own. */
-#learned-switches,
-#learned-switches .learned-switch-stack,
+/* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Library's
+       filter row (4px focus bleed) counted as horizontal overflow of its box;
+       `overflow: clip` with a margin keeps the bleed drawn and the box's scroll
+       width its own. The Learned switches hold their own bleed
+       (settings-controls-lazy.css). */
 .library-controls {
   overflow: clip;
   overflow-clip-margin: 14px;
