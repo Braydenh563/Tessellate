@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 0 | 0 | 23 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 44 | 0 | 0 | 0 | 44 |
-| all | 0 | 74 | 0 | 0 | 0 | 74 |
+| general | 0 | 43 | 0 | 0 | 0 | 43 |
+| all | 0 | 73 | 0 | 0 | 0 | 73 |
 
 ## graph
 
@@ -90,7 +90,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-501** `general` open, S: Status tray opens in 816 ms; placeHelpPopover reads layout after writing. From deep-audit-perf 2026-12-12. Evidence: #12 menus-help.js:28, 337-341 ms forced
 - [ ] **L-general-502** `general` open, S: Theme toggle 224-472 ms: repaintThemeAtOnce sync read and hidden CodeMirror re-dispatch. From deep-audit-perf 2026-12-12. Evidence: #13 settings.js:475
 - [ ] **L-general-503** `general` open, S: Closing find with Escape: focus() forces 130-302 ms. From deep-audit-perf 2026-12-12. Evidence: #14 search.js:719 closeFinder
-- [ ] **L-general-504** `general` open, M: Dashboard re-renders and re-fetches in full every visit (400 ms input, 15 requests). From deep-audit-perf 2026-12-12. Evidence: #15 #tab-btn-dashboard three warm visits
 - [ ] **L-general-505** `general` open, M: Graph warm visit refetches /graph?slim=1 and relayouts (248-648 ms input); wheel zoom frames 214 ms. From deep-audit-perf 2026-12-12. Evidence: #16 lag.log gcRequestDraw 349 ms
 - [ ] **L-general-506** `general` open, M: Library, Skills, Bookmarks, Timeline lists refetched every visit with no change check. From deep-audit-perf 2026-12-12. Evidence: #17 /library 19 KB per visit
 - [ ] **L-general-507** `general` open, L: Listeners attached per row and per object (57 per note row, 19 per board object); delegate. From deep-audit-perf 2026-12-12. Evidence: #18 addEventListener counter

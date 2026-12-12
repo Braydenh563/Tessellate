@@ -39,3 +39,23 @@ def test_a_board_item_is_not_given_its_own_listeners():
     assert "wbWireObjectText(canvas.node())" in _body(items, "renderWbObjects")
     menu = _body(_js("whiteboard-place.js"), "wbWireContextMenu")
     assert ".on(" not in menu and "_wbCtxWired" in menu
+
+
+def test_a_warm_dashboard_visit_with_nothing_new_keeps_its_widgets():
+    """L-general-504: every visit rebuilt the greeting, menus and every widget body (16 requests)."""
+    text = _js("dashboard-widgets.js")
+    start = text.index("async function renderDashboard(")
+    render = text[start : text.index("\n}\n", start)]
+    fresh = text[text.index("renderDashboard.fresh = () => {") :][:600]
+    assert "renderDashboard.drawn" in fresh and "renderDashboard.seen(" in fresh and "60_000" in fresh
+    #: Kept before anything is drawn: the greeting is the first thing a render redoes.
+    assert render.index("if (refresh && renderDashboard.fresh()) return;") < render.index("renderDashboardGreeting()")
+    assert render.count("renderDashboard.drawn = {") == 1
+    assert 'addEventListener("notebook-written", () => { renderDashboard.drawn = null; })' in text
+
+
+def test_a_lag_report_is_not_a_notebook_write():
+    """L-general-504: POST /logs/lag fired `notebook-written`, emptying the read cache and redrawing the dashboard."""
+    lag = _js("lag-watch.js")
+    post = lag[lag.index('api("/logs/lag"') :][:200]
+    assert "readOnly: true" in post
