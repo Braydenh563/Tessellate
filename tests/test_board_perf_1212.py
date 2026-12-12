@@ -166,3 +166,39 @@ function wbSelectionEntries() {
     assert out["chrome"] == [[1, 0], [2, 0], [2, 2]] and out["reset"] == [0, 0]
     assert out["highlights"] == 1 and out["saved"] == 1
     assert out["sketchRenders"] == 1
+
+
+def test_the_thumbnail_is_not_drawn_again_for_an_unchanged_board():
+    """L-general-496: a selection or a pan marks the thumbnail, and each flush drew the whole
+    board for export (265-524 ms on 300 cards) before the server said its picture was current.
+    An unchanged board is now not drawn; a changed one, or a renamed card, still is."""
+    from tests._app_js import frontend_text
+
+    js = frontend_text("whiteboard-interchange.js")
+    fn = js[js.index("function wbThumbBoardId() {") : js.index("//: It watches the board canvas")]
+    out = _node(
+        """
+globalThis.window = { currentBoardId: 7 };
+let builds = 0, cardText = "Plan";
+const WB_THUMB = { width: 480, maxHeight: 960, quality: 0.6, delayMs: 3000, maxBytes: 60 * 1024 };
+const wbThumbState = { timer: null, pending: null, busy: false, drawn: null };
+const wbState = { nodes: [{ id: 1, x: 0 }], sketches: [], objects: [{ id: 2, x: 0, data: { content: "a" } }] };
+const wbInstances = { container: () => ({ offsetParent: {} }), queryAll: () => [{ textContent: cardText }] };
+const wbBuildExportSvg = () => { builds++; return { svg: "<svg/>", width: 100, height: 50 }; };
+const apiJson = async () => ({ stored: "fp", fp: "fp" });
+const api = async () => ({});
+const wbRasterizeSvg = async () => ({ type: "image/webp", size: 10 });
+""" + fn + """
+(async () => {
+  const flush = async () => { wbThumbState.pending = 7; await wbThumbFlush(); return builds; };
+  const out = { first: await flush(), again: await flush() };
+  wbState.objects[0].x = 5;
+  out.moved = await flush();
+  cardText = "Renamed";
+  out.renamed = await flush();
+  out.still = await flush();
+  process.stdout.write(JSON.stringify(out));
+})();
+"""
+    )
+    assert out == {"first": 1, "again": 1, "moved": 2, "renamed": 3, "still": 3}, out
