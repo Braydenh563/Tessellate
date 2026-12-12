@@ -57,7 +57,7 @@ _BASE = {
     "this_one": "{Name}‹ of {day}›{where}{pause} says one thing: {fact}.",
     #: A title-less one-liner is named by its own words: say them once.
     "this_line": "Your note of {day}{where}{pause} says: {fact}.",
-    "this_many": "{Count} in {topic}‹, {span}›.",
+    "this_many": "You have {count} in {topic}‹, {span}›.",
     "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again; or name it: “summarise Travel”.",
     "nothing_yet": "Nothing yet on {facets}.",
     "remind": "Remind you to {action}?",
@@ -629,7 +629,8 @@ _ASKS = {
     "opinion": re.compile(r"\bwhat did i (?:think|make) of\b|\bhow did i (?:find|like)\b|\bmy (?:review|opinion|thoughts) (?:of|on)\b", re.I),
     "left": re.compile(r"\bwhat do i (?:still )?(?:need|have|want|plan|hope) to\b|\bwhat would i like to\b|\bwhat(?:'s| is) (?:left|outstanding|still to do)\b|\bto buy\b", re.I),
     "overview": re.compile(
-        r"\bwhat (?:have|did) i (?:saved|save|written|write|noted|got|kept)\b|\bwhat(?: else)?(?:'s| is) there\b|\bwhat (?:else )?do i have\b|"
+        #: "what have I done for fitness" asks what the notes hold on it, every note, not one fact from the best one.
+        r"\bwhat (?:have|did) i (?:saved|save|written|write|noted|got|kept|done)\b|\bwhat(?: else)?(?:'s| is) there\b|\bwhat (?:else )?do i have\b|"
         r"\bwhat \w+(?: \w+)? (?:have|did) i (?:saved|save|written|write|kept|got|noted)\b|\bwhat (?:else )?(?:do|does|did) (?:my|the) (?:notes|entries) (?:say|tell me|have|mention|know|cover)\b|\btell me about\b|\beverything (?:about|on)\b|\bsummari[sz]e\b|\bwhat(?:'s| is) the plan\b|"
         r"\bplans? for\b|^\s*how(?:'s| is| are) (?:my |the )?.+ going\b|\bwhat have i (?:learned|learnt)\b|^\s*how many (?:of my )?(?:notes|entries)\b|"
         #: "what about social connections" asks for the lot (INBOX 1420).
@@ -974,6 +975,10 @@ married engaged injured hooked obsessed sorted done prepared organised organized
 """.split())
 
 
+#: "Booked for 18 December at 10:30", "Moved to Thursday": the thing set for a day, not the writer's act (L-chat-474).
+_SET_FOR = lazy_compile(r"^[a-z]+ed\s+(?:in\s+)?(?:for|to)\s+(?:the\s+|next\s+|this\s+)?(?:\d|(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|today\b|tomorrow\b|tonight\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)", re.I)
+
+
 def _as_you(text: str) -> str:
     """A note's own past-tense start said as "you ...": "Rung mum" is "you rang mum" (the participle is the
     British note-taker's short form, never the you-form)."""
@@ -1018,7 +1023,7 @@ def _second_person(text: str, written: date | None = None) -> str:
         rest = rest.strip()
         text = "it " + head[0].lower() + head[1:] + (f", and you {rest[0].lower() + rest[1:]}" if comma and rest and not rest.lower().startswith(("and ", "but ")) else (", " + rest if rest else ""))
     #: "Refined, non-corny pickup lines" describes its subject, it is no act (L-chat-379).
-    elif first and _did(first.group(0)) and not ((nx := re.match(r"[A-Za-z]+,\s*([\w-]+)", text)) and not _did(nx[1]) and nx[1].lower() not in FUNCTION_WORDS):
+    elif first and _did(first.group(0)) and not _SET_FOR.match(text) and not ((nx := re.match(r"[A-Za-z]+,\s*([\w-]+)", text)) and not _did(nx[1]) and nx[1].lower() not in FUNCTION_WORDS):
         text = _as_you(text)
     return text
 

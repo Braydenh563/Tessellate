@@ -14,7 +14,7 @@ import re
 import unicodedata
 
 from typing import Annotated, Literal
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, StringConstraints, field_validator, model_serializer
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, StringConstraints, field_serializer, field_validator, model_serializer
 from fastapi import HTTPException
 from tessellate.core.validation_copy import Said
 from tessellate.core.database import WhiteboardObject
@@ -1004,9 +1004,9 @@ class WhiteboardObjectData(BaseModel):
         return text
 
 
-class WhiteboardObjectBase(BaseModel):
-    kind: str
-    data: WhiteboardObjectData
+class WhiteboardObjectPlace(BaseModel):
+    """Where an object sits, all a move changes: `save-many` takes it without `data` (L-general-492)."""
+
     board_id: int | None = None
     x: Coord = 0.0
     y: Coord = 0.0
@@ -1015,6 +1015,11 @@ class WhiteboardObjectBase(BaseModel):
     height: float = Field(default=120.0, ge=20, le=4000)
     rotation: float | None = Field(default=None, ge=-360, le=360)
     group_id: str | None = Field(default=None, max_length=GROUP_ID_MAX_LEN)
+
+
+class WhiteboardObjectBase(WhiteboardObjectPlace):
+    kind: str
+    data: WhiteboardObjectData
 
     @field_validator("kind")
     @classmethod
@@ -1041,6 +1046,13 @@ class WhiteboardObjectOut(BaseModel):
     group_id: str | None
     #: A map node's parent, NULL for everything on an ordinary whiteboard.
     parent_id: int | None = None
+
+    #: `data` goes out as it was stored (`exclude_none`): every unset field as an
+    #: explicit null made a 300-card board 578 KB (L-general-491); the client
+    #: reads a missing key as it read null.
+    @field_serializer("data")
+    def _sparse_data(self, data: WhiteboardObjectData, info):
+        return data.model_dump(mode=info.mode, exclude_none=True)
 
 
 # --- the event log for a board (WORLD_CLASS_PLAN B1, Brief 7) ---------------
@@ -1075,20 +1087,8 @@ class WhiteboardObjectOut(BaseModel):
 
 
 def _object_to_out(obj: WhiteboardObject) -> WhiteboardObjectOut:
-    return WhiteboardObjectOut(
-        id=obj.id,
-        kind=obj.kind,
-        data=WhiteboardObjectData(**json.loads(obj.data)),
-        board_id=obj.board_id,
-        x=obj.x,
-        y=obj.y,
-        z=obj.z,
-        width=obj.width,
-        height=obj.height,
-        rotation=obj.rotation,
-        group_id=obj.group_id,
-        parent_id=obj.parent_id,
-    )
+    columns = ("id", "kind", "board_id", "x", "y", "z", "width", "height", "rotation", "group_id", "parent_id")
+    return WhiteboardObjectOut(data=WhiteboardObjectData(**json.loads(obj.data)), **{c: getattr(obj, c) for c in columns})
 
 
 def _require_table_cells(cells: list[list[str]] | None) -> None:

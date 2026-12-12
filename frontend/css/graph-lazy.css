@@ -547,6 +547,21 @@
   flex: 0 0 auto;
 }
 
+/* A cue that the legend scrolls (L-ui-modernisation-444: 3 of 9 entries showed
+   at 390 with nothing to say so). The bottom edge fades while there is more
+   below and the top edge once it has been scrolled; an element that does not
+   scroll has no scroll timeline, so the animation does not run and nothing is masked. */
+@keyframes legend-fade {
+  0% { mask-image: linear-gradient(to bottom, var(--ink) calc(100% - 1.1em), transparent); }
+  10%, 90% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em, var(--ink) calc(100% - 1.1em), transparent); }
+  100% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em); }
+}
+@supports (animation-timeline: scroll()) {
+  .graph-legend-row #graph-legend {
+    animation: legend-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
 /* **On a phone, two whole rows** (L-graph-68: at 390x844 the chips are
    `--target-min`, 44 px, so 5.2em showed one row and half of the next, three
    categories of ten). The bound is two chip rows and their gap, and a scroll

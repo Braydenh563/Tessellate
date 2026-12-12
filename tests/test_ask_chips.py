@@ -103,7 +103,8 @@ def test_a_question_that_names_an_act_is_led_by_the_sentence_naming_it(question)
 
 def test_exporting_documents_is_not_led_by_the_editors_views():
     reply = help_chat.offline_answer("how do I export documents?", "documents")["content"]
-    assert reply.startswith("Export your data as"), reply
+    #: Led by the export answer; its words are L-ui-modernisation-418's ("Export notes only as ...").
+    assert reply.startswith("Export notes only as"), reply
     assert "four views" not in reply.split("\n\n")[0] and "mermaid" not in reply.lower().split("\n\n")[0]
     assert "Documents" in reply, "the E2E spec reads the reply for Documents"
 

@@ -591,7 +591,8 @@
       return false;
     }
     if (!changes.length) {
-      toast(selection ? "The selection is already formatted." : "Already formatted.");
+      //: The plain pass only re-indents braces and trims line ends; saying "Already formatted" of Python was a claim it cannot make.
+      toast(selection ? "The selection is already formatted." : beautify || ["json", "html", "xml"].includes(type.ext) ? "Already formatted." : "Indentation and line ends are tidy. There is no full formatter for this language here.");
       return true;
     }
     //: The save refuses a file over `routes_documents.MAX_CONTENT` (422), so a Format that grows a file past it

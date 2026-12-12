@@ -33,11 +33,7 @@
     const deletingKey = `sketch:${d.id}`;
     if (wbDeleting.has(deletingKey)) return;
     //: Still waiting to be sent (L-whiteboard-109): taken off this tab, and never sent.
-    if (wbInstances.outbox.drop(d)) {
-      wbState.sketches = wbState.sketches.filter((s) => s !== d);
-      wbScheduleRender();
-      return;
-    }
+    if (wbInstances.outbox.drop(d)) return (wbState.sketches = wbState.sketches.filter((s) => s !== d)), wbScheduleRender();
     wbDeleting.add(deletingKey);
     //: With the links that end on it, which the server drops too (INBOX 537),
     //: and taken off the stack by identity, not by `pop`: a second delete in
@@ -558,6 +554,7 @@
       rotation: d.rotation ?? null,
       group_id: d.group_id ?? null,
     };
+    const sentText = JSON.stringify(body.data);
     try {
       const saved = await apiJson(`/whiteboard/objects/${d.id}`, {
         method: "PUT",
@@ -572,6 +569,7 @@
       Object.assign(d, saved);
       if (now.x !== body.x || now.y !== body.y) Object.assign(d, { x: now.x, y: now.y });
       if (now.data !== body.data) d.data = now.data;
+      wbSentData().set(d, sentText);
     } catch (err) {
       if (wbInstances.outbox.hold(err, "object", d)) return; // offline: kept, sent when the server is back (L-whiteboard-109)
       // Same recoverable-stale-client shape every other whiteboard write here
@@ -617,13 +615,35 @@
     return true;
   }
 
+  //: **A moved object is saved by its place alone** (L-general-492: a 300-card nudge
+  //: uploaded 654 KB of unchanged data). The data each object was last read or
+  //: saved with, as text, kept on the function (no new global); one that still
+  //: reads the same goes in `places`.
+  const wbSentData = () => (wbSaveManyBatch.sent ??= new WeakMap());
+  wbSaveMany.mark = (objects) => {
+    const sent = wbSentData();
+    for (const o of objects || []) sent.set(o, JSON.stringify(o.data));
+  };
+
   //: One `save-many` request. False (after reloading the board) when it fails;
   //: a board no longer live is not reloaded in the live one's place.
   async function wbSaveManyBatch(slice, inst = wbInstances.active) {
-    const body = { nodes: [], sketches: [], objects: [] };
-    for (const { kind, item } of slice) body[WB_KIND_INFO[kind].list].push({ id: item.id, ...WB_KIND_INFO[kind].payload(item) });
+    const body = { nodes: [], sketches: [], objects: [], places: [] };
+    const sent = [];
+    for (const { kind, item } of slice) {
+      const row = { id: item.id, ...WB_KIND_INFO[kind].payload(item) };
+      const text = kind === "object" ? JSON.stringify(item.data) : null;
+      if (text !== null) sent.push([item, text]);
+      if (text !== null && wbSaveManyBatch.sent?.get(item) === text) {
+        delete row.kind;
+        delete row.data;
+        body.places.push(row);
+      } else body[WB_KIND_INFO[kind].list].push(row);
+    }
     try {
       await apiJson("/whiteboard/items/save-many", { method: "PUT", body: JSON.stringify(body) });
+      const known = (wbSaveManyBatch.sent ??= new WeakMap());
+      for (const [item, text] of sent) known.set(item, text);
       return true;
     } catch (err) {
       //: Offline: each kept and sent when the server is back (L-whiteboard-109).
@@ -1065,10 +1085,28 @@
       .style("color", d.data.color ? wbReadableInk(d.data.color, d.data.bg || wbBoardBg()) : "")
       .style("font-size", d.data.font_size ? `${d.data.font_size}px` : "")
       .text(d.data.content || "");
+    //: Its blur, input, keys, press and double-click are the layer's
+    //: (`wbWireObjectText`), not five listeners on each box (L-general-507).
+  }
+
+  //: **A text box's own listeners, once per layer** (L-general-507: five per
+  //: box, 1,500 on a 300-object board). Each runs with `this` as the box's
+  //: `.wb-text-content` and `d` as its object's current datum; `focusout` is
+  //: the box's blur, which does not bubble.
+  function wbWireObjectText(layer) {
+    if (!layer || layer._wbTextWired) return;
+    layer._wbTextWired = true;
+    const on = (type, fn) => layer.addEventListener(type, (event) => {
+      const content = event.target?.closest?.(".wb-text-content");
+      const object = content?.parentNode;
+      if (!object || object.parentNode !== layer || !object.__data__) return;
+      if (type === "focusout" && event.target !== content) return;
+      fn.call(content, object.__data__, event);
+    });
     // Saved on blur, not on every keystroke, a PUT per character would
     // flood the server and make undo/redo of everything *else* land
     // between two half-typed states.
-    content.on("blur", function () {
+    on("focusout", function (d) {
       wbEndTextEdit(this);
       const edited = wbEditedText(this);
       //: Unchanged: nothing to save or record, but the box still goes back
@@ -1095,7 +1133,7 @@
       //: screen until some other change repainted the board.
       if (formatted) wbScheduleRender();
     });
-    content.on("input", function () {
+    on("input", function (d) {
       if (this.isContentEditable) wbGrowBoxToWords(this, d);
     });
     // Typing is text-box business, not the canvas's: Delete/Backspace
@@ -1104,7 +1142,7 @@
     // on actually being in edit mode now: a box that is not being edited
     // has to let the pointer through to the object's own drag, and its
     // Delete key belongs to the canvas again.
-    content.on("keydown", function (event) {
+    on("keydown", function (d, event) {
       if (!this.isContentEditable) return;
       event.stopPropagation();
       //: **Escape ends the edit and leaves the box selected** (INBOX 445),
@@ -1132,10 +1170,10 @@
         wbCreateSticky(0, 0, { x: d.x + d.width + 24, y: d.y, w: d.width, h: d.height }, d);
       }
     });
-    content.on("pointerdown", function (event) {
+    on("pointerdown", function (d, event) {
       if (this.isContentEditable) event.stopPropagation();
     });
-    content.on("dblclick", function (event) {
+    on("dblclick", function (d, event) {
       event.stopPropagation();
       if (wbJustDrilled()) return;
       wbBeginTextEdit(this);
@@ -1403,6 +1441,7 @@
       });
 
     objectEnter.each(function (d) { wbBuildObject.call(this, d, gripDrag); });
+    wbWireObjectText(canvas.node());
 
     wbWireContextMenu(objectEnter, "object");
 

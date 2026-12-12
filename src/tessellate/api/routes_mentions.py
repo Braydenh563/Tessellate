@@ -105,20 +105,25 @@ def _backlink_sources(session: Session, entry: Entry, names: list[str]) -> tuple
     return sources, linked_ids
 
 
+def _mention_spans(kind: str, label: str, content: str, names: list[str]) -> list[tuple[int, int]]:
+    """Where `content` names this note, apart from a note's own title when that title is the name (L-general-481)."""
+    own_title_end = len(content.partition("\n")[0]) if kind == "note" and label.casefold() in {n.casefold() for n in names} else 0
+    spans: list[tuple[int, int]] = []
+    for name in (n for n in names if len(n) >= MENTION_MIN_TITLE_CHARS):
+        for span in backlink_spans(content, name)[1]:
+            if span[0] >= own_title_end and not any(span[0] < end and start < span[1] for start, end in spans):
+                spans.append(span)
+    return sorted(spans)
+
+
 def _sort_source(kind: str, source_id: int, label: str, content: str, names: list[str], points_here) -> tuple[list[dict], list[dict]]:
     """(link rows, mention rows) for one source: its links here when it has any, else its unlinked mentions."""
     linked = [m.span() for m in WIKI_LINK.finditer(content) if points_here(m.group(1))]
     if linked:
         return backlink_rows(kind, source_id, label, content, linked), []
-    spans: list[tuple[int, int]] = []
-    for name in names:
-        if len(name) < MENTION_MIN_TITLE_CHARS:
-            continue
-        for span in backlink_spans(content, name)[1]:
-            if not any(span[0] < end and start < span[1] for start, end in spans):
-                spans.append(span)
+    spans = _mention_spans(kind, label, content, names)
     mentions: list[dict] = []
-    for row in backlink_rows(kind, source_id, label, content, sorted(spans)):
+    for row in backlink_rows(kind, source_id, label, content, spans):
         ok = not LINK_UNSAFE.search(content[row["start"] : row["end"]])
         row["linkable"] = ok
         if not ok:

@@ -583,6 +583,8 @@ async function importLibraryDocuments(files) {
   if (!made.length) return;
   offerCreatedDocsUndo(made);
   await renderLibraryDocuments();
+  const cut = made.map(toast.importCut).filter(Boolean);
+  if (cut.length) toast(cut.join(" "), "info");
   // The list is already on screen and redrawn, so "Show them" would be a
   // button that does nothing; only a single import has somewhere to go.
   if (made.length > 1) {

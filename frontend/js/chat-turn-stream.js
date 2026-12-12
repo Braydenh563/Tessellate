@@ -233,6 +233,7 @@
         //: The composer's answer, drawn as a muted draft while the model starts (L-chat-59, CHAT_PLAN handoff);
         //: `onAnswer` removes it at the first token, so a slow model shows something quoted at once.
         onPreview: (event) => {
+          if (Array.isArray(event.next)) t.previewNext = event.next;
           if (t.draft || !event.text) return;
           clearPending();
           t.draft = document.createElement("p");

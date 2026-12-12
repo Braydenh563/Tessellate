@@ -4,16 +4,36 @@
   //: Resolves `wbMultiSelection` into {kind, id, item, bbox} entries, dropping
   //: anything stale (deleted since selected) or box-less (a link sketch).
   //: Shared by align/distribute/nudge: every one of them needs exactly this.
+  //: **Worked out once per selection change** (L-general-493: Ctrl+A on 300 cards
+  //: asked for these from four places, each a fresh find and a layout read per item,
+  //: 1,275 ms). Inside `wbSelectionEntries.once` the first answer is kept for the rest.
   function wbSelectionEntries() {
-    return [...wbMultiSelection]
-      .map((key) => {
-        const sep = key.indexOf(":");
-        const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
-        const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
-        return item ? { kind, id, item, bbox: wbItemBBox(kind, item) } : null;
-      })
-      .filter((e) => e && e.bbox);
+    const pass = wbSelectionEntries.pass;
+    if (pass?.entries) return [...pass.entries];
+    const lists = {};
+    const entries = [];
+    for (const key of wbMultiSelection) {
+      const sep = key.indexOf(":");
+      const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
+      const list = WB_LIST_BY_KIND[kind];
+      lists[list] ??= new Map((wbState[list] || []).map((i) => [i.id, i]));
+      const item = lists[list].get(id);
+      const bbox = item && wbItemBBox(kind, item);
+      if (bbox) entries.push({ kind, id, item, bbox });
+    }
+    if (pass) pass.entries = entries;
+    return pass ? [...entries] : entries;
   }
+  //: One selection change: nothing moves while `fn` runs, so its entries are read once.
+  wbSelectionEntries.once = (fn) => {
+    if (wbSelectionEntries.pass) return fn();
+    wbSelectionEntries.pass = {};
+    try {
+      return fn();
+    } finally {
+      wbSelectionEntries.pass = null;
+    }
+  };
 
   //: Moves one item by (dx, dy): a sketch by transforming its path, anything
   //: else by its own x/y, and returns the "move" undo entry for it. It does not
@@ -517,7 +537,34 @@
     if (!burst) return;
     wbNudgeBurst = null;
     clearTimeout(burst.timer);
+    //: A burst moved in place (`wbNudgeInPlace`) rebuilds its chrome once, where it stopped.
+    if (burst.chrome) {
+      wbApplyBulkMove.chrome(0, 0, burst.chrome);
+      wbApplySelectionHighlight();
+    }
     await wbSaveMany(burst.items);
+  }
+
+  //: **Moved where it is drawn, not drawn again** (L-general-494: five nudges of
+  //: 300 cards were five whole-board renders, 1,477 ms). Off a map, with no shape
+  //: in the set and every member on the page, each element takes its new transform
+  //: and only its links are redrawn; the selection's chrome rides the burst's total
+  //: and is rebuilt when the burst ends. False when anything else has to render.
+  function wbNudgeInPlace(entries, burst, dx, dy) {
+    if (wbIsMap() || entries.some((e) => e.kind === "sketch")) return false;
+    const els = entries.map((e) => wbItemElement(e.kind, e.id));
+    if (!els.every(Boolean)) return false;
+    entries.forEach((e, i) => { els[i].style.transform = wbItemTransform(e.item); });
+    const index = wbLinkSketchIndex();
+    const links = new Set(entries.flatMap((e) => wbLinkedSketchesFor(e.id, e.kind, index)));
+    if (links.size) wbUpdateLinkedSketches(null, [...links]);
+    burst.chrome ??= { dx: 0, dy: 0 };
+    burst.chrome.dx += dx;
+    burst.chrome.dy += dy;
+    wbApplyBulkMove.chrome(burst.chrome.dx, burst.chrome.dy, burst.chrome);
+    wbQueueSelectionBar();
+    wbScheduleCull();
+    return true;
   }
 
   function wbNudgeSelection(dx, dy) {
@@ -556,7 +603,11 @@
         e.item.y = (e.item.y || 0) + dy;
       }
     }
-    wbScheduleRender();
+    //: A render replaces the chrome, so the burst's running offset starts again.
+    if (!wbNudgeInPlace(entries, wbNudgeBurst, dx, dy)) {
+      wbNudgeBurst.chrome = null;
+      wbScheduleRender();
+    }
     clearTimeout(wbNudgeBurst.timer);
     wbNudgeBurst.timer = setTimeout(wbFlushNudge, WB_NUDGE_BURST_MS);
   }

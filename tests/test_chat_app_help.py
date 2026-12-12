@@ -36,3 +36,10 @@ def test_the_agent_request_carries_it(ai_client, fake_ollama):
     sent = fake_ollama.tool_rounds[0]
     assert "Tessellate's own help" in sent[-1]["content"]
     assert "Tessellate's own help" not in sent[0]["content"]
+
+
+def test_a_notes_question_sharing_one_word_with_a_topic_gets_no_help():
+    """Deep audit 1212 AI row 7 (L-chat-529): "what is the boiler code?" put
+    the "Code documents" topic into the prompt on the one word "code"."""
+    messages = librarian.build_messages("what is the boiler code?", [])
+    assert "Tessellate's own help" not in messages[-1]["content"]

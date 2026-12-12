@@ -123,6 +123,17 @@ function noteServerUp() {
   }
   flushNoteOutbox(); // notes kept on this device while it was gone
   window.wbInstances?.outbox.flush(); // board writes kept on this tab (L-whiteboard-109)
+  //: A surface that failed while the server was gone reads again on screen now, as "Try again" would (L-ui-modernisation-420).
+  const formError = $("reminder-form-error");
+  if (formError?.textContent.includes("Retrying")) formError.classList.add("hidden");
+  for (const el of document.querySelectorAll(".is-failed")) {
+    if (typeof el._failedRetry === "function" && el.offsetParent) {
+      surfaceRecovered(el);
+      el._failedRetry();
+    }
+  }
+  //: Anything else that kept work while it was gone (a document's save, documents-save.js) goes now.
+  document.dispatchEvent(new Event("server-back"));
 }
 
 function scheduleServerDownRetry() {

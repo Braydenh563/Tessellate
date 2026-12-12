@@ -2627,7 +2627,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 /* The second idle loops' boxes: the same 64 by 92 and the same pivots. A
    root's own loop box (atlas.js, `.atl-lw-root`) is the root's box exactly,
    so its pivots are the root's. */
-.atl-figure-box > .atl-lw, .atl-lw-root { position: absolute; left: 0; top: 0; width: 64px; height: 92px; }
+.atl-figure-box > .atl-lw, .atl-lw-root, .atl-lw-unturn, .atl-lw-unturn > .atl-lw { position: absolute; left: 0; top: 0; width: 64px; height: 92px; }
 
 .atl-lw-body { transform-origin: 31px 90px; will-change: rotate; }
 

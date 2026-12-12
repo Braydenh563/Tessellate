@@ -7,6 +7,8 @@
   // its header.
 
   function wbApplySelectionHighlight() {
+    //: One selection change: its entries and boxes are read once, not per caller (L-general-493).
+    if (!wbSelectionEntries.pass) return wbSelectionEntries.once(wbApplySelectionHighlight);
     //: The elements marked so far, kept on the function (no new global). The class is written nowhere
     //: else, so this is what the page would be asked for with a `querySelectorAll` (1.2 ms a render).
     const marked = (wbApplySelectionHighlight.marked ??= new Set());
@@ -19,15 +21,15 @@
     //: class only if it is leaving and gains it only if it is arriving.
     const inGroup = wbMultiSelection.size > 1;
     const wanted = new Map();
+    //: Through the item index, not a page-wide `querySelector` each (615 ms for 300).
+    const find = (kind, id) => (kind === "sketch" ? document.querySelector(WB_SELECTOR_BY_KIND.sketch(id)) : wbItemElement(kind, id));
     for (const key of wbMultiSelection) {
       const sep = key.indexOf(":");
-      const el = document.querySelector(WB_SELECTOR_BY_KIND[key.slice(0, sep)](Number(key.slice(sep + 1))));
+      const el = find(key.slice(0, sep), Number(key.slice(sep + 1)));
       if (el) wanted.set(el, inGroup);
     }
-    if (wbSelectedItem) {
-      const el = document.querySelector(WB_SELECTOR_BY_KIND[wbSelectedItem.kind](wbSelectedItem.id));
-      if (el && !wanted.has(el)) wanted.set(el, false);
-    }
+    const lone = wbSelectedItem && find(wbSelectedItem.kind, wbSelectedItem.id);
+    if (lone && !wanted.has(lone)) wanted.set(lone, false);
     //: One that left the page (a render's exit) is not wanted either, so it is dropped here too.
     for (const el of marked) {
       if (!wanted.has(el)) el.classList.remove("wb-selected", "wb-in-group");
@@ -433,8 +435,6 @@
   //: Which topic the strip is currently describing, so a move of the selection
   //: can be told from the sixty frames a pan asks about the same topic.
   let wbMapStripNodeId = null;
-
-
 
   function wbQueueSelectionBar() {
     if (wbSelectionBarFrame) return;

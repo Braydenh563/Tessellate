@@ -221,3 +221,33 @@ def fit_history(messages: list[dict], budget_chars: int) -> list[dict]:
         kept = pair + kept
         spent += cost
     return kept
+
+
+#: What stands in for the middle of a question clipped to fit (L-chat-513).
+CLIPPED_MARK = "\n[... the middle of this message was left out to fit the model's window ...]\n"
+
+
+def fit_request(messages: list[dict], schema_chars: int, budget: ContextBudget) -> tuple[list[dict], int]:
+    """The assembled prompt held to the window as a whole, and how many characters of the question were cut.
+
+    L-chat-513: each part kept its own share (`fit_history` always keeps the newest pair whole), so 40 long
+    turns came to 33,174 characters against a 32,768 window, and the backend silently dropped the head,
+    where the rules are. Measured at the end, after assembly: the oldest history pair goes first (the
+    system message and the question stay), then the middle of the last message, whose head and tail carry
+    the notes' start and the request itself."""
+    limit = budget.window_tokens * CHARS_PER_TOKEN - budget.output_reserve_chars - schema_chars
+
+    def total() -> int:
+        return sum(weighted_len(str(m.get("content") or "")) for m in messages)
+
+    while total() > limit and len(messages) > 3:
+        del messages[1:3]
+    over = total() - limit
+    if over <= 0 or not messages:
+        return messages, 0
+    last = messages[-1]
+    text = str(last.get("content") or "")
+    keep = max(0, len(text) - over - len(CLIPPED_MARK))
+    head = keep // 2
+    last["content"] = text[:head] + CLIPPED_MARK + text[len(text) - (keep - head):] if keep else text[-200:]
+    return messages, len(text) - keep

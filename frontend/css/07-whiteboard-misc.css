@@ -1287,12 +1287,11 @@ body.scroll-top-visible .skills-split > .tab-main {
 }
 
 
-/* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Learned
-       switches (9px hover bleed) and the Library's filter row (4px focus bleed)
-       counted as horizontal overflow of their box; `overflow: clip` with a
-       margin keeps the bleed drawn and the box's scroll width its own. */
-#learned-switches,
-#learned-switches .learned-switch-stack,
+/* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Library's
+       filter row (4px focus bleed) counted as horizontal overflow of its box;
+       `overflow: clip` with a margin keeps the bleed drawn and the box's scroll
+       width its own. The Learned switches hold their own bleed
+       (settings-controls-lazy.css). */
 .library-controls {
   overflow: clip;
   overflow-clip-margin: 14px;
@@ -10618,17 +10617,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    beside it. Seven icons at 45.7px is the better trade at that width, and 320 is
    the width the shell is held to rather than the width it is used at. */
 @media (max-width: 359.98px) {
-  /* At 320 the documents dock's actions grew to 136px and left the title
-     10px of a 40px row (overlap.js, L-world-class-132): the back and the
-     title take a row of their own, as a diagram's do. The :not() outranks
-     the boards bundle's nowrap under 600; one width query (test_breakpoints). */
-  #tab-documents:not(.doc-is-diagram) .doc-dock {
-    flex-wrap: wrap;
-  }
-  #tab-documents:not(.doc-is-diagram) .doc-dock > .doc-dock-identity {
-    flex: 1 0 100%;
-    order: 1;
-  }
   /* INBOX 1859: the Dashboard caption reads "Home" below 480: 62.6px of
      "Dashboard" in a 64px column at 320, 33.9px of "Home". CSS, so the text
      other code reads stays "Dashboard". */
@@ -12523,9 +12511,15 @@ body .chip.item-label,
    - the formatting bar stands above the tab bar rather than over it, rides
      the keyboard when it is up, and is not drawn while reading. */
 @media (max-width: 599.98px) {
+  /* Back and title get their own row under the actions, a diagram's too: beside
+     them the title was 55px at 390 (L-world-class-132, L-documents-191). */
+  #tab-documents .doc-dock {
+    flex-wrap: wrap;
+  }
   #tab-documents .doc-dock > .doc-dock-identity {
-    flex: 1 1 0;
+    flex: 1 0 100%;
     min-width: 0;
+    order: 1;
   }
 
 #tab-documents .doc-back-label,
@@ -13676,7 +13670,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 }
 
 #entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links) > .entry-meta {
-  flex: 1 0 auto;
+  /* Shrinks (min-width 0 above): at shrink 0 the line kept its content width
+     inside a 272px card, `fitNoteMetas` saw no overflow to fold, and a
+     suggested tag's buttons sat 43px past the viewport (fonts-a, system
+     font, 1440). */
+  flex: 1 1 auto;
   width: auto;
   order: 2;
 }
@@ -17786,10 +17784,6 @@ header#top-bar[data-scrolled="1"],
 @media (max-width: 599.98px) {
   #entry-list > li:not(:has(textarea)) {
     padding-top: var(--space-4);
-  }
-  /* The facts line shrinks (L-ui-modernisation-439). */
-  #entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)) > .entry-meta.note-meta {
-    flex-shrink: 1;
   }
   /* The meta line's height (a 44px box hung off the card's corner, owner);
      the ::after, placed on .menu-wrap (positioned for its menu), gives a

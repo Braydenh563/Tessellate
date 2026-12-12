@@ -38,7 +38,7 @@ test("a reminder typed in plain words gets a due time, survives a reload, and ca
   expect(errors).toEqual([]);
 });
 
-test("a deleted reminder comes back with Undo", async ({ page }) => {
+test("a reminder moved to the bin comes back with Undo", async ({ page }) => {
   await openApp(page);
   await openTab(page, "reminders");
   const text = `Return the drill ${Date.now() % 10000}`;
@@ -49,7 +49,7 @@ test("a deleted reminder comes back with Undo", async ({ page }) => {
   // The row's actions lie over its time until the pointer is on the row.
   await row.hover();
   await row.locator('button[aria-label^="Actions for"]').click();
-  await page.locator(".action-menu:not(.hidden) [role=menuitem]", { hasText: "Delete" }).click();
+  await page.locator(".action-menu:not(.hidden) [role=menuitem]", { hasText: "Move to bin" }).click();
   const yes = page.locator(".confirm-overlay button:not(:has-text('Cancel'))").last();
   if (await yes.isVisible().catch(() => false)) await yes.click();
   await expect(row).toHaveCount(0);

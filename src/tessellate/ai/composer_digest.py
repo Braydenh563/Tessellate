@@ -36,11 +36,11 @@ from collections import Counter
 from datetime import date, datetime, timedelta
 
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
+from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
-from tessellate.ai import composer_credit, composer_each, composer_label, composer_refer, composer_tally
+from tessellate.ai import composer_casing, composer_credit, composer_each, composer_label, composer_refer, composer_tally
 from tessellate.ai.composer_lists import clean
 from tessellate.ai import recognise as recogniser, recognise_questions
 from tessellate.ai.composer_digest_sentences import (
@@ -129,6 +129,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     #: "what is Project Atlas" is the note titled that, whatever other note repeats the name (round 1 D1).
     #: Only a "what/who is X" ask: any other ask is weighed by what the lines say (review 1).
     titled_views = {id(f.view) for f in facts if names_a_thing and _defines(f.view, subject_words) == 2}
+    defined = _defining(subject_words if names_a_thing else [])
 
     def rank(f: Fact) -> tuple:
         words = _fact_words(f)
@@ -161,7 +162,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         names_it = _names_it(f.sentence.text, names_a_thing, subject_words)
         #: The note titled for the whole subject speaks for it before a title-less one that only repeats its words (F8, 1110).
         is_the_subject = _title_is_subject(f, stems)
-        return (not asked_back, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _label_asked(f.label, question), titled, opens, names_it, says_it, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
+        return (not asked_back, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
 
@@ -213,7 +214,8 @@ def _with_its_name(lead: Fact) -> str:
 def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     body = _with_its_name(lead)
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
-    if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items):
+    #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
+    if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None:
         _say_list(out, lead, items, today, question)
     elif _from_name(lead, body, today):
         out.lines.append(_from_name(lead, body, today))
@@ -663,7 +665,7 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
         rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
         #: "the skeleton joke" is that one, not the noodle joke listed under it.
         stems = set(_subject(question))
-        if stems - composer_jokes.CONTEXT_STEMS and composer_jokes.pick([lead], stems) is lead:
+        if stems - composer_jokes.context_stems() and composer_jokes.pick([lead], stems) is lead:
             rest = []
     _lines(out, rest, LINES.get(kind, 2))
     _single_close(out, kind, rest, members, question)
@@ -704,7 +706,7 @@ def _titled_body(view, name: str, sentence) -> str:  # noqa: ANN001
 
 def _who_many(out: _Out, name: str, found: list, today: date) -> None:
     """Every note that names the person: how many, then a line from each."""
-    out.lines.append(PHRASES["who_many"].format(name=_name_said(name), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today)))
+    out.lines.append(PHRASES["who_many"].format(name=_name_said(composer_casing.own_casing(name, [v.note.get("content") for v, _ in found])), count=_count(len({v.id for v, _ in found})), span=_span([v for v, _ in found], today)))
     said, told = set[str](), list[str]()  # the lines read as one paragraph (L210)
     for v, s2 in found[:LINES["overview"]]:
         body = _titled_body(v, name, s2) or _tidy(_second_person(composer_refer.resolved(v, s2)), v.written)
@@ -1261,6 +1263,17 @@ def _title_holds(view, words: list[str]) -> bool:  # noqa: ANN001
     return bool(held) and all(composer._holds(composer._stem(t), held) for t in words)  # noqa: SLF001
 
 
+def _says_what(defined: re.Pattern | None, text: str) -> bool:
+    """"Cloud computing is ...", ahead of a line labelled with it (L-chat-471); "Budget is $4,500" gives a figure instead."""
+    found = defined.match(text.strip()) if defined else None
+    return bool(found) and not re.match(r"\s*[$£€\d]", text.strip()[found.end():])
+
+
+def _defining(words: list[str]) -> re.Pattern | None:
+    """"Cloud computing is ...", "The Krebs cycle means ...": a sentence that says what the subject is (None for no words)."""
+    return re.compile(r"^(?:the\s+)?" + r"\s+".join(re.escape(t) for t in words) + r"\s+(?:is|are|was|were|means|refers to)\b", re.I) if words else None
+
+
 def _defines(view, words: list[str]) -> float:
     """How plainly `view` is the note about `words`: 2 when its title is the
     subject ("Sara", "Uni"), 1 when an opening sentence says what it is
@@ -1272,7 +1285,7 @@ def _defines(view, words: list[str]) -> float:
     title = re.sub(r"^(?:the|my|a|an)\s+", "", (view.title or "").strip().lower()) if getattr(view, "titled", False) else ""
     if title and (title == " ".join(words).lower() or composer._words(title) == composer._words(" ".join(words))):
         return 2
-    said = re.compile(r"^(?:the\s+)?" + r"\s+".join(re.escape(t) for t in words) + r"\s+(?:is|are|was|were|means|refers to)\b", re.I)
+    said = _defining(words)
     #: A title that holds every word of the subject ("Meeting with Priya", "Weekend plans") is the note about it,
     #: ahead of a sentence that merely says something (R3-20, D1).
     if title and _title_holds(view, words):
@@ -1282,7 +1295,7 @@ def _defines(view, words: list[str]) -> float:
     filed = bool(getattr(view, "filed_words", None)) and all(composer._stem(t) in view.filed_words for t in words)  # noqa: SLF001
     #: Saying what it is outranks being filed under it: the note that defines
     #: "cloud computing" leads the lectures tagged with it.
-    if any(said.match(x.text) for x in view.sentences[:2]):
+    if said and any(said.match(x.text) for x in view.sentences[:2]):
         return 1.5
     return 1 if filed else 0
 
@@ -1619,7 +1632,9 @@ def _points_block(out: _Out, said: list, title: str) -> str:
 def _this_category(out: _Out, views: list, facts: list[Fact], today: date) -> None:
     """The open category, as an overview of its notes."""
     category = Counter(str(v.note.get("category") or "") for v in views).most_common(1)[0][0] or "these notes"
-    out.lines.append(PHRASES["this_many"].format(count=_count(len(views)), topic=category, span=_span(views, today)))
+    whole = composer_overview.pooled(len(views))
+    #: A category read in part says so: "24 of 172 shown" (L-general-468).
+    out.lines.append(PHRASES["this_many"].format(count=_count(whole), topic=category, span=_span(views, today)) + (f" {len(views)} of {whole} shown." if whole > len(views) else ""))
     _lines(out, facts, LINES["overview"], by_day=today, more=True)
     missing = _missing(views)
     if missing:

@@ -23,6 +23,7 @@ from tessellate.ai import recognise_questions, recognise_windows
 from tessellate.ai import when as when_words
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_due_lines as due_lines
+from tessellate.ai import composer_plan_tense as tense
 from tessellate.ai import note_rank, reminder_parser
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
@@ -111,11 +112,6 @@ _SPAN_WORDS = lazy_compile(
     r"|\b(?:the )?rest of (?:the|this) week\b", re.I)
 #: "before December", "by 15 November", "until Friday": the word and what follows.
 _BOUND = lazy_compile(r"\b(before|by|until|till)\b", re.I)
-_PAST_SAID = lazy_compile(r"\b(?:was|were|did|had|happened|wrote|made|went|saw|doing|done|been)\b", re.I)
-#: "What do I have on the 17th", "what am I doing on the 17th" ask of days to
-#: come, the present tense of a plan (2026-10-30 sweep: read as 17 October).
-_AHEAD_SAID = lazy_compile(r"\b(?:will|going to|coming|upcoming|due|next|ahead|deadlines?|remind(?:er|ers|me)?)\b|"
-                         r"\b(?:am i|are we) (?:doing|up to)\b|\b(?:do i|do we) have\b|\bhave (?:i|we) got\b", re.I)
 _FILLER_STEMS = frozenset(study.stem(w) for w in (
     "what whats is are do have got any anything due deadlines deadline coming up upcoming on my plate the this next week today tomorrow "
     "tonight weekend month happening scheduled ahead for me tell show list give need know check calendar horizon hand submit plan "
@@ -130,7 +126,7 @@ _LIGHT_STEMS = frozenset(study.stem(w) for w in "go goes going out happen happen
 class Event:
     day: date
     text: str
-    kind: str  # reminder | note | goal
+    kind: str  # reminder | note | goal | habit
     note_id: int | None = None
     title: str = ""
     at: str = ""
@@ -218,24 +214,6 @@ def _bounded(low: str, today: date) -> tuple[date, date, str] | None:
     return None
 
 
-def _dated_phrase(phrase: str, low: str, today: date) -> tuple[date, date] | None:
-    """The span of a time phrase. An explicit date ("14 August", "the 25th")
-    that is already gone is the day just gone when the question looks back
-    ("what was I doing on 2 August") and, with no tense said, when that is the
-    nearer reading; "will", "due" or "coming" look ahead."""
-    ahead = when_words.span(phrase, today, "future")
-    if not ahead or not any(c.isdigit() for c in phrase) or ahead[2] != "day":
-        return ahead[:2] if ahead else None
-    gone = when_words.span(phrase, today, "past")
-    if not gone or gone[1] >= today and gone != ahead:
-        return ahead[:2]
-    if _PAST_SAID.search(low) and not _AHEAD_SAID.search(low):
-        return gone[:2]
-    if _AHEAD_SAID.search(low):
-        return ahead[:2]
-    return gone[:2] if (today - gone[1]).days < (ahead[0] - today).days else ahead[:2]
-
-
 _COMING_UP = re.compile(r"\bcoming\s+up\b|\bon\s+the\s+horizon\b", re.I)
 
 
@@ -253,7 +231,7 @@ def window(question: str, today: date) -> tuple[date, date, str] | None:
         return today, today + timedelta(days=6), "coming up"
     for _s, _e, phrase in when_words.find(low):
         #: "anything about Christmas" is a topic to search, not a day to list.
-        found = None if recognise.a_topic_phrase(low, phrase, holiday=False) else _dated_phrase(phrase, low, today)
+        found = None if recognise.a_topic_phrase(low, phrase, holiday=False) else tense.dated_phrase(phrase, low, today)
         if not found:
             continue
         if found[1] < today:
@@ -269,6 +247,12 @@ def window(question: str, today: date) -> tuple[date, date, str] | None:
             return start, start + timedelta(days=6), phrase
         return start, found[1], phrase
     return None
+
+
+def _named_day_gone(text: str, today: date) -> bool:
+    """A day gone, named by its day and month ("14 November")."""
+    win = window(text, today)
+    return win is not None and win[0] == win[1] < today and bool(tense.MONTH_NAMED.search(win[2]))
 
 
 def lookback(question: str, today: date) -> bool:
@@ -465,7 +449,7 @@ def _events_now(ctx: Ctx, start: date, end: date) -> tuple[list[Event], list[Eve
     Overdue belongs to today, this week and a plain "what's due", never to a day ahead (L-chat-336).
     The third list is every overdue item, kept or not."""
     found, late = events(ctx, start, end)
-    return found, (late if start <= ctx.now.date() else []), late
+    return found, (late if start <= ctx.now.date() <= end or start == ctx.now.date() else []), late
 
 
 # --- the answers ------------------------------------------------------------------------
@@ -512,6 +496,10 @@ def _range_words(start: date, end: date, said: str, today: date) -> str:
 _WEEKDAYS = ("mon", "tues", "wednes", "thurs", "fri", "satur", "sun")
 
 
+#: "my uni days this week are Tuesday and Thursday" is the week it was written in, not a habit (L-chat-473).
+_ONE_WEEK = lazy_compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.I)
+
+
 def _habit_events(ctx: Ctx, day: date) -> list[Event]:
     """The habits of the notes ("Gym on Monday, Wednesday and Friday at 7am", "every Tuesday") that fall on `day`,
     for a question about that one day: a habit is no deadline in a week's list, but it is on its days (W8 B14)."""
@@ -523,10 +511,12 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
             continue
         title = study.title_of(content)
         for sentence in _dated_lines(content):
-            if recognise.recurring_schedule(sentence) and not recognise_questions.logged_day(sentence, title) and name.search(sentence):
-                text = _plain(sentence)
-                if 3 <= len(text) <= 160:
-                    out.append(Event(day, text, "note", note.get("id"), title))
+            if _ONE_WEEK.search(sentence) or not recognise.recurring_schedule(sentence) or recognise_questions.logged_day(sentence, title):
+                continue
+            text = _plain(sentence)
+            if name.search(sentence) and 3 <= len(text) <= 160:
+                #: A habit, never a dated note: no "Remind me about Gym plan on 18 December" chip (L-chat-473).
+                out.append(Event(day, text, "habit", note.get("id"), title))
     return out
 
 
@@ -618,8 +608,7 @@ def _next_reminder(ctx: Ctx, end: date, found: list[Event]) -> list[str]:
 
 
 
-#: Every open checklist item is counted and shown: the plan and "what is left"
-#: read the same list (audit 1029 C28).
+#: Open items the plan and "what is left" list; "what is left" counts every one and says "40 of 153 shown" (L-general-468).
 OPEN_LIMIT = 40
 
 
@@ -860,7 +849,7 @@ PHRASES = {
 
 def _open_tasks(ctx: Ctx, limit: int = OPEN_LIMIT) -> list[tuple[str, dict]]:
     out: list[tuple[str, dict]] = []
-    for note in ctx.notes[:300]:
+    for note in ctx.notes:
         out += [(task, note) for task in study.open_tasks(str(note.get("content") or ""))]
         if len(out) >= limit:
             break
@@ -875,7 +864,7 @@ def _not_done_later(ctx: Ctx, tasks: list[tuple[str, dict]]) -> list[tuple[str, 
         return tasks
     from tessellate.ai.composer_read import read_note  # noqa: PLC0415
 
-    views = [v for i, n in enumerate(ctx.notes[:300]) if (v := read_note(n, i))]
+    views = [v for i, n in enumerate(ctx.notes) if (v := read_note(n, i))]
     by_id = {v.note.get("id"): v for v in views}
     done: set[tuple[object, str]] = set()
     for nid in {note.get("id") for _, note in tasks}:
@@ -914,8 +903,8 @@ def _left(ctx: Ctx) -> Reply | None:
     if ctx.open_ids:
         return None  # with a note open, that note's own list (composer_open)
     today = ctx.now.date()
-    reminders, tasks = _open_reminders(ctx), _open_tasks(ctx)
-    tasks = _not_reminded(reminders, tasks)
+    reminders = _open_reminders(ctx)
+    tasks = _not_reminded(reminders, _open_tasks(ctx, limit=len(ctx.notes) * 1000))  # every open item is counted; OPEN_LIMIT are listed
     if not reminders and not tasks:
         return Reply(compose.say("left_none", ctx.mood))
     r = realise.counted(len(reminders), "reminder")
@@ -930,7 +919,8 @@ def _left(ctx: Ctx) -> Reply | None:
         lines += ["", "**Reminders**"] + realise.capped([_reminder_line(x, today) for x in reminders], MAX_ITEMS)
     if tasks:
         lines += ["", "**Open checklist items**"]
-        lines += [f"- {task} ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" for task, note in tasks]
+        lines += [f"- {task} ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" for task, note in tasks[:OPEN_LIMIT]]
+        lines += ["", f"{OPEN_LIMIT} of {len(tasks)} shown."] if len(tasks) > OPEN_LIMIT else []
     return Reply("\n".join(lines))
 
 
@@ -1008,7 +998,8 @@ def _asks_due(text: str, today: date) -> bool:
         win = window(text, today)
         return win is not None and win[1] >= today
     if _DUE.match(text):
-        return not lookback(text, today)
+        #: "what was due on 14 November": a named day gone is still a day's dated items (L-chat-472).
+        return not lookback(text, today) or _named_day_gone(text, today)
     win = window(text, today)
     return bool((_SPAN_WORDS.search(text) or _BUSY.match(text)) and win is not None and win[1] >= today and not _written_from(text, today))
 

@@ -28,6 +28,8 @@ async function openExtractPreview(text, { sourceEntryIds = [], sourceDocumentId 
   extractProposal = { source_document_id: sourceDocumentId };
   const panel = $("extract-panel");
   panel.classList.remove("hidden");
+  //: A dialog takes focus as it opens: from the document's menu it fell to `<body>` (L-documents-195).
+  $("extract-close").focus();
   $("extract-notes-list").innerHTML = "";
   $("extract-links-list").innerHTML = "";
   $("extract-commit").disabled = true;

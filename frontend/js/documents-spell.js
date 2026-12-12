@@ -8,7 +8,7 @@
 // other files call is the `Object.assign` at the foot.
 (() => {
   //: `words`: root word to {known, suggestions}. `want`: asked for, not yet
-  //: sent. `own`: the server's list (the words the notes use twice, never from a
+  //: sent. `own`: the server's list (words two notes or documents use, never from a
   //: private note), fetched once per session.
   const second = { words: new Map(), want: new Set(), timer: 0, own: null };
 

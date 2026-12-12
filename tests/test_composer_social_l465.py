@@ -69,7 +69,9 @@ def test_a_typed_plural_is_kept_and_a_phrase_written_as_typed_is_too():
 
 def test_the_loosely_related_line_is_a_sentence():
     paragraphs = _answer("social skill notes")["text"].split("\n\n")
-    assert "The last note is only loosely related to social skills." in paragraphs, paragraphs
+    # The loose group's line is a heading over its notes since L-chat-490 (was the L-chat-465 sentence).
+    heading = "One more note touches on social skills only loosely:"
+    assert heading in paragraphs and paragraphs.index(heading) < len(paragraphs) - 1, paragraphs
     assert not any(p.startswith("More ") for p in paragraphs), paragraphs
 
 

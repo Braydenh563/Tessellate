@@ -34,7 +34,8 @@ def test_the_first_answer_ticks_get_started_even_after_leaving_for_the_dashboard
     was opened at 0.8 s and drew "1 of 3 done" for good. The badge refresh
     that follows every saved answer redraws the steps on the first one."""
     js = (ROOT / "frontend/js/capture-ask-more.js").read_text(encoding="utf-8")
-    body = js[js.index("async function loadAskHistoryBadge()"):]
+    #: The function now takes a cache window (`cacheMs`); the tick it must keep is unchanged.
+    body = js[js.index("async function loadAskHistoryBadge("):]
     body = body[: body.index("\n}\n")]
     assert "if (stats.total === 1) renderFirstStepsLazy();" in body
 
