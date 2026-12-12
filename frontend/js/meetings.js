@@ -531,7 +531,6 @@
     try {
       const saved = target !== null ? await meetingAppendUndoable(target, content) : await meetingCreateUndoable(content, title);
       await loadEntries();
-      meetingAcceptOriginal();
       meetingShowSaved(content, "Open the meeting", () => openMeetingSheet(saved.id), target !== null ? "Added under the meeting's Notes." : "Saved as a meeting. Summarise finds its decisions and action items.");
     } catch (error) {
       status.textContent = error.message;
@@ -1312,29 +1311,23 @@
     return done;
   }
 
-  //: After Stop: the cleaned copy becomes the take, the original is held
-  //: (`meetingTake.originalId`) until the transcript is saved. Any failure
-  //: keeps the recording as it was made and says so in the status line.
+  //: After Stop: the cleaned copy becomes the take and the original goes to the bin the moment it does
+  //: (L-world-class-940: one take is one row). It was held until a transcript was saved, so every take
+  //: without the Voice notes add-on, or whose dialog closed unsaved, was listed twice. Any failure keeps the
+  //: recording as it was made and says so in the status line.
   async function meetingEnhanceTake(saved) {
-    meetingTake.originalId = null;
     if (!prefs.bool("micEnhance", true) || !saved.duration_ms || saved.duration_ms > ENHANCE_MAX_MS) return saved;
     meetingSay("Enhancing the audio…");
+    let clean;
     try {
-      const clean = await enhanceRecording(saved);
-      meetingTake.originalId = saved.id;
-      meetingTake.id = clean.id;
-      return clean;
+      clean = await enhanceRecording(saved);
     } catch {
       meetingSay("Couldn't enhance the audio; it is kept as recorded.");
       return saved;
     }
-  }
-
-  //: The transcript is saved: the original of an enhanced take goes to the bin.
-  function meetingAcceptOriginal() {
-    const id = meetingTake.originalId;
-    meetingTake.originalId = null;
-    if (id) apiJson(`/recordings/${id}`, { method: "DELETE", silent: true }).catch((e) => console.warn("The abandoned take was not removed:", e.message));
+    meetingTake.id = clean.id;
+    await apiJson(`/recordings/${saved.id}`, { method: "DELETE", silent: true }).catch((e) => console.warn("The original take was not binned:", e.message));
+    return clean;
   }
 
   // --- after saving (UI_MODERNISATION V7) --------------------------------------
@@ -1448,7 +1441,6 @@
       });
       const binned = meetingBinPair("document", document_.id);
       pushUndo("Saved a transcript as a document", binned.undo, binned.redo);
-      meetingAcceptOriginal();
       meetingShowSaved(content, "Open the document", () => {
         switchTab("documents");
         openDocument(document_.id);
@@ -1491,7 +1483,6 @@
       const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: title ? `${title}\n\n${text}` : text, defer_filing: true }) });
       const binned = meetingBinPair("note", made.id);
       pushUndo("Saved a voice note", binned.undo, binned.redo);
-      meetingAcceptOriginal();
       await refreshEntries([made.id]).catch(() => {});
       meetingShowSaved(text, "Open the note", () => flashEntry(made.id));
     } catch (error) {
@@ -1603,7 +1594,7 @@
     ["micNoise", "Noise suppression", "Quietens steady background noise: fans, hum, traffic"],
     ["micEcho", "Echo cancellation", "Removes the speakers' sound coming back into the microphone"],
     ["micGain", "Automatic gain", "Evens out loud and quiet speech"],
-    ["micEnhance", "Enhance on save", "Cuts low rumble and evens the loudness of the kept audio, on this machine; the original is kept until the transcript is saved"],
+    ["micEnhance", "Enhance on save", "Cuts low rumble and evens the loudness of the kept audio, on this machine; the original goes to the bin"],
     //: Off unless chosen, because it stores speech: the fourth element is the default (libr-1011 row 1226).
     ["captionsKeepAudio", "Keep the audio of live captions", "Stop saves the captions as a note and the audio as a recording, with the lines as its transcript; off keeps only the note", false],
   ];

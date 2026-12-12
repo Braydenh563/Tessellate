@@ -76,3 +76,10 @@ def test_the_recovery_offer_holds_its_close_while_the_key_is_made(scenario) -> N
     assert got["shown"]["open"] and got["shown"]["key"] > 10, f"the key made was not shown: {got}"
     assert not any("later in Settings" in t for t in got["shown"]["toasts"]), got
     assert got["closedAfter"], "once settled, the dialog closes as before"
+
+
+def test_one_voice_take_is_one_recording(scenario) -> None:
+    """L-world-class-940: the enhanced copy and its original were both listed until a transcript was saved."""
+    got = scenario("oneTakeOneRow")
+    assert got["state"] == "saved", got
+    assert got["after"] - got["before"] == 1, f"one take left {got['after'] - got['before']} recordings: {got}"

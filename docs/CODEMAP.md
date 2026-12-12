@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9636, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13849, test files 4014, tests 28416, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13849, test files 4014, tests 28417, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9636)
+## Frontend functions (9635)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7652,80 +7652,79 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderRecordings` | frontend/js/meetings-recordings.js:37 |
 | `saveRecordingMarks` | frontend/js/meetings-recordings.js:494 |
 
-### frontend/js/meetings.js (70)
+### frontend/js/meetings.js (69)
 
 | Name | File:line |
 |---|---|
-| `addMeetingMarker` | frontend/js/meetings.js:1506 |
-| `closeMeetingRecorder` | frontend/js/meetings.js:1013 |
-| `discardMeetingTake` | frontend/js/meetings.js:1027 |
-| `enhanceGain` | frontend/js/meetings.js:1258 |
-| `enhanceRecording` | frontend/js/meetings.js:1280 |
-| `fillMicDevices` | frontend/js/meetings.js:1675 |
-| `meetingAcceptOriginal` | frontend/js/meetings.js:1334 |
+| `addMeetingMarker` | frontend/js/meetings.js:1497 |
+| `closeMeetingRecorder` | frontend/js/meetings.js:1012 |
+| `discardMeetingTake` | frontend/js/meetings.js:1026 |
+| `enhanceGain` | frontend/js/meetings.js:1257 |
+| `enhanceRecording` | frontend/js/meetings.js:1279 |
+| `fillMicDevices` | frontend/js/meetings.js:1666 |
 | `meetingActionRow` | frontend/js/meetings.js:271 |
-| `meetingAppendUndoable` | frontend/js/meetings.js:545 |
+| `meetingAppendUndoable` | frontend/js/meetings.js:544 |
 | `meetingBinPair` | frontend/js/meetings.js:114 |
-| `meetingClockText` | frontend/js/meetings.js:636 |
-| `meetingContainerName` | frontend/js/meetings.js:660 |
-| `meetingCreateUndoable` | frontend/js/meetings.js:564 |
-| `meetingElapsedMs` | frontend/js/meetings.js:631 |
-| `meetingElapsedText` | frontend/js/meetings.js:655 |
+| `meetingClockText` | frontend/js/meetings.js:635 |
+| `meetingContainerName` | frontend/js/meetings.js:659 |
+| `meetingCreateUndoable` | frontend/js/meetings.js:563 |
+| `meetingElapsedMs` | frontend/js/meetings.js:630 |
+| `meetingElapsedText` | frontend/js/meetings.js:654 |
 | `meetingEnhanceTake` | frontend/js/meetings.js:1318 |
-| `meetingFailText` | frontend/js/meetings.js:653 |
-| `meetingFocusFirstField` | frontend/js/meetings.js:987 |
+| `meetingFailText` | frontend/js/meetings.js:652 |
+| `meetingFocusFirstField` | frontend/js/meetings.js:986 |
 | `meetingFormRow` | frontend/js/meetings.js:95 |
-| `meetingLiveWords` | frontend/js/meetings.js:1125 |
-| `meetingLiveWordsStart` | frontend/js/meetings.js:1131 |
-| `meetingLiveWordsStop` | frontend/js/meetings.js:1146 |
+| `meetingLiveWords` | frontend/js/meetings.js:1124 |
+| `meetingLiveWordsStart` | frontend/js/meetings.js:1130 |
+| `meetingLiveWordsStop` | frontend/js/meetings.js:1145 |
 | `meetingNowValue` | frontend/js/meetings.js:24 |
-| `meetingPeaksSummary` | frontend/js/meetings.js:717 |
+| `meetingPeaksSummary` | frontend/js/meetings.js:716 |
 | `meetingPeopleField` | frontend/js/meetings.js:46 |
-| `meetingRecordInto` | frontend/js/meetings.js:579 |
-| `meetingRecordingLive` | frontend/js/meetings.js:614 |
-| `meetingRecordingStarted` | frontend/js/meetings.js:1096 |
-| `meetingRecordingStopped` | frontend/js/meetings.js:1155 |
+| `meetingRecordInto` | frontend/js/meetings.js:578 |
+| `meetingRecordingLive` | frontend/js/meetings.js:613 |
+| `meetingRecordingStarted` | frontend/js/meetings.js:1095 |
+| `meetingRecordingStopped` | frontend/js/meetings.js:1154 |
 | `meetingRemind` | frontend/js/meetings.js:312 |
 | `meetingSaveTranscript` | frontend/js/meetings.js:525 |
-| `meetingSay` | frontend/js/meetings.js:1091 |
-| `meetingShowSaved` | frontend/js/meetings.js:1347 |
-| `meetingStatusLine` | frontend/js/meetings.js:646 |
+| `meetingSay` | frontend/js/meetings.js:1090 |
+| `meetingShowSaved` | frontend/js/meetings.js:1340 |
+| `meetingStatusLine` | frontend/js/meetings.js:645 |
 | `meetingSummarise` | frontend/js/meetings.js:430 |
-| `meetingTakeAppend` | frontend/js/meetings.js:684 |
-| `meetingTakeBegin` | frontend/js/meetings.js:664 |
-| `meetingTakeBin` | frontend/js/meetings.js:1382 |
-| `meetingTakeDiscard` | frontend/js/meetings.js:1365 |
-| `meetingTakeFinish` | frontend/js/meetings.js:729 |
-| `meetingTakeFlush` | frontend/js/meetings.js:692 |
-| `meetingTick` | frontend/js/meetings.js:941 |
-| `meetingTranscribeTake` | frontend/js/meetings.js:1201 |
+| `meetingTakeAppend` | frontend/js/meetings.js:683 |
+| `meetingTakeBegin` | frontend/js/meetings.js:663 |
+| `meetingTakeBin` | frontend/js/meetings.js:1375 |
+| `meetingTakeDiscard` | frontend/js/meetings.js:1358 |
+| `meetingTakeFinish` | frontend/js/meetings.js:728 |
+| `meetingTakeFlush` | frontend/js/meetings.js:691 |
+| `meetingTick` | frontend/js/meetings.js:940 |
+| `meetingTranscribeTake` | frontend/js/meetings.js:1200 |
 | `meetingWhenText` | frontend/js/meetings.js:35 |
-| `micControlsInto` | frontend/js/meetings.js:1612 |
-| `micLevelInto` | frontend/js/meetings.js:1735 |
-| `nameMeetingMic` | frontend/js/meetings.js:1776 |
-| `noteRecording` | frontend/js/meetings.js:1811 |
-| `noteRecordingByName` | frontend/js/meetings.js:1801 |
-| `noteRecoveredRecordings` | frontend/js/meetings.js:1480 |
-| `openLiveCaptionsFrom` | frontend/js/meetings.js:1532 |
-| `openMeetingRecorder` | frontend/js/meetings.js:971 |
+| `micControlsInto` | frontend/js/meetings.js:1603 |
+| `micLevelInto` | frontend/js/meetings.js:1726 |
+| `nameMeetingMic` | frontend/js/meetings.js:1767 |
+| `noteRecording` | frontend/js/meetings.js:1802 |
+| `noteRecordingByName` | frontend/js/meetings.js:1792 |
+| `noteRecoveredRecordings` | frontend/js/meetings.js:1472 |
+| `openLiveCaptionsFrom` | frontend/js/meetings.js:1523 |
+| `openMeetingRecorder` | frontend/js/meetings.js:970 |
 | `openMeetingSheet` | frontend/js/meetings.js:340 |
 | `openNewMeeting` | frontend/js/meetings.js:137 |
-| `openVoiceNote` | frontend/js/meetings.js:997 |
-| `resetMeetingUI` | frontend/js/meetings.js:949 |
-| `saveMeetingDocument` | frontend/js/meetings.js:1433 |
-| `saveMeetingNote` | frontend/js/meetings.js:1469 |
-| `saveVoiceNoteText` | frontend/js/meetings.js:1487 |
-| `setMeetingState` | frontend/js/meetings.js:900 |
-| `showMeetingRecorder` | frontend/js/meetings.js:1002 |
-| `startMeetingWave` | frontend/js/meetings.js:762 |
-| `stopMeetingTimer` | frontend/js/meetings.js:882 |
-| `stopMeetingTranscription` | frontend/js/meetings.js:1359 |
-| `syncCaptionsDoors` | frontend/js/meetings.js:1526 |
-| `syncMicSelects` | frontend/js/meetings.js:1687 |
-| `syncRecordingDock` | frontend/js/meetings.js:926 |
-| `testMicrophone` | frontend/js/meetings.js:1696 |
-| `toggleMeetingPause` | frontend/js/meetings.js:1403 |
-| `toggleMeetingRecording` | frontend/js/meetings.js:1044 |
+| `openVoiceNote` | frontend/js/meetings.js:996 |
+| `resetMeetingUI` | frontend/js/meetings.js:948 |
+| `saveMeetingDocument` | frontend/js/meetings.js:1426 |
+| `saveMeetingNote` | frontend/js/meetings.js:1461 |
+| `saveVoiceNoteText` | frontend/js/meetings.js:1479 |
+| `setMeetingState` | frontend/js/meetings.js:899 |
+| `showMeetingRecorder` | frontend/js/meetings.js:1001 |
+| `startMeetingWave` | frontend/js/meetings.js:761 |
+| `stopMeetingTimer` | frontend/js/meetings.js:881 |
+| `stopMeetingTranscription` | frontend/js/meetings.js:1352 |
+| `syncCaptionsDoors` | frontend/js/meetings.js:1517 |
+| `syncMicSelects` | frontend/js/meetings.js:1678 |
+| `syncRecordingDock` | frontend/js/meetings.js:925 |
+| `testMicrophone` | frontend/js/meetings.js:1687 |
+| `toggleMeetingPause` | frontend/js/meetings.js:1396 |
+| `toggleMeetingRecording` | frontend/js/meetings.js:1043 |
 
 ### frontend/js/mermaid-draw.js (32)
 
@@ -35485,7 +35484,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28416)
+## Tests (28417)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37091,7 +37090,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_extras_desktop_locked.py | 5 |
 | tests/test_extras_download.py | 27 |
 | tests/test_extras_inplace_progress.py | 5 |
-| tests/test_extras_live_c.py | 1 |
+| tests/test_extras_live_c.py | 2 |
 | tests/test_extras_locks_691.py | 5 |
 | tests/test_f13_ek_1110.py | 4 |
 | tests/test_f2_in_shortcut_table_l_ui14.py | 3 |
@@ -39931,12 +39930,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:130 |
+| Needs hardware | docs/roadmap/LEDGER.md:129 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:126 |
+| Owner calls | docs/roadmap/LEDGER.md:125 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40118,7 +40117,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:135 |
+| Plan session briefs | docs/roadmap/LEDGER.md:134 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40180,25 +40179,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:151 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:235 |
+| chat | docs/roadmap/LEDGER.md:150 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:234 |
 | documents | docs/roadmap/LEDGER.md:85 |
-| documents | docs/roadmap/LEDGER.md:175 |
-| general | docs/roadmap/LEDGER.md:114 |
+| documents | docs/roadmap/LEDGER.md:174 |
+| general | docs/roadmap/LEDGER.md:113 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:139 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:247 |
+| graph | docs/roadmap/LEDGER.md:138 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:246 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:87 |
-| mindmap | docs/roadmap/LEDGER.md:187 |
+| mindmap | docs/roadmap/LEDGER.md:186 |
 | timeline | docs/roadmap/LEDGER.md:93 |
-| timeline | docs/roadmap/LEDGER.md:211 |
+| timeline | docs/roadmap/LEDGER.md:210 |
 | ui-modernisation | docs/roadmap/LEDGER.md:89 |
-| ui-modernisation | docs/roadmap/LEDGER.md:199 |
+| ui-modernisation | docs/roadmap/LEDGER.md:198 |
 | whiteboard | docs/roadmap/LEDGER.md:83 |
-| whiteboard | docs/roadmap/LEDGER.md:163 |
+| whiteboard | docs/roadmap/LEDGER.md:162 |
 | world-class | docs/roadmap/LEDGER.md:95 |
-| world-class | docs/roadmap/LEDGER.md:223 |
+| world-class | docs/roadmap/LEDGER.md:222 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

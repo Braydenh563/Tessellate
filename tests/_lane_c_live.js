@@ -33,10 +33,26 @@ const SCENARIOS = {
     const closedAfter = !(await open());
     return { posted, afterEscape, afterSkip, shown, closedAfter };
   },
+  //: L-world-class-940: a voice take with enhancement on (the default) and no Voice notes add-on.
+  async oneTakeOneRow(page) {
+    const before = (await page.evaluate(() => apiJson('/recordings'))).recordings.length;
+    await page.evaluate(() => openMeetingRecorder());
+    await page.waitForFunction(() => !document.getElementById('meeting-overlay')?.classList.contains('hidden'), null, { timeout: 15000 });
+    await page.fill('#meeting-title', 'Lane take');
+    await page.click('#meeting-record');
+    await page.waitForTimeout(2500);
+    await page.click('#meeting-record');
+    await page.waitForFunction(() => ['saved', 'review'].includes(document.getElementById('meeting-card').dataset.state), null, { timeout: 30000 });
+    await page.waitForTimeout(800);
+    const list = (await page.evaluate(() => apiJson('/recordings'))).recordings;
+    return { before, after: list.length, state: await page.evaluate(() => document.getElementById('meeting-card').dataset.state), titles: list.map((r) => r.title) };
+  },
 };
 
 (async () => {
-  const { browser, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  const fakeMic = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'];
+  const { browser, ctx, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', args: fakeMic });
+  await ctx.grantPermissions(['microphone']);
   await page.waitForTimeout(1500);
   let out;
   try {

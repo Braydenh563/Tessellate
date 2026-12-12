@@ -121,13 +121,16 @@ def test_the_microphone_is_chosen_cleaned_and_tested_in_one_set_of_controls():
 
 def test_enhancement_on_save_is_local_and_switchable():
     """V3: a high-pass and a loudness normalise in the page, on by default,
-    a new object pointing at the original; the original goes to the bin only
-    when the transcript is saved."""
+    a new object pointing at the original; the original goes to the bin the
+    moment the enhanced copy is the take (L-world-class-940 moved this: it
+    waited for a saved transcript, so most takes were listed twice; the live
+    check is tests/test_extras_live_c.py)."""
     block = JS.split("async function enhanceRecording(")[1].split("\n}\n")[0]
     assert "createBiquadFilter()" in block and '"highpass"' in block
     assert 'derived: "enhanced"' in block and "source_id: rec.id" in block
     assert 'prefs.bool("micEnhance", true)' in JS
-    assert "meetingAcceptOriginal()" in JS.split("async function saveVoiceNoteText(")[1].split("\n}\n")[0]
+    take = JS.split("async function meetingEnhanceTake(")[1].split("\n}\n")[0]
+    assert "method: \"DELETE\"" in take and "saved.id" in take
     assert 'data-mic-pref="micEnhance"' in JS or '"micEnhance"' in JS.split("const MIC_SWITCHES")[1].split(";")[0]
 
 
