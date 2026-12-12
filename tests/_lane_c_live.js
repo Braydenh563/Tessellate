@@ -93,6 +93,40 @@ const SCENARIOS = {
     await page.evaluate(() => document.getElementById('tour-close').click());
     return { presses, end };
   },
+  //: L-world-class-944: the tour left the person on its last step's tab and Notes section.
+  async tourReturns(page) {
+    const where = () => page.evaluate(() => ({
+      tab: document.querySelector('#tab-bar [role="tab"].active')?.dataset?.tab,
+      section: activeNotesSection(),
+    }));
+    const walk = async (section, start, presses, close) => {
+      await page.evaluate(async ([tab, sub]) => {
+        await switchTab(tab);
+        if (sub) showNotesSection(sub);
+      }, start);
+      await page.waitForTimeout(600);
+      const before = await where();
+      await page.evaluate((id) => openTour(id), section);
+      const settle = () => page.waitForFunction(
+        () => !openTour.inspect().run || document.getElementById('tour-card').getAttribute('aria-busy') !== 'true',
+        null, { timeout: 10000 });
+      await settle();
+      for (let i = 0; i < presses; i += 1) {
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(80);
+        await settle();
+      }
+      const during = await where();
+      if (close === 'escape') await page.keyboard.press('Escape');
+      else await page.evaluate(() => document.getElementById('tour-close').click());
+      await page.waitForTimeout(900);
+      return { before, during, after: await where() };
+    };
+    return {
+      basics: await walk('basics', ['dashboard', null], 9, 'escape'),
+      notes: await walk('notes', ['notes', 'questions'], 4, 'close'),
+    };
+  },
 };
 
 (async () => {

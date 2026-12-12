@@ -101,3 +101,12 @@ def test_tour_keys_read_no_geometry_in_the_handler(scenario) -> None:
     steps = [p["now"] - p["was"] for p in got["presses"]]
     assert steps == [1, 1, -1, 1, 0], f"the keys did not move the tour a step each: {got}"
     assert got["end"]["index"] == 2 and got["end"]["busy"] != "true", got
+
+
+def test_closing_the_tour_returns_to_where_it_started(scenario) -> None:
+    """L-world-class-944: a tour opened on Dashboard and left nine steps on stayed on Chat."""
+    got = scenario("tourReturns")
+    assert "error" not in got, got
+    for run in (got["basics"], got["notes"]):
+        assert run["during"] != run["before"], f"the walk never moved, so it proves nothing: {got}"
+        assert run["after"] == run["before"], f"the tour did not hand the page back: {got}"
