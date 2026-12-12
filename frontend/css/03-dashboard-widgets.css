@@ -1124,6 +1124,8 @@ header#top-bar select,
 .web-search-field #web-query:focus {
   flex: 1 1 auto;
   min-width: 0;
+  /* The well's whole height is the input, so a press beside the line of text still lands in it (it was 20 high in a 36 well). */
+  align-self: stretch;
   height: auto;
   margin: 0;
   padding: 0;
@@ -1369,7 +1371,8 @@ header#top-bar select,
   /* The title is the result's link: the target token (28, 44 on touch), the lines centred in it; it was 18 tall (L-chat-545). */
   min-height: var(--target-min);
   -webkit-box-pack: center;
-  margin: var(--space-1) 0 0;
+  /* Room above and below, so a press near a title is not read as the snippet's or the next result's. */
+  margin: var(--space-1) 0;
   padding: 0;
   text-align: left;
   justify-content: flex-start;

@@ -147,6 +147,11 @@ _OPENINGS = (
     (re.compile(r"\btags?\b.{0,15}\b(?:as i (?:type|write)|while i (?:type|write))", re.I), "tags-categories", r"Type #word"),
     (re.compile(r"\b(?:do|work out|calculate)\b.{0,6}\bsums?\b", re.I), "calculator", r"Sum takes"),
     (re.compile(r"\b(?:get to|open|find)\b.{0,10}\bcalculator\b", re.I), "calculator", r"Open it from"),
+    #: The four chat controls the audit found led by another topic's sentence (L-chat-560): each names the topic and its own line.
+    (re.compile(r"\bwhat\b.{0,12}\bevidence\b", re.I), "why-this-answer", r"Under an answer"),
+    (re.compile(r"\bregenerat\w*\b|\brun (?:an answer )?again\b", re.I), "chat-controls", r"Each message"),
+    (re.compile(r"\bwhat(?:'s| is) ask\b(?! (?:a|an|the|for|about|my|me)\b)", re.I), "ask-chat", r'"Ask your notebook"'),
+    (re.compile(r"\bwhat(?:'s| is)\b.{0,6}\bagent mode\b", re.I), "ask-chat", r"Agent mode"),
 )
 _OFF = re.compile(r"\b(?:turn|switch|shut|get rid of|disable|hide|stop)\b.{0,10}\boff\b|\b(?:turn off|switch off|disable|hide|get rid of)\b", re.I)
 _OFF_SENTENCE = re.compile(r"\bOff\b|\bturn(?:ed)? off\b")

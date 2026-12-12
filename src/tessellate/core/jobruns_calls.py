@@ -18,6 +18,11 @@ PURPOSES: dict[str, str] = {
     "/followups": "Suggest follow-up questions",
     "/tools/execute": "Run a tool you confirmed",
     "/mcp": "Request from an outside program",
+    #: Calls a request hands to a thread of its own (`jobs.future`), which carries the request over (L-chat-559).
+    "/insights/greeting": "Write the dashboard greeting",
+    "/insights/day": "Reword the day's lines",
+    "/suggest-title": "Suggest a board title",
+    "/narrate": "Describe a board's changes",
 }
 
 
