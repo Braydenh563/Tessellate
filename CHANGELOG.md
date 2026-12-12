@@ -86,6 +86,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Security: Confirm on a card runs only what the card proposed, and requests without a token can no longer open private spaces.
 - Performance: the palette keeps its ranking briefly for the same words, a grammar pass that lands during typing waits for a pause, and lighter start-up code moved into lazily loaded files.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
+- Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
 - Changed: the route warm thread imports 0.12 s less (1.39 to 1.27 s median of 3, 118 router modules): `composer_jokes` no longer builds the 87,000-word spelling table at import (its context stems are made at first use) and `timetravel` imports numpy inside the functions that use it; first-20-request sum after login over 4 alternating cold runs 2819 ms mean before (2337 to 3116) to 2293 ms after (2085 to 2643), tests/test_route_warm_imports.py (L-world-class-950, still open).
