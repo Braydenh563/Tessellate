@@ -276,7 +276,7 @@ def test_a_web_search_says_its_words_before_they_leave(ai_client, fake_ollama, m
     monkeypatch.setattr(websearch, "search_web", lambda q, **kw: seen.append(q) or [])
     ai_client.put("/preferences", json={"web_search_enabled": True})
     fake_ollama.tool_script = [[{"name": "web_search", "arguments": {"query": "tide times lisbon"}}]]
-    with ai_client.stream("POST", "/chat/stream", json={"question": "use your tools to check tide times in lisbon", "use_tools": True}) as response:
+    with ai_client.stream("POST", "/chat/stream", json={"question": "use your tools to check tide times in lisbon on the web", "use_tools": True}) as response:
         events = [_json.loads(line) for line in response.iter_lines() if line]
     kinds = [e["type"] for e in events]
     said = next(i for i, e in enumerate(events) if e.get("stage") == "web")

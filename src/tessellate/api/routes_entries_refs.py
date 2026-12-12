@@ -223,6 +223,9 @@ def _mention_rows(entry_id: int, label: str, document_hits: list, note_hits: lis
         candidates.append(("document", document_id, title, content))
     others = [(nid, content) for nid, content in note_hits if nid != entry_id]
     for note_id, content in others[:REFERENCE_SOURCES_MAX]:
+        #: A note titled the same is not naming this one: its title is the phrase (L-general-481).
+        if plain_label(content, 60).casefold() == wanted and not _names(content.partition("\n")[2], label):
+            continue
         candidates.append(("note", note_id, plain_label(content, 60) or "Untitled note", content))
     return [
         {

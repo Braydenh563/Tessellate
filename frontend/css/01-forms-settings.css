@@ -2896,7 +2896,8 @@ li.link-source {
    the start this time, the two rules that did not have it were flattening
    the rows of any popup opened from inside them. */
 .ask-history-toolbar {
-  --control-h: var(--control-h-lg);
+  /* Clear and Close were 32 tall on a phone (L-chat-545): the target token is the floor. */
+  --control-h: max(var(--control-h-lg), var(--target-min));
   gap: var(--space-3);
   align-items: center;
   margin-bottom: var(--space-3);
@@ -2960,8 +2961,9 @@ li.link-source {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--control-h-dense);
-  height: var(--control-h-dense);
+  /* Pin and delete in the Ask history were 40 on a phone (L-chat-545): the target token is the floor. */
+  width: max(var(--control-h-dense), var(--target-min));
+  height: max(var(--control-h-dense), var(--target-min));
   padding: 0;
   background: none;
   border: none;
@@ -4123,7 +4125,11 @@ html.modal-open body {
 /* Boards & maps too (INBOX 553(d)): its height is the large map's, which
    `dashMapFeature` already bounds (320px at most), plus four rows; scrolling
    inside a 320px body hid every row under a tall map. */
-.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"], [data-widget="night"]) .dash-body {
+.dash-widget[data-widget="boards"] .dash-body,
+.dash-widget[data-widget="art"] .dash-body,
+.dash-widget[data-widget="capture"] .dash-body,
+.dash-widget[data-widget="stats"] .dash-body,
+.dash-widget[data-widget="night"] .dash-body {
   max-height: none;
   overflow: visible;
 }
@@ -6544,49 +6550,6 @@ select {
 }
 .recent-change-empty {
   list-style: none;
-}
-
-/* --- Settings, About, Maintenance (settings-controls.js, renderMaintenance).
-   A check's row is the Health group's `.setting-row`, its label led by a
-   mark whose glyph and tone both say the result (DESIGN.md, "The result of
-   a check on this computer"). A value is a path or a sentence, so it takes
-   the row's remaining width and wraps rather than running past the column.
-   The uninstall dialog's command is one selectable line beside its Copy. */
-.doctor-mark.is-ok {
-  color: var(--ok);
-}
-.doctor-mark.is-warn {
-  color: var(--warn);
-}
-.doctor-mark.is-x {
-  color: var(--error);
-}
-.doctor-row > .setting-control {
-  flex: 1 1 16rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.uninstall-steps {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding-inline-start: var(--space-5);
-}
-.uninstall-command-row {
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-.uninstall-command {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  font-family: var(--mono, ui-monospace, monospace);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
-  user-select: all;
 }
 
 /* Settings, Help, Credits (`renderCredits`, settings-find.js): a row per

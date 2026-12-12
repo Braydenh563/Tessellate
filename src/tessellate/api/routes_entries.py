@@ -647,7 +647,7 @@ def get_entry(
         # a trail meant to build confidence that lies about what happened
         # is the one bug this feature cannot afford.
         if bool(getattr(entry, "is_private", False)) and vault.key() is not None:
-            manager.log_action(session, "decrypted", "entry", entry.id)
+            manager.log_decrypted_once(session, entry.id)
         session.commit()
     # Newest 100 links, not all of them: 602 backlinks made this response 137 KB (L-general-120).
     every = manager_links.links_for_entry(session, entry)

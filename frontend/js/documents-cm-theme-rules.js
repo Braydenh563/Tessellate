@@ -255,6 +255,7 @@
       //: token, square with the inner radius, one text-height small, so it
       //: reads as a mark beside the value and not as a control of its own.
       ".cm-color-swatch": {
+        position: "relative",
         display: "inline-block",
         width: "0.8em",
         height: "0.8em",
@@ -264,6 +265,8 @@
         borderRadius: "var(--radius-inner)",
         cursor: "pointer",
       },
+      //: The mark stays small and the target does not: 24 px square around it (WCAG 2.5.8).
+      ".cm-color-swatch::after": { content: '""', position: "absolute", inset: "-6px" },
     };
   }
 

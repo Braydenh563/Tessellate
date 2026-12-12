@@ -1,0 +1,25 @@
+"""One sentence that asks for two acts ("pin the dentist note and remind me to call them
+tomorrow", "delete the dentist note and the boiler note"): the first is read, the second is
+named back as not done yet, so neither is dropped without a word (L-chat-532)."""
+
+from __future__ import annotations
+
+import re
+
+_VERB = r"(?:pin|unpin|star|unstar|delete|remove|archive|unarchive|rename|tag|open|move|remind me|add|make|create|write|find|search|show)"
+_ACT_AND_ACT = re.compile(rf"^(?P<a>{_VERB}\b.+?)[,;]?\s+and\s+(?:then\s+)?(?P<b>{_VERB}\b.+)$", re.I)
+_SAME_VERB = re.compile(r"^(?P<verb>pin|unpin|delete|remove|archive|unarchive|open)\s+(?P<a>(?:the|my)\s+.+?\bnotes?)\s+and\s+(?P<b>(?:the|my)\s+.+?\bnotes?)$", re.I)
+
+
+def split(text: str) -> tuple[str, str] | None:
+    """(first act, second act) as two sentences, or None for a sentence with one act."""
+    said = " ".join(str(text or "").strip().rstrip(".!?").split())
+    same = _SAME_VERB.match(said)
+    if same:
+        return f"{same['verb']} {same['a']}", f"{same['verb']} {same['b']}"
+    found = _ACT_AND_ACT.match(said)
+    return (found["a"], found["b"]) if found else None
+
+
+def not_done_line(second: str) -> str:
+    return f"That was two things. I took the first. Not done yet: “{second}”."

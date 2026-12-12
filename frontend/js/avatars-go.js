@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_ACTS, NMB_CURVE, NMB_FACELESS_ACTS, NMB_FAR_SIZES, NMB_FEET, NMB_GAIT_PACE, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyActOff, nameMarkBuddyCrossfade, nameMarkBuddyDrop, nameMarkBuddyEdges, nameMarkBuddyFlies, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyLimbs, nameMarkBuddyNoTravel, nameMarkBuddyObstacles, nameMarkBuddyRoute, nameMarkBuddyStill, nameMarkBuddyTab, nameMarkBuddyTempo, nameMarkBuddyTravel, nameMarkBuddyWay, nameMarkSay, nmb, nmbTempo, nameMarkBuddyYoursObstacles } = K;
+  const { NAME_MARK_BUDDY_ACTS, NMB_CURVE, NMB_FACELESS_ACTS, NMB_FAR_SIZES, NMB_FEET, NMB_GAIT_PACE, NMB_GRIP, NMB_H, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyActOff, nameMarkBuddyCrossfade, nameMarkBuddyDrop, nameMarkBuddyEdges, nameMarkBuddyFlies, nameMarkBuddyHits, nameMarkBuddyLedges, nameMarkBuddyLimbs, nameMarkBuddyNoTravel, nameMarkBuddyObstacles, nameMarkBuddyRoute, nameMarkBuddyStill, nameMarkBuddyTab, nameMarkBuddyTravel, nameMarkBuddyWay, nameMarkSay, nmb, nameMarkBuddyYoursObstacles } = K;
   function nameMarkBuddyGo(buddy, dx, dy, spot = {}, poseChanged = false, was = { x: nmb.x + dx, y: nmb.y + dy }, underway = false) {
     nmb.ghost?.remove();
     nmb.hopAnim?.cancel();
@@ -190,9 +190,7 @@
     if (nmb.feetDown()) nameMarkBuddyBlend(buddy, () => buddy.classList.add("nmb-walking"), NMB_CURVE.blend);
     //: The walk's own animations are paced from its first step, not when
     //: the pacer next looks (a second later, longer than most walks).
-    nmbTempo.seen = 0;
-    clearTimeout(nmbTempo.timer);
-    nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 0);
+    nmb.tempoNow();
     for (const anim of buddy.getAnimations({ subtree: true })) if (typeof CSSAnimation === "function" && anim instanceof CSSAnimation && NMB_STRIDE_LOOPS.test(anim.animationName)) anim.playbackRate = beat;
     //: **A body that sets off and arrives** (round 7, INBOX 430): it gathers
     //: itself first (a crouch, `NMB_SET_OFF_MS`, the travel held back that

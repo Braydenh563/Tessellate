@@ -37,6 +37,8 @@ async function followNoteChanges() {
     //: Battery: four empty answers in a row slow the ask to 30 s; a change or a return to the tab restores 15 s.
     noteChanges.quiet = body.ids.length ? 0 : noteChanges.quiet + 1;
     if (!ids.length) return;
+    //: Lists kept by `cacheMs` (Library, L-general-506) are asked again, not served stale.
+    clearApiCache();
     await refreshEntries(ids);
     refreshNotePage(ids);
   } catch {

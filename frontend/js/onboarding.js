@@ -26,7 +26,7 @@
       //: stronger than the absolute, not weaker: this sentence sits in the same
       //: Settings area as both switches, and a promise the app itself offers to
       //: break is the kind a privacy-minded reader checks and stops trusting.
-      text: "A 100% offline notebook where a local AI files your thoughts and answers questions about them. Out of the box nothing leaves this computer. Two features can, web search and the update check, and both stay off until you turn them on.",
+      text: "A local notebook where an AI on your computer files your thoughts and answers questions about them. Your notes never leave this computer. The first setup downloads models once, and two features can reach the internet, web search and the update check; both stay off until you turn them on.",
     },
     // §27: "before the person's first capture fails silently into
     // Uncategorised and they assume the AI is broken rather than absent", so

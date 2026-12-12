@@ -369,7 +369,7 @@ def test_the_constellation_keeps_its_room_and_fades_in_once():
 
 def test_the_first_map_waits_on_a_soft_placeholder_and_cuts_with_less_motion():
     render = _fn("renderGraphCanvas")
-    assert render.index("if (!s.shown) gcArriving(s, true);") < render.index("await apiJson(endpoint)")
+    assert render.index("if (!s.shown) gcArriving(s, true);") < render.index("const data = await (endpoint === ")
     failed = render[render.index("  if (!data) {") :]
     assert failed.index("gcArriving(s, false);") < failed.index("surfaceFailed(")
     assert "if (!data.nodes.length) gcArriving(s, false);" in render

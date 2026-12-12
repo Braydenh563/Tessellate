@@ -35,7 +35,9 @@ def test_the_card_wraps_as_rows_only_when_it_has_links_and_no_editor():
 
 def test_the_details_keep_their_width_so_they_drop_a_row_rather_than_squeeze():
     body = _rule(":has(> .entry-links) > .entry-meta")
-    assert "flex: 1 0 auto" in body, "a shrinkable details line would wrap inside itself beside the pills"
+    # Basis auto keeps the drop-a-row decision on the content width; the shrink only
+    # acts on a line of its own, where `fitNoteMetas` needs it (a 272px card, 1440).
+    assert "flex: 1 1 auto" in body, "the details line takes its content width as its basis"
     links = _rule("li:not(.list-window-sentinel, :has(textarea)) > .entry-links")
     assert "order: 1" in links and "order: 2" in body, "the pills come first, the details after them"
 

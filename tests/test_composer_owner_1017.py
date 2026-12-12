@@ -249,7 +249,7 @@ def test_a_hello_ends_on_an_ask_about_the_newest_note(client, session):
 HOW_TOS = (
     ("How do I add a reminder?", "Magic add"),
     ("how do i make a reminder", "Magic add"),
-    ("how do I export my notes", "Export your data"),
+    ("how do I export my notes", "Export notes only"),  # the button's name since L-ui-modernisation-418
     ("how do I back up my notes", "Back up now"),
     ("how do I connect a model", "Connect a model"),
     ("how do I hide unlinked notes on the map of notes", "Hide unlinked"),

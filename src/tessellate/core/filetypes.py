@@ -145,6 +145,11 @@ ALIASES = {
 }
 
 
+def spellings(ext: str) -> frozenset[str]:
+    """Every extension that names this type: its own and its aliases (`tsx` for `ts`)."""
+    return frozenset({ext, *(a for a, target in ALIASES.items() if target == ext)})
+
+
 def normalise(value: str | None) -> str:
     """Any spelling of a type into a known one, or the default.
 

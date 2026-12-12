@@ -71,7 +71,7 @@ def _count_rxs() -> tuple[re.Pattern[str], ...]:
 @cache
 def _confirm_rxs() -> tuple[re.Pattern[str], ...]:
     """The Confirm lines (`composer_replies.CONFIRM`), each read back to the change it names."""
-    lines = dict.fromkeys(t for family in data.table("composer_tables.json")["CONFIRM.1"].values() for t in family)
+    lines = dict.fromkeys([*(t for family in data.table("composer_tables.json")["CONFIRM.1"].values() for t in family), *parts.LEGACY_CONFIRM])
     return tuple(_template_rx(t, {"label": r"[^\n]+?", "change": r"[^\n]+?"}) for t in lines)
 
 

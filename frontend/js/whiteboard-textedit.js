@@ -1041,8 +1041,8 @@
       if (!(await wbApplyHistoryEntry(wbStacks.undo, wbStacks.redo))) return;
       wbUpdateUndoRedoButtons();
       wbInstances.changed();
-      //: C32: no labels on a board's history, so the notice names the place; "info" shows even when muted.
-      toast(step ? `Undone: ${step}` : "Undone: last change on this board", "info");
+      //: C32: no labels on a board's history, so the notice names the place. A live-region line, not a toast: the canvas change is the feedback (L-whiteboard-116).
+      wbAnnounce(step ? `Undone: ${step}` : "Undone: last change on this board");
       if (wbIsMap()) {
         const parentId = wbUndoParents.find((id) => (wbState.objects || []).some((o) => o.id === id));
         if (parentId != null) selectWbItem("object", parentId);
@@ -1066,7 +1066,7 @@
       if (!(await wbApplyHistoryEntry(wbStacks.redo, wbStacks.undo))) return;
       wbUpdateUndoRedoButtons();
       wbInstances.changed();
-      toast(step ? `Redone: ${step}` : "Redone: last change on this board", "info");
+      wbAnnounce(step ? `Redone: ${step}` : "Redone: last change on this board");
       wbScheduleRender();
     } catch {
       toast(voiceLine("failed", "redo that"), true, { action: ["Try again", wbRedo] });

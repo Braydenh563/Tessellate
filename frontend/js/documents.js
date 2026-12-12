@@ -145,8 +145,14 @@ function toggleDocFindBar(open) {
     return;
   }
   const open_ = open ?? !docCmView.dom.querySelector(".cm-search");
-  if (open_) CM.search.openSearchPanel(docCmView);
-  else CM.search.closeSearchPanel(docCmView);
+  //: Read hides the editor, so the panel opened there was never seen: a phone
+  //: opens a document in Read (L-documents-192).
+  if (open_ && docView === "rendered") setDocView("live", { persist: false });
+  if (open_) {
+    CM.search.openSearchPanel(docCmView);
+    //: The field takes the focus (L-documents-234): a Find opened from a menu, the palette or Read left it on the page.
+    docCmView.dom.querySelector(".cm-search input[name=search]")?.focus();
+  } else CM.search.closeSearchPanel(docCmView);
   $("doc-find-toggle")?.setAttribute("aria-expanded", String(open_));
   if (!open_) docCmView.focus();
 }

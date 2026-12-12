@@ -97,7 +97,7 @@ def test_a_scroll_or_a_moved_panel_is_not_a_reason_to_choose_again() -> None:
     assert "anchorMoved" not in check and "panel moved" not in check
     assert "nmbFollow.scrollAt" in check
     # Resize fits it back in, it does not choose a new perch at once.
-    assert "setTimeout(nameMarkBuddyRefit" in AV
+    assert "nmb.afterLayout(nameMarkBuddyRefit)" in AV
 
 
 def test_pinned_on_every_page_means_it_never_moves_on_its_own() -> None:
@@ -489,7 +489,7 @@ def test_a_walk_is_paced_too() -> None:
     assert "nmb-walking" not in tempo[tempo.index("const busy") : tempo.index("const still")]
     move = _fn("nameMarkBuddyGo")
     walk = move[move.index('nameMarkBuddyBlend(buddy, () => buddy.classList.add("nmb-walking"), NMB_CURVE.blend);') :]
-    assert "nmbTempo.seen = 0;" in walk[:300] and "setTimeout(nameMarkBuddyTempo, 0)" in walk[:400]
+    assert "nmb.tempoNow();" in walk[:300]
 
 
 def test_every_way_to_a_note_counts_as_opening_it() -> None:
@@ -1518,7 +1518,7 @@ def test_its_limbs_move_with_it() -> None:
     assert 'id: "nmb-limb"' in limbs and "rotate: `${deg * m}deg`" in limbs and "transform" not in limbs
     # Inside Atlas's drawing they are paced at 20Hz, like the walk's steps.
     assert 'a.id !== "nmb-limb" && a.effect.target.closest("svg.atl-layer")' in _fn("nameMarkBuddyTempo")
-    assert "nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 0);" in limbs
+    assert "nmb.tempoNow();" in limbs
     for kind in ("leap", "glide", "float", "cue"):
         assert f"  {kind}: {{ arm:" in AV, kind
     go = _fn("nameMarkBuddyGo")

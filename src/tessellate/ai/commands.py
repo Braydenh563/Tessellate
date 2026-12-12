@@ -425,6 +425,10 @@ def _every_act(command: str, now: datetime, locale: str | None) -> dict | None:
     return _reminder(f"remind me every {found.group('day')} to {found.group('act')}", now, locale) if found else None
 
 
+#: A question before a destructive verb is a question, not the order ("would you delete X?" asks what the assistant would do).
+_ASKS_ABOUT_DELETING = re.compile(r"^(?:can i|could i|may i|should i|would you|how (?:do|can|would|should) i|is it ok(?:ay)? to|do i need to)\b", re.I)
+
+
 def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     """The command `text` is, as {"intent", ...arguments}, or None. `locale`
     orders a numeric date in a reminder ("3/4"); none reads day first."""
@@ -440,6 +444,8 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     lead = casual_lead(command)
     if found is None and lead:
         found = _read_folded(command[len(lead):].lstrip(" ,"), question, True, urgent, now, locale)
+    if found and found["intent"] == "delete" and _ASKS_ABOUT_DELETING.match(_without_chatter(text).strip().lower()):
+        return None  # "can I delete the lentil soup note?" asks; the Guide answers it (L-chat-533)
     return found
 
 
@@ -553,6 +559,9 @@ def parse(text: str, now: datetime) -> Command | None:
 # --- plan ----------------------------------------------------------------------
 
 
+_NEWEST_NOTE = re.compile(r"(?:(?:my|the) )?(?:last|latest|newest|most recent|previous)(?: (?:note|entry|one))?", re.I)
+
+
 def _notes_about(session: Session, about: str, single: bool) -> list:
     """The notes "about Z" names: every word of Z in the note's text or tags.
 
@@ -565,6 +574,10 @@ def _notes_about(session: Session, about: str, single: bool) -> list:
     from tessellate.entry import manager
     from tessellate.search import search_manager
 
+    if _NEWEST_NOTE.fullmatch(about.strip()):
+        #: "my last note" is the newest one, not a search for the word "last" (L-chat-500).
+        newest = [e for e in manager.list_entries(session, limit=30) if not e.is_private]
+        return [max(newest, key=lambda e: (e.created_at, e.id))] if newest else []
     words = _content_words(about)
     if not words:
         return []
@@ -694,7 +707,8 @@ def _reminder_note(session: Session, said: str, note_ids: list[int] | None):  # 
     #: soup note): the object must name the title, or two words must meet
     #: (audit 1030 A16).
     title = note_title(found[0].content, size=48).lower()
-    if len(words) < 2 and not all(re.search(rf"\b{re.escape(w)}", title) for w in words):
+    #: "mum" in "mum's lasagne ..." is a possessive of another subject, not the same task (L-chat-501).
+    if len(words) < 2 and not all(re.search(rf"\b{re.escape(w)}(?!['’]s\b)", title) for w in words):
         return None
     return found[0]
 
@@ -1021,6 +1035,8 @@ def ask_when_for(parsed: dict) -> str:
     for a day that does not exist (audit 1028 E26)."""
     if parsed.get("impossible"):
         return f"There is no {parsed['impossible']}. Which day should I remind you on?"
+    if parsed.get("unreadable"):
+        return f"{parsed['unreadable']}. When should I remind you?"
     if not (parsed.get("said") or parsed.get("text")):
         return _ASK_WHAT_AND_WHEN
     return ask_when(parsed.get("said") or parsed["text"], thing=bool(parsed.get("thing")))

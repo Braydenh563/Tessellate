@@ -136,7 +136,7 @@ def test_a_sidebar_empty_line_has_a_step_less_padding():
 
 
 def test_deliberate_bleeds_are_clipped_with_a_margin_not_scrolled():
-    rule = body("#learned-switches,\n#learned-switches .learned-switch-stack,\n.library-controls")
+    rule = body(".library-controls")  # the Learned switches hold their bleed as padding now (L-chat-523)
     assert "overflow: clip" in rule and re.search(r"overflow-clip-margin: (\d+)px", rule)
 
 

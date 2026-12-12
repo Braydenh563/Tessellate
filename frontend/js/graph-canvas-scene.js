@@ -457,6 +457,33 @@
     ctx.globalAlpha = 1;
   }
 
+  //: **A drag paints the map once without what moves** (L-graph-66: each drag frame painted the whole
+  //: map, 117 ms a frame at 4x CPU on 2,000 notes and 183 on 40, most of it raster). Every note but the
+  //: one in hand, its carried group and their neighbours is frozen for the drag (`gcDragBegin`), so
+  //: the rest is painted once into a layer ("still": no names, which move with the dots) and each
+  //: frame copies it and paints the notes that move, their lines and the names. A camera move, a resize,
+  //: a theme or a new map paints it again.
+  function gcDragStill(s) {
+    const t = s.transform || d3.zoomIdentity;
+    const key = [s.dragNode, s.nodes, s.edges, t.k, t.x, t.y, s.dims.w, s.dims.h, s.dpr, GC.s.gcTokens];
+    const old = s.dragStill;
+    if (old && key.every((v, i) => v === old.key[i])) return old;
+    const moving = new Set();
+    for (const node of [s.dragNode, ...(s.dragGroup || []).map((mate) => mate.node)]) {
+      moving.add(node.id);
+      for (const id of s.adj.get(node.id) || []) moving.add(id);
+    }
+    s.dragMoving = moving;
+    const layer = gcPaintLayer(s, "still", old && old.layer);
+    return (s.dragStill = { key, t, moving, layer });
+  }
+
+  //: The still layer onto the map's canvas, and the frame's own transform back for what is painted over it.
+  function gcDragBlit(s, drag) {
+    gcComposeBase(s, { t: drag.t, rest: drag.layer }, s.transform || d3.zoomIdentity, 0);
+    s.ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+  }
+
   //: The hover grows a dot by at most this much (`gcHoverGrow`), and its ring a little past it.
   const GC_HOVER_GROW_MAX = 2;
 
@@ -686,6 +713,6 @@
     ctx.globalAlpha = 1;
   }
 
-  Object.assign(GC, { gcDrawComposed, gcHoverLayerHide, gcSceneWarm, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
+  Object.assign(GC, { gcDragBlit, gcDragStill, gcDrawComposed, gcHoverLayerHide, gcSceneWarm, gcDrawLight, gcEl, gcExportPng, gcHighlight, gcLightFrame, gcVisibleAtTime });
   Object.assign(window, { gcExportPng, gcVisibleAtTime });
 })();

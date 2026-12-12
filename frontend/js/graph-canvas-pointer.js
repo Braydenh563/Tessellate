@@ -473,7 +473,7 @@
 
   function gcDragEnd(event, s) {
     const node = event.subject.node;
-    s.dragNode = null;
+    s.dragNode = s.dragStill = null;
     const over = s.dropTarget;
     s.dropTarget = null;
     const movedFar =

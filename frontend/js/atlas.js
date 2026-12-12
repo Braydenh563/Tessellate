@@ -568,6 +568,16 @@ function atlasJoinBox(pose, ox, oy) {
   return wrap;
 }
 
+//: A spell leans the whole figure on one box (`.nm-buddy-char`, atlas-lazy.css, L-world-class-957); the tail,
+//: which the rig draws at its own lean, turns back by it in this box, outside its loop box: inside it, the turn-back
+//: would sit under the tail's flow `rotate` about its root (`atl-tail-flow`) and miss by a fraction of a pixel.
+function atlasUnturnBox(box) {
+  const unturn = document.createElement("span");
+  unturn.className = "atl-lw-unturn";
+  unturn.appendChild(box);
+  return unturn;
+}
+
 function atlasDrawFigure(mood) {
   const look = atlasLook();
   const frag = document.createDocumentFragment();
@@ -681,7 +691,7 @@ function atlasDrawFigure(mood) {
         }
       }
       into.appendChild(loopBox(name, svg));
-      frag.appendChild(box);
+      frag.appendChild(name === "tail" ? atlasUnturnBox(box) : box);
     } else frag.appendChild(loopBox(name, svg));
   }
   atlasLowerIntoBreath(frag);

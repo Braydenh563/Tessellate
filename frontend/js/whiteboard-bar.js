@@ -7,6 +7,8 @@
   // its header.
 
   function wbApplySelectionHighlight() {
+    //: One selection change: its entries and boxes are read once, not per caller (L-general-493).
+    if (!wbSelectionEntries.pass) return wbSelectionEntries.once(wbApplySelectionHighlight);
     //: The elements marked so far, kept on the function (no new global). The class is written nowhere
     //: else, so this is what the page would be asked for with a `querySelectorAll` (1.2 ms a render).
     const marked = (wbApplySelectionHighlight.marked ??= new Set());
@@ -19,15 +21,15 @@
     //: class only if it is leaving and gains it only if it is arriving.
     const inGroup = wbMultiSelection.size > 1;
     const wanted = new Map();
+    //: Through the item index, not a page-wide `querySelector` each (615 ms for 300).
+    const find = (kind, id) => (kind === "sketch" ? document.querySelector(WB_SELECTOR_BY_KIND.sketch(id)) : wbItemElement(kind, id));
     for (const key of wbMultiSelection) {
       const sep = key.indexOf(":");
-      const el = document.querySelector(WB_SELECTOR_BY_KIND[key.slice(0, sep)](Number(key.slice(sep + 1))));
+      const el = find(key.slice(0, sep), Number(key.slice(sep + 1)));
       if (el) wanted.set(el, inGroup);
     }
-    if (wbSelectedItem) {
-      const el = document.querySelector(WB_SELECTOR_BY_KIND[wbSelectedItem.kind](wbSelectedItem.id));
-      if (el && !wanted.has(el)) wanted.set(el, false);
-    }
+    const lone = wbSelectedItem && find(wbSelectedItem.kind, wbSelectedItem.id);
+    if (lone && !wanted.has(lone)) wanted.set(lone, false);
     //: One that left the page (a render's exit) is not wanted either, so it is dropped here too.
     for (const el of marked) {
       if (!wanted.has(el)) el.classList.remove("wb-selected", "wb-in-group");
@@ -433,8 +435,6 @@
   //: Which topic the strip is currently describing, so a move of the selection
   //: can be told from the sixty frames a pan asks about the same topic.
   let wbMapStripNodeId = null;
-
-
 
   function wbQueueSelectionBar() {
     if (wbSelectionBarFrame) return;
@@ -1005,26 +1005,24 @@
   // single-item one: the two are mutually exclusive by construction
   // (`wbHandleItemClick`/marquee-select always clear one when populating the
   // other), but checking the set first is the honest way to say so.
+  //: Said after a Delete: the walked item's own announcement goes with it (L-whiteboard-114).
+  const wbAnnounceDeleted = (said, count) => wbAnnounce(`Deleted ${said}. ${(count = wbState.nodes.length + wbState.sketches.length + (wbState.objects?.length || 0) - count) ? `${nounCount(count, "item")} left` : "The board is empty"}.`);
+
   function deleteWbSelection() {
     if (wbMultiSelection.size > 0) {
-      //: **One Undo step for the whole selection, deleted one at a time**
-      //: (INBOX 537): it was one step per item, and the deletes ran at once, so a
-      //: link already dropped with its card 404'd and took the wrong entry off.
-      //: Links first, then shapes, cards and boxes.
-      const rank = { sketch: 0, node: 1, object: 2 };
-      const keys = [...wbMultiSelection].sort((a, b) => rank[a.split(":")[0]] - rank[b.split(":")[0]]);
+      //: **One request, one render and one Undo step for the whole selection** (INBOX 537, then
+      //: L-whiteboard-108: it was one `DELETE` per item, 200 for 200). `wbDeleteItems` sends the lot to
+      //: `delete-many`; the server takes a link with its card and a branch with its topic.
+      const rows = [];
+      for (const key of wbMultiSelection) {
+        const sep = key.indexOf(":");
+        const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
+        const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
+        if (item) rows.push({ kind, item });
+      }
       wbMultiSelection.clear();
-      wbRecordGesture(async () => {
-        for (const key of keys) {
-          const sep = key.indexOf(":");
-          const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
-          const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
-          if (!item) continue;
-          if (kind === "sketch") await wbDeleteSketch(item);
-          else if (kind === "node") await wbDeleteNode(item);
-          else await wbDeleteObject(item);
-        }
-      });
+      if (rows.length) wbAnnounceDeleted(nounCount(rows.length, "item"), rows.length);
+      wbDeleteItems(rows);
       wbApplySelectionHighlight();
       return true;
     }
@@ -1033,6 +1031,7 @@
     const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
     clearWbSelection();
     if (!item) return false;
+    wbAnnounceDeleted(wbItemSpokenName(kind, item), 1);
     if (kind === "sketch") wbDeleteSketch(item);
     else if (kind === "node") wbDeleteNode(item);
     else wbDeleteObject(item);

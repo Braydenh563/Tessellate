@@ -74,7 +74,7 @@ CODE_SUFFIXES = frozenset(
         ".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".json", ".yaml",
         ".yml", ".toml", ".ini", ".cfg", ".sh", ".bash", ".zsh", ".sql",
         ".html", ".htm", ".css", ".scss", ".sass", ".styl", ".less", ".xml", ".rs", ".go", ".java",
-        ".c", ".h", ".cpp", ".hpp", ".rb", ".php", ".swift", ".kt", ".r",
+        ".c", ".h", ".cc", ".cpp", ".hpp", ".stylus", ".rb", ".php", ".swift", ".kt", ".r",
         # C#: reachable through the note-attachment picker (ATTACHMENT_SUFFIXES,
         # routes_files.py) but not readable here, so a .cs file could be
         # attached and then had no viewer, no AI reading, and no import path.

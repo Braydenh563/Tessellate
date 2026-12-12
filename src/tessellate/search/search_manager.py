@@ -32,7 +32,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks, own_vocabulary, related_match, title_rank
+from tessellate.search import long_question, matrix_hooks, own_vocabulary, quantifier, related_match, title_rank
 from tessellate.search import query as query_understanding
 from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
@@ -115,21 +115,12 @@ def entries_between(session: Session, since, until, limit: int = 40, archived: b
     `changed=True` also keeps a note written earlier and edited in the window
     (`edited_at`, never `updated_at`, which an open moves): the diary written
     in every day is in "what did I write this week" (L-chat-310)."""
-    from datetime import datetime, time, timedelta
+    from tessellate.search import window_count
 
-    start = datetime.combine(since, time(0))
-    end = datetime.combine(until + timedelta(days=1), time(0))
-    made = (Entry.created_at >= start) & (Entry.created_at < end)
-    in_window = or_(made, (Entry.edited_at >= start) & (Entry.edited_at < end)) if changed else made
     return list(
         session.scalars(
             select(Entry)
-            .where(
-                Entry.is_deleted == False,  # noqa: E712
-                Entry.is_private == False,  # noqa: E712
-                in_window,
-                Entry.archived_at.is_not(None) if archived else Entry.archived_at.is_(None),
-            )
+            .where(*window_count.clauses(since, until, archived, changed))
             .order_by(func.coalesce(Entry.edited_at, Entry.created_at).desc() if changed else Entry.created_at.desc(), Entry.id.desc())
             .limit(limit)
         )
@@ -1663,6 +1654,8 @@ def _search(
 
     # Falls back to the whole question when stripping left nothing to search for.
     subject = asked.subject or query
+    #: "tell me about Note 7": scaffolding strips "note" and leaves the digit, which names nothing; the title is "Note 7" (L-general-469).
+    subject = f"note {subject}" if re.fullmatch(r"\d{1,2}", subject.strip()) and re.search(r"\bnotes?\s+#?\d", query, re.I) else subject
     semantic, keyword = _candidates(session, subject, embeddings, scope)
     # Kept before the range narrows them, so a subject match outside the
     # stated window stays reachable as a fallback without a second search.
@@ -1682,7 +1675,7 @@ def _search(
 
     entries = _without_private(entries)
     match_info = _match_info(entries, sem_scores, kw_terms)
-    entries = meaning_floor(entries, match_info, kw_terms)
+    entries = meaning_floor(quantifier.without_quantifier(entries, match_info, subject), match_info, kw_terms)
     #: Not across a scope: a neighbour from another category is exactly the
     #: stray a question about one category must not be answered with.
     if expand_graph and entries and scope is None:

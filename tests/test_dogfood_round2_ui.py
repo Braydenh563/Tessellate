@@ -58,7 +58,8 @@ def test_create_with_an_empty_title_is_answered_and_the_h1_is_not_doubled():
     dialog = app[app.index("function promptDialog"):]
     dialog = dialog[: dialog.index("\n}\n")]
     #: Save and Enter share one `accept`, which validates before it closes (L-general-135).
-    assert "if (input.reportValidity()) close(input.value.trim());" in dialog
+    #: Checked, not reported: the refusal is said on the page, not in a bubble (L-world-class-948).
+    assert "if (input.checkValidity()) close(text);" in dialog and "else promptDialog.says(input);" in dialog
     assert "accept();" in dialog and "smallButton(confirmLabel, confirmLabel, accept," in dialog
     assert "required = true" in with_pieces("capture-ask.js")
     for name in ("capture-ask.js", "editor.js"):

@@ -3882,12 +3882,18 @@
                    the help keeps only what the line does not say (INBOX 437
                    (4): the help repeated the line word for word). The four
                    exports are one row, wrapping on a phone. -->
-              <p class="muted">Copies to take away, binned notes included. Full backup is the one to move computers with.</p>
+              <p class="muted">Copies to take away, binned notes included. JSON, CSV and Markdown hold notes only; the full backup is the one to move computers with.</p>
               <div class="help-body hidden" id="export-help" role="dialog" aria-label="About exports">
                 <p>
                   Full backup is a portable zip of the raw database, media
                   folder and your settings, the one to keep if you move to
                   another computer. A model API key is left out; enter it again.
+                </p>
+                <p>
+                  Export JSON, CSV and Markdown hold your notes only (with
+                  their categories and links). Documents, boards, reminders,
+                  bookmarks and chats are left out of them; the full backup
+                  keeps all of those.
                 </p>
                 <p>
                   Export notebook folder is the notebook as files you can read
@@ -3898,9 +3904,9 @@
                 </p>
               </div>
               <div class="row">
-                <button id="export-json" class="ghost small">Export JSON</button>
-                <button id="export-csv" class="ghost small">Export CSV</button>
-                <button id="export-md" class="ghost small" title="A zip of .md files you can drop into Obsidian">Export Markdown</button>
+                <button id="export-json" class="ghost small" title="Notes only: documents, boards, reminders, bookmarks and chats are not in it">Export JSON</button>
+                <button id="export-csv" class="ghost small" title="Notes only: documents, boards, reminders, bookmarks and chats are not in it">Export CSV</button>
+                <button id="export-md" class="ghost small" title="Notes only, as a zip of .md files you can drop into Obsidian">Export Markdown</button>
                 <button id="export-folder" class="ghost small" title="Every note as markdown with its attachments, plus documents and boards, which Import reads back whole">Export notebook folder</button>
                 <button id="export-backup-zip" class="small" title="A portable zip of your database, media and attached files">Export full backup</button>
               </div>

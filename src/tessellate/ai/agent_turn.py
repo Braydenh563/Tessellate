@@ -706,7 +706,11 @@ def _prepare_turn(
         offered, every_tool = _fit_toolboxes(
             session, question, history, tier, budget, offered, unoffered
         )
+    #: L-chat-513: the whole request against the window, after assembly; the shares above are each a guess.
+    messages, clipped = context.fit_request(messages, len(json.dumps(offered)), budget)
     composition_tokens = _composition_tokens(messages, offered)
+    if clipped:
+        composition_tokens["question_clipped"] = clipped
     if dropped := librarian.history_dropped(history, messages):
         composition_tokens["history_dropped"] = dropped
 

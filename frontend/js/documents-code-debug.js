@@ -440,6 +440,30 @@ const DOC_PANEL_TABS = [
 //: number of the last line sent to be evaluated. One object, not a `let`.
 const DOC_PANEL = { tab: "output", history: { python: [], js: [] }, at: -1, evalSeq: 0 };
 
+//: **A document's last output outlives the panel** (L-documents-224): the panel is rebuilt for each document, so leaving one
+//: kept nothing. `stash` takes the rows when the panel goes, `adopt` puts them into the next panel for that document with
+//: "Stopped when you left" if it was still going, and `reopen` brings the panel back when the document is opened again.
+DOC_PANEL.kept = new Map();
+DOC_PANEL.stash = (run) => {
+  if (run.docId == null || !run.rows) return;
+  DOC_PANEL.kept.set(run.docId, { rows: [...run.log.children], count: run.rows, was: run.running, status: run.status.textContent });
+  //: A few documents, not a history: the oldest goes first.
+  if (DOC_PANEL.kept.size > 8) DOC_PANEL.kept.delete(DOC_PANEL.kept.keys().next().value);
+};
+DOC_PANEL.adopt = (run) => {
+  run.docId = currentDoc?.id ?? null;
+  const kept = DOC_PANEL.kept.get(run.docId);
+  if (!kept) return;
+  DOC_PANEL.kept.delete(run.docId);
+  run.log.append(...kept.rows);
+  run.rows = kept.count;
+  docRunSetStatus(kept.was ? "Stopped when you left." : kept.status, false);
+};
+DOC_PANEL.reopen = () => {
+  if (docRun || !docCmView || !docRunToggle || !DOC_PANEL.kept.has(currentDoc?.id ?? null)) return;
+  docCmView.dispatch({ effects: docRunToggle.of(true) });
+};
+
 //: The panel's DOM, built when it opens; the sandbox frame lives in it, so
 //: closing the panel removes the frame and whatever was running with it.
 //: Its head is a dock (DESIGN.md's recipe): the tabs as its identity
@@ -487,7 +511,7 @@ function docRunPanel(view) {
   //: run left in the console's namespace is not this document's.
   if (pythonFile && docRun.frame.mmReady) docRun.frame.contentWindow?.postMessage({ type: "forget", mmRun: 0 }, "*");
   if (typeof docIdeRunGrip === "function") docIdeRunGrip(dom, view);
-  docRunShowTab(DOC_PANEL.tab);
+  docRunShowTab(DOC_PANEL.tab); DOC_PANEL.adopt(docRun);
   return { dom, top: false, destroy: parts.destroyer(dom) };
 }
 
@@ -729,7 +753,7 @@ docRunPanel.parts = {
   destroyer(dom) {
     return () => {
       if (docRun && docRun.dom === dom) {
-        clearTimeout(docRun.timer);
+        clearTimeout(docRun.timer); DOC_PANEL.stash(docRun);
         clearTimeout(docRun.liveTimer);
         docRunJobEnd(docRun);
         //: The shared page outlives the panel, so a script still going would
@@ -752,49 +776,3 @@ docRunPanel.parts = {
     };
   },
 };
-
-//: Show one of the panel's tabs. Problems is drawn as it is shown; the
-//: grip (documents-ide.js) hears `mm-panel-tab` and sets that tab's height.
-function docRunShowTab(id, focus = false) {
-  if (!docRun || !docRun.panes.has(id)) return false;
-  DOC_PANEL.tab = id;
-  docRun.tab = id;
-  for (const [tab, button] of docRun.tabs) {
-    const on = tab === id;
-    button.setAttribute("aria-selected", String(on));
-    button.tabIndex = on ? 0 : -1;
-    docRun.panes.get(tab).classList.toggle("hidden", !on);
-  }
-  if (id === "problems") docProblemsRender();
-  docRun.dom.dispatchEvent(new CustomEvent("mm-panel-tab", { detail: id }));
-  docRun.view.requestMeasure();
-  if (focus) (id === "console" ? docRun.consoleInput : docRun.tabs.get(id))?.focus();
-  return true;
-}
-
-//: Ctrl+J (no tab): the panel shown or hidden, on the tab it had. A tab's
-//: own chord shows the panel on that tab, or hides it when that tab is
-//: already the one showing: VS Code's toggles.
-function docPanelToggle(tab = null) {
-  const CM = window.CM6;
-  if (!docCmView || !CM || !docRunToggle) return false;
-  if (docRun && (tab === null || docRun.tab === tab)) {
-    docRunClose();
-    return true;
-  }
-  if (!docRun) docCmView.dispatch({ effects: docRunToggle.of(true) });
-  if (!docRun) return false;
-  const next = tab || DOC_PANEL.tab;
-  docRunShowTab(next, next === "console");
-  return true;
-}
-
-//: The panel's chords, from `DOC_PANEL_TABS`: true when one was pressed and
-//: done. Read by the editor's keymap (documents-ide.js) and the panel's own.
-function docPanelChord(event) {
-  if (matchesShortcut(event, "Ctrl+J")) return docPanelToggle(null);
-  for (const tab of DOC_PANEL_TABS) {
-    if (tab.keys !== "none" && matchesShortcut(event, tab.keys)) return docPanelToggle(tab.id);
-  }
-  return false;
-}

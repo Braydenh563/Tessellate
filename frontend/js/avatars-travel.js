@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyLodge, nameMarkBuddyPut, nameMarkBuddyRest, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nameMarkBuddyTempo, nmb, nmbFollow, nmbTempo } = K;
+  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyLodge, nameMarkBuddyPut, nameMarkBuddyRest, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nmb, nmbFollow } = K;
   //: The one size observer (`nameMarkBuddyWatch`), and the companion's read hook on it.
   //: **`nmb.afterLayout(fn)`: a read on a page just laid out** (L-ui-modernisation-367): a size observer's
   //: callback runs in the frame's own update, after its layout and before its paint, so a box read there
@@ -614,9 +614,7 @@
     //: layouts over a float), so they are paced as the walk's steps are
     //: (`nameMarkBuddyTempo`), from now rather than its next look.
     if (buddy.querySelector("svg.atl-layer .nmb-arm")) {
-      nmbTempo.seen = 0;
-      clearTimeout(nmbTempo.timer);
-      nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 0);
+      nmb.tempoNow();
     }
   }
 

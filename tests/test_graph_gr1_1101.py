@@ -14,7 +14,7 @@ def test_the_layout_worker_is_started_while_the_data_is_on_its_way():
     # 4x CPU on 2,000 notes before the worker saw `init` (22 ms on an idle page).
     js = canvas_text()
     render = _between(js, "async function renderGraphCanvas(s = gcTab) {", "\n}\n")
-    assert render.index("gcSpawnWorker(s);") < render.index("await apiJson(endpoint)")
+    assert render.index("gcSpawnWorker(s);") < render.index("const data = await (endpoint === ")
     start = _between(js, "function gcStartWorker(", "\n}\n")
     assert "gcSpawnWorker(s);" in start and "new Worker(" not in start
     spawn = _between(js, "function gcSpawnWorker(", "\n}\n")

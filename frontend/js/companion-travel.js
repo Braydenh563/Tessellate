@@ -129,9 +129,7 @@
   function companionTravelSteps(buddy, ms, len, arrive = false) {
     companionTravelAt(ms, () => {
       if (nmb.feetDown() && !(arrive && nmb.pose === "hang")) nameMarkBuddyBlend(buddy, () => buddy.classList.add("nmb-walking"), NMB_CURVE.blend);
-      nmbTempo.seen = 0;
-      clearTimeout(nmbTempo.timer);
-      nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 0);
+      nmb.tempoNow();
     });
     companionTravelAt(ms + len, () => nameMarkBuddyBlend(buddy, () => buddy.classList.remove("nmb-walking")));
   }

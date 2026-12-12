@@ -170,8 +170,9 @@ def test_an_answers_actions_are_in_its_head_row() -> None:
     chat = frontend_text("chat-turn.js")
     reopened = (ROOT / "frontend/js/chat-list.js").read_text(encoding="utf-8")
     palette = (ROOT / "frontend/js/palette.js").read_text(encoding="utf-8")
-    #: The failed turn's row, and the one list the live and reopened paths share.
-    assert chat.count('(bubble.querySelector(":scope > .msg-role") || bubble).appendChild(') == 2
+    #: The failed turn's row, the stopped turn's row (L-chat-517, chat-turn-after.js) and the one list
+    #: the live and reopened paths share: each in the head row.
+    assert chat.count('(bubble.querySelector(":scope > .msg-role") || bubble).appendChild(') == 3
     shared = chat[chat.index("function assistantMessageActions(") :]
     shared = shared[: shared.index("\n}\n")]
     assert shared.rstrip().endswith('return (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(row);')

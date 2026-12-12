@@ -714,6 +714,9 @@ def _pair_subject(q: str) -> str | None:
     return low
 
 
+_DURATION = lazy_compile(r"(?<!at )\b(\d{1,3}):([0-5]\d)\b(?!\s*(?:am|pm))", re.I)
+
+
 def _say_side_by_side(out, named: list, low: str) -> None:  # noqa: ANN001
     out.lines.append(f"Your two {low} notes, side by side:")
     for view in named[:2]:
@@ -722,10 +725,11 @@ def _say_side_by_side(out, named: list, low: str) -> None:  # noqa: ANN001
         out.lines.append(line)
         if first is not None:
             composer_lists._cite(out, view, first, line)  # noqa: SLF001
-    sizes = [len(str(v.note.get("content") or "").split()) for v in named[:2]]
-    if sizes[0] != sizes[1]:
-        longer = named[0] if sizes[0] > sizes[1] else named[1]
-        out.lines.append(f"{composer_lists._title(longer)} is the longer, {max(sizes)} words to {min(sizes)}.")  # noqa: SLF001
+    #: Word count is no verdict (L-chat-487); a time both sides give ("27:40", "29:10") is.
+    took = [_DURATION.search(str(v.note.get("content") or "")) for v in named[:2]]
+    if all(took) and took[0][0] != took[1][0]:
+        quick = 0 if int(took[0][1]) * 60 + int(took[0][2]) < int(took[1][1]) * 60 + int(took[1][2]) else 1
+        out.lines.append(f"{composer_lists._title(named[quick])} is the quicker, {took[quick][0]} to {took[1 - quick][0]}.")  # noqa: SLF001
 
 
 def _pair(out, q: str, views: list, today: date) -> bool:  # noqa: ANN001

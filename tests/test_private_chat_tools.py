@@ -22,7 +22,8 @@ from tessellate.core.database import UserPreference
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 
-QUESTION = "zebra quokka marmalade question about beans"
+#: "on the web": a web search runs only when the turn asks for it (L-chat-527).
+QUESTION = "zebra quokka marmalade question about beans on the web"
 ARGUMENT = "xylophone gazebo argument"
 
 

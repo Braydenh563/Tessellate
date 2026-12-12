@@ -627,7 +627,11 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: floor (`WB_MAP_OPEN_MIN_SCALE`, 0.45), and a line still too long is
   //: centred and panned along.
   const floor = arc ? 0.45 : radial || whole ? 0 : 0.35;
-  const scale = Math.max(floor, Math.min(1, fit));
+  //: **A line that nearly fits is framed whole** (L-graph-71: 47 notes at 1440x900 fit at 0.347,
+  //: the floor lifted it to 0.45 and the last note stood 23px off the map). A line far too long
+  //: (under three quarters of the floor) keeps L770's readable zoom and is panned along.
+  const lowest = arc && fit >= floor * 0.75 ? 0 : floor;
+  const scale = Math.max(lowest, Math.min(1, fit));
   //: Where it does not fit, **the root is centred** (INBOX 430, the owner:
   //: "the Tree view sits at the top instead of centred"). A tree's root is
   //: the middle of its column, not its top, so anchoring the top edge put
