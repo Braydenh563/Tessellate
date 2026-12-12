@@ -23,7 +23,7 @@ def _dispatch(session, state, call):
 
 
 def test_web_search_the_turn_did_not_ask_for_waits_for_the_person(session, monkeypatch):
-    """L-chat-527: a follow-up that never says "web" sends no words out until the person allows it."""
+    """L-chat-527: a question that carries on from the last and never says "web" sends no words out until the person allows it."""
     sent: list[str] = []
     monkeypatch.setattr(agent.tools, "execute_tool", lambda *a, **k: sent.append("ran") or {"results": []})
     state = _TurnState(messages=[], offered=[], asked="what about Zotero", why="what about Zotero")

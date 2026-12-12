@@ -4379,7 +4379,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   display: none;
 }
 
-/* Small, not tiny (under 96 by 64 on screen): the corners stay, the four edge
+/* Small, not tiny (under 96 wide and 64 high on screen): the corners stay, the four edge
    grips go, so the box keeps a body to grab (L-whiteboard-115). */
 #whiteboard-container #wb-html-layer > .wb-thin-grips .wb-resize-handle:where([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
   display: none;
@@ -8387,7 +8387,8 @@ input.doc-title-input::placeholder {
   /* A phone drops facts rather than cutting every item short: the words
      alone, and an unset goal as its flag (its title names it). At 390 the
      strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
-  #doc-counts > :is(.doc-count-chars, .doc-count-more),
+  #doc-counts > .doc-count-chars,
+  #doc-counts > .doc-count-more,
   #doc-word-goal[aria-pressed="false"] > #doc-goal-label {
     display: none;
   }

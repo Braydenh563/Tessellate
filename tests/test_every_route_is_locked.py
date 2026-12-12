@@ -34,6 +34,10 @@ OPEN = {
     "/auth/status",
     "/auth/unlock",
     "/auth/setup",
+    # What setup says about a password before it is chosen (L-ui-modernisation-417, 425): the lock
+    # screen asks it in Set-up mode, where no password and so no token exists yet. It rates the
+    # string it is sent and keeps nothing; the throttle that matters is on /auth/setup.
+    "/auth/password-check",
     "/auth/lock",
     # The password-free session for this computer when "Ask for a password
     # when the app opens" is off (INBOX 426 aa). It decides for itself, from
