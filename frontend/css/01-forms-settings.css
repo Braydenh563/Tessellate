@@ -4120,6 +4120,8 @@ html.modal-open body {
    "Show more", so it is as tall as the person has opened it: a card that
    scrolled inside itself hid the Dismiss on rows below the fold, and the
    grid re-measures the card's span when it grows (`watchDashWidgets`). */
+/* The Calculator and Convert widgets too (L-general-436): with the pad open the entry scrolled out of
+   sight inside the 320px body; the card is as tall as the entry, result and pad. */
 /* Boards & maps too (INBOX 553(d)): its height is the large map's, which
    `dashMapFeature` already bounds (320px at most), plus four rows; scrolling
    inside a 320px body hid every row under a tall map. */
@@ -4127,7 +4129,9 @@ html.modal-open body {
 .dash-widget[data-widget="art"] .dash-body,
 .dash-widget[data-widget="capture"] .dash-body,
 .dash-widget[data-widget="stats"] .dash-body,
-.dash-widget[data-widget="night"] .dash-body {
+.dash-widget[data-widget="night"] .dash-body,
+.dash-widget[data-widget="calculator"] .dash-body,
+.dash-widget[data-widget="convert"] .dash-body {
   max-height: none;
   overflow: visible;
 }

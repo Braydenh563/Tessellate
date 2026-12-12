@@ -180,7 +180,7 @@ const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals"];
     stopwatch: { title: "ph:timer Stopwatch", description: "A stopwatch with Start, Pause, Lap and Reset, and the laps listed. It keeps running when you leave the page.", module: "utilities", mount: (body) => openClockPanel.inline("stopwatch", body, { only: true }) },
     alarm: { title: "ph:bell-ringing Alarm", description: "A time of day and a label. It is an ordinary reminder, so it rings with the reminder sound and notification and is kept.", module: "utilities", mount: (body) => openClockPanel.inline("alarm", body, { only: true }) },
     convert: { title: "ph:ruler Convert", description: "Units, currency and time zones: an amount and two units, or a time and two places, worked out here with no model.", module: "replyKit", mount: (body) => openCalculator.inline(body, "convert", { only: true }) },
-    calculator: { title: "ph:calculator Calculator", description: "Sums, percentages and unit conversions, worked out here with no model.", module: "replyKit", mount: (body) => openCalculator.inline(body, "work") },
+    calculator: { title: "ph:calculator Calculator", description: "Sums, percentages and the scientific keys, worked out here with no model; units are the Convert widget.", module: "replyKit", mount: (body) => openCalculator.inline(body, "work", { only: true }) },
   };
   for (const [id, kind] of Object.entries(POPUP_WIDGETS)) {
     if (!POPUP_TOOLS.some((tool) => tool.widget === id)) continue;

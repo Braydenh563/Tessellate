@@ -856,9 +856,10 @@ def _calculate(session: Session, args: dict) -> dict:
         except arithmetic.NotArithmetic:
             return {"error": "That is not a sum, a percentage, a conversion or a date question the app can work out."}
         parts = [("computed", f"{question} is {value}.")]
-    text = "".join(t for kind, t in parts if kind == "computed").strip()
-    answer, _, read_as = text.partition("\nRead as ")
-    return {"answer": answer.strip(), "read_as": read_as.strip().rstrip(".") or question, "label": "ph:calculator Worked it out"}
+    answer, _, read_as = "".join(t for kind, t in parts if kind == "computed").strip().partition("\nRead as ")
+    read_as, _, note = read_as.partition("\nNote: ")
+    got = {"answer": answer.strip(), "read_as": read_as.strip().rstrip(".") or question, "label": "ph:calculator Worked it out"}
+    return {**got, "note": note.strip()} if note.strip() else got
 
 
 def _read_text(session: Session, args: dict) -> dict:

@@ -189,7 +189,7 @@ def _convert(text: str) -> list[tuple] | None:
         result = _temperature(value, a[2], b[2]) if a[0] == "temperature" else value * a[1] / b[1]
         return [
             ("computed", f"{_said(value)} {_one(value, a[2])} is {_said(result)} {_one(result, b[2])}."),
-            ("computed", f"\nRead as {_said(value)} {_one(value, a[2])} in {b[2]}."),
+            ("computed", f"\nRead as {_said(value)} {_one(value, a[2])} in {b[2]}.{recognise_units.below_zero(a[0], value)}"),
         ]
     if halves := _pair_of(text, _patterns("convert")):
         said = [(_convert(half) or [("computed", "")])[0][1] for half in halves]

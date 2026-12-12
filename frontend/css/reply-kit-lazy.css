@@ -935,3 +935,9 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
   flex-direction: column;
   gap: var(--space-3);
 }
+
+/* On the page the panes are as tall as they are (L-general-436): the dialog's scrolling middle hid the entry above the pad. */
+.calc-inline .calc-panes {
+  flex: none;
+  overflow: visible;
+}

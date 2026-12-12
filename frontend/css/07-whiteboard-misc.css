@@ -16510,7 +16510,7 @@ input[type="file"]:active::file-selector-button {
   max-height: calc(320px + 2 * var(--ring-room));
 }
 
-.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"], [data-widget="night"]) .dash-body {
+.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"], [data-widget="night"], [data-widget="calculator"], [data-widget="convert"]) .dash-body {
   max-height: none;
 }
 
