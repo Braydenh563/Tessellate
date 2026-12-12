@@ -21,6 +21,7 @@ lazy cycle (`tests/test_complexity.py`).
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import Callable
 
 from sqlalchemy import func, select
@@ -39,6 +40,8 @@ from tessellate.core.database import (
     WhiteboardSketch,
 )
 from tessellate.core.database_models_more import AuditLog
+
+from tessellate.entry.manager_text import extract_title
 
 from .contracts import CONTRACTS, _loggable, postcondition
 
@@ -280,6 +283,50 @@ def _goals_edited(session: Session, args: dict, result: dict) -> str | None:
 #: The write tools `contracts.py` does not cover, each with the read that
 #: proves its result. A tool in both would be checked twice; the lint keeps
 #: the two tables apart.
+def _board_renamed(session: Session, args: dict, result: dict) -> str | None:
+    """The board's own heading is the title the result says."""
+    board = _row(session, Entry, result.get("board_id"))
+    if board is None or not board.is_board:
+        return f"board {result.get('board_id')} is not there"
+    if (extract_title(board.content or "") or "") != str(result.get("title") or ""):
+        return f"board {board.id} is titled {extract_title(board.content or '')!r}, not {result.get('title')!r}"
+    return None
+
+
+def _board_duplicated(session: Session, args: dict, result: dict) -> str | None:
+    """The copy is a board with the title the result says, and the original is still there."""
+    copy = _row(session, Entry, result.get("board_id"))
+    if copy is None or not copy.is_board:
+        return f"the copy, board {result.get('board_id')}, is not there"
+    if (extract_title(copy.content or "") or "") != str(result.get("title") or ""):
+        return f"the copy is titled {extract_title(copy.content or '')!r}, not {result.get('title')!r}"
+    if _row(session, Entry, result.get("copied_from")) is None:
+        return f"the original board {result.get('copied_from')} is gone"
+    return None
+
+
+def _note_exported(session: Session, args: dict, result: dict) -> str | None:
+    """The file it names is on disk with the byte count it says."""
+    try:
+        size = Path(str(result.get("path") or "")).stat().st_size
+    except OSError:
+        return f"no file was saved at {result.get('path')!r}"
+    if size != result.get("bytes"):
+        return f"the saved file holds {size} bytes, not the {result.get('bytes')} it says"
+    return None
+
+
+def _setting_changed(session: Session, args: dict, result: dict) -> str | None:
+    """The preference it names holds the value it says; a device setting writes nothing here and is handed to the page."""
+    if isinstance(result.get("client"), dict) or not result.get("preference"):
+        return None
+    stored = deps.get_config().get_preference(result["preference"])
+    value = result.get("value")
+    if stored != value and not (isinstance(value, bool) and bool(stored) == value):
+        return f"the setting {result.get('setting')!r} holds {stored!r}, not {value!r}"
+    return None
+
+
 VERIFIERS: dict[str, Verifier] = {
     "create_document": _document_created,
     "edit_document": _document_edited,
@@ -305,6 +352,10 @@ VERIFIERS: dict[str, Verifier] = {
     "edit_goals": _goals_edited,
     "save_skill": _skill_saved,
     "delete_skill": _skill_deleted,
+    "rename_board": _board_renamed,
+    "duplicate_board": _board_duplicated,
+    "export_note": _note_exported,
+    "set_setting": _setting_changed,
 }
 
 

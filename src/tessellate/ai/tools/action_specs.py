@@ -45,7 +45,7 @@ ACTION_SPECS = (
     ),
     ToolSpec(
         "export_note",
-        "Save one note as a markdown file in the exports folder and download it in the browser.",
+        "Save one note as a markdown file and download it.",
         {"type": "object", "properties": {"note_id": {"type": "integer"}, "title": {"type": "string"}}},
         _export_note,
         skill_only=True,

@@ -359,22 +359,45 @@ def _documents(result: dict, args: dict) -> Said:
 def _summary_line(r: dict) -> str:
     if "action" in r or "what" in r:
         return f"- {r.get('on') or r.get('day') or r.get('at') or ''} {r.get('what') or r.get('action') or ''}".rstrip()
-    return f"- **{r.get('title') or 'Untitled'}** ({r.get('kind') or 'item'}, {r.get('edited') or r.get('made') or ''})"
+    title = str(r.get("title") or "Untitled")
+    #: Each thing links to its own page by kind; a kind with no page of its own stays plain.
+    address = {"note": note_at, "meeting": note_at, "board": board_at, "map": board_at, "document": document_at}.get(str(r.get("kind")))
+    shown = link(title, address(r["id"])) if address and _number(r.get("id")) else title
+    return f"- **{shown}** ({r.get('kind') or 'item'}, {r.get('edited') or r.get('made') or ''})"
 
 
 def _summary_said(result: dict, args: dict) -> Said:
     """The tool's own one-line summary, then what it listed (L-chat-381)."""
     rows = result.get("items") or result.get("boards") or result.get("events") or []
-    lead = str(result.get("summary") or "").strip() or ("Nothing matches that." if not rows else f"I found {count_noun(len(rows), 'thing')}.")
-    return lead, "\n".join(_summary_line(r) for r in rows[:12] if isinstance(r, dict)), ""
+    said = str(result.get("summary") or "").strip()
+    if "counts" in result:
+        #: "3 notes and 1 board" is what the tool counted; the window it was asked for follows.
+        window = f" ({result['window']})" if result.get("window") else ""
+        lead = f"I found {said}{window}." if rows and said else "Nothing matches that."
+    else:
+        lead = (said.rstrip(".") + ".") if said else ("Nothing matches that." if not rows else f"I found {count_noun(len(rows), 'thing')}.")
+    more = f"Showing {len(rows)} of {result['total_matching']}." if result.get("has_more") and _number(result.get("total_matching")) else ""
+    body = "\n".join(_summary_line(r) for r in rows[:12] if isinstance(r, dict))
+    return lead, f"{body}\n\n{more}" if more and body else body, ""
 
 
 def _did(result: dict, args: dict) -> Said:
     """A write that says what it did, from its own label (rename_board, duplicate_board, export_note, set_setting)."""
     said = re.sub(r"^ph:[\w-]+ ", "", str(result.get("label") or "Done")).strip()
     extra = f"Saved to {result['path']}." if result.get("path") else ""
-    chips = (("Open the board", board_at(result["board_id"])),) if _number(result.get("board_id")) else ()
+    chips = (("Open the board", board_at(result["board_id"])),) if _number(result.get("board_id")) else (("Open the note", note_at(result["note_id"])),) if _number(result.get("note_id")) else ()
     return said + ".", extra, _chips(*chips) if chips else ""
+
+
+def _history_said(result: dict, args: dict) -> Said:
+    """When a thing was made and how often it changed, then its newest changes."""
+    address = {"note": note_at, "meeting": note_at, "board": board_at, "map": board_at, "document": document_at}.get(str(result.get("kind")))
+    title = str(result.get("title") or "it")
+    named = link(title, address(result["id"])) if address and _number(result.get("id")) else f"\u201c{title}\u201d"
+    edits = int(result.get("edit_count") or 0)
+    changed = f"edited {count_noun(edits, 'time')}, last on {result.get('last_edited')}" if edits else "never edited since"
+    lead = f"Here is the history of {named}: made on {result.get('made')}, {changed}."
+    return lead, "\n".join(_summary_line(e) for e in (result.get("events") or [])[:12] if isinstance(e, dict)), ""
 
 
 def _studying(result: dict, args: dict) -> Said:
@@ -932,7 +955,7 @@ def _compress(result: dict, args: dict) -> Said:
 
 
 SAYERS: dict[str, Callable[[dict, dict], Said]] = {
-    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "set_setting": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _summary_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
+    "rename_board": _did, "duplicate_board": _did, "export_note": _did, "set_setting": _did, "start_quiz": _studying, "start_flashcards": _studying, "list_everything": _summary_said, "list_boards": _summary_said, "object_history": _history_said, "get_current_time": _time, "calculate": _calculate, "count_notes": _count, "list_notes": _list_notes_said,
     "search_notes": _search_notes, "get_note": _get_note, "find_similar_notes": _similar, "related_notes": _related,
     "path_between": _path, "find_contradictions": _contradictions, "summarize_notes": _summary,
     "list_tags": _named_counts("tags", "tag"), "list_categories": _named_counts("categories", "category"),

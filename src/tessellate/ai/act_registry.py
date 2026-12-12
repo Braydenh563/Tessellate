@@ -297,6 +297,7 @@ TOOL_ACTS: dict[str, tuple[str, ...] | str] = {
     "move_notes": ("move",), "pin_note": ("pin", "unpin"), "place_library_item": ("board_library",),
     "rename_category": ("rename_category",), "rename_tag": ("rename_tag",), "restore_board_item": ("board_restore",),
     "restore_link_reasons": "agent", "restore_note": ("restore",), "save_skill": ("make_skill",),
+    "rename_board": ("board_rename",), "duplicate_board": ("board_copy",), "export_note": ("note_export",), "set_setting": ("set_setting",),
     "set_reminder": ("reminder", "snooze", "reschedule"), "tag_note": ("tag", "tag_many", "untag"), "unlink_notes": ("unlink",),
 }
 #: Notebook features with neither a tool nor an act yet, each with its row
@@ -512,6 +513,13 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("complete_reminder", r"\bmark\b.*\breminder\b.*\bdone\b|\btick off\b.*\breminder\b"),
     ("list_goals", r"\bhow (?:far|am i)\b.*\bmy (?:goals?|lists?)\b|\bprogress (?:on|of|with) my (?:goals?|lists?)\b|\bgoals (?:and|&) lists\b"),
     ("edit_goals", r"\b(?:make|create|start) (?:me )?an? (?:new )?(?:goal|list) (?:called|named)\b|\bto the .+ goal\b|\b(?:finish|delete|reopen) the .+ (?:goal|list)\b"),
+    #: Boards, the look-back and study tools (L-chat-381, 395): the acts above run the writes; these name the reads.
+    ("duplicate_board", r"^(?:duplicate|clone|copy|make a copy of) (?:the |my )?[\w' -]+ (?:board|map|mind ?map)\s*[.!?]?$"),
+    ("list_boards", r"\b(?:list|show) (?:me )?(?:all )?my (?:boards|maps|mind ?maps)\b|\bwhat (?:boards|maps) (?:do i have|did i (?:make|create))\b"),
+    ("object_history", r"\bhistory of the .+ (?:note|board|map|document)\b|\bwhen was the .+ (?:note|board|map|document) (?:made|created|last (?:edited|changed))\b|\bhow many times (?:did|have) i (?:edit|edited|change|changed)\b"),
+    ("list_everything", r"\bwhat (?:did|have) i (?:make|made|create|created|edit|edited)\b(?! about\b)|\beverything i (?:made|created|wrote|edited)\b"),
+    ("start_quiz", r"\bquiz me\b|\bgive me a quiz\b|\btest me on\b"),
+    ("start_flashcards", r"\b(?:make|give me|start) (?:me )?(?:some )?flash ?cards\b|\bflash ?cards (?:from|on|for|of)\b"),
     ("list_documents", r"^(?:list|show)(?: me)? (?:all )?my documents[?.]?$|" + _listing("documents|docs")),
     ("list_skills", r"\b(?:list|show) (?:me )?(?:all )?my skills\b|\bwhat skills\b|" + _listing("skills")),
     ("run_skill", r"\brun the .+ skill\b"),

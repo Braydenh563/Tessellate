@@ -2,6 +2,15 @@
   "about": "CHAT_PLAN decision 59, step 1 (access, Brief 84): one typed sentence per tool in ai/tools and per act in the registry, each read with no model by reading.read (tools) and acts.parse (acts). tests/test_atlas_access.py.",
   "now": "2026-10-10T10:00:00",
   "tools": {
+    "duplicate_board": "duplicate the Kitchen board",
+    "list_boards": "list my boards",
+    "list_everything": "what did I make last week",
+    "object_history": "show me the history of the harbor note",
+    "rename_board": "rename the Kitchen board to Kitchen renovation",
+    "export_note": "export the harbor note as markdown",
+    "set_setting": "turn off spell check",
+    "start_quiz": "quiz me on the harbor note",
+    "start_flashcards": "make flashcards from the harbor note",
     "archive_note": "archive the gym note",
     "find_stale_notes": "show me my stale notes",
     "count_month_figures": "give me last month's figures",
@@ -91,6 +100,11 @@
     "browser_back": "go back a page"
   },
   "acts": {
+    "board_rename": "rename the Kitchen board to Kitchen renovation",
+    "board_copy": "duplicate the Kitchen board",
+    "note_export": "export the boiler note as markdown",
+    "set_setting": "turn off spell check",
+    "study_open": "review my flashcards",
     "archive": "archive the old trip notes",
     "unarchive": "unarchive the trip notes",
     "reschedule": "move the dentist reminder to Friday at 9",
