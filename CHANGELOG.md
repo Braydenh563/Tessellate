@@ -71,6 +71,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- The setting names the set_setting act reads live in `act_registry.SETTING_NAMES`, so the out-of-scope reader reads them without an import cycle through `app_acts`.
 - Fixed: "show my goals" and "show my lists" list the notes tagged or titled goal or list again; the tag lookup folds "goals" into goal now, which had listed the tagged ones alone (L254).
 - Fixed: in Chat and Ask, "how do I turn on dark mode", "how do I export my notes" and "how do you link two notes" are answered by the how-to reader again (Appearance, the Import & export link, "[["); the Guide reader of L-chat-387 now takes only the how-do-I questions that reader leaves to the notes, and still answers gd01 to gd09.
 - Fixed: "pin the todo note" acts on the Todo note again: slang the speller splits ("todo" read as "to do") is put back in the note an act names; the helpers moved to `commands_text.py` (INBOX 1112 D23).

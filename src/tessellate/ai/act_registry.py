@@ -45,6 +45,17 @@ def typed_reader(text, now):  # noqa: ANN001, ARG001
     return None
 
 
+#: What a sentence calls each setting the set_setting act changes (`app_acts`), in the order they are tried ("desktop companion" before "companion").
+SETTING_NAMES = (
+    ("desktop_companion", r"(?:desktop|tray|corner window) companion"),
+    ("companion", r"(?:corner |little )?(?:companion|buddy|mascot)"),
+    ("spelling", r"(?:spell ?check(?:er|ing)?|spelling(?: check(?:er|ing)?)?)"),
+    ("grammar", r"(?:gramm[ae]r(?: ?check(?:er|ing)?)?|proofreading)"),
+    ("night", r"(?:night (?:run|shift|pass|job|work)|nightly (?:run|pass)|autonomous (?:optimi[sz]ation|tasks))"),
+)
+#: Any setting's name, for a reader elsewhere that must not take "turn off spell check" for a phone's verb (`composer_ood`).
+SETTING_WORDS = "|".join(pattern for _key, pattern in SETTING_NAMES)
+
 #: The question repair (`question_noise.repair`), set when that module is
 #: imported (intent, composer and the routes import it), for the Guide: the
 #: speller reads the help text, so the Guide importing it back was a cycle

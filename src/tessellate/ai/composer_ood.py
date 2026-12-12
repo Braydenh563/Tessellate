@@ -18,7 +18,6 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import act_registry, personal, realise, recognise
-from tessellate.ai.app_acts import SETTING_WORDS
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.core.lazyre import lazy_compile
 
@@ -28,7 +27,7 @@ from tessellate.core.lazyre import lazy_compile
 NOT_AN_ACT = lazy_compile(
     r"^(?:(?:please|can you|could you|would you|will you|go and|just)\s+)*"
     r"(?:call(?! me\b)|phone|ring|text|e-?mail|message|send|order|book|buy|purchase|play|stream|"
-    rf"(?:turn|switch) (?:on|off)(?!\s+(?:the |my )?(?:{SETTING_WORDS})\b)|post|tweet|navigate|drive|pay|transfer)\b",
+    rf"(?:turn|switch) (?:on|off)(?!\s+(?:the |my )?(?:{act_registry.SETTING_WORDS})\b)|post|tweet|navigate|drive|pay|transfer)\b",
     re.I,
 )
 #: Said in the person's own words: about their notebook, not the world.
