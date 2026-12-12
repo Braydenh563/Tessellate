@@ -490,7 +490,9 @@ async function loadLibrary() {
   renderLibraryView();
   showSkeletons(grid);
   //: Asked together with the list: a code file's card is drawn from the type table (L-documents-165).
-  const [body] = await Promise.all([apiJson("/library").catch(() => null), loadDocTypeTable()]);
+  //: Kept a minute (L-general-506): any write here empties `apiJson`'s cache, a
+  //: change from another window or device does too (notes-sync.js).
+  const [body] = await Promise.all([apiJson("/library", { cacheMs: 60_000 }).catch(() => null), loadDocTypeTable()]);
   clearSkeletons(grid);
   if (!body) {
     surfaceFailed(document.getElementById("library-empty"), "your library", loadLibrary);

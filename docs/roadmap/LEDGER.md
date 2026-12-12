@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 0 | 0 | 23 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 43 | 0 | 0 | 0 | 43 |
-| all | 0 | 73 | 0 | 0 | 0 | 73 |
+| general | 0 | 42 | 0 | 0 | 0 | 42 |
+| all | 0 | 72 | 0 | 0 | 0 | 72 |
 
 ## graph
 
@@ -91,7 +91,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-502** `general` open, S: Theme toggle 224-472 ms: repaintThemeAtOnce sync read and hidden CodeMirror re-dispatch. From deep-audit-perf 2026-12-12. Evidence: #13 settings.js:475
 - [ ] **L-general-503** `general` open, S: Closing find with Escape: focus() forces 130-302 ms. From deep-audit-perf 2026-12-12. Evidence: #14 search.js:719 closeFinder
 - [ ] **L-general-505** `general` open, M: Graph warm visit refetches /graph?slim=1 and relayouts (248-648 ms input); wheel zoom frames 214 ms. From deep-audit-perf 2026-12-12. Evidence: #16 lag.log gcRequestDraw 349 ms
-- [ ] **L-general-506** `general` open, M: Library, Skills, Bookmarks, Timeline lists refetched every visit with no change check. From deep-audit-perf 2026-12-12. Evidence: #17 /library 19 KB per visit
 - [ ] **L-general-507** `general` open, L: Listeners attached per row and per object (57 per note row, 19 per board object); delegate. From deep-audit-perf 2026-12-12. Evidence: #18 addEventListener counter
 - [ ] **L-general-508** `general` open, M: Scrolling Notes: 52 frames over 50 ms; scroll handlers query the DOM; rail fetches 3 routes per note. From deep-audit-perf 2026-12-12. Evidence: #19 obj-drag.js:321-395 show 711 ms; navigation-scroll.js:208-262
 - [ ] **L-general-509** `general` open, M: Notes search result paint rebuilds the list (212-232 ms frame, +865 listeners). From deep-audit-perf 2026-12-12. Evidence: #20 settings-wiring.js:1342 renderEntries

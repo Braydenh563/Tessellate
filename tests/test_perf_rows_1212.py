@@ -59,3 +59,22 @@ def test_a_lag_report_is_not_a_notebook_write():
     lag = _js("lag-watch.js")
     post = lag[lag.index('api("/logs/lag"') :][:200]
     assert "readOnly: true" in post
+
+
+def test_warm_library_skills_bookmarks_and_timeline_visits_keep_their_lists():
+    """L-general-506: Library, Skills, Bookmarks and Timeline were asked again and rebuilt on every visit."""
+    library = _js("library-doc-types.js")
+    assert 'apiJson("/library", { cacheMs: 60_000 })' in library
+    sync = _js("notes-sync.js")
+    remote = sync[sync.index("if (!ids.length) return;") :][:400]
+    assert "clearApiCache();" in remote and remote.index("clearApiCache();") < remote.index("refreshEntries(ids)")
+    bars = _js("library-selectbars.js")
+    assert '"library-view-skills": 60_000' in bars and '"library-view-links": 60_000' in bars
+    keep = bars[bars.index("LIBRARY_SECTION_KEEP = {") :][:400]
+    assert 'addEventListener("notebook-written"' in keep and "delete librarySectionShownAt[id]" in keep
+    timeline = _js("timeline.js")
+    opener = timeline[timeline.index("function openTimelineTab() {") :][:900]
+    assert "timelineRenders.shown" in opener and "60_000" in opener and opener.index("return;") < opener.index("renderTimeline();")
+    assert "timelineRenders.shown = { key, at: Date.now() };" in opener
+    #: A failed read is not kept: the next visit asks again.
+    assert timeline.count("timelineRenders.shown = null;") == 2
