@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Tests: a JS branch-count ratchet (tests/test_js_branch_count.py, seed of the 85 functions over 60 branch points; entryItem holds 231), the twin of the function-size one (L-general-522).
 - Perf: the select and date-field watch shares the body's one node observer (5 whole-body observers to 4), the selection popup's touchend listener is passive, and tests/test_wheel_touch_passive.py counts the 15 wheel and touch listeners that must cancel (L-general-523).
 - Chat: "uncategorised notes", "notes without a category" and "unfiled notes" list the notes with no category; "what is left" counts every unticked item past the newest 400 notes; a category answer leaves archived notes out (L-general-526).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
