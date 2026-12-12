@@ -10,7 +10,7 @@
 // until it is answered because the message stays true until then). Download
 // says yes and starts it as a Background task; No thanks, or closing the
 // notice, says no. Either answer is kept (`semantic_choice_made`, set by the
-// server when `semantic_auto_install` is written) and the question is not
+// write's `answered: "semantic"`) and the question is not
 // asked again; Settings, Search and index holds the switch either way, and
 // search uses keywords meanwhile, with nothing shown as an error.
 
@@ -37,7 +37,8 @@
   async function semanticSetAutoInstall(on) {
     prefsCache = await apiJson("/preferences", {
       method: "PUT",
-      body: JSON.stringify({ semantic_auto_install: on }),
+      //: The answer is said, never inferred from the switch arriving in a write (L-world-class-943).
+      body: JSON.stringify({ semantic_auto_install: on, answered: "semantic" }),
     });
     const box = $("pref-semantic-auto-install");
     if (box) box.checked = on;

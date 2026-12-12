@@ -125,7 +125,7 @@ def handle_as(caller: dict, message) -> dict | None:  # noqa: ANN001  # any JSON
 def offered_tools() -> list[tools.ToolSpec]:
     """Every tool this server will list and run: not destructive, not
     interactive, not turned off in Settings -> Tools, and, unless writes are
-    switched on, read-only. A scoped token gets only the tools its scope can
+    switched on, read-only; a writer gets only `NOTE_WRITES`. A scoped token gets only the tools its scope can
     hold (`mcp_scope.SCOPED_TOOLS`)."""
     from tessellate.core import mcp_scope
 
@@ -138,7 +138,7 @@ def offered_tools() -> list[tools.ToolSpec]:
         and not spec.ends_turn
         and spec.name not in CHAT_ONLY
         and tools.tool_enabled(spec.name)
-        and (writes or _is_read_only(spec))
+        and (_is_read_only(spec) or (writes and spec.name in NOTE_WRITES))
         and (allowed is None or spec.name in allowed)
     ]
 
@@ -182,6 +182,19 @@ def _check_token(given: str) -> str:
 #: (the spec's default is True, which would make a client ask before a
 #: harmless note edit).
 _ALSO_WRITES = frozenset({"save_user_preference"})
+
+
+#: The writes a token made with "Can add and change notes" gets: notes and
+#: documents and their filing, nothing else (L-chat-509). A writer token
+#: used to get every non-destructive write (73 tools), so an outside program
+#: could switch the night run on (`set_setting`), plant a skill (`save_skill`),
+#: or rewrite chats, goals, reminders and boards under a label that named
+#: only notes. Settings, skills, chats, goals, reminders, boards and the
+#: learned audits are not offered to any token.
+NOTE_WRITES = frozenset({
+    "create_note", "edit_note", "archive_note", "restore_note", "tag_note",
+    "link_notes", "unlink_notes", "create_category", "create_document", "edit_document",
+})
 
 
 def _is_read_only(spec: tools.ToolSpec) -> bool:

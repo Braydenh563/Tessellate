@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_chat, composer_figures, composer_frame
+from tessellate.ai import composer_chat, composer_figures, composer_frame, realise
 
 MAX_CHIPS = 4
 #: The generic trio (`composer_talk.acts_for`): only on a first turn or after a stumped one.
@@ -125,7 +125,7 @@ def _rows_chips(shown: list[dict], text: str) -> list[str]:
     budgets = len(shown) >= 2 and all(composer_figures.budget_lines(str(n.get("content") or "")) for n in shown[:2])
     out = ["Which is higher?"] if budgets or composer_chat.comparable(text) else []
     named = composer_frame.title_line(shown[1].get("content") or "") if len(shown) >= 2 else ""
-    return out + ([f"What does “{titles[1]}” say?"] if named and titles[1] else [])
+    return out + ([f"What does {realise.in_quotes(titles[1])} say?"] if named and titles[1] else [])
 
 
 #: A summary ask ("what (else) do my notes say about uni", "tell me about uni"): its answer

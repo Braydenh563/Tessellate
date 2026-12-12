@@ -442,4 +442,4 @@ def test_a_bundle_with_nothing_installable_says_why_it_has_no_install():
     source = unwrapped(PACKAGES_JS.read_text(encoding="utf-8"))
     bundles = _function(source, "packagesRenderBundles")
     assert "!missing.length && members.some((extra) => extra.unavailable && !extra.installed)" in bundles
-    assert "Not installable in one click yet" in bundles
+    assert ".unavailable}`" in bundles  # the package's own reason, not a pointer to it (L-ui-modernisation-411)

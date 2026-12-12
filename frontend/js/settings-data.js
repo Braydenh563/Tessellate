@@ -1049,21 +1049,21 @@
     return `${settingName(first.key)}: ${moved}`;
   }
 
-  //: A `/preferences` PUT, diffed against the answer before it (status.js hands
-  //: both over), so a form that saves twelve fields records the one that changed.
-  //: The look settings are browser-side (localStorage) and reach the notebook as
-  //: the `ui_state` copy, a moment after the change (ai-tools.js `saveUiState`):
-  //: its look keys are diffed one by one, each a change of its own.
-  function settingsPrefsSeen(before, data) {
+  const settingsSent = (body) => { try { return JSON.parse(body); } catch { return null; } };
+  //: A `/preferences` PUT, diffed against the answer before it (status.js hands both over) on the keys it sent
+  //: (`body` and its `unset`), never a flag the server set beside them (L-world-class-941). The look settings
+  //: reach the notebook as the `ui_state` copy (ai-tools.js `saveUiState`), each look key a change of its own.
+  function settingsPrefsSeen(before, data, body) {
     const changes = [];
+    const asked = settingsSent(body);
+    const sent = asked && new Set([...Object.keys(asked), ...[asked.unset || []].flat()]);
     for (const key of Object.keys(data)) {
-      if (SETTINGS_HISTORY_SKIP.has(key) || SETTINGS_HISTORY_SECRET.test(key)) continue;
+      if ((sent && !sent.has(key)) || SETTINGS_HISTORY_SKIP.has(key) || SETTINGS_HISTORY_SECRET.test(key)) continue;
       if (JSON.stringify(data[key]) === JSON.stringify(before[key])) continue;
       changes.push({ key, old: before[key], new: data[key] });
     }
     if (changes.length) noteSettingChange({ kind: "prefs", changes });
-    const was = before.ui_state || {};
-    const now = data.ui_state || {};
+    const [was, now] = sent && !sent.has("ui_state") ? [{}, {}] : [before.ui_state || {}, data.ui_state || {}];
     const looks = [...new Set([...Object.keys(was), ...Object.keys(now)])]
       .filter((key) => (LOOK_KEYS.includes(key) || key === "themePreset") && was[key] !== now[key])
       .map((key) => ({ key, old: was[key] ?? null, new: now[key] ?? null }));

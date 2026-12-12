@@ -28,7 +28,7 @@ def work(q: str = "", session: Session = Depends(get_session)) -> dict:
     # The tool's own handler, not `execute_tool`: the popup is not the AI, so a
     # keystroke writes no `ai_tool` audit row holding the sum (L-general-453).
     got = _calculate(session, {"question": q[:300]})
-    return {key: got[key] for key in ("answer", "read_as", "error") if key in got}
+    return {key: got[key] for key in ("answer", "read_as", "note", "error") if key in got}
 
 
 @router.get("/utilities/units")

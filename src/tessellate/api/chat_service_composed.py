@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope, persona_vary
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope, persona_vary, realise
 from tessellate.ai import (
     validate,
 )
@@ -212,7 +212,7 @@ def _with_next_step(text: str, size: str, req: _StreamRequest, cited: list[str] 
         return text, []
     #: Its heading, not a whole first line ("Project Atlas budget: Sam says ..."): a chip is short.
     name = named[0] if len(named[0]) <= 40 else named[0].split(": ", 1)[0].strip()
-    return text, [f"Open \u201c{name}\u201d", *([f"What is left in \u201c{name}\u201d?"] if listed else [])]
+    return text, [f"Open {realise.in_quotes(name)}", *([f"What is left in {realise.in_quotes(name)}?"] if listed else [])]
 
 
 def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list:

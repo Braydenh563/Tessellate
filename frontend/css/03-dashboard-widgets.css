@@ -5249,12 +5249,6 @@ button.answer-figure-open {
   stroke-width: 2;
 }
 
-.ask-chart-numbers > summary {
-  cursor: pointer;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
 .ask-chart-table {
   margin-top: var(--space-2);
   border-collapse: collapse;

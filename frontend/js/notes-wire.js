@@ -28,7 +28,9 @@ function initEntryListKeyboardNav() {
     //: row, as a notes list answers them everywhere else (INBOX 432: only
     //: the arrows and Enter did anything).
     const keys = ["ArrowDown", "ArrowUp", "Enter", "Home", "End", "Delete", "F2"];
-    if (!keys.includes(event.key)) return;
+    //: Left and Right step through the gallery (below), from the card itself only.
+    const across = (event.key === "ArrowLeft" || event.key === "ArrowRight") && event.target.matches?.("#entry-list > li");
+    if (!keys.includes(event.key) && !across) return;
     //: A note's own ⋯ menu lives inside its row, so its arrow keys bubble
     //: here too: ArrowDown in the menu moved to the next item and then this
     //: moved the focus out of the menu onto the row (measured, menus.js).
@@ -57,6 +59,23 @@ function initEntryListKeyboardNav() {
         const again = noteRowFor(next);
         if (again) noteWindow.fill(again).focus();
       });
+      return;
+    }
+    //: **In the gallery** (L-ui-modernisation-414) Left and Right step one card and Up and Down go to the card
+    //: above or below in the same column (a run, every column's, counts); one column keeps Up and Down.
+    const col = noteWindow.masonry?.colOf(current);
+    if (col && ["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+      event.preventDefault();
+      const step = event.key === "ArrowDown" || event.key === "ArrowRight" ? 1 : -1;
+      let at = index + step;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        while (at >= 0 && at < items.length && ![col, 0].includes(noteWindow.masonry.colOf(items[at]))) at += step;
+      }
+      if (at < 0 || at >= items.length) return;
+      const target = noteWindow.fill(items[at], step < 0);
+      entryListSetStop(entryListItems(list), target);
+      target.focus();
+      target.scrollIntoView({ block: "nearest" });
       return;
     }
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {

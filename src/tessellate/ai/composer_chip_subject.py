@@ -54,7 +54,9 @@ def _plausible(core: list[str], question: str) -> bool:
         return False
     #: Words the question did not put side by side ("Hannah Klara Sun") are no name.
     name = " ".join(core).lower()
-    return not (question and len(core) > 1 and not re.search(rf"\b{re.escape(name)}(?:['’]s)?\b", question.lower().replace("-", " ")))
+    #: The number the notes say it in may not be the one typed (`numbered`).
+    typed = re.escape(name[:-1]) + "s?" if name.endswith("s") else re.escape(name)
+    return not (question and len(core) > 1 and not re.search(rf"\b{typed}(?:['’]s)?\b", question.lower().replace("-", " ")))
 
 
 def _owner_as_typed(name: str, question: str) -> str:
@@ -78,6 +80,23 @@ def _said_together(core: list[str], views: list) -> bool:
     return any(pattern.search(str(v.note.get("content") or "")) or pattern.search(str(v.title)) for v in views)
 
 
+def _written(views: list) -> str:
+    return " ".join(f"{v.title} {v.note.get('content') or ''} " + " ".join(map(str, v.note.get("tags") or [])) for v in views)
+
+
+def numbered(phrase: str, views: list) -> str:
+    """`phrase` in the number the notes write it (L-chat-465): "social skill"
+    typed is "social skills" when the notes only ever say "social skills". A
+    plural typed is kept, and a phrase the notes write as typed is too. One
+    word stays as typed: "what time did I run" asks a verb, not "runs"."""
+    if " " not in phrase.strip() or not views or phrase[-1:].lower() == "s" or not phrase[-1:].isalpha():
+        return phrase
+    text = _written(views)
+    if re.search(rf"\b{re.escape(phrase)}\b", text, re.I) or not re.search(rf"\b{re.escape(phrase)}s\b", text, re.I):
+        return phrase
+    return phrase + "s"
+
+
 def clean(subject: str, views: list, question: str = "") -> str:
     """`subject` as a chip names it, or "" when it is no noun phrase the notes use."""
     owner, core = _split_owner(subject)
@@ -99,7 +118,7 @@ def clean(subject: str, views: list, question: str = "") -> str:
     known = set().union(*(v.title_words | v.filed_words for v in views))
     if not _said_as_a_thing(core[-1], views) and not _holds(_stem(core[-1].lower()), known):
         return ""
-    return " ".join(filter(None, [owner, name]))
+    return " ".join(filter(None, [owner, numbered(name, views)]))
 
 
 #: The chip templates that name a subject (`composer_digest._NEXT_ABOUT` and `composer._next_questions`).

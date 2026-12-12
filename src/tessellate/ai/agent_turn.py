@@ -35,6 +35,7 @@ from tessellate.ai.agent_policy import (
     _page_key,
     size_tier,
     unsupported_claims,
+    waiting_claims,
     tools_guide,
 )
 from tessellate.ai.model_manager import ModelManager
@@ -768,6 +769,8 @@ class _TurnState:
     tool_failures: dict[str, int] = field(default_factory=dict)
     #: Destructive calls parked for the user's approval this turn, per tool.
     parked: dict[str, int] = field(default_factory=dict)
+    #: Each parked card's sentence, for "Waiting for you to allow: ..." (L-chat-511).
+    waiting_labels: list[str] = field(default_factory=list)
     #: Signatures of the cards already waiting this turn: the same call again reuses its card (L-chat-360).
     waiting_calls: set = field(default_factory=set)
     #: Has this turn read something from outside the notebook (a page, a
@@ -1073,6 +1076,11 @@ def _whole_card(session: Session, asked: str, now) -> dict:  # noqa: ANN001
 CLAIMED_ACT_LINE = "That is not done yet. Confirm the card below and it will be."
 
 
+def waiting_line(state: _TurnState) -> str:
+    """What a turn says while its cards wait (L-chat-511), naming each change."""
+    return f"Waiting for you to allow: {'; '.join(state.waiting_labels) or 'the change on the card below'}."
+
+
 def unrun_act_events(session: Session, state: _TurnState, called_any: bool, answer: str, now) -> list[dict]:  # noqa: ANN001
     """**An act sentence the model did not run is the act's own card** (L114, qwen2.5-1.5b: "Make a
     board called Launch" answered "I've created a new board" with no call; "Make a mind map of Trips"
@@ -1110,10 +1118,11 @@ def exact_act_instead(session: Session, state: _TurnState, name: str, now) -> tu
     if not act or name in act["names"]:
         return None
     state.did_write = True
-    state.ran_writes.add(name)
+    state.parked[name] = state.parked.get(name, 0) + 1
     if act["sent"]:
         return AWAITING_CONFIRMATION, []
     act["sent"] = True
+    state.waiting_labels.append(str(act["card"].get("title") or act["card"].get("label") or "the change on the card below"))
     return AWAITING_CONFIRMATION, [act["card"]]
 
 
@@ -1138,8 +1147,8 @@ def all_it_names(session: Session, state: _TurnState, name: str, arguments: dict
         return AWAITING_CONFIRMATION, []
     whole["sent"] = True
     state.did_write = True
-    state.ran_writes.add(name)
     state.parked[name] = state.parked.get(name, 0) + 1
+    state.waiting_labels.append(str(whole["card"].get("title") or whole["card"].get("label") or "the change on the card below"))
     return AWAITING_CONFIRMATION, [whole["card"]]
 
 
@@ -1189,6 +1198,9 @@ def _wrap_up_round(
     if card.drawn:
         yield from card.end_round(TURN_ROW_WRAP_UP)
     yield from _check_sources(wrapped, state.messages, show_plan)
+    if waiting_claims(wrapped, set(state.parked)):
+        yield {"type": "answer_final", "text": waiting_line(state)}
+        return waiting_line(state)
     unsupported = unsupported_claims(wrapped, state.ran_writes | state.implied)
     if unsupported:
         yield {

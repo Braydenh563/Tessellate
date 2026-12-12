@@ -112,7 +112,8 @@ def test_a_destructive_tool_under_the_limit_is_parked_with_a_card(session):
     state = _TurnState(messages=[], offered=[], parked={"delete_document": 1})
     events, over = _dispatch(session, _plan(), state, {"name": "delete_document", "arguments": {"id": 1}})
     assert over is False and [e["type"] for e in events] == ["confirm"]
-    assert state.parked == {"delete_document": 2} and state.did_write and state.ran_writes == {"delete_document"}
+    #: Parked is not run (L-chat-511): `ran_writes` holds executed calls only, so a claim waits on the card.
+    assert state.parked == {"delete_document": 2} and state.did_write and state.ran_writes == set()
     assert _told(state) == agent_turn.AWAITING_CONFIRMATION
 
 

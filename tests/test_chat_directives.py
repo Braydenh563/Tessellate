@@ -92,6 +92,40 @@ def test_an_ordinary_message_holds_nothing(said):
     assert turn.held is None and turn.keys == [] and turn.reply is None
 
 
+#: Notes questions that lead with show, tell, give, use or keep, or name a
+#: directive's word as a noun: 7 of these 15 held one (the review, L-world-class-932).
+NOTES_QUESTIONS = [
+    "what did I write about the metric system", "show my notes on metric conversions",
+    "did Sam say he would be brief", "tell me about the pirate party", "give me the metric for churn",
+    "what is my 24 hour fitness membership number", "show the British English essay notes",
+    "tell me about formal dinner plans", "show me the formal tone guidelines note", "call me Dave notes",
+    "say what the pirate tour costs", "keep it short notes from the meeting", "Use the metric notes from Sara",
+    "tell me the day first meeting plans", "what did the kids say about pirate talk at school",
+    "use the metric for churn",
+]
+
+
+@pytest.mark.parametrize("said", NOTES_QUESTIONS)
+def test_a_notes_question_holds_no_directive(said):
+    turn = cd.begin(said, [])
+    assert not (turn.held or turn.reply or turn.once), (turn.held, turn.once, turn.reply, turn.question)
+    assert turn.question in (None, said)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "be a pirate", "talk like a pirate", "speak like a pirate from now on", "use 24 hour time", "please be brief",
+        "keep answers short", "use British spelling", "use metric", "call me Sam in this chat", "talk like a pirat",
+        "act like a pirate", "can you talk like a pirate", "pirate mode on", "answer like a pirate would",
+        "could you speak more formally", "keep it formal", "use the metric system", "show times in 24 hour time from now on",
+    ],
+)
+def test_a_directive_in_a_directive_shape_still_holds(said):
+    turn = cd.begin(said, [])
+    assert turn.held or turn.reply or turn.once, said
+
+
 def test_held_across_turns_until_stopped():
     history = [{"question": "talk like a pirate", "answer": "Arr.", "held": ["pirate"]}]
     assert cd.begin("what's on today", history).keys == ["pirate"]
@@ -283,9 +317,9 @@ def test_a_question_grounded_time_survives_the_notes_check_under_24_hour_time(ai
     answer with no time in it (0 to 2 of 3); and "3:30 pm. It's" lost its full stop when it was reshaped."""
     from datetime import datetime, timezone
 
-    from tessellate.core import config
+    from tests._clock import pin_clock
 
-    monkeypatch.setattr(config, "user_now", lambda _config=None: datetime(2026, 12, 12, 9, 0, tzinfo=timezone.utc))
+    pin_clock(monkeypatch, datetime(2026, 12, 12, 9, 0, tzinfo=timezone.utc))
     for content in ("Snowdon trip: start at Pen-y-Pass at 7am", "Planning meeting whiteboard"):
         ai_client.post("/entries", json={"content": content})
     held = [{"question": "use 24 hour time", "answer": "ok", "held": ["clock24"]}]

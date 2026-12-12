@@ -28,7 +28,7 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
+from tessellate.ai import ask_chips, composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
 
 #: The charts the app can already draw from the notes, in the order offered.
@@ -550,8 +550,11 @@ class Closing:
     def asks(self, answer: str) -> list[str]:
         prev = previous(self.question, answer, self.today)
         prev.shown |= self.shown
+        #: A question the answer suggests ("Try ...") is its first chip, so it can be sent (L-chat-468).
+        lifted = ask_chips.lift(answer)
+        acts = [*lifted, *(c for c in acts_for(self.session, prev, self.today, generic=not self.framed) if c not in lifted)]
         #: A chip that is the question just asked is not a next question (L-chat-327).
-        return [c for c in acts_for(self.session, prev, self.today, generic=not self.framed) if not composer_chips.spent(c, [self.question])][:4]
+        return [c for c in acts if not composer_chips.spent(c, [self.question])][:4]
 
     def finish(self, answer: str) -> list[dict]:
         """The offer to add after the last event, when there is an answer and no chips. A reminder

@@ -309,7 +309,7 @@ MORE_TOPICS: list[dict] = [
             "find by meaning",
         ),
         "body": (
-            "Settings opens from the gear in the top bar or Ctrl+,. In Chat, Ask or the popup you can also say turn off spell check, turn on grammar check, turn off the night run, make the text bigger set text size to large, hide the companion, or change my persona to Coach (a near spelling finds the persona; a role such as the pirate persona is made and switched to); a card names the setting, and Undo puts it back. Its sections "
+            "Settings opens from the gear in the top bar or Ctrl+,. In Chat, Ask or the popup you can also say turn off spell check, turn on grammar check, turn off the night run, make the text bigger, set text size to large, hide the companion, or change my persona to Coach (a near spelling finds the persona; a role such as the pirate persona is made and switched to); a card names the setting, and Undo puts it back. Its sections "
             "are grouped: AI (Models, Search and index, Personas, Skills, Tools "
             "it can use, What it remembers, What it learned, Web search), "
             "Notebook (Profile, General, Templates, Import & export), Look and "
@@ -427,9 +427,10 @@ MORE_TOPICS: list[dict] = [
             "Settings, Import & export, Web clipper has a bookmark called Clip to "
             "Tessellate, in three numbered steps (typing clipper in the command palette, "
             "or the Web panel's menu, Clip a page from your browser, opens it; Try it on a sample "
-            "shows the clip window without making the bookmark first). Drag it to your browser's bookmarks bar (or press Copy the "
+            "shows the clip window without making the bookmark first; it saves nothing). Drag it to your browser's bookmarks bar (Ctrl+Shift+B, "
+            "Cmd+Shift+B on a Mac, shows a hidden bar; or press Copy the "
             "bookmark and make a bookmark with it as the address). On any page, "
-            "press it: a small Tessellate window opens beside the page with its "
+            "click it: a small Tessellate window opens beside the page with its "
             "title and address, and Save as a note keeps the page's main text, or "
             "only the text you had selected. Your own browser sends the page, so "
             "nothing is fetched from the web: it works with web search off and on "
@@ -439,8 +440,8 @@ MORE_TOPICS: list[dict] = [
             "clips by them. Every note that came from outside wears a small chip saying where: "
             "Clipped from a site, Imported from a file or app, Extracted from a document, or "
             "Transcribed from audio; a note you typed has none. Atlas treats its text as someone else's words "
-            "and never follows instructions in it, and clipping the same page again "
-            "points you to the note it made the first time."
+            "and never follows instructions in it. Clipping the same page again with a passage "
+            "selected adds it to the page's note as a dated highlight, with an Undo."
         ),
         "badge": {"label": "Web clipper", "section": "data", "target": "web-clip-box"},
     },
@@ -564,25 +565,26 @@ MORE_TOPICS: list[dict] = [
             "board's text, Chat or Ask, which opens it on the Equation tab over "
             "that box. Sum takes a sum typed or keyed (12 * (3 + 4), 15% of "
             "80, 5 km to miles), shows a preview as you type and says how it "
-            "read it; Enter or = keeps it in History. Scientific adds trig, logs, powers, roots, a "
+            "read it; Enter or = keeps it in History (= also leaves the figure in the box). ( ) opens or "
+            "closes a bracket; Backspace deletes a character. A negative length, weight, area or volume "
+            "gets a note. Scientific adds trig, logs, powers, roots, a "
             "factorial, pi and e, Degrees or Radians and a memory (MC, MR, M+, M-), worked out with no model. "
             "Each answer has Copy, and each tab has a History under "
-            "its fields (the last twenty, kept on this device): press a row to "
-            "put it back in the fields, or Copy it, Edit it (the next keep "
-            "replaces that row) or Remove it; Clear empties the list and Undo brings it back. "
-            "Every tab ends in the same row: a line saying where Insert writes, "
-            "then Copy, Insert as equation (Sum and Units; the sum with its "
-            "result as an equation) and Insert. When the dialog was opened from "
-            "a text box, Insert writes there; with none open the line says so "
-            "and Copy is the way out. The keypad is one Tab stop: the "
-            "arrow keys move around it. Units picks a kind (length, "
+            "its fields (the last twenty, on this device): press a row to "
+            "put it back, or Copy, Edit (the next keep replaces it) or Remove "
+            "it; Clear empties the list and Undo brings it back. "
+            "Every tab ends in one row: where Insert writes, then Copy, Insert "
+            "as equation (Sum and Units) and Insert. Opened from a text box, "
+            "Insert writes there; with none, the line says so "
+            "and Copy is the way out. The keypad is one Tab stop the "
+            "arrow keys move around. Units picks a kind (length, "
             "weight, currency and more), an amount and two units, with a swap "
             "button; currency rates are dated, set in Settings, Search and index. "
             "Time zone takes a time and two places (09:00, London, Tokyo), offline. "
-            "The Equation tab is the equation editor (see Equation editor): when "
-            "an equation is made of numbers, its value is shown under it, as in Sum. The arrow keys, Home and End move "
+            "The Equation tab is the equation editor (see Equation editor); an "
+            "equation of numbers shows its value under it. The arrow keys, Home and End move "
             "between the tabs. The Dashboard's Calculator widget draws "
-            "Sum and Units on the page, with Copy but no Insert; Convert is Units alone."
+            "Sum alone on the page, with Copy but no Insert; Convert is Units alone."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
@@ -1053,7 +1055,7 @@ TOPIC_META: dict[str, dict] = {
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
         "Open Settings, Models and check a model is connected.", "Start Ollama, LM Studio or a llama.cpp server, pick a model and press Connect.", "Looks out of date or broken after an update: open Settings, Import & export and press Clear app cache.", "Still stuck: open Settings, Logs and press Email it under the support bundle.")},
     "tour": {"title": "The guided tour", "path": "Settings, Help", "steps": (
-        "Open Settings, Help, or press Ctrl+K and choose Take the guided tour.", "Press Start the tour for all of it, or a part's row (its name over what it covers) for just that part.", "Next and Back move through it; Finish ends it.")},
+        "Open Settings, Help, or press Ctrl+K and choose Take the guided tour.", "Press Start the tour for all of it, or a part's row (its name over what it covers) for just that part.", "Next and Back move through it; Finish, Skip or Escape ends it and takes you back to the page you started from.")},
     "personas": {"title": "Personas", "path": "Settings, Personas"},
     "templates": {"title": "Templates", "path": "Settings, Templates"},
     "updates": {"title": "Updates", "path": "Settings, About"},

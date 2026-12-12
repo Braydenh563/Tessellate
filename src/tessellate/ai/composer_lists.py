@@ -851,7 +851,7 @@ def _holding_sentences(view, kind: str, open_only: bool, today: date) -> list:  
     if kind == "tasks":
         return [s for s in view.sentences if s.kind == "task" and not (open_only and s.done)]
     if kind == "links":
-        return view.sentences[:1] if _LINKS.search(str(view.note.get("content") or "")) else []
+        return view.sentences[:1] if _link_count(view) else []
     return _holding_items_of(view, kind)
 
 
@@ -859,6 +859,13 @@ def _holding_items_of(view, kind: str) -> list:  # noqa: ANN001
     if kind in ("tables", "numbered"):
         return [s for s in view.sentences if s.kind == "item" and _line_of_item(view, s) == kind]
     return [s for s in view.sentences if s.kind in ("item", "task")]
+
+
+def _link_count(view) -> int:  # noqa: ANN001
+    """Links in the text or stored in the links table, whichever is more: a
+    wiki link is stored too, so the two are not added (deep audit 1212 row 6)."""
+    inline = len(_LINKS.findall(str(view.note.get("content") or "")))
+    return max(inline, int(view.note.get("link_count") or 0), len(view.note.get("linked_to") or []))
 
 
 _NUMBERED = lazy_compile(r"^\s*\d{1,3}[.)]\s")
@@ -888,7 +895,7 @@ def _holding_detail(view, got: list, kind: str, today: date) -> str:  # noqa: AN
         days = _dated(view, today, "future") or _dated(view, today, "past")
         return _day(days[0][0], today)
     if kind == "links":
-        return _plural(len(_LINKS.findall(str(view.note.get("content") or ""))), "link")
+        return _plural(_link_count(view), "link")
     return _plural(len(got), "row" if kind == "tables" else "item")
 
 

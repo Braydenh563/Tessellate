@@ -250,6 +250,10 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
         from tessellate.ai import currency_rates
 
         currency_rates.configure_rates(value)
+    if key == "holiday_region":
+        from tessellate.ai import recognise_holidays
+
+        recognise_holidays.configure_holiday_region(str(value or ""))
     if key == "date_order":
         from tessellate.ai import recognise
 
@@ -263,8 +267,8 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
 
         search_query.configure_before(bool(value))
     if key == "semantic_auto_install":
-        # Either answer settles the ask-once question (frontend/js/semantic-notice.js).
-        config.set_preference("semantic_choice_made", True)
+        # The ask-once question is settled only by a write that says so
+        # (`answered`, routes_settings.update_preferences, L-world-class-943).
         if value:
             # A yes starts the download now, as a visible task, rather than
             # at the next save: reset the "not allowed" state, embed once,
@@ -277,9 +281,6 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
             jobs.enqueue(
                 "embed-warm", embeddings.warm_then_backfill, service, deps.get_db().session, name="search by meaning"
             )
-    if key in ("update_check_enabled", "auto_update_enabled"):
-        # Either switch is an answer to the ask-once question (routes_update).
-        config.set_preference("update_choice_made", True)
     if key == "warm_search_model_at_launch" and value:
         # Switched on mid-session: load it now rather than at the next
         # launch. Idempotent, so a model already warm costs nothing.

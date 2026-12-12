@@ -339,6 +339,19 @@ watchMirroredUiKeys();
 // nothing visible. watchMirroredUiKeys() above still runs from here.
 
 // Tabs (Wave A): switch pages, restore the last one used.
+function redrawStaleNotes(button) {
+  //: A press on Notes paints first, then draws a list gone stale behind another tab (INBOX 1516: 650 ms at 4x).
+  if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || window.notesSidebarOwed)) {
+    $("entry-list").dataset.stale = "";
+    //: The debt is owed again at the draw: `renderEntries` draws the sidebar (its category rows
+    //: and fold carets) only for a stale list, and "" read as paid (owner 2026-12-05, no carets).
+    afterFrames(() => {
+      $("entry-list").dataset.stale = "1";
+      renderEntries();
+    });
+  }
+}
+
 for (const button of document.querySelectorAll("#tab-bar button")) {
   button.addEventListener("click", (event) => {
     //: Library pressed from inside an open board or map goes back to the
@@ -350,18 +363,15 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
       wbShowBoardsLanding();
       return;
     }
+    //: **Library pressed after leaving an open document returns to that document** (L-documents-184), as it does to a board or map;
+    //: pressed again from the document (or double-clicked) it is the Library's list, as it always was.
+    if (button.dataset.tab === "library" && window.docParked && !button.classList.contains("active")) {
+      switchTab("documents");
+      return;
+    }
     //: **The tab you are on, pressed again, goes to the top of its page** (INBOX 1314): on a long list the bar is always under the thumb.
     const again = button.classList.contains("active") && matchMedia(PHONE_TABS).matches;
-    //: A press on Notes paints first, then draws a list gone stale behind another tab (INBOX 1516: 650 ms at 4x).
-    if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || window.notesSidebarOwed)) {
-      $("entry-list").dataset.stale = "";
-      //: The debt is owed again at the draw: `renderEntries` draws the sidebar (its category rows
-      //: and fold carets) only for a stale list, and "" read as paid (owner 2026-12-05, no carets).
-      afterFrames(() => {
-        $("entry-list").dataset.stale = "1";
-        renderEntries();
-      });
-    }
+    redrawStaleNotes(button);
     switchTab(button.dataset.tab);
     if (again) tabPageScroller(button.dataset.tab)?.scrollTo({ top: 0, behavior: reducedMotionWanted() ? "auto" : "smooth" });
     if (event.detail > 0) focusTabPage(button);

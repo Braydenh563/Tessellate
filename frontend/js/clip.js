@@ -118,6 +118,25 @@
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
 
+  //: A highlight added to an existing note (L-world-class-942) is undone by putting the note back as it was; Redo adds it again.
+  function highlightUndo(id, before, after) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost small";
+    button.textContent = "Undo";
+    let undone = false;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      const response = await call(`/entries/${id}`, "PUT", { content: undone ? after : before }).catch(() => null);
+      button.disabled = false;
+      if (!response?.ok) return status("Couldn't do that.", true);
+      undone = !undone;
+      button.textContent = undone ? "Redo" : "Undo";
+      status(undone ? "Taken out of the note. Redo adds it again." : "Added the passage to the page's note.");
+    });
+    document.querySelector(".clip-actions").appendChild(button);
+  }
+
   async function save() {
     const button = $("clip-save");
     button.disabled = true;
@@ -135,7 +154,14 @@
         throw new Error(response.status === 401 ? "Sign in to Tessellate in this browser first, then clip again." : detail || "Couldn't save this page.");
       }
       saved = true;
-      status(body.existing ? "Already in your notes, so nothing new was saved." : "Saved as a note. It is being filed now.");
+      status(
+        body.highlighted
+          ? "Added the passage to the page's note."
+          : body.existing
+            ? "Already in your notes. Select a passage on the page and clip again to add it to the note."
+            : "Saved as a note. It is being filed now."
+      );
+      if (body.highlighted) highlightUndo(body.entry.id, body.before, body.entry.content);
       $("clip-open").classList.remove("hidden");
       //: A clip that made a note is on the app window's Undo stack when one is
       //: open, and otherwise offers its own Undo here (standalone-undo.js).

@@ -8,7 +8,7 @@ from datetime import date
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
-    composer_ask,
+    composer_ask, composer_chip_subject,
     composer_likeness,
     composer_slots, composer_verbuse,
     realise,
@@ -256,7 +256,7 @@ def _as_written(topic: str, members: list[composer.NoteView]) -> str:
 def _topic(question: str, members: list[composer.NoteView]) -> str:
     """What the notes are about, in the person's word (a name in the notes'
     capitals): the tag they share, or the subject as typed."""
-    return _as_written(_topic_said(question, members), members)
+    return _as_written(composer_chip_subject.numbered(_topic_said(question, members), members), members)
 
 
 def _topic_said(question: str, members: list[composer.NoteView]) -> str:

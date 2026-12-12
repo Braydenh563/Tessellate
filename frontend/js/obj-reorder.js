@@ -23,6 +23,8 @@
         const pinned = new Set(allEntries.filter((entry) => entry.pinned).map((entry) => `note:${entry.id}`));
         return (key) => pinned.has(key);
       },
+      //: The lift, the gap and the drop move rows: the Cards gallery places them again.
+      moved: () => noteWindow.masonry?.changed(),
     },
     {
       scope: "docs", list: "#library-docs-list", unit: "li", select: "library-docs-sort",
@@ -123,6 +125,7 @@
     unit.after(g.gap);
     unit.classList.add("obj-lifted");
     unit.style.display = "none";
+    def.moved?.();
   }
 
   function objScrollerOf(el) {
@@ -145,12 +148,14 @@
     const last = others.at(-1);
     if (others[index]) others[index].before(g.gap);
     else if (last) last.after(g.gap);
+    def.moved?.();
   }
 
   function objReorderRelease(g) {
     g.gap.remove();
     g.surface.unit.classList.remove("obj-lifted");
     g.surface.unit.style.display = "";
+    g.surface.def.moved?.();
   }
 
   function objReorderDrop(g) {

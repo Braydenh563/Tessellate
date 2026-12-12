@@ -24,6 +24,7 @@ from tessellate.ai import act_registry, consent_store, librarian, tools
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools import _common as tools_common
 from tessellate.ai.agent_policy import (
+    _ROW_ICON,
     _CLAIMED_ACTIONS,
     _WRITE_TOOLS,
     BUDGET_EXHAUSTED,
@@ -37,6 +38,7 @@ from tessellate.ai.agent_policy import (
     REPEATED_CALL_NOTE,
     REPLY_CAP_NOTE,
     THINKING_CARRIED_CHARS,
+    waiting_claims,
     TOOL_EXHAUSTED_NOTE,
     TOOL_RESULT_BUDGET_CHARS,
     TURN_ROW_ANSWER,
@@ -68,6 +70,7 @@ from tessellate.ai.agent_guards import (
 )
 from tessellate.ai.agent_turn import (
     unrun_act_events,
+    waiting_line,
     from_outside as _from_outside,
     _first_round_tools,
     _fit_result,
@@ -370,6 +373,10 @@ def _hold_result(plan: _TurnPlan, state: _TurnState, name: str, result: dict) ->
     # tokens of tool output, which is prefill time on every subsequent
     # round for material the model has usually finished with.
     result_cap = min(plan.budget.tool_result_chars, TOOL_RESULT_BUDGET_CHARS)
+    #: The label's icon ("ph:tag Listed your tags") is for the activity row; the
+    #: model read it and repeated it (deep audit 1212 harness row 13).
+    if isinstance(result.get("label"), str):
+        result = {**result, "label": _ROW_ICON.sub("", result["label"])}
     payload = _fit_result(result, name, result_cap - state.spent)
     if payload is None:
         # Not even a shortened copy fits. Hand back the notice instead and
@@ -743,6 +750,11 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
     # Safety net: a claim to have saved/created something when no write tool
     # ran is a hallucination; say so rather than let the user believe a note
     # exists that doesn't.
+    if waiting_claims(f"{loop.said_before}{answer}", set(state.parked)):
+        #: A parked call is not done (L-chat-511): the claim is replaced, not retried.
+        yield {"type": "answer_final", "text": waiting_line(state)}
+        yield from card.end_round(TURN_ROW_ANSWER)
+        return True
     unsupported = unsupported_claims(f"{loop.said_before}{answer}", state.ran_writes | state.implied)
     if (yield from _nudge_claim(state, loop, card, answer, unsupported)):
         return False
@@ -883,6 +895,7 @@ def run_agent(
     must_call: bool = False,
     settle: bool = False,
     why: str = "",
+    outside: bool = False,
 ) -> Iterator[dict]:
     """Yields event dicts:
     {"type": "unsupported", "model": ..., "message": ...}, model can't do
@@ -931,7 +944,8 @@ def run_agent(
         asked=question or "",
         why=" ".join(str(why or "").split())[:160],
     )
-    state.outside = _from_outside(notes)
+    #: `outside`: the run's own instructions came from outside the app (a skill an outside program saved, L-chat-510).
+    state.outside = outside or _from_outside(notes)
     loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)
     #: **The run this turn belongs to, if it belongs to one** (Brief 13).
     #: None for an ordinary chat turn: that is bounded per turn already, by

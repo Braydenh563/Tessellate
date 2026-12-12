@@ -6,7 +6,10 @@ Measured in the app, with the 300-word tables alone and with VADER behind them
 49/72 to 67/72, intent routing 45/79 to 66/79. The tests below turn VADER off
 and require it to win by a margin, so the gain is checked, not remembered.
 The labels are the author's, so a different reader would move the numbers a
-little; the floors sit below what was measured.
+little; the floors sit below what was measured. VADER reads only a sentence
+shaped like a remark (`sentiment.remark_band`, L-world-class-930, 931): with
+the yes/no questions and bare subjects added, mood 55/78 to 74/78 and routing
+60/91 to 82/91.
 """
 
 from __future__ import annotations
@@ -71,6 +74,9 @@ MOOD = [
 ("Count my entries from June", "neu"), ("Tell me about the trip to Lisbon", "neu"), ("Who did I meet at the conference?", "neu"),
 ("Show the list of films I want to watch", "neu"), ("What is on my reading list?", "neu"), ("Pull up the notes tagged garden", "neu"),
 ("Remind me what the landlord said", "neu"), ("Briefly, what are my goals for May?", "neu"), ("Read me the shopping list", "neu"),
+#: A notes question names no mood of the person's, however its subject reads (L-world-class-931).
+("when is the cancer screening", "neu"), ("the killer whale documentary", "neu"), ("notes on death valley trip", "neu"),
+("the dead battery receipt", "neu"), ("the attack plan for the chess club", "neu"), ("did Ana like the gift", "neu"),
 ]
 
 ROUTE = [
@@ -101,6 +107,12 @@ ROUTE = [
 ("How did the interview go", "notes"), ("What is the best way I found to study", "notes"), ("What did I decide about the car", "notes"),
 ("What are the problems with the kitchen", "notes"), ("Things I am afraid of", "notes"), ("Show my favourite quotes", "notes"),
 ("Summarise the terrible meeting", "notes"), ("What did the doctor say about my pain", "notes"),
+#: A question with its "?" left off and a bare subject are searched, however VADER scores their words (L-world-class-930):
+#: a misread question is never searched, which costs more than a remark read as a question.
+("did I love the Piranesi book", "notes"), ("was the plumber good", "notes"), ("did Sam help with the garden", "notes"),
+("can you help me with my essay", "notes"), ("did I enjoy the ramen", "notes"), ("did the surgery go well", "notes"),
+("quokka festival", "notes"), ("my birthday party", "notes"), ("the party at Ana's", "notes"),
+("good restaurants in Lisbon", "notes"), ("the worst flight I took", "notes"), ("Sam's wedding", "notes"),
 ]
 
 #: persona_voices.tone names a mood: warm, cheerful and playful lean positive, stern and gloomy negative.

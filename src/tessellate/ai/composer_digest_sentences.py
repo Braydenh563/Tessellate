@@ -58,7 +58,7 @@ _BASE = {
     #: A title-less one-liner is named by its own words: say them once.
     "this_line": "Your note of {day}{where}{pause} says: {fact}.",
     "this_many": "{Count} in {topic}‹, {span}›.",
-    "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again; or name it: \"summarise Travel\".",
+    "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again; or name it: “summarise Travel”.",
     "nothing_yet": "Nothing yet on {facets}.",
     "remind": "Remind you to {action}?",
     "checklist": "Save it as a checklist note?",

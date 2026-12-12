@@ -921,8 +921,9 @@
       ring.style.color = "";
       return Math.abs(luma - paper);
     };
-    //: Inline, over sketch-pad.css's `.sp-ring` border and halo, which stay the eraser's and the default.
+    //: Inline, over sketch-pad.css's `.sp-ring` border and halo, which stay the eraser's (an open ring) and the default; a brush shows filled as it will paint (L-general-442).
     ring.style.borderColor = erase ? "" : S.ink;
+    ring.style.background = erase ? "" : S.tool === "highlighter" ? `color-mix(in srgb, ${S.ink} 45%, transparent)` : S.ink;
     ring.style.boxShadow = `0 0 0 1px var(${gap("--ink") >= gap("--modal-bg-opaque") ? "--ink" : "--modal-bg-opaque"})`;
   }
 
