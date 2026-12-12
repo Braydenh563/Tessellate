@@ -432,6 +432,10 @@ function fitNoteMetas(metas) {
     const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
     const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag]) > .ph-text")]
       .reverse().sort((x, y) => isLast(x) - isLast(y));
+    //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
+    //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below).
+    const lastAt = words.findIndex(isLast);
+    words.splice(lastAt < 0 ? words.length : lastAt, 0, ...[...line.meta.querySelectorAll(":scope > .chip.category > .ph-text")].reverse());
     for (const text of words) {
       if (over <= 0) break;
       over -= right(text) - before(text);
@@ -446,7 +450,7 @@ function fitNoteMetas(metas) {
       el.classList.add("is-icon");
       el.title ||= el.textContent;
       //: Its words are hidden now, so the title alone named it.
-      if (el.getAttribute("role") === "button") el.setAttribute("aria-label", el.title);
+      if (el.getAttribute("role") === "button" && !el.matches(".category[aria-label]")) el.setAttribute("aria-label", el.title);
     }
     more.hidden = !fold.length;
     more.firstChild.textContent = `+${fold.length}`;

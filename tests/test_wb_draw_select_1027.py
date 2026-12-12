@@ -28,11 +28,14 @@ def test_the_create_undo_entry_is_still_a_single_step():
     # L-whiteboard-109: pushed by the outbox's create (once it lands), not by the commit, so still one step.
     assert _commit_block().count("wbPushUndo(") == 0
     #: The follow-up: one create for every kind (sketch, card, object), one Undo step online or once it lands.
-    create = WB[WB.index("async function create(kind, body)"):WB.index("function keepFile(")]
+    create = WB[WB.index("async function create(kind, body, note = null)"):WB.index("async function makeNote(")]
     assert create.count("wbPushUndo(") == 1
     assert 'wbPushUndo({ action: "create", kind, id: res.id })' in create
     send = WB[WB.index("async function sendOne(job)"):WB.index("async function sendAll(")]
     assert send.count("wbPushUndo(") == 1
+    #: L-whiteboard-118: a card made with its note is one step with the note's, online (makeNote's, in the gesture) or once it lands.
+    note = WB[WB.index("async function makeNote("):WB.index("function keepFile(")]
+    assert note.count('wbPushUndo({ action: "noteMade"') == 1 and '{ action: "noteMade", entryId: job.noteId }' in send
 
 
 def test_the_selection_follows_the_render_and_the_pen_is_untouched():

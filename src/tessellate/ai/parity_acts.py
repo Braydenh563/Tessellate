@@ -43,7 +43,23 @@ _REMINDERS = re.compile(
 _REMINDERS_FROM = re.compile(
     rf"{_LEAD}(?:make|set|create|add)\s+reminders?\s+(?:from|for|out of)\s+(?:the |my )?(?P<src>.+?)(?:\s+(?P<when>(?:for|on|at|by|tomorrow|today|tonight|next|this|in)\b.*))?$", re.I)
 #: "the action items in the Harbor note" names the note after the list word.
-_IN_NOTE = re.compile(r"^(?P<what>.+?)\s+(?:in|from|on|of)\s+(?:the |my )?(?P<note>.+?)(?:\s+note)?$", re.I)
+_IN_PREPS = frozenset({"in", "from", "on", "of"})
+
+
+def _in_note(src: str) -> tuple[str, str] | None:
+    """(what, note) for "<what> in|from|on|of [the|my] <note> [note]", split on the first such word.
+
+    Word by word, not one `(.+?)\\s+...(.+?)(?:\\s+note)?$` regex (CodeQL: polynomial on tabs)."""
+    words = src.split()
+    for i in range(1, len(words) - 1):
+        if words[i].lower() in _IN_PREPS:
+            rest = words[i + 1 :]
+            if len(rest) > 1 and rest[0].lower() in {"the", "my"}:
+                rest = rest[1:]
+            if len(rest) > 1 and rest[-1].lower() == "note":
+                rest = rest[:-1]
+            return " ".join(words[:i]), " ".join(rest)
+    return None
 _LISTISH = frozenset({"items", "tasks", "todos", "to-dos", "checklist", "list", "lines", "bullets", "steps", "action items", "open items", "open tasks"})
 _SKILL = re.compile(rf"{_LEAD}(?:run|start|launch|use)\s+(?:the |my )?(?:skill\s+(?:called |named )?(?P<a>.+)|(?P<b>.+?)\s+skill)$", re.I)
 _NO_SKILL = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "a saved", "saved"})
@@ -259,12 +275,13 @@ def _source_note(session: Session, parsed: dict, note_ids: list[int] | None, hel
     """(the note whose open lines become reminders, a question when there is none to take)."""
     src = parsed["source"]
     low = src.lower()
-    named = _IN_NOTE.match(src)
-    if named and named.group("what").lower() in _LISTISH:
-        return helpers["resolve_one"](session, named.group("note"), note_ids, False, None)
+    named = _in_note(src)
+    if named and named[0].lower() in _LISTISH:
+        return helpers["resolve_one"](session, named[1], note_ids, False, None)
     if low in _LISTISH and note_ids:
         return helpers["resolve_one"](session, None, note_ids, True, None)
-    about = re.sub(r"\s+note$", "", src, flags=re.I)
+    #: A trailing " note" comes off by hand, not `\s+note$` (CodeQL: polynomial on tabs).
+    about = src[:-4].rstrip() if src[-4:].lower() == "note" and src[:-4][-1:].isspace() else src
     found = helpers["resolve_one"](session, about, note_ids, False, None)
     #: The speller reads the one-word spelling as "to do" before this sees it; a note with the one-word or hyphenated title is looked up as typed.
     for spelling in ("todo", "to-do"):

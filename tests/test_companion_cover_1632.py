@@ -9,6 +9,7 @@ from tests._app_js import frontend_text
 
 AV = frontend_text("avatars.js")
 PM = frontend_text("panel-movable.js")
+SB = frontend_text("status-bar.js")
 
 
 def test_a_minimised_panel_is_not_a_cover():
@@ -20,4 +21,5 @@ def test_a_minimised_panel_is_not_a_cover():
 def test_minimise_and_restore_queue_the_check():
     assert 'host.setAttribute("data-panel-min", "")' in PM
     assert 'host.removeAttribute("data-panel-min")' in PM
-    assert 'attributeFilter: ["class", "open", "data-panel-min"]' in AV
+    #: The watch is the body's one shared observer now (L-general-523), still on `data-panel-min`.
+    assert 'attributeFilter: ["class", "open", "data-panel-min"]' in SB and "bodyNodesAdded.watch.push(nmb.coverWatch)" in AV

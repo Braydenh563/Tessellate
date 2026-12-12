@@ -51,6 +51,7 @@ in the panel beside the file readings (`reading`, a Job on the request's thread)
 from __future__ import annotations
 
 import contextlib
+import contextvars
 import importlib
 import itertools
 import logging
@@ -870,10 +871,16 @@ def readings() -> list[dict]:
 def thread(name: str, target: Callable[[], None], stop: Callable[[], None] | None = None) -> threading.Thread:
     """Run `target` on a named daemon thread, listed as a Job until it returns."""
     job = Job(next(_side_seq), name, None, name=name, seat="thread", stopper=stop)
+    #: What caused it, carried over: the request in flight (a model call this thread makes is named for it, "Write the
+    #: dashboard greeting", not "AI request to <model>"), the run being advanced (its lines go there) and who started
+    #: the work (`jobruns.started_by`). A new thread has none of them (L-chat-559).
+    context = contextvars.copy_context()
+    parent, started, why = jobruns.active(), jobruns.origin_now(), jobruns.why_now()
 
     def run() -> None:
         try:
-            target()
+            with jobruns.bound(parent), jobruns.started_by(started, why):
+                context.run(target)
         finally:
             _unseat(job)
 

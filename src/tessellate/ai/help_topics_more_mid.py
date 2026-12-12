@@ -116,8 +116,8 @@ MID_TOPICS.extend(
                 "form is kept on this device too: after a reload or a closed "
                 "window, a message offers Open them to carry on. A document's "
                 "last words before a reload are kept the same way, and Put them "
-                "back returns them when that document opens. On a board, a drawing, shape, card, text box, picture or move made "
-                "while the server is away stays where you put it (anything new faded until sent) and is sent once it is back, while the tab is open."
+                "back returns them when that document opens. On a board, a drawing, shape, card, new note card (a card's arrow or a branch, with its note), "
+                "text box, picture, picture change or move made while the server is away stays put (new ones faded) and is sent once it is back, while the tab is open."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -848,7 +848,7 @@ MID_TOPICS.extend(
                 "after it, \"before the edit\". In Ask, the same menu keeps the answer as a "
                 "note, a document, a mind map or flashcards, or sets a reminder to come back "
                 "to it, and rates it good or not good (kept in answer_gold.jsonl in your data "
-                "folder, never sent anywhere), each with Undo."
+                "folder, never sent anywhere), each with Undo. On a phone a Chat answer shows only Copy and the dots."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

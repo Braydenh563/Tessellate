@@ -208,6 +208,15 @@ _LINE_NOUN = lazy_compile(r"^(?:a |one |another )?(?:line|bullet|item|entry|poin
 _LISTISH = ("list", "checklist", "log", "journal", "diary", "tracker")
 
 
+def _colon_named(body: str, lead: str) -> bool:
+    """True when `body` is `lead`, then words with no colon, then ": " ("to the Q4 report: words")."""
+    if not body.lower().startswith(lead):
+        return False
+    rest = body[len(lead):]
+    cut = rest.find(":")
+    return cut > 0 and rest[cut : cut + 2] == ": "
+
+
 def _append_parts(verb: str, body: str) -> tuple[str, str] | None:
     """(the words, the note's name) of "add X to Y", "add a line to Y: X",
     "append to Y: X", "update Y with X", or None."""
@@ -247,8 +256,8 @@ def _append(text: str) -> dict | None:
     words, target = parts
     #: "add milk to my shopping list": a thing that is theirs (my, our) or a
     #: list-like name is a title, though it says no "note".
-    #: "add to the Q4 report: words" names its note by the colon (R9-12).
-    colon = bool(re.match(r"(?:to|onto|on to) [^:]+: ", body, re.I))
+    #: "add to the Q4 report: words" names its note by the colon (R9-12), read by hand (CodeQL: polynomial regex).
+    colon = any(_colon_named(body, lead) for lead in ("to ", "onto ", "on to "))
     named = colon or target.lower().startswith(("my ", "our ")) or target.lower().split(" ")[-1] in _LISTISH
     found = _one_target(target.strip(), bare=named)
     if _starter_place(found, target):

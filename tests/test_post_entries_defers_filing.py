@@ -11,7 +11,7 @@ its parent's category already decides, so the server never asks the model there 
 from __future__ import annotations
 
 import re
-import time
+import threading
 from pathlib import Path
 
 from tessellate.entry import filing_background
@@ -36,11 +36,16 @@ def test_every_post_entries_caller_defers_or_names_a_category():
 
 
 def test_a_deferred_save_does_not_wait_for_the_model(client, monkeypatch):
+    release, filed = threading.Event(), []
+
     def slow(*args, **kwargs):
-        time.sleep(1.0)
+        release.wait(10)  # held, not slept
+        filed.append(1)
         return ("Recipes", 80, "llm")
 
     monkeypatch.setattr(filing_background, "_file_entry_now", slow)
-    started = time.perf_counter()
-    assert client.post("/entries", json={"content": "a note", "defer_filing": True}).status_code == 201
-    assert time.perf_counter() - started < 0.5
+    made = client.post("/entries", json={"content": "a note", "defer_filing": True})
+    #: The save returned while filing was still held: counted on the fake, not a wall-clock budget (tests/test_fixed_clock_lint.py).
+    returned_first = not filed
+    release.set()
+    assert made.status_code == 201 and returned_first
