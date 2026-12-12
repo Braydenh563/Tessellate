@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 6 | 0 | 0 | 0 | 6 |
+| world-class | 0 | 5 | 0 | 0 | 0 | 5 |
 | general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 75 | 0 | 0 | 0 | 75 |
+| all | 0 | 74 | 0 | 0 | 0 | 74 |
 
 ## graph
 
@@ -98,7 +98,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-932** `world-class` open, S: Held directives fire on notes questions: chat_directives.py:103,122-126 take show/tell/give/use/keep plus a bare target word ('metric', 'formal'); 'give me the metric for churn' holds metric and cuts the question to 'give me the for churn'; 7 of 15 notes questions held one. From review of composer mood work 2026-12-12 (scratchpad/rv).
 - [ ] **L-world-class-933** `world-class` open, S: Custom persona voices collapse: persona_voices.py:111-114 lean_tone runs before voice_of's fallbacks, so 50 made-up personas with 'a helpful assistant' prompts give 5 voices (was 46), against the owner's 2026-12-07 rule (greeting_voice.py:127-129). From review of composer mood work 2026-12-12 (scratchpad/rv).
 - [ ] **L-world-class-934** `world-class` open, S: persona_scope: EDIT_ASK (:30) drops the persona for 'summarise my week' and misses edits ('change the title to Bread'); named() (:47-52,:91) builds 'You are if you were a pirate' prompts and takes 'as a pirate map' as a persona. From review of composer mood work 2026-12-12 (scratchpad/rv).
-- [ ] **L-world-class-946** `world-class` open, S: sev low, kind perf: drawing the Recordings list forces layout once per row (139 to 162 ms for five rows), so it grows with the number of recordings. Fix the class: build rows detached, size every waveform canvas from one measured width, draw waves in an IntersectionObserver as rows come into view. Effort S. From deep-audit-extras-1212. Evidence: run w8.js and w9.js, 5 recordings: GET /logs/lag 'app.js Response.json.then 265ms (forced layout 162ms) [/recordings from renderRecordings]; recordingWave 14ms' and '227ms (forced layout 139ms)'; input delay 1200 ms on pointerout on div.recording-player (machine load 30 to 57, upper bounds); frontend/js/meetings-recordings.js:37 renderRecordings, :319 recordingWave. From deep-audit-extras-1212.
 
 ## general
 - [ ] **L-general-433** `general` open, M: Windows: 'I cant windows arrow key split screen with tessellate and another application' (Win+Left/Right snap does nothing on the app window). From owner 2026-12-12 ~14:40Z (chat, screenshots).

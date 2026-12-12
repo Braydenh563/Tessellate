@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- The Recordings list measures every waveform in one pass and then paints them, so a redraw lays out once, not once per row (L-world-class-946).
 - Tour steps are announced to screen readers, dense chart marks are 44 px targets under a coarse pointer and settings text links are 24 px tall (L-world-class-936).
 - The Statistics page's Ask box answers what the Ask tab does ("how many notes did I write on Tuesday", "what did I do last week") through one shared answerer, and its miss line names what it counts (L-world-class-937).
 - Meeting notes made without a title now carry their date ("Meeting 2026-12-12 09:30"), a blank required name says why on the page, and no sentence of page copy carries two colons (L-world-class-948).

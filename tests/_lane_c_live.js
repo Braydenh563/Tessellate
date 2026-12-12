@@ -276,6 +276,43 @@ const SCENARIOS = {
   //: L-world-class-936: the tour's step is announced; on a phone the chips under a Statistics chart take
   //: the press (audit 1031 Z5) at the 44 px floor; on a tablet a dense chart's mark is a 44 px target and
   //: a pointer between two marks picks the nearer; a link-styled button is at least 24 px high.
+  async recordingsLayout(page) {
+    // Five recordings, then one redraw of the list with every layout read and canvas write logged in order.
+    await page.evaluate(async (wav) => {
+      for (let i = 0; i < 5; i += 1) {
+        const row = await apiJson('/recordings', { method: 'POST', body: JSON.stringify({ title: `Layout ${i}`, mime: 'audio/wav' }) });
+        const form = new FormData();
+        form.append('file', new Blob([new Uint8Array(wav)], { type: 'audio/wav' }), 'a.wav');
+        form.append('duration_ms', '1000');
+        await api.upload(`/recordings/${row.id}/chunk`, form);
+        await apiJson(`/recordings/${row.id}/finish`, { method: 'POST', body: JSON.stringify({ duration_ms: 1000 }) });
+      }
+    }, WAV(16000));
+    await page.evaluate(() => ensureModule('meetings').then(() => MeetingsKit.openRecordings()));
+    await page.waitForFunction(() => document.querySelectorAll('#recordings-list .recording-row').length >= 5, null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    return page.evaluate(async () => {
+      const log = [];
+      const rect = Element.prototype.getBoundingClientRect;
+      const style = window.getComputedStyle;
+      const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');
+      Element.prototype.getBoundingClientRect = function (...args) { log.push('read'); return rect.apply(this, args); };
+      window.getComputedStyle = function (...args) { log.push('read'); return style.apply(this, args); };
+      Object.defineProperty(HTMLCanvasElement.prototype, 'width', { ...width, set(v) { log.push('write'); width.set.call(this, v); } });
+      try {
+        await MeetingsKit.renderRecordings();
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 50))));
+      } finally {
+        Element.prototype.getBoundingClientRect = rect;
+        window.getComputedStyle = style;
+        Object.defineProperty(HTMLCanvasElement.prototype, 'width', width);
+      }
+      const painted = [...document.querySelectorAll('#recordings-list .recording-wave')].map((c) => c.width);
+      // A read after a write makes the browser lay out again: one per pass is the floor.
+      const forced = log.filter((op, i) => op === 'read' && log.slice(0, i).includes('write') && log[i - 1] === 'write').length;
+      return { rows: painted.length, painted, writes: log.filter((op) => op === 'write').length, forced };
+    });
+  },
   async targets(page) {
     const live = await page.evaluate(() => ['tour-title', 'tour-text'].map((id) => Boolean(document.getElementById(id)?.closest('[aria-live]'))));
     if (process.env.VIEW === 'phone') {
