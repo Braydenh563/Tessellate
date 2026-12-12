@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9644, frontend ids 2928, CSS sections 557, backend routes 798, backend modules 13851, test files 4026, tests 28473, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9644, frontend ids 2928, CSS sections 557, backend routes 798, backend modules 13851, test files 4026, tests 28474, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9644)
 
@@ -1296,66 +1296,66 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `applyDashDensity` | frontend/js/dashboard.js:1341 |
+| `applyDashDensity` | frontend/js/dashboard.js:1342 |
 | `cachedGreetingPhrase` | frontend/js/dashboard.js:336 |
-| `closeFeatures` | frontend/js/dashboard.js:1662 |
-| `dashContinueNote` | frontend/js/dashboard.js:1490 |
-| `dashCustomiseItems` | frontend/js/dashboard.js:1557 |
-| `dashDensity` | frontend/js/dashboard.js:1209 |
-| `dashDensityChosen` | frontend/js/dashboard.js:1215 |
+| `closeFeatures` | frontend/js/dashboard.js:1663 |
+| `dashContinueNote` | frontend/js/dashboard.js:1491 |
+| `dashCustomiseItems` | frontend/js/dashboard.js:1558 |
+| `dashDensity` | frontend/js/dashboard.js:1210 |
+| `dashDensityChosen` | frontend/js/dashboard.js:1216 |
 | `dashDragOverCard` | frontend/js/dashboard.js:23 |
 | `dashEntries` | frontend/js/dashboard.js:498 |
-| `dashGlanceFacts` | frontend/js/dashboard.js:639 |
-| `dashGridShape` | frontend/js/dashboard.js:1886 |
+| `dashGlanceFacts` | frontend/js/dashboard.js:640 |
+| `dashGridShape` | frontend/js/dashboard.js:1887 |
 | `dashLayout` | frontend/js/dashboard.js:192 |
 | `dashLineDraw` | frontend/js/dashboard.js:512 |
-| `dashMarkMenu` | frontend/js/dashboard.js:1309 |
-| `dashMeetingWhen` | frontend/js/dashboard.js:739 |
-| `dashMoreItems` | frontend/js/dashboard.js:1516 |
+| `dashMarkMenu` | frontend/js/dashboard.js:1310 |
+| `dashMeetingWhen` | frontend/js/dashboard.js:740 |
+| `dashMoreItems` | frontend/js/dashboard.js:1517 |
 | `dashboardGreetingText` | frontend/js/dashboard.js:316 |
-| `dashboardMarkSeed` | frontend/js/dashboard.js:1245 |
+| `dashboardMarkSeed` | frontend/js/dashboard.js:1246 |
 | `fallbackGreetingPhrase` | frontend/js/dashboard.js:284 |
-| `featureRow` | frontend/js/dashboard.js:1674 |
-| `featuresPaint` | frontend/js/dashboard.js:1692 |
+| `featureRow` | frontend/js/dashboard.js:1675 |
+| `featuresPaint` | frontend/js/dashboard.js:1693 |
 | `fetchDashGraph` | frontend/js/dashboard.js:475 |
 | `fetchDashStats` | frontend/js/dashboard.js:450 |
 | `greetingBlock` | frontend/js/dashboard.js:275 |
 | `greetingCacheSlot` | frontend/js/dashboard.js:323 |
-| `mountWidgetBody` | frontend/js/dashboard.js:1798 |
-| `noteSkillRun` | frontend/js/dashboard.js:1073 |
-| `openAskFromDashboard` | frontend/js/dashboard.js:977 |
-| `openFeatures` | frontend/js/dashboard.js:1647 |
+| `mountWidgetBody` | frontend/js/dashboard.js:1799 |
+| `noteSkillRun` | frontend/js/dashboard.js:1074 |
+| `openAskFromDashboard` | frontend/js/dashboard.js:978 |
+| `openFeatures` | frontend/js/dashboard.js:1648 |
 | `paintDashClock` | frontend/js/dashboard.js:416 |
-| `paintDashEmblem` | frontend/js/dashboard.js:1271 |
-| `paintDashFace` | frontend/js/dashboard.js:1258 |
-| `quickLinkButton` | frontend/js/dashboard.js:1409 |
-| `quickTintColours` | frontend/js/dashboard.js:1403 |
-| `quickTintKey` | frontend/js/dashboard.js:1392 |
-| `quickTints` | frontend/js/dashboard.js:1459 |
-| `recentSkillLinks` | frontend/js/dashboard.js:1144 |
+| `paintDashEmblem` | frontend/js/dashboard.js:1272 |
+| `paintDashFace` | frontend/js/dashboard.js:1259 |
+| `quickLinkButton` | frontend/js/dashboard.js:1410 |
+| `quickTintColours` | frontend/js/dashboard.js:1404 |
+| `quickTintKey` | frontend/js/dashboard.js:1393 |
+| `quickTints` | frontend/js/dashboard.js:1460 |
+| `recentSkillLinks` | frontend/js/dashboard.js:1145 |
 | `refreshAiGreeting` | frontend/js/dashboard.js:359 |
-| `refreshDashWidgets` | frontend/js/dashboard.js:1861 |
-| `renderDashGlance` | frontend/js/dashboard.js:756 |
-| `renderDashMore` | frontend/js/dashboard.js:1617 |
+| `refreshDashWidgets` | frontend/js/dashboard.js:1862 |
+| `renderDashGlance` | frontend/js/dashboard.js:757 |
+| `renderDashMore` | frontend/js/dashboard.js:1618 |
 | `renderDashSubmessage` | frontend/js/dashboard.js:514 |
-| `renderDashboardGreeting` | frontend/js/dashboard.js:592 |
-| `renderFeatures` | frontend/js/dashboard.js:1726 |
-| `renderFirstStepsLazy` | frontend/js/dashboard.js:1780 |
-| `renderNameNudge` | frontend/js/dashboard.js:821 |
+| `renderDashboardGreeting` | frontend/js/dashboard.js:593 |
+| `renderFeatures` | frontend/js/dashboard.js:1727 |
+| `renderFirstStepsLazy` | frontend/js/dashboard.js:1781 |
+| `renderNameNudge` | frontend/js/dashboard.js:822 |
 | `saveDashLayout` | frontend/js/dashboard.js:228 |
-| `saveQuickAccess` | frontend/js/dashboard.js:1447 |
-| `saveQuickTints` | frontend/js/dashboard.js:1464 |
-| `sizeDashWidgetSpan` | frontend/js/dashboard.js:877 |
-| `sizeDashWidgets` | frontend/js/dashboard.js:881 |
-| `skillRunTimes` | frontend/js/dashboard.js:1064 |
+| `saveQuickAccess` | frontend/js/dashboard.js:1448 |
+| `saveQuickTints` | frontend/js/dashboard.js:1465 |
+| `sizeDashWidgetSpan` | frontend/js/dashboard.js:878 |
+| `sizeDashWidgets` | frontend/js/dashboard.js:882 |
+| `skillRunTimes` | frontend/js/dashboard.js:1065 |
 | `startDashClock` | frontend/js/dashboard.js:389 |
 | `stopDashClock` | frontend/js/dashboard.js:384 |
 | `toggleDashWidgetHidden` | frontend/js/dashboard.js:249 |
 | `toggleDashWidgetWide` | frontend/js/dashboard.js:257 |
-| `watchDashWidgets` | frontend/js/dashboard.js:939 |
-| `wireDashDensity` | frontend/js/dashboard.js:1377 |
+| `watchDashWidgets` | frontend/js/dashboard.js:940 |
+| `wireDashDensity` | frontend/js/dashboard.js:1378 |
 | `withDisplayName` | frontend/js/dashboard.js:299 |
-| `withoutLeadingEmoji` | frontend/js/dashboard.js:1130 |
+| `withoutLeadingEmoji` | frontend/js/dashboard.js:1131 |
 
 ### frontend/js/dashboard-widgets.js (13)
 
@@ -35498,7 +35498,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28473)
+## Tests (28474)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38354,7 +38354,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_perf_budget.py | 2 |
 | tests/test_perf_hot_paths.py | 10 |
 | tests/test_perf_mode.py | 3 |
-| tests/test_perf_rows_1212.py | 5 |
+| tests/test_perf_rows_1212.py | 6 |
 | tests/test_perf_w25_1110.py | 3 |
 | tests/test_perf_w30_1110.py | 2 |
 | tests/test_persona_atlas.py | 6 |

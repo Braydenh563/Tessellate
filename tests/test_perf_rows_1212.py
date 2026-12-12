@@ -78,3 +78,16 @@ def test_warm_library_skills_bookmarks_and_timeline_visits_keep_their_lists():
     assert "timelineRenders.shown = { key, at: Date.now() };" in opener
     #: A failed read is not kept: the next visit asks again.
     assert timeline.count("timelineRenders.shown = null;") == 2
+
+
+def test_boot_asks_goals_and_the_ask_count_once():
+    """L-general-516: boot asked `/goals?kind=goal&state=open` and `/ask-history/stats` twice each."""
+    from tests._app_js import app_js_text
+
+    text = app_js_text() + _js("dashboard.js") + _js("dashboard-cards.js") + _js("capture-ask-more.js") + _js("first-run.js")
+    goals = re.findall(r'apiJson\("/goals\?kind=goal&state=open"(, \{[^}]*\})?\)', text)
+    assert goals and all("cacheMs" in (o or "") for o in goals), goals
+    stats = re.findall(r'apiJson\("/ask-history/stats"(, \{[^}]*\})?\)', text)
+    assert stats and all("cacheMs" in (o or "") for o in stats), stats
+    #: Only the boot read of the badge shares; a re-read after an answer asks the server.
+    assert "loadAskHistoryBadge(5000);" in text and "async function loadAskHistoryBadge(cacheMs = 0) {" in text

@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Boot: open goals and the Ask history count are asked once, not twice (L-general-516, partly).
 - Library, Skills, Bookmarks and Timeline: a return visit within a minute with nothing written keeps the list it drew instead of asking for it again and rebuilding it; a change from another window or device still asks again (L-general-506).
 - Dashboard: a return visit with nothing new keeps the widgets it drew (a write, a note changed elsewhere, another space or layout, or a minute gone draws them again), and a lag report no longer counts as a notebook write: 16 requests and 238 to 741 ms blocking per warm visit to 0 or 1 and 33 to 49 ms (L-general-504).
 - Boards: a board opened with its Library side open fetches only the sets it shows (open folds, favourites, recent, the two template sets; every set on a search), and a text box and its right-click menu are wired once per layer instead of on each object: 24 to 12 requests (164 to 61 KB) and 5,853 to 2,863 listeners on a 300-object open (L-general-497).
