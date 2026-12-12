@@ -387,7 +387,8 @@ def _plan_clock(parsed: dict) -> dict:
         say = f"{minutes:g} minute" + ("" if minutes == 1 else "s")
         line = f"Opening the Clock with {say} ready. Press Start to begin."
     else:
-        line = "Opening the Clock. Pick a length and press Start."
+        #: The page it opens on is named, as the stopwatch's is: "set a timer" gets the timer (composer class B, 1357).
+        line = "Opening the Clock on the timer. Pick a length and press Start." if parsed["tab"] == "timer" else "Opening the Clock. Pick a length and press Start."
     return {"line": line, "navigate": "clock", "minutes": minutes, "tab": parsed["tab"]}
 
 

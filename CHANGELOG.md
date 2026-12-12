@@ -71,6 +71,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: "pin the todo note" acts on the Todo note again: slang the speller splits ("todo" read as "to do") is put back in the note an act names; the helpers moved to `commands_text.py` (INBOX 1112 D23).
+- Fixed: Ask with a model running names the reminder act on a bare "add a reminder" ("To set a reminder, say ...") now that Ask runs acts in place (L-chat-392), and "set a timer" says the Clock opens on the timer (INBOX 1668, composer class B).
 - Guide: the Find anything topic opens on a sentence that stands alone again (the lead had grown to 100 words with the Notes sidebar field; L195).
 - Fixed: "turn off spell check" and any other setting the app has is its own act again, not "a phone or another app's job": the out-of-scope reader now leaves "turn on/off" alone when a setting name follows (`app_acts.SETTING_WORDS`), and "turn on the lights" is still refused (INBOX 1113).
 - Fixed: in Chat, "remember that I prefer short answers" shows the remember card again (Confirm, Undo) instead of saving it at once; the held-directives reader leaves "remember that ..." to the act on a surface that has acts, and the Guide still saves it directly (L114, INBOX 1114).
