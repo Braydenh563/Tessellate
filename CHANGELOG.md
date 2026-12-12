@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Composer: "what is cloud computing" leads with the sentence that says what it is, not a dated timetable line counted as three things (L-chat-471, in part).
 - Composer days: a note's "this week" schedule ("my uni days this week are Tuesday and Thursday") is that week, not every week, and a weekly habit on its day offers no "Remind me" chip (L-chat-473).
 - Chat: a quiz or flashcard deck made from the notes is no longer a source for "what do I know" or a day's recap; named by its title it still comes in (L-chat-477).
 - Search: "how much is my rent" no longer brings a note in on the word "much", nor "how many times did I run" a note on "three times"; the quantifier is dropped from the word matches after the search (L-chat-496).
