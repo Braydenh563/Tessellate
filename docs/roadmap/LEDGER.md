@@ -10,9 +10,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 19 | 0 | 0 | 0 | 19 |
-| whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
+| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
-| mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
+| mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 1 | 0 | 1 | 0 | 1 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
@@ -44,11 +44,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-561** `chat` open, S: Small targets left: the sidebar resize handle (11 px wide) and one DOM target-size lint over every surface. From Narrowed from L-chat-545 (audit lane H, 2026-12-12). Evidence: Measured on a589380: desktop #sidebar-resize 11x801 (a drag handle); web result titles 244x18 (since given min-height by lane A). Still to build: the handle's hit area, the web titles' spacing, and one DOM target-size lint over every surface.
 
 ## whiteboard
-- [ ] **L-whiteboard-118** `whiteboard` open, M: Board card creates that make a note first, and media uploads outside the board create path, still fail offline. From L-whiteboard-109 follow-up 2026-12-12. Evidence: Covered offline: wbPlaceNote cards, wbCreateObject items, pictures via the board outbox (11f201d50). Not covered: wbCloneNoteCard, whiteboard-tree and attach-to make a note first (POST /entries), which the notes outbox owns and the board outbox cannot name until it lands; joining the two needs a handoff from the notes outbox's real id to the pending card. Other /media/upload callers (format, pdf, map-strip, export, effects, drawio) do not go through the outbox.
 
 ## documents
 
 ## mindmap
+- [ ] **L-mindmap-33** `mindmap` open, S: Enter that finishes a new map card's text may also add a branch. From L-whiteboard-118 live sweep 2026-12-12. Evidence: Seen in tests/_wb_offline_live.js: Enter to finish a new card's text may also add a branch; worked around in the sweep, not checked on base.
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-455** `ui-modernisation` open, M: Settings search: the first match's first pane visit (Appearance for 'dark') is the largest task after a query. From L-ui-modernisation-422 trace 2026-12-12. Evidence: showFirstSettingsMatch timer 55-141 ms at 4x CPU (fillSettingsSection, renderAppearance, enhanceAllSelects MutationObserver, refreshModelStatus, recordTabVisit), then a 37-54 ms style recalc of the pane switch; a fill ahead of the switch must keep fillSettingsSection's side effects (closeLogs, fetches) to the pane actually shown

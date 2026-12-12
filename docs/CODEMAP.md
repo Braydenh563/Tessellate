@@ -40615,14 +40615,14 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | chat | docs/roadmap/LEDGER.md:25 |
 | chat | docs/roadmap/LEDGER.md:105 |
 | closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:189 |
-| documents | docs/roadmap/LEDGER.md:49 |
+| documents | docs/roadmap/LEDGER.md:48 |
 | documents | docs/roadmap/LEDGER.md:129 |
 | general | docs/roadmap/LEDGER.md:63 |
 | graph | docs/roadmap/LEDGER.md:22 |
 | graph | docs/roadmap/LEDGER.md:93 |
 | hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:201 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:51 |
+| mindmap | docs/roadmap/LEDGER.md:50 |
 | mindmap | docs/roadmap/LEDGER.md:141 |
 | timeline | docs/roadmap/LEDGER.md:56 |
 | timeline | docs/roadmap/LEDGER.md:165 |
