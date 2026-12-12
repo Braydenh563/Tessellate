@@ -43,3 +43,12 @@ def test_a_code_file_hides_the_prose_menu_rows():
     kind = _read("documents-file-kind.js")
     assert '"doc-dim-others", "doc-serif", "doc-margin-reader", "doc-autocorrect-row"]' in kind
     assert 'toggle("hidden", code || type.ext === "mmd")' in kind
+
+
+def test_a_documents_run_output_is_kept_and_its_panel_returns():
+    """L-documents-224: Chromium: run A, open B, return to A: the panel is back with its rows and says "Stopped when you left."."""
+    debug = _read("documents-code-debug.js")
+    assert "DOC_PANEL.stash(docRun)" in debug and "DOC_PANEL.adopt(docRun)" in debug
+    assert "Stopped when you left." in debug
+    assert "DOC_PANEL.reopen()" in _read("documents-surface.js")
+    assert "DOC_PANEL.kept.delete(" in _read("documents-code-run.js")

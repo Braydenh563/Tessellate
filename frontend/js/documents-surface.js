@@ -898,6 +898,8 @@
     // (a code document has no Live or Split) and puts the editor into the
     // right mode first, so nothing paints twice.
     syncDocFileType({ prose: false });
+    //: This document's last output comes back with its panel (L-documents-224).
+    if (typeof DOC_PANEL !== "undefined") DOC_PANEL.reopen();
     renderDocPreview();
     renderDocStats();
     renderDocProperties();

@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9637, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13866, test files 4024, tests 28460, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9637, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13866, test files 4024, tests 28461, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9637)
 
@@ -4311,10 +4311,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docDebugToggleHere` | frontend/js/documents-code-debug.js:126 |
 | `docDebugValueRow` | frontend/js/documents-code-debug.js:253 |
 | `docDebugView` | frontend/js/documents-code-debug.js:172 |
-| `docPanelChord` | frontend/js/documents-code-debug.js:747 |
-| `docPanelToggle` | frontend/js/documents-code-debug.js:731 |
-| `docRunPanel` | frontend/js/documents-code-debug.js:433 |
-| `docRunShowTab` | frontend/js/documents-code-debug.js:711 |
+| `docPanelChord` | frontend/js/documents-code-debug.js:771 |
+| `docPanelToggle` | frontend/js/documents-code-debug.js:755 |
+| `docRunPanel` | frontend/js/documents-code-debug.js:457 |
+| `docRunShowTab` | frontend/js/documents-code-debug.js:735 |
 
 ### frontend/js/documents-code-emmet.js (25)
 
@@ -4375,20 +4375,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:748 |
-| `docCodeCompletionData` | frontend/js/documents-code-run.js:704 |
-| `docCodeCompletionSource` | frontend/js/documents-code-run.js:671 |
-| `docCodeTools` | frontend/js/documents-code-run.js:715 |
+| `docCmSyncCodeTools` | frontend/js/documents-code-run.js:750 |
+| `docCodeCompletionData` | frontend/js/documents-code-run.js:706 |
+| `docCodeCompletionSource` | frontend/js/documents-code-run.js:673 |
+| `docCodeTools` | frontend/js/documents-code-run.js:717 |
 | `docConsoleEval` | frontend/js/documents-code-run.js:49 |
 | `docConsoleKey` | frontend/js/documents-code-run.js:139 |
 | `docConsoleLang` | frontend/js/documents-code-run.js:41 |
 | `docConsoleMessage` | frontend/js/documents-code-run.js:109 |
 | `docConsoleOvertime` | frontend/js/documents-code-run.js:94 |
-| `docCsvTableHtml` | frontend/js/documents-code-run.js:608 |
-| `docNamesIn` | frontend/js/documents-code-run.js:658 |
+| `docCsvTableHtml` | frontend/js/documents-code-run.js:610 |
+| `docNamesIn` | frontend/js/documents-code-run.js:660 |
 | `docProblemsRender` | frontend/js/documents-code-run.js:17 |
 | `docRunAfterSave` | frontend/js/documents-code-run.js:195 |
-| `docRunArmTimeout` | frontend/js/documents-code-run.js:552 |
+| `docRunArmTimeout` | frontend/js/documents-code-run.js:554 |
 | `docRunAsk` | frontend/js/documents-code-run.js:465 |
 | `docRunClear` | frontend/js/documents-code-run.js:282 |
 | `docRunClearTab` | frontend/js/documents-code-run.js:6 |
@@ -4399,7 +4399,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docRunJobEnd` | frontend/js/documents-code-run.js:272 |
 | `docRunLiveOn` | frontend/js/documents-code-run.js:173 |
 | `docRunLiveSchedule` | frontend/js/documents-code-run.js:186 |
-| `docRunPythonMissing` | frontend/js/documents-code-run.js:534 |
+| `docRunPythonMissing` | frontend/js/documents-code-run.js:536 |
 | `docRunRow` | frontend/js/documents-code-run.js:291 |
 | `docRunSend` | frontend/js/documents-code-run.js:506 |
 | `docRunSetLive` | frontend/js/documents-code-run.js:177 |
@@ -4411,10 +4411,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docRunTestDiagnostics` | frontend/js/documents-code-run.js:417 |
 | `docRunTestRow` | frontend/js/documents-code-run.js:386 |
 | `docRunTestsDone` | frontend/js/documents-code-run.js:430 |
-| `docSqlCsvRows` | frontend/js/documents-code-run.js:580 |
-| `docSqlCsvTable` | frontend/js/documents-code-run.js:621 |
-| `docSqlCsvTables` | frontend/js/documents-code-run.js:642 |
-| `docSqlTableName` | frontend/js/documents-code-run.js:572 |
+| `docSqlCsvRows` | frontend/js/documents-code-run.js:582 |
+| `docSqlCsvTable` | frontend/js/documents-code-run.js:623 |
+| `docSqlCsvTables` | frontend/js/documents-code-run.js:644 |
+| `docSqlTableName` | frontend/js/documents-code-run.js:574 |
 
 ### frontend/js/documents-code-tools.js (30)
 
@@ -5559,30 +5559,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docAfterFirstPaint` | frontend/js/documents-surface.js:821 |
 | `docBoxEl` | frontend/js/documents-surface.js:179 |
 | `docEventFromCm` | frontend/js/documents-surface.js:469 |
-| `docKeptDrafts` | frontend/js/documents-surface.js:1016 |
+| `docKeptDrafts` | frontend/js/documents-surface.js:1018 |
 | `docListen` | frontend/js/documents-surface.js:485 |
 | `docMirrorPoint` | frontend/js/documents-surface.js:86 |
 | `docPlaceholderFor` | frontend/js/documents-surface.js:197 |
-| `docPositionsRead` | frontend/js/documents-surface.js:944 |
-| `docPositionsWrite` | frontend/js/documents-surface.js:953 |
+| `docPositionsRead` | frontend/js/documents-surface.js:946 |
+| `docPositionsWrite` | frontend/js/documents-surface.js:955 |
 | `docPreviewShowing` | frontend/js/documents-surface.js:41 |
-| `docRememberPosition` | frontend/js/documents-surface.js:994 |
-| `docRememberPositionNow` | frontend/js/documents-surface.js:975 |
-| `docRestorePosition` | frontend/js/documents-surface.js:1129 |
+| `docRememberPosition` | frontend/js/documents-surface.js:996 |
+| `docRememberPositionNow` | frontend/js/documents-surface.js:977 |
+| `docRestorePosition` | frontend/js/documents-surface.js:1131 |
 | `docSetPlaceholder` | frontend/js/documents-surface.js:184 |
 | `docStr` | frontend/js/documents-surface.js:416 |
 | `docSurface` | frontend/js/documents-surface.js:404 |
 | `docSurfaceById` | frontend/js/documents-surface.js:454 |
 | `docSurfaceChanged` | frontend/js/documents-surface.js:397 |
 | `docText` | frontend/js/documents-surface.js:446 |
-| `docTopOffset` | frontend/js/documents-surface.js:968 |
-| `forgetDocEditLocally` | frontend/js/documents-surface.js:1058 |
-| `keepDocEditLocally` | frontend/js/documents-surface.js:1035 |
+| `docTopOffset` | frontend/js/documents-surface.js:970 |
+| `forgetDocEditLocally` | frontend/js/documents-surface.js:1060 |
+| `keepDocEditLocally` | frontend/js/documents-surface.js:1037 |
 | `loadDocuments` | frontend/js/documents-surface.js:636 |
 | `loadDocumentsNow` | frontend/js/documents-surface.js:649 |
 | `noteSurfaceFor` | frontend/js/documents-surface.js:16 |
 | `noteSurfaceMeta` | frontend/js/documents-surface.js:30 |
-| `offerKeptDocEdit` | frontend/js/documents-surface.js:1080 |
+| `offerKeptDocEdit` | frontend/js/documents-surface.js:1082 |
 | `openDocument` | frontend/js/documents-surface.js:832 |
 | `renderDocList` | frontend/js/documents-surface.js:694 |
 | `setDocView` | frontend/js/documents-surface.js:529 |
@@ -35509,7 +35509,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28460)
+## Tests (28461)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36107,7 +36107,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_code_audit_filenames.py | 7 |
 | tests/test_code_audit_import_cut.py | 2 |
 | tests/test_code_audit_keys.py | 1 |
-| tests/test_code_audit_open.py | 4 |
+| tests/test_code_audit_open.py | 5 |
 | tests/test_code_audit_run.py | 6 |
 | tests/test_code_audit_search.py | 2 |
 | tests/test_code_cards_l165.py | 4 |
@@ -39965,12 +39965,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:153 |
+| Needs hardware | docs/roadmap/LEDGER.md:152 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:149 |
+| Owner calls | docs/roadmap/LEDGER.md:148 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40152,7 +40152,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:158 |
+| Plan session briefs | docs/roadmap/LEDGER.md:157 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40214,25 +40214,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:174 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:258 |
+| chat | docs/roadmap/LEDGER.md:173 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:257 |
 | documents | docs/roadmap/LEDGER.md:92 |
-| documents | docs/roadmap/LEDGER.md:198 |
-| general | docs/roadmap/LEDGER.md:134 |
+| documents | docs/roadmap/LEDGER.md:197 |
+| general | docs/roadmap/LEDGER.md:133 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:162 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:270 |
+| graph | docs/roadmap/LEDGER.md:161 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:269 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:121 |
-| mindmap | docs/roadmap/LEDGER.md:210 |
-| timeline | docs/roadmap/LEDGER.md:129 |
-| timeline | docs/roadmap/LEDGER.md:234 |
-| ui-modernisation | docs/roadmap/LEDGER.md:123 |
-| ui-modernisation | docs/roadmap/LEDGER.md:222 |
+| mindmap | docs/roadmap/LEDGER.md:120 |
+| mindmap | docs/roadmap/LEDGER.md:209 |
+| timeline | docs/roadmap/LEDGER.md:128 |
+| timeline | docs/roadmap/LEDGER.md:233 |
+| ui-modernisation | docs/roadmap/LEDGER.md:122 |
+| ui-modernisation | docs/roadmap/LEDGER.md:221 |
 | whiteboard | docs/roadmap/LEDGER.md:90 |
-| whiteboard | docs/roadmap/LEDGER.md:186 |
-| world-class | docs/roadmap/LEDGER.md:132 |
-| world-class | docs/roadmap/LEDGER.md:246 |
+| whiteboard | docs/roadmap/LEDGER.md:185 |
+| world-class | docs/roadmap/LEDGER.md:131 |
+| world-class | docs/roadmap/LEDGER.md:245 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
