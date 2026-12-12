@@ -402,9 +402,13 @@ def test_the_new_note_box_has_live_source_read_with_live_by_default():
     assert 'id="entry-read"' in html
     wiring = _read("wiring.js")
     body = _function(wiring, "setNoteSource")
-    assert 'on === "read"' in body and 'renderNoteText(pane, $("entry-content").value, [])' in body
+    assert 'on === "read"' in body and 'renderMarkdown(pane, $("entry-content").value)' in body and "renderNoteText" not in body
     assert 'prefs.set("note-source-view"' in body and body.index("if (!reading) try") < body.index("prefs.set")
     clone = _function(_read("note-edit-panels.js"), "noteEditToolbar")
     assert 'viewSeg?.replaceWith(viewSeg.querySelector("#entry-preview-toggle"))' in clone
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
     assert ".note-composer.is-reading :is(.note-surface, #entry-content)" in css and ":not(#entry-view-seg)" in css
+    #: L-general-437: the read pane's own focus ring (2px outline plus 2px offset) ran 4px past the card's edge on both sides; the composer takes the ring, as it does for the title and the note box.
+    ring = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert re.search(r"\.note-composer > \.entry-read:focus-visible\s*\{\s*outline: none;", ring)
+    assert ".note-composer:has(" in ring and "> .entry-read:focus-visible" in ring.split(".note-composer:has(", 1)[1].split("{", 1)[0]
