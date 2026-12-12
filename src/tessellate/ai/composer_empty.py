@@ -488,7 +488,8 @@ def _content_words(question: str, terms: list[str]) -> list[tuple[str, str]]:
 
     #: Read as meant, not as typed: "hey wat did i write abt the garden" asks only about the garden.
     typed = noise.repair(noise.tidy(question or "")).lower()
-    said = [w for w in re.findall(r"[a-z][a-z'-]*", typed) if w not in frame_stop and w not in compose_stop and not noise.filler_subject(w) and w not in noise.SOCIAL]
+    #: A stop word's contraction is a stop word: "who's doing the press release" was said to lack "Who's" (owner, 2026-12-07).
+    said = [w for w in re.findall(r"[a-z][a-z'-]*", typed) if w.split("'")[0] not in frame_stop and w.split("'")[0] not in compose_stop and not noise.filler_subject(w) and w not in noise.SOCIAL]
     words = [w for w in dict.fromkeys([t.lower() for t in terms] + said) if topic_word(w) and w not in _RECALL_VERBS and not _act_verb(w)]
     return [(_stem(w), w) for w in words]
 

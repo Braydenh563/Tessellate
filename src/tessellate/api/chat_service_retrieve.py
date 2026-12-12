@@ -158,7 +158,8 @@ def _search_notes(session: Session, question: str, found: _Found, attached: list
     #: Searched with the person's own abbreviations spelt out ("what's due in
     #: CC" also finds the notes that say Cloud Computing, B7).
     found.meaning_loading, found.meaning_off = _meaning_loading(), _cs()._meaning_off()
-    question = composer_intent.without_event_window(_slips_put_right(question))
+    #: A long message is searched for on its asking sentences, as the composer reads it (decision 75).
+    question = composer_intent.without_event_window(_slips_put_right(composer.focus(question)))
     hit = search_manager.retrieve_detailed(
         session, glossary.expand(question, _glossary(session)), deps.get_embeddings(), limit=search_manager.widened_limit(widen),
         locale=locale, unscoped=widen > 0,
