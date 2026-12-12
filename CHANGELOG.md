@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Perf: the scroll lock, the companion's cover watch and the first-run update question join status-bar.js's one body observer (`bodyNodesAdded.watch`, class, open and data-panel-min flips), 4 whole-body observers to 1 (L-general-523); the status tray's first open forces 18-27 ms of layout in placeHelpPopover at 4x (was 174-202; L-general-501, reads batched in 704f6e5).
+- Tests: tests/test_boot_global_assign_order.py pins that a boot script's top-level `name.prop =` follows the definition of `name` (editorHandleInput.fenceOpens threw at load before 33f4d1c56; L-general-528).
 - Tests: a JS branch-count ratchet (tests/test_js_branch_count.py, seed of the 85 functions over 60 branch points; entryItem holds 231), the twin of the function-size one (L-general-522).
 - Perf: the select and date-field watch shares the body's one node observer (5 whole-body observers to 4), the selection popup's touchend listener is passive, and tests/test_wheel_touch_passive.py counts the 15 wheel and touch listeners that must cancel (L-general-523).
 - Chat: "uncategorised notes", "notes without a category" and "unfiled notes" list the notes with no category; "what is left" counts every unticked item past the newest 400 notes; a category answer leaves archived notes out (L-general-526).

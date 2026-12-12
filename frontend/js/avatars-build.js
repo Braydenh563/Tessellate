@@ -314,14 +314,14 @@
     nameMarkBuddySetSize(nameMarkBuddyScaleSaved(), false);
     nameMarkBuddyToggles(buddy);
     if (typeof MutationObserver === "function") {
-      nmb.coverObserver?.disconnect();
-      //: The one watch of the page: the body's own class (the back-to-top button) asks for a
+      if (nmb.coverWatch) bodyNodesAdded.watch.splice(bodyNodesAdded.watch.indexOf(nmb.coverWatch), 1);
+      //: The body's one watch (status-bar.js `bodyNodesAdded.watch`): the body's own class (the back-to-top button) asks for a
       //: perch check, and a dialog or overlay anywhere sets `data-cover`.
-      nmb.coverObserver = new MutationObserver((records) => {
+      nmb.coverWatch = (records) => {
         if (records.some((r) => r.type === "attributes" && r.target === document.body)) queueNameMarkBuddyCheck();
         nameMarkBuddyCoverWatch(K.nameMarkBuddyBodyRecords(records));
-      });
-      nmb.coverObserver.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "open", "data-panel-min"] });
+      };
+      bodyNodesAdded.watch.push(nmb.coverWatch);
     }
     nameMarkBuddyCoverCheck();
     if (typeof IntersectionObserver === "function") {

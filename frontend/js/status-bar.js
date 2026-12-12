@@ -709,12 +709,18 @@ function syncModelGatedControls(status = modelStatus) {
 //: under it (the tour re-placing its ring when content loads above a control) sets `bodyNodesAdded.hook`, instead of
 //: opening an observer of its own (tests/test_frontend_wake_sources.py).
 //: `records` takes the others (sheets-selects.js enhances selects and date fields that arrive), each given the batch.
-const bodyNodesAdded = { hook: null, records: [] };
+//: `watch` takes the callbacks that also need the `class`, `open` and `data-panel-min` flips (the scroll lock, the buddy's
+//: cover, a question waiting for a dialog to close), each given the whole batch: one observer where three more each queued
+//: a record per mutation (L-general-523). `hook` and `records` still see node changes only.
+const bodyNodesAdded = { hook: null, records: [], watch: [] };
 new MutationObserver((records) => {
+  const nodes = records.every((r) => r.type === "childList") ? records : records.filter((r) => r.type === "childList");
+  for (const each of bodyNodesAdded.watch) each(records);
+  if (!nodes.length) return;
   bodyNodesAdded.hook?.();
-  for (const each of bodyNodesAdded.records) each(records);
-  if (modelStatus && records.some((r) => [...r.addedNodes].some((n) => n.querySelector?.("[data-needs-model]") || n.matches?.("[data-needs-model]")))) syncModelGatedControls();
-}).observe(document.body, { childList: true, subtree: true });
+  for (const each of bodyNodesAdded.records) each(nodes);
+  if (modelStatus && nodes.some((r) => [...r.addedNodes].some((n) => n.querySelector?.("[data-needs-model]") || n.matches?.("[data-needs-model]")))) syncModelGatedControls();
+}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "open", "data-panel-min"] });
 
 //: The popup agent no longer closes with no model (row 1 above): every
 //: starter and any act the reading knows runs without one, so its field and
