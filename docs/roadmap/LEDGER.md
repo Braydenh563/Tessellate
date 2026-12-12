@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 36 | 0 | 0 | 0 | 36 |
+| chat | 0 | 39 | 0 | 0 | 0 | 39 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 3 | 0 | 0 | 0 | 3 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 2 | 0 | 0 | 0 | 2 |
-| all | 0 | 41 | 0 | 0 | 0 | 41 |
+| all | 0 | 44 | 0 | 0 | 0 | 44 |
 
 ## graph
 
@@ -58,6 +58,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-547** `chat` open, S: AI audit 25 (low, ux): Ask and Chat leak into each other. Fix: One name for follow-ups; Ask history holds Ask questions. From deep audit AI 2026-12-12 row 25. Evidence: Ask's "Ask again" chips list questions typed in Chat; a "New chat" button shows in Ask; Ask says "ASK NEXT:" where Chat says "Next:".
 - [ ] **L-chat-551** `chat` open, M: AI audit 29 (low, perf): Each model turn makes a second model call for follow-ups, and a failed turn makes it twice. Fix: Follow-ups come from the same call or only on request; no follow-ups call after a fallback. From deep audit AI 2026-12-12 row 29. Evidence: fake_llm.log: one non-stream call after every answer (src/tessellate/ai/followups.py:184); after an HTTP 500 the stream was called twice and follow-ups twice.
 - [ ] **L-chat-555** `chat` open, M: test_composer_relevance_1310 groups_its_notes fails on hub base 70a3f3b alone: the hobbies answer comes back as a dated story (In July, ...) with no theme groups or loose heading; find which hub commit moved the category shape to the timeline frame. From lane A hub-base merge 12-12.
+- [ ] **L-chat-556** `chat` open, M: Citation numbers: keep INBOX 1746 (direct matches above link-only ones); within each tier, number citations by first mention (answer-kit.js sourcesByFirstMention). Repro: what have I written about social connections gave 1, 1, 6, 2, 7, 3, 4, 5. From L-chat-493, decided 2026-12-12 (hub, order 3).
+- [ ] **L-chat-557** `chat` open, M: One fallback per answer: keep Nothing in these notes answers that as the L-chat-40 floor; drop only the duplicate when another sentence in the same answer already says it. From L-chat-488 rest, decided 2026-12-12 (hub, order 3).
+- [ ] **L-chat-558** `chat` open, M: Identity: the assistant says I'm Atlas (its own name, decision 76); one identity sentence per mode, no I'm Atlas's assistant; acks before facts (Right, Well, So) go. From L-chat-503 rest, decided 2026-12-12 (hub).
 
 ## whiteboard
 
