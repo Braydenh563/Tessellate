@@ -8754,3 +8754,21 @@ def test_the_board_measures_its_panels_in_the_one_resize_phase() -> None:
     menus = frontend_text("whiteboard-menus.js")
     assert "observeSize(toolsPanel, { read: liftRead, write: liftWrite });" in menus
     assert "wb-panel-resize" not in menus + pan
+
+
+def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
+    """L-ui-modernisation-414: Notes' Cards and the Library are galleries dealt left to right by script, both
+    counting columns by `CARD_MIN_REM`; CSS columns read down a column first and `dense` reorders the cards."""
+    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    index = design[design.index("## The recipe index") :]
+    assert "**Dealt row-major by script**" in index and "`CARD_MIN_REM`" in index
+    for path in CSS:
+        for selector, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", _unwrap(path.read_text(encoding="utf-8"))):
+            # The Library's `.library-grid` still falls back to `column-width` where it deals one column (L-ui-modernisation-415).
+            if "#entry-list" in selector:
+                assert not re.search(r"(^|[;\s])(columns|column-count|column-width)\s*:|dense", body), (path.name, selector)
+    notes = frontend_text("notes-list-view-late.js")
+    library = frontend_text("library-doc-types.js")
+    assert "group % cols" in notes
+    for text in (notes, library):
+        assert "CARD_MIN_REM * " in text

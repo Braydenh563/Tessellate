@@ -981,3 +981,18 @@ def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_pla
             assert f'"{name}": {{' in reveal, button
         else:
             assert kind == "chat" and name.removeprefix("run the ").removesuffix(" skill") in skill_composer.RUNS, button
+
+
+def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
+    """L-ui-modernisation-414 (order 13): Cards became a gallery, so the toggle's title and the Guide's notes-list
+    topic for the toggle (`card-content`, help_targets.py) say so: columns as fit, newest at the top left, a thread
+    kept in its column."""
+    from tessellate.ai import help_chat
+
+    topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "card-content")
+    for words in ("Cards is a gallery", "17rem", "one on a phone", "newest at the top left", "parent's column", "arrow keys"):
+        assert words in topic["body"], words
+    assert {"notes as cards", "notes gallery", "masonry"} <= set(topic["keywords"])
+    html = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    button = html[html.index('id="notes-view-cards"') :][:300]
+    assert 'title="Cards: a gallery of whole notes, in columns on a wide window"' in button
