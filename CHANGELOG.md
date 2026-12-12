@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Rename (F2) skips members after a dot and refuses reserved words; a prompt can check its value in place, so the run time limit dialog stays open with the message on the field
 - The code assistant clips a file over 200,000 characters to whole lines and says it read only the first lines
 - Format on a Python file no longer says Already formatted: it says what the plain pass does
 - On a phone a code file's More menu gains Find, Go to line, Go to symbol, Debug and Tests, and no longer lists Edit as views it cannot take

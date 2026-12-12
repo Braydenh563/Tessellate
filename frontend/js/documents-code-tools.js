@@ -386,13 +386,13 @@ const DOC_RUN_SANDBOX_PY_URL = "/documents/run-sandbox/python";
 let DOC_RUN_TIMEOUT_MS = Math.round(prefs.number("docRunTimeoutMs", 10000, { min: 2000, max: 120000 }));
 
 async function docSetRunTimeout() {
-  const said = await promptDialog("Run time limit in seconds", String(DOC_RUN_TIMEOUT_MS / 1000), { confirmLabel: "Set", required: true });
+  const said = await promptDialog("Run time limit in seconds", String(DOC_RUN_TIMEOUT_MS / 1000), {
+    confirmLabel: "Set",
+    required: true,
+    check: (text) => (Number(text) >= 2 && Number(text) <= 120 ? "" : "The limit is between 2 and 120 seconds."),
+  });
   if (!said) return false;
   const seconds = Number(said);
-  if (!(seconds >= 2 && seconds <= 120)) {
-    toast("The limit is between 2 and 120 seconds.", "info");
-    return false;
-  }
   DOC_RUN_TIMEOUT_MS = Math.round(seconds * 1000);
   prefs.set("docRunTimeoutMs", DOC_RUN_TIMEOUT_MS);
   toast(`A run stops after ${seconds} seconds.`);
@@ -681,6 +681,10 @@ function docDebugKeepBreaks(id, rows) {
   } catch { /* storage refused: kept for this tab only */ }
 }
 
+//: Words a rename may not produce: the reserved words of JavaScript and Python.
+const DOC_RESERVED_WORDS = new Set(("break case catch class const continue debugger default delete do else enum export extends false finally for function if import in instanceof let new null return super switch this throw true try typeof var void while with yield await "
+  + "def del elif except from global is lambda nonlocal not or pass raise and as assert None True False").split(" "));
+
 //: F2, VS Code's rename symbol: every use of the name at the caret in this file becomes the new name, as one undo step. Same reach as
 //: Shift+F12 (the file, not a scope), so the dialog says how many places change before anything does.
 async function docRenameSymbol() {
@@ -689,14 +693,20 @@ async function docRenameSymbol() {
   if (!CM || !view || typeof promptDialog !== "function") return false;
   const word = docWordAt(view.state, view.state.selection.main.head);
   if (!word) return false;
-  const refs = docReferencesOf(CM, view.state, word.name);
+  //: A member after a dot (`obj.alpha`) is another name unless the caret is on one (L-documents-217).
+  const text = docStr(view.state.doc);
+  const member = (ref) => text[ref.from - 1] === ".";
+  const onMember = text[word.from - 1] === ".";
+  const refs = docReferencesOf(CM, view.state, word.name).filter((ref) => member(ref) === onMember);
   if (!refs.length) return false;
-  const next = ((await promptDialog(`Rename ${word.name} in ${refs.length} ${refs.length === 1 ? "place" : "places"}`, word.name, { confirmLabel: "Rename", required: true })) || "").trim();
+  const next = ((await promptDialog(`Rename ${word.name} in ${refs.length} ${refs.length === 1 ? "place" : "places"}`, word.name, {
+    confirmLabel: "Rename",
+    required: true,
+    check: (name) => (!/^[A-Za-z_$][\w$]*$/.test(name)
+      ? "A name starts with a letter, _ or $ and holds only letters, digits, _ and $."
+      : DOC_RESERVED_WORDS.has(name) ? `${name} is a reserved word.` : ""),
+  })) || "").trim();
   if (!next || next === word.name) return true;
-  if (!/^[A-Za-z_$][\w$]*$/.test(next)) {
-    toast("A name starts with a letter, _ or $ and holds only letters, digits, _ and $.", "info");
-    return true;
-  }
   view.dispatch({ changes: refs.map((ref) => ({ from: ref.from, to: ref.to, insert: next })), userEvent: "input.rename" });
   view.focus();
   toast(`Renamed ${refs.length} ${refs.length === 1 ? "use" : "uses"} of ${word.name} to ${next}.`);
