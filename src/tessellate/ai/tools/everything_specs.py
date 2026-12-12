@@ -22,7 +22,7 @@ EVERYTHING_SPECS = (
                 "since": _SINCE,
                 "until": _UNTIL,
                 "by": _BY,
-                "query": {"type": "string"},
+                "query": {"type": "string", "description": "Words in the title or text; a | b finds either"},
                 "limit": {"type": "integer"},
                 "offset": {"type": "integer"},
             },

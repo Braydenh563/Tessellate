@@ -370,3 +370,25 @@ def test_the_tool_is_offered_for_the_ask(ask, tool):
 
     offered = tools.focus_for(ask)
     assert offered is None or tool in offered, (ask, offered)
+
+
+# L-chat-423: the exact and compound requests ------------------------------------
+
+
+def test_a_file_says_the_day_it_was_added_and_the_note_it_is_on(notebook):
+    rows = {f["name"]: f for f in call(notebook, "search_files")["files"]}
+    assert rows["harbor-contract.pdf"]["made"].startswith("9 November")
+    assert rows["harbor-contract.pdf"]["attached_to_title"] == "Harbor launch plan"
+    assert rows["tax-return-2025.xlsx"]["made"].startswith("20 October")
+
+
+def test_a_document_says_the_day_it_was_made(notebook):
+    rows = {d["title"]: d for d in call(notebook, "list_documents", query="flowchart")["documents"]}
+    assert rows["Signup flow"]["made"].startswith("8 November") and rows["Deploy pipeline"]["made"].startswith("1 October")
+
+
+def test_two_kinds_are_found_in_one_call_by_their_text(notebook):
+    got = call(notebook, "list_everything", query="confirm email | Harbor")
+    titles = {(i["kind"], i["title"]) for i in got["items"]}
+    assert ("diagram", "Signup flow") in titles and ("board", "Harbor roadmap") in titles
+    assert call(notebook, "list_everything", query="confirm email")["counts"] == {"diagram": 1}

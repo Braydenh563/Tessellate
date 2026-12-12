@@ -21,12 +21,12 @@ from tests._clock import pin_clock
 
 #: What the Chat composer gets wrong today (measured 2026-12-07, eval6; L-chat-382 to 388 fixed on 2026-12-12).
 CHAT_FAILS = set(
-    "re03 se01 se04 se08 se12 se13 mn02 mn03 mn04 mn06 mn07 mn11 mn12 mn13".split()
+    "re03 mn02 mn03 mn04 mn06 mn07 mn11 mn12 mn13".split()
 )
 
 #: What no agent tool can do today (measured 2026-12-12 on the merge of lanes 2 and 7):
 #: the exact and compound rows L-chat-423 owns, and reads that match no word by meaning.
-AGENT_FAILS = set("in15 in16 se12 mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split())
+AGENT_FAILS = set("mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split())
 
 
 @pytest.fixture(scope="module")

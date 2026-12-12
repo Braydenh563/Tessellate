@@ -744,7 +744,7 @@ function graphApplyView(view) {
 function renderGraphViews() {
   const select = document.getElementById("graph-view-picker");
   if (!select) return;
-  const views = graphSavedViews();
+  const views = graphSearch.mirrorViews(graphSavedViews());
   select.replaceChildren();
   const blank = document.createElement("option");
   blank.value = "";

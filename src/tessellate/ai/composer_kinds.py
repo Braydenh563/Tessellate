@@ -28,17 +28,18 @@ log = logging.getLogger(__name__)
 
 #: (kind said, the words, the index kinds searched)
 _NOUNS = (
-    ("diagram", r"diagrams?|flowcharts?|flow charts?", ("document",)),
-    ("document", r"documents?|docs?", ("document",)),
+    ("graph_view", r"(?:saved |graph )views?|saved graph views?", ()),
+    ("diagram", r"diagrams?|flowcharts?|flow charts?", ("diagram", "document")),
+    ("document", r"documents?|docs?", ("document", "diagram")),
     ("board", r"(?:white)?boards?|canvas(?:es)?", ("board",)),
     ("map", r"mind ?maps?|mindmaps?|maps?", ("map",)),
-    ("image", r"pictures?|images?|photos?|photographs?|screenshots?|pics?", ("file",)),
-    ("file", r"files?|pdfs?|spreadsheets?|attachments?|uploads?", ("file",)),
+    ("image", r"pictures?|images?|photos?|photographs?|screenshots?|pics?", ("image",)),
+    ("file", r"files?|pdfs?|spreadsheets?|attachments?|uploads?", ("file", "image")),
     ("recording", r"recordings?|voice memos?|voice notes?", ("recording",)),
 )
 _NOUN = {kind: re.compile(rf"\b(?:{words})\b", re.I) for kind, words, _ in _NOUNS}
 _SEARCHED = {kind: kinds for kind, _, kinds in _NOUNS}
-_WORD = {"diagram": "diagram", "document": "document", "board": "board", "map": "mind map", "image": "image", "file": "file", "recording": "recording", "note": "note"}
+_WORD = {"diagram": "diagram", "document": "document", "board": "board", "map": "mind map", "image": "image", "file": "file", "recording": "recording", "note": "note", "graph_view": "graph view"}
 
 _FIND = re.compile(
     r"^(?:(?:can|could|would) you |please |pls )*(?:find|search(?: for| through)?|look (?:for|up)|show me|where(?:'s| is| are)|"
@@ -186,6 +187,8 @@ def find(session: Session, typed: str, today: date) -> list[dict] | None:
     if not _SEARCH_IN.match(text) and (several := _several(session, rest, today)) is not None:
         return several
     query = _query(rest, said)
+    if said == "graph_view":
+        return _views(query)
     if not query:
         return None
     hits = _searched(session, query, said)
@@ -198,6 +201,21 @@ def find(session: Session, typed: str, today: date) -> list[dict] | None:
         return [{"type": "answer", "delta": f"No {_WORD[said]} matches “{query}”. Find anything (Ctrl+P) searches every kind at once."}]
     items = [_card(k, h.ref_id, h.title) for k, h in found[:_FIND_SHOWN]]
     return [{"type": "answer", "delta": _found_said(found)}, open_acts.panel(None, items)]
+
+
+def _views(query: str) -> list[dict]:
+    """Saved graph views by name (L-chat-422): the page mirrors the names, and the Open button applies the view
+    from the browser's own copy."""
+    from tessellate.ai import open_acts
+    from tessellate.ai.tools.everything import graph_view_names
+
+    words = query.split()
+    names = [(n, name) for n, name in enumerate(graph_view_names()) if all(w in name.lower() for w in words)]
+    if not names:
+        return [{"type": "answer", "delta": f"No graph view is saved{f' as “{query}”' if query else ''}. Graph, Save this view, keeps one."}]
+    noun = "graph view" if len(names) == 1 else "graph views"
+    said = f"I found {activity._n(len(names))} {noun}: " + _say_list([f"**{name}**" for _, name in names[:_FIND_SHOWN]]) + "."
+    return [{"type": "answer", "delta": said}, open_acts.panel(None, [_card("graph_view", n, name) for n, name in names[:_FIND_SHOWN]])]
 
 
 def _several(session: Session, rest: str, today: date) -> list[dict] | None:

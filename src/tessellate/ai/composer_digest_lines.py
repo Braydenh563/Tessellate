@@ -1316,8 +1316,20 @@ def _overview_opening(out: _Out, question: str, members, facts, today: date, kin
         out.lines.append(PHRASES["likes"].format(topic=topic, times=times, span=_span(members, today)))
     else:
         opening, facts = _opening_line(counted or members, facts, today, topic)
-        out.lines.append(opening)
+        out.lines.append(_with_loose(opening, question, members, counted))
     return moved, _gists(members, facts)
+
+
+def _with_loose(opening: str, question: str, members, counted) -> str:  # noqa: ANN001
+    """"You have three notes about bread, and one more only loosely related.": the notes the lead does not count but the
+    answer tells under "More loosely related to" are counted beside it, so the lead and the list agree (L-chat-424).
+    A loose note that holds no word of the question is padding the answer leaves out (`_below_the_floor`), so it is not said."""
+    stems = {composer._stem(w) for w in composer.subject_terms(clean(question))}  # noqa: SLF001
+    kept = {v.id for v in counted or ()}
+    loose = [v for v in members if counted and v.id not in kept and any(composer._holds(st, v.words | v.title_words | v.filed_words) for st in stems)]  # noqa: SLF001
+    if not loose or not opening.endswith("."):
+        return opening
+    return f"{opening[:-1]}, and {realise.count_word(len(loose))} more only loosely related."
 
 
 def _below_the_floor(group, by_id: dict, question: str) -> bool:  # noqa: ANN001

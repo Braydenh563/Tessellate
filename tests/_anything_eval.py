@@ -401,7 +401,7 @@ QUESTIONS: list[Q] = [
     Q("in16", "inventory", "what diagrams do I have and when did I make them", ("Signup flow", "8 Nov", "Deploy pipeline", "1 Oct"),
       shape=r"(?i)diagram", agent=(("list_documents", {"query": "flowchart"}),)),
     Q("se12", "search objects", "find the diagram with confirm email and the board about Harbor", ("Signup flow", "Harbor roadmap"),
-      shape=r"(?i)diagram|board", agent=(("list_documents", {"query": "confirm email"}), ("search_whiteboard", {"query": "Harbor"}))),
+      shape=r"(?i)diagram|board", agent=(("list_everything", {"query": "confirm email | Harbor"}),)),
     Q("se13", "search objects", "find the image with BUNNINGS on it", ("receipt",), shape=r"(?i)image|picture|receipt", agent=(("search_files", {"query": "BUNNINGS"}),)),
     Q("se14", "search objects", "find the pdf attached to the Harbor launch plan", ("harbor-contract",), shape=r"(?i)file|pdf", agent=(("search_files", {"query": "harbor contract"}),)),
     Q("ad10", "advise", "which notes haven't I touched since August", ("Garden", "Sleep habits"), ("Harbor launch plan", "Japan trip"),
