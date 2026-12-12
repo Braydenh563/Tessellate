@@ -387,7 +387,7 @@ def _plan_clock(parsed: dict) -> dict:
         say = f"{minutes:g} minute" + ("" if minutes == 1 else "s")
         line = f"Opening the Clock with {say} ready. Press Start to begin."
     else:
-        line = "Opening the Clock. Pick a length and press Start."
+        line = "Opening the Clock on the timer. Pick a length and press Start."
     return {"line": line, "navigate": "clock", "minutes": minutes, "tab": parsed["tab"]}
 
 

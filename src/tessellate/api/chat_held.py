@@ -134,7 +134,7 @@ def begin(body, session) -> Turn | None:  # noqa: ANN001
     if getattr(body, "skill", None) or getattr(body, "plan", None):
         return None
     history = [t.model_dump(exclude_none=True) for t in body.history]
-    turn = _live(chat_directives.begin(body.question, history, session, private=bool(body.private)))
+    turn = _live(chat_directives.begin(body.question, history, session, private=bool(body.private), own_shorter=True))
     if turn is not None and turn.question and turn.reply is None:
         body.question, body.raw_question = turn.question, None
     return turn

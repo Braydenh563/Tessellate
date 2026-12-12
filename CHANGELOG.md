@@ -71,6 +71,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: Chat's own "shorter" keeps every checklist item when nothing is held, a digest's composed line is never called "what you wrote", a tag count says the tag as typed, and "set a timer" says it opens the timer.
 - Fixed: the long-input reader keeps "Lisbon or Atlas, which is better" one compare question, reads "I was wondering" as an ask, and joins "or the week before?" to the ask before it.
 - Fixed: the new kinds readers no longer take other readers' questions: "sum up my biology notes" is a summary, a note of amounts is added by the money reader, the Guide answers only when no note holds the question's words or a time window, and "notes I made or updated that week" is the window listing with its documents.
 - Ask runs quizzes and flashcards itself, notes of plain facts are quizzable (a blank where the date or name was), "make 5 questions" and typos like "qiuz me" work, every Settings toggle, text size and persona role is an act, and the agent sets text size, zoom and theme and downloads an exported note through the browser (L-chat-395, 396, 397, 403, 404, 406).

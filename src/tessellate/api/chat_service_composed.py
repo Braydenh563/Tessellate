@@ -318,7 +318,9 @@ def _varied(req: _StreamRequest, text: str, others: list, turn: int) -> tuple[st
     plain_voice = tuple(voice.names) == ("atlas",)
     key, parts = persona_vary.for_voice(seed, voice)
     found = next((e for e in others if isinstance(e, dict) and e.get("type") == "grounding"), None)
-    quotes = [str(r.get(k) or "") for r in (found or {}).get("sentences") or [] for k in ("sentence", "original")]
+    #: A digest row's sentence is the composer's own line ("The first item is Milk (not done)."), its source the
+    #: note's words: only those make an answer "what you wrote" (L-329).
+    quotes = [str(r.get(k) or "") for r in (found or {}).get("sentences") or [] for k in (("source",) if r.get("digest") else ("sentence", "original"))]
     text, _shape = persona_vary.reword(text, key=key, turn=turn, recent=recent, quotes=quotes, voice=parts, dressed=bool(found) and not plain_voice)
     if found and found.get("next"):
         others = [{**e, "next": persona_vary.offers(list(e["next"]), key=key, turn=turn)} if e is found else e for e in others]
