@@ -126,6 +126,23 @@
   min-width: 0;
   min-height: var(--control-h-hit);
 }
+/* A public holiday's name, beside the day number; long names are cut, the title says them whole. */
+.timeline-cal-holiday {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-cal-holidays {
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  list-style: none;
+}
 .timeline-cal-num {
   min-width: var(--control-h-hit);
   font-size: var(--text-sm);

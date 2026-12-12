@@ -824,6 +824,23 @@ def _density(session: Session, ranged: Select, mention_at) -> dict[str, int]:
     return timeline_repo.day_counts(session, ranged, mention_at)
 
 
+@router.get("/holidays")
+def public_holidays(start: str, end: str, locale: str = "") -> dict:
+    """The public holidays of the locale's country in a range, for the calendar and the agenda (L-timeline-18)."""
+    from datetime import date
+
+    from tessellate.ai.recognise_holidays import country_of, public_holidays as in_range
+
+    try:
+        first, last = date.fromisoformat(start), date.fromisoformat(end)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Pick a first day and a last day.") from exc
+    if last < first or (last - first).days > 400:
+        raise HTTPException(status_code=422, detail="Pick a range of at most a year.")
+    country = country_of(locale)
+    return {"country": country, "holidays": [{"day": day.isoformat(), "name": name} for day, name in in_range(country, first, last)]}
+
+
 @router.get("/digest")
 def span_digest(start: str, end: str, session: Session = Depends(get_session)) -> dict:
     """What was written from `start` to `end` (L-timeline-2): the review, said
