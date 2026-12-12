@@ -83,6 +83,8 @@ def _blocks(content: str) -> list[list[str]]:
 
 
 def _read(out, subject: str, views: list) -> bool:  # noqa: ANN001
+    if subject.split()[-1] == "note":
+        return False  # "read the Sara note" is a note named by its word, said in its own voice (L-chat-481 keeps it)
     got = _named(subject, views)
     if got is None:
         return False

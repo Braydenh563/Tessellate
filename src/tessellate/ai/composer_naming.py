@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai.composer_lists import clean
 from tessellate.core.lazyre import lazy_compile
 
 #: A present-tense verb said of someone, lower case: "climbs", "works", "lives"; "is" and "has" too.
@@ -50,4 +51,15 @@ def noted(label: str, clause: str) -> str:
     80kg, bench 60kg ..." under "Gym maxes" as "you noted gym maxes: squat 80kg,
     ..."; under "Jonas", "has climbs at ..." as "Jonas climbs at ..."."""
     rest = re.sub(r"^has\s+", "", clause.strip())
-    return person_led(label, rest) or f"you noted {_head(label)}: {rest}"
+    #: Only a clause with a figure is "you noted ...: 80kg"; a plain one ("back in September ...") keeps its own telling.
+    return person_led(label, rest) or (f"you noted {_head(label)}: {rest}" if re.search(r"\d", rest) else "")
+
+
+_LABELLED = lazy_compile(r"[A-Za-z][\w ]{1,30}")
+_DAYS = frozenset({"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"})
+
+
+def says_again(label: str, question: str) -> bool:
+    """A label the lead says again ("Cloud computing on 24 November"): not a day name ("Sunday: call Mum" is its own),
+    not one the question names."""
+    return bool(_LABELLED.fullmatch(label or "")) and label.strip().capitalize() not in _DAYS and not set(label.lower().split()) & set(clean(question).lower().split())

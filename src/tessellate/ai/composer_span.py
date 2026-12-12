@@ -75,11 +75,14 @@ def _lift(q: str, views: list):  # noqa: ANN202
 
 
 def _weight_after(text: str, start: int) -> str:
-    """The first mass the recogniser reads within a clause after `start`, as written ("110kg"); "" when none."""
-    for m in recognise.measures(text):
+    """The first mass the recogniser reads within a clause after `start`, as written ("110kg"); "" when none, or when
+    masses follow each other bare ("Bench 55 kg 67.5 kg 70 kg" is a table row: the newest column is not the first)."""
+    found = [m for m in recognise.measures(text) if m.at >= start]
+    for i, m in enumerate(found):
         gap = text[start : m.at]
-        if m.at >= start and m[0] == "mass" and len(gap) <= 24 and not re.search(r"[\d.,;]", gap):
-            return text[m.at : m.end].replace(" ", "")
+        if m[0] == "mass" and len(gap) <= 24 and not re.search(r"[\d.,;]", gap):
+            bare = i + 1 < len(found) and not text[m.end : found[i + 1].at].strip()
+            return "" if bare else text[m.at : m.end].replace(" ", "")
     return ""
 
 

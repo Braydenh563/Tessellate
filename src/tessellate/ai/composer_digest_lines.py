@@ -884,7 +884,9 @@ def _opened(label: str, frame: str, opening: str, first: str) -> str:
     if frame == "noted" and opening.startswith("“") and first.startswith("says "):
         return f"{label.strip()}: {first.removeprefix('says ')}"
     if frame == "noted" and opening.startswith("“") and first.startswith("has "):
-        return composer_naming.noted(label, first)  # a clipped quote is never the subject (L-chat-481)
+        #: A clipped quote is never the subject (L-chat-481).
+        if said := composer_naming.noted(label, first):
+            return said
     return f"{opening} {first}".lstrip()
 
 

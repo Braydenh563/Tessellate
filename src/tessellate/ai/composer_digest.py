@@ -211,13 +211,10 @@ def _with_its_name(lead: Fact) -> str:
 _CLAUSE_PART = lazy_compile(r"(?:you|we|i|he|she|they|it|not|for|to|with|and|but|in|on|at|of|by|from|so)\b", re.I)
 
 
-_LABELLED = lazy_compile(r"[A-Za-z][\w ]{1,30}")
-
-
 def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     body = _with_its_name(lead)
     #: "when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471).
-    if _WHEN_ASK.get() and _LABELLED.fullmatch(lead.label or "") and not set(lead.label.lower().split()) & set(clean(question).lower().split()):
+    if _WHEN_ASK.get() and composer_naming.says_again(lead.label, question):
         body = f"{lead.label} on {body}"
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
