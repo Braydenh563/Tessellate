@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Chat: the wait before an answer no longer grows with history; an earlier turn is read once per question and only its head (ten 19k-character turns took 2.8 s, now 0.05 s) (L-chat-514).
 - Composer answers: a citation mark never drops under the smallest text step (it was 8.59 px); its hit area and the reply-by chip's already reach the target floor through an overhang (L-chat-505).
 - Help answers use curly quotes and keep their commas (L-chat-504).
 - Chat summary and persona thinking words have a route deadline, so a slow model no longer holds them (L-chat-516).
