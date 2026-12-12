@@ -273,11 +273,52 @@ const SCENARIOS = {
     await page.waitForTimeout(200);
     return { blank, typing, answered: await page.evaluate(() => window.__answered) };
   },
+  //: L-world-class-936: the tour's step is announced; on a phone the chips under a Statistics chart take
+  //: the press (audit 1031 Z5) at the 44 px floor; on a tablet a dense chart's mark is a 44 px target and
+  //: a pointer between two marks picks the nearer; a link-styled button is at least 24 px high.
+  async targets(page) {
+    const live = await page.evaluate(() => ['tour-title', 'tour-text'].map((id) => Boolean(document.getElementById(id)?.closest('[aria-live]'))));
+    if (process.env.VIEW === 'phone') {
+      await page.evaluate(() => openStatistics());
+      await page.waitForSelector('.ask-chart-chip', { timeout: 15000 });
+      await page.waitForTimeout(500);
+      const chips = await page.evaluate(() => [...document.querySelectorAll('.ask-chart-chip')].filter((c) => c.offsetParent).map((c) => Math.round(c.getBoundingClientRect().height)));
+      const marks = await page.evaluate(() => [...new Set([...document.querySelectorAll('.stats-chart .ask-chart-pt')].map((g) => getComputedStyle(g).pointerEvents))]);
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => openSettingsModal('privacy'));
+      await page.waitForSelector('#privacy-verdict .linklike', { timeout: 15000 });
+      const links = await page.evaluate(() => [...document.querySelectorAll('#settings-modal .linklike')].filter((b) => b.offsetParent).map((b) => ({ text: b.textContent.trim().slice(0, 30), h: Math.round(b.getBoundingClientRect().height * 10) / 10 })));
+      return { live, chips, marks, links };
+    }
+    await page.evaluate(() => ensureModule('chartMaker'));
+    const host = await page.evaluateHandle(() => {
+      const div = document.createElement('div');
+      div.className = 'ask-chart lane-c-probe';
+      document.body.prepend(div);
+      drawAskChart(div, { kind: 'bar', title: 'Days', rows: Array.from({ length: 31 }, (_, i) => ({ label: `Day ${i + 1}`, value: i + 1 })) });
+      return div;
+    });
+    await page.waitForTimeout(600);
+    const geo = await host.evaluate((div) => ({
+      widths: [...div.querySelectorAll('.ask-chart-pt')].map((g) => Math.round(g.getBoundingClientRect().width)),
+      centres: [...div.querySelectorAll('.ask-chart-pt > :last-child')].map((m) => { const r = m.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }),
+      labels: [...div.querySelectorAll('.ask-chart-pt')].map((g) => g.getAttribute('aria-label')),
+      y: div.querySelector('.ask-chart-hit').getBoundingClientRect().top + 20,
+    }));
+    const [x3] = geo.centres[3];
+    const [x4] = geo.centres[4];
+    await page.mouse.move(x3 + (x4 - x3) * 0.4, geo.y);
+    await page.waitForTimeout(150);
+    const nearTip = await host.evaluate((div) => div.querySelector('.ask-chart-tip:not(.hidden)')?.textContent || '');
+    return { live, widths: geo.widths, slot: x4 - x3, labels: geo.labels, nearTip };
+  },
 };
 
 (async () => {
   const fakeMic = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'];
-  const { browser, ctx, page } = await boot({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', args: fakeMic });
+  const sizes = { phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1180 } };
+  const phone = sizes[process.env.VIEW] ? { viewport: sizes[process.env.VIEW], hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } };
+  const { browser, ctx, page } = await boot({ ...phone, serviceWorkers: 'block', args: fakeMic });
   await ctx.grantPermissions(['microphone']);
   await page.waitForTimeout(1500);
   let out;

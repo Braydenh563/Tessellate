@@ -146,3 +146,20 @@ def test_a_blank_required_name_says_why_on_the_page(scenario) -> None:
     assert got["blank"]["described"], f"the line is the field's description, so a screen reader hears it: {got}"
     assert not got["typing"]["lines"], f"the line goes once a name is typed: {got}"
     assert got["answered"] == "Interview", got
+
+
+def test_targets_are_announced_and_big_enough_on_a_phone(scenario) -> None:
+    """L-world-class-936: the tour's title and text are read out as it moves on; on a phone the chips
+    under a Statistics chart take the press (audit 1031 Z5) at 44 px; a .linklike is 24 px high."""
+    got = scenario("targets", VIEW="phone")
+    assert got["live"] == [True, True], got
+    assert got["chips"] and min(got["chips"]) >= 44 and got["marks"] == ["none"], got
+    assert got["links"] and all(link["h"] >= 24 for link in got["links"]), got["links"]
+
+
+def test_a_dense_chart_mark_is_a_44px_target_on_a_tablet(scenario) -> None:
+    """L-world-class-936: on a touch screen wider than a phone the marks are the targets; a 31-day chart's
+    marks sit closer than 44 px, so each hit area is 44 wide and a press goes to the nearest mark."""
+    got = scenario("targets", VIEW="tablet")
+    assert got["slot"] < 44 and min(got["widths"]) >= 44, got
+    assert got["nearTip"] == got["labels"][3], got

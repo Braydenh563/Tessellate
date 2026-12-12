@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 7 | 0 | 0 | 0 | 7 |
+| world-class | 0 | 6 | 0 | 0 | 0 | 6 |
 | general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 76 | 0 | 0 | 0 | 76 |
+| all | 0 | 75 | 0 | 0 | 0 | 75 |
 
 ## graph
 
@@ -98,7 +98,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-932** `world-class` open, S: Held directives fire on notes questions: chat_directives.py:103,122-126 take show/tell/give/use/keep plus a bare target word ('metric', 'formal'); 'give me the metric for churn' holds metric and cuts the question to 'give me the for churn'; 7 of 15 notes questions held one. From review of composer mood work 2026-12-12 (scratchpad/rv).
 - [ ] **L-world-class-933** `world-class` open, S: Custom persona voices collapse: persona_voices.py:111-114 lean_tone runs before voice_of's fallbacks, so 50 made-up personas with 'a helpful assistant' prompts give 5 voices (was 46), against the owner's 2026-12-07 rule (greeting_voice.py:127-129). From review of composer mood work 2026-12-12 (scratchpad/rv).
 - [ ] **L-world-class-934** `world-class` open, S: persona_scope: EDIT_ASK (:30) drops the persona for 'summarise my week' and misses edits ('change the title to Bread'); named() (:47-52,:91) builds 'You are if you were a pirate' prompts and takes 'as a pirate map' as a persona. From review of composer mood work 2026-12-12 (scratchpad/rv).
-- [ ] **L-world-class-936** `world-class` open, S: sev low, kind a11y: a screen reader hears only '2 of 4' when the tour moves on, never the step's title or text; the Statistics month bars are 21 px wide touch targets on a phone; one link-styled button in Where your data went is 17 px high. Fix the class: a stepper announces its heading and body (aria-live on the card body or focus moved to the heading), chart marks get a 44 px hit area on coarse pointers, and .linklike buttons that stand alone get the 24 px minimum (the target-size sweep should include dialogs opened by openStatistics and Settings panes). Effort S. From deep-audit-extras-1212. Evidence: frontend/index.html:10767 only #tour-count is aria-live, #tour-title and #tour-text (10772-10773) are not, and focus stays on #tour-next between steps (run w3.js: focus BUTTON#tour-next through 37 steps); run w6.js at 390x844: Statistics chart bars are focusable g elements 21 px wide (44 px is the phone target), Settings, Where your data went has a .linklike button 17 px high (run w10.js, 24 px minimum). From deep-audit-extras-1212.
 - [ ] **L-world-class-946** `world-class` open, S: sev low, kind perf: drawing the Recordings list forces layout once per row (139 to 162 ms for five rows), so it grows with the number of recordings. Fix the class: build rows detached, size every waveform canvas from one measured width, draw waves in an IntersectionObserver as rows come into view. Effort S. From deep-audit-extras-1212. Evidence: run w8.js and w9.js, 5 recordings: GET /logs/lag 'app.js Response.json.then 265ms (forced layout 162ms) [/recordings from renderRecordings]; recordingWave 14ms' and '227ms (forced layout 139ms)'; input delay 1200 ms on pointerout on div.recording-player (machine load 30 to 57, upper bounds); frontend/js/meetings-recordings.js:37 renderRecordings, :319 recordingWave. From deep-audit-extras-1212.
 
 ## general

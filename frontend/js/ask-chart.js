@@ -19,6 +19,8 @@
   const ASK_CHART_W = 640;
   const ASK_CHART_H = 220;
   const ASK_CHART_PAD = { top: 12, right: 12, bottom: 44, left: 40 };
+  //: A phone's finger needs a 44 px target where the marks sit closer (L-world-class-936).
+  const askChartCoarse = () => Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   function askChartSvgEl(name, attrs = {}) {
@@ -188,7 +190,8 @@
     return svg;
   }
 
-  function askChartSvg(chart, width = ASK_CHART_W) {
+  //: `shown` is the width in pixels it will be drawn at, when known (the 320-unit floor can be wider).
+  function askChartSvg(chart, width = ASK_CHART_W, shown = width) {
     if (chart.kind === "pie") return askChartPieSvg(chart, width);
     const rows = chart.rows;
     const max = Math.max(1, ...rows.map((r) => r.value));
@@ -251,7 +254,10 @@
         "aria-label": askChartTipText(chart, row),
         "data-i": i,
       });
-      group.append(askChartSvgEl("rect", { x: cx - slot / 2, y: pt, width: slot, height: plotH, class: "ask-chart-hit" }), mark);
+      //: On a touch screen the hit area is at least 44 px wide and overlaps its neighbours;
+      //: `askChartWire` hands a press to the nearest mark.
+      const hit = Math.max(slot, askChartCoarse() ? (44 * width) / shown : 0);
+      group.append(askChartSvgEl("rect", { x: cx - hit / 2, y: pt, width: hit, height: plotH, class: "ask-chart-hit" }), mark);
       svg.appendChild(group);
     });
     return svg;
@@ -415,6 +421,11 @@
     else askChartFollow(host, chart);
   }
 
+  const askChartMid = (group) => {
+    const box = group.lastElementChild.getBoundingClientRect();
+    return box.left + box.width / 2;
+  };
+
   //: Every chart (`chart.interactive`, set by `drawAskChart`): a tooltip with the
   //: period and exact value under the pointer or the keyboard's focus, arrow
   //: keys between marks, a click or Enter handing the row to `chart.onPick`,
@@ -435,7 +446,13 @@
       tip.style.top = `${at.top - box.top + at.height * 0.25}px`;
     };
     const hide = () => tip.classList.add("hidden");
-    const groupOf = (event) => event.target.closest?.(".ask-chart-pt");
+    //: Hit areas overlap on a touch screen, so a pointer goes to the mark nearest it, not the topmost.
+    const groupOf = (event) => {
+      const hit = event.target.closest?.(".ask-chart-pt");
+      if (!hit || !askChartCoarse() || !(event.clientX >= 0)) return hit;
+      const away = (group) => Math.abs(event.clientX - askChartMid(group));
+      return [...host.querySelectorAll(".ask-chart-pt")].reduce((near, group) => (away(group) < away(near) ? group : near), hit);
+    };
     const pick = (group) => chart.onPick?.(chart.rows[Number(group.dataset.i)], Number(group.dataset.i));
     host.addEventListener("pointerover", (event) => {
       const group = groupOf(event);
@@ -489,7 +506,7 @@
       if (Math.abs(width - drawn) < 8) return;
       drawn = width;
       const keep = old.contains(document.activeElement) ? document.activeElement.dataset.i : null;
-      const next = askChartSvg(chart, width);
+      const next = askChartSvg(chart, width, measured);
       old.replaceWith(next);
       onRedraw();
       if (keep != null) next.querySelector(`.ask-chart-pt[data-i="${keep}"]`)?.focus();
