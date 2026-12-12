@@ -941,3 +941,10 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
   flex: none;
   overflow: visible;
 }
+
+/* The Calculator and Convert widgets are as tall as entry, result and pad (L-general-436): a 320px body hid the entry. Here,
+   with the module both widgets load, not in boot CSS (tests/test_boot_budget.py). */
+.dash-widget:is([data-widget="calculator"], [data-widget="convert"]) .dash-body {
+  max-height: none;
+  overflow: visible;
+}

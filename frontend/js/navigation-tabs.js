@@ -502,5 +502,5 @@ function showNotesSection(name, { focus = false } = {}) {
   // it only sprang open once clicked (user-reported). Re-measure now that the
   // section is actually visible. Only the section just shown changed.
   //: In the next frame, where the layout it reads is the one the frame draws, not a second one forced here.
-  requestAnimationFrame(() => autoGrowVisible($(wanted) || document));
+  afterFrames(() => autoGrowVisible($(wanted) || document), 1);
 }

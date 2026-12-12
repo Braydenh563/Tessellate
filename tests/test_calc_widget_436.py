@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import frontend_text
+from tests._app_js import app_js_text, frontend_text
 from tests.test_calc_panel_1102 import KIT, _failed, _node
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,12 +92,14 @@ def test_equals_puts_the_figure_in_the_box() -> None:
 
 
 def test_the_calculator_widgets_are_not_capped_at_320() -> None:
-    for name in ("01-forms-settings.css", "07-whiteboard-misc.css"):
-        css = (CSS / name).read_text(encoding="utf-8")
-        night = css.index('[data-widget="night"]')
-        rule = css[css.rindex("}", 0, night) : css.index("}", night)]
-        assert "max-height: none" in rule, name
-        assert 'data-widget="calculator"' in rule and 'data-widget="convert"' in rule, name
+    # In the lazy sheet both widgets' module (replyKit) loads, which comes after boot CSS's 320px caps.
+    css = (CSS / "reply-kit-lazy.css").read_text(encoding="utf-8")
+    rule = re.search(r'\.dash-widget:is\(\[data-widget="calculator"\], \[data-widget="convert"\]\) \.dash-body \{([^}]*)\}', css)
+    assert rule and "max-height: none" in rule.group(1) and "overflow: visible" in rule.group(1)
+    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    for name in ("calculator", "convert"):
+        assert re.search(rf'\b{name}: \{{[^\n]*module: "replyKit"', dash), name
+    assert '"/css/reply-kit-lazy.css"' in re.search(r"replyKit: \[[^\]]*\]", app_js_text()).group(0)
 
 
 def test_an_inline_calculator_does_not_scroll_inside_itself() -> None:
