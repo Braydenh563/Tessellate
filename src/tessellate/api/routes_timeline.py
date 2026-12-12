@@ -824,12 +824,24 @@ def _density(session: Session, ranged: Select, mention_at) -> dict[str, int]:
     return timeline_repo.day_counts(session, ranged, mention_at)
 
 
+@router.get("/holidays/regions")
+def holiday_regions(locale: str = "") -> dict:
+    """The locale's country's states and regions for Settings, General, State or region (L-timeline-20); none for a
+    country the `holidays` library keeps no subdivisions for."""
+    from tessellate.ai.recognise_holidays import country_of, holiday_regions as regions
+
+    country = country_of(locale)
+    return {"country": country, "regions": [{"value": f"{country}-{code}", "name": name} for code, name in regions(country)]}
+
+
 @router.get("/holidays")
 def public_holidays(start: str, end: str, locale: str = "") -> dict:
-    """The public holidays of the locale's country in a range, for the calendar and the agenda (L-timeline-18)."""
+    """The public holidays of the locale's country in a range, for the calendar and the agenda (L-timeline-18), its
+    state's when the saved State or region is one of that country's (L-timeline-20)."""
     from datetime import date
 
-    from tessellate.ai.recognise_holidays import country_of, public_holidays as in_range
+    from tessellate.ai.recognise_holidays import country_of, public_holidays as in_range, region_subdiv
+    from tessellate.core import deps
 
     try:
         first, last = date.fromisoformat(start), date.fromisoformat(end)
@@ -838,7 +850,8 @@ def public_holidays(start: str, end: str, locale: str = "") -> dict:
     if last < first or (last - first).days > 400:
         raise HTTPException(status_code=422, detail="Pick a range of at most a year.")
     country = country_of(locale)
-    return {"country": country, "holidays": [{"day": day.isoformat(), "name": name} for day, name in in_range(country, first, last)]}
+    subdiv = region_subdiv(country, deps.get_config().get_preference("holiday_region", ""))
+    return {"country": country, "holidays": [{"day": day.isoformat(), "name": name} for day, name in in_range(country, first, last, subdiv)]}
 
 
 @router.get("/digest")

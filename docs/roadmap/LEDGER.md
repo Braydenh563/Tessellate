@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
-| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
+| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 5 | 0 | 0 | 0 | 5 |
 | general | 0 | 12 | 0 | 0 | 0 | 12 |
-| all | 0 | 28 | 0 | 0 | 0 | 28 |
+| all | 0 | 27 | 0 | 0 | 0 | 27 |
 
 ## graph
 
@@ -42,7 +42,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-414** `ui-modernisation` open, M: Notes Cards view (#notes-view-cards) is one full-width column, the same shape as Rows with more text; at a wide window it becomes a masonry of note cards (column count from the list's width against a min card width, 1 column on a phone), placed row-major so reading order stays newest-first left to right, placement stable across renders and loads (no reshuffle, cf L-general-445), a reply thread kept together inside its parent card; Rows unchanged. From owner 2026-12-12.
 
 ## timeline
-- [ ] **L-timeline-20** `timeline` open, M: A State or region setting in Settings (beside language): the calendar's public holidays (GET /timeline/holidays), the agenda and holiday phrases in chat and search (recognise_windows holiday_day) use that subdivision's dates from the holidays library; unset keeps the most-states day (L-timeline-19). Help, Guide topic and manual parity move with it. From owner 2026-12-12 (chat): yes add the state setting to 222.
 
 ## world-class
 - [ ] **L-world-class-930** `world-class` open, M: Mood gate sends notes questions to small talk: intent.py:298,307-313 _feeling (VADER, CLEAR 0.4) routes any short no-? message without an _ASKS word to smalltalk; 'did I love the Piranesi book', 'was the plumber good', 'quokka festival' are never searched (25 of 44 notes questions misrouted vs 1 before 60a814e1c); notes_only does not force notes; causes test_composer_sweep_1030 and test_related_elsewhere; a misread question costs more than a misread remark. From review of composer mood work 2026-12-12 (scratchpad/rv).

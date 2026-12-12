@@ -17,7 +17,7 @@ from typing import Any
 
 from tessellate.ai.recognise_around import AROUND_RX, unit_around
 from tessellate.ai.recognise_years import nearest_year
-from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of, holiday_day, holiday_said
+from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of, holiday_day, holiday_said, region_subdiv
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -911,14 +911,16 @@ def _span_holiday(text: str, a: date, tense: str | None) -> Any:
     #: "last Christmas" is the latest one gone, "next Christmas" the next to come, "this Christmas" the one of this
     #: year (W8B 1111: it read as no date, so its window carried no year).
     country = country_of(_CALL_LOCALE.get() or _HEMISPHERE["reported"])
+    #: The person's State or region (Settings, General, Calendar; L-timeline-20) when it is the locale's country's.
+    subdiv = region_subdiv(country)
     pointer, _, bare = text.partition(" ")
-    if pointer in ("last", "next", "this") and holiday_day(bare, a.year, country):
+    if pointer in ("last", "next", "this") and holiday_day(bare, a.year, country, subdiv):
         text, tense = bare, {"last": "past", "next": "future", "this": tense}[pointer]
         if pointer == "this":
-            return _one_day(holiday_day(text, a.year, country))
-    if holiday_day(text, a.year, country) is None:
+            return _one_day(holiday_day(text, a.year, country, subdiv))
+    if holiday_day(text, a.year, country, subdiv) is None:
         return _MISS
-    day = _nearest([d for d in (holiday_day(text, a.year + k, country) for k in (-1, 0, 1)) if d], a, tense or "future")
+    day = _nearest([d for d in (holiday_day(text, a.year + k, country, subdiv) for k in (-1, 0, 1)) if d], a, tense or "future")
     if tense != "past" and day == a and text.startswith("new year") and text in HOLIDAYS and HOLIDAYS[text] == (1, 1):
         day = date(a.year + 1, 1, 1)
     return _one_day(day)
