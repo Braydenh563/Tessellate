@@ -1311,7 +1311,7 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
         #: Every word as a prefix and nothing looser: no "any of them", no typo fix, no meaning.
         return _keyword_pass(session, terms, asked, wanted_kinds, space, depth, ("prefix",)), terms
     rows = _keyword_pass(session, terms, asked, wanted_kinds, space, depth)
-    rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid)
+    rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid, sys.modules[__name__])
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
     return rows, terms

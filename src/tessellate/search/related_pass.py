@@ -56,12 +56,12 @@ def _expressions(terms: list, excluded: list) -> list[str]:
     return out
 
 
-def related_rows(session: Session, terms: list, asked, kinds: list, space, depth: int, have: list) -> list[dict]:  # noqa: ANN001
+def related_rows(session: Session, terms: list, asked, kinds: list, space, depth: int, have: list, engine) -> list[dict]:  # noqa: ANN001
     """The rows that hold a word related to each term (then to any), never
     one the typed words already brought, each marked `related`. A quoted
-    phrase asks for those exact words, so no other word stands in."""
-    from tessellate.search import engine
-
+    phrase asks for those exact words, so no other word stands in. `engine`
+    is the search engine module, handed in by its caller so this pass never
+    imports it back (an import cycle)."""
     if asked.phrases:
         return []
     seen = {(row["kind"], row["ref_id"]) for row in have}
@@ -78,10 +78,11 @@ def related_rows(session: Session, terms: list, asked, kinds: list, space, depth
     return []
 
 
-def typo_and_related(session: Session, rows: list, terms: list, asked, kinds: list, space, depth: int, hybrid: bool) -> tuple:  # noqa: ANN001
+def typo_and_related(session: Session, rows: list, terms: list, asked, kinds: list, space, depth: int, hybrid: bool, engine) -> tuple:  # noqa: ANN001
     """The rows and terms once a typo is fixed and, when the words found next
-    to nothing, the rows their related words find."""
-    from tessellate.search import engine, search_manager
+    to nothing, the rows their related words find. `engine` is the calling
+    search engine module (see `related_rows`)."""
+    from tessellate.search import search_manager
 
     if not rows and terms:
         # **A typo is still a question** (ARCH-07). The vocabulary fix the
@@ -93,5 +94,5 @@ def typo_and_related(session: Session, rows: list, terms: list, asked, kinds: li
             rows = engine._keyword_pass(session, fixed, asked, kinds, space, depth)  # noqa: SLF001
             terms = fixed
     if hybrid and terms and len(rows) < RELATED_UNDER:
-        rows = rows + related_rows(session, terms, asked, kinds, space, depth, rows)
+        rows = rows + related_rows(session, terms, asked, kinds, space, depth, rows, engine)
     return rows, terms
