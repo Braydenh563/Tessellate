@@ -7,13 +7,14 @@ Quiz and deck runs are in `composer_decks`, summaries and `answer` in
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
 from tessellate.ai import composer_compose as compose
-from tessellate.ai import composer_frame, composer_tables, note_rank, study
+from tessellate.ai import composer_frame, composer_tables, note_rank, question_noise, study
 from tessellate.core.lazyre import lazy_compile
 
 QUIZ_LENGTH = 6
@@ -21,19 +22,20 @@ MAX_QUIZ = 12
 CARDS_SHOWN = 4
 # --- the shapes a turn arrives in -----------------------------------------------------
 
-_LEAD = r"(?:(?:please|pls|plz|can you|could you|can we|would you|lets|let's|let us|i want you to|i want to|i'd like you to|i'd like to|i would like to|go on|ok|okay|hey)[, ]+)*"
+_LEAD = r"(?:(?:please|pls|plz|can you|could you|can we|would you|would you mind|do you mind|could you please|lets|let's|let us|i want you to|i want to|i'd like you to|i'd like to|i would like to|go on|ok|okay|hey)[, ]+)*"
 _FROM = r"(?:on|about|from|over|of|for|in|covering|using|out of|around)"
 _THIS = lazy_compile(r"^(?:this|that|the|my|current|open|opened|latest|newest|last)?\s*(?:note|one|page|lecture|doc|document|file)?s?$|^(?:it|this note|that note|this one|the open note|here)$", re.I)
 
 _QUIZ = (
     re.compile(rf"^{_LEAD}(?:quiz|test|question|drill|grill|examine|check)\s+(?:me|us)\b\s*(?:{_FROM}\s+)?(?P<t>.*)$", re.I),
-    re.compile(rf"^{_LEAD}(?:(?:do|start|have|give me|run|begin|make me|set me|ask me|get me|create|generate|write)\s+)?(?:a|an|another|some|one more|(?P<n>\d{{1,2}}))?\s*(?:quick\s+|short\s+|little\s+|practice\s+|mini\s+)?(?:quiz(?:zes)?|practice questions?|practice test|test questions?|exam questions?|revision questions?|questions)\s*(?:{_FROM}\s+(?P<t>.*))?$", re.I),
+    re.compile(rf"^{_LEAD}(?:(?:do|start|have|give me|run|begin|make me|make|set me|ask me|get me|create|generate|write)\s+)?(?:a|an|another|some|one more|(?P<n>\d{{1,2}}))?\s*(?:quick\s+|short\s+|little\s+|practice\s+|mini\s+)?(?:quiz(?:zes)?|practice questions?|practice test|test questions?|exam questions?|revision questions?|questions)\s*(?:{_FROM}\s+(?P<t>.*))?$", re.I),
+    re.compile(rf"^{_LEAD}(?:i (?:want|need|'d like|would like) to be|get|have me)\s+(?:quizzed|tested|questioned|examined|drilled)\s*(?:{_FROM}\s+)?(?P<t>.*)$", re.I),
     re.compile(rf"^{_LEAD}(?:test my knowledge|check my knowledge|check what i know|see what i know)\s*(?:{_FROM}\s+)?(?P<t>.*)$", re.I),
     re.compile(r"^(?:help me |let's |lets |i need to |i have to |i want to |time to |i should )(?:revise|study|cram|practi[sc]e|review for)\s+(?P<t>.+)$", re.I),
     re.compile(rf"^{_LEAD}(?:can i|could i|may i) (?:get|have|do) (?:a|an) (?:quick |short )?quiz\s*(?:{_FROM}\s+(?P<t>.*))?$", re.I),
 )
 _FLASH = (
-    re.compile(rf"^{_LEAD}(?:make|create|generate|build|write|prepare|produce|give me|get me|do|draw up|put together|turn)\s+(?:me\s+)?(?:(?:some|a set of|a deck of|a few|\d+|my|the)\s+)?(?:flash\s?-?cards?|study cards?|revision cards?|cue cards?|index cards?)\b\s*(?:{_FROM}\s+)?(?P<t>.*)$", re.I),
+    re.compile(rf"^{_LEAD}(?:make|making|create|creating|generate|generating|build|building|write|writing|prepare|preparing|produce|give me|get me|do|draw up|put together|turn)\s+(?:me\s+)?(?:(?:some|a set of|a deck of|a few|\d+|my|the)\s+)?(?:flash\s?-?cards?|study cards?|revision cards?|cue cards?|index cards?)\b\s*(?:{_FROM}\s+)?(?P<t>.*)$", re.I),
     re.compile(rf"^{_LEAD}(?:turn|convert|make|change)\s+(?P<t>.+?)\s+(?:in)?to\s+(?:flash\s?-?cards?|study cards?|a quiz)$", re.I),
     re.compile(r"^flash\s?-?cards?\s*(?:" + _FROM + r"\s+)?(?P<t>.*)$", re.I),
 )
@@ -218,7 +220,7 @@ def _link_name(note: dict) -> str:
 def _newest_with_cards(ctx: Ctx, count: int = 3, need: int = 3) -> list[dict]:
     out = []
     for n in ctx.notes[:60]:
-        if len(study.cards(str(n.get("content") or ""))) >= need:
+        if len(study.cards(str(n.get("content") or ""), facts=True)) >= need:
             out.append(n)
             if len(out) >= count:
                 break
@@ -341,8 +343,24 @@ def _split_n(topic: str) -> tuple[str, int | None]:
 
 # --- the entry --------------------------------------------------------------------
 
+_STUDY_WORDS = ("quiz", "flashcards", "flashcard")
+
+
 def match(question: str) -> tuple[str, str, int | None] | None:
-    """(kind, topic, count) when a question is a study request, else None."""
+    """(kind, topic, count) when a question is a study request, else None. A misspelt asking word
+    ("qiuz me", "flashcrds for") is put right in the first words only, so a note's name stays as typed."""
+    found = _match(question)
+    if found is not None:
+        return found
+    text = " ".join((question or "").split())
+    words = text.split(" ")
+    #: The speller does not know a transposed "qiuz": the study words are near-matched, and the shape must still fit.
+    words[:1] = difflib.get_close_matches(words[0].lower(), _STUDY_WORDS, 1, 0.75) or words[:1]
+    fixed = " ".join([question_noise.repair(" ".join(words[:3])), *words[3:]])
+    return _match(fixed) if fixed != text else None
+
+
+def _match(question: str) -> tuple[str, str, int | None] | None:
     text = " ".join((question or "").split())
     if not text or len(text) > 240:
         return None

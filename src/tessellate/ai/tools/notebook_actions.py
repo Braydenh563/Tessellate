@@ -9,6 +9,7 @@ read through `names`, so "the harbour roadmap board" and "japn" still land.
 from __future__ import annotations
 
 import base64
+import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -124,12 +125,14 @@ def _export_note(session: Session, args: dict) -> dict:
     return {
         "note_id": entry.id, "title": title, "format": "markdown", "filename": saved["filename"], "path": saved["path"], "bytes": saved["bytes"],
         "download": f"/api/entries/{entry.id}/export.md",
+        #: What the page does with this result: start the same download in the browser (L-chat-404).
+        "client": {"download": f"/api/entries/{entry.id}/export.md"},
         "label": f"ph:export Exported “{title}” as markdown",
     }
 
 
 #: What a person can ask for by name, and the preference it moves. Only what the server holds and validates:
-#: looks and text size live in the browser (device-only), so they are said, not faked.
+#: looks and text size live in the browser (device-only): `_device_setting` hands the page the value.
 SETTINGS: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "companion": ("desktop_companion", "switch", ("desktop companion", "corner companion", "the companion")),
     "spell check": ("spelling_variant", "spelling", ("spelling", "spellcheck", "spell checker", "autocorrect")),
@@ -142,6 +145,34 @@ SETTINGS: dict[str, tuple[str, str, tuple[str, ...]]] = {
 #: What a never-set preference reads as, so a first change can still be undone.
 _DEFAULTS = {"active_persona": "Atlas", "spelling_variant": "auto"}
 _DEVICE_ONLY = ("text size", "font size", "zoom", "theme", "dark mode", "density", "motion")
+_TEXT_SIZES = {"small": "small", "smaller": "-1", "normal": "normal", "default": "normal", "large": "large", "larger": "+1", "bigger": "+1", "big": "+1", "huge": "large", "tiny": "small"}
+_THEMES = {"light": "light", "dark": "dark", "system": "system", "auto": "system"}
+
+
+def _device_setting(wanted: str, raw) -> dict:  # noqa: ANN001
+    """A setting the browser keeps (text size, zoom, theme): nothing is written here, the result carries the value
+    for the page to apply (`client.setting`, L-chat-403). The page puts back what was showing for Undo."""
+    text = " ".join(str(raw if raw is not None else "").lower().split())
+    if "zoom" in wanted:
+        percent = re.sub(r"\s*%$", "", text)
+        if not percent.isdigit() or not 50 <= int(percent) <= 200:
+            raise ToolError("Zoom is a percentage between 50 and 200.")
+        key, value, said = "zoom", percent, f"Zoom is now {percent}%"
+    elif "text" in wanted or "font" in wanted:
+        if text not in _TEXT_SIZES:
+            raise ToolError("Text size is small, normal or large (or bigger, smaller).")
+        key, value = "fontsize", _TEXT_SIZES[text]
+        said = {"+1": "The text is one step larger", "-1": "The text is one step smaller"}.get(value, f"Text size is now {value}")
+    elif "theme" in wanted or "dark mode" in wanted:
+        if "dark mode" in wanted:
+            text = {"on": "dark", "off": "light"}.get(text, text)
+        if text not in _THEMES:
+            raise ToolError("Theme is light, dark or system.")
+        key, value = "theme", _THEMES[text]
+        said = f"Theme is now {value}"
+    else:
+        raise ToolError(f"“{wanted}” is kept on this device, so only Settings, Appearance can change it. Open settings for the person instead.")
+    return {"setting": wanted, "value": value, "client": {"setting": {"key": key, "value": value}}, "label": f"ph:gear {said}"}
 _ON, _OFF = {"on", "true", "yes", "enable", "enabled", "1", "show"}, {"off", "false", "no", "disable", "disabled", "0", "hide"}
 
 
@@ -192,7 +223,7 @@ def _set_setting(session: Session, args: dict) -> dict:
     if not wanted:
         raise ToolError("Pass setting: " + ", ".join(SETTINGS) + ".")
     if any(d in wanted for d in _DEVICE_ONLY):
-        raise ToolError(f"“{wanted}” is kept on this device, so only Settings, Appearance can change it. Open settings for the person instead.")
+        return _device_setting(wanted, args.get("value"))
     if (key := _setting_key(wanted)) is None:
         raise ToolError("That setting is not one I can change. I can change: " + ", ".join(SETTINGS) + ".")
     pref, shape, _ = SETTINGS[key]
@@ -245,8 +276,10 @@ def _cards_from(session: Session, args: dict) -> tuple[list, list[str]]:
     else:
         notes, label = _pool(session, args)
     deck: list = []
-    for entry in notes:
-        deck += study.cards(_readable(entry))
+    texts = [_readable(entry) for entry in notes]
+    facts = len(texts) == 1 or study.pool_needs_facts(texts)
+    for text in texts:
+        deck += study.cards(text, facts=facts)
     return deck, label
 
 

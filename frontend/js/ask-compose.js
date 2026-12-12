@@ -174,11 +174,7 @@
     }
     for (const step of (steps || []).filter((one) => one.name === "set_setting" && one.arguments?.store === "page")) {
       const { key, value } = step.arguments;
-      const was = appearancePref(key, key === "fontsize" ? "normal" : "off");
-      const sizes = ["small", "normal", "large"];
-      const next = value === "+1" || value === "-1" ? sizes[Math.min(2, Math.max(0, sizes.indexOf(was) + Number(value)))] : value;
-      prefs.set(key, next);
-      applyAppearance();
+      const [was, next] = applyPageSetting(key, value);
       for (const inverse of result.undo || []) if (inverse.name === "set_setting" && inverse.arguments?.key === key) inverse.arguments = { ...inverse.arguments, value: was, previous: next };
     }
     return result;

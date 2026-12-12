@@ -290,9 +290,34 @@ def test_set_the_persona_by_a_name_in_any_case(notebook):
         call(notebook, got["undo"]["tool"], **got["undo"]["arguments"])
 
 
-def test_a_setting_kept_on_the_device_is_said_not_faked(notebook):
-    assert "device" in error(notebook, "set_setting", setting="text size", value="bigger")
+def test_a_device_setting_goes_to_the_page_for_it_to_apply(notebook):
+    """L-chat-403: text size, zoom and theme live in the browser, so the tool result carries the value for the
+    page to apply (it was a refusal before the browser round trip existed)."""
+    got = call(notebook, "set_setting", setting="text size", value="bigger")
+    assert got["client"]["setting"] == {"key": "fontsize", "value": "+1"}
+    assert call(notebook, "set_setting", setting="font size", value="large")["client"]["setting"]["value"] == "large"
+    assert call(notebook, "set_setting", setting="zoom", value="120")["client"]["setting"] == {"key": "zoom", "value": "120"}
+    assert call(notebook, "set_setting", setting="theme", value="dark")["client"]["setting"] == {"key": "theme", "value": "dark"}
+    assert call(notebook, "set_setting", setting="dark mode", value="off")["client"]["setting"] == {"key": "theme", "value": "light"}
+
+
+def test_a_device_setting_with_a_bad_value_says_what_is_allowed(notebook):
+    assert "small, normal or large" in error(notebook, "set_setting", setting="text size", value="enormous")
+    assert "50 and 200" in error(notebook, "set_setting", setting="zoom", value="900")
+    assert "light, dark or system" in error(notebook, "set_setting", setting="theme", value="plaid")
+
+
+def test_a_setting_that_is_none_of_ours_is_refused(notebook):
     assert "companion" in error(notebook, "set_setting", setting="tax rate", value="on")
+
+
+def test_the_tool_event_carries_the_pages_part(notebook):
+    from tessellate.ai.agent_events import _tool_event
+
+    result = call(notebook, "set_setting", setting="text size", value="large")
+    assert _tool_event("set_setting", {"setting": "text size"}, result)["client"] == result["client"]
+    exported = _tool_event("export_note", {}, call(notebook, "export_note", title="Harbor launch plan"))
+    assert exported["client"]["download"].endswith("/export.md")
 
 
 def test_a_quiz_asks_one_at_a_time_and_holds_the_key_apart(notebook):
@@ -311,8 +336,15 @@ def test_study_a_tag_with_a_slip(notebook):
     assert call(notebook, "start_flashcards", tag="statz")["count"] == 2
 
 
+def test_a_prose_note_is_asked_from_its_facts(notebook):
+    """L-chat-406, with the composer's thin-note cards (L-chat-395): one reader, `study.cards`."""
+    got = call(notebook, "start_quiz", title="Harbor launch plan", count=3)
+    assert got["count"] == 3 and all(q["question"].startswith("Fill the gap") for q in got["questions"])
+    assert "14 December" in json.dumps(got["answer_key"]) or got["available"] >= 3
+
+
 def test_study_a_note_with_nothing_to_ask_says_so(notebook):
-    assert "nothing to ask" in error(notebook, "start_quiz", title="Harbor launch plan")
+    assert "nothing to ask" in error(notebook, "start_quiz", title="Todo")
     assert "Say what" in error(notebook, "start_quiz")
 
 

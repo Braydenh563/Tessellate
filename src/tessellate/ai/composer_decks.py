@@ -59,8 +59,9 @@ def _pooled_deck(topic: str, group: list[dict]) -> list[study.Card]:
     """A few of the best cards from each note of a category, interleaved so
     no one note fills the deck."""
     decks = []
+    facts = study.pool_needs_facts([str(n.get("content") or "") for n in group])
     for note in group:
-        cards = [c for c in study.cards(str(note.get("content") or "")) if c.kind != "pair"] or study.cards(str(note.get("content") or ""))
+        cards = [c for c in study.cards(str(note.get("content") or ""), facts=facts) if c.kind != "pair"] or study.cards(str(note.get("content") or ""), facts=facts)
         decks.append(study.ordered(cards, composer_frame.note_title(note), limit=6))
     out: list[study.Card] = []
     for row in zip_longest(*decks):
@@ -101,7 +102,7 @@ def _flashcards(ctx: Ctx, topic: str) -> Reply:
     if not notes:
         return reply or _which_note(ctx, "make flashcards from", "Make flashcards from")
     note = notes[0]
-    deck = [c for c in study.cards(str(note.get("content") or "")) if c.kind != "pair"] or study.cards(str(note.get("content") or ""))
+    deck = [c for c in study.cards(str(note.get("content") or ""), facts=True) if c.kind != "pair"] or study.cards(str(note.get("content") or ""), facts=True)
     if not deck:
         return too_thin(ctx, _link(note), [note], "make flashcards from", "Make flashcards from")
     deck = study.ordered(deck, composer_frame.note_title(note), limit=24)
@@ -173,7 +174,7 @@ def _quiz_set(ctx: Ctx, topic: str) -> tuple[str, list[dict]] | None:
     if group := _group_source(topic, ctx):
         return group
     group = [] if topic_notes(topic, ctx, limit=1) else category_notes(topic.lstrip("#"), ctx)
-    notes = [max(group, key=lambda n: len(study.cards(str(n.get("content") or ""))))] if group else topic_notes(topic, ctx, limit=1)
+    notes = [max(group, key=lambda n: len(study.cards(str(n.get("content") or ""), facts=True)))] if group else topic_notes(topic, ctx, limit=1)
     return (composer_frame.note_title(notes[0]), notes) if notes else None
 
 
@@ -181,7 +182,7 @@ def _set_cards(name: str, notes: list[dict], total: int, rounds: int) -> list[st
     key = name if rounds <= 1 else f"{name}#{rounds}"
     if len(notes) > 1:
         return study.ordered(_pooled_deck(name, notes), key, limit=total)
-    return study.ordered(study.cards(str(notes[0].get("content") or "")), key, limit=total)
+    return study.ordered(study.cards(str(notes[0].get("content") or ""), facts=True), key, limit=total)
 
 
 def _where(name: str, notes: list[dict]) -> str:
