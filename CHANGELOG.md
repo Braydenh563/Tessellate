@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Chat and Ask, model off: "What's on today?" (and "what do I have today", "anything on today", "what's happening tomorrow") answers the day's agenda, "Nothing is planned for today." with the next thing coming, rather than the recall's "Today, you wrote nothing down"; "what did I write today" still answers what was written. The chart's "The numbers" fold is an answer fold, not a boxed bar (33 to 28 px; L-chat-467).
 - A clipped quote ends its sentence by itself: the greeting's "Your last note was “I've actually done legs the past…”." loses the stop after the quote, mended where every composer frame is closed (`realise.mend_stops` in `composer_compose.frame`; L-chat-469).
 - Ask, model off: "social skill notes" keeps the notes' number ("four notes about social skills"), the loose band is a sentence ("The last note is only loosely related to social skills.") rather than "More loosely related to", a quoted sentence names its note ("In your Ice Breakers note, you wrote …"), and every chip and answer quotes a name through one helper (`realise.in_quotes`: paired marks, no trailing colon; L-chat-465).
 - Ask: a Matching records card shows three lines of the note, cut at a line with the end faded, so a line ending on a full stop no longer reads "connections.…" (measured on the guide note: 113 to 169 characters at 1440, 68 to 97 at 390; L-chat-466).

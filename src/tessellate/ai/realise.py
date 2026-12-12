@@ -414,6 +414,13 @@ def _clip_spaceless(flat: str, limit: int) -> str:
 _NAME_QUOTES = "\"“”„‟«»"
 
 
+def nothing_planned(when: str) -> str:
+    """A day that has not come holds no notes written then: what is on it is
+    what is planned (R9-8), and so is an empty today asked as an agenda
+    ("what's on today", L-chat-467), never "you wrote nothing down"."""
+    return f"Nothing is planned {when if when.startswith(('on ', 'for ', 'in ', 'next ', 'this ')) else 'for ' + when}."
+
+
 def quoted_name(name: str) -> str:
     """A name as it sits inside quote marks: spaces folded, no quote marks of
     its own at either end and no trailing colon ("Ice Breakers:" is "Ice
