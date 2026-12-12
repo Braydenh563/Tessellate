@@ -6707,8 +6707,8 @@ select {
      honest), folds what it can (words to `.is-icon`), and a line that has
      folded any fact may then take a second row for the remainder. One that
      fits is drawn the same wrapped as not, and a line that overflowed with
-     nothing left to fold was never wide enough to need this. */
-  .entry-meta.note-meta:has(> .is-icon):not(.is-measuring) {
+     nothing left to fold was never wide enough to need this (wrong, L-ui-modernisation-439). */
+  .entry-meta.note-meta:not(.is-measuring) {
     flex-wrap: wrap;
   }
 }

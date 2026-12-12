@@ -660,7 +660,9 @@ function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false
   else fit = graphFitClear(fit, box, width, height, insets, over, nodes, graphNodeRadius);
   if (crowd && Boolean(part) !== Boolean(gcTab.fitPart)) {
     gcTab.fitPart = Boolean(part);
-    if (part) toast("Showing part of the map. Zoom out to see every note.");
+    //: Said only while the Graph is on screen: a fit that finishes after a tab switch
+    //: put this toast over Notes (L-ui-modernisation-445).
+    if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part of the map. Zoom out to see every note.");
   }
   const scale = fit.k;
   const tx = fit.x;

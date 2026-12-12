@@ -2361,7 +2361,7 @@ def test_the_row_swipe_presses_the_rows_own_actions():
     assert "binNoteWithUndo(" in body
     assert 'input[type="checkbox"]' in body, "the reminder swipe presses the row's own Done"
     assert "fetch(" not in body and "api(" not in body, "the swipe calls the row's actions, never the API"
-    menu = app[app.index('label: "ph:trash Move to bin"') :][:200]
+    menu = app[app.index('label: "ph:trash Move to bin",\n') :][:200]
     assert "binNoteWithUndo(" in menu, "the menu row and the swipe must call the same function"
     assert "favourite-btn" in app[app.index("function favouriteButton(") :][:800]
 

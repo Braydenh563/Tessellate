@@ -228,7 +228,7 @@
     const done = await apiPagedList("/reminders?only_done=true", 200).catch(() => null);
     if (!done) return toast(voiceLine("failed", "load your reminders"), true, { retry: clearDoneReminders });
     if (!done.length) return;
-    if (!(await confirmDialog(`Delete ${done.length} completed reminder${done.length === 1 ? "" : "s"}?`))) {
+    if (!(await confirmDialog(`Move ${done.length} completed reminder${done.length === 1 ? "" : "s"} to the bin?`))) {
       return;
     }
     //: One Undo for the lot (INBOX 537): they go to the recycle bin and come

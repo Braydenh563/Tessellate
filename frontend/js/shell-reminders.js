@@ -1321,7 +1321,7 @@ function reminderItem(reminder, label) {
       run: () => openCalendarPage(reminder.id, "outlook"),
       group: "go",
     },
-    { label: "ph:trash Delete", run: deleteReminder, group: "remove", danger: true }
+    { label: "ph:trash Move to bin", run: deleteReminder, group: "remove", danger: true }
   );
   actions.appendChild(kebabMenu(menuItems, `Actions for the reminder “${reminder.text}”`, { vertical: true }));
   row.appendChild(actions);
