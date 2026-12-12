@@ -612,14 +612,24 @@ def _shared_line(group: Group, theme: str, by_id: dict[int, dict], lower) -> str
     holders = [i for i in group.ids if group.name in _tag_list(by_id[i])]
     others = [i for i in group.ids if i not in holders]
     if len(group.ids) > NAMED_MAX:
-        #: A big group says what joins it and how many are linked in, not a
-        #: run of titles: each note is told on its own line below (INBOX 1665 b).
-        more = f", and {realise.count_word(len(others))} more {'is' if len(others) == 1 else 'are'} linked to {'it' if len(holders) == 1 else 'them'}"
-        return f"{theme} {group.joined_by}{more if holders and others else ''}"
+        return _big_shared_line(group, theme, holders, others)
     line = f"{theme} {group.joined_by}: {_names(holders or group.ids, by_id, lower)}"
     if holders and others:
         line += f"; {_names(others, by_id, lower)} {'is' if len(others) == 1 else 'are'} linked to {'it' if len(holders) == 1 else 'them'}"
     return line
+
+
+def _big_shared_line(group: Group, theme: str, holders: list[int], others: list[int]) -> str:
+    """A big group says what joins it and how many are linked in, not a run
+    of titles: each note is told on its own line below (INBOX 1665 b). The
+    link sentence after it names the one linked in, so it is not counted here
+    too, and "your conversation notes share #conversation" said the tag
+    twice: "three of your notes" (L-chat-465)."""
+    more = f", and {realise.count_word(len(others))} more {'is' if len(others) == 1 else 'are'} linked to {'it' if len(holders) == 1 else 'them'}"
+    named_next = bool(group.links) and set(others) <= set(group.links[0])
+    if len(holders) > 1 and theme == f"your {group.name} notes":
+        theme = f"{realise.count_word(len(holders))} of your notes"
+    return f"{theme} {group.joined_by}{more if holders and others and not named_next else ''}"
 
 
 def _group_clause(group: Group, topic: str, theme: str, by_id: dict[int, dict], lower, i: int = 0) -> str:  # noqa: ANN001
@@ -664,7 +674,9 @@ def group_line(group: Group, notes: list[dict], topic: str, lower=_lower, i: int
     if group.band == "loose":
         #: No names: each of these notes is told on its own line below, and a
         #: name here said it twice (INBOX 1665 f).
-        return f"More from {topic}." if group.in_topic else f"More loosely related to {topic}."
+        #: A sentence, not a heading (L-chat-465: "More loosely related to social skill." was a fragment).
+        which = "The last note is" if len(group.ids) == 1 else "The rest are"
+        return f"{which} also filed under {topic}." if group.in_topic else f"{which} only loosely related to {topic}."
     linked = _link_said(group, by_id, lower, i)
     theme = f"your {group.name} notes" if group.name else "two of your notes" if len(group.ids) == 2 else "some of your notes"
     line = _group_clause(group, topic, theme, by_id, lower, i)

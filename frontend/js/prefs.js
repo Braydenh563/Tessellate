@@ -340,5 +340,12 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
     resizePhase.observer.unobserve(el); // Blink ignores a repeat `observe` of a box; unobserved first, it reports
     resizePhase.observer.observe(el);
   }
+  //: A job's box let go (a card the Notes gallery drew and the window took back): watched by no job, unobserved.
+  observeSize.stop = (el, job) => {
+    const jobs = resizePhase.on.get(el);
+    if (!jobs?.delete(job) || jobs.size) return;
+    resizePhase.on.delete(el);
+    resizePhase.observer?.unobserve(el);
+  };
   return { resizeNextFrame, onViewportResize, observeSize };
 })();

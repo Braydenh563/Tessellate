@@ -1325,9 +1325,9 @@
       // and what the notebook had when they were.
       prepared: new Set(),
       context: {},
-      // Where the focus came from, so it can be handed back exactly there when
-      // the tour ends, whether it ends at the last card, at Skip or at Escape.
+      // Where the focus and the page were, handed back however the tour ends (last card, Skip, Escape).
       returnFocus: document.activeElement,
+      returnTo: { tab: tourActiveTab(), section: activeNotesSection() },
     };
     //: **Hidden until it has a place** (INBOX 745 (d): "a wierd blank tour
     //: panel showed in the top left corner for a couple seconds then it righted
@@ -1355,17 +1355,12 @@
     document.documentElement.toggleAttribute("data-touring", false);
     //: The first-run queue's cue that the screen is the next surface's.
     document.dispatchEvent(new Event("tour-closed"));
-    // Finished or skipped, the answer is the same: this person has been offered
-    // the tour and nothing may offer it to them again by itself. Kept beside
-    // `onboardingDone`, and mirrored to the notebook's own preferences by
-    // app.js's MIRRORED_UI_EXTRAS, because a desktop shell that loses its
-    // profile is exactly how "onboarding shows every time" was reported.
+    //: Finished or skipped, the tour has been offered and nothing offers it again by itself. Kept beside `onboardingDone`
+    //: and mirrored to the notebook (app.js MIRRORED_UI_EXTRAS): a shell that lost its profile is how "onboarding shows
+    //: every time" was reported. With storage blocked the tour still ran, it just cannot remember that it did.
     try {
       prefs.set("tourDone", "1");
-    } catch (error) {
-      // A browser with storage blocked still gets the tour, it just cannot
-      // remember that it did. Refusing to run would be the worse failure.
-    }
+    } catch {}
     //: Settings, if the tour opened it, is closed with the tour: it was opened
     //: to be pointed at, and left up it covers the page the focus goes back to.
     if (run.openedSettings && settingsModalOpen()) {
@@ -1373,7 +1368,12 @@
     }
     //: And the folds it opened to reach a control are folded again.
     for (const fold of run.openedFolds || []) fold.open = false;
-    focusBackTo(run.returnFocus, "#tab-bar [aria-selected='true']");
+    //: Back where it started (L-world-class-944): the Notes section first (no history step while hidden), tab, focus.
+    const { tab, section } = run.returnTo;
+    if (activeNotesSection() !== section) showNotesSection(section);
+    Promise.resolve(tab && tourActiveTab() !== tab && switchTab(tab)).finally(() =>
+      focusBackTo(run.returnFocus, "#tab-bar [aria-selected='true']")
+    );
     toastYield();
     if (finished) {
       toast("That is the tour. Settings, help and guide has it again whenever you want it.");
@@ -1388,14 +1388,17 @@
     }
     tourRun.index += 1;
     tourRun.direction = 1;
-    tourStep();
+    tourStepSoon();
   }
+
+  //: No geometry in an input handler (L-world-class-945): a press moves the index, the walk runs once, next frame.
+  const tourStepSoon = () => tourStepSoon.due || ((tourStepSoon.due = true), afterFrames(() => tourStep((tourStepSoon.due = false)), 1));
 
   function tourBack() {
     if (!tourRun || tourRun.index === 0) return;
     tourRun.index -= 1;
     tourRun.direction = -1;
-    tourStep();
+    tourStepSoon();
   }
 
   // --- wiring -----------------------------------------------------------------
@@ -1461,10 +1464,7 @@
     true
   );
 
-  //: A window resized, or a surface scrolled under a step, moves the control the
-  //: card is pointing at, and a card left where it was is then pointing at
-  //: nothing. Captured on scroll so it hears scrolling inside a panel too, which
-  //: does not bubble.
+  //: A resize, or a scroll under a step (captured: a panel's scroll does not bubble), moves the control the card points at.
   function tourReflowRead() {
     if (!tourRun || !tourRun.el || !tourRun.step) return null;
     //: A resize can carry the window across the phone breakpoint, where a step
@@ -1491,9 +1491,9 @@
     }
     tourPosition();
   }
-  const tourReflow = () => tourReflowWrite(tourReflowRead()); // the resize job (prefs.js) runs the two halves apart
   onViewportResize({ read: tourReflowRead, write: tourReflowWrite });
-  window.addEventListener("scroll", tourReflow, true);
+  const tourReflow = { read: tourReflowRead, write: tourReflowWrite }; // a scroll asks for it next frame (L-world-class-945)
+  window.addEventListener("scroll", () => tourRun && resizeNextFrame(tourReflow), { capture: true, passive: true });
 
   //: Settings, help and guide: one filled button for the whole tour, then one
   //: row per section, built from TOUR_SECTIONS so a section added to that

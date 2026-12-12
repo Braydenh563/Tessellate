@@ -1087,12 +1087,6 @@ function chip(text, extraClass = "", onClick = null) {
   return span;
 }
 
-//: One filled button per dialog (DESIGN.md, "Buttons: the ramp"): a stage-gated pair hands the fill from `a` to `b` when b's turn comes.
-function stagePrimary(a, b, bTurn) {
-  $(a)?.classList.toggle("ghost", !!bTurn);
-  $(b)?.classList.toggle("ghost", !bTurn);
-}
-
 //: The one "working" ring (DESIGN.md, "Something is working on it"): in a label write `ph:spin Working…`. All of it is the `.spinner` class.
 function spinnerEl() {
   const el = document.createElement("span");
@@ -1104,6 +1098,7 @@ function spinnerEl() {
 //: A busy button: disabled, `aria-busy`, the ring first. `label` swaps the words meanwhile; off puts back exactly what was there. Idempotent.
 function setBusy(button, busy, label = null) {
   if (!button) return;
+  if (button.showModal) return setBusy.dialog(button, busy);
   if (busy) {
     if (!button._busyWas) {
       button._busyWas = { kids: [...button.childNodes], disabled: button.disabled };

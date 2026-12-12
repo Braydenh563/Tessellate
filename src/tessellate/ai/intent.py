@@ -305,12 +305,13 @@ _ASKS = frozenset("what which who when where why how show find list summarise su
 
 
 def _feeling(message: str, text: str) -> bool:
-    """A short statement that is clearly glad or upset and asks for nothing: a
-    remark to talk back to, not a search (VADER, L-chat-394)."""
+    """A short remark that is clearly glad or upset and asks for nothing: talked
+    back to, not searched (VADER, L-chat-394). Only a sentence shaped like a
+    remark is read (`sentiment.remark_band`, L-world-class-930)."""
     words = text.split()
     if "?" in message or len(words) > 8 or not _ASKS.isdisjoint(words):
         return False
-    return sentiment.band(message) != "neu"
+    return sentiment.remark_band(message) != "neu"
 
 
 #: Keys that sit next to each other on one row, three in a row either way.

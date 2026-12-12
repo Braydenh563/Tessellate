@@ -73,3 +73,12 @@ def test_one_memory_cap_in_the_field_the_route_and_the_tool(client):
 def test_an_up_to_field_is_named_by_its_label_not_its_code_name():
     assert validation_copy.sentence("float_parsing", "up_to") == "Check the turn to stop at and try again."
     assert "up to" not in validation_copy.sentence("float_parsing", "body.up_to")
+
+
+def test_tag_rename_and_merge_name_the_field_in_the_empty_copy_478(client):
+    renamed = client.post("/tags/rename", json={"old": "a", "new": ""})
+    assert renamed.status_code == 422
+    assert "new tag name" in str(renamed.json()), renamed.text
+    assert "The new can't" not in renamed.text
+    merged = client.post("/tags/merge", json={"names": ["a"], "into": ""})
+    assert "tag name to merge into" in merged.text, merged.text

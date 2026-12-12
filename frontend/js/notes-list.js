@@ -106,10 +106,12 @@ function restoreNoteControl(held) {
 async function openNoteEditor(id, { focusTags = false } = {}) {
   if (appState.get("note") !== null && appState.get("note") !== id && !(await noteFormMayClose())) return false;
   if (appState.get("note") !== id) {
+    const formWasOpen = appState.get("note") !== null;
     noteFormDirty = false;
     noteFormDraft = null;
-    //: The copy kept on this device goes with it (note-edit-panels.js).
-    if (typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
+    //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
+    //: nobody has opened yet stays, and its note's form restores it (L-general-461).
+    if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
   }
   const prevEditing = appState.get("note");
   setEditingNote(id);
@@ -150,6 +152,7 @@ function swapNoteRows(...ids) {
     }
     old.replaceWith(li);
   }
+  noteWindow.masonry?.changed();
   applyEntryListTabOrder(list);
   return true;
 }
@@ -567,8 +570,9 @@ const MD_INLINE_MARKS = {
 // The last is `<u>`, `<sup>` or `<sub>`, the three the Underline, Superscript and Subscript actions write
 // (documents-md-actions.js): balanced, no attributes, plain text inside; appendInlineRun builds each as an element
 // of our own, and any other tag, or one with an attribute, stays text (L-general-437).
+// The `<u>` run text is a named group (`htmltext`) so the numbered capture count stays at fourteen; readers take the last group.
 const INLINE_MD =
-  /`([^`\n]+)`|\*\*([^*\n]+?)\*\*|~~([^~\n]+?)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=\n]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+\n]+?)\+\+|\*([^*\n]+?)\*|!\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}|<(?<htmlmark>u|sup|sub)>([^<\n]{1,500}?)<\/\k<htmlmark>>/g;
+  /`([^`\n]+)`|\*\*([^*\n]+?)\*\*|~~([^~\n]+?)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=\n]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+\n]+?)\+\+|\*([^*\n]+?)\*|!\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}|<(?<htmlmark>u|sup|sub)>(?<htmltext>[^<\n]{1,500}?)<\/\k<htmlmark>>/g;
 
 // `appendInline`'s own grammar, before it was merged into renderInlineMarkdown
 // below: adds `__bold__`/`_italic_` and bare `https://…` autolinking, and its
@@ -1860,7 +1864,10 @@ const NOTE_WINDOW = { first: 12, run: 50 };
 function noteRowFor(id) {
   const list = document.getElementById("entry-list");
   if (!list || id == null || id === "") return null;
-  if (noteWindow.win && noteWindow.list === list) noteWindow.win.rowFor(Number(id));
+  if (noteWindow.win && noteWindow.list === list) {
+    noteWindow.win.rowFor(Number(id));
+    noteWindow.masonry?.changed();
+  }
   const key = CSS.escape(String(id));
   return list.querySelector(`:scope > li[data-id="${key}"]`) || list.querySelector(`li[data-id="${key}"]`);
 }
@@ -1870,6 +1877,7 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
     //: The window stays; the new rows join its end and the rows built say how many there are now.
     noteWindow.items = items;
     noteWindow.win.add(list, grown);
+    noteWindow.masonry?.changed();
     for (const li of list.querySelectorAll(":scope > li[aria-setsize]")) li.setAttribute("aria-setsize", items.length);
     afterChunk?.();
     return;
@@ -1897,14 +1905,22 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
     },
     stays: (li) => li.contains(document.activeElement) || Number(li.dataset.id) === appState.get("note")
       || li.matches(':has(textarea, details[open], [contenteditable="true"], .action-menu:not(.hidden))'),
-    onFill: (li) => entryCardControls(li, li.tabIndex === 0),
-    onSettle: settled,
+    //: Every row the window builds or folds back is placed again in the Cards gallery (notes-list-view-late.js).
+    onFill: (li) => {
+      entryCardControls(li, li.tabIndex === 0);
+      noteWindow.masonry?.changed();
+    },
+    onSettle: () => {
+      noteWindow.masonry?.changed();
+      settled?.();
+    },
   });
   noteWindow.win = win;
   noteWindow.fill = win.fill;
   //: A redraw builds the rows that were built before it (the same place in
   //: the list), the note being jumped to or edited, or the first screenful.
   win.add(list, items, (item, i) => (keep.size ? keep.has(item[0].id) : i < NOTE_WINDOW.first));
+  noteWindow.masonry?.changed();
   afterChunk?.();
 }
 

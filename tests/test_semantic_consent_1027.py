@@ -62,10 +62,12 @@ def test_nothing_downloads_by_default():
 
 
 def test_the_answer_round_trips_and_marks_the_question_answered(client):
+    """The answer is the switch's write and then the answer said (intent moved by
+    L-world-class-943: a general write no longer settles the question)."""
     prefs = client.get("/preferences").json()
     assert prefs["semantic_auto_install"] is False
     assert prefs["semantic_choice_made"] is False
-    reply = client.put("/preferences", json={"semantic_auto_install": True})
+    reply = client.put("/preferences", json={"semantic_auto_install": True, "answered": "semantic"})
     assert reply.status_code == 200
     prefs = client.get("/preferences").json()
     assert prefs["semantic_auto_install"] is True
@@ -73,7 +75,7 @@ def test_the_answer_round_trips_and_marks_the_question_answered(client):
 
 
 def test_a_no_is_an_answer_too(client):
-    reply = client.put("/preferences", json={"semantic_auto_install": False})
+    reply = client.put("/preferences", json={"semantic_auto_install": False, "answered": "semantic"})
     assert reply.status_code == 200
     prefs = client.get("/preferences").json()
     assert prefs["semantic_auto_install"] is False
@@ -166,7 +168,8 @@ def test_the_status_offers_once_and_stops_when_answered(client, monkeypatch):
     deps.get_embeddings().awaiting_consent = True
     reply = client.get("/models/status").json()["semantic_offer"]
     assert reply is True
-    client.put("/preferences", json={"semantic_auto_install": False})
+    # Answered as the notice answers: the switch with `answered` (L-world-class-943).
+    client.put("/preferences", json={"semantic_auto_install": False, "answered": "semantic"})
     reply = client.get("/models/status").json()["semantic_offer"]
     assert reply is False
 

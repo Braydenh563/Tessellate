@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent
 from tessellate.core.database import Entry, Reminder
 from sqlalchemy.orm import Session
 from tessellate.core import deps
@@ -393,7 +393,7 @@ def _restore_note(session: Session, args: dict) -> dict:
     # guard quietly missing from one tool while the rest of the shape (and
     # the code review) looks correct.
     entry = manager.get_entry(session, int(args["note_id"]))
-    if entry is None:
+    if entry is None or (entry.is_private and outside_agent()):
         raise ToolError(f"No note with id {args.get('note_id')}")
     if entry.is_private:
         raise ToolError(

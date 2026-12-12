@@ -519,7 +519,7 @@
     <div id="recovery-key-offer">
       <p class="muted">Forget your password, and a recovery key sets a new one with your private notes kept. Recommended.</p>
       <div class="row right space-dialog-actions">
-        <button type="button" class="ghost small" id="recovery-key-skip">Skip for now</button>
+        <button type="button" class="ghost small" id="recovery-key-skip" data-close-dialog="recovery-key-dialog">Skip for now</button>
         <button type="button" class="accent small" id="recovery-key-make">Make a recovery key</button>
       </div>
     </div>
@@ -2669,7 +2669,7 @@ Link to another note with [[its first few words]]."></textarea>
                 <button type="button" id="notes-view-rows" class="active icon-only"
                   title="Compact rows: more notes on screen" aria-label="Show notes as compact rows"><i class="ph ph-rows" aria-hidden="true"></i></button>
                 <button type="button" id="notes-view-cards"
-                  title="Cards, a full preview of each note" aria-label="Show notes as cards" class="icon-only"><i class="ph ph-squares-four" aria-hidden="true"></i></button>
+                  title="Cards: a gallery of whole notes, in columns on a wide window" aria-label="Show notes as cards" class="icon-only"><i class="ph ph-squares-four" aria-hidden="true"></i></button>
               </div>
             </div>
             <div class="dock-actions">
@@ -5058,7 +5058,7 @@ Link to another note with [[its first few words]]."></textarea>
               sort and manage them.</p>
           </div>
           <ul id="doc-list" data-holds-notebook class="doc-list"></ul>
-          <p id="doc-empty" class="muted empty-line hidden">No documents yet: start typing on the right, or press ＋ New.</p>
+          <p id="doc-empty" class="muted empty-line hidden">No documents yet: start typing on the right, or press New.</p>
           <button id="doc-browse-all" class="ghost small conv-browse-all" type="button"
             title="Search, sort and manage every document"><i class="ph ph-books ph-lead" aria-hidden="true"></i> All in Library <i class="ph ph-arrow-right ph-trail" aria-hidden="true"></i></button>
         </div>
@@ -6253,7 +6253,7 @@ Link to another note with [[its first few words]]."></textarea>
           <!-- `data-fold-narrow`: below 600 it is a row of the ⋯ (`foldDockActions`);
                shown, it left the title 79px of its 117 at 390 (Brief 85). -->
           <button id="reminder-clear-done" class="ghost small" data-fold-narrow
-            title="Delete every completed reminder"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
+            title="Move every completed reminder to the bin"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
           <!-- The '?' every other tab's dock ends with (WORLD_CLASS_PLAN A8):
                the `data-help-for` recipe, after the actions and before the menu. -->
           <button type="button" id="reminders-help-toggle" class="icon-only ghost small graph-help-toggle"
@@ -6412,7 +6412,7 @@ Link to another note with [[its first few words]]."></textarea>
               <select id="library-sort" aria-label="Sort the library" title="Sort the library">
                 <option value="recent">Newest first</option>
                 <option value="oldest">Oldest first</option>
-                <option value="az">A–Z</option>
+                <option value="az">A to Z</option>
                 <option value="biggest">Biggest first</option>
               </select>
               <div class="seg seg-compact library-view" id="library-view" role="group"

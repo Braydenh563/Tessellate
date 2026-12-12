@@ -24,7 +24,8 @@ def test_the_agenda_with_no_day_is_the_dated_list(say, question):
 @pytest.mark.parametrize("question", ["whats on tmrw", "what's on tomorrow"])
 def test_a_day_ahead_is_planned_not_written(say, question):
     text = say(question)
-    assert text == "Nothing is planned for tomorrow." and "wrote" not in text
+    #: The plan's own answer now, so it goes on to the next thing coming (L-chat-467): it was the recall's empty window.
+    assert text.startswith("Nothing is planned for tomorrow.") and "wrote" not in text
 
 
 def test_anything_important_this_week_is_the_week(say):

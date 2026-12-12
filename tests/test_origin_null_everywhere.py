@@ -84,9 +84,12 @@ def test_the_sandbox_exception_reads_only_and_only_the_runtime(client):
 def test_a_null_origin_take_leaves_a_held_hand_off_alone(client):
     """L-general-122 (one item): with Origin null and no session, `/origin-handoff/take` cleared it."""
     local = _local(client)
-    assert local.post("/origin-handoff/put", json={"items": {"theme": "dark"}}, headers={"Origin": LOCAL}).status_code == 200
-    assert local.post("/origin-handoff/take", headers=NULL).status_code == 403
-    taken = local.post("/origin-handoff/take", headers={"Origin": "http://localhost:8795"})
+    put = local.post("/origin-handoff/put", json={"items": {"theme": "dark"}}, headers={"Origin": LOCAL})
+    assert put.status_code == 200
+    # The take carries the put's secret since L-general-456; the null origin is still refused with it.
+    secret = {"secret": put.json()["secret"]}
+    assert local.post("/origin-handoff/take", json=secret, headers=NULL).status_code == 403
+    taken = local.post("/origin-handoff/take", json=secret, headers={"Origin": "http://localhost:8795"})
     assert taken.json() == {"items": {"theme": "dark"}}
 
 

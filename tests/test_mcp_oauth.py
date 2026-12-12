@@ -233,3 +233,18 @@ def test_the_docker_bridge_counts_as_this_computer_only_when_compose_says_so(cli
     with_switch, from_public = bridge.get(path), public.get(path)
     assert without.status_code == 403 and with_switch.status_code == 200
     assert from_public.status_code == 403
+
+
+def test_a_flood_of_authorize_requests_cannot_fill_every_slot(client):
+    """L-general-454: 25 unanswered requests from one app filled all 20
+    waiting slots for ten minutes; an app now keeps its newest few, and
+    another app's request still gets a slot."""
+    flooder = _register(client).json()["client_id"]
+    for _ in range(25):
+        assert _authorize(client, flooder).status_code == 303
+    waiting = client.get("/mcp-oauth/requests").json()["requests"]
+    assert len(waiting) == mcp_oauth.PENDING_PER_CLIENT
+    other = _register(client).json()["client_id"]
+    assert _authorize(client, other).status_code == 303
+    names = [row["id"] for row in client.get("/mcp-oauth/requests").json()["requests"]]
+    assert len(names) == mcp_oauth.PENDING_PER_CLIENT + 1

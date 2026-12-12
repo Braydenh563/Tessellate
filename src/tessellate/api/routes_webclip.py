@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import entry_out, routes_entries, routes_files
-from tessellate.api.schemas import EntryCreate, EntryOut
+from tessellate.api.schemas import EntryCreate, EntryOut, EntryUpdate
 from tessellate.core import deps, webclip, webimage
 from tessellate.core.config import user_now
 from tessellate.core.deps import get_session
@@ -128,6 +128,10 @@ class ClipPageOut(BaseModel):
     entry: EntryOut
     #: The page was clipped before: this is the note it made then.
     existing: bool
+    #: A repeat clip's new selection was added to that note (L-world-class-942),
+    #: and `before` is the note as it was, the way back for the window's Undo.
+    highlighted: bool = False
+    before: str | None = None
 
 
 def _page_address(raw: str) -> str:
@@ -143,14 +147,34 @@ def _plain_title(raw: str, url: str) -> str:
     return " ".join(raw.split())[:300] or urlparse(url).hostname or "Clipped page"
 
 
+def _flat(text: str) -> str:
+    return " ".join(text.replace("\n>", "\n").split())
+
+
+def _highlight(session: Session, note, selection: str, response: Response) -> ClipPageOut:  # noqa: ANN001
+    """A page clipped again: a new selection goes under its note as a dated
+    highlight, the way Readwise and the Evernote clipper keep each passage; one
+    already there, or a repeat with nothing selected, changes nothing."""
+    before = note.content or ""
+    if not selection or _flat(selection) in _flat(before):
+        return ClipPageOut(entry=entry_out.to_out(session, note), existing=True)
+    day = user_now(deps.get_config()).date().isoformat()
+    quote = "\n".join(f"> {line}" if line.strip() else ">" for line in selection.splitlines())
+    content = f"{before.rstrip()}\n\n### Highlight, {day}\n\n{quote}\n"
+    entry = routes_entries.update_entry(note.id, EntryUpdate(content=content), response, session, if_match=None)
+    manager.log_action(session, "web_clipped", "entry", note.id, detail="a highlight added to the clipped page")
+    session.commit()
+    return ClipPageOut(entry=entry, existing=True, highlighted=True, before=before)
+
+
 @router.post("/clip-page", response_model=ClipPageOut, status_code=201)
 def clip_page(body: ClipPageIn, response: Response, session: Session = Depends(get_session)) -> ClipPageOut:
     url = _page_address(body.url)
     already = notes_repo.by_source_url(session, url)
+    selection = body.selection.strip()
     if already is not None:
         response.status_code = 200
-        return ClipPageOut(entry=entry_out.to_out(session, already), existing=True)
-    selection = body.selection.strip()
+        return _highlight(session, already, selection, response)
     if selection:
         extracted = {
             "title": _plain_title(body.title, url),

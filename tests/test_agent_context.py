@@ -17,8 +17,12 @@ from __future__ import annotations
 
 import json
 
+import importlib
+
 from tessellate.ai import agent
-import tessellate.ai.plan_writes  # noqa: F401 - registers the plan reader agent.py asks for; run alone, this file failed without it
+
+# Registers the plan reader agent.py asks for; run alone, this file failed without it.
+importlib.import_module("tessellate.ai.plan_writes")
 
 
 class _Session:
