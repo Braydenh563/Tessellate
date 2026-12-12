@@ -550,10 +550,17 @@
     return el;
   }
 
+  //: MathLive's half (math-field.js `mathFieldConfigure.late`, fetched on the first formula): a spoken label for every formula and
+  //: a redraw of one this subset had to guess at (L-documents-182).
+  function docMathLate(node, tex, display, problem) {
+    if (typeof ensureModule !== "function") return;
+    ensureModule("mathField").then((ok) => ok && window.mathFieldConfigure?.late?.(node, tex, display, problem));
+  }
+
   function docMathRender(tex, display = false) {
     const tree = docMathTree(tex, display);
     const drawn = docMathNumbered(tree, docMathElement(tree));
-    if (!tree.problem) return drawn;
+    if (!tree.problem) return docMathLate(drawn, tex, display, ""), drawn;
     //: **A formula the parser had to guess at says so** (audit 1102 DX18): an
     //: error tint and a title naming the first thing it could not read, on one
     //: wrapper so the Live widget, the Read view and a note card all get it
@@ -563,6 +570,7 @@
     mark.className = "md-math-error";
     mark.title = `Not drawn as written: ${tree.problem}.`;
     mark.append(drawn);
+    docMathLate(mark, tex, display, tree.problem);
     return mark;
   }
 
