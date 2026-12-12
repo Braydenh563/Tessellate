@@ -11,7 +11,6 @@ import json
 
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
@@ -42,7 +41,7 @@ class WhiteboardObjectIn(WhiteboardObjectBase):
 
 def _made_by_key(db: Session, model: type, key: str | None):
     """The row a resend from the board outbox (L-whiteboard-109) already made under `key`, or None."""
-    return db.scalars(select(model).where(model.client_key == key)).first() if key else None
+    return whiteboard_repo.made_by_key(db, model, key) if key else None
 
 
 def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
