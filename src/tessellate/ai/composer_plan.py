@@ -496,10 +496,6 @@ def _range_words(start: date, end: date, said: str, today: date) -> str:
 _WEEKDAYS = ("mon", "tues", "wednes", "thurs", "fri", "satur", "sun")
 
 
-#: "my uni days this week are Tuesday and Thursday" is the week it was written in, not a habit (L-chat-473).
-_ONE_WEEK = lazy_compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.I)
-
-
 def _habit_events(ctx: Ctx, day: date) -> list[Event]:
     """The habits of the notes ("Gym on Monday, Wednesday and Friday at 7am", "every Tuesday") that fall on `day`,
     for a question about that one day: a habit is no deadline in a week's list, but it is on its days (W8 B14)."""
@@ -511,7 +507,7 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
             continue
         title = study.title_of(content)
         for sentence in _dated_lines(content):
-            if _ONE_WEEK.search(sentence) or not recognise.recurring_schedule(sentence) or recognise_questions.logged_day(sentence, title):
+            if recognise.names_one_week(sentence) or not recognise.recurring_schedule(sentence) or recognise_questions.logged_day(sentence, title):
                 continue
             text = _plain(sentence)
             if name.search(sentence) and 3 <= len(text) <= 160:

@@ -15,9 +15,9 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import recognise
 from tessellate.core.lazyre import lazy_compile
 
-_WEIGHT = r"(\d+(?:\.\d+)?\s?(?:kg|kgs|lbs?|kilos?|pounds)\b)"
 #: "how much can I squat", "how heavy is my squat", "what is my bench".
 _LIFT = lazy_compile(r"^(?:how (?:much|heavy)|what)\s+(?:(can) i (\w+)|(?:is|was) my (\w+)(?: max)?)$")
 #: "how many nights in Kyoto", "how many nights in total in Japan", "how many nights in Japan in total".
@@ -66,13 +66,21 @@ def _lift(q: str, views: list):  # noqa: ANN202
         return None
     word = m.group(2) or m.group(3)
     #: "squat 80kg", "deadlift PR today: 110kg": the weight after the lift's name, within its clause.
-    near = re.compile(rf"\b{re.escape(word)}\w*\b[^\d.,;]{{0,24}}?{_WEIGHT}", re.I)
+    near = re.compile(rf"\b{re.escape(word)}\w*\b", re.I)
     for view, s in _sentences(views):
-        if found := near.search(s.text):
-            weight = found.group(1).replace(" ", "")
+        if (found := near.search(s.text)) and (weight := _weight_after(s.text, found.end())):
             line = f"You can {word} {weight}." if m.group(1) else f"Your {word} {_verb(q)} {weight}."
             return line, view, s
     return None
+
+
+def _weight_after(text: str, start: int) -> str:
+    """The first mass the recogniser reads within a clause after `start`, as written ("110kg"); "" when none."""
+    for m in recognise.measures(text):
+        gap = text[start : m.at]
+        if m.at >= start and m[0] == "mass" and len(gap) <= 24 and not re.search(r"[\d.,;]", gap):
+            return text[m.at : m.end].replace(" ", "")
+    return ""
 
 
 def _verb(q: str) -> str:

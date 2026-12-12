@@ -1963,6 +1963,26 @@ def amount_minutes(amount: str, unit: str) -> int:
 _NAMES_A_TIME = lazy_compile(r"\b(?:week|day|today|tomorrow|weekend|month|morning|afternoon|evening|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", re.I)
 
 
+_ONE_WEEK_SAID = re.compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.IGNORECASE)
+_CITES_DATE = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", re.IGNORECASE)
+_AMOUNT_WORD = re.compile(r"\d (?:hours?|hrs?|minutes?|mins?|days?|km|miles?|kg|lbs?|pounds?|dollars?|euros?)\b|[£$€%]", re.IGNORECASE)
+
+
+def names_one_week(text: str) -> bool:
+    """True when `text` is written for one week or day ("this week", "today"), not as a habit."""
+    return bool(_ONE_WEEK_SAID.search(text or ""))
+
+
+def cites_a_date(text: str) -> bool:
+    """True when `text` cites a date: a day and month, a weekday, today or tomorrow."""
+    return bool(_CITES_DATE.search(text or ""))
+
+
+def names_an_amount(text: str) -> bool:
+    """True when `text` holds a money, percent, time or distance or weight figure."""
+    return bool(_AMOUNT_WORD.search(text or ""))
+
+
 def names_a_time(text: str) -> bool:
     """True when `text` names a day, a part of one, a week or a month."""
     return bool(_NAMES_A_TIME.search(text or ""))

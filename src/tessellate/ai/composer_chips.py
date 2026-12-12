@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_chat, composer_figures, composer_frame, realise
+from tessellate.ai import composer_chat, composer_figures, composer_frame, realise, recognise
 
 MAX_CHIPS = 4
 #: The generic trio (`composer_talk.acts_for`): only on a first turn or after a stumped one.
@@ -162,7 +162,7 @@ WEEK_CHIP = "What else is on that week?"
 def week_chips(frame: dict, today: str, said: str = "") -> list[str]:
     """The agenda of a coming day's week; offered after the other chips, only where they leave room,
     and where the answer itself cites a date (a month, a weekday or a day number) to build the week on."""
-    cited = not said or re.search(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", said, re.I)
+    cited = not said or recognise.cites_a_date(said)
     return [WEEK_CHIP] if cited and any(d > today for d in (frame or {}).get("dates") or []) else []
 
 
