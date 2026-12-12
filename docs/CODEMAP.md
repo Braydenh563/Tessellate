@@ -1356,19 +1356,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:265 |
-| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:320 |
-| `dashStatsButton` | frontend/js/dashboard-widgets.js:638 |
-| `dashStreak` | frontend/js/dashboard-widgets.js:626 |
-| `dashWidgetRow` | frontend/js/dashboard-widgets.js:384 |
-| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:358 |
-| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:496 |
-| `moveDashWidget` | frontend/js/dashboard-widgets.js:365 |
-| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:597 |
-| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:525 |
-| `renderDashboard` | frontend/js/dashboard-widgets.js:25 |
-| `renderStreakWidget` | frontend/js/dashboard-widgets.js:644 |
-| `stopArt` | frontend/js/dashboard-widgets.js:594 |
+| `dashFillingSkeleton` | frontend/js/dashboard-widgets.js:264 |
+| `dashFillingSkeletonDone` | frontend/js/dashboard-widgets.js:319 |
+| `dashStatsButton` | frontend/js/dashboard-widgets.js:637 |
+| `dashStreak` | frontend/js/dashboard-widgets.js:625 |
+| `dashWidgetRow` | frontend/js/dashboard-widgets.js:383 |
+| `dashWidgetToggle` | frontend/js/dashboard-widgets.js:357 |
+| `dashWidgetsSummary` | frontend/js/dashboard-widgets.js:495 |
+| `moveDashWidget` | frontend/js/dashboard-widgets.js:364 |
+| `refreshArtForTheme` | frontend/js/dashboard-widgets.js:596 |
+| `renderDashWidgetsList` | frontend/js/dashboard-widgets.js:524 |
+| `renderDashboard` | frontend/js/dashboard-widgets.js:29 |
+| `renderStreakWidget` | frontend/js/dashboard-widgets.js:643 |
+| `stopArt` | frontend/js/dashboard-widgets.js:593 |
 
 ### frontend/js/dashboard-cards.js (22)
 

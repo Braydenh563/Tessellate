@@ -17,7 +17,7 @@ def test_the_widget_loop_checks_between_slices():
 
 
 def test_away_reads_the_tab_page_class():
-    line = next(l for l in JS.splitlines() if l.startswith("renderDashboard.away ="))
+    line = next(ln for ln in JS.splitlines() if ln.startswith("renderDashboard.away ="))
     assert '"tab-dashboard"' in line and '"hidden"' in line
 
 
