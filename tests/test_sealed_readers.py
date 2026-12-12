@@ -86,7 +86,7 @@ HANDS_ON = {
     "api/routes_import.py::folder_zip": "export_folder writes sealed files through sealed_files (the notebook and a space export)",
     "api/routes_recordings.py::label_speakers_by_voice": "_label_in_background reads through sealed_files.for_background",
     "api/routes_recordings.py::start_transcription": "_transcribe_in_background reads through sealed_files.for_background",
-    "api/wb_items.py::create_object": "media_process skips a sealed file",
+    "api/wb_items.py::_process_image": "media_process skips a sealed file (create_object and the bulk add, L-whiteboard-108)",
     "core/media_process.py::process_committed_upload_ids": "process_committed_upload skips a sealed file",
     "core/media_process.py::process_referenced_uploads": "process_committed_upload skips a sealed file",
     "entry/export_folder.py::export": "_write_note reads through sealed_files",
