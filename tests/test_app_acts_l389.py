@@ -129,18 +129,19 @@ def test_a_study_session_is_a_reminder_with_its_words(session):
 
 
 @pytest.mark.parametrize(
-    ("said", "key", "value", "word"),
+    ("said", "key", "value", "word", "start"),
     [
-        ("turn off spell check", "spelling_variant", "off", "spell check"),
-        ("turn on spell check", "spelling_variant", "auto", "spell check"),
-        ("turn on the night run", "autonomous_tasks_enabled", True, "night run"),
-        ("turn off grammar check", "grammar_check", False, "grammar check"),
-        ("turn on the desktop companion", "desktop_companion", True, "desktop companion"),
-        ("change my persona to Coch", "active_persona", "Coach", "Coach"),
+        ("turn off spell check", "spelling_variant", "off", "spell check", "auto"),
+        ("turn on spell check", "spelling_variant", "auto", "spell check", "off"),
+        ("turn on the night run", "autonomous_tasks_enabled", True, "night run", False),
+        ("turn off grammar check", "grammar_check", False, "grammar check", True),
+        ("turn on the desktop companion", "desktop_companion", True, "desktop companion", False),
+        ("change my persona to Coch", "active_persona", "Coach", "Coach", "Atlas"),
     ],
 )
-def test_a_server_setting_changes_on_confirm_and_undo_restores_it(session, said, key, value, word):
+def test_a_server_setting_changes_on_confirm_and_undo_restores_it(session, said, key, value, word, start):
     config = deps.get_config()
+    config.set_preference(key, start)
     config.set_preference("autonomous_tasks_enabled", False)
     config.set_preference("desktop_companion", False)
     config.set_preference("grammar_check", True)

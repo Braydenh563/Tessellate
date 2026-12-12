@@ -384,7 +384,9 @@ _BOARD_INTENTS = frozenset({
 })
 
 
-_OWN_TOPIC_INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
+#: The app acts (L-chat-389 to 391): their sentences ride the boards topic, and the settings one is named in Settings help too.
+_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
+_OWN_TOPIC_INTENTS = frozenset({"set_setting", "study_open", "board_rename", "board_copy", "note_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
 
 
 def guide_topic() -> dict:
@@ -405,7 +407,7 @@ def guide_topic() -> dict:
 
 def guide_topic_boards() -> dict:
     """The second acts topic: the whiteboard, mind map, document and skill sentences (L-chat-60), split off to stay in the reply budget."""
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent in _BOARD_INTENTS]
+    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent in _BOARD_INTENTS | _APP_BOARD_INTENTS]
     return {
         "id": "chat-acts-boards",
         "title": "Boards, maps and documents by sentence",
@@ -562,7 +564,7 @@ NO_MODEL_READS = frozenset({
 #: how-to that reads as one of these acts keeps its topic first, the act's
 #: own line next; one whose words reached another topic gets the act first.
 ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
-    "board_rename": ("whiteboard",), "board_copy": ("whiteboard",), "note_export": ("export",), "set_setting": ("settings",), "study_open": ("study",),
+    "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",),
     "chat_sort": ("chat-list",), "chat_group": ("chat-list",), "chat_rename": ("chat-list",), "chat_pin": ("chat-list",), "chat_folder": ("chat-list",),
     "reminder": ("reminders", "reminders-controls"), "complete": ("tasks",), "uncomplete": ("tasks",), "cancel": ("tasks",), "snooze": ("tasks",), "reschedule": ("reminders", "tasks"), "archive": ("archive",), "unarchive": ("archive",), "tag_many": ("tags-categories",), "make_board": ("whiteboard",), "meeting": ("meetings", "voice"), "link": ("links",),
     "unlink": ("links",), "tag": ("tags-categories", "tag-manager", "suggested-tags"),

@@ -26,7 +26,7 @@ OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "set_setting
 _LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
 _BOARD_WORD = r"(?:board|mind ?map|map)"
 _NO_NAME = frozenset({"a", "an", "the", "my", "this", "that", "it", "all", "every", "note", "notes"})
-_PREPOSITION_END = lazy_compile(r"\b(?:on|in|off|from|of|to|onto|into)$", re.I)
+_PREPOSITION_END = lazy_compile(r"\b(?:on|in|off|from|of|to|onto|into|the|a|an|my)$", re.I)
 
 _RENAME = lazy_compile(rf"{_LEAD}(?:rename|retitle)\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+(?:to|as)\s+(?P<new>.+)$", re.I)
 _RENAME_NAMED = lazy_compile(rf"{_LEAD}change the name of\s+(?:the |my )?(?P<old>.+?)\s+{_BOARD_WORD}\s+to\s+(?P<new>.+)$", re.I)
@@ -116,27 +116,44 @@ def _read_persona(text: str) -> dict | None:
     return None
 
 
-def read(text: str, reminder) -> dict | None:  # noqa: ANN001
-    """The act `text` is, or None. `reminder` reads "remind me to ..." from a sentence."""
+def _read_board(text: str) -> dict | None:
     for pattern in (_RENAME, _RENAME_NAMED):
         if (found := pattern.match(text)) and (old := _named(found.group("old"))) and (new := _text(found.group("new"))):
             return {"intent": "board_rename", "name": old, "title": new}
     for pattern in _COPY:
         if (found := pattern.match(text)) and (name := _named(found.group("n"))):
             return {"intent": "board_copy", "name": name}
-    if (found := _EXPORT.match(text)) and (name := _named(found.group("n"))):
-        return {"intent": "note_export", "name": name, "format": (found.group("f") or "markdown").lower()}
-    if found := _STUDY_OPEN.match(text):
-        kind = "quiz" if found.group("kind").lower().startswith("quiz") else "deck"
-        return {"intent": "study_open", "kind": kind, "name": _text(found.group("what"))}
-    for reader in (_toggle, _read_text_size, _read_persona):
+    return None
+
+
+def _read_export(text: str) -> dict | None:
+    found = _EXPORT.match(text)
+    name = _named(found.group("n")) if found else ""
+    return {"intent": "note_export", "name": name, "format": (found.group("f") or "markdown").lower()} if name else None
+
+
+def _read_study(text: str) -> dict | None:
+    found = _STUDY_OPEN.match(text)
+    if not found:
+        return None
+    return {"intent": "study_open", "kind": "quiz" if found.group("kind").lower().startswith("quiz") else "deck", "name": _text(found.group("what"))}
+
+
+def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
+    found = _SCHEDULE.match(text)
+    what = _text(found.group("what")) if found else ""
+    if not what or what.split()[-1].lower() in _NOT_A_SESSION or not what.lower().endswith(("session", "class", "lesson", "workout", "review")):
+        return None
+    said = reminder(f"remind me to have a {what} {found.group('when')}")
+    return said if said and said.get("intent") == "reminder" else None
+
+
+def read(text: str, reminder) -> dict | None:  # noqa: ANN001
+    """The act `text` is, or None. `reminder` reads "remind me to ..." from a sentence."""
+    for reader in (_read_board, _read_export, _read_study, _toggle, _read_text_size, _read_persona):
         if found := reader(text):
             return found
-    if (found := _SCHEDULE.match(text)) and (what := _text(found.group("what"))) and what.split()[-1].lower() not in _NOT_A_SESSION:
-        said = reminder(f"remind me to have a {what} {found.group('when')}") if what.lower().endswith(("session", "class", "lesson", "workout", "review")) else None
-        if said and said.get("intent") == "reminder":
-            return said
-    return None
+    return _read_session(text, reminder)
 
 
 # --- plan -------------------------------------------------------------------------------
@@ -144,7 +161,7 @@ def read(text: str, reminder) -> dict | None:  # noqa: ANN001
 
 def _boards(session: Session) -> dict[str, int]:
     from tessellate.core.database import Entry
-    from tessellate.entry.titles import extract_title
+    from tessellate.entry.manager_text import extract_title
 
     rows = session.scalars(select(Entry).where(Entry.is_board.is_(True), Entry.deleted_at.is_(None), Entry.is_private.is_(False)))
     return {title: e.id for e in rows if (title := extract_title(e.content))}
@@ -175,7 +192,7 @@ def _plan_board(session: Session, parsed: dict, c: dict) -> dict:
 
 def _plan_export(session: Session, parsed: dict, c: dict) -> dict:
     from tessellate.core.database import Document, Entry
-    from tessellate.entry.titles import extract_title
+    from tessellate.entry.manager_text import extract_title
 
     if parsed["format"] not in _MARKDOWN:
         return {"line": f"I export a note as markdown, not as {parsed['format']}: say export it as markdown."}
@@ -267,7 +284,7 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
 def _rename_board(session: Session, args: dict) -> dict:
     from tessellate.api import wb_boards
     from tessellate.core.database import Entry
-    from tessellate.entry.titles import extract_title
+    from tessellate.entry.manager_text import extract_title
 
     entry = session.get(Entry, int(args.get("board_id") or 0))
     if entry is None or not entry.is_board or entry.deleted_at is not None or entry.is_private:

@@ -51,8 +51,7 @@ from tessellate.ai.commands_notes import (_clock_ask, _delete, _find, _meeting, 
 VERBS = ("remind", "complete", "cancel", "snooze", "tag", "untag", "file", "rename", "restore", "pin", "unpin", "link", "unlink", "delete", "create", "add", "summarise", "find", "open")
 #: The intents `read` gives, each with its verb.
 _VERB_OF = {
-    "board_rename": "rename", "board_copy": "create", "note_export": "open", "set_setting": "change", "study_open": "open",
-    "doc_append": "add", "doc_replace": "change", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete", "goal_link": "link", "goal_set": "change",
+    "board_rename": "rename", "board_copy": "create", "note_export": "open", "set_setting": "change", "study_open": "open", "doc_append": "add", "doc_replace": "change", "make_goal": "create", "goal_step": "add", "goal_tick": "change", "goal_finish": "change", "goal_delete": "delete", "goal_link": "link", "goal_set": "change",
     "make_template": "create", "template_section": "change", "delete_template": "delete", "show_template": "open",
     "chat_sort": "change", "chat_group": "change", "chat_rename": "rename", "chat_pin": "pin", "chat_folder": "file",
     "reminder": "remind", "tag": "tag", "untag": "untag", "move": "file", "rename": "rename", "rename_tag": "rename", "rename_category": "rename", "create_category": "create", "delete_category": "delete", "merge_categories": "rename", "delete_tag": "delete", "edit_text": "rename", "to_reminders": "remind", "run_skill": "open", "delete_document": "delete", "delete_skill": "delete", "board_card": "add", "make_map": "create", "board_shape": "add", "board_library": "add", "board_link": "link", "board_move": "move", "board_words": "rename", "board_remove": "delete", "board_restore": "restore", "map_node": "add", "map_link": "link", "make_diagram": "create", "make_document": "create", "make_skill": "add", "check_learned": "open", "remember": "add", "restore": "restore", "pin": "pin",
@@ -990,10 +989,8 @@ def _plan_object(session: Session, parsed: dict, note_ids: list[int] | None) -> 
     """The acts on a kind of thing (a tag, a category, a note's text): `object_acts` and `parity_acts`."""
     if parsed["intent"] in open_acts.INTENTS:
         return open_acts.plan(session, parsed)
-    if parsed["intent"] in board_acts.INTENTS:
-        return board_acts.plan(session, parsed, _parity_helpers())
-    if parsed["intent"] in app_acts.INTENTS:
-        return app_acts.plan(session, parsed, _parity_helpers())
+    if parsed["intent"] in board_acts.INTENTS | app_acts.INTENTS:
+        return (app_acts if parsed["intent"] in app_acts.INTENTS else board_acts).plan(session, parsed, _parity_helpers())
     if parsed["intent"] in chat_acts.INTENTS:
         return chat_acts.plan(session, parsed, _parity_helpers())
     if parsed["intent"] in template_acts.INTENTS:
@@ -1413,10 +1410,8 @@ def _run_one(session: Session, name: str, args: dict, tools) -> dict:  # noqa: A
         return _bin_reminder(session, args)
     if name in task_acts.OWN_STEPS:
         return task_acts.run_step(session, name, args)
-    if name in board_acts.OWN_STEPS:
-        return board_acts.run_step(session, name, args)
-    if name in app_acts.OWN_STEPS:
-        return app_acts.run_step(session, name, args)
+    if name in board_acts.OWN_STEPS | app_acts.OWN_STEPS:
+        return (app_acts if name in app_acts.OWN_STEPS else board_acts).run_step(session, name, args)
     if name in template_acts.OWN_STEPS:
         return template_acts.run_step(name, args)
     if name in ("set_theme", "restore_document", "drop_preference"):
