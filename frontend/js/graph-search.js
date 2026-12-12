@@ -37,7 +37,7 @@ function graphReadPhrase(query) {
       .catch(() => {
         if (graphPhrase.q === query) graphPhrase.waiting = false;
       });
-  }, 150);
+  }, SEARCH_PAUSE_MS); //: the one search pause (prefs.js `debounced`): 25 keys at 200 ms were 25 requests (L-general-512)
 }
 
 //: **The search's matches, found once per change** (audit 1029 G10). The

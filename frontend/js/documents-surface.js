@@ -667,11 +667,11 @@
     //: were the same value here and the sidebar said "No documents yet" for
     //: both. See `surfaceFailed` in navigation.js.
     const loaded = await listing;
-    if (!loaded) {
-      surfaceFailed(document.getElementById("doc-empty"), "your documents", () => loadDocuments(selectId));
-      return;
-    }
-    surfaceRecovered(document.getElementById("doc-empty"));
+    //: The failure draws in its own node: `#doc-empty` is a `<p>` and took block content (L-ui-modernisation-449).
+    const failed = $("doc-load-failed");
+    if (!loaded) return void surfaceFailed(failed, "your documents", () => (failed.classList.add("hidden"), loadDocuments(selectId)));
+    surfaceRecovered(failed);
+    failed.classList.add("hidden");
     docs = loaded;
     renderDocList();
     //: Block embeds drawn before this list existed redraw now (documents-embeds.js `docEmbedFill`).

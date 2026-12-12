@@ -514,7 +514,6 @@ function timelineScrollToToday() {
 //: place: the same scroll distance, the same Ctrl+F hits, 48 rows to read past
 //: to find the two that matched. 150ms is the debounce the Notes, Library and
 //: Graph boxes use, and a repaint costs no request.
-let timelineSearchDebounceTimeout;
 
 //: While the feed scrolls the row hover fade and the breathing marks hold: they restyled every frame (L-general-160).
 //: The marks move again once the wheel rests; the hover waits for the pointer to move (a resting pointer's row faded in: 12 repaints a scroll).
@@ -766,10 +765,7 @@ onSurface("timeline", () => {
     }
     timelineFocusFirstIn(timelineScrollToToday());
   });
-  $("timeline-search").addEventListener("input", () => {
-    clearTimeout(timelineSearchDebounceTimeout);
-    timelineSearchDebounceTimeout = setTimeout(paintTimeline, 150);
-  });
+  $("timeline-search").addEventListener("input", debounced(paintTimeline));
   $("timeline-clear-search")?.addEventListener("click", () => {
     $("timeline-search").value = "";
     paintTimeline();
