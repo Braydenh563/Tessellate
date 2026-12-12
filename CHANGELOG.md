@@ -80,6 +80,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Map at 2,000 notes keeps its names as you zoom in: dots shrink while the view is crowded (names per zoom 12 5 0 2 21 86 to 12 12 12 34 66 81) (L-graph-65).
+- Dragging a note on a big map repaints only what moves over a still layer: 2,000 notes at 4x, frame p50 100 to 17-33 ms (L-graph-66).
+- A name on the map is cut to the room beside it, not a fixed length: at a close zoom 19 of 19 names cut to 3 of 15 (L-graph-61).
+- On a phone the map's legend shows two whole rows of categories, 3 to 6 (L-graph-68).
 - Map options on a phone: the six pickers are 44px tall, the touch floor the panel's switches and sliders already met (L-graph-64).
 - Settings and the other surfaces warm up in real idle time only: a slot that came by its timeout or with a sliver of time left waits again, so the warm-up no longer runs inside the map's settling (L-graph-69).
 - Fixed: once the map had opened, every tab press threw, as the map pane's wrapper of the tab switch dropped its helper (L-whiteboard-112 follow-up).
