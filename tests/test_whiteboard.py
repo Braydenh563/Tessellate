@@ -391,7 +391,7 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
 
     state = board_client.get("/whiteboard/").json()
     assert len(state["objects"]) == 1
-    assert state["objects"][0]["data"] == {
+    named = {
         "content": "Meeting notes", "color": "#ffcc00", "font_size": 18, "url": None,
         "bg": None, "border_color": None,
         # Added with the picture border (wbformat2); None until set.
@@ -559,6 +559,13 @@ def test_a_text_object_round_trips_with_its_own_style(board_client):
         # And with a PDF page's file (L-whiteboard-2) and a frame's property binding (L-whiteboard-12).
         "pdf": None, "pdf_name": None, "binds": None,
     }
+    #: L-general-491: an object goes out without its unset fields (each was an explicit
+    #: null: 578 KB for 300 cards), so what was set comes back as written, and every
+    #: field named above is still one the model holds, the whole list and no other.
+    assert state["objects"][0]["data"] == {"content": "Meeting notes", "color": "#ffcc00", "font_size": 18}
+    from tessellate.api.wb_model import WhiteboardObjectData
+
+    assert set(named) == set(WhiteboardObjectData.model_fields)
 
     moved = board_client.put(
         f"/whiteboard/objects/{obj_id}",

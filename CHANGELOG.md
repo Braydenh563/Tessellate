@@ -77,6 +77,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Notes audit, screen side: an empty search names the private notes it skipped, Archived notes and the bin open from the Notes menu, Arabic and Hebrew notes read right to left, footnote marks and task boxes read cleanly in previews, a kept capture draft is cued on the bar, count chips load once per frame, history restore buttons have their own names, and a filter alone lists every match past 200 (L-general-473, 474, 479, 485 to 489, 462).
 - Notes audit, server side: `#word` in the search box is the tag the Notes filter reads (L-general-480); a note titled the same as another is not listed as mentioning it (481); opening a private note writes one History row an hour, not one per open (482); a History detail is capped at 500 characters (483); Uncategorised cannot be renamed through the API (484); deleting a tag leaves the note's inline `#tag` words alone and the tag does not return (490).
 - MCP: reminders in a private space are left out of an outside client's reminder lists (L-general-524).
+- Boards: the board's thumbnail is only drawn again when the board itself changed, not after every selection or pan (L-general-496).
+- Boards: an arrow nudge moves the selected cards where they are drawn instead of drawing the whole board again, and tidies the selection outline once when the nudging stops (L-general-494).
+- Boards: select all works out the selection's boxes once per change instead of once per caller, so Ctrl+A on 300 cards takes about half as long (L-general-493).
+- Boards: moving a selection saves where each item sits without sending its contents again, so a 300-card nudge uploads 32 KB instead of 571 KB (L-general-492).
+- Boards: an open board's items arrive without their unset fields, so a 300-card board loads 54 KB instead of 578 KB (L-general-491).
 - MCP: an outside client asking for a private note is told there is no such note, not that it is private (L-general-458).
 - Calculator popup: working out a sum no longer writes an AI tool row holding it to the activity log (L-general-453).
 - MCP sign-in: a flood of unanswered authorize requests can no longer fill every waiting slot; an app keeps its newest three and a full table gives up its oldest (L-general-454).

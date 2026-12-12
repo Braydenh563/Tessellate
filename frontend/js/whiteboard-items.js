@@ -413,6 +413,7 @@
       rotation: d.rotation ?? null,
       group_id: d.group_id ?? null,
     };
+    const sentText = JSON.stringify(body.data);
     try {
       const saved = await apiJson(`/whiteboard/objects/${d.id}`, {
         method: "PUT",
@@ -427,6 +428,7 @@
       Object.assign(d, saved);
       if (now.x !== body.x || now.y !== body.y) Object.assign(d, { x: now.x, y: now.y });
       if (now.data !== body.data) d.data = now.data;
+      wbSentData().set(d, sentText);
     } catch {
       // Same recoverable-stale-client shape every other whiteboard write here
       // already follows: a 404 means this object (or its board) is gone.
@@ -471,13 +473,35 @@
     return true;
   }
 
+  //: **A moved object is saved by its place alone** (L-general-492: a 300-card nudge
+  //: uploaded 654 KB of unchanged data). The data each object was last read or
+  //: saved with, as text, kept on the function (no new global); one that still
+  //: reads the same goes in `places`.
+  const wbSentData = () => (wbSaveManyBatch.sent ??= new WeakMap());
+  wbSaveMany.mark = (objects) => {
+    const sent = wbSentData();
+    for (const o of objects || []) sent.set(o, JSON.stringify(o.data));
+  };
+
   //: One `save-many` request. False (after reloading the board) when it fails;
   //: a board no longer live is not reloaded in the live one's place.
   async function wbSaveManyBatch(slice, inst = wbInstances.active) {
-    const body = { nodes: [], sketches: [], objects: [] };
-    for (const { kind, item } of slice) body[WB_KIND_INFO[kind].list].push({ id: item.id, ...WB_KIND_INFO[kind].payload(item) });
+    const body = { nodes: [], sketches: [], objects: [], places: [] };
+    const sent = [];
+    for (const { kind, item } of slice) {
+      const row = { id: item.id, ...WB_KIND_INFO[kind].payload(item) };
+      const text = kind === "object" ? JSON.stringify(item.data) : null;
+      if (text !== null) sent.push([item, text]);
+      if (text !== null && wbSaveManyBatch.sent?.get(item) === text) {
+        delete row.kind;
+        delete row.data;
+        body.places.push(row);
+      } else body[WB_KIND_INFO[kind].list].push(row);
+    }
     try {
       await apiJson("/whiteboard/items/save-many", { method: "PUT", body: JSON.stringify(body) });
+      const known = (wbSaveManyBatch.sent ??= new WeakMap());
+      for (const [item, text] of sent) known.set(item, text);
       return true;
     } catch {
       recordBrowserLog("WARN", ["[Whiteboard] a selection is stale: reloading the board"]);
