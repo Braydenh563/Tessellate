@@ -618,3 +618,12 @@
   position: absolute;
   pointer-events: none;
 }
+
+/* A finger's picker meets the touch floor its buttons and switches already do: on a phone the panel's six pickers
+   were 30px tall against 44 (L-graph-64). Here, not in
+   03-dashboard-widgets.css beside the base height: the boot's stylesheets are at their budget. */
+@media (pointer: coarse) {
+  .graph-options select {
+    height: max(var(--control-h), 44px);
+  }
+}

@@ -80,6 +80,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Map options on a phone: the six pickers are 44px tall, the touch floor the panel's switches and sliders already met (L-graph-64).
 - Settings and the other surfaces warm up in real idle time only: a slot that came by its timeout or with a sliver of time left waits again, so the warm-up no longer runs inside the map's settling (L-graph-69).
 - Fixed: once the map had opened, every tab press threw, as the map pane's wrapper of the tab switch dropped its helper (L-whiteboard-112 follow-up).
 - Boards: deleting a selection, Clear and their undo are one request each (200 items: 200 requests and 61 s to 1 request in about 180 ms), and Undo waits for the delete (L-whiteboard-108).

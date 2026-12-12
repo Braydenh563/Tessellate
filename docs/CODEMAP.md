@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9651, frontend ids 2930, CSS sections 557, backend routes 801, backend modules 13870, test files 4033, tests 28518, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9651, frontend ids 2930, CSS sections 557, backend routes 801, backend modules 13870, test files 4034, tests 28519, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9651)
 
@@ -16306,7 +16306,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/forced-colors-lazy.css | 52 |
 | frontend/css/glass-controls-lazy.css | 23 |
 | frontend/css/goals-lazy.css | 103 |
-| frontend/css/graph-lazy.css | 620 |
+| frontend/css/graph-lazy.css | 629 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 132 |
 | frontend/css/improve-lazy.css | 110 |
@@ -35534,7 +35534,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28518)
+## Tests (28519)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37375,6 +37375,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_options_1400.py | 7 |
 | tests/test_graph_options_more.py | 2 |
 | tests/test_graph_options_scroll.py | 1 |
+| tests/test_graph_options_touch_lgraph64.py | 1 |
 | tests/test_graph_pane_collapse.py | 3 |
 | tests/test_graph_parity_514.py | 9 |
 | tests/test_graph_paths.py | 34 |
