@@ -74,6 +74,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Calendar: a missing holidays package answers no holidays, labelled, instead of a 500 on every open (L-ui-modernisation-423).
+- Capture: choosing, pasting or dropping a file attaches it again; the hand-off had landed on the lazy stand-in at boot and every attach threw (L-general-460).
+- Export: the notes CSV guards every cell against spreadsheet formulas, as the activity log export already did (L-ui-modernisation-416).
 - MCP: Lock everywhere and a password change revoke every tool token and OAuth grant (L-general-450).
 - Another device: clearing a this-computer setting (the unset list) gets the same refusal as loosening it, and the agent tools and autonomous tasks can only be turned off from there (L-general-449).
 - Backups: restoring the oldest backup at the retention count no longer deletes it (the safety copy is taken after the source is checked, and the source opens read-only); the old WAL goes before the swap, not after (L-general-446, L-general-455).

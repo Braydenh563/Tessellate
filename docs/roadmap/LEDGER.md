@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
+| ui-modernisation | 0 | 23 | 0 | 0 | 0 | 23 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 54 | 0 | 0 | 0 | 54 |
-| all | 0 | 65 | 0 | 0 | 0 | 65 |
+| general | 0 | 53 | 0 | 0 | 0 | 53 |
+| all | 0 | 83 | 0 | 0 | 0 | 83 |
 
 ## graph
 
@@ -40,6 +40,25 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-412** `ui-modernisation` open, S: Collapsed notes sidebar: the flyout's pin button takes no hover or click, so the sidebar cannot be pinned open again; the flyout is also see-through over the Ask page behind it (owner screenshot). From owner 2026-12-12.
 - [ ] **L-ui-modernisation-413** `ui-modernisation` open, S: New meeting's When field opens the native Windows date-time picker, not the app's own (owner: not custom one): enhanceDateField in sheets-selects.js takes date and time inputs but not datetime-local, used by meetings.js:156, entry-card.js:142 and reminder-edit.js:31. From owner 2026-12-12.
 - [ ] **L-ui-modernisation-414** `ui-modernisation` open, M: Notes Cards view (#notes-view-cards) is one full-width column, the same shape as Rows with more text; at a wide window it becomes a masonry of note cards (column count from the list's width against a min card width, 1 column on a phone), placed row-major so reading order stays newest-first left to right, placement stable across renders and loads (no reshuffle, cf L-general-445), a reply thread kept together inside its parent card; Rows unchanged. From owner 2026-12-12.
+- [ ] **L-ui-modernisation-415** `ui-modernisation` open, S: A held date from an unfinished reminder joins the next recurring reminder. From deep-audit-shell 2026-12-12 #1. Evidence: quickadd.js:415-435 qaResume joins held date; recurrence span not counted as date; saved 2027-01-31 vs 2026-12-15
+- [ ] **L-ui-modernisation-417** `ui-modernisation` open, S: Setup accepts 'password'; weakness warning only after commit in a short toast. From deep-audit-shell 2026-12-12 #3. Evidence: routes_auth.py:615-670 _new_password_problem; :881-900 warning after write, 8 s toast
+- [ ] **L-ui-modernisation-418** `ui-modernisation` open, M: JSON, CSV and Markdown exports hold notes only and do not say documents, boards, reminders, bookmarks, chats are left out. From deep-audit-shell 2026-12-12 #4. Evidence: GET /export/json keys categories, entries, links only; #export-json/csv/md
+- [ ] **L-ui-modernisation-419** `ui-modernisation` open, S: Notes filter suggestion list rebuilt per keystroke with forced layout. From deep-audit-shell 2026-12-12 #5. Evidence: 4x CPU 'note 1' 15 long tasks 1121 ms; search-suggest.js:315 fillSearchSuggest 250 ms; debounce settings-wiring.js:1335-1350
+- [ ] **L-ui-modernisation-420** `ui-modernisation` open, S: Reminders tab stays in error after reconnect; 'Retrying' with no retry scheduled. From deep-audit-shell 2026-12-12 #6. Evidence: #reminder-form-error and #reminders-empty unchanged 35 s after /health 200
+- [ ] **L-ui-modernisation-421** `ui-modernisation` open, S: toastLift forces layout on every tab switch. From deep-audit-shell 2026-12-12 #7. Evidence: status.js:1076-1085 toastLift reads getClientRects before width test; 256 ms on Notes at 4x
+- [ ] **L-ui-modernisation-422** `ui-modernisation` open, M: Find overlay and settings search first open jank; build in idle slices. From deep-audit-shell 2026-12-12 #8. Evidence: Find overlay first open 11 long tasks 849 ms; settings search first query 14 long tasks
+- [ ] **L-ui-modernisation-424** `ui-modernisation` open, S: Reminder inline edit inputs have no accessible name. From deep-audit-shell 2026-12-12 #10. Evidence: #reminder-groups li input[type=text], input[type=datetime-local] no name
+- [ ] **L-ui-modernisation-425** `ui-modernisation` open, S: Focus drops to body after reminder delete, history navigation and calendar click. From deep-audit-shell 2026-12-12 #11. Evidence: activeElement BODY after reminder delete, back/forward, calendar reminder click
+- [ ] **L-ui-modernisation-426** `ui-modernisation` open, S: Tools fold, Help topic, Privacy verdict and Profile look links under 24 px target. From deep-audit-shell 2026-12-12 #12. Evidence: #tool-list .tool-group-fold 19 px; #help-topics .linklike 22 px; #privacy-verdict 86x17; #profile-look 20 px
+- [ ] **L-ui-modernisation-427** `ui-modernisation` open, S: Packages 'Not ready yet' text 4.30:1 contrast in light. From deep-audit-shell 2026-12-12 #13. Evidence: #extra-row-localllm span.ph-text 4.30:1 light at 12 px
+- [ ] **L-ui-modernisation-428** `ui-modernisation` open, S: Timeline feed rows focusable with no role. From deep-audit-shell 2026-12-12 #14. Evidence: #timeline li[tabindex=0] 62 rows, no role
+- [ ] **L-ui-modernisation-429** `ui-modernisation` open, S: Calendar reminder click does not scroll to or mark the reminder. From deep-audit-shell 2026-12-12 #15. Evidence: no highlight after calendar reminder click (35 reminders)
+- [ ] **L-ui-modernisation-430** `ui-modernisation` open, S: Enter during the lock countdown is dropped silently. From deep-audit-shell 2026-12-12 #16. Evidence: lock screen after 5 wrong attempts, Enter during 'Unlock in 1' dropped
+- [ ] **L-ui-modernisation-431** `ui-modernisation` open, S: Library 180-note cap contradicts page size and pager. From deep-audit-shell 2026-12-12 #17. Evidence: Library 'Showing the newest 180 of 265' with 'All items' and 'Page 1 of 1'
+- [ ] **L-ui-modernisation-432** `ui-modernisation` open, S: Window title keeps reminder count and tab while locked. From deep-audit-shell 2026-12-12 #18. Evidence: document.title '(2) Notes · Tessellate' after Lock
+- [ ] **L-ui-modernisation-433** `ui-modernisation` open, S: Notes filter 'tag:' with no value filters to 21 notes. From deep-audit-shell 2026-12-12 #19. Evidence: tag: with no value returns 21 of 265
+- [ ] **L-ui-modernisation-434** `ui-modernisation` open, S: Copy: old backup file name, doubled export wording, settings search counts, onboarding offline claim, week title one month. From deep-audit-shell 2026-12-12 #20. Evidence: #export-backup-zip memorymap_backup.zip; 'Notebook export exported'; '1 setting in 0 sections'; week 30 Nov-6 Dec titled November
+- [ ] **L-ui-modernisation-435** `ui-modernisation` open, S: Guided tour has no Dashboard section. From deep-audit-shell 2026-12-12 #21. Evidence: tour 41 steps, none in #tab-dashboard
 
 ## timeline
 - [ ] **L-timeline-20** `timeline` open, M: A State or region setting in Settings (beside language): the calendar's public holidays (GET /timeline/holidays), the agenda and holiday phrases in chat and search (recognise_windows holiday_day) use that subdivision's dates from the holidays library; unset keeps the most-states day (L-timeline-19). Help, Guide topic and manual parity move with it. From owner 2026-12-12 (chat): yes add the state setting to 222.
@@ -70,7 +89,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-457** `general` open, S: Unlock-throttle pending entries not released on some early exits. From deep-audit-backend 2026-12-12. Evidence: routes_auth.py _refuse_if_throttled early returns before _answered (password-on-open without password)
 - [ ] **L-general-458** `general` open, S: MCP reveals a private item's existence and a private reminder's due date. From deep-audit-backend 2026-12-12. Evidence: MCP tools/call: 'Note #10 is private', private reminder due date shown
 - [ ] **L-general-459** `general` open, S: Imported backup zip passes with any SQLite file that has a table; check app tables and schema id. From deep-audit-backend 2026-12-12. Evidence: routes_backups.py restore routes; core/backup.py ~:630-645 table count only shape test
-- [ ] **L-general-460** `general` open, S: Capture tab file pick, paste and drop throw handleFileUpload.run is not a function on every fresh boot; nothing attaches (high). From deep-audit-notes 2026-12-12 #1. Evidence: capture-upload.js:83-87 calls handleFileUpload.run; attach-accept.js:116 sets .run on lazy stand-in lazy-entries.js:342
 - [ ] **L-general-461** `general` open, M: Kept unsaved note edit offered only by an 11 s toast; opening the note with Edit wipes it (high, data loss). From deep-audit-notes 2026-12-12 #2. Evidence: note-edit-panels.js:663-760 offerKeptNoteEdit; openNoteEditor clears draft; KEPT-1 lost after 11 s toast
 - [ ] **L-general-462** `general` open, M: Pure filter operators (space:, kind:, has:, is:) stop silently at 200 hits. From deep-audit-notes 2026-12-12 #3. Evidence: search/engine.py:97 CANDIDATE_DEPTH=200; space:default 198 of 207
 - [ ] **L-general-463** `general` open, S: Binning the only filtered row moves focus to capture and Ctrl+Z does not restore. From deep-audit-notes 2026-12-12 #4. Evidence: #entry-list filtered to one row, Delete: focus to capture, Ctrl+Z leaves note in bin
