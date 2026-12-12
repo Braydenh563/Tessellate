@@ -282,6 +282,18 @@ def _decks(session: Session, kind: str):  # noqa: ANN202
     return sorted(((d, m) for d, m in found if m and m.get("kind") == kind), key=lambda pair: str(pair[0].updated_at or ""), reverse=True)
 
 
+def saved_decks(session: Session, name: str = "") -> list[tuple[str, str]]:
+    """(name, the line that runs it) for each saved flashcard deck the words name, newest first: "review my flashcards"
+    runs the deck in place, one card at a time (L-chat-421), so it needs the line a run starts from."""
+    wanted = re.sub(r"\b(?:my|the|saved|last)\b", " ", name or "", flags=re.I).strip().casefold()
+    out = []
+    for doc, record in _decks(session, "deck"):
+        title = doc.title.split(": ", 1)[-1]
+        if not wanted or wanted in doc.title.casefold():
+            out.append((title, str(record.get("retake") or "").strip() or f"Study flashcards from {title}"))
+    return out
+
+
 def _plan_study(session: Session, parsed: dict, c: dict) -> dict:
     kind = parsed["kind"]
     held = _decks(session, kind)
