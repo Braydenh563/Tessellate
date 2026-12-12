@@ -142,7 +142,8 @@ def test_the_dashboards_note_widgets_read_past_the_block():
     from pathlib import Path
 
     text = frontend_text("dashboard.js")
-    assert "const raw = stripFrontmatter(entry.content || \"\")" in text
+    #: A private note shows "Private note" instead (L-general-464, 7caf620f5); every other note is still stripped first.
+    assert "const raw = entry.is_private ? \"Private note\" : stripFrontmatter(entry.content || \"\")" in text
     #: L-ui-modernisation-67 unwraps `[[links]]` between the strip and the cut; the strip still comes first.
     assert "truncateMarkdownSafe(stripFrontmatter(note.content).replace(" in text
     #: The unfinished-checklists title is a note's name, which `noteNamePlain` (INBOX 820) cuts

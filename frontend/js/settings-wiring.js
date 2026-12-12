@@ -240,9 +240,9 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 lockSeen.quiet = () => document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
 lockSeen.paint = () => (lockSeen.quiet(), paintTitle()); //: the window title is bare while that class is on
 lockSeen.quiet();
+//: Painted on every change (a prompt's mode too); `paint` returns nothing, so the guard reads on.
 new MutationObserver(() => {
-  lockSeen.paint();
-  if (lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
+  if (lockSeen.paint() || lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
     lockReturn = lockReturn?.focus(); // focus() returns undefined: forgets it too
