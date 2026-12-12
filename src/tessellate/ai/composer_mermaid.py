@@ -22,7 +22,6 @@ At most `MAX_NODES` boxes: past that the last says how many more there are.
 
 from __future__ import annotations
 
-import importlib
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -634,11 +633,23 @@ def answer(question: str, notes: list[dict], *, previous: str = "", opened: str 
     return {"text": lead.format(shape=shape) + "\n\n" + fenced(made), "grounding": [], "answered": True, "shape": "diagram", "next": []}
 
 
+_more_module = None
+
+
+def register_more(module) -> None:  # noqa: ANN001
+    """`composer_mermaid_more` (L-chat-414) builds on this module, so it cannot be imported here (an import
+    either way is a cycle: tests/test_no_import_cycles.py, tests/test_import_module_cycles.py); it registers
+    itself when `composer_extra` loads it, the way `jobstore.set_forget` inverts an edge."""
+    global _more_module
+    _more_module = module
+
+
 def _more():
-    """`composer_mermaid_more` (L-chat-414), which builds on this module: reached by name, since an import
-    statement either way is a cycle (tests/test_no_import_cycles.py). This module is the door the chat and the
-    writing room use for every diagram (tests/test_composer_boundary.py)."""
-    return importlib.import_module("tessellate.ai.composer_mermaid_more")
+    """The registered `composer_mermaid_more`. This module is the door the chat and the writing room use for
+    every diagram (tests/test_composer_boundary.py)."""
+    if _more_module is None:
+        raise RuntimeError("composer_mermaid_more is not loaded: import tessellate.ai.composer_extra, which loads it")
+    return _more_module
 
 
 def more_asks(question: str) -> str | None:

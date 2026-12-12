@@ -20,6 +20,7 @@ Asked and not drawable, the answer is one line that says why, never a different 
 from __future__ import annotations
 
 import re
+import sys
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import composer_mermaid as cm
@@ -522,3 +523,6 @@ def drafted(instruction: str, sources: list[dict] | None) -> tuple[str, str] | N
         return None
     lead, fence, source = drawn["text"].partition("\n\n```mermaid")
     return ("```mermaid" + source, lead) if fence else ("", lead)
+
+
+cm.register_more(sys.modules[__name__])
