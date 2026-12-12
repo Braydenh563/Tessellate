@@ -563,6 +563,7 @@ function docCompletionExtras(CM, type) {
     docRunExtension(CM),
     DOC_DEBUG_KINDS.has(type.ext) ? docDebugExtension(CM) : [],
     docBracketColours(CM),
+    docMeasureNextFrame.plugin(CM),
     ["html", "xml", "js"].includes(type.ext) ? docTagLink(CM, DOC_EMMET_SYNTAX[type.ext]) : [],
     docGhostPlugin(CM),
     //: documents-ide.js: the minimap, the merge view, Ctrl+Shift+M.
@@ -1379,6 +1380,13 @@ function docIndentMixFixes(text, unit, tabWidth, ext = null) {
   const lines = text.split("\n");
   const wantTabs = unit === "\t";
   const leads = lines.map((l) => /^[ \t]*/.exec(l)[0]);
+  //: In a tab-indented file, spaces *after* the tabs are alignment (Go's
+  //: own formatter writes them); spaces before a tab, or a whole indent of
+  //: spaces, are the mix.
+  const wrongLead = (lead) => (wantTabs ? / \t/.test(lead) || (/^ +$/.test(lead) && lead.length >= tabWidth) : lead.includes("\t"));
+  //: No indent of the wrong kind, nothing to report, and the structure scan below is not run
+  //: (L-documents-213: 159 ms of the pause's lint in a 465,000-character file at 4x, for no row).
+  if (!leads.some(wrongLead)) return [];
   //: A line inside a string or a comment is somebody's content.
   const scan = ext ? docCodeScan(text, ext) : null;
   const content = (k) => Boolean(scan && scan.lines[k] && scan.lines[k].startsIn);
@@ -1393,13 +1401,7 @@ function docIndentMixFixes(text, unit, tabWidth, ext = null) {
   let at = 0;
   lines.forEach((line, k) => {
     const lead = leads[k];
-    //: In a tab-indented file, spaces *after* the tabs are alignment (Go's
-    //: own formatter writes them); spaces before a tab, or a whole indent of
-    //: spaces, are the mix.
-    const wrong = wantTabs
-      ? / \t/.test(lead) || (/^ +$/.test(lead) && lead.length >= tabWidth)
-      : lead.includes("\t");
-    if (wrong && line.trim() && !content(k)) bad.push({ from: at, to: at + lead.length, lead });
+    if (wrongLead(lead) && line.trim() && !content(k)) bad.push({ from: at, to: at + lead.length, lead });
     at += line.length + 1;
   });
   const all = bad.map((b) => ({ from: b.from, to: b.to, insert: convert(b.lead) }));

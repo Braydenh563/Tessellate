@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 2 | 0 | 2 | 0 | 2 |
 | chat | 0 | 36 | 0 | 0 | 0 | 36 |
 | whiteboard | 0 | 1 | 0 | 1 | 0 | 1 |
-| documents | 0 | 2 | 0 | 0 | 0 | 2 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
-| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
+| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 1 | 0 | 0 | 2 | 1 |
 | general | 0 | 26 | 0 | 0 | 0 | 26 |
-| all | 0 | 72 | 0 | 3 | 2 | 72 |
+| all | 0 | 71 | 0 | 3 | 2 | 71 |
 
 ## graph
 - [ ] **L-graph-60** `graph` open, M: Links still fall under 3:1 against the ground, worst with Colour by Age (WCAG 1.4.11; L-graph-38 re-verified). From deep audit 2026-12-12 graph (med, a11y, run). Evidence: gcSetStroke graph-canvas-frame.js:22, gcInkAlpha :39. Screenshot scan at rest, default settings, 1440x900, dpr 1, best contrast across each line, median of 3 scans per line: 40 notes light 11 of 66 under 3:1 (min 2.07), dark 19 of 65 under 3:1 (min 2.09, p25 2.97); Colour by Age light 22 of 65 under 3:1 (p25 1.61, min 1.36: pale blue lines, seen in the screenshot); 2,000 notes light 79 of 3,640 under 3:1 (median 3.71). L-graph-38 was closed at min 3.03 and 3.11; a one-pixel antialiased line reads low in a screenshot, so treat the category numbers as an upper bound on the gap and the Age numbers as real. Fix class: line ink computed against the ground for every colour rule, with a pixel test per rule and theme. Effort M
@@ -68,8 +68,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-558** `chat` open, M: Identity: the assistant says I'm Atlas (its own name, decision 76); one identity sentence per mode, no I'm Atlas's assistant; acks before facts (Right, Well, So) go. From L-chat-503 rest, decided 2026-12-12 (hub).
 
 ## documents
-- [ ] **L-documents-213** `documents` open, M: Code audit 8 (med, perf): A 465,280-character, 8,500-line JavaScript file at 4x CPU: wheel scrolling runs a 127 to 201 ms long task per step, opening has a 702 ms task then five of about 100 ms, each keystroke a 52 to 96 ms task and one of 339 to 400 ms, slowest input event 184 ms. At 1x: open 276 ms, scroll 66 to 170 ms. Fix: Profile the scroll path first (sticky scroll, minimap, bracket colours, debug gutter all measure on scroll: `frontend/js/documents-code-tools.js:106`); per-viewport work only, lint and outline off the keystroke. From deep audit Code 2026-12-12 row 8. Evidence: `p13.js`, PerformanceObserver longtask and event entries; 1,207 highlighted spans in view
-- [ ] **L-documents-227** `documents` open, M: Code audit 22 (low, perf): CodeMirror warned "Measure loop restarted more than 5 times" in 2 of about 25 runs (the 465k file while typing and scrolling at 4x; the IDE run that used split, minimap, compare and Vim). Trigger not isolated: a 1,200-line file with scroll, split, minimap, run and compare did not reproduce it. Fix: A measure never dispatches or requests another measure in the same frame; name the plugin in the lag log. From deep audit Code 2026-12-12 row 22. Evidence: Console warning in `p13.js` and `p21.js`; 0 in `p22.js`; candidates `docStickyScroll` and `docMeasureNextFrame` (`frontend/js/documents-code-tools.js:98-134`)
 
 ## mindmap
 
@@ -80,6 +78,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-449** `ui-modernisation` open, S: Documents and Skills empty states skip .empty-state; full-width plus in copy. From deep-audit-ux 2026-12-12. Evidence: #15 #doc-empty 'press ＋ New' Partly fixed (fix-ux1): the full-width plus is gone from #doc-empty copy; the .empty-state shape is not, because surfaceFailed (documents-surface.js:669) writes into that node. Fix attempt (fix-shell2): left open, surfaceFailed (documents-surface.js:669) writes into the #doc-empty node, so the .empty-state shape needs that caller changed first.
 
 ## timeline
+- [ ] **L-timeline-21** `timeline` open, M: Large code file: scroll and keystroke long tasks are CodeMirror's own measure and style pass; cut the style scope (11,574 CSS rules) or per-key autocomplete and outline cost. From L-documents-213 follow-up. Evidence: bigCodeFile in tests/_lane_c_live.js at 4x CPU, 456,000 chars: scroll steps 100 to 167 ms (CodeMirror onScroll measure with 44-53 ms forced style and layout over ~3000 elements; our plugins ~10 ms), keys 50 to 110 ms (CM update 20-50 ms, autocomplete languageDataAt setTimeout 32-46 ms), facts idle task (runDocFacts 147 ms, renderDocOutline 120, docCodeSymbols 80)
 
 ## world-class
 - [ ] **L-world-class-950** `world-class` open, M: Start-up: the route warm thread's imports contend with the first requests for the GIL; requests alone take 35 to 118 ms. From L-general-435. Evidence: src/tessellate/api/app.py _LazyRouters.load_all via jobs.thread('route warm'): 118 router modules, 28 s CPU at load 26 to 58; first requests after the off-loop import still 2.7 to 7.5 s. From owner lag log 12-12 (agents).
