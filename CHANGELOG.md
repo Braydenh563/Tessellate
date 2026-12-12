@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Ask: answering as of a day reads attached notes as of that day too, and drops one written later (L-chat-525).
 - Models: the header and the answer badge name the same model, from one resolver (L-chat-536).
 - Ask: a future day typed for time travel reads today's notes and says so (L-chat-548).
 - Guide: the progress line is at full strength, so it passes contrast in light (L-chat-546).
