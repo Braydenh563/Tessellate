@@ -134,9 +134,9 @@
 .library-grid {
   /* How wide a card's spine is. One value, so the seven kind-colours below
      cannot drift apart: see the note on the spine. */
-  /* Masonry layout (columns) so cards pack tightly regardless of their height.
-     This replaces the rigid CSS Grid which forced ragged rows. */
-  column-width: 17rem;
+  /* One column top to bottom; more are dealt by script (`libraryColumnCount`,
+     `.library-columns`), which reads this gap. A CSS-columns fallback read a
+     one-column deal down two or more columns (L-world-class-958). */
   column-gap: var(--space-6);
 }
 
@@ -292,15 +292,7 @@
    tidying rather than finding. One class on the container, every card is
    already a flex column, so this turns it on its side rather than re-styling
    it. */
-/* `.library-grid`'s own layout moved from CSS Grid to a multi-column
-   masonry (`column-width`, above) at some point, but this override was
-   left targeting the old `grid-template-columns` - a property that does
-   nothing on a multi-column container, so Rows view kept the ~17rem
-   masonry columns instead of becoming single-width rows. Cards ended up
-   squeezed to column-width and their text wrapped to one character per
-   line. `columns: unset` undoes the multi-column layout entirely. */
 .library-grid.library-list {
-  columns: unset;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -900,21 +892,9 @@ body.scroll-top-visible #library-view-skills {
   }
 }
 
-@media (min-width: 600px) and (max-width: 819.98px) {
-.library-grid:not(.library-list) {
-    columns: 2;
-  }
-}
-
 @media (max-width: 599.98px) {
-/* --- one column of full-width cards ------------------------------------
-     The card grids are `column-width` masonry. At 390 that gives two columns
-     of 164px, which is a card too narrow for its own title, and the masonry
-     puts the second column's first card level with the first column's
-     second: a phone reading order that goes down, then up, then down.
-     One column, full width, top to bottom. */
+/* --- one column of full-width cards, with the phone's tighter gap ------ */
   .library-grid:not(.library-list) {
-    columns: unset;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -1044,7 +1024,6 @@ body.scroll-top-visible #library-view-skills {
       cards are one height (a picture of fixed size and a line of facts), so
       a row-major grid packs them as tightly as the masonry did. */
 #library-boards-grid:not(.library-list) {
-  columns: unset;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   gap: var(--space-6);
@@ -7593,13 +7572,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    tidying rather than finding. One class on the container, every card is
    already a flex column, so this turns it on its side rather than re-styling
    it. */
-/* `.library-grid`'s own layout moved from CSS Grid to a multi-column
-   masonry (`column-width`, above) at some point, but this override was
-   left targeting the old `grid-template-columns` - a property that does
-   nothing on a multi-column container, so Rows view kept the ~17rem
-   masonry columns instead of becoming single-width rows. Cards ended up
-   squeezed to column-width and their text wrapped to one character per
-   line. `columns: unset` undoes the multi-column layout entirely. */
 /* Moved from 07-whiteboard-misc.css: only library.js draws a skill card (boot budget). */
 /* ======================= SKILLS TAB ======================= */
 /* Columns dealt by script in reading order (library.js `renderSkillCards`,
@@ -8406,6 +8378,22 @@ input.doc-title-input::placeholder {
 @media (max-width: 599.98px) {
   .doc-statusbar > .doc-statusbar-button {
     flex-shrink: 1;
+  }
+  /* A phone drops facts rather than cutting every item short: the words
+     alone, and an unset goal as its flag (its title names it). At 390 the
+     strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
+  #doc-counts > :is(.doc-count-chars, .doc-count-more),
+  #doc-word-goal[aria-pressed="false"] > #doc-goal-label {
+    display: none;
+  }
+  /* The words left are short, so they keep them; the flag alone is still a
+     whole target (it measured 29px wide). */
+  #doc-counts {
+    flex-shrink: 0;
+  }
+  #doc-word-goal[aria-pressed="false"] {
+    min-width: var(--target-min);
+    justify-content: center;
   }
 }
 
@@ -9329,7 +9317,6 @@ Every other embed in this editor draws an *object* through the renderer
    3. A category is the note meta row's: a dot in the category's colour and
       the name in ink. An unset one is left out (library.js). */
 #library-grid.library-columns {
-  columns: unset;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -17595,6 +17582,8 @@ input[type="color"].wb-mixed {
   padding: var(--space-1) var(--space-3);
   font: inherit;
   min-width: 12ch;
+  /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
+  min-block-size: var(--target-min);
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-textfield:focus-visible {
@@ -17610,6 +17599,9 @@ input[type="color"].wb-mixed {
   padding: var(--space-1) var(--space-3);
   font: inherit;
   cursor: pointer;
+  /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-button:hover,
@@ -17625,6 +17617,28 @@ input[type="color"].wb-mixed {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+}
+
+/* The panel's options button is for a phone only: there the panel folds to one row
+   (search, Next, Previous, Options, Close) and the rest opens from Options
+   (L-documents-235: 348 of the editor's 443 px at 390). */
+:is(.doc-editor, .note-surface) .cm-search .cm-search-more {
+  display: none;
+}
+
+@media (max-width: 599.98px) {
+  :is(.doc-editor, .note-surface) .cm-search .cm-search-more {
+    display: inline-block;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-editor .cm-panel.cm-search.cm-search-folded > :not(input[name="search"], button[name="next"], button[name="prev"], .cm-search-more, button[name="close"]) {
+    display: none;
+  }
+
+  :is(.doc-editor, .note-surface) .cm-search.cm-search-folded input[name="search"] {
+    flex: 1 1 var(--space-6);
+    min-inline-size: 0;
+  }
 }
 
 :is(.doc-editor, .note-surface) .cm-search button[name="close"] {
@@ -18157,6 +18171,13 @@ input[type="color"].wb-mixed {
    goes too (44 px). Edit and Read are their icons (the words stay their names for
    a screen reader), since the title had 45 px of the row beside them. Moved here
    from the boot sheet it first went in, which was 45 bytes over its budget. */
+/* Vim keys are keys: a touch screen with no pointer to hover has none to press (audit 1212).
+   A row already on stays, so it can be turned off again. */
+@media (pointer: coarse) and (hover: none) {
+  #doc-vim-row:not(:has(#doc-vim:checked)) {
+    display: none;
+  }
+}
 @container docdock (min-width: 600px) {
   #tab-documents .doc-phone-only {
     display: none;
@@ -18184,9 +18205,6 @@ input[type="color"].wb-mixed {
   }
 }
 @media (max-width: 599.98px) {
-  #tab-documents .doc-dock {
-    flex-wrap: nowrap;
-  }
   #tab-documents .doc-actions {
     flex: 0 0 auto;
     flex-wrap: nowrap;
@@ -18210,14 +18228,6 @@ input[type="color"].wb-mixed {
     /* At 320 the identity is 73px wide: the back square, a gap and the title, whose own side padding and margin (25.6px) were wider than the 21px left, so the row ran 7px past its box (overlap.js). */
     margin-inline: 0;
     padding-inline: var(--space-1);
-  }
-  /* A diagram's three views keep their row to themselves: beside them the title was 21px wide on a new diagram, no room to read or name it (measured at 390), so the back and the title take a row under the toggle and the views. */
-  #tab-documents.doc-is-diagram .doc-dock {
-    flex-wrap: wrap;
-  }
-  #tab-documents.doc-is-diagram .doc-dock > .doc-dock-identity {
-    flex: 1 0 100%;
-    order: 1;
   }
   #tab-documents #doc-preview {
     border: 0;
