@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock
 from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, question_noise, verdicts, why
 from tessellate.ai import cite_marks, composer_digest_sentences
-from tessellate.ai import composer_dialogue, task_routing
+from tessellate.ai import composer_dialogue, persona_vary, task_routing
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
@@ -453,7 +453,7 @@ def _not_again(answer, follow, restated: bool, req: _StreamRequest) -> tuple:  #
     """`answer(follow, restated)`, asked again plainly when the follow-on's reading gave the answer
     before again: "and kyoto?" after the budget is never the budget twice (fable-composer-1110 F1)."""
     result = answer(follow, restated)
-    if follow is not None and follow.fallback and composer_dialogue.repeats(str(result.get("text") or ""), req.history):
+    if follow is not None and follow.fallback and persona_vary.repeats(str(result.get("text") or ""), req.history, composer_dialogue.repeats):
         follow = composer_dialogue.FollowOn(follow.fallback, follow.previous, kind="subject")
         result = answer(follow, True)
     return result, follow

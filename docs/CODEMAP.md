@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13300, test files 3978, tests 28058, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13331, test files 3979, tests 28074, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9610)
 
@@ -17095,7 +17095,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13300)
+## Backend modules (13331)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23040,7 +23040,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_pick` | src/tessellate/ai/persona_answer.py:47 |
 | `dressed` | src/tessellate/ai/persona_answer.py:57 |
 
-### src/tessellate/ai/persona_build.py (8)
+### src/tessellate/ai/persona_build.py (9)
 
 | Name | File:line |
 |---|---|
@@ -23052,6 +23052,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_records` | src/tessellate/ai/persona_build.py:109 |
 | `built` | src/tessellate/ai/persona_build.py:116 |
 | `greetings` | src/tessellate/ai/persona_build.py:137 |
+| `voice_parts` | src/tessellate/ai/persona_build.py:148 |
 
 ### src/tessellate/ai/persona_scope.py (4)
 
@@ -23061,6 +23062,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `for_request` | src/tessellate/ai/persona_scope.py:89 |
 | `is_edit` | src/tessellate/ai/persona_scope.py:54 |
 | `named` | src/tessellate/ai/persona_scope.py:67 |
+
+### src/tessellate/ai/persona_vary.py (27)
+
+| Name | File:line |
+|---|---|
+| `_addressed` | src/tessellate/ai/persona_vary.py:145 |
+| `_be` | src/tessellate/ai/persona_vary.py:51 |
+| `_cap` | src/tessellate/ai/persona_vary.py:43 |
+| `_confirm_rxs` | src/tessellate/ai/persona_vary.py:73 |
+| `_count_rxs` | src/tessellate/ai/persona_vary.py:63 |
+| `_dressed` | src/tessellate/ai/persona_vary.py:151 |
+| `_first_line` | src/tessellate/ai/persona_vary.py:238 |
+| `_frames` | src/tessellate/ai/persona_vary.py:126 |
+| `_kept` | src/tessellate/ai/persona_vary.py:181 |
+| `_low` | src/tessellate/ai/persona_vary.py:47 |
+| `_none_leads` | src/tessellate/ai/persona_vary.py:82 |
+| `_pick` | src/tessellate/ai/persona_vary.py:168 |
+| `_quoted` | src/tessellate/ai/persona_vary.py:196 |
+| `_read` | src/tessellate/ai/persona_vary.py:287 |
+| `_read_confirm` | src/tessellate/ai/persona_vary.py:107 |
+| `_read_count` | src/tessellate/ai/persona_vary.py:92 |
+| `_read_none` | src/tessellate/ai/persona_vary.py:100 |
+| `_reworded` | src/tessellate/ai/persona_vary.py:242 |
+| `_shape` | src/tessellate/ai/persona_vary.py:115 |
+| `_template_rx` | src/tessellate/ai/persona_vary.py:55 |
+| `for_voice` | src/tessellate/ai/persona_vary.py:202 |
+| `lead` | src/tessellate/ai/persona_vary.py:186 |
+| `offers` | src/tessellate/ai/persona_vary.py:261 |
+| `plain_asked` | src/tessellate/ai/persona_vary.py:300 |
+| `repeats` | src/tessellate/ai/persona_vary.py:251 |
+| `reword` | src/tessellate/ai/persona_vary.py:211 |
+| `terse` | src/tessellate/ai/persona_vary.py:310 |
 
 ### src/tessellate/ai/persona_voices.py (10)
 
@@ -26033,29 +26066,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_address` | src/tessellate/api/chat_service.py:492 |
-| `_answer_lines` | src/tessellate/api/chat_service.py:616 |
-| `_asked` | src/tessellate/api/chat_service.py:476 |
+| `_address` | src/tessellate/api/chat_service.py:493 |
+| `_answer_lines` | src/tessellate/api/chat_service.py:617 |
+| `_asked` | src/tessellate/api/chat_service.py:477 |
 | `_chat_images` | src/tessellate/api/chat_service.py:193 |
-| `_check_model_prose` | src/tessellate/api/chat_service.py:357 |
+| `_check_model_prose` | src/tessellate/api/chat_service.py:358 |
 | `_choose_events` | src/tessellate/api/chat_service.py:325 |
 | `_composed_chat` | src/tessellate/api/chat_service.py:203 |
-| `_ground_final` | src/tessellate/api/chat_service.py:386 |
-| `_interactive_lines` | src/tessellate/api/chat_service.py:596 |
-| `_lines_for` | src/tessellate/api/chat_service.py:610 |
+| `_ground_final` | src/tessellate/api/chat_service.py:387 |
+| `_interactive_lines` | src/tessellate/api/chat_service.py:597 |
+| `_lines_for` | src/tessellate/api/chat_service.py:611 |
 | `_offered_open` | src/tessellate/api/chat_service.py:280 |
 | `_plan_turn` | src/tessellate/api/chat_service.py:296 |
 | `_prepare` | src/tessellate/api/chat_service.py:57 |
 | `_prime_model_notes` | src/tessellate/api/chat_service.py:314 |
-| `_settle_turn` | src/tessellate/api/chat_service.py:426 |
-| `_skill_lines` | src/tessellate/api/chat_service.py:622 |
-| `_stop_when_gone` | src/tessellate/api/chat_service.py:589 |
-| `_stream_lines` | src/tessellate/api/chat_service.py:448 |
+| `_settle_turn` | src/tessellate/api/chat_service.py:427 |
+| `_skill_lines` | src/tessellate/api/chat_service.py:623 |
+| `_stop_when_gone` | src/tessellate/api/chat_service.py:590 |
+| `_stream_lines` | src/tessellate/api/chat_service.py:449 |
 | `_stream_prepare` | src/tessellate/api/chat_service.py:239 |
-| `_stream_request` | src/tessellate/api/chat_service.py:515 |
-| `_unsaid_greeting` | src/tessellate/api/chat_service.py:416 |
+| `_stream_request` | src/tessellate/api/chat_service.py:516 |
+| `_unsaid_greeting` | src/tessellate/api/chat_service.py:417 |
 | `blocking_turn` | src/tessellate/api/chat_service.py:104 |
-| `stream_lines` | src/tessellate/api/chat_service.py:576 |
+| `stream_lines` | src/tessellate/api/chat_service.py:577 |
 
 ### src/tessellate/api/chat_service_assist.py (15)
 
@@ -26077,29 +26110,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_web_events` | src/tessellate/api/chat_service_assist.py:230 |
 | `_web_pages` | src/tessellate/api/chat_service_assist.py:164 |
 
-### src/tessellate/api/chat_service_composed.py (19)
+### src/tessellate/api/chat_service_composed.py (22)
 
 | Name | File:line |
 |---|---|
 | `_app_howto_events` | src/tessellate/api/chat_service_composed.py:268 |
-| `_asked_back_events` | src/tessellate/api/chat_service_composed.py:334 |
+| `_asked_back_events` | src/tessellate/api/chat_service_composed.py:379 |
 | `_compose_for` | src/tessellate/api/chat_service_composed.py:92 |
 | `_compose_over` | src/tessellate/api/chat_service_composed.py:98 |
 | `_composed_events` | src/tessellate/api/chat_service_composed.py:218 |
 | `_composed_grounding_event` | src/tessellate/api/chat_service_composed.py:165 |
 | `_composed_result` | src/tessellate/api/chat_service_composed.py:140 |
-| `_composed_text` | src/tessellate/api/chat_service_composed.py:308 |
+| `_composed_text` | src/tessellate/api/chat_service_composed.py:353 |
 | `_cs` | src/tessellate/api/chat_service_composed.py:29 |
 | `_digest_for` | src/tessellate/api/chat_service_composed.py:35 |
 | `_earlier_rows` | src/tessellate/api/chat_service_composed.py:74 |
-| `_in_persona` | src/tessellate/api/chat_service_composed.py:280 |
-| `_missed_events` | src/tessellate/api/chat_service_composed.py:321 |
+| `_in_persona` | src/tessellate/api/chat_service_composed.py:328 |
+| `_missed_events` | src/tessellate/api/chat_service_composed.py:366 |
 | `_path_walk` | src/tessellate/api/chat_service_composed.py:126 |
+| `_persona_voice` | src/tessellate/api/chat_service_composed.py:280 |
 | `_said_none_or_missed` | src/tessellate/api/chat_service_composed.py:260 |
 | `_told_sources` | src/tessellate/api/chat_service_composed.py:59 |
-| `_web_events_or_down` | src/tessellate/api/chat_service_composed.py:347 |
+| `_varied` | src/tessellate/api/chat_service_composed.py:313 |
+| `_web_events_or_down` | src/tessellate/api/chat_service_composed.py:392 |
 | `_with_next_step` | src/tessellate/api/chat_service_composed.py:191 |
-| `_world_reply` | src/tessellate/api/chat_service_composed.py:302 |
+| `_world_reply` | src/tessellate/api/chat_service_composed.py:347 |
+| `varied_events` | src/tessellate/api/chat_service_composed.py:289 |
 
 ### src/tessellate/api/chat_service_first.py (25)
 
@@ -34689,7 +34725,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28058)
+## Tests (28074)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37526,6 +37562,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_persona_gate_1025.py | 3 |
 | tests/test_persona_isolation_1207.py | 9 |
 | tests/test_persona_typos_1207.py | 5 |
+| tests/test_persona_vary_l393.py | 16 |
 | tests/test_persona_voices_1207.py | 10 |
 | tests/test_personal_wording_l17.py | 3 |
 | tests/test_personas_off_l161.py | 3 |

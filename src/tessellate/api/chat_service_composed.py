@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope, persona_vary
 from tessellate.ai import (
     validate,
 )
@@ -277,18 +277,63 @@ def _app_howto_events(req: _StreamRequest, result: dict, follow) -> list | None:
     return [{"type": "answer", "delta": howto["text"]}, cites, *([{"type": "offer", "offer": howto["offer"]}] if howto["offer"] else [])]
 
 
+def _persona_voice(req: _StreamRequest) -> greeting_voice.Voice:
+    """The chat's persona voice, read from its prompt and name as the greeting is."""
+    config = deps.get_config()
+    name = req.body.persona or str(config.get_preference("active_persona", "Atlas"))
+    #: An ask for an edit or a rewrite stays plain unless it names a persona.
+    asked = req.body.persona_asked and req.body.persona
+    return greeting_voice.voice_of(*persona_scope.for_request(None if asked else req.question, name, config))
+
+
+def varied_events(req: _StreamRequest, events):  # noqa: ANN001, ANN201
+    """A no-model turn's events with the composer's own lead said another way
+    each chat (`persona_vary`, L-chat-393): the found, nothing-found, count and
+    list leads, the Confirm line and the follow-on chips, in the persona's voice
+    when one is on. The first answer of a new chat keeps its words; a request
+    for the bare answer ("just the count", "one line") is cut to it instead."""
+    plain, history = persona_vary.plain_asked(req.question), req.history or []
+    it = iter(events)
+    for event in it:
+        if (not plain and not history) or not isinstance(event, dict) or event.get("type") != "answer":
+            yield event
+            continue
+        rest = [event, *it]
+        text = "".join(str(e.get("delta") or "") for e in rest if isinstance(e, dict) and e.get("type") == "answer")
+        others = [e for e in rest if not (isinstance(e, dict) and e.get("type") == "answer")]
+        if plain:
+            text = persona_vary.terse(text, plain)
+        else:
+            text, others = _varied(req, text, others, len(history))
+        yield {**event, "delta": text}
+        yield from others
+        return
+
+
+def _varied(req: _StreamRequest, text: str, others: list, turn: int) -> tuple[str, list]:
+    """(the answer's own lead reworded, the events with the chips reworded): chosen by the chat's seed
+    and the persona, a step per turn past what recent answers said, the facts kept word for word."""
+    recent, seed = _reply_seed(req)
+    voice = _persona_voice(req)
+    plain_voice = tuple(voice.names) == ("atlas",)
+    key, parts = persona_vary.for_voice(seed, voice)
+    found = next((e for e in others if isinstance(e, dict) and e.get("type") == "grounding"), None)
+    quotes = [str(r.get(k) or "") for r in (found or {}).get("sentences") or [] for k in ("sentence", "original")]
+    text, _shape = persona_vary.reword(text, key=key, turn=turn, recent=recent, quotes=quotes, voice=parts, dressed=bool(found) and not plain_voice)
+    if found and found.get("next"):
+        others = [{**e, "next": persona_vary.offers(list(e["next"]), key=key, turn=turn)} if e is found else e for e in others]
+    return text, others
+
+
 def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -> str:
     """A grounded answer in the chat's persona, no model (`persona_answer`, the
     owner 2026-12-07): its opening and closing lines, read from the persona's
     prompt and name as the greeting is (`routes_insights`). A miss keeps its own
     words; a digest's count or who card keeps its lead paragraph first."""
-    if missed or not result["grounding"]:
+    #: "Just the count", "one line", "no chatter": the bare answer, never dressed (L-chat-393).
+    if missed or not result["grounding"] or persona_vary.plain_asked(req.question):
         return text
-    config = deps.get_config()
-    name = req.body.persona or str(config.get_preference("active_persona", "Atlas"))
-    #: An ask for an edit or a rewrite stays plain unless it names a persona.
-    asked = req.body.persona_asked and req.body.persona
-    voice = greeting_voice.voice_of(*persona_scope.for_request(None if asked else req.question, name, config))
+    voice = _persona_voice(req)
     lead = not (result.get("digest") and (result.get("support") or {}).get("shape") in ("count", "who"))
     #: One order of the voice's lines per chat (its first question), one step
     #: per turn and per Ask again, past what recent answers said: no repeats.
