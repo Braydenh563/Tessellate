@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4011, tests 28406, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9636, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4012, tests 28408, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9635)
+## Frontend functions (9636)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -862,79 +862,80 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `speakText` | frontend/js/media.js:278 |
 | `startMicLevelMeter` | frontend/js/media.js:193 |
 
-### frontend/js/status.js (88)
+### frontend/js/status.js (89)
 
 | Name | File:line |
 |---|---|
 | `agentActivityNotice` | frontend/js/status.js:724 |
 | `agentActivityQuiet` | frontend/js/status.js:716 |
 | `announcedReminders` | frontend/js/status.js:37 |
-| `appStackIsNewer` | frontend/js/status.js:1572 |
+| `appStackIsNewer` | frontend/js/status.js:1579 |
 | `armReminderTimer` | frontend/js/status.js:504 |
 | `askNotificationPermission` | frontend/js/status.js:366 |
-| `boardHistoryActive` | frontend/js/status.js:1537 |
+| `boardHistoryActive` | frontend/js/status.js:1544 |
 | `checkDueReminders` | frontend/js/status.js:570 |
 | `closeNotifications` | frontend/js/status.js:338 |
 | `dismissToast` | frontend/js/status.js:950 |
 | `dismissedNotificationIds` | frontend/js/status.js:204 |
 | `forcedReadIds` | frontend/js/status.js:159 |
 | `forcedUnreadIds` | frontend/js/status.js:128 |
+| `importCutNote` | frontend/js/status.js:1204 |
 | `infoOff` | frontend/js/status.js:889 |
-| `insightSend` | frontend/js/status.js:1447 |
-| `insightVerdictItems` | frontend/js/status.js:1442 |
-| `insightVerdicts` | frontend/js/status.js:1453 |
-| `integrityWords` | frontend/js/status.js:1379 |
+| `insightSend` | frontend/js/status.js:1454 |
+| `insightVerdictItems` | frontend/js/status.js:1449 |
+| `insightVerdicts` | frontend/js/status.js:1460 |
+| `integrityWords` | frontend/js/status.js:1386 |
 | `isNotificationUnread` | frontend/js/status.js:183 |
-| `jobsRunning` | frontend/js/status.js:1811 |
+| `jobsRunning` | frontend/js/status.js:1818 |
 | `keepToastAction` | frontend/js/status.js:307 |
 | `lockFieldWants` | frontend/js/status.js:1006 |
-| `noteDamagedNotebook` | frontend/js/status.js:1383 |
+| `noteDamagedNotebook` | frontend/js/status.js:1390 |
 | `notificationsMuted` | frontend/js/status.js:701 |
 | `notificationsReadAt` | frontend/js/status.js:115 |
 | `notify` | frontend/js/status.js:447 |
-| `offerUndo` | frontend/js/status.js:1479 |
+| `offerUndo` | frontend/js/status.js:1486 |
 | `openLanPanel` | frontend/js/status.js:652 |
 | `openReminderList` | frontend/js/status.js:551 |
 | `paintReminderList` | frontend/js/status.js:539 |
 | `paintTitle` | frontend/js/status.js:480 |
-| `paintUndoDoor` | frontend/js/status.js:1674 |
-| `performRedo` | frontend/js/status.js:1593 |
-| `performRedoNow` | frontend/js/status.js:1624 |
-| `performUndo` | frontend/js/status.js:1587 |
-| `performUndoNow` | frontend/js/status.js:1599 |
+| `paintUndoDoor` | frontend/js/status.js:1681 |
+| `performRedo` | frontend/js/status.js:1600 |
+| `performRedoNow` | frontend/js/status.js:1631 |
+| `performUndo` | frontend/js/status.js:1594 |
+| `performUndoNow` | frontend/js/status.js:1606 |
 | `plainHttpError` | frontend/js/status.js:1124 |
 | `playReminderChime` | frontend/js/status.js:409 |
 | `pollReminders` | frontend/js/status.js:533 |
 | `primeReminderAudio` | frontend/js/status.js:382 |
-| `pushEntryPutUndo` | frontend/js/status.js:1512 |
-| `pushUndo` | frontend/js/status.js:1412 |
+| `pushEntryPutUndo` | frontend/js/status.js:1519 |
+| `pushUndo` | frontend/js/status.js:1419 |
 | `recordNotification` | frontend/js/status.js:91 |
 | `rememberAnnounced` | frontend/js/status.js:45 |
 | `reminderNoticeKey` | frontend/js/status.js:200 |
 | `renderAgentActivityMode` | frontend/js/status.js:781 |
 | `renderNotifMuteToggle` | frontend/js/status.js:239 |
 | `renderNotificationBadge` | frontend/js/status.js:219 |
-| `renderUndoBar` | frontend/js/status.js:1656 |
-| `renderWebSearchToggle` | frontend/js/status.js:1843 |
+| `renderUndoBar` | frontend/js/status.js:1663 |
+| `renderWebSearchToggle` | frontend/js/status.js:1850 |
 | `reopenAnswerPanel` | frontend/js/status.js:759 |
-| `resetStatusCadence` | frontend/js/status.js:1763 |
-| `sayChatModelChosen` | frontend/js/status.js:1731 |
-| `scheduleUndoBar` | frontend/js/status.js:1648 |
+| `resetStatusCadence` | frontend/js/status.js:1770 |
+| `sayChatModelChosen` | frontend/js/status.js:1738 |
+| `scheduleUndoBar` | frontend/js/status.js:1655 |
 | `setForcedReadIds` | frontend/js/status.js:168 |
 | `setForcedUnreadIds` | frontend/js/status.js:137 |
 | `setTitleCount` | frontend/js/status.js:485 |
 | `setTitleView` | frontend/js/status.js:490 |
-| `settingsOpen` | frontend/js/status.js:1779 |
-| `settleUndoFromToast` | frontend/js/status.js:1500 |
+| `settingsOpen` | frontend/js/status.js:1786 |
+| `settleUndoFromToast` | frontend/js/status.js:1507 |
 | `startReminderWatch` | frontend/js/status.js:663 |
 | `storedNotifications` | frontend/js/status.js:78 |
-| `surfaceHistory` | frontend/js/status.js:1554 |
+| `surfaceHistory` | frontend/js/status.js:1561 |
 | `syncNotifBlocked` | frontend/js/status.js:356 |
 | `taskEndingWords` | frontend/js/status.js:107 |
-| `toast` | frontend/js/status.js:1206 |
-| `toastAction` | frontend/js/status.js:1355 |
-| `toastActionButton` | frontend/js/status.js:1335 |
-| `toastActions` | frontend/js/status.js:1326 |
+| `toast` | frontend/js/status.js:1213 |
+| `toastAction` | frontend/js/status.js:1362 |
+| `toastActionButton` | frontend/js/status.js:1342 |
+| `toastActions` | frontend/js/status.js:1333 |
 | `toastAtTop` | frontend/js/status.js:805 |
 | `toastClear` | frontend/js/status.js:1063 |
 | `toastCloseButton` | frontend/js/status.js:971 |
@@ -946,7 +947,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `toastMark` | frontend/js/status.js:895 |
 | `toastMerge` | frontend/js/status.js:862 |
 | `toastName` | frontend/js/status.js:1190 |
-| `toastProgress` | frontend/js/status.js:1290 |
+| `toastProgress` | frontend/js/status.js:1297 |
 | `toastReduced` | frontend/js/status.js:907 |
 | `toastStack` | frontend/js/status.js:911 |
 | `toastYield` | frontend/js/status.js:1028 |
@@ -7376,14 +7377,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `importLibraryDocuments` | frontend/js/library-skills-docs.js:557 |
 | `libraryDocSort` | frontend/js/library-skills-docs.js:533 |
 | `libraryDocsMatchesProperty` | frontend/js/library-skills-docs.js:454 |
-| `libraryDocsNewMount` | frontend/js/library-skills-docs.js:632 |
+| `libraryDocsNewMount` | frontend/js/library-skills-docs.js:634 |
 | `libraryDocsPropertyOptions` | frontend/js/library-skills-docs.js:439 |
-| `libraryNewDocument` | frontend/js/library-skills-docs.js:612 |
+| `libraryNewDocument` | frontend/js/library-skills-docs.js:614 |
 | `renderLibraryDocsPropertyFilter` | frontend/js/library-skills-docs.js:471 |
 | `renderSkillCards` | frontend/js/library-skills-docs.js:4 |
 | `renderSkillLogs` | frontend/js/library-skills-docs.js:262 |
 | `renderSkillsDashboard` | frontend/js/library-skills-docs.js:108 |
-| `seedLibraryDocsAll` | frontend/js/library-skills-docs.js:601 |
+| `seedLibraryDocsAll` | frontend/js/library-skills-docs.js:603 |
 
 ### frontend/js/library.js (5)
 
@@ -8246,31 +8247,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `agentActStarters` | frontend/js/palette.js:121 |
-| `agentCommitFiles` | frontend/js/palette.js:870 |
-| `agentFocusStarter` | frontend/js/palette.js:1474 |
+| `agentCommitFiles` | frontend/js/palette.js:872 |
+| `agentFocusStarter` | frontend/js/palette.js:1476 |
 | `agentPaletteShut` | frontend/js/palette.js:343 |
 | `agentPhoneSheet` | frontend/js/palette.js:311 |
 | `agentRenderChips` | frontend/js/palette.js:808 |
 | `agentScopeForRun` | frontend/js/palette.js:207 |
 | `agentStageFiles` | frontend/js/palette.js:838 |
-| `agentStarterButtons` | frontend/js/palette.js:1470 |
+| `agentStarterButtons` | frontend/js/palette.js:1472 |
 | `agentStarterRecents` | frontend/js/palette.js:84 |
 | `agentTabLabel` | frontend/js/palette.js:71 |
 | `agentUnstage` | frontend/js/palette.js:831 |
 | `agentUploadOne` | frontend/js/palette.js:853 |
 | `cmdNoteLink` | frontend/js/palette.js:707 |
 | `cmdNoteName` | frontend/js/palette.js:694 |
-| `cmdPaletteAsk` | frontend/js/palette.js:908 |
+| `cmdPaletteAsk` | frontend/js/palette.js:910 |
 | `cmdPaletteBusy` | frontend/js/palette.js:483 |
 | `cmdPaletteFacts` | frontend/js/palette.js:516 |
 | `cmdPaletteGoToNote` | frontend/js/palette.js:554 |
-| `cmdPaletteGrow` | frontend/js/palette.js:1453 |
+| `cmdPaletteGrow` | frontend/js/palette.js:1455 |
 | `cmdPaletteLinkNotes` | frontend/js/palette.js:742 |
 | `cmdPaletteReset` | frontend/js/palette.js:381 |
 | `cmdPaletteSaveAsChat` | frontend/js/palette.js:400 |
-| `cmdPaletteSend` | frontend/js/palette.js:1493 |
+| `cmdPaletteSend` | frontend/js/palette.js:1495 |
 | `cmdPaletteSources` | frontend/js/palette.js:569 |
-| `cmdPaletteStepFold` | frontend/js/palette.js:897 |
+| `cmdPaletteStepFold` | frontend/js/palette.js:899 |
 | `cmdSourceRow` | frontend/js/palette.js:608 |
 | `rememberAgentStarter` | frontend/js/palette.js:101 |
 | `renderAgentStarters` | frontend/js/palette.js:134 |
@@ -17029,37 +17030,37 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/{conversation_id}/turns/{index}/followups` | PUT | `set_turn_followups` | src/tessellate/api/routes_conversations.py:1075 |
 | `/{conversation_id}/turns/{index}/restore` | POST | `restore_turn` | src/tessellate/api/routes_conversations.py:923 |
 | `/{conversation_id}/unarchive` | PUT | `unarchive_conversation` | src/tessellate/api/routes_conversations.py:653 |
-| `/{document_id}` | DELETE | `delete_document` | src/tessellate/api/routes_documents.py:850 |
-| `/{document_id}` | GET | `get_document` | src/tessellate/api/routes_documents.py:769 |
-| `/{document_id}` | PUT | `update_document` | src/tessellate/api/routes_documents.py:774 |
-| `/{document_id}/ai-check` | POST | `ai_check` | src/tessellate/api/routes_documents.py:1228 |
-| `/{document_id}/ai-edit` | POST | `ai_edit` | src/tessellate/api/routes_documents.py:1140 |
-| `/{document_id}/ai-edit-log` | GET | `list_ai_edits` | src/tessellate/api/routes_documents.py:1535 |
-| `/{document_id}/ai-edit-log` | POST | `record_ai_edit` | src/tessellate/api/routes_documents.py:1513 |
-| `/{document_id}/ai-edit-log/{entry_id}/revert` | POST | `revert_ai_edit` | src/tessellate/api/routes_documents.py:1544 |
-| `/{document_id}/archive` | PUT | `archive_document` | src/tessellate/api/routes_documents.py:892 |
-| `/{document_id}/backlinks` | GET | `document_backlinks` | src/tessellate/api/routes_documents.py:995 |
-| `/{document_id}/block-uses` | GET | `document_block_uses` | src/tessellate/api/routes_documents.py:1025 |
+| `/{document_id}` | DELETE | `delete_document` | src/tessellate/api/routes_documents.py:854 |
+| `/{document_id}` | GET | `get_document` | src/tessellate/api/routes_documents.py:773 |
+| `/{document_id}` | PUT | `update_document` | src/tessellate/api/routes_documents.py:778 |
+| `/{document_id}/ai-check` | POST | `ai_check` | src/tessellate/api/routes_documents.py:1232 |
+| `/{document_id}/ai-edit` | POST | `ai_edit` | src/tessellate/api/routes_documents.py:1144 |
+| `/{document_id}/ai-edit-log` | GET | `list_ai_edits` | src/tessellate/api/routes_documents.py:1539 |
+| `/{document_id}/ai-edit-log` | POST | `record_ai_edit` | src/tessellate/api/routes_documents.py:1517 |
+| `/{document_id}/ai-edit-log/{entry_id}/revert` | POST | `revert_ai_edit` | src/tessellate/api/routes_documents.py:1548 |
+| `/{document_id}/archive` | PUT | `archive_document` | src/tessellate/api/routes_documents.py:896 |
+| `/{document_id}/backlinks` | GET | `document_backlinks` | src/tessellate/api/routes_documents.py:999 |
+| `/{document_id}/block-uses` | GET | `document_block_uses` | src/tessellate/api/routes_documents.py:1029 |
 | `/{document_id}/bookmarks` | GET | `document_bookmarks` | src/tessellate/api/routes_documents.py:323 |
 | `/{document_id}/bookmarks` | POST | `attach_bookmark` | src/tessellate/api/routes_documents.py:336 |
 | `/{document_id}/bookmarks/{bookmark_id}` | DELETE | `detach_bookmark` | src/tessellate/api/routes_documents.py:346 |
 | `/{document_id}/claim-check` | POST | `claim_check` | src/tessellate/api/routes_document_claims.py:211 |
-| `/{document_id}/connections` | GET | `document_connections` | src/tessellate/api/routes_documents.py:1031 |
-| `/{document_id}/export.md` | GET | `export_markdown` | src/tessellate/api/routes_documents.py:1057 |
-| `/{document_id}/export.zip` | GET | `export_bundle` | src/tessellate/api/routes_documents.py:1099 |
-| `/{document_id}/notes` | POST | `attach_note` | src/tessellate/api/routes_documents.py:920 |
-| `/{document_id}/notes/{entry_id}` | DELETE | `detach_note` | src/tessellate/api/routes_documents.py:933 |
-| `/{document_id}/purge` | DELETE | `purge_document` | src/tessellate/api/routes_documents.py:876 |
-| `/{document_id}/rephrase` | POST | `rephrase_passage` | src/tessellate/api/routes_documents.py:1273 |
-| `/{document_id}/restore` | POST | `restore_document` | src/tessellate/api/routes_documents.py:868 |
-| `/{document_id}/revisions` | GET | `document_revisions` | src/tessellate/api/routes_documents.py:1352 |
-| `/{document_id}/revisions` | POST | `name_current_version` | src/tessellate/api/routes_documents.py:1414 |
+| `/{document_id}/connections` | GET | `document_connections` | src/tessellate/api/routes_documents.py:1035 |
+| `/{document_id}/export.md` | GET | `export_markdown` | src/tessellate/api/routes_documents.py:1061 |
+| `/{document_id}/export.zip` | GET | `export_bundle` | src/tessellate/api/routes_documents.py:1103 |
+| `/{document_id}/notes` | POST | `attach_note` | src/tessellate/api/routes_documents.py:924 |
+| `/{document_id}/notes/{entry_id}` | DELETE | `detach_note` | src/tessellate/api/routes_documents.py:937 |
+| `/{document_id}/purge` | DELETE | `purge_document` | src/tessellate/api/routes_documents.py:880 |
+| `/{document_id}/rephrase` | POST | `rephrase_passage` | src/tessellate/api/routes_documents.py:1277 |
+| `/{document_id}/restore` | POST | `restore_document` | src/tessellate/api/routes_documents.py:872 |
+| `/{document_id}/revisions` | GET | `document_revisions` | src/tessellate/api/routes_documents.py:1356 |
+| `/{document_id}/revisions` | POST | `name_current_version` | src/tessellate/api/routes_documents.py:1418 |
 | `/{document_id}/revisions/summary` | POST | `revisions_summary` | src/tessellate/api/routes_document_story.py:184 |
-| `/{document_id}/revisions/{revision_id}` | GET | `document_revision` | src/tessellate/api/routes_documents.py:1392 |
-| `/{document_id}/revisions/{revision_id}` | PUT | `rename_version` | src/tessellate/api/routes_documents.py:1430 |
-| `/{document_id}/revisions/{revision_id}/restore` | POST | `restore_document_revision` | src/tessellate/api/routes_documents.py:1445 |
-| `/{document_id}/suggest-title` | POST | `suggest_document_title` | src/tessellate/api/routes_documents.py:1307 |
-| `/{document_id}/unarchive` | PUT | `unarchive_document` | src/tessellate/api/routes_documents.py:906 |
+| `/{document_id}/revisions/{revision_id}` | GET | `document_revision` | src/tessellate/api/routes_documents.py:1396 |
+| `/{document_id}/revisions/{revision_id}` | PUT | `rename_version` | src/tessellate/api/routes_documents.py:1434 |
+| `/{document_id}/revisions/{revision_id}/restore` | POST | `restore_document_revision` | src/tessellate/api/routes_documents.py:1449 |
+| `/{document_id}/suggest-title` | POST | `suggest_document_title` | src/tessellate/api/routes_documents.py:1311 |
+| `/{document_id}/unarchive` | PUT | `unarchive_document` | src/tessellate/api/routes_documents.py:910 |
 | `/{entity_id}` | GET | `entity_page` | src/tessellate/api/routes_entities.py:137 |
 | `/{entity_id}` | PATCH | `patch_entity` | src/tessellate/api/routes_entities.py:347 |
 | `/{entity_id}/merge` | POST | `merge_into` | src/tessellate/api/routes_entities.py:380 |
@@ -27665,28 +27666,28 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AiCheckBody` | src/tessellate/api/routes_documents.py:1222 |
+| `AiCheckBody` | src/tessellate/api/routes_documents.py:1226 |
 | `AiEditBody` | src/tessellate/api/routes_documents.py:125 |
 | `AttachBookmarkBody` | src/tessellate/api/routes_documents.py:319 |
 | `ContentBatch` | src/tessellate/api/routes_documents.py:584 |
 | `ContentItem` | src/tessellate/api/routes_documents.py:575 |
-| `DocumentAiEditLogBody` | src/tessellate/api/routes_documents.py:1479 |
-| `DocumentAiEditOut` | src/tessellate/api/routes_documents.py:1495 |
+| `DocumentAiEditLogBody` | src/tessellate/api/routes_documents.py:1483 |
+| `DocumentAiEditOut` | src/tessellate/api/routes_documents.py:1499 |
 | `DocumentBody` | src/tessellate/api/routes_documents.py:73 |
 | `DocumentPatch` | src/tessellate/api/routes_documents.py:89 |
-| `DocumentRevisionOut` | src/tessellate/api/routes_documents.py:1334 |
-| `LinkBody` | src/tessellate/api/routes_documents.py:916 |
+| `DocumentRevisionOut` | src/tessellate/api/routes_documents.py:1338 |
+| `LinkBody` | src/tessellate/api/routes_documents.py:920 |
 | `LinkOffersBody` | src/tessellate/api/routes_documents.py:409 |
-| `RephraseBody` | src/tessellate/api/routes_documents.py:1263 |
-| `RevisionNameBody` | src/tessellate/api/routes_documents.py:1409 |
+| `RephraseBody` | src/tessellate/api/routes_documents.py:1267 |
+| `RevisionNameBody` | src/tessellate/api/routes_documents.py:1413 |
 | `SyntaxCheckBody` | src/tessellate/api/routes_documents.py:387 |
-| `_ai_edit_out` | src/tessellate/api/routes_documents.py:1503 |
-| `_ai_remove` | src/tessellate/api/routes_documents.py:1193 |
-| `_ai_reply` | src/tessellate/api/routes_documents.py:1166 |
-| `_ai_rewrite` | src/tessellate/api/routes_documents.py:1208 |
-| `_ai_write` | src/tessellate/api/routes_documents.py:1179 |
-| `_backlinks` | src/tessellate/api/routes_documents.py:960 |
-| `_block_uses` | src/tessellate/api/routes_documents.py:1001 |
+| `_ai_edit_out` | src/tessellate/api/routes_documents.py:1507 |
+| `_ai_remove` | src/tessellate/api/routes_documents.py:1197 |
+| `_ai_reply` | src/tessellate/api/routes_documents.py:1170 |
+| `_ai_rewrite` | src/tessellate/api/routes_documents.py:1212 |
+| `_ai_write` | src/tessellate/api/routes_documents.py:1183 |
+| `_backlinks` | src/tessellate/api/routes_documents.py:964 |
+| `_block_uses` | src/tessellate/api/routes_documents.py:1005 |
 | `_cover` | src/tessellate/api/routes_documents.py:217 |
 | `_document_headings` | src/tessellate/api/routes_documents.py:516 |
 | `_existing` | src/tessellate/api/routes_documents.py:315 |
@@ -27696,47 +27697,47 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_preview` | src/tessellate/api/routes_documents.py:179 |
 | `_preview_line` | src/tessellate/api/routes_documents.py:165 |
 | `_process_committed_media` | src/tessellate/api/routes_documents.py:356 |
-| `_record_document_revision` | src/tessellate/api/routes_documents.py:842 |
+| `_record_document_revision` | src/tessellate/api/routes_documents.py:846 |
 | `_refuse_unwritable` | src/tessellate/api/routes_documents.py:647 |
-| `_save_document` | src/tessellate/api/routes_documents.py:783 |
+| `_save_document` | src/tessellate/api/routes_documents.py:787 |
 | `_summary` | src/tessellate/api/routes_documents.py:235 |
-| `ai_check` | src/tessellate/api/routes_documents.py:1229 |
-| `ai_edit` | src/tessellate/api/routes_documents.py:1141 |
-| `archive_document` | src/tessellate/api/routes_documents.py:893 |
+| `ai_check` | src/tessellate/api/routes_documents.py:1233 |
+| `ai_edit` | src/tessellate/api/routes_documents.py:1145 |
+| `archive_document` | src/tessellate/api/routes_documents.py:897 |
 | `attach_bookmark` | src/tessellate/api/routes_documents.py:337 |
-| `attach_note` | src/tessellate/api/routes_documents.py:921 |
+| `attach_note` | src/tessellate/api/routes_documents.py:925 |
 | `check_syntax` | src/tessellate/api/routes_documents.py:393 |
 | `create_document` | src/tessellate/api/routes_documents.py:551 |
-| `delete_document` | src/tessellate/api/routes_documents.py:851 |
+| `delete_document` | src/tessellate/api/routes_documents.py:855 |
 | `detach_bookmark` | src/tessellate/api/routes_documents.py:347 |
-| `detach_note` | src/tessellate/api/routes_documents.py:934 |
-| `document_backlinks` | src/tessellate/api/routes_documents.py:996 |
-| `document_block_uses` | src/tessellate/api/routes_documents.py:1026 |
+| `detach_note` | src/tessellate/api/routes_documents.py:938 |
+| `document_backlinks` | src/tessellate/api/routes_documents.py:1000 |
+| `document_block_uses` | src/tessellate/api/routes_documents.py:1030 |
 | `document_bookmarks` | src/tessellate/api/routes_documents.py:324 |
-| `document_connections` | src/tessellate/api/routes_documents.py:1032 |
+| `document_connections` | src/tessellate/api/routes_documents.py:1036 |
 | `document_link_offers` | src/tessellate/api/routes_documents.py:416 |
-| `document_revision` | src/tessellate/api/routes_documents.py:1393 |
-| `document_revisions` | src/tessellate/api/routes_documents.py:1353 |
+| `document_revision` | src/tessellate/api/routes_documents.py:1397 |
+| `document_revisions` | src/tessellate/api/routes_documents.py:1357 |
 | `documents_outline` | src/tessellate/api/routes_documents.py:524 |
-| `export_bundle` | src/tessellate/api/routes_documents.py:1100 |
-| `export_markdown` | src/tessellate/api/routes_documents.py:1058 |
-| `get_document` | src/tessellate/api/routes_documents.py:770 |
+| `export_bundle` | src/tessellate/api/routes_documents.py:1104 |
+| `export_markdown` | src/tessellate/api/routes_documents.py:1062 |
+| `get_document` | src/tessellate/api/routes_documents.py:774 |
 | `import_document` | src/tessellate/api/routes_documents.py:666 |
-| `list_ai_edits` | src/tessellate/api/routes_documents.py:1536 |
+| `list_ai_edits` | src/tessellate/api/routes_documents.py:1540 |
 | `list_documents` | src/tessellate/api/routes_documents.py:443 |
 | `list_file_types` | src/tessellate/api/routes_documents.py:368 |
-| `name_current_version` | src/tessellate/api/routes_documents.py:1415 |
-| `purge_document` | src/tessellate/api/routes_documents.py:877 |
+| `name_current_version` | src/tessellate/api/routes_documents.py:1419 |
+| `purge_document` | src/tessellate/api/routes_documents.py:881 |
 | `read_contents` | src/tessellate/api/routes_documents.py:593 |
-| `record_ai_edit` | src/tessellate/api/routes_documents.py:1514 |
-| `rename_version` | src/tessellate/api/routes_documents.py:1431 |
-| `rephrase_passage` | src/tessellate/api/routes_documents.py:1274 |
-| `restore_document` | src/tessellate/api/routes_documents.py:869 |
-| `restore_document_revision` | src/tessellate/api/routes_documents.py:1446 |
-| `revert_ai_edit` | src/tessellate/api/routes_documents.py:1545 |
-| `suggest_document_title` | src/tessellate/api/routes_documents.py:1308 |
-| `unarchive_document` | src/tessellate/api/routes_documents.py:907 |
-| `update_document` | src/tessellate/api/routes_documents.py:775 |
+| `record_ai_edit` | src/tessellate/api/routes_documents.py:1518 |
+| `rename_version` | src/tessellate/api/routes_documents.py:1435 |
+| `rephrase_passage` | src/tessellate/api/routes_documents.py:1278 |
+| `restore_document` | src/tessellate/api/routes_documents.py:873 |
+| `restore_document_revision` | src/tessellate/api/routes_documents.py:1450 |
+| `revert_ai_edit` | src/tessellate/api/routes_documents.py:1549 |
+| `suggest_document_title` | src/tessellate/api/routes_documents.py:1312 |
+| `unarchive_document` | src/tessellate/api/routes_documents.py:911 |
+| `update_document` | src/tessellate/api/routes_documents.py:779 |
 | `write_contents` | src/tessellate/api/routes_documents.py:617 |
 
 ### src/tessellate/api/routes_documents_from_notes.py (3)
@@ -35474,7 +35475,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28406)
+## Tests (28408)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36068,6 +36069,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_cm_placeholder_layer_281.py | 2 |
 | tests/test_cm_theme_once_890.py | 1 |
 | tests/test_code_audit_1206.py | 18 |
+| tests/test_code_audit_import_cut.py | 2 |
 | tests/test_code_cards_l165.py | 4 |
 | tests/test_code_colour.py | 5 |
 | tests/test_code_completion.py | 29 |
@@ -39917,12 +39919,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:157 |
+| Needs hardware | docs/roadmap/LEDGER.md:183 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:153 |
+| Owner calls | docs/roadmap/LEDGER.md:179 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40104,7 +40106,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:162 |
+| Plan session briefs | docs/roadmap/LEDGER.md:188 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40166,25 +40168,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:178 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:262 |
+| chat | docs/roadmap/LEDGER.md:204 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:288 |
 | documents | docs/roadmap/LEDGER.md:101 |
-| documents | docs/roadmap/LEDGER.md:202 |
-| general | docs/roadmap/LEDGER.md:138 |
+| documents | docs/roadmap/LEDGER.md:228 |
+| general | docs/roadmap/LEDGER.md:164 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:166 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:274 |
+| graph | docs/roadmap/LEDGER.md:192 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:300 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:125 |
-| mindmap | docs/roadmap/LEDGER.md:214 |
-| timeline | docs/roadmap/LEDGER.md:133 |
-| timeline | docs/roadmap/LEDGER.md:238 |
-| ui-modernisation | docs/roadmap/LEDGER.md:127 |
-| ui-modernisation | docs/roadmap/LEDGER.md:226 |
+| mindmap | docs/roadmap/LEDGER.md:151 |
+| mindmap | docs/roadmap/LEDGER.md:240 |
+| timeline | docs/roadmap/LEDGER.md:159 |
+| timeline | docs/roadmap/LEDGER.md:264 |
+| ui-modernisation | docs/roadmap/LEDGER.md:153 |
+| ui-modernisation | docs/roadmap/LEDGER.md:252 |
 | whiteboard | docs/roadmap/LEDGER.md:99 |
-| whiteboard | docs/roadmap/LEDGER.md:190 |
-| world-class | docs/roadmap/LEDGER.md:136 |
-| world-class | docs/roadmap/LEDGER.md:250 |
+| whiteboard | docs/roadmap/LEDGER.md:216 |
+| world-class | docs/roadmap/LEDGER.md:162 |
+| world-class | docs/roadmap/LEDGER.md:276 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

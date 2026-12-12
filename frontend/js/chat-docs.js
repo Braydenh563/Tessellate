@@ -81,6 +81,8 @@ async function commitStagedDocuments() {
   renderDocumentAttachments();
   if (!made.length) return;
   offerCreatedDocsUndo(made);
+  const cut = made.map(toast.importCut).filter(Boolean);
+  if (cut.length) toast(cut.join(" "), "info");
   const first = made[0];
   const label =
     made.length === 1

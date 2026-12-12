@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Importing a file longer than 400,000 characters now says only the first part was kept, in the Library, Chat and agent attach paths
 - Chat and Ask: a finished answer is announced, and previewed in Ask history, as plain text (L-chat-539).
 - Ask: answering as of a day reads attached notes as of that day too, and drops one written later (L-chat-525).
 - Models: the header and the answer badge name the same model, from one resolver (L-chat-536).

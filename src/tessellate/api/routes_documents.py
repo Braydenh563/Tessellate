@@ -763,7 +763,11 @@ def import_document(
     )
     log_action(session, "imported", "document", document.id, private_space.audit_title(session, document))
     session.commit()
-    return {**_full(document, session), "truncated": viewed.truncated}
+    return {
+        **_full(document, session),
+        "truncated": viewed.truncated,
+        "kept_chars": docview.MAX_VIEW_CHARS,
+    }
 
 
 @router.get("/{document_id}")
