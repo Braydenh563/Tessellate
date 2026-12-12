@@ -62,8 +62,10 @@ _COMPOUND = re.compile(
     _STARTS + r"\d[\d,]*(?:\.\d+)?(?:[:/\-]\d[\d,]*(?:\.\d+)?)*(?:st|nd|rd|th)?(?![\d])"
 )
 #: Leaked bookkeeping (H3 strips it) and markdown list numbering are not claims.
+#: "the 24 hour clock" names a way of telling time, not a figure from the notes (L-chat-409).
 _IGNORED = re.compile(
-    r"(?m)^\s*(?:\d+[.)]|[-*+])\s+|\[\d+\]|\bnote (?:id\s*)?#?\d+\b|\bid[:=]?\s*\d+\b",
+    r"(?m)^\s*(?:\d+[.)]|[-*+])\s+|\[\d+\]|\bnote (?:id\s*)?#?\d+\b|\bid[:=]?\s*\d+\b"
+    r"|\b(?:12|24)[ -]?(?:hour|hr|h)s?(?=[ -]?(?:clock|time|format|notation)\b)",
     re.IGNORECASE,
 )
 _SENTENCE_START = re.compile(r"(?:^|[.!?:;]\s+|\n\s*(?:[-*+]|\d+[.)])?\s*|\(\s*|[\"“]\s*)$")
@@ -75,6 +77,9 @@ _FIGURES = re.compile(r"^[\d:/\-.,]+(?:st|nd|rd|th)?$")
 
 _CLOCK_DAY = re.compile(r"the current date and time is (\d{4}-\d\d-\d\d)")
 _ISO_DAY = re.compile(r"(?<!\d)(\d{4}-\d\d-\d\d)(?!\d)")
+#: A clock time in the sources, on either clock: "3:30 pm" and "15:30" are one time.
+_TIME12 = re.compile(r"(?<![\d:])(1[0-2]|0?[1-9])(?::[0-5]\d)?\s?([ap])\.?m\b")
+_TIME24 = re.compile(r"(?<![\d:])(1[3-9]|2[0-3]|00?):[0-5]\d(?![\d:])")
 
 
 def _number_key(whole: str, fraction: str | None) -> str:
@@ -101,6 +106,7 @@ class Sources:
         for text in texts:
             self._list_lengths(text)
         self._day_gaps()
+        self._other_clock()
 
     def _day_gaps(self) -> None:
         """"in 5 days" and "2 weeks ago" are the date's own figures: the days between the clock's today and a
@@ -118,6 +124,15 @@ class Sources:
             self.numbers.add(str(gap))
             if gap and gap % 7 == 0:
                 self.numbers.add(str(gap // 7))
+
+    def _other_clock(self) -> None:
+        """A time the sources hold backs its hour on the other clock: the question's "3:30 pm" backs "15:30"
+        (a held "24 hour time" asks the model to say it so, and the check threw the right answer away,
+        L-chat-409), and a note's "19:00" backs "7pm"."""
+        for hour, mark in _TIME12.findall(self.text):
+            self.numbers.add(str(int(hour) % 12 + (12 if mark == "p" else 0)))
+        for hour in _TIME24.findall(self.text):
+            self.numbers.add(str(int(hour) % 12 or 12))
 
     def _list_lengths(self, text: str) -> None:
         try:

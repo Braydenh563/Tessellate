@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13824, test files 4007, tests 28386, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13824, test files 4007, tests 28388, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -24585,14 +24585,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Sources` | src/tessellate/ai/source_check.py:86 |
-| `_number_key` | src/tessellate/ai/source_check.py:80 |
-| `_unbacked_names` | src/tessellate/ai/source_check.py:171 |
-| `_unbacked_numbers` | src/tessellate/ai/source_check.py:159 |
-| `_without_computed` | src/tessellate/ai/source_check.py:212 |
-| `heads_up` | src/tessellate/ai/source_check.py:220 |
-| `sources_from_messages` | src/tessellate/ai/source_check.py:137 |
-| `unbacked_claims` | src/tessellate/ai/source_check.py:203 |
+| `Sources` | src/tessellate/ai/source_check.py:91 |
+| `_number_key` | src/tessellate/ai/source_check.py:85 |
+| `_unbacked_names` | src/tessellate/ai/source_check.py:186 |
+| `_unbacked_numbers` | src/tessellate/ai/source_check.py:174 |
+| `_without_computed` | src/tessellate/ai/source_check.py:227 |
+| `heads_up` | src/tessellate/ai/source_check.py:235 |
+| `sources_from_messages` | src/tessellate/ai/source_check.py:152 |
+| `unbacked_claims` | src/tessellate/ai/source_check.py:218 |
 
 ### src/tessellate/ai/speakers.py (3)
 
@@ -35450,7 +35450,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28386)
+## Tests (28388)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35930,7 +35930,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_controls_l115.py | 5 |
 | tests/test_chat_degrades.py | 1 |
 | tests/test_chat_delete_tokens_1010.py | 3 |
-| tests/test_chat_directives.py | 27 |
+| tests/test_chat_directives.py | 28 |
 | tests/test_chat_doc_edit_l296.py | 6 |
 | tests/test_chat_dock.py | 12 |
 | tests/test_chat_dock_live.py | 2 |
@@ -38789,7 +38789,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_snippet_drag.py | 8 |
 | tests/test_snippet_word_boundaries.py | 8 |
 | tests/test_social_1485.py | 22 |
-| tests/test_source_check.py | 8 |
+| tests/test_source_check.py | 9 |
 | tests/test_source_kinds_scroll_l730.py | 5 |
 | tests/test_source_structure_1026.py | 3 |
 | tests/test_source_text_docstrings.py | 3 |

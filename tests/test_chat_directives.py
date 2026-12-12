@@ -277,6 +277,19 @@ def test_model_and_composer_shape_alike(client, ai_client, fake_ollama):
         assert out["text"].lower().startswith(("arr", "ahoy", "aye")), out["text"]
 
 
+def test_a_question_grounded_time_survives_the_notes_check_under_24_hour_time(ai_client, fake_ollama):
+    """L-chat-409, the real-model check: the model's "15:30" for the question's "3:30 pm" was judged unbacked by
+    the notes check (`chat_degrade.falls_back`), so the reply was the notes answer with no time in it (1 to 2 of 3)."""
+    for content in ("Snowdon trip: start at Pen-y-Pass at 7am", "Planning meeting whiteboard"):
+        ai_client.post("/entries", json={"content": content})
+    held = [{"question": "use 24 hour time", "answer": "ok", "held": ["clock24"]}]
+    for reply in ("The meeting starts at 15:30.", "The meeting starts at 3:30 pm."):
+        fake_ollama.librarian_reply = reply
+        out = _ask(ai_client, "A meeting starts at 3:30 pm. When is it?", held, use_tools=False)
+        assert "15:30" in out["text"] and "3:30 pm" not in out["text"], out["text"]
+        assert not any((e.get("composition") or {}).get("fallback") for e in out.get("stats", [])), out["text"]
+
+
 def test_a_note_the_model_writes_keeps_its_own_spelling(ai_client, fake_ollama):
     fake_ollama.tool_script = [[{"name": "create_note", "arguments": {"content": "The color plan for the center"}}]]
     fake_ollama.librarian_reply = "Saved the color plan."
