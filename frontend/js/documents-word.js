@@ -512,6 +512,11 @@
       const level = /(?:^|\s)md-h([1-6])(?:\s|$)/.exec(el.className || "");
       const tag = level ? `h${level[1]}` : el.tagName.toLowerCase();
       if (el.classList.contains("md-footnotes")) continue;
+      //: `\newpage` is a page break in Word too, not its label as a paragraph (L-documents-190).
+      if (el.classList.contains("md-page-break")) {
+        out.push(new D.Paragraph({ children: [new D.PageBreak()] }));
+        continue;
+      }
       if (el.classList.contains("md-math-block")) {
         out.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [docWordBlob.math(D, el)] }));
       } else if (DOC_WORD_HEADINGS[tag]) out.push(new D.Paragraph({ heading: D.HeadingLevel[DOC_WORD_HEADINGS[tag]], children: docWordRuns(D, el, {}, ctx) }));

@@ -59,3 +59,8 @@ def test_a_hidden_comment_says_what_exports_do_and_word_footnotes_it():
     export = _js("documents-word.js").split("async function docWordExport()")[1].split("\n  }\n")[0]
     assert "docCommentFootnotes(" in export
 
+
+def test_a_page_break_is_a_page_break_in_word():
+    """L-documents-190: `\\newpage` reached the .docx as the paragraph "Page break" (0 `w:br w:type="page"`)."""
+    blocks = _js("documents-word.js").split("function docWordBlocks(")[1]
+    assert 'el.classList.contains("md-page-break")' in blocks and "new D.PageBreak()" in blocks
