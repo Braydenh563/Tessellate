@@ -409,7 +409,10 @@ def test_a_note_filed_inline_waits_for_the_model_no_longer_than_the_wait(client,
     assert made.status_code == 201
     from tessellate.ai import janitor
 
-    assert seen == [janitor.filing_deadline()]
+    from tessellate.entry import capture
+
+    #: L-chat-515 tightened it: the save waits the short foreground wait, the late answer refiles.
+    assert seen == [min(janitor.filing_deadline(), capture.FOREGROUND_FILING_SECONDS)]
     assert janitor.filing_deadline() < janitor.BLOCKING_MODEL_DEADLINE_SECONDS
 
 

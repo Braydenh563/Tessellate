@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 from tessellate.core import clock
 from tessellate.api.this_computer import this_computer_only
 from tessellate.ai import bench, facts
-from tessellate.core import deps, jobruns, jobs
+from tessellate.core import activity, deps, jobruns, jobs
 from tessellate.core.atomic_io import atomic_write_text
 
 logger = logging.getLogger("tessellate.api.bench")
@@ -156,7 +156,9 @@ class BenchBody(BaseModel):
 
 _lock = threading.Lock()
 _state: dict = {"running": False, "progress": None, "started_at": None}
-_stop = threading.Event()
+#: A `StopEvent`, bound to the run's thread: Stop cuts the model request in
+#: flight (`provider_http`), not only the loop at its next task (L-chat-518).
+_stop = activity.StopEvent()
 
 
 def _report_path():  # noqa: ANN202
@@ -174,10 +176,20 @@ def _run(models: list[str], size: int, budget_seconds: float) -> None:
     session = deps.get_db().session()
     try:
         with jobruns.job_run("model-bench", origin="you") as job:
-            report = bench.run(
-                session, deps.get_ollama(), models, size=size, budget_seconds=budget_seconds,
-                stop=_stop, on_progress=lambda p: _state.__setitem__("progress", p),
-            )
+            #: One Activity row with Stop: the pool's "Timing a model" row is
+            #: dropped while it runs (`routes_tasks._pool_rows`), and this
+            #: kind covers the run's own row.
+            live = activity.start("model-bench", "Model bench", stoppable=True, ledger=False, stop_event=_stop)
+            try:
+                with activity.bind(live), jobruns.bound(job):
+                    report = bench.run(
+                        session, deps.get_ollama(), models, size=size, budget_seconds=budget_seconds,
+                        stop=_stop, on_progress=lambda p: _state.__setitem__("progress", p),
+                    )
+            finally:
+                activity.finish(live)
+            if report.get("stopped") == "stopped":
+                job.cancel()
             report["finished_at"] = clock.utc().isoformat(timespec="seconds")
             atomic_write_text(_report_path(), json.dumps(report, indent=1))
             best = report.get("recommended")
