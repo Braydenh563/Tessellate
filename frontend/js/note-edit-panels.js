@@ -233,12 +233,13 @@
   //: The note edit form, moved from notes-list.js (boot gzip): `entryItem`
   //: reaches it through its stand-in (`LAZY_ENTRY_POINTS.notePanels`), and the
   //: bundle is fetched a few seconds after boot so the first Edit is not a wait.
+  //: The form edits the whole text, never a list row's preview (INBOX 1525): an open from a clipped row, or a list
+  //: reload while editing, hands it a row with a part. Every way into the form comes here, so the read is here only.
+  //: A clipped row restores nothing yet: its part would never equal the kept edit's base (L-general-461).
   function renderEditForm(li, entry) {
-    //: The form edits the whole text, never a list row's preview (INBOX 1525): an open from a clipped row, or a list
-    //: reload while editing, hands it a row with a part. Every way into the form comes here, so the read is here only.
-    if (entry.content_truncated) return fullEntry(entry.id).then((whole) => renderEditForm(li, whole), (error) => (toast(error.message, true), closeNoteForm()));
-    const draft = restoreKeptNoteEdit(entry);
+    const draft = entry.content_truncated ? null : restoreKeptNoteEdit(entry);
     noteFormDirty = Boolean(draft);
+    if (entry.content_truncated) return fullEntry(entry.id).then((whole) => renderEditForm(li, whole), (error) => (toast(error.message, true), closeNoteForm()));
     //: **A title field, as Capture has** (INBOX 432: renaming a note meant
     //: finding and editing its "# " line by hand). Not a stored field: the
     //: leading heading is split off into it and put back on save, the shape
