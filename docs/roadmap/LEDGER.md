@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 25 | 0 | 0 | 0 | 25 |
-| all | 0 | 36 | 0 | 0 | 0 | 36 |
+| general | 0 | 24 | 0 | 0 | 0 | 24 |
+| all | 0 | 35 | 0 | 0 | 0 | 35 |
 
 ## graph
 
@@ -62,7 +62,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-445** `general` open, M: Dashboard widgets keep changing column and row between visits and renders (owner screenshot: Stopwatch and Convert in column 1, an alarm form in column 2 with a gap below, Calculator in column 3); a widget's place must hold steady across renders, resizes and widget loads, and only the user's own arrangement moves it. From owner 2026-12-12.
 - [ ] **L-general-447** `general` open, M: Full backup file omits recordings and the skills folder; one table of content folders for backup, restore, seal and GC (high, data loss). From deep-audit-backend 2026-12-12. Evidence: core/backup_bundle.py:45 _FOLDERS=(media,uploads); recordings core/recordings.py:64, skills ai/skill_folder.py
 - [ ] **L-general-448** `general` open, M: Private-space item text readable in the activity log while locked, plaintext in audit_log.detail (contradicts SECURITY.md T9). From deep-audit-backend 2026-12-12. Evidence: GET /events, /audit, /audit/export.csv, /library?q= show bookmark title and reminder text with space locked; manager_private.py:396 scrub skips audit rows
-- [ ] **L-general-449** `general` open, S: This-computer settings changeable from another device via the unset list; autonomous_tasks_enabled and tools_enabled also accepted. From deep-audit-backend 2026-12-12. Evidence: routes_settings.py:1058-1068; PUT /preferences unset:[session_idle_ttl_minutes] 200 from another device, 5->720
 - [ ] **L-general-450** `general` open, S: MCP client tokens and OAuth grants survive Lock everywhere and password change, and work while locked. From deep-audit-backend 2026-12-12. Evidence: routes_auth.py:1577 lock_all, :1385 change_password ignore mcp_clients; token created a note after lock-all
 - [ ] **L-general-451** `general` open, M: Board title tokens in FTS segments and upload original names stored in clear when created inside a private space. From deep-audit-backend 2026-12-12. Evidence: entries_fts_data/search_index_data held board title; media_uploads.original_name clear; manager_private.py:396
 - [ ] **L-general-452** `general` open, S: Signed-in caller lifts the 16 MB JSON cap to 320 MB by sending an upload content type; cap by route table. From deep-audit-backend 2026-12-12. Evidence: core/security.py _signed_in_limit; POST /entries 60 MB as octet-stream read whole body, 422
