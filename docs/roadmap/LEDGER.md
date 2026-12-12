@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 46 | 0 | 0 | 0 | 46 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 21 | 0 | 0 | 0 | 21 |
-| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
+| timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 8 | 0 | 0 | 1 | 8 |
 | general | 0 | 55 | 2 | 0 | 0 | 57 |
-| all | 0 | 217 | 2 | 0 | 1 | 219 |
+| all | 0 | 218 | 2 | 0 | 1 | 220 |
 
 ## graph
 - [ ] **L-graph-56** `graph` open, S: The map's New note form throws away typed text on Esc and on a click outside, with no confirm and no draft. From deep audit 2026-12-12 graph (med, bug, run). Evidence: #graph-new, closeGraphNewNote graph-minimap.js:29; 40 notes, 1440x900: typed text, Esc, reopened, content length 0; same on a click outside. The note popup next to it asks 'Discard your changes to this note?'. Fix class: one dirty guard (or kept draft) for every editor on the map. Effort S
@@ -186,6 +186,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-453** `ui-modernisation` open, S: Disabled-row explanation text 1.91:1 contrast. From deep-audit-ux 2026-12-12. Evidence: #19 Learned Model bench row Not fixed (fix-ux1): not reached.
 
 ## timeline
+- [ ] **L-timeline-21** `timeline` open, M: Large code file: scroll and keystroke long tasks are CodeMirror's own measure and style pass; cut the style scope (11,574 CSS rules) or per-key autocomplete and outline cost. From L-documents-213 follow-up. Evidence: bigCodeFile in tests/_lane_c_live.js at 4x CPU, 456,000 chars: scroll steps 100 to 167 ms (CodeMirror onScroll measure with 44-53 ms forced style and layout over ~3000 elements; our plugins ~10 ms), keys 50 to 110 ms (CM update 20-50 ms, autocomplete languageDataAt setTimeout 32-46 ms), facts idle task (runDocFacts 147 ms, renderDocOutline 120, docCodeSymbols 80)
 
 ## world-class
 - [ ] **L-world-class-949** `world-class` open, S: low, bug: when the page takes more than 3 s to load its scripts, the warm-up of the quick note outbox, search, notifications and seven other bundles throws and is skipped, so the outbox is not there if the server then goes away. Fix the class: a timer in an early script calls only what that script declares, or waits for the boot's ready signal. From deep audit 2026-12-12 (whiteboard, owner-requested). Evidence: run: ph1.js boot under load: PAGEERROR 'lazyFiles is not defined' at ensureModule, frontend/js/app.js:1652, called from the 3 s timer at frontend/js/app.js:1851; lazyFiles is declared in frontend/js/lazy-entries.js:579, a later script. Seen once in about 25 boots. From deep-audit-board-1212.
