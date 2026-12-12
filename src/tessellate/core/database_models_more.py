@@ -397,6 +397,8 @@ class WhiteboardNode(Base, WorkspaceMixin, PermanentIds):
     #: walk. A column here because a card has no data blob; a sketch and an
     #: object keep the flag in theirs.
     hidden: Mapped[bool] = mapped_column(Boolean, default=False)
+    #: The board outbox's name for this create, as on a sketch (L-whiteboard-109): a resend gets the card it made.
+    client_key: Mapped[str | None] = mapped_column(String(80), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 
@@ -480,6 +482,8 @@ class WhiteboardObject(Base, WorkspaceMixin, PermanentIds):
     #: `WhiteboardNode.rotation`.
     rotation: Mapped[float | None] = mapped_column(Float, default=None)
     group_id: Mapped[str | None] = mapped_column(String(40), default=None, index=True)
+    #: The board outbox's name for this create, as on a sketch (L-whiteboard-109): a resend gets the object it made.
+    client_key: Mapped[str | None] = mapped_column(String(80), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 

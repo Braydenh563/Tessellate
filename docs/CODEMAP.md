@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9696, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4111, tests 28877, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9696, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13960, test files 4111, tests 28879, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9696)
 
@@ -16726,7 +16726,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/instance/shutdown` | POST | `instance_shutdown` | src/tessellate/api/app.py:1292 |
 | `/items/delete-many` | POST | `delete_items` | src/tessellate/api/wb_items_bulk.py:85 |
 | `/items/restore-many` | POST | `restore_items` | src/tessellate/api/wb_items_bulk.py:117 |
-| `/items/save-many` | PUT | `save_items` | src/tessellate/api/wb_items.py:399 |
+| `/items/save-many` | PUT | `save_items` | src/tessellate/api/wb_items.py:423 |
 | `/jobs` | GET | `list_jobs` | src/tessellate/api/routes_tasks.py:625 |
 | `/jobs/cancel` | POST | `cancel_job` | src/tessellate/api/routes_models.py:1326 |
 | `/jobs/last-runs` | GET | `jobs_last_runs` | src/tessellate/api/routes_tasks.py:588 |
@@ -16827,9 +16827,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/most-opened` | GET | `most_opened` | src/tessellate/api/routes_vision.py:116 |
 | `/move` | POST | `move_notes` | src/tessellate/api/routes_categories.py:163 |
 | `/near/{entry_id}` | GET | `near` | src/tessellate/api/routes_resurface.py:155 |
-| `/nodes` | POST | `create_node` | src/tessellate/api/wb_items.py:38 |
-| `/nodes/{node_id}` | DELETE | `delete_node` | src/tessellate/api/wb_items.py:121 |
-| `/nodes/{node_id}` | PUT | `update_node` | src/tessellate/api/wb_items.py:83 |
+| `/nodes` | POST | `create_node` | src/tessellate/api/wb_items.py:55 |
+| `/nodes/{node_id}` | DELETE | `delete_node` | src/tessellate/api/wb_items.py:142 |
+| `/nodes/{node_id}` | PUT | `update_node` | src/tessellate/api/wb_items.py:104 |
 | `/note-types` | GET | `list_note_types` | src/tessellate/api/routes_properties.py:134 |
 | `/note-types` | POST | `create_note_type` | src/tessellate/api/routes_properties.py:146 |
 | `/note-types/{type_id}` | DELETE | `delete_note_type` | src/tessellate/api/routes_properties.py:196 |
@@ -16838,9 +16838,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/oauth/authorize/wait` | GET | `authorize_wait` | src/tessellate/api/routes_mcp_oauth.py:131 |
 | `/oauth/register` | POST | `register` | src/tessellate/api/routes_mcp_oauth.py:88 |
 | `/oauth/token` | POST | `token` | src/tessellate/api/routes_mcp_oauth.py:155 |
-| `/objects` | POST | `create_object` | src/tessellate/api/wb_items.py:253 |
-| `/objects/{object_id}` | DELETE | `delete_object` | src/tessellate/api/wb_items.py:441 |
-| `/objects/{object_id}` | PUT | `update_object` | src/tessellate/api/wb_items.py:307 |
+| `/objects` | POST | `create_object` | src/tessellate/api/wb_items.py:273 |
+| `/objects/{object_id}` | DELETE | `delete_object` | src/tessellate/api/wb_items.py:465 |
+| `/objects/{object_id}` | PUT | `update_object` | src/tessellate/api/wb_items.py:331 |
 | `/ocr-model` | POST | `set_ocr_model` | src/tessellate/api/routes_models.py:1172 |
 | `/ocr-readers` | GET | `ocr_readers` | src/tessellate/api/routes_files_ocr.py:1285 |
 | `/ocr/language` | POST | `set_ocr_language` | src/tessellate/api/routes_files_ocr.py:1334 |
@@ -16954,9 +16954,9 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sessions/end` | POST | `end_session` | src/tessellate/api/routes_auth_sessions.py:69 |
 | `/setup` | POST | `setup` | src/tessellate/api/routes_auth.py:882 |
 | `/shutdown` | POST | `shutdown` | src/tessellate/api/routes_tasks.py:887 |
-| `/sketches` | POST | `create_sketch` | src/tessellate/api/wb_items.py:142 |
-| `/sketches/{sketch_id}` | DELETE | `delete_sketch` | src/tessellate/api/wb_items.py:212 |
-| `/sketches/{sketch_id}` | PUT | `update_sketch` | src/tessellate/api/wb_items.py:182 |
+| `/sketches` | POST | `create_sketch` | src/tessellate/api/wb_items.py:163 |
+| `/sketches/{sketch_id}` | DELETE | `delete_sketch` | src/tessellate/api/wb_items.py:232 |
+| `/sketches/{sketch_id}` | PUT | `update_sketch` | src/tessellate/api/wb_items.py:202 |
 | `/skills` | GET | `list_skills` | src/tessellate/api/routes_settings.py:1330 |
 | `/source-status` | GET | `source_update_status` | src/tessellate/api/routes_update.py:724 |
 | `/spaces` | GET | `get_spaces` | src/tessellate/api/routes_spaces.py:75 |
@@ -17214,7 +17214,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13957)
+## Backend modules (13960)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -30001,38 +30001,41 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_xmind_marks` | src/tessellate/api/wb_import.py:365 |
 | `_xmind_style` | src/tessellate/api/wb_import.py:347 |
 
-### src/tessellate/api/wb_items.py (28)
+### src/tessellate/api/wb_items.py (31)
 
 | Name | File:line |
 |---|---|
-| `ItemsSaveMany` | src/tessellate/api/wb_items.py:380 |
-| `SaveManyNode` | src/tessellate/api/wb_items.py:362 |
-| `SaveManyObject` | src/tessellate/api/wb_items.py:370 |
-| `SaveManyPlace` | src/tessellate/api/wb_items.py:374 |
-| `SaveManySketch` | src/tessellate/api/wb_items.py:366 |
-| `_add_node` | src/tessellate/api/wb_items.py:49 |
-| `_add_object` | src/tessellate/api/wb_items.py:278 |
-| `_add_sketch` | src/tessellate/api/wb_items.py:158 |
-| `_apply_comments` | src/tessellate/api/wb_items.py:31 |
-| `_delete_one_object` | src/tessellate/api/wb_items.py:514 |
-| `_place_object` | src/tessellate/api/wb_items.py:341 |
-| `_process_image` | src/tessellate/api/wb_items.py:265 |
-| `_require_diagram_row` | src/tessellate/api/wb_items.py:241 |
-| `_rows_by_id` | src/tessellate/api/wb_items.py:390 |
-| `_save_node` | src/tessellate/api/wb_items.py:98 |
-| `_save_object` | src/tessellate/api/wb_items.py:330 |
-| `_save_sketch` | src/tessellate/api/wb_items.py:195 |
-| `_subtree` | src/tessellate/api/wb_items.py:488 |
-| `create_node` | src/tessellate/api/wb_items.py:40 |
-| `create_object` | src/tessellate/api/wb_items.py:255 |
-| `create_sketch` | src/tessellate/api/wb_items.py:144 |
-| `delete_node` | src/tessellate/api/wb_items.py:123 |
-| `delete_object` | src/tessellate/api/wb_items.py:443 |
-| `delete_sketch` | src/tessellate/api/wb_items.py:214 |
-| `save_items` | src/tessellate/api/wb_items.py:401 |
-| `update_node` | src/tessellate/api/wb_items.py:85 |
-| `update_object` | src/tessellate/api/wb_items.py:309 |
-| `update_sketch` | src/tessellate/api/wb_items.py:184 |
+| `ItemsSaveMany` | src/tessellate/api/wb_items.py:404 |
+| `SaveManyNode` | src/tessellate/api/wb_items.py:386 |
+| `SaveManyObject` | src/tessellate/api/wb_items.py:394 |
+| `SaveManyPlace` | src/tessellate/api/wb_items.py:398 |
+| `SaveManySketch` | src/tessellate/api/wb_items.py:390 |
+| `WhiteboardNodeIn` | src/tessellate/api/wb_items.py:31 |
+| `WhiteboardObjectIn` | src/tessellate/api/wb_items.py:37 |
+| `_add_node` | src/tessellate/api/wb_items.py:70 |
+| `_add_object` | src/tessellate/api/wb_items.py:302 |
+| `_add_sketch` | src/tessellate/api/wb_items.py:178 |
+| `_apply_comments` | src/tessellate/api/wb_items.py:48 |
+| `_delete_one_object` | src/tessellate/api/wb_items.py:538 |
+| `_made_by_key` | src/tessellate/api/wb_items.py:43 |
+| `_place_object` | src/tessellate/api/wb_items.py:365 |
+| `_process_image` | src/tessellate/api/wb_items.py:289 |
+| `_require_diagram_row` | src/tessellate/api/wb_items.py:261 |
+| `_rows_by_id` | src/tessellate/api/wb_items.py:414 |
+| `_save_node` | src/tessellate/api/wb_items.py:119 |
+| `_save_object` | src/tessellate/api/wb_items.py:354 |
+| `_save_sketch` | src/tessellate/api/wb_items.py:215 |
+| `_subtree` | src/tessellate/api/wb_items.py:512 |
+| `create_node` | src/tessellate/api/wb_items.py:57 |
+| `create_object` | src/tessellate/api/wb_items.py:275 |
+| `create_sketch` | src/tessellate/api/wb_items.py:165 |
+| `delete_node` | src/tessellate/api/wb_items.py:144 |
+| `delete_object` | src/tessellate/api/wb_items.py:467 |
+| `delete_sketch` | src/tessellate/api/wb_items.py:234 |
+| `save_items` | src/tessellate/api/wb_items.py:425 |
+| `update_node` | src/tessellate/api/wb_items.py:106 |
+| `update_object` | src/tessellate/api/wb_items.py:333 |
+| `update_sketch` | src/tessellate/api/wb_items.py:204 |
 
 ### src/tessellate/api/wb_items_bulk.py (7)
 
@@ -30542,22 +30545,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `AuditLog` | src/tessellate/core/database_models_more.py:706 |
+| `AuditLog` | src/tessellate/core/database_models_more.py:710 |
 | `BinnedReading` | src/tessellate/core/database_models_more.py:236 |
 | `Document` | src/tessellate/core/database_models_more.py:14 |
 | `DocumentAiEdit` | src/tessellate/core/database_models_more.py:94 |
 | `DocumentLink` | src/tessellate/core/database_models_more.py:71 |
 | `DocumentRevision` | src/tessellate/core/database_models_more.py:320 |
-| `DurableJob` | src/tessellate/core/database_models_more.py:632 |
-| `JobRun` | src/tessellate/core/database_models_more.py:576 |
-| `JobRunLog` | src/tessellate/core/database_models_more.py:603 |
-| `MediaUpload` | src/tessellate/core/database_models_more.py:487 |
+| `DurableJob` | src/tessellate/core/database_models_more.py:636 |
+| `JobRun` | src/tessellate/core/database_models_more.py:580 |
+| `JobRunLog` | src/tessellate/core/database_models_more.py:607 |
+| `MediaUpload` | src/tessellate/core/database_models_more.py:491 |
 | `PageRead` | src/tessellate/core/database_models_more.py:134 |
 | `Recording` | src/tessellate/core/database_models_more.py:269 |
-| `UserPreference` | src/tessellate/core/database_models_more.py:675 |
+| `UserPreference` | src/tessellate/core/database_models_more.py:679 |
 | `WhiteboardNode` | src/tessellate/core/database_models_more.py:362 |
-| `WhiteboardObject` | src/tessellate/core/database_models_more.py:424 |
-| `WhiteboardSketch` | src/tessellate/core/database_models_more.py:404 |
+| `WhiteboardObject` | src/tessellate/core/database_models_more.py:426 |
+| `WhiteboardSketch` | src/tessellate/core/database_models_more.py:406 |
 
 ### src/tessellate/core/deadline.py (4)
 
@@ -35735,7 +35738,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28877)
+## Tests (28879)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39689,7 +39692,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_note_link_1027.py | 2 |
 | tests/test_wb_note_rows.py | 2 |
 | tests/test_wb_object_put_stale.py | 3 |
-| tests/test_wb_offline_outbox.py | 5 |
+| tests/test_wb_offline_outbox.py | 7 |
 | tests/test_wb_one_voice_l116.py | 3 |
 | tests/test_wb_orphan_popovers.py | 3 |
 | tests/test_wb_pages.py | 5 |

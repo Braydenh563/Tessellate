@@ -41,6 +41,33 @@ def test_a_sketch_without_a_key_is_made_each_time(client):
     assert a != b
 
 
+def test_a_card_resent_with_its_client_key_is_the_card_it_made_not_moved_back(client):
+    """The answer to a card's create was lost and the outbox sends it again: the card already made is answered as
+    it stands, not put back where the resend says (a move made since stays) and never a second card."""
+    note = client.post("/entries", json={"content": "a card made offline", "tags": []}).json()
+    body = {"entry_id": note["id"], "x": 10, "y": 20, "client_key": "wb-n1"}
+    first = client.post("/whiteboard/nodes", json=body).json()
+    moved = client.put(f"/whiteboard/nodes/{first['id']}", json={"entry_id": note["id"], "x": 500, "y": 20})
+    assert moved.status_code == 200, moved.text
+    again = client.post("/whiteboard/nodes", json=body)
+    assert again.status_code == 200, again.text
+    assert again.json()["id"] == first["id"]
+    assert again.json()["x"] == 500
+    assert len(client.get("/whiteboard/").json()["nodes"]) == 1
+
+
+def test_an_object_sent_twice_with_one_client_key_is_one_object(client):
+    box = {"kind": "text", "data": {"content": "kept"}, "x": 0, "y": 0, "width": 160, "height": 60}
+    first = client.post("/whiteboard/objects", json={**box, "client_key": "wb-o1"})
+    again = client.post("/whiteboard/objects", json={**box, "client_key": "wb-o1"})
+    other = client.post("/whiteboard/objects", json={**box, "client_key": "wb-o2"})
+    plain = client.post("/whiteboard/objects", json=box)
+    assert first.status_code == again.status_code == 201, again.text
+    assert again.json()["id"] == first.json()["id"]
+    assert len({first.json()["id"], other.json()["id"], plain.json()["id"]}) == 3
+    assert len(client.get("/whiteboard/").json()["objects"]) == 3
+
+
 def _free_port() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
