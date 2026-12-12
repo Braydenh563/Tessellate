@@ -1435,7 +1435,7 @@ const LAZY_MODULES = {
   //: The suggestions inbox (GRAPH_PLAN KG9): see suggestions-inbox.js.
   inbox: ["/css/inbox-lazy.css", "/js/phone-shell-late.js", "/js/suggestions-inbox.js", "/js/entity-page.js", "/js/link-types.js", "/js/note-properties.js"],
   //: 2026-10-05 (gzip budget), the next seven: each file's header says why.
-  reveal: ["/css/reveal-lazy.css", "/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
+  reveal: ["/js/timeline-late.js", "/js/reveal-targets.js", "/js/shortcut-sheet.js"],
   onboarding: ["/js/onboarding.js"],
   tour: ["/js/tour-sections.js", "/js/tour.js"],
   updates: ["/js/update-dialogs.js"],

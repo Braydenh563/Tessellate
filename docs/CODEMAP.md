@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9704, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 13974, test files 4132, tests 28953, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9704, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 13974, test files 4133, tests 28956, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9704)
 
@@ -106,20 +106,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:398 |
-| `charactersLost` | frontend/js/lazy-entries.js:407 |
-| `emblemHead` | frontend/js/lazy-entries.js:415 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:444 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:568 |
-| `lazyFiles` | frontend/js/lazy-entries.js:581 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:477 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:438 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:465 |
-| `onDomReady` | frontend/js/lazy-entries.js:489 |
-| `plainHead` | frontend/js/lazy-entries.js:421 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:429 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:504 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:531 |
+| `afterCharacters` | frontend/js/lazy-entries.js:401 |
+| `charactersLost` | frontend/js/lazy-entries.js:410 |
+| `emblemHead` | frontend/js/lazy-entries.js:418 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:447 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:571 |
+| `lazyFiles` | frontend/js/lazy-entries.js:584 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:480 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:441 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:468 |
+| `onDomReady` | frontend/js/lazy-entries.js:492 |
+| `plainHead` | frontend/js/lazy-entries.js:424 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:432 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:507 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:534 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -8679,12 +8679,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `flashRevealed` | frontend/js/reveal-targets.js:752 |
+| `flashRevealed` | frontend/js/reveal-targets.js:754 |
 | `foldedText` | frontend/js/reveal-targets.js:675 |
 | `markNotePassage` | frontend/js/reveal-targets.js:704 |
 | `notePassageFor` | frontend/js/reveal-targets.js:661 |
-| `packagesNoticeOpen` | frontend/js/reveal-targets.js:739 |
-| `packagesNoticeTarget` | frontend/js/reveal-targets.js:725 |
+| `packagesNoticeOpen` | frontend/js/reveal-targets.js:741 |
+| `packagesNoticeTarget` | frontend/js/reveal-targets.js:727 |
 | `passageRange` | frontend/js/reveal-targets.js:690 |
 | `revealBoard` | frontend/js/reveal-targets.js:156 |
 | `revealBoardsGallery` | frontend/js/reveal-targets.js:560 |
@@ -16395,7 +16395,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quickadd-lazy.css | 35 |
 | frontend/css/recovery-lazy.css | 112 |
 | frontend/css/reply-kit-lazy.css | 968 |
-| frontend/css/reveal-lazy.css | 10 |
+| frontend/css/reveal-lazy.css | 12 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
 | frontend/css/settings-controls-lazy.css | 620 |
@@ -35771,7 +35771,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28953)
+## Tests (28956)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37488,6 +37488,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_find_windows_row4.py | 1 |
 | tests/test_finder_chat_turn_l562.py | 2 |
 | tests/test_finder_latency_row2.py | 2 |
+| tests/test_finder_open_restyle.py | 3 |
 | tests/test_finder_private_copy_w6.py | 2 |
 | tests/test_finder_star_790.py | 3 |
 | tests/test_finder_total_330.py | 3 |
