@@ -49,5 +49,5 @@ def test_an_emoji_sticker_is_left_alone():
 
 
 def test_typing_and_the_command_share_one_measure():
-    assert 'content.on("input"' in WB and "wbGrowBoxToWords(this, d)" in WB
+    assert 'on("input", function (d) {' in WB and "wbGrowBoxToWords(this, d)" in WB
     assert "wbTextFitHeight(el)" in FORMAT and "words.scrollHeight" not in FORMAT.split("function wbAutoSizeSelection")[1][:2500]

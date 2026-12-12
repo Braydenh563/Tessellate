@@ -491,10 +491,11 @@ async function loadSuggestions() {
   }
 }
 
-async function loadAskHistoryBadge() {
+async function loadAskHistoryBadge(cacheMs = 0) {
   const badge = document.getElementById("ask-history-badge");
   if (!badge) return;
-  const stats = await apiJson("/ask-history/stats").catch(() => null);
+  //: `cacheMs` at boot only, to share Get started's read (L-general-516: asked twice); a re-read after an answer asks.
+  const stats = await apiJson("/ask-history/stats", { cacheMs }).catch(() => null);
   if (stats) askBadgeTotal = stats.total || 0;
   if (!stats || !stats.total) {
     badge.classList.add("hidden");

@@ -468,7 +468,22 @@
     return Boolean(editable && editable.isContentEditable);
   }
 
+  //: **One set of listeners per layer, not five per item** (L-general-507: a
+  //: 300-object board added 1,500 of them on open). Each item entering is
+  //: marked with its kind; the layer's listeners find the item an event is in.
+  //: Calling this again for the same layer only marks the new items.
   function wbWireContextMenu(selection, kind) {
+    let layer = null;
+    selection.each(function () {
+      this._wbCtxKind = kind;
+      layer = layer || this.parentNode;
+    });
+    if (!layer || layer._wbCtxWired) return;
+    layer._wbCtxWired = true;
+    const itemOf = (event) => {
+      for (let el = event.target; el && el !== layer; el = el.parentNode) if (el._wbCtxKind && el.__data__) return el;
+      return null;
+    };
     let holdTimer = null;
     const cancelHold = () => {
       if (holdTimer) {
@@ -476,40 +491,42 @@
         holdTimer = null;
       }
     };
-    selection
-      .on("contextmenu.wbctx", (event, d) => {
-        // A text object's own editable body needs its native context menu
-        // (cut/copy/paste, spellcheck): hijacking it here would make the
-        // text box's contenteditable unusable with the mouse.
-        //
-        // **Asked of the element, not of the attribute.** `closest(
-        // "[contenteditable]")` matches `contenteditable="false"` too, because
-        // an attribute selector tests that the attribute is *there*. Every text
-        // box and every map node on this board carries exactly that attribute
-        // while it is not being edited (`wbBuildMapNode`, and the object render
-        // below), so this guard fired on all of them and a right-click on a
-        // topic opened nothing at all: found by opening the node radial's own
-        // sweep and watching the ring never appear. Same lesson `objDrag`'s own
-        // filter records a hundred lines further down, in the same words: ask
-        // whether it *is* editable.
-        if (wbIsEditingTarget(event.target)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        wbOpenContextMenuFor(kind, d.id, event.clientX, event.clientY);
-      })
-      // Touch has no right-click, so a hold stands in for it, same 500ms
-      // threshold and cancel-on-release/move shape as the toolbar toggle's own
-      // long-press (wbWireToggleGestures, a few hundred lines up).
-      .on("pointerdown.wbctx", (event, d) => {
-        if (event.pointerType !== "touch") return;
-        if (wbIsEditingTarget(event.target)) return;
-        cancelHold();
-        holdTimer = setTimeout(() => {
-          holdTimer = null;
-          wbOpenContextMenuFor(kind, d.id, event.clientX, event.clientY);
-        }, 500);
-      })
-      .on("pointerup.wbctx pointercancel.wbctx pointermove.wbctx", cancelHold);
+    layer.addEventListener("contextmenu", (event) => {
+      const item = itemOf(event);
+      if (!item) return;
+      // A text object's own editable body needs its native context menu
+      // (cut/copy/paste, spellcheck): hijacking it here would make the
+      // text box's contenteditable unusable with the mouse.
+      //
+      // **Asked of the element, not of the attribute.** `closest(
+      // "[contenteditable]")` matches `contenteditable="false"` too, because
+      // an attribute selector tests that the attribute is *there*. Every text
+      // box and every map node on this board carries exactly that attribute
+      // while it is not being edited (`wbBuildMapNode`, and the object render
+      // below), so this guard fired on all of them and a right-click on a
+      // topic opened nothing at all: found by opening the node radial's own
+      // sweep and watching the ring never appear. Same lesson `objDrag`'s own
+      // filter records a hundred lines further down, in the same words: ask
+      // whether it *is* editable.
+      if (wbIsEditingTarget(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY);
+    });
+    // Touch has no right-click, so a hold stands in for it, same 500ms
+    // threshold and cancel-on-release/move shape as the toolbar toggle's own
+    // long-press (wbWireToggleGestures, a few hundred lines up).
+    layer.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "touch") return;
+      const item = itemOf(event);
+      if (!item || wbIsEditingTarget(event.target)) return;
+      cancelHold();
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        if (item.isConnected) wbOpenContextMenuFor(item._wbCtxKind, item.__data__.id, event.clientX, event.clientY);
+      }, 500);
+    });
+    for (const type of ["pointerup", "pointercancel", "pointermove"]) layer.addEventListener(type, cancelHold, { passive: true });
   }
   Object.assign(window, { wbIsEditingTarget, wbWireContextMenu });
 })();
