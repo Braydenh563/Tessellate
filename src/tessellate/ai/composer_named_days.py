@@ -22,13 +22,14 @@ def _days_named(view: NoteView, today: date, tense: str) -> list[tuple[date, int
     #: month on: handed over, as `_insights_for` does (measured 2026-10-18:
     #: "what is due this week" found no day in notes that name three).
     note = {**view.note, "created_at": view.written.isoformat()} if view.written and not view.note.get("created_at") else view.note
+    content = str(note.get("content") or "")
     for fact in factgraph.facts(note):
         if fact.kind != "date" or not fact.when or fact.when[2] != "day":
             continue
-        day = composer_versus.fact_day(fact, today, tense) if ahead else fact.when[0]
-        if ahead and told_as_past(str(note.get("content") or ""), fact.start):
+        day = composer_versus.fact_day(fact, today, tense, content) if ahead else fact.when[0]
+        if ahead and told_as_past(content, fact.start):
             continue
-        if _a_schedule_day(str(note.get("content") or ""), fact):
+        if _a_schedule_day(content, fact):
             continue
         if day >= today if ahead else day <= today:
             dated.append((day, fact.start))

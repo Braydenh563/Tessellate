@@ -140,6 +140,13 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).
 - Settings, General, State or region: public holidays on the Timeline calendar and its agenda, and holiday words such as Labour Day in chat and search, use your state's days (Queensland's Labour Day is 3 May 2027); Most states, the default, keeps the day most states keep, and a state picked under another country reads as unset (L-timeline-20).
 - Fixed: the Library OCR region bar keeps "Read text" and "Describe" one size on one line (32px both at 1280, was 42.8 against 32): the bar takes its natural width, wraps its parts rather than a label, and the size label is written before the bar is measured (L-general-443).
+- Composer: comparing two notes no longer calls one "the longer, 10 words to 8"; two runs are compared on the times they give (L-chat-487, in part).
+- Composer: "Booked for 18 December at 10:30" is said as written, not "You booked for 18 December"; a thing set for a day is not the writer's act (L-chat-474, in part).
+- Composer: "what is cloud computing" leads with the sentence that says what it is, not a dated timetable line counted as three things (L-chat-471, in part).
+- Composer days: a note's "this week" schedule ("my uni days this week are Tuesday and Thursday") is that week, not every week, and a weekly habit on its day offers no "Remind me" chip (L-chat-473).
+- Chat: a quiz or flashcard deck made from the notes is no longer a source for "what do I know" or a day's recap; named by its title it still comes in (L-chat-477).
+- Search: "how much is my rent" no longer brings a note in on the word "much", nor "how many times did I run" a note on "three times"; the quantifier is dropped from the word matches after the search (L-chat-496).
+- Composer dates: a day and month with no year is the one nearest today, ahead or gone (only a birthday, an anniversary or a yearly day rolls on from today), and "what is due on 14 November" asked in December lists this 14 November's items; "what exams are coming up" no longer says 24 November 2027 for last month's timetable (L-chat-472).
 - Chat: the wait before an answer no longer grows with history; an earlier turn is read once per question and only its head (ten 19k-character turns took 2.8 s, now 0.05 s) (L-chat-514).
 - Composer answers: a citation mark never drops under the smallest text step (it was 8.59 px); its hit area and the reply-by chip's already reach the target floor through an overhang (L-chat-505).
 - Help answers use curly quotes and keep their commas (L-chat-504).
