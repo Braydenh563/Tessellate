@@ -408,6 +408,18 @@ function activeNotesSection() {
 }
 
 function showNotesSection(name, { focus = false } = {}) {
+  const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
+  //: The strip first, while only it is restyled: a new tabindex on the focused (pressed) button makes Blink
+  //: bring the style and layout up to date at once, and after the panels below had changed that was the
+  //: whole Notes list (L-general-435: 30 to 72 ms of style and 15 to 33 ms of layout forced per press).
+  for (const button of document.querySelectorAll("#notes-subtabs button")) {
+    const active = button.dataset.section === wanted;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", active);
+    // Roving tabindex: the strip is one tab stop, arrows move within it.
+    button.tabIndex = active ? 0 : -1;
+    if (active && focus) button.focus();
+  }
   // The picker lists documents that may have been created since this page
   // loaded: a stale list is how "add to document" ends up offering nothing.
   if (name === "capture") {
@@ -428,7 +440,6 @@ function showNotesSection(name, { focus = false } = {}) {
   if (name === "goals") {
     ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
   }
-  const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
   // A sub-tab move is a navigation, so it becomes a history step too. Recorded
   // against the Notes tab specifically because that is the tab these sections
   // belong to: switchTab records its own entry when the *tab* changes, and
@@ -466,21 +477,13 @@ function showNotesSection(name, { focus = false } = {}) {
   }
   toastLift();
   if (wasHidden && pageShown) {
-    arriving.classList.remove("section-arriving");
-    void arriving.offsetWidth;
-    arriving.classList.add("section-arriving");
-    //: Reduced motion runs no animation, so nothing would fire animationend; settle at once then.
+    //: Hidden until now, so no fade of its runs: the class starts one with no layout read to restart it
+    //: (L-general-435: the `offsetWidth` read and `getAnimations()` laid the list out twice, 57 to 106 ms forced per press).
     const settle = () => arriving.classList.remove("section-arriving");
+    arriving.classList.add("section-arriving");
     arriving.addEventListener("animationend", settle, { once: true });
-    if (!arriving.getAnimations().length) settle();
-  }
-  for (const button of document.querySelectorAll("#notes-subtabs button")) {
-    const active = button.dataset.section === wanted;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", active);
-    // Roving tabindex: the strip is one tab stop, arrows move within it.
-    button.tabIndex = active ? 0 : -1;
-    if (active && focus) button.focus();
+    //: Reduced motion runs no animation, so nothing may fire animationend; the timer settles it then.
+    setTimeout(settle, 400);
   }
   prefs.set(NOTES_SECTION_STORE, wanted);
   //: Ask's answer and the draft carry static assistant heads (INBOX 471).
@@ -492,5 +495,6 @@ function showNotesSection(name, { focus = false } = {}) {
   // scrollHeight 0, so autoGrow collapsed the capture box to its minimum and
   // it only sprang open once clicked (user-reported). Re-measure now that the
   // section is actually visible. Only the section just shown changed.
-  autoGrowVisible($(wanted) || document);
+  //: In the next frame, where the layout it reads is the one the frame draws, not a second one forced here.
+  requestAnimationFrame(() => autoGrowVisible($(wanted) || document));
 }

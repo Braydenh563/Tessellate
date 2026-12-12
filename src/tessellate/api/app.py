@@ -1156,12 +1156,29 @@ class _LazyRouters(BaseRoute):
                 self.by_segment.setdefault(segment, []).append(index)
         self._lock = threading.Lock()
 
+    def pending(self, scope) -> list[int]:
+        """The rows that could serve this request and have not been tried yet."""
+        if scope["type"] not in ("http", "websocket"):
+            return []
+        return [i for i in self.by_segment.get(_first_segment(get_route_path(scope)), ()) if not self.settled[i]]
+
     def matches(self, scope):
-        if scope["type"] in ("http", "websocket"):
-            indexes = self.by_segment.get(_first_segment(get_route_path(scope)))
-            if indexes and not all(self.settled[i] for i in indexes):
-                self.load(indexes)
+        # `off_loop` has normally imported them already; this is the in-place fallback.
+        if indexes := self.pending(scope):
+            self.load(indexes)
         return Match.NONE, {}
+
+    def off_loop(self, route):
+        """`route` (the router's own dispatch) behind an import of the request's rows in a worker
+        thread (L-general-435): imported in `matches`, on the event loop, one module's import held
+        every other request, and at start the owner's three first requests took 3.3 to 4.1 s."""
+
+        async def load_then_route(scope, receive, send) -> None:
+            if indexes := self.pending(scope):
+                await run_in_threadpool(self.load, indexes)
+            await route(scope, receive, send)
+
+        return load_then_route
 
     def load(self, indexes) -> None:
         for index in indexes:
@@ -1226,6 +1243,8 @@ def _include_routers(app: FastAPI, locked: list, *, eager: bool) -> None:
     app.state.lazy_routes = host
     if eager:
         host.load_all()
+    else:
+        app.router.middleware_stack = host.off_loop(app.router.middleware_stack)
 
     routes_diag.BUILD["hash"] = lambda: asset_hash(FRONTEND_DIR / "js" / "app.js")
 

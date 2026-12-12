@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 2 | 0 | 0 | 0 | 2 |
-| all | 0 | 6 | 0 | 0 | 0 | 6 |
+| general | 0 | 7 | 0 | 0 | 1 | 7 |
+| all | 0 | 11 | 0 | 0 | 1 | 11 |
 
 ## graph
 
@@ -41,7 +41,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-434** `general` open, M: Web clipper: 'i cant figure out how to use the web clipper'. Make it learnable in place (what it is, the steps, a working try), and the Try button's click took 387ms (web-clip.js BUTTON#web-clip-try.onclick) with a 310ms dragstart on #web-clip-bookmarklet. From owner 2026-12-12 ~14:40Z (chat, screenshots).
-- [ ] **L-general-435** `general` open, M: Owner's Windows log lag: input 1800ms pointerout on div.calc-head in #calc-panel-2-work and 504ms on button.calc-key; startup requests 3.3 to 4.1s (/conversations?q, /whiteboard/boards, /utilities/work); prefs.js ResizeObserverCallback 110ms forced layout on reminders; dashboard frame 754ms at start; tab switch input 320 to 384ms. From owner 2026-12-12 ~14:40Z (chat, screenshots).
+- [ ] **L-general-437** `general` open, M: Start-up: the route warm thread's imports contend with the first requests for the GIL; requests alone take 35 to 118 ms. From L-general-435. Evidence: src/tessellate/api/app.py _LazyRouters.load_all via jobs.thread('route warm'): 118 router modules, 28 s CPU at load 26 to 58; first requests after the off-loop import still 2.7 to 7.5 s
+- [ ] **L-general-438** `general` open, M: Notes tab press: fitNoteMetas forces style and layout through checkVisibility. From L-general-435. Evidence: frontend/js/note-cards.js:369 checkVisibility in fitNoteMetas, forced style and layout 89 to 140 ms on a Notes tab press (CDP trace, 2000 notes)
+- [ ] **L-general-439** `general` open, S: Resize write phase: glideStrip's animate forces a style and layout pass (the owner's prefs.js ResizeObserver forced layout). From L-general-435. Evidence: frontend/js/shell-reminders.js:385 strip.animate after the --glide-* writes, run from prefs.js runResizeJobs:294 write phase: 9 to 15 ms style plus 16 ms layout forced; bundle.js ResizeObserver 9 to 70 ms on Reminders
+- [ ] **L-general-440** `general` open, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58
+- [ ] **L-general-441** `general` open, S: Dashboard first frame at start: measure with a 2000-note notebook and LoAF. From L-general-435. Evidence: owner log: dashboard frame 754 ms at start; not measured in this pass
+- [ ] **L-general-442** `general` open, S: Start-up race: the 3 s module warm timer can run before lazy-entries.js defines lazyFiles. From L-general-435. Evidence: frontend/js/app.js:1851 3 s timer calls ensureModule; app.js:1652 ReferenceError lazyFiles is not defined when lazy-entries.js:579 has not loaded yet under load
 
 ## Owner calls
 
@@ -50,7 +55,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 ## Needs hardware
 
 Rows that cannot close on this machine's fake transport or headless Chromium.
-
+- [ ] **L-general-443** `general` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only
 
 ## Plan session briefs
 
