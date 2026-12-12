@@ -1590,12 +1590,15 @@ TAIL_TOPICS.extend(
                 "new note form lost my text",
                 "reset graph shape",
                 "what a saved view keeps",
+                "right-click the map",
+                "select all notes on the map",
             ),
             "body": (
                 "On the map, Ctrl+S or Ctrl+Enter saves the New note form and an open note. Esc or a click outside "
                 "asks before typed text is thrown away. Reset to defaults puts the Shape back too. A saved view keeps "
                 "every option in the panel (layout, Shape, colour, size, physics, the switches, the time filter, the "
-                "minimap), the groups, the pan and zoom and where each note sits."
+                "minimap), the groups, the pan and zoom and where each note sits. Right-click empty map for New note here, "
+                "Fit to view, Select all and Paste as a note."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },

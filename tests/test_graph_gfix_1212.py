@@ -82,3 +82,16 @@ def test_popup_and_new_note_save_on_ctrl_s_and_ctrl_enter():
     assert "function graphSaveChord(" in GRAPH
     for popup, call in (("graph-popup", "saveGraphPopup"), ("graph-new", "saveGraphNewNote")):
         assert re.search(rf'\$\("{popup}"\)\.addEventListener\("keydown", \(e\) => \{{[^}}]*graphSaveChord\(e\)[^}}]*{call}', GRAPH, re.S), popup
+
+
+# --- L-graph-63 ---------------------------------------------------------------
+SELECT = raw_with_pieces("graph-canvas-select.js")
+
+
+def test_right_click_on_empty_map_opens_the_ground_menu_through_the_pointer_recipe():
+    wire = SELECT[SELECT.index("function gcWireNodeMenu") :][:1200]
+    assert "gcShowGroundMenu(" in wire
+    menu = SELECT[SELECT.index("function gcShowGroundMenu") :][:2500]
+    assert "openMenuAtPoint(" in menu
+    for label in ("New note here", "Fit to view", "Select all", "Paste as a note"):
+        assert label in menu, label

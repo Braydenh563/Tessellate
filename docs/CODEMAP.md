@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9644, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4022, tests 28479, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9645, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4022, tests 28480, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9644)
+## Frontend functions (9645)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6339,7 +6339,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcWarmFinish` | frontend/js/graph-canvas-scene.js:281 |
 | `gcWarmStep` | frontend/js/graph-canvas-scene.js:246 |
 
-### frontend/js/graph-canvas-select.js (18)
+### frontend/js/graph-canvas-select.js (19)
 
 | Name | File:line |
 |---|---|
@@ -6349,15 +6349,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcCloseNodeMenu` | frontend/js/graph-canvas-select.js:347 |
 | `gcDrawSelection` | frontend/js/graph-canvas-select.js:114 |
 | `gcDrawTraceEnds` | frontend/js/graph-canvas-select.js:93 |
-| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:474 |
+| `gcLinkSelectionToOne` | frontend/js/graph-canvas-select.js:512 |
 | `gcPinSelection` | frontend/js/graph-canvas-select.js:169 |
 | `gcPointInPolygon` | frontend/js/graph-canvas-select.js:10 |
-| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:517 |
+| `gcRelinkPairs` | frontend/js/graph-canvas-select.js:555 |
 | `gcSelectedNodes` | frontend/js/graph-canvas-select.js:203 |
 | `gcSelectionChanged` | frontend/js/graph-canvas-select.js:147 |
-| `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:415 |
-| `gcThemeGhost` | frontend/js/graph-canvas-select.js:534 |
-| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:510 |
+| `gcShowGroundMenu` | frontend/js/graph-canvas-select.js:413 |
+| `gcShowNodeMenu` | frontend/js/graph-canvas-select.js:453 |
+| `gcThemeGhost` | frontend/js/graph-canvas-select.js:572 |
+| `gcUnlinkPairs` | frontend/js/graph-canvas-select.js:548 |
 | `gcWireLasso` | frontend/js/graph-canvas-select.js:52 |
 | `gcWireNodeMenu` | frontend/js/graph-canvas-select.js:351 |
 | `gcWireSelectionDock` | frontend/js/graph-canvas-select.js:207 |
@@ -35508,7 +35509,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28479)
+## Tests (28480)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37300,7 +37301,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_focus_named_l32.py | 5 |
 | tests/test_graph_frame_budget_l37.py | 11 |
 | tests/test_graph_furniture_1029b.py | 5 |
-| tests/test_graph_gfix_1212.py | 7 |
+| tests/test_graph_gfix_1212.py | 8 |
 | tests/test_graph_glide.py | 2 |
 | tests/test_graph_glide_spring_l10.py | 2 |
 | tests/test_graph_gr1_1101.py | 3 |
