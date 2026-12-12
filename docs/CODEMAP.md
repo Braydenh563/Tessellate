@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9684, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4111, tests 28873, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9690, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4111, tests 28875, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9684)
+## Frontend functions (9690)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -42,42 +42,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `apiJson` | frontend/js/app.js:483 |
 | `apiPagedList` | frontend/js/app.js:439 |
 | `authToken` | frontend/js/app.js:166 |
-| `chip` | frontend/js/app.js:1068 |
+| `chip` | frontend/js/app.js:1069 |
 | `chipWords` | frontend/js/app.js:1063 |
 | `clearApiCache` | frontend/js/app.js:479 |
-| `confirmDialog` | frontend/js/app.js:1147 |
-| `confirmVerb` | frontend/js/app.js:1135 |
-| `ensureModule` | frontend/js/app.js:1638 |
+| `confirmDialog` | frontend/js/app.js:1149 |
+| `confirmVerb` | frontend/js/app.js:1137 |
+| `ensureModule` | frontend/js/app.js:1640 |
 | `enterWithoutPassword` | frontend/js/app.js:558 |
 | `hide` | frontend/js/app.js:162 |
 | `hideBootSplash` | frontend/js/app.js:744 |
 | `initAuth` | frontend/js/app.js:757 |
-| `installStandIns` | frontend/js/app.js:1824 |
-| `lazyAssetStamp` | frontend/js/app.js:1595 |
-| `lazyScript` | frontend/js/app.js:1613 |
+| `installStandIns` | frontend/js/app.js:1826 |
+| `lazyAssetStamp` | frontend/js/app.js:1597 |
+| `lazyScript` | frontend/js/app.js:1615 |
 | `lockFieldForPin` | frontend/js/app.js:647 |
 | `lockNow` | frontend/js/app.js:716 |
 | `mediaSrc` | frontend/js/app.js:226 |
-| `mountNoteSurfaceNow` | frontend/js/app.js:1670 |
-| `promptDialog` | frontend/js/app.js:1252 |
+| `mountNoteSurfaceNow` | frontend/js/app.js:1672 |
+| `promptDialog` | frontend/js/app.js:1254 |
 | `purgeLockedContent` | frontend/js/app.js:689 |
 | `recordBrowserLog` | frontend/js/app.js:23 |
 | `refreshActiveTab` | frontend/js/app.js:952 |
 | `refuseStagedUrls` | frontend/js/app.js:219 |
 | `resumeWithoutPassword` | frontend/js/app.js:568 |
-| `setBusy` | frontend/js/app.js:1099 |
+| `setBusy` | frontend/js/app.js:1101 |
 | `setLabel` | frontend/js/app.js:1013 |
 | `settingsModalOpen` | frontend/js/app.js:1057 |
 | `settleLockPrompt` | frontend/js/app.js:579 |
 | `show` | frontend/js/app.js:161 |
 | `showLockScreen` | frontend/js/app.js:595 |
-| `smallButton` | frontend/js/app.js:1363 |
-| `spinnerEl` | frontend/js/app.js:1091 |
+| `smallButton` | frontend/js/app.js:1365 |
+| `spinnerEl` | frontend/js/app.js:1093 |
 | `stagedImageByUrl` | frontend/js/app.js:187 |
 | `startApp` | frontend/js/app.js:806 |
 | `startWithoutPassword` | frontend/js/app.js:543 |
-| `whenScriptsLoaded` | frontend/js/app.js:1576 |
-| `wireBackdropClose` | frontend/js/app.js:1350 |
+| `whenScriptsLoaded` | frontend/js/app.js:1578 |
+| `wireBackdropClose` | frontend/js/app.js:1352 |
 
 ### frontend/js/prefs.js (8)
 
@@ -5950,23 +5950,29 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openEntityPage` | frontend/js/entity-page.js:72 |
 | `toastEntityMerge` | frontend/js/entity-page.js:44 |
 
-### frontend/js/entry-card.js (13)
+### frontend/js/entry-card.js (19)
 
 | Name | File:line |
 |---|---|
-| `entryItem` | frontend/js/entry-card.js:276 |
-| `entryMentionedDatesChip` | frontend/js/entry-card.js:237 |
-| `entryOverflowMenu` | frontend/js/entry-card.js:1473 |
-| `favouriteButton` | frontend/js/entry-card.js:1363 |
-| `meetingGlance` | frontend/js/entry-card.js:51 |
-| `noteMetaMore` | frontend/js/entry-card.js:1438 |
-| `noteReviewActions` | frontend/js/entry-card.js:1329 |
-| `notesSpanSpaces` | frontend/js/entry-card.js:1456 |
-| `publishDraft` | frontend/js/entry-card.js:1527 |
-| `renderAttachmentCards` | frontend/js/entry-card.js:1412 |
-| `renderInlineAction` | frontend/js/entry-card.js:116 |
-| `searchHighlightTerms` | frontend/js/entry-card.js:1466 |
-| `tagAddChipKind` | frontend/js/entry-card.js:17 |
+| `chip` | frontend/js/entry-card.js:29 |
+| `entryItem` | frontend/js/entry-card.js:297 |
+| `entryMentionedDatesChip` | frontend/js/entry-card.js:258 |
+| `entryOverflowMenu` | frontend/js/entry-card.js:1499 |
+| `favouriteButton` | frontend/js/entry-card.js:1389 |
+| `linkKebab` | frontend/js/entry-card.js:1342 |
+| `meetingGlance` | frontend/js/entry-card.js:72 |
+| `noteMetaMore` | frontend/js/entry-card.js:1464 |
+| `noteReviewActions` | frontend/js/entry-card.js:1355 |
+| `notesSpanSpaces` | frontend/js/entry-card.js:1482 |
+| `publishDraft` | frontend/js/entry-card.js:1540 |
+| `renderAttachmentCards` | frontend/js/entry-card.js:1438 |
+| `renderInlineAction` | frontend/js/entry-card.js:137 |
+| `rowHost` | frontend/js/entry-card.js:23 |
+| `rowOn` | frontend/js/entry-card.js:16 |
+| `rowRun` | frontend/js/entry-card.js:17 |
+| `searchHighlightTerms` | frontend/js/entry-card.js:1492 |
+| `smallButton` | frontend/js/entry-card.js:30 |
+| `tagAddChipKind` | frontend/js/entry-card.js:38 |
 
 ### frontend/js/entry-menu.js (8)
 
@@ -8394,10 +8400,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `dropRepeatedTitle` | frontend/js/phone-gestures.js:124 |
-| `initNotePage` | frontend/js/phone-gestures.js:192 |
+| `initNotePage` | frontend/js/phone-gestures.js:193 |
 | `initRowSwipe` | frontend/js/phone-gestures.js:35 |
 | `openNotePage` | frontend/js/phone-gestures.js:134 |
-| `refreshNotePageNow` | frontend/js/phone-gestures.js:179 |
+| `refreshNotePageNow` | frontend/js/phone-gestures.js:180 |
 
 ### frontend/js/phone-more.js (1)
 
@@ -35723,7 +35729,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28873)
+## Tests (28875)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38641,7 +38647,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_perf_budget.py | 2 |
 | tests/test_perf_hot_paths.py | 10 |
 | tests/test_perf_mode.py | 3 |
-| tests/test_perf_rows_1212.py | 6 |
+| tests/test_perf_rows_1212.py | 8 |
 | tests/test_perf_w25_1110.py | 3 |
 | tests/test_perf_w30_1110.py | 2 |
 | tests/test_persona_atlas.py | 6 |
@@ -40266,12 +40272,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:121 |
+| Needs hardware | docs/roadmap/LEDGER.md:120 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:117 |
+| Owner calls | docs/roadmap/LEDGER.md:116 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40453,7 +40459,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:126 |
+| Plan session briefs | docs/roadmap/LEDGER.md:125 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40515,25 +40521,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:28 |
-| chat | docs/roadmap/LEDGER.md:142 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:226 |
+| chat | docs/roadmap/LEDGER.md:141 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:225 |
 | documents | docs/roadmap/LEDGER.md:70 |
-| documents | docs/roadmap/LEDGER.md:166 |
+| documents | docs/roadmap/LEDGER.md:165 |
 | general | docs/roadmap/LEDGER.md:90 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:130 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:238 |
+| graph | docs/roadmap/LEDGER.md:129 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:237 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:75 |
-| mindmap | docs/roadmap/LEDGER.md:178 |
+| mindmap | docs/roadmap/LEDGER.md:177 |
 | timeline | docs/roadmap/LEDGER.md:83 |
-| timeline | docs/roadmap/LEDGER.md:202 |
+| timeline | docs/roadmap/LEDGER.md:201 |
 | ui-modernisation | docs/roadmap/LEDGER.md:77 |
-| ui-modernisation | docs/roadmap/LEDGER.md:190 |
+| ui-modernisation | docs/roadmap/LEDGER.md:189 |
 | whiteboard | docs/roadmap/LEDGER.md:62 |
-| whiteboard | docs/roadmap/LEDGER.md:154 |
+| whiteboard | docs/roadmap/LEDGER.md:153 |
 | world-class | docs/roadmap/LEDGER.md:85 |
-| world-class | docs/roadmap/LEDGER.md:214 |
+| world-class | docs/roadmap/LEDGER.md:213 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
