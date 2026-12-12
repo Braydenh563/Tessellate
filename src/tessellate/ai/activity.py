@@ -114,6 +114,19 @@ def _kinds_named(rest: str) -> set[str] | None:
     return kinds
 
 
+def _kinds_asked(verb: str, kinds: set[str] | None) -> set[str] | None:
+    """The kinds this reader answers for, or None when the question is another reader's."""
+    if kinds is None:
+        return None
+    if verb == "done" and not kinds:
+        return {"reminder"}
+    #: "notes I made or updated that week" is the window listing's: it lists the notes written and
+    #: changed with the documents among them (windows 1206); the other kinds stay here (L-chat-383).
+    if verb == "made_edited" and kinds == {"note"}:
+        return None
+    return kinds
+
+
 def _is_dated_listing(text: str, back: object) -> bool:
     """"notes from 24 to 30 September" is a list by date, which leaves
     archived notes out; only "what is on" with no past verb reads as activity."""
@@ -189,11 +202,9 @@ def _read_windowed(question: str, today: date) -> Asked | None:
     verb = _doing_of(text, phrase, back)
     if verb is None:
         return None
-    kinds = _kinds_named(_VERB.sub(" ", re.sub(re.escape(phrase), " ", text, flags=re.I)))
+    kinds = _kinds_asked(verb, _kinds_named(_VERB.sub(" ", re.sub(re.escape(phrase), " ", text, flags=re.I))))
     if kinds is None:
         return None
-    if verb == "done" and not kinds:
-        kinds = {"reminder"}
     return Asked(span[0], min(span[1], today), phrase, verb, frozenset(kinds))
 
 

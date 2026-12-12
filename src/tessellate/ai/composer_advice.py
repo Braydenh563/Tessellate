@@ -30,7 +30,7 @@ _STUDY = re.compile(
     re.I,
 )
 _EXAM = re.compile(r"\b(?:exams?|tests?|quiz(?:zes)?|midterms?|finals?)\b", re.I)
-_SUM = re.compile(r"^(?:please |can you |could you )?(?P<op>add up|sum(?: up)?|total(?: up)?|tally(?: up)?|what(?:'s| is) the (?:total|sum|average|mean) (?:of|in|for)) (?:all )?(?:the )?(?:figures |numbers |amounts |costs )?(?:in |on |of )?(?P<name>.+)$", re.I)
+_SUM = re.compile(r"^(?:please |can you |could you )?(?P<op>add up|sum(?! up\b)|sum up(?= (?:all )?(?:the )?(?:figures|numbers|amounts|costs)\b)|total(?: up)?|tally(?: up)?|what(?:'s| is) the (?:total|sum|average|mean) (?:of|in|for)) (?:all )?(?:the )?(?:figures |numbers |amounts |costs )?(?:in |on |of )?(?P<name>.+)$", re.I)
 _MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 #: "since August", "since 1 August", "in three months": the asker's own line, in place of two months.
 _SINCE = re.compile(rf"\bsince (?:(?P<day>\d{{1,2}})(?:st|nd|rd|th)? )?(?P<month>{'|'.join(_MONTHS)})\b", re.I)
@@ -147,6 +147,7 @@ def study(session: Session, now: datetime, verb: str = "study") -> str | None:
     return f"{lead} {verb.capitalize()} {noun} {tag_said}: {_say_list(names)}."
 
 
+_MONEY = re.compile(r"[$£€]\s?\d|\d\s?(?:dollars|pounds|euros|usd|gbp|eur)\b", re.I)
 _FIGURE = re.compile(r"(?<![\w.])[$£€]?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?(?![\w%])")
 
 
@@ -180,6 +181,10 @@ def sum_note(session: Session, typed: str) -> str | None:
         return None
     thing = _summed_note(session, m.group("name"))
     if thing is None:
+        return None
+    #: An amount of money is the money reader's, which knows a year, a saving and a plan from a spend
+    #: (z29: "add up the budget" is $1,326.99, never the $500 saved or a year added in).
+    if _MONEY.search(thing["row"].content or ""):
         return None
     figures = _figures(thing["row"].content)
     title = activity._link("note", thing["id"], thing["title"])
