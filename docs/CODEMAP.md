@@ -1,10 +1,10 @@
 # Code map
 
-Generated 2026-12-07 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13264, test files 3974, tests 28027, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9611, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13293, test files 3977, tests 28048, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
-## Frontend functions (9610)
+## Frontend functions (9611)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -7563,23 +7563,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `mathFieldUnplace` | frontend/js/math-field.js:44 |
 | `openMathInPlace` | frontend/js/math-field.js:484 |
 
-### frontend/js/meaning.js (18)
+### frontend/js/meaning.js (19)
 
 | Name | File:line |
 |---|---|
 | `MEANING_NEAR` | frontend/js/meaning.js:57 |
+| `heldMostly` | frontend/js/meaning.js:213 |
 | `meaningAllowance` | frontend/js/meaning.js:95 |
 | `meaningAlts` | frontend/js/meaning.js:133 |
 | `meaningAsk` | frontend/js/meaning.js:26 |
 | `meaningAt` | frontend/js/meaning.js:193 |
-| `meaningCloseness` | frontend/js/meaning.js:213 |
+| `meaningCloseness` | frontend/js/meaning.js:225 |
 | `meaningDistance` | frontend/js/meaning.js:76 |
 | `meaningFold` | frontend/js/meaning.js:109 |
 | `meaningGroupOf` | frontend/js/meaning.js:125 |
 | `meaningHolds` | frontend/js/meaning.js:203 |
 | `meaningMissing` | frontend/js/meaning.js:198 |
-| `meaningNamed` | frontend/js/meaning.js:226 |
-| `meaningNear` | frontend/js/meaning.js:240 |
+| `meaningNamed` | frontend/js/meaning.js:238 |
+| `meaningNear` | frontend/js/meaning.js:252 |
 | `meaningPattern` | frontend/js/meaning.js:169 |
 | `meaningStem` | frontend/js/meaning.js:49 |
 | `meaningText` | frontend/js/meaning.js:181 |
@@ -9229,13 +9230,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `collapseLongSettingHints` | frontend/js/settings-pane-tools.js:316 |
+| `collapseLongSettingHints` | frontend/js/settings-pane-tools.js:317 |
 | `filterSettings` | frontend/js/settings-pane-tools.js:169 |
-| `focusSettingsHeading` | frontend/js/settings-pane-tools.js:258 |
-| `focusSettingsPane` | frontend/js/settings-pane-tools.js:250 |
-| `helpGroupFold` | frontend/js/settings-pane-tools.js:417 |
+| `focusSettingsHeading` | frontend/js/settings-pane-tools.js:259 |
+| `focusSettingsPane` | frontend/js/settings-pane-tools.js:251 |
+| `helpGroupFold` | frontend/js/settings-pane-tools.js:418 |
 | `loadChangelog` | frontend/js/settings-pane-tools.js:28 |
-| `loadSamplingSettings` | frontend/js/settings-pane-tools.js:285 |
+| `loadSamplingSettings` | frontend/js/settings-pane-tools.js:286 |
 | `paintIntegrity` | frontend/js/settings-pane-tools.js:80 |
 | `settingsSectionText` | frontend/js/settings-pane-tools.js:131 |
 
@@ -16319,7 +16320,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 |  | GET | `list_types` | src/tessellate/api/routes_relations.py:43 |
 |  | GET | `read` | src/tessellate/api/routes_kept_words.py:65 |
 |  | GET | `read_meta` | src/tessellate/api/routes_library_meta.py:35 |
-|  | GET | `search` | src/tessellate/api/routes_search.py:99 |
+|  | GET | `search` | src/tessellate/api/routes_search.py:100 |
 |  | GET | `state` | src/tessellate/api/routes_bench.py:234 |
 |  | GET | `suggestions` | src/tessellate/api/routes_inbox.py:119 |
 |  | GET | `tidy_summary` | src/tessellate/api/routes_tidy.py:55 |
@@ -16861,7 +16862,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/statistics/ask` | POST | `ask_statistics` | src/tessellate/api/routes_statistics.py:39 |
 | `/stats` | GET | `ask_history_stats` | src/tessellate/api/routes_ask_history.py:72 |
 | `/stats` | GET | `stats` | src/tessellate/api/routes_insights.py:43 |
-| `/stats` | GET | `stats` | src/tessellate/api/routes_search.py:214 |
+| `/stats` | GET | `stats` | src/tessellate/api/routes_search.py:215 |
 | `/status` | GET | `status` | src/tessellate/api/routes_auth.py:840 |
 | `/status` | GET | `status` | src/tessellate/api/routes_models.py:720 |
 | `/status` | GET | `status` | src/tessellate/api/routes_translate.py:22 |
@@ -17095,7 +17096,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13264)
+## Backend modules (13293)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21629,7 +21630,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `calibrated` | src/tessellate/ai/filing_certainty.py:61 |
 | `shown` | src/tessellate/ai/filing_certainty.py:81 |
 
-### src/tessellate/ai/filters.py (17)
+### src/tessellate/ai/filters.py (19)
 
 | Name | File:line |
 |---|---|
@@ -21640,16 +21641,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_read_dates` | src/tessellate/ai/filters.py:103 |
 | `_read_labels` | src/tessellate/ai/filters.py:115 |
 | `_read_links` | src/tessellate/ai/filters.py:95 |
-| `_where_content` | src/tessellate/ai/filters.py:210 |
+| `_tag_named` | src/tessellate/ai/filters.py:210 |
+| `_where_content` | src/tessellate/ai/filters.py:219 |
 | `_where_dated` | src/tessellate/ai/filters.py:189 |
 | `_where_has` | src/tessellate/ai/filters.py:174 |
 | `_where_labelled` | src/tessellate/ai/filters.py:199 |
 | `_where_links` | src/tessellate/ai/filters.py:157 |
 | `_window` | src/tessellate/ai/filters.py:66 |
-| `by_words` | src/tessellate/ai/filters.py:250 |
+| `_word_thing` | src/tessellate/ai/filters.py:285 |
+| `by_words` | src/tessellate/ai/filters.py:259 |
 | `read` | src/tessellate/ai/filters.py:139 |
-| `resolve` | src/tessellate/ai/filters.py:227 |
-| `setting_words` | src/tessellate/ai/filters.py:283 |
+| `resolve` | src/tessellate/ai/filters.py:236 |
+| `setting_words` | src/tessellate/ai/filters.py:305 |
 
 ### src/tessellate/ai/find_it.py (17)
 
@@ -21846,7 +21849,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `surface` | src/tessellate/ai/guide_intent.py:169 |
 | `topics` | src/tessellate/ai/guide_intent.py:264 |
 
-### src/tessellate/ai/guide_lead.py (24)
+### src/tessellate/ai/guide_lead.py (25)
 
 | Name | File:line |
 |---|---|
@@ -21869,6 +21872,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `lead_for` | src/tessellate/ai/guide_lead.py:203 |
 | `own_topic` | src/tessellate/ai/guide_lead.py:60 |
 | `place_last` | src/tessellate/ai/guide_lead.py:358 |
+| `reached` | src/tessellate/ai/guide_lead.py:375 |
 | `related_titles` | src/tessellate/ai/guide_lead.py:341 |
 | `short_opening` | src/tessellate/ai/guide_lead.py:364 |
 | `state_line` | src/tessellate/ai/guide_lead.py:332 |
@@ -22445,24 +22449,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_vector` | src/tessellate/ai/margin.py:73 |
 | `read` | src/tessellate/ai/margin.py:277 |
 
-### src/tessellate/ai/meaning.py (15)
+### src/tessellate/ai/meaning.py (16)
 
 | Name | File:line |
 |---|---|
-| `_add_word` | src/tessellate/ai/meaning.py:153 |
-| `_at` | src/tessellate/ai/meaning.py:190 |
+| `_add_word` | src/tessellate/ai/meaning.py:162 |
+| `_at` | src/tessellate/ai/meaning.py:199 |
 | `_group_of` | src/tessellate/ai/meaning.py:105 |
-| `_take_phrases` | src/tessellate/ai/meaning.py:139 |
-| `_text` | src/tessellate/ai/meaning.py:186 |
+| `_may_fold` | src/tessellate/ai/meaning.py:141 |
+| `_take_phrases` | src/tessellate/ai/meaning.py:148 |
+| `_text` | src/tessellate/ai/meaning.py:195 |
 | `_vocabulary` | src/tessellate/ai/meaning.py:116 |
-| `alts` | src/tessellate/ai/meaning.py:169 |
-| `closeness` | src/tessellate/ai/meaning.py:208 |
+| `alts` | src/tessellate/ai/meaning.py:178 |
+| `closeness` | src/tessellate/ai/meaning.py:217 |
 | `fold_typo` | src/tessellate/ai/meaning.py:124 |
-| `holds` | src/tessellate/ai/meaning.py:203 |
-| `missing` | src/tessellate/ai/meaning.py:197 |
-| `near` | src/tessellate/ai/meaning.py:223 |
+| `holds` | src/tessellate/ai/meaning.py:212 |
+| `missing` | src/tessellate/ai/meaning.py:206 |
+| `near` | src/tessellate/ai/meaning.py:232 |
 | `stem` | src/tessellate/ai/meaning.py:96 |
-| `table` | src/tessellate/ai/meaning.py:252 |
+| `table` | src/tessellate/ai/meaning.py:261 |
 | `words_of` | src/tessellate/ai/meaning.py:90 |
 
 ### src/tessellate/ai/meeting_summary.py (11)
@@ -22965,6 +22970,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_fill_null_content` | src/tessellate/ai/openai_client.py:76 |
 | `_label` | src/tessellate/ai/openai_client.py:70 |
 | `_looks_like_tools_rejection` | src/tessellate/ai/openai_client.py:87 |
+
+### src/tessellate/ai/own_words.py (4)
+
+| Name | File:line |
+|---|---|
+| `clear` | src/tessellate/ai/own_words.py:33 |
+| `current` | src/tessellate/ai/own_words.py:25 |
+| `holds` | src/tessellate/ai/own_words.py:29 |
+| `remember` | src/tessellate/ai/own_words.py:18 |
 
 ### src/tessellate/ai/page_analysis.py (8)
 
@@ -23714,6 +23728,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `answer` | src/tessellate/ai/records.py:379 |
 | `asks` | src/tessellate/ai/records.py:62 |
 
+### src/tessellate/ai/related_terms.py (9)
+
+| Name | File:line |
+|---|---|
+| `_from_topics` | src/tessellate/ai/related_terms.py:146 |
+| `_groups` | src/tessellate/ai/related_terms.py:73 |
+| `_places` | src/tessellate/ai/related_terms.py:88 |
+| `_single` | src/tessellate/ai/related_terms.py:69 |
+| `_table` | src/tessellate/ai/related_terms.py:134 |
+| `_topics` | src/tessellate/ai/related_terms.py:110 |
+| `expand` | src/tessellate/ai/related_terms.py:194 |
+| `forms` | src/tessellate/ai/related_terms.py:49 |
+| `related` | src/tessellate/ai/related_terms.py:167 |
+
 ### src/tessellate/ai/relations.py (17)
 
 | Name | File:line |
@@ -23750,25 +23778,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_drop_please` | src/tessellate/ai/reminder_parser.py:197 |
 | `_extract_json` | src/tessellate/ai/reminder_parser.py:125 |
 | `_fallback` | src/tessellate/ai/reminder_parser.py:120 |
-| `_is_reminder_word` | src/tessellate/ai/reminder_parser.py:332 |
-| `_names_reminder` | src/tessellate/ai/reminder_parser.py:342 |
-| `_task_before` | src/tessellate/ai/reminder_parser.py:431 |
+| `_is_reminder_word` | src/tessellate/ai/reminder_parser.py:338 |
+| `_names_reminder` | src/tessellate/ai/reminder_parser.py:348 |
+| `_task_before` | src/tessellate/ai/reminder_parser.py:437 |
 | `_tidy` | src/tessellate/ai/reminder_parser.py:37 |
-| `_unslanged` | src/tessellate/ai/reminder_parser.py:426 |
-| `_wished` | src/tessellate/ai/reminder_parser.py:442 |
+| `_unslanged` | src/tessellate/ai/reminder_parser.py:432 |
+| `_wished` | src/tessellate/ai/reminder_parser.py:448 |
 | `_with_clock` | src/tessellate/ai/reminder_parser.py:47 |
-| `_without_trailing_hedges` | src/tessellate/ai/reminder_parser.py:263 |
-| `canonical_ask` | src/tessellate/ai/reminder_parser.py:348 |
-| `heard` | src/tessellate/ai/reminder_parser.py:232 |
-| `in_passing` | src/tessellate/ai/reminder_parser.py:451 |
+| `_without_trailing_hedges` | src/tessellate/ai/reminder_parser.py:269 |
+| `canonical_ask` | src/tessellate/ai/reminder_parser.py:354 |
+| `heard` | src/tessellate/ai/reminder_parser.py:237 |
+| `in_passing` | src/tessellate/ai/reminder_parser.py:457 |
 | `parse_relative` | src/tessellate/ai/reminder_parser.py:59 |
 | `parse_reminder` | src/tessellate/ai/reminder_parser.py:137 |
 | `read_by_rule` | src/tessellate/ai/reminder_parser.py:93 |
-| `reminder_head` | src/tessellate/ai/reminder_parser.py:373 |
+| `reminder_head` | src/tessellate/ai/reminder_parser.py:379 |
 | `says_no_time` | src/tessellate/ai/reminder_parser.py:114 |
-| `unhedged` | src/tessellate/ai/reminder_parser.py:242 |
-| `without_conditions` | src/tessellate/ai/reminder_parser.py:275 |
-| `worded` | src/tessellate/ai/reminder_parser.py:285 |
+| `unhedged` | src/tessellate/ai/reminder_parser.py:248 |
+| `without_conditions` | src/tessellate/ai/reminder_parser.py:281 |
+| `worded` | src/tessellate/ai/reminder_parser.py:291 |
 
 ### src/tessellate/ai/reminder_suggest.py (5)
 
@@ -24097,51 +24125,51 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_accept` | src/tessellate/ai/spelling.py:324 |
 | `_app_counts` | src/tessellate/ai/spelling.py:153 |
 | `_candidates` | src/tessellate/ai/spelling.py:347 |
-| `_common` | src/tessellate/ai/spelling.py:654 |
+| `_common` | src/tessellate/ai/spelling.py:657 |
 | `_dictionary` | src/tessellate/ai/spelling.py:190 |
 | `_ending_fits` | src/tessellate/ai/spelling.py:397 |
 | `_fix` | src/tessellate/ai/spelling.py:492 |
 | `_fix_short` | src/tessellate/ai/spelling.py:585 |
 | `_fixed_phrase` | src/tessellate/ai/spelling.py:610 |
-| `_gap_cost` | src/tessellate/ai/spelling.py:839 |
+| `_gap_cost` | src/tessellate/ai/spelling.py:842 |
 | `_help_text` | src/tessellate/ai/spelling.py:131 |
 | `_hidden_small` | src/tessellate/ai/spelling.py:528 |
 | `_index` | src/tessellate/ai/spelling.py:229 |
 | `_is_word` | src/tessellate/ai/spelling.py:283 |
-| `_joined_or_cut` | src/tessellate/ai/spelling.py:734 |
+| `_joined_or_cut` | src/tessellate/ai/spelling.py:737 |
 | `_limit` | src/tessellate/ai/spelling.py:97 |
 | `_mask` | src/tessellate/ai/spelling.py:221 |
 | `_one_off` | src/tessellate/ai/spelling.py:512 |
 | `_own` | src/tessellate/ai/spelling.py:383 |
 | `_prefix_kept` | src/tessellate/ai/spelling.py:365 |
-| `_rare_real` | src/tessellate/ai/spelling.py:661 |
+| `_rare_real` | src/tessellate/ai/spelling.py:664 |
 | `_reading_row` | src/tessellate/ai/spelling.py:432 |
 | `_readings` | src/tessellate/ai/spelling.py:261 |
 | `_rebuild` | src/tessellate/ai/spelling.py:303 |
 | `_recognised` | src/tessellate/ai/spelling.py:213 |
-| `_resegment` | src/tessellate/ai/spelling.py:704 |
-| `_respelt` | src/tessellate/ai/spelling.py:683 |
-| `_respelt_uncached` | src/tessellate/ai/spelling.py:689 |
+| `_resegment` | src/tessellate/ai/spelling.py:707 |
+| `_respelt` | src/tessellate/ai/spelling.py:686 |
+| `_respelt_uncached` | src/tessellate/ai/spelling.py:692 |
 | `_same_shape` | src/tessellate/ai/spelling.py:543 |
 | `_scored_readings` | src/tessellate/ai/spelling.py:475 |
 | `_short_candidates` | src/tessellate/ai/spelling.py:568 |
 | `_slip_penalty` | src/tessellate/ai/spelling.py:420 |
 | `_stems` | src/tessellate/ai/spelling.py:238 |
-| `_sub_cost` | src/tessellate/ai/spelling.py:830 |
-| `_swapped_small` | src/tessellate/ai/spelling.py:723 |
+| `_sub_cost` | src/tessellate/ai/spelling.py:833 |
+| `_swapped_small` | src/tessellate/ai/spelling.py:726 |
 | `_two_letter_reading` | src/tessellate/ai/spelling.py:549 |
 | `_vowel_slip` | src/tessellate/ai/spelling.py:316 |
-| `_warm` | src/tessellate/ai/spelling.py:885 |
+| `_warm` | src/tessellate/ai/spelling.py:888 |
 | `_y_then_ending` | src/tessellate/ai/spelling.py:295 |
 | `_y_to_i` | src/tessellate/ai/spelling.py:465 |
-| `distance` | src/tessellate/ai/spelling.py:845 |
-| `drop_stray` | src/tessellate/ai/spelling.py:780 |
+| `distance` | src/tessellate/ai/spelling.py:848 |
+| `drop_stray` | src/tessellate/ai/spelling.py:783 |
 | `fix` | src/tessellate/ai/spelling.py:628 |
 | `is_word` | src/tessellate/ai/spelling.py:271 |
-| `rejoin` | src/tessellate/ai/spelling.py:751 |
+| `rejoin` | src/tessellate/ai/spelling.py:754 |
 | `set_topic_source` | src/tessellate/ai/spelling.py:119 |
-| `split_run_on` | src/tessellate/ai/spelling.py:795 |
-| `warm_in_background` | src/tessellate/ai/spelling.py:872 |
+| `split_run_on` | src/tessellate/ai/spelling.py:798 |
+| `warm_in_background` | src/tessellate/ai/spelling.py:875 |
 
 ### src/tessellate/ai/starter_acts.py (31)
 
@@ -24333,45 +24361,46 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `stem` | src/tessellate/ai/tag_stem.py:21 |
 
-### src/tessellate/ai/tagging.py (35)
+### src/tessellate/ai/tagging.py (36)
 
 | Name | File:line |
 |---|---|
-| `_Ask` | src/tessellate/ai/tagging.py:193 |
-| `_Vocab` | src/tessellate/ai/tagging.py:228 |
-| `_choose` | src/tessellate/ai/tagging.py:419 |
-| `_damp` | src/tessellate/ai/tagging.py:379 |
-| `_key` | src/tessellate/ai/tagging.py:222 |
-| `_lexicon_grounds` | src/tessellate/ai/tagging.py:116 |
-| `_link_votes` | src/tessellate/ai/tagging.py:323 |
-| `_name_vote` | src/tessellate/ai/tagging.py:287 |
-| `_name_votes` | src/tessellate/ai/tagging.py:302 |
-| `_named_topics` | src/tessellate/ai/tagging.py:446 |
-| `_neighbour_votes` | src/tessellate/ai/tagging.py:267 |
-| `_offered_again` | src/tessellate/ai/tagging.py:358 |
-| `_owns_topic` | src/tessellate/ai/tagging.py:280 |
-| `_purpose_grounds` | src/tessellate/ai/tagging.py:126 |
-| `_query_bag` | src/tessellate/ai/tagging.py:215 |
-| `_read` | src/tessellate/ai/tagging.py:204 |
-| `_rides_a_sibling` | src/tessellate/ai/tagging.py:312 |
+| `_Ask` | src/tessellate/ai/tagging.py:195 |
+| `_Vocab` | src/tessellate/ai/tagging.py:230 |
+| `_choose` | src/tessellate/ai/tagging.py:437 |
+| `_damp` | src/tessellate/ai/tagging.py:381 |
+| `_key` | src/tessellate/ai/tagging.py:224 |
+| `_lexicon_grounds` | src/tessellate/ai/tagging.py:118 |
+| `_link_votes` | src/tessellate/ai/tagging.py:325 |
+| `_name_vote` | src/tessellate/ai/tagging.py:289 |
+| `_name_votes` | src/tessellate/ai/tagging.py:304 |
+| `_named_topics` | src/tessellate/ai/tagging.py:464 |
+| `_neighbour_votes` | src/tessellate/ai/tagging.py:269 |
+| `_offered_again` | src/tessellate/ai/tagging.py:360 |
+| `_owns_topic` | src/tessellate/ai/tagging.py:282 |
+| `_purpose_grounds` | src/tessellate/ai/tagging.py:128 |
+| `_query_bag` | src/tessellate/ai/tagging.py:217 |
+| `_read` | src/tessellate/ai/tagging.py:206 |
+| `_rides_a_sibling` | src/tessellate/ai/tagging.py:314 |
 | `_said` | src/tessellate/ai/tagging.py:94 |
-| `_said_outright` | src/tessellate/ai/tagging.py:275 |
-| `_subsumed` | src/tessellate/ai/tagging.py:385 |
-| `_vocabulary` | src/tessellate/ai/tagging.py:244 |
-| `filled` | src/tessellate/ai/tagging.py:439 |
-| `grounded` | src/tessellate/ai/tagging.py:179 |
-| `grounded_keys` | src/tessellate/ai/tagging.py:434 |
-| `grounds` | src/tessellate/ai/tagging.py:138 |
+| `_said_outright` | src/tessellate/ai/tagging.py:277 |
+| `_slips_as_tags` | src/tessellate/ai/tagging.py:421 |
+| `_subsumed` | src/tessellate/ai/tagging.py:387 |
+| `_vocabulary` | src/tessellate/ai/tagging.py:246 |
+| `filled` | src/tessellate/ai/tagging.py:457 |
+| `grounded` | src/tessellate/ai/tagging.py:181 |
+| `grounded_keys` | src/tessellate/ai/tagging.py:452 |
+| `grounds` | src/tessellate/ai/tagging.py:140 |
 | `lead` | src/tessellate/ai/tagging.py:72 |
-| `merged` | src/tessellate/ai/tagging.py:481 |
-| `new_topics` | src/tessellate/ai/tagging.py:464 |
-| `offer_again` | src/tessellate/ai/tagging.py:369 |
-| `reason` | src/tessellate/ai/tagging.py:163 |
+| `merged` | src/tessellate/ai/tagging.py:499 |
+| `new_topics` | src/tessellate/ai/tagging.py:482 |
+| `offer_again` | src/tessellate/ai/tagging.py:371 |
+| `reason` | src/tessellate/ai/tagging.py:165 |
 | `stems` | src/tessellate/ai/tagging.py:82 |
-| `suggest` | src/tessellate/ai/tagging.py:392 |
+| `suggest` | src/tessellate/ai/tagging.py:394 |
 | `tag_stems` | src/tessellate/ai/tagging.py:90 |
 | `tag_words` | src/tessellate/ai/tagging.py:86 |
-| `turned_down` | src/tessellate/ai/tagging.py:339 |
+| `turned_down` | src/tessellate/ai/tagging.py:341 |
 
 ### src/tessellate/ai/task_acts.py (52)
 
@@ -28284,15 +28313,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `WarmBody` | src/tessellate/api/routes_search.py:33 |
-| `_corrected_query` | src/tessellate/api/routes_search.py:192 |
-| `_deep_total` | src/tessellate/api/routes_search.py:172 |
-| `_found_per_kind` | src/tessellate/api/routes_search.py:163 |
-| `_notices_for` | src/tessellate/api/routes_search.py:91 |
+| `_corrected_query` | src/tessellate/api/routes_search.py:193 |
+| `_deep_total` | src/tessellate/api/routes_search.py:173 |
+| `_found_per_kind` | src/tessellate/api/routes_search.py:164 |
+| `_notices_for` | src/tessellate/api/routes_search.py:92 |
 | `_scope_of` | src/tessellate/api/routes_search.py:61 |
-| `_with_categories` | src/tessellate/api/routes_search.py:178 |
+| `_with_categories` | src/tessellate/api/routes_search.py:179 |
 | `_with_typo_fix` | src/tessellate/api/routes_search.py:70 |
-| `search` | src/tessellate/api/routes_search.py:100 |
-| `stats` | src/tessellate/api/routes_search.py:215 |
+| `search` | src/tessellate/api/routes_search.py:101 |
+| `stats` | src/tessellate/api/routes_search.py:216 |
 | `warm` | src/tessellate/api/routes_search.py:38 |
 
 ### src/tessellate/api/routes_settings.py (49)
@@ -34217,43 +34246,43 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_Matrix` | src/tessellate/search/engine.py:157 |
 | `_backend_id` | src/tessellate/search/engine.py:534 |
 | `_by_category` | src/tessellate/search/engine.py:1267 |
-| `_by_flags_and_title` | src/tessellate/search/engine.py:1361 |
+| `_by_flags_and_title` | src/tessellate/search/engine.py:1353 |
 | `_by_group` | src/tessellate/search/engine.py:1278 |
 | `_by_tag_count` | src/tessellate/search/engine.py:1298 |
-| `_by_tags` | src/tessellate/search/engine.py:1373 |
+| `_by_tags` | src/tessellate/search/engine.py:1365 |
 | `_candidate_rows` | src/tessellate/search/engine.py:1317 |
 | `_candidates` | src/tessellate/search/engine.py:872 |
 | `_compact` | src/tessellate/search/engine.py:701 |
-| `_cosine_scores` | src/tessellate/search/engine.py:1684 |
+| `_cosine_scores` | src/tessellate/search/engine.py:1676 |
 | `_explain` | src/tessellate/search/engine.py:1075 |
 | `_explain_words` | src/tessellate/search/engine.py:1047 |
 | `_filter_only` | src/tessellate/search/engine.py:903 |
-| `_filter_rows` | src/tessellate/search/engine.py:1383 |
+| `_filter_rows` | src/tessellate/search/engine.py:1375 |
 | `_flag_filters` | src/tessellate/search/engine.py:1126 |
 | `_forget` | src/tessellate/search/engine.py:663 |
 | `_forget_from` | src/tessellate/search/engine.py:672 |
 | `_has_attachment_ids` | src/tessellate/search/engine.py:1133 |
 | `_has_ids` | src/tessellate/search/engine.py:1163 |
-| `_having` | src/tessellate/search/engine.py:1354 |
-| `_hit_for` | src/tessellate/search/engine.py:1410 |
+| `_having` | src/tessellate/search/engine.py:1346 |
+| `_hit_for` | src/tessellate/search/engine.py:1402 |
 | `_hops_from` | src/tessellate/search/engine.py:987 |
 | `_in_scope` | src/tessellate/search/engine.py:1238 |
 | `_keep_matrix_in_step` | src/tessellate/search/engine.py:573 |
 | `_keyword_pass` | src/tessellate/search/engine.py:941 |
-| `_like` | src/tessellate/search/engine.py:1479 |
-| `_literal_terms` | src/tessellate/search/engine.py:1467 |
+| `_like` | src/tessellate/search/engine.py:1471 |
+| `_literal_terms` | src/tessellate/search/engine.py:1459 |
 | `_live_matrix` | src/tessellate/search/engine.py:558 |
 | `_load_all_vectors` | src/tessellate/search/engine.py:285 |
 | `_match_expression` | src/tessellate/search/engine.py:742 |
 | `_matrix_key` | src/tessellate/search/engine.py:255 |
-| `_meaning_rows` | src/tessellate/search/engine.py:1660 |
+| `_meaning_rows` | src/tessellate/search/engine.py:1652 |
 | `_mentions` | src/tessellate/search/engine.py:933 |
 | `_narrow` | src/tessellate/search/engine.py:818 |
-| `_nearest_by_meaning` | src/tessellate/search/engine.py:1626 |
+| `_nearest_by_meaning` | src/tessellate/search/engine.py:1618 |
 | `_normalised_bm25` | src/tessellate/search/engine.py:1031 |
 | `_plan_terms` | src/tessellate/search/engine.py:1223 |
 | `_put` | src/tessellate/search/engine.py:617 |
-| `_rank_rows` | src/tessellate/search/engine.py:1444 |
+| `_rank_rows` | src/tessellate/search/engine.py:1436 |
 | `_readable` | src/tessellate/search/engine.py:354 |
 | `_reconcile` | src/tessellate/search/engine.py:464 |
 | `_remember` | src/tessellate/search/engine.py:595 |
@@ -34268,22 +34297,22 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_term_groups` | src/tessellate/search/engine.py:719 |
 | `_title_terms` | src/tessellate/search/engine.py:734 |
 | `_unit` | src/tessellate/search/engine.py:374 |
-| `_warm_matrix` | src/tessellate/search/engine.py:1609 |
+| `_warm_matrix` | src/tessellate/search/engine.py:1601 |
 | `_where_in_body` | src/tessellate/search/engine.py:1063 |
-| `_with_meaning` | src/tessellate/search/engine.py:1572 |
-| `_without` | src/tessellate/search/engine.py:1403 |
+| `_with_meaning` | src/tessellate/search/engine.py:1564 |
+| `_without` | src/tessellate/search/engine.py:1395 |
 | `_without_categories` | src/tessellate/search/engine.py:1306 |
-| `cached_similar_pairs` | src/tessellate/search/engine.py:1789 |
+| `cached_similar_pairs` | src/tessellate/search/engine.py:1781 |
 | `current_matrix` | src/tessellate/search/engine.py:403 |
 | `forget_vector` | src/tessellate/search/engine.py:649 |
 | `index_counts` | src/tessellate/search/engine.py:714 |
-| `match_ids` | src/tessellate/search/engine.py:1483 |
-| `related` | src/tessellate/search/engine.py:1719 |
+| `match_ids` | src/tessellate/search/engine.py:1475 |
+| `related` | src/tessellate/search/engine.py:1711 |
 | `rows_for` | src/tessellate/search/engine.py:438 |
-| `search` | src/tessellate/search/engine.py:1520 |
-| `stats` | src/tessellate/search/engine.py:1835 |
+| `search` | src/tessellate/search/engine.py:1512 |
+| `stats` | src/tessellate/search/engine.py:1827 |
 | `vector_view` | src/tessellate/search/engine.py:514 |
-| `vectors_by_id` | src/tessellate/search/engine.py:1743 |
+| `vectors_by_id` | src/tessellate/search/engine.py:1735 |
 | `warm_vectors` | src/tessellate/search/engine.py:381 |
 
 ### src/tessellate/search/index.py (45)
@@ -34355,6 +34384,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `engine` | src/tessellate/search/matrix_hooks.py:23 |
 | `register` | src/tessellate/search/matrix_hooks.py:18 |
 
+### src/tessellate/search/own_vocabulary.py (7)
+
+| Name | File:line |
+|---|---|
+| `_current` | src/tessellate/search/own_vocabulary.py:65 |
+| `_forget` | src/tessellate/search/own_vocabulary.py:108 |
+| `_read` | src/tessellate/search/own_vocabulary.py:47 |
+| `_words` | src/tessellate/search/own_vocabulary.py:43 |
+| `indexed` | src/tessellate/search/own_vocabulary.py:82 |
+| `nearer` | src/tessellate/search/own_vocabulary.py:92 |
+| `protected` | src/tessellate/search/own_vocabulary.py:87 |
+
 ### src/tessellate/search/query.py (23)
 
 | Name | File:line |
@@ -34383,74 +34424,83 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `understand` | src/tessellate/search/query.py:562 |
 | `without_contractions` | src/tessellate/search/query.py:695 |
 
+### src/tessellate/search/related_pass.py (4)
+
+| Name | File:line |
+|---|---|
+| `_expressions` | src/tessellate/search/related_pass.py:38 |
+| `_quoted` | src/tessellate/search/related_pass.py:33 |
+| `related_rows` | src/tessellate/search/related_pass.py:59 |
+| `typo_and_related` | src/tessellate/search/related_pass.py:81 |
+
 ### src/tessellate/search/search_manager.py (64)
 
 | Name | File:line |
 |---|---|
-| `Retrieval` | src/tessellate/search/search_manager.py:1090 |
+| `Retrieval` | src/tessellate/search/search_manager.py:1094 |
 | `_any_words` | src/tessellate/search/search_manager.py:238 |
-| `_append_connected` | src/tessellate/search/search_manager.py:1512 |
-| `_candidates` | src/tessellate/search/search_manager.py:1356 |
-| `_category_named_whole` | src/tessellate/search/search_manager.py:1259 |
-| `_category_notes` | src/tessellate/search/search_manager.py:1315 |
-| `_category_only` | src/tessellate/search/search_manager.py:1309 |
-| `_category_scope` | src/tessellate/search/search_manager.py:1529 |
+| `_append_connected` | src/tessellate/search/search_manager.py:1516 |
+| `_candidates` | src/tessellate/search/search_manager.py:1360 |
+| `_category_named_whole` | src/tessellate/search/search_manager.py:1263 |
+| `_category_notes` | src/tessellate/search/search_manager.py:1319 |
+| `_category_only` | src/tessellate/search/search_manager.py:1313 |
+| `_category_scope` | src/tessellate/search/search_manager.py:1533 |
 | `_corrected_terms` | src/tessellate/search/search_manager.py:292 |
-| `_dated_candidates` | src/tessellate/search/search_manager.py:1542 |
-| `_early_answer` | src/tessellate/search/search_manager.py:1332 |
-| `_fuse` | src/tessellate/search/search_manager.py:827 |
-| `_in_walk_order` | src/tessellate/search/search_manager.py:989 |
-| `_latest_about` | src/tessellate/search/search_manager.py:1550 |
-| `_learned_down` | src/tessellate/search/search_manager.py:1746 |
-| `_learned_order` | src/tessellate/search/search_manager.py:1695 |
-| `_likeness` | src/tessellate/search/search_manager.py:339 |
-| `_linked_neighbours` | src/tessellate/search/search_manager.py:866 |
-| `_load_later` | src/tessellate/search/search_manager.py:495 |
-| `_match_info` | src/tessellate/search/search_manager.py:1451 |
-| `_meaningful_terms` | src/tessellate/search/search_manager.py:436 |
-| `_named_category` | src/tessellate/search/search_manager.py:1274 |
-| `_narrow_to_range` | src/tessellate/search/search_manager.py:1373 |
-| `_near_words` | src/tessellate/search/search_manager.py:348 |
-| `_nothing_matched` | src/tessellate/search/search_manager.py:1419 |
-| `_one_edit` | src/tessellate/search/search_manager.py:391 |
-| `_one_edit_words` | src/tessellate/search/search_manager.py:366 |
-| `_outside_window` | src/tessellate/search/search_manager.py:1397 |
-| `_rank` | src/tessellate/search/search_manager.py:1204 |
-| `_rank_inner` | src/tessellate/search/search_manager.py:1220 |
-| `_recency_pin_ranking` | src/tessellate/search/search_manager.py:801 |
-| `_retrieve` | src/tessellate/search/search_manager.py:1614 |
-| `_score_from_matrix` | src/tessellate/search/search_manager.py:669 |
-| `_score_from_table` | src/tessellate/search/search_manager.py:707 |
-| `_search` | src/tessellate/search/search_manager.py:1622 |
-| `_second_hop` | src/tessellate/search/search_manager.py:977 |
-| `_stemmed_forms` | src/tessellate/search/search_manager.py:332 |
+| `_dated_candidates` | src/tessellate/search/search_manager.py:1546 |
+| `_early_answer` | src/tessellate/search/search_manager.py:1336 |
+| `_fuse` | src/tessellate/search/search_manager.py:831 |
+| `_in_walk_order` | src/tessellate/search/search_manager.py:993 |
+| `_latest_about` | src/tessellate/search/search_manager.py:1554 |
+| `_learned_down` | src/tessellate/search/search_manager.py:1750 |
+| `_learned_order` | src/tessellate/search/search_manager.py:1699 |
+| `_likeness` | src/tessellate/search/search_manager.py:343 |
+| `_linked_neighbours` | src/tessellate/search/search_manager.py:870 |
+| `_load_later` | src/tessellate/search/search_manager.py:499 |
+| `_match_info` | src/tessellate/search/search_manager.py:1455 |
+| `_meaningful_terms` | src/tessellate/search/search_manager.py:440 |
+| `_named_category` | src/tessellate/search/search_manager.py:1278 |
+| `_narrow_to_range` | src/tessellate/search/search_manager.py:1377 |
+| `_near_words` | src/tessellate/search/search_manager.py:352 |
+| `_nothing_matched` | src/tessellate/search/search_manager.py:1423 |
+| `_one_edit` | src/tessellate/search/search_manager.py:395 |
+| `_one_edit_words` | src/tessellate/search/search_manager.py:370 |
+| `_outside_window` | src/tessellate/search/search_manager.py:1401 |
+| `_rank` | src/tessellate/search/search_manager.py:1208 |
+| `_rank_inner` | src/tessellate/search/search_manager.py:1224 |
+| `_recency_pin_ranking` | src/tessellate/search/search_manager.py:805 |
+| `_retrieve` | src/tessellate/search/search_manager.py:1618 |
+| `_score_from_matrix` | src/tessellate/search/search_manager.py:673 |
+| `_score_from_table` | src/tessellate/search/search_manager.py:711 |
+| `_search` | src/tessellate/search/search_manager.py:1626 |
+| `_second_hop` | src/tessellate/search/search_manager.py:981 |
+| `_stemmed_forms` | src/tessellate/search/search_manager.py:336 |
 | `_substring_entries` | src/tessellate/search/search_manager.py:244 |
-| `_swapped` | src/tessellate/search/search_manager.py:386 |
+| `_swapped` | src/tessellate/search/search_manager.py:390 |
 | `_user_today` | src/tessellate/search/search_manager.py:51 |
-| `_when_nothing_ranked` | src/tessellate/search/search_manager.py:1583 |
-| `_within` | src/tessellate/search/search_manager.py:1074 |
-| `_without_private` | src/tessellate/search/search_manager.py:1765 |
-| `_word_for_stem` | src/tessellate/search/search_manager.py:407 |
-| `_written_at` | src/tessellate/search/search_manager.py:1033 |
-| `clip_query` | src/tessellate/search/search_manager.py:1606 |
-| `configured_thresholds` | src/tessellate/search/search_manager.py:441 |
-| `day_mentions` | src/tessellate/search/search_manager.py:1044 |
-| `direct_before_linked` | src/tessellate/search/search_manager.py:1499 |
+| `_when_nothing_ranked` | src/tessellate/search/search_manager.py:1587 |
+| `_within` | src/tessellate/search/search_manager.py:1078 |
+| `_without_private` | src/tessellate/search/search_manager.py:1769 |
+| `_word_for_stem` | src/tessellate/search/search_manager.py:411 |
+| `_written_at` | src/tessellate/search/search_manager.py:1037 |
+| `clip_query` | src/tessellate/search/search_manager.py:1610 |
+| `configured_thresholds` | src/tessellate/search/search_manager.py:445 |
+| `day_mentions` | src/tessellate/search/search_manager.py:1048 |
+| `direct_before_linked` | src/tessellate/search/search_manager.py:1503 |
 | `entries_between` | src/tessellate/search/search_manager.py:108 |
-| `graph_expansion` | src/tessellate/search/search_manager.py:931 |
-| `in_range` | src/tessellate/search/search_manager.py:1005 |
+| `graph_expansion` | src/tessellate/search/search_manager.py:935 |
+| `in_range` | src/tessellate/search/search_manager.py:1009 |
 | `is_exact_term` | src/tessellate/search/search_manager.py:285 |
 | `keyword_search` | src/tessellate/search/search_manager.py:139 |
-| `last_search` | src/tessellate/search/search_manager.py:1199 |
-| `meaning_floor` | src/tessellate/search/search_manager.py:1480 |
-| `note_search_mode` | src/tessellate/search/search_manager.py:1215 |
-| `query_vector` | src/tessellate/search/search_manager.py:470 |
+| `last_search` | src/tessellate/search/search_manager.py:1203 |
+| `meaning_floor` | src/tessellate/search/search_manager.py:1484 |
+| `note_search_mode` | src/tessellate/search/search_manager.py:1219 |
+| `query_vector` | src/tessellate/search/search_manager.py:474 |
 | `recent_entries` | src/tessellate/search/search_manager.py:86 |
-| `retrieve` | src/tessellate/search/search_manager.py:1169 |
-| `retrieve_detailed` | src/tessellate/search/search_manager.py:1137 |
-| `semantic_search` | src/tessellate/search/search_manager.py:564 |
-| `warm` | src/tessellate/search/search_manager.py:535 |
-| `widened_limit` | src/tessellate/search/search_manager.py:1133 |
+| `retrieve` | src/tessellate/search/search_manager.py:1173 |
+| `retrieve_detailed` | src/tessellate/search/search_manager.py:1141 |
+| `semantic_search` | src/tessellate/search/search_manager.py:568 |
+| `warm` | src/tessellate/search/search_manager.py:539 |
+| `widened_limit` | src/tessellate/search/search_manager.py:1137 |
 
 ### src/tessellate/search/searxng_docker.py (8)
 
@@ -34633,7 +34683,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28027)
+## Tests (28048)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37400,6 +37450,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_overlay_x11.py | 40 |
 | tests/test_overview_counts_1524.py | 3 |
 | tests/test_own_file_links_544.py | 2 |
+| tests/test_own_vocabulary_l181.py | 6 |
 | tests/test_owner_typos.py | 23 |
 | tests/test_p5_only_with_art_1530.py | 6 |
 | tests/test_pacer_wake_hook_l61.py | 3 |
@@ -37638,6 +37689,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_related_elsewhere.py | 9 |
 | tests/test_related_notes.py | 39 |
 | tests/test_related_reason_1112.py | 2 |
+| tests/test_related_terms_l180.py | 8 |
 | tests/test_related_topics.py | 4 |
 | tests/test_relation_types_kg3.py | 11 |
 | tests/test_relations_kg2.py | 15 |
@@ -38576,6 +38628,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_word_count_cjk.py | 5 |
 | tests/test_word_files_b42.py | 5 |
 | tests/test_word_omml_binom_matrix_accent.py | 6 |
+| tests/test_word_surfaces_l182.py | 7 |
 | tests/test_word_toc_callout_columns.py | 6 |
 | tests/test_words_review.py | 7 |
 | tests/test_worker_guard.py | 6 |
@@ -38647,34 +38700,34 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 10. Outline, navigation and view | docs/roadmap/WHITEBOARD_PLAN.md:983 |
 | 10. The spelling check: decided 2026-09-12 | docs/roadmap/DOCUMENTS_PLAN.md:430 |
 | 10. Timeline tab, and time-aware notes | docs/roadmap/BACKLOG.md:555 |
-| 109.1 Fixed, and how each was actually proven; built: the measured bug round moved to [HISTORY.md](HISTORY.md) ("Moved from the plans, 2026-11-11 (comp1743-1111: BACKLOG 109.1)"), kept for its number | docs/roadmap/BACKLOG.md:3182 |
-| 109.2 Text highlighting: built; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:3184 |
-| 109.3 The competitor gap analysis, triaged | docs/roadmap/BACKLOG.md:3186 |
-| 109.4 Brainstormed: not asked for, worth doing | docs/roadmap/BACKLOG.md:3225 |
+| 109.1 Fixed, and how each was actually proven; built: the measured bug round moved to [HISTORY.md](HISTORY.md) ("Moved from the plans, 2026-11-11 (comp1743-1111: BACKLOG 109.1)"), kept for its number | docs/roadmap/BACKLOG.md:3183 |
+| 109.2 Text highlighting: built; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:3185 |
+| 109.3 The competitor gap analysis, triaged | docs/roadmap/BACKLOG.md:3187 |
+| 109.4 Brainstormed: not asked for, worth doing | docs/roadmap/BACKLOG.md:3226 |
 | 11. Built: the previews, Phase 4 and Phase 5 | docs/roadmap/MINDMAP_PLAN.md:219 |
 | 11. Deepened 2026-10-10: reminders and notifications (Brief 72b, decisions 69 and 71) | docs/roadmap/TIMELINE_PLAN.md:353 |
 | 11. Keyboard shortcuts | docs/roadmap/WHITEBOARD_PLAN.md:992 |
 | 11. Performance, accuracy and AI efficiency | docs/roadmap/BACKLOG.md:612 |
 | 11. Phase 4 decisions, made 2026-09-12 | docs/roadmap/DOCUMENTS_PLAN.md:495 |
 | 11. The week, session by session (Opus/Sonnet), and the quarter | docs/roadmap/WORLD_CLASS_PLAN.md:870 |
-| 110.1 Built; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:3258 |
-| 110.2 The five bugs, and the measurement that found each | docs/roadmap/BACKLOG.md:3260 |
-| 110.3 Still open | docs/roadmap/BACKLOG.md:3297 |
-| 111.1 Inefficiencies, measured or read rather than guessed | docs/roadmap/BACKLOG.md:3315 |
-| 111.2 Features worth building, ranked by value per unit of work | docs/roadmap/BACKLOG.md:3338 |
-| 111.3 Directions, not features | docs/roadmap/BACKLOG.md:3366 |
-| 112.1 The one thing this app has that the others structurally cannot | docs/roadmap/BACKLOG.md:3396 |
-| 112.2 Missing features, ranked by "would someone pay for this" | docs/roadmap/BACKLOG.md:3428 |
-| 112.3 Scaling and optimisation, in the order it will actually bite | docs/roadmap/BACKLOG.md:3465 |
-| 112.4 What "professionalise" actually means here | docs/roadmap/BACKLOG.md:3486 |
-| 112.5 Deliberately not doing | docs/roadmap/BACKLOG.md:3511 |
-| 115. After PR 144: professional use (the owner's stated next block, 2026-09-14) | docs/roadmap/BACKLOG.md:3556 |
-| 116.1 Dropped or half-done, and therefore first | docs/roadmap/BACKLOG.md:3533 |
-| 116.2 Mindmaps, Phases 4-5 (MINDMAP_PLAN.md §5 items 14-21) | docs/roadmap/BACKLOG.md:3540 |
-| 116.3 the retired plan doc rows not started (by track) | docs/roadmap/BACKLOG.md:3544 |
-| 116.4 Tooling | docs/roadmap/BACKLOG.md:3551 |
+| 110.1 Built; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:3259 |
+| 110.2 The five bugs, and the measurement that found each | docs/roadmap/BACKLOG.md:3261 |
+| 110.3 Still open | docs/roadmap/BACKLOG.md:3298 |
+| 111.1 Inefficiencies, measured or read rather than guessed | docs/roadmap/BACKLOG.md:3316 |
+| 111.2 Features worth building, ranked by value per unit of work | docs/roadmap/BACKLOG.md:3339 |
+| 111.3 Directions, not features | docs/roadmap/BACKLOG.md:3367 |
+| 112.1 The one thing this app has that the others structurally cannot | docs/roadmap/BACKLOG.md:3397 |
+| 112.2 Missing features, ranked by "would someone pay for this" | docs/roadmap/BACKLOG.md:3429 |
+| 112.3 Scaling and optimisation, in the order it will actually bite | docs/roadmap/BACKLOG.md:3466 |
+| 112.4 What "professionalise" actually means here | docs/roadmap/BACKLOG.md:3487 |
+| 112.5 Deliberately not doing | docs/roadmap/BACKLOG.md:3512 |
+| 115. After PR 144: professional use (the owner's stated next block, 2026-09-14) | docs/roadmap/BACKLOG.md:3557 |
+| 116.1 Dropped or half-done, and therefore first | docs/roadmap/BACKLOG.md:3534 |
+| 116.2 Mindmaps, Phases 4-5 (MINDMAP_PLAN.md §5 items 14-21) | docs/roadmap/BACKLOG.md:3541 |
+| 116.3 the retired plan doc rows not started (by track) | docs/roadmap/BACKLOG.md:3545 |
+| 116.4 Tooling | docs/roadmap/BACKLOG.md:3552 |
 | 12. Deepened 2026-10-10: the calendar (Brief 72b, decision 71) | docs/roadmap/TIMELINE_PLAN.md:394 |
-| 12. Does the AI know it is an agent? | docs/roadmap/BACKLOG.md:893 |
+| 12. Does the AI know it is an agent? | docs/roadmap/BACKLOG.md:894 |
 | 12. Security review (read, not penetration-tested; each item names the file) | docs/roadmap/WORLD_CLASS_PLAN.md:879 |
 | 12. Selection, grouping, containers, swimlanes, tables | docs/roadmap/WHITEBOARD_PLAN.md:1036 |
 | 12. The map as its own tool (INBOX 93, the owner's ask, 2026-09-09) | docs/roadmap/MINDMAP_PLAN.md:223 |
@@ -38689,7 +38742,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 13. Images, math, links and tooltips | docs/roadmap/WHITEBOARD_PLAN.md:1045 |
 | 13. Open bugs and gaps from the merged agent reports (with owners) | docs/roadmap/WORLD_CLASS_PLAN.md:926 |
 | 13. The map, read against its six complaints: measured 2026-09-21, phases built | docs/roadmap/MINDMAP_PLAN.md:531 |
-| 13. Web search effectiveness | docs/roadmap/BACKLOG.md:936 |
+| 13. Web search effectiveness | docs/roadmap/BACKLOG.md:937 |
 | 13. What a self-contained HTML export is: decided 2026-09-13 | docs/roadmap/DOCUMENTS_PLAN.md:559 |
 | 13.1 Is it slow? The one claim measured before anything was designed | docs/roadmap/MINDMAP_PLAN.md:559 |
 | 13.1 The principles, each as a rule with a measurement | docs/roadmap/UI_MODERNISATION_PLAN.md:933 |
@@ -38702,32 +38755,32 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 13.5 Clean and professional: the same measurements section 17 took | docs/roadmap/MINDMAP_PLAN.md:794 |
 | 14. Core nodes, levels and the icon library (INBOX 641, 642; mc1, 2026-10-05) | docs/roadmap/MINDMAP_PLAN.md:1568 |
 | 14. Export and import formats | docs/roadmap/WHITEBOARD_PLAN.md:1055 |
-| 14. More tools worth adding | docs/roadmap/BACKLOG.md:1019 |
+| 14. More tools worth adding | docs/roadmap/BACKLOG.md:1020 |
 | 14. The core algorithms, read line by line (2026-09-08) | docs/roadmap/WORLD_CLASS_PLAN.md:930 |
 | 14. What a document daily note is: decided 2026-09-20 | docs/roadmap/DOCUMENTS_PLAN.md:623 |
 | 14.1 Measured before anything was designed | docs/roadmap/MINDMAP_PLAN.md:1577 |
 | 14.2 What the five apps do, and what is taken | docs/roadmap/MINDMAP_PLAN.md:1581 |
 | 14.3 Decisions made (do not remake) | docs/roadmap/MINDMAP_PLAN.md:1593 |
 | 14.4 What is open | docs/roadmap/MINDMAP_PLAN.md:1676 |
-| 15. Appearance: more of everything | docs/roadmap/BACKLOG.md:1058 |
+| 15. Appearance: more of everything | docs/roadmap/BACKLOG.md:1059 |
 | 15. Deepened 2026-10-10 (Brief 72a, decision 71) | docs/roadmap/MINDMAP_PLAN.md:1689 |
 | 15. Insert menu, shape picker and the sidebar search | docs/roadmap/WHITEBOARD_PLAN.md:1068 |
 | 15. Inventions: eight things no notebook does, specified for Opus and Sonnet | docs/roadmap/WORLD_CLASS_PLAN.md:988 |
 | 15. The code block's own bar, and where it belongs: measured 2026-09-20 | docs/roadmap/DOCUMENTS_PLAN.md:669 |
 | 16. Layouts | docs/roadmap/WHITEBOARD_PLAN.md:1075 |
-| 16. Sweeping UI quality-of-life | docs/roadmap/BACKLOG.md:1083 |
+| 16. Sweeping UI quality-of-life | docs/roadmap/BACKLOG.md:1084 |
 | 16. The backend, read for structure, silent failure and lag (2026-09-08) | docs/roadmap/WORLD_CLASS_PLAN.md:1322 |
 | 16. The engine's three omissions, and the table menu: decided 2026-09-20 | docs/roadmap/DOCUMENTS_PLAN.md:709 |
 | 17. The Format panel with nothing selected, and diagram options | docs/roadmap/WHITEBOARD_PLAN.md:1083 |
 | 17. The live view for professional use: measured 2026-09-21, phases open | docs/roadmap/DOCUMENTS_PLAN.md:741 |
 | 17. The original vision, audited (2026-09-09) | docs/roadmap/WORLD_CLASS_PLAN.md:1476 |
-| 17. Use cases the app can't serve yet | docs/roadmap/BACKLOG.md:1114 |
-| 18. Agent quality | docs/roadmap/BACKLOG.md:1148 |
+| 17. Use cases the app can't serve yet | docs/roadmap/BACKLOG.md:1115 |
+| 18. Agent quality | docs/roadmap/BACKLOG.md:1149 |
 | 18. Out of scope, with the reason | docs/roadmap/WHITEBOARD_PLAN.md:1090 |
 | 18. The next horizon, written 2026-09-14 at the close of PR 144 | docs/roadmap/WORLD_CLASS_PLAN.md:1485 |
 | 18. The slash menus as one system: built 2026-09-21 | docs/roadmap/DOCUMENTS_PLAN.md:941 |
 | 19. A board or a map as an object in a note, and a note's reminders: built 2026-09-21 | docs/roadmap/DOCUMENTS_PLAN.md:1182 |
-| 19. Accessibility audit | docs/roadmap/BACKLOG.md:1185 |
+| 19. Accessibility audit | docs/roadmap/BACKLOG.md:1186 |
 | 19. The architecture and framework review (2026-09-20, INBOX 266) | docs/roadmap/WORLD_CLASS_PLAN.md:1652 |
 | 19.1 The one number that matters: 776 MB resident, idle | docs/roadmap/WORLD_CLASS_PLAN.md:1665 |
 | 19.2 The frontend is 5.9 MB decoded, and that is mostly fine | docs/roadmap/WORLD_CLASS_PLAN.md:1705 |
@@ -38746,12 +38799,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 2. Why it disappoints (measured, 48 notes across six months, 1358px) | docs/roadmap/TIMELINE_PLAN.md:24 |
 | 2. Why it disappoints: measured and read | docs/roadmap/GRAPH_PLAN.md:27 |
 | 20. A model per feature (asked for directly, 2026-09-21) | docs/roadmap/WORLD_CLASS_PLAN.md:1908 |
-| 20. Backend | docs/roadmap/BACKLOG.md:1213 |
+| 20. Backend | docs/roadmap/BACKLOG.md:1214 |
 | 20. The 2026-10-05 feature audit: decisions | docs/roadmap/DOCUMENTS_PLAN.md:810 |
 | 21. Every failure names its way out (INBOX 272 part 1, 2026-09-21) | docs/roadmap/WORLD_CLASS_PLAN.md:1955 |
-| 21. Skills: rebuilt; what is left | docs/roadmap/BACKLOG.md:1349 |
+| 21. Skills: rebuilt; what is left | docs/roadmap/BACKLOG.md:1350 |
 | 21. The code editor against VS Code, and writing checks everywhere (INBOX 646) | docs/roadmap/DOCUMENTS_PLAN.md:274 |
-| 22. Reported in use, not yet done | docs/roadmap/BACKLOG.md:1424 |
+| 22. Reported in use, not yet done | docs/roadmap/BACKLOG.md:1425 |
 | 22. The diagram builder redesign: design note, 2026-11-04 (INBOX 1613 to 1615, 1621) | docs/roadmap/DOCUMENTS_PLAN.md:1294 |
 | 22. The professional baseline and the devibecode programme (2026-09-27) | docs/roadmap/WORLD_CLASS_PLAN.md:1968 |
 | 22.0 Verified present at HEAD (do not rebuild) | docs/roadmap/DOCUMENTS_PLAN.md:1298 |
@@ -38766,10 +38819,10 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 22.5 Where the app goes next (release path) | docs/roadmap/WORLD_CLASS_PLAN.md:2043 |
 | 23. Filing and the taxonomy: candidates, a decision, an explanation (2026-10-10; Brief 39b) | docs/roadmap/WORLD_CLASS_PLAN.md:1391 |
 | 23. List styles, decision 40 (INBOX 1696 cc, built 2026-11-08) | docs/roadmap/DOCUMENTS_PLAN.md:1430 |
-| 23. Organisation: manual grouping and multi-category notes | docs/roadmap/BACKLOG.md:1519 |
+| 23. Organisation: manual grouping and multi-category notes | docs/roadmap/BACKLOG.md:1520 |
 | 23. The code editor as an IDE: run, preview, test and debug (INBOX 748) | docs/roadmap/DOCUMENTS_PLAN.md:953 |
 | 24. Codebase census, 2026-10-10 | docs/roadmap/WORLD_CLASS_PLAN.md:2186 |
-| 24. Dashboard: more widgets, and layout depth | docs/roadmap/BACKLOG.md:1551 |
+| 24. Dashboard: more widgets, and layout depth | docs/roadmap/BACKLOG.md:1552 |
 | 24. Deepened 2026-10-10: the documents editor (Brief 72a, decision 71) | docs/roadmap/DOCUMENTS_PLAN.md:1078 |
 | 24.1 Size and complexity | docs/roadmap/WORLD_CLASS_PLAN.md:2190 |
 | 24.2 Duplicated blocks | docs/roadmap/WORLD_CLASS_PLAN.md:2310 |
@@ -38778,7 +38831,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 24.5 Counts | docs/roadmap/WORLD_CLASS_PLAN.md:2490 |
 | 24.6 Console errors per surface | docs/roadmap/WORLD_CLASS_PLAN.md:2596 |
 | 24.6b Interaction timings, 2026-10-10 | docs/roadmap/WORLD_CLASS_PLAN.md:2609 |
-| 25. App control: tray, health checks, and dependency repair | docs/roadmap/BACKLOG.md:1583 |
+| 25. App control: tray, health checks, and dependency repair | docs/roadmap/BACKLOG.md:1584 |
 | 25. Deepened 2026-10-10: the code editor (Brief 72a, decision 71) | docs/roadmap/DOCUMENTS_PLAN.md:1119 |
 | 25. The whole app against world class, 2026-10-10 (Fable) | docs/roadmap/WORLD_CLASS_PLAN.md:2686 |
 | 25.1 The bar | docs/roadmap/WORLD_CLASS_PLAN.md:2705 |
@@ -38786,7 +38839,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 25.3 Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/WORLD_CLASS_PLAN.md:2757 |
 | 25.4 Phases with gates (each a brief; measure first) | docs/roadmap/WORLD_CLASS_PLAN.md:2797 |
 | 25.5 Not verified | docs/roadmap/WORLD_CLASS_PLAN.md:2813 |
-| 26. Data lifecycle: archive, a full wipe, and a real trust page | docs/roadmap/BACKLOG.md:1649 |
+| 26. Data lifecycle: archive, a full wipe, and a real trust page | docs/roadmap/BACKLOG.md:1650 |
 | 26. Synced blocks, decision 82 (row 5, F1 run 2, 2026-11-11) | docs/roadmap/DOCUMENTS_PLAN.md:1445 |
 | 26. The backend against world class, 2026-10-10 (Fable) | docs/roadmap/WORLD_CLASS_PLAN.md:2817 |
 | 26.1 Judgement, by layer | docs/roadmap/WORLD_CLASS_PLAN.md:2839 |
@@ -38795,11 +38848,11 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 26.4 Measured, 2026-10-10 (Brief 60, numbers only) | docs/roadmap/WORLD_CLASS_PLAN.md:2897 |
 | 26.5 Complexity, cycles, hot routes and frames, 2026-10-10 (decision 63, numbers only) | docs/roadmap/WORLD_CLASS_PLAN.md:2918 |
 | 27. Every feature, its utility and its popups, 2026-10-10 (Fable) | docs/roadmap/WORLD_CLASS_PLAN.md:2933 |
-| 27. Onboarding and first-run experience | docs/roadmap/BACKLOG.md:1726 |
+| 27. Onboarding and first-run experience | docs/roadmap/BACKLOG.md:1727 |
 | 27.1 Feature by feature: what it offers, what a professional expects, the gap | docs/roadmap/WORLD_CLASS_PLAN.md:2947 |
 | 27.2 The popups, one by one | docs/roadmap/WORLD_CLASS_PLAN.md:2975 |
 | 27.3 Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/WORLD_CLASS_PLAN.md:2998 |
-| 28. In-app help: an AI that knows the docs, built as `ai/help_chat.py` and the Guide; the detail is in HISTORY.md, kept for its number | docs/roadmap/BACKLOG.md:1756 |
+| 28. In-app help: an AI that knows the docs, built as `ai/help_chat.py` and the Guide; the detail is in HISTORY.md, kept for its number | docs/roadmap/BACKLOG.md:1757 |
 | 28. The trust contract, 2026-10-10 (INBOX 750) | docs/roadmap/WORLD_CLASS_PLAN.md:3014 |
 | 28.1 The rules, each with its measure | docs/roadmap/WORLD_CLASS_PLAN.md:3023 |
 | 28.2 Decisions, 2026-10-10 (do not re-decide) | docs/roadmap/WORLD_CLASS_PLAN.md:3044 |
@@ -38807,11 +38860,11 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 28.4 Deepened 2026-10-10: the OCR workspace (Brief 72a, decision 71) | docs/roadmap/WORLD_CLASS_PLAN.md:3075 |
 | 28.5 Deepened 2026-10-10: the audio set (Brief 72a, decision 71) | docs/roadmap/WORLD_CLASS_PLAN.md:3109 |
 | 28.6 T0 numbers, 2026-10-10 | docs/roadmap/WORLD_CLASS_PLAN.md:3149 |
-| 29. Extensibility ideas, not yet scoped | docs/roadmap/BACKLOG.md:1760 |
-| 29b. Carried out of the §40 audit | docs/roadmap/BACKLOG.md:1939 |
-| 29c. Whiteboard, brainstormed: not yet triaged | docs/roadmap/BACKLOG.md:1784 |
-| 29d. Whiteboard: scoped and next, not brainstormed | docs/roadmap/BACKLOG.md:1805 |
-| 29e. Whiteboard master spec (uploaded, MS Whiteboard/OneNote/draw.io/ | docs/roadmap/BACKLOG.md:1862 |
+| 29. Extensibility ideas, not yet scoped | docs/roadmap/BACKLOG.md:1761 |
+| 29b. Carried out of the §40 audit | docs/roadmap/BACKLOG.md:1940 |
+| 29c. Whiteboard, brainstormed: not yet triaged | docs/roadmap/BACKLOG.md:1785 |
+| 29d. Whiteboard: scoped and next, not brainstormed | docs/roadmap/BACKLOG.md:1806 |
+| 29e. Whiteboard master spec (uploaded, MS Whiteboard/OneNote/draw.io/ | docs/roadmap/BACKLOG.md:1863 |
 | 3. Chat page: Chat / Agent / Browse sub-tabs | docs/roadmap/BACKLOG.md:38 |
 | 3. Edit style, Edit data, placeholders, tooltips | docs/roadmap/WHITEBOARD_PLAN.md:859 |
 | 3. Frontend dossiers (one per surface, each a hand-off brief) | docs/roadmap/WORLD_CLASS_PLAN.md:279 |
@@ -38863,10 +38916,10 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 6. Measuring "professional" without telemetry | docs/roadmap/WORLD_CLASS_PLAN.md:690 |
 | 6. Not verified | docs/roadmap/CHAT_PLAN.md:1597 |
 | 6. OpenAI-compatible backends: **done**; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:288 |
-| 62. Extract notes: from the Writing Room, Documents, and Graph selections | docs/roadmap/BACKLOG.md:1977 |
-| 63. Ship a starter skills library, DONE, this claim was stale; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:1991 |
-| 64. Documents editor: built, moved to HISTORY.md; the slash menu (`editor.js`) and focus mode (`toggleDocFocus`, `#doc-focus-bar`) exist, the rest lives in DOCUMENTS_PLAN.md | docs/roadmap/BACKLOG.md:1993 |
-| 65. Highlight/web-clip capture | docs/roadmap/BACKLOG.md:1995 |
+| 62. Extract notes: from the Writing Room, Documents, and Graph selections | docs/roadmap/BACKLOG.md:1978 |
+| 63. Ship a starter skills library, DONE, this claim was stale; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:1992 |
+| 64. Documents editor: built, moved to HISTORY.md; the slash menu (`editor.js`) and focus mode (`toggleDocFocus`, `#doc-focus-bar`) exist, the rest lives in DOCUMENTS_PLAN.md | docs/roadmap/BACKLOG.md:1994 |
+| 65. Highlight/web-clip capture | docs/roadmap/BACKLOG.md:1996 |
 | 7. Acceptance | docs/roadmap/MINDMAP_PLAN.md:175 |
 | 7. Deepened 2026-10-10: the deterministic features (Brief 72b, decision 71) | docs/roadmap/CHAT_PLAN.md:1601 |
 | 7. Desktop packaging | docs/roadmap/BACKLOG.md:290 |
@@ -38877,12 +38930,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 7. Not verified until built | docs/roadmap/WHITEBOARD_PLAN.md:528 |
 | 7. Shape libraries and the stencil format | docs/roadmap/WHITEBOARD_PLAN.md:901 |
 | 7. The small things (a checklist that sessions keep reopening) | docs/roadmap/WORLD_CLASS_PLAN.md:717 |
-| 75. Voice memos: capture, storage, playback, and a dedicated library page | docs/roadmap/BACKLOG.md:2022 |
-| 76. Keyword-only note filing while the AI is unavailable, flagged for later AI review | docs/roadmap/BACKLOG.md:2045 |
-| 77. Notes-tab pagination and page-aware note links | docs/roadmap/BACKLOG.md:2052 |
-| 78. Whether the backend needs more concurrency than it already has | docs/roadmap/BACKLOG.md:2133 |
-| 79. Linux release packaging: done; macOS still open | docs/roadmap/BACKLOG.md:2142 |
-| 79b. New items, raised by the §85/§86 audit, not yet triaged | docs/roadmap/BACKLOG.md:2172 |
+| 75. Voice memos: capture, storage, playback, and a dedicated library page | docs/roadmap/BACKLOG.md:2023 |
+| 76. Keyword-only note filing while the AI is unavailable, flagged for later AI review | docs/roadmap/BACKLOG.md:2046 |
+| 77. Notes-tab pagination and page-aware note links | docs/roadmap/BACKLOG.md:2053 |
+| 78. Whether the backend needs more concurrency than it already has | docs/roadmap/BACKLOG.md:2134 |
+| 79. Linux release packaging: done; macOS still open | docs/roadmap/BACKLOG.md:2143 |
+| 79b. New items, raised by the §85/§86 audit, not yet triaged | docs/roadmap/BACKLOG.md:2173 |
 | 8. Acceptance for the whole plan | docs/roadmap/DOCUMENTS_PLAN.md:246 |
 | 8. Deepened 2026-10-10: chat access to information (Brief 72b, decision 71) | docs/roadmap/CHAT_PLAN.md:1633 |
 | 8. Execution order for the coming week (Opus/Sonnet sessions) | docs/roadmap/WORLD_CLASS_PLAN.md:767 |
@@ -38900,13 +38953,13 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | 9. Phase 5: the calendar as the third view (Fable, 2026-10-10; WORLD_CLASS_PLAN 25, decision 47; Brief 55) | docs/roadmap/TIMELINE_PLAN.md:209 |
 | 9. Risks | docs/roadmap/DOCUMENTS_PLAN.md:258 |
 | 9. The graph: make it a tool, and give it a look | docs/roadmap/BACKLOG.md:464 |
-| A. Model and backend | docs/roadmap/BACKLOG.md:2275 |
+| A. Model and backend | docs/roadmap/BACKLOG.md:2276 |
 | After KG1 to KG9 | docs/roadmap/GRAPH_PLAN.md:500 |
 | After the bugs: the parity programme (the owner, 2026-10-10) | docs/ROADMAP.md:132 |
 | Asked for this session, not yet built | docs/roadmap/BACKLOG.md:208 |
 | Audio in the notebook: the architecture decided 2026-09-21, built through 28.5 | docs/roadmap/WORLD_CLASS_PLAN.md:1823 |
 | Audit, 2026-09-13 night (INBOX 209: "poke holes in this application") | docs/roadmap/WORLD_CLASS_PLAN.md:759 |
-| B. Retrieval and context: where the real quality ceiling is | docs/roadmap/BACKLOG.md:2300 |
+| B. Retrieval and context: where the real quality ceiling is | docs/roadmap/BACKLOG.md:2301 |
 | B1 The event log: every change is a fact, the tables are views | docs/roadmap/WORLD_CLASS_PLAN.md:470 |
 | B2 The job runtime: durable, resumable, observable | docs/roadmap/WORLD_CLASS_PLAN.md:527 |
 | B3 The retrieval engine: one index, three signals, explained | docs/roadmap/WORLD_CLASS_PLAN.md:533 |
@@ -38915,8 +38968,8 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | B6 Local-first sync (L; events-sync) | docs/roadmap/WORLD_CLASS_PLAN.md:623 |
 | B7 The API contract | docs/roadmap/WORLD_CLASS_PLAN.md:646 |
 | B8 Extensions | docs/roadmap/WORLD_CLASS_PLAN.md:654 |
-| Blocked hardware, parked 2026-11-30 | docs/roadmap/BACKLOG.md:4451 |
-| Blocked hardware, parked 2026-12-06 | docs/roadmap/BACKLOG.md:4461 |
+| Blocked hardware, parked 2026-11-30 | docs/roadmap/BACKLOG.md:4452 |
+| Blocked hardware, parked 2026-12-06 | docs/roadmap/BACKLOG.md:4462 |
 | Bugs | docs/roadmap/CHAT_PLAN.md:769 |
 | Bugs | docs/roadmap/DOCUMENTS_PLAN.md:1217 |
 | Bugs | docs/roadmap/UI_MODERNISATION_PLAN.md:889 |
@@ -38935,12 +38988,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Built: Phase 1 (the canvas renderer and physical drag) | docs/roadmap/GRAPH_PLAN.md:162 |
 | Built: Phase 9 | docs/roadmap/UI_MODERNISATION_PLAN.md:527 |
 | Built: items 1, 3, 4 and 5 | docs/roadmap/UI_MODERNISATION_PLAN.md:253 |
-| C. Capture: the half the app is named for | docs/roadmap/BACKLOG.md:2324 |
-| Cactus whistle and mirage: measured, not adopted (2026-11-14) | docs/roadmap/BACKLOG.md:620 |
+| C. Capture: the half the app is named for | docs/roadmap/BACKLOG.md:2325 |
+| Cactus whistle and mirage: measured, not adopted (2026-11-14) | docs/roadmap/BACKLOG.md:621 |
 | Composer decisions, taken with the owner, 2026-10-06 | docs/roadmap/CHAT_PLAN.md:741 |
-| Contact book (owner idea, 2026-11-11; backlog, "not a necessary feature right now or any time soon") | docs/roadmap/BACKLOG.md:4082 |
+| Contact book (owner idea, 2026-11-11; backlog, "not a necessary feature right now or any time soon") | docs/roadmap/BACKLOG.md:4083 |
 | Counts | docs/roadmap/LEDGER.md:7 |
-| D. Trust and safety | docs/roadmap/BACKLOG.md:2344 |
+| D. Trust and safety | docs/roadmap/BACKLOG.md:2345 |
 | D1 Dashboard (M, Sonnet after a Fable/Opus design pass) | docs/roadmap/WORLD_CLASS_PLAN.md:285 |
 | D10 Documents and PDFs (L, see DOCUMENTS_PLAN.md; add PDF annotation as | docs/roadmap/WORLD_CLASS_PLAN.md:402 |
 | D11 Whiteboard and mind maps (M, in progress; then MINDMAP_PLAN Phases | docs/roadmap/WORLD_CLASS_PLAN.md:407 |
@@ -38994,24 +39047,24 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Deepened 2026-10-10: statistics (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1064 |
 | Deepened 2026-10-10: the command palette and Find anything (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1121 |
 | Deepened 2026-10-10: utilities (Brief 72b, decision 71) | docs/roadmap/UI_MODERNISATION_PLAN.md:1095 |
-| Deliberately not on this list | docs/roadmap/BACKLOG.md:2400 |
+| Deliberately not on this list | docs/roadmap/BACKLOG.md:2401 |
 | Design requests | docs/roadmap/CHAT_PLAN.md:820 |
 | Design requests | docs/roadmap/DOCUMENTS_PLAN.md:1221 |
 | Design requests | docs/roadmap/UI_MODERNISATION_PLAN.md:895 |
-| Device and model checks left from the UI modernisation session (2026-11-12) | docs/roadmap/BACKLOG.md:4201 |
-| Device and owner checks from the UI modernisation plan (2026-11-14) | docs/roadmap/BACKLOG.md:4362 |
-| Device and owner checks from the chat plan (2026-11-14) | docs/roadmap/BACKLOG.md:4270 |
-| Device and owner checks from the mindmap plan (2026-11-12) | docs/roadmap/BACKLOG.md:4221 |
-| Diagrams: mermaid as the interchange format | docs/roadmap/BACKLOG.md:2455 |
+| Device and model checks left from the UI modernisation session (2026-11-12) | docs/roadmap/BACKLOG.md:4202 |
+| Device and owner checks from the UI modernisation plan (2026-11-14) | docs/roadmap/BACKLOG.md:4363 |
+| Device and owner checks from the chat plan (2026-11-14) | docs/roadmap/BACKLOG.md:4271 |
+| Device and owner checks from the mindmap plan (2026-11-12) | docs/roadmap/BACKLOG.md:4222 |
+| Diagrams: mermaid as the interchange format | docs/roadmap/BACKLOG.md:2456 |
 | Direction, 2026-10-10 (Fable orchestrating): the thesis, the policies, the tracks | docs/ROADMAP.md:26 |
-| E. Polish worth doing as one pass | docs/roadmap/BACKLOG.md:2363 |
-| Expert audit, 2026-10-10 | docs/roadmap/BACKLOG.md:3867 |
-| Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31) | docs/roadmap/BACKLOG.md:4213 |
+| E. Polish worth doing as one pass | docs/roadmap/BACKLOG.md:2364 |
+| Expert audit, 2026-10-10 | docs/roadmap/BACKLOG.md:3868 |
+| Fable whole-app review (owner-named, 2026-11-10; parked 2026-11-12, L-general-31) | docs/roadmap/BACKLOG.md:4214 |
 | Found by an agent while measuring something else (2026-09-08, graph) | docs/roadmap/CHAT_PLAN.md:580 |
 | Gap audit against XMind and MindNode, 2026-10-25 (wb2) | docs/roadmap/MINDMAP_PLAN.md:1784 |
 | Gap audit against draw.io, 2026-10-25 (wb2) | docs/roadmap/WHITEBOARD_PLAN.md:1343 |
 | Gates | docs/roadmap/TIMELINE_PLAN.md:293 |
-| Guides: curated instructions the AI writes to | docs/roadmap/BACKLOG.md:2417 |
+| Guides: curated instructions the AI writes to | docs/roadmap/BACKLOG.md:2418 |
 | H1 The night shift, finished (I1 second pass; L, Opus) | docs/roadmap/WORLD_CLASS_PLAN.md:1509 |
 | H2 Evidence cards and open questions (I6 then I3; L, Opus) | docs/roadmap/WORLD_CLASS_PLAN.md:1525 |
 | H3 The model bench (I8; M, Opus) | docs/roadmap/WORLD_CLASS_PLAN.md:1540 |
@@ -39021,7 +39074,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | H7 The speed budget (A1 continued; S each) | docs/roadmap/WORLD_CLASS_PLAN.md:1607 |
 | H8 Time travel and the margin reader (I5, I2) | docs/roadmap/WORLD_CLASS_PLAN.md:1636 |
 | H9 Polish in use (the owner's question, 2026-09-14; S to M each) | docs/roadmap/WORLD_CLASS_PLAN.md:1640 |
-| Headroom: evaluated, not adopted | docs/roadmap/BACKLOG.md:624 |
+| Headroom: evaluated, not adopted | docs/roadmap/BACKLOG.md:625 |
 | How to work on this repo | docs/ROADMAP.md:247 |
 | I1 The night shift: the notebook that understands itself while you sleep | docs/roadmap/WORLD_CLASS_PLAN.md:1011 |
 | I2 The margin reader: a second reader in the editor, from your own notes | docs/roadmap/WORLD_CLASS_PLAN.md:1086 |
@@ -39032,23 +39085,23 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | I7 The corrections loop: every "no" makes the notebook better | docs/roadmap/WORLD_CLASS_PLAN.md:1142 |
 | I8 The model bench: which local model is best on *your* notebook | docs/roadmap/WORLD_CLASS_PLAN.md:1194 |
 | I9 What the notebook learned: one place to see, edit, delete and switch it all off | docs/roadmap/WORLD_CLASS_PLAN.md:1198 |
-| Ideas | docs/roadmap/BACKLOG.md:3793 |
+| Ideas | docs/roadmap/BACKLOG.md:3794 |
 | Ideas | docs/roadmap/CHAT_PLAN.md:864 |
 | Ideas | docs/roadmap/DOCUMENTS_PLAN.md:1231 |
-| In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:4217 |
-| Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:887 |
-| Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4348 |
-| Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4093 |
-| Needs hardware | docs/roadmap/LEDGER.md:67 |
+| In-app browser with MCP tools (IDEAS, parked 2026-11-12, L-ui-modernisation-69) | docs/roadmap/BACKLOG.md:4218 |
+| Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
+| Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
+| Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
+| Needs hardware | docs/roadmap/LEDGER.md:69 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:63 |
-| Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4265 |
-| Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3982 |
-| Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4416 |
-| Parked from LEDGER, 2026-12-06 | docs/roadmap/BACKLOG.md:4476 |
+| Owner calls | docs/roadmap/LEDGER.md:65 |
+| Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
+| Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
+| Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
+| Parked from LEDGER, 2026-12-06 | docs/roadmap/BACKLOG.md:4477 |
 | Performance on small laptops, measured 2026-09-08 23:30 UTC (Chromium, 1366x768, no GPU) | docs/roadmap/WHITEBOARD_PLAN.md:602 |
 | Phase 10: the Liquid Glass adoptions (½ session) | docs/roadmap/UI_MODERNISATION_PLAN.md:536 |
 | Phase 11: the phone, done properly | docs/roadmap/UI_MODERNISATION_PLAN.md:547 |
@@ -39082,19 +39135,19 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Phases 0 to 2: built 2026-09-09 | docs/roadmap/DOCUMENTS_PLAN.md:119 |
 | Phases 0 to 6: built | docs/roadmap/UI_MODERNISATION_PLAN.md:236 |
 | Phases, each with the gate it is finished against | docs/roadmap/MINDMAP_PLAN.md:1235 |
-| Placed (last 20, newest first) | docs/roadmap/INBOX.md:40 |
-| Placed from Brief 40, 2026-10-10 (research and placement) | docs/roadmap/BACKLOG.md:3802 |
+| Placed (last 20, newest first) | docs/roadmap/INBOX.md:48 |
+| Placed from Brief 40, 2026-10-10 (research and placement) | docs/roadmap/BACKLOG.md:3803 |
 | Placed from Brief 40, 2026-10-10 (the phone over HTTPS) | docs/roadmap/WORLD_CLASS_PLAN.md:2182 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/CHAT_PLAN.md:1697 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/DOCUMENTS_PLAN.md:1246 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/GRAPH_PLAN.md:577 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/MINDMAP_PLAN.md:1735 |
 | Placed from Brief 60, 2026-10-10 (the measured census) | docs/roadmap/WHITEBOARD_PLAN.md:1227 |
-| Placed from IDEAS.md, 2026-11-14 | docs/roadmap/BACKLOG.md:4343 |
-| Placed from IDEAS.md, 2026-11-21 | docs/roadmap/BACKLOG.md:4243 |
-| Placed from IDEAS.md, 2026-11-30 | docs/roadmap/BACKLOG.md:4426 |
+| Placed from IDEAS.md, 2026-11-14 | docs/roadmap/BACKLOG.md:4344 |
+| Placed from IDEAS.md, 2026-11-21 | docs/roadmap/BACKLOG.md:4244 |
+| Placed from IDEAS.md, 2026-11-30 | docs/roadmap/BACKLOG.md:4427 |
 | Placed from INBOX 561 (2026-10-17) | docs/roadmap/TIMELINE_PLAN.md:205 |
-| Placed from INBOX 904 (the owner, 2026-10-17) | docs/roadmap/BACKLOG.md:3997 |
+| Placed from INBOX 904 (the owner, 2026-10-17) | docs/roadmap/BACKLOG.md:3998 |
 | Placed from INBOX, 2026-09-09 | docs/roadmap/CHAT_PLAN.md:578 |
 | Placed from INBOX, 2026-09-09 | docs/roadmap/GRAPH_PLAN.md:170 |
 | Placed from INBOX, 2026-09-09 | docs/roadmap/MINDMAP_PLAN.md:1372 |
@@ -39121,11 +39174,11 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-09-27 | docs/roadmap/WHITEBOARD_PLAN.md:690 |
 | Placed from INBOX, 2026-09-27 (399) | docs/roadmap/WORLD_CLASS_PLAN.md:2061 |
 | Placed from INBOX, 2026-10-03 (445 (2) audit, found not fixed) | docs/roadmap/MINDMAP_PLAN.md:1407 |
-| Placed from INBOX, 2026-10-03 (INBOX 213) | docs/roadmap/BACKLOG.md:3602 |
-| Placed from INBOX, 2026-10-03 (INBOX 266) | docs/roadmap/BACKLOG.md:3646 |
-| Placed from INBOX, 2026-10-03 (INBOX 303, music) | docs/roadmap/BACKLOG.md:3582 |
+| Placed from INBOX, 2026-10-03 (INBOX 213) | docs/roadmap/BACKLOG.md:3603 |
+| Placed from INBOX, 2026-10-03 (INBOX 266) | docs/roadmap/BACKLOG.md:3647 |
+| Placed from INBOX, 2026-10-03 (INBOX 303, music) | docs/roadmap/BACKLOG.md:3583 |
 | Placed from INBOX, 2026-10-03 (INBOX 391, 392) | docs/roadmap/WORLD_CLASS_PLAN.md:2088 |
-| Placed from INBOX, 2026-10-03 (INBOX 397) | docs/roadmap/BACKLOG.md:3759 |
+| Placed from INBOX, 2026-10-03 (INBOX 397) | docs/roadmap/BACKLOG.md:3760 |
 | Placed from INBOX, 2026-10-03 (INBOX 403, the standing bar) | docs/roadmap/WORLD_CLASS_PLAN.md:2065 |
 | Placed from INBOX, 2026-10-03 (INBOX 409: the AI assistant bar is what stays open) | docs/roadmap/DOCUMENTS_PLAN.md:1200 |
 | Placed from INBOX, 2026-10-03 (the chat stutter, INBOX 413) | docs/roadmap/CHAT_PLAN.md:614 |
@@ -39160,7 +39213,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-11 (the owner: Atlas as the app's assistant) | docs/roadmap/CHAT_PLAN.md:1701 |
 | Placed from INBOX, 2026-10-11 (the topic's tools) | docs/roadmap/MINDMAP_PLAN.md:1756 |
 | Placed from INBOX, 2026-10-11 (voice notes, live captions, the focus timer; voiceup) | docs/roadmap/UI_MODERNISATION_PLAN.md:1165 |
-| Placed from INBOX, 2026-10-12 (grammar in digest answers) | docs/roadmap/BACKLOG.md:3893 |
+| Placed from INBOX, 2026-10-12 (grammar in digest answers) | docs/roadmap/BACKLOG.md:3894 |
 | Placed from INBOX, 2026-10-19 | docs/roadmap/DOCUMENTS_PLAN.md:1282 |
 | Placed from INBOX, 2026-10-19 (INBOX 1307, 1308: elements, templates, the W/H link; the gap audit) | docs/roadmap/WHITEBOARD_PLAN.md:1325 |
 | Placed from INBOX, 2026-10-19 (INBOX 1308: the gap audit) | docs/roadmap/DOCUMENTS_PLAN.md:1258 |
@@ -39176,7 +39229,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-26b | docs/roadmap/WORLD_CLASS_PLAN.md:3165 |
 | Placed from INBOX, 2026-10-27 | docs/roadmap/DOCUMENTS_PLAN.md:1287 |
 | Placed from INBOX, 2026-10-27 | docs/roadmap/WHITEBOARD_PLAN.md:1372 |
-| Placed from INBOX, 2026-10-27 (next PR) | docs/roadmap/BACKLOG.md:4021 |
+| Placed from INBOX, 2026-10-27 (next PR) | docs/roadmap/BACKLOG.md:4022 |
 | Placed from INBOX, 2026-10-27 (speed and smoothness, 1415) | docs/roadmap/UI_MODERNISATION_PLAN.md:1177 |
 | Placed from INBOX, 2026-10-29 (1435 Appearance panel, 1436 sketch and noise art) | docs/roadmap/UI_MODERNISATION_PLAN.md:1181 |
 | Placed from INBOX, 2026-10-30 | docs/roadmap/WHITEBOARD_PLAN.md:1378 |
@@ -39185,9 +39238,9 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from INBOX, 2026-10-31 | docs/roadmap/WHITEBOARD_PLAN.md:1382 |
 | Placed from INBOX, 2026-11-01 (1510(a), the draw.io Format panel gap list; board-1101) | docs/roadmap/WHITEBOARD_PLAN.md:1386 |
 | Placed from INBOX, 2026-11-02 (the owner: the calculator, equations, insert panels and a diagram builder) | docs/roadmap/DOCUMENTS_PLAN.md:295 |
-| Placed from INBOX, 2026-11-03 (chat; CHAT_PLAN is at its cap) | docs/roadmap/BACKLOG.md:4030 |
-| Placed from INBOX, 2026-11-03b | docs/roadmap/BACKLOG.md:4040 |
-| Placed from INBOX, 2026-11-04 | docs/roadmap/BACKLOG.md:4068 |
+| Placed from INBOX, 2026-11-03 (chat; CHAT_PLAN is at its cap) | docs/roadmap/BACKLOG.md:4031 |
+| Placed from INBOX, 2026-11-03b | docs/roadmap/BACKLOG.md:4041 |
+| Placed from INBOX, 2026-11-04 | docs/roadmap/BACKLOG.md:4069 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/DOCUMENTS_PLAN.md:1424 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/MINDMAP_PLAN.md:1794 |
 | Placed from INBOX, 2026-11-04 | docs/roadmap/WHITEBOARD_PLAN.md:1402 |
@@ -39211,9 +39264,9 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from W34, 2026-11-11 (gap5: open board rows, sized) | docs/roadmap/WHITEBOARD_PLAN.md:1408 |
 | Placed from W34, 2026-11-11 (gap5: open perf and tooling rows, sized) | docs/roadmap/UI_MODERNISATION_PLAN.md:1207 |
 | Placed from W34, 2026-11-11 (gap5: the open graph rows, sized) | docs/roadmap/GRAPH_PLAN.md:626 |
-| Placed from review, 2026-10-27 (counted answers, `fact_check.keeps`) | docs/roadmap/BACKLOG.md:4006 |
-| Placed from the guide round, 2026-10-27 (INBOX 1414 follow-ups) | docs/roadmap/BACKLOG.md:4012 |
-| Placed from the owner's list, 2026-10-10 | docs/roadmap/BACKLOG.md:3789 |
+| Placed from review, 2026-10-27 (counted answers, `fact_check.keeps`) | docs/roadmap/BACKLOG.md:4007 |
+| Placed from the guide round, 2026-10-27 (INBOX 1414 follow-ups) | docs/roadmap/BACKLOG.md:4013 |
+| Placed from the owner's list, 2026-10-10 | docs/roadmap/BACKLOG.md:3790 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/CHAT_PLAN.md:765 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/DOCUMENTS_PLAN.md:1213 |
 | Placed from the owner's list, 2026-10-10 | docs/roadmap/GRAPH_PLAN.md:564 |
@@ -39225,26 +39278,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:72 |
+| Plan session briefs | docs/roadmap/LEDGER.md:74 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
-| Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:616 |
-| Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2563 |
-| Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:4102 |
+| Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
+| Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
+| Reminders: details, extraction and importance (owner idea, 2026-11-22; backlog, "add this to the backlog") | docs/roadmap/BACKLOG.md:4103 |
 | Retired sections, 2026-11-30 | docs/ROADMAP.md:214 |
 | Rules for the whole plan | docs/roadmap/UI_MODERNISATION_PLAN.md:50 |
 | Section 8's two cheap additions: **built 2026-10-05**, see | docs/roadmap/TIMELINE_PLAN.md:135 |
 | Settings information architecture (INBOX 444) | docs/roadmap/UI_MODERNISATION_PLAN.md:795 |
 | Sources | docs/roadmap/MINDMAP_PLAN.md:200 |
-| Start of the next PR (the owner, 2026-10-12, "log everything I've mentioned") | docs/roadmap/BACKLOG.md:3907 |
+| Start of the next PR (the owner, 2026-10-12, "log everything I've mentioned") | docs/roadmap/BACKLOG.md:3908 |
 | Steps | docs/roadmap/UI_MODERNISATION_PLAN.md:783 |
 | Steps | docs/roadmap/WORLD_CLASS_PLAN.md:1463 |
-| Still open: the upload split, and what it collides with | docs/roadmap/BACKLOG.md:2682 |
-| Sweeps still failing after two measured runs, L-world-class-413, 2026-11-22 | docs/roadmap/BACKLOG.md:4408 |
-| Sweeps triaged as real but not fixed, L-world-class-413, 2026-11-21 | docs/roadmap/BACKLOG.md:4400 |
-| The 2026-10-12 sweep: everything said and not done, so nothing is missed | docs/roadmap/BACKLOG.md:3950 |
+| Still open: the upload split, and what it collides with | docs/roadmap/BACKLOG.md:2683 |
+| Sweeps still failing after two measured runs, L-world-class-413, 2026-11-22 | docs/roadmap/BACKLOG.md:4409 |
+| Sweeps triaged as real but not fixed, L-world-class-413, 2026-11-21 | docs/roadmap/BACKLOG.md:4401 |
+| The 2026-10-12 sweep: everything said and not done, so nothing is missed | docs/roadmap/BACKLOG.md:3951 |
 | The assistant catalogue, 2026-10-10 | docs/roadmap/CHAT_PLAN.md:898 |
 | The asymmetry these exploit | docs/roadmap/WORLD_CLASS_PLAN.md:998 |
-| The dashboard's first paint waits for the whole notebook (L-world-class-879) | docs/roadmap/BACKLOG.md:870 |
+| The dashboard's first paint waits for the whole notebook (L-world-class-879) | docs/roadmap/BACKLOG.md:871 |
 | The deterministic foundation, 2026-10-10 (INBOX 746) | docs/roadmap/CHAT_PLAN.md:1508 |
 | The dock grammar (the rule the whole phase enforces) | docs/roadmap/UI_MODERNISATION_PLAN.md:424 |
 | The draw.io programme, 2026-10-10 | docs/roadmap/WHITEBOARD_PLAN.md:736 |
@@ -39259,9 +39312,9 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | The thesis | docs/ROADMAP.md:39 |
 | The tracks, in order (each a brief; the agent model in brackets) | docs/ROADMAP.md:113 |
 | The two bars that are not docks (added by direct instruction) | docs/roadmap/UI_MODERNISATION_PLAN.md:468 |
-| Timeline, parked 2026-11-12 | docs/roadmap/BACKLOG.md:4232 |
+| Timeline, parked 2026-11-12 | docs/roadmap/BACKLOG.md:4233 |
 | Traps that have each cost real time | docs/ROADMAP.md:266 |
-| Vector index: sqlite-vec when the notebook outgrows brute force (owner question, 2026-11-11, INBOX 1733) | docs/roadmap/BACKLOG.md:4078 |
+| Vector index: sqlite-vec when the notebook outgrows brute force (owner question, 2026-11-11, INBOX 1733) | docs/roadmap/BACKLOG.md:4079 |
 | Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/CHAT_PLAN.md:1681 |
 | Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/DOCUMENTS_PLAN.md:1236 |
 | Vendored capabilities to use, 2026-10-10 (Brief 75) | docs/roadmap/GRAPH_PLAN.md:571 |
@@ -39277,48 +39330,48 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | What is actually open, 2026-09-14 | docs/roadmap/INBOX.md:25 |
 | What is already good | docs/roadmap/WORLD_CLASS_PLAN.md:937 |
 | What is left, 2026-09-24 (INBOX 399: "what is left in the world class plan??") | docs/roadmap/WORLD_CLASS_PLAN.md:769 |
-| What was built; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:2680 |
+| What was built; built: the detail moved to [HISTORY.md](HISTORY.md) ("Retired from the live files, 2026-09-07"), kept for its number | docs/roadmap/BACKLOG.md:2681 |
 | What was deliberately left out | docs/roadmap/WORLD_CLASS_PLAN.md:1314 |
 | What was wrong, and is fixed this session | docs/roadmap/WORLD_CLASS_PLAN.md:947 |
-| Whiteboard, parked 2026-11-13 | docs/roadmap/BACKLOG.md:4317 |
-| Whiteboard, parked 2026-11-14 | docs/roadmap/BACKLOG.md:4336 |
+| Whiteboard, parked 2026-11-13 | docs/roadmap/BACKLOG.md:4318 |
+| Whiteboard, parked 2026-11-14 | docs/roadmap/BACKLOG.md:4337 |
 | Why the app feels "off" even where each screen is fine | docs/roadmap/WORLD_CLASS_PLAN.md:54 |
-| World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4118 |
+| World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4119 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:88 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:172 |
+| chat | docs/roadmap/LEDGER.md:90 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:174 |
 | documents | docs/roadmap/LEDGER.md:42 |
-| documents | docs/roadmap/LEDGER.md:112 |
+| documents | docs/roadmap/LEDGER.md:114 |
 | general | docs/roadmap/LEDGER.md:54 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:76 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:184 |
-| llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4110 |
+| graph | docs/roadmap/LEDGER.md:78 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:186 |
+| llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:44 |
-| mindmap | docs/roadmap/LEDGER.md:124 |
+| mindmap | docs/roadmap/LEDGER.md:126 |
 | timeline | docs/roadmap/LEDGER.md:50 |
-| timeline | docs/roadmap/LEDGER.md:148 |
+| timeline | docs/roadmap/LEDGER.md:150 |
 | ui-modernisation | docs/roadmap/LEDGER.md:46 |
-| ui-modernisation | docs/roadmap/LEDGER.md:136 |
+| ui-modernisation | docs/roadmap/LEDGER.md:138 |
 | whiteboard | docs/roadmap/LEDGER.md:40 |
-| whiteboard | docs/roadmap/LEDGER.md:100 |
+| whiteboard | docs/roadmap/LEDGER.md:102 |
 | world-class | docs/roadmap/LEDGER.md:52 |
-| world-class | docs/roadmap/LEDGER.md:160 |
-| §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2731 |
-| §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2782 |
-| §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2889 |
-| §105: Library "All" tab: the create button now follows the filter chip, the rest is scoped not built | docs/roadmap/BACKLOG.md:2974 |
-| §106: Links, Contents and note References built; §102 items 5 and 6 checked, not built as originally scoped | docs/roadmap/BACKLOG.md:3008 |
-| §107: a fast live-report round: nav-history contrast, Contents redesign, a bookmark-edit gap, and three items logged not built | docs/roadmap/BACKLOG.md:3015 |
-| §108: a fast bug-fix round: three real front-end bugs and a batch of small polish | docs/roadmap/BACKLOG.md:3110 |
-| §109: the measured bug round, the competitor gap list triaged, and what is genuinely still open | docs/roadmap/BACKLOG.md:3175 |
-| §110: the toolbar round: formatting in Notes, and five more measured bugs | docs/roadmap/BACKLOG.md:3256 |
-| §111: where this app should go next, grounded in what the code actually does | docs/roadmap/BACKLOG.md:3309 |
-| §112: the strategic pass: what would make this app hard to compete with | docs/roadmap/BACKLOG.md:3383 |
-| §116: capability gaps identified in the Fable session | docs/roadmap/BACKLOG.md:3525 |
-| §95: the forward list | docs/roadmap/BACKLOG.md:2264 |
-| §96: Guides, and diagrams the whiteboard can take | docs/roadmap/BACKLOG.md:2412 |
-| §98: reported live during the §90.2 small-screen pass, logged not built | docs/roadmap/BACKLOG.md:2574 |
-| §99: the lightbox as a showcase, and uploads split by file type | docs/roadmap/BACKLOG.md:2674 |
+| world-class | docs/roadmap/LEDGER.md:162 |
+| §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
+| §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
+| §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
+| §105: Library "All" tab: the create button now follows the filter chip, the rest is scoped not built | docs/roadmap/BACKLOG.md:2975 |
+| §106: Links, Contents and note References built; §102 items 5 and 6 checked, not built as originally scoped | docs/roadmap/BACKLOG.md:3009 |
+| §107: a fast live-report round: nav-history contrast, Contents redesign, a bookmark-edit gap, and three items logged not built | docs/roadmap/BACKLOG.md:3016 |
+| §108: a fast bug-fix round: three real front-end bugs and a batch of small polish | docs/roadmap/BACKLOG.md:3111 |
+| §109: the measured bug round, the competitor gap list triaged, and what is genuinely still open | docs/roadmap/BACKLOG.md:3176 |
+| §110: the toolbar round: formatting in Notes, and five more measured bugs | docs/roadmap/BACKLOG.md:3257 |
+| §111: where this app should go next, grounded in what the code actually does | docs/roadmap/BACKLOG.md:3310 |
+| §112: the strategic pass: what would make this app hard to compete with | docs/roadmap/BACKLOG.md:3384 |
+| §116: capability gaps identified in the Fable session | docs/roadmap/BACKLOG.md:3526 |
+| §95: the forward list | docs/roadmap/BACKLOG.md:2265 |
+| §96: Guides, and diagrams the whiteboard can take | docs/roadmap/BACKLOG.md:2413 |
+| §98: reported live during the §90.2 small-screen pass, logged not built | docs/roadmap/BACKLOG.md:2575 |
+| §99: the lightbox as a showcase, and uploads split by file type | docs/roadmap/BACKLOG.md:2675 |
