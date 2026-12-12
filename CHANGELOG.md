@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Ask: a Matching records card shows three lines of the note, cut at a line with the end faded, so a line ending on a full stop no longer reads "connections.…" (measured on the guide note: 113 to 169 characters at 1440, 68 to 97 at 390; L-chat-466).
 - Fixed: a short message with a request word anywhere, or one pointing at a subject ("Lisbon or Atlas, which is better", "that thing about sleeping better"), is searched again rather than read as a mood and answered with small talk; search reads the extra kinds and every space's name in one statement, back inside the 2,000-note budget.
 - Holiday words: Labour Day and King's Birthday under an Australian locale read the day most states keep, since the nation keeps neither (L-timeline-19).
 - Chat and the agent answer the last seven anything-eval rows (L-chat-464): a find by meaning ("shrine at dawn") falls back to any related word; `search_files`, `list_documents` and `search_whiteboard` read a missed name by its forms and related words (`ai/loose_match.py`); "the diagram about new users registering" and "the note about ..." are finds; "schedule a study session" is a session, not a day plan.

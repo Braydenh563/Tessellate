@@ -46,8 +46,10 @@ def test_links_fold_into_one_counted_disclosure():
     assert 'classList.add("show-all", "hidden")' in body
 
 
-def test_the_excerpt_is_two_lines_with_show_more():
-    assert "--note-preview-lines: 2;" in LAZY_CSS
+def test_the_excerpt_is_three_lines_with_show_more():
+    # Was two lines; the owner asked for about three (L-chat-466), so the
+    # stated intent moved. The shape it guards (a clamp, then Show more) holds.
+    assert "--note-preview-lines: 3;" in LAZY_CSS
     body = _body("replyRecordCards")
     assert "\"Show more\"" in body and "noteClampFit.observe(body)" in body
 

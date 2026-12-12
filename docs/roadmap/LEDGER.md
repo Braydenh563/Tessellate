@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,13 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 3 | 0 | 0 | 0 | 3 |
-| all | 0 | 7 | 0 | 0 | 0 | 7 |
+| all | 0 | 6 | 0 | 0 | 0 | 6 |
 
 ## graph
 
 ## chat
 - [ ] **L-chat-465** `chat` open, M: Ask composer answer for 'social skill notes' needs cleaning and grammar: 'four notes about social skill' (asked social skills), fragment 'More loosely related to social skill.', an unattributed note sentence ('This guide covers...'), 'You wrote "These help ease tension..."' out of context; Ask next chips use reversed quotes (Open ”The Complete Social Skills Guide“, What does “Ice Breakers:“ say?) and keep a trailing colon. From owner 2026-12-12 ~14:40Z (chat, screenshots).
-- [ ] **L-chat-466** `chat` open, S: Ask tab Matching records: preview is one line and too few characters ('connections....' with a doubled stop); show more lines and characters before Show more. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 
 ## whiteboard
 
