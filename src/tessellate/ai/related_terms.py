@@ -152,8 +152,10 @@ def _table() -> tuple:
     return by_form, exact, _places(), _topics()
 
 
-def _from_topics(word: str, topics: tuple) -> list[str]:
-    as_term, in_phrase, names, siblings = topics
+def _from_topics(word: str, topics: tuple, whole: bool = False) -> list[str]:
+    """`whole`: a topic's name of several words is one phrase, not its words ("water sports", never "water")."""
+    as_term, in_phrase, split, siblings = topics
+    names = {topic: [" ".join(words)] if whole and words else words for topic, words in split.items()}
     named = next((as_term[f] for f in forms(word) if f in as_term), None)
     out: list[str] = []
     #: A term of many topics ("book", "budget") says too little to follow.
@@ -187,8 +189,14 @@ def close(word: str) -> tuple[str, ...]:
     return _related(word, False)
 
 
+def phrased(word: str) -> tuple[str, ...]:
+    """`related`, with a topic's name of several words read whole: what Chat's find
+    reads, where "sailing" is no note that says "water" (the Water Sports topic's)."""
+    return _related(word, True, True)
+
+
 @lru_cache(maxsize=4096)
-def _related(word: str, topics: bool) -> tuple[str, ...]:
+def _related(word: str, topics: bool, whole: bool = False) -> tuple[str, ...]:
     word = word.lower().strip()
     if len(word) < 3 or not word.isalpha():
         return ()
@@ -202,7 +210,7 @@ def _related(word: str, topics: bool) -> tuple[str, ...]:
             met.append(group)
         out += sorted(places.get(form, ()))
     if topics:
-        out += _from_topics(word, topic_table)
+        out += _from_topics(word, topic_table, whole)
     #: One step on through a member's own ending, never further: "purchase"
     #: is "shopping", whose "shop" is "store" (the till receipt's caption).
     for group in met:
@@ -224,6 +232,6 @@ def names(word: str, own: set[str], wanted) -> bool:  # noqa: ANN001
     return any(form in own for near in close(word)[:2] for form in forms(near))
 
 
-def expand(terms: list[str]) -> list[list[str]]:
-    """Each term as itself followed by its related words."""
-    return [[term, *related(term)] for term in terms]
+def expand(terms: list[str], *, whole: bool = False) -> list[list[str]]:
+    """Each term as itself followed by its related words (`phrased` ones when `whole`)."""
+    return [[term, *(phrased(term) if whole else related(term))] for term in terms]

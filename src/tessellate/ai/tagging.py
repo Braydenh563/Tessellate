@@ -403,19 +403,26 @@ def suggest(
     A word that only names what a tag names is read as that tag just when the
     note's own words offered nothing (L-general-432): read first, it would
     make "cycle" in a Krebs note #running and so crowd out what the note says."""
-    return _offer(session, content, have, exclude_entry_id, limit, False) or _offer(session, content, have, exclude_entry_id, limit, True)
-
-
-def _offer(session: Session, content: str, have: list[str], exclude_entry_id: int | None, limit: int, related: bool) -> list[str]:
-    if not tokens(clean(content)):
+    #: Cleaned once for both passes: a save's cost is counted in what it tokenises (test_save_cost_flat).
+    text = clean(content)
+    if not tokens(text):
         return []
+    return _offer(session, text, have, exclude_entry_id, limit, False) or _offer(session, text, have, exclude_entry_id, limit, True)
+
+
+def _offer(session: Session, text: str, have: list[str], exclude_entry_id: int | None, limit: int, related: bool) -> list[str]:
+    """One pass of `suggest` over the cleaned `text`; the `related` pass only when a related word changes its reading."""
     with lexical_filing._corpus_lock:
         corpus = lexical_filing._corpus_for(session)
         scope = lexical_filing._scope(session)
         docs = [(i, doc) for i, doc in corpus.docs.items() if doc.tags and i != exclude_entry_id and scope(doc)]
         if not docs:
             return []
-        ask = _read(_slips_as_tags(clean(content), docs, related=related))
+        said = _slips_as_tags(text, docs, related=related)
+        #: Unchanged by a related word, the related pass is the first one over again.
+        if related and said == _slips_as_tags(text, docs):
+            return []
+        ask = _read(said)
         votes = _neighbour_votes(corpus, ask, docs)
         vocab = _vocabulary(docs)
         _link_votes(session, corpus, exclude_entry_id, votes)
