@@ -86,7 +86,7 @@ def test_reader_refuses_a_link_that_points_at_this_machine(client, monkeypatch):
     monkeypatch.setattr(websearch.requests, "get", boom)
     client.put("/preferences", json={"web_search_enabled": True})
     response = client.get("/websearch/read?url=http://127.0.0.1:8080/admin")
-    assert response.status_code == 502
+    assert response.status_code == 400  # refused before anything went out: the request is wrong (deep audit 1212 ai row 18)
     assert "local address" in response.json()["detail"]
 
 
@@ -100,7 +100,7 @@ def test_reader_refuses_a_url_carrying_credentials(client, monkeypatch):
     monkeypatch.setattr(websearch.requests, "get", boom)
     client.put("/preferences", json={"web_search_enabled": True})
     response = client.get("/websearch/read?url=http://example.com@127.0.0.1/")
-    assert response.status_code == 502
+    assert response.status_code == 400
 
 
 def test_reader_refuses_a_redirect_into_the_local_network(client, monkeypatch):
@@ -133,7 +133,7 @@ def test_reader_refuses_a_redirect_into_the_local_network(client, monkeypatch):
     monkeypatch.setattr(websearch, "_private_session", FakeSession)
     client.put("/preferences", json={"web_search_enabled": True})
     response = client.get("/websearch/read?url=https://example.com/post")
-    assert response.status_code == 502
+    assert response.status_code == 400
     assert "local address" in response.json()["detail"]
     # One hop was fetched and the redirect target never was. The fetched URL
     # carries the resolved IP rather than the hostname, each hop connects to

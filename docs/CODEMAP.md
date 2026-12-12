@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13841, test files 4009, tests 28398, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13842, test files 4009, tests 28400, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -16985,18 +16985,18 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/vision-model` | POST | `set_vision_model` | src/tessellate/api/routes_models.py:1153 |
 | `/warm` | POST | `warm` | src/tessellate/api/routes_search.py:39 |
 | `/warm-filing` | POST | `warm_filing` | src/tessellate/api/routes_models.py:437 |
-| `/websearch` | GET | `web_search` | src/tessellate/api/routes_websearch.py:57 |
-| `/websearch/analyse` | POST | `web_analyse` | src/tessellate/api/routes_websearch.py:272 |
-| `/websearch/detect-searxng` | POST | `detect_searxng` | src/tessellate/api/routes_websearch.py:105 |
-| `/websearch/providers` | GET | `web_search_providers` | src/tessellate/api/routes_websearch.py:40 |
-| `/websearch/read` | GET | `web_read` | src/tessellate/api/routes_websearch.py:327 |
-| `/websearch/searxng/reinstall` | POST | `searxng_reinstall` | src/tessellate/api/routes_websearch.py:212 |
-| `/websearch/searxng/start` | POST | `searxng_start` | src/tessellate/api/routes_websearch.py:179 |
-| `/websearch/searxng/status` | GET | `searxng_status` | src/tessellate/api/routes_websearch.py:165 |
-| `/websearch/searxng/stop` | POST | `searxng_stop` | src/tessellate/api/routes_websearch.py:243 |
-| `/websearch/stored` | DELETE | `web_stored_clear` | src/tessellate/api/routes_websearch.py:319 |
-| `/websearch/stored/ages` | POST | `web_stored_ages` | src/tessellate/api/routes_websearch.py:294 |
-| `/websearch/stored/refetch` | POST | `web_stored_refetch` | src/tessellate/api/routes_websearch.py:302 |
+| `/websearch` | GET | `web_search` | src/tessellate/api/routes_websearch.py:65 |
+| `/websearch/analyse` | POST | `web_analyse` | src/tessellate/api/routes_websearch.py:280 |
+| `/websearch/detect-searxng` | POST | `detect_searxng` | src/tessellate/api/routes_websearch.py:113 |
+| `/websearch/providers` | GET | `web_search_providers` | src/tessellate/api/routes_websearch.py:48 |
+| `/websearch/read` | GET | `web_read` | src/tessellate/api/routes_websearch.py:335 |
+| `/websearch/searxng/reinstall` | POST | `searxng_reinstall` | src/tessellate/api/routes_websearch.py:220 |
+| `/websearch/searxng/start` | POST | `searxng_start` | src/tessellate/api/routes_websearch.py:187 |
+| `/websearch/searxng/status` | GET | `searxng_status` | src/tessellate/api/routes_websearch.py:173 |
+| `/websearch/searxng/stop` | POST | `searxng_stop` | src/tessellate/api/routes_websearch.py:251 |
+| `/websearch/stored` | DELETE | `web_stored_clear` | src/tessellate/api/routes_websearch.py:327 |
+| `/websearch/stored/ages` | POST | `web_stored_ages` | src/tessellate/api/routes_websearch.py:302 |
+| `/websearch/stored/refetch` | POST | `web_stored_refetch` | src/tessellate/api/routes_websearch.py:310 |
 | `/when` | POST | `read_when` | src/tessellate/api/routes_reminders.py:588 |
 | `/whiteboard/boards/{board_id}/paste` | POST | `paste_board_items` | src/tessellate/api/routes_board_library.py:1291 |
 | `/whiteboard/boards/{board_id}/place` | POST | `place_library_item` | src/tessellate/api/routes_board_library.py:1176 |
@@ -17137,7 +17137,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13841)
+## Backend modules (13842)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -29508,29 +29508,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `clip_page` | src/tessellate/api/routes_webclip.py:147 |
 | `fetch_topic_image` | src/tessellate/api/routes_webclip.py:90 |
 
-### src/tessellate/api/routes_websearch.py (19)
+### src/tessellate/api/routes_websearch.py (20)
 
 | Name | File:line |
 |---|---|
-| `AnalyseBody` | src/tessellate/api/routes_websearch.py:268 |
-| `_Block` | src/tessellate/api/routes_websearch.py:262 |
-| `_StoredAges` | src/tessellate/api/routes_websearch.py:286 |
-| `_StoredRefetch` | src/tessellate/api/routes_websearch.py:290 |
-| `_require_web_search` | src/tessellate/api/routes_websearch.py:27 |
-| `_status_probe_for` | src/tessellate/api/routes_websearch.py:138 |
-| `detect_searxng` | src/tessellate/api/routes_websearch.py:106 |
-| `prewarm_status` | src/tessellate/api/routes_websearch.py:155 |
-| `searxng_reinstall` | src/tessellate/api/routes_websearch.py:213 |
-| `searxng_start` | src/tessellate/api/routes_websearch.py:180 |
-| `searxng_status` | src/tessellate/api/routes_websearch.py:166 |
-| `searxng_stop` | src/tessellate/api/routes_websearch.py:244 |
-| `web_analyse` | src/tessellate/api/routes_websearch.py:273 |
-| `web_read` | src/tessellate/api/routes_websearch.py:328 |
-| `web_search` | src/tessellate/api/routes_websearch.py:58 |
-| `web_search_providers` | src/tessellate/api/routes_websearch.py:41 |
-| `web_stored_ages` | src/tessellate/api/routes_websearch.py:295 |
-| `web_stored_clear` | src/tessellate/api/routes_websearch.py:320 |
-| `web_stored_refetch` | src/tessellate/api/routes_websearch.py:303 |
+| `AnalyseBody` | src/tessellate/api/routes_websearch.py:276 |
+| `_Block` | src/tessellate/api/routes_websearch.py:270 |
+| `_StoredAges` | src/tessellate/api/routes_websearch.py:294 |
+| `_StoredRefetch` | src/tessellate/api/routes_websearch.py:298 |
+| `_fetch_failed` | src/tessellate/api/routes_websearch.py:27 |
+| `_require_web_search` | src/tessellate/api/routes_websearch.py:35 |
+| `_status_probe_for` | src/tessellate/api/routes_websearch.py:146 |
+| `detect_searxng` | src/tessellate/api/routes_websearch.py:114 |
+| `prewarm_status` | src/tessellate/api/routes_websearch.py:163 |
+| `searxng_reinstall` | src/tessellate/api/routes_websearch.py:221 |
+| `searxng_start` | src/tessellate/api/routes_websearch.py:188 |
+| `searxng_status` | src/tessellate/api/routes_websearch.py:174 |
+| `searxng_stop` | src/tessellate/api/routes_websearch.py:252 |
+| `web_analyse` | src/tessellate/api/routes_websearch.py:281 |
+| `web_read` | src/tessellate/api/routes_websearch.py:336 |
+| `web_search` | src/tessellate/api/routes_websearch.py:66 |
+| `web_search_providers` | src/tessellate/api/routes_websearch.py:49 |
+| `web_stored_ages` | src/tessellate/api/routes_websearch.py:303 |
+| `web_stored_clear` | src/tessellate/api/routes_websearch.py:328 |
+| `web_stored_refetch` | src/tessellate/api/routes_websearch.py:311 |
 
 ### src/tessellate/api/run_sandbox.py (13)
 
@@ -35425,42 +35426,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `WebSearchError` | src/tessellate/search/websearch.py:106 |
-| `_assert_external` | src/tessellate/search/websearch.py:720 |
-| `_blocks_from_markdown` | src/tessellate/search/websearch.py:1039 |
-| `_cache_get` | src/tessellate/search/websearch.py:117 |
-| `_cache_put` | src/tessellate/search/websearch.py:128 |
-| `_checked_origin` | src/tessellate/search/websearch.py:163 |
-| `_content_body` | src/tessellate/search/websearch.py:941 |
-| `_fetch_page` | src/tessellate/search/websearch.py:843 |
-| `_first_matches` | src/tessellate/search/websearch.py:665 |
-| `_get_external` | src/tessellate/search/websearch.py:742 |
-| `_host_addresses` | src/tessellate/search/websearch.py:698 |
-| `_is_challenge` | src/tessellate/search/websearch.py:448 |
-| `_page_links` | src/tessellate/search/websearch.py:958 |
-| `_page_title` | src/tessellate/search/websearch.py:1030 |
-| `_parse_results` | src/tessellate/search/websearch.py:673 |
+| `WebSearchError` | src/tessellate/search/websearch.py:110 |
+| `_assert_external` | src/tessellate/search/websearch.py:724 |
+| `_blocks_from_markdown` | src/tessellate/search/websearch.py:1043 |
+| `_cache_get` | src/tessellate/search/websearch.py:121 |
+| `_cache_put` | src/tessellate/search/websearch.py:132 |
+| `_checked_origin` | src/tessellate/search/websearch.py:167 |
+| `_content_body` | src/tessellate/search/websearch.py:945 |
+| `_fetch_page` | src/tessellate/search/websearch.py:847 |
+| `_first_matches` | src/tessellate/search/websearch.py:669 |
+| `_get_external` | src/tessellate/search/websearch.py:746 |
+| `_host_addresses` | src/tessellate/search/websearch.py:702 |
+| `_is_challenge` | src/tessellate/search/websearch.py:452 |
+| `_page_links` | src/tessellate/search/websearch.py:962 |
+| `_page_title` | src/tessellate/search/websearch.py:1034 |
+| `_parse_results` | src/tessellate/search/websearch.py:677 |
 | `_private_session` | src/tessellate/search/websearch.py:74 |
-| `_readable_blocks` | src/tessellate/search/websearch.py:987 |
-| `_readable_text` | src/tessellate/search/websearch.py:1066 |
-| `_real_url` | src/tessellate/search/websearch.py:639 |
-| `_search_duckduckgo` | src/tessellate/search/websearch.py:563 |
-| `_search_searxng` | src/tessellate/search/websearch.py:456 |
-| `_searxng_target` | src/tessellate/search/websearch.py:189 |
-| `_split_url` | src/tessellate/search/websearch.py:799 |
-| `_strip_tags` | src/tessellate/search/websearch.py:635 |
-| `_upstream_engines` | src/tessellate/search/websearch.py:531 |
-| `answered_by` | src/tessellate/search/websearch.py:327 |
-| `clear_cache` | src/tessellate/search/websearch.py:134 |
-| `discover_searxng` | src/tessellate/search/websearch.py:259 |
-| `domain_of` | src/tessellate/search/websearch.py:267 |
-| `fetch_readable` | src/tessellate/search/websearch.py:879 |
-| `fetch_readable_cached` | src/tessellate/search/websearch.py:829 |
-| `normalise_provider` | src/tessellate/search/websearch.py:335 |
-| `prefetch_readable` | src/tessellate/search/websearch.py:821 |
-| `probe_searxng` | src/tessellate/search/websearch.py:231 |
-| `search_web` | src/tessellate/search/websearch.py:360 |
-| `settings_from` | src/tessellate/search/websearch.py:345 |
+| `_readable_blocks` | src/tessellate/search/websearch.py:991 |
+| `_readable_text` | src/tessellate/search/websearch.py:1070 |
+| `_real_url` | src/tessellate/search/websearch.py:643 |
+| `_search_duckduckgo` | src/tessellate/search/websearch.py:567 |
+| `_search_searxng` | src/tessellate/search/websearch.py:460 |
+| `_searxng_target` | src/tessellate/search/websearch.py:193 |
+| `_split_url` | src/tessellate/search/websearch.py:803 |
+| `_strip_tags` | src/tessellate/search/websearch.py:639 |
+| `_upstream_engines` | src/tessellate/search/websearch.py:535 |
+| `answered_by` | src/tessellate/search/websearch.py:331 |
+| `clear_cache` | src/tessellate/search/websearch.py:138 |
+| `discover_searxng` | src/tessellate/search/websearch.py:263 |
+| `domain_of` | src/tessellate/search/websearch.py:271 |
+| `fetch_readable` | src/tessellate/search/websearch.py:883 |
+| `fetch_readable_cached` | src/tessellate/search/websearch.py:833 |
+| `normalise_provider` | src/tessellate/search/websearch.py:339 |
+| `prefetch_readable` | src/tessellate/search/websearch.py:825 |
+| `probe_searxng` | src/tessellate/search/websearch.py:235 |
+| `search_web` | src/tessellate/search/websearch.py:364 |
+| `settings_from` | src/tessellate/search/websearch.py:349 |
 
 ### src/tessellate/search/webstore.py (5)
 
@@ -35472,7 +35473,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28398)
+## Tests (28400)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35574,7 +35575,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_archive_links.py | 1 |
 | tests/test_arithmetic.py | 3 |
 | tests/test_as_surface_early_load_120.py | 1 |
-| tests/test_ask_ai_switch_1601.py | 2 |
+| tests/test_ask_ai_switch_1601.py | 3 |
 | tests/test_ask_answer_object.py | 23 |
 | tests/test_ask_answerer_setting_l737.py | 3 |
 | tests/test_ask_browser_l_chat_58.py | 14 |
@@ -39438,7 +39439,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wiki_links_alias.py | 10 |
 | tests/test_wiki_links_headings.py | 4 |
 | tests/test_wiki_picker_ranking.py | 4 |
-| tests/test_window_cites_l372.py | 3 |
+| tests/test_window_cites_l372.py | 4 |
 | tests/test_window_followup_251.py | 1 |
 | tests/test_window_report.py | 10 |
 | tests/test_window_rows.py | 8 |
@@ -39913,12 +39914,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:116 |
+| Needs hardware | docs/roadmap/LEDGER.md:142 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:112 |
+| Owner calls | docs/roadmap/LEDGER.md:138 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40100,7 +40101,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:121 |
+| Plan session briefs | docs/roadmap/LEDGER.md:147 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40162,25 +40163,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:137 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:221 |
-| documents | docs/roadmap/LEDGER.md:81 |
-| documents | docs/roadmap/LEDGER.md:161 |
-| general | docs/roadmap/LEDGER.md:97 |
+| chat | docs/roadmap/LEDGER.md:163 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:247 |
+| documents | docs/roadmap/LEDGER.md:107 |
+| documents | docs/roadmap/LEDGER.md:187 |
+| general | docs/roadmap/LEDGER.md:123 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:125 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:233 |
+| graph | docs/roadmap/LEDGER.md:151 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:259 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:84 |
-| mindmap | docs/roadmap/LEDGER.md:173 |
-| timeline | docs/roadmap/LEDGER.md:92 |
-| timeline | docs/roadmap/LEDGER.md:197 |
-| ui-modernisation | docs/roadmap/LEDGER.md:86 |
-| ui-modernisation | docs/roadmap/LEDGER.md:185 |
-| whiteboard | docs/roadmap/LEDGER.md:79 |
-| whiteboard | docs/roadmap/LEDGER.md:149 |
-| world-class | docs/roadmap/LEDGER.md:95 |
-| world-class | docs/roadmap/LEDGER.md:209 |
+| mindmap | docs/roadmap/LEDGER.md:110 |
+| mindmap | docs/roadmap/LEDGER.md:199 |
+| timeline | docs/roadmap/LEDGER.md:118 |
+| timeline | docs/roadmap/LEDGER.md:223 |
+| ui-modernisation | docs/roadmap/LEDGER.md:112 |
+| ui-modernisation | docs/roadmap/LEDGER.md:211 |
+| whiteboard | docs/roadmap/LEDGER.md:105 |
+| whiteboard | docs/roadmap/LEDGER.md:175 |
+| world-class | docs/roadmap/LEDGER.md:121 |
+| world-class | docs/roadmap/LEDGER.md:235 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
