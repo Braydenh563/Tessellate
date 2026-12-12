@@ -15,7 +15,7 @@ CSS = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
 
 def test_a_slow_reload_marks_the_count_busy_and_clears_it():
     start = JS.index("const stats = s.shown ? document.getElementById(\"graph-stats\") : null;")
-    block = JS[start : start + 400]
+    block = JS[start : start + 600]  #: the fetch line grew (slim endpoint, worker spawn), so the window reaches `if (!data)` again
     assert 'setAttribute("aria-busy", "true"), 400)' in block
     assert "clearTimeout(slow);" in block and 'stats?.removeAttribute("aria-busy");' in block
     # Cleared before either outcome is handled, so a failed read clears it too.
