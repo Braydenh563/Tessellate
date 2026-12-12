@@ -38,7 +38,7 @@ def _text_filter(term: str):  # noqa: ANN202
 
 def _window_filter(session: Session, args: dict):  # noqa: ANN202
     """The kind (diagram, code, deck, document) and the made-or-edited window, read once by `everything`, so this list and list_everything cannot disagree."""
-    from tessellate.ai.tools import everything
+    import tessellate.ai.tools.everything as everything
     from tessellate.core.database import Document
 
     since, until, kind = args.get("since"), args.get("until"), str(args.get("kind") or "").strip()

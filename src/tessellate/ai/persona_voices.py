@@ -51,6 +51,11 @@ def _hand(name: str, kind: str) -> tuple[str, ...]:
     return _split(_record(name).get(kind, ""))
 
 
+def hand(name: str, kind: str) -> tuple[str, ...]:
+    """Only a voice's hand-written lines for `kind`, not the composed pool beside them."""
+    return _hand(name, kind)
+
+
 @cache
 def own(kind: str, name: str) -> tuple[str, ...]:
     """A voice's own answer lines for `kind` ("open" or "close"): its hand-written

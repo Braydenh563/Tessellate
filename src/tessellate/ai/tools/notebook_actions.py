@@ -216,7 +216,7 @@ def _setting_value(session: Session, key: str, shape: str, raw) -> tuple[object,
 
 
 def _set_setting(session: Session, args: dict) -> dict:
-    from tessellate.api.routes_settings import _apply_preference
+    from tessellate.api.settings_apply import _apply_preference
     from tessellate.core import deps
 
     wanted = " ".join(str(args.get("setting") or args.get("name") or "").lower().split())

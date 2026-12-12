@@ -19,7 +19,7 @@ from __future__ import annotations
 import re
 from functools import lru_cache
 
-from tessellate.ai import persona_answer, variants
+from tessellate.ai import persona_answer, persona_voices, variants
 from tessellate.core.lazyre import lazy_compile
 
 #: Spans no directive touches: code, a markdown link (its title is a note's
@@ -262,6 +262,9 @@ def _pirate_frame(text: str, seed: str) -> str:
     closes = persona_answer.CLOSE["pirate"]
     if any(line in body for line in closes):
         return body
+    #: The held "pirate" speaks in the pirate's hand-written sign-offs; the persona's composed pool
+    #: beside them is for a persona answer, and would have a directive close on any of twenty.
+    closes = persona_voices.hand("pirate", "close") or closes
     parts = body.split("\n\n")
     asks = [parts.pop()] if len(parts) > 1 and parts[-1].rstrip().endswith("?") else []
     closing = closes[sum(map(ord, seed or body)) % len(closes)]
