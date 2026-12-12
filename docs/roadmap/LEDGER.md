@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 36 | 0 | 0 | 0 | 36 |
+| ui-modernisation | 0 | 30 | 0 | 0 | 0 | 30 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 53 | 0 | 0 | 0 | 53 |
-| all | 0 | 96 | 0 | 0 | 0 | 96 |
+| all | 0 | 90 | 0 | 0 | 0 | 90 |
 
 ## graph
 
@@ -58,20 +58,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-433** `ui-modernisation` open, S: Notes filter 'tag:' with no value filters to 21 notes. From deep-audit-shell 2026-12-12 #19. Evidence: tag: with no value returns 21 of 265
 - [ ] **L-ui-modernisation-434** `ui-modernisation` open, S: Copy: old backup file name, doubled export wording, settings search counts, onboarding offline claim, week title one month. From deep-audit-shell 2026-12-12 #20. Evidence: #export-backup-zip memorymap_backup.zip; 'Notebook export exported'; '1 setting in 0 sections'; week 30 Nov-6 Dec titled November
 - [ ] **L-ui-modernisation-435** `ui-modernisation` open, S: Guided tour has no Dashboard section. From deep-audit-shell 2026-12-12 #21. Evidence: tour 41 steps, none in #tab-dashboard
-- [ ] **L-ui-modernisation-440** `ui-modernisation` open, S: #ai-status-popup opens off the left edge on phones. From deep-audit-ux 2026-12-12. Evidence: #5 left -268px at 390
-- [ ] **L-ui-modernisation-441** `ui-modernisation` open, M: Library Documents dock takes 35% of the screen at 360. From deep-audit-ux 2026-12-12. Evidence: #6 .dock 262 px of 740
-- [ ] **L-ui-modernisation-442** `ui-modernisation` open, M: Mind map task and note controls under touch floor at fit zoom. From deep-audit-ux 2026-12-12. Evidence: #7 .wb-map-task 11 px at 64% zoom
-- [ ] **L-ui-modernisation-443** `ui-modernisation` open, S: Reminders say Delete while toast says moved to bin; no Go to bin. From deep-audit-ux 2026-12-12. Evidence: #9 glossary DESIGN.md:1905-1946
-- [ ] **L-ui-modernisation-444** `ui-modernisation` open, S: Graph legend scrolls with no cue. From deep-audit-ux 2026-12-12. Evidence: #10 #graph-legend max-height 66.56 px, 3 of 9 visible at 390
-- [ ] **L-ui-modernisation-445** `ui-modernisation` open, S: Graph partial-map toast follows to other tabs. From deep-audit-ux 2026-12-12. Evidence: #11 still on Notes at y 636
-- [ ] **L-ui-modernisation-446** `ui-modernisation` open, S: Chat empty-state 4th chip under the dock with no-model banner on phones. From deep-audit-ux 2026-12-12. Evidence: #12 chip y 534..578, dock top 540 at 390x844
-- [ ] **L-ui-modernisation-447** `ui-modernisation` open, S: Reminder form error stays after a successful add via the magic field. From deep-audit-ux 2026-12-12. Evidence: #13 #reminder-form-error and aria-invalid remain
-- [ ] **L-ui-modernisation-448** `ui-modernisation` open, S: Timeline has no page max-width at 2560. From deep-audit-ux 2026-12-12. Evidence: #14 card 2544 px; others cap 1208 to 1800
-- [ ] **L-ui-modernisation-449** `ui-modernisation` open, S: Documents and Skills empty states skip .empty-state; full-width plus in copy. From deep-audit-ux 2026-12-12. Evidence: #15 #doc-empty 'press ＋ New'
-- [ ] **L-ui-modernisation-450** `ui-modernisation` open, S: En dashes in copy (2–3 tags, A–Z). From deep-audit-ux 2026-12-12. Evidence: #16 Library Skills card, Library sort
-- [ ] **L-ui-modernisation-451** `ui-modernisation` open, S: App menu sheet last item touches screen bottom on phones. From deep-audit-ux 2026-12-12. Evidence: #17 Quit bottom 845.8 of 844, padding-bottom 0
-- [ ] **L-ui-modernisation-452** `ui-modernisation` open, S: Settings Learned clips 9 px at 360. From deep-audit-ux 2026-12-12. Evidence: #18 .learned-switch-stack scrollWidth 299 clientWidth 290
-- [ ] **L-ui-modernisation-453** `ui-modernisation` open, S: Disabled-row explanation text 1.91:1 contrast. From deep-audit-ux 2026-12-12. Evidence: #19 Learned Model bench row
+- [ ] **L-ui-modernisation-442** `ui-modernisation` open, M: Mind map task and note controls under touch floor at fit zoom. From deep-audit-ux 2026-12-12. Evidence: #7 .wb-map-task 11 px at 64% zoom Not fixed (fix-ux1): no zoom variable exists; the ::after reach (library-lazy.css:11811, inset -4px) needs the map zoom fed to CSS from whiteboard-map JS.
+- [ ] **L-ui-modernisation-444** `ui-modernisation` open, S: Graph legend scrolls with no cue. From deep-audit-ux 2026-12-12. Evidence: #10 #graph-legend max-height 66.56 px, 3 of 9 visible at 390 Not fixed (fix-ux1): cue needs the legend ground colour (graph-lazy.css:536); try a scroll-driven mask.
+- [ ] **L-ui-modernisation-446** `ui-modernisation` open, S: Chat empty-state 4th chip under the dock with no-model banner on phones. From deep-audit-ux 2026-12-12. Evidence: #12 chip y 534..578, dock top 540 at 390x844 Not fixed (fix-ux1): not reproduced or reached.
+- [ ] **L-ui-modernisation-447** `ui-modernisation` open, S: Reminder form error stays after a successful add via the magic field. From deep-audit-ux 2026-12-12. Evidence: #13 #reminder-form-error and aria-invalid remain Not fixed (fix-ux1): lives in frontend/js/quickadd.js:509-520, owned by another agent.
+- [ ] **L-ui-modernisation-448** `ui-modernisation` open, S: Timeline has no page max-width at 2560. From deep-audit-ux 2026-12-12. Evidence: #14 card 2544 px; others cap 1208 to 1800 Not fixed (fix-ux1): 00-tokens-shell.css:2905-2912 sets --content-max none on #tab-timeline on purpose (canvas decision); needs an owner call before capping.
+- [ ] **L-ui-modernisation-449** `ui-modernisation` open, S: Documents and Skills empty states skip .empty-state; full-width plus in copy. From deep-audit-ux 2026-12-12. Evidence: #15 #doc-empty 'press ＋ New' Partly fixed (fix-ux1): the full-width plus is gone from #doc-empty copy; the .empty-state shape is not, because surfaceFailed (documents-surface.js:669) writes into that node.
+- [ ] **L-ui-modernisation-452** `ui-modernisation` open, S: Settings Learned clips 9 px at 360. From deep-audit-ux 2026-12-12. Evidence: #18 .learned-switch-stack scrollWidth 299 clientWidth 290 Not fixed (fix-ux1): not reached; the 14px overflow-clip rule is 07-whiteboard-misc.css:1286.
+- [ ] **L-ui-modernisation-453** `ui-modernisation` open, S: Disabled-row explanation text 1.91:1 contrast. From deep-audit-ux 2026-12-12. Evidence: #19 Learned Model bench row Not fixed (fix-ux1): not reached.
 
 ## timeline
 - [ ] **L-timeline-20** `timeline` open, M: A State or region setting in Settings (beside language): the calendar's public holidays (GET /timeline/holidays), the agenda and holiday phrases in chat and search (recognise_windows holiday_day) use that subdivision's dates from the holidays library; unset keeps the most-states day (L-timeline-19). Help, Guide topic and manual parity move with it. From owner 2026-12-12 (chat): yes add the state setting to 222.

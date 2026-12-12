@@ -13657,13 +13657,20 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   order: 2;
 }
 
-/* On a phone the facts line may be narrower than its chips so it wraps or
-   folds: the parts' `flex: 0 0 auto` kept it at its 482px content in a 358px
-   card and the date and "More actions" clipped (L-ui-modernisation-439). */
+/* Phones: the facts line may shrink and wrap (L-ui-modernisation-439); Today is an icon, so the Documents dock is two rows (L-ui-modernisation-441). */
 @media (max-width: 599.98px) {
-  #entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):not(:has(> .entry-links)) > .entry-meta.note-meta,
-  #entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)):has(> .entry-links) > .entry-meta.note-meta {
+  #entry-list:not(.is-rows) > li:not(.list-window-sentinel, :has(textarea)) > .entry-meta.note-meta {
     flex-shrink: 1;
+  }
+  #library-docs-today > .ph-text {
+    display: none;
+  }
+  #library-docs-help-toggle {
+    order: 9;
+  }
+  #library-docs-today {
+    width: var(--control-h-touch);
+    padding: 0;
   }
 }
 

@@ -74,6 +74,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Phones: the AI status popup opens inside the screen; the Documents dock takes 214 px at 360 instead of 262 (L-ui-modernisation-440, 441).
+- Reminders: the row menu and the clear-done confirm say Move to bin, as the toast does; the partial-map graph toast shows only on the Graph (L-ui-modernisation-443, 445).
+- Copy: no en dashes in the skill card and sort menu; the phone menu sheet pads its last row (L-ui-modernisation-450, 451).
 - Capture: Save and Save as draft ignore a second press while one is in flight, so a double-click saves one note, not two (L-ui-modernisation-436).
 - Notifications: the bell reopens the panel every time; the click-away no longer reads the bell's repainted glyph as a click outside (L-ui-modernisation-437).
 - Library: Boards & maps rows on a phone give the title track way, so the card menu stays inside the card (L-ui-modernisation-438).

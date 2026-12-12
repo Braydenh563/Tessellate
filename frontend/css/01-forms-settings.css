@@ -6710,15 +6710,9 @@ select {
      honest), folds what it can (words to `.is-icon`), and a line that has
      folded any fact may then take a second row for the remainder. One that
      fits is drawn the same wrapped as not, and a line that overflowed with
-     nothing left to fold was never wide enough to need this. L-ui-modernisation-439:
-     that last claim was wrong (a favourite, a category, two tags and the
-     tag-add chip overflowed 482px in 358 with nothing to fold, the date and
-     "More actions" clipped), so every phone line may wrap. */
+     nothing left to fold was never wide enough to need this (wrong, L-ui-modernisation-439). */
   .entry-meta.note-meta:not(.is-measuring) {
     flex-wrap: wrap;
-    /* A flex or grid item's auto minimum is its content: 482px of chips in a
-       358px lane, so the line neither wrapped nor folded. */
-    min-width: 0;
   }
 }
 

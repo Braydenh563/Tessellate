@@ -35,3 +35,41 @@ def test_439_phone_note_meta_wraps_and_may_shrink():
     misc = read("frontend/css/07-whiteboard-misc.css")
     i = misc.index("L-ui-modernisation-439")
     assert "flex-shrink: 1;" in misc[i : i + 900]
+
+
+def test_440_ai_status_popup_anchors_to_the_bar_on_phones():
+    css = read("frontend/css/10-responsive.css")
+    i = css.index("L-ui-modernisation-440")
+    block = css[i : i + 700]
+    assert "position: static" in block and "left: var(--space-4)" in block
+
+
+def test_441_documents_dock_today_is_an_icon_and_help_goes_last_on_phones():
+    css = read("frontend/css/07-whiteboard-misc.css")
+    i = css.index("L-ui-modernisation-441")
+    block = css[i : i + 1200]
+    assert "#library-docs-today > .ph-text" in block
+    assert "#library-docs-help-toggle {" in block and "order: 9" in block
+
+
+def test_443_reminder_removal_says_bin_like_the_toast():
+    shell = read("frontend/js/shell-reminders.js")
+    assert '{ label: "ph:trash Move to bin", run: deleteReminder' in shell
+    assert 'label: "ph:trash Delete", run: deleteReminder' not in shell
+    assert "to the bin?`" in read("frontend/js/reminder-triage.js")
+
+
+def test_445_partial_map_toast_only_on_the_graph_tab():
+    src = read("frontend/js/graph-render.js")
+    assert 'if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part' in src
+
+
+def test_450_no_en_dash_in_skill_and_sort_copy():
+    assert "–" not in read("src/tessellate/ai/skills.py")
+    assert 'value="az">A to Z<' in read("frontend/index.html")
+
+
+def test_451_menu_sheet_pads_its_last_row():
+    css = read("frontend/css/09-editor.css")
+    i = css.index(".action-menu-card > .action-menu {")
+    assert "padding: 0 0 var(--space-2);" in css[i : i + 700]
