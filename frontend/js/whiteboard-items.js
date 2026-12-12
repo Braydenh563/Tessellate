@@ -32,8 +32,7 @@
   async function wbDeleteSketch(d) {
     const deletingKey = `sketch:${d.id}`;
     if (wbDeleting.has(deletingKey)) return;
-    //: Still waiting to be sent (L-whiteboard-109): taken off this tab, and never sent.
-    if (wbInstances.outbox.drop(d)) return (wbState.sketches = wbState.sketches.filter((s) => s !== d)), wbScheduleRender();
+    if (wbInstances.outbox.drop(d)) return; // still waiting to be sent (L-whiteboard-109): taken off this tab, never sent
     wbDeleting.add(deletingKey);
     //: With the links that end on it, which the server drops too (INBOX 537),
     //: and taken off the stack by identity, not by `pop`: a second delete in
@@ -58,7 +57,7 @@
 
   async function wbDeleteNode(d) {
     const deletingKey = `node:${d.id}`;
-    if (wbDeleting.has(deletingKey)) return;
+    if (wbDeleting.has(deletingKey) || wbInstances.outbox.drop(d)) return; // a pending card is never sent (L-whiteboard-109)
     wbDeleting.add(deletingKey);
     const links = wbLinksTouching("node", d.id);
     const entry = { action: "delete", kind: "node", payload: WB_KIND_INFO.node.payload(d), oldId: d.id, links };
@@ -85,7 +84,7 @@
       return;
     }
     const deletingKey = `object:${d.id}`;
-    if (wbDeleting.has(deletingKey)) return;
+    if (wbDeleting.has(deletingKey) || wbInstances.outbox.drop(d)) return; // a pending object is never sent (L-whiteboard-109)
     wbDeleting.add(deletingKey);
     const entry = { action: "delete", kind: "object", payload: WB_KIND_INFO.object.payload(d), oldId: d.id, parentId: d.parent_id ?? null, links: wbLinksTouching("object", d.id) };
     const redoBefore = wbStacks.redo;
@@ -129,7 +128,7 @@
   //: pressed meanwhile takes this delete back and never an earlier edit.
   async function wbDeleteItems(rows, { all = false } = {}) {
     const topics = all ? [] : rows.filter((r) => r.kind === "object" && WB_MAP_KINDS.has(r.item.kind));
-    const bulk = rows.filter((r) => !topics.includes(r) && !wbDeleting.has(`${r.kind}:${r.item.id}`));
+    const bulk = rows.filter((r) => !topics.includes(r) && !wbDeleting.has(`${r.kind}:${r.item.id}`) && !wbInstances.outbox.drop(r.item));
     const hold = [`bulk:${Date.now()}:${Math.random()}`, ...bulk.map((r) => `${r.kind}:${r.item.id}`)];
     hold.forEach((key) => wbDeleting.add(key));
     const body = { board_id: window.currentBoardId ?? null, nodes: [], sketches: [], objects: [] };
@@ -517,6 +516,7 @@
 
   //: `boardId` is read when the save starts: a caller that awaited first (wbSaveMany) passes the one it began on.
   async function wbSaveNode(node, boardId = window.currentBoardId ?? null) {
+    if (wbInstances.outbox.pending(node)) return; // its create, still waiting, carries this (L-whiteboard-109)
     delete node._unsaved;
     try {
       const saved = await apiJson(`/whiteboard/nodes/${node.id}`, {
@@ -546,7 +546,7 @@
     //: A topic still on its way to the server (`wbMapAddChild`'s optimistic
     //: add) is saved once it has its real id.
     if (d._creating) return d._creating.then((ok) => (ok ? wbSaveObject(d) : undefined));
-    if (d._undoing) return;
+    if (d._undoing || wbInstances.outbox.pending(d)) return; // a pending one's create carries this (L-whiteboard-109)
     delete d._unsaved;
     const body = {
       kind: d.kind, data: d.data, board_id: d.board_id,
@@ -556,6 +556,7 @@
     };
     const sentText = JSON.stringify(body.data);
     try {
+      wbInstances.outbox.check(body); // a picture still on this tab: held with it (L-whiteboard-118)
       const saved = await apiJson(`/whiteboard/objects/${d.id}`, {
         method: "PUT",
         body: JSON.stringify(body),
@@ -641,6 +642,7 @@
       } else body[WB_KIND_INFO[kind].list].push(row);
     }
     try {
+      wbInstances.outbox.check(body);
       await apiJson("/whiteboard/items/save-many", { method: "PUT", body: JSON.stringify(body) });
       const known = (wbSaveManyBatch.sent ??= new WeakMap());
       for (const [item, text] of sent) known.set(item, text);
@@ -1416,7 +1418,7 @@
 
     const objectEnter = objectSelection.enter()
       .append((d) => wbMapNodeTakeBack(d) || document.createElement("div"))
-      .attr("class", (d) => `wb-object wb-object-${d.kind}`)
+      .attr("class", (d) => `wb-object wb-object-${d.kind}${wbInstances.outbox.pending(d) ? " wb-unsaved" : ""}`) // faded until sent (L-whiteboard-109)
       .attr("data-id", (d) => d.id)
       .style("transform", wbItemTransform)
       .style("width", (d) => `${(WB_MAP_KINDS.has(d.kind) && wbMapNodeSize.narrow(d)) || d.width}px`)

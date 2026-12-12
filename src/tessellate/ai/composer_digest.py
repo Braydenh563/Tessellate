@@ -40,7 +40,7 @@ from tessellate.ai import composer, composer_casing, composer_doings, composer_d
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
-from tessellate.ai import composer_credit, composer_each, composer_label, composer_refer, composer_tally
+from tessellate.ai import composer_credit, composer_each, composer_label, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
 from tessellate.ai import recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
@@ -142,7 +142,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         #: The sentence that holds the ask's own verb, in a note that holds the rest of the subject (R9-2).
         says_it = _says_the_ask(f, words, asks, stems, predicate)
         #: "when did I bake banana bread": the sentence that says the whole doing leads, whatever else the note holds (audit 1031 C16).
-        acts = bool(did_ask and stems and all(composer._holds(st, set(f.sentence.words)) for st in stems))
+        acts = did_ask and composer_select.says_all(stems, set(f.sentence.words))
         #: A sentence that is itself a question answers none ("What are you reading at the moment?" in an ice-breakers note, audit 1031 C18).
         asked_back = f.sentence.text.rstrip().endswith("?")
         #: A bare list item ("Passport") is no news of a subject: prose leads a latest ask. Said in the tuple itself: CodeQL lost the local in this closure and read it as possibly unset.
@@ -157,7 +157,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         is_the_subject = _title_is_subject(f, stems)
         #: A note filed or titled under the subject leads one that only uses its word (L-chat-470: "which run was faster" led with "you run functions").
         #: Not for a "latest" ask: the news leads, wherever it is filed.
-        filed = not latest and bool(stems) and all(composer._holds(st, f.view.filed_words | f.view.title_words) for st in stems)
+        filed = not latest and composer_select.says_all(stems, f.view.filed_words | f.view.title_words)
         return (not asked_back, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
@@ -185,7 +185,7 @@ def _from_name(lead: Fact, body: str, today: date) -> str:
         return ""
     name = f"your {_fragment(lead.label, _NAMES.get())} note" if _label_names(lead.label, lead.view) else _your_note(lead.view)
     spoken = name.lower().strip("“”… .")
-    if body.lower().lstrip("“”\" ").startswith(spoken):
+    if body.lower().lstrip("“”\" ").startswith((spoken, f"{lead.label.lower()} ")):
         return ""
     day = f", {_said_day(lead.view.written, today)}" if _TIMED.get() and lead.view.written and not _says_day(body, lead.view.written, today) and composer_ahead.date_in(body, today) is None else ""
     if lead.label.strip().capitalize() in _DAY_NAMES:
@@ -204,7 +204,7 @@ def _with_its_name(lead: Fact) -> str:
     found = _PRONOUN_SAID.match(body)
     if found and lead.view.titled and 0 < len(title.split()) <= 3 and not title.endswith("…") and not _kind_of_note(title, lead.view):
         return f"{title} {body[found.end():]}"
-    return body
+    return (not lead.view.titled and _label_names(lead.label, lead.view) and composer_naming.person_led(lead.label, body)) or body
 
 
 #: "we use Postgres, not MongoDB, for the reporting service" is one sentence, not three things (L-chat-470, 478).
@@ -221,7 +221,7 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
         body = f"{lead.label} on {body}"
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
-    if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not _CLAUSE_PART.match(body) and not any(_CLAUSE_PART.match(i) for i in items[1:]):
+    if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not any(_CLAUSE_PART.match(i) for i in (body, *items[1:])):
         _say_list(out, lead, items, today, question)
     elif _from_name(lead, body, today):
         out.lines.append(_from_name(lead, body, today))
@@ -715,7 +715,7 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
             continue
         said.add(body.lower())
         #: "Sara: a jazz record" means nothing without the list it sits in.
-        if v.title and re.match(rf"{re.escape(name)}\s*:", body, re.I) and not _defines(v, name.split()):
+        if v.titled and re.match(rf"{re.escape(name)}\s*:", body, re.I) and not _defines(v, name.split()):
             body = f"your {v.title} note has {body}"
         body = re.sub(r"^(You|Your)\b", lambda m: m.group().lower(), body)
         told.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{body[:1].upper() + body[1:]}.")
@@ -1029,7 +1029,7 @@ def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date
         return True
     if composer_sum.most(out, question, views, today):
         return True
-    if composer_nth.answer(out, asked, views) or composer_slots.answer(out, asked, views, today) or composer_money.answer(out, question, views, today):
+    if composer_reading.answer(out, question, views) or composer_nth.answer(out, asked, views) or composer_span.answer(out, question, views) or composer_slots.answer(out, asked, views, today) or composer_money.answer(out, question, views, today):
         return True
     if composer_sum.answer(out, question, views, today):
         return True
@@ -1460,8 +1460,8 @@ def _kind_if_mine(asked: str) -> str | None:
     note would say one side and drop the other."""
     if not asked or composer.asks_written_when(asked):
         return None  # a note's own day is the composer's, not a digest of its words (E6)
-    #: "walked compared to ran" is two sums and a subtraction, not two words to list side by side (L-chat-234).
-    if composer_money.sums_a_measure(asked):
+    #: "walked compared to ran" is two sums and a subtraction (L-chat-234); "rent now and rent in January" two amounts (L-chat-487).
+    if composer_money.sums_a_measure(asked) or composer_span.now_and_then(asked):
         return "fact"
     kind = kind_of(asked)
     return None if kind != "compare" and composer.compare_sides(asked) else kind

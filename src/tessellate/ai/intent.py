@@ -232,7 +232,9 @@ def _is_act(message: str) -> bool:
     # loads it (through the agent) before any question is classified. Naming it
     # here would make intent, agent and commands one import cycle.
     act = act_registry.typed_reader(message, clock.wall())
-    return bool((act and act["intent"] != "summarise") or act_registry.app_verb(message))
+    #: "summarise note 12" names its note, so it stays an act that reads that note (L-chat-29);
+    #: "summarise my gym notes" is a look-up, which Ask and the composer answer.
+    return bool((act and (act["intent"] != "summarise" or act.get("note_id") is not None)) or act_registry.app_verb(message))
 
 
 #: Words that may follow a question about the app without making it about

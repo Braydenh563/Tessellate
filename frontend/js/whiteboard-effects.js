@@ -222,10 +222,7 @@
       return null;
     }
     try {
-      const body = new FormData();
-      body.append("file", file);
-      body.append("board", "true");
-      return (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body }))?.url || null;
+      return (await wbInstances.outbox.upload(file)) || null; // offline: kept on this tab, sent with the save (L-whiteboard-118)
     } catch (err) {
       toast(err?.message || "The picture could not be uploaded.");
       return null;

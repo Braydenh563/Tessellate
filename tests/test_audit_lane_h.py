@@ -23,7 +23,7 @@ def _dispatch(session, state, call):
 
 
 def test_web_search_the_turn_did_not_ask_for_waits_for_the_person(session, monkeypatch):
-    """L-chat-527: a follow-up that never says "web" sends no words out until the person allows it."""
+    """L-chat-527: a question that carries on from the last and never says "web" sends no words out until the person allows it."""
     sent: list[str] = []
     monkeypatch.setattr(agent.tools, "execute_tool", lambda *a, **k: sent.append("ran") or {"results": []})
     state = _TurnState(messages=[], offered=[], asked="what about Zotero", why="what about Zotero")
@@ -120,7 +120,6 @@ def test_a_save_does_not_wait_out_a_slow_model(ai_client, fake_ollama, monkeypat
     """L-chat-515: POST /entries took 15.1 s with a 25 s model; the save now waits the short foreground wait only,
     stores the note as a stand-in, and the model's answer refiles it when it lands."""
     import threading
-    import time
 
     from tessellate.entry import capture
 
@@ -128,16 +127,19 @@ def test_a_save_does_not_wait_out_a_slow_model(ai_client, fake_ollama, monkeypat
     release = threading.Event()
     real_chat = fake_ollama.chat
 
+    answered = []
+
     def slow_chat(model, messages, mode=None):
         release.wait(10)  # held, not slept (L-general-70)
+        answered.append(model)
         return real_chat(model, messages, mode)
 
     monkeypatch.setattr(fake_ollama, "chat", slow_chat)
-    started = time.monotonic()
     made = ai_client.post("/entries", json={"content": "a recipe for lentil soup with cumin"})
-    took = time.monotonic() - started
+    #: The save returned while the model was still held: counted on the fake, not a wall-clock budget (tests/test_fixed_clock_lint.py).
+    returned_first = not answered
     release.set()
-    assert made.status_code == 201 and took < 2.0, took
+    assert made.status_code == 201 and returned_first, answered
     assert ai_client.get(f"/entries/{made.json()['id']}/filing").json()["filing_state"] in ("standin", "auto")
 
 

@@ -9,7 +9,7 @@ from tessellate.ai import (
     composer,
     composer_aliases,
     composer_ask,
-    composer_frame,
+    composer_frame, composer_naming,
     composer_overview, composer_quote,
     composer_read, composer_stale,
     composer_story,
@@ -881,6 +881,8 @@ def _opened(label: str, frame: str, opening: str, first: str) -> str:
     ("“harbor standup: Mia says…” says Mia says…"): the label and what follows are the note's own line."""
     if frame == "noted" and opening.startswith("“") and first.startswith("says "):
         return f"{label.strip()}: {first.removeprefix('says ')}"
+    if frame == "noted" and opening.startswith("“") and first.startswith("has "):
+        return composer_naming.noted(label, first)  # a clipped quote is never the subject (L-chat-481)
     return f"{opening} {first}".lstrip()
 
 

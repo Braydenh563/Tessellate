@@ -1,5 +1,7 @@
-/* reveal-lazy.css: loaded with reveal-targets.js (app.js `LAZY_MODULES.reveal`)
-   rather than at boot, for the gzip budget. */
+/* reveal-lazy.css: loaded with the first quoted passage it marks
+   (lazy-entries.js `LAZY_MODULES.sourceQuote`), not at boot (the gzip budget)
+   and not with every reveal: a rule keyed on no class restyles every element
+   on the page when its sheet lands (tests/test_finder_open_restyle.py). */
 
 /* The span a source was quoted for, marked in the note it opens (CHAT_PLAN 8
    row 7, `markNotePassage`): a highlight range, so the card's markup is

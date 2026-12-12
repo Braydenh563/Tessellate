@@ -30,7 +30,7 @@ from tessellate.api.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
 from tessellate.core.database import MediaUpload
 from tessellate.repo import categories as categories_repo
-from tessellate.api.chat_meta import meta_event
+from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
 from tessellate.repo import uploads as uploads_repo
@@ -920,7 +920,7 @@ def _meta_event(req: _StreamRequest, prepared: dict, t: _Turn) -> dict:
     else:
         answered_by = req.model_manager.served_chat_model(req.ollama) if t.will_answer else None
     return meta_event(
-        raw_results=[] if prepared.get("tool_read") or prepared.get("quiz_turn") else [r.model_dump(mode="json") for r in prepared["raw_results"]],
+        raw_results=[] if prepared.get("tool_read") or prepared.get("quiz_turn") else [lean_row(r.model_dump(mode="json")) for r in prepared["raw_results"]],
         picture_alts=prepared.get("picture_alts") or {},
         picture_sizes=prepared.get("picture_sizes") or {},
         search_mode=prepared["search_mode"],

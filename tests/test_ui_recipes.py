@@ -5729,7 +5729,7 @@ def test_a_date_or_time_field_is_the_picker_recipe() -> None:
     read typed words with `ai/when`, never a second picker built by hand."""
     selects = with_pieces("sheets-selects.js")
     boot = selects[selects.index("function watchForSelects()"):]
-    boot = boot[: boot.index("new MutationObserver")]
+    boot = boot[: boot.index("bodyNodesAdded.records.push")]
     assert 'querySelectorAll(\'input:is([type="date"], [type="time"], [type="datetime-local"])\')' in boot and "enhanceDateField(field)" in boot
     body = selects[selects.index("function enhanceDateField(input)"):]
     body = body[: body.index("\n}\n")]
@@ -8295,7 +8295,7 @@ def test_the_help_accordion_is_thirteen_named_groups_drawn_by_one_builder() -> N
 
     assert tuple(title for title, _ in HELP_GROUPS) == HELP_ACCORDIONS
     js = frontend_text("settings-find.js")
-    draw = js[js.index("function renderHelpTopics()") :][:1800]
+    draw = js[js.index("function renderHelpTopics(") :][:2200]
     assert 'list.className = "help-accordion"' in draw and "list.dataset.helpGroup = group.title" in draw
     assert 'document.createElement("h3")' in draw, "a group head is an h3 above its accordion"
     row = js[js.index("function helpTopicRow(") :][:600]

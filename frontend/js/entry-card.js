@@ -222,7 +222,7 @@
             } else {
               await apiJson("/entries", {
                 method: "POST",
-                body: JSON.stringify({ content: text, parent_id: entry.id }),
+                body: JSON.stringify({ content: text, parent_id: entry.id, defer_filing: true }),
               });
               toast("Thread continued.");
             }

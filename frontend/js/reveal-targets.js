@@ -714,6 +714,8 @@
       range = passageRange(body, passage);
     }
     if (!range) return false;
+    //: The tint's sheet comes with the first mark (`LAZY_MODULES.sourceQuote`); the range shows as it lands.
+    ensureModule("sourceQuote");
     CSS.highlights.set("source-quote", new window.Highlight(range));
     clearTimeout(markNotePassage.timer);
     markNotePassage.timer = setTimeout(() => CSS.highlights.delete("source-quote"), 8000);

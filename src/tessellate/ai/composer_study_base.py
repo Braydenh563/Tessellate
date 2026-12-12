@@ -86,6 +86,8 @@ class Ctx:
     #: The live documents of one file type, `file_type -> [{id, title}]`, newest
     #: edit first: a kind noun ("my diagrams") reads its store (L-chat-339).
     documents_of: object = None
+    #: `() -> notes` holding an unticked box past the cut pool, read only by "what is left" (L-general-526).
+    older_open: object = None
 
     @property
     def mood(self) -> compose.Mood:

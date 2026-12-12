@@ -153,13 +153,11 @@ onDomReady(() => onSurface("library", () => {
       event.target.value = "";
     })
   );
-  // Filter as you type. No debounce: the list is already in memory after the
-  // first fetch and re-rendering it is cheap, unlike the semantic searches
-  // elsewhere that a debounce exists to protect.
-  $("library-docs-search")?.addEventListener("input", () => {
+  //: A search is a request (`GET /documents?q=`: title and content, server-side), so it waits for the shared pause: 25 keys were 25 requests (L-general-512).
+  $("library-docs-search")?.addEventListener("input", debounced(() => {
     libraryDocsCurrentPage = 1; // a new search can move a document off whatever page it was on
     renderLibraryDocuments();
-  });
+  }));
   const docsPageSizeSelect = $("library-docs-page-size");
   if (docsPageSizeSelect) {
     docsPageSizeSelect.value = libraryDocsPageSize;
