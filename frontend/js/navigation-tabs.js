@@ -473,22 +473,9 @@ function showNotesSection(name, { focus = false } = {}) {
   if (name === "goals") {
     ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
   }
-  // A sub-tab move is a navigation, so it becomes a history step too. Recorded
-  // against the Notes tab specifically because that is the tab these sections
-  // belong to: switchTab records its own entry when the *tab* changes, and
-  // recordTabVisit ignores a repeat of where you already are, so arriving at
-  // Notes and then landing on a section does not produce two entries.
-  //
-  // **Only when Notes is the tab on screen** (INBOX 311). Setting a hidden
-  // tab's default section is not a navigation, and two boot steps do exactly
-  // that: `initNotesSubtabs` ends by selecting whichever section was last
-  // open, and the first `loadEntries` selects browse. Measured on a fresh
-  // load that never left the Dashboard, the stack was
-  // `["notes:browse", "dashboard", "notes:browse"]` with the pin on the last,
-  // so the history claimed you were in Notes while the Dashboard was drawn,
-  // Back went somewhere you had never been, and the owner reported exactly
-  // that. `revealTab` writes `activeTab` before any of a tab's own loading
-  // runs, so by the time a real arrival calls this, it reads "notes".
+  //: A sub-tab move is a history step, **only when Notes is the tab on screen** (INBOX 311): boot sets a
+  //: hidden tab's default section twice (`initNotesSubtabs`, the first `loadEntries`), and recording those
+  //: left `["notes:browse", "dashboard", "notes:browse"]` while the Dashboard was drawn, so Back went nowhere real.
   if ((prefs.get("activeTab", null) || "dashboard") === "notes") {
     recordTabVisit("notes", wanted);
   }

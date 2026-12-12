@@ -78,7 +78,9 @@ def defects(text: str) -> list[str]:
         found.append("doubled article")
     if "**" in own or "__" in own:
         found.append("markdown")
-    if re.search(r"\w:(?=[,.;]|\s+and\b|\s+each\b|$)", plain, re.M):
+    #: A group's heading ("Two more notes touch on X only loosely:") ends on its colon by design (L-chat-490).
+    headless = re.sub(r"(?m)^\w+ more notes? touch(?:es)? on .+:$", "", plain)
+    if re.search(r"\w:(?=[,.;]|\s+and\b|\s+each\b|$)", headless, re.M):
         found.append("name keeps its colon")
     if re.search(r"\bhere are some refined\b(?!,)", plain, re.I):
         found.append("cut opening as a name")

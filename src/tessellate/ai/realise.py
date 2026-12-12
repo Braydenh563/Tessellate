@@ -274,16 +274,6 @@ def count_word(n: int) -> str:
     return _NUMBERS[n] if 0 <= n < len(_NUMBERS) else str(n)
 
 
-def own_casing(label: str, texts) -> str:  # noqa: ANN001
-    """`label` as the first of `texts` writes it ("aws" is "AWS", "japan" is "Japan"); a label already
-    carrying a capital, or one the texts only write in lower case, is returned as it came (L-chat-491)."""
-    if not label or not label.islower():
-        return label
-    pattern = re.compile(rf"(?<!\w){re.escape(label)}(?!\w)", re.I)
-    hits = [hit.group(0) for text in texts for hit in pattern.finditer(str(text or "")) if not hit.group(0).islower()]
-    return next((h for h in hits if sum(c.isupper() for c in h) > 1), hits[0] if hits else label)
-
-
 def counted(n: int, noun: str, plural: str = "") -> str:
     """"one note", "six reminders", "no reminders": a count in words up to twelve with
     its noun in the right number (fable-composer-1110 F7.6); "dated item" takes "dated items"."""
