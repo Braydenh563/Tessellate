@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9691, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13961, test files 4115, tests 28887, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9691, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13961, test files 4116, tests 28889, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9691)
 
@@ -361,7 +361,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `_loadEntries` | frontend/js/notes-list-load.js:160 |
 | `clearSkeletons` | frontend/js/notes-list-load.js:25 |
-| `dockConnectionsInRail` | frontend/js/notes-list-load.js:721 |
+| `dockConnectionsInRail` | frontend/js/notes-list-load.js:725 |
 | `ensureCardCounts` | frontend/js/notes-list-load.js:524 |
 | `ensureMapChipsFor` | frontend/js/notes-list-load.js:577 |
 | `ensureOneCardCount` | frontend/js/notes-list-load.js:535 |
@@ -370,7 +370,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteFold` | frontend/js/notes-list-load.js:72 |
 | `noteTopicChip` | frontend/js/notes-list-load.js:448 |
 | `notesListIdle` | frontend/js/notes-list-load.js:66 |
-| `notesRailFocusSubject` | frontend/js/notes-list-load.js:714 |
+| `notesRailFocusSubject` | frontend/js/notes-list-load.js:718 |
 | `notesRailHiddenByChoice` | frontend/js/notes-list-load.js:631 |
 | `notesRailSync` | frontend/js/notes-list-load.js:642 |
 | `notesRailWanted` | frontend/js/notes-list-load.js:659 |
@@ -383,7 +383,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderNotesRail` | frontend/js/notes-list-load.js:678 |
 | `scheduleEntriesProgress` | frontend/js/notes-list-load.js:142 |
 | `scheduleNotesRail` | frontend/js/notes-list-load.js:654 |
-| `setNotesRailHidden` | frontend/js/notes-list-load.js:727 |
+| `setNotesRailHidden` | frontend/js/notes-list-load.js:731 |
 | `skeletonRemember` | frontend/js/notes-list-load.js:4 |
 | `syncNotesRailToggle` | frontend/js/notes-list-load.js:667 |
 | `topicRepeatsTag` | frontend/js/notes-list-load.js:442 |
@@ -8042,7 +8042,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `initEntryListKeyboardNav` | frontend/js/notes-wire.js:23 |
-| `offerWikiRename` | frontend/js/notes-wire.js:182 |
+| `offerWikiRename` | frontend/js/notes-wire.js:185 |
 | `selectNoteRange` | frontend/js/notes-wire.js:7 |
 
 ### frontend/js/notifications.js (10)
@@ -35739,7 +35739,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28887)
+## Tests (28889)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38382,6 +38382,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_section_crossfade_l414.py | 2 |
 | tests/test_notes_section_fade.py | 2 |
 | tests/test_notes_select_tick.py | 4 |
+| tests/test_notes_show_527.py | 2 |
 | tests/test_notes_sidebar_257.py | 12 |
 | tests/test_notes_sidebar_exclusive_323.py | 2 |
 | tests/test_notes_sidebar_find_l592.py | 2 |

@@ -164,7 +164,10 @@ window.wireNotesRail = function wireNotesRail() {
           //: builds rows, and a box read here paid a style pass on every scroll step, 199 to 283 ms
           //: in ten wheel steps at 4x CPU (L-ui-modernisation-334).
           if (target.id === "entry-list") {
-            if ((borderBoxSize?.[0]?.inlineSize ?? contentRect.width) >= NOTES_RAIL_MIN_READING) continue;
+            //: A width of 0 is the list not drawn (Notes left), not a cramped one (L-general-527): taking the column then made
+            //: every return lay the list out four times (1114 px, 4 columns, the column back at 804 px, 2 columns).
+            const width = borderBoxSize?.[0]?.inlineSize ?? contentRect.width;
+            if (!width || width >= NOTES_RAIL_MIN_READING) continue;
             const rail = $("notes-rail");
             rail.hidden = true;
             rail.dataset.cramped = "1";
