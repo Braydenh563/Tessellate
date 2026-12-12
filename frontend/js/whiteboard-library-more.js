@@ -121,7 +121,8 @@
   }
 
   async function entriesFor(mode) {
-    if (!wbLibState.lib) await wbLoadLibrary();
+    //: Every set, not only the folds the panel shows (`wbLibWantSets`).
+    await wbLoadLibrary({ all: true });
     const all = wbLibEntries().filter((e) => !HIDDEN_KINDS.has(e.kind));
     return mode === "replace" ? all.filter((e) => replacement(e)) : all;
   }

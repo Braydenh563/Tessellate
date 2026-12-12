@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 0 | 0 | 23 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 45 | 0 | 0 | 0 | 45 |
-| all | 0 | 75 | 0 | 0 | 0 | 75 |
+| general | 0 | 44 | 0 | 0 | 0 | 44 |
+| all | 0 | 74 | 0 | 0 | 0 | 74 |
 
 ## graph
 
@@ -84,7 +84,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-469** `general` open, M: Composer drops qualifiers (private, in the bin) and falls back to the total; exact title not ranked first. From deep-audit-notes 2026-12-12 #10. Evidence: 'how many private notes' and 'in the bin' answer 'You have 199 notes'; exact title not first
 - [ ] **L-general-476** `general` open, S: Lightbox .txt preview logs 4 sandbox script errors. From deep-audit-notes 2026-12-12 #17. Evidence: lightbox att.txt: 4 'Blocked script execution in about:blank' errors
 - [ ] **L-general-495** `general` open, S: Marquee pointerdown on a big board ran 718 ms once; reproduce under a profile. From deep-audit-perf 2026-12-12. Evidence: #5 #whiteboard-container pointerdown, input delay 840 ms
-- [ ] **L-general-497** `general` open, M: Opening a 300-object board: 1,490 ms blocking, 19 listeners per object, shape catalogue loaded eagerly, thumbnail state read 6x. From deep-audit-perf 2026-12-12. Evidence: #7 renderWbObjects 706 ms; drawio-templates.json 51,852 b; fix-perf1 2026-12-12, not built: open on 300 cards (fp1/nudge.js, 4x) adds 5,852 listeners (19.5 per object) and fetches 17 Library sets because the Library side was left open (saved side state); thumbnail/state is now read once per open and again only after a row changes (L-general-496). Next: delegate the object listeners on #wb-html-layer; fetch a set when its fold opens, every set on a search
 - [ ] **L-general-498** `general` open, M: Settings rebuilt from nothing on every open (+7,810 nodes, 448 ms warm); built during boot. From deep-audit-perf 2026-12-12. Evidence: #8 settings-body.js go; cold 1,729 ms
 - [ ] **L-general-499** `general` open, L: Hidden tabs stay in style; recalc 74.6 to 168.6 ms as nodes grow 3,970 to 15,353; Library list not windowed. From deep-audit-perf 2026-12-12. Evidence: #9 node counts per tab walk
 - [ ] **L-general-500** `general` open, S: Notes subtab switch forces layout to restart an animation (102-202 ms). From deep-audit-perf 2026-12-12. Evidence: #11 navigation-tabs.js:~470 void arriving.offsetWidth

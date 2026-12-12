@@ -2374,12 +2374,12 @@ def test_every_right_click_menu_has_a_long_press_twin():
     joined the count with Phase 11 item 4 (the hold that opens the node menu,
     and arms the lasso on the empty map) and whiteboard.js with item 7.
 
-    whiteboard.js has a fifth right-click, bound through d3 as
-    `.on("contextmenu.wbctx")` on a selection that is rebound on every
-    render, and it keeps its own hold for that reason: d3's namespaced `.on`
-    replaces a listener per rebind, while `addEventListener` would stack one
-    per render. It is not counted here because the pattern above does not
-    match it, which is the honest state of it rather than an oversight.
+    whiteboard.js has a fifth right-click, the board items' own
+    (`wbWireContextMenu`), and it keeps its own hold: it was bound through d3
+    on every render's new items, and since L-general-507 it is one listener
+    per layer that finds the item under the event, with its touch hold beside
+    it in the same function. It is taken out of the count by name and its
+    hold is asserted directly below.
     """
     #: whiteboard-map.js since the mind map layer was split out of
     #: whiteboard.js (2026-09-24); its node and edge menus came with it.
@@ -2391,6 +2391,12 @@ def test_every_right_click_menu_has_a_long_press_twin():
         #: The selection bubble's return is not a menu: a finger already has the
         #: system's own selection bar, and the helper steps aside for touch.
         right_clicks -= text.count('addEventListener("contextmenu", selectionRestoreOnContextMenu)')
+        #: The board items' menu, with its own hold (the docstring).
+        own = 'layer.addEventListener("contextmenu", (event) => {'
+        if own in text:
+            hold = text[text.index(own) :][:2500]
+            assert 'layer.addEventListener("pointerdown"' in hold and 'event.pointerType !== "touch"' in hold
+            right_clicks -= 1
         calls = len(re.findall(r"\bwireLongPress\(", text))
         holds = calls - (1 if name == "app.js" else 0)  # app.js holds the definition
         assert right_clicks == holds, f"{name}: {right_clicks} right-click menus, {holds} long-press twins"

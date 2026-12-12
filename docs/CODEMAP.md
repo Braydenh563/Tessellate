@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9642, frontend ids 2928, CSS sections 557, backend routes 798, backend modules 13851, test files 4025, tests 28468, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9644, frontend ids 2928, CSS sections 557, backend routes 798, backend modules 13851, test files 4026, tests 28470, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9642)
+## Frontend functions (9644)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -11236,15 +11236,15 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbPathBBox` | frontend/js/whiteboard-items-drag.js:415 |
 | `wbTransformPathD` | frontend/js/whiteboard-items-drag.js:267 |
 
-### frontend/js/whiteboard-items.js (36)
+### frontend/js/whiteboard-items.js (37)
 
 | Name | File:line |
 |---|---|
 | `objectRotateDrag` | frontend/js/whiteboard-items.js:796 |
-| `renderWbObjects` | frontend/js/whiteboard-items.js:1218 |
+| `renderWbObjects` | frontend/js/whiteboard-items.js:1236 |
 | `resizeDrag` | frontend/js/whiteboard-items.js:717 |
 | `wbApplyMoveRun` | frontend/js/whiteboard-items.js:559 |
-| `wbBuildObject` | frontend/js/whiteboard-items.js:1015 |
+| `wbBuildObject` | frontend/js/whiteboard-items.js:1033 |
 | `wbBuildObjectHandles` | frontend/js/whiteboard-items.js:856 |
 | `wbBuildObjectImage` | frontend/js/whiteboard-items.js:879 |
 | `wbBuildObjectText` | frontend/js/whiteboard-items.js:907 |
@@ -11256,11 +11256,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbFitImage` | frontend/js/whiteboard-items.js:263 |
 | `wbImageFitHeight` | frontend/js/whiteboard-items.js:256 |
 | `wbMapNodeTakeBack` | frontend/js/whiteboard-items.js:573 |
-| `wbMeasureMapNodes` | frontend/js/whiteboard-items.js:1169 |
+| `wbMeasureMapNodes` | frontend/js/whiteboard-items.js:1187 |
 | `wbObjectDrag` | frontend/js/whiteboard-items.js:642 |
 | `wbObjectGripDrag` | frontend/js/whiteboard-items.js:703 |
 | `wbObjectHeight` | frontend/js/whiteboard-items.js:635 |
-| `wbPaintObject` | frontend/js/whiteboard-items.js:1055 |
+| `wbPaintObject` | frontend/js/whiteboard-items.js:1073 |
 | `wbPaintStickyDates` | frontend/js/whiteboard-items.js:587 |
 | `wbResetRotation` | frontend/js/whiteboard-items.js:158 |
 | `wbResizeHandleTitle` | frontend/js/whiteboard-items.js:247 |
@@ -11276,6 +11276,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbSketchSetProps` | frontend/js/whiteboard-items.js:536 |
 | `wbStickyRemind` | frontend/js/whiteboard-items.js:620 |
 | `wbTakeMoveRun` | frontend/js/whiteboard-items.js:553 |
+| `wbWireObjectText` | frontend/js/whiteboard-items.js:945 |
 
 ### frontend/js/whiteboard-keys.js (17)
 
@@ -11415,90 +11416,91 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `close` | frontend/js/whiteboard-library-more.js:112 |
 | `entriesFor` | frontend/js/whiteboard-library-more.js:123 |
-| `gripPress` | frontend/js/whiteboard-library-more.js:325 |
-| `isLinkRow` | frontend/js/whiteboard-library-more.js:498 |
-| `openPicker` | frontend/js/whiteboard-library-more.js:152 |
+| `gripPress` | frontend/js/whiteboard-library-more.js:326 |
+| `isLinkRow` | frontend/js/whiteboard-library-more.js:499 |
+| `openPicker` | frontend/js/whiteboard-library-more.js:153 |
 | `pointerClient` | frontend/js/whiteboard-library-more.js:117 |
 | `rankEntries` | frontend/js/whiteboard-library-more.js:71 |
-| `refKey` | frontend/js/whiteboard-library-more.js:507 |
-| `refOf` | frontend/js/whiteboard-library-more.js:499 |
+| `refKey` | frontend/js/whiteboard-library-more.js:508 |
+| `refOf` | frontend/js/whiteboard-library-more.js:500 |
 | `replaceData` | frontend/js/whiteboard-library-more.js:29 |
-| `replaceWith` | frontend/js/whiteboard-library-more.js:130 |
+| `replaceWith` | frontend/js/whiteboard-library-more.js:131 |
 | `replacement` | frontend/js/whiteboard-library-more.js:16 |
-| `splitData` | frontend/js/whiteboard-library-more.js:447 |
-| `splitLink` | frontend/js/whiteboard-library-more.js:463 |
-| `splitPorts` | frontend/js/whiteboard-library-more.js:437 |
+| `splitData` | frontend/js/whiteboard-library-more.js:448 |
+| `splitLink` | frontend/js/whiteboard-library-more.js:464 |
+| `splitPorts` | frontend/js/whiteboard-library-more.js:438 |
 | `startEntries` | frontend/js/whiteboard-library-more.js:92 |
 | `wordForms` | frontend/js/whiteboard-library-more.js:50 |
 
-### frontend/js/whiteboard-library.js (66)
+### frontend/js/whiteboard-library.js (67)
 
 | Name | File:line |
 |---|---|
 | `wbCloseSidebar` | frontend/js/whiteboard-library.js:121 |
-| `wbLibAnnounceCount` | frontend/js/whiteboard-library.js:608 |
-| `wbLibApplyPalette` | frontend/js/whiteboard-library.js:891 |
-| `wbLibApplyStyle` | frontend/js/whiteboard-library.js:876 |
-| `wbLibBranchOf` | frontend/js/whiteboard-library.js:1272 |
-| `wbLibCentre` | frontend/js/whiteboard-library.js:645 |
-| `wbLibContentBox` | frontend/js/whiteboard-library.js:663 |
-| `wbLibCreate` | frontend/js/whiteboard-library.js:1145 |
-| `wbLibDelete` | frontend/js/whiteboard-library.js:1044 |
-| `wbLibDuplicate` | frontend/js/whiteboard-library.js:1021 |
-| `wbLibEmptyYours` | frontend/js/whiteboard-library.js:599 |
-| `wbLibEntries` | frontend/js/whiteboard-library.js:232 |
-| `wbLibExport` | frontend/js/whiteboard-library.js:1336 |
-| `wbLibFits` | frontend/js/whiteboard-library.js:307 |
-| `wbLibGrabPoint` | frontend/js/whiteboard-library.js:693 |
-| `wbLibGroup` | frontend/js/whiteboard-library.js:447 |
-| `wbLibIconEntry` | frontend/js/whiteboard-library.js:257 |
-| `wbLibImportFile` | frontend/js/whiteboard-library.js:1360 |
-| `wbLibInk` | frontend/js/whiteboard-library.js:634 |
-| `wbLibMenuItems` | frontend/js/whiteboard-library.js:926 |
-| `wbLibMove` | frontend/js/whiteboard-library.js:1035 |
-| `wbLibNewBoardFrom` | frontend/js/whiteboard-library.js:856 |
-| `wbLibNewLibrary` | frontend/js/whiteboard-library.js:1390 |
-| `wbLibOpenMenu` | frontend/js/whiteboard-library.js:971 |
-| `wbLibPairStep` | frontend/js/whiteboard-library.js:843 |
-| `wbLibPanelMenu` | frontend/js/whiteboard-library.js:1398 |
-| `wbLibPeekClose` | frontend/js/whiteboard-library.js:373 |
-| `wbLibPeekOpen` | frontend/js/whiteboard-library.js:380 |
-| `wbLibPeekSoon` | frontend/js/whiteboard-library.js:411 |
-| `wbLibPlace` | frontend/js/whiteboard-library.js:725 |
-| `wbLibRefBody` | frontend/js/whiteboard-library.js:715 |
-| `wbLibRename` | frontend/js/whiteboard-library.js:998 |
-| `wbLibReplace` | frontend/js/whiteboard-library.js:1060 |
-| `wbLibSelectionPayload` | frontend/js/whiteboard-library.js:1080 |
-| `wbLibSetActive` | frontend/js/whiteboard-library.js:614 |
-| `wbLibTags` | frontend/js/whiteboard-library.js:1009 |
-| `wbLibThumb` | frontend/js/whiteboard-library.js:317 |
-| `wbLibTile` | frontend/js/whiteboard-library.js:417 |
-| `wbLibToggleFavourite` | frontend/js/whiteboard-library.js:978 |
-| `wbLibVisibleTiles` | frontend/js/whiteboard-library.js:628 |
-| `wbLoadIcons` | frontend/js/whiteboard-library.js:219 |
-| `wbLoadLibrary` | frontend/js/whiteboard-library.js:168 |
-| `wbLoadShapeSets` | frontend/js/whiteboard-library.js:205 |
+| `wbLibAnnounceCount` | frontend/js/whiteboard-library.js:637 |
+| `wbLibApplyPalette` | frontend/js/whiteboard-library.js:920 |
+| `wbLibApplyStyle` | frontend/js/whiteboard-library.js:905 |
+| `wbLibBranchOf` | frontend/js/whiteboard-library.js:1301 |
+| `wbLibCentre` | frontend/js/whiteboard-library.js:674 |
+| `wbLibContentBox` | frontend/js/whiteboard-library.js:692 |
+| `wbLibCreate` | frontend/js/whiteboard-library.js:1174 |
+| `wbLibDelete` | frontend/js/whiteboard-library.js:1073 |
+| `wbLibDuplicate` | frontend/js/whiteboard-library.js:1050 |
+| `wbLibEmptyYours` | frontend/js/whiteboard-library.js:628 |
+| `wbLibEntries` | frontend/js/whiteboard-library.js:252 |
+| `wbLibExport` | frontend/js/whiteboard-library.js:1365 |
+| `wbLibFits` | frontend/js/whiteboard-library.js:327 |
+| `wbLibGrabPoint` | frontend/js/whiteboard-library.js:722 |
+| `wbLibGroup` | frontend/js/whiteboard-library.js:467 |
+| `wbLibIconEntry` | frontend/js/whiteboard-library.js:277 |
+| `wbLibImportFile` | frontend/js/whiteboard-library.js:1389 |
+| `wbLibInk` | frontend/js/whiteboard-library.js:663 |
+| `wbLibMenuItems` | frontend/js/whiteboard-library.js:955 |
+| `wbLibMove` | frontend/js/whiteboard-library.js:1064 |
+| `wbLibNewBoardFrom` | frontend/js/whiteboard-library.js:885 |
+| `wbLibNewLibrary` | frontend/js/whiteboard-library.js:1419 |
+| `wbLibOpenMenu` | frontend/js/whiteboard-library.js:1000 |
+| `wbLibPairStep` | frontend/js/whiteboard-library.js:872 |
+| `wbLibPanelMenu` | frontend/js/whiteboard-library.js:1427 |
+| `wbLibPeekClose` | frontend/js/whiteboard-library.js:393 |
+| `wbLibPeekOpen` | frontend/js/whiteboard-library.js:400 |
+| `wbLibPeekSoon` | frontend/js/whiteboard-library.js:431 |
+| `wbLibPlace` | frontend/js/whiteboard-library.js:754 |
+| `wbLibRefBody` | frontend/js/whiteboard-library.js:744 |
+| `wbLibRename` | frontend/js/whiteboard-library.js:1027 |
+| `wbLibReplace` | frontend/js/whiteboard-library.js:1089 |
+| `wbLibSelectionPayload` | frontend/js/whiteboard-library.js:1109 |
+| `wbLibSetActive` | frontend/js/whiteboard-library.js:643 |
+| `wbLibTags` | frontend/js/whiteboard-library.js:1038 |
+| `wbLibThumb` | frontend/js/whiteboard-library.js:337 |
+| `wbLibTile` | frontend/js/whiteboard-library.js:437 |
+| `wbLibToggleFavourite` | frontend/js/whiteboard-library.js:1007 |
+| `wbLibVisibleTiles` | frontend/js/whiteboard-library.js:657 |
+| `wbLibWantSets` | frontend/js/whiteboard-library.js:178 |
+| `wbLoadIcons` | frontend/js/whiteboard-library.js:239 |
+| `wbLoadLibrary` | frontend/js/whiteboard-library.js:188 |
+| `wbLoadShapeSets` | frontend/js/whiteboard-library.js:225 |
 | `wbOpenSidebar` | frontend/js/whiteboard-library.js:69 |
-| `wbOpenStickerPicker` | frontend/js/whiteboard-library.js:296 |
-| `wbPageFocus` | frontend/js/whiteboard-library.js:1746 |
-| `wbPageGo` | frontend/js/whiteboard-library.js:1756 |
-| `wbPageMenu` | frontend/js/whiteboard-library.js:1811 |
-| `wbPageMove` | frontend/js/whiteboard-library.js:1768 |
-| `wbPagePresent` | frontend/js/whiteboard-library.js:1827 |
-| `wbPageRename` | frontend/js/whiteboard-library.js:1793 |
-| `wbPlaceSticker` | frontend/js/whiteboard-library.js:274 |
-| `wbRenderLibrary` | frontend/js/whiteboard-library.js:487 |
-| `wbRenderPages` | frontend/js/whiteboard-library.js:1706 |
+| `wbOpenStickerPicker` | frontend/js/whiteboard-library.js:316 |
+| `wbPageFocus` | frontend/js/whiteboard-library.js:1775 |
+| `wbPageGo` | frontend/js/whiteboard-library.js:1785 |
+| `wbPageMenu` | frontend/js/whiteboard-library.js:1840 |
+| `wbPageMove` | frontend/js/whiteboard-library.js:1797 |
+| `wbPagePresent` | frontend/js/whiteboard-library.js:1856 |
+| `wbPageRename` | frontend/js/whiteboard-library.js:1822 |
+| `wbPlaceSticker` | frontend/js/whiteboard-library.js:294 |
+| `wbRenderLibrary` | frontend/js/whiteboard-library.js:508 |
+| `wbRenderPages` | frontend/js/whiteboard-library.js:1735 |
 | `wbRenderSideMap` | frontend/js/whiteboard-library.js:159 |
-| `wbSaveBoardAsTemplate` | frontend/js/whiteboard-library.js:1300 |
-| `wbSaveBranchToLibrary` | frontend/js/whiteboard-library.js:1286 |
-| `wbSavePaletteToLibrary` | frontend/js/whiteboard-library.js:1230 |
-| `wbSavePresetToLibrary` | frontend/js/whiteboard-library.js:1250 |
-| `wbSaveSelectionToLibrary` | frontend/js/whiteboard-library.js:1168 |
-| `wbSaveShapeToLibrary` | frontend/js/whiteboard-library.js:1182 |
+| `wbSaveBoardAsTemplate` | frontend/js/whiteboard-library.js:1329 |
+| `wbSaveBranchToLibrary` | frontend/js/whiteboard-library.js:1315 |
+| `wbSavePaletteToLibrary` | frontend/js/whiteboard-library.js:1259 |
+| `wbSavePresetToLibrary` | frontend/js/whiteboard-library.js:1279 |
+| `wbSaveSelectionToLibrary` | frontend/js/whiteboard-library.js:1197 |
+| `wbSaveShapeToLibrary` | frontend/js/whiteboard-library.js:1211 |
 | `wbSaveSideState` | frontend/js/whiteboard-library.js:59 |
-| `wbSaveStyleToLibrary` | frontend/js/whiteboard-library.js:1208 |
-| `wbSideRefreshSoon` | frontend/js/whiteboard-library.js:1925 |
+| `wbSaveStyleToLibrary` | frontend/js/whiteboard-library.js:1237 |
+| `wbSideRefreshSoon` | frontend/js/whiteboard-library.js:1954 |
 | `wbSideState` | frontend/js/whiteboard-library.js:54 |
 | `wbSyncSidebarKind` | frontend/js/whiteboard-library.js:140 |
 
@@ -12212,7 +12214,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbRenderCloneGrips` | frontend/js/whiteboard-place.js:334 |
 | `wbViewCentre` | frontend/js/whiteboard-place.js:101 |
 | `wbVisibleCanvasRect` | frontend/js/whiteboard-place.js:81 |
-| `wbWireContextMenu` | frontend/js/whiteboard-place.js:471 |
+| `wbWireContextMenu` | frontend/js/whiteboard-place.js:475 |
 
 ### frontend/js/whiteboard-pointer-more.js (2)
 
@@ -35496,7 +35498,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28468)
+## Tests (28470)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38352,6 +38354,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_perf_budget.py | 2 |
 | tests/test_perf_hot_paths.py | 10 |
 | tests/test_perf_mode.py | 3 |
+| tests/test_perf_rows_1212.py | 2 |
 | tests/test_perf_w25_1110.py | 3 |
 | tests/test_perf_w30_1110.py | 2 |
 | tests/test_persona_atlas.py | 6 |
@@ -39953,12 +39956,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:119 |
+| Needs hardware | docs/roadmap/LEDGER.md:118 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:115 |
+| Owner calls | docs/roadmap/LEDGER.md:114 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40140,7 +40143,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:124 |
+| Plan session briefs | docs/roadmap/LEDGER.md:123 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40202,25 +40205,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:140 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:224 |
+| chat | docs/roadmap/LEDGER.md:139 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:223 |
 | documents | docs/roadmap/LEDGER.md:33 |
-| documents | docs/roadmap/LEDGER.md:164 |
+| documents | docs/roadmap/LEDGER.md:163 |
 | general | docs/roadmap/LEDGER.md:68 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:128 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:236 |
+| graph | docs/roadmap/LEDGER.md:127 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:235 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:36 |
-| mindmap | docs/roadmap/LEDGER.md:176 |
+| mindmap | docs/roadmap/LEDGER.md:175 |
 | timeline | docs/roadmap/LEDGER.md:63 |
-| timeline | docs/roadmap/LEDGER.md:200 |
+| timeline | docs/roadmap/LEDGER.md:199 |
 | ui-modernisation | docs/roadmap/LEDGER.md:38 |
-| ui-modernisation | docs/roadmap/LEDGER.md:188 |
+| ui-modernisation | docs/roadmap/LEDGER.md:187 |
 | whiteboard | docs/roadmap/LEDGER.md:31 |
-| whiteboard | docs/roadmap/LEDGER.md:152 |
+| whiteboard | docs/roadmap/LEDGER.md:151 |
 | world-class | docs/roadmap/LEDGER.md:66 |
-| world-class | docs/roadmap/LEDGER.md:212 |
+| world-class | docs/roadmap/LEDGER.md:211 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

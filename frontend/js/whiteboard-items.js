@@ -934,10 +934,28 @@
       .style("color", d.data.color ? wbReadableInk(d.data.color, d.data.bg || wbBoardBg()) : "")
       .style("font-size", d.data.font_size ? `${d.data.font_size}px` : "")
       .text(d.data.content || "");
+    //: Its blur, input, keys, press and double-click are the layer's
+    //: (`wbWireObjectText`), not five listeners on each box (L-general-507).
+  }
+
+  //: **A text box's own listeners, once per layer** (L-general-507: five per
+  //: box, 1,500 on a 300-object board). Each runs with `this` as the box's
+  //: `.wb-text-content` and `d` as its object's current datum; `focusout` is
+  //: the box's blur, which does not bubble.
+  function wbWireObjectText(layer) {
+    if (!layer || layer._wbTextWired) return;
+    layer._wbTextWired = true;
+    const on = (type, fn) => layer.addEventListener(type, (event) => {
+      const content = event.target?.closest?.(".wb-text-content");
+      const object = content?.parentNode;
+      if (!object || object.parentNode !== layer || !object.__data__) return;
+      if (type === "focusout" && event.target !== content) return;
+      fn.call(content, object.__data__, event);
+    });
     // Saved on blur, not on every keystroke, a PUT per character would
     // flood the server and make undo/redo of everything *else* land
     // between two half-typed states.
-    content.on("blur", function () {
+    on("focusout", function (d) {
       wbEndTextEdit(this);
       const edited = wbEditedText(this);
       //: Unchanged: nothing to save or record, but the box still goes back
@@ -964,7 +982,7 @@
       //: screen until some other change repainted the board.
       if (formatted) wbScheduleRender();
     });
-    content.on("input", function () {
+    on("input", function (d) {
       if (this.isContentEditable) wbGrowBoxToWords(this, d);
     });
     // Typing is text-box business, not the canvas's: Delete/Backspace
@@ -973,7 +991,7 @@
     // on actually being in edit mode now: a box that is not being edited
     // has to let the pointer through to the object's own drag, and its
     // Delete key belongs to the canvas again.
-    content.on("keydown", function (event) {
+    on("keydown", function (d, event) {
       if (!this.isContentEditable) return;
       event.stopPropagation();
       //: **Escape ends the edit and leaves the box selected** (INBOX 445),
@@ -1001,10 +1019,10 @@
         wbCreateSticky(0, 0, { x: d.x + d.width + 24, y: d.y, w: d.width, h: d.height }, d);
       }
     });
-    content.on("pointerdown", function (event) {
+    on("pointerdown", function (d, event) {
       if (this.isContentEditable) event.stopPropagation();
     });
-    content.on("dblclick", function (event) {
+    on("dblclick", function (d, event) {
       event.stopPropagation();
       if (wbJustDrilled()) return;
       wbBeginTextEdit(this);
@@ -1272,6 +1290,7 @@
       });
 
     objectEnter.each(function (d) { wbBuildObject.call(this, d, gripDrag); });
+    wbWireObjectText(canvas.node());
 
     wbWireContextMenu(objectEnter, "object");
 
