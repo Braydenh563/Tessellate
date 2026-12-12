@@ -23,6 +23,12 @@ def _function(text: str, name: str) -> str:
     return text[start : text.index("\n}\n", start) + 3]
 
 
+def _with_parts(text: str, name: str) -> str:
+    """A function and the parts hung on it (L-documents-232: `docRunPanel.parts`, `docDebugView.parts`)."""
+    start = text.index(f"function {name}(")
+    return text[start : text.index("\n};\n", text.index(f"{name}.parts = {{")) + 4]
+
+
 def test_the_keys_are_vscodes_and_the_stepping_ones_wait_for_a_session():
     ext = _function(CODE, "docDebugExtension")
     for key in ('"F5"', '"Shift-F5"', '"F9"', '"F10"', '"F11"', '"Shift-F11"'):
@@ -43,12 +49,12 @@ def test_the_palette_rows_name_the_same_keys():
 
 
 def test_the_debug_tab_is_a_tab_strip_and_four_views():
-    panel = _function(CODE, "docRunPanel")
+    panel = _with_parts(CODE, "docRunPanel")
     #: Brief 71's dock: Debug is a row of `DOC_PANEL_TABS`, its pane the view.
     assert 'tabList.className = "tabs-line cm-panel-tabs";' in panel and 'tabList.setAttribute("role", "tablist");' in panel
-    assert '["debug", pane("debug", debugView)]' in panel
+    assert '["debug", parts.pane("debug", debugView)]' in panel
     assert '{ id: "debug", label: "Debug", keys: "Ctrl+Shift+D" }' in CODE
-    view = _function(CODE, "docDebugView")
+    view = _with_parts(CODE, "docDebugView")
     assert 'view.setAttribute("role", "tabpanel");' in view
     for title in ('"Variables"', '"Watch"', '"Call stack"', '"Breakpoints"'):
         assert title in view

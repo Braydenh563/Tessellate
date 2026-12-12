@@ -14,4 +14,7 @@ def test_the_arc_scale_has_a_floor_and_is_still_never_magnified():
     body = body[: body.index("function fillTracePickers")]
     # The floor is the mind map's open floor (the merge kept the sharp branch's value; this branch had 0.5).
     assert "const floor = arc ? 0.45 : radial || whole ? 0 : 0.35;" in body
-    assert "const scale = Math.max(floor, Math.min(1, fit));" in body
+    #: L-graph-71 (fb7a0b4ba) lifts the floor only for a line far too long: a line that nearly fits is
+    #: framed whole, so the scale clamps to `lowest` (the floor, or 0 when fit >= floor * 0.75). Still floored, never magnified.
+    assert "const lowest = arc && fit >= floor * 0.75 ? 0 : floor;" in body
+    assert "const scale = Math.max(lowest, Math.min(1, fit));" in body

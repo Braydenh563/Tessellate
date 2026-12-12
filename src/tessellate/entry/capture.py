@@ -80,8 +80,13 @@ def _mark_new_entry(entry, body, filed_by: str | None) -> None:  # noqa: ANN001
         entry.source_title = body.source_title
 
 
-def _decide_filing(session: Session, body, parent) -> tuple[str, int, str, bool]:  # noqa: ANN001
-    """`(category, confidence, filed_by, defer)` for a new note."""
+#: L-chat-515: how long a save waits on the model before it stores the note under a stand-in and lets the
+#: model's late answer refile it (`_LateFiling`). The full filing wait held POST /entries for 15.1 s.
+FOREGROUND_FILING_SECONDS = 2.0
+
+
+def _decide_filing(session: Session, body, parent, late=None) -> tuple[str, int, str, bool]:  # noqa: ANN001
+    """`(category, confidence, filed_by, defer)` for a new note; `late` takes a model answer past the save's wait."""
     # Filed in the background only when nothing else already decides the category: with an
     # explicit `category` or a `parent_id` there is no model call to wait
     # for, so deferring would add a round trip and buy nothing.
@@ -106,7 +111,7 @@ def _decide_filing(session: Session, body, parent) -> tuple[str, int, str, bool]
         #: request holds a database connection while the model thinks, and the
         #: unbounded wait it had (three minutes) let twenty at once fill the pool.
         category, confidence, filed_by = filing_background._file_entry_now(
-            session, body.content, model_deadline=janitor.filing_deadline(), release_session=True
+            session, body.content, on_late_llm=late, model_deadline=min(janitor.filing_deadline(), FOREGROUND_FILING_SECONDS), release_session=True
         )
     return category, confidence, filed_by, defer
 
@@ -220,6 +225,15 @@ def _cheer_note_count(session: Session, entry: Entry) -> None:
         companion_events.counted(note_total(session))
 
 
+def _filing_for(session: Session, body, parent, sealed: bool) -> tuple:  # noqa: ANN001
+    """`(category, confidence, filed_by, defer, late)`: `late` takes the model's answer past the save's wait."""
+    if sealed:
+        # INBOX 1727: the model never reads a private space's note to file it.
+        return body.category or manager.UNCATEGORISED, 100, "user", False, None
+    late = filing_background._LateFiling(0, "default", body.content)
+    return (*_decide_filing(session, body, parent, late), late)
+
+
 def create(session: Session, body) -> Created:  # noqa: ANN001
     """Save a new note from a request body (the response is the route's)."""
     earlier = filing_background._already_delivered(session, body.client_key)
@@ -227,11 +241,7 @@ def create(session: Session, body) -> Created:  # noqa: ANN001
         return Created(earlier, None, None, False, False, body.client_key)
     parent = deps.get_or_404(session, Entry, body.parent_id, "That note could not be found.") if body.parent_id is not None else None
     sealed, by_ask = _starts_sealed(session, body)
-    if sealed:
-        # INBOX 1727: the model never reads a private space's note to file it.
-        category, confidence, filed_by, defer = body.category or manager.UNCATEGORISED, 100, "user", False
-    else:
-        category, confidence, filed_by, defer = _decide_filing(session, body, parent)
+    category, confidence, filed_by, defer, late = _filing_for(session, body, parent, sealed)
     content, tags = _new_note_text(session, body)
     try:
         entry = manager.create_entry(
@@ -260,6 +270,7 @@ def create(session: Session, body) -> Created:  # noqa: ANN001
     elif janitor.settled_state(filed_by) != "done":
         entry.filing_state = janitor.settled_state(filed_by)
     session.commit()  # a note in a private space is sealed on the way in (`database._seal_private_space_joins`)
+    _hand_on_late(session, entry, late, category, confidence, filed_by)
     if sealed:
         manager_private.scrub_private_leftovers(session)
     else:
@@ -267,6 +278,24 @@ def create(session: Session, body) -> Created:  # noqa: ANN001
     _finish_new_entry(session, entry, body, defer)
     similar = None if defer else filing_background.near_duplicate(session, entry)
     return Created(entry, filed_by, similar, True, defer, body.client_key)
+
+
+def _hand_on_late(session: Session, entry: Entry, late, category: str, confidence: int, filed_by: str) -> None:  # noqa: ANN001
+    """The model missed the save's wait: the note stands in where meaning put it, and the model's answer refiles it
+    when it lands (an answer that landed during the commit is applied now). Named only after the commit, so the
+    answer always has a note to land on."""
+    if late is None or not late.is_waiting or filed_by == "llm":
+        return
+    late.entry_id, late.workspace_id = entry.id, getattr(entry, "workspace_id", "default") or "default"
+    picked, _sure, by = late.stand_in(category, confidence, filed_by)
+    if by == "llm":
+        entry.filing_state = manager.STAND_IN
+        session.commit()
+        late.apply(picked, _sure, category)
+        session.refresh(entry)
+        return
+    entry.filing_state = manager.STAND_IN
+    session.commit()
 
 
 def start_background(made: Created) -> None:

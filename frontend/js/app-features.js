@@ -528,11 +528,9 @@ function paletteCommands() {
     { label: "ph:pencil-simple Rename space", reveal: "space-rename", keywords: "workspace name icon private edit", about: "Change this space's name, icon or privacy." },
     { label: "ph:stack Board layers", reveal: "board-layers", keywords: "order front back paint sidebar", about: "The open board's layers: what sits in front, hide and lock." },
     { label: "ph:globe Browse the web in Chat", reveal: "chat-web-search", keywords: "web search online internet turn on off", about: "Chat's Web switch: search the web here, opt-in." },
-    // Filters as commands: the fastest route to "the notes I mean" without
-    // remembering the operator syntax.
+    // Filters as commands: the fastest route to "the notes I mean", no operator syntax to remember.
     ...paletteFilterRows(),
-    //: UX-08: places Ctrl+K could not reach (tests/test_palette_synonyms.py).
-    { label: "ph:trash Open the bin", reveal: "library-bin", keywords: "bin trash deleted binned restore recover", about: "Everything you threw away, in the Library, ready to restore." },
+    { label: "ph:trash Open the bin", reveal: "library-bin", keywords: "bin trash deleted binned restore recover", about: "Everything you threw away, in the Library, ready to restore." }, //: UX-08: places Ctrl+K could not reach (tests/test_palette_synonyms.py).
     { label: "ph:archive Archived notes", reveal: "library-archived", keywords: "archive archived shelved hidden put away", about: "Notes you archived, in the Library, out of the notes list." },
     { label: "ph:question Questions your notes ask", reveal: "notes-questions", keywords: "questions open questions", about: "The open questions found in your notes." },
     { label: "ph:target Goals and lists", reveal: "notes-goals", keywords: "goals lists checklist shopping packing progress", about: "Goals with steps and progress, and lists you tick off." },

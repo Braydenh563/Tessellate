@@ -523,7 +523,7 @@
     const value = `${name}#${current}`;
     if (jump && jump.value !== value && jump.querySelector(`option[value="${CSS.escape(value)}"]`)) {
       jump.value = value;
-      echoSettingsPaneTitle(jump);
+      window.echoSettingsPaneTitle?.(jump);
     }
   }
 
