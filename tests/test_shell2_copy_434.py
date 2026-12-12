@@ -90,3 +90,13 @@ def test_a_failed_surface_retries_when_the_server_is_back_420():
 
 def test_the_pager_says_when_the_server_cut_the_list_431():
     assert ", newest only" in _read("frontend/js/library-render.js")
+
+
+def test_the_graph_legend_fades_where_it_scrolls_444():
+    css = _read("frontend/css/graph-lazy.css")
+    assert "animation-timeline: scroll(self)" in css and "@keyframes legend-fade" in css
+
+
+def test_a_burst_of_keys_is_one_suggestion_rebuild_419():
+    js = _read("frontend/js/search-suggest.js")
+    assert "state.timer = setTimeout(run, 60)" in js and "clearTimeout(searchSuggest.timer)" in js

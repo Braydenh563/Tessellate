@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Graph legend fades at the edge that has more entries to scroll to, a burst of keys in a suggestion box rebuilds its list once, and the Learned switches' 9 px hover bleed was measured as drawn in full (L-ui-modernisation-444, 419, 452).
 - Shell fixes: a reminder click from the calendar scrolls to the row, flashes it and takes focus, Enter during the lock countdown unlocks when the wait ends, setup warns about a weak password, the Library pager says when only the newest are shown, the tour covers the Dashboard, failed panels retry on reconnect, and the export help says what each format leaves out.
 - Copy and targets: the backup file is tessellate_backup.zip, the notebook export no longer reads "Notebook export exported", settings search counts the sections of the settings found, the welcome step no longer says fully offline, a week across two months names both, standalone Settings links are 28 px tall, the not-ready chip is 4.5:1 and a disabled row dims its controls, not its words (L-ui-modernisation-434, 426, 427, 453).
 - Notes audit, screen side: an empty search names the private notes it skipped, Archived notes and the bin open from the Notes menu, Arabic and Hebrew notes read right to left, footnote marks and task boxes read cleanly in previews, a kept capture draft is cued on the bar, count chips load once per frame, history restore buttons have their own names, and a filter alone lists every match past 200 (L-general-473, 474, 479, 485 to 489, 462).
