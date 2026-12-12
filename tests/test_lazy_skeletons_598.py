@@ -74,6 +74,15 @@ def test_a_return_to_the_dashboard_refreshes_in_place():
     assert 'visibility: "hidden"' in refresh and "old.replaceWith(next)" in refresh
 
 
+def test_two_refreshes_in_flight_leave_one_body_per_card():
+    """L-general-441: a second refresh that began before the first landed picked the same
+    `old`, so both drawn bodies stayed in the card and every widget showed twice. A new refresh
+    drops a pending body first, and a body whose `old` is gone drops itself."""
+    refresh = _block(frontend_text("dashboard.js"), "function refreshDashWidgets(grid) {")
+    assert 'querySelectorAll(":scope > .dash-body-next")' in refresh
+    assert "!old.isConnected" in refresh and "next.remove()" in refresh
+
+
 #: Settings panes whose lists fill from a request (INBOX 596, "some skeleton
 #: loaders are missing"): the render holds `.skeleton` rows until the answer
 #: lands. `scratchpad/ui-sweeps/settings-skeletons.js` holds the API 800ms and

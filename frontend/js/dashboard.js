@@ -895,37 +895,36 @@ function sizeDashWidgets() {
   const rowGap = Number.parseFloat(styles.rowGap) || 0;
   const cardGap = Number.parseFloat(styles.columnGap) || 16;
   const cols = Math.max(1, styles.gridTemplateColumns.split(" ").filter(Boolean).length);
-  //: A card keeps its column (owner 2026-12-07: "the calculator widget keeps moving from left to right every
-  //: time I scroll"): `row dense` re-packed every card on any height change. Columns are chosen once, shortest
-  //: first in saved order, kept until order, width, card set or column count changes.
+  //: A card keeps its column (owner 2026-12-07): `row dense` re-packed every card on any height change.
   const spans = cards.map((card) => Math.min(cols, card.classList.contains("wide") ? 2 : 1));
-  //: A card on its skeleton (its first body, the one in view) places the cards again when it draws, and a shape
-  //: seen before (the view after Done, edit mode's) takes its columns back by name, eight kept (L-ui-modernisation-403:
-  //: the settle kept slow widgets' skeleton columns, and the new cards after Done were placed afresh).
-  const busy = cards.map((card) => (card.querySelector(":scope > .dash-body")?.hasAttribute("aria-busy") ? 1 : 0));
-  const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}:${heights[i] ? 1 : 0}:${busy[i]}`).join(",")}`;
+  //: Columns come from the saved order alone (L-general-445); heights only stack cards inside their column.
+  const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}`).join(",")}`;
   const placed = sizeDashWidgets.placed;
-  const columnOf = placed.get(shape) || new Map();
+  let columnOf = placed.get(shape) || new Map();
   placed.delete(shape);
+  if (!columnOf.size) {
+    const load = new Array(cols).fill(0);
+    cards.forEach((card, i) => {
+      const loadAt = (c) => Math.max(...load.slice(c, c + spans[i]));
+      let col = 0;
+      for (let c = 1; c + spans[i] <= cols; c++) if (loadAt(c) < loadAt(col)) col = c;
+      columnOf.set(card.dataset.widget, col);
+      load.fill(loadAt(col) + 1, col, col + spans[i]);
+    });
+  }
   placed.set(shape, columnOf);
   if (placed.size > 8) placed.delete(placed.keys().next().value);
   const tops = new Array(cols).fill(0);
   cards.forEach((card, i) => {
-    //: A card that is not drawn (0px) is not a grid item and takes no place.
-    if (!heights[i]) return;
+    if (!heights[i]) return; // not drawn (0px): no place
     const span = spans[i];
-    const rows = Number(sizeDashWidgetSpan(heights[i], rowUnit, rowGap, cardGap).slice(5));
-    const topAt = (c) => Math.max(...tops.slice(c, c + span));
-    let col = columnOf.get(card.dataset.widget);
-    if (col === undefined || col + span > cols) {
-      col = 0;
-      for (let c = 1; c + span <= cols; c++) if (topAt(c) < topAt(col)) col = c;
-      columnOf.set(card.dataset.widget, col);
-    }
-    const top = topAt(col);
+    const end = sizeDashWidgetSpan(heights[i], rowUnit, rowGap, cardGap);
+    const rows = Number(end.slice(5));
+    const col = columnOf.get(card.dataset.widget);
+    const top = Math.max(...tops.slice(col, col + span));
     card.style.gridColumn = `${col + 1} / span ${span}`;
     card.style.gridRowStart = String(top + 1);
-    card.style.gridRowEnd = sizeDashWidgetSpan(heights[i], rowUnit, rowGap, cardGap);
+    card.style.gridRowEnd = end;
     tops.fill(top + rows, col, col + span);
   });
   grid.classList.add("spans-ready");
@@ -1862,17 +1861,19 @@ function refreshDashWidgets(grid) {
   const drawing = [];
   for (const card of grid.querySelectorAll(".dash-widget:not(.dash-hidden)")) {
     const widget = DASH_WIDGETS[card.dataset.widget];
+    for (const pending of card.querySelectorAll(":scope > .dash-body-next")) pending.remove(); // a refresh in flight (L-general-441)
     const old = card.querySelector(":scope > .dash-body");
     if (!widget || !old) continue;
     const next = document.createElement("div");
-    next.className = "dash-body";
+    next.className = "dash-body dash-body-next";
     Object.assign(next.style, { position: "absolute", top: "0", insetInline: "var(--card-pad-x)", visibility: "hidden", pointerEvents: "none" });
     card.style.position = "relative";
     card.appendChild(next);
     drawing.push(
       mountWidgetBody(widget, next).then(() => {
-        if (!next.isConnected) return;
+        if (!next.isConnected || !old.isConnected) return next.remove();
         next.removeAttribute("style");
+        next.classList.remove("dash-body-next");
         card.style.position = "";
         old.replaceWith(next);
       })

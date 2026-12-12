@@ -9,6 +9,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Dashboard widgets keep their column and order whatever loads first or how tall it is: columns now come from the saved order alone, not from measured heights or which cards had drawn (L-general-445).
+- Fixed every Dashboard widget drawing its content twice after a return to the tab: two refreshes in flight each kept their drawn body, now a newer refresh drops the pending one and a body whose old one is gone drops itself (L-general-441).
 - Library: an open document stays open when you go to another top tab, with its caret, scroll and unsaved words, and the Library tab brings it back as it does an open board or map; pressed again from the document, or double-clicked, it is the Documents list as before (L-documents-184).
 - Date-and-time fields (New meeting's When, a reminder's due, an entry's due) open the app's own picker, the month grid with the day's times, in place of the Windows grey one; the value stays `YYYY-MM-DDTHH:MM`. L-ui-modernisation-413.
 - Capture, Read mode: the finished note now draws as the document reader does (headings, lists, tables; `<u>`, `<sup>` and `<sub>` draw as marks, other HTML stays text), and the pane's focus ring no longer runs 4px past the card on each side; the card takes the ring, as for the title and note box (L-general-437).
