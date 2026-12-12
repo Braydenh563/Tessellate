@@ -38,7 +38,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## documents
 
 ## mindmap
-- [ ] **L-mindmap-33** `mindmap` open, S: Enter that finishes a new map card's text may also add a branch. From L-whiteboard-118 live sweep 2026-12-12. Evidence: Seen in tests/_wb_offline_live.js: Enter to finish a new card's text may also add a branch; worked around in the sweep, not checked on base.
+- [ ] **L-mindmap-34** `mindmap` open, S: Clone-connect to the right on a mind map adds nothing and drops the selection. From L-mindmap-33 probe 2026-12-12. Evidence: wbCloneConnect("right") on a mind map adds no card and clears the selection (1 -> 1 cards), measured on lane head; intent not checked.
 
 ## ui-modernisation
 

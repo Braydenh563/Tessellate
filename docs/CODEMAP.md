@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14021, test files 4158, tests 29059, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14021, test files 4159, tests 29061, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9721)
 
@@ -12694,8 +12694,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `wbEditNodeText` | frontend/js/whiteboard-tree.js:188 |
 | `wbLinkAdjacency` | frontend/js/whiteboard-tree.js:25 |
-| `wbMindMapAddChild` | frontend/js/whiteboard-tree.js:312 |
-| `wbMindMapAddSibling` | frontend/js/whiteboard-tree.js:340 |
+| `wbMindMapAddChild` | frontend/js/whiteboard-tree.js:314 |
+| `wbMindMapAddSibling` | frontend/js/whiteboard-tree.js:342 |
 | `wbMindMapEnsureMap` | frontend/js/whiteboard-tree.js:137 |
 | `wbMindMapSpanningTree` | frontend/js/whiteboard-tree.js:49 |
 
@@ -35865,7 +35865,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29059)
+## Tests (29061)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38373,6 +38373,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_midstream_composed_fallback.py | 1 |
 | tests/test_mind_parity_l747.py | 2 |
 | tests/test_mindmap.py | 121 |
+| tests/test_mindmap_card_enter_l33.py | 2 |
 | tests/test_mindmap_colour_discoverability.py | 6 |
 | tests/test_mindmap_dashed_bar.py | 1 |
 | tests/test_mindmap_enter_l32.py | 2 |
