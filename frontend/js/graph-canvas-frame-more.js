@@ -364,6 +364,9 @@
     const padY = 2 / k;
     //: Past the name zoom (`gcDotScale` below 1) a name may cross a line (`GC_LABEL_ZOOM_SHARE`).
     const zoomed = !beside && Boolean(s.dotZoomed);
+    //: **A phone's overview names its landmarks on plates** (L-graph-68, the owner's call): at the phone fit no place is
+    //: free of a dot, so these may sit over dots, on their plate; every other name keeps "never over dots".
+    const plate = !beside && k <= f.labelZoom && s.dims.w < 600 && (s.coarse ??= matchMedia("(pointer: coarse)").matches);
     const items = [];
     const rooms = beside ? null : gcLabelRooms(f, labelled, drawn);
     for (const node of labelled) {
@@ -410,6 +413,7 @@
         align: beside ? "left" : "center",
         alts,
         landmark: landmarkIds.has(node.id),
+        plated: plate && landmarkIds.has(node.id),
         cand: Boolean(f.candIds?.has(node.id)),
         cross: zoomed,
       });
