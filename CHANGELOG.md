@@ -74,6 +74,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Calculator popup: working out a sum no longer writes an AI tool row holding it to the activity log (L-general-453).
+- MCP sign-in: a flood of unanswered authorize requests can no longer fill every waiting slot; an app keeps its newest three and a full table gives up its oldest (L-general-454).
+- Desktop origin move: the carried settings are taken only with the one-time secret the old origin's page hands on (L-general-456).
 - Unlock throttle: an attempt refused before the password check (no password set, an empty field) frees its slot at once instead of holding it a minute (L-general-457).
 - Restore: a database that is not a Tessellate notebook is refused before anything is replaced (L-general-459).
 - Lock screen: the window title reads only "Tessellate" while locked, with no reminder count or open view (L-ui-modernisation-432).

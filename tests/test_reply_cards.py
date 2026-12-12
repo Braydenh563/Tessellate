@@ -256,3 +256,13 @@ def test_the_badge_panel_waits_inside_the_head_not_between_the_bubbles_blocks():
     body = kit[kit.index("function replyByline(") :].split("\n}\n", 1)[0]
     assert "head.appendChild(panel);" in body
     assert "head.after(panel)" not in body
+
+
+def test_the_calculator_popup_writes_no_audit_row(ai_client):
+    """L-general-453: each GET wrote an `ai_tool` row holding the sum."""
+    before = len(ai_client.get("/audit", params={"limit": 500}).json())
+    for q in ("5 km to miles", "12*(3+4)", "banana"):
+        ai_client.get("/utilities/work", params={"q": q})
+    after = ai_client.get("/audit", params={"limit": 500}).json()
+    assert len(after) == before
+    assert not [row for row in after if "12*(3+4)" in str(row)]
