@@ -346,6 +346,12 @@ for (const button of document.querySelectorAll("#tab-bar button")) {
       wbShowBoardsLanding();
       return;
     }
+    //: **Library pressed after leaving an open document returns to that document** (L-documents-184), as it does to a board or map;
+    //: pressed again from the document (or double-clicked) it is the Library's list, as it always was.
+    if (button.dataset.tab === "library" && window.docParked && !button.classList.contains("active")) {
+      switchTab("documents");
+      return;
+    }
     //: **The tab you are on, pressed again, goes to the top of its page** (INBOX 1314): on a long list the bar is always under the thumb.
     const again = button.classList.contains("active") && matchMedia(PHONE_TABS).matches;
     //: A press on Notes paints first, then draws a list gone stale behind another tab (INBOX 1516: 650 ms at 4x).

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 1 | 0 | 0 | 0 | 1 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 9 | 0 | 0 | 0 | 9 |
+| all | 0 | 8 | 0 | 0 | 0 | 8 |
 
 ## graph
 
@@ -28,7 +28,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## whiteboard
 
 ## documents
-- [ ] **L-documents-184** `documents` open, S: Leaving the Library tab closes an open document back to the Documents subtab; boards and maps stay open. Keep the document open on return like boards and maps; a double click on the Library tab still goes back to the list. From owner 2026-12-12.
 
 ## mindmap
 
