@@ -530,9 +530,11 @@ def _unreachable_state(ollama, provider: str, running: bool, checking: bool) -> 
 
 
 def _effective_chat_model(running: bool, installed: list[dict], provider: str, chat_model: str) -> str:
-    """The model that answers: the one loaded, when an OpenAI-dialect server lacks the chosen name."""
+    """The model that answers: the one loaded, when an OpenAI-dialect server lacks the chosen name.
+    `served_name` is the answer badge's resolver too, so the header and the badge
+    never name two models (deep audit 1212 ai row 14)."""
     if running and provider != "ollama" and installed and not _name_matches(chat_model, installed):
-        return installed[0]["name"]
+        return jobs.served_name(chat_model, installed)
     return chat_model
 
 

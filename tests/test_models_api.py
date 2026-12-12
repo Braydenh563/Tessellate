@@ -363,7 +363,22 @@ def test_status_names_the_model_an_openai_server_actually_runs(client, monkeypat
     monkeypatch.setattr(ollama, "list_models", lambda: [{"name": "qwen3.5-4b-q4.gguf", "size": 1}])
     body = client.get("/models/status").json()
     assert body["chat_model_installed"] is False
-    assert body["chat_model_effective"] == "qwen3.5-4b-q4.gguf"
+    #: Named by its file, as the answer badge names it (`served_name`, deep audit 1212 ai row 14).
+    assert body["chat_model_effective"] == "qwen3.5-4b-q4"
+
+
+def test_status_and_the_answer_badge_name_the_same_model(client, monkeypatch):
+    """Deep audit 1212 ai row 14: two listed, none chosen: the badge said the
+    configured name and the header the first listed."""
+    from tessellate.core import deps
+
+    config = deps.get_config()
+    config.set_preference("llm_provider", "openai")
+    ollama = deps.get_ollama()
+    listed = [{"name": "fake-small", "size": 1}, {"name": "fake-large", "size": 1}]
+    monkeypatch.setattr(ollama, "list_models", lambda: listed)
+    body = client.get("/models/status").json()
+    assert body["chat_model_effective"] == deps.get_model_manager().served_chat_model(ollama)
 
 
 # --- INBOX 277: what the utility role resolves to, and why ------------------

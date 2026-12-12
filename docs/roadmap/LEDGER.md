@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 77 | 0 | 0 | 0 | 77 |
+| chat | 0 | 75 | 0 | 0 | 0 | 75 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 22 | 0 | 0 | 0 | 22 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 117 | 0 | 0 | 0 | 117 |
+| all | 0 | 115 | 0 | 0 | 0 | 115 |
 
 ## graph
 
@@ -86,7 +86,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-533** `chat` open, S: AI audit 11 (med, ai): A question about deleting is read as a delete order. Fix: "can I", "how do I", "should I" before an act verb is a question for Guide. From deep audit AI 2026-12-12 row 11. Evidence: "can I delete the lentil soup note?" and "would you delete the lentil soup note?" -> intent delete. The confirm card stops the loss, but the person asked a question.
 - [ ] **L-chat-534** `chat` open, M: AI audit 12 (med, perf): At 4x CPU, typing and streaming in Chat block the page for up to 0.4 s. Fix: Read layout once per frame before writing; the companion does not query animations every frame while a turn streams; typing does not restyle the transcript. From deep audit AI 2026-12-12 row 12. Evidence: Typing 44 characters: long tasks to 240 ms (311 ms with 26 messages); the profile is 1,466 ms of style and layout for 32 characters. One streamed turn: 22 long tasks, max 177 ms, keydown 328 ms; over 12 turns 200+ long tasks, max 402 ms. In a 9 s streamed turn: rendering 6,912 ms, `getAnimations` 533 ms (frontend/js/atlas-flat.js:92, 139), `keepAtBottom` 271 ms self (frontend/js/chat-agent.js:122, reads scrollHeight after writes), `syncChatJumpLatest` 105 ms. Notes to Chat with 26 messages: 388, 364, 262, 247 ms. Unthrottled: 0 long tasks.
 - [ ] **L-chat-535** `chat` open, S: AI audit 13 (med, bug): A turn stopped before the first token is gone after reload. Fix: The question is saved when it is sent, not when the answer ends. From deep audit AI 2026-12-12 row 13. Evidence: Stop before any text -> "Stopped before an answer."; after reload the conversation holds neither the question nor the stopped turn.
-- [ ] **L-chat-536** `chat` open, S: AI audit 14 (low, bug): The answer badge names a model that was not used. Fix: One function resolves the model name for the call and for the badge. From deep audit AI 2026-12-12 row 14. Evidence: Provider connected, no chat model chosen yet: `answered_by: llama3.2` while `chat_model_effective` was `fake-small`.
 - [ ] **L-chat-537** `chat` open, S: AI audit 15 (low, copy): Ask on a fresh install opens with an error about Ollama though it answers. Fix: With no model set up, say what Ask does without one; name a provider only if the person chose it. From deep audit AI 2026-12-12 row 15. Evidence: "Ollama is not answering at http://127.0.0.1:11434. Ask shows the matching records below." while the composer answer is shown above the records.
 - [ ] **L-chat-538** `chat` open, S: AI audit 16 (low, bug): The Why trail says nothing was cited when the answer shows a citation. Fix: The trail counts citations from the answer as rendered. From deep audit AI 2026-12-12 row 16. Evidence: Ask: "Cited none of them by line" under an answer with citation 1, after "every line comes from a note it cites". Chat composer for the same question: "Cited 1 of the 1". With a model, an answer holding [1] also got "Cited none".
 - [ ] **L-chat-539** `chat` open, S: AI audit 17 (low, a11y): The live region and Ask history read raw markdown. Fix: Plain-text form of an answer for announcements and previews, one helper. From deep audit AI 2026-12-12 row 17. Evidence: `#live-region` text "**Also:** ..."; the Ask history panel shows "**Also:**" too.
@@ -98,7 +97,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-549** `chat` open, S: AI audit 27 (low, ux): Reloading Ask loses the answer on screen; reloading Chat opens a new chat. Fix: Reload returns to the open conversation or answer. From deep audit AI 2026-12-12 row 27. Evidence: Ask: answer gone, kept in history. Chat at #/chat: "New chat", the conversation is in the sidebar.
 - [ ] **L-chat-550** `chat` open, S: AI audit 28 (low, ai): Reminder text keeps time words it could not read, and an empty reminder is accepted. Fix: An unreadable or past time is named back ("25:00 is not a time"); an empty reminder asks what for. From deep audit AI 2026-12-12 row 28. Evidence: "remind me to" -> "When's good for a reminder to to?"; "remind me in -5 minutes to stretch" -> "When do you want the reminder to in -5 minutes to stretch?"; "at 25:00" likewise; "remind me yesterday to pay rent" parses 2026-12-11 and then asks when.
 - [ ] **L-chat-551** `chat` open, M: AI audit 29 (low, perf): Each model turn makes a second model call for follow-ups, and a failed turn makes it twice. Fix: Follow-ups come from the same call or only on request; no follow-ups call after a fallback. From deep audit AI 2026-12-12 row 29. Evidence: fake_llm.log: one non-stream call after every answer (src/tessellate/ai/followups.py:184); after an HTTP 500 the stream was called twice and follow-ups twice.
-- [ ] **L-chat-552** `chat` open, S: AI audit 30 (low, ux): Disabled Plan and Agent controls give their reason only in a title. Fix: The reason is a `data-help-for` line, as the recipe says. From deep audit AI 2026-12-12 row 30. Evidence: `#chat-plan` and the Agent segment: `aria-disabled`, reason in `title`; nothing on touch or for a keyboard user. F1 does nothing on phone (Guide is under More).
 
 ## whiteboard
 

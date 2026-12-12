@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Models: the header and the answer badge name the same model, from one resolver (L-chat-536).
 - Ask: a future day typed for time travel reads today's notes and says so (L-chat-548).
 - Guide: the progress line is at full strength, so it passes contrast in light (L-chat-546).
 - Web search: a refused address in read and refetch is a 400, not a gateway error (L-chat-540).
