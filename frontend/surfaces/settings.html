@@ -2776,6 +2776,13 @@
                   are shown under the package they are about; a package
                   with no build for your computer says so and has no tick.
                 </p>
+                <p>
+                  The built-in model runner is not built yet. Running a model
+                  in this process would mean shipping a compiled package for
+                  each kind of computer and graphics card. llama.cpp itself
+                  already works: start llama-server, then add it in Settings,
+                  Models as an OpenAI-compatible backend. No package is needed.
+                </p>
               </div>
               <h4 class="setting-subhead">Bundles</h4>
               <ul id="extras-bundles" class="extras-list extras-bundles"></ul>
@@ -4242,10 +4249,11 @@
                 <h3 class="inline-h3">Web clipper</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
+              <p class="muted">Save the page you are reading in your browser as a note, in two clicks.</p>
               <ol class="web-clip-steps">
-                <li>Drag the button below to your browser's bookmarks bar.</li>
-                <li>Open any page you want to keep and press the bookmark.</li>
-                <li>Check the title in the small window, then press Save as a note.</li>
+                <li>Drag the Clip to Tessellate button below up to your browser's bookmarks bar. If the bar is hidden, press Ctrl+Shift+B (Cmd+Shift+B on a Mac) to show it.</li>
+                <li>Open any page you want to keep and click that bookmark. A small Tessellate window opens beside the page.</li>
+                <li>Check the title in that window, then press Save as a note.</li>
               </ol>
               <div class="help-body hidden" id="web-clip-help" role="dialog" aria-label="About the web clipper">
                 <p>
@@ -4267,9 +4275,11 @@
                   title="Drag to your bookmarks bar"><i class="ph ph-bookmark-simple ph-lead" aria-hidden="true"></i> Clip to Tessellate</a>
                 <button id="web-clip-copy" class="ghost small" type="button"><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy the bookmark</button>
               </div>
+              <p class="muted text-sm">Cannot drag it? Copy the bookmark, make a new bookmark in your browser and paste this as its address.</p>
               <div class="row gap">
                 <button id="web-clip-try" class="ghost small" type="button"><i class="ph ph-play ph-lead" aria-hidden="true"></i> Try it on a sample</button>
               </div>
+              <p class="muted text-sm">Try it opens that small window on a made-up page, so you can see step 3 before you make the bookmark. Nothing is saved until you press Save as a note.</p>
               <p id="web-clip-status" class="status" role="status" aria-live="polite"></p>
             </details>
             </div>

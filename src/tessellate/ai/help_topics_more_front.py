@@ -792,8 +792,7 @@ FRONT_TOPICS: list[dict] = [
             "packaged app keeps its Desktop window, so that row has Reinstall "
             "only), and its row shows its version and size on disk. How an install went "
             "(and pip's log) is shown under the package it was about. A package with "
-            "no build for your computer says Not for this computer and has no tick. Dictation and "
-            "embedding models, and LanguageTool, have their own topic (Models in Packages)."
+            "no build for your computer says Not for this computer and has no tick. The built-in model runner is not built yet: llama-server already works, added in Settings, Models. Dictation and embedding models, and LanguageTool, have their own topic (Models in Packages)."
         ),
         "badge": {"label": "Packages", "section": "extras"},
     },
