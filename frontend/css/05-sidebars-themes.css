@@ -2000,6 +2000,22 @@ math .math-xcancel {
   right: auto;
   left: 0;
 }
+/* The handle's line is 2px of a 0.7rem box, so its hit area comes from an invisible
+   pseudo-element reaching 1.5rem (the 24px of WCAG 2.2 2.5.8) toward the content it
+   resizes, never outward: the Notes sidebar clips its own overflow. */
+.sidebar-resize::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(0.7rem - 1.5rem);
+  right: 0;
+}
+#skills-sidebar > .sidebar-resize::after,
+.web-panel-resize::after {
+  left: 0;
+  right: calc(0.7rem - 1.5rem);
+}
 .sidebar-resize:hover,
 .sidebar-resize:focus-visible {
   background: var(--accent);

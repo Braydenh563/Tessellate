@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Targets: the sidebar resize handles have a 24px hit area (a pseudo-element; the 2px line is unchanged), the Web panel's search input fills its well (20 to 36px high), result titles have room above and below, and one DOM lint walks every tab at 1440 and 390 plus the Web panel for any control under 24px (L-chat-561; was 11x801 handles on Notes, Ask, Documents, the Notes rail and the Web panel, and a 291x20 input; now none).
 - LEDGER: L-general-518 closed as not reproduced (the breathe marks run on the compositor; the owner keeps them moving) and L-general-521 closed with its measured opens.
 - Chat: "uncategorised notes", "notes without a category" and "unfiled notes" list the notes with no category; "what is left" counts every unticked item past the newest 400 notes; a category answer leaves archived notes out (L-general-526).
 - Speed: the theme toggle no longer flushes style in the click (forced layout 148/227/50 to 0 ms at 4x) and closing Find focuses its opener 50 ms later (74/99/80 to 0 ms); the help popover reads all its boxes before its writes (L-general-501, 502, 503).
