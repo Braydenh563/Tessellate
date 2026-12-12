@@ -28,7 +28,11 @@ async function binNoteWithUndo(entry) {
   const held = document.activeElement;
   if (at >= 0 && (!held || held === document.body || !held.isConnected)) {
     const heir = heirId && list.querySelector(`:scope > li[data-id="${heirId}"]`);
-    (heir || document.getElementById("capture-bar-input"))?.focus();
+    //: The last row of a filtered list leaves the list's own empty state to focus, not the capture box: a text
+    //: field keeps Ctrl+Z for itself, so the undo could not be reached from there (L-general-463).
+    const empty = ["no-match-message", "empty-message"].map((id) => document.getElementById(id)).find((el) => el && !el.classList.contains("hidden"));
+    if (empty && !heir) empty.tabIndex = -1;
+    (heir || empty || document.getElementById("capture-bar-input"))?.focus();
   }
   const restoreIt = async () => {
     await api(`/entries/${entry.id}/restore`, { method: "POST" });
