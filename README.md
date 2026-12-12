@@ -233,7 +233,7 @@ computer or network.
 - **A local model.** Settings, Models connects Ollama, LM Studio, llama.cpp's
   `llama-server`, Jan or vLLM. [docs/MODELS.md](docs/MODELS.md) suggests a model
   for your hardware.
-- **Agent mode.** The assistant has 87 tools to search, link, organise and act
+- **Agent mode.** The assistant has 96 tools to search, link, organise and act
   on your notebook, and 29 built-in skills (plus your own) run multi-step jobs
   as a visible checklist. A small-model mode hands a 4B model one step and one
   tool at a time.

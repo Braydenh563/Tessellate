@@ -25,6 +25,7 @@
           nmbFollow.observer.unobserve(body);
           const fn = nmbFollow.laid.shift();
           if (nmbFollow.laid.length) nmbFollow.observer.observe(root);
+          nmb.laidAt = performance.now();
           fn?.();
         }
         let moved = !nmb.glue;

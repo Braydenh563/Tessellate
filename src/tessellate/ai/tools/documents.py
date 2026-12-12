@@ -7,9 +7,10 @@ skills/chat-history handlers live in their own modules alongside it.
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
+import tessellate.ai.tools.windows as windows
 from tessellate.core import cjk
 from tessellate.entry import manager
 
@@ -25,21 +26,45 @@ from ._common import (
     mark_outside,
 )
 
-def _list_documents(session: Session, args: dict) -> dict:
+def _text_filter(term: str):  # noqa: ANN202
+    """The phrase, or every word anywhere in any order ("signup flow" finds "flow for sign up"): per-word, as search_files reads a query."""
     from tessellate.core.database import LIKE_ESCAPE, Document, like_escape
+
+    like = f"%{like_escape(term)}%"
+    phrase = Document.title.ilike(like, escape=LIKE_ESCAPE) | Document.content.ilike(like, escape=LIKE_ESCAPE)
+    each = [Document.title.ilike(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) | Document.content.ilike(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in term.split() if len(w) > 1]
+    return phrase | and_(*each) if len(each) > 1 else phrase
+
+
+def _window_filter(session: Session, args: dict):  # noqa: ANN202
+    """The kind (diagram, code, deck, document) and the made-or-edited window, read once by `everything`, so this list and list_everything cannot disagree."""
+    from tessellate.ai.tools import everything
+    from tessellate.core.database import Document
+
+    since, until, kind = args.get("since"), args.get("until"), str(args.get("kind") or "").strip()
+    wanted = {everything.kind_of(kind)} - {""} or {"document", "diagram", "code", "deck"}
+    if not wanted <= {"document", "diagram", "code", "deck"}:
+        raise ToolError("kind is document, diagram, code or deck; list_everything lists the other kinds.")
+    ids = {i.id for i in everything.gather(session, wanted, since, until) if windows.inside([i.made, i.edited], since, until) or not (since or until)}
+    return Document.id.in_(ids)
+
+
+def _document_filters(session: Session, args: dict, term: str) -> list:
+    """One list of filters, applied to both the page and the count, so the total can never describe a different set than the rows."""
+    filters = [_text_filter(term)] if term else []
+    if args.get("since") or args.get("until") or str(args.get("kind") or "").strip():
+        filters.append(_window_filter(session, args))
+    return filters
+
+
+def _list_documents(session: Session, args: dict) -> dict:
+    from tessellate.core.database import Document
 
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
     offset = max(0, int(args.get("offset") or 0))
     term = str(args.get("query") or "").strip()
-    # One list of filters, applied to both the page and the count, so the
-    # total can never describe a different set than the rows.
-    filters = []
-    if term:
-        like = f"%{like_escape(term)}%"
-        filters.append(
-            Document.title.ilike(like, escape=LIKE_ESCAPE)
-            | Document.content.ilike(like, escape=LIKE_ESCAPE)
-        )
+    since, until = args.get("since"), args.get("until")
+    filters = _document_filters(session, args, term)
     total = session.scalar(select(func.count(Document.id)).where(*filters)) or 0
     rows = list(
         session.scalars(
@@ -84,7 +109,7 @@ def _list_documents(session: Session, args: dict) -> dict:
         "how_to_read_more": (
             "Previews only. Call get_document with an id to read one in full."
         ),
-        "label": f"ph:books Listed documents{f' matching “{_clip(term, 30)}”' if term else ''}",
+        "label": f"ph:books Listed documents{f' matching “{_clip(term, 30)}”' if term else ''}{f' ({windows.said(since, until)})' if since or until else ''}",
     }
 
 

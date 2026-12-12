@@ -8,7 +8,9 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _readable, _require_note, _since_clause, _since_days, _since_said, _span_not_category, _visible
+from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _since_said, _span_not_category, _visible
+import tessellate.ai.tools.names as names
+import tessellate.ai.tools.windows as windows
 from sqlalchemy.orm import Session
 from sqlalchemy import and_, func, or_, select
 from tessellate.core import deps, mcp_scope
@@ -504,26 +506,15 @@ def _notebook_structure(session: Session, args: dict) -> dict:
 
 
 def _scope_filters(args: dict) -> list:
-    """The `untagged` and `since` clauses, shared by `_list_notes` and
-    `_count_notes` so that counting a scope and listing it can never disagree.
+    """The `untagged` and `since`/`until` clauses, shared by `_list_notes` and `_count_notes` so that counting
+    a scope and listing it can never disagree.
 
-    **"Tag my untagged notes" is a filter, not a research project.**
-
-    Reported after watching a skill run fail twice in a row: *"skills are too
-    hard for small ais and things go wrong often"*, with a screenshot of the
-    model saying "due to the conversation context budget, I couldn't access
-    all of them" and giving up without tagging anything.
-
-    That is not a model failing at tagging. It is the app asking a 3B model to
-    page through the whole notebook, hold every note's tags in its head,
-    subtract one set from another, and only then start working, and to do it
-    inside a context budget the app itself enforces. §R5's rule for this is the
-    whole point of the section: *do not ask a small model to be careful; make
-    it structurally hard for it to be wrong.* One boolean turns the enumeration
-    into a query the database was always going to be better at.
+    **"Tag my untagged notes" is a filter, not a research project:** one boolean turns the enumeration a small
+    model failed at (it paged the whole notebook, held every note's tags and gave up) into a query the database
+    was always going to be better at (section R5: make it structurally hard for it to be wrong).
     """
     filters: list = []
-    clause = _since_clause(args.get("since"))
+    clause = windows.clause(args.get("since"), args.get("until"), WRITTEN_OR_EDITED)
     if clause is not None:
         filters.append(clause)
     if args.get("untagged"):
@@ -546,6 +537,8 @@ def _scope_label(args: dict) -> str:
         parts.append(f"in {category}")
     if _since_days(args.get("since")) is not None:
         parts.append(_since_said(args.get("since")))
+    if str(args.get("until") or "").strip():
+        parts.append(f"until {args['until']}")
     return " ".join(parts)
 
 
@@ -566,6 +559,7 @@ def _list_notes(session: Session, args: dict) -> dict:
         filters.append(_category_clause(session, category))
     tag = str(args.get("tag") or "").strip()
     if tag:
+        tag = names.tag(session, tag)  # "japn" is japan
         # Tags are stored as a delimited string, so this over-matches
         # ("work" would hit "homework"); the exact check happens below.
         filters.append(Entry.tags.ilike(f"%{like_escape(tag)}%", escape=LIKE_ESCAPE))
@@ -577,7 +571,8 @@ def _list_notes(session: Session, args: dict) -> dict:
     also_by_id = memberships.also_in_bulk(session, rows)
     notes = [_note_summary(session, e, dates=dates_by_id.get(e.id, []), also_in=also_by_id.get(e.id, [])) for e in rows]
     span = span_facts(session, base, tag, args.get("since"), list(zip(notes, rows)), total)
-    described = describe_filters(category, tag, span.get("span", ""))
+    until = str(args.get("until") or "").strip()
+    described = describe_filters(category, tag, " ".join(filter(None, [span.get("span", ""), f"until {until}" if until else ""])))
     result = {
         "notes": notes,
         #: The category filtered on, after a span in it moved to `since`: the
@@ -624,6 +619,7 @@ def _count_notes(session: Session, args: dict) -> dict:
     """
     args = _span_not_category(session, args)
     tag = str(args.get("tag") or "").strip()
+    tag = names.tag(session, tag) if tag else tag
     wanted = str(args.get("category") or "").strip()
     extra = _scope_filters(args)
     if query := str(args.get("query") or "").strip():
@@ -730,6 +726,8 @@ def _list_categories(session: Session, args: dict) -> dict:
     return {
         "categories": categories,
         "total_notes": sum(c["notes"] for c in categories),
+        #: Said as the answer to "how many categories", so a model counts nothing itself.
+        "summary": f"{len(categories)} categor{'y' if len(categories) == 1 else 'ies'}",
         "label": "ph:folders Listed your categories",
     }
 

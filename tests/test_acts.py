@@ -81,7 +81,10 @@ def _state(session, categories: bool = False, by_name: bool = False) -> tuple:
     )
     #: The chat acts (L-world-class-180): each chat's name, pin and folder, and the sidebar's stored view.
     chats = tuple((c.id, c.title, c.pinned, c.folder or "") for c in session.scalars(select(Conversation).order_by(Conversation.id)))
-    return notes, links, reminders, deps.get_config().get_preference("display_name", ""), made, surfaces, chats, chat_view.read(deps.get_config())
+    #: The settings the app acts reach (L-chat-390).
+    #: Read as the app reads them, with their defaults: Undo writes the default back, which is the same setting.
+    settings = tuple(deps.get_config().get_preference(k, d) for k, d in (("spelling_variant", "auto"), ("grammar_check", True), ("autonomous_tasks_enabled", False), ("desktop_companion", False), ("active_persona", "Atlas")))
+    return notes, links, reminders, settings, deps.get_config().get_preference("display_name", ""), made, surfaces, chats, chat_view.read(deps.get_config())
 
 
 def test_every_act_has_parse_preview_run_and_a_help_line():
@@ -104,6 +107,8 @@ _BEFORE = {
     "merge_categories": ("move the gym note to Work", "move the running note to Job"),
     #: Notes come out of the Archive only once they are in it (L-chat-46).
     "unarchive": ("archive the trip notes",),
+    #: A board to rename or copy (L-chat-389).
+    "board_rename": ("start a board for the kitchen",), "board_copy": ("start a board for the kitchen",),
     #: Board acts (L-chat-60): an item to move, reword, take off or connect, and the map's nodes.
     "board_move": ("draw a rectangle that says Launch on the whiteboard",), "board_words": ("draw a rectangle that says Launch on the whiteboard",),
     "board_remove": ("draw a rectangle that says Launch on the whiteboard",),

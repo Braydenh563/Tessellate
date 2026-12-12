@@ -136,16 +136,13 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
     (`ai/acts.py`, decision 53): the line that says what it does, then its
     card. Every act waits for Confirm or a typed yes (`POST /chat/command/run`). An
     object that is not one note is asked about, never guessed. Ask is a
-    client too: it names the act it read and says where it is done."""
+    client too (L-chat-392): it runs the act in place, with the same card."""
     from tessellate.ai import act_registry
 
     parsed = {"intent": "new_note", "content": req.offer_note} if req.offer_note else acts.parse(req.question, user_now(deps.get_config()), req.history)
     app_verb = act_registry.app_verb(req.question) if parsed is None else None
     if app_verb:
         yield {"type": "answer", "delta": act_registry.app_verb_line(app_verb)}
-        return
-    if req.body.notes_only and (parsed or {}).get("intent") not in ("find", "open_object"):
-        yield {"type": "answer", "delta": acts.ask_line(parsed)}
         return
     if parsed is None:
         yield {"type": "answer", "delta": acts.capability_line()}

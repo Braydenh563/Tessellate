@@ -49,3 +49,16 @@ def test_a_card_still_loading_does_not_fix_the_columns() -> None:
     assert "columnOf.get(card.dataset.widget)" in body and "columnOf.set(card.dataset.widget, col)" in body
     assert "columnOf.get(card)" not in body
     assert "sizeDashWidgets.placed = new Map();" in DASH
+
+
+def test_the_constellation_is_its_full_height_when_it_first_draws() -> None:
+    """L-ui-modernisation-408: a slow load packed the cards differently from a fast one. The constellation's
+    colour key asked for the note counts a second time after the card drew; with the counts slower than the
+    request window (2 s) that was a second request, so the card grew 394 to 413px two seconds after it left
+    its skeleton, under columns already chosen for the shorter card (`dashstay.js` phase four, widget data
+    2 s late). The key is drawn from the counts the card was drawn from, in the same pass."""
+    art = frontend_text("dash-art.js")
+    start = art.index("async function renderArtWidget(body) {")
+    body = art[start : art.index("return startArt(holder);", start)]
+    assert body.count("fetchDashStats(") == 1, "one request for the counts, before anything is drawn"
+    assert "stats.categories || []).slice(0, 8)" in body[body.index('legend.className = "art-legend"') :]

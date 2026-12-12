@@ -101,6 +101,17 @@ async function settledRow(env, id) {
   return env.page.locator(sel);
 }
 
+//: A write event that lands after the 300ms settle (a slow server under load) renders the list once more
+//: and detaches the row mid-scroll (CI 2026-12-12, link flow). Settle again and retry; the row must still be there.
+async function scrollSettled(env, id) {
+  for (let i = 0; ; i++) {
+    const li = await settledRow(env, id);
+    try { await li.scrollIntoViewIfNeeded({ timeout: 3000 }); return li; } catch (e) {
+      if (i >= 2 || !/not attached|not stable/.test(String(e && e.message))) throw e;
+    }
+  }
+}
+
 //: Make a row's actions reachable. Desktop: click the card. Phone: the tap
 //: opens the note as a page, whose actions are in the thumb bar.
 async function openRow(env, id) {
@@ -109,14 +120,12 @@ async function openRow(env, id) {
     const open = await env.page.$('.sheet-overlay[data-sheet="note"] .sheet-title, .sheet-overlay[data-sheet="note"] h2');
     if (open && !(await env.page.locator('.sheet-overlay[data-sheet="note"] .note-page-list > li').first().getAttribute('data-id').then((v) => v === String(id), () => false))) await closeNotePage(env);
     if (await env.page.$('.sheet-overlay[data-sheet="note"] .note-page-bar')) return;
-    const li = await settledRow(env, id);
-    await li.scrollIntoViewIfNeeded();
+    const li = await scrollSettled(env, id);
     await li.locator('.entry-content').first().tap({ position: { x: 20, y: 8 } });
     await env.page.waitForSelector('.sheet-overlay[data-sheet="note"] .note-page-bar', { timeout: 4000 });
     return;
   }
-  const li = await settledRow(env, id);
-  await li.scrollIntoViewIfNeeded();
+  const li = await scrollSettled(env, id);
   if (!(await li.locator('button[aria-label^="More actions"]').first().isVisible().catch(() => false))) {
     await li.locator('.entry-content').first().click({ position: { x: 20, y: 8 } });
     await env.wait(500);

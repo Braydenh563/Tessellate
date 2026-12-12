@@ -440,8 +440,10 @@ def _category_clause(session: Session, name: str):
     An unknown name deliberately matches nothing rather than everything: the
     honest answer to "notes in Recipes" when there is no Recipes is zero.
     """
+    import tessellate.ai.tools.names as names
     from tessellate.core.database import Category
 
+    name = names.category(session, name)  # "Helth" is Health
     category_id = session.scalar(
         select(Category.id).where(func.lower(Category.name) == name.lower())
     )

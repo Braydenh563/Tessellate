@@ -76,6 +76,7 @@ CONFIRM_INTENTS = frozenset({
     "delete_document", "delete_skill", "board_card", "make_map", "set_theme", "remember", "counter",
     "board_shape", "board_library", "board_link", "board_move", "board_words", "board_remove", "board_restore", "map_node", "map_link", "make_diagram", "make_document", "make_skill", "check_learned",
     "chat_sort", "chat_group", "chat_rename", "chat_pin", "chat_folder",
+    "board_rename", "board_copy", "note_export", "set_setting", "study_open",
     "make_template", "template_section", "delete_template",
     "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace",
 })
@@ -259,6 +260,16 @@ _ACTS = (
     Act("open", "open", "open a note", "Opens the one note named.", "open the note about the boiler", (), writes=False),
     Act("open_object", "open", "open a document, board or mind map", "Names a note, document, board or mind map; a button opens it (several matches give one button each).",
         "open the document Test Document", ("name",), writes=False),
+    Act("board_rename", "rename", "rename a board", "Names a whiteboard or mind map and its new title; it is renamed after you confirm, and Undo puts the old title back.",
+        "rename the Kitchen board to Kitchen renovation", ("name", "title"), "rename_board"),
+    Act("board_copy", "create", "duplicate a board", "Names a whiteboard or mind map; a copy is made after you confirm, and Undo bins the copy.",
+        "duplicate the Kitchen board", ("name",), "delete_note"),
+    Act("note_export", "open", "export a note", "Names a note or document; after you confirm it downloads as a markdown file. Nothing in the notebook changes.",
+        "export the boiler note as markdown", ("name",), writes=False),
+    Act("set_setting", "change", "change a setting", "Turn spell check, grammar check, the night run, the desktop or corner companion on or off, make the text bigger, or change your persona; the card names the setting, and Undo puts it back.",
+        "turn off spell check", ("setting",), "set_setting"),
+    Act("study_open", "open", "reopen saved flashcards or a quiz", "Say review my flashcards or go back to my quiz; the last saved set opens in the Library after you confirm.",
+        "review my flashcards", (), writes=False),
     Act("navigate", "open", "open a part of the app", "Goes to Settings, the graph, the timeline and the rest.",
         "open settings", ("surface",), writes=False),
     Act("summarise", "summarise", "summarise notes", "Says what a set of notes holds, from the notes.",
@@ -373,7 +384,9 @@ _BOARD_INTENTS = frozenset({
 })
 
 
-_OWN_TOPIC_INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
+#: The app acts (L-chat-389 to 391): their sentences ride the boards topic, and the settings one is named in Settings help too.
+_APP_BOARD_INTENTS = frozenset({"board_rename", "board_copy", "note_export", "set_setting", "study_open"})
+_OWN_TOPIC_INTENTS = frozenset({"set_setting", "study_open", "board_rename", "board_copy", "note_export", "make_template", "template_section", "delete_template", "show_template", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_link", "goal_set", "doc_append", "doc_replace"})
 
 
 def guide_topic() -> dict:
@@ -394,7 +407,7 @@ def guide_topic() -> dict:
 
 def guide_topic_boards() -> dict:
     """The second acts topic: the whiteboard, mind map, document and skill sentences (L-chat-60), split off to stay in the reply budget."""
-    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent in _BOARD_INTENTS]
+    lines = [f"\"{a.example}\"" for a in _ACTS if a.intent in _BOARD_INTENTS | _APP_BOARD_INTENTS]
     return {
         "id": "chat-acts-boards",
         "title": "Boards, maps and documents by sentence",
@@ -411,6 +424,7 @@ def guide_topic_boards() -> dict:
 #: its tool as well as its intent. "navigate" opens a part of the app and
 #: runs no tool.
 ACT_TOOLS: dict[str, str] = {
+    "board_rename": "rename_board", "board_copy": "copy_board", "note_export": "export_note", "set_setting": "set_setting", "study_open": "open_study",
     "reminder": "set_reminder", "complete": "complete_reminder", "uncomplete": "complete_reminder", "cancel": "bin_reminder", "snooze": "snooze_reminder", "reschedule": "snooze_reminder", "archive": "archive_note", "unarchive": "archive_note", "tag_many": "tag_note", "make_board": "create_mindmap", "tag": "tag_note", "untag": "tag_note", "move": "edit_note",
     "new_note": "create_note", "meeting": "create_note", "pin": "pin_note", "unpin": "pin_note",
     "link": "link_notes", "unlink": "unlink_notes", "rename": "edit_note", "rename_tag": "rename_tag", "rename_category": "rename_category", "create_category": "create_category", "delete_category": "delete_category", "merge_categories": "merge_categories", "delete_tag": "delete_tag", "edit_text": "edit_note", "to_reminders": "set_reminder", "run_skill": "run_skill", "restore": "restore_note", "append": "edit_note",
@@ -550,6 +564,7 @@ NO_MODEL_READS = frozenset({
 #: how-to that reads as one of these acts keeps its topic first, the act's
 #: own line next; one whose words reached another topic gets the act first.
 ACT_HELP_TOPICS: dict[str, tuple[str, ...]] = {
+    "board_rename": ("whiteboard-controls",), "board_copy": ("whiteboard-controls",), "note_export": ("import-export",), "set_setting": ("settings-overview", "personas", "companion"), "study_open": ("studyhelp",),
     "chat_sort": ("chat-list",), "chat_group": ("chat-list",), "chat_rename": ("chat-list",), "chat_pin": ("chat-list",), "chat_folder": ("chat-list",),
     "reminder": ("reminders", "reminders-controls"), "complete": ("tasks",), "uncomplete": ("tasks",), "cancel": ("tasks",), "snooze": ("tasks",), "reschedule": ("reminders", "tasks"), "archive": ("archive",), "unarchive": ("archive",), "tag_many": ("tags-categories",), "make_board": ("whiteboard",), "meeting": ("meetings", "voice"), "link": ("links",),
     "unlink": ("links",), "tag": ("tags-categories", "tag-manager", "suggested-tags"),
