@@ -164,7 +164,7 @@
       //: Who wrote it (INBOX 1300 C14), as a badge beside the name in the head.
       const head = bubble.querySelector(".msg-role");
       const model = t.stats?.model || t.meta?.answered_by;
-      finishReply(answerEls, { composed: t.meta?.composed, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped });
+      finishReply(answerEls, { composed: t.meta?.composed, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped, clipped: t.stats?.composition?.question_clipped });
       //: An answer's one acting offer, the Ask box's (`digestOffer`): a place's link.
       if (t.chatOffer) ensureModule("askCompose").then(() => digestOffer([...bubble.querySelectorAll(".bubble-answer")].pop(), t.chatOffer)).catch(() => {});
       const answerRaw = timeline.text();

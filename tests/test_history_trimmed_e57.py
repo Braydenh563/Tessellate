@@ -99,5 +99,5 @@ def test_the_chat_draws_one_line_under_a_trimmed_reply():
     
     kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "function renderHistoryTrimmedNotice" in kit
-    assert "renderHistoryTrimmedNotice(opts.bubble, opts.trimmed)" in kit
+    assert "renderHistoryTrimmedNotice(opts.bubble, opts.trimmed, opts.clipped)" in kit  # L-chat-513 added the clipped message
     assert "composition?.history_dropped" in frontend_text("chat-turn.js")

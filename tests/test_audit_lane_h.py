@@ -69,3 +69,48 @@ def test_ask_takes_the_same_rule():
 
     js = frontend_text("ask-compose.js")
     assert "stats?.composition?.fallback ? [] : null" in js and "renderAskFollowups(question, answerRaw, askNextInHand(answerMeta, composedNext, answerStats))" in js
+
+
+def _sent_chars(messages: list[dict]) -> int:
+    from tessellate.ai import context
+
+    return sum(context.weighted_len(str(m.get("content") or "")) for m in messages)
+
+
+def test_forty_long_turns_fit_the_window_with_the_rules_kept(ai_client, fake_ollama):
+    """L-chat-513: the audit's 40 turns of 19k characters at an 8,192-token window (33,174 sent before)."""
+    import json
+
+    from tessellate.ai import context
+
+    fake_ollama.context_tokens = 8192
+    fake_ollama.librarian_reply = "Done."
+    long = "word " * 3800
+    history = [{"question": f"q{i} {long}", "answer": f"a{i} {long}"} for i in range(40)]
+    with ai_client.stream("POST", "/chat/stream", json={"question": "use your tools to look over my notebook", "history": history}) as r:
+        events = [json.loads(line) for line in r.iter_lines() if line.strip()]
+    sent = fake_ollama.tool_rounds[0]
+    budget = context.plan(8192, len(sent[0]["content"]))
+    assert _sent_chars(sent) + budget.tool_schema_chars <= 8192 * context.CHARS_PER_TOKEN - budget.output_reserve_chars
+    assert sent[0]["role"] == "system" and "My request: use your tools" in sent[-1]["content"]
+    assert any(e["type"] == "stats" for e in events)
+
+
+def test_a_question_longer_than_the_window_loses_its_middle_and_says_so():
+    from tessellate.ai import context
+
+    budget = context.plan(8192, 1000)
+    question = "START " + "x" * 40_000 + " END: what is it?"
+    messages = [{"role": "system", "content": "rules"}, {"role": "user", "content": "h"}, {"role": "assistant", "content": "a"}, {"role": "user", "content": question}]
+    kept, clipped = context.fit_request(messages, 7000, budget)
+    assert len(kept) == 2 and kept[0]["content"] == "rules"
+    assert kept[-1]["content"].startswith("START") and kept[-1]["content"].endswith("END: what is it?")
+    assert context.CLIPPED_MARK in kept[-1]["content"] and clipped > 0
+    assert _sent_chars(kept) + 7000 <= 8192 * context.CHARS_PER_TOKEN - budget.output_reserve_chars
+
+
+def test_the_reply_says_when_the_message_lost_its_middle():
+    from tests._app_js import frontend_text
+
+    kit, after = frontend_text("reply-kit.js"), frontend_text("chat-turn-after.js")
+    assert "so its middle was left out." in kit and "clipped: t.stats?.composition?.question_clipped" in after

@@ -787,13 +787,13 @@
     //: a model that was wrong. The turn's first stats event carries the count
     //: (`composition.history_dropped`); Compress in the header is the fix, named in
     //: the line rather than pressed for the person.
-    function renderHistoryTrimmedNotice(container, dropped) {
-      if (!container || !(dropped > 0)) return;
-      const line = document.createElement("p");
-      line.className = "notice notice-warn history-trimmed-notice";
+    function renderHistoryTrimmedNotice(container, dropped, clipped) { // L-chat-513: `clipped`, a message that lost its middle
+      if (!container || !(dropped > 0 || clipped > 0)) return;
+      const line = Object.assign(document.createElement("p"), { className: "notice notice-warn history-trimmed-notice" });
       line.setAttribute("role", "note");
       const many = dropped !== 1;
-      setLabel(line, `ph:warning The oldest ${many ? `${dropped} exchanges` : "exchange"} no longer fit the model's window, so this answer was written without ${many ? "them" : "it"}. Compress in the header keeps the gist.`);
+      const lost = dropped > 0 ? `The oldest ${many ? `${dropped} exchanges` : "exchange"} no longer fit the model's window, so this answer was written without ${many ? "them" : "it"}. Compress in the header keeps the gist.` : "";
+      setLabel(line, `ph:warning ${lost}${clipped > 0 ? `${lost ? " " : ""}Your message was too long for the model's window, so its middle was left out.` : ""}`);
       container.insertBefore(line, container.querySelector(":scope > .msg-meta"));
     }
     //: Nested, not a global: the shared scope is capped (test_global_scope_ratchet).
@@ -810,7 +810,7 @@
     if (opts.why) ensureModule("askCompose").then(() => drawWhyTrail(opts.records, opts.why)).catch(() => {});
     if (opts.composed) replyReveal(list);
     if (opts.unsupported) renderToolsUnsupportedNotice(opts.bubble, opts.unsupported);
-    if (opts.trimmed) renderHistoryTrimmedNotice(opts.bubble, opts.trimmed);
+    if (opts.trimmed || opts.clipped) renderHistoryTrimmedNotice(opts.bubble, opts.trimmed, opts.clipped);
     if (opts.match_info) replyRecordCards($("raw-results"), null, opts.match_info);
   }
 
