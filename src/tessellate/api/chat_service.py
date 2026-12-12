@@ -26,6 +26,7 @@ from tessellate.ai import (
     intent,
     librarian,
     question_noise,
+    question_uncategorised,
     source_check,
     starter_acts,
     validate,
@@ -501,6 +502,7 @@ def _asked(body: ChatRequest, session: Session, skill: dict | None) -> tuple:
     #: Filler ("errrmmm. hi") is read past before anything reads it (INBOX 1485).
     question, address = _address(skill["question"] if skill else question_noise.media_kind(question_noise.new_notes_as_newest(question_noise.drop_filler(question_noise.tidy(head)))) or head, session, skill)
     question = recognise.spell_asked_days(question, user_now(deps.get_config()).date(), body.locale, not skill)  # W8 B18
+    question = question if skill else question_uncategorised.as_category(question)
     return question, address, None if skill else (body.raw_question or (question + tail if tail else None))
 
 
