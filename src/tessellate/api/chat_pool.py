@@ -404,24 +404,12 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
         holds, mode = (lambda text: bool(line_kind.TASK_LINE.search(text))), "checklist"  # noqa: E731
     else:
         return
-    if recorded := _scan_notes(session, holds):
+    #: One scanner for every whole-notebook pool (`composer_money.recorded_notes`, L-chat-506).
+    if recorded := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), holds):
         found.entries = recorded
         found.mode, found.connected_ids, found.match_info = mode, set(), {}
 
 
-def _scan_notes(session: Session, holds) -> list:  # noqa: ANN001
-    """The newest notes `holds` is true of, page by page and stopping at the
-    scan's hit cap, never at the first page (a notebook past 400 notes
-    answered "no amounts"; second eye F1)."""
-    found: list = []
-    offset = 0
-    while len(found) < composer_money.SCAN_HITS:
-        page = manager.list_entries(session, limit=composer_money.SCAN_PAGE, offset=offset)
-        found += [e for e in page if holds(e.content or "")]
-        if len(page) < composer_money.SCAN_PAGE:
-            break
-        offset += composer_money.SCAN_PAGE
-    return found[: composer_money.SCAN_HITS]
 
 
 def _composer_reads(question: str) -> bool:
