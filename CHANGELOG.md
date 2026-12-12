@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- The Ctrl+K palette keeps its rest list across a close and draws nothing on a reopen with the same rows: +599 nodes and a 270 ms task to +0 nodes and 174 to 209 ms (script 61 to 22 ms), 4x CPU (L-general-521).
 - Settings panes stay in the page for five minutes after the window closes, so a reopen (and the privacy chip, which opens it) reuses them: reopen +3,180 nodes and 737 to 807 ms to +0 nodes and 467 ms, privacy chip +3,209 to +29 nodes, 4x CPU (L-general-498).
 - Dashboard widgets keep their column and order whatever loads first or how tall it is: columns now come from the saved order alone, not from measured heights or which cards had drawn (L-general-445).
 - Fixed every Dashboard widget drawing its content twice after a return to the tab: two refreshes in flight each kept their drawn body, now a newer refresh drops the pending one and a body whose old one is gone drops itself (L-general-441).
