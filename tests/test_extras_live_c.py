@@ -171,3 +171,11 @@ def test_the_recordings_list_lays_out_once_for_every_wave(scenario) -> None:
     got = scenario("recordingsLayout")
     assert got.get("rows", 0) >= 5 and all(got["painted"]), got
     assert got["writes"] >= got["rows"] and got["forced"] <= 1, got
+
+
+def test_library_activity_is_one_column_not_css_columns(scenario) -> None:
+    """L-world-class-958: where the Library deals one column (Activity) the grid is one column read top to
+    bottom; the old `column-width` fallback laid its rows down two or more CSS columns at 1440."""
+    got = scenario("libraryActivity")
+    assert got.get("cards", 0) >= 4 and len(got["lefts"]) == 1, got
+    assert got["columnWidth"] == "auto", got

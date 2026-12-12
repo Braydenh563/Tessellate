@@ -134,9 +134,9 @@
 .library-grid {
   /* How wide a card's spine is. One value, so the seven kind-colours below
      cannot drift apart: see the note on the spine. */
-  /* Masonry layout (columns) so cards pack tightly regardless of their height.
-     This replaces the rigid CSS Grid which forced ragged rows. */
-  column-width: 17rem;
+  /* One column top to bottom; more are dealt by script (`libraryColumnCount`,
+     `.library-columns`), which reads this gap. A CSS-columns fallback read a
+     one-column deal down two or more columns (L-world-class-958). */
   column-gap: var(--space-6);
 }
 
@@ -292,15 +292,7 @@
    tidying rather than finding. One class on the container, every card is
    already a flex column, so this turns it on its side rather than re-styling
    it. */
-/* `.library-grid`'s own layout moved from CSS Grid to a multi-column
-   masonry (`column-width`, above) at some point, but this override was
-   left targeting the old `grid-template-columns` - a property that does
-   nothing on a multi-column container, so Rows view kept the ~17rem
-   masonry columns instead of becoming single-width rows. Cards ended up
-   squeezed to column-width and their text wrapped to one character per
-   line. `columns: unset` undoes the multi-column layout entirely. */
 .library-grid.library-list {
-  columns: unset;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -900,21 +892,9 @@ body.scroll-top-visible #library-view-skills {
   }
 }
 
-@media (min-width: 600px) and (max-width: 819.98px) {
-.library-grid:not(.library-list) {
-    columns: 2;
-  }
-}
-
 @media (max-width: 599.98px) {
-/* --- one column of full-width cards ------------------------------------
-     The card grids are `column-width` masonry. At 390 that gives two columns
-     of 164px, which is a card too narrow for its own title, and the masonry
-     puts the second column's first card level with the first column's
-     second: a phone reading order that goes down, then up, then down.
-     One column, full width, top to bottom. */
+/* --- one column of full-width cards, with the phone's tighter gap ------ */
   .library-grid:not(.library-list) {
-    columns: unset;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -1044,7 +1024,6 @@ body.scroll-top-visible #library-view-skills {
       cards are one height (a picture of fixed size and a line of facts), so
       a row-major grid packs them as tightly as the masonry did. */
 #library-boards-grid:not(.library-list) {
-  columns: unset;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   gap: var(--space-6);
@@ -7587,13 +7566,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    tidying rather than finding. One class on the container, every card is
    already a flex column, so this turns it on its side rather than re-styling
    it. */
-/* `.library-grid`'s own layout moved from CSS Grid to a multi-column
-   masonry (`column-width`, above) at some point, but this override was
-   left targeting the old `grid-template-columns` - a property that does
-   nothing on a multi-column container, so Rows view kept the ~17rem
-   masonry columns instead of becoming single-width rows. Cards ended up
-   squeezed to column-width and their text wrapped to one character per
-   line. `columns: unset` undoes the multi-column layout entirely. */
 /* Moved from 07-whiteboard-misc.css: only library.js draws a skill card (boot budget). */
 /* ======================= SKILLS TAB ======================= */
 /* Columns dealt by script in reading order (library.js `renderSkillCards`,
@@ -9323,7 +9295,6 @@ Every other embed in this editor draws an *object* through the renderer
    3. A category is the note meta row's: a dot in the category's colour and
       the name in ink. An unset one is left out (library.js). */
 #library-grid.library-columns {
-  columns: unset;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;

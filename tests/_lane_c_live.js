@@ -313,6 +313,27 @@ const SCENARIOS = {
       return { rows: painted.length, painted, writes: log.filter((op) => op === 'write').length, forced };
     });
   },
+  async libraryActivity(page) {
+    // A few notes so Activity has rows, then the Activity chip at 1440 wide: how many columns its cards sit in.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 8; i += 1) await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: `Activity row ${i} for the log.`, defer_filing: true }) });
+    });
+    await page.evaluate(() => switchTab('library'));
+    await page.waitForSelector('.library-chip-activity', { timeout: 15000 });
+    await page.click('.library-chip-activity');
+    await page.waitForFunction(() => document.querySelectorAll('#library-grid .library-card').length >= 4, null, { timeout: 15000 });
+    await page.waitForTimeout(400);
+    return page.evaluate(() => {
+      const grid = document.getElementById('library-grid');
+      const cards = [...grid.querySelectorAll('.library-card')].filter((c) => c.offsetParent);
+      return {
+        cards: cards.length,
+        lefts: [...new Set(cards.map((c) => Math.round(c.getBoundingClientRect().left)))],
+        columnCount: getComputedStyle(grid).columnCount,
+        columnWidth: getComputedStyle(grid).columnWidth,
+      };
+    });
+  },
   async targets(page) {
     const live = await page.evaluate(() => ['tour-title', 'tour-text'].map((id) => Boolean(document.getElementById(id)?.closest('[aria-live]'))));
     if (process.env.VIEW === 'phone') {
