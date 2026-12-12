@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9666, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13925, test files 4080, tests 28739, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9666, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13926, test files 4081, tests 28741, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9666)
 
@@ -17179,7 +17179,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13925)
+## Backend modules (13926)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19796,18 +19796,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick` | src/tessellate/ai/composer_jokebook.py:113 |
 | `said` | src/tessellate/ai/composer_jokebook.py:123 |
 
-### src/tessellate/ai/composer_jokes.py (8)
+### src/tessellate/ai/composer_jokes.py (9)
 
 | Name | File:line |
 |---|---|
-| `context_facts` | src/tessellate/ai/composer_jokes.py:63 |
-| `context_note` | src/tessellate/ai/composer_jokes.py:58 |
-| `kept` | src/tessellate/ai/composer_jokes.py:76 |
-| `only_context` | src/tessellate/ai/composer_jokes.py:27 |
-| `pick` | src/tessellate/ai/composer_jokes.py:33 |
-| `quoted_listed` | src/tessellate/ai/composer_jokes.py:49 |
-| `wants_all` | src/tessellate/ai/composer_jokes.py:22 |
-| `whole_sentences` | src/tessellate/ai/composer_jokes.py:44 |
+| `context_facts` | src/tessellate/ai/composer_jokes.py:70 |
+| `context_note` | src/tessellate/ai/composer_jokes.py:65 |
+| `context_stems` | src/tessellate/ai/composer_jokes.py:18 |
+| `kept` | src/tessellate/ai/composer_jokes.py:83 |
+| `only_context` | src/tessellate/ai/composer_jokes.py:34 |
+| `pick` | src/tessellate/ai/composer_jokes.py:40 |
+| `quoted_listed` | src/tessellate/ai/composer_jokes.py:56 |
+| `wants_all` | src/tessellate/ai/composer_jokes.py:29 |
+| `whole_sentences` | src/tessellate/ai/composer_jokes.py:51 |
 
 ### src/tessellate/ai/composer_kinds.py (33)
 
@@ -25184,38 +25185,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Then` | src/tessellate/ai/timetravel.py:50 |
-| `_aware` | src/tessellate/ai/timetravel.py:64 |
-| `_changes` | src/tessellate/ai/timetravel.py:494 |
-| `_meaning` | src/tessellate/ai/timetravel.py:236 |
-| `_meaning_floor` | src/tessellate/ai/timetravel.py:223 |
-| `_now_vectors` | src/tessellate/ai/timetravel.py:181 |
-| `_overlap` | src/tessellate/ai/timetravel.py:354 |
-| `_pairs` | src/tessellate/ai/timetravel.py:424 |
-| `_revisions` | src/tessellate/ai/timetravel.py:70 |
-| `_settle` | src/tessellate/ai/timetravel.py:480 |
-| `_terms` | src/tessellate/ai/timetravel.py:106 |
-| `_then` | src/tessellate/ai/timetravel.py:85 |
-| `_unit` | src/tessellate/ai/timetravel.py:173 |
-| `_verdicts` | src/tessellate/ai/timetravel.py:449 |
-| `_version_changes` | src/tessellate/ai/timetravel.py:538 |
-| `as_of_in` | src/tessellate/ai/timetravel.py:309 |
-| `changed_since` | src/tessellate/ai/timetravel.py:134 |
-| `changes_over_time` | src/tessellate/ai/timetravel.py:549 |
-| `claim_span` | src/tessellate/ai/timetravel.py:524 |
-| `claims` | src/tessellate/ai/timetravel.py:348 |
-| `day_words` | src/tessellate/ai/timetravel.py:330 |
-| `end_of_day` | src/tessellate/ai/timetravel.py:294 |
-| `forget_past_vectors` | src/tessellate/ai/timetravel.py:167 |
-| `model_judge` | src/tessellate/ai/timetravel.py:398 |
-| `parse_judgement` | src/tessellate/ai/timetravel.py:379 |
-| `past_vectors` | src/tessellate/ai/timetravel.py:193 |
-| `revision_candidates` | src/tessellate/ai/timetravel.py:112 |
-| `rewind` | src/tessellate/ai/timetravel.py:256 |
-| `rewind_question` | src/tessellate/ai/timetravel.py:281 |
-| `stored_claims` | src/tessellate/ai/timetravel.py:510 |
-| `text_as_of` | src/tessellate/ai/timetravel.py:99 |
-| `then_and_now` | src/tessellate/ai/timetravel.py:456 |
+| `Then` | src/tessellate/ai/timetravel.py:53 |
+| `_aware` | src/tessellate/ai/timetravel.py:67 |
+| `_changes` | src/tessellate/ai/timetravel.py:505 |
+| `_meaning` | src/tessellate/ai/timetravel.py:247 |
+| `_meaning_floor` | src/tessellate/ai/timetravel.py:232 |
+| `_now_vectors` | src/tessellate/ai/timetravel.py:186 |
+| `_overlap` | src/tessellate/ai/timetravel.py:365 |
+| `_pairs` | src/tessellate/ai/timetravel.py:435 |
+| `_revisions` | src/tessellate/ai/timetravel.py:73 |
+| `_settle` | src/tessellate/ai/timetravel.py:491 |
+| `_terms` | src/tessellate/ai/timetravel.py:109 |
+| `_then` | src/tessellate/ai/timetravel.py:88 |
+| `_unit` | src/tessellate/ai/timetravel.py:176 |
+| `_verdicts` | src/tessellate/ai/timetravel.py:460 |
+| `_version_changes` | src/tessellate/ai/timetravel.py:549 |
+| `as_of_in` | src/tessellate/ai/timetravel.py:320 |
+| `changed_since` | src/tessellate/ai/timetravel.py:137 |
+| `changes_over_time` | src/tessellate/ai/timetravel.py:560 |
+| `claim_span` | src/tessellate/ai/timetravel.py:535 |
+| `claims` | src/tessellate/ai/timetravel.py:359 |
+| `day_words` | src/tessellate/ai/timetravel.py:341 |
+| `end_of_day` | src/tessellate/ai/timetravel.py:305 |
+| `forget_past_vectors` | src/tessellate/ai/timetravel.py:170 |
+| `model_judge` | src/tessellate/ai/timetravel.py:409 |
+| `parse_judgement` | src/tessellate/ai/timetravel.py:390 |
+| `past_vectors` | src/tessellate/ai/timetravel.py:200 |
+| `revision_candidates` | src/tessellate/ai/timetravel.py:115 |
+| `rewind` | src/tessellate/ai/timetravel.py:267 |
+| `rewind_question` | src/tessellate/ai/timetravel.py:292 |
+| `stored_claims` | src/tessellate/ai/timetravel.py:521 |
+| `text_as_of` | src/tessellate/ai/timetravel.py:102 |
+| `then_and_now` | src/tessellate/ai/timetravel.py:467 |
 
 ### src/tessellate/ai/tool_fallback.py (1)
 
@@ -35628,7 +35629,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28739)
+## Tests (28741)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38791,6 +38792,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_revision_compression.py | 3 |
 | tests/test_ring_room.py | 9 |
 | tests/test_round2_sweep_fixes.py | 3 |
+| tests/test_route_warm_imports.py | 2 |
 | tests/test_router.py | 15 |
 | tests/test_router_overlays.py | 10 |
 | tests/test_routes_batch.py | 25 |

@@ -36,14 +36,17 @@ import threading
 from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
+from typing import TYPE_CHECKING
 
-import numpy as np
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import realise
 from tessellate.core.database import EmbeddingRecord, Entry, EntryRevision
 from tessellate.entry import manager
+
+if TYPE_CHECKING:
+    import numpy as np
 
 
 @dataclass(frozen=True)
@@ -173,6 +176,8 @@ def forget_past_vectors() -> None:
 def _unit(vector) -> np.ndarray | None:  # noqa: ANN001
     if vector is None:
         return None
+    import numpy as np
+
     array = np.asarray(vector, dtype="float32")
     norm = float(np.linalg.norm(array))
     return array / norm if norm else None
@@ -182,6 +187,8 @@ def _now_vectors(session: Session, entry_ids: list[int], backend: str) -> dict[i
     """The stored vectors of notes whose then-text is their text now."""
     if not entry_ids:
         return {}
+    import numpy as np
+
     rows = session.execute(
         select(EmbeddingRecord.entry_id, EmbeddingRecord.embedding).where(
             EmbeddingRecord.entry_id.in_(entry_ids), EmbeddingRecord.model_version == backend
@@ -209,6 +216,8 @@ def past_vectors(session: Session, thens: list[Then], embeddings) -> dict[int, n
                 missing.append((key, then))
     if not missing:
         return out
+    import numpy as np
+
     made = embeddings.embed_many([then.text[:PAST_TEXT_CHARS] for _, then in missing])
     with _past_lock:
         for (key, then), vector in zip(missing, made):
@@ -226,6 +235,8 @@ def _meaning_floor(values: list[float]) -> float:
     one and, over five or more, the question's own mean plus a margin, since
     an anisotropic model scores unrelated texts at 0.4 to 0.6."""
     from tessellate.search import search_manager
+
+    import numpy as np
 
     least, margin = search_manager.configured_thresholds()
     if len(values) < search_manager.RELATIVE_MIN_CANDIDATES:

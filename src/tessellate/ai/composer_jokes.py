@@ -8,11 +8,18 @@ as written, never run into the next.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 
 from tessellate.ai import composer, realise
 from tessellate.ai.composer_digest_sentences import _PREFIX, CONTEXT_TAGS, Fact
 
-CONTEXT_STEMS = frozenset(composer._stem(t) for t in CONTEXT_TAGS)  # noqa: SLF001
+
+@lru_cache(maxsize=1)
+def context_stems() -> frozenset[str]:
+    """Built at first use: stemming loads the spelling-variant table (about 0.1 s), which the route warm thread must not pay at import."""
+    return frozenset(composer._stem(t) for t in CONTEXT_TAGS)  # noqa: SLF001
+
+
 _ALL = re.compile(r"^\W*(?:what|which)\s+(?:are|were)\s+(?:all\s+)?(?:my|the)\s+(?:\w+\s+)?(?:jokes|quotes|poems)\b|\b(?:list|show me)\s+(?:all\s+)?(?:of\s+)?my\s+(?:jokes|quotes|poems)\b", re.I)
 _ONE_OF = re.compile(r"\b(?:one|a|an|any|some)\s+(?:of\s+)?(?:my\s+)?(?:\w+\s+)?(?:jokes?|quotes?|poems?)\b", re.I)
 #: "Why don't skeletons fight? They don't have the guts": a sentence ends inside the item.
@@ -27,12 +34,12 @@ def wants_all(question: str) -> bool:
 def only_context(words: list[str]) -> bool:
     """Every word is a kind of piece ("jokes"): every joke note is as much about
     jokes as any other, so the search's order stands."""
-    return not words or {composer._stem(t) for t in words} <= CONTEXT_STEMS  # noqa: SLF001
+    return not words or {composer._stem(t) for t in words} <= context_stems()  # noqa: SLF001
 
 
 def pick(facts: list, stems: set[str]):  # noqa: ANN201
     """The piece asked for, or None when the question names no kind of piece."""
-    named = stems - CONTEXT_STEMS
+    named = stems - context_stems()
     if not facts or not stems or named == stems:
         return None
     if not named:
