@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9647, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13902, test files 4049, tests 28604, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9647, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13902, test files 4049, tests 28605, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9647)
 
@@ -35569,7 +35569,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28604)
+## Tests (28605)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35802,7 +35802,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_audit_1030_ai_web.py | 17 |
 | tests/test_audit_card_148.py | 1 |
 | tests/test_audit_export.py | 9 |
-| tests/test_audit_lane_h.py | 12 |
+| tests/test_audit_lane_h.py | 13 |
 | tests/test_auth_headers_space.py | 4 |
 | tests/test_autocorrect.py | 13 |
 | tests/test_autonomous.py | 28 |

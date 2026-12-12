@@ -227,3 +227,17 @@ def test_repeats_fold_into_one_row_even_with_other_runs_between(monkeypatch):
     ]
     jobruns.clear_finished()
 
+
+# --- L-chat-528: Guide reaches the topic a control's own name points at ------
+
+GUIDE_MISSES = [
+    ("what is the Why trail", "Why this answer"),
+    ("what is search sensitivity", "Search index"),
+]
+
+
+def test_the_audits_guide_misses_reach_their_topic_first():
+    from tessellate.ai import help_chat
+
+    got = [(q, (help_chat.offline_answer(q).get("sources") or [""])[0]) for q, _ in GUIDE_MISSES]
+    assert got == [(q, want) for q, want in GUIDE_MISSES]
