@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Composer: only "read" and "show me" take the verbatim note reading (a named-note "what is in" keeps its own reading); the Also block keeps three short clauses for the bullet list; the new date, amount and week cues sit in the recogniser; the weight read goes through `recognise.measures`.
 - Guide: 'what does Evidence show', 'how do I regenerate an answer', 'what is Ask' and 'what is agent mode' lead with their own topic and line (not Enter sends, Troubleshooting or the Notes AI switch); 'what is timer' answers the Clock, and the no-model badge and uninstall steps are named; a lint asks every control name in the manual-parity list three ways (L-chat-560).
 - Activity: a model call made on a background thread (dashboard greeting, day lines, board title, board changes) now carries the request or run that started it, so its row names the action and says you started it, not the stock app line; `jobs.thread` copies the cause across (L-chat-559).
 - Notes: on a narrow card the category folds to its dot after the other facts and before the Tag with Atlas offer, so the offer keeps its words (273px card: offer 24 to 105px, category 104 to 24px; L-ui-modernisation-454).

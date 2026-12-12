@@ -507,7 +507,7 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
             continue
         title = study.title_of(content)
         for sentence in _dated_lines(content):
-            if recognise.names_one_week(sentence) or not recognise.recurring_schedule(sentence) or recognise_questions.logged_day(sentence, title):
+            if recognise_questions.names_one_week(sentence) or not recognise.recurring_schedule(sentence) or recognise_questions.logged_day(sentence, title):
                 continue
             text = _plain(sentence)
             if name.search(sentence) and 3 <= len(text) <= 160:
