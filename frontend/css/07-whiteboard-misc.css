@@ -5949,8 +5949,16 @@ body.library-media-selecting
   position: absolute;
   z-index: calc(var(--layer-stuck) + 1);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  /* Its own natural width, never the room left of where it was last put
+     (L-general-443: an absolute box shrinks to the space right of its `left`,
+     so "Read text" wrapped to two lines and stood taller than "Describe").
+     The bar wraps its parts when the pane is narrower than all of them; a
+     label never wraps. */
+  width: max-content;
+  max-width: calc(100% - var(--space-4));
   padding: var(--space-2);
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
@@ -5958,6 +5966,10 @@ body.library-media-selecting
   box-shadow: var(--glass-shadow);
   backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+}
+.ocr-region-popover > button {
+  flex: none;
+  white-space: nowrap;
 }
 .ocr-region-popover.hidden {
   display: none;

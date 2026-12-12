@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 5 | 0 | 0 | 0 | 5 |
-| general | 0 | 11 | 0 | 0 | 0 | 11 |
-| all | 0 | 24 | 0 | 0 | 0 | 24 |
+| general | 0 | 10 | 0 | 0 | 0 | 10 |
+| all | 0 | 23 | 0 | 0 | 0 | 23 |
 
 ## graph
 
@@ -57,7 +57,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-439** `general` open, M: Forced layouts in companion timers and observers: bundle.js ResizeObserverCallback 236 ms (forced layout 213) on dashboard, bundle.js setTimeout 234 ms (forced layout 218) on notes during nmb-act-wavepointer, frames of 562 and 710 ms on notes before rendering with no script (style and layout) while the companion is away. From owner lag log 2026-12-12b.
 - [ ] **L-general-440** `general` open, M: Slow inputs: pointerup on the hidden #settings-modal overlay 456 ms (after the handlers 452), keydown on the active #notes-subtabs button 360 ms (after 352), pointerout on #whiteboard-container 352 ms (after 343). From owner lag log 2026-12-12b.
 - [ ] **L-general-441** `general` open, S: Dashboard Tag cloud widget draws its whole tag list twice in one card (owner screenshot: university to late-night, then again). From owner 2026-12-12.
-- [ ] **L-general-443** `general` open, S: Library OCR region bar ("15% x 17% of page 1", library-ocr-regions.js:535): the Read text and Describe buttons differ in width and height, Read text wraps to two lines (owner: buttons not same size or height). From owner 2026-12-12.
 - [ ] **L-general-444** `general` open, S: Companion speech popup: the inline act button ("Set a reminder") sits on the text line with no gap, is taller than the line so the last line's leading jumps, and the bubble has no space between text and act; acts go on their own row below the text with token spacing, button at the bubble's control height. From owner 2026-12-12.
 - [ ] **L-general-445** `general` open, M: Dashboard widgets keep changing column and row between visits and renders (owner screenshot: Stopwatch and Convert in column 1, an alarm form in column 2 with a gap below, Calculator in column 3); a widget's place must hold steady across renders, resizes and widget loads, and only the user's own arrangement moves it. From owner 2026-12-12.
 

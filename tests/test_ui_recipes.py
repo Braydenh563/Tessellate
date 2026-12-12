@@ -8754,3 +8754,20 @@ def test_the_board_measures_its_panels_in_the_one_resize_phase() -> None:
     menus = frontend_text("whiteboard-menus.js")
     assert "observeSize(toolsPanel, { read: liftRead, write: liftWrite });" in menus
     assert "wb-panel-resize" not in menus + pan
+
+
+def test_the_ocr_region_bar_keeps_its_buttons_one_size_on_one_line() -> None:
+    """L-general-443 (owner: "buttons not same size or height"): the bar is
+    absolutely placed, so with `width: auto` it shrank to the room right of its
+    last `left` and "Read text" wrapped (42.8px against Describe's 32 at 1280).
+    It takes its own natural width, wraps its parts rather than a label, and is
+    measured from the pane's left edge."""
+    css = sheets("07-whiteboard-misc.css")
+    bar = next(body for sel, body in _rules(css) if sel == ".ocr-region-popover")
+    assert "width: max-content" in bar and "flex-wrap: wrap" in bar
+    assert "max-width: calc(100% - var(--space-4))" in bar
+    buttons = next(body for sel, body in _rules(css) if sel == ".ocr-region-popover > button")
+    assert "white-space: nowrap" in buttons and "flex: none" in buttons
+    place = frontend_text("library-ocr-regions.js").split("function ocrPlaceRegionPopover()")[1].split("const size =")[0]
+    assert 'popover.style.left = "0px"' in place
+    assert "label.textContent" in place, "the size label is written before the bar is measured"
