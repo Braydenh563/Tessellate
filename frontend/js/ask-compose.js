@@ -1327,7 +1327,7 @@
         loadRecentQuestions();
         loadMostUsed();
         if (!hinted) {
-          loadAskHistoryBadge();
+          loadAskHistoryBadge(), askReloadAnswer(question);
           if (askHistoryOpen) loadAskHistoryPage(true);
         }
       });

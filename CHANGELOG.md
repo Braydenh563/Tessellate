@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Ask: a reload shows the answer the tab last asked again, from Ask history with its sources, without asking again (L-chat-554).
 - Chat: a new chat gets its address (#/chat/<id>) on its first save, so a reload reopens it rather than starting a new chat (L-chat-549).
 - Chat: when the attach file list cannot load (offline), the picture button no longer logs an error and tries again on the next click (L-chat-553).
 - Chat: a turn stopped before its first word offers Try again and Edit the question, and puts the question back in an empty box (L-chat-517).
