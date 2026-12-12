@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Restoring from History now updates the note in place and keeps the notes filter. (L-general-471)
 - Binning the only note left in a filtered list now moves focus to the empty-list message, not the capture bar. (L-general-463)
 - Show more on a very long note now opens a scrolling card at most 70% of the window tall, not the whole note's height. (L-general-467)
 - Typing a long note no longer fails the related-notes lookup with a 422: the form sends the text around the cursor, never over the route cap. (L-general-466)

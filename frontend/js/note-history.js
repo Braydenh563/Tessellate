@@ -58,8 +58,8 @@ async function openEntryHistory(entry) {
   const restoreTo = async (url, message) => {
     const before = { content: entry.content, tags: entry.tags || [] };
     const show = async () => {
-      await loadEntries();
-      flashEntry(entry.id);
+      await refreshEntries([entry.id]);
+      if (!(prefs.get("activeTab", null) === "notes" && noteRowFor(entry.id))) flashEntry(entry.id);
     };
     const back = async () => {
       await apiJson(`/entries/${entry.id}`, { method: "PUT", body: JSON.stringify(before) });
