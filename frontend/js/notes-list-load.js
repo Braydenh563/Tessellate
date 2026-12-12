@@ -237,6 +237,7 @@ async function _loadEntries() {
       // the server's, not the pages', and the last page asked again, so boot
       // fetched it twice (L-world-class-874).
       if (first) loadCategories();
+      if (lastPage) noteEngine.refreshTotal();
       fillCategoryOptions(document.getElementById("entry-category"), null);
     }
     first = false;
