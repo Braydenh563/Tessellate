@@ -158,15 +158,19 @@ _YEARLY = lazy_compile(r"\b(?:birthdays?|b'?days?|anniversar(?:y|ies)|turns? \d+
 
 def fact_day(fact, today: date, tense: str, content: str = "") -> date:  # noqa: ANN001  # a factgraph fact
     """A dated fact's day. A day and month with no year is the one nearest
-    the day the note was written (the fact graph anchors it there), so an
-    exam timetable from November is about this November, not next year's
-    (L-chat-472). Only a yearly day ("Mum turns 60 on 3 December", a
-    birthday, an anniversary) is the next (or last) one from today."""
+    today, ahead or gone, so an exam timetable from November asked about in
+    December is this November, not next year's (L-chat-472); the fact
+    graph's own year follows the sentence's tense ("moved the launch to 27
+    November" read as last year's). Only a yearly day ("Mum turns 60 on 3
+    December", a birthday) is the next (or last) one from today."""
     phrase = str(fact.attrs.get("phrase") or "")
-    if _DAY_AND_MONTH.search(phrase) and not re.search(r"\d{4}", phrase) and _yearly(content, fact.start):
+    if not _DAY_AND_MONTH.search(phrase) or re.search(r"\d{4}", phrase):
+        return fact.when[0]
+    if _yearly(content, fact.start):
         again = when.span(phrase, today, tense)
         return again[0] if again else fact.when[0]
-    return fact.when[0]
+    both = [s[0] for s in (when.span(phrase, today, "future"), when.span(phrase, today, "past")) if s]
+    return min(both, key=lambda d: abs((d - today).days)) if both else fact.when[0]
 
 
 def _yearly(content: str, at: int) -> bool:

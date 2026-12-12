@@ -21315,32 +21315,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Row` | src/tessellate/ai/composer_versus.py:216 |
-| `Versus` | src/tessellate/ai/composer_versus.py:228 |
-| `_asked_word` | src/tessellate/ai/composer_versus.py:266 |
+| `Row` | src/tessellate/ai/composer_versus.py:220 |
+| `Versus` | src/tessellate/ai/composer_versus.py:232 |
+| `_asked_word` | src/tessellate/ai/composer_versus.py:270 |
 | `_facts` | src/tessellate/ai/composer_versus.py:124 |
-| `_lead_rows` | src/tessellate/ai/composer_versus.py:373 |
-| `_ranked` | src/tessellate/ai/composer_versus.py:247 |
-| `_read_which` | src/tessellate/ai/composer_versus.py:327 |
-| `_row` | src/tessellate/ai/composer_versus.py:235 |
-| `_said_day` | src/tessellate/ai/composer_versus.py:205 |
-| `_sentence` | src/tessellate/ai/composer_versus.py:196 |
-| `_table_rows` | src/tessellate/ai/composer_versus.py:399 |
-| `_versus` | src/tessellate/ai/composer_versus.py:259 |
-| `_yearly` | src/tessellate/ai/composer_versus.py:172 |
-| `asks` | src/tessellate/ai/composer_versus.py:352 |
-| `dates_of` | src/tessellate/ai/composer_versus.py:178 |
+| `_lead_rows` | src/tessellate/ai/composer_versus.py:377 |
+| `_ranked` | src/tessellate/ai/composer_versus.py:251 |
+| `_read_which` | src/tessellate/ai/composer_versus.py:331 |
+| `_row` | src/tessellate/ai/composer_versus.py:239 |
+| `_said_day` | src/tessellate/ai/composer_versus.py:209 |
+| `_sentence` | src/tessellate/ai/composer_versus.py:200 |
+| `_table_rows` | src/tessellate/ai/composer_versus.py:403 |
+| `_versus` | src/tessellate/ai/composer_versus.py:263 |
+| `_yearly` | src/tessellate/ai/composer_versus.py:176 |
+| `asks` | src/tessellate/ai/composer_versus.py:356 |
+| `dates_of` | src/tessellate/ai/composer_versus.py:182 |
 | `fact_day` | src/tessellate/ai/composer_versus.py:159 |
 | `figure_of` | src/tessellate/ai/composer_versus.py:133 |
-| `named_two` | src/tessellate/ai/composer_versus.py:290 |
+| `named_two` | src/tessellate/ai/composer_versus.py:294 |
 | `relation` | src/tessellate/ai/composer_versus.py:112 |
-| `said` | src/tessellate/ai/composer_versus.py:381 |
-| `subject_of` | src/tessellate/ai/composer_versus.py:346 |
-| `table` | src/tessellate/ai/composer_versus.py:411 |
-| `two` | src/tessellate/ai/composer_versus.py:271 |
-| `which_one` | src/tessellate/ai/composer_versus.py:357 |
-| `write` | src/tessellate/ai/composer_versus.py:390 |
-| `written_of` | src/tessellate/ai/composer_versus.py:211 |
+| `said` | src/tessellate/ai/composer_versus.py:385 |
+| `subject_of` | src/tessellate/ai/composer_versus.py:350 |
+| `table` | src/tessellate/ai/composer_versus.py:415 |
+| `two` | src/tessellate/ai/composer_versus.py:275 |
+| `which_one` | src/tessellate/ai/composer_versus.py:361 |
+| `write` | src/tessellate/ai/composer_versus.py:394 |
+| `written_of` | src/tessellate/ai/composer_versus.py:215 |
 
 ### src/tessellate/ai/composer_voice.py (43)
 
