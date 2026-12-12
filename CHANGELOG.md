@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Guide: "how do I download a model" leads with Downloading a model whichever modules are loaded: with the act reader loaded (as in the app) it was read as Export a note.
 - Chat: the composer reads a note's own title field as its heading, so a note titled only there is matched and named by it, inside a long message too (L-chat-427).
 - Writing room: the diagram check reads kanban, XY chart, quadrant and sequence asks with the reader Chat uses, and draws them from the sources (L-chat-425).
 - Held directives: `POST /chat` (the non-streaming route) holds, cancels and reshapes like the stream, and returns `held` and `asks`; the popup agent and the documents assistant draw "Just this chat" and "Always" as the Next chips Chat draws (one `followupStrip`); evals for the prompt line (pirate, 24 hour time, British spelling) wait for a model server. L-chat-407, L-chat-408, L-chat-409.
