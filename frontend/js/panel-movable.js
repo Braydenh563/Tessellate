@@ -1201,7 +1201,10 @@
   //: some presses (panel-movable.js). Not modal (moved, docked, minimised) means no backdrop and no
   //: close. Kept open: `data-keep-open` (a key shown once), and a dialog someone has typed into, so
   //: an unsaved name or note is never lost to a stray click; Escape and the Close button still work.
+  //: Typed is read from the tag and the `contenteditable` attribute, once per dialog: the editable
+  //: property brings style up to date inside the key (L-general-510).
   if (typeof window !== "undefined" && window.addEventListener) (() => {
+    const DIALOG_EDITABLE = new Set(["", "true", "plaintext-only"]);
     const DIALOG_TEXT_SKIP = new Set(["search", "checkbox", "radio", "range", "color", "file", "hidden", "button", "submit"]);
     function dialogPressOutside(e) {
       const d = e.target;
@@ -1232,12 +1235,12 @@
       if (d.requestClose) d.requestClose();
       else d.close();
     }, true);
+    window.addEventListener("close", (e) => { if (e.target instanceof HTMLDialogElement) e.target._typed = false; }, true);
     window.addEventListener("input", (e) => {
       const el = e.target;
       const d = el instanceof Element ? el.closest("dialog, .modal-overlay") : null;
-      if (!d) return;
-      if (el.isContentEditable || el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !DIALOG_TEXT_SKIP.has(el.type))) d._typed = true;
+      if (!d || d._typed) return;
+      if (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !DIALOG_TEXT_SKIP.has(el.type)) || DIALOG_EDITABLE.has(el.closest("[contenteditable]")?.getAttribute("contenteditable"))) d._typed = true;
     }, true);
-    window.addEventListener("close", (e) => { if (e.target instanceof HTMLDialogElement) e.target._typed = false; }, true);
   })();
 })();

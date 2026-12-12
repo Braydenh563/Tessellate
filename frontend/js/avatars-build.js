@@ -314,7 +314,7 @@
     nameMarkBuddySetSize(nameMarkBuddyScaleSaved(), false);
     nameMarkBuddyToggles(buddy);
     if (typeof MutationObserver === "function") {
-      if (nmb.coverWatch) bodyNodesAdded.watch.splice(bodyNodesAdded.watch.indexOf(nmb.coverWatch), 1);
+      bodyNodesAdded.watch = bodyNodesAdded.watch.filter((f) => f !== nmb.coverWatch);
       //: The body's one watch (status-bar.js `bodyNodesAdded.watch`): the body's own class (the back-to-top button) asks for a
       //: perch check, and a dialog or overlay anywhere sets `data-cover`.
       nmb.coverWatch = (records) => {

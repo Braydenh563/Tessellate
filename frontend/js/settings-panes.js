@@ -302,17 +302,24 @@ function fitChatEmpty() {
   const now = empty.offsetHeight;
   const full = short ? Number(empty.dataset.fullHeight || 0) + (now - Number(empty.dataset.shortHeight || now)) : now;
   const want = room + 4 < full ? true : room >= full + 4 ? false : short;
-  if (want === short) return;
-  const now2 = performance.now();
-  if (now2 - (fitChatEmpty.lastFlip || 0) < 500) return;
-  fitChatEmpty.lastFlip = now2;
-  if (want) {
-    empty.dataset.fullHeight = String(full);
-    empty.classList.add("is-short");
-    empty.dataset.shortHeight = String(empty.offsetHeight);
-  } else {
-    empty.classList.remove("is-short");
+  const flipped = performance.now();
+  if (want !== short && flipped - (fitChatEmpty.lastFlip || 0) >= 500) {
+    fitChatEmpty.lastFlip = flipped;
+    if (want) {
+      empty.dataset.fullHeight = String(full);
+      empty.classList.add("is-short");
+      empty.dataset.shortHeight = String(empty.offsetHeight);
+    } else {
+      empty.classList.remove("is-short");
+    }
   }
+  //: **Starters that do not fit are not drawn** (L-ui-modernisation-446: 390x844 with the no-model notice, the 4th
+  //: at 534 to 578 past the pane edge 532 and the dock top 540). The first stays. Layout offsets, not rects: the
+  //: starters slide in with a transform and a rect read mid-slide hid one too many.
+  const chips = [...empty.querySelectorAll("#chat-suggest > .chip-interactive")];
+  const top = (el) => (el ? el.offsetTop + top(el.offsetParent) : 0);
+  for (const chip of chips) chip.classList.remove("hidden");
+  for (let i = chips.length - 1; i > 0 && top(chips[i]) - top(pane) + chips[i].offsetHeight > room; i--) chips[i].classList.add("hidden");
 }
 
 //: `ring-held` holds `.chat-dock:focus-within`'s accent ring off while the
