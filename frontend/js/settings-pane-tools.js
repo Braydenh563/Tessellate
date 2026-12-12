@@ -253,7 +253,7 @@
     clearTimeout(filterSettings.showTimer);
     if (first && first !== currentSettingsSection) {
       filterSettings.showTimer = setTimeout(function showFirstSettingsMatch() {
-        if (first !== currentSettingsSection && $("settings-search").value.trim().toLowerCase() === query) showSettingsSection(first);
+        if (first !== currentSettingsSection && $("settings-search").value.trim().toLowerCase() === query) showSettingsSection(first, true);
       }, 160);
     }
   }

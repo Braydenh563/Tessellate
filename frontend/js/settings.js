@@ -115,7 +115,9 @@ onSurface("notes", () => {
   $("category-list")?.addEventListener("click", (event) => nearestScrollParent.reveal(event.currentTarget.querySelector('li[aria-current="true"]')));
 });
 
-function showSettingsSection(name) {
+//: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
+//: entry, the job-run lines) runs two frames on, if that pane is still the one shown; the pane's selects are enhanced before its first frame, so none shows native (L-ui-modernisation-455).
+function showSettingsSection(name, settle = false) {
   //: Each pane is a surface of its own, built on its first visit (L675).
   surfaceBuild(`settings-${name}`);
   //: The companion's one-time nudge (avatars.js) may show when Appearance
@@ -144,7 +146,7 @@ function showSettingsSection(name) {
   // nothing actually changed and while a back/forward move is in progress
   // (tabHistory.navigating), the same guard showNotesSection already relies
   // on for Notes' own sub-tabs.
-  recordTabVisit("settings", name);
+  if (!settle) recordTabVisit("settings", name);
   for (const section of SETTINGS_SECTIONS) {
     $(`settings-${section}`).classList.toggle("hidden", section !== name);
   }
@@ -169,7 +171,12 @@ function showSettingsSection(name) {
   fillSettingsSection(name);
   //: The "Last run" lines on this section's controls, and the Background jobs
   //: overview (INBOX 438): one fetch fills every line on the page.
-  refreshJobRuns();
+  if (!settle) return refreshJobRuns();
+  afterFrames(() => {
+    if (currentSettingsSection !== name) return;
+    recordTabVisit("settings", name);
+    refreshJobRuns();
+  }, 2);
 }
 
 
