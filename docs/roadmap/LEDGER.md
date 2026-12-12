@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
+| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 7 | 0 | 0 | 0 | 7 |
-| all | 0 | 22 | 0 | 0 | 0 | 22 |
+| all | 0 | 23 | 0 | 0 | 0 | 23 |
 
 ## graph
 
@@ -44,7 +44,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-406** `ui-modernisation` open, S: Each window resize on a board restyles about 1,170 elements (70 to 143 ms at 4x), the resize's own pass, not a script's: name the rules (media or container queries, viewport units) that make it whole-board. From L-ui-modernisation-401 re-measure. Evidence: a401 p.js at 4x: 14 to 16 style passes of 1,116 to 1,180 elements, 70 to 143 ms each, in eight resizes on an empty board; unchanged with the panel metric writes switched off
+- [ ] **L-ui-modernisation-406** `ui-modernisation` open, S: Each window resize on a board restyles about 1,170 elements (70 to 143 ms at 4x), the resize's own pass, not a script's: name the rules (media or container queries, viewport units) that make it whole-board. From L-ui-modernisation-401 re-measure. Evidence: a401 p.js at 4x: 14 to 16 style passes of 1,116 to 1,180 elements, 70 to 143 ms each, in eight resizes on an empty board; unchanged with the panel metric writes switched off Measured 2026-12-12 (rsz probe, empty board, Atlas on, CDP invalidation tracking): the whole-page pass comes only from a width breakpoint crossed, never from a resize as such. Crossing 1440 alone (00-tokens-shell.css `(max-width: 1439.98px) and (min-width: 1100px)`, the wordmark) restyles 2,908 to 2,916 elements plus a 449 follow-up, every time; resizes between 1410 and 1430, crossing nothing, restyle 424 (the companion's rig and drawings). Reasons: Style rule change, Fonts changed, @keyframes rule change, PropertyRegistration: the browser rebuilds the page's rules on any media flip. Moving all 530 @font-face, @property and @keyframes rules into one sheet without media left it at 2,916, so no move of rules cuts it. The only cut is fewer breakpoints: 9 distinct widths between 1100 and 1500 (1100, 72rem, 1200, 76rem, 1280, 1400, 1440, 1499, 1500) on top of the 600/820/1100 scale; folding them onto the scale is a design change (owner call). Load average 20 to 25, so no milliseconds are quoted.
+- [ ] **L-ui-modernisation-409** `ui-modernisation` open, S: Companion: an act's end on a page written in the last 100ms snaps instead of easing (companionblend hop flake). From CI 2026-12-07. Evidence: companionblend job 146702922051 (head 2abd630f9): hop cut 0.899 against run 0.343 px/ms, 48 frames, whole figure 15px on the cut frame. Local CPU=4 under load 20 to 25: 2/20 BAD (wave,hop). A tab-page write 60ms before the cut makes nmb.written() true inside the act's end, which runs in the layout hook; the hand-over skips its ease and the figure snaps 18 to 21px (cblend probe WRITE=1).
 
 ## timeline
 
