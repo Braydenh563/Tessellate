@@ -323,16 +323,6 @@
           );
           install.dataset.packagesFocus = `bundle-install-${bundle.id}`;
           actions.appendChild(install);
-        } else if (installed < members.length && !body.running) {
-          //: Audit 1029 W24 (L518): a count short of whole with no Install said
-          //: nothing about why; the package's own reason does.
-          const why = members.find((extra) => !extra.installed && extra.unavailable)?.unavailable;
-          if (why) {
-            const said = document.createElement("span");
-            said.className = "muted text-sm extras-bundle-why";
-            said.textContent = why;
-            actions.appendChild(said);
-          }
         }
         const reinstallable = members.filter((extra) => packagesCan(extra, "reinstall"));
         const removable = members.filter((extra) => packagesCan(extra, "uninstall"));
@@ -390,10 +380,12 @@
         more.append(about, meta);
         li.append(more);
         //: No Install above when every missing package cannot be installed in one click: say so (W24).
+        //: The package's own reason, as a line of the card and not in the head's action column: there a long reason
+        //: ran nowrap off the card and squeezed the name to "A" over "I" (L-ui-modernisation-411).
         if (!missing.length && members.some((extra) => extra.unavailable && !extra.installed)) {
           const why = document.createElement("p");
           why.className = "muted extras-caveat";
-          setLabel(why, "ph:traffic-cone Not installable in one click yet. The package below says what is left.");
+          setLabel(why, `ph:traffic-cone ${members.find((extra) => extra.unavailable && !extra.installed).unavailable}`);
           li.appendChild(why);
         }
 
@@ -512,11 +504,8 @@
       title.appendChild(chip("ph:check-circle Installed", "item-label is-ok"));
       actions.appendChild(packagesRowMenu(extra, body));
     } else if (extra.unavailable) {
-      // Greyed out rather than hidden: the row says what the app *will* be able
-      // to do. The reason is the button's tooltip and is spelled out under it.
-      const blocked = smallButton("ph:download-simple Install", extra.unavailable, () => {});
-      blocked.disabled = true;
-      actions.appendChild(blocked);
+      //: No Install at all on a row that cannot be installed (L-ui-modernisation-411, the owner: a chip and an
+      //: Install button said two things); the chip says it and the reason is under the row.
       //: A computer the engine has no build for will not get one by waiting.
       title.appendChild(extra.no_build ? chip("ph:prohibit Not for this computer", "item-label extras-soon") : chip("ph:hourglass Not ready yet", "item-label extras-soon"));
     } else {

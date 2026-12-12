@@ -250,6 +250,10 @@ def _apply_preference(config, session: Session, key: str, value) -> None:
         from tessellate.ai import currency_rates
 
         currency_rates.configure_rates(value)
+    if key == "holiday_region":
+        from tessellate.ai import recognise_holidays
+
+        recognise_holidays.configure_holiday_region(str(value or ""))
     if key == "date_order":
         from tessellate.ai import recognise
 

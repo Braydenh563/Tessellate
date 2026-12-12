@@ -342,6 +342,8 @@ class PreferencesBody(BaseModel):
     #: "on my birthday" (reading.py `_known`): a real YYYY-MM-DD, or "" to clear.
     birthday: str | None = Field(default=None, max_length=10, pattern=r"^(\d{4}-\d{2}-\d{2})?$")
     season_locale: str | None = Field(default=None, max_length=35)
+    #: Settings, General, State or region (L-timeline-20): "AU-QLD", or "" for most states.
+    holiday_region: str | None = Field(default=None, max_length=43, pattern=r"^([A-Z]{2}-[^<>\x00-\x1f]{1,40})?$")
     #: Minutes of no use after which the search-by-meaning model is dropped from
     #: memory (decision 62; it loads again on the next search or save). 0 keeps it.
     embedder_idle_unload_minutes: int | None = Field(default=None, ge=0, le=1440)
@@ -807,6 +809,7 @@ def _prefs_notebook(config) -> dict:
         "season_hemisphere": config.get_preference("season_hemisphere", "auto"),
         "birthday": config.get_preference("birthday", ""),
         "season_locale": config.get_preference("season_locale", ""),
+        "holiday_region": config.get_preference("holiday_region", ""),
         "embedder_idle_unload_minutes": config.get_preference("embedder_idle_unload_minutes", 60),
         "insight_level": config.get_preference("insight_level", "one"),
         "writing_dictionary": config.get_preference("writing_dictionary", []),

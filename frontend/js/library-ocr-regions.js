@@ -497,6 +497,18 @@ function ocrPlaceRegionPopover() {
   const layer = $("ocr-select");
   if (!popover || !pane || !layer || !ocrRegionRect) return;
   popover.classList.remove("hidden");
+  const label = $("ocr-region-size");
+  //: Written before the offer is measured: its width is part of what is measured.
+  if (label) {
+    //: What was outlined, in the page's own terms. A rectangle with no size
+    //: on it is the same offer whether you grabbed one chart or the whole
+    //: page, and the answer that comes back would not say which.
+    label.textContent = `${Math.round(ocrRegionRect.w * 100)}% × ${Math.round(
+      ocrRegionRect.h * 100
+    )}% of page ${ocrWorkspacePage + 1}`;
+  }
+  //: Measured from the pane's left edge, not from wherever it stood last time.
+  popover.style.left = "0px";
   const stage = layer.getBoundingClientRect();
   const box = pane.getBoundingClientRect();
   const size = popover.getBoundingClientRect();
@@ -525,15 +537,6 @@ function ocrPlaceRegionPopover() {
   //: only while the pane happens to be scrolled to the top.
   popover.style.left = `${Math.round(x - box.left + pane.scrollLeft)}px`;
   popover.style.top = `${Math.round(y - box.top + pane.scrollTop)}px`;
-  const label = $("ocr-region-size");
-  if (label) {
-    //: What was outlined, in the page's own terms. A rectangle with no size
-    //: on it is the same offer whether you grabbed one chart or the whole
-    //: page, and the answer that comes back would not say which.
-    label.textContent = `${Math.round(ocrRegionRect.w * 100)}% × ${Math.round(
-      ocrRegionRect.h * 100
-    )}% of page ${ocrWorkspacePage + 1}`;
-  }
 }
 
 //: Pointer position as a fraction of the stage, clamped to it: a drag that
