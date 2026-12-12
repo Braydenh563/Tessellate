@@ -325,11 +325,8 @@ function lockFailed(error) {
   tick();
 }
 async function submitLockForm() {
-  if ($("lock-submit").disabled && $("lock-submit")._waitTimer) {
-    $("lock-submit")._queued = true;
-    $("lock-error").textContent = "Got it. Unlocking as soon as the wait ends.";
-    return;
-  }
+  const held = $("lock-submit");
+  if (held.disabled && held._waitTimer) return void ((held._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends."));
   const password = $("lock-password").value;
   const errorLine = $("lock-error");
   errorLine.textContent = "";
@@ -481,9 +478,8 @@ $("lock-password-show").addEventListener("click", (event) => {
   field.focus();
 });
 $("lock-password").addEventListener("input", () => {
-  $("lock-password").removeAttribute("aria-invalid");
   if (submitLockForm.weakSeen) ($("lock-weak").classList.add("hidden"), ($("lock-submit").textContent = "Set password and start"));
-  submitLockForm.weakSeen = "";
+  ($("lock-password").removeAttribute("aria-invalid"), (submitLockForm.weakSeen = ""));
 });
 $("lock-password-confirm").addEventListener("input", () => $("lock-password-confirm").removeAttribute("aria-invalid"));
 $("lock-password-confirm").addEventListener("keydown", (e) => {

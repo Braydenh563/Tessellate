@@ -1619,7 +1619,9 @@ def _points_block(out: _Out, said: list, title: str) -> str:
 def _this_category(out: _Out, views: list, facts: list[Fact], today: date) -> None:
     """The open category, as an overview of its notes."""
     category = Counter(str(v.note.get("category") or "") for v in views).most_common(1)[0][0] or "these notes"
-    out.lines.append(PHRASES["this_many"].format(count=_count(len(views)), topic=category, span=_span(views, today)))
+    whole = composer_overview.pooled(len(views))
+    #: A category read in part says so: "24 of 172 shown" (L-general-468).
+    out.lines.append(PHRASES["this_many"].format(count=_count(whole), topic=category, span=_span(views, today)) + (f" {len(views)} of {whole} shown." if whole > len(views) else ""))
     _lines(out, facts, LINES["overview"], by_day=today, more=True)
     missing = _missing(views)
     if missing:

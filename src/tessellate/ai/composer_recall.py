@@ -86,7 +86,7 @@ def _recall_lead(out: _Answer, p: Plan, inside: list[NoteView], said: str, wrote
     docs = [v for v in inside if v.kind == "document"]
     dated = not wrote and any(not (p.window[0] <= v.written <= p.window[1]) for v in notes if v.written)
     if dated and notes:
-        out.m(out.count(len(notes)).capitalize()).t("recall_dated_note" if len(notes) == 1 else "recall_dated_notes").asked(said)
+        out.m(out.count(_overview().pooled(len(notes))).capitalize()).t("recall_dated_note" if len(notes) == 1 else "recall_dated_notes").asked(said)
     else:
         _recall_count(out, notes, docs, said)
     out.t(("recall_near_b" if p.around else "recall_b") if len(inside) > 1 else "end_colon")
@@ -101,7 +101,9 @@ def _recall_count(out: _Answer, notes: list[NoteView], docs: list[NoteView], sai
     elif docs:
         out.t("recall_made").m(out.count(len(docs))).t("recall_doc" if len(docs) == 1 else "recall_docs").asked(said)
     else:
-        out.t(lead).m(out.count(len(notes))).t("recall_note" if len(notes) == 1 else "recall_notes").asked(said)
+        #: A window read through a cut pool counts the notes it holds (L-general-468).
+        whole = _overview().pooled(len(notes))
+        out.t(lead).m(out.count(whole)).t("recall_note" if whole == 1 else "recall_notes").asked(said)
 
 
 def _recall_name(out: _Answer, view: NoteView) -> None:
@@ -213,7 +215,8 @@ def _recall_window(out: _Answer, p: Plan, views: list[NoteView], question: str, 
         out.t("line", "bullet")
         _recall_row(out, view)
     if len(inside) > RECALL_NOTES:
-        out.t("para", "recall_more_a").m(out.count(len(inside) - RECALL_NOTES)).t("recall_more_b")
+        whole = _overview().pooled(len(inside))
+        out.t("para", "recall_more_a").m(out.count(whole - RECALL_NOTES)).t("recall_more_b")
         for view in inside[RECALL_NOTES:]:
             out.listed(view)
 

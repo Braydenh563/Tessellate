@@ -179,11 +179,9 @@
 
     function clearDocPreview() {
       docPreviewOn = false;
-      lb.docFrame.classList.add("hidden");
-      //: `about:blank` rather than leaving the last file loaded: an iframe that
-      //: still holds a document keeps rendering it, and paging to the next file
-      //: would show the previous one's page for as long as the new fetch takes.
-      lb.docFrame.src = "about:blank";
+      //: Removed, not blanked: a kept frame shows the last file's page while the next loads (L-general-476).
+      lb.docFrame?.remove();
+      lb.docFrame = null;
       lb.previewHtmlBtn.setAttribute("aria-pressed", "false");
       setLabel(lb.previewHtmlBtn, "ph:browser Preview");
     }
@@ -204,9 +202,10 @@
       //: `background:#eef` rendered transparent. `/files/{id}/html-preview`
       //: carries its own policy (`HTML_PREVIEW_CSP`, routes_files.py): 
       //: sandboxed, scriptless, and allowed to style itself.
-      lb.docFrame.src = mediaSrc(lb.lightboxPreviewSource);
+      const frame = lb.makeDocFrame();
+      frame.src = mediaSrc(lb.lightboxPreviewSource);
       docPreviewOn = true;
-      lb.docFrame.classList.remove("hidden");
+      frame.classList.remove("hidden");
       lb.docBody.classList.add("hidden");
       //: Find-in-document reads the rendered *source* listing; the frame is a
       //: separate document this page deliberately cannot reach into.
