@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Notes sub-tabs: an arrow-key switch styles the arriving panel once, down from three passes. The fade no longer restarts by a width read, and focus moves after the buttons are written. At 4x CPU with 300 notes, the handler median went from 60-70 to 54-58 ms and forced layout from 38-46 to 36-37 ms (L-general-440, part).
 - Quick sketch: the brush ring under the pointer is filled in the ink colour at the brush's size (it was a hollow ring); the eraser stays an open ring (L-general-442).
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).
 - Settings, General, State or region: public holidays on the Timeline calendar and its agenda, and holiday words such as Labour Day in chat and search, use your state's days (Queensland's Labour Day is 3 May 2027); Most states, the default, keeps the day most states keep, and a state picked under another country reads as unset (L-timeline-20).

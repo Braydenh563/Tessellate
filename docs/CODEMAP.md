@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9636, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13846, test files 4012, tests 28412, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9636, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13846, test files 4013, tests 28413, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9636)
 
@@ -35482,7 +35482,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28412)
+## Tests (28413)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37598,6 +37598,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_models_status_1662.py | 5 |
 | tests/test_lag_observers_batched.py | 5 |
 | tests/test_lag_owner_log_1122.py | 3 |
+| tests/test_lag_owner_log_1212b.py | 1 |
 | tests/test_lag_panel_moving_1591.py | 4 |
 | tests/test_lag_reader_1716.py | 2 |
 | tests/test_lag_request_names_1848.py | 2 |

@@ -466,28 +466,33 @@ function showNotesSection(name, { focus = false } = {}) {
   const arriving = $(wanted);
   const wasHidden = !!arriving && arriving.classList.contains("hidden");
   const pageShown = !$("tab-notes")?.classList.contains("hidden") && !$("tab-notes")?.classList.contains("tab-loading");
+  //: **The fade restarts without a read** (L-general-440, keydown on #notes-subtabs: the
+  //: restart by a width read forced the panel's style and layout, 39 + 20 ms at 4x, then styled
+  //: it again for the class). A panel loses the class as it is hidden, and an animation starts
+  //: when a `display: none` element is shown wearing it, so the class goes on with the write.
   for (const id of NOTES_SECTIONS) {
     const card = $(id);
-    if (card) card.classList.toggle("hidden", id !== wanted);
+    if (!card) continue;
+    card.classList.toggle("hidden", id !== wanted);
+    if (id !== wanted) card.classList.remove("section-arriving");
   }
   toastLift();
-  if (wasHidden && pageShown) {
-    arriving.classList.remove("section-arriving");
-    void arriving.offsetWidth;
+  const motion = !reducedMotionWanted() && document.documentElement.dataset.uiMotion !== "off";
+  if (wasHidden && pageShown && motion) {
     arriving.classList.add("section-arriving");
-    //: Reduced motion runs no animation, so nothing would fire animationend; settle at once then.
-    const settle = () => arriving.classList.remove("section-arriving");
-    arriving.addEventListener("animationend", settle, { once: true });
-    if (!arriving.getAnimations().length) settle();
+    arriving.addEventListener("animationend", () => arriving.classList.remove("section-arriving"), { once: true });
   }
+  let focusing = null;
   for (const button of document.querySelectorAll("#notes-subtabs button")) {
     const active = button.dataset.section === wanted;
     button.classList.toggle("active", active);
     button.setAttribute("aria-selected", active);
     // Roving tabindex: the strip is one tab stop, arrows move within it.
     button.tabIndex = active ? 0 : -1;
-    if (active && focus) button.focus();
+    if (active && focus) focusing = button;
   }
+  //: Focus after every write: inside the loop it styled the page once per button.
+  focusing?.focus();
   prefs.set(NOTES_SECTION_STORE, wanted);
   //: Ask's answer and the draft carry static assistant heads (INBOX 471).
   paintAssistantHeads($(wanted) || document);
