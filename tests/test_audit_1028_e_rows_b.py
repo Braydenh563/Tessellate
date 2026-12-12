@@ -9,9 +9,9 @@ from tessellate.ai.ollama_client import OllamaClient
 
 
 def test_a_finished_chat_answer_is_said_once_to_a_screen_reader():
-    """E35: the transcript is not a live region; the finished answer is announced."""
+    """E35: the transcript is not a live region; the finished answer is announced, as plain text since the 1212 audit (no spoken asterisks)."""
     js = app_js_text()
-    assert 'if (endState === "done" && viewing()) announce(timeline.text());' in js
+    assert 'if (endState === "done" && viewing()) announce(plainText(timeline.text()));' in js
 
 
 def test_a_saved_chat_opens_from_the_keyboard():

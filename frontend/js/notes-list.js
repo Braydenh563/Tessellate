@@ -570,8 +570,9 @@ const MD_INLINE_MARKS = {
 // The last is `<u>`, `<sup>` or `<sub>`, the three the Underline, Superscript and Subscript actions write
 // (documents-md-actions.js): balanced, no attributes, plain text inside; appendInlineRun builds each as an element
 // of our own, and any other tag, or one with an attribute, stays text (L-general-437).
+// The `<u>` run text is a named group (`htmltext`) so the numbered capture count stays at fourteen; readers take the last group.
 const INLINE_MD =
-  /`([^`\n]+)`|\*\*([^*\n]+?)\*\*|~~([^~\n]+?)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=\n]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+\n]+?)\+\+|\*([^*\n]+?)\*|!\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}|<(?<htmlmark>u|sup|sub)>([^<\n]{1,500}?)<\/\k<htmlmark>>/g;
+  /`([^`\n]+)`|\*\*([^*\n]+?)\*\*|~~([^~\n]+?)~~|==(?:(yellow|green|blue|pink|purple|orange|red|grey)\|)?([^=\n]+?)==|\+\+(yellow|green|blue|pink|purple|orange|red|grey)\|([^+\n]+?)\+\+|\*([^*\n]+?)\*|!\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)|\{\{((?:(?:size|font|ink|hl)=[a-z0-9]{1,12} ?){1,4})\|([^}\n]{1,2000}?)\}\}|<(?<htmlmark>u|sup|sub)>(?<htmltext>[^<\n]{1,500}?)<\/\k<htmlmark>>/g;
 
 // `appendInline`'s own grammar, before it was merged into renderInlineMarkdown
 // below: adds `__bold__`/`_italic_` and bare `https://…` autolinking, and its

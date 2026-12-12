@@ -62,10 +62,9 @@ _COMPOUND = re.compile(
     _STARTS + r"\d[\d,]*(?:\.\d+)?(?:[:/\-]\d[\d,]*(?:\.\d+)?)*(?:st|nd|rd|th)?(?![\d])"
 )
 #: Leaked bookkeeping (H3 strips it) and markdown list numbering are not claims.
-#: "the 24 hour clock" names a way of telling time, not a figure from the notes (L-chat-409).
+#: "the 24 hour clock" is not a figure from the notes either; `recognise.without_clock_style` takes it out (L-chat-409).
 _IGNORED = re.compile(
-    r"(?m)^\s*(?:\d+[.)]|[-*+])\s+|\[\d+\]|\bnote (?:id\s*)?#?\d+\b|\bid[:=]?\s*\d+\b"
-    r"|\b(?:12|24)[ -]?(?:hour|hr|h)s?(?=[ -]?(?:clock|time|format|notation)\b)",
+    r"(?m)^\s*(?:\d+[.)]|[-*+])\s+|\[\d+\]|\bnote (?:id\s*)?#?\d+\b|\bid[:=]?\s*\d+\b",
     re.IGNORECASE,
 )
 _SENTENCE_START = re.compile(r"(?:^|[.!?:;]\s+|\n\s*(?:[-*+]|\d+[.)])?\s*|\(\s*|[\"“]\s*)$")
@@ -224,7 +223,7 @@ def unbacked_claims(answer: str, sources: Sources) -> list[str]:
     """Numbers and names in `answer` that `sources` does not contain, in order."""
     #: An app link ("[Open your notes](#/notes)") is the app's own offer, not
     #: a claim: "Open" was flagged as an unbacked name (owner, 2026-10-12).
-    text = _IGNORED.sub(" ", _APP_LINK.sub(" ", answer).replace("**", "").replace("__", ""))
+    text = recognise.without_clock_style(_IGNORED.sub(" ", _APP_LINK.sub(" ", answer).replace("**", "").replace("__", "")))
     found = _unbacked_numbers(text, sources) + _unbacked_names(text, sources)
     return _without_computed(list(dict.fromkeys(found)), sources)
 

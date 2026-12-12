@@ -135,6 +135,8 @@
   /* It floats over the page's text, so it takes the opaque ground, not `.card`'s `--card`, which
      follows the glass slider and let the page show through the list (L-ui-modernisation-412). */
   background-color: var(--modal-bg-opaque);
+  /* A floating ground has corners (INBOX 856). */
+  border-radius: var(--radius-md);
   /* Over the page, the dock (31) and the top bar (36), under the sheets and
      the menus; the literal 100 sat above the modals too (L-ui-modernisation-266). */
   z-index: var(--layer-panel);

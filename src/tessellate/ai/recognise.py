@@ -36,7 +36,7 @@ from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
+from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, without_clock_style, NOT_IN_TEXT, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_windows import (
@@ -110,6 +110,7 @@ __all__ = [
     "YEAR_SHIFT",
     "a_topic_phrase",
     "only_window_leftover",
+    "without_clock_style",
     "adverbial",
     "ahead_window",
     "configure_date_order",
