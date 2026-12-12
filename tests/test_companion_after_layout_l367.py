@@ -85,3 +85,53 @@ process.stdout.write(JSON.stringify(out));
     assert out["f3"] == [], "nothing observed once the queue is empty"
     assert out["checks"] == 0, "the hook's own reports are not a perch that moved"
     assert re.search(r"if \(any && moved\)", observer)
+
+
+@needs_node
+def test_a_write_laid_out_before_the_hook_does_not_stop_a_hand_over() -> None:
+    """An act's end runs in the layout hook (`nmb.afterClean`), so a write made before that layout is laid out.
+
+    companionblend CI flake (2026-12-07, hop: cut 0.899 against run 0.343): `nmb.written()` counted any write in
+    the last 100ms, so a page written 60ms before the hop's end (a widget's class, a clock) made the hand-over skip
+    its ease on a page the frame had just laid out, and the whole figure snapped 18 to 21px (cblend probe WRITE=1).
+    A write since that layout still counts (INBOX 1766: never read a page written this instant).
+    """
+    observer = _between("  function nameMarkBuddyObserver() {", "\n  nmb.afterLayout = ")
+    hook = _between("  nmb.afterLayout = (fn) => {", "\n  };\n") + "\n  };\n"
+    i = JS.index("    written: () =>")
+    written = JS[i : JS.index("\n", i)].strip().rstrip(",")
+    script = r"""
+const root = { name: "root" }, body = { name: "body" };
+globalThis.document = { documentElement: root, body };
+let observed = new Set(), callback = null;
+globalThis.ResizeObserver = class { constructor(cb) { callback = cb; } observe(el) { observed.add(el); } unobserve(el) { observed.delete(el); } disconnect() { observed.clear(); } };
+let now = 1000;
+globalThis.performance = { now: () => now };
+const nmbFollow = { observer: null, laid: [], sizes: new Map() };
+const nmb = { glue: null, pageAt: 0, laidAt: 0, __WRITTEN__ };
+const queueNameMarkBuddyCheck = () => {};
+const nameMarkBuddyKeepUp = () => {};
+__OBSERVER__
+__HOOK__
+const frame = () => {
+  for (const name of ["root", "body"]) {
+    const pass = [...observed].filter((el) => el.name === name);
+    if (pass.length) callback(pass.map((target) => ({ target })));
+  }
+};
+const out = {};
+nmb.pageAt = now;
+now += 60;
+out.before = nmb.written();
+nmb.afterLayout(() => { out.inHook = nmb.written(); });
+frame();
+nmb.pageAt = now += 5;
+out.afterWrite = nmb.written();
+process.stdout.write(JSON.stringify(out));
+""".replace("__OBSERVER__", observer).replace("__HOOK__", hook).replace("__WRITTEN__", written)
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr[-1500:]
+    out = json.loads(run.stdout)
+    assert out["before"] is True, "a write 60ms ago, not yet laid out, is a dirty page"
+    assert out["inHook"] is False, "in the hook the frame has laid that write out: the hand-over eases"
+    assert out["afterWrite"] is True, "a write after the hook's layout is dirty again"
