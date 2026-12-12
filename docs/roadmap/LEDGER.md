@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 2 | 0 | 0 | 0 | 2 |
+| chat | 0 | 3 | 0 | 0 | 0 | 3 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,13 +17,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 17 | 0 | 0 | 0 | 17 |
+| all | 0 | 18 | 0 | 0 | 0 | 18 |
 
 ## graph
 
 ## chat
 - [ ] **L-chat-465** `chat` open, M: Ask composer answer for 'social skill notes' needs cleaning and grammar: 'four notes about social skill' (asked social skills), fragment 'More loosely related to social skill.', an unattributed note sentence ('This guide covers...'), 'You wrote "These help ease tension..."' out of context; Ask next chips use reversed quotes (Open ”The Complete Social Skills Guide“, What does “Ice Breakers:“ say?) and keep a trailing colon. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 - [ ] **L-chat-466** `chat` open, S: Ask tab Matching records: preview is one line and too few characters ('connections....' with a doubled stop); show more lines and characters before Show more. From owner 2026-12-12 ~14:40Z (chat, screenshots).
+- [ ] **L-chat-467** `chat` open, M: Chat: "What's on today?" (a follow-up of a "whatsupp" greeting) answers what was written today ("Today, you wrote nothing down. The last thing you wrote was 11 November.") with a Notes per week chart, where it asks for today's agenda: reminders due, meetings, timeline events and dated notes for today, or a plain none; the follow-up chip reads "Follow-up of whatsupp#" with a stray #; "The numbers" fold is a heavy filled bar (owner screenshot). From owner 2026-12-12.
 
 ## whiteboard
 
