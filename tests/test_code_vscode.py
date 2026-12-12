@@ -297,6 +297,41 @@ def test_a_resumed_bracket_scan_equals_a_fresh_one():
     assert got == ["(0 [1 {2 }2 ]1 )0 (0 [1 ]1 )0", "]1 )0 (0 [1 ]1 )0"]
 
 
+_BRACKET_EDIT = """
+const fns = {
+  edit: (ext, text, at, insert) => {
+    const state = stateFor(ext, text + "|");
+    const tree = CM.language.ensureSyntaxTree(state, state.doc.length, 5000);
+    const cache = {};
+    docBracketScan(cache, state, 0, state.doc.length, tree);
+    const next = state.update({ changes: { from: at, insert } }).state;
+    const tree2 = CM.language.ensureSyntaxTree(next, next.doc.length, 5000);
+    docBracketCut(cache, at, next.doc);
+    const kept = cache.upto;
+    const got = docBracketScan(cache, next, 0, next.doc.length, tree2);
+    const fresh = docBracketScan({}, next, 0, next.doc.length, tree2);
+    const t = next.doc.toString();
+    return [JSON.stringify(got) === JSON.stringify(fresh) ? got.map(([i, d]) => t[i] + d).join(" ") : "differs", kept];
+  },
+};
+"""
+
+
+@node
+def test_an_edit_rescans_only_from_the_change():
+    """L-documents-213: a key rescanned every bracket from the top of the file, on a timer that dispatched
+    a second update per key; the scan now keeps what is above the change and counts on from there."""
+    body = _const("DOC_BRACKET_NOT_CODE") + _BRACKET_EDIT
+    text = 'f(a[b{c}])\n// (\ng("(", [1])\nh(x)'
+    got = run(["docBracketDepths", "docBracketScan", "docBracketCut"], body, [["edit", "js", text, 17, "k(["], ["edit", "js", text, 0, "("]])
+    assert got[0] == ["(0 [1 {2 }2 ]1 )0 (0 [1 (2 [3 ]3 )2 (2 )2", 10], got
+    assert got[1] == ["(0 (1 [2 {3 }3 ]2 )1 (1 [2 ]2 )1 (1 )1", 0], got
+    emmet = _source()
+    body = emmet[emmet.index("function docBracketColours(") :][:2600]
+    assert "setTimeout" not in body and "dispatch(" not in body, "a key or a parse step must not cost a second update"
+    assert "docBracketCut(" in body
+
+
 def test_guides_and_brackets_are_mounted_for_code_and_drawn_quietly():
     extras = _function("docCompletionExtras")
     assert 'docIndentGuides(CM, type.indent || "  ")' in extras and "docBracketColours(CM)" in extras

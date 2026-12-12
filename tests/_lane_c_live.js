@@ -370,6 +370,74 @@ const SCENARIOS = {
     const nearTip = await host.evaluate((div) => div.querySelector('.ask-chart-tip:not(.hidden)')?.textContent || '');
     return { live, widths: geo.widths, slot: x4 - x3, labels: geo.labels, nearTip };
   },
+  //: L-documents-213 and 227: a 465,000-character, 8,500-line JavaScript file at 4x CPU. Long tasks
+  //: per wheel step and per key, the slowest key event, and CodeMirror's measure loop warnings.
+  async bigCodeFile(page) {
+    const lines = [];
+    for (let i = 0; lines.length < 8500; i += 1) {
+      lines.push(`// Section ${i}: helpers for the ledger, rows ${i * 10} to ${i * 10 + 9}, kept as plain functions with no state of their own.`);
+      lines.push(`function section${i}(rows, opts = { strict: true, limit: ${i % 50} }) {`);
+      lines.push(`  const out = [];`);
+      lines.push(`  for (let n = 0; n < rows.length; n += 1) {`);
+      lines.push(`    if (rows[n] && (rows[n].kind === "item${i}" || opts.strict)) out.push({ at: n, value: rows[n].value * ${i} });`);
+      lines.push(`    else if (typeof rows[n] === "string") out.push([rows[n].trim(), [n, ${i}], { tag: "s${i}" }]);`);
+      lines.push(`  }`);
+      lines.push(`  return out.filter((r) => Array.isArray(r) ? r[1][0] > 0 : r.value > opts.limit);`);
+      lines.push(`}`);
+      lines.push(``);
+    }
+    const content = lines.slice(0, 8500).join('\n');
+    const warnings = [];
+    page.on('console', (m) => { if (/Measure loop|Viewport failed/.test(m.text())) warnings.push(m.text()); });
+    await page.evaluate(() => switchTab('documents'));
+    await page.waitForTimeout(2000);
+    await page.evaluate(async (c) => {
+      const d = await apiJson('/documents', { method: 'POST', body: JSON.stringify({ title: 'Big ledger', content: c, file_type: 'js' }) });
+      await loadDocuments(d.id);
+    }, content);
+    await page.waitForSelector('.cm-editor.doc-content-code .cm-line', { timeout: 30000 });
+    await page.waitForTimeout(3000);
+    const cdp = await page.context().newCDPSession(page);
+    const rate = Number(process.env.CPU_RATE || 4);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+    await page.evaluate((r) => {
+      window.lagThrottled = r;
+      window.__lt = [];
+      window.__ev = [];
+      new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__lt.push(Math.round(e.duration)))).observe({ type: 'longtask' });
+      new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__ev.push([e.name, Math.round(e.duration)]))).observe({ type: 'event', durationThreshold: 16 });
+    }, rate);
+    const take = () => page.evaluate(() => { const t = [window.__lt, window.__ev]; window.__lt = []; window.__ev = []; return t; });
+    await page.waitForTimeout(1500);
+    await take();
+    const box = await page.evaluate(() => { const r = document.querySelector('.cm-editor.doc-content-code .cm-scroller').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await page.mouse.move(box[0], box[1]);
+    const scroll = [];
+    for (let i = 0; i < 10; i += 1) {
+      await page.mouse.wheel(0, 900);
+      await page.waitForTimeout(450);
+      const [lt] = await take();
+      scroll.push(lt.length ? Math.max(...lt) : 0);
+    }
+    await page.waitForTimeout(800);
+    await take();
+    await page.evaluate(() => { const v = docCmView; const line = v.state.doc.lineAt(v.viewport.from + 400); v.dispatch({ selection: { anchor: line.to } }); v.focus(); });
+    await page.waitForTimeout(800);
+    await take();
+    const keys = [];
+    const keyEvents = [];
+    for (const ch of ' const probe = 12;') {
+      await page.keyboard.type(ch);
+      await page.waitForTimeout(250);
+      const [lt, ev] = await take();
+      keys.push(lt.length ? Math.max(...lt) : 0);
+      keyEvents.push(...ev.filter(([n]) => /key|input|beforeinput/.test(n)).map(([, d]) => d));
+    }
+    await page.waitForTimeout(2500);
+    const [after] = await take();
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    return { rate, lines: content.split('\n').length, chars: content.length, scroll, keys, keyEvents, after, warnings };
+  },
 };
 
 (async () => {

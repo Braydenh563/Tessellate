@@ -321,6 +321,7 @@ function docCodeLintSource(CM) {
       }
     } else if (DOC_CHECK_TREE.has(ext)) {
       found = docTreeDiagnostics(CM, state);
+      await docLintYield();
       if (!found.length && ext === "ts") found = await sucraseFound();
       //: A tree with no error: the small lint (documents-code-lint.js, lazy) for the mistakes that parse.
       if (!found.length && (ext === "js" || ext === "ts") && (await lazyScript("/js/documents-code-lint.js"))) found = DOC_LINT_CONFIG.codeLint.js(CM, state);
@@ -347,8 +348,17 @@ function docCodeLintSource(CM) {
     } else if (DOC_CHECK_SCAN.has(ext)) {
       found = docCodeActions("scan", docCodeFixes(text, ext, unit));
     }
+    //: The indent check in a task of its own: the parse check and the small lint above were one long
+    //: task with it after the typing paused (L-documents-213: 223 ms at 4x in a 465,000-character file).
+    //: CodeMirror drops the answer if the text changed meanwhile.
+    await docLintYield();
     return found.concat(docCodeActions("indent-mix", docIndentMixFixes(text, unit, state.tabSize, ext)), docRunTestDiagnostics(state));
   };
+}
+
+//: One task's end: the rest of a lint pass runs after whatever the page has queued (a key, a frame).
+function docLintYield() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 //: The languages the structure scan checks, because nothing else in the
