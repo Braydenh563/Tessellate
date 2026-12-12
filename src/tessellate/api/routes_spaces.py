@@ -271,10 +271,7 @@ def _purge_collect(session: Session, space_id: str) -> tuple[dict[str, list], li
     """The ids of what a purge takes, and the files on disk it unlinks after
     the commit. Read with the space's bin included: a binned document or
     reminder is hidden from every ordinary read."""
-    config = deps.get_config()
-    attachments, uploads, ids = space_repo.purge_sources(session, space_id)
-    files = [config.uploads_dir / a.stored_name for a in attachments]
-    files += [config.data_dir / "media" / u.filename for u in uploads]
+    files, ids = space_repo.purge_sources(session, space_id, deps.get_config())
     return ids, files
 
 

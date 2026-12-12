@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Deleting a space with its contents now removes its recordings' audio (binned ones too) and its boards' thumbnails from disk: the purge reads every file-backed kind from one registry (`repo/spaces.py` `file_kinds`, a test fails on a scoped model with a file column it lacks). Before, the audio stayed on disk with no row naming it. Check and repair removes recording audio no recording names, older than an hour. L-world-class-938.
 - Quick sketch: the brush ring under the pointer is filled in the ink colour at the brush's size (it was a hollow ring); the eraser stays an open ring (L-general-442).
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).
 - Settings, General, State or region: public holidays on the Timeline calendar and its agenda, and holiday words such as Labour Day in chat and search, use your state's days (Queensland's Labour Day is 3 May 2027); Most states, the default, keeps the day most states keep, and a state picked under another country reads as unset (L-timeline-20).
