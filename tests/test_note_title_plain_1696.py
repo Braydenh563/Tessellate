@@ -59,6 +59,8 @@ def _run(expression: str):
         _grab(r"^const INLINE_MD =\n?[^\n]*;\n", "INLINE_MD"),
         _grab(r"^const STAGED_URL_PREFIX = [^\n]*;\n", "STAGED_URL_PREFIX"),
         _grab(r"^function isRenderableUrl\(url\) \{.*?^\}\n", "isRenderableUrl"),
+        #: `notePreviewText` strips footnote marks through `footnoteMarks` (L-general-485); pulled in like the rest.
+        _grab(r"^function footnoteMarks\(text, tasks = false\) \{.*?^\}\n", "footnoteMarks"),
         _grab(r"^function stripFrontmatter\(text\) \{.*?^\}\n", "stripFrontmatter"),
         _grab(r"^function previewBlocks\(text\) \{.*?^\}\n", "previewBlocks"),
         _grab(r"^function notePreviewText\(content\) \{.*?^\}\n", "notePreviewText"),
