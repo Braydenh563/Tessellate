@@ -412,6 +412,11 @@
       if (!Object.keys(moved).length) continue;
       eases.push({ el, moved, ms: span(style, moved) });
     }
+    //: A spell's lean is the wrapper's `rotate` over its `transform`, and the rings' and the tail's boxes turn back by
+    //: both (L-world-class-957): eased over spans of their own, the rings swung 4 degrees off upright and back.
+    const turning = eases.filter((e) => e.el.matches(".nm-buddy-char, .atl-figure-box > .atl-orbits, .atl-lw-unturn"));
+    const longest = Math.max(0, ...turning.map((e) => e.ms));
+    for (const e of turning) e.ms = longest;
     for (const { el, moved, ms: duration } of eases) {
       //: `offset: 0`: a lone keyframe with none is the end, not the start.
       el.animate([{ ...moved, offset: 0 }], { duration, easing: NMB_CURVE.settle, id: "nmb-blend" });

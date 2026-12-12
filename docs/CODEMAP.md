@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9641, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4024, tests 28487, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9641, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4024, tests 28489, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9641)
 
@@ -1992,24 +1992,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `atlasBreathFrame` | frontend/js/atlas-life.js:1065 |
+| `atlasBreathFrame` | frontend/js/atlas-life.js:1069 |
 | `atlasCornerCovered` | frontend/js/atlas-life.js:560 |
 | `atlasFrameBudget` | frontend/js/atlas-life.js:508 |
 | `atlasIdleTimed` | frontend/js/atlas-life.js:504 |
-| `atlasRigLower` | frontend/js/atlas-life.js:1375 |
-| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1350 |
+| `atlasRigLower` | frontend/js/atlas-life.js:1379 |
+| `atlasRigLowerAttach` | frontend/js/atlas-life.js:1354 |
 | `atlasRingLoops` | frontend/js/atlas-life.js:21 |
 | `atlasTailAttach` | frontend/js/atlas-life.js:382 |
 | `atlasTailBend` | frontend/js/atlas-life.js:134 |
-| `atlasTailCalm` | frontend/js/atlas-life.js:707 |
-| `atlasTailDraw` | frontend/js/atlas-life.js:1001 |
+| `atlasTailCalm` | frontend/js/atlas-life.js:711 |
+| `atlasTailDraw` | frontend/js/atlas-life.js:1005 |
 | `atlasTailFollow` | frontend/js/atlas-life.js:145 |
 | `atlasTailFrame` | frontend/js/atlas-life.js:563 |
 | `atlasTailKit` | frontend/js/atlas-life.js:255 |
 | `atlasTailPick` | frontend/js/atlas-life.js:456 |
-| `atlasTailRest` | frontend/js/atlas-life.js:960 |
+| `atlasTailRest` | frontend/js/atlas-life.js:964 |
 | `atlasTailShape` | frontend/js/atlas-life.js:222 |
-| `atlasTailUnrest` | frontend/js/atlas-life.js:979 |
+| `atlasTailUnrest` | frontend/js/atlas-life.js:983 |
 
 ### frontend/js/atlas-looks.js (4)
 
@@ -2550,19 +2550,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `nameMarkBuddyAsleep` | frontend/js/avatars-work.js:269 |
 | `nameMarkBuddyAwake` | frontend/js/avatars-work.js:178 |
 | `nameMarkBuddyBlend` | frontend/js/avatars-work.js:299 |
-| `nameMarkBuddyBoredom` | frontend/js/avatars-work.js:450 |
+| `nameMarkBuddyBoredom` | frontend/js/avatars-work.js:455 |
 | `nameMarkBuddyCalmAllows` | frontend/js/avatars-work.js:256 |
 | `nameMarkBuddyClickReaction` | frontend/js/avatars-work.js:242 |
-| `nameMarkBuddyEase` | frontend/js/avatars-work.js:421 |
+| `nameMarkBuddyEase` | frontend/js/avatars-work.js:426 |
 | `nameMarkBuddyFeel` | frontend/js/avatars-work.js:213 |
 | `nameMarkBuddyFiling` | frontend/js/avatars-work.js:48 |
-| `nameMarkBuddyHoverReaction` | frontend/js/avatars-work.js:442 |
+| `nameMarkBuddyHoverReaction` | frontend/js/avatars-work.js:447 |
 | `nameMarkBuddyLoud` | frontend/js/avatars-work.js:261 |
-| `nameMarkBuddyPout` | frontend/js/avatars-work.js:432 |
+| `nameMarkBuddyPout` | frontend/js/avatars-work.js:437 |
 | `nameMarkBuddyScrollAgo` | frontend/js/avatars-work.js:265 |
-| `nameMarkBuddyStir` | frontend/js/avatars-work.js:565 |
-| `nameMarkBuddyWake` | frontend/js/avatars-work.js:525 |
-| `nameMarkBuddyWander` | frontend/js/avatars-work.js:463 |
+| `nameMarkBuddyStir` | frontend/js/avatars-work.js:570 |
+| `nameMarkBuddyWake` | frontend/js/avatars-work.js:530 |
+| `nameMarkBuddyWander` | frontend/js/avatars-work.js:468 |
 | `nameMarkBuddyWarmthAt` | frontend/js/avatars-work.js:209 |
 | `nameMarkBuddyWork` | frontend/js/avatars-work.js:59 |
 | `nameMarkBuddyWorkFor` | frontend/js/avatars-work.js:55 |
@@ -35505,7 +35505,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28487)
+## Tests (28489)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35696,7 +35696,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_atlas_scroll_hold_202.py | 9 |
 | tests/test_atlas_shape.py | 54 |
 | tests/test_atlas_sleep_z.py | 2 |
-| tests/test_atlas_spell_lean_957.py | 7 |
+| tests/test_atlas_spell_lean_957.py | 9 |
 | tests/test_atlas_stars.py | 7 |
 | tests/test_atlas_stipple_l742.py | 3 |
 | tests/test_atlas_suggest_shape.py | 2 |

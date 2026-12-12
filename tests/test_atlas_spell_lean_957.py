@@ -132,3 +132,23 @@ def test_off_screen_and_hidden_pause_the_wrapper_and_the_turn_backs() -> None:
     assert len(uses) == 2 * len(SPELLS) and m.start() > max(uses)
     away = re.search(r"#nm-buddy\.nmb-away :is\(([^)]*)\)", CSS).group(1)
     assert ".atl-lw-unturn" in away
+
+
+def test_the_hand_over_turns_the_wrapper_and_its_turn_backs_over_one_span() -> None:
+    # The wrapper's `rotate` (held by its animation) and its `transform` (a plain rule) were eased
+    # over spans set by each one's own turn, and the turn-backs over theirs: at a stars act's end the
+    # rings and the tail swung 4.18 degrees off upright and back (endring.js, 8907). One span for all.
+    blend = (JS / "avatars-work.js").read_text(encoding="utf-8")
+    body = blend[blend.index("function nameMarkBuddyBlend("):]
+    body = body[: body.index("\n  }\n") + 4]
+    assert 'const turning = eases.filter((e) => e.el.matches(".nm-buddy-char, .atl-figure-box > .atl-orbits, .atl-lw-unturn"))' in body
+    assert body.index("const longest") < body.index("for (const { el, moved, ms: duration } of eases)")
+
+
+def test_a_nap_slows_the_planets_not_the_rings_turn_back() -> None:
+    # The blanket's nap plays the rings at a third (atlas-life.js, INBOX 1770); the rings' own box
+    # was caught too, so its turn-back ran at a third of the lean's pace and the rings swung
+    # 0.85 degrees each way through the nap (endring.js, 8907).
+    life = (JS / "atlas-life.js").read_text(encoding="utf-8")
+    assert 'if (el?.closest?.(".atl-orbits") && !el.classList.contains("atl-orbits")) anim.updatePlaybackRate(pace);' in life
+    assert 'target?.closest?.(".atl-orbits")) anim.updatePlaybackRate' not in life
