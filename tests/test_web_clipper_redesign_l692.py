@@ -66,3 +66,21 @@ def test_help_names_the_steps_and_the_try_button():
 
     body = next(t["body"] for t in h.MORE_TOPICS if t["id"] == "web-clipper-bookmark")
     assert "Try it" in body and "Web panel" in body
+
+
+def test_the_section_says_what_it_does_the_hidden_bar_and_what_try_does_before_it_is_pressed():
+    # L-general-434, the owner: "i cant figure out how to use the web clipper".
+    html = _text("frontend", "surfaces", "settings.html")
+    box = html.split('id="web-clip-box"', 1)[1].split("</details>", 1)[0]
+    assert "Save the page you are reading in your browser as a note" in box
+    assert "Ctrl+Shift+B" in box and "Cmd+Shift+B" in box
+    assert "Try it opens that small window on a made-up page" in box
+    assert "Nothing is saved until you press Save as a note" in box
+
+
+def test_try_opens_its_window_a_frame_after_the_press_and_the_drag_makes_no_snapshot():
+    # L-general-434: BUTTON#web-clip-try.onclick 387ms, dragstart 310ms (lag log).
+    web = _text("frontend", "js", "web-clip.js")
+    click = web.split('$("web-clip-try")', 1)[1].split("renderWebClip();", 1)[0]
+    assert click.index("setTimeout(") < click.index("window.open(")
+    assert "setDragImage(icon, 0, 0)" in click

@@ -77,7 +77,8 @@
       endAgentRun(t.activityRun, { state: endState });
       //: The transcript is not a live region (deltas every 66 ms would be read
       //: word by word), so a finished answer is said once (audit 1028 E35).
-      if (endState === "done" && viewing()) announce(timeline.text());
+      //: Plain text: "**Also:**" was read out as asterisks (deep audit 1212 ai row 17).
+      if (endState === "done" && viewing()) announce(plainText(timeline.text()));
       //: …and Atlas's face says how it went, for a moment.
       if (typeof setAtlasMood === "function") {
         setAtlasMood(endState === "done" ? "happy" : endState === "failed" ? "surprised" : "calm", 5000);

@@ -1013,6 +1013,11 @@ _THIS_COMPUTER_PREFERENCES: dict[str, object] = {
     "local_only_ai": True,
     "session_idle_ttl_minutes": "shorter",
     "private_space_idle_minutes": "shorter",
+    #: Both act on this computer (backup_bundle.KEPT_ON_RESTORE keeps them
+    #: through a restore for the same reason): another device may turn them
+    #: off, never on (L-general-449).
+    "autonomous_tasks_enabled": False,
+    "tools_enabled": False,
 }
 
 
@@ -1058,6 +1063,13 @@ def update_preferences(
     current = get_preferences()
     if any(_refused_elsewhere(request, k, v, current) for k, v in body.model_dump(exclude_none=True).items()):
         raise HTTPException(status_code=403, detail=REFUSAL)
+    #: An unset is a write of the default: it gets the same refusal, or a
+    #: phone could loosen a this-computer setting by clearing it (L-general-449).
+    unsetting = [k for k in (body.unset or []) if k in _THIS_COMPUTER_PREFERENCES]
+    if unsetting:
+        defaults = _preferences_from(_FreshConfig())
+        if any(_refused_elsewhere(request, k, defaults.get(k), current) for k in unsetting):
+            raise HTTPException(status_code=403, detail=REFUSAL)
     changed_keys = set()
     values = body.model_dump(exclude_none=True)
     for key in values.pop("unset", None) or []:

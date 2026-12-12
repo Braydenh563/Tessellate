@@ -81,7 +81,7 @@ async function uploadStagedFiles(entryId) {
 }
 
 async function handleFileUpload(textarea, files) {
-  //: The work is in the lazy attach-accept.js (`handleFileUpload.run`): only a paste, drop or pick needs it, and the boot scripts are at their cap.
+  //: The work is in the lazy attach-accept.js (`attachAcceptRun`): only a paste, drop or pick needs it, and the boot scripts are at their cap.
   await lazyScript("/js/attach-accept.js");
-  return handleFileUpload.run(textarea, files);
+  return attachAcceptRun(textarea, files);
 }

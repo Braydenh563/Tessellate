@@ -1,5 +1,5 @@
 // attach-accept.js: the one list of files a note or a chat message takes, and the work of a file
-// pasted, dropped or picked into a note box (`handleFileUpload.run`), a file of its own so the
+// pasted, dropped or picked into a note box (`attachAcceptRun`), a file of its own so the
 // boot scripts do not carry it: the chat input reads it when the Chat tab is built (wiring.js) and the
 // capture card's staging reads it when the card opens (capture-card.js), in the app and on the desk.
 
@@ -111,8 +111,8 @@
     }
     if (added) pushTextUndo("Added a file", textarea, originalText, textarea.value);
   };
-  //: The desk window has no `handleFileUpload` (capture-upload.js is the app's): without the guard this file threw at
-  //: its first line there and ATTACH_ACCEPT never existed (L-ui-modernisation-350).
-  if (window.handleFileUpload) window.handleFileUpload.run = run;
-  Object.assign(window, { ATTACH_ACCEPT });
+  //: A global of its own, not a property on `handleFileUpload`: this file loads at boot (wiring.js), while that name
+  //: is still the lazy stand-in, so `.run` landed on the stand-in and the real function never had it (L-general-460).
+  //: The desk window has no `handleFileUpload` at all (L-ui-modernisation-350).
+  Object.assign(window, { ATTACH_ACCEPT, attachAcceptRun: run });
 })();

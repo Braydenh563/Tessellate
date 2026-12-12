@@ -11,6 +11,39 @@
   const dateFieldKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const dateFieldShift = (key, days) => dateFieldKey(new Date(new Date(`${key}T12:00:00`).getTime() + days * DATE_FIELD_DAY));
 
+  //: The open panel's keys: Escape back to the opener; arrows, Home, End and Page keys move by day, week and month over
+  //: the month grid, and by one or a row of four over the times. Out of dateFieldWire so it stays inside its size seed.
+  function dateFieldKeydown(event, panel, opener, isTime, render) {
+    if (event.key === "Escape") { opener.focus(); return; }
+    const current = document.activeElement?.closest?.(".timeline-monthday");
+    const times = isTime || current?.classList.contains("dt-time");
+    if (!current || !panel.contains(current)) return;
+    const key = current.dataset.key;
+    if (times) {
+      const all = [...panel.querySelectorAll(".dt-time")];
+      const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 };
+      if (!(event.key in moves)) return;
+      event.preventDefault();
+      all[Math.max(0, Math.min(all.length - 1, all.indexOf(current) + moves[event.key]))].focus();
+      return;
+    }
+    const weekday = (new Date(`${key}T00:00:00`).getDay() + 6) % 7;
+    const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -weekday, End: 6 - weekday };
+    let target = null;
+    if (event.key in moves) target = dateFieldShift(key, moves[event.key]);
+    else if (event.key === "PageUp" || event.key === "PageDown") {
+      const d = new Date(`${key}T12:00:00`);
+      d.setMonth(d.getMonth() + (event.key === "PageUp" ? -1 : 1));
+      target = dateFieldKey(d);
+    }
+    if (!target) return;
+    event.preventDefault();
+    if (target.slice(0, 7) === key.slice(0, 7)) {
+      for (const day of panel.querySelectorAll(".timeline-monthday")) day.tabIndex = day.dataset.key === target ? 0 : -1;
+      panel.querySelector(`[data-key="${target}"]`)?.focus();
+    } else render(`${target.slice(0, 7)}-01`, target);
+  }
+
   function dateFieldWire(input, opener, panel, label, isTime) {
     //: A `datetime-local` field (the meeting dialog's When, a reminder's due) is this same panel: the month grid, then the
     //: day's times. A day sets the date and keeps the time; a time sets the time and closes. Value stays `YYYY-MM-DDTHH:MM`.
@@ -150,36 +183,7 @@
         else panel.querySelector(".timeline-monthday")?.focus({ preventScroll: true });
       }, 0);
     };
-    panel.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") { opener.focus(); return; }
-      const current = document.activeElement?.closest?.(".timeline-monthday");
-      const times = isTime || current?.classList.contains("dt-time");
-      if (!current || !panel.contains(current)) return;
-      const key = current.dataset.key;
-      if (times) {
-        const all = [...panel.querySelectorAll(".dt-time")];
-        const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 };
-        if (!(event.key in moves)) return;
-        event.preventDefault();
-        all[Math.max(0, Math.min(all.length - 1, all.indexOf(current) + moves[event.key]))].focus();
-        return;
-      }
-      const weekday = (new Date(`${key}T00:00:00`).getDay() + 6) % 7;
-      const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -weekday, End: 6 - weekday };
-      let target = null;
-      if (event.key in moves) target = dateFieldShift(key, moves[event.key]);
-      else if (event.key === "PageUp" || event.key === "PageDown") {
-        const d = new Date(`${key}T12:00:00`);
-        d.setMonth(d.getMonth() + (event.key === "PageUp" ? -1 : 1));
-        target = dateFieldKey(d);
-      }
-      if (!target) return;
-      event.preventDefault();
-      if (target.slice(0, 7) === key.slice(0, 7)) {
-        for (const day of panel.querySelectorAll(".timeline-monthday")) day.tabIndex = day.dataset.key === target ? 0 : -1;
-        panel.querySelector(`[data-key="${target}"]`)?.focus();
-      } else render(`${target.slice(0, 7)}-01`, target);
-    });
+    panel.addEventListener("keydown", (event) => dateFieldKeydown(event, panel, opener, isTime, render));
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

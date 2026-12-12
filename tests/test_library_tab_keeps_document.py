@@ -1,4 +1,6 @@
-"""An open document survives a move to another top tab and the Library press brings it back (L-documents-184),
+"""Source text: the tab move and the parked editor happen in the browser (navigation-tabs.js, phone-shell.js), which pytest cannot run.
+
+An open document survives a move to another top tab and the Library press brings it back (L-documents-184),
 as it does for a board or map; pressed again from the document it is the Library list.
 Measured 2026-12-12 in the app (port 8804): open, chat, Library gave tab documents with the editor visible and the draft kept."""
 from pathlib import Path

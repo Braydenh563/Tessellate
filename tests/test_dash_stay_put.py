@@ -24,7 +24,7 @@ def test_each_card_is_placed_in_a_kept_column() -> None:
     assert "card.style.gridColumn = " in body and "card.style.gridRowStart = " in body
     # Only an edit (order, width, the set of cards) or a new column count chooses columns again: the
     # columns are kept per shape (L-ui-modernisation-403 made it a map of shapes, keyed by widget name).
-    assert "const columnOf = placed.get(shape) || new Map();" in body
+    assert "let columnOf = placed.get(shape) || new Map();" in body
     assert "card.dataset.widget" in body and 'classList.contains("wide")' in body
 
 
@@ -43,9 +43,11 @@ def test_a_card_still_loading_does_not_fix_the_columns() -> None:
     cards again; a shape seen before (the view after Done) takes its columns back by widget name, not by
     card element."""
     body = _fn("sizeDashWidgets")
-    assert 'hasAttribute("aria-busy")' in body
+    # L-general-445 (owner 2026-12-12) moved the intent on: the 403 fix re-placed the cards when a busy
+    # card drew, which is itself a move. Now the shape is the saved order and spans only, so no card's
+    # loading, height or landing order can change a column.
     shape = body[body.index("const shape = ") :].split("\n", 1)[0]
-    assert "busy[i]" in shape
+    assert "busy" not in body and "aria-busy" not in body and "heights[i]" not in shape
     assert "columnOf.get(card.dataset.widget)" in body and "columnOf.set(card.dataset.widget, col)" in body
     assert "columnOf.get(card)" not in body
     assert "sizeDashWidgets.placed = new Map();" in DASH
@@ -62,3 +64,60 @@ def test_the_constellation_is_its_full_height_when_it_first_draws() -> None:
     body = art[start : art.index("return startArt(holder);", start)]
     assert body.count("fetchDashStats(") == 1, "one request for the counts, before anything is drawn"
     assert "stats.categories || []).slice(0, 8)" in body[body.index('legend.className = "art-legend"') :]
+
+
+def test_columns_are_the_same_whatever_loads_first_or_how_tall() -> None:
+    """L-general-445 (owner 2026-12-12: "the widgets keep changing location and row"), run under node
+    against the real function with stub cards: the same saved order drawn three ways (all heights known,
+    heights landing one by one in reverse, and every height changed) gives the same column for every card."""
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    script = (
+        _fn("sizeDashWidgetSpan")
+        + _fn("sizeDashWidgets")
+        + """
+sizeDashWidgets.heights = new WeakMap();
+sizeDashWidgets.placed = new Map();
+const names = ["stats","streak","art","pinned","night","focus","tag-cloud","mix","clock","alarm","calculator","convert"];
+const wide = new Set(["art"]);
+function run(heightOf, landed, busy) {
+  sizeDashWidgets.placed = new Map();
+  const cards = names.map((name) => {
+    const style = {};
+    const card = { dataset: { widget: name }, style, classList: { contains: (c) => c === "wide" && wide.has(name) },
+      querySelector: () => ({ hasAttribute: () => busy(name) }),
+      getBoundingClientRect: () => ({ height: landed(name) ? heightOf(name) : 0 }) };
+    return card;
+  });
+  global.$ = () => ({ closest: () => null, querySelectorAll: () => cards, classList: { add() {} } });
+  global.getComputedStyle = () => ({ getPropertyValue: () => "1px", rowGap: "0px", columnGap: "16px", gridTemplateColumns: "300px 300px 300px" });
+  sizeDashWidgets.heights = new WeakMap();
+  sizeDashWidgets();
+  return Object.fromEntries(cards.map((c) => [c.dataset.widget, c.style.gridColumn || null]));
+}
+const all = run((n) => 100 + n.length * 20, () => true, () => false);
+const steps = [];
+for (let k = 1; k <= names.length; k++) {
+  const done = new Set(names.slice(-k));
+  steps.push(run((n) => 50 + n.length * 70, (n) => done.has(n), (n) => !done.has(n)));
+}
+const tall = run((n) => 900 - n.length * 30, () => true, () => false);
+const bad = [];
+for (const s of [...steps.slice(-1), tall]) for (const n of names) if (s[n] !== all[n]) bad.push(n);
+// a card still at 0px is placed later in the same column
+for (const s of steps) for (const n of names) if (s[n] && s[n] !== all[n]) bad.push(n);
+console.log(JSON.stringify({ bad, columns: all }));
+"""
+    )
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    result = json.loads(out.stdout.strip().splitlines()[-1])
+    assert result["bad"] == []
+    assert len({v.split(" ")[0] for v in result["columns"].values()}) == 3

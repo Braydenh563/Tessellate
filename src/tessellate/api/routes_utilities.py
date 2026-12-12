@@ -26,7 +26,7 @@ router = APIRouter(tags=["utilities"])
 @router.get("/utilities/work")
 def work(q: str = "", session: Session = Depends(get_session)) -> dict:
     got = tools.execute_tool(session, "calculate", {"question": q[:300]})
-    return {key: got[key] for key in ("answer", "read_as", "error") if key in got}
+    return {key: got[key] for key in ("answer", "read_as", "note", "error") if key in got}
 
 
 @router.get("/utilities/units")

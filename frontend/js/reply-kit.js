@@ -412,15 +412,16 @@
   //: The head '?' (INBOX 1530 g M6): the dialog is worked out by the app with no model; one line per tab, then where Insert writes.
   const REPLY_CALC_HELP = [
     "Worked out by the app, with no model.",
-    "Sum: type or key a sum, a percentage or a conversion (12 * (3 + 4), 15% of 80, 5 km to miles). It is drawn as maths under the box as you type, and a preview shows once it is a whole sum; Enter or = keeps it. Scientific adds sine, cosine, tangent and their inverses, logs, powers, roots, a factorial, pi and e, with Degrees or Radians and a memory (MC, MR, M+, M-).",
+    "Sum: type or key a sum, a percentage or a conversion (12 * (3 + 4), 15% of 80, 5 km to miles). It is drawn as maths under the box as you type, and a preview shows once it is a whole sum; Enter keeps it, and = also leaves the figure in the box to carry on from. ( ) opens or closes a bracket and the Backspace key deletes the last character. Scientific adds sine, cosine, tangent and their inverses, logs, powers, roots, a factorial, pi and e, with Degrees or Radians and a memory (MC, MR, M+, M-).",
     "Units: pick a kind, an amount and two units. Currency rates are set by hand and dated, not today's rate. Time zone takes a time of day and two places (09:00, London, Tokyo) and reads each place's clock from this computer, so it works offline.",
     "Equation: click a dotted box to fill it; a box you empty again comes back. / makes a fraction, ^ and _ a power or a subscript, and LaTeX such as \\frac or \\alpha turns into the symbol as you type it. Pick a structure or a symbol from the palette; a selection goes into the first box. The row of groups jumps to one; Pin makes a tile a favourite, and Recent shows the last ones used. Inline sits in a sentence, Display on its own line. Click a drawn equation in a note, or open this with the cursor inside one, to edit it.",
     "History: each tab keeps its last twenty answers on this device. Open History under the keypad, press a row to put it back in the fields, or use Copy, Edit (the next keep replaces that row) and Remove; Clear empties it, and Undo brings it back. Every answer has a Copy button beside it.",
     "Insert writes into the text box you opened this from (Alt+= in a box, or Ctrl+K over one). With none open, Copy is the way out. Ctrl+Enter inserts an equation.",
   ];
 
+  //: One bracket key, as a phone's calculator has it, leaves room for Backspace in the four columns (L-general-436).
   const REPLY_CALC_KEYS = [
-    ["C", "clear"], ["(", "("], [")", ")"], ["ph:divide", "/"],
+    ["C", "clear"], ["( )", "paren"], ["ph:backspace", "back"], ["ph:divide", "/"],
     ["7", "7"], ["8", "8"], ["9", "9"], ["ph:x", "*"],
     ["4", "4"], ["5", "5"], ["6", "6"], ["ph:minus", "-"],
     ["1", "1"], ["2", "2"], ["3", "3"], ["ph:plus", "+"],
@@ -435,7 +436,7 @@
     time: ["hours", "minutes"], data: ["gigabytes", "megabytes"], currency: ["USD", "EUR"], timezone: ["London", "Tokyo"],
   };
 
-  const REPLY_CALC_NAMES = { clear: "Clear", "/": "Divide", "*": "Times", "-": "Minus", "+": "Plus", "%": "Percent", equals: "Work it out", ".": "Point" };
+  const REPLY_CALC_NAMES = { clear: "Clear", back: "Delete the last character", paren: "Bracket", "/": "Divide", "*": "Times", "-": "Minus", "+": "Plus", "%": "Percent", equals: "Work it out", ".": "Point" };
 
   function replyCalcPanel(event) {
     const { panel, head } = replyPanelShell("reply-calc", "Calculator", "ph:calculator");
@@ -767,7 +768,8 @@
     //: The figure on its own ("84", not "12*(3+4) is 84."): the sum is in the
     //: box, and how the app read it is the line under.
     figure.textContent = got.error ? "" : calcFigure(got.answer, true);
-    read.textContent = got.error ? got.error : got.read_as ? `Read as ${got.read_as}` : "";
+    //: A note ("A length is never below zero ...", L-general-436) follows how it was read, on the same line.
+    read.textContent = got.error ? got.error : [got.read_as ? `Read as ${got.read_as}.` : "", got.note || ""].filter(Boolean).join(" ").replace(/\.$/, "");
     out.querySelector(".calc-tag").hidden = final || Boolean(got.error);
     out.querySelector(".calc-copy").hidden = !figure.textContent;
     announce([figure.textContent, read.textContent].filter(Boolean).join(". ") + (final || got.error ? "" : ". Preview"));

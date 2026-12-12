@@ -1,4 +1,6 @@
-"""L-general-437: `<u>`, `<sup>` and `<sub>` draw as marks in the inline grammar; nothing else in angle brackets does.
+"""Source text: the grammar runs in node, but the mark is drawn into the DOM by notes-list.js, which pytest cannot run.
+
+L-general-437: `<u>`, `<sup>` and `<sub>` draw as marks in the inline grammar; nothing else in angle brackets does.
 
 The grammar is read from the shipped source and run in node, so the test sees the regex the app runs.
 """

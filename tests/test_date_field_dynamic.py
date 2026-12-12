@@ -1,4 +1,6 @@
-"""INBOX 904 B16: a date field drawn after boot is still the app's own picker.
+"""Source text: the picker is wired in the browser by date-field.js and sheets-selects.js, which pytest cannot run.
+
+INBOX 904 B16: a date field drawn after boot is still the app's own picker.
 
 The owner: "the properties panel popups like with the date select aren't the
 custom style used in the reminders tab". `watchForSelects` enhanced the date
