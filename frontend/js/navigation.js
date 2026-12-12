@@ -826,6 +826,13 @@ document.addEventListener("scroll", (event) => {
   if (event.target instanceof Element && event.target.classList.contains("tab-page")) revealTab.scrolled.add(event.target);
 }, { capture: true, passive: true });
 
+//: A tab's own reads run at its first show (at once when it was shown), after the press (L-general-516); on the function, not in the shared scope.
+revealTab.firsts = new Map();
+revealTab.onFirst = (name, run) => {
+  const owed = revealTab.firsts.get(name);
+  owed === true ? run() : revealTab.firsts.set(name, (owed || []).concat(run));
+};
+
 function revealTab(name) {
   //: **The tab buttons first, before the pages flip** (the lag log: `BUTTON#tab-btn-reminders.onclick`
   //: 95ms, 83 of it forced layout). A button's `tabIndex` write while it holds focus (it was just
@@ -856,6 +863,9 @@ function revealTab(name) {
   //: (toast placement). They used `body:has(#tab-x:not(.hidden))`, which made
   //: the engine re-match that rule against every tab flip (lag-1029.md).
   document.body.dataset.tab = name;
+  const owed = revealTab.firsts.get(name);
+  revealTab.firsts.set(name, true);
+  if (owed !== true && owed) setTimeout(() => owed.forEach((run) => run()), 0);
   for (const tab of TABS) {
     $(`tab-${tab}`).classList.toggle("hidden", tab !== name);
   }
