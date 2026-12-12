@@ -197,6 +197,11 @@ def _refuse_open_private_while_locked(source: str, notes: list) -> None:
         raise HTTPException(status_code=409, detail="Some of these notes are private. Unlock private notes, then import again.")
 
 
+#: Files dropped on the page go through the Obsidian reader, but the job
+#: names what the person did, not the reader (L-general-477).
+DROPPED_LABEL = "dropped files"
+
+
 @router.post("/import/app", status_code=201)
 def import_app(
     response: Response,
@@ -204,6 +209,7 @@ def import_app(
     source: str = Query(pattern="^(notion|obsidian|evernote|apple|memorymap)$"),
     dry_run: bool = Query(False),
     batch: str = Query(""),
+    dropped: bool = Query(False),
     exclude: str = Form(""),
     session: Session = Depends(get_session),
 ) -> dict:
@@ -214,20 +220,25 @@ def import_app(
     `batch` the files are the ones its parts staged; the import (not the
     preview) clears them."""
     left_out = _excluded(exclude)
+    label = DROPPED_LABEL if dropped else None
     if not batch:
         received = _received(files)
-        return _import(received, response, source, dry_run, left_out, session, count=len(received))
+        return _import(received, response, source, dry_run, left_out, session, count=len(received), label=label)
     if files:
         raise HTTPException(status_code=422, detail="Send the files in the batch or in this request, not both.")
     folder = _batch(batch)
     names = [name for name, _ in _batch_list(folder)]
     staged = _staged_files(folder, names)
     try:
-        return _import(staged, response, source, dry_run, left_out, session, count=len(names))
+        return _import(staged, response, source, dry_run, left_out, session, count=len(names), label=label)
     finally:
         staged.close()  # closes the one file still open if the read stopped part way
         if not dry_run:
             shutil.rmtree(folder, ignore_errors=True)
+
+
+def _importing(label: str) -> str:
+    return f"Importing {label}" if label == DROPPED_LABEL else f"Importing from {label}"
 
 
 def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryIO]]:
@@ -239,10 +250,10 @@ def _staged_files(folder: Path, names: list[str]) -> Iterator[tuple[str, BinaryI
 
 
 def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str, dry_run: bool, left_out: set[str],
-            session: Session, count: int) -> dict:
+            session: Session, count: int, label: str | None = None) -> dict:
     from tessellate.api.routes_settings_transfer import _parse_frontmatter
 
-    label = app_import.LABELS[source]
+    label = label or app_import.LABELS[source]
     t0 = time.perf_counter()
     try:
         read = app_import.read(source, raw, parse_frontmatter=_parse_frontmatter)
@@ -254,8 +265,8 @@ def _import(raw: Iterable[tuple[str, BinaryIO]], response: Response, source: str
                 **app_import.preview(session, source, read.notes)}
     read.notes = [note for note in read.notes if note.key not in left_out]
     _refuse_open_private_while_locked(source, read.notes)
-    with jobruns.job_run("import", title=f"Importing from {label}", origin="you") as run, activity.track(
-        "import", f"Importing from {label}", ledger=False
+    with jobruns.job_run("import", title=_importing(label), origin="you") as run, activity.track(
+        "import", _importing(label), ledger=False
     ) as job:
         job.update(0, len(read.notes), f"0 of {len(read.notes)} notes")
         progress = _progress(run, job)

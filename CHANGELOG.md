@@ -84,6 +84,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Capture: choosing, pasting or dropping a file attaches it again; the hand-off had landed on the lazy stand-in at boot and every attach threw (L-general-460).
 - Export: the notes CSV guards every cell against spreadsheet formulas, as the activity log export already did (L-ui-modernisation-416).
 - MCP: Lock everywhere and a password change revoke every tool token and OAuth grant (L-general-450).
+- Renaming or merging a tag to an empty name now says "The new tag name can't be empty." and names the field. (L-general-478)
+- A file dropped on the page is now named "Importing dropped files", not "Importing from Obsidian". (L-general-477)
+- Opening the Library no longer logs an unhandled "Transition was skipped" error. (L-general-475)
+- Next and Previous on the notes pager now land at the top of the new page with focus on its first note. (L-general-472)
+- Restoring from History now updates the note in place and keeps the notes filter. (L-general-471)
+- Binning the only note left in a filtered list now moves focus to the empty-list message, not the capture bar. (L-general-463)
+- Show more on a very long note now opens a scrolling card at most 70% of the window tall, not the whole note's height. (L-general-467)
+- Typing a long note no longer fails the related-notes lookup with a 422: the form sends the text around the cursor, never over the route cap. (L-general-466)
+- A private note's words no longer show in the dashboard widget or in the Graph and local graph previews: they read "Private note" there, as in Library. (L-general-464)
+- Notes: a kept unsaved edit comes back when its note's Edit form opens, and goes only on Save, Cancel or Discard (L-general-461).
 - Another device: clearing a this-computer setting (the unset list) gets the same refusal as loosening it, and the agent tools and autonomous tasks can only be turned off from there (L-general-449).
 - Backups: restoring the oldest backup at the retention count no longer deletes it (the safety copy is taken after the source is checked, and the source opens read-only); the old WAL goes before the swap, not after (L-general-446, L-general-455).
 - Fixed: a short message with a request word anywhere, or one pointing at a subject ("Lisbon or Atlas, which is better", "that thing about sleeping better"), is searched again rather than read as a mood and answered with small talk; search reads the extra kinds and every space's name in one statement, back inside the 2,000-note budget.

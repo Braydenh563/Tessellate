@@ -219,15 +219,26 @@
     };
   }
 
+  //: A kept edit comes back when its note's form opens (L-general-461); only Save, Cancel or Discard drop it.
+  function restoreKeptNoteEdit(entry) {
+    if (noteFormDraft && noteFormDraft.id === entry.id) return noteFormDraft;
+    const kept = prefs.json(NOTE_EDIT_KEPT, {});
+    const text = withTitle(String(kept.content || "").trim(), kept.title);
+    if (kept.id !== entry.id || text === entry.content || (entry.content.startsWith("---") && entry.content.endsWith(`\n${text}`))) return null;
+    noteFormDraft = { id: kept.id, title: kept.title, content: kept.content, tags: kept.tags, category: kept.category };
+    toastAction("Your unsaved changes to this note were restored.", "Discard them", () => closeNoteForm());
+    return noteFormDraft;
+  }
+
   //: The note edit form, moved from notes-list.js (boot gzip): `entryItem`
   //: reaches it through its stand-in (`LAZY_ENTRY_POINTS.notePanels`), and the
   //: bundle is fetched a few seconds after boot so the first Edit is not a wait.
   function renderEditForm(li, entry) {
-    const draft = noteFormDraft && noteFormDraft.id === entry.id ? noteFormDraft : null;
-    noteFormDirty = Boolean(draft);
     //: The form edits the whole text, never a list row's preview (INBOX 1525): an open from a clipped row, or a list
     //: reload while editing, hands it a row with a part. Every way into the form comes here, so the read is here only.
     if (entry.content_truncated) return fullEntry(entry.id).then((whole) => renderEditForm(li, whole), (error) => (toast(error.message, true), closeNoteForm()));
+    const draft = restoreKeptNoteEdit(entry);
+    noteFormDirty = Boolean(draft);
     //: **A title field, as Capture has** (INBOX 432: renaming a note meant
     //: finding and editing its "# " line by hand). Not a stored field: the
     //: leading heading is split off into it and put back on save, the shape
@@ -708,17 +719,11 @@ ${textarea.value}`));
     prefs.remove(NOTE_EDIT_KEPT);
   }
 
-  //: Run once, when this file arrives (app.js preloads it three seconds after
-  //: start). A kept edit whose text is already the note's (saved from another
-  //: window, say) is dropped without a word.
-  //: **Only a note that is gone, or already equal, lets the copy go.** A
-  //: server that restarted since the last visit answers the first requests
-  //: with 401 until the person signs in (sessions live in memory), and this
-  //: runs three seconds after start, on a slow boot while the lock screen is
-  //: still up: the failed read counted as "no such note" and threw the kept
-  //: edit away (found by tests-e2e/specs/draft-recovery.spec.js). A locked
-  //: or unreachable server keeps the copy; a lock waits for the unlock, which
-  //: runs `startApp` again.
+  //: Run once, when this file arrives (preloaded three seconds after start); a kept edit equal to the note goes quietly.
+  //: **Only a note that is gone, or already equal, lets the copy go.** A server that restarted answers the first
+  //: requests with 401 until sign-in, and this runs three seconds after start: that failed read once counted as
+  //: "no such note" and threw the kept edit away (tests-e2e/specs/draft-recovery.spec.js). A locked or unreachable
+  //: server keeps the copy; a lock waits for the unlock, which runs `startApp` again.
   const keptEdit = { awaitsUnlock: false };
   //: `startApp` (dashboard-activity.js, its one owner) says `app-started` when it ends, so no second override of it is needed here.
   window.addEventListener("app-started", () => {

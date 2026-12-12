@@ -28,6 +28,9 @@ class Said(ValueError):
 #: Field name (the last part of the location) to the words the screen uses.
 #: Only names that differ from the code's own spelling go here.
 LABELS: dict[str, str] = {
+    "new": "new tag name",
+    "old": "tag name",
+    "into": "tag name to merge into",
     "due_at": "due time",
     "remind_at": "reminder time",
     "starts_at": "start time",

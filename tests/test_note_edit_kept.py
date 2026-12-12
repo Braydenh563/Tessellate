@@ -118,3 +118,17 @@ def test_an_unreachable_server_keeps_the_edit_too():
 def test_a_note_that_is_gone_lets_the_edit_go():
     out = _offer(KEPT, "x", api_error=json.dumps({"status": 404}))
     assert out == {"toasts": [], "kept": False, "waiting": False}, out
+
+
+def test_opening_the_note_restores_its_kept_edit_instead_of_wiping_it():
+    """L-general-461: the offer toast lasts seconds; Edit afterwards wiped the kept copy."""
+    opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
+    # Only a form that was open (and confirmed away) drops the kept copy.
+    assert "formWasOpen && typeof forgetNoteEditLocally" in opener
+    form = frontend_text("note-edit-panels.js")
+    form = form[form.index("function restoreKeptNoteEdit(entry) {") :]
+    form = form[: form.index("\n  }\n")]
+    assert "prefs.json(NOTE_EDIT_KEPT" in form
+    assert "kept.id !== entry.id" in form
+    assert "noteFormDraft = { id: kept.id" in form
+    assert "Discard them" in form

@@ -105,10 +105,12 @@ def test_locking_the_vault_rebuilds_a_private_notes_label(client, session, build
     try:
         note = client.post("/entries", json={"content": "the spare key is under the mat"}).json()
         assert client.post(f"/entries/{note['id']}/privacy", json={"private": True}).status_code == 200
-        assert _node(client, note["id"])["preview"].startswith("the spare key")
+        # L-general-464: a private note is "Private note" on the map open or locked (as in Connections), so
+        # no state shows the words; the point here (a lock never serves a stale label) is unchanged.
+        graph = client.get("/graph").json()
+        assert "spare key" not in str(graph)
+        assert _node(client, note["id"])["preview"] == "Private note"
         vault.close()
-        # INBOX 1437: a sealed node is titled "Private note", no longer the
-        # read placeholder; the point here (a lock rebuilds the label) is unchanged.
         assert _node(client, note["id"])["preview"] == "Private note"
     finally:
         vault.close()
