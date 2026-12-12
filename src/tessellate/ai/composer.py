@@ -87,7 +87,7 @@ from datetime import date, datetime
 from tessellate.ai import act_registry, cite_marks, composer_ack, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, spelling, typo_context, utilities
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
-from tessellate.ai.composer_ask import _KNOWN, _SHAPE_RULES, _guessing_recent, _holds, _stem, _still_recent, _words, asked_whole, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
+from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _still_recent, _words, asked_whole, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
 from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
 from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, QUOTED, _ASKS_NOW, _Meaning, _plain_quotes, _score, select
 from tessellate.ai.composer_answer import _Answer, asks_now, _RETRY, _SESSION
@@ -102,47 +102,13 @@ from tessellate.ai.composer_recall import _BROAD, _overview_answer, _recall, _re
 
 # --- a question in two parts, and one that could mean two things -------------
 
-#: Where one question ends and the next begins inside one message: a question
-#: mark with more after it, or "and" before a question word ("when is the
-#: dentist and what should I pack"). At most `MAX_PARTS` are answered.
-#: `split_parts` collapses whitespace first, so one space is the break;
-#: `\s+` here was quadratic on a run of whitespace (CodeQL).
-_PART_BREAK = re.compile(r"(?<=\?) ")
-_PART_AND = re.compile(
-    r",? (?:and|also|plus) (?=(?:what|when|who|where|why|how|which|is|are|do|does|did|can|should|will)\b)",
-    re.I,
-)
-MAX_PARTS = 3
+#: Where one message's questions part (`asked_parts`, `split_parts`, `MAX_PARTS`) is `composer_long`'s, with the rest of long input.
+from tessellate.ai.composer_long import MAX_PARTS, asked_parts, split_parts  # noqa: E402, F401  (split_parts: tests read it here)
 
 
 def focus(text: str) -> str:
-    """The asking part of a long message, the subject retrieval searches for
-    with the model on or off (CHAT_PLAN decision 75). Here, the front door, so
-    a route does not reach `composer_long` (tests/test_composer_boundary.py)."""
+    """What a long message asks, which retrieval searches for, model on or off (decision 75); the front door, so routes skip `composer_long`."""
     return composer_long.focus(text)
-
-
-def asked_parts(question: str) -> list[str]:
-    """Every question one message asks, each as typed less its leading "and"
-    or "also", in the order asked; or the one. A comparison is one question
-    however many "and"s it has."""
-    text = " ".join((question or "").split())
-    if not text or _SHAPE_RULES[0][1].search(text):
-        return [text]
-    pieces: list[str] = []
-    for chunk in _PART_BREAK.split(text):
-        pieces.extend(p for p in _PART_AND.split(chunk) if p.strip())
-    #: Each part must ask about something of its own: "and how?" is not a
-    #: second question, it leans on the first.
-    pieces = [composer_long.unfilled(p.strip(" ,")) for p in pieces]
-    if len(pieces) < 2 or any(len(subject_terms(p)) == 0 for p in pieces):
-        return [text]
-    return pieces
-
-
-def split_parts(question: str) -> list[str]:
-    """The questions answered of one message: at most `MAX_PARTS`."""
-    return asked_parts(question)[:MAX_PARTS]
 
 
 def _multi(question: str, parts: list[str], notes: list[dict], **kwargs) -> dict | None:

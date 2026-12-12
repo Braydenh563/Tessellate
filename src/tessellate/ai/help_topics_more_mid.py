@@ -719,9 +719,8 @@ MID_TOPICS.extend(
             "body": (
                 "Settings, Models, Who answers plain Ask: Your model (the default) or Quoted from your notes. With your model, "
                 "Ask writes the answer and cites your notes. With Quoted from your notes, a plain question is answered by "
-                "the composer, quoting your notes with no AI; a small model (3B and under) answers best this way. A long "
-                "message is read for its questions (a quoted title is matched whole), several questions are answered "
-                "in order, and an entry with no question is offered as a note. It is the Ask box's own switch beside the answer length, and this computer keeps its own choice. "
+                "the composer, quoting your notes with no AI; a small model (3B and under) answers best this way. A long message is read for its questions (a quoted title is matched whole), several are "
+                "answered in order, and an entry with no question is offered as a note. It is the Ask box's own switch beside the answer length, and this computer keeps its own choice. "
                 "With no model running the answer is always from your notes."
             ),
             "badge": {"label": "Models", "section": "models", "target": "ask-answerer-row"},

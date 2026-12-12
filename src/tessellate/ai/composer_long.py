@@ -179,14 +179,27 @@ def _abbreviated(line: str, at: int) -> bool:
     return word == "no" and bool(re.match(r"\s*\d", line[at + 1 :]))
 
 
+def _quote_closed(line: str, at: int, closer: str) -> bool:
+    """Whether the character at `at` closes the open quote (an apostrophe inside a word does not)."""
+    return line[at] == closer and (closer not in "'’" or not line[at + 1 : at + 2].isalnum())
+
+
+def _stop_run(line: str, at: int) -> tuple[int, bool]:
+    """The last stop of the run starting at `at` ("?!", "..."), and whether a sentence ends there."""
+    end = at
+    while end + 1 < len(line) and line[end + 1] in _STOPS:
+        end += 1
+    ends = end + 1 >= len(line) or line[end + 1].isspace()
+    return end, ends and not (line[at] == "." and end == at and _abbreviated(line, at))
+
+
 def _split_line(line: str) -> list[str]:
     """One line's sentences: a stop ends one only outside quotes."""
     out: list[str] = []
     start, at, closer = 0, 0, ""
     while at < len(line):
-        char = line[at]
         if closer:
-            if char == closer and (closer not in "'’" or not line[at + 1 : at + 2].isalnum()):
+            if _quote_closed(line, at, closer):
                 closer = ""
                 #: '"Go now." Who owns it?' ends at the quote; '"Go now." and left' goes on.
                 if line[at - 1 : at] in tuple(_STOPS) and re.match(r"\s+[A-Z]", line[at + 1 :]):
@@ -194,12 +207,9 @@ def _split_line(line: str) -> list[str]:
                     start = at + 1
         elif (mark := _opens(line, at)) and _closes(line, at, mark) != -1:
             closer = mark
-        elif char in _STOPS:
-            end = at
-            while end + 1 < len(line) and line[end + 1] in _STOPS:
-                end += 1
-            ends = end + 1 >= len(line) or line[end + 1].isspace()
-            if ends and not (char == "." and end == at and _abbreviated(line, at)):
+        elif line[at] in _STOPS:
+            end, ends = _stop_run(line, at)
+            if ends:
                 out.append(line[start : end + 1])
                 start = end + 1
             at = end
@@ -426,3 +436,43 @@ def left_line(count: int) -> str:
     if count <= 0:
         return ""
     return PHRASES[{1: "long_left_one", 2: "long_left_two", 3: "long_left_three"}.get(count, "long_left_many")]
+
+
+# --- a message of several questions -------------------------------------------
+
+#: Where one question ends and the next begins inside one message: a question
+#: mark with more after it, or "and" before a question word ("when is the
+#: dentist and what should I pack"). At most `MAX_PARTS` are answered.
+#: `split_parts` collapses whitespace first, so one space is the break;
+#: `\s+` here was quadratic on a run of whitespace (CodeQL).
+_PART_BREAK = lazy_compile(r"(?<=\?) ")
+_PART_AND = lazy_compile(
+    r",? (?:and|also|plus) (?=(?:what|when|who|where|why|how|which|is|are|do|does|did|can|should|will)\b)",
+    re.I,
+)
+MAX_PARTS = 3
+
+
+def asked_parts(question: str) -> list[str]:
+    """Every question one message asks, each as typed less its leading "and"
+    or "also", in the order asked; or the one. A comparison is one question
+    however many "and"s it has."""
+    from tessellate.ai.composer_ask import _SHAPE_RULES, subject_terms
+
+    text = " ".join((question or "").split())
+    if not text or _SHAPE_RULES[0][1].search(text):
+        return [text]
+    pieces: list[str] = []
+    for chunk in _PART_BREAK.split(text):
+        pieces.extend(p for p in _PART_AND.split(chunk) if p.strip())
+    #: Each part must ask about something of its own: "and how?" is not a
+    #: second question, it leans on the first.
+    pieces = [unfilled(p.strip(" ,")) for p in pieces]
+    if len(pieces) < 2 or any(len(subject_terms(p)) == 0 for p in pieces):
+        return [text]
+    return pieces
+
+
+def split_parts(question: str) -> list[str]:
+    """The questions answered of one message: at most `MAX_PARTS`."""
+    return asked_parts(question)[:MAX_PARTS]
