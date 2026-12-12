@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Boards: an arrow nudge moves the selected cards where they are drawn instead of drawing the whole board again, and tidies the selection outline once when the nudging stops (L-general-494).
 - Boards: select all works out the selection's boxes once per change instead of once per caller, so Ctrl+A on 300 cards takes about half as long (L-general-493).
 - Boards: moving a selection saves where each item sits without sending its contents again, so a 300-card nudge uploads 32 KB instead of 571 KB (L-general-492).
 - Boards: an open board's items arrive without their unset fields, so a 300-card board loads 54 KB instead of 578 KB (L-general-491).

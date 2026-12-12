@@ -107,3 +107,62 @@ process.stdout.write(JSON.stringify(out));
     handles = frontend_text("whiteboard-handles.js")
     box = handles[handles.index("function wbEntryBox(entry) {") : handles.index("function wbEntryOutlineBox(")]
     assert "document.querySelector" not in box
+
+
+def test_a_nudge_moves_cards_in_place_without_a_board_render():
+    """L-general-494: each arrow nudge of 300 selected cards re-rendered the whole board
+    (renderWhiteboard 1,421 ms over five). Cards and objects now take their new transform
+    where they are drawn, and the chrome is rebuilt once, when the burst is saved; a shape
+    in the set still renders."""
+    from tests._app_js import frontend_text
+
+    js = frontend_text("whiteboard-arrange.js")
+    start = js.index("async function wbFlushNudge() {")
+    fn = js[start : js.index("\n}\n", js.index("function wbNudgeSelection(", start)) + 3]
+    script = """
+const log = { renders: 0, highlights: 0, saved: 0, chrome: [] };
+const els = { "object:1": { style: {} }, "node:2": { style: {} } };
+let wbNudgeBurst = null, wbMultiSelection = new Set(), wbSelectedItem = null, KIND = "object";
+const wbStacks = { undo: [] }, wbFmtState = {}, WB_NUDGE_BURST_MS = 5;
+const WB_LIST_BY_KIND = { object: "objects", node: "nodes", sketch: "sketches" };
+const WB_KIND_INFO = new Proxy({}, { get: () => ({ payload: (i) => ({ x: i.x }) }) });
+const wbState = { objects: [{ id: 1, x: 0, y: 0 }], nodes: [{ id: 2, x: 10, y: 0 }], sketches: [] };
+const wbIsMap = () => false, wbMultiKey = (k, id) => `${k}:${id}`;
+const wbPushUndo = (e) => wbStacks.undo.push(e);
+const wbItemElement = (k, id) => els[`${k}:${id}`];
+const wbItemTransform = (d) => `translate(${d.x}px, ${d.y}px)`;
+const wbLinkSketchIndex = () => new Map(), wbLinkedSketchesFor = () => [], wbUpdateLinkedSketches = () => {};
+const wbApplyBulkMove = { chrome: (dx, dy) => log.chrome.push([dx, dy]) };
+const wbQueueSelectionBar = () => {}, wbScheduleCull = () => {};
+const wbScheduleRender = () => log.renders++;
+const wbApplySelectionHighlight = () => log.highlights++;
+const wbSaveMany = async () => { log.saved++; };
+function wbSelectionEntries() {
+  return [...wbMultiSelection].map((key) => {
+    const [kind, id] = key.split(":");
+    const item = wbState[WB_LIST_BY_KIND[kind]].find((i) => i.id === Number(id));
+    return { kind, id: Number(id), item, bbox: { minX: item.x } };
+  });
+}
+""" + fn + """
+(async () => {
+  wbMultiSelection = new Set(["object:1", "node:2"]);
+  wbNudgeSelection(1, 0); wbNudgeSelection(1, 0); wbNudgeSelection(0, 2);
+  const moved = { renders: log.renders, transform: els["object:1"].style.transform, node: els["node:2"].style.transform, chrome: log.chrome.slice() };
+  await wbFlushNudge();
+  moved.highlights = log.highlights; moved.saved = log.saved; moved.reset = log.chrome.at(-1);
+  wbState.sketches.push({ id: 3, data: "{}" });
+  wbMultiSelection = new Set(["object:1", "sketch:3"]);
+  globalThis.wbSketchParsedData = () => null;
+  wbNudgeSelection(1, 0);
+  moved.sketchRenders = log.renders;
+  clearTimeout(wbNudgeBurst.timer);
+  process.stdout.write(JSON.stringify(moved));
+})();
+"""
+    out = _node(script)
+    assert out["renders"] == 0, out
+    assert out["transform"] == "translate(2px, 2px)" and out["node"] == "translate(12px, 2px)"
+    assert out["chrome"] == [[1, 0], [2, 0], [2, 2]] and out["reset"] == [0, 0]
+    assert out["highlights"] == 1 and out["saved"] == 1
+    assert out["sketchRenders"] == 1

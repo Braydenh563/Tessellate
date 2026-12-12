@@ -669,5 +669,7 @@
   }
 
   //: The file's surface: what other files call (L286).
+  //: A nudge burst moves the chrome the same way (`wbNudgeInPlace`), through this export, not a new global.
+  wbApplyBulkMove.chrome = wbTranslateSelectionChrome;
   Object.assign(window, { wbStackBand, wbStackCompare, wbStackOrder, wbStackNewZ, wbStackRanks, wbPlaceSketchBands, wbSetZOrder, wbZOrderStepPeers, wbItemHidden, wbNamedLayerFlag, wbStepSelectionZOrder, wbWriteZ, wbSendSelectionZOrder, wbDragIsBulkMove, wbCaptureBulkMoveOrigin, wbBulkMoveElement, wbApplyBulkMove });
 })();
