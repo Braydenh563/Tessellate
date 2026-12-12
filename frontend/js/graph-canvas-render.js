@@ -144,8 +144,10 @@ function gcKeepStraight(s, nodes) {
   s.straightAll = nodes.some((node) => node._straight);
 }
 
-  async function renderGraphCanvas(s = gcTab, opts = {}) {
+  async function renderGraphCanvas(s = gcTab) {
     if (!gcEnsureCanvas(s)) return;
+    const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
+    renderGraphCanvas.visit = false;
     const sequence = ++s.renderSeq;
     //: **Whether this render frames the map is decided now, before the first
     //: await** (the owner, 2026-10-10: "I went onto the radial view and it put
@@ -200,7 +202,7 @@ function gcKeepStraight(s, nodes) {
     // SVG; a canvas has nothing to clear, so the sequence number is the guard.
     if (sequence !== s.renderSeq) return;
     const visitKey = gcVisitKey(s, data);
-    if (opts.visit && gcVisitHolds(s, visitKey)) return gcKeepVisit(s, reframe);
+    if (visit && gcVisitHolds(s, visitKey)) return gcKeepVisit(s, reframe);
     s.visitKey = null;
     s.timing = { dataAt: performance.now(), firstFrame: 0, lastFrame: 0, frames: 0 };
     // A fresh visit to the tab (`graphAutoFitDone` cleared by switchTab) is also

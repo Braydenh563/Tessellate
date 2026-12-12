@@ -96,9 +96,9 @@ def test_the_keep_draws_only_when_the_box_or_the_camera_moved() -> None:
 
 def test_only_the_tab_show_asks_for_the_keep_and_the_key_is_stored_when_a_render_finishes() -> None:
     nav = (ROOT / "frontend/js/navigation-tabs.js").read_text(encoding="utf-8")
-    assert "drawing = renderGraph({ visit: true });" in nav
+    assert "renderGraph.visit = true;" in nav and "drawing = renderGraph();" in nav
     render = (ROOT / "frontend/js/graph-render.js").read_text(encoding="utf-8")
-    assert "async function renderGraph(opts)" in render and "renderGraphCanvas(undefined, opts)" in render
+    assert "renderGraphCanvas.visit = renderGraph.visit === true;" in render
     body = CANVAS[CANVAS.index("async function renderGraphCanvas("):]
-    assert "if (opts.visit && gcVisitHolds(s, visitKey)) return gcKeepVisit(s, reframe);" in body
+    assert "if (visit && gcVisitHolds(s, visitKey)) return gcKeepVisit(s, reframe);" in body
     assert body.index("s.visitKey = null;") < body.index("s.visitKey = visitKey;")

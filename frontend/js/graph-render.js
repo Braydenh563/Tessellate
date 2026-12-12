@@ -162,7 +162,7 @@ function graphCategoryScale(categories) {
   return (name) => categoryColour(name, scale(name));
 }
 
-async function renderGraph(opts) {
+async function renderGraph() {
   //: A settings apply (Reset, Undo, a saved view) fires a change per control and renders once itself (L-graph-58).
   if (graphLate.applying) return;
   closeGraphLinkPeek();
@@ -176,7 +176,9 @@ async function renderGraph(opts) {
   const first = !canvas.dataset.revealed;
   if (first) canvas.classList.add("graph-entering");
   try {
-    return await renderGraphCanvas(undefined, opts);
+    renderGraphCanvas.visit = renderGraph.visit === true;
+    renderGraph.visit = false;
+    return await renderGraphCanvas();
   } finally {
     if (first) {
       canvas.dataset.revealed = "1";
