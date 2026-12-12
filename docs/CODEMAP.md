@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13860, test files 4018, tests 28434, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13860, test files 4019, tests 28435, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -1866,41 +1866,41 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `actItemList` | frontend/js/ask-compose.js:142 |
-| `announceAskFoot` | frontend/js/ask-compose.js:1532 |
-| `applyThemeSteps` | frontend/js/ask-compose.js:167 |
+| `actItemList` | frontend/js/ask-compose.js:144 |
+| `announceAskFoot` | frontend/js/ask-compose.js:1534 |
+| `applyThemeSteps` | frontend/js/ask-compose.js:169 |
 | `askAiOffCause` | frontend/js/ask-compose.js:39 |
-| `askAnswerFrom` | frontend/js/ask-compose.js:47 |
-| `askAnswerMenu` | frontend/js/ask-compose.js:621 |
-| `askAsOf` | frontend/js/ask-compose.js:1545 |
-| `askBeginChart` | frontend/js/ask-compose.js:967 |
-| `askFromNotesFold` | frontend/js/ask-compose.js:922 |
-| `askKeepAsDocument` | frontend/js/ask-compose.js:730 |
-| `askKeepAsMap` | frontend/js/ask-compose.js:752 |
-| `askKeptTitle` | frontend/js/ask-compose.js:725 |
-| `askPreAnswerCard` | frontend/js/ask-compose.js:912 |
-| `askQuestion` | frontend/js/ask-compose.js:993 |
-| `askShowSearching` | frontend/js/ask-compose.js:980 |
-| `askStatusBusy` | frontend/js/ask-compose.js:1470 |
-| `askStatusText` | frontend/js/ask-compose.js:1600 |
-| `citationVerdictRow` | frontend/js/ask-compose.js:592 |
-| `digestOffer` | frontend/js/ask-compose.js:465 |
-| `drawWhyTrail` | frontend/js/ask-compose.js:833 |
-| `fetchComposedPeek` | frontend/js/ask-compose.js:941 |
-| `markSaidSentences` | frontend/js/ask-compose.js:116 |
-| `readWebPage` | frontend/js/ask-compose.js:396 |
-| `renderActCard` | frontend/js/ask-compose.js:187 |
-| `renderAskBoth` | frontend/js/ask-compose.js:901 |
-| `renderAskFollowups` | frontend/js/ask-compose.js:851 |
-| `renderAskHint` | frontend/js/ask-compose.js:1507 |
-| `renderAskInsights` | frontend/js/ask-compose.js:779 |
-| `renderAskTrail` | frontend/js/ask-compose.js:1626 |
-| `renderAskUseAi` | frontend/js/ask-compose.js:52 |
-| `renderAskWhy` | frontend/js/ask-compose.js:803 |
-| `renderChatMeta` | frontend/js/ask-compose.js:1362 |
-| `renderWebSources` | frontend/js/ask-compose.js:320 |
-| `setAsking` | frontend/js/ask-compose.js:1609 |
-| `wireAskUseAi` | frontend/js/ask-compose.js:70 |
+| `askAnswerFrom` | frontend/js/ask-compose.js:49 |
+| `askAnswerMenu` | frontend/js/ask-compose.js:623 |
+| `askAsOf` | frontend/js/ask-compose.js:1547 |
+| `askBeginChart` | frontend/js/ask-compose.js:969 |
+| `askFromNotesFold` | frontend/js/ask-compose.js:924 |
+| `askKeepAsDocument` | frontend/js/ask-compose.js:732 |
+| `askKeepAsMap` | frontend/js/ask-compose.js:754 |
+| `askKeptTitle` | frontend/js/ask-compose.js:727 |
+| `askPreAnswerCard` | frontend/js/ask-compose.js:914 |
+| `askQuestion` | frontend/js/ask-compose.js:995 |
+| `askShowSearching` | frontend/js/ask-compose.js:982 |
+| `askStatusBusy` | frontend/js/ask-compose.js:1472 |
+| `askStatusText` | frontend/js/ask-compose.js:1602 |
+| `citationVerdictRow` | frontend/js/ask-compose.js:594 |
+| `digestOffer` | frontend/js/ask-compose.js:467 |
+| `drawWhyTrail` | frontend/js/ask-compose.js:835 |
+| `fetchComposedPeek` | frontend/js/ask-compose.js:943 |
+| `markSaidSentences` | frontend/js/ask-compose.js:118 |
+| `readWebPage` | frontend/js/ask-compose.js:398 |
+| `renderActCard` | frontend/js/ask-compose.js:189 |
+| `renderAskBoth` | frontend/js/ask-compose.js:903 |
+| `renderAskFollowups` | frontend/js/ask-compose.js:853 |
+| `renderAskHint` | frontend/js/ask-compose.js:1509 |
+| `renderAskInsights` | frontend/js/ask-compose.js:781 |
+| `renderAskTrail` | frontend/js/ask-compose.js:1628 |
+| `renderAskUseAi` | frontend/js/ask-compose.js:54 |
+| `renderAskWhy` | frontend/js/ask-compose.js:805 |
+| `renderChatMeta` | frontend/js/ask-compose.js:1364 |
+| `renderWebSources` | frontend/js/ask-compose.js:322 |
+| `setAsking` | frontend/js/ask-compose.js:1611 |
+| `wireAskUseAi` | frontend/js/ask-compose.js:72 |
 
 ### frontend/js/ask-digest.js (2)
 
@@ -35496,7 +35496,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28434)
+## Tests (28435)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35612,6 +35612,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ask_facts_1110.py | 11 |
 | tests/test_ask_focus.py | 12 |
 | tests/test_ask_followon_objects_l212.py | 1 |
+| tests/test_ask_fresh_install_1212.py | 1 |
 | tests/test_ask_from_notes_k26.py | 6 |
 | tests/test_ask_half_width_l228.py | 4 |
 | tests/test_ask_head_390_l384.py | 1 |
@@ -39946,12 +39947,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:173 |
+| Needs hardware | docs/roadmap/LEDGER.md:172 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:169 |
+| Owner calls | docs/roadmap/LEDGER.md:168 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40133,7 +40134,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:178 |
+| Plan session briefs | docs/roadmap/LEDGER.md:177 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40195,25 +40196,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:194 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:278 |
-| documents | docs/roadmap/LEDGER.md:90 |
-| documents | docs/roadmap/LEDGER.md:218 |
-| general | docs/roadmap/LEDGER.md:154 |
+| chat | docs/roadmap/LEDGER.md:193 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:277 |
+| documents | docs/roadmap/LEDGER.md:89 |
+| documents | docs/roadmap/LEDGER.md:217 |
+| general | docs/roadmap/LEDGER.md:153 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:182 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:290 |
+| graph | docs/roadmap/LEDGER.md:181 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:289 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:141 |
-| mindmap | docs/roadmap/LEDGER.md:230 |
-| timeline | docs/roadmap/LEDGER.md:149 |
-| timeline | docs/roadmap/LEDGER.md:254 |
-| ui-modernisation | docs/roadmap/LEDGER.md:143 |
-| ui-modernisation | docs/roadmap/LEDGER.md:242 |
-| whiteboard | docs/roadmap/LEDGER.md:88 |
-| whiteboard | docs/roadmap/LEDGER.md:206 |
-| world-class | docs/roadmap/LEDGER.md:152 |
-| world-class | docs/roadmap/LEDGER.md:266 |
+| mindmap | docs/roadmap/LEDGER.md:140 |
+| mindmap | docs/roadmap/LEDGER.md:229 |
+| timeline | docs/roadmap/LEDGER.md:148 |
+| timeline | docs/roadmap/LEDGER.md:253 |
+| ui-modernisation | docs/roadmap/LEDGER.md:142 |
+| ui-modernisation | docs/roadmap/LEDGER.md:241 |
+| whiteboard | docs/roadmap/LEDGER.md:87 |
+| whiteboard | docs/roadmap/LEDGER.md:205 |
+| world-class | docs/roadmap/LEDGER.md:151 |
+| world-class | docs/roadmap/LEDGER.md:265 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

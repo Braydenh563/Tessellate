@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Ask on a fresh install says it answers from your notes alone instead of an Ollama error, and names a provider only once one is chosen (L-chat-537).
 - Chat with a model: the app's help goes into the prompt only for a how-to or a question about the app, never on one shared word ("what is the boiler code?" carried the Code documents topic) (L-chat-529).
 - Chat: a one-word question naming something the app does not know ("Zotero", "Tesco") is asked, not taken as a name for the assistant (L-chat-524).
 - Chat: the wait before an answer no longer grows with history; an earlier turn is read once per question and only its head (ten 19k-character turns took 2.8 s, now 0.05 s) (L-chat-514).
