@@ -362,7 +362,8 @@
 
   async function docWordExport() {
     if (!currentDoc) return false;
-    return docWordSave(currentDoc.title, docCmView ? docStr(docCmView.state.doc) : currentDoc.content || "");
+    //: Remarks leave as footnotes, as in the .md and HTML exports: the raw `%%…%%` was written as text (L-documents-189).
+    return docWordSave(currentDoc.title, docCommentFootnotes(docCmView ? docStr(docCmView.state.doc) : currentDoc.content || ""));
   }
 
   //: A text node's words, split where a suggestion opens or closes.

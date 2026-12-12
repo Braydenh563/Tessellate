@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 77 | 0 | 0 | 0 | 77 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 18 | 0 | 0 | 0 | 18 |
+| documents | 0 | 17 | 0 | 0 | 0 | 17 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 113 | 0 | 0 | 0 | 113 |
+| all | 0 | 112 | 0 | 0 | 0 | 112 |
 
 ## graph
 
@@ -104,7 +104,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## documents
 - [ ] **L-documents-184** `documents` open, S: Leaving the Library tab closes an open document back to the Documents subtab; boards and maps stay open. Keep the document open on return like boards and maps; a double click on the Library tab still goes back to the list. From owner 2026-12-12.
-- [ ] **L-documents-189** `documents` open, S: Docs audit 5 (med, bug): Slash menu row "Private comment: kept in the file, never shown" (`%%text%%`) is published by export: a visible footnote in .md ("[^c1]: private comment") and .html, and the literal "%%private comment%%" in .docx. Read view and print hide it. Fix: One meaning per syntax: either a private comment is dropped from every export, or the label stops promising "never shown"; docx must use the same comment pass as the other exports. From deep audit Docs 2026-12-12 row 5. Evidence: `src/tessellate/api/routes_documents.py:1057-1100` (comments_to_footnotes is the default; by design for `==words== %%remark%%` comments), slash label in the slash command list. `s9.js`, `s23.js`: exported text above.
 - [ ] **L-documents-190** `documents` open, S: Docs audit 6 (med, bug): Word (.docx) export writes `\newpage` as the literal paragraph "Page break": 0 `w:br w:type="page"` in document.xml. The HTML export and print have a real break. Fix: Every export format handles each block type the preview handles (one table of block kinds per exporter, with a test per kind). From deep audit Docs 2026-12-12 row 6. Evidence: docx writer in `frontend/js/documents-word.js`; `s9.js` unzip of the export.
 - [ ] **L-documents-191** `documents` open, M: Docs audit 7 (med, ui): Phone 390: the document title field is 55 px wide (clientWidth 45, scrollWidth 311) and shows four letters ("Phon"); status bar items are cut ("52 ch…", "Set a…", "1 sugg…"). Fix: Phone dock: title takes the row, actions move into the menu; status bar wraps or drops items rather than ellipsis on every item. From deep audit Docs 2026-12-12 row 7. Evidence: `phone-edit.png`; `p2.js` rects.
 - [ ] **L-documents-192** `documents` open, S: Docs audit 8 (med, missing): Phone 390: no visible control opens Find in the document. `#doc-find-toggle` is `display:none`; the dock menu only has "Replace in every document". Only Ctrl+F or the command palette reach it. Fix: Every keyboard-only action has a touch route (a lint over shortcuts against menu rows). From deep audit Docs 2026-12-12 row 8. Evidence: `frontend/index.html:5679`, `:5385-5590`; `p3.js` computed style. Not verified whether the toolbar's "more tools" overflow holds it.

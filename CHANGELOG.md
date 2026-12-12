@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Documents: the slash row for `%%text%%` is now "Hidden comment" (hidden while reading, a footnote in exports), and the Word export turns it into a footnote instead of writing the raw marks (L-documents-189).
 - Spelling: a word now has to appear in two notes or documents (not twice in one) to count as one of your own words, and usual slips of English words (recieved, seperate, begining) never do, so they are flagged (L-documents-188).
 - Documents: a save that could not reach the server is tried again (2 to 60 seconds apart, and at once when the server or the connection comes back), as the status already said (L-documents-187).
 - Documents: a private document's undo history is kept for the session only, never written to IndexedDB, and any stored one goes when private spaces lock (L-documents-186).
