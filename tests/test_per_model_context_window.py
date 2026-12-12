@@ -100,7 +100,7 @@ def test_the_route_cleans_what_the_box_sends():
     """The number arrives from a text box, so "", "auto", a negative and a
     paste all reach the route. None of them may fail the whole Settings save,
     which carries every other field on the screen in the same PUT."""
-    from tessellate.api.routes_settings import (
+    from tessellate.api.settings_apply import (
         _MAX_SETTABLE_CONTEXT,
         _validated_context_windows,
     )

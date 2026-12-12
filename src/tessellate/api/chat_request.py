@@ -835,12 +835,12 @@ class _StreamRequest:
     #: The whole of a question longer than `composer_intent.PLAN_CHARS`, which only the
     #: model and the saved turn read; `question` is what the app plans over.
     full_question: str | None = None
-    #: Why the web search could not run this turn ("" when it ran): the
-    #: reply then names the service and links its setting (`composer_web`).
+    #: Why the web search could not run this turn ("" when it ran): the reply names the service and links its setting (`composer_web`).
     web_down: str = ""
-    #: The screen-aware next step ("Shall we carry on with ..."), sent as its
-    #: own `tip` event so it is never part of the answer's saved, copied or
-    #: spoken text (audit 1028 E52).
+    #: The bare answer the brevity words asked for ("count", "line", "plain"), read off before the question reaches here.
+    bare: str = ""
+    #: The screen-aware next step ("Shall we carry on with ..."), sent as its own `tip` event so it is never
+    #: part of the answer's saved, copied or spoken text (audit 1028 E52).
     tip: str = ""
     #: A bare yes took up an offer ("Shall I remind you ...?"): the offer was the proposal and the
     #: yes is the consent, so its act runs with no second card (`_follow_up`).

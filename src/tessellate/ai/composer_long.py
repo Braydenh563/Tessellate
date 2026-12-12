@@ -35,6 +35,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
+from tessellate.ai.composer_act_verbs import _lead_act_verb
 from tessellate.core.lazyre import lazy_compile
 
 #: The fixed wording a statement is answered with, one closed set the
@@ -365,8 +366,6 @@ _RECALLS = lazy_compile(r"\b(?:wrote|written|write|note|notes|noted|saved|jotted
 
 def _is_statement(text: str, sentences: list[str]) -> bool:
     """An entry about the writer's day, with nothing asked and no act ordered."""
-    from tessellate.ai.composer_intent import _lead_act_verb
-
     words = len(text.split())
     if not sentences or words < 8 or (len(sentences) < 2 and words < 15) or _RECALLS.search(text):
         return False

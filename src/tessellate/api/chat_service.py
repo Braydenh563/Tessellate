@@ -354,7 +354,8 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     )
     if not can_agent:
         #: The composer's own words, said another way each chat (L-chat-393); a model's are its own.
-        return (chat_service_composed.varied_events(req, events) if not t.ollama_running or t.composed else events), None
+        #: An answer the brevity words cut (`req.bare`) is said bare, never varied (L-chat-393 with L-chat-420).
+        return (chat_service_composed.varied_events(req, events) if not req.bare and (not t.ollama_running or t.composed) else events), None
     agent_events = _agent_events(req, prepared, t.tools_provider)
     first = _first_agent_event(req, agent_events)
     if first is None or first.get("type") == "unsupported":
@@ -607,6 +608,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
         body, shapes = _brief(body, again=False)
     with chat_directives.scope(held):
         req = _stream_request(body, session)
+    req.bare = composer_brevity.bare(shapes)
     lines = composer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req)
     lines = private_turn.stepped(chat_directives.stepped(lines, held), body.private)
     return _stop_when_gone(req, chat_held.shaped(lines, held, said))

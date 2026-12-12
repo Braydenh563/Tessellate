@@ -84,6 +84,11 @@ def _one_line(paragraphs: list[str]) -> str:
     return f"{lead.rstrip('.:')}: {_say_list(items)}."
 
 
+def bare(shapes: frozenset[str]) -> str:
+    """The `persona_vary` kind of bare answer the shapes ask for, so a cut answer is never varied or dressed."""
+    return "count" if COUNT in shapes else "line" if LINE in shapes else "plain" if SHORT in shapes else ""
+
+
 def shape_text(text: str, shapes: frozenset[str]) -> str:
     """The answer cut to the shape asked: a count's sentence, one line, or the lead alone."""
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text or "") if p.strip()]
