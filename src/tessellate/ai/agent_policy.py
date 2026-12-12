@@ -1273,8 +1273,8 @@ _ADDED_TO = (
 def unsupported_claims(answer: str, ran: set[str]) -> list[str]:
     """Actions the answer says happened that no tool call performed.
 
-    `ran` is the write tools that actually executed this turn (or were parked
-    for the user's approval, which is its own visible signal). A claim whose
+    `ran` is the write tools that actually executed this turn; a call parked
+    for the user's approval has not (L-chat-511, `waiting_claims`). A claim whose
     tool is in there is taken at face value, this is a net for fabrication,
     not an auditor of whether the right note was edited.
     """
@@ -1291,6 +1291,13 @@ def unsupported_claims(answer: str, ran: set[str]) -> list[str]:
         if hit and not (needs & ran):
             said.append(label)
     return said
+
+
+def waiting_claims(answer: str, parked: set[str]) -> list[str]:
+    """The claims in `answer` whose tool is parked on a card, not run
+    (L-chat-511): "I have deleted the note" while Allow is still pending."""
+    needs = {label: tools for label, _verb, tools in _CLAIMED_ACTIONS}
+    return [label for label in unsupported_claims(answer, set()) if needs.get(label, frozenset()) & parked]
 
 
 # Agent-mode grounding: tool results are a legitimate second source.

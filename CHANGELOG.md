@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Chat: a change waiting on its card no longer counts as done: an answer saying "I moved it" while the call is parked is replaced with "Waiting for you to allow: ..." naming the card (L-chat-511).
 - Skills: a skill saved by an outside program carries its name (`origin`), shows "From <app>" in the Library, and its run asks before each change and is tainted like a clipped page until you edit it (L-chat-510).
 - MCP: a token made with "Can add and change notes" gets note and document writes only (10 tools); set_setting, save_skill, chats, goals, reminders and boards are no longer offered to any outside app (L-chat-509).
 - Chat: every confirm card names what it changes (the note's title, the category, tag, setting and new value), not "Delete category" or "Change a setting"; 46 confirm tools checked by one test (L-chat-508).

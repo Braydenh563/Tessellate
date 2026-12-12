@@ -38,6 +38,7 @@ from tessellate.ai.agent_policy import (
     REPEATED_CALL_NOTE,
     REPLY_CAP_NOTE,
     THINKING_CARRIED_CHARS,
+    waiting_claims,
     TOOL_EXHAUSTED_NOTE,
     TOOL_RESULT_BUDGET_CHARS,
     TURN_ROW_ANSWER,
@@ -69,6 +70,7 @@ from tessellate.ai.agent_guards import (
 )
 from tessellate.ai.agent_turn import (
     unrun_act_events,
+    waiting_line,
     from_outside as _from_outside,
     _first_round_tools,
     _fit_result,
@@ -748,6 +750,11 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
     # Safety net: a claim to have saved/created something when no write tool
     # ran is a hallucination; say so rather than let the user believe a note
     # exists that doesn't.
+    if waiting_claims(f"{loop.said_before}{answer}", set(state.parked)):
+        #: A parked call is not done (L-chat-511): the claim is replaced, not retried.
+        yield {"type": "answer_final", "text": waiting_line(state)}
+        yield from card.end_round(TURN_ROW_ANSWER)
+        return True
     unsupported = unsupported_claims(f"{loop.said_before}{answer}", state.ran_writes | state.implied)
     if (yield from _nudge_claim(state, loop, card, answer, unsupported)):
         return False
