@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
-| world-class | 0 | 0 | 0 | 0 | 0 | 0 |
+| world-class | 0 | 5 | 0 | 0 | 0 | 5 |
 | general | 0 | 12 | 0 | 0 | 0 | 12 |
-| all | 0 | 23 | 0 | 0 | 0 | 23 |
+| all | 0 | 28 | 0 | 0 | 0 | 28 |
 
 ## graph
 
@@ -45,6 +45,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-timeline-20** `timeline` open, M: A State or region setting in Settings (beside language): the calendar's public holidays (GET /timeline/holidays), the agenda and holiday phrases in chat and search (recognise_windows holiday_day) use that subdivision's dates from the holidays library; unset keeps the most-states day (L-timeline-19). Help, Guide topic and manual parity move with it. From owner 2026-12-12 (chat): yes add the state setting to 222.
 
 ## world-class
+- [ ] **L-world-class-930** `world-class` open, M: Mood gate sends notes questions to small talk: intent.py:298,307-313 _feeling (VADER, CLEAR 0.4) routes any short no-? message without an _ASKS word to smalltalk; 'did I love the Piranesi book', 'was the plumber good', 'quokka festival' are never searched (25 of 44 notes questions misrouted vs 1 before 60a814e1c); notes_only does not force notes; causes test_composer_sweep_1030 and test_related_elsewhere; a misread question costs more than a misread remark. From review of composer mood work 2026-12-12 (scratchpad/rv).
+- [ ] **L-world-class-931** `world-class` open, S: read_emotion VADER fallback (composer_compose.py:115-118) gives neutral notes questions a mood: 'when is the cancer screening' opens 'That sounds frustrating'; 20 of 30 neutral questions moody vs 3 before; negation ('I'm not sad') still wrong. From review of composer mood work 2026-12-12 (scratchpad/rv).
+- [ ] **L-world-class-932** `world-class` open, S: Held directives fire on notes questions: chat_directives.py:103,122-126 take show/tell/give/use/keep plus a bare target word ('metric', 'formal'); 'give me the metric for churn' holds metric and cuts the question to 'give me the for churn'; 7 of 15 notes questions held one. From review of composer mood work 2026-12-12 (scratchpad/rv).
+- [ ] **L-world-class-933** `world-class` open, S: Custom persona voices collapse: persona_voices.py:111-114 lean_tone runs before voice_of's fallbacks, so 50 made-up personas with 'a helpful assistant' prompts give 5 voices (was 46), against the owner's 2026-12-07 rule (greeting_voice.py:127-129). From review of composer mood work 2026-12-12 (scratchpad/rv).
+- [ ] **L-world-class-934** `world-class` open, S: persona_scope: EDIT_ASK (:30) drops the persona for 'summarise my week' and misses edits ('change the title to Bread'); named() (:47-52,:91) builds 'You are if you were a pirate' prompts and takes 'as a pirate map' as a persona. From review of composer mood work 2026-12-12 (scratchpad/rv).
 
 ## general
 - [ ] **L-general-433** `general` open, M: Windows: 'I cant windows arrow key split screen with tessellate and another application' (Win+Left/Right snap does nothing on the app window). From owner 2026-12-12 ~14:40Z (chat, screenshots).
