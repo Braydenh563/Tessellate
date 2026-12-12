@@ -99,6 +99,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
 
 ### All changes
+- Shell: L-ui-modernisation-422 closed as measured: Find's first open is 2 long tasks, TBT 47 ms, and the settings search's first query 5 long tasks, TBT 158 ms at 4x CPU (filed 11 and 14); the first match's pane fill is now L-ui-modernisation-454.
 - Documents: the dialog "typed" input listener reads the tag and `contenteditable` attribute once per dialog, no style read; typing in a 34 KB document measured the same per key as in a 2 KB one (keydown to paint p50 56 to 80 ms at 4x CPU) and the prose pass after a key is paragraph-only (9 to 17 ms), so the audit's 336 ms whole-document pass does not reproduce (L-general-510).
 - Chat: the hobbies answer keeps its theme groups on hub-next (test_composer_relevance_1310, 15 passed; L-chat-555 closed as measured).
 - Chat: the lead note is the one filed or titled under the subject; "who do I mention most", "what have I finished", coffee, "why not mongodb" and world questions answer right (L-chat-470).
