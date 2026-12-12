@@ -163,6 +163,8 @@ function graphCategoryScale(categories) {
 }
 
 async function renderGraph() {
+  const visit = renderGraph.visit === true; // taken before any early return
+  renderGraph.visit = false;
   //: A settings apply (Reset, Undo, a saved view) fires a change per control and renders once itself (L-graph-58).
   if (graphLate.applying) return;
   closeGraphLinkPeek();
@@ -176,8 +178,7 @@ async function renderGraph() {
   const first = !canvas.dataset.revealed;
   if (first) canvas.classList.add("graph-entering");
   try {
-    renderGraphCanvas.visit = renderGraph.visit === true;
-    renderGraph.visit = false;
+    renderGraphCanvas.visit = visit;
     return await renderGraphCanvas();
   } finally {
     if (first) {

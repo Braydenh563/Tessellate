@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9707, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13975, test files 4131, tests 28954, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9708, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13975, test files 4131, tests 28958, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9707)
+## Frontend functions (9708)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6325,19 +6325,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:456 |
 | `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:64 |
 
-### frontend/js/graph-canvas-render.js (11)
+### frontend/js/graph-canvas-render.js (12)
 
 | Name | File:line |
 |---|---|
+| `gcBoxResized` | frontend/js/graph-canvas-render.js:534 |
 | `gcKeepStraight` | frontend/js/graph-canvas-render.js:142 |
-| `gcKeepVisit` | frontend/js/graph-canvas-render.js:534 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:543 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:52 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:86 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:126 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:24 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:61 |
 | `gcSimRange` | frontend/js/graph-canvas-render.js:507 |
-| `gcVisitHolds` | frontend/js/graph-canvas-render.js:525 |
+| `gcVisitHolds` | frontend/js/graph-canvas-render.js:528 |
 | `gcVisitKey` | frontend/js/graph-canvas-render.js:516 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:147 |
 
@@ -6620,27 +6621,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:617 |
-| `focusGraphNode` | frontend/js/graph-render.js:284 |
+| `fitGraphToView` | frontend/js/graph-render.js:618 |
+| `focusGraphNode` | frontend/js/graph-render.js:285 |
 | `graphCalmScheme` | frontend/js/graph-render.js:149 |
 | `graphCategoryScale` | frontend/js/graph-render.js:160 |
-| `graphDensestBox` | frontend/js/graph-render.js:602 |
-| `graphEndpoint` | frontend/js/graph-render.js:202 |
+| `graphDensestBox` | frontend/js/graph-render.js:603 |
+| `graphEndpoint` | frontend/js/graph-render.js:203 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
-| `graphFill` | frontend/js/graph-render.js:228 |
-| `graphFitClear` | frontend/js/graph-render.js:575 |
-| `graphFitFrame` | frontend/js/graph-render.js:549 |
+| `graphFill` | frontend/js/graph-render.js:229 |
+| `graphFitClear` | frontend/js/graph-render.js:576 |
+| `graphFitFrame` | frontend/js/graph-render.js:550 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:335 |
-| `graphLocalQuery` | frontend/js/graph-render.js:193 |
-| `graphNeighbourInDirection` | frontend/js/graph-render.js:263 |
-| `graphNodeById` | frontend/js/graph-render.js:256 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:316 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:336 |
+| `graphLocalQuery` | frontend/js/graph-render.js:194 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:264 |
+| `graphNodeById` | frontend/js/graph-render.js:257 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:317 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:370 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:371 |
 | `renderGraph` | frontend/js/graph-render.js:165 |
 
 ### frontend/js/graph-search.js (9)
@@ -35779,7 +35780,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28954)
+## Tests (28958)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37733,7 +37734,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_view_find_l422.py | 4 |
 | tests/test_graph_view_link_kinds.py | 3 |
 | tests/test_graph_view_positions.py | 6 |
-| tests/test_graph_visit_keeps_map_l505.py | 5 |
+| tests/test_graph_visit_keeps_map_l505.py | 9 |
 | tests/test_graph_w26_1111.py | 4 |
 | tests/test_graph_worker_1206.py | 7 |
 | tests/test_graph_worker_buffers.py | 1 |

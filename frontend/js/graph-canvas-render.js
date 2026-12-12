@@ -145,9 +145,9 @@ function gcKeepStraight(s, nodes) {
 }
 
   async function renderGraphCanvas(s = gcTab) {
-    if (!gcEnsureCanvas(s)) return;
     const visit = renderGraphCanvas.visit; // asked by the tab show alone (`renderGraph`), consumed by this render
     renderGraphCanvas.visit = false;
+    if (!gcEnsureCanvas(s)) return;
     const sequence = ++s.renderSeq;
     //: **Whether this render frames the map is decided now, before the first
     //: await** (the owner, 2026-10-10: "I went onto the radial view and it put
@@ -517,15 +517,24 @@ function gcKeepStraight(s, nodes) {
     const fields = [...document.querySelectorAll("#tab-graph input, #tab-graph select")].map((el) =>
       el.type === "checkbox" || el.type === "radio" ? el.checked : el.value
     );
-    return JSON.stringify([data, fields, [...graphHiddenCategories], [...graphHiddenKeys], [...s.hiddenIds], graphFocusModeId]);
+    return JSON.stringify([data, fields, [...graphHiddenCategories], [...graphHiddenKeys], [...s.hiddenIds], graphFocusModeId, (data.categories || []).map((name) => categoryColour(name, null))]);
   }
 
   //: Held only for a force map that came to rest on these very inputs (`settledSig` is the worker's own
   //: proof); a computed layout, one still moving and a saved-search colouring render in full as before.
+  //: Not for cluster and topic colours (read from `/graph/structure` after the key), nor age (the clock),
+  //: nor a box that changed size while hidden (its world and framing are the old size's), nor a map not yet
+  //: revealed (it still carries the arriving glow).
   function gcVisitHolds(s, key) {
-    return Boolean(
-      s.visitKey === key && s.settledSig && s.settledSig === s.layoutSig && !s.layoutRunning && !s.tree && s.nodes.length && !graphGroups().length
-    );
+    if (!s.shown || ["cluster", "topic", "age"].includes(graphColourMode()) || gcBoxResized(s)) return false;
+    return Boolean(s.visitKey === key && s.settledSig && s.settledSig === s.layoutSig && !s.layoutRunning && !s.tree && s.nodes.length && !graphGroups().length);
+  }
+
+  //: A folded or hidden box (no size) keeps the canvas it had, as `gcResize` does.
+  function gcBoxResized(s) {
+    const box = document.getElementById(s.boxId);
+    if (!box || !box.clientWidth || !box.clientHeight) return false;
+    return box.clientWidth !== s.dims.w || box.clientHeight !== s.dims.h || (window.devicePixelRatio || 1) !== s.dpr;
   }
 
   //: The keep: the size and tokens a shown tab needs read again, the camera framed only if the reader had

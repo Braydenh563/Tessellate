@@ -37,12 +37,18 @@ def _run(script: str) -> str:
     return run.stdout.strip()
 
 
-def _holds(**over: object) -> str:
-    state = {"visitKey": "'k'", "settledSig": "'a'", "layoutSig": "'a'", "layoutRunning": "false", "tree": "null", "nodes": "[{}]"}
+_STUBS = (
+    "const graphGroups = () => []; const graphColourMode = () => 'MODE';\n"
+    "const window = { devicePixelRatio: 1 }; const document = { getElementById: () => (BOX) };\n"
+)
+
+
+def _holds(mode: str = "category", box: str = "{ clientWidth: 10, clientHeight: 10 }", **over: object) -> str:
+    state = {"shown": "true", "dims": "{ w: 10, h: 10 }", "dpr": "1", "boxId": "'b'", "visitKey": "'k'", "settledSig": "'a'", "layoutSig": "'a'", "layoutRunning": "false", "tree": "null", "nodes": "[{}]"}
     state.update({k: str(v) for k, v in over.items()})
     obj = ", ".join(f"{k}: {v}" for k, v in state.items())
     return _run(
-        "const graphGroups = () => [];\n" + _fn("gcVisitHolds") + f"\nconsole.log(gcVisitHolds({{ {obj} }}, 'k'));"
+        _STUBS.replace("MODE", mode).replace("BOX", box) + _fn("gcBoxResized") + _fn("gcVisitHolds") + f"\nconsole.log(gcVisitHolds({{ {obj} }}, 'k'));"
     )
 
 
@@ -67,9 +73,9 @@ def test_any_change_or_unrest_lays_the_map_out_as_before(over: dict) -> None:
 
 def test_a_saved_search_group_always_renders_in_full() -> None:
     script = (
-        "const graphGroups = () => [{}];\n"
-        + _fn("gcVisitHolds")
-        + "\nconsole.log(gcVisitHolds({ visitKey: 'k', settledSig: 'a', layoutSig: 'a', layoutRunning: false, tree: null, nodes: [{}] }, 'k'));"
+        _STUBS.replace("MODE", "category").replace("BOX", "{ clientWidth: 10, clientHeight: 10 }").replace("graphGroups = () => []", "graphGroups = () => [{}]")
+        + _fn("gcBoxResized") + _fn("gcVisitHolds")
+        + "\nconsole.log(gcVisitHolds({ shown: true, dims: { w: 10, h: 10 }, dpr: 1, boxId: 'b', visitKey: 'k', settledSig: 'a', layoutSig: 'a', layoutRunning: false, tree: null, nodes: [{}] }, 'k'));"
     )
     assert _run(script) == "false"
 
@@ -98,7 +104,43 @@ def test_only_the_tab_show_asks_for_the_keep_and_the_key_is_stored_when_a_render
     nav = (ROOT / "frontend/js/navigation-tabs.js").read_text(encoding="utf-8")
     assert "renderGraph.visit = true;" in nav and "drawing = renderGraph();" in nav
     render = (ROOT / "frontend/js/graph-render.js").read_text(encoding="utf-8")
-    assert "renderGraphCanvas.visit = renderGraph.visit === true;" in render
+    assert "renderGraphCanvas.visit = visit;" in render
     body = CANVAS[CANVAS.index("async function renderGraphCanvas("):]
     assert "if (visit && gcVisitHolds(s, visitKey)) return gcKeepVisit(s, reframe);" in body
     assert body.index("s.visitKey = null;") < body.index("s.visitKey = visitKey;")
+
+
+@pytest.mark.parametrize("mode", ["cluster", "topic", "age"])
+def test_a_colour_rule_the_hold_cannot_see_is_never_held(mode: str) -> None:
+    """Cluster and topic read `/graph/structure` after the key; age reads the clock (L-general-505 review 2, 6)."""
+    assert _holds(mode=mode) == "false"
+    assert _holds(mode="kind") == "true"
+
+
+def test_a_box_that_changed_size_while_hidden_or_a_map_not_yet_shown_is_not_held() -> None:
+    """The world and the framing belong to the old size; a map not yet revealed still carries the arriving glow (review 5, 7)."""
+    assert _holds(box="{ clientWidth: 20, clientHeight: 10 }") == "false"
+    assert _holds(box="{ clientWidth: 0, clientHeight: 0 }") == "true"  # a folded box keeps its size (gcResize)
+    assert _holds(shown="false") == "false"
+
+
+def test_the_key_carries_the_resolved_category_colours() -> None:
+    """A colour chosen in Notes while the tab was hidden changes the key (review 1: the held map kept the old colour)."""
+    def key(colour: str) -> str:
+        return _run(
+            "const graphHiddenCategories = new Set(), graphHiddenKeys = new Set(); const graphFocusModeId = null;\n"
+            f"const categoryColour = (name, auto) => '{colour}'; const document = {{ querySelectorAll: () => [] }};\n"
+            + _fn("gcVisitKey")
+            + "\nconsole.log(gcVisitKey({ hiddenIds: new Set() }, { categories: ['Work'] }));"
+        )
+
+    assert key("#111") != key("#222")
+
+
+def test_the_visit_flag_is_taken_before_any_early_return() -> None:
+    """A flag left set by an early return would hold a later, unrelated render (review 3, 4)."""
+    render = (ROOT / "frontend/js/graph-render.js").read_text(encoding="utf-8")
+    body = render[render.index("async function renderGraph() {") :]
+    assert body.index("renderGraph.visit = false;") < body.index("if (graphLate.applying) return;")
+    canvas = CANVAS[CANVAS.index("async function renderGraphCanvas(") :]
+    assert canvas.index("renderGraphCanvas.visit = false;") < canvas.index("if (!gcEnsureCanvas(s)) return;")
