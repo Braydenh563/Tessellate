@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Chat's "notes about" lead counts a loosely related note only when its title or tags name the subject: "from when to when did I write about running" says "three notes about running, 1 to 25 October." and no longer counts "PaaS runs your code" (L-chat-424 kept: Banana bread is still counted for bread).
 - Chat find by meaning: the loose pass (any one word's related words) runs only when every word has related words, so "when is my yoga class" is a plain miss with a way on, not a Running note through "sport", and "how much money does radiohead earn a year" quotes no budget note; "my documents about the harbor" is the list again, since only "the" names one thing.
 - Chat find: related words rank under the words as typed and read a topic's name whole ("water sports", never "water"), so "what time did I run" finds the running notes, "find the note about sailing" is a plain miss and "i'm stressed about the visa" offers no notes chip for the Passport note.
 - Mood gate: VADER reads only a sentence shaped like a remark, so "did Sam help with the garden", "quokka festival" and "can you help me with my essay" are searched again, and "when is the cancer screening" no longer opens with "That sounds frustrating" (L-world-class-930, 931). Routing eval 82/91, mood 74/78; the review's probe: 1 of 44 notes questions misrouted (25 before), 4 of 30 neutral questions read as a mood (20 before).
