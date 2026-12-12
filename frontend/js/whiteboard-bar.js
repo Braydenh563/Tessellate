@@ -1007,24 +1007,18 @@
   // other), but checking the set first is the honest way to say so.
   function deleteWbSelection() {
     if (wbMultiSelection.size > 0) {
-      //: **One Undo step for the whole selection, deleted one at a time**
-      //: (INBOX 537): it was one step per item, and the deletes ran at once, so a
-      //: link already dropped with its card 404'd and took the wrong entry off.
-      //: Links first, then shapes, cards and boxes.
-      const rank = { sketch: 0, node: 1, object: 2 };
-      const keys = [...wbMultiSelection].sort((a, b) => rank[a.split(":")[0]] - rank[b.split(":")[0]]);
+      //: **One request, one render and one Undo step for the whole selection** (INBOX 537, then
+      //: L-whiteboard-108: it was one `DELETE` per item, 200 for 200). `wbDeleteItems` sends the lot to
+      //: `delete-many`; the server takes a link with its card and a branch with its topic.
+      const rows = [];
+      for (const key of wbMultiSelection) {
+        const sep = key.indexOf(":");
+        const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
+        const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
+        if (item) rows.push({ kind, item });
+      }
       wbMultiSelection.clear();
-      wbRecordGesture(async () => {
-        for (const key of keys) {
-          const sep = key.indexOf(":");
-          const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
-          const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
-          if (!item) continue;
-          if (kind === "sketch") await wbDeleteSketch(item);
-          else if (kind === "node") await wbDeleteNode(item);
-          else await wbDeleteObject(item);
-        }
-      });
+      wbDeleteItems(rows);
       wbApplySelectionHighlight();
       return true;
     }

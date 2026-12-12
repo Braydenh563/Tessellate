@@ -422,18 +422,15 @@
     //: One Undo step (INBOX 537), read off the board before and after; and an
     //: item the server already dropped with another (a card's links, a topic's
     //: branch) is skipped rather than ending the clear part way.
-    await wbRecordGesture(async () => {
-      for (const kind of ["sketch", "node", "object"]) {
-        const { base, list } = WB_KIND_INFO[kind];
-        for (const item of [...(wbState[list] || [])]) {
-          await apiJson(`${base}/${item.id}`, { method: "DELETE", silent: true }).catch(() => null);
-        }
-      }
-      await fetchWhiteboardState();
-    });
+    const everything = [];
+    for (const kind of ["sketch", "node", "object"]) for (const item of wbState[WB_KIND_INFO[kind].list] || []) everything.push({ kind, item });
+    //: One request for all of it (L-whiteboard-108: 200 items were 200 `DELETE`s, one render each).
+    const cleared = await wbDeleteItems(everything, { all: true });
+    if (cleared) await fetchWhiteboardState();
     wbSelectedItem = null;
     wbScheduleRender();
     await refreshBoardList();
+    if (!cleared) return; // the failure was said by the delete itself
     const left = wbState.nodes.length + wbState.sketches.length + (wbState.objects?.length || 0);
     toast(left ? voiceLine("failed", "clear the whole board; what is left is shown") : "Board cleared.", Boolean(left));
   }
