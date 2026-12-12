@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 9 | 0 | 0 | 0 | 9 |
+| chat | 0 | 10 | 0 | 0 | 0 | 10 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 1 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 18 | 1 | 0 | 0 | 19 |
+| all | 0 | 19 | 1 | 0 | 0 | 20 |
 
 ## graph
 
@@ -31,6 +31,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-423** `chat` open, M: Agent tools answer the exact and compound requests added 2026-12-12: file dates and the note a file is on in search_files, made dates in list_documents, edits per object, and two kinds found in one call. From L-chat-381 follow-up, anything eval 2026-12-12. Evidence: tests/test_anything_eval_1207.py AGENT_FAILS dr12 dr13 dr14 eh09 eh10 eh11 in15 in16 se12 se14 (Chat passes all ten)
 - [ ] **L-chat-424** `chat` open, S: "What are my notes about bread" answers with one note's quote (Banana bread) where "what did I write about bread" counts three and lists them; and the count (three) and the list (four, with the loosely related one) disagree. Read "what are my notes about X" as the list, and say the loose match in both or neither. From L-chat-420 probe, 2026-12-12. Evidence: probe: three bread notes plus Banana bread on the eval notebook
 - [ ] **L-chat-425** `chat` open, S: The writing room's diagram check knows the four new kinds (kanban, xychart, quadrant, sequence) that Chat draws. From L-chat-414 hand-back 2026-12-12. Evidence: composer_mermaid.py:101 wanted() reads 8 shapes from _WANT; 'kanban', 'xychart', 'quadrant', 'sequence' fall to the default; composer_mermaid_more.kind() already reads them
+- [ ] **L-chat-427** `chat` open, S: The composer reads a note's own title field, not only the first line of its body. From L-chat-426 hand-back 2026-12-12. Evidence: Long-input worker: a note whose title sits in the title field and not the body (the dentist note) is never read by the composer, so 'when is my dentist appointment' inside a long message says it couldn't find it
 
 ## whiteboard
 
