@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 23 | 0 | 0 | 0 | 23 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 42 | 0 | 0 | 0 | 42 |
-| all | 0 | 72 | 0 | 0 | 0 | 72 |
+| general | 0 | 41 | 0 | 0 | 0 | 41 |
+| all | 0 | 71 | 0 | 0 | 0 | 71 |
 
 ## graph
 
@@ -83,15 +83,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-468** `general` open, M: No-model answers state a list cap as the count; broken English in category answer. From deep-audit-notes 2026-12-12 #9. Evidence: no-model chat: 'You wrote 40 notes today' for ~199; '40 unticked' for >120; '24 notes' Uncategorised >203
 - [ ] **L-general-469** `general` open, M: Composer drops qualifiers (private, in the bin) and falls back to the total; exact title not ranked first. From deep-audit-notes 2026-12-12 #10. Evidence: 'how many private notes' and 'in the bin' answer 'You have 199 notes'; exact title not first
 - [ ] **L-general-476** `general` open, S: Lightbox .txt preview logs 4 sandbox script errors. From deep-audit-notes 2026-12-12 #17. Evidence: lightbox att.txt: 4 'Blocked script execution in about:blank' errors
-- [ ] **L-general-495** `general` open, S: Marquee pointerdown on a big board ran 718 ms once; reproduce under a profile. From deep-audit-perf 2026-12-12. Evidence: #5 #whiteboard-container pointerdown, input delay 840 ms
 - [ ] **L-general-498** `general` open, M: Settings rebuilt from nothing on every open (+7,810 nodes, 448 ms warm); built during boot. From deep-audit-perf 2026-12-12. Evidence: #8 settings-body.js go; cold 1,729 ms
 - [ ] **L-general-499** `general` open, L: Hidden tabs stay in style; recalc 74.6 to 168.6 ms as nodes grow 3,970 to 15,353; Library list not windowed. From deep-audit-perf 2026-12-12. Evidence: #9 node counts per tab walk
 - [ ] **L-general-500** `general` open, S: Notes subtab switch forces layout to restart an animation (102-202 ms). From deep-audit-perf 2026-12-12. Evidence: #11 navigation-tabs.js:~470 void arriving.offsetWidth
 - [ ] **L-general-501** `general` open, S: Status tray opens in 816 ms; placeHelpPopover reads layout after writing. From deep-audit-perf 2026-12-12. Evidence: #12 menus-help.js:28, 337-341 ms forced
 - [ ] **L-general-502** `general` open, S: Theme toggle 224-472 ms: repaintThemeAtOnce sync read and hidden CodeMirror re-dispatch. From deep-audit-perf 2026-12-12. Evidence: #13 settings.js:475
 - [ ] **L-general-503** `general` open, S: Closing find with Escape: focus() forces 130-302 ms. From deep-audit-perf 2026-12-12. Evidence: #14 search.js:719 closeFinder
-- [ ] **L-general-505** `general` open, M: Graph warm visit refetches /graph?slim=1 and relayouts (248-648 ms input); wheel zoom frames 214 ms. From deep-audit-perf 2026-12-12. Evidence: #16 lag.log gcRequestDraw 349 ms
-- [ ] **L-general-507** `general` open, L: Listeners attached per row and per object (57 per note row, 19 per board object); delegate. From deep-audit-perf 2026-12-12. Evidence: #18 addEventListener counter
+- [ ] **L-general-505** `general` open, M: Graph warm visit refetches /graph?slim=1 and relayouts (248-648 ms input); wheel zoom frames 214 ms. From deep-audit-perf 2026-12-12. Evidence: #16 lag.log gcRequestDraw 349 ms. Findings 2026-12-12 (4x CPU, pp2/graph.js, 202 notes): a warm visit is 2 requests, blocking 84-119 ms, gcDraw 231 ms inclusive (label seating 126). Keeping the map at rest on a warm visit (skip `renderGraph` when the inputs and `settledSig` match) dropped the request but measured worse, blocking 198-216 ms with gcDraw 462 ms (the shown canvas composes twice), so it was reverted: needs a look at what draws on a tab show. Wheel zoom x12: 4-5 frames over 50 ms, worst 128-147 ms, 202 ms of it `drawImage` in gcComposeBase on a software canvas (no GPU here); the scaled-layer path is already the L-graph-37 design, so a GPU machine must be measured before changing it
+- [ ] **L-general-507** `general` open, L: Listeners attached per row and per object (57 per note row, 19 per board object); delegate. From deep-audit-perf 2026-12-12. Evidence: #18 addEventListener counter. Partly 2026-12-12: a board text object went from 14 listeners to 5 (the text box's five and the context menu's hold delegated to the layer, L-general-497 commit); left on each object: d3 drag mousedown on the object and its grip, click, pointerenter. A note row in the default list measured 15 (CDP getEventListeners, pp2/lstnote.js: the row click, expand, category drag/keys, chips, copy, edit, more), not 57; delegating them to `#entry-list` is the remaining work and also closes most of L-general-509's +865
 - [ ] **L-general-508** `general` open, M: Scrolling Notes: 52 frames over 50 ms; scroll handlers query the DOM; rail fetches 3 routes per note. From deep-audit-perf 2026-12-12. Evidence: #19 obj-drag.js:321-395 show 711 ms; navigation-scroll.js:208-262
 - [ ] **L-general-509** `general` open, M: Notes search result paint rebuilds the list (212-232 ms frame, +865 listeners). From deep-audit-perf 2026-12-12. Evidence: #20 settings-wiring.js:1342 renderEntries
 - [ ] **L-general-510** `general` open, M: Typing in a 34 KB document: frames to 200 ms; prose passes over the whole doc; window input listener does layout reads. From deep-audit-perf 2026-12-12. Evidence: #21 renderDocProse 336 ms; panel-movable.js:1235
