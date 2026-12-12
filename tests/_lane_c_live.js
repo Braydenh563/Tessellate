@@ -47,6 +47,86 @@ const SCENARIOS = {
     const list = (await page.evaluate(() => apiJson('/recordings'))).recordings;
     return { before, after: list.length, state: await page.evaluate(() => document.getElementById('meeting-card').dataset.state), titles: list.map((r) => r.title) };
   },
+  //: L-world-class-941: first-run answers are bookkeeping, never a settings change with an Undo.
+  async flagsQuiet(page) {
+    await page.evaluate(() => apiJson('/preferences'));
+    await page.evaluate(() => apiJson('/update/choice', { method: 'POST', body: JSON.stringify({ check: false }) }));
+    await page.evaluate(() => apiJson('/preferences', { method: 'PUT', body: JSON.stringify({ semantic_auto_install: false }) }));
+    await page.waitForTimeout(1500);
+    return page.evaluate(() => ({
+      toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent.trim()),
+      history: (prefs.json('settingsHistory', []) || []).map((c) => c.label),
+    }));
+  },
+  //: L-world-class-945: geometry read inside the tour's key and scroll handlers (a forced layout per press).
+  async tourKeys(page) {
+    await page.evaluate(() => openTour('basics'));
+    const settle = () => page.waitForFunction(
+      () => openTour.inspect().run && document.getElementById('tour-card').getAttribute('aria-busy') !== 'true',
+      null, { timeout: 10000 });
+    await settle();
+    await page.waitForTimeout(300);
+    const presses = [];
+    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'scroll']) {
+      presses.push(await page.evaluate((key) => {
+        const proto = Element.prototype;
+        const real = proto.getBoundingClientRect;
+        const top = Object.getOwnPropertyDescriptor(proto, 'scrollTop');
+        let reads = 0;
+        proto.getBoundingClientRect = function () { reads += 1; return real.call(this); };
+        Object.defineProperty(proto, 'scrollTop', { configurable: true, get() { reads += 1; return top.get.call(this); }, set(v) { top.set.call(this, v); } });
+        const was = openTour.inspect().run.index;
+        const t0 = performance.now();
+        try {
+          if (key === 'scroll') window.dispatchEvent(new Event('scroll'));
+          else document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        } finally {
+          proto.getBoundingClientRect = real;
+          Object.defineProperty(proto, 'scrollTop', top);
+        }
+        return { key, reads, ms: Math.round(performance.now() - t0), was, now: openTour.inspect().run.index };
+      }, key));
+      await settle();
+      await page.waitForTimeout(250);
+    }
+    const end = await page.evaluate(() => ({ index: openTour.inspect().run.index, busy: document.getElementById('tour-card').getAttribute('aria-busy') }));
+    await page.evaluate(() => document.getElementById('tour-close').click());
+    return { presses, end };
+  },
+  //: L-world-class-944: the tour left the person on its last step's tab and Notes section.
+  async tourReturns(page) {
+    const where = () => page.evaluate(() => ({
+      tab: document.querySelector('#tab-bar [role="tab"].active')?.dataset?.tab,
+      section: activeNotesSection(),
+    }));
+    const walk = async (section, start, presses, close) => {
+      await page.evaluate(async ([tab, sub]) => {
+        await switchTab(tab);
+        if (sub) showNotesSection(sub);
+      }, start);
+      await page.waitForTimeout(600);
+      const before = await where();
+      await page.evaluate((id) => openTour(id), section);
+      const settle = () => page.waitForFunction(
+        () => !openTour.inspect().run || document.getElementById('tour-card').getAttribute('aria-busy') !== 'true',
+        null, { timeout: 10000 });
+      await settle();
+      for (let i = 0; i < presses; i += 1) {
+        await page.keyboard.press('ArrowRight');
+        await page.waitForTimeout(80);
+        await settle();
+      }
+      const during = await where();
+      if (close === 'escape') await page.keyboard.press('Escape');
+      else await page.evaluate(() => document.getElementById('tour-close').click());
+      await page.waitForTimeout(900);
+      return { before, during, after: await where() };
+    };
+    return {
+      basics: await walk('basics', ['dashboard', null], 9, 'escape'),
+      notes: await walk('notes', ['notes', 'questions'], 4, 'close'),
+    };
+  },
 };
 
 (async () => {

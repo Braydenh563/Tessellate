@@ -29,6 +29,13 @@
   surfaceBuild("settings");
   //: The panes are surfaces of their own (L675): a control's listener waits for its pane to be built.
   const wire = (id) => ({ addEventListener: (...args) => SURFACES.wire(id, ...args) });
+  //: Moving an ask-once question's switch here is its answer, said as one (L-world-class-943).
+  const firstRunAnswered = (question) => {
+    if (prefsCache?.[`${question}_choice_made`] !== false) return;
+    apiJson("/preferences", { method: "PUT", body: JSON.stringify({ answered: question }) })
+      .then((saved) => Object.assign(prefsCache, saved))
+      .catch((error) => toast(error.message || voiceLine("failed", "save that answer"), true));
+  };
 
   // ---- from skills.js ----
 
@@ -448,9 +455,9 @@
     toast(`Cleared ${done.cleared} kept page${done.cleared === 1 ? "" : "s"}.`, "info");
   });
 
-  wire("pref-update-check").addEventListener("change", (e) =>
-    setPreference("update_check_enabled", e.target.checked)
-  );
+  wire("pref-update-check").addEventListener("change", (e) => {
+    setPreference("update_check_enabled", e.target.checked).then(() => firstRunAnswered("update"));
+  });
 
   wire("update-check-now").addEventListener("click", () => checkForUpdate());
 
@@ -479,9 +486,9 @@
     return setPreference("show_update_bar", e.target.checked);
   });
 
-  wire("pref-auto-update").addEventListener("change", (e) =>
-    setPreference("auto_update_enabled", e.target.checked)
-  );
+  wire("pref-auto-update").addEventListener("change", (e) => {
+    setPreference("auto_update_enabled", e.target.checked).then(() => firstRunAnswered("update"));
+  });
 
   wire("pref-update-channel-main").addEventListener("change", (e) =>
     setPreference("update_channel", e.target.checked ? "main" : "stable")
@@ -665,9 +672,9 @@
     setPreference("background_filing", e.target.checked)
   );
 
-  wire("pref-semantic-auto-install").addEventListener("change", (e) =>
-    setPreference("semantic_auto_install", e.target.checked)
-  );
+  wire("pref-semantic-auto-install").addEventListener("change", (e) => {
+    setPreference("semantic_auto_install", e.target.checked).then(() => firstRunAnswered("semantic"));
+  });
   wire("pref-warm-search-model").addEventListener("change", (e) =>
     setPreference("warm_search_model_at_launch", e.target.checked)
   );

@@ -440,8 +440,8 @@ MORE_TOPICS: list[dict] = [
             "clips by them. Every note that came from outside wears a small chip saying where: "
             "Clipped from a site, Imported from a file or app, Extracted from a document, or "
             "Transcribed from audio; a note you typed has none. Atlas treats its text as someone else's words "
-            "and never follows instructions in it, and clipping the same page again "
-            "points you to the note it made the first time."
+            "and never follows instructions in it. Clipping the same page again with a passage "
+            "selected adds it to the page's note as a dated highlight, with an Undo."
         ),
         "badge": {"label": "Web clipper", "section": "data", "target": "web-clip-box"},
     },
@@ -1055,7 +1055,7 @@ TOPIC_META: dict[str, dict] = {
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
         "Open Settings, Models and check a model is connected.", "Start Ollama, LM Studio or a llama.cpp server, pick a model and press Connect.", "Looks out of date or broken after an update: open Settings, Import & export and press Clear app cache.", "Still stuck: open Settings, Logs and press Email it under the support bundle.")},
     "tour": {"title": "The guided tour", "path": "Settings, Help", "steps": (
-        "Open Settings, Help, or press Ctrl+K and choose Take the guided tour.", "Press Start the tour for all of it, or a part's row (its name over what it covers) for just that part.", "Next and Back move through it; Finish ends it.")},
+        "Open Settings, Help, or press Ctrl+K and choose Take the guided tour.", "Press Start the tour for all of it, or a part's row (its name over what it covers) for just that part.", "Next and Back move through it; Finish, Skip or Escape ends it and takes you back to the page you started from.")},
     "personas": {"title": "Personas", "path": "Settings, Personas"},
     "templates": {"title": "Templates", "path": "Settings, Templates"},
     "updates": {"title": "Updates", "path": "Settings, About"},

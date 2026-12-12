@@ -83,3 +83,30 @@ def test_one_voice_take_is_one_recording(scenario) -> None:
     got = scenario("oneTakeOneRow")
     assert got["state"] == "saved", got
     assert got["after"] - got["before"] == 1, f"one take left {got['after'] - got['before']} recordings: {got}"
+
+
+def test_first_run_answers_are_not_announced_as_settings(scenario) -> None:
+    """L-world-class-941: 'Update choice made: off to on | Undo' and the semantic one were toasts."""
+    got = scenario("flagsQuiet", UPDATE_ASK="1", SEMANTIC_ASK="1")
+    said = got["toasts"] + got["history"]
+    assert not any("choice made" in line.lower() for line in said), f"a first-run flag was announced: {got}"
+
+
+def test_tour_keys_read_no_geometry_in_the_handler(scenario) -> None:
+    """L-world-class-945: Next ran the whole step (navigation, measuring) inside keydown; the walk is a frame later."""
+    got = scenario("tourKeys")
+    assert "error" not in got, got
+    for press in got["presses"]:
+        assert press["reads"] == 0, f"geometry read inside the {press['key']} handler: {got}"
+    steps = [p["now"] - p["was"] for p in got["presses"]]
+    assert steps == [1, 1, -1, 1, 0], f"the keys did not move the tour a step each: {got}"
+    assert got["end"]["index"] == 2 and got["end"]["busy"] != "true", got
+
+
+def test_closing_the_tour_returns_to_where_it_started(scenario) -> None:
+    """L-world-class-944: a tour opened on Dashboard and left nine steps on stayed on Chat."""
+    got = scenario("tourReturns")
+    assert "error" not in got, got
+    for run in (got["basics"], got["notes"]):
+        assert run["during"] != run["before"], f"the walk never moved, so it proves nothing: {got}"
+        assert run["after"] == run["before"], f"the tour did not hand the page back: {got}"
