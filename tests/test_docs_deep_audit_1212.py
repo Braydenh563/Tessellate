@@ -93,3 +93,14 @@ def test_a_phone_has_a_touch_route_to_find_in_the_document():
     menu = html.split('id="doc-dock-menu"')[1].split("</details>")[0]
     assert 'class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="doc-find-toggle"' in menu
     assert "Find and replace in the ⋯ menu" in html  # the dock's help names the route (order 13)
+    # A phone opens a document in Read, where the editor and so its panel are hidden.
+    find = _js("documents.js").split("function toggleDocFindBar(")[1].split("\n}\n")[0]
+    assert 'if (open_ && docView === "rendered") setDocView("live", { persist: false });' in find
+
+
+def test_the_find_panel_fields_and_buttons_are_whole_targets():
+    """L-documents-193: at 390 Next, Previous, All, Replace, Replace all and All documents were 32px high, under 44."""
+    lazy = _css("library-lazy.css")
+    for selector in (".cm-search .cm-button {", ".cm-search .cm-textfield {"):
+        body = lazy.split(f":is(.doc-editor, .note-surface) {selector}")[1].split("}")[0]
+        assert "min-block-size: var(--target-min);" in body, selector

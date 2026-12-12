@@ -17553,6 +17553,8 @@ input[type="color"].wb-mixed {
   padding: var(--space-1) var(--space-3);
   font: inherit;
   min-width: 12ch;
+  /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
+  min-block-size: var(--target-min);
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-textfield:focus-visible {
@@ -17568,6 +17570,9 @@ input[type="color"].wb-mixed {
   padding: var(--space-1) var(--space-3);
   font: inherit;
   cursor: pointer;
+  /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-button:hover,
