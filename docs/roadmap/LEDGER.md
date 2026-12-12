@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 24 | 0 | 0 | 0 | 24 |
-| all | 0 | 35 | 0 | 0 | 0 | 35 |
+| general | 0 | 54 | 0 | 0 | 0 | 54 |
+| all | 0 | 65 | 0 | 0 | 0 | 65 |
 
 ## graph
 
@@ -62,7 +62,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-445** `general` open, M: Dashboard widgets keep changing column and row between visits and renders (owner screenshot: Stopwatch and Convert in column 1, an alarm form in column 2 with a gap below, Calculator in column 3); a widget's place must hold steady across renders, resizes and widget loads, and only the user's own arrangement moves it. From owner 2026-12-12.
 - [ ] **L-general-447** `general` open, M: Full backup file omits recordings and the skills folder; one table of content folders for backup, restore, seal and GC (high, data loss). From deep-audit-backend 2026-12-12. Evidence: core/backup_bundle.py:45 _FOLDERS=(media,uploads); recordings core/recordings.py:64, skills ai/skill_folder.py
 - [ ] **L-general-448** `general` open, M: Private-space item text readable in the activity log while locked, plaintext in audit_log.detail (contradicts SECURITY.md T9). From deep-audit-backend 2026-12-12. Evidence: GET /events, /audit, /audit/export.csv, /library?q= show bookmark title and reminder text with space locked; manager_private.py:396 scrub skips audit rows
-- [ ] **L-general-450** `general` open, S: MCP client tokens and OAuth grants survive Lock everywhere and password change, and work while locked. From deep-audit-backend 2026-12-12. Evidence: routes_auth.py:1577 lock_all, :1385 change_password ignore mcp_clients; token created a note after lock-all
 - [ ] **L-general-451** `general` open, M: Board title tokens in FTS segments and upload original names stored in clear when created inside a private space. From deep-audit-backend 2026-12-12. Evidence: entries_fts_data/search_index_data held board title; media_uploads.original_name clear; manager_private.py:396
 - [ ] **L-general-452** `general` open, S: Signed-in caller lifts the 16 MB JSON cap to 320 MB by sending an upload content type; cap by route table. From deep-audit-backend 2026-12-12. Evidence: core/security.py _signed_in_limit; POST /entries 60 MB as octet-stream read whole body, 422
 - [ ] **L-general-453** `general` open, S: A GET answering a question writes audit rows holding the query text. From deep-audit-backend 2026-12-12. Evidence: /events after GET sweep showed calculate {question} ai_tool rows, 3 per request
@@ -71,6 +70,37 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-457** `general` open, S: Unlock-throttle pending entries not released on some early exits. From deep-audit-backend 2026-12-12. Evidence: routes_auth.py _refuse_if_throttled early returns before _answered (password-on-open without password)
 - [ ] **L-general-458** `general` open, S: MCP reveals a private item's existence and a private reminder's due date. From deep-audit-backend 2026-12-12. Evidence: MCP tools/call: 'Note #10 is private', private reminder due date shown
 - [ ] **L-general-459** `general` open, S: Imported backup zip passes with any SQLite file that has a table; check app tables and schema id. From deep-audit-backend 2026-12-12. Evidence: routes_backups.py restore routes; core/backup.py ~:630-645 table count only shape test
+- [ ] **L-general-460** `general` open, S: Capture tab file pick, paste and drop throw handleFileUpload.run is not a function on every fresh boot; nothing attaches (high). From deep-audit-notes 2026-12-12 #1. Evidence: capture-upload.js:83-87 calls handleFileUpload.run; attach-accept.js:116 sets .run on lazy stand-in lazy-entries.js:342
+- [ ] **L-general-461** `general` open, M: Kept unsaved note edit offered only by an 11 s toast; opening the note with Edit wipes it (high, data loss). From deep-audit-notes 2026-12-12 #2. Evidence: note-edit-panels.js:663-760 offerKeptNoteEdit; openNoteEditor clears draft; KEPT-1 lost after 11 s toast
+- [ ] **L-general-462** `general` open, M: Pure filter operators (space:, kind:, has:, is:) stop silently at 200 hits. From deep-audit-notes 2026-12-12 #3. Evidence: search/engine.py:97 CANDIDATE_DEPTH=200; space:default 198 of 207
+- [ ] **L-general-463** `general` open, S: Binning the only filtered row moves focus to capture and Ctrl+Z does not restore. From deep-audit-notes 2026-12-12 #4. Evidence: #entry-list filtered to one row, Delete: focus to capture, Ctrl+Z leaves note in bin
+- [ ] **L-general-464** `general` open, S: Private note text in dashboard Recently added widget and graph previews; one masking helper. From deep-audit-notes 2026-12-12 #5. Evidence: dashboard Recently added shows private body; /graph and /graph/local preview private titles
+- [ ] **L-general-465** `general` open, M: Long notes stall the notes list and editor (long tasks up to 761 ms). From deep-audit-notes 2026-12-12 #6. Evidence: 4x CPU 211 notes: list open 575 ms task, scroll 65 long tasks max 635 ms; editor 36k note opens 3471 ms
+- [ ] **L-general-466** `general` open, S: Edit form posts the whole note to /read/offers per typing pause; 422 over 100k chars; localStorage write per key. From deep-audit-notes 2026-12-12 #7. Evidence: quickadd.js:732 NOTE_OFFER_WAIT_MS=150, :769-790; routes_read.py:64 max_length 100000 vs MAX_NOTE_CONTENT 500000
+- [ ] **L-general-467** `general` open, S: Show more grows a long note's card to full height with no Show less in view; cap it. From deep-audit-notes 2026-12-12 #8. Evidence: #entry-list .entry-more: 214 -> 95,981 px on a 424k note
+- [ ] **L-general-468** `general` open, M: No-model answers state a list cap as the count; broken English in category answer. From deep-audit-notes 2026-12-12 #9. Evidence: no-model chat: 'You wrote 40 notes today' for ~199; '40 unticked' for >120; '24 notes' Uncategorised >203
+- [ ] **L-general-469** `general` open, M: Composer drops qualifiers (private, in the bin) and falls back to the total; exact title not ranked first. From deep-audit-notes 2026-12-12 #10. Evidence: 'how many private notes' and 'in the bin' answer 'You have 199 notes'; exact title not first
+- [ ] **L-general-470** `general` open, M: Five different note totals on screen at once; one note_counts() on the server. From deep-audit-notes 2026-12-12 #11. Evidence: status bar 204, today line 200, chat 199, timeline 198, dashboard 200/198/203/204/199
+- [ ] **L-general-471** `general` open, S: Restoring a version from History clears the notes filter, category and Favourites. From deep-audit-notes 2026-12-12 #12. Evidence: note-history.js:58-63 flashEntry resets view (capture-ask-more.js:283-296)
+- [ ] **L-general-472** `general` open, S: Notes pager Next leaves the scroll at the bottom of the new page. From deep-audit-notes 2026-12-12 #13. Evidence: after Next first visible row 18 of 25, scrollTop 2833 of 2985
+- [ ] **L-general-473** `general` open, S: Filter empty state does not say private notes are not searched. From deep-audit-notes 2026-12-12 #14. Evidence: #note-search empty state for a private title
+- [ ] **L-general-474** `general` open, S: Notes tab has no way to the bin or archive; is:archived returns nothing. From deep-audit-notes 2026-12-12 #15. Evidence: status.js:1394 GO_TO_BIN; is:archived gives 0 for an archived note
+- [ ] **L-general-475** `general` open, S: Unhandled ViewTransition skipped error on going to the library bin. From deep-audit-notes 2026-12-12 #16. Evidence: #/library/bin: unhandled 'Transition was skipped' twice
+- [ ] **L-general-476** `general` open, S: Lightbox .txt preview logs 4 sandbox script errors. From deep-audit-notes 2026-12-12 #17. Evidence: lightbox att.txt: 4 'Blocked script execution in about:blank' errors
+- [ ] **L-general-477** `general` open, S: A dropped .txt is reported as Importing from Obsidian. From deep-audit-notes 2026-12-12 #18. Evidence: notifications after a page drop of dropped.txt
+- [ ] **L-general-478** `general` open, S: Tag rename validation copy misses the field name (The new can't be empty). From deep-audit-notes 2026-12-12 #19. Evidence: PUT tag rename '' and 61 chars: 'The new can't be empty.'
+- [ ] **L-general-479** `general` open, S: Arabic notes laid out left to right; dir=auto on user text. From deep-audit-notes 2026-12-12 #20. Evidence: RTL note: direction ltr on card title, body, editor, timeline
+- [ ] **L-general-480** `general` open, S: #tag is a tag in the notes filter but a word in global search. From deep-audit-notes 2026-12-12 #21. Evidence: #note-search vs GET /search?q=%23pottery: 7 vs 8
+- [ ] **L-general-481** `general` open, S: Two notes with the same title list each other as unlinked mentions. From deep-audit-notes 2026-12-12 #22. Evidence: Connections of note 191 lists 192 as Mentions it (same title)
+- [ ] **L-general-482** `general` open, S: Every open of a private note writes a decrypted History row. From deep-audit-notes 2026-12-12 #23. Evidence: routes_entries.py:645-650; 3 opens = 3 decrypted rows
+- [ ] **L-general-483** `general` open, S: History detail stores unbounded raw input; cap at the event writer. From deep-audit-notes 2026-12-12 #24. Evidence: category name 5,000 chars clipped to 100 but history detail 5,009
+- [ ] **L-general-484** `general` open, S: API allows renaming the built-in Uncategorised category. From deep-audit-notes 2026-12-12 #25. Evidence: routes_categories.py:345 PUT rename Uncategorised 200; to_review 203 -> 1
+- [ ] **L-general-485** `general` open, S: Timeline rows show raw task markup and cards show raw footnotes; one preview helper. From deep-audit-notes 2026-12-12 #26. Evidence: timeline row raw '[ ] alpha [x] done'; footnotes [^1] unrendered in cards
+- [ ] **L-general-486** `general` open, S: Card chips 24 px and task checkboxes 18 px on phone; target size. From deep-audit-notes 2026-12-12 #27. Evidence: 390x844: tag chip 33x24, category 104x24, checkboxes 18x18
+- [ ] **L-general-487** `general` open, S: Capture bar shows no cue that a draft is held after Esc. From deep-audit-notes 2026-12-12 #28. Evidence: capture bar after Esc keeps draft with no cue
+- [ ] **L-general-488** `general` open, S: Revealed note rows fetch 4 count routes per single id; batch per frame. From deep-audit-notes 2026-12-12 #29. Evidence: reminders/counts, graph/topics/of, questions/counts, reference-counts per single id
+- [ ] **L-general-489** `general` open, S: History dialog rows share one button name; name the row. From deep-audit-notes 2026-12-12 #30. Evidence: note-history.js:143, 252 three 'Restore this version' buttons
+- [ ] **L-general-490** `general` open, M: Deleting a tag leaves the inline #tag in the note body. From deep-audit-notes 2026-12-12 #31. Evidence: inline #inlinetag stays in body after DELETE /tags
 
 ## Owner calls
 
