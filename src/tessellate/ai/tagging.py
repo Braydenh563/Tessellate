@@ -399,7 +399,14 @@ def suggest(
     limit: int = TAG_LIMIT,
 ) -> list[str]:
     """Tags this note probably wants, from the notebook's own, best first,
-    each one the note has a word for; [] when nothing is close enough."""
+    each one the note has a word for; [] when nothing is close enough.
+    A word that only names what a tag names is read as that tag just when the
+    note's own words offered nothing (L-general-432): read first, it would
+    make "cycle" in a Krebs note #running and so crowd out what the note says."""
+    return _offer(session, content, have, exclude_entry_id, limit, False) or _offer(session, content, have, exclude_entry_id, limit, True)
+
+
+def _offer(session: Session, content: str, have: list[str], exclude_entry_id: int | None, limit: int, related: bool) -> list[str]:
     if not tokens(clean(content)):
         return []
     with lexical_filing._corpus_lock:
@@ -408,7 +415,7 @@ def suggest(
         docs = [(i, doc) for i, doc in corpus.docs.items() if doc.tags and i != exclude_entry_id and scope(doc)]
         if not docs:
             return []
-        ask = _read(_slips_as_tags(clean(content), docs))
+        ask = _read(_slips_as_tags(clean(content), docs, related=related))
         votes = _neighbour_votes(corpus, ask, docs)
         vocab = _vocabulary(docs)
         _link_votes(session, corpus, exclude_entry_id, votes)
@@ -419,30 +426,47 @@ def suggest(
 
 
 #: A word names a tag's word only through the first few words it is related to (nearest first).
-NEAREST_RELATED = 4
+NEAREST_RELATED = 2
 
 
-def _slips_as_tags(content: str, docs: list) -> str:
+def _slip(word: str, known: set[str]) -> str | None:
+    """A slip of a tag word; a longer word that merely begins with one ("Moodle" is not #mood) is another word."""
+    from tessellate.ai import meaning
+
+    folded = meaning.fold_typo(word, known)
+    return None if folded and word.startswith(folded) and len(word) - len(folded) > 1 else folded
+
+
+def _slips_as_tags(content: str, docs: list, related: bool = False) -> str:
     """`content` with a slip of a tag's word read as that word: "Japn trip"
     is #japan's (L-general-182), by the same fold as a search word
     (`meaning.fold_typo`: never a word of the language or the person's own);
     and a word that only names what a tag's word names ("Kyoto trip" is
     #japan's, "Jogging" #running's) is read as that tag word
-    (`related_terms`, L-general-187)."""
-    from tessellate.ai import meaning, related_terms
+    (`related_terms`, L-general-187), when `related`. The word that opens a note
+    also reads as the tag of the topic it is a term of ("Probability homework"
+    is #statistics', L-general-432); a topic's term mid-line ("keep for the
+    warranty") names only what it is about, never the note."""
+    from tessellate.ai import related_terms
 
     known = {word for _id, doc in docs for tag in doc.tags for word in tag_words(tag)}
     #: A tag word in its bases too ("running" is held as "run"), so the lists' words meet it.
     by_form = {form: word for word in sorted(known) for form in related_terms.forms(word)}
+    #: A related word is weaker than a said one, so it never completes a phrase tag ("thought" and "tools" are not #app idea).
+    single = {word for _id, doc in docs for tag in doc.tags if len(tag_words(tag)) == 1 for word in tag_words(tag)}
+    by_form = {form: word for form, word in by_form.items() if word in single}
 
-    def related_tag_word(word: str) -> str | None:
+    opening = (_SLIP_WORD.search(content) or re.search(r"$", content)).start()
+
+    def related_tag_word(word: str, opens: bool) -> str | None:
         if word in known or any(form in known for form in related_terms.forms(word)):
             return None
-        return next((by_form[f] for w in related_terms.close(word)[:NEAREST_RELATED] for f in related_terms.forms(w) if f in by_form), None)
+        names = related_terms.related(word) if opens else related_terms.close(word)
+        return next((by_form[f] for w in names[:NEAREST_RELATED] for f in related_terms.forms(w) if f in by_form), None)
 
     def read(found: re.Match) -> str:
         word = found.group(0)
-        folded = meaning.fold_typo(word.lower(), known) or related_tag_word(word.lower())
+        folded = _slip(word.lower(), known) or (related and related_tag_word(word.lower(), found.start() == opening) or None)
         return word if not folded else (folded.capitalize() if word[0].isupper() else folded)
 
     return _SLIP_WORD.sub(read, content)

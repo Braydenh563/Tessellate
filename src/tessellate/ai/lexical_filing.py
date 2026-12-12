@@ -552,12 +552,12 @@ def _name_said(name_words: tuple[str, ...], wanted) -> bool:
 
 def _read_as(name_word: str, wanted) -> bool:  # noqa: ANN001
     """A word of the note is a slip of this name word ("runing" is "running", the app-words fold), L-general-187.
-    Related words are not read: the held-out notes filed 30 of 48 with them, under the 0.64 floor (L-general-431)."""
-    from tessellate.ai import meaning
+    So is a word that names what the name names, only its two nearest and never a topic's term (L-general-431): the held-out notes filed 31 of 48 before."""
+    from tessellate.ai import meaning, related_terms
     from tessellate.ai.tag_stem import stem
 
     own = {stem(name_word), name_word}
-    return any(len(w) >= 4 and w not in own and meaning.fold_typo(w, {name_word}) == name_word for w in dict.fromkeys(wanted))
+    return any(len(w) >= 4 and w not in own and (meaning.fold_typo(w, {name_word}) == name_word or related_terms.names(w, own, wanted)) for w in dict.fromkeys(wanted))
 
 
 def holds_sensitive(content: str, category: str | None = None) -> str | None:
