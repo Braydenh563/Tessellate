@@ -15,7 +15,7 @@ older readers (a "what's due in CC?" with a subject is the note search's).
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
@@ -904,6 +904,8 @@ def _left(ctx: Ctx) -> Reply | None:
         return None  # with a note open, that note's own list (composer_open)
     today = ctx.now.date()
     reminders = _open_reminders(ctx)
+    if callable(ctx.older_open) and (older := ctx.older_open()):
+        ctx = replace(ctx, notes=[*ctx.notes, *older])  # every open item is counted, not only the pool's
     tasks = _not_reminded(reminders, _open_tasks(ctx, limit=len(ctx.notes) * 1000))  # every open item is counted; OPEN_LIMIT are listed
     if not reminders and not tasks:
         return Reply(compose.say("left_none", ctx.mood))

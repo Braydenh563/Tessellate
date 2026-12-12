@@ -39,5 +39,5 @@ def count_in_category(session: Session, name: str) -> int:
     cid = session.scalar(select(Category.id).where(func.lower(Category.name) == name.lower()))
     if cid is None:
         return 0
-    live = (Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == False)  # noqa: E712
+    live = (Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == False, Entry.archived_at.is_(None))  # noqa: E712
     return int(session.scalar(select(func.count(Entry.id)).where(*live, memberships.in_category(cid))) or 0)

@@ -24,10 +24,24 @@ NOTE_LIMIT = 400
 log = logging.getLogger("tessellate.chat")
 
 
-def _notes(session: Session) -> list[dict]:
-    rows = chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT)
+def _shaped(rows: list[tuple]) -> list[dict]:
     return [{"id": i, "content": c or "", "created_at": made, "category": cat or "", "archived": gone is not None, "draft": bool(draft), "tags": _tags(tags), "edited_at": edited}
             for i, c, made, cat, gone, draft, tags, edited in rows]
+
+
+def _notes(session: Session) -> list[dict]:
+    return _shaped(chat_pool_repo.newest_notes_with_category(session, tuple(_visible()), NOTE_LIMIT))
+
+
+def _older_open(session: Session, pool: list[dict]):  # noqa: ANN202
+    """The notes with an unticked box past the newest NOTE_LIMIT: "what is left" counts every open item, so it
+    reads them too (L-general-526). Read only when asked for, and only when the pool was cut."""
+    def older() -> list[dict]:
+        if len(pool) < NOTE_LIMIT:
+            return []
+        return _shaped(chat_pool_repo.open_box_notes_outside(session, tuple(_visible()), [n["id"] for n in pool]))
+
+    return older
 
 
 def _documents_made(session: Session):  # noqa: ANN202
@@ -112,7 +126,8 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     text = " ".join((question or "").split())
     try:
         if _FORGETTING.search(text):
-            ctx = Ctx(question=text, notes=_notes(session), now=now, reminders=_reminders(session), goals=_goals(session))
+            pool = _notes(session)
+            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool))
             reply = composer_plan._left(ctx)  # noqa: SLF001
             said = reply.text if reply else ""
         elif _CONTRADICTIONS.search(text):
@@ -188,7 +203,8 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
         return None
     if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
         return read
-    ctx = Ctx(question=question, notes=_notes(session), now=now, history=history, seed=seed, open_ids=open_ids,
+    pool = _notes(session)
+    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool),
               follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
               documents_made=_documents_made(session), documents_of=_documents_of(session))
     said = _extra_events(ctx)
