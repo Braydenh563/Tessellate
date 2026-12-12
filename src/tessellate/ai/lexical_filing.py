@@ -546,7 +546,18 @@ def _name_said(name_words: tuple[str, ...], wanted) -> bool:
     from tessellate.ai.tag_stem import stem
 
     folded = {stem(word) for word in wanted}
-    return all(stem(word) in folded for word in name_words)
+    #: A one-word name also reads a slip; a longer name needs every word said ("garden shed" is not "garden party").
+    return all(stem(word) in folded for word in name_words) or (len(name_words) == 1 and _read_as(name_words[0], wanted))
+
+
+def _read_as(name_word: str, wanted) -> bool:  # noqa: ANN001
+    """A word of the note is a slip of this name word ("runing" is "running", the app-words fold), L-general-187.
+    Related words are not read: the held-out notes filed 30 of 48 with them, under the 0.64 floor (L-general-431)."""
+    from tessellate.ai import meaning
+    from tessellate.ai.tag_stem import stem
+
+    own = {stem(name_word), name_word}
+    return any(len(w) >= 4 and w not in own and meaning.fold_typo(w, {name_word}) == name_word for w in dict.fromkeys(wanted))
 
 
 def holds_sensitive(content: str, category: str | None = None) -> str | None:

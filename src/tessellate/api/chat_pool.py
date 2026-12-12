@@ -75,7 +75,7 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
         #: a keyword rank by how often a word repeats put a note that says
         #: "reading" nine times above the Books note (audit 1031 C4).
         filed = _filed_under(session, composer.subject_terms(subject), POOL_COUNT_LIMIT)
-        said = filed + search_manager.keyword_search(session, subject, limit=POOL_COUNT_LIMIT)
+        said = filed + search_manager.keyword_search(session, subject, limit=POOL_COUNT_LIMIT, related=True)
         extra += said if len({e.id for e in said}) >= 2 else said + _by_synonym(session, subject)
     out = _merged(session, entries, extra, scope)
     #: Two or more notes filed under the topic go before the ones that only share a word of it:

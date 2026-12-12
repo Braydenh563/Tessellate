@@ -140,6 +140,21 @@ def setting_words() -> dict:
     return meaning.table()
 
 
+@router.get("/read/fold-check")
+def fold_check(pairs: str = Query("", max_length=2400), session: Session = Depends(get_session)) -> dict:
+    """Which folds a search box chose its table could not judge (L-general-188):
+    "rest" read as "reset" is a word of the language, "signup" read as "sign"
+    is the person's own. `pairs` is `word|fold,word|fold`; the server holds both
+    lists, so the page asks once per new pair and keeps the word as typed when
+    the answer is a refusal. It only reads, so there is nothing to undo."""
+    from tessellate.ai import meaning
+    from tessellate.search import own_vocabulary
+
+    own_vocabulary.protected(session)  # reads the notebook's own words into `own_words`
+    asked = [tuple(part.split("|", 1)) for part in pairs.split(",") if "|" in part][:40]
+    return {"refused": [list(pair) for pair in meaning.fold_refused([(w[:40], b[:40]) for w, b in asked])]}
+
+
 class NearRequest(BaseModel):
     q: str = Field(min_length=1, max_length=200)
     texts: list[str] = Field(max_length=600)

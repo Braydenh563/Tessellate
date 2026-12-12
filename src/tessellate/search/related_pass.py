@@ -14,8 +14,7 @@ import logging
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import variants
-from tessellate.core import cjk
+from tessellate.search import related_match
 
 logger = logging.getLogger(__name__)
 
@@ -30,32 +29,6 @@ RELATED_UNDER = 3
 SAID = "matched a related word"
 
 
-def _quoted(word: str) -> str:
-    """A list's word or phrase as an FTS5 string: only letters, digits and spaces survive."""
-    return '"' + " ".join("".join(ch if ch.isalnum() else " " for ch in word).split()) + '"'
-
-
-def _expressions(terms: list, excluded: list) -> list[str]:
-    """Every term with its related words, every term first, then any; empty
-    when no term has a related word."""
-    from tessellate.ai import related_terms
-
-    plain = [term for term in terms if not cjk.has(term) and term.isalnum()]
-    groups = related_terms.expand(plain)
-    if not any(len(group) > 1 for group in groups):
-        return []
-    parts = ["(" + " OR ".join([variants.fts_group(group[0]), *(q for q in map(_quoted, group[1:]) if q != '""')]) + ")" for group in groups]
-    out = []
-    for joiner in (" AND ", " OR "):
-        expression = joiner.join(parts)
-        for word in excluded:
-            safe = "".join(ch for ch in word if ch.isalnum() or ch in "_-")
-            if safe:
-                expression = f"({expression}) NOT {safe}"
-        out.append(expression)
-    return out
-
-
 def related_rows(session: Session, terms: list, asked, kinds: list, space, depth: int, have: list, engine) -> list[dict]:  # noqa: ANN001
     """The rows that hold a word related to each term (then to any), never
     one the typed words already brought, each marked `related`. A quoted
@@ -66,7 +39,7 @@ def related_rows(session: Session, terms: list, asked, kinds: list, space, depth
         return []
     seen = {(row["kind"], row["ref_id"]) for row in have}
     wanted_is, _has = engine._flag_filters(asked)  # noqa: SLF001
-    for expression in _expressions(terms, asked.excluded):
+    for expression in related_match.expressions(terms, asked.excluded):
         try:
             found = engine._candidates(session, expression, kinds, space, asked.since, asked.until, depth, flags=wanted_is, tags=asked.filters["tag"])  # noqa: SLF001
         except Exception:  # noqa: BLE001  # a list word FTS5 will not read is no reason to fail a search
