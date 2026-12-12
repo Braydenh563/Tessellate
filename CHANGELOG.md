@@ -74,6 +74,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Chat counts: "how many private notes" and "how many notes in the bin" answer their own count and not the total, and "tell me about Note 7" finds the note titled Note 7 first instead of the newest five (L-general-469; notes 3 private, 2 binned, 12 in the total in the test notebook).
+- Chat counts: a no-model answer over a cut list states the true count and how many it lists: "You wrote 230 notes today" (was 40), "153 unticked checklist items ... 40 of 153 shown" (was "40 unticked"), "You have 172 notes in Uncategorised. 24 of 172 shown." (was "24 notes") (L-general-468).
+- Lightbox: opening a .txt (or any non-HTML file) no longer logs four "Blocked script execution in about:blank" console errors; the sandboxed preview frame is made only when the HTML preview is asked for and removed when it closes, and its sandbox keeps no allow token (L-general-476; console errors 4 to 0, frames 1 to 0).
 - MCP: an outside client asking for a private note is told there is no such note, not that it is private (L-general-458).
 - Calculator popup: working out a sum no longer writes an AI tool row holding it to the activity log (L-general-453).
 - MCP sign-in: a flood of unanswered authorize requests can no longer fill every waiting slot; an app keeps its newest three and a full table gives up its oldest (L-general-454).

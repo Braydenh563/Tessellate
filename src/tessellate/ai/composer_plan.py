@@ -612,8 +612,7 @@ def _next_reminder(ctx: Ctx, end: date, found: list[Event]) -> list[str]:
 
 
 
-#: Every open checklist item is counted and shown: the plan and "what is left"
-#: read the same list (audit 1029 C28).
+#: Open items the plan and "what is left" list; "what is left" counts every one and says "40 of 153 shown" (L-general-468).
 OPEN_LIMIT = 40
 
 
@@ -860,7 +859,7 @@ PHRASES = {
 
 def _open_tasks(ctx: Ctx, limit: int = OPEN_LIMIT) -> list[tuple[str, dict]]:
     out: list[tuple[str, dict]] = []
-    for note in ctx.notes[:300]:
+    for note in ctx.notes:
         out += [(task, note) for task in study.open_tasks(str(note.get("content") or ""))]
         if len(out) >= limit:
             break
@@ -875,7 +874,7 @@ def _not_done_later(ctx: Ctx, tasks: list[tuple[str, dict]]) -> list[tuple[str, 
         return tasks
     from tessellate.ai.composer_read import read_note  # noqa: PLC0415
 
-    views = [v for i, n in enumerate(ctx.notes[:300]) if (v := read_note(n, i))]
+    views = [v for i, n in enumerate(ctx.notes) if (v := read_note(n, i))]
     by_id = {v.note.get("id"): v for v in views}
     done: set[tuple[object, str]] = set()
     for nid in {note.get("id") for _, note in tasks}:
@@ -914,8 +913,8 @@ def _left(ctx: Ctx) -> Reply | None:
     if ctx.open_ids:
         return None  # with a note open, that note's own list (composer_open)
     today = ctx.now.date()
-    reminders, tasks = _open_reminders(ctx), _open_tasks(ctx)
-    tasks = _not_reminded(reminders, tasks)
+    reminders = _open_reminders(ctx)
+    tasks = _not_reminded(reminders, _open_tasks(ctx, limit=len(ctx.notes) * 1000))  # every open item is counted; OPEN_LIMIT are listed
     if not reminders and not tasks:
         return Reply(compose.say("left_none", ctx.mood))
     r = realise.counted(len(reminders), "reminder")
@@ -930,7 +929,8 @@ def _left(ctx: Ctx) -> Reply | None:
         lines += ["", "**Reminders**"] + realise.capped([_reminder_line(x, today) for x in reminders], MAX_ITEMS)
     if tasks:
         lines += ["", "**Open checklist items**"]
-        lines += [f"- {task} ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" for task, note in tasks]
+        lines += [f"- {task} ([{composer_frame.name_of(note)}](#/notes/{note['id']}))" for task, note in tasks[:OPEN_LIMIT]]
+        lines += ["", f"{OPEN_LIMIT} of {len(tasks)} shown."] if len(tasks) > OPEN_LIMIT else []
     return Reply("\n".join(lines))
 
 

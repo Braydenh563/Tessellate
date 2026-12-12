@@ -30,13 +30,16 @@ from tessellate.repo import relations as relations_repo
 from tessellate.repo import tags as tags_repo
 from tessellate.entry import manager
 from tessellate.entry import manager_text
-from tessellate.search import engine, search_manager
+from tessellate.search import engine, search_manager, window_count
 
 
 #: A topic asked about as a whole reads this many notes (INBOX 787): "games
 #: notes" answered from the five a similarity search ranked counted five, and
 #: the overview says how many there are.
 OVERVIEW_LIMIT = 24
+
+#: The notes a time window reads (`search_manager.entries_between`'s default limit).
+WINDOW_POOL = 40
 
 #: How far the count of a topic's notes looks past the pool (never read, only counted).
 POOL_COUNT_LIMIT = 500
@@ -226,6 +229,21 @@ class _NoteCtx:
     also_in: dict = field(default_factory=dict)
 
 
+def _mark_cut(session: Session, pool: list, window: tuple, archived: bool, changed: bool = False) -> None:
+    """A window pool cut at the 40 notes read: the first note carries how many the window holds, so the
+    answer says "199" and not "40" (L-general-468; read by `_chat_payload`, `composer_overview.pooled`)."""
+    if len(pool) >= WINDOW_POOL and (total := window_count.count_between(session, window[0], window[1], archived, changed)) > len(pool):
+        pool[0]._overview_pool = (total, len(pool))  # noqa: SLF001
+
+
+def mark_open_category(session: Session, attached: list, notes: list[dict]) -> None:
+    """"What is in Uncategorised": the open category's notes are read OVERVIEW_LIMIT at a time, so the first
+    note carries how many the category holds (L-general-468; read by `composer_overview.pooled`)."""
+    names = {manager.category_name_for(session, e) for e in attached} if len(attached) == OVERVIEW_LIMIT else set()
+    if len(names) == 1 and notes and (total := window_count.count_in_category(session, names.pop())) > len(attached):
+        notes[0]["overview_pool"] = [total, len(attached)]
+
+
 def _in_window(found: _Found, session: Session, asked, question: str) -> None:  # noqa: ANN001
     """The window's own notes are the pool: a time recall, or a question whose
     only words are its window and the question's verb."""
@@ -233,6 +251,7 @@ def _in_window(found: _Found, session: Session, asked, question: str) -> None:  
     if asked.kind == "recall":
         found.entries = search_manager.entries_between(session, asked.window[0], asked.window[1], archived=archived, changed=True)
         found.changed = {e.id for e in found.entries if not (e.created_at and asked.window[0] <= e.created_at.date() <= asked.window[1])}
+        _mark_cut(session, found.entries, asked.window, archived, changed=True)
     else:
         #: "How much did I save in October": the question's own verb is no
         #: term, so nothing was searched; the window's notes are the pool the
@@ -240,6 +259,8 @@ def _in_window(found: _Found, session: Session, asked, question: str) -> None:  
         stems = composer_intent.window_verb_stems(question, asked.window_phrase)
         window = search_manager.entries_between(session, asked.window[0], asked.window[1], limit=1000 if stems else 40, archived=archived)
         found.entries = [e for e in window if composer_intent.holds_any(stems, e.content or "")][:40] if stems else window
+        if not stems:
+            _mark_cut(session, window, asked.window, archived)
     found.mode, found.connected_ids, found.match_info, found.when_phrase = "window", set(), {}, asked.window_phrase
     found.window = asked.window
 

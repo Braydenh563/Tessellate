@@ -337,8 +337,11 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
 def _counted(text: str, message: str, session: Session) -> StatAnswer | None:
     """A count of notes narrowed by a filter or named by a category or tag, or
     of boards and maps, reminders and open items; None for the rest."""
-    from tessellate.ai import notebook_tasks, recognise
+    from tessellate.ai import notebook_kind_counts, notebook_tasks, recognise
 
+    #: "how many private notes", "how many notes in the bin": the kind is the question, not the total (L-general-469).
+    if kind := notebook_kind_counts.answer(text, session):
+        return StatAnswer(*kind)
     #: "how many notes have the word Lisbon" counts the notes that hold it; it
     #: said the notebook's total, with the subject dropped (round 1 D4).
     if holding := _held_word(text, message):
