@@ -135,6 +135,33 @@
     }
     if (nmb.ride) nameMarkBuddyRideBox(true);
     if (Number.isFinite(x) && Number.isFinite(y)) nameMarkBuddyPut(buddy, x, y);
+    if (!nmb.ride) return;
+    nmb.ride.s0 = nmb.place.client(nmb.ride.el).st;
+    nameMarkBuddyRest();
+  }
+
+  //: **Whole where it rests** (L-general-173): the area clips what it holds,
+  //: and a figure put near its edge reached past it before the ride, its head
+  //: over a bar above the area, its feet over the empty strip to the bar
+  //: below (L-ui-modernisation-253). So at the scroll it was put at, a figure
+  //: the area would cut waits under `<html>`, uncut; the area's next scroll
+  //: takes it back in (avatars-travel.js), to be cut with its panel as it
+  //: goes, and the scroll's end back at that place takes it out again.
+  function nameMarkBuddyRestsWhole() {
+    const r = nmb.ride;
+    if (!r || nmb.aloft || r.left === undefined || !r.el.isConnected) return false;
+    const st = nmb.place.client(r.el).st;
+    if (!(Math.abs(st - r.s0) < 1)) return false;
+    const over = nameMarkBuddyOverhang();
+    const x = r.left + nmb.lx;
+    const y = r.top + nmb.ly - st;
+    return y - over.top < Math.max(r.lo, r.top) || y + NMB_H + over.bottom > r.top + r.ch || x - over.left < r.left || x + NMB_W + over.right > r.left + r.cw;
+  }
+  function nameMarkBuddyRest() {
+    const whole = nameMarkBuddyRestsWhole();
+    if (whole === Boolean(nmb.whole)) return;
+    nmb.whole = whole;
+    nameMarkBuddyLodge();
   }
 
   //: **Where the band is: in the area it rides, or under `<html>`.** Both put
@@ -151,8 +178,11 @@
     const band = nmb.band;
     const r = nmb.ride;
     if (!band) return;
-    if (!r) nameMarkBuddyRidden(null);
-    const area = r && !nmb.aloft && r.el.isConnected ? r.el : null;
+    if (!r) {
+      nameMarkBuddyRidden(null);
+      nmb.whole = false;
+    }
+    const area = r && !nmb.aloft && !nmb.whole && r.el.isConnected ? r.el : null;
     if (band.parentNode === area) return;
     if (band.parentNode !== document.documentElement) nameMarkBuddyMoveBand(band, document.documentElement);
     band.classList.remove("nmb-riding");
@@ -166,7 +196,7 @@
     queueMicrotask(() => {
       nmb.lodgeQueued = false;
       const now = nmb.ride;
-      if (!now || nmb.aloft || !now.el.isConnected || band.parentNode === now.el || !band.isConnected) return;
+      if (!now || nmb.aloft || nmb.whole || !now.el.isConnected || band.parentNode === now.el || !band.isConnected) return;
       nameMarkBuddyRidden(now.el);
       nameMarkBuddyMoveBand(band, now.el);
       band.classList.add("nmb-riding");
@@ -236,8 +266,8 @@
     }
     const left = box.left + own.cl;
     const top = box.top + own.ct;
-    if (left === r.left && top === r.top && own.sh === r.sh) return;
-    Object.assign(r, { left, top, sh: own.sh });
+    if (left === r.left && top === r.top && own.sh === r.sh && own.ch === r.ch && own.cw === r.cw) return;
+    Object.assign(r, { left, top, sh: own.sh, ch: own.ch, cw: own.cw });
     if (!inside) nameMarkBuddyLodge();
   }
 
@@ -353,7 +383,7 @@
     //: A scroller's client box and scroll, read with its rect (INBOX 1634: the band's and `Put`'s
     //: reads of them came after the ride's writes, two more whole-page layouts on a landing).
     client(el) {
-      return this.sizes?.get(el) || { cl: el.clientLeft, ct: el.clientTop, st: el.scrollTop, sh: el.scrollHeight };
+      return this.sizes?.get(el) || { cl: el.clientLeft, ct: el.clientTop, st: el.scrollTop, sh: el.scrollHeight, ch: el.clientHeight, cw: el.clientWidth };
     },
     glueEl(spot) {
       return spot.kind === "pinned" ? null : spot.anchor || (spot.edge && !["bar", "hang"].includes(spot.edge.kind) ? spot.edge.el : null);
@@ -383,7 +413,7 @@
       this.areas.set(el, scroller);
       if (scroller && !this.boxes.has(scroller)) {
         this.boxes.set(scroller, scroller.getBoundingClientRect());
-        this.sizes.set(scroller, { cl: scroller.clientLeft, ct: scroller.clientTop, st: scroller.scrollTop, sh: scroller.scrollHeight });
+        this.sizes.set(scroller, { cl: scroller.clientLeft, ct: scroller.clientTop, st: scroller.scrollTop, sh: scroller.scrollHeight, ch: scroller.clientHeight, cw: scroller.clientWidth });
       }
       this.bands.set(el, { scroller, ...nameMarkBuddyBand(scroller, el) });
     },
@@ -452,6 +482,6 @@
     g.band = { lo: Math.min(band.lo, y), hi: Math.max(band.hi, y + NMB_H) };
     return g.band;
   }
-  Object.assign(K, { nameMarkBuddyBand, nameMarkBuddyBodyRecords, nameMarkBuddyDrop, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyOverhang, nameMarkBuddyPut, nameMarkBuddyLodge, nameMarkBuddyRide, nameMarkBuddyRideBox, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySeen, nameMarkBuddySway });
+  Object.assign(K, { nameMarkBuddyBand, nameMarkBuddyBodyRecords, nameMarkBuddyDrop, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyOverhang, nameMarkBuddyPut, nameMarkBuddyLodge, nameMarkBuddyRest, nameMarkBuddyRestsWhole, nameMarkBuddyRide, nameMarkBuddyRideBox, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySeen, nameMarkBuddySway });
   Object.assign(window, { nameMarkBuddyDrop, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddySway });
 })();

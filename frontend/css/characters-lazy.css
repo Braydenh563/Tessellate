@@ -1561,16 +1561,18 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 /* **Riding, it is in its area's content** (avatars-ride.js, `nameMarkBuddyLodge`,
    L-general-173): at the area's corner, as wide as it and as tall as its
    scroll, so the browser scrolls it with the panel and the area clips it as
-   it clips the panel. 0, last in the area, puts it over the panels and
-   under every bar or heading that sticks in it (1 to 4) and every menu. The
-   area is its containing block by the rule after, of no weight, so any
-   position the area has of its own wins. */
+   it clips the panel. The raised step (2) puts it over the panels and the
+   strips raised inside them (a note's actions 1, a message's 1, a row's
+   arrows 1), and under every bar or heading that sticks in it
+   (`--layer-stuck`, 3 to 6) and every menu. The area is its
+   containing block by the rule after, of no weight, so any position the
+   area has of its own wins. */
 #nm-buddy-band.nmb-riding {
   position: absolute;
   left: 0;
   top: 0;
   width: 100%;
-  z-index: 0;
+  z-index: var(--layer-raised);
   overflow: clip;
 }
 

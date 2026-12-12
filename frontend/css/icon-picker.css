@@ -54,7 +54,7 @@
 .icon-picker-group {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   padding: var(--space-2) 0 var(--space-1);
   background: var(--modal-bg-opaque);
   color: var(--muted);

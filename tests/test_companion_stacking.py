@@ -15,16 +15,20 @@ its perch had gone under (measured, `scratchpad/ui-sweeps/companionstack.js`:
 a note card, 41px over the top bar itself at the Large size). A shutter moved
 by a `ScrollTimeline` then brought the clip line down to the bar's edge as
 the panel scrolled away. Now (L-general-173) the band rides in the area's own
-content, last in it and under every bar that sticks in it, so the area clips
-it where it clips the panel and each sticky bar covers it as it covers the
-panel: no timeline, no shutter, no widening. Out of a ride, and while a move
-plays, it goes back under `<html>`, held at the same corner. On the top bar
-itself it rides nothing and stays in front.
+content, last in it at the raised step: over what is raised inside the panel
+(z 1) and under every bar that sticks in it (`--layer-stuck`), so the area
+clips it where it clips the panel and each sticky bar covers it as it covers
+the panel: no timeline, no shutter, no widening. Out of a ride, and while a
+move plays, it goes back under `<html>`, held at the same corner, and so it
+does at rest where it was put when the area's edge would cut it (a head over
+the strip above a list), until the area scrolls. On the top bar itself it
+rides nothing and stays in front.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 
@@ -64,12 +68,17 @@ html.appendChild(band);
 moves.length = 0;
 const document = { documentElement: html };
 const nameMarkBuddyAloft = { cut: (r, t) => `cut ${r.barLo - t} ${t - r.barHi}` };
-const nmb = { band, ride: null, aloft: "", place: { client: () => ({ st: 120 }) } };
-const seen = () => ({ parent: band.parentNode.name, riding: band.classList.contains("nmb-riding"), ridden: area.classList.contains("nmb-ridden"), style: { ...band.style }, moves: [...moves] });
+const nmb = { band, ride: null, aloft: "", whole: false, lx: 0, ly: 0, place: { st: 120, client() { return { st: this.st }; } } };
+const NMB_H = 92;
+const NMB_W = 64;
+const nameMarkBuddyOverhang = () => ({ top: 10, bottom: 10, left: 10, right: 10 });
+const seen = () => ({ whole: nmb.whole, parent: band.parentNode.name, riding: band.classList.contains("nmb-riding"), ridden: area.classList.contains("nmb-ridden"), style: { ...band.style }, moves: [...moves] });
 """
         + _fn("nameMarkBuddyLodge")
         + _fn("nameMarkBuddyRidden")
         + _fn("nameMarkBuddyMoveBand")
+        + _fn("nameMarkBuddyRestsWhole")
+        + _fn("nameMarkBuddyRest")
         + "(async () => { const out = {};\n"
         + script
         + "\nconsole.log(JSON.stringify(out)); })();"
@@ -143,6 +152,92 @@ out.end = seen();
     assert got["end"]["parent"] == "area" and got["end"]["moves"] == ["html", "area"]
 
 
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_at_rest_where_it_was_put_a_figure_the_area_would_cut_is_whole() -> None:
+    # The coordinator's review of L-general-173: in the area, a head over the
+    # bar above it and feet over the strip to the bottom bar
+    # (L-ui-modernisation-253) were cut by the area's edge, where the band
+    # under `<html>` had drawn them whole. At the scroll it was put at, such a
+    # figure waits under `<html>`, uncut; the area's scroll takes it back in
+    # (cut with its panel as it goes), and a stop back there takes it out.
+    got = _lodge(
+        """
+// The area's content corner at y 100, scrolled 120, put there at 120;
+// what is seen of it starts at 140 (a bar sticks in it) and it is 600 high.
+nmb.ride = { el: area, left: 0, top: 100, sh: 2000, ch: 600, cw: 800, lo: 140, s0: 120, barLo: 40, barHi: 850 };
+nmb.lx = 100;
+nmb.ly = 270;
+nameMarkBuddyLodge();
+await null;
+nameMarkBuddyRest();
+out.inside = seen();
+nmb.ly = 165;
+nameMarkBuddyRest();
+out.head = seen();
+await null;
+out.held = seen();
+// The area scrolls (avatars-travel.js's listener): back in for the scroll.
+nmb.place.st = 160;
+nmb.whole = false;
+nameMarkBuddyLodge();
+await null;
+out.scrolled = seen();
+nameMarkBuddyRest();
+out.stoppedAway = seen();
+nmb.place.st = 120;
+nameMarkBuddyRest();
+out.back = seen();
+nmb.ly = 270;
+nameMarkBuddyRest();
+await null;
+nmb.ly = 670;
+nameMarkBuddyRest();
+out.feet = seen();
+nmb.aloft = "whole";
+out.aloft = nameMarkBuddyRestsWhole();
+nmb.aloft = "";
+nmb.ride = null;
+nameMarkBuddyLodge();
+out.off = seen();
+"""
+    )
+    # Clear of every edge it rides, cut by nothing: in the area.
+    assert got["inside"]["parent"] == "area" and got["inside"]["whole"] is False
+    # Its head over the bar that sticks in the area (145 - 10 < 140): out at
+    # once, uncut, at the area's scrolled corner; and it stays out.
+    head = got["head"]
+    assert head["whole"] is True and head["parent"] == "html" and not head["riding"]
+    assert head["style"]["clipPath"] == "" and head["style"]["top"] == "-20px"
+    assert got["held"]["parent"] == "html"
+    # Scrolled, it is in the area; stopped elsewhere, it stays there.
+    assert got["scrolled"]["parent"] == "area" and got["stoppedAway"]["parent"] == "area"
+    # Stopped back where it was put: whole again.
+    assert got["back"]["parent"] == "html" and got["back"]["whole"] is True
+    # Feet past the area's bottom (650 + 92 + 10 > 700): whole.
+    assert got["feet"]["parent"] == "html" and got["feet"]["whole"] is True
+    # In the air the move's own cut holds; off a ride nothing waits.
+    assert got["aloft"] is False
+    assert got["off"]["parent"] == "html" and got["off"]["whole"] is False
+
+
+def test_the_area_scrolling_takes_a_whole_figure_back_in_and_its_end_takes_it_out() -> None:
+    travel = frontend_text("avatars-travel.js")
+    scroll = travel[travel.index('document.addEventListener("scroll", (event) => {') :]
+    scroll = scroll[: scroll.index("}, { passive: true, capture: true });")]
+    riding = scroll[scroll.index("if (nmb.ride && target === nmb.ride.el) {") :]
+    # In the scroll's own event, before the frame: back into the area.
+    assert re.search(r"if \(nmb\.whole\) \{\s+nmb\.whole = false;\s+nameMarkBuddyLodge\(\);\s+\}\s+return;", riding)
+    end = travel[travel.index('document.addEventListener("scrollend", (event) => {') :]
+    end = end[: end.index("}, { passive: true, capture: true });")]
+    assert "event.target === nmb.ride.el" in end and "nameMarkBuddyRest();" in end
+    # Put somewhere, it notes the scroll it was put at, then asks.
+    ride = _fn("nameMarkBuddyRide")
+    assert ride.index("nameMarkBuddyPut(buddy, x, y)") < ride.index("nmb.ride.s0 = ") < ride.index("nameMarkBuddyRest();")
+    # Landed, it asks again before it is lodged.
+    land = travel[travel.index("const land = () => {") :]
+    assert land.index("nmb.whole = nameMarkBuddyRestsWhole();") < land.index("nameMarkBuddyLodge();")
+
+
 def test_it_rides_in_its_scroller_with_no_timeline_and_no_shutter() -> None:
     # L-general-173: on Chrome 159 the scroll-timeline rider swung a frame
     # against its card at a gesture's start (companionsmooth, red on about 40%
@@ -185,6 +280,27 @@ def test_riding_it_is_under_every_bar_that_sticks_in_its_area() -> None:
     assert len(sticky) > 20
     over = [s for s in sticky if s[0] <= band_z]
     assert not over, over
+
+
+def test_riding_it_is_over_what_is_raised_inside_the_panels() -> None:
+    # The coordinator's review of L-general-173: at 0 in the area, a note's
+    # action strip (1) drew over it. Raised strips inside the panels the
+    # areas hold, measured in each tab at 1440 and 390 (a note's actions, a
+    # chat message's, a scroll row's arrows), are under it; it is last in the
+    # area, and strictly over them, so a message added after it is too.
+    riding = CSS08[CSS08.index("#nm-buddy-band.nmb-riding {") :]
+    band_z = z_in(riding[: riding.index("}")])
+    css = {name: (ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("06-timeline-dialogs.css", "02-chat-graph.css", "00-tokens-shell.css")}
+    raised = {
+        "#entry-list>li .entry-actions {": "06-timeline-dialogs.css",
+        ".msg-actions {\n  position: absolute;": "02-chat-graph.css",
+        "button.scroll-row-arrow {": "00-tokens-shell.css",
+    }
+    for head, name in raised.items():
+        text = css[name]
+        rule = text[text.index(head) :]
+        z = z_in(rule[: rule.index("\n}")], last=True)
+        assert 0 < z < band_z, (head, z, band_z)
 
 
 def test_on_the_top_bar_itself_it_rides_nothing_and_is_in_front() -> None:

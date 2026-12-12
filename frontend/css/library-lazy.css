@@ -9828,7 +9828,7 @@ Every other embed in this editor draws an *object* through the renderer
 .note-edit-foot {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: var(--layer-stuck);
   padding-block: var(--space-2);
 }
 
@@ -9838,7 +9838,7 @@ Every other embed in this editor draws an *object* through the renderer
 #capture .capture-commit-row {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: var(--layer-stuck);
   padding-block: var(--space-2);
 }
 /* **The foot never hides what has the focus** (the wrapzoom sweep, 1280 by
@@ -14329,7 +14329,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 .doc-diff-split-head {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   background: var(--modal-bg-opaque);
   font-style: normal;
   font-weight: 600;
@@ -16189,7 +16189,7 @@ input[type="color"].wb-mixed {
 .ocr-card .ocr-regions-foot {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: var(--layer-stuck);
 }
 /* A floor of the column's own height: the caption and the other readings
    above crushed it to 0px at 1366x768 (L806); past it the column scrolls. */
@@ -17726,7 +17726,7 @@ input[type="color"].wb-mixed {
 .sheet-list > .list-filter {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   flex: none;
   margin: var(--space-1) var(--space-1) var(--space-2);
   background: var(--modal-bg);
@@ -19040,7 +19040,7 @@ input[type="color"].wb-mixed {
   letter-spacing: 0;
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
 }
 /* Bare at rest, opaque only while stuck (07-whiteboard-misc.css, INBOX 1489). Only where scroll-state
    containers exist: the boot `@supports not` block gives the head its card ground otherwise, and a bare

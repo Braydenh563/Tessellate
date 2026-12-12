@@ -1112,7 +1112,7 @@ button.map-chip:focus-visible {
 .rich-picker-group {
   position: sticky;
   top: calc(var(--space-1) * -1);
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   padding: var(--space-2) var(--space-3) var(--space-1);
   background: var(--modal-bg, var(--card));
   font-size: var(--text-xs);
@@ -2106,7 +2106,7 @@ body.resizing-sidebar {
   border: 1px solid var(--glass-border);
   position: sticky;
   top: 0;
-  z-index: calc(var(--layer-raised) + 1);
+  z-index: calc(var(--layer-stuck) + 1);
   /* **`overflow-y: visible` here was not visible, and that is the whole bug.**
      Reported: *"there's a vertical scrollbar in the toolbar in documents?? and
      popups appear in the toolbar container, not outside."* Both symptoms come
@@ -2206,7 +2206,7 @@ body.resizing-sidebar {
   top: auto;
   left: auto;
   right: auto;
-  /* Above the sticky strip (z-index 3) and the panels around it. */
+  /* Above the sticky strip (`--layer-stuck` + 1) and the panels around it. */
   z-index: var(--layer-panel);
 }
 /* Nothing in the strip may shrink, a squeezed button is a button whose glyph
@@ -4006,7 +4006,7 @@ button.is-on {
 .library-subtabs {
   position: sticky;
   top: 0;
-  z-index: calc(var(--layer-raised) + 2);
+  z-index: calc(var(--layer-stuck) + 2);
   flex-shrink: 0;
   margin-bottom: var(--space-4);
   width: 100%;
@@ -4031,7 +4031,7 @@ button.is-on {
   #tab-notes .dock[data-dock-name="notes"] {
     position: sticky;
     top: var(--notes-sticky-top);
-    z-index: calc(var(--layer-raised) + 1);
+    z-index: calc(var(--layer-stuck) + 1);
   }
   /* While a selection bar is up it takes the dock's band: both were sticky at
      the strip's height, so the bar sat over the dock (rects 106 to 152 and
@@ -4614,7 +4614,7 @@ html[data-chrome="native"] #top-bar #brand-logo {
 .doc-prose-panel > .doc-prose-head {
   position: sticky;
   top: calc(-1 * var(--space-3));
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   margin-top: calc(-1 * var(--space-3));
   padding-top: var(--space-3);
 }
@@ -5499,7 +5499,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
   #sidebar > .sidebar-head {
     position: sticky;
     top: calc(-1 * var(--card-pad-y));
-    z-index: 2;
+    z-index: var(--layer-stuck);
     margin-top: calc(-1 * var(--card-pad-y));
     padding-block: var(--card-pad-y) var(--space-2);
     /* Bare at rest (INBOX 1489); the ground comes when it sticks (07-whiteboard-misc.css). */
@@ -5516,7 +5516,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     position: sticky;
     top: 0;
     right: auto;
-    z-index: calc(var(--layer-raised) + 1);
+    z-index: calc(var(--layer-stuck) + 1);
     margin: 0 0 calc(-1 * (var(--sidebar-toggle-size) + var(--card-pad-y))) auto;
   }
   /* The same row while the collapsed sidebar is peeked open (INBOX 1336): the

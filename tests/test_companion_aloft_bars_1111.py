@@ -65,6 +65,8 @@ const run = (cut, where) => {
   const anim = { playState: "running", addEventListener: (k, f) => { listeners[k] = f; } };
   const lodged = [];
   globalThis.nameMarkBuddyLodge = () => lodged.push(nmb.aloft);
+  // Whole at rest is asked on landing (tests/test_companion_stacking.py); here a perch the area cuts nothing of.
+  globalThis.nameMarkBuddyRestsWhole = () => false;
   let rests = 0;
   // Off a bar perch the rest clip is none (tests/test_companion_rest_bars_1111.py), so landing leaves the band unclipped.
   nameMarkBuddyAloft.rest = () => { rests += 1; };

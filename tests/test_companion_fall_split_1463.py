@@ -49,7 +49,8 @@ def test_a_move_lifts_the_ride_clip_and_landing_puts_it_back():
     # and its landing puts it back.
     assert 'nmb.aloft = cut && nmb.ride ? "cut" : "whole";' in body and "nameMarkBuddyLodge();" in body
     lodge = _body("nameMarkBuddyLodge")
-    assert "const area = r && !nmb.aloft && r.el.isConnected ? r.el : null;" in lodge
+    # (And while it waits whole where it rests, L-general-173: tests/test_companion_stacking.py.)
+    assert "const area = r && !nmb.aloft && !nmb.whole && r.el.isConnected ? r.el : null;" in lodge
     assert "if (!now || nmb.aloft ||" in lodge, "not back in while a move is still in the air"
     # Only while a move plays, and put back when that move ends either way.
     assert 'playState !== "running"' in body

@@ -63,7 +63,7 @@
 .csv-grid-table thead .csv-grid-cell {
   position: sticky;
   inset-block-start: 0;
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   background: linear-gradient(var(--surface-2), var(--surface-2)), var(--card);
   font-weight: 600;
 }
@@ -88,7 +88,7 @@
 .csv-grid-corner {
   position: sticky;
   inset-block-start: 0;
-  z-index: 1;
+  z-index: calc(var(--layer-stuck) - 1);
   min-inline-size: 7rem;
   max-inline-size: 24rem;
   padding: var(--space-1) var(--space-2);
@@ -102,7 +102,7 @@
 .csv-grid-corner {
   inset-inline-start: 0;
   min-inline-size: 2.5rem;
-  z-index: 2;
+  z-index: var(--layer-stuck);
 }
 
 .csv-grid-ctl-top {

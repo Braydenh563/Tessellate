@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyLodge, nameMarkBuddyPut, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nameMarkBuddyTempo, nmb, nmbFollow, nmbTempo } = K;
+  const { NMB_COVERS_MAX_MS, NMB_CURVE, NMB_FEET, NMB_H, NMB_PLACES, NMB_SEAT, NMB_W, isAtlasSeed, nameMarkBuddyFollow, nameMarkBuddyGlue, nameMarkBuddyGlueBand, nameMarkBuddyKeepUp, nameMarkBuddyLedges, nameMarkBuddyLodge, nameMarkBuddyPut, nameMarkBuddyRest, nameMarkBuddyRide, nameMarkBuddyScaleSaved, nameMarkBuddyScroller, nameMarkBuddyScrollsWith, nameMarkBuddySetSize, nameMarkBuddyShown, nameMarkBuddyTab, nameMarkBuddyTempo, nmb, nmbFollow, nmbTempo } = K;
   //: The one size observer (`nameMarkBuddyWatch`), and the companion's read hook on it.
   //: **`nmb.afterLayout(fn)`: a read on a page just laid out** (L-ui-modernisation-367): a size observer's
   //: callback runs in the frame's own update, after its layout and before its paint, so a box read there
@@ -139,6 +139,11 @@
         band.style.top = `${top}px`;
         if (nmb.aloft === "cut") band.style.clipPath = nameMarkBuddyAloft.cut(nmb.ride, top);
       }
+      //: Waiting whole where it rests (`nameMarkBuddyRest`): back in the area for the scroll, before the frame.
+      if (nmb.whole) {
+        nmb.whole = false;
+        nameMarkBuddyLodge();
+      }
       return;
     }
     if (nameMarkBuddyAdoptScroller(g, target)) return;
@@ -147,6 +152,10 @@
     nmbFollow.scrollAt = performance.now();
     nameMarkBuddyFollow();
     nameMarkBuddyKeepUp(400);
+  }, { passive: true, capture: true });
+  //: A scroll of the area it rides that stops where it was put: whole again (`nameMarkBuddyRest`).
+  document.addEventListener("scrollend", (event) => {
+    if (nmb.ride && event.target === nmb.ride.el && !nmb.aloft) nameMarkBuddyRest();
   }, { passive: true, capture: true });
   //: `transitionrun` rather than `transitionstart`, so a transition with a
   //: delay is caught when it is set going; `transitionend`,
@@ -401,6 +410,7 @@
     const land = () => {
       if (nmb.anim !== anim && nmb.anim?.playState === "running") return;
       nmb.aloft = "";
+      nmb.whole = K.nameMarkBuddyRestsWhole();
       nameMarkBuddyLodge();
       nameMarkBuddyAloft.rest();
     };
