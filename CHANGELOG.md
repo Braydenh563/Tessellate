@@ -86,6 +86,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- On a phone the map's overview names its landmarks on plates, over dots if it must: 500 notes 5 to 18 names, 2,000 notes 0 to 12 (L-graph-68).
 - Map lines hold 3:1 against the ground under every colour rule: a pale tint is mixed toward the ink, a dimmed line keeps its dimming (L-graph-60).
 - The map joins the dashboard's /graph read when one is in flight instead of asking again: 2 reads to 1 on a tab open (L-graph-58).
 - Map at 2,000 notes keeps its names as you zoom in: dots shrink while the view is crowded (names per zoom 12 5 0 2 21 86 to 12 12 12 34 66 81) (L-graph-65).
