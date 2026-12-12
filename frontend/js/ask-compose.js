@@ -163,12 +163,24 @@
   }
   //: The theme is a preference of this page (`applyThemeChoice`), so the server's `set_theme` step only
   //: acknowledges it: the page applies it here, and the step that undoes it names the theme that was showing.
+  //: The settings this page keeps itself (the corner companion, the text size) go the same way (`set_setting`, L-chat-390).
   function applyThemeSteps(steps, result) {
-    const step = (steps || []).find((one) => one.name === "set_theme");
-    if (!step || !result) return result;
-    const before = prefs.get("theme", null) || "system";
-    applyThemeChoice(step.arguments.theme, true);
-    for (const inverse of result.undo || []) if (inverse.name === "set_theme") inverse.arguments = { theme: before };
+    if (!result) return result;
+    const theme = (steps || []).find((one) => one.name === "set_theme");
+    if (theme) {
+      const before = prefs.get("theme", null) || "system";
+      applyThemeChoice(theme.arguments.theme, true);
+      for (const inverse of result.undo || []) if (inverse.name === "set_theme") inverse.arguments = { theme: before };
+    }
+    for (const step of (steps || []).filter((one) => one.name === "set_setting" && one.arguments?.store === "page")) {
+      const { key, value } = step.arguments;
+      const was = appearancePref(key, key === "fontsize" ? "normal" : "off");
+      const sizes = ["small", "normal", "large"];
+      const next = value === "+1" || value === "-1" ? sizes[Math.min(2, Math.max(0, sizes.indexOf(was) + Number(value)))] : value;
+      prefs.set(key, next);
+      applyAppearance();
+      for (const inverse of result.undo || []) if (inverse.name === "set_setting" && inverse.arguments?.key === key) inverse.arguments = { ...inverse.arguments, value: was, previous: next };
+    }
     return result;
   }
   //: **An act's card, with no model** (CHAT_PLAN decision 38): the exact change
@@ -1063,7 +1075,7 @@
     let answerWhy = []; // how it was made (B30)
     let answerOffer = null; // a counted answer's offer (decision 70)
     let answerTip = ""; // the pick-up line, under the answer as in Chat (audit 1028 E52)
-    const answerPanels = []; // the app's panels under the answer (INBOX 1300 C06)
+    const answerPanels = [], answerActs = []; // the app's panels under the answer (INBOX 1300 C06); an act's card, run in place (L-chat-392)
     let composedNext = []; // a composed answer's own next questions (INBOX 725)
     let turnFrame = null; // what the composed answer showed, echoed with the next turn
     //: Kept beyond the callback that receives them, because the answer element
@@ -1205,7 +1217,7 @@
         },
         onTip: (event) => { answerTip = event.text || ""; },
         //: Drawn with the foot, once the answer's text is final.
-        onPanel: (event) => { replyOpenNow(event); answerPanels.push(event); },
+        onPanel: (event) => { replyOpenNow(event); answerPanels.push(event); }, onConfirm: (event) => answerActs.push(event),
         //: The chart a no-model answer made (a window's counts, a graph ask):
         //: the box above the answer, the same recipe Chat draws (L-chat-60).
         onChart: (event) => ensureModule("askHistory").then(() => {
@@ -1299,7 +1311,7 @@
         ensureModule("askCompose").then(() => { renderAskWhy(answerWhy); renderAskBoth(question, answerMeta, answerPanels); }).catch(() => {});
         if (answerOffer) ensureModule("askCompose").then(() => digestOffer(answerBox, answerOffer)).catch(() => {});
         if (answerTip) answerBox.appendChild(Object.assign(document.createElement("p"), { className: "muted answer-tip", textContent: answerTip }));
-        if (answerPanels.length) drawAnswerPanels(answerBox, answerPanels);
+        if (answerPanels.length) drawAnswerPanels(answerBox, answerPanels); answerActs.forEach((act) => renderToolConfirm(answerBox, act));
         //: `composed`, and `match_info` for each record's reason (INBOX 1310,
         //: `replyRecordCards`); only these, so a new meta key cannot steer it.
         finishReply(answerBox, { composed: answerMeta?.composed, match_info: answerMeta?.match_info });

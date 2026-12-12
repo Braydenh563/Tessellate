@@ -93,10 +93,12 @@ def test_the_run_route_refuses_a_step_it_does_not_run(client, session):
     assert response.status_code == 404
 
 
-def test_the_ask_box_says_where_acts_are_done(client, session):
-    out = _ask(client, "delete the boiler note", notes_only=True, use_tools=False)
-    #: The act registry names the act Ask read (decision 53).
-    assert out["text"] == "That is something to do (delete a note) rather than to look up: say it in Chat and it is done there, with Undo."
+def test_the_ask_box_runs_an_act_in_place(client, session):
+    #: Intent moved (L-chat-392): Ask no longer sends an act to Chat; it answers with the same line and card, so Ask, Chat and the popup agree.
+    _seed(session)
+    out = _ask(client, "delete the gym note", notes_only=True, use_tools=False)
+    assert "say it in Chat" not in out["text"]
+    assert [s["name"] for s in out["act"][0]["steps"]] == ["delete_note"]
 
 
 def test_with_a_model_in_agent_mode_the_agent_takes_the_act(ai_client, fake_ollama, session):

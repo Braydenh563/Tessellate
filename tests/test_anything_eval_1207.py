@@ -22,8 +22,8 @@ from tests._clock import pin_clock
 #: What the Chat composer gets wrong today (measured 2026-12-07, eval6).
 CHAT_FAILS = set(
     "dr01 dr02 dr04 dr07 ca08 un06 un10 eh01 eh02 eh03 eh04 eh06 eh07 eh08 in01 in05 in06 in12 in13 "
-    "se01 se02 se03 se04 se05 se06 se08 se09 se10 se11 ac02 ac08 ac10 ac12 ac13 re03 st02 st05 st06 st07 st08 "
-    "sg03 sg04 sg05 sg06 sg08 sg09 ad02 ad04 ad06 ad08 ad09 mn02 mn03 mn04 mn06 mn07 mn11 mn12 mn13 gd05 gd07 gd09".split()
+    "se01 se02 se03 se04 se05 se06 se08 se09 se10 se11 re03 st05 st06 st07 st08 "
+    "ad02 ad04 ad06 ad08 ad09 mn02 mn03 mn04 mn06 mn07 mn11 mn12 mn13 gd05 gd07 gd09".split()
 )
 
 #: What no agent tool can do today: no `until`, no cross-kind lister, no
@@ -31,8 +31,8 @@ CHAT_FAILS = set(
 #: reads that match no word by meaning.
 AGENT_FAILS = set(
     "dr01 dr02 dr03 dr04 dr05 dr06 dr07 dr08 dr09 dr10 dr11 eh01 eh02 eh03 eh04 eh05 eh06 eh07 eh08 "
-    "in01 in02 in06 in08 in11 in12 se02 se05 se09 se11 ac02 ac10 ac13 st02 st05 st06 st07 st08 "
-    "sg03 sg04 sg05 sg06 sg08 sg09 mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split()
+    "in01 in02 in06 in08 in11 in12 se02 se05 se09 se11 st05 st06 st07 st08 "
+    "mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split()
 )
 
 
@@ -80,7 +80,7 @@ def test_the_question_set_is_the_size_the_audit_claims():
     sizes = Counter(q.family for q in ev.QUESTIONS)
     assert min(sizes.values()) >= 6, sizes
     assert {"date range", "calculation", "units", "edit history", "inventory", "search objects", "actions",
-            "settings", "advise", "guide", "by meaning"} <= set(sizes)
+            "settings", "advise", "guide", "by meaning", "exact acts"} <= set(sizes)
 
 
 def test_the_fail_lists_name_real_questions():
