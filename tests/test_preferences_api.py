@@ -126,6 +126,14 @@ def test_export_csv_parses(client):
     assert rows[1][1] == 'tricky "quoted, csv" content'
 
 
+def test_export_csv_cells_cannot_be_formulas(client):
+    """L-ui-modernisation-416: a note title starting with = ran as a formula in a spreadsheet."""
+    _save(client, '=HYPERLINK("http://evil.example","click")')
+    response = client.get("/export/csv")
+    rows = list(csv.reader(io.StringIO(response.text)))
+    assert rows[1][1] == """'=HYPERLINK("http://evil.example","click")"""
+
+
 def test_preferences_roundtrip(client):
     assert client.get("/preferences").json()["recycle_bin_days"] == 30
     updated = client.put(
