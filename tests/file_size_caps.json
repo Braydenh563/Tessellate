@@ -137,7 +137,7 @@
  "src/tessellate/ai/tools/tool_read.py": 942,
  "src/tessellate/ai/tools/tool_table.py": 1483,
  "src/tessellate/ai/tools/whiteboard.py": 1104,
- "src/tessellate/ai/utilities.py": 1155,
+ "src/tessellate/ai/utilities.py": 1125,
  "src/tessellate/api/app.py": 1691,
  "src/tessellate/api/chat_request.py": 1027,
  "src/tessellate/api/chat_said.py": 1023,
