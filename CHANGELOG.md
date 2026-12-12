@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- The / menu puts the closer label first among prefix matches from four letters, so "/tabl" then Enter inserts Table, not Table of contents (L-documents-196).
 - Focus goes back to the document's ⋯ button after Copy app link, Print and Delete, and into the Extract notes panel as it opens, instead of falling to the page (L-documents-195).
 - Exported HTML has one opening h1 and no app-only aria-level on its headings (L-documents-194).
 - Find and replace opened from Read switches to Edit, so its panel shows (a phone opens a document in Read), and its fields and buttons are 44px targets on a phone (L-documents-192, L-documents-193).
