@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Composer: "Booked for 18 December at 10:30" is said as written, not "You booked for 18 December"; a thing set for a day is not the writer's act (L-chat-474, in part).
 - Composer: "what is cloud computing" leads with the sentence that says what it is, not a dated timetable line counted as three things (L-chat-471, in part).
 - Composer days: a note's "this week" schedule ("my uni days this week are Tuesday and Thursday") is that week, not every week, and a weekly habit on its day offers no "Remind me" chip (L-chat-473).
 - Chat: a quiz or flashcard deck made from the notes is no longer a source for "what do I know" or a day's recap; named by its title it still comes in (L-chat-477).
