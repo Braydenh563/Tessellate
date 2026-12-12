@@ -11,6 +11,7 @@ import json
 
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
@@ -143,6 +144,11 @@ def delete_node(node_id: int, db: Session = Depends(get_session)) -> dict:
 def create_sketch(
     sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session)
 ) -> WhiteboardSketch:
+    #: A resend from the board outbox (L-whiteboard-109) answers with the sketch its key already made.
+    if sketch_in.client_key:
+        made = db.scalars(select(WhiteboardSketch).where(WhiteboardSketch.client_key == sketch_in.client_key)).first()
+        if made is not None:
+            return made
     sketch = _add_sketch(db, sketch_in)
     db.commit()
     db.refresh(sketch)

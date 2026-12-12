@@ -122,6 +122,7 @@ function noteServerUp() {
     serverDownNote = null;
   }
   flushNoteOutbox(); // notes kept on this device while it was gone
+  window.wbInstances?.outbox.flush(); // board writes kept on this tab (L-whiteboard-109)
 }
 
 function scheduleServerDownRetry() {
