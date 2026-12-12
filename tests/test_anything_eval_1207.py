@@ -26,7 +26,7 @@ CHAT_FAILS = set(
 
 #: What no agent tool can do today (measured 2026-12-12 on the merge of lanes 2 and 7):
 #: the exact and compound rows L-chat-423 owns, and reads that match no word by meaning.
-AGENT_FAILS = set("in15 in16 se12 mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split())
+AGENT_FAILS = set("mn02 mn03 mn04 mn05 mn06 mn07 mn11 mn12 mn13".split())
 
 
 @pytest.fixture(scope="module")

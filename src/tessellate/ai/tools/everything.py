@@ -89,10 +89,10 @@ def _edited(made: datetime | None, edited: datetime | None) -> datetime | None:
 class _Item:
     """One listed thing; `stamps` is made and edited, the two the window reads."""
 
-    __slots__ = ("kind", "id", "title", "made", "edited", "extra")
+    __slots__ = ("kind", "id", "title", "made", "edited", "extra", "body")
 
-    def __init__(self, kind: str, row_id: int, title: str, made, edited=None, **extra) -> None:  # noqa: ANN001
-        self.kind, self.id, self.title = kind, row_id, title
+    def __init__(self, kind: str, row_id: int, title: str, made, edited=None, body: str = "", **extra) -> None:  # noqa: ANN001
+        self.kind, self.id, self.title, self.body = kind, row_id, title, body
         self.made, self.edited, self.extra = _naive(made), _edited(made, edited), extra
 
     def latest(self) -> datetime:
@@ -128,7 +128,7 @@ def _notes(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
         text = _readable(entry)
         kind = "meeting" if meetings.is_meeting(text, manager.entry_tags(entry)) else "note"
         if kind in kinds:
-            out.append(_Item(kind, entry.id, _title_of(text, "Untitled note"), entry.created_at, entry.edited_at))
+            out.append(_Item(kind, entry.id, _title_of(text, "Untitled note"), entry.created_at, entry.edited_at, text))
     return out
 
 
@@ -166,7 +166,7 @@ def _documents(session: Session, since, until, kinds: set[str]) -> list[_Item]: 
         ftype = filetypes.normalise(doc.file_type)
         kind = "deck" if doc.id in deck_ids else "diagram" if ftype in _DIAGRAM_TYPES else "code" if filetypes.is_code(ftype) else "document"
         if kind in kinds:
-            out.append(_Item(kind, doc.id, _clip(doc.title or "Untitled", 80), doc.created_at, doc.updated_at, file_type=ftype))
+            out.append(_Item(kind, doc.id, _clip(doc.title or "Untitled", 80), doc.created_at, doc.updated_at, doc.content or "", file_type=ftype))
     return out
 
 
@@ -285,14 +285,18 @@ def _page(items: list[_Item], args: dict, default_limit: int = DEFAULT_LIST_LIMI
     return [i.row() for i in shown], page
 
 
+def _terms(query) -> list[list[str]]:  # noqa: ANN001
+    """The words of a query, one list per alternative: "confirm email | Harbor" is two asks answered in one call."""
+    return [words for part in str(query or "").lower().split("|") if (words := part.split())]
+
+
 def _list_everything(session: Session, args: dict) -> dict:
     """Every kind of thing in the notebook by the day it was made or edited: "what did I make between 3 and 17 November"."""
     kinds = {k for part in str(args.get("kind") or "").replace("|", ",").split(",") if (k := kind_of(part))}
     since, until = args.get("since"), args.get("until")
     items = _by_filter(gather(session, kinds, since, until), _by_arg(args), since, until)
-    words = str(args.get("query") or "").lower().split()
-    if words:
-        items = [i for i in items if all(w in i.title.lower() for w in words)]
+    if terms := _terms(args.get("query")):
+        items = [i for i in items if any(all(w in f"{i.title} {i.body}".lower() for w in term) for term in terms)]
     counts: dict[str, int] = {}
     for item in items:
         counts[item.kind] = counts.get(item.kind, 0) + 1

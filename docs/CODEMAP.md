@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9617, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13671, test files 3994, tests 28261, plan headings 703, app scripts 43, boot scripts 58, script files 635.
+Counts: frontend functions 9617, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13674, test files 3995, tests 28268, plan headings 703, app scripts 43, boot scripts 58, script files 635.
 
 ## Frontend functions (9617)
 
@@ -997,27 +997,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `applyFeatureModel` | frontend/js/ai-tools.js:253 |
-| `applyPalette` | frontend/js/ai-tools.js:793 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:727 |
+| `applyPalette` | frontend/js/ai-tools.js:794 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:728 |
 | `featureModelChoiceLabel` | frontend/js/ai-tools.js:245 |
 | `featureModelMenuItem` | frontend/js/ai-tools.js:289 |
 | `featureModelRow` | frontend/js/ai-tools.js:239 |
 | `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `flushUiState` | frontend/js/ai-tools.js:594 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:762 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:530 |
+| `flushUiState` | frontend/js/ai-tools.js:595 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:763 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:531 |
 | `placeChatModelPanel` | frontend/js/ai-tools.js:163 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:748 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:749 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
 | `renderFeatureModels` | frontend/js/ai-tools.js:275 |
-| `saveUiState` | frontend/js/ai-tools.js:590 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:675 |
+| `saveUiState` | frontend/js/ai-tools.js:591 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:676 |
 | `syncFeatureModelSelects` | frontend/js/ai-tools.js:323 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:577 |
-| `uiStatePayload` | frontend/js/ai-tools.js:564 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:716 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:643 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:578 |
+| `uiStatePayload` | frontend/js/ai-tools.js:565 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:717 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:644 |
 | `wireFeatureModelSelects` | frontend/js/ai-tools.js:388 |
 
 ### frontend/js/phone-settings-jump.js (2)
@@ -8580,44 +8580,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `calcFigure` | frontend/js/reply-kit.js:743 |
-| `openCalculator` | frontend/js/reply-kit.js:467 |
+| `calcFigure` | frontend/js/reply-kit.js:741 |
+| `openCalculator` | frontend/js/reply-kit.js:465 |
 | `renderRelatedElsewhere` | frontend/js/reply-kit.js:73 |
 | `renderReplyPanel` | frontend/js/reply-kit.js:28 |
-| `renderToolsUnsupportedNotice` | frontend/js/reply-kit.js:950 |
-| `replyByHelpPanel` | frontend/js/reply-kit.js:1001 |
-| `replyByHover` | frontend/js/reply-kit.js:1022 |
-| `replyByline` | frontend/js/reply-kit.js:1054 |
-| `replyBylineFacts` | frontend/js/reply-kit.js:979 |
-| `replyCalcActions` | frontend/js/reply-kit.js:620 |
-| `replyCalcBuild` | frontend/js/reply-kit.js:495 |
-| `replyCalcPanel` | frontend/js/reply-kit.js:442 |
-| `replyCalcResult` | frontend/js/reply-kit.js:712 |
-| `replyCalcShow` | frontend/js/reply-kit.js:753 |
-| `replyCalcWork` | frontend/js/reply-kit.js:456 |
+| `renderToolsUnsupportedNotice` | frontend/js/reply-kit.js:948 |
+| `replyByHelpPanel` | frontend/js/reply-kit.js:999 |
+| `replyByHover` | frontend/js/reply-kit.js:1020 |
+| `replyByline` | frontend/js/reply-kit.js:1052 |
+| `replyBylineFacts` | frontend/js/reply-kit.js:977 |
+| `replyCalcActions` | frontend/js/reply-kit.js:618 |
+| `replyCalcBuild` | frontend/js/reply-kit.js:493 |
+| `replyCalcPanel` | frontend/js/reply-kit.js:440 |
+| `replyCalcResult` | frontend/js/reply-kit.js:710 |
+| `replyCalcShow` | frontend/js/reply-kit.js:751 |
+| `replyCalcWork` | frontend/js/reply-kit.js:454 |
 | `replyCompare` | frontend/js/reply-kit.js:178 |
 | `replyDrawAll` | frontend/js/reply-kit.js:39 |
 | `replyFillMeters` | frontend/js/reply-kit.js:198 |
-| `replyFinish` | frontend/js/reply-kit.js:783 |
-| `replyFoldLong` | frontend/js/reply-kit.js:1137 |
-| `replyGist` | frontend/js/reply-kit.js:1132 |
+| `replyFinish` | frontend/js/reply-kit.js:781 |
+| `replyFoldLong` | frontend/js/reply-kit.js:1135 |
+| `replyGist` | frontend/js/reply-kit.js:1130 |
 | `replyMeter` | frontend/js/reply-kit.js:165 |
 | `replyMonthName` | frontend/js/reply-kit.js:206 |
-| `replyNoteCard` | frontend/js/reply-kit.js:1230 |
-| `replyNoteEntry` | frontend/js/reply-kit.js:1179 |
-| `replyNoteId` | frontend/js/reply-kit.js:1174 |
-| `replyNotePreviews` | frontend/js/reply-kit.js:1183 |
+| `replyNoteCard` | frontend/js/reply-kit.js:1228 |
+| `replyNoteEntry` | frontend/js/reply-kit.js:1177 |
+| `replyNoteId` | frontend/js/reply-kit.js:1172 |
+| `replyNotePreviews` | frontend/js/reply-kit.js:1181 |
 | `replyOpenPanel` | frontend/js/reply-kit.js:269 |
 | `replyPanelShell` | frontend/js/reply-kit.js:49 |
-| `replyPeekLink` | frontend/js/reply-kit.js:1202 |
-| `replyRecordCards` | frontend/js/reply-kit.js:832 |
-| `replyReveal` | frontend/js/reply-kit.js:1100 |
-| `replyRevealWanted` | frontend/js/reply-kit.js:1095 |
+| `replyPeekLink` | frontend/js/reply-kit.js:1200 |
+| `replyRecordCards` | frontend/js/reply-kit.js:830 |
+| `replyReveal` | frontend/js/reply-kit.js:1098 |
+| `replyRevealWanted` | frontend/js/reply-kit.js:1093 |
 | `replySpark` | frontend/js/reply-kit.js:141 |
 | `replyStatCard` | frontend/js/reply-kit.js:109 |
 | `replyStatCards` | frontend/js/reply-kit.js:211 |
-| `replyStatsPanel` | frontend/js/reply-kit.js:299 |
-| `replyTimelinePanel` | frontend/js/reply-kit.js:333 |
+| `replyStatsPanel` | frontend/js/reply-kit.js:297 |
+| `replyTimelinePanel` | frontend/js/reply-kit.js:331 |
 
 ### frontend/js/reveal-targets.js (21)
 
@@ -17112,7 +17112,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13671)
+## Backend modules (13674)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -25247,17 +25247,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_best_snippets` | src/tessellate/ai/tools/documents.py:116 |
-| `_create_document` | src/tessellate/ai/tools/documents.py:196 |
-| `_delete_document` | src/tessellate/ai/tools/documents.py:246 |
+| `_best_snippets` | src/tessellate/ai/tools/documents.py:119 |
+| `_create_document` | src/tessellate/ai/tools/documents.py:199 |
+| `_delete_document` | src/tessellate/ai/tools/documents.py:249 |
 | `_document_filters` | src/tessellate/ai/tools/documents.py:52 |
-| `_edit_document` | src/tessellate/ai/tools/documents.py:266 |
-| `_get_document` | src/tessellate/ai/tools/documents.py:140 |
+| `_edit_document` | src/tessellate/ai/tools/documents.py:269 |
+| `_get_document` | src/tessellate/ai/tools/documents.py:143 |
 | `_list_documents` | src/tessellate/ai/tools/documents.py:60 |
 | `_text_filter` | src/tessellate/ai/tools/documents.py:29 |
 | `_window_filter` | src/tessellate/ai/tools/documents.py:39 |
 
-### src/tessellate/ai/tools/everything.py (23)
+### src/tessellate/ai/tools/everything.py (24)
 
 | Name | File:line |
 |---|---|
@@ -25269,8 +25269,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_files` | src/tessellate/ai/tools/everything.py:173 |
 | `_goals` | src/tessellate/ai/tools/everything.py:212 |
 | `_graph_views` | src/tessellate/ai/tools/everything.py:222 |
-| `_list_boards` | src/tessellate/ai/tools/everything.py:311 |
-| `_list_everything` | src/tessellate/ai/tools/everything.py:288 |
+| `_list_boards` | src/tessellate/ai/tools/everything.py:315 |
+| `_list_everything` | src/tessellate/ai/tools/everything.py:293 |
 | `_naive` | src/tessellate/ai/tools/everything.py:66 |
 | `_notes` | src/tessellate/ai/tools/everything.py:118 |
 | `_page` | src/tessellate/ai/tools/everything.py:277 |
@@ -25278,23 +25278,26 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_reminders` | src/tessellate/ai/tools/everything.py:204 |
 | `_scope` | src/tessellate/ai/tools/everything.py:113 |
 | `_summary` | src/tessellate/ai/tools/everything.py:271 |
+| `_terms` | src/tessellate/ai/tools/everything.py:288 |
 | `_title_of` | src/tessellate/ai/tools/everything.py:109 |
-| `board_hits` | src/tessellate/ai/tools/everything.py:332 |
+| `board_hits` | src/tessellate/ai/tools/everything.py:336 |
 | `board_items` | src/tessellate/ai/tools/everything.py:135 |
 | `gather` | src/tessellate/ai/tools/everything.py:238 |
 | `kind_of` | src/tessellate/ai/tools/everything.py:54 |
 | `on` | src/tessellate/ai/tools/everything.py:72 |
 
-### src/tessellate/ai/tools/files.py (7)
+### src/tessellate/ai/tools/files.py (9)
 
 | Name | File:line |
 |---|---|
-| `_attachment_row` | src/tessellate/ai/tools/files.py:122 |
+| `_attachment_row` | src/tessellate/ai/tools/files.py:136 |
 | `_file_text` | src/tessellate/ai/tools/files.py:70 |
+| `_made` | src/tessellate/ai/tools/files.py:100 |
 | `_matches` | src/tessellate/ai/tools/files.py:81 |
-| `_media_row` | src/tessellate/ai/tools/files.py:100 |
-| `_read_file` | src/tessellate/ai/tools/files.py:200 |
-| `_search_files` | src/tessellate/ai/tools/files.py:138 |
+| `_media_row` | src/tessellate/ai/tools/files.py:114 |
+| `_note_title` | src/tessellate/ai/tools/files.py:107 |
+| `_read_file` | src/tessellate/ai/tools/files.py:215 |
+| `_search_files` | src/tessellate/ai/tools/files.py:153 |
 | `_words` | src/tessellate/ai/tools/files.py:40 |
 
 ### src/tessellate/ai/tools/history.py (12)
@@ -35222,7 +35225,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28261)
+## Tests (28268)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35257,7 +35260,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_afterunlock_disarm.py | 1 |
 | tests/test_agent_change_diff_276.py | 6 |
 | tests/test_agent_context.py | 7 |
-| tests/test_agent_everything_1207.py | 44 |
+| tests/test_agent_everything_1207.py | 47 |
 | tests/test_agent_followthrough.py | 7 |
 | tests/test_agent_foot_height.py | 2 |
 | tests/test_agent_foot_two_tiers.py | 5 |
@@ -37109,6 +37112,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_treemap.py | 5 |
 | tests/test_graph_untangle_1400.py | 10 |
 | tests/test_graph_untangle_scale.py | 3 |
+| tests/test_graph_view_find_l422.py | 4 |
 | tests/test_graph_view_link_kinds.py | 3 |
 | tests/test_graph_view_positions.py | 6 |
 | tests/test_graph_w26_1111.py | 4 |
