@@ -114,3 +114,28 @@ def test_the_reply_says_when_the_message_lost_its_middle():
 
     kit, after = frontend_text("reply-kit.js"), frontend_text("chat-turn-after.js")
     assert "so its middle was left out." in kit and "clipped: t.stats?.composition?.question_clipped" in after
+
+
+def test_a_save_does_not_wait_out_a_slow_model(ai_client, fake_ollama, monkeypatch):
+    """L-chat-515: POST /entries took 15.1 s with a 25 s model; the save now waits the short foreground wait only,
+    stores the note as a stand-in, and the model's answer refiles it when it lands."""
+    import threading
+    import time
+
+    from tessellate.entry import capture
+
+    monkeypatch.setattr(capture, "FOREGROUND_FILING_SECONDS", 0.3)
+    release = threading.Event()
+    real_chat = fake_ollama.chat
+
+    def slow_chat(model, messages, mode=None):
+        release.wait(10)  # held, not slept (L-general-70)
+        return real_chat(model, messages, mode)
+
+    monkeypatch.setattr(fake_ollama, "chat", slow_chat)
+    started = time.monotonic()
+    made = ai_client.post("/entries", json={"content": "a recipe for lentil soup with cumin"})
+    took = time.monotonic() - started
+    release.set()
+    assert made.status_code == 201 and took < 2.0, took
+    assert ai_client.get(f"/entries/{made.json()['id']}/filing").json()["filing_state"] in ("standin", "auto")
