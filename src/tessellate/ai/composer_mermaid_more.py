@@ -96,8 +96,9 @@ def _says(note: dict, stems: list[str]) -> bool:
 
 def _after(question: str, cut: str = "") -> str:
     """The words after "of", "for" or "from" (up to `cut`), the subject as said."""
-    found = re.search(rf"\b(?:of|for|from|showing|about)\s+(.+?)(?:{cut}|$)", question, re.I) if cut else re.search(r"\b(?:of|for|from|showing|about)\s+(.+)$", question, re.I)
-    return re.sub(r"[?.!]+$", "", found.group(1)).strip() if found else ""
+    said = " ".join(question.split())  # one space between words, so no run of spaces is read two ways (CodeQL ReDoS)
+    found = re.search(rf"\b(?:of|for|from|showing|about) (.+?)(?:{cut}|$)", said, re.I) if cut else re.search(r"\b(?:of|for|from|showing|about) (.+)$", said, re.I)
+    return found.group(1).rstrip("?.!").strip() if found else ""
 
 
 def _name(note: dict) -> str:
@@ -350,7 +351,8 @@ def _scale(scores: list[tuple[float, float | None]]) -> list[float]:
 
 def _quadrant_axes(question: str) -> tuple[str, str]:
     """The two axes asked ("by effort and value"), else urgency and importance for a priority ask, else effort and value."""
-    axes = re.search(r"\bby\s+([a-z][\w-]*(?:\s[a-z][\w-]*)?)\s+(?:and|&|vs\.?|versus)\s+([a-z][\w-]*(?:\s[a-z][\w-]*)?)\W*$", question, re.I)
+    said = " ".join(question.split()).rstrip(" ?.!,;:-")  # the end trimmed first, so the tail is read one way (CodeQL ReDoS)
+    axes = re.search(r"\bby ([a-z][\w-]*(?: [a-z][\w-]*)?) (?:and|&|vs\.?|versus) ([a-z][\w-]*(?: [a-z][\w-]*)?)$", said, re.I)
     if axes:
         return axes.group(1).lower(), axes.group(2).lower()
     return ("urgency", "importance") if re.search(r"priority|eisenhower", question, re.I) else ("effort", "value")
@@ -364,7 +366,7 @@ def _left_out(left: list[str], x: str, y: str) -> str:
 
 def _quadrant(question: str, notes: list[dict]) -> dict:
     x, y = _quadrant_axes(question)
-    said = " ".join(_words(_after(question, r"\s+by\s+")))
+    said = " ".join(_words(_after(question, " by ")))
     stems = _stems(said.split())
     on = [n for n in notes if (n.get("content") or "").strip() and (not stems or _says(n, stems))]
     placed, left = _scored(on, x, y)
@@ -465,7 +467,7 @@ def _subject(question: str) -> str:
     """What the sequence ask names ("the login steps"), without "in my notes"."""
     found = _ASK.match(" ".join(question.split()))
     subject = (found.group("what") or _after(question)) if found else ""
-    return re.sub(r"\s+(?:in|from|on)\s+(?:my|the|this)\s+notes?$|\s+notes?$", "", subject.strip(), flags=re.I)
+    return re.sub(r" (?:in|from|on) (?:my|the|this) notes?$| notes?$", "", " ".join(subject.split()), flags=re.I)
 
 
 def _sequence_note(question: str, notes: list[dict], open_id: int | None) -> tuple[dict | None, str]:
