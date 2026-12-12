@@ -80,6 +80,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- A board left open on the Library keeps its address after a trip to another tab, so a reload reopens it rather than the All list (L-whiteboard-112).
+
 - A link to a board that is gone (no note, or in the bin) now says so and opens the boards list, instead of an empty board that saved nothing: the state route answers 404 (L-whiteboard-111).
 
 - A slow boot no longer skips the quick-note outbox warm-up: app.js's 3 s timer waits for the parse, since `ensureModule` needs lazy-entries.js (it threw 'lazyFiles is not defined' about 1 boot in 25 under load) (L-world-class-949).

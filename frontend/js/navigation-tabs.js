@@ -1,6 +1,13 @@
 // navigation-tabs.js: tab switching and skeletons, out of navigation.js (L-world-class-914 size cap).
 // Classic script, loaded right after navigation.js, so top-level order is unchanged.
 
+//: The address names what the tab shows, not only the tab (L-whiteboard-112): a board left open on the Library
+//: came back as '#/library', so a reload dropped to the All list.
+function tabSectionOnScreen(name) {
+  const shown = (id) => document.getElementById(id) && !document.getElementById(id).classList.contains("hidden");
+  return name === "library" && window.currentBoardId && shown("wb-canvas-view") && shown("library-view-whiteboard") ? `board:${window.currentBoardId}` : null;
+}
+
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   surfaceBuild(name);
@@ -21,7 +28,7 @@ async function switchTab(name) {
   const from = prefs.get("activeTab", null);
   if (name === "library" || name === "documents") window.docParked = false;
   else if (from === "documents") window.docParked = typeof docIsOpen === "function" && docIsOpen();
-  recordTabVisit(name);
+  recordTabVisit(name, tabSectionOnScreen(name));
   //: The next 400ms belong to the page arriving (INBOX 580): the companion's
   //: paced animations hold still through them (`nameMarkBuddyTempo`), so the
   //: main thread's frames go to the new page.
