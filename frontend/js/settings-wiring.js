@@ -318,7 +318,6 @@ function lockFailed(error) {
     $("lock-error").textContent = "";
     $("lock-password").removeAttribute("aria-invalid");
     $("lock-password").focus();
-    //: An Enter pressed inside the wait is kept and sent now (L-ui-modernisation-430: it was dropped without a word).
     if (submit._queued && !(submit._queued = false)) submitLockForm();
   };
   tick();
@@ -367,12 +366,7 @@ async function submitLockForm() {
   if (mode === "setup" && submitLockForm.weakSeen !== password) {
     submitLockForm.weakSeen = password;
     const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
-    if (warning) {
-      $("lock-weak").textContent = warning;
-      $("lock-weak").classList.remove("hidden");
-      $("lock-submit").textContent = "Use it anyway";
-      return;
-    }
+    if (warning) return ($("lock-weak").textContent = warning, $("lock-weak").classList.remove("hidden"), ($("lock-submit").textContent = "Use it anyway"));
   }
   try {
     lockOpened(await lockRequest(mode, password, errorLine), mode, password);

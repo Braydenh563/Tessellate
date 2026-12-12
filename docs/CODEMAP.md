@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9665, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13925, test files 4080, tests 28737, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9665, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13925, test files 4080, tests 28738, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9665)
 
@@ -1135,43 +1135,43 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeOverlay` | frontend/js/settings-wiring.js:927 |
-| `captureCountText` | frontend/js/settings-wiring.js:1531 |
-| `captureShortcutKey` | frontend/js/settings-wiring.js:1253 |
-| `clearStagedImages` | frontend/js/settings-wiring.js:1878 |
-| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1179 |
-| `closeShortcuts` | frontend/js/settings-wiring.js:1283 |
-| `comboFromEvent` | frontend/js/settings-wiring.js:1215 |
-| `fileDropBox` | frontend/js/settings-wiring.js:1782 |
-| `flashSaved` | frontend/js/settings-wiring.js:567 |
-| `hideChordGuide` | frontend/js/settings-wiring.js:1197 |
-| `inEditable` | frontend/js/settings-wiring.js:925 |
-| `loadForgottenOrder` | frontend/js/settings-wiring.js:1383 |
-| `loadShortcuts` | frontend/js/settings-wiring.js:1049 |
-| `localizeStaticChords` | frontend/js/settings-wiring.js:1092 |
+| `activeOverlay` | frontend/js/settings-wiring.js:921 |
+| `captureCountText` | frontend/js/settings-wiring.js:1525 |
+| `captureShortcutKey` | frontend/js/settings-wiring.js:1247 |
+| `clearStagedImages` | frontend/js/settings-wiring.js:1872 |
+| `closeOverlaysForChord` | frontend/js/settings-wiring.js:1173 |
+| `closeShortcuts` | frontend/js/settings-wiring.js:1277 |
+| `comboFromEvent` | frontend/js/settings-wiring.js:1209 |
+| `fileDropBox` | frontend/js/settings-wiring.js:1776 |
+| `flashSaved` | frontend/js/settings-wiring.js:561 |
+| `hideChordGuide` | frontend/js/settings-wiring.js:1191 |
+| `inEditable` | frontend/js/settings-wiring.js:919 |
+| `loadForgottenOrder` | frontend/js/settings-wiring.js:1377 |
+| `loadShortcuts` | frontend/js/settings-wiring.js:1043 |
+| `localizeStaticChords` | frontend/js/settings-wiring.js:1086 |
 | `lockFail` | frontend/js/settings-wiring.js:287 |
 | `lockFailed` | frontend/js/settings-wiring.js:299 |
-| `lockOpened` | frontend/js/settings-wiring.js:386 |
-| `lockRequest` | frontend/js/settings-wiring.js:431 |
-| `mapEditorShown` | frontend/js/settings-wiring.js:922 |
-| `matchesShortcut` | frontend/js/settings-wiring.js:1233 |
-| `notebookLocked` | frontend/js/settings-wiring.js:552 |
+| `lockOpened` | frontend/js/settings-wiring.js:380 |
+| `lockRequest` | frontend/js/settings-wiring.js:425 |
+| `mapEditorShown` | frontend/js/settings-wiring.js:916 |
+| `matchesShortcut` | frontend/js/settings-wiring.js:1227 |
+| `notebookLocked` | frontend/js/settings-wiring.js:546 |
 | `persistSavedSearches` | frontend/js/settings-wiring.js:54 |
-| `renderCaptureFiles` | frontend/js/settings-wiring.js:1496 |
-| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1463 |
-| `renderInstallRow` | frontend/js/settings-wiring.js:1704 |
+| `renderCaptureFiles` | frontend/js/settings-wiring.js:1490 |
+| `renderEntryAttachmentChips` | frontend/js/settings-wiring.js:1457 |
+| `renderInstallRow` | frontend/js/settings-wiring.js:1698 |
 | `renderSavedSearches` | frontend/js/settings-wiring.js:17 |
-| `restampShortcutHints` | frontend/js/settings-wiring.js:1102 |
-| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1870 |
+| `restampShortcutHints` | frontend/js/settings-wiring.js:1096 |
+| `rewriteStagedUrls` | frontend/js/settings-wiring.js:1864 |
 | `saveCurrentSearch` | frontend/js/settings-wiring.js:62 |
-| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1203 |
+| `saveShortcutOverrides` | frontend/js/settings-wiring.js:1197 |
 | `savedSearches` | frontend/js/settings-wiring.js:13 |
-| `singleKeysOn` | frontend/js/settings-wiring.js:1911 |
-| `stagedImageUrl` | frontend/js/settings-wiring.js:1863 |
-| `stampShortcutTitles` | frontend/js/settings-wiring.js:1078 |
-| `submitLockForm` | frontend/js/settings-wiring.js:326 |
-| `textCounts` | frontend/js/settings-wiring.js:1521 |
-| `wordCount` | frontend/js/settings-wiring.js:1516 |
+| `singleKeysOn` | frontend/js/settings-wiring.js:1905 |
+| `stagedImageUrl` | frontend/js/settings-wiring.js:1857 |
+| `stampShortcutTitles` | frontend/js/settings-wiring.js:1072 |
+| `submitLockForm` | frontend/js/settings-wiring.js:325 |
+| `textCounts` | frontend/js/settings-wiring.js:1515 |
+| `wordCount` | frontend/js/settings-wiring.js:1510 |
 
 ### frontend/js/spaces-find.js (24)
 
@@ -7873,7 +7873,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteFormParts` | frontend/js/note-edit-panels.js:211 |
 | `offerKeptNoteEdit` | frontend/js/note-edit-panels.js:736 |
 | `openBookmarkAttachPicker` | frontend/js/note-edit-panels.js:176 |
-| `renderEditForm` | frontend/js/note-edit-panels.js:236 |
+| `renderEditForm` | frontend/js/note-edit-panels.js:238 |
 | `renderNoteBookmarksWhileEditing` | frontend/js/note-edit-panels.js:84 |
 | `renderRelatedWhileEditing` | frontend/js/note-edit-panels.js:27 |
 | `restoreKeptNoteEdit` | frontend/js/note-edit-panels.js:223 |
@@ -32861,16 +32861,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_now` | src/tessellate/core/selfcheck.py:61 |
 | `_stamp` | src/tessellate/core/selfcheck.py:82 |
 | `_title` | src/tessellate/core/selfcheck.py:183 |
-| `forget_offer` | src/tessellate/core/selfcheck.py:300 |
-| `last_report` | src/tessellate/core/selfcheck.py:295 |
+| `forget_offer` | src/tessellate/core/selfcheck.py:308 |
+| `last_report` | src/tessellate/core/selfcheck.py:303 |
 | `missing_files` | src/tessellate/core/selfcheck.py:190 |
 | `note` | src/tessellate/core/selfcheck.py:66 |
 | `observe_folders` | src/tessellate/core/selfcheck.py:101 |
 | `observe_start` | src/tessellate/core/selfcheck.py:109 |
 | `recreate_folders` | src/tessellate/core/selfcheck.py:131 |
 | `reset_for_tests` | src/tessellate/core/selfcheck.py:74 |
-| `restore_offer` | src/tessellate/core/selfcheck.py:306 |
-| `run` | src/tessellate/core/selfcheck.py:255 |
+| `restore_offer` | src/tessellate/core/selfcheck.py:314 |
+| `run` | src/tessellate/core/selfcheck.py:263 |
 | `set_aside` | src/tessellate/core/selfcheck.py:86 |
 | `set_aside_damaged_database` | src/tessellate/core/selfcheck.py:115 |
 | `stray_recordings` | src/tessellate/core/selfcheck.py:227 |
@@ -35627,7 +35627,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28737)
+## Tests (28738)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37186,7 +37186,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_engine_budgets.py | 3 |
 | tests/test_engine_dialogue.py | 12 |
 | tests/test_engine_identity.py | 6 |
-| tests/test_engine_moved_1027.py | 8 |
+| tests/test_engine_moved_1027.py | 9 |
 | tests/test_engine_phase6_spec.py | 43 |
 | tests/test_engine_plan.py | 24 |
 | tests/test_engine_probe_step0.py | 12 |

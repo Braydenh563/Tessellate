@@ -229,15 +229,23 @@ def stray_recordings(session, data_dir: Path) -> int:  # noqa: ANN001  # an SQLA
     (binned rows included), older than `STRAY_AGE_S`; answers how many."""
     from sqlalchemy import select
 
-    from tessellate.core.database import Recording, impersonate_workspace
-    from tessellate.entry.bin import including_binned
+    from tessellate.core.database import INCLUDE_BINNED, Recording, impersonate_workspace
 
     found = _names(Path(data_dir) / "recordings")
     if not found:
         return 0
     # Every space and the bin: a binned recording's audio is still its own.
-    with impersonate_workspace(session, "all"), including_binned(session):
-        rows = session.execute(select(Recording.filename)).all()
+    # Set by hand: `entry.bin` imports `core.recordings`, which imports `core.deps`, which reaches here.
+    was = session.info.get(INCLUDE_BINNED)
+    session.info[INCLUDE_BINNED] = True
+    try:
+        with impersonate_workspace(session, "all"):
+            rows = session.execute(select(Recording.filename)).all()
+    finally:
+        if was is None:
+            session.info.pop(INCLUDE_BINNED, None)
+        else:
+            session.info[INCLUDE_BINNED] = was
     named = {Path(name).name for (name,) in rows if name}
     cutoff = _now().timestamp() - STRAY_AGE_S
     removed = 0
