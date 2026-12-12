@@ -163,12 +163,30 @@ def _summary(ctx: Ctx, topic: str, level: int) -> Reply | None:
     notes, reply = _target(ctx, topic, "Summarise", "summarise", strict=True)
     if not notes:
         return reply
-    if re.search(r"\bnotes\b", topic or "", re.I) and len(notes) > 1 and not re.search(r"\bthis\b", topic or "", re.I):
-        return _summaries(ctx, notes, _subject(topic))
+    if (many := _plural(ctx, topic, notes)) is not None:
+        return many
     parts = study.summary(str(notes[0].get("content") or ""), level)
     if not parts:
         return Reply(_list_said(notes[0]) or _too_little(notes[0]))
     return Reply(_summary_text(ctx, notes, parts, level))
+
+
+def _plural(ctx: Ctx, topic: str, notes: list[dict]) -> Reply | None:
+    """"summarise my X notes": every note of the set, else None."""
+    if not re.search(r"\bnotes\b", topic or "", re.I) or re.search(r"\bthis\b", topic or "", re.I):
+        return None
+    #: "summarise my social skills notes" names one note's subject: the notes tagged as it is are the set (L-chat-485).
+    notes = notes if len(notes) > 1 else _kin(ctx, notes[0])
+    return _summaries(ctx, notes, _subject(topic)) if len(notes) > 1 else None
+
+
+def _kin(ctx: Ctx, note: dict) -> list[dict]:
+    """`note` first, then the notes that share a tag with it (its category when it has none)."""
+    def marks(n: dict) -> set[str]:
+        return {str(t).lower() for t in n.get("tags") or []} or {"@" + str(n.get("category") or "").lower()} - {"@"}
+
+    own = marks(note)
+    return [note, *(n for n in ctx.notes if n is not note and n.get("id") != note.get("id") and own & marks(n))]
 
 
 def _subject(topic: str) -> str:
@@ -183,6 +201,9 @@ def _too_little(note: dict) -> str:
     body = " ".join(str(note.get("content") or "").split())
     title = composer_frame.note_title(note)
     rest = body[len(title):].strip(" :-") if body.startswith(title) else body
+    #: A title-less line longer than its name is said whole, never ": ."; a line that is all name is only a title (L-chat-485).
+    if not re.search(r"\w", rest) and body != title and not str(note.get("content") or "").lstrip().startswith("#"):
+        rest = body
     if not rest:
         return f"{_link(note)} is only a title, so there is nothing more to summarise."
     return f"{_link(note)} is short, so here it is whole: {rest[:240]}"
@@ -202,7 +223,8 @@ def _summary_line(note: dict) -> str:
     body = " ".join(_stopped(sents) for _t, sents in parts[:3] if sents)
     body = " ".join(re.split(r"(?<=[.!?])\s+", body)[:4]) if len(parts) < 2 else body
     body = composer_frame.name_rest(note, body) or _items_line(str(note.get("content") or ""))
-    return f"- {_link(note)}: {body or 'Only a title, nothing more to say.'}"
+    #: A one-line note's name is all of it: the line is the name, never "Only a title" (L-chat-485).
+    return f"- {_link(note)}: {body}" if body else f"- {_link(note)}"
 
 
 _LIST_LINE = lazy_compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(\[[ xX]\]\s+)?(.+?)\s*$", re.M)

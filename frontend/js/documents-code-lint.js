@@ -50,7 +50,9 @@
             if (seen.has(id)) found(out, c.from, c.from + (c.firstChild ? c.firstChild.to - c.from : 1), `Duplicate key “${key}”: the later value replaces the earlier one`, "dup-key");
             else seen.set(id, true);
           }
-        } else if (TEST_PARENT.has(ref.node.parent?.name) && name === "ParenthesizedExpression") {
+        //: The name first: `ref.node` builds a node object, and asking every
+        //: node for its parent was most of the walk (L-timeline-21).
+        } else if (name === "ParenthesizedExpression" && TEST_PARENT.has(ref.node.parent?.name)) {
           //: `if (a = b)`; one more pair of parentheses, `if ((a = b))`, is the usual way to say it is meant.
           const inner = ref.node.firstChild?.nextSibling;
           if (inner && inner.name === "AssignmentExpression" && inner.getChild("Equals")) {

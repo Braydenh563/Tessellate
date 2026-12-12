@@ -288,6 +288,13 @@
 
   window.addEventListener("pointerdown", objDragArm, true);
 
+  //: The top element at a point not inside `skip`: a hit test that stops at the first hit, the whole stack only when
+  //: that is `skip` (L-general-508: 5 to 9 ms against 11 to 15 ms a call at 4x, 20 calls in a 30-step wheel).
+  function objTopAt(x, y, skip) {
+    const hit = document.elementFromPoint(x, y);
+    return hit && skip.contains(hit) ? document.elementsFromPoint(x, y).find((el) => !skip.contains(el)) : hit;
+  }
+
   //: The grip (INBOX 1595): one handle that floats on the left edge of the card the pointer is
   //: over or that has the keyboard focus, and takes the card at once, with no hold. It is not part
   //: of any card's markup (a card renderer never changes) and names its card in `objCard`, which
@@ -307,7 +314,7 @@
 
     const hide = () => {
       clearTimeout(timer);
-      clearTimeout(rested);
+      rested = clearTimeout(rested);
       card = null;
       grip?.classList.remove("is-on");
       window.removeEventListener("scroll", hide, true);
@@ -321,7 +328,7 @@
 
     function show(next) {
       clearTimeout(timer);
-      clearTimeout(rested);
+      rested = clearTimeout(rested);
       if (next === card || !next.isConnected) return;
       if (!grip) {
         grip = document.createElement("span");
@@ -356,7 +363,7 @@
       //: Only where the card's own column is on top: a popup over the card's edge (the
       //: activity panel, a dialog) keeps the grip off it (owner, 2026-11-03: "the drag icon
       //: button shows ... in front of popup windows"). The grip is a body layer above them all.
-      const under = document.elementsFromPoint(left + grip.offsetWidth / 2, top + grip.offsetHeight / 2).find((el) => !grip.contains(el));
+      const under = objTopAt(left + grip.offsetWidth / 2, top + grip.offsetHeight / 2, grip);
       if (under && !under.contains(next) && !next.contains(under)) return hide();
       card = next;
       grip.objCard = next;
@@ -378,13 +385,14 @@
       const next = movable(target);
       //: **Rest before showing** (INBOX 1716 lag log, `show` 1192ms of self time on a hover): the popup test below is a hit test, 8 to 54ms a card at 4x on a
       //: page of 30,000 nodes, and a pointer crossing cards paid it for each. A card under the pointer for `OBJ_GRIP_REST_MS` gets the grip; the card already holding it is kept at once.
-      clearTimeout(rested);
+      rested = clearTimeout(rested);
       if (next === card || next) {
         //: One read of the boxes a look: now for the card already holding the grip, after the rest for a new one.
         const showNext = () => show(next);
         if (next === card) return showNext();
         clearTimeout(timer);
-        rested = setTimeout(showNext, OBJ_GRIP_REST_MS);
+        //: The rest's end reads too: after the frame, as `look`, and not once a scroll moved the card away (L-general-508).
+        const id = (rested = setTimeout(() => afterFrames(() => rested === id && (rested = setTimeout(() => performance.now() - scrolledAt >= 200 && showNext())), 1), OBJ_GRIP_REST_MS));
         return;
       }
       if (card) {
@@ -420,7 +428,7 @@
       rest = null;
       if (event.target === grip || grip?.contains(event.target)) {
         over = null;
-        clearTimeout(rested);
+        rested = clearTimeout(rested);
         return clearTimeout(timer);
       }
       over = event.target;

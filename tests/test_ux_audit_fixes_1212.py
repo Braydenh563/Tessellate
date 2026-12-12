@@ -26,9 +26,9 @@ def test_438_board_card_title_track_yields_on_phones():
     i = css.index("On a phone the title track gives way")
     block = css[i : i + 900]
     assert "@media (max-width: 599.98px)" in block
-    # L-whiteboard-110 measured the same row and gave the title what is left of
-    # the line (flex: 1 1 0) with the counts on their own: the track still yields.
-    assert "flex: 1 1 0" in block and "flex-wrap: wrap" in block
+    #: L-whiteboard-110 gave the title what is left of the line with the counts on their own; the merged rule
+    #: (this lane's `8rem` basis, so a narrow title wraps instead of squeezing to nothing) still yields.
+    assert "flex: 1 1 8rem" in block and "flex-wrap: wrap" in block
 
 
 def test_439_phone_note_meta_wraps_and_may_shrink():

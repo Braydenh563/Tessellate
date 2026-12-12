@@ -1195,7 +1195,8 @@ def _opening_line(members, facts: list[Fact], today: date, topic: str) -> tuple[
     the person's terms (INBOX 870): where they have got to, or how much is
     left unticked, not only how many notes."""
     opening = PHRASES["overview"].format(count=_count(composer_overview.pooled(len(members))), topic=topic, span=_span(members, today))
-    landed = next((f for f in facts if f.label == "Where you landed"), None)
+    #: The newest decision on the thread is where you landed; an older one it reversed is not (L-chat-485).
+    landed = max((f for f in facts if f.label == "Where you landed"), key=lambda f: f.view.written or date.min, default=None)
     left = [f for f in facts if f.label == "Still to do"]
     if landed:
         said = _fragment(landed.body, _NAMES.get())

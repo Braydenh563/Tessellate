@@ -15,7 +15,7 @@ _FAULTS: tuple[tuple[str, re.Pattern[str]], ...] = (
     #: A preposition left with nothing after it: "draft to Dana by, from your note".
     ("dangling preposition", re.compile(r"\b(?:by|to|for|with|from|of|at|about|into|than)\s*[,;](?:\s|$)|\b(?:by|with|from|of|into|than)\s*\.(?:\s|$)", re.I)),
     #: An article on a label the note wrote with a colon: "has a cloud computing: 24 November".
-    ("article before a label", re.compile(r"\w\s+an?\s+[a-z][\w ]{0,40}:\s+\S", re.I)),
+    ("article before a label", re.compile(r"\bhas\s+an?\s+[a-z][\w ]{0,40}:\s+\S", re.I)),
     #: A question or a clause of its own put after "that": "you wrote that what if voice memos ...".
     ("that before a question word", re.compile(r"\bthat\s+(?:what|how|why|whether|which)\b", re.I)),
     #: A stop after a stop: "your systems.\"." or "Done..": an ellipsis is three.

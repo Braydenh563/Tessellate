@@ -12,7 +12,8 @@ editors, a document opened, no page errors.
 
 from __future__ import annotations
 
-from tests._app_js import frontend_text
+from tests._app_js import MOVED_OUT, frontend_text
+from tests._js_scope import exported, is_wrapped, js_text
 import re
 from pathlib import Path
 
@@ -42,7 +43,12 @@ def test_every_editor_call_from_the_list_is_a_stand_in():
     #: A file the list bundle itself loads is present whenever library.js is.
     listed = re.search(r"libraryList: \[(.*?)\]", _table("LAZY_MODULES")).group(1)
     for name in [n for n in EDITORS if f'"/js/{n}"' not in listed]:
-        defined |= set(re.findall(r"^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)", frontend_text(name), re.M))
+        #: A piece wrapped whole in a closure shares only its `Object.assign(window, ...)` foot, so its inner
+        #: `create`/`keep`/`drop` (whiteboard-instances.js, 11f201d50) are not names the list could call.
+        for piece in [name, *MOVED_OUT.get(name, ())]:
+            src = js_text(JS / piece)
+            funcs = set(re.findall(r"^\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)", src, re.M))
+            defined |= (funcs & exported(src)) if is_wrapped(src) else set(re.findall(r"^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)", src, re.M))
     code = "\n".join(
         line for line in frontend_text("library.js").splitlines() if not line.lstrip().startswith("//")
     )

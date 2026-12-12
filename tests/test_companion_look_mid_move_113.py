@@ -85,4 +85,4 @@ def test_the_beat_waits_for_a_poof_too():
     """Source text: the beat reads the whole page (afterClean, the chooser, the glue) and no harness runs it; the
     measured run is the forced 0.75 peek above, where a beat mid-poof restarted the move as the look's beat did."""
     body = _fn("nameMarkBuddyBeat")
-    assert 'buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing")' in body
+    assert 'buddy.matches(".nm-buddy-dragging, .nmb-walking, .nmb-poofing, .nmb-sizing")' in body

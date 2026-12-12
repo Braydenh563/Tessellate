@@ -22,6 +22,7 @@ from tessellate.ai import composer, composer_doings, composer_lists, realise, re
 from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body
 from tessellate.ai import composer_named_days
+from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
     _DOING_END, _FILLER, _UNDONE, _asked_thing, _done_later, _holds, _says_verb, _stems, _verb_forms, planned,
@@ -695,30 +696,12 @@ def _since(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
-#: "compare the two X notes", "what changed between the two X notes",
-#: "the difference between my two X notes" (2026-10-30 sweep).
-_PAIR_LEAD = lazy_compile(
-    r"^(?:compare|what(?:'s| is| are)? (?:changed|different|the differences?) between|(?:the )?differences? between) (?:the |my )?two "
-)
-
-
-def _pair_subject(q: str) -> str | None:
-    """What the two notes are about in "compare the two X notes", else None."""
-    lead = _PAIR_LEAD.match(" ".join(q.lower().split()))
-    if not lead:
-        return None
-    low = lead.string[lead.end():]
-    for tail in (" notes", " note", " ones"):
-        if low.endswith(tail):
-            return low[: -len(tail)]
-    return low
-
-
 _DURATION = lazy_compile(r"(?<!at )\b(\d{1,3}):([0-5]\d)\b(?!\s*(?:am|pm))", re.I)
 
 
 def _say_side_by_side(out, named: list, low: str) -> None:  # noqa: ANN001
-    out.lines.append(f"Your two {low} notes, side by side:")
+    #: "my two voice memo ideas" already names what the two are: no "ideas notes".
+    out.lines.append(f"Your two {low}, side by side:" if low.endswith("s") else f"Your two {low} notes, side by side:")
     for view in named[:2]:
         first = next((x for x in view.sentences if x.kind in ("prose", "item", "task")), None)
         line = f"- {composer_lists._title(view)}: {first.text.strip() if first else 'empty'}"  # noqa: SLF001
@@ -1234,7 +1217,7 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     """Say the slot's answer, or that no note holds it; False when `asked` is
     not a slot question this module reads."""
     q = composer_lists._q(asked)  # noqa: SLF001
-    if _PAIR_LEAD.match(" ".join(q.lower().split())) and _pair(out, q, views, today):
+    if _pair_subject(q) is not None and _pair(out, q, views, today):
         return True
     if _counted(out, q, views) or _state(out, " ".join(q.lower().split()).rstrip("?.!"), views, today):
         return True
