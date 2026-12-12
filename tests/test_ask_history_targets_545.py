@@ -22,8 +22,9 @@ def _rule(selector: str) -> str:
 
 
 def test_the_history_toolbar_takes_the_target_floor():
-    body = _rule(".ask-history-toolbar > button:not(.menu-item)")
-    assert "min-height: max(var(--control-h), var(--target-min));" in body
+    # Lane A's merged form: the toolbar's own --control-h takes the floor and its buttons read it.
+    assert "--control-h: max(var(--control-h-lg), var(--target-min));" in _rule("\n.ask-history-toolbar")
+    assert "min-height: var(--control-h);" in _rule(".ask-history-toolbar > button:not(.menu-item)")
 
 
 def test_pin_and_delete_take_the_target_floor():

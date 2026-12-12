@@ -62,4 +62,6 @@ def test_an_upward_popover_that_fits_has_no_caret_scrollbar():
     menus = frontend_text("js/menus-help.js")
     place = menus[menus.index("function placeHelpPopover"):menus.index("const openHelpPopovers")]
     assert "if (!trigger.isConnected)" in place[:400]
-    assert 'panel.style.overflow = above && panel.scrollHeight <= panel.clientHeight' in place
+    #: Same rule, its two reads taken before the writes (L-general-501): content height against the client height worked out.
+    assert 'panel.style.overflow = above && content <= height - frame + 12' in place
+    assert "const content = panel.scrollHeight;" in place

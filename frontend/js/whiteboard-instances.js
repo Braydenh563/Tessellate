@@ -388,40 +388,55 @@
 
   //: **Board writes made while the server cannot be reached are kept, then sent** (L-whiteboard-109, the owner's
   //: call). A stroke or shape drawn offline was thrown away and a drag went back, under a toast that said
-  //: "Retrying". Now a create is drawn at once under a `pending-` id and sent with a `client_key` the server dedupes
-  //: (a resend whose answer was lost gets the first sketch, not a second); a move keeps where it was dropped and is
-  //: saved again. Kept for this tab's life only: a reload while offline loses them (IndexedDB was not worth its
-  //: weight for a local server that is rarely down). Sent when the server answers again (`noteServerUp`) or the
-  //: browser says it is online. Only a network failure is held (a `TypeError`, as `api()` throws one); a refusal
-  //: from the server still goes the old way.
+  //: "Retrying". Now a create (a sketch, a card, a text box or other board object, a picture) is drawn at once under
+  //: a `pending-` id and sent with a `client_key` the server dedupes (a resend whose answer was lost gets the first
+  //: row, not a second); a move keeps where it was dropped and is saved again. A picture's bytes stay on this tab
+  //: (`keepFile`) and are uploaded with its create. Kept for this tab's life only: a reload while offline loses them
+  //: (IndexedDB was not worth its weight for a local server that is rarely down). Sent when the server answers again
+  //: (`noteServerUp`) or the browser says it is online. Only a network failure is held (a `TypeError`, as `api()`
+  //: throws one); a refusal from the server still goes the old way.
   const jobs = [];
   const sent = { pending: null, landed: 0 }; // the send under way, and how many have landed in it
+  const files = new Map(); // a picture kept on this tab: its object URL to its bytes
   const newKey = () => `wb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-  const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+  const plural = (n, one) => `${n} ${one}${n === 1 ? "" : /[sx]$/.test(one) ? "es" : "s"}`;
+  const OBJECT_NOUNS = { text: "text box", image: "picture", frame: "frame", table: "table", diagram: "diagram" };
+  const noun = (job) => (!job.create ? "move" : job.kind === "sketch" ? "drawing" : job.kind === "node" ? "card" : OBJECT_NOUNS[job.item.kind] || "board item");
+  const live = () => jobs.filter((j) => !j.dropped);
+  //: "2 drawings, 1 card and 1 move": each noun once, in the order first kept, moves last.
   function say() {
-    const made = jobs.filter((j) => j.create).length;
-    const moved = jobs.length - made;
-    const what = [made && plural(made, "drawing"), moved && plural(moved, "move")].filter(Boolean).join(" and ");
+    const counts = new Map();
+    for (const job of live().sort((a, b) => !a.create - !b.create)) counts.set(noun(job), (counts.get(noun(job)) || 0) + 1);
+    const parts = [...counts].map(([one, n]) => plural(n, one));
     for (const t of document.querySelectorAll("#toast-box .toast")) if (t.wbOutbox) dismissToast(t);
+    if (!parts.length) return;
+    const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
     toast(`Can't reach Tessellate. Kept on this tab until it's back: ${what}.`, "info");
     const box = document.getElementById("toast-box");
     if (box?.lastElementChild) box.lastElementChild.wbOutbox = true;
   }
-  //: A sketch create, with its one Undo step: offline, drawn now under a pending id and sent with its key (the
-  //: Undo comes when it lands, `sendOne`). Answers the sketch for the caller to put on the board.
-  async function createSketch(body) {
+  //: A create of `kind` (sketch, node, object), with its one Undo step: offline, drawn now under a pending id and
+  //: sent with its key (the Undo comes when it lands, `sendOne`). Answers the row for the caller to put on the board.
+  async function create(kind, body) {
     const key = newKey();
     try {
-      const res = await apiJson("/whiteboard/sketches", { method: "POST", body: JSON.stringify({ ...body, client_key: key }) });
-      wbPushUndo({ action: "create", kind: "sketch", id: res.id });
+      if (files.has(body.data?.url)) throw new TypeError("its picture is still on this tab");
+      const res = await apiJson(WB_KIND_INFO[kind].base, { method: "POST", body: JSON.stringify({ ...body, client_key: key }) });
+      wbPushUndo({ action: "create", kind, id: res.id });
       return res;
     } catch (err) {
       if (!(err instanceof TypeError)) throw err;
       const item = { ...body, id: `pending-${key}`, created_at: new Date().toISOString() };
-      jobs.push({ create: true, key, item, boardId: body.board_id ?? null });
+      jobs.push({ create: true, kind, key, item, boardId: body.board_id ?? null });
       say();
       return item;
     }
+  }
+  //: A picture whose upload found no server: its bytes kept for this tab, named by an object URL the board can draw.
+  function keepFile(file) {
+    const url = URL.createObjectURL(file);
+    files.set(url, file);
+    return url;
   }
   //: A save that failed for want of the server: kept (one per item, the latest state wins). True when held.
   function hold(err, kind, item) {
@@ -430,13 +445,14 @@
     say();
     return true;
   }
-  //: A pending sketch saves nothing itself: its create carries what it holds when it is sent.
+  //: A pending item saves nothing itself: its create carries what it holds when it is sent.
   const pending = (item) => typeof item?.id === "string" && item.id.startsWith("pending-");
-  //: A board read again while writes wait keeps them: the pending sketches drawn and the held moves where dropped.
+  //: A board read again while writes wait keeps them: the pending items drawn and the held moves where dropped.
   function keep(state, boardId) {
     for (const job of jobs) {
       if (job.boardId !== (boardId ?? null)) continue;
-      const rows = state[job.create ? "sketches" : WB_KIND_INFO[job.kind].list];
+      const list = WB_KIND_INFO[job.kind].list;
+      const rows = state[list] || (state[list] = []);
       if (job.create) {
         if (!job.dropped && !rows.includes(job.item)) rows.push(job.item);
         continue;
@@ -448,25 +464,64 @@
       }
     }
   }
-  //: A pending sketch deleted before it was sent is never sent. True when it was one.
+  //: A pending item deleted before it was sent is taken off this tab and never sent. True when it was one.
   function drop(item) {
     const job = jobs.find((j) => j.create && j.item === item);
-    if (job) job.dropped = true;
-    return Boolean(job);
+    if (!job) return false;
+    job.dropped = true;
+    if (files.delete(item.data?.url)) URL.revokeObjectURL(item.data.url);
+    const list = WB_KIND_INFO[job.kind].list;
+    if (wbState?.[list]) wbState[list] = wbState[list].filter((r) => r !== item);
+    say();
+    wbScheduleRender();
+    return true;
+  }
+  //: A create landed: the new row takes the pending one's place, and what named the pending id names the new one.
+  //: True when it is on the board open here, which then takes its Undo step.
+  function landed(job, res) {
+    const { kind, item } = job;
+    const rows = wbState?.[WB_KIND_INFO[kind].list] || [];
+    const at = rows.indexOf(item);
+    if (at < 0) return false;
+    //: A new object, not the pending one renamed: the render keys groups by id, so the pending group leaves.
+    rows[at] = res;
+    if ((window.currentBoardId ?? null) !== job.boardId) return false;
+    const ids = { sketch: new Map(), node: new Map(), object: new Map() };
+    ids[kind].set(item.id, res.id);
+    wbRemapUndoIds(ids.object, ids.sketch, ids.node); // a step taken on it while it waited names it now
+    for (const link of wbState.sketches || []) {
+      if (typeof link.data !== "string" || !link.data.includes(item.id)) continue;
+      link.data = link.data.split(JSON.stringify(item.id)).join(JSON.stringify(res.id));
+      if (!pending(link) && !jobs.some((j) => j.item === link)) jobs.push({ kind: "sketch", item: link, boardId: job.boardId });
+    }
+    //: Changed while its create was out: the change is saved after it.
+    if (JSON.stringify(WB_KIND_INFO[kind].payload(item)) !== job.sent) {
+      Object.assign(res, WB_KIND_INFO[kind].payload(item));
+      jobs.push({ kind, item: res, boardId: job.boardId });
+    }
+    return true;
   }
   async function sendOne(job) {
     if (job.dropped) return;
     if (job.create) {
-      const { item } = job;
-      const body = { ...WB_KIND_INFO.sketch.payload(item), board_id: job.boardId, client_key: job.key };
-      const res = await apiJson("/whiteboard/sketches", { method: "POST", body: JSON.stringify(body) });
-      //: A new object, not the pending one renamed: the render keys groups by id, so the pending group leaves.
-      const rows = wbState.sketches || [];
-      const at = rows.indexOf(item);
-      if (at >= 0) {
-        rows[at] = res;
-        if ((window.currentBoardId ?? null) === job.boardId) wbPushUndo({ action: "create", kind: "sketch", id: res.id });
+      const { kind, item } = job;
+      //: A picture kept on this tab goes up first; its create then names the stored copy.
+      const file = files.get(item.data?.url);
+      if (file) {
+        const form = new FormData();
+        form.append("file", file);
+        form.append("board", "true"); // board-only until Save to Library, as a picture placed online (K18)
+        const stored = await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form });
+        URL.revokeObjectURL(item.data.url);
+        files.delete(item.data.url);
+        item.data = { ...item.data, url: stored.url };
       }
+      const body = { ...WB_KIND_INFO[kind].payload(item), board_id: job.boardId, client_key: job.key };
+      job.sent = JSON.stringify(WB_KIND_INFO[kind].payload(item));
+      const res = await apiJson(WB_KIND_INFO[kind].base, { method: "POST", body: JSON.stringify(body) });
+      //: Deleted while its create was out: it is taken back off the server too.
+      if (job.dropped) return void (await apiJson(`${WB_KIND_INFO[kind].base}/${res.id}`, { method: "DELETE" }));
+      if (landed(job, res)) wbPushUndo({ action: "create", kind, id: res.id });
       return;
     }
     const saved = await apiJson(`${WB_KIND_INFO[job.kind].base}/${job.item.id}`, { method: "PUT", body: JSON.stringify(WB_KIND_INFO[job.kind].payload(job.item)) });
@@ -477,12 +532,13 @@
       const job = jobs[0];
       try {
         await sendOne(job);
-        sent.landed++;
+        if (!job.dropped) sent.landed++;
       } catch (err) {
         if (err instanceof TypeError) return; // still away: the next sign of the server sends the rest
         recordBrowserLog("WARN", [`[Whiteboard] a change kept while offline was refused: ${err.message}`]);
         toast(voiceLine("failed", "save a change made while offline", err.message), true);
-        if (job.create && wbState.sketches) wbState.sketches = wbState.sketches.filter((s) => s !== job.item);
+        const list = WB_KIND_INFO[job.kind].list;
+        if (job.create && wbState?.[list]) wbState[list] = wbState[list].filter((s) => s !== job.item);
       }
       jobs.shift();
     }
@@ -497,7 +553,8 @@
     return sent.pending;
   }
   window.addEventListener("online", flush);
-  const outbox = { createSketch, hold, pending, drop, keep, flush, get size() { return jobs.length; } };
+  const createSketch = (body) => create("sketch", body);
+  const outbox = { create, createSketch, keepFile, hold, pending, drop, keep, flush, get size() { return live().length; } };
 
   const wbInstances = {
     outbox, page, list, mount: mountInstance, unmount: unmountInstance, activate: activateInstance, container: activeContainer, layer: activeLayer, query: queryOne, queryAll: queryEvery, changed: notifyChanged, on: bindBoard, embedFor,

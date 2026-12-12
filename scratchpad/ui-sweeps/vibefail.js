@@ -95,6 +95,9 @@ const TABS = [
     const ran = await page.evaluate((name) => {
       const fn = window[name];
       if (typeof fn !== 'function') return `no such loader: ${name}`;
+      //: A read kept a minute (Library, L-general-506) asks nothing within it, so there is no failure to
+      //: show: the cache is emptied first, as any write does, and the reload is a real request again.
+      if (typeof clearApiCache === 'function') clearApiCache();
       try { Promise.resolve(fn()).catch(() => {}); } catch (e) { /* handled on screen */ }
       return '';
     }, load);

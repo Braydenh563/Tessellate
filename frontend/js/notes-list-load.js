@@ -578,11 +578,13 @@ function ensureMapChipsFor(page, generation) {
   if (mapBoardIndexCache) return; // one index per session, as it always was
   //: A clipped row holds 300 characters; the server says whether the whole text has a link.
   if (!page.some((entry) => entry.wiki_linked ?? String(entry.content || "").includes("[["))) return;
-  loadMapBoardIndex()
-    .then(() => {
-      if (generation === _entriesLoadGeneration) renderEntriesWhenShown();
-    })
-    .catch(() => {});
+  //: The chips are on note rows, so the index waits for the Notes tab's first show (L-general-516).
+  revealTab.onFirst("notes", () =>
+    loadMapBoardIndex()
+      .then(() => {
+        if (generation === _entriesLoadGeneration) renderEntriesWhenShown();
+      })
+      .catch(() => {}));
 }
 
 // --- the connections rail (WORLD_CLASS_PLAN D2) --------------------------------
@@ -677,6 +679,10 @@ async function renderNotesRail() {
   const rail = $("notes-rail");
   if (!rail) return;
   syncNotesRailToggle();
+  //: **Leaving Notes leaves the column as it is** (L-general-527): it goes out of sight with the tab. Hidden
+  //: here, every return drew the list at its full width, the gallery counted 4 columns, the column came back and it
+  //: counted 2 again: four layouts and three refits of every held card's details line a show (178 to 573 ms at 4x CPU).
+  if ((prefs.get("activeTab", null) || "dashboard") !== "notes") return;
   //: INBOX 571: the rail follows the note in view (notes-rail-spy.js).
   if (notesRailWide.matches) ensureModule("notesRail");
   const mark = typeof notesRailMark === "function" ? notesRailMark : () => {};

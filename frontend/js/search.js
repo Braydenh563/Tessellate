@@ -723,8 +723,11 @@ function closeFinder() {
   //: Focus goes back where it came from. A dialog that drops focus on <body>
   //: sends the next Tab to the top of the page, which is how a keyboard user
   //: loses their place.
-  if (finderState.opener && document.contains(finderState.opener)) finderState.opener.focus();
+  //: Focus follows the frame that hides the overlay (L-general-503: focus() inside it laid the page out, 74 to 99 ms
+  //: forced at 4x); a timer, not a frame loop, since that would be a new wake source.
+  const opener = finderState.opener;
   finderState.opener = null;
+  if (opener) setTimeout(() => document.contains(opener) && !finderOverlay()?.contains(document.activeElement) && opener.focus({ preventScroll: true }), 50);
 }
 
 //: The star is a favourite toggle: filled while the words in the box are a
