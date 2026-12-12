@@ -1366,6 +1366,8 @@ async function openWhiteboardBoard(boardId, opts = null) {
   wbClearSelectionOverlays();
   const listed = {};
   await fetchWhiteboardState({ state, stateFor: id, list: listed });
+  //: The board is gone (L-whiteboard-111): the fetch went back to the list, so this open records nothing.
+  if (id && window.currentBoardId == null) return;
   wbScheduleRender();
   await wbMigrateBackground();
   wbApplyBackground();

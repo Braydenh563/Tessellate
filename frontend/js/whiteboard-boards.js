@@ -157,6 +157,14 @@
       if (list) list.wait = refreshBoardList().catch(() => {});
       else await refreshBoardList();
     } catch (err) {
+      //: A board that is gone (no note, or binned) is not drawn as an empty one that saves nothing (L-whiteboard-111):
+      //: say so, and land on the boards list with its own address, so a reload does not ask again.
+      if (err.status === 404 && (window.currentBoardId ?? null) === requestedBoardId) {
+        window.currentBoardId = null;
+        wbShowBoardsLanding();
+        recordTabVisit("library", "library-view-whiteboard", "", { refine: true });
+        return toast(`${err.message} Showing your boards.`, true);
+      }
       toast(voiceLine("failed", "open that board", err.message), true);
     }
   }
