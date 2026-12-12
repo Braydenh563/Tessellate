@@ -504,6 +504,9 @@ async function docRunSyncAvailability(type) {
   if (wordEl) wordEl.textContent = ` ${word}`;
   why.classList.toggle("hidden", ready || !docRunnable(type));
   const showWhy = !why.classList.contains("hidden");
+  //: A disabled Run says why to a screen reader too (L-documents-231).
+  if (showWhy) run.setAttribute("aria-describedby", "doc-code-run-why");
+  else run.removeAttribute("aria-describedby");
   //: A class the dock wears while the line shows, so its CSS needs no `:has()`.
   why.closest(".doc-dock")?.classList.toggle("doc-run-why", showWhy);
 }

@@ -49,3 +49,9 @@ def test_gutters_and_the_run_panel_have_names_for_a_screen_reader():
     ide = _read("documents-ide.js")
     assert "function docIdeGutterNames(" in ide and "Error on this line" in ide
     assert ".cm-color-swatch::after" in _read("documents-cm-theme-rules.js")
+
+
+def test_a_disabled_run_button_is_described_by_the_why_line():
+    """L-documents-231: the Run button points at the install line while it is off."""
+    tools = _read("documents-code-tools.js")
+    assert 'run.setAttribute("aria-describedby", "doc-code-run-why")' in tools

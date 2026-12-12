@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- A disabled Run button in the code editor points a screen reader at the line that says why (L-documents-231).
 - The run panel is a named region, lint marks say Error on this line, picture-only gutters are hidden from screen readers, and a colour swatch has a 24 px target
 - A p5.js sketch no longer logs two permissions policy errors per run
 - console.log of an object that holds itself prints [Circular] instead of nesting to the depth limit
