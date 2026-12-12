@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9640, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4021, tests 28472, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9640, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4022, tests 28474, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9640)
 
@@ -35504,7 +35504,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28472)
+## Tests (28474)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37053,6 +37053,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_engine_routing_1114.py | 10 |
 | tests/test_engine_sources.py | 6 |
 | tests/test_engine_web.py | 5 |
+| tests/test_ensure_module_early_lwc949.py | 2 |
 | tests/test_entities.py | 7 |
 | tests/test_entities_kg5.py | 8 |
 | tests/test_entity_claims_b4.py | 9 |
@@ -39957,12 +39958,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:278 |
+| Needs hardware | docs/roadmap/LEDGER.md:277 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:274 |
+| Owner calls | docs/roadmap/LEDGER.md:273 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40144,7 +40145,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:282 |
+| Plan session briefs | docs/roadmap/LEDGER.md:281 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40206,25 +40207,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:40 |
-| chat | docs/roadmap/LEDGER.md:298 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:382 |
+| chat | docs/roadmap/LEDGER.md:297 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:381 |
 | documents | docs/roadmap/LEDGER.md:127 |
-| documents | docs/roadmap/LEDGER.md:322 |
-| general | docs/roadmap/LEDGER.md:230 |
+| documents | docs/roadmap/LEDGER.md:321 |
+| general | docs/roadmap/LEDGER.md:229 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:286 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:394 |
+| graph | docs/roadmap/LEDGER.md:285 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:393 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:177 |
-| mindmap | docs/roadmap/LEDGER.md:334 |
+| mindmap | docs/roadmap/LEDGER.md:333 |
 | timeline | docs/roadmap/LEDGER.md:201 |
-| timeline | docs/roadmap/LEDGER.md:358 |
+| timeline | docs/roadmap/LEDGER.md:357 |
 | ui-modernisation | docs/roadmap/LEDGER.md:180 |
-| ui-modernisation | docs/roadmap/LEDGER.md:346 |
+| ui-modernisation | docs/roadmap/LEDGER.md:345 |
 | whiteboard | docs/roadmap/LEDGER.md:115 |
-| whiteboard | docs/roadmap/LEDGER.md:310 |
+| whiteboard | docs/roadmap/LEDGER.md:309 |
 | world-class | docs/roadmap/LEDGER.md:203 |
-| world-class | docs/roadmap/LEDGER.md:370 |
+| world-class | docs/roadmap/LEDGER.md:369 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
