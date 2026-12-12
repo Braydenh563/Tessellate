@@ -498,24 +498,29 @@ def _hold(turn: Turn, r: _Read) -> bool:
     keys = [k for k in keys if _shaped(r.low, k)]
     if not keys:
         return False
-    said = "; ".join(spec(k).said for k in keys)
-    words = _save(r.session, keys) if _ALWAYS.search(r.low) and not r.private and r.session is not None else None
-    if words:
-        ack = f"{said}. {_saved_line(words)}"
-    else:
-        for key in keys:
-            turn.held = _add(list(turn.held or []), key)
-        ack = f"{said} in this chat until you say stop."
-        if words == "":
-            ack = f"{ack} {_saved_line('')}"
-        #: A name kept for good is the Settings name ("call me Sam", `ai/address.py`), so it is not asked.
-        elif any(not k.startswith("name=") for k in keys):
-            ack, turn.asks = f"{ack} {ASK_LINE}", list(CHOICES)
+    ack = _ack(turn, r, keys)
     if len(_rest(r.low).split()) >= 2:
         turn.question, turn.tail = _without(r.text), ack
     else:
         turn.reply = ack
     return True
+
+
+def _ack(turn: Turn, r: _Read, keys: list[str]) -> str:
+    """The app's line for a told directive: saved for good, or held in this chat and asked once."""
+    said = "; ".join(spec(k).said for k in keys)
+    words = _save(r.session, keys) if _ALWAYS.search(r.low) and not r.private and r.session is not None else None
+    if words:
+        return f"{said}. {_saved_line(words)}"
+    for key in keys:
+        turn.held = _add(list(turn.held or []), key)
+    ack = f"{said} in this chat until you say stop."
+    if words == "":
+        return f"{ack} {_saved_line('')}"
+    #: A name kept for good is the Settings name ("call me Sam", `ai/address.py`), so it is not asked.
+    if any(not k.startswith("name=") for k in keys):
+        ack, turn.asks = f"{ack} {ASK_LINE}", list(CHOICES)
+    return ack
 
 
 def _once(turn: Turn, r: _Read, keys: list[str]) -> bool:
