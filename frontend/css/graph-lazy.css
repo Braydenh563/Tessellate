@@ -562,6 +562,19 @@
     animation-timeline: scroll(self);
   }
 }
+/* **On a phone, two whole rows** (L-graph-68: at 390x844 the chips are
+   `--target-min`, 44 px, so 5.2em showed one row and half of the next, three
+   categories of ten). The bound is two chip rows and their gap, and a scroll
+   stops on a row, so no row is ever shown cut. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .graph-legend-row #graph-legend {
+    max-height: calc(2 * var(--target-min) + 0.4rem);
+    scroll-snap-type: y mandatory;
+  }
+  .graph-legend-row #graph-legend > * {
+    scroll-snap-align: start;
+  }
+}
 
 /* The Generate from path menu's chevron turns open, as the Library's Insert
    menu's does (library-lazy.css; the transition is 03-dashboard-widgets.css's
@@ -633,4 +646,13 @@
 .graph-theme-ghost {
   position: absolute;
   pointer-events: none;
+}
+
+/* A finger's picker meets the touch floor its buttons and switches already do: on a phone the panel's six pickers
+   were 30px tall against 44 (L-graph-64). Here, not in
+   03-dashboard-widgets.css beside the base height: the boot's stylesheets are at their budget. */
+@media (pointer: coarse) {
+  .graph-options select {
+    height: max(var(--control-h), 44px);
+  }
 }

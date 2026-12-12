@@ -54,3 +54,25 @@ def test_nothing_open_names_only_the_tab() -> None:
     assert _run(3, canvas_hidden=False, view_hidden=True) is None
     assert _run(None, canvas_hidden=False, view_hidden=False) is None
     assert _run(3, canvas_hidden=False, view_hidden=False, tab="notes") is None
+
+
+def test_the_map_pane_wrapper_keeps_the_helper() -> None:
+    """The map's pane wraps `switchTab` once the Graph tab has loaded; the wrapper lost the helper, so every later tab press threw."""
+    node = shutil.which("node") or "/opt/node22/bin/node"
+    if not Path(node).exists():
+        pytest.skip("node is not installed")
+    text = (JS / "graph-canvas-pane.js").read_text(encoding="utf-8")
+    m = re.search(r'(?m)^ *for \(const name of \["switchTab".*?\n    }\n', text, re.S)
+    assert m, "graph-canvas-pane.js has no switchTab wrapper loop"
+    script = f"""
+const window = {{}};
+const graphPaneFollow = () => {{}};
+async function switchTab(name) {{ return switchTab.sectionOnScreen(name); }}
+switchTab.sectionOnScreen = (name) => "seen:" + name;
+window.switchTab = switchTab;
+{m.group(0)}
+window.switchTab("library").then((v) => console.log(JSON.stringify([v, typeof window.switchTab.sectionOnScreen, window.switchTab !== switchTab])));
+"""
+    res = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30)
+    assert res.returncode == 0, res.stderr
+    assert json.loads(res.stdout) == ["seen:library", "function", True]

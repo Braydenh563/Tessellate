@@ -90,6 +90,32 @@ below). Versioning is `0.x` while the app stabilises.
 - Changed: the route warm thread imports 0.12 s less (1.39 to 1.27 s median of 3, 118 router modules): `composer_jokes` no longer builds the 87,000-word spelling table at import (its context stems are made at first use) and `timetravel` imports numpy inside the functions that use it; first-20-request sum after login over 4 alternating cold runs 2819 ms mean before (2337 to 3116) to 2293 ms after (2085 to 2643), tests/test_route_warm_imports.py (L-world-class-950, still open).
 - Reminders and Settings tab strips: the sliding fill's animation now starts before its position is written, so the resize write phase no longer forces a style pass over every descendant. At 4x CPU the forced UpdateLayoutTree under `glideStrip` went from 3.4 to 10.3 ms per tab switch to none in three traces (L-world-class-952).
 - Fixed: the 3 s module warm timer (app.js) waits for `whenScriptsLoaded` before calling `ensureModule`; on a slow load it fired before lazy-entries.js defined `lazyFiles` and threw "lazyFiles is not defined" (0 of 10 warms run before the scripts now, was 10 of 10 throwing in the stubbed race; tests/test_warm_timer_955.py). L-world-class-955.
+
+- The map joins the dashboard's /graph read when one is in flight instead of asking again: 2 reads to 1 on a tab open (L-graph-58).
+- Map at 2,000 notes keeps its names as you zoom in: dots shrink while the view is crowded (names per zoom 12 5 0 2 21 86 to 12 12 12 34 66 81) (L-graph-65).
+- Dragging a note on a big map repaints only what moves over a still layer: 2,000 notes at 4x, frame p50 100 to 17-33 ms (L-graph-66).
+- A name on the map is cut to the room beside it, not a fixed length: at a close zoom 19 of 19 names cut to 3 of 15 (L-graph-61).
+- On a phone the map's legend shows two whole rows of categories, 3 to 6 (L-graph-68).
+- Map options on a phone: the six pickers are 44px tall, the touch floor the panel's switches and sliders already met (L-graph-64).
+- Settings and the other surfaces warm up in real idle time only: a slot that came by its timeout or with a sliver of time left waits again, so the warm-up no longer runs inside the map's settling (L-graph-69).
+- Fixed: once the map had opened, every tab press threw, as the map pane's wrapper of the tab switch dropped its helper (L-whiteboard-112 follow-up).
+- Boards: deleting a selection, Clear and their undo are one request each (200 items: 200 requests and 61 s to 1 request in about 180 ms), and Undo waits for the delete (L-whiteboard-108).
+
+- Maps: Enter commits a topic's name and Enter again adds the one beside it; Shift+Enter is a new line (L-mindmap-32).
+
+- Boards: the Boards and maps rows fit a phone, the delete toast names the board, focus lands on the board or the list after a menu or a delete and a delete is announced, grips are 24 px (44 on touch) and named, and an export says so once with GIF off until there are pen strokes (L-whiteboard-110, 113, 114, 115, 116).
+
+- The map: New note asks before it drops typed text; Reset covers Shape; Reset, Undo and a saved view render once (3 renders and 3 fetches to 1 and 1); a saved view keeps every setting its menu names and 'All time' stays all time; Ctrl+S and Ctrl+Enter save the note popup and New note (L-graph-56, 57, 58, 59, 62).
+
+- The map: right-click on empty ground opens New note here, Fit to view, Select all and Paste as a note (L-graph-63).
+
+- The map: search shows which match you are on ('2 of 16') and how many a filter hid; Arc layout's fit frames every node (1 outside to 0) (L-graph-70, 71).
+
+- A board left open on the Library keeps its address after a trip to another tab, so a reload reopens it rather than the All list (L-whiteboard-112).
+
+- A link to a board that is gone (no note, or in the bin) now says so and opens the boards list, instead of an empty board that saved nothing: the state route answers 404 (L-whiteboard-111).
+
+- A slow boot no longer skips the quick-note outbox warm-up: app.js's 3 s timer waits for the parse, since `ensureModule` needs lazy-entries.js (it threw 'lazyFiles is not defined' about 1 boot in 25 under load) (L-world-class-949).
 - Changed: the web clipper in Settings, Import & export says what it does in one line, gives its three steps with the hidden bookmarks bar (Ctrl+Shift+B, Cmd+Shift+B on a Mac), says what Try it does before it is pressed, and what to do when the button cannot be dragged. Try opens its window a frame after the press and dragging the bookmark carries its address with a small ghost instead of a picture of the page, for the 387ms press and 310ms drag in the lag log (this sandbox measured the old press at about 1ms, so the saving is unverified on Windows; L-general-434).
 - Fixed: Settings, Models, Packages cards. A bundle whose last package cannot be installed said why in a one-line column that ran off the card and squeezed its name to "A" over "I" (card 2464px wide in a 708px box, now 708); it is now a line of the card, in the package's own words. A package that cannot be installed has a chip and no Install button, and the built-in model runner's note is one line (llama-server already works through Settings, Models) with the longer reason behind the Packages ? (L-ui-modernisation-411).
 

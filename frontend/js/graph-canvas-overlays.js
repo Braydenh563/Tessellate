@@ -478,7 +478,17 @@
     return `${cut.slice(0, Math.max(6, limit - tail.length - 1)).trimEnd()}…${tail}`;
   }
 
-  function gcLabelText(node, s = gcTab) {
+  //: **The cut follows the free width** (L-graph-61): `room` is the screen px beside the name
+  //: (`gcLabelRooms`). The cut above is the floor; a name whose room holds more keeps that many
+  //: characters (this name's own mean width at the 12 px name size), the whole name where it fits.
+  function gcLabelRoomCut(text, limit, room) {
+    const whole = String(text).trim();
+    if (!(room > 0) || whole.length <= limit) return limit;
+    const per = gcLabelWidth(whole, 12) / whole.length;
+    return Math.max(limit, Math.min(GC_LABEL_FULL, Math.floor(room / per) - 1));
+  }
+
+  function gcLabelText(node, s = gcTab, room = 0) {
     //: A hub (four links or more) has the room of its own halo and is the name
     //: the map is read by, so it keeps ten characters more than the crowd.
     const hub = (s.adj.get(node.id) || { size: 0 }).size >= 4;
@@ -495,12 +505,13 @@
     //: have four links, so most names were 36 characters, 230 px, and few had room): the hub's ten more
     //: wait for twice the name zoom.
     const crowd = () => s.nodes.length > GC_LABEL_ALL_MAX && s.transform.k < GC_LABEL_ZOOM * 2;
-    const limit = s.tree
+    const text = node.preview || "";
+    const cut0 = s.tree
       ? s.tree.arc ? 12 : s.tree.radial ? 16 : 30
       : narrow || overview
         ? GC_LABEL_NARROW_CUT + (hub ? 6 : 0)
         : hub && !(s.transform && s.nodes && crowd()) ? 36 : 26;
-    const text = node.preview || "";
+    const limit = s.tree || !(room > 0) ? cut0 : gcLabelRoomCut(text, cut0, room);
     const pointed = !s.tree && (node.id === s.hoveredId || node.id === gcKeyboardId(s));
     const cut = gcLabelCut(text, pointed ? GC_LABEL_FULL : limit);
     //: A title another note shares says where this one is filed, or, filed
