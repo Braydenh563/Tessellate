@@ -71,7 +71,8 @@ def test_the_week_is_a_summary_not_a_log(book):
     said = review_digest.week(book, NOW)
     #: The week is the calendar week every shape uses (Monday 9 November on this Tuesday), not
     #: the last seven days: L-chat-484 gave "this week" one definition, so the 8th's note is out.
-    assert said.startswith("You wrote three notes this week, from yesterday to today")
+    #: L-chat-485 opens the week with what it held ("You ticked off ..."), so the count comes next.
+    assert said.startswith("You ticked off Email landlord about the leak.\n\nYou wrote three notes this week, from yesterday to today"), said
     #: Today's notes are named, not hidden as "two more".
     assert "Garden shed roof" in said and "**Shopping**" in said
     assert "two more" not in said

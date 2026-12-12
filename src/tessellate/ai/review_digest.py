@@ -14,7 +14,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_voice, notebook_stats, realise
+from tessellate.ai import activity, composer_voice, notebook_stats, realise, review_happened
 from tessellate.ai.review_words import kind  # noqa: F401  (the review words live in a leaf the Guide also reads)
 
 def _notes(session: Session, start: date, zone, end: date | None = None) -> list[dict]:  # noqa: ANN001
@@ -134,6 +134,9 @@ def week(session: Session, now: datetime) -> str:
     start, said = week_window(today)
     notes, rows = _notes(session, start, zone), _reminders(session)
     paras = [composer_voice.week_review(notes, today=today, unlinked=_unlinked(session), since=start if said == "this week" else None)["text"].strip()] if notes else []
+    #: What the week held comes before its counts (L-chat-485).
+    done = [r.text for r in rows if r.done and (d := activity._local(r.done_at, zone)) and start <= d.date() <= today]
+    paras[:0] = [lead] if (lead := review_happened.happened(notes, done, said)) else []
     tail = _reminder_lines(rows, start, today, zone, ahead=7)
     if not paras and not tail:
         return f"Nothing was written or finished {said}."

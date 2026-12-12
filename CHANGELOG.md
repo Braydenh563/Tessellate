@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: "summarise my week" says what the week held (decisions, amounts, things ticked off) before its counts; a topic summary covers the notes sharing the topic's tags with the defining note first, never says "Only a title", and "where you landed" takes the newest decision (L-chat-485, in part).
 - Chat: "this week" is Monday to today in every answer: the weekly review, the count and "what happened this week" agree, and a weekend "this week" ahead is said as the next seven days; "what reminders do I have" counts every open reminder, so its head matches the list and the table (L-chat-484).
 - Chat: a follow-on slot question keeps its subject: "where does he climb" and "is he moving" after a Jonas turn read "he" as Jonas, a bare "how heavy" after "how heavy is my squat" is that question again, and "how do my two voice memo ideas differ" sets both ideas side by side instead of the Guide's Answer style topic (L-chat-562).
 - Chat: "uncategorised notes", "notes without a category" and "unfiled notes" list the notes with no category; "what is left" counts every unticked item past the newest 400 notes; a category answer leaves archived notes out (L-general-526).

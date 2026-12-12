@@ -24,7 +24,8 @@ def test_the_review_and_the_count_read_one_week(client, session, monkeypatch):
     seed(session)
     review = _chat(client, "review my week")["text"]
     #: Read aloud: "You wrote four notes this week, from 8 December to today. ..."
-    assert review.startswith("You wrote four notes this week, from 8 December to today."), review
+    #: L-chat-485 put what the week held first, so the count is the second paragraph.
+    assert review.split("\n\n")[1].startswith("You wrote four notes this week, from 8 December to today."), review
     happened = _chat(client, "what happened this week")["text"]
     #: Read aloud: "This week (7 to 12 December) you made four notes: ..."
     assert happened.startswith("This week (7 to 12 December) you made four notes"), happened
