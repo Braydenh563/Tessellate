@@ -169,3 +169,17 @@ def test_an_empty_slash_menu_clears_the_preview_it_hid():
     """L-documents-199: "No command matches" sat beside the hidden preview of the last row, still in the DOM."""
     preview = _js("editor.js").split("function editorRenderPreview(item) {")[1].split("\n}\n")[0]
     assert "if (!show) return void (pane.replaceChildren(), delete pane.dataset.for);" in preview
+
+
+def test_a_failed_save_and_a_stopped_voice_are_said_in_whole_sentences():
+    """L-documents-202: offline, the save toast read "Can't reach Tessellate. Retrying…. The text is kept on this
+    device." beside the banner saying the same; read aloud said "Reading stopped: synthesis-failed."."""
+    save = _js("documents-save.js")
+    failed = save.split("if (!docSaveFailedSaid) {")[1].split("\n      }\n")[0]
+    # The banner is the one message while the server is away; the status bar says the text is kept.
+    assert "if (serverUnreachable) {" in save.split("if (!docSaveFailedSaid) {")[0][-500:]
+    assert '.replace(/[.…]+$/, "")' in failed and '.replace(/\\.$/, "")' not in failed
+    speak = _js("documents-prose-suggest.js").split("function docReadAloudNext() {")[1].split("\n}\n")[0]
+    assert "`Reading stopped: ${event.error" not in speak
+    assert '"synthesis-failed"' not in speak  # the fallback line covers it; no raw code reaches the toast
+    assert "Reading stopped: the voice did not answer." in speak

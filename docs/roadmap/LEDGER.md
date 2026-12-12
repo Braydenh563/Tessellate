@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 77 | 0 | 0 | 0 | 77 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 6 | 0 | 0 | 0 | 6 |
+| documents | 0 | 5 | 0 | 0 | 0 | 5 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 101 | 0 | 0 | 0 | 101 |
+| all | 0 | 100 | 0 | 0 | 0 | 100 |
 
 ## graph
 
@@ -105,7 +105,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## documents
 - [ ] **L-documents-184** `documents` open, S: Leaving the Library tab closes an open document back to the Documents subtab; boards and maps stay open. Keep the document open on return like boards and maps; a double click on the Library tab still goes back to the list. From owner 2026-12-12.
 - [ ] **L-documents-201** `documents` open, S: Docs audit 17 (low, ux): After "Replace all" in a document there is no count of what changed (the count reads "No matches"). The match count does not refresh on input without key events (context-menu paste, drop). Fix: Bulk actions report a number; the count listens to `input`. From deep audit Docs 2026-12-12 row 17. Evidence: `s6.js`, `s7.js`.
-- [ ] **L-documents-202** `documents` open, S: Docs audit 18 (low, copy): Offline save toast: "Couldn't save the document: Can't reach Tessellate. Retrying…. The text is kept on this device." (ellipsis then full stop, and a second toast at the same moment). Read aloud failure: "Reading stopped: synthesis-failed." (raw code). Fix: Messages are composed from whole sentences, never by joining a raw error into one; error codes are mapped to copy. From deep audit Docs 2026-12-12 row 18. Evidence: `frontend/js/documents-save.js` failure path; `s2.js`, `s10.js`.
 - [ ] **L-documents-203** `documents` open, S: Docs audit 19 (low, ux): Prose row "Its -> it's" has no Change button though the replacement is fixed; the "Vim keys" row is offered on a touch phone. Fix: A finding with a single fix always offers it; keyboard-only settings hidden on coarse pointers. From deep audit Docs 2026-12-12 row 19. Evidence: `s12.js`, `p3.js`.
 - [ ] **L-documents-204** `documents` open, M: Docs audit 20 (low, perf): 4x CPU throttle, 112k-character document: open has 12 long tasks, longest 333 ms, about 1.5 s of blocked time in total; typing p50 42 ms, p95 205 ms, max 267 ms (dispatch to second frame); the idle pass after typing (autosave, prose check) runs 13 long tasks up to 184 ms; Read view 260 ms; slash open 136 ms. Unthrottled: mermaid document 286 ms, export 256 ms. The app's own lag log (`GET /logs/lag`) recorded 304 ms and 396 ms frames in documents. Fix: Whole-document passes (prose check, counts, outline) run in a worker or in idle slices bounded to the viewport. From deep audit Docs 2026-12-12 row 20. Evidence: `s20.js`, `s21.js`.
 - [ ] **L-documents-205** `documents` open, M: Docs audit 21 (low, perf): Opening "Replace in every document" downloads every document's full text: 117,733 bytes for 10 documents; up to 1,000 documents of 500,000 characters each are allowed. Fix: Search on the server and return matches, not corpora. From deep audit Docs 2026-12-12 row 21. Evidence: `src/tessellate/api/routes_documents.py:592-646`; `s8.js`.

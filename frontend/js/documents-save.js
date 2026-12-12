@@ -149,12 +149,18 @@
       $("doc-status").classList.add("error");
       $("doc-status").textContent = error.message;
       docRetrySave(error);
+      //: The server-down banner already says it cannot reach Tessellate and is retrying (audit 1212):
+      //: a second toast at the same moment repeated it, so the status bar says what happens to the text.
+      if (serverUnreachable) {
+        $("doc-status").textContent = "Kept on this device until Tessellate answers.";
+        docSaveFailedSaid = true;
+      }
       //: Said once per run of failures, with a way to try again (audit 1028
       //: D34): the status bar's two words were the only sign, and autosave
       //: retrying every pause must not stack a toast each time.
       if (!docSaveFailedSaid) {
         docSaveFailedSaid = true;
-        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/\.$/, "")}. The text is kept on this device.`), true, {
+        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/[.…]+$/, "")}. The text is kept on this device.`), true, {
           action: ["Try again", () => saveDocument({ silent: false })],
         });
       }
