@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 16 | 0 | 0 | 0 | 16 |
+| chat | 0 | 17 | 0 | 0 | 0 | 17 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 7 | 0 | 0 | 0 | 7 |
-| all | 0 | 25 | 0 | 0 | 0 | 25 |
+| all | 0 | 26 | 0 | 0 | 0 | 26 |
 
 ## graph
 
@@ -38,6 +38,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-394** `chat` open, M: Vendor VADER (MIT; check the licence file and size) with the test_outbound_inventory, ruff and CodeQL exclusions BACKLOG L3880 lists; prove by an eval of at least 60 labelled sentences per task that it beats the 300-word lexicon on (a) tone from persona prompts, (b) the person's mood in a question so the persona answers to it, (c) intent routing; keep it only where the eval shows the gain, else extend the lexicon. Owner: the library meant is VADER, thought already bundled. From owner 2026-12-07 (anything audit). Evidence: CHAT_PLAN L399 decided 'polarity by a 300-word lexicon with negation scope (no VADER; dropped if no tested feature uses it)'; BACKLOG L3861 'vaderSentiment only where a test shows the gain'; BACKLOG L3880 records it once vendored at vendor/vaderSentiment.py (Brief 39) and stripped; the lexicon lives in ai/factgraph.py and insights.py. Lane 6, after the persona-voice lane.
 - [ ] **L-chat-395** `chat` open, S: Chat and Ask find a saved graph view by name and open it: the views live only in the browser, so mirror them to the server or answer them in the page. From L-chat-385 follow-up, agent 2026-12-12. Evidence: graph.js GRAPH_VIEWS_KEY keeps saved views in browser prefs, not mirrored (no server row), so composer_kinds.find cannot see them
 - [ ] **L-chat-396** `chat` open, M: Agent tools answer the exact and compound requests added 2026-12-12: file dates and the note a file is on in search_files, made dates in list_documents, edits per object, and two kinds found in one call. From L-chat-381 follow-up, anything eval 2026-12-12. Evidence: tests/test_anything_eval_1207.py AGENT_FAILS dr12 dr13 dr14 eh09 eh10 eh11 in15 in16 se12 se14 (Chat passes all ten)
+- [ ] **L-chat-397** `chat` open, S: "What are my notes about bread" answers with one note's quote (Banana bread) where "what did I write about bread" counts three and lists them; and the count (three) and the list (four, with the loosely related one) disagree. Read "what are my notes about X" as the list, and say the loose match in both or neither. From L-chat-420 probe, 2026-12-12. Evidence: probe: three bread notes plus Banana bread on the eval notebook
 
 ## whiteboard
 

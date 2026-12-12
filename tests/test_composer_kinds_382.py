@@ -279,3 +279,17 @@ def test_compound_units_and_sums(asked, said):
     from tessellate.ai import utilities
 
     assert utilities.answer(asked, now=ev.NOW)[0][1] == said
+
+
+def test_a_past_chat_hit_does_not_hide_the_thing_found(notebook, monkeypatch):
+    """Ask's own turn is indexed as a chat, so Chat asking the same next saw a chat hit first and gave up."""
+    from types import SimpleNamespace
+
+    from tessellate.ai import composer_kinds
+    from tessellate.search import engine
+
+    hits = [SimpleNamespace(kind="chat", ref_id=1, title="find the receipt", source="chat"),
+            SimpleNamespace(kind="file", ref_id=1, title="receipt.jpg", source="media")]
+    monkeypatch.setattr(engine, "search", lambda *a, **k: hits)
+    said = composer_kinds.find(notebook, "find the receipt from the hardware store", NOW.date())
+    assert said[0]["delta"] == "I found one image: **receipt.jpg**."

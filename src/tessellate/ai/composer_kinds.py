@@ -125,6 +125,22 @@ def _asked(text: str, today: date) -> tuple[str | None, str] | None:
     return said, rest
 
 
+def _searched(session: Session, query: str, said: str | None) -> list | None:
+    """Find anything's hits for the words, or None when the question is the notes' (no kind named and a note
+    among the first hits) or the search failed."""
+    from tessellate.search import engine
+
+    try:
+        hits = engine.search(session, query, kinds=list(_SEARCHED[said]) if said else None, limit=12, hybrid=False)
+    except Exception:  # noqa: BLE001  # the search's own failure leaves the question to the older readers
+        return None
+    #: A past chat that said the words is not a thing found (Ask's own turn is indexed before Chat asks the same).
+    hits = [h for h in hits if h.kind != "chat"]
+    if not said and (not hits or any(h.kind in ("note", "reminder", "bookmark") for h in hits[:3])):
+        return None
+    return hits
+
+
 def _a_title(text: str) -> bool:
     """"Find the document Test Document", "find the Kitchen plan board": a kind and a title, which the open act
     answers (`open_acts`, with its own "I found no document called" line); "find the board about Harbor" is a search."""
@@ -162,7 +178,6 @@ def find(session: Session, typed: str, today: date) -> list[dict] | None:
     question, each with an Open button. With no kind named, only when no note matches (the notes' own readers
     answer those)."""
     from tessellate.ai import open_acts
-    from tessellate.search import engine
 
     text = " ".join(str(typed or "").replace("?", " ").split())
     if (asked := _asked(text, today)) is None:
@@ -173,11 +188,8 @@ def find(session: Session, typed: str, today: date) -> list[dict] | None:
     query = _query(rest, said)
     if not query:
         return None
-    try:
-        hits = engine.search(session, query, kinds=list(_SEARCHED[said]) if said else None, limit=12, hybrid=False)
-    except Exception:  # noqa: BLE001  # the search's own failure leaves the question to the older readers
-        return None
-    if not said and (not hits or any(h.kind in ("note", "chat", "reminder", "bookmark") for h in hits[:3])):
+    hits = _searched(session, query, said)
+    if hits is None:
         return None
     found = _matching(session, hits, said)
     if not found:

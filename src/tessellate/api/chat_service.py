@@ -20,7 +20,7 @@ from itertools import chain
 from sqlalchemy.orm import Session
 
 from tessellate.ai import verdicts, vocative, composer_intent, composer_talk, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import cite_marks, composer_story, consent, recognise, timetravel, why
+from tessellate.ai import cite_marks, composer_brevity, composer_story, consent, recognise, timetravel, why
 from tessellate.ai import (
     acts,
     intent,
@@ -582,8 +582,13 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
         body.answer_from = "notes"
     _apply_scope(session, body)
     _apply_open(session, body)
+    #: "Just the count", "in one line", "keep it short": taken off before the subject is read, then honoured (L-chat-420).
+    asked, shapes = composer_brevity.read(body.question, [t.model_dump() for t in body.history])
+    if asked != body.question:
+        body = body.model_copy(update={"question": asked, "raw_question": None})
     req = _stream_request(body, session)
-    return _stop_when_gone(req, private_turn.stepped(_answer_lines(req), body.private))
+    lines = composer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req)
+    return _stop_when_gone(req, private_turn.stepped(lines, body.private))
 
 
 async def _stop_when_gone(req, lines):  # noqa: ANN001
