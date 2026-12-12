@@ -227,7 +227,8 @@
 
   async function exportDocumentPdf() {
     if (!(await lazyScript("/js/documents-export.js"))) return toast("The export could not be loaded.", true, { action: ["Try again", exportDocumentPdf] });
-    return docExportPdfRun();
+    await docExportPdfRun();
+    document.dispatchEvent(new Event("doc-menu-done"));
   }
 
 
@@ -451,11 +452,13 @@
 
   async function deleteCurrentDocument() {
     if (!currentDoc) return;
-    if (!(await confirmDialog(`Delete "${currentDoc.title}"? You can undo this straight after.`))) return;
-    const doomed = currentDoc;
-    currentDoc = null;
-    await deleteDocumentWithUndo(doomed);
-    await loadDocuments();
+    if (await confirmDialog(`Delete "${currentDoc.title}"? You can undo this straight after.`)) {
+      const doomed = currentDoc;
+      currentDoc = null;
+      await deleteDocumentWithUndo(doomed);
+      await loadDocuments();
+    }
+    document.dispatchEvent(new Event("doc-menu-done"));
   }
 
   //: The file's surface: what other files call (L-documents-117).

@@ -113,3 +113,14 @@ def test_exported_html_has_no_app_aria_level_and_one_opening_h1():
     assert 'if (attribute.name === "aria-level") node.removeAttribute("aria-level");' in clean
     run = _js("documents-export.js").split("async function docExportHtmlRun(")[1].split("\n  }\n")[0]
     assert '!slides && titleLine?.nextElementSibling?.tagName === "H1"' in run
+
+
+def test_a_menu_pick_that_hides_its_row_puts_focus_somewhere():
+    """L-documents-195: focus fell to `<body>` after Delete, Print, Copy app link and opening Extract notes."""
+    kind = _js("documents-file-kind.js")
+    assert 'document.addEventListener("doc-menu-done", docMenuDone);' in kind and "setTimeout(docMenuDone);" in kind
+    ops = _js("documents-export-ops.js")
+    for name in ("async function deleteCurrentDocument()", "async function exportDocumentPdf()"):
+        assert 'document.dispatchEvent(new Event("doc-menu-done"));' in ops.split(name)[1].split("\n  }\n")[0], name
+    opener = _js("chat-attach.js").split("async function openExtractPreview(")[1].split("\n}\n")[0]
+    assert '$("extract-close").focus();' in opener

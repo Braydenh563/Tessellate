@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9641, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4011, tests 28412, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9642, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4011, tests 28413, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9641)
+## Frontend functions (9642)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -509,54 +509,54 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `attachBoardToChat` | frontend/js/chat-attach.js:253 |
-| `attachChatFiles` | frontend/js/chat-attach.js:165 |
-| `attachDocumentToChat` | frontend/js/chat-attach.js:299 |
-| `attachImageFiles` | frontend/js/chat-attach.js:112 |
-| `attachLibraryFile` | frontend/js/chat-attach.js:207 |
-| `attachSelectionContext` | frontend/js/chat-attach.js:351 |
-| `attachedNotes` | frontend/js/chat-attach.js:404 |
-| `chatDeleteUndo` | frontend/js/chat-attach.js:1108 |
-| `chatDockMoreOpen` | frontend/js/chat-attach.js:866 |
-| `chatLeaveHeld` | frontend/js/chat-attach.js:1017 |
-| `chatTidyTyped` | frontend/js/chat-attach.js:918 |
-| `chatWriteRecord` | frontend/js/chat-attach.js:1137 |
-| `clearSelectionAttachment` | frontend/js/chat-attach.js:375 |
-| `closeChatDockMore` | frontend/js/chat-attach.js:906 |
-| `closeExtractPreview` | frontend/js/chat-attach.js:54 |
-| `closeNotePicker` | frontend/js/chat-attach.js:850 |
-| `deleteCurrentChat` | frontend/js/chat-attach.js:1082 |
-| `exportChatMarkdown` | frontend/js/chat-attach.js:1142 |
-| `flattenNoteMarkdown` | frontend/js/chat-attach.js:433 |
-| `followupMatches` | frontend/js/chat-attach.js:960 |
-| `newChatConversation` | frontend/js/chat-attach.js:1028 |
-| `noteLabel` | frontend/js/chat-attach.js:410 |
-| `noteNamePlain` | frontend/js/chat-attach.js:470 |
-| `notePickerColumns` | frontend/js/chat-attach.js:710 |
-| `notePickerEmpty` | frontend/js/chat-attach.js:674 |
-| `notePickerFacts` | frontend/js/chat-attach.js:520 |
-| `notePickerKeydown` | frontend/js/chat-attach.js:724 |
-| `notePickerOpen` | frontend/js/chat-attach.js:860 |
-| `notePickerPage` | frontend/js/chat-attach.js:691 |
-| `notePickerRoving` | frontend/js/chat-attach.js:700 |
-| `notePickerShape` | frontend/js/chat-attach.js:530 |
-| `notePickerUsedIn` | frontend/js/chat-attach.js:512 |
-| `openChatDockMore` | frontend/js/chat-attach.js:879 |
+| `attachBoardToChat` | frontend/js/chat-attach.js:255 |
+| `attachChatFiles` | frontend/js/chat-attach.js:167 |
+| `attachDocumentToChat` | frontend/js/chat-attach.js:301 |
+| `attachImageFiles` | frontend/js/chat-attach.js:114 |
+| `attachLibraryFile` | frontend/js/chat-attach.js:209 |
+| `attachSelectionContext` | frontend/js/chat-attach.js:353 |
+| `attachedNotes` | frontend/js/chat-attach.js:406 |
+| `chatDeleteUndo` | frontend/js/chat-attach.js:1110 |
+| `chatDockMoreOpen` | frontend/js/chat-attach.js:868 |
+| `chatLeaveHeld` | frontend/js/chat-attach.js:1019 |
+| `chatTidyTyped` | frontend/js/chat-attach.js:920 |
+| `chatWriteRecord` | frontend/js/chat-attach.js:1139 |
+| `clearSelectionAttachment` | frontend/js/chat-attach.js:377 |
+| `closeChatDockMore` | frontend/js/chat-attach.js:908 |
+| `closeExtractPreview` | frontend/js/chat-attach.js:56 |
+| `closeNotePicker` | frontend/js/chat-attach.js:852 |
+| `deleteCurrentChat` | frontend/js/chat-attach.js:1084 |
+| `exportChatMarkdown` | frontend/js/chat-attach.js:1144 |
+| `flattenNoteMarkdown` | frontend/js/chat-attach.js:435 |
+| `followupMatches` | frontend/js/chat-attach.js:962 |
+| `newChatConversation` | frontend/js/chat-attach.js:1030 |
+| `noteLabel` | frontend/js/chat-attach.js:412 |
+| `noteNamePlain` | frontend/js/chat-attach.js:472 |
+| `notePickerColumns` | frontend/js/chat-attach.js:712 |
+| `notePickerEmpty` | frontend/js/chat-attach.js:676 |
+| `notePickerFacts` | frontend/js/chat-attach.js:522 |
+| `notePickerKeydown` | frontend/js/chat-attach.js:726 |
+| `notePickerOpen` | frontend/js/chat-attach.js:862 |
+| `notePickerPage` | frontend/js/chat-attach.js:693 |
+| `notePickerRoving` | frontend/js/chat-attach.js:702 |
+| `notePickerShape` | frontend/js/chat-attach.js:532 |
+| `notePickerUsedIn` | frontend/js/chat-attach.js:514 |
+| `openChatDockMore` | frontend/js/chat-attach.js:881 |
 | `openExtractPreview` | frontend/js/chat-attach.js:22 |
-| `openNotePicker` | frontend/js/chat-attach.js:812 |
-| `plainText` | frontend/js/chat-attach.js:448 |
-| `promptTitle` | frontend/js/chat-attach.js:1126 |
-| `releaseChatComposer` | frontend/js/chat-attach.js:978 |
-| `renderAttachments` | frontend/js/chat-attach.js:476 |
-| `renderBoardAttachments` | frontend/js/chat-attach.js:266 |
-| `renderDocumentAttachments` | frontend/js/chat-attach.js:312 |
-| `renderFileAttachments` | frontend/js/chat-attach.js:216 |
-| `renderImageAttachments` | frontend/js/chat-attach.js:79 |
-| `renderSelectionAttachment` | frontend/js/chat-attach.js:380 |
-| `sendChatMessage` | frontend/js/chat-attach.js:926 |
-| `setActiveChoice` | frontend/js/chat-attach.js:456 |
-| `setNotePickerSource` | frontend/js/chat-attach.js:785 |
-| `syncChatPrivate` | frontend/js/chat-attach.js:1023 |
+| `openNotePicker` | frontend/js/chat-attach.js:814 |
+| `plainText` | frontend/js/chat-attach.js:450 |
+| `promptTitle` | frontend/js/chat-attach.js:1128 |
+| `releaseChatComposer` | frontend/js/chat-attach.js:980 |
+| `renderAttachments` | frontend/js/chat-attach.js:478 |
+| `renderBoardAttachments` | frontend/js/chat-attach.js:268 |
+| `renderDocumentAttachments` | frontend/js/chat-attach.js:314 |
+| `renderFileAttachments` | frontend/js/chat-attach.js:218 |
+| `renderImageAttachments` | frontend/js/chat-attach.js:81 |
+| `renderSelectionAttachment` | frontend/js/chat-attach.js:382 |
+| `sendChatMessage` | frontend/js/chat-attach.js:928 |
+| `setActiveChoice` | frontend/js/chat-attach.js:458 |
+| `setNotePickerSource` | frontend/js/chat-attach.js:787 |
+| `syncChatPrivate` | frontend/js/chat-attach.js:1025 |
 
 ### frontend/js/sidebar-resize.js (19)
 
@@ -4719,33 +4719,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:305 |
-| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:452 |
-| `deleteDocumentWithUndo` | frontend/js/documents-export-ops.js:242 |
-| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:388 |
+| `archiveDocumentWithUndo` | frontend/js/documents-export-ops.js:306 |
+| `deleteCurrentDocument` | frontend/js/documents-export-ops.js:453 |
+| `deleteDocumentWithUndo` | frontend/js/documents-export-ops.js:243 |
+| `docBookmarkWithUndo` | frontend/js/documents-export-ops.js:389 |
 | `docCodeExportRefused` | frontend/js/documents-export-ops.js:51 |
 | `docExportClean` | frontend/js/documents-export-ops.js:144 |
 | `docExportName` | frontend/js/documents-export-ops.js:7 |
 | `docExportPromoteHeadings` | frontend/js/documents-export-ops.js:128 |
 | `docExportUnwrapControls` | frontend/js/documents-export-ops.js:103 |
 | `docIsCodeFile` | frontend/js/documents-export-ops.js:43 |
-| `docPutFields` | frontend/js/documents-export-ops.js:276 |
-| `docSetBookmark` | frontend/js/documents-export-ops.js:381 |
-| `docSetNoteLink` | frontend/js/documents-export-ops.js:362 |
-| `docShowSaved` | frontend/js/documents-export-ops.js:417 |
-| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:405 |
+| `docPutFields` | frontend/js/documents-export-ops.js:277 |
+| `docSetBookmark` | frontend/js/documents-export-ops.js:382 |
+| `docSetNoteLink` | frontend/js/documents-export-ops.js:363 |
+| `docShowSaved` | frontend/js/documents-export-ops.js:418 |
+| `docWriteOutsideHistory` | frontend/js/documents-export-ops.js:406 |
 | `downloadDocumentExport` | frontend/js/documents-export-ops.js:20 |
 | `exportDocumentBundle` | frontend/js/documents-export-ops.js:57 |
 | `exportDocumentDocx` | frontend/js/documents-export-ops.js:71 |
 | `exportDocumentHtml` | frontend/js/documents-export-ops.js:216 |
 | `exportDocumentMarkdown` | frontend/js/documents-export-ops.js:79 |
 | `exportDocumentPdf` | frontend/js/documents-export-ops.js:228 |
-| `offerCreateUndo` | frontend/js/documents-export-ops.js:331 |
-| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:348 |
+| `offerCreateUndo` | frontend/js/documents-export-ops.js:332 |
+| `offerCreatedDocsUndo` | frontend/js/documents-export-ops.js:349 |
 | `openDocReplace` | frontend/js/documents-export-ops.js:64 |
-| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:280 |
-| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:438 |
-| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:375 |
+| `renameDocumentWithUndo` | frontend/js/documents-export-ops.js:281 |
+| `restoreDocVersionWithUndo` | frontend/js/documents-export-ops.js:439 |
+| `unlinkDocNoteWithUndo` | frontend/js/documents-export-ops.js:376 |
 
 ### frontend/js/documents-export.js (8)
 
@@ -4760,16 +4760,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docPrintSetupDialog` | frontend/js/documents-export.js:443 |
 | `show` | frontend/js/documents-export.js:268 |
 
-### frontend/js/documents-file-kind.js (8)
+### frontend/js/documents-file-kind.js (9)
 
 | Name | File:line |
 |---|---|
 | `docBlankPlaceholder` | frontend/js/documents-file-kind.js:93 |
 | `docFileType` | frontend/js/documents-file-kind.js:66 |
+| `docMenuDone` | frontend/js/documents-file-kind.js:321 |
 | `docTypeChoose` | frontend/js/documents-file-kind.js:77 |
 | `docTypeMount` | frontend/js/documents-file-kind.js:100 |
 | `docTypeSync` | frontend/js/documents-file-kind.js:142 |
-| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:415 |
+| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:424 |
 | `loadDocFileTypes` | frontend/js/documents-file-kind.js:53 |
 | `syncDocFileType` | frontend/js/documents-file-kind.js:167 |
 
@@ -35480,7 +35481,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28412)
+## Tests (28413)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36913,7 +36914,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_docs_1102_dx22.py | 2 |
 | tests/test_docs_1102_dx9.py | 6 |
 | tests/test_docs_audit_1206.py | 9 |
-| tests/test_docs_deep_audit_1212.py | 9 |
+| tests/test_docs_deep_audit_1212.py | 10 |
 | tests/test_docs_drag_handle_dx29.py | 7 |
 | tests/test_docs_editor_1025.py | 9 |
 | tests/test_docs_layout.py | 5 |
@@ -39923,12 +39924,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:151 |
+| Needs hardware | docs/roadmap/LEDGER.md:150 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:147 |
+| Owner calls | docs/roadmap/LEDGER.md:146 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40110,7 +40111,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:156 |
+| Plan session briefs | docs/roadmap/LEDGER.md:155 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40172,25 +40173,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:172 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:256 |
+| chat | docs/roadmap/LEDGER.md:171 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:255 |
 | documents | docs/roadmap/LEDGER.md:105 |
-| documents | docs/roadmap/LEDGER.md:196 |
-| general | docs/roadmap/LEDGER.md:132 |
+| documents | docs/roadmap/LEDGER.md:195 |
+| general | docs/roadmap/LEDGER.md:131 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:160 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:268 |
+| graph | docs/roadmap/LEDGER.md:159 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:267 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:119 |
-| mindmap | docs/roadmap/LEDGER.md:208 |
-| timeline | docs/roadmap/LEDGER.md:127 |
-| timeline | docs/roadmap/LEDGER.md:232 |
-| ui-modernisation | docs/roadmap/LEDGER.md:121 |
-| ui-modernisation | docs/roadmap/LEDGER.md:220 |
+| mindmap | docs/roadmap/LEDGER.md:118 |
+| mindmap | docs/roadmap/LEDGER.md:207 |
+| timeline | docs/roadmap/LEDGER.md:126 |
+| timeline | docs/roadmap/LEDGER.md:231 |
+| ui-modernisation | docs/roadmap/LEDGER.md:120 |
+| ui-modernisation | docs/roadmap/LEDGER.md:219 |
 | whiteboard | docs/roadmap/LEDGER.md:103 |
-| whiteboard | docs/roadmap/LEDGER.md:184 |
-| world-class | docs/roadmap/LEDGER.md:130 |
-| world-class | docs/roadmap/LEDGER.md:244 |
+| whiteboard | docs/roadmap/LEDGER.md:183 |
+| world-class | docs/roadmap/LEDGER.md:129 |
+| world-class | docs/roadmap/LEDGER.md:243 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
