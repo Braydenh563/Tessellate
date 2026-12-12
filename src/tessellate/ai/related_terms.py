@@ -8,9 +8,10 @@ found the Running log. This table is built only from the word lists the app
 already ships, each reviewed where it lives, and adds no data of its own:
 
 * the composer's synonym groups (`composer_ask.SYNONYM_GROUPS`, which carry
-  `composer_tables.EXTRA_SYNONYM_GROUPS` and the verb and noun pairs):
+  `composer_tables.EXTRA_SYNONYM_GROUPS` and the verb and noun pairs; all in
+  `data/composer_tables.json`):
   "jogging" is "running", "taxes" is "tax";
-* the composer's concepts (`composer_tables.CONCEPTS`): "money" is a note
+* the composer's concepts (`composer_tables.CONCEPTS`, the same file): "money" is a note
   that says only "rent" or "budget", and back;
 * the study glossary's aliases (`data/study_terms.json`);
 * the places the clock answers for (`utilities.PLACE_ZONES`): a region holds
@@ -76,10 +77,14 @@ def _groups() -> list[tuple[str, ...]]:
     import json
     from pathlib import Path
 
-    from tessellate.ai import composer_ask, composer_tables
+    from tessellate import data
 
-    out = [tuple(w.lower() for w in group) for group in composer_ask.SYNONYM_GROUPS]
-    out += [(concept, *members) for concept, members in composer_tables.CONCEPTS.items()]
+    # The composer reads the same file (`composer_ask.SYNONYM_GROUPS`, `composer_tables.CONCEPTS`); read here
+    # directly, so the data flows to this module and not through the composer.
+    sheet = data.table("composer_tables.json")
+    groups = [g for key in ("SYNONYM_GROUPS.1", "EXTRA_SYNONYM_GROUPS.1", "EXTRA_SYNONYM_GROUPS.2", "VERB_NOUN_PAIRS.1") for g in sheet[key]]
+    out = [tuple(w.lower() for w in group) for group in groups]
+    out += [(concept, *members) for concept, members in sheet["CONCEPTS.1"].items()]
     study = json.loads((Path(__file__).parent / "data" / "study_terms.json").read_text(encoding="utf-8"))
     out += [(row["term"].lower(), *(a.lower() for a in row.get("aliases", ()))) for row in study if row.get("aliases")]
     return out

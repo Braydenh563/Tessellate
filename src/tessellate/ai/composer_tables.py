@@ -307,22 +307,7 @@ EXTRA_SYNONYM_GROUPS = EXTRA_SYNONYM_GROUPS + data.deep_tuple(data.table("compos
 
 #: A concept word and the members a note may name instead: "sport" is a note that says only "swimming".
 #: Read by `composer._fit_terms`, for scoring only (the answer never prints the member as if it were typed).
-CONCEPTS: dict[str, tuple[str, ...]] = {
-    "sport": ("swimming", "swam", "running", "ran", "football", "tennis", "cycling", "cycled", "gym", "yoga", "climbing", "hiking", "badminton", "rugby", "cricket", "golf"),
-    "exercise": ("swimming", "swam", "running", "ran", "gym", "yoga", "cycling", "hiking", "climbing", "workout"),
-    #: "gym" is a place, not a concept: a running note is not a gym note (test_engine_probe_step0 p7).
-    "food": ("dinner", "lunch", "breakfast", "recipe", "pasta", "pizza", "soup", "curry", "salad", "cooked", "restaurant"),
-    "meal": ("dinner", "lunch", "breakfast", "supper", "brunch"),
-    "travel": ("flight", "hotel", "airport", "train", "itinerary", "passport", "trip", "holiday"),
-    "pet": ("dog", "cat", "puppy", "kitten", "hamster", "rabbit"),
-    "drink": ("coffee", "tea", "wine", "beer", "juice", "water"),
-    "music": ("guitar", "piano", "song", "album", "concert", "band", "playlist", "drums", "violin"),
-    "money": ("rent", "salary", "budget", "savings", "invoice", "tax", "loan", "mortgage"),
-    "health": ("doctor", "dentist", "medicine", "pills", "vaccine", "checkup", "physio", "prescription"),
-    "family": ("mum", "dad", "sister", "brother", "aunt", "uncle", "cousin", "grandma", "grandad"),
-    "transport": ("bus", "train", "tram", "taxi", "bike", "metro", "commute", "ferry"),
-    "clothes": ("jacket", "shoes", "jeans", "shirt", "dress", "coat", "boots", "scarf"),
-}
+CONCEPTS: dict[str, tuple[str, ...]] = {k: tuple(v) for k, v in data.table("composer_tables.json")["CONCEPTS.1"].items()}
 
 #: The verb a person asks with and the noun a note is written with ("when do I
 #: fly" is the "Flight to Lisbon" note; audit 1029 C21). `fly` and `flight`,

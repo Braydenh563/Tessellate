@@ -25,7 +25,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_replies
+from tessellate.ai import act_registry, composer_replies, meaning
 
 log = logging.getLogger(__name__)
 
@@ -164,12 +164,10 @@ def closest(question: str, embed=None, limit: int = 3) -> list[Option]:  # noqa:
 def _meaning(question: str, texts: list[str], embed) -> list[float]:  # noqa: ANN001
     """Each act's cosine to the question by the numpy helper, never below 0; all 0 when the embedder fails."""
     try:
-        from tessellate.ai import embeddings_pairs  # noqa: PLC0415  # numpy only when an embedder runs
-
         query, *rest = embed([question, *texts])
         if query is None:
             return [0.0] * len(texts)
-        found = [0.0 if vec is None else max(0.0, embeddings_pairs.cosine_similarity(query, vec)) for vec in rest]
+        found = [0.0 if vec is None else max(0.0, meaning.cosine(query, vec)) for vec in rest]
         return found + [0.0] * (len(texts) - len(found))
     except Exception:  # noqa: BLE001  # no backend is a state: words alone
         log.debug("closest: no embedder, scoring by words alone", exc_info=True)

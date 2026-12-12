@@ -26,6 +26,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import own_words, question_noise, variants
+from tessellate.ai import embeddings_pairs
 from tessellate.core.lazyre import lazy_compile
 
 GROUPS: tuple[tuple[str, ...], ...] = (
@@ -256,6 +257,11 @@ def near(query: str, texts: list[str], embed_many) -> list[dict]:  # noqa: ANN00
             scored.append({"i": index, "score": round(score, 3)})
     scored.sort(key=lambda item: -item["score"])
     return scored[:NEAR_TOP]
+
+
+def cosine(a, b) -> float:  # noqa: ANN001
+    """The numpy cosine (`embeddings_pairs`), reached through here by the composer's suggestions."""
+    return embeddings_pairs.cosine_similarity(a, b)
 
 
 def table() -> dict:
