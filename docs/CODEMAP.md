@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9703, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13970, test files 4124, tests 28926, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9703, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13970, test files 4124, tests 28927, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9703)
 
@@ -35765,7 +35765,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28926)
+## Tests (28927)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36544,7 +36544,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_audit2_g12_g14.py | 15 |
 | tests/test_composer_audit_1030.py | 9 |
 | tests/test_composer_audit_1212_compare.py | 2 |
-| tests/test_composer_audit_1212_counts.py | 3 |
+| tests/test_composer_audit_1212_counts.py | 4 |
 | tests/test_composer_audit_1212_dates.py | 7 |
 | tests/test_composer_audit_1212_define.py | 3 |
 | tests/test_composer_audit_1212_lead.py | 6 |

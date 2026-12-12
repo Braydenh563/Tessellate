@@ -1382,7 +1382,7 @@ def _named_note(kind: str, asked: str, members: list):  # noqa: ANN202
 
 #: "What's in", "what goes in", "what do I need for": a question for what a
 #: note holds, which a list note answers whole (audit 1030 Z46).
-_HOLDS_ASK = lazy_compile(r"^\W*what(?:'s| is| goes| go)? in(?:to)?\b|^\W*what do (?:i|you) need (?:for|to make)\b|\bingredients\b", re.I)
+_HOLDS_ASK = lazy_compile(r"^\W*what(?:'s| is| goes| go)? in(?:to)?\b|^\W*what do (?:i|you) need (?:for|to make)\b|\bingredients\b|^\W*(?:read|show)(?: me)? (?:my|the)\b|^\W*what are (?:my|the)\b", re.I)
 
 
 def _named_list(kind: str, asked: str, members: list) -> bool:
