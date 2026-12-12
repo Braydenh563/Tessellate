@@ -52,6 +52,7 @@ def test_no_spell_animates_the_lean_on_every_layer(act: str) -> None:
     assert f"atl-ds-{act}-body" not in CSS
     assert not re.search(r"#nm-buddy\.nmb-act-" + act + r" \.nm-atlas \{ animation", CSS)
     # A name the rest hold (atlas-life.js) keeps playing.
+    #: The :is() pair is one selector per line now (nested, CSS bucket caps, f3521c9b2 style): the same two targets.
     rule = re.search(r"#nm-buddy\.nmb-act-" + act + r" \.nm-buddy-char \{([^}]*)\}", CSS)
     assert rule, act
     assert f"animation: atl-ds-{act}-lean " in rule.group(1)
@@ -85,7 +86,7 @@ def test_the_rings_and_the_tail_turn_back_by_the_lean(act: str) -> None:
     # same origin. The tail's turn-back is a box of its own outside its loop box (atlas.js
     # `atl-lw-unturn`): on the loop box it would sit inside the tail's flow `rotate`, about its root.
     s, _ = _static(act)
-    rule = re.search(r"#nm-buddy\.nmb-act-" + act + r" :is\(\.atl-figure-box > \.atl-orbits, \.atl-lw-unturn\) \{([^}]*)\}", CSS)
+    rule = re.search(r"#nm-buddy\.nmb-act-" + act + r" \.atl-figure-box > \.atl-orbits,\s*& #nm-buddy\.nmb-act-" + act + r" \.atl-lw-unturn \{([^}]*)\}", CSS)
     assert rule and f"animation: atl-ds-{act}-unlean " in rule.group(1)
     assert "transform-origin: 31px 90px" in rule.group(1)
     frames = _keyframes(f"atl-ds-{act}-unlean")
