@@ -152,16 +152,27 @@ def figure_of(view, shared: str | None = None):  # noqa: ANN001, ANN202
 
 
 _DAY_AND_MONTH = lazy_compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
+#: A day that comes round every year: only these roll forward from today (L-chat-472).
+_YEARLY = lazy_compile(r"\b(?:birthdays?|b'?days?|anniversar(?:y|ies)|turns? \d+|every year|annual(?:ly)?|yearly)\b", re.I)
 
 
-def fact_day(fact, today: date, tense: str) -> date:  # noqa: ANN001  # a factgraph fact
-    """A dated fact's day; "Mum turns 60 on 3 December", written last year:
-    a day and month with no year is the next (or last) one from today."""
+def fact_day(fact, today: date, tense: str, content: str = "") -> date:  # noqa: ANN001  # a factgraph fact
+    """A dated fact's day. A day and month with no year is the one nearest
+    the day the note was written (the fact graph anchors it there), so an
+    exam timetable from November is about this November, not next year's
+    (L-chat-472). Only a yearly day ("Mum turns 60 on 3 December", a
+    birthday, an anniversary) is the next (or last) one from today."""
     phrase = str(fact.attrs.get("phrase") or "")
-    if _DAY_AND_MONTH.search(phrase) and not re.search(r"\d{4}", phrase):
+    if _DAY_AND_MONTH.search(phrase) and not re.search(r"\d{4}", phrase) and _yearly(content, fact.start):
         again = when.span(phrase, today, tense)
         return again[0] if again else fact.when[0]
     return fact.when[0]
+
+
+def _yearly(content: str, at: int) -> bool:
+    """Whether the sentence at `at`, or the note's first line, names a day that comes every year."""
+    first = content.split("\n", 1)[0]
+    return bool(_YEARLY.search(_sentence(content, at)) or _YEARLY.search(first))
 
 
 def dates_of(view, today: date) -> list[tuple[date, str, int]]:  # noqa: ANN001
@@ -176,7 +187,7 @@ def dates_of(view, today: date) -> list[tuple[date, str, int]]:  # noqa: ANN001
         if fact.kind != "date" or not fact.when or recognise_questions.told_as_past(_sentence(content, fact.start)):
             continue
         grain = fact.when[2]
-        day = fact_day(fact, today, "future") if grain == "day" else fact.when[0]
+        day = fact_day(fact, today, "future", content) if grain == "day" else fact.when[0]
         if (fact.when[1] if grain != "day" else day) >= today:
             days.append((day, _said_day(day, grain, today), fact.start))
     return sorted(days)
