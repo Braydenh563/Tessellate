@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13855, test files 4013, tests 28414, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13856, test files 4014, tests 28418, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -16470,10 +16470,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/code-snippets/{snippet_id}` | PUT | `update_snippet` | src/tessellate/api/routes_code_snippets.py:100 |
 | `/command` | GET | `capture_command` | src/tessellate/api/routes_usage.py:64 |
 | `/command/run` | POST | `run_command` | src/tessellate/api/routes_chat.py:40 |
-| `/commands` | GET | `list_commands` | src/tessellate/api/routes_chat_meta.py:123 |
+| `/commands` | GET | `list_commands` | src/tessellate/api/routes_chat_meta.py:124 |
 | `/compose` | POST | `compose_draft` | src/tessellate/api/routes_drafts.py:94 |
 | `/compose/stream` | POST | `compose_draft_stream` | src/tessellate/api/routes_drafts.py:136 |
-| `/compress` | POST | `compress_history` | src/tessellate/api/routes_chat_meta.py:159 |
+| `/compress` | POST | `compress_history` | src/tessellate/api/routes_chat_meta.py:160 |
 | `/compute` | POST | `compute` | src/tessellate/api/routes_resurface.py:95 |
 | `/config/check` | POST | `check_board_config` | src/tessellate/api/routes_board_convert.py:41 |
 | `/confirm` | POST | `confirm_insight` | src/tessellate/api/routes_insights.py:536 |
@@ -16590,7 +16590,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/flags` | GET | `flags` | src/tessellate/api/routes_learned_audit.py:42 |
 | `/folder` | GET | `folder_status` | src/tessellate/api/routes_folder_sync.py:29 |
 | `/folder` | POST | `sync_folder` | src/tessellate/api/routes_folder_sync.py:38 |
-| `/followups` | POST | `chat_followups` | src/tessellate/api/routes_chat_meta.py:103 |
+| `/followups` | POST | `chat_followups` | src/tessellate/api/routes_chat_meta.py:104 |
 | `/forget` | POST | `forget` | src/tessellate/api/routes_hello.py:200 |
 | `/from-notes` | POST | `document_from_notes` | src/tessellate/api/routes_documents_from_notes.py:48 |
 | `/grammar/languagetool` | POST | `post_languagetool` | src/tessellate/api/routes_spelling.py:74 |
@@ -16746,7 +16746,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/merges/{undo_id}/undo` | POST | `undo_merge_route` | src/tessellate/api/routes_entities.py:392 |
 | `/mermaid-frame` | GET | `mermaid_frame` | src/tessellate/api/app.py:1318 |
 | `/models/{size}` | DELETE | `remove_model` | src/tessellate/api/routes_voice.py:68 |
-| `/modes` | GET | `list_modes` | src/tessellate/api/routes_chat_meta.py:132 |
+| `/modes` | GET | `list_modes` | src/tessellate/api/routes_chat_meta.py:133 |
 | `/most-accessed` | GET | `most_accessed` | src/tessellate/api/routes_entries.py:499 |
 | `/most-opened` | GET | `most_opened` | src/tessellate/api/routes_vision.py:116 |
 | `/move` | POST | `move_notes` | src/tessellate/api/routes_categories.py:163 |
@@ -16958,8 +16958,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/tidy-proposals/undismiss` | POST | `undismiss_tidy` | src/tessellate/api/routes_vision.py:260 |
 | `/title` | POST | `draft_title` | src/tessellate/api/routes_drafts.py:249 |
 | `/today-line` | GET | `today_line` | src/tessellate/api/routes_insights.py:483 |
-| `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:153 |
-| `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:186 |
+| `/tools` | GET | `list_tools` | src/tessellate/api/routes_chat_meta.py:154 |
+| `/tools/execute` | POST | `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:187 |
 | `/topics` | GET | `topics` | src/tessellate/api/routes_help.py:68 |
 | `/transcribe` | POST | `transcribe` | src/tessellate/api/routes_voice.py:131 |
 | `/turned-down` | GET | `list_turned_down` | src/tessellate/api/routes_tags.py:127 |
@@ -17137,7 +17137,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13855)
+## Backend modules (13856)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -21980,17 +21980,18 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `exact` | src/tessellate/ai/facts_kinds.py:97 |
 | `lookups` | src/tessellate/ai/facts_kinds.py:55 |
 
-### src/tessellate/ai/fence.py (7)
+### src/tessellate/ai/fence.py (8)
 
 | Name | File:line |
 |---|---|
-| `AnswerScrubber` | src/tessellate/ai/fence.py:108 |
-| `_could_become_marker` | src/tessellate/ai/fence.py:95 |
-| `_defang` | src/tessellate/ai/fence.py:50 |
-| `fence` | src/tessellate/ai/fence.py:56 |
-| `fence_result` | src/tessellate/ai/fence.py:74 |
-| `inline` | src/tessellate/ai/fence.py:61 |
-| `unfence` | src/tessellate/ai/fence.py:66 |
+| `AnswerScrubber` | src/tessellate/ai/fence.py:123 |
+| `_could_become_marker` | src/tessellate/ai/fence.py:110 |
+| `_defang` | src/tessellate/ai/fence.py:55 |
+| `carries_marker` | src/tessellate/ai/fence.py:79 |
+| `fence` | src/tessellate/ai/fence.py:61 |
+| `fence_result` | src/tessellate/ai/fence.py:84 |
+| `inline` | src/tessellate/ai/fence.py:66 |
+| `unfence` | src/tessellate/ai/fence.py:71 |
 
 ### src/tessellate/ai/filed_name.py (4)
 
@@ -27517,13 +27518,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `chat_followups` | src/tessellate/api/routes_chat_meta.py:104 |
-| `compress_history` | src/tessellate/api/routes_chat_meta.py:160 |
-| `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:187 |
+| `chat_followups` | src/tessellate/api/routes_chat_meta.py:105 |
+| `compress_history` | src/tessellate/api/routes_chat_meta.py:161 |
+| `execute_confirmed_tool` | src/tessellate/api/routes_chat_meta.py:188 |
 | `forget_recent_question` | src/tessellate/api/routes_chat_meta.py:52 |
-| `list_commands` | src/tessellate/api/routes_chat_meta.py:124 |
-| `list_modes` | src/tessellate/api/routes_chat_meta.py:133 |
-| `list_tools` | src/tessellate/api/routes_chat_meta.py:154 |
+| `list_commands` | src/tessellate/api/routes_chat_meta.py:125 |
+| `list_modes` | src/tessellate/api/routes_chat_meta.py:134 |
+| `list_tools` | src/tessellate/api/routes_chat_meta.py:155 |
 | `recent_questions` | src/tessellate/api/routes_chat_meta.py:46 |
 | `remember_recent_question` | src/tessellate/api/routes_chat_meta.py:60 |
 | `suggestions` | src/tessellate/api/routes_chat_meta.py:75 |
@@ -35491,7 +35492,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28414)
+## Tests (28418)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37120,6 +37121,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_feature_model_pill.py | 3 |
 | tests/test_feature_models.py | 40 |
 | tests/test_fence_scrub.py | 4 |
+| tests/test_fence_stored_names.py | 4 |
 | tests/test_field_clear.py | 10 |
 | tests/test_file_drop.py | 9 |
 | tests/test_file_editing.py | 20 |
@@ -39936,12 +39938,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:141 |
+| Needs hardware | docs/roadmap/LEDGER.md:140 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:137 |
+| Owner calls | docs/roadmap/LEDGER.md:136 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40123,7 +40125,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:146 |
+| Plan session briefs | docs/roadmap/LEDGER.md:145 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40185,25 +40187,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:162 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:246 |
-| documents | docs/roadmap/LEDGER.md:106 |
-| documents | docs/roadmap/LEDGER.md:186 |
-| general | docs/roadmap/LEDGER.md:122 |
+| chat | docs/roadmap/LEDGER.md:161 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:245 |
+| documents | docs/roadmap/LEDGER.md:105 |
+| documents | docs/roadmap/LEDGER.md:185 |
+| general | docs/roadmap/LEDGER.md:121 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:150 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:258 |
+| graph | docs/roadmap/LEDGER.md:149 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:257 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:109 |
-| mindmap | docs/roadmap/LEDGER.md:198 |
-| timeline | docs/roadmap/LEDGER.md:117 |
-| timeline | docs/roadmap/LEDGER.md:222 |
-| ui-modernisation | docs/roadmap/LEDGER.md:111 |
-| ui-modernisation | docs/roadmap/LEDGER.md:210 |
-| whiteboard | docs/roadmap/LEDGER.md:104 |
-| whiteboard | docs/roadmap/LEDGER.md:174 |
-| world-class | docs/roadmap/LEDGER.md:120 |
-| world-class | docs/roadmap/LEDGER.md:234 |
+| mindmap | docs/roadmap/LEDGER.md:108 |
+| mindmap | docs/roadmap/LEDGER.md:197 |
+| timeline | docs/roadmap/LEDGER.md:116 |
+| timeline | docs/roadmap/LEDGER.md:221 |
+| ui-modernisation | docs/roadmap/LEDGER.md:110 |
+| ui-modernisation | docs/roadmap/LEDGER.md:209 |
+| whiteboard | docs/roadmap/LEDGER.md:103 |
+| whiteboard | docs/roadmap/LEDGER.md:173 |
+| world-class | docs/roadmap/LEDGER.md:119 |
+| world-class | docs/roadmap/LEDGER.md:233 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

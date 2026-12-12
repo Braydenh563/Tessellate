@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Chat: every stored string a tool hands the model (category and tag names, titles, labels, keys) is defanged, not only note bodies; only the app's own `what_to_do` advice is left word for word, and suggestion chips leave out a category whose name carries a fence marker (L-chat-512).
 - Chat: a change waiting on its card no longer counts as done: an answer saying "I moved it" while the call is parked is replaced with "Waiting for you to allow: ..." naming the card (L-chat-511).
 - Skills: a skill saved by an outside program carries its name (`origin`), shows "From <app>" in the Library, and its run asks before each change and is tainted like a clipped page until you edit it (L-chat-510).
 - MCP: a token made with "Can add and change notes" gets note and document writes only (10 tools); set_setting, save_skill, chats, goals, reminders and boards are no longer offered to any outside app (L-chat-509).
