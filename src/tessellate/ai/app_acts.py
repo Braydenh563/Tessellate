@@ -319,14 +319,14 @@ def _export_note(session: Session, args: dict) -> dict:
 
 
 def _set_server(session: Session, key: str, value) -> dict:  # noqa: ANN001
-    from tessellate.api import routes_settings
+    from tessellate.api import settings_apply
     from tessellate.core import deps
 
     config = deps.get_config()
-    routes_settings._apply_preference(config, session, key, value)
+    settings_apply._apply_preference(config, session, key, value)
     session.commit()
-    if key in routes_settings._AUTONOMOUS_PREFS:
-        routes_settings._wake_autonomous(config, {key})
+    if key in settings_apply._AUTONOMOUS_PREFS:
+        settings_apply._wake_autonomous(config, {key})
     return {}
 
 
