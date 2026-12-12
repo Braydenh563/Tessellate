@@ -27,9 +27,11 @@
     textInput.maxLength = 500;
     textInput.value = reminder.text;
     textInput.dataset.autocorrect = "";
+    textInput.setAttribute("aria-label", "Reminder text"); // L-ui-modernisation-424
     const dueInput = document.createElement("input");
     dueInput.type = "datetime-local";
     dueInput.value = toLocalInputValue(reminder.due_at);
+    dueInput.setAttribute("aria-label", "Due");
     const prioritySelect = buildSelect(
       [
         ["normal", "Normal"],

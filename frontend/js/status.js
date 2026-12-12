@@ -1081,7 +1081,8 @@ function toastLift() {
   box?.style.removeProperty("bottom");
   //: A surface's own lift (the graph's, L-graph-34) is placed here, after the reset that undid it.
   box?._keepClear?.();
-  if (!box?.children.length || !foot?.getClientRects().length || innerWidth >= 600) return;
+  //: The width test first: it needs no layout, and the rect read forced one on every tab switch (L-ui-modernisation-421).
+  if (innerWidth >= 600 || !box?.children.length || !foot?.getClientRects().length) return;
   const r = box.getBoundingClientRect(), f = foot.getBoundingClientRect();
   if (r.top > innerHeight / 2 && r.bottom > f.top && r.top < f.bottom) box.style.setProperty("bottom", `calc(${Math.ceil(innerHeight - f.top)}px + var(--space-2))`);
 }

@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 40 | 0 | 0 | 0 | 40 |
+| ui-modernisation | 0 | 37 | 0 | 0 | 0 | 37 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 71 | 0 | 0 | 0 | 71 |
-| all | 0 | 118 | 0 | 0 | 0 | 118 |
+| all | 0 | 115 | 0 | 0 | 0 | 115 |
 
 ## graph
 
@@ -45,13 +45,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-418** `ui-modernisation` open, M: JSON, CSV and Markdown exports hold notes only and do not say documents, boards, reminders, bookmarks, chats are left out. From deep-audit-shell 2026-12-12 #4. Evidence: GET /export/json keys categories, entries, links only; #export-json/csv/md
 - [ ] **L-ui-modernisation-419** `ui-modernisation` open, S: Notes filter suggestion list rebuilt per keystroke with forced layout. From deep-audit-shell 2026-12-12 #5. Evidence: 4x CPU 'note 1' 15 long tasks 1121 ms; search-suggest.js:315 fillSearchSuggest 250 ms; debounce settings-wiring.js:1335-1350
 - [ ] **L-ui-modernisation-420** `ui-modernisation` open, S: Reminders tab stays in error after reconnect; 'Retrying' with no retry scheduled. From deep-audit-shell 2026-12-12 #6. Evidence: #reminder-form-error and #reminders-empty unchanged 35 s after /health 200
-- [ ] **L-ui-modernisation-421** `ui-modernisation` open, S: toastLift forces layout on every tab switch. From deep-audit-shell 2026-12-12 #7. Evidence: status.js:1076-1085 toastLift reads getClientRects before width test; 256 ms on Notes at 4x
 - [ ] **L-ui-modernisation-422** `ui-modernisation` open, M: Find overlay and settings search first open jank; build in idle slices. From deep-audit-shell 2026-12-12 #8. Evidence: Find overlay first open 11 long tasks 849 ms; settings search first query 14 long tasks
-- [ ] **L-ui-modernisation-424** `ui-modernisation` open, S: Reminder inline edit inputs have no accessible name. From deep-audit-shell 2026-12-12 #10. Evidence: #reminder-groups li input[type=text], input[type=datetime-local] no name
 - [ ] **L-ui-modernisation-425** `ui-modernisation` open, S: Focus drops to body after reminder delete, history navigation and calendar click. From deep-audit-shell 2026-12-12 #11. Evidence: activeElement BODY after reminder delete, back/forward, calendar reminder click
 - [ ] **L-ui-modernisation-426** `ui-modernisation` open, S: Tools fold, Help topic, Privacy verdict and Profile look links under 24 px target. From deep-audit-shell 2026-12-12 #12. Evidence: #tool-list .tool-group-fold 19 px; #help-topics .linklike 22 px; #privacy-verdict 86x17; #profile-look 20 px
 - [ ] **L-ui-modernisation-427** `ui-modernisation` open, S: Packages 'Not ready yet' text 4.30:1 contrast in light. From deep-audit-shell 2026-12-12 #13. Evidence: #extra-row-localllm span.ph-text 4.30:1 light at 12 px
-- [ ] **L-ui-modernisation-428** `ui-modernisation` open, S: Timeline feed rows focusable with no role. From deep-audit-shell 2026-12-12 #14. Evidence: #timeline li[tabindex=0] 62 rows, no role
 - [ ] **L-ui-modernisation-429** `ui-modernisation` open, S: Calendar reminder click does not scroll to or mark the reminder. From deep-audit-shell 2026-12-12 #15. Evidence: no highlight after calendar reminder click (35 reminders)
 - [ ] **L-ui-modernisation-430** `ui-modernisation` open, S: Enter during the lock countdown is dropped silently. From deep-audit-shell 2026-12-12 #16. Evidence: lock screen after 5 wrong attempts, Enter during 'Unlock in 1' dropped
 - [ ] **L-ui-modernisation-431** `ui-modernisation` open, S: Library 180-note cap contradicts page size and pager. From deep-audit-shell 2026-12-12 #17. Evidence: Library 'Showing the newest 180 of 265' with 'All items' and 'Page 1 of 1'

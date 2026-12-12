@@ -1533,6 +1533,10 @@ function timelineRowElement(row, density) {
   //: failure, and it is not what the rest of the app does. `aria-expanded`
   //: says what Enter will do here.
   li.tabIndex = -1;
+  // A focusable row needs a role, and `aria-expanded` is only valid on one
+  // that has it: Enter opens the note in place, so it is a button
+  // (L-ui-modernisation-428, the dashboard lists' recipe).
+  li.setAttribute("role", "button");
   li.setAttribute("aria-expanded", "false");
 
   const mark = timelineRowElement.kindMark(row);
