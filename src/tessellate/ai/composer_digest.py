@@ -580,8 +580,7 @@ def _single_cue(kind: str, asked: str) -> re.Pattern | None:
     if kind in _SINGLE_CUES:
         return _SINGLE_CUES[kind]
     if recognise_questions.event_window_asked(asked):
-        #: "is my dentist appointment tomorrow": the line that holds the day leads, not the one that names the
-        #: appointment (W8B 1111); its verdict reads the first line.
+        #: "is my dentist appointment tomorrow": the line that holds the day leads, not the one that names the appointment (W8B 1111); its verdict reads the first line.
         return _SINGLE_CUES["when"]
     if _ROLE_ASK.match(asked):
         return _ROLE_CUE
@@ -720,8 +719,7 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
             body = f"your {v.title} note has {body}"
         body = re.sub(r"^(You|Your)\b", lambda m: m.group().lower(), body)
         told.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{body[:1].upper() + body[1:]}.")
-        #: Each line cites its own note (second eye F2: one row, for the lead,
-        #: stood behind sentences taken from several notes).
+        #: Each line cites its own note (second eye F2: one row, for the lead, stood behind sentences taken from several notes).
         out.rows.append({"sentence": body, "note_id": v.note.get("source_id", v.id), "source": s2.text, "start": s2.start, "end": s2.end, "score": 1.0, "digest": True})
     out.lines.append(" ".join(told))
     if line := composer_entity.card(name, found, today):
@@ -778,8 +776,7 @@ def _who(out: _Out, name: str, views, names: set[str], today: date) -> bool:
     found = _who_found(name, views)
     if not found:
         return False
-    #: The note about the person leads, whatever order the search gave
-    #: (audit 1030 Z11: "who is Sara" led with a gift list's "Sara: a jazz record").
+    #: The note about the person leads, whatever order the search gave (audit 1030 Z11: "who is Sara" led with a gift list's "Sara: a jazz record").
     found.sort(key=lambda vs: -_defines(vs[0], name.split()))
     view, s = found[0]
     fact = _titled_body(view, name, s) or _who_fact(view, s)
@@ -925,8 +922,7 @@ def _stands_for(out: _Out, abbr: str, views: list, today: date) -> bool:
     if found is None:
         return False
     view, sentence, both = found
-    #: Said outright ("Cloud Computing (CC)") or only seen beside it: the
-    #: second is a reading, and the answer says so.
+    #: Said outright ("Cloud Computing (CC)") or only seen beside it: the second is a reading, and the answer says so.
     line = PHRASES["stands_for" if both else "stands_for_seen"].format(abbr=abbr, phrase=phrase, name=_your_note(view), day=_day(view.written, today))
     out.lines.append(line[:1].upper() + line[1:])
     out.rows.append(_row(line.rstrip("."), Fact(view, sentence, "", phrase)))
@@ -1028,8 +1024,7 @@ def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date
     #: A superlative over a table, a count of a list, a distance on a day (R9-10).
     if composer_tally.answer(out, asked, views) or composer_credit.answer(out, asked, views) or composer_label.answer(out, asked, views) or composer_each.answer(out, asked, views):
         return True
-    #: The question's slot (a tick, an open task, a dated line) is what
-    #: answers it, or the answer says no note holds it (audit 1029 rank 19).
+    #: The question's slot (a tick, an open task, a dated line) is what answers it, or the answer says no note holds it (audit 1029 rank 19).
     if composer_money.sums_a_measure(question) and composer_money.answer(out, question, views, today):
         return True
     if composer_sum.most(out, question, views, today):
@@ -1038,8 +1033,7 @@ def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date
         return True
     if composer_sum.answer(out, question, views, today):
         return True
-    #: A day, a count or a filing worked out from the notes (probes P10 to
-    #: P13); when the notes do not hold what it needs the ordinary shapes
+    #: A day, a count or a filing worked out from the notes (probes P10 to P13); when the notes do not hold what it needs the ordinary shapes
     #: still answer.
     computed = composer_lists.computed_kind(asked)
     return bool(computed and composer_lists.answer(out, computed, asked, views, today))
