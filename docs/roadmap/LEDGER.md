@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 32 | 0 | 0 | 0 | 32 |
+| ui-modernisation | 0 | 24 | 0 | 0 | 0 | 24 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 71 | 0 | 0 | 0 | 71 |
-| all | 0 | 110 | 0 | 0 | 0 | 110 |
+| all | 0 | 102 | 0 | 0 | 0 | 102 |
 
 ## graph
 
@@ -41,16 +41,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-413** `ui-modernisation` open, S: New meeting's When field opens the native Windows date-time picker, not the app's own (owner: not custom one): enhanceDateField in sheets-selects.js takes date and time inputs but not datetime-local, used by meetings.js:156, entry-card.js:142 and reminder-edit.js:31. From owner 2026-12-12.
 - [ ] **L-ui-modernisation-414** `ui-modernisation` open, M: Notes Cards view (#notes-view-cards) is one full-width column, the same shape as Rows with more text; at a wide window it becomes a masonry of note cards (column count from the list's width against a min card width, 1 column on a phone), placed row-major so reading order stays newest-first left to right, placement stable across renders and loads (no reshuffle, cf L-general-445), a reply thread kept together inside its parent card; Rows unchanged. From owner 2026-12-12.
 - [ ] **L-ui-modernisation-415** `ui-modernisation` open, S: A held date from an unfinished reminder joins the next recurring reminder. From deep-audit-shell 2026-12-12 #1. Evidence: quickadd.js:415-435 qaResume joins held date; recurrence span not counted as date; saved 2027-01-31 vs 2026-12-15
-- [ ] **L-ui-modernisation-417** `ui-modernisation` open, S: Setup accepts 'password'; weakness warning only after commit in a short toast. From deep-audit-shell 2026-12-12 #3. Evidence: routes_auth.py:615-670 _new_password_problem; :881-900 warning after write, 8 s toast
-- [ ] **L-ui-modernisation-418** `ui-modernisation` open, M: JSON, CSV and Markdown exports hold notes only and do not say documents, boards, reminders, bookmarks, chats are left out. From deep-audit-shell 2026-12-12 #4. Evidence: GET /export/json keys categories, entries, links only; #export-json/csv/md
 - [ ] **L-ui-modernisation-419** `ui-modernisation` open, S: Notes filter suggestion list rebuilt per keystroke with forced layout. From deep-audit-shell 2026-12-12 #5. Evidence: 4x CPU 'note 1' 15 long tasks 1121 ms; search-suggest.js:315 fillSearchSuggest 250 ms; debounce settings-wiring.js:1335-1350
-- [ ] **L-ui-modernisation-420** `ui-modernisation` open, S: Reminders tab stays in error after reconnect; 'Retrying' with no retry scheduled. From deep-audit-shell 2026-12-12 #6. Evidence: #reminder-form-error and #reminders-empty unchanged 35 s after /health 200
 - [ ] **L-ui-modernisation-422** `ui-modernisation` open, M: Find overlay and settings search first open jank; build in idle slices. From deep-audit-shell 2026-12-12 #8. Evidence: Find overlay first open 11 long tasks 849 ms; settings search first query 14 long tasks
-- [ ] **L-ui-modernisation-425** `ui-modernisation` open, S: Focus drops to body after reminder delete, history navigation and calendar click. From deep-audit-shell 2026-12-12 #11. Evidence: activeElement BODY after reminder delete, back/forward, calendar reminder click
-- [ ] **L-ui-modernisation-429** `ui-modernisation` open, S: Calendar reminder click does not scroll to or mark the reminder. From deep-audit-shell 2026-12-12 #15. Evidence: no highlight after calendar reminder click (35 reminders)
-- [ ] **L-ui-modernisation-430** `ui-modernisation` open, S: Enter during the lock countdown is dropped silently. From deep-audit-shell 2026-12-12 #16. Evidence: lock screen after 5 wrong attempts, Enter during 'Unlock in 1' dropped
-- [ ] **L-ui-modernisation-431** `ui-modernisation` open, S: Library 180-note cap contradicts page size and pager. From deep-audit-shell 2026-12-12 #17. Evidence: Library 'Showing the newest 180 of 265' with 'All items' and 'Page 1 of 1'
-- [ ] **L-ui-modernisation-435** `ui-modernisation` open, S: Guided tour has no Dashboard section. From deep-audit-shell 2026-12-12 #21. Evidence: tour 41 steps, none in #tab-dashboard
 - [ ] **L-ui-modernisation-436** `ui-modernisation` open, S: Capture Save double-click saves the note twice; no in-flight guard. From deep-audit-ux 2026-12-12. Evidence: #1 saveEntry capture-save.js:276; count 212 to 214 per double-click, 3 of 3
 - [ ] **L-ui-modernisation-437** `ui-modernisation` open, S: Notifications bell click opens then hides 20 ms later after first close. From deep-audit-ux 2026-12-12. Evidence: #2 phone-shell.js:285, click-away :310-320; open,closed,closed pattern 2 of 2
 - [ ] **L-ui-modernisation-438** `ui-modernisation` open, S: Library Boards & maps card kebab off-screen on phones (title flex 0 0 20rem). From deep-audit-ux 2026-12-12. Evidence: #3 library-lazy.css:10953; kebab cut 202 px at 390

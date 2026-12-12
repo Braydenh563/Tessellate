@@ -50,3 +50,43 @@ def test_a_disabled_row_dims_its_controls_not_its_words_453():
 
 def test_the_not_ready_chip_takes_the_ink_427():
     assert "color: var(--ink)" in _read("frontend/css/settings-controls-lazy.css").split(".extras-row .chip.extras-soon")[1][:40]
+
+
+def test_a_weak_password_is_rated_before_it_is_chosen_417(client):
+    weak = client.post("/auth/password-check", json={"password": "password"}).json()
+    assert weak["problem"] is None and weak["warning"]
+    short = client.post("/auth/password-check", json={"password": "abcd"}).json()
+    assert short["problem"]
+    strong = client.post("/auth/password-check", json={"password": "river lamp orchard sky"}).json()
+    assert strong == {"problem": None, "warning": None}
+
+
+def test_the_lock_form_asks_once_before_a_weak_password_and_a_wait_keeps_enter_430():
+    wiring = _read("frontend/js/settings-wiring.js")
+    assert "password-check" in wiring and "Use it anyway" in wiring
+    assert '._queued = true' in wiring
+    assert 'id="lock-weak"' in _read("frontend/index.html")
+
+
+def test_the_tour_has_a_dashboard_section_435():
+    tour = _read("frontend/js/tour-sections.js")
+    assert 'id: "dashboard"' in tour and 'tab: "dashboard"' in tour
+
+
+def test_a_reminder_jump_waits_for_its_row_and_focuses_it_429():
+    src = _read("frontend/js/capture-ask-more.js")
+    block = src[src.index("async function flashReminder"):][:2400]
+    assert "item.focus(" in block and "tries < 12" in block
+
+
+def test_back_and_forward_do_not_leave_focus_on_the_body_425():
+    assert "tab-btn-${entry.tab}" in _read("frontend/js/navigation.js")
+
+
+def test_a_failed_surface_retries_when_the_server_is_back_420():
+    assert "_failedRetry" in _read("frontend/js/load-failed.js")
+    assert "el._failedRetry()" in _read("frontend/js/status-banners.js")
+
+
+def test_the_pager_says_when_the_server_cut_the_list_431():
+    assert ", newest only" in _read("frontend/js/library-render.js")
