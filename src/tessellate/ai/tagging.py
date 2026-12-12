@@ -31,7 +31,6 @@ from __future__ import annotations
 import json
 import logging
 import re
-from collections import Counter
 from dataclasses import dataclass
 
 from sqlalchemy import or_, select, text
@@ -419,48 +418,24 @@ def suggest(
     return [vocab.spelled[key] for key in _choose(ask, vocab, ranked, own, have)[:limit]]
 
 
-#: A word names a tag's word only through the first few words it is related to (nearest first).
-NEAREST_RELATED = 2
-#: A tag on more notes than this is a kind of note, not a subject a related word can name.
-RELATED_TAG_NOTES_MAX = 4
-
-
 def _slips_as_tags(content: str, docs: list) -> str:
     """`content` with a slip of a tag's word read as that word: "Japn trip"
     is #japan's (L-general-182), by the same fold as a search word
     (`meaning.fold_typo`: never a word of the language or the person's own);
     and a word that only names what a tag's word names ("Kyoto trip" is
     #japan's, "Jogging" #running's) is read as that tag word
-    (`related_terms`, L-general-187)."""
-    from tessellate.ai import meaning, related_terms
+    (`tag_related`, L-general-187)."""
+    from tessellate.ai import meaning, tag_related
 
     known = {word for _id, doc in docs for tag in doc.tags for word in tag_words(tag)}
-    #: A tag word in its bases too ("running" is held as "run"), so the lists' words meet it.
-    #: Only a tag of one word is read from a related word: "tools" is not #app idea's "app".
-    #: And only one few notes carry: such a tag names a subject (a place, an activity); one on many notes is a
-    #: kind of note ("lecture"), and a "seminar" is not a lecture (the eval's p3 floor, measured).
-    on_notes = Counter(word for _id, doc in docs for word in {w for tag in doc.tags if len(tag_words(tag)) == 1 for w in tag_words(tag)})
-    named = {word for word, count in on_notes.items() if count <= RELATED_TAG_NOTES_MAX}
-    by_form = {form: word for word in sorted(named) for form in related_terms.forms(word)}
-    #: A word the notebook already writes ("cycle", "bill", "seminar") means what its notes use it for, not a tag's word.
-    used = {word for _id, doc in docs for word in doc.words}
-
-    def related_tag_word(word: str) -> str | None:
-        forms = related_terms.forms(word)
-        if word in known or any(form in known or form in used for form in forms):
-            return None
-        return next((by_form[f] for w in related_terms.close(word)[:NEAREST_RELATED] for f in related_terms.forms(w) if f in by_form), None)
-
-    #: A note that already says one of the tags' words is read as written: a related word only stands in for a
-    #: tag word the note lacks ("Kyoto trip" has none; "Krebs cycle" saying a tag's word would not need "cycle" read as #running).
-    says_one = any(w in known or any(f in known for f in related_terms.forms(w)) for w in (m.group(0).lower() for m in _SLIP_WORD.finditer(content)))
+    related = tag_related.reader(docs, known, content)
 
     def read(found: re.Match) -> str:
         word = found.group(0)
         # A word that only runs on past a tag's word is an inflection ("exams", "statistics": the stems already
         # meet) or another word ("Moodle" is not #mood); only a slip inside the word is folded.
         slip = meaning.fold_typo(word.lower(), known)
-        folded = (None if slip and word.lower().startswith(slip) else slip) or (None if says_one else related_tag_word(word.lower()))
+        folded = (None if slip and word.lower().startswith(slip) else slip) or related(word.lower())
         return word if not folded else (folded.capitalize() if word[0].isupper() else folded)
 
     return _SLIP_WORD.sub(read, content)

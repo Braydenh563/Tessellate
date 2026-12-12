@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13790, test files 4004, tests 28350, plan headings 703, app scripts 43, boot scripts 58, script files 635.
+Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13794, test files 4004, tests 28350, plan headings 703, app scripts 43, boot scripts 58, script files 635.
 
 ## Frontend functions (9626)
 
@@ -17122,7 +17122,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13790)
+## Backend modules (13794)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24826,6 +24826,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `restore_document` | src/tessellate/ai/surface_acts.py:215 |
 | `run_step` | src/tessellate/ai/surface_acts.py:242 |
 
+### src/tessellate/ai/tag_related.py (4)
+
+| Name | File:line |
+|---|---|
+| `_says` | src/tessellate/ai/tag_related.py:29 |
+| `_subject_tags` | src/tessellate/ai/tag_related.py:33 |
+| `reader` | src/tessellate/ai/tag_related.py:42 |
+| `tag_words` | src/tessellate/ai/tag_related.py:25 |
+
 ### src/tessellate/ai/tag_stem.py (1)
 
 | Name | File:line |
@@ -24836,42 +24845,42 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_Ask` | src/tessellate/ai/tagging.py:196 |
-| `_Vocab` | src/tessellate/ai/tagging.py:231 |
-| `_choose` | src/tessellate/ai/tagging.py:469 |
-| `_damp` | src/tessellate/ai/tagging.py:382 |
-| `_key` | src/tessellate/ai/tagging.py:225 |
-| `_lexicon_grounds` | src/tessellate/ai/tagging.py:119 |
-| `_link_votes` | src/tessellate/ai/tagging.py:326 |
-| `_name_vote` | src/tessellate/ai/tagging.py:290 |
-| `_name_votes` | src/tessellate/ai/tagging.py:305 |
-| `_named_topics` | src/tessellate/ai/tagging.py:496 |
-| `_neighbour_votes` | src/tessellate/ai/tagging.py:270 |
-| `_offered_again` | src/tessellate/ai/tagging.py:361 |
-| `_owns_topic` | src/tessellate/ai/tagging.py:283 |
-| `_purpose_grounds` | src/tessellate/ai/tagging.py:129 |
-| `_query_bag` | src/tessellate/ai/tagging.py:218 |
-| `_read` | src/tessellate/ai/tagging.py:207 |
-| `_rides_a_sibling` | src/tessellate/ai/tagging.py:315 |
-| `_said` | src/tessellate/ai/tagging.py:95 |
-| `_said_outright` | src/tessellate/ai/tagging.py:278 |
-| `_slips_as_tags` | src/tessellate/ai/tagging.py:428 |
-| `_subsumed` | src/tessellate/ai/tagging.py:388 |
-| `_vocabulary` | src/tessellate/ai/tagging.py:247 |
-| `filled` | src/tessellate/ai/tagging.py:489 |
-| `grounded` | src/tessellate/ai/tagging.py:182 |
-| `grounded_keys` | src/tessellate/ai/tagging.py:484 |
-| `grounds` | src/tessellate/ai/tagging.py:141 |
-| `lead` | src/tessellate/ai/tagging.py:73 |
-| `merged` | src/tessellate/ai/tagging.py:531 |
-| `new_topics` | src/tessellate/ai/tagging.py:514 |
-| `offer_again` | src/tessellate/ai/tagging.py:372 |
-| `reason` | src/tessellate/ai/tagging.py:166 |
-| `stems` | src/tessellate/ai/tagging.py:83 |
-| `suggest` | src/tessellate/ai/tagging.py:395 |
-| `tag_stems` | src/tessellate/ai/tagging.py:91 |
-| `tag_words` | src/tessellate/ai/tagging.py:87 |
-| `turned_down` | src/tessellate/ai/tagging.py:342 |
+| `_Ask` | src/tessellate/ai/tagging.py:195 |
+| `_Vocab` | src/tessellate/ai/tagging.py:230 |
+| `_choose` | src/tessellate/ai/tagging.py:444 |
+| `_damp` | src/tessellate/ai/tagging.py:381 |
+| `_key` | src/tessellate/ai/tagging.py:224 |
+| `_lexicon_grounds` | src/tessellate/ai/tagging.py:118 |
+| `_link_votes` | src/tessellate/ai/tagging.py:325 |
+| `_name_vote` | src/tessellate/ai/tagging.py:289 |
+| `_name_votes` | src/tessellate/ai/tagging.py:304 |
+| `_named_topics` | src/tessellate/ai/tagging.py:471 |
+| `_neighbour_votes` | src/tessellate/ai/tagging.py:269 |
+| `_offered_again` | src/tessellate/ai/tagging.py:360 |
+| `_owns_topic` | src/tessellate/ai/tagging.py:282 |
+| `_purpose_grounds` | src/tessellate/ai/tagging.py:128 |
+| `_query_bag` | src/tessellate/ai/tagging.py:217 |
+| `_read` | src/tessellate/ai/tagging.py:206 |
+| `_rides_a_sibling` | src/tessellate/ai/tagging.py:314 |
+| `_said` | src/tessellate/ai/tagging.py:94 |
+| `_said_outright` | src/tessellate/ai/tagging.py:277 |
+| `_slips_as_tags` | src/tessellate/ai/tagging.py:421 |
+| `_subsumed` | src/tessellate/ai/tagging.py:387 |
+| `_vocabulary` | src/tessellate/ai/tagging.py:246 |
+| `filled` | src/tessellate/ai/tagging.py:464 |
+| `grounded` | src/tessellate/ai/tagging.py:181 |
+| `grounded_keys` | src/tessellate/ai/tagging.py:459 |
+| `grounds` | src/tessellate/ai/tagging.py:140 |
+| `lead` | src/tessellate/ai/tagging.py:72 |
+| `merged` | src/tessellate/ai/tagging.py:506 |
+| `new_topics` | src/tessellate/ai/tagging.py:489 |
+| `offer_again` | src/tessellate/ai/tagging.py:371 |
+| `reason` | src/tessellate/ai/tagging.py:165 |
+| `stems` | src/tessellate/ai/tagging.py:82 |
+| `suggest` | src/tessellate/ai/tagging.py:394 |
+| `tag_stems` | src/tessellate/ai/tagging.py:90 |
+| `tag_words` | src/tessellate/ai/tagging.py:86 |
+| `turned_down` | src/tessellate/ai/tagging.py:341 |
 
 ### src/tessellate/ai/task_acts.py (52)
 
