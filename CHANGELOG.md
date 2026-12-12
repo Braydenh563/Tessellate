@@ -85,6 +85,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
 
 ### All changes
+- Ledger: L-chat-523, 543 and 544 measured as already met on the running app (target sizes, the companion's rest, a slow drop keeps its place); 544's decision is written on its row.
 - Ask: on a touch screen the history's Pinned only, Clear, Close, pin and delete are 44px targets (L-chat-545).
 - Guide: "what is the Why trail" and "what is search sensitivity" reach their topics first; the rest of the audit's misses are L-chat-555 (L-chat-528).
 - Ask names its follow-ups Next: as Chat does, and Ask's reset button reads Start over, not New chat (L-chat-547).
