@@ -142,21 +142,49 @@
       //: A save in flight at the lock carried the real words; its refusal is no news, and the
       //: sealed copy (vault-unlock.js) holds them, not the emptied editor.
       if (docSaveQueue.purged) return;
+      //: Its private space locked meanwhile: the document closes, its words stay sealed on the server (L-documents-185).
+      if (error?.status === 423 && currentDoc?.is_private) return privateSpaces("closed");
       $("doc-saved").textContent = "Not saved";
       keepDocEditLocally();
       $("doc-status").classList.add("error");
       $("doc-status").textContent = error.message;
+      docRetrySave(error);
+      //: The server-down banner already says it cannot reach Tessellate and is retrying (audit 1212):
+      //: a second toast at the same moment repeated it, so the status bar says what happens to the text.
+      if (serverUnreachable) {
+        $("doc-status").textContent = "Kept on this device until Tessellate answers.";
+        docSaveFailedSaid = true;
+      }
       //: Said once per run of failures, with a way to try again (audit 1028
       //: D34): the status bar's two words were the only sign, and autosave
       //: retrying every pause must not stack a toast each time.
       if (!docSaveFailedSaid) {
         docSaveFailedSaid = true;
-        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/\.$/, "")}. The text is kept on this device.`), true, {
+        toast(voiceLine("failed", "save the document", `${String(error.message || "no answer").replace(/[.…]+$/, "")}. The text is kept on this device.`), true, {
           action: ["Try again", () => saveDocument({ silent: false })],
         });
       }
     }
   }
+  //: **A failed save is tried again** (L-documents-187): the status said "Retrying" and nothing
+  //: did. No answer or a server error waits 2, 4, 8 ... 60 seconds; the server coming back
+  //: (status-banners.js `server-back`) or the browser going online saves at once. A refusal
+  //: (4xx) is not retried: the same request would be refused again.
+  const docSaveRetry = { timer: null, wait: 0 };
+  function docRetrySave(error) {
+    if (error?.status && error.status < 500) return;
+    clearTimeout(docSaveRetry.timer);
+    //: The first failure of a run (none said yet) starts again from two seconds.
+    docSaveRetry.wait = Math.min(60e3, (docSaveFailedSaid ? docSaveRetry.wait || 1e3 : 1e3) * 2);
+    docSaveRetry.timer = setTimeout(docRetryNow, docSaveRetry.wait);
+  }
+  function docRetryNow() {
+    clearTimeout(docSaveRetry.timer);
+    if (docSaveFailedSaid && docDirty && currentDoc && !docSaveQueue.purged) saveDocument({ silent: true });
+  }
+  document.addEventListener("server-back", docRetryNow);
+  window.addEventListener("online", docRetryNow);
+
   //: The answer to an edit conflict on a document. "Keep mine" saves this
   //: text from the other window's hash, so it goes through as a deliberate
   //: overwrite (and the server keeps the other window's text as a revision,
@@ -225,6 +253,31 @@
   }
   document.addEventListener("visibilitychange", docRefreshIfMoved);
   window.addEventListener("focus", docRefreshIfMoved);
+
+  //: **Private spaces closed** (private-spaces.js `closed`, L-documents-185, 186): an open
+  //: private document leaves the screen, and every private document's kept copy, remembered
+  //: place and undo history leave the device; the list is read again without them.
+  function docPrivateSpacesClosed() {
+    const open = currentDoc?.is_private ? currentDoc : null;
+    const gone = new Set(docs.filter((d) => d.is_private).map((d) => String(d.id)));
+    for (const [id, kept] of Object.entries(prefs.json("doc-edit-drafts", {}) || {})) if (kept?.private) gone.add(id);
+    if (open) {
+      gone.add(String(open.id));
+      clearTimeout(docSaveTimer);
+      docDirty = false;
+      docHistoryOwner = null;
+      showNoDocument();
+    }
+    for (const id of gone) {
+      docHistories.delete(Number(id));
+      if (typeof undoStoreClear === "function") undoStoreClear.purged("document", id);
+      else forgetDocEditLocally(id);
+    }
+    loadDocuments();
+  }
+  document.addEventListener("private-spaces-closed", docPrivateSpacesClosed);
+  //: A private document on screen keeps the idle lock's watch running (`seen`), also after a reload.
+  document.addEventListener("doc-shown", (event) => event.detail?.is_private && privateSpaces("seen"));
 
   //: The file's surface: what other files call (L335).
   Object.assign(window, { markDocDirty, docSaveQueue, saveDocument });

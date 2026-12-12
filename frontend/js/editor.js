@@ -630,7 +630,7 @@ function editorBlockRows(context) {
   if (inDocument) {
     add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
   }
-  add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { editorBlock(t, "```", "", ""); editorBackOverTrail(t); editorOpenMenu(t, "```"); } });
+  add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { editorBlock(t, "```", "", "\n\n```", { caretInside: true }); editorOpenMenu(t, "```"); } });
   if (inDocument) {
     //: A starter the document's Live view draws at once (OPEN 1119): an empty
     //: ```mermaid fence drew nothing until its syntax was looked up.
@@ -675,7 +675,7 @@ function editorBlockRows(context) {
   // --- Advanced --------------------------------------------------------------
   add({ id: "footnote", group: "Advanced", icon: "ph:push-pin", label: "Footnote", about: "A reference here, its text at the foot", keys: "[^1]", keywords: ["footnote", "reference", "aside", "note"], run: (t) => editorApplyNamed(t, "footnote") });
   if (inDocument) add({ id: "cite", group: "Advanced", icon: "ph:quotes", label: "Citation", about: "A source, listed at the foot", keys: "[@]", keywords: ["cite", "source"], run: (t) => editorApplyNamed(t, "cite") });
-  add({ id: "comment", group: "Advanced", icon: "ph:eye-slash", label: "Private comment", about: "Kept in the file, never shown", keys: "%% %%", keywords: ["comment", "private", "hidden", "note to self"], run: (t) => editorApplyNamed(t, "comment") });
+  add({ id: "comment", group: "Advanced", icon: "ph:eye-slash", label: "Hidden comment", about: "Hidden while reading, a footnote in exports", keys: "%% %%", keywords: ["comment", "private", "hidden", "note to self"], run: (t) => editorApplyNamed(t, "comment") });
   if (inDocument) {
     add({ id: "remind", group: "Advanced", icon: "ph:bell", label: "Remind me about this", about: "Opens this document when due", keys: "", keywords: ["remind", "reminder", "follow up"], run: () => (currentDoc?.id ? ensureModule("library").then((ok) => ok && remindAbout({ title: currentDoc.title || "this document", documentId: currentDoc.id })) : toast("Save the document first.", "info")) });
     add({ id: "edit-tighten", group: "Edit", icon: "ph:scissors", label: "Tighten the selection", about: "Wordy phrases and fillers out, nothing added; Undo puts it back", keywords: ["tighten", "shorten", "concise", "wordy", "edit"], run: (t) => editorNoModelEdit(t, "tighten") });
@@ -691,15 +691,6 @@ function editorBlockRows(context) {
   add({ id: "stamp-datetime", group: "Advanced", icon: "ph:calendar-dots", label: "Date and time", about: `${date} ${time}`, keys: "", keywords: ["date", "time", "timestamp", "stamp", "now", "log"], run: (t) => editorApplyAction(t, { insert: `${date} ${time}` }) });
 
   return rows;
-}
-
-//: After `editorBlock` wrote "```" and its trailing blank line, the caret is
-//: past the blank line; the language menu belongs on the fence itself.
-function editorBackOverTrail(textarea) {
-  const value = String(textarea.value || "");
-  let at = textarea.selectionStart;
-  while (at > 0 && value[at - 1] === "\n") at -= 1;
-  textarea.setSelectionRange(at, at);
 }
 
 //: **A context that is the note's rows, cut** (the boards' text boxes, map
@@ -803,9 +794,12 @@ function editorCommands(context) {
         about: template.hint || "Insert this template",
         keywords: ["template", template.title],
         sample: text().split("\n").slice(0, 8).join("\n"),
+        //: The caret goes to the first blank, a space straight before a comma
+        //: or a line end ("Dear ,", "Thesis: "), so typing starts there.
         run: (textarea) => {
           const filled = text();
-          editorSplice(textarea, textarea.selectionStart, textarea.selectionEnd, filled, { from: filled.length, to: filled.length });
+          const at = filled.search(/ (?=[,\n])/) + 1 || filled.length;
+          editorSplice(textarea, textarea.selectionStart, textarea.selectionEnd, filled, { from: at, to: at });
         },
       });
     }
@@ -918,7 +912,10 @@ function editorFinishFence(textarea, fence) {
   if (!token) return;
   const at = token.start + 3;
   const word = String(fence || "").replace(/[^\w#+.-]/g, "");
-  editorSplice(textarea, at, textarea.selectionStart, `${word}\n\n\`\`\``, {
+  //: The / menu's Code block writes both fences at once, so no undo step leaves one open
+  //: (L-documents-197); a fence typed by hand is closed here.
+  const closed = String(textarea.value || "").startsWith("\n\n```", textarea.selectionEnd);
+  editorSplice(textarea, at, textarea.selectionStart, closed ? word : `${word}\n\n\`\`\``, {
     from: word.length + 1,
     to: word.length + 1,
   });
@@ -1265,7 +1262,8 @@ function editorRenderPreview(item) {
   const show = Boolean(item) && says && window.innerWidth >= EDITOR_PREVIEW_MIN;
   menu.classList.toggle("editor-menu-wide", show);
   pane.classList.toggle("hidden", !show);
-  if (!show) return;
+  //: A hidden pane keeps nothing: "No command matches" sat beside the last row's sample (audit 1212).
+  if (!show) return void (pane.replaceChildren(), delete pane.dataset.for);
   if (pane.dataset.for === item.id) return;
   pane.dataset.for = item.id || "";
   let sample = null;

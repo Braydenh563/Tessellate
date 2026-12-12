@@ -3,6 +3,27 @@
   const Kit = window.ChatTurnKit;
 
 
+  //: A turn stopped before its first word offers the next step: ask again, or
+  //: edit the question, which goes back in the box if the box is empty (L-chat-517).
+  function stoppedNextSteps({ bubble, question }) {
+    const input = $("chat-input");
+    if (input && !input.value.trim()) input.value = question;
+    const edit = () => { input.value = question; restoreFocusTo(input); };
+    (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(
+      chatMessageActions([
+        { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer() },
+        { label: "ph:pencil-simple", title: "Edit the question", onClick: edit },
+        { label: "ph:trash", title: "Delete this message", onClick: () => Kit.removeChatBubble(bubble) },
+      ])
+    );
+  }
+
+  //: A new chat's first save (the checkpoint or the finished turn) makes the address #/chat/<id>,
+  //: so a reload reopens it rather than a new chat (L-chat-549).
+  function chatAddressFor(created) {
+    recordTabVisit("chat", `conv:${created.id}`, created.title || "", { refine: true });
+  }
+
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
   Object.assign(Kit.chatSendTurn.stage, {
     // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
@@ -294,6 +315,7 @@
       // below is the answer. Complaining that the model wrote nothing would be
       // wrong, and the retry button would re-run the choosing turn rather than
       // the skill.
+      if (t.stopped && !t.handoff && !t.asked && !t.toolEvents.length) stoppedNextSteps(t);
       if (!t.stopped && !t.handoff && !t.asked) {
         const note = document.createElement("p");
         note.className = "muted";
@@ -319,7 +341,8 @@
       const { opts, question, bubble, convRef, viewing, answerRaw, turnSources } = t;
       // Per-message actions: one shared list with the reopened-conversation path,
       // see `assistantMessageActions` for why that matters (it places the row).
-      Kit.assistantMessageActions({ bubble, text: answerRaw, question });
+      //: A turn stopped before its first word has its own short row (`stoppedNextSteps`).
+      if (answerRaw) Kit.assistantMessageActions({ bubble, text: answerRaw, question });
       bubble.answerSources = t.meta?.raw_results || [];
       if (opts.priorVersions?.length) {
         Kit.assistantMessageActions.pager(bubble, [...opts.priorVersions, { text: answerRaw, sources: bubble.answerSources, made_at: new Date().toISOString() }]);
@@ -344,6 +367,7 @@
           });
           convRef.id = created.id;
           if (viewing()) {
+            chatAddressFor(created);
             $("chat-title").textContent = created.title;
             renderChatUsage(created.tokens);
           }
@@ -443,7 +467,7 @@
             silent: true,
           });
           convRef.id = created.id;
-          if (viewing()) $("chat-title").textContent = created.title;
+          if (viewing()) chatAddressFor(created), ($("chat-title").textContent = created.title);
           applyPendingChatTitle(created.id, viewing());
           loadConversationList();
         } else if (t.checkpointed || opts.replaceLast) {

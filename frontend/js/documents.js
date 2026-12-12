@@ -145,6 +145,9 @@ function toggleDocFindBar(open) {
     return;
   }
   const open_ = open ?? !docCmView.dom.querySelector(".cm-search");
+  //: Read hides the editor, so the panel opened there was never seen: a phone
+  //: opens a document in Read (L-documents-192).
+  if (open_ && docView === "rendered") setDocView("live", { persist: false });
   if (open_) CM.search.openSearchPanel(docCmView);
   else CM.search.closeSearchPanel(docCmView);
   $("doc-find-toggle")?.setAttribute("aria-expanded", String(open_));

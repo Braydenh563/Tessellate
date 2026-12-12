@@ -158,6 +158,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).
 - Settings, General, State or region: public holidays on the Timeline calendar and its agenda, and holiday words such as Labour Day in chat and search, use your state's days (Queensland's Labour Day is 3 May 2027); Most states, the default, keeps the day most states keep, and a state picked under another country reads as unset (L-timeline-20).
 - Fixed: the Library OCR region bar keeps "Read text" and "Describe" one size on one line (32px both at 1280, was 42.8 against 32): the bar takes its natural width, wraps its parts rather than a label, and the size label is written before the bar is measured (L-general-443).
+- Ask: a reload shows the answer the tab last asked again, from Ask history with its sources, without asking again (L-chat-554).
+- Chat: a new chat gets its address (#/chat/<id>) on its first save, so a reload reopens it rather than starting a new chat (L-chat-549).
+- Chat: a group heading in an answer is a sentence ("Two more notes touch on cloud computing only loosely:"), a name keeps the casing the notes write ("AWS", "Japan"), the search-by-meaning hint shows once per conversation and not under a world question, and a found answer's tail no longer says "your notes" without naming one (L-chat-490, L-chat-491, L-chat-488, L-chat-503).
+- Chat: when the attach file list cannot load (offline), the picture button no longer logs an error and tries again on the next click (L-chat-553).
+- Chat: a turn stopped before its first word offers Try again and Edit the question, and puts the question back in an empty box (L-chat-517).
 - Chat: a turn stopped before its first word is saved, so its question is still there after a reload, marked Stopped before an answer (L-chat-535).
 - Chat: the Why trail counts an answer's own numbered marks, so a model answer holding [1] no longer says it cited none (L-chat-538).
 - Ask on a fresh install says it answers from your notes alone instead of an Ollama error, and names a provider only once one is chosen (L-chat-537).
@@ -187,6 +192,24 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat and Ask: a finished answer is announced, and previewed in Ask history, as plain text (L-chat-539).
 - Ask: answering as of a day reads attached notes as of that day too, and drops one written later (L-chat-525).
 - Models: the header and the answer badge name the same model, from one resolver (L-chat-536).
+- Documents: Replace all says "Replaced 3 matches" in the find panel, and a search pasted from the context menu or dropped in updates the count at once (L-documents-201).
+- Documents: a grammar finding whose options only spell out a contraction ("It's" or "It has" for "Its a shame") offers Change it to "It's"; the Vim keys row is not offered on a touch screen unless it is already on (L-documents-203).
+- Documents: offline, a failed save leaves the one "Can't reach Tessellate" banner and the status bar says the text is kept on this device, with no second toast ending "Retrying…."; read aloud names a stopped voice in words, not the engine's code (L-documents-202).
+- Documents: a / command that matches nothing empties the preview pane, so no stale sample sits behind "No command matches" (L-documents-199).
+- Documents: Comment on this with nothing selected says "Select some text first.", a / menu template puts the caret on its first blank, and Table adds no second blank line above (L-documents-198).
+- The / menu's Code block writes both fences at once, so an undo never leaves an open fence that turns the rest of the page into code (L-documents-197).
+- The / menu puts the closer label first among prefix matches from four letters, so "/tabl" then Enter inserts Table, not Table of contents (L-documents-196).
+- Focus goes back to the document's ⋯ button after Copy app link, Print and Delete, and into the Extract notes panel as it opens, instead of falling to the page (L-documents-195).
+- Exported HTML has one opening h1 and no app-only aria-level on its headings (L-documents-194).
+- Find and replace opened from Read switches to Edit, so its panel shows (a phone opens a document in Read), and its fields and buttons are 44px targets on a phone (L-documents-192, L-documents-193).
+- A phone reaches Find and replace in a document from the dock's ⋯ menu; the formatting bar's magnifier is hidden there (L-documents-192).
+- On a phone the document title takes its own row in the dock and the status bar drops facts (the words alone, the goal as its flag) instead of cutting every item short (L-documents-191).
+- A \newpage page break exports to Word as a real page break, not a paragraph reading "Page break" (L-documents-190).
+- Documents: the slash row for `%%text%%` is now "Hidden comment" (hidden while reading, a footnote in exports), and the Word export turns it into a footnote instead of writing the raw marks (L-documents-189).
+- Spelling: a word now has to appear in two notes or documents (not twice in one) to count as one of your own words, and usual slips of English words (recieved, seperate, begining) never do, so they are flagged (L-documents-188).
+- Documents: a save that could not reach the server is tried again (2 to 60 seconds apart, and at once when the server or the connection comes back), as the status already said (L-documents-187).
+- Documents: a private document's undo history is kept for the session only, never written to IndexedDB, and any stored one goes when private spaces lock (L-documents-186).
+- Private spaces: a private document open when its space locks (idle timeout, or a save refused as locked) now closes by itself, its kept copy and undo history leave the device and the list drops it (L-documents-185).
 - Ask: a future day typed for time travel reads today's notes and says so (L-chat-548).
 - Guide: the progress line is at full strength, so it passes contrast in light (L-chat-546).
 - Web search: a refused address in read and refetch is a 400, not a gateway error (L-chat-540).

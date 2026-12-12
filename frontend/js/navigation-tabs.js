@@ -419,6 +419,23 @@ function activeNotesSection() {
   return NOTES_SECTIONS.includes(saved) ? saved : "browse";
 }
 
+//: After a reload the Ask box is empty: the answer this tab last asked comes back from
+//: Ask history, sources and all (L-chat-554). Nothing is asked again. Called with the
+//: question when an answer lands (ask-compose.js), and without one when Ask is shown.
+async function askReloadAnswer(asked) {
+  try {
+    if (asked) return sessionStorage.setItem("ask-open-question", asked);
+  } catch {
+    return;
+  }
+  let question = null;
+  try { question = sessionStorage.getItem("ask-open-question"); } catch {}
+  if (!question || $("ai-answer")?.textContent.trim()) return;
+  const body = await apiJson(`/ask-history?${new URLSearchParams({ q: question, limit: "5" })}`, { silent: true }).catch(() => null);
+  const turn = body?.turns?.find((row) => row.question === question);
+  if (turn && !$("ai-answer")?.textContent.trim() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
+}
+
 function showNotesSection(name, { focus = false } = {}) {
   const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
   //: The strip first, while only it is restyled: a new tabindex on the focused (pressed) button makes Blink
@@ -446,6 +463,7 @@ function showNotesSection(name, { focus = false } = {}) {
     ensureModule("library");
   }
   if (name === "writing-room") draftSaveMenuInit();
+  if (name === "ask") askReloadAnswer();
   //: Questions (row 7) re-reads its list each time it is shown.
   if (name === "questions") {
     initQuestionsView();

@@ -8407,6 +8407,22 @@ input.doc-title-input::placeholder {
   .doc-statusbar > .doc-statusbar-button {
     flex-shrink: 1;
   }
+  /* A phone drops facts rather than cutting every item short: the words
+     alone, and an unset goal as its flag (its title names it). At 390 the
+     strip read "34 chars · 6 words ·", "Set a…", "1 sugg…" (L-documents-191). */
+  #doc-counts > :is(.doc-count-chars, .doc-count-more),
+  #doc-word-goal[aria-pressed="false"] > #doc-goal-label {
+    display: none;
+  }
+  /* The words left are short, so they keep them; the flag alone is still a
+     whole target (it measured 29px wide). */
+  #doc-counts {
+    flex-shrink: 0;
+  }
+  #doc-word-goal[aria-pressed="false"] {
+    min-width: var(--target-min);
+    justify-content: center;
+  }
 }
 
 .doc-statusbar-button > span {
@@ -17574,6 +17590,8 @@ input[type="color"].wb-mixed {
   padding: var(--space-1) var(--space-3);
   font: inherit;
   min-width: 12ch;
+  /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
+  min-block-size: var(--target-min);
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-textfield:focus-visible {
@@ -17589,6 +17607,9 @@ input[type="color"].wb-mixed {
   padding: var(--space-1) var(--space-3);
   font: inherit;
   cursor: pointer;
+  /* The target token, 44 on a phone: these were 32px high at 390 (L-documents-193). */
+  min-block-size: var(--target-min);
+  min-inline-size: var(--target-min);
 }
 
 :is(.doc-editor, .note-surface) .cm-search .cm-button:hover,
@@ -18136,6 +18157,13 @@ input[type="color"].wb-mixed {
    goes too (44 px). Edit and Read are their icons (the words stay their names for
    a screen reader), since the title had 45 px of the row beside them. Moved here
    from the boot sheet it first went in, which was 45 bytes over its budget. */
+/* Vim keys are keys: a touch screen with no pointer to hover has none to press (audit 1212).
+   A row already on stays, so it can be turned off again. */
+@media (pointer: coarse) and (hover: none) {
+  #doc-vim-row:not(:has(#doc-vim:checked)) {
+    display: none;
+  }
+}
 @container docdock (min-width: 600px) {
   #tab-documents .doc-phone-only {
     display: none;

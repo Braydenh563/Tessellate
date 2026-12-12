@@ -82,8 +82,8 @@ def test_the_answer_groups_its_notes_by_theme_and_says_why_each_group_answers():
     gym = next(i for i, p in enumerate(paragraphs) if "gym notes" in p.lower() and "#gym" in p)
     gaming = next(i for i, p in enumerate(paragraphs) if "gaming notes" in p.lower() and "#gaming" in p)
     #: The category's own loose notes are headed by a line and told below, never named twice (INBOX 1665 f);
-    #: the line is a sentence since L-chat-465 ("The rest are also filed under hobbies.", not "More from hobbies.").
-    loose = next(i for i, p in enumerate(paragraphs) if "also filed under" in p or "loosely" in p.lower())
+    #: the line is a sentence since L-chat-490 ("Two more notes touch on hobbies:", not "More from hobbies.").
+    loose = next(i for i, p in enumerate(paragraphs) if p.startswith("More from") or "loosely" in p.lower() or " more note" in p.lower())
     #: Equal scores: the bigger theme first; the loose notes last.
     assert gaming < gym < loose, text
     #: Each group's line says why it answers: what joins it, and its notes.

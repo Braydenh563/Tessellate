@@ -320,6 +320,14 @@
   // The dock's kebab closes when you pick something from it, and when you click
   // away: `<details>` gives everything else (open on click and on Enter/Space,
   // close on Escape, the ARIA) and neither of those two.
+  //: **A pick hides its own row**, so focus fell to `<body>` after Copy app link, Print and Delete
+  //: (L-documents-195): it goes back to the menu's button unless the action put it somewhere.
+  //: Delete and Print settle after their dialogs, so they say when with `doc-menu-done`.
+  const docMenuDone = () => {
+    const at = document.activeElement;
+    if (!at || at === document.body || !at.checkVisibility()) document.querySelector("#doc-dock-menu > summary")?.focus();
+  };
+  document.addEventListener("doc-menu-done", docMenuDone);
   document.getElementById("doc-dock-menu")?.addEventListener("click", (event) => {
     //: Except the switches. Every other row here does one thing and is finished,
     //: so closing is right; a switch has a state, and a menu that shuts on the
@@ -327,6 +335,7 @@
     if (event.target.closest(".doc-dock-menu-check")) return;
     if (event.target.closest(".doc-dock-menu-item")) {
       document.getElementById("doc-dock-menu").open = false;
+      setTimeout(docMenuDone);
     }
     //: A phone's row for a button the dock drops there (`data-click-proxy`, index.html) presses it,
     //: a task later: pressed inside this click, the page's outside-click close shut the help it opened.
