@@ -1,4 +1,4 @@
-"""L-chat-403 and 404: a tool result's `client` part reaches the page (a device setting, a download)."""
+"""Source text: the page applies a tool result's `client` part in the browser, which no server test can run (L-chat-403 and 404)."""
 
 from tests._app_js import app_js_text
 
