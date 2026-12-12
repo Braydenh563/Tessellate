@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 79 | 0 | 0 | 0 | 79 |
+| chat | 0 | 77 | 0 | 0 | 0 | 77 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 98 | 0 | 0 | 0 | 98 |
+| all | 0 | 96 | 0 | 0 | 0 | 96 |
 
 ## graph
 
@@ -94,9 +94,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-543** `chat` open, S: AI audit 21 (low, ui): The companion rests on top of buttons on a phone. Fix: The rest position avoids the dock and primary button rectangles. From deep audit AI 2026-12-12 row 21. Evidence: 390x844: over Send by 54x9 px, attach-image 13x44 px; on Notes over New note 63x44 px. Hit tests still reach the buttons. Desktop: overlaps the privacy chip 45x1 px.
 - [ ] **L-chat-544** `chat` open, S: AI audit 22 (low, bug): A dragged companion does not stay where it was dropped. Fix: Not sure this is a bug: it may snap to edges by design. If so, the drop should show the snap. From deep audit AI 2026-12-12 row 22. Evidence: Drag toward (600, 400) ended at x=13; after reload at (1164, 39).
 - [ ] **L-chat-545** `chat` open, S: AI audit 23 (low, a11y): Small targets in Ask and web results. Fix: 24 px minimum on desktop, 44 on touch, as one lint. From deep audit AI 2026-12-12 row 23. Evidence: AI switch 32x18; Pinned-only 32x18; history Clear 84x32, Close 44x32, pin and delete 40x40 on phone; web result titles 244x18; sidebar resize handle 11 px wide. (Citations and the reply-by chip are in L-chat-505.)
-- [ ] **L-chat-546** `chat` open, S: AI audit 24 (low, a11y): Guide's progress line is under contrast in light. Fix: Use the muted-text token that passes 4.5:1. From deep audit AI 2026-12-12 row 24. Evidence: `.progress-musing` 12 px text, 3.98:1.
 - [ ] **L-chat-547** `chat` open, S: AI audit 25 (low, ux): Ask and Chat leak into each other. Fix: One name for follow-ups; Ask history holds Ask questions. From deep audit AI 2026-12-12 row 25. Evidence: Ask's "Ask again" chips list questions typed in Chat; a "New chat" button shows in Ask; Ask says "ASK NEXT:" where Chat says "Next:".
-- [ ] **L-chat-548** `chat` open, S: AI audit 26 (low, ux): The date field for time travel accepts a future date with no message. Fix: `max` is today, with a line under the field. From deep audit AI 2026-12-12 row 26. Evidence: 2031-01-01 accepted; `validity.valid` false, nothing shown.
 - [ ] **L-chat-549** `chat` open, S: AI audit 27 (low, ux): Reloading Ask loses the answer on screen; reloading Chat opens a new chat. Fix: Reload returns to the open conversation or answer. From deep audit AI 2026-12-12 row 27. Evidence: Ask: answer gone, kept in history. Chat at #/chat: "New chat", the conversation is in the sidebar.
 - [ ] **L-chat-550** `chat` open, S: AI audit 28 (low, ai): Reminder text keeps time words it could not read, and an empty reminder is accepted. Fix: An unreadable or past time is named back ("25:00 is not a time"); an empty reminder asks what for. From deep audit AI 2026-12-12 row 28. Evidence: "remind me to" -> "When's good for a reminder to to?"; "remind me in -5 minutes to stretch" -> "When do you want the reminder to in -5 minutes to stretch?"; "at 25:00" likewise; "remind me yesterday to pay rent" parses 2026-12-11 and then asks when.
 - [ ] **L-chat-551** `chat` open, M: AI audit 29 (low, perf): Each model turn makes a second model call for follow-ups, and a failed turn makes it twice. Fix: Follow-ups come from the same call or only on request; no follow-ups call after a fallback. From deep audit AI 2026-12-12 row 29. Evidence: fake_llm.log: one non-stream call after every answer (src/tessellate/ai/followups.py:184); after an HTTP 500 the stream was called twice and follow-ups twice.

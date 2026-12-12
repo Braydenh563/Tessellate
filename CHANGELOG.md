@@ -74,6 +74,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Ask: a future day typed for time travel reads today's notes and says so (L-chat-548).
+- Guide: the progress line is at full strength, so it passes contrast in light (L-chat-546).
 - Web search: a refused address in read and refetch is a 400, not a gateway error (L-chat-540).
 - Ask: a second Enter while an answer is coming no longer asks the same question again (L-chat-526).
 - Models: model names are capped at 200 characters (a 300k name was echoed whole in the error), /models/warm-filing says whether a warm-up was queued, and tool labels reach the model without their icon prefix (L-chat-519, 520, 521).
