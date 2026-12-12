@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 5 | 0 | 0 | 0 | 5 |
+| general | 0 | 0 | 0 | 0 | 0 | 0 |
+| all | 0 | 4 | 0 | 0 | 0 | 4 |
 
 ## graph
 
