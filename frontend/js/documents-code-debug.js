@@ -449,6 +449,24 @@ DOC_PANEL.reopen = () => {
   docCmView.dispatch({ effects: docRunToggle.of(true) });
 };
 
+//: **Icons, with their words as the tooltip and the accessible name**
+//: (the owner, 2026-10-10: the head ran onto a second row). Eight actions
+//: with words need 480px the head does not have beside five tabs; as the
+//: app's one icon button they are 28px each at every width.
+docRunPanel.button = (label, icon, action, hint) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "ghost small icon-only";
+  b.title = hint;
+  const i = document.createElement("i");
+  i.className = `ph ${icon}`;
+  i.setAttribute("aria-hidden", "true");
+  b.setAttribute("aria-label", label);
+  b.append(i);
+  b.addEventListener("click", action);
+  return b;
+};
+
 //: The panel's DOM, built when it opens; the sandbox frame lives in it, so
 //: closing the panel removes the frame and whatever was running with it.
 //: Its head is a dock (DESIGN.md's recipe): the tabs as its identity
@@ -471,23 +489,7 @@ function docRunPanel(view) {
   identity.append(tabList, status);
   const actions = document.createElement("div");
   actions.className = "dock-actions cm-run-actions";
-  //: **Icons, with their words as the tooltip and the accessible name**
-  //: (the owner, 2026-10-10: the head ran onto a second row). Eight actions
-  //: with words need 480px the head does not have beside five tabs; as the
-  //: app's one icon button they are 28px each at every width.
-  const button = (label, icon, action, hint) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ghost small icon-only";
-    b.title = hint;
-    const i = document.createElement("i");
-    i.className = `ph ${icon}`;
-    i.setAttribute("aria-hidden", "true");
-    b.setAttribute("aria-label", label);
-    b.append(i);
-    b.addEventListener("click", action);
-    return b;
-  };
+  const button = docRunPanel.button;
   const again = button("Run again", "ph-play", () => docRunCode(), "Run the file again (Ctrl+Shift+Enter)");
   const tests = button("Run tests", "ph-flask", () => docRunCode({ mode: "test" }), "Run the tests in this file and list each one");
   tests.classList.add("cm-run-tests-btn");

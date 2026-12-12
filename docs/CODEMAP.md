@@ -4311,10 +4311,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docDebugToggleHere` | frontend/js/documents-code-debug.js:126 |
 | `docDebugValueRow` | frontend/js/documents-code-debug.js:253 |
 | `docDebugView` | frontend/js/documents-code-debug.js:172 |
-| `docPanelChord` | frontend/js/documents-code-debug.js:771 |
-| `docPanelToggle` | frontend/js/documents-code-debug.js:755 |
-| `docRunPanel` | frontend/js/documents-code-debug.js:457 |
-| `docRunShowTab` | frontend/js/documents-code-debug.js:735 |
+| `docPanelChord` | frontend/js/documents-code-debug.js:773 |
+| `docPanelToggle` | frontend/js/documents-code-debug.js:757 |
+| `docRunPanel` | frontend/js/documents-code-debug.js:475 |
+| `docRunShowTab` | frontend/js/documents-code-debug.js:737 |
 
 ### frontend/js/documents-code-emmet.js (25)
 
