@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 19 | 0 | 0 | 0 | 19 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 24 | 0 | 0 | 1 | 24 |
+| world-class | 0 | 23 | 0 | 0 | 1 | 23 |
 | general | 0 | 40 | 2 | 0 | 0 | 42 |
-| all | 0 | 231 | 2 | 0 | 1 | 233 |
+| all | 0 | 230 | 2 | 0 | 1 | 232 |
 
 ## graph
 - [ ] **L-graph-56** `graph` open, S: The map's New note form throws away typed text on Esc and on a click outside, with no confirm and no draft. From deep audit 2026-12-12 graph (med, bug, run). Evidence: #graph-new, closeGraphNewNote graph-minimap.js:29; 40 notes, 1440x900: typed text, Esc, reopened, content length 0; same on a click outside. The note popup next to it asks 'Discard your changes to this note?'. Fix class: one dirty guard (or kept draft) for every editor on the map. Effort S
@@ -223,7 +223,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-952** `world-class` open, S: Resize write phase: glideStrip's animate forces a style and layout pass (the owner's prefs.js ResizeObserver forced layout). From L-general-435. Evidence: frontend/js/shell-reminders.js:385 strip.animate after the --glide-* writes, run from prefs.js runResizeJobs:294 write phase: 9 to 15 ms style plus 16 ms layout forced; bundle.js ResizeObserver 9 to 70 ms on Reminders. From owner lag log 12-12 (agents).
 - [ ] **L-world-class-953** `world-class` open, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents).
 - [ ] **L-world-class-954** `world-class` open, S: Dashboard first frame at start: measure with a 2000-note notebook and LoAF. From L-general-435. Evidence: owner log: dashboard frame 754 ms at start; not measured in this pass. From owner lag log 12-12 (agents).
-- [ ] **L-world-class-955** `world-class` open, S: Start-up race: the 3 s module warm timer can run before lazy-entries.js defines lazyFiles. From L-general-435. Evidence: frontend/js/app.js:1851 3 s timer calls ensureModule; app.js:1652 ReferenceError lazyFiles is not defined when lazy-entries.js:579 has not loaded yet under load. From owner lag log 12-12 (agents).
 - [ ] **L-world-class-956** `world-class` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only. From owner lag log 12-12 (agents).
 - [ ] **L-world-class-957** `world-class` open, M: Spell body lean restyles the figure each frame: the presence spells' *-body keyframes animate the registered --atl-lean / --atl-sy on all 24 .nm-atlas layers (30 rules), so with the idle loops held a stars act still restyles about 70 elements a frame; moving it to .atl-pose as a transform or the property measured no better (15.5 to 17.7 ms). Needs one composited lean (one wrapper transform with a shared origin) that looks the same. From L-general-438 measurement. Evidence: frontend/css/atlas-lazy.css:626 and 687, atl-ds-stars-body animates --atl-lean on 24 .nm-atlas svgs; pf.js: removing it alone 14.6-20.8 to 10.7-11.4 ms a frame, restyle median 69 per update against 4 at rest. From owner lag log 12-12 (agents).
 
