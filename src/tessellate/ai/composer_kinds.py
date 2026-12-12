@@ -28,12 +28,12 @@ log = logging.getLogger(__name__)
 
 #: (kind said, the words, the index kinds searched)
 _NOUNS = (
-    ("diagram", r"diagrams?|flowcharts?|flow charts?", ("document",)),
-    ("document", r"documents?|docs?", ("document",)),
+    ("diagram", r"diagrams?|flowcharts?|flow charts?", ("diagram", "document")),
+    ("document", r"documents?|docs?", ("document", "diagram")),
     ("board", r"(?:white)?boards?|canvas(?:es)?", ("board",)),
     ("map", r"mind ?maps?|mindmaps?|maps?", ("map",)),
-    ("image", r"pictures?|images?|photos?|photographs?|screenshots?|pics?", ("file",)),
-    ("file", r"files?|pdfs?|spreadsheets?|attachments?|uploads?", ("file",)),
+    ("image", r"pictures?|images?|photos?|photographs?|screenshots?|pics?", ("image",)),
+    ("file", r"files?|pdfs?|spreadsheets?|attachments?|uploads?", ("file", "image")),
     ("recording", r"recordings?|voice memos?|voice notes?", ("recording",)),
 )
 _NOUN = {kind: re.compile(rf"\b(?:{words})\b", re.I) for kind, words, _ in _NOUNS}
