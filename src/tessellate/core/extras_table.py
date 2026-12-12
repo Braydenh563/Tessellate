@@ -446,14 +446,8 @@ EXTRAS: tuple[Extra, ...] = (
         # specifically: running a GGUF in-process, inside this app, rather
         # than as a separate server you point the app at. See the Models
         # screen's provider picker for the llama-server recipe.
-        unavailable="llama.cpp itself is already supported, run "
-        "llama-server and point Settings, Models at it as an "
-        "OpenAI-compatible backend, no install here needed. This extra is "
-        "specifically for running a GGUF in-process instead of as a "
-        "separate server, which isn't built: it means shipping a compiled "
-        "wheel per platform and accelerator (CUDA/ROCm/Metal/CPU) and "
-        "owning model load/unload, for a capability llama-server already "
-        "gives you today.",
+        unavailable="Not built yet. llama-server already works: add it in "
+        "Settings, Models as an OpenAI-compatible backend.",
     ),
     #: **Speaker labels by voice (BACKLOG 102 item 8, gap 12; the owner,
     #: 2026-11-11).** Two entries, one bundle: the engine (sherpa-onnx, which

@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 19 | 0 | 0 | 0 | 19 |
-| general | 0 | 10 | 0 | 0 | 0 | 10 |
-| all | 0 | 88 | 0 | 0 | 0 | 88 |
+| general | 0 | 9 | 0 | 0 | 0 | 9 |
+| all | 0 | 86 | 0 | 0 | 0 | 86 |
 
 ## graph
 
@@ -87,7 +87,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-411** `ui-modernisation` open, M: Settings, Models extras cards (owner: 'some areas of poor ui'): the warning line runs off the card on one line with its icon drawn as a broken bold A over the text; the llama-cpp-python card's note is developer prose (wheels, CUDA/ROCm, owning load/unload) over three lines; Install shows on a card marked Not ready yet; '2 of 3 installed ... Not installable in one click yet. The package below says what is left.' Then a ux-auditor pass over Settings. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 - [ ] **L-ui-modernisation-414** `ui-modernisation` open, M: Notes Cards view (#notes-view-cards) is one full-width column, the same shape as Rows with more text; at a wide window it becomes a masonry of note cards (column count from the list's width against a min card width, 1 column on a phone), placed row-major so reading order stays newest-first left to right, placement stable across renders and loads (no reshuffle, cf L-general-445), a reply thread kept together inside its parent card; Rows unchanged. From owner 2026-12-12.
 
 ## timeline
@@ -115,7 +114,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-433** `general` open, M: Windows: 'I cant windows arrow key split screen with tessellate and another application' (Win+Left/Right snap does nothing on the app window). From owner 2026-12-12 ~14:40Z (chat, screenshots).
-- [ ] **L-general-434** `general` open, M: Web clipper: 'i cant figure out how to use the web clipper'. Make it learnable in place (what it is, the steps, a working try), and the Try button's click took 387ms (web-clip.js BUTTON#web-clip-try.onclick) with a 310ms dragstart on #web-clip-bookmarklet. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 - [ ] **L-general-435** `general` open, M: Owner's Windows log lag: input 1800ms pointerout on div.calc-head in #calc-panel-2-work and 504ms on button.calc-key; startup requests 3.3 to 4.1s (/conversations?q, /whiteboard/boards, /utilities/work); prefs.js ResizeObserverCallback 110ms forced layout on reminders; dashboard frame 754ms at start; tab switch input 320 to 384ms. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 - [ ] **L-general-436** `general` open, M: Calculator widget: no backspace key; the = key does nothing; the widget is too short, so with the pad open the entry at the top scrolls out of sight; its Units tab duplicates the separate Convert widget (drop it there); a negative length (-15 km reads -9.32 miles) is accepted without comment. From owner 2026-12-12 ~14:45Z (chat, screenshot).
 - [ ] **L-general-438** `general` open, M: Dashboard main thread pegged at 1000 ms/s for minutes with no input while the companion plays its stars act (nmb-act-stars.nmb-arms): atlasTailFrame 50 to 90 ms x25 to 45 per 10 s, atlasRigFrame 30 to 155 ms, a bundle.js frame loop 80 to 230 ms, #nm-buddy 105 running animations; frames 200 to 512 ms throughout. From owner lag log 2026-12-12b.
