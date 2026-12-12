@@ -84,12 +84,12 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import act_registry, cite_marks, composer_ack, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, spelling, typo_context, utilities
+from tessellate.ai import act_registry, cite_marks, composer_ack, composer_long, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_open, composer_tables, help_surface, composer_versus, grounding, phrasing, realise, question_noise, spelling, typo_context, utilities
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_ask import _KNOWN, _SHAPE_RULES, _guessing_recent, _holds, _stem, _still_recent, _words, asked_whole, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
 from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
-from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, _ASKS_NOW, _Meaning, _score, select
+from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, QUOTED, _ASKS_NOW, _Meaning, _plain_quotes, _score, select
 from tessellate.ai.composer_answer import _Answer, asks_now, _RETRY, _SESSION
 from tessellate.ai.composer_unfound import _missing
 from tessellate.ai.composer_body import BROAD_FULL, BROAD_NOTES, FULL_POINTS, _body, _compare, _confirmed_lead, _disagreement, _disagreements, _insight_close, _insight_lead, _newest, _still_open, _until_note, _versus_answer, length_wish, style_length, STYLE_LENGTH, _LEARNED
@@ -115,9 +115,10 @@ _PART_AND = re.compile(
 MAX_PARTS = 3
 
 
-def split_parts(question: str) -> list[str]:
-    """The questions one message asks, each as typed: two or three, or the
-    one. A comparison is one question however many "and"s it has."""
+def asked_parts(question: str) -> list[str]:
+    """Every question one message asks, each as typed less its leading "and"
+    or "also", in the order asked; or the one. A comparison is one question
+    however many "and"s it has."""
     text = " ".join((question or "").split())
     if not text or _SHAPE_RULES[0][1].search(text):
         return [text]
@@ -126,18 +127,24 @@ def split_parts(question: str) -> list[str]:
         pieces.extend(p for p in _PART_AND.split(chunk) if p.strip())
     #: Each part must ask about something of its own: "and how?" is not a
     #: second question, it leans on the first.
-    pieces = [p.strip(" ,") for p in pieces]
+    pieces = [composer_long.unfilled(p.strip(" ,")) for p in pieces]
     if len(pieces) < 2 or any(len(subject_terms(p)) == 0 for p in pieces):
         return [text]
-    return pieces[:MAX_PARTS]
+    return pieces
+
+
+def split_parts(question: str) -> list[str]:
+    """The questions answered of one message: at most `MAX_PARTS`."""
+    return asked_parts(question)[:MAX_PARTS]
 
 
 def _multi(question: str, parts: list[str], notes: list[dict], **kwargs) -> dict | None:
     """Each part answered on its own, under the person's own words for it in
-    bold: "**When is the dentist?** Check-up booked for the 21st."."""
-    answers = [(part, compose(part, notes, **kwargs)) for part in parts]
-    answers = [(part, a) for part, a in answers if a["grounding"]]
-    if len(answers) < 2:
+    bold: "**When is the dentist?** Check-up booked for the 21st.". Every part
+    is said in the order asked, one the notes do not answer with its own
+    no-answer; past `MAX_PARTS`, how many were left is said."""
+    answers = [(part, compose(part, notes, **kwargs)) for part in parts[:MAX_PARTS]]
+    if sum(bool(a["grounding"]) for _, a in answers) < 1:
         return None
     pieces: list[tuple] = []
     rows: list[dict] = []
@@ -155,6 +162,8 @@ def _multi(question: str, parts: list[str], notes: list[dict], **kwargs) -> dict
                 seen.add((row["note_id"], row["start"]))
                 rows.append(row)
         nexts += [p for p in answer["next_parts"] if p not in nexts]
+    if left := composer_long.left_line(len(parts) - MAX_PARTS):
+        pieces += [("template", PHRASES["para"]), ("template", left)]
     text = realise.parts_text(pieces, rec._reads_month_first(None))
     return {
         "text": text,
@@ -340,6 +349,11 @@ def compose(
         voice = composer_tables.DEFAULT_VOICE
     if help_surface.asks_about_a_part(question, notes) and (helped := _help_result(question, salt=salt, turn=turn, dialogue=dialogue, previous=previous)):
         return helped
+    #: A message of several sentences is answered on its asking ones; an entry with nothing asked is met in kind (`composer_long`).
+    reading = composer_long.read(question)
+    if reading.statement:
+        return _statement(question, voice=voice, seed=f"{salt}:{turn}", dialogue=dialogue)
+    question = reading.question
     #: In a conversation (decisions 34, 35): turn and salt choose the wording; a terse turn is read against the ones before.
     names = composer_names.names_of(notes)
     asked, question = question, composer_small.only_list_question(composer_names.respell(composer_numbers.normalise(question), names), notes)
@@ -353,6 +367,7 @@ def compose(
     owned = _KNOWN.set(words := _note_words(notes))
     minded = typo_context.CTX.set(typo_context.of_notes(notes, names, previous, history=dialogue.history if dialogue else ()))
     current = _ASKS_NOW.set(asks_now(question))
+    phrases = QUOTED.set(tuple(_plain_quotes(q) for q in composer_long.quoted(question)))
     try:
         answer = lambda pool: _answer_turn(question, pool, today=today, recent=recent, embed=embed, said=said, previous=previous, voice=voice, now=now, salt=salt,  # noqa: E731
                                             turn=turn, dialogue=dialogue, prefer=prefer)
@@ -369,6 +384,7 @@ def compose(
         _KNOWN.reset(owned)
         typo_context.CTX.reset(minded)
         _ASKS_NOW.reset(current)
+        QUOTED.reset(phrases)
     #: A how-to the notes have nothing on that plainly names the app ("how do
     #: I connect a model") is the help register's (O1): it was answered 'No
     #: note I found says anything about "connect" or "model"'.
@@ -380,6 +396,16 @@ def compose(
     result = composer_ood.framed(asked, result, notes)
     if dialogue is not None:
         dialogue.record(asked, result)
+    return result
+
+
+def _statement(said: str, *, voice: str, seed: str, dialogue: Dialogue | None) -> dict:
+    """An entry, not a question ("Had a long day at work today. ..."): a line
+    in kind and the offer to keep it as a note, never a search that missed."""
+    parts, offer = composer_long.statement_parts(said, voice=composer_tables.voice_of(voice), seed=seed)
+    result = {**_result(parts, "statement"), "answered": True, "offer": offer}
+    if dialogue is not None:
+        dialogue.record(said, result)
     return result
 
 
@@ -497,7 +523,7 @@ def _early_answer(question: str, notes: list[dict], *, said: str, recent: bool, 
     worked = _utility(question, now or datetime.combine(today, user_now().time()), salt) or composer_small.answer(question, notes, today=today, salt=salt, turn=turn)
     if worked:
         return worked
-    parts = split_parts(question) if not recent else []
+    parts = asked_parts(question) if not recent else []
     if len(parts) > 1:
         return _multi(question, parts, notes, today=today, embed=embed, voice=voice, salt=salt, turn=turn) or None
     return None
