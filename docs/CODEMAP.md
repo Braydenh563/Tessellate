@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9663, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13924, test files 4077, tests 28723, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9663, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13924, test files 4077, tests 28724, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9663)
 
@@ -137,22 +137,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutThing` | frontend/js/note-cards.js:459 |
-| `entryCardControlWrites` | frontend/js/note-cards.js:478 |
-| `entryCardControls` | frontend/js/note-cards.js:472 |
-| `entryListSetStop` | frontend/js/note-cards.js:499 |
+| `askAtlasAboutThing` | frontend/js/note-cards.js:462 |
+| `entryCardControlWrites` | frontend/js/note-cards.js:481 |
+| `entryCardControls` | frontend/js/note-cards.js:475 |
+| `entryListSetStop` | frontend/js/note-cards.js:502 |
 | `fitNoteMetas` | frontend/js/note-cards.js:359 |
 | `fitNoteMetasDue` | frontend/js/note-cards.js:351 |
 | `libraryListsBoard` | frontend/js/note-cards.js:245 |
 | `loadMapBoardIndex` | frontend/js/note-cards.js:180 |
-| `makeUnlinkAccessible` | frontend/js/note-cards.js:512 |
+| `makeUnlinkAccessible` | frontend/js/note-cards.js:515 |
 | `mapBoardById` | frontend/js/note-cards.js:208 |
 | `mapBoardRows` | frontend/js/note-cards.js:234 |
 | `mapBoardTitled` | frontend/js/note-cards.js:220 |
 | `mapChip` | frontend/js/note-cards.js:118 |
 | `mapCountLabel` | frontend/js/note-cards.js:69 |
 | `mapPreview` | frontend/js/note-cards.js:32 |
-| `showNoteInGraph` | frontend/js/note-cards.js:452 |
+| `showNoteInGraph` | frontend/js/note-cards.js:455 |
 
 ### frontend/js/menus.js (33)
 
@@ -21170,9 +21170,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `keep_subject` | src/tessellate/ai/composer_talk.py:438 |
 | `previous` | src/tessellate/ai/composer_talk.py:103 |
 | `reply` | src/tessellate/ai/composer_talk.py:290 |
-| `social_turn` | src/tessellate/ai/composer_talk.py:597 |
+| `social_turn` | src/tessellate/ai/composer_talk.py:599 |
 | `study_yes` | src/tessellate/ai/composer_talk.py:361 |
-| `stumped_asks` | src/tessellate/ai/composer_talk.py:592 |
+| `stumped_asks` | src/tessellate/ai/composer_talk.py:594 |
 
 ### src/tessellate/ai/composer_tally.py (15)
 
@@ -35619,7 +35619,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28723)
+## Tests (28724)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38180,7 +38180,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_making.py | 1 |
 | tests/test_note_memberships.py | 18 |
 | tests/test_note_menu_groups_129.py | 4 |
-| tests/test_note_meta_line.py | 5 |
+| tests/test_note_meta_line.py | 6 |
 | tests/test_note_offer_calendar.py | 3 |
 | tests/test_note_offers.py | 14 |
 | tests/test_note_open_cap_467.py | 2 |
