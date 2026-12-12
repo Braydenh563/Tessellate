@@ -377,6 +377,10 @@
     { keys: "Ctrl+Shift+P", run: () => docIdeOpenPalette() },
     { keys: "F1", run: () => docIdeOpenPalette() },
     { keys: "Ctrl+\\", run: () => docIdeToggleSplit() },
+    //: One owner per chord (L-documents-207): the editor's default keymap deletes the line on
+    //: Ctrl+Shift+K and the app's registry opens the sketch pad on it, so both answered. The editor
+    //: owns it here, and the event stops before the registry.
+    { keys: "Ctrl+Shift+K", run: () => window.CM6?.commands.deleteLine(docCmView) },
   ];
 
   //: A key in the code editor: the panel's chords, then the table above.
