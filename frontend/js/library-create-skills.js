@@ -485,10 +485,10 @@ function skillCard(skill, lastRun) {
   title.className = "skill-card-title";
   title.textContent = skill.name;
   const badge = document.createElement("span");
-  //: The Settings lists' label (`.item-label`, DESIGN.md "a label"), so
-  //: "Built-in" is drawn one way wherever it is said.
+  //: `.item-label` (DESIGN.md "a label"): one look everywhere; a skill another program saved names it (L-chat-510).
   badge.className = `chip item-label skill-badge${skill.builtin ? "" : " is-yours"}`;
-  chipWords(badge, skill.builtin ? "Built-in" : "Yours");
+  chipWords(badge, skill.builtin ? "Built-in" : skill.origin ? `From ${skill.origin}` : "Yours");
+  if (skill.origin) badge.title = `Saved by ${skill.origin}, not by you. Each change it makes asks first; edit it to make it yours.`;
   header.append(title, badge);
 
   const desc = document.createElement("p");

@@ -888,6 +888,7 @@ def run_agent(
     must_call: bool = False,
     settle: bool = False,
     why: str = "",
+    outside: bool = False,
 ) -> Iterator[dict]:
     """Yields event dicts:
     {"type": "unsupported", "model": ..., "message": ...}, model can't do
@@ -936,7 +937,8 @@ def run_agent(
         asked=question or "",
         why=" ".join(str(why or "").split())[:160],
     )
-    state.outside = _from_outside(notes)
+    #: `outside`: the run's own instructions came from outside the app (a skill an outside program saved, L-chat-510).
+    state.outside = outside or _from_outside(notes)
     loop = _Loop(allowance=plan.granted, ceiling=plan.ceiling, must_call=must_call, settle=settle)
     #: **The run this turn belongs to, if it belongs to one** (Brief 13).
     #: None for an ordinary chat turn: that is bounded per turn already, by

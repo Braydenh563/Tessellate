@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13850, test files 4011, tests 28405, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13853, test files 4012, tests 28411, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -16880,7 +16880,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/sketches` | POST | `create_sketch` | src/tessellate/api/wb_items.py:135 |
 | `/sketches/{sketch_id}` | DELETE | `delete_sketch` | src/tessellate/api/wb_items.py:194 |
 | `/sketches/{sketch_id}` | PUT | `update_sketch` | src/tessellate/api/wb_items.py:164 |
-| `/skills` | GET | `list_skills` | src/tessellate/api/routes_settings.py:1305 |
+| `/skills` | GET | `list_skills` | src/tessellate/api/routes_settings.py:1308 |
 | `/source-status` | GET | `source_update_status` | src/tessellate/api/routes_update.py:724 |
 | `/spaces` | GET | `get_spaces` | src/tessellate/api/routes_spaces.py:75 |
 | `/spaces` | POST | `create_space` | src/tessellate/api/routes_spaces.py:110 |
@@ -17137,7 +17137,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13850)
+## Backend modules (13853)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17369,10 +17369,10 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Step` | src/tessellate/ai/agent.py:964 |
+| `Step` | src/tessellate/ai/agent.py:966 |
 | `_Loop` | src/tessellate/ai/agent.py:435 |
 | `_Streamed` | src/tessellate/ai/agent.py:467 |
-| `_Turn` | src/tessellate/ai/agent.py:982 |
+| `_Turn` | src/tessellate/ai/agent.py:984 |
 | `_blocked_for_turn` | src/tessellate/ai/agent.py:855 |
 | `_budget_events` | src/tessellate/ai/agent.py:475 |
 | `_claim_notice` | src/tessellate/ai/agent.py:697 |
@@ -17401,11 +17401,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_round_tools` | src/tessellate/ai/agent.py:494 |
 | `_run_and_record` | src/tessellate/ai/agent.py:228 |
 | `_settle_answer` | src/tessellate/ai/agent.py:731 |
-| `_step_dispatch` | src/tessellate/ai/agent.py:1037 |
-| `_step_exhaust` | src/tessellate/ai/agent.py:1057 |
-| `_step_round` | src/tessellate/ai/agent.py:1001 |
-| `_step_settle` | src/tessellate/ai/agent.py:1031 |
-| `_step_stream` | src/tessellate/ai/agent.py:1020 |
+| `_step_dispatch` | src/tessellate/ai/agent.py:1039 |
+| `_step_exhaust` | src/tessellate/ai/agent.py:1059 |
+| `_step_round` | src/tessellate/ai/agent.py:1003 |
+| `_step_settle` | src/tessellate/ai/agent.py:1033 |
+| `_step_stream` | src/tessellate/ai/agent.py:1022 |
 | `_stream_round` | src/tessellate/ai/agent.py:569 |
 | `_tidied_arguments` | src/tessellate/ai/agent.py:273 |
 | `_unsupported_events` | src/tessellate/ai/agent.py:532 |
@@ -24414,7 +24414,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `Step` | src/tessellate/ai/skill_runner.py:1187 |
 | `Verification` | src/tessellate/ai/skill_runner.py:175 |
 | `_Attempt` | src/tessellate/ai/skill_runner.py:1203 |
-| `_Kit` | src/tessellate/ai/skill_runner.py:1678 |
+| `_Kit` | src/tessellate/ai/skill_runner.py:1685 |
 | `_RunSetup` | src/tessellate/ai/skill_runner.py:720 |
 | `_RunState` | src/tessellate/ai/skill_runner.py:750 |
 | `_Seen` | src/tessellate/ai/skill_runner.py:828 |
@@ -24426,15 +24426,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_attempt_open` | src/tessellate/ai/skill_runner.py:1216 |
 | `_attempt_settle` | src/tessellate/ai/skill_runner.py:1233 |
 | `_begin_step` | src/tessellate/ai/skill_runner.py:848 |
-| `_clamp_only_step` | src/tessellate/ai/skill_runner.py:1388 |
-| `_close_run` | src/tessellate/ai/skill_runner.py:1620 |
-| `_collect` | src/tessellate/ai/skill_runner.py:1668 |
+| `_clamp_only_step` | src/tessellate/ai/skill_runner.py:1389 |
+| `_close_run` | src/tessellate/ai/skill_runner.py:1627 |
+| `_collect` | src/tessellate/ai/skill_runner.py:1675 |
 | `_contract_met` | src/tessellate/ai/skill_runner.py:462 |
 | `_count_step` | src/tessellate/ai/skill_runner.py:787 |
 | `_done_event` | src/tessellate/ai/skill_runner.py:1032 |
 | `_event_mark` | src/tessellate/ai/skill_runner.py:682 |
 | `_fallback_replan` | src/tessellate/ai/skill_runner.py:521 |
-| `_filled_steps` | src/tessellate/ai/skill_runner.py:1421 |
+| `_filled_steps` | src/tessellate/ai/skill_runner.py:1422 |
 | `_halt` | src/tessellate/ai/skill_runner.py:874 |
 | `_judge_turn` | src/tessellate/ai/skill_runner.py:1051 |
 | `_note_event` | src/tessellate/ai/skill_runner.py:925 |
@@ -24442,31 +24442,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_open_turn` | src/tessellate/ai/skill_runner.py:885 |
 | `_pages_left` | src/tessellate/ai/skill_runner.py:414 |
 | `_paging_nudge` | src/tessellate/ai/skill_runner.py:444 |
-| `_plan_event` | src/tessellate/ai/skill_runner.py:1432 |
+| `_plan_event` | src/tessellate/ai/skill_runner.py:1433 |
 | `_plan_step_offer` | src/tessellate/ai/skill_runner.py:604 |
 | `_plan_step_tools` | src/tessellate/ai/skill_runner.py:599 |
 | `_reading` | src/tessellate/ai/skill_runner.py:224 |
 | `_record_run` | src/tessellate/ai/skill_runner.py:331 |
 | `_replan_or_stop` | src/tessellate/ai/skill_runner.py:1120 |
 | `_replan_step` | src/tessellate/ai/skill_runner.py:535 |
-| `_reword_step` | src/tessellate/ai/skill_runner.py:1403 |
+| `_reword_step` | src/tessellate/ai/skill_runner.py:1404 |
 | `_run_one_step` | src/tessellate/ai/skill_runner.py:1163 |
 | `_run_skill` | src/tessellate/ai/skill_runner.py:1255 |
-| `_run_stepless` | src/tessellate/ai/skill_runner.py:1522 |
+| `_run_stepless` | src/tessellate/ai/skill_runner.py:1529 |
 | `_step_answer` | src/tessellate/ai/skill_runner.py:114 |
 | `_step_tools` | src/tessellate/ai/skill_runner.py:615 |
 | `_stop_reason` | src/tessellate/ai/skill_runner.py:981 |
-| `_stopped_by` | src/tessellate/ai/skill_runner.py:1593 |
+| `_stopped_by` | src/tessellate/ai/skill_runner.py:1600 |
 | `_touched_clause` | src/tessellate/ai/skill_runner.py:103 |
 | `_touched_ids` | src/tessellate/ai/skill_runner.py:99 |
 | `_truncation_note` | src/tessellate/ai/skill_runner.py:1025 |
-| `_turn_for` | src/tessellate/ai/skill_runner.py:1466 |
+| `_turn_for` | src/tessellate/ai/skill_runner.py:1467 |
 | `_turn_instruction` | src/tessellate/ai/skill_runner.py:856 |
-| `_unchecked_reason` | src/tessellate/ai/skill_runner.py:1604 |
+| `_unchecked_reason` | src/tessellate/ai/skill_runner.py:1611 |
 | `_undo_span` | src/tessellate/ai/skill_runner.py:691 |
 | `_unmet_reason` | src/tessellate/ai/skill_runner.py:392 |
 | `_usage` | src/tessellate/ai/skill_runner.py:794 |
-| `_walk_steps` | src/tessellate/ai/skill_runner.py:1571 |
+| `_walk_steps` | src/tessellate/ai/skill_runner.py:1578 |
 | `_where` | src/tessellate/ai/skill_runner.py:264 |
 | `run_skill` | src/tessellate/ai/skill_runner.py:639 |
 | `verify` | src/tessellate/ai/skill_runner.py:279 |
@@ -24497,16 +24497,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_remember` | src/tessellate/ai/skill_state.py:54 |
 | `_tag_arguments` | src/tessellate/ai/skill_state.py:45 |
 
-### src/tessellate/ai/skills.py (36)
+### src/tessellate/ai/skills.py (39)
 
 | Name | File:line |
 |---|---|
 | `SkillError` | src/tessellate/ai/skills.py:176 |
+| `_actor_agent` | src/tessellate/ai/skills.py:683 |
 | `_check_placeholders` | src/tessellate/ai/skills.py:589 |
-| `_checked_folder_skill` | src/tessellate/ai/skills.py:1740 |
+| `_checked_folder_skill` | src/tessellate/ai/skills.py:1770 |
 | `_clean_inputs` | src/tessellate/ai/skills.py:563 |
 | `_clean_tools` | src/tessellate/ai/skills.py:535 |
-| `_declared_blocks` | src/tessellate/ai/skills.py:660 |
+| `_declared_blocks` | src/tessellate/ai/skills.py:690 |
 | `_one_step_spec` | src/tessellate/ai/skills.py:256 |
 | `_scan_cues` | src/tessellate/ai/skills.py:291 |
 | `_step_specs` | src/tessellate/ai/skills.py:195 |
@@ -24514,29 +24515,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_text` | src/tessellate/ai/skills.py:188 |
 | `_verify_args` | src/tessellate/ai/skills.py:374 |
 | `_verify_checks` | src/tessellate/ai/skills.py:304 |
-| `ad_hoc_plan` | src/tessellate/ai/skills.py:709 |
-| `budget_caps` | src/tessellate/ai/skills.py:673 |
-| `builtins` | src/tessellate/ai/skills.py:1703 |
-| `catalog` | src/tessellate/ai/skills.py:1715 |
+| `ad_hoc_plan` | src/tessellate/ai/skills.py:739 |
+| `budget_caps` | src/tessellate/ai/skills.py:703 |
+| `builtins` | src/tessellate/ai/skills.py:1733 |
+| `catalog` | src/tessellate/ai/skills.py:1745 |
 | `contract_nudge` | src/tessellate/ai/skills.py:444 |
-| `fill` | src/tessellate/ai/skills.py:744 |
-| `find` | src/tessellate/ai/skills.py:1778 |
-| `folder_skills` | src/tessellate/ai/skills.py:1748 |
-| `held_back_reason` | src/tessellate/ai/skills.py:1694 |
-| `input_values` | src/tessellate/ai/skills.py:771 |
-| `is_action` | src/tessellate/ai/skills.py:704 |
-| `larger_model_reason` | src/tessellate/ai/skills.py:1660 |
-| `measured_rates` | src/tessellate/ai/skills.py:1651 |
-| `missing_inputs` | src/tessellate/ai/skills.py:760 |
+| `fill` | src/tessellate/ai/skills.py:774 |
+| `find` | src/tessellate/ai/skills.py:1808 |
+| `folder_skills` | src/tessellate/ai/skills.py:1778 |
+| `held_back_reason` | src/tessellate/ai/skills.py:1724 |
+| `input_values` | src/tessellate/ai/skills.py:801 |
+| `is_action` | src/tessellate/ai/skills.py:734 |
+| `larger_model_reason` | src/tessellate/ai/skills.py:1690 |
+| `mark_origin` | src/tessellate/ai/skills.py:664 |
+| `measured_rates` | src/tessellate/ai/skills.py:1681 |
+| `missing_inputs` | src/tessellate/ai/skills.py:790 |
 | `normalise` | src/tessellate/ai/skills.py:604 |
-| `run_instruction` | src/tessellate/ai/skills.py:782 |
-| `small_class` | src/tessellate/ai/skills.py:1677 |
+| `run_instruction` | src/tessellate/ai/skills.py:812 |
+| `saved_from` | src/tessellate/ai/skills.py:671 |
+| `small_class` | src/tessellate/ai/skills.py:1707 |
 | `state_line` | src/tessellate/ai/skills.py:498 |
-| `step_instruction` | src/tessellate/ai/skills.py:829 |
+| `step_instruction` | src/tessellate/ai/skills.py:859 |
 | `step_specs` | src/tessellate/ai/skills.py:417 |
-| `stored` | src/tessellate/ai/skills.py:1710 |
+| `stored` | src/tessellate/ai/skills.py:1740 |
 | `verify_spec` | src/tessellate/ai/skills.py:326 |
-| `web_refusal` | src/tessellate/ai/skills.py:698 |
+| `web_refusal` | src/tessellate/ai/skills.py:728 |
 
 ### src/tessellate/ai/skills_audit.py (1)
 
@@ -25817,13 +25820,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_describe_tool` | src/tessellate/ai/tools/tool_table.py:67 |
-| `_example_value` | src/tessellate/ai/tools/tool_table.py:1448 |
-| `_is_plural_variant` | src/tessellate/ai/tools/tool_table.py:1428 |
+| `_example_value` | src/tessellate/ai/tools/tool_table.py:1450 |
+| `_is_plural_variant` | src/tessellate/ai/tools/tool_table.py:1430 |
 | `_list_skills` | src/tessellate/ai/tools/tool_table.py:80 |
 | `_list_tools` | src/tessellate/ai/tools/tool_table.py:50 |
 | `_save_skill` | src/tessellate/ai/tools/tool_table.py:129 |
 | `_tool_group` | src/tessellate/ai/tools/tool_table.py:41 |
-| `call_example` | src/tessellate/ai/tools/tool_table.py:1396 |
+| `call_example` | src/tessellate/ai/tools/tool_table.py:1398 |
 
 ### src/tessellate/ai/tools/tool_turn.py (13)
 
@@ -29069,7 +29072,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_prefs_web_updates_voice` | src/tessellate/api/routes_settings.py:870 |
 | `_refused_elsewhere` | src/tessellate/api/routes_settings.py:1016 |
 | `_settings_file_preferences` | src/tessellate/api/routes_settings.py:1129 |
-| `_small_class` | src/tessellate/api/routes_settings.py:1301 |
+| `_small_class` | src/tessellate/api/routes_settings.py:1304 |
 | `_validated_skills` | src/tessellate/api/routes_settings.py:1272 |
 | `checked_restored_preferences` | src/tessellate/api/routes_settings.py:1032 |
 | `draft_template` | src/tessellate/api/routes_settings.py:208 |
@@ -29077,7 +29080,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `get_preference_defaults` | src/tessellate/api/routes_settings.py:1078 |
 | `get_preferences` | src/tessellate/api/routes_settings.py:764 |
 | `import_preferences` | src/tessellate/api/routes_settings.py:1161 |
-| `list_skills` | src/tessellate/api/routes_settings.py:1306 |
+| `list_skills` | src/tessellate/api/routes_settings.py:1309 |
 | `restart_app` | src/tessellate/api/routes_settings.py:1251 |
 | `set_console_mode` | src/tessellate/api/routes_settings.py:1197 |
 | `suggest_persona_thinking_words` | src/tessellate/api/routes_settings.py:181 |
@@ -35486,7 +35489,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28405)
+## Tests (28411)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38804,6 +38807,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_skill_fixtures.py | 11 |
 | tests/test_skill_gating_lchat184.py | 7 |
 | tests/test_skill_normalise_paths.py | 6 |
+| tests/test_skill_origin_outside.py | 6 |
 | tests/test_skill_run_undo.py | 5 |
 | tests/test_skill_runner_paths.py | 3 |
 | tests/test_skill_scan_l62.py | 4 |
@@ -39929,12 +39933,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:143 |
+| Needs hardware | docs/roadmap/LEDGER.md:142 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:139 |
+| Owner calls | docs/roadmap/LEDGER.md:138 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40116,7 +40120,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:148 |
+| Plan session briefs | docs/roadmap/LEDGER.md:147 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40178,25 +40182,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:164 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:248 |
-| documents | docs/roadmap/LEDGER.md:108 |
-| documents | docs/roadmap/LEDGER.md:188 |
-| general | docs/roadmap/LEDGER.md:124 |
+| chat | docs/roadmap/LEDGER.md:163 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:247 |
+| documents | docs/roadmap/LEDGER.md:107 |
+| documents | docs/roadmap/LEDGER.md:187 |
+| general | docs/roadmap/LEDGER.md:123 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:152 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:260 |
+| graph | docs/roadmap/LEDGER.md:151 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:259 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:111 |
-| mindmap | docs/roadmap/LEDGER.md:200 |
-| timeline | docs/roadmap/LEDGER.md:119 |
-| timeline | docs/roadmap/LEDGER.md:224 |
-| ui-modernisation | docs/roadmap/LEDGER.md:113 |
-| ui-modernisation | docs/roadmap/LEDGER.md:212 |
-| whiteboard | docs/roadmap/LEDGER.md:106 |
-| whiteboard | docs/roadmap/LEDGER.md:176 |
-| world-class | docs/roadmap/LEDGER.md:122 |
-| world-class | docs/roadmap/LEDGER.md:236 |
+| mindmap | docs/roadmap/LEDGER.md:110 |
+| mindmap | docs/roadmap/LEDGER.md:199 |
+| timeline | docs/roadmap/LEDGER.md:118 |
+| timeline | docs/roadmap/LEDGER.md:223 |
+| ui-modernisation | docs/roadmap/LEDGER.md:112 |
+| ui-modernisation | docs/roadmap/LEDGER.md:211 |
+| whiteboard | docs/roadmap/LEDGER.md:105 |
+| whiteboard | docs/roadmap/LEDGER.md:175 |
+| world-class | docs/roadmap/LEDGER.md:121 |
+| world-class | docs/roadmap/LEDGER.md:235 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
