@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13838, test files 4008, tests 28392, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13838, test files 4009, tests 28395, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -265,16 +265,16 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendInline` | frontend/js/notes-list.js:1230 |
+| `appendInline` | frontend/js/notes-list.js:1237 |
 | `appendInlineRun` | frontend/js/notes-list.js:993 |
 | `appendPictureBox` | frontend/js/notes-list.js:923 |
-| `appendPlainText` | frontend/js/notes-list.js:1707 |
+| `appendPlainText` | frontend/js/notes-list.js:1714 |
 | `attachmentCard` | frontend/js/notes-list.js:661 |
 | `attachmentFacts` | frontend/js/notes-list.js:630 |
 | `attachmentKind` | frontend/js/notes-list.js:621 |
-| `boardEmbedRef` | frontend/js/notes-list.js:1310 |
-| `boardEmbedTarget` | frontend/js/notes-list.js:1330 |
-| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1247 |
+| `boardEmbedRef` | frontend/js/notes-list.js:1317 |
+| `boardEmbedTarget` | frontend/js/notes-list.js:1337 |
+| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1254 |
 | `engineQueryIds` | frontend/js/notes-list.js:271 |
 | `entryNeedsReview` | frontend/js/notes-list.js:294 |
 | `expandAngleAutolinks` | frontend/js/notes-list.js:869 |
@@ -282,44 +282,44 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fillCategoryOptions` | frontend/js/notes-list.js:158 |
 | `foldNoteToolbarForFirstPaint` | frontend/js/notes-list.js:17 |
 | `heldNoteControl` | frontend/js/notes-list.js:88 |
-| `highlightIconsInto` | frontend/js/notes-list.js:1728 |
-| `highlightInto` | frontend/js/notes-list.js:1755 |
+| `highlightIconsInto` | frontend/js/notes-list.js:1735 |
+| `highlightInto` | frontend/js/notes-list.js:1762 |
 | `isRemoteImage` | frontend/js/notes-list.js:929 |
 | `isRenderableUrl` | frontend/js/notes-list.js:581 |
 | `linkAppAddresses` | frontend/js/notes-list.js:883 |
 | `liveQueryIds` | frontend/js/notes-list.js:222 |
-| `loadEmbedDocuments` | frontend/js/notes-list.js:1443 |
+| `loadEmbedDocuments` | frontend/js/notes-list.js:1450 |
 | `matchesSearch` | frontend/js/notes-list.js:463 |
 | `matchesTagCount` | frontend/js/notes-list.js:440 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:318 |
-| `noteEditedTime` | frontend/js/notes-list.js:1791 |
+| `noteEditedTime` | frontend/js/notes-list.js:1798 |
 | `noteFormMayClose` | frontend/js/notes-list.js:61 |
 | `noteQueryIsEmpty` | frontend/js/notes-list.js:422 |
-| `noteRowFor` | frontend/js/notes-list.js:1857 |
+| `noteRowFor` | frontend/js/notes-list.js:1864 |
 | `noteSemanticLoaded` | frontend/js/notes-list.js:457 |
-| `noteSortName` | frontend/js/notes-list.js:1795 |
-| `notesScroller` | frontend/js/notes-list.js:1838 |
+| `noteSortName` | frontend/js/notes-list.js:1802 |
+| `notesScroller` | frontend/js/notes-list.js:1845 |
 | `openNoteEditor` | frontend/js/notes-list.js:106 |
-| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1952 |
-| `paginateNotesForDisplay` | frontend/js/notes-list.js:1918 |
+| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1959 |
+| `paginateNotesForDisplay` | frontend/js/notes-list.js:1925 |
 | `parseNoteQuery` | frontend/js/notes-list.js:328 |
 | `readableUrl` | frontend/js/notes-list.js:899 |
 | `remoteImageNote` | frontend/js/notes-list.js:933 |
 | `renderInlineMarkdown` | frontend/js/notes-list.js:949 |
-| `renderNoteInline` | frontend/js/notes-list.js:1619 |
-| `renderNoteText` | frontend/js/notes-list.js:1458 |
-| `renderWindowed` | frontend/js/notes-list.js:1865 |
+| `renderNoteInline` | frontend/js/notes-list.js:1626 |
+| `renderNoteText` | frontend/js/notes-list.js:1465 |
+| `renderWindowed` | frontend/js/notes-list.js:1872 |
 | `resolveCategoryChoice` | frontend/js/notes-list.js:186 |
-| `resolveWikiTarget` | frontend/js/notes-list.js:1338 |
+| `resolveWikiTarget` | frontend/js/notes-list.js:1345 |
 | `restoreFocusTo` | frontend/js/notes-list.js:72 |
 | `restoreNoteControl` | frontend/js/notes-list.js:94 |
 | `safeHref` | frontend/js/notes-list.js:844 |
 | `showNotesFilter` | frontend/js/notes-list.js:305 |
-| `sortEntries` | frontend/js/notes-list.js:1799 |
+| `sortEntries` | frontend/js/notes-list.js:1806 |
 | `swapNoteRows` | frontend/js/notes-list.js:134 |
 | `unlatex` | frontend/js/notes-list.js:779 |
-| `wikiForms` | frontend/js/notes-list.js:1276 |
-| `wikiStem` | frontend/js/notes-list.js:1294 |
+| `wikiForms` | frontend/js/notes-list.js:1283 |
+| `wikiStem` | frontend/js/notes-list.js:1301 |
 
 ### frontend/js/notes-list-view.js (30)
 
@@ -35469,7 +35469,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28392)
+## Tests (28395)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37500,6 +37500,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_inline_ai_undo.py | 3 |
 | tests/test_inline_citations.py | 11 |
 | tests/test_inline_h3_no_dead_size_l418.py | 1 |
+| tests/test_inline_html_marks_l437.py | 3 |
 | tests/test_inline_math.py | 3 |
 | tests/test_input_bounds_1029.py | 14 |
 | tests/test_input_normalise_1029.py | 11 |
