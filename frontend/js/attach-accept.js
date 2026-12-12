@@ -7,7 +7,7 @@
 //: capture card's both read it (wiring.js sets the chat input's `accept`). `docview.VIEWABLE_SUFFIXES`
 //: plus any image; `ATTACHMENT_SUFFIXES` takes all of it (tests/test_docview.py).
 (() => {
-  const ATTACH_ACCEPT = "image/*,.pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.odt,.rtf,.epub,.txt,.text,.log,.csv,.tsv,.md,.markdown,.html,.htm,.json,.xml,.yaml,.yml,.py,.js,.mjs,.cjs,.ts,.tsx,.jsx,.css,.scss,.sass,.styl,.less,.java,.c,.h,.cpp,.hpp,.cs,.go,.rs,.rb,.php,.swift,.kt,.r,.sh,.bash,.zsh,.sql,.toml,.ini,.cfg,.diff,.patch,.vb,.vbs,.dockerfile,.mk";
+  const ATTACH_ACCEPT = "image/*,.pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.odt,.rtf,.epub,.txt,.text,.log,.csv,.tsv,.md,.markdown,.html,.htm,.json,.xml,.yaml,.yml,.py,.js,.mjs,.cjs,.ts,.tsx,.jsx,.css,.scss,.sass,.styl,.stylus,.less,.java,.c,.h,.cpp,.cc,.hpp,.cs,.go,.rs,.rb,.php,.swift,.kt,.r,.sh,.bash,.zsh,.sql,.toml,.ini,.cfg,.diff,.patch,.vb,.vbs,.dockerfile,.mk";
   //: A file pasted, dropped or picked into a note box, from settings-wiring.js's `handleFileUpload`.
   const run = async function (textarea, files) {
     // The capture composer is the one place that can stage: it is the only
