@@ -229,6 +229,11 @@ _APPROX = re.compile(
 )
 
 
+#: "in too days", "in to weeks": the number's sound-alike, a real word the
+#: speller leaves alone (L-general-182), read as the number before a unit.
+_SOUNDS_TWO = re.compile(r"\b(in|for|after)\s+(?:too|to)\s+(?=(?:minutes?|mins?|hours?|hrs?|days?|weeks?|wks?|months?|years?)\b)", re.I)
+
+
 def heard(text: str) -> str:
     """The sentence as the reminder readers should read it: misspellings
     and shorthand put right ("tmrw" is tomorrow, so the day is read), and the
@@ -236,6 +241,7 @@ def heard(text: str) -> str:
     from tessellate.ai import question_noise
 
     tidy = question_noise.tidy(text or "") or (text or "")
+    tidy = _SOUNDS_TWO.sub(r"\1 two ", tidy)
     return unhedged(question_noise.repair(tidy) or tidy)
 
 

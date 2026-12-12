@@ -194,11 +194,12 @@
     //: Each word, or a word meaning the same thing (settings-find.js
     //: `settingQueryAlts`, once that file has loaded): "night" keeps the
     //: section with the theme in it. Held at a word start (meaning.js,
-    //: `meaningHolds`, Brief 94): "bin" is not in "binding".
+    //: `meaningHolds`, Brief 94): "bin" is not in "binding". Most words, not
+    //: every word (its third argument): "bigger letters" keeps the text size.
     const alts = typeof settingQueryAlts === "function" ? settingQueryAlts(query) : [[query]];
     const holds = (text) =>
       text.includes(query) ||
-      (typeof meaningHolds === "function" ? meaningHolds(alts, text) : alts.every((said) => said.some((w) => text.includes(w))));
+      (typeof meaningHolds === "function" ? meaningHolds(alts, text, true) : alts.every((said) => said.some((w) => text.includes(w))));
     for (const button of buttons) {
       const section = $(`settings-${button.dataset.section}`);
       const hit =

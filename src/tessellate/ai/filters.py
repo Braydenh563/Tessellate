@@ -200,11 +200,20 @@ def _where_labelled(session: Session, query, item: dict):  # noqa: ANN001
     from tessellate.core.database import LIKE_ESCAPE, Category, Entry, like_escape
 
     if item["kind"] == "tag":
-        return query.where(Entry.tags.ilike(f'%"{like_escape(item["name"])}"%', escape=LIKE_ESCAPE))
+        return query.where(Entry.tags.ilike(f'%"{like_escape(_tag_named(session, item["name"]))}"%', escape=LIKE_ESCAPE))
     if item["kind"] == "category":
         return query.join(Category, Category.id == Entry.category_id).where(
             Category.name.ilike(like_escape(item["name"]), escape=LIKE_ESCAPE))
     return query.where(Entry.pinned == True)  # noqa: E712
+
+
+def _tag_named(session: Session, name: str) -> str:
+    """The tag a slip names: "tagged japn" is the "japan" the notes carry
+    (L-general-182), by the same fold as a word (`meaning.fold_typo`)."""
+    from tessellate.ai import slash_more
+
+    tags = {tag.lower() for tag in slash_more.tag_counts(session)}
+    return name if name in tags else (meaning.fold_typo(name, tags) or name)
 
 
 def _where_content(session: Session, query, item: dict):  # noqa: ANN001
@@ -270,8 +279,21 @@ def by_words(session: Session, said: str, among: list[int] | None = None) -> lis
     vocab: set[str] = set()
     for _, text in rows:
         vocab.update(meaning.words_of(text or ""))
-    things = [[word if word in vocab else (meaning.fold_typo(word, vocab) or word)] for word in named]
+    things = [_word_thing(word, vocab) for word in named]
     return [note_id for note_id, text in rows if meaning.holds(things, text or "")]
+
+def _word_thing(word: str, vocab: set[str]) -> list[str]:
+    """A word the notes hold; else the word a slip of it was meant to be;
+    else the word with its related words ("jogging" is the Running log,
+    "money" the rent, L-general-180)."""
+    from tessellate.ai import related_terms
+
+    if word in vocab:
+        return [word]
+    if folded := meaning.fold_typo(word, vocab):
+        return [folded]
+    return [word, *related_terms.related(word)]
+
 
 #: Words a person says for one thing, each group searched as one: what a
 #: setting does, not only what its label says. One table for every search box

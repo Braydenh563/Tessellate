@@ -64,7 +64,7 @@ from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
 from tessellate.search.explain_words import where_in_body as _where_in_body  # noqa: F401  # tests read it here
 from tessellate.search import query as query_understanding
-from tessellate.search import search_manager, title_rank
+from tessellate.search import related_pass, search_manager, title_rank
 from tessellate.repo import memberships
 from tessellate.search.snippet import clip_words, window_words
 
@@ -1054,7 +1054,7 @@ def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | N
     """
     said: list[tuple[float, str]] = []
     if scores["bm25"] > 0:
-        said.append(_explain_words(scores["bm25"] * WEIGHTS["bm25"], row, terms))
+        said.append((scores["bm25"] * WEIGHTS["bm25"], row["related"]) if row.get("related") else _explain_words(scores["bm25"] * WEIGHTS["bm25"], row, terms))
     #: Any two vectors have a cosine above zero, so a keyword hit would always
     #: claim "similar meaning". With words already matched it takes a close vector.
     if scores["cosine"] >= (EXPLAIN_MEANING_MIN if scores["bm25"] > 0 else 1e-9):
@@ -1311,15 +1311,7 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
         #: Every word as a prefix and nothing looser: no "any of them", no typo fix, no meaning.
         return _keyword_pass(session, terms, asked, wanted_kinds, space, depth, ("prefix",)), terms
     rows = _keyword_pass(session, terms, asked, wanted_kinds, space, depth)
-    if not rows and terms:
-        # **A typo is still a question** (ARCH-07). The vocabulary fix the
-        # older path had (`search_manager._corrected_terms`: a word the
-        # notes never use, replaced by the closest one they do) was never
-        # reached from here, so "gardn" found nothing in the finder.
-        fixed = search_manager._corrected_terms(session, terms)
-        if fixed != terms:
-            rows = _keyword_pass(session, fixed, asked, wanted_kinds, space, depth)
-            terms = fixed
+    rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid)
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
     return rows, terms

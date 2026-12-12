@@ -29,7 +29,7 @@ from collections import Counter
 from collections.abc import Callable
 from functools import lru_cache
 
-from tessellate.ai import variants
+from tessellate.ai import own_words, variants
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -630,6 +630,9 @@ def fix(word: str, *, after: str = "", before: str = "", known=(), distance=None
     A word the list knows, the person's notes hold, or that carries a digit or
     apostrophe is never changed."""
     if not word.isalpha() or word in known or word in KNOWN_SHORT:
+        return None
+    #: A word the notebook holds anywhere (a receipt's "bunnings") is the person's (L-general-181).
+    if own_words.holds(word):
         return None
     if distance is None:
         distance = _default_distance

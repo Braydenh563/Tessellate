@@ -32,7 +32,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks, title_rank
+from tessellate.search import long_question, matrix_hooks, own_vocabulary, title_rank
 from tessellate.search import query as query_understanding
 from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
@@ -305,6 +305,10 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
         if len(term) < CORRECT_MIN_LEN or is_exact_term(term) or term in variants.english():
             corrected.append(term)
             continue
+        #: A word a title, tag, file reading, category or entity holds is the person's (L-general-181).
+        if term in own_vocabulary.protected(session):
+            corrected.append(term)
+            continue
         first = term[0]
         try:
             rows = session.execute(
@@ -325,7 +329,7 @@ def _corrected_terms(session: Session, terms: list[str]) -> list[str]:
         # correction offered, and searched, is a word a note really uses.
         real = _word_for_stem(session, close[0], term) if close else None
         real = real or (_one_edit_words(term, vocabulary) or [None])[0]
-        corrected.append(real or term)
+        corrected.append(own_vocabulary.nearer(session, term, real) or term)
     return corrected
 
 

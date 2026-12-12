@@ -18,8 +18,10 @@ def test_what_is_tessellate_says_what_it_is_not_how_many_tabs():
 
 
 def test_where_is_the_bin_does_not_print_a_sentence_after_its_in():
+    #: Not "It's in the bin" either (L-general-182, the owner's audit 2026-12-07): the
+    #: bin asked for is said as how it is reached.
     lead = _said("where is the bin").split("\n\n")[0]
-    assert lead.startswith("It's in the bin, reached with"), lead
+    assert lead.startswith("The bin is reached with"), lead
     assert "Include the bin" in lead and "Ctrl+Z" in lead
 
 
