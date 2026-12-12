@@ -81,6 +81,10 @@
     if (nmb.perch === "hang" && top) y = top.bottom - NMB_GRIP;
     const x = Math.round(Math.min(Math.max(0, nmb.x), innerWidth - NMB_W));
     y = Math.round(Math.min(Math.max(0, y), innerHeight - NMB_H));
+    //: **Whether its new place is over a control is read before it moves** (L-general-439): the move's classes
+    //: (`nameMarkBuddyGo`) restyle the figure's 950 elements, and the controls read after them paid for that,
+    //: 59 to 94ms forced at 4x on a resized Dashboard.
+    const over = nameMarkBuddyRefitClear(null, [x, y]);
     if (x !== nmb.x || y !== nmb.y) {
       const dx = nmb.x - x;
       const dy = nmb.y - y;
@@ -89,17 +93,19 @@
       //: under itself (unless far: a poof, as anywhere).
       if (Math.hypot(dx, dy) > NMB_GLIDE_PX && typeof buddy.animate === "function" && !(nmb.anim && nmb.anim.playState === "running")) nameMarkBuddyGo(buddy, dx, dy, nmb.spot || {}, false);
     }
-    if (!nameMarkBuddyRefitClear(buddy)) nameMarkBuddyQueuePlace();
+    if (over) placeNameMarkBuddy(buddy, false, [nmb.x, nmb.y]);
+    else nameMarkBuddyQueuePlace();
   }
 
   //: **Reflowed over a control, it moves now** (INBOX 521, perchall.js: the
   //: window made narrower, the Library's dock reflowed and it sat on over New
   //: document for 1.5s, until its beat). A resize is not a reason to choose
   //: again; a control under it is, and nothing along the same edge was free.
-  function nameMarkBuddyRefitClear(buddy) {
+  //: With no `buddy` it only asks, at `[x, y]`.
+  function nameMarkBuddyRefitClear(buddy, [x, y] = [nmb.x, nmb.y]) {
     if (nmb.perch === "yours" || (nmb.glue && (nmb.glue.held || nmb.glue.lost)) || nameMarkBuddyMenuOpen()) return false;
-    if (!nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nameMarkBuddyNear(nmb.x, nmb.y, nmb.pose, nmb.legs), nmb.legs)) return false;
-    placeNameMarkBuddy(buddy, false, [nmb.x, nmb.y]);
+    if (!nameMarkBuddyHits(x, y, nmb.pose, nameMarkBuddyNear(x, y, nmb.pose, nmb.legs), nmb.legs)) return false;
+    if (buddy) placeNameMarkBuddy(buddy, false, [nmb.x, nmb.y]);
     return true;
   }
 

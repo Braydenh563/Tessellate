@@ -74,3 +74,13 @@ def test_d_timer_acts_start_after_layout() -> None:
     mind = (JS / "avatars-mind.js").read_text(encoding="utf-8")
     react = mind[mind.index("timer = setTimeout(", mind.index("onViewportResize(")) :]
     assert react.startswith("timer = setTimeout(() => nmb.afterClean(")
+
+
+def test_e_refit_asks_before_it_moves() -> None:
+    # L-general-439, Dashboard resized at 4x: the refit moved the figure (`nameMarkBuddyGo`'s classes restyle its
+    # ~950 elements) and then read the controls under its new place, 59 to 94 ms forced (937 elements) in the
+    # layout hook. The controls are read first; with no `buddy`, `nameMarkBuddyRefitClear` only asks.
+    refit = _fn((JS / "avatars-act.js").read_text(encoding="utf-8"), "nameMarkBuddyRefit")
+    ask = refit.index("const over = nameMarkBuddyRefitClear(null, [x, y]);")
+    assert ask < refit.index("nameMarkBuddyPut(buddy, x, y);") and ask < refit.index("nameMarkBuddyGo(")
+    assert "nameMarkBuddyRefitClear(buddy)) nameMarkBuddyQueuePlace" not in refit

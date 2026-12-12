@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9636, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13846, test files 4013, tests 28416, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9636, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13846, test files 4013, tests 28417, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9636)
 
@@ -2195,34 +2195,34 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAct` | frontend/js/avatars-act.js:124 |
-| `nameMarkBuddyAim` | frontend/js/avatars-act.js:390 |
-| `nameMarkBuddyCurlUp` | frontend/js/avatars-act.js:515 |
-| `nameMarkBuddyFrames` | frontend/js/avatars-act.js:487 |
-| `nameMarkBuddyGetUp` | frontend/js/avatars-act.js:519 |
-| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars-act.js:713 |
-| `nameMarkBuddyHalt` | frontend/js/avatars-act.js:535 |
-| `nameMarkBuddyHasAtlas` | frontend/js/avatars-act.js:484 |
-| `nameMarkBuddyKeepFrame` | frontend/js/avatars-act.js:526 |
-| `nameMarkBuddyLieDown` | frontend/js/avatars-act.js:505 |
-| `nameMarkBuddyLieRoom` | frontend/js/avatars-act.js:276 |
-| `nameMarkBuddyNextVariant` | frontend/js/avatars-act.js:114 |
-| `nameMarkBuddyPickVariant` | frontend/js/avatars-act.js:296 |
+| `nameMarkBuddyAct` | frontend/js/avatars-act.js:130 |
+| `nameMarkBuddyAim` | frontend/js/avatars-act.js:396 |
+| `nameMarkBuddyCurlUp` | frontend/js/avatars-act.js:521 |
+| `nameMarkBuddyFrames` | frontend/js/avatars-act.js:493 |
+| `nameMarkBuddyGetUp` | frontend/js/avatars-act.js:525 |
+| `nameMarkBuddyGlanceAtPage` | frontend/js/avatars-act.js:719 |
+| `nameMarkBuddyHalt` | frontend/js/avatars-act.js:541 |
+| `nameMarkBuddyHasAtlas` | frontend/js/avatars-act.js:490 |
+| `nameMarkBuddyKeepFrame` | frontend/js/avatars-act.js:532 |
+| `nameMarkBuddyLieDown` | frontend/js/avatars-act.js:511 |
+| `nameMarkBuddyLieRoom` | frontend/js/avatars-act.js:282 |
+| `nameMarkBuddyNextVariant` | frontend/js/avatars-act.js:120 |
+| `nameMarkBuddyPickVariant` | frontend/js/avatars-act.js:302 |
 | `nameMarkBuddyQuietEnter` | frontend/js/avatars-act.js:27 |
 | `nameMarkBuddyQuietWay` | frontend/js/avatars-act.js:23 |
 | `nameMarkBuddyRefit` | frontend/js/avatars-act.js:64 |
-| `nameMarkBuddyRefitClear` | frontend/js/avatars-act.js:99 |
-| `nameMarkBuddyRelease` | frontend/js/avatars-act.js:564 |
-| `nameMarkBuddyScene` | frontend/js/avatars-act.js:347 |
-| `nameMarkBuddySchedule` | frontend/js/avatars-act.js:591 |
-| `nameMarkBuddySettleIn` | frontend/js/avatars-act.js:698 |
-| `nameMarkBuddySettleKind` | frontend/js/avatars-act.js:692 |
+| `nameMarkBuddyRefitClear` | frontend/js/avatars-act.js:105 |
+| `nameMarkBuddyRelease` | frontend/js/avatars-act.js:570 |
+| `nameMarkBuddyScene` | frontend/js/avatars-act.js:353 |
+| `nameMarkBuddySchedule` | frontend/js/avatars-act.js:597 |
+| `nameMarkBuddySettleIn` | frontend/js/avatars-act.js:704 |
+| `nameMarkBuddySettleKind` | frontend/js/avatars-act.js:698 |
 | `nameMarkBuddyShowy` | frontend/js/avatars-act.js:16 |
-| `nameMarkBuddyState` | frontend/js/avatars-act.js:648 |
-| `nameMarkBuddyStateOf` | frontend/js/avatars-act.js:641 |
-| `nameMarkBuddyTilt` | frontend/js/avatars-act.js:463 |
-| `nameMarkBuddyTraits` | frontend/js/avatars-act.js:625 |
-| `nameMarkBuddyVary` | frontend/js/avatars-act.js:317 |
+| `nameMarkBuddyState` | frontend/js/avatars-act.js:654 |
+| `nameMarkBuddyStateOf` | frontend/js/avatars-act.js:647 |
+| `nameMarkBuddyTilt` | frontend/js/avatars-act.js:469 |
+| `nameMarkBuddyTraits` | frontend/js/avatars-act.js:631 |
+| `nameMarkBuddyVary` | frontend/js/avatars-act.js:323 |
 | `nameMarkBuddyWalkIn` | frontend/js/avatars-act.js:44 |
 
 ### frontend/js/avatars-acts.js (7)
@@ -35482,7 +35482,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28416)
+## Tests (28417)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37598,7 +37598,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_models_status_1662.py | 5 |
 | tests/test_lag_observers_batched.py | 5 |
 | tests/test_lag_owner_log_1122.py | 3 |
-| tests/test_lag_owner_log_1212b.py | 4 |
+| tests/test_lag_owner_log_1212b.py | 5 |
 | tests/test_lag_panel_moving_1591.py | 4 |
 | tests/test_lag_reader_1716.py | 2 |
 | tests/test_lag_request_names_1848.py | 2 |
