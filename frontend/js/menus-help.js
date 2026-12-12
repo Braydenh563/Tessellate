@@ -60,6 +60,11 @@
     panel.style.left = "0px";
     panel.style.top = "0px";
     const box = panel.getBoundingClientRect();
+    //: Every read in one place, before the writes below (L-general-501: `scrollHeight` after the
+    //: left/top/maxHeight writes laid the tray out a second time, 174 ms forced at 4x). The panel's
+    //: border is box minus client, so a capped height's client height is worked out, not re-read.
+    const content = panel.scrollHeight;
+    const frame = box.height - panel.clientHeight;
     // Centred on the trigger, then pulled inside the window, a "?" sitting in
     // a right-hand control cluster would otherwise open half off-screen.
     //: **Clamped to the surface the trigger lives on, not to the window.**
@@ -106,7 +111,7 @@
     panel.classList.toggle("help-popover-above", above);
     //: The caret under a popover that opens upwards stuck out of its scroll box and
     //: gave a short one an 8px scrollbar (the empty tray); one that fits shows it whole.
-    panel.style.overflow = above && panel.scrollHeight <= panel.clientHeight + 12 ? "visible" : "";
+    panel.style.overflow = above && content <= height - frame + 12 ? "visible" : "";
     // The caret is positioned against the panel, but it has to point at the
     // trigger: which is only the panel's own centre when nothing clamped it.
     const caretX = Math.min(Math.max(anchor.left + anchor.width / 2 - left, 14), Math.max(box.width - 14, 14));
