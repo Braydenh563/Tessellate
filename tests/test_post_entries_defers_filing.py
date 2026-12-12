@@ -1,4 +1,6 @@
-"""A note save never waits on the model unless the person chose a category (L-general-515).
+"""Source text: the frontend callers are read as text, the one place every POST /entries call site shows up.
+
+A note save never waits on the model unless the person chose a category (L-general-515).
 
 Measured with a 1.5 s stand-in for the filing model: POST /entries without `defer_filing`
 answered in 1,514 ms, with it in 35 ms. The capture window (capture.js) sent no flag, so each
