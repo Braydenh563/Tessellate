@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 8 | 0 | 0 | 0 | 8 |
-| whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
-| documents | 0 | 2 | 0 | 0 | 0 | 2 |
+| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
+| documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
+| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 1 | 1 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 8 | 0 | 0 | 0 | 8 |
-| all | 0 | 21 | 1 | 0 | 0 | 22 |
+| all | 0 | 17 | 1 | 0 | 0 | 18 |
 
 ## graph
 
@@ -32,16 +32,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-424** `chat` open, S: "What are my notes about bread" answers with one note's quote (Banana bread) where "what did I write about bread" counts three and lists them; and the count (three) and the list (four, with the loosely related one) disagree. Read "what are my notes about X" as the list, and say the loose match in both or neither. From L-chat-420 probe, 2026-12-12. Evidence: probe: three bread notes plus Banana bread on the eval notebook
 
 ## whiteboard
-- [ ] **L-whiteboard-107** `whiteboard` open, M: Quick sketch brush strokes drawn by perfect-freehand. From owner 2026-12-07 library utilisation. Evidence: sketch-pad.js:1001-1006 brush is quadratic midpoints with one pressure scale per segment (944-945), so width steps at each segment; perfect-freehand 1.2.3 is bundled and used only by whiteboard-ink-more.js:41. Pass getStroke through the host object so the pad stays self-contained
 
 ## documents
-- [ ] **L-documents-182** `documents` open, M: MathLive draws the TeX the subset cannot, and speaks every formula. From owner 2026-12-07 library utilisation. Evidence: documents-math.js:553 docMathRender is a hand TeX subset that tints what it guessed at (md-math-error); MathLive 0.111.1 is bundled with convertLatexToMathMl and convertLatexToSpeakableText, used 0 times (math-field.js:253 uses MathfieldElement only). Fall back to MathLive for a formula the subset cannot read (matrices, cases, mathbb, aligned) and give every formula a speakable aria-label, in notes, documents and chat
-- [ ] **L-documents-183** `documents` open, M: Download a note, or a chat answer, as Word. From owner 2026-12-07 library utilisation. Evidence: entry-menu.js:111 offers a note as Download .md only; docx 9.10.0 is bundled and documents-word.js:195 docWordBlob(D, title, text) already turns Markdown into a .docx for Documents
 
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-410** `ui-modernisation` open, M: Harper grammar underlines in Quick note and the writing desk. From owner 2026-12-07 library utilisation. Evidence: composer-lint.js:9 COMPOSER_LINT_BOXES is #chat-input, #question only; Harper grammar never reaches #quick-note-text (index.html:1240), #draft-text (2181) or #meeting-transcript (10649). Grammar kinds only: typos belong to the speller audit. Needs a mirror alignment sweep per field
 
 ## timeline
 - [ ] **L-timeline-17** `timeline` partly, M: Holiday names from the person's own country calendar. From owner 2026-12-07 library utilisation. Evidence: recognise_windows.py:538-562 reads 9 fixed and 7 moving holiday names, all GB or US (Thanksgiving from US, Easter from GB); holidays 0.109 ships AU, NZ, CA, IN, IE and US calendars; the locale already reaches recognise (recognise.py:659). Anzac Day, Labour Day, King's Birthday, Memorial Day, Diwali read as nothing today in chat, reminders and search. Partly built 2026-12-12: the holiday tables moved to recognise_holidays.py, and 14 days only one bundled calendar keeps (Memorial Day, Labor Day, MLK Day, Presidents' Day, Juneteenth, Veterans Day, Columbus Day, Anzac Day, Australia Day, Waitangi Day, Matariki, Canada Day, Diwali, St Patrick's Day) are read from it, and the window grammar now finds every dated holiday in a sentence (chat windows, search, reminders; Easter and Thanksgiving were dated but never found), a holiday before a plain noun staying in a reminder's words (tests/test_holidays_l64.py). Left: Labour Day and King's Birthday, which differ by country, need the locale's country passed into recognise_holidays.holiday_day

@@ -1,12 +1,12 @@
-// composer-lint.js: Harper underlines in the chat box and the Ask box (L-chat-227, VC1), preloaded
-// with the quickNote bundle. The lint, the findings filter and the fix popover are the documents' own
+// composer-lint.js: Harper underlines in the chat box, the Ask box, Quick note and the meeting transcript (L-chat-227, VC1, L-ui-modernisation-410), preloaded
+// with the quickNote bundle. The writing desk's draft is a note surface (documents-wiring.js NOTE_SURFACES, live), whose CodeMirror view has the grammar plugin already; a mirror on its hidden textarea would underline twice (measured 2026-12-12). The lint, the findings filter and the fix popover are the documents' own
 // (documents-prose.js, fetched with the library bundle on the first check); this file adds the
 // mirror that paints the underlines and the click that opens the popover. The mirror is a sibling
 // laid over the field, pointer-events off and its text transparent, so only the line shows and
 // every click, caret and selection stays the field's own. Debounced like a note box (600 ms), so a
 // keystroke costs one remap and one repaint, never a lint.
 (() => {
-  const COMPOSER_LINT_BOXES = "#chat-input, #question";
+  const COMPOSER_LINT_BOXES = "#chat-input, #question, #quick-note-text, #meeting-transcript";
   const COMPOSER_LINT_DEBOUNCE_MS = 600;
   //: Under three words there is nothing to check; a slash command or a code fence is not prose.
   const COMPOSER_LINT_MIN_WORDS = 3;

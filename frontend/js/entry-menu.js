@@ -6,6 +6,22 @@
 // finds it in. About 50 nodes per menu, built once per card on its first open.
 
 (() => {
+  //: BACKLOG.md section 95 item D.14: "Full export exists. There is no way to hand one note to someone." The same
+  //: "download, not navigate" pattern the Documents kebab's "Download .md" uses (library.js); Word is written in the
+  //: browser by the Documents writer (L-documents-183).
+  const entryDownloads = (entry) => [
+    {
+      label: "ph:download-simple Download .md",
+      title: "Save a copy of this note as a markdown file",
+      run: () => downloadFromApi(`/entries/${entry.id}/export.md`, "note.md"),
+    },
+    {
+      label: "ph:file-doc Download as Word",
+      title: "Save a copy of this note as a Word file",
+      run: () => ensureModule("skills").then(() => downloadBlob.asWord(entry.title || noteNamePlain(entry.content, 80), entry.content || "")),
+    },
+  ];
+
   function fillEntryMenu(menu, entry) {
     // The note's own actions; the assembly at the end picks them into
     // decision 64's four groups by label.
@@ -103,15 +119,7 @@
         title: "See earlier versions of this note, and put one back",
         run: () => openEntryHistory(entry),
       },
-      // BACKLOG.md §95 item D.14: "Full export exists. There is no way to
-      // hand one note to someone." Same route shape and same "download,
-      // not navigate" pattern the Documents kebab's own "Download .md"
-      // already uses (library.js).
-      {
-        label: "ph:download-simple Download .md",
-        title: "Save a copy of this note as a markdown file",
-        run: () => downloadFromApi(`/entries/${entry.id}/export.md`, "note.md"),
-      },
+      ...entryDownloads(entry),
     ];
 
     //: With no model the app does these itself and the menu says so (O7;
