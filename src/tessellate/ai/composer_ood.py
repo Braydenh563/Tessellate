@@ -150,6 +150,16 @@ def _lead_parts(found: str, shown: bool, howto: bool, result: dict) -> list:
     return parts
 
 
+_SMALL_WORDS = frozenset("who what when where which how is are was were will do does did the a an of in on at to for and or it this that".split())
+
+
+def _barely_shared(question: str, result: dict, notes: list[dict]) -> bool:
+    """True when the question names three or more things and the shown notes hold at most one of them."""
+    words = {w for w in re.findall(r"[a-z]+", question.lower()) if w not in _SMALL_WORDS and len(w) > 2}
+    shown = _shown_text(result, notes)
+    return len(words) >= 3 and sum(1 for w in words if re.search(rf"\b{w}", shown)) <= 1
+
+
 def framed(question: str, result: dict, notes: list[dict]) -> dict:
     """The answer, framed as out of domain when it is (see the module's text)."""
     found = kind(question, result, notes)
@@ -158,6 +168,9 @@ def framed(question: str, result: dict, notes: list[dict]) -> dict:
     #: A how-to the notes cannot answer says so and shows no note: a fact is not its steps (L-chat-370).
     howto = found == "world" and _how_to_unsaid(" ".join(question.split()).strip(" ?.!"), result, notes)
     shown = bool(result.get("grounding")) and not howto
+    if shown and found == "world" and _barely_shared(question, result, notes):
+        #: "who won the world cup" is not near "1 cup flour": one shared word of three is no closest note (L-chat-470).
+        shown, result = False, {**result, "grounding": [], "parts": [("template", PHRASES["ood_world"])]}
     parts = _lead_parts(found, shown, howto, result)
     line = [("template", "\n\n" if shown else " "), ("template", PHRASES["ood_capability"])]
     #: A no-answer still ends on its question back ("Could it be under another name?").

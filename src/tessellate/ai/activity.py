@@ -49,6 +49,7 @@ _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
 _PAST = re.compile(r"\b(?:did|was|were|been)\b|\b\w+ed\b|\b(?:made|done|built|threw|thrown|got|activity|history)\b", re.I)
 #: "what happened last week" has no "I" and asks the same: what the notebook saw happen (audit 1031 C27).
 _HAPPENED = re.compile(r"^(?:so |ok |okay )?(?:what|whatever) (?:has |had )?(?:happened|went on|got done)\b", re.I)
+_DONE_BARE = re.compile(r"^(?:so\s+)?what (?:have|did) (?:i|we) (?:finish(?:ed)?|complete[d]?|tick(?:ed)? off|check(?:ed)? off|get done|got done)(?: lately| recently| so far)?\s*\??$", re.I)
 _LISTED = re.compile(r"\b(?:notes?|entries|entry)\b", re.I)
 
 #: Words that are neither a subject nor a doing: the question's frame.
@@ -181,6 +182,9 @@ def read(question: str, today: date) -> Asked | None:
     window-less catch-up ("what's been happening": the past week, every kind)."""
     if question_noise.catching_up(question):
         return Asked(today - timedelta(days=6), today, "last 7 days", "all", frozenset())
+    #: "what have I finished" with no window reads what was ticked off lately, never a to-do that says "Finish" (L-chat-470).
+    if _DONE_BARE.match((question or "").strip()):
+        return Asked(today - timedelta(days=29), today, "last 30 days", "done", frozenset({"reminder"}))
     return _read_windowed(question, today)
 
 

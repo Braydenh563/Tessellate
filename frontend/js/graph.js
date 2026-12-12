@@ -1473,7 +1473,7 @@ onSurface("graph", () => {
   // "Open in Notes" now lives in the popup's action row (renderGraphPopupActions).
   // Clicking empty canvas dismisses the popups.
   $("graph-add-node").addEventListener("click", () => openGraphNewNote(null));
-  $("graph-new-close").addEventListener("click", closeGraphNewNote);
+  $("graph-new-close").addEventListener("click", () => closeGraphNewNote());
   $("graph-new-save").addEventListener("click", saveGraphNewNote);
   $("graph-new-private").addEventListener("click", async (e) => (await ensureModule("quickNote")) && createNoteSafely.lock.flip(e.currentTarget));
   //: Ctrl+S and Ctrl+Enter save either editor on the map (L-graph-62; no app-wide helper

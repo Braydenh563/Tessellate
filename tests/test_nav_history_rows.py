@@ -34,7 +34,7 @@ NAV_HISTORY = _js_scope.unwrapped((JS / "nav-history.js").read_text(encoding="ut
 #: dashboard, and `noteRowImage` is the dashboard rows' own.
 def _source() -> str:
     """Built per use, not held from collection on: the app's code plus a file is 27 MB a copy."""
-    return app_js_text() + "\n" + frontend_text("dashboard.js")
+    return app_js_text() + "\n" + frontend_text("dashboard.js") + "\n" + frontend_text("notes-list.js")
 
 
 def _grab(pattern: str, what: str) -> str:
@@ -51,6 +51,9 @@ def _harness() -> str:
         _grab(r"^function isRenderableUrl\(url\) \{.*?^\}\n", "isRenderableUrl"),
         _grab(r"^const FIRST_MD_IMAGE = [^\n]*;\n", "FIRST_MD_IMAGE"),
         _grab(r"^function firstNoteImage\(content\) \{.*?^\}\n", "firstNoteImage"),
+        #: `notePreviewText` now strips footnote marks (`footnoteMarks`, L-general-485) and `noteRowImage` skips a web picture (`isRemoteImage`); both are the app's own, pulled in like the rest.
+        _grab(r"^function footnoteMarks\(text, tasks = false\) \{.*?^\}\n", "footnoteMarks"),
+        _grab(r"^function isRemoteImage\(url\) \{.*?^\}\n", "isRemoteImage"),
         _grab(r"^function noteRowImage\(entry\) \{.*?^\}\n", "noteRowImage"),
         _grab(r"^function stripFrontmatter\(text\) \{.*?^\}\n", "stripFrontmatter"),
         _grab(r"^function previewBlocks\(text\) \{.*?^\}\n", "previewBlocks"),
