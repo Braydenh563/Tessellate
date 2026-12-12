@@ -9,19 +9,21 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 1 | 0 | 0 | 0 | 1 |
+| general | 0 | 3 | 0 | 0 | 0 | 3 |
+| all | 0 | 7 | 0 | 0 | 0 | 7 |
 
 ## graph
 
 ## chat
+- [ ] **L-chat-465** `chat` open, M: Ask composer answer for 'social skill notes' needs cleaning and grammar: 'four notes about social skill' (asked social skills), fragment 'More loosely related to social skill.', an unattributed note sentence ('This guide covers...'), 'You wrote "These help ease tension..."' out of context; Ask next chips use reversed quotes (Open ”The Complete Social Skills Guide“, What does “Ice Breakers:“ say?) and keep a trailing colon. From owner 2026-12-12 ~14:40Z (chat, screenshots).
+- [ ] **L-chat-466** `chat` open, S: Ask tab Matching records: preview is one line and too few characters ('connections....' with a doubled stop); show more lines and characters before Show more. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 
 ## whiteboard
 
@@ -30,6 +32,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-411** `ui-modernisation` open, M: Settings, Models extras cards (owner: 'some areas of poor ui'): the warning line runs off the card on one line with its icon drawn as a broken bold A over the text; the llama-cpp-python card's note is developer prose (wheels, CUDA/ROCm, owning load/unload) over three lines; Install shows on a card marked Not ready yet; '2 of 3 installed ... Not installable in one click yet. The package below says what is left.' Then a ux-auditor pass over Settings. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 
 ## timeline
 - [ ] **L-timeline-20** `timeline` open, M: A State or region setting in Settings (beside language): the calendar's public holidays (GET /timeline/holidays), the agenda and holiday phrases in chat and search (recognise_windows holiday_day) use that subdivision's dates from the holidays library; unset keeps the most-states day (L-timeline-19). Help, Guide topic and manual parity move with it. From owner 2026-12-12 (chat): yes add the state setting to 222.
@@ -37,6 +40,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## world-class
 
 ## general
+- [ ] **L-general-433** `general` open, M: Windows: 'I cant windows arrow key split screen with tessellate and another application' (Win+Left/Right snap does nothing on the app window). From owner 2026-12-12 ~14:40Z (chat, screenshots).
+- [ ] **L-general-434** `general` open, M: Web clipper: 'i cant figure out how to use the web clipper'. Make it learnable in place (what it is, the steps, a working try), and the Try button's click took 387ms (web-clip.js BUTTON#web-clip-try.onclick) with a 310ms dragstart on #web-clip-bookmarklet. From owner 2026-12-12 ~14:40Z (chat, screenshots).
+- [ ] **L-general-435** `general` open, M: Owner's Windows log lag: input 1800ms pointerout on div.calc-head in #calc-panel-2-work and 504ms on button.calc-key; startup requests 3.3 to 4.1s (/conversations?q, /whiteboard/boards, /utilities/work); prefs.js ResizeObserverCallback 110ms forced layout on reminders; dashboard frame 754ms at start; tab switch input 320 to 384ms. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 
 ## Owner calls
 
