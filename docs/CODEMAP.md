@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9686, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4112, tests 28881, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9686, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4113, tests 28883, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9686)
 
@@ -5446,8 +5446,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `docCaretStats` | frontend/js/documents-scroll-status.js:228 |
 | `docCodeCountsText` | frontend/js/documents-scroll-status.js:408 |
-| `docFactsDelay` | frontend/js/documents-scroll-status.js:530 |
-| `docFactsPending` | frontend/js/documents-scroll-status.js:577 |
+| `docFactsDelay` | frontend/js/documents-scroll-status.js:540 |
+| `docFactsPending` | frontend/js/documents-scroll-status.js:587 |
 | `docLineCount` | frontend/js/documents-scroll-status.js:398 |
 | `docMapThroughAnchors` | frontend/js/documents-scroll-status.js:138 |
 | `docScrollAnchors` | frontend/js/documents-scroll-status.js:72 |
@@ -5459,8 +5459,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderDocCounts` | frontend/js/documents-scroll-status.js:435 |
 | `renderDocStatusBar` | frontend/js/documents-scroll-status.js:479 |
 | `renderDocToolbarState` | frontend/js/documents-scroll-status.js:372 |
-| `runDocFacts` | frontend/js/documents-scroll-status.js:510 |
-| `scheduleDocFacts` | frontend/js/documents-scroll-status.js:536 |
+| `runDocFacts` | frontend/js/documents-scroll-status.js:513 |
+| `scheduleDocFacts` | frontend/js/documents-scroll-status.js:546 |
 | `syncDocScroll` | frontend/js/documents-scroll-status.js:154 |
 | `wireDocScrollSync` | frontend/js/documents-scroll-status.js:205 |
 | `wireDocSurfaceScroll` | frontend/js/documents-scroll-status.js:190 |
@@ -35725,7 +35725,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28881)
+## Tests (28883)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37103,6 +37103,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_dock_sizes_l370.py | 5 |
 | tests/test_doc_edit_kept.py | 7 |
 | tests/test_doc_equation_env.py | 5 |
+| tests/test_doc_facts_slices.py | 2 |
 | tests/test_doc_find_fallback_1112.py | 2 |
 | tests/test_doc_find_is_the_editors_panel.py | 2 |
 | tests/test_doc_focus_panels_600_l403.py | 2 |
