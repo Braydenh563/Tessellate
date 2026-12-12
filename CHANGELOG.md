@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- On a phone the document title takes its own row in the dock and the status bar drops facts (the words alone, the goal as its flag) instead of cutting every item short (L-documents-191).
 - A \newpage page break exports to Word as a real page break, not a paragraph reading "Page break" (L-documents-190).
 - Documents: the slash row for `%%text%%` is now "Hidden comment" (hidden while reading, a footnote in exports), and the Word export turns it into a footnote instead of writing the raw marks (L-documents-189).
 - Spelling: a word now has to appear in two notes or documents (not twice in one) to count as one of your own words, and usual slips of English words (recieved, seperate, begining) never do, so they are flagged (L-documents-188).

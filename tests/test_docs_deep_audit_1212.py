@@ -5,6 +5,7 @@ sweep, and these hold the wiring that sweep depends on so it cannot quietly come
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,3 +65,22 @@ def test_a_page_break_is_a_page_break_in_word():
     """L-documents-190: `\\newpage` reached the .docx as the paragraph "Page break" (0 `w:br w:type="page"`)."""
     blocks = _js("documents-word.js").split("function docWordBlocks(")[1]
     assert 'el.classList.contains("md-page-break")' in blocks and "new D.PageBreak()" in blocks
+
+
+def _css(name: str) -> str:
+    return re.sub(r"/\*.*?\*/", "", (ROOT / "frontend" / "css" / name).read_text(encoding="utf-8"), flags=re.S)
+
+
+def test_a_phone_gives_the_title_its_own_row_and_drops_status_facts():
+    """L-documents-191: at 390 the title was 55px (four letters) and every status item ended in an ellipsis.
+    Measured after: title 221px at 390; the strip reads "6 words", the flag and "1 suggestion" whole."""
+    phone = _css("07-whiteboard-misc.css").split("@media (max-width: 599.98px) {")
+    assert any(
+        "#tab-documents:not(.doc-is-diagram) .doc-dock > .doc-dock-identity {\n    flex: 1 0 100%;" in block.split("\n}\n")[0]
+        for block in phone[1:]
+    )
+    counts = _js("documents-scroll-status.js").split("function renderDocCounts()")[1].split("\n  }\n")[0]
+    assert 'fact("chars"' in counts and 'fact("words"' in counts and 'fact("more"' in counts
+    lazy = _css("library-lazy.css")
+    assert "#doc-counts > :is(.doc-count-chars, .doc-count-more)" in lazy
+    assert '#doc-word-goal[aria-pressed="false"] > #doc-goal-label' in lazy
