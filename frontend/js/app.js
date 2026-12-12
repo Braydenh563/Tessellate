@@ -1843,5 +1843,7 @@ installStandIns(LAZY_ENTRY_POINTS);
 //: the server is gone, when no script can be fetched (quick-note.js).
 //: The graph and library bundles are warmed on intent (lazy-entries.js `warmOnFirst`), not here.
 //: The bell's panel too: on a slow link its first press waited 3s with nothing drawn (L409).
-//: Behind `whenScriptsLoaded`: on a slow load the timer fired before lazy-entries.js defined `lazyFiles` (ReferenceError, L-world-class-955).
-setTimeout(() => whenScriptsLoaded().then(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule)), 3000);
+//: Started once the scripts have loaded: on a slow load the timer fired before lazy-entries.js defined `lazyFiles` (ReferenceError, L-world-class-955).
+whenScriptsLoaded().then(() => {
+  setTimeout(() => ["quickNote", "quickAdd", "fieldClear", "chordGuide", "notePanels", "dragEdge", "search", "writingDesk", "attachments", "notifications"].forEach(ensureModule), 3000);
+});

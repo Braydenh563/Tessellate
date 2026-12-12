@@ -20,8 +20,9 @@ const vm = require("vm");
 const src = process.argv[1];
 const fn = (name) => { const a = src.indexOf(`function ${name}(`); let d = 0;
   for (let i = src.indexOf(") {", a) + 2; i < src.length; i++) { d += src[i] === "{"; d -= src[i] === "}"; if (!d) return src.slice(a, i + 1); } };
-const timer = src.slice(src.indexOf("setTimeout(() => whenScriptsLoaded") >= 0 ? src.indexOf("setTimeout(() => whenScriptsLoaded") : src.indexOf('setTimeout(() => ["quickNote"'));
-const timerLine = timer.slice(0, timer.indexOf("\n"));
+const at = src.indexOf('setTimeout(() => ["quickNote"');
+const start = src.lastIndexOf("\n", src.lastIndexOf("\n", at) - 1) + 1;
+const timerLine = src.slice(start, src.indexOf("\n", src.indexOf("\n", at) + 1));
 let fire, ready, warmed = [], errors = [];
 const ctx = {
   Promise, console,
@@ -31,12 +32,13 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(`function ensureModule(n) { if (typeof lazyFiles === "undefined") errors.push("lazyFiles is not defined"); warmed.push(n); }\n` + fn("whenScriptsLoaded") + "\n" + timerLine, ctx);
-try { fire(); } catch (e) { errors.push(String(e)); }
+try { if (fire) fire(); } catch (e) { errors.push(String(e)); }
 const before = warmed.length;
 vm.runInContext("var lazyFiles = () => []", ctx);
 ctx.document.readyState = "interactive";
 ready();
-Promise.resolve().then(() => Promise.resolve()).then(() => console.log(JSON.stringify({ before, after: warmed.length, errors })));
+Promise.resolve().then(() => Promise.resolve()).then(() => { try { fire(); } catch (e) { errors.push(String(e)); }
+  console.log(JSON.stringify({ before, after: warmed.length, errors })); });
 """
 
 
