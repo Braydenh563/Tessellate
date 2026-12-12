@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9683, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13938, test files 4099, tests 28818, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9682, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13938, test files 4099, tests 28818, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9683)
+## Frontend functions (9682)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6796,31 +6796,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopLoop` | frontend/js/graph-worker.js:1270 |
 | `tickOnce` | frontend/js/graph-worker.js:639 |
 
-### frontend/js/graph.js (22)
+### frontend/js/graph.js (21)
 
 | Name | File:line |
 |---|---|
-| `graphApplySettings` | frontend/js/graph.js:1173 |
-| `graphApplyView` | frontend/js/graph.js:670 |
-| `graphAutoFitOn` | frontend/js/graph.js:794 |
-| `graphCaptureSettings` | frontend/js/graph.js:1139 |
+| `graphApplySettings` | frontend/js/graph.js:1172 |
+| `graphApplyView` | frontend/js/graph.js:650 |
+| `graphAutoFitOn` | frontend/js/graph.js:793 |
+| `graphCaptureSettings` | frontend/js/graph.js:1138 |
 | `graphCaptureView` | frontend/js/graph.js:621 |
-| `graphCloseOtherMenus` | frontend/js/graph.js:855 |
-| `graphControlsSheetParts` | frontend/js/graph.js:1303 |
-| `graphResetToDefaults` | frontend/js/graph.js:1219 |
-| `graphRestoreSwitches` | frontend/js/graph.js:778 |
-| `graphSaveCurrentView` | frontend/js/graph.js:660 |
+| `graphCloseOtherMenus` | frontend/js/graph.js:854 |
+| `graphControlsSheetParts` | frontend/js/graph.js:1302 |
+| `graphResetToDefaults` | frontend/js/graph.js:1218 |
+| `graphRestoreSwitches` | frontend/js/graph.js:777 |
+| `graphSaveCurrentView` | frontend/js/graph.js:640 |
 | `graphSavedViews` | frontend/js/graph.js:605 |
-| `graphSettingsEqual` | frontend/js/graph.js:1161 |
-| `graphSyncSimilarityRow` | frontend/js/graph.js:1036 |
-| `graphViewSettings` | frontend/js/graph.js:644 |
-| `graphZoomBy` | frontend/js/graph.js:869 |
-| `graphZoomRoving` | frontend/js/graph.js:881 |
+| `graphSettingsEqual` | frontend/js/graph.js:1160 |
+| `graphSyncSimilarityRow` | frontend/js/graph.js:1035 |
+| `graphZoomBy` | frontend/js/graph.js:868 |
+| `graphZoomRoving` | frontend/js/graph.js:880 |
 | `initGraphMinimap` | frontend/js/graph.js:407 |
-| `initGraphViews` | frontend/js/graph.js:725 |
-| `openGraphControlsSheet` | frontend/js/graph.js:1319 |
-| `renderGraphViews` | frontend/js/graph.js:695 |
-| `toggleGraphFullscreen` | frontend/js/graph.js:920 |
+| `initGraphViews` | frontend/js/graph.js:724 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1318 |
+| `renderGraphViews` | frontend/js/graph.js:694 |
+| `toggleGraphFullscreen` | frontend/js/graph.js:919 |
 | `wireMinimapFold` | frontend/js/graph.js:574 |
 
 ### frontend/js/harper-worker.js (5)

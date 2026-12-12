@@ -637,26 +637,6 @@ function graphCaptureView() {
   };
 }
 
-//: A view saved before the table (flat `gravity`, `entities`, `time`...) read as
-//: table rows. Its absolute `time` is dropped: it was never applied (a change
-//: event on a slider that listens for input) and an old date would hide every
-//: later note.
-function graphViewSettings(view) {
-  const out = {};
-  for (const key of Object.keys(GRAPH_DEFAULTS)) if (key in view) out[key] = view[key];
-  const legacy = {
-    tessLook: "graph-tess-look",
-    colour: "graph-colour",
-    gravity: "graph-gravity",
-    spread: "graph-spread",
-    entities: "graph-entities",
-    documents: "graph-documents",
-    orphans: "graph-hide-orphans",
-  };
-  for (const [old, key] of Object.entries(legacy)) if (old in view && !(key in out) && view[old] !== "" && view[old] != null) out[key] = view[old];
-  return out;
-}
-
 async function graphSaveCurrentView() {
   const name = (await promptDialog("Name this view", "", { confirmLabel: "Save view" })).trim();
   if (!name) return;
@@ -668,6 +648,25 @@ async function graphSaveCurrentView() {
 }
 
 function graphApplyView(view) {
+  //: A view saved before the table (flat `gravity`, `entities`, `time`...) read as
+  //: table rows. Its absolute `time` is dropped: it was never applied (a change
+  //: event on a slider that listens for input) and an old date would hide every
+  //: later note.
+  function graphViewSettings(view) {
+    const out = {};
+    for (const key of Object.keys(GRAPH_DEFAULTS)) if (key in view) out[key] = view[key];
+    const legacy = {
+      tessLook: "graph-tess-look",
+      colour: "graph-colour",
+      gravity: "graph-gravity",
+      spread: "graph-spread",
+      entities: "graph-entities",
+      documents: "graph-documents",
+      orphans: "graph-hide-orphans",
+    };
+    for (const [old, key] of Object.entries(legacy)) if (old in view && !(key in out) && view[old] !== "" && view[old] != null) out[key] = view[old];
+    return out;
+  }
   // GRAPH_PLAN Phase 5, "positions on a saved view": staged before the settings
   // apply, consumed by the one render that follows (`renderGraphCanvas`).
   graphPendingViewPositions =
