@@ -3865,7 +3865,9 @@ mark.lightbox-hit {
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 0.7em;
+  /* Never under the ramp's smallest step: 0.7em of a 12 px answer was 8.59 px
+     (deep audit 1212 composer row 36). */
+  font-size: max(0.7em, var(--text-xs));
   font-weight: 700;
   line-height: 1.5;
   text-align: center;
