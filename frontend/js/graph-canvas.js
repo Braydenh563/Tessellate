@@ -688,10 +688,10 @@
         );
         continue;
       }
-      //: A landmark takes the least-crossed clear place, else the ring (`gcLabelRing`, L-general-88), else `far`
-      //: (`gcLabelFar`, L-general-170); any other name only a place that crosses no line.
-      const pick = best(spots, clear) || (box.landmark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
-      if (pick && (box.landmark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
+      //: A landmark, or a spare under the cap (L-graph-65: else 0 names at k 1 on 2,000 notes), takes the least-crossed
+      //: clear place, else the ring (`gcLabelRing`), else `far` (`gcLabelFar`); any other name only a line-free place.
+      const mark = box.landmark || box.cand, pick = best(spots, clear) || (mark ? best(gcLabelRing(box, own.get(box.id)), clear) || far?.(box, own.get(box.id), { clashes, coversDisc, scan, discs }) : null);
+      if (pick && (mark || fewest === 0 || (box.cross && placed.length < Math.ceil(discs.length * GC_LABEL_ZOOM_SHARE)))) {
         placed.push(pick);
         if (box.cand) candPlaced += 1;
       }

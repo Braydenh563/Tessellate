@@ -365,8 +365,15 @@
   //: grew with the zoom and covered a third of the canvas at every zoom, so 0
   //: of 230 notes in view were named at k 2 on 500 notes; 64 of 130 at k 2.67
   //: now, 42 with the square root). The layout's radius, `node.r`, is untouched.
-  function gcDotScale(k, gate) {
-    return k > gate ? gate / k : 1;
+  //: **A crowded view keeps its dots at the fit's share of the canvas** (L-graph-65: at 2,000 notes the
+  //: dots covered 10 percent of the canvas at the fit and 36 at k 1, and the names went from 12 to 0).
+  //: `cover` is the share the dots in view would cover at the layout's size; past `GC_DOT_CROWD` they
+  //: are drawn smaller so they cover that much, never under `GC_DOT_CROWD_MIN` of their size.
+  const GC_DOT_CROWD = 0.06;
+  const GC_DOT_CROWD_MIN = 0.3;
+  function gcDotScale(k, gate, cover = 0) {
+    const crowd = cover > GC_DOT_CROWD ? Math.max(GC_DOT_CROWD_MIN, Math.sqrt(GC_DOT_CROWD / cover)) : 1;
+    return Math.min(k > gate ? gate / k : 1, crowd);
   }
 
   //: The radius a dot is drawn, hit and kept clear at this frame.

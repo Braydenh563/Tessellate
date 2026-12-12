@@ -377,7 +377,11 @@
     // pinned, held, hub or on a path get their own stroke.
     const haloByColour = new Map();
     const labelZoom = s.size === "full" ? gcLabelZoom() : GC_LABEL_ZOOM;
-    s.dotScale = gcDotScale(k, labelZoom);
+    s.dotScale = gcDotScale(k, labelZoom, s.dotCover || 0);
+    //: Past the name zoom, not merely crowded, a name may cross a line (`gcLabelItems`).
+    s.dotZoomed = k > labelZoom;
+    let dotArea = 0;
+    const screen = { left: -f.t.x / k, top: -f.t.y / k, right: (s.dims.w - f.t.x) / k, bottom: (s.dims.h - f.t.y) / k };
     const ringed = (s.ringed = []);
     const hubs = { path: new Path2D(), any: false };
     const labelled = [];
@@ -422,6 +426,7 @@
       const heat = gcHoverGrow(node, 1, s);
       if (heat > 0) hotHalos.push({ node, heat });
       const r = gcDotR(node, s);
+      if (!over && node.x >= screen.left && node.x <= screen.right && node.y >= screen.top && node.y <= screen.bottom) dotArea += node.r * node.r;
       halo.nodes.push(node);
       drawn.push(node);
       node._dim = dim;
@@ -482,6 +487,12 @@
       }
     }
     f.labelZoom = labelZoom;
+    //: The crowding is read from this frame's notes for the next (world units, so the zoom cancels);
+    //: a frame whose view changed it much asks for one more at the new size.
+    if (!over) {
+      s.dotCover = (Math.PI * dotArea) / Math.max(1e-9, (screen.right - screen.left) * (screen.bottom - screen.top));
+      if (Math.abs(gcDotScale(k, labelZoom, s.dotCover) - s.dotScale) > 0.02) f.fading = true;
+    }
     //: No card-coloured ring and no accent ring on hubs any more: the sprite
     //: carries its own rim, and a hub is told by its size and its wider glow
     //: rather than by a painted outline (`hubs` is still gathered so the

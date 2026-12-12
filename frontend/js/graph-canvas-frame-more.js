@@ -330,7 +330,7 @@
     const padX = 4 / k;
     const padY = 2 / k;
     //: Past the name zoom (`gcDotScale` below 1) a name may cross a line (`GC_LABEL_ZOOM_SHARE`).
-    const zoomed = !beside && (s.dotScale || 1) < 1;
+    const zoomed = !beside && Boolean(s.dotZoomed);
     const items = [];
     for (const node of labelled) {
       const text = GC.gcLabelText(node, s);
