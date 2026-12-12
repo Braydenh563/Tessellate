@@ -165,8 +165,7 @@ VOICE: dict[str, str] = {
     "v_review_notes": " notes",
     "v_review_span": " in the last seven days, from ",
     "v_review_most": " Most went under ",
-    "v_review_then": ", then ",
-    "v_review_each": " each",
+    "v_review_then": ", then ", "v_review_each_close": " each)",
     "v_review_stand": "What stands out:",
     "v_review_open": "Still open:",
     "v_review_open_in": ", in ",
@@ -762,9 +761,7 @@ def _review_filed(v: _Voice, views: list[NoteView]) -> None:
         v.t("and" if tied else "v_review_then") if i else None
         v.t("bold").filed(cat, next(w for w in views if str(w.note.get("category")) == cat).id).t("bold")
         if not tied or i:
-            v.t("open_paren").m(_count_word(n))
-            v.t("v_review_each") if tied else None
-            v.t("close_paren")
+            v.t("open_paren").m(_count_word(n)).t("v_review_each_close" if tied else "close_paren")
     v.t("stop")
 
 
