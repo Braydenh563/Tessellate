@@ -1,5 +1,5 @@
-/* reveal-lazy.css: loaded with the first quoted passage it marks
-   (lazy-entries.js `LAZY_MODULES.sourceQuote`), not at boot (the gzip budget)
+/* reveal-lazy.css: the highlight tints, loaded with the first range they paint
+   (lazy-entries.js `LAZY_MODULES.highlightTints`), not at boot (the gzip budget)
    and not with every reveal: a rule keyed on no class restyles every element
    on the page when its sheet lands (tests/test_finder_open_restyle.py). */
 
@@ -9,4 +9,11 @@
    (`.chat-source-passage mark`, 02-chat-graph.css). */
 ::highlight(source-quote) {
   background-color: var(--accent-soft);
+}
+
+/* The Library reader's find (library-links.js): every match of the words in
+   the open text. Here, not in library-lazy.css, for the same reason. */
+::highlight(reading-find) {
+  background-color: var(--accent-soft);
+  color: var(--ink);
 }
