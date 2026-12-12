@@ -686,6 +686,7 @@
     const help = document.getElementById("help-topics");
     if (name !== "help" && helpTopicsLoad && help && !$("settings-search").value) {
       helpTopicsLoad = null;
+      helpTopicsFull = false;
       //: Empty, or still emptying (`data-dropping`), is the "not drawn" mark; renderHelpTopics fills it. Not a
       //: hand-set aria-busy (test_spinner_recipe): the static one is only for the first load.
       helpTopicsDrop(help);
@@ -714,16 +715,11 @@
   }
 
   // --- the help topics (INBOX 448 (1)) ----------------------------------------------
-  //
-  // Settings, Help lists every entry the Guide reads (`GET /help/topics`, from
-  // `help_chat.HELP_TOPICS`), grouped, instead of thirteen hand-copied topics
-  // that had drifted from it. Each group is a head and a `.help-accordion`; a
-  // topic is a `details` whose summary carries the entry's keywords in
-  // `data-keys` and its text in `data-find`, so the search above finds
-  // "percentage" or "bookmarks" as a row and a press opens that topic. Fetched
-  // once per page load; a failed fetch is tried again on the next open.
-
-  let helpTopicsLoad = null;
+  // Settings, Help lists every entry the Guide reads (`GET /help/topics`, from `help_chat.HELP_TOPICS`), grouped. Each group is
+  // a head and a `.help-accordion`; a topic is a `details` whose summary carries its keywords in `data-keys` and its text in
+  // `data-find`, so the search finds "percentage" as a row. Fetched once per page load; a failed fetch is tried again.
+  //: The slim listing (no text or picture, 129 KB) serves the Settings search; Help asks for the whole, 454 KB (L-general-514).
+  let helpTopicsLoad = null, helpTopicsFull = false, helpTopicsAsk = 0;
 
   //: Leaving Help empties its topics in one `replaceChildren`, in a timer after the next pane's first frame,
   //: so the drop never shares that frame's task: 1,722 hidden nodes are 8 to 22 ms at 4x CPU.
@@ -832,7 +828,7 @@
     lead.replaceChildren();
     helpMarks(lead, topic.lead, rx);
     body.replaceChildren();
-    helpFill(body, topic.body, rx);
+    helpFill(body, topic.body || "", rx);
     //: Drawn with the text, so a closed topic fetches nothing (`help_images.py`, L-world-class-785).
     if (topic.image && !details.querySelector(".help-picture")) {
       const { src, alt, width, height } = topic.image;
@@ -851,8 +847,8 @@
     details._topic = topic;
     const summary = document.createElement("summary");
     summary.dataset.keys = topic.find.toLowerCase();
-    summary.dataset.find = `${topic.lead} ${topic.body}`.toLowerCase();
-    details._help = [topic.title, topic.lead, topic.find, topic.body, topic.path].join(" ").toLowerCase();
+    summary.dataset.find = `${topic.lead} ${topic.body || ""}`.toLowerCase();
+    details._help = [topic.title, topic.lead, topic.find, topic.body || "", topic.path].join(" ").toLowerCase();
     details._named = `${topic.title} ${topic.find}`.toLowerCase();
     //: The topic's one line (INBOX 1612), first under its title.
     const lead = document.createElement("p");
@@ -1030,12 +1026,15 @@
     draw();
   }
 
-  function renderHelpTopics() {
+  function renderHelpTopics(full = false) {
     helpSearchBind();
     const box = $("help-topics");
-    if (!box || helpTopicsLoad) return helpTopicsLoad;
-    helpTopicsLoad = apiJson("/help/topics")
+    if (!box || (helpTopicsLoad && (helpTopicsFull || !full))) return helpTopicsLoad;
+    const ask = ++helpTopicsAsk;
+    helpTopicsLoad = apiJson(full ? "/help/topics" : "/help/topics?slim=1")
       .then((data) => {
+        if (ask !== helpTopicsAsk) return;
+        helpTopicsFull = full;
         const parts = [];
         for (const group of data.groups || []) {
           const head = document.createElement("h3");
@@ -1058,6 +1057,7 @@
         if (typeof currentSettingsSection !== "undefined" && currentSettingsSection === "help") settingsIndexBuild("help");
       })
       .catch(() => {
+        if (ask !== helpTopicsAsk) return;
         helpTopicsLoad = null;
         const line = document.createElement("p");
         line.className = "muted";

@@ -74,7 +74,7 @@
     //: library.js loads this file, so its list function is always there; documents.js may not be loaded yet.
     if ($("library-docs-list")?.offsetParent) renderLibraryDocuments();
     if (typeof loadDocuments === "function" && $("tab-documents") && !$("tab-documents").classList.contains("hidden")) loadDocuments(currentDoc?.id);
-    if (typeof currentDoc !== "undefined" && currentDoc) crumbs(currentDoc.id);
+    if (typeof currentDoc !== "undefined" && currentDoc) crumbs({ id: currentDoc.id }); //: after a write the parents may have moved: ask again
     document.dispatchEvent(new Event("documents-undone"));
   }
 
@@ -187,13 +187,15 @@
   }
 
   //: The breadcrumb: the open document's parents, root first, each a link that opens it. Empty on a top-level page.
-  async function crumbs(id) {
+  //: Takes the open document itself: `GET /documents/N` already carried `parents`, so the open costs one fetch (L-general-511). Only a document without them (a saved copy) is asked for again.
+  async function crumbs(shown) {
+    const id = shown.id;
     const host = $("doc-back")?.parentElement;
     if (!host) return;
     let trail = host.querySelector(".doc-crumbs");
     let full;
     try {
-      full = await apiJson(`/documents/${id}`);
+      full = Array.isArray(shown.parents) ? shown : await apiJson(`/documents/${id}`);
     } catch {
       return trail?.remove();
     }
@@ -232,9 +234,9 @@
     trail.replaceChildren(...links);
   }
 
-  SURFACES.on("documents", document, "doc-shown", (event) => event.detail?.id && crumbs(event.detail.id));
+  SURFACES.on("documents", document, "doc-shown", (event) => event.detail?.id && crumbs(event.detail));
   //: Opened before this file landed: draw for the document already on screen.
-  if (typeof currentDoc !== "undefined" && currentDoc?.id) crumbs(currentDoc.id);
+  if (typeof currentDoc !== "undefined" && currentDoc?.id) crumbs(currentDoc);
 
   //: The file's whole surface, one name in the shared scope (documents-blockref.js's pattern).
   Object.assign(window, { docSubpagesPiece: { order, decorate, menuItems, slash } });
