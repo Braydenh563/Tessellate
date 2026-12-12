@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 60 | 0 | 0 | 0 | 60 |
+| chat | 0 | 59 | 0 | 0 | 0 | 59 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 49 | 0 | 0 | 0 | 49 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 127 | 0 | 0 | 0 | 127 |
+| all | 0 | 126 | 0 | 0 | 0 | 126 |
 
 ## graph
 
@@ -73,7 +73,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-532** `chat` open, M: AI audit 10 (med, ai): Two acts in one sentence: the first is dropped without a word. Fix: A sentence with two act verbs is split, or the reply says which part was not done. From deep audit AI 2026-12-12 row 10. Evidence: "pin the dentist note and remind me to call them tomorrow" -> only a reminder "Call them". "delete the dentist note and the boiler note" -> one target "dentist note and the boiler", "I found no note about".
 - [ ] **L-chat-533** `chat` open, S: AI audit 11 (med, ai): A question about deleting is read as a delete order. Fix: "can I", "how do I", "should I" before an act verb is a question for Guide. From deep audit AI 2026-12-12 row 11. Evidence: "can I delete the lentil soup note?" and "would you delete the lentil soup note?" -> intent delete. The confirm card stops the loss, but the person asked a question.
 - [ ] **L-chat-534** `chat` open, M: AI audit 12 (med, perf): At 4x CPU, typing and streaming in Chat block the page for up to 0.4 s. Fix: Read layout once per frame before writing; the companion does not query animations every frame while a turn streams; typing does not restyle the transcript. From deep audit AI 2026-12-12 row 12. Evidence: Typing 44 characters: long tasks to 240 ms (311 ms with 26 messages); the profile is 1,466 ms of style and layout for 32 characters. One streamed turn: 22 long tasks, max 177 ms, keydown 328 ms; over 12 turns 200+ long tasks, max 402 ms. In a 9 s streamed turn: rendering 6,912 ms, `getAnimations` 533 ms (frontend/js/atlas-flat.js:92, 139), `keepAtBottom` 271 ms self (frontend/js/chat-agent.js:122, reads scrollHeight after writes), `syncChatJumpLatest` 105 ms. Notes to Chat with 26 messages: 388, 364, 262, 247 ms. Unthrottled: 0 long tasks.
-- [ ] **L-chat-535** `chat` open, S: AI audit 13 (med, bug): A turn stopped before the first token is gone after reload. Fix: The question is saved when it is sent, not when the answer ends. From deep audit AI 2026-12-12 row 13. Evidence: Stop before any text -> "Stopped before an answer."; after reload the conversation holds neither the question nor the stopped turn.
 - [ ] **L-chat-542** `chat` open, M: AI audit 20 (low, ui): On a phone, one short answer does not fit beside its question. Fix: Collapse the steps and foot of a composer answer to one line on narrow screens. From deep audit AI 2026-12-12 row 20. Evidence: 390x844: transcript pane 426 px (toolbar 82, dock 116); a one-line answer bubble is 374 px (header 118, steps 150, foot 77); the question scrolls out (top 59 against pane top 170).
 - [ ] **L-chat-543** `chat` open, S: AI audit 21 (low, ui): The companion rests on top of buttons on a phone. Fix: The rest position avoids the dock and primary button rectangles. From deep audit AI 2026-12-12 row 21. Evidence: 390x844: over Send by 54x9 px, attach-image 13x44 px; on Notes over New note 63x44 px. Hit tests still reach the buttons. Desktop: overlaps the privacy chip 45x1 px.
 - [ ] **L-chat-544** `chat` open, S: AI audit 22 (low, bug): A dragged companion does not stay where it was dropped. Fix: Not sure this is a bug: it may snap to edges by design. If so, the drop should show the snap. From deep audit AI 2026-12-12 row 22. Evidence: Drag toward (600, 400) ended at x=13; after reload at (1164, 39).

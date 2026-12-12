@@ -43,6 +43,8 @@
     chatSendTurn.stage.settle(t);
     if (!t.answerRaw) {
       chatSendTurn.stage.empty(t);
+      //: A turn stopped before its first word is still saved, so the question survives a reload (L-chat-535).
+      if (t.stopped && !opts.replaceLast) await chatSendTurn.stage.persist(t);
       return;
     }
     await chatSendTurn.stage.persist(t);
