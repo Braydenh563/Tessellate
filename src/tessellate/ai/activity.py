@@ -38,7 +38,7 @@ _VERBS = (
     ("made", r"make|made|create[ds]?|created|add(?:ed)?|start(?:ed)?|set up|build|built"),
     ("edited", r"edit(?:ed)?|change[ds]?|changed|update[ds]?|updated|touch(?:ed)?|tweak(?:ed)?|revise[ds]?|revised"),
     ("binned", r"delete[ds]?|deleted|remove[ds]?|removed|bin(?:ned)?|trash(?:ed)?|thr(?:e|o)w (?:away|out)|thrown (?:away|out)|get rid of|got rid of"),
-    ("done", r"finish(?:ed)?|complete[ds]?|completed|tick(?:ed)? off|check(?:ed)? off|get done|got done"),
+    ("done", r"finish(?:ed)?|complete[ds]?|completed|get done|got done"),
     ("all", r"do|did|done|doing|get up to|got up to|been up to|up to|work(?:ed)? on|working on|been working on|been doing|activity|history|happen(?:ed)?|use[ds]?|used"),
 )
 _VERB = re.compile(r"\b(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _VERBS) + r")\b", re.I)
@@ -49,7 +49,7 @@ _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
 _PAST = re.compile(r"\b(?:did|was|were|been)\b|\b\w+ed\b|\b(?:made|done|built|threw|thrown|got|activity|history)\b", re.I)
 #: "what happened last week" has no "I" and asks the same: what the notebook saw happen (audit 1031 C27).
 _HAPPENED = re.compile(r"^(?:so |ok |okay )?(?:what|whatever) (?:has |had )?(?:happened|went on|got done)\b", re.I)
-_DONE_BARE = re.compile(r"^(?:so\s+)?what (?:have|did) (?:i|we) (?:finish(?:ed)?|complete[d]?|tick(?:ed)? off|check(?:ed)? off|get done|got done)(?: lately| recently| so far)?\s*\??$", re.I)
+_DONE_BARE = re.compile(r"^(?:so\s+)?what (?:have|did) (?:i|we) (?:finish(?:ed)?|complete[d]?|get done|got done)(?: lately| recently| so far)?\s*\??$", re.I)
 _LISTED = re.compile(r"\b(?:notes?|entries|entry)\b", re.I)
 
 #: Words that are neither a subject nor a doing: the question's frame.
