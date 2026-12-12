@@ -630,7 +630,7 @@ function editorBlockRows(context) {
   if (inDocument) {
     add({ id: "image-caption", group: "Media", icon: "ph:image-square", label: "Image with caption", about: "Centred, with a line under it", keys: "![Caption|center](url)", keywords: ["image", "caption", "figure", "photo", "centre", "center"], run: (t) => editorBlock(t, "![A caption|center](", "https://", ")") });
   }
-  add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { editorBlock(t, "```", "", ""); editorBackOverTrail(t); editorOpenMenu(t, "```"); } });
+  add({ id: "codeblock", group: "Media", icon: "ph:code", label: "Code block", about: "Pick a language next; highlighted and copyable", keys: "```", keywords: ["code", "fence", "snippet", "program", "language", "syntax"], sample: "```js\nconst answer = 42;\n```", run: (t) => { editorBlock(t, "```", "", "\n\n```", { caretInside: true }); editorOpenMenu(t, "```"); } });
   if (inDocument) {
     //: A starter the document's Live view draws at once (OPEN 1119): an empty
     //: ```mermaid fence drew nothing until its syntax was looked up.
@@ -691,15 +691,6 @@ function editorBlockRows(context) {
   add({ id: "stamp-datetime", group: "Advanced", icon: "ph:calendar-dots", label: "Date and time", about: `${date} ${time}`, keys: "", keywords: ["date", "time", "timestamp", "stamp", "now", "log"], run: (t) => editorApplyAction(t, { insert: `${date} ${time}` }) });
 
   return rows;
-}
-
-//: After `editorBlock` wrote "```" and its trailing blank line, the caret is
-//: past the blank line; the language menu belongs on the fence itself.
-function editorBackOverTrail(textarea) {
-  const value = String(textarea.value || "");
-  let at = textarea.selectionStart;
-  while (at > 0 && value[at - 1] === "\n") at -= 1;
-  textarea.setSelectionRange(at, at);
 }
 
 //: **A context that is the note's rows, cut** (the boards' text boxes, map
@@ -918,7 +909,10 @@ function editorFinishFence(textarea, fence) {
   if (!token) return;
   const at = token.start + 3;
   const word = String(fence || "").replace(/[^\w#+.-]/g, "");
-  editorSplice(textarea, at, textarea.selectionStart, `${word}\n\n\`\`\``, {
+  //: The / menu's Code block writes both fences at once, so no undo step leaves one open
+  //: (L-documents-197); a fence typed by hand is closed here.
+  const closed = String(textarea.value || "").startsWith("\n\n```", textarea.selectionEnd);
+  editorSplice(textarea, at, textarea.selectionStart, closed ? word : `${word}\n\n\`\`\``, {
     from: word.length + 1,
     to: word.length + 1,
   });

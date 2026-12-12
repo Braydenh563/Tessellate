@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9642, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4011, tests 28413, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9641, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13843, test files 4011, tests 28414, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9642)
+## Frontend functions (9641)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5849,7 +5849,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `editConflictPrompt` | frontend/js/edit-conflict.js:7 |
 
-### frontend/js/editor.js (44)
+### frontend/js/editor.js (43)
 
 | Name | File:line |
 |---|---|
@@ -5858,43 +5858,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `chatSlashRows` | frontend/js/editor.js:274 |
 | `editorApplyAction` | frontend/js/editor.js:148 |
 | `editorApplyNamed` | frontend/js/editor.js:206 |
-| `editorBackOverTrail` | frontend/js/editor.js:698 |
-| `editorBareSlashRows` | frontend/js/editor.js:1456 |
+| `editorBareSlashRows` | frontend/js/editor.js:1450 |
 | `editorBlock` | frontend/js/editor.js:495 |
 | `editorBlockRows` | frontend/js/editor.js:570 |
-| `editorCaretPoint` | frontend/js/editor.js:835 |
-| `editorCloseMenu` | frontend/js/editor.js:897 |
+| `editorCaretPoint` | frontend/js/editor.js:826 |
+| `editorCloseMenu` | frontend/js/editor.js:888 |
 | `editorCodeLanguageRows` | frontend/js/editor.js:524 |
-| `editorCommands` | frontend/js/editor.js:711 |
-| `editorFinishFence` | frontend/js/editor.js:916 |
-| `editorGroupStarts` | frontend/js/editor.js:1345 |
-| `editorHandleInput` | frontend/js/editor.js:1526 |
-| `editorHomeMenu` | frontend/js/editor.js:852 |
+| `editorCommands` | frontend/js/editor.js:702 |
+| `editorFinishFence` | frontend/js/editor.js:907 |
+| `editorGroupStarts` | frontend/js/editor.js:1339 |
+| `editorHandleInput` | frontend/js/editor.js:1520 |
+| `editorHomeMenu` | frontend/js/editor.js:843 |
 | `editorInsertBlock` | frontend/js/editor.js:222 |
 | `editorInsertBoardObject` | frontend/js/editor.js:252 |
 | `editorInsertBookmarkLink` | frontend/js/editor.js:239 |
-| `editorLinkBox` | frontend/js/editor.js:887 |
-| `editorLinkMatches` | frontend/js/editor.js:992 |
-| `editorLoadFiles` | frontend/js/editor.js:1120 |
-| `editorMenuIcon` | frontend/js/editor.js:1159 |
-| `editorMenuList` | frontend/js/editor.js:1164 |
-| `editorNextGroupStart` | frontend/js/editor.js:1355 |
+| `editorLinkBox` | frontend/js/editor.js:878 |
+| `editorLinkMatches` | frontend/js/editor.js:986 |
+| `editorLoadFiles` | frontend/js/editor.js:1114 |
+| `editorMenuIcon` | frontend/js/editor.js:1153 |
+| `editorMenuList` | frontend/js/editor.js:1158 |
+| `editorNextGroupStart` | frontend/js/editor.js:1349 |
 | `editorNoModelEdit` | frontend/js/editor.js:540 |
 | `editorNotifyHost` | frontend/js/editor.js:55 |
-| `editorOpenMenu` | frontend/js/editor.js:1415 |
+| `editorOpenMenu` | frontend/js/editor.js:1409 |
 | `editorPickGlyph` | frontend/js/editor.js:125 |
-| `editorPositionMenu` | frontend/js/editor.js:857 |
-| `editorRankCommands` | frontend/js/editor.js:985 |
+| `editorPositionMenu` | frontend/js/editor.js:848 |
+| `editorRankCommands` | frontend/js/editor.js:979 |
 | `editorRecentIds` | frontend/js/editor.js:468 |
-| `editorRefreshMenu` | frontend/js/editor.js:1461 |
+| `editorRefreshMenu` | frontend/js/editor.js:1455 |
 | `editorRememberBlock` | frontend/js/editor.js:477 |
-| `editorRenderMenu` | frontend/js/editor.js:1168 |
-| `editorRenderPreview` | frontend/js/editor.js:1260 |
-| `editorRevealRow` | frontend/js/editor.js:1322 |
-| `editorRunItem` | frontend/js/editor.js:1367 |
-| `editorSetActive` | frontend/js/editor.js:1301 |
+| `editorRenderMenu` | frontend/js/editor.js:1162 |
+| `editorRenderPreview` | frontend/js/editor.js:1254 |
+| `editorRevealRow` | frontend/js/editor.js:1316 |
+| `editorRunItem` | frontend/js/editor.js:1361 |
+| `editorSetActive` | frontend/js/editor.js:1295 |
 | `editorSplice` | frontend/js/editor.js:97 |
-| `editorTokenAt` | frontend/js/editor.js:936 |
+| `editorTokenAt` | frontend/js/editor.js:930 |
 | `editorWebLink` | frontend/js/editor.js:80 |
 | `skillCommands` | frontend/js/editor.js:380 |
 
@@ -35481,7 +35480,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28413)
+## Tests (28414)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36914,7 +36913,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_docs_1102_dx22.py | 2 |
 | tests/test_docs_1102_dx9.py | 6 |
 | tests/test_docs_audit_1206.py | 9 |
-| tests/test_docs_deep_audit_1212.py | 10 |
+| tests/test_docs_deep_audit_1212.py | 11 |
 | tests/test_docs_drag_handle_dx29.py | 7 |
 | tests/test_docs_editor_1025.py | 9 |
 | tests/test_docs_layout.py | 5 |
@@ -39924,12 +39923,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:149 |
+| Needs hardware | docs/roadmap/LEDGER.md:148 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:145 |
+| Owner calls | docs/roadmap/LEDGER.md:144 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40111,7 +40110,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:154 |
+| Plan session briefs | docs/roadmap/LEDGER.md:153 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40173,25 +40172,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:170 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:254 |
+| chat | docs/roadmap/LEDGER.md:169 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:253 |
 | documents | docs/roadmap/LEDGER.md:105 |
-| documents | docs/roadmap/LEDGER.md:194 |
-| general | docs/roadmap/LEDGER.md:130 |
+| documents | docs/roadmap/LEDGER.md:193 |
+| general | docs/roadmap/LEDGER.md:129 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:158 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:266 |
+| graph | docs/roadmap/LEDGER.md:157 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:265 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:117 |
-| mindmap | docs/roadmap/LEDGER.md:206 |
-| timeline | docs/roadmap/LEDGER.md:125 |
-| timeline | docs/roadmap/LEDGER.md:230 |
-| ui-modernisation | docs/roadmap/LEDGER.md:119 |
-| ui-modernisation | docs/roadmap/LEDGER.md:218 |
+| mindmap | docs/roadmap/LEDGER.md:116 |
+| mindmap | docs/roadmap/LEDGER.md:205 |
+| timeline | docs/roadmap/LEDGER.md:124 |
+| timeline | docs/roadmap/LEDGER.md:229 |
+| ui-modernisation | docs/roadmap/LEDGER.md:118 |
+| ui-modernisation | docs/roadmap/LEDGER.md:217 |
 | whiteboard | docs/roadmap/LEDGER.md:103 |
-| whiteboard | docs/roadmap/LEDGER.md:182 |
-| world-class | docs/roadmap/LEDGER.md:128 |
-| world-class | docs/roadmap/LEDGER.md:242 |
+| whiteboard | docs/roadmap/LEDGER.md:181 |
+| world-class | docs/roadmap/LEDGER.md:127 |
+| world-class | docs/roadmap/LEDGER.md:241 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

@@ -124,3 +124,13 @@ def test_a_menu_pick_that_hides_its_row_puts_focus_somewhere():
         assert 'document.dispatchEvent(new Event("doc-menu-done"));' in ops.split(name)[1].split("\n  }\n")[0], name
     opener = _js("chat-attach.js").split("async function openExtractPreview(")[1].split("\n}\n")[0]
     assert '$("extract-close").focus();' in opener
+
+
+def test_the_slash_code_block_never_leaves_an_open_fence_on_undo():
+    """L-documents-197: the / menu wrote "```" and the language step wrote the closing fence, so the first undo
+    left an open fence that turned the rest of the page into code. Measured after: undo leaves a closed block."""
+    editor = _js("editor.js")
+    row = next(line for line in editor.splitlines() if 'id: "codeblock"' in line)
+    assert 'editorBlock(t, "```", "", "\\n\\n```", { caretInside: true })' in row
+    finish = editor.split("function editorFinishFence(")[1].split("\n}\n")[0]
+    assert "closed ? word :" in finish

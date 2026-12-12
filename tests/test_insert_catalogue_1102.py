@@ -20,7 +20,7 @@ JS = ROOT / "frontend" / "js"
 INDEX = index_html_text()
 DOCS = documents_text()
 EDITOR = frontend_text("editor.js")
-ROWS = EDITOR[EDITOR.index("function editorBlockRows") : EDITOR.index("function editorBackOverTrail")]
+ROWS = EDITOR[EDITOR.index("function editorBlockRows") : EDITOR.index("const EDITOR_CONTEXT_ROWS")]
 BAR = INDEX[INDEX.index('id="doc-toolbar" role="toolbar"') : INDEX.index('id="doc-phone-bar"')]
 
 #: What was slash-only in the audit; each must be a catalogue row, and the
