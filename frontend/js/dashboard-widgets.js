@@ -20,6 +20,8 @@ renderDashboard.fresh = () => {
 };
 document.addEventListener("notebook-written", () => { renderDashboard.drawn = null; });
 
+renderDashboard.away = () => $("tab-dashboard")?.classList.contains("hidden") === true;
+
 async function renderDashboard({ refresh = false } = {}) {
   // The saved layout lives in preferences, after a page reload this can run
   // before startApp has fetched them. `loadPreferences` (settings-panes.js) is the shared
@@ -31,6 +33,10 @@ async function renderDashboard({ refresh = false } = {}) {
   lazyScript("/js/app-features.js");
   await loadPreferences().catch(() => null);
   if (refresh && renderDashboard.fresh()) return;
+  //: A dashboard nobody is looking at asks for nothing (L-general-520: five reads, stats, reminders,
+  //: patterns, today-line and goals, landed after a press on another tab, one still drawing from boot).
+  //: Coming back draws it (`switchTab` asks for a refresh, and an unfinished grid is drawn whole).
+  if (renderDashboard.away()) return void (renderDashboard.drawn = null);
   const dashYield = mountWidgetBody.yield;
   renderDashboardGreeting();
   //: Three tasks, not one (L-world-class-354): the greeting, the menus and
@@ -88,6 +94,9 @@ async function renderDashboard({ refresh = false } = {}) {
     if (performance.now() - sliceStart > DASH_SLICE_MS) {
       await dashYield();
       if (gen !== renderDashboard.gen) return;
+      //: Left for another tab between two slices: the cards still to come are not asked for; the grid stays
+      //: `dash-filling`, so the return redraws it whole.
+      if (renderDashboard.away()) return void (renderDashboard.drawn = null);
       sliceStart = performance.now();
     }
 
