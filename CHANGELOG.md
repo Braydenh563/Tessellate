@@ -80,6 +80,12 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Boards: deleting a selection, Clear and their undo are one request each (200 items: 200 requests and 61 s to 1 request in about 180 ms), and Undo waits for the delete (L-whiteboard-108).
+
+- Maps: Enter commits a topic's name and Enter again adds the one beside it; Shift+Enter is a new line (L-mindmap-32).
+
+- Boards: the Boards and maps rows fit a phone, the delete toast names the board, focus lands on the board or the list after a menu or a delete and a delete is announced, grips are 24 px (44 on touch) and named, and an export says so once with GIF off until there are pen strokes (L-whiteboard-110, 113, 114, 115, 116).
+
 - The map: New note asks before it drops typed text; Reset covers Shape; Reset, Undo and a saved view render once (3 renders and 3 fetches to 1 and 1); a saved view keeps every setting its menu names and 'All time' stays all time; Ctrl+S and Ctrl+Enter save the note popup and New note (L-graph-56, 57, 58, 59, 62).
 
 - The map: right-click on empty ground opens New note here, Fit to view, Select all and Paste as a note (L-graph-63).

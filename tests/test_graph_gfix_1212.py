@@ -24,7 +24,7 @@ def _fn(src: str, name: str) -> str:
 # --- L-graph-56 ---------------------------------------------------------------
 def test_new_note_form_asks_before_it_drops_typed_text():
     body = _fn(MINIMAP, "closeGraphNewNote")
-    assert "graphNewMayLeave()" in body and "graphNewIsDirty()" in _fn(MINIMAP, "graphNewMayLeave")
+    assert "graphNewMayLeave()" in body and "graph-new-content" in _fn(MINIMAP, "graphNewMayLeave")
     assert "Discard your changes to this note?" in MINIMAP
     assert "Keep editing" in MINIMAP
     # the save path closes without asking
@@ -79,9 +79,9 @@ def test_a_legacy_view_maps_onto_the_table_keys():
 
 # --- L-graph-62 ---------------------------------------------------------------
 def test_popup_and_new_note_save_on_ctrl_s_and_ctrl_enter():
-    assert "function graphSaveChord(" in GRAPH
+    assert "graphLate.saveChord = (e) =>" in raw_with_pieces("graph-popup.js")
     for popup, call in (("graph-popup", "saveGraphPopup"), ("graph-new", "saveGraphNewNote")):
-        assert re.search(rf'\$\("{popup}"\)\.addEventListener\("keydown", \(e\) => \{{[^}}]*graphSaveChord\(e\)[^}}]*{call}', GRAPH, re.S), popup
+        assert re.search(rf'\$\("{popup}"\)\.addEventListener\("keydown", \(e\) => \{{[^}}]*graphLate\.saveChord\(e\)[^}}]*{call}', GRAPH, re.S), popup
 
 
 # --- L-graph-63 ---------------------------------------------------------------

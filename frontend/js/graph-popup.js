@@ -602,6 +602,11 @@ const graphLate = {
   //: An edge resize is under way (`placeGraphPopup` waits it out).
   sizing: false,
 };
+//: Ctrl+S or Ctrl+Enter (Cmd on a Mac), not mid-composition (L-graph-62).
+graphLate.saveChord = (e) => {
+  if (e.isComposing || e.altKey || e.shiftKey || !(e.ctrlKey || e.metaKey)) return false;
+  return e.key === "Enter" || e.key.toLowerCase() === "s";
+};
 
 //: **The map of my notes** (L-graph-2): the Map layout places each note where
 //: `/graph/projection` puts it (its meaning flattened to a plane), so notes

@@ -27,15 +27,10 @@ function placeGraphNewNote() {
 }
 
 //: Typed text in the New note form (L-graph-56: Esc and a click outside threw it
-//: away without a word, where the note popup asks first).
-function graphNewIsDirty() {
-  if ($("graph-new").classList.contains("hidden")) return false;
-  return Boolean($("graph-new-content").value.trim() || $("graph-new-note-title").value.trim() || $("graph-new-tags").value.trim());
-}
-
-//: One card for every way out at once, the note popup's wording.
+//: away without a word, where the note popup asks first). One card for every way out at once, the note popup's wording.
 async function graphNewMayLeave() {
-  if (!graphNewIsDirty()) return true;
+  const typed = ["graph-new-content", "graph-new-note-title", "graph-new-tags"].some((id) => $(id).value.trim());
+  if ($("graph-new").classList.contains("hidden") || !typed) return true;
   if (!graphLate.newLeaveAsk) {
     graphLate.newLeaveAsk = confirmDialog("Discard your changes to this note?", {
       confirmLabel: "Discard changes",

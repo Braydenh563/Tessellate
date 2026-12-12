@@ -76,7 +76,6 @@
     }
     const bytes = wbFmtState.gif.encode({ width: size.w, height: size.h, frames });
     await saveFile(wbExportFileName(scope, "gif"), new Blob([bytes], { type: "image/gif" }));
-    toast(`Board exported as a GIF of ${frames.length} frames.`);
     return true;
   }
 

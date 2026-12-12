@@ -611,12 +611,6 @@ function graphSavedViews() {
   }
 }
 
-//: Ctrl+S or Ctrl+Enter (Cmd on a Mac), not mid-composition.
-function graphSaveChord(e) {
-  if (e.isComposing || e.altKey || e.shiftKey || !(e.ctrlKey || e.metaKey)) return false;
-  return e.key === "Enter" || e.key.toLowerCase() === "s";
-}
-
 //: **A saved view is the settings capture plus where you were** (L-graph-59):
 //: every row of `GRAPH_DEFAULTS` (layout and Shape, colour, size, the physics,
 //: every Show and Display switch, the time filter as "max" at its end, the
@@ -1486,12 +1480,12 @@ onSurface("graph", () => {
   //: Ctrl+S and Ctrl+Enter save either editor on the map (L-graph-62; no app-wide helper
   //: exists: Capture, Reminders and the note form each carry their own test of the chord).
   $("graph-new").addEventListener("keydown", (e) => {
-    if (!graphSaveChord(e)) return;
+    if (!graphLate.saveChord(e)) return;
     e.preventDefault();
     saveGraphNewNote();
   });
   $("graph-popup").addEventListener("keydown", (e) => {
-    if (!graphSaveChord(e)) return;
+    if (!graphLate.saveChord(e)) return;
     e.preventDefault();
     saveGraphPopup();
   });

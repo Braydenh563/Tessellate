@@ -423,6 +423,10 @@ FAULTS = {
         'voiceLine("failed", "undo that")': 'undo threw an exception',
         'voiceLine("failed", "redo that")': 'redo threw an exception',
     },
+    #: A bulk delete (selection or Clear) is one request that can fail whole (L-whiteboard-108).
+    'whiteboard-items.js': {
+        'voiceLine("failed", "delete that")': 'the bulk delete request failed (it offers Try again)',
+    },
     'whiteboard-export.js': {
         'voiceLine("failed", "read that file")': 'reading the chosen file threw',
     },
