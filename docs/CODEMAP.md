@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13836, test files 4008, tests 28392, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13838, test files 4008, tests 28393, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -9383,8 +9383,8 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `applyZoom` | frontend/js/sketch-pad.js:764 |
-| `arrowHead` | frontend/js/sketch-pad.js:1146 |
-| `brushWidth` | frontend/js/sketch-pad.js:946 |
+| `arrowHead` | frontend/js/sketch-pad.js:1148 |
+| `brushWidth` | frontend/js/sketch-pad.js:948 |
 | `build` | frontend/js/sketch-pad.js:497 |
 | `buildActions` | frontend/js/sketch-pad.js:395 |
 | `buildColours` | frontend/js/sketch-pad.js:327 |
@@ -9396,103 +9396,103 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `buildStroke` | frontend/js/sketch-pad.js:383 |
 | `buildTools` | frontend/js/sketch-pad.js:307 |
 | `camel` | frontend/js/sketch-pad.js:516 |
-| `cancelDrag` | frontend/js/sketch-pad.js:1485 |
-| `cancelPolygon` | frontend/js/sketch-pad.js:1209 |
-| `chordKey` | frontend/js/sketch-pad.js:1616 |
-| `clampBox` | frontend/js/sketch-pad.js:1381 |
+| `cancelDrag` | frontend/js/sketch-pad.js:1487 |
+| `cancelPolygon` | frontend/js/sketch-pad.js:1211 |
+| `chordKey` | frontend/js/sketch-pad.js:1618 |
+| `clampBox` | frontend/js/sketch-pad.js:1383 |
 | `clampMenu` | frontend/js/sketch-pad.js:451 |
-| `clearInk` | frontend/js/sketch-pad.js:1540 |
-| `clearPreview` | frontend/js/sketch-pad.js:1082 |
-| `clearSelection` | frontend/js/sketch-pad.js:1610 |
-| `closeOwnHelp` | frontend/js/sketch-pad.js:1602 |
-| `closePolygon` | frontend/js/sketch-pad.js:1199 |
+| `clearInk` | frontend/js/sketch-pad.js:1542 |
+| `clearPreview` | frontend/js/sketch-pad.js:1084 |
+| `clearSelection` | frontend/js/sketch-pad.js:1612 |
+| `closeOwnHelp` | frontend/js/sketch-pad.js:1604 |
+| `closePolygon` | frontend/js/sketch-pad.js:1201 |
 | `closeStyle` | frontend/js/sketch-pad.js:359 |
-| `commitSelection` | frontend/js/sketch-pad.js:1426 |
-| `commitText` | frontend/js/sketch-pad.js:1315 |
-| `composite` | frontend/js/sketch-pad.js:1219 |
-| `deleteSelection` | frontend/js/sketch-pad.js:1438 |
-| `downloadPng` | frontend/js/sketch-pad.js:1727 |
+| `commitSelection` | frontend/js/sketch-pad.js:1428 |
+| `commitText` | frontend/js/sketch-pad.js:1317 |
+| `composite` | frontend/js/sketch-pad.js:1221 |
+| `deleteSelection` | frontend/js/sketch-pad.js:1440 |
+| `downloadPng` | frontend/js/sketch-pad.js:1729 |
 | `drawPaper` | frontend/js/sketch-pad.js:732 |
-| `drawPolygonPreview` | frontend/js/sketch-pad.js:1177 |
-| `drawSelection` | frontend/js/sketch-pad.js:1409 |
-| `dropText` | frontend/js/sketch-pad.js:1342 |
-| `endMarquee` | frontend/js/sketch-pad.js:1374 |
-| `endShape` | frontend/js/sketch-pad.js:1101 |
-| `endStroke` | frontend/js/sketch-pad.js:1063 |
+| `drawPolygonPreview` | frontend/js/sketch-pad.js:1179 |
+| `drawSelection` | frontend/js/sketch-pad.js:1411 |
+| `dropText` | frontend/js/sketch-pad.js:1344 |
+| `endMarquee` | frontend/js/sketch-pad.js:1376 |
+| `endShape` | frontend/js/sketch-pad.js:1103 |
+| `endStroke` | frontend/js/sketch-pad.js:1065 |
 | `fallbackMenu` | frontend/js/sketch-pad.js:414 |
-| `fillAt` | frontend/js/sketch-pad.js:1229 |
-| `finishClose` | frontend/js/sketch-pad.js:1832 |
-| `finishShape` | frontend/js/sketch-pad.js:1141 |
+| `fillAt` | frontend/js/sketch-pad.js:1231 |
+| `finishClose` | frontend/js/sketch-pad.js:1834 |
+| `finishShape` | frontend/js/sketch-pad.js:1143 |
 | `fit` | frontend/js/sketch-pad.js:788 |
 | `fitZoom` | frontend/js/sketch-pad.js:782 |
-| `flatten` | frontend/js/sketch-pad.js:1716 |
+| `flatten` | frontend/js/sketch-pad.js:1718 |
 | `forgetColour` | frontend/js/sketch-pad.js:673 |
 | `forgetRecentKey` | frontend/js/sketch-pad.js:688 |
-| `growText` | frontend/js/sketch-pad.js:1299 |
+| `growText` | frontend/js/sketch-pad.js:1301 |
 | `h` | frontend/js/sketch-pad.js:246 |
-| `highlighterWidth` | frontend/js/sketch-pad.js:956 |
+| `highlighterWidth` | frontend/js/sketch-pad.js:958 |
 | `icon` | frontend/js/sketch-pad.js:257 |
 | `iconButton` | frontend/js/sketch-pad.js:265 |
-| `inSelection` | frontend/js/sketch-pad.js:1351 |
-| `inkBrush` | frontend/js/sketch-pad.js:1005 |
-| `inkEmpty` | frontend/js/sketch-pad.js:1534 |
+| `inSelection` | frontend/js/sketch-pad.js:1353 |
+| `inkBrush` | frontend/js/sketch-pad.js:1007 |
+| `inkEmpty` | frontend/js/sketch-pad.js:1536 |
 | `keepColour` | frontend/js/sketch-pad.js:646 |
 | `labelSize` | frontend/js/sketch-pad.js:601 |
-| `landPreview` | frontend/js/sketch-pad.js:1070 |
-| `liftSelection` | frontend/js/sketch-pad.js:1390 |
+| `landPreview` | frontend/js/sketch-pad.js:1072 |
+| `liftSelection` | frontend/js/sketch-pad.js:1392 |
 | `mods` | frontend/js/sketch-pad.js:823 |
-| `moveMarquee` | frontend/js/sketch-pad.js:1366 |
+| `moveMarquee` | frontend/js/sketch-pad.js:1368 |
 | `moveRing` | frontend/js/sketch-pad.js:890 |
-| `moveSelection` | frontend/js/sketch-pad.js:1402 |
-| `moveShape` | frontend/js/sketch-pad.js:1093 |
-| `moveStroke` | frontend/js/sketch-pad.js:1020 |
-| `nudge` | frontend/js/sketch-pad.js:1458 |
+| `moveSelection` | frontend/js/sketch-pad.js:1404 |
+| `moveShape` | frontend/js/sketch-pad.js:1095 |
+| `moveStroke` | frontend/js/sketch-pad.js:1022 |
+| `nudge` | frontend/js/sketch-pad.js:1460 |
 | `onCancelPointer` | frontend/js/sketch-pad.js:872 |
 | `onDouble` | frontend/js/sketch-pad.js:881 |
 | `onDown` | frontend/js/sketch-pad.js:827 |
-| `onEscape` | frontend/js/sketch-pad.js:1592 |
+| `onEscape` | frontend/js/sketch-pad.js:1594 |
 | `onImagePicked` | frontend/js/sketch-pad.js:756 |
-| `onKey` | frontend/js/sketch-pad.js:1557 |
+| `onKey` | frontend/js/sketch-pad.js:1559 |
 | `onLeave` | frontend/js/sketch-pad.js:876 |
 | `onMove` | frontend/js/sketch-pad.js:846 |
 | `onRoveFocus` | frontend/js/sketch-pad.js:548 |
-| `onTextKey` | frontend/js/sketch-pad.js:1307 |
+| `onTextKey` | frontend/js/sketch-pad.js:1309 |
 | `onUp` | frontend/js/sketch-pad.js:863 |
 | `onWheel` | frontend/js/sketch-pad.js:806 |
-| `open` | frontend/js/sketch-pad.js:1777 |
-| `paintInk` | frontend/js/sketch-pad.js:1009 |
+| `open` | frontend/js/sketch-pad.js:1779 |
+| `paintInk` | frontend/js/sketch-pad.js:1011 |
 | `paintKeep` | frontend/js/sketch-pad.js:639 |
 | `paintRecent` | frontend/js/sketch-pad.js:699 |
-| `paintShape` | frontend/js/sketch-pad.js:1110 |
+| `paintShape` | frontend/js/sketch-pad.js:1112 |
 | `paintWells` | frontend/js/sketch-pad.js:623 |
-| `penPressure` | frontend/js/sketch-pad.js:1006 |
-| `pickColour` | frontend/js/sketch-pad.js:1250 |
+| `penPressure` | frontend/js/sketch-pad.js:1008 |
+| `pickColour` | frontend/js/sketch-pad.js:1252 |
 | `placeSwap` | frontend/js/sketch-pad.js:369 |
-| `placeText` | frontend/js/sketch-pad.js:1286 |
-| `placeTextInHand` | frontend/js/sketch-pad.js:1336 |
-| `plainKey` | frontend/js/sketch-pad.js:1646 |
-| `pngBlob` | frontend/js/sketch-pad.js:1723 |
+| `placeText` | frontend/js/sketch-pad.js:1288 |
+| `placeTextInHand` | frontend/js/sketch-pad.js:1338 |
+| `plainKey` | frontend/js/sketch-pad.js:1648 |
+| `pngBlob` | frontend/js/sketch-pad.js:1725 |
 | `point` | frontend/js/sketch-pad.js:817 |
-| `polygonDown` | frontend/js/sketch-pad.js:1158 |
-| `polygonPoint` | frontend/js/sketch-pad.js:1172 |
-| `popPolygonPoint` | frontend/js/sketch-pad.js:1667 |
-| `queueStatus` | frontend/js/sketch-pad.js:1686 |
-| `redo` | frontend/js/sketch-pad.js:1524 |
-| `redrawStraight` | frontend/js/sketch-pad.js:1051 |
+| `polygonDown` | frontend/js/sketch-pad.js:1160 |
+| `polygonPoint` | frontend/js/sketch-pad.js:1174 |
+| `popPolygonPoint` | frontend/js/sketch-pad.js:1669 |
+| `queueStatus` | frontend/js/sketch-pad.js:1688 |
+| `redo` | frontend/js/sketch-pad.js:1526 |
+| `redrawStraight` | frontend/js/sketch-pad.js:1053 |
 | `refreshRove` | frontend/js/sketch-pad.js:539 |
 | `rememberColour` | frontend/js/sketch-pad.js:661 |
-| `requestClose` | frontend/js/sketch-pad.js:1824 |
-| `reset` | frontend/js/sketch-pad.js:1798 |
-| `restoreLast` | frontend/js/sketch-pad.js:1508 |
-| `restorePrefs` | frontend/js/sketch-pad.js:1764 |
+| `requestClose` | frontend/js/sketch-pad.js:1826 |
+| `reset` | frontend/js/sketch-pad.js:1800 |
+| `restoreLast` | frontend/js/sketch-pad.js:1510 |
+| `restorePrefs` | frontend/js/sketch-pad.js:1766 |
 | `roveItems` | frontend/js/sketch-pad.js:525 |
 | `roveKey` | frontend/js/sketch-pad.js:555 |
-| `saveNote` | frontend/js/sketch-pad.js:1738 |
-| `say` | frontend/js/sketch-pad.js:1697 |
-| `selectAll` | frontend/js/sketch-pad.js:1451 |
-| `selectDown` | frontend/js/sketch-pad.js:1356 |
+| `saveNote` | frontend/js/sketch-pad.js:1740 |
+| `say` | frontend/js/sketch-pad.js:1699 |
+| `selectAll` | frontend/js/sketch-pad.js:1453 |
+| `selectDown` | frontend/js/sketch-pad.js:1358 |
 | `setColour` | frontend/js/sketch-pad.js:616 |
-| `setDirty` | frontend/js/sketch-pad.js:1707 |
+| `setDirty` | frontend/js/sketch-pad.js:1709 |
 | `setImage` | frontend/js/sketch-pad.js:744 |
 | `setMode` | frontend/js/sketch-pad.js:717 |
 | `setPaper` | frontend/js/sketch-pad.js:726 |
@@ -9500,36 +9500,36 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `setStop` | frontend/js/sketch-pad.js:530 |
 | `setTool` | frontend/js/sketch-pad.js:582 |
 | `setWell` | frontend/js/sketch-pad.js:607 |
-| `showBox` | frontend/js/sketch-pad.js:1681 |
-| `showPos` | frontend/js/sketch-pad.js:1676 |
-| `showPreviewAlpha` | frontend/js/sketch-pad.js:1001 |
-| `snapshotInk` | frontend/js/sketch-pad.js:1500 |
+| `showBox` | frontend/js/sketch-pad.js:1683 |
+| `showPos` | frontend/js/sketch-pad.js:1678 |
+| `showPreviewAlpha` | frontend/js/sketch-pad.js:1003 |
+| `snapshotInk` | frontend/js/sketch-pad.js:1502 |
 | `spArrow` | frontend/js/sketch-pad.js:134 |
 | `spBox` | frontend/js/sketch-pad.js:102 |
-| `spBrushRing` | frontend/js/sketch-pad.js:941 |
+| `spBrushRing` | frontend/js/sketch-pad.js:943 |
 | `spFillRun` | frontend/js/sketch-pad.js:171 |
 | `spFloodMask` | frontend/js/sketch-pad.js:148 |
 | `spGrow` | frontend/js/sketch-pad.js:189 |
 | `spHex` | frontend/js/sketch-pad.js:201 |
 | `spLineEnds` | frontend/js/sketch-pad.js:125 |
-| `spLuma` | frontend/js/sketch-pad.js:930 |
+| `spLuma` | frontend/js/sketch-pad.js:932 |
 | `spRgb` | frontend/js/sketch-pad.js:205 |
 | `spSnap45` | frontend/js/sketch-pad.js:116 |
-| `startShape` | frontend/js/sketch-pad.js:1089 |
-| `startStroke` | frontend/js/sketch-pad.js:963 |
-| `startText` | frontend/js/sketch-pad.js:1269 |
+| `startShape` | frontend/js/sketch-pad.js:1091 |
+| `startStroke` | frontend/js/sketch-pad.js:965 |
+| `startText` | frontend/js/sketch-pad.js:1271 |
 | `stepZoom` | frontend/js/sketch-pad.js:800 |
-| `strokeCtx` | frontend/js/sketch-pad.js:986 |
-| `styleStroke` | frontend/js/sketch-pad.js:990 |
+| `strokeCtx` | frontend/js/sketch-pad.js:988 |
+| `styleStroke` | frontend/js/sketch-pad.js:992 |
 | `swapColours` | frontend/js/sketch-pad.js:653 |
 | `swatch` | frontend/js/sketch-pad.js:377 |
-| `textPx` | frontend/js/sketch-pad.js:1262 |
+| `textPx` | frontend/js/sketch-pad.js:1264 |
 | `tintRing` | frontend/js/sketch-pad.js:909 |
 | `toggleFit` | frontend/js/sketch-pad.js:793 |
 | `toggleStyle` | frontend/js/sketch-pad.js:350 |
-| `tracePolygon` | frontend/js/sketch-pad.js:1183 |
-| `typingIn` | frontend/js/sketch-pad.js:1585 |
-| `undo` | frontend/js/sketch-pad.js:1513 |
+| `tracePolygon` | frontend/js/sketch-pad.js:1185 |
+| `typingIn` | frontend/js/sketch-pad.js:1587 |
+| `undo` | frontend/js/sketch-pad.js:1515 |
 | `wireHelp` | frontend/js/sketch-pad.js:567 |
 
 ### frontend/js/skill-editor.js (7)
@@ -17137,7 +17137,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13836)
+## Backend modules (13838)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24006,19 +24006,21 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `only_window_leftover` | src/tessellate/ai/recognise_around.py:77 |
 | `unit_around` | src/tessellate/ai/recognise_around.py:49 |
 
-### src/tessellate/ai/recognise_holidays.py (9)
+### src/tessellate/ai/recognise_holidays.py (11)
 
 | Name | File:line |
 |---|---|
-| `_calendar_day` | src/tessellate/ai/recognise_holidays.py:127 |
-| `_country_day` | src/tessellate/ai/recognise_holidays.py:96 |
-| `_most_states_day` | src/tessellate/ai/recognise_holidays.py:113 |
-| `country_of` | src/tessellate/ai/recognise_holidays.py:88 |
-| `deictic_day` | src/tessellate/ai/recognise_holidays.py:47 |
-| `holiday_day` | src/tessellate/ai/recognise_holidays.py:139 |
-| `holiday_said` | src/tessellate/ai/recognise_holidays.py:22 |
-| `public_holidays` | src/tessellate/ai/recognise_holidays.py:148 |
-| `with_holiday_year` | src/tessellate/ai/recognise_holidays.py:37 |
+| `_book` | src/tessellate/ai/recognise_holidays.py:97 |
+| `_calendar_day` | src/tessellate/ai/recognise_holidays.py:139 |
+| `_country_day` | src/tessellate/ai/recognise_holidays.py:112 |
+| `_language` | src/tessellate/ai/recognise_holidays.py:106 |
+| `_most_states_day` | src/tessellate/ai/recognise_holidays.py:127 |
+| `country_of` | src/tessellate/ai/recognise_holidays.py:89 |
+| `deictic_day` | src/tessellate/ai/recognise_holidays.py:48 |
+| `holiday_day` | src/tessellate/ai/recognise_holidays.py:149 |
+| `holiday_said` | src/tessellate/ai/recognise_holidays.py:23 |
+| `public_holidays` | src/tessellate/ai/recognise_holidays.py:158 |
+| `with_holiday_year` | src/tessellate/ai/recognise_holidays.py:38 |
 
 ### src/tessellate/ai/recognise_questions.py (32)
 
@@ -35467,7 +35469,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28392)
+## Tests (28393)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38772,7 +38774,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_sketch_media.py | 15 |
 | tests/test_sketch_pad.py | 18 |
 | tests/test_sketch_recent_remove.py | 6 |
-| tests/test_sketch_ring_colour.py | 4 |
+| tests/test_sketch_ring_colour.py | 5 |
 | tests/test_sketch_swatch_1447.py | 5 |
 | tests/test_skill_card_gate_l294.py | 5 |
 | tests/test_skill_composer.py | 12 |
@@ -39907,12 +39909,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:44 |
+| Needs hardware | docs/roadmap/LEDGER.md:60 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:40 |
+| Owner calls | docs/roadmap/LEDGER.md:56 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40094,7 +40096,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:49 |
+| Plan session briefs | docs/roadmap/LEDGER.md:65 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40156,25 +40158,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:65 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:149 |
-| documents | docs/roadmap/LEDGER.md:28 |
-| documents | docs/roadmap/LEDGER.md:89 |
-| general | docs/roadmap/LEDGER.md:38 |
+| chat | docs/roadmap/LEDGER.md:81 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:165 |
+| documents | docs/roadmap/LEDGER.md:30 |
+| documents | docs/roadmap/LEDGER.md:105 |
+| general | docs/roadmap/LEDGER.md:45 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:53 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:161 |
+| graph | docs/roadmap/LEDGER.md:69 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:177 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:30 |
-| mindmap | docs/roadmap/LEDGER.md:101 |
-| timeline | docs/roadmap/LEDGER.md:34 |
-| timeline | docs/roadmap/LEDGER.md:125 |
-| ui-modernisation | docs/roadmap/LEDGER.md:32 |
-| ui-modernisation | docs/roadmap/LEDGER.md:113 |
-| whiteboard | docs/roadmap/LEDGER.md:26 |
-| whiteboard | docs/roadmap/LEDGER.md:77 |
-| world-class | docs/roadmap/LEDGER.md:36 |
-| world-class | docs/roadmap/LEDGER.md:137 |
+| mindmap | docs/roadmap/LEDGER.md:33 |
+| mindmap | docs/roadmap/LEDGER.md:117 |
+| timeline | docs/roadmap/LEDGER.md:40 |
+| timeline | docs/roadmap/LEDGER.md:141 |
+| ui-modernisation | docs/roadmap/LEDGER.md:35 |
+| ui-modernisation | docs/roadmap/LEDGER.md:129 |
+| whiteboard | docs/roadmap/LEDGER.md:28 |
+| whiteboard | docs/roadmap/LEDGER.md:93 |
+| world-class | docs/roadmap/LEDGER.md:43 |
+| world-class | docs/roadmap/LEDGER.md:153 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

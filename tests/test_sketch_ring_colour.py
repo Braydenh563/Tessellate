@@ -44,3 +44,9 @@ def test_ring_css_keeps_the_theme_ink_and_halo_as_its_default() -> None:
 def test_ring_size_still_follows_the_brush() -> None:
     body = _fn("moveRing")
     assert "brushWidth(e) * S.zoom" in body
+
+
+def test_ring_is_filled_in_the_ink_and_the_eraser_stays_open() -> None:
+    body = _fn("tintRing")
+    assert "ring.style.background = erase ?" in body and "S.ink" in body
+    assert 'erase ? ""' in body, "the eraser lays down no ink, so its ring stays hollow"
