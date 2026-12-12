@@ -90,7 +90,7 @@ def test_the_fail_lists_name_real_questions():
 
 def _marked(ids: set[str]) -> list:
     return [
-        pytest.param(q, id=q.id, marks=pytest.mark.xfail(strict=True, reason="fails today: LEDGER (anything eval 1207)"))
+        pytest.param(q, id=q.id, marks=pytest.mark.xfail(strict=True, reason="fails today (anything eval 1207; the 133 questions alike are LEDGER L-chat-392)"))
         if q.id in ids else pytest.param(q, id=q.id)
         for q in ev.QUESTIONS
     ]
