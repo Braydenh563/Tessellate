@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 19 | 0 | 0 | 0 | 19 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 21 | 0 | 0 | 2 | 21 |
-| general | 0 | 41 | 2 | 0 | 0 | 43 |
-| all | 0 | 229 | 2 | 0 | 2 | 231 |
+| general | 0 | 40 | 2 | 0 | 0 | 42 |
+| all | 0 | 228 | 2 | 0 | 2 | 230 |
 
 ## graph
 - [ ] **L-graph-56** `graph` open, S: The map's New note form throws away typed text on Esc and on a click outside, with no confirm and no draft. From deep audit 2026-12-12 graph (med, bug, run). Evidence: #graph-new, closeGraphNewNote graph-minimap.js:29; 40 notes, 1440x900: typed text, Esc, reopened, content length 0; same on a click outside. The note popup next to it asks 'Discard your changes to this note?'. Fix class: one dirty guard (or kept draft) for every editor on the map. Effort S
@@ -268,7 +268,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-488** `general` open, S: Revealed note rows fetch 4 count routes per single id; batch per frame. From deep-audit-notes 2026-12-12 #29. Evidence: reminders/counts, graph/topics/of, questions/counts, reference-counts per single id
 - [ ] **L-general-489** `general` open, S: History dialog rows share one button name; name the row. From deep-audit-notes 2026-12-12 #30. Evidence: note-history.js:143, 252 three 'Restore this version' buttons
 - [ ] **L-general-490** `general` open, M: Deleting a tag leaves the inline #tag in the note body. From deep-audit-notes 2026-12-12 #31. Evidence: inline #inlinetag stays in body after DELETE /tags
-- [ ] **L-general-491** `general` open, S: Reminders tab switch: tabContentWidth forces style and layout in the resize read phase. From lane E agent trace 2026-12-12. Evidence: frontend/js/shell-reminders.js:226 tabContentWidth, reached from tabBarRead prefs.js:299 in the resize read phase: 61 ms style plus 39 ms layout forced on a Reminders tab switch at 4x CPU, 2000 notes (one CDP timeline.stack trace)
 
 ## Owner calls
 
