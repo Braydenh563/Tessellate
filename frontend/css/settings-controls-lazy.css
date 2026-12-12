@@ -587,3 +587,12 @@
   overflow-wrap: anywhere;
   user-select: all;
 }
+/* A row a stated reason holds down: its controls dim, its words do not (453).
+   Lazy with the settings code that sets it (settings-appearance.js, -learned.js). */
+.disabled-row {
+  pointer-events: none;
+  color: var(--muted);
+}
+.disabled-row :is(input, select, button) {
+  opacity: 0.45;
+}

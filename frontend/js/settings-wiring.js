@@ -238,11 +238,12 @@ const lockSeen = { shown: !$("lock-overlay").classList.contains("hidden") };
 //: an open app) is up: the toast box hides under it (01-forms-settings.css). A class,
 //: not a `body:has()` rule, which restyles the page on every change (test_css_body_has).
 lockSeen.quiet = () => document.body.classList.toggle("notebook-locked", !$("lock-overlay").classList.contains("hidden") && $("lock-overlay").dataset.mode !== "prompt");
-lockSeen.paint = () => (lockSeen.quiet(), paintTitle()); //: the window title is bare while that class is on
 lockSeen.quiet();
-//: Painted on every change (a prompt's mode too); `paint` returns nothing, so the guard reads on.
 new MutationObserver(() => {
-  if (lockSeen.paint() || lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
+  lockSeen.quiet();
+  // The window title is bare while that class is on, so it repaints with it.
+  paintTitle();
+  if (lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
     lockReturn = lockReturn?.focus(); // focus() returns undefined: forgets it too
@@ -318,15 +319,14 @@ function lockFailed(error) {
     $("lock-error").textContent = "";
     $("lock-password").removeAttribute("aria-invalid");
     $("lock-password").focus();
+    //: An Enter pressed inside the wait is kept and sent now (L-ui-modernisation-430: it was dropped without a word).
     if (submit._queued && !(submit._queued = false)) submitLockForm();
   };
   tick();
 }
 async function submitLockForm() {
-  if ($("lock-submit").disabled && $("lock-submit")._waitTimer) {
-    ($("lock-submit")._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends.");
-    return;
-  }
+  const held = $("lock-submit");
+  if (held.disabled && held._waitTimer) return void ((held._queued = true), ($("lock-error").textContent = "Got it. Unlocking as soon as the wait ends."));
   const password = $("lock-password").value;
   const errorLine = $("lock-error");
   errorLine.textContent = "";
@@ -366,7 +366,12 @@ async function submitLockForm() {
   if (mode === "setup" && submitLockForm.weakSeen !== password) {
     submitLockForm.weakSeen = password;
     const warning = await lockRequest("check", password, $("lock-error")).then((c) => c.warning, () => "");
-    if (warning) return ($("lock-weak").textContent = warning, $("lock-weak").classList.remove("hidden"), ($("lock-submit").textContent = "Use it anyway"));
+    if (warning) {
+      $("lock-weak").textContent = warning;
+      $("lock-weak").classList.remove("hidden");
+      $("lock-submit").textContent = "Use it anyway";
+      return;
+    }
   }
   try {
     lockOpened(await lockRequest(mode, password, errorLine), mode, password);
@@ -473,9 +478,8 @@ $("lock-password-show").addEventListener("click", (event) => {
   field.focus();
 });
 $("lock-password").addEventListener("input", () => {
-  $("lock-password").removeAttribute("aria-invalid");
   if (submitLockForm.weakSeen) ($("lock-weak").classList.add("hidden"), ($("lock-submit").textContent = "Set password and start"));
-  submitLockForm.weakSeen = "";
+  ($("lock-password").removeAttribute("aria-invalid"), (submitLockForm.weakSeen = ""));
 });
 $("lock-password-confirm").addEventListener("input", () => $("lock-password-confirm").removeAttribute("aria-invalid"));
 $("lock-password-confirm").addEventListener("keydown", (e) => {
@@ -1421,7 +1425,8 @@ onSurface("notes", () => {
   });
 });
 onSurface("notes", () => {
-  //: A page turn lands on the new page's first row (L-general-472), done by the first chunk (`noteEngine.landOnFirstNote`).
+  //: A page turn lands on the new page's first row (L-general-472): the list paints in chunks after this returns,
+  //: so the landing is done by the first chunk (`noteEngine.landOnFirstNote`, notes-list-view.js), not here.
   const turnNotesPage = (step) => {
     if (notesCurrentPage + step < 1) return;
     notesCurrentPage += step; // clamped back down inside renderEntries if this overshoots

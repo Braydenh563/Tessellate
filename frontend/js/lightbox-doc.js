@@ -62,11 +62,21 @@
     //: The page renders as layout and can do nothing else, which is what makes
     //: it safe to point at a file nobody in this notebook wrote. `core/security`
     //: allows `frame-src blob:` for this; the sandbox is what bounds it.
-    lb.docFrame = document.createElement("iframe");
-    lb.docFrame.className = "lightbox-doc-frame hidden";
-    lb.docFrame.setAttribute("sandbox", "");
-    lb.docFrame.setAttribute("title", "Preview of this HTML file");
-    lb.doc.append(lb.docNote, lb.docBody, lb.docEdit, lb.docFrame, lb.pdfPages);
+    //: **Made when a preview is asked for, never before** (L-general-476): a
+    //: sandboxed frame that sits in the page empty logs "Blocked script
+    //: execution in 'about:blank'" for every script the browser or a tool
+    //: runs in it, four on each .txt opened. The sandbox stays token-free.
+    lb.docFrame = null;
+    lb.makeDocFrame = () => {
+      const frame = document.createElement("iframe");
+      frame.className = "lightbox-doc-frame hidden";
+      frame.setAttribute("sandbox", "");
+      frame.setAttribute("title", "Preview of this HTML file");
+      lb.doc.insertBefore(frame, lb.pdfPages);
+      lb.docFrame = frame;
+      return frame;
+    };
+    lb.doc.append(lb.docNote, lb.docBody, lb.docEdit, lb.pdfPages);
     lb.doc.addEventListener("click", (e) => e.stopPropagation());
     lb.stage.appendChild(lb.doc);
 

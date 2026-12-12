@@ -42,7 +42,7 @@ def test_standalone_settings_links_take_the_target_floor_426():
 
 
 def test_a_disabled_row_dims_its_controls_not_its_words_453():
-    css = _read("frontend/css/04-chat-dock-appearance.css")
+    css = _read("frontend/css/settings-controls-lazy.css")
     block = css[css.index("\n.disabled-row {"):].split("}")[0]
     assert "opacity" not in block
     assert "color: var(--muted)" in block

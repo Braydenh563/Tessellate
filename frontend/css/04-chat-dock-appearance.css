@@ -2346,15 +2346,6 @@ label.setting-check,
   font-weight: 400;
 }
 
-/* A row a stated reason holds down (Performance mode, a paused master). */
-/* Controls dim, words do not (453: the row at 0.45 was 1.91:1). */
-.disabled-row {
-  pointer-events: none;
-  color: var(--muted);
-}
-.disabled-row :is(input, select, button) {
-  opacity: 0.45;
-}
 /* A row whose parent is off: dimmed, still usable, and using it turns the
    parent on (`renderGlassRows`, settings.js). Full strength under the pointer
    or the keyboard, so it reads as reachable. */
