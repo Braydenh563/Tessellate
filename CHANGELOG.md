@@ -80,11 +80,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Desktop origin move: the carried settings are taken only with the one-time secret the old origin's page hands on (L-general-456).
 - Unlock throttle: an attempt refused before the password check (no password set, an empty field) frees its slot at once instead of holding it a minute (L-general-457).
 - Restore: a database that is not a Tessellate notebook is refused before anything is replaced (L-general-459).
+- Phones: the AI status popup opens inside the screen; the Documents dock takes 214 px at 360 instead of 262 (L-ui-modernisation-440, 441).
+- Reminders: the row menu and the clear-done confirm say Move to bin, as the toast does; the partial-map graph toast shows only on the Graph (L-ui-modernisation-443, 445).
+- Copy: no en dashes in the skill card and sort menu; the phone menu sheet pads its last row (L-ui-modernisation-450, 451).
+- Capture: Save and Save as draft ignore a second press while one is in flight, so a double-click saves one note, not two (L-ui-modernisation-436).
+- Notifications: the bell reopens the panel every time; the click-away no longer reads the bell's repainted glyph as a click outside (L-ui-modernisation-437).
+- Library: Boards & maps rows on a phone give the title track way, so the card menu stays inside the card (L-ui-modernisation-438).
+- Notes: on a phone the facts line wraps and shrinks, so the date and More actions are no longer clipped (L-ui-modernisation-439).
 - Lock screen: the window title reads only "Tessellate" while locked, with no reminder count or open view (L-ui-modernisation-432).
 - Toasts on a phone and the graph's toast clearance no longer measure layout when there is nothing to lift (L-ui-modernisation-421).
 - The reminder editor's text and due fields are named for screen readers (L-ui-modernisation-424).
 - A timeline row you can focus now has the button role its open-in-place state needs (L-ui-modernisation-428).
 - Search: an operator with no value yet (`tag:` as it is typed) narrows nothing, where the Semantic list searched the word "tag" (L-ui-modernisation-433).
+- Full backup: the zip now carries meeting recordings and the skills folder, which a restore onto a new machine lost (L-general-447).
 - Calendar: a missing holidays package answers no holidays, labelled, instead of a 500 on every open (L-ui-modernisation-423).
 - Capture: choosing, pasting or dropping a file attaches it again; the hand-off had landed on the lazy stand-in at boot and every attach threw (L-general-460).
 - Export: the notes CSV guards every cell against spreadsheet formulas, as the activity log export already did (L-ui-modernisation-416).

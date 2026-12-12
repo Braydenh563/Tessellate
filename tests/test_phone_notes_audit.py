@@ -151,7 +151,9 @@ def test_a_note_line_still_too_wide_after_folding_wraps_instead_of_clipping_its_
     (any `.is-icon` child) may wrap: the li scrollWidth equals its clientWidth
     (358) and the button sits at x 312-356."""
     css = (FRONTEND / "css/01-forms-settings.css").read_text(encoding="utf-8")
-    assert ".entry-meta.note-meta:has(> .is-icon):not(.is-measuring) {\n    flex-wrap: wrap;" in css
+    #: L-ui-modernisation-439 widened the wrap from folded lines to every phone
+    #: line (a line with nothing left to fold overflowed too); folded lines still wrap.
+    assert ".entry-meta.note-meta:not(.is-measuring) {\n    flex-wrap: wrap;" in css
 
 
 def test_the_phone_history_menu_opens_below_the_header_not_above_the_viewport():
