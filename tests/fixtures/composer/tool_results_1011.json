@@ -2741,6 +2741,264 @@
      }
     }
    }
+  ],
+  "rename_board": [
+   {
+    "args": {
+     "board_id": 3,
+     "title": "Kitchen renovation"
+    },
+    "result": {
+     "board_id": 3,
+     "kind": "board",
+     "title": "Kitchen renovation",
+     "was": "Kitchen",
+     "label": "ph:squares-four Renamed the board “Kitchen” to “Kitchen renovation”",
+     "undo": {
+      "tool": "rename_board",
+      "arguments": {
+       "board_id": 3,
+       "title": "Kitchen"
+      }
+     }
+    }
+   }
+  ],
+  "duplicate_board": [
+   {
+    "args": {
+     "board_id": 3
+    },
+    "result": {
+     "board_id": 9,
+     "kind": "board",
+     "title": "Kitchen (copy)",
+     "copied_from": 3,
+     "cards": 4,
+     "label": "ph:copy Duplicated the board “Kitchen”",
+     "undo": {
+      "tool": "delete_note",
+      "arguments": {
+       "note_id": 9
+      }
+     }
+    }
+   }
+  ],
+  "export_note": [
+   {
+    "args": {
+     "note_id": 1
+    },
+    "result": {
+     "note_id": 1,
+     "title": "Dentist check-up",
+     "format": "markdown",
+     "filename": "Dentist-check-up.md",
+     "path": "/data/exports/Dentist-check-up.md",
+     "bytes": 88,
+     "download": "/api/entries/1/export.md",
+     "client": {
+      "download": "/api/entries/1/export.md"
+     },
+     "label": "ph:export Exported “Dentist check-up” as markdown"
+    },
+    "fake": "writes a file into the exports folder of the real data directory"
+   }
+  ],
+  "set_setting": [
+   {
+    "args": {
+     "setting": "night run",
+     "value": "on"
+    },
+    "result": {
+     "setting": "night run",
+     "preference": "autonomous_tasks_enabled",
+     "value": true,
+     "was": false,
+     "label": "ph:gear The night run is on"
+    }
+   }
+  ],
+  "start_quiz": [
+   {
+    "args": {
+     "title": "Harbor launch"
+    },
+    "result": {
+     "source": "“Harbor launch”",
+     "count": 2,
+     "available": 3,
+     "questions": [
+      {
+       "n": 1,
+       "question": "When does the mobile app ship?"
+      },
+      {
+       "n": 2,
+       "question": "Who tests the beta?"
+      }
+     ],
+     "answer_key": [
+      {
+       "n": 1,
+       "answer": "The 21st"
+      },
+      {
+       "n": 2,
+       "answer": "The beta group"
+      }
+     ],
+     "label": "ph:exam Quiz on “Harbor launch”"
+    }
+   }
+  ],
+  "start_flashcards": [
+   {
+    "args": {
+     "title": "Harbor launch"
+    },
+    "result": {
+     "source": "“Harbor launch”",
+     "count": 2,
+     "available": 3,
+     "cards": [
+      {
+       "n": 1,
+       "question": "When does the mobile app ship?",
+       "answer": "The 21st"
+      },
+      {
+       "n": 2,
+       "question": "Who tests the beta?",
+       "answer": "The beta group"
+      }
+     ],
+     "label": "ph:cards Flashcards from “Harbor launch”"
+    }
+   }
+  ],
+  "list_boards": [
+   {
+    "args": {},
+    "result": {
+     "boards": [
+      {
+       "kind": "board",
+       "id": 3,
+       "title": "Kitchen",
+       "made": "3 November",
+       "made_at": "2026-11-03T09:00:00",
+       "edited": "5 November",
+       "edited_at": "2026-11-05T18:30:00",
+       "cards": 4
+      },
+      {
+       "kind": "map",
+       "id": 4,
+       "title": "Garden plan",
+       "made": "9 November",
+       "made_at": "2026-11-09T10:00:00",
+       "nodes": 6
+      }
+     ],
+     "counts": {
+      "board": 1,
+      "map": 1
+     },
+     "summary": "1 board and 1 map",
+     "returned": 2,
+     "total_matching": 2,
+     "offset": 0,
+     "has_more": false,
+     "label": "ph:squares-four Listed boards and maps"
+    }
+   }
+  ],
+  "list_everything": [
+   {
+    "args": {
+     "since": "2026-11-03",
+     "until": "2026-11-17"
+    },
+    "result": {
+     "items": [
+      {
+       "kind": "note",
+       "id": 5,
+       "title": "Harbor launch moved",
+       "made": "3 November",
+       "made_at": "2026-11-03T09:00:00",
+       "edited": "5 November",
+       "edited_at": "2026-11-05T09:00:00"
+      },
+      {
+       "kind": "document",
+       "id": 2,
+       "title": "Garden report",
+       "made": "8 November",
+       "made_at": "2026-11-08T09:00:00"
+      },
+      {
+       "kind": "board",
+       "id": 3,
+       "title": "Kitchen",
+       "made": "3 November",
+       "made_at": "2026-11-03T09:00:00",
+       "edited": "5 November",
+       "edited_at": "2026-11-05T18:30:00",
+       "cards": 4
+      }
+     ],
+     "counts": {
+      "note": 1,
+      "board": 1,
+      "document": 1
+     },
+     "summary": "1 note, 1 board and 1 document",
+     "returned": 3,
+     "total_matching": 3,
+     "offset": 0,
+     "has_more": false,
+     "window": "3 to 17 November",
+     "label": "ph:stack Listed everything (3 to 17 November)"
+    }
+   }
+  ],
+  "object_history": [
+   {
+    "args": {
+     "kind": "note",
+     "id": 5
+    },
+    "result": {
+     "kind": "note",
+     "id": 5,
+     "title": "Harbor launch moved",
+     "made": "3 November",
+     "made_at": "2026-11-03T09:00:00",
+     "edit_count": 2,
+     "last_edited": "9 November",
+     "summary": "“Harbor launch moved” was made on 3 November and edited 2 times, last on 9 November",
+     "events": [
+      {
+       "on": "9 November",
+       "at": "2026-11-09T10:00:00",
+       "action": "edited",
+       "by": "user",
+       "what": "changed the text"
+      },
+      {
+       "on": "3 November",
+       "at": "2026-11-03T09:00:00",
+       "action": "created",
+       "by": "user"
+      }
+     ],
+     "label": "ph:clock-counter-clockwise Read the history of “Harbor launch moved”"
+    }
+   }
   ]
  }
 }

@@ -54,6 +54,10 @@ FALSE_CLAIMS = {
     "edit_chats": ({}, {"id": 999_999}),
     "edit_goals": ({}, {"id": 999_999}),
     "archive_note": ({}, {"archived": [999_999], "now_archived": True}),
+    "rename_board": ({}, {"board_id": 999_999, "title": "Kitchen renovation"}),
+    "duplicate_board": ({}, {"board_id": 999_999, "title": "Kitchen (copy)", "copied_from": 1}),
+    "export_note": ({}, {"path": "/nonexistent/exports/boiler.md", "bytes": 12}),
+    "set_setting": ({}, {"setting": "spell check", "preference": "spelling_variant", "value": "british"}),
 }
 
 
@@ -121,3 +125,27 @@ def test_a_verifier_fault_never_costs_the_write(app_state, monkeypatch):
     monkeypatch.setitem(verify.VERIFIERS, "create_document", broken)
     with deps.get_db().session() as session:
         assert verify.check(session, "create_document", {}, {"id": 1}) is None
+
+
+def test_the_board_export_and_setting_writes_pass_when_they_landed(app_state):
+    """The happy path of the four app writes: each really wrote, so the read-back lets the result through."""
+    from tessellate.core import deps
+    from tessellate.core.database import Entry
+
+    with deps.get_db().session() as session:
+        board = Entry(content="# Kitchen", is_board=True)
+        session.add(board)
+        session.commit()
+        renamed = tools.execute_tool(session, "rename_board", {"board_id": board.id, "title": "Kitchen renovation"})
+        assert "error" not in renamed, renamed
+        copied = tools.execute_tool(session, "duplicate_board", {"board_id": board.id})
+        assert "error" not in copied, copied
+        note = Entry(content="# Boiler\n\nService due.")
+        session.add(note)
+        session.commit()
+        exported = tools.execute_tool(session, "export_note", {"note_id": note.id})
+        assert "error" not in exported, exported
+        setting = tools.execute_tool(session, "set_setting", {"setting": "night run", "value": "on"})
+        assert "error" not in setting, setting
+        wrong = {**setting, "value": not setting["value"]}
+        assert "set_setting did not take effect" in (verify.check(session, "set_setting", {}, wrong) or "")
