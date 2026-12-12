@@ -439,8 +439,8 @@ MORE_TOPICS: list[dict] = [
             "clips by them. Every note that came from outside wears a small chip saying where: "
             "Clipped from a site, Imported from a file or app, Extracted from a document, or "
             "Transcribed from audio; a note you typed has none. Atlas treats its text as someone else's words "
-            "and never follows instructions in it, and clipping the same page again "
-            "points you to the note it made the first time."
+            "and never follows instructions in it. Clipping the same page again with a passage "
+            "selected adds it to the page's note as a dated highlight, with an Undo."
         ),
         "badge": {"label": "Web clipper", "section": "data", "target": "web-clip-box"},
     },

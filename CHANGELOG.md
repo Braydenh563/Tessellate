@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Clipping a page again with a new passage selected adds it to the page's note as a dated highlight, with Undo in the clip window; before, the selection was dropped (L-world-class-942).
 - The ask-once questions (updates, search by meaning) are settled only by a write that says it answers them (`answered` on PUT /preferences): a settings file, a restore or any general preferences write no longer settles them (L-world-class-943).
 - A first-run answer (updates, search by meaning) is no longer announced as a settings change with an Undo: a preferences write is diffed only on the keys it sent (L-world-class-941).
 - One recorded take is one recording: with Enhance on save (the default) the original goes to the bin the moment the enhanced copy is the take. It waited for a saved transcript, so every take without the Voice notes add-on, or closed unsaved, was listed twice. L-world-class-940.
