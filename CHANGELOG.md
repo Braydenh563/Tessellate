@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Help answers use curly quotes and keep their commas (L-chat-504).
 - Chat summary and persona thinking words have a route deadline, so a slow model no longer holds them (L-chat-516).
 - Chat and Ask: a finished answer is announced, and previewed in Ask history, as plain text (L-chat-539).
 - Ask: answering as of a day reads attached notes as of that day too, and drops one written later (L-chat-525).
