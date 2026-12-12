@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 74 | 0 | 0 | 0 | 74 |
+| chat | 0 | 73 | 0 | 0 | 0 | 73 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 22 | 0 | 0 | 0 | 22 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 114 | 0 | 0 | 0 | 114 |
+| all | 0 | 113 | 0 | 0 | 0 | 113 |
 
 ## graph
 
@@ -87,7 +87,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-535** `chat` open, S: AI audit 13 (med, bug): A turn stopped before the first token is gone after reload. Fix: The question is saved when it is sent, not when the answer ends. From deep audit AI 2026-12-12 row 13. Evidence: Stop before any text -> "Stopped before an answer."; after reload the conversation holds neither the question nor the stopped turn.
 - [ ] **L-chat-537** `chat` open, S: AI audit 15 (low, copy): Ask on a fresh install opens with an error about Ollama though it answers. Fix: With no model set up, say what Ask does without one; name a provider only if the person chose it. From deep audit AI 2026-12-12 row 15. Evidence: "Ollama is not answering at http://127.0.0.1:11434. Ask shows the matching records below." while the composer answer is shown above the records.
 - [ ] **L-chat-538** `chat` open, S: AI audit 16 (low, bug): The Why trail says nothing was cited when the answer shows a citation. Fix: The trail counts citations from the answer as rendered. From deep audit AI 2026-12-12 row 16. Evidence: Ask: "Cited none of them by line" under an answer with citation 1, after "every line comes from a note it cites". Chat composer for the same question: "Cited 1 of the 1". With a model, an answer holding [1] also got "Cited none".
-- [ ] **L-chat-539** `chat` open, S: AI audit 17 (low, a11y): The live region and Ask history read raw markdown. Fix: Plain-text form of an answer for announcements and previews, one helper. From deep audit AI 2026-12-12 row 17. Evidence: `#live-region` text "**Also:** ..."; the Ask history panel shows "**Also:**" too.
 - [ ] **L-chat-542** `chat` open, M: AI audit 20 (low, ui): On a phone, one short answer does not fit beside its question. Fix: Collapse the steps and foot of a composer answer to one line on narrow screens. From deep audit AI 2026-12-12 row 20. Evidence: 390x844: transcript pane 426 px (toolbar 82, dock 116); a one-line answer bubble is 374 px (header 118, steps 150, foot 77); the question scrolls out (top 59 against pane top 170).
 - [ ] **L-chat-543** `chat` open, S: AI audit 21 (low, ui): The companion rests on top of buttons on a phone. Fix: The rest position avoids the dock and primary button rectangles. From deep audit AI 2026-12-12 row 21. Evidence: 390x844: over Send by 54x9 px, attach-image 13x44 px; on Notes over New note 63x44 px. Hit tests still reach the buttons. Desktop: overlaps the privacy chip 45x1 px.
 - [ ] **L-chat-544** `chat` open, S: AI audit 22 (low, bug): A dragged companion does not stay where it was dropped. Fix: Not sure this is a bug: it may snap to edges by design. If so, the drop should show the snap. From deep audit AI 2026-12-12 row 22. Evidence: Drag toward (600, 400) ended at x=13; after reload at (1164, 39).
