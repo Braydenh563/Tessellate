@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 2 | 1 |
-| general | 0 | 22 | 0 | 0 | 0 | 22 |
-| all | 0 | 66 | 0 | 1 | 2 | 66 |
+| general | 0 | 23 | 0 | 0 | 0 | 23 |
+| all | 0 | 67 | 0 | 1 | 2 | 67 |
 
 ## graph
 - [ ] **L-graph-67** `graph` open, L: Opening the map blocks the main thread for seconds at 4x CPU (long tasks up to 2.6 s at 500 notes). From deep audit 2026-12-12 graph (med, perf, run). Evidence: renderGraph graph-render.js:165, graph-worker.js. 4x CPU throttle, 1440x900: 40 notes first paint 3.0 s, settled 11.7 s, 35 long tasks (max 3,094 ms); 500 notes first paint 3.5 s, settled 10.8 s, 51 long tasks (max 2,617 ms, 15 over 200 ms, sum 14.2 s); 2,000 notes with cached positions first paint 4.6 s, 45 long tasks (max 1,445 ms), then 16 more long tasks (max 206 ms, frame p50 100 ms) in the next 3 s while it settles; the first open with no cache took 27.8 s to first paint and 63.5 s to settle with 114 long tasks (max 9,444 ms) under load 30, a ceiling. Unthrottled renderer CPU to rest: 2.5 s main at 500, 2.9 s main plus 2.2 s worker at 2,000. Fix class: first frame from cached positions before anything else, the rest in slices under 50 ms. Effort M Re-measured 2026-12-12 on an idle machine (load 1, lane D): 4x CPU, 1440x900, 2,000 notes, first open: 27 to 40 long tasks, max 434 to 490 ms, 4 to 5 over 200 ms, sum 4.0 to 5.1 s, so the audit's 2.6 s and 9.4 s maxima were the load of 30. What is left is per frame, not a single block: a settling frame is 150 to 1,090 ms, of it gcDraw 300 to 440 ms (gcSeatLabels about half: gcPlaceLabels, gcLabelItems, gcLabelFar, gcLabelCallouts) and the canvas commit about 90 ms; the data step after the read is 740 ms (renderGraphCanvas 205, garbage collection 157). Slicing label seating across frames or into the worker is a renderer change of size L, not done in lane D.
@@ -105,6 +105,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-522** `general` open, M: No JS branch-count ratchet; entryItem 1,045 lines in hot paths. From deep-audit-perf 2026-12-12. Evidence: #34 tests/js_size_seed.json
 - [ ] **L-general-523** `general` open, S: 11 non-passive wheel or touch listeners; 5 MutationObservers on the whole document. From deep-audit-perf 2026-12-12. Evidence: #35 whiteboard-pan.js:47; sheets-selects.js:605; status-bar.js:695
 - [ ] **L-general-527** `general` open, M: Showing Notes restyles every held row off screen. From L-general-499 findings 2026-12-12. Evidence: pp4/n499.js and trace499.js at 4x CPU, 202 notes: #entry-list holds 36 rows (1,899 of the tab's 2,967 nodes) with 8 on screen, and showing Notes restyles all of them, 135 to 261 ms over 2,953 elements. content-visibility: auto on the rows was measured worse for scrolling (L-general-34), so the lever left is a smaller held window (NOTE_WINDOW, notes-list.js:1860): measure scroll and switch together before changing it
+- [ ] **L-general-528** `general` open, S: Typing in Notes search throws editorHandleInput is not defined. From notes fixer 4, 2026-12-12. Evidence: PAGEERROR 'editorHandleInput is not defined' while typing in Notes search (pp6/srch.js), seen on base 77f1eff too; every frontend/js call is typeof-guarded, so the source is not found yet
 
 ## Owner calls
 
