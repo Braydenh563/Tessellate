@@ -36,3 +36,16 @@ def test_a_private_documents_undo_history_never_reaches_indexeddb():
     persist = _js("documents-cm-load.js").split("function docHistoryPersist()")[1].split("\n  }\n")[0]
     assert "if (currentDoc?.is_private) return;" in persist
     assert persist.index("currentDoc?.is_private") < persist.index("undoStorePut(")
+
+
+def test_a_failed_document_save_is_tried_again():
+    """L-documents-187: "Retrying" was said and nothing retried until the next keystroke."""
+    save = _js("documents-save.js")
+    failure = save.split("function docSaveOnce(")[1].split("\n  }\n")[0]
+    assert "docRetrySave(error);" in failure
+    retry = save.split("function docRetrySave(")[1].split("\n  }\n")[0]
+    assert "error.status < 500" in retry and "setTimeout(docRetryNow" in retry
+    assert 'document.addEventListener("server-back", docRetryNow);' in save
+    assert 'window.addEventListener("online", docRetryNow);' in save
+    up = _js("status-banners.js").split("function noteServerUp()")[1].split("\n}\n")[0]
+    assert 'document.dispatchEvent(new Event("server-back"));' in up

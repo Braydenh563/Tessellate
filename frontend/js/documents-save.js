@@ -148,6 +148,7 @@
       keepDocEditLocally();
       $("doc-status").classList.add("error");
       $("doc-status").textContent = error.message;
+      docRetrySave(error);
       //: Said once per run of failures, with a way to try again (audit 1028
       //: D34): the status bar's two words were the only sign, and autosave
       //: retrying every pause must not stack a toast each time.
@@ -159,6 +160,25 @@
       }
     }
   }
+  //: **A failed save is tried again** (L-documents-187): the status said "Retrying" and nothing
+  //: did. No answer or a server error waits 2, 4, 8 ... 60 seconds; the server coming back
+  //: (status-banners.js `server-back`) or the browser going online saves at once. A refusal
+  //: (4xx) is not retried: the same request would be refused again.
+  const docSaveRetry = { timer: null, wait: 0 };
+  function docRetrySave(error) {
+    if (error?.status && error.status < 500) return;
+    clearTimeout(docSaveRetry.timer);
+    //: The first failure of a run (none said yet) starts again from two seconds.
+    docSaveRetry.wait = Math.min(60e3, (docSaveFailedSaid ? docSaveRetry.wait || 1e3 : 1e3) * 2);
+    docSaveRetry.timer = setTimeout(docRetryNow, docSaveRetry.wait);
+  }
+  function docRetryNow() {
+    clearTimeout(docSaveRetry.timer);
+    if (docSaveFailedSaid && docDirty && currentDoc && !docSaveQueue.purged) saveDocument({ silent: true });
+  }
+  document.addEventListener("server-back", docRetryNow);
+  window.addEventListener("online", docRetryNow);
+
   //: The answer to an edit conflict on a document. "Keep mine" saves this
   //: text from the other window's hash, so it goes through as a deliberate
   //: overwrite (and the server keeps the other window's text as a revision,

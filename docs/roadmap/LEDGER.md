@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 77 | 0 | 0 | 0 | 77 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 20 | 0 | 0 | 0 | 20 |
+| documents | 0 | 19 | 0 | 0 | 0 | 19 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 115 | 0 | 0 | 0 | 115 |
+| all | 0 | 114 | 0 | 0 | 0 | 114 |
 
 ## graph
 
@@ -104,7 +104,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## documents
 - [ ] **L-documents-184** `documents` open, S: Leaving the Library tab closes an open document back to the Documents subtab; boards and maps stay open. Keep the document open on return like boards and maps; a double click on the Library tab still goes back to the list. From owner 2026-12-12.
-- [ ] **L-documents-187** `documents` open, S: Docs audit 3 (med, bug): A failed save of an existing document is never retried, although the status says "Can't reach Tessellate. Retrying…". 12 s after the connection came back the status was still "Not saved" and the server lacked the text; only the next keystroke or "Try again" saves. The text is kept locally, so no loss on reload. Fix: Every save queue retries with backoff and on `online`; the status text must describe what the code does. From deep audit Docs 2026-12-12 row 3. Evidence: `frontend/js/documents-save.js` (no `online` listener and no retry timer on the failure path; only the new-document create retries after 8 s). `s2.js`.
 - [ ] **L-documents-188** `documents` open, S: Docs audit 4 (med, bug): Spelling: a misspelling written twice is never flagged, including twice in the document being checked. "begining" twice: 0 findings, in the first and in a later session; "accomodation" once: flagged. `/spelling/own-words` returned 90 words including teh, recieved, seperate, definately, sentance. Fix: "Own words" must come from distinct items (not occurrences), exclude the document being checked, and exclude words one edit away from a dictionary word. From deep audit Docs 2026-12-12 row 4. Evidence: `src/tessellate/repo/spelling.py:26-49` (counts occurrences, at least 2, across non-private notes and documents, no dictionary test, current document included). `s16.js`, `s12.js` (10 findings fell to 6 once the seed text repeated).
 - [ ] **L-documents-189** `documents` open, S: Docs audit 5 (med, bug): Slash menu row "Private comment: kept in the file, never shown" (`%%text%%`) is published by export: a visible footnote in .md ("[^c1]: private comment") and .html, and the literal "%%private comment%%" in .docx. Read view and print hide it. Fix: One meaning per syntax: either a private comment is dropped from every export, or the label stops promising "never shown"; docx must use the same comment pass as the other exports. From deep audit Docs 2026-12-12 row 5. Evidence: `src/tessellate/api/routes_documents.py:1057-1100` (comments_to_footnotes is the default; by design for `==words== %%remark%%` comments), slash label in the slash command list. `s9.js`, `s23.js`: exported text above.
 - [ ] **L-documents-190** `documents` open, S: Docs audit 6 (med, bug): Word (.docx) export writes `\newpage` as the literal paragraph "Page break": 0 `w:br w:type="page"` in document.xml. The HTML export and print have a real break. Fix: Every export format handles each block type the preview handles (one table of block kinds per exporter, with a test per kind). From deep audit Docs 2026-12-12 row 6. Evidence: docx writer in `frontend/js/documents-word.js`; `s9.js` unzip of the export.

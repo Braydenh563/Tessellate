@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Documents: a save that could not reach the server is tried again (2 to 60 seconds apart, and at once when the server or the connection comes back), as the status already said (L-documents-187).
 - Documents: a private document's undo history is kept for the session only, never written to IndexedDB, and any stored one goes when private spaces lock (L-documents-186).
 - Private spaces: a private document open when its space locks (idle timeout, or a save refused as locked) now closes by itself, its kept copy and undo history leave the device and the list drops it (L-documents-185).
 - Ask: a future day typed for time travel reads today's notes and says so (L-chat-548).
