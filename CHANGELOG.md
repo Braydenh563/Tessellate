@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: one fallback per answer: an out-of-domain answer drops a second "nothing found" paragraph, and a month or weekday no longer reads as a name the notes lack, so "what is happening on 24 November" is a plain date list (L-chat-557).
+- Chat: citation numbers run first mention within each tier, direct matches before link-only notes; the audit's "1, 1, 6, 2, 7, 3, 4, 5" is pinned as that rule (L-chat-556).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 

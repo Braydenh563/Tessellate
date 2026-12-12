@@ -15,6 +15,7 @@ question back last; any other answer keeps its words as they were.
 
 from __future__ import annotations
 
+import calendar
 import re
 
 from tessellate.ai import act_registry, personal, realise, recognise
@@ -46,6 +47,14 @@ _CARE_FOR = lazy_compile(
     r"^how\s+(?:do|can|should|would|could)\s+(?:i|we)\s+(?:look after|care for|take care of|tend to|deal with)\s+(?:(?:my|the|a|an|our|some|this|that)\s+)?(\w+)", re.I
 )
 _CAPITAL = re.compile(r"(?<!^)(?<![.!?]\s)\b[A-Z][\w']+")
+#: A month or a weekday is a date, not a typed name ("what is happening on 24 November", L-chat-557).
+_CALENDAR = {w.lower() for w in (*calendar.month_name[1:], *calendar.day_name)}
+#: A body paragraph that only says nothing was found: the lead's own no already said it (L-chat-557).
+_SAYS_NOTHING = lazy_compile(
+    r"^(?:i can'?t find anything|(?:there is|there'?s) nothing|nothing (?:i found|in your notes)|none of your notes|"
+    r"no note i found|i found no mention|i couldn'?t find anything)\b",
+    re.I,
+)
 
 #: Topics only the world knows (live scores, trivia): with no name typed, these say a question is about the world.
 _WORLD_TOPIC = lazy_compile(
@@ -72,7 +81,8 @@ def _shown_text(result: dict, notes: list[dict]) -> str:
 
 def _names(question: str) -> list[str]:
     """The names typed in the question ("Perth", "Arsenal"), not its first word."""
-    return [re.sub(r"['\u2019]s?$", "", m.group(0).lower()) for m in _CAPITAL.finditer(question)]
+    names = (re.sub(r"['\u2019]s?$", "", m.group(0).lower()) for m in _CAPITAL.finditer(question))
+    return [n for n in names if n not in _CALENDAR]
 
 
 def _verb_unsaid(result: dict, question: str, shown: str) -> bool:
@@ -150,6 +160,22 @@ def _lead_parts(found: str, shown: bool, howto: bool, result: dict) -> list:
     return parts
 
 
+def _without_second_no(parts: list) -> list:
+    """The answer with any paragraph after the first that only says nothing was found dropped:
+    one fallback per answer, the lead's own line is the floor (L-chat-557)."""
+    paras: list[list] = [[]]
+    for part in parts:
+        paras[-1].append(part)
+        if part == ("template", "\n\n"):
+            paras.append([])
+
+    def says_nothing(para: list) -> bool:
+        plain = all(p[0] in ("template", "asked") for p in para)
+        return plain and bool(_SAYS_NOTHING.match("".join(str(p[1]) for p in para).strip()))
+
+    return [p for k, para in enumerate(paras) if not (k and says_nothing(para)) for p in para]
+
+
 def framed(question: str, result: dict, notes: list[dict]) -> dict:
     """The answer, framed as out of domain when it is (see the module's text)."""
     found = kind(question, result, notes)
@@ -158,7 +184,7 @@ def framed(question: str, result: dict, notes: list[dict]) -> dict:
     #: A how-to the notes cannot answer says so and shows no note: a fact is not its steps (L-chat-370).
     howto = found == "world" and _how_to_unsaid(" ".join(question.split()).strip(" ?.!"), result, notes)
     shown = bool(result.get("grounding")) and not howto
-    parts = _lead_parts(found, shown, howto, result)
+    parts = _without_second_no(_lead_parts(found, shown, howto, result))
     line = [("template", "\n\n" if shown else " "), ("template", PHRASES["ood_capability"])]
     #: A no-answer still ends on its question back ("Could it be under another name?").
     asks_back = not shown and found == "world" and len(parts) > 1 and str(parts[-1][1]).rstrip().endswith("?")
