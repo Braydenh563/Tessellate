@@ -126,3 +126,27 @@ def test_a_lower_case_or_long_order_is_still_quoted():
     assert composer_frame.name_of({"content": "call mum about christmas plans"}).startswith("“")
     assert composer_frame.name_of({"content": "Call plumber"}) == "Call plumber"
     assert composer_frame.name_of({"content": "Call the plumber about the leak today"}).startswith("“")
+
+
+def test_linked_notes_count_the_stored_links(client, session, monkeypatch):
+    """Deep audit 1212 row 6: links made in the link panel live in the links
+    table, not the text; "which notes are linked" said none with six."""
+    from tessellate.core.database import EntryLink
+
+    r9.seed(session)
+    r9.fix_clock(monkeypatch)
+    a = manager.create_entry(session, "# Kyoto days\n\nFushimi Inari at sunrise.", category_name="Uncategorised")
+    b = manager.create_entry(session, "# Japan budget\n\nFlights and rail pass.", category_name="Uncategorised")
+    session.add(EntryLink(source_entry_id=a.id, target_entry_id=b.id))
+    session.commit()
+    text = r9.ask(client, "which notes are linked", notes_only=True)["text"]
+    assert "None of your notes" not in text and ("Kyoto days" in text or "Japan budget" in text), text
+
+
+def test_a_checklist_only_note_is_summarised_by_its_items():
+    """Deep audit 1212 row 7: "Packing list for Japan: Only a title" with five items."""
+    from tessellate.ai import composer_study
+
+    note = {"id": 5, "title": "Packing list for Japan", "content": "# Packing list for Japan\n\n- [ ] Passport\n- [x] Rail pass\n- [ ] Adapter\n- [ ] Yen\n- [x] Jacket"}
+    line = composer_study._summary_line(note)
+    assert "Only a title" not in line and "Five items, three still open: Passport" in line and "one more" in line, line

@@ -561,8 +561,16 @@ def _frame_matches(session: Session, question: str, notes: list[dict], match_inf
         if reason:
             reasons[a].setdefault(b, reason)
             reasons[b].setdefault(a, reason)
+    #: Every stored link, not only those among the shown notes, so "which notes
+    #: are linked" counts a link whose other end was not retrieved (deep audit 1212 row 6).
+    others: dict[int, set[int]] = {i: set() for i in ids}
+    for a, b in relations_repo.touching_any(session, set(ids)):
+        for end, other in ((a, b), (b, a)):
+            if end in others and other != end:
+                others[end].add(other)
     for note in notes:
         note["linked_to"] = linked[note["id"]]
+        note["link_count"] = len(others[note["id"]])
         #: What the person wrote of each link, for "why did I link these" (audit 1031 C49).
         note["link_reasons"] = reasons[note["id"]]
     for key, reason in composer_frame.reasons(question, notes, mode).items():
