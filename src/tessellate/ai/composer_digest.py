@@ -1318,9 +1318,7 @@ def _defining_first(asked: str, members: list) -> list:
     typed = [w for w in re.findall(r"[\w'-]+", asked.lower()) if any(t.startswith(w) or w.startswith(t) for t in terms)]
     rank = {id(v): max(_defines(v, terms), _defines(v, typed)) for v in members}
     best = max(rank.values())
-    if not best:
-        return members
-    return _lead_then_rest(members, rank, best, terms)
+    return _lead_then_rest(members, rank, best, terms) if best else members
 
 
 def _lead_then_rest(members: list, rank: dict, best: int, terms: list[str]) -> list:
