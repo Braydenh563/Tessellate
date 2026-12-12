@@ -35,3 +35,9 @@ def test_rename_refuses_reserved_words_and_leaves_members_alone():
     tools = _read("documents-code-tools.js")
     assert "DOC_RESERVED_WORDS" in tools and "is a reserved word" in tools
     assert 'text[ref.from - 1] === "."' in tools
+
+
+def test_saving_a_snippet_under_a_taken_name_asks_replace_or_keep_both():
+    """L-documents-219: Chromium showed the question for a second "dupname"; Keep both made a fifth row."""
+    kit = _read("documents-codekit.js")
+    assert "Replace its code, or keep both?" in kit and 'cancelLabel: "Keep both"' in kit
