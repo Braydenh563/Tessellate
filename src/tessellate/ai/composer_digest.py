@@ -108,8 +108,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         stems -= {composer._stem(w) for w in ("cost", "price", "pay", "paid", "charge", "much")}  # noqa: SLF001
     #: A timing or kind word counts less than the subject ("when are the designs coming": the designs, not the plumber who is coming).
     weight = composer_select._term_weights(sorted(stems))  # noqa: SLF001
-    #: A note a newer one corrects says the old value: "when's the dentist
-    #: now" is the moved slot, not the first booking (stress run 2026-10-30).
+    #: A note a newer one corrects says the old value: "when's the dentist now" is the moved slot, not the first booking (stress run 2026-10-30).
     old = composer_select.superseded(composer.subject_terms(clean(question)), list({id(f.view): f.view for f in facts}.values()))
 
     #: "is the dentist tomorrow" is about the note titled Dentist, though a to-do line is the one to say "dentist" (bt-compcomp-1109 item 3).
@@ -142,15 +141,11 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         newest_own = _sentence_day(f) if latest else date.min
         #: The sentence that holds the ask's own verb, in a note that holds the rest of the subject (R9-2).
         says_it = _says_the_ask(f, words, asks, stems, predicate)
-        #: "when did I bake banana bread": the sentence that says the whole
-        #: doing leads, whatever else the note holds (audit 1031 C16).
+        #: "when did I bake banana bread": the sentence that says the whole doing leads, whatever else the note holds (audit 1031 C16).
         acts = bool(did_ask and stems and all(composer._holds(st, set(f.sentence.words)) for st in stems))
-        #: A sentence that is itself a question answers none ("What are you reading
-        #: at the moment?" in an ice-breakers note, audit 1031 C18).
+        #: A sentence that is itself a question answers none ("What are you reading at the moment?" in an ice-breakers note, audit 1031 C18).
         asked_back = f.sentence.text.rstrip().endswith("?")
-        #: A bare list item ("Passport") is no news of a subject: prose leads a
-        #: latest ask. Said in the tuple itself: CodeQL lost the local in this
-        #: closure and read it as possibly unset.
+        #: A bare list item ("Passport") is no news of a subject: prose leads a latest ask. Said in the tuple itself: CodeQL lost the local in this closure and read it as possibly unset.
         titled = id(f.view) in titled_views
         #: The sentence that says the doing ("Currently reading Piranesi") beats the note that is only about it.
         doing_now = _says_now(going_on, f)
@@ -266,8 +261,7 @@ def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
         return False
     text = _unfilled(lead.sentence.text.strip().rstrip(".!"))
     if recognise_questions.set_for_later(text):
-        #: "Booked for 14 November" is a day set, not a thing done: said as
-        #: the day itself, never read back a year ("Back in November 2025").
+        #: "Booked for 14 November" is a day set, not a thing done: said as the day itself, never read back a year ("Back in November 2025").
         return False
     if re.match(r"(?:finally|then|eventually|also|at last)\s+\w+ed\b", text, re.I):
         #: "Finally finished the 5k": the writer did it.
@@ -278,13 +272,10 @@ def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
     if mine:
         body = mine.group(1)
     day = lead.view.written
-    #: A thing done is in the past of the note that tells it: "Planted
-    #: tomatoes on 5 October" in a note of 30 October is this year's 5 October,
-    #: never next year's (2026-10-30 sweep).
+    #: A thing done is in the past of the note that tells it: "Planted tomatoes on 5 October" in a note of 30 October is this year's 5 October, never next year's (2026-10-30 sweep).
     #: Read against the later of written and edited (E17): a log line added at an edit is no older than it.
     for found in _spans(body, factgraph._anchor(lead.view.note) or lead.view.written, "past"):
-        #: "Called mum, she is coming for Christmas": a day a preposition of
-        #: aim leads is where something is headed, not the day it happened
+        #: "Called mum, she is coming for Christmas": a day a preposition of aim leads is where something is headed, not the day it happened
         #: (audit 1031 C9); the note's own day stands.
         if _AIMED_AT.search(body[:found.start]):
             continue
