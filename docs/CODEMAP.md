@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9645, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13869, test files 4031, tests 28494, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9646, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13869, test files 4032, tests 28496, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9645)
+## Frontend functions (9646)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -3056,10 +3056,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `placeChatTime` | frontend/js/chat-time.js:60 |
 | `stampChatTimes` | frontend/js/chat-time.js:84 |
 
-### frontend/js/chat-turn-after.js (1)
+### frontend/js/chat-turn-after.js (2)
 
 | Name | File:line |
 |---|---|
+| `chatAddressFor` | frontend/js/chat-turn-after.js:23 |
 | `stoppedNextSteps` | frontend/js/chat-turn-after.js:8 |
 
 ### frontend/js/chat-turn-agent.js (5)
@@ -35525,7 +35526,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28494)
+## Tests (28496)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36062,6 +36063,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_recount_l125.py | 3 |
 | tests/test_chat_recount_l144.py | 11 |
 | tests/test_chat_regenerate_as_e60.py | 4 |
+| tests/test_chat_reload_address_1212.py | 2 |
 | tests/test_chat_reload_by_1693.py | 3 |
 | tests/test_chat_resume_controls.py | 6 |
 | tests/test_chat_route_capability_l65.py | 2 |

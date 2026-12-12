@@ -18,6 +18,12 @@
     );
   }
 
+  //: A new chat's first save (the checkpoint or the finished turn) makes the address #/chat/<id>,
+  //: so a reload reopens it rather than a new chat (L-chat-549).
+  function chatAddressFor(created) {
+    recordTabVisit("chat", `conv:${created.id}`, created.title || "", { refine: true });
+  }
+
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
   Object.assign(Kit.chatSendTurn.stage, {
     // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
@@ -361,6 +367,7 @@
           });
           convRef.id = created.id;
           if (viewing()) {
+            chatAddressFor(created);
             $("chat-title").textContent = created.title;
             renderChatUsage(created.tokens);
           }
@@ -460,7 +467,7 @@
             silent: true,
           });
           convRef.id = created.id;
-          if (viewing()) $("chat-title").textContent = created.title;
+          if (viewing()) chatAddressFor(created), ($("chat-title").textContent = created.title);
           applyPendingChatTitle(created.id, viewing());
           loadConversationList();
         } else if (t.checkpointed || opts.replaceLast) {
