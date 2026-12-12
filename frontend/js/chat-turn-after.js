@@ -326,7 +326,7 @@
 
       // Regenerate replaces the last turn; a normal send appends a new one.
       chatHistoryToSend.heldOffer = t.groundingSupport?.offer?.offer_id || "";
-      const turnRecord = { question, answer: answerRaw, objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}) };
+      const turnRecord = { question, answer: answerRaw, objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) };
       if (opts.replaceLast && convRef.turns.length) convRef.turns[convRef.turns.length - 1] = turnRecord;
       else convRef.turns.push(turnRecord);
       // Persist the finished turn so the chat survives restarts. A checkpoint

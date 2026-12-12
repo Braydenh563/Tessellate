@@ -105,6 +105,7 @@ async function helpChatStreamTurn({ pending, signal, body, line = null }) {
     asks: done?.asks || [],
     asks_to: done?.asks_to || "chat",
     tip: done?.tip || "",
+    held: Array.isArray(done?.held) ? done.held : null,
     shown: text,
   };
 }

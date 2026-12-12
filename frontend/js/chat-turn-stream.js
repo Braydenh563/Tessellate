@@ -302,6 +302,7 @@
         },
         onOffer: (event) => { t.chatOffer = event.offer || null; },
         onFrame: (frame) => { t.turnFrame = frame || null; },
+        onHeld: (held) => { t.held = Array.isArray(held) ? held : null; },
         onTip: (event) => { t.chatTip = event.text || ""; },
         onWhy: (event) => { t.whyLines = event.lines; },
         onWaiting: (event) => { if (!t.heard && viewing()) status.textContent = `Still waiting for the model, ${event.seconds} s. Stop, or ask again.`; },

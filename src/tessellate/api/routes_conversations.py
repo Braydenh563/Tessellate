@@ -196,6 +196,9 @@ class TurnBody(BaseModel):
     #: reading (O4). Bounded by the same model the live request uses.
     frame: TurnFrame | None = None
     objects: list[Annotated[str, Field(max_length=200)]] | None = Field(default=None, max_length=8)
+    #: The chat's held directives after this answer ("pirate"), so a reopened chat still holds them;
+    #: an empty list is kept too, since it says a stop came after (`ai/chat_directives.py`).
+    held: list[Annotated[str, Field(max_length=60)]] | None = Field(default=None, max_length=12)
 
     @field_validator("acts", mode="before")
     @classmethod
@@ -380,7 +383,8 @@ def _hydrate_acts(messages: list[dict]) -> None:
 def _frame_fields(turn: TurnBody) -> dict:
     """What the next turn leans on, kept only when the answer had any (O4)."""
     frame = turn.frame.model_dump() if turn.frame else {}
-    return {k: v for k, v in (("frame", frame if any(frame.values()) else None), ("objects", turn.objects)) if v}
+    kept = {k: v for k, v in (("frame", frame if any(frame.values()) else None), ("objects", turn.objects)) if v}
+    return kept | ({"held": turn.held} if turn.held is not None else {})
 
 
 def _lean(source: dict) -> dict:

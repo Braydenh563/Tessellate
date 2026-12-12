@@ -175,3 +175,27 @@ GAPS_META.update({
     "share-note": {"title": "Sharing a note", "path": "A note's menu, Download .md"},
 })
 
+#: Held directives (the owner, 2026-12-07, INBOX): said once in a conversation,
+#: kept for it on every surface (`ai/chat_directives.py`).
+GAPS_TOPICS.append({
+    "id": "held-directives",
+    "keywords": (
+        "talk like a pirate", "talking like a pirate", "stop talking like", "pirate", "24 hour time", "24 hour clock", "british spelling", "american spelling",
+        "be brief", "shorter answers", "talk normally", "stop that", "just this chat", "in this chat only",
+        "keep it for this chat", "speak to me like", "from now on", "metric units", "make it shorter",
+    ),
+    "body": (
+        "Tell any conversation how to answer and it keeps doing so there until you say stop: \"talk like a "
+        "pirate\", \"give me the time in 24 hour time\", \"use British spelling\", \"be brief\", \"use metric\", "
+        "\"dates day first\" or \"call me Captain in this chat\". It holds in Chat, Ask, the popup agent, the "
+        "Guide and the documents assistant, and a reopened chat still holds it. It asks once: Just this chat, "
+        "or Always. Always saves it in Settings, What it remembers, which every chat reads, the app's own "
+        "answers as well as the model's. \"Stop the pirate talk\" ends one; \"stop that\" or \"talk normally\" "
+        "ends them all; \"stop using British spelling\" turns a saved one off in this chat, and \"forget "
+        "British spelling\" turns it off for good. \"What's on today in 24 hour time\" is for that answer only, "
+        "and \"make it shorter\" says the last answer again. Notes, documents, drafts, autocorrect and edits "
+        "are never changed by any of it."
+    ),
+    "badge": {"label": "What it remembers", "section": "memory"},
+})
+GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "path": "Any chat, or Settings, What it remembers"}

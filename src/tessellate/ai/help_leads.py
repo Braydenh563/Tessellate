@@ -104,6 +104,7 @@ TOPIC_LEADS: dict[str, str] = {
     "personas": "Change how Atlas talks to you without changing what it knows.",
     "answer-style": "Choose how Atlas words its answers, from concise to detailed.",
     "memory": "Review and forget the facts and preferences Atlas has picked up from you.",
+    "held-directives": "Ask a chat to talk a certain way and it keeps to it until you say stop.",
     "learned": "See what Atlas worked out by itself from reading your notes.",
     "open-questions": "Find the questions your notes asked in passing and mark them answered or dropped.",
     "goals-lists": "Track each goal or list as a card with its items and a bar for how far along it is.",

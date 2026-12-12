@@ -31,7 +31,8 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_degrade, chat_extra, chat_turn_kind
+from tessellate.api import chat_degrade, chat_extra, chat_held, chat_turn_kind
+from tessellate.ai import chat_directives
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
 from tessellate.search import chunks as search_chunks
@@ -582,8 +583,14 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
         body.answer_from = "notes"
     _apply_scope(session, body)
     _apply_open(session, body)
-    req = _stream_request(body, session)
-    return _stop_when_gone(req, private_turn.stepped(_answer_lines(req), body.private))
+    #: Held directives ("talk like a pirate" until stopped, `api/chat_held.py`): one hook for Chat, Ask and the popup agent.
+    held = chat_held.begin(body, session)
+    if held is not None and held.reply is not None:
+        return chat_held.replied(held)
+    with chat_directives.scope(held):
+        req = _stream_request(body, session)
+    lines = private_turn.stepped(chat_directives.stepped(_answer_lines(req), held), body.private)
+    return _stop_when_gone(req, chat_held.shaped(lines, held, body.question))
 
 
 async def _stop_when_gone(req, lines):  # noqa: ANN001
