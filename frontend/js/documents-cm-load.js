@@ -516,6 +516,8 @@
     const CM = window.CM6;
     const field = CM?.commands?.historyField;
     if (typeof undoStorePut !== "function" || !field || !docCmView || docHistoryOwner == null) return;
+    //: A private document's history holds its words in plain text: kept for this session only (L-documents-186).
+    if (currentDoc?.is_private) return;
     try {
       //: Serialised at the store's pause, not per keystroke (audit 1028 D6).
       const state = docCmView.state;

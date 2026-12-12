@@ -29,3 +29,10 @@ def test_private_spaces_closing_closes_the_open_private_document():
     # A save refused with 423 is the same moment, not a kept copy of private words.
     assert 'error?.status === 423 && currentDoc?.is_private) return privateSpaces("closed")' in _js("documents-save.js")
 
+
+
+def test_a_private_documents_undo_history_never_reaches_indexeddb():
+    """L-documents-186: `memorymap-undo` held a private document's text while its space was locked."""
+    persist = _js("documents-cm-load.js").split("function docHistoryPersist()")[1].split("\n  }\n")[0]
+    assert "if (currentDoc?.is_private) return;" in persist
+    assert persist.index("currentDoc?.is_private") < persist.index("undoStorePut(")
