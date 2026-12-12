@@ -13,6 +13,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "add a card to the Japan board" asks which note and a named board takes the card; "make a table of my budget" says a model is needed; "show me the graph" opens the graph, not chart help (L-chat-500).
 - Chat: acts read ordinary phrasings through one synonym table ("shelve the boiler note", "mark it as urgent", "jump to settings", "condense the note"); every class tested reads at least 17 of 20, up from 9 to 16 (L-chat-531).
 - Chat: one whole-notebook scanner: the money and checklist pools read through `composer_money.recorded_notes`; the copy in `chat_pool` is gone (2 files, 12 lines fewer; L-chat-506).
+- Notes: a facts line that is over drops the time's " · edited" first (its title says it too), so the "Tag with Atlas" offer keeps its words on a 398px card in a wider system font (tagoffer with DejaVu Sans as system-ui: 24 to 109px).
+- Sweeps: companionscroll reads the point the companion touches its card, not its corner, so a drop eased to fit a small perch (0.75, about its seat) is not glue error (CI 19.7px on a card that never moved, now 0).
+- Tour: the Dashboard's Widgets step lights the first widget, not the whole grid (2,684px tall at 390), so its card no longer covers its own cut-out; Customise when no widget shows (toursteps, 3 faults to 0).
+- Boards: a long, short item (a one-line text box, 300 by 50) keeps all eight grips; only an item under 96 wide and 64 high thins to its corners (canvasconventions 12b, 4 to 8 grips).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 
