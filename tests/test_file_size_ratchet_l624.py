@@ -17,9 +17,14 @@ CAPS = json.loads((ROOT / "tests" / "file_size_caps.json").read_text(encoding="u
 
 
 def _lengths() -> dict[str, int]:
-    names = subprocess.run(
-        ["git", "ls-files", "src/*.py", "frontend/js/*.js"], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.split()
+    #: `gate.sh --staged` lints a `git checkout-index` copy, which is not a repository and holds only
+    #: tracked files, so there the same pathspecs are globbed (git's `*` crosses `/`, as rglob does).
+    if (ROOT / ".git").exists():
+        names = subprocess.run(
+            ["git", "ls-files", "src/*.py", "frontend/js/*.js"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.split()
+    else:
+        names = [p.relative_to(ROOT).as_posix() for d, g in (("src", "*.py"), ("frontend/js", "*.js")) for p in (ROOT / d).rglob(g)]
     return {n: len((ROOT / n).read_text(encoding="utf-8").splitlines()) for n in names if (ROOT / n).exists()}
 
 
