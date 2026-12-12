@@ -136,7 +136,7 @@ function showSettingsSection(name) {
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
   setTimeout(() => {
     const jump = document.getElementById("settings-jump");
-    if (jump) echoSettingsPaneTitle(jump);
+    if (jump) window.echoSettingsPaneTitle?.(jump);
   }, 0);
   // Part of the same back/forward stack every tab and sub-tab already lives
   // in (app.js's tabHistory): asked for directly. Safe to call on every

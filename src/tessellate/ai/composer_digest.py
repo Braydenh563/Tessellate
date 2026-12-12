@@ -106,8 +106,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     if isinstance(cue, _MoneyCue):
         #: "what does the hotel cost" is about the hotel; "cost" is the ask.
         stems -= {composer._stem(w) for w in ("cost", "price", "pay", "paid", "charge", "much")}  # noqa: SLF001
-    #: A timing or kind word counts less than the subject ("when are the
-    #: designs coming": the designs, not the plumber who is coming).
+    #: A timing or kind word counts less than the subject ("when are the designs coming": the designs, not the plumber who is coming).
     weight = composer_select._term_weights(sorted(stems))  # noqa: SLF001
     #: A note a newer one corrects says the old value: "when's the dentist
     #: now" is the moved slot, not the first booking (stress run 2026-10-30).
@@ -126,8 +125,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     going_on = re.compile(rf"\b{re.escape(going.group(1))}\b", re.I) if going else None
     now_ask = bool(_WHEN_NOW.match(clean(question))) and _TODAY.get() is not None
     last_ask = bool(_WHEN_LAST.match(clean(question)))
-    #: "what is Project Atlas" is the note titled that, whatever other note repeats the name (round 1 D1).
-    #: Only a "what/who is X" ask: any other ask is weighed by what the lines say (review 1).
+    #: "what is Project Atlas" is the note titled that, whatever other note repeats the name (round 1 D1); only a "what/who is X" ask (review 1).
     titled_views = {id(f.view) for f in facts if names_a_thing and _defines(f.view, subject_words) == 2}
     defined = _defining(subject_words if names_a_thing else [])
 
