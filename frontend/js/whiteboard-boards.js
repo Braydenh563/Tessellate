@@ -542,7 +542,7 @@
         //: actually measured).
         if (root) wbCenterOn(wbItemBBox("object", root), { animate: false });
         //: One line and an action (U41, the owner 2026-11-03): the typing keys are in the Guide's map keys topic.
-        toast(`Mind map "${board.title}" created. Tab adds a branch, Enter one beside it.`, false, { action: ["All keys", () => askAtlas("Mind map keys and controls")] });
+        toast(`Mind map "${board.title}" created. Tab adds a branch. Enter keeps the name, Enter again adds one beside it.`, false, { action: ["All keys", () => askAtlas("Mind map keys and controls")] });
       } else {
         toast(`Board "${board.title}" created.`);
       }
