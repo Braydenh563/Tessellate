@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9703, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13975, test files 4129, tests 28946, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9704, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13975, test files 4130, tests 28952, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9703)
+## Frontend functions (9704)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -467,42 +467,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `assistantAvatar` | frontend/js/chat-agent.js:359 |
-| `cardTextPreview` | frontend/js/chat-agent.js:596 |
-| `changeDiff` | frontend/js/chat-agent.js:403 |
-| `chatHeadIsAtlas` | frontend/js/chat-agent.js:333 |
-| `chatHeadKey` | frontend/js/chat-agent.js:338 |
+| `assistantAvatar` | frontend/js/chat-agent.js:368 |
+| `cardTextPreview` | frontend/js/chat-agent.js:605 |
+| `changeDiff` | frontend/js/chat-agent.js:412 |
+| `chatHeadIsAtlas` | frontend/js/chat-agent.js:342 |
+| `chatHeadKey` | frontend/js/chat-agent.js:347 |
 | `chatPositions` | frontend/js/chat-agent.js:99 |
-| `clearDraftTarget` | frontend/js/chat-agent.js:839 |
-| `dropChatBubble` | frontend/js/chat-agent.js:286 |
+| `clearDraftTarget` | frontend/js/chat-agent.js:848 |
+| `dropChatBubble` | frontend/js/chat-agent.js:295 |
 | `followBottom` | frontend/js/chat-agent.js:39 |
 | `followReleased` | frontend/js/chat-agent.js:28 |
-| `isImageCardUrl` | frontend/js/chat-agent.js:588 |
+| `isImageCardUrl` | frontend/js/chat-agent.js:597 |
 | `keepAtBottom` | frontend/js/chat-agent.js:123 |
 | `nestedTakesWheelUp` | frontend/js/chat-agent.js:33 |
 | `noteChatPosition` | frontend/js/chat-agent.js:104 |
-| `notebookCard` | frontend/js/chat-agent.js:219 |
-| `paintAssistantAvatar` | frontend/js/chat-agent.js:379 |
-| `paintAssistantHeads` | frontend/js/chat-agent.js:395 |
-| `paintDraftStepBack` | frontend/js/chat-agent.js:915 |
-| `paintUserMarks` | frontend/js/chat-agent.js:257 |
-| `paneWordCount` | frontend/js/chat-agent.js:855 |
-| `pushDraftUndo` | frontend/js/chat-agent.js:879 |
-| `putDraftBack` | frontend/js/chat-agent.js:904 |
-| `renderDraftSources` | frontend/js/chat-agent.js:758 |
-| `renderDraftTarget` | frontend/js/chat-agent.js:826 |
-| `renderDraftVersions` | frontend/js/chat-agent.js:790 |
-| `repaintAssistantAvatars` | frontend/js/chat-agent.js:386 |
-| `restoreDraftLocally` | frontend/js/chat-agent.js:727 |
-| `saveDraftLocally` | frontend/js/chat-agent.js:705 |
-| `setDraftStatus` | frontend/js/chat-agent.js:847 |
-| `showWaiting` | frontend/js/chat-agent.js:608 |
-| `sourceHost` | frontend/js/chat-agent.js:673 |
+| `notebookCard` | frontend/js/chat-agent.js:228 |
+| `paintAssistantAvatar` | frontend/js/chat-agent.js:388 |
+| `paintAssistantHeads` | frontend/js/chat-agent.js:404 |
+| `paintDraftStepBack` | frontend/js/chat-agent.js:924 |
+| `paintUserMarks` | frontend/js/chat-agent.js:266 |
+| `paneWordCount` | frontend/js/chat-agent.js:864 |
+| `pushDraftUndo` | frontend/js/chat-agent.js:888 |
+| `putDraftBack` | frontend/js/chat-agent.js:913 |
+| `renderDraftSources` | frontend/js/chat-agent.js:767 |
+| `renderDraftTarget` | frontend/js/chat-agent.js:835 |
+| `renderDraftVersions` | frontend/js/chat-agent.js:799 |
+| `repaintAssistantAvatars` | frontend/js/chat-agent.js:395 |
+| `restoreDraftLocally` | frontend/js/chat-agent.js:736 |
+| `saveDraftLocally` | frontend/js/chat-agent.js:714 |
+| `setDraftStatus` | frontend/js/chat-agent.js:856 |
+| `showWaiting` | frontend/js/chat-agent.js:617 |
+| `sourceHost` | frontend/js/chat-agent.js:682 |
 | `syncChatJumpLatest` | frontend/js/chat-agent.js:145 |
-| `thinkingFold` | frontend/js/chat-agent.js:292 |
-| `thinkingPaint` | frontend/js/chat-agent.js:306 |
-| `updateDraftCount` | frontend/js/chat-agent.js:861 |
-| `userMarkSeed` | frontend/js/chat-agent.js:246 |
+| `thinkingFold` | frontend/js/chat-agent.js:301 |
+| `thinkingPaint` | frontend/js/chat-agent.js:315 |
+| `updateDraftCount` | frontend/js/chat-agent.js:870 |
+| `userMarkSeed` | frontend/js/chat-agent.js:255 |
 
 ### frontend/js/chat-attach.js (48)
 
@@ -636,46 +636,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `addReminder` | frontend/js/shell-reminders.js:1569 |
+| `addReminder` | frontend/js/shell-reminders.js:1572 |
 | `armMinuteTick` | frontend/js/shell-reminders.js:41 |
-| `clipText` | frontend/js/shell-reminders.js:870 |
-| `curtainShell` | frontend/js/shell-reminders.js:1711 |
-| `defaultDueValue` | frontend/js/shell-reminders.js:1620 |
+| `clipText` | frontend/js/shell-reminders.js:873 |
+| `curtainShell` | frontend/js/shell-reminders.js:1714 |
+| `defaultDueValue` | frontend/js/shell-reminders.js:1623 |
 | `edgeFadeRead` | frontend/js/shell-reminders.js:449 |
 | `edgeFadeWire` | frontend/js/shell-reminders.js:486 |
 | `glideStrip` | frontend/js/shell-reminders.js:340 |
-| `liftLockScreen` | frontend/js/shell-reminders.js:1735 |
-| `loadReminders` | frontend/js/shell-reminders.js:965 |
+| `liftLockScreen` | frontend/js/shell-reminders.js:1738 |
+| `loadReminders` | frontend/js/shell-reminders.js:968 |
 | `markScrollEdge` | frontend/js/shell-reminders.js:564 |
 | `markTabBarRecede` | frontend/js/shell-reminders.js:639 |
-| `notePreviewText` | frontend/js/shell-reminders.js:905 |
-| `nudgeDue` | frontend/js/shell-reminders.js:1515 |
+| `notePreviewText` | frontend/js/shell-reminders.js:908 |
+| `nudgeDue` | frontend/js/shell-reminders.js:1518 |
 | `onScrollEdge` | frontend/js/shell-reminders.js:671 |
-| `openCalendarPage` | frontend/js/shell-reminders.js:1341 |
-| `presetDate` | frontend/js/shell-reminders.js:1403 |
-| `previewBlocks` | frontend/js/shell-reminders.js:897 |
-| `refreshMediaSession` | frontend/js/shell-reminders.js:1675 |
-| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1536 |
-| `relativeWhen` | frontend/js/shell-reminders.js:1383 |
-| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1524 |
-| `reminderDueText` | frontend/js/shell-reminders.js:1378 |
-| `reminderFocusBack` | frontend/js/shell-reminders.js:1070 |
-| `reminderFocusHeld` | frontend/js/shell-reminders.js:1062 |
-| `reminderItem` | frontend/js/shell-reminders.js:1152 |
-| `reminderMadeUndo` | frontend/js/shell-reminders.js:1560 |
-| `reminderPutUndoably` | frontend/js/shell-reminders.js:1548 |
-| `reminderTarget` | frontend/js/shell-reminders.js:1358 |
+| `openCalendarPage` | frontend/js/shell-reminders.js:1344 |
+| `presetDate` | frontend/js/shell-reminders.js:1406 |
+| `previewBlocks` | frontend/js/shell-reminders.js:900 |
+| `refreshMediaSession` | frontend/js/shell-reminders.js:1678 |
+| `refreshReminderDefaults` | frontend/js/shell-reminders.js:1539 |
+| `relativeWhen` | frontend/js/shell-reminders.js:1386 |
+| `reminderComposeIsPristine` | frontend/js/shell-reminders.js:1527 |
+| `reminderDueText` | frontend/js/shell-reminders.js:1381 |
+| `reminderFocusBack` | frontend/js/shell-reminders.js:1073 |
+| `reminderFocusHeld` | frontend/js/shell-reminders.js:1065 |
+| `reminderItem` | frontend/js/shell-reminders.js:1155 |
+| `reminderMadeUndo` | frontend/js/shell-reminders.js:1563 |
+| `reminderPutUndoably` | frontend/js/shell-reminders.js:1551 |
+| `reminderTarget` | frontend/js/shell-reminders.js:1361 |
 | `revealActiveTab` | frontend/js/shell-reminders.js:303 |
-| `safeMdSlice` | frontend/js/shell-reminders.js:784 |
-| `setDue` | frontend/js/shell-reminders.js:1452 |
+| `safeMdSlice` | frontend/js/shell-reminders.js:787 |
+| `setDue` | frontend/js/shell-reminders.js:1455 |
 | `startClockTicker` | frontend/js/shell-reminders.js:77 |
 | `startMinuteTicker` | frontend/js/shell-reminders.js:60 |
 | `stopClockTicker` | frontend/js/shell-reminders.js:81 |
-| `stripFrontmatter` | frontend/js/shell-reminders.js:880 |
-| `syncDueFromParts` | frontend/js/shell-reminders.js:1466 |
+| `stripFrontmatter` | frontend/js/shell-reminders.js:883 |
+| `syncDueFromParts` | frontend/js/shell-reminders.js:1469 |
 | `syncEdgeFade` | frontend/js/shell-reminders.js:458 |
-| `syncPartsFromDue` | frontend/js/shell-reminders.js:1458 |
-| `syncScrollEdges` | frontend/js/shell-reminders.js:725 |
+| `syncPartsFromDue` | frontend/js/shell-reminders.js:1461 |
+| `syncScrollEdges` | frontend/js/shell-reminders.js:728 |
 | `syncTabOverflowFade` | frontend/js/shell-reminders.js:281 |
 | `tabBarMode` | frontend/js/shell-reminders.js:244 |
 | `tabBarRead` | frontend/js/shell-reminders.js:252 |
@@ -683,12 +683,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tabContentWidth` | frontend/js/shell-reminders.js:221 |
 | `tabRowSpace` | frontend/js/shell-reminders.js:154 |
 | `tickClocks` | frontend/js/shell-reminders.js:12 |
-| `toLocalInputValue` | frontend/js/shell-reminders.js:1396 |
-| `updateDueReadout` | frontend/js/shell-reminders.js:1478 |
-| `updateReminderBadge` | frontend/js/shell-reminders.js:1117 |
-| `wikiLinkLabel` | frontend/js/shell-reminders.js:831 |
-| `wikiLinkShown` | frontend/js/shell-reminders.js:857 |
-| `wikiLinkTarget` | frontend/js/shell-reminders.js:848 |
+| `toLocalInputValue` | frontend/js/shell-reminders.js:1399 |
+| `updateDueReadout` | frontend/js/shell-reminders.js:1481 |
+| `updateReminderBadge` | frontend/js/shell-reminders.js:1120 |
+| `wikiLinkLabel` | frontend/js/shell-reminders.js:834 |
+| `wikiLinkShown` | frontend/js/shell-reminders.js:860 |
+| `wikiLinkTarget` | frontend/js/shell-reminders.js:851 |
 
 ### frontend/js/markdown.js (34)
 
@@ -1637,52 +1637,53 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderEvidenceView` | frontend/js/answer-ground.js:179 |
 | `setAnsweredBy` | frontend/js/answer-ground.js:454 |
 
-### frontend/js/answer-kit.js (42)
+### frontend/js/answer-kit.js (43)
 
 | Name | File:line |
 |---|---|
-| `addAssistantBubble` | frontend/js/answer-kit.js:842 |
-| `agentRunStep` | frontend/js/answer-kit.js:1492 |
-| `agentRunTitle` | frontend/js/answer-kit.js:1470 |
-| `agentRunTool` | frontend/js/answer-kit.js:1524 |
-| `applyPendingChatTitle` | frontend/js/answer-kit.js:1444 |
-| `applyPlanMode` | frontend/js/answer-kit.js:1462 |
+| `addAssistantBubble` | frontend/js/answer-kit.js:855 |
+| `agentRunStep` | frontend/js/answer-kit.js:1505 |
+| `agentRunTitle` | frontend/js/answer-kit.js:1483 |
+| `agentRunTool` | frontend/js/answer-kit.js:1537 |
+| `applyPendingChatTitle` | frontend/js/answer-kit.js:1457 |
+| `applyPlanMode` | frontend/js/answer-kit.js:1475 |
 | `assistantLabel` | frontend/js/answer-kit.js:388 |
-| `buildFollowupStrip` | frontend/js/answer-kit.js:1363 |
+| `buildFollowupStrip` | frontend/js/answer-kit.js:1376 |
 | `chatHistoryToSend` | frontend/js/answer-kit.js:344 |
-| `chatKeptPagesRow` | frontend/js/answer-kit.js:1055 |
+| `chatKeptPagesRow` | frontend/js/answer-kit.js:1068 |
 | `chatMessageActions` | frontend/js/answer-kit.js:393 |
-| `chatScrollToEnd` | frontend/js/answer-kit.js:781 |
-| `chatSourcesFrom` | frontend/js/answer-kit.js:903 |
-| `chatSourcesPanel` | frontend/js/answer-kit.js:1110 |
-| `chatTurnObjects` | frontend/js/answer-kit.js:1306 |
-| `followupChain` | frontend/js/answer-kit.js:1379 |
-| `followupParent` | frontend/js/answer-kit.js:1373 |
-| `followupStrip` | frontend/js/answer-kit.js:1351 |
-| `isStreamingConversation` | frontend/js/answer-kit.js:1396 |
-| `livingInterval` | frontend/js/answer-kit.js:660 |
-| `messageMetaLine` | frontend/js/answer-kit.js:483 |
-| `metaItem` | frontend/js/answer-kit.js:449 |
-| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1426 |
-| `paintNamedHead` | frontend/js/answer-kit.js:822 |
-| `paintPersonaAvatar` | frontend/js/answer-kit.js:810 |
-| `progressLine` | frontend/js/answer-kit.js:681 |
-| `reattachStreamingTurn` | frontend/js/answer-kit.js:1407 |
-| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1329 |
-| `renderFollowups` | frontend/js/answer-kit.js:1315 |
-| `restoreChatPosition` | frontend/js/answer-kit.js:770 |
-| `rewriteAnswerWith` | frontend/js/answer-kit.js:641 |
-| `savedPersona` | frontend/js/answer-kit.js:806 |
-| `sourceLines` | frontend/js/answer-kit.js:890 |
-| `sourcesByFirstMention` | frontend/js/answer-kit.js:1028 |
-| `sourcesFoundBy` | frontend/js/answer-kit.js:1103 |
-| `startPlannedRun` | frontend/js/answer-kit.js:1421 |
+| `chatScrollToEnd` | frontend/js/answer-kit.js:794 |
+| `chatSourcesFrom` | frontend/js/answer-kit.js:916 |
+| `chatSourcesPanel` | frontend/js/answer-kit.js:1123 |
+| `chatTurnObjects` | frontend/js/answer-kit.js:1319 |
+| `followupChain` | frontend/js/answer-kit.js:1392 |
+| `followupParent` | frontend/js/answer-kit.js:1386 |
+| `followupStrip` | frontend/js/answer-kit.js:1364 |
+| `isStreamingConversation` | frontend/js/answer-kit.js:1409 |
+| `livingInterval` | frontend/js/answer-kit.js:664 |
+| `messageMetaLine` | frontend/js/answer-kit.js:487 |
+| `metaItem` | frontend/js/answer-kit.js:453 |
+| `noticeUnwatchedAnswer` | frontend/js/answer-kit.js:1439 |
+| `paintNamedHead` | frontend/js/answer-kit.js:835 |
+| `paintPersonaAvatar` | frontend/js/answer-kit.js:823 |
+| `progressFadeIn` | frontend/js/answer-kit.js:688 |
+| `progressLine` | frontend/js/answer-kit.js:696 |
+| `reattachStreamingTurn` | frontend/js/answer-kit.js:1420 |
+| `refreshFollowupVisibility` | frontend/js/answer-kit.js:1342 |
+| `renderFollowups` | frontend/js/answer-kit.js:1328 |
+| `restoreChatPosition` | frontend/js/answer-kit.js:783 |
+| `rewriteAnswerWith` | frontend/js/answer-kit.js:645 |
+| `savedPersona` | frontend/js/answer-kit.js:819 |
+| `sourceLines` | frontend/js/answer-kit.js:903 |
+| `sourcesByFirstMention` | frontend/js/answer-kit.js:1041 |
+| `sourcesFoundBy` | frontend/js/answer-kit.js:1116 |
+| `startPlannedRun` | frontend/js/answer-kit.js:1434 |
 | `streamChat` | frontend/js/answer-kit.js:36 |
 | `streamChatEvents` | frontend/js/answer-kit.js:80 |
-| `toolPhaseVerb` | frontend/js/answer-kit.js:674 |
-| `userMarkEl` | frontend/js/answer-kit.js:793 |
-| `verificationRow` | frontend/js/answer-kit.js:1482 |
-| `webPageContextBlock` | frontend/js/answer-kit.js:649 |
+| `toolPhaseVerb` | frontend/js/answer-kit.js:678 |
+| `userMarkEl` | frontend/js/answer-kit.js:806 |
+| `verificationRow` | frontend/js/answer-kit.js:1495 |
+| `webPageContextBlock` | frontend/js/answer-kit.js:653 |
 
 ### frontend/js/answer-tools.js (14)
 
@@ -2976,12 +2977,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `chatGhostAccept` | frontend/js/chat-ghost.js:75 |
+| `chatGhostAccept` | frontend/js/chat-ghost.js:76 |
 | `chatGhostHide` | frontend/js/chat-ghost.js:44 |
-| `chatGhostPlace` | frontend/js/chat-ghost.js:49 |
+| `chatGhostPlace` | frontend/js/chat-ghost.js:50 |
 | `chatGhostPool` | frontend/js/chat-ghost.js:9 |
 | `chatGhostRest` | frontend/js/chat-ghost.js:25 |
-| `openChatGhost` | frontend/js/chat-ghost.js:87 |
+| `openChatGhost` | frontend/js/chat-ghost.js:88 |
 
 ### frontend/js/chat-late.js (2)
 
@@ -16335,7 +16336,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/09-editor.css | 1716 |
 | frontend/css/10-responsive.css | 636 |
 | frontend/css/agent-runs-lazy.css | 223 |
-| frontend/css/answer-foot-lazy.css | 235 |
+| frontend/css/answer-foot-lazy.css | 274 |
 | frontend/css/appearance-panel-lazy.css | 364 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 392 |
@@ -35775,7 +35776,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28946)
+## Tests (28952)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36311,6 +36312,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_order_180.py | 11 |
 | tests/test_chat_organisation.py | 15 |
 | tests/test_chat_organise.py | 7 |
+| tests/test_chat_perf_534.py | 6 |
 | tests/test_chat_persona_marks.py | 5 |
 | tests/test_chat_pick_history.py | 4 |
 | tests/test_chat_plan_recount.py | 2 |

@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Speed: a streamed Chat turn at 4x CPU no longer restyles the page at every pin (the pane's scroll set the root `data-scrolling` flag, which restyled every `li` and made the companion redraw its 926-part picture), the jump pill reads before it writes, and a status change fades by a Web Animation instead of a forced reflow; longest task over a 22-message transcript 279 to 125 ms (five runs before: 199 to 324; two after: 125, 153), one idle keystroke writes nothing (L-chat-534).
+- Chat: on a phone (600px and under) an answer's head is one line, Copy and the three dots, and its foot is one line, so a one-line answer is 292px tall, not 391 (head 118 to 44, foot 77 to 52; L-chat-542).
 - Chat: "uncategorised notes", "notes without a category" and "unfiled notes" list the notes with no category; "what is left" counts every unticked item past the newest 400 notes; a category answer leaves archived notes out (L-general-526).
 - Speed: the theme toggle no longer flushes style in the click (forced layout 148/227/50 to 0 ms at 4x) and closing Find focuses its opener 50 ms later (74/99/80 to 0 ms); the help popover reads all its boxes before its writes (L-general-501, 502, 503).
 - Chat: one fallback per answer: an out-of-domain answer drops a second "nothing found" paragraph, and a month or weekday no longer reads as a name the notes lack, so "what is happening on 24 November" is a plain date list (L-chat-557).
