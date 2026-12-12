@@ -105,3 +105,42 @@ def test_a_question_reads_a_calendar_holiday_as_its_window_or_its_topic():
     assert composer_notes._window("what did I write on anzac day", TODAY)[:2] == (date(2026, 4, 25), date(2026, 4, 25))  # noqa: SLF001
     assert recognise_windows.a_topic_phrase("who is coming for anzac day", "anzac day")
     assert not recognise_windows.a_topic_phrase("what did I do on anzac day", "anzac day")
+
+
+@pytest.mark.parametrize(
+    ("phrase", "locale", "day"),
+    [
+        ("labour day", "en-NZ", date(2027, 10, 25)),
+        ("labour day", "en-CA", date(2027, 9, 6)),
+        ("labour day", "en-US", date(2027, 9, 6)),
+        ("king's birthday", "en-NZ", date(2027, 6, 7)),
+        ("kings birthday", "en_NZ", date(2027, 6, 7)),
+    ],
+)
+def test_a_country_bound_holiday_reads_the_locales_country(phrase, locale, day):
+    """L-timeline-17: Labour Day and King's Birthday differ by country, so the locale's region picks the calendar."""
+    found = recognise.span(phrase, TODAY, "future", locale)
+    assert found is not None and found[0] == found[1] == day, found
+
+
+@pytest.mark.parametrize(("phrase", "locale"), [("labour day", "en"), ("king's birthday", "en-US"), ("labour day", "en-GB")])
+def test_a_country_bound_holiday_with_no_calendar_reads_as_nothing(phrase, locale):
+    assert recognise.span(phrase, TODAY, "future", locale) is None
+
+
+@pytest.mark.parametrize(
+    ("said", "words"),
+    [
+        ("call mum on christmas please", "Call mum please"),
+        ("call mum on christmas eve please", "Call mum please"),
+        ("call mum on diwali please", "Call mum please"),
+        ("call mum on christmas", "Call mum"),
+    ],
+)
+def test_a_holiday_cut_takes_its_preposition_with_it(said, words):
+    from datetime import datetime
+
+    from tessellate.ai import recognise_reminders
+
+    got = recognise_reminders.parse_reminder_text(said, datetime(2026, 11, 14, 9))
+    assert got is not None and got["text"] == words, got

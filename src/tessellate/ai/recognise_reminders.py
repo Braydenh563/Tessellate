@@ -161,13 +161,15 @@ def _reminder_instant(text: str, now: datetime, locale: str | None, tense: str, 
 
 def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     """The reminder's own words (the time cut out) and its priority."""
-    cuts = [(s.start, s.end) for s in spans if _is_time_words(s, text, spans)]
+    #: A holiday span is the bare name, so the "on" before it goes too, or "Call mum on please" is left.
+    cuts = [(_lead_prep(text, s.start) if _HOLIDAY.match(s.text.lower()) else s.start, s.end) for s in spans if _is_time_words(s, text, spans)]
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
         priority = said.group(1).lower()
         cuts.append(said.span())
     rest = text
+    #: A holiday span is the bare name, so "on" before it would be left stranded ("Call mum on please").
     for start, end in sorted(cuts, reverse=True):
         rest = rest[:start] + " " + rest[end:]
     rest = strip_lead(re.sub(r"\s+", " ", rest).strip(" ,.;:-"))
@@ -175,6 +177,12 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     if not any(s.kind == "recurrence" for s in spans):
         rest = _keep_due_day(rest, [s.text for s in sorted(spans, key=lambda s: s.start) if _is_time_words(s, text, spans)])
     return (rest or text.strip() or "Reminder"), priority
+
+
+def _lead_prep(text: str, start: int) -> int:
+    """Where a cut starts once the "on", "at" or "by" right before it goes too."""
+    found = re.search(r"\b(?:on|at|by)\s+\Z", text[:start], re.I)
+    return found.start() if found else start
 
 
 _CLOCK_TAIL = lazy_compile(r"(?<!\s)\s+(?:(?:at\s+)?\d{1,2}(?::\d{2})?\s*(?:am|pm)|at\s+\d{1,2}(?::\d{2})?|\d{1,2}:\d{2})\Z", re.I)
