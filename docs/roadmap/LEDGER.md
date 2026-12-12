@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 1 | 0 | 0 |
 | documents | 0 | 48 | 0 | 0 | 0 | 48 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 21 | 0 | 0 | 0 | 21 |
+| ui-modernisation | 0 | 20 | 0 | 0 | 0 | 20 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 14 | 0 | 0 | 1 | 14 |
 | general | 0 | 55 | 2 | 0 | 0 | 57 |
-| all | 0 | 199 | 2 | 1 | 1 | 201 |
+| all | 0 | 198 | 2 | 1 | 1 | 200 |
 
 ## graph
 - [ ] **L-graph-67** `graph` open, L: Opening the map blocks the main thread for seconds at 4x CPU (long tasks up to 2.6 s at 500 notes). From deep audit 2026-12-12 graph (med, perf, run). Evidence: renderGraph graph-render.js:165, graph-worker.js. 4x CPU throttle, 1440x900: 40 notes first paint 3.0 s, settled 11.7 s, 35 long tasks (max 3,094 ms); 500 notes first paint 3.5 s, settled 10.8 s, 51 long tasks (max 2,617 ms, 15 over 200 ms, sum 14.2 s); 2,000 notes with cached positions first paint 4.6 s, 45 long tasks (max 1,445 ms), then 16 more long tasks (max 206 ms, frame p50 100 ms) in the next 3 s while it settles; the first open with no cache took 27.8 s to first paint and 63.5 s to settle with 114 long tasks (max 9,444 ms) under load 30, a ceiling. Unthrottled renderer CPU to rest: 2.5 s main at 500, 2.9 s main plus 2.2 s worker at 2,000. Fix class: first frame from cached positions before anything else, the rest in slices under 50 ms. Effort M Re-measured 2026-12-12 on an idle machine (load 1, lane D): 4x CPU, 1440x900, 2,000 notes, first open: 27 to 40 long tasks, max 434 to 490 ms, 4 to 5 over 200 ms, sum 4.0 to 5.1 s, so the audit's 2.6 s and 9.4 s maxima were the load of 30. What is left is per frame, not a single block: a settling frame is 150 to 1,090 ms, of it gcDraw 300 to 440 ms (gcSeatLabels about half: gcPlaceLabels, gcLabelItems, gcLabelFar, gcLabelCallouts) and the canvas commit about 90 ms; the data step after the read is 740 ms (renderGraphCanvas 205, garbage collection 157). Slicing label seating across frames or into the worker is a renderer change of size L, not done in lane D.
@@ -154,7 +154,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-431** `ui-modernisation` open, S: Library 180-note cap contradicts page size and pager. From deep-audit-shell 2026-12-12 #17. Evidence: Library 'Showing the newest 180 of 265' with 'All items' and 'Page 1 of 1'
 - [ ] **L-ui-modernisation-434** `ui-modernisation` open, S: Copy: old backup file name, doubled export wording, settings search counts, onboarding offline claim, week title one month. From deep-audit-shell 2026-12-12 #20. Evidence: #export-backup-zip memorymap_backup.zip; 'Notebook export exported'; '1 setting in 0 sections'; week 30 Nov-6 Dec titled November
 - [ ] **L-ui-modernisation-435** `ui-modernisation` open, S: Guided tour has no Dashboard section. From deep-audit-shell 2026-12-12 #21. Evidence: tour 41 steps, none in #tab-dashboard
-- [ ] **L-ui-modernisation-442** `ui-modernisation` open, M: Mind map task and note controls under touch floor at fit zoom. From deep-audit-ux 2026-12-12. Evidence: #7 .wb-map-task 11 px at 64% zoom Not fixed (fix-ux1): no zoom variable exists; the ::after reach (library-lazy.css:11811, inset -4px) needs the map zoom fed to CSS from whiteboard-map JS.
 - [ ] **L-ui-modernisation-444** `ui-modernisation` open, S: Graph legend scrolls with no cue. From deep-audit-ux 2026-12-12. Evidence: #10 #graph-legend max-height 66.56 px, 3 of 9 visible at 390 Not fixed (fix-ux1): cue needs the legend ground colour (graph-lazy.css:536); try a scroll-driven mask.
 - [ ] **L-ui-modernisation-446** `ui-modernisation` open, S: Chat empty-state 4th chip under the dock with no-model banner on phones. From deep-audit-ux 2026-12-12. Evidence: #12 chip y 534..578, dock top 540 at 390x844 Not fixed (fix-ux1): not reproduced or reached.
 - [ ] **L-ui-modernisation-447** `ui-modernisation` open, S: Reminder form error stays after a successful add via the magic field. From deep-audit-ux 2026-12-12. Evidence: #13 #reminder-form-error and aria-invalid remain Not fixed (fix-ux1): lives in frontend/js/quickadd.js:509-520, owned by another agent.

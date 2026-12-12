@@ -86,6 +86,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Maps: a task or note mark keeps a reach that grows as the map zooms out: at fit zoom 12 to 25 px on a desktop, 9 to 21-32 px across on a phone (L-ui-modernisation-442).
 - On a phone the map's overview names its landmarks on plates, over dots if it must: 500 notes 5 to 18 names, 2,000 notes 0 to 12 (L-graph-68).
 - Map lines hold 3:1 against the ground under every colour rule: a pale tint is mixed toward the ink, a dimmed line keeps its dimming (L-graph-60).
 - The map joins the dashboard's /graph read when one is in flight instead of asking again: 2 reads to 1 on a tab open (L-graph-58).
