@@ -111,6 +111,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Reminders and Settings tab strips: the sliding fill's animation now starts before its position is written, so the resize write phase no longer forces a style pass over every descendant. At 4x CPU the forced UpdateLayoutTree under `glideStrip` went from 3.4 to 10.3 ms per tab switch to none in three traces (L-world-class-952).
 - Fixed: the 3 s module warm timer (app.js) waits for `whenScriptsLoaded` before calling `ensureModule`; on a slow load it fired before lazy-entries.js defined `lazyFiles` and threw "lazyFiles is not defined" (0 of 10 warms run before the scripts now, was 10 of 10 throwing in the stubbed race; tests/test_warm_timer_955.py). L-world-class-955.
 
+- Boards: a drawing, shape or move made while the server is away stays on the tab (a new drawing faded) and is sent once it is back; the toast names what is kept instead of "Retrying" (L-whiteboard-109).
 - Maps: a task or note mark keeps a reach that grows as the map zooms out: at fit zoom 12 to 25 px on a desktop, 9 to 21-32 px across on a phone (L-ui-modernisation-442).
 - On a phone the map's overview names its landmarks on plates, over dots if it must: 500 notes 5 to 18 names, 2,000 notes 0 to 12 (L-graph-68).
 - Map lines hold 3:1 against the ground under every colour rule: a pale tint is mixed toward the ink, a dimmed line keeps its dimming (L-graph-60).
@@ -139,6 +140,7 @@ below). Versioning is `0.x` while the app stabilises.
 - A link to a board that is gone (no note, or in the bin) now says so and opens the boards list, instead of an empty board that saved nothing: the state route answers 404 (L-whiteboard-111).
 
 - A slow boot no longer skips the quick-note outbox warm-up: app.js's 3 s timer waits for the parse, since `ensureModule` needs lazy-entries.js (it threw 'lazyFiles is not defined' about 1 boot in 25 under load) (L-world-class-949).
+
 - Changed: the web clipper in Settings, Import & export says what it does in one line, gives its three steps with the hidden bookmarks bar (Ctrl+Shift+B, Cmd+Shift+B on a Mac), says what Try it does before it is pressed, and what to do when the button cannot be dragged. Try opens its window a frame after the press and dragging the bookmark carries its address with a small ghost instead of a picture of the page, for the 387ms press and 310ms drag in the lag log (this sandbox measured the old press at about 1ms, so the saving is unverified on Windows; L-general-434).
 - Fixed: Settings, Models, Packages cards. A bundle whose last package cannot be installed said why in a one-line column that ran off the card and squeezed its name to "A" over "I" (card 2464px wide in a 708px box, now 708); it is now a line of the card, in the package's own words. A package that cannot be installed has a chip and no Install button, and the built-in model runner's note is one line (llama-server already works through Settings, Models) with the longer reason behind the Packages ? (L-ui-modernisation-411).
 

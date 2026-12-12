@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 24 | 0 | 0 | 0 | 24 |
-| whiteboard | 0 | 0 | 0 | 1 | 0 | 0 |
+| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 24 | 0 | 0 | 0 | 24 |
-| all | 0 | 53 | 0 | 1 | 2 | 53 |
+| all | 0 | 53 | 0 | 0 | 2 | 53 |
 
 ## graph
 - [ ] **L-graph-67** `graph` open, L: Opening the map blocks the main thread for seconds at 4x CPU (long tasks up to 2.6 s at 500 notes). From deep audit 2026-12-12 graph (med, perf, run). Evidence: renderGraph graph-render.js:165, graph-worker.js. 4x CPU throttle, 1440x900: 40 notes first paint 3.0 s, settled 11.7 s, 35 long tasks (max 3,094 ms); 500 notes first paint 3.5 s, settled 10.8 s, 51 long tasks (max 2,617 ms, 15 over 200 ms, sum 14.2 s); 2,000 notes with cached positions first paint 4.6 s, 45 long tasks (max 1,445 ms), then 16 more long tasks (max 206 ms, frame p50 100 ms) in the next 3 s while it settles; the first open with no cache took 27.8 s to first paint and 63.5 s to settle with 114 long tasks (max 9,444 ms) under load 30, a ceiling. Unthrottled renderer CPU to rest: 2.5 s main at 500, 2.9 s main plus 2.2 s worker at 2,000. Fix class: first frame from cached positions before anything else, the rest in slices under 50 ms. Effort M Re-measured 2026-12-12 on an idle machine (load 1, lane D): 4x CPU, 1440x900, 2,000 notes, first open: 27 to 40 long tasks, max 434 to 490 ms, 4 to 5 over 200 ms, sum 4.0 to 5.1 s, so the audit's 2.6 s and 9.4 s maxima were the load of 30. What is left is per frame, not a single block: a settling frame is 150 to 1,090 ms, of it gcDraw 300 to 440 ms (gcSeatLabels about half: gcPlaceLabels, gcLabelItems, gcLabelFar, gcLabelCallouts) and the canvas commit about 90 ms; the data step after the read is 740 ms (renderGraphCanvas 205, garbage collection 157). Slicing label seating across frames or into the worker is a renderer change of size L, not done in lane D.
@@ -49,7 +49,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-547** `chat` open, S: AI audit 25 (low, ux): Ask and Chat leak into each other. Fix: One name for follow-ups; Ask history holds Ask questions. From deep audit AI 2026-12-12 row 25. Evidence: Ask's "Ask again" chips list questions typed in Chat; a "New chat" button shows in Ask; Ask says "ASK NEXT:" where Chat says "Next:".
 
 ## whiteboard
-- [ ] **L-whiteboard-109** `whiteboard` owner-call, M: med, bug (open, re-verified: WHITEBOARD_PLAN row 7): a stroke or shape drawn while the server cannot be reached is thrown away and never sent again, and the toast says Retrying. Fix the class: board writes go through an outbox, the item stays drawn as unsaved and is replayed, the copy says what happened. From deep audit 2026-12-12 (whiteboard, owner-requested). Evidence: run: o1.js, non-GET /whiteboard/ requests aborted: a rectangle drawn offline leaves wbState.sketches 0 and the toast 'Couldn't save that drawing: Can't reach Tessellate. Retrying…'; 6 s after the route is restored the server still has 0 sketches and no retry control is offered; a drag goes back with 'Couldn't save the move: the item went back where it was'. frontend/js/whiteboard-strokes.js:256, frontend/js/whiteboard-caps.js:403, frontend/js/status-banners.js:85, docs/roadmap/WHITEBOARD_PLAN.md:1213. From deep-audit-board-1212. Owner call (lane D, 2026-12-12): the quick-note outbox cannot be reused (keyed on entries and client_key, flushed through /entries); a board outbox needs server idempotency (a client_key on sketches and objects, or a replay after a lost response draws twice), a render path for unsaved items and undo and id-remap rules for replayed items. Recommendation: build it as one M-L step with a client_key column on whiteboard rows; decide whether unsaved items survive a reload (IndexedDB) or only the tab.
 
 ## documents
 
