@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 10 | 0 | 0 | 0 | 10 |
+| general | 0 | 5 | 0 | 0 | 0 | 5 |
+| all | 0 | 11 | 0 | 0 | 0 | 11 |
 
 ## graph
 
@@ -46,6 +46,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-434** `general` open, M: Web clipper: 'i cant figure out how to use the web clipper'. Make it learnable in place (what it is, the steps, a working try), and the Try button's click took 387ms (web-clip.js BUTTON#web-clip-try.onclick) with a 310ms dragstart on #web-clip-bookmarklet. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 - [ ] **L-general-435** `general` open, M: Owner's Windows log lag: input 1800ms pointerout on div.calc-head in #calc-panel-2-work and 504ms on button.calc-key; startup requests 3.3 to 4.1s (/conversations?q, /whiteboard/boards, /utilities/work); prefs.js ResizeObserverCallback 110ms forced layout on reminders; dashboard frame 754ms at start; tab switch input 320 to 384ms. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 - [ ] **L-general-436** `general` open, M: Calculator widget: no backspace key; the = key does nothing; the widget is too short, so with the pad open the entry at the top scrolls out of sight; its Units tab duplicates the separate Convert widget (drop it there); a negative length (-15 km reads -9.32 miles) is accepted without comment. From owner 2026-12-12 ~14:45Z (chat, screenshot).
+- [ ] **L-general-437** `general` open, S: Capture tab: read mode shows raw markup (<u>underlined</u> stays as text, markdown not rendered), and the read-mode box's focus border runs past the card's left and right edges (owner screenshot). From owner 2026-12-12.
 
 ## Owner calls
 
