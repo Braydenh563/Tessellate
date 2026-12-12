@@ -272,3 +272,28 @@
     flex-wrap: nowrap;
   }
 }
+
+/* **A phone's question and a one-line answer fit the pane** (L-chat-563). At 390x844 with the Next strip they spanned
+   475px against a 381px pane: the strip wrapped to four rows (145px) and the gap between messages (38px) lay on top of
+   the room the question's own action row already keeps (`margin-bottom` in 02-chat-graph.css). The strip is one
+   scroll row (every chip stays, a swipe reaches the rest) and, on a finger, the gap is one group gap; padding holds
+   the focus ring the scroller would clip, given back in the margins. */
+@media (max-width: 599.98px) {
+  .chat-followups {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: var(--space-1);
+    margin: calc(var(--space-2) - var(--space-1)) calc(var(--space-1) * -1) calc(var(--space-1) * -1);
+    max-width: none;
+  }
+  .chat-followups > * {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 599.98px) and (pointer: coarse) {
+  #chat-messages {
+    gap: var(--space-4);
+  }
+}

@@ -71,3 +71,15 @@ def test_a_phone_answer_row_is_one_action_and_the_menu() -> None:
     css = (ROOT / "frontend" / "css" / "answer-foot-lazy.css").read_text(encoding="utf-8")
     phone = css[css.index("@media (max-width: 599.98px)") :]
     assert "flex-wrap: nowrap" in phone and ".msg-meta > :not(.msg-meta-time)" in phone
+
+
+def test_a_phone_question_and_next_strip_fit_the_pane() -> None:
+    #: L-chat-563 (390x844, getBoundingClientRect): question plus one-line answer plus Next 475px to 340px in a 381px pane;
+    #: the strip 145px (four wrapped rows) to 52px (one scroll row), the gap between messages 38px to one group gap.
+    css = (ROOT / "frontend" / "css" / "answer-foot-lazy.css").read_text(encoding="utf-8")
+    phone = css[css.index("A phone's question and a one-line answer fit") :]
+    strip = phone[phone.index(".chat-followups {") : phone.index("}", phone.index(".chat-followups {"))]
+    assert "flex-wrap: nowrap" in strip and "overflow-x: auto" in strip
+    coarse = phone[phone.index("(pointer: coarse)") :]
+    assert "#chat-messages {" in coarse and "gap: var(--space-4)" in coarse
+    assert "!important" not in phone
