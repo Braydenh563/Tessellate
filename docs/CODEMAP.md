@@ -35226,7 +35226,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_clock_panel_1551.py | 24 |
 | tests/test_clock_weekday.py | 5 |
 | tests/test_clock_widgets_1617.py | 5 |
-| tests/test_close_names_l397.py | 4 |
+| tests/test_close_names_l413.py | 4 |
 | tests/test_cm_measure_loop_1031.py | 5 |
 | tests/test_cm_placeholder_layer_281.py | 2 |
 | tests/test_cm_theme_once_890.py | 1 |

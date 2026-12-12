@@ -247,7 +247,7 @@ _NEW_BOUGHT = re.compile(r"\b(bought|got|ordered|picked up) (?:a|an) new (\w+)")
 
 def _without_new(body: str) -> str:
     """"bought a new gaming mouse": a thing bought is new, so "a new" goes, and the article is the next word's by its
-    sound ("bought a new hour glass" is "bought an hour glass"; L-chat-395)."""
+    sound ("bought a new hour glass" is "bought an hour glass"; L-chat-411)."""
     return _NEW_BOUGHT.sub(lambda m: f"{m.group(1)} {realise.with_article(m.group(2))}", body)
 
 
