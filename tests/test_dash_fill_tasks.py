@@ -97,3 +97,19 @@ def test_user_marks_are_drawn_one_holder_per_task() -> None:
     flat = " ".join(body.split())
     assert "for (const holder of holders)" not in flat, "all holders in one task"
     assert "setTimeout(() => drawHolder(i + 1))" in flat or "setTimeout(() => drawFrom(i + 1))" in flat
+
+
+def test_the_loading_outline_scrolls_with_the_page() -> None:
+    """L-ui-modernisation-402, the owner: "if I scroll on the dashboard while the skeleton loaders are
+    still showing, they dont scroll and stay static on the screen while the page scrolls". The outline is
+    placed against the grid's offset parent, which was `body`: the page that scrolls is `#tab-dashboard`
+    (a `.tab-page`, `overflow: auto`), so a 300px scroll moved the grid 300px and the outline 0
+    (`scratchpad/ui-sweeps/dashstay.js` phase three). The page is positioned, so it is the outline's
+    containing block and the outline is inside what scrolls."""
+    from tests._css_paths import sheets
+
+    css = sheets("07-whiteboard-misc.css")
+    rule = css[css.index("\n#tab-dashboard {") :].split("}", 1)[0]
+    assert "position: relative;" in rule
+    body = _fn("dashFillingSkeleton")
+    assert "const host = grid.offsetParent;" in body and 'host !== grid.parentElement' in body

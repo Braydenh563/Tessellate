@@ -234,8 +234,11 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
 //: CSSOM because the boot stylesheets are at their cap.
 function dashFillingSkeleton(grid, count) {
   document.querySelector(".dash-grid-skeleton")?.remove();
+  //: Inside the page that scrolls (`#tab-dashboard` is positioned, 07-whiteboard-misc.css): with `body` as
+  //: the host the outline stayed put while the page scrolled (L-ui-modernisation-402). No outline beats one
+  //: left behind, so another host draws none.
   const host = grid.offsetParent;
-  if (!count || !host) return null;
+  if (!count || !host || host !== grid.parentElement) return null;
   const cs = getComputedStyle(grid);
   const outline = document.createElement("div");
   outline.className = "dash-grid-skeleton";
@@ -292,9 +295,9 @@ function dashFillingSkeletonDone(outline) {
     dashResizeObserver.above = [];
   }
   outline.style.opacity = "0";
-  //: Hidden, not removed: the outline is a child of `body`, and taking a child of `body` out
-  //: restyled the whole page through its sibling rules (L603: 6,267 elements, 106ms at 1x,
-  //: just after the first Notes press). The next fill removes it, when it shows another.
+  //: Hidden, not removed: taking out a child of `body`, where the outline was, restyled the whole page
+  //: through its sibling rules (L603: 6,267 elements, 106ms at 1x, just after the first Notes press).
+  //: The next fill removes it, when it shows another.
   setTimeout(() => { outline.style.display = "none"; }, 260);
 }
 

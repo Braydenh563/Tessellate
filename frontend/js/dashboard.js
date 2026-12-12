@@ -899,10 +899,16 @@ function sizeDashWidgets() {
   //: time I scroll"): `row dense` re-packed every card on any height change. Columns are chosen once, shortest
   //: first in saved order, kept until order, width, card set or column count changes.
   const spans = cards.map((card) => Math.min(cols, card.classList.contains("wide") ? 2 : 1));
-  const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}:${heights[i] ? 1 : 0}`).join(",")}`;
-  const kept = sizeDashWidgets.placed;
-  const fresh = !kept || kept.shape !== shape || cards.some((card) => !kept.cols.has(card));
-  const columnOf = fresh ? new Map() : kept.cols;
+  //: A card on its skeleton (its first body, the one in view) places the cards again when it draws, and a shape
+  //: seen before (the view after Done, edit mode's) takes its columns back by name, eight kept (L-ui-modernisation-403:
+  //: the settle kept slow widgets' skeleton columns, and the new cards after Done were placed afresh).
+  const busy = cards.map((card) => (card.querySelector(":scope > .dash-body")?.hasAttribute("aria-busy") ? 1 : 0));
+  const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}:${heights[i] ? 1 : 0}:${busy[i]}`).join(",")}`;
+  const placed = sizeDashWidgets.placed;
+  const columnOf = placed.get(shape) || new Map();
+  placed.delete(shape);
+  placed.set(shape, columnOf);
+  if (placed.size > 8) placed.delete(placed.keys().next().value);
   const tops = new Array(cols).fill(0);
   cards.forEach((card, i) => {
     //: A card that is not drawn (0px) is not a grid item and takes no place.
@@ -910,11 +916,11 @@ function sizeDashWidgets() {
     const span = spans[i];
     const rows = Number(sizeDashWidgetSpan(heights[i], rowUnit, rowGap, cardGap).slice(5));
     const topAt = (c) => Math.max(...tops.slice(c, c + span));
-    let col = columnOf.get(card);
+    let col = columnOf.get(card.dataset.widget);
     if (col === undefined || col + span > cols) {
       col = 0;
       for (let c = 1; c + span <= cols; c++) if (topAt(c) < topAt(col)) col = c;
-      columnOf.set(card, col);
+      columnOf.set(card.dataset.widget, col);
     }
     const top = topAt(col);
     card.style.gridColumn = `${col + 1} / span ${span}`;
@@ -922,12 +928,11 @@ function sizeDashWidgets() {
     card.style.gridRowEnd = sizeDashWidgetSpan(heights[i], rowUnit, rowGap, cardGap);
     tops.fill(top + rows, col, col + span);
   });
-  sizeDashWidgets.placed = { shape, cols: columnOf };
   grid.classList.add("spans-ready");
 }
 
 sizeDashWidgets.heights = new WeakMap();
-sizeDashWidgets.placed = null;
+sizeDashWidgets.placed = new Map();
 
 // Widget bodies fill in asynchronously, so re-measure whenever one changes
 // size rather than only once at render time.

@@ -1,4 +1,4 @@
-"""L-chat-383 (owner 2026-12-07, library utilisation): every pick of a near name among the person's own (a
+"""L-chat-397 (owner 2026-12-07, library utilisation): every pick of a near name among the person's own (a
 category in chat, a category being made, a filter value in search, the saved name in a greeting) goes through
 `close_names`, scored by the bundled `rapidfuzz`, so the same words in another order find the name (a
 SequenceMatcher ratio put "notes meeting" at 54%, under the 60% line, so `_nearest` finding it shows the helper)."""

@@ -16363,6 +16363,13 @@ input[type="file"]:active::file-selector-button {
   visibility: hidden;
 }
 
+/* The page that scrolls holds the grid's loading outline (`dashFillingSkeleton`):
+   placed against `body`, it stayed put while the page scrolled under it
+   (L-ui-modernisation-402). */
+#tab-dashboard {
+  position: relative;
+}
+
 /* --- motion: a popup arrives, and leaves the way it came (INBOX 580, 2026-10-05)
    Every dialog opened between two frames: Settings, the palette, Find
    anything, the agent palette, a confirm, all at full size and full scrim at

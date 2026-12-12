@@ -1,4 +1,4 @@
-"""Which of the person's own names a typed one is near (owner 2026-12-07, library utilisation, L-chat-383).
+"""Which of the person's own names a typed one is near (owner 2026-12-07, library utilisation, L-chat-397).
 
 One place for the pick, scored by the bundled `rapidfuzz` rather than a standard-library SequenceMatcher at
 each call site. `closest` takes the better of the plain ratio and the ratio with the words sorted, so "notes

@@ -150,7 +150,7 @@ def test_an_unknown_instruction_through_the_route_offers_actions_not_a_search(cl
 
 
 def test_meaning_is_scored_by_the_numpy_cosine(monkeypatch):
-    """L-chat-382 (owner 2026-12-07, library utilisation): the act scores use `embeddings_pairs.cosine_similarity`
+    """L-chat-396 (owner 2026-12-07, library utilisation): the act scores use `embeddings_pairs.cosine_similarity`
     (numpy), not a Python loop per vector: 71 acts of 384 floats were 8.6 ms by hand and 0.27 ms in numpy."""
     from tessellate.ai import embeddings_pairs
 

@@ -28,7 +28,7 @@ def test_a_unit_or_a_name_keeps_the_old_rule():
     assert realise.count_noun(2, "MP") == "two MPs"
 
 
-#: L-chat-381 (owner 2026-12-07, library utilisation): the digest's own a/an and plural helpers picked by the first
+#: L-chat-395 (owner 2026-12-07, library utilisation): the digest's own a/an and plural helpers picked by the first
 #: letter and added "s", so a section kind or a list head said "activitys", "a hour long call" and "an user story".
 #: They now go through `realise`, and a phrase of plain lower-case words reaches `inflect` whole.
 @pytest.mark.parametrize(

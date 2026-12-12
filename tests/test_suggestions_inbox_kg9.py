@@ -407,7 +407,7 @@ def test_the_clear_button_carries_note_tags_and_a_look_undo_repaints_the_theme_b
 
 
 def test_near_names_are_scored_by_rapidfuzz():
-    """L-general-178 (owner 2026-12-07, library utilisation): the near-name ratio is `rapidfuzz`'s, the library the
+    """L-general-184 (owner 2026-12-07, library utilisation): the near-name ratio is `rapidfuzz`'s, the library the
     app ships for close names, not a `SequenceMatcher` per pair; "Jonathan Smith" and "Jonathon Smith" still merge."""
     from tessellate.ai import inbox
 

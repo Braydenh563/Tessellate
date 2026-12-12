@@ -151,7 +151,7 @@ class _PairFinder:
     def near_names(self) -> None:
         by_id = self.by_id
         joined = {eid: " ".join(sorted(self.toks[eid])) for eid in by_id}
-        #: `rapidfuzz` with a cutoff, the library the app ships for close names (L-general-178): below the line it
+        #: `rapidfuzz` with a cutoff, the library the app ships for close names (L-general-184): below the line it
         #: answers 0 without finishing the alignment, which the three standard-library ratios did by hand.
         cutoff = NEAR_RATIO * 100
         for members in self._name_blocks():
