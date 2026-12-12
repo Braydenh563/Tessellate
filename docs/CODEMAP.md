@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9685, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4110, tests 28872, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9685, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4110, tests 28873, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9685)
 
@@ -35724,7 +35724,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28872)
+## Tests (28873)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39630,7 +39630,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wb_guides.py | 10 |
 | tests/test_wb_guides_over_cards_1110.py | 2 |
 | tests/test_wb_hand_drawn.py | 3 |
-| tests/test_wb_handles_l115.py | 3 |
+| tests/test_wb_handles_l115.py | 4 |
 | tests/test_wb_help_sheet.py | 5 |
 | tests/test_wb_hover_after_frame_1111.py | 2 |
 | tests/test_wb_init_order.py | 4 |

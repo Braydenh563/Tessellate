@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Boards: a long, short item (a one-line text box, 300 by 50) keeps all eight grips; only an item under 96 wide and 64 high thins to its corners (canvasconventions 12b, 4 to 8 grips).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 

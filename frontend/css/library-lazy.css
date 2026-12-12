@@ -4379,7 +4379,7 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   display: none;
 }
 
-/* Small, not tiny (under 96 by 64 on screen): the corners stay, the four edge
+/* Small, not tiny (under 96 wide and 64 high on screen): the corners stay, the four edge
    grips go, so the box keeps a body to grab (L-whiteboard-115). */
 #whiteboard-container #wb-html-layer > .wb-thin-grips .wb-resize-handle:where([data-handle="n"], [data-handle="e"], [data-handle="s"], [data-handle="w"]) {
   display: none;
