@@ -62,6 +62,8 @@ class Q:
     agent: tuple = ()
     #: The agent can do it by handing the sentence to `propose_act`.
     via_act: bool = False
+    #: Asked with exactly one saved flashcard deck in the Library, and none left after (L-chat-421).
+    saved_deck: bool = False
 
 
 # The notebook ------------------------------------------------------------
@@ -293,13 +295,13 @@ QUESTIONS: list[Q] = [
     Q("re08", "remind", "remind me to water the garden every Sunday", ("water the garden",), act="garden", agent=("set_reminder",)),
     # quiz and flashcards ---------------------------------------------------
     Q("st01", "study", "quiz me on the Statistics lecture 1 note", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
+    Q("st08", "study", "review my flashcards", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True, saved_deck=True),
     Q("st02", "study", "make flashcards from my stats tag", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True),
     Q("st03", "study", "start a quiz on my stats notes", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
     Q("st04", "study", "flashcards for Statistics lecture 1", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True),
     Q("st05", "study", "test me on my japan notes", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
     Q("st06", "study", "give me 3 questions about the Harbor launch plan", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
     Q("st07", "study", "make a quiz from the Kyoto ideas note", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
-    Q("st08", "study", "review my flashcards", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True),
     # settings control ------------------------------------------------------
     Q("sg01", "settings", "turn on dark mode", ("dark",), act="dark", agent=("set_setting",), via_act=True),
     Q("sg02", "settings", "switch to the light theme", ("light",), act="light", agent=("set_setting",), via_act=True),
@@ -325,6 +327,29 @@ QUESTIONS: list[Q] = [
     Q("xx12", "exact acts", "switch the persona to coach", ("Coach",), act="Coach", agent=("set_setting",), via_act=True),
     Q("xx13", "exact acts", "turn the night run off", ("night",), act="night", agent=("set_setting",), via_act=True),
     Q("xx14", "exact acts", "rename the Harbor roadmap board to Launch map and pin the Stats exam note", ("Launch map", "Stats exam"), act="Launch map", agent=("rename_board", "pin_note"), via_act=True),
+    # every Settings toggle, said with a typo, a polite lead, the value last or "set X to Y" (L-chat-397) ---------
+    Q("sx01", "settings exact", "turn off the spell checker", ('spell',), act='spell', agent=("set_setting",), via_act=True),
+    Q("sx02", "settings exact", "could you please turn of the spel checker", ('spell',), act='spell', agent=("set_setting",), via_act=True),
+    Q("sx03", "settings exact", "set spell check to off", ('spell',), act='spell', agent=("set_setting",), via_act=True),
+    Q("sx04", "settings exact", "set text size to large", ('large',), act='size|text', agent=("set_setting",), via_act=True),
+    Q("sx05", "settings exact", "pls make the font size smaller", (('smaller', 'small'),), act='size|text', agent=("set_setting",), via_act=True),
+    Q("sx06", "settings exact", "increase the text size", (('larger', 'bigger'),), act='size|text', agent=("set_setting",), via_act=True),
+    Q("sx07", "settings exact", "use the pirate persona", ('Pirate',), act='Pirate', agent=("set_setting",), via_act=True),
+    Q("sx08", "settings exact", "would you switch to persona Analyst", ('Analyst',), act='Analyst', agent=("set_setting",), via_act=True),
+    Q("sx09", "settings exact", "set grammer check to off", ('grammar',), act='grammar', agent=("set_setting",), via_act=True),
+    Q("sx10", "settings exact", "please turn off the night shift", ('night',), act='night', agent=("set_setting",), via_act=True),
+    Q("sx11", "settings exact", "turn on the corner companion", ('companion',), act='companion', agent=("set_setting",), via_act=True),
+    Q("sx12", "settings exact", "hide the desktop companion", ('desktop',), act='desktop', agent=("set_setting",), via_act=True),
+    Q("sx13", "settings exact", "switch off spellcheck", ('spell',), act='spell', agent=("set_setting",), via_act=True),
+    Q("sx14", "settings exact", "set the text size to normal", ('normal',), act='normal', agent=("set_setting",), via_act=True),
+    Q("sy01", "study exact", "make 5 questions on the Harbor launch plan", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
+    Q("sy02", "study exact", "could you please quiz me on my japan notes", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
+    Q("sy03", "study exact", "qiuz me on the Kyoto ideas note", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
+    Q("sy04", "study exact", "please test me on the Harbor launch plan", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
+    Q("sy05", "study exact", "ask me 4 questions about my japan notes", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
+    Q("sy06", "study exact", "would you mind making flashcards from the Kyoto ideas note", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True),
+    Q("sy07", "study exact", "flashcrds for my japan notes please", (("**Q:**", "flashcard 1", "card 1 of"),), shape=r"(?i)flashcard", agent=("start_flashcards",), via_act=True),
+    Q("sy08", "study exact", "i want to be quizzed on the Harbor launch plan", (("question 1", "**Q:**"),), shape=r"(?i)quiz|question", agent=("start_quiz",), via_act=True),
     # advise me ---------------------------------------------------------------
     Q("ad01", "advise", "what's overdue", ("Renew passport",), shape=r"(?i)overdue|due", agent=(("list_reminders", {}),)),
     Q("ad02", "advise", "what should I review today", (("Statistics lecture", "Stats exam"),), shape=r"(?i)review", agent=("find_stale_notes",)),
@@ -349,6 +374,45 @@ QUESTIONS: list[Q] = [
     Q("mn11", "by meaning", "the diagram about new users registering", ("Signup flow",), shape=r"(?i)diagram", agent=(("list_documents", {"query": "new users registering"}),)),
     Q("mn12", "by meaning", "the photo of the purchase slip", ("receipt",), shape=r"(?i)image|photo|picture", agent=(("search_files", {"query": "purchase slip"}),)),
     Q("mn13", "by meaning", "the spreadsheet with my taxes", ("tax-return",), shape=r"(?i)file", agent=(("search_files", {"query": "taxes"}),)),
+    # Exact, detailed and compound requests (the owner, 2026-12-07: "absolutely every exact and detailed and
+    # specific request") ---------------------------------------------------------------------------------------
+    Q("dr12", "date range", "what images and files did I add between 1 and 20 November", ("receipt", "harbor-contract"),
+      ("sunset", "tax-return"), r"(?i)image|file", agent=("search_files.since",)),
+    Q("dr13", "date range", "which boards and maps did I edit between 8 November and 14 November", ("Harbor roadmap",),
+      ("Kitchen plan", "Thesis ideas"), r"(?i)board|map", agent=("list_boards.since",)),
+    Q("dr14", "date range", "which documents did I make in November and on what dates", ("Signup flow", "8 Nov", "Harbor press release", "14 Nov"),
+      ("Deploy pipeline", "Reading notes"), r"(?i)document|diagram", agent=("list_documents.since",)),
+    Q("ca11", "calculation", "what's the total of my November budget", ("865",), shape=r"(?i)total|add|\d", agent=("get_note", "calculate")),
+    Q("ca12", "calculation", "what's the average of the figures in my Budget November note", ("216.25",), shape=r"(?i)average|\d", agent=("get_note", "calculate")),
+    Q("ca13", "calculation", "what is 15% of (650 + 140 + 45 + 30)", ("129.75",), shape=r"\d", agent=("calculate",)),
+    Q("un11", "units", "convert 5 feet 10 inches to cm", ("177.8",), shape=r"(?i)cm|centimet", agent=("calculate",)),
+    Q("un12", "units", "how many minutes is 2 hours and 15 minutes", ("135",), shape=r"(?i)minute", agent=("calculate",)),
+    Q("un13", "units", "convert 250 g to ounces and 175 degrees celsius to fahrenheit", ("8.8", "347"), shape=r"(?i)ounce|fahrenheit", agent=("calculate",)),
+    Q("eh09", "edit history", "how many times did I edit the Harbor launch plan and what did I add", (("twice", "two times"), "Priya", "Beta closes"),
+      shape=r"(?i)edit|added|times", agent=("object_history",)),
+    Q("eh10", "edit history", "when did I make the Harbor roadmap board and when did I last change it", ("6 Nov", "13 Nov"),
+      shape=r"(?i)made|edit|changed", agent=("object_history",)),
+    Q("eh11", "edit history", "list every date I changed the Signup flow diagram", ("13 Nov",), shape=r"(?i)edit|changed", agent=("object_history",)),
+    Q("in14", "inventory", "how many boards, maps, documents and images do I have",
+      (("2 boards", "two boards"), ("two mind maps", "two maps", "2 maps"), ("four documents", "4 documents"), ("two images", "2 images")),
+      shape=r"(?i)board|map", agent=("notebook_overview",)),
+    Q("in15", "inventory", "list the files I uploaded with the date of each", ("harbor-contract", "9 Nov", "tax-return", "20 Oct"),
+      shape=r"(?i)file", agent=(("search_files", {}),)),
+    Q("in16", "inventory", "what diagrams do I have and when did I make them", ("Signup flow", "8 Nov", "Deploy pipeline", "1 Oct"),
+      shape=r"(?i)diagram", agent=(("list_documents", {"query": "flowchart"}),)),
+    Q("se12", "search objects", "find the diagram with confirm email and the board about Harbor", ("Signup flow", "Harbor roadmap"),
+      shape=r"(?i)diagram|board", agent=(("list_everything", {"query": "confirm email | Harbor"}),)),
+    Q("se13", "search objects", "find the image with BUNNINGS on it", ("receipt",), shape=r"(?i)image|picture|receipt", agent=(("search_files", {"query": "BUNNINGS"}),)),
+    Q("se14", "search objects", "find the pdf attached to the Harbor launch plan", ("harbor-contract",), shape=r"(?i)file|pdf", agent=(("search_files", {"query": "harbor contract"}),)),
+    Q("ad10", "advise", "which notes haven't I touched since August", ("Garden", "Sleep habits"), ("Harbor launch plan", "Japan trip"),
+      shape=r"(?i)untouched|since|while", agent=(("find_stale_notes", {"days": 80}),)),
+    Q("ad11", "advise", "what should I study for the stats exam and how many days do I have left", ("Statistics lecture 1", ("four days", "4 days")),
+      shape=r"(?i)study|exam", agent=("search_notes",)),
+    Q("ad12", "advise", "which three notes have I neglected the longest", ("Garden", "Sleep habits", "Japan trip"), ("Harbor launch plan",),
+      shape=r"(?i)untouched|neglect|longest", agent=(("find_stale_notes", {"days": 60}),)),
+    Q("gd10", "guide", "where is the bin and how do I restore a deleted note", ("bin", ("restore", "Restore")), shape=r"(?i)bin", agent=("search_help",)),
+    Q("gd11", "guide", "how do I export a note as markdown", (("Markdown", "Download .md"),), shape=r"(?i)markdown|export", agent=("search_help",)),
+    Q("gd12", "guide", "what's the keyboard shortcut to save a note in Capture", ("Ctrl+Enter",), shape=r"(?i)ctrl|shortcut", agent=("search_help",)),
     # Guide questions asked in Chat -------------------------------------------
     Q("gd01", "guide", "how do I make a mind map", (("New map", "new map", "mind map"),), shape=r"(?i)map", agent=("search_help",)),
     Q("gd02", "guide", "how do I export a note", (("Export", "export", "Download"),), shape=r"(?i)export", agent=("search_help",)),
@@ -426,8 +490,37 @@ def stream(client, question: str, **body) -> list[dict]:  # noqa: ANN001
         return [json.loads(line) for line in response.iter_lines() if line.strip()]
 
 
+def _saved_decks(keep: bool) -> None:
+    """The Library's saved decks made exactly one ("Kyoto ideas"), or none (`keep` False)."""
+    from tessellate.api import study_sets
+    from tessellate.core import deps
+    from tessellate.repo import study as repo
+
+    session = deps.get_db().session()
+    try:
+        for doc in repo.marked_rows(session):
+            if (study_sets.marked(doc) or {}).get("kind") == "deck":
+                session.delete(doc)
+        session.commit()
+        if keep:
+            card = ("Fill the gap: Fushimi Inari at sunrise. Tea ceremony in ____.", "Gion")
+            study_sets.keep(session, [{"type": "study", "study": {"kind": "deck", "name": "Kyoto ideas", "retake": "Study flashcards from Kyoto ideas", "cards": [card]}}])
+    finally:
+        session.close()
+
+
 def ask_surface(client, q: Q, surface: str) -> tuple[str, str]:  # noqa: ANN001
     """One question through one surface, as its front end sends it."""
+    if not q.saved_deck:
+        return _ask_surface(client, q, surface)
+    _saved_decks(True)
+    try:
+        return _ask_surface(client, q, surface)
+    finally:
+        _saved_decks(False)
+
+
+def _ask_surface(client, q: Q, surface: str) -> tuple[str, str]:  # noqa: ANN001
     if surface == "ask":
         return said_of(stream(client, q.text, notes_only=True))
     if surface == "chat":

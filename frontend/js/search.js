@@ -73,7 +73,7 @@ let finderCounts = {};
 let finderIndexTotals = {};
 //: The corrected query the hits are for, if the route fixed a typo.
 //: `page` and `more`: the route's paging, for "Show more".
-const finderState = { total: null, corrected: "", notices: [], page: 1, more: false, timer: null, run: 0, active: -1, opener: null };
+const finderState = { total: null, corrected: "", nearest: "", notices: [], page: 1, more: false, timer: null, run: 0, active: -1, opener: null };
 //: The box's private counters live on `finderState` rather than as four more
 //: top-level lets (tests/test_global_scope_ratchet.py): `timer` the typing
 //: pause, `run` so a slow answer cannot paint over a newer one, `active` the
@@ -216,6 +216,7 @@ async function finderSearch(append = false) {
   surfaceRecovered(results);
   finderIndexTotals = body.counts || {};
   finderState.corrected = body.corrected || "";
+  finderState.nearest = body.nearest?.title || "";
   finderState.notices = body.notices || [];
   finderState.more = Boolean(body.more);
   if (body.total != null) finderState.total = body.total; // page 1 only: later pages keep it
@@ -304,7 +305,8 @@ function finderRenderEmpty() {
 
 //: **Nothing matched says why, and offers one way on** (row 3, CHAT_PLAN
 //: decision 49; DESIGN.md's empty state: one sentence and one action). The
-//: way on is the first of: every kind, when a kind filter is on; the word as
+//: way on is the first of: every kind, when a kind filter is on; the nearest
+//: title (`nearest`, search/nearest_title.py); the word as
 //: spelled in the dictionary (frontend/vendor/wordlist), when that spelling
 //: finds something; the nearest feature by name (the palette's own rows).
 function finderRenderNothing(results) {
@@ -335,7 +337,7 @@ function finderWhyNothing(query) {
 
 async function finderOffer(button, query) {
   const run = finderState.run;
-  const offer = finderKindOffer() || (await finderSpellingOffer(query)) || (await finderFeatureOffer(query));
+  const offer = finderKindOffer() || (finderState.nearest && { label: `ph:lightbulb Maybe you mean “${finderState.nearest}”`, run: () => finderUse(finderState.nearest) }) || (await finderSpellingOffer(query)) || (await finderFeatureOffer(query));
   if (!offer || run !== finderState.run || !button.isConnected) return;
   setLabel(button, offer.label);
   button.addEventListener("click", offer.run);
@@ -495,7 +497,7 @@ function finderRender() {
   finderResultsRole(results, rows.length > 0);
   if (!rows.length) {
     finderRenderNothing(results);
-    if (summary) summary.textContent = ["Nothing matched.", ...finderState.notices].join(" ");
+    if (summary) summary.textContent = ["Nothing matched.", ...finderState.notices].join(" ") + (finderState.nearest ? ` Maybe you mean “${finderState.nearest}”.` : "");
     return;
   }
   if (summary) {

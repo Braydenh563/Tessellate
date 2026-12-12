@@ -26,7 +26,8 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import notebook_stats, question_noise, realise
+from tessellate.ai import question_noise, realise
+from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
 from tessellate.ai import when as when_words
 
@@ -55,7 +56,7 @@ _FRAME = frozenset(
     "what which show list tell give me my i i've i'd we our us all everything anything stuff things thing "
     "did do does done have has had been get got up to on in at over during the a an of for this that these is was were s "
     "please pls plz can could you u summary summarise summarize recap overview "
-    "so far lately recently whole entire full".split()
+    "so far lately recently whole entire full other and or within both two weeks".split()
 )
 #: The kind words, mapped to the kinds they keep.
 _KINDS = (
@@ -64,8 +65,14 @@ _KINDS = (
     ("board", re.compile(r"^(?:white)?boards?$")),
     ("map", re.compile(r"^(?:mind ?maps?|maps?|mindmaps?)$")),
     ("reminder", re.compile(r"^(?:reminders?|tasks?)$")),
+    ("image", re.compile(r"^(?:images?|pictures?|photos?|screenshots?)$")),
+    ("file", re.compile(r"^(?:files?|attachments?|uploads?|pdfs?)$")),
+    ("recording", re.compile(r"^(?:recordings?)$")),
 )
-_KIND_WORD = {"note": "note", "document": "document", "board": "board", "map": "mind map", "reminder": "reminder"}
+#: "the notes and other things": every kind, the notes named first only as an example (L-chat-383).
+_EVERY_KIND = re.compile(r"\b(?:other|all (?:the )?other|every other) (?:things?|kinds?|stuff|objects?)\b|\beverything\b|\band (?:the )?rest\b", re.I)
+_KIND_WORD = {"note": "note", "document": "document", "board": "board", "map": "mind map", "reminder": "reminder",
+              "image": "image", "file": "file", "recording": "recording"}
 _LIMIT = 30
 _MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 
@@ -94,6 +101,9 @@ def _kinds_named(rest: str) -> set[str] | None:
     """The kinds the leftover words name, or None when a word is neither a
     frame word nor a kind (a subject: not an own-activity question)."""
     kinds: set[str] = set()
+    if _EVERY_KIND.search(rest):
+        rest = _EVERY_KIND.sub(" ", rest)
+        return set() if _kinds_named(rest) is not None else None
     for word in re.findall(r"[a-z']+", rest.lower()):
         if word in _FRAME:
             continue
@@ -113,6 +123,10 @@ def _is_dated_listing(text: str, back: object) -> bool:
 def _doing_of(text: str, phrase: str, back: object) -> str | None:
     """The most specific doing wins: "what did I delete" is binned, not "did"."""
     bare = text.replace(phrase, " ")
+    #: "made or edited" asks for both, the two together (L-chat-383).
+    said = {k for k, v in _VERBS if k in ("made", "edited") and re.search(rf"\b(?:{v})\b", bare, re.I)}
+    if said == {"made", "edited"}:
+        return "made_edited"
     verb = next((k for k, v in _VERBS if re.search(rf"\b(?:{v})\b", bare, re.I)), None)
     return "all" if verb is None and back else verb
 
@@ -289,6 +303,49 @@ def _document_events(session: Session, lo: datetime, hi: datetime, inside) -> li
     return out
 
 
+def _board_edit_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
+    """A board or mind map edited: a card, shape or sketch put on it, once a day, never on the day it was made
+    (L-chat-383: a board's cards were the one edit the recap could not see)."""
+    from tessellate.core.database import Entry
+    from tessellate.core.database_models_more import WhiteboardNode, WhiteboardObject, WhiteboardSketch
+
+    days: dict[tuple[int, date], datetime] = {}
+    for model in (WhiteboardNode, WhiteboardObject, WhiteboardSketch):
+        for board_id, at in session.execute(select(model.board_id, model.created_at).where(model.board_id.is_not(None), model.created_at >= lo, model.created_at < hi)).all():
+            at = inside(at)
+            if at is not None:
+                key = (board_id, at.date())
+                days[key] = max(days.get(key, at), at)
+    if not days:
+        return []
+    boards = {e.id: e for e in session.scalars(select(Entry).where(Entry.id.in_({b for b, _ in days}), Entry.is_board == True,  # noqa: E712
+                                                                    Entry.is_deleted == False, Entry.is_private == False)).all()}  # noqa: E712
+    out: list[_Event] = []
+    for (board_id, day), at in days.items():
+        board = boards.get(board_id)
+        made = inside(board.created_at) if board is not None else None
+        if board is None or (made is not None and made.date() == day):
+            continue
+        kind = _entry_kind(board)
+        out.append((at, "edited", kind, _link(kind, board.id, _title_of(board.content))))
+    return out
+
+
+def _upload_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
+    """Images, files and recordings added in the window (L-chat-383)."""
+    from tessellate.core.database import Attachment, Entry
+    from tessellate.core.database_models_more import MediaUpload, Recording
+
+    media = session.scalars(select(MediaUpload).where(MediaUpload.created_at >= lo, MediaUpload.created_at < hi)).all()
+    rows = session.execute(select(Attachment).join(Entry, Entry.id == Attachment.entry_id)
+                           .where(Attachment.created_at >= lo, Attachment.created_at < hi, Entry.is_private == False)).scalars().all()  # noqa: E712
+    recs = session.scalars(select(Recording).where(Recording.created_at >= lo, Recording.created_at < hi, Recording.deleted_at.is_(None))).all()
+    made = [(m.created_at, "image", m.original_name or m.filename) for m in media if not getattr(m, "board_only", False)]
+    made += [(a.created_at, "image" if (a.mime or "").startswith("image/") else "file", a.filename) for a in rows]
+    made += [(r.created_at, "recording", (r.title or "Untitled recording").strip()) for r in recs]
+    return [(at, "made", kind, f"**{title}**") for when, kind, title in made if (at := inside(when)) is not None]
+
+
 def _reminder_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
     from tessellate.ai.tools import PRIVATE_REMINDER, private_note_ids
     from tessellate.core.database import Reminder
@@ -325,8 +382,10 @@ def _events(session: Session, start: date, end: date, zone) -> list[_Event]:  # 
 
     out = [
         *_entry_events(session, lo, hi, inside),
+        *_board_edit_events(session, lo, hi, inside),
         *_document_events(session, lo, hi, inside),
         *_reminder_events(session, lo, hi, inside),
+        *_upload_events(session, lo, hi, inside),
     ]
     out.sort(key=lambda row: row[0], reverse=True)
     return out
@@ -364,7 +423,10 @@ def _say_day(day: date, today: date) -> str:
 
 
 _DOING_WORDS = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off"}
-_ARTICLE = {"note": "the note", "document": "the document", "board": "the board", "map": "the mind map", "reminder": "the reminder"}
+_ARTICLE = {"note": "the note", "document": "the document", "board": "the board", "map": "the mind map", "reminder": "the reminder",
+            "image": "the image", "file": "the file", "recording": "the recording"}
+#: An upload is added, not made.
+_ADDED = {"image": "added", "file": "uploaded", "recording": "recorded"}
 _COUNT = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
@@ -375,6 +437,8 @@ def _n(count: int) -> str:
 def _clause(doing: str, kind: str, said: str) -> str:
     if kind == "reminder" and doing == "made":
         return f"set {_ARTICLE[kind]} {said}"
+    if doing == "made" and kind in _ADDED:
+        return f"{_ADDED[kind]} {_ARTICLE[kind]} {said}"
     return f"{_DOING_WORDS[doing]} {_ARTICLE[kind]} {said}"
 
 
@@ -386,7 +450,7 @@ def _window_said(asked: Asked) -> str:
 
 def _empty(asked: Asked, session: Session, today: date, zone) -> str:  # noqa: ANN001
     when = _window_said(asked)
-    what = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off"}.get(asked.verb, "made, edited or binned")
+    what = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off", "made_edited": "made or edited"}.get(asked.verb, "made, edited or binned")
     things = " or ".join(sorted(_KIND_WORD[k] + "s" for k in asked.kinds)) if asked.kinds else "nothing"
     lead = f"No {things} were {what} {when}." if asked.kinds else f"Nothing was {what} {when}."
     before, after = _nearest(session, asked.start, asked.end, zone)
@@ -405,17 +469,24 @@ def _empty(asked: Asked, session: Session, today: date, zone) -> str:  # noqa: A
 def _summary(rows: list[tuple[datetime, str, str, str]]) -> str:
     counts: dict[str, int] = {}
     kinds: dict[str, set[str]] = {}
-    for _, doing, kind, _ in rows:
+    things: dict[str, set[tuple[str, str]]] = {}
+    for _, doing, kind, said in rows:
         counts[doing] = counts.get(doing, 0) + 1
         kinds.setdefault(doing, set()).add(kind)
+        things.setdefault(doing, set()).add((kind, said))
     parts = []
     for doing, word in (("made", "made"), ("edited", "edited"), ("binned", "binned"), ("done", "ticked off")):
         if counts.get(doing):
             n = counts[doing]
             #: "made seven notes" when they are all one kind, else "things".
             one = next(iter(kinds[doing])) if len(kinds[doing]) == 1 else ""
-            noun = (_KIND_WORD[one] if one else "thing") + ("" if n == 1 else "s")
-            parts.append(f"{word} {_n(n)} {noun}")
+            #: One board edited on two days is "edited one board twice", not "two boards".
+            distinct = len(things[doing])
+            noun = (_KIND_WORD[one] if one else "thing") + ("" if distinct == 1 else "s")
+            times = "" if distinct == n else " twice" if n == 2 else f" {_n(n)} times"
+            #: Pictures and files are added, not made.
+            said = "added" if doing == "made" and kinds[doing] <= set(_ADDED) else word
+            parts.append(f"{said} {_n(distinct)} {noun}{times}")
     if len(parts) > 1:
         return ", ".join(parts[:-1]) + " and " + parts[-1]
     return parts[0] if parts else ""
@@ -448,6 +519,8 @@ def _day_lines(by_day: dict[date, list[str]], today: date) -> list[str]:
 def _filtered(rows: list[_Event], asked: Asked) -> list[_Event]:
     if asked.verb in _DOING_WORDS:
         rows = [r for r in rows if r[1] == asked.verb]
+    elif asked.verb == "made_edited":
+        rows = [r for r in rows if r[1] in ("made", "edited")]
     return [r for r in rows if r[2] in asked.kinds] if asked.kinds else rows
 
 
@@ -647,7 +720,7 @@ def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | N
     return themed
 
 
-def answer(question: str, session: Session, now: datetime) -> notebook_stats.StatAnswer | None:
+def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """The activity recap, or None when `question` is not an own-activity
     question with a window."""
     from tessellate.ai import question_noise
@@ -660,9 +733,9 @@ def answer(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     rows = _filtered(_events(session, asked.start, asked.end, zone), asked)
     named = _named_on(session, asked.start) if asked.start == asked.end and asked.verb == "all" else []
     if named and not rows:
-        return notebook_stats.StatAnswer(kind="activity", text="\n".join([f"{_head(asked, today)}, your notes say:", *named]), facts=[])
+        return StatAnswer(kind="activity", text="\n".join([f"{_head(asked, today)}, your notes say:", *named]), facts=[])
     if not rows:
-        return notebook_stats.StatAnswer(kind="activity", text=_empty(asked, session, today, zone), facts=[])
+        return StatAnswer(kind="activity", text=_empty(asked, session, today, zone), facts=[])
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
     themed = _themed(session, rows, asked)
@@ -672,14 +745,14 @@ def answer(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     if len(rows) > _LIMIT and not themed:
         lines.append(f"And {len(rows) - _LIMIT} more.")
     facts = [{"when": r[0].isoformat(), "doing": r[1], "kind": r[2], "what": r[3]} for r in rows[:_LIMIT]]
-    return notebook_stats.StatAnswer(kind="activity", text="\n".join(lines), facts=facts)
+    return StatAnswer(kind="activity", text="\n".join(lines), facts=facts)
 
 
 _BOARD_NOUNS = {"board": "(?:white)?boards?|canvas(?:es)?", "map": "mind ?maps?|mindmaps?|maps?"}
 _BOARD_SHOWN = 12
 
 
-def boards(question: str, session: Session, now: datetime) -> notebook_stats.StatAnswer | None:
+def boards(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """"show me my boards", "what maps do I have": the boards or mind maps
     themselves, linked, last changed first (INBOX 1357, class F: both were
     answered from the notes' text). None for any other question."""
@@ -700,7 +773,7 @@ def boards(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     ]
     word = _KIND_WORD[kind]
     if not rows:
-        return notebook_stats.StatAnswer(kind="boards", text=f"You have no {word}s yet.", facts=[])
+        return StatAnswer(kind="boards", text=f"You have no {word}s yet.", facts=[])
     lead = f"You have one {word}:" if len(rows) == 1 else f"You have {_n(len(rows))} {word}s, last changed first:"
     lines = [lead]
     for e in rows[:_BOARD_SHOWN]:
@@ -709,4 +782,4 @@ def boards(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     if len(rows) > _BOARD_SHOWN:
         lines.append(f"And {_n(len(rows) - _BOARD_SHOWN)} more in the Library.")
     facts = [{"kind": kind, "id": e.id, "title": _title_of(e.content)} for e in rows[:_BOARD_SHOWN]]
-    return notebook_stats.StatAnswer(kind="boards", text="\n".join(lines), facts=facts)
+    return StatAnswer(kind="boards", text="\n".join(lines), facts=facts)

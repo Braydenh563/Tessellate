@@ -12,6 +12,7 @@ import pytest
 
 from tessellate.ai import composer
 from tessellate.ai import composer_ask
+from tessellate.ai import composer_long
 from tessellate.ai import composer_phrases
 from tests.test_composer_688 import NOTES, TODAY, _note, assert_traceable
 
@@ -124,8 +125,8 @@ def test_two_questions_in_one_message_are_each_answered_under_their_own_words():
 
 
 def test_a_comparison_is_one_question_whatever_its_ands():
-    assert composer.split_parts("Compare Lisbon and Porto") == ["Compare Lisbon and Porto"]
-    assert composer.split_parts("When is the dentist and how?") == ["When is the dentist and how?"]
+    assert composer_long.split_parts("Compare Lisbon and Porto") == ["Compare Lisbon and Porto"]
+    assert composer_long.split_parts("When is the dentist and how?") == ["When is the dentist and how?"]
 
 
 def test_a_short_question_two_notes_answer_differently_asks_which_was_meant():

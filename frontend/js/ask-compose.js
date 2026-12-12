@@ -166,19 +166,15 @@
   //: The settings this page keeps itself (the corner companion, the text size) go the same way (`set_setting`, L-chat-390).
   function applyThemeSteps(steps, result) {
     if (!result) return result;
-    const theme = (steps || []).find((one) => one.name === "set_theme");
-    if (theme) {
+    const step = (steps || []).find((one) => one.name === "set_theme");
+    if (step) {
       const before = prefs.get("theme", null) || "system";
-      applyThemeChoice(theme.arguments.theme, true);
+      applyThemeChoice(step.arguments.theme, true);
       for (const inverse of result.undo || []) if (inverse.name === "set_theme") inverse.arguments = { theme: before };
     }
     for (const step of (steps || []).filter((one) => one.name === "set_setting" && one.arguments?.store === "page")) {
       const { key, value } = step.arguments;
-      const was = appearancePref(key, key === "fontsize" ? "normal" : "off");
-      const sizes = ["small", "normal", "large"];
-      const next = value === "+1" || value === "-1" ? sizes[Math.min(2, Math.max(0, sizes.indexOf(was) + Number(value)))] : value;
-      prefs.set(key, next);
-      applyAppearance();
+      const [was, next] = chatOpenActTarget.setting(key, value);
       for (const inverse of result.undo || []) if (inverse.name === "set_setting" && inverse.arguments?.key === key) inverse.arguments = { ...inverse.arguments, value: was, previous: next };
     }
     return result;

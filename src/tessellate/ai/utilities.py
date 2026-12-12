@@ -40,6 +40,7 @@ from tessellate.ai import arithmetic, recognise, recognise_units
 from tessellate.ai import recognise_questions
 from tessellate.core import cjk
 from tessellate.ai import when as when_words
+from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
 
 # --- units -----------------------------------------------------------------------
 
@@ -58,6 +59,8 @@ def _compile_convert() -> tuple:
     re.compile(rf"^{_LEAD}{_NUM}\s*({_UNIT_NAMES})\s+(?:to|into|in|as)\s+({_UNIT_NAMES})$", re.I),
     re.compile(rf"^how many\s+({_UNIT_NAMES})\s+(?:is|are|in|make|makes|equals?)\s+(?:a|an|{_NUM})\s*({_UNIT_NAMES})$", re.I),
     re.compile(rf"^how (?:much|far|long|heavy|big|hot|cold) is\s+{_NUM}\s*({_UNIT_NAMES})\s+in\s+({_UNIT_NAMES})$", re.I),
+    #: A compound amount, "3 hours 20 minutes to minutes", "5 feet and 10 inches in cm" (L-chat-388).
+    re.compile(rf"^{_LEAD}{_NUM}\s*({_UNIT_NAMES})(?:,|\s+and)?\s+{_NUM}\s*({_UNIT_NAMES})\s+(?:to|into|in|as)\s+({_UNIT_NAMES})$", re.I),
     )
 
 # --- currency (decision 43: a dated table, never fetched) ----------------------------
@@ -146,20 +149,11 @@ def _clean(question: str) -> str:
     text = re.sub(r"^(?:hey|hi|ok|okay|so|please|can you|could you|tell me|do you know|let me know)[, ]+", "", text, flags=re.I)
     text = re.sub(r"^i(?:'d| would| wanna| want| need)?(?: like)?(?: to)? know[, ]+", "", text, flags=re.I)
     text = re.sub(r"^(?:can you |could you |please )?(?:tell me |work out |calculate )", "", text, flags=re.I)
+    #: "What does 1.5 kg convert to in pounds", "what is 1.5 kg converted to pounds": a conversion (L-chat-388).
+    text = re.sub(r"^what (?:does|do|is|are|would) (.{1,80}?) (?:convert(?:ed)?|come|work out|equal|make) (?:to )?(?:in(?:to)? )?(?=[^ ]+$|[^ ]+ [^ ]+$)", r"convert \1 to ", text, flags=re.I)
+    #: "How many minutes is 2 hours and 15 minutes", the other way round; single spaces, digits apart from letters (CodeQL).
+    text = re.sub(r"^how many (\w+) (?:is|are|in|make|makes|equals?) (-?\d[\d.]* ?[^\W\d_]+(?:,| and)? -?\d[\d.]* ?[^\W\d_]+)$", r"convert \2 to \1", text, flags=re.I)
     return re.sub(r"(?:,| |, )(?:please|thanks)$", "", text, flags=re.I).strip()
-
-
-def _number(raw: str) -> float:
-    return float(raw.replace(",", "."))
-
-
-def _said(value: float) -> str:
-    """A value to say: whole numbers whole, else to two places, never "-0"."""
-    if abs(value) >= 1000:
-        return f"{value:,.0f}" if abs(value - round(value)) < 0.05 else f"{value:,.1f}"
-    if abs(value - round(value)) < 0.005:
-        return str(int(round(value))) if round(value) else "0"
-    return f"{value:.2f}".rstrip("0").rstrip(".") if abs(value) >= 0.01 else f"{value:.4g}"
 
 
 def _day_words(day: date) -> str:
@@ -168,23 +162,6 @@ def _day_words(day: date) -> str:
 
 def _plural(n: int, word: str) -> str:
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
-
-
-_SINGULAR = {"inches": "inch", "feet": "foot", "stone": "stone"}
-
-
-def _one(value: float, name: str) -> str:
-    """A unit's name agreeing with its number: "1 litre", "2 litres"."""
-    if _said(value) not in ("1", "-1") or name.startswith("°") or name == "K":
-        return name
-    head, _, rest = name.partition(" ")
-    if name in _SINGULAR:
-        return _SINGULAR[name]
-    if head.endswith("s") and head not in ("US", "UK"):
-        return " ".join(filter(None, (head[:-1], rest)))
-    if head in ("US", "UK") and rest.endswith("s"):
-        return f"{head} {rest[:-1]}"
-    return name
 
 
 def _temperature(value: float, src: str, dst: str) -> float:
@@ -197,6 +174,8 @@ def _convert(text: str) -> list[tuple] | None:
         match = pattern.match(text)
         if not match:
             continue
+        if index == 3:
+            return _compound(match)
         if index == 1:
             dst, raw, src = match.group(1), match.group(2) or "1", match.group(3)
         else:
@@ -212,7 +191,15 @@ def _convert(text: str) -> list[tuple] | None:
             ("computed", f"{_said(value)} {_one(value, a[2])} is {_said(result)} {_one(result, b[2])}."),
             ("computed", f"\nRead as {_said(value)} {_one(value, a[2])} in {b[2]}."),
         ]
+    if halves := _pair_of(text, _patterns("convert")):
+        said = [(_convert(half) or [("computed", "")])[0][1] for half in halves]
+        return [("computed", " ".join(said))]
     return None
+
+
+def _is_conversion(text: str) -> bool:
+    patterns = _patterns("convert")
+    return any(p.match(text) for p in patterns) or _pair_of(text, patterns) is not None
 
 
 def _currency(text: str, rates: dict[str, float], rates_date: date) -> list[tuple] | None:
@@ -371,6 +358,8 @@ def until_subject(question: str) -> tuple[str, str] | None:
 #: divided by 4", "2 to the power of 8", read as its symbols, which the
 #: answer's "Read as" line then shows.
 _SAID_OPS = (
+    #: "15% of (650 + 140 + 45 + 30)": a share of a bracketed sum (L-chat-388).
+    (r"(\d(?:\.\d+)?)\s*(?:%|percent|per cent) of\s*(?=\()", r"\1 / 100 * "),
     (r"\bmultiplied by\b|\btimes\b", "*"), (r"\bdivided by\b|\bover\b", "/"), (r"\bplus\b|\badded to\b", "+"),
     (r"\bminus\b|\btake away\b", "-"), (r"\bto the power of\b|\bto the\b", "^"), (r"\bsquared\b", "^ 2"), (r"\bcubed\b", "^ 3"),
     (r"\bmod(?:ulo)?\b", "%"),
@@ -558,7 +547,7 @@ def _calculation_kind(question: str, text: str) -> str | None:
         return "percent"
     if _is_clock(text):
         return "clock"
-    if any(p.match(text) for p in _patterns("convert")):
+    if _is_conversion(text):
         return "units"
     if any(p.match(text) for p in _patterns("money")):
         return "currency"

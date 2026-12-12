@@ -22,6 +22,7 @@ At most `MAX_NODES` boxes: past that the last says how many more there are.
 
 from __future__ import annotations
 
+import importlib
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -66,6 +67,8 @@ class Diagram:
 
 # --- what was asked for ------------------------------------------------------------
 
+#: The kinds `composer_mermaid_more` draws (a notebook's own tasks, numbers, scores and steps), not this module.
+MORE_KINDS = frozenset({"kanban", "xychart", "quadrant", "sequence"})
 _WANT = (
     ("flowchart", re.compile(r"\b(?:flow\s?-?charts?|flow diagrams?|process (?:map|diagram)|steps? diagram)\b", re.I)),
     ("timeline", re.compile(r"\btime\s?-?lines?\b", re.I)),
@@ -75,6 +78,10 @@ _WANT = (
     ("er", re.compile(r"\b(?:er|entity[- ]relationship|entity relation)\s+(?:diagrams?|models?)\b", re.I)),
     ("class", re.compile(r"\b(?:uml\s+)?class\s+(?:diagrams?|models?)\b", re.I)),
     ("state", re.compile(r"\b(?:state\s+(?:diagrams?|machines?|charts?)|status\s+diagram)\b", re.I)),
+    ("kanban", re.compile(r"\b(?:kanban(?:\s+boards?)?|task\s+boards?)\b", re.I)),
+    ("xychart", re.compile(r"\b(?:xy\s?-?charts?|x-y charts?|(?:bar|line|column)\s+(?:charts?|graphs?))\b", re.I)),
+    ("quadrant", re.compile(r"\b(?:quadrant(?:\s+(?:charts?|diagrams?|graphs?|plots?))?|(?:priority|eisenhower|2\s?x\s?2|two[- ]by[- ]two)\s+(?:matrix|matrices|grid|chart))\b", re.I)),
+    ("sequence", re.compile(r"\bsequence\s+(?:diagrams?|charts?)\b", re.I)),
     ("", re.compile(r"\b(?:diagrams?|charts?|graphs?|mermaid|visual(?:i[sz]e)?)\b", re.I)),
 )
 #: A diagram is asked for by a drawing verb aimed at a diagram noun, with a
@@ -100,7 +107,8 @@ _QUESTION = re.compile(r"^\W*(?:what|when|where|who|whom|whose|which|why|how|do|
 
 def wanted(text: str) -> str:
     """The shape a phrase names ("flowchart", "timeline", "mindmap"), "" for
-    any diagram, None when it names none."""
+    any diagram, None when it names none. The four `MORE_KINDS` are named here and
+    drawn by `composer_mermaid_more` (L-chat-425; this module cannot import it: a cycle)."""
     for shape, pattern in _WANT:
         if pattern.search(text or ""):
             return shape
@@ -541,7 +549,8 @@ def diagram(text: str, *, want: str | None = "", notes: list[dict] | None = None
 def drafted(text: str, instruction: str, sources: list[dict] | None) -> tuple[str, str]:
     """The Writing room's diagram pass: (the fenced diagram, the line to say),
     or ("", why) when there is nothing to draw."""
-    made = diagram(text, want=wanted(instruction), notes=sources)
+    want = wanted(instruction)
+    made = diagram(text, want="" if want in MORE_KINDS else want, notes=sources)
     if made is None:
         return "", "There's nothing here to draw yet: write a few steps, dated lines or points first."
     return fenced(made), made.note
@@ -623,3 +632,25 @@ def answer(question: str, notes: list[dict], *, previous: str = "", opened: str 
         return None  # nothing on the subject: the ordinary answer, not a drawing of other notes
     shape = _SAID[made.shape]
     return {"text": lead.format(shape=shape) + "\n\n" + fenced(made), "grounding": [], "answered": True, "shape": "diagram", "next": []}
+
+
+def _more():
+    """`composer_mermaid_more` (L-chat-414), which builds on this module: reached by name, since an import
+    statement either way is a cycle (tests/test_no_import_cycles.py). This module is the door the chat and the
+    writing room use for every diagram (tests/test_composer_boundary.py)."""
+    return importlib.import_module("tessellate.ai.composer_mermaid_more")
+
+
+def more_asks(question: str) -> str | None:
+    """The kanban, XY chart, quadrant or sequence a question asks for, or None (`composer_mermaid_more.asks`)."""
+    return _more().asks(question)
+
+
+def more_answer(question: str, notes: list[dict], *, open_id: int | None = None) -> dict | None:
+    """That diagram drawn from the notes, or a line that says why not (`composer_mermaid_more.answer`)."""
+    return _more().answer(question, notes, open_id=open_id)
+
+
+def more_drafted(instruction: str, sources: list[dict] | None) -> tuple[str, str] | None:
+    """The writing room's draft of one of those kinds, or None (`composer_mermaid_more.drafted`)."""
+    return _more().drafted(instruction, sources)

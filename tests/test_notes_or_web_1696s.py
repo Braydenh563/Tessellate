@@ -89,4 +89,8 @@ def test_a_chip_sends_its_own_text_as_the_next_message():
     js = app_js_text()
     strip = js[js.index("function buildFollowupStrip"):]
     strip = strip[: strip.index("\n}\n")]
-    assert "chip(pick, \"\", () => sendChatMessage(pick," in strip
+    assert "sendChatMessage(pick," in strip and "followupStrip(picks," in strip
+    # The shared recipe (answer-kit.js `followupStrip`) makes each chip send its own text.
+    recipe = js[js.index("function followupStrip"):]
+    recipe = recipe[: recipe.index("\n  }\n")]
+    assert 'chip(pick, "", () => send(pick, strip))' in recipe

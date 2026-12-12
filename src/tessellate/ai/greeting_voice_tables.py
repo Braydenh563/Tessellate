@@ -138,13 +138,13 @@ CUES: tuple[tuple[str, str], ...] = (
     ("wizard", r"wizard|sorcer|\bmage\b|warlock|\bwitch|spellbook|spellcast|arcane|merlin|gandalf|dumbledore|magician|\bmago\b|magicien|zauberer|\U0001F9D9"),
     ("coach", r"coach|trainer|mentor|encourag|motivat|celebrat|overachiev|ambitio|driven|workout|fitness|\bgym\b|exercis"),
     ("analyst", r"analyst|precise|statistic|numbers|figures|metrics|budget|spreadsheet|accounting|financ"),
-    *pv.ROLE_CUES,
+    *((n, r["cue"]) for n, r in pv.ROLES.items() if r.get("cue")),
     ("formal", r"formal|professional|polite|courteous|respectful"),
     ("cheerful", r"cheerful|upbeat|bubbly|enthusias|sunny|playful|joyful|happy|eager|excit|chaotic"),
     ("dry", r"\bdry\b|sarcas|deadpan|\bwry\b|snark|ironic|smug"),
     ("tired", r"tired|sleepy|weary|exhaust|drowsy|yawn"),
     ("dramatic", r"dramatic|theatric|narrat|\bepic\b|melodram|grandios"),
-    *pv.MOOD_CUES,
+    *((n, m["cue"]) for n, m in pv.MOODS.items() if m.get("cue")),
     ("atlas", r"librarian|archivist|curator|witty|curious"),
 )
 

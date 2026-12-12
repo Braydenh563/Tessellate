@@ -38,7 +38,7 @@ def _text_filter(term: str):  # noqa: ANN202
 
 def _window_filter(session: Session, args: dict):  # noqa: ANN202
     """The kind (diagram, code, deck, document) and the made-or-edited window, read once by `everything`, so this list and list_everything cannot disagree."""
-    from tessellate.ai.tools import everything
+    import tessellate.ai.tools.everything as everything
     from tessellate.core.database import Document
 
     since, until, kind = args.get("since"), args.get("until"), str(args.get("kind") or "").strip()
@@ -75,6 +75,8 @@ def _list_documents(session: Session, args: dict) -> dict:
             .limit(limit)
         )
     )
+    from tessellate.ai.tools.everything import on as everything_on
+
     # SEC-02: an imported file's words in a preview taint the turn too.
     if any(manager.document_came_from_outside(session, d.id) for d in rows):
         mark_outside()
@@ -84,6 +86,7 @@ def _list_documents(session: Session, args: dict) -> dict:
                 "id": d.id,
                 "title": d.title,
                 "words": cjk.word_count(d.content),
+                "made": everything_on(d.created_at),
                 "updated_at": d.updated_at.isoformat(),
                 #: **Around the match, not the start of the document.**
                 #: Reported directly: "if the ai is searching for something,

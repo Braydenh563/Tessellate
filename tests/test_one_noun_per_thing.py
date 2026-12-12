@@ -53,5 +53,6 @@ def test_the_all_view_does_not_offer_a_kind_chip_a_sub_tab_already_is():
     filter; the chip stays in the row only while it is the selected kind, so
     a deep link to a kind still shows where it is."""
     kinds = set(re.findall(r'\{ key: "(\w+)", icon: "[^"]+", label: "[^"]+", subtab: true \}', LIBRARY))
-    assert kinds == {"document", "file", "board", "map"}
+    # Images, Recordings and Links each have a sub-tab too (L-general-178), so none is a chip in All.
+    assert kinds == {"document", "file", "board", "map", "image", "recording", "link"}
     assert "(count === 0 || kind.subtab)" in LIBRARY

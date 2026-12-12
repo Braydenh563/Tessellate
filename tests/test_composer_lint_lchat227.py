@@ -80,3 +80,15 @@ def test_the_lint_waits_for_a_pause_and_only_runs_on_prose():
     assert "COMPOSER_LINT_DEBOUNCE_MS" in SRC
     #: Under three words there is nothing to check, and a slash command or a code fence is not prose.
     assert "words" in SRC and '"/"' in SRC and "```" in SRC
+
+
+def test_quick_note_and_the_transcript_are_underlined_too_and_the_desk_is_not_doubled():
+    """L-ui-modernisation-410: the same mirror on the other prose fields; grammar kinds only (the speller owns typos).
+
+    The writing desk's draft is a live note surface, so its CodeMirror view underlines it; a mirror there drew twice."""
+    boxes = SRC.split("COMPOSER_LINT_BOXES = ")[1].split(";")[0]
+    assert "#draft-text" not in boxes
+    assert '"draft-text": { size: "box", live: true }' in (JS / "documents-wiring.js").read_text(encoding="utf-8")
+    for box in ("#quick-note-text", "#meeting-transcript"):
+        assert box in boxes
+        assert f'id="{box[1:]}"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

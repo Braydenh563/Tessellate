@@ -39,6 +39,8 @@ def _tool_event(name: str, arguments: dict, result: dict) -> dict:
         **({"reason": result["reason"]} if result.get("reason") else {}),
         #: The page a browser tool put in front of the model: the chat opens it in the web panel.
         **({"panel_url": result["panel_url"]} if name.startswith("browser_") and result.get("panel_url") else {}),
+        #: What only the page can do for a result: apply a device setting, start a download (L-chat-403, 404).
+        **({"client": result["client"]} if isinstance(result.get("client"), dict) else {}),
         "arguments": arguments,
         #: Titles, addresses and one line each of what was read,
         #: see `_tool_sources`. This is what the Sources panel

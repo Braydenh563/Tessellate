@@ -20,7 +20,7 @@ from itertools import chain
 from sqlalchemy.orm import Session
 
 from tessellate.ai import verdicts, vocative, composer_intent, composer_talk, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import cite_marks, composer_story, consent, recognise, timetravel, why
+from tessellate.ai import cite_marks, answer_brevity, composer_story, consent, recognise, timetravel, why
 from tessellate.ai import (
     acts,
     intent,
@@ -106,6 +106,17 @@ def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     _check_refs(session, body)
     _apply_scope(session, body)
     _apply_open(session, body)
+    #: Held directives ("talk like a pirate" until stopped, `api/chat_held.py`): the stream's hook, in one piece (L-chat-407).
+    said = chat_held.once(
+        body, session,
+        lambda: _held_turn(body, session).model_dump(),
+        lambda text: ChatResponse(ai_response=text, raw_results=[], search_mode="command", ollama_running=False).model_dump(),
+        leads=(_BUSY_CAUSE, _OFF_CAUSE),
+    )
+    return ChatResponse(**said)
+
+
+def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
     if _composes_offline(body):
         return _composed_chat(body, session)
     prepared = _prepare(
@@ -201,6 +212,11 @@ def _chat_images(session: Session, body: ChatRequest, model_manager, ollama) -> 
     return images_raw, images, image_context
 
 
+#: The app's own status lead on a composed `/chat` answer: a held directive never shapes it (`chat_held.once`).
+_BUSY_CAUSE = "The AI did not answer in time, so this comes from your notes alone."
+_OFF_CAUSE = "The AI is not running, so this comes from your notes alone."
+
+
 def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     """The non-streaming answer when no model runs: the stream's own turn (the
     composer, the counted answers, the slash commands), read to its end, under
@@ -212,11 +228,7 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     #: on the Ask surface, which is what "Ask again" reads back.
     req.use_tools = False
     lead = librarian.offline_message(req.ollama)
-    cause = (
-        "The AI did not answer in time, so this comes from your notes alone."
-        if lead == librarian.BUSY_MESSAGE
-        else "The AI is not running, so this comes from your notes alone."
-    )
+    cause = _BUSY_CAUSE if lead == librarian.BUSY_MESSAGE else _OFF_CAUSE
     meta: dict = {}
     text: list[str] = []
     commanded = _guarded_slash_lines(req)
@@ -342,7 +354,8 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     )
     if not can_agent:
         #: The composer's own words, said another way each chat (L-chat-393); a model's are its own.
-        return (chat_service_composed.varied_events(req, events) if not t.ollama_running or t.composed else events), None
+        #: An answer the brevity words cut (`req.bare`) is said bare, never varied (L-chat-393 with L-chat-420).
+        return (chat_service_composed.varied_events(req, events) if not req.bare and (not t.ollama_running or t.composed) else events), None
     agent_events = _agent_events(req, prepared, t.tools_provider)
     first = _first_agent_event(req, agent_events)
     if first is None or first.get("type") == "unsupported":
@@ -584,15 +597,32 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
         body.answer_from = "notes"
     _apply_scope(session, body)
     _apply_open(session, body)
+    #: A bare "keep it short" asks the turn before again (L-chat-420), so it is read before a held directive could take it.
+    body, shapes = _brief(body, again=True)
     #: Held directives ("talk like a pirate" until stopped, `api/chat_held.py`): one hook for Chat, Ask and the popup agent.
     held = chat_held.begin(body, session)
     if held is not None and held.reply is not None:
         return chat_held.replied(held)
+    said = body.question
+    if not shapes:
+        body, shapes = _brief(body, again=False)
     with chat_directives.scope(held):
         req = _stream_request(body, session)
-    lines = private_turn.stepped(chat_directives.stepped(_answer_lines(req), held), body.private)
-    return _stop_when_gone(req, chat_held.shaped(lines, held, body.question))
+    req.bare = answer_brevity.bare(shapes)
+    lines = answer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req)
+    lines = private_turn.stepped(chat_directives.stepped(lines, held), body.private)
+    return _stop_when_gone(req, chat_held.shaped(lines, held, said))
 
+
+def _brief(body: ChatRequest, *, again: bool) -> tuple[ChatRequest, frozenset[str]]:
+    """"Just the count", "in one line", "keep it short": taken off before the subject is read, then honoured
+    (L-chat-420). `again` reads only a turn that is nothing but those words."""
+    if again != answer_brevity.alone(body.question) or (again and chat_directives.reshapes(body.question)):
+        return body, frozenset()
+    asked, shapes = answer_brevity.read(body.question, [t.model_dump() for t in body.history])
+    if asked != body.question:
+        body = body.model_copy(update={"question": asked, "raw_question": None})
+    return body, shapes
 
 async def _stop_when_gone(req, lines):  # noqa: ANN001
     """The chat turn's lines, with the browser's Stop made the model's Stop (audit 1028 E3);

@@ -50,10 +50,7 @@ that has never had this table.
 from __future__ import annotations
 
 import json
-import logging
-from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass
-from datetime import date, datetime
+from collections.abc import Iterable, Iterator
 
 from sqlalchemy import event, select, text
 from sqlalchemy import inspect as sa_inspect
@@ -61,26 +58,22 @@ from sqlalchemy.orm import Session, object_session
 
 from tessellate.core import clock
 from tessellate.search import title_rank
+from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
+    _BY_MODEL,
+    _SOURCES,
+    KINDS,
+    SLOT_STRIDE,
+    Row,
+    Source,
+    UnknownSource,
+    _in_private_space,
+    _table_missing,
+    _written,
+    logger,
+    register,
+)
+from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, register_kinds
 
-logger = logging.getLogger("tessellate.search.index")
-
-#: The kinds the engine can return, and the kinds `kind:` accepts. The spec
-#: (`tests/test_search_engine_spec.py`) names the first six; `map` came after
-#: it. Reported: "Mind maps don't show in the Find anything universal search".
-#: A map is a board whose `board_settings` says `type: "map"` (MINDMAP_PLAN
-#: §4), and indexing it as a `board` meant the finder could only ever call it
-#: one; a previous pass relabelled the board chip "boards & maps" instead of
-#: telling the two apart, which the data always could.
-#: `chat` came with the search box (decision 46): a saved chat and an Ask
-#: turn are both something the person wrote and read, and "where did I ask
-#: about that" was the one question the box could not answer.
-#: `recording` came with the audio set (ledger libr-1011 row 1218): a kept
-#: take is found by its title and by what was said in it.
-#: `image`, `diagram`, `code` and `goal` came with "search finds every kind"
-#: (L-general-177/178): a picture, a Mermaid diagram, a code file or snippet and a goal
-#: were each found as a `file` or a `document`, or not at all, so a chip could not ask
-#: for them and a row could not wear their own glyph and word.
-KINDS = ("note", "document", "board", "map", "file", "bookmark", "reminder", "chat", "recording", "image", "diagram", "code", "goal")
 
 #: The kinds whose `ref_id` is an `entries.id`: the ones the embedding matrix
 #: and the link graph know, so the only ones cosine and graph distance can
@@ -114,75 +107,6 @@ _COLUMNS = (
 #: same reason, as `entries_fts`'s own `bm25(entries_fts, 1.0, 4.0)`, where the
 #: tag column is weighted over content.
 BM25_WEIGHTS = (4.0, 1.0, 2.0)
-
-#: How rowids are shared out between sources. A regular FTS5 table can delete
-#: by rowid in O(1) and can only delete by anything else with a full scan, so
-#: every row's identity has to *be* its rowid: `slot * SLOT_STRIDE + ref_id`.
-#: A stride of a trillion leaves room for a trillion rows per source, which is
-#: eleven orders of magnitude more than a personal notebook will ever hold, and
-#: keeps the arithmetic readable in a debugger.
-SLOT_STRIDE = 1_000_000_000_000
-
-
-@dataclass(frozen=True)
-class Row:
-    """One indexable thing, as the index wants it."""
-
-    title: str
-    body: str
-    tags: str = ""
-    space: str = "default"
-    #: Space-separated words that `is:` and `has:` can ask about, e.g.
-    #: `pinned`, `archived`, `done`. Only what the row itself knows: whether a
-    #: note has an attachment is a different table's business and is answered
-    #: by the engine over the candidates, not by a join on every save.
-    flags: str = ""
-    #: ISO date, for `before:`/`after:` without parsing text at query time.
-    written: str = ""
-
-
-@dataclass(frozen=True)
-class Source:
-    """Where one kind's rows come from.
-
-    `read` is the incremental path (one object that just changed, already in
-    memory, so no query); `scan` is the rebuild path. `slot` is permanent: it
-    is baked into every rowid this source has ever written, so changing one
-    orphans that source's rows. New sources take the next free number.
-    """
-
-    name: str
-    kind: str
-    slot: int
-    model: type
-    read: Callable[[object], Row | None]
-    scan: Callable[[Session], Iterable[tuple[int, Row]]]
-
-
-_SOURCES: dict[str, Source] = {}
-_BY_MODEL: dict[type, list[Source]] = {}
-
-
-class UnknownSource(KeyError):
-    """Asked for a source that was never registered. See `source_for`."""
-
-
-def register(source: Source) -> Source:
-    """Add a source. Called once per kind at import time, below."""
-    if source.name in _SOURCES:
-        raise ValueError(f"search index source {source.name!r} is registered twice")
-    for existing in _SOURCES.values():
-        if existing.slot == source.slot:
-            raise ValueError(
-                f"search index source {source.name!r} reuses slot {source.slot}, "
-                f"which belongs to {existing.name!r}: slots are permanent"
-            )
-    if source.kind not in KINDS:
-        raise ValueError(f"search index source {source.name!r} has kind {source.kind!r}, not in KINDS")
-    _SOURCES[source.name] = source
-    _BY_MODEL.setdefault(source.model, []).append(source)
-    return source
-
 
 def source_for(name: str) -> Source:
     """The source called `name`, or a loud failure.
@@ -269,24 +193,6 @@ def _write(connection, source: Source, ref_id: int, row: Row | None) -> None:  #
 # --- the write path -----------------------------------------------------------
 
 
-def _table_missing(session: Session) -> bool:
-    """True when this database has no `search_index` yet.
-
-    Cached per session: a test that builds a bare `Base.metadata` database
-    without `DatabaseManager` has no such table, and a failed write on every
-    flush would be both noisy and slow.
-    """
-    known = session.info.get("memorymap_index_table")
-    if known is None:
-        known = bool(
-            session.execute(
-                text("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='search_index'")
-            ).scalar()
-        )
-        session.info["memorymap_index_table"] = known
-    return not known
-
-
 #: Columns no index row reads: a chat question counts every note it surfaced
 #: as used, and rewriting those notes' rows was 96 writes per question
 #: (2026-11-02, 24 notes; audit 1028 E65 sweep).
@@ -324,8 +230,6 @@ def _flush_work(session: Session) -> list[tuple[Source, int, Row | None]]:
                 logger.warning("could not index %s %s", source.name, ref_id, exc_info=True)
     work.extend(_boards_touched_by_objects(session, {(s.name, ref) for s, ref, _ in work}))
     work.extend(_notes_touched_by_files(session, {(s.name, ref) for s, ref, _ in work}))
-    from tessellate.search.index_kinds import goals_touched_by_items
-
     work.extend(goals_touched_by_items(session, {(s.name, ref) for s, ref, _ in work}))
     return work
 
@@ -615,14 +519,6 @@ def _tagstext(raw: str | None) -> str:
     return " ".join(str(tag) for tag in parsed) if isinstance(parsed, list) else ""
 
 
-def _written(value: datetime | date | None) -> str:
-    if value is None:
-        return ""
-    if isinstance(value, datetime):
-        return value.date().isoformat()
-    return value.isoformat()
-
-
 def _entry_kind(entry) -> str:  # noqa: ANN001
     """"note", "board" or "map" for one row of the entries table.
 
@@ -762,8 +658,6 @@ def _register_all() -> None:
         Recording,
         Reminder,
     )
-    from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, register_kinds
-
     register(
         Source(
             name="notes",
@@ -908,21 +802,6 @@ def _bookmark_row(mark) -> Row | None:  # noqa: ANN001
         flags=" ".join(flags),
         written=_written(getattr(mark, "created_at", None)),
     )
-
-
-def _in_private_space(obj) -> bool:  # noqa: ANN001
-    """A chat, an Ask turn, a reminder, a link, a recording or a file of a private space is sealed
-    (INBOX 1727) and so never indexed, like a private note. Raw SQL on the
-    flush's own connection: this runs inside a flush."""
-    from sqlalchemy import text
-    from sqlalchemy.orm import object_session
-
-    session = object_session(obj)
-    space = getattr(obj, "workspace_id", None)
-    if session is None or not space:
-        return False
-    found = session.connection().execute(text("SELECT 1 FROM spaces WHERE id = :id AND is_private = 1"), {"id": space})
-    return found.first() is not None
 
 
 def _reminder_row(rem) -> Row | None:  # noqa: ANN001

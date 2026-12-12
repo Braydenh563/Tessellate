@@ -124,10 +124,10 @@ GAPS_TOPICS.extend([
         "id": "share-note",
         "keywords": ("share a note", "share this note", "send a note", "share", "sharing", "give someone a note",
                      "email a note", "export one note", "export a note", "export this note", "export a single note",
-                     "download a note", "download this note", "download .md", "save a note as markdown"),
+                     "download a note", "download this note", "download .md", "download as word", "note as word", "save a note as markdown"),
         "body": (
             "Three ways, none through a server: the note's menu, Download .md, "
-            "saves it as a Markdown file to send; copy its "
+            "saves it as a Markdown file to send, and Download as Word as a .docx (a chat answer has the same in its actions); copy its "
             "address (every view has one) for anyone opening this notebook with "
             "you; or let them open the notebook from their phone or computer on "
             "your network (Settings, Account & security, Other devices)."
@@ -188,8 +188,9 @@ GAPS_TOPICS.append({
         "Tell any conversation how to answer and it keeps doing so there until you say stop: \"talk like a "
         "pirate\", \"give me the time in 24 hour time\", \"use British spelling\", \"be brief\", \"use metric\", "
         "\"dates day first\" or \"call me Captain in this chat\". It holds in Chat, Ask, the popup agent, the "
-        "Guide and the documents assistant, and a reopened chat still holds it. It asks once: Just this chat, "
-        "or Always. Always saves it in Settings, What it remembers, which every chat reads, the app's own "
+        "Guide and the documents assistant, and a reopened chat still holds it. It asks once, as two chips "
+        "under the answer: Just this chat, or Always (typing either works too). "
+        "Always saves it in Settings, What it remembers, which every chat reads, the app's own "
         "answers as well as the model's. \"Stop the pirate talk\" ends one; \"stop that\" or \"talk normally\" "
         "ends them all; \"stop using British spelling\" turns a saved one off in this chat, and \"forget "
         "British spelling\" turns it off for good. \"What's on today in 24 hour time\" is for that answer only, "

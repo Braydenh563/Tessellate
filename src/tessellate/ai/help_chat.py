@@ -348,11 +348,11 @@ _WORD_BAND = help_words.WordBand(HELP_TOPICS, _WORD, _STOP, _keyword_in)
 _HOW_FRAME = lazy_compile(r"^\s*(?:how (?:do|can|would|should) (?:i|you)|how to|can i|can you|where do i|is there a way to)\s+", re.I)
 
 
-#: Words naming a surface other than a note: "rename a category" or "add a
+#: Words naming a surface other than a note ("download a model" is the Models pane's, not Export): "rename a category" or "add a
 #: branch to a mind map" is that surface's own how-to, not a note act.
 _OTHER_SURFACE = lazy_compile(
     r"\b(?:graph|board|whiteboard|canvas|sticky|map|mind ?map|branch|document|chat|category|categories|timeline|"
-    r"library|palette|tab|folder|space|file|photo|template|word|order|sort|arrange|reorder|diagram|flowchart)s?\b", re.I)
+    r"library|palette|tab|folder|space|file|photo|template|word|order|sort|arrange|reorder|diagram|flowchart|model)s?\b", re.I)
 
 
 def _act_of(question: str) -> tuple[str, bool] | None:
@@ -368,9 +368,12 @@ def _act_of(question: str) -> tuple[str, bool] | None:
     if act_registry.reader is None:
         return None
     got = act_registry.reader(inner, now=clock.wall())
-    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "open_object", "find"):
-        return got.intent, True
     first = inner.split()[0].lower()
+    if got.intent in act_registry.ACTS and got.intent not in ("navigate", "open", "open_object", "find"):
+        #: Read whole only when the how-to opens with the act's own verb: "favourite a note" is the pin act, but
+        #: Favourites is the topic it asks about; "export everything" reads as a note's export, but Storage is.
+        act = act_registry.ACTS[got.intent]
+        return got.intent, first in (act.verb, act.intent, act.intent.split("_")[0])
     for act in act_registry.ACTS.values():
         if act.writes and (act.intent == first or act.verb == first) and act.intent not in ("meeting", "new_note", "append"):
             return act.intent, False

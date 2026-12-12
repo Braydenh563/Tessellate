@@ -25,12 +25,14 @@ PALETTE = (ROOT / "frontend/js/app-palette.js").read_text()
 
 
 def test_palette_offers_three_matching_notes_after_commands():
-    assert "PALETTE_NOTE_ROWS = 3" in PALETTE
+    # The rows moved to palette-objects.js (L-general-177); the count stays three.
+    assert "PALETTE_NOTE_ROWS = 3" in (ROOT / "frontend/js/palette-objects.js").read_text()
     # Commands first, then the notes, then the hand-off row; a typed sentence
     # (more than two words) leads with the notes instead, and the notes are
     # never in both places (`sentence ? noteRows : []` before, `[] : noteRows` after).
     assert "...(sentence ? noteRows : []), ...shownCommands, ...(sentence ? [] : noteRows), handoff" in PALETTE
-    assert "kind=note&limit=${PALETTE_NOTE_ASK}" in PALETTE
+    # L-general-177: the box asks every kind, so no `kind=note` narrows the request.
+    assert "&limit=${PALETTE_NOTE_ASK}" in PALETTE and "kind=note&limit=${PALETTE_NOTE_ASK}" not in PALETTE
 
 
 def test_palette_focuses_before_it_draws_the_catalogue():

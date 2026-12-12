@@ -1,0 +1,452 @@
+"""The things in a notebook that are not notes, read without a model
+(L-chat-384, 385): boards, mind maps, documents and diagrams, files, images
+and recordings, found by title and content and counted.
+
+"Find the Signup flow diagram", "find the picture of a sunset", "search my
+boards for roadmap card": the rest of the question goes to Find anything's own
+engine (`search/engine.search`, keyword path), narrowed to the kind named,
+and each hit comes back with an Open button (reply-kit.js `replyOpenPanel`).
+"What files have I uploaded", "how many images do I have", "how many boards
+did I make this month": the things of that kind, counted and named.
+
+`events` is the early hook (`api/chat_extra._early_events`): the edit history
+(`composer_history`), then these, then the advice and the Guide readers.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from datetime import date, datetime, timedelta, timezone
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from tessellate.ai import activity
+
+log = logging.getLogger(__name__)
+
+#: (kind said, the words, the index kinds searched)
+_NOUNS = (
+    ("graph_view", r"(?:saved |graph )views?|saved graph views?", ()),
+    ("diagram", r"diagrams?|flowcharts?|flow charts?", ("diagram", "document")),
+    ("document", r"documents?|docs?", ("document", "diagram")),
+    ("board", r"(?:white)?boards?|canvas(?:es)?", ("board",)),
+    ("map", r"mind ?maps?|mindmaps?|maps?", ("map",)),
+    ("image", r"pictures?|images?|photos?|photographs?|screenshots?|pics?", ("image",)),
+    ("file", r"files?|pdfs?|spreadsheets?|attachments?|uploads?", ("file", "image")),
+    ("recording", r"recordings?|voice memos?|voice notes?", ("recording",)),
+)
+_NOUN = {kind: re.compile(rf"\b(?:{words})\b", re.I) for kind, words, _ in _NOUNS}
+_SEARCHED = {kind: kinds for kind, _, kinds in _NOUNS}
+_WORD = {"diagram": "diagram", "document": "document", "board": "board", "map": "mind map", "image": "image", "file": "file", "recording": "recording", "note": "note", "graph_view": "graph view"}
+
+_FIND = re.compile(
+    r"^(?:(?:can|could|would) you |please |pls )*(?:find|search(?: for| through)?|look (?:for|up)|show me|where(?:'s| is| are)|"
+    r"locate|pull up|dig up|bring up|get me|fetch)\b\s*(?P<rest>.*)$",
+    re.I,
+)
+#: "search my boards for roadmap card": the kind first, then the words.
+_SEARCH_IN = re.compile(r"^(?:search|look through|look in|check) (?:my |the |all my |all the )?(?P<kind>[\w ]+?) (?:for|about) (?P<rest>.+)$", re.I)
+#: The frame's own words, never searched for.
+_STOP = frozenset(
+    "the a an my me i i've of about with in it its from for that this those these on called named titled which "
+    "mentions mention mentioning containing contains has have had any some all one ones where is are was there "
+    "please thing things stuff saved uploaded added made".split()
+)
+
+
+def _kind_said(text: str) -> str | None:
+    """The kind the question names; a diagram before a document, a picture before a file."""
+    return next((kind for kind, _, _ in _NOUNS if _NOUN[kind].search(text)), None)
+
+
+def _query(rest: str, kind: str | None) -> str:
+    if kind:
+        rest = _NOUN[kind].sub(" ", rest)
+    rest = re.sub(r"\bpdfs?\b", " ", rest, flags=re.I)
+    return " ".join(w for w in re.findall(r"[\w'-]+", rest.lower()) if w not in _STOP)
+
+
+def _hit_kind(session: Session, hit) -> str:  # noqa: ANN001
+    """The kind a hit is said as: a document that is a diagram, an upload that is a picture."""
+    from tessellate.core.database import Attachment, Document
+
+    if hit.kind == "document":
+        doc = session.get(Document, hit.ref_id)
+        return "diagram" if doc is not None and (doc.file_type or "") == "mmd" else "document"
+    if hit.kind == "file":
+        if hit.source == "media":
+            return "image"
+        att = session.get(Attachment, hit.ref_id)
+        return "image" if att is not None and (att.mime or "").startswith("image/") else "file"
+    return hit.kind
+
+
+def _wanted(said: str | None, found: str) -> bool:
+    if said in (None, found):
+        return True
+    #: "the pdf contract" is a file; a document asked for may be a diagram, and a picture is a file too.
+    return (said, found) in {("document", "diagram"), ("file", "image")}
+
+
+def _say_list(names: list[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def _name(kind: str, ident: int, title: str) -> str:
+    if kind in ("note", "document", "diagram", "board", "map"):
+        return activity._link("document" if kind == "diagram" else kind, ident, title)
+    return f"**{title}**"
+
+
+def _card(kind: str, ident: int, title: str) -> dict:
+    """The Open button's item: a diagram opens as the document it is."""
+    return {"kind": "document" if kind == "diagram" else kind, "id": ident, "title": title}
+
+
+_FIND_SHOWN = 5
+
+
+def _panel(items: list[dict]) -> dict:
+    """The Open buttons (reply-kit.js `replyOpenPanel`), the open act's panel (`ai/open_acts.panel`) with no verb read."""
+    return {"type": "panel", "panel": "open_items", "items": items}
+
+
+def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, str] | None:
+    """(the kind named, the words to search) of a find question, or None when it is not one. `titled`: the
+    question names a kind and a title ("find the document Test Document"), which the open act answers with its
+    own "I found no document called" line (`api/chat_extra`, which reads it with `open_acts`)."""
+    inside = _SEARCH_IN.match(text)
+    asked = _FIND.match(text)
+    if not (inside or asked) or len(text) > 160 or activity._window(text, today):
+        return None
+    if titled:
+        return None
+    if inside:
+        said = _kind_said(inside.group("kind"))
+        return (said, inside.group("rest")) if said else None
+    rest = asked.group("rest")
+    said = _kind_said(rest)
+    if said is None and re.search(r"\bnotes?\b", rest, re.I):
+        return None
+    return said, rest
+
+
+def _searched(session: Session, query: str, said: str | None) -> list | None:
+    """Find anything's hits for the words, or None when the question is the notes' (no kind named and a note
+    among the first hits) or the search failed."""
+    from tessellate.search import engine
+
+    try:
+        hits = engine.search(session, query, kinds=list(_SEARCHED[said]) if said else None, limit=12, hybrid=False)
+    except Exception:  # noqa: BLE001  # the search's own failure leaves the question to the older readers
+        log.debug("find-anything search failed; the older readers answer", exc_info=True)
+        return None
+    #: A past chat that said the words is not a thing found (Ask's own turn is indexed before Chat asks the same).
+    hits = [h for h in hits if h.kind != "chat"]
+    if not said and (not hits or any(h.kind in ("note", "reminder", "bookmark") for h in hits[:3])):
+        return None
+    return hits
+
+
+def _matching(session: Session, hits: list, said: str | None) -> list[tuple[str, object]]:
+    """(kind, hit) for each hit of the kind asked; a diagram asked with only plain documents matching says them."""
+    kinds = [(_hit_kind(session, hit), hit) for hit in hits if hit.kind not in ("chat", "reminder", "bookmark", "note")]
+    found = [(kind, hit) for kind, hit in kinds if _wanted(said, kind)]
+    if not found and said == "diagram":
+        found = [(_hit_kind(session, h), h) for h in hits if h.kind == "document"]
+    return found
+
+
+def _found_said(found: list[tuple[str, object]]) -> str:
+    shown = found[:_FIND_SHOWN]
+    kinds_found = {k for k, _ in shown}
+    one = next(iter(kinds_found)) if len(kinds_found) == 1 else ""
+    names = [(_name(k, h.ref_id, h.title) if one else f"the {_WORD[k]} {_name(k, h.ref_id, h.title)}") for k, h in shown]
+    if len(found) == 1:
+        return f"I found one {_WORD[one]}: {names[0]}."
+    noun = f"{_WORD[one]}s" if one else "things"
+    lead = f"I found {activity._n(len(found))} {noun} that match: {_say_list(names)}."
+    if len(found) > _FIND_SHOWN:
+        lead += f" Find anything (Ctrl+P) lists the other {activity._n(len(found) - _FIND_SHOWN)}."
+    return lead
+
+
+def find(session: Session, typed: str, today: date, titled: bool = False) -> list[dict] | None:
+    """"Find the Signup flow diagram": the things of the kind named whose title or content holds the rest of the
+    question, each with an Open button. With no kind named, only when no note matches (the notes' own readers
+    answer those)."""
+    text = " ".join(str(typed or "").replace("?", " ").split())
+    if (asked := _asked(text, today, titled)) is None:
+        return None
+    said, rest = asked
+    if not _SEARCH_IN.match(text) and (several := _several(session, rest, today)) is not None:
+        return several
+    query = _query(rest, said)
+    if said == "graph_view":
+        return _views(query)
+    if not query:
+        return None
+    hits = _searched(session, query, said)
+    if hits is None:
+        return None
+    found = _matching(session, hits, said)
+    if not found:
+        if not said:
+            return None
+        return [{"type": "answer", "delta": f"No {_WORD[said]} matches “{query}”. Find anything (Ctrl+P) searches every kind at once."}]
+    items = [_card(k, h.ref_id, h.title) for k, h in found[:_FIND_SHOWN]]
+    return [{"type": "answer", "delta": _found_said(found)}, _panel(items)]
+
+
+def _views(query: str) -> list[dict]:
+    """Saved graph views by name (L-chat-422): the page mirrors the names, and the Open button applies the view
+    from the browser's own copy."""
+    from tessellate.ai.tools._common import graph_view_names
+
+    words = query.split()
+    names = [(n, name) for n, name in enumerate(graph_view_names()) if all(w in name.lower() for w in words)]
+    if not names:
+        return [{"type": "answer", "delta": f"No graph view is saved{f' as “{query}”' if query else ''}. Graph, Save this view, keeps one."}]
+    noun = "graph view" if len(names) == 1 else "graph views"
+    said = f"I found {activity._n(len(names))} {noun}: " + _say_list([f"**{name}**" for _, name in names[:_FIND_SHOWN]]) + "."
+    return [{"type": "answer", "delta": said}, _panel([_card("graph_view", n, name) for n, name in names[:_FIND_SHOWN]])]
+
+
+def _several(session: Session, rest: str, today: date) -> list[dict] | None:
+    """"Find the diagram with confirm email and the board about Harbor": each part found on its own, the
+    sentences said in turn and the Open buttons in one panel. Only when every part names a kind."""
+    parts = re.split(r"\s+and (?:also )?(?=(?:the|my|a|an) )", rest, flags=re.I)
+    if len(parts) < 2 or any(_kind_said(p) is None for p in parts):
+        return None
+    said: list[str] = []
+    items: list[dict] = []
+    for part in parts:
+        found = find(session, f"find {part}", today) or []
+        said += [e["delta"] for e in found if e.get("type") == "answer"]
+        items += [i for e in found if e.get("type") == "panel" for i in e.get("items", []) if i not in items]
+    if not said:
+        return None
+    out: list[dict] = [{"type": "answer", "delta": " ".join(said)}]
+    return out + [_panel(items)] if items else out
+
+
+# The inventory -------------------------------------------------------------
+
+
+def _aware(at: datetime | None) -> datetime | None:
+    return at.replace(tzinfo=timezone.utc) if at is not None and at.tzinfo is None else at
+
+
+def _boards(session: Session, kind: str) -> list[dict]:
+    from tessellate.core.database import Entry
+
+    rows = session.scalars(select(Entry).where(Entry.is_board == True, Entry.is_deleted == False, Entry.is_private == False)).all()  # noqa: E712
+    return [{"id": e.id, "title": activity._title_of(e.content), "made": e.created_at} for e in rows if activity._entry_kind(e) == kind]
+
+
+def _documents(session: Session, kind: str) -> list[dict]:
+    from tessellate.core.database import Document
+
+    #: A saved quiz or flashcard deck is a Document row too, shown under Quizzes and Flashcards (repo/study.py).
+    return [{"id": d.id, "title": (d.title or "Untitled").strip(), "made": d.created_at, "edited": d.updated_at}
+            for d in session.scalars(select(Document).where(Document.deleted_at.is_(None))).all()
+            if '"study"' not in (d.properties or "") and (kind == "document" or (d.file_type or "") == "mmd")]
+
+
+def _images(session: Session, kind: str) -> list[dict]:
+    from tessellate.core.database import MediaUpload
+
+    return [{"id": m.id, "title": m.original_name or m.filename, "made": m.created_at, "card": "image"}
+            for m in session.scalars(select(MediaUpload)).all() if not getattr(m, "board_only", False)]
+
+
+def _files(session: Session, kind: str) -> list[dict]:
+    from tessellate.core.database import Attachment, Entry
+
+    rows = session.execute(select(Attachment, Entry).join(Entry, Entry.id == Attachment.entry_id).where(Entry.is_private == False)).all()  # noqa: E712
+    return [{"id": a.id, "title": a.filename, "made": a.created_at, "on": activity._title_of(e.content)}
+            for a, e in rows if not (a.mime or "").startswith("image/")]
+
+
+def _recordings(session: Session, kind: str) -> list[dict]:
+    from tessellate.core.database import Recording
+
+    return [{"id": r.id, "title": (r.title or "Untitled recording").strip(), "made": r.created_at}
+            for r in session.scalars(select(Recording).where(Recording.deleted_at.is_(None))).all()]
+
+
+_ROWS = {"board": _boards, "map": _boards, "document": _documents, "diagram": _documents, "image": _images, "file": _files, "recording": _recordings}
+
+
+def rows_of(session: Session, kind: str) -> list[dict]:
+    """{id, title, made, on} for each thing of `kind`, newest first."""
+    out = _ROWS[kind](session, kind) if kind in _ROWS else []
+    out.sort(key=lambda r: _aware(r["made"]) or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    return out
+
+
+_KIND_WORDS = r"(?P<kind>(?:white)?boards?|mind ?maps?|maps?|files?|pdfs?|attachments?|uploads?|images?|pictures?|photos?|recordings?|diagrams?|documents?)"
+_HAVE = r"(?:do i have|have i (?:got|made|uploaded|added|saved|created|recorded)|are there|did i (?:make|add|upload|save|create|record))"
+_INVENTORY = tuple(
+    re.compile(pattern + r"(?P<tail>(?: [\w' ]+)?)$", re.I)
+    for pattern in (
+        rf"^(?:what|which) (?:are )?(?:all )?(?:of )?(?:my |the )?{_KIND_WORDS}(?: {_HAVE})?(?P<more> and how many(?: (?:are there|do i have))?)?",
+        rf"^how many {_KIND_WORDS}(?: {_HAVE})?(?P<more> and (?:what are they|which (?:are they|ones)|list them|name them))?",
+        rf"^(?:list|show me|name) (?:all )?(?:of )?(?:my |the )?{_KIND_WORDS}(?: (?:that )?i(?:'ve| have)? (?:made|uploaded|added|saved|created|recorded))?(?P<more>)",
+    )
+)
+#: The kinds whose listing is answered here; the rest have readers of their own (`activity.boards`, notebook_stats).
+_LISTED_HERE = {"file", "image", "recording"}
+#: "with the date of each", "and when did I make them", "and on what dates": each thing said with the day it was made.
+_DATED = re.compile(
+    r",? ?(?:(?:and|with) (?:the )?(?:dates?|days?|when)(?: (?:of|for) (?:each|them)(?: one)?)?|and (?:on )?(?:what|which) (?:dates?|days?)|"
+    r"and when (?:did|were) (?:i )?(?:make|made|upload|uploaded|add|added|create|created|record|recorded|save|saved)(?: (?:them|each(?: one)?|it))?)$"
+)
+#: "how many boards, maps, documents and images do I have": several kinds counted in one line.
+_COUNTS = re.compile(
+    r"^how many ((?:[a-z ]+?, )*[a-z ]+?,? and [a-z ]+?)(?: (?:do i have|have i got|are there|in my notebook|in total))*$"
+)
+_INVENTORY_SHOWN = 12
+
+
+def _asked_kind(text: str, today: date) -> tuple[str, tuple | None, bool] | None:
+    """(kind, the time window or None, dated) of an inventory question, or None when it is not one."""
+    m = next((found for pattern in _INVENTORY if (found := pattern.match(text))), None)
+    if not m:
+        return None
+    kind = _kind_said(m.group("kind"))
+    tail = (m.group("tail") or "").strip()
+    dated = bool(_DATED.search(tail))
+    tail = _DATED.sub("", tail).strip()
+    window = activity._window(tail, today) if tail else None
+    #: Only a time may follow: "which documents did I edit between ..." asks for edits, the recap's (activity.py).
+    if tail and (not window or re.sub(r"\b(?:in|from|during|over|since|so far)\b", " ", tail.replace(window[0].lower(), " ")).strip()):
+        return None
+    if kind not in _LISTED_HERE and not (window or m.group("more") or dated):
+        return None
+    return kind, window, dated
+
+
+def _in_window(rows: list[dict], window: tuple, today: date) -> tuple[list[dict], str]:
+    phrase, span = window
+    start, end = span[0], span[1]
+    lo = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
+    hi = datetime.combine(min(end, today) + timedelta(days=1), datetime.min.time(), tzinfo=timezone.utc)
+    return [r for r in rows if r["made"] and lo <= _aware(r["made"]) < hi], " " + _window_phrase(phrase, start, end)
+
+
+def inventory(session: Session, typed: str, today: date) -> str | None:
+    """"What files have I uploaded", "how many images do I have", "how many boards did I make this month",
+    "what boards do I have and how many": the things of a kind, counted and named."""
+    text = " ".join(str(typed or "").lower().replace("?", " ").split())
+    if (several := counts(session, text)) is not None:
+        return several
+    if (asked := _asked_kind(text, today)) is None:
+        return None
+    kind, window, dated = asked
+    rows = rows_of(session, kind)
+    word = _WORD[kind]
+    when = ""
+    if window:
+        rows, when = _in_window(rows, window, today)
+    if not rows:
+        return f"You made no {word}s{when}." if window else f"You have no {word}s yet."
+    names = [_name(kind, r["id"], r["title"]) + _beside(r, today, dated) for r in rows[:_INVENTORY_SHOWN]]
+    count = f"one {word}" if len(rows) == 1 else f"{activity._n(len(rows))} {word}s"
+    verb = {"file": "uploaded", "image": "added", "recording": "recorded"}.get(kind, "made")
+    lead = f"You {verb} {count}{when}" if window else f"You have {count}"
+    line = f"{lead}: {_say_list(names)}."
+    if len(rows) > _INVENTORY_SHOWN:
+        line += f" The Library lists the other {activity._n(len(rows) - _INVENTORY_SHOWN)}."
+    if kind == "file" and not window and (pictures := len(rows_of(session, "image"))):
+        line += f" You also have {activity._n(pictures)} image{'s' if pictures != 1 else ''}."
+    return line
+
+
+def _beside(row: dict, today: date, dated: bool) -> str:
+    """" (9 November, on the note Harbor launch plan)": the day it was made, when asked, and the note it is on."""
+    said = []
+    if dated and row.get("made"):
+        day = row["made"]
+        said.append(f"{day.day} {day:%B}" + (f" {day.year}" if day.year != today.year else ""))
+    if row.get("on"):
+        said.append(f"on the note {row['on']}")
+    return f" ({', '.join(said)})" if said else ""
+
+
+def counts(session: Session, text: str) -> str | None:
+    """"How many boards, maps, documents and images do I have": "You have two boards, two mind maps, four
+    documents and two images." Every part must name a kind, or the question is someone else's."""
+    m = _COUNTS.match(text)
+    if not m:
+        return None
+    kinds: list[str] = []
+    for part in re.split(r",? and |, ", m.group(1)):
+        kind = _kind_said(part.strip()) if part.strip() else None
+        if kind is None and re.fullmatch(r"notes?", part.strip()):
+            kind = "note"
+        if kind is None:
+            return None
+        if kind not in kinds:
+            kinds.append(kind)
+    if len(kinds) < 2:
+        return None
+    said = []
+    for kind in kinds:
+        n = _notes_count(session) if kind == "note" else len(rows_of(session, kind))
+        said.append(f"{activity._n(n) if n else 'no'} {_WORD[kind]}{'' if n == 1 else 's'}")
+    return f"You have {_say_list(said)}."
+
+
+def _notes_count(session: Session) -> int:
+    from sqlalchemy import func
+
+    from tessellate.core.database import Entry
+
+    return int(session.scalar(select(func.count(Entry.id)).where(
+        Entry.is_deleted == False, Entry.is_board == False, Entry.is_private == False)) or 0)  # noqa: E712
+
+
+def _window_phrase(phrase: str, start: date, end: date) -> str:
+    from tessellate.ai import composer
+
+    return composer.window_said(phrase, (start, end))
+
+
+def besides_notes(session: Session) -> str:
+    """"Besides notes, you have 2 boards, 2 mind maps, 4 documents, 2 files and 2 images.": the other kinds a
+    "what's in my notebook" names (L-chat-384), or "" when there are none."""
+    parts = []
+    for kind in ("board", "map", "document", "file", "image", "recording"):
+        n = len(rows_of(session, kind))
+        if n:
+            parts.append(f"{activity._n(n)} {_WORD[kind]}{'s' if n != 1 else ''}")
+    return f"Besides notes, you have {_say_list(parts)}." if parts else ""
+
+
+def events(session: Session, typed: str, now: datetime, titled: bool = False) -> list[dict] | None:
+    """The early readers of the things that are not notes, and of edits, advice and the Guide, or None."""
+    try:
+        return _events(session, typed, now, titled)
+    except Exception:  # noqa: BLE001  # a reader's failure leaves the question to the older readers
+        log.exception("chat: the kinds reader failed")
+        return None
+
+
+def _events(session: Session, typed: str, now: datetime, titled: bool) -> list[dict] | None:
+    from tessellate.ai import composer_advice, composer_guide, composer_history
+
+    today = now.date()
+    if (said := composer_history.answer(session, typed, now)) is not None:
+        return [{"type": "answer", "delta": said}]
+    if (listed := inventory(session, typed, today)) is not None:
+        return [{"type": "answer", "delta": listed}]
+    if (found := find(session, typed, today, titled)) is not None:
+        return found
+    if (advised := composer_advice.answer(session, typed, now)) is not None:
+        return [{"type": "answer", "delta": advised}]
+    if (guided := composer_guide.answer(session, typed)) is not None:
+        return [{"type": "answer", "delta": guided}]
+    return None

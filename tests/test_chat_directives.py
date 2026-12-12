@@ -11,6 +11,7 @@ the documents assistant. The suite's clock is fixed (conftest)."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -218,6 +219,41 @@ def test_chat_holds_cancels_and_carries_the_topic(client):
     assert not plain["text"].lower().startswith("arr") and plain["held_now"] == []
 
 
+def _plain(client, question: str, history=None, **body) -> dict:
+    response = client.post("/chat", json={"question": question, "history": history or [], **body})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_the_non_streaming_route_holds_cancels_and_shapes_like_the_stream(client, ai_client, fake_ollama):
+    """L-chat-407: `/chat` (`_composed_chat` with no model, `blocking_turn` with one) takes the same hook."""
+    said = _plain(client, "talk like a pirate")
+    assert said["held"] == ["pirate"] and cd.ASK_LINE in said["ai_response"] and said["asks"] == cd.CHOICES
+    history = [{"question": "talk like a pirate", "answer": said["ai_response"], "held": said["held"]}]
+    hello = _plain(client, "hello", history)
+    assert hello["held"] == ["pirate"] and any(w in hello["ai_response"].lower() for w in ("arr", "ahoy", "aye")), hello
+    stopped = _plain(client, "stop that", history)
+    assert stopped["held"] == [] and stopped["ai_response"] == "Back to normal."
+    #: With a model: the reply is reshaped and the model is told.
+    ai_client.post("/entries", json={"content": "The design review is on Friday at 3pm in the hall."})
+    fake_ollama.librarian_reply = "The color review is at 3pm in the center."
+    held = [{"question": "use british spelling and 24 hour time", "answer": "ok", "held": ["uk", "clock24"]}]
+    model = _plain(ai_client, "when is the review", held)
+    assert "colour" in model["ai_response"] and "15:00" in model["ai_response"] and "centre" in model["ai_response"], model["ai_response"]
+    assert model["held"] == ["uk", "clock24"]
+    system = " ".join(m["content"] for call in fake_ollama.chat_calls for m in call if m["role"] == "system")
+    assert "use British spelling" in system and "24 hour clock" in system
+    #: A page that holds nothing gets the plain response, with no held list.
+    assert _plain(client, "hello")["held"] is None
+
+
+def test_a_held_directive_never_shapes_the_status_lead_on_the_plain_route(client):
+    history = [{"question": "talk like a pirate", "answer": "ok", "held": ["pirate"]}]
+    said = _plain(client, "what did I write about sourdough", history)["ai_response"]
+    assert said.startswith("The AI is not running, so this comes from your notes alone.\n\n"), said
+    assert any(w in said.split("\n\n", 1)[1].lower() for w in ("arr", "ahoy", "aye")), said
+
+
 def test_ask_box_holds_on_the_same_endpoint(client):
     said = _ask(client, "be brief from now on", notes_only=True)
     assert said["held_now"] == ["brief"]
@@ -257,6 +293,16 @@ def test_popup_agent_and_chat_pages_echo_held_and_frame():
     assert "if (Array.isArray(h)) kept.held = h" in js and "answer: answerRaw, ...kept }" in js  # popup agent
     assert "onHeld: (held) => { t.held" in js and "held: message.held" in js  # Chat, and a reopened chat
     assert "onHeld: (held) => { turnHeld" in js  # Ask
+
+
+def test_the_popup_agent_and_the_documents_assistant_draw_the_choice_as_chat_does():
+    """L-chat-408: "Just this chat" and "Always" are one-tap chips, one recipe (`followupStrip`) for all three."""
+    js = app_js_text()
+    assert js.count("function followupStrip(") == 1 and "Kit.askPicks = " in js
+    assert "const strip = followupStrip(picks," in js  # Chat's own Next strip is the same function
+    assert "onOffer: (e) => { asked.picks = AnswerKit.askPicks(e?.offer)" in js and "AnswerKit.followupStrip(asked.picks," in js  # popup agent
+    kit = (Path(__file__).resolve().parents[1] / "frontend/js/documents-codekit.js").read_text(encoding="utf-8")
+    assert "AnswerKit.followupStrip(body.asks," in kit and 'docAssistAsk("ask")' in kit  # documents assistant
 
 
 def test_a_saved_chat_keeps_its_held_list(client):

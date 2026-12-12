@@ -936,6 +936,13 @@
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
 
+  //: The brush's outline as [x, y] points from the host's `getStroke` (perfect-freehand, handed in so the pad stays
+  //: self-contained); [] without one. A pen's pressure is kept, a mouse's simulated from speed (L-whiteboard-107).
+  function spBrushRing(getStroke, points, size, pen, last = false) {
+    if (!getStroke || !points.length) return [];
+    return getStroke(points, { size: size * 1.4, thinning: 0.5, smoothing: 0.55, streamline: 0.4, simulatePressure: !pen, last });
+  }
+
   function brushWidth(e) {
     if (S.tool === "highlighter") return highlighterWidth();
     if (S.tool === "eraser") return S.size * 3;
@@ -958,6 +965,12 @@
     S.drag = { kind: "stroke", x0: p.x, y0: p.y, points: [p], last: p, mid: p, cancelled: false };
     const ctx = strokeCtx();
     styleStroke(ctx, e);
+    if (inkBrush()) {
+      Object.assign(S.drag, { ink: [[p.x, p.y, penPressure(e)]], pen: e && e.pointerType === "pen" });
+      paintInk(ctx, S.drag);
+      showPreviewAlpha();
+      return;
+    }
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
     ctx.lineTo(p.x + 0.01, p.y);
@@ -989,6 +1002,21 @@
     S.el.preview.style.opacity = S.tool === "highlighter" ? String(S.host.highlighter.alpha) : "1";
   }
 
+  const inkBrush = () => S.tool === "brush" && typeof S.host.getStroke === "function";
+  const penPressure = (e) => (e && e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5);
+
+  //: The whole stroke again as one filled outline: the preview layer is cleared first, so no segment is drawn twice.
+  function paintInk(ctx, d) {
+    const ring = spBrushRing(S.host.getStroke, d.ink, S.size, d.pen);
+    ctx.clearRect(0, 0, W, H);
+    if (!ring.length) return;
+    ctx.fillStyle = S.ink;
+    ctx.beginPath();
+    ring.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fill();
+  }
+
   function moveStroke(p, e) {
     const d = S.drag;
     d.points.push(p);
@@ -998,6 +1026,12 @@
       return;
     }
     styleStroke(ctx, e);
+    if (d.ink) {
+      d.ink.push([p.x, p.y, penPressure(e)]);
+      d.last = p;
+      paintInk(ctx, d);
+      return;
+    }
     ctx.beginPath();
     if (S.tool === "brush") {
       const mid = { x: (d.last.x + p.x) / 2, y: (d.last.y + p.y) / 2 };
@@ -1837,7 +1871,7 @@
     isOpen: () => S.open,
     isDirty: () => S.dirty,
     //: For tests and sweeps: the pure helpers and the live state.
-    _geometry: { spBox, spSnap45, spLineEnds, spArrow, spFloodMask },
+    _geometry: { spBrushRing, spBox, spSnap45, spLineEnds, spArrow, spFloodMask },
     _state: S,
   };
 })();

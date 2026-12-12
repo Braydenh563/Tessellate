@@ -163,6 +163,9 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
     or a typed yes (`ai/consent.py`); no act runs before one."""
     if parsed.get("chat") == "this chat" and req.body.chat_id:
         parsed = {**parsed, "chat": str(req.body.chat_id)}  # the page names the open chat (L-chat-346)
+    if parsed["intent"] == "study_open" and parsed.get("kind") == "deck" and (said := _deck_review_events(req, parsed)):
+        yield from said
+        return
     planned = acts.preview(req.session, parsed, req.body.note_ids)
     card = planned.get("card")
     #: The steps come first and fold up as the answer starts, the order a
@@ -179,6 +182,11 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
             yield event
         return
     yield {"type": "answer", "delta": planned["line"]}
+    yield from _planned_tail(planned, parsed, card, say)
+
+
+def _planned_tail(planned: dict, parsed: dict, card: dict | None, say: dict) -> Iterator[dict]:
+    """What follows an act's line: its Confirm card, the buttons for what the name matched, or the page it opens."""
     if card:
         yield {**card, "_say": say}
     elif planned.get("open"):
@@ -188,6 +196,24 @@ def _act_planned_events(req: _StreamRequest, parsed: dict) -> Iterator[dict]:
         yield open_acts.panel(parsed, planned["open"])
     elif planned.get("navigate"):
         yield {"type": "navigate", "surface": planned["navigate"], **({"minutes": planned.get("minutes"), "tab": planned["tab"]} if planned.get("tab") else {})}
+
+
+def _deck_review_events(req: _StreamRequest, parsed: dict) -> list[dict] | None:
+    """"Review my flashcards": the one saved deck runs in place, a card at a time; with several, which one, as chips
+    (L-chat-421). None when none is saved or the run cannot start, so the act's own line says so."""
+    from tessellate.ai import app_acts
+
+    held = app_acts.saved_decks(req.session, str(parsed.get("name") or ""))
+    if len(held) > 1:
+        return [{"type": "answer", "delta": f"You have {len(held)} saved flashcard decks. Which one?"},
+                {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [line for _, line in held[:4]]}}]
+    if not held:
+        return None
+    found = chat_extra.events(
+        req.session, held[0][1], req.history or [], now=user_now(deps.get_config()).replace(tzinfo=None), seed=_reply_seed(req)[1],
+        open_ids=[], asked=held[0][1], ask=bool(req.body.notes_only), voice=_cs()._chat_voice(req),
+    )
+    return study_sets.keep(req.session, found) if found else None
 
 
 def _forced_notes(req: _StreamRequest, follow: object) -> bool:
@@ -294,7 +320,7 @@ def _quiz_said(events: list[dict]) -> bool:
     score, an ask for a source or a deck), not an older reader's answer to a
     message that only looked like a reply."""
     said = "".join(str(e.get("delta") or "") for e in events if e.get("type") == "answer")
-    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "tag or note", "category or a note", "category or note", "quiz yet", "to study from", "run in Chat now", "to retry", "**Flashcards from ", "Deck done", "enough to work with", "enough in it", "Say yes "))
+    return any(k in said for k in ("**Quiz on ", "Quiz finished", "flashcards", "cards from", "a tag or", "a tag, or", "tag or note", "category or a note", "category or note", "quiz yet", "to study from", "to retry", "**Flashcards from ", "Deck done", "enough to work with", "enough in it", "Say yes "))
 
 
 def _quiz_turn(early: list | None, charted: list | None) -> bool:

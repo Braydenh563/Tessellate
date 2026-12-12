@@ -29,9 +29,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai.tools.windows import file_kind
 
-from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _keyword_context, _limit_arg
+from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _keyword_context, _limit_arg, _readable
 
 #: Words that carry no search meaning in a request like "the receipt from the hardware store".
 _FILLER = {"a", "an", "the", "of", "from", "for", "to", "in", "on", "my", "me", "and", "or", "with", "about", "that", "this", "file", "files"}
@@ -97,6 +96,20 @@ def _matches(row, needle: str) -> bool:  # noqa: ANN001
     return all(word in lowered or (word.endswith("s") and word[:-1] in lowered) for word in _words(needle))
 
 
+def _made(stamp) -> dict:  # noqa: ANN001
+    """The day a file was added as the user's calendar says it ("9 November"), beside the instant."""
+    from tessellate.ai.tools.everything import on
+
+    return {"made": on(stamp), "created_at": stamp.isoformat() if stamp else None}
+
+
+def _note_title(entry) -> str | None:  # noqa: ANN001
+    """The title of the note a file is on: "the PDF from the Harbor launch plan" is how a file is asked for."""
+    from tessellate.ai.tools.everything import _title_of
+
+    return _title_of(_readable(entry), "Untitled note") if entry is not None else None
+
+
 def _media_row(upload, needle: str = "") -> dict:  # noqa: ANN001
     return {
         "kind": "upload",
@@ -115,7 +128,7 @@ def _media_row(upload, needle: str = "") -> dict:  # noqa: ANN001
         #: keeps the old head-of-text behaviour exactly, via
         #: `_keyword_context`'s own no-needle fallback.
         "text": _keyword_context(_file_text(upload), needle, length=PREVIEW_CHARS),
-        "created_at": upload.created_at.isoformat() if upload.created_at else None,
+        **_made(upload.created_at),
     }
 
 
@@ -131,7 +144,8 @@ def _attachment_row(attachment, entry, needle: str = "") -> dict:  # noqa: ANN00
         #: note" is how people actually refer to a file, and it gives the
         #: model a note id it can then read.
         "attached_to_note": entry.id if entry is not None else None,
-        "created_at": attachment.created_at.isoformat() if attachment.created_at else None,
+        "attached_to_title": _note_title(entry),
+        **_made(attachment.created_at),
     }
 
 
@@ -152,7 +166,7 @@ def _search_files(session: Session, args: dict) -> dict:
     counts: dict[str, int] = {}
 
     def take(row, made, build) -> None:  # noqa: ANN001
-        kind = file_kind(row)
+        kind = windows.file_kind(row)
         if (wanted and kind != wanted) or not _matches(row, needle) or ((since or until) and not windows.inside([made], since, until)):
             return
         counts[kind] = counts.get(kind, 0) + 1

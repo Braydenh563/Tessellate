@@ -17,15 +17,13 @@ left out here once, as `_visible` does for notes.
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai.tools.windows import file_kind
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible, graph_view_names
 from tessellate.core import config as cfg
 from tessellate.core import deps, filetypes, mcp_scope
 from tessellate.core.database import Attachment, Entry, MediaUpload, Reminder
@@ -89,10 +87,10 @@ def _edited(made: datetime | None, edited: datetime | None) -> datetime | None:
 class _Item:
     """One listed thing; `stamps` is made and edited, the two the window reads."""
 
-    __slots__ = ("kind", "id", "title", "made", "edited", "extra")
+    __slots__ = ("kind", "id", "title", "made", "edited", "extra", "body")
 
-    def __init__(self, kind: str, row_id: int, title: str, made, edited=None, **extra) -> None:  # noqa: ANN001
-        self.kind, self.id, self.title = kind, row_id, title
+    def __init__(self, kind: str, row_id: int, title: str, made, edited=None, body: str = "", **extra) -> None:  # noqa: ANN001
+        self.kind, self.id, self.title, self.body = kind, row_id, title, body
         self.made, self.edited, self.extra = _naive(made), _edited(made, edited), extra
 
     def latest(self) -> datetime:
@@ -128,7 +126,7 @@ def _notes(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
         text = _readable(entry)
         kind = "meeting" if meetings.is_meeting(text, manager.entry_tags(entry)) else "note"
         if kind in kinds:
-            out.append(_Item(kind, entry.id, _title_of(text, "Untitled note"), entry.created_at, entry.edited_at))
+            out.append(_Item(kind, entry.id, _title_of(text, "Untitled note"), entry.created_at, entry.edited_at, text))
     return out
 
 
@@ -166,7 +164,7 @@ def _documents(session: Session, since, until, kinds: set[str]) -> list[_Item]: 
         ftype = filetypes.normalise(doc.file_type)
         kind = "deck" if doc.id in deck_ids else "diagram" if ftype in _DIAGRAM_TYPES else "code" if filetypes.is_code(ftype) else "document"
         if kind in kinds:
-            out.append(_Item(kind, doc.id, _clip(doc.title or "Untitled", 80), doc.created_at, doc.updated_at, file_type=ftype))
+            out.append(_Item(kind, doc.id, _clip(doc.title or "Untitled", 80), doc.created_at, doc.updated_at, doc.content or "", file_type=ftype))
     return out
 
 
@@ -176,7 +174,7 @@ def _files(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
     out = []
     window = windows.clause(since, until, (MediaUpload.created_at,))
     for up in session.scalars(select(MediaUpload).where(MediaUpload.board_only.is_(False), *([] if window is None else [window]))):
-        kind = file_kind(up)
+        kind = windows.file_kind(up)
         if kind in kinds:
             out.append(_Item(kind, up.id, _clip(up.original_name or up.filename, 80), up.created_at, source="upload", caption=_clip(up.caption or "", 80)))
     window = windows.clause(since, until, (Attachment.created_at,))
@@ -184,7 +182,7 @@ def _files(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
         select(Attachment, Entry).join(Entry, Entry.id == Attachment.entry_id).where(Entry.is_deleted.is_(False), Entry.is_private.is_(False), *([] if window is None else [window]))
     )
     for att, entry in pairs:
-        kind = file_kind(att)
+        kind = windows.file_kind(att)
         if kind in kinds:
             out.append(_Item(kind, att.id, _clip(att.filename, 80), att.created_at, source="attachment", attached_to_note=entry.id))
     return out
@@ -220,19 +218,10 @@ def _goals(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # n
 
 
 def _graph_views(since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
-    """Saved graph views kept in the settings mirror; none have a date, so a window leaves them out."""
+    """Saved graph views by name, from the settings mirror (the page keeps each view whole in its own browser and mirrors the names, L-chat-422); none have a date, so a window leaves them out."""
     if "graph_view" not in kinds or since or until:
         return []
-    state = deps.get_config().get_preference("ui_state", {}) or {}
-    try:
-        views = json.loads(state.get("graph-saved-views") or "[]")
-    except (TypeError, ValueError):
-        return []
-    return [
-        _Item("graph_view", n, _clip(str(v.get("name") or v.get("title") or f"View {n + 1}"), 80), None, layout=v.get("layout"))
-        for n, v in enumerate(views)
-        if isinstance(v, dict)
-    ]
+    return [_Item("graph_view", n, _clip(name, 80), None) for n, name in enumerate(graph_view_names())]
 
 
 def gather(session: Session, kinds: set[str], since=None, until=None) -> list[_Item]:  # noqa: ANN001
@@ -285,14 +274,18 @@ def _page(items: list[_Item], args: dict, default_limit: int = DEFAULT_LIST_LIMI
     return [i.row() for i in shown], page
 
 
+def _terms(query) -> list[list[str]]:  # noqa: ANN001
+    """The words of a query, one list per alternative: "confirm email | Harbor" is two asks answered in one call."""
+    return [words for part in str(query or "").lower().split("|") if (words := part.split())]
+
+
 def _list_everything(session: Session, args: dict) -> dict:
     """Every kind of thing in the notebook by the day it was made or edited: "what did I make between 3 and 17 November"."""
     kinds = {k for part in str(args.get("kind") or "").replace("|", ",").split(",") if (k := kind_of(part))}
     since, until = args.get("since"), args.get("until")
     items = _by_filter(gather(session, kinds, since, until), _by_arg(args), since, until)
-    words = str(args.get("query") or "").lower().split()
-    if words:
-        items = [i for i in items if all(w in i.title.lower() for w in words)]
+    if terms := _terms(args.get("query")):
+        items = [i for i in items if any(all(w in f"{i.title} {i.body}".lower() for w in term) for term in terms)]
     counts: dict[str, int] = {}
     for item in items:
         counts[item.kind] = counts.get(item.kind, 0) + 1

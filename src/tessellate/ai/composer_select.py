@@ -211,6 +211,8 @@ class _Scorer:
         self.outdated = _outdated(terms, views)
         dated = sorted((v for v in views if v.written), key=lambda v: v.written, reverse=True)
         self.recency = {v.id: 1.0 - i / max(1, len(dated)) for i, v in enumerate(dated)}
+        #: A quoted phrase asked about ('"Why We Sleep"') is one unit: the sentence that says it whole leads.
+        self.phrases = [re.compile(rf"(?<!\w){re.escape(q)}(?!\w)", re.I) for q in QUOTED.get()]
 
     def _idf(self, word: str) -> float:
         idf = self.idf.get(word)
@@ -269,6 +271,8 @@ class _Scorer:
     def score(self, s: Sentence) -> float:
         view = self.by_id[s.note_id]
         relevance = self.relevance(s, view)
+        if self.phrases and any(p.search(_plain_quotes(s.text)) for p in self.phrases):
+            relevance += PHRASE_WEIGHT
         if self.stems and relevance <= 0:
             return 0.0
         cue = _cue(self.shape, s.text)
@@ -526,4 +530,14 @@ def disagree(a: Sentence, b: Sentence) -> bool:
 #: Whether the question asks for the value as it stands ("when's the dentist
 #: now"): only then does a newer correction outrank the note it corrects;
 #: otherwise both are said, older first, "but" the newer (`but_newer`).
+#: The quoted phrases the question asks about (`composer_long.quoted`), set by `compose` for one turn.
+QUOTED: contextvars.ContextVar[tuple[str, ...]] = contextvars.ContextVar("composer_quoted", default=())
+#: What saying a quoted phrase whole adds to a sentence: more than a title's words, so it leads.
+PHRASE_WEIGHT = 3.0
+
+
+def _plain_quotes(text: str) -> str:
+    return text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+
+
 _ASKS_NOW: contextvars.ContextVar[bool] = contextvars.ContextVar("composer_asks_now", default=False)

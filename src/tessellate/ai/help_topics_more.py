@@ -189,15 +189,16 @@ MORE_TOPICS: list[dict] = [
             "their kind), Newest first and Oldest first. Inside a note you are writing, Ctrl+F finds in that note, "
             "Ctrl+H adds a replace field, F3 steps to the next match and Esc closes the panel. Its '?' lists "
             "the operators. The kind chips under the box scroll sideways when they do "
-            "not fit: a thin bar on a mouse or trackpad, an arrow at the end that has "
-            "more, a swipe on touch. It lists the command "
+            "not fit (a thin bar, an arrow at the end, or a swipe on touch). It lists the command "
             "palette's actions too, so \"dark\" finds Toggle light/dark, after the "
             "notes and files; a place named in full (graph, reminders) comes first, "
             "under Go to. The command palette (Ctrl+K) is for commands and places, and sends what you type "
             "here: its last row, Search everything for, opens this box with "
             "the words already searched. Typing a note, a meeting or a search in plain words (note: buy clay, new meeting with Sam) adds a matching Do it row. As you type it suggests your recent searches, "
             "then note titles, tags and categories, with the best match in grey: Tab or "
-            "Right takes it, and Settings, General, Search turns it off."
+            "Right takes it, and Settings, General, Search turns it off. Chat and Ask find the same things from a "
+            "sentence (find the Signup flow diagram, find my saved graph view Weekly, how many images do I have), each with an Open button, and say "
+            "when a note, board or document was edited (how many times did I edit it)."
         ),
         "badge": {"label": "Keyboard shortcuts", "section": "shortcuts"},
     },
@@ -306,7 +307,7 @@ MORE_TOPICS: list[dict] = [
             "find by meaning",
         ),
         "body": (
-            "Settings opens from the gear in the top bar or Ctrl+,. In Chat, Ask or the popup you can also say turn off spell check, turn on grammar check, turn off the night run, make the text bigger or change my persona to Coach (a near spelling finds the persona); a card names the setting, and Undo puts it back. Its sections "
+            "Settings opens from the gear in the top bar or Ctrl+,. In Chat, Ask or the popup you can also say turn off spell check, turn on grammar check, turn off the night run, make the text bigger set text size to large, hide the companion, or change my persona to Coach (a near spelling finds the persona; a role such as the pirate persona is made and switched to); a card names the setting, and Undo puts it back. Its sections "
             "are grouped: AI (Models, Search and index, Personas, Skills, Tools "
             "it can use, What it remembers, What it learned, Web search), "
             "Notebook (Profile, General, Templates, Import & export), Look and "
@@ -1393,7 +1394,7 @@ MORE_TOPICS.append({
         "stays form. When two readings stay close it answers the likelier and offers the other as a Did you mean "
         "chip; press it to ask again with that word. A word that is one of your own titles or tags is left as it is. "
         "A numeric date like 11/09 follows your locale, and a fraction is a rating only beside a rating word. "
-        "The chat box and the Ask box underline a grammar slip as you pause (a double line); click it for the fix "
+        "The chat box, the Ask box, Quick note and the meeting transcript underline a grammar slip as you pause (a double line); click it for the fix "
         "or Ignore this one. The Grammar check switch in a document's writing panel turns it off."
     ),
 })

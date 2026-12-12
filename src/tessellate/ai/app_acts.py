@@ -43,18 +43,26 @@ _NOT_A_SESSION = frozenset({"meeting", "call", "event", "appointment"})
 _STUDY_OPEN = lazy_compile(
     rf"{_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
 
+_ON_OFF = r"(?P<on>on|off|of)"
 _TURN = (
-    lazy_compile(rf"{_LEAD}(?:turn|switch|set)\s+(?P<on>on|off)\s+(?:the |my )?(?P<what>.+)$", re.I),
-    lazy_compile(rf"{_LEAD}(?:turn|switch)\s+(?:the |my )?(?P<what>.+?)\s+(?P<on>on|off)$", re.I),
-    lazy_compile(rf"{_LEAD}(?P<on>enable|disable|stop|start)\s+(?:the |my )?(?P<what>.+)$", re.I),
+    lazy_compile(rf"{_LEAD}(?:turn|switch|set)\s+(?P<on>on|off|of)\s+(?:the |my )?(?P<what>.+)$", re.I),
+    lazy_compile(rf"{_LEAD}(?:turn|switch)\s+(?:the |my )?(?P<what>.+?)\s+{_ON_OFF}$", re.I),
+    lazy_compile(rf"{_LEAD}(?P<on>enable|disable|stop|start|hide|show)\s+(?:the |my )?(?P<what>.+)$", re.I),
+    #: "set the spell checker to off", "spellchecker off": the value last, with or without a verb.
+    lazy_compile(rf"{_LEAD}(?:set\s+)?(?:the |my )?(?P<what>.+?)\s+(?:to\s+)?{_ON_OFF}$", re.I),
 )
+_HOW = (r"(?P<how>extra[- ]large|extra[- ]small|largest|biggest|smallest|bigger|larger|smaller|small|normal|default|regular|medium|standard|large|big|huge|tiny|up|down)")
+_TEXT_NOUN = r"(?:text|font|writing|type)"
 _TEXT_STEP = lazy_compile(
-    rf"{_LEAD}(?:make|set|turn|increase|decrease|reduce|raise|lower|bump)\s+(?:up\s+)?(?:the |my )?(?:text|font|writing|type)(?:\s+size)?\s*(?:a bit |a little |much )?(?:to |up |down )?"
-    r"(?P<how>bigger|larger|smaller|small|normal|large|big|up|down)$", re.I)
-_TEXT_SIZE = lazy_compile(rf"{_LEAD}(?:make|set|change)\s+(?:the |my )?(?:text|font) size\s+(?:to\s+)?(?P<how>bigger|larger|smaller|small|normal|large)$", re.I)
+    rf"{_LEAD}(?:make|set|turn|increase|decrease|reduce|raise|lower|bump)\s+(?:up\s+)?(?:the |my )?{_TEXT_NOUN}(?:\s+size)?\s*(?:a bit |a little |much )?(?:to |up |down )?{_HOW}$", re.I)
+_TEXT_SIZE = lazy_compile(rf"{_LEAD}(?:(?:make|set|change)\s+)?(?:the |my )?{_TEXT_NOUN} size\s*(?:to\s+|is\s+)?{_HOW}$", re.I)
+_TEXT_NUDGE = lazy_compile(rf"{_LEAD}(?P<d>increase|raise|bump(?: up)?|enlarge|grow|decrease|reduce|lower|shrink)\s+(?:the |my )?{_TEXT_NOUN}(?:\s+size)?$", re.I)
+_PERSONA_TAIL = r"(?:\s+(?:from now on|please|now))*$"
 _PERSONA = (
-    lazy_compile(rf"{_LEAD}(?:change|switch|set|swap)\s+(?:my |the )?persona\s+to\s+(?:the )?(?P<n>.+?)(?:\s+persona)?(?:\s+from now on)?$", re.I),
-    lazy_compile(rf"{_LEAD}(?:use|switch to|be)\s+(?:the )?(?P<n>.+?)\s+persona(?:\s+(?:from now on|please))?$", re.I),
+    lazy_compile(rf"{_LEAD}(?:change|switch|set|swap)\s+(?:my |the )?persona\s+to\s+(?:the )?(?P<n>.+?)(?:\s+persona)?{_PERSONA_TAIL}", re.I),
+    lazy_compile(rf"{_LEAD}(?:use|switch to|be|put on|wear|activate|go with|try)\s+(?:the |my )?(?P<n>.+?)\s+persona{_PERSONA_TAIL}", re.I),
+    lazy_compile(rf"{_LEAD}(?:use|switch to|activate|go with|try)\s+(?:the |my )?persona\s+(?:called |named )?(?P<n>.+?){_PERSONA_TAIL}", re.I),
+    lazy_compile(rf"^(?:i want|i['’]d like|i would like|give me|let me have|let['’]s have)\s+(?:the |a )?(?P<n>.+?)\s+persona{_PERSONA_TAIL}", re.I),
 )
 
 #: What a sentence calls each setting, in the order they are tried ("desktop companion" before "companion").
@@ -62,7 +70,7 @@ _NAMES = (
     ("desktop_companion", r"(?:desktop|tray|corner window) companion"),
     ("companion", r"(?:corner |little )?(?:companion|buddy|mascot)"),
     ("spelling", r"(?:spell ?check(?:er|ing)?|spelling(?: check(?:er|ing)?)?)"),
-    ("grammar", r"(?:grammar(?: check(?:er|ing)?)?|proofreading)"),
+    ("grammar", r"(?:gramm[ae]r(?: ?check(?:er|ing)?)?|proofreading)"),
     ("night", r"(?:night (?:run|shift|pass|job|work)|nightly (?:run|pass)|autonomous (?:optimi[sz]ation|tasks))"),
 )
 
@@ -75,9 +83,13 @@ SETTINGS: dict[str, dict] = {
     "grammar": {"store": "server", "key": "grammar_check", "on": True, "off": False, "noun": "grammar check", "default": True},
     "night": {"store": "server", "key": "autonomous_tasks_enabled", "on": True, "off": False, "noun": "the night run (autonomous optimisation)", "default": False},
 }
-_OFF_WORDS = frozenset({"off", "disable", "stop"})
+_OFF_WORDS = frozenset({"off", "of", "disable", "stop", "hide"})
 _SIZES = ("small", "normal", "large")
-_SIZE_WORD = {"bigger": "+1", "larger": "+1", "big": "+1", "up": "+1", "smaller": "-1", "down": "-1", "small": "small", "normal": "normal", "large": "large"}
+_SIZE_WORD = {
+    "bigger": "+1", "larger": "+1", "big": "+1", "up": "+1", "smaller": "-1", "down": "-1", "small": "small", "normal": "normal", "large": "large",
+    "largest": "large", "biggest": "large", "huge": "large", "extra large": "large", "smallest": "small", "tiny": "small", "extra small": "small",
+    "default": "normal", "regular": "normal", "medium": "normal", "standard": "normal",
+}
 
 
 def _text(value: str) -> str:
@@ -99,13 +111,16 @@ def _toggle(text: str) -> dict | None:
         if found := pattern.match(text):
             setting = _setting_named(found.group("what"))
             if setting:
-                return {"intent": "set_setting", "setting": setting, "value": found.group("on").lower() not in _OFF_WORDS and found.group("on").lower() != "off"}
+                return {"intent": "set_setting", "setting": setting, "value": found.group("on").lower() not in _OFF_WORDS}
     return None
 
 
 def _read_text_size(text: str) -> dict | None:
     found = _TEXT_STEP.match(text) or _TEXT_SIZE.match(text)
-    return {"intent": "set_setting", "setting": "text", "value": _SIZE_WORD[found.group("how").lower()]} if found else None
+    if found:
+        return {"intent": "set_setting", "setting": "text", "value": _SIZE_WORD[re.sub(r"[- ]+", " ", found.group("how").lower())]}
+    nudge = _TEXT_NUDGE.match(text)
+    return {"intent": "set_setting", "setting": "text", "value": "+1" if nudge.group("d").lower().split()[0] in ("increase", "raise", "bump", "enlarge", "grow") else "-1"} if nudge else None
 
 
 def _read_persona(text: str) -> dict | None:
@@ -214,18 +229,32 @@ def _persona_names() -> list[str]:
     return list(dict.fromkeys([n for n in (*(str(p["name"]) for p in librarian.BUILTIN_PERSONAS), *stored) if n]))
 
 
+def _role_persona(wanted: str) -> dict | None:
+    """A role the voices know ("pirate") with no saved persona by that name: the persona it would be."""
+    from tessellate.ai import persona_roles
+
+    role = re.sub(r"^(?:an?|the)\s+", "", wanted).strip()
+    if role not in persona_roles.ROLES:
+        return None
+    return {"name": role.title(), "prompt": f"You are a {role}. Answer from the user's notes in the voice of a {role}, and keep every fact, name, date and number exactly as the notes give it."}
+
+
 def _persona(parsed: dict, c: dict) -> dict:
     names = _persona_names()
     wanted = parsed["name"].casefold()
     exact = [n for n in names if n.casefold() == wanted]
-    near = exact or difflib.get_close_matches(parsed["name"], names, n=1, cutoff=0.6) or [n for n in names if wanted in n.casefold()][:1]
+    made = None if exact else _role_persona(wanted)
+    near = exact or ([made["name"]] if made else difflib.get_close_matches(parsed["name"], names, n=1, cutoff=0.6) or [n for n in names if wanted in n.casefold()][:1])
     if not near:
         return {"line": f"I have no persona called “{parsed['name']}”. The ones you have: {', '.join(names[:8])}."}
     from tessellate.core import deps
 
     key = "active_persona"
-    step = {"name": "set_setting", "arguments": {"store": "server", "key": key, "value": near[0], "previous": deps.get_config().get_preference(key, "Atlas")}}
-    return _say(c, f"Switch the persona to {near[0]}", [step])
+    arguments = {"store": "server", "key": key, "value": near[0], "previous": deps.get_config().get_preference(key, "Atlas")}
+    if made:
+        arguments["make"] = made
+    label = f"Make a {near[0]} persona and switch to it" if made else f"Switch the persona to {near[0]}"
+    return _say(c, label, [{"name": "set_setting", "arguments": arguments}])
 
 
 def _plan_setting(parsed: dict, c: dict) -> dict:
@@ -251,6 +280,18 @@ def _decks(session: Session, kind: str):  # noqa: ANN202
 
     found = [(d, study_sets.marked(d)) for d in repo.marked_rows(session)]
     return sorted(((d, m) for d, m in found if m and m.get("kind") == kind), key=lambda pair: str(pair[0].updated_at or ""), reverse=True)
+
+
+def saved_decks(session: Session, name: str = "") -> list[tuple[str, str]]:
+    """(name, the line that runs it) for each saved flashcard deck the words name, newest first: "review my flashcards"
+    runs the deck in place, one card at a time (L-chat-421), so it needs the line a run starts from."""
+    wanted = re.sub(r"\b(?:my|the|saved|last)\b", " ", name or "", flags=re.I).strip().casefold()
+    out = []
+    for doc, record in _decks(session, "deck"):
+        title = doc.title.split(": ", 1)[-1]
+        if not wanted or wanted in doc.title.casefold():
+            out.append((title, str(record.get("retake") or "").strip() or f"Study flashcards from {title}"))
+    return out
 
 
 def _plan_study(session: Session, parsed: dict, c: dict) -> dict:
@@ -319,15 +360,27 @@ def _export_note(session: Session, args: dict) -> dict:
 
 
 def _set_server(session: Session, key: str, value) -> dict:  # noqa: ANN001
-    from tessellate.api import routes_settings
+    from tessellate.api import settings_apply
     from tessellate.core import deps
 
     config = deps.get_config()
-    routes_settings._apply_preference(config, session, key, value)
+    settings_apply._apply_preference(config, session, key, value)
     session.commit()
-    if key in routes_settings._AUTONOMOUS_PREFS:
-        routes_settings._wake_autonomous(config, {key})
+    settings_apply._wake_autonomous(config, {key})
     return {}
+
+
+def _make_persona(session: Session, persona: dict) -> str:
+    """Save `persona` unless one by that name is saved already; the reason when there is no room (twenty at most)."""
+    from tessellate.core import deps
+
+    saved = [p for p in deps.get_config().get_preference("personas", []) or [] if isinstance(p, dict)]
+    if any(str(p.get("name", "")).casefold() == str(persona["name"]).casefold() for p in saved):
+        return ""
+    if len(saved) >= 20:
+        return "You already have twenty saved personas: delete one in Settings, then ask again."
+    _set_server(session, "personas", [*saved, {"name": str(persona["name"])[:40], "prompt": str(persona["prompt"])[:2000], "thinking_words": []}])
+    return ""
 
 
 def _set_setting(session: Session, args: dict) -> dict:
@@ -336,6 +389,8 @@ def _set_setting(session: Session, args: dict) -> dict:
     if (store, key) not in known:
         return {"error": "That is not a setting I change."}
     if store == "server":
+        if isinstance(args.get("make"), dict) and (error := _make_persona(session, args["make"])):
+            return {"error": error}
         _set_server(session, key, value)
     undo = {"tool": "set_setting", "arguments": {"store": store, "key": key, "value": previous, "previous": value}}
     return {"label": f"Changed the setting “{key}”", "undo": undo, "page": {"key": key, "value": value} if store == "page" else None}

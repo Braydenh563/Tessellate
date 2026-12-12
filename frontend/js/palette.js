@@ -1130,7 +1130,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
   let stats = null;
   const panels = []; // the app's panels under the answer (INBOX 1300 C06)
   let trail = null; // the why event (B30)
-  const kept = {}; // what the answer was about and the directives held ("talk like a pirate"; [] after "stop that"), sent with the next turn as Chat does (`api/chat_held.py`)
+  const kept = {}, asked = {}; // `asked`: a held directive's one-tap choice (`api/chat_held.py`). `kept`: what the answer was about and the directives held ("talk like a pirate"; [] after "stop that"), sent with the next turn as Chat does (`api/chat_held.py`)
   //: In-text numbers, Chat's own call (`addInlineCitations`) on the `grounding`
   //: rows (BACKLOG, the owner 2026-10-12: popup answers had a Sources list and
   //: no marks). The numbering is `chatSourcesFrom` over this turn's meta and
@@ -1317,7 +1317,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
       onWebSources: (event) => panels.push({ web: event.sources }),
       onWhy: (event) => (trail = event.lines),
       onHint: (e) => (why = why || e?.text || ""),
-      onGrounding: cite, onGroundingLive: cite, onFrame: (f) => { if (f) kept.frame = f; }, onHeld: (h) => { if (Array.isArray(h)) kept.held = h; },
+      onGrounding: cite, onGroundingLive: cite, onFrame: (f) => { if (f) kept.frame = f; }, onHeld: (h) => { if (Array.isArray(h)) kept.held = h; }, onOffer: (e) => { asked.picks = AnswerKit.askPicks(e?.offer) || asked.picks; },
       //: The trimmed text replaces a one-box answer; a reply broken by steps
       //: keeps its boxes, as Chat's timeline does.
       onAnswerFinal: (e) => {
@@ -1390,7 +1390,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
       //: claims about who answered on one turn.
       persona: askedPersona,
     });
-    if (metaRow) agentMsg.appendChild(metaRow);
+    agentMsg.append(...[metaRow, asked.picks && AnswerKit.followupStrip(asked.picks, (pick, strip) => { strip.remove(); cmdPaletteAsk(pick); })].filter(Boolean));
     //: Why this answer (B30), the Ask box's own fold, last.
     if (trail) ensureModule("askCompose").then(() => drawWhyTrail(agentMsg, trail)).catch(() => {});
     keepAtBottom(cmdPaletteResults);

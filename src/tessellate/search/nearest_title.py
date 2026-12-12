@@ -1,0 +1,77 @@
+"""The nearest title to a search that found nothing (L-general-189).
+
+"Nothing matched" left the person with a blank when a note was one word off:
+the box said "sourdough feeding rota" and the note is titled "Sourdough
+starter schedule". With no model, a title is near the words when its own words
+meet them: the same word, a slip of it (the speller's distance), or a word that
+names what it names (`ai/related_terms`). Titles come from the search index, so
+a private row is never offered. Said only when at least one word of five letters
+or more meets, or half of the words do, so a stray "the" is never a suggestion.
+"""
+
+from __future__ import annotations
+
+import re
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from tessellate.ai import question_noise, related_terms
+
+#: Titles read: the newest rows first, enough for any notebook and bounded.
+MAX_TITLES = 6000
+#: A single met word counts alone when it is this long.
+LONG_WORD = 5
+_WORD = re.compile(r"[^\W\d_]{3,}")
+
+
+def _same(word: str, other: str) -> bool:
+    return bool(set(related_terms.forms(word)) & set(related_terms.forms(other)))
+
+
+def _meets(word: str, title_words: list[str], related: tuple[str, ...]) -> bool:
+    for other in title_words:
+        if _same(word, other) or any(_same(other, near) for near in related):
+            return True
+        if len(word) >= 4 and abs(len(word) - len(other)) <= 2 and other[0] == word[0] and question_noise.distance(word, other) <= question_noise.allowance(word):
+            return True
+    return False
+
+
+def _met(words: list[str], joined: dict, related: dict, title: str) -> set[str]:
+    """The typed words a title's words meet (a title's "sign up" is the typed "signup")."""
+    title_words = _WORD.findall(title.lower())
+    title_all = title_words + [a + b for a, b in zip(title_words, title_words[1:])]
+    met = {word for word in words if _meets(word, title_all, related[word])}
+    for run, parts in joined.items():
+        if _meets(run, title_all, ()):
+            met |= set(parts)
+    return met
+
+
+def _enough(met: set, said: int) -> bool:
+    """At least half the words met, or one long word (a short word alone is a coincidence)."""
+    return bool(met) and (len(met) / said >= 0.5 or any(len(word) >= LONG_WORD for word in met))
+
+
+def nearest(session: Session, query: str, kinds: list[str] | None = None) -> dict | None:
+    """`{"kind", "ref_id", "title"}` of the title nearest `query`, or None."""
+    from tessellate.ai import plain_words
+
+    said = [w for w in _WORD.findall(query.lower()) if w not in plain_words.PLAIN]
+    words = list(dict.fromkeys(said))
+    if not words:
+        return None
+    #: "sour dough" is the title's "sourdough": two typed words that run together are one more word, covering both.
+    joined = {a + b: (a, b) for a, b in zip(said, said[1:])}
+    rows = session.execute(text("SELECT kind, ref_id, title FROM search_index ORDER BY rowid DESC LIMIT :n"), {"n": MAX_TITLES}).all()
+    related = {word: related_terms.related(word) for word in words}
+    best, best_key = None, (0.0, 0)
+    for kind, ref_id, title in rows:
+        met = _met(words, joined, related, title or "") if not kinds or kind in kinds else set()
+        if not _enough(met, len(words)):
+            continue
+        key = (len(met) / len(words), -len(_WORD.findall(title or "")))
+        if key > best_key:
+            best, best_key = {"kind": kind, "ref_id": ref_id, "title": (title or "").strip()}, key
+    return best

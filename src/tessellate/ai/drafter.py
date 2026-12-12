@@ -464,7 +464,7 @@ def composed(
         sources=sources, today=today or composer.user_today(),
     )
     if done.shape == "diagram":
-        text, said = composer_mermaid.drafted(draft if (draft or "").strip() else thoughts, instruction, sources)
+        text, said = composer_mermaid.more_drafted(instruction, sources) or composer_mermaid.drafted(draft if (draft or "").strip() else thoughts, instruction, sources)
         done = composer_write.Pass(text, said if text else "", "diagram") if text else composer_write.Pass("", said)
     if done.text.strip():
         return {"draft": done.text, "thinking": "", "message": "", "said": done.message, "by": "composer", "ollama_running": False}

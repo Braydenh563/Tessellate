@@ -11,7 +11,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_cancel, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise
+from tessellate.ai import activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx
 from tessellate.ai.tools._common import _visible
@@ -78,7 +78,11 @@ _CONTRADICTIONS = re.compile(r"\b(?:contradict\w*|conflicting notes?|changed my 
                              r"|\binconsistenc(?:y|ies)\b|^\W*(?:please )?(?:check|look|search|scan|go through)(?: (?:through|over) )?(?: (?:my|the) notes)? for (?:any )?(?:contradictions?|conflicts?|clashes)\b|\b(?:any (?:of )?(?:my |the )?notes?|(?:anything|something)\b[^?.]{0,30}\bnotes?)\b[^?.]{0,30}\b(?:inconsistent|contradictory|conflict(?:s|ing)?\b(?!\s+with\b(?!\s+(?:each|one|another|other))))", re.IGNORECASE)  # notes among themselves, never "conflicts with the dentist"
 #: "What am I forgetting" is what is outstanding; "what have I forgotten" is the faded notes
 #: (second eye F13d), which the older readers list as titles.
-_FORGETTING = re.compile(r"\bwhat (?:am i|have i been|did i) forget\w*\b|\banything (?:i(?:'m| am)|i have) forgett\w+\b", re.IGNORECASE)
+_FORGETTING = re.compile(
+    r"\bwhat (?:am i|have i been|did i) forget\w*\b|\banything (?:i(?:'m| am)|i have) forgett\w+\b"
+    r"|^(?:is there )?anything (?:i(?:'ve| have)? )?(?:forgot|forgotten|missed|overlooked)\b|\bdid i forget (?:anything|something)\b",
+    re.IGNORECASE,
+)
 
 
 def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str:
@@ -159,6 +163,9 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return nothing
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
+    #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388).
+    if (kinds := composer_kinds.events(session, typed, now, _titled(typed))) is not None:
+        return kinds
     #: A follow-on that reads the turn before ("any other diagrams", "what are those tags", INBOX 1729 b).
     if (talked := composer_talk.reply(session, typed, history, now.date(), voice=voice)) is not None:
         return talked
@@ -192,6 +199,15 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
 
         said = [*said, open_acts.panel(parsed, opened)]
     return said
+
+
+def _titled(text: str) -> bool:
+    """"Find the document Test Document", "find the Kitchen plan board": a kind and a title, which the open act
+    answers (`open_acts`, with its own "I found no document called" line); "find the board about Harbor" is a search."""
+    from tessellate.ai import open_acts
+
+    opened = open_acts.read(" ".join(str(text or "").replace("?", " ").split()))
+    return bool(opened and opened["kind"] and not re.match(r"(?:about|with|that|which|containing|mentioning|on|for|where)\b", opened["name"], re.I))
 
 
 def _to_open(session: Session, typed: str) -> tuple[dict | None, list[dict]]:
@@ -258,13 +274,13 @@ def reminder_events(session: Session, question: str, *, now: datetime) -> list[d
     "did I pay the phone bill", "when do the bins go out"), as an answer event,
     or None. With no model it is the answer (`composer_extra`); with one it is
     handed over as facts, so both paths read the same reminders (audit 2 G3 parity)."""
-    from tessellate.ai import composer_plan, composer_reminders
+    from tessellate.ai import composer_plan
     from tessellate.ai.composer_study import Ctx
 
     text = " ".join((question or "").split())
     try:
         ctx = Ctx(question=text, notes=[], now=now, reminders=_reminders(session))
-        reply = composer_reminders.answer(ctx) or composer_plan._when_reply(ctx, text)  # noqa: SLF001
+        reply = composer_extra.when(ctx, text)
         if reply is None:
             #: "what's on today": the agenda the composer lays out, the notes' dates and the reminders together.
             reply = composer_plan.answer(Ctx(question=text, notes=_notes(session), now=now, reminders=ctx.reminders, goals=_goals(session)))

@@ -167,3 +167,20 @@ $("graph-search").addEventListener("input", graphSearchTyped);
 //: GRAPH_PLAN 514: what each new control redraws. The kinds of node are a fetch (renderGraph),
 //: the drawing ones a frame, the local ones a fetch of their own surface.
 for (const id of ["graph-tags", "graph-attachments", "graph-unresolved"]) $(id)?.addEventListener("change", (event) => GraphCanvasKit.graphShowSwitched(event));
+
+//: **Saved graph views, by name** (L-chat-422), hung on `graphSearch` so the shared scope gains no name. Each view is kept
+//: whole in this browser (`graphSavedViews`: every node's position is too long for the settings mirror's 400 characters a
+//: key), so the names alone are mirrored to the server, where Chat and the agent find a view; Open applies it here.
+graphSearch.mirrorViews = (views) => {
+  let room = 2;
+  const names = views.map((v) => String(v.name)).filter((name) => (room += JSON.stringify(name).length + 1) <= 380);
+  if (prefs.get("graph-view-names", null) !== JSON.stringify(names)) prefs.set("graph-view-names", JSON.stringify(names));
+  return views;
+};
+
+graphSearch.openView = async (name) => {
+  await switchTab("graph");
+  await ensureModule("graph").catch(() => {});
+  const view = graphSavedViews().find((v) => v.name === name);
+  return view ? graphApplyView(view) : toast("That view is not saved in this browser.");
+};

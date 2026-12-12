@@ -25,6 +25,7 @@ from tessellate.core import companion_events
 from tessellate.core.deps import get_session
 from tessellate.search import engine
 from tessellate.search import index as search_index
+from tessellate.search import nearest_title
 from tessellate.search import query as search_query
 
 router = APIRouter(prefix="/search", tags=["search"])
@@ -135,6 +136,8 @@ def search(
     hits = engine.search(session, q, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
     hits, corrected = _with_typo_fix(session, q, hits, ctx, want, hybrid, kinds)
     notices = _notices_for(q, hits)
+    #: A search that found nothing names the nearest title, if one is near (L-general-189).
+    near = nearest_title.nearest(session, q) if not hits and page == 1 and q.strip() and '"' not in q else None
     if page == 1 and q.strip():
         companion_events.searched(bool(hits))  # a kind and a time for the desk companion: not the query, not a hit (W31)
     more = len(hits) > page * limit
@@ -150,6 +153,8 @@ def search(
         #: The query the hits are for when it is not `query`: the view says
         #: "Showing results for ..." rather than letting a typo look matched.
         "corrected": corrected,
+        #: The title nearest a query that found nothing, for "Maybe you mean" (`search/nearest_title`).
+        "nearest": near,
         "hits": _with_categories(session, hits[(page - 1) * limit : page * limit]),
         "page": page,
         "limit": limit,

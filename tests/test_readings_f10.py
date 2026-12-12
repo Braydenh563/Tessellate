@@ -58,14 +58,14 @@ def test_the_view_is_one_table_to_sql(client):
 def test_a_vision_reading_and_a_page_reading_are_findable(client):
     _att_id, upload_id = _files(client)
     hits = client.get("/search?q=heliotrope&hybrid=false").json()["hits"]
-    assert any(h.get("source") == "media" and h.get("id") == upload_id for h in hits), hits
+    assert any(h.get("source") in ("media", "media_images") and h.get("id") == upload_id for h in hits), hits
     routes_files._remember_page_read(
         ("upload", upload_id),
         SimpleNamespace(page=3, text="the word xylograph is on page three", model="m"),
         "vision",
     )
     hits = client.get("/search?q=xylograph&hybrid=false").json()["hits"]
-    assert any(h.get("source") == "media" and h.get("id") == upload_id for h in hits), hits
+    assert any(h.get("source") in ("media", "media_images") and h.get("id") == upload_id for h in hits), hits
 
 
 def test_the_route_returns_every_reading_in_one_shape(client):

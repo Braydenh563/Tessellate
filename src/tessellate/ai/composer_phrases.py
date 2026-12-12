@@ -9,7 +9,7 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 
 from __future__ import annotations
 
-from tessellate.ai import composer_ack, composer_flavor, composer_open, composer_tables, composer_versus
+from tessellate.ai import composer_ack, composer_flavor, composer_long, composer_open, composer_tables, composer_versus
 
 
 #: The fixed connective phrases: the only words this module writes. Named so
@@ -299,3 +299,6 @@ def phrase_options(key: str, voice: str | None = None) -> tuple[str, ...]:
     for name in composer_tables.VOICES if voice is None else (voice,):
         names.update(composer_tables.VOICE_VARIANTS[name].get(key, ()))
     return tuple(sorted(PHRASES[n] for n in names))
+
+
+PHRASES.update(composer_long.PHRASES)

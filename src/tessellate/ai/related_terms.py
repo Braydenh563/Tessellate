@@ -8,9 +8,10 @@ found the Running log. This table is built only from the word lists the app
 already ships, each reviewed where it lives, and adds no data of its own:
 
 * the composer's synonym groups (`composer_ask.SYNONYM_GROUPS`, which carry
-  `composer_tables.EXTRA_SYNONYM_GROUPS` and the verb and noun pairs):
+  `composer_tables.EXTRA_SYNONYM_GROUPS` and the verb and noun pairs; all in
+  `data/composer_tables.json`):
   "jogging" is "running", "taxes" is "tax";
-* the composer's concepts (`composer_tables.CONCEPTS`): "money" is a note
+* the composer's concepts (`composer_tables.CONCEPTS`, the same file): "money" is a note
   that says only "rent" or "budget", and back;
 * the study glossary's aliases (`data/study_terms.json`);
 * the places the clock answers for (`utilities.PLACE_ZONES`): a region holds
@@ -21,8 +22,10 @@ already ships, each reviewed where it lives, and adds no data of its own:
   "expenses"); a word met only inside a topic's phrases names just the topic,
   and only when it is met in three topics or fewer.
 
-What is missing from all of them (a general thesaurus: "dawn" and
-"sunrise", "registering" and "sign up") is BACKLOG, not a list here.
+* `related_pairs`, a small table kept by hand for the pairs no shipped list
+  holds ("dawn" and "sunrise", "registering" and "sign up", L-general-191).
+
+A general thesaurus is BACKLOG, not a list here.
 Matching is the caller's: the search engine ORs a word with its related
 words in a pass of its own, ranked under the words as typed.
 """
@@ -76,12 +79,18 @@ def _groups() -> list[tuple[str, ...]]:
     import json
     from pathlib import Path
 
-    from tessellate.ai import composer_ask, composer_tables
+    from tessellate import data
+    from tessellate.ai import related_pairs
 
-    out = [tuple(w.lower() for w in group) for group in composer_ask.SYNONYM_GROUPS]
-    out += [(concept, *members) for concept, members in composer_tables.CONCEPTS.items()]
+    # The composer reads the same file (`composer_ask.SYNONYM_GROUPS`, `composer_tables.CONCEPTS`); read here
+    # directly, so the data flows to this module and not through the composer.
+    sheet = data.table("composer_tables.json")
+    groups = [g for key in ("SYNONYM_GROUPS.1", "EXTRA_SYNONYM_GROUPS.1", "EXTRA_SYNONYM_GROUPS.2", "VERB_NOUN_PAIRS.1") for g in sheet[key]]
+    out = [tuple(w.lower() for w in group) for group in groups]
+    out += [(concept, *members) for concept, members in sheet["CONCEPTS.1"].items()]
     study = json.loads((Path(__file__).parent / "data" / "study_terms.json").read_text(encoding="utf-8"))
     out += [(row["term"].lower(), *(a.lower() for a in row.get("aliases", ()))) for row in study if row.get("aliases")]
+    out += list(related_pairs.GROUPS)
     return out
 
 
@@ -163,14 +172,27 @@ def _from_topics(word: str, topics: tuple) -> list[str]:
     return out
 
 
-@lru_cache(maxsize=4096)
 def related(word: str) -> tuple[str, ...]:
     """The words that name what `word` names, or the thing it belongs to,
     nearest first; never `word` or one of its own forms."""
+    return _related(word, True)
+
+
+def close(word: str) -> tuple[str, ...]:
+    """Only the words that name what `word` names (the synonym groups, the
+    concepts, the glossary, the places, the hand-kept pairs), never the topic
+    it belongs to: "warranty" is the Shopping topic's, not a word for it. What
+    a suggestion for a tag or a category reads from, where a loose word offers
+    the wrong one."""
+    return _related(word, False)
+
+
+@lru_cache(maxsize=4096)
+def _related(word: str, topics: bool) -> tuple[str, ...]:
     word = word.lower().strip()
     if len(word) < 3 or not word.isalpha():
         return ()
-    by_form, exact, places, topics = _table()
+    by_form, exact, places, topic_table = _table()
     own = set(forms(word))
     out: list[str] = []
     met: list[tuple[str, ...]] = []
@@ -179,7 +201,8 @@ def related(word: str) -> tuple[str, ...]:
             out += group
             met.append(group)
         out += sorted(places.get(form, ()))
-    out += _from_topics(word, topics)
+    if topics:
+        out += _from_topics(word, topic_table)
     #: One step on through a member's own ending, never further: "purchase"
     #: is "shopping", whose "shop" is "store" (the till receipt's caption).
     for group in met:

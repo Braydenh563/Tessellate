@@ -43,6 +43,7 @@ import re
 import pytest
 
 from tests._app_js import frontend_text
+from tests._clock import SUITE_NOW, pin_clock
 
 #: kind -> (title word, content word, the kind GET /search must say). Made-up words, so no stemmer
 #: or typo fold can reach another kind's row.
@@ -70,8 +71,9 @@ LIBRARY_KINDS = ("note", "board", "map", "diagram", "document", "code", "file", 
 
 
 @pytest.fixture()
-def notebook(session):
+def notebook(session, monkeypatch):
     """One of every stored kind, in the default space, written through the ORM so the index hook runs."""
+    pin_clock(monkeypatch, SUITE_NOW)
     from tessellate.core.database import (
         Attachment,
         BoardLibraryItem,

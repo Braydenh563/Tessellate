@@ -211,6 +211,7 @@
             showWaiting(recordsHolder, Kit.renderMemoryProposal, event.proposal);
           }
           if (event.ok) t.toolsActed = true;
+          if (event.ok && event.client) chatOpenActTarget.client(event.client);
           if (event.wrote) bubble.dataset.wrote = "1";
           //: A page the model read, or the results of a search it ran, are one
           //: web fold under their step (INBOX 1300 C06, decision 66): the same

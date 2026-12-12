@@ -72,11 +72,11 @@ def test_u4_a_new_subject_alone_replaces_the_subject(ask):
 # --- U5: Monday and Tuesday are one window -------------------------------------------------------
 
 def test_u5_two_days_are_one_question_two_questions_are_two():
-    from tessellate.ai import composer
+    from tessellate.ai import composer_long
 
-    assert composer.split_parts("what did I do on Monday and Tuesday") == ["what did I do on Monday and Tuesday"]
-    assert composer.split_parts("what did I write in March and in April") == ["what did I write in March and in April"]
-    assert composer.split_parts("what did I do on Monday and what did I eat on Tuesday") == ["what did I do on Monday", "what did I eat on Tuesday"]
+    assert composer_long.split_parts("what did I do on Monday and Tuesday") == ["what did I do on Monday and Tuesday"]
+    assert composer_long.split_parts("what did I write in March and in April") == ["what did I write in March and in April"]
+    assert composer_long.split_parts("what did I do on Monday and what did I eat on Tuesday") == ["what did I do on Monday", "what did I eat on Tuesday"]
 
 
 # --- U6: two notes that tie ask which one -------------------------------------------------------

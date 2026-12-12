@@ -2,15 +2,15 @@
 import re
 from pathlib import Path
 
-from tessellate.api import routes_settings
+from tessellate.api import settings_apply
 from tessellate.core.validation_copy import LABELS, PREFERENCE_LABELS, preference_label, sentence
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_preference_detail_reads_as_words():
-    assert routes_settings._preference_detail("web_search_enabled", True) == "Web search: on"  # noqa: SLF001
-    assert routes_settings._preference_detail("web_search_enabled", False) == "Web search: off"  # noqa: SLF001
+    assert settings_apply._preference_detail("web_search_enabled", True) == "Web search: on"  # noqa: SLF001
+    assert settings_apply._preference_detail("web_search_enabled", False) == "Web search: off"  # noqa: SLF001
 
 
 def test_every_enabled_switch_in_settings_has_a_label():

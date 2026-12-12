@@ -331,7 +331,7 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
     prompt and name as the greeting is (`routes_insights`). A miss keeps its own
     words; a digest's count or who card keeps its lead paragraph first."""
     #: "Just the count", "one line", "no chatter": the bare answer, never dressed (L-chat-393).
-    if missed or not result["grounding"] or persona_vary.plain_asked(req.question):
+    if missed or not result["grounding"] or req.bare or persona_vary.plain_asked(req.question):
         return text
     voice = _persona_voice(req)
     lead = not (result.get("digest") and (result.get("support") or {}).get("shape") in ("count", "who"))

@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from tessellate.ai import notebook_stats
+from tessellate.ai import notebook_stats, stat_answer
 from tessellate.core import deps
 from tessellate.core.database import Category, Entry, EntryLink
 import pytest
@@ -391,7 +391,7 @@ def test_a16_a_count_answer_carries_a_measure_that_names_where_it_came_from(clie
     said = notebook_stats.answer("how many notes are tagged gym", session, now=datetime(2026, 11, 14, 12, 0))
     assert said is not None
     measure = said.measures()[0]
-    assert isinstance(measure, notebook_stats.Measure)
+    assert isinstance(measure, stat_answer.Measure)
     #: L-chat-93 moved the intent: `derived_from` is the recountable query (it was the fact's label, "notes").
     assert (measure.kind, measure.value) == (said.kind, 2) and measure.derived_from.startswith("filter:") and '"tag": "gym"' in measure.derived_from, said.facts
 
@@ -424,5 +424,5 @@ def test_a16_every_stated_count_recounts_from_its_derived_from_query(client):
         assert said.measures()[0].derived_from.startswith(prefix), (question, said.measures())
     assert seen["how many gym notes"].value == 2
     #: A wrong value is caught: the eval recount is not a copy of the stated number.
-    wrong = notebook_stats.Measure("tag-count", 99, "tag:gym")
+    wrong = stat_answer.Measure("tag-count", 99, "tag:gym")
     assert notebook_recount.recount(session, wrong) == 2

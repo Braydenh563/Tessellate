@@ -62,7 +62,6 @@ from tessellate.search import chunks as search_chunks
 from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
 from tessellate.search.explain_words import explain_words as _explain_words
-from tessellate.search.explain_words import where_in_body as _where_in_body  # noqa: F401  # tests read it here
 from tessellate.search import query as query_understanding
 from tessellate.search import related_pass, search_manager, title_rank
 from tessellate.repo import memberships
@@ -1311,7 +1310,7 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
         #: Every word as a prefix and nothing looser: no "any of them", no typo fix, no meaning.
         return _keyword_pass(session, terms, asked, wanted_kinds, space, depth, ("prefix",)), terms
     rows = _keyword_pass(session, terms, asked, wanted_kinds, space, depth)
-    rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid)
+    rows, terms = related_pass.typo_and_related(session, rows, terms, asked, wanted_kinds, space, depth, hybrid, sys.modules[__name__])
     if hybrid and terms:
         rows = _with_meaning(session, subject or q, rows, wanted_kinds, space, asked, limit)
     return rows, terms
@@ -1380,7 +1379,7 @@ def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
     title = " ".join((row.get("title") or "").lstrip("# ").split()).lower()
     if snippet and " ".join(snippet.lstrip("# ").split()).lower() != title:
         return snippet
-    for line in (row["body"] or "").splitlines():
+    for line in strip_properties(row["body"] or "").splitlines():  # not the properties block: data, never what a result quotes
         flat = " ".join(line.lstrip("# ").split())
         if flat and flat.lower() != title:
             return _snippet(flat, terms)

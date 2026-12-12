@@ -105,6 +105,32 @@
     return out;
   }
 
+  //: **The server's two fold rules, asked** (L-general-188): a word of the
+  //: language folds only to its own form ("rest" is not "reset") and the
+  //: person's own word never folds ("signup" is not "sign"). The page holds
+  //: neither list, so each new (word, fold) pair is asked once
+  //: (`GET /read/fold-check`); until the answer lands the fold stands, and a
+  //: refusal is kept, then each box reads its query again (`meaning-ready`).
+  const meaningFolds = { asked: new Set(), refused: new Set(), queue: [], timer: null };
+  function meaningCheck(word, best) {
+    const key = `${word}|${best}`;
+    if (meaningFolds.asked.has(key)) return;
+    meaningFolds.asked.add(key);
+    meaningFolds.queue.push([word, best]);
+    if (meaningFolds.timer) return;
+    meaningFolds.timer = Promise.resolve().then(() => {
+      const pairs = meaningFolds.queue.splice(0, 40);
+      meaningFolds.timer = null;
+      apiJson(`/read/fold-check?pairs=${encodeURIComponent(pairs.map((pair) => pair.join("|")).join(","))}`, { silent: true })
+        .then((got) => {
+          const refused = (got.refused || []).map(([w, b]) => `${w}|${b}`);
+          for (const key of refused) meaningFolds.refused.add(key);
+          if (refused.length) document.dispatchEvent(new Event("meaning-ready"));
+        })
+        .catch(() => {});
+    });
+  }
+
   //: The known word a slip of `word` was meant to be, or null.
   function meaningFold(word, vocab) {
     if (vocab.has(word) || word.length < 4 || /^\d+$/.test(word)) return null;
@@ -119,6 +145,9 @@
         bestD = d;
       }
     }
+    if (best === null) return null;
+    if (meaningFolds.refused.has(`${word}|${best}`)) return null;
+    meaningCheck(word, best);
     return best;
   }
 

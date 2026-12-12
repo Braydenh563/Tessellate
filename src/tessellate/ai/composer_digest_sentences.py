@@ -24,6 +24,7 @@ from tessellate.ai import (
 )
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led
+from tessellate import data
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -142,6 +143,9 @@ _BASE = {
     ),
 }
 
+#: The overview leads per voice live in the data file so `persona_vary` can read them back without importing the composer.
+_OVERVIEW = data.table("composer_tables.json")["VOICE_OVERVIEW.1"]
+
 #: The voices (CHAT_PLAN decision 72): Warm and concise (the default,
 #: stored as "natural", the composer's own name for it), Neutral
 #: ("professional"), Playful and Plain. A voice changes the openings, the
@@ -161,18 +165,10 @@ VOICES: dict[str, dict[str, str | tuple[str, ...]]] = {
                      "That is the only note you have on {topic} so far.",
                      "So far this is your only note on {topic}.",
                      "You have just the one note on {topic} so far."),
-        "overview": ("You have {count} about {topic}‹, {span}›.",
-                     "There are {count} about {topic}‹, {span}›.",
-                     "{Count} about {topic}‹, {span}›.",
-                     "Your notes on {topic}: {count}‹, {span}›.",
-                     "On {topic} you've written {count}‹, {span}›."),
+        "overview": tuple(_OVERVIEW["natural"]),
     },
     "professional": {
-        "overview": ("Your notebook holds {count} on {topic}‹, {span}›.",
-                     "{Count} concern {topic}‹, {span}›.",
-                     "On {topic}: {count}‹, {span}›.",
-                     "Recorded on {topic}: {count}‹, {span}›.",
-                     "The notebook has {count} on {topic}‹, {span}›."),
+        "overview": tuple(_OVERVIEW["professional"]),
         "likes": "The notes suggest so: {topic} appears {times}‹, {span}›.",
         "from_note": "{fact}, as recorded in {name}{when}.",
         "nothing_yet": "The notes do not yet cover {facets}.",
@@ -187,11 +183,7 @@ VOICES: dict[str, dict[str, str | tuple[str, ...]]] = {
         "only_kind": "This is the only {noun}.",
     },
     "playful": {
-        "overview": ("Found {count} about {topic}‹, {span}›.",
-                     "Here's the lot: {count} about {topic}‹, {span}›.",
-                     "Ooh, {topic}: {count}‹, {span}›.",
-                     "Dug up {count} about {topic}‹, {span}›.",
-                     "Right, {topic}: {count}‹, {span}›."),
+        "overview": tuple(_OVERVIEW["playful"]),
         "likes": "Sounds like it: you've written about {topic} {times}‹, {span}›.",
         "from_note": "{fact}, says {name}{when}.",
         "nothing_yet": "No word yet on {facets}.",
@@ -201,7 +193,7 @@ VOICES: dict[str, dict[str, str | tuple[str, ...]]] = {
         "gone_quiet": "{Word} has gone quiet since {month}.",
     },
     "plain": {
-        "overview": ("{Count} about {topic}‹, {span}›.",),
+        "overview": tuple(_OVERVIEW["plain"]),
         "likes": "Yes. {Topic} comes up {times}‹, {span}›.",
         "from_note": "{fact}. {Name}{when}.",
         "nothing_yet": "Not in your notes: {facets}.",
