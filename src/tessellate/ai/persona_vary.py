@@ -24,6 +24,7 @@ import re
 from collections.abc import Iterable
 from functools import cache
 
+from tessellate import data
 from tessellate.ai import persona_vary_parts as parts
 
 _NUM = r"(?:no|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)"
@@ -61,10 +62,8 @@ def _template_rx(template: str, slots: dict[str, str]) -> re.Pattern[str]:
 
 @cache
 def _count_rxs() -> tuple[re.Pattern[str], ...]:
-    """The digest's count leads (`composer_digest_sentences.VOICES` "overview"), each read back to its slots."""
-    from tessellate.ai import composer_digest_sentences as sentences
-
-    said = [t for v in sentences.VOICES.values() for t in ((v.get("overview"),) if isinstance(v.get("overview"), str) else v.get("overview") or ())]
+    """The digest's count leads (`composer_digest_sentences.VOICES` "overview", kept in `data/composer_tables.json`), each read back to its slots."""
+    said = [t for leads in data.table("composer_tables.json")["VOICE_OVERVIEW.1"].values() for t in leads]
     slots = {"count": f"{_NUM} notes?", "Count": rf"(?i:{_NUM}) notes?", "topic": r"[^.:\n]+?"}
     return tuple(_template_rx(t, slots) for t in dict.fromkeys(said))
 
@@ -72,17 +71,13 @@ def _count_rxs() -> tuple[re.Pattern[str], ...]:
 @cache
 def _confirm_rxs() -> tuple[re.Pattern[str], ...]:
     """The Confirm lines (`composer_replies.CONFIRM`), each read back to the change it names."""
-    from tessellate.ai import composer_replies
-
-    lines = dict.fromkeys(t for family in composer_replies.CONFIRM.values() for t in family)
+    lines = dict.fromkeys(t for family in data.table("composer_tables.json")["CONFIRM.1"].values() for t in family)
     return tuple(_template_rx(t, {"label": r"[^\n]+?", "change": r"[^\n]+?"}) for t in lines)
 
 
 @cache
 def _none_leads() -> tuple[str, ...]:
-    from tessellate.ai import composer_replies
-
-    said = [lead for family in composer_replies.NOTHING_FAMILIES["none_found"].values() for lead in family]
+    said = [lead for family in data.table("composer_tables.json")["NOTHING_FAMILIES.1"]["none_found"].values() for lead in family]
     return tuple(sorted({*said, *(f.split("{topic}")[0] for f in parts.NONE_FRAMES)}, key=len, reverse=True))
 
 

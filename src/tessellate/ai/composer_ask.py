@@ -13,6 +13,7 @@ import contextvars
 import functools
 import re
 
+from tessellate import data
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
@@ -321,28 +322,7 @@ def asked_whole(question: str) -> bool:
 #: (measured on the showcase eval, INBOX 741). Small and tested: each group
 #: is one thing said two ways, never a broader idea ("trip" is not "holiday"
 #: plus "flight" plus "hotel").
-SYNONYM_GROUPS = (
-    ("cost", "price", "budget", "spend", "expensive", "cheap", "afford"),
-    ("hotel", "stay", "staying", "accommodation", "room", "airbnb"),
-    ("doctor", "gp", "appointment"),
-    ("job", "work", "career"),
-    ("buy", "purchase", "shopping"),
-    ("film", "movie"),
-    ("car", "drive", "driving"),
-    ("eat", "cook", "food", "dinner", "lunch", "breakfast", "meal", "recipe"),
-    ("book", "books", "reading", "read"),
-    ("run", "running", "jog", "race"),
-    ("flat", "apartment", "home", "house"),
-    ("friend", "friends", "mate"),
-    ("meeting", "call", "standup"),
-    ("bug", "crash", "error", "broken", "slow"),
-    ("idea", "ideas", "thought"),
-    ("trip", "travel", "holiday", "vacation"),
-    ("pay", "paid", "deposit", "payment"),
-    ("hire", "hiring", "recruit"),
-    ("launch", "release", "ship"),
-    ("pack", "packing", "bring"),
-) + composer_tables.EXTRA_SYNONYM_GROUPS
+SYNONYM_GROUPS = data.deep_tuple(data.table("composer_tables.json")["SYNONYM_GROUPS.1"]) + composer_tables.EXTRA_SYNONYM_GROUPS
 
 
 #: One act said five ways ("when did I phone mum" with the note "Called mum"; W8B 1111): the verbs of getting in touch,
