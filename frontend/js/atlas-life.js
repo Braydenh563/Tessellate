@@ -750,7 +750,16 @@
     //: Under a board gesture, in any state but a walk and whatever the motion setting, as the CSS hold on a name mark is:
     //: mid-fit (`nmb-fitting`) its 106 loops ran through a pan (mapperf: 206ms of native work in its first 250ms).
     if (buddy.hasAttribute?.("data-board-moving")) return !/\bnmb-walking\b/.test(buddy.className);
-    return atlasTailCalm.states.has(state) && !/\bnmb-(walking|act-|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && atlasTailCalm.rest.quiet() && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
+    return atlasTailCalm.states.has(state) && !/\bnmb-(walking|think|music|reading|poofing|dodge|stir|fitting)/.test(buddy.className) && !atlasTailCalm.busyAct(buddy.className) && atlasTailCalm.rest.quiet() && atlasTailCalm.rest.holds() && (buddy.id !== "desk-pet" || (document.body.dataset.state || "rest") === "rest");
+  };
+  //: **A presence spell rests as idle does** (L-general-438, the owner's lag log: the stars act pegged the dashboard at
+  //: 1000 ms/s for its 150 to 420 s, 101 to 133 animations running on `#nm-buddy`). Any act ended the rest, so a spell
+  //: woke the figure's 103 loops for minutes (pf.js: 14.6 to 20.8 ms a frame against 1.6 to 2.2 resting). A spell
+  //: (`NMB_SPELLS`: tea, stars, knit...) is a long quiet pose: its own `atl-ds-*` keyframes play on (`rest.sync`
+  //: holds none of them), the figure's loops are held. Any other act is short and busy and still wakes it.
+  atlasTailCalm.busyAct = (cls) => {
+    const spells = globalThis.AvatarKit?.NMB_SPELLS || {};
+    return (String(cls).match(/\bnmb-act-[\w-]+/g) || []).some((c) => !Object.hasOwn(spells, c.slice(8)));
   };
   //: Two seconds from the last input, or an input whose wake is left waiting (a wheel's, a pointer move's): until it
   //: comes, the once-a-second frames that ask must not wake it themselves.
@@ -786,6 +795,10 @@
   //: in flight) is left to finish; one that has since been cancelled is idle, not paused, and stays so.
   atlasTailCalm.rest.sync = (box, state) => {
     const r = atlasTailCalm.rest;
+    //: The loops a rest holds: running and endless (or, under a board gesture, a look easing), never a spell's own
+    //: `atl-ds-*` keyframes, which are the act itself (L-general-438).
+    const loops = (host, board) => host.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && !/^atl-ds-/.test(a.animationName || "") && (a.effect?.getComputedTiming().iterations === Infinity || (board && !!a.transitionProperty)));
+    const acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
     if (resting && !r.held) {
@@ -793,12 +806,24 @@
       //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased
       //: frame repainted the figure, a zoom step 58 to 66ms with every loop held (15 to 34 with no companion).
       const board = host.hasAttribute?.("data-board-moving");
-      r.held = host.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().iterations === Infinity || (board && !!a.transitionProperty)));
+      r.held = loops(host, board);
+      r.heldActs = acts(host);
       for (const a of r.held) a.pause();
       atlasTailCalm.flat?.soon(box.closest("#nm-buddy"));
+    } else if (resting && r.held) {
+      //: A spell begun or ended while resting replaced loops by its CSS: the ones its end brought back start running.
+      const host = box.closest("#nm-buddy, #desk-pet");
+      const now = acts(host);
+      if (now !== r.heldActs) {
+        r.heldActs = now;
+        const fresh = loops(host, host.hasAttribute?.("data-board-moving"));
+        for (const a of fresh) a.pause();
+        r.held.push(...fresh.filter((a) => !r.held.includes(a)));
+      }
     } else if (!resting && r.held) {
       for (const a of r.held) if (a.playState === "paused") a.play();
       r.held = null;
+      r.heldActs = "";
       atlasTailCalm.flat?.lapse();
     }
     return resting;
