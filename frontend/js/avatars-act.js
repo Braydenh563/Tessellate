@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NAME_MARK_BUDDY_ACTS, NMB_CURVE, NMB_FACELESS_ACTS, NMB_FEET, NMB_GLIDE_PX, NMB_GRIP, NMB_H, NMB_LOUD_ACTS, NMB_RESTING_ACTS, NMB_SEAT, NMB_SPELLS, NMB_TIP_ACTS, NMB_W, isAtlasSeed, nameMarkBuddyActOff, nameMarkBuddyAloft, nameMarkBuddyFollow, nameMarkBuddyGo, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyLedges, nameMarkBuddyLimbs, nameMarkBuddyMenuOpen, nameMarkBuddyNear, nameMarkBuddyNoTravel, nameMarkBuddyObstacles, nameMarkBuddyPut, nameMarkBuddyQueuePlace, nameMarkBuddySpellMs, nameMarkBuddyStill, nameMarkBuddyTab, nameMarkBuddyTempo, nameMarkBuddyWay, nameMarkIdleQuiet, nmb, nmbTempo, placeNameMarkBuddy } = K;
+  const { NAME_MARK_BUDDY_ACTS, NMB_CURVE, NMB_FACELESS_ACTS, NMB_FEET, NMB_GLIDE_PX, NMB_GRIP, NMB_H, NMB_LOUD_ACTS, NMB_RESTING_ACTS, NMB_SEAT, NMB_SPELLS, NMB_TIP_ACTS, NMB_W, isAtlasSeed, nameMarkBuddyActOff, nameMarkBuddyAloft, nameMarkBuddyFollow, nameMarkBuddyGo, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyLedges, nameMarkBuddyLimbs, nameMarkBuddyMenuOpen, nameMarkBuddyNear, nameMarkBuddyNoTravel, nameMarkBuddyObstacles, nameMarkBuddyPut, nameMarkBuddyQueuePlace, nameMarkBuddySpellMs, nameMarkBuddyStill, nameMarkBuddyTab, nameMarkBuddyWay, nameMarkIdleQuiet, nmb, placeNameMarkBuddy } = K;
   //: **In quietly** (INBOX 1463, the owner: "when atlas or the companion
   //: comes tumbling from side screen across the screen or falls from the
   //: ceiling across my screen when I am on a new page it is really
@@ -45,9 +45,7 @@
     nameMarkBuddyWay(buddy, dx > 0 ? "-1" : "1");
     buddy.dataset.turn = dx > 0 ? "l" : "r";
     nameMarkBuddyBlend(buddy, () => buddy.classList.add("nmb-walking"), NMB_CURVE.blend);
-    nmbTempo.seen = 0;
-    clearTimeout(nmbTempo.timer);
-    nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 0);
+    nmb.tempoNow();
     const walk = buddy.animate([{ translate: `${dx}px 0px`, opacity: 0 }, { opacity: 1, offset: shown }, { translate: "0px 0px", opacity: 1 }], { duration, easing: NMB_CURVE.arrive });
     nmb.anim = walk;
     const done = () => {

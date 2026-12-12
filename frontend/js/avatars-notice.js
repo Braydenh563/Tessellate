@@ -46,7 +46,9 @@
   nmb.waveRest = (x, y) => {
     const NMB_WAVE_IDLE = 8000, NMB_WAVE_NEAR = 420, NMB_WAVE_GAP = 150000;
     clearTimeout(nmb.waveRestTimer);
-    nmb.waveRestTimer = setTimeout(() => {
+    //: Looked at and started on a page just laid out (L-general-439, the owner's log: `setTimeout` 234ms, 218 of it
+    //: forced layout, on Notes during `nmb-act-wavepointer`: the hand-over's first read settled the page in the timer).
+    nmb.waveRestTimer = setTimeout(() => nmb.afterClean(() => {
       const buddy = document.getElementById("nm-buddy");
       const now = Date.now();
       if (!buddy || nmb.act || nmb.pose !== "stand" || nameMarkBuddyStill() || document.hidden || nameMarkBuddyActOff("wavepointer")) return;
@@ -55,7 +57,7 @@
       if (Math.hypot(x - cx, y - cy) > NMB_WAVE_NEAR * Math.max(0.7, size)) return;
       nmb.waveAt = now;
       nameMarkBuddyAct("wavepointer", 2400);
-    }, NMB_WAVE_IDLE);
+    }), NMB_WAVE_IDLE);
   };
   //: The visible card it sits on the top edge of, or null: a nap curls on a real edge, never on nothing.
   nmb.cardEdge = () => {

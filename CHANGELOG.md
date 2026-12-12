@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Companion: its timer reads wait for the layout hook. The pacer's kick as an act or walk starts, the refit after a window resize, the resize reaction and the wave at a resting pointer read the page in a timer and laid out whatever the app had just written. At 4x CPU the wave's hand-over read on Notes went from 106 to 50 ms (task 163 to 102 ms), the refit's controls read (94.6 ms forced) and the pacer's kick (89.8 ms) no longer run in a timer (L-general-439).
 - Notes sub-tabs: an arrow-key switch styles the arriving panel once, down from three passes. The fade no longer restarts by a width read, and focus moves after the buttons are written. At 4x CPU with 300 notes, the handler median went from 60-70 to 54-58 ms and forced layout from 38-46 to 36-37 ms (L-general-440, part).
 - Quick sketch: the brush ring under the pointer is filled in the ink colour at the brush's size (it was a hollow ring); the eraser stays an open ring (L-general-442).
 - Fixed: a search that misses no longer stalls on its "maybe you mean" line: each word's forms are built once per search, not once per title word (5,000 titles took 140 ms of CPU on a miss).
