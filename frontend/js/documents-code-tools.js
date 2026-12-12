@@ -16,11 +16,17 @@ function docCodeSymbols(CM, state, ext, at = null) {
     }
     return "";
   };
+  //: The node names the switch below reads: every other node is passed on its
+  //: name alone, which the cursor has without building a node object
+  //: (L-timeline-21: the walk over a 456,000-character file built about
+  //: 200,000 of them a pause, 40 to 62 ms at 4x; 23 to 25 with this).
+  docCodeSymbols.nodes ||= new Set(["FunctionDeclaration", "ClassDeclaration", "MethodDeclaration", "InterfaceDeclaration", "TypeAliasDeclaration", "EnumDeclaration", "VariableDeclaration", "FunctionDefinition", "ClassDefinition", "RuleSet", "MediaStatement", "KeyframesStatement", "SupportsStatement"]);
   const found = [];
   const stack = [];
   tree.iterate({
     ...(at === null ? {} : { from: at, to: at }),
     enter: (ref) => {
+      if (!docCodeSymbols.nodes.has(ref.name)) return;
       const node = ref.node;
       let label = "";
       switch (node.name) {
