@@ -848,8 +848,10 @@
       const body = await apiJson(`/documents/${currentDoc.id}/code-assist`, {
         method: "POST",
         signal: docAssist.controller.signal,
-        body: JSON.stringify({ action, code: target.text, question, diagnostic }),
+        //: The last exchange and its held directives ("be brief" until stopped, `api/chat_held.py`).
+        body: JSON.stringify({ action, code: target.text, question, diagnostic, last: docAssist.last || null }),
       });
+      if (body.held !== undefined) docAssist.last = { question, answer: String(body.text || "").slice(0, 20000), held: body.held };
       //: The proposal is drawn as a diff, which documents-history.js holds.
       await lazyScript("/js/documents-history.js");
       docAssistShow(body, action, target);

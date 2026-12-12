@@ -52,7 +52,7 @@ from collections.abc import Iterator
 from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
-from tessellate.ai import AI_NAME, act_registry, guide_lead, guide_outside, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
+from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_lead, guide_outside, guide_titles, guide_ways, help_title_keywords, help_words, presets, variants
 from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
 from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
 from tessellate.ai.help_images import image_for  # the manual's few pictures (L-world-class-785)
@@ -749,7 +749,7 @@ def _prompt_for(
     grounding quietly misses the other.
     """
     topics = topics_for(question, tab)
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": " ".join(s for s in (SYSTEM_PROMPT, directive_scope.prompt_line()) if s)}]  # held directives, `chat_directives`
     if tab:
         messages.append(
             {

@@ -91,6 +91,8 @@ class ChatTurn(BaseModel):
     #: The id the server parked the answer's note offer under (Gather them, Track your lifts; `consent.py`),
     #: sent on the last turn while the offer stands, so a typed yes makes that note.
     offer_id: str | None = Field(default=None, max_length=40)
+    #: The chat's held directives after this turn ("pirate", "uk", "-uk"), echoed back (`ai/chat_directives.py`).
+    held: list[Annotated[str, Field(max_length=60)]] | None = Field(default=None, max_length=12)
 
     @model_validator(mode="after")
     def _objects_from_links(self):  # noqa: ANN202

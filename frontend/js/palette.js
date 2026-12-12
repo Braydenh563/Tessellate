@@ -405,12 +405,13 @@ async function cmdPaletteSaveAsChat() {
     const [first, ...rest] = cmdPaletteTurns;
     const conversation = await apiJson("/conversations", {
       method: "POST",
-      body: JSON.stringify({ question: first.question, answer: first.answer }),
+      body: JSON.stringify({ question: first.question, answer: first.answer, frame: first.frame, held: first.held }),
     });
     for (const turn of rest) {
       await apiJson(`/conversations/${conversation.id}/turns`, {
         method: "POST",
-        body: JSON.stringify({ question: turn.question, answer: turn.answer }),
+        //: The frame and held directives go with it, so the saved chat follows on as the session did.
+        body: JSON.stringify({ question: turn.question, answer: turn.answer, frame: turn.frame, held: turn.held }),
       });
     }
     //: **The confirmation is a toast with an action, not a link in the status
@@ -1129,6 +1130,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
   let stats = null;
   const panels = []; // the app's panels under the answer (INBOX 1300 C06)
   let trail = null; // the why event (B30)
+  const kept = {}; // what the answer was about and the directives held ("talk like a pirate"; [] after "stop that"), sent with the next turn as Chat does (`api/chat_held.py`)
   //: In-text numbers, Chat's own call (`addInlineCitations`) on the `grounding`
   //: rows (BACKLOG, the owner 2026-10-12: popup answers had a Sources list and
   //: no marks). The numbering is `chatSourcesFrom` over this turn's meta and
@@ -1315,8 +1317,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
       onWebSources: (event) => panels.push({ web: event.sources }),
       onWhy: (event) => (trail = event.lines),
       onHint: (e) => (why = why || e?.text || ""),
-      onGrounding: cite,
-      onGroundingLive: cite,
+      onGrounding: cite, onGroundingLive: cite, onFrame: (f) => { if (f) kept.frame = f; }, onHeld: (h) => { if (Array.isArray(h)) kept.held = h; },
       //: The trimmed text replaces a one-box answer; a reply broken by steps
       //: keeps its boxes, as Chat's timeline does.
       onAnswerFinal: (e) => {
@@ -1356,7 +1357,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         ...found,
         ...[...touched.values()].filter((item) => item.kind === "note"),
       ]);
-      cmdPaletteTurns.push({ question: text, answer: answerRaw });
+      cmdPaletteTurns.push({ question: text, answer: answerRaw, ...kept });
       if (panels.length) drawAnswerPanels(lastBox(), panels);
       finishReply(answerBoxes, { composed: meta?.composed, head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta) });
       //: The first turn is what turns "Save as chat" from a dead row into a

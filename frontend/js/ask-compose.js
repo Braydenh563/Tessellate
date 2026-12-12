@@ -1065,7 +1065,7 @@
     let answerTip = ""; // the pick-up line, under the answer as in Chat (audit 1028 E52)
     const answerPanels = []; // the app's panels under the answer (INBOX 1300 C06)
     let composedNext = []; // a composed answer's own next questions (INBOX 725)
-    let turnFrame = null; // what the composed answer showed, echoed with the next turn
+    let turnFrame = null, turnHeld = null; // what the composed answer showed and the held directives (`api/chat_held.py`), echoed with the next turn
     //: Kept beyond the callback that receives them, because the answer element
     //: is rebuilt after the stream ends and the markers have to be put back.
     let groundedSentences = [];
@@ -1199,7 +1199,7 @@
           groundedInsights = Array.isArray(event.insights) ? event.insights : [];
           composedNext = Array.isArray(event.next) ? event.next : [];
         },
-        onFrame: (frame) => { turnFrame = frame || null; },
+        onFrame: (frame) => { turnFrame = frame || null; }, onHeld: (held) => { turnHeld = Array.isArray(held) ? held : null; },
         onOffer: (event) => {
           answerOffer = event.offer || null;
         },
@@ -1253,7 +1253,7 @@
       if (!hinted) {
         //: The notes this answer cited ride with the turn, as Chat's do, so
         //: "how much does it cost" after an Ask answer names what "it" was.
-        conversation.push({ question, answer: answerRaw, objects: chatTurnObjects(liveSources), ...(turnFrame ? { frame: turnFrame } : {}) });
+        conversation.push({ question, answer: answerRaw, objects: chatTurnObjects(liveSources), ...(turnFrame ? { frame: turnFrame } : {}), ...(turnHeld ? { held: turnHeld } : {}) });
         show("retry-btn", "copy-btn", "speak-btn", "new-chat-btn");
         //: What the ⋯ keeps (B12): the answer as written, and the notes it cites.
         askKept = {

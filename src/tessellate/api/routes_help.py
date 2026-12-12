@@ -12,9 +12,9 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.ai import help_chat
+from tessellate.ai import chat_directives, help_chat
 from tessellate.ai.provider import ProviderError
-from tessellate.api import routes_entries
+from tessellate.api import chat_held, routes_entries
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.api.schemas import EntryCreate
 from tessellate.core import activity, deps
@@ -27,6 +27,8 @@ router = APIRouter(prefix="/help", tags=["help"])
 class HistoryTurn(BaseModel):
     role: str
     content: str = Field(max_length=help_chat.MAX_HISTORY_TURN_CHARS)
+    #: The conversation's held directives after an answer, echoed back (`api/chat_held.py`).
+    held: chat_held.HeldList = Field(default=None, max_length=chat_directives.MAX_HELD)
 
 
 class AskBody(BaseModel):
@@ -82,27 +84,33 @@ def topics(request: Request) -> Response:
 
 
 @router.post("/ask")
-def ask(body: AskBody) -> dict:
-    try:
-        return help_chat.answer(
-            body.question,
-            deps.get_model_manager().for_feature("guide"),
-            deps.get_ollama(),
-            history=[turn.model_dump() for turn in body.history],
-            tab=body.tab,
-            context=body.context,
-            actions=body.actions,
-        )
-    except ProviderError as exc:
-        #: A closed tab or a model that failed: the model call was cut, which is
-        #: not a server fault. The app's own help answers, with no traceback
-        #: in the log (audit 1030 A40).
-        logging.getLogger("tessellate.help").info("help/ask: the model call ended: %s", exc)
-        return help_chat.offline_answer(body.question, body.tab, body.context)
+def ask(body: AskBody, session: Session = Depends(get_session)) -> dict:
+    history = [turn.model_dump(exclude_none=True) for turn in body.history]
+
+    def answered(question: str) -> dict:
+        try:
+            return help_chat.answer(
+                question,
+                deps.get_model_manager().for_feature("guide"),
+                deps.get_ollama(),
+                history=history,
+                tab=body.tab,
+                context=body.context,
+                actions=body.actions,
+            )
+        except ProviderError as exc:
+            #: A closed tab or a model that failed: the model call was cut, which is
+            #: not a server fault. The app's own help answers, with no traceback
+            #: in the log (audit 1030 A40).
+            logging.getLogger("tessellate.help").info("help/ask: the model call ended: %s", exc)
+            return help_chat.offline_answer(question, body.tab, body.context)
+
+    #: Held directives, the stream's own hook in one piece (`api/chat_held.py`).
+    return chat_held.guide_once(body.question, history, session, answered)
 
 
 @router.post("/ask/stream")
-def ask_stream(body: AskBody) -> StreamingResponse:
+def ask_stream(body: AskBody, session: Session = Depends(get_session)) -> StreamingResponse:
     """The same turn as `/ask`, delivered as it is written.
 
     Reported of the Guide: the reply "will be blurted out really fast like it
@@ -118,16 +126,22 @@ def ask_stream(body: AskBody) -> StreamingResponse:
     can be taught both.
     """
 
-    def lines():
-        for event in help_chat.answer_stream(
-            body.question,
+    history = [turn.model_dump(exclude_none=True) for turn in body.history]
+
+    def answered(question: str):
+        return help_chat.answer_stream(
+            question,
             deps.get_model_manager().for_feature("guide"),
             deps.get_ollama(),
-            history=[turn.model_dump() for turn in body.history],
+            history=history,
             tab=body.tab,
             context=body.context,
             actions=body.actions,
-        ):
+        )
+
+    def lines():
+        #: Held directives, one hook (`api/chat_held.py`).
+        for event in chat_held.guide(body.question, history, session, answered):
             yield json.dumps(event) + "\n"
 
     stop = activity.StopEvent()

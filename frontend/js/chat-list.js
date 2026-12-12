@@ -374,7 +374,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     onEdit: () => editChatAnswer(handles, turnIndex, message.content),
   });
   if (lastQuestionText !== null) {
-    chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame });
+    chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held });
   }
 }
 

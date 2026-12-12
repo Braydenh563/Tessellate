@@ -116,6 +116,8 @@
       //: What the answer showed and named, so a reopened chat still binds "and the other one" (O4).
       frame: t.turnFrame,
       objects: turnRecord.objects,
+      held: t.held || null, //: the chat's held directives, so a reopened chat still holds them
+
       // Which uploads this turn actually used, asked for directly: without
       // this, a sent chat image had no record anywhere that anything still
       // used it, so the Library's "Clean orphaned media" tool (which can

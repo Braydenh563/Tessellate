@@ -127,7 +127,7 @@
     onGroundingLive,
     onAnswerFinal,
     onRelated,
-    onFrame,
+    onFrame, onHeld,
     onUnsupported, onWebSources,
     onWhy, onWaiting,
     onOffer, onTip,
@@ -266,12 +266,12 @@
         //: stream has already drawn the untrimmed text, so this replaces it once
         //: rather than filtering every delta, which would flicker.
         else if (event.type === "answer_final" && onAnswerFinal) onAnswerFinal(event);
-        // Sent only when a question found no notes at all, the notebook is
-        // more than its notes, so the answer names what else mentions it
-        // (routes_chat.py's `_related_elsewhere`).
+        // Sent only when a question found no notes at all: the answer names what
+        // else in the notebook mentions it (routes_chat.py's `_related_elsewhere`).
         else if (event.type === "related" && onRelated) onRelated(event);
-        //: What a composed answer showed, sent back with the next turn (fable-composer-1110 F1).
+        //: What a composed answer showed (fable-composer-1110 F1) and the held directives (`api/chat_held.py`), sent back next turn.
         else if (event.type === "frame" && onFrame) onFrame(event.frame);
+        else if (event.type === "held" && onHeld) onHeld(event.held);
         // INBOX 272 part 1: Agent mode was asked for and the model couldn't
         // call tools, so it answered as a plain question instead. Silently
         // dropped before this (routes_chat.py used to `pass` on it); now it

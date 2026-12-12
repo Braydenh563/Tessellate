@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 14 | 0 | 0 | 0 | 14 |
+| chat | 0 | 17 | 0 | 0 | 0 | 17 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 7 | 0 | 0 | 0 | 7 |
-| all | 0 | 23 | 0 | 0 | 0 | 23 |
+| all | 0 | 26 | 0 | 0 | 0 | 26 |
 
 ## graph
 
@@ -36,6 +36,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-392** `chat` open, M: Ask runs acts, settings, reminders and study in place (or a one-tap hand-off card), so Ask, Chat and the popup answer the same 133 questions alike. Owner: "entirely through the ask subtab, chat agent, and popup agent". From owner 2026-12-07 (anything audit). Evidence: Ask 50/133 against Chat 71: Ask 0/8 remind, 0/9 settings, 0/8 study, 1/14 actions, because notes_only hands acts to Chat by design. Popup equals Chat with no model (71). Lane 3: ask-compose.js and the notes_only path.
 - [ ] **L-chat-393** `chat` open, M: Composer openers, nothing-found lines, confirmations and follow-on offers built from seeded parts by the persona generator (persona_answer.py, greeting_voice.py), read through ai/spelling.py, ai/meaning.py and ai/question_noise.py, with a floor in its test: at least 12 distinct wordings per shape over 200 seeds and none twice in a row. Owner (via the hub): the composer's own responses as varied as the avatar procedural generation. From owner 2026-12-07 (anything audit). Evidence: Distinct wordings over 200 chat seeds today: found answer 1, nothing found 1, count 1, list 1, act confirm 6, reminder confirm 5; follow-on offers 0 or 1 (scratchpad vary_probe, history-seeded salts). Lane 6, after the persona-voice lane (it owns persona_answer.py and greeting_voice*.py).
 - [ ] **L-chat-394** `chat` open, M: Vendor VADER (MIT; check the licence file and size) with the test_outbound_inventory, ruff and CodeQL exclusions BACKLOG L3880 lists; prove by an eval of at least 60 labelled sentences per task that it beats the 300-word lexicon on (a) tone from persona prompts, (b) the person's mood in a question so the persona answers to it, (c) intent routing; keep it only where the eval shows the gain, else extend the lexicon. Owner: the library meant is VADER, thought already bundled. From owner 2026-12-07 (anything audit). Evidence: CHAT_PLAN L399 decided 'polarity by a 300-word lexicon with negation scope (no VADER; dropped if no tested feature uses it)'; BACKLOG L3861 'vaderSentiment only where a test shows the gain'; BACKLOG L3880 records it once vendored at vendor/vaderSentiment.py (Brief 39) and stripped; the lexicon lives in ai/factgraph.py and insights.py. Lane 6, after the persona-voice lane.
+- [ ] **L-chat-396** `chat` open, S: Held directives: the non-streaming /chat route (_composed_chat) is not hooked; only /chat/stream holds. From INBOX-2026-12-07-held-context. Evidence: chat_service.stream_lines hooked; blocking_turn and _composed_chat are not, and no client surface posts to /chat (API and scripts only)
+- [ ] **L-chat-397** `chat` open, S: Held directives: the popup agent and the documents assistant show the Just this chat or Always choice as text, without one-tap chips. From INBOX-2026-12-07-held-context. Evidence: palette.js and documents-codekit.js do not render the asks offer
+- [ ] **L-chat-398** `chat` open, S: Held directives: a real-model check of the prompt line (pirate, 24 hour time, British spelling) is unverified; tests use the fake transport. From INBOX-2026-12-07-held-context. Evidence: tests/test_chat_directives.py uses fake_ollama
 
 ## whiteboard
 

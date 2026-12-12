@@ -463,7 +463,8 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     if (answerRow && result?.tip && !signal.aborted) answerRow.querySelector(".help-chat-prose")?.after(Object.assign(document.createElement("p"), { className: "muted answer-tip", textContent: result.tip }));
     if (answerRow && result?.asks?.length && !signal.aborted) renderHelpChatAsks(answerRow, result.asks, result.asks_to);
     helpChatHistory.push({ role: "user", content: question });
-    helpChatHistory.push({ role: "assistant", content });
+    //: The conversation's held directives ride on the answer, sent back with the next question (`api/chat_held.py`).
+    helpChatHistory.push({ role: "assistant", content, ...(result?.held ? { held: result.held } : {}) });
   } catch (error) {
     pending.remove();
     if (signal.aborted || error?.name === "AbortError") {
