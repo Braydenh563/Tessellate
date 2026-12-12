@@ -327,7 +327,7 @@ async function boot(opts={}) {
     await page.evaluate(async () => {
       const p = await apiJson('/preferences', { silent: true }).catch(() => null);
       if (p && p.semantic_choice_made) return;
-      const saved = await apiJson('/preferences', { method: 'PUT', body: JSON.stringify({ semantic_auto_install: false }) }).catch(() => null);
+      const saved = await apiJson('/preferences', { method: 'PUT', body: JSON.stringify({ semantic_auto_install: false, answered: 'semantic' }) }).catch(() => null);
       if (saved && typeof prefsCache !== 'undefined' && prefsCache) Object.assign(prefsCache, saved);
       document.querySelectorAll('#toast-box .toast-action').forEach((b) => { if (/No thanks/.test(b.textContent)) b.click(); });
     }).catch(() => {});

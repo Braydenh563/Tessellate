@@ -33,7 +33,7 @@ const PW = 'testpassword123';
   await post('/update/choice', { check: false });
   //: Answer the ask-once "Download search by meaning?" question (No thanks): its toast
   //: stays up until answered and, on a phone, sits over the middle of Settings.
-  await j('/preferences', 'PUT', { semantic_auto_install: false }, t);
+  await j('/preferences', 'PUT', { semantic_auto_install: false, answered: 'semantic' }, t);
 
   const titles = ['Alpha project', 'Beta review', 'Gamma ideas', 'Delta budget', 'Epsilon travel',
     'Zeta recipes', 'Eta reading', 'Theta fitness', 'Iota garden', 'Kappa finance'];
