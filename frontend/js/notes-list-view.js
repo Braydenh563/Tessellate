@@ -406,6 +406,7 @@ function renderEntries(appendOnly = false) {
       grown,
       afterChunk: () => {
         applyEntryListTabOrder(list);
+        if (noteEngine.landOnFirst) noteEngine.landOnFirstNote(list);
         ensureCardCounts(list, _entriesLoadGeneration);
         // Expand-all reads the rendered rows, and `applyNotesViewMode` runs
         // at the *top* of this function, when the list is empty: refreshed
@@ -430,6 +431,17 @@ function renderEntries(appendOnly = false) {
 // the list would focus an invisible element and appear to do nothing.
 //: A run (L-world-class-873) stands in the walk for the rows it holds: `noteWindow.fill` opens it.
 const entryListItems = (list) => Array.from(list.querySelectorAll(":scope > li[data-id], :scope > li.row-run"));
+
+//: After a page turn: the heading is scrolled to the top of the view and the first row takes focus (L-general-472).
+noteEngine.landOnFirstNote = function (list) {
+  const run = entryListItems(list)[0];
+  if (!run) return;
+  noteEngine.landOnFirst = false;
+  const first = noteWindow.fill(run); // a page that arrives as a collapsed run is opened at its first row
+  list.closest(".tab-main")?.scrollTo({ top: 0, behavior: "auto" }); // the heading is sticky, so scrollIntoView did not move
+  if (!first.hasAttribute("tabindex")) first.tabIndex = -1;
+  first.focus({ preventScroll: true });
+};
 
 function applyEntryListTabOrder(list) {
   const items = entryListItems(list);

@@ -1403,17 +1403,16 @@ onSurface("notes", () => {
   });
 });
 onSurface("notes", () => {
-  $("notes-page-prev").addEventListener("click", () => {
-    if (notesCurrentPage <= 1) return;
-    notesCurrentPage -= 1;
+  //: A page turn lands on the new page's first row (L-general-472): the list paints in chunks after this returns,
+  //: so the landing is done by the first chunk (`noteEngine.landOnFirstNote`, notes-list-view.js), not here.
+  const turnNotesPage = (step) => {
+    if (notesCurrentPage + step < 1) return;
+    notesCurrentPage += step; // clamped back down inside renderEntries if this overshoots
+    noteEngine.landOnFirst = true;
     renderEntries();
-    $("entries-heading").scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
-  });
-  $("notes-page-next").addEventListener("click", () => {
-    notesCurrentPage += 1; // clamped back down inside renderEntries if this overshoots
-    renderEntries();
-    $("entries-heading").scrollIntoView({ block: "start", behavior: reducedMotionWanted() ? "auto" : "smooth" });
-  });
+  };
+  $("notes-page-prev").addEventListener("click", () => turnNotesPage(-1));
+  $("notes-page-next").addEventListener("click", () => turnNotesPage(1));
 });
 //: **The files a note's text points at, as attachment cards** (INBOX 440 (2)),
 //: in the Capture box and in a note's edit form alike. The text is where an

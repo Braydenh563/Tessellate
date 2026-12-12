@@ -159,6 +159,10 @@ def list_backups(data_dir: Path) -> list[dict]:
 FTS_TABLES = ("entries_fts", "search_index")
 
 
+#: The tables a restore source must have to be a notebook (L-general-459).
+NOTEBOOK_TABLES = frozenset({"users", "entries"})
+
+
 def optimize_fts(connection) -> None:  # noqa: ANN001  # SQLAlchemy or sqlite3 connection
     """Merge every FTS5 segment into one, which drops the tokens of deleted
     rows for good (SEC-03, security audit 2026-10-05). Takes a SQLAlchemy
@@ -635,12 +639,16 @@ def restore_file(
         #: unambiguous "this is not a notebook" test available here.
         checker = sqlite3.connect(tmp_path)
         try:
-            tables = checker.execute(
-                "SELECT count(*) FROM sqlite_master WHERE type = 'table'"
-            ).fetchone()[0]
+            names = {row[0] for row in checker.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            )}
         finally:
             checker.close()
-        if not tables:
+        #: Any SQLite file with a table passed here once (L-general-459);
+        #: every notebook since the first release has these two.
+        if names and not NOTEBOOK_TABLES <= names:
+            raise ValueError("That file is a database, but not a Tessellate notebook, so it was not restored.")
+        if not names:
             raise ValueError(
                 "That backup is empty, so restoring it would replace your "
                 "notebook with nothing. It was most likely written when this "

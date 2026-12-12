@@ -9,11 +9,16 @@ its keys here and the new origin's copy of the same page takes them.
 
 Both routes are this computer only (a tunnel included), single use, short
 lived and bounded; the session token is never carried (the new origin signs
-in on its own). Nothing is written to disk. `tests/test_origin_handoff.py`.
+in on its own). Nothing is written to disk. `put` answers with a one-time
+secret the old origin's page hands on in the new URL's fragment, and `take`
+gives the keys only for it, so another page or process on this computer
+cannot read or spend them (L-general-456). `tests/test_origin_handoff.py`.
 """
 
 from __future__ import annotations
 
+import hmac
+import secrets
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -48,6 +53,10 @@ class HandoffIn(BaseModel):
     items: dict[str, str] = Field(default_factory=dict)
 
 
+class TakeIn(BaseModel):
+    secret: str = Field(default="", max_length=64)
+
+
 @router.post("/put", dependencies=[Depends(_here)])
 def put(body: HandoffIn) -> dict:
     items = {k: v for k, v in body.items.items() if k not in NEVER}
@@ -60,14 +69,18 @@ def put(body: HandoffIn) -> dict:
     if not items and isinstance(held, dict) and held and _now() <= float(_held.get("expires", 0.0)):  # type: ignore[arg-type]
         return {"ok": True, "count": 0, "kept": len(held)}
     _held.clear()
-    _held.update(items=items, expires=_now() + TTL_SECONDS)
-    return {"ok": True, "count": len(items)}
+    secret = secrets.token_urlsafe(24)
+    _held.update(items=items, expires=_now() + TTL_SECONDS, secret=secret)
+    return {"ok": True, "count": len(items), "secret": secret}
 
 
 @router.post("/take", dependencies=[Depends(_here)])
-def take() -> dict:
+def take(body: TakeIn | None = None) -> dict:
     """The held keys once, then nothing: a second call, or one after the
-    window of two minutes, gets an empty set."""
+    window of two minutes, gets an empty set. A wrong secret gets an empty
+    set and leaves the held keys for the right one."""
+    if not hmac.compare_digest(str(_held.get("secret", "")), (body or TakeIn()).secret) or not _held:
+        return {"items": {}}
     items = _held.get("items")
     expires = float(_held.get("expires", 0.0))  # type: ignore[arg-type]
     _held.clear()

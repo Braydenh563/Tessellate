@@ -181,7 +181,9 @@ SEALED_LABEL = "Private note"
 def _label(entry: Entry, length: int = 40) -> str:
     """A node's one-line label through the vault gate: the node stays on the
     map, its words do not (INBOX 1437)."""
-    if manager.note_is_sealed(entry.is_private):
+    #: A private note is "Private note" on the map whether the vault is open or locked, as in Connections
+    #: (`service.connection_label`, audit 1031): its words show in its own row and editor only (L-general-464).
+    if entry.is_private:
         return SEALED_LABEL
     return _preview(manager_text.readable_content(entry), length)
 
@@ -208,6 +210,8 @@ def _note_texts(entries: list) -> dict[int, tuple[str, int]]:
         else:
             if manager.note_is_sealed(e.is_private):
                 out[e.id] = (SEALED_LABEL, 0)
+            elif e.is_private:  # open vault: the count is real, the words are not shown
+                out[e.id] = (SEALED_LABEL, _word_count(manager_text.readable_content(e)))
             else:  # one read for both numbers
                 text = manager_text.readable_content(e)
                 out[e.id] = (_preview(text), _word_count(text))

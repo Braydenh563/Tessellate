@@ -58,24 +58,24 @@ def test_first_open_goes_through_the_bridge_then_straight_to_localhost(monkeypat
 
 def test_put_then_take_once(client):
     local = _local(client)
-    assert local.post("/origin-handoff/put", json={"items": {"theme": "dark", "zoom": "110"}}).json()["count"] == 2
-    assert local.post("/origin-handoff/take", headers={"Host": "localhost:8795"}).json() == {
-        "items": {"theme": "dark", "zoom": "110"}
-    }
-    assert local.post("/origin-handoff/take").json() == {"items": {}}
+    put = local.post("/origin-handoff/put", json={"items": {"theme": "dark", "zoom": "110"}}).json()
+    assert put["count"] == 2
+    took = local.post("/origin-handoff/take", json={"secret": put["secret"]}, headers={"Host": "localhost:8795"})
+    assert took.json() == {"items": {"theme": "dark", "zoom": "110"}}
+    assert local.post("/origin-handoff/take", json={"secret": put["secret"]}).json() == {"items": {}}
 
 
 def test_the_token_is_never_carried(client):
     local = _local(client)
-    local.post("/origin-handoff/put", json={"items": {"token": "secret", "theme": "dark"}})
-    assert local.post("/origin-handoff/take").json() == {"items": {"theme": "dark"}}
+    secret = local.post("/origin-handoff/put", json={"items": {"token": "secret", "theme": "dark"}}).json()["secret"]
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {"theme": "dark"}}
 
 
 def test_it_expires(client, _clock):
     local = _local(client)
-    local.post("/origin-handoff/put", json={"items": {"a": "b"}})
+    secret = local.post("/origin-handoff/put", json={"items": {"a": "b"}}).json()["secret"]
     _clock["t"] += handoff.TTL_SECONDS + 1
-    assert local.post("/origin-handoff/take").json() == {"items": {}}
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {}}
 
 
 def test_it_is_bounded(client):
@@ -98,10 +98,20 @@ def test_other_devices_and_tunnels_are_refused(client):
 
 
 def test_a_stranger_cannot_take_what_this_computer_put(client):
-    _local(client).post("/origin-handoff/put", json={"items": {"a": "b"}})
+    secret = _local(client).post("/origin-handoff/put", json={"items": {"a": "b"}}).json()["secret"]
     lan = TestClient(client.app, base_url="http://192.168.1.10:8795", client=("192.168.1.20", 50000))
-    assert lan.post("/origin-handoff/take").status_code == 403
-    assert _local(client).post("/origin-handoff/take").json() == {"items": {"a": "b"}}
+    assert lan.post("/origin-handoff/take", json={"secret": secret}).status_code == 403
+    assert _local(client).post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {"a": "b"}}
+
+
+def test_a_take_without_the_secret_gets_nothing_and_spends_nothing(client):
+    """L-general-456: put and take needed no session, so any page or process
+    on this computer could read the carried settings first."""
+    local = _local(client)
+    secret = local.post("/origin-handoff/put", json={"items": {"a": "b"}}).json()["secret"]
+    assert local.post("/origin-handoff/take").json() == {"items": {}}
+    assert local.post("/origin-handoff/take", json={"secret": "guess"}).json() == {"items": {}}
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {"a": "b"}}
 
 
 # --- the page -----------------------------------------------------------------
@@ -182,13 +192,13 @@ def test_every_opener_uses_the_window_host(monkeypatch):
 def test_an_empty_second_put_keeps_the_held_set(client, _clock):
     """Review 5850946759: the bridge opened twice (a reload) sent an empty put that wiped the first."""
     local = _local(client)
-    local.post("/origin-handoff/put", json={"items": {"theme": "dark"}})
+    secret = local.post("/origin-handoff/put", json={"items": {"theme": "dark"}}).json()["secret"]
     kept = local.post("/origin-handoff/put", json={"items": {}})
     assert kept.json() == {"ok": True, "count": 0, "kept": 1}
-    assert local.post("/origin-handoff/take").json() == {"items": {"theme": "dark"}}
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {"theme": "dark"}}
     # Once the held set is past its window, an empty put replaces it as before.
     local.post("/origin-handoff/put", json={"items": {"zoom": "110"}})
     _clock["t"] += 10_000
-    local.post("/origin-handoff/put", json={"items": {}})
+    secret = local.post("/origin-handoff/put", json={"items": {}}).json()["secret"]
     _clock["t"] += 1
-    assert local.post("/origin-handoff/take").json() == {"items": {}}
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {}}
