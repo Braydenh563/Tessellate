@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- MCP: a token made with "Can add and change notes" gets note and document writes only (10 tools); set_setting, save_skill, chats, goals, reminders and boards are no longer offered to any outside app (L-chat-509).
 - Chat: every confirm card names what it changes (the note's title, the category, tag, setting and new value), not "Delete category" or "Change a setting"; 46 confirm tools checked by one test (L-chat-508).
 - Models: model names are capped at 200 characters (a 300k name was echoed whole in the error), /models/warm-filing says whether a warm-up was queued, and tool labels reach the model without their icon prefix (L-chat-519, 520, 521).
 - Chat: a model silent for over 5 seconds no longer ends the turn with "viewing is not defined" and an empty saved answer; the waiting heartbeat reads the turn's own `viewing` (L-chat-507).

@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13850, test files 4010, tests 28403, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9635, frontend ids 2926, CSS sections 557, backend routes 798, backend modules 13850, test files 4011, tests 28405, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9635)
 
@@ -16695,12 +16695,12 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `/maps/from-note/{note_id}` | POST | `map_from_note` | src/tessellate/api/routes_map_from_notes.py:484 |
 | `/maps/from-notes` | POST | `map_from_notes` | src/tessellate/api/routes_map_from_notes.py:326 |
 | `/maps/from-text` | POST | `map_from_text` | src/tessellate/api/routes_map_from_notes.py:512 |
-| `/mcp` | GET | `mcp_get` | src/tessellate/api/routes_mcp.py:150 |
-| `/mcp` | POST | `mcp_post` | src/tessellate/api/routes_mcp.py:115 |
-| `/mcp-clients` | GET | `list_clients` | src/tessellate/api/routes_mcp.py:163 |
-| `/mcp-clients` | POST | `make_client` | src/tessellate/api/routes_mcp.py:170 |
-| `/mcp-clients/{client_id}` | DELETE | `revoke_client` | src/tessellate/api/routes_mcp.py:182 |
-| `/mcp-clients/{client_id}/restore` | POST | `restore_client` | src/tessellate/api/routes_mcp.py:189 |
+| `/mcp` | GET | `mcp_get` | src/tessellate/api/routes_mcp.py:151 |
+| `/mcp` | POST | `mcp_post` | src/tessellate/api/routes_mcp.py:116 |
+| `/mcp-clients` | GET | `list_clients` | src/tessellate/api/routes_mcp.py:164 |
+| `/mcp-clients` | POST | `make_client` | src/tessellate/api/routes_mcp.py:171 |
+| `/mcp-clients/{client_id}` | DELETE | `revoke_client` | src/tessellate/api/routes_mcp.py:183 |
+| `/mcp-clients/{client_id}/restore` | POST | `restore_client` | src/tessellate/api/routes_mcp.py:190 |
 | `/mcp-oauth/requests` | GET | `list_requests` | src/tessellate/api/routes_mcp_oauth.py:178 |
 | `/mcp-oauth/requests/{request_id}/approve` | POST | `approve_request` | src/tessellate/api/routes_mcp_oauth.py:183 |
 | `/mcp-oauth/requests/{request_id}/deny` | POST | `deny_request` | src/tessellate/api/routes_mcp_oauth.py:195 |
@@ -28629,19 +28629,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `NewClient` | src/tessellate/api/routes_mcp.py:156 |
-| `_bearer` | src/tessellate/api/routes_mcp.py:80 |
-| `_client_for` | src/tessellate/api/routes_mcp.py:93 |
-| `_from_this_computer` | src/tessellate/api/routes_mcp.py:70 |
-| `_refuse` | src/tessellate/api/routes_mcp.py:86 |
-| `_through_the_published_port` | src/tessellate/api/routes_mcp.py:58 |
-| `_traced` | src/tessellate/api/routes_mcp.py:103 |
-| `list_clients` | src/tessellate/api/routes_mcp.py:164 |
-| `make_client` | src/tessellate/api/routes_mcp.py:171 |
-| `mcp_get` | src/tessellate/api/routes_mcp.py:151 |
-| `mcp_post` | src/tessellate/api/routes_mcp.py:116 |
-| `restore_client` | src/tessellate/api/routes_mcp.py:190 |
-| `revoke_client` | src/tessellate/api/routes_mcp.py:183 |
+| `NewClient` | src/tessellate/api/routes_mcp.py:157 |
+| `_bearer` | src/tessellate/api/routes_mcp.py:81 |
+| `_client_for` | src/tessellate/api/routes_mcp.py:94 |
+| `_from_this_computer` | src/tessellate/api/routes_mcp.py:71 |
+| `_refuse` | src/tessellate/api/routes_mcp.py:87 |
+| `_through_the_published_port` | src/tessellate/api/routes_mcp.py:59 |
+| `_traced` | src/tessellate/api/routes_mcp.py:104 |
+| `list_clients` | src/tessellate/api/routes_mcp.py:165 |
+| `make_client` | src/tessellate/api/routes_mcp.py:172 |
+| `mcp_get` | src/tessellate/api/routes_mcp.py:152 |
+| `mcp_post` | src/tessellate/api/routes_mcp.py:117 |
+| `restore_client` | src/tessellate/api/routes_mcp.py:191 |
+| `revoke_client` | src/tessellate/api/routes_mcp.py:184 |
 
 ### src/tessellate/api/routes_mcp_oauth.py (17)
 
@@ -34149,38 +34149,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_Refused` | src/tessellate/mcp_server.py:389 |
-| `_annotations` | src/tessellate/mcp_server.py:191 |
-| `_call_tool` | src/tessellate/mcp_server.py:366 |
+| `_Refused` | src/tessellate/mcp_server.py:402 |
+| `_annotations` | src/tessellate/mcp_server.py:204 |
+| `_call_tool` | src/tessellate/mcp_server.py:379 |
 | `_check_token` | src/tessellate/mcp_server.py:168 |
-| `_clean_label` | src/tessellate/mcp_server.py:352 |
-| `_error` | src/tessellate/mcp_server.py:333 |
-| `_first_line` | src/tessellate/mcp_server.py:223 |
-| `_initialize` | src/tessellate/mcp_server.py:398 |
-| `_is_read_only` | src/tessellate/mcp_server.py:187 |
-| `_prompts_get` | src/tessellate/mcp_server.py:314 |
-| `_prompts_get_method` | src/tessellate/mcp_server.py:440 |
-| `_prompts_list` | src/tessellate/mcp_server.py:294 |
-| `_resource_templates` | src/tessellate/mcp_server.py:254 |
-| `_resources_list` | src/tessellate/mcp_server.py:229 |
-| `_resources_offered` | src/tessellate/mcp_server.py:209 |
-| `_resources_read` | src/tessellate/mcp_server.py:269 |
-| `_resources_read_method` | src/tessellate/mcp_server.py:433 |
-| `_run_tool` | src/tessellate/mcp_server.py:214 |
+| `_clean_label` | src/tessellate/mcp_server.py:365 |
+| `_error` | src/tessellate/mcp_server.py:346 |
+| `_first_line` | src/tessellate/mcp_server.py:236 |
+| `_initialize` | src/tessellate/mcp_server.py:411 |
+| `_is_read_only` | src/tessellate/mcp_server.py:200 |
+| `_prompts_get` | src/tessellate/mcp_server.py:327 |
+| `_prompts_get_method` | src/tessellate/mcp_server.py:453 |
+| `_prompts_list` | src/tessellate/mcp_server.py:307 |
+| `_resource_templates` | src/tessellate/mcp_server.py:267 |
+| `_resources_list` | src/tessellate/mcp_server.py:242 |
+| `_resources_offered` | src/tessellate/mcp_server.py:222 |
+| `_resources_read` | src/tessellate/mcp_server.py:282 |
+| `_resources_read_method` | src/tessellate/mcp_server.py:446 |
+| `_run_tool` | src/tessellate/mcp_server.py:227 |
 | `_scope` | src/tessellate/mcp_server.py:94 |
-| `_serve_lines` | src/tessellate/mcp_server.py:512 |
-| `_skills` | src/tessellate/mcp_server.py:288 |
-| `_tool_list_payload` | src/tessellate/mcp_server.py:337 |
-| `_tools_call` | src/tessellate/mcp_server.py:425 |
+| `_serve_lines` | src/tessellate/mcp_server.py:525 |
+| `_skills` | src/tessellate/mcp_server.py:301 |
+| `_tool_list_payload` | src/tessellate/mcp_server.py:350 |
+| `_tools_call` | src/tessellate/mcp_server.py:438 |
 | `_who` | src/tessellate/mcp_server.py:87 |
-| `cli` | src/tessellate/mcp_server.py:556 |
+| `cli` | src/tessellate/mcp_server.py:569 |
 | `handle_as` | src/tessellate/mcp_server.py:103 |
-| `handle_request` | src/tessellate/mcp_server.py:462 |
+| `handle_request` | src/tessellate/mcp_server.py:475 |
 | `offered_tools` | src/tessellate/mcp_server.py:125 |
-| `run_tool_command` | src/tessellate/mcp_server.py:597 |
-| `serve` | src/tessellate/mcp_server.py:498 |
-| `skill_md` | src/tessellate/mcp_server.py:531 |
-| `skill_snippet` | src/tessellate/mcp_server.py:636 |
+| `run_tool_command` | src/tessellate/mcp_server.py:610 |
+| `serve` | src/tessellate/mcp_server.py:511 |
+| `skill_md` | src/tessellate/mcp_server.py:544 |
+| `skill_snippet` | src/tessellate/mcp_server.py:649 |
 | `token` | src/tessellate/mcp_server.py:156 |
 | `writes_allowed` | src/tessellate/mcp_server.py:76 |
 
@@ -35486,7 +35486,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28403)
+## Tests (28405)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37863,6 +37863,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_mcp_server.py | 37 |
 | tests/test_mcp_skill_snippet_ui.py | 1 |
 | tests/test_mcp_tool_parity.py | 2 |
+| tests/test_mcp_writer_scope.py | 2 |
 | tests/test_md_blocks.py | 12 |
 | tests/test_md_footnotes.py | 7 |
 | tests/test_md_lists_1108.py | 6 |
@@ -39928,12 +39929,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:144 |
+| Needs hardware | docs/roadmap/LEDGER.md:143 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:140 |
+| Owner calls | docs/roadmap/LEDGER.md:139 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40115,7 +40116,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:149 |
+| Plan session briefs | docs/roadmap/LEDGER.md:148 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40177,25 +40178,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:24 |
-| chat | docs/roadmap/LEDGER.md:165 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:249 |
-| documents | docs/roadmap/LEDGER.md:109 |
-| documents | docs/roadmap/LEDGER.md:189 |
-| general | docs/roadmap/LEDGER.md:125 |
+| chat | docs/roadmap/LEDGER.md:164 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:248 |
+| documents | docs/roadmap/LEDGER.md:108 |
+| documents | docs/roadmap/LEDGER.md:188 |
+| general | docs/roadmap/LEDGER.md:124 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:153 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:261 |
+| graph | docs/roadmap/LEDGER.md:152 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:260 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
-| mindmap | docs/roadmap/LEDGER.md:112 |
-| mindmap | docs/roadmap/LEDGER.md:201 |
-| timeline | docs/roadmap/LEDGER.md:120 |
-| timeline | docs/roadmap/LEDGER.md:225 |
-| ui-modernisation | docs/roadmap/LEDGER.md:114 |
-| ui-modernisation | docs/roadmap/LEDGER.md:213 |
-| whiteboard | docs/roadmap/LEDGER.md:107 |
-| whiteboard | docs/roadmap/LEDGER.md:177 |
-| world-class | docs/roadmap/LEDGER.md:123 |
-| world-class | docs/roadmap/LEDGER.md:237 |
+| mindmap | docs/roadmap/LEDGER.md:111 |
+| mindmap | docs/roadmap/LEDGER.md:200 |
+| timeline | docs/roadmap/LEDGER.md:119 |
+| timeline | docs/roadmap/LEDGER.md:224 |
+| ui-modernisation | docs/roadmap/LEDGER.md:113 |
+| ui-modernisation | docs/roadmap/LEDGER.md:212 |
+| whiteboard | docs/roadmap/LEDGER.md:106 |
+| whiteboard | docs/roadmap/LEDGER.md:176 |
+| world-class | docs/roadmap/LEDGER.md:122 |
+| world-class | docs/roadmap/LEDGER.md:236 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

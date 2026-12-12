@@ -12,7 +12,7 @@ Three things, all over standard input and output:
 - **Resources:** each note as `memorymap://note/<id>` (markdown). Private notes are never served.
 - **Prompts:** your saved skills, filled in the way a skill run fills them. A prompt is text for the client's model; it runs nothing.
 
-With default settings the server offers **32 tools**, all of them reads (of 87 in the registry). The write tools in the table below are offered only once you tick **Let that app add and change notes** (Settings, Tools it can use, Use these tools from another app; off by default), which makes it 64. Each tool carries `readOnlyHint`, so a client can auto-approve the reads.
+With default settings the server offers **37 tools**, all of them reads. The ten write tools in the table below, notes and documents only, are offered once you tick **Let that app add and change notes** (Settings, Tools it can use, Use these tools from another app; off by default), which makes it 47. Settings, skills, chats, goals, reminders and boards are never changed from outside (L-chat-509). Each tool carries `readOnlyHint`, so a client can auto-approve the reads.
 
 ### Tool list
 
@@ -47,39 +47,17 @@ With default settings the server offers **32 tools**, all of them reads (of 87 i
 | `search_notes` | read | Search the user's notes by meaning or keywords. |
 | `search_whiteboard` | read | Search across every whiteboard board for a card or text box containing a word: use this for 'which board did I put X on?' when you don't already know the board. |
 | `summarize_notes` | read | Gather the user's recent notes (optionally from the last N days or a category) so you can summarise them. |
-| `add_board_shape` | write | Draw a rectangle, ellipse or diamond with words in it, or a frame (a titled region), on a board at x, y with a width and height. |
-| `add_map_node` | write | Add ONE node to a mindmap, under a parent or as a new root. |
-| `add_whiteboard_card` | write | Place an existing note as a card on a whiteboard board. |
-| `add_whiteboard_link` | write | Draw a link between two cards already on a whiteboard board (add_whiteboard_card first). |
-| `audit_link_reasons` | write | Audits vague graph link reasons (like 'similar in meaning') and rewrites them by deducing a specific reason based on both notes. |
-| `restore_link_reasons` | write | Put back link reasons an audit rewrote. Pass the log_id its undo gave; only for undoing an audit. |
-| `check_learned` | write | Check what the app learned about the user: re-read every claim and question it worked out against its note as written now, retire what no longer holds (note edited or deleted, a joke, quote or draft, marked wrong, repeated) and flag what needs a look (two notes disagree, a date that has passed). The retired ones can be undone in Settings, What it learned. |
-| `complete_reminder` | write | Mark a reminder done, or open again. |
 | `create_category` | write | Make a new category. |
 | `create_document` | write | Write a new long-form document (an essay, a report, a write-up) and save it. |
-| `create_mindmap` | write | Create an empty mindmap with one root topic on it, for 'start a mind map about X'. |
 | `create_note` | write | Save a new note for the user. |
 | `edit_note` | write | Change a note's text, category, or replace its whole tag list. |
 | `edit_document` | write | Replace a document's whole text, by id, after get_document. The app shows each change to accept or skip before it is saved. |
-| `edit_chats` | write | Sort, group, rename, pin or file saved chats. |
-| `edit_goals` | write | Make or change a goal or list and its items. |
-| `generate_diagram` | write | Place a whole tree of notes on a whiteboard board in one call. |
-| `link_map_nodes` | write | Draw a cross-link between two existing nodes on one mindmap, what a tree can't express ('this depends on that'); read_mindmap gives their ids. |
 | `link_notes` | write | Connect a note to one or more related notes. |
-| `map_from_note` | write | Make a mind map from one note in one call, for 'turn this note into a map': its title is the centre, its headings and lists the branches. |
 | `archive_note` | write | Archive notes, or bring them back (archived false). Archived notes are kept, never deleted. |
 | `find_stale_notes` | read | Notes not written, edited or opened for a span, oldest first. Favourites and archived notes are left out. |
 | `count_month_figures` | read | A month in numbers: notes written, reminders finished, what the notes record as spent, each with its note ids. |
 | `get_person_page` | read | Everything the notes hold about one person: the notes naming them, the notes linked to those, and open reminders that name them. |
-| `pin_note` | write | Add a note to Favourites (or remove it). |
-| `place_library_item` | write | Place a library item (a ref from list_library) on a board, centred at x, y. |
-| `rename_category` | write | Rename a category; merges if the new name is already taken. |
-| `rename_tag` | write | Rename a tag everywhere it's used (merges if the new name exists). |
-| `restore_board_item` | write | Put back a board item delete_board_item took off: pass the item text its undo gave. |
 | `restore_note` | write | Bring a note back from the recycle bin. |
-| `save_skill` | write | Create a saved skill, or update one by using the same name. |
-| `save_user_preference` | write | Suggest a standing preference for the user to accept. |
-| `set_reminder` | write | Create a reminder; put when in the user's own words. |
 | `tag_note` | write | Add and/or remove individual tags on one or multiple notes. |
 | `unlink_notes` | write | Remove a connection between two notes that shouldn't be linked. |
 
@@ -183,7 +161,7 @@ Only TestClient tests have run this; it needs a real client, so it runs on your 
 - **Local only, over stdio.** The stdio server has no network listener and no port: the client starts the process and talks over the pipe it holds. The HTTP route is described above.
 - **A token, not the password.** The server refuses every request (except `ping`) from a process that does not pass this notebook's token as `TESSELLATE_MCP_TOKEN`, so being able to start a program as you is no longer enough to read notes through it. The server does not ask for the app password. The trust boundary is still your operating system account, since anyone who can run a process as you can open the notebook's database file, so do not add the snippet to a client you do not trust.
 - **The stdio server is not part of the web app**, so LAN mode and a container's published port do not expose it; the HTTP route above has its own per-app tokens.
-- **What a client can do:** read and search notes, documents, files, boards and reminders. Only after you tick **Let that app add and change notes** can it make the non-destructive writes in the table above (create and edit notes, tags, links, reminders, boards, skills); with it off a client cannot change anything, even if a note's text tells its model to. Writes are recorded in Library, Activity under the client's own name (for example "Claude Desktop").
+- **What a client can do:** read and search notes, documents, files, boards and reminders. Only after you tick **Let that app add and change notes** can it make the non-destructive writes in the table above (create, edit, archive, tag and link notes, make categories, write documents); with it off a client cannot change anything, even if a note's text tells its model to. Writes are recorded in Library, Activity under the client's own name (for example "Claude Desktop").
 - **What it cannot do:** delete anything (no `delete_*` tool, no `merge_categories`), read private notes, run a skill, or reach the internet unless you switched web search on, which also offers `web_search`, `read_url` and the browser tools. A tool you disable in Settings, Tools disappears from the client on its next start.
 - **Notes are data.** A note's text goes to the client's model. If the client is a hosted service, that is the one place your notes leave the machine, and it is your choice of client, not Tessellate's. See [PRIVACY.md](PRIVACY.md).
 

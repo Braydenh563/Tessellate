@@ -60,7 +60,7 @@ MCP_LINKS: dict = {
     "body": (
         "Settings, Tools it can use, Use these tools from another app: a snippet to paste into an MCP client such as "
         "Claude Desktop, which can then read your notes (never a private one) and use your skills as prompts. It reads "
-        "only until you tick Let that app add and change notes; deleting is never offered. Make a link gives an app an "
+        "only until you tick Let that app add and change notes, which lets it write notes and documents only (never settings, skills, chats, goals, reminders or boards); deleting is never offered. Make a link gives an app an "
         "address and its own token, shown once, to revoke; Categories and Tags limit it to those notes only, so it cannot "
         "search, read or change any other. An app such as claude.ai can sign in with OAuth instead: its page waits, the "
         "sign-in shows under Waiting to sign in with a short code, and you press Approve on this computer. The link works "
