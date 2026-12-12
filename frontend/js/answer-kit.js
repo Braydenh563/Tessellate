@@ -80,7 +80,7 @@
   async function streamChatEvents({
     question,
     history,
-    persona,
+    persona, personaAsked,
     mode,
     useTools,
     noteIds,
@@ -144,7 +144,7 @@
     //: "Try again" (CHAT_PLAN decision 34): an answer from the notes reworded.
     if (attempt) body.attempt = attempt;
     if (isPrivate) body.private = true;
-    if (persona) body.persona = persona;
+    if (persona) Object.assign(body, { persona }, personaAsked ? { persona_asked: true } : {}); // Regenerate as <persona>: an edit is written in it too (`persona_scope`).
     //: Regenerate with (L165): a model name for this answer, or "composer" for the app's own words.
     if (oneModel === "composer") body.composer_only = true;
     else if (oneModel) body.model = oneModel;

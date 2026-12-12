@@ -72,11 +72,11 @@ def test_built_lines_keep_the_copy_rules(names: tuple[str, ...]) -> None:
     for kind in ("open", "close"):
         for line in pb.built(kind, names, "Bob"):
             assert line[0].isupper() and line.endswith("."), line
-            assert not re.search(r"[\d!—]", line) and "oops" not in line.lower(), line
+            assert not re.search(r"[\d!\u2014]", line) and "oops" not in line.lower(), line
             assert len(line.split()) <= pb.MAX_WORDS, line
     for slot in gc.PHRASES:
         for line in pb.greetings(names, slot):
-            assert len(line.split()) <= 9 and len(line) <= 56 and not re.search(r"[\d:!—]", line), line
+            assert len(line.split()) <= 9 and len(line) <= 56 and not re.search(r"[\d:!\u2014]", line), line
 
 
 def _lexicon(names: tuple[str, ...]) -> set[str]:

@@ -329,6 +329,9 @@ MID_TOPICS: list[dict] = [
             "An answer from no model opens and closes in that voice too, "
             "around the same facts and sources, with a new line each turn; "
             "Ask again picks other lines. "
+            "A persona never touches your text: spelling fixes, rewrites, "
+            "document edits, titles and tags stay plain unless you name one "
+            "(rewrite this as the pirate). "
             "Each persona also has thinking words, one per line, shown while an "
             "answer runs; change them in the persona's editor."
         ),

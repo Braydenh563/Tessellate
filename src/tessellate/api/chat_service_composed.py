@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, librarian, persona_answer
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope
 from tessellate.ai import (
     validate,
 )
@@ -286,7 +286,9 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
         return text
     config = deps.get_config()
     name = req.body.persona or str(config.get_preference("active_persona", "Atlas"))
-    voice = greeting_voice.voice_of(librarian.resolve_persona_prompt(name, config), name)
+    #: An ask for an edit or a rewrite stays plain unless it names a persona.
+    asked = req.body.persona_asked and req.body.persona
+    voice = greeting_voice.voice_of(*persona_scope.for_request(None if asked else req.question, name, config))
     lead = not (result.get("digest") and (result.get("support") or {}).get("shape") in ("count", "who"))
     #: One order of the voice's lines per chat (its first question), one step
     #: per turn and per Ask again, past what recent answers said: no repeats.

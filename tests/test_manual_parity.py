@@ -940,6 +940,17 @@ def test_a_persona_voices_an_answer_with_no_model_in_the_guide_and_settings() ->
     assert {"wizard", "dramatic", "cheerful"} <= set(persona_answer.OPEN)
 
 
+def test_a_persona_never_touching_your_text_is_in_the_guide() -> None:
+    """The owner, 2026-12-07 ("personas should not affect autocorrect, document or other edits, or
+    rewrites unless the user requests them in a specific persona"): `persona_scope` keeps edits plain,
+    and the Guide's Personas topic says so with the way to ask for one."""
+    from tessellate.ai import persona_scope
+
+    guide = re.sub(r'"\s*\n\s*"', "", help_more_text() + help_chat_text())
+    assert "A persona never touches your text" in guide and "(rewrite this as the pirate)" in guide
+    assert persona_scope.is_edit("fix the spelling in my note") and persona_scope.named("rewrite this as the pirate", type("C", (), {"get_preference": lambda _s, _k, d=None: d})())
+
+
 def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_place() -> None:
     """The owner, 2026-12-07 ("if the app has a tool for smth can it offer it to me or help walk me
     through app processes"): Chat and the Agent answer an app how-to with the Guide's steps and a button

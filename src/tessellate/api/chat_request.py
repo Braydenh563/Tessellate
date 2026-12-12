@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, librarian, memory, presets, questions, skills, tools, vocative
+from tessellate.ai import captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, librarian, memory, persona_scope, presets, questions, skills, tools, vocative
 from tessellate.api import bounds
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
 from tessellate.api.schemas import EntryOut, TurnFrame
@@ -163,6 +163,9 @@ class ChatRequest(BaseModel):
     composer_only: bool = False
     # Persona name; None → the active persona preference.
     persona: str | None = Field(default=None, max_length=bounds.LABEL_MAX)
+    #: Regenerate as <persona> picked it: the person asked for this persona, so
+    #: an edit ask is written in it too (`persona_scope`).
+    persona_asked: bool = False
     # Agent mode: may the model call tools to change things?
     # None → the saved "tools_enabled" preference (default on).
     use_tools: bool | None = None
@@ -578,7 +581,7 @@ def _resolve_mode(requested: str | None) -> str:
     )
 
 
-def _resolve_persona(name: str | None, session: Session | None = None) -> str | None:
+def _resolve_persona(name: str | None, session: Session | None = None, question: str | None = None) -> str | None:
     """Persona name → its system prompt (shared with greetings and titles).
 
     With a session, the user's standing preferences ride along, see
@@ -588,8 +591,15 @@ def _resolve_persona(name: str | None, session: Session | None = None) -> str | 
     optionally because the two callers that build a *greeting* or a chat
     *title* genuinely do not want them: neither is answering the user, and a
     title prefixed with someone's writing-style rules is nonsense.
+
+    With the turn's `question`, an ask for an edit, a rewrite or text for a
+    note takes no persona unless it names one (`persona_scope`, the owner
+    2026-12-07).
     """
-    prompt = librarian.resolve_persona_prompt(name, deps.get_config())
+    if question is None:
+        prompt = librarian.resolve_persona_prompt(name, deps.get_config())
+    else:
+        prompt = persona_scope.for_request(question, name, deps.get_config())[0]
     if session is None:
         return prompt
     return memory.persona_with_memory(session, prompt)
