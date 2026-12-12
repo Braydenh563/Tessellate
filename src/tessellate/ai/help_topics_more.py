@@ -1192,6 +1192,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-display": {"title": "More graph controls", "path": "Graph tab, Options"},
     "graph-categories": {"title": "Categories on the graph", "path": "Graph tab, Map, Tessellation, Tree, Radial"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
+    "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Properties; or the command palette, Note types"},
     "entities": {"title": "People and things", "path": "Graph tab, an entity; or the command palette, People and things"},
@@ -1285,7 +1286,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-options-help", "graph-draft-map", "entities", "properties", "timeline", "timeline-controls", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-options-help", "graph-map-keys", "graph-draft-map", "entities", "properties", "timeline", "timeline-controls", "reminders",
         "reminders-controls", "dashboard", "dashboard-controls", "patterns", "notifications", "spaces", "private-spaces", "statistics",
     )),
     ("Small tools", (

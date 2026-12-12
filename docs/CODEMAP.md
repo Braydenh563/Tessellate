@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9640, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4021, tests 28472, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9644, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13859, test files 4022, tests 28479, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
-## Frontend functions (9640)
+## Frontend functions (9644)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6500,29 +6500,31 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `traceLabel` | frontend/js/graph-layout.js:758 |
 | `unpickTraceEnd` | frontend/js/graph-layout.js:746 |
 
-### frontend/js/graph-minimap.js (19)
+### frontend/js/graph-minimap.js (21)
 
 | Name | File:line |
 |---|---|
-| `closeGraphNewNote` | frontend/js/graph-minimap.js:29 |
-| `exportGraphPng` | frontend/js/graph-minimap.js:84 |
-| `graphGlide` | frontend/js/graph-minimap.js:459 |
-| `graphGlideMs` | frontend/js/graph-minimap.js:390 |
-| `graphMinimapCanShow` | frontend/js/graph-minimap.js:187 |
-| `graphMinimapChildren` | frontend/js/graph-minimap.js:209 |
-| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:142 |
-| `graphMinimapFinite` | frontend/js/graph-minimap.js:495 |
-| `graphMinimapFrame` | frontend/js/graph-minimap.js:509 |
-| `graphMinimapPaint` | frontend/js/graph-minimap.js:234 |
-| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:194 |
-| `graphMinimapSet` | frontend/js/graph-minimap.js:227 |
-| `graphMinimapShown` | frontend/js/graph-minimap.js:179 |
-| `graphRailOffset` | frontend/js/graph-minimap.js:628 |
-| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:596 |
-| `initGraphRailToken` | frontend/js/graph-minimap.js:633 |
-| `initGraphToastClearance` | frontend/js/graph-minimap.js:659 |
+| `closeGraphNewNote` | frontend/js/graph-minimap.js:54 |
+| `exportGraphPng` | frontend/js/graph-minimap.js:112 |
+| `graphGlide` | frontend/js/graph-minimap.js:487 |
+| `graphGlideMs` | frontend/js/graph-minimap.js:418 |
+| `graphMinimapCanShow` | frontend/js/graph-minimap.js:215 |
+| `graphMinimapChildren` | frontend/js/graph-minimap.js:237 |
+| `graphMinimapEdgePairs` | frontend/js/graph-minimap.js:170 |
+| `graphMinimapFinite` | frontend/js/graph-minimap.js:523 |
+| `graphMinimapFrame` | frontend/js/graph-minimap.js:537 |
+| `graphMinimapPaint` | frontend/js/graph-minimap.js:262 |
+| `graphMinimapQueuePaint` | frontend/js/graph-minimap.js:222 |
+| `graphMinimapSet` | frontend/js/graph-minimap.js:255 |
+| `graphMinimapShown` | frontend/js/graph-minimap.js:207 |
+| `graphNewIsDirty` | frontend/js/graph-minimap.js:31 |
+| `graphNewMayLeave` | frontend/js/graph-minimap.js:37 |
+| `graphRailOffset` | frontend/js/graph-minimap.js:656 |
+| `initGraphDockHeightToken` | frontend/js/graph-minimap.js:624 |
+| `initGraphRailToken` | frontend/js/graph-minimap.js:661 |
+| `initGraphToastClearance` | frontend/js/graph-minimap.js:687 |
 | `placeGraphNewNote` | frontend/js/graph-minimap.js:7 |
-| `saveGraphNewNote` | frontend/js/graph-minimap.js:38 |
+| `saveGraphNewNote` | frontend/js/graph-minimap.js:65 |
 
 ### frontend/js/graph-popup-mentions.js (4)
 
@@ -6588,27 +6590,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:611 |
-| `focusGraphNode` | frontend/js/graph-render.js:278 |
+| `fitGraphToView` | frontend/js/graph-render.js:613 |
+| `focusGraphNode` | frontend/js/graph-render.js:280 |
 | `graphCalmScheme` | frontend/js/graph-render.js:149 |
 | `graphCategoryScale` | frontend/js/graph-render.js:160 |
-| `graphDensestBox` | frontend/js/graph-render.js:596 |
-| `graphEndpoint` | frontend/js/graph-render.js:198 |
+| `graphDensestBox` | frontend/js/graph-render.js:598 |
+| `graphEndpoint` | frontend/js/graph-render.js:200 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
-| `graphFill` | frontend/js/graph-render.js:224 |
-| `graphFitClear` | frontend/js/graph-render.js:569 |
-| `graphFitFrame` | frontend/js/graph-render.js:543 |
+| `graphFill` | frontend/js/graph-render.js:226 |
+| `graphFitClear` | frontend/js/graph-render.js:571 |
+| `graphFitFrame` | frontend/js/graph-render.js:545 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:329 |
-| `graphLocalQuery` | frontend/js/graph-render.js:189 |
-| `graphNeighbourInDirection` | frontend/js/graph-render.js:257 |
-| `graphNodeById` | frontend/js/graph-render.js:250 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:310 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:331 |
+| `graphLocalQuery` | frontend/js/graph-render.js:191 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:259 |
+| `graphNodeById` | frontend/js/graph-render.js:252 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:312 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:364 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:366 |
 | `renderGraph` | frontend/js/graph-render.js:165 |
 
 ### frontend/js/graph-search.js (9)
@@ -6769,30 +6771,32 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `stopLoop` | frontend/js/graph-worker.js:1270 |
 | `tickOnce` | frontend/js/graph-worker.js:639 |
 
-### frontend/js/graph.js (21)
+### frontend/js/graph.js (23)
 
 | Name | File:line |
 |---|---|
-| `graphApplySettings` | frontend/js/graph.js:1219 |
-| `graphApplyView` | frontend/js/graph.js:672 |
-| `graphAutoFitOn` | frontend/js/graph.js:843 |
-| `graphCaptureSettings` | frontend/js/graph.js:1186 |
-| `graphCaptureView` | frontend/js/graph.js:614 |
-| `graphCloseOtherMenus` | frontend/js/graph.js:904 |
-| `graphControlsSheetParts` | frontend/js/graph.js:1339 |
-| `graphResetToDefaults` | frontend/js/graph.js:1255 |
-| `graphRestoreSwitches` | frontend/js/graph.js:827 |
-| `graphSaveCurrentView` | frontend/js/graph.js:662 |
+| `graphApplySettings` | frontend/js/graph.js:1179 |
+| `graphApplyView` | frontend/js/graph.js:676 |
+| `graphAutoFitOn` | frontend/js/graph.js:800 |
+| `graphCaptureSettings` | frontend/js/graph.js:1145 |
+| `graphCaptureView` | frontend/js/graph.js:627 |
+| `graphCloseOtherMenus` | frontend/js/graph.js:861 |
+| `graphControlsSheetParts` | frontend/js/graph.js:1309 |
+| `graphResetToDefaults` | frontend/js/graph.js:1225 |
+| `graphRestoreSwitches` | frontend/js/graph.js:784 |
+| `graphSaveChord` | frontend/js/graph.js:615 |
+| `graphSaveCurrentView` | frontend/js/graph.js:666 |
 | `graphSavedViews` | frontend/js/graph.js:605 |
-| `graphSettingsEqual` | frontend/js/graph.js:1208 |
-| `graphSyncSimilarityRow` | frontend/js/graph.js:1085 |
-| `graphZoomBy` | frontend/js/graph.js:918 |
-| `graphZoomRoving` | frontend/js/graph.js:930 |
+| `graphSettingsEqual` | frontend/js/graph.js:1167 |
+| `graphSyncSimilarityRow` | frontend/js/graph.js:1042 |
+| `graphViewSettings` | frontend/js/graph.js:650 |
+| `graphZoomBy` | frontend/js/graph.js:875 |
+| `graphZoomRoving` | frontend/js/graph.js:887 |
 | `initGraphMinimap` | frontend/js/graph.js:407 |
-| `initGraphViews` | frontend/js/graph.js:774 |
-| `openGraphControlsSheet` | frontend/js/graph.js:1355 |
-| `renderGraphViews` | frontend/js/graph.js:744 |
-| `toggleGraphFullscreen` | frontend/js/graph.js:969 |
+| `initGraphViews` | frontend/js/graph.js:731 |
+| `openGraphControlsSheet` | frontend/js/graph.js:1325 |
+| `renderGraphViews` | frontend/js/graph.js:701 |
+| `toggleGraphFullscreen` | frontend/js/graph.js:926 |
 | `wireMinimapFold` | frontend/js/graph.js:574 |
 
 ### frontend/js/harper-worker.js (5)
@@ -22373,9 +22377,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1324 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1318 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1482 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1325 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1319 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1483 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -35504,7 +35508,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28472)
+## Tests (28479)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37296,6 +37300,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_focus_named_l32.py | 5 |
 | tests/test_graph_frame_budget_l37.py | 11 |
 | tests/test_graph_furniture_1029b.py | 5 |
+| tests/test_graph_gfix_1212.py | 7 |
 | tests/test_graph_glide.py | 2 |
 | tests/test_graph_glide_spring_l10.py | 2 |
 | tests/test_graph_gr1_1101.py | 3 |

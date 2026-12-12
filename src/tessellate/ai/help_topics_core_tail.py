@@ -1580,6 +1580,25 @@ TAIL_TOPICS.extend(
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
+        #: L-graph-56, 57, 59, 62: its own entry, since graph-controls sits at the reply cap.
+        {
+            "id": "graph-map-keys",
+            "keywords": (
+                "save a note on the map",
+                "ctrl+s on the map",
+                "ctrl+enter on the map",
+                "new note form lost my text",
+                "reset graph shape",
+                "what a saved view keeps",
+            ),
+            "body": (
+                "On the map, Ctrl+S or Ctrl+Enter saves the New note form and an open note. Esc or a click outside "
+                "asks before typed text is thrown away. Reset to defaults puts the Shape back too. A saved view keeps "
+                "every option in the panel (layout, Shape, colour, size, physics, the switches, the time filter, the "
+                "minimap), the groups, the pan and zoom and where each note sits."
+            ),
+            "badge": {"label": "Graph", "tab": "graph"},
+        },
         #: L-graph-1 and L-graph-2: its own entry, since graph-controls and
         #: graph-display both sit at the reply budget.
         {

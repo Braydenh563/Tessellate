@@ -163,6 +163,8 @@ function graphCategoryScale(categories) {
 }
 
 async function renderGraph() {
+  //: A settings apply (Reset, Undo, a saved view) fires a change per control and renders once itself (L-graph-58).
+  if (graphLate.applying) return;
   closeGraphLinkPeek();
   const canvas = document.getElementById("graph-canvas");
   if (!canvas) return;
