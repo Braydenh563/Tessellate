@@ -14,10 +14,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
-| timeline | 0 | 2 | 0 | 0 | 0 | 2 |
+| timeline | 0 | 1 | 1 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 1 | 0 | 0 | 0 | 1 |
-| all | 0 | 11 | 0 | 0 | 0 | 11 |
+| all | 0 | 10 | 1 | 0 | 0 | 11 |
 
 ## graph
 
@@ -40,7 +40,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-408** `ui-modernisation` open, M: Harper grammar underlines in Quick note and the writing desk. From owner 2026-12-07 library utilisation. Evidence: composer-lint.js:9 COMPOSER_LINT_BOXES is #chat-input, #question only; Harper grammar never reaches #quick-note-text (index.html:1240), #draft-text (2181) or #meeting-transcript (10649). Grammar kinds only: typos belong to the speller audit. Needs a mirror alignment sweep per field
 
 ## timeline
-- [ ] **L-timeline-17** `timeline` open, M: Holiday names from the person's own country calendar. From owner 2026-12-07 library utilisation. Evidence: recognise_windows.py:538-562 reads 9 fixed and 7 moving holiday names, all GB or US (Thanksgiving from US, Easter from GB); holidays 0.109 ships AU, NZ, CA, IN, IE and US calendars; the locale already reaches recognise (recognise.py:659). Anzac Day, Labour Day, King's Birthday, Memorial Day, Diwali read as nothing today in chat, reminders and search
+- [ ] **L-timeline-17** `timeline` partly, M: Holiday names from the person's own country calendar. From owner 2026-12-07 library utilisation. Evidence: recognise_windows.py:538-562 reads 9 fixed and 7 moving holiday names, all GB or US (Thanksgiving from US, Easter from GB); holidays 0.109 ships AU, NZ, CA, IN, IE and US calendars; the locale already reaches recognise (recognise.py:659). Anzac Day, Labour Day, King's Birthday, Memorial Day, Diwali read as nothing today in chat, reminders and search. Partly built 2026-12-12: the holiday tables moved to recognise_holidays.py, and 14 days only one bundled calendar keeps (Memorial Day, Labor Day, MLK Day, Presidents' Day, Juneteenth, Veterans Day, Columbus Day, Anzac Day, Australia Day, Waitangi Day, Matariki, Canada Day, Diwali, St Patrick's Day) are read from it, and the window grammar now finds every dated holiday in a sentence (chat windows, search, reminders; Easter and Thanksgiving were dated but never found), a holiday before a plain noun staying in a reminder's words (tests/test_holidays_l64.py). Left: Labour Day and King's Birthday, which differ by country, need the locale's country passed into recognise_holidays.holiday_day
 - [ ] **L-timeline-18** `timeline` open, M: Public holidays marked on the Timeline calendar and the agenda. From owner 2026-12-07 library utilisation. Evidence: no holiday in frontend/js (grep christmas: palette-utility.js:73 only); holidays.country_holidays(country, years=y) gives the year's public days for the locale's country in one call
 
 ## world-class

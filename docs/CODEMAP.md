@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13268, test files 3974, tests 28030, plan headings 702, app scripts 43, boot scripts 58, script files 633.
+Counts: frontend functions 9610, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13269, test files 3974, tests 28034, plan headings 702, app scripts 43, boot scripts 58, script files 633.
 
 ## Frontend functions (9610)
 
@@ -17095,7 +17095,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13268)
+## Backend modules (13269)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -23523,13 +23523,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `only_window_leftover` | src/tessellate/ai/recognise_around.py:77 |
 | `unit_around` | src/tessellate/ai/recognise_around.py:49 |
 
-### src/tessellate/ai/recognise_holidays.py (3)
+### src/tessellate/ai/recognise_holidays.py (5)
 
 | Name | File:line |
 |---|---|
-| `deictic_day` | src/tessellate/ai/recognise_holidays.py:39 |
+| `_calendar_day` | src/tessellate/ai/recognise_holidays.py:80 |
+| `deictic_day` | src/tessellate/ai/recognise_holidays.py:46 |
+| `holiday_day` | src/tessellate/ai/recognise_holidays.py:92 |
 | `holiday_said` | src/tessellate/ai/recognise_holidays.py:22 |
-| `with_holiday_year` | src/tessellate/ai/recognise_holidays.py:29 |
+| `with_holiday_year` | src/tessellate/ai/recognise_holidays.py:36 |
 
 ### src/tessellate/ai/recognise_questions.py (32)
 
@@ -23568,28 +23570,29 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `told_as_past` | src/tessellate/ai/recognise_questions.py:408 |
 | `without_event_window_tail` | src/tessellate/ai/recognise_questions.py:540 |
 
-### src/tessellate/ai/recognise_reminders.py (20)
+### src/tessellate/ai/recognise_reminders.py (21)
 
 | Name | File:line |
 |---|---|
 | `_add_months` | src/tessellate/ai/recognise_reminders.py:77 |
 | `_day_fits` | src/tessellate/ai/recognise_reminders.py:67 |
-| `_is_time_words` | src/tessellate/ai/recognise_reminders.py:289 |
+| `_is_time_words` | src/tessellate/ai/recognise_reminders.py:305 |
 | `_keep_due_day` | src/tessellate/ai/recognise_reminders.py:183 |
 | `_known_day` | src/tessellate/ai/recognise_reminders.py:125 |
-| `_names_a_topic` | src/tessellate/ai/recognise_reminders.py:277 |
-| `_only_topics` | src/tessellate/ai/recognise_reminders.py:283 |
+| `_names_a_kind` | src/tessellate/ai/recognise_reminders.py:291 |
+| `_names_a_topic` | src/tessellate/ai/recognise_reminders.py:281 |
+| `_only_topics` | src/tessellate/ai/recognise_reminders.py:299 |
 | `_reminder_instant` | src/tessellate/ai/recognise_reminders.py:146 |
 | `_reminder_words` | src/tessellate/ai/recognise_reminders.py:162 |
-| `_repeat_and_alert` | src/tessellate/ai/recognise_reminders.py:304 |
+| `_repeat_and_alert` | src/tessellate/ai/recognise_reminders.py:320 |
 | `_rule_parts` | src/tessellate/ai/recognise_reminders.py:61 |
 | `_spoken_instant` | src/tessellate/ai/recognise_reminders.py:131 |
 | `_trim_dangling` | src/tessellate/ai/recognise_reminders.py:256 |
-| `bare_event` | src/tessellate/ai/recognise_reminders.py:322 |
+| `bare_event` | src/tessellate/ai/recognise_reminders.py:338 |
 | `first_of` | src/tessellate/ai/recognise_reminders.py:111 |
 | `next_occurrence` | src/tessellate/ai/recognise_reminders.py:92 |
 | `parse_reminder_text` | src/tessellate/ai/recognise_reminders.py:225 |
-| `scheduled_for_later` | src/tessellate/ai/recognise_reminders.py:332 |
+| `scheduled_for_later` | src/tessellate/ai/recognise_reminders.py:348 |
 | `stored_repeat` | src/tessellate/ai/recognise_reminders.py:45 |
 | `window_start` | src/tessellate/ai/recognise_reminders.py:205 |
 
@@ -23600,92 +23603,90 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_unit` | src/tessellate/ai/recognise_units.py:22 |
 | `counted_noun` | src/tessellate/ai/recognise_units.py:235 |
 
-### src/tessellate/ai/recognise_windows.py (82)
+### src/tessellate/ai/recognise_windows.py (80)
 
 | Name | File:line |
 |---|---|
-| `_amount` | src/tessellate/ai/recognise_windows.py:331 |
-| `_back` | src/tessellate/ai/recognise_windows.py:406 |
-| `_calendar_day` | src/tessellate/ai/recognise_windows.py:553 |
-| `_calendar_unit_span` | src/tessellate/ai/recognise_windows.py:421 |
+| `_amount` | src/tessellate/ai/recognise_windows.py:333 |
+| `_back` | src/tessellate/ai/recognise_windows.py:408 |
+| `_calendar_unit_span` | src/tessellate/ai/recognise_windows.py:423 |
 | `_date_phrase` | src/tessellate/ai/recognise_windows.py:270 |
-| `_dated_said` | src/tessellate/ai/recognise_windows.py:1289 |
-| `_day_of_month` | src/tessellate/ai/recognise_windows.py:373 |
-| `_end_of_range` | src/tessellate/ai/recognise_windows.py:645 |
-| `_fit_range` | src/tessellate/ai/recognise_windows.py:689 |
-| `_hemisphere` | src/tessellate/ai/recognise_windows.py:1068 |
-| `_holiday_day` | src/tessellate/ai/recognise_windows.py:565 |
-| `_in_locale` | src/tessellate/ai/recognise_windows.py:1075 |
-| `_month_day_span` | src/tessellate/ai/recognise_windows.py:458 |
-| `_month_end` | src/tessellate/ai/recognise_windows.py:346 |
-| `_month_span` | src/tessellate/ai/recognise_windows.py:394 |
-| `_named_year` | src/tessellate/ai/recognise_windows.py:384 |
-| `_nearest` | src/tessellate/ai/recognise_windows.py:362 |
-| `_nth_in_month` | src/tessellate/ai/recognise_windows.py:480 |
+| `_dated_said` | src/tessellate/ai/recognise_windows.py:1256 |
+| `_day_of_month` | src/tessellate/ai/recognise_windows.py:375 |
+| `_end_of_range` | src/tessellate/ai/recognise_windows.py:612 |
+| `_fit_range` | src/tessellate/ai/recognise_windows.py:656 |
+| `_hemisphere` | src/tessellate/ai/recognise_windows.py:1035 |
+| `_in_locale` | src/tessellate/ai/recognise_windows.py:1042 |
+| `_month_day_span` | src/tessellate/ai/recognise_windows.py:460 |
+| `_month_end` | src/tessellate/ai/recognise_windows.py:348 |
+| `_month_span` | src/tessellate/ai/recognise_windows.py:396 |
+| `_named_year` | src/tessellate/ai/recognise_windows.py:386 |
+| `_nearest` | src/tessellate/ai/recognise_windows.py:364 |
+| `_nth_in_month` | src/tessellate/ai/recognise_windows.py:482 |
 | `_nth_of_month` | src/tessellate/ai/recognise_windows.py:100 |
-| `_numbered_year` | src/tessellate/ai/recognise_windows.py:1161 |
-| `_one_day` | src/tessellate/ai/recognise_windows.py:573 |
-| `_part_in` | src/tessellate/ai/recognise_windows.py:966 |
-| `_part_of_year` | src/tessellate/ai/recognise_windows.py:984 |
-| `_rolling_said` | src/tessellate/ai/recognise_windows.py:1281 |
-| `_season_cycles` | src/tessellate/ai/recognise_windows.py:1091 |
-| `_season_first_months` | src/tessellate/ai/recognise_windows.py:1085 |
-| `_season_pick` | src/tessellate/ai/recognise_windows.py:1098 |
-| `_shared_year` | src/tessellate/ai/recognise_windows.py:681 |
-| `_shift_months` | src/tessellate/ai/recognise_windows.py:351 |
-| `_span_ago` | src/tessellate/ai/recognise_windows.py:789 |
-| `_span_ahead` | src/tessellate/ai/recognise_windows.py:748 |
-| `_span_around_day` | src/tessellate/ai/recognise_windows.py:1131 |
-| `_span_between` | src/tessellate/ai/recognise_windows.py:701 |
-| `_span_calendar_unit` | src/tessellate/ai/recognise_windows.py:715 |
-| `_span_day_and_month` | src/tessellate/ai/recognise_windows.py:862 |
-| `_span_day_in_week` | src/tessellate/ai/recognise_windows.py:839 |
-| `_span_day_run` | src/tessellate/ai/recognise_windows.py:659 |
-| `_span_edge` | src/tessellate/ai/recognise_windows.py:582 |
-| `_span_end_of` | src/tessellate/ai/recognise_windows.py:928 |
-| `_span_fixed` | src/tessellate/ai/recognise_windows.py:606 |
-| `_span_holiday` | src/tessellate/ai/recognise_windows.py:943 |
-| `_span_in` | src/tessellate/ai/recognise_windows.py:797 |
-| `_span_iso` | src/tessellate/ai/recognise_windows.py:848 |
-| `_span_lately` | src/tessellate/ai/recognise_windows.py:641 |
-| `_span_month` | src/tessellate/ai/recognise_windows.py:935 |
-| `_span_month_day` | src/tessellate/ai/recognise_windows.py:858 |
-| `_span_nth` | src/tessellate/ai/recognise_windows.py:812 |
-| `_span_ordinal` | src/tessellate/ai/recognise_windows.py:886 |
-| `_span_other_day` | src/tessellate/ai/recognise_windows.py:777 |
-| `_span_part_of_month` | src/tessellate/ai/recognise_windows.py:897 |
-| `_span_part_of_period` | src/tessellate/ai/recognise_windows.py:995 |
-| `_span_recent` | src/tessellate/ai/recognise_windows.py:728 |
-| `_span_same_day` | src/tessellate/ai/recognise_windows.py:784 |
-| `_span_season` | src/tessellate/ai/recognise_windows.py:1118 |
-| `_span_to_date` | src/tessellate/ai/recognise_windows.py:767 |
-| `_span_week_before_last` | src/tessellate/ai/recognise_windows.py:612 |
-| `_span_weekday` | src/tessellate/ai/recognise_windows.py:832 |
-| `_span_weekend` | src/tessellate/ai/recognise_windows.py:755 |
-| `_span_year` | src/tessellate/ai/recognise_windows.py:632 |
+| `_numbered_year` | src/tessellate/ai/recognise_windows.py:1128 |
+| `_one_day` | src/tessellate/ai/recognise_windows.py:540 |
+| `_part_in` | src/tessellate/ai/recognise_windows.py:933 |
+| `_part_of_year` | src/tessellate/ai/recognise_windows.py:951 |
+| `_rolling_said` | src/tessellate/ai/recognise_windows.py:1248 |
+| `_season_cycles` | src/tessellate/ai/recognise_windows.py:1058 |
+| `_season_first_months` | src/tessellate/ai/recognise_windows.py:1052 |
+| `_season_pick` | src/tessellate/ai/recognise_windows.py:1065 |
+| `_shared_year` | src/tessellate/ai/recognise_windows.py:648 |
+| `_shift_months` | src/tessellate/ai/recognise_windows.py:353 |
+| `_span_ago` | src/tessellate/ai/recognise_windows.py:756 |
+| `_span_ahead` | src/tessellate/ai/recognise_windows.py:715 |
+| `_span_around_day` | src/tessellate/ai/recognise_windows.py:1098 |
+| `_span_between` | src/tessellate/ai/recognise_windows.py:668 |
+| `_span_calendar_unit` | src/tessellate/ai/recognise_windows.py:682 |
+| `_span_day_and_month` | src/tessellate/ai/recognise_windows.py:829 |
+| `_span_day_in_week` | src/tessellate/ai/recognise_windows.py:806 |
+| `_span_day_run` | src/tessellate/ai/recognise_windows.py:626 |
+| `_span_edge` | src/tessellate/ai/recognise_windows.py:549 |
+| `_span_end_of` | src/tessellate/ai/recognise_windows.py:895 |
+| `_span_fixed` | src/tessellate/ai/recognise_windows.py:573 |
+| `_span_holiday` | src/tessellate/ai/recognise_windows.py:910 |
+| `_span_in` | src/tessellate/ai/recognise_windows.py:764 |
+| `_span_iso` | src/tessellate/ai/recognise_windows.py:815 |
+| `_span_lately` | src/tessellate/ai/recognise_windows.py:608 |
+| `_span_month` | src/tessellate/ai/recognise_windows.py:902 |
+| `_span_month_day` | src/tessellate/ai/recognise_windows.py:825 |
+| `_span_nth` | src/tessellate/ai/recognise_windows.py:779 |
+| `_span_ordinal` | src/tessellate/ai/recognise_windows.py:853 |
+| `_span_other_day` | src/tessellate/ai/recognise_windows.py:744 |
+| `_span_part_of_month` | src/tessellate/ai/recognise_windows.py:864 |
+| `_span_part_of_period` | src/tessellate/ai/recognise_windows.py:962 |
+| `_span_recent` | src/tessellate/ai/recognise_windows.py:695 |
+| `_span_same_day` | src/tessellate/ai/recognise_windows.py:751 |
+| `_span_season` | src/tessellate/ai/recognise_windows.py:1085 |
+| `_span_to_date` | src/tessellate/ai/recognise_windows.py:734 |
+| `_span_week_before_last` | src/tessellate/ai/recognise_windows.py:579 |
+| `_span_weekday` | src/tessellate/ai/recognise_windows.py:799 |
+| `_span_weekend` | src/tessellate/ai/recognise_windows.py:722 |
+| `_span_year` | src/tessellate/ai/recognise_windows.py:599 |
 | `_valid_day` | src/tessellate/ai/recognise_windows.py:111 |
-| `_weekday_named` | src/tessellate/ai/recognise_windows.py:820 |
-| `_window_words` | src/tessellate/ai/recognise_windows.py:1210 |
-| `a_topic_phrase` | src/tessellate/ai/recognise_windows.py:1318 |
-| `adverbial` | src/tessellate/ai/recognise_windows.py:1339 |
-| `ahead_window` | src/tessellate/ai/recognise_windows.py:509 |
-| `configure_date_order` | src/tessellate/ai/recognise_windows.py:1057 |
-| `configure_hemisphere` | src/tessellate/ai/recognise_windows.py:1044 |
-| `count_of` | src/tessellate/ai/recognise_windows.py:338 |
-| `find` | src/tessellate/ai/recognise_windows.py:1377 |
-| `hemisphere_of` | src/tessellate/ai/recognise_windows.py:1026 |
-| `looks_dated` | src/tessellate/ai/recognise_windows.py:1239 |
-| `mid_sentence` | src/tessellate/ai/recognise_windows.py:1371 |
-| `names_a_day` | src/tessellate/ai/recognise_windows.py:1248 |
-| `note_locale` | src/tessellate/ai/recognise_windows.py:1061 |
-| `number_word_value` | src/tessellate/ai/recognise_windows.py:1435 |
-| `proper_days` | src/tessellate/ai/recognise_windows.py:1362 |
-| `says_a_recent_day` | src/tessellate/ai/recognise_windows.py:1264 |
-| `span` | src/tessellate/ai/recognise_windows.py:1180 |
-| `week_bounds` | src/tessellate/ai/recognise_windows.py:356 |
-| `window` | src/tessellate/ai/recognise_windows.py:1390 |
-| `without_ahead_words` | src/tessellate/ai/recognise_windows.py:516 |
-| `without_windows` | src/tessellate/ai/recognise_windows.py:1234 |
+| `_weekday_named` | src/tessellate/ai/recognise_windows.py:787 |
+| `_window_words` | src/tessellate/ai/recognise_windows.py:1177 |
+| `a_topic_phrase` | src/tessellate/ai/recognise_windows.py:1285 |
+| `adverbial` | src/tessellate/ai/recognise_windows.py:1307 |
+| `ahead_window` | src/tessellate/ai/recognise_windows.py:511 |
+| `configure_date_order` | src/tessellate/ai/recognise_windows.py:1024 |
+| `configure_hemisphere` | src/tessellate/ai/recognise_windows.py:1011 |
+| `count_of` | src/tessellate/ai/recognise_windows.py:340 |
+| `find` | src/tessellate/ai/recognise_windows.py:1345 |
+| `hemisphere_of` | src/tessellate/ai/recognise_windows.py:993 |
+| `looks_dated` | src/tessellate/ai/recognise_windows.py:1206 |
+| `mid_sentence` | src/tessellate/ai/recognise_windows.py:1339 |
+| `names_a_day` | src/tessellate/ai/recognise_windows.py:1215 |
+| `note_locale` | src/tessellate/ai/recognise_windows.py:1028 |
+| `number_word_value` | src/tessellate/ai/recognise_windows.py:1403 |
+| `proper_days` | src/tessellate/ai/recognise_windows.py:1330 |
+| `says_a_recent_day` | src/tessellate/ai/recognise_windows.py:1231 |
+| `span` | src/tessellate/ai/recognise_windows.py:1147 |
+| `week_bounds` | src/tessellate/ai/recognise_windows.py:358 |
+| `window` | src/tessellate/ai/recognise_windows.py:1358 |
+| `without_ahead_words` | src/tessellate/ai/recognise_windows.py:518 |
+| `without_windows` | src/tessellate/ai/recognise_windows.py:1201 |
 
 ### src/tessellate/ai/recognise_years.py (2)
 
@@ -34642,7 +34643,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28030)
+## Tests (28034)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36598,7 +36599,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_highlights_collection.py | 7 |
 | tests/test_history_trimmed_e57.py | 9 |
 | tests/test_hit_area_326.py | 4 |
-| tests/test_holidays_l64.py | 3 |
+| tests/test_holidays_l64.py | 7 |
 | tests/test_hover_focus_pairs.py | 4 |
 | tests/test_hover_grounds_have_a_radius.py | 1 |
 | tests/test_hover_invalidation_l367.py | 6 |

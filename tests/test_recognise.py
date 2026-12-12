@@ -129,15 +129,15 @@ def test_no_network_and_no_app_imports():
     assert names <= {"__future__", "re", "dataclasses", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre"} | layers, names
     # tessellate.ai.recognise_holidays (L-chat-326): the holiday prepositions moved out of recognise_windows to keep it under its size cap, same layer.
     assert imported("src/tessellate/ai/recognise_years.py") <= {"__future__", "datetime"}
-    assert imported("src/tessellate/ai/recognise_holidays.py") <= {"__future__", "re", "datetime", "tessellate.core.lazyre"}
+    # "holidays" (MIT, offline calendar tables, imported lazily) moved here with the holiday tables (L-timeline-17), the
+    # one outside name allowed in the layer: the test guards against network and app imports, and it has neither.
+    assert imported("src/tessellate/ai/recognise_holidays.py") <= {"__future__", "re", "datetime", "holidays", "tessellate.core.lazyre"}
     assert imported("src/tessellate/ai/recognise_around.py") <= {"__future__", "re", "calendar", "datetime", "tessellate.core.lazyre"}
     for upper in ("recognise_units", "recognise_reminders", "recognise_questions"):
         got = imported(f"src/tessellate/ai/{upper}.py")
         assert got <= {"__future__", "re", "datetime", "tessellate.core.lazyre", "tessellate.ai.recognise", "tessellate.ai.recognise_windows"}, (upper, got)
     windows = imported("src/tessellate/ai/recognise_windows.py")
-    # "holidays" (MIT, offline calendar tables, imported lazily) is the one outside
-    # name allowed: the test guards against network and app imports, and it has neither.
-    assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "holidays", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
+    assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
     assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}
 
 

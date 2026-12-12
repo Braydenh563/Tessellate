@@ -23,7 +23,14 @@ def holiday_said(low: str) -> str:
     return HOLIDAY_PREP.get(low.removeprefix("on ").removeprefix("at ").removeprefix("for ").strip(), "")
 
 
-POINTED_HOLIDAY = lazy_compile(r"(?:last|next|this) (?:christmas(?: day| eve)?|new year'?s? (?:day|eve)|new year|easter(?: sunday| monday)?|good friday|boxing day|thanksgiving(?: day)?)", re.I)
+#: Every holiday a date is read for (`holiday_day`), as a pattern: the window grammar finds them in a sentence, a
+#: pointer names their year, and a reminder tells a holiday that is its time from one that is its subject.
+HOLIDAY_NAMES = (
+    r"christmas(?: day| eve)?|new year'?s? (?:day|eve)|new year|easter(?: sunday| monday)?|good friday|boxing day"
+    r"|thanksgiving(?: day)?|memorial day|labor day|mlk day|martin luther king day|presidents'? day|juneteenth|veterans day"
+    r"|columbus day|anzac day|australia day|waitangi day|matariki|canada day|diwali|(?:st|saint) patrick'?s day"
+)
+POINTED_HOLIDAY = lazy_compile(r"(?:last|next|this) (?:" + HOLIDAY_NAMES + ")", re.I)
 
 
 def with_holiday_year(phrase: str, day: date | None) -> str:
@@ -39,3 +46,52 @@ NOTE_DEICTIC = lazy_compile(r"\b(?P<w>yesterday|today|tonight|this (?:morning|af
 def deictic_day(word: str, written: date) -> date:
     """The day a note's "yesterday", "today" or "this morning" meant, read from the day it was written."""
     return written - timedelta(days=1) if word.lower() == "yesterday" else written
+
+
+#: Holidays on one fixed month and day (moved from `recognise_windows`).
+HOLIDAYS = {
+    "christmas": (12, 25), "christmas day": (12, 25), "christmas eve": (12, 24), "new year": (1, 1),
+    "new year's day": (1, 1), "new years day": (1, 1), "new year day": (1, 1), "new year's eve": (12, 31), "new years eve": (12, 31),
+}
+
+
+#: Holidays no fixed month and day gives (L-chat-64): the day is read from the `holidays` calendar of the country that
+#: keeps it, as (country, the calendar's name for it, days after that day). Easter Sunday is the Friday plus two.
+_CALENDAR_HOLIDAYS = {
+    "good friday": ("GB", "Good Friday", 0), "easter": ("GB", "Good Friday", 2), "easter sunday": ("GB", "Good Friday", 2),
+    "easter monday": ("GB", "Good Friday", 3), "boxing day": ("GB", "Boxing Day", 0), "thanksgiving": ("US", "Thanksgiving Day", 0),
+    "thanksgiving day": ("US", "Thanksgiving Day", 0),
+    # Days only one bundled calendar keeps, so no locale is needed to place them (owner 2026-12-07, library
+    # utilisation, L-timeline-17); "labour day" and "king's birthday" differ by country and wait for the locale.
+    "memorial day": ("US", "Memorial Day", 0), "labor day": ("US", "Labor Day", 0),
+    "mlk day": ("US", "Martin Luther King Jr. Day", 0), "martin luther king day": ("US", "Martin Luther King Jr. Day", 0),
+    "presidents day": ("US", "Washington's Birthday", 0), "presidents' day": ("US", "Washington's Birthday", 0),
+    "juneteenth": ("US", "Juneteenth National Independence Day", 0), "veterans day": ("US", "Veterans Day", 0),
+    "columbus day": ("US", "Columbus Day", 0), "anzac day": ("AU", "ANZAC Day", 0), "australia day": ("AU", "Australia Day", 0),
+    "waitangi day": ("NZ", "Waitangi Day", 0), "matariki": ("NZ", "Matariki", 0), "canada day": ("CA", "Canada Day", 0),
+    "diwali": ("IN", "Diwali (Deepavali)", 0), "st patrick's day": ("IE", "Saint Patrick's Day", 0),
+    "st patricks day": ("IE", "Saint Patrick's Day", 0), "saint patrick's day": ("IE", "Saint Patrick's Day", 0),
+    "saint patricks day": ("IE", "Saint Patrick's Day", 0),
+}
+#: The calendar holidays as a question's topic ("who is coming for Anzac Day"), as `a_topic_phrase` reads them.
+CALENDAR_TOPICS = frozenset(name.replace("'", "") for name in _CALENDAR_HOLIDAYS)
+
+
+def _calendar_day(text: str, year: int) -> date | None:
+    """The day of a moving holiday in `year`, None for a word that is not one."""
+    found = _CALENDAR_HOLIDAYS.get(text)
+    if found is None:
+        return None
+    import holidays  # noqa: PLC0415  # the first date asked for one loads it, not every start
+
+    country, name, after = found
+    days = holidays.country_holidays(country, years=year).get_named(name, lookup="exact")
+    return min(days) + timedelta(days=after) if days else None
+
+
+def holiday_day(text: str, year: int) -> date | None:
+    """A named holiday's day in `year`: the fixed table first, then the calendars."""
+    if text in HOLIDAYS:
+        month, day_n = HOLIDAYS[text]
+        return date(year, month, day_n)
+    return _calendar_day(text, year)

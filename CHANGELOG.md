@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Dates: Memorial Day, Labor Day, MLK Day, Presidents' Day, Juneteenth, Veterans Day, Columbus Day, Anzac Day, Australia Day, Waitangi Day, Matariki, Canada Day, Diwali and St Patrick's Day are read from the bundled `holidays` calendars of the one country that keeps each, and every dated holiday (Easter and Thanksgiving too) is now found in a sentence, so "what did I write last Diwali" or "parade on Anzac Day" has a day, and "buy easter eggs" keeps its words; the holiday tables moved to `recognise_holidays` (L-timeline-17, partly: Labour Day and King's Birthday wait for the locale's country).
 - Close names: a category asked for in chat, a category being made, a search filter value and the saved name in a greeting are matched by one `close_names` helper on the bundled `rapidfuzz`, which also reads the words in another order ("notes meeting" finds Meeting notes); four standard-library SequenceMatcher call sites removed, the same pick in 156 of 156 slips and 50,086 of 50,086 greeting pairs (L-chat-383).
 - Chat suggestions: the closest acts are scored by the numpy cosine in `embeddings_pairs` instead of a Python loop over 384 numbers; 71 acts 8.6 to 0.27 ms, scores within 2e-8 (L-chat-382).
 - Chat digests: plurals and a/an come from `inflect` (bundled) for whole phrases, so "two case studies", "two activities", "an hour long call" and "a user story"; three hand rules in the digest, gist and threads composers now share `realise.plural_of` and `realise.with_article` (L-chat-381).
