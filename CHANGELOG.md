@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
 - Perf: the lag reporter logs what the lag budget gates (a press over 100 ms, a frame blocking over 50 ms; were 300 and 200), its idle beat is 250 ms not 100 (timer tasks 13.1 to 7.3 a second, idle callbacks 10.9 to 5.0, 4x idle dashboard), and `apiJson` takes one stack per path, not one per request (L-general-517).
+- Perf: a press over a button, tab or link no longer reads the selection, which forced a style and layout pass on every press (1 to 12 ms each at 4x here, up to 60 ms in the audit; 10 forced passes over 7 tab and view presses to 0). The other reads the audit named (the tab strip and calendar fit, autoGrowVisible, the view press) are the one measuring pass of their frame and stay (L-general-519).
 - Chat: one fallback per answer: an out-of-domain answer drops a second "nothing found" paragraph, and a month or weekday no longer reads as a name the notes lack, so "what is happening on 24 November" is a plain date list (L-chat-557).
 - Chat: citation numbers run first mention within each tier, direct matches before link-only notes; the audit's "1, 1, 6, 2, 7, 3, 4, 5" is pinned as that rule (L-chat-556).
 - Chat: the no-model engine says "I'm Atlas" (was "Atlas's assistant"), and answers lose the bare "So,", "Right," and "Well," lead-ins (L-chat-558).
