@@ -37,7 +37,7 @@ from datetime import date, datetime, timedelta
 
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
-from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_oneword, composer_property, composer_small
+from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_casing, composer_credit, composer_each, composer_label, composer_refer, composer_tally
@@ -162,7 +162,9 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         names_it = _names_it(f.sentence.text, names_a_thing, subject_words)
         #: The note titled for the whole subject speaks for it before a title-less one that only repeats its words (F8, 1110).
         is_the_subject = _title_is_subject(f, stems)
-        return (not asked_back, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
+        #: A note filed or titled under the subject leads one that only uses its word (L-chat-470: "which run was faster" led with "you run functions").
+        filed = bool(stems) and all(composer._holds(st, f.view.filed_words | f.view.title_words) for st in stems)
+        return (not asked_back, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), filed, titled, opens, names_it, says_it, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
 
@@ -211,11 +213,15 @@ def _with_its_name(lead: Fact) -> str:
     return body
 
 
+#: "we use Postgres, not MongoDB, for the reporting service" is one sentence, not three things (L-chat-470, 478).
+_CLAUSE_PART = lazy_compile(r"(?:you|we|i|he|she|they|it|not|for|to|with|and|but|in|on|at|of|by|from|so)\b", re.I)
+
+
 def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     body = _with_its_name(lead)
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
-    if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None:
+    if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not _CLAUSE_PART.match(body) and not any(_CLAUSE_PART.match(i) for i in items[1:]):
         _say_list(out, lead, items, today, question)
     elif _from_name(lead, body, today):
         out.lines.append(_from_name(lead, body, today))
@@ -1496,6 +1502,8 @@ def _routed_away(question: str, notes: list[dict], today: date) -> tuple:
         return _plain_result(*aged), question, None
     if missing := composer_ages.no_todo(question, notes):
         return _plain_result(missing, None), question, None
+    if most := composer_most_named.answer(question, notes):
+        return _plain_result(*most), question, None
     if one := composer_oneword.named(question, notes):
         return _one_word_result(one), question, None
     #: "The first note I wrote about Sara" ranks that subject's notes by day (R3-4).
