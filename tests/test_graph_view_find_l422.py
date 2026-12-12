@@ -1,4 +1,6 @@
-"""L-chat-422: Chat and Ask find a saved graph view by name. The page keeps each
+"""Source text (the last test only): the names live in the browser's own storage, which no server test reads.
+
+L-chat-422: Chat and Ask find a saved graph view by name. The page keeps each
 view whole in its own browser and mirrors the names (`graph-view-names`); the
 composer answers from those and the Open button applies the view."""
 
