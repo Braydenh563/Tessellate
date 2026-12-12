@@ -935,7 +935,7 @@ function renderWhiteboard() {
 
   const nodeEnter = nodeSelection.enter()
     .append("div")
-    .attr("class", "wb-card node-card")
+    .attr("class", (d) => `wb-card node-card${wbInstances.outbox.pending(d) ? " wb-unsaved" : ""}`) // faded until sent (L-whiteboard-109)
     .attr("data-id", (d) => d.id)
     .style("transform", wbItemTransform)
     .style("width", (d) => (d.width ? `${d.width}px` : ""))

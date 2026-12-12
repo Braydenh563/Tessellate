@@ -7413,7 +7413,9 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 }
 
 /* Drawn while the server could not be reached and not yet sent (L-whiteboard-109): faded until it lands. */
-.sketch-group.wb-unsaved {
+.sketch-group.wb-unsaved,
+.node-card.wb-unsaved,
+.wb-object.wb-unsaved {
   opacity: 0.55;
 }
 
