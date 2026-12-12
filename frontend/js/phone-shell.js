@@ -670,6 +670,13 @@ const PHONE_TABS = "(max-width: 599.98px)";
   phoneBand.addEventListener("change", (event) => event.matches && ensureModule("phoneGestures"));
 }
 
+//: The Settings jump list (phone-settings-jump.js, lazy): the select is shown below 820 px (07-whiteboard-misc.css), so a wider window never fetches it.
+{
+  const jumpBand = window.matchMedia("(max-width: 819.98px)");
+  if (jumpBand.matches) ensureModule("phoneSettingsJump");
+  jumpBand.addEventListener("change", (event) => event.matches && ensureModule("phoneSettingsJump"));
+}
+
 function dockTabBar(toBottom) {
   const bar = $("tab-bar");
   const header = $("top-bar");
