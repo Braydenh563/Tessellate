@@ -138,6 +138,6 @@ def test_a_wrong_password_on_the_lock_form_says_so_under_the_field():
     # what the lock form showed under the field until the call owned it
     # (measured in a browser, scratchpad/ui-sweeps/verify1011.js, 2026-10-11).
     form = _function(app_js_text(), "lockRequest")
-    call = form[form.index('apiJson(`/auth/${mode'):]
+    call = form[form.index('apiJson(`/auth/${')  #: the path is now chosen from a {setup, check} map (L-ui-modernisation-417), not `${mode}`:]
     call = call[: call.index("});")]
     assert "ownsAuthErrors: true" in call and "silent: true" in call
