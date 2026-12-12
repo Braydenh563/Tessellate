@@ -615,11 +615,15 @@ def test_jsx_in_a_js_document_gets_the_jsx_pass_and_nothing_else(tmp_path):
     core = _js_scope.unwrapped((JS / "run-core.js").read_text(encoding="utf-8"))
     start = core.index("const RUN_JSX_MARKUP")
     hint = core[start : core.index("\n", start)]
+    #: runJsRequest now returns a notice constant (L-documents-209); the prelude carries it.
+    notice_at = core.index("const RUN_JSX_NOTICE")
+    notice = core[notice_at : core.index("\n", notice_at)]
     sucrase = (ROOT / "frontend/vendor/sucrase/sucrase.min.js").read_text(encoding="utf-8")
     prelude = "\n".join(
         [
             sucrase,
             hint,
+            notice,
             _fn(core, "runIsJsx"),
             "const runVendorScript = async () => SUCRASE;",
             "async " + _fn(core, "runStripTypes"),
