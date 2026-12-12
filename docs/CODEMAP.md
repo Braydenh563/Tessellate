@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9651, frontend ids 2930, CSS sections 557, backend routes 801, backend modules 13870, test files 4032, tests 28513, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9651, frontend ids 2930, CSS sections 557, backend routes 801, backend modules 13870, test files 4032, tests 28514, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9651)
 
@@ -6240,9 +6240,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcArriving` | frontend/js/graph-canvas-pane.js:401 |
-| `gcReveal` | frontend/js/graph-canvas-pane.js:426 |
-| `gcRevealAfterBalance` | frontend/js/graph-canvas-pane.js:414 |
+| `gcArriving` | frontend/js/graph-canvas-pane.js:402 |
+| `gcReveal` | frontend/js/graph-canvas-pane.js:427 |
+| `gcRevealAfterBalance` | frontend/js/graph-canvas-pane.js:415 |
 | `graphPaneColour` | frontend/js/graph-canvas-pane.js:184 |
 | `graphPaneDocumentNote` | frontend/js/graph-canvas-pane.js:320 |
 | `graphPaneEnsure` | frontend/js/graph-canvas-pane.js:162 |
@@ -35534,7 +35534,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28513)
+## Tests (28514)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39002,7 +39002,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tab_page_focus_ring_l392.py | 1 |
 | tests/test_tab_press_focus_1534.py | 2 |
 | tests/test_tab_press_reads_1534.py | 15 |
-| tests/test_tab_route_on_screen_lwb112.py | 3 |
+| tests/test_tab_route_on_screen_lwb112.py | 4 |
 | tests/test_tab_row_space_boxless_l466.py | 1 |
 | tests/test_tab_starters_l118.py | 2 |
 | tests/test_tab_strip_inside_bar_820_1199.py | 2 |

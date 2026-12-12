@@ -80,6 +80,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: once the map had opened, every tab press threw, as the map pane's wrapper of the tab switch dropped its helper (L-whiteboard-112 follow-up).
 - Boards: deleting a selection, Clear and their undo are one request each (200 items: 200 requests and 61 s to 1 request in about 180 ms), and Undo waits for the delete (L-whiteboard-108).
 
 - Maps: Enter commits a topic's name and Enter again adds the one beside it; Shift+Enter is a new line (L-mindmap-32).
