@@ -86,6 +86,20 @@ def _scored(question: str, words: list[str], topics: list[dict]) -> tuple[list[t
     return scored, bodies
 
 
+_HOWTO = re.compile(r"^how (?:do|can|should|would) (?:i|you|we|one)\b", re.I)
+
+
+def _howto_reads_it(question: str, words: list[str], topics: list[dict]) -> bool:
+    """A "how do I ..." the composer's own how-to reader answers (`composer_help.help_line`, its handoffs: "#/settings/data",
+    "[[", Appearance) keeps it: its step line names a word asked. This reader takes the questions it leaves to the notes."""
+    if not _HOWTO.match(question):
+        return False
+    from tessellate.ai import composer_help
+
+    best = composer_help.help_line(question, topics)
+    return bool(best) and bool({w[:5] for w in words} & _stems(best[0]))
+
+
 def answer(session: Session, typed: str) -> str | None:
     """The Guide's best sentences for a how-do-I question about the app, or None."""
     from tessellate.ai import help_chat
@@ -97,7 +111,7 @@ def answer(session: Session, typed: str) -> str | None:
     if not words or _in_notes(session, words):
         return None
     topics = help_chat.topics_for(question)[:3]
-    if not topics:
+    if not topics or _howto_reads_it(question, words, topics):
         return None
     scored, bodies = _scored(question, words, topics)
     if not scored:

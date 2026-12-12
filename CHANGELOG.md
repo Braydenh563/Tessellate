@@ -71,6 +71,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Fixed: in Chat and Ask, "how do I turn on dark mode", "how do I export my notes" and "how do you link two notes" are answered by the how-to reader again (Appearance, the Import & export link, "[["); the Guide reader of L-chat-387 now takes only the how-do-I questions that reader leaves to the notes, and still answers gd01 to gd09.
 - Fixed: "pin the todo note" acts on the Todo note again: slang the speller splits ("todo" read as "to do") is put back in the note an act names; the helpers moved to `commands_text.py` (INBOX 1112 D23).
 - Fixed: Ask with a model running names the reminder act on a bare "add a reminder" ("To set a reminder, say ...") now that Ask runs acts in place (L-chat-392), and "set a timer" says the Clock opens on the timer (INBOX 1668, composer class B).
 - Guide: the Find anything topic opens on a sentence that stands alone again (the lead had grown to 100 words with the Notes sidebar field; L195).
