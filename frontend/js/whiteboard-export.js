@@ -867,7 +867,7 @@
     };
     const chosen = formats[format] || formats.markdown;
     await saveFile(`${safe}.${chosen.suffix}`, blob);
-    toast(`Map exported as ${chosen.said}.`);
+    //: `saveFile` says where it went; a second "exported" toast said the same again (L-whiteboard-116).
   }
 
   //: How much of a file this will send. Matches `MAX_IMPORT_CHARS` in
@@ -970,7 +970,6 @@
     //: as shapes and connectors. A map's topics are a tree, not rows to drop.
     if (!wbIsMap()) svg = svg.replace(/(<svg[^>]*>)/, `$1${wbBoardSvgMetadata(wbExportRows(scope))}`);
     await saveFile(wbExportFileName(scope, "svg"), new Blob([await wbInlineSvgImages(svg)], { type: "image/svg+xml" }));
-    toast("Board exported as SVG.");
   }
 
   // Shared with the background-image picker above, which inlines the same
@@ -1108,7 +1107,6 @@
     const filename = wbExportFileName(scope, "png");
     await saveFile(filename, blob);
     if (!library) {
-      toast("Board exported as PNG.");
       return;
     }
     // Asked for directly: an exported board should show up in the Library's
@@ -1117,9 +1115,9 @@
     // like it failed, since the download above already succeeded.
     try {
       await uploadToLibrary(filename, blob, wbExportDescription(scope));
-      toast("Board exported as PNG, and added to your image library.");
+      toast(voiceLine("done", "Added to your image library"));
     } catch {
-      toast("Board exported as PNG.");
+      toast("The PNG was saved, but could not be added to your image library.", "info");
     }
   }
 
@@ -1159,7 +1157,6 @@
     //: really a PNG would open nowhere, so say so instead.
     if (blob.type !== spec.mime) throw new Error(`This browser cannot write ${kind.toUpperCase()} files. Export a PNG instead.`);
     await saveFile(wbExportFileName(scope, spec.extension), blob);
-    toast(`Board exported as ${kind.toUpperCase()}.`);
   }
 
   //: **Copy as an image** (draw.io's): the same picture as the PNG, put on the
@@ -1211,7 +1208,6 @@
   async function wbExportPdf(scope) {
     const pages = await wbPdf.pictures(scope, wbPdf.boardChoice(wbBoardBackground(), wbPdf.savedChoice()));
     await saveFile(wbExportFileName(scope, "pdf"), new Blob([wbPdf.build(pages)], { type: "application/pdf" }));
-    toast(pages.length === 1 ? "Board exported as a PDF." : `Board exported as a PDF of ${pages.length} pages.`);
   }
 
   //: **Export is a dialog, not a popover** (WHITEBOARD_PLAN.md decision 4).
@@ -1268,6 +1264,8 @@
       value: "gif", label: "GIF", scopes: ["selection", "whole"], board: true,
       note: "An animated picture of the pen drawing, stroke by stroke.",
       run: (scope) => wbFmtState.inkReplay.exportGif(scope),
+      //: Off, with the reason on the button, when no pen stroke would be in it (L-whiteboard-116).
+      unavailable: () => (wbFmtState.inkReplay?.strokes?.().length ? "" : "Needs pen strokes: this board has none."),
     },
     {
       //: One file for anyone with a browser: the board's SVG in a page that pans and zooms (whiteboard-export-more.js).
@@ -1277,7 +1275,6 @@
         const { svg } = wbBuildExportSvg(scope);
         const name = wbExportFileName(scope, "html");
         await saveFile(name, new Blob([wbFmtState.exporters.htmlPage(await wbInlineSvgImages(svg), name.replace(/\.html$/, ""))], { type: "text/html" }));
-        toast("Board exported as an HTML page.");
       },
     },
     {
@@ -1327,7 +1324,6 @@
         if (png) form.append("png", png, "board.png");
         const response = await api("/export/board-folder", { method: "POST", body: form });
         await saveFile(wbExportFileName(scope, "zip"), await response.blob());
-        toast(`Board exported as a folder with ${nounCount(ids.length, "note")}.`);
       },
     },
     {
@@ -1383,6 +1379,8 @@
       button.textContent = option.label;
       button.dataset.value = option.value;
       if (option.title) button.title = option.title;
+      const why = option.unavailable?.();
+      if (why) Object.assign(button, { title: why }).dataset.blocked = "1";
       button.addEventListener("click", () => onPick(option.value));
       seg.appendChild(button);
     }
@@ -1398,7 +1396,7 @@
       // changes makes the row jump under the pointer, and "SVG cannot do what is
       // on screen" is worth saying rather than hiding.
       const usable = !allowed || allowed.has(button.dataset.value);
-      button.disabled = !usable;
+      button.disabled = !usable || button.dataset.blocked === "1";
     }
   }
 
