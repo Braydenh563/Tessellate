@@ -1,4 +1,7 @@
-"""A presence spell rests as idle does (L-general-438, the owner's lag log of 2026-12-12).
+"""Source text: the rest's functions are read out of atlas-life.js and atlas-flat.js and run in node with fakes, because
+the files need the companion's page to load whole; the spell keyframe names are a lint over the CSS.
+
+A presence spell rests as idle does (L-general-438, the owner's lag log of 2026-12-12).
 
 The stars act pegged the dashboard's main thread at 1000 ms a second for its 150 to 420 s: any act ended the
 companion's rest, so the figure's 103 endless loops ran under the act (101 to 133 animations on `#nm-buddy`,
@@ -40,6 +43,7 @@ def _node(code: str) -> dict:
 
 @needs_node
 def test_a_spell_rests_and_a_busy_act_does_not() -> None:
+    """Driven in node: `resting` with a spell's class, a busy act's, both, and a spell while walking."""
     code = (
         "const atlasTailCalm = () => {};\n"
         'atlasTailCalm.states = new Set(["idle", "sit"]);\n'
@@ -64,6 +68,7 @@ process.stdout.write(JSON.stringify({
 
 @needs_node
 def test_the_rest_holds_the_figure_loops_under_a_spell_and_never_the_spell() -> None:
+    """Driven in node: `rest.sync` over fake animations, through a spell's start, its end while resting, and the wake."""
     code = (
         "const atlasTailCalm = { rest: {} };\nlet resting = true;\n"
         "atlasTailCalm.resting = () => resting;\n"
@@ -101,12 +106,30 @@ process.stdout.write(JSON.stringify({ held, ended, asked, woke: [sway.playState,
     }
 
 
+@needs_node
 def test_the_flat_swap_does_not_poll_animations_through_a_spell() -> None:
-    """Source text: `flat.soon` re-asks each second while the figure moves; under a spell that was a getAnimations style
-    flush every second for minutes, so the act class is read first and the animations not at all."""
-    soon = _block(FLAT, "atlasTailCalm.flat.soon = (buddy) => {", "\n  };\n")
-    check = soon[soon.index("if (/\\bnmb-act-/.test(buddy.className)") :]
-    assert check.index("nmb-act-") < check.index("f.still(buddy)"), "the class is read before any getAnimations"
+    """Driven in node: `flat.soon` re-asks each second while the figure moves; under a spell that was a getAnimations
+    style flush every second for minutes, so the act class is read and the animations are not asked for."""
+    code = (
+        "const atlasTailCalm = { rest: { on: true }, scroll: { on: false }, flat: {} };\n"
+        "const later = []; const setTimeout = (fn) => (later.push(fn), 1);\n"
+        "const document = { documentElement: { hasAttribute: () => false } };\n"
+        "globalThis.requestIdleCallback = (fn) => (fn(), 1);\n"
+        + _block(FLAT, "atlasTailCalm.flat.still = (buddy) =>", "\n  atlasTailCalm.flat.times")
+        + "\n"
+        + _block(FLAT, "atlasTailCalm.flat.soon = (buddy) => {", "\n  //: ")
+        + r"""
+let asked = 0, drawn = 0;
+atlasTailCalm.flat.prepare = () => (drawn += 1);
+const buddy = { id: "nm-buddy", className: "nmb-act-stars nmb-arms", getAnimations: () => ((asked += 1), [{ playState: "running" }]) };
+atlasTailCalm.flat.soon(buddy);
+const spell = { asked, drawn, again: later.length };
+buddy.className = ""; buddy.getAnimations = () => ((asked += 1), []);
+later.shift()();
+process.stdout.write(JSON.stringify({ spell, after: { asked, drawn } }));
+"""
+    )
+    assert _node(code) == {"spell": {"asked": 0, "drawn": 0, "again": 1}, "after": {"asked": 1, "drawn": 1}}
 
 
 def test_every_spell_keyframe_is_named_for_the_rest_to_leave_playing() -> None:
