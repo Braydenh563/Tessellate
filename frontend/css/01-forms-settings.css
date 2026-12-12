@@ -5081,7 +5081,8 @@ select {
   max-width: 46ch;
 }
 .progress-musing.is-shown {
-  opacity: 0.85;
+  /* Full strength: 0.85 left the muted 12 px line at 3.98:1 in light (deep audit 1212 ai row 24). */
+  opacity: 1;
   transform: none;
 }
 /* The status itself changes several times a turn (a tool finishing, prose

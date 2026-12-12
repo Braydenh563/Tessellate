@@ -65,7 +65,7 @@
     if (turn.answer_preview) {
       const preview = document.createElement("p");
       preview.className = "ask-history-preview";
-      preview.textContent = turn.answer_preview;
+      preview.textContent = plainText(turn.answer_preview);
       li.appendChild(preview);
     }
 

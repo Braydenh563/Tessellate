@@ -382,7 +382,14 @@ function showAskAsOf(on) {
     box.max = new Date().toLocaleDateString("sv");
     slider.value = "0";
     const back = (day) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(`${day}T00:00`)) / 864e5);
-    box.oninput = () => { slider.value = back(box.value) || 0; };
+    box.oninput = () => {
+      //: A typed future day was taken with nothing said (deep audit 1212 ai row 26): it is today's notebook.
+      const later = box.value > box.max;
+      if (later) box.value = box.max;
+      const status = $("ask-status");
+      if (status) status.textContent = later ? "That day has not come yet, so this reads your notes as they are today." : "";
+      slider.value = back(box.value) || 0;
+    };
     fetchDashStats().then((stats) => { slider.max = Math.max(stats.oldest_day ? back(stats.oldest_day) : 0, 1); }, () => {});
     box.focus();
   } else {

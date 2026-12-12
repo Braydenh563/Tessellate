@@ -24,6 +24,14 @@ from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(tags=["settings"])
 
+def _fetch_failed(exc: Exception) -> HTTPException:
+    """A refused address is the request's fault (400); anything else is the far side's (502)."""
+    from tessellate.search import websearch
+
+    status = 400 if getattr(exc, "reason", None) == websearch.REASON_UNSAFE_URL else 502
+    return HTTPException(status_code=status, detail=str(exc))
+
+
 def _require_web_search() -> str:
     """403 while the preference is off so nothing can quietly go online.
     Returns the configured SearXNG URL ('' = use DuckDuckGo)."""
@@ -311,7 +319,7 @@ def web_stored_refetch(body: _StoredRefetch) -> dict:
     try:
         page = websearch.fetch_readable(body.url)
     except websearch.WebSearchError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+        raise _fetch_failed(exc) from exc
     webstore.remember(body.url, page)
     return {"ages": webstore.ages([body.url])}
 
@@ -349,7 +357,7 @@ def web_read(url: str, session: Session = Depends(get_session)) -> dict:
     try:
         page = websearch.fetch_readable(url)
     except websearch.WebSearchError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+        raise _fetch_failed(exc) from exc
     manager.log_action(session, "web_read", "chat", detail=url[:120])
     session.commit()
     return page

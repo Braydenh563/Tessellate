@@ -165,3 +165,10 @@ def test_a_window_too_old_for_the_kept_history_is_marked_not_exact(session):
     early = timetravel.text_as_of(session, entry, T0 + timedelta(days=5))
     assert early.text == "v1" and not early.exact
     assert date(2026, 3, 1) == T0.date()
+
+
+def test_an_attached_note_written_after_the_day_is_not_a_record(ai_client, fake_ollama, session):
+    """Deep audit 1212 ai row 2: a 2025 answer listed a later attached note as "You attached it"."""
+    entry = _note_with_history(session, BATCH, [0, 30, 60])
+    body = ai_client.post("/chat", json={"question": "what batch size?", "as_of": "2025-01-01", "note_ids": [entry.id]}).json()
+    assert [row["id"] for row in body["raw_results"]] == []

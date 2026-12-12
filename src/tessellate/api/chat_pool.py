@@ -538,7 +538,7 @@ def _chat_payload(session: Session, found: _Found, notes: list[dict], config, as
     }
 
 
-def _linked_anywhere(session: Session, ids: list[int]) -> dict[int, set[int]]:
+def _link_counts(session: Session, ids: list[int]) -> dict[int, int]:
     """Every stored link of each note, not only those among the shown notes, so
     "which notes are linked" counts a link whose other end was not retrieved
     (deep audit 1212 row 6)."""
@@ -547,7 +547,7 @@ def _linked_anywhere(session: Session, ids: list[int]) -> dict[int, set[int]]:
         for end, other in ((a, b), (b, a)):
             if end in others and other != end:
                 others[end].add(other)
-    return others
+    return {i: len(o) for i, o in others.items()}
 
 
 def _frame_matches(session: Session, question: str, notes: list[dict], match_info: dict, mode: str) -> None:
@@ -573,10 +573,10 @@ def _frame_matches(session: Session, question: str, notes: list[dict], match_inf
         if reason:
             reasons[a].setdefault(b, reason)
             reasons[b].setdefault(a, reason)
-    others = _linked_anywhere(session, ids)
+    others = _link_counts(session, ids)
     for note in notes:
         note["linked_to"] = linked[note["id"]]
-        note["link_count"] = len(others[note["id"]])
+        note["link_count"] = others[note["id"]]
         #: What the person wrote of each link, for "why did I link these" (audit 1031 C49).
         note["link_reasons"] = reasons[note["id"]]
     for key, reason in composer_frame.reasons(question, notes, mode).items():

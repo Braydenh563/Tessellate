@@ -101,6 +101,10 @@ CACHE_MAX_ENTRIES = 64
 #: A reason a caller reads instead of the message: the SearXNG this search
 #: needs is not answering (INBOX 1556). Frontends offer to start it.
 REASON_SEARXNG_DOWN = "searxng_down"
+#: The address was refused before anything went out (a local or private host):
+#: the request is wrong, not the far side, so routes answer 400, not 502
+#: (deep audit 1212 ai row 18).
+REASON_UNSAFE_URL = "unsafe_url"
 
 
 class WebSearchError(RuntimeError):
@@ -736,7 +740,7 @@ def _assert_external(url: str) -> list:
         return public_addresses(url)
     except UnsafeUrl as exc:
         # `UnsafeUrl` is a sentence written for a person (core/security.py).
-        raise WebSearchError(str(exc)) from exc
+        raise WebSearchError(str(exc), reason=REASON_UNSAFE_URL) from exc
 
 
 def _get_external(url: str) -> requests.Response:

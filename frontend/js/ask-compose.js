@@ -993,12 +993,12 @@
   async function askQuestion(preset) {
     const status = $("ask-status");
     const questionBox = $("question");
+    //: Disabled while answering (`setAsking`): two quick Enters asked twice (deep audit 1212 ai row 3).
+    if (questionBox.disabled) return;
 
     const question = (preset ?? questionBox.value).trim();
     if (!question) {
-      //: Sentence case and no exclamation mark: DESIGN.md's copy rule, and
-      //: `tests/test_no_em_dashes.py`'s neighbour rules exist because this one
-      //: kept coming back.
+      //: Sentence case, no exclamation mark (DESIGN.md copy rule; it kept coming back).
       askStatusText("Type a question first.");
       status.classList.add("error");
       return;

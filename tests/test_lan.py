@@ -1180,7 +1180,7 @@ def test_lan_mode_end_to_end(tmp_path, network_address):
             status, body, _ = lan.call(
                 "GET", f"/websearch/read?url={url}", headers={"X-Auth-Token": phone}
             )
-            assert status == 502, (url, status, body)
+            assert status == 400, (url, status, body)  # refused, never fetched (deep audit 1212 ai row 18: 4xx, not 502)
         status, receipt, _ = lan.call("GET", "/privacy/receipt", headers={"X-Auth-Token": phone})
         outgoing = [d for d in receipt["destinations"] if d["scope"] == "local_network" and d["kind"] != "incoming"]
         assert outgoing == []
