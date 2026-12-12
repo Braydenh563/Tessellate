@@ -436,7 +436,12 @@ const SCENARIOS = {
     await page.waitForTimeout(2500);
     const [after] = await take();
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    return { rate, lines: content.split('\n').length, chars: content.length, scroll, keys, keyEvents, after, warnings };
+    //: L-documents-227: the code view's measure is watched, and a loop that kept restarting is a lag row naming its plugins.
+    const measure = await page.evaluate(() => ({
+      watched: docCmView?.measureWatched === true,
+      rows: (window.LAG?.recent || []).filter((r) => r.kind === 'measure').map((r) => r.cause),
+    }));
+    return { rate, lines: content.split('\n').length, chars: content.length, scroll, keys, keyEvents, after, warnings, measure };
   },
 };
 

@@ -1,4 +1,4 @@
-"""A large code file in the real app at 4x CPU (L-documents-213).
+"""A large code file in the real app at 4x CPU (L-documents-213, L-documents-227).
 
 One server per module; each test runs the `bigCodeFile` scenario of `tests/_lane_c_live.js`
 (8,500 lines, about 456,000 characters, throttled through CDP) and reads its JSON. Measured
@@ -85,3 +85,10 @@ def test_the_pause_after_typing_does_not_hold_the_lint_in_one_task(big) -> None:
     assert big["chars"] > 400_000 and big["rate"] == 4, big
     assert max(big["after"] or [0]) < 170, f"the pause after typing held one long task: {big['after']}"
 
+
+def test_the_measure_loop_settles_and_is_watched(big) -> None:
+    """L-documents-227: no "Measure loop restarted" warning, and the view's measure is watched so
+    a loop that does restart is a lag log row naming its plugins."""
+    assert big["warnings"] == [], big["warnings"]
+    assert big["measure"]["watched"], big["measure"]
+    assert big["measure"]["rows"] == [], big["measure"]

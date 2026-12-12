@@ -103,10 +103,50 @@ function docMeasureNextFrame(plugin, view, spec) {
   });
 }
 
+//: L-documents-227: CodeMirror's "Measure loop restarted more than 5 times"
+//: names nobody. The code view's measure is watched: a request made inside the
+//: loop is a restart, and five or more in one loop are a lag log row naming the
+//: plugins by their class (so the plugins here have named classes). Every
+//: request still reaches CodeMirror; this only counts.
+docMeasureNextFrame.watch = (view) => {
+  if (view.measureWatched) return;
+  view.measureWatched = true;
+  const measure = view.measure;
+  const request = view.requestMeasure;
+  let asked = null;
+  view.requestMeasure = function (spec) {
+    if (asked && spec) asked.push(spec.key?.constructor?.name || spec.read?.name || "a plugin");
+    return request.call(this, spec);
+  };
+  view.measure = function (flush) {
+    if (asked) return measure.call(this, flush);
+    asked = [];
+    const started = performance.now();
+    try {
+      return measure.call(this, flush);
+    } finally {
+      const owners = asked;
+      asked = null;
+      if (owners.length >= 5) {
+        const names = [...new Set(owners)].join(", ");
+        window.lagNote?.("measure", performance.now() - started, `CodeMirror measure asked again ${owners.length} times in one loop by ${names}`);
+      }
+    }
+  };
+};
+docMeasureNextFrame.plugin = (CM) =>
+  (docMeasureNextFrame.mounted ||= CM.view.ViewPlugin.fromClass(
+    class DocMeasureWatch {
+      constructor(view) {
+        docMeasureNextFrame.watch(view);
+      }
+    },
+  ));
+
 function docStickyScroll(CM) {
   if (docStickyCache) return docStickyCache;
   docStickyCache = CM.view.ViewPlugin.fromClass(
-    class {
+    class DocStickyScroll {
       constructor(view) {
         this.view = view;
         this.dom = document.createElement("div");

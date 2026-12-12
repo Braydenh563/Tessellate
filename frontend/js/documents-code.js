@@ -560,6 +560,7 @@ function docCompletionExtras(CM, type) {
     docRunExtension(CM),
     DOC_DEBUG_KINDS.has(type.ext) ? docDebugExtension(CM) : [],
     docBracketColours(CM),
+    docMeasureNextFrame.plugin(CM),
     ["html", "xml", "js"].includes(type.ext) ? docTagLink(CM, DOC_EMMET_SYNTAX[type.ext]) : [],
     docGhostPlugin(CM),
     //: documents-ide.js: the minimap, the merge view, Ctrl+Shift+M.

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 16 | 0 | 0 | 0 | 16 |
 | chat | 0 | 60 | 0 | 0 | 0 | 60 |
 | whiteboard | 0 | 10 | 0 | 0 | 0 | 10 |
-| documents | 0 | 47 | 0 | 0 | 0 | 47 |
+| documents | 0 | 46 | 0 | 0 | 0 | 46 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 21 | 0 | 0 | 0 | 21 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 8 | 0 | 0 | 1 | 8 |
 | general | 0 | 55 | 2 | 0 | 0 | 57 |
-| all | 0 | 218 | 2 | 0 | 1 | 220 |
+| all | 0 | 217 | 2 | 0 | 1 | 219 |
 
 ## graph
 - [ ] **L-graph-56** `graph` open, S: The map's New note form throws away typed text on Esc and on a click outside, with no confirm and no draft. From deep audit 2026-12-12 graph (med, bug, run). Evidence: #graph-new, closeGraphNewNote graph-minimap.js:29; 40 notes, 1440x900: typed text, Esc, reopened, content length 0; same on a click outside. The note popup next to it asks 'Discard your changes to this note?'. Fix class: one dirty guard (or kept draft) for every editor on the map. Effort S
@@ -153,7 +153,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-224** `documents` open, M: Code audit 19 (low, ux): Switching to another document ends a running program and drops its output; coming back shows no panel and no word that the run was stopped. Fix: Keep the last output per document for the session and say "Stopped when you left". From deep audit Code 2026-12-12 row 19. Evidence: `timerA.js` running, open `B.js`, return: `.cm-run-panel` absent, 0 rows
 - [ ] **L-documents-225** `documents` open, S: Code audit 20 (low, bug): A file with NUL and control bytes imports as a code document and its card shows the raw control characters. Fix: Refuse or strip control bytes at import (sniff for binary). From deep audit Code 2026-12-12 row 20. Evidence: `bin.py` (`\u0000\u0001\u0002abc`) -> 201, library card text "bin\u0000\u0001\u0002abc 1 line"
 - [ ] **L-documents-226** `documents` open, S: Code audit 21 (low, missing): Search by a language name finds no code file: "python" returns 0 hits though the notebook holds Python files; only title and body match. Fix: Index the type label as a field, or the finder suggests "type:py" for a language word. From deep audit Code 2026-12-12 row 21. Evidence: `/search?q=python` total 0; `type:py` returned 84 against 69 code hits in the counts, so that operator's meaning was not confirmed
-- [ ] **L-documents-227** `documents` open, M: Code audit 22 (low, perf): CodeMirror warned "Measure loop restarted more than 5 times" in 2 of about 25 runs (the 465k file while typing and scrolling at 4x; the IDE run that used split, minimap, compare and Vim). Trigger not isolated: a 1,200-line file with scroll, split, minimap, run and compare did not reproduce it. Fix: A measure never dispatches or requests another measure in the same frame; name the plugin in the lag log. From deep audit Code 2026-12-12 row 22. Evidence: Console warning in `p13.js` and `p21.js`; 0 in `p22.js`; candidates `docStickyScroll` and `docMeasureNextFrame` (`frontend/js/documents-code-tools.js:98-134`)
 - [ ] **L-documents-228** `documents` open, S: Code audit 23 (low, bug): Each run of a p5.js sketch logs two console errors, "Permissions policy violation: accelerometer is not allowed in this document", which the app's error reporter would pick up. Fix: The sandbox frame sets `allow` to none for sensors and the reporter ignores the runner frame, or p5's sensor listeners are stubbed in the runner. From deep audit Code 2026-12-12 row 23. Evidence: 2 errors and 2 warnings per run of `sk.js`
 - [ ] **L-documents-229** `documents` open, S: Code audit 24 (low, bug): The assistant sends the whole file when nothing is selected, capped at 200,000 characters by the route, while a document holds 500,000: on a larger file every assistant action would answer 422. Fix: The client clips to the cap and says "Asked about the first N lines", or asks for a selection. From deep audit Code 2026-12-12 row 24. Evidence: `src/tessellate/api/routes_code_assist.py:30` `max_length=200_000` vs `routes_documents.py:60` `MAX_CONTENT = 500_000`; `frontend/js/documents-codekit.js:735` sends the whole text
 - [ ] **L-documents-230** `documents` open, S: Code audit 25 (low, copy): When a vendored runner script fails to load the output row is a path: "/vendor/sucrase/sucrase.min.js did not load". Fix: "The TypeScript reader did not load. Check the connection to the app and run again." (the form `documents-code.js:305` already uses). From deep audit Code 2026-12-12 row 25. Evidence: `frontend/js/run-core.js:62,65`
