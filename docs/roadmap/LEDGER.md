@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 73 | 0 | 0 | 0 | 73 |
+| chat | 0 | 72 | 0 | 0 | 0 | 72 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 49 | 0 | 0 | 0 | 49 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 140 | 0 | 0 | 0 | 140 |
+| all | 0 | 139 | 0 | 0 | 0 | 139 |
 
 ## graph
 
@@ -70,7 +70,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-513** `chat` open, M: Harness audit 7 (med, ai): The prompt can exceed the model's window. 40 turns of 19k characters: the model received 25,524 characters of messages plus 7,650 of tool schemas (33,174) for a 32,768-character window, with 2,048 tokens also reserved for the answer. A 20k-character question passes unclipped (22,760 plus 7,244). Ollama then drops the head of the prompt silently, which is where the rules are. Fix: One budget, enforced at the end: after assembly, measure the whole request against the window and clip the oldest pair, then the question's middle, saying so in the "why" line. From deep audit Harness 2026-12-12 row 7. Evidence: `ai/context.py:205-223` `fit_history` always keeps the newest pair whole (`if kept and spent + cost > budget_chars: break`); `ai/agent_turn.py:190-215` never clips the question.
 - [ ] **L-chat-514** `chat` open, S: Harness audit 8 (med, perf): Time before the model is asked grows with history length: one 19k turn 1.03 s, two 2.04 s, ten 5.1 s (long enough to trip finding 1). 40 turns of 2k: 0.5 s. Fix: Bound work by a constant, not by history: read only the last two turns, cap the text scanned, cache per message id. From deep audit Harness 2026-12-12 row 8. Evidence: Profile: `ai/reading.py:559 cited_follow` and `:628 _leaned_on` into `ai/intent.py:203 classify`, run per earlier turn over its full text.
 - [ ] **L-chat-515** `chat` open, M: Harness audit 9 (med, ux): Saving a note with a slow model blocks for 15.1 s (the filing deadline), and /chat/followups for 15.0 s. The save itself does not need the model. Fix: Save first, file after: the write returns at once and filing runs as a background job with its own row. From deep audit Harness 2026-12-12 row 9. Evidence: `janitor.FILING_MODEL_DEADLINE_SECONDS = 15.0`; POST /entries timed at 15.1 s with a 25 s model, under 0.1 s with none. The effect in the note box (spinner, double submit) was not measured.
-- [ ] **L-chat-516** `chat` open, S: Harness audit 10 (med, bug): No route deadline on /chat/compress and /personas/suggest-thinking-words: both waited the full 25.0 s of the slow model, and would wait up to the 600 s read timeout. Fix: Every model-backed route takes a deadline and a cancel, the way filing does. From deep audit Harness 2026-12-12 row 10. Evidence: Timed 25.0 s each; `ai/ollama_client.py` read timeout 600 s.
 - [ ] **L-chat-517** `chat` open, S: Harness audit 11 (med, ux): A stopped turn leaves nothing to do next: "Stopped before an answer." offers only Sources; no Regenerate, and the question is not put back in the box. (Stop itself is good: idle in 77 ms, upstream closed.) Fix: Every end state of a turn offers the next action (ask again, edit the question). From deep audit Harness 2026-12-12 row 11. Evidence: Driven at 3 s into a 25 s model.
 - [ ] **L-chat-518** `chat` open, S: Harness audit 12 (med, ux): Model bench Stop waits for the call in flight (about 17 s with a 20 s model), the bench cannot be stopped from the Activity panel (`stoppable: false`), it shows as two rows ("Timing a model" and "Model bench"), and a stopped run stores a report scoring the model 0.0 from one unfinished task. Fix: Stop cancels the request, not the loop; one job, one row; a stopped measure is shown as stopped, not as a score. From deep audit Harness 2026-12-12 row 12. Evidence: POST /models/bench/stop at t+4 s returned `stopping: true`; `running` stayed true until t+20 s. Report: `score 0.0, tasks 1, stopped: "stopped"`. `api/routes_bench.py:243`.
 - [ ] **L-chat-522** `chat` open, S: Harness audit 16 (low, logs): Activity history fills with machine rows a person cannot read: 95 rows in about 15 minutes; "Warming up: the search model" repeats (4.6 to 9.6 s each); rows named "AI request to llama3.2" explained as "The app started it to do something else you asked for". Fix: A log line names the person's action that caused it; repeats fold into one row with a count. From deep audit Harness 2026-12-12 row 16. Evidence: GET /activity/history.

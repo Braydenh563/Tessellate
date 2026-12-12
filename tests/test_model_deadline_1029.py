@@ -484,3 +484,24 @@ def test_a_probe_already_out_is_not_waited_on_again(monkeypatch):
         assert len(waits) == 1 and started == [1]
     finally:
         release.set()
+
+
+@pytest.mark.parametrize(
+    ("route", "body", "status"),
+    [
+        ("/personas/suggest-thinking-words", {"name": "Ada", "prompt": "A calm guide."}, 200),
+        ("/chat/compress", {"history": [{"question": "q", "answer": "a"}]}, 503),
+    ],
+)
+def test_a_summary_and_thinking_words_answer_within_their_deadline(app_state, hanging, monkeypatch, causes, route, body, status):
+    """Deep audit 1212 harness row 10: both waited out the slow model's 25 s."""
+    from tessellate.api.app import create_app
+
+    assert deadline.seconds_for("POST", route)
+    monkeypatch.setitem(deadline.DEADLINES, ("POST", route), 0.6)
+    deps.override_ai(ollama=ollama_client.OllamaClient(base_url=hanging.url))
+    api = TestClient(create_app(), raise_server_exceptions=False)
+    response = api.post(route, json=body)
+    fired, cut, _waited = causes
+    assert response.status_code == status, response.text
+    assert 0.6 in fired and cut
