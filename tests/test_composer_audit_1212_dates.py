@@ -44,6 +44,8 @@ def test_a_future_word_still_looks_ahead():
     assert win is not None and win[0] == date(2027, 11, 14)
 
 
+_UNI = {"id": 14, "content": "my uni days this week are Tuesday and Thursday", "created_at": "2026-07-17T09:00:00"}
+_GYM = {"id": 22, "content": "Gym plan\n\nMonday push, Wednesday pull, Friday legs.", "created_at": "2026-08-01T09:00:00"}
 _DUE = {"id": 11, "content": "Cloud assignment 2\n\nDeploy a three tier web app on AWS. Due 14 November. Worth 30%.", "created_at": "2026-09-23T12:58:00"}
 
 
@@ -53,6 +55,22 @@ def _plan(question: str, notes: list[dict]):  # noqa: ANN202
     from tessellate.ai import composer_study
 
     return composer_plan.answer(composer_study.Ctx(question=question, notes=notes, now=datetime(2026, 12, 12, 10), reminders=[]))
+
+
+def test_a_week_said_in_a_note_is_not_every_week():
+    """"what is on 15 December" listed "my uni days this week are Tuesday and
+    Thursday", written 17 July: that week, not every Tuesday (L-chat-473)."""
+    reply = _plan("what is on 15 December", [_UNI, _GYM])
+    assert reply is None or "uni days" not in reply.text
+
+
+def test_a_habit_on_its_day_offers_no_reminder_chip():
+    """"what's on 18 December" offered "Remind me about Gym plan on 18 December"
+    for a weekly gym plan: a habit is on its day, but no day to be reminded of.
+    The head keeps "dated item" (test_composer_w8b_1111 holds that wording)."""
+    reply = _plan("what's on 18 December", [_GYM])
+    assert reply is not None and "Friday legs" in reply.text, reply
+    assert not any(a.startswith("Remind me") for a in reply.asks), reply
 
 
 def test_a_due_day_gone_lists_what_was_due():
