@@ -183,6 +183,8 @@
       //: documents tab as a plain text editor" is exactly the thing you would
       //: want on a `.csv` or a `.php` the bundle has no mode for.
       button.disabled = !docViewState.allows(type, button.dataset.docView);
+      //: A phone's "Edit as" row for a view this file cannot take is not drawn: it did nothing (L-documents-211).
+      for (const row of document.querySelectorAll(`[data-click-proxy="#doc-view-menu [data-doc-view=${button.dataset.docView}]"]`)) row.classList.toggle("hidden", button.disabled);
       button.title = button.disabled
         ? type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`
         : button.dataset.docTitle || button.title;
@@ -513,6 +515,25 @@
       add($("doc-export-picture"), "before", row);
     }
   })();
+
+  //: A code file's phone rows (L-documents-211): Find, Go to line and Go to symbol have a key and no button, so a
+  //: phone with no keyboard could not reach them. Made here for the boot document's element cap; shown by `.doc-code-only`.
+  const DOC_CODE_PHONE_ROWS = [
+    ["ph:magnifying-glass", "Find in file", () => toggleDocFindBar(true)],
+    ["ph:arrow-line-down", "Go to line", () => window.CM6?.search.gotoLine(docCmView)],
+    ["ph:tree-structure", "Go to symbol", () => docOpenSymbols()],
+    ["ph:bug", "Debug", () => docPanelToggle("debug")],
+    ["ph:test-tube", "Tests", () => docPanelToggle("tests")],
+  ];
+  const anchor = document.querySelector('[data-click-proxy="doc-code-format"]');
+  for (const [icon, label, act] of DOC_CODE_PHONE_ROWS) {
+    const row = document.createElement("button");
+    row.className = "menu-item doc-dock-menu-item doc-phone-only doc-code-only";
+    row.type = "button";
+    setLabel(row, `${icon} ${label}`);
+    row.addEventListener("click", () => setTimeout(act));
+    anchor?.before(row);
+  }
 
   //: **Three groups, because fourteen rows do not fit on a laptop.** Reported
   //: twice: first that the menu "goes off the page", and after the downloads

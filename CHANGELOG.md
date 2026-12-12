@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- On a phone a code file's More menu gains Find, Go to line, Go to symbol, Debug and Tests, and no longer lists Edit as views it cannot take
 - A code file hides the Edit and Read buttons, so its name has room in the phone dock (10 px to 99 px at 390 wide)
 - A JSX file runs: markup becomes plain objects you can log, with a note that nothing is drawn; a missing runner library says so in words, not a path
 - A code file keeps its real name through import and export (a.tsx, s.sh), imports any text file as plain text, refuses binary bytes, and Ctrl+Shift+K in the editor only deletes the line

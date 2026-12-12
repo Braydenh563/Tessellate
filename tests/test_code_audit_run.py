@@ -26,3 +26,11 @@ def test_a_code_file_hides_the_edit_and_read_segment():
     """L-documents-210: the segment is hidden when the type has no rendered form (title 10 px to 99 px at 390 wide)."""
     kind = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-file-kind.js").read_text()
     assert '$("doc-view-seg").hidden = type.ext === "mmd" || !docViewState.allows(type, "rendered")' in kind
+
+
+def test_a_phone_has_rows_for_the_code_commands_that_only_had_keys():
+    """L-documents-211: Find, Go to line, Go to symbol, Debug and Tests are rows of the More menu; dead Edit as rows are not drawn."""
+    kind = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-file-kind.js").read_text()
+    for label in ("Find in file", "Go to line", "Go to symbol", '"Debug"', '"Tests"'):
+        assert label in kind, label
+    assert "row.classList.toggle(\"hidden\", button.disabled)" in kind
