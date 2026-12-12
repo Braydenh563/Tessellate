@@ -91,3 +91,46 @@ def test_boot_asks_goals_and_the_ask_count_once():
     assert stats and all("cacheMs" in (o or "") for o in stats), stats
     #: Only the boot read of the badge shares; a re-read after an answer asks the server.
     assert "loadAskHistoryBadge(5000);" in text and "async function loadAskHistoryBadge(cacheMs = 0) {" in text
+
+
+def test_a_note_card_files_its_handlers_with_the_list():
+    """L-general-507, 509: a note row carried 15 listeners (32 with tags) and a search repaint added 865."""
+    card = _js("entry-card.js")
+    body = card[card.index("function entryItem(") : card.index("function noteReviewActions(")]
+    assert ".addEventListener(" not in body and "wireLongPress(" not in body
+    assert "rowHost(options.host || li);" in body
+    assert 'window.chip(text, cls, onClick, rowOn)' in card and "window.smallButton(label, title, onClick, ghost, rowOn)" in card
+    #: The menu's arrow keys arrive with its rows, on first open.
+    assert "wireMenuKeyboard(menu, opener), true)" in card
+    for name, call in (("notes-list.js", "host: list })"), ("notes-list-view.js", "host: list })"), ("phone-gestures.js", "host: card })")):
+        assert call in _js(name), name
+
+
+def test_the_host_runs_handlers_from_the_target_out_and_stops_where_told():
+    """The delegated run keeps the browser's order: inner first, and a stopPropagation ends it."""
+    import subprocess
+
+    card = _js("entry-card.js")
+    block = card[card.index("  const rowHandlers = new WeakMap()") : card.index("  const chip = (text, cls, onClick)")]
+    script = r"""
+const vm = require("node:vm");
+const ctx = { added: [], wireLongPress: () => {} };
+vm.createContext(ctx);
+vm.runInContext(process.argv[1] + "\nthis.api = { rowOn, rowHost, rowRun };", ctx);
+const { rowOn, rowHost, rowRun } = ctx.api;
+const host = { addEventListener: (t) => ctx.added.push(t) };
+const li = { parentNode: host }, chipEl = { parentNode: li }, inner = { parentNode: chipEl };
+const seen = [];
+rowOn(li, "click", () => seen.push("li"));
+rowOn(chipEl, "click", () => seen.push("chip"));
+rowOn(chipEl, "click", () => seen.push("chip2"));
+rowHost(host); rowHost(host);
+const ev = (target) => ({ target, type: "click", cancelBubble: false, stopImmediatePropagation() { this.stopped = true; }, stopPropagation() { this.cancelBubble = true; } });
+rowRun(ev(inner), host);
+const stopping = ev(chipEl);
+rowOn(chipEl, "click", (e) => e.stopPropagation());
+rowRun(stopping, host);
+console.log(JSON.stringify({ seen, added: ctx.added.length, stopped: !!stopping.stopped }));
+"""
+    out = subprocess.run(["node", "-e", script, block], capture_output=True, text=True, check=True).stdout
+    assert out.strip() == '{"seen":["chip","chip2","li","chip","chip2"],"added":6,"stopped":true}'
