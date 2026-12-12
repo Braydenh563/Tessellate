@@ -85,6 +85,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Guide: the progress line is at full strength, so it passes contrast in light (L-chat-546).
 - Web search: a refused address in read and refetch is a 400, not a gateway error (L-chat-540).
 - Ask: a second Enter while an answer is coming no longer asks the same question again (L-chat-526).
+- Chat: every stored string a tool hands the model (category and tag names, titles, labels, keys) is defanged, not only note bodies; only the app's own `what_to_do` advice is left word for word, and suggestion chips leave out a category whose name carries a fence marker (L-chat-512).
+- Chat: a change waiting on its card no longer counts as done: an answer saying "I moved it" while the call is parked is replaced with "Waiting for you to allow: ..." naming the card (L-chat-511).
+- Skills: a skill saved by an outside program carries its name (`origin`), shows "From <app>" in the Library, and its run asks before each change and is tainted like a clipped page until you edit it (L-chat-510).
+- MCP: a token made with "Can add and change notes" gets note and document writes only (10 tools); set_setting, save_skill, chats, goals, reminders and boards are no longer offered to any outside app (L-chat-509).
+- Chat: every confirm card names what it changes (the note's title, the category, tag, setting and new value), not "Delete category" or "Change a setting"; 46 confirm tools checked by one test (L-chat-508).
 - Models: model names are capped at 200 characters (a 300k name was echoed whole in the error), /models/warm-filing says whether a warm-up was queued, and tool labels reach the model without their icon prefix (L-chat-519, 520, 521).
 - Chat: a model silent for over 5 seconds no longer ends the turn with "viewing is not defined" and an empty saved answer; the waiting heartbeat reads the turn's own `viewing` (L-chat-507).
 - Chat: "which notes are linked" counts links stored in the links table, not only those written in the text (it said none with six), and a summary of a checklist-only note names its items ("Five items, three still open: Passport, ...") instead of "Only a title" (L-chat-475, L-chat-476).

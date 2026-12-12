@@ -162,16 +162,17 @@ def _confirm_gate(c: _Call) -> _Verdict | None:
             "can be prepared. Tell them what is queued and why, and do not call this tool again.",
             "prohibit {}, too many waiting for approval",
         )
+    #: Parked, not run (L-chat-511): `ran_writes` holds executed calls only, so "I deleted it" above the card is caught.
     c.state.did_write = True
-    c.state.ran_writes.add(c.name)
-    c.state.implied |= {"tag_note"} if c.name == "create_note" and c.arguments.get("tags") else set()  # the card carries the tags
     c.state.parked[c.name] = waiting + 1
     c.state.waiting_calls.add(c.signature)
     _audit_parked(c)
+    label = tools.confirm_label(c.name, c.arguments, c.session)
+    c.state.waiting_labels.append(label)
     #: "why" is the person's own typed words (L-world-class-181), never the assembled prompt: that holds
     #: note text and outside text, and a clipped page could write the line that approves its own request.
     #: `tainted` and `outbound` keep the page from offering or pressing "Allow always" (L-chat-352).
-    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": c.arguments, "label": tools.confirm_label(c.name, c.arguments, c.session), "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
+    return AWAITING_CONFIRMATION, [{"type": "confirm", "name": c.name, "arguments": c.arguments, "label": label, "removes": bool(c.spec and c.spec.destructive), "why": c.state.why, "tainted": bool(outside), "outbound": c.name in _OUTBOUND_TOOLS}]
 
 
 def _audit_parked(c: _Call) -> None:

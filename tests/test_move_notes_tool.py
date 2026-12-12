@@ -34,8 +34,8 @@ def test_it_asks_first_and_names_what_will_move(client):
     assert spec.destructive is True  # the app confirms; it never runs inside the loop
     assert "move_notes" in tools.WRITE_TOOLS
     sentence = tools.confirm_label("move_notes", {"ids": [1, 2], "category": "Travel"})
-    assert sentence == "Move 2 notes to the category “Travel”"
-    assert tools.confirm_label("move_notes", {"ids": [1], "space": "Work"}) == "Move 1 note to the space “Work”"
+    assert sentence == "Move 2 notes (#1, #2) to the category “Travel”"
+    assert tools.confirm_label("move_notes", {"ids": [1], "space": "Work"}) == "Move note #1 to the space “Work”"
 
 
 def test_a_category_move_and_its_undo_put_every_note_back(client):
@@ -128,4 +128,4 @@ def test_the_agent_loop_parks_a_move_for_the_users_yes_and_never_runs_it(monkeyp
     events = list(agent.run_agent(_Session(), "file my trip notes under Travel", [], _FakeModels(), fake))
     confirms = [e for e in events if e.get("type") == "confirm"]
     assert len(confirms) == 1
-    assert "Move 2 notes to the category “Travel”" in str(confirms[0])
+    assert "Move 2 notes (#1, #2) to the category “Travel”" in str(confirms[0])

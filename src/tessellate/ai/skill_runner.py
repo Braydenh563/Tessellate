@@ -1347,7 +1347,8 @@ def _run_skill(
     # every later step's instruction and returned with the result.
     state: dict = {}
     turn = _turn_for(
-        session, notes, model_manager, ollama, style, profile, persona_prompt, allowed, bool(steps)
+        session, notes, model_manager, ollama, style, profile, persona_prompt, allowed, bool(steps),
+        bool(skill.get("origin")),
     )
 
     if not steps:
@@ -1473,8 +1474,13 @@ def _turn_for(
     persona_prompt: str | None,
     allowed: list[str] | None,
     has_steps: bool,
+    outside: bool = False,
 ) -> Callable[..., Iterator[dict]]:
-    """One agent turn, bound to this run's notes, style, persona and allowlist."""
+    """One agent turn, bound to this run's notes, style, persona and allowlist.
+
+    `outside`: the skill was saved by a program outside the app (L-chat-510).
+    Starting it is not the person approving its writes, so each one asks,
+    and the turn is tainted as a clipped page's would be."""
 
     def turn(
         question: str,
@@ -1512,7 +1518,8 @@ def _turn_for(
             exhausted_note=note,
             # The run draws its own card; a step's rounds are not a second one.
             show_plan=False,
-            approved=True,
+            approved=not outside,
+            outside=outside,
             must_call=must_call,
         )
 

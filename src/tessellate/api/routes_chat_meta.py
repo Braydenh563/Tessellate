@@ -10,7 +10,7 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.ai import consent_store, followups, presets, tools
+from tessellate.ai import consent_store, fence, followups, presets, tools
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_extra, chat_turn, once_routes
 from tessellate.api.chat_agent import _refuse_failed, _refuse_if_off
@@ -76,7 +76,8 @@ def suggestions(session: Session = Depends(get_session)) -> list[str]:
     """Recommended questions: content-aware ones built from the user's own
     categories, falling back to generic starters for an empty notebook."""
     rows = categories_repo.note_counts(session, Entry.is_deleted == False)  # noqa: E712
-    categories = [name for name, _count in rows if name != UNCATEGORISED]
+    #: A name holding a fence marker is a planted instruction, not a topic: no chip offers it (L-chat-512).
+    categories = [name for name, _count in rows if name != UNCATEGORISED and not fence.carries_marker(name)]
 
     asked = {_asked_key(question) for question in _recent_questions(session)}
 

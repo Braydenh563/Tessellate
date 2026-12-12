@@ -37,7 +37,7 @@ CAPS = {
     "ai/tools/tool_handoff.py": 99,
     "ai/tools/tool_learn.py": 229,
     "ai/tools/tool_read.py": 952,
-    "ai/tools/tool_run.py": 304,
+    "ai/tools/tool_run.py": 236,
     "ai/tools/tool_schema.py": 342,
     "ai/tools/tool_sets.py": 366,
     "ai/tools/tool_skills.py": 153,

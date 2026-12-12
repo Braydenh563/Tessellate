@@ -12,7 +12,8 @@ JSON, the streamable HTTP transport without its optional event stream, so
 - **This computer only**, unless LAN mode is on: a request from another
   device is 403 even with a good token. LAN mode is itself behind the
   password and HTTPS, and the Host and Origin checks run before this route.
-- **Reads only**, unless the token was made with "Can add and change notes";
+- **Reads only**, unless the token was made with "Can add and change notes",
+  which adds note and document writes only (`mcp_server.NOTE_WRITES`);
   deletes and the other destructive tools are never offered at all.
 - **Every call is counted** on the token's row and in the app log, and a write
   is filed under the token's name in the activity panel (`execute_tool`'s agent).

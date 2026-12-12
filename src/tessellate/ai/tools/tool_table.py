@@ -166,6 +166,8 @@ def _save_skill(session: Session, args: dict) -> dict:
             f"There are already {skills.MAX_SKILLS} saved skills: delete one first"
         )
     before = next((s for s in stored if s.get("name") == skill["name"]), None)
+    if origin := skills.saved_from(before, skill):
+        skill["origin"] = origin
     config.set_preference(
         "skills", [s for s in stored if s.get("name") != skill["name"]] + [skill]
     )
