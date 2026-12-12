@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Notes: going back to Your notes from Capture, Ask or Goals draws the list once: the Connections column hides and shows with the section in the same write, not 120 ms later, so the held cards' details lines are not fitted twice (fitNoteMetasDue 2 calls and 61 to 148 ms a switch to 0 calls, 24 of 24 switches at 4x CPU) (L-general-529).
 - Tests: a JS branch-count ratchet (tests/test_js_branch_count.py, seed of the 85 functions over 60 branch points; entryItem holds 231), the twin of the function-size one (L-general-522).
 - Perf: the select and date-field watch shares the body's one node observer (5 whole-body observers to 4), the selection popup's touchend listener is passive, and tests/test_wheel_touch_passive.py counts the 15 wheel and touch listeners that must cancel (L-general-523).
 - Chat: "uncategorised notes", "notes without a category" and "unfiled notes" list the notes with no category; "what is left" counts every unticked item past the newest 400 notes; a category answer leaves archived notes out (L-general-526).
