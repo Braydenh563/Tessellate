@@ -121,3 +121,18 @@ def test_focus_has_somewhere_to_go_after_stop_delete_and_undo(scenario) -> None:
     assert got["afterStop"].startswith("BUTTON#meeting-"), got
     assert "|" in got["afterDelete"] and not got["afterDelete"].endswith("|"), f"Delete should hand focus to a row: {got}"
     assert "|" in got["afterUndo"] and not got["afterUndo"].endswith("|"), f"Undo from the toast should hand focus to a row: {got}"
+
+
+def test_trim_keeps_the_true_end_and_offers_no_empty_trim(scenario) -> None:
+    """L-world-class-947: End stopped up to 99 ms short, Save was offered unchanged, and the error style stuck."""
+    got = scenario("trimSheet")
+    assert "error" not in got or isinstance(got.get("error"), bool), got
+    assert got["duration"] == 4950, got
+    assert got["opened"]["save"] is True, f"nothing trimmed yet, Save should wait: {got}"
+    assert got["opened"]["endShown"][1] == got["endAtEnd"]["endShown"][1], f"End should show the true end: {got}"
+    assert got["startMoved"]["save"] is False, f"one whole step in from the start is a trim: {got}"
+    assert got["bad"]["error"] is True, f"an end before the start is an error: {got}"
+    assert got["good"]["error"] is False and got["good"]["save"] is False, f"a valid choice clears the error: {got}"
+    assert got["posted"] and got["posted"][0]["end_ms"] == 4950, f"the far right keeps the true end: {got}"
+    assert got["failed"]["error"] is True, got
+    assert got["after"]["error"] is False, f"rewriting the status clears its error style: {got}"

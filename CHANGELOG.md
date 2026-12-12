@@ -78,6 +78,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Recordings, Trim: the End slider's last stop is the true end of the take, Save waits until at least a tenth of a second is cut, and the status line drops its error style when a later choice is valid (L-world-class-947).
 - Recorder and Recordings: Stop hands focus to the new state's own act (Stop transcribing, Record, Save), and a redrawn Recordings list (Delete, its Undo, a rename) hands it to the same row or the one in its place, never the page body (L-world-class-935).
 - Tour: closing it, at the last card, Skip or Escape, returns to the tab and Notes section it was started from (L-world-class-944).
 - Tour: Next, Back and the arrow keys move the step and leave the walk to the next frame, and a scroll under a step is re-placed in the shared resize phase, so no key or scroll handler reads the layout (L-world-class-945).

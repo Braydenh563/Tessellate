@@ -2,6 +2,17 @@
 // prints one JSON object of measurements. Env: BASE, SWEEPS (scratchpad/ui-sweeps), SCENARIO.
 const { boot } = require(process.env.SWEEPS + '/lib.js');
 
+//: A silent mono 16-bit wav with `bytes` of samples, as plain numbers for page.evaluate (the CSP refuses eval).
+function WAV(bytes) {
+  const view = new DataView(new ArrayBuffer(44 + bytes));
+  const text = (at, str) => [...str].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); view.setUint32(4, 36 + bytes, true); text(8, 'WAVEfmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true); view.setUint32(28, 16000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, 'data'); view.setUint32(40, bytes, true);
+  return [...new Uint8Array(view.buffer)];
+}
+
 const SCENARIOS = {
   //: L-world-class-939: Escape and Skip while the recovery key is being made.
   async recoveryHold(page) {
@@ -148,22 +159,16 @@ const SCENARIOS = {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
     // Two more recordings, so a deleted row has a neighbour.
-    await page.evaluate(async () => {
+    await page.evaluate(async (wav) => {
       for (const title of ['Focus two', 'Focus three']) {
         const row = await apiJson('/recordings', { method: 'POST', body: JSON.stringify({ title, mime: 'audio/wav' }) });
         const form = new FormData();
-        const view = new DataView(new ArrayBuffer(44 + 16000));
-        const text = (at, str) => [...str].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
-        text(0, 'RIFF'); view.setUint32(4, 36 + 16000, true); text(8, 'WAVEfmt ');
-        view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-        view.setUint32(24, 8000, true); view.setUint32(28, 16000, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-        text(36, 'data'); view.setUint32(40, 16000, true);
-        form.append('file', new Blob([view.buffer], { type: 'audio/wav' }), 'a.wav');
+        form.append('file', new Blob([new Uint8Array(wav)], { type: 'audio/wav' }), 'a.wav');
         form.append('duration_ms', '1000');
         await api.upload(`/recordings/${row.id}/chunk`, form);
         await apiJson(`/recordings/${row.id}/finish`, { method: 'POST', body: JSON.stringify({ duration_ms: 1000 }) });
       }
-    });
+    }, WAV(16000));
     await page.evaluate(() => MeetingsKit.openRecordings());
     await page.waitForFunction(() => document.querySelectorAll('#recordings-list .recording-row').length >= 3, null, { timeout: 15000 });
     await page.waitForTimeout(500);
@@ -184,6 +189,69 @@ const SCENARIOS = {
     await page.waitForTimeout(500);
     const afterUndo = await focused();
     return { whileSaving, afterStop, afterDelete, afterUndo, firstId };
+  },
+  //: L-world-class-947: the End slider short of a 4950 ms take, Save offered with nothing trimmed, a sticky error style.
+  async trimSheet(page) {
+    await page.evaluate(() => ensureModule('meetings'));
+    const rec = await page.evaluate(async (wav) => {
+      const row = await apiJson('/recordings', { method: 'POST', body: JSON.stringify({ title: 'Trim me', mime: 'audio/wav' }) });
+      const form = new FormData();
+      form.append('file', new Blob([new Uint8Array(wav)], { type: 'audio/wav' }), 'a.wav');
+      form.append('duration_ms', '4950');
+      await api.upload(`/recordings/${row.id}/chunk`, form);
+      await apiJson(`/recordings/${row.id}/finish`, { method: 'POST', body: JSON.stringify({ duration_ms: 4950 }) });
+      return (await apiJson('/recordings')).recordings.find((r) => r.id === row.id);
+    }, WAV(79200));
+    await page.evaluate((rec) => MeetingsKit.recordingMenu(rec).find((item) => /Trim/.test(item.label)).run(), rec);
+    await page.waitForSelector('#recording-trim-save', { timeout: 10000 });
+    const read = () => page.evaluate(() => ({
+      end: document.getElementById('recording-trim-end')?.value,
+      endShown: [...document.querySelectorAll('.recording-trim-at')].map((o) => o.textContent),
+      save: document.getElementById('recording-trim-save').disabled,
+      status: document.querySelector('.recording-trim .status')?.textContent,
+      error: document.querySelector('.recording-trim .status')?.classList.contains('error'),
+    }));
+    const opened = await read();
+    // To the far right with the keyboard: the End slider's last stop.
+    await page.focus('#recording-trim-start');
+    await page.keyboard.press('ArrowRight');
+    const startMoved = await read();
+    await page.focus('#recording-trim-end');
+    await page.keyboard.press('End');
+    const endAtEnd = await read();
+    // An end before the start is an error; a later valid choice clears its style.
+    await page.evaluate(() => {
+      const end = document.getElementById('recording-trim-end');
+      end.value = '0';
+      end.dispatchEvent(new Event('input'));
+    });
+    const bad = await read();
+    await page.evaluate(() => {
+      const end = document.getElementById('recording-trim-end');
+      end.value = '3000';
+      end.dispatchEvent(new Event('input'));
+    });
+    const good = await read();
+    const posted = [];
+    await page.route('**/recordings/*/trim', async (route) => {
+      posted.push(JSON.parse(route.request().postData()));
+      await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ detail: 'No room to write the trim.' }) });
+    });
+    await page.evaluate(() => {
+      const end = document.getElementById('recording-trim-end');
+      end.value = end.max;
+      end.dispatchEvent(new Event('input'));
+    });
+    await page.click('#recording-trim-save');
+    await page.waitForTimeout(600);
+    const failed = await read();
+    await page.evaluate(() => {
+      const start = document.getElementById('recording-trim-start');
+      start.value = '200';
+      start.dispatchEvent(new Event('input'));
+    });
+    const after = await read();
+    return { duration: rec.duration_ms, opened, startMoved, endAtEnd, bad, good, posted, failed, after };
   },
 };
 
