@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,12 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 0 | 0 | 0 | 0 | 0 |
-| all | 0 | 1 | 0 | 0 | 0 | 1 |
+| all | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## graph
 
 ## chat
-- [ ] **L-chat-409** `chat` open, S: Held directives: a real-model check of the prompt line (pirate, 24 hour time, British spelling) is unverified; tests use the fake transport. From INBOX-2026-12-07-held-context. Evidence: tests/test_chat_directives.py uses fake_ollama. Eval cases added (tests/test_held_directive_evals.py, skipped without a model); the GGUF is fetched into /tmp/memorymap-llama but `scratchpad/llama-dev.sh serve` stops at "No llama-server found, so there is nothing to run a model with" (the script never downloads a binary), so no number yet
 
 ## whiteboard
 
