@@ -218,7 +218,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-521** `general` open, M: Heavy opens: privacy chip +7,886 nodes, guide leaves +2,528, palette +619 per open, map open 603 ms frame. From deep-audit-perf 2026-12-12. Evidence: #33 shell.txt boards.txt
 - [ ] **L-general-522** `general` open, M: No JS branch-count ratchet; entryItem 1,045 lines in hot paths. From deep-audit-perf 2026-12-12. Evidence: #34 tests/js_size_seed.json
 - [ ] **L-general-523** `general` open, S: 11 non-passive wheel or touch listeners; 5 MutationObservers on the whole document. From deep-audit-perf 2026-12-12. Evidence: #35 whiteboard-pan.js:47; sheets-selects.js:605; status-bar.js:695
-- [ ] **L-general-525** `general` open, S: Composer: uncategorised phrasings and the unticked count past the newest 400 notes. From notes fixer 3, 2026-12-12 (L-general-468 leftovers). Evidence: 'uncategorised notes' answers 'notes about uncategorised'; unticked count reads only NOTE_LIMIT 400 newest; 'notes without a category' not understood
+- [ ] **L-general-526** `general` open, S: Composer: uncategorised phrasings and the unticked count past the newest 400 notes. From notes fixer 3, 2026-12-12 (L-general-468 leftovers). Evidence: 'uncategorised notes' answers 'notes about uncategorised'; unticked count reads only NOTE_LIMIT 400 newest; 'notes without a category' not understood
 
 ## Owner calls
 
