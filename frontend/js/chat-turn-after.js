@@ -3,6 +3,17 @@
   const Kit = window.ChatTurnKit;
 
 
+  //: **Next questions need no model** (CHAT_PLAN decision 21, L-chat-551): a composed answer's own, else the
+  //: composer's draft's from this same turn, else none after a fallback; null (one model call) only when the
+  //: composer had nothing to offer a model answer that stood.
+  function followupsInHand(t) {
+    if (t.meta?.composed) return t.composedNext || [];
+    if (t.composedNext?.length) return t.composedNext;
+    if (t.previewNext?.length) return t.previewNext;
+    return t.stats?.composition?.fallback ? [] : null;
+  }
+  Kit.followupsInHand = followupsInHand;
+
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
   Object.assign(Kit.chatSendTurn.stage, {
     // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
@@ -393,7 +404,7 @@
       CLIP_LIMITS.afterAnswer(() => {
         loadRecentQuestions();
         loadMostUsed();
-        Kit.offerFollowups(bubble, question, answerRaw, t.meta?.composed ? t.composedNext : null);
+        Kit.offerFollowups(bubble, question, answerRaw, followupsInHand(t));
         Kit.offerReminder(bubble, question);
       });
     },

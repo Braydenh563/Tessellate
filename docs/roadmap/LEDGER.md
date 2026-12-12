@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 16 | 0 | 0 | 0 | 16 |
-| chat | 0 | 59 | 0 | 0 | 0 | 59 |
+| chat | 0 | 58 | 0 | 0 | 0 | 58 |
 | whiteboard | 0 | 10 | 0 | 0 | 0 | 10 |
 | documents | 0 | 48 | 0 | 0 | 0 | 48 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 15 | 0 | 0 | 1 | 15 |
 | general | 0 | 55 | 2 | 0 | 0 | 57 |
-| all | 0 | 225 | 2 | 0 | 1 | 227 |
+| all | 0 | 224 | 2 | 0 | 1 | 226 |
 
 ## graph
 - [ ] **L-graph-56** `graph` open, S: The map's New note form throws away typed text on Esc and on a click outside, with no confirm and no draft. From deep audit 2026-12-12 graph (med, bug, run). Evidence: #graph-new, closeGraphNewNote graph-minimap.js:29; 40 notes, 1440x900: typed text, Esc, reopened, content length 0; same on a click outside. The note popup next to it asks 'Discard your changes to this note?'. Fix class: one dirty guard (or kept draft) for every editor on the map. Effort S
@@ -95,7 +95,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-547** `chat` open, S: AI audit 25 (low, ux): Ask and Chat leak into each other. Fix: One name for follow-ups; Ask history holds Ask questions. From deep audit AI 2026-12-12 row 25. Evidence: Ask's "Ask again" chips list questions typed in Chat; a "New chat" button shows in Ask; Ask says "ASK NEXT:" where Chat says "Next:".
 - [ ] **L-chat-549** `chat` open, S: AI audit 27 (low, ux): Reloading Ask loses the answer on screen; reloading Chat opens a new chat. Fix: Reload returns to the open conversation or answer. From deep audit AI 2026-12-12 row 27. Evidence: Ask: answer gone, kept in history. Chat at #/chat: "New chat", the conversation is in the sidebar.
 - [ ] **L-chat-550** `chat` open, S: AI audit 28 (low, ai): Reminder text keeps time words it could not read, and an empty reminder is accepted. Fix: An unreadable or past time is named back ("25:00 is not a time"); an empty reminder asks what for. From deep audit AI 2026-12-12 row 28. Evidence: "remind me to" -> "When's good for a reminder to to?"; "remind me in -5 minutes to stretch" -> "When do you want the reminder to in -5 minutes to stretch?"; "at 25:00" likewise; "remind me yesterday to pay rent" parses 2026-12-11 and then asks when.
-- [ ] **L-chat-551** `chat` open, M: AI audit 29 (low, perf): Each model turn makes a second model call for follow-ups, and a failed turn makes it twice. Fix: Follow-ups come from the same call or only on request; no follow-ups call after a fallback. From deep audit AI 2026-12-12 row 29. Evidence: fake_llm.log: one non-stream call after every answer (src/tessellate/ai/followups.py:184); after an HTTP 500 the stream was called twice and follow-ups twice.
 - [ ] **L-chat-553** `chat` open, S: Chat: the follow-up trail read 'Follow-up of whatsupp#' (stray #) in the owner's screenshot. From L-chat-467 (owner screenshot, 2026-12-12). Evidence: Not reproduced on 4dc05963b plus the 467 fix: after 'whatsupp' then 'What's on today?', #chat trail innerText is 'Follow-up of\nwhatsupp' in light and dark at 1440, no pseudo content but the lead icon. Needs the owner's width, theme or the exact message typed.
 
 ## whiteboard
