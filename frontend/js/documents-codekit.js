@@ -875,6 +875,8 @@
       renderMarkdown(prose, body.text);
       area.appendChild(prose);
     }
+    //: A held directive's one-tap choice, the strip Chat draws (`api/chat_held.py`); a tap asks it as the next question.
+    if (body.asks?.length) ensureModule("chatTurn").then(() => area.appendChild(AnswerKit.followupStrip(body.asks, (pick) => { $("doc-assist-question").value = pick; docAssistAsk("ask"); })));
     if (body.kind === "change" && body.code) docAssistPropose(area, action, target, body.code);
     if (body.answered_by) {
       const by = document.createElement("p");

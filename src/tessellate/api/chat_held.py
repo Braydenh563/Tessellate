@@ -45,6 +45,13 @@ class HeldTurn(BaseModel):
     held: HeldList = Field(default=None, max_length=chat_directives.MAX_HELD)
 
 
+class HeldReply(BaseModel):
+    """What `POST /chat` adds to its response: the held list after this turn and the one-tap choice offered."""
+
+    held: HeldList = Field(default=None, max_length=chat_directives.MAX_HELD)
+    asks: list[str] = []
+
+
 def _live(turn: Turn) -> Turn | None:
     """None for a turn nothing touches, so the plain path stays untouched."""
     return turn if (turn.held is not None or turn.keys or turn.reply is not None or turn.tail) else None
@@ -194,6 +201,27 @@ def _closing(shape: _Shape, offer: dict | None) -> Iterator[str]:
         yield _line({"type": "held", "held": shape.turn.held})
     if shape.turn.asks:
         yield _line({"type": "offer", "offer": _asks_offer(offer)})
+
+
+# Chat, one piece: POST /chat -----------------------------------------------------
+
+
+def once(body, session, answer: Callable[[], dict], reply: Callable[[str], dict]) -> dict:  # noqa: ANN001
+    """The non-streaming route's hook, the stream's own in one piece: `answer()`
+    is the turn's response as a dict, run with the directives in force and its
+    prose reshaped; a directive, a cancel or a choice is `reply(text)` instead,
+    no search and no model. The held list and the choice go back in the body."""
+    turn = begin(body, session)
+    if turn is not None and turn.reply is not None:
+        return {**reply(turn.reply), "held": turn.held, "asks": list(CHOICES) if turn.asks else []}
+    with chat_directives.scope(turn):
+        out = answer()
+    if turn is None:
+        return out
+    shape = _Shape(turn, body.question)
+    shape.raw = str(out.get("ai_response") or "")
+    fixed = _regrounded({"sentences": out.get("sentence_grounding")}, shape.keys).get("sentences")
+    return {**out, "ai_response": shape.finished(), "sentence_grounding": fixed or out.get("sentence_grounding") or [], "held": turn.held, "asks": list(CHOICES) if turn.asks else []}
 
 
 # The Guide: /help/ask/stream --------------------------------------------------
