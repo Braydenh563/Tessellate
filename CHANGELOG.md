@@ -94,6 +94,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Search: an operator with no value yet (`tag:` as it is typed) narrows nothing, where the Semantic list searched the word "tag" (L-ui-modernisation-433).
 - Full backup: the zip now carries meeting recordings and the skills folder, which a restore onto a new machine lost (L-general-447).
 - Security: an upload content type no longer lifts a JSON route to the 320 MB body cap; the cap follows the route's own body (L-general-452).
+- Privacy: a bookmark or recording made in a private space now shows as "a private bookmark" or "a private recording" in the activity log and audit (L-general-448).
 - Calendar: a missing holidays package answers no holidays, labelled, instead of a 500 on every open (L-ui-modernisation-423).
 - Capture: choosing, pasting or dropping a file attaches it again; the hand-off had landed on the lazy stand-in at boot and every attach threw (L-general-460).
 - Export: the notes CSV guards every cell against spreadsheet formulas, as the activity log export already did (L-ui-modernisation-416).
