@@ -148,9 +148,10 @@ def test_stop_is_disabled_once_a_script_has_nothing_left_to_run() -> None:
     #: The worker counts its own timers and says when the last one is gone.
     assert "t:'idle'" in sandbox and "pending:" in sandbox
     code = with_pieces("documents-code.js")
-    listener = code[code.index('if (data.t === "done")') : code.index('if (data.t !== "log") return;')]
+    #: The listener is a table keyed by `t` since L-documents-232: `done` and `idle` are two of its rows.
+    listener = code[code.index("  done(data) {") : code.index("  test(data) {")]
     assert 'docRunSetStatus("Finished.", false)' in listener
-    assert 'data.t === "idle"' in listener
+    assert "  idle() {" in listener
 
 
 def test_no_class_is_written_onto_the_engines_own_dom() -> None:

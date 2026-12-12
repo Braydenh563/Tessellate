@@ -132,11 +132,11 @@ def _only_the_start(read: int, whole: int) -> str:
 def _said(changes: list[tuple[str, str]]) -> str:
     words = [(a, b) for a, b in changes if a not in ("sentence starts", "i", "day names")]
     if not changes:
-        return "Atlas's assistant read it through and found nothing to change. Rewording needs a model."
+        return "Atlas read it through and found nothing to change. Rewording needs a model."
     parts = []
     if words:
         shown = ", ".join(f"“{a}” to “{b}”" for a, b in words[:4])
         parts.append(f"put right {len(words)} spelling{'s' if len(words) != 1 else ''} ({shown})")
     if any(a in ("sentence starts", "i", "day names") for a, _ in changes):
         parts.append("raised the capitals")
-    return "Atlas's assistant " + " and ".join(parts) + ", with no model. Rewording needs one."
+    return "Atlas " + " and ".join(parts) + ", with no model. Rewording needs one."

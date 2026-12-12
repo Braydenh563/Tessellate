@@ -1536,3 +1536,13 @@ function editorHandleInput(textarea, typed = false) {
   if (editorHandleInput.fenceOpens(textarea, typed)) editorOpenMenu(textarea, "```");
 }
 
+//: A typed "```" at a line start opens the language step (L-documents-236), unless it is a block's closing fence:
+//: an odd number of fences above means the caret is inside one. Typed only: a paste ends in a fence too.
+//: Beside its function: editor.js loads lazily, so a boot file setting it threw on load (companionscroll sweep).
+editorHandleInput.fenceOpens = (textarea, typed) => {
+  const token = typed && editorTokenAt(textarea, "```");
+  if (!token) return false;
+  const above = String(textarea.value || "").slice(0, token.start);
+  return (above.match(/^```/gm) || []).length % 2 === 0;
+};
+

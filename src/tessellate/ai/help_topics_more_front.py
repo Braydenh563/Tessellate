@@ -518,7 +518,7 @@ FRONT_TOPICS: list[dict] = [
     {
         "id": "search-index",
         "keywords": (
-            "search relevance", "minimum similarity", "above-average margin",
+            "search relevance", "search sensitivity", "tune search sensitivity", "minimum similarity", "above-average margin",
             "search engine", "semantic search", "embedding model", "re-index",
             "embedding models", "multilingual search", "change embedding model",
             "pull a model", "pull a model by name", "found on this computer",

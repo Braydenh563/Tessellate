@@ -77,6 +77,7 @@
     if (id !== notesRailId && (id == null || Number.isFinite(id))) {
       notesRailId = id;
       notesSpy.last = id;
+      window.notesRailScrollPick = id; // drawNotesRail waits for the scroll to rest before asking about it (L-general-508)
       scheduleNotesRail();
     }
   }

@@ -44,7 +44,8 @@ def test_proofreading_never_rewords_or_touches_links_names_and_style(kept):
 def test_improve_proofreads_with_no_model_and_says_who_did_it(client):
     body = client.post("/entries/improve", json={"text": "we shoud go on tuesday", "mode": "proofread"}).json()
     assert body["improved"] == "We should go on Tuesday" and body["by"] == "composer"
-    assert body["said"].startswith("Atlas's assistant put right 1 spelling") and "no model" in body["said"], body["said"]
+    #: L-chat-558: the composer speaks as Atlas, never as its assistant.
+    assert body["said"].startswith("Atlas put right 1 spelling") and "no model" in body["said"], body["said"]
     refused = client.post("/entries/improve", json={"text": "we shoud go", "mode": "rewrite"})
     assert refused.status_code == 503 and "Proofread works without one" in refused.json()["detail"]
 

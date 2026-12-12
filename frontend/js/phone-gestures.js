@@ -150,7 +150,8 @@
       build: (card) => {
         const list = document.createElement("ul");
         list.className = "entry-list note-page-list";
-        const item = entryItem(entry, { actions: true });
+        //: The card hosts its controls: the actions move out of the list into the bar below.
+        const item = entryItem(entry, { actions: true, host: card });
         item.querySelector(".entry-content")?.classList.remove("entry-clamped");
         item.querySelector(".entry-more")?.remove();
         dropRepeatedTitle(item, title);
@@ -182,7 +183,7 @@
     if (!entry || !old) return;
     //: An open note page was drawn by `entryItem`, so the file is in; fetched here all the same.
     if (!window.entryItem) return ensureModule("entryCard").then((ok) => (ok && window.entryItem ? refreshNotePageNow(ids) : lazyLoadFailed("Notes")));
-    const fresh = entryItem(entry, { actions: true }).querySelector(".entry-content");
+    const fresh = entryItem(entry, { actions: true, host: old.closest(".note-page-list").parentElement }).querySelector(".entry-content");
     if (!fresh) return;
     fresh.classList.remove("entry-clamped");
     dropRepeatedTitle(fresh.parentNode || fresh, entry.title || noteNamePlain(entry.content, 80) || "Note");

@@ -41,8 +41,8 @@ from tessellate.ai import composer_ages, composer_answer, composer_nth, composer
 from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_refer, composer_tally
-from tessellate.ai.composer_lists import clean
 from tessellate.ai import recognise as recogniser, recognise_questions
+from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
     _DAYS_PLURAL, _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
@@ -106,11 +106,9 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     if isinstance(cue, _MoneyCue):
         #: "what does the hotel cost" is about the hotel; "cost" is the ask.
         stems -= {composer._stem(w) for w in ("cost", "price", "pay", "paid", "charge", "much")}  # noqa: SLF001
-    #: A timing or kind word counts less than the subject ("when are the
-    #: designs coming": the designs, not the plumber who is coming).
+    #: A timing or kind word counts less than the subject ("when are the designs coming": the designs, not the plumber who is coming).
     weight = composer_select._term_weights(sorted(stems))  # noqa: SLF001
-    #: A note a newer one corrects says the old value: "when's the dentist
-    #: now" is the moved slot, not the first booking (stress run 2026-10-30).
+    #: A note a newer one corrects says the old value: "when's the dentist now" is the moved slot, not the first booking (stress run 2026-10-30).
     old = composer_select.superseded(composer.subject_terms(clean(question)), list({id(f.view): f.view for f in facts}.values()))
 
     #: "is the dentist tomorrow" is about the note titled Dentist, though a to-do line is the one to say "dentist" (bt-compcomp-1109 item 3).
@@ -126,8 +124,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     going_on = re.compile(rf"\b{re.escape(going.group(1))}\b", re.I) if going else None
     now_ask = bool(_WHEN_NOW.match(clean(question))) and _TODAY.get() is not None
     last_ask = bool(_WHEN_LAST.match(clean(question)))
-    #: "what is Project Atlas" is the note titled that, whatever other note repeats the name (round 1 D1).
-    #: Only a "what/who is X" ask: any other ask is weighed by what the lines say (review 1).
+    #: "what is Project Atlas" is the note titled that, whatever other note repeats the name (round 1 D1); only a "what/who is X" ask (review 1).
     titled_views = {id(f.view) for f in facts if names_a_thing and _defines(f.view, subject_words) == 2}
     defined = _defining(subject_words if names_a_thing else [])
 
@@ -144,15 +141,11 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         newest_own = _sentence_day(f) if latest else date.min
         #: The sentence that holds the ask's own verb, in a note that holds the rest of the subject (R9-2).
         says_it = _says_the_ask(f, words, asks, stems, predicate)
-        #: "when did I bake banana bread": the sentence that says the whole
-        #: doing leads, whatever else the note holds (audit 1031 C16).
+        #: "when did I bake banana bread": the sentence that says the whole doing leads, whatever else the note holds (audit 1031 C16).
         acts = bool(did_ask and stems and all(composer._holds(st, set(f.sentence.words)) for st in stems))
-        #: A sentence that is itself a question answers none ("What are you reading
-        #: at the moment?" in an ice-breakers note, audit 1031 C18).
+        #: A sentence that is itself a question answers none ("What are you reading at the moment?" in an ice-breakers note, audit 1031 C18).
         asked_back = f.sentence.text.rstrip().endswith("?")
-        #: A bare list item ("Passport") is no news of a subject: prose leads a
-        #: latest ask. Said in the tuple itself: CodeQL lost the local in this
-        #: closure and read it as possibly unset.
+        #: A bare list item ("Passport") is no news of a subject: prose leads a latest ask. Said in the tuple itself: CodeQL lost the local in this closure and read it as possibly unset.
         titled = id(f.view) in titled_views
         #: The sentence that says the doing ("Currently reading Piranesi") beats the note that is only about it.
         doing_now = _says_now(going_on, f)
@@ -275,8 +268,7 @@ def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
         return False
     text = _unfilled(lead.sentence.text.strip().rstrip(".!"))
     if recognise_questions.set_for_later(text):
-        #: "Booked for 14 November" is a day set, not a thing done: said as
-        #: the day itself, never read back a year ("Back in November 2025").
+        #: "Booked for 14 November" is a day set, not a thing done: said as the day itself, never read back a year ("Back in November 2025").
         return False
     if re.match(r"(?:finally|then|eventually|also|at last)\s+\w+ed\b", text, re.I):
         #: "Finally finished the 5k": the writer did it.
@@ -287,13 +279,10 @@ def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
     if mine:
         body = mine.group(1)
     day = lead.view.written
-    #: A thing done is in the past of the note that tells it: "Planted
-    #: tomatoes on 5 October" in a note of 30 October is this year's 5 October,
-    #: never next year's (2026-10-30 sweep).
+    #: A thing done is in the past of the note that tells it: "Planted tomatoes on 5 October" in a note of 30 October is this year's 5 October, never next year's (2026-10-30 sweep).
     #: Read against the later of written and edited (E17): a log line added at an edit is no older than it.
     for found in _spans(body, factgraph._anchor(lead.view.note) or lead.view.written, "past"):
-        #: "Called mum, she is coming for Christmas": a day a preposition of
-        #: aim leads is where something is headed, not the day it happened
+        #: "Called mum, she is coming for Christmas": a day a preposition of aim leads is where something is headed, not the day it happened
         #: (audit 1031 C9); the note's own day stands.
         if _AIMED_AT.search(body[:found.start]):
             continue
@@ -591,8 +580,7 @@ def _single_cue(kind: str, asked: str) -> re.Pattern | None:
     if kind in _SINGLE_CUES:
         return _SINGLE_CUES[kind]
     if recognise_questions.event_window_asked(asked):
-        #: "is my dentist appointment tomorrow": the line that holds the day leads, not the one that names the
-        #: appointment (W8B 1111); its verdict reads the first line.
+        #: "is my dentist appointment tomorrow": the line that holds the day leads, not the one that names the appointment (W8B 1111); its verdict reads the first line.
         return _SINGLE_CUES["when"]
     if _ROLE_ASK.match(asked):
         return _ROLE_CUE
@@ -731,8 +719,7 @@ def _who_many(out: _Out, name: str, found: list, today: date) -> None:
             body = f"your {v.title} note has {body}"
         body = re.sub(r"^(You|Your)\b", lambda m: m.group().lower(), body)
         told.append(f"{_lead_day(v.written, today)}{body}." if _TIMED.get() else f"{body[:1].upper() + body[1:]}.")
-        #: Each line cites its own note (second eye F2: one row, for the lead,
-        #: stood behind sentences taken from several notes).
+        #: Each line cites its own note (second eye F2: one row, for the lead, stood behind sentences taken from several notes).
         out.rows.append({"sentence": body, "note_id": v.note.get("source_id", v.id), "source": s2.text, "start": s2.start, "end": s2.end, "score": 1.0, "digest": True})
     out.lines.append(" ".join(told))
     if line := composer_entity.card(name, found, today):
@@ -789,8 +776,7 @@ def _who(out: _Out, name: str, views, names: set[str], today: date) -> bool:
     found = _who_found(name, views)
     if not found:
         return False
-    #: The note about the person leads, whatever order the search gave
-    #: (audit 1030 Z11: "who is Sara" led with a gift list's "Sara: a jazz record").
+    #: The note about the person leads, whatever order the search gave (audit 1030 Z11: "who is Sara" led with a gift list's "Sara: a jazz record").
     found.sort(key=lambda vs: -_defines(vs[0], name.split()))
     view, s = found[0]
     fact = _titled_body(view, name, s) or _who_fact(view, s)
@@ -936,8 +922,7 @@ def _stands_for(out: _Out, abbr: str, views: list, today: date) -> bool:
     if found is None:
         return False
     view, sentence, both = found
-    #: Said outright ("Cloud Computing (CC)") or only seen beside it: the
-    #: second is a reading, and the answer says so.
+    #: Said outright ("Cloud Computing (CC)") or only seen beside it: the second is a reading, and the answer says so.
     line = PHRASES["stands_for" if both else "stands_for_seen"].format(abbr=abbr, phrase=phrase, name=_your_note(view), day=_day(view.written, today))
     out.lines.append(line[:1].upper() + line[1:])
     out.rows.append(_row(line.rstrip("."), Fact(view, sentence, "", phrase)))
@@ -1039,8 +1024,7 @@ def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date
     #: A superlative over a table, a count of a list, a distance on a day (R9-10).
     if composer_tally.answer(out, asked, views) or composer_credit.answer(out, asked, views) or composer_label.answer(out, asked, views) or composer_each.answer(out, asked, views):
         return True
-    #: The question's slot (a tick, an open task, a dated line) is what
-    #: answers it, or the answer says no note holds it (audit 1029 rank 19).
+    #: The question's slot (a tick, an open task, a dated line) is what answers it, or the answer says no note holds it (audit 1029 rank 19).
     if composer_money.sums_a_measure(question) and composer_money.answer(out, question, views, today):
         return True
     if composer_sum.most(out, question, views, today):
@@ -1049,8 +1033,7 @@ def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date
         return True
     if composer_sum.answer(out, question, views, today):
         return True
-    #: A day, a count or a filing worked out from the notes (probes P10 to
-    #: P13); when the notes do not hold what it needs the ordinary shapes
+    #: A day, a count or a filing worked out from the notes (probes P10 to P13); when the notes do not hold what it needs the ordinary shapes
     #: still answer.
     computed = composer_lists.computed_kind(asked)
     return bool(computed and composer_lists.answer(out, computed, asked, views, today))
@@ -1325,9 +1308,7 @@ def _defining_first(asked: str, members: list) -> list:
     typed = [w for w in re.findall(r"[\w'-]+", asked.lower()) if any(t.startswith(w) or w.startswith(t) for t in terms)]
     rank = {id(v): max(_defines(v, terms), _defines(v, typed)) for v in members}
     best = max(rank.values())
-    if not best:
-        return members
-    return _lead_then_rest(members, rank, best, terms)
+    return _lead_then_rest(members, rank, best, terms) if best else members
 
 
 def _lead_then_rest(members: list, rank: dict, best: int, terms: list[str]) -> list:
