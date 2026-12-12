@@ -168,7 +168,8 @@ def test_dashboard_grid_yields_between_widgets_and_a_newer_render_wins():
     assert "const gen = (renderDashboard.gen = (renderDashboard.gen || 0) + 1);" in body
     loop = body.split("for (const name of layout.order) {", 1)[1].split("grid.appendChild(card);", 1)[0]
     flat = " ".join(loop.split())
-    assert "if (performance.now() - sliceStart > DASH_SLICE_MS) { await dashYield(); if (gen !== renderDashboard.gen) return; sliceStart = performance.now(); }" in flat
+    #: 276f4377f (L-general-520) added a second stop after the yield: a dashboard left hidden mid-draw asks for no more widgets.
+    assert "if (performance.now() - sliceStart > DASH_SLICE_MS) { await dashYield(); if (gen !== renderDashboard.gen) return; if (renderDashboard.away()) return void (renderDashboard.drawn = null); sliceStart = performance.now(); }" in flat
     # The check comes before anything is appended, so a stale render adds no card to the newer grid.
     assert flat.index("await dashYield();") < flat.index("document.createElement")
 
