@@ -10963,6 +10963,31 @@ body.printing-doc #doc-preview p,
   min-width: 0;
 }
 
+/* **A phone's row wraps instead of running off the card** (L-whiteboard-110).
+   The 20rem title track plus the counts and the menu were 584px wide inside a
+   337px card at 390px (measured), so the menu sat off the right edge. Under
+   600px the title takes what is left of the first line, the counts drop to a
+   line of their own, and the menu stays at the right. */
+@media (max-width: 599.98px) {
+  .library-list .library-board-card {
+    flex-wrap: wrap;
+  }
+
+  .library-list .library-board-card .library-card-title {
+    flex: 1 1 0;
+  }
+
+  .library-list .library-board-card .library-card-meta {
+    flex: 1 0 100%;
+    order: 3;
+    justify-content: flex-start;
+  }
+
+  .library-list .library-board-card .library-card-menu {
+    order: 2;
+  }
+}
+
 .library-image-usage-lead {
   flex: 0 0 auto;
 }
