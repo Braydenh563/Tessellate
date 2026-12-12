@@ -5719,7 +5719,7 @@ def test_a_date_or_time_field_is_the_picker_recipe() -> None:
     selects = with_pieces("sheets-selects.js")
     boot = selects[selects.index("function watchForSelects()"):]
     boot = boot[: boot.index("new MutationObserver")]
-    assert 'querySelectorAll(\'input:is([type="date"], [type="time"])\')' in boot and "enhanceDateField(field)" in boot
+    assert 'querySelectorAll(\'input:is([type="date"], [type="time"], [type="datetime-local"])\')' in boot and "enhanceDateField(field)" in boot
     body = selects[selects.index("function enhanceDateField(input)"):]
     body = body[: body.index("\n}\n")]
     for need in ('Object.defineProperty(input, "value"', "input.focus = (options) => opener.focus(options)",

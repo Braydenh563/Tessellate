@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
+| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 9 | 0 | 0 | 0 | 9 |
-| all | 0 | 16 | 0 | 0 | 0 | 16 |
+| all | 0 | 15 | 0 | 0 | 0 | 15 |
 
 ## graph
 
@@ -35,7 +35,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## ui-modernisation
 - [ ] **L-ui-modernisation-411** `ui-modernisation` open, M: Settings, Models extras cards (owner: 'some areas of poor ui'): the warning line runs off the card on one line with its icon drawn as a broken bold A over the text; the llama-cpp-python card's note is developer prose (wheels, CUDA/ROCm, owning load/unload) over three lines; Install shows on a card marked Not ready yet; '2 of 3 installed ... Not installable in one click yet. The package below says what is left.' Then a ux-auditor pass over Settings. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 - [ ] **L-ui-modernisation-412** `ui-modernisation` open, S: Collapsed notes sidebar: the flyout's pin button takes no hover or click, so the sidebar cannot be pinned open again; the flyout is also see-through over the Ask page behind it (owner screenshot). From owner 2026-12-12.
-- [ ] **L-ui-modernisation-413** `ui-modernisation` open, S: New meeting's When field opens the native Windows date-time picker, not the app's own (owner: not custom one): enhanceDateField in sheets-selects.js takes date and time inputs but not datetime-local, used by meetings.js:156, entry-card.js:142 and reminder-edit.js:31. From owner 2026-12-12.
 
 ## timeline
 - [ ] **L-timeline-20** `timeline` open, M: A State or region setting in Settings (beside language): the calendar's public holidays (GET /timeline/holidays), the agenda and holiday phrases in chat and search (recognise_windows holiday_day) use that subdivision's dates from the holidays library; unset keeps the most-states day (L-timeline-19). Help, Guide topic and manual parity move with it. From owner 2026-12-12 (chat): yes add the state setting to 222.
