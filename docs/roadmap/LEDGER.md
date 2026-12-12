@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 25 | 0 | 0 | 0 | 25 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 52 | 0 | 0 | 0 | 52 |
-| all | 0 | 84 | 0 | 0 | 0 | 84 |
+| general | 0 | 51 | 0 | 0 | 0 | 51 |
+| all | 0 | 83 | 0 | 0 | 0 | 83 |
 
 ## graph
 
@@ -81,7 +81,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-443** `general` open, S: Library OCR region bar ("15% x 17% of page 1", library-ocr-regions.js:535): the Read text and Describe buttons differ in width and height, Read text wraps to two lines (owner: buttons not same size or height). From owner 2026-12-12.
 - [ ] **L-general-444** `general` open, S: Companion speech popup: the inline act button ("Set a reminder") sits on the text line with no gap, is taller than the line so the last line's leading jumps, and the bubble has no space between text and act; acts go on their own row below the text with token spacing, button at the bubble's control height. From owner 2026-12-12.
 - [ ] **L-general-445** `general` open, M: Dashboard widgets keep changing column and row between visits and renders (owner screenshot: Stopwatch and Convert in column 1, an alarm form in column 2 with a gap below, Calculator in column 3); a widget's place must hold steady across renders, resizes and widget loads, and only the user's own arrangement moves it. From owner 2026-12-12.
-- [ ] **L-general-451** `general` open, M: Board title tokens in FTS segments and upload original names stored in clear when created inside a private space. From deep-audit-backend 2026-12-12. Evidence: entries_fts_data/search_index_data held board title; media_uploads.original_name clear; manager_private.py:396
 - [ ] **L-general-465** `general` open, M: Long notes stall the notes list and editor (long tasks up to 761 ms). From deep-audit-notes 2026-12-12 #6. Evidence: 4x CPU 211 notes: list open 575 ms task, scroll 65 long tasks max 635 ms; editor 36k note opens 3471 ms
 - [ ] **L-general-468** `general` open, M: No-model answers state a list cap as the count; broken English in category answer. From deep-audit-notes 2026-12-12 #9. Evidence: no-model chat: 'You wrote 40 notes today' for ~199; '40 unticked' for >120; '24 notes' Uncategorised >203
 - [ ] **L-general-469** `general` open, M: Composer drops qualifiers (private, in the bin) and falls back to the total; exact title not ranked first. From deep-audit-notes 2026-12-12 #10. Evidence: 'how many private notes' and 'in the bin' answer 'You have 199 notes'; exact title not first
