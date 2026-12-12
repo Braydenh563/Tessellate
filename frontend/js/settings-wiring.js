@@ -241,6 +241,8 @@ lockSeen.quiet = () => document.body.classList.toggle("notebook-locked", !$("loc
 lockSeen.quiet();
 new MutationObserver(() => {
   lockSeen.quiet();
+  // The window title is bare while that class is on, so it repaints with it.
+  paintTitle();
   if (lockSeen.shown === !$("lock-overlay").classList.contains("hidden")) return;
   lockSeen.shown = !lockSeen.shown;
   if (!lockSeen.shown) {
@@ -261,8 +263,6 @@ new MutationObserver(() => {
     $("lock-password").focus();
   }
 }).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class", "data-mode"] });
-//: The window title is bare while that class is on, so it repaints when the class moves.
-new MutationObserver(() => paintTitle()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 paintTitle();
 
 // **Locking has to reach every open tab, not just the one you clicked in.**
