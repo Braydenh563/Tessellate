@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Renaming or merging a tag to an empty name now says "The new tag name can't be empty." and names the field. (L-general-478)
 - A file dropped on the page is now named "Importing dropped files", not "Importing from Obsidian". (L-general-477)
 - Opening the Library no longer logs an unhandled "Transition was skipped" error. (L-general-475)
 - Next and Previous on the notes pager now land at the top of the new page with focus on its first note. (L-general-472)
