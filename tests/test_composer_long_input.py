@@ -250,3 +250,27 @@ def test_the_route_searches_the_focused_question(monkeypatch):
     with pytest.raises(RuntimeError):
         retrieve._search_notes(None, "I'm trying to remember something. Who owns the press release?", found, [], None, None)
     assert seen and "remember" not in seen[0] and "press release" in seen[0]
+
+
+# --- a title kept in the title field (L-chat-427) ---------------------------------------------------
+
+TITLED = [{"id": 9, "title": "Dentist", "content": "Check-up booked for the 21st at 3pm with Dr Patel. Bring the insurance card.", "created_at": "2026-12-01T10:00:00", "tags": []}, *NOTES[1:]]
+
+
+def test_a_note_titled_only_in_its_title_field_is_found_and_named():
+    result = composer.compose("when is my dentist appointment", TITLED, today=TODAY)
+    assert "21st at 3pm" in result["text"] and "Dentist" in result["text"]
+
+
+def test_a_title_field_note_is_found_inside_a_long_message():
+    question = 'my mum said "you never go to the dentist" lol. when is my dentist appointment'
+    result = composer.compose(question, TITLED, today=TODAY)
+    assert "21st at 3pm" in result["text"]
+    assert "mum" not in result["text"]
+
+
+def test_a_title_already_in_the_body_is_not_doubled():
+    notes = [{"id": 1, "title": "Dentist", "content": "# Dentist\nCheck-up on the 21st.", "created_at": "2026-12-01T10:00:00", "tags": []}]
+    from tessellate.ai import composer_frame
+
+    assert composer_frame.with_titles(notes)[0] is notes[0]
