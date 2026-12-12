@@ -65,8 +65,8 @@ def test_a_map_never_presses_a_board_only_action_key():
 
 
 def test_escape_leaves_a_text_box_selected_rather_than_typing_on():
-    start = WB.index('content.on("keydown", function (event) {')
-    handler = WB[start : WB.index('content.on("pointerdown"', start)]
+    start = WB.index('on("keydown", function (d, event) {')
+    handler = WB[start : WB.index('on("pointerdown"', start)]
     esc = handler[handler.index('event.key === "Escape"') :]
     assert esc.index("this.blur()") < esc.index("return;")
     assert 'selectWbItem("object", d.id)' in esc

@@ -165,13 +165,33 @@
 
   // --- loading -------------------------------------------------------------------
 
-  async function wbLoadLibrary({ force = false } = {}) {
+  //: The built-in sets drawn open until the person folds them.
+  const WB_LIB_OPEN = ["templates", "maps", "general", "flowchart"];
+  //: Set keys whose fetch failed this session: not asked again by a render.
+  const wbLibTried = new Set();
+
+  //: **A built-in set is fetched when it is shown** (L-general-497: a board
+  //: opened with its Library side open fetched all 16 sets, 133 KB and 16
+  //: requests, for four open folds): the open folds, the sets a favourite or
+  //: a recent tile comes from, the two template sets (the new-board galleries
+  //: read them), and every set for a search or a swap (`all`).
+  function wbLibWantSets(all = false) {
+    const lib = wbLibState.lib;
+    const used = new Set();
+    for (const [ref, mark] of Object.entries(lib?.marks || {})) if (mark?.favourite) used.add(ref.split("/")[0]);
+    for (const r of lib?.recent || []) used.add(String(r).replace(/^builtin:/, "").split("/")[0]);
+    const open = (key) => wbLibFolds.has(`set:${key}`) ? wbLibFolds.get(`set:${key}`) : WB_LIB_OPEN.includes(key);
+    return (lib?.sets || []).filter((s) => s.key !== "icons" && !wbLibState.isOff(s.key) && !wbLibSets.has(s.key)
+      && (all || wbLibState.libQuery || open(s.key) || used.has(s.key) || ["templates", "maps"].includes(s.key)));
+  }
+
+  async function wbLoadLibrary({ force = false, all = false } = {}) {
     //: **A first open waits on skeletons, not on nothing** (INBOX 596, the
     //: owner: "some skeleton loaders are missing like on the dashboard"): the
     //: index and each set are fetched before a tile is drawn, and the list sat
     //: empty the whole while. `showSkeletons` draws only into an empty list, so
     //: a reopen keeps the tiles it has; `wbRenderLibrary` clears them.
-    if (!wbLibState.lib || force || (wbLibState.lib.sets || []).some((s) => s.key !== "icons" && !wbLibSets.has(s.key) && !wbLibState.isOff(s.key))) {
+    if (!wbLibState.lib || force || wbLibWantSets(all).length) {
       showSkeletons(document.getElementById("wb-lib-list"), 6);
     }
     if (!wbLibState.lib || force) {
@@ -183,13 +203,13 @@
         return;
       }
     }
-    const sets = (wbLibState.lib.sets || []).filter((s) => s.key !== "icons" && !wbLibState.isOff(s.key));
-    await Promise.all(sets.filter((s) => !wbLibSets.has(s.key)).map(async (s) => {
+    await Promise.all(wbLibWantSets(all).map(async (s) => {
       try {
         const res = await api(`/board-library/${s.key}.json${lazyAssetStamp()}`, { silent: true });
         wbLibSets.set(s.key, await res.json());
       } catch {
         // A set that does not load is left out; the rest still show.
+        wbLibTried.add(s.key);
       }
     }));
     //: The tiles are drawn by whiteboard-templates.js (`wbThumbSvg`), later in this bundle (`boards`): a
@@ -480,6 +500,7 @@
       wbLibFolds.set(key, details.open);
       if (key === "set:icons" && details.open && !wbLibState.libIcons) wbLoadIcons().then(() => wbRenderLibrary());
       if (key.startsWith("set:drawio-") && details.open && !wbLibSets.has(key.slice(4))) wbLoadShapeSets([key.slice(4)]);
+      if (details.open && (wbLibState.lib?.sets || []).some((s) => `set:${s.key}` === key && !wbLibSets.has(s.key))) wbLoadLibrary();
     });
     host.append(details);
   }
@@ -534,6 +555,7 @@
       wbLibGroup(list, "search", found.length ? `Results for "${query}"` : "Nothing matches", found);
       if (!map && !wbLibState.libIcons && !wbLibState.isOff("icons")) wbLoadIcons().then(() => wbRenderLibrary());
       if (!map) wbLoadShapeSets();
+      if (wbLibWantSets(true).some((s) => !wbLibTried.has(s.key))) wbLoadLibrary({ all: true });
     } else {
       const byRef = new Map(all.map((e) => [e.ref, e]));
       const favourites = all.filter((e) => e.favourite);
@@ -544,11 +566,18 @@
       //: happened to arrive in. On a map too (INBOX 596): `wbLibFits` leaves a
       //: map the one built-in set that applies there, its templates, which are
       //: branches; an empty set draws nothing.
-      const order = (wbLibState.lib.sets || []).map((x) => x.key);
       const shapeSets = (wbLibState.lib.shape_sets || []).filter((s) => !wbLibState.isOff(s.key));
-      const sets = [...wbLibSets].filter(([key]) => order.includes(key) && !wbLibState.isOff(key)).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
-      for (const [key, set] of sets) {
-        wbLibGroup(list, `set:${key}`, set.name, all.filter((e) => e.group === `set:${key}`), { open: ["templates", "maps", "general", "flowchart"].includes(key) });
+      for (const s of wbLibState.lib.sets || []) {
+        const set = !wbLibState.isOff(s.key) && wbLibSets.get(s.key);
+        if (set) wbLibGroup(list, `set:${s.key}`, set.name, all.filter((e) => e.group === `set:${s.key}`), { open: WB_LIB_OPEN.includes(s.key) });
+        //: Not fetched yet: its header and count, filled when it is opened (`wbLibWantSets`).
+        else if (!map && s.key !== "icons" && !wbLibState.isOff(s.key)) {
+          //: Seen only while its fold is open, which is while it loads.
+          const note = document.createElement("p");
+          note.className = "muted wb-lib-note";
+          note.textContent = "Loading…";
+          wbLibGroup(list, `set:${s.key}`, s.name, [], { open: false, extra: note, count: s.count });
+        }
       }
       if (!map) {
         const iconsOpen = wbLibFolds.get("set:icons") === true;

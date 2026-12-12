@@ -1,6 +1,25 @@
 // dashboard-widgets.js: dashboard widget list and layout, out of dashboard.js (L-world-class-914 size cap).
 // Classic script, loaded right after dashboard.js, so top-level order is unchanged.
 
+//: What a drawn dashboard was drawn from, for the warm visit's change check.
+renderDashboard.seen = (shape) => {
+  let stamp = "";
+  for (const e of allEntries) if ((e.edited_at || "") > stamp) stamp = e.edited_at;
+  return `${activeSpaceId()}|${allEntries.length}|${stamp}|${shape}`;
+};
+//: **A warm visit with nothing new keeps what it drew** (L-general-504: 16
+//: requests, the greeting, menus and every widget body rebuilt on each
+//: visit). A write (`notebook-written` empties `drawn`), a note changed
+//: elsewhere (the notes' stamp), another space or layout, or a minute gone
+//: draws it again.
+renderDashboard.fresh = () => {
+  const grid = $("dash-grid");
+  const last = renderDashboard.drawn;
+  return !!last && !!grid.querySelector(".dash-widget") && !grid.classList.contains("dash-filling")
+    && last.seen === renderDashboard.seen(dashGridShape(dashLayout())) && Date.now() - last.at < 60_000;
+};
+document.addEventListener("notebook-written", () => { renderDashboard.drawn = null; });
+
 async function renderDashboard({ refresh = false } = {}) {
   // The saved layout lives in preferences, after a page reload this can run
   // before startApp has fetched them. `loadPreferences` (settings-panes.js) is the shared
@@ -11,6 +30,7 @@ async function renderDashboard({ refresh = false } = {}) {
   //: The catalogue (app-features.js) loads beside the preferences, for Quick access.
   lazyScript("/js/app-features.js");
   await loadPreferences().catch(() => null);
+  if (refresh && renderDashboard.fresh()) return;
   const dashYield = mountWidgetBody.yield;
   renderDashboardGreeting();
   //: Three tasks, not one (L-world-class-354): the greeting, the menus and
@@ -31,6 +51,7 @@ async function renderDashboard({ refresh = false } = {}) {
   const layout = dashLayout();
   const shape = dashGridShape(layout);
   //: Not while a full draw is still filling: its settle is what shows the grid.
+  renderDashboard.drawn = { seen: renderDashboard.seen(shape), at: Date.now() };
   if (refresh && grid.dataset.shape === shape && grid.querySelector(".dash-widget") && !grid.classList.contains("dash-filling")) {
     refreshDashWidgets(grid);
     return;

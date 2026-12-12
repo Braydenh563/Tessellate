@@ -875,7 +875,7 @@ function startApp() {
     applyStatusClock();
   });
   const entriesReady = step("load entries", loadEntries);
-  onSurface("notes", () => { loadRecentQuestions(); loadAskHistoryBadge(); loadSuggestions(); loadMostUsed(); });
+  onSurface("notes", () => { loadRecentQuestions(); loadAskHistoryBadge(5000); loadSuggestions(); loadMostUsed(); });
   const templatesReady = step("load templates", loadTemplates);
   templatesReady.then(() =>
     step("set up chat options", () => onSurface("chat", () => {
