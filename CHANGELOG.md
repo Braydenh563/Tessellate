@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: "this week" is Monday to today in every answer: the weekly review, the count and "what happened this week" agree, and a weekend "this week" ahead is said as the next seven days; "what reminders do I have" counts every open reminder, so its head matches the list and the table (L-chat-484).
 - Chat: a follow-on slot question keeps its subject: "where does he climb" and "is he moving" after a Jonas turn read "he" as Jonas, a bare "how heavy" after "how heavy is my squat" is that question again, and "how do my two voice memo ideas differ" sets both ideas side by side instead of the Guide's Answer style topic (L-chat-562).
 - Chat: "uncategorised notes", "notes without a category" and "unfiled notes" list the notes with no category; "what is left" counts every unticked item past the newest 400 notes; a category answer leaves archived notes out (L-general-526).
 - Speed: the theme toggle no longer flushes style in the click (forced layout 148/227/50 to 0 ms at 4x) and closing Find focuses its opener 50 ms later (74/99/80 to 0 ms); the help popover reads all its boxes before its writes (L-general-501, 502, 503).

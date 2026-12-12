@@ -243,8 +243,9 @@ def window(question: str, today: date) -> tuple[date, date, str] | None:
         # two; a student asking on Sunday night means the next seven
         # (dogfood 2026-10-25 round 2, item 4).
         if phrase == "this week" and (found[1] - start).days <= 1:
-            #: The coming seven days, not the next calendar week: a weekend ask is the days ahead (C50).
-            return start, start + timedelta(days=6), phrase
+            #: The coming seven days, not the next calendar week: a weekend ask is the days ahead (C50),
+            #: said as such, so "this week" in an answer is only ever Monday to Sunday (L-chat-484).
+            return start, start + timedelta(days=6), "the next seven days"
         return start, found[1], phrase
     return None
 
