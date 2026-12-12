@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import question_noise
+from tessellate.ai import own_words, question_noise, variants
 from tessellate.core.lazyre import lazy_compile
 
 GROUPS: tuple[tuple[str, ...], ...] = (
@@ -122,8 +122,10 @@ def _vocabulary(extra: set[str] | frozenset[str] = frozenset()) -> set[str]:
 
 
 def fold_typo(word: str, vocab: set[str]) -> str | None:
-    """The known word a slip of `word` was meant to be, or None."""
-    if word in vocab or len(word) < 4 or word.isdigit():
+    """The known word a slip of `word` was meant to be, or None. A word of the
+    language ("rest" is not "reset") or one the notebook holds ("signup" is
+    not "sign") is meant as typed (L-general-181)."""
+    if word in vocab or len(word) < 4 or word.isdigit() or own_words.holds(word):
         return None
     room = question_noise.allowance(word)
     best, best_d = None, room + 1e-9
@@ -133,7 +135,14 @@ def fold_typo(word: str, vocab: set[str]) -> str | None:
         d = question_noise.distance(word, known)
         if d < best_d:
             best, best_d = known, d
-    return best
+    return best if best is None or _may_fold(word, best) else None
+
+
+def _may_fold(word: str, best: str) -> bool:
+    """A word of the language folds only to its own form ("plans" is "plan",
+    "devices" is "device"), never to another word ("rest" is not "reset")."""
+    own_form = word.startswith(best) or best.startswith(stem(word)) or stem(best) == stem(word)
+    return own_form or not variants.is_english(word)
 
 
 def _take_phrases(rest: str) -> tuple[list[list[str]], str]:
