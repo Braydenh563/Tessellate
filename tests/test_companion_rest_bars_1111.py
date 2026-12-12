@@ -81,7 +81,9 @@ def test_the_clip_follows_the_figure_to_rest_and_lifts_with_a_pull_or_a_throw() 
     assert move.index("nameMarkBuddyAloft.rest();") < move.index("nameMarkBuddyAloft(!overBars"), "put first (an instant move, or one of under a px, returns early), lifted after if it travels"
     assert move.index("nmb.perch = spot.kind") < move.index("nameMarkBuddyAloft.rest();"), "for the perch it is put on, not the one it left"
     aloft = _fn("nameMarkBuddyAloft")
-    assert "if (on) nameMarkBuddyAloft.rest();" in aloft, "landing from a glide puts the rest clip back (it used to clear the clip)"
-    assert "else band.style.clipPath = cut && nmb.ride ? nameMarkBuddyAloft.cut(nmb.ride) : \"\";" in aloft
+    # L-general-173: the band no longer swaps its overflow; landing re-lodges it and then puts the rest clip back.
+    land = aloft[aloft.index("const land = () => {"):]
+    assert land.index('nmb.aloft = "";') < land.index("nameMarkBuddyLodge();") < land.index("nameMarkBuddyAloft.rest();"), "landing from a glide puts the rest clip back (it used to clear the clip)"
+    assert 'if (nmb.ride) nameMarkBuddyLodge();\n  else band.style.clipPath = "";' in aloft, "lifted, it is cut to the bars on a ride (the lodge sets the cut) and whole off one"
     assert "nameMarkBuddyRide(null);\n      nameMarkBuddyAloft.rest(false);" in AV, "a pull lifts it before it is carried"
     assert 'buddy.classList.add("nm-buddy-dragging");\n  nameMarkBuddyAloft.rest(false);' in THROW, "and so does a throw"
