@@ -376,6 +376,21 @@ def canonical_ask(text: str) -> str:
     return text
 
 
+#: "schedule a study session for Saturday at 2pm": a session booked for a time is a reminder to have it
+#: (`app_acts` makes it), never the day's plan (`composer_plan`, L-chat-464).
+_SESSION = re.compile(
+    r"^(?:(?:please|pls|can you|could you|would you)\s+)*(?:schedule|book|set up|plan)\s+(?:in\s+)?(?:a |an |my |the |some )?"
+    r"(?P<what>[\w' -]{2,60}?)\s+(?:for|on|at)\s+(?P<when>.+)$", re.I)
+_SESSION_WORDS = ("session", "class", "lesson", "workout", "review")
+
+
+def session_ask(text: str) -> tuple[str, str] | None:
+    """(the session, when) of an ask to book one, or None."""
+    found = _SESSION.match(text)
+    what = " ".join(found.group("what").split()).strip(" .!?\"'“”‘’") if found else ""
+    return (what, found.group("when")) if what and what.lower().endswith(_SESSION_WORDS) else None
+
+
 def reminder_head(text: str) -> tuple[str, str | None]:
     """The text with a time said first moved last (where the time readers
     look), and the reminder phrase it opens with, or None."""

@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 5 | 0 | 0 | 0 | 5 |
+| chat | 0 | 3 | 0 | 0 | 0 | 3 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,16 +17,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 1 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 5 | 0 | 0 | 0 | 5 |
-| all | 0 | 11 | 1 | 0 | 0 | 12 |
+| all | 0 | 9 | 1 | 0 | 0 | 10 |
 
 ## graph
 
 ## chat
 - [ ] **L-chat-394** `chat` open, M: Vendor VADER (MIT; check the licence file and size) with the test_outbound_inventory, ruff and CodeQL exclusions BACKLOG L3880 lists; prove by an eval of at least 60 labelled sentences per task that it beats the 300-word lexicon on (a) tone from persona prompts, (b) the person's mood in a question so the persona answers to it, (c) intent routing; keep it only where the eval shows the gain, else extend the lexicon. Owner: the library meant is VADER, thought already bundled. From owner 2026-12-07 (anything audit). Evidence: CHAT_PLAN L399 decided 'polarity by a 300-word lexicon with negation scope (no VADER; dropped if no tested feature uses it)'; BACKLOG L3861 'vaderSentiment only where a test shows the gain'; BACKLOG L3880 records it once vendored at vendor/vaderSentiment.py (Brief 39) and stripped; the lexicon lives in ai/factgraph.py and insights.py. Lane 6, after the persona-voice lane.
-- [ ] **L-chat-402** `chat` open, S: Add a recording to the anything eval fixture and its agent rows. From L-chat-381. Evidence: tests/_anything_eval.py fixture holds no recording; list_everything reads Recording rows
 - [ ] **L-chat-405** `chat` open, S: Fold space names through the speller once a tool takes one. From L-chat-381. Evidence: names.py folds tag, category, board and note names; no tool takes a space name
 - [ ] **L-chat-409** `chat` open, S: Held directives: a real-model check of the prompt line (pirate, 24 hour time, British spelling) is unverified; tests use the fake transport. From INBOX-2026-12-07-held-context. Evidence: tests/test_chat_directives.py uses fake_ollama. Eval cases added (tests/test_held_directive_evals.py, skipped without a model); the GGUF is fetched into /tmp/memorymap-llama but `scratchpad/llama-dev.sh serve` stops at "No llama-server found, so there is nothing to run a model with" (the script never downloads a binary), so no number yet
-- [ ] **L-chat-464** `chat` open, M: Anything eval: the leftover Chat and agent rows (re03, mn02, mn03, mn07, mn11 to mn13) that no tool answers yet. From tests/test_anything_eval_1207.py:23. Evidence: tests/test_anything_eval_1207.py CHAT_FAILS re03 mn02 mn03 mn07 mn11 mn12 mn13 and AGENT_FAILS mn02 mn03 mn07 mn11 mn12 mn13 still fail (strict xfail, measured 2026-12-12 after L-chat-423; mn04 to mn06 now pass)
 
 ## whiteboard
 

@@ -29,6 +29,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
+from tessellate.ai import loose_match
 
 from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _keyword_context, _limit_arg, _readable
 
@@ -77,9 +78,10 @@ def _file_text(row) -> str:  # noqa: ANN001  # MediaUpload or Attachment
     return (getattr(row, "vision_ocr_text", None) or getattr(row, "ocr_text", None) or "").strip()
 
 
-def _matches(row, needle: str) -> bool:  # noqa: ANN001
+def _matches(row, needle: str, test=None) -> bool:  # noqa: ANN001
     """Every word of the query is somewhere in the name, caption or text, in any order; a plural
-    ("receipts") matches its singular, and a query that is one phrase still matches as one."""
+    ("receipts") matches its singular, and a query that is one phrase still matches as one.
+    `test` (a `loose_match` test) reads the same text by meaning instead."""
     if not needle:
         return True
     haystack = " ".join(
@@ -90,6 +92,8 @@ def _matches(row, needle: str) -> bool:  # noqa: ANN001
             _file_text(row),
         )
     )
+    if test is not None:
+        return test(haystack)
     lowered = haystack.lower()
     if needle in lowered:
         return True
@@ -149,10 +153,27 @@ def _attachment_row(attachment, entry, needle: str = "") -> dict:  # noqa: ANN00
     }
 
 
+def _stored_files(session: Session, source: str) -> list[tuple]:
+    """(row, its note or None) for every upload, then every attachment on a live, shared note, newest first."""
+    from tessellate.core.database import Attachment, Entry, MediaUpload
+
+    out: list[tuple] = []
+    if source != "attachment":
+        uploads = session.scalars(select(MediaUpload).where(MediaUpload.board_only.is_(False)).order_by(MediaUpload.id.desc()))
+        out += [(upload, None) for upload in uploads]
+    if source != "upload":
+        out += list(session.execute(
+            select(Attachment, Entry)
+            .join(Entry, Entry.id == Attachment.entry_id)
+            .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+            .order_by(Attachment.id.desc())
+        ).tuples())
+    return out
+
+
 def _search_files(session: Session, args: dict) -> dict:
     """Uploaded files by words, by `kind` (image, audio, file; or `upload` / `attachment` for the table) and by the day they were added."""
     from tessellate.ai.tools.everything import kind_of
-    from tessellate.core.database import Attachment, Entry, MediaUpload
 
     needle = str(args.get("query") or "").strip().lower()
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
@@ -165,26 +186,22 @@ def _search_files(session: Session, args: dict) -> dict:
     rows: list[dict] = []
     counts: dict[str, int] = {}
 
-    def take(row, made, build) -> None:  # noqa: ANN001
+    def take(row, made, build, test) -> None:  # noqa: ANN001
         kind = windows.file_kind(row)
-        if (wanted and kind != wanted) or not _matches(row, needle) or ((since or until) and not windows.inside([made], since, until)):
+        if (wanted and kind != wanted) or not _matches(row, needle, test) or ((since or until) and not windows.inside([made], since, until)):
             return
         counts[kind] = counts.get(kind, 0) + 1
         if len(rows) < limit:
             rows.append({**build(), "type": kind})
 
-    if source != "attachment":
-        for upload in session.scalars(select(MediaUpload).where(MediaUpload.board_only.is_(False)).order_by(MediaUpload.id.desc())):
-            take(upload, upload.created_at, lambda u=upload: _media_row(u, needle))
-    if source != "upload":
-        pairs = session.execute(
-            select(Attachment, Entry)
-            .join(Entry, Entry.id == Attachment.entry_id)
-            .where(Entry.is_deleted.is_(False), Entry.is_private.is_(False))
-            .order_by(Attachment.id.desc())
-        )
-        for attachment, entry in pairs:
-            take(attachment, attachment.created_at, lambda a=attachment, e=entry: _attachment_row(a, e, needle))
+    #: The words as typed, then by meaning once they found nothing: "purchase slip" is the till receipt (L-chat-464).
+    stored = _stored_files(session, source)
+    for test in (None, *(loose_match.tests(needle) if needle else ())):
+        for row, entry in stored:
+            build = (lambda r=row: _media_row(r, needle)) if entry is None else (lambda r=row, e=entry: _attachment_row(r, e, needle))
+            take(row, row.created_at, build, test)
+        if counts:
+            break
 
     total = sum(counts.values())
     window = windows.said(since, until)

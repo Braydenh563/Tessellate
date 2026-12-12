@@ -46,6 +46,8 @@ _FIND = re.compile(
     r"locate|pull up|dig up|bring up|get me|fetch)\b\s*(?P<rest>.*)$",
     re.I,
 )
+#: "the board with the arrows for the launch": a kind named and what it holds, with no verb, is a find (L-chat-464).
+_BARE = re.compile(r"^(?:the|my) (?P<rest>(?P<noun>[\w ]{2,24}?) (?:about|with|of|for|on|from|showing) .+)$", re.I)
 #: "search my boards for roadmap card": the kind first, then the words.
 _SEARCH_IN = re.compile(r"^(?:search|look through|look in|check) (?:my |the |all my |all the )?(?P<kind>[\w ]+?) (?:for|about) (?P<rest>.+)$", re.I)
 #: The frame's own words, never searched for.
@@ -118,7 +120,7 @@ def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, st
     question names a kind and a title ("find the document Test Document"), which the open act answers with its
     own "I found no document called" line (`api/chat_extra`, which reads it with `open_acts`)."""
     inside = _SEARCH_IN.match(text)
-    asked = _FIND.match(text)
+    asked = _FIND.match(text) or _bare(text)
     if not (inside or asked) or len(text) > 160 or activity._window(text, today):
         return None
     if titled:
@@ -133,13 +135,20 @@ def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, st
     return said, rest
 
 
-def _searched(session: Session, query: str, said: str | None) -> list | None:
+def _bare(text: str) -> re.Match | None:
+    """A kind and what it holds said with no verb: the noun is only a kind ("the photo", not "the photo album trip")."""
+    found = _BARE.match(text)
+    said = _kind_said(found.group("noun")) if found else None
+    return found if said and said != "graph_view" and _NOUN[said].fullmatch(found.group("noun").strip()) else None
+
+
+def _searched(session: Session, query: str, said: str | None, meaning: bool = False) -> list | None:
     """Find anything's hits for the words, or None when the question is the notes' (no kind named and a note
-    among the first hits) or the search failed."""
+    among the first hits) or the search failed. `meaning` adds the related words and the model's meaning."""
     from tessellate.search import engine
 
     try:
-        hits = engine.search(session, query, kinds=list(_SEARCHED[said]) if said else None, limit=12, hybrid=False)
+        hits = engine.search(session, query, kinds=list(_SEARCHED[said]) if said else None, limit=12, hybrid=meaning)
     except Exception:  # noqa: BLE001  # the search's own failure leaves the question to the older readers
         log.debug("find-anything search failed; the older readers answer", exc_info=True)
         return None
@@ -192,6 +201,9 @@ def find(session: Session, typed: str, today: date, titled: bool = False) -> lis
     if hits is None:
         return None
     found = _matching(session, hits, said)
+    if not found and said:
+        #: The words as typed found none of that kind: by meaning, "the photo of the purchase slip" is the till receipt (L-chat-464).
+        found = _matching(session, _searched(session, query, said, meaning=True) or [], said)
     if not found:
         if not said:
             return None
@@ -287,7 +299,7 @@ def rows_of(session: Session, kind: str) -> list[dict]:
     return out
 
 
-_KIND_WORDS = r"(?P<kind>(?:white)?boards?|mind ?maps?|maps?|files?|pdfs?|attachments?|uploads?|images?|pictures?|photos?|recordings?|diagrams?|documents?)"
+_KIND_WORDS = r"(?P<kind>(?:white)?boards?|mind ?maps?|maps?|files?|pdfs?|attachments?|uploads?|images?|pictures?|photos?|recordings?|voice (?:memos?|notes?)|diagrams?|documents?)"
 _HAVE = r"(?:do i have|have i (?:got|made|uploaded|added|saved|created|recorded)|are there|did i (?:make|add|upload|save|create|record))"
 _INVENTORY = tuple(
     re.compile(pattern + r"(?P<tail>(?: [\w' ]+)?)$", re.I)

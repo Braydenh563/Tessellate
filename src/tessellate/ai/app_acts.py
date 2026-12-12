@@ -38,9 +38,6 @@ _COPY = (
 _EXPORT = lazy_compile(
     rf"{_LEAD}(?:export|download)\s+(?:the |my )?(?P<n>.+?)(?:\s+(?:note|document|doc))?(?:\s+(?:as|to|in)\s+(?:a\s+)?(?P<f>markdown|md|text|txt|pdf|html|word|docx))?$", re.I)
 _MARKDOWN = frozenset({"", "markdown", "md", "text", "txt"})
-_SCHEDULE = lazy_compile(
-    rf"{_LEAD}(?:schedule|book|set up|plan)\s+(?:in\s+)?(?:a |an |my |the |some )?(?P<what>[\w' -]{{2,60}}?)\s+(?:for|on|at)\s+(?P<when>.+)$", re.I)
-_NOT_A_SESSION = frozenset({"meeting", "call", "event", "appointment"})
 _STUDY_OPEN = lazy_compile(
     rf"{_LEAD}(?:review|resume|continue|reopen|go back to|pick up)\s+(?:my |the |our |that |last )?(?P<what>[\w' -]{{0,60}}?)\s*(?P<kind>flash\s?-?cards?|decks?|quiz(?:zes)?)(?:\s+again)?$", re.I)
 
@@ -150,11 +147,11 @@ def _read_study(text: str) -> dict | None:
 
 
 def _read_session(text: str, reminder) -> dict | None:  # noqa: ANN001
-    found = _SCHEDULE.match(text)
-    what = _text(found.group("what")) if found else ""
-    if not what or what.split()[-1].lower() in _NOT_A_SESSION or not what.lower().endswith(("session", "class", "lesson", "workout", "review")):
+    from tessellate.ai import reminder_parser
+
+    if (asked := reminder_parser.session_ask(text)) is None:
         return None
-    said = reminder(f"remind me to have a {what} {found.group('when')}")
+    said = reminder(f"remind me to have a {asked[0]} {asked[1]}")
     return said if said and said.get("intent") == "reminder" else None
 
 

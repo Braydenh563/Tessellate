@@ -182,7 +182,7 @@ MORE_TOPICS: list[dict] = [
             "jump to a note", "saved searches", "find a chat",
         ),
         "body": (
-            "Find anything (Ctrl+P, or the magnifying glass in the status bar) searches every kind of thing you keep, and actions, in one box as you type: "
+            "Find anything (Ctrl+P, or the magnifying glass in the status bar) searches everything you keep, and actions, in one box as you type: "
             "notes, boards, mind maps, diagrams, documents, code, files, pictures by their caption or text, recordings by what was said, links, reminders, goals and chats. "
             "The Notes sidebar has its own \"Search everything\" field, and Enter there opens this box with your words. Enter opens "
             "the top result (a chat opens at the turn that holds your words), the arrows move, Esc closes, and the star keeps the "
