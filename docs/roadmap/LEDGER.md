@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 36 | 0 | 0 | 0 | 36 |
+| ui-modernisation | 0 | 32 | 0 | 0 | 0 | 32 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 71 | 0 | 0 | 0 | 71 |
-| all | 0 | 114 | 0 | 0 | 0 | 114 |
+| all | 0 | 110 | 0 | 0 | 0 | 110 |
 
 ## graph
 
@@ -47,12 +47,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-420** `ui-modernisation` open, S: Reminders tab stays in error after reconnect; 'Retrying' with no retry scheduled. From deep-audit-shell 2026-12-12 #6. Evidence: #reminder-form-error and #reminders-empty unchanged 35 s after /health 200
 - [ ] **L-ui-modernisation-422** `ui-modernisation` open, M: Find overlay and settings search first open jank; build in idle slices. From deep-audit-shell 2026-12-12 #8. Evidence: Find overlay first open 11 long tasks 849 ms; settings search first query 14 long tasks
 - [ ] **L-ui-modernisation-425** `ui-modernisation` open, S: Focus drops to body after reminder delete, history navigation and calendar click. From deep-audit-shell 2026-12-12 #11. Evidence: activeElement BODY after reminder delete, back/forward, calendar reminder click
-- [ ] **L-ui-modernisation-426** `ui-modernisation` open, S: Tools fold, Help topic, Privacy verdict and Profile look links under 24 px target. From deep-audit-shell 2026-12-12 #12. Evidence: #tool-list .tool-group-fold 19 px; #help-topics .linklike 22 px; #privacy-verdict 86x17; #profile-look 20 px
-- [ ] **L-ui-modernisation-427** `ui-modernisation` open, S: Packages 'Not ready yet' text 4.30:1 contrast in light. From deep-audit-shell 2026-12-12 #13. Evidence: #extra-row-localllm span.ph-text 4.30:1 light at 12 px
 - [ ] **L-ui-modernisation-429** `ui-modernisation` open, S: Calendar reminder click does not scroll to or mark the reminder. From deep-audit-shell 2026-12-12 #15. Evidence: no highlight after calendar reminder click (35 reminders)
 - [ ] **L-ui-modernisation-430** `ui-modernisation` open, S: Enter during the lock countdown is dropped silently. From deep-audit-shell 2026-12-12 #16. Evidence: lock screen after 5 wrong attempts, Enter during 'Unlock in 1' dropped
 - [ ] **L-ui-modernisation-431** `ui-modernisation` open, S: Library 180-note cap contradicts page size and pager. From deep-audit-shell 2026-12-12 #17. Evidence: Library 'Showing the newest 180 of 265' with 'All items' and 'Page 1 of 1'
-- [ ] **L-ui-modernisation-434** `ui-modernisation` open, S: Copy: old backup file name, doubled export wording, settings search counts, onboarding offline claim, week title one month. From deep-audit-shell 2026-12-12 #20. Evidence: #export-backup-zip memorymap_backup.zip; 'Notebook export exported'; '1 setting in 0 sections'; week 30 Nov-6 Dec titled November
 - [ ] **L-ui-modernisation-435** `ui-modernisation` open, S: Guided tour has no Dashboard section. From deep-audit-shell 2026-12-12 #21. Evidence: tour 41 steps, none in #tab-dashboard
 - [ ] **L-ui-modernisation-436** `ui-modernisation` open, S: Capture Save double-click saves the note twice; no in-flight guard. From deep-audit-ux 2026-12-12. Evidence: #1 saveEntry capture-save.js:276; count 212 to 214 per double-click, 3 of 3
 - [ ] **L-ui-modernisation-437** `ui-modernisation` open, S: Notifications bell click opens then hides 20 ms later after first close. From deep-audit-ux 2026-12-12. Evidence: #2 phone-shell.js:285, click-away :310-320; open,closed,closed pattern 2 of 2
@@ -71,7 +68,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-450** `ui-modernisation` open, S: En dashes in copy (2–3 tags, A–Z). From deep-audit-ux 2026-12-12. Evidence: #16 Library Skills card, Library sort
 - [ ] **L-ui-modernisation-451** `ui-modernisation` open, S: App menu sheet last item touches screen bottom on phones. From deep-audit-ux 2026-12-12. Evidence: #17 Quit bottom 845.8 of 844, padding-bottom 0
 - [ ] **L-ui-modernisation-452** `ui-modernisation` open, S: Settings Learned clips 9 px at 360. From deep-audit-ux 2026-12-12. Evidence: #18 .learned-switch-stack scrollWidth 299 clientWidth 290
-- [ ] **L-ui-modernisation-453** `ui-modernisation` open, S: Disabled-row explanation text 1.91:1 contrast. From deep-audit-ux 2026-12-12. Evidence: #19 Learned Model bench row
 
 ## timeline
 - [ ] **L-timeline-20** `timeline` open, M: A State or region setting in Settings (beside language): the calendar's public holidays (GET /timeline/holidays), the agenda and holiday phrases in chat and search (recognise_windows holiday_day) use that subdivision's dates from the holidays library; unset keeps the most-states day (L-timeline-19). Help, Guide topic and manual parity move with it. From owner 2026-12-12 (chat): yes add the state setting to 222.

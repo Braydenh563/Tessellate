@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Copy and targets: the backup file is tessellate_backup.zip, the notebook export no longer reads "Notebook export exported", settings search counts the sections of the settings found, the welcome step no longer says fully offline, a week across two months names both, standalone Settings links are 28 px tall, the not-ready chip is 4.5:1 and a disabled row dims its controls, not its words (L-ui-modernisation-434, 426, 427, 453).
 - MCP: an outside client asking for a private note is told there is no such note, not that it is private (L-general-458).
 - Calculator popup: working out a sum no longer writes an AI tool row holding it to the activity log (L-general-453).
 - MCP sign-in: a flood of unanswered authorize requests can no longer fill every waiting slot; an app keeps its newest three and a full table gives up its oldest (L-general-454).

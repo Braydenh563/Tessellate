@@ -86,7 +86,7 @@ def test_a_plain_zip_restores_too(client):
     before = _notes(client)
     plain = client.get("/export/backup").content
     _wipe(client)
-    reply = client.post("/backups/bundle/restore", files={"file": ("memorymap_backup.zip", plain)})
+    reply = client.post("/backups/bundle/restore", files={"file": ("tessellate_backup.zip", plain)})
     assert reply.status_code == 200, reply.text
     assert _notes(client) == before
 
