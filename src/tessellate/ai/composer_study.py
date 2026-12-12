@@ -45,16 +45,6 @@ from tessellate.ai.composer_study_base import (
 from tessellate.core.lazyre import lazy_compile
 
 
-def _in_chat(ctx: Ctx, kind: str) -> Reply:
-    """The Ask box points a quiz or deck to Chat, where it runs a question at
-    a time (CHAT_PLAN decision 82); the button sends the same words there."""
-    label = "Make them in Chat" if kind == "flash" else "Quiz me in Chat"
-    what = "Flashcards" if kind == "flash" else "Quizzes"
-    text = f"{what} run in Chat now, where you answer one question at a time."
-    asked = " ".join((ctx.asked or ctx.question or "").split())
-    return Reply(f"{text}\n\n{label}", offer={"kind": "open", "surface": f"chat:{asked}", "label": label})
-
-
 def owns(question: str, history: list[dict]) -> bool:
     """Whether a Chat turn is the quiz flow's whatever answers it (CHAT_PLAN
     decision 82, L-chat-283): a quiz or flashcard ask, or a reply to a quiz
@@ -87,8 +77,6 @@ def _answer(ctx: Ctx) -> Reply | None:
             return _summary(ctx, topic, level)
         if kind == "terms":
             return _terms(ctx, topic, more=ctx.follow_kind == "more")
-        if ctx.ask and kind in ("quiz", "flash"):
-            return _in_chat(ctx, kind)
         if kind == "flash":
             return _flashcards(ctx, topic)
         return _start_quiz(ctx, topic, count)

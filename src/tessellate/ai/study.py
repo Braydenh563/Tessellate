@@ -395,6 +395,40 @@ def _section_cards(sec: Section, where: str) -> list[Card]:
     return out
 
 
+_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*"
+#: What a plain fact turns on: a date, a sum, a time, a count with its unit, in the order a sentence leans on them.
+_FACT_VALUE = re.compile(
+    rf"\b\d{{1,2}}\s+{_MONTH}(?:\s+\d{{4}})?\b|\b{_MONTH}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
+    r"|\b\d[\d,.]*\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*\b", re.I)
+_FACT_NAME = re.compile(r"(?<=\s)[A-Z][a-z]+(?:\s[A-Z][a-z]+)*")
+#: A note with fewer real cards than this is asked from its plain facts too.
+_FACT_BELOW = 3
+
+
+def _fact_gap(sentence: str, where: str) -> Card | None:
+    """A plain sentence ("Ship the Harbor app on 14 December.") with the fact it turns on blanked: its date or
+    number, else a name inside it, else its last long word. The answer is that fact, graded like a gap card."""
+    plain = clean(sentence).rstrip(".!")
+    words = plain.split()
+    if len(words) < 3 or len(words) > 24 or plain.endswith("?") or len(content_stems(plain)) < 2:
+        return None
+    found = _FACT_VALUE.search(plain)
+    if found is None:
+        names = list(_FACT_NAME.finditer(plain))
+        found = names[-1] if names else next((m for m in reversed(list(re.finditer(r"[A-Za-z][A-Za-z'-]{3,}", plain))) if m.group(0).lower() not in STOP), None)
+    if found is None or found.start() == 0 and found.end() == len(plain):
+        return None
+    answer = found.group(0).strip(" ,;:")
+    return Card(f"Fill the gap: {plain[:found.start()]}____{plain[found.end():]}.", answer, "gap", where)
+
+
+def _fact_cards(content: str, title: str) -> list[Card]:
+    out: list[Card] = []
+    for sec in sections(content or ""):
+        out += [c for sentence in sentences(sec.text) if (c := _fact_gap(sentence, sec.title or title))]
+    return out[:6]
+
+
 def cards(content: str) -> list[Card]:
     """Every question and answer the note holds, in the note's order."""
     out: list[Card] = []
@@ -407,7 +441,9 @@ def cards(content: str) -> list[Card]:
         if card.q not in seen and card.a.strip():
             seen.add(card.q)
             out.append(card)
-    return out
+    #: One fact is no quiz: a note needs two to be asked from.
+    facts = _fact_cards(content, title) if len(out) < _FACT_BELOW else []
+    return out + facts if len(facts) >= 2 else out
 
 
 def ordered(deck: list[Card], topic: str, limit: int = 8) -> list[Card]:

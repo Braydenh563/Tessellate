@@ -99,17 +99,30 @@ def test_a_quiz_answer_keeps_the_quiz_with_a_model(chat):
     assert "Counted your notes" not in second["said"]
 
 
-@pytest.mark.parametrize("question", ["quiz me on lecture 5", "make flashcards from lecture 6"])
-def test_the_ask_box_points_a_quiz_to_chat(client, session, monkeypatch, question):
-    """Decision 82: the quiz moved from Ask to Chat; Ask's button sends the same words there."""
-    _seed(session, monkeypatch)
+def _ask_turn(client, question: str, history: list | None = None) -> dict:
     events: dict[str, list] = {}
-    with client.stream("POST", "/chat/stream", json={"question": question, "notes_only": True, "answer_from": "notes"}) as response:
+    body = {"question": question, "history": history or [], "notes_only": True, "answer_from": "notes"}
+    with client.stream("POST", "/chat/stream", json=body) as response:
         for line in response.iter_lines():
             if line.strip():
                 event = json.loads(line)
                 events.setdefault(event["type"], []).append(event)
-    said = "".join(e.get("delta", "") for e in events.get("answer", []))
-    assert "run in Chat now" in said and "question 1 of" not in said, said
-    offer = events["offer"][0]["offer"]
-    assert offer["kind"] == "open" and offer["surface"] == f"chat:{question}"
+    events["text"] = "".join(e.get("delta", "") for e in events.get("answer", []))
+    return events
+
+
+@pytest.mark.parametrize("question", ["quiz me on lecture 5", "make flashcards from lecture 6"])
+def test_the_ask_box_runs_a_quiz_itself(client, session, monkeypatch, question):
+    """L-chat-396: Ask hosts the quiz flow, as Chat does (it was a hand-off to Chat under decision 82, which
+    moved when the owner asked every surface to comply)."""
+    _seed(session, monkeypatch)
+    said = _ask_turn(client, question)["text"]
+    assert "run in Chat now" not in said and ("question 1 of" in said or "**Q:**" in said or "Flashcards from" in said), said
+
+
+def test_the_ask_box_carries_a_quiz_turn_to_turn(client, session, monkeypatch):
+    _seed(session, monkeypatch)
+    first = _ask_turn(client, "quiz me on lecture 5 with 3 questions")["text"]
+    assert "question 1 of 3" in first
+    second = _ask_turn(client, "skip", [{"question": "quiz me on lecture 5 with 3 questions", "answer": first}])["text"]
+    assert "question 2 of 3" in second, second[:300]
