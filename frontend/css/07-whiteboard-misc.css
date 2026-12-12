@@ -2463,8 +2463,11 @@ dialog[data-panel-moved]::backdrop {
 .note-composer .note-surface:focus-within {
   outline: none;
 }
+.note-composer > .entry-read:focus-visible {
+  outline: none;
+}
 .note-composer:has(.note-surface:focus-within),
-.note-composer:has(> input:focus-visible, > textarea:focus-visible, > .gutter-wrap > textarea:focus-visible) {
+.note-composer:has(> input:focus-visible, > textarea:focus-visible, > .gutter-wrap > textarea:focus-visible, > .entry-read:focus-visible) {
   border-color: var(--accent-text);
   box-shadow: inset 0 0 0 1px var(--accent-text);
 }

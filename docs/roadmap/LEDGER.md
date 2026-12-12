@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 5 | 0 | 0 | 0 | 5 |
-| general | 0 | 12 | 0 | 0 | 0 | 12 |
-| all | 0 | 25 | 0 | 0 | 0 | 25 |
+| general | 0 | 11 | 0 | 0 | 0 | 11 |
+| all | 0 | 24 | 0 | 0 | 0 | 24 |
 
 ## graph
 
@@ -53,7 +53,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-434** `general` open, M: Web clipper: 'i cant figure out how to use the web clipper'. Make it learnable in place (what it is, the steps, a working try), and the Try button's click took 387ms (web-clip.js BUTTON#web-clip-try.onclick) with a 310ms dragstart on #web-clip-bookmarklet. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 - [ ] **L-general-435** `general` open, M: Owner's Windows log lag: input 1800ms pointerout on div.calc-head in #calc-panel-2-work and 504ms on button.calc-key; startup requests 3.3 to 4.1s (/conversations?q, /whiteboard/boards, /utilities/work); prefs.js ResizeObserverCallback 110ms forced layout on reminders; dashboard frame 754ms at start; tab switch input 320 to 384ms. From owner 2026-12-12 ~14:40Z (chat, screenshots).
 - [ ] **L-general-436** `general` open, M: Calculator widget: no backspace key; the = key does nothing; the widget is too short, so with the pad open the entry at the top scrolls out of sight; its Units tab duplicates the separate Convert widget (drop it there); a negative length (-15 km reads -9.32 miles) is accepted without comment. From owner 2026-12-12 ~14:45Z (chat, screenshot).
-- [ ] **L-general-437** `general` open, S: Capture tab: read mode shows raw markup (<u>underlined</u> stays as text, markdown not rendered), and the read-mode box's focus border runs past the card's left and right edges (owner screenshot). From owner 2026-12-12.
 - [ ] **L-general-438** `general` open, M: Dashboard main thread pegged at 1000 ms/s for minutes with no input while the companion plays its stars act (nmb-act-stars.nmb-arms): atlasTailFrame 50 to 90 ms x25 to 45 per 10 s, atlasRigFrame 30 to 155 ms, a bundle.js frame loop 80 to 230 ms, #nm-buddy 105 running animations; frames 200 to 512 ms throughout. From owner lag log 2026-12-12b.
 - [ ] **L-general-439** `general` open, M: Forced layouts in companion timers and observers: bundle.js ResizeObserverCallback 236 ms (forced layout 213) on dashboard, bundle.js setTimeout 234 ms (forced layout 218) on notes during nmb-act-wavepointer, frames of 562 and 710 ms on notes before rendering with no script (style and layout) while the companion is away. From owner lag log 2026-12-12b.
 - [ ] **L-general-440** `general` open, M: Slow inputs: pointerup on the hidden #settings-modal overlay 456 ms (after the handlers 452), keydown on the active #notes-subtabs button 360 ms (after 352), pointerout on #whiteboard-container 352 ms (after 343). From owner lag log 2026-12-12b.
