@@ -585,6 +585,11 @@
       mark.setAttribute("role", "img");
       mark.setAttribute("aria-label", mark.classList.contains("cm-lint-marker-error") ? "Error on this line" : "Problem on this line");
     }
+    //: The run panel is a named region, so a screen reader can land on the output and leave it.
+    for (const panel of root.querySelectorAll(".cm-run-panel:not([role])")) {
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-label", "Run output");
+    }
     for (const gutter of root.querySelectorAll(".cm-debug-gutter:not([aria-hidden]), .cm-minimap-gutter:not([aria-hidden])")) gutter.setAttribute("aria-hidden", "true");
   }
 

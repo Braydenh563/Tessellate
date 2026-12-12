@@ -682,7 +682,7 @@ function docDebugKeepBreaks(id, rows) {
 }
 
 //: Words a rename may not produce: the reserved words of JavaScript and Python.
-const DOC_RESERVED_WORDS = new Set(("break case catch class const continue debugger default delete do else enum export extends false finally for function if import in instanceof let new null return super switch this throw true try typeof var void while with yield await "
+docRenameSymbol.reserved = new Set(("break case catch class const continue debugger default delete do else enum export extends false finally for function if import in instanceof let new null return super switch this throw true try typeof var void while with yield await "
   + "def del elif except from global is lambda nonlocal not or pass raise and as assert None True False").split(" "));
 
 //: F2, VS Code's rename symbol: every use of the name at the caret in this file becomes the new name, as one undo step. Same reach as
@@ -704,7 +704,7 @@ async function docRenameSymbol() {
     required: true,
     check: (name) => (!/^[A-Za-z_$][\w$]*$/.test(name)
       ? "A name starts with a letter, _ or $ and holds only letters, digits, _ and $."
-      : DOC_RESERVED_WORDS.has(name) ? `${name} is a reserved word.` : ""),
+      : docRenameSymbol.reserved.has(name) ? `${name} is a reserved word.` : ""),
   })) || "").trim();
   if (!next || next === word.name) return true;
   view.dispatch({ changes: refs.map((ref) => ({ from: ref.from, to: ref.to, insert: next })), userEvent: "input.rename" });

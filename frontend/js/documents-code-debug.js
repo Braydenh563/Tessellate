@@ -433,9 +433,6 @@ const DOC_PANEL = { tab: "output", history: { python: [], js: [] }, at: -1, eval
 function docRunPanel(view) {
   const dom = document.createElement("div");
   dom.className = "cm-run-panel";
-  //: A named region, so a screen reader can land on the output and leave it (L-documents-221).
-  dom.setAttribute("role", "region");
-  dom.setAttribute("aria-label", "Run output");
   const head = document.createElement("div");
   head.className = "cm-run-head dock";
   const identity = document.createElement("div");

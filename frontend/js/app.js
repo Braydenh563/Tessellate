@@ -1289,12 +1289,8 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
 
     let settled = false;
     const accept = () => {
-      if (required && !input.value.trim()) {
-        input.setCustomValidity("Type a name first");
-        input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
-      }
       //: `check(text)` returns the sentence a bad value earns; the dialog stays open and says it on the field.
-      const bad = !input.validationMessage && check?.(input.value.trim());
+      const bad = (required && !input.value.trim() && "Type a name first") || check?.(input.value.trim());
       if (bad) {
         input.setCustomValidity(bad);
         input.addEventListener("input", () => input.setCustomValidity(""), { once: true });

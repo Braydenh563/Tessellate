@@ -644,11 +644,7 @@
     const twin = (await docKitFetch()).find((e) => e.payload?.language === docKitCurrent() && e.name.toLowerCase() === name.toLowerCase());
     if (twin && (await confirmDialog(`You already have a ${noun} called "${twin.name}". Replace its code, or keep both?`, { confirmLabel: "Replace it", cancelLabel: "Keep both", danger: false }))) {
       const swapped = await apiJson(`/code-snippets/${twin.id}`, { method: "PUT", body: JSON.stringify({ code, tags }) }).catch((error) => toast(error.message, true));
-      if (swapped) {
-        await docKitFetch(true);
-        docSnippetsRender();
-        toast(`Replaced "${twin.name}".`);
-      }
+      if (swapped) (await docKitFetch(true), docSnippetsRender(), toast(`Replaced "${twin.name}".`));
       return;
     }
     const made = await apiJson("/code-snippets", {
@@ -735,7 +731,6 @@
   //: `proposal` is `{docId, from, to, before, insert}` while a change waits,
   //: `controller` the ask in flight.
   const docAssist = { proposal: null, controller: null };
-
   const DOC_ASSIST_MAX = 200000;
 
   const docAssistModelOff = () => aiIsOff(true);
@@ -763,7 +758,7 @@
     const target = docAssistTarget();
     const lines = target.text ? target.text.replace(/\n$/, "").split("\n").length : 0;
     scope.textContent = target.clipped
-      ? `About the first ${lines} lines: the file is longer than the assistant can read. Select lines to ask about others.`
+      ? `About the first ${lines} lines: the file is longer than one ask can hold. Select lines to ask about others.`
       : target.whole
       ? `About the whole file, ${lines} ${lines === 1 ? "line" : "lines"}. Select lines to ask about those.`
       : `About the ${lines} selected ${lines === 1 ? "line" : "lines"}.`;

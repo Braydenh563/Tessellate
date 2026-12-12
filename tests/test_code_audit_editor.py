@@ -33,7 +33,7 @@ def test_prompt_dialog_checks_a_value_in_place():
 
 def test_rename_refuses_reserved_words_and_leaves_members_alone():
     tools = _read("documents-code-tools.js")
-    assert "DOC_RESERVED_WORDS" in tools and "is a reserved word" in tools
+    assert "docRenameSymbol.reserved" in tools and "is a reserved word" in tools
     assert 'text[ref.from - 1] === "."' in tools
 
 
@@ -45,7 +45,7 @@ def test_saving_a_snippet_under_a_taken_name_asks_replace_or_keep_both():
 
 def test_gutters_and_the_run_panel_have_names_for_a_screen_reader():
     """L-documents-221: Chromium: panel role region "Run output", the lint mark "Error on this line", the breakpoint gutter hidden."""
-    assert 'dom.setAttribute("role", "region")' in _read("documents-code-debug.js")
+    assert 'panel.setAttribute("role", "region")' in _read("documents-ide.js")
     ide = _read("documents-ide.js")
     assert "function docIdeGutterNames(" in ide and "Error on this line" in ide
     assert ".cm-color-swatch::after" in _read("documents-cm-theme-rules.js")
