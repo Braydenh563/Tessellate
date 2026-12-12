@@ -547,6 +547,22 @@
   flex: 0 0 auto;
 }
 
+/* A cue that the legend scrolls (L-ui-modernisation-444: 3 of 9 entries showed
+   at 390 with nothing to say so). The bottom edge fades while there is more
+   below and the top edge once it has been scrolled; an element that does not
+   scroll has no scroll timeline, so the animation does not run and nothing is masked. */
+@keyframes legend-fade {
+  0% { mask-image: linear-gradient(to bottom, var(--ink) calc(100% - 1.1em), transparent); }
+  10%, 90% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em, var(--ink) calc(100% - 1.1em), transparent); }
+  100% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em); }
+}
+@supports (animation-timeline: scroll()) {
+  .graph-legend-row #graph-legend {
+    animation: legend-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
+
 /* The Generate from path menu's chevron turns open, as the Library's Insert
    menu's does (library-lazy.css; the transition is 03-dashboard-widgets.css's
    `.ph-caret-down`). The graph does not load the Library's sheet. */

@@ -142,6 +142,7 @@
       const res = await (state || apiJson(url));
       if ((window.currentBoardId ?? null) !== requestedBoardId) return;
       wbState = res;
+      wbSaveMany.mark(res.objects);
       // Before the board list, and awaited: everything that draws a map node
       // reads `window.wbMapState` for the board's type and for reference
       // labels, so a render that beat this call would draw the map as a plain

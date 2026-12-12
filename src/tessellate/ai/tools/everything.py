@@ -23,7 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible, graph_view_names
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, outside_reminder_clauses, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, _visible, graph_view_names
 from tessellate.core import config as cfg
 from tessellate.core import deps, filetypes, mcp_scope
 from tessellate.core.database import Attachment, Entry, MediaUpload, Reminder
@@ -203,7 +203,7 @@ def _reminders(session: Session, since, until, kinds: set[str]) -> list[_Item]: 
     if "reminder" not in kinds:
         return []
     window = windows.clause(since, until, (Reminder.created_at,))
-    query = select(Reminder).where(Reminder.deleted_at.is_(None), *([] if window is None else [window]))
+    query = select(Reminder).where(Reminder.deleted_at.is_(None), *outside_reminder_clauses(session), *([] if window is None else [window]))
     return [_Item("reminder", r.id, _clip(r.text, 80), r.created_at, due=on(r.due_at), done=bool(r.done)) for r in session.scalars(query)]
 
 

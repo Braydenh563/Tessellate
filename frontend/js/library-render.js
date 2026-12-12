@@ -93,7 +93,9 @@ function renderLibrary(options) {
     const start = (libraryCurrentPage - 1) * pageSize;
     items = items.slice(start, start + pageSize);
     pageBar?.classList.remove("hidden");
-    $("library-page-status").textContent = `Page ${libraryCurrentPage} of ${totalPages}`;
+    //: The pages count what came back, not the notebook: when the server cut a kind the line says so (L-ui-modernisation-431).
+    const cutKinds = !query && Object.keys(libraryTruncated).some((k) => libraryKind === "all" || libraryKind === k);
+    $("library-page-status").textContent = `Page ${libraryCurrentPage} of ${totalPages}${cutKinds ? ", newest only" : ""}`;
     $("library-page-prev").disabled = libraryCurrentPage <= 1;
     $("library-page-next").disabled = libraryCurrentPage >= totalPages;
   }

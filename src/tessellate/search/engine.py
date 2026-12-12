@@ -1296,7 +1296,7 @@ def _candidate_rows(session: Session, q: str, subject: str, terms: list, asked, 
         # would be the app refusing to do the one thing §5.1 promises works
         # with no model running.
         rows = _filter_only(
-            session, wanted_kinds, space, asked.since, asked.until, depth,
+            session, wanted_kinds, space, asked.since, asked.until, max(depth, limit),  # L-general-462: a filter alone lists every match
             tags=asked.filters["tag"], flags=_flag_filters(asked)[0],
         )
         if asked.excluded:

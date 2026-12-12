@@ -550,7 +550,7 @@ async function renderDashSubmessage() {
   if (space) bits.push(["space", space]);
   if (composed) bits.push(["notes", composed]);
   else if (stats && !space) {
-    const n = stats.total_entries;
+    const n = noteEngine.shownTotal(stats.total_entries); // the status bar's number (L-general-470)
     bits.push(["notes", n === 0 ? "No notes yet" : `You have ${nounCount(n, "note")}`]);
   }
   //: One count for every surface that says it (ai/due_summary.py, audit 2 G3).

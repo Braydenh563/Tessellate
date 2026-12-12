@@ -498,8 +498,8 @@ class MediaUpload(Base, WorkspaceMixin, PermanentIds):
     #: The stored, random filename, `/media/{filename}` serves it.
     filename: Mapped[str] = mapped_column(String(140))
     #: What the uploader's own file was called, kept for a readable gallery
-    #: label only: never used to resolve a path.
-    original_name: Mapped[str] = mapped_column(String(300))
+    #: label only: never used to resolve a path. Sealed in a private space (L-general-451).
+    original_name: Mapped[str] = mapped_column(SealedTitle(300, locked="A private file"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     #: Local OCR text (core/ocr.py), filled in on a background thread after
     #: upload: NULL means "not extracted yet or nothing found", never

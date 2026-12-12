@@ -660,7 +660,8 @@
       return bbox ? { minX: bbox.minX, minY: bbox.minY, maxX: bbox.maxX, maxY: bbox.maxY } : null;
     }
     const { item } = entry;
-    const el = document.querySelector(WB_SELECTOR_BY_KIND[entry.kind](item.id));
+    //: The element only for a size the row does not hold (a card never resized), through the item index.
+    const el = item.width && item.height ? null : wbItemElement(entry.kind, item.id);
     const w = item.width || el?.offsetWidth || WB_CARD_DEFAULT_SIZE.w;
     const h = item.height || el?.offsetHeight || WB_CARD_DEFAULT_SIZE.h;
     return { minX: item.x, minY: item.y, maxX: item.x + w, maxY: item.y + h };

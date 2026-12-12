@@ -209,7 +209,12 @@ function noMatchHint(box) {
   const line = box.querySelector(".muted");
   const bad = noteSearch && parseNoteQuery(noteSearch).flags.find((flag) => !NOTE_FLAGS.includes(flag));
   line.dataset.was ??= line.textContent;
-  line.textContent = bad ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.` : line.dataset.was;
+  const parsed = noteSearch ? parseNoteQuery(noteSearch) : null;
+  //: Private notes are not searched by their words, so a words filter that finds nothing says how many were left out (L-general-473).
+  const hidden = parsed && (parsed.words.length || parsed.phrases.length) ? allEntries.filter((e) => e.is_private).length : 0;
+  line.textContent = bad
+    ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
+    : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;
 }
 
 //: KG7: a structural query's bar over the list: how many, and the same notes

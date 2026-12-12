@@ -335,6 +335,7 @@
            words, five lines at 1440): the rule and what the password locks;
            what a reset costs is on the Forgot your password card. -->
       <p id="lock-setup-note" class="muted lock-setup-note hidden">At least eight characters; a few unrelated words are best. Private notes are locked with it.</p>
+      <p id="lock-weak" class="notice notice-warn hidden" role="status"></p>
       <button id="lock-submit">Unlock</button>
       <!-- Shown only when the card is asking for the password for one action
            (unlocking private notes, turning sign-in off), never on the lock
@@ -1730,7 +1731,7 @@
             <input id="entry-title" data-autocorrect type="text" maxlength="200"
               placeholder="Optional title"
               aria-label="Optional title: becomes the note's leading heading">
-            <textarea id="entry-content" data-autocorrect rows="3" class="autogrow" aria-label="New note"
+            <textarea id="entry-content" dir="auto" data-autocorrect rows="3" class="autogrow" aria-label="New note"
               placeholder="Type anything: a joke, a shopping list, a race result…
 Link to another note with [[its first few words]]."></textarea>
             <!-- Read (L-documents-53): the finished note, drawn by renderMarkdown as a document reads; the editor is hidden meanwhile and keeps its text. -->
@@ -2712,6 +2713,10 @@ Link to another note with [[its first few words]]."></textarea>
                     title="Fetch the list again from the notebook"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload notes</button>
                   <button type="button" id="notes-manage-tags" class="doc-dock-menu-item"
                     title="Rename, merge or remove tags across every note"><i class="ph ph-hash ph-lead" aria-hidden="true"></i> Manage tags…</button>
+                  <button type="button" id="notes-open-archived" class="doc-dock-menu-item"
+                    title="Notes you archived to get them out of the list"><i class="ph ph-archive ph-lead" aria-hidden="true"></i> Archived notes</button>
+                  <button type="button" id="notes-open-bin" class="doc-dock-menu-item"
+                    title="Notes you deleted, kept until the bin is emptied"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Open the bin</button>
                   <button type="button" id="notes-expand-all" class="doc-dock-menu-item hidden"
                     title="Open every note in this list" aria-label="Open every note in this list"></button>
                   <!-- The connections rail's way back once it has been hidden

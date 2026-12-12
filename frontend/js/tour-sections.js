@@ -81,6 +81,34 @@
       ],
     },
     {
+      id: "dashboard",
+      label: "Dashboard",
+      blurb: "Today at a glance, and your own widgets",
+      steps: [
+        {
+          target: "#dash-hero",
+          side: "bottom",
+          tab: "dashboard",
+          title: "Your dashboard",
+          text: "This is where Tessellate opens: a greeting, a new note and today at a glance.",
+        },
+        {
+          target: "#dash-find",
+          side: "bottom",
+          tab: "dashboard",
+          title: "Find anything",
+          text: "Search your notes, documents, files and the app itself from one box.",
+        },
+        {
+          target: "#dash-grid",
+          side: "top",
+          tab: "dashboard",
+          title: "Widgets",
+          text: "Each card is a widget. Customise lets you add, move and remove them.",
+        },
+      ],
+    },
+    {
       id: "notes",
       label: "Notes",
       blurb: "Capture, your notes, writing with Atlas and asking",

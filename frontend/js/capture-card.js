@@ -26,6 +26,7 @@
     captureCard.host?.classList.remove("is-open");
     captureCard.host = host;
     host.append(captureCard.root);
+    captureDraftCue();
   };
 
   //: A dashboard redraw while the card is open: the new bar (`captureBar`, notes-list.js) takes it over and
@@ -344,6 +345,13 @@
     const words = draft.title.trim() || draft.body.trim() || draft.tags.trim() || draft.items.some((item) => item.trim());
     if (words) prefs.set(CAPTURE_DRAFT_KEY, JSON.stringify(draft));
     else prefs.remove(CAPTURE_DRAFT_KEY);
+    captureDraftCue();
+  }
+
+  //: A held draft is said where it will reopen: the bar's own line (L-general-487).
+  function captureDraftCue() {
+    const held = Boolean(prefs.get(CAPTURE_DRAFT_KEY, ""));
+    for (const input of document.querySelectorAll(".capture-bar-input")) input.placeholder = held ? "Draft kept: open to carry on" : "Add a note";
   }
 
   function restoreCaptureDraft() {
@@ -422,6 +430,7 @@
     prefs.remove("captureCardPrivate");
     captureCard.lockSync();
     prefs.remove(CAPTURE_DRAFT_KEY);
+    captureDraftCue();
     captureCardStatus("");
   }
 

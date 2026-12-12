@@ -5,7 +5,7 @@ async function renderStatsWidget(body) {
   const stats = await fetchDashStats();
   const total = document.createElement("p");
   total.className = "dash-big";
-  total.textContent = nounCount(stats.total_entries, "note");
+  total.textContent = nounCount(noteEngine.shownTotal(stats.total_entries), "note");
   body.appendChild(total);
 
   // Last-14-days activity strip (theme colours, height = volume).

@@ -30,6 +30,7 @@ from tessellate.repo import auth as auth_repo
 from tessellate.api import routes_auth as _base  # patched on the original by tests: read late
 from tessellate.api.routes_auth import (
     MAX_PASSWORD_CHARS,
+    PasswordBody,
     _clear_unlock_failures,
     _client_key,
     _from_this_computer,
@@ -484,3 +485,11 @@ def reset(
     _revoke_media(request, response)
     _clear_unlock_failures()
     return {"reset": True}
+
+
+@router.post("/password-check")
+def password_check(body: PasswordBody) -> dict:
+    """What setup will say about this password, before it is chosen
+    (L-ui-modernisation-417: the weak-password warning came after the write,
+    in a toast). Stateless: it rates a string and keeps nothing."""
+    return {"problem": _new_password_problem(body.password), "warning": password_warning(body.password)}
