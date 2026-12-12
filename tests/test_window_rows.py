@@ -27,9 +27,23 @@ from tests._app_js import frontend_text
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 HARNESS = r"""
+//: A browser's declaration block in small: `cssText` reads back what was set one property at a time
+//: (the window re-cuts a run's height alone, so a gallery's grid placement stays, L-ui-modernisation-414).
+class Style {
+  set cssText(text) {
+    for (const key of Object.keys(this)) delete this[key];
+    for (const part of text.split(';')) {
+      const at = part.indexOf(':');
+      if (at > 0) this[part.slice(0, at).trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = part.slice(at + 1).trim();
+    }
+  }
+  get cssText() {
+    return Object.entries(this).filter(([, v]) => v !== '').map(([k, v]) => `${k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}:${v}`).join(';');
+  }
+}
 class El {
   constructor(tag) {
-    this.tag = tag; this.dataset = {}; this.style = {}; this.attrs = {}; this.kids = []; this.parent = null;
+    this.tag = tag; this.dataset = {}; this.style = new Style(); this.attrs = {}; this.kids = []; this.parent = null;
     this.top = 0; this.height = 100; this.tabIndex = -1; this.cls = new Set();
     const cls = this.cls;
     this.classList = { add: (n) => cls.add(n), contains: (n) => cls.has(n) };

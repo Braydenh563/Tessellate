@@ -414,6 +414,21 @@ function activeNotesSection() {
 }
 
 function showNotesSection(name, { focus = false } = {}) {
+  const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
+  //: The strip first, while only it is restyled: a new tabindex on the focused (pressed) button makes Blink
+  //: bring the style and layout up to date at once, and after the panels below had changed that was the
+  //: whole Notes list (L-general-435: 30 to 72 ms of style and 15 to 33 ms of layout forced per press).
+  let focusing = null;
+  for (const button of document.querySelectorAll("#notes-subtabs button")) {
+    const active = button.dataset.section === wanted;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", active);
+    // Roving tabindex: the strip is one tab stop, arrows move within it.
+    button.tabIndex = active ? 0 : -1;
+    if (active && focus) focusing = button;
+  }
+  //: Focus after every write (L-general-440): inside the loop it styled the page once per button.
+  focusing?.focus();
   // The picker lists documents that may have been created since this page
   // loaded: a stale list is how "add to document" ends up offering nothing.
   if (name === "capture") {
@@ -434,7 +449,6 @@ function showNotesSection(name, { focus = false } = {}) {
   if (name === "goals") {
     ensureModule("goalsView").then((ok) => ok && document.dispatchEvent(new Event("goals:show")));
   }
-  const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
   // A sub-tab move is a navigation, so it becomes a history step too. Recorded
   // against the Notes tab specifically because that is the tab these sections
   // belong to: switchTab records its own entry when the *tab* changes, and
@@ -466,27 +480,25 @@ function showNotesSection(name, { focus = false } = {}) {
   const arriving = $(wanted);
   const wasHidden = !!arriving && arriving.classList.contains("hidden");
   const pageShown = !$("tab-notes")?.classList.contains("hidden") && !$("tab-notes")?.classList.contains("tab-loading");
+  //: **The fade restarts without a read** (L-general-440, keydown on #notes-subtabs: the
+  //: restart by a width read forced the panel's style and layout, 39 + 20 ms at 4x, then styled
+  //: it again for the class). A panel loses the class as it is hidden, and an animation starts
+  //: when a `display: none` element is shown wearing it, so the class goes on with the write.
   for (const id of NOTES_SECTIONS) {
     const card = $(id);
-    if (card) card.classList.toggle("hidden", id !== wanted);
+    if (!card) continue;
+    card.classList.toggle("hidden", id !== wanted);
+    if (id !== wanted) card.classList.remove("section-arriving");
   }
   toastLift();
   if (wasHidden && pageShown) {
-    arriving.classList.remove("section-arriving");
-    void arriving.offsetWidth;
-    arriving.classList.add("section-arriving");
-    //: Reduced motion runs no animation, so nothing would fire animationend; settle at once then.
+    //: Hidden until now, so no fade of its runs: the class starts one with no layout read to restart it
+    //: (L-general-435: a width read and an animations query laid the list out twice, 57 to 106 ms forced per press).
     const settle = () => arriving.classList.remove("section-arriving");
+    arriving.classList.add("section-arriving");
     arriving.addEventListener("animationend", settle, { once: true });
-    if (!arriving.getAnimations().length) settle();
-  }
-  for (const button of document.querySelectorAll("#notes-subtabs button")) {
-    const active = button.dataset.section === wanted;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", active);
-    // Roving tabindex: the strip is one tab stop, arrows move within it.
-    button.tabIndex = active ? 0 : -1;
-    if (active && focus) button.focus();
+    //: Reduced motion runs no animation, so nothing may fire animationend; the timer settles it then.
+    setTimeout(settle, 400);
   }
   prefs.set(NOTES_SECTION_STORE, wanted);
   //: Ask's answer and the draft carry static assistant heads (INBOX 471).
@@ -498,5 +510,6 @@ function showNotesSection(name, { focus = false } = {}) {
   // scrollHeight 0, so autoGrow collapsed the capture box to its minimum and
   // it only sprang open once clicked (user-reported). Re-measure now that the
   // section is actually visible. Only the section just shown changed.
-  autoGrowVisible($(wanted) || document);
+  //: In the next frame, where the layout it reads is the one the frame draws, not a second one forced here.
+  afterFrames(() => autoGrowVisible($(wanted) || document), 1);
 }

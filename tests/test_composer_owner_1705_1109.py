@@ -88,7 +88,8 @@ def test_reported_speech_lowers_its_first_word(said, fixed):
 
 
 def test_a_loosely_related_heading_needs_something_after_it():
-    heading = "More loosely related to eating your homework."
+    # The heading became a sentence (L-chat-465); a line with nothing after it still goes.
+    heading = "The rest are only loosely related to eating your homework."
     assert composer_clean.paragraphs(["A.", heading]) == ["A."]
     assert composer_clean.paragraphs([heading, heading, "B."]) == [heading, "B."]
     assert composer_clean.paragraphs(["A.", heading, "B."]) == ["A.", heading, "B."]

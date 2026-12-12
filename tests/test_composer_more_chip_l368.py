@@ -20,7 +20,8 @@ def _seed(session, n=11):
 def test_more_is_a_chip_and_the_chip_lists_the_rest(client, session):
     _seed(session)
     out = _ask(client, Q, use_tools=False, notes_only=True, answer_from="notes")
-    assert "3 more" in out["text"], out["text"]
+    #: Counts to twelve are words (deep audit 1212 composer row 22).
+    assert "three more" in out["text"].lower(), out["text"]
     assert out["text"].count("\n- ") == 8, out["text"]
     chips = str(out)
     assert "show all" in chips.lower(), chips[-600:]

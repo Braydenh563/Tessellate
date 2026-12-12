@@ -3384,8 +3384,6 @@ mark.lightbox-hit {
 .lightbox-pages.hidden {
   display: none;
 }
-.lightbox-pages-lead {
-}
 .lightbox-page-chip {
   /* Digits, so a fixed minimum keeps "1" and "12" the same size and the row
      from re-flowing as the reader steps through a long document. */
@@ -3401,8 +3399,6 @@ mark.lightbox-hit {
    tiers rule in DESIGN.md says a selected row is a fill and never a fill plus
    an edge; this is the case that rule's own exception is for, since "read" and
    "you are here" are orthogonal states rather than two names for selection. */
-.lightbox-page-chip.is-read {
-}
 .lightbox-page-chip.is-current {
   border-color: var(--accent);
 }
@@ -3865,7 +3861,9 @@ mark.lightbox-hit {
   border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 0.7em;
+  /* Never under the ramp's smallest step: 0.7em of a 12 px answer was 8.59 px
+     (deep audit 1212 composer row 36). */
+  font-size: max(0.7em, var(--text-xs));
   font-weight: 700;
   line-height: 1.5;
   text-align: center;

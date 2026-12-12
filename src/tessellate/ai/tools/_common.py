@@ -384,10 +384,19 @@ def _undo_edit(session: Session, entry: Entry) -> dict:
     }
 
 
+def outside_agent() -> bool:
+    """True inside a tool call an outside agent (an MCP client) made."""
+    return events.current_actor().startswith(events.ACTOR_AGENT_PREFIX)
+
+
 def _require_note(session: Session, args: dict, field: str = "note_id") -> Entry:
     entry = manager.get_entry(session, int(args[field]))
     #: Outside a token's scope reads as missing, so the client learns nothing.
     if entry is None or entry.is_deleted or not mcp_scope.in_scope(entry.id):
+        raise ToolError(f"No note with id {args.get(field)}")
+    if entry.is_private and outside_agent():
+        # An outside agent (MCP) is not the owner's own AI: a private note
+        # reads as missing, so its existence is not told (L-general-458).
         raise ToolError(f"No note with id {args.get(field)}")
     if entry.is_private:
         # Deliberately the same wording as a missing note in spirit, but

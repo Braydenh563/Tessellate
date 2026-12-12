@@ -65,17 +65,17 @@
     const li = document.createElement(o.shell || "li");
     li.className = "row-shell row-run";
     li.setAttribute("aria-hidden", "true");
-    li.style.cssText = rowWindowRunStyle(o, items, i, to, guess);
+    li.style.cssText = `visibility:hidden;height:${rowWindowRunHeight(o, items, i, to, guess)}`;
     li.tabIndex = -1;
     li.dataset.run = to - i;
     return li;
   }
 
-  function rowWindowRunStyle(o, items, i, to, guess) {
+  function rowWindowRunHeight(o, items, i, to, guess) {
     let height = 0;
     for (let k = i; k < to; k++) height += o.heights.get(o.keyOf(items[k])) || guess;
     const gaps = o.gap && to - i > 1 ? ` + ${to - i - 1} * ${o.gap}` : "";
-    return `visibility:hidden;height:calc(${height}px${gaps})`;
+    return `calc(${height}px${gaps})`;
   }
 
   //: The built rows over ROW_WINDOW_FAR from the window, with their heights (dropping the gone ones
@@ -146,8 +146,9 @@
     if (now === before) return;
     for (const el of cut) {
       const at = info.get(el);
-      if (runs.has(el)) el.style.cssText = rowWindowRunStyle(o, items, at.i, at.to, now);
-      else if (!o.heights.has(o.keyOf(at.items[at.i]))) el.style.cssText = `visibility:hidden;height:${now}px`;
+      //: The height alone: a list that places its rows (the Notes gallery) keeps their places.
+      if (runs.has(el)) el.style.height = rowWindowRunHeight(o, items, at.i, at.to, now);
+      else if (!o.heights.has(o.keyOf(at.items[at.i]))) el.style.height = `${now}px`;
     }
   }
 

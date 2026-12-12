@@ -851,7 +851,13 @@ def public_holidays(start: str, end: str, locale: str = "") -> dict:
         raise HTTPException(status_code=422, detail="Pick a range of at most a year.")
     country = country_of(locale)
     subdiv = region_subdiv(country, deps.get_config().get_preference("holiday_region", ""))
-    return {"country": country, "holidays": [{"day": day.isoformat(), "name": name} for day, name in in_range(country, first, last, subdiv)]}
+    try:
+        found = in_range(country, first, last, subdiv)
+    except ImportError:
+        #: The `holidays` package missing (a broken or hand-made install) is no
+        #: holidays, labelled, never a 500 on every calendar open (L-ui-modernisation-423).
+        return {"country": country, "holidays": [], "unavailable": True}
+    return {"country": country, "holidays": [{"day": day.isoformat(), "name": name} for day, name in found]}
 
 
 @router.get("/digest")

@@ -159,6 +159,10 @@ def list_backups(data_dir: Path) -> list[dict]:
 FTS_TABLES = ("entries_fts", "search_index")
 
 
+#: The tables a restore source must have to be a notebook (L-general-459).
+NOTEBOOK_TABLES = frozenset({"users", "entries"})
+
+
 def optimize_fts(connection) -> None:  # noqa: ANN001  # SQLAlchemy or sqlite3 connection
     """Merge every FTS5 segment into one, which drops the tokens of deleted
     rows for good (SEC-03, security audit 2026-10-05). Takes a SQLAlchemy
@@ -589,8 +593,6 @@ def restore_file(
     or one unpacked from an imported zip): the same safety snapshot, the same
     check on a temp copy before the atomic swap."""
     name = label or source_path.name
-    if db_path.exists():
-        backup_now(db_path, data_dir, keep, origin="restore")  # the pre-restore safety copy
 
     # Restore into a temp file that sits beside db_path (same filesystem, so
     # the os.replace below is atomic) instead of streaming pages straight
@@ -603,7 +605,9 @@ def restore_file(
     # temp file nobody depends on.
     tmp_path = db_path.with_name(f"{db_path.name}.restore-tmp")
     try:
-        source = sqlite3.connect(source_path)
+        #: Read-only, so a missing source is an error rather than a new
+        #: empty database created in the backups folder (L-general-446).
+        source = sqlite3.connect(f"file:{source_path}?mode=ro", uri=True)
         try:
             target = sqlite3.connect(tmp_path)
             try:
@@ -635,32 +639,43 @@ def restore_file(
         #: unambiguous "this is not a notebook" test available here.
         checker = sqlite3.connect(tmp_path)
         try:
-            tables = checker.execute(
-                "SELECT count(*) FROM sqlite_master WHERE type = 'table'"
-            ).fetchone()[0]
+            names = {row[0] for row in checker.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            )}
         finally:
             checker.close()
-        if not tables:
+        #: Any SQLite file with a table passed here once (L-general-459);
+        #: every notebook since the first release has these two.
+        if names and not NOTEBOOK_TABLES <= names:
+            raise ValueError("That file is a database, but not a Tessellate notebook, so it was not restored.")
+        if not names:
             raise ValueError(
                 "That backup is empty, so restoring it would replace your "
                 "notebook with nothing. It was most likely written when this "
                 "computer was out of disk space."
             )
 
+        #: The pre-restore safety copy is taken only now, after the source
+        #: is copied and checked: taken first, its prune deleted the very
+        #: backup being restored when that was the oldest one at the
+        #: retention count (L-general-446).
+        if db_path.exists():
+            backup_now(db_path, data_dir, keep, origin="restore")
+        # The database runs in WAL mode (database.py), so db_path may still
+        # have a -wal/-shm pair from before the restore, holding frames for
+        # the database about to be replaced. Left in place they would be
+        # replayed onto the new file on its first connection, quietly
+        # bringing back rows the restore was meant to remove. They go before
+        # the swap, not after it, so a crash between the two never pairs the
+        # restored file with the old WAL (L-general-455). The temp file's
+        # own sidecars are cleaned up the same way.
+        for stale in (db_path, tmp_path):
+            Path(f"{stale}-wal").unlink(missing_ok=True)
+            Path(f"{stale}-shm").unlink(missing_ok=True)
         os.replace(tmp_path, db_path)
         # The start-up answer was about the file just replaced; the restored
         # copy passed its own check above, so the notice must not outlive it.
         forget_boot_check(db_path)
-        # The database runs in WAL mode (database.py), so db_path may still
-        # have a -wal/-shm pair from before the restore, holding frames for
-        # the database that just got replaced. Left in place they would be
-        # replayed onto the new file on its first connection, quietly
-        # bringing back rows the restore was meant to remove. The temp
-        # file's own sidecars (if the copy created any) are orphaned by the
-        # rename under their old name and are cleaned up the same way.
-        for stale in (db_path, tmp_path):
-            Path(f"{stale}-wal").unlink(missing_ok=True)
-            Path(f"{stale}-shm").unlink(missing_ok=True)
     except Exception:
         Path(tmp_path).unlink(missing_ok=True)
         Path(f"{tmp_path}-wal").unlink(missing_ok=True)

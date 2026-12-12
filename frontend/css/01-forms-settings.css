@@ -4123,11 +4123,7 @@ html.modal-open body {
 /* Boards & maps too (INBOX 553(d)): its height is the large map's, which
    `dashMapFeature` already bounds (320px at most), plus four rows; scrolling
    inside a 320px body hid every row under a tall map. */
-.dash-widget[data-widget="boards"] .dash-body,
-.dash-widget[data-widget="art"] .dash-body,
-.dash-widget[data-widget="capture"] .dash-body,
-.dash-widget[data-widget="stats"] .dash-body,
-.dash-widget[data-widget="night"] .dash-body {
+.dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"], [data-widget="night"]) .dash-body {
   max-height: none;
   overflow: visible;
 }
@@ -5077,7 +5073,8 @@ select {
   max-width: 46ch;
 }
 .progress-musing.is-shown {
-  opacity: 0.85;
+  /* Full strength: 0.85 left the muted 12 px line at 3.98:1 in light (deep audit 1212 ai row 24). */
+  opacity: 1;
   transform: none;
 }
 /* The status itself changes several times a turn (a tool finishing, prose
@@ -6710,8 +6707,8 @@ select {
      honest), folds what it can (words to `.is-icon`), and a line that has
      folded any fact may then take a second row for the remainder. One that
      fits is drawn the same wrapped as not, and a line that overflowed with
-     nothing left to fold was never wide enough to need this. */
-  .entry-meta.note-meta:has(> .is-icon):not(.is-measuring) {
+     nothing left to fold was never wide enough to need this (wrong, L-ui-modernisation-439). */
+  .entry-meta.note-meta:not(.is-measuring) {
     flex-wrap: wrap;
   }
 }

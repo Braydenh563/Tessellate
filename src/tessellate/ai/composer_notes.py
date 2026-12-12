@@ -73,7 +73,7 @@ PHRASES = {
     "recent_only_changed": ("Nothing new {span}; you changed {count} written earlier:",),
     "recent_more": (
         "And {n} more.",
-        "{n} more are not shown.",
+        "{n} more {are} not shown.",
     ),
     "outline_head": (
         "{link} has {n} section{s}:",
@@ -332,7 +332,7 @@ def recent(ctx: Ctx) -> Reply | None:
     left = len(hits) - len(shown_made) - len(shown_changed)
     cites = [_cite(note, wanted, start, end) for note in [*made, *changed]]
     if left > 0:
-        lines += ["", pick(ctx.seed, "nt-more", PHRASES["recent_more"]).format(n=left)]
+        lines += ["", compose.sentence_case(pick(ctx.seed, "nt-more", PHRASES["recent_more"]).format(n=realise.count_word(left), are="is" if left == 1 else "are"))]
         #: The rest is a chip, not a dead end: the same question with every note listed.
         return Reply("\n".join(lines), asks=[f"{_recent_text(ctx)}{_SHOW_ALL}"], cites=cites)
     return Reply("\n".join(lines), cites=cites)

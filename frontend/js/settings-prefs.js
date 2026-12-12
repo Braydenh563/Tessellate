@@ -87,7 +87,7 @@ async function renderPrefs() {
     el.replaceChildren(new Option("Most states (default)", ""), ...regions.map((r) => new Option(r.name, r.value)));
     el.value = regions.some((r) => r.value === prefsCache.holiday_region) ? prefsCache.holiday_region : "";
     el.onchange = (event) => setPreference("holiday_region", event.target.value);
-    $("pref-holiday-region-row")?.classList.toggle("hidden", !regions.length);
+    el.closest("#pref-holiday-region-row")?.classList.toggle("hidden", !regions.length);
   });
   paintUserMarks();
   //: The fields now hold what the server holds, so nothing is unsaved: this

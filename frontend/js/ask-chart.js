@@ -267,7 +267,10 @@
     const wrap = document.createElement("details");
     wrap.className = "ask-chart-numbers";
     wrap.open = chart.kind === "table";
+    //: The answer folds' own disclosure (`.fold-summary`): a bare summary took the boxed
+    //: control look and read as a heavy filled bar under a chart in Chat (L-chat-467).
     const summary = document.createElement("summary");
+    summary.className = "fold-summary";
     summary.textContent = "The numbers";
     const table = document.createElement("table");
     table.className = "ask-chart-table";

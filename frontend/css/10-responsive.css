@@ -546,12 +546,15 @@
     min-height: var(--target-min);
   }
   /* The AI message hung upward from the dot at the foot of the window; in the
-     header it hangs down, and from the right, since the dot is at that end. */
+     header it hangs from the bar's left gutter (L-ui-modernisation-440). */
+  #top-bar .ai-status-wrap {
+    position: static;
+  }
   #top-bar .ai-status-popup {
     top: calc(100% + var(--space-2));
     bottom: auto;
-    left: auto;
-    right: 0;
+    left: var(--space-4);
+    right: auto;
   }
 }
 /* The two header controls that live inside a wrapper (`.notif-wrap` for the
