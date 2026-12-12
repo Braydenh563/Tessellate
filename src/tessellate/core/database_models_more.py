@@ -414,6 +414,9 @@ class WhiteboardSketch(Base, WorkspaceMixin, PermanentIds):
     y: Mapped[float] = mapped_column(Float, default=0.0)
     z: Mapped[int] = mapped_column(Integer, default=0)
     group_id: Mapped[str | None] = mapped_column(String(40), default=None, index=True)
+    #: The board outbox's name for this create (L-whiteboard-109): a resend whose answer was lost gets
+    #: the sketch the first send made, not a second one. Additive; `_add_missing_columns` adds it.
+    client_key: Mapped[str | None] = mapped_column(String(80), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=stamp, onupdate=stamp)
 

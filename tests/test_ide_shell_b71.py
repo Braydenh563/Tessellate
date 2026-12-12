@@ -36,6 +36,12 @@ def _function(text: str, name: str) -> str:
     return text[start : text.index("\n}\n", start) + 3]
 
 
+def _with_parts(text: str, name: str) -> str:
+    """A function and the parts hung on it (L-documents-232: `docRunPanel.parts`, `docDebugView.parts`)."""
+    start = text.index(f"function {name}(")
+    return text[start : text.index("\n};\n", text.index(f"{name}.parts = {{")) + 4]
+
+
 def _table() -> str:
     return DOCS[DOCS.index("// DOC-COMMANDS-BEGIN") : DOCS.index("// DOC-COMMANDS-END")]
 
@@ -56,12 +62,12 @@ def test_the_tabs_are_one_table_with_vs_codes_chords() -> None:
 
 
 def test_the_head_is_a_dock_with_the_tabs_as_its_identity() -> None:
-    panel = _function(CODE, "docRunPanel")
+    panel = _with_parts(CODE, "docRunPanel")
     assert '"cm-run-head dock"' in panel and '"dock-identity cm-run-identity"' in panel
     assert '"tabs-line cm-panel-tabs"' in panel and '"tablist"' in panel and '"tab"' in panel
     assert '"dock-actions cm-run-actions"' in panel
     #: Worded ghosts first, the icon run (help, Close) last. L317 added the worded "Query as SQL" ghost for CSV.
-    assert "actions.append(live, stdinButton, tests, query, again, stopButton, clear, help, close)" in panel
+    assert "actions.append(made.live, made.stdinButton, made.tests, made.query, made.again, made.stopButton, made.clear, made.help, made.close)" in panel
     #: A count is the dock's quiet `.dock-chip`, never a pill.
     assert '"dock-chip cm-panel-count"' in panel
 

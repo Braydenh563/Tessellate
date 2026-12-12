@@ -2388,6 +2388,10 @@ def test_every_right_click_menu_has_a_long_press_twin():
         #: `wbInstances.on` is how the board binds its container's listeners since
         #: L-whiteboard-54 (one copy per board instance); it is a right-click all the same.
         right_clicks = len(re.findall(r'(?:addEventListener|wbInstances\.on)\(\s*"contextmenu"', text))
+        #: A note card's controls file their handlers with `rowOn` since L-general-507 (one
+        #: listener per kind on the list): a right-click there is matched by a `rowOn(..., "hold")`,
+        #: which the host's one `wireLongPress(host, ...)` runs.
+        right_clicks += len(re.findall(r'rowOn\(\w+, "contextmenu"', text))
         #: The selection bubble's return is not a menu: a finger already has the
         #: system's own selection bar, and the helper steps aside for touch.
         right_clicks -= text.count('addEventListener("contextmenu", selectionRestoreOnContextMenu)')
@@ -2399,6 +2403,7 @@ def test_every_right_click_menu_has_a_long_press_twin():
             right_clicks -= 1
         calls = len(re.findall(r"\bwireLongPress\(", text))
         holds = calls - (1 if name == "app.js" else 0)  # app.js holds the definition
+        holds += len(re.findall(r'rowOn\(\w+, "hold"', text)) - text.count("wireLongPress(host, ")
         assert right_clicks == holds, f"{name}: {right_clicks} right-click menus, {holds} long-press twins"
 
 def test_a_selection_bubble_returns_on_one_right_click_helper():

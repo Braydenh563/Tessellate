@@ -645,8 +645,10 @@ process.stdout.write(JSON.stringify(wbInvZoomRules().split("\\n")));
     out = json.loads(got.stdout)
     assert len(out) == 3
     assert out[0].startswith(".wb-object-frame .wb-frame-title, ") and out[0].endswith("{ --wb-inv-zoom: 1; }")
-    assert out[1].startswith('[data-wb-embed="2"] :is(.wb-object-frame .wb-frame-title, ') and out[1].endswith(") { --wb-inv-zoom: 0.5; }")
-    assert out[2].startswith('[data-wb-embed="3"] :is(') and out[2].endswith(") { --wb-inv-zoom: 4; }")
+    #: An embed names a mark's `::after` outside the `:is()` (which drops pseudo-elements), under its own key (L-ui-modernisation-442).
+    assert out[1].startswith('[data-wb-embed="2"] :is(.wb-object-frame .wb-frame-title, ') and out[1].endswith(' [data-wb-embed="2"] .wb-map-note::after { --wb-inv-zoom: 0.5; }')
+    assert out[2].startswith('[data-wb-embed="3"] :is(') and out[2].endswith(' [data-wb-embed="3"] .wb-map-note::after { --wb-inv-zoom: 4; }')
+    assert '[data-wb-embed="2"] .wb-map-task::after' in out[1] and "embed=\"3\"" not in out[1]
     #: The value, the timer and the attribute are the instance's, not one global.
     # The delay is the zoom's settle since L-mindmap-17 (a 120ms gap landed the publish inside a slow pinch);
     # what this test guards is the per-board timer and value, unchanged.

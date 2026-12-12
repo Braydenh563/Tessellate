@@ -103,7 +103,7 @@ MID_TOPICS.extend(
             "keywords": (
                 "server is down", "server down", "server away", "failed to fetch",
                 "waiting to save", "not saved", "lost my note", "kept on this device", "lost my edit", "unsaved changes",
-                "save while offline", "saved offline", "connection lost", "try now",
+                "save while offline", "saved offline", "connection lost", "try now", "board offline",
             ),
             "body": (
                 "A note saved while the Tessellate server is not answering (from "
@@ -116,7 +116,8 @@ MID_TOPICS.extend(
                 "form is kept on this device too: after a reload or a closed "
                 "window, a message offers Open them to carry on. A document's "
                 "last words before a reload are kept the same way, and Put them "
-                "back returns them when that document opens."
+                "back returns them when that document opens. On a board, a drawing, shape or move made while the server "
+                "is away stays where you put it (a new drawing faded until sent) and is sent once it is back, while the tab is open."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

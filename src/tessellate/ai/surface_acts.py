@@ -33,7 +33,9 @@ _SKILL = (
     re.compile(rf"{_LEAD}{_VERB}\s+(?:the |my )?(?P<name>.+?)\s+skill$", re.I),
 )
 _BOARD = re.compile(
-    rf"{_LEAD}(?:put|add|place|drop|pin)\s+(?:the |my )?(?P<t>.+?\b(?:note|entry)(?:\s+(?:number\s+)?#?\d+)?|(?:note|entry)\s+(?:number\s+)?#?\d+)\s+(?:on|onto|to|in|into)\s+(?:the |my |a )?(?:white)?board$", re.I)
+    rf"{_LEAD}(?:put|add|place|drop|pin)\s+(?:the |my )?(?P<t>.+?\b(?:note|entry)(?:\s+(?:number\s+)?#?\d+)?|(?:note|entry)\s+(?:number\s+)?#?\d+)\s+(?:on|onto|to|in|into)\s+(?:the |my |a )?(?:(?P<b>.+?)\s+)?(?:white)?board$", re.I)
+#: "add a card to the Japan board" names the board, not the note: it asks which note (L-chat-500).
+_BOARD_CARD = re.compile(rf"{_LEAD}(?:add|put|place|make|pin)\s+(?:a |an |one )?(?:new )?card\s+(?:on|onto|to|in|into)\s+(?:the |my )?(?P<b>.+?)\s+(?:white)?board$", re.I)
 _MAP_OF = re.compile(
     rf"{_LEAD}(?:make|create|build|draw|start)\s+(?:me\s+)?(?:a |the )?mind ?map\s+(?:of|from|for|about|on|called|named|titled)\s+(?:the |my )?(?P<t>.+)$", re.I)
 _MAP_INTO = re.compile(rf"{_LEAD}(?:turn|make|convert)\s+(?:the |my )?(?P<t>.+?)\s+(?:in)?to\s+(?:a |the )?mind ?map$", re.I)
@@ -89,9 +91,12 @@ def read(text: str, one_target) -> dict | None:  # noqa: ANN001
     if found := _REMEMBER.match(text) or _REMEMBER_AFTER.match(text) or _REMEMBER_FROM.match(text):
         said = _name(found.group("t"))
         return {"intent": "remember", "preference": said[:1].upper() + said[1:]} if said and len(said) <= 200 else None
+    if found := _BOARD_CARD.match(text):
+        return {"intent": "board_card", "board": _name(found.group("b")), "ask": True}
     if found := _BOARD.match(text):
         target = one_target(_name(found.group("t")), bare=False)
-        return {"intent": "board_card", **target, "single": True} if target and target.get("single", True) else None
+        board = {"board": _name(found.group("b"))} if found.group("b") else {}
+        return {"intent": "board_card", **target, **board, "single": True} if target and target.get("single", True) else None
     return _map(text, one_target)
 
 
@@ -181,6 +186,24 @@ def _note(session: Session, parsed: dict, note_ids: list[int] | None, c: dict): 
     return (entry, None) if ok else (None, {"line": c["summarise_done"]([], skipped)})
 
 
+def boards(session: Session) -> dict[str, int]:
+    """Every board a sentence can name, title to id: live, not private (`app_acts` renames and copies them)."""
+    from tessellate.core.database import Entry
+    from tessellate.entry.manager_text import extract_title
+
+    rows = session.scalars(select(Entry).where(Entry.is_board.is_(True), Entry.deleted_at.is_(None), Entry.is_private.is_(False)))
+    return {title: e.id for e in rows if (title := extract_title(e.content))}
+
+
+def _board_named(session: Session, parsed: dict) -> tuple[int | None, str]:
+    """The board a sentence names, by title, or None and the line that says so."""
+    titled = boards(session)
+    name, why = _one(list(titled), parsed["board"])
+    if name is None:
+        return None, f"I found no board called “{parsed['board']}”." if why == "none" else why
+    return titled[name], name
+
+
 def plan(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
     intent = parsed["intent"]
@@ -199,13 +222,24 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) ->
     if intent == "make_map" and parsed.get("title"):
         label = f"Start a mind map called “{parsed['title']}”"
         return {"line": c["confirm"](label), "card": c["card"](label, [{"name": "create_mindmap", "arguments": {"title": parsed["title"]}}])}
+    return _plan_note(session, parsed, note_ids, c)
+
+
+def _plan_note(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) -> dict:
+    """A note onto a board (a named one, L-chat-500) or into a mind map."""
+    intent = parsed["intent"]
+    board_id, board = _board_named(session, parsed) if intent == "board_card" and parsed.get("board") else (None, "")
+    if parsed.get("board") and board_id is None:
+        return {"line": board}
+    if parsed.get("ask"):
+        return {"line": f"Which note should go on the {board} board? Say put the note's title on the {board} board."}
     entry, refusal = _note(session, parsed, note_ids, c)
     if entry is None:
         return refusal
     title = c["note_title"](entry.content, size=48)
     if intent == "board_card":
-        label = f"Put “{title}” on the whiteboard"
-        steps = [{"name": "add_whiteboard_card", "arguments": {"note_id": entry.id}}]
+        label = f"Put “{title}” on the {board} board" if board else f"Put “{title}” on the whiteboard"
+        steps = [{"name": "add_whiteboard_card", "arguments": {"note_id": entry.id, **({"board_id": board_id} if board else {})}}]
     else:
         label = f"Make a mind map from “{title}”"
         steps = [{"name": "map_from_note", "arguments": {"note_id": entry.id}}]

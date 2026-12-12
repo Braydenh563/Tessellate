@@ -535,7 +535,11 @@
 }
 
 /* A link that stands alone takes the target floor (426); the not-ready chip takes the ink (427: 4.30:1 muted on the row's veil). */
-#settings-modal :is(.tool-group-fold, #help-topics .linklike, #privacy-verdict .linklike, [data-goto-section].linklike) {
+/* One selector per argument; the two without an id keep the old list's weight (an id from the `:is`) so the settings button rule's `min-height: 0` still loses. */
+#settings-modal #help-topics .linklike,
+#settings-modal #privacy-verdict .linklike,
+#settings-modal :where(.tool-group-fold):is(.tool-group-fold, #help-topics .linklike),
+#settings-modal :where([data-goto-section].linklike):is(.linklike, #help-topics .linklike) {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
@@ -593,7 +597,9 @@
   pointer-events: none;
   color: var(--muted);
 }
-.disabled-row :is(input, select, button) {
+.disabled-row input,
+.disabled-row select,
+.disabled-row button {
   opacity: 0.45;
 }
 

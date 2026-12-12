@@ -13,7 +13,7 @@ import re
 _BEFORE = frozenset("to will would can could must should shall please let's lets then and gonna i'll we'll never also just".split())
 #: What a verb is followed by: "book the tram", "book it", "book for Friday". A noun is followed by "club", "list", "of".
 _AFTER = frozenset("the a an my our your his her their this that these those it them us me him for in on at with".split())
-_TOKEN = re.compile(r"[A-Za-z']+|[.!?\n]")
+_TOKEN = re.compile(r"[A-Za-z']+|[.!?\n#]")
 
 
 #: What a noun is followed by: "book club", "book list", "book of poems", "book is overdue". Opening a line, "Book car
@@ -27,6 +27,9 @@ def _verbal(tokens: list[str], at: int) -> bool:
     before = tokens[at - 1].lower() if at else "."
     if before in _BEFORE:
         return after not in _NOUN_AFTER
+    #: A heading names a thing: "# Exam timetable" is about exams; "# Book the dentist" is still the verb (L-chat-471).
+    if before == "#":
+        return after in _AFTER
     return before in ".!?\n" and (after in _AFTER or bool(after) and after not in _NOUN_AFTER and after not in ".!?\n")
 
 
