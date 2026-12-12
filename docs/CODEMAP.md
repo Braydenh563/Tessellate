@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9685, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4110, tests 28873, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9685, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4110, tests 28875, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9685)
 
@@ -137,22 +137,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `askAtlasAboutThing` | frontend/js/note-cards.js:462 |
-| `entryCardControlWrites` | frontend/js/note-cards.js:481 |
-| `entryCardControls` | frontend/js/note-cards.js:475 |
-| `entryListSetStop` | frontend/js/note-cards.js:502 |
+| `askAtlasAboutThing` | frontend/js/note-cards.js:471 |
+| `entryCardControlWrites` | frontend/js/note-cards.js:490 |
+| `entryCardControls` | frontend/js/note-cards.js:484 |
+| `entryListSetStop` | frontend/js/note-cards.js:511 |
 | `fitNoteMetas` | frontend/js/note-cards.js:359 |
 | `fitNoteMetasDue` | frontend/js/note-cards.js:351 |
 | `libraryListsBoard` | frontend/js/note-cards.js:245 |
 | `loadMapBoardIndex` | frontend/js/note-cards.js:180 |
-| `makeUnlinkAccessible` | frontend/js/note-cards.js:515 |
+| `makeUnlinkAccessible` | frontend/js/note-cards.js:524 |
 | `mapBoardById` | frontend/js/note-cards.js:208 |
 | `mapBoardRows` | frontend/js/note-cards.js:234 |
 | `mapBoardTitled` | frontend/js/note-cards.js:220 |
 | `mapChip` | frontend/js/note-cards.js:118 |
 | `mapCountLabel` | frontend/js/note-cards.js:69 |
 | `mapPreview` | frontend/js/note-cards.js:32 |
-| `showNoteInGraph` | frontend/js/note-cards.js:455 |
+| `showNoteInGraph` | frontend/js/note-cards.js:464 |
 
 ### frontend/js/menus.js (33)
 
@@ -35724,7 +35724,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28873)
+## Tests (28875)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38310,7 +38310,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_note_making.py | 1 |
 | tests/test_note_memberships.py | 18 |
 | tests/test_note_menu_groups_129.py | 4 |
-| tests/test_note_meta_line.py | 7 |
+| tests/test_note_meta_line.py | 8 |
 | tests/test_note_offer_calendar.py | 3 |
 | tests/test_note_offers.py | 14 |
 | tests/test_note_open_cap_467.py | 2 |
@@ -39423,7 +39423,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_tour_busy_l14.py | 6 |
 | tests/test_tour_follow.py | 9 |
 | tests/test_tour_sticky_bar.py | 1 |
-| tests/test_tour_targets.py | 4 |
+| tests/test_tour_targets.py | 5 |
 | tests/test_tour_visible_ancestors.py | 1 |
 | tests/test_trace_routes_i.py | 5 |
 | tests/test_trace_story_contrast_h.py | 3 |
@@ -40266,7 +40266,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:117 |
+| Needs hardware | docs/roadmap/LEDGER.md:118 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
@@ -40453,7 +40453,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:122 |
+| Plan session briefs | docs/roadmap/LEDGER.md:123 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40515,25 +40515,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:138 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:222 |
+| chat | docs/roadmap/LEDGER.md:139 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:223 |
 | documents | docs/roadmap/LEDGER.md:66 |
-| documents | docs/roadmap/LEDGER.md:162 |
+| documents | docs/roadmap/LEDGER.md:163 |
 | general | docs/roadmap/LEDGER.md:85 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:126 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:234 |
+| graph | docs/roadmap/LEDGER.md:127 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:235 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:71 |
-| mindmap | docs/roadmap/LEDGER.md:174 |
+| mindmap | docs/roadmap/LEDGER.md:175 |
 | timeline | docs/roadmap/LEDGER.md:78 |
-| timeline | docs/roadmap/LEDGER.md:198 |
+| timeline | docs/roadmap/LEDGER.md:199 |
 | ui-modernisation | docs/roadmap/LEDGER.md:73 |
-| ui-modernisation | docs/roadmap/LEDGER.md:186 |
+| ui-modernisation | docs/roadmap/LEDGER.md:187 |
 | whiteboard | docs/roadmap/LEDGER.md:59 |
-| whiteboard | docs/roadmap/LEDGER.md:150 |
+| whiteboard | docs/roadmap/LEDGER.md:151 |
 | world-class | docs/roadmap/LEDGER.md:80 |
-| world-class | docs/roadmap/LEDGER.md:210 |
+| world-class | docs/roadmap/LEDGER.md:211 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |

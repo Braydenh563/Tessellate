@@ -386,9 +386,11 @@ function fitNoteMetas(metas) {
   //: Those are left alone (one shared read), and only the rest are refitted.
   const cut = (meta) => [...meta.querySelectorAll(":scope > .chip > .ph-text")].some((t) => t.scrollWidth > t.clientWidth);
   const lines = drawn.filter(({ meta }) => meta.scrollWidth > meta.clientWidth
-    || meta.querySelector(":scope > [data-tag][hidden], :scope > .is-icon") || cut(meta));
+    || meta.querySelector(":scope > [data-tag][hidden], :scope > .is-icon, :scope > .entry-date > .entry-edited[hidden]") || cut(meta));
   for (const { meta, more, folds } of lines) {
     for (const el of folds) el.hidden = false;
+    const edited = meta.querySelector(":scope > .entry-date > .entry-edited");
+    if (edited) edited.hidden = false;
     for (const el of meta.querySelectorAll(":scope > .is-icon")) el.classList.remove("is-icon");
     more.hidden = !folds.length;
     more.firstChild.textContent = `+${folds.length}`;
@@ -402,6 +404,11 @@ function fitNoteMetas(metas) {
     let over = line.meta.scrollWidth - line.meta.clientWidth;
     line.fold = [];
     line.icons = [];
+    //: The time's " · edited" goes first, on any width (the phone's rule, UX-13):
+    //: its title says it too. Kept, it cost the Atlas offer its words in a 362px
+    //: line 4px over (tagoffer.js in CI, where system-ui is DejaVu Sans).
+    line.edited = over > 0 ? line.meta.querySelector(":scope > .entry-date > .entry-edited") : null;
+    if (line.edited) over -= line.edited.getBoundingClientRect().width;
     for (let i = line.folds.length - 1; i >= 0 && over > 0; i--) {
       const el = line.folds[i];
       over -= right(el) - before(el);
@@ -431,7 +438,9 @@ function fitNoteMetas(metas) {
       line.icons.push(text.parentElement);
     }
   }
-  for (const { meta, more, fold, icons } of lines) {
+  for (const line of lines) {
+    const { meta, more, fold, icons } = line;
+    if (line.edited) line.edited.hidden = true;
     for (const el of fold) el.hidden = true;
     for (const el of icons) {
       el.classList.add("is-icon");
