@@ -91,12 +91,15 @@ function sketchHost() {
 async function openSketch(options = {}) {
   overlayReturnFocus = document.activeElement;
   const loaded = await Promise.all([lazyScript("/css/sketch-pad.css"), lazyScript("/js/sketch-pad.js")]);
+  //: The brush's smoothing library (5 KB), best effort: without it the brush draws the plain way.
+  const host = options.host || sketchHost();
+  if ((await lazyScript("/vendor/perfect-freehand/perfect-freehand.min.js")) && window.perfectFreehand) host.getStroke = window.perfectFreehand.getStroke;
   if (!loaded.every(Boolean) || !window.SketchPad) {
     toast(voiceLine("failed", "open the sketch pad"), true, { action: ["Try again", () => openSketch(options)] });
     return;
   }
   $("sketch-overlay").classList.remove("hidden");
-  window.SketchPad.open($("sketch-card"), options.host || sketchHost(), options);
+  window.SketchPad.open($("sketch-card"), host, options);
 }
 
 //: Asks the pad first: a drawing not yet saved is confirmed before it goes.
