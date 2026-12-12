@@ -319,14 +319,13 @@ def _found_boards(session: Session, found: dict, have: set[int]) -> list[dict]:
     return [_note_item(entry, None, thumbs.get(entry.id)) for entry in entries]
 
 
-def _images(session: Session, q: str = "", found: dict | None = None) -> list[dict]:
+def _images(rows: list, q: str = "", found: dict | None = None) -> list[dict]:
     """Attached files, images first, but not images *only*.
 
     §4 says "images", and a Library that showed the photo you attached and
     silently hid the PDF beside it would be lying about what it holds. The
     filter is called Files for that reason, and images are what it mostly is.
     """
-    rows = library_repo.attached_files(session, PER_KIND_LIMIT)
     hits = (found or {}).get("attachments", {})
     items = []
     for attachment, entry in rows:
@@ -946,6 +945,7 @@ def library(
     """
     q = q.strip()
     found = library_found.hits_by_source(session, q)  # L-general-178: one engine for what LIKE cannot read
+    files = library_repo.attached_files(session, PER_KIND_LIMIT, found.get("attachment_images", {}) if q else ())
     notes = _notes(session, q)
     items = (
         notes
@@ -953,8 +953,8 @@ def library(
         + _highlights(session, q)
         + _documents(session, q)
         + _chats(session, q)
-        + _images(session, q, found)
-        + library_found.pictures(session, q, found)
+        + _images(files, q, found)
+        + library_found.pictures(session, q, found, files)
         + library_found.recordings(session, found)
         + library_found.links(session, found)
         + [tag for tag in _tags(session) if not q or q.casefold() in str(tag["title"]).casefold()]

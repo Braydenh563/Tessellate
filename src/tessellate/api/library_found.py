@@ -39,13 +39,15 @@ def _text(*parts: str | None) -> str:
     return " ".join(" ".join(str(p).split()) for p in parts if p).strip()
 
 
-def pictures(session: Session, q: str, found: dict[str, dict[int, object]]) -> list[dict]:
+def pictures(session: Session, q: str, found: dict[str, dict[int, object]], rows: list) -> list[dict]:
     """Every picture: one attached to a note and one uploaded to the Library, newest first.
-    With a query, the ones the engine found by title, caption or OCR text."""
+    With a query, the ones the engine found by title, caption or OCR text. `rows` is the Files read
+    (`repo.library.attached_files`), so the attachments cost no query of their own."""
     items: list[dict] = []
-    narrowed = list(found.get("attachment_images", {})) if q else None
-    for att in library_repo.found_attachment_images(session, narrowed, PER_KIND_LIMIT):
-        hit = found.get("attachment_images", {}).get(att.id)
+    hits = found.get("attachment_images", {})
+    pictures = [att for att, _entry in rows if (att.mime or "").startswith("image/") and (not q or att.id in hits)]
+    for att in pictures[:PER_KIND_LIMIT]:
+        hit = hits.get(att.id)
         items.append(_picture(att.id, "attachment", att.filename, _text(att.caption, att.ocr_text), att.created_at, att.size, att.mime, att.entry_id, hit, thumb_attachment_id=att.id))
     ids = found.get("media_images", {})
     for media in library_repo.found_media(session, list(ids) if q else None, PER_KIND_LIMIT):

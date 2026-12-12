@@ -7,6 +7,8 @@ rules every repository keeps.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -64,20 +66,40 @@ def chat_count(session: Session) -> int:
     return int(session.scalar(select(func.count(Conversation.id))) or 0)
 
 
-def attached_files(session: Session, limit: int) -> list:
-    """Each attachment with its note; never a deleted or private note's."""
+def attached_files(session: Session, limit: int, also_ids: Iterable[int] = ()) -> list:
+    """Each attachment with its note; never a deleted or private note's.
+
+    One read for the Files kind and the pictures: the newest `limit` of each (a
+    window per image/non-image partition, so a shelf of PDFs cannot push every
+    picture off the page), plus any of `also_ids` a search found.
+    """
+    is_image = Attachment.mime.like("image/%")
+    live = and_(
+        Entry.is_deleted == False,  # noqa: E712
+        # An attachment on a private note is as private as the note. The
+        # Library is a browsing surface and would otherwise be the one
+        # place a locked-away note's contents show up in plain sight.
+        Entry.is_private == False,  # noqa: E712
+    )
+    ranked = (
+        select(
+            Attachment.id.label("aid"),
+            func.row_number().over(partition_by=is_image, order_by=Attachment.created_at.desc()).label("rn"),
+        )
+        .join(Entry, Attachment.entry_id == Entry.id)
+        .where(live)
+        .subquery()
+    )
+    wanted = [ranked.c.rn <= limit]
+    ids = list(also_ids)
+    if ids:
+        wanted.append(Attachment.id.in_(ids))
     return session.execute(
         select(Attachment, Entry)
         .join(Entry, Attachment.entry_id == Entry.id)
-        .where(
-            Entry.is_deleted == False,  # noqa: E712
-            # An attachment on a private note is as private as the note. The
-            # Library is a browsing surface and would otherwise be the one
-            # place a locked-away note's contents show up in plain sight.
-            Entry.is_private == False,  # noqa: E712
-        )
+        .join(ranked, ranked.c.aid == Attachment.id)
+        .where(or_(*wanted))
         .order_by(Attachment.created_at.desc())
-        .limit(limit)
     ).all()
 
 
@@ -218,19 +240,6 @@ def activity(session: Session, q: str, limit: int) -> list:
     return session.execute(
         query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).limit(limit)
     ).all()
-
-
-def found_attachment_images(session: Session, ids: list[int] | None, limit: int) -> list[Attachment]:
-    """Pictures attached to a live, non-private note, newest first; `ids` narrows to what a search found."""
-    stmt = (
-        select(Attachment)
-        .join(Entry, Attachment.entry_id == Entry.id)
-        .where(Entry.is_deleted == False, Entry.is_private == False, Attachment.mime.like("image/%"))  # noqa: E712
-        .order_by(Attachment.created_at.desc())
-    )
-    if ids is not None:
-        stmt = stmt.where(Attachment.id.in_(ids or [0]))
-    return list(session.scalars(stmt.limit(limit)))
 
 
 def found_media(session: Session, ids: list[int] | None, limit: int) -> list[MediaUpload]:

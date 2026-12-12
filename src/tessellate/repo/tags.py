@@ -51,12 +51,8 @@ def _tag_fingerprint(session: Session) -> tuple:
     deps = importlib.import_module("tessellate.core.deps")
 
     live = Entry.is_deleted == False  # noqa: E712
-    return (
-        str(deps.get_config().data_dir),
-        session.scalar(select(func.count(Entry.id)).where(live)) or 0,
-        session.scalar(select(func.max(Entry.updated_at)).where(live)),
-        writes(Entry),
-    )
+    count, newest = session.execute(select(func.count(Entry.id), func.max(Entry.updated_at)).where(live)).one()
+    return (str(deps.get_config().data_dir), count or 0, newest, writes(Entry))
 
 
 def reset_tag_cache() -> None:
