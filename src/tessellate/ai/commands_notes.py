@@ -86,12 +86,15 @@ _BARE_NOTE = frozenset({
 _NOTE_SETTINGS = frozenset({"private", "public", "locked", "secret", "hidden", "pinned", "archived"})
 
 
+_SUMMARISING = re.compile(r"(?:summari[sz]ing|summari[sz]es|recapping|a (?:summary|recap) of)\b", re.I)
+
+
 def _wordless_note(head: str, rest: str) -> dict | None | bool:
     """A "note ..." with nothing to write (G2): None for a look-up or a setting ("note about
     suica", "make a note private" are never a new note), the ask for its words for "make a
     note about suica", False when `rest` carries words to save."""
-    if rest.lower().strip(" .") in _NOTE_SETTINGS:
-        return None
+    if rest.lower().strip(" .") in _NOTE_SETTINGS or _SUMMARISING.match(rest):
+        return None  # "write a note summarising my week" asks for a summary, which is writing: not a note that says so (L-chat-501)
     if rest.lower().startswith("about ") and ":" not in rest:
         return {"intent": "new_note", "content": "", "no_subject": True} if head != "note" else None
     return False
@@ -405,7 +408,7 @@ def _delete(text: str) -> dict | None:
     if verb is None:
         return None
     rest = text[len(verb):].strip()
-    if re.match(r"(?:the |a |my )?(?:tags?|labels?|reminders?|categor(?:y|ies)|board|map|document)\b", rest, re.I):
+    if re.match(r"(?:the |a |my )?(?:tags?|labels?|reminders?|categor(?:y|ies)|board|map|document)\b|(?:the |a )?(?:pin|star)\s+(?:from|off|on)\b", rest, re.I):
         return None
     found = _one_target(rest)
     if found is None and (found := _bare_target(rest)):
@@ -416,12 +419,14 @@ def _delete(text: str) -> dict | None:
 #: "remove the pin from X", "take the pin off X", "stop pinning X", "make X a favourite": the same two acts, other verbs.
 _UNPIN_FORMS = re.compile(r"^(?:(?:remove|take|drop) the (?:pin|star) (?:from|off|on) |stop pinning )(?P<n>.+)$", re.IGNORECASE)
 _PIN_FORM = re.compile(r"^make (?P<n>.+?) (?:a |my )?(?:favou?rite|pinned)$", re.IGNORECASE)
+#: An act word inside the object decides the act: "put a pin on X" pins, it does not write "A pin" (L-chat-530).
+_PIN_ON = re.compile(r"^(?:put|stick|pop|place|add|set) (?:a |the )?(?:pin|star) (?:on|to|onto|in) (?P<n>.+)$", re.IGNORECASE)
 
 
 def _pin(text: str) -> dict | None:
     if m := _UNPIN_FORMS.match(text.strip()):
         text = f"unpin {m['n']}"
-    elif m := _PIN_FORM.match(text.strip()):
+    elif m := (_PIN_FORM.match(text.strip()) or _PIN_ON.match(text.strip())):
         text = f"pin {m['n']}"
     low = text.lower()
     kept = _pinned_form(text)

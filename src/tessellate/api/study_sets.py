@@ -42,33 +42,55 @@ def _find(session: Session, title: str, kind: str) -> Document | None:
     return next((d for d in rows if d.title == title and (marked(d) or {}).get("kind") == kind), None)
 
 
-def _save(session: Session, record: dict) -> None:
+def _save(session: Session, record: dict) -> Document | None:
+    """Write the record; the document when it was made new by this call (L-chat-501), else None."""
     kind, name = record["kind"], record["name"]
     title = f"{KINDS[kind]}: {name}"[:200]
     doc = _find(session, title, kind)
+    made = None
     if record.get("cards"):
         if doc is None:
-            doc = repo.add(session, title)
+            doc = made = repo.add(session, title)
         doc.content = _text(kind, name, record["cards"])
         kept = {**(marked(doc) or {}), "kind": kind, "retake": record.get("retake", ""), "cards": len(record["cards"])}
     elif doc is not None and record.get("answered"):
         kept = {**(marked(doc) or {}), "score": record["score"], "answered": record["answered"]}
     else:
-        return
+        return None
     doc.properties = json.dumps({**json.loads(doc.properties or "{}"), "study": kept})
     doc.updated_at = stamp()
     session.flush()
+    return made
 
 
 def keep(session: Session, events: list[dict]) -> list[dict]:
     """The turn's events less its `study` records, each written to the Library."""
     out = [e for e in events if e.get("type") != "study"]
     if len(out) < len(events):
-        for event in events:
-            if event.get("type") == "study":
-                _save(session, event["study"])
+        made = [d for event in events if event.get("type") == "study" and (d := _save(session, event["study"])) is not None]
         session.commit()
+        for doc in made:
+            out = _said_made(out, doc)
     return out
+
+
+def _said_made(events: list[dict], doc: Document) -> list[dict]:
+    """A set made by asking is said, with how to take it back: no write goes unannounced (L-chat-501)."""
+    from tessellate.ai import consent_store
+
+    consent_store.note_latest(f"Saved {doc.title} to the Library", [{"name": "delete_document", "arguments": {"document_id": doc.id}}])
+    note = {"type": "answer", "delta": f"\n\nSaved to your Library as “{doc.title}”. Say “undo that” to bin it."}
+    #: Before the offer's own label, which the answer can end on.
+    labels = {str((e.get("offer") or {}).get("label") or "") for e in events if e.get("type") == "offer"} - {""}
+    last = max((i for i, e in enumerate(events) if e.get("type") == "answer"), default=-1)
+    if last < 0:
+        return [*events, note]
+    tail = str(events[last].get("delta") or "")
+    label = next((x for x in labels if tail.rstrip().endswith(x)), "")
+    if not label:
+        return [*events[: last + 1], note, *events[last + 1:]]
+    cut = tail.rstrip().removesuffix(label).rstrip()
+    return [*events[:last], {**events[last], "delta": f"{cut}{note['delta']}\n\n{label}"}, *events[last + 1:]]
 
 
 def questions(content: str) -> str:

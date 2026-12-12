@@ -4491,3 +4491,19 @@ Owner decided 2026-12-06: moved to BACKLOG. Each row needs the owner's Windows d
   resizes that cross none restyle 424. Moving the font, property and keyframe
   rules out of media sheets did not change it. Folding the widths onto the
   600/820/1100 scale is a design change, so it waits for a design pass.
+
+- **Citation numbers in text order or tier order** (L-chat-493, audit 1212):
+  "what have I written about social connections" numbers its sources 1, 1, 6,
+  2, 7, 3, 4, 5, because answer-kit.js sourcesByFirstMention puts direct
+  matches before link-only ones (the owner's INBOX 1746 rule,
+  tests/test_matching_records_order_1746.py). Text order breaks that rule, so
+  it waits for the owner: text order for markers, or tier order for cards.
+- **One fallback per answer** (L-chat-488 rest, audit 1212): "Nothing in these
+  notes answers that" still sits over a list that does answer. Dropping it
+  breaks the L-chat-40 floors in tests/test_composer_eval_1113.py
+  (plain_no_answer, capability_line); the owner relaxes that floor or it stays.
+  The search-by-meaning hint is already once per conversation.
+- **The assistant's name, and acks before facts** (L-chat-503 rest, audit
+  1212): "I'm Atlas's assistant" against "Atlas here" is a naming decision for
+  the owner; "Right,", "Well,", "So," before a fact go with that voice pass.
+  Found tails that named no note are gone.
