@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- A JSX file runs: markup becomes plain objects you can log, with a note that nothing is drawn; a missing runner library says so in words, not a path
 - A code file keeps its real name through import and export (a.tsx, s.sh), imports any text file as plain text, refuses binary bytes, and Ctrl+Shift+K in the editor only deletes the line
 - Importing a file longer than 400,000 characters now says only the first part was kept, in the Library, Chat and agent attach paths
 - Chat and Ask: a finished answer is announced, and previewed in Ask history, as plain text (L-chat-539).
