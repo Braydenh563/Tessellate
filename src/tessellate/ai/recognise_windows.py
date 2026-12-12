@@ -17,7 +17,7 @@ from typing import Any
 
 from tessellate.ai.recognise_around import AROUND_RX, unit_around
 from tessellate.ai.recognise_years import nearest_year
-from tessellate.ai.recognise_holidays import POINTED_HOLIDAY, holiday_said
+from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, holiday_day, holiday_said
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -317,7 +317,9 @@ _DATE_PHRASE_SOURCE = (
             r"(?:the )?end of (?:the )?(?:day|week|month|year)|eod",
             r"(?:in|during|from|by) " + _MONTH_RE + _NOT_A_DAY + r"(?: (?:\d{4}|" + _YEAR_WORD + r"))?",
             r"(?:in|during) (?:19|20)\d{2}(?![\d:.-])",
-            r"(?:(?:last|next|this) )?(?:christmas(?: day| eve)?|new year'?s? (?:day|eve)|new year)",
+            #: Every holiday `holiday_day` dates, not only Christmas and New Year (L-timeline-17): Easter and
+            #: Thanksgiving were dated since L-chat-64 but never found in a sentence.
+            r"(?:(?:last|next|this) )?(?:" + HOLIDAY_NAMES + r")",
             r"later today|today|tonight|yesterday|tomorrow",
             _WEEKDAY_RE,
         )
@@ -534,41 +536,6 @@ _FIXED_DAYS = {
     "last night": -1, "yesterday morning": -1, "yesterday afternoon": -1, "yesterday evening": -1, "yesterday night": -1,
     "this morning": 0, "this afternoon": 0, "this evening": 0, "earlier today": 0,
 }
-
-_HOLIDAYS = {
-    "christmas": (12, 25), "christmas day": (12, 25), "christmas eve": (12, 24), "new year": (1, 1),
-    "new year's day": (1, 1), "new years day": (1, 1), "new year day": (1, 1), "new year's eve": (12, 31), "new years eve": (12, 31),
-}
-
-
-#: Holidays no fixed month and day gives (L-chat-64): the day is read from the `holidays` calendar of the country that
-#: keeps it, as (country, the calendar's name for it, days after that day). Easter Sunday is the Friday plus two.
-_CALENDAR_HOLIDAYS = {
-    "good friday": ("GB", "Good Friday", 0), "easter": ("GB", "Good Friday", 2), "easter sunday": ("GB", "Good Friday", 2),
-    "easter monday": ("GB", "Good Friday", 3), "boxing day": ("GB", "Boxing Day", 0), "thanksgiving": ("US", "Thanksgiving Day", 0),
-    "thanksgiving day": ("US", "Thanksgiving Day", 0),
-}
-
-
-def _calendar_day(text: str, year: int) -> date | None:
-    """The day of a moving holiday in `year`, None for a word that is not one."""
-    found = _CALENDAR_HOLIDAYS.get(text)
-    if found is None:
-        return None
-    import holidays  # noqa: PLC0415  # the first date asked for one loads it, not every start
-
-    country, name, after = found
-    days = holidays.country_holidays(country, years=year).get_named(name, lookup="exact")
-    return min(days) + timedelta(days=after) if days else None
-
-
-def _holiday_day(text: str, year: int) -> date | None:
-    """A named holiday's day in `year`: the fixed table first, then the calendars."""
-    if text in _HOLIDAYS:
-        month, day_n = _HOLIDAYS[text]
-        return date(year, month, day_n)
-    return _calendar_day(text, year)
-
 
 def _one_day(day: date) -> tuple[date, date, str]:
     return day, day, "day"
@@ -944,14 +911,14 @@ def _span_holiday(text: str, a: date, tense: str | None) -> Any:
     #: "last Christmas" is the latest one gone, "next Christmas" the next to come, "this Christmas" the one of this
     #: year (W8B 1111: it read as no date, so its window carried no year).
     pointer, _, bare = text.partition(" ")
-    if pointer in ("last", "next", "this") and _holiday_day(bare, a.year):
+    if pointer in ("last", "next", "this") and holiday_day(bare, a.year):
         text, tense = bare, {"last": "past", "next": "future", "this": tense}[pointer]
         if pointer == "this":
-            return _one_day(_holiday_day(text, a.year))
-    if _holiday_day(text, a.year) is None:
+            return _one_day(holiday_day(text, a.year))
+    if holiday_day(text, a.year) is None:
         return _MISS
-    day = _nearest([d for d in (_holiday_day(text, a.year + k) for k in (-1, 0, 1)) if d], a, tense or "future")
-    if tense != "past" and day == a and text.startswith("new year") and text in _HOLIDAYS and _HOLIDAYS[text] == (1, 1):
+    day = _nearest([d for d in (holiday_day(text, a.year + k) for k in (-1, 0, 1)) if d], a, tense or "future")
+    if tense != "past" and day == a and text.startswith("new year") and text in HOLIDAYS and HOLIDAYS[text] == (1, 1):
         day = date(a.year + 1, 1, 1)
     return _one_day(day)
 
@@ -1329,7 +1296,8 @@ def a_topic_phrase(question: str, phrase: str, *, holiday: bool = True) -> bool:
     #: "the Q4 report": a quarter with a noun after it names the thing, it does not date the note (R9-3).
     if re.fullmatch(r"q[1-4]", bare.lower()) and re.search(rf"\b{re.escape(bare)} [a-z]", (question or "")[:500], re.I):
         return True
-    return holiday and bare.lower().replace("'", "") in _TOPIC_HOLIDAYS and not _WHEN_ASK.search(question or "")
+    named = bare.lower().replace("'", "")
+    return holiday and (named in _TOPIC_HOLIDAYS or named in CALENDAR_TOPICS) and not _WHEN_ASK.search(question or "")
 
 
 #: "end of November", "in the end of November", "late March": the end takes "at the", the rest "in".

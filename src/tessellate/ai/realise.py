@@ -323,26 +323,32 @@ def _engine():  # noqa: ANN202
     return _INFLECT[0]
 
 
-def _plural_of(noun: str) -> str:
-    """A lower-case plain word pluralised by `inflect` ("box" to "boxes", "analysis" to "analyses"); a unit or a
+def _plain_words(text: str) -> bool:
+    """Plain lower-case words, one or a phrase ("box", "case study"): what `inflect` is handed; a unit or a name is not."""
+    words = text.split()
+    return bool(words) and all(w.isalpha() and w.islower() for w in words)
+
+
+def plural_of(noun: str) -> str:
+    """A plain word or phrase pluralised by `inflect` ("box" to "boxes", "case study" to "case studies"); a unit or a
     name ("km", "MP") takes the plain "s"."""
     if noun in _IRREGULAR_PLURALS:
         return _IRREGULAR_PLURALS[noun]
-    if noun.isalpha() and noun.islower() and len(noun) >= 3:
+    if _plain_words(noun) and len(noun) >= 3:
         return _engine().plural_noun(noun) or noun + "s"
     return noun[:-1] + "ies" if noun.endswith("y") and noun[-2:-1] not in "aeiou" else noun + "s"
 
 
-def _with_article(noun: str) -> str:
-    """"an hour", "a user": by the sound, which `inflect` knows and the first letter does not."""
-    return _engine().a(noun) if noun.isalpha() and noun.islower() else f"{'an' if noun[:1].lower() in 'aeiou' else 'a'} {noun}"
+def with_article(noun: str) -> str:
+    """"an hour", "a user", "an hour long call": by the sound, which `inflect` knows and the first letter does not."""
+    return _engine().a(noun) if _plain_words(noun.split(" ", 1)[0]) else f"{'an' if noun[:1].lower() in 'aeiou' else 'a'} {noun}"
 
 
 def count_noun(n: int, noun: str, *, article: bool = False) -> str:
     """"one note", "two notes"; with `article`, "a day", "three days"."""
     if n == 1:
-        return _with_article(noun) if article else f"one {noun}"
-    return f"{count_word(n)} {_plural_of(noun)}"
+        return with_article(noun) if article else f"one {noun}"
+    return f"{count_word(n)} {plural_of(noun)}"
 
 
 def join_items(items: list[str]) -> str:

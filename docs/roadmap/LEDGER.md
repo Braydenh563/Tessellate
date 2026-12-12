@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 20 | 0 | 0 | 0 | 20 |
-| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 21 | 0 | 0 | 0 | 21 |
+| whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
+| documents | 0 | 2 | 0 | 0 | 0 | 2 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
-| timeline | 0 | 0 | 0 | 0 | 0 | 0 |
+| ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
+| timeline | 0 | 1 | 1 | 0 | 0 | 2 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 6 | 0 | 0 | 0 | 6 |
-| all | 0 | 27 | 0 | 0 | 0 | 27 |
+| all | 0 | 35 | 1 | 0 | 0 | 36 |
 
 ## graph
 
@@ -42,17 +42,26 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-407** `chat` open, S: Held directives: the non-streaming /chat route (_composed_chat) is not hooked; only /chat/stream holds. From INBOX-2026-12-07-held-context. Evidence: chat_service.stream_lines hooked; blocking_turn and _composed_chat are not, and no client surface posts to /chat (API and scripts only)
 - [ ] **L-chat-408** `chat` open, S: Held directives: the popup agent and the documents assistant show the Just this chat or Always choice as text, without one-tap chips. From INBOX-2026-12-07-held-context. Evidence: palette.js and documents-codekit.js do not render the asks offer
 - [ ] **L-chat-409** `chat` open, S: Held directives: a real-model check of the prompt line (pirate, 24 hour time, British spelling) is unverified; tests use the fake transport. From INBOX-2026-12-07-held-context. Evidence: tests/test_chat_directives.py uses fake_ollama
+- [ ] **L-chat-414** `chat` open, L: Composer draws kanban, xychart, quadrant and sequence diagrams. From owner 2026-12-07 library utilisation. Evidence: composer_mermaid.py:70-78 asks for 8 shapes (flowchart, timeline, mindmap, gantt, pie, er, class, state); Mermaid 12.2.0 bundled also draws kanban, xychart, quadrantChart, sequenceDiagram, sankey, journey. Kanban from a note's checklist (done, to do), xychart from numbers in a money or habit note, quadrant for a priority matrix, sequence from a dialogue note
 
 ## whiteboard
+- [ ] **L-whiteboard-107** `whiteboard` open, M: Quick sketch brush strokes drawn by perfect-freehand. From owner 2026-12-07 library utilisation. Evidence: sketch-pad.js:1001-1006 brush is quadratic midpoints with one pressure scale per segment (944-945), so width steps at each segment; perfect-freehand 1.2.3 is bundled and used only by whiteboard-ink-more.js:41. Pass getStroke through the host object so the pad stays self-contained
 
 ## documents
+- [ ] **L-documents-182** `documents` open, M: MathLive draws the TeX the subset cannot, and speaks every formula. From owner 2026-12-07 library utilisation. Evidence: documents-math.js:553 docMathRender is a hand TeX subset that tints what it guessed at (md-math-error); MathLive 0.111.1 is bundled with convertLatexToMathMl and convertLatexToSpeakableText, used 0 times (math-field.js:253 uses MathfieldElement only). Fall back to MathLive for a formula the subset cannot read (matrices, cases, mathbb, aligned) and give every formula a speakable aria-label, in notes, documents and chat
+- [ ] **L-documents-183** `documents` open, M: Download a note, or a chat answer, as Word. From owner 2026-12-07 library utilisation. Evidence: entry-menu.js:111 offers a note as Download .md only; docx 9.10.0 is bundled and documents-word.js:195 docWordBlob(D, title, text) already turns Markdown into a .docx for Documents
 
 ## mindmap
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-406** `ui-modernisation` open, S: Each window resize on a board restyles about 1,170 elements (70 to 143 ms at 4x), the resize's own pass, not a script's: name the rules (media or container queries, viewport units) that make it whole-board. From L-ui-modernisation-401 re-measure. Evidence: a401 p.js at 4x: 14 to 16 style passes of 1,116 to 1,180 elements, 70 to 143 ms each, in eight resizes on an empty board; unchanged with the panel metric writes switched off Measured 2026-12-12 (rsz probe, empty board, Atlas on, CDP invalidation tracking): the whole-page pass comes only from a width breakpoint crossed, never from a resize as such. Crossing 1440 alone (00-tokens-shell.css `(max-width: 1439.98px) and (min-width: 1100px)`, the wordmark) restyles 2,908 to 2,916 elements plus a 449 follow-up, every time; resizes between 1410 and 1430, crossing nothing, restyle 424 (the companion's rig and drawings). Reasons: Style rule change, Fonts changed, @keyframes rule change, PropertyRegistration: the browser rebuilds the page's rules on any media flip. Moving all 530 @font-face, @property and @keyframes rules into one sheet without media left it at 2,916, so no move of rules cuts it. The only cut is fewer breakpoints: 9 distinct widths between 1100 and 1500 (1100, 72rem, 1200, 76rem, 1280, 1400, 1440, 1499, 1500) on top of the 600/820/1100 scale; folding them onto the scale is a design change (owner call). Load average 20 to 25, so no milliseconds are quoted.
+- [ ] **L-ui-modernisation-406** `ui-modernisation` open, S: Each window resize on a board restyles about 1,170 elements (70 to 143 ms at 4x), the resize's own pass, not a script's: name the rules (media or container queries, viewport units) that make it whole-board. From L-ui-modernisation-401 re-measure. Evidence: a401 p.js at 4x: 14 to 16 style passes of 1,116 to 1,180 elements, 70 to 143 ms each, in eight resizes on an empty board; unchanged with the panel metric writes switched off
+- [ ] **L-ui-modernisation-408** `ui-modernisation` open, S: Dashboard: a slow load packs the widget columns differently from a fast one, because a widget (art) grows after its skeleton clears. From agent 403 sweep. Evidence: frontend/js/dashboard.js sizeDashWidgets; art widget 412 then 431px after its body first draws, data 2s late at 1600: documents, boards, heatmap, week in other columns than a fast load
+- [ ] **L-ui-modernisation-410** `ui-modernisation` open, M: Harper grammar underlines in Quick note and the writing desk. From owner 2026-12-07 library utilisation. Evidence: composer-lint.js:9 COMPOSER_LINT_BOXES is #chat-input, #question only; Harper grammar never reaches #quick-note-text (index.html:1240), #draft-text (2181) or #meeting-transcript (10649). Grammar kinds only: typos belong to the speller audit. Needs a mirror alignment sweep per field
 
 ## timeline
+- [ ] **L-timeline-17** `timeline` partly, M: Holiday names from the person's own country calendar. From owner 2026-12-07 library utilisation. Evidence: recognise_windows.py:538-562 reads 9 fixed and 7 moving holiday names, all GB or US (Thanksgiving from US, Easter from GB); holidays 0.109 ships AU, NZ, CA, IN, IE and US calendars; the locale already reaches recognise (recognise.py:659). Anzac Day, Labour Day, King's Birthday, Memorial Day, Diwali read as nothing today in chat, reminders and search. Partly built 2026-12-12: the holiday tables moved to recognise_holidays.py, and 14 days only one bundled calendar keeps (Memorial Day, Labor Day, MLK Day, Presidents' Day, Juneteenth, Veterans Day, Columbus Day, Anzac Day, Australia Day, Waitangi Day, Matariki, Canada Day, Diwali, St Patrick's Day) are read from it, and the window grammar now finds every dated holiday in a sentence (chat windows, search, reminders; Easter and Thanksgiving were dated but never found), a holiday before a plain noun staying in a reminder's words (tests/test_holidays_l64.py). Left: Labour Day and King's Birthday, which differ by country, need the locale's country passed into recognise_holidays.holiday_day
+- [ ] **L-timeline-18** `timeline` open, M: Public holidays marked on the Timeline calendar and the agenda. From owner 2026-12-07 library utilisation. Evidence: no holiday in frontend/js (grep christmas: palette-utility.js:73 only); holidays.country_holidays(country, years=y) gives the year's public days for the locale's country in one call
 
 ## world-class
 

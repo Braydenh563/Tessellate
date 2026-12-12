@@ -18,7 +18,7 @@ from tessellate.ai.recognise import (
     resolve,
     strip_lead,
 )
-from tessellate.ai.recognise_windows import _WEEKDAY_CODES, _nth_of_month, _valid_day
+from tessellate.ai.recognise_windows import HOLIDAY_NAMES, _WEEKDAY_CODES, _nth_of_month, _valid_day
 from tessellate.core.lazyre import lazy_compile
 
 # --- Magic Add: a reminder sentence with its time taken out (UX-01) ---------
@@ -274,16 +274,32 @@ def _trim_dangling(rest: str) -> str:
 _TIME_CONTINUES = frozenset({"day", "eve", "morning", "evening", "night", "afternoon", "at", "on", "by", "before", "after", "and", "or", "next", "this", "every", "each", "early", "late", "tomorrow", "today", "tonight", "in", "from", "until", "till", "to"})
 
 
+#: A holiday word at the start of a span: every one the windows date (L-timeline-17), not only Christmas and New Year.
+_HOLIDAY = lazy_compile(r"(?:" + HOLIDAY_NAMES + ")")
+
+
 def _names_a_topic(before: str, after: str) -> bool:
     """"about christmas plans": a holiday word, after "about" and before a plain noun, names what the task is about, not when."""
     nxt = re.match(r"\s*([a-z]+)", after.lower())
     return before.endswith(("about ", "re ")) and bool(nxt) and nxt.group(1) not in _TIME_CONTINUES
 
 
+#: Words before a holiday that make it the time ("on Easter", "for Diwali"), not the kind of thing.
+_TIME_LEADS = frozenset({"on", "at", "for", "by", "until", "till", "before", "after", "over", "around", "from", "to", "since", "this", "next", "last"})
+
+
+def _names_a_kind(before: str, after: str) -> bool:
+    """"buy easter eggs", "buy christmas tree": a holiday right before a plain noun, and after no time word, is the
+    kind of thing and stays in the text (it was "Buy eggs"); the day is still read from it."""
+    nxt = re.match(r" ([a-z]+)", after.lower())
+    last = before.split()[-1:] or [""]
+    return bool(nxt) and nxt.group(1) not in _TIME_CONTINUES and last[0] not in _TIME_LEADS
+
+
 def _only_topics(text: str, spans: list) -> bool:
     """Every time the sentence holds is a holiday word naming the task's topic ("call mum about christmas plans"): no time is said."""
     timed = [s for s in spans if s.kind in _TIME_KINDS and s.kind != "alert"]
-    return bool(timed) and all(re.match(r"(?:new year|christmas)", s.text.lower()) and _names_a_topic(text[:s.start].lower(), text[s.end:]) for s in timed)
+    return bool(timed) and all(_HOLIDAY.match(s.text.lower()) and _names_a_topic(text[:s.start].lower(), text[s.end:]) for s in timed)
 
 
 def _is_time_words(found: Span, text: str, spans: list | tuple = ()) -> bool:
@@ -294,10 +310,10 @@ def _is_time_words(found: Span, text: str, spans: list | tuple = ()) -> bool:
     christmas plans", G10)."""
     if found.kind == "duration":
         return found.text.lower().startswith("in ")
-    holiday = re.match(r"(?:new year|christmas)", found.text.lower())
+    holiday = _HOLIDAY.match(found.text.lower())
     before = text[:found.start].lower()
     timed_elsewhere = any(o is not found and o.kind in _TIME_KINDS and o.kind != "alert" for o in spans)
-    thing = holiday and (before.endswith("the ") or timed_elsewhere and before.endswith(("about ", "for ", "re ")) or _names_a_topic(before, text[found.end:]))
+    thing = holiday and (before.endswith("the ") or timed_elsewhere and before.endswith(("about ", "for ", "re ")) or _names_a_topic(before, text[found.end:]) or _names_a_kind(before, text[found.end:]))
     return found.kind in _TIME_KINDS and not thing
 
 

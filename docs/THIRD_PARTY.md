@@ -18,9 +18,9 @@ Installed with pip, not vendored; each licence is in the package's own metadata.
 
 | Library | Files | Version | Licence | Source | Used by |
 | --- | --- | --- | --- | --- | --- |
-| holidays | the `holidays` package | 0.108 | MIT | https://github.com/vacanza/holidays | `ai/recognise_windows.py`, the dates of Easter, Good Friday, Boxing Day and Thanksgiving |
-| inflect | the `inflect` package | 7.6.0 | MIT | https://github.com/jaraco/inflect | `ai/realise.py`, plurals and "a" or "an" in counted nouns |
-| rapidfuzz | the `rapidfuzz` package | 3.14.6 | MIT | https://github.com/rapidfuzz/RapidFuzz | `ai/object_acts.py`, the close names a missing tag or category offers |
+| holidays | the `holidays` package | 0.108 | MIT | https://github.com/vacanza/holidays | `ai/recognise_holidays.py`, the dates of Easter, Good Friday, Boxing Day, Thanksgiving and the days one country keeps (Anzac Day, Diwali, Memorial Day and others) |
+| inflect | the `inflect` package | 7.6.0 | MIT | https://github.com/jaraco/inflect | `ai/realise.py`, plurals and "a" or "an" in counted nouns and in the chat digests |
+| rapidfuzz | the `rapidfuzz` package | 3.14.6 | MIT | https://github.com/rapidfuzz/RapidFuzz | `ai/object_acts.py` and `ai/close_names.py`, the close names a missing tag, category, filter or greeting name finds; near names in the suggestions inbox and the category tidy |
 
 ## Browser (`frontend/vendor/`)
 

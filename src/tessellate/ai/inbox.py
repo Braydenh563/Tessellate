@@ -26,7 +26,8 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from dataclasses import dataclass
-from difflib import SequenceMatcher
+
+from rapidfuzz import fuzz
 
 from tessellate.core.database import LINK_TYPES
 
@@ -150,17 +151,15 @@ class _PairFinder:
     def near_names(self) -> None:
         by_id = self.by_id
         joined = {eid: " ".join(sorted(self.toks[eid])) for eid in by_id}
-        matcher = SequenceMatcher(None)
+        #: `rapidfuzz` with a cutoff, the library the app ships for close names (L-general-186): below the line it
+        #: answers 0 without finishing the alignment, which the three standard-library ratios did by hand.
+        cutoff = NEAR_RATIO * 100
         for members in self._name_blocks():
             for i, a in enumerate(members):
-                matcher.set_seq2(joined[a])
                 for b in members[i + 1:]:
                     if not self._comparable(a, b):
                         continue
-                    matcher.set_seq1(joined[b])
-                    if matcher.real_quick_ratio() < NEAR_RATIO or matcher.quick_ratio() < NEAR_RATIO:
-                        continue
-                    ratio = matcher.ratio()
+                    ratio = fuzz.ratio(joined[b], joined[a], score_cutoff=cutoff) / 100
                     if ratio >= NEAR_RATIO:
                         self.add(a, b, "near_name", f"“{by_id[a].name}” and “{by_id[b].name}” are spelled almost the same", ratio * 0.9)
 

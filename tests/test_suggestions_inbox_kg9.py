@@ -404,3 +404,14 @@ def test_the_clear_button_carries_note_tags_and_a_look_undo_repaints_the_theme_b
     choice = settings.split("function applyThemeChoice(", 1)[1].split("\n}\n", 1)[0]
     assert "applyResolvedMode()" in choice
     assert "renderThemeToggle();" in settings.split("function applyResolvedMode()", 1)[1].split("\n}\n", 1)[0]
+
+
+def test_near_names_are_scored_by_rapidfuzz():
+    """L-general-186 (owner 2026-12-07, library utilisation): the near-name ratio is `rapidfuzz`'s, the library the
+    app ships for close names, not a `SequenceMatcher` per pair; "Jonathan Smith" and "Jonathon Smith" still merge."""
+    from tessellate.ai import inbox
+
+    row = _merge(merge_candidates(_ents(("Jonathan Smith", {3}), ("Jonathon Smith", {4}))), 1, 2)
+    assert row["signals"][0]["signal"] == "near_name"
+    assert merge_candidates(_ents(("Sam Lee", {5}), ("Sam Ng", {6}))) == []
+    assert "SequenceMatcher" not in Path(inbox.__file__).read_text(encoding="utf-8")

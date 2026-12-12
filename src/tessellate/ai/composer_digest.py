@@ -242,6 +242,15 @@ _PARTICIPLE = {"gone": "went", "taken": "took", "seen": "saw", "done": "did", "w
 _AIMED_AT = lazy_compile(r"\b(?:for|until|till|by|before|ahead of|in time for)\s*$", re.I)
 
 
+_NEW_BOUGHT = re.compile(r"\b(bought|got|ordered|picked up) (?:a|an) new (\w+)")
+
+
+def _without_new(body: str) -> str:
+    """"bought a new gaming mouse": a thing bought is new, so "a new" goes, and the article is the next word's by its
+    sound ("bought a new hour glass" is "bought an hour glass"; L-chat-411)."""
+    return _NEW_BOUGHT.sub(lambda m: f"{m.group(1)} {realise.with_article(m.group(2))}", body)
+
+
 def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
     """"On 17 July you bought a gaming mouse, discounted from $150 to $68.":
     the day first, then what happened, in the past and without the note's
@@ -289,8 +298,7 @@ def _event_lead(out: _Out, lead: Fact, today: date) -> bool:
         #: "Dentist appointment went fine": no one did it; said as before.
         return False
     body = body[4:].lstrip()
-    #: "bought a new gaming mouse": a thing bought is new; "a new" goes.
-    body = re.sub(r"\b(bought|got|ordered|picked up) (?:a|an) new (\w)", lambda m: f"{m.group(1)} {'an' if m.group(2).lower() in 'aeiou' else 'a'} {m.group(2)}", body)
+    body = _without_new(body)
     body = re.sub(r"(\w) ((?:discounted|reduced|marked down|down|on sale) from\b)", r"\1, \2", body)
     if len(body.split()) < 2:
         return False

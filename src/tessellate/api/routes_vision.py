@@ -24,7 +24,6 @@ each of these proposes or counts, and a person decides.
 
 from __future__ import annotations
 
-import difflib
 import logging
 import re
 from collections import Counter
@@ -32,6 +31,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from rapidfuzz import fuzz
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
@@ -192,6 +192,9 @@ def _merge_pair(a, b, counts: dict, renamed: set[int]) -> tuple | None:
 
 def _merge_proposals(usable: list, counts: dict, dismissed: set, renamed: set[int], meaning: dict) -> list[dict]:
     merges = []
+    #: Each name normalised once, and the pair scored by `rapidfuzz` (owner 2026-12-07, library utilisation): 400
+    #: names were 0.73 s of the standard SequenceMatcher against 0.02 s, with no pair of 19,900 on the other side of the 84% line.
+    normed = [_norm(c.name) for c in usable]
     for i, a in enumerate(usable):
         for j in range(i + 1, len(usable)):
             b = usable[j]
@@ -199,7 +202,7 @@ def _merge_proposals(usable: list, counts: dict, dismissed: set, renamed: set[in
                 continue
             if _pair_key(a.name, b.name) in dismissed:
                 continue
-            ratio = difflib.SequenceMatcher(None, _norm(a.name), _norm(b.name)).ratio()
+            ratio = fuzz.ratio(normed[i], normed[j]) / 100
             close = meaning.get((i, j), 0.0)
             if ratio < NAME_RATIO and close < 0.92:
                 continue

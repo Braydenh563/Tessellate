@@ -32,13 +32,13 @@ document, board and map tools have their own managers' checks.
 
 from __future__ import annotations
 
-import difflib
 import logging
 from typing import Callable
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import close_names
 from tessellate.core.database import Category, Conversation, Entry, EntryLink, Reminder
 from tessellate.entry import manager
 from tessellate.entry import manager_categories
@@ -85,11 +85,10 @@ def near_category(session: Session, wanted: str) -> tuple[str | None, str | None
         if _fold(name) == folded:
             return name, None
     for name in names:
-        other = _fold(name)
-        plural = other.rstrip("s") == folded.rstrip("s")
-        if plural or difflib.SequenceMatcher(None, folded, other).ratio() >= NEAR_NAME_RATIO:
+        if _fold(name).rstrip("s") == folded.rstrip("s"):
             return None, name
-    return None, None
+    near = close_names.closest(folded, names, cutoff=NEAR_NAME_RATIO)
+    return (None, near) if near else (None, None)
 
 
 # --- preconditions ---------------------------------------------------------------

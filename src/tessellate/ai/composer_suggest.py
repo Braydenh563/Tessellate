@@ -156,24 +156,24 @@ def closest(question: str, embed=None, limit: int = 3) -> list[Option]:  # noqa:
         for act, words, _ in rows
     ]
     if embed is not None:
-        try:
-            vectors = embed([question] + [text for _, _, text in rows])
-            query, rest = vectors[0], vectors[1:]
-            for i, vec in enumerate(rest):
-                scores[i] += max(0.0, _cosine(query, vec))
-        except Exception:  # noqa: BLE001  # no backend is a state: words alone
-            log.debug("closest: no embedder, scoring by words alone", exc_info=True)
+        scores = [s + m for s, m in zip(scores, _meaning(question, [text for _, _, text in rows], embed))]
     ranked = sorted(zip(scores, range(len(rows))), key=lambda p: (-p[0], p[1]))
     return [Option(rows[i][0].intent, rows[i][0].label, rows[i][0].ask, round(s, 3)) for s, i in ranked[:limit] if s > 0]
 
 
-def _cosine(a, b) -> float:  # noqa: ANN001
-    if a is None or b is None:
-        return 0.0
-    dot = sum(float(x) * float(y) for x, y in zip(a, b))
-    na = math.sqrt(sum(float(x) ** 2 for x in a))
-    nb = math.sqrt(sum(float(y) ** 2 for y in b))
-    return dot / (na * nb) if na and nb else 0.0
+def _meaning(question: str, texts: list[str], embed) -> list[float]:  # noqa: ANN001
+    """Each act's cosine to the question by the numpy helper, never below 0; all 0 when the embedder fails."""
+    try:
+        from tessellate.ai import embeddings_pairs  # noqa: PLC0415  # numpy only when an embedder runs
+
+        query, *rest = embed([question, *texts])
+        if query is None:
+            return [0.0] * len(texts)
+        found = [0.0 if vec is None else max(0.0, embeddings_pairs.cosine_similarity(query, vec)) for vec in rest]
+        return found + [0.0] * (len(texts) - len(found))
+    except Exception:  # noqa: BLE001  # no backend is a state: words alone
+        log.debug("closest: no embedder, scoring by words alone", exc_info=True)
+        return [0.0] * len(texts)
 
 
 def open_ended(question: str) -> str:

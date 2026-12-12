@@ -5,6 +5,7 @@ count as empty. The repos, the preference and the meaning scores are stand-ins."
 from __future__ import annotations
 
 from datetime import timedelta
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -83,3 +84,20 @@ def test_uncategorised_is_never_proposed_and_old_empty_ones_are_listed(run):
     out = run(cats, {4: 3})
     assert [e["id"] for e in out["empty"]] == [2] and out["empty"][0]["name"] == "Old"
     assert out["merges"] == []
+
+
+def test_name_ratio_is_rapidfuzz_and_each_name_is_normalised_once(run, monkeypatch):
+    """The pair score is `rapidfuzz`'s ratio, the library the app ships, not a hand loop of
+    `difflib` (owner 2026-12-07, library utilisation): over 400 names it was 0.73 s of
+    SequenceMatcher against 0.02 s, and the 84% line split no pair of 19,900 differently.
+    Each name is normalised once, not once per pair."""
+    from rapidfuzz import fuzz
+
+    seen = []
+    real = rv._norm
+    monkeypatch.setattr(rv, "_norm", lambda name: seen.append(name) or real(name))
+    cats = [_cat(1, "Meeting notes"), _cat(2, "Meting notes"), _cat(3, "Garden")]
+    out = run(cats, {1: 4, 2: 1, 3: 1})
+    assert sorted(seen) == sorted(c.name for c in cats)
+    assert out["merges"][0]["why"] == f"names alike ({round(fuzz.ratio('meeting note', 'meting note'))}%)"
+    assert "difflib" not in Path(rv.__file__).read_text(encoding="utf-8")

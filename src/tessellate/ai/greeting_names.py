@@ -4,8 +4,9 @@ refuse a greeting that addresses somebody else. Pure text; no model, no clock.""
 
 from __future__ import annotations
 
-import difflib
 import re
+
+from tessellate.ai import close_names
 
 
 #: How close a word has to be to the saved name before it is treated as the
@@ -34,7 +35,7 @@ def _name_mentions(phrase: str, name: str) -> list[str]:
     return [
         word
         for word in re.findall(r"[A-Za-z][A-Za-z'\-]*", phrase)
-        if difflib.SequenceMatcher(None, word.lower(), target).ratio() >= NAME_SIMILARITY
+        if close_names.alike(word, target) >= NAME_SIMILARITY
     ]
 
 
@@ -49,7 +50,7 @@ def _repair_misspelt_name(phrase: str, name: str) -> tuple[str, bool]:
     for word in _name_like_words(phrase):
         if word.lower() == name.lower():
             continue
-        score = difflib.SequenceMatcher(None, word.lower(), name.lower()).ratio()
+        score = close_names.alike(word, name)
         if score >= NAME_SIMILARITY and (best is None or score > best[0]):
             best = (score, word)
     if best is None:
