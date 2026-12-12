@@ -73,6 +73,7 @@ below). Versioning is `0.x` while the app stabilises.
 - CI and dependencies: CodeQL findings were fixed (slow patterns on crafted input, a start-up log that printed a key); write-scoped actions are pinned to commit SHAs; FastAPI 0.165, SQLAlchemy 2.1.9, python-multipart 0.0.34, httpx 0.29 and Playwright 1.65.1.
 
 ### All changes
+- Notes' Cards view is a gallery (L-ui-modernisation-414): as many columns as fit a 17rem card (`CARD_MIN_REM`, the Library's), newest at the top left and read left to right, a reply thread in its parent's column, the arrow keys moving across and down; one column on a phone and Rows unchanged. Measured: at 2000 the list is 1490 px in 5 tracks of 291.7 px (1162 px, 4 tracks, with Connections open), top row y 236, 0 overlaps, the same placement after a redraw and a deep scroll, drag reorder 0 overlaps; at 1200, 874 px in 3 tracks; at 390, 350 px, one column.
 
 - Fixed: a short message with a request word anywhere, or one pointing at a subject ("Lisbon or Atlas, which is better", "that thing about sleeping better"), is searched again rather than read as a mood and answered with small talk; search reads the extra kinds and every space's name in one statement, back inside the 2,000-note budget.
 - Holiday words: Labour Day and King's Birthday under an Australian locale read the day most states keep, since the nation keeps neither (L-timeline-19).
