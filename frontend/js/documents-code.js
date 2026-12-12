@@ -408,6 +408,80 @@ window.addEventListener("message", (event) => {
   }
 });
 
+//: What each message a run's worker posts does (L-documents-232), keyed by its `t`; the listener below
+//: calls `messages[data.t](data)` for a message that is the run's own. `ready` and the console's answers are handled
+//: before this, and `idle` comes from the page runner. A word not here is dropped.
+docRunCode.messages = {
+  //: Python's runner says when its runtime is loading and when the script
+  //: itself begins; the ten seconds start then.
+  status(data) {
+    if (docRun.running) docRunSetStatus(String(data.text || "Running"), true);
+  },
+  started() {
+    if (docRun.running) docRunSetStatus(docRun.debug ? "Debugging" : "Running", true);
+    docRunArmTimeout(docRun.id);
+  },
+
+  //: input() past the Input box's lines, asked mid-run (Brief 70): the
+  //: worker waits on D2's buffer for the answer, so the ten seconds wait too.
+  //: Only the Python runner asks (L-documents-156): an HTML preview can post the same words, and its text would be drawn as the app's own prompt.
+  input(data) {
+    if (docRun.frame.dataset.runner === DOC_RUN_SANDBOX_PY_URL) docRunAsk(String(data.prompt || ""));
+  },
+
+  //: A debugger stop (D2, D3): the Debug tab shows it; the ten seconds wait.
+  stop(data) { clearTimeout(docRun.timer); docDebugStopped(data); },
+
+  //: INBOX 736: a script is over when its top level is and no timer of its own is pending (the worker says `idle` then); a page stays live.
+  done(data) {
+    //: A script that left a timer running is still running: its ten seconds go on (L-documents-157).
+    const waiting = data.pending > 0 && !docRun.debug && !docRun.tests && !docRun.dom.classList.contains("is-page") && !["css", "svg"].includes(docFileType().ext);
+    if (!waiting) clearTimeout(docRun.timer);
+    if (docRun.debug) {
+      docDebugEnded(String(data.ended || "done"));
+      return;
+    }
+    if (!docRun.running) return;
+    if (docRun.tests) {
+      //: The harness's totals are the run's end; `done` comes after them.
+      docRunSetStatus(docRun.status.textContent, false);
+      return;
+    }
+    //: A stylesheet or an SVG is a still picture: nothing left to stop.
+    if (["css", "svg"].includes(docFileType().ext)) docRunSetStatus("Preview shown.", false);
+    else if (docRun.dom.classList.contains("is-page")) docRunSetStatus("Page loaded.", true);
+    else if (data.pending > 0) docRunSetStatus("Waiting on timers", true);
+    else docRunSetStatus("Finished.", false);
+  },
+
+  idle() {
+    clearTimeout(docRun.timer);
+    if (docRun.running) docRunSetStatus("Finished.", false);
+  },
+  test(data) {
+    docRunTestRow(String(data.name || "test"), String(data.state || "fail"), Number(data.ms) || 0, String(data.text || ""), Number(data.line) || null);
+  },
+
+  "tests-done"(data) { docRunTestsDone(data); },
+
+  table(data) {
+    docRunTable(Array.isArray(data.columns) ? data.columns : [], Array.isArray(data.rows) ? data.rows : [], Number(data.more) || 0, Number(data.line) || null);
+    if (docRun.rows >= DOC_RUN_MAX_ROWS) docRunStop(`Stopped after ${DOC_RUN_MAX_ROWS} lines of output.`);
+  },
+
+  log(data) {
+    docRunRow(String(data.level || "log"), String(data.text ?? ""), Number(data.line) || null);
+    //: An uncaught error ends a script's top level as surely as its last line
+    //: does: the run is over, not still going for the timeout to find.
+    //: A still preview (a stylesheet, an SVG) that fails to read is over too.
+    if (data.uncaught && docRun.running && (!docRun.dom.classList.contains("is-page") || ["css", "svg"].includes(docFileType().ext))) {
+      clearTimeout(docRun.timer);
+      docRunSetStatus("Stopped by an error.", false);
+    }
+    if (docRun.rows >= DOC_RUN_MAX_ROWS) docRunStop(`Stopped after ${DOC_RUN_MAX_ROWS} lines of output.`);
+  },
+};
+
 window.addEventListener("message", (event) => {
   if (!docRun || event.source !== docRun.frame.contentWindow) return;
   const data = event.data && typeof event.data === "object" ? event.data : {};
@@ -430,80 +504,9 @@ window.addEventListener("message", (event) => {
     return;
   }
   if (data.mmRun !== docRun.id) return;
-  //: Python's runner says when its runtime is loading and when the script
-  //: itself begins; the ten seconds start then.
-  if (data.t === "status") {
-    if (docRun.running) docRunSetStatus(String(data.text || "Running"), true);
-    return;
-  }
-  if (data.t === "started") {
-    if (docRun.running) docRunSetStatus(docRun.debug ? "Debugging" : "Running", true);
-    docRunArmTimeout(docRun.id);
-    return;
-  }
-  //: input() past the Input box's lines, asked mid-run (Brief 70): the
-  //: worker waits on D2's buffer for the answer, so the ten seconds wait too.
-  //: Only the Python runner asks (L-documents-156): an HTML preview can post the same words, and its text would be drawn as the app's own prompt.
-  if (data.t === "input") {
-    if (docRun.frame.dataset.runner === DOC_RUN_SANDBOX_PY_URL) docRunAsk(String(data.prompt || ""));
-    return;
-  }
-  //: A debugger stop (D2, D3): the Debug tab shows it; the ten seconds wait.
-  if (data.t === "stop") {
-    clearTimeout(docRun.timer);
-    docDebugStopped(data);
-    return;
-  }
-  //: INBOX 736: a script is over when its top level is and no timer of its own is pending (the worker says `idle` then); a page stays live.
-  if (data.t === "done") {
-    //: A script that left a timer running is still running: its ten seconds go on (L-documents-157).
-    const waiting = data.pending > 0 && !docRun.debug && !docRun.tests && !docRun.dom.classList.contains("is-page") && !["css", "svg"].includes(docFileType().ext);
-    if (!waiting) clearTimeout(docRun.timer);
-    if (docRun.debug) {
-      docDebugEnded(String(data.ended || "done"));
-      return;
-    }
-    if (!docRun.running) return;
-    if (docRun.tests) {
-      //: The harness's totals are the run's end; `done` comes after them.
-      docRunSetStatus(docRun.status.textContent, false);
-      return;
-    }
-    //: A stylesheet or an SVG is a still picture: nothing left to stop.
-    if (["css", "svg"].includes(docFileType().ext)) docRunSetStatus("Preview shown.", false);
-    else if (docRun.dom.classList.contains("is-page")) docRunSetStatus("Page loaded.", true);
-    else if (data.pending > 0) docRunSetStatus("Waiting on timers", true);
-    else docRunSetStatus("Finished.", false);
-    return;
-  }
-  if (data.t === "idle") {
-    clearTimeout(docRun.timer);
-    if (docRun.running) docRunSetStatus("Finished.", false);
-    return;
-  }
-  if (data.t === "test") {
-    docRunTestRow(String(data.name || "test"), String(data.state || "fail"), Number(data.ms) || 0, String(data.text || ""), Number(data.line) || null);
-    return;
-  }
-  if (data.t === "tests-done") {
-    docRunTestsDone(data);
-    return;
-  }
-  if (data.t === "table") {
-    docRunTable(Array.isArray(data.columns) ? data.columns : [], Array.isArray(data.rows) ? data.rows : [], Number(data.more) || 0, Number(data.line) || null);
-    if (docRun.rows >= DOC_RUN_MAX_ROWS) docRunStop(`Stopped after ${DOC_RUN_MAX_ROWS} lines of output.`);
-    return;
-  }
-  if (data.t !== "log") return;
-  docRunRow(String(data.level || "log"), String(data.text ?? ""), Number(data.line) || null);
-  //: An uncaught error ends a script's top level as surely as its last line
-  //: does: the run is over, not still going for the timeout to find.
-  //: A still preview (a stylesheet, an SVG) that fails to read is over too.
-  if (data.uncaught && docRun.running && (!docRun.dom.classList.contains("is-page") || ["css", "svg"].includes(docFileType().ext))) {
-    clearTimeout(docRun.timer);
-    docRunSetStatus("Stopped by an error.", false);
-  }
-  if (docRun.rows >= DOC_RUN_MAX_ROWS) docRunStop(`Stopped after ${DOC_RUN_MAX_ROWS} lines of output.`);
+  //: One handler for each `t` a worker posts (`docRunCode.messages`); any other word is dropped.
+  const handlers = docRunCode.messages;
+  if (Object.hasOwn(handlers, data.t)) handlers[data.t](data);
 });
 
 //: Go to a symbol, from the palette: the file's symbols in the menu at the
@@ -693,59 +696,68 @@ const DOC_CODE_CLOSE = { ")": "(", "]": "[", "}": "{" };
 //: `?`, `:`, `&&` or `||`), each one unit further in.
 function docCodeScan(text, ext) {
   const profile = docCodeProfile(ext);
-  const lines = [];
   const problems = [];
   if (!profile) return { lines: text.split("\n").map(() => ({ level: null })), problems, profile };
-  const stack = [];
-  const n = text.length;
+  const kit = docCodeScan.kit;
+  const st = kit.start(text, profile, problems);
+  while (st.i < st.n) {
+    const ch = text[st.i];
+    if (ch === "\n") kit.newline(st);
+    else kit[st.mode](st, ch);
+  }
+  return kit.finish(st);
+}
+
+//: The scanner's steps (L-documents-232), one for each thing the scanner can be inside, each taking the state `st`
+//: that `start` makes and moving `st.i` on by at least one character. They hang on the function, not in the shared
+//: scope, so splitting the scan added no global name. `this` is the kit: a step is called as `kit[mode](st, ch)`.
+docCodeScan.kit = {
   //: `mode` is what the scanner is inside: code, a string (`quote` says
   //: which), a block comment, a preprocessor line, or HTML outside `<?php`.
-  let mode = profile.phpTags ? "outside" : "code";
-  let quote = null;
-  let quoteAt = 0;
-  let commentAt = 0;
-  let commentDepth = 0;
-  let rawClose = "";
-  let heredoc = null;
-  //: The last significant code character and word, across lines, which is
-  //: what tells a regex from a division in JavaScript.
-  let lastSig = "";
-  let lastWord = "";
-  let prevCode = null;
-  let i = 0;
-  let lineNo = 0;
+  //: `lastSig` and `lastWord` are the last significant code character and
+  //: word, across lines, which is what tells a regex from a division in
+  //: JavaScript.
+  start(text, profile, problems) {
+    const st = {
+      text, n: text.length, profile, lines: [], problems, stack: [],
+      mode: profile.phpTags ? "outside" : "code",
+      quote: null, quoteAt: 0, commentAt: 0, commentDepth: 0, rawClose: "", heredoc: null,
+      lastSig: "", lastWord: "", prevCode: null, i: 0, lineNo: 0, commentOpenLine: null, line: null,
+      labelRe: profile.caseStyle === "flush"
+        ? /^(case\b[^\n]*|default\s*):\s*(\/\/.*)?$/
+        : /^(case\b|default\s*:)/,
+      bracelessRe: /^(\}\s*)?(else\s+)?(if|for|foreach|while)\b.*\)$|^(\}\s*)?else$|^do$/,
+      endOpRe: /(?:[*/%=&|^?]|(?<!\+)\+|(?<!-)-)$/,
+      startOpRe: /^(\.(?!\.)|\?|:(?!:)|&&|\|\|)/,
+    };
+    st.line = this.newLine(st, 0);
+    return st;
+  },
 
-  const newLine = (from) => {
-    const startsIn = mode === "code" ? null : mode;
+  newLine(st, from) {
+    const startsIn = st.mode === "code" ? null : st.mode;
     const line = {
       from, to: from, startsIn, endsIn: null, level: null, code: "",
-      commentOpenLine: startsIn === "comment" ? commentOpenLine : null,
+      commentOpenLine: startsIn === "comment" ? st.commentOpenLine : null,
       preproc: startsIn === "preproc",
       pending: startsIn === null,
       lastPopped: null,
     };
-    lines.push(line);
+    st.lines.push(line);
     return line;
-  };
-  let commentOpenLine = null;
-  let line = newLine(0);
+  },
 
-  const top = () => stack[stack.length - 1] || null;
-  const labelRe = profile.caseStyle === "flush"
-    ? /^(case\b[^\n]*|default\s*):\s*(\/\/.*)?$/
-    : /^(case\b|default\s*:)/;
-  const bracelessRe = /^(\}\s*)?(else\s+)?(if|for|foreach|while)\b.*\)$|^(\}\s*)?else$|^do$/;
-  const endOpRe = /(?:[*/%=&|^?]|(?<!\+)\+|(?<!-)-)$/;
-  const startOpRe = /^(\.(?!\.)|\?|:(?!:)|&&|\|\|)/;
+  top(st) { return st.stack[st.stack.length - 1] || null; },
 
   //: The level of the line in hand, decided at its first character that is
   //: not a leading closer: that is the first moment all of the above is
   //: known.
-  const settle = (at) => {
+  settle(st, at) {
+    const { line, text, profile } = st;
     if (!line.pending) return;
     line.pending = false;
-    const rest = text.slice(at, text.indexOf("\n", at) === -1 ? n : text.indexOf("\n", at));
-    const t = top();
+    const rest = text.slice(at, text.indexOf("\n", at) === -1 ? st.n : text.indexOf("\n", at));
+    const t = this.top(st);
     if (line.lastPopped) {
       line.level = line.lastPopped.lineLevel;
       return;
@@ -753,369 +765,384 @@ function docCodeScan(text, ext) {
     let level = t ? t.inner : 0;
     if (profile.stmt) {
       const inBraces = !t || t.ch === "{";
-      if (t && t.ch === "{" && profile.caseStyle && labelRe.test(rest)) {
+      if (t && t.ch === "{" && profile.caseStyle && st.labelRe.test(rest)) {
         t.inCase = true;
         level += profile.caseStyle === "flush" ? -1 : 0;
       } else if (t && t.inCase) {
         level += profile.caseStyle === "flush" ? 0 : 1;
       }
-      const sameFrame = prevCode && prevCode.frame === t;
-      const prev = sameFrame ? prevCode.code.trim() : "";
-      if (sameFrame && inBraces && bracelessRe.test(prev) && !rest.startsWith("{")) level += 1;
-      else if (sameFrame && inBraces && endOpRe.test(prev)) level += 1;
-      else if (startOpRe.test(rest)) level += 1;
+      const sameFrame = st.prevCode && st.prevCode.frame === t;
+      const prev = sameFrame ? st.prevCode.code.trim() : "";
+      if (sameFrame && inBraces && st.bracelessRe.test(prev) && !rest.startsWith("{")) level += 1;
+      else if (sameFrame && inBraces && st.endOpRe.test(prev)) level += 1;
+      else if (st.startOpRe.test(rest)) level += 1;
     }
     line.level = Math.max(0, level);
-  };
+  },
 
-  const push = (ch, at, extra = {}) => {
-    const level = line.level === null ? (top() ? top().inner : 0) : line.level;
-    stack.push({ ch, at, line: lineNo, lineLevel: level, inner: level + 1, inCase: false, ...extra });
-  };
+  push(st, ch, at, extra = {}) {
+    const t = this.top(st);
+    const level = st.line.level === null ? (t ? t.inner : 0) : st.line.level;
+    st.stack.push({ ch, at, line: st.lineNo, lineLevel: level, inner: level + 1, inCase: false, ...extra });
+  },
 
-  const close = (ch, at) => {
+  close(st, ch, at) {
+    const { stack } = st;
     const want = DOC_CODE_CLOSE[ch];
     let k = stack.length - 1;
     while (k >= 0 && stack[k].ch !== want) k -= 1;
     if (k < 0 || (k < stack.length - 1 && stack.length - 1 - k > 3)) {
-      const t = top();
-      problems.push({ kind: "stray", at, ch, expect: t ? DOC_CODE_OPEN[t.ch] : null, line: lineNo });
+      const t = this.top(st);
+      st.problems.push({ kind: "stray", at, ch, expect: t ? DOC_CODE_OPEN[t.ch] : null, line: st.lineNo });
       return null;
     }
     while (stack.length - 1 > k) {
       const lost = stack.pop();
-      problems.push({ kind: "unclosed", at: lost.at, ch: lost.ch, line: lost.line, before: at });
+      st.problems.push({ kind: "unclosed", at: lost.at, ch: lost.ch, line: lost.line, before: at });
     }
     return stack.pop();
-  };
+  },
 
-  const startsWithAt = (s, at) => text.startsWith(s, at);
+  //: A line break: it ends a string that cannot span lines, a `//` comment and a `#define` that does not continue.
+  newline(st) {
+    const { text, i } = st;
+    if (st.mode === "string" && !st.quote.multi) {
+      st.problems.push({ kind: "string", at: st.quoteAt, ch: st.quote.open, line: st.lineNo });
+      st.mode = "code";
+    }
+    if (st.mode === "preproc" && text[i - 1] !== "\\" && !(text[i - 1] === "\r" && text[i - 2] === "\\")) st.mode = "code";
+    if (st.mode === "line") st.mode = "code";
+    //: A heredoc's body starts on the line after its `<<EOF`, and is a
+    //: string until a line that is just the word.
+    if (st.heredoc && st.mode === "code") {
+      st.mode = "string";
+      st.quote = { open: "<<", close: "\n", multi: true, escape: false, heredoc: st.heredoc };
+      st.quoteAt = i;
+      st.heredoc = null;
+    }
+    const { line } = st;
+    line.to = i;
+    line.endsIn = st.mode === "code" ? null : st.mode;
+    if (line.pending) {
+      //: A blank line, or one that was nothing but closers.
+      this.settle(st, i);
+      line.blank = true;
+    }
+    if (line.code.trim() && !line.preproc) st.prevCode = { code: line.code, frame: this.top(st) };
+    st.i += 1;
+    st.lineNo += 1;
+    st.line = this.newLine(st, st.i);
+  },
 
-  while (i < n) {
-    const ch = text[i];
-    if (ch === "\n") {
-      if (mode === "string" && !quote.multi) {
-        problems.push({ kind: "string", at: quoteAt, ch: quote.open, line: lineNo });
-        mode = "code";
-      }
-      if (mode === "preproc" && text[i - 1] !== "\\" && !(text[i - 1] === "\r" && text[i - 2] === "\\")) mode = "code";
-      if (mode === "line") mode = "code";
-      //: A heredoc's body starts on the line after its `<<EOF`, and is a
-      //: string until a line that is just the word.
-      if (heredoc && mode === "code") {
-        mode = "string";
-        quote = { open: "<<", close: "\n", multi: true, escape: false, heredoc };
-        quoteAt = i;
-        heredoc = null;
-      }
-      line.to = i;
-      line.endsIn = mode === "code" ? null : mode;
-      if (line.pending) {
-        //: A blank line, or one that was nothing but closers.
-        settle(i);
-        line.blank = true;
-      }
-      if (line.code.trim() && !line.preproc) prevCode = { code: line.code, frame: top() };
-      i += 1;
-      lineNo += 1;
-      line = newLine(i);
-      continue;
+  outside(st) {
+    const has = (s) => st.text.startsWith(s, st.i);
+    if (has("<?")) {
+      st.mode = "code";
+      st.i += has("<?php") ? 5 : has("<?=") ? 3 : 2;
+      st.line.pending = false;
+      return;
     }
-    if (mode === "outside") {
-      if (startsWithAt("<?php", i) || startsWithAt("<?=", i) || startsWithAt("<?", i)) {
-        mode = "code";
-        i += startsWithAt("<?php", i) ? 5 : startsWithAt("<?=", i) ? 3 : 2;
-        line.pending = false;
-        continue;
-      }
-      i += 1;
-      continue;
-    }
-    if (mode === "line") {
-      i += 1;
-      continue;
-    }
-    if (mode === "preproc") {
-      i += 1;
-      continue;
-    }
-    if (mode === "comment") {
-      if (profile.nest && startsWithAt(profile.block[0], i)) {
-        commentDepth += 1;
-        i += profile.block[0].length;
-        continue;
-      }
-      if (startsWithAt(profile.block[1], i)) {
-        i += profile.block[1].length;
-        commentDepth -= 1;
-        if (commentDepth <= 0) mode = "code";
-        continue;
-      }
-      i += 1;
-      continue;
-    }
-    if (mode === "string") {
-      if (quote.heredoc) {
-        let end = text.indexOf("\n", i);
-        if (end === -1) end = n;
-        const body = text.slice(i, end);
-        const word = body.indexOf(quote.heredoc);
-        if (i === line.from && word !== -1 && body.trim().replace(/[;,)]+$/, "") === quote.heredoc) {
-          mode = "code";
-          i += word + quote.heredoc.length;
-          lastSig = "0";
-          continue;
-        }
-        i = end;
-        continue;
-      }
-      if (rawClose) {
-        if (startsWithAt(rawClose, i)) {
-          i += rawClose.length;
-          rawClose = "";
-          mode = "code";
-          line.code += '"';
-          lastSig = "0";
-          continue;
-        }
-        i += 1;
-        continue;
-      }
-      if (quote.escape && ch === "\\") {
-        i += 2;
-        continue;
-      }
-      if (quote.template && ch === "$" && text[i + 1] === "{") {
-        push("{", i, { template: quote });
-        mode = "code";
-        i += 2;
-        lastSig = "{";
-        continue;
-      }
-      if (startsWithAt(quote.close, i)) {
-        if (quote.doubled && startsWithAt(quote.close, i + quote.close.length)) {
-          i += quote.close.length * 2;
-          continue;
-        }
-        i += quote.close.length;
-        mode = "code";
-        line.code += quote.close;
-        lastSig = "0";
-        continue;
-      }
-      i += 1;
-      continue;
-    }
+    st.i += 1;
+  },
 
-    // --- code ---
+  line(st) { st.i += 1; },
+
+  preproc(st) { st.i += 1; },
+
+  comment(st) {
+    const { profile, i } = st;
+    if (profile.nest && st.text.startsWith(profile.block[0], i)) {
+      st.commentDepth += 1;
+      st.i += profile.block[0].length;
+      return;
+    }
+    if (st.text.startsWith(profile.block[1], i)) {
+      st.i += profile.block[1].length;
+      st.commentDepth -= 1;
+      if (st.commentDepth <= 0) st.mode = "code";
+      return;
+    }
+    st.i += 1;
+  },
+
+  string(st, ch) {
+    const { text, quote } = st;
+    const i = st.i;
+    if (quote.heredoc) {
+      let end = text.indexOf("\n", i);
+      if (end === -1) end = st.n;
+      const body = text.slice(i, end);
+      const word = body.indexOf(quote.heredoc);
+      if (i === st.line.from && word !== -1 && body.trim().replace(/[;,)]+$/, "") === quote.heredoc) {
+        st.mode = "code";
+        st.i += word + quote.heredoc.length;
+        st.lastSig = "0";
+        return;
+      }
+      st.i = end;
+      return;
+    }
+    if (st.rawClose) {
+      if (text.startsWith(st.rawClose, i)) {
+        st.i += st.rawClose.length;
+        st.rawClose = "";
+        st.mode = "code";
+        st.line.code += '"';
+        st.lastSig = "0";
+        return;
+      }
+      st.i += 1;
+      return;
+    }
+    if (quote.escape && ch === "\\") {
+      st.i += 2;
+      return;
+    }
+    if (quote.template && ch === "$" && text[i + 1] === "{") {
+      this.push(st, "{", i, { template: quote });
+      st.mode = "code";
+      st.i += 2;
+      st.lastSig = "{";
+      return;
+    }
+    if (text.startsWith(quote.close, i)) {
+      if (quote.doubled && text.startsWith(quote.close, i + quote.close.length)) {
+        st.i += quote.close.length * 2;
+        return;
+      }
+      st.i += quote.close.length;
+      st.mode = "code";
+      st.line.code += quote.close;
+      st.lastSig = "0";
+      return;
+    }
+    st.i += 1;
+  },
+
+  //: Code: what leads a token (space, `?>`, a `#` directive, a comment, a closer at a line's start), then the
+  //: string forms with their own starts, then a regex, then the plain token.
+  code(st, ch) {
+    const { text, profile, line } = st;
+    const i = st.i;
     if (ch === " " || ch === "\t" || ch === "\r") {
       line.code += ch;
-      i += 1;
-      continue;
+      st.i += 1;
+      return;
     }
-    if (profile.phpTags && startsWithAt("?>", i)) {
-      mode = "outside";
-      i += 2;
-      continue;
+    if (profile.phpTags && text.startsWith("?>", i)) {
+      st.mode = "outside";
+      st.i += 2;
+      return;
     }
     if (line.pending && profile.preproc && ch === "#") {
       line.pending = false;
       line.level = 0;
       line.preproc = true;
-      mode = "preproc";
-      i += 1;
-      continue;
+      st.mode = "preproc";
+      st.i += 1;
+      return;
     }
-    if (profile.block && startsWithAt(profile.block[0], i)) {
-      mode = "comment";
-      commentAt = i;
-      commentDepth = 1;
-      commentOpenLine = lineNo;
-      i += profile.block[0].length;
-      continue;
+    if (profile.block && text.startsWith(profile.block[0], i)) {
+      st.mode = "comment";
+      st.commentAt = i;
+      st.commentDepth = 1;
+      st.commentOpenLine = st.lineNo;
+      st.i += profile.block[0].length;
+      return;
     }
-    const lineComment = profile.line.find((tok) => startsWithAt(tok, i));
+    const lineComment = profile.line.find((tok) => text.startsWith(tok, i));
     if (lineComment && (!profile.hashAtWord || i === 0 || /\s/.test(text[i - 1]))) {
-      mode = "line";
+      st.mode = "line";
       line.commentAt = i;
-      i += lineComment.length;
-      continue;
+      st.i += lineComment.length;
+      return;
     }
     if (line.pending && DOC_CODE_CLOSE[ch]) {
-      const popped = close(ch, i);
-      if (popped) line.lastPopped = popped;
-      line.code += ch;
-      lastSig = ch;
-      if (popped && popped.template) {
-        //: The `}` of a `${ }` goes back into the template string.
-        quote = popped.template;
-        mode = "string";
-        quoteAt = i;
-      }
-      i += 1;
-      continue;
+      this.closer(st, ch, i, true);
+      return;
     }
-    settle(i);
-    //: A C++ raw string, `R"delim( ... )delim"`, which may hold anything.
+    this.settle(st, i);
+    if (this.rawStart(st, ch) || this.literalStart(st, ch)) return;
+    if (this.regexLiteral(st, ch)) return;
+    this.token(st, ch);
+  },
+
+  //: A closer: it pops its frame, and the `}` of a `${ }` goes back into the template string. One that opens a
+  //: line also names the line's level (`first`); one met later in the line has already been settled.
+  closer(st, ch, at, first) {
+    const popped = this.close(st, ch, at);
+    if (first && popped) st.line.lastPopped = popped;
+    st.line.code += ch;
+    st.lastSig = ch;
+    if (!first) st.lastWord = "";
+    if (popped && popped.template) {
+      st.quote = popped.template;
+      st.mode = "string";
+      st.quoteAt = at;
+    }
+    st.i += 1;
+  },
+
+  //: A C++ raw string, `R"delim( ... )delim"`, which may hold anything, and Rust's raw strings (`r"…"`, `r#"…"#`).
+  rawStart(st, ch) {
+    const { text, profile, i } = st;
+    let open = null;
     if (profile.rawCpp && ch === "R" && text[i + 1] === '"' && !/[\w]/.test(text[i - 1] || "")) {
-      const open = /^R"([^()\\\s]{0,16})\(/.exec(text.slice(i, i + 20));
-      if (open) {
-        rawClose = `)${open[1]}"`;
-        mode = "string";
-        quote = { open: '"', close: rawClose, multi: true, escape: false };
-        quoteAt = i;
-        line.code += '"';
-        i += open[0].length;
-        continue;
-      }
+      open = /^R"([^()\\\s]{0,16})\(/.exec(text.slice(i, i + 20));
+      if (open) st.rawClose = `)${open[1]}"`;
     }
-    //: Rust's raw strings (`r"…"`, `r#"…"#`) and its lifetimes and chars.
-    if (profile.rustRaw && (ch === "r" || ch === "b") && !/[\w]/.test(text[i - 1] || "")) {
-      const open = /^b?r(#*)"/.exec(text.slice(i, i + 20));
-      if (open) {
-        rawClose = `"${open[1]}`;
-        mode = "string";
-        quote = { open: '"', close: rawClose, multi: true, escape: false };
-        quoteAt = i;
-        line.code += '"';
-        i += open[0].length;
-        continue;
-      }
+    if (!open && profile.rustRaw && (ch === "r" || ch === "b") && !/[\w]/.test(text[i - 1] || "")) {
+      open = /^b?r(#*)"/.exec(text.slice(i, i + 20));
+      if (open) st.rawClose = `"${open[1]}`;
     }
+    if (!open) return false;
+    st.mode = "string";
+    st.quote = { open: '"', close: st.rawClose, multi: true, escape: false };
+    st.quoteAt = i;
+    st.line.code += '"';
+    st.i += open[0].length;
+    return true;
+  },
+
+  //: The other places a literal starts: Rust's chars and lifetimes, a C++ digit separator, C#'s verbatim strings
+  //: (`@"…"`, where `""` is a quote and a line break is content), a heredoc's `<<EOF`, then an ordinary quote.
+  literalStart(st, ch) {
+    const { text, profile, line, i } = st;
     if (profile.rustChars && ch === "'") {
       const lit = /^'(?:\\(?:u\{[0-9a-fA-F]{1,6}\}|x[0-9a-fA-F]{2}|.)|[^\\'\n])'/.exec(text.slice(i, i + 12));
-      i += lit ? lit[0].length : 1;
+      st.i += lit ? lit[0].length : 1;
       line.code += lit ? "''" : "'";
-      lastSig = "0";
-      continue;
+      st.lastSig = "0";
+      return true;
     }
     if (profile.digitSep && ch === "'" && /[0-9A-Za-z]/.test(text[i - 1] || "") && /[0-9A-Fa-f]/.test(text[i + 1] || "")) {
-      i += 1;
-      continue;
+      st.i += 1;
+      return true;
     }
-    //: C#'s verbatim strings, `@"…"`, where `""` is a quote and a line
-    //: break is content.
-    if (profile.verbatimCs && (startsWithAt('@"', i) || startsWithAt('$@"', i) || startsWithAt('@$"', i))) {
+    if (profile.verbatimCs && (text.startsWith('@"', i) || text.startsWith('$@"', i) || text.startsWith('@$"', i))) {
       const len = text[i] === "@" && text[i + 1] === '"' ? 2 : 3;
-      mode = "string";
-      quote = { open: '"', close: '"', multi: true, escape: false, doubled: true };
-      quoteAt = i;
+      st.mode = "string";
+      st.quote = { open: '"', close: '"', multi: true, escape: false, doubled: true };
+      st.quoteAt = i;
       line.code += '"';
-      i += len;
-      continue;
+      st.i += len;
+      return true;
     }
     if (profile.heredoc && ch === "<") {
       const doc = profile.heredoc.exec(text.slice(i, i + 80));
       if (doc) {
-        heredoc = doc[2];
+        st.heredoc = doc[2];
         line.code += "<<";
-        i += doc[0].length;
+        st.i += doc[0].length;
+        return true;
+      }
+    }
+    const opened = profile.quotes.find((qq) => text.startsWith(qq.open, i));
+    if (!opened) return false;
+    st.mode = "string";
+    st.quote = profile.template && opened.open === "`" ? { ...opened, template: true } : opened;
+    st.quoteAt = i;
+    line.code += opened.open;
+    st.i += opened.open.length;
+    return true;
+  },
+
+  //: A JavaScript regex literal, whose brackets and quotes are not code.
+  //: A `/` is a regex where a value may start: after an operator, an
+  //: opener, a comma, a keyword that takes a value, or at the start.
+  regexLiteral(st, ch) {
+    const { text, profile, n, i } = st;
+    if (!(profile.regex && ch === "/" && (!st.lastSig || "(,=:[!&|?{};+-*%<>~^".includes(st.lastSig) ||
+      /^(return|typeof|case|do|else|in|of|new|delete|void|throw|yield|await)$/.test(st.lastWord)))) return false;
+    let j = i + 1;
+    let inClass = false;
+    let ok = false;
+    while (j < n && text[j] !== "\n") {
+      const c = text[j];
+      if (c === "\\") {
+        j += 2;
         continue;
       }
-    }
-    const opened = profile.quotes.find((qq) => startsWithAt(qq.open, i));
-    if (opened) {
-      mode = "string";
-      quote = profile.template && opened.open === "`" ? { ...opened, template: true } : opened;
-      quoteAt = i;
-      line.code += opened.open;
-      i += opened.open.length;
-      continue;
-    }
-    //: A JavaScript regex literal, whose brackets and quotes are not code.
-    //: A `/` is a regex where a value may start: after an operator, an
-    //: opener, a comma, a keyword that takes a value, or at the start.
-    if (profile.regex && ch === "/" && (!lastSig || "(,=:[!&|?{};+-*%<>~^".includes(lastSig) ||
-      /^(return|typeof|case|do|else|in|of|new|delete|void|throw|yield|await)$/.test(lastWord))) {
-      let j = i + 1;
-      let inClass = false;
-      let ok = false;
-      while (j < n && text[j] !== "\n") {
-        const c = text[j];
-        if (c === "\\") {
-          j += 2;
-          continue;
-        }
-        if (c === "[") inClass = true;
-        else if (c === "]") inClass = false;
-        else if (c === "/" && !inClass) {
-          ok = true;
-          break;
-        }
-        j += 1;
+      if (c === "[") inClass = true;
+      else if (c === "]") inClass = false;
+      else if (c === "/" && !inClass) {
+        ok = true;
+        break;
       }
-      if (ok) {
-        j += 1;
-        while (j < n && /[a-z]/i.test(text[j])) j += 1;
-        line.code += "/r/";
-        lastSig = "0";
-        lastWord = "";
-        i = j;
-        continue;
-      }
+      j += 1;
     }
+    if (!ok) return false;
+    j += 1;
+    while (j < n && /[a-z]/i.test(text[j])) j += 1;
+    st.line.code += "/r/";
+    st.lastSig = "0";
+    st.lastWord = "";
+    st.i = j;
+    return true;
+  },
+
+  //: An opener, a closer, a word or any other character.
+  token(st, ch) {
+    const { text, i } = st;
     if (DOC_CODE_OPEN[ch]) {
-      push(ch, i);
-      line.code += ch;
-      lastSig = ch;
-      lastWord = "";
-      i += 1;
-      continue;
+      this.push(st, ch, i);
+      st.line.code += ch;
+      st.lastSig = ch;
+      st.lastWord = "";
+      st.i += 1;
+      return;
     }
     if (DOC_CODE_CLOSE[ch]) {
-      const popped = close(ch, i);
-      line.code += ch;
-      lastSig = ch;
-      lastWord = "";
-      if (popped && popped.template) {
-        quote = popped.template;
-        mode = "string";
-        quoteAt = i;
-      }
-      i += 1;
-      continue;
+      this.closer(st, ch, i, false);
+      return;
     }
     const word = /^[A-Za-z_$][\w$]*/.exec(text.slice(i, i + 64));
     if (word) {
-      line.code += word[0];
-      lastSig = "a";
-      lastWord = word[0];
-      i += word[0].length;
-      continue;
+      st.line.code += word[0];
+      st.lastSig = "a";
+      st.lastWord = word[0];
+      st.i += word[0].length;
+      return;
     }
-    line.code += ch;
-    lastSig = ch;
-    lastWord = "";
-    i += 1;
-  }
-  line.to = n;
-  line.endsIn = mode === "code" ? null : mode;
-  if (line.pending) {
-    settle(n);
-    line.blank = true;
-  }
-  if (mode === "string" && (quote.multi || rawClose)) {
-    problems.push({ kind: "string", at: quoteAt, ch: quote.open, line: docCodeLineOf(text, quoteAt), eof: true });
-  } else if (mode === "string") {
-    problems.push({ kind: "string", at: quoteAt, ch: quote.open, line: lineNo });
-  }
-  if (mode === "comment") {
-    problems.push({ kind: "comment", at: commentAt, ch: profile.block[0], line: docCodeLineOf(text, commentAt) });
-  }
-  while (stack.length) {
-    const lost = stack.pop();
-    problems.push({ kind: "unclosed", at: lost.at, ch: lost.ch, line: lost.line, before: n });
-  }
-  //: **One mistake, one report.** An unclosed string on its line swallows
-  //: the `)` and `;` after it, so the `(` before it then reads as unclosed
-  //: too: two underlines for one missing quote, and a second "fix" that
-  //: would add a bracket the code never lacked. The string is the cause, so
-  //: a bracket opened earlier on the same line is not reported beside it.
-  const open = problems.filter((p) => p.kind === "string");
-  const kept = problems.filter((p) => !(p.kind === "unclosed" && open.some((s) => s.line === p.line && p.at < s.at)));
-  kept.sort((a, b) => a.at - b.at);
-  return { lines, problems: kept, profile };
-}
+    st.line.code += ch;
+    st.lastSig = ch;
+    st.lastWord = "";
+    st.i += 1;
+  },
+
+  //: The end of the text: the last line closes, and whatever is still open is a problem.
+  finish(st) {
+    const { text, profile, problems, n } = st;
+    const { line, mode, quote } = st;
+    line.to = n;
+    line.endsIn = mode === "code" ? null : mode;
+    if (line.pending) {
+      this.settle(st, n);
+      line.blank = true;
+    }
+    if (mode === "string" && (quote.multi || st.rawClose)) {
+      problems.push({ kind: "string", at: st.quoteAt, ch: quote.open, line: docCodeLineOf(text, st.quoteAt), eof: true });
+    } else if (mode === "string") {
+      problems.push({ kind: "string", at: st.quoteAt, ch: quote.open, line: st.lineNo });
+    }
+    if (mode === "comment") {
+      problems.push({ kind: "comment", at: st.commentAt, ch: profile.block[0], line: docCodeLineOf(text, st.commentAt) });
+    }
+    while (st.stack.length) {
+      const lost = st.stack.pop();
+      problems.push({ kind: "unclosed", at: lost.at, ch: lost.ch, line: lost.line, before: n });
+    }
+    //: **One mistake, one report.** An unclosed string on its line swallows
+    //: the `)` and `;` after it, so the `(` before it then reads as unclosed
+    //: too: two underlines for one missing quote, and a second "fix" that
+    //: would add a bracket the code never lacked. The string is the cause, so
+    //: a bracket opened earlier on the same line is not reported beside it.
+    const open = problems.filter((p) => p.kind === "string");
+    const kept = problems.filter((p) => !(p.kind === "unclosed" && open.some((s) => s.line === p.line && p.at < s.at)));
+    kept.sort((a, b) => a.at - b.at);
+    return { lines: st.lines, problems: kept, profile };
+  },
+};
 
 //: The 0-based line an offset is on.
 function docCodeLineOf(text, at) {

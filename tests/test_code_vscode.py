@@ -47,6 +47,18 @@ def _source() -> str:
     return _documents_text()
 
 
+def _messages(source: str) -> str:
+    """The table of what each worker message does (`docRunCode.messages`, L-documents-232)."""
+    start = source.index("docRunCode.messages = {")
+    return source[start : source.index("\n};\n", start)]
+
+
+def _with_parts(text: str, name: str) -> str:
+    """A function and the parts hung on it (L-documents-232: `docRunPanel.parts`)."""
+    start = text.index(f"function {name}(")
+    return text[start : text.index("\n};\n", text.index(f"{name}.parts = {{")) + 4]
+
+
 def _function(name: str) -> str:
     text = _source()
     start = text.index(f"function {name}(")
@@ -552,11 +564,11 @@ def test_snippets_reach_the_list():
 def test_run_goes_through_the_sandbox_and_trusts_only_its_frame():
     source = _source()
     assert 'const DOC_RUN_SANDBOX_URL = "/documents/run-sandbox";' in source
-    panel = _function("docRunPanel")
+    panel = _with_parts(_source(), "docRunPanel")
     assert 'frame.setAttribute("sandbox", "allow-scripts")' in panel
     assert "allow-same-origin" not in panel
     listener = source[source.index('window.addEventListener("message", (event) => {\n  if (!docRun') :]
-    listener = listener[: listener.index("\n});\n")]
+    listener = listener[: listener.index("\n});\n")] + _messages(source)
     assert "event.source !== docRun.frame.contentWindow" in listener
     assert "data.mmRun !== docRun.id" in listener
     #: What a program printed is shown as text, never as markup.
@@ -582,13 +594,13 @@ def test_python_runs_in_its_own_runner_once_the_extra_is_installed():
     assert 'getElementById("extra-row-pyodide")' in _function("docRunOpenPythonExtra")
     #: The ten seconds count the script, not the runtime's start-up.
     listener = source[source.index('window.addEventListener("message", (event) => {\n  if (!docRun') :]
-    listener = listener[: listener.index("\n});\n")]
-    assert 'data.t === "started"' in listener and "docRunArmTimeout(docRun.id)" in listener
+    listener = listener[: listener.index("\n});\n")] + _messages(source)
+    assert "  started() {" in listener and "docRunArmTimeout(docRun.id)" in listener
     #: A late `ready` from the runner the frame just left releases nothing.
     assert "if (data.runner !== wanted) return;" in listener
     #: A panel's own frame loads the JavaScript page; Python's page is the
     #: shared one (Brief 101c, tests/test_python_host.py).
-    assert "frame.src = DOC_RUN_SANDBOX_URL;" in _function("docRunPanel")
+    assert "frame.src = DOC_RUN_SANDBOX_URL;" in _with_parts(source, "docRunPanel")
     assert "own.src = runner;" in _function("docRunSelectFrame")
     #: The row id the button looks for is the one Settings draws.
     app = app_js_text()

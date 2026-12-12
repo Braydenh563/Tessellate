@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 16 | 0 | 0 | 0 | 16 |
 | chat | 0 | 60 | 0 | 0 | 0 | 60 |
 | whiteboard | 0 | 10 | 0 | 0 | 0 | 10 |
-| documents | 0 | 48 | 0 | 0 | 0 | 48 |
+| documents | 0 | 47 | 0 | 0 | 0 | 47 |
 | mindmap | 0 | 1 | 0 | 0 | 0 | 1 |
 | ui-modernisation | 0 | 21 | 0 | 0 | 0 | 21 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 8 | 0 | 0 | 1 | 8 |
 | general | 0 | 55 | 2 | 0 | 0 | 57 |
-| all | 0 | 219 | 2 | 0 | 1 | 221 |
+| all | 0 | 218 | 2 | 0 | 1 | 220 |
 
 ## graph
 - [ ] **L-graph-56** `graph` open, S: The map's New note form throws away typed text on Esc and on a click outside, with no confirm and no draft. From deep audit 2026-12-12 graph (med, bug, run). Evidence: #graph-new, closeGraphNewNote graph-minimap.js:29; 40 notes, 1440x900: typed text, Esc, reopened, content length 0; same on a click outside. The note popup next to it asks 'Discard your changes to this note?'. Fix class: one dirty guard (or kept draft) for every editor on the map. Effort S
@@ -159,7 +159,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-documents-229** `documents` open, S: Code audit 24 (low, bug): The assistant sends the whole file when nothing is selected, capped at 200,000 characters by the route, while a document holds 500,000: on a larger file every assistant action would answer 422. Fix: The client clips to the cap and says "Asked about the first N lines", or asks for a selection. From deep audit Code 2026-12-12 row 24. Evidence: `src/tessellate/api/routes_code_assist.py:30` `max_length=200_000` vs `routes_documents.py:60` `MAX_CONTENT = 500_000`; `frontend/js/documents-codekit.js:735` sends the whole text
 - [ ] **L-documents-230** `documents` open, S: Code audit 25 (low, copy): When a vendored runner script fails to load the output row is a path: "/vendor/sucrase/sucrase.min.js did not load". Fix: "The TypeScript reader did not load. Check the connection to the app and run again." (the form `documents-code.js:305` already uses). From deep audit Code 2026-12-12 row 25. Evidence: `frontend/js/run-core.js:62,65`
 - [ ] **L-documents-231** `documents` open, S: Code audit 26 (low, a11y): A Python file with the Python package missing shows Run as a disabled button; the reason is its title; the visible link "Install Python in Settings, Packages" beside it is not tied to the button in the code read, so a screen reader hears only "Run, unavailable". Fix: `aria-disabled` plus `aria-describedby` to the why line, as the assistant's buttons do (`ai-unavailable`). From deep audit Code 2026-12-12 row 26. Evidence: `#doc-code-run` disabled true (run); no `aria-describedby` in `docRunSyncAvailability`, `frontend/js/documents-code-tools.js:484` (code)
-- [ ] **L-documents-232** `documents` open, M: Code audit 27 (low, complexity): Long functions in scope with no ratchet entry (`tests/complexity_seed.json` holds none for these files): `docRunPanel` about 278 lines, `docDebugView` about 80, the run message handler 96 lines, `docCodeScan` and its helpers 427 lines. Fix: Split the panel builder by tab; a table of message handlers by `data.t`. From deep audit Code 2026-12-12 row 27. Evidence: `frontend/js/documents-code-debug.js:433-710`, `:172-252`; `frontend/js/documents-code.js:411-507`, `:694-1121`
 
 ## mindmap
 - [ ] **L-mindmap-32** `mindmap` open, S: med, ux: while a topic is being typed, Enter adds a line, but the new map opens with its root being typed and its toast says 'Tab adds a branch, Enter one beside it'; XMind and MindNode commit on Enter and add the sibling on the next. Recommendation: Enter commits, Enter again adds the sibling, Shift+Enter is the new line; the toast and the Guide topic move with it. From deep audit 2026-12-12 (whiteboard, owner-requested). Evidence: run: m2.js: new map, Tab, type 'Child A', Enter, Enter, type 'Child B' gives one topic 'Child A\n\nChild B' (3 topics, not 4); F2, type, Enter stays in the field. frontend/js/whiteboard-map-node.js:225-241 (plain Enter unhandled while typing; Alt or Shift+Enter is the sibling, Ctrl+Enter a new parent), frontend/js/whiteboard-boards.js:545. From deep-audit-board-1212.
