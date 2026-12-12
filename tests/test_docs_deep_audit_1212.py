@@ -76,7 +76,7 @@ def test_a_phone_gives_the_title_its_own_row_and_drops_status_facts():
     Measured after: title 221px at 390; the strip reads "6 words", the flag and "1 suggestion" whole."""
     phone = _css("07-whiteboard-misc.css").split("@media (max-width: 599.98px) {")
     assert any(
-        "#tab-documents:not(.doc-is-diagram) .doc-dock > .doc-dock-identity {\n    flex: 1 0 100%;" in block.split("\n}\n")[0]
+        "#tab-documents .doc-dock > .doc-dock-identity {\n    flex: 1 0 100%;" in block.split("\n}\n")[0]  # every kind, a diagram too (hub-base merge)
         for block in phone[1:]
     )
     counts = _js("documents-scroll-status.js").split("function renderDocCounts()")[1].split("\n  }\n")[0]
@@ -132,7 +132,7 @@ def test_the_slash_code_block_never_leaves_an_open_fence_on_undo():
     editor = _js("editor.js")
     row = next(line for line in editor.splitlines() if 'id: "codeblock"' in line)
     assert 'editorBlock(t, "```", "", "\\n\\n```", { caretInside: true })' in row
-    finish = editor.split("function editorFinishFence(")[1].split("\n}\n")[0]
+    finish = _js("editor-selection-bar.js").split("function editorFinishFence(")[1].split("\n}\n")[0]
     assert "closed ? word :" in finish
 
 

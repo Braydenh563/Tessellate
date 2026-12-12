@@ -896,10 +896,10 @@
     scheduleUndoBar();
     docDirty = false;
     $("doc-saved").textContent = "Saved";
-    // Before the renders below: it decides which are reachable (a code document
-    // has no Live or Split) and sets the editor's mode, so nothing paints twice.
+    // Before the renders: it decides which are reachable (a code document has
+    // no Live or Split) and sets the mode first, so nothing paints twice.
     syncDocFileType({ prose: false });
-    if (typeof DOC_PANEL !== "undefined") DOC_PANEL.reopen(); //: its last output comes back (L-documents-224)
+    if (typeof DOC_PANEL !== "undefined") DOC_PANEL.reopen(); //: Its last output returns (L-documents-224).
     renderDocPreview();
     renderDocStats();
     renderDocProperties();

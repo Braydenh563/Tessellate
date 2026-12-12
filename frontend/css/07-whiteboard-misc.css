@@ -1287,12 +1287,11 @@ body.scroll-top-visible .skills-split > .tab-main {
 }
 
 
-/* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Learned
-       switches (9px hover bleed) and the Library's filter row (4px focus bleed)
-       counted as horizontal overflow of their box; `overflow: clip` with a
-       margin keeps the bleed drawn and the box's scroll width its own. */
-#learned-switches,
-#learned-switches .learned-switch-stack,
+/* 11. **Edges that bleed on purpose are clipped, not scrolled.** The Library's
+       filter row (4px focus bleed) counted as horizontal overflow of its box;
+       `overflow: clip` with a margin keeps the bleed drawn and the box's scroll
+       width its own. The Learned switches hold their own bleed
+       (settings-controls-lazy.css). */
 .library-controls {
   overflow: clip;
   overflow-clip-margin: 14px;
@@ -12512,19 +12511,14 @@ body .chip.item-label,
    - the formatting bar stands above the tab bar rather than over it, rides
      the keyboard when it is up, and is not drawn while reading. */
 @media (max-width: 599.98px) {
-  #tab-documents .doc-dock > .doc-dock-identity {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  /* The back and the title take a row of their own, as a diagram's do: beside
-     the actions the title was 55px at 390, four letters of its name, and 10px
-     at 320 (overlap.js, L-world-class-132; L-documents-191). The :not()
-     outranks the boards bundle's nowrap under 600. */
-  #tab-documents:not(.doc-is-diagram) .doc-dock {
+  /* Back and title get their own row under the actions, a diagram's too: beside
+     them the title was 55px at 390 (L-world-class-132, L-documents-191). */
+  #tab-documents .doc-dock {
     flex-wrap: wrap;
   }
-  #tab-documents:not(.doc-is-diagram) .doc-dock > .doc-dock-identity {
+  #tab-documents .doc-dock > .doc-dock-identity {
     flex: 1 0 100%;
+    min-width: 0;
     order: 1;
   }
 

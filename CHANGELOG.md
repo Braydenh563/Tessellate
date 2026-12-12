@@ -161,6 +161,39 @@ below). Versioning is `0.x` while the app stabilises.
 - Meeting notes made without a title now carry their date ("Meeting 2026-12-12 09:30"), a blank required name says why on the page, and no sentence of page copy carries two colons (L-world-class-948).
 - Recordings, Trim: the End slider's last stop is the true end of the take, Save waits until at least a tenth of a second is cut, and the status line drops its error style when a later choice is valid (L-world-class-947).
 - Recorder and Recordings: Stop hands focus to the new state's own act (Stop transcribing, Record, Save), and a redrawn Recordings list (Delete, its Undo, a rename) hands it to the same row or the one in its place, never the page body (L-world-class-935).
+- Documents: the Find panel folds to one row on a phone with an Options button for the rest, 348 px down to 56 (L-documents-235).
+- Documents: the language pick after Code block joins its undo step, and typing three backticks at a line start opens the language menu (L-documents-233, 236, 234).
+- Chat: persona faces, licence links, Ask history buttons and web result titles meet the target size, and learned switches no longer scroll sideways (L-chat-523, 545).
+- Ask: a reload shows the answer the tab last asked again, from Ask history with its sources, without asking again (L-chat-554).
+- Chat: a new chat gets its address (#/chat/<id>) on its first save, so a reload reopens it rather than starting a new chat (L-chat-549).
+- Chat: a group heading in an answer is a sentence ("Two more notes touch on cloud computing only loosely:"), a name keeps the casing the notes write ("AWS", "Japan"), the search-by-meaning hint shows once per conversation and not under a world question, and a found answer's tail no longer says "your notes" without naming one (L-chat-490, L-chat-491, L-chat-488, L-chat-503).
+- Chat: when the attach file list cannot load (offline), the picture button no longer logs an error and tries again on the next click (L-chat-553).
+- Chat: a turn stopped before its first word offers Try again and Edit the question, and puts the question back in an empty box (L-chat-517).
+- Chat acts: "put a pin on X" pins, a question about deleting is answered not obeyed, an empty or unreadable reminder time is asked about, "my last note" is the newest in every act, writing acts say they need a model, "change X to 19 December" reschedules, a note's Actions section lists as reminders, a quiz made in chat says so with undo, snooze times are stored with their zone, Confirm lines open with the change, same-named reminder and task get buttons (L-chat-499, 500, 501, 502, 530, 533, 550).
+- Chat chips: "Which is higher?" only after two amounts, the day-before chip only for a named note, the week chip only when the answer cites a date (L-chat-492).
+- Chat: a sentence with two acts runs the first and names the second as not done yet, with a button for it (L-chat-532).
+- Chat: a turn stopped before its first word is saved, so its question is still there after a reload, marked Stopped before an answer (L-chat-535).
+- Chat: the Why trail counts an answer's own numbered marks, so a model answer holding [1] no longer says it cited none (L-chat-538).
+- Ask on a fresh install says it answers from your notes alone instead of an Ollama error, and names a provider only once one is chosen (L-chat-537).
+- Chat with a model: the app's help goes into the prompt only for a how-to or a question about the app, never on one shared word ("what is the boiler code?" carried the Code documents topic) (L-chat-529).
+- Chat: a one-word question naming something the app does not know ("Zotero", "Tesco") is asked, not taken as a name for the assistant (L-chat-524).
+- The Guide's lint topic says what the code editor does not check yet: CSS, SQL and TypeScript types (L-documents-215, the guide part).
+- A code file's last run output comes back with its panel when you return to it, saying the run stopped when you left (L-documents-224).
+- Searching a language's name, such as python, finds that language's code files (L-documents-226).
+- The code editor's shortcut sheet lists the keys a code file really has (comment, move and copy line, delete line, next match, completions) and no prose commands; Debug and Tests are menu rows on every screen; Extract notes, Read aloud and the prose writing switches leave a code file's menu (L-documents-216, 222).
+- A disabled Run button in the code editor points a screen reader at the line that says why (L-documents-231).
+- The run panel is a named region, lint marks say Error on this line, picture-only gutters are hidden from screen readers, and a colour swatch has a 24 px target
+- A p5.js sketch no longer logs two permissions policy errors per run
+- console.log of an object that holds itself prints [Circular] instead of nesting to the depth limit
+- Saving a snippet under a name the language already has asks Replace it or Keep both
+- Rename (F2) skips members after a dot and refuses reserved words; a prompt can check its value in place, so the run time limit dialog stays open with the message on the field
+- The code assistant clips a file over 200,000 characters to whole lines and says it read only the first lines
+- Format on a Python file no longer says Already formatted: it says what the plain pass does
+- On a phone a code file's More menu gains Find, Go to line, Go to symbol, Debug and Tests, and no longer lists Edit as views it cannot take
+- A code file hides the Edit and Read buttons, so its name has room in the phone dock (10 px to 99 px at 390 wide)
+- A JSX file runs: markup becomes plain objects you can log, with a note that nothing is drawn; a missing runner library says so in words, not a path
+- A code file keeps its real name through import and export (a.tsx, s.sh), imports any text file as plain text, refuses binary bytes, and Ctrl+Shift+K in the editor only deletes the line
+- Importing a file longer than 400,000 characters now says only the first part was kept, in the Library, Chat and agent attach paths
 - Changed: the web clipper in Settings, Import & export says what it does in one line, gives its three steps with the hidden bookmarks bar (Ctrl+Shift+B, Cmd+Shift+B on a Mac), says what Try it does before it is pressed, and what to do when the button cannot be dragged. Try opens its window a frame after the press and dragging the bookmark carries its address with a small ghost instead of a picture of the page, for the 387ms press and 310ms drag in the lag log (this sandbox measured the old press at about 1ms, so the saving is unverified on Windows; L-general-434).
 - Fixed: Settings, Models, Packages cards. A bundle whose last package cannot be installed said why in a one-line column that ran off the card and squeezed its name to "A" over "I" (card 2464px wide in a 708px box, now 708); it is now a line of the card, in the package's own words. A package that cannot be installed has a chip and no Install button, and the built-in model runner's note is one line (llama-server already works through Settings, Models) with the longer reason behind the Packages ? (L-ui-modernisation-411).
 - Chat and Ask, model off: "What's on today?" (and "what do I have today", "anything on today", "what's happening tomorrow") answers the day's agenda, "Nothing is planned for today." with the next thing coming, rather than the recall's "Today, you wrote nothing down"; "what did I write today" still answers what was written. The chart's "The numbers" fold is an answer fold, not a boxed bar (33 to 28 px; L-chat-467).
@@ -217,6 +250,13 @@ below). Versioning is `0.x` while the app stabilises.
 - A JSX file runs: markup becomes plain objects you can log, with a note that nothing is drawn; a missing runner library says so in words, not a path
 - A code file keeps its real name through import and export (a.tsx, s.sh), imports any text file as plain text, refuses binary bytes, and Ctrl+Shift+K in the editor only deletes the line
 - Importing a file longer than 400,000 characters now says only the first part was kept, in the Library, Chat and agent attach paths
+- Composer: comparing two notes no longer calls one "the longer, 10 words to 8"; two runs are compared on the times they give (L-chat-487, in part).
+- Composer: "Booked for 18 December at 10:30" is said as written, not "You booked for 18 December"; a thing set for a day is not the writer's act (L-chat-474, in part).
+- Composer: "what is cloud computing" leads with the sentence that says what it is, not a dated timetable line counted as three things (L-chat-471, in part).
+- Composer days: a note's "this week" schedule ("my uni days this week are Tuesday and Thursday") is that week, not every week, and a weekly habit on its day offers no "Remind me" chip (L-chat-473).
+- Chat: a quiz or flashcard deck made from the notes is no longer a source for "what do I know" or a day's recap; named by its title it still comes in (L-chat-477).
+- Search: "how much is my rent" no longer brings a note in on the word "much", nor "how many times did I run" a note on "three times"; the quantifier is dropped from the word matches after the search (L-chat-496).
+- Composer dates: a day and month with no year is the one nearest today, ahead or gone (only a birthday, an anniversary or a yearly day rolls on from today), and "what is due on 14 November" asked in December lists this 14 November's items; "what exams are coming up" no longer says 24 November 2027 for last month's timetable (L-chat-472).
 - Chat: the wait before an answer no longer grows with history; an earlier turn is read once per question and only its head (ten 19k-character turns took 2.8 s, now 0.05 s) (L-chat-514).
 - Composer answers: a citation mark never drops under the smallest text step (it was 8.59 px); its hit area and the reply-by chip's already reach the target floor through an overhang (L-chat-505).
 - Help answers use curly quotes and keep their commas (L-chat-504).

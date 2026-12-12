@@ -270,8 +270,7 @@
     }
     for (const id of gone) {
       docHistories.delete(Number(id));
-      //: undo-store.js loads before this file in the same bundle; `purged` drops the kept edit too.
-      undoStoreClear.purged("document", id);
+      undoStoreClear.purged("document", id); //: undo-store.js runs first in this bundle.
     }
     loadDocuments();
   }

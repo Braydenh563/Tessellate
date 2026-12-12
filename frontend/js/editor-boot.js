@@ -410,5 +410,5 @@ document.addEventListener("input", (event) => {
     if (surface && editorSurfaceKind(surface)) editorEnsureSurfaceModule(event.target);
     return;
   }
-  editorHandleInput(surface);
+  editorHandleInput(surface, event.inputType === "insertText");
 });

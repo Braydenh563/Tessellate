@@ -131,6 +131,25 @@ def _pre_answer_events(req: _StreamRequest, prepared: dict) -> list[dict]:
     return [{"type": "panel", "panel": "pre_answer", "text": said[0]["delta"], **({"offer": offer} if offer else {})}]
 
 
+def _two_acts_events(req: _StreamRequest, prepared: dict) -> Iterator[dict] | None:
+    """Two acts in one sentence: the first runs through the usual card, the second is named and offered (L-chat-532)."""
+    from dataclasses import replace
+
+    from tessellate.ai import two_acts
+
+    two = None if req.offer_note or req.offer_yes else two_acts.split(req.question)
+    now = user_now(deps.get_config())
+    if not (two and acts.parse(two[0], now, req.history) and acts.parse(two[1], now, req.history)):
+        return None
+
+    def run() -> Iterator[dict]:
+        yield from _act_events(replace(req, question=two[0]), prepared)
+        yield {"type": "answer", "delta": "\n\n" + two_acts.not_done_line(two[1])}
+        yield {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [two[1][:1].upper() + two[1][1:]]}}
+
+    return run()
+
+
 def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
     """An act with no model (CHAT_PLAN decision 38), through the act registry
     (`ai/acts.py`, decision 53): the line that says what it does, then its
@@ -139,6 +158,9 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
     client too (L-chat-392): it runs the act in place, with the same card."""
     from tessellate.ai import act_registry
 
+    if (both := _two_acts_events(req, prepared)) is not None:
+        yield from both
+        return
     parsed = {"intent": "new_note", "content": req.offer_note} if req.offer_note else acts.parse(req.question, user_now(deps.get_config()), req.history)
     app_verb = act_registry.app_verb(req.question) if parsed is None else None
     if app_verb:
@@ -152,7 +174,7 @@ def _act_events(req: _StreamRequest, prepared: dict) -> Iterator[dict]:
         #: reply's time fills it (`reading._follow_slot`).
         from tessellate.ai import commands, personal, reminder_dates
 
-        found = None if parsed.get("impossible") else reminder_dates.ask_line(personal.notes_of(req.session), req.question, str(parsed.get("said") or parsed.get("text") or ""), user_now(deps.get_config()))
+        found = None if parsed.get("impossible") or parsed.get("unreadable") else reminder_dates.ask_line(personal.notes_of(req.session), req.question, str(parsed.get("said") or parsed.get("text") or ""), user_now(deps.get_config()))
         yield {"type": "answer", "delta": found or commands.ask_when_for(parsed)}
         return
     yield from _act_planned_events(req, parsed)
@@ -189,6 +211,9 @@ def _planned_tail(planned: dict, parsed: dict, card: dict | None, say: dict) -> 
     """What follows an act's line: its Confirm card, the buttons for what the name matched, or the page it opens."""
     if card:
         yield {**card, "_say": say}
+    elif planned.get("asks"):
+        #: Which of two things the name met: a button for each (L-chat-501).
+        yield {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": planned["asks"][:4]}}
     elif planned.get("open"):
         #: A button per thing the name matched, drawn as a reply panel (reply-kit.js `replyOpenPanel`).
         from tessellate.ai import open_acts

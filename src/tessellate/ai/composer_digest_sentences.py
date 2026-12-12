@@ -975,6 +975,10 @@ married engaged injured hooked obsessed sorted done prepared organised organized
 """.split())
 
 
+#: "Booked for 18 December at 10:30", "Moved to Thursday": the thing set for a day, not the writer's act (L-chat-474).
+_SET_FOR = lazy_compile(r"^[a-z]+ed\s+(?:in\s+)?(?:for|to)\s+(?:the\s+|next\s+|this\s+)?(?:\d|(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|today\b|tomorrow\b|tonight\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)", re.I)
+
+
 def _as_you(text: str) -> str:
     """A note's own past-tense start said as "you ...": "Rung mum" is "you rang mum" (the participle is the
     British note-taker's short form, never the you-form)."""
@@ -1019,7 +1023,7 @@ def _second_person(text: str, written: date | None = None) -> str:
         rest = rest.strip()
         text = "it " + head[0].lower() + head[1:] + (f", and you {rest[0].lower() + rest[1:]}" if comma and rest and not rest.lower().startswith(("and ", "but ")) else (", " + rest if rest else ""))
     #: "Refined, non-corny pickup lines" describes its subject, it is no act (L-chat-379).
-    elif first and _did(first.group(0)) and not ((nx := re.match(r"[A-Za-z]+,\s*([\w-]+)", text)) and not _did(nx[1]) and nx[1].lower() not in FUNCTION_WORDS):
+    elif first and _did(first.group(0)) and not _SET_FOR.match(text) and not ((nx := re.match(r"[A-Za-z]+,\s*([\w-]+)", text)) and not _did(nx[1]) and nx[1].lower() not in FUNCTION_WORDS):
         text = _as_you(text)
     return text
 

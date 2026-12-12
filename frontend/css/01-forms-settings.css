@@ -2896,7 +2896,8 @@ li.link-source {
    the start this time, the two rules that did not have it were flattening
    the rows of any popup opened from inside them. */
 .ask-history-toolbar {
-  --control-h: var(--control-h-lg);
+  /* Clear and Close were 32 tall on a phone (L-chat-545): the target token is the floor. */
+  --control-h: max(var(--control-h-lg), var(--target-min));
   gap: var(--space-3);
   align-items: center;
   margin-bottom: var(--space-3);
@@ -2960,8 +2961,9 @@ li.link-source {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--control-h-dense);
-  height: var(--control-h-dense);
+  /* Pin and delete in the Ask history were 40 on a phone (L-chat-545): the target token is the floor. */
+  width: max(var(--control-h-dense), var(--target-min));
+  height: max(var(--control-h-dense), var(--target-min));
   padding: 0;
   background: none;
   border: none;
