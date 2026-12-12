@@ -522,6 +522,9 @@ const WB_INV_ZOOM_GRIPS = [
   ".wb-embed .wb-map-node[data-flow=down] .wb-map-actions",
   ".wb-map-collapse",
   ".wb-map-count",
+  //: A task box's and a note mark's reach (L-ui-modernisation-442).
+  ".wb-map-task::after",
+  ".wb-map-note::after",
   ".wb-sketch-rotate-handle",
   ".wb-rotate-handle-stem",
 ];
@@ -578,9 +581,12 @@ function wbInvZoomRules() {
     ".wb-map-node:is(:hover, .wb-selected, :focus-visible) .wb-map-actions",
     ".wb-map-actions:focus-within",
   ];
-  const grips = [...WB_INV_ZOOM_GRIPS.filter((sel) => !sel.endsWith(".wb-map-actions")), ...WB_INV_ZOOM_SHOWN].join(", ");
+  const all = [...WB_INV_ZOOM_GRIPS.filter((sel) => !sel.endsWith(".wb-map-actions")), ...WB_INV_ZOOM_SHOWN];
+  const grips = all.join(", ");
+  //: `:is()` drops a pseudo-element, so an embed names a `::after` outside it.
+  const parts = all.filter((sel) => sel.includes("::"));
   return wbInstances.list.map((inst) => (inst.container
-    ? `[data-wb-embed="${inst.key}"] :is(${grips}) { --wb-inv-zoom: ${inst.invZoom}; }`
+    ? `[data-wb-embed="${inst.key}"] :is(${grips})${parts.map((sel) => `, [data-wb-embed="${inst.key}"] ${sel}`).join("")} { --wb-inv-zoom: ${inst.invZoom}; }`
     : `${grips} { --wb-inv-zoom: ${inst.invZoom}; }`)).join("\n");
 }
 
