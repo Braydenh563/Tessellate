@@ -2233,6 +2233,13 @@ header#top-bar select,
   margin-bottom: 0.1rem;
 }
 
+/* Show more on a very long note: the card stops at a token height and the text scrolls in it, so Show less stays in reach (L-general-467). */
+#entry-list .entry-content:not(.entry-clamped) {
+  max-height: 70dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 #entry-list:not(.is-rows) .entry-more {
   /* `display: block`, not the button base recipe's `inline-flex`: an
      inline-level box sits inside an anonymous block wrapper that takes

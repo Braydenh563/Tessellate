@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Show more on a very long note now opens a scrolling card at most 70% of the window tall, not the whole note's height. (L-general-467)
 - Typing a long note no longer fails the related-notes lookup with a 422: the form sends the text around the cursor, never over the route cap. (L-general-466)
 - A private note's words no longer show in the dashboard widget or in the Graph and local graph previews: they read "Private note" there, as in Library. (L-general-464)
 - Notes: a kept unsaved edit comes back when its note's Edit form opens, and goes only on Save, Cancel or Discard (L-general-461).
