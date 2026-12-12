@@ -38,6 +38,7 @@ THIRD_PARTY = ROOT / "docs" / "THIRD_PARTY.md"
 #: THIRD_PARTY.md's "Library" cell -> the key `collect()` reports it under.
 LIBRARY_KEYS = {
     "FlashText": "flashtext",
+    "VADER sentiment": "vader",
     "CodeMirror 6": "codemirror",
     "Emmet": "emmet",
     "js-beautify": "jsbeautify",
@@ -894,9 +895,9 @@ def pystdlib_report() -> Report:
 
 PYPKG_CAPABILITIES = {
     "holidays": (
-        ("named holidays by country and year", ("src/tessellate/ai/recognise_windows.py",), r"country_holidays\(.*get_named"),
-        ("state and province holidays", ("src/tessellate/ai/recognise_windows.py",), r"subdiv="),
-        ("financial market calendars", ("src/tessellate/ai/recognise_windows.py",), r"financial_holidays\("),
+        ("named holidays by country and year", ("src/tessellate/ai/recognise_holidays.py",), r"country_holidays\(.*get_named"),
+        ("state and province holidays", ("src/tessellate/ai/recognise_holidays.py",), r"subdiv="),
+        ("financial market calendars", ("src/tessellate/ai/recognise_holidays.py",), r"financial_holidays\("),
     ),
     "inflect": (
         ("plural nouns", ("src/tessellate/ai/realise.py",), r"\.plural_noun\("),
@@ -1124,6 +1125,15 @@ def flashtext_report(sources: dict[str, str]) -> Report:
     return Report("flashtext", "FlashText", available, called, {})
 
 
+def vader_report(sources: dict[str, str]) -> Report:
+    """VADER (ai/sentiment.py): `polarity_scores` is the one call the app makes; the
+    options are the scores the analyzer returns and the two lexicons it reads."""
+    available = ["polarity_scores(compound)", "polarity_scores(pos)", "polarity_scores(neg)", "polarity_scores(neu)", "vader_lexicon", "emoji_lexicon"]
+    live = "\n".join(_live_lines(text) for text in sources.values())
+    called = ["polarity_scores(compound)", "vader_lexicon", "emoji_lexicon"] if re.search(r"\.polarity_scores\(", live) else []
+    return Report("vader", "VADER sentiment", available, called, {})
+
+
 def stencils_report(scripts: dict[str, str]) -> Report:
     """The draw.io stencil sets and board-library files (THIRD_PARTY.md's board-library table)."""
     library = FRONTEND / "board-library"
@@ -1167,6 +1177,7 @@ def collect() -> dict[str, Report]:
         d3_report(scripts),
         p5_report(scripts),
         flashtext_report(sources),
+        vader_report(sources),
         stencils_report(scripts),
         mammoth_report(scripts),
         mermaid_report(scripts),

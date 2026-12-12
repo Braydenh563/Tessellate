@@ -27,7 +27,7 @@ from __future__ import annotations
 import re
 
 from tessellate.core import clock
-from tessellate.ai import composer_remark
+from tessellate.ai import composer_remark, sentiment
 
 SMALLTALK = "smalltalk"
 ABOUT_APP = "about_app"
@@ -295,7 +295,21 @@ def _classify(message: str) -> str:
     if _matches_any(text, _SMALLTALK_PATTERNS) or _social_run(text):
         return SMALLTALK
 
-    return NOTES
+    return SMALLTALK if _feeling(message, text) else NOTES
+
+
+#: A message that opens like a request is searched however it feels ("what
+#: was my worst day", "find the notes where I was angry").
+_ASKS = frozenset("what which who when where why how show find list summarise summarize tell give open notes".split())
+
+
+def _feeling(message: str, text: str) -> bool:
+    """A short statement that is clearly glad or upset and asks for nothing: a
+    remark to talk back to, not a search (VADER, L-chat-394)."""
+    words = text.split()
+    if "?" in message or len(words) > 8 or words[0] in _ASKS:
+        return False
+    return sentiment.band(message) != "neu"
 
 
 #: Keys that sit next to each other on one row, three in a row either way.

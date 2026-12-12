@@ -35,7 +35,7 @@ import string
 from dataclasses import dataclass, field
 
 from tessellate.ai import composer_lines as lines
-from tessellate.ai import recognise
+from tessellate.ai import recognise, variants
 from tessellate.core.lazyre import lazy_compile
 
 #: Voice names the rest of the app uses (the `composer_voice` preference and
@@ -113,7 +113,10 @@ def read_emotion(text: str) -> str:
     if len(letters) >= 8 and sum(c.isupper() for c in letters) / len(letters) > 0.7:
         scores["upset"] += 1
     top = max(scores.values())
-    return next((e for e in EMOTIONS[:4] if scores[e] == top), "neutral") if top else "neutral"
+    if not top:
+        #: No word the lexicon knows: how the sentence reads overall (VADER, L-chat-394).
+        return {"pos": "upbeat", "neg": "upset"}.get(variants.lean(text), "neutral")
+    return next((e for e in EMOTIONS[:4] if scores[e] == top), "neutral")
 
 
 def _stable(*parts: object) -> float:

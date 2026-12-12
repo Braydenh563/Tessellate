@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13792, test files 4004, tests 28351, plan headings 703, app scripts 43, boot scripts 58, script files 635.
+Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13797, test files 4005, tests 28359, plan headings 703, app scripts 43, boot scripts 58, script files 635.
 
 ## Frontend functions (9626)
 
@@ -17122,7 +17122,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13792)
+## Backend modules (13797)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18682,38 +18682,38 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Mood` | src/tessellate/ai/composer_compose.py:126 |
-| `_clause` | src/tessellate/ai/composer_compose.py:338 |
-| `_due_clause` | src/tessellate/ai/composer_compose.py:365 |
-| `_empty_welcome` | src/tessellate/ai/composer_compose.py:376 |
-| `_fields` | src/tessellate/ai/composer_compose.py:216 |
-| `_fill` | src/tessellate/ai/composer_compose.py:245 |
-| `_fresh` | src/tessellate/ai/composer_compose.py:159 |
-| `_score` | src/tessellate/ai/composer_compose.py:146 |
-| `_slot_on` | src/tessellate/ai/composer_compose.py:206 |
-| `_stable` | src/tessellate/ai/composer_compose.py:119 |
-| `bridge` | src/tessellate/ai/composer_compose.py:289 |
-| `closer` | src/tessellate/ai/composer_compose.py:280 |
-| `eligible` | src/tessellate/ai/composer_compose.py:188 |
-| `frame` | src/tessellate/ai/composer_compose.py:220 |
-| `greeted_as` | src/tessellate/ai/composer_compose.py:355 |
-| `head` | src/tessellate/ai/composer_compose.py:305 |
-| `join_facts` | src/tessellate/ai/composer_compose.py:295 |
-| `mood_of` | src/tessellate/ai/composer_compose.py:138 |
-| `opener` | src/tessellate/ai/composer_compose.py:271 |
+| `Mood` | src/tessellate/ai/composer_compose.py:129 |
+| `_clause` | src/tessellate/ai/composer_compose.py:341 |
+| `_due_clause` | src/tessellate/ai/composer_compose.py:368 |
+| `_empty_welcome` | src/tessellate/ai/composer_compose.py:379 |
+| `_fields` | src/tessellate/ai/composer_compose.py:219 |
+| `_fill` | src/tessellate/ai/composer_compose.py:248 |
+| `_fresh` | src/tessellate/ai/composer_compose.py:162 |
+| `_score` | src/tessellate/ai/composer_compose.py:149 |
+| `_slot_on` | src/tessellate/ai/composer_compose.py:209 |
+| `_stable` | src/tessellate/ai/composer_compose.py:122 |
+| `bridge` | src/tessellate/ai/composer_compose.py:292 |
+| `closer` | src/tessellate/ai/composer_compose.py:283 |
+| `eligible` | src/tessellate/ai/composer_compose.py:191 |
+| `frame` | src/tessellate/ai/composer_compose.py:223 |
+| `greeted_as` | src/tessellate/ai/composer_compose.py:358 |
+| `head` | src/tessellate/ai/composer_compose.py:308 |
+| `join_facts` | src/tessellate/ai/composer_compose.py:298 |
+| `mood_of` | src/tessellate/ai/composer_compose.py:141 |
+| `opener` | src/tessellate/ai/composer_compose.py:274 |
 | `persona_cue` | src/tessellate/ai/composer_compose.py:84 |
-| `pick` | src/tessellate/ai/composer_compose.py:163 |
+| `pick` | src/tessellate/ai/composer_compose.py:166 |
 | `read_emotion` | src/tessellate/ai/composer_compose.py:103 |
-| `said_plain` | src/tessellate/ai/composer_compose.py:231 |
-| `say` | src/tessellate/ai/composer_compose.py:321 |
-| `sentence_case` | src/tessellate/ai/composer_compose.py:334 |
-| `span_phrase` | src/tessellate/ai/composer_compose.py:326 |
-| `surfaces` | src/tessellate/ai/composer_compose.py:176 |
-| `tail` | src/tessellate/ai/composer_compose.py:316 |
-| `time_of_day` | src/tessellate/ai/composer_compose.py:347 |
+| `said_plain` | src/tessellate/ai/composer_compose.py:234 |
+| `say` | src/tessellate/ai/composer_compose.py:324 |
+| `sentence_case` | src/tessellate/ai/composer_compose.py:337 |
+| `span_phrase` | src/tessellate/ai/composer_compose.py:329 |
+| `surfaces` | src/tessellate/ai/composer_compose.py:179 |
+| `tail` | src/tessellate/ai/composer_compose.py:319 |
+| `time_of_day` | src/tessellate/ai/composer_compose.py:350 |
 | `voice_for` | src/tessellate/ai/composer_compose.py:71 |
 | `voice_for_persona` | src/tessellate/ai/composer_compose.py:97 |
-| `welcome` | src/tessellate/ai/composer_compose.py:391 |
+| `welcome` | src/tessellate/ai/composer_compose.py:394 |
 
 ### src/tessellate/ai/composer_counter.py (8)
 
@@ -22465,23 +22465,24 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `twins_of` | src/tessellate/ai/insights_twins.py:9 |
 | `unmerge_confirmed` | src/tessellate/ai/insights_twins.py:42 |
 
-### src/tessellate/ai/intent.py (14)
+### src/tessellate/ai/intent.py (15)
 
 | Name | File:line |
 |---|---|
 | `_about_app_first` | src/tessellate/ai/intent.py:197 |
 | `_classify` | src/tessellate/ai/intent.py:253 |
+| `_feeling` | src/tessellate/ai/intent.py:306 |
 | `_is_act` | src/tessellate/ai/intent.py:227 |
-| `_laughs` | src/tessellate/ai/intent.py:309 |
-| `_mash_word` | src/tessellate/ai/intent.py:326 |
+| `_laughs` | src/tessellate/ai/intent.py:323 |
+| `_mash_word` | src/tessellate/ai/intent.py:340 |
 | `_matches_any` | src/tessellate/ai/intent.py:132 |
 | `_normalise` | src/tessellate/ai/intent.py:120 |
 | `_reads_as_app_question` | src/tessellate/ai/intent.py:243 |
 | `_social_run` | src/tessellate/ai/intent.py:139 |
 | `classify` | src/tessellate/ai/intent.py:203 |
-| `is_mash` | src/tessellate/ai/intent.py:348 |
-| `is_test` | src/tessellate/ai/intent.py:373 |
-| `needs_retrieval` | src/tessellate/ai/intent.py:385 |
+| `is_mash` | src/tessellate/ai/intent.py:362 |
+| `is_test` | src/tessellate/ai/intent.py:387 |
+| `needs_retrieval` | src/tessellate/ai/intent.py:399 |
 | `request_core` | src/tessellate/ai/intent.py:187 |
 
 ### src/tessellate/ai/janitor.py (35)
@@ -23472,17 +23473,17 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_hand` | src/tessellate/ai/persona_voices.py:47 |
-| `_record` | src/tessellate/ai/persona_voices.py:34 |
-| `_split` | src/tessellate/ai/persona_voices.py:30 |
-| `any_lines` | src/tessellate/ai/persona_voices.py:94 |
-| `coloured` | src/tessellate/ai/persona_voices.py:69 |
-| `fill` | src/tessellate/ai/persona_voices.py:38 |
-| `hand` | src/tessellate/ai/persona_voices.py:51 |
-| `lines` | src/tessellate/ai/persona_voices.py:75 |
-| `own` | src/tessellate/ai/persona_voices.py:57 |
-| `slot_lines` | src/tessellate/ai/persona_voices.py:87 |
-| `tone` | src/tessellate/ai/persona_voices.py:100 |
+| `_hand` | src/tessellate/ai/persona_voices.py:48 |
+| `_record` | src/tessellate/ai/persona_voices.py:35 |
+| `_split` | src/tessellate/ai/persona_voices.py:31 |
+| `any_lines` | src/tessellate/ai/persona_voices.py:95 |
+| `coloured` | src/tessellate/ai/persona_voices.py:70 |
+| `fill` | src/tessellate/ai/persona_voices.py:39 |
+| `hand` | src/tessellate/ai/persona_voices.py:52 |
+| `lines` | src/tessellate/ai/persona_voices.py:76 |
+| `own` | src/tessellate/ai/persona_voices.py:58 |
+| `slot_lines` | src/tessellate/ai/persona_voices.py:88 |
+| `tone` | src/tessellate/ai/persona_voices.py:101 |
 
 ### src/tessellate/ai/persona_words.py (8)
 
@@ -24332,6 +24333,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_first_sentence` | src/tessellate/ai/scheduled_acts.py:22 |
 | `is_act` | src/tessellate/ai/scheduled_acts.py:17 |
 | `lines` | src/tessellate/ai/scheduled_acts.py:43 |
+
+### src/tessellate/ai/sentiment.py (3)
+
+| Name | File:line |
+|---|---|
+| `_analyzer` | src/tessellate/ai/sentiment.py:22 |
+| `band` | src/tessellate/ai/sentiment.py:34 |
+| `compound` | src/tessellate/ai/sentiment.py:29 |
 
 ### src/tessellate/ai/skill_composer.py (11)
 
@@ -26086,7 +26095,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `slots_missing` | src/tessellate/ai/validate.py:240 |
 | `source_check` | src/tessellate/ai/validate.py:72 |
 
-### src/tessellate/ai/variants.py (16)
+### src/tessellate/ai/variants.py (17)
 
 | Name | File:line |
 |---|---|
@@ -26103,6 +26112,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `forms` | src/tessellate/ai/variants.py:258 |
 | `fts_group` | src/tessellate/ai/variants.py:293 |
 | `is_english` | src/tessellate/ai/variants.py:126 |
+| `lean` | src/tessellate/ai/variants.py:307 |
 | `pairs` | src/tessellate/ai/variants.py:226 |
 | `short_english` | src/tessellate/ai/variants.py:212 |
 | `variant_of_lang` | src/tessellate/ai/variants.py:181 |
@@ -35393,7 +35403,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28351)
+## Tests (28359)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38606,6 +38616,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_semantic_off_1030.py | 3 |
 | tests/test_semantic_search_matrix.py | 10 |
 | tests/test_semantic_switch_1533.py | 2 |
+| tests/test_sentiment.py | 8 |
 | tests/test_separator_setup_reads_no_box.py | 2 |
 | tests/test_server_detail_wording.py | 3 |
 | tests/test_server_down_banner.py | 10 |

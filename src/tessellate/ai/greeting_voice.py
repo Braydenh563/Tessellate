@@ -120,7 +120,7 @@ def _cued(text: str, builtin: bool) -> tuple[str, ...]:
         #: One role and a tone word ("a strict drill sergeant", "a warm
         #: grandmother"): the role speaks in that mood.
         names += pv.tone(text)[:1]
-    return names or pv.tone(text)
+    return names or pv.tone(text) or pv.lean_tone(text)
 
 
 def _unread(own: str, prompt: str) -> tuple[str, ...]:

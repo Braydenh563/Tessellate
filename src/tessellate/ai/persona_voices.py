@@ -17,6 +17,7 @@ import re
 from functools import cache
 
 from tessellate.ai import persona_frames as frames
+from tessellate.ai import sentiment
 from tessellate.ai import persona_moods, persona_moods_more, persona_roles, persona_roles_more
 
 ROLES: dict[str, dict[str, str]] = {**persona_roles.ROLES, **persona_roles_more.ROLES}
@@ -105,3 +106,9 @@ def tone(text: str) -> tuple[str, ...]:
         if score:
             scores.append((abs(score), -i, plus if score > 0 else minus))
     return tuple(dict.fromkeys(name for *_rank, name in sorted(scores, reverse=True)))[:2]
+
+
+def lean_tone(text: str) -> tuple[str, ...]:
+    """The last resort when no cue and no tone word is found: a clearly glad
+    prompt leans warm, a clearly harsh or sad one stern (VADER, L-chat-394)."""
+    return {"pos": ("warm",), "neg": ("stern",)}.get(sentiment.band(text), ())

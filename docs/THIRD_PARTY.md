@@ -10,6 +10,7 @@ under `src/tessellate/vendor/` or `frontend/vendor/` is missing from this page.
 
 | Library | Files | Version | Licence | Source | Used by |
 | --- | --- | --- | --- | --- | --- |
+| VADER sentiment | `vaderSentiment.py` | 3.3.2 | MIT (`vaderSentiment.LICENSE.txt`) | https://github.com/cjhutto/vaderSentiment | `ai/sentiment.py`, the clearly glad or upset fallback behind the mood, persona tone and remark tables; its two lexicons sit in `ai/data/vader/` |
 | FlashText | `flashtext.py` | 2.7 | MIT (`flashtext.LICENSE.txt`) | https://github.com/vi3k6i5/flashtext | `ai/taxonomy.py`, matching the taxonomy pack's phrases in a note |
 
 ## Python packages (`requirements.txt`)

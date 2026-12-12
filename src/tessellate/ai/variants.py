@@ -302,3 +302,13 @@ def fts_group(term: str) -> str:
     if len(spelt) == 1 and not irregular:
         return term
     return "(" + " OR ".join([*(f"{w}*" if star else w for w in spelt), *irregular]) + ")"
+
+
+def lean(text: str) -> str:
+    """pos, neg or neu: how clearly glad or upset `text` reads (`sentiment`, VADER).
+
+    Here because the composer may not gain a new dependency (the boundary
+    test, L-world-class-909) and this module is one it already reaches."""
+    from tessellate.ai import sentiment
+
+    return sentiment.band(text)

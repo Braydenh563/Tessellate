@@ -67,6 +67,8 @@ CALLED_FLOOR = {
     #: and not through `p.color` and `p.hue`.
     "p5": 10,
     "flashtext": 2,
+    #: L-chat-394: `polarity_scores` read through ai/sentiment.py (compound, and both lexicons).
+    "vader": 3,
     #: L-chat-64: named holidays; plurals and a or an; close names.
     "holidays": 1,
     "inflect": 2,
