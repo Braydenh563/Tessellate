@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Chat find: related words rank under the words as typed and read a topic's name whole ("water sports", never "water"), so "what time did I run" finds the running notes, "find the note about sailing" is a plain miss and "i'm stressed about the visa" offers no notes chip for the Passport note.
 - Mood gate: VADER reads only a sentence shaped like a remark, so "did Sam help with the garden", "quokka festival" and "can you help me with my essay" are searched again, and "when is the cancer screening" no longer opens with "That sounds frustrating" (L-world-class-930, 931). Routing eval 82/91, mood 74/78; the review's probe: 1 of 44 notes questions misrouted (25 before), 4 of 30 neutral questions read as a mood (20 before).
 - Held 24 hour time on a real model (Qwen2.5-1.5B): the notes check threw away a right answer whose time was on the other clock from the question ("15:30" for "3:30 pm") or which named today's date from the prompt's clock, and showed the notes answer with no time in it; both are now backed, and "3:30 pm." keeps its full stop when reshaped. The held-directive eval went from clock24 0 to 2 of 3 to 3 of 3 (pirate 3 of 3, British spelling 3 of 3). L-chat-409.
 - Vendored VADER (MIT, 3.3.2, demo and network code removed) as a fallback behind the 300-word tables where they find no word: a person's mood, a persona's tone and a remark against a request. Measured on 69, 72 and 79 labelled sentences (threshold 0.4 fixed first): 49 to 66, 49 to 67 and 45 to 66 correct.
