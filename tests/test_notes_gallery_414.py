@@ -113,6 +113,7 @@ def test_a_run_spans_its_notes_rows_and_the_cards_after_it_keep_their_places():
 
 
 def test_the_list_draw_places_the_gallery_and_the_toggle_redraws():
+    """Source text: call order inside renderEntries; the masonry414.js sweep measures the result."""
     view = (JS / "notes-list-view.js").read_text(encoding="utf-8")
     render = view[view.index("function renderEntries("):view.index("// --- note-list keyboard navigation")]
     # Set before the draw: the window measures its first rows at the width the view gives them.
@@ -122,6 +123,7 @@ def test_the_list_draw_places_the_gallery_and_the_toggle_redraws():
 
 
 def test_the_gallery_is_dealt_by_script_never_css_columns_or_dense_packing():
+    """Source text: the absence of CSS columns and dense packing is a property of the code, not of one layout."""
     late = LATE.read_text(encoding="utf-8")
     packer = late[late.index("noteWindow.masonry = "):]
     assert "group % cols" in packer
@@ -132,6 +134,7 @@ def test_the_gallery_is_dealt_by_script_never_css_columns_or_dense_packing():
 
 
 def test_row_window_re_cuts_a_spacer_by_its_height_alone():
+    """Source text: a cssText rewrite drops styles only under a gallery, which the node harness does not draw."""
     # A cssText rewrite dropped the gallery's grid-row and grid-column off every re-cut spacer.
     source = (JS / "row-window.js").read_text(encoding="utf-8")
     retune = source[source.index("function rowWindowRetune("):source.index("function rowWindowQueue(")]
@@ -139,6 +142,7 @@ def test_row_window_re_cuts_a_spacer_by_its_height_alone():
 
 
 def test_the_gallery_measures_in_the_one_resize_phase():
+    """Source text: which observer a file uses, and who calls `changed()`, is wiring a layout cannot show."""
     # DESIGN.md's recipe index: never a ResizeObserver of a file's own; a job in prefs.js's phase.
     late = LATE.read_text(encoding="utf-8")
     packer = late[late.index("noteWindow.masonry = "):]
@@ -187,6 +191,7 @@ def test_a_box_let_go_by_its_last_job_is_unobserved():
 
 
 def test_the_arrow_keys_walk_the_gallery_across_and_down_a_column():
+    """Source text: the key handler needs the whole app; the sweep presses the keys at 2000 and 390."""
     # Measured at 2000: Right from the newest went nowhere while the handler's key list left Left and Right out.
     wire = (JS / "notes-wire.js").read_text(encoding="utf-8")
     handler = wire[wire.index("function initEntryListKeyboardNav("):]
