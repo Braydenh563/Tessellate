@@ -80,10 +80,14 @@ _NOT_SUBJECT = frozenset(
 )
 
 
+#: "show me the graph" opens the graph view (commands `navigate`), it draws no chart (L-chat-500).
+_VIEW = re.compile(r"^\W*(?:(?:please|pls|can you|could you)\s+)?(?:show|open|take me to|go to)\s+(?:me\s+)?(?:the |my )?(?:note )?graph(?:\s+view)?\W*$", re.I)
+
+
 def asks(question: str) -> bool:
     """Whether the words ask for a chart drawn from values or notes, not a counted one."""
     text = question or ""
-    return bool(_ASK.search(text)) and not _QUESTION.search(text) and not _COUNTED.search(text)
+    return bool(_ASK.search(text)) and not _QUESTION.search(text) and not _COUNTED.search(text) and not _VIEW.match(text)
 
 
 # --- values given ---------------------------------------------------------------------

@@ -37,7 +37,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, doc_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, surface_acts, task_acts, template_acts, when
-from tessellate.ai import act_registry, act_steps, commands_targets, every_bare, recognise
+from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, every_bare, recognise
 from tessellate.ai import composer_calendar
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
@@ -440,7 +440,8 @@ def read(text: str, now: datetime, locale: str | None = None) -> dict | None:
     binned = _TO_THE_BIN.match(" ".join(command.split()))
     if binned:
         command = f"delete {binned.group(1)}"
-    found = _every_act(command, now, locale) or _read_folded(command, question, polite, urgent, now, locale)
+    #: Ordinary phrasings restated first, the words as typed after (L-chat-531, `act_synonyms`).
+    found = next((f for said in (act_synonyms.restate(command), command) if said and (f := _every_act(said, now, locale) or _read_folded(said, question, polite, urgent, now, locale))), None)
     lead = casual_lead(command)
     if found is None and lead:
         found = _read_folded(command[len(lead):].lstrip(" ,"), question, True, urgent, now, locale)
@@ -876,7 +877,8 @@ def _plan_new_note(session: Session, parsed: dict) -> dict:
     #: `“X”: Y`, never with the line break in the sentence.
     title, _, body = parsed["content"].partition("\n")
     title = title.lstrip("# ")
-    body = "" if re.fullmatch(r"(?:[-*+]\s+\[ \]\s*)+", body.strip()) else body  # an empty checklist line is not words to say (L194)
+    #: An empty checklist line is not words to say (L194); read line by line, not one `(...\s+...)+` regex (CodeQL 2612).
+    body = "" if body.strip() and all(" ".join(ln.split()) in {"- [ ]", "* [ ]", "+ [ ]"} for ln in body.strip().splitlines()) else body
     label = f"Make a new note “{_clip(title, 50)}”: {_clip(body.strip(), 50)}" if body.strip() else f"Make a new note: “{_clip(title, 80)}”"
     card = _card(label, steps)
     if _has_note_saying(session, parsed["content"]):

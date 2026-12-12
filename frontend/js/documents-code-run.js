@@ -1,6 +1,52 @@
 // documents-code-run.js: run output, problems and console panels, plus completion name tables.
 // Split out of documents-code.js (L-world-class-914): plain top-level functions in the shared global scope, called at run time only; nothing here runs at load.
 
+//: Show one of the panel's tabs. Problems is drawn as it is shown; the
+//: grip (documents-ide.js) hears `mm-panel-tab` and sets that tab's height.
+function docRunShowTab(id, focus = false) {
+  if (!docRun || !docRun.panes.has(id)) return false;
+  DOC_PANEL.tab = id;
+  docRun.tab = id;
+  for (const [tab, button] of docRun.tabs) {
+    const on = tab === id;
+    button.setAttribute("aria-selected", String(on));
+    button.tabIndex = on ? 0 : -1;
+    docRun.panes.get(tab).classList.toggle("hidden", !on);
+  }
+  if (id === "problems") docProblemsRender();
+  docRun.dom.dispatchEvent(new CustomEvent("mm-panel-tab", { detail: id }));
+  docRun.view.requestMeasure();
+  if (focus) (id === "console" ? docRun.consoleInput : docRun.tabs.get(id))?.focus();
+  return true;
+}
+
+//: Ctrl+J (no tab): the panel shown or hidden, on the tab it had. A tab's
+//: own chord shows the panel on that tab, or hides it when that tab is
+//: already the one showing: VS Code's toggles.
+function docPanelToggle(tab = null) {
+  const CM = window.CM6;
+  if (!docCmView || !CM || !docRunToggle) return false;
+  if (docRun && (tab === null || docRun.tab === tab)) {
+    docRunClose();
+    return true;
+  }
+  if (!docRun) docCmView.dispatch({ effects: docRunToggle.of(true) });
+  if (!docRun) return false;
+  const next = tab || DOC_PANEL.tab;
+  docRunShowTab(next, next === "console");
+  return true;
+}
+
+//: The panel's chords, from `DOC_PANEL_TABS`: true when one was pressed and
+//: done. Read by the editor's keymap (documents-ide.js) and the panel's own.
+function docPanelChord(event) {
+  if (matchesShortcut(event, "Ctrl+J")) return docPanelToggle(null);
+  for (const tab of DOC_PANEL_TABS) {
+    if (tab.keys !== "none" && matchesShortcut(event, tab.keys)) return docPanelToggle(tab.id);
+  }
+  return false;
+}
+
 //: Clear clears the tab you are looking at; Problems is the checks', not
 //: yours to clear.
 function docRunClearTab() {
