@@ -253,6 +253,26 @@ const SCENARIOS = {
     const after = await read();
     return { duration: rec.duration_ms, opened, startMoved, endAtEnd, bad, good, posted, failed, after };
   },
+  //: L-world-class-948: a required name cleared and Enter left the dialog open with no message on the page.
+  async promptBlank(page) {
+    await page.evaluate(() => { window.__answer = promptDialog('Name this recording', 'Take one', { confirmLabel: 'Rename', required: true }).then((a) => (window.__answered = a)); });
+    await page.waitForSelector('.prompt-card input', { timeout: 5000 });
+    await page.fill('.prompt-card input', '   ');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(200);
+    const said = () => page.evaluate(() => {
+      const card = document.querySelector('.prompt-card');
+      const lines = [...(card?.querySelectorAll('[role="alert"], .status') || [])].filter((el) => el.getBoundingClientRect().height > 0 && el.textContent.trim());
+      const input = card?.querySelector('input');
+      return { open: Boolean(card), lines: lines.map((el) => el.textContent.trim()), described: Boolean(input && lines.some((el) => (input.getAttribute('aria-describedby') || '').split(' ').includes(el.id))) };
+    });
+    const blank = await said();
+    await page.keyboard.type('Interview');
+    const typing = await said();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(200);
+    return { blank, typing, answered: await page.evaluate(() => window.__answered) };
+  },
 };
 
 (async () => {

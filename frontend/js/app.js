@@ -1286,9 +1286,10 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     const accept = () => {
       if (required && !input.value.trim()) {
         input.setCustomValidity("Type a name first");
-        input.addEventListener("input", () => input.setCustomValidity(""), { once: true });
+        //: Said on the page too (L-world-class-948), by menus.js for this file's gzip budget.
+        promptDialog.saysBlank(input);
       }
-      if (input.reportValidity()) close(input.value.trim());
+      if (input.checkValidity()) close(input.value.trim());
     };
     const close = (answer) => {
       if (settled) return;

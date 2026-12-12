@@ -373,8 +373,8 @@
           </p>
           <p>
             Android: open the downloaded file from the phone's own system
-            settings app: Security, Encryption and credentials, Install a certificate, CA
-            certificate.
+            settings app (Security, Encryption and credentials, Install a certificate, CA
+            certificate).
           </p>
           <p>
             The first time this phone signs in, the computer the notebook is
@@ -4258,7 +4258,7 @@ Link to another note with [[its first few words]]."></textarea>
             </div>
             <div class="help-body hidden" id="graph-view-help" role="dialog"
               aria-label="What Layout, Shape, Colour and Size do">
-              <p>Layout is how the notes are placed: Force lets links pull them together, Tree, Radial and Arc lay them out from one note, Treemap boxes them by category, and Tessellation gives every note a cell of a tiled plane (Look: Cells size by links, Hexes are one size).</p>
+              <p>Layout is how the notes are placed: Force lets links pull them together, Tree, Radial and Arc lay them out from one note, Treemap boxes them by category, and Tessellation gives every note a cell of a tiled plane (under Look, Cells size by links and Hexes are one size).</p>
               <p>Shape is Force's own: Organic follows the links, Clusters gathers each category, Galaxy puts the best-connected notes in the middle.</p>
               <p>Colour paints the dots by category, topic, note type, age, tag or another rule; Size makes a dot bigger for more connections, a longer note or a more recent one.</p>
               <p>Match strength appears while Similarity (under Show) is on: raise it to keep only the closest matches.</p>
@@ -5367,7 +5367,7 @@ Link to another note with [[its first few words]]."></textarea>
                 Focus hides everything but the page (F11).</p>
               <p>A .csv or .tsv file adds Grid: the file as a table of cells you type in. Tab and the arrow keys move between cells, Enter moves down, and Alt+Enter breaks a line inside a cell. Add row, Add column, Delete row and Delete column act on the cell you are in. Click a column's name to sort the view (A to Z, Z to A, then the file's own order); the view never changes the file, but a column's ⋯ menu has Sort the file, which rewrites the rows and can be undone. Filters adds a box under each name that hides the rows without that text, and Header row says whether row 1 is the header (kept for this document). Drag the edge of a column to resize it, or focus the edge and press Left or Right (Home resets it). Pasting text with tabs and line breaks fills cells from the one you are in, adding rows and columns as needed. Every edit is a change to the text, so Ctrl+Z undoes it, and Escape goes back to the text.</p>
               <p>A diagram (.mmd) opens the builder: blocks on one side, the picture on the other. Picture gives the drawing the room, List gives the blocks list the room, and Source is the text. Add puts a block in, Connect to… draws an arrow, and a drag on the picture reorders the blocks because the picture lays itself out. Shift, Ctrl or Cmd and click picks several blocks; Shift and drag on empty space picks the ones it touches; a press on empty space or Escape lets go of them. Expand, at the end of the diagram's toolbar, opens the diagram full screen with the same saving; Collapse or Escape returns to the document where you left it. Save as SVG or PNG, Copy as picture and Copy as Mermaid are under More for this diagram. In another document, type /diagram, or write a diagram's title in double square brackets after an exclamation mark to show one you already have.</p>
-              <p>Vim keys, in the ⋯ menu, gives the editor Vim's modes and keys in code and in documents: Esc for Normal, i to insert, v to select, dd to delete a line, and : commands such as :w. It is off until you turn it on, and the bar shows the mode (NORMAL, INSERT or VISUAL) while it is on.</p>
+              <p>Vim keys, in the ⋯ menu, gives the editor Vim's modes and keys in code and in documents: Esc for Normal, i to insert, v to select, dd to delete a line, and colon commands such as :w. It is off until you turn it on, and the bar shows the mode (NORMAL, INSERT or VISUAL) while it is on.</p>
               <p>Find and replace (Ctrl+F, the magnifier) opens the editor's search: every match is marked, Enter goes to the next and Shift+Enter to the previous, Replace all is one undo step, and Esc closes it. To change a word across every document, use Replace in every document in the ⋯ menu.</p>
               <p>The type button in the foot (Markdown, Python and so on) opens the list of file types, Documents, Data and Code, with a filter field; Markdown is the rich text editor. The ⋯ menu holds Connections, History, Replace in
                 every document, Copy app link, Paste special, Model for this feature, Extract
@@ -5821,7 +5821,7 @@ Link to another note with [[its first few words]]."></textarea>
                   (its title or file name) is checked against it, and a quote where a key goes
                   lists the schema's keys with their descriptions. Nothing is fetched from the web.</p>
                 <p>Snippets: pick a row, or press Enter on it, to insert it at the
-                  caret, or drag it into the text: a bar shows where it will land and
+                  caret, or drag it into the text, and a bar shows where it will land and
                   the text scrolls at its top and bottom edge. Ctrl+Z takes it out.
                   Built-in rows have stops that Tab walks.</p>
                 <p>Select some code and press Save to keep it; words with
@@ -8798,7 +8798,7 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="wb-fmt-group" data-fmt-group="connector">
             <h4 class="wb-fmt-head"><i class="ph ph-flow-arrow" aria-hidden="true"></i><span>Connector</span><button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="wb-fmt-help-connector" aria-controls="wb-fmt-help-connector" aria-expanded="false" title="About connector" aria-label="About connector"><i class="ph ph-question" aria-hidden="true"></i></button></h4>
             <div class="help-body hidden" id="wb-fmt-help-connector" role="dialog" aria-label="About connector">
-              <p><b>Line shape</b>: curved, straight, elbow, entity relation or isometric: the path the connector takes. The last two run from end to end and take no bends.</p>
+              <p><b>Line shape</b> is the path the connector takes: curved, straight, elbow, entity relation or isometric. The last two run from end to end and take no bends.</p>
               <p><b>End on a connector</b>: drop an end on another connector's line to attach it there; it moves with that line, and floats free where it was if that line is deleted.</p>
               <p><b>Loop side</b>: the side a loop (Arrange, Loop on the shape) leaves its shape by.</p>
               <p><b>Line jumps</b>: a hop where this line crosses one under it; Jump size is its width.</p>
@@ -10459,7 +10459,7 @@ Link to another note with [[its first few words]]."></textarea>
       <div class="help-body hidden" id="wb-help-about" role="dialog" aria-label="About boards">
         <p>A board is a note you can draw on. Drop notes in from the Library, sketch, write in shapes and connect things: a connector follows whatever it joins, even rotated, and everything on the board stays searchable.</p>
         <p>Paste or drop an image straight onto the board. Right-click anything (or hold it on a touch screen) for its menu, and Ctrl+K finds any board action by its name.</p>
-        <p>The top bar, left to right: Boards (back to the board list), which board or map to show, find a card on this board, board overview, the Edit menu (undo, select, duplicate, delete), View (how the board looks and which panels are open), Board (export, clear, help), the sidebar: shapes, icons and frames, your notes, and the layers, and toggle full screen; on a phone, More board commands holds the rest. A selected topic: + (add a child topic), the bookmark (add a child that points at a note, document, file or link), its corner square (resize this topic; Shift scales the words), and the chevron is collapse this branch or expand this branch.</p>
+        <p>The top bar, left to right: Boards (back to the board list), which board or map to show, find a card on this board, board overview, the Edit menu (undo, select, duplicate, delete), View (how the board looks and which panels are open), Board (export, clear, help), the sidebar (shapes, icons and frames, your notes, and the layers), and toggle full screen; on a phone, More board commands holds the rest. A selected topic: + (add a child topic), the bookmark (add a child that points at a note, document, file or link), its corner square (resize this topic; Shift scales the words), and the chevron is collapse this branch or expand this branch.</p>
       </div>
       <p class="muted wb-help-intro">Every key and gesture on a board. Ctrl+K finds any action by name.</p>
       <div class="search-field wb-help-search">

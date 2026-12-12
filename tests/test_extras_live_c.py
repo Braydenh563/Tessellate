@@ -136,3 +136,13 @@ def test_trim_keeps_the_true_end_and_offers_no_empty_trim(scenario) -> None:
     assert got["posted"] and got["posted"][0]["end_ms"] == 4950, f"the far right keeps the true end: {got}"
     assert got["failed"]["error"] is True, got
     assert got["after"]["error"] is False, f"rewriting the status clears its error style: {got}"
+
+
+def test_a_blank_required_name_says_why_on_the_page(scenario) -> None:
+    """L-world-class-948: Rename with the name cleared kept the dialog open and said nothing visible."""
+    got = scenario("promptBlank")
+    assert "error" not in got, got
+    assert got["blank"]["open"] and got["blank"]["lines"], f"a refused blank name must say why on the page: {got}"
+    assert got["blank"]["described"], f"the line is the field's description, so a screen reader hears it: {got}"
+    assert not got["typing"]["lines"], f"the line goes once a name is typed: {got}"
+    assert got["answered"] == "Interview", got

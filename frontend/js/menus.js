@@ -1465,6 +1465,20 @@
       icon.classList.add(pressed ? on : off);
     }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["aria-pressed"], subtree: true });
+  //: **A blank required name says why on the page** (L-world-class-948): the browser's validity bubble
+  //: never showed in the desktop shell or headless, so a blank rename read as Enter doing nothing. The
+  //: line is the field's description, added only while it says something (an empty one would hold a
+  //: gap in the card's column), and goes with the first keystroke. A property of promptDialog, its one
+  //: caller, kept here beside promptSegmentField for the boot script's gzip budget.
+  promptDialog.saysBlank = (input) => {
+    const id = `${input.closest("[aria-labelledby]").getAttribute("aria-labelledby")}-why`;
+    const why = document.getElementById(id) || Object.assign(document.createElement("p"), { className: "status error", id });
+    why.setAttribute("role", "alert");
+    why.textContent = "Type a name first. A blank name is not saved.";
+    input.after(why);
+    input.setAttribute("aria-describedby", why.id);
+    input.addEventListener("input", () => (input.setCustomValidity(""), why.remove(), input.removeAttribute("aria-describedby")), { once: true });
+  };
   //: **The choice is named, and the two options fill their track.** Reported: "also redesign that whiteboard and mindmap toggle in the popup, its ugly", with a screenshot of the New board dialog. Two things were wrong in it and both are about the track. `.seg` is `display: inline-flex`, which in this card (a flex column that stretches its children) makes the *track* full width while the two buttons keep their content width: the right half of the pill was empty, so the control read as a stray bar with two words in it. And nothing on screen said what the choice was for, because `segment.label` only ever reached `aria-label`, which a sighted reader cannot see.  The label is now drawn, the buttons share the track equally (the CSS in 06-timeline-dialogs.css), and each option can carry an icon through `setLabel`'s "ph:name Label" contract, so Board and Mind map are told apart by shape before they are read.
   //: One painter for the first draw and every press (dataset values are strings, hence String).
   //: Moved from app.js's promptDialog, which calls it: the segment option's callers are all lazy, so the
