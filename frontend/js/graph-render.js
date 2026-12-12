@@ -176,6 +176,8 @@ async function renderGraph() {
   const first = !canvas.dataset.revealed;
   if (first) canvas.classList.add("graph-entering");
   try {
+    renderGraphCanvas.visit = renderGraph.visit === true;
+    renderGraph.visit = false;
     return await renderGraphCanvas();
   } finally {
     if (first) {

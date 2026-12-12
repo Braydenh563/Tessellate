@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9703, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13975, test files 4130, tests 28949, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9707, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13975, test files 4131, tests 28954, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9703)
+## Frontend functions (9707)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -773,17 +773,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `activeNotesSection` | frontend/js/navigation-tabs.js:417 |
-| `askReloadAnswer` | frontend/js/navigation-tabs.js:425 |
-| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:378 |
-| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:397 |
-| `showNotesSection` | frontend/js/navigation-tabs.js:439 |
-| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:324 |
+| `activeNotesSection` | frontend/js/navigation-tabs.js:418 |
+| `askReloadAnswer` | frontend/js/navigation-tabs.js:426 |
+| `resetNavigationForNewSession` | frontend/js/navigation-tabs.js:379 |
+| `resetNavigationToDefaults` | frontend/js/navigation-tabs.js:398 |
+| `showNotesSection` | frontend/js/navigation-tabs.js:440 |
+| `stripMarkdownPreview` | frontend/js/navigation-tabs.js:325 |
 | `switchTab` | frontend/js/navigation-tabs.js:4 |
-| `tabPlaceholder` | frontend/js/navigation-tabs.js:260 |
-| `tabSkeletonBar` | frontend/js/navigation-tabs.js:241 |
-| `tabSkeletonDock` | frontend/js/navigation-tabs.js:251 |
-| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:230 |
+| `tabPlaceholder` | frontend/js/navigation-tabs.js:261 |
+| `tabSkeletonBar` | frontend/js/navigation-tabs.js:242 |
+| `tabSkeletonDock` | frontend/js/navigation-tabs.js:252 |
+| `tabSkeletonPiece` | frontend/js/navigation-tabs.js:231 |
 
 ### frontend/js/navigation-scroll.js (12)
 
@@ -6325,16 +6325,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:456 |
 | `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:64 |
 
-### frontend/js/graph-canvas-render.js (7)
+### frontend/js/graph-canvas-render.js (11)
 
 | Name | File:line |
 |---|---|
 | `gcKeepStraight` | frontend/js/graph-canvas-render.js:142 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:534 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:52 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:86 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:126 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:24 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:61 |
+| `gcSimRange` | frontend/js/graph-canvas-render.js:507 |
+| `gcVisitHolds` | frontend/js/graph-canvas-render.js:525 |
+| `gcVisitKey` | frontend/js/graph-canvas-render.js:516 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:147 |
 
 ### frontend/js/graph-canvas-scene.js (23)
@@ -6616,27 +6620,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `fitGraphToView` | frontend/js/graph-render.js:615 |
-| `focusGraphNode` | frontend/js/graph-render.js:282 |
+| `fitGraphToView` | frontend/js/graph-render.js:617 |
+| `focusGraphNode` | frontend/js/graph-render.js:284 |
 | `graphCalmScheme` | frontend/js/graph-render.js:149 |
 | `graphCategoryScale` | frontend/js/graph-render.js:160 |
-| `graphDensestBox` | frontend/js/graph-render.js:600 |
-| `graphEndpoint` | frontend/js/graph-render.js:200 |
+| `graphDensestBox` | frontend/js/graph-render.js:602 |
+| `graphEndpoint` | frontend/js/graph-render.js:202 |
 | `graphExitFocus` | frontend/js/graph-render.js:101 |
-| `graphFill` | frontend/js/graph-render.js:226 |
-| `graphFitClear` | frontend/js/graph-render.js:573 |
-| `graphFitFrame` | frontend/js/graph-render.js:547 |
+| `graphFill` | frontend/js/graph-render.js:228 |
+| `graphFitClear` | frontend/js/graph-render.js:575 |
+| `graphFitFrame` | frontend/js/graph-render.js:549 |
 | `graphFocusName` | frontend/js/graph-render.js:96 |
-| `graphKeyboardZoomPan` | frontend/js/graph-render.js:333 |
-| `graphLocalQuery` | frontend/js/graph-render.js:191 |
-| `graphNeighbourInDirection` | frontend/js/graph-render.js:261 |
-| `graphNodeById` | frontend/js/graph-render.js:254 |
-| `graphNodeScreenPoint` | frontend/js/graph-render.js:314 |
+| `graphKeyboardZoomPan` | frontend/js/graph-render.js:335 |
+| `graphLocalQuery` | frontend/js/graph-render.js:193 |
+| `graphNeighbourInDirection` | frontend/js/graph-render.js:263 |
+| `graphNodeById` | frontend/js/graph-render.js:256 |
+| `graphNodeScreenPoint` | frontend/js/graph-render.js:316 |
 | `graphRenderGroups` | frontend/js/graph-render.js:22 |
 | `graphResolveGroups` | frontend/js/graph-render.js:7 |
 | `graphSyncFocusChip` | frontend/js/graph-render.js:109 |
 | `initGraphGroups` | frontend/js/graph-render.js:56 |
-| `initGraphKeyboard` | frontend/js/graph-render.js:368 |
+| `initGraphKeyboard` | frontend/js/graph-render.js:370 |
 | `renderGraph` | frontend/js/graph-render.js:165 |
 
 ### frontend/js/graph-search.js (9)
@@ -35775,7 +35779,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28949)
+## Tests (28954)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37729,6 +37733,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_view_find_l422.py | 4 |
 | tests/test_graph_view_link_kinds.py | 3 |
 | tests/test_graph_view_positions.py | 6 |
+| tests/test_graph_visit_keeps_map_l505.py | 5 |
 | tests/test_graph_w26_1111.py | 4 |
 | tests/test_graph_worker_1206.py | 7 |
 | tests/test_graph_worker_buffers.py | 1 |
