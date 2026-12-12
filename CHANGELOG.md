@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Notes: a kept unsaved edit comes back when its note's Edit form opens, and goes only on Save, Cancel or Discard (L-general-461).
 - Another device: clearing a this-computer setting (the unset list) gets the same refusal as loosening it, and the agent tools and autonomous tasks can only be turned off from there (L-general-449).
 - Backups: restoring the oldest backup at the retention count no longer deletes it (the safety copy is taken after the source is checked, and the source opens read-only); the old WAL goes before the swap, not after (L-general-446, L-general-455).
 - Fixed: a short message with a request word anywhere, or one pointing at a subject ("Lisbon or Atlas, which is better", "that thing about sleeping better"), is searched again rather than read as a mood and answered with small talk; search reads the extra kinds and every space's name in one statement, back inside the 2,000-note budget.

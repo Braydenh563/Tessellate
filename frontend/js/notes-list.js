@@ -106,10 +106,12 @@ function restoreNoteControl(held) {
 async function openNoteEditor(id, { focusTags = false } = {}) {
   if (appState.get("note") !== null && appState.get("note") !== id && !(await noteFormMayClose())) return false;
   if (appState.get("note") !== id) {
+    const formWasOpen = appState.get("note") !== null;
     noteFormDirty = false;
     noteFormDraft = null;
-    //: The copy kept on this device goes with it (note-edit-panels.js).
-    if (typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
+    //: The copy kept on this device goes with a form the person closed over (note-edit-panels.js); a kept copy
+    //: nobody has opened yet stays, and its note's form restores it (L-general-461).
+    if (formWasOpen && typeof forgetNoteEditLocally === "function") forgetNoteEditLocally();
   }
   const prevEditing = appState.get("note");
   setEditingNote(id);
