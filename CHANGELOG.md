@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Settings panes stay in the page for five minutes after the window closes, so a reopen (and the privacy chip, which opens it) reuses them: reopen +3,180 nodes and 737 to 807 ms to +0 nodes and 467 ms, privacy chip +3,209 to +29 nodes, 4x CPU (L-general-498).
 - Dashboard widgets keep their column and order whatever loads first or how tall it is: columns now come from the saved order alone, not from measured heights or which cards had drawn (L-general-445).
 - Fixed every Dashboard widget drawing its content twice after a return to the tab: two refreshes in flight each kept their drawn body, now a newer refresh drops the pending one and a body whose old one is gone drops itself (L-general-441).
 - Library: an open document stays open when you go to another top tab, with its caret, scroll and unsaved words, and the Library tab brings it back as it does an open board or map; pressed again from the document, or double-clicked, it is the Documents list as before (L-documents-184).
