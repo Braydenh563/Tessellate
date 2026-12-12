@@ -84,3 +84,12 @@ def test_a_phone_gives_the_title_its_own_row_and_drops_status_facts():
     lazy = _css("library-lazy.css")
     assert "#doc-counts > :is(.doc-count-chars, .doc-count-more)" in lazy
     assert '#doc-word-goal[aria-pressed="false"] > #doc-goal-label' in lazy
+
+
+def test_a_phone_has_a_touch_route_to_find_in_the_document():
+    """L-documents-192: at 390 `#doc-find-toggle` was display:none with the formatting bar, and the dock menu
+    offered only Replace in every document; Ctrl+F or the palette were the only ways in."""
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    menu = html.split('id="doc-dock-menu"')[1].split("</details>")[0]
+    assert 'class="menu-item doc-dock-menu-item doc-phone-only" type="button" data-click-proxy="doc-find-toggle"' in menu
+    assert "Find and replace in the ⋯ menu" in html  # the dock's help names the route (order 13)

@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 77 | 0 | 0 | 0 | 77 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 15 | 0 | 0 | 0 | 15 |
+| documents | 0 | 14 | 0 | 0 | 0 | 14 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 110 | 0 | 0 | 0 | 110 |
+| all | 0 | 109 | 0 | 0 | 0 | 109 |
 
 ## graph
 
@@ -104,7 +104,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## documents
 - [ ] **L-documents-184** `documents` open, S: Leaving the Library tab closes an open document back to the Documents subtab; boards and maps stay open. Keep the document open on return like boards and maps; a double click on the Library tab still goes back to the list. From owner 2026-12-12.
-- [ ] **L-documents-192** `documents` open, S: Docs audit 8 (med, missing): Phone 390: no visible control opens Find in the document. `#doc-find-toggle` is `display:none`; the dock menu only has "Replace in every document". Only Ctrl+F or the command palette reach it. Fix: Every keyboard-only action has a touch route (a lint over shortcuts against menu rows). From deep audit Docs 2026-12-12 row 8. Evidence: `frontend/index.html:5679`, `:5385-5590`; `p3.js` computed style. Not verified whether the toolbar's "more tools" overflow holds it.
 - [ ] **L-documents-193** `documents` open, S: Docs audit 9 (low, a11y): Phone: find panel buttons are 32 px high (Next 50x32, Previous 78x32, All 35x32, Replace 74x32, Replace all 93x32, All documents 117x32), under the 44 px rule; the panel takes 300 of 524 px of the editor. Fix: Phone target-size lint should cover CodeMirror panels. From deep audit Docs 2026-12-12 row 9. Evidence: `p3.js` rects.
 - [ ] **L-documents-194** `documents` open, S: Docs audit 10 (low, a11y): Exported HTML carries `aria-level="3"` on `<h1>` elements (copied from the in-app preview), and has two `<h1>` when the document starts with its own heading. Fix: Export serialiser strips app-only ARIA; title heading omitted when the content opens with the same H1 (the .md export already does this). From deep audit Docs 2026-12-12 row 10. Evidence: `s9.js`, exported file in `docs-audit/dl/`.
 - [ ] **L-documents-195** `documents` open, S: Docs audit 11 (low, a11y): Focus is dropped to `<body>` after Delete, Print, "Copy app link" and after opening the "Extract notes" panel. Fix: Every action that removes or hides its trigger moves focus to a named target (editor or list row). From deep audit Docs 2026-12-12 row 11. Evidence: `s10.js`, `s18.js`, `s19.js`: `document.activeElement` BODY.
