@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
 | chat | 0 | 77 | 0 | 0 | 0 | 77 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 8 | 0 | 0 | 0 | 8 |
+| documents | 0 | 7 | 0 | 0 | 0 | 7 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 4 | 0 | 0 | 0 | 4 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 13 | 0 | 0 | 0 | 13 |
-| all | 0 | 103 | 0 | 0 | 0 | 103 |
+| all | 0 | 102 | 0 | 0 | 0 | 102 |
 
 ## graph
 
@@ -105,7 +105,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## documents
 - [ ] **L-documents-184** `documents` open, S: Leaving the Library tab closes an open document back to the Documents subtab; boards and maps stay open. Keep the document open on return like boards and maps; a double click on the Library tab still goes back to the list. From owner 2026-12-12.
 - [ ] **L-documents-199** `documents` open, S: Docs audit 15 (low, ux): Slash menu with no match shows "No command matches" beside a stale preview of the previous row. Fix: Empty state clears dependent panes. From deep audit Docs 2026-12-12 row 15. Evidence: `s4.js` DOM text.
-- [ ] **L-documents-200** `documents` open, S: Docs audit 16 (low, ux): A title longer than 200 characters is cut to 200 on save with no message (the field accepted 600). Fix: Input `maxlength` equals the server cap, everywhere a cap exists. From deep audit Docs 2026-12-12 row 16. Evidence: `s14.js`: typed 600, stored 200; API returns 422 to a direct POST.
 - [ ] **L-documents-201** `documents` open, S: Docs audit 17 (low, ux): After "Replace all" in a document there is no count of what changed (the count reads "No matches"). The match count does not refresh on input without key events (context-menu paste, drop). Fix: Bulk actions report a number; the count listens to `input`. From deep audit Docs 2026-12-12 row 17. Evidence: `s6.js`, `s7.js`.
 - [ ] **L-documents-202** `documents` open, S: Docs audit 18 (low, copy): Offline save toast: "Couldn't save the document: Can't reach Tessellate. Retrying…. The text is kept on this device." (ellipsis then full stop, and a second toast at the same moment). Read aloud failure: "Reading stopped: synthesis-failed." (raw code). Fix: Messages are composed from whole sentences, never by joining a raw error into one; error codes are mapped to copy. From deep audit Docs 2026-12-12 row 18. Evidence: `frontend/js/documents-save.js` failure path; `s2.js`, `s10.js`.
 - [ ] **L-documents-203** `documents` open, S: Docs audit 19 (low, ux): Prose row "Its -> it's" has no Change button though the replacement is fixed; the "Vim keys" row is offered on a touch phone. Fix: A finding with a single fix always offers it; keyboard-only settings hidden on coarse pointers. From deep audit Docs 2026-12-12 row 19. Evidence: `s12.js`, `p3.js`.

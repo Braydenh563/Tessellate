@@ -149,3 +149,17 @@ def test_selection_commands_templates_and_table_land_where_typing_starts():
     assert "/ (?=[,\\n])/" in templates and "filled.length, to: filled.length" not in templates
     table = _js("documents-md-actions.js").split('if (action.custom === "table") {')[1].split("return;")[0]
     assert 'value.slice(0, start).endsWith("\\n\\n")' in table
+
+
+def test_the_document_title_field_holds_what_the_server_keeps():
+    """L-documents-200: the audit read a 600-character fill as accepted and the stored 200 as a silent cut. Measured
+    on this head (probe r16.js): the field's maxlength is 200, so typing 250 or filling 600 leaves 200 in it, the
+    same cap both document routes keep. This holds the two numbers together."""
+    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+    field = re.search(r'<input id="doc-title"[^>]*>', html, re.S).group(0)
+    routes = (ROOT / "src" / "tessellate" / "api" / "routes_documents.py").read_text(encoding="utf-8")
+    body = routes.split("class DocumentBody(BaseModel):")[1].split("\n\n")[0]
+    patch = routes.split("class DocumentPatch(BaseModel):")[1].split("\n\n")[0]
+    cap = re.search(r"title: str = Field\([^)]*max_length=(\d+)\)", body).group(1)
+    assert f'maxlength="{cap}"' in field
+    assert f"title: bounds.name_of({cap})" in patch
