@@ -2,9 +2,9 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9691, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4114, tests 28884, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9695, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4115, tests 28889, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9691)
+## Frontend functions (9695)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6324,16 +6324,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:456 |
 | `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:64 |
 
-### frontend/js/graph-canvas-render.js (7)
+### frontend/js/graph-canvas-render.js (11)
 
 | Name | File:line |
 |---|---|
 | `gcKeepStraight` | frontend/js/graph-canvas-render.js:142 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:532 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:52 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:86 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:126 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:24 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:61 |
+| `gcSimRange` | frontend/js/graph-canvas-render.js:505 |
+| `gcVisitHolds` | frontend/js/graph-canvas-render.js:523 |
+| `gcVisitKey` | frontend/js/graph-canvas-render.js:514 |
 | `renderGraphCanvas` | frontend/js/graph-canvas-render.js:147 |
 
 ### frontend/js/graph-canvas-scene.js (23)
@@ -35730,7 +35734,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28884)
+## Tests (28889)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37675,6 +37679,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_view_find_l422.py | 4 |
 | tests/test_graph_view_link_kinds.py | 3 |
 | tests/test_graph_view_positions.py | 6 |
+| tests/test_graph_visit_keeps_map_l505.py | 5 |
 | tests/test_graph_w26_1111.py | 4 |
 | tests/test_graph_worker_1206.py | 7 |
 | tests/test_graph_worker_buffers.py | 1 |

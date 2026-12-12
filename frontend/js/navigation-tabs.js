@@ -149,7 +149,7 @@ async function switchTab(name) {
     setGraphPhysicsEnabled(graphLayout());
     setGraphOptionsOpen(prefs.get("graph-options-open", null) === "1");
     setTracePanelOpen(prefs.get("graph-trace-open", null) === "1");
-    drawing = renderGraph();
+    drawing = renderGraph({ visit: true });
   }
   if (name === "timeline") openTimelineTab();
   if (name === "documents") {

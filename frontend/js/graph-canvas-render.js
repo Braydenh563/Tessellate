@@ -144,7 +144,7 @@ function gcKeepStraight(s, nodes) {
   s.straightAll = nodes.some((node) => node._straight);
 }
 
-  async function renderGraphCanvas(s = gcTab) {
+  async function renderGraphCanvas(s = gcTab, opts = {}) {
     if (!gcEnsureCanvas(s)) return;
     const sequence = ++s.renderSeq;
     //: **Whether this render frames the map is decided now, before the first
@@ -199,6 +199,9 @@ function gcKeepStraight(s, nodes) {
     // over it. The SVG path had the same race and answered it by clearing the
     // SVG; a canvas has nothing to clear, so the sequence number is the guard.
     if (sequence !== s.renderSeq) return;
+    const visitKey = gcVisitKey(s, data);
+    if (opts.visit && gcVisitHolds(s, visitKey)) return gcKeepVisit(s, reframe);
+    s.visitKey = null;
     s.timing = { dataAt: performance.now(), firstFrame: 0, lastFrame: 0, frames: 0 };
     // A fresh visit to the tab (`graphAutoFitDone` cleared by switchTab) is also
     // a fresh camera: forget that the last visit's viewer had zoomed somewhere.
@@ -267,12 +270,7 @@ function gcKeepStraight(s, nodes) {
       data.edges.filter((e) => kept.has(e.source) && kept.has(e.target) && !gcLinkKindHidden(e)),
       { threshold: gcSimilarityCutoff() }
     );
-    {
-      const scores = visibleEdges
-        .filter((e) => e.kind === "similar" && typeof e.score === "number")
-        .map((e) => e.score);
-      s.simRange = scores.length ? [Math.min(...scores), Math.max(...scores)] : null;
-    }
+    s.simRange = gcSimRange(visibleEdges);
     const hideOrphans = document.getElementById("graph-hide-orphans");
     //: The switch says how many it takes off (1031 GR8: 141 of 506 went with
     //: nothing on the control to say so).
@@ -499,7 +497,50 @@ function gcKeepStraight(s, nodes) {
     //: them, and the force layout's own repaint rides the worker's ticks, which
     //: a computed layout does not have at all.
     graphMinimapPaint();
+    s.visitKey = visitKey;
     gcRequestDraw(s);
+  }
+
+  //: The score range of the drawn similarity lines (the legend's key), lifted for the size cap.
+  function gcSimRange(edges) {
+    const scores = edges.filter((e) => e.kind === "similar" && typeof e.score === "number").map((e) => e.score);
+    return scores.length ? [Math.min(...scores), Math.max(...scores)] : null;
+  }
+
+  //: **A visit to a map at rest is not a new layout** (L-general-505). What the render turns into
+  //: pixels: the read, every control in the tab (a filter, a size or colour rule, the shown kinds) and the
+  //: notes hidden by hand. The read still comes back (the notebook may have changed); only the layout
+  //: and the rebuild are skipped when this text is the one the picture was drawn from.
+  function gcVisitKey(s, data) {
+    const fields = [...document.querySelectorAll("#tab-graph input, #tab-graph select")].map((el) =>
+      el.type === "checkbox" || el.type === "radio" ? el.checked : el.value
+    );
+    return JSON.stringify([data, fields, [...graphHiddenCategories], [...graphHiddenKeys], [...s.hiddenIds], graphFocusModeId]);
+  }
+
+  //: Held only for a force map that came to rest on these very inputs (`settledSig` is the worker's own
+  //: proof); a computed layout, one still moving and a saved-search colouring render in full as before.
+  function gcVisitHolds(s, key) {
+    return Boolean(
+      s.visitKey === key && s.settledSig && s.settledSig === s.layoutSig && !s.layoutRunning && !s.tree && s.nodes.length && !graphGroups().length
+    );
+  }
+
+  //: The keep: the size and tokens a shown tab needs read again, the camera framed only if the reader had
+  //: zoomed away (a visit frames the whole map). No worker tick, so no first-tick hop; a draw only when the
+  //: box changed size or the camera moved (the canvas keeps its pixels while the tab is hidden).
+  function gcKeepVisit(s, reframe) {
+    gcReadTokens(s);
+    let moved = gcResize(s);
+    if (reframe) {
+      gcSetAutoFitDone(s, true);
+      if (s.userZoomed) {
+        s.userZoomed = false;
+        moved = true;
+        fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h);
+      }
+    }
+    if (moved) gcRequestDraw(s);
   }
 
   Object.assign(GC, { renderGraphCanvas });
