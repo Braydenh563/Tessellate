@@ -40,7 +40,7 @@ from tessellate.ai import composer, composer_casing, composer_doings, composer_d
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
-from tessellate.ai import composer_casing, composer_credit, composer_each, composer_label, composer_refer, composer_tally
+from tessellate.ai import composer_credit, composer_each, composer_label, composer_refer, composer_tally
 from tessellate.ai.composer_lists import clean
 from tessellate.ai import recognise as recogniser, recognise_questions
 from tessellate.ai.composer_digest_sentences import (
@@ -163,7 +163,8 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         #: The note titled for the whole subject speaks for it before a title-less one that only repeats its words (F8, 1110).
         is_the_subject = _title_is_subject(f, stems)
         #: A note filed or titled under the subject leads one that only uses its word (L-chat-470: "which run was faster" led with "you run functions").
-        filed = bool(stems) and all(composer._holds(st, f.view.filed_words | f.view.title_words) for st in stems)
+        #: Not for a "latest" ask: the news leads, wherever it is filed.
+        filed = not latest and bool(stems) and all(composer._holds(st, f.view.filed_words | f.view.title_words) for st in stems)
         return (not asked_back, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), filed, titled, opens, names_it, says_it, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
@@ -217,8 +218,14 @@ def _with_its_name(lead: Fact) -> str:
 _CLAUSE_PART = lazy_compile(r"(?:you|we|i|he|she|they|it|not|for|to|with|and|but|in|on|at|of|by|from|so)\b", re.I)
 
 
+_LABELLED = lazy_compile(r"[A-Za-z][\w ]{1,30}")
+
+
 def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     body = _with_its_name(lead)
+    #: "when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471).
+    if _WHEN_ASK.get() and _LABELLED.fullmatch(lead.label or "") and not set(lead.label.lower().split()) & set(clean(question).lower().split()):
+        body = f"{lead.label} on {body}"
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
     if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not _CLAUSE_PART.match(body) and not any(_CLAUSE_PART.match(i) for i in items[1:]):
