@@ -91,7 +91,8 @@ def test_personas_off_names_none() -> None:
 def _composed(ask: str, persona: str = "Pirate", asked: bool = False) -> str:
     from tessellate.api import chat_service_composed as csc
 
-    req = SimpleNamespace(question=ask, history=[], body=SimpleNamespace(persona=persona, attempt=0, persona_asked=asked))
+    #: `bare` as `_StreamRequest` holds it: no brevity words asked, so the answer may be dressed (L-chat-420).
+    req = SimpleNamespace(question=ask, history=[], bare="", body=SimpleNamespace(persona=persona, attempt=0, persona_asked=asked))
     return csc._in_persona(req, {"grounding": [1]}, "You wrote that the bread takes fifty minutes [1].", missed=False)
 
 

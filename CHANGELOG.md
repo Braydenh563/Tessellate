@@ -71,6 +71,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Tests: the persona isolation check builds its request with the brevity field the stream request now carries.
 - Fixed: Chat's own "shorter" keeps every checklist item when nothing is held, a digest's composed line is never called "what you wrote", a tag count says the tag as typed, and "set a timer" says it opens the timer.
 - Fixed: the long-input reader keeps "Lisbon or Atlas, which is better" one compare question, reads "I was wondering" as an ask, and joins "or the week before?" to the ask before it.
 - Fixed: the new kinds readers no longer take other readers' questions: "sum up my biology notes" is a summary, a note of amounts is added by the money reader, the Guide answers only when no note holds the question's words or a time window, and "notes I made or updated that week" is the window listing with its documents.
