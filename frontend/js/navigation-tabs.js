@@ -418,14 +418,17 @@ function showNotesSection(name, { focus = false } = {}) {
   //: The strip first, while only it is restyled: a new tabindex on the focused (pressed) button makes Blink
   //: bring the style and layout up to date at once, and after the panels below had changed that was the
   //: whole Notes list (L-general-435: 30 to 72 ms of style and 15 to 33 ms of layout forced per press).
+  let focusing = null;
   for (const button of document.querySelectorAll("#notes-subtabs button")) {
     const active = button.dataset.section === wanted;
     button.classList.toggle("active", active);
     button.setAttribute("aria-selected", active);
     // Roving tabindex: the strip is one tab stop, arrows move within it.
     button.tabIndex = active ? 0 : -1;
-    if (active && focus) button.focus();
+    if (active && focus) focusing = button;
   }
+  //: Focus after the strip's writes: inside the loop it styled the strip once per button (L-general-440).
+  focusing?.focus();
   // The picker lists documents that may have been created since this page
   // loaded: a stale list is how "add to document" ends up offering nothing.
   if (name === "capture") {
@@ -493,17 +496,6 @@ function showNotesSection(name, { focus = false } = {}) {
     arriving.classList.add("section-arriving");
     arriving.addEventListener("animationend", () => arriving.classList.remove("section-arriving"), { once: true });
   }
-  let focusing = null;
-  for (const button of document.querySelectorAll("#notes-subtabs button")) {
-    const active = button.dataset.section === wanted;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-selected", active);
-    // Roving tabindex: the strip is one tab stop, arrows move within it.
-    button.tabIndex = active ? 0 : -1;
-    if (active && focus) focusing = button;
-  }
-  //: Focus after every write: inside the loop it styled the page once per button.
-  focusing?.focus();
   prefs.set(NOTES_SECTION_STORE, wanted);
   //: Ask's answer and the draft carry static assistant heads (INBOX 471).
   paintAssistantHeads($(wanted) || document);
