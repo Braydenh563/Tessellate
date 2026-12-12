@@ -51,12 +51,16 @@ const SHOT = process.env.SHOT || '';
     nameMarkBuddyIndexReset();
     const landed = nameMarkBuddyDrop(Math.round(r.left + 360), Math.round(r.top - 74));
     nameMarkBuddyMoveTo(buddy, landed, true);
+    // The transform case moves the panel it is glued to, not the probe: a
+    // drop can seat it on a neighbour (the sweep once moved the sidebar's
+    // Uncategorised row, which `#tab-notes li` matched first).
+    if (nmb.glue) { delete card.dataset.probeCard; nmb.glue.el.dataset.probeCard = '1'; }
     const x = nmb.x;
     const y = nmb.y;
     let s = card.parentElement;
     while (s && !(s.scrollHeight > s.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
     return { x, y, cardTop: r.top, scroller: s ? (s.id || s.className) : 'window', glued: !!nmb.glue, gluedTo: nmb.glue ? nmb.glue.el.className : '', sh: s ? s.scrollHeight : 0, ch: s ? s.clientHeight : 0 };
-  }, process.env.CARD || '#tab-notes li');
+  }, process.env.CARD || '#entry-list > li');
   console.log('setup', JSON.stringify(setup));
   if (setup.error) { await browser.close(); return; }
   if (SHOT) await page.screenshot({ path: `${SHOT}-0.png`, clip: { x: setup.x - 200, y: Math.max(0, setup.y - 80), width: 460, height: 300 } });
