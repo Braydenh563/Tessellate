@@ -648,7 +648,7 @@ async function graphSaveCurrentView() {
 }
 
 function graphApplyView(view) {
-  //: A view saved before the table (flat `gravity`, `entities`, `time`...) read as
+  //: Kept inside (global-name cap). A view saved before the table (flat `gravity`, `entities`, `time`...) read as
   //: table rows. Its absolute `time` is dropped: it was never applied (a change
   //: event on a slider that listens for input) and an old date would hide every
   //: later note.
