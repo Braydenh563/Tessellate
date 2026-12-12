@@ -26,8 +26,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api import routes_entries, routes_reminders
 from tessellate.api.schemas import EntryCreate, EntryOut, EntryUpdate
-from tessellate.core import activity, deps
-from tessellate.core.config import user_now
+from tessellate.core import activity, config, deps
 from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
@@ -58,7 +57,7 @@ def create_meeting(body: MeetingCreate, session: Session = Depends(get_session))
     when = body.when.replace("T", " ")
     #: No title is named by its date, the writer's or today's (L-world-class-948): several plain "Meeting"s could
     #: not be told apart, and the recorder already names a take "Recording <date>".
-    title = body.title.strip() or f"{shape.MEETING_TYPE} {when or f'{user_now(deps.get_config()):%Y-%m-%d %H:%M}'}"
+    title = body.title.strip() or f"{shape.MEETING_TYPE} {when or f'{config.user_now(deps.get_config()):%Y-%m-%d %H:%M}'}"
     content = shape.compose(title, when, body.attendees, body.agenda, body.notes)
     return routes_entries.create_entry(
         EntryCreate(
