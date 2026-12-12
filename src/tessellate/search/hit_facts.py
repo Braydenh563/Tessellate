@@ -78,52 +78,95 @@ def _note_titles(session: Session, ids: set[int]) -> dict[int, str]:
     return {i: title_rank.opening(content, 60) for i, content in session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(ids)))}
 
 
+def _rows(session: Session, model, source_ids: set[int]) -> dict:  # noqa: ANN001
+    """`{id: row}` of one model for the ids a page holds; no query when it holds none."""
+    if not source_ids:
+        return {}
+    return {row.id: row for row in session.scalars(select(model).where(model.id.in_(source_ids)))}
+
+
+class _Page:
+    """The rows a page of hits points at, each fetched once: a page is one query per table."""
+
+    def __init__(self, session: Session, hits: list[dict]) -> None:
+        from tessellate.core.database import Attachment, BoardLibraryItem, Document, MediaUpload, Recording
+
+        by_source: dict[str, set[int]] = {}
+        for hit in hits:
+            by_source.setdefault(hit["source"], set()).add(hit["id"])
+        pick = lambda *names: set().union(*(by_source.get(name, set()) for name in names))  # noqa: E731
+        self.attachments = _rows(session, Attachment, pick("attachments", "attachment_images"))
+        self.uploads = _rows(session, MediaUpload, pick("media", "media_images"))
+        self.docs = _rows(session, Document, pick("code_files"))
+        self.recordings = _rows(session, Recording, pick("recordings"))
+        self.snippets = _rows(session, BoardLibraryItem, pick("snippets"))
+        owners = {a.entry_id for a in self.attachments.values() if a.entry_id} | {r.entry_id for r in self.recordings.values() if r.entry_id}
+        self.titles = _note_titles(session, owners)
+        self.names = _space_names(session, {hit.get("space") or "default" for hit in hits})
+
+    def on_note(self, entry_id: int | None) -> str:
+        return f"On the note \u201c{self.titles.get(entry_id) or 'Untitled'}\u201d"
+
+
+def _attachment_facts(page: _Page, hit: dict) -> dict:
+    att = page.attachments.get(hit["id"])
+    if att is None:
+        return {}
+    facts = {"type": type_word(att.filename, att.mime), "where": page.on_note(att.entry_id)}
+    if hit["source"] == "attachment_images":
+        facts["thumb"] = f"/files/{att.id}"
+    return facts
+
+
+def _upload_facts(page: _Page, hit: dict) -> dict:
+    media = page.uploads.get(hit["id"])
+    if media is None:
+        return {}
+    facts = {"type": type_word(media.original_name or media.filename), "where": _in(hit.get("space") or "default", page.names).replace("In ", "In the Library, ", 1)}
+    if hit["source"] == "media_images":
+        facts["thumb"] = f"/media/{media.filename}"
+    return facts
+
+
+def _code_facts(page: _Page, hit: dict) -> dict:
+    doc = page.docs.get(hit["id"])
+    return {"type": filetypes.get(doc.file_type if doc else None).label}
+
+
+def _snippet_facts(page: _Page, hit: dict) -> dict:
+    item = page.snippets.get(hit["id"])
+    language = (item.payload or {}).get("language") if item else None
+    return {"type": filetypes.get(language).label + " snippet", "where": "In your code snippets"}
+
+
+def _recording_facts(page: _Page, hit: dict) -> dict:
+    rec = page.recordings.get(hit["id"])
+    return {"where": page.on_note(rec.entry_id)} if rec is not None and rec.entry_id else {}
+
+
+#: What a hit's source adds: a function of the page's rows, or a fixed line.
+_FACTS = {
+    "attachments": _attachment_facts,
+    "attachment_images": _attachment_facts,
+    "media": _upload_facts,
+    "media_images": _upload_facts,
+    "code_files": _code_facts,
+    "snippets": _snippet_facts,
+    "recordings": _recording_facts,
+    "diagrams": lambda page, hit: {"type": "Diagram"},
+    "goals": lambda page, hit: {"where": "In Goals"},
+    "reminders": lambda page, hit: {"where": "In Reminders"},
+}
+
+
 def decorate(session: Session, hits: list[dict]) -> list[dict]:
     """`hits` (as_dict rows) with `where`, `type`, `thumb`, and a snippet when theirs was only the title."""
-    from tessellate.core.database import Attachment, BoardLibraryItem, Document, MediaUpload, Recording
-
-    by_source: dict[str, set[int]] = {}
-    for hit in hits:
-        by_source.setdefault(hit["source"], set()).add(hit["id"])
-    attachments = {a.id: a for a in session.scalars(select(Attachment).where(Attachment.id.in_(by_source.get("attachments", set()) | by_source.get("attachment_images", set()))))} if by_source.get("attachments") or by_source.get("attachment_images") else {}
-    uploads = {m.id: m for m in session.scalars(select(MediaUpload).where(MediaUpload.id.in_(by_source.get("media", set()) | by_source.get("media_images", set()))))} if by_source.get("media") or by_source.get("media_images") else {}
-    docs = {d.id: d.file_type for d in session.scalars(select(Document).where(Document.id.in_(by_source.get("code_files", set()))))} if by_source.get("code_files") else {}
-    recordings = {r.id: r.entry_id for r in session.scalars(select(Recording).where(Recording.id.in_(by_source.get("recordings", set()))))} if by_source.get("recordings") else {}
-    snippets = {s.id: s.payload for s in session.scalars(select(BoardLibraryItem).where(BoardLibraryItem.id.in_(by_source.get("snippets", set()))))} if by_source.get("snippets") else {}
-    owners = {a.entry_id for a in attachments.values() if a.entry_id} | {e for e in recordings.values() if e}
-    titles = _note_titles(session, owners)
-    names = _space_names(session, {hit.get("space") or "default" for hit in hits})
-
+    page = _Page(session, hits)
     out: list[dict] = []
     for hit in hits:
-        facts = {"where": _in(hit.get("space") or "default", names), "type": "", "thumb": ""}
-        source, ref = hit["source"], hit["id"]
-        if source in ("attachments", "attachment_images") and ref in attachments:
-            att = attachments[ref]
-            facts["type"] = type_word(att.filename, att.mime)
-            facts["where"] = f"On the note “{titles.get(att.entry_id) or 'Untitled'}”"
-            if source == "attachment_images":
-                facts["thumb"] = f"/files/{att.id}"
-        elif source in ("media", "media_images") and ref in uploads:
-            media = uploads[ref]
-            facts["type"] = type_word(media.original_name or media.filename)
-            facts["where"] = _in(hit.get("space") or "default", names).replace("In ", "In the Library, ", 1)
-            if source == "media_images":
-                facts["thumb"] = f"/media/{media.filename}"
-        elif source == "code_files":
-            facts["type"] = filetypes.get(docs.get(ref)).label
-        elif source == "snippets":
-            facts["type"] = filetypes.get((snippets.get(ref) or {}).get("language")).label + " snippet"
-            facts["where"] = "In your code snippets"
-        elif source == "diagrams":
-            facts["type"] = "Diagram"
-        elif source == "recordings" and recordings.get(ref):
-            facts["where"] = f"On the note “{titles.get(recordings[ref]) or 'Untitled'}”"
-        elif source == "goals":
-            facts["where"] = "In Goals"
-        elif source == "reminders":
-            facts["where"] = "In Reminders"
-        out.append({**hit, **{k: v for k, v in facts.items() if v}})
+        facts = {"where": _in(hit.get("space") or "default", page.names)}
+        facts.update(_FACTS.get(hit["source"], lambda page, hit: {})(page, hit))
+        out.append({**hit, **{key: value for key, value in facts.items() if value}})
     return out
 
 

@@ -275,7 +275,15 @@ function libraryCard(item) {
 }
 //: A card's picture, split from `libraryCard`.
 libraryCard.thumb = (card, item) => {
-  if (item.kind === "file" && (item.mime || "").startsWith("image/")) {
+  if (item.kind === "image") {
+    const thumb = document.createElement("img");
+    thumb.className = "library-card-thumb";
+    thumb.src = mediaSrc(item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url);
+    thumb.alt = "";
+    thumb.loading = "lazy";
+    thumb.addEventListener("error", () => thumb.remove());
+    card.appendChild(thumb);
+  } else if (item.kind === "file" && (item.mime || "").startsWith("image/")) {
     const thumb = document.createElement("img");
     thumb.className = "library-card-thumb";
     thumb.src = mediaSrc(`/files/${item.id}`);
@@ -361,6 +369,14 @@ function openLibraryItem(item) {
   } else if (item.kind === "chat") {
     switchTab("chat");
     openConversation(item.id, item.turn);
+  } else if (item.kind === "image") {
+    //: A picture on a note opens the note it was attached to; an upload opens in the Images sub-tab.
+    if (item.entry_id) flashEntry(item.entry_id);
+    else window.open(mediaSrc(item.thumb_url), "_blank", "noopener");
+  } else if (item.kind === "recording") {
+    ensureModule("meetings").then(() => openRecordings(item.id));
+  } else if (item.kind === "link") {
+    if (item.url) window.open(item.url, "_blank", "noopener");
   } else if (item.kind === "file") {
     // The note, not the raw file: a download is one click further and the note
     // is the thing that says why the file was kept.
@@ -577,8 +593,9 @@ let librarySearchDebounceTimeout;
 //: sees only a clipped preview, does not drop it again.
 async function refreshLibraryServerSearch() {
   const query = ($("library-search")?.value || "").trim();
-  const kinds = Object.keys(libraryTruncated);
-  if (!query || !kinds.length) {
+  //: The kinds the box's own text cannot read are asked of the server too (L-general-178).
+  const kinds = [...new Set([...Object.keys(libraryTruncated), "board", "map", "file", "image", "recording", "link"])];
+  if (!query) {
     if (libraryServerQuery) libraryItems = libraryBaseItems;
     libraryServerQuery = "";
     return;

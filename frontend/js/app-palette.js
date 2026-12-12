@@ -26,41 +26,17 @@
   //: The note, category and tag rows live in palette-notes.js, which the
   //: appPalette bundle loads first (the file size ratchet, L624).
   const kit = window.PaletteKit;
-  const { chatPaletteRows, notesPaletteCommands, utilityPaletteRows, paletteWorked } = kit;
+  const { chatPaletteRows, notesPaletteCommands, utilityPaletteRows, paletteWorked, paletteObjectRows, PALETTE_OPEN } = kit;
   let paletteIndex = 0;
 
   //: **The notes that match what is typed** (audit 1018, item 10): typing a
   //: note's name found only "Search everything for". The top three from the
   //: search route, fetched after a short pause, kept with the words they answer
   //: so a stale answer is never drawn under other words. Commands stay first.
-  const paletteNoteHits = { query: "", hits: [], timer: null, run: 0 };
-  const PALETTE_NOTE_ROWS = 3;
+  const paletteNoteHits = kit.noteHits = { query: "", hits: [], timer: null, run: 0 };
   //: Asked for more than shown: the route also returns neighbours by meaning,
   //: and only the lexical matches are kept (every typed word in title or snippet).
-  const PALETTE_NOTE_ASK = 10;
-
-  //: The snippet without the heading the title already says.
-  function paletteNoteAbout(hit) {
-    let text = String(hit.snippet || "").replace(/\s+/g, " ").replace(/^#+\s*/, "").trim();
-    const title = String(hit.title || "").trim();
-    if (title && text.startsWith(title)) text = text.slice(title.length).trim();
-    return text.slice(0, 90) || "Open this note.";
-  }
-
-  function paletteNoteRows(typed) {
-    if (paletteNoteHits.query !== typed) return [];
-    return paletteNoteHits.hits.slice(0, PALETTE_NOTE_ROWS).map((hit) => ({
-      group: "Notes",
-      label: `ph:note-pencil ${hit.title || "Untitled note"}`,
-      about: paletteNoteAbout(hit),
-      paletteNote: true,
-      run: async () => {
-        closePalette();
-        await ensureModule("search");
-        FINDER_OPEN.note(hit);
-      },
-    }));
-  }
+  const PALETTE_NOTE_ASK = 15;
 
   function paletteAskNotes(query) {
     const typed = query.trim();
@@ -73,12 +49,12 @@
     if (state.query === typed) return;
     const run = ++state.run;
     state.timer = setTimeout(async () => {
-      const body = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", typed))}&kind=note&limit=${PALETTE_NOTE_ASK}`, { silent: true }).catch(() => null);
+      const body = await apiJson(`/search?q=${encodeURIComponent(clipFor("search", typed))}&limit=${PALETTE_NOTE_ASK}`, { silent: true }).catch(() => null);
       if (run !== state.run || !body) return;
       const words = typed.toLowerCase().split(/\s+/).filter(Boolean);
       const hits = (body.hits || []).filter((hit) => {
-        const text = `${hit.title || ""} ${hit.snippet || ""}`.toLowerCase();
-        return hit.kind === "note" && words.every((w) => text.includes(w));
+        const text = `${hit.title || ""} ${hit.snippet || ""} ${hit.type || ""}`.toLowerCase();
+        return Boolean(PALETTE_OPEN[hit.kind]) && words.every((w) => text.includes(w));
       });
       if ($("palette-overlay").classList.contains("hidden") || $("palette-input").value.trim() !== typed) return;
       state.query = typed;
@@ -360,7 +336,7 @@
       || (typeof wbPaletteActRow === "function" ? wbPaletteActRow(query) : null);
     //: A note that matches the words is the answer: the "Close in meaning"
     //: commands (guesses by the search model) would only sit above it.
-    const noteRows = paletteNoteRows(typed);
+    const noteRows = paletteObjectRows(typed);
     const shownCommands = noteRows.length ? commands.filter((row) => row.group !== "Close in meaning") : commands;
     //: Three words or more is a note's opening, not a command's name: its notes lead (audit 1031 N13).
     const sentence = noteRows.length && typed.split(/\s+/).length > 2;

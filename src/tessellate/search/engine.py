@@ -61,6 +61,8 @@ from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks
 from tessellate.search import matrix_hooks
 from tessellate.search import index as search_index
+from tessellate.search.explain_words import explain_words as _explain_words
+from tessellate.search.explain_words import where_in_body as _where_in_body  # noqa: F401  # tests read it here
 from tessellate.search import query as query_understanding
 from tessellate.search import search_manager, title_rank
 from tessellate.repo import memberships
@@ -1042,52 +1044,6 @@ def _normalised_bm25(raw: float, best: float) -> float:
     if best == 0:
         return 0.0
     return max(0.0, min(1.0, raw / best))
-
-
-def _explain_words(weight: float, row: dict, terms: list[str]) -> tuple[float, str]:
-    """Where the words matched: the title, a tag, or the body."""
-    title = (row.get("title") or "").lower()
-    body = " ".join((row.get("body") or "").split()).lower()
-    # A note's "title" is its own first line, so on a one-line note the title
-    # and the body are the same words and "matched the title" would be a
-    # distinction the person cannot see. Only say it when there is a title to
-    # match that the body does not repeat.
-    if title and body != title and any(term in title for term in terms):
-        return weight + 0.01, "matched the title"
-    tags = (row.get("tags") or "").lower()
-    if tags and any(term in tags for term in terms):
-        return weight, "matched a tag"
-    said = _BODY_PHRASES.get(row.get("kind") or "")
-    if said and any(term in body for term in terms):
-        return weight, said
-    return weight, _where_in_body(row.get("body") or "", terms)
-
-
-#: What a word found inside a thing that is not a note's own text says it matched (L-general-179):
-#: a picture's caption or OCR, the words on a board, a transcript line. Notes and documents keep
-#: `_where_in_body`'s first line or text, which is the same to a reader as what the row quotes.
-_BODY_PHRASES = {
-    "image": "matched its caption or text",
-    "file": "matched its text",
-    "recording": "matched what was said",
-    "board": "matched the words on it",
-    "map": "matched a topic",
-    "code": "matched the code",
-    "goal": "matched an item",
-    "chat": "matched the conversation",
-}
-
-
-def _where_in_body(body: str, terms: list[str]) -> str:
-    """Which part of a longer note carried the words (audit 1031 N19): a
-    title-less note's opening line is what the list shows as its name, so a
-    hit there says so; a one-line note has no "where" to say."""
-    lines = [line.lower() for line in body.splitlines() if line.strip()]
-    if len(lines) < 2 or not terms:
-        return "matched your words"
-    if any(term in lines[0] for term in terms):
-        return "matched the first line"
-    return "matched the text" if any(term in " ".join(lines[1:]) for term in terms) else "matched your words"
 
 
 def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | None) -> list[str]:

@@ -209,6 +209,7 @@ def test_palette_asks_every_kind_not_notes_only() -> None:
     js = frontend_text("app-palette.js")
     assert "&kind=note" not in js, "the palette still asks the route for notes only"
     assert "paletteObjectRows" in js
+    js = frontend_text("palette-objects.js")
     for kind in ("board", "map", "diagram", "document", "code", "file", "image", "recording", "bookmark", "reminder", "goal", "chat"):
         assert f"{kind}:" in js.split("const PALETTE_OPEN = {")[1].split("\n  };")[0], f"{kind} has no palette opener"
 
@@ -221,7 +222,7 @@ def test_palette_asks_every_kind_not_notes_only() -> None:
 def test_library_box_finds_each_kind(client, notebook, kind, which) -> None:
     word = WORDS[kind][which]
     items = client.get("/library", params={"q": word}).json()["items"]
-    want = {"upload": "image", "code": "document", "snippet": "document"}.get(kind, kind)
+    want = {"upload": "image", "code": "document", "bookmark": "link"}.get(kind, kind)
     kinds = {(item["kind"], item["id"]) for item in items}
     assert (want, notebook[kind]) in kinds, f"{kind} not in the Library for {word}: {sorted(kinds)}"
 
@@ -264,7 +265,7 @@ def test_a_board_ranks_above_nothing_it_owns(client, notebook) -> None:
 
 
 def test_no_corrected_when_nothing_was_corrected(client, notebook) -> None:
-    got = client.get("/search", params={"q": "zorbboard quillfernboard"}).json()
+    got = client.get("/search", params={"q": "zorbnote quillfernnote"}).json()
     assert got["corrected"] == ""
 
 
@@ -284,7 +285,7 @@ def test_surface_coverage_numbers(client, notebook) -> None:
     assert route == len(WORDS)
     library = 0
     for kind in LIBRARY_KINDS:
-        want = {"upload": "image", "code": "document"}.get(kind, kind)
+        want = {"upload": "image", "code": "document", "bookmark": "link"}.get(kind, kind)
         items = client.get("/library", params={"q": WORDS[kind][1]}).json()["items"]
         library += (want, notebook[kind]) in {(item["kind"], item["id"]) for item in items}
     assert library == len(LIBRARY_KINDS)

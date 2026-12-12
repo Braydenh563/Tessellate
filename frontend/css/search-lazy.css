@@ -105,6 +105,13 @@
 .finder-row-when {
   flex: none;
 }
+/* A picture's own thumbnail, one row tall (DESIGN.md tokens only). */
+.finder-row-thumb {
+  width: var(--space-8);
+  height: var(--space-8);
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
 .finder-row-snippet {
   font-size: var(--text-sm);
   display: -webkit-box;

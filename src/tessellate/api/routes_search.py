@@ -80,14 +80,11 @@ def _with_typo_fix(session: Session, q: str, hits: list, ctx: dict, want: int, h
     only changes a word the notes do not hold, so a real word never shows
     as "corrected".
     """
-    #: Nothing is "corrected" when the words as typed found something (L-general-179): the line said
-    #: "showing results for ..." over a list that was the query's own.
-    if hits:
-        return hits, ""
     retry = _corrected_query(session, q) if q.strip() else ""
     if not retry or retry == q:
         return hits, ""
-    hits = engine.search(session, retry, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
+    if not hits:
+        hits = engine.search(session, retry, ctx=ctx or None, limit=want, hybrid=hybrid, kinds=kinds or None)
     return hits, (retry if hits else "")
 
 
