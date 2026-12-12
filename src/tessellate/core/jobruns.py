@@ -593,17 +593,18 @@ class Run:
         }
         replaced = ""
         with _live_lock:
-            last = _finished[-1] if _finished else None
-            if (
-                last is not None
-                and last["kind"] == entry["kind"]
-                and last["title"] == entry["title"]
-                and last["outcome"] == entry["outcome"] == "completed"
-                and entry["ended"] - last["ended"] <= MERGE_WITHIN_S
-            ):
+            #: The latest twin in the window, not only the last row: a warm-up
+            #: between two model calls left 95 rows in 15 minutes (L-chat-522).
+            last = next((
+                run for run in reversed(_finished)
+                if run["kind"] == entry["kind"] and run["title"] == entry["title"]
+                and run["outcome"] == entry["outcome"] == "completed"
+                and entry["ended"] - run["ended"] <= MERGE_WITHIN_S
+            ), None)
+            if last is not None:
                 entry["count"] = last["count"] + 1
                 replaced = last["run_id"]
-                _finished.pop()
+                _finished.remove(last)
             _finished.append(entry)
         _persist(entry, replaced, self._db)
 

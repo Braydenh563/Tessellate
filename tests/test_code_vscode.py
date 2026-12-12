@@ -47,6 +47,18 @@ def _source() -> str:
     return _documents_text()
 
 
+def _messages(source: str) -> str:
+    """The table of what each worker message does (`docRunCode.messages`, L-documents-232)."""
+    start = source.index("docRunCode.messages = {")
+    return source[start : source.index("\n};\n", start)]
+
+
+def _with_parts(text: str, name: str) -> str:
+    """A function and the parts hung on it (L-documents-232: `docRunPanel.parts`)."""
+    start = text.index(f"function {name}(")
+    return text[start : text.index("\n};\n", text.index(f"{name}.parts = {{")) + 4]
+
+
 def _function(name: str) -> str:
     text = _source()
     start = text.index(f"function {name}(")
@@ -295,6 +307,41 @@ def test_a_resumed_bracket_scan_equals_a_fresh_one():
     text = 'f(a[b{c}])\n// (\ng("(", [1])'
     got = run(["docBracketDepths", "docBracketScan"], body, [["scan", "js", text, [5, 12, 40], 0], ["scan", "js", text, [11, 40], 8]])
     assert got == ["(0 [1 {2 }2 ]1 )0 (0 [1 ]1 )0", "]1 )0 (0 [1 ]1 )0"]
+
+
+_BRACKET_EDIT = """
+const fns = {
+  edit: (ext, text, at, insert) => {
+    const state = stateFor(ext, text + "|");
+    const tree = CM.language.ensureSyntaxTree(state, state.doc.length, 5000);
+    const cache = {};
+    docBracketScan(cache, state, 0, state.doc.length, tree);
+    const next = state.update({ changes: { from: at, insert } }).state;
+    const tree2 = CM.language.ensureSyntaxTree(next, next.doc.length, 5000);
+    docBracketCut(cache, at, next.doc);
+    const kept = cache.upto;
+    const got = docBracketScan(cache, next, 0, next.doc.length, tree2);
+    const fresh = docBracketScan({}, next, 0, next.doc.length, tree2);
+    const t = next.doc.toString();
+    return [JSON.stringify(got) === JSON.stringify(fresh) ? got.map(([i, d]) => t[i] + d).join(" ") : "differs", kept];
+  },
+};
+"""
+
+
+@node
+def test_an_edit_rescans_only_from_the_change():
+    """L-documents-213: a key rescanned every bracket from the top of the file, on a timer that dispatched
+    a second update per key; the scan now keeps what is above the change and counts on from there."""
+    body = _const("DOC_BRACKET_NOT_CODE") + _BRACKET_EDIT
+    text = 'f(a[b{c}])\n// (\ng("(", [1])\nh(x)'
+    got = run(["docBracketDepths", "docBracketScan", "docBracketCut"], body, [["edit", "js", text, 17, "k(["], ["edit", "js", text, 0, "("]])
+    assert got[0] == ["(0 [1 {2 }2 ]1 )0 (0 [1 (2 [3 ]3 )2 (2 )2", 10], got
+    assert got[1] == ["(0 (1 [2 {3 }3 ]2 )1 (1 [2 ]2 )1 (1 )1", 0], got
+    emmet = _source()
+    body = emmet[emmet.index("function docBracketColours(") :][:2600]
+    assert "setTimeout" not in body and "dispatch(" not in body, "a key or a parse step must not cost a second update"
+    assert "docBracketCut(" in body
 
 
 def test_guides_and_brackets_are_mounted_for_code_and_drawn_quietly():
@@ -552,11 +599,11 @@ def test_snippets_reach_the_list():
 def test_run_goes_through_the_sandbox_and_trusts_only_its_frame():
     source = _source()
     assert 'const DOC_RUN_SANDBOX_URL = "/documents/run-sandbox";' in source
-    panel = _function("docRunPanel")
+    panel = _with_parts(_source(), "docRunPanel")
     assert 'frame.setAttribute("sandbox", "allow-scripts")' in panel
     assert "allow-same-origin" not in panel
     listener = source[source.index('window.addEventListener("message", (event) => {\n  if (!docRun') :]
-    listener = listener[: listener.index("\n});\n")]
+    listener = listener[: listener.index("\n});\n")] + _messages(source)
     assert "event.source !== docRun.frame.contentWindow" in listener
     assert "data.mmRun !== docRun.id" in listener
     #: What a program printed is shown as text, never as markup.
@@ -582,13 +629,13 @@ def test_python_runs_in_its_own_runner_once_the_extra_is_installed():
     assert 'getElementById("extra-row-pyodide")' in _function("docRunOpenPythonExtra")
     #: The ten seconds count the script, not the runtime's start-up.
     listener = source[source.index('window.addEventListener("message", (event) => {\n  if (!docRun') :]
-    listener = listener[: listener.index("\n});\n")]
-    assert 'data.t === "started"' in listener and "docRunArmTimeout(docRun.id)" in listener
+    listener = listener[: listener.index("\n});\n")] + _messages(source)
+    assert "  started() {" in listener and "docRunArmTimeout(docRun.id)" in listener
     #: A late `ready` from the runner the frame just left releases nothing.
     assert "if (data.runner !== wanted) return;" in listener
     #: A panel's own frame loads the JavaScript page; Python's page is the
     #: shared one (Brief 101c, tests/test_python_host.py).
-    assert "frame.src = DOC_RUN_SANDBOX_URL;" in _function("docRunPanel")
+    assert "frame.src = DOC_RUN_SANDBOX_URL;" in _with_parts(source, "docRunPanel")
     assert "own.src = runner;" in _function("docRunSelectFrame")
     #: The row id the button looks for is the one Settings draws.
     app = app_js_text()

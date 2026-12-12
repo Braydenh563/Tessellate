@@ -27,7 +27,8 @@ def test_toast_box_hides_while_locked_but_not_for_the_prompt() -> None:
     assert rule, "the locked-screen toast rule is gone"
     assert "visibility: hidden" in rule.group(1)
     js = app_js_text()
-    quiet = re.search(r"lockSeen\.quiet = \(\) => document\.body\.classList\.toggle\(\"notebook-locked\",([^\n]*)", js)
+    #: `lockSeen.quiet` now also repaints the title (`paintTitle()`, status.js), so the toggle sits inside a comma expression; the rule it pins is the same.
+    quiet = re.search(r"lockSeen\.quiet = \(\) => \(?document\.body\.classList\.toggle\(\"notebook-locked\",([^\n]*)", js)
     assert quiet, "nothing sets notebook-locked"
     assert 'classList.contains("hidden")' in quiet.group(1)
     assert 'dataset.mode !== "prompt"' in quiet.group(1), "the prompt over an open app keeps its toasts"

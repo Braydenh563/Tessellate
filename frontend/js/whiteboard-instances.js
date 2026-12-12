@@ -386,8 +386,121 @@
   list.push(page);
   active = page;
 
+  //: **Board writes made while the server cannot be reached are kept, then sent** (L-whiteboard-109, the owner's
+  //: call). A stroke or shape drawn offline was thrown away and a drag went back, under a toast that said
+  //: "Retrying". Now a create is drawn at once under a `pending-` id and sent with a `client_key` the server dedupes
+  //: (a resend whose answer was lost gets the first sketch, not a second); a move keeps where it was dropped and is
+  //: saved again. Kept for this tab's life only: a reload while offline loses them (IndexedDB was not worth its
+  //: weight for a local server that is rarely down). Sent when the server answers again (`noteServerUp`) or the
+  //: browser says it is online. Only a network failure is held (a `TypeError`, as `api()` throws one); a refusal
+  //: from the server still goes the old way.
+  const jobs = [];
+  const sent = { pending: null, landed: 0 }; // the send under way, and how many have landed in it
+  const newKey = () => `wb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+  function say() {
+    const made = jobs.filter((j) => j.create).length;
+    const moved = jobs.length - made;
+    const what = [made && plural(made, "drawing"), moved && plural(moved, "move")].filter(Boolean).join(" and ");
+    for (const t of document.querySelectorAll("#toast-box .toast")) if (t.wbOutbox) dismissToast(t);
+    toast(`Can't reach Tessellate. Kept on this tab until it's back: ${what}.`, "info");
+    const box = document.getElementById("toast-box");
+    if (box?.lastElementChild) box.lastElementChild.wbOutbox = true;
+  }
+  //: A sketch create, with its one Undo step: offline, drawn now under a pending id and sent with its key (the
+  //: Undo comes when it lands, `sendOne`). Answers the sketch for the caller to put on the board.
+  async function createSketch(body) {
+    const key = newKey();
+    try {
+      const res = await apiJson("/whiteboard/sketches", { method: "POST", body: JSON.stringify({ ...body, client_key: key }) });
+      wbPushUndo({ action: "create", kind: "sketch", id: res.id });
+      return res;
+    } catch (err) {
+      if (!(err instanceof TypeError)) throw err;
+      const item = { ...body, id: `pending-${key}`, created_at: new Date().toISOString() };
+      jobs.push({ create: true, key, item, boardId: body.board_id ?? null });
+      say();
+      return item;
+    }
+  }
+  //: A save that failed for want of the server: kept (one per item, the latest state wins). True when held.
+  function hold(err, kind, item) {
+    if (!(err instanceof TypeError) || !item) return false;
+    if (!jobs.some((j) => j.item === item)) jobs.push({ kind, item, boardId: item.board_id ?? window.currentBoardId ?? null });
+    say();
+    return true;
+  }
+  //: A pending sketch saves nothing itself: its create carries what it holds when it is sent.
+  const pending = (item) => typeof item?.id === "string" && item.id.startsWith("pending-");
+  //: A board read again while writes wait keeps them: the pending sketches drawn and the held moves where dropped.
+  function keep(state, boardId) {
+    for (const job of jobs) {
+      if (job.boardId !== (boardId ?? null)) continue;
+      const rows = state[job.create ? "sketches" : WB_KIND_INFO[job.kind].list];
+      if (job.create) {
+        if (!job.dropped && !rows.includes(job.item)) rows.push(job.item);
+        continue;
+      }
+      const fresh = rows.find((r) => r.id === job.item.id);
+      if (fresh && fresh !== job.item) {
+        Object.assign(fresh, WB_KIND_INFO[job.kind].payload(job.item));
+        job.item = fresh;
+      }
+    }
+  }
+  //: A pending sketch deleted before it was sent is never sent. True when it was one.
+  function drop(item) {
+    const job = jobs.find((j) => j.create && j.item === item);
+    if (job) job.dropped = true;
+    return Boolean(job);
+  }
+  async function sendOne(job) {
+    if (job.dropped) return;
+    if (job.create) {
+      const { item } = job;
+      const body = { ...WB_KIND_INFO.sketch.payload(item), board_id: job.boardId, client_key: job.key };
+      const res = await apiJson("/whiteboard/sketches", { method: "POST", body: JSON.stringify(body) });
+      //: A new object, not the pending one renamed: the render keys groups by id, so the pending group leaves.
+      const rows = wbState.sketches || [];
+      const at = rows.indexOf(item);
+      if (at >= 0) {
+        rows[at] = res;
+        if ((window.currentBoardId ?? null) === job.boardId) wbPushUndo({ action: "create", kind: "sketch", id: res.id });
+      }
+      return;
+    }
+    const saved = await apiJson(`${WB_KIND_INFO[job.kind].base}/${job.item.id}`, { method: "PUT", body: JSON.stringify(WB_KIND_INFO[job.kind].payload(job.item)) });
+    Object.assign(job.item, saved);
+  }
+  async function sendAll() {
+    while (jobs.length) {
+      const job = jobs[0];
+      try {
+        await sendOne(job);
+        sent.landed++;
+      } catch (err) {
+        if (err instanceof TypeError) return; // still away: the next sign of the server sends the rest
+        recordBrowserLog("WARN", [`[Whiteboard] a change kept while offline was refused: ${err.message}`]);
+        toast(voiceLine("failed", "save a change made while offline", err.message), true);
+        if (job.create && wbState.sketches) wbState.sketches = wbState.sketches.filter((s) => s !== job.item);
+      }
+      jobs.shift();
+    }
+    if (sent.landed) toast(`Saved ${plural(sent.landed, "board change")} made while Tessellate was out of reach.`, "info");
+    for (const t of document.querySelectorAll("#toast-box .toast")) if (t.wbOutbox) dismissToast(t);
+    sent.landed = 0;
+    wbScheduleRender();
+  }
+  function flush() {
+    if (!jobs.length) return Promise.resolve();
+    sent.pending = sent.pending || sendAll().finally(() => { sent.pending = null; });
+    return sent.pending;
+  }
+  window.addEventListener("online", flush);
+  const outbox = { createSketch, hold, pending, drop, keep, flush, get size() { return jobs.length; } };
+
   const wbInstances = {
-    page, list, mount: mountInstance, unmount: unmountInstance, activate: activateInstance, container: activeContainer, layer: activeLayer, query: queryOne, queryAll: queryEvery, changed: notifyChanged, on: bindBoard, embedFor,
+    outbox, page, list, mount: mountInstance, unmount: unmountInstance, activate: activateInstance, container: activeContainer, layer: activeLayer, query: queryOne, queryAll: queryEvery, changed: notifyChanged, on: bindBoard, embedFor,
     get active() { return active; },
     //: The page board is live: its view's own chrome (the rulers, the map rings) is drawn for it only (L-whiteboard-60).
     get onPage() { return active === page; },

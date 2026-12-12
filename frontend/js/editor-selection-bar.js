@@ -607,12 +607,3 @@ editorFinishFence.takeBack = (textarea) => {
   for (; undone > 0; undone -= 1) CM.commands.redo(textarea.view);
   return false;
 };
-
-//: A typed "```" at a line start opens the language step (L-documents-236), unless it is a block's closing fence:
-//: an odd number of fences above means the caret is inside one. Typed only: a paste ends in a fence too.
-editorHandleInput.fenceOpens = (textarea, typed) => {
-  const token = typed && editorTokenAt(textarea, "```");
-  if (!token) return false;
-  const above = String(textarea.value || "").slice(0, token.start);
-  return (above.match(/^```/gm) || []).length % 2 === 0;
-};

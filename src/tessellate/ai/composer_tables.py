@@ -330,7 +330,7 @@ for _kind, _lines in composer_social_added.PROFESSIONAL_ADDED.items():
 
 from tessellate.ai.composer_insight_tables import INSIGHT_HEDGES, INSIGHT_SLOTS, INSIGHT_TEMPLATES  # noqa: E402,F401
 
-#: Who it is and what it does are said as Atlas's assistant (CHAT_PLAN decision 36,
+#: Who it is and what it does are said as Atlas (CHAT_PLAN decision 36, L-chat-558;
 #: `composer.SOCIAL`): the unnamed lines added for these two kinds are retired.
 for _retired in ("who", "about_app"):
     SOCIAL_NATURAL_EXTRA.pop(_retired, None)

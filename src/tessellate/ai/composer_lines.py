@@ -32,19 +32,19 @@ def c(text: str, v: str = "", e: str = "", k: str = "") -> Cand:
 
 
 OPENERS: tuple[Cand, ...] = (
-    c("Sure.", "wt"), c("Of course.", "wf"), c("Happy to.", "w"), c("Right, here you go.", "w"), c("Here is what I have.", "w"),
+    c("Sure.", "wt"), c("Of course.", "wf"), c("Happy to.", "w"), c("Here is what I have.", "w"),
     c("Okay.", "wt"), c("Gladly.", "wf"), c("Here you are.", "w"),
     c("Okay, steady. Let us take this one step at a time.", "w", "S"), c("Take a breath, this is manageable.", "w", "S"),
     c("No rush. We will go through it together.", "w", "S"), c("Okay, steady.", "t", "S"), c("One thing at a time.", "t", "S"),
     c("Sorry about that.", "wt", "U"), c("That sounds frustrating, so let me help.", "w", "U"), c("Fair enough, let me put it right.", "w", "U"),
     c("Sorry.", "t", "U"),
-    c("Glad you asked.", "w", "H"), c("Happy to help with that.", "w", "H"), c("Good one.", "wt", "H"), c("Nice, here goes.", "w", "H"),
+    c("Glad you asked.", "w", "H"), c("Happy to help with that.", "w", "H"), c("Nice, here goes.", "w", "H"),
     c("Certainly.", "f"), c("Understood.", "f"), c("As requested.", "f"), c("Very well.", "f"),
     c("I will keep this orderly, and take it in turn.", "f", "S"), c("Let us proceed in order.", "f", "S"),
     c("My apologies for the difficulty.", "f", "U"), c("I understand the frustration.", "f", "U"),
     c("Pleased to help.", "f", "H"), c("A pleasure.", "f", "H"),
-    c("On it, here you go.", "p"), c("Right, here is what the notebook says.", "p"), c("Consider it handled.", "p"),
-    c("Right, here it is.", "p"), c("Right, sleeves rolled up.", "p"), c("Here it is, from the notebook.", "p"),
+    c("On it, here you go.", "p"), c("Here is what the notebook says.", "p"), c("Consider it handled.", "p"),
+    c("Sleeves rolled up.", "p"), c("Here it is, from the notebook.", "p"),
     c("Deep breath, we have got this.", "p", "S"), c("Easy does it, one page at a time.", "p", "S"),
     c("Ugh, fair. Let me fix that.", "p", "U"), c("That is annoying. Let me try again.", "p", "U"),
     c("Love the energy.", "p", "H"), c("That is a fun one.", "p", "H"),
@@ -556,16 +556,16 @@ SOCIAL_TAILS: dict[str, tuple[Cand, ...]] = {
 #: The rest of small talk, and the no-answer, in the same shape (composer8,
 #: CHAT_PLAN 1353): each kind is a head and a tail per voice, so a joke, a
 #: test, a who-are-you or a nothing-found reads as the chat's persona says it.
-#: Identity kinds name Atlas's assistant (CHAT_PLAN decision 36).
+#: Identity kinds name Atlas (CHAT_PLAN decision 36).
 SOCIAL_HEADS.update({
     "insult": _heads(w="Sorry about that.|My apologies.|Fair enough.|Point taken.|I'm sorry that missed.", t="Sorry.|My bad.|Fair.|Point taken.",
                      f="My apologies.|I regret the poor result.|Point taken.|I am sorry that was not helpful.", p="Ouch, fair.|Fair hit.|I deserved that one.|The notebook hangs its head."),
     "emotion": _heads(w="I'm sorry to hear that.|That sounds hard.|I hear you.|I understand.|That's totally fair.", t="Sorry to hear it.|Hard.|Understood.|I hear you.",
                       f="I am sorry to hear that.|That sounds difficult.|I understand.|Thank you for telling me.", p="Ugh, that sounds rough.|Big sigh, I hear you.|That is a lot for one day.|Noted, with sympathy."),
-    "who": _heads(w="I'm Atlas's assistant.|This is Atlas's assistant speaking.|Atlas's assistant, at your service.|I'm the assistant that works for Atlas.", t="Atlas's assistant.|Atlas's assistant here.|The notebook's assistant, for Atlas.|Assistant to Atlas.",
-                  f="I am Atlas's assistant.|This is Atlas's assistant.|I am the assistant to Atlas.|Atlas's assistant, at your service.", p="Atlas's assistant, reporting for duty.|Atlas's assistant, notebook division.|Assistant to Atlas, keeper of your pages.|Atlas's assistant, ink on my fingers."),
-    "about_app": _heads(w="I'm Atlas's assistant.|Atlas's assistant here.|Short version: I'm Atlas's assistant.|I'm Atlas's assistant, and I read your notes for you.", t="Atlas's assistant.|Atlas's assistant here.|Short version: Atlas's assistant.|Atlas's assistant, notes only.",
-                        f="I am Atlas's assistant.|This is Atlas's assistant.|In brief, I am Atlas's assistant.|Atlas's assistant is at your disposal.", p="Atlas's assistant, reporting for duty.|Atlas's assistant, notebook division.|I'm Atlas's assistant, keeper of your pages.|Atlas's assistant, ink on my fingers."),
+    "who": _heads(w="I'm Atlas.|This is Atlas speaking.|Atlas, at your service.|I'm Atlas, and I work from your notes.", t="Atlas.|Atlas here.|Atlas, for your notebook.|It's Atlas.",
+                  f="I am Atlas.|This is Atlas.|My name is Atlas.|Atlas, at your service.", p="Atlas, reporting for duty.|Atlas, notebook division.|Atlas, keeper of your pages.|Atlas, ink on my fingers."),
+    "about_app": _heads(w="I'm Atlas.|Atlas here.|Short version: I'm Atlas.|I'm Atlas, and I read your notes for you.", t="Atlas.|Atlas here.|Short version: Atlas.|Atlas, notes only.",
+                        f="I am Atlas.|This is Atlas.|In brief, I am Atlas.|Atlas is at your disposal.", p="Atlas, reporting for duty.|Atlas, notebook division.|I'm Atlas, keeper of your pages.|Atlas, ink on my fingers."),
     "joke": _heads(w="I have no jokes of my own.|Jokes are not something I make up.|Comedy isn't my strength.|I'm a better finder than a comedian.", t="No jokes.|Not a comedian.|Sorry, none.|Not funny, me.",
                    f="I am not a comedian, I am afraid.|Humour is not my strength.|I do not keep jokes.|Regrettably, no.", p="Alas, my act is empty.|My stand-up career ends here.|The comedy shelf is bare.|I do notes, not punchlines."),
     "unclear": _heads(w="I couldn't make that out.|That didn't come through as words.|Looks like the keyboard got there first.|I didn't catch that.|Hmm, that looks like a few stray keys.", t="Unclear.|Stray keys?|Not words.|Missed that.",
@@ -583,9 +583,9 @@ SOCIAL_TAILS.update({
                         f="Take whatever time you need.|I can list today's plans, or you may note down what is on your mind.|I am available whenever you are ready.|Please say what would be useful.",
                         p="I will keep the notebook warm.|Shall we do one small thing from your list?|Jot it down and I will hold the page.|Say the word and I will fetch today's plans."),
                 c("We can take it one thing at a time.", "w", "SU"), c("Tell me what is most pressing and we will start there.", "w", "S")),
-    "who": _heads(w="With no model running I answer from your notes in their own words.|I find things in your notes and say what they say.|Connect a model and you can talk to Atlas itself.|Ask me when something is, or what you decided.",
-                  t="I answer from your notes.|Notes only, no model.|Ask away.|Connect a model for Atlas itself.", f="Without a model running, I answer from your notes in their own words.|I locate entries in your notes and report what they say.|To speak with Atlas itself, a model must be connected.|Questions about dates, decisions and lists are welcome.",
-                  p="I read your notes so you do not have to.|No model running, just me and your pages.|Connect a model if you want Atlas itself.|Ask me about anything you wrote down."),
+    "who": _heads(w="With no model running I answer from your notes in their own words.|I find things in your notes and say what they say.|Connect a model and I can write as well.|Ask me when something is, or what you decided.",
+                  t="I answer from your notes.|Notes only, no model.|Ask away.|A model adds writing.", f="Without a model running, I answer from your notes in their own words.|I locate entries in your notes and report what they say.|With a model connected, writing is added.|Questions about dates, decisions and lists are welcome.",
+                  p="I read your notes so you do not have to.|No model running, just me and your pages.|Connect a model and I write too.|Ask me about anything you wrote down."),
     "about_app": _heads(w="I answer from your notes: when something is, who said what, what the latest is on a project.|I also set reminders, tag, pin and move notes, and work out sums.|Ask me for a date, a list or a decision, or say “remind me to call the dentist on Friday”.|With a model connected I add writing and tools on top of all that.",
                         t="Answers from your notes.|Reminders, tags, pins, moves.|Dates, lists, decisions.|Sums too, and a model adds writing.", f="Answers come from your notes: dates, decisions and the status of a project.|Reminders, tags, pins and moves are done on request.|Sums and dates are worked out on request.|With a model connected, writing and tools are added.",
                         p="I turn your notes into answers: dates, lists, decisions.|Reminders, tags, pins and moves are small jobs I enjoy.|I do sums and dates too, no model needed.|Connect a model and I add writing and tools."),
@@ -615,17 +615,17 @@ NONE_FOUND_LEADS: tuple[Cand, ...] = _heads(
 #: Whole sentences beside the head and tail pairs, so the shapes vary: one
 #: short line, one long, openers unlike the pairs' (reply_variety measures it).
 FRAMES["social_who"] = (
-    c("Your notebook's helper, Atlas's assistant. Atlas is the model you connect.", "w"), c("Here to help as Atlas's assistant: I live in this notebook and know what's in it.", "w"),
-    c("Reading your notes so you don't have to is my job, as Atlas's assistant.", "w"), c("Assistant here; Atlas is the model. Connect one in Settings, Models to talk to Atlas.", "w"),
-    c("Assistant to Atlas. Notes only.", "t"), c("Your notebook's helper, for Atlas.", "t"), c("Atlas's assistant, and nothing more.", "t"),
-    c("The assistant to Atlas, answering from your notes.", "f"), c("To speak with Atlas itself, a model must be connected; I am its assistant.", "f"),
-    c("Running on this computer, I am Atlas's assistant and know only what you have recorded.", "f"),
-    c("Notebook sidekick to Atlas, at your service.", "p"), c("Your pages are read by Atlas's assistant, which is me, and nobody else.", "p"),
+    c("I'm Atlas, your notebook's helper.", "w"), c("Here to help as Atlas: I live in this notebook and know what's in it.", "w"),
+    c("Reading your notes so you don't have to is my job, as Atlas.", "w"), c("This is Atlas. Connect a model in Settings, Models and I can write as well.", "w"),
+    c("Atlas. Notes only.", "t"), c("Atlas, your notebook's helper.", "t"), c("Atlas, and nothing more.", "t"),
+    c("Atlas, answering from your notes.", "f"), c("I am Atlas; with a model connected, I can also write.", "f"),
+    c("Running on this computer, I am Atlas and know only what you have recorded.", "f"),
+    c("Atlas, notebook sidekick, at your service.", "p"), c("Your pages are read by Atlas, which is me, and nobody else.", "p"),
 )
 FRAMES["social_about_app"] = (
-    c("Plenty. I'm Atlas's assistant: I answer questions from your notes, set reminders, and tag, pin or move notes for you.", "w"),
-    c("Atlas's assistant here: ask me what's on today, what you decided about something, or where a setting lives.", "w"),
-    c("I'm Atlas's assistant. Think of me as a search that answers: dates, lists, decisions and how things are going.", "w"),
+    c("Plenty. I'm Atlas: I answer questions from your notes, set reminders, and tag, pin or move notes for you.", "w"),
+    c("This is Atlas: ask me what's on today, what you decided about something, or where a setting lives.", "w"),
+    c("I'm Atlas, a search that answers: dates, lists, decisions and how things are going.", "w"),
     c("Mostly, Atlas reads your notes for you. Try “what did I do last week”.", "w"),
     c("Plenty: answers, reminders, tags, pins. Atlas.", "t"), c("Ask about dates, lists, decisions. Atlas answers.", "t"),
     c("In brief: Atlas searches your notes and answers from them.", "f"),
