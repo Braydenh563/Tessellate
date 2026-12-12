@@ -9,6 +9,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### Highlights
 
+- Scrolling the Notes list no longer asks the rail's three routes for every note it passes: a note picked by the scroll waits 300 ms to rest first (a 30-step wheel over 20 notes went from 60 rail requests to 0 and 3) (L-general-508).
+- The Settings section jump list (a phone and narrow-window control) is a lazy file, fetched only below 820 px: a desktop boot no longer fetches or runs it (5.2 KB); at 700 px the select still builds, no errors (L-general-516, first half).
+- The Ctrl+K palette keeps its rest list across a close and draws nothing on a reopen with the same rows: +599 nodes and a 270 ms task to +0 nodes and 174 to 209 ms (script 61 to 22 ms), 4x CPU (L-general-521).
+- Settings panes stay in the page for five minutes after the window closes, so a reopen (and the privacy chip, which opens it) reuses them: reopen +3,180 nodes and 737 to 807 ms to +0 nodes and 467 ms, privacy chip +3,209 to +29 nodes, 4x CPU (L-general-498).
 - Dashboard widgets keep their column and order whatever loads first or how tall it is: columns now come from the saved order alone, not from measured heights or which cards had drawn (L-general-445).
 - Fixed every Dashboard widget drawing its content twice after a return to the tab: two refreshes in flight each kept their drawn body, now a newer refresh drops the pending one and a body whose old one is gone drops itself (L-general-441).
 - Library: an open document stays open when you go to another top tab, with its caret, scroll and unsaved words, and the Library tab brings it back as it does an open board or map; pressed again from the document, or double-clicked, it is the Documents list as before (L-documents-184).

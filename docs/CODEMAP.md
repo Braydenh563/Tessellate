@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9652, frontend ids 2932, CSS sections 557, backend routes 800, backend modules 13911, test files 4058, tests 28651, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9652, frontend ids 2932, CSS sections 557, backend routes 800, backend modules 13911, test files 4061, tests 28657, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9652)
 
@@ -105,20 +105,20 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `afterCharacters` | frontend/js/lazy-entries.js:396 |
-| `charactersLost` | frontend/js/lazy-entries.js:405 |
-| `emblemHead` | frontend/js/lazy-entries.js:413 |
-| `installCharacterStandIns` | frontend/js/lazy-entries.js:442 |
-| `lazyBundleRuns` | frontend/js/lazy-entries.js:566 |
-| `lazyFiles` | frontend/js/lazy-entries.js:579 |
-| `lazyLoadFailed` | frontend/js/lazy-entries.js:475 |
-| `loadCharactersIdle` | frontend/js/lazy-entries.js:436 |
-| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:463 |
-| `onDomReady` | frontend/js/lazy-entries.js:487 |
-| `plainHead` | frontend/js/lazy-entries.js:419 |
-| `runCharacterJob` | frontend/js/lazy-entries.js:427 |
-| `warmOnFirst` | frontend/js/lazy-entries.js:502 |
-| `warmOnLabel` | frontend/js/lazy-entries.js:529 |
+| `afterCharacters` | frontend/js/lazy-entries.js:398 |
+| `charactersLost` | frontend/js/lazy-entries.js:407 |
+| `emblemHead` | frontend/js/lazy-entries.js:415 |
+| `installCharacterStandIns` | frontend/js/lazy-entries.js:444 |
+| `lazyBundleRuns` | frontend/js/lazy-entries.js:568 |
+| `lazyFiles` | frontend/js/lazy-entries.js:581 |
+| `lazyLoadFailed` | frontend/js/lazy-entries.js:477 |
+| `loadCharactersIdle` | frontend/js/lazy-entries.js:438 |
+| `nameMarkBuddyShowing` | frontend/js/lazy-entries.js:465 |
+| `onDomReady` | frontend/js/lazy-entries.js:489 |
+| `plainHead` | frontend/js/lazy-entries.js:421 |
+| `runCharacterJob` | frontend/js/lazy-entries.js:429 |
+| `warmOnFirst` | frontend/js/lazy-entries.js:504 |
+| `warmOnLabel` | frontend/js/lazy-entries.js:531 |
 
 ### frontend/js/att-chip.js (8)
 
@@ -1019,13 +1019,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `watchMirroredUiKeys` | frontend/js/ai-tools.js:644 |
 | `wireFeatureModelSelects` | frontend/js/ai-tools.js:388 |
 
-### frontend/js/phone-settings-jump.js (2)
-
-| Name | File:line |
-|---|---|
-| `buildSettingsJumpList` | frontend/js/phone-settings-jump.js:39 |
-| `echoSettingsPaneTitle` | frontend/js/phone-settings-jump.js:30 |
-
 ### frontend/js/phone-dock-folding.js (11)
 
 | Name | File:line |
@@ -1046,47 +1039,47 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closeNotePageIfGone` | frontend/js/phone-shell.js:967 |
-| `dockChatAttachments` | frontend/js/phone-shell.js:1078 |
-| `dockChatTools` | frontend/js/phone-shell.js:1136 |
-| `dockPhoneStatus` | frontend/js/phone-shell.js:834 |
-| `dockTabBar` | frontend/js/phone-shell.js:673 |
+| `closeNotePageIfGone` | frontend/js/phone-shell.js:974 |
+| `dockChatAttachments` | frontend/js/phone-shell.js:1085 |
+| `dockChatTools` | frontend/js/phone-shell.js:1143 |
+| `dockPhoneStatus` | frontend/js/phone-shell.js:841 |
+| `dockTabBar` | frontend/js/phone-shell.js:680 |
 | `drawAboutEmblem` | frontend/js/phone-shell.js:215 |
 | `emblemArt` | frontend/js/phone-shell.js:86 |
 | `emblemHsl` | frontend/js/phone-shell.js:36 |
 | `emblemPalette` | frontend/js/phone-shell.js:57 |
 | `emblemSetBusy` | frontend/js/phone-shell.js:132 |
-| `floatPrimaryActions` | frontend/js/phone-shell.js:1671 |
+| `floatPrimaryActions` | frontend/js/phone-shell.js:1678 |
 | `focusTabPage` | frontend/js/phone-shell.js:400 |
-| `initBottomTabBar` | frontend/js/phone-shell.js:704 |
+| `initBottomTabBar` | frontend/js/phone-shell.js:711 |
 | `initHeaderHeightToken` | frontend/js/phone-shell.js:569 |
-| `initKeyboardInset` | frontend/js/phone-shell.js:1586 |
+| `initKeyboardInset` | frontend/js/phone-shell.js:1593 |
 | `initNotesSubtabHeightToken` | frontend/js/phone-shell.js:604 |
-| `initOcrPhonePage` | frontend/js/phone-shell.js:1036 |
-| `initPhoneChatRow` | frontend/js/phone-shell.js:1191 |
-| `initPhoneHeaderMore` | frontend/js/phone-shell.js:748 |
-| `initPhoneStatus` | frontend/js/phone-shell.js:870 |
-| `initPrimaryFab` | frontend/js/phone-shell.js:1697 |
-| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:904 |
-| `ocrPhonePage` | frontend/js/phone-shell.js:1000 |
-| `openSheet` | frontend/js/phone-shell.js:1251 |
-| `phoneMoreDueCount` | frontend/js/phone-shell.js:1539 |
-| `phoneMoreRunCount` | frontend/js/phone-shell.js:1504 |
-| `phoneSheetDialogs` | frontend/js/phone-shell.js:1057 |
+| `initOcrPhonePage` | frontend/js/phone-shell.js:1043 |
+| `initPhoneChatRow` | frontend/js/phone-shell.js:1198 |
+| `initPhoneHeaderMore` | frontend/js/phone-shell.js:755 |
+| `initPhoneStatus` | frontend/js/phone-shell.js:877 |
+| `initPrimaryFab` | frontend/js/phone-shell.js:1704 |
+| `mountPhoneSidebarOpeners` | frontend/js/phone-shell.js:911 |
+| `ocrPhonePage` | frontend/js/phone-shell.js:1007 |
+| `openSheet` | frontend/js/phone-shell.js:1258 |
+| `phoneMoreDueCount` | frontend/js/phone-shell.js:1546 |
+| `phoneMoreRunCount` | frontend/js/phone-shell.js:1511 |
+| `phoneSheetDialogs` | frontend/js/phone-shell.js:1064 |
 | `redrawStaleNotes` | frontend/js/phone-shell.js:342 |
 | `releaseDetachedEmblems` | frontend/js/phone-shell.js:168 |
 | `releaseEmblem` | frontend/js/phone-shell.js:151 |
 | `renderBrandLogo` | frontend/js/phone-shell.js:220 |
 | `renderEmblem` | frontend/js/phone-shell.js:174 |
 | `renderEmblemWhenShown` | frontend/js/phone-shell.js:257 |
-| `sheetOverOpener` | frontend/js/phone-shell.js:1203 |
+| `sheetOverOpener` | frontend/js/phone-shell.js:1210 |
 | `syncEmblemBusy` | frontend/js/phone-shell.js:122 |
-| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1548 |
-| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1513 |
+| `syncPhoneMoreButton` | frontend/js/phone-shell.js:1555 |
+| `syncPhoneMoreRuns` | frontend/js/phone-shell.js:1520 |
 | `tabFromTop` | frontend/js/phone-shell.js:501 |
 | `tabPageScroller` | frontend/js/phone-shell.js:416 |
 | `watchEmblemVisibility` | frontend/js/phone-shell.js:16 |
-| `watchStatusBarIdle` | frontend/js/phone-shell.js:816 |
+| `watchStatusBarIdle` | frontend/js/phone-shell.js:823 |
 
 ### frontend/js/wiring.js (33)
 
@@ -1743,51 +1736,51 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `closePalette` | frontend/js/app-palette.js:197 |
+| `closePalette` | frontend/js/app-palette.js:205 |
 | `openPalette` | frontend/js/app-palette.js:138 |
-| `paletteActRows` | frontend/js/app-palette.js:448 |
-| `paletteArrow` | frontend/js/app-palette.js:881 |
+| `paletteActRows` | frontend/js/app-palette.js:457 |
+| `paletteArrow` | frontend/js/app-palette.js:890 |
 | `paletteAskNotes` | frontend/js/app-palette.js:41 |
-| `paletteBase` | frontend/js/app-palette.js:393 |
-| `paletteDistance` | frontend/js/app-palette.js:722 |
-| `paletteDrawRows` | frontend/js/app-palette.js:793 |
-| `paletteEditorMatches` | frontend/js/app-palette.js:243 |
+| `paletteBase` | frontend/js/app-palette.js:402 |
+| `paletteDistance` | frontend/js/app-palette.js:731 |
+| `paletteDrawRows` | frontend/js/app-palette.js:802 |
+| `paletteEditorMatches` | frontend/js/app-palette.js:252 |
 | `paletteFeature` | frontend/js/app-palette.js:77 |
-| `paletteFeatureRows` | frontend/js/app-palette.js:424 |
-| `paletteFind` | frontend/js/app-palette.js:768 |
-| `paletteFuzzyScore` | frontend/js/app-palette.js:223 |
-| `paletteKeydown` | frontend/js/app-palette.js:891 |
-| `paletteLight` | frontend/js/app-palette.js:855 |
-| `paletteMatches` | frontend/js/app-palette.js:257 |
-| `paletteName` | frontend/js/app-palette.js:576 |
-| `paletteNearRows` | frontend/js/app-palette.js:748 |
-| `paletteNearest` | frontend/js/app-palette.js:699 |
-| `paletteNearestCommand` | frontend/js/app-palette.js:773 |
-| `paletteNearestRows` | frontend/js/app-palette.js:737 |
-| `palettePick` | frontend/js/app-palette.js:674 |
-| `palettePicks` | frontend/js/app-palette.js:655 |
-| `palettePool` | frontend/js/app-palette.js:399 |
-| `palettePrefixPicks` | frontend/js/app-palette.js:663 |
-| `paletteRanked` | frontend/js/app-palette.js:625 |
+| `paletteFeatureRows` | frontend/js/app-palette.js:433 |
+| `paletteFind` | frontend/js/app-palette.js:777 |
+| `paletteFuzzyScore` | frontend/js/app-palette.js:232 |
+| `paletteKeydown` | frontend/js/app-palette.js:900 |
+| `paletteLight` | frontend/js/app-palette.js:864 |
+| `paletteMatches` | frontend/js/app-palette.js:266 |
+| `paletteName` | frontend/js/app-palette.js:585 |
+| `paletteNearRows` | frontend/js/app-palette.js:757 |
+| `paletteNearest` | frontend/js/app-palette.js:708 |
+| `paletteNearestCommand` | frontend/js/app-palette.js:782 |
+| `paletteNearestRows` | frontend/js/app-palette.js:746 |
+| `palettePick` | frontend/js/app-palette.js:683 |
+| `palettePicks` | frontend/js/app-palette.js:664 |
+| `palettePool` | frontend/js/app-palette.js:408 |
+| `palettePrefixPicks` | frontend/js/app-palette.js:672 |
+| `paletteRanked` | frontend/js/app-palette.js:634 |
 | `paletteRecentPush` | frontend/js/app-palette.js:85 |
 | `paletteRecentRows` | frontend/js/app-palette.js:92 |
-| `paletteRefresh` | frontend/js/app-palette.js:416 |
-| `paletteRenderNow` | frontend/js/app-palette.js:924 |
+| `paletteRefresh` | frontend/js/app-palette.js:425 |
+| `paletteRenderNow` | frontend/js/app-palette.js:933 |
 | `paletteRun` | frontend/js/app-palette.js:105 |
-| `paletteScore` | frontend/js/app-palette.js:580 |
-| `paletteSettingRows` | frontend/js/app-palette.js:528 |
+| `paletteScore` | frontend/js/app-palette.js:589 |
+| `paletteSettingRows` | frontend/js/app-palette.js:537 |
 | `paletteSettleFocus` | frontend/js/app-palette.js:130 |
-| `paletteShown` | frontend/js/app-palette.js:876 |
-| `paletteStartAct` | frontend/js/app-palette.js:515 |
-| `paletteTarget` | frontend/js/app-palette.js:404 |
-| `paletteText` | frontend/js/app-palette.js:214 |
-| `paletteTier` | frontend/js/app-palette.js:616 |
-| `paletteTypedActRows` | frontend/js/app-palette.js:473 |
-| `paletteVocab` | frontend/js/app-palette.js:601 |
-| `paletteWhy` | frontend/js/app-palette.js:688 |
-| `paletteWords` | frontend/js/app-palette.js:562 |
-| `renderPalette` | frontend/js/app-palette.js:819 |
-| `scrollPaletteToActive` | frontend/js/app-palette.js:912 |
+| `paletteShown` | frontend/js/app-palette.js:885 |
+| `paletteStartAct` | frontend/js/app-palette.js:524 |
+| `paletteTarget` | frontend/js/app-palette.js:413 |
+| `paletteText` | frontend/js/app-palette.js:223 |
+| `paletteTier` | frontend/js/app-palette.js:625 |
+| `paletteTypedActRows` | frontend/js/app-palette.js:482 |
+| `paletteVocab` | frontend/js/app-palette.js:610 |
+| `paletteWhy` | frontend/js/app-palette.js:697 |
+| `paletteWords` | frontend/js/app-palette.js:571 |
+| `renderPalette` | frontend/js/app-palette.js:828 |
+| `scrollPaletteToActive` | frontend/js/app-palette.js:921 |
 
 ### frontend/js/app-reset.js (5)
 
@@ -7985,12 +7978,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `notesRailClamp` | frontend/js/notes-rail-spy.js:178 |
-| `notesRailKeyWidth` | frontend/js/notes-rail-spy.js:184 |
-| `notesRailMark` | frontend/js/notes-rail-spy.js:93 |
+| `notesRailClamp` | frontend/js/notes-rail-spy.js:179 |
+| `notesRailKeyWidth` | frontend/js/notes-rail-spy.js:185 |
+| `notesRailMark` | frontend/js/notes-rail-spy.js:94 |
 | `notesSpyActive` | frontend/js/notes-rail-spy.js:34 |
 | `notesSpyPick` | frontend/js/notes-rail-spy.js:46 |
-| `notesSpySchedule` | frontend/js/notes-rail-spy.js:84 |
+| `notesSpySchedule` | frontend/js/notes-rail-spy.js:85 |
 
 ### frontend/js/notes-sidebar.js (9)
 
@@ -8386,6 +8379,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `openPhoneMoreSheet` | frontend/js/phone-more.js:15 |
+
+### frontend/js/phone-settings-jump.js (2)
+
+| Name | File:line |
+|---|---|
+| `buildSettingsJumpList` | frontend/js/phone-settings-jump.js:39 |
+| `echoSettingsPaneTitle` | frontend/js/phone-settings-jump.js:30 |
 
 ### frontend/js/phone-shell-late.js (2)
 
@@ -8966,7 +8966,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `maintenanceSay` | frontend/js/settings-controls-maintenance.js:19 |
 | `makeMaintenanceShortcut` | frontend/js/settings-controls-maintenance.js:116 |
 | `openMaintenanceFolder` | frontend/js/settings-controls-maintenance.js:107 |
-| `openTaskLog` | frontend/js/settings-controls-maintenance.js:333 |
+| `openTaskLog` | frontend/js/settings-controls-maintenance.js:334 |
 | `openUninstallSteps` | frontend/js/settings-controls-maintenance.js:127 |
 | `previewTheme` | frontend/js/settings-controls-maintenance.js:207 |
 | `releaseThemeHold` | frontend/js/settings-controls-maintenance.js:214 |
@@ -35592,7 +35592,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28651)
+## Tests (28657)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38194,6 +38194,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_notes_rail_resize.py | 4 |
 | tests/test_notes_rows_719.py | 10 |
 | tests/test_notes_scroll_cost_334.py | 5 |
+| tests/test_notes_scroll_l508.py | 1 |
 | tests/test_notes_section_crossfade_l414.py | 2 |
 | tests/test_notes_section_fade.py | 2 |
 | tests/test_notes_select_tick.py | 4 |
@@ -38436,6 +38437,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_palette_place_first_ui32.py | 2 |
 | tests/test_palette_recents_l43.py | 3 |
 | tests/test_palette_remind_row_198.py | 2 |
+| tests/test_palette_reuse_l521.py | 2 |
 | tests/test_palette_setting_rows_keywords_l499.py | 3 |
 | tests/test_palette_synonyms.py | 5 |
 | tests/test_panel_corner_1552.py | 2 |
@@ -38877,6 +38879,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_help_lazy_1029.py | 4 |
 | tests/test_settings_ia.py | 8 |
 | tests/test_settings_index_layout_free.py | 2 |
+| tests/test_settings_jump_lazy_l516.py | 2 |
 | tests/test_settings_lag_1696.py | 5 |
 | tests/test_settings_nav_fold.py | 5 |
 | tests/test_settings_no_sideways.py | 4 |
@@ -38886,7 +38889,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_settings_pane_actions.py | 3 |
 | tests/test_settings_pane_hooks_1207.py | 2 |
 | tests/test_settings_pane_intro.py | 2 |
-| tests/test_settings_panes_675.py | 11 |
+| tests/test_settings_panes_675.py | 12 |
 | tests/test_settings_panes_indexed_1111.py | 1 |
 | tests/test_settings_path_wording.py | 1 |
 | tests/test_settings_personas_sh12.py | 2 |
@@ -40082,12 +40085,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:888 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4349 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4094 |
-| Needs hardware | docs/roadmap/LEDGER.md:227 |
+| Needs hardware | docs/roadmap/LEDGER.md:226 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:223 |
+| Owner calls | docs/roadmap/LEDGER.md:222 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4266 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3983 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4417 |
@@ -40269,7 +40272,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:231 |
+| Plan session briefs | docs/roadmap/LEDGER.md:230 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:617 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2564 |
@@ -40331,25 +40334,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:40 |
-| chat | docs/roadmap/LEDGER.md:247 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:331 |
+| chat | docs/roadmap/LEDGER.md:246 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:330 |
 | documents | docs/roadmap/LEDGER.md:114 |
-| documents | docs/roadmap/LEDGER.md:271 |
+| documents | docs/roadmap/LEDGER.md:270 |
 | general | docs/roadmap/LEDGER.md:193 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:235 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:343 |
+| graph | docs/roadmap/LEDGER.md:234 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:342 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4111 |
 | mindmap | docs/roadmap/LEDGER.md:164 |
-| mindmap | docs/roadmap/LEDGER.md:283 |
+| mindmap | docs/roadmap/LEDGER.md:282 |
 | timeline | docs/roadmap/LEDGER.md:173 |
-| timeline | docs/roadmap/LEDGER.md:307 |
+| timeline | docs/roadmap/LEDGER.md:306 |
 | ui-modernisation | docs/roadmap/LEDGER.md:167 |
-| ui-modernisation | docs/roadmap/LEDGER.md:295 |
+| ui-modernisation | docs/roadmap/LEDGER.md:294 |
 | whiteboard | docs/roadmap/LEDGER.md:102 |
-| whiteboard | docs/roadmap/LEDGER.md:259 |
+| whiteboard | docs/roadmap/LEDGER.md:258 |
 | world-class | docs/roadmap/LEDGER.md:175 |
-| world-class | docs/roadmap/LEDGER.md:319 |
+| world-class | docs/roadmap/LEDGER.md:318 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2732 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2783 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2890 |
