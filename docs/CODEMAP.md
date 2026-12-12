@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9613, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13516, test files 3983, tests 28167, plan headings 703, app scripts 43, boot scripts 58, script files 635.
+Counts: frontend functions 9613, frontend ids 2926, CSS sections 557, backend routes 796, backend modules 13567, test files 3984, tests 28189, plan headings 703, app scripts 43, boot scripts 58, script files 635.
 
 ## Frontend functions (9613)
 
@@ -17108,7 +17108,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13516)
+## Backend modules (13567)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19816,6 +19816,66 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `klass` | src/tessellate/ai/composer_mermaid_kinds.py:148 |
 | `pie` | src/tessellate/ai/composer_mermaid_kinds.py:82 |
 | `state` | src/tessellate/ai/composer_mermaid_kinds.py:104 |
+
+### src/tessellate/ai/composer_mermaid_more.py (40)
+
+| Name | File:line |
+|---|---|
+| `_actor` | src/tessellate/ai/composer_mermaid_more.py:428 |
+| `_after` | src/tessellate/ai/composer_mermaid_more.py:97 |
+| `_arrows` | src/tessellate/ai/composer_mermaid_more.py:417 |
+| `_cards` | src/tessellate/ai/composer_mermaid_more.py:145 |
+| `_column_of` | src/tessellate/ai/composer_mermaid_more.py:140 |
+| `_count` | src/tessellate/ai/composer_mermaid_more.py:125 |
+| `_day` | src/tessellate/ai/composer_mermaid_more.py:188 |
+| `_dialogue` | src/tessellate/ai/composer_mermaid_more.py:405 |
+| `_drawn` | src/tessellate/ai/composer_mermaid_more.py:121 |
+| `_kanban` | src/tessellate/ai/composer_mermaid_more.py:164 |
+| `_key` | src/tessellate/ai/composer_mermaid_more.py:401 |
+| `_left_out` | src/tessellate/ai/composer_mermaid_more.py:359 |
+| `_line_day` | src/tessellate/ai/composer_mermaid_more.py:193 |
+| `_lines` | src/tessellate/ai/composer_mermaid_more.py:113 |
+| `_name` | src/tessellate/ai/composer_mermaid_more.py:103 |
+| `_next_period` | src/tessellate/ai/composer_mermaid_more.py:241 |
+| `_period_label` | src/tessellate/ai/composer_mermaid_more.py:249 |
+| `_period_start` | src/tessellate/ai/composer_mermaid_more.py:233 |
+| `_periods` | src/tessellate/ai/composer_mermaid_more.py:271 |
+| `_points` | src/tessellate/ai/composer_mermaid_more.py:204 |
+| `_quadrant` | src/tessellate/ai/composer_mermaid_more.py:365 |
+| `_quadrant_axes` | src/tessellate/ai/composer_mermaid_more.py:351 |
+| `_reply` | src/tessellate/ai/composer_mermaid_more.py:117 |
+| `_says` | src/tessellate/ai/composer_mermaid_more.py:92 |
+| `_scale` | src/tessellate/ai/composer_mermaid_more.py:344 |
+| `_score` | src/tessellate/ai/composer_mermaid_more.py:311 |
+| `_scored` | src/tessellate/ai/composer_mermaid_more.py:325 |
+| `_sequence` | src/tessellate/ai/composer_mermaid_more.py:483 |
+| `_sequence_note` | src/tessellate/ai/composer_mermaid_more.py:471 |
+| `_stems` | src/tessellate/ai/composer_mermaid_more.py:80 |
+| `_stepped` | src/tessellate/ai/composer_mermaid_more.py:443 |
+| `_subject` | src/tessellate/ai/composer_mermaid_more.py:464 |
+| `_totals` | src/tessellate/ai/composer_mermaid_more.py:261 |
+| `_toward` | src/tessellate/ai/composer_mermaid_more.py:438 |
+| `_unit` | src/tessellate/ai/composer_mermaid_more.py:220 |
+| `_words` | src/tessellate/ai/composer_mermaid_more.py:76 |
+| `_xy_lead` | src/tessellate/ai/composer_mermaid_more.py:298 |
+| `_xychart` | src/tessellate/ai/composer_mermaid_more.py:279 |
+| `answer` | src/tessellate/ai/composer_mermaid_more.py:501 |
+| `asks` | src/tessellate/ai/composer_mermaid_more.py:57 |
+
+### src/tessellate/ai/composer_mermaid_more_kinds.py (10)
+
+| Name | File:line |
+|---|---|
+| `_number` | src/tessellate/ai/composer_mermaid_more_kinds.py:53 |
+| `_place` | src/tessellate/ai/composer_mermaid_more_kinds.py:76 |
+| `_quoted` | src/tessellate/ai/composer_mermaid_more_kinds.py:37 |
+| `_said` | src/tessellate/ai/composer_mermaid_more_kinds.py:98 |
+| `_text` | src/tessellate/ai/composer_mermaid_more_kinds.py:24 |
+| `_top` | src/tessellate/ai/composer_mermaid_more_kinds.py:58 |
+| `kanban` | src/tessellate/ai/composer_mermaid_more_kinds.py:41 |
+| `quadrant` | src/tessellate/ai/composer_mermaid_more_kinds.py:81 |
+| `sequence` | src/tessellate/ai/composer_mermaid_more_kinds.py:103 |
+| `xychart` | src/tessellate/ai/composer_mermaid_more_kinds.py:67 |
 
 ### src/tessellate/ai/composer_money.py (103)
 
@@ -26216,7 +26276,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_with_hunks_skipped` | src/tessellate/api/chat_request.py:1003 |
 | `take_up_offer` | src/tessellate/api/chat_request.py:464 |
 
-### src/tessellate/api/chat_said.py (64)
+### src/tessellate/api/chat_said.py (65)
 
 | Name | File:line |
 |---|---|
@@ -26232,11 +26292,11 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_cited_ids` | src/tessellate/api/chat_said.py:831 |
 | `_cited_titles` | src/tessellate/api/chat_said.py:846 |
 | `_closing_name` | src/tessellate/api/chat_said.py:456 |
-| `_composed_lines` | src/tessellate/api/chat_said.py:984 |
+| `_composed_lines` | src/tessellate/api/chat_said.py:998 |
 | `_count_lead` | src/tessellate/api/chat_said.py:201 |
 | `_counted_lead` | src/tessellate/api/chat_said.py:214 |
 | `_current_notes` | src/tessellate/api/chat_said.py:616 |
-| `_diagram_events` | src/tessellate/api/chat_said.py:934 |
+| `_diagram_events` | src/tessellate/api/chat_said.py:946 |
 | `_engine_counts` | src/tessellate/api/chat_said.py:551 |
 | `_engine_stands` | src/tessellate/api/chat_said.py:518 |
 | `_filed_or_counted_events` | src/tessellate/api/chat_said.py:289 |
@@ -26252,6 +26312,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_listed_below` | src/tessellate/api/chat_said.py:504 |
 | `_miss_events` | src/tessellate/api/chat_said.py:590 |
 | `_model_said` | src/tessellate/api/chat_said.py:562 |
+| `_more_diagram_events` | src/tessellate/api/chat_said.py:934 |
 | `_name_documents` | src/tessellate/api/chat_said.py:873 |
 | `_newest_titles` | src/tessellate/api/chat_said.py:443 |
 | `_newest_word` | src/tessellate/api/chat_said.py:415 |
@@ -26266,14 +26327,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_reply_seed` | src/tessellate/api/chat_said.py:372 |
 | `_row_source` | src/tessellate/api/chat_said.py:728 |
 | `_rows_key` | src/tessellate/api/chat_said.py:706 |
-| `_run_title` | src/tessellate/api/chat_said.py:952 |
+| `_run_title` | src/tessellate/api/chat_said.py:966 |
 | `_said_events` | src/tessellate/api/chat_said.py:277 |
 | `_save_ask_turn` | src/tessellate/api/chat_said.py:65 |
 | `_saved_joke_reply` | src/tessellate/api/chat_said.py:389 |
 | `_says_cannot` | src/tessellate/api/chat_said.py:765 |
 | `_search_footer` | src/tessellate/api/chat_said.py:923 |
 | `_sees` | src/tessellate/api/chat_said.py:382 |
-| `_slash_chart` | src/tessellate/api/chat_said.py:968 |
+| `_slash_chart` | src/tessellate/api/chat_said.py:982 |
 | `_stats_chart` | src/tessellate/api/chat_said.py:191 |
 | `_stats_listed` | src/tessellate/api/chat_said.py:536 |
 | `_suggest_events` | src/tessellate/api/chat_said.py:436 |
@@ -26282,7 +26343,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_topic_word` | src/tessellate/api/chat_said.py:785 |
 | `_with_words_only` | src/tessellate/api/chat_said.py:635 |
 | `_worked_kind` | src/tessellate/api/chat_said.py:490 |
-| `acts_on_listed_task` | src/tessellate/api/chat_said.py:993 |
+| `acts_on_listed_task` | src/tessellate/api/chat_said.py:1007 |
 | `reply_panel` | src/tessellate/api/chat_said.py:472 |
 
 ### src/tessellate/api/chat_service.py (23)
@@ -34998,7 +35059,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `enabled` | src/tessellate/search/webstore.py:26 |
 | `remember` | src/tessellate/search/webstore.py:31 |
 
-## Tests (28167)
+## Tests (28189)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35856,6 +35917,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_longer_1029.py | 5 |
 | tests/test_composer_measures_1030.py | 8 |
 | tests/test_composer_mermaid_1466.py | 19 |
+| tests/test_composer_mermaid_more_l_chat_414.py | 22 |
 | tests/test_composer_money_1030.py | 8 |
 | tests/test_composer_money_l320.py | 6 |
 | tests/test_composer_money_total_l716.py | 1 |
