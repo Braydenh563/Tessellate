@@ -354,8 +354,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     )
     if not can_agent:
         #: The composer's own words, said another way each chat (L-chat-393); a model's are its own.
-        #: An answer the brevity words cut (`req.bare`) is said bare, never varied (L-chat-393 with L-chat-420).
-        return (chat_service_composed.varied_events(req, events) if not req.bare and (not t.ollama_running or t.composed) else events), None
+        return (chat_service_composed.said_events(req, events) if not t.ollama_running or t.composed else events), None
     agent_events = _agent_events(req, prepared, t.tools_provider)
     first = _first_agent_event(req, agent_events)
     if first is None or first.get("type") == "unsupported":

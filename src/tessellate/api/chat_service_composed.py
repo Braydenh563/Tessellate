@@ -286,6 +286,12 @@ def _persona_voice(req: _StreamRequest) -> greeting_voice.Voice:
     return greeting_voice.voice_of(*persona_scope.for_request(None if asked else req.question, name, config))
 
 
+def said_events(req: _StreamRequest, events):  # noqa: ANN001, ANN201
+    """The composer's words as said: bare when the brevity words cut them
+    (`req.bare`, L-chat-420), never varied then; otherwise `varied_events`."""
+    return events if req.bare else varied_events(req, events)
+
+
 def varied_events(req: _StreamRequest, events):  # noqa: ANN001, ANN201
     """A no-model turn's events with the composer's own lead said another way
     each chat (`persona_vary`, L-chat-393): the found, nothing-found, count and

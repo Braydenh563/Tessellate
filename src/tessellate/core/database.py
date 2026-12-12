@@ -1827,18 +1827,8 @@ from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved w
 )
 
 # The model names the rest of the code imports from here (the models facade); plain_reason comes from database_base.
-__all__ = [
-    "AuditLog",
-    "BinnedReading",
-    "DocumentLink",
-    "DurableJob",
-    "JobRun",
-    "JobRunLog",
-    "PageRead",
-    "UserPreference",
-    "WhiteboardNode",
-    "plain_reason",
-]
+__all__ = ["AuditLog", "BinnedReading", "DocumentLink", "DurableJob", "JobRun", "JobRunLog"]
+__all__ += ["PageRead", "UserPreference", "WhiteboardNode", "plain_reason"]
 
 
 _SEALED_COLUMNS.update(

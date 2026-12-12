@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13791, test files 4004, tests 28351, plan headings 703, app scripts 43, boot scripts 58, script files 635.
+Counts: frontend functions 9626, frontend ids 2926, CSS sections 557, backend routes 797, backend modules 13792, test files 4004, tests 28351, plan headings 703, app scripts 43, boot scripts 58, script files 635.
 
 ## Frontend functions (9626)
 
@@ -17122,7 +17122,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13791)
+## Backend modules (13792)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26627,31 +26627,31 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_address` | src/tessellate/api/chat_service.py:507 |
-| `_answer_lines` | src/tessellate/api/chat_service.py:654 |
-| `_asked` | src/tessellate/api/chat_service.py:491 |
-| `_brief` | src/tessellate/api/chat_service.py:617 |
+| `_address` | src/tessellate/api/chat_service.py:506 |
+| `_answer_lines` | src/tessellate/api/chat_service.py:653 |
+| `_asked` | src/tessellate/api/chat_service.py:490 |
+| `_brief` | src/tessellate/api/chat_service.py:616 |
 | `_chat_images` | src/tessellate/api/chat_service.py:205 |
-| `_check_model_prose` | src/tessellate/api/chat_service.py:372 |
+| `_check_model_prose` | src/tessellate/api/chat_service.py:371 |
 | `_choose_events` | src/tessellate/api/chat_service.py:338 |
 | `_composed_chat` | src/tessellate/api/chat_service.py:220 |
-| `_ground_final` | src/tessellate/api/chat_service.py:401 |
+| `_ground_final` | src/tessellate/api/chat_service.py:400 |
 | `_held_turn` | src/tessellate/api/chat_service.py:119 |
-| `_interactive_lines` | src/tessellate/api/chat_service.py:634 |
-| `_lines_for` | src/tessellate/api/chat_service.py:648 |
+| `_interactive_lines` | src/tessellate/api/chat_service.py:633 |
+| `_lines_for` | src/tessellate/api/chat_service.py:647 |
 | `_offered_open` | src/tessellate/api/chat_service.py:293 |
 | `_plan_turn` | src/tessellate/api/chat_service.py:309 |
 | `_prepare` | src/tessellate/api/chat_service.py:58 |
 | `_prime_model_notes` | src/tessellate/api/chat_service.py:327 |
-| `_settle_turn` | src/tessellate/api/chat_service.py:441 |
-| `_skill_lines` | src/tessellate/api/chat_service.py:660 |
-| `_stop_when_gone` | src/tessellate/api/chat_service.py:627 |
-| `_stream_lines` | src/tessellate/api/chat_service.py:463 |
+| `_settle_turn` | src/tessellate/api/chat_service.py:440 |
+| `_skill_lines` | src/tessellate/api/chat_service.py:659 |
+| `_stop_when_gone` | src/tessellate/api/chat_service.py:626 |
+| `_stream_lines` | src/tessellate/api/chat_service.py:462 |
 | `_stream_prepare` | src/tessellate/api/chat_service.py:252 |
-| `_stream_request` | src/tessellate/api/chat_service.py:530 |
-| `_unsaid_greeting` | src/tessellate/api/chat_service.py:431 |
+| `_stream_request` | src/tessellate/api/chat_service.py:529 |
+| `_unsaid_greeting` | src/tessellate/api/chat_service.py:430 |
 | `blocking_turn` | src/tessellate/api/chat_service.py:105 |
-| `stream_lines` | src/tessellate/api/chat_service.py:591 |
+| `stream_lines` | src/tessellate/api/chat_service.py:590 |
 
 ### src/tessellate/api/chat_service_assist.py (15)
 
@@ -26673,32 +26673,33 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_web_events` | src/tessellate/api/chat_service_assist.py:230 |
 | `_web_pages` | src/tessellate/api/chat_service_assist.py:164 |
 
-### src/tessellate/api/chat_service_composed.py (22)
+### src/tessellate/api/chat_service_composed.py (23)
 
 | Name | File:line |
 |---|---|
 | `_app_howto_events` | src/tessellate/api/chat_service_composed.py:268 |
-| `_asked_back_events` | src/tessellate/api/chat_service_composed.py:379 |
+| `_asked_back_events` | src/tessellate/api/chat_service_composed.py:385 |
 | `_compose_for` | src/tessellate/api/chat_service_composed.py:92 |
 | `_compose_over` | src/tessellate/api/chat_service_composed.py:98 |
 | `_composed_events` | src/tessellate/api/chat_service_composed.py:218 |
 | `_composed_grounding_event` | src/tessellate/api/chat_service_composed.py:165 |
 | `_composed_result` | src/tessellate/api/chat_service_composed.py:140 |
-| `_composed_text` | src/tessellate/api/chat_service_composed.py:353 |
+| `_composed_text` | src/tessellate/api/chat_service_composed.py:359 |
 | `_cs` | src/tessellate/api/chat_service_composed.py:29 |
 | `_digest_for` | src/tessellate/api/chat_service_composed.py:35 |
 | `_earlier_rows` | src/tessellate/api/chat_service_composed.py:74 |
-| `_in_persona` | src/tessellate/api/chat_service_composed.py:328 |
-| `_missed_events` | src/tessellate/api/chat_service_composed.py:366 |
+| `_in_persona` | src/tessellate/api/chat_service_composed.py:334 |
+| `_missed_events` | src/tessellate/api/chat_service_composed.py:372 |
 | `_path_walk` | src/tessellate/api/chat_service_composed.py:126 |
 | `_persona_voice` | src/tessellate/api/chat_service_composed.py:280 |
 | `_said_none_or_missed` | src/tessellate/api/chat_service_composed.py:260 |
 | `_told_sources` | src/tessellate/api/chat_service_composed.py:59 |
-| `_varied` | src/tessellate/api/chat_service_composed.py:313 |
-| `_web_events_or_down` | src/tessellate/api/chat_service_composed.py:392 |
+| `_varied` | src/tessellate/api/chat_service_composed.py:319 |
+| `_web_events_or_down` | src/tessellate/api/chat_service_composed.py:398 |
 | `_with_next_step` | src/tessellate/api/chat_service_composed.py:191 |
-| `_world_reply` | src/tessellate/api/chat_service_composed.py:347 |
-| `varied_events` | src/tessellate/api/chat_service_composed.py:289 |
+| `_world_reply` | src/tessellate/api/chat_service_composed.py:353 |
+| `said_events` | src/tessellate/api/chat_service_composed.py:289 |
+| `varied_events` | src/tessellate/api/chat_service_composed.py:295 |
 
 ### src/tessellate/api/chat_service_first.py (27)
 
