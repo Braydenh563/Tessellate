@@ -119,6 +119,144 @@
     }
   }
 
+  //: **A selection, or the whole board, is deleted in one request** (L-whiteboard-108: 200 items were 200
+  //: `DELETE`s in series, 61 s, and a Ctrl+Z pressed meanwhile undid an earlier edit). `rows` is `{ kind, item }`.
+  //: One `delete-many`, one state update and one render, inside one recorded gesture; a map topic goes the
+  //: single way unless `all` (Clear), because the last topic of a map is never deleted. The history is held
+  //: shut from the first request until the gesture's step is pushed (`wbUndo` waits on `wbDeleting`), so an Undo
+  //: pressed meanwhile takes this delete back and never an earlier edit.
+  async function wbDeleteItems(rows, { all = false } = {}) {
+    const topics = all ? [] : rows.filter((r) => r.kind === "object" && WB_MAP_KINDS.has(r.item.kind));
+    const bulk = rows.filter((r) => !topics.includes(r) && !wbDeleting.has(`${r.kind}:${r.item.id}`));
+    const hold = [`bulk:${Date.now()}:${Math.random()}`, ...bulk.map((r) => `${r.kind}:${r.item.id}`)];
+    hold.forEach((key) => wbDeleting.add(key));
+    const body = { board_id: window.currentBoardId ?? null, nodes: [], sketches: [], objects: [] };
+    const ends = [];
+    for (const { kind, item } of bulk) {
+      body[WB_KIND_INFO[kind].list].push(item.id);
+      if (kind === "sketch") ends.push(...(wbFmtState.linkEdge?.beforeDelete(item) || []));
+    }
+    try {
+      await wbRecordGesture(async () => {
+        if (bulk.length) {
+          const res = await apiJson("/whiteboard/items/delete-many", { method: "POST", body: JSON.stringify(body) });
+          wbDropDeleted(res);
+          const gone = new Set(body.sketches);
+          await wbFmtState.linkEdge?.afterDelete(ends.filter((end) => !gone.has(end.sketchId)));
+          wbScheduleRender();
+        }
+        for (const { item } of topics) await wbDeleteObject(item);
+      });
+      return true;
+    } catch {
+      await fetchWhiteboardState();
+      wbScheduleRender();
+      toast(voiceLine("failed", "delete that"), true, { action: ["Try again", () => wbDeleteItems(rows, { all })] });
+      return false;
+    } finally {
+      hold.forEach((key) => wbDeleting.delete(key));
+    }
+  }
+
+  //: What `delete-many` answered, taken off the board: the cards and sketches asked for, the objects it took
+  //: (a branch's too) and the links that ended on any of them.
+  function wbDropDeleted(res) {
+    const nodes = new Set(res.nodes || []);
+    const sketches = new Set([...(res.sketches || []), ...(res.links || []).map((link) => link.id)]);
+    const objects = new Set((res.deleted || []).map((row) => row.id));
+    wbState.nodes = wbState.nodes.filter((n) => !nodes.has(n.id));
+    wbState.sketches = wbState.sketches.filter((s) => !sketches.has(s.id));
+    wbState.objects = (wbState.objects || []).filter((o) => !objects.has(o.id));
+    const gone = { node: nodes, sketch: sketches, object: objects }[wbSelectedItem?.kind];
+    if (gone?.has(wbSelectedItem.id)) clearWbSelection();
+  }
+
+  //: Undo and Redo of a bulk add or a bulk delete (the same bulk routes): the leading run of plain `create`
+  //: steps (taken off the board with one `delete-many`) or plain `delete` steps (made again with one
+  //: `restore-many`) in a batch. A map topic, a step carrying links or connector ends, and a single step go the
+  //: old way; links are restored as their own run, after the ids they name have been translated.
+  function wbBulkRunOf(pending) {
+    const first = pending[0];
+    if (first?.action !== "create" && first?.action !== "delete") return [];
+    const isLink = (entry) => entry.kind === "sketch" && /"type"\s*:\s*"link-/.test(String(entry.payload?.data ?? ""));
+    const plain = (entry) => {
+      if (entry.action !== first.action || !WB_KIND_INFO[entry.kind]) return false;
+      if (first.action === "delete") {
+        const { payload } = entry;
+        return entry.parentId == null && !entry.links?.length && !entry.edgeEnds?.length && !(entry.kind === "object" && WB_MAP_KINDS.has(payload?.kind)) && isLink(entry) === isLink(first);
+      }
+      const item = wbState[WB_KIND_INFO[entry.kind].list].find((i) => i.id === entry.id);
+      return Boolean(item) && !(entry.kind === "object" && (WB_MAP_KINDS.has(item.kind) || item.parent_id != null));
+    };
+    let n = 0;
+    while (n < pending.length && plain(pending[n])) n++;
+    return n > 1 ? pending.splice(0, n) : [];
+  }
+
+  async function wbApplyBulkRun(run) {
+    if (run[0].action === "delete") {
+      const body = { nodes: [], sketches: [], objects: [] };
+      for (const entry of run) body[WB_KIND_INFO[entry.kind].list].push(wbKeepOwnLayer(entry.kind, entry.payload));
+      const res = await apiJson("/whiteboard/items/restore-many", { method: "POST", body: JSON.stringify(body) });
+      return wbBulkMadeAgain(run, res);
+    }
+    const by = (kind) => new Map(wbState[WB_KIND_INFO[kind].list].map((i) => [i.id, i]));
+    const items = { node: by("node"), sketch: by("sketch"), object: by("object") };
+    const body = { board_id: window.currentBoardId ?? null, nodes: [], sketches: [], objects: [] };
+    const asked = new Set(run.filter((e) => e.kind === "sketch").map((e) => e.id));
+    //: The links on each item, read once (not a scan of every sketch per item), each named by one step only.
+    const byEnd = new Map();
+    for (const sketch of wbState.sketches) {
+      if (asked.has(sketch.id) || typeof sketch.data !== "string" || !sketch.data.includes("link-")) continue;
+      let data = null;
+      try { data = JSON.parse(sketch.data); } catch { continue; }
+      if (!data || !String(data.type || "").startsWith("link-")) continue;
+      for (const [id, kind] of [[data.sourceId, data.sourceKind], [data.targetId, data.targetKind]]) {
+        const key = `${kind || "node"}:${id}`;
+        if (!byEnd.has(key)) byEnd.set(key, new Map());
+        byEnd.get(key).set(sketch.id, { ...WB_KIND_INFO.sketch.payload(sketch), id: sketch.id });
+      }
+    }
+    const seen = new Set();
+    const reverse = [];
+    for (const entry of run) {
+      const item = items[entry.kind].get(entry.id);
+      if (!item) continue;
+      item._undoing = true;
+      body[WB_KIND_INFO[entry.kind].list].push(item.id);
+      const links = [...(byEnd.get(`${entry.kind}:${entry.id}`)?.values() || [])].filter((link) => !seen.has(link.id));
+      links.forEach((link) => seen.add(link.id));
+      reverse.push({ action: "delete", kind: entry.kind, payload: WB_KIND_INFO[entry.kind].payload(item), oldId: entry.id, parentId: null, links });
+    }
+    try {
+      wbDropDeleted(await apiJson("/whiteboard/items/delete-many", { method: "POST", body: JSON.stringify(body) }));
+    } catch (err) {
+      for (const list of [wbState.nodes, wbState.sketches, wbState.objects]) for (const item of list) delete item._undoing;
+      throw err;
+    }
+    return reverse;
+  }
+
+  //: The rows `restore-many` made, in the order sent: onto the board, the history told their new ids, and the
+  //: step that takes them off again.
+  function wbBulkMadeAgain(run, res) {
+    const next = { node: 0, sketch: 0, object: 0 };
+    const ids = { node: new Map(), sketch: new Map(), object: new Map() };
+    const reverse = [];
+    for (const entry of run) {
+      const { list } = WB_KIND_INFO[entry.kind];
+      const restored = res[list][next[entry.kind]++];
+      wbState[list].push(restored);
+      if (entry.oldId != null) ids[entry.kind].set(entry.oldId, restored.id);
+      //: Already in the new id space: a later translation must not touch it.
+      const made = { action: "create", kind: entry.kind, id: restored.id };
+      wbStacks.remapSeen.set(made, new Set(["id"]));
+      reverse.push(made);
+    }
+    wbRemapUndoIds(ids.object, ids.sketch, ids.node);
+    return reverse;
+  }
+
   //: One PUT body builder for a node, shared by every call site that saves
   //: one (drag-end, resize-end, bulk-move, grouping), three of those used to
   //: each build the body by hand, and it was exactly that duplication that
@@ -551,12 +689,15 @@
   //: The leading run of plain moves in a batch of undo steps, taken off it, so the
   //: run is put back with one request (`wbApplyMoveRun`); one move goes its own way.
   function wbTakeMoveRun(pending) {
+    const bulk = wbBulkRunOf(pending);
+    if (bulk.length) return bulk;
     let n = 0;
     while (n < pending.length && pending[n].action === "move" && WB_KIND_INFO[pending[n].kind]) n++;
     return n > 1 ? pending.splice(0, n) : [];
   }
 
   async function wbApplyMoveRun(run) {
+    if (run[0].action === "create" || run[0].action === "delete") return wbApplyBulkRun(run);
     const rows = [];
     const reverse = [];
     for (const entry of run) {
@@ -858,6 +999,8 @@
       el.append("div")
         .attr("class", "wb-resize-handle")
         .attr("data-handle", handle)
+        .attr("role", "img")
+        .attr("aria-label", wbNameHandle.label(handle))
         //: **The gesture says it exists.** The rotate grip beside these has
         //: carried a title explaining its own modifier since it was built;
         //: these had none, so double-tapping to fit was real and invisible,
@@ -872,6 +1015,8 @@
     if (kind === "table") return;
     el.append("div")
       .attr("class", "wb-rotate-handle")
+      .attr("role", "img")
+      .attr("aria-label", "Rotate handle")
       .attr("title", wbRotateGripTitle(kind))
       .call(objectRotateDrag());
   }
@@ -1360,5 +1505,5 @@
   //: The file's surface: what other files call (L634).
   //: Private names a sweep drives (scratchpad/ui-sweeps), on an exported name so the shared scope does not grow.
   renderWbObjects.sweep = { wbResizeHandleTitle, wbScheduleStickyDates };
-  Object.assign(window, { wbScheduleRender, wbCloseOrphanedPopovers, wbDeleteSketch, wbDeleteNode, wbDeleteObject, wbResetRotation, wbCardFitHeight, wbFitImage, wbFitToText, wbSaveNode, wbSaveObject, wbSaveMany, wbSketchSetD, wbSketchSetProps, wbTakeMoveRun, wbApplyMoveRun, renderWbObjects });
+  Object.assign(window, { wbScheduleRender, wbCloseOrphanedPopovers, wbDeleteSketch, wbDeleteNode, wbDeleteObject, wbDeleteItems, wbResetRotation, wbCardFitHeight, wbFitImage, wbFitToText, wbSaveNode, wbSaveObject, wbSaveMany, wbSketchSetD, wbSketchSetProps, wbTakeMoveRun, wbApplyMoveRun, renderWbObjects });
 })();

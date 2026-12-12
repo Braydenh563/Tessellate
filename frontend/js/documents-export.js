@@ -413,6 +413,9 @@ main { max-width: none; margin: 0; }
         const iconCss = await docExportHtmlDocument.icons($("doc-preview"), clone);
         docExportClean(clone);
         const images = await docExportInlineImages(clone);
+        //: The page's title line goes when the body opens on a heading of its own, the deck's rule: two h1 (L-documents-194).
+        const titleLine = clone.querySelector(":scope > .doc-preview-title");
+        if (!slides && titleLine?.nextElementSibling?.tagName === "H1") titleLine.remove();
         const savedOn = `${currentDoc.title || "Untitled"} · exported ${new Date().toLocaleDateString()}`;
         const html = slides
           ? docExportHtmlDocument.deck(currentDoc.title, clone, iconCss)

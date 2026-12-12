@@ -67,12 +67,12 @@ def test_the_map_asks_for_it_and_fills_it_back():
     for key in ("note_type", "graph_pin_x", "graph_pin_y", "parent_id", "has_file", "pinned", "map_ids", "tags", "reason", "reason_confidence", "link_type"):
         assert key in fill, key
     canvas = canvas_text()
-    assert "apiJson(endpoint).then(graphFill)" in canvas
+    assert ": apiJson(endpoint)).then(graphFill)" in canvas  # L-graph-58: the plain read joins the dashboard's
 
 
 def test_the_dashboard_shares_the_maps_payload():
     dash = frontend_text("dashboard.js")
-    fetch = dash[dash.index("function fetchDashGraph()") :]
+    fetch = dash[dash.index("function fetchDashGraph(") :]
     fetch = fetch[: fetch.index("\n}\n")]
     assert 'apiJson("/graph?slim=1"' in fetch
 

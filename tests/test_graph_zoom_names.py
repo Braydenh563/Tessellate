@@ -39,7 +39,7 @@ def _run(script: str):
 
 KIT = (
     "const gcTab = {}; const gcVisibleAtTime = () => true; const GC = { gcVisibleAtTime };\n"
-    + "".join(_const(n) for n in ("GC_LINE_CELL", "GC_LABEL_ZOOM_SHARE", "GC_RING_ANGLES"))
+    + "".join(_const(n) for n in ("GC_LINE_CELL", "GC_LABEL_ZOOM_SHARE", "GC_RING_ANGLES", "GC_DOT_CROWD", "GC_DOT_CROWD_MIN"))
     + "const gcClipT = [0, 1];\n"
     + "".join(
         _function(n)

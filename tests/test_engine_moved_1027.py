@@ -95,9 +95,16 @@ def test_a_first_time_user_gets_the_plain_question(client, hf_cache):
 
 def test_an_answered_question_asks_nothing_more(client, hf_cache):
     _old_copy(hf_cache, BGE)
-    answered = client.put("/preferences", json={"semantic_auto_install": False})
+    # Only a write that says it answers settles the question (L-world-class-943).
+    answered = client.put("/preferences", json={"semantic_auto_install": False, "answered": "semantic"})
     assert answered.status_code == 200
     assert client.get("/preferences").json()["semantic_engine_moved"] is None
+
+
+def test_a_plain_write_of_the_switch_is_not_an_answer(client, hf_cache):
+    _old_copy(hf_cache, BGE)
+    client.put("/preferences", json={"semantic_auto_install": False})
+    assert client.get("/preferences").json()["semantic_engine_moved"] == {"vectors": "kept", "download": "about 130 MB"}
 
 
 def test_the_notice_and_the_welcome_card_use_the_server_s_words():

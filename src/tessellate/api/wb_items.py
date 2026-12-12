@@ -39,6 +39,14 @@ def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
 def create_node(
     node_in: WhiteboardNodeBase, db: Session = Depends(get_session)
 ) -> WhiteboardNode:
+    node = _add_node(db, node_in)
+    db.commit()
+    db.refresh(node)
+    return node
+
+
+def _add_node(db: Session, node_in: WhiteboardNodeBase) -> WhiteboardNode:
+    """What `POST /nodes` writes, without the commit, shared with `restore-many`."""
     _require_entry(db, node_in.entry_id)
     _require_board(db, node_in.board_id)
     # One card per note per board. Dropping the same note on a board twice is
@@ -68,8 +76,6 @@ def create_node(
         f"note {node.entry_id} on board {node.board_id}",
         payload={"after": _node_state(node), "existing": existing is not None},
     )
-    db.commit()
-    db.refresh(node)
     return node
 
 
@@ -137,6 +143,14 @@ def delete_node(node_id: int, db: Session = Depends(get_session)) -> dict:
 def create_sketch(
     sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session)
 ) -> WhiteboardSketch:
+    sketch = _add_sketch(db, sketch_in)
+    db.commit()
+    db.refresh(sketch)
+    return sketch
+
+
+def _add_sketch(db: Session, sketch_in: WhiteboardSketchIn) -> WhiteboardSketch:
+    """What `POST /sketches` writes, without the commit, shared with `restore-many`."""
     _require_board(db, sketch_in.board_id)
     sketch = WhiteboardSketch(**sketch_in.model_dump())
     try:
@@ -156,8 +170,6 @@ def create_sketch(
         f"drawing on board {sketch.board_id}",
         payload={"after": _sketch_state(sketch)},
     )
-    db.commit()
-    db.refresh(sketch)
     return sketch
 
 
@@ -237,6 +249,28 @@ def _require_diagram_row(db: Session, body: WhiteboardObjectBase) -> None:
 def create_object(
     body: WhiteboardObjectBase, db: Session = Depends(get_session)
 ) -> WhiteboardObjectOut:
+    obj = _add_object(db, body)
+    db.commit()
+    db.refresh(obj)
+    _process_image(db, obj)
+    return _object_to_out(obj)
+
+
+def _process_image(db: Session, obj: WhiteboardObject) -> None:
+    if obj.kind == "image":
+        # Placing an image object on the board is itself the commit, a
+        # whiteboard has no separate staging/save step the way a note or
+        # chat draft does, so this fires immediately (core/media_process.py's
+        # own docstring covers the other three commit points).
+        from tessellate.core import media_process
+
+        media_process.process_referenced_uploads(
+            db, deps.get_config().data_dir / "media", obj.data
+        )
+
+
+def _add_object(db: Session, body: WhiteboardObjectBase) -> WhiteboardObject:
+    """What `POST /objects` writes, without the commit, shared with `restore-many`."""
     _require_board(db, body.board_id)
     _require_object_data(body)
     _require_diagram_row(db, body)
@@ -261,19 +295,7 @@ def create_object(
         f"{obj.kind} on board {obj.board_id}",
         payload={"after": _object_state(obj)},
     )
-    db.commit()
-    db.refresh(obj)
-    if obj.kind == "image":
-        # Placing an image object on the board is itself the commit, a
-        # whiteboard has no separate staging/save step the way a note or
-        # chat draft does, so this fires immediately (core/media_process.py's
-        # own docstring covers the other three commit points).
-        from tessellate.core import media_process
-
-        media_process.process_referenced_uploads(
-            db, deps.get_config().data_dir / "media", obj.data
-        )
-    return _object_to_out(obj)
+    return obj
 
 
 @router.put("/objects/{object_id}", response_model=WhiteboardObjectOut)

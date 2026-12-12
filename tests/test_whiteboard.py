@@ -8,6 +8,8 @@ failure it caught rather than the method it calls, a test called
 
 from __future__ import annotations
 
+import json
+
 from tests._app_js import frontend_text
 import pytest
 from fastapi.testclient import TestClient
@@ -1304,3 +1306,111 @@ def test_a_batch_with_one_missing_item_saves_nothing(board_client, session):
     )
     assert refused.status_code == 404
     assert board_client.get(f"/whiteboard/?board_id={board.id}").json()["objects"][0]["x"] == 5
+
+
+def _bulk_items(board_client, session):
+    """A card, two sketches (one a link from the card to the text box) and a text box on one board."""
+    note = _note(session, "card text")
+    board = _note(session, "a board")
+    node = board_client.post("/whiteboard/nodes", json={"entry_id": note.id, "board_id": board.id, "x": 1, "y": 2}).json()
+    text = board_client.post(
+        "/whiteboard/objects",
+        json={"kind": "text", "data": {"content": "box"}, "board_id": board.id, "x": 5, "y": 6, "width": 100, "height": 40},
+    ).json()
+    sketch = board_client.post("/whiteboard/sketches", json={"data": "M0 0 L10 10", "board_id": board.id, "x": 3, "y": 4}).json()
+    link = board_client.post(
+        "/whiteboard/sketches",
+        json={"data": json.dumps({"type": "link-line", "sourceId": node["id"], "sourceKind": "node", "targetId": text["id"], "targetKind": "object", "d": "M0 0 L9 9"}), "board_id": board.id},
+    ).json()
+    return board, node, text, sketch, link
+
+
+def test_delete_many_removes_a_selection_and_its_links_in_one_request(board_client, session):
+    """L-whiteboard-108: 200 items were 200 DELETEs, in series."""
+    board, node, text, sketch, link = _bulk_items(board_client, session)
+    gone = board_client.post(
+        "/whiteboard/items/delete-many",
+        json={"board_id": board.id, "nodes": [node["id"]], "sketches": [sketch["id"]], "objects": [text["id"]]},
+    )
+    assert gone.status_code == 200, gone.text
+    out = gone.json()
+    assert out["nodes"] == [node["id"]] and out["sketches"] == [sketch["id"]]
+    assert [o["id"] for o in out["deleted"]] == [text["id"]]
+    assert [lk["id"] for lk in out["links"]] == [link["id"]], "the link that ended on a deleted item goes with it, once"
+    state = board_client.get(f"/whiteboard/?board_id={board.id}").json()
+    assert state["nodes"] == [] and state["sketches"] == [] and state["objects"] == []
+
+
+def test_delete_many_is_all_or_nothing_and_scoped_to_its_board(board_client, session):
+    board, node, text, sketch, _link = _bulk_items(board_client, session)
+    other = _note(session, "another board")
+    stale = board_client.post("/whiteboard/items/delete-many", json={"board_id": board.id, "objects": [text["id"], text["id"] + 999]})
+    assert stale.status_code == 404
+    wrong = board_client.post("/whiteboard/items/delete-many", json={"board_id": other.id, "objects": [text["id"]]})
+    assert wrong.status_code == 404, "an item of another board is not deletable through this board"
+    twice = board_client.post("/whiteboard/items/delete-many", json={"board_id": board.id, "objects": [text["id"], text["id"]]})
+    assert twice.status_code == 422
+    nowhere = board_client.post("/whiteboard/items/delete-many", json={"board_id": 99999, "objects": []})
+    assert nowhere.status_code == 404
+    state = board_client.get(f"/whiteboard/?board_id={board.id}").json()
+    assert [o["id"] for o in state["objects"]] == [text["id"]] and len(state["nodes"]) == 1
+
+
+def test_delete_many_takes_a_map_branch_whole(board_client):
+    board = board_client.post("/whiteboard/boards", json={"name": "A map", "type": "map"}).json()
+    nodes = f"/whiteboard/boards/{board['id']}/nodes"
+    root = board_client.post(nodes, json={"kind": "topic", "parent_id": None, "text": "root"}).json()
+    child = board_client.post(nodes, json={"kind": "topic", "parent_id": root["id"], "text": "child"}).json()
+    gone = board_client.post("/whiteboard/items/delete-many", json={"board_id": board["id"], "objects": [root["id"]]}).json()
+    assert {o["id"] for o in gone["deleted"]} == {root["id"], child["id"]}
+
+
+def test_restore_many_makes_every_kind_again_in_order(board_client, session):
+    board, node, text, sketch, _link = _bulk_items(board_client, session)
+    board_client.post(
+        "/whiteboard/items/delete-many",
+        json={"board_id": board.id, "nodes": [node["id"]], "sketches": [sketch["id"]], "objects": [text["id"]]},
+    )
+    back = board_client.post(
+        "/whiteboard/items/restore-many",
+        json={
+            "nodes": [{"entry_id": node["entry_id"], "board_id": board.id, "x": 1, "y": 2}],
+            "sketches": [{"data": "M0 0 L10 10", "board_id": board.id, "x": 3, "y": 4}, {"data": "M1 1 L2 2", "board_id": board.id}],
+            "objects": [{"kind": "text", "data": {"content": "box"}, "board_id": board.id, "x": 5, "y": 6, "width": 100, "height": 40}],
+        },
+    )
+    assert back.status_code == 200, back.text
+    out = back.json()
+    assert [s["data"] for s in out["sketches"]] == ["M0 0 L10 10", "M1 1 L2 2"]
+    assert out["objects"][0]["data"]["content"] == "box" and out["nodes"][0]["x"] == 1
+    state = board_client.get(f"/whiteboard/?board_id={board.id}").json()
+    assert len(state["nodes"]) == 1 and len(state["sketches"]) == 2 and len(state["objects"]) == 1
+
+
+def test_restore_many_writes_none_when_one_is_refused(board_client, session):
+    board = _note(session, "a board")
+    refused = board_client.post(
+        "/whiteboard/items/restore-many",
+        json={
+            "sketches": [{"data": "M0 0 L10 10", "board_id": board.id}],
+            "objects": [{"kind": "text", "data": {"content": "box"}, "board_id": 99999}],
+        },
+    )
+    assert refused.status_code == 404
+    left = board_client.get(f"/whiteboard/?board_id={board.id}").json()
+    assert left["sketches"] == []
+
+
+def test_bulk_routes_refuse_a_caller_with_no_token(app_state):
+    """A stranger gets 401 from both, before the body is read (the generic walk in
+    test_every_route_is_locked covers them too; this names them)."""
+    from tessellate.api import routes_auth
+    from tessellate.api.app import create_app
+
+    client = TestClient(create_app())
+    made = client.post("/auth/setup", json={"password": "correct horse battery"})
+    assert made.status_code in (200, 201)
+    routes_auth._active_tokens.clear()
+    for path in ("/whiteboard/items/delete-many", "/whiteboard/items/restore-many"):
+        refused = client.post(path, json={})
+        assert refused.status_code == 401, path

@@ -32,7 +32,7 @@ from tessellate.ai.embeddings import (
 )
 from tessellate.core import cjk
 from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks, own_vocabulary, related_match, title_rank
+from tessellate.search import long_question, matrix_hooks, own_vocabulary, quantifier, related_match, title_rank
 from tessellate.search import query as query_understanding
 from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
@@ -1675,7 +1675,7 @@ def _search(
 
     entries = _without_private(entries)
     match_info = _match_info(entries, sem_scores, kw_terms)
-    entries = meaning_floor(entries, match_info, kw_terms)
+    entries = meaning_floor(quantifier.without_quantifier(entries, match_info, subject), match_info, kw_terms)
     #: Not across a scope: a neighbour from another category is exactly the
     #: stray a question about one category must not be answered with.
     if expand_graph and entries and scope is None:

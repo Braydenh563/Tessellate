@@ -159,3 +159,11 @@ def lines(
     #: The footer under the answer times the whole wait; this times the work (INBOX 1569).
     say("done", f"Done in {_secs(took):.2f} s of work here; the time under the answer is the whole wait.")
     return out
+
+
+def numbered_cites(text: str, notes: list) -> set[str]:
+    """The notes an answer's own "[1]" marks name, as drawn under it: a
+    model's answer holding [1] got "Cited none of them by line" (deep audit
+    1212 AI row 16)."""
+    picked = {int(n) for n in re.findall(r"\[(\d{1,2})\]", text or "")}
+    return {str(notes[n - 1].get("id")) for n in picked if 1 <= n <= len(notes) and isinstance(notes[n - 1], dict)}

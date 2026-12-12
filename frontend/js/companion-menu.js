@@ -988,9 +988,7 @@
         nameMarkBuddyWay(buddy, dx > 0 ? "1" : "-1");
         buddy.dataset.turn = dx > 0 ? "r" : "l";
         nameMarkBuddyBlend(buddy, () => buddy.classList.add("nmb-walking"), NMB_CURVE.blend);
-        nmbTempo.seen = 0;
-        clearTimeout(nmbTempo.timer);
-        nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 0);
+        nmb.tempoNow();
         const walk = buddy.animate([{ translate: "0px 0px" }, { translate: `${dx}px 0px` }], { duration: ms, easing: NMB_CURVE.swing, fill: "forwards" });
         nmb.anim = walk;
         let over = false;

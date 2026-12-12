@@ -327,7 +327,10 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
     #: `ai/recognise.py` (CHAT_PLAN decision 46), so "in March" and "since
     #: Friday" count too.
     window = _window(text) if re.search(_COUNT, text) else None
-    if window is not None and not _SUBJECT_AFTER.search(text):
+    #: "notes I wrote on Tuesday" ends on its window, not a subject: the "on" is
+    #: the day's, so the window is taken out before looking (L-world-class-937).
+    bare = re.sub(re.escape(window[2].lower()) + r"\W*$", "", text) if window else text
+    if window is not None and not _SUBJECT_AFTER.search(bare):
         return _recent_count(session, window)
     if _asks(text, _COUNT, r"\bnotes?\b") and not _SUBJECT_AFTER.search(text):
         return _note_count(session)

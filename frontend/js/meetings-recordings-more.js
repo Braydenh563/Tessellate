@@ -403,26 +403,32 @@
         const kept = document.createElement("p");
         kept.className = "status";
         kept.setAttribute("role", "status");
+        //: A status line is rewritten whole, its error style with it (L-world-class-947): a fault said once is not still red after a good choice.
+        const say = (text, bad = false) => {
+          kept.textContent = text;
+          kept.classList.toggle("error", bad);
+        };
         const sync = () => {
-          const a = Number(start.input.value);
-          const b = Number(end.input.value);
-          kept.textContent = b > a ? `Keeps ${meetingClockText(a)} to ${meetingClockText(b)} (${meetingClockText(b - a)}) as a new recording.` : "The end must come after the start.";
-          save.disabled = !(b > a) || (a === 0 && b === total);
+          const [a, b] = [start, end].map(recordingTrimAt);
+          if (b > a) say(`Keeps ${meetingClockText(a)} to ${meetingClockText(b)} (${meetingClockText(b - a)}) as a new recording.`);
+          else say("The end must come after the start.", true);
+          //: Unchanged is within one slider step of each end: a "trim" of less than a step is a near copy, not a trim.
+          save.disabled = !(b > a) || (a < RECORDING_TRIM_STEP && total - b < RECORDING_TRIM_STEP);
         };
         const bar = document.createElement("div");
         bar.className = "row right space-dialog-actions";
         const cancel = smallButton("Cancel", "Keep the recording as it is", close);
         const save = smallButton("ph:scissors Save the trim", "Save the part kept as a new recording", async () => {
           save.disabled = true;
+          say("");
           setLabel(kept, "ph:spin Trimming…");
           try {
-            const made = await trimRecording(rec, Number(start.input.value), Number(end.input.value));
+            const made = await trimRecording(rec, recordingTrimAt(start), recordingTrimAt(end));
             close();
             await renderRecordings();
             toastAction(`Saved “${made.title}”. The original is kept.`, "Show", () => openRecordings(made.id));
           } catch (error) {
-            kept.textContent = error.message || "Couldn't trim that recording.";
-            kept.classList.add("error");
+            say(error.message || "Couldn't trim that recording.", true);
             save.disabled = false;
           }
         }, false);
@@ -435,24 +441,29 @@
     });
   }
 
+  //: **The last stop is the true end** (L-world-class-947): the slider steps in tenths of a second, so its max is the
+  //: length rounded up to a step and a value read past the length is the length (a 4950 ms take kept 4900 before).
+  const RECORDING_TRIM_STEP = 100;
+  const recordingTrimAt = (field) => Math.min(Number(field.input.value), field.total);
   function recordingTrimField(label, value, total, id) {
     const input = document.createElement("input");
     input.type = "range";
     input.min = "0";
-    input.max = String(total);
-    input.step = "100";
-    input.value = String(value);
+    input.max = String(Math.ceil(total / RECORDING_TRIM_STEP) * RECORDING_TRIM_STEP);
+    input.step = String(RECORDING_TRIM_STEP);
+    input.value = String(value >= total ? input.max : value);
     const out = document.createElement("output");
     out.className = "recording-trim-at";
     out.htmlFor = id;
+    const field = { input, total };
     const show = () => {
-      out.textContent = meetingClockText(Number(input.value));
+      out.textContent = meetingClockText(recordingTrimAt(field));
     };
     input.addEventListener("input", show);
     show();
-    const row = meetingFormRow(label, input, id);
-    row.appendChild(out);
-    return { row, input };
+    field.row = meetingFormRow(label, input, id);
+    field.row.appendChild(out);
+    return field;
   }
 
   //: The cut is made on the server (L632): the page sends the two ends and

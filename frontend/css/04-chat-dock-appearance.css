@@ -2714,16 +2714,16 @@ label.setting-check,
      this app drew an accent-coloured halo behind their words. Found by
      measuring the documents sidebar's "Where are my documents kept?" after it
      was restyled: computed `background-color: rgba(0, 0, 0, 0)` and
-     `box-shadow: color(srgb 0.27 0.39 0.94 / 0.25) 0px 2px 10px`, which reads
-     on screen as a soft filled pill around a link. */
+     `box-shadow: color(srgb 0.27 0.39 0.94 / 0.25) 0px 2px 10px`, a soft pill
+     around a link. */
   box-shadow: none;
-  padding: 0 0.1em;
+  padding: var(--space-1) 0.1em;
+  margin-block: calc(var(--space-1) * -1);
   font: inherit;
   color: var(--accent-text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
-  text-decoration-skip-ink: auto;
   cursor: pointer;
 }
 

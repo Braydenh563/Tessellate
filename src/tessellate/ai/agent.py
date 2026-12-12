@@ -487,7 +487,7 @@ def _budget_events(spend, state: _TurnState, loop: _Loop) -> list[dict]:  # noqa
             "detail": spend.exceeded(),
             "rounds": loop.round_number + 1,
             "tokens": spend.spent_tokens,
-            "wrote": sorted(state.ran_writes),
+            "wrote": sorted(state.ran_writes | set(state.parked)),
         },
         {"type": "answer", "delta": f"I stopped here: {spend.exceeded()}"},
     ]
@@ -840,7 +840,7 @@ def _exhausted_events(
     # from an answer: the skill runner marks the step stalled rather than
     # ticking it off, and the chat UI offers Continue instead of making the
     # user type "carry on".
-    limit = {"type": "limit", "reason": "rounds", "rounds": loop.round_number + 1, "wrote": sorted(state.ran_writes)}
+    limit = {"type": "limit", "reason": "rounds", "rounds": loop.round_number + 1, "wrote": sorted(state.ran_writes | set(state.parked))}  # a call waiting on its card is still what the run did (b96a94ce1 split it from ran_writes)
     over_budget = spend is not None and spend.exceeded()
     if loop.stuck and not over_budget and (yield from stuck_answer(ollama, plan.agent_model, mode, state, card, show_plan, limit)):
         return

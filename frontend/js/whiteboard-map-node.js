@@ -151,15 +151,13 @@ function wbBuildMapNode(el, d) {
       // fire: the same `stopPropagation` the card editor above needs, and
       // for the same reason.
       event.stopPropagation();
-      //: **Enter is a new line in the name** (the owner, 2026-10-10:
-      //: "Pressing enter when typing on a mindmap node makes a new node
-      //: instead of a new line"). A topic's name wraps (`pre-wrap`), so a
-      //: second line is a real thing to want; plain Enter is the browser's
-      //: own line break. The branch gestures stay one key away while typing,
-      //: each committing the name first (the blur below saves it): Tab adds
-      //: a child, Alt+Enter a sibling below, Ctrl+Enter a parent, Shift+Enter a sibling above
-      //: (the canvas's own Enter and Shift+Enter, MINDMAP_PLAN 3), and
-      //: Escape, a press elsewhere or Ctrl+S's blur keep the name.
+      //: **Enter commits the name, Shift+Enter is a new line** (L-mindmap-32,
+      //: the convention of every map tool; it reverses the owner's 2026-10-10
+      //: request that plain Enter be a line break, which cost the keyboard
+      //: path a keystroke). A second Enter, on the now-selected topic, adds
+      //: the sibling. While typing: Tab adds a child, Alt+Enter a sibling
+      //: below, Alt+Shift+Enter above, Ctrl+Enter a parent, and Escape, a
+      //: press elsewhere or Ctrl+S's blur keep the name.
       const id = Number(this.closest(".wb-object")?.dataset.id);
       //: **Ctrl+Z on a topic just added, its name untouched, takes the topic
       //: away** (L-world-class-672): the editor holds focus and keeps the
@@ -235,10 +233,15 @@ wbBuildMapNode.keys = function (event, id) {
     event.preventDefault();
     this.blur();
     if (id) wbMapInsertParent(id);
-  } else if (event.key === "Enter" && (event.altKey || event.shiftKey)) {
+  } else if (event.key === "Enter" && event.altKey) {
+    //: Alt+Enter a sibling below, Alt+Shift+Enter above.
     event.preventDefault();
     this.blur();
-    if (id) wbMapAddSibling(id, { above: event.shiftKey && !event.altKey });
+    if (id) wbMapAddSibling(id, { above: event.shiftKey });
+  } else if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey && !event.isComposing) {
+    //: Plain Enter commits the name (L-mindmap-32); Enter again, on the selected topic, adds the sibling. Shift+Enter is the browser's own line break.
+    event.preventDefault();
+    this.blur();
   } else if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "z") {
     //: **Ctrl+Z on a topic just added, nothing typed, takes the topic away**
     //: (undo sweep 2026-11-30: the field had no history, so the press did

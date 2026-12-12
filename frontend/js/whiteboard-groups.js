@@ -79,7 +79,7 @@
         rows.push({ kind: entries[i].kind, item: entries[i].item });
       }
       await wbSaveMany(rows);
-      toast(voiceLine("done", "Grouped"));
+      wbAnnounce("Grouped.");
     });
     wbUpdateContextBar();
   });
@@ -118,7 +118,7 @@
       }
       await wbSaveMany(entries);
     });
-    toast(voiceLine("done", "Ungrouped"));
+    wbAnnounce("Ungrouped.");
     wbUpdateContextBar();
   });
 

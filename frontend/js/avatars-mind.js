@@ -574,11 +574,13 @@
       read: () => window.innerWidth * window.innerHeight,
       write: (now) => {
         clearTimeout(timer);
-        timer = setTimeout(() => {
+        //: The act starts on a page just laid out (L-general-439: the hand-over's first read settled the resized
+        //: page in the timer, 97.8ms forced at 4x).
+        timer = setTimeout(() => nmb.afterClean(() => {
           if (now > area * 1.3) nameMarkBuddyReact("window_maximised");
           else if (now < area / 1.3) nameMarkBuddyReact("window_restored");
           area = now;
-        }, 300);
+        }), 300);
       },
     });
     document.addEventListener("fullscreenchange", () => nameMarkBuddyReact(document.fullscreenElement ? "window_maximised" : "window_restored"));

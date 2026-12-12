@@ -175,14 +175,14 @@ function gcKeepStraight(s, nodes) {
     //: A failed read is not an empty graph. Reported class of bug: the map
     //: drew "Nothing to map yet" over a notebook full of linked notes because
     //: the only thing distinguishing the two was a null this returned silently.
-    //: See `surfaceFailed` in navigation.js.
+    //: See `surfaceFailed` in navigation.js. The plain map joins the dashboard's read in flight, as a copy (a render rewrites edge ends; L-graph-58).
     //: A reload of a map already shown that takes a while says so: a thin
     //: line under the count from 400 ms (audit 1029 G30). The first visit
     //: has its glow (`gcArriving`).
     const stats = s.shown ? document.getElementById("graph-stats") : null;
     const slow = stats && setTimeout(() => stats.setAttribute("aria-busy", "true"), 400);
     gcSpawnWorker(s);
-    const data = await apiJson(endpoint).then(graphFill).catch(() => null);
+    const data = await (endpoint === "/graph?slim=1" ? fetchDashGraph(true).then(structuredClone) : apiJson(endpoint)).then(graphFill).catch(() => null);
     clearTimeout(slow);
     stats?.removeAttribute("aria-busy");
     s.refitPending = false;

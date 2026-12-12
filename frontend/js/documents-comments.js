@@ -720,7 +720,9 @@
     if (!surface) return;
     const { from, to } = surface.selection();
     const selected = surface.text.slice(from, to);
-    const insert = selected ? `==${selected}== %%%%` : "%%%%";
+    //: A remark is on some words; the other selection commands say so too (audit 1212).
+    if (!selected) return toast("Select some text first.", "info");
+    const insert = `==${selected}== %%%%`;
     docReplaceRange(surface, from, to, insert);
     //: The caret between the two `%%` pairs, so the first thing typed is the
     //: remark itself. Counted from the end of what was inserted rather than

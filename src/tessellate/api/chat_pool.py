@@ -19,6 +19,7 @@ from tessellate.ai import composer, composer_frame, composer_intent, composer_li
 from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
+from tessellate.api import study_sets
 from tessellate.core import deps
 from tessellate.core.database import Entry, like_escape, writes
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -652,7 +653,9 @@ def _holding(session: Session, hits: list, terms: list[str], skip: set[tuple[str
         if ("document" if hit.kind == "document" else "board", hit.ref_id) in skip:
             continue
         doc = documents_repo.find(session, hit.ref_id) if hit.kind == "document" else None
-        if doc is not None and doc.deleted_at is None and _holds_every(f"{doc.title} {doc.content}", terms):
+        #: A quiz or deck made from the notes is the app's, not something the person wrote: never a source
+        #: for "what do I know" (L-chat-477); named by its title it still comes in (`_named_rows`).
+        if doc is not None and doc.deleted_at is None and not study_sets.marked(doc) and _holds_every(f"{doc.title} {doc.content}", terms):
             docs.append(doc)
         elif hit.kind != "document":
             boards.append(hit.ref_id)
@@ -689,7 +692,8 @@ def _window_documents(session: Session, found: "_Found") -> list[dict]:
     too (INBOX 1739). Read by the composer and the model alike (decision 75)."""
     if found.mode != "window" or not found.window:
         return []
-    rows = [_document_row(d, session) for d in documents_repo.made_between(session, found.window[0], found.window[1], WINDOW_DOCUMENTS)]
+    made = documents_repo.made_between(session, found.window[0], found.window[1], WINDOW_DOCUMENTS)
+    rows = [_document_row(d, session) for d in made if not study_sets.marked(d)]
     for row in rows:
         row["attached"] = False
     return rows

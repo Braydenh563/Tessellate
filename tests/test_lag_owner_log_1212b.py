@@ -60,3 +60,61 @@ console.log(JSON.stringify(run("LAG.queue").map((e) => e.cause)));
 """
     )
     assert out == ["pointerover on div#whiteboard-container", "pointerup on div#whiteboard-container"]
+
+
+def test_glide_strip_animates_before_it_writes_the_glide_properties() -> None:
+    # The resize write phase (prefs.js runResizeJobs) ran `strip.animate` after the `--glide-*`
+    # writes: animate on a pseudo-element settles style first, a pass over every descendant that
+    # inherits the properties (3.4 to 10.3 ms UpdateLayoutTree at 4x, L-world-class-952). Started
+    # before the writes it finds style clean; the frame paints both together.
+    source = (JS / "shell-reminders.js").read_text(encoding="utf-8")
+    start = source.index("const draw = (seen) =>")
+    draw = source[start : source.index("const place = (move)", start)]
+    assert draw.index("strip.animate(") < draw.index('strip.style.setProperty(`--glide-${k}`')
+    assert draw.index("strip.animate(") < draw.index('strip.classList.add("has-glide")')
+def _avatars() -> str:
+    return "".join(p.read_text(encoding="utf-8") for p in sorted(JS.glob("avatars*.js")))
+
+
+def test_b_companion_tempo_kick_reads_after_layout() -> None:
+    # L-general-439, dashboard with the companion, a window resize at 4x: a kick of the pacer
+    # (`setTimeout(nameMarkBuddyTempo, 0)`, an act or walk starting) read `getAnimations` in a timer,
+    # 89.8 ms forced style of 912 elements. Every kick now waits for the layout hook (`nameMarkBuddyTempoLaid`).
+    src = _avatars()
+    assert "setTimeout(nameMarkBuddyTempo," not in src
+    kick = src[src.index("nmb.tempoNow = ") :]
+    assert "setTimeout(nameMarkBuddyTempoLaid, 0)" in kick[: kick.index("};")]
+    assert src.count("nmb.tempoNow()") >= 4 and "setTimeout(nameMarkBuddyTempo," not in (JS / "companion-travel.js").read_text(encoding="utf-8") + (JS / "companion-menu.js").read_text(encoding="utf-8")
+
+
+def test_c_window_refit_reads_after_layout() -> None:
+    # L-general-439: the resize's refit ran 150 ms on in a timer and its controls read
+    # (`nameMarkBuddyControlsIn`, `checkVisibility`) laid out the resized page: 94.6 ms forced, 937 elements.
+    sync = (JS / "avatars-sync.js").read_text(encoding="utf-8")
+    assert "setTimeout(nameMarkBuddyRefit" not in sync
+    assert "nmb.afterLayout(nameMarkBuddyRefit)" in sync
+
+
+def test_d_timer_acts_start_after_layout() -> None:
+    # L-general-439: a wave at a resting pointer (`nmb-act-wavepointer`) and the window's resize reaction
+    # started their act in a timer; the hand-over's first read (`nameMarkBuddyBlend`, `getAnimations`)
+    # settled the page the app had just written, 97.8 ms forced at 4x on a resize, and the owner's
+    # 234 ms (218 forced) on Notes. Both now start inside `nmb.afterClean` (the wave by `nmb.afterCalm`,
+    # which is afterClean with a calm wait, the hub's cbb18bd58), on a page just laid out.
+    notice = (JS / "avatars-notice.js").read_text(encoding="utf-8")
+    wave = notice[notice.index("nmb.waveRest = ") :]
+    wave = wave[: wave.index("NMB_WAVE_IDLE);")]
+    assert "setTimeout(() => nmb.afterCalm(" in wave
+    mind = (JS / "avatars-mind.js").read_text(encoding="utf-8")
+    react = mind[mind.index("timer = setTimeout(", mind.index("onViewportResize(")) :]
+    assert react.startswith("timer = setTimeout(() => nmb.afterClean(")
+
+
+def test_e_refit_asks_before_it_moves() -> None:
+    # L-general-439, Dashboard resized at 4x: the refit moved the figure (`nameMarkBuddyGo`'s classes restyle its
+    # ~950 elements) and then read the controls under its new place, 59 to 94 ms forced (937 elements) in the
+    # layout hook. The controls are read first; with no `buddy`, `nameMarkBuddyRefitClear` only asks.
+    refit = _fn((JS / "avatars-act.js").read_text(encoding="utf-8"), "nameMarkBuddyRefit")
+    ask = refit.index("const over = nameMarkBuddyRefitClear(null, [x, y]);")
+    assert ask < refit.index("nameMarkBuddyPut(buddy, x, y);") and ask < refit.index("nameMarkBuddyGo(")
+    assert "nameMarkBuddyRefitClear(buddy)) nameMarkBuddyQueuePlace" not in refit

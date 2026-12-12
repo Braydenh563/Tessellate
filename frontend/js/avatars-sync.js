@@ -2,7 +2,7 @@
 // Carved out of avatars.js (L-world-class-914): one wrapped closure that shares `window.AvatarKit` with its siblings.
 (() => {
   const K = window.AvatarKit;
-  const { NMB_EXPR_EVENTS, NMB_SLEEP_MS, characterFor, dropAnimations, nameMarkBuddyAppear, nameMarkBuddyBand, nameMarkBuddyBeat, nameMarkBuddyBellErrand, nameMarkBuddyBuild, nameMarkBuddyChatErrand, nameMarkBuddyCheck, nameMarkBuddyChoose, nameMarkBuddyCovers, nameMarkBuddyDrift, nameMarkBuddyEase, nameMarkBuddyEdges, nameMarkBuddyErrand, nameMarkBuddyGone, nameMarkBuddyHeadAt, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyKeepUp, nameMarkBuddyMotionApply, nameMarkBuddyMoveTo, nameMarkBuddyObstacles, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyPet, nameMarkBuddyPrewarm, nameMarkBuddyReact, nameMarkBuddyRefit, nameMarkBuddyRideBox, nameMarkBuddySchedule, nameMarkBuddyScroller, nameMarkBuddySeed, nameMarkBuddySeen, nameMarkBuddyShape, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStillGood, nameMarkBuddySupported, nameMarkBuddyTab, nameMarkBuddyTempo, nameMarkBuddyTick, nameMarkBuddyWander, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles, nameMarkWarmOwn, nameMood, nmb, nmbTempo, queueNameMarkBuddyCheck } = K;
+  const { NMB_EXPR_EVENTS, NMB_SLEEP_MS, characterFor, dropAnimations, nameMarkBuddyAppear, nameMarkBuddyBand, nameMarkBuddyBeat, nameMarkBuddyBellErrand, nameMarkBuddyBuild, nameMarkBuddyChatErrand, nameMarkBuddyCheck, nameMarkBuddyChoose, nameMarkBuddyCovers, nameMarkBuddyDrift, nameMarkBuddyEase, nameMarkBuddyEdges, nameMarkBuddyErrand, nameMarkBuddyGone, nameMarkBuddyHeadAt, nameMarkBuddyHits, nameMarkBuddyIndexReset, nameMarkBuddyKeepSpots, nameMarkBuddyKeepUp, nameMarkBuddyMotionApply, nameMarkBuddyMoveTo, nameMarkBuddyObstacles, nameMarkBuddyOrigin, nameMarkBuddyPerches, nameMarkBuddyPet, nameMarkBuddyPrewarm, nameMarkBuddyReact, nameMarkBuddyRefit, nameMarkBuddyRideBox, nameMarkBuddySchedule, nameMarkBuddyScroller, nameMarkBuddySeed, nameMarkBuddySeen, nameMarkBuddyShape, nameMarkBuddySpotFor, nameMarkBuddySpots, nameMarkBuddyStillGood, nameMarkBuddySupported, nameMarkBuddyTab, nameMarkBuddyTick, nameMarkBuddyWander, nameMarkBuddyWordsUnder, nameMarkBuddyYoursObstacles, nameMarkWarmOwn, nameMood, nmb, nmbTempo, queueNameMarkBuddyCheck } = K;
   const NMB_NUDGE = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
   function nameMarkBuddyNudge(buddy, dx, dy) {
@@ -52,7 +52,7 @@
       nameMarkBuddyPrewarm(seed);
       //: A new drawing has new animations: looked for again at once.
       nmbTempo.seen = 0;
-      if (!nmbTempo.timer) nmbTempo.timer = setTimeout(nameMarkBuddyTempo, 0);
+      if (!nmbTempo.timer) nmb.tempoNow();
       //: **A new figure looks at once whether it covers a control** (L-general-47): Atlas's shape over the spot "me" chose
       //: covered the status bar's Navigation history and was found only at the next idle look, 7.7 s on, its walk off
       //: (+340 ms/s of main thread) landing in companionperf's idle window in 3 of 4 fresh runs.
@@ -117,7 +117,8 @@
     write: () => {
       nameMarkBuddyKeepUp();
       clearTimeout(nameMarkBuddyResize);
-      nameMarkBuddyResize = setTimeout(nameMarkBuddyRefit, 150);
+      //: Read after layout (L-general-439: in the timer its controls read laid out the resized page, 94.6ms forced at 4x).
+      nameMarkBuddyResize = setTimeout(() => nmb.afterLayout(nameMarkBuddyRefit), 150);
     },
   });
 

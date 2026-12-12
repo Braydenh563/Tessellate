@@ -544,6 +544,49 @@
   color: var(--ink);
 }
 
+/* --- Settings, About, Maintenance (settings-controls-maintenance.js, renderMaintenance; moved from
+   01-forms-settings.css, only this bundle draws it).
+   A check's row is the Health group's `.setting-row`, its label led by a
+   mark whose glyph and tone both say the result (DESIGN.md, "The result of
+   a check on this computer"). A value is a path or a sentence, so it takes
+   the row's remaining width and wraps rather than running past the column.
+   The uninstall dialog's command is one selectable line beside its Copy. */
+.doctor-mark.is-ok {
+  color: var(--ok);
+}
+.doctor-mark.is-warn {
+  color: var(--warn);
+}
+.doctor-mark.is-x {
+  color: var(--error);
+}
+.doctor-row > .setting-control {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.uninstall-steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.uninstall-command-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.uninstall-command {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 /* A row a stated reason holds down: its controls dim, its words do not (453).
    Lazy with the settings code that sets it (settings-appearance.js, -learned.js). */
 .disabled-row {
@@ -552,4 +595,20 @@
 }
 .disabled-row :is(input, select, button) {
   opacity: 0.45;
+}
+
+/* The licence link is a control: it was 15 px tall inline (L-chat-523), now the target token (28, 44 on touch). */
+.model-card-facts a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+}
+
+/* The Learned switches' 9px bleed is held by the box itself: it takes the bleed as padding and gives it back as
+   margin, so the rows sit where they did and the box no longer scrolls sideways (717 over 708 at 1440, 329 over
+   320 at 390: L-chat-523). */
+#learned-switches,
+#learned-switches .learned-switch-stack {
+  margin-inline: calc(-1 * var(--space-3) - 1px);
+  padding-inline: calc(var(--space-3) + 1px);
 }

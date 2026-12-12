@@ -567,3 +567,52 @@ function editorChoiceDialog(message, choices) {
     cancel.focus();
   });
 }
+
+// Code fence steps, out of editor.js (L-world-class-914 size cap); loaded right after it.
+//: Write the rest of a code block after "```lang" and put the caret on its
+//: first line.
+function editorFinishFence(textarea, fence) {
+  const word = String(fence || "").replace(/[^\w#+.-]/g, "");
+  //: One Ctrl+Z takes back the block and its language (L-documents-233): the block the / menu wrote is
+  //: undone and written again with its language, so the pick is no step of its own.
+  if (editorFinishFence.takeBack(textarea)) {
+    editorBlock(textarea, `\`\`\`${word}\n`, "", "\n```", { caretInside: true });
+    return;
+  }
+  const token = editorTokenAt(textarea, "```");
+  if (!token) return;
+  const at = token.start + 3;
+  //: The / menu's Code block writes both fences at once, so no undo step leaves one open
+  //: (L-documents-197); a fence typed by hand is closed here.
+  const closed = String(textarea.value || "").startsWith("\n\n```", textarea.selectionEnd);
+  editorSplice(textarea, at, textarea.selectionStart, closed ? word : `${word}\n\n\`\`\``, {
+    from: word.length + 1,
+    to: word.length + 1,
+  });
+}
+
+//: Take back the block the / menu wrote (and any filter typed after its fence) when the document still has it
+//: in its history; true once the text is what it was before the block. Otherwise whatever was undone is redone.
+editorFinishFence.takeBack = (textarea) => {
+  const start = textarea.codeBlockStart;
+  textarea.codeBlockStart = null;
+  const CM = window.CM6;
+  if (!start || !textarea.view || !CM) return false;
+  let undone = 0;
+  while (undone < 12 && textarea.value !== start.text && CM.commands.undo(textarea.view)) undone += 1;
+  if (textarea.value === start.text) {
+    textarea.setSelectionRange(start.from, start.to);
+    return true;
+  }
+  for (; undone > 0; undone -= 1) CM.commands.redo(textarea.view);
+  return false;
+};
+
+//: A typed "```" at a line start opens the language step (L-documents-236), unless it is a block's closing fence:
+//: an odd number of fences above means the caret is inside one. Typed only: a paste ends in a fence too.
+editorHandleInput.fenceOpens = (textarea, typed) => {
+  const token = typed && editorTokenAt(textarea, "```");
+  if (!token) return false;
+  const above = String(textarea.value || "").slice(0, token.start);
+  return (above.match(/^```/gm) || []).length % 2 === 0;
+};

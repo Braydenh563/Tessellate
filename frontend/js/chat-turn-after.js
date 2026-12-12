@@ -3,6 +3,38 @@
   const Kit = window.ChatTurnKit;
 
 
+  //: A turn stopped before its first word offers the next step: ask again, or
+  //: edit the question, which goes back in the box if the box is empty (L-chat-517).
+  function stoppedNextSteps({ bubble, question }) {
+    const input = $("chat-input");
+    if (input && !input.value.trim()) input.value = question;
+    const edit = () => { input.value = question; restoreFocusTo(input); };
+    (bubble.querySelector(":scope > .msg-role") || bubble).appendChild(
+      chatMessageActions([
+        { label: "ph:arrow-clockwise", title: "Try again", onClick: () => regenerateLastAnswer() },
+        { label: "ph:pencil-simple", title: "Edit the question", onClick: edit },
+        { label: "ph:trash", title: "Delete this message", onClick: () => Kit.removeChatBubble(bubble) },
+      ])
+    );
+  }
+
+  //: A new chat's first save (the checkpoint or the finished turn) makes the address #/chat/<id>,
+  //: so a reload reopens it rather than a new chat (L-chat-549).
+  function chatAddressFor(created) {
+    recordTabVisit("chat", `conv:${created.id}`, created.title || "", { refine: true });
+  }
+
+  //: **Next questions need no model** (CHAT_PLAN decision 21, L-chat-551): a composed answer's own, else the
+  //: composer's draft's from this same turn, else none after a fallback; null (one model call) only when the
+  //: composer had nothing to offer a model answer that stood.
+  function followupsInHand(t) {
+    if (t.meta?.composed) return t.composedNext || [];
+    if (t.composedNext?.length) return t.composedNext;
+    if (t.previewNext?.length) return t.previewNext;
+    return t.stats?.composition?.fallback ? [] : null;
+  }
+  Kit.followupsInHand = followupsInHand;
+
   // The stages after the stream: failure, teardown, painting, saving and the checkpoint.
   Object.assign(Kit.chatSendTurn.stage, {
     // The stream threw: a Stop is quiet, anything else is marked on the timeline and the status line.
@@ -153,7 +185,7 @@
       //: Who wrote it (INBOX 1300 C14), as a badge beside the name in the head.
       const head = bubble.querySelector(".msg-role");
       const model = t.stats?.model || t.meta?.answered_by;
-      finishReply(answerEls, { composed: t.meta?.composed, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped });
+      finishReply(answerEls, { composed: t.meta?.composed, head, model, engine: Boolean(t.meta), bubble, unsupported: t.toolsUnsupportedEvent, trimmed: t.stats?.composition?.history_dropped, clipped: t.stats?.composition?.question_clipped });
       //: An answer's one acting offer, the Ask box's (`digestOffer`): a place's link.
       if (t.chatOffer) ensureModule("askCompose").then(() => digestOffer([...bubble.querySelectorAll(".bubble-answer")].pop(), t.chatOffer)).catch(() => {});
       const answerRaw = timeline.text();
@@ -294,6 +326,7 @@
       // below is the answer. Complaining that the model wrote nothing would be
       // wrong, and the retry button would re-run the choosing turn rather than
       // the skill.
+      if (t.stopped && !t.handoff && !t.asked && !t.toolEvents.length) stoppedNextSteps(t);
       if (!t.stopped && !t.handoff && !t.asked) {
         const note = document.createElement("p");
         note.className = "muted";
@@ -319,7 +352,8 @@
       const { opts, question, bubble, convRef, viewing, answerRaw, turnSources } = t;
       // Per-message actions: one shared list with the reopened-conversation path,
       // see `assistantMessageActions` for why that matters (it places the row).
-      Kit.assistantMessageActions({ bubble, text: answerRaw, question });
+      //: A turn stopped before its first word has its own short row (`stoppedNextSteps`).
+      if (answerRaw) Kit.assistantMessageActions({ bubble, text: answerRaw, question });
       bubble.answerSources = t.meta?.raw_results || [];
       if (opts.priorVersions?.length) {
         Kit.assistantMessageActions.pager(bubble, [...opts.priorVersions, { text: answerRaw, sources: bubble.answerSources, made_at: new Date().toISOString() }]);
@@ -344,6 +378,7 @@
           });
           convRef.id = created.id;
           if (viewing()) {
+            chatAddressFor(created);
             $("chat-title").textContent = created.title;
             renderChatUsage(created.tokens);
           }
@@ -393,7 +428,7 @@
       CLIP_LIMITS.afterAnswer(() => {
         loadRecentQuestions();
         loadMostUsed();
-        Kit.offerFollowups(bubble, question, answerRaw, t.meta?.composed ? t.composedNext : null);
+        Kit.offerFollowups(bubble, question, answerRaw, followupsInHand(t));
         Kit.offerReminder(bubble, question);
       });
     },
@@ -443,7 +478,7 @@
             silent: true,
           });
           convRef.id = created.id;
-          if (viewing()) $("chat-title").textContent = created.title;
+          if (viewing()) chatAddressFor(created), ($("chat-title").textContent = created.title);
           applyPendingChatTitle(created.id, viewing());
           loadConversationList();
         } else if (t.checkpointed || opts.replaceLast) {

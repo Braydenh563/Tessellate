@@ -90,5 +90,27 @@ def test_the_match_reason_folds_last_like_the_low_score():
     # INBOX 728: an icon-only "70% similar" beside a worded one read as two
     # different facts, so the reason chip gives up its words after the rest.
     cards = (_read("note-cards.js") + _read("entry-card.js"))
-    assert 'text.parentElement.matches(".review, .result-reason-chip")' in cards
+    # The Atlas tag offer joined the last group (a gallery card folded it to
+    # a lone icon, tagoffer sweep), so the match is read as a prefix.
+    assert 'text.parentElement.matches(".review, .result-reason-chip' in cards
     assert ".sort((x, y) => isLast(x) - isLast(y))" in cards
+
+
+def test_the_atlas_tag_offer_keeps_its_words_longest():
+    # INBOX 292: the offer is an action named by its words; on a 398px gallery
+    # card it folded to a 24px sparkle while "Untagged" kept its words.
+    cards = _read("note-cards.js")
+    assert '.review, .result-reason-chip, .untagged-ai")' in cards
+
+
+def test_the_facts_line_of_a_card_with_links_can_shrink():
+    """At shrink 0 the line kept its content width inside a 272px card, `fitNoteMetas`
+    saw no overflow to fold, and a suggested tag's buttons sat 43px past the viewport
+    (fonts-a, system font, 1440: errors.js 'off-screen: .suggested-tag-take')."""
+    css = sheets("07-whiteboard-misc.css")
+    rule = re.search(
+        r":has\(> \.entry-links\) > \.entry-meta \{(.*?)\n\}", css, re.S
+    )
+    assert rule, "the card-with-links meta rule moved"
+    flex = re.search(r"^\s*flex:\s*(\d+) (\d+) auto;", rule.group(1), re.M)
+    assert flex and flex.group(2) == "1", flex and flex.group(0)

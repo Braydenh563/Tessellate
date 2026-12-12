@@ -1366,7 +1366,9 @@ header#top-bar select,
   grid-area: title;
   display: -webkit-box;
   width: 100%;
-  min-height: 0;
+  /* The title is the result's link: the target token (28, 44 on touch), the lines centred in it; it was 18 tall (L-chat-545). */
+  min-height: var(--target-min);
+  -webkit-box-pack: center;
   margin: var(--space-1) 0 0;
   padding: 0;
   text-align: left;
@@ -2139,10 +2141,6 @@ header#top-bar select,
   opacity: 1;
 }
 
-@media (hover: none) {
-
-  /* touch has no hover */
-}
 
 #entry-list li {
   padding: 0.8rem 1rem;

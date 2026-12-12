@@ -1005,26 +1005,24 @@
   // single-item one: the two are mutually exclusive by construction
   // (`wbHandleItemClick`/marquee-select always clear one when populating the
   // other), but checking the set first is the honest way to say so.
+  //: Said after a Delete: the walked item's own announcement goes with it (L-whiteboard-114).
+  const wbAnnounceDeleted = (said, count) => wbAnnounce(`Deleted ${said}. ${(count = wbState.nodes.length + wbState.sketches.length + (wbState.objects?.length || 0) - count) ? `${nounCount(count, "item")} left` : "The board is empty"}.`);
+
   function deleteWbSelection() {
     if (wbMultiSelection.size > 0) {
-      //: **One Undo step for the whole selection, deleted one at a time**
-      //: (INBOX 537): it was one step per item, and the deletes ran at once, so a
-      //: link already dropped with its card 404'd and took the wrong entry off.
-      //: Links first, then shapes, cards and boxes.
-      const rank = { sketch: 0, node: 1, object: 2 };
-      const keys = [...wbMultiSelection].sort((a, b) => rank[a.split(":")[0]] - rank[b.split(":")[0]]);
+      //: **One request, one render and one Undo step for the whole selection** (INBOX 537, then
+      //: L-whiteboard-108: it was one `DELETE` per item, 200 for 200). `wbDeleteItems` sends the lot to
+      //: `delete-many`; the server takes a link with its card and a branch with its topic.
+      const rows = [];
+      for (const key of wbMultiSelection) {
+        const sep = key.indexOf(":");
+        const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
+        const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
+        if (item) rows.push({ kind, item });
+      }
       wbMultiSelection.clear();
-      wbRecordGesture(async () => {
-        for (const key of keys) {
-          const sep = key.indexOf(":");
-          const kind = key.slice(0, sep), id = Number(key.slice(sep + 1));
-          const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
-          if (!item) continue;
-          if (kind === "sketch") await wbDeleteSketch(item);
-          else if (kind === "node") await wbDeleteNode(item);
-          else await wbDeleteObject(item);
-        }
-      });
+      if (rows.length) wbAnnounceDeleted(nounCount(rows.length, "item"), rows.length);
+      wbDeleteItems(rows);
       wbApplySelectionHighlight();
       return true;
     }
@@ -1033,6 +1031,7 @@
     const item = (wbState[WB_LIST_BY_KIND[kind]] || []).find((i) => i.id === id);
     clearWbSelection();
     if (!item) return false;
+    wbAnnounceDeleted(wbItemSpokenName(kind, item), 1);
     if (kind === "sketch") wbDeleteSketch(item);
     else if (kind === "node") wbDeleteNode(item);
     else wbDeleteObject(item);

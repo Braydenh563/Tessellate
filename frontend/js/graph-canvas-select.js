@@ -358,7 +358,12 @@
         gcCat.menu(category, event.clientX, event.clientY, s);
         return;
       }
-      if (!node || node.isGroup) return;
+      if (!node) {
+        event.preventDefault();
+        gcShowGroundMenu(event, s);
+        return;
+      }
+      if (node.isGroup) return;
       event.preventDefault();
       gcShowNodeMenu(node, event.clientX, event.clientY, s);
     });
@@ -400,6 +405,39 @@
     //: Reminders), and closed the node menu when the wheel was over the menu
     //: itself.
     s.canvas.addEventListener("wheel", gcCloseNodeMenu, { passive: true });
+  }
+
+  //: **The empty map has a menu of its own** (L-graph-63: right-click gave the
+  //: browser's, and New note here, Fit, Select all and Paste were elsewhere).
+  //: The same recipe as a note's, on the same one-pixel anchor.
+  function gcShowGroundMenu(event, s = gcTab) {
+    const notes = s.nodes.filter((n) => !n.isGroup && gcIsNote(n));
+    const at = { clientX: event.clientX, clientY: event.clientY };
+    const items = [
+      { label: "ph:plus New note here", title: "Add a note on the map at this spot", run: () => openGraphNewNote(at) },
+      {
+        label: "ph:arrows-in Fit to view",
+        title: "Frame every note on the map",
+        run: () => document.getElementById("graph-zoom-fit")?.click(),
+      },
+      {
+        label: "ph:selection-all Select all",
+        title: "Select every note on the map: the selection bar then acts on all of them",
+        run: () => {
+          for (const n of notes) s.selected.add(n.id);
+          gcSelectionChanged(s);
+          gcRequestDraw(s);
+        },
+      },
+      {
+        label: "ph:clipboard-text Paste as a note",
+        title: "What you copied, saved as a new note",
+        run: () => pasteClipboardAsNote(),
+      },
+    ];
+    if (!notes.length) items.splice(2, 1);
+    openMenuAtPoint(items, "Map actions", event.clientX, event.clientY);
+    document.querySelector(".action-menu:not(.hidden)")?.classList.add("graph-node-menu");
   }
 
   //: **The menu at the pointer is the app's own recipe** (DESIGN.md, "A menu at

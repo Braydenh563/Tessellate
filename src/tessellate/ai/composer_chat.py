@@ -205,7 +205,17 @@ _NO_PAIR = [
 
 def comparable(answer: str) -> bool:
     """Whether an answer holds two labelled figures that "Which is higher?" can weigh."""
-    return len(_pairs(answer)) >= 2
+    return len(_amounts(answer)) >= 2
+
+
+_DAYWORD = re.compile(r"^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|^\d", re.I)
+
+
+def _amounts(answer: str) -> list[tuple[str, str, float]]:
+    """The labelled figures that are amounts (money, a percentage or a unit) with unlike values: a
+    count of reps or a date is not something "Which is higher?" weighs (L-chat-492)."""
+    found = [p for p in _pairs(answer) if re.search(r"[£$€%]|\d (?:hours?|hrs?|minutes?|mins?|days?|km|miles?|kg|lbs?|pounds?|dollars?|euros?)\b", p[1]) and not _DAYWORD.match(p[0])]
+    return found if len({p[2] for p in found}) >= 2 else []
 
 
 def compare(question: str, history: list[dict] | None, seed: str = "") -> str | None:
