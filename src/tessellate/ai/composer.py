@@ -115,6 +115,13 @@ _PART_AND = re.compile(
 MAX_PARTS = 3
 
 
+def focus(text: str) -> str:
+    """The asking part of a long message, the subject retrieval searches for
+    with the model on or off (CHAT_PLAN decision 75). Here, the front door, so
+    a route does not reach `composer_long` (tests/test_composer_boundary.py)."""
+    return composer_long.focus(text)
+
+
 def asked_parts(question: str) -> list[str]:
     """Every question one message asks, each as typed less its leading "and"
     or "also", in the order asked; or the one. A comparison is one question

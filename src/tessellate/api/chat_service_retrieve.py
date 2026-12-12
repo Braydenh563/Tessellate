@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
-from tessellate.ai import composer_intent, composer_links, composer_long
+from tessellate.ai import composer_intent, composer_links
 from tessellate.ai import (
     intent,
     notebook_stats,
@@ -159,7 +159,7 @@ def _search_notes(session: Session, question: str, found: _Found, attached: list
     #: CC" also finds the notes that say Cloud Computing, B7).
     found.meaning_loading, found.meaning_off = _meaning_loading(), _cs()._meaning_off()
     #: A long message is searched for on its asking sentences, as the composer reads it (decision 75).
-    question = composer_intent.without_event_window(_slips_put_right(composer_long.focus(question)))
+    question = composer_intent.without_event_window(_slips_put_right(composer.focus(question)))
     hit = search_manager.retrieve_detailed(
         session, glossary.expand(question, _glossary(session)), deps.get_embeddings(), limit=search_manager.widened_limit(widen),
         locale=locale, unscoped=widen > 0,
