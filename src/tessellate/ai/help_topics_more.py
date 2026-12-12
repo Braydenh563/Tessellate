@@ -307,7 +307,7 @@ MORE_TOPICS: list[dict] = [
             "find by meaning",
         ),
         "body": (
-            "Settings opens from the gear in the top bar or Ctrl+,. Its sections "
+            "Settings opens from the gear in the top bar or Ctrl+,. In Chat, Ask or the popup you can also say turn off spell check, turn on grammar check, turn off the night run, make the text bigger or change my persona to Coach (a near spelling finds the persona); a card names the setting, and Undo puts it back. Its sections "
             "are grouped: AI (Models, Search and index, Personas, Skills, Tools "
             "it can use, What it remembers, What it learned, Web search), "
             "Notebook (Profile, General, Templates, Import & export), Look and "

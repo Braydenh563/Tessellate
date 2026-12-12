@@ -143,6 +143,11 @@ class ChatRequest(BaseModel):
         #: is "I've", INBOX 1590: a phone keyboard types the curly one); the
         #: model and the saved turn still get what was typed (`raw_question`).
         scanned = bounds.squeeze_blanks(typed).replace("\u2019", "'") if isinstance(typed, str) else typed
+        if isinstance(scanned, str):
+            #: "make flashcards from my stats tag" reads as the sentence the study reader knows (L-chat-391).
+            from tessellate.ai import study_say
+
+            scanned = study_say.restate(scanned)
         if isinstance(typed, str) and scanned != typed:
             data = {**data, "question": scanned, "raw_question": typed}
         return data

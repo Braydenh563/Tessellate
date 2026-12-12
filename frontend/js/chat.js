@@ -200,6 +200,14 @@ function replyOpenNow(event) {
 //: (`commands.open_target`): what you work in opens, a reminder or tag stays put. An unknown kind does nothing.
 function chatOpenActTarget(target) {
   if (!target || target.id == null) return Promise.resolve(false);
+  //: An export is a download, not a page: the markdown file the card named (L-chat-389).
+  if (target.kind === "export" && target.path) {
+    const link = Object.assign(document.createElement("a"), { href: target.path, download: "" });
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return Promise.resolve(true);
+  }
   if (target.kind === "meeting") return ensureModule("meetings").then(() => openMeetingSheet(target.id));
   return ensureModule("libraryList").catch(() => {}).then(() => openLibraryItem({ kind: target.kind, id: target.id }));
 }
