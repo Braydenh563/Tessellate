@@ -2,7 +2,7 @@
 
 Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9641, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13890, test files 4039, tests 28559, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9641, frontend ids 2929, CSS sections 557, backend routes 799, backend modules 13891, test files 4039, tests 28559, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9641)
 
@@ -264,61 +264,61 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendInline` | frontend/js/notes-list.js:1236 |
-| `appendInlineRun` | frontend/js/notes-list.js:999 |
-| `appendPictureBox` | frontend/js/notes-list.js:929 |
-| `appendPlainText` | frontend/js/notes-list.js:1713 |
-| `attachmentCard` | frontend/js/notes-list.js:667 |
-| `attachmentFacts` | frontend/js/notes-list.js:636 |
-| `attachmentKind` | frontend/js/notes-list.js:627 |
-| `boardEmbedRef` | frontend/js/notes-list.js:1316 |
-| `boardEmbedTarget` | frontend/js/notes-list.js:1336 |
-| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1253 |
+| `appendInline` | frontend/js/notes-list.js:1237 |
+| `appendInlineRun` | frontend/js/notes-list.js:1000 |
+| `appendPictureBox` | frontend/js/notes-list.js:930 |
+| `appendPlainText` | frontend/js/notes-list.js:1714 |
+| `attachmentCard` | frontend/js/notes-list.js:668 |
+| `attachmentFacts` | frontend/js/notes-list.js:637 |
+| `attachmentKind` | frontend/js/notes-list.js:628 |
+| `boardEmbedRef` | frontend/js/notes-list.js:1317 |
+| `boardEmbedTarget` | frontend/js/notes-list.js:1337 |
+| `bodyWithoutTitleLine` | frontend/js/notes-list.js:1254 |
 | `engineQueryIds` | frontend/js/notes-list.js:274 |
 | `entryNeedsReview` | frontend/js/notes-list.js:297 |
-| `expandAngleAutolinks` | frontend/js/notes-list.js:875 |
-| `fileCard` | frontend/js/notes-list.js:741 |
+| `expandAngleAutolinks` | frontend/js/notes-list.js:876 |
+| `fileCard` | frontend/js/notes-list.js:742 |
 | `fillCategoryOptions` | frontend/js/notes-list.js:161 |
 | `foldNoteToolbarForFirstPaint` | frontend/js/notes-list.js:17 |
 | `heldNoteControl` | frontend/js/notes-list.js:88 |
-| `highlightIconsInto` | frontend/js/notes-list.js:1734 |
-| `highlightInto` | frontend/js/notes-list.js:1761 |
-| `isRemoteImage` | frontend/js/notes-list.js:935 |
-| `isRenderableUrl` | frontend/js/notes-list.js:587 |
-| `linkAppAddresses` | frontend/js/notes-list.js:889 |
+| `highlightIconsInto` | frontend/js/notes-list.js:1735 |
+| `highlightInto` | frontend/js/notes-list.js:1762 |
+| `isRemoteImage` | frontend/js/notes-list.js:936 |
+| `isRenderableUrl` | frontend/js/notes-list.js:588 |
+| `linkAppAddresses` | frontend/js/notes-list.js:890 |
 | `liveQueryIds` | frontend/js/notes-list.js:225 |
-| `loadEmbedDocuments` | frontend/js/notes-list.js:1449 |
+| `loadEmbedDocuments` | frontend/js/notes-list.js:1450 |
 | `matchesSearch` | frontend/js/notes-list.js:466 |
 | `matchesTagCount` | frontend/js/notes-list.js:443 |
 | `meaningEngineMissing` | frontend/js/notes-list.js:321 |
-| `noteEditedTime` | frontend/js/notes-list.js:1797 |
+| `noteEditedTime` | frontend/js/notes-list.js:1798 |
 | `noteFormMayClose` | frontend/js/notes-list.js:61 |
 | `noteQueryIsEmpty` | frontend/js/notes-list.js:425 |
-| `noteRowFor` | frontend/js/notes-list.js:1863 |
+| `noteRowFor` | frontend/js/notes-list.js:1864 |
 | `noteSemanticLoaded` | frontend/js/notes-list.js:460 |
-| `noteSortName` | frontend/js/notes-list.js:1801 |
-| `notesScroller` | frontend/js/notes-list.js:1844 |
+| `noteSortName` | frontend/js/notes-list.js:1802 |
+| `notesScroller` | frontend/js/notes-list.js:1845 |
 | `openNoteEditor` | frontend/js/notes-list.js:106 |
-| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1970 |
-| `paginateNotesForDisplay` | frontend/js/notes-list.js:1936 |
+| `orderedNotesForCurrentView` | frontend/js/notes-list.js:1971 |
+| `paginateNotesForDisplay` | frontend/js/notes-list.js:1937 |
 | `parseNoteQuery` | frontend/js/notes-list.js:331 |
-| `readableUrl` | frontend/js/notes-list.js:905 |
-| `remoteImageNote` | frontend/js/notes-list.js:939 |
-| `renderInlineMarkdown` | frontend/js/notes-list.js:955 |
-| `renderNoteInline` | frontend/js/notes-list.js:1625 |
-| `renderNoteText` | frontend/js/notes-list.js:1464 |
-| `renderWindowed` | frontend/js/notes-list.js:1874 |
+| `readableUrl` | frontend/js/notes-list.js:906 |
+| `remoteImageNote` | frontend/js/notes-list.js:940 |
+| `renderInlineMarkdown` | frontend/js/notes-list.js:956 |
+| `renderNoteInline` | frontend/js/notes-list.js:1626 |
+| `renderNoteText` | frontend/js/notes-list.js:1465 |
+| `renderWindowed` | frontend/js/notes-list.js:1875 |
 | `resolveCategoryChoice` | frontend/js/notes-list.js:189 |
-| `resolveWikiTarget` | frontend/js/notes-list.js:1344 |
+| `resolveWikiTarget` | frontend/js/notes-list.js:1345 |
 | `restoreFocusTo` | frontend/js/notes-list.js:72 |
 | `restoreNoteControl` | frontend/js/notes-list.js:94 |
-| `safeHref` | frontend/js/notes-list.js:850 |
+| `safeHref` | frontend/js/notes-list.js:851 |
 | `showNotesFilter` | frontend/js/notes-list.js:308 |
-| `sortEntries` | frontend/js/notes-list.js:1805 |
+| `sortEntries` | frontend/js/notes-list.js:1806 |
 | `swapNoteRows` | frontend/js/notes-list.js:136 |
-| `unlatex` | frontend/js/notes-list.js:785 |
-| `wikiForms` | frontend/js/notes-list.js:1282 |
-| `wikiStem` | frontend/js/notes-list.js:1300 |
+| `unlatex` | frontend/js/notes-list.js:786 |
+| `wikiForms` | frontend/js/notes-list.js:1283 |
+| `wikiStem` | frontend/js/notes-list.js:1301 |
 
 ### frontend/js/notes-list-view.js (30)
 
@@ -17147,7 +17147,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (13890)
+## Backend modules (13891)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -24117,13 +24117,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `stored_repeat` | src/tessellate/ai/recognise_reminders.py:45 |
 | `window_start` | src/tessellate/ai/recognise_reminders.py:213 |
 
-### src/tessellate/ai/recognise_units.py (3)
+### src/tessellate/ai/recognise_units.py (4)
 
 | Name | File:line |
 |---|---|
-| `_unit` | src/tessellate/ai/recognise_units.py:22 |
-| `below_zero` | src/tessellate/ai/recognise_units.py:242 |
-| `counted_noun` | src/tessellate/ai/recognise_units.py:235 |
+| `_unit` | src/tessellate/ai/recognise_units.py:24 |
+| `below_zero` | src/tessellate/ai/recognise_units.py:244 |
+| `counted_noun` | src/tessellate/ai/recognise_units.py:237 |
+| `without_clock_style` | src/tessellate/ai/recognise_units.py:256 |
 
 ### src/tessellate/ai/recognise_windows.py (80)
 
@@ -24634,15 +24635,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Sources` | src/tessellate/ai/source_check.py:91 |
-| `_number_key` | src/tessellate/ai/source_check.py:85 |
-| `_unbacked_names` | src/tessellate/ai/source_check.py:191 |
-| `_unbacked_numbers` | src/tessellate/ai/source_check.py:179 |
-| `_without_computed` | src/tessellate/ai/source_check.py:232 |
-| `heads_up` | src/tessellate/ai/source_check.py:240 |
-| `prompt_clock` | src/tessellate/ai/source_check.py:166 |
-| `sources_from_messages` | src/tessellate/ai/source_check.py:152 |
-| `unbacked_claims` | src/tessellate/ai/source_check.py:223 |
+| `Sources` | src/tessellate/ai/source_check.py:90 |
+| `_number_key` | src/tessellate/ai/source_check.py:84 |
+| `_unbacked_names` | src/tessellate/ai/source_check.py:190 |
+| `_unbacked_numbers` | src/tessellate/ai/source_check.py:178 |
+| `_without_computed` | src/tessellate/ai/source_check.py:231 |
+| `heads_up` | src/tessellate/ai/source_check.py:239 |
+| `prompt_clock` | src/tessellate/ai/source_check.py:165 |
+| `sources_from_messages` | src/tessellate/ai/source_check.py:151 |
+| `unbacked_claims` | src/tessellate/ai/source_check.py:222 |
 
 ### src/tessellate/ai/speakers.py (3)
 

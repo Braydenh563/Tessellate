@@ -7,6 +7,8 @@ currency rates stay in `utilities` with their date.
 
 from __future__ import annotations
 
+import re
+
 
 # --- units and currencies (the tables `ai/utilities.py` converts with) -------------
 
@@ -245,3 +247,12 @@ def below_zero(kind: str, value: float) -> str:
     if value >= 0 or kind not in ("length", "mass", "area", "volume"):
         return ""
     return f"\nNote: A {kind} is never below zero, so this converts the number as typed."
+
+
+#: "the 24 hour clock" names a way of telling time, not a quantity of hours.
+_CLOCK_STYLE = re.compile(r"\b(?:12|24)[ -]?(?:hour|hr|h)s?(?=[ -]?(?:clock|time|format|notation)\b)", re.IGNORECASE)
+
+
+def without_clock_style(text: str) -> str:
+    """`text` with each "24 hour clock" phrase blanked, so its 24 is not read as a figure."""
+    return _CLOCK_STYLE.sub(" ", text)
