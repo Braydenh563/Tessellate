@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Chat: every confirm card names what it changes (the note's title, the category, tag, setting and new value), not "Delete category" or "Change a setting"; 46 confirm tools checked by one test (L-chat-508).
 - Models: model names are capped at 200 characters (a 300k name was echoed whole in the error), /models/warm-filing says whether a warm-up was queued, and tool labels reach the model without their icon prefix (L-chat-519, 520, 521).
 - Chat: a model silent for over 5 seconds no longer ends the turn with "viewing is not defined" and an empty saved answer; the waiting heartbeat reads the turn's own `viewing` (L-chat-507).
 - Chat: "which notes are linked" counts links stored in the links table, not only those written in the text (it said none with six), and a summary of a checklist-only note names its items ("Five items, three still open: Passport, ...") instead of "Only a title" (L-chat-475, L-chat-476).

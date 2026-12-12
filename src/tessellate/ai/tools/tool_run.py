@@ -21,61 +21,8 @@ from tessellate.core.logbuffer import safe_value
 from tessellate.ai.tools.tool_table import TOOLS
 from tessellate.ai.tools._common import off_pane
 from tessellate.ai.tools.tool_sets import WRITE_TOOLS, tool_enabled
-from tessellate.ai.tools.tool_read import _named
+from tessellate.ai.tools.tool_confirm import confirm_label  # noqa: F401  (re-exported)
 from tessellate.ai.tools.tool_failure import handler_failure
-
-def _confirm_move_notes(arguments: dict) -> str:
-    count = len(arguments.get("ids") or [])
-    where = f"the category “{arguments['category']}”" if arguments.get("category") else f"the space “{arguments.get('space', '?')}”"
-    return f"Move {count} note{'' if count == 1 else 's'} to {where}"
-
-
-#: The sentence on the confirm button for each tool that parks for a yes:
-#: what will happen, not the tool's name. Includes the writes and reaches-out
-#: that park once a turn has read text from outside (SEC-02).
-_CONFIRM_LABELS = {
-    "delete_note": lambda a: f"Move note #{a.get('note_id', '?')} to the recycle bin",
-    "delete_tag": lambda a: f"Remove the tag “{a.get('name', '?')}” from every note",
-    "move_notes": _confirm_move_notes,
-    "delete_skill": lambda a: f"Delete the saved skill “{a.get('name', '?')}”",
-    "move_board_item": lambda a: f"Move {a.get('kind', 'item')} #{a.get('item_id', '?')} on the board",
-    "edit_board_item": lambda a: f"Change {a.get('kind', 'item')} #{a.get('item_id', '?')} on the board",
-    "delete_board_item": lambda a: f"Take {a.get('kind', 'item')} #{a.get('item_id', '?')} off the board",
-    "edit_note": lambda a: f"Change note #{a.get('note_id', '?')}", "edit_document": lambda a: f"Change document #{a.get('document_id', '?')}",
-    "create_note": lambda a: "Make a new note",
-    "save_skill": lambda a: f"Save the skill “{a.get('name', '?')}”",
-    "set_reminder": lambda a: "Set a repeating reminder" if str(a.get("recurring") or "none").lower() in ("daily", "weekly", "monthly") else "Set a reminder",
-    "read_url": lambda a: f"Open {a.get('url', 'a web page')}",
-    "web_search": lambda a: f"Search the web for “{a.get('query', '?')}”",
-    **_common.BROWSER_CONFIRMS,
-}
-
-
-#: The confirm sentences that name one note, said with its title when the
-#: note can be read (audit 1029 C47: "Move note #12 to the recycle bin").
-_CONFIRM_NAMED = {
-    "delete_note": "Move {note} to the recycle bin",
-    "edit_note": "Change {note}",
-}
-
-
-def confirm_label(name: str, arguments: dict, session: Session | None = None) -> str:
-    """Human sentence for the UI's confirm button (destructive tools)."""
-    if session is not None and name in _CONFIRM_NAMED:
-        try:
-            note = _named(_common._require_note(session, arguments))
-        #: AttributeError: a session that cannot look notes up (a stub) gets
-        #: the plain label; a label never stops the call.
-        except (_common.ToolError, KeyError, TypeError, ValueError, AttributeError):
-            note = None
-        if note:
-            return _CONFIRM_NAMED[name].format(note=note)
-    label = _CONFIRM_LABELS.get(name)
-    if label:
-        return label(arguments)
-    words = name.replace("_", " ")
-    return f"{words[:1].upper()}{words[1:]}"
-
 
 def _ai_actor(name: str, model: str | None) -> str:
     """`ai:<tool>@<model>`: the note's History says which model made a change
