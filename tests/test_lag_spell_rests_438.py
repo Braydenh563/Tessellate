@@ -63,7 +63,13 @@ process.stdout.write(JSON.stringify({
 }));
 """
     )
-    assert _node(code) == {"stars": True, "tea": True, "juggle": False, "starsAndJuggle": False, "starsWalking": False}
+    assert _node(code) == {
+        "stars": True,
+        "tea": True,
+        "juggle": False,
+        "starsAndJuggle": False,
+        "starsWalking": False,
+    }
 
 
 @needs_node
@@ -72,7 +78,9 @@ def test_the_rest_holds_the_figure_loops_under_a_spell_and_never_the_spell() -> 
     code = (
         "const atlasTailCalm = { rest: {} };\nlet resting = true;\n"
         "atlasTailCalm.resting = () => resting;\n"
-        + _block(LIFE, "atlasTailCalm.rest.sync = (box, state) => {", "//: **The emblem holds its breath")
+        + _block(
+            LIFE, "atlasTailCalm.rest.sync = (box, state) => {", "//: **The emblem holds its breath"
+        )
         + r"""
 const mk = (name) => ({ animationName: name, playState: "running",
   effect: { getComputedTiming: () => ({ iterations: Infinity }) },
@@ -129,7 +137,10 @@ later.shift()();
 process.stdout.write(JSON.stringify({ spell, after: { asked, drawn } }));
 """
     )
-    assert _node(code) == {"spell": {"asked": 0, "drawn": 0, "again": 1}, "after": {"asked": 1, "drawn": 1}}
+    assert _node(code) == {
+        "spell": {"asked": 0, "drawn": 0, "again": 1},
+        "after": {"asked": 1, "drawn": 1},
+    }
 
 
 def test_every_spell_keyframe_is_named_for_the_rest_to_leave_playing() -> None:
@@ -140,5 +151,7 @@ def test_every_spell_keyframe_is_named_for_the_rest_to_leave_playing() -> None:
     spells = re.findall(r"^\s{4}(\w+): \{ spell:", ACTS, re.M)
     assert {"stars", "tea", "knit"} <= set(spells)
     for spell in spells:
-        names = re.findall(rf"#nm-buddy\.nmb-act-{spell}\b[^{{]*\{{[^}}]*animation:\s*([\w-]+)", css)
+        names = re.findall(
+            rf"#nm-buddy\.nmb-act-{spell}\b[^{{]*\{{[^}}]*animation:\s*([\w-]+)", css
+        )
         assert all(n.startswith("atl-ds-") or n == "none" for n in names), (spell, names)

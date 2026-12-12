@@ -60,4 +60,9 @@ process.stdout.write(JSON.stringify({ inTimer, inFrame, stale, fresh: acts }));
     )
     run = subprocess.run(["node", "-e", code], capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-1500:]
-    assert json.loads(run.stdout) == {"inTimer": 0, "inFrame": ["wavepointer"], "stale": 0, "fresh": ["wavepointer"]}
+    assert json.loads(run.stdout) == {
+        "inTimer": 0,
+        "inFrame": ["wavepointer"],
+        "stale": 0,
+        "fresh": ["wavepointer"],
+    }
