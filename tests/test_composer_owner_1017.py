@@ -3,6 +3,8 @@ through `/chat/stream` with no model, as the owner met it."""
 
 from __future__ import annotations
 
+import re
+
 from datetime import date
 import json
 
@@ -73,7 +75,7 @@ def test_a_test_message_is_acknowledged_as_a_test(ai_client, session):
 
 def test_the_capability_rundown_is_composed_and_sized_to_the_request():
     """B10: the rundown was one stored answer and called itself Atlas. It is
-    now composed: it names itself Atlas's assistant, says how to reach Atlas
+    now composed: it names itself Atlas (L-chat-558), says how to reach Atlas
     (connect a model), varies, and is shorter or longer as asked."""
     from tessellate.ai import capability
 
@@ -94,17 +96,16 @@ def test_the_capability_rundown_is_composed_and_sized_to_the_request():
     assert "I'm" not in pro.split("\n")[0], pro
 
 
-def test_who_are_you_says_it_is_the_assistant_not_atlas(ai_client, session):
-    """B10: the composer is Atlas's assistant; Atlas is the model. Asked who it
-    is, it says so, and every identity line stays in that voice."""
+def test_who_are_you_says_it_is_atlas_in_one_identity_sentence(ai_client, session):
+    """B10 said "Atlas's assistant"; the intent moved (L-chat-558, the hub's decision 2026-12-12,
+    after the owner's "still says atlas's assistant"): the composer says it is Atlas, its own name,
+    never Atlas's assistant, and names itself once per reply."""
     for table in (composer_smalltalk.SOCIAL, composer_smalltalk.SOCIAL_PROFESSIONAL):
         for line in table["who"]:
-            assert "assistant" in line.lower(), line
-        #: INBOX 1705: "what can you do" is Atlas speaking, so only "who are you" keeps the assistant's voice.
-        for line in table["who"]:
-            assert not line.startswith(("I'm Atlas.", "I am Atlas.", "Atlas,", "Atlas ", "Atlas.")), line
+            assert "Atlas" in line and "assistant" not in line.lower(), line
+            assert len(re.findall(r"\bAtlas\b", line)) == 1, line
     text = _ask(ai_client, "who are you", notes_only=True, use_tools=False)["text"]
-    assert "assistant" in text.lower(), text
+    assert "Atlas" in text and "assistant" not in text.lower(), text
 
 
 def test_the_rundown_follows_the_length_the_person_asked_for(ai_client, session):

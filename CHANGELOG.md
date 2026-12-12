@@ -6,6 +6,13 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: one fallback per answer: an out-of-domain answer drops a second "nothing found" paragraph, and a month or weekday no longer reads as a name the notes lack, so "what is happening on 24 November" is a plain date list (L-chat-557).
+- Chat: citation numbers run first mention within each tier, direct matches before link-only notes; the audit's "1, 1, 6, 2, 7, 3, 4, 5" is pinned as that rule (L-chat-556).
+- Chat: the no-model engine says "I'm Atlas" (was "Atlas's assistant"), and answers lose the bare "So,", "Right," and "Well," lead-ins (L-chat-558).
+- Chat: informal spellings read right: of two speller readings the known word wins ("clowd" is cloud), and "I rite" is "I write" (L-chat-497).
+- Chat: "add a card to the Japan board" asks which note and a named board takes the card; "make a table of my budget" says a model is needed; "show me the graph" opens the graph, not chart help (L-chat-500).
+- Chat: acts read ordinary phrasings through one synonym table ("shelve the boiler note", "mark it as urgent", "jump to settings", "condense the note"); every class tested reads at least 17 of 20, up from 9 to 16 (L-chat-531).
+- Chat: one whole-notebook scanner: the money and checklist pools read through `composer_money.recorded_notes`; the copy in `chat_pool` is gone (2 files, 12 lines fewer; L-chat-506).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 

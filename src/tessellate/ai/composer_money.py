@@ -1341,16 +1341,16 @@ SCAN_PAGE = 400
 SCAN_HITS = 400
 
 
-def recorded_notes(list_page) -> list:  # noqa: ANN001
-    """The newest notes that record an amount or a measure. `list_page` is
-    `manager.list_entries` bound to a session; scanning stops at `SCAN_HITS`
-    hits, never at the first page (second eye F1: a notebook past 400 notes
-    answered "no amounts")."""
+def recorded_notes(list_page, holds=None) -> list:  # noqa: ANN001
+    """The newest notes `holds` is true of (by default, that record an amount or a measure). `list_page` is
+    `manager.list_entries` bound to a session; scanning stops at `SCAN_HITS` hits, never at the first page
+    (second eye F1: a notebook past 400 notes answered "no amounts"). `chat_pool` scans through it too."""
+    holds = holds or (lambda text: bool(re.search(r"\d", text)) and records_amounts(text))
     found: list = []
     offset = 0
     while len(found) < SCAN_HITS:
         page = list_page(limit=SCAN_PAGE, offset=offset)
-        found += [e for e in page if re.search(r"\d", e.content or "") and records_amounts(e.content or "")]
+        found += [e for e in page if holds(e.content or "")]
         if len(page) < SCAN_PAGE:
             break
         offset += SCAN_PAGE
