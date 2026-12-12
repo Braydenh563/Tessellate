@@ -90,7 +90,7 @@
    every tab but its own, see `atlasMotionOK`): not drawn, so nothing of it
    runs. Carried or thrown, as above. */
 :root[data-atlas-lite] .atl-figure-box :is(.atl-orbit-arm, .atl-orbiter, .atl-lw-neb, .atl-lw-neb-front, .atl-lw-tail, .atl-lw-hair, .atl-lw-lower, .atl-lw-root, .atl-ring-spin),
-#nm-buddy.nmb-away :is(.nm-atlas, .nm-atlas *, .atl-lw, .atl-lw-breathe, .atl-lw-root, .atl-figure-box, .nm-buddy-char, .atl-orbits, .atl-orbits *),
+#nm-buddy.nmb-away :is(.nm-atlas, .nm-atlas *, .atl-lw, .atl-lw-breathe, .atl-lw-root, .atl-figure-box, .nm-buddy-char, .atl-orbits, .atl-orbits *, .atl-lw-unturn),
 #nm-buddy.nm-buddy-dragging :is(.atl-lw, .atl-lw-breathe, .atl-orbit-arm, .atl-orbiter) { animation-play-state: paused !important; }
 :root[data-atlas-lite] .atl-orbiter :is(.atl-orbiter-glow, .atl-orbiter-swirl) { display: none; }
 /* Atlas's acts (INBOX 1589), here with the faces so boot CSS stays under its
@@ -475,7 +475,7 @@
   & #nm-buddy.nmb-act-fish .atl-ds-ripple { animation: atl-ds-ripple 2.1s ease-out infinite; }
   & #nm-buddy.nmb-act-fish .atl-ds-ripple-b { animation: atl-ds-ripple 2.1s ease-out -1s infinite; }
   & #nm-buddy.nmb-act-fish .nm-buddy-char { animation: atl-ds-fish-lean 42s ease-in-out infinite; transform: rotate(-3deg); transform-origin: 31px 90px; }
-  & #nm-buddy.nmb-act-fish .atl-figure-box > .atl-orbits { animation: atl-ds-fish-unlean 42s ease-in-out infinite; transform-origin: 31px 90px; }
+  & #nm-buddy.nmb-act-fish :is(.atl-figure-box > .atl-orbits, .atl-lw-unturn) { animation: atl-ds-fish-unlean 42s ease-in-out infinite; transform-origin: 31px 90px; }
   & #nm-buddy.nmb-act-fish .nm-atlas .atl-pupil { animation: atl-ds-fish-eye 42s ease-in-out infinite; }
   & #nm-buddy.nmb-act-fish .nm-atlas .atl-tail { animation: atl-ds-fish-tail 42s ease-in-out infinite; }
   & #nm-buddy.nmb-act-fish .nm-atlas .atl-m-grin { animation: atl-ds-grin-late 42s linear infinite; }
@@ -622,7 +622,7 @@
   & #nm-buddy.nmb-act-journal .atl-ds-scrawl { animation: atl-ds-journal-scrawl 12s linear infinite; }
   /* The lean of a spell turns the figure's one wrapper, not the 24 layers (L-world-class-957): the layers keep the act's lean, the wrapper turns by the rest of it about the poses' origin, the rings turn back. */
   & #nm-buddy.nmb-act-journal .nm-buddy-char { animation: atl-ds-journal-lean 12s ease-in-out infinite; transform: rotate(-5deg); transform-origin: 31px 90px; }
-  & #nm-buddy.nmb-act-journal .atl-figure-box > .atl-orbits { animation: atl-ds-journal-unlean 12s ease-in-out infinite; transform-origin: 31px 90px; }
+  & #nm-buddy.nmb-act-journal :is(.atl-figure-box > .atl-orbits, .atl-lw-unturn) { animation: atl-ds-journal-unlean 12s ease-in-out infinite; transform-origin: 31px 90px; }
   & #nm-buddy.nmb-act-journal .nm-atlas { --atl-sy: 1; }
   & #nm-buddy.nmb-act-journal .nm-atlas .atl-pupil { animation: atl-ds-journal-eye 12s ease-in-out infinite; }
   & #nm-buddy.nmb-act-journal .nm-atlas .atl-tail { animation: atl-ds-journal-tail 6s ease-in-out infinite; }
@@ -632,7 +632,7 @@
   & #nm-buddy.nmb-act-stars .atl-figure .nmb-arm-r { animation: atl-ds-stars-arm 36s ease-in-out infinite; }
   & #nm-buddy.nmb-act-stars .atl-figure .nmb-arm-l { animation: atl-ds-stars-arm-l 36s ease-in-out infinite; }
   & #nm-buddy.nmb-act-stars .nm-buddy-char { animation: atl-ds-stars-lean 36s ease-in-out infinite; transform: rotate(6deg); transform-origin: 31px 90px; }
-  & #nm-buddy.nmb-act-stars .atl-figure-box > .atl-orbits { animation: atl-ds-stars-unlean 36s ease-in-out infinite; transform-origin: 31px 90px; }
+  & #nm-buddy.nmb-act-stars :is(.atl-figure-box > .atl-orbits, .atl-lw-unturn) { animation: atl-ds-stars-unlean 36s ease-in-out infinite; transform-origin: 31px 90px; }
   & #nm-buddy.nmb-act-stars .nm-atlas .atl-pupil { animation: atl-ds-stars-eye 36s ease-in-out infinite; }
   & #nm-buddy.nmb-act-stars .nm-atlas .atl-tail { animation: atl-ds-stars-tail 9s ease-in-out infinite; }
   & #nm-buddy.nmb-act-stars .atl-ds-shoot { animation: atl-ds-stars-shoot 36s linear infinite; }
@@ -645,7 +645,7 @@
   & #nm-buddy.nmb-act-blanket .atl-figure .nmb-arm-r { animation: atl-ds-blanket-arm 30s ease-in-out infinite; }
   & #nm-buddy.nmb-act-blanket .atl-figure .nmb-arm-l { animation: atl-ds-blanket-arm-l 30s ease-in-out infinite; }
   & #nm-buddy.nmb-act-blanket .nm-buddy-char { animation: atl-ds-blanket-lean 6s ease-in-out infinite; transform: rotate(-2deg); transform-origin: 31px 90px; }
-  & #nm-buddy.nmb-act-blanket .atl-figure-box > .atl-orbits { animation: atl-ds-blanket-unlean 6s ease-in-out infinite; transform-origin: 31px 90px; }
+  & #nm-buddy.nmb-act-blanket :is(.atl-figure-box > .atl-orbits, .atl-lw-unturn) { animation: atl-ds-blanket-unlean 6s ease-in-out infinite; transform-origin: 31px 90px; }
   & #nm-buddy.nmb-act-blanket .atl-figure .nmp-blanket { animation: atl-ds-blanket-breath 6s ease-in-out infinite; }
   & #nm-buddy.nmb-act-blanket .nm-atlas .atl-pupil { animation: atl-ds-blanket-eye 30s ease-in-out infinite; }
   & #nm-buddy.nmb-act-blanket .nm-atlas .atl-eye-open { animation: atl-ds-blanket-open 30s linear infinite; }
@@ -666,7 +666,7 @@
   & #nm-buddy.nmb-act-plant .atl-ds-drop:nth-child(3) { animation-delay: -0.53s; }
   & #nm-buddy.nmb-act-plant .atl-ds-leaves { animation: atl-ds-plant-leaves 10s ease-in-out infinite; }
   & #nm-buddy.nmb-act-plant .nm-buddy-char { animation: atl-ds-plant-lean 10s ease-in-out infinite; transform: rotate(-3deg); transform-origin: 31px 90px; }
-  & #nm-buddy.nmb-act-plant .atl-figure-box > .atl-orbits { animation: atl-ds-plant-unlean 10s ease-in-out infinite; transform-origin: 31px 90px; }
+  & #nm-buddy.nmb-act-plant :is(.atl-figure-box > .atl-orbits, .atl-lw-unturn) { animation: atl-ds-plant-unlean 10s ease-in-out infinite; transform-origin: 31px 90px; }
   & #nm-buddy.nmb-act-plant .nm-atlas .atl-pupil { animation: atl-ds-plant-eye 10s ease-in-out infinite; }
   & #nm-buddy.nmb-act-plant .nm-atlas .atl-tail { animation: atl-ds-plant-tail 10s ease-in-out infinite; }
   & #nm-buddy.nmb-act-plant .nm-atlas .atl-m-grin { animation: atl-ds-grin-late 10s linear infinite; }

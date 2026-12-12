@@ -19,6 +19,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
+CHARS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
+JS = ROOT / "frontend" / "js"
 
 # The old curves, (stop, lean deg, sy) from each *-body keyframe; None: not set at that stop.
 OLD = {
@@ -77,10 +79,13 @@ def test_the_wrapper_lean_over_the_static_pose_is_the_old_pose(act: str) -> None
 
 
 @pytest.mark.parametrize("act", SPELLS)
-def test_the_rings_turn_back_by_the_lean(act: str) -> None:
-    # The rings had no lean: the inverse of the wrapper's turn, about the same origin.
+def test_the_rings_and_the_tail_turn_back_by_the_lean(act: str) -> None:
+    # The rings had no lean, and the tail (atlas-life.js drives it; its layer's own animation is
+    # `none !important`) kept the act's static one: the inverse of the wrapper's turn, about the
+    # same origin. The tail's turn-back is a box of its own outside its loop box (atlas.js
+    # `atl-lw-unturn`): on the loop box it would sit inside the tail's flow `rotate`, about its root.
     s, _ = _static(act)
-    rule = re.search(r"#nm-buddy\.nmb-act-" + act + r" \.atl-figure-box > \.atl-orbits \{([^}]*)\}", CSS)
+    rule = re.search(r"#nm-buddy\.nmb-act-" + act + r" :is\(\.atl-figure-box > \.atl-orbits, \.atl-lw-unturn\) \{([^}]*)\}", CSS)
     assert rule and f"animation: atl-ds-{act}-unlean " in rule.group(1)
     assert "transform-origin: 31px 90px" in rule.group(1)
     frames = _keyframes(f"atl-ds-{act}-unlean")
@@ -93,3 +98,20 @@ def test_the_rings_turn_back_by_the_lean(act: str) -> None:
 def test_away_pauses_the_wrapper_and_the_rings() -> None:
     away = re.search(r"#nm-buddy\.nmb-away :is\(([^)]*)\)", CSS).group(1)
     assert ".nm-buddy-char" in away and ".atl-orbits" in away.replace(".atl-orbits *", "")
+
+
+def test_the_tail_sits_in_a_turn_back_box_of_its_own() -> None:
+    # The same 64 by 92 at the same place, so the tail is drawn where it was; no inline origin.
+    draw = (JS / "atlas.js").read_text(encoding="utf-8")
+    assert 'unturn.className = "atl-lw-unturn";' in draw
+    assert "unturn.appendChild(box)" in draw and 'frag.appendChild(name === "tail" ? atlasUnturnBox(box) : box);' in draw
+    assert re.search(r"\.atl-figure-box > \.atl-lw, \.atl-lw-root, \.atl-lw-unturn, \.atl-lw-unturn > \.atl-lw \{ position: absolute; left: 0; top: 0; width: 64px; height: 92px; \}", CHARS)
+
+
+def test_the_hand_over_eases_the_turn_backs_with_the_wrapper() -> None:
+    # Ending a spell eases the wrapper's turn back (nameMarkBuddyBlend); the rings' box and the
+    # tail's are eased with it, or they snapped straight while the wrapper eased and the rings
+    # swung by the whole lean (up to 8 degrees). The rings' planets stay skipped (audit HR1).
+    blend = (JS / "avatars-work.js").read_text(encoding="utf-8")
+    assert 'el.matches(".atl-orbits *")' in blend and 'el.closest(".atl-orbits")' not in blend
+

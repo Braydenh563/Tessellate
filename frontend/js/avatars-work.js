@@ -310,7 +310,9 @@
       const el = anim.effect && anim.effect.target;
       //: Not the rings' planets (audit HR1: a third of the animations read
       //: here): their loops run through every mood and act, never handed back.
-      if (!el || el.closest(".atl-orbits")) continue;
+      //: The rings' own box is eased: a spell turns it back by the figure's
+      //: lean, which is eased here too (L-world-class-957).
+      if (!el || el.matches(".atl-orbits *")) continue;
       const props = new Set();
       for (const frame of anim.effect.getKeyframes()) for (const key of Object.keys(frame)) if (NMB_BLEND_PROPS.includes(key)) props.add(key);
       if (!props.size) continue;
