@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 24 | 0 | 0 | 0 | 24 |
+| ui-modernisation | 0 | 13 | 0 | 0 | 0 | 13 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
-| general | 0 | 71 | 0 | 0 | 0 | 71 |
-| all | 0 | 102 | 0 | 0 | 0 | 102 |
+| general | 0 | 51 | 0 | 0 | 0 | 51 |
+| all | 0 | 71 | 0 | 0 | 0 | 71 |
 
 ## graph
 
@@ -43,23 +43,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-415** `ui-modernisation` open, S: A held date from an unfinished reminder joins the next recurring reminder. From deep-audit-shell 2026-12-12 #1. Evidence: quickadd.js:415-435 qaResume joins held date; recurrence span not counted as date; saved 2027-01-31 vs 2026-12-15
 - [ ] **L-ui-modernisation-419** `ui-modernisation` open, S: Notes filter suggestion list rebuilt per keystroke with forced layout. From deep-audit-shell 2026-12-12 #5. Evidence: 4x CPU 'note 1' 15 long tasks 1121 ms; search-suggest.js:315 fillSearchSuggest 250 ms; debounce settings-wiring.js:1335-1350
 - [ ] **L-ui-modernisation-422** `ui-modernisation` open, M: Find overlay and settings search first open jank; build in idle slices. From deep-audit-shell 2026-12-12 #8. Evidence: Find overlay first open 11 long tasks 849 ms; settings search first query 14 long tasks
-- [ ] **L-ui-modernisation-436** `ui-modernisation` open, S: Capture Save double-click saves the note twice; no in-flight guard. From deep-audit-ux 2026-12-12. Evidence: #1 saveEntry capture-save.js:276; count 212 to 214 per double-click, 3 of 3
-- [ ] **L-ui-modernisation-437** `ui-modernisation` open, S: Notifications bell click opens then hides 20 ms later after first close. From deep-audit-ux 2026-12-12. Evidence: #2 phone-shell.js:285, click-away :310-320; open,closed,closed pattern 2 of 2
-- [ ] **L-ui-modernisation-438** `ui-modernisation` open, S: Library Boards & maps card kebab off-screen on phones (title flex 0 0 20rem). From deep-audit-ux 2026-12-12. Evidence: #3 library-lazy.css:10953; kebab cut 202 px at 390
-- [ ] **L-ui-modernisation-439** `ui-modernisation` open, M: Notes rows with favourite, category, tags clip date and More actions on phones. From deep-audit-ux 2026-12-12. Evidence: #4 .entry-meta.note-meta nowrap 482 px in 358; wrap rule 01-forms-settings.css:6714 only :has(.is-icon)
-- [ ] **L-ui-modernisation-440** `ui-modernisation` open, S: #ai-status-popup opens off the left edge on phones. From deep-audit-ux 2026-12-12. Evidence: #5 left -268px at 390
-- [ ] **L-ui-modernisation-441** `ui-modernisation` open, M: Library Documents dock takes 35% of the screen at 360. From deep-audit-ux 2026-12-12. Evidence: #6 .dock 262 px of 740
-- [ ] **L-ui-modernisation-442** `ui-modernisation` open, M: Mind map task and note controls under touch floor at fit zoom. From deep-audit-ux 2026-12-12. Evidence: #7 .wb-map-task 11 px at 64% zoom
-- [ ] **L-ui-modernisation-443** `ui-modernisation` open, S: Reminders say Delete while toast says moved to bin; no Go to bin. From deep-audit-ux 2026-12-12. Evidence: #9 glossary DESIGN.md:1905-1946
-- [ ] **L-ui-modernisation-444** `ui-modernisation` open, S: Graph legend scrolls with no cue. From deep-audit-ux 2026-12-12. Evidence: #10 #graph-legend max-height 66.56 px, 3 of 9 visible at 390
-- [ ] **L-ui-modernisation-445** `ui-modernisation` open, S: Graph partial-map toast follows to other tabs. From deep-audit-ux 2026-12-12. Evidence: #11 still on Notes at y 636
-- [ ] **L-ui-modernisation-446** `ui-modernisation` open, S: Chat empty-state 4th chip under the dock with no-model banner on phones. From deep-audit-ux 2026-12-12. Evidence: #12 chip y 534..578, dock top 540 at 390x844
-- [ ] **L-ui-modernisation-447** `ui-modernisation` open, S: Reminder form error stays after a successful add via the magic field. From deep-audit-ux 2026-12-12. Evidence: #13 #reminder-form-error and aria-invalid remain
-- [ ] **L-ui-modernisation-448** `ui-modernisation` open, S: Timeline has no page max-width at 2560. From deep-audit-ux 2026-12-12. Evidence: #14 card 2544 px; others cap 1208 to 1800
-- [ ] **L-ui-modernisation-449** `ui-modernisation` open, S: Documents and Skills empty states skip .empty-state; full-width plus in copy. From deep-audit-ux 2026-12-12. Evidence: #15 #doc-empty 'press ＋ New'
-- [ ] **L-ui-modernisation-450** `ui-modernisation` open, S: En dashes in copy (2–3 tags, A–Z). From deep-audit-ux 2026-12-12. Evidence: #16 Library Skills card, Library sort
-- [ ] **L-ui-modernisation-451** `ui-modernisation` open, S: App menu sheet last item touches screen bottom on phones. From deep-audit-ux 2026-12-12. Evidence: #17 Quit bottom 845.8 of 844, padding-bottom 0
-- [ ] **L-ui-modernisation-452** `ui-modernisation` open, S: Settings Learned clips 9 px at 360. From deep-audit-ux 2026-12-12. Evidence: #18 .learned-switch-stack scrollWidth 299 clientWidth 290
+- [ ] **L-ui-modernisation-442** `ui-modernisation` open, M: Mind map task and note controls under touch floor at fit zoom. From deep-audit-ux 2026-12-12. Evidence: #7 .wb-map-task 11 px at 64% zoom Not fixed (fix-ux1): no zoom variable exists; the ::after reach (library-lazy.css:11811, inset -4px) needs the map zoom fed to CSS from whiteboard-map JS.
+- [ ] **L-ui-modernisation-444** `ui-modernisation` open, S: Graph legend scrolls with no cue. From deep-audit-ux 2026-12-12. Evidence: #10 #graph-legend max-height 66.56 px, 3 of 9 visible at 390 Not fixed (fix-ux1): cue needs the legend ground colour (graph-lazy.css:536); try a scroll-driven mask.
+- [ ] **L-ui-modernisation-446** `ui-modernisation` open, S: Chat empty-state 4th chip under the dock with no-model banner on phones. From deep-audit-ux 2026-12-12. Evidence: #12 chip y 534..578, dock top 540 at 390x844 Not fixed (fix-ux1): not reproduced or reached.
+- [ ] **L-ui-modernisation-447** `ui-modernisation` open, S: Reminder form error stays after a successful add via the magic field. From deep-audit-ux 2026-12-12. Evidence: #13 #reminder-form-error and aria-invalid remain Not fixed (fix-ux1): lives in frontend/js/quickadd.js:509-520, owned by another agent.
+- [ ] **L-ui-modernisation-449** `ui-modernisation` open, S: Documents and Skills empty states skip .empty-state; full-width plus in copy. From deep-audit-ux 2026-12-12. Evidence: #15 #doc-empty 'press ＋ New' Partly fixed (fix-ux1): the full-width plus is gone from #doc-empty copy; the .empty-state shape is not, because surfaceFailed (documents-surface.js:669) writes into that node.
+- [ ] **L-ui-modernisation-452** `ui-modernisation` open, S: Settings Learned clips 9 px at 360. From deep-audit-ux 2026-12-12. Evidence: #18 .learned-switch-stack scrollWidth 299 clientWidth 290 Not fixed (fix-ux1): not reached; the 14px overflow-clip rule is 07-whiteboard-misc.css:1286.
 
 ## timeline
 - [ ] **L-timeline-20** `timeline` open, M: A State or region setting in Settings (beside language): the calendar's public holidays (GET /timeline/holidays), the agenda and holiday phrases in chat and search (recognise_windows holiday_day) use that subdivision's dates from the holidays library; unset keeps the most-states day (L-timeline-19). Help, Guide topic and manual parity move with it. From owner 2026-12-12 (chat): yes add the state setting to 222.
@@ -80,30 +69,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-443** `general` open, S: Library OCR region bar ("15% x 17% of page 1", library-ocr-regions.js:535): the Read text and Describe buttons differ in width and height, Read text wraps to two lines (owner: buttons not same size or height). From owner 2026-12-12.
 - [ ] **L-general-444** `general` open, S: Companion speech popup: the inline act button ("Set a reminder") sits on the text line with no gap, is taller than the line so the last line's leading jumps, and the bubble has no space between text and act; acts go on their own row below the text with token spacing, button at the bubble's control height. From owner 2026-12-12.
 - [ ] **L-general-445** `general` open, M: Dashboard widgets keep changing column and row between visits and renders (owner screenshot: Stopwatch and Convert in column 1, an alarm form in column 2 with a gap below, Calculator in column 3); a widget's place must hold steady across renders, resizes and widget loads, and only the user's own arrangement moves it. From owner 2026-12-12.
-- [ ] **L-general-447** `general` open, M: Full backup file omits recordings and the skills folder; one table of content folders for backup, restore, seal and GC (high, data loss). From deep-audit-backend 2026-12-12. Evidence: core/backup_bundle.py:45 _FOLDERS=(media,uploads); recordings core/recordings.py:64, skills ai/skill_folder.py
-- [ ] **L-general-448** `general` open, M: Private-space item text readable in the activity log while locked, plaintext in audit_log.detail (contradicts SECURITY.md T9). From deep-audit-backend 2026-12-12. Evidence: GET /events, /audit, /audit/export.csv, /library?q= show bookmark title and reminder text with space locked; manager_private.py:396 scrub skips audit rows
-- [ ] **L-general-451** `general` open, M: Board title tokens in FTS segments and upload original names stored in clear when created inside a private space. From deep-audit-backend 2026-12-12. Evidence: entries_fts_data/search_index_data held board title; media_uploads.original_name clear; manager_private.py:396
-- [ ] **L-general-452** `general` open, S: Signed-in caller lifts the 16 MB JSON cap to 320 MB by sending an upload content type; cap by route table. From deep-audit-backend 2026-12-12. Evidence: core/security.py _signed_in_limit; POST /entries 60 MB as octet-stream read whole body, 422
-- [ ] **L-general-462** `general` open, M: Pure filter operators (space:, kind:, has:, is:) stop silently at 200 hits. From deep-audit-notes 2026-12-12 #3. Evidence: search/engine.py:97 CANDIDATE_DEPTH=200; space:default 198 of 207
 - [ ] **L-general-465** `general` open, M: Long notes stall the notes list and editor (long tasks up to 761 ms). From deep-audit-notes 2026-12-12 #6. Evidence: 4x CPU 211 notes: list open 575 ms task, scroll 65 long tasks max 635 ms; editor 36k note opens 3471 ms
 - [ ] **L-general-468** `general` open, M: No-model answers state a list cap as the count; broken English in category answer. From deep-audit-notes 2026-12-12 #9. Evidence: no-model chat: 'You wrote 40 notes today' for ~199; '40 unticked' for >120; '24 notes' Uncategorised >203
 - [ ] **L-general-469** `general` open, M: Composer drops qualifiers (private, in the bin) and falls back to the total; exact title not ranked first. From deep-audit-notes 2026-12-12 #10. Evidence: 'how many private notes' and 'in the bin' answer 'You have 199 notes'; exact title not first
 - [ ] **L-general-470** `general` open, M: Five different note totals on screen at once; one note_counts() on the server. From deep-audit-notes 2026-12-12 #11. Evidence: status bar 204, today line 200, chat 199, timeline 198, dashboard 200/198/203/204/199
-- [ ] **L-general-473** `general` open, S: Filter empty state does not say private notes are not searched. From deep-audit-notes 2026-12-12 #14. Evidence: #note-search empty state for a private title
-- [ ] **L-general-474** `general` open, S: Notes tab has no way to the bin or archive; is:archived returns nothing. From deep-audit-notes 2026-12-12 #15. Evidence: status.js:1394 GO_TO_BIN; is:archived gives 0 for an archived note
 - [ ] **L-general-476** `general` open, S: Lightbox .txt preview logs 4 sandbox script errors. From deep-audit-notes 2026-12-12 #17. Evidence: lightbox att.txt: 4 'Blocked script execution in about:blank' errors
-- [ ] **L-general-479** `general` open, S: Arabic notes laid out left to right; dir=auto on user text. From deep-audit-notes 2026-12-12 #20. Evidence: RTL note: direction ltr on card title, body, editor, timeline
-- [ ] **L-general-480** `general` open, S: #tag is a tag in the notes filter but a word in global search. From deep-audit-notes 2026-12-12 #21. Evidence: #note-search vs GET /search?q=%23pottery: 7 vs 8
-- [ ] **L-general-481** `general` open, S: Two notes with the same title list each other as unlinked mentions. From deep-audit-notes 2026-12-12 #22. Evidence: Connections of note 191 lists 192 as Mentions it (same title)
-- [ ] **L-general-482** `general` open, S: Every open of a private note writes a decrypted History row. From deep-audit-notes 2026-12-12 #23. Evidence: routes_entries.py:645-650; 3 opens = 3 decrypted rows
-- [ ] **L-general-483** `general` open, S: History detail stores unbounded raw input; cap at the event writer. From deep-audit-notes 2026-12-12 #24. Evidence: category name 5,000 chars clipped to 100 but history detail 5,009
-- [ ] **L-general-484** `general` open, S: API allows renaming the built-in Uncategorised category. From deep-audit-notes 2026-12-12 #25. Evidence: routes_categories.py:345 PUT rename Uncategorised 200; to_review 203 -> 1
-- [ ] **L-general-485** `general` open, S: Timeline rows show raw task markup and cards show raw footnotes; one preview helper. From deep-audit-notes 2026-12-12 #26. Evidence: timeline row raw '[ ] alpha [x] done'; footnotes [^1] unrendered in cards
-- [ ] **L-general-486** `general` open, S: Card chips 24 px and task checkboxes 18 px on phone; target size. From deep-audit-notes 2026-12-12 #27. Evidence: 390x844: tag chip 33x24, category 104x24, checkboxes 18x18
-- [ ] **L-general-487** `general` open, S: Capture bar shows no cue that a draft is held after Esc. From deep-audit-notes 2026-12-12 #28. Evidence: capture bar after Esc keeps draft with no cue
-- [ ] **L-general-488** `general` open, S: Revealed note rows fetch 4 count routes per single id; batch per frame. From deep-audit-notes 2026-12-12 #29. Evidence: reminders/counts, graph/topics/of, questions/counts, reference-counts per single id
-- [ ] **L-general-489** `general` open, S: History dialog rows share one button name; name the row. From deep-audit-notes 2026-12-12 #30. Evidence: note-history.js:143, 252 three 'Restore this version' buttons
-- [ ] **L-general-490** `general` open, M: Deleting a tag leaves the inline #tag in the note body. From deep-audit-notes 2026-12-12 #31. Evidence: inline #inlinetag stays in body after DELETE /tags
 - [ ] **L-general-491** `general` open, S: Board objects sent with ~120 null keys; Board 0 is 578 KB JSON. From deep-audit-perf 2026-12-12. Evidence: #1 wb_board.py:115 response_model; 300 cards 578,339 b
 - [ ] **L-general-492** `general` open, M: Moving a selection saves whole objects; 300-card nudge uploads 654 KB, save-many 444-627 ms. From deep-audit-perf 2026-12-12. Evidence: #2 wb_items.py:356-393
 - [ ] **L-general-493** `general` open, M: Select all on a 300-object board blocks 1,275 ms; selection boxes read from the DOM 3+ times. From deep-audit-perf 2026-12-12. Evidence: #3 wbApplySelectionHighlight 1,003 ms, 10,840 layout reads
@@ -137,7 +107,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-521** `general` open, M: Heavy opens: privacy chip +7,886 nodes, guide leaves +2,528, palette +619 per open, map open 603 ms frame. From deep-audit-perf 2026-12-12. Evidence: #33 shell.txt boards.txt
 - [ ] **L-general-522** `general` open, M: No JS branch-count ratchet; entryItem 1,045 lines in hot paths. From deep-audit-perf 2026-12-12. Evidence: #34 tests/js_size_seed.json
 - [ ] **L-general-523** `general` open, S: 11 non-passive wheel or touch listeners; 5 MutationObservers on the whole document. From deep-audit-perf 2026-12-12. Evidence: #35 whiteboard-pan.js:47; sheets-selects.js:605; status-bar.js:695
-- [ ] **L-general-524** `general` open, S: MCP lists a private-space reminder's due date; filter reminders in private spaces for outside agents. From L-general-458 split. Evidence: the note half of L-general-458 is built; reminders in a private space still show their due date to MCP (everything.py:206, tool_write.py:488, looking_back.py:115 select(Reminder) with no private-space filter)
 
 ## Owner calls
 

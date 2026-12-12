@@ -1731,7 +1731,7 @@
             <input id="entry-title" data-autocorrect type="text" maxlength="200"
               placeholder="Optional title"
               aria-label="Optional title: becomes the note's leading heading">
-            <textarea id="entry-content" data-autocorrect rows="3" class="autogrow" aria-label="New note"
+            <textarea id="entry-content" dir="auto" data-autocorrect rows="3" class="autogrow" aria-label="New note"
               placeholder="Type anything: a joke, a shopping list, a race result…
 Link to another note with [[its first few words]]."></textarea>
             <!-- Read (L-documents-53): the finished note, drawn by renderNoteText as a card is; the editor is hidden meanwhile and keeps its text. -->
@@ -2713,6 +2713,10 @@ Link to another note with [[its first few words]]."></textarea>
                     title="Fetch the list again from the notebook"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> Reload notes</button>
                   <button type="button" id="notes-manage-tags" class="doc-dock-menu-item"
                     title="Rename, merge or remove tags across every note"><i class="ph ph-hash ph-lead" aria-hidden="true"></i> Manage tags…</button>
+                  <button type="button" id="notes-open-archived" class="doc-dock-menu-item"
+                    title="Notes you archived to get them out of the list"><i class="ph ph-archive ph-lead" aria-hidden="true"></i> Archived notes</button>
+                  <button type="button" id="notes-open-bin" class="doc-dock-menu-item"
+                    title="Notes you deleted, kept until the bin is emptied"><i class="ph ph-trash ph-lead" aria-hidden="true"></i> Open the bin</button>
                   <button type="button" id="notes-expand-all" class="doc-dock-menu-item hidden"
                     title="Open every note in this list" aria-label="Open every note in this list"></button>
                   <!-- The connections rail's way back once it has been hidden
@@ -5057,7 +5061,7 @@ Link to another note with [[its first few words]]."></textarea>
               sort and manage them.</p>
           </div>
           <ul id="doc-list" data-holds-notebook class="doc-list"></ul>
-          <p id="doc-empty" class="muted empty-line hidden">No documents yet: start typing on the right, or press ＋ New.</p>
+          <p id="doc-empty" class="muted empty-line hidden">No documents yet: start typing on the right, or press New.</p>
           <button id="doc-browse-all" class="ghost small conv-browse-all" type="button"
             title="Search, sort and manage every document"><i class="ph ph-books ph-lead" aria-hidden="true"></i> All in Library <i class="ph ph-arrow-right ph-trail" aria-hidden="true"></i></button>
         </div>
@@ -6252,7 +6256,7 @@ Link to another note with [[its first few words]]."></textarea>
           <!-- `data-fold-narrow`: below 600 it is a row of the ⋯ (`foldDockActions`);
                shown, it left the title 79px of its 117 at 390 (Brief 85). -->
           <button id="reminder-clear-done" class="ghost small" data-fold-narrow
-            title="Delete every completed reminder"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
+            title="Move every completed reminder to the bin"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
           <!-- The '?' every other tab's dock ends with (WORLD_CLASS_PLAN A8):
                the `data-help-for` recipe, after the actions and before the menu. -->
           <button type="button" id="reminders-help-toggle" class="icon-only ghost small graph-help-toggle"
@@ -6411,7 +6415,7 @@ Link to another note with [[its first few words]]."></textarea>
               <select id="library-sort" aria-label="Sort the library" title="Sort the library">
                 <option value="recent">Newest first</option>
                 <option value="oldest">Oldest first</option>
-                <option value="az">A–Z</option>
+                <option value="az">A to Z</option>
                 <option value="biggest">Biggest first</option>
               </select>
               <div class="seg seg-compact library-view" id="library-view" role="group"

@@ -389,6 +389,18 @@ def outside_agent() -> bool:
     return events.current_actor().startswith(events.ACTOR_AGENT_PREFIX)
 
 
+def outside_reminder_clauses(session: Session) -> list:
+    """Where-clauses that leave a private space's reminders out of an outside
+    agent's lists (L-general-524); empty for the owner's own AI."""
+    if not outside_agent():
+        return []
+    from tessellate.core.database import Reminder
+    from tessellate.entry import private_space
+
+    private = private_space.private_space_ids(session)
+    return [Reminder.workspace_id.notin_(private)] if private else []
+
+
 def _require_note(session: Session, args: dict, field: str = "note_id") -> Entry:
     entry = manager.get_entry(session, int(args[field]))
     #: Outside a token's scope reads as missing, so the client learns nothing.

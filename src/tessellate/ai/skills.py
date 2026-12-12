@@ -1109,7 +1109,7 @@ BUILTIN_SKILLS: list[dict] = [
     },
     {
         "name": "Auto-tag my notes",
-        "description": "Adds 2–3 tags to notes that have none.",
+        "description": "Adds 2 or 3 tags to notes that have none.",
         "prompt": "Tag the notes in my notebook that have no tags yet.",
         "steps": [
             _step(
@@ -1130,7 +1130,7 @@ BUILTIN_SKILLS: list[dict] = [
             # untagged ones, so a step that ends with nothing tagged did not
             # happen: whatever the model wrote about it.
             _step(
-                "Call tag_note on each of those notes with 2–3 short, reusable "
+                "Call tag_note on each of those notes with 2-3 short, reusable "
                 "tags.",
                 "notes_changed",
                 "tag_note",

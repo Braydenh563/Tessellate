@@ -1843,7 +1843,7 @@ _SEALED_COLUMNS.update(
         Reminder: ("text",),
         Bookmark: ("url", "title", "note"),
         Recording: ("title", "segments"),
-        MediaUpload: ("ocr_text", "caption", "vision_ocr_text"),
+        MediaUpload: ("original_name", "ocr_text", "caption", "vision_ocr_text"),
         Attachment: ("ocr_text", "caption", "vision_ocr_text"),
     }
 )

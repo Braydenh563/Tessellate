@@ -7829,7 +7829,6 @@ textarea.has-gutter {
 .wb-map-strip-menu .wb-menu-row.has-map-picks > :not(:first-child) {
     grid-column: 1;
   }
-
 }
 
 /* The map's topic bar wraps on a phone. A divider there could close a row and
@@ -10961,6 +10960,18 @@ body.printing-doc #doc-preview p,
 .library-list .library-board-card .library-card-meta {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* **On a phone the title track gives way** (L-ui-modernisation-438). */
+@media (max-width: 599.98px) {
+  .library-list .library-board-card .library-card-title {
+    flex: 1 1 8rem;
+  }
+
+  .library-list .library-board-card {
+    flex-wrap: wrap;
+  }
+
 }
 
 .library-image-usage-lead {
@@ -19589,4 +19600,20 @@ input[type="color"].wb-mixed {
 .wb-present-pick-slot > .menu-wrap {
   display: block;
   min-width: 0;
+}
+
+/* Phones: Today is an icon, so the Documents dock is two rows
+   (L-ui-modernisation-441). Here, not in the boot sheets: the button is
+   made by library-skills-docs.js, which comes with this file. */
+@media (max-width: 599.98px) {
+  #library-docs-today > .ph-text {
+    display: none;
+  }
+  #library-docs-help-toggle {
+    order: 9;
+  }
+  #library-docs-today {
+    width: var(--control-h-touch);
+    padding: 0;
+  }
 }

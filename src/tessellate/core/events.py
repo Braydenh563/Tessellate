@@ -207,13 +207,13 @@ def _turn_bookkeeping(action: str, entity_type: str) -> bool:
 _TURN_ENTITIES = frozenset({"chat", "skill"})
 
 
-#: INBOX 1727: what the log says about a private board or document, whose
-#: title is as sealed as its text; the payload (a replayable state) goes.
+#: INBOX 1727, L-general-448: the log's words for a private item, whose title is sealed; the payload goes.
 _PRIVATE_LABELS = {
     "board": "a private board",
     "document": "a private document",
     "reminder": "a private reminder",
     "conversation": "a private chat",
+    "bookmark": "a private bookmark", "recording": "a private recording",
 }
 
 
@@ -221,13 +221,13 @@ def _private_words(session: Session, entity_type: str, entity_id: int | None, de
     """`detail` and `payload` as the log may keep them for this row."""
     if entity_id is not None and entity_type in _PRIVATE_LABELS and _owner_private(session, entity_type, entity_id):
         return _PRIVATE_LABELS[entity_type], None
-    return detail, payload
+    return (detail[:500] if detail else detail), payload  # a label, not a copy of the input (L-general-483)
 
 
 def _owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
-    from tessellate.core.database import Conversation, Document, Entry, Reminder, Space
+    from tessellate.core.database import Bookmark, Conversation, Document, Entry, Recording, Reminder, Space
 
-    model = {"board": Entry, "reminder": Reminder, "conversation": Conversation}.get(entity_type, Document)
+    model = {"board": Entry, "reminder": Reminder, "conversation": Conversation, "bookmark": Bookmark, "recording": Recording}.get(entity_type, Document)
     with session.no_autoflush:
         row = session.get(model, entity_id)
         if row is None:

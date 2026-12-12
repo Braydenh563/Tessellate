@@ -1088,6 +1088,13 @@ onSurface("notes", () => {
     $("notes-more-menu")?.removeAttribute("open");
     openTagsSheet();
   });
+  //: The two places a note can be put away to are reachable from the list that puts it there (L-general-474).
+  for (const [id, target] of [["notes-open-archived", "library-archived"], ["notes-open-bin", "library-bin"]]) {
+    $(id).addEventListener("click", () => {
+      $("notes-more-menu")?.removeAttribute("open");
+      revealFeature(target);
+    });
+  }
 });
 
 //: **Select all, as one toggle** (owner: "no select all option??"). Every
