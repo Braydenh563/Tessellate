@@ -86,6 +86,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Boards: a drawing, shape or move made while the server is away stays on the tab (a new drawing faded) and is sent once it is back; the toast names what is kept instead of "Retrying" (L-whiteboard-109).
 - Maps: a task or note mark keeps a reach that grows as the map zooms out: at fit zoom 12 to 25 px on a desktop, 9 to 21-32 px across on a phone (L-ui-modernisation-442).
 - On a phone the map's overview names its landmarks on plates, over dots if it must: 500 notes 5 to 18 names, 2,000 notes 0 to 12 (L-graph-68).
 - Map lines hold 3:1 against the ground under every colour rule: a pale tint is mixed toward the ink, a dimmed line keeps its dimming (L-graph-60).

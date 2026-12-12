@@ -390,12 +390,9 @@
     if (!window.currentFillNone) Object.assign(blob, { fill: window.currentFillColor, fillOpacity: window.currentFillOpacity / 100 });
     const drawn = wbFmtState.board?.withDefaults("shape", blob, { fillable: true }) ?? blob;
     try {
-      const res = await apiJson("/whiteboard/sketches", {
-        method: "POST",
-        body: JSON.stringify({ data: JSON.stringify(drawn), x: 0, y: 0, z: wbStackNewZ("sketch"), board_id: window.currentBoardId }),
-      });
-      wbState.sketches.push(res);
-      wbPushUndo({ action: "create", kind: "sketch", id: res.id });
+      //: Offline, kept and sent when the server is back (L-whiteboard-109).
+      const res = await wbInstances.outbox.createSketch({ data: JSON.stringify(drawn), x: 0, y: 0, z: wbStackNewZ("sketch"), board_id: window.currentBoardId });
+      wbState.sketches.push(res); // its Undo step is pushed by the create
       renderWhiteboardNow();
       wbSelectToolRef?.("select");
       selectWbItem("sketch", res.id);

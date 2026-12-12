@@ -7433,6 +7433,11 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   stroke-opacity: 0.2;
 }
 
+/* Drawn while the server could not be reached and not yet sent (L-whiteboard-109): faded until it lands. */
+.sketch-group.wb-unsaved {
+  opacity: 0.55;
+}
+
 /* The chip: a wide halo in the card colour behind the words, round-cornered. */
 .wb-link-label.wb-link-label-chip {
   stroke-width: 12;
