@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import threading
 from types import SimpleNamespace
 
-from tessellate.ai import agent
+from tessellate.ai import agent, bench
 from tessellate.ai.agent_turn import _TurnState
 
 
@@ -139,3 +140,67 @@ def test_a_save_does_not_wait_out_a_slow_model(ai_client, fake_ollama, monkeypat
     release.set()
     assert made.status_code == 201 and took < 2.0, took
     assert ai_client.get(f"/entries/{made.json()['id']}/filing").json()["filing_state"] in ("standin", "auto")
+
+
+# --- L-chat-518: the model bench's Stop -------------------------------------
+
+
+def test_a_bench_stopped_mid_call_shows_the_model_as_stopped_not_as_a_score(session):
+    from tests.test_bench_spec import ScriptedModel, _seed
+
+    _seed(session)
+    stop = threading.Event()
+
+    class CutModel(ScriptedModel):
+        def chat(self, model, messages, mode=None):  # noqa: ANN001
+            if self.calls == 2:
+                # Stop pressed while the call is in flight: the request is cut.
+                stop.set()
+                raise ConnectionError("cancelled")
+            return super().chat(model, messages, mode)
+
+    report = bench.run(session, CutModel(), ["slow"], size=8, stop=stop)
+    assert report["stopped"] == "stopped"
+    (row,) = report["models"]
+    assert row["stopped"] is True and row["score"] is None
+    assert row["errors"] == 0, "the cut request is not a failed task"
+
+
+def test_the_bench_is_one_stoppable_row_whose_stop_reaches_the_call(ai_client, monkeypatch):
+    from tessellate.api import routes_bench, routes_tasks
+    from tessellate.core import activity, deps
+    from tests.test_bench_spec import ScriptedModel
+
+    seen = {}
+
+    class Watched(ScriptedModel):
+        def chat(self, model, messages, mode=None):  # noqa: ANN001
+            if not seen:
+                rows = [r for r in routes_tasks.activity_rows() if "bench" in r["kind"]]
+                seen["rows"] = rows
+                seen["event"] = activity.current_stop_event()
+                activity.stop(rows[0]["id"])
+            return super().chat(model, messages, mode)
+
+    from tests.test_bench_spec import _seed
+
+    db_session = deps.get_db().session()
+    _seed(db_session)
+    db_session.close()
+    monkeypatch.setattr(deps, "get_ollama", lambda: Watched())
+    routes_bench._stop.clear()
+    routes_bench._run(["slow"], 8, 600)
+    assert len(seen["rows"]) == 1, seen["rows"]
+    assert seen["rows"][0]["stoppable"] is True
+    assert seen["event"] is routes_bench._stop, "Stop must reach the request in flight"
+    assert routes_bench._stop.is_set()
+    pool = [{"kind": "job-bench", "queued": False}, {"kind": "job-bench", "queued": True}]
+    monkeypatch.setattr(routes_tasks.bgpool, "pending", lambda: pool)
+    monkeypatch.setattr(routes_tasks.bgpool, "readings", list)
+    assert [r["queued"] for r in routes_tasks._pool_rows() if r["kind"] == "job-bench"] == [True]
+
+
+def test_a_stopped_model_row_says_stopped_not_zero_percent():
+    from tests._app_js import frontend_text
+
+    assert 'row.stopped ? "Stopped before it finished, so no score."' in frontend_text("model-bench.js")
