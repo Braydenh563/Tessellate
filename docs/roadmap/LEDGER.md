@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 23 | 0 | 0 | 0 | 23 |
+| ui-modernisation | 0 | 22 | 0 | 0 | 0 | 22 |
 | timeline | 0 | 1 | 0 | 0 | 0 | 1 |
 | world-class | 0 | 0 | 0 | 0 | 0 | 0 |
 | general | 0 | 53 | 0 | 0 | 0 | 53 |
-| all | 0 | 83 | 0 | 0 | 0 | 83 |
+| all | 0 | 82 | 0 | 0 | 0 | 82 |
 
 ## graph
 
@@ -56,7 +56,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-ui-modernisation-430** `ui-modernisation` open, S: Enter during the lock countdown is dropped silently. From deep-audit-shell 2026-12-12 #16. Evidence: lock screen after 5 wrong attempts, Enter during 'Unlock in 1' dropped
 - [ ] **L-ui-modernisation-431** `ui-modernisation` open, S: Library 180-note cap contradicts page size and pager. From deep-audit-shell 2026-12-12 #17. Evidence: Library 'Showing the newest 180 of 265' with 'All items' and 'Page 1 of 1'
 - [ ] **L-ui-modernisation-432** `ui-modernisation` open, S: Window title keeps reminder count and tab while locked. From deep-audit-shell 2026-12-12 #18. Evidence: document.title '(2) Notes · Tessellate' after Lock
-- [ ] **L-ui-modernisation-433** `ui-modernisation` open, S: Notes filter 'tag:' with no value filters to 21 notes. From deep-audit-shell 2026-12-12 #19. Evidence: tag: with no value returns 21 of 265
 - [ ] **L-ui-modernisation-434** `ui-modernisation` open, S: Copy: old backup file name, doubled export wording, settings search counts, onboarding offline claim, week title one month. From deep-audit-shell 2026-12-12 #20. Evidence: #export-backup-zip memorymap_backup.zip; 'Notebook export exported'; '1 setting in 0 sections'; week 30 Nov-6 Dec titled November
 - [ ] **L-ui-modernisation-435** `ui-modernisation` open, S: Guided tour has no Dashboard section. From deep-audit-shell 2026-12-12 #21. Evidence: tour 41 steps, none in #tab-dashboard
 

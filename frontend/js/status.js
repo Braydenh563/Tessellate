@@ -478,6 +478,8 @@ const BASE_TITLE = "Tessellate";
 const pageTitle = { count: 0, view: "" };
 
 function paintTitle() {
+  //: The lock screen shows nothing of the notebook, the title bar included: no count, no open view (L-ui-modernisation-433).
+  if (document.body.classList.contains("notebook-locked")) return void (document.title = BASE_TITLE);
   const base = pageTitle.view ? `${pageTitle.view} · ${BASE_TITLE}` : BASE_TITLE;
   document.title = pageTitle.count > 0 ? `(${pageTitle.count}) ${base}` : base;
 }
