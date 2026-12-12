@@ -74,6 +74,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ### All changes
 
+- Opening the Library no longer logs an unhandled "Transition was skipped" error. (L-general-475)
 - Next and Previous on the notes pager now land at the top of the new page with focus on its first note. (L-general-472)
 - Restoring from History now updates the note in place and keeps the notes filter. (L-general-471)
 - Binning the only note left in a filtered list now moves focus to the empty-list message, not the capture bar. (L-general-463)
