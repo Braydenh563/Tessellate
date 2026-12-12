@@ -115,3 +115,20 @@ def test_the_hand_over_eases_the_turn_backs_with_the_wrapper() -> None:
     blend = (JS / "avatars-work.js").read_text(encoding="utf-8")
     assert 'el.matches(".atl-orbits *")' in blend and 'el.closest(".atl-orbits")' not in blend
 
+
+
+def test_off_screen_and_hidden_pause_the_wrapper_and_the_turn_backs() -> None:
+    # Boot CSS (05-sidebars-themes.css) pauses the figure's loops under `.atl-off` and
+    # `data-atlas-hidden`, with !important, and is at its byte cap; the wrapper is outside the
+    # figure box and the turn-backs are new, so their pause is here: in the spells' gated block,
+    # after every spell's rule, at the same weight, so it outranks them. Only the spells' own:
+    # the wrapper's other loops (a hop, a dance) are not this row's.
+    acts = r"#nm-buddy:is\(\.nmb-act-fish, \.nmb-act-journal, \.nmb-act-stars, \.nmb-act-blanket, \.nmb-act-plant\)"
+    m = re.search(r"& " + acts + r" :is\(\.nm-buddy-char:has\(> \.atl-figure-box\.atl-off\), \.atl-figure-box\.atl-off > :is\(\.atl-orbits, \.atl-lw-unturn\)\),\s*"
+                  r"&\[data-atlas-hidden\] " + acts + r" :is\(\.nm-buddy-char, \.atl-figure-box > :is\(\.atl-orbits, \.atl-lw-unturn\)\) \{ animation-play-state: paused; \}\n\}", CSS)
+    assert m
+    assert set(re.findall(r"nmb-act-(\w+)", acts)) == set(SPELLS)
+    uses = [u.start() for act in SPELLS for u in re.finditer(r"#nm-buddy\.nmb-act-" + act + r" [^{]*\{ animation: atl-ds-" + act + r"-(?:un)?lean ", CSS)]
+    assert len(uses) == 2 * len(SPELLS) and m.start() > max(uses)
+    away = re.search(r"#nm-buddy\.nmb-away :is\(([^)]*)\)", CSS).group(1)
+    assert ".atl-lw-unturn" in away

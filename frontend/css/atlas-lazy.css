@@ -682,6 +682,12 @@
   & #nm-buddy.nmb-act-puzzle .nm-atlas .atl-tail { animation: atl-ds-puzzle-tail 7s ease-in-out infinite; }
   & #nm-buddy.nmb-act-puzzle .nm-atlas .atl-m-grin { animation: atl-ds-grin-late 7s linear infinite; }
   & #nm-buddy.nmb-act-puzzle .nm-atlas .atl-m-smile { animation: atl-ds-smile-late 7s linear infinite; }
+  /* Off screen (`.atl-off`) and hidden (`data-atlas-hidden`), the spells' wrapper lean and its turn-backs rest with
+     the figure's loops. The boot sheet's pause (05-sidebars-themes.css) names what is inside the figure box; the
+     wrapper is outside it and the turn-backs are new, and that sheet is at its byte cap. After every spell's rule,
+     at the same weight, so it outranks them. */
+  & #nm-buddy:is(.nmb-act-fish, .nmb-act-journal, .nmb-act-stars, .nmb-act-blanket, .nmb-act-plant) :is(.nm-buddy-char:has(> .atl-figure-box.atl-off), .atl-figure-box.atl-off > :is(.atl-orbits, .atl-lw-unturn)),
+  &[data-atlas-hidden] #nm-buddy:is(.nmb-act-fish, .nmb-act-journal, .nmb-act-stars, .nmb-act-blanket, .nmb-act-plant) :is(.nm-buddy-char, .atl-figure-box > :is(.atl-orbits, .atl-lw-unturn)) { animation-play-state: paused; }
 }
 /* A journal. */
 @keyframes atl-ds-journal-arm { 0% { transform: rotate(14deg); } 6% { transform: rotate(20deg); } 12% { transform: rotate(12deg); } 18% { transform: rotate(21deg); } 24% { transform: rotate(13deg); } 30% { transform: rotate(20deg); } 36% { transform: rotate(12deg); } 42% { transform: rotate(21deg); } 48% { transform: rotate(14deg); } 54% { transform: rotate(20deg); } 60% { transform: rotate(14deg); } 66% { transform: rotate(0deg); } 74% { transform: rotate(2deg); } 80% { transform: rotate(14deg); } 100% { transform: rotate(14deg); } }
