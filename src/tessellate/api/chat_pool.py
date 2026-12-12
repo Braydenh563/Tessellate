@@ -404,7 +404,7 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
         holds, mode = (lambda text: bool(line_kind.TASK_LINE.search(text))), "checklist"  # noqa: E731
     elif composer_intent.asks_most_named(question):
         #: "Who do I mention most" counts over the whole notebook, never the one note that says "mention" (L-chat-470).
-        if named := _scan_notes(session, lambda text: bool(text.strip())):
+        if named := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), lambda text: bool(text.strip())):
             found.entries = named
         return
     else:
