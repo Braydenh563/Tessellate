@@ -234,7 +234,8 @@ def test_the_models_retrieval_searches_the_same_reading():
     assert composer_long.focus("who owns the press release") == "who owns the press release"
 
 
-def test_the_route_searches_the_focused_question(monkeypatch):
+def test_the_route_searches_the_focused_question(monkeypatch, app_state):
+    #: `app_state` points the app at a temp data dir: the route reads its config before the search (the repo-data guard).
     from types import SimpleNamespace
 
     from tessellate.api import chat_service  # noqa: F401  # `_cs()` reads it from sys.modules

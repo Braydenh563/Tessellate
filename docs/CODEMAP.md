@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9764, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14336, test files 4199, tests 29300, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9764, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14336, test files 4199, tests 29302, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9764)
 
@@ -24955,32 +24955,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Query` | src/tessellate/ai/run_query.py:84 |
-| `_cell` | src/tessellate/ai/run_query.py:219 |
-| `_count` | src/tessellate/ai/run_query.py:250 |
-| `_day_words` | src/tessellate/ai/run_query.py:116 |
-| `_kept` | src/tessellate/ai/run_query.py:198 |
-| `_km` | src/tessellate/ai/run_query.py:254 |
-| `_made` | src/tessellate/ai/run_query.py:345 |
-| `_month_words` | src/tessellate/ai/run_query.py:112 |
-| `_months` | src/tessellate/ai/run_query.py:263 |
-| `_one` | src/tessellate/ai/run_query.py:273 |
-| `_pick` | src/tessellate/ai/run_query.py:287 |
-| `_read_columns` | src/tessellate/ai/run_query.py:164 |
-| `_read_distance` | src/tessellate/ai/run_query.py:151 |
-| `_read_kind` | src/tessellate/ai/run_query.py:172 |
-| `_read_window` | src/tessellate/ai/run_query.py:143 |
-| `_rows` | src/tessellate/ai/run_query.py:237 |
-| `_runs_word` | src/tessellate/ai/run_query.py:233 |
-| `_total` | src/tessellate/ai/run_query.py:258 |
-| `_window_words` | src/tessellate/ai/run_query.py:120 |
-| `_windows` | src/tessellate/ai/run_query.py:131 |
-| `answer` | src/tessellate/ai/run_query.py:319 |
-| `asks_runs` | src/tessellate/ai/run_query.py:102 |
-| `owns` | src/tessellate/ai/run_query.py:334 |
-| `read` | src/tessellate/ai/run_query.py:183 |
-| `rows` | src/tessellate/ai/run_query.py:354 |
-| `say` | src/tessellate/ai/run_query.py:300 |
+| `Query` | src/tessellate/ai/run_query.py:86 |
+| `_cell` | src/tessellate/ai/run_query.py:221 |
+| `_count` | src/tessellate/ai/run_query.py:252 |
+| `_day_words` | src/tessellate/ai/run_query.py:118 |
+| `_kept` | src/tessellate/ai/run_query.py:200 |
+| `_km` | src/tessellate/ai/run_query.py:256 |
+| `_made` | src/tessellate/ai/run_query.py:347 |
+| `_month_words` | src/tessellate/ai/run_query.py:114 |
+| `_months` | src/tessellate/ai/run_query.py:265 |
+| `_one` | src/tessellate/ai/run_query.py:275 |
+| `_pick` | src/tessellate/ai/run_query.py:289 |
+| `_read_columns` | src/tessellate/ai/run_query.py:166 |
+| `_read_distance` | src/tessellate/ai/run_query.py:153 |
+| `_read_kind` | src/tessellate/ai/run_query.py:174 |
+| `_read_window` | src/tessellate/ai/run_query.py:145 |
+| `_rows` | src/tessellate/ai/run_query.py:239 |
+| `_runs_word` | src/tessellate/ai/run_query.py:235 |
+| `_total` | src/tessellate/ai/run_query.py:260 |
+| `_window_words` | src/tessellate/ai/run_query.py:122 |
+| `_windows` | src/tessellate/ai/run_query.py:133 |
+| `answer` | src/tessellate/ai/run_query.py:321 |
+| `asks_runs` | src/tessellate/ai/run_query.py:104 |
+| `owns` | src/tessellate/ai/run_query.py:336 |
+| `read` | src/tessellate/ai/run_query.py:185 |
+| `rows` | src/tessellate/ai/run_query.py:356 |
+| `say` | src/tessellate/ai/run_query.py:302 |
 
 ### src/tessellate/ai/run_records.py (14)
 
@@ -36325,7 +36325,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29300)
+## Tests (29302)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39609,7 +39609,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_run_debugger.py | 17 |
 | tests/test_run_job_heartbeat_d38.py | 2 |
 | tests/test_run_protocol.py | 18 |
-| tests/test_run_query_l629.py | 8 |
+| tests/test_run_query_l629.py | 10 |
 | tests/test_run_records_l629.py | 6 |
 | tests/test_run_sandbox.py | 18 |
 | tests/test_run_skill.py | 41 |
