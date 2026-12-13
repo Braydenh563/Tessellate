@@ -428,13 +428,6 @@ def _ground_final(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     }
 
 
-def _only_chat(req: _StreamRequest) -> bool:
-    """A hello, thanks, "how are you" or goodbye: nothing was read or handed over."""
-    from tessellate.ai import composer_smalltalk, persona_smalltalk
-
-    return composer_smalltalk.social_kind(req.question or "") in persona_smalltalk.KINDS
-
-
 def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     """A model that answered small talk with nothing at all ("hello" under an
     empty reply) leaves a blank bubble: the app's own reply stands in (Z71).
@@ -461,8 +454,7 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})
-    #: Small talk read nothing: no Evidence chip under "hii" (the owner 2026-12-13).
-    if t.answer_text and not (t.conversational and not grounding and _only_chat(req)):
+    if t.answer_text and not (t.conversational and not grounding and chat_extra.only_chat(req.question)):  # no Evidence chip under "hii" (owner 2026-12-13)
         t.marks["done"] = time.perf_counter() - t.started
         yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
     yield _event({"type": "done"})

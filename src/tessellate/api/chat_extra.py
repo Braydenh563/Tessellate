@@ -431,26 +431,39 @@ def note_bearing(session: Session, topic: str) -> tuple[int, str] | None:
     return None
 
 
+def only_chat(question: str) -> bool:
+    """A hello, thanks, "how are you" or goodbye: nothing was read or handed over, so no Why trail."""
+    from tessellate.ai import composer_smalltalk, persona_smalltalk
+
+    return composer_smalltalk.social_kind(question or "") in persona_smalltalk.KINDS
+
+
+def _hello_or_aside(typed: str, voice: str, recent: list[str], seed: str, history: list[dict], persona: tuple[str, ...]) -> list[dict] | None:
+    """A tapped hello, with a persona's starter asks as the next chips; or a
+    persona's own "how are you", "thanks" or "bye" line (the owner 2026-12-13).
+    A written hello is not here: it keeps the day's facts (`_hello_reply`)."""
+    from tessellate.ai import composer_smalltalk, intent, persona_smalltalk
+
+    if hello := casual_greeting(typed, voice, recent, seed, history, persona):
+        asks = persona_smalltalk.asks(persona, seed)
+        return [{"type": "answer", "delta": hello}, *([{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else [])]
+    aside = persona and intent.classify(typed) == intent.SMALLTALK and composer_smalltalk.social_kind(typed) in ("thanks", "how", "bye")
+    own = persona_talk(typed, persona, recent, seed) if aside else ""
+    return [{"type": "answer", "delta": own}] if own else None
+
+
 def talk_events(session: Session, typed: str, history: list[dict], seed: str, question: str, voice: str = "natural", persona: tuple[str, ...] = ()) -> list[dict] | None:
     """The turn when it is about the talk itself (`ai/composer_chat`: a feeling,
     "shorter", "which is higher") or about Atlas ("do you have feelings"), read
     on what was typed since a follow-on rewrites `question`. A feeling or a
     missed name offers the notes on its subject only when some are found."""
-    from tessellate.ai import composer_chat, composer_remark, composer_smalltalk, intent, personal, phrasing
+    from tessellate.ai import composer_chat, composer_remark, personal, phrasing
 
     if (named := name_events(session, question)) is not None:
         return named
     recent = [str(t.get("answer") or "") for t in history][-phrasing.RECENT :]
-    if hello := casual_greeting(typed, voice, recent, seed, history, persona):
-        #: A persona's hello offers its starter asks as the next chips, not the model's generic ones.
-        from tessellate.ai import persona_smalltalk
-
-        asks = persona_smalltalk.asks(persona, seed)
-        return [{"type": "answer", "delta": hello}, *([{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else [])]
-    #: "How are you", "thanks", "bye" to a persona: its own line before the composer's (the owner 2026-12-13).
-    #: A hello is not here: a written one keeps the day's facts (`_hello_reply`).
-    if persona and intent.classify(typed) == intent.SMALLTALK and composer_smalltalk.social_kind(typed) in ("thanks", "how", "bye") and (own := persona_talk(typed, persona, recent, seed)):
-        return [{"type": "answer", "delta": own}]
+    if (hello := _hello_or_aside(typed, voice, recent, seed, history, persona)) is not None:
+        return hello
     said = composer_chat.reply(typed, history, seed)
     if said is None and (remark := composer_remark.reply(typed, history, seed, voice)) is not None:
         #: A remark gets a human line and, when a note clearly bears on it, one link (INBOX 1749).

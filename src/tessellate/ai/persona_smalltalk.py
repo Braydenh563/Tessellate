@@ -44,16 +44,12 @@ def _ended(text: str) -> bool:
     return text.rstrip()[-1:] in ".?"
 
 
-@cache
-def lines(kind: str, names: tuple[str, ...]) -> tuple[str, ...]:
-    """Every line the blend `names` says for `kind` ("" for Atlas): the first
-    voice's interjection and welcome, the last voice's address and sign-off."""
-    known = _known(names)
-    if not known:
-        return ()
+def _slots(known: tuple[str, ...]) -> dict[str, tuple[str, ...]]:
+    """The blend's parts: the first voice's interjection and what it did, the
+    role's welcome, the last voice's address and sign-off."""
     _me, mine, theirs = pb._records(known, "open")
     role = pv.ROLES.get(known[-1]) or pv.ROLES.get(known[0]) or theirs
-    parts = {
+    return {
         "I": pb._parts(mine, "i"),
         "H": tuple(dict.fromkeys((*pb._parts(role, "hello"), *pb._parts(mine, "hello")))),
         #: "you" alone is no address after a comma ("any time, you").
@@ -62,26 +58,38 @@ def lines(kind: str, names: tuple[str, ...]) -> tuple[str, ...]:
         "B": pb._parts(theirs, "b"),
         "Q": ASKS,
     }
+
+
+def _filled(frame: str, pick: dict[str, str]) -> str:
+    """`frame` filled, or "" when it would call you twice or put a comma after a question."""
+    welcome = pick.get("H", "")
+    #: "Greetings, human" already calls you something: no second address after it.
+    if "a" in pick and welcome and address.addressed(welcome):
+        return ""
+    #: A welcome that asks ("Is it morning?") is its own sentence: no address after it.
+    if welcome and _ended(welcome):
+        if "{H}," in frame:
+            return ""
+        frame = frame.replace("{H}.", "{H}")
+    said = frame.format(**pick)
+    #: "Dude, any time, buddy": an interjection that calls you something is the one address.
+    return "" if address.addressed(address.unaddressed(said)) else said
+
+
+@cache
+def lines(kind: str, names: tuple[str, ...]) -> tuple[str, ...]:
+    """Every line the blend `names` says for `kind` ("" for Atlas)."""
+    known = _known(names)
+    if not known:
+        return ()
+    parts = _slots(known)
     out: dict[str, None] = {}
     for frame in FRAMES["greeting" if kind == "morning" else kind]:
         keys = [k for k in parts if "{" + k + "}" in frame]
         if any(not parts[k] for k in keys):
             continue
         for i in range(max(len(parts[k]) for k in keys)):
-            pick = {k: parts[k][(i + j) % len(parts[k])] for j, k in enumerate(keys)}
-            #: A welcome that asks ("Is it morning?") is its own sentence: no address after it.
-            #: "Greetings, human" already calls you something: no second address after it.
-            if "a" in pick and "H" in pick and address.addressed(pick["H"]):
-                continue
-            if "H" in pick and _ended(pick["H"]):
-                if "{H}," in frame:
-                    continue
-                frame_here = frame.replace("{H}.", "{H}")
-            else:
-                frame_here = frame
-            said = frame_here.format(**pick)
-            #: "Dude, any time, buddy": an interjection that calls you something is the one address.
-            if not address.addressed(address.unaddressed(said)):
+            if said := _filled(frame, {k: parts[k][(i + j) % len(parts[k])] for j, k in enumerate(keys)}):
                 out[said] = None
     return tuple(out)
 

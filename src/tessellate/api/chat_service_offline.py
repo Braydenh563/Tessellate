@@ -64,6 +64,15 @@ def _welcome(req: _StreamRequest, seed: str, recent: list[str]) -> str:
         return ""
 
 
+def _persona_hello(req: _StreamRequest, welcome: str, ask: str, sees: str, recent: list[str], seed: str) -> str:
+    """The persona says hello its own way; the day's facts after it are the
+    composer's (the owner 2026-12-13). "" without a persona."""
+    head = persona_smalltalk.welcome(_persona(req), user_now(deps.get_config()).hour, req.question or "", recent, seed)
+    if not head or ". " not in welcome:
+        return ""
+    return "\n\n".join(p for p in (" ".join(p for p in (head, welcome.split(". ", 1)[1], ask) if p), sees) if p)
+
+
 def _hello_reply(req: _StreamRequest, seed: str, recent: list[str]) -> str:
     """A hello answered with a welcome built from the day (CHAT_PLAN 1353), or
     "" when the day's numbers cannot be read."""
@@ -74,9 +83,8 @@ def _hello_reply(req: _StreamRequest, seed: str, recent: list[str]) -> str:
     invite = "" if "“" in welcome or "](#/notes/" in welcome else _newest_word(req.session)
     asks = composer_smalltalk.invitation(req.question, invite, _composer_voice(), seed) if invite else composer_smalltalk.greeting_ask(req.question, _composer_voice(), seed)
     how = composer_smalltalk.hello_how(req.question, _composer_voice(), [welcome, *recent], seed)
-    if (head := persona_smalltalk.welcome(_persona(req), user_now(deps.get_config()).hour, req.question or "", recent, seed)) and ". " in welcome:
-        #: The persona says hello its own way; the day's facts after it are the composer's (the owner 2026-12-13).
-        return "\n\n".join(p for p in (" ".join(p for p in (head, welcome.split(". ", 1)[1], how or asks) if p), sees) if p)
+    if said := _persona_hello(req, welcome, how or asks, sees, recent, seed):
+        return said
     welcome = address.greet(welcome, "" if _composer_voice() == "professional" else address.name_of(deps.get_config()), req.history)  # first hello only (G7); not in Neutral
     return "\n\n".join(p for p in (" ".join(p for p in (welcome, how or asks) if p), sees) if p)
 
@@ -86,6 +94,14 @@ def _joke_reply(req: _StreamRequest, seed: str) -> str:
     joke = _saved_joke_reply(req, seed)
     about = composer_smalltalk.joke_subject(req.question)
     return f"I have no joke about {about}. {joke}" if joke and about and not joke.startswith("From your") else joke
+
+
+def _own_reply(req: _StreamRequest, kind: str, last: dict, recent: list[str], seed: str) -> str:
+    """A joke, or the persona's own thanks, "how are you" or goodbye line; "" otherwise."""
+    if kind == "joke":
+        return _joke_reply(req, seed)
+    own = chat_extra.persona_talk(req.question or "", _persona(req), recent, seed) if kind in persona_smalltalk.KINDS else ""
+    return composer_social.with_act_ran(own, kind, last) if own else ""
 
 
 def _social_reply(req: _StreamRequest, prepared: dict) -> str:
@@ -101,10 +117,8 @@ def _social_reply(req: _StreamRequest, prepared: dict) -> str:
         return hello
     if composer_social.missed(req.question, kind, last):
         return _repair_reply(req, last, seed)
-    if kind == "joke" and (joke := _joke_reply(req, seed)):
-        return joke
-    if kind in persona_smalltalk.KINDS and (own := chat_extra.persona_talk(req.question or "", _persona(req), recent, seed)):
-        return composer_social.with_act_ran(own, kind, last)
+    if own := _own_reply(req, kind, last, recent, seed):
+        return own
     said = composer_smalltalk.social(
         composer_social.heard(req.question, kind, last),
         prepared["intent"],

@@ -1231,10 +1231,10 @@ HELP_TOPICS: list[dict] = [
             "gives a button for each match, in Ask and Chat, with no model; private notes and documents are never offered. "
             'A request with no direction ("do something cool", "open a note") '
             "gets a question back with choices you can press; an instruction "
-            "the app does not understand is matched to the closest things it can do. "
+            "it does not understand gets the closest things it can do. "
             "With no model running, an answer ends with a line pointing at what to do next, "
             "from your newest note; the Length picker applies (Short keeps the first line only, "
-            "Detailed keeps everything). With no model, the active persona opens and closes an answer in its own voice (Atlas stays plain), and answers a hello, thanks or goodbye its own way."
+            "Detailed keeps everything). With no model, the active persona opens and closes an answer in its own voice (Atlas stays plain), small talk included."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
