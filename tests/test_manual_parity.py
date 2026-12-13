@@ -1013,3 +1013,15 @@ def test_answer_layouts_are_in_the_guide() -> None:
     text = next(t for t in help_chat.HELP_TOPICS if t["id"] == "answer-layouts")["body"]
     assert "Show me the last 12 notes I wrote draws them as cards" in text
     assert "each card opens its note" in text and "with Copy and CSV in the table's bar" in text
+
+
+def test_the_item_cards_and_their_buttons_are_in_the_guide_in_the_controls_words() -> None:
+    """The owner, 2026-12-13: a cited table, picture or file is a card under the answer; the Guide says how
+    to ask for one and names the card's own buttons."""
+    js = (FRONTEND / "js" / "reply-items.js").read_text(encoding="utf-8")
+    guide = (FRONTEND.parent / "src" / "tessellate" / "ai" / "help_topics_more_gaps.py").read_text(encoding="utf-8")
+    assert '"answer-items"' in help_more_text(), "the topic is listed in Asking Atlas"
+    for control in ("In ${item.note", "Open file"):
+        assert control in js
+    for words in ("show me my tables", "notes with images", "In the note", "Open file", "Table 2 in its note"):
+        assert words in guide, words

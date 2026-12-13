@@ -22,7 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity
+from tessellate.ai import activity, composer_items
 
 log = logging.getLogger(__name__)
 
@@ -590,6 +590,9 @@ def _events(session: Session, typed: str, now: datetime, titled: bool) -> list[d
 
     if (said := composer_history.answer(session, typed, now)) is not None:
         return [{"type": "answer", "delta": said}]
+    #: "Show me my tables", "the checklist in <note>": the items inside notes, before the kinds' finds and counts.
+    if (items := composer_items.answer(session, typed)) is not None:
+        return items
     if (found := listed(session, typed, now, titled)) is not None:
         return found
     if (advised := composer_advice.answer(session, typed, now)) is not None:

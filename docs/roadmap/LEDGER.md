@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 1 | 0 |
-| chat | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,11 +17,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 4 | 0 | 0 | 2 | 4 |
-| all | 0 | 6 | 0 | 0 | 4 | 6 |
+| all | 0 | 8 | 0 | 0 | 4 | 8 |
 
 ## graph
 
 ## chat
+- [ ] **L-chat-655** `chat` open, S: Find a picture or file (composer_kinds.find) answers with Open buttons, not the item cards with a thumbnail: move its image and file hits onto composer_items cards (src /media or /files), replacing open_items for those kinds. From lane EX 2026-12-13. Evidence: composer_kinds.find returns open_items buttons; composer_items.card has src for image and file
+- [ ] **L-chat-656** `chat` open, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells
 
 ## whiteboard
 

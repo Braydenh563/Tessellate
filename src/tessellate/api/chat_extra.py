@@ -273,7 +273,8 @@ def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = T
     """A kind that is not notes listed, picked or found, with a model up: the reader the no-model turn reads
     in `_early_events` (decision 75, lane P)."""
     try:
-        found = composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+        #: The tables, pictures and checklists inside notes first ("show me my tables"), then the kinds' own.
+        found = composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
     except Exception:  # noqa: BLE001  # a reader's failure leaves the question to the model
         log.exception("chat: the kinds reader failed")
         return None
@@ -491,6 +492,19 @@ def goal_events(session: Session, question: str, *, now: datetime) -> list[dict]
         log.exception("chat: the goals reader failed")
         return None
     return [{"type": "answer", "delta": reply.text}] if reply else None
+
+
+def item_cards(session: Session, grounding: list[dict] | None, question: str | None, answer: str, sent: set) -> list[dict]:
+    """The cards for the tables, pictures, files and checklists an answer cites, model or composer alike
+    (decision 75): the items of a kind the question names, or the ones the answer quotes. None under a panel."""
+    if "panel" in sent or not answer or not grounding:
+        return []
+    try:
+        found = composer_kinds.composer_items.cited(session, [row.get("note_id") for row in grounding], question or "", answer)
+    except Exception:  # noqa: BLE001  # the answer stands without its cards
+        log.exception("chat: the item cards failed")
+        return []
+    return [found] if found else []
 
 
 def topic_events(session: Session, question: str) -> list[dict] | None:

@@ -4,6 +4,12 @@ Each is rebuilt from its primitives and capped, so nothing else a client sends r
 
 from __future__ import annotations
 
+import re
+
+#: A card's picture or file is the notebook's own (`ai/composer_items._OWN`), never a remote address.
+_OWN = re.compile(r"/(?:media|files)/[^)\s\"'<>\\]{1,500}")
+_ITEM_KINDS = {"table", "image", "file", "figure", "checklist"}
+
 
 def chart_field(chart: dict | None) -> dict:
     """The drawn chart, rebuilt from its primitives so nothing else rides along."""
@@ -31,11 +37,11 @@ def chart_field(chart: dict | None) -> dict:
 
 
 def panels_field(panels: list[dict] | None) -> dict:
-    """The timeline strips and answer layouts of the turn, rebuilt from their primitives (a count and a
-    label a point; a layout through `answer_layout.clean`, L-chat-633)."""
+    """The timeline strips, answer layouts and item cards of the turn, rebuilt from their primitives (a count and a
+    label a point; a layout through `answer_layout.clean`, L-chat-633; a card's words and its own-store address)."""
     kept = []
     for panel in (panels or [])[:3]:
-        keep = {"layout": _layout, "statistics": _statistics}.get(panel.get("panel"), _timeline)
+        keep = {"layout": _layout, "statistics": _statistics, "items": _items}.get(panel.get("panel"), _timeline)
         kept += keep(panel)
     return {"panels": kept} if kept else {}
 
@@ -73,3 +79,34 @@ def _layout(panel: dict) -> list[dict]:
 
     block = answer_layout.clean(panel.get("layout"))
     return [answer_layout.event(block)] if block else []
+
+
+def _texts(values: object, cap: int, chars: int = 200) -> list[str]:
+    return [str(v)[:chars] for v in values[:cap]] if isinstance(values, list) else []
+
+
+def _count(value: object) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
+
+
+def _item(item: object) -> dict | None:
+    """One card (`ai/composer_items.card`), its words as text and its address only when it is the notebook's own."""
+    if not isinstance(item, dict) or item.get("kind") not in _ITEM_KINDS or not _count(item.get("note_id")):
+        return None
+    out = {k: str(item.get(k) or "")[:200] for k in ("kind", "anchor", "label", "title", "note", "passage", "figure_kind")}
+    out.update({k: _count(item.get(k)) for k in ("index", "row_count", "total", "done")}, note_id=item["note_id"])
+    out["head"], out["lines"] = _texts(item.get("head"), 12, 40), _texts(item.get("lines"), 6)
+    out["rows"] = [_texts(row, 12, 40) for row in _list(item.get("rows"))[:3]]
+    out["checks"] = [{"done": bool(c.get("done")), "text": str(c.get("text") or "")[:200]} for c in _list(item.get("checks"))[:4] if isinstance(c, dict)]
+    src = str(item.get("src") or "")
+    out["src"] = src if _OWN.fullmatch(src) else ""
+    return out
+
+
+def _list(value: object) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _items(panel: dict) -> list[dict]:
+    kept = [card for card in map(_item, _list(panel.get("items"))[:6]) if card]
+    return [{"type": "panel", "panel": "items", "items": kept}] if kept else []

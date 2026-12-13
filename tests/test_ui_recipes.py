@@ -8921,3 +8921,19 @@ def test_the_filing_offer_row_keeps_the_form_row_gap_below() -> None:
     in the lazy sheet, so the boot CSS does not grow."""
     lazy = (ROOT / "frontend" / "css" / "quickadd-lazy.css").read_text(encoding="utf-8")
     assert "#capture > .note-offers {\n  margin-bottom: var(--space-4);" in lazy
+
+
+def test_a_cited_item_is_the_item_card_recipe() -> None:
+    """The item card (DESIGN.md recipe index): one renderer, lazy, words as text, an own-store address only."""
+    js = (ROOT / "frontend" / "js" / "reply-items.js").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "reply-items-lazy.css").read_text(encoding="utf-8")
+    lazy = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
+    assert "Kit.panels = { ...(Kit.panels || {}), items: replyItemsPanel }" in js
+    assert "Kit.replyPanelShell(" in js
+    assert "innerHTML" not in js and "insertAdjacentHTML" not in js, "every word on a card is text"
+    assert re.search(r"OWN\.test\(String\(item\.src", js), "a picture's address is checked as the notebook's own"
+    assert '"/css/reply-items-lazy.css", "/js/reply-items.js"' in lazy
+    assert "reply-items" not in index_html_text(), "the cards are lazy, never in the boot"
+    assert "!important" not in css
+    assert "minmax(min(100%, 15rem), 1fr)" in css and ".reply-items.is-single" in css
+    assert not re.search(r"\d+px", css.replace("1px solid", "")), "spacing and radius are tokens"

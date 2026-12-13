@@ -451,7 +451,8 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
         _save_ask_turn(req.session, _in_full(req), t.answer_text, prepared, grounding, composed=t.written_by_app)
     #: A model that wrote a counted answer's words still gets its panel and its layout
     #: (INBOX 1300 C06, L-chat-633; decision 75: the panel assists, the model leads).
-    yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds) + prepared["layout_events"])
+    late = _late_panel(prepared, req.question, t.answer_text, t.sent_kinds)  # else the cited notes' tables and pictures as cards
+    yield from map(_event, (late or chat_extra.item_cards(req.session, grounding, req.question, t.answer_text, t.sent_kinds)) + prepared["layout_events"])
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})
