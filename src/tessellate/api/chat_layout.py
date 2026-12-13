@@ -5,9 +5,10 @@ same with the model on or off (CHAT_PLAN decision 75: it assists the answer, it 
 
 - a counted answer whose rows each name a note ("my longest notes") is a **table**, note and figure;
 - the newest notes ("show me the last 12 notes I wrote") are **cards**, in the answer's order;
-- a records answer said as a list (`composer_query.published`, the `result` on its answer event) is
-  cards when its rows are notes in the default columns, else a table of its columns. One already
-  said as a table, or by groups, is a markdown table in the words, so it carries no second one.
+- a records answer said as a list (`composer_query.published`) is cards when its rows are notes in the
+  default columns, else a table of its columns (counts by two or more groups a table of them), sent with the answer (`records_events`) and never again
+  as the turn settles (two card blocks for one list, hub 2026-12-13). One already said as a markdown
+  table in the words carries no second one.
 
 The Statistics tiles stay `reply_panel`'s ("statistics"), which reads the live page.
 """
@@ -125,9 +126,19 @@ def sent(prepared: dict) -> list[dict]:
 
 
 def _records(session: Session, result: dict, said: str) -> dict | None:
+    """The block for a records answer (`composer_query.published`, L-chat-634), the same with a model on or off."""
+    if _MD_TABLE.search(said):
+        return None  # said as a table already: no second one
+    groups = [g for g in result.get("groups") or [] if isinstance(g, dict)]
+    if groups:
+        return _groups_table(result, groups) if len(groups) >= _AT_LEAST else None
+    return _rows_block(session, result)
+
+
+def _rows_block(session: Session, result: dict) -> dict | None:
     rows = [r for r in result.get("rows") or [] if isinstance(r, dict)]
     columns = [c for c in result.get("columns") or [] if isinstance(c, dict) and c.get("key")]
-    if len(rows) < _AT_LEAST or result.get("groups") or _MD_TABLE.search(said):
+    if len(rows) < _AT_LEAST:
         return None
     if ids := _card_ids(result, columns, rows):
         return _cards_of(session, ids)
@@ -144,7 +155,15 @@ def _card_ids(result: dict, columns: list[dict], rows: list[dict]) -> list[int]:
 def _records_table(result: dict, columns: list[dict], rows: list[dict]) -> dict:
     cols = [{"key": c["key"], "label": str(c.get("header") or c["key"]), **({"align": "end"} if c.get("type") == "number" else {})} for c in columns]
     noun = result.get("noun") or ["row", "rows"]
-    return answer_layout.table(f"{len(rows)} {noun[-1]}", cols, [{**{c["key"]: r.get(c["key"]) for c in cols}, **_row_id(r)} for r in rows])
+    kinds = {c["key"]: c.get("type") for c in columns}
+    return answer_layout.table(f"{len(rows)} {noun[-1]}", cols, [{**{c["key"]: _cell(r.get(c["key"]), kinds[c["key"]]) for c in cols}, **_row_id(r)} for r in rows])
+
+
+def _groups_table(result: dict, groups: list[dict]) -> dict:
+    label = str(result.get("group") or "group").replace("_", " ").capitalize()
+    noun = (result.get("noun") or ["", "Count"])[-1].capitalize()
+    columns = [{"key": "key", "label": label}, {"key": "count", "label": noun, "align": "end"}]
+    return answer_layout.table(str(result.get("sentence") or "").rstrip(":"), columns, [{"key": g.get("key"), "count": g.get("count")} for g in groups])
 
 
 def _row_id(row: dict) -> dict:
@@ -204,44 +223,9 @@ def _cell(value: object, kind: str) -> object:
     return ", ".join(map(str, value)) if isinstance(value, list) else value
 
 
-def _title(result: dict) -> str:
-    return str(result.get("sentence") or "").rstrip(":")
-
-
-def _groups_table(result: dict, groups: list[dict]) -> dict:
-    label = str(result.get("group") or "group").replace("_", " ").capitalize()
-    noun = (result.get("noun") or ["", "Count"])[-1].capitalize()
-    columns = [{"key": "key", "label": label}, {"key": "count", "label": noun, "align": "end"}]
-    return answer_layout.table(_title(result), columns, [{"key": g.get("key"), "count": g.get("count")} for g in groups])
-
-
-def _rows_table(result: dict, rows: list[dict]) -> dict | None:
-    cols = [c for c in result.get("columns") or [] if isinstance(c, dict) and c.get("key")]
-    if not cols:
-        return None
-    columns = [{"key": c["key"], "label": str(c.get("header") or c["key"]), **({"align": "end"} if c.get("type") == "number" else {})} for c in cols]
-    kinds = {c["key"]: c.get("type") for c in cols}
-    table = [{**{k: _cell(r.get(k), kinds[k]) for k in kinds}, **({"id": r["_note"]} if isinstance(r.get("_note"), int) else {})} for r in rows]
-    return answer_layout.table(_title(result), columns, table)
-
-
-def records_layout(session: Session, result: dict, answer_text: str) -> dict | None:
-    """The block for a records answer (`composer_query.published`, L-chat-634), the same with a model on or off:
-    counts by group are a **table**, rows that are each a note are **cards**, other rows a **table**."""
-    groups = [g for g in result.get("groups") or [] if isinstance(g, dict)]
-    if len(groups) >= _AT_LEAST:
-        return _groups_table(result, groups)
-    rows = [r for r in result.get("rows") or [] if isinstance(r, dict)]
-    if len(rows) < _AT_LEAST:
-        return None
-    if all(isinstance(r.get("_note"), int) for r in rows) and (block := _cards(session, answer_text)):
-        return block
-    return _rows_table(result, rows)
-
-
 def records_events(session: Session, result: dict, answer_text: str) -> list[dict]:
     """The `panel` event for a records answer's block, or none."""
-    block = answer_layout.clean(records_layout(session, result, answer_text))
+    block = answer_layout.clean(_records(session, result, answer_text))
     return [answer_layout.event(block)] if block else []
 
 

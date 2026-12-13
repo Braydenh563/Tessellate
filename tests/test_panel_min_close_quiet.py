@@ -107,3 +107,18 @@ def test_a_minimised_window_has_no_transition_or_animation() -> None:
     rule = css[start : css.index("}", start)]
     assert "visibility: hidden;" in rule
     assert "transition: none;" in rule and "animation: none;" in rule
+
+
+def test_the_settings_gear_brings_a_minimised_settings_back():
+    """The owner, 2026-12-13: "the settings button doesnt work" with Settings minimised.
+
+    The window stayed open under its pill, so the gear's open changed nothing on
+    screen. An opener fires `panel-open` on its window and panel-movable.js
+    restores the pill's window (measured at 1440: visibility hidden after the
+    gear before, visible and 0 pills after).
+    """
+    movable = (ROOT / "frontend" / "js" / "panel-movable.js").read_text()
+    settings = (ROOT / "frontend" / "js" / "settings.js").read_text()
+    assert 'window.addEventListener("panel-open"' in movable
+    body = settings.split("async function openSettingsModal", 1)[1].split("\n}\n", 1)[0]
+    assert '$("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true }))' in body

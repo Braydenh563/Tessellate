@@ -31,6 +31,8 @@ _FLAGS = {
 _EVERY = re.compile(r"\bstatus(?:es)?\b|\b(?:all|every one of|including (?:the )?done)\b", re.I)
 _NEXT = re.compile(r"\b(?:next|upcoming|soonest|coming up)\b", re.I)
 _NEXT_N = re.compile(r"\bnext (?P<n>\d{1,2}|two|three|four|five|six|seven|eight|nine|ten)\b", re.I)
+#: "Complete the dentist reminder", "please tick off buy milk": an act on a reminder, the act's own, never a read.
+_ACT = re.compile(r"^\s*(?:(?:please|can you|could you)\s+)?(?:complete|finish|tick off|check off|mark|close|do)\b", re.I)
 _MADE = re.compile(r"\b(?:i )?(?:made|set|created|added)\b", re.I)
 _WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 
@@ -87,6 +89,8 @@ def _only(text: str, q: Query) -> str:
 def _asks(text: str, q: Query) -> bool:
     """Whether the wording asks what only the records answer; the plain open list, a count of
     overdue ones and what is due in a window stay `composer_reminders`'s."""
+    if _ACT.match(text):
+        return False
     done = bool(_FLAGS["done"].search(text)) and not re.search(r"\bnot (?:yet )?done\b", text, re.I)
     return bool(done or q.shape == "table" or q.columns or _NEXT.search(text) or q.pick or q.order or _general(q))
 

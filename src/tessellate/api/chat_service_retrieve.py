@@ -113,8 +113,10 @@ def _runs(session: Session, question: str):
     from tessellate.ai.stat_answer import StatAnswer
     from tessellate.repo import visible_notes
 
-    if not run_query.asks_runs(question):
-        return None
+    from tessellate.ai import composer_extra
+
+    if not run_query.asks_runs(question) or composer_extra.more_asks(question):
+        return None  # "chart my runs by week" is drawn (L-chat-414), not said as rows
     notes = visible_notes.all_rows(session)
     said = run_query.answer(notes, question, user_now(deps.get_config()))
     return StatAnswer("runs", said) if said else None
