@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 5 | 0 | 0 | 4 | 5 |
+| general | 0 | 2 | 0 | 0 | 2 | 2 |
+| all | 0 | 6 | 0 | 0 | 4 | 6 |
 
 ## graph
 - [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
@@ -43,6 +43,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-530** `general` open, M: Red at hub head 8db500b8f: test_file_size_ratchet_l624 (help_topics_core 1421 > 1420, jobs 1122 > 1116), test_one_reader (composer_chat, composer_chips, composer_plan, composer_span, review_happened), test_repo_boundaries (api/wb_items.py:45 select), test_gold_answers (2), composer_five_1031 (3), leftovers_1029c (4), classes_1357, done_later_overview_f15, r3_1107, r3b_1108, note_flow_0432, code_audit_1206 (2), run_protocol. From c482b targeted run 1212. Evidence: same failure text on 8db500b8f and on the branch
+- [ ] **L-general-533** `general` open, S: Boot CSS is over its gzip cap on hub-next (150,832 vs 150,800, before this lane's +6): win back about 40 bytes by moving a tab-only rule to its lazy sheet, never by raising the cap. From audit-lane-ci1 gate 2026-12-13. Evidence: tests/test_boot_budget.py:116, hub-next 55e4e2a9 150,832 bytes, 3c4f4dab 150,838, cap 150,800
 
 ## Owner calls
 
