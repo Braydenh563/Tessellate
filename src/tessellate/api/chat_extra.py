@@ -155,7 +155,7 @@ def record_events(session: Session, question: str, *, now: datetime) -> list[dic
         pool = pool if pool is not None else _notes(session)
         return pool
 
-    fetch = composer_extra.composer_records.Fetch(notes=notes, goals=lambda: _goals(session), documents=lambda: _documents(session),
+    fetch = composer_extra.composer_records.Fetch(notes=notes, reminders=lambda: _reminders(session), goals=lambda: _goals(session), documents=lambda: _documents(session),
                                                   links=lambda: _links(session), meaning=_near(session))
     try:
         res = engine.answer(question, now.date(), composer_extra.composer_sources.SOURCES, fetch)

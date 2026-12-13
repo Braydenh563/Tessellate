@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import composer_decisions, composer_frame
+from tessellate.ai import composer_decisions, composer_frame, composer_reminder_records
 from tessellate.ai.composer_records import Column, Fetch, Source
 
 C = Column
@@ -141,4 +141,4 @@ DOCUMENTS = Source(
     default=("title", "type", "edited"), label="title", measure="words", text=("title", "type"))
 
 #: Every table the engine reads, most specific first: a question naming two picks the one said first.
-SOURCES: list[Source] = [composer_decisions.SOURCE, GOALS, DOCUMENTS, LINKS, TAGS, CATEGORIES, NOTES]
+SOURCES: list[Source] = [composer_decisions.SOURCE, composer_reminder_records.SOURCE, GOALS, DOCUMENTS, LINKS, TAGS, CATEGORIES, NOTES]

@@ -61,17 +61,19 @@ def test_a_reminder_is_a_record_with_its_status():
         {"text": "Ticked", "due_at": datetime(2026, 12, 5, 9), "done": True, "done_at": datetime(2026, 12, 4, 8, 30), "created_at": datetime(2026, 11, 28)},
         {"text": "  ", "due_at": datetime(2026, 12, 5, 9), "done": False},
     ]
-    got = records.rows(given, now)
-    assert [(r["text"], r["status"]) for r in got] == [("Ticked", "done"), ("Late", "overdue"), ("Now", "today"), ("Later", "ahead")]
+    got = records.records(given, now)
+    assert [(r["text"], r["status"]) for r in got] == [("Ticked", "done"), ("Late", "overdue"), ("Now", "due today"), ("Later", "ahead")]
     assert got[0]["done"] == datetime(2026, 12, 4, 8, 30) and got[0]["made"] == datetime(2026, 11, 28)
     #: An open reminder has no done time even if a stale stamp is handed over.
-    assert records.rows([{**given[1], "done_at": datetime(2026, 1, 1)}], now)[0]["done"] is None
+    assert records.records([{**given[1], "done_at": datetime(2026, 1, 1)}], now)[0]["done"] is None
 
 
 def test_every_column_has_a_header_and_a_kind():
-    assert set(records.COLUMNS) == {"text", "due", "made", "done", "status"}
-    assert {kind for _h, _w, kind in records.COLUMNS.values()} <= {"text", "time", "word"}
-    assert set(records.STATUSES) == {"done", "overdue", "today", "ahead"}
+    from tessellate.ai import composer_sources
+
+    assert records.SOURCE in composer_sources.SOURCES
+    assert set(records.SOURCE.columns) == {"text", "due", "made", "done", "status"}
+    assert {c.type for c in records.SOURCE.columns.values()} <= {"text", "time", "word"}
 
 
 # --- the probe's three questions and their paraphrases ----------------------
@@ -106,7 +108,7 @@ def test_a_count_of_finished_reminders_is_two(ask, question):
 def test_finished_reminders_as_a_table_have_the_done_day(ask):
     said = ask("finished reminders as a table with the date I did them")
     assert "| Reminder | Done |" in said, said
-    assert "| Renew gym membership | Friday 4 December |" in said and "| Book flights to Tokyo | Thursday 19 November |" in said, said
+    assert "| Renew gym membership | Friday 4 December at 8:30am |" in said and "| Book flights to Tokyo | Thursday 19 November at 6pm |" in said, said
 
 
 #: question -> (header row, rows in order as "name | cell | cell").
@@ -123,7 +125,7 @@ TABLES = {
 
 
 def _table_names(said: str) -> list[str]:
-    return [line.split("|")[1].strip() for line in said.splitlines() if line.startswith("| ") and not line.startswith("| Reminder")]
+    return [line.split("|")[1].strip() for line in said.splitlines() if line.startswith("| ") and "---" not in line and not line.startswith("| Reminder")]
 
 
 @pytest.mark.parametrize("question", list(TABLES))
@@ -144,8 +146,8 @@ def test_the_status_table_reads_each_row(ask):
     rows = [line for line in said.splitlines() if line.startswith("| ") and "---" not in line]
     assert rows[0] == "| Reminder | Due | Status |", said
     assert "| Book flights to Tokyo | Friday 20 November at 9am | done |" in rows, said
-    assert "| Call the bank | Saturday 12 December at 4pm | due today |" in rows, said
-    assert "| Renew passport | Friday 11 December at 9am | overdue |" in rows, said
+    assert "| Call the bank | today at 4pm | due today |" in rows, said
+    assert "| Renew passport | yesterday at 9am | overdue |" in rows, said
     assert "| Pay rent | Thursday 31 December at 9am | ahead |" in rows, said
     assert len(rows) == 10, said
 

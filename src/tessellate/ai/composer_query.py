@@ -20,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from tessellate.ai import composer_records, realise
+from tessellate.ai import clock_words, composer_records, realise
 from tessellate.ai.composer_records import Fetch, Query, Source, Where
 
 #: A list answer names at most this many rows; the sentence says how many there were.
@@ -190,6 +190,11 @@ def _cell(row: dict, key: str, src: Source, today: date) -> str:
     kind = src.columns[key].type if key in src.columns else "list" if isinstance(value, list) else "text"
     if key == src.link and row.get("_link"):
         return str(row["_link"])
+    if kind == "time" and isinstance(value, datetime):
+        #: A time column (a reminder's due) says its day and clock: "today at 4pm", "Friday 18 December at 9am".
+        gap = (value.date() - today).days
+        day = {0: "today", 1: "tomorrow", -1: "yesterday"}.get(gap) or realise.say_day(value.date(), today)
+        return f"{day} at {clock_words.clock_time(value)}"
     if kind == "date":
         d = _day(value)
         return realise.say_day(d, today, weekday=False) if d else ""
