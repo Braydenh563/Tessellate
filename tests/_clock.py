@@ -97,6 +97,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tests.test_date_field_when", "utcnow"),
     ("tests.test_digest_structure", "utcnow"),
     ("tests.test_document_revisions", "utcnow"),
+    ("tests.test_related_reasons_494", "utcnow"),
     ("tests.test_engine_dialogue", "user_now"),
     ("tests.test_engine_plan", "user_now"),
     ("tests.test_import_bin_clock", "utcnow"),

@@ -6,10 +6,19 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 
+import pytest
+
 from tessellate.core.database import Entity, EntityMention, EntryLink, utcnow
 from tessellate.entry import manager
+from tests._clock import SUITE_NOW, pin_clock
 from tests.test_composer_foot_1466 import COACH, GYM, _asked
 
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """The notes are dated from utcnow(), and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 def _two(session, *, reason=None, tags=(None, None), written=None):
     gym = manager.create_entry(session, GYM)
@@ -64,7 +73,9 @@ def test_a_date_list_carries_no_panel(client, session):
     """The audit's case: Gym plan beside "notes from last month"."""
     gym = manager.create_entry(session, GYM)
     old = manager.create_entry(session, "Bought new running shoes for the race")
-    old.created_at = old.updated_at = utcnow() - timedelta(days=35)
+    #: 15 days before the pinned 1 August is mid July, last month; the old 35 days
+    #: read the real clock and fell in June under the pin.
+    old.created_at = old.updated_at = utcnow() - timedelta(days=15)
     session.add(EntryLink(source_entry_id=old.id, target_entry_id=gym.id))
     session.commit()
     out = _asked(client, "notes from last month")
