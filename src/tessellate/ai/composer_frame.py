@@ -792,9 +792,9 @@ def reasons(question: str, notes: list[dict], mode: str = "") -> dict[str, str]:
 
 
 def feed_name(content: str) -> str:
-    """A note's name in the activity feed: its title, or its first words in quotes; a one-line untitled note by
-    its first sentence, as the peek names it (lane FT), never six words running its body into the name."""
+    """A note's name in the feed: its title, or its first words in quotes; a one-line untitled note by a first
+    sentence the line runs past, as the peek names it (lane FT); one sentence keeps its quoted name (R9-15)."""
     name = name_of({"content": content or ""})
     if name.startswith("“") and len([ln for ln in (content or "").splitlines() if ln.strip()]) == 1:
-        return note_title(content) or name
+        return first if (first := note_title(content)) and first != (content or "").strip() else name
     return name

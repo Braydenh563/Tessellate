@@ -31,8 +31,7 @@ _FLAGS = {
 _EVERY = re.compile(r"\bstatus(?:es)?\b|\b(?:all|every one of|including (?:the )?done)\b", re.I)
 #: "Next week", "in the next 3 days", "next month": a window, `composer_reminders`'s dated list checked against it
 #: (tests/test_fact_check_1027.py), never the next reminder or the next 3 reminders.
-_WINDOW = (r"(?!\s+(?:(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|few|couple(?: of)?)\s+)?"
-           r"(?:days?|weeks?|months?|years?|weekend|fortnight|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b)")
+_WINDOW = recognise_windows.NOT_A_WINDOW
 _NEXT = re.compile(rf"\b(?:next{_WINDOW}|upcoming|soonest|coming up)\b", re.I)
 _NEXT_N = re.compile(rf"\bnext{_WINDOW} (?P<n>\d{{1,2}}|two|three|four|five|six|seven|eight|nine|ten)\b", re.I)
 #: "Complete the dentist reminder", "please tick off buy milk": an act on a reminder, the act's own, never a read.

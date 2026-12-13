@@ -89,7 +89,7 @@ _NUM = r"\d{1,4}|" + "|".join(sorted(map(re.escape, _NUMBER_WORDS), key=len, rev
 #: "the last 12", "my 5 newest", "top 3", "first ten": a limit, with its end of the order.
 #: "In the next 3 days", "the last two weeks": a window, never a limit of 3 (tests/test_fact_check_1027.py).
 _LIMIT = re.compile(rf"\b(?P<end>next|last|latest|newest|most recent|recent|first|oldest|earliest|top|bottom|biggest|largest|longest|smallest|shortest)\s+(?P<n>{_NUM})\b"
-                    r"(?!\s+(?:days?|weeks?|months?|years?|hours?|minutes?|fortnights?)\b)"
+                    + recognise_windows.NOT_A_SPAN +
                     rf"|\b(?P<n2>{_NUM})\s+(?P<end2>most recent|newest|latest|recent|oldest|earliest|biggest|largest|longest|shortest|smallest)\b"
                     rf"|\blimit(?: to| it to)?\s+(?P<n3>{_NUM})\b|\b(?:show|list|give) me\s+(?P<n4>{_NUM})\b(?!\s+(?:of|in)\b)", re.I)
 _OFFSET = re.compile(rf"\b(?:skip(?:ping)?|after|ignoring|leave out|leaving out) the (?:first|top) (?P<n>{_NUM})\b|\boffset (?P<n2>{_NUM})\b", re.I)

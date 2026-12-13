@@ -153,6 +153,12 @@ _UNIT_RE = r"(days?|weeks?|fortnights?|months?|years?)"
 _PRE = r"(?:in|over|during|within|throughout|across|through|for) "
 _COUNT = r"(?:\d{1,3}|few|couple of|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)"
 _RECENT_UNIT = r"(?:hours?|days?|weeks?|fortnights?|months?|years?)"
+#: For readers of counts and "next" (composer_records' limit, the reminder
+#: reader): a lookahead that a number or "next" does not open a window
+#: ("the next 3 days", "next week"), so neither reads a date word itself.
+NOT_A_SPAN = r"(?!\s+(?:days?|weeks?|months?|years?|hours?|minutes?|fortnights?)\b)"
+NOT_A_WINDOW = (r"(?!\s+(?:(?:\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|few|couple(?: of)?)\s+)?"
+                r"(?:days?|weeks?|months?|years?|weekend|fortnight|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b)")
 _ROLLING = (
     #: A count makes it a run of days back from today, with any lead-in.
     rf"(?:{_PRE})?(?:(?:the|these|this) )?(?:last|past|previous) {_COUNT} {_RECENT_UNIT}",
