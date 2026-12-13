@@ -1514,6 +1514,8 @@ TAIL_TOPICS.extend(
                 "outline",
                 "colour by topic",
                 "rename a topic",
+                "merge topics",
+                "list my topics",
                 "drag a topic",
                 "move a topic",
                 "topic chip",

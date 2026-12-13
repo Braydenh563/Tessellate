@@ -9,10 +9,14 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 
 from __future__ import annotations
 
+import logging
+
 from sqlalchemy.orm import Session
 
 from tessellate.api.chat_request import ChatRequest
 from tessellate.repo import chat_pool as chat_pool_repo
+
+log = logging.getLogger("tessellate.chat")
 
 
 #: **Asking and requesting are logged apart, and this is why.** Reported
@@ -187,5 +191,6 @@ def own_asks(session: Session) -> list[str]:
     owner, 2026-12-13: "doesnt suggest a follow up")."""
     try:
         return [f"What have I saved about {subject}?" for subject in own_subjects(session)]
-    except Exception:  # noqa: BLE001  # an unreadable notebook offers the older chips
+    except Exception as exc:  # noqa: BLE001  # an unreadable notebook offers the older chips
+        log.debug("own_asks: notebook unreadable (%s); the older chips stand", exc)
         return []

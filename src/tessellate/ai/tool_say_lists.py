@@ -57,6 +57,14 @@ def _history_said(result: dict, args: dict) -> Said:
     return lead, "\n".join(_summary_line(e) for e in (result.get("events") or [])[:12] if isinstance(e, dict)), ""
 
 
+def _records_said(result: dict, args: dict) -> Said:
+    """The records engine's own sentence and rows (its markdown, links and all): the app wrote it, so it is said as written."""
+    if not result.get("found"):
+        return "That is not a records question.", "", ""
+    lead, _, body = str(result.get("answer") or "").strip().partition("\n\n")
+    return lead, body, ""
+
+
 def _studying(result: dict, args: dict) -> Said:
     """A quiz or a deck started: how many, and the first question or card."""
     rows = result.get("questions") or result.get("cards") or []
