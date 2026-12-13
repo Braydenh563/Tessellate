@@ -24,8 +24,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-graph-86** `graph` open, M: Map of meaning: more names seat; let a name cross a faint similarity line on the map, or fade cross-cluster lines at rest. From audit lane S, 2026-12-13. Evidence: frontend/js/graph-canvas-frame-more.js:361, Map of meaning on 41 notes places 10 of 16 wanted names; the rest are blocked by long cross-cluster lines
 
 ## chat
-- [ ] **L-chat-648** `chat` open, S: Measure the recording link peek in the running app (1440 and 390, light and dark) and the Ask surface's kind peeks. From lane P 2026-12-13. Evidence: 8 of 8 kinds measured live; recording not seeded in the sweep
-- [ ] **L-chat-649** `chat` open, S: test_proactive_remarks_chatplan54 p8: the answer quotes the note but not the paraphrase 'saved you ten hours'. From lane P 2026-12-13. Evidence: fails on base 45a2ae66a too
+- [ ] **L-chat-650** `chat` open, S: Four composer reds left from L-general-530: classes_1357 (2), r3_1107 (2). From audit lane F1 2026-12-13. Evidence: tests/test_composer_classes_1357.py::test_the_class_holds[F-what's on my revision board?] and [F-whats on the revision board]; tests/test_composer_r3_1107.py::test_r3_13_a_fourth_item_is_named_not_counted and test_r3_25 [when is Mum birthday-Mum likes gardening]; red on hub-next 55e4e2a9e, composer answer wording, lane X's
+- [ ] **L-chat-651** `chat` open, S: The images reader lists a PDF upload as an image. From audit lane F1 2026-12-13 Ask sweep. Evidence: Ask 'what images do I have' on a data dir with one PNG and one PDF (both /media/upload direct) links the PDF as #/library/image/2, whose peek says Image, 'Open image'; the Library lists only the PNG
 
 ## whiteboard
 
@@ -42,7 +42,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-956** `world-class` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only. From owner lag log 12-12 (agents).
 
 ## general
-- [ ] **L-general-530** `general` open, M: Red at hub head 8db500b8f: test_file_size_ratchet_l624 (help_topics_core 1421 > 1420, jobs 1122 > 1116), test_one_reader (composer_chat, composer_chips, composer_plan, composer_span, review_happened), test_repo_boundaries (api/wb_items.py:45 select), test_gold_answers (2), composer_five_1031 (3), leftovers_1029c (4), classes_1357, done_later_overview_f15, r3_1107, r3b_1108, note_flow_0432, code_audit_1206 (2), run_protocol. From c482b targeted run 1212. Evidence: same failure text on 8db500b8f and on the branch
+- [ ] **L-general-533** `general` open, S: Boot CSS is 32 bytes over its gzip cap at hub head. From audit lane F1 gate 2026-12-13. Evidence: tests/test_boot_budget.py:116 boot CSS 150832 bytes gzipped, cap 150800, on hub-next 55e4e2a9e before any F1 change (no CSS file touched); win 32 bytes back, never raise the cap
 
 ## Owner calls
 
