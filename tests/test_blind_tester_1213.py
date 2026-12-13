@@ -1,4 +1,4 @@
-"""Four things a blind tester found, 2026-12-13: each is held by the source that fixes it (the measured numbers are in CHANGELOG)."""
+"""Source text: the status-bar clearance and the fence ranking are layout and keyboard behaviour that only a browser measures (the 900px sweep numbers are in CHANGELOG), so these hold the source that fixes each."""
 
 from __future__ import annotations
 
