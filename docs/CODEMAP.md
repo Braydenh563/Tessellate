@@ -16228,7 +16228,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | text inputs (§36B) | frontend/css/01-forms-settings.css:229 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:906 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5577 |
-| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:661 |
+| the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:666 |
 | the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/07-whiteboard-misc.css:14129 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1660 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1315 |
@@ -16468,7 +16468,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/reveal-lazy.css | 19 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
-| frontend/css/settings-controls-lazy.css | 688 |
+| frontend/css/settings-controls-lazy.css | 696 |
 | frontend/css/settings-data-lazy.css | 60 |
 | frontend/css/sidebar-folds-lazy.css | 35 |
 | frontend/css/sketch-pad.css | 793 |
@@ -20566,34 +20566,34 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_changed` | src/tessellate/ai/composer_notes.py:168 |
-| `_cite` | src/tessellate/ai/composer_notes.py:355 |
-| `_day` | src/tessellate/ai/composer_notes.py:107 |
-| `_haystack` | src/tessellate/ai/composer_notes.py:198 |
-| `_heading_lines` | src/tessellate/ai/composer_notes.py:365 |
-| `_is_document` | src/tessellate/ai/composer_notes.py:177 |
-| `_is_label_note` | src/tessellate/ai/composer_notes.py:210 |
-| `_item` | src/tessellate/ai/composer_notes.py:255 |
-| `_link` | src/tessellate/ai/composer_notes.py:103 |
-| `_made` | src/tessellate/ai/composer_notes.py:157 |
-| `_matching` | src/tessellate/ai/composer_notes.py:181 |
-| `_nothing` | src/tessellate/ai/composer_notes.py:300 |
-| `_outline_lines` | src/tessellate/ai/composer_notes.py:379 |
-| `_outline_note` | src/tessellate/ai/composer_notes.py:370 |
-| `_plural` | src/tessellate/ai/composer_notes.py:99 |
-| `_prose` | src/tessellate/ai/composer_notes.py:244 |
-| `_read_recent` | src/tessellate/ai/composer_notes.py:280 |
-| `_recent_head` | src/tessellate/ai/composer_notes.py:310 |
-| `_recent_text` | src/tessellate/ai/composer_notes.py:274 |
-| `_sentence_with` | src/tessellate/ai/composer_notes.py:152 |
-| `_special_item` | src/tessellate/ai/composer_notes.py:223 |
-| `_unboxed` | src/tessellate/ai/composer_notes.py:218 |
-| `_wanted` | src/tessellate/ai/composer_notes.py:148 |
-| `_window` | src/tessellate/ai/composer_notes.py:133 |
-| `_without_phrases` | src/tessellate/ai/composer_notes.py:121 |
-| `answer` | src/tessellate/ai/composer_notes.py:406 |
-| `outline` | src/tessellate/ai/composer_notes.py:390 |
-| `recent` | src/tessellate/ai/composer_notes.py:327 |
+| `_changed` | src/tessellate/ai/composer_notes.py:169 |
+| `_cite` | src/tessellate/ai/composer_notes.py:360 |
+| `_day` | src/tessellate/ai/composer_notes.py:108 |
+| `_haystack` | src/tessellate/ai/composer_notes.py:199 |
+| `_heading_lines` | src/tessellate/ai/composer_notes.py:370 |
+| `_is_document` | src/tessellate/ai/composer_notes.py:178 |
+| `_is_label_note` | src/tessellate/ai/composer_notes.py:211 |
+| `_item` | src/tessellate/ai/composer_notes.py:256 |
+| `_link` | src/tessellate/ai/composer_notes.py:104 |
+| `_made` | src/tessellate/ai/composer_notes.py:158 |
+| `_matching` | src/tessellate/ai/composer_notes.py:182 |
+| `_nothing` | src/tessellate/ai/composer_notes.py:305 |
+| `_outline_lines` | src/tessellate/ai/composer_notes.py:384 |
+| `_outline_note` | src/tessellate/ai/composer_notes.py:375 |
+| `_plural` | src/tessellate/ai/composer_notes.py:100 |
+| `_prose` | src/tessellate/ai/composer_notes.py:245 |
+| `_read_recent` | src/tessellate/ai/composer_notes.py:281 |
+| `_recent_head` | src/tessellate/ai/composer_notes.py:315 |
+| `_recent_text` | src/tessellate/ai/composer_notes.py:275 |
+| `_sentence_with` | src/tessellate/ai/composer_notes.py:153 |
+| `_special_item` | src/tessellate/ai/composer_notes.py:224 |
+| `_unboxed` | src/tessellate/ai/composer_notes.py:219 |
+| `_wanted` | src/tessellate/ai/composer_notes.py:149 |
+| `_window` | src/tessellate/ai/composer_notes.py:134 |
+| `_without_phrases` | src/tessellate/ai/composer_notes.py:122 |
+| `answer` | src/tessellate/ai/composer_notes.py:411 |
+| `outline` | src/tessellate/ai/composer_notes.py:395 |
+| `recent` | src/tessellate/ai/composer_notes.py:332 |
 
 ### src/tessellate/ai/composer_notime.py (2)
 
@@ -24993,20 +24993,20 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Run` | src/tessellate/ai/run_records.py:39 |
-| `_day` | src/tessellate/ai/run_records.py:110 |
-| `_distance` | src/tessellate/ai/run_records.py:92 |
-| `_duration` | src/tessellate/ai/run_records.py:97 |
-| `_is_run` | src/tessellate/ai/run_records.py:136 |
-| `_place` | src/tessellate/ai/run_records.py:125 |
-| `_run_in` | src/tessellate/ai/run_records.py:145 |
-| `_running_note` | src/tessellate/ai/run_records.py:87 |
-| `_tags` | src/tessellate/ai/run_records.py:78 |
-| `_with_note` | src/tessellate/ai/run_records.py:175 |
-| `all_runs` | src/tessellate/ai/run_records.py:179 |
-| `pace_words` | src/tessellate/ai/run_records.py:62 |
-| `runs_of` | src/tessellate/ai/run_records.py:161 |
-| `time_words` | src/tessellate/ai/run_records.py:70 |
+| `Run` | src/tessellate/ai/run_records.py:40 |
+| `_day` | src/tessellate/ai/run_records.py:111 |
+| `_distance` | src/tessellate/ai/run_records.py:93 |
+| `_duration` | src/tessellate/ai/run_records.py:98 |
+| `_is_run` | src/tessellate/ai/run_records.py:137 |
+| `_place` | src/tessellate/ai/run_records.py:126 |
+| `_run_in` | src/tessellate/ai/run_records.py:146 |
+| `_running_note` | src/tessellate/ai/run_records.py:88 |
+| `_tags` | src/tessellate/ai/run_records.py:79 |
+| `_with_note` | src/tessellate/ai/run_records.py:176 |
+| `all_runs` | src/tessellate/ai/run_records.py:180 |
+| `pace_words` | src/tessellate/ai/run_records.py:63 |
+| `runs_of` | src/tessellate/ai/run_records.py:162 |
+| `time_words` | src/tessellate/ai/run_records.py:71 |
 
 ### src/tessellate/ai/sampling.py (5)
 

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Audit lane W: fixes for the day's merge breaks: Settings `data-ids` regenerated, the run reader on the shared clock, the activity and composer_notes import cycle broken, four Settings selectors out of the universal CSS bucket, the Notes views Guide lead a full sentence.
 - Panels: a dragged dialog stays over the page where it was dropped instead of drawing under it (L-ui-modernisation-463).
 - Chat: boards are a source of the records reader (L-chat-636): "my boards", "boards I made in December", "how many mind maps do I have", "my biggest boards first" and "my boards as a table" list whiteboards and mind maps by date, kind and item count, model or none. "Runs over 10 km" says "One run over 10 km" and "how long was my last run" and "tell me about my runs" (a log of three or more) are the run reader's (L-chat-642). "How many notes in each category" is no longer read as the category "each", and "my biggest notes first" is an order, not the first note (L-chat-643).
 - Chat: "my running notes", "notes tagged running" and "the newest on running" are notes asks again, not the runs table; the long-input route test keeps to its temp data dir.
