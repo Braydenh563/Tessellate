@@ -155,3 +155,11 @@ def test_an_also_line_says_its_moment_as_then(question, then):
     """"**Also:** Right now you are on chapter 4" followed a line of 20 October: the same rule."""
     said = composer_digest.answer(question, READING, today=TODAY)["text"]
     assert then in said and not re.search(r"\b(?:you are|now)\b", said, re.I), said
+
+
+def test_a_fragment_said_then_is_quoted_not_mangled():
+    """"much better now" has no subject: never "you wrote that much better"."""
+    notes = [{"id": 1, "title": "Sourdough newest", "content": "# Sourdough newest\n\nLatest on sourdough: much better now.",
+              "created_at": "2026-11-20T09:00:00", "category": "Hobbies", "tags": []}]
+    said = composer_digest.answer("my most recent note on sourdough", notes, today=TODAY)["text"]
+    assert "you wrote that much better" not in said and "you wrote “much better now”" in said, said
