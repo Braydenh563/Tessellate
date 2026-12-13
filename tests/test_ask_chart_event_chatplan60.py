@@ -15,7 +15,8 @@ SRC = (Path(__file__).resolve().parents[1] / "frontend/js/ask-compose.js").read_
 
 def test_ask_passes_on_chart() -> None:
     assert "onChart: (event)" in SRC
-    assert "drawAskChart(chartHost, event.chart)" in SRC
+    #: The chart goes on whole, with the Statistics door a notebook chart carries (the owner, 2026-12-13).
+    assert "drawAskChart(chartHost, { ...event.chart, statsDoor: true })" in SRC
 
 
 def test_fetched_chart_does_not_wipe_a_streamed_one() -> None:

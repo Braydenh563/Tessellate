@@ -264,14 +264,17 @@ def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
         register=_cs()._chat_voice(req),
         window=planned.window,
     )
-    #: No notes is not nothing: a document made that day is said beside it (the owner, 2026-12-13).
+    return _with_besides(req, planned.window, when, said)
+
+
+def _with_besides(req: _StreamRequest, window: tuple, when: str, said: str) -> str:
+    """No notes is not nothing: a document made that day is said beside it (the owner, 2026-12-13)."""
     from tessellate.ai import activity
 
     now = user_now(deps.get_config())
-    if planned.window[0] > now.date():
+    if window[0] > now.date():
         return said
-    besides = activity.besides_notes(req.session, planned.window, composer.window_said(when, planned.window),
-                                     now.tzinfo or timezone.utc)
+    besides = activity.besides_notes(req.session, window, composer.window_said(when, window), now.tzinfo or timezone.utc)
     return f"{said}\n\n{besides}" if besides else said
 
 
