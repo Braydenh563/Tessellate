@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14529, test files 4245, tests 29610, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14530, test files 4246, tests 29612, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9799)
 
@@ -17332,7 +17332,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14529)
+## Backend modules (14530)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -18908,29 +18908,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `fix_chip` | src/tessellate/ai/composer_chip_subject.py:130 |
 | `numbered` | src/tessellate/ai/composer_chip_subject.py:87 |
 
-### src/tessellate/ai/composer_chips.py (19)
+### src/tessellate/ai/composer_chips.py (20)
 
 | Name | File:line |
 |---|---|
 | `_day_chips` | src/tessellate/ai/composer_chips.py:144 |
 | `_fact_chips` | src/tessellate/ai/composer_chips.py:113 |
-| `_frame_notes` | src/tessellate/ai/composer_chips.py:188 |
+| `_frame_notes` | src/tessellate/ai/composer_chips.py:198 |
+| `_is_a_list` | src/tessellate/ai/composer_chips.py:162 |
 | `_named_by_notes` | src/tessellate/ai/composer_chips.py:79 |
 | `_person_chips` | src/tessellate/ai/composer_chips.py:105 |
 | `_rows_chips` | src/tessellate/ai/composer_chips.py:121 |
 | `_sentences` | src/tessellate/ai/composer_chips.py:101 |
 | `_subject_parts` | src/tessellate/ai/composer_chips.py:73 |
 | `_words` | src/tessellate/ai/composer_chips.py:52 |
-| `asks_time` | src/tessellate/ai/composer_chips.py:183 |
+| `asks_time` | src/tessellate/ai/composer_chips.py:193 |
 | `clean` | src/tessellate/ai/composer_chips.py:84 |
-| `frame_chips` | src/tessellate/ai/composer_chips.py:169 |
-| `kind` | src/tessellate/ai/composer_chips.py:216 |
-| `lead` | src/tessellate/ai/composer_chips.py:211 |
+| `frame_chips` | src/tessellate/ai/composer_chips.py:179 |
+| `kind` | src/tessellate/ai/composer_chips.py:226 |
+| `lead` | src/tessellate/ai/composer_chips.py:221 |
 | `norm` | src/tessellate/ai/composer_chips.py:46 |
-| `resume_chips` | src/tessellate/ai/composer_chips.py:199 |
-| `spent` | src/tessellate/ai/composer_chips.py:221 |
+| `resume_chips` | src/tessellate/ai/composer_chips.py:209 |
+| `spent` | src/tessellate/ai/composer_chips.py:231 |
 | `vocabulary` | src/tessellate/ai/composer_chips.py:60 |
-| `week_chips` | src/tessellate/ai/composer_chips.py:162 |
+| `week_chips` | src/tessellate/ai/composer_chips.py:172 |
 
 ### src/tessellate/ai/composer_clause.py (1)
 
@@ -36605,7 +36606,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29610)
+## Tests (29612)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37454,6 +37455,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_chip_subject_l345.py | 2 |
 | tests/test_composer_chips_1109.py | 2 |
 | tests/test_composer_chips_1110.py | 21 |
+| tests/test_composer_chips_shape_fa_1213.py | 2 |
 | tests/test_composer_claims_185_186.py | 3 |
 | tests/test_composer_class_1031.py | 17 |
 | tests/test_composer_classes_1026b.py | 2 |
