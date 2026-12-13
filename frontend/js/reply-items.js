@@ -46,7 +46,7 @@
     img.alt = item.title || item.label || "Picture";
     img.loading = "lazy";
     img.decoding = "async";
-    img.src = typeof mediaSrc === "function" ? mediaSrc(item.src) : item.src;
+    img.src = mediaSrc(item.src);
     return img;
   }
 

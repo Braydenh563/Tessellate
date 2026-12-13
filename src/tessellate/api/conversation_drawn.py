@@ -94,17 +94,19 @@ def _item(item: object) -> dict | None:
     if not isinstance(item, dict) or item.get("kind") not in _ITEM_KINDS or not _count(item.get("note_id")):
         return None
     out = {k: str(item.get(k) or "")[:200] for k in ("kind", "anchor", "label", "title", "note", "passage", "figure_kind")}
-    out.update(note_id=item["note_id"], index=_count(item.get("index")), row_count=_count(item.get("row_count")),
-               total=_count(item.get("total")), done=_count(item.get("done")))
+    out.update({k: _count(item.get(k)) for k in ("index", "row_count", "total", "done")}, note_id=item["note_id"])
     out["head"], out["lines"] = _texts(item.get("head"), 12, 40), _texts(item.get("lines"), 6)
-    out["rows"] = [_texts(row, 12, 40) for row in (item.get("rows") or [])[:3] if isinstance(row, list)] if isinstance(item.get("rows"), list) else []
-    checks = item.get("checks") if isinstance(item.get("checks"), list) else []
-    out["checks"] = [{"done": bool(c.get("done")), "text": str(c.get("text") or "")[:200]} for c in checks[:4] if isinstance(c, dict)]
+    out["rows"] = [_texts(row, 12, 40) for row in _list(item.get("rows"))[:3]]
+    out["checks"] = [{"done": bool(c.get("done")), "text": str(c.get("text") or "")[:200]} for c in _list(item.get("checks"))[:4] if isinstance(c, dict)]
     src = str(item.get("src") or "")
     out["src"] = src if _OWN.fullmatch(src) else ""
     return out
 
 
+def _list(value: object) -> list:
+    return value if isinstance(value, list) else []
+
+
 def _items(panel: dict) -> list[dict]:
-    kept = [card for card in map(_item, (panel.get("items") or [])[:6] if isinstance(panel.get("items"), list) else []) if card]
+    kept = [card for card in map(_item, _list(panel.get("items"))[:6]) if card]
     return [{"type": "panel", "panel": "items", "items": kept}] if kept else []
