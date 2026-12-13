@@ -30,6 +30,6 @@
    cap. Below 600 there is no rail. */
 @media (min-width: 600px) and (max-width: 819.98px) {
   #tab-notes .sidebar-panel ~ .tab-main {
-    padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset));
+    padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) + var(--page-gutter));
   }
 }

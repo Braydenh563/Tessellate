@@ -1147,7 +1147,7 @@ darker tonal.
 **Segmented controls are two things, and they are drawn differently on
 purpose.** A *tab strip* (`[role="tablist"]`: the tab bar, the Notes and
 Library sub-tabs) sits on the surface, the tab bar is a `--field-inset`
-well, the sub-tab strips are `.tabs-line` (text and a 2px line, no box; see
+well (`--chip-bg`: dark's `--field-inset` read as a black slab), the sub-tab strips are `.tabs-line` (text and a 2px line, no box; see
 the recipe index). A *choice control* (`.seg`,
 `.segmented-control`: view toggles, sort, Ask/Agent) is a `--chip-bg` well
 with no edge, whatever else it is inside. Measured: 28 `.seg` groups were

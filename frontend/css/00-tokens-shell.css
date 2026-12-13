@@ -1394,10 +1394,9 @@ header#top-bar h1 {
      at 844x390 needed 824.2px of 820, so the tabs wrapped and the header was
      108 of 390 tall; at `--space-2` it is 56. */
   header#top-bar {
-    gap: var(--space-2);
+    gap: var(--space-1);
   }
   #tab-bar button {
-    padding-inline: var(--space-3);
     font-size: var(--text-lg);
   }
   /* **One row to 823 (175 % zoom, INBOX 1717).** The strip takes a row of its
@@ -1406,9 +1405,6 @@ header#top-bar h1 {
      alone, 134 with it) and the tabs their larger padding. Together these buy
      the 111px it was short; the name stays the button's accessible name and
      the menu's first row, as it already is below 820. */
-  header#top-bar .space-switcher-name {
-    display: none;
-  }
 }
 @media (max-width: 599.98px) {
   header#top-bar h1 {
@@ -2701,8 +2697,10 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      edge; a bar of tabs is the opposite kind of thing, a channel the active
      tab sits *in*, so its edge is shaded along the top and lit along the
      bottom -- the same light, from the same direction, hitting a recess. That
-     inversion is what makes the raised tab read as raised. */
-  background: var(--field-inset);
+     inversion is what makes the raised tab read as raised. The chip recess,
+     not `--field-inset`: dark's 28% black read as a black slab (the owner,
+     2026-12-13, lane WL). */
+  background: var(--chip-bg);
   box-shadow:
     inset 0 1px 2px var(--field-inset),
     inset 0 -1px 0 var(--glass-edge);

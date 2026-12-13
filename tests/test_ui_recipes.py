@@ -8114,7 +8114,8 @@ def test_a_rail_opener_never_rides_over_the_strip_above_its_split() -> None:
     css = (_SHEETS / "library-lazy.css").read_text(encoding="utf-8")
     band = css[css.index("@media (min-width: 600px) and (max-width: 819.98px)") :]
     rule = re.search(r"#tab-library > #library-subtabs:has\(~ #library-view-skills:not\(\.hidden\)\)\s*\{([^}]*)\}", band)
-    assert rule and "padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset))" in rule.group(1)
+    # The rail sits a page gutter in from the edge since lane WL, so the strip clears that too.
+    assert rule and "padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) + var(--page-gutter))" in rule.group(1)
     js = frontend_text("sheets-selects.js")
     wired = re.search(r"for \(const name of \[([^\]]*)\]\) onSurface\(name, wire\)", js)
     assert wired and '"library"' in wired.group(1)

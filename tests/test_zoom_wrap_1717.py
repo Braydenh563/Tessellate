@@ -48,11 +48,20 @@ def test_quick_access_label_ellipsises_through_the_density_override():
 
 
 def test_top_bar_keeps_one_row_at_175_percent():
-    """In the existing 940 band (no new breakpoint): the switcher is its icon and the tabs take one padding step less."""
+    """At 823 (175 %) the switcher is its icon and the tabs take one padding step less.
+
+    The name's band moved from 940 to 07's 1099.98 rule (lane WL, 2026-12-13): at 941 to 955
+    its return cost 82px and wrapped the strip; the intent at 823 is unchanged."""
     shell = (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
     band = re.search(r"@media \(max-width: 940px\)\s*\{(.*?)\n\}\n", shell, flags=re.S).group(1)
-    assert re.search(r"header#top-bar \.space-switcher-name\s*\{[^}]*display: none", band)
-    assert re.search(r"#tab-bar button\s*\{[^}]*padding-inline: var\(--space-3\)", band)
+    misc = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert re.search(r"@media \(max-width: 1099\.98px\)\s*\{\s*\.space-switcher-name\s*\{\s*display: none", misc)
+    # The tabs' step less is band 2's (10-responsive, later in the cascade): the
+    # 940 band's own padding never applied at any width and left (lane WL).
+    assert "padding-inline" not in re.sub(r"/\*.*?\*/", "", band, flags=re.S)
+    resp = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
+    band2 = resp[resp.index("@media (min-width: 820px) and (max-width: 1199.98px)") :]
+    assert re.search(r"#tab-bar button\s*\{[^}]*padding-inline: var\(--space-2\)", band2)
 
 
 def _between(text: str, start: str) -> str:

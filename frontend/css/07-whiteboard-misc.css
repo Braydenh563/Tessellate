@@ -1925,8 +1925,10 @@ html.is-farewell {
   transform: rotate(180deg);
 }
 /* Below the wordmark breakpoint the icon alone carries it, the switcher is
-   the first thing that should give up width to the tabs, not the last. */
-@media (max-width: 819.98px) {
+   the first thing that should give up width to the tabs, not the last. Below
+   1100, not 820 or 940: its return at 941 cost 82px and wrapped the strip to
+   955 (lane WL, 2026-12-13). */
+@media (max-width: 1099.98px) {
   .space-switcher-name {
     display: none;
   }
@@ -9953,7 +9955,8 @@ header#top-bar {
        status bar by the gap the main card beside it keeps (owner, 2026-12-13). */
     top: calc(var(--header-h) + var(--page-top));
     bottom: calc(var(--status-bar-h) + var(--page-bottom));
-    left: 0;
+    /* And the edge by the gutter (owner: "no gap on the sidebar", lane WL). */
+    left: var(--page-gutter);
     /* Wide enough for a conversation title, never more than most of a phone:
        a sheet that covers the whole window is a page, and a page needs a way
        back that a sheet does not. */
@@ -9963,8 +9966,11 @@ header#top-bar {
     margin: 0;
     z-index: var(--layer-dock);
     overflow-y: auto;
-    border-radius: 0 var(--radius) var(--radius) 0;
+    border-radius: var(--radius);
     transform: translateX(calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) - 100%));
+    /* Closed, only the rail is drawn: the rest of the parked sheet would
+       otherwise fill the gutter left of it. Inset to the rail, open to all. */
+    clip-path: inset(0 0 0 calc(100% - max(var(--sidebar-toggle-size), var(--target-min)) - 2 * var(--sidebar-toggle-inset)) round var(--radius));
     transition: transform var(--ui-slow) var(--ease-out);
     box-shadow: none;
   }
@@ -9973,6 +9979,8 @@ header#top-bar {
   #doc-sidebar.sidebar-sheet-open,
   #skills-sidebar.sidebar-sheet-open {
     transform: translateX(0);
+    /* Open, nothing is clipped, so the sheet keeps its shadow. */
+    clip-path: none;
     box-shadow: var(--glass-shadow);
   }
   /* Closed, only the rail is on screen, so nothing inside the sheet may be
@@ -10041,7 +10049,7 @@ header#top-bar {
      its preceding siblings for a sidebar (a mind map's topics are siblings in
      one layer). `:where()` keeps the specificity the universal rule had. */
   .sidebar-panel ~ :where(.tab-main, .doc-main, .notes-rail) {
-    padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset));
+    padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) + var(--page-gutter));
   }
   /* Skill logs comes after `main` in the DOM (it sits on the right at
      desktop widths, RIGHT_SIDE_SIDEBARS in app.js), so the rule above, which
@@ -10051,7 +10059,7 @@ header#top-bar {
      above pins every one of them to `left: 0`), so `main` still needs the
      same clearance, just stated in the other direction for this one. */
   .skills-split > .tab-main:has(+ #skills-sidebar) {
-    padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset));
+    padding-left: calc(max(var(--sidebar-toggle-size), var(--target-min)) + 2 * var(--sidebar-toggle-inset) + var(--page-gutter));
   }
 }
 
@@ -15695,7 +15703,7 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 /* `chatVoicePill`: mark, words, caret; sized by the dock (cqi), so the
    name shows whole where there is room (lane CB). */
 .chat-dock-controls .chat-voice-pill {
-  max-width: 35cqi;
+  max-width: 40cqi;
 }
 
 .chat-voice-words {
@@ -17655,7 +17663,8 @@ header#top-bar[data-scrolled="1"],
   #chat-sidebar:not(.sidebar-sheet-open),
   #doc-sidebar:not(.sidebar-sheet-open),
   #skills-sidebar:not(.sidebar-sheet-open) {
-    transform: translateX(-100%);
+    /* Past the page gutter it now stands in by (lane WL): 10% of 84vw is 27px at 320. */
+    transform: translateX(-110%);
   }
   #sidebar ul#category-list > li {
     flex: 0 0 auto;

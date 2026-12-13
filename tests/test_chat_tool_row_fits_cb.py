@@ -66,7 +66,8 @@ def test_the_pill_sheds_its_words_where_the_toggles_do():
 def test_the_pill_shows_the_whole_name_where_there_is_room():
     """Not a fixed 12rem: the owner at 1960 saw "Tired Wizard · N..." with the strip half empty.
     A share of the dock grows with it; the tooltip carries the whole name where it is still cut."""
-    assert "max-width: 35cqi" in _rule(CSS, ".chat-dock-controls .chat-voice-pill")
+    # 40, not 35 (lane WL): "Tired Wizard · Normal" was cut at 700 to 875 with 35.
+    assert "max-width: 40cqi" in _rule(CSS, ".chat-dock-controls .chat-voice-pill")
     js = (ROOT / "frontend/js/chat-model-panel.js").read_text(encoding="utf-8")
     assert "opener.title = `${named" in js
 
