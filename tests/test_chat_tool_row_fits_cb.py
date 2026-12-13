@@ -57,9 +57,10 @@ def test_the_model_picker_keeps_its_label_up_to_the_cap():
     assert "max-width: 12rem" in _rule(CSS, ".chat-dock-controls .select-shell:has(> .feature-model-select)")
 
 
-def test_the_pill_sheds_its_words_where_the_toggles_do():
-    """Under 35rem the toggles are squares; the pill keeps its mark and caret, its words in the accessible name."""
-    rule = _rule(_container("35rem"), ".chat-voice-words")
+def test_the_pill_sheds_its_words_after_the_toggles_do():
+    """Under 56rem the toggles are squares (2026-12-13, was 35rem); under 44rem the pill keeps its mark and caret, its words in the accessible name."""
+    assert "font-size: 0" in _rule(_container("56rem"), "#chat-skills-btn")
+    rule = _rule(_container("44rem"), ".chat-voice-words")
     assert "display: none" in rule
 
 

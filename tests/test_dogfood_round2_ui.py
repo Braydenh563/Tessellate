@@ -95,7 +95,12 @@ def test_settings_search_opens_the_first_match():
 
 def test_chat_hint_is_left_off_a_one_row_box_in_a_narrow_window():
     # 20: at 700px "Press / for blocks and commands." was cut to "Press / for bl".
-    assert "innerWidth < 800" in frontend_text("editor.js")
+    # 2026-12-13: the rule moved from a window width (800) to the box's own measured width, because
+    # the chat column is narrower than the window whenever a side panel is open (the dock's
+    # placeholder was cut mid-word at a 900px window). Same intent: the hint is whole or absent.
+    js = frontend_text("editor.js")
+    assert "tall || fits()" in js
+    assert "innerWidth < 800" not in js
 
 
 def test_a_formatting_toolbar_is_one_tab_stop():

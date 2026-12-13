@@ -16783,6 +16783,8 @@ input[type="file"]:active::file-selector-button {
        for 499 at 900, 155px past the edge at 600). Never narrower than its
        controls: where they do not fit beside the toggles, the line below. */
     min-width: max-content;
+    /* The gear ends at the strip's right edge, under Send. */
+    justify-content: flex-end;
   }
   /* The picker starts at "Default (off)"'s width and grows into what is left,
      up to the strip's 12rem cap (04's base rule); a definite width, so the
@@ -17846,12 +17848,12 @@ header#top-bar[data-scrolled="1"],
   }
 }
 
-/* The toggles go icon-only while the mode group still fits beside them
-   (wrap/zoom sweep, 2026-11-11). With the web panel open at 1280 the strip
-   is 522px: Skills, Web and Plan with their words (270px) and the mode
-   group's 16rem basis are 550px, so the mode group took a second line (72px
-   of strip for 32px of controls). Squares take 130px, and the line holds. */
-@container chat-dock (width < 35rem) {
+/* The strip's widths (the owner, 2026-12-13: the dock at thinner widths). Under 56rem Skills,
+   Web and Plan are icon-only squares (`font-size: 0` keeps the words as the
+   accessible names, unlike `display: none`); under 44rem the persona pill sheds
+   its name and length too. Where the strip still cannot hold one line the mode
+   group takes the line under the chips, right-aligned (47rem rule above). */
+@container chat-dock (width < 56rem) {
   .chat-dock-controls > .chat-tool-group:not(.chat-tool-group-mode, .chat-tool-group-attach) > button,
   .chat-dock-controls #chat-skills-btn {
     width: var(--control-h);
@@ -17866,12 +17868,9 @@ header#top-bar[data-scrolled="1"],
     margin: 0;
     font-size: var(--text-lg);
   }
-  .chat-dock-controls .chat-tool-group + .chat-tool-group:not(.chat-tool-group-mode)::before {
-    margin-inline: var(--space-1);
-  }
-  /* The persona pill too (lane CB): its mark and caret, the name and length
-     still its accessible name and title. With its words the mode group is
-     about 510px, more than this width holds. */
+}
+
+@container chat-dock (width < 44rem) {
   .chat-dock-controls .chat-voice-words {
     display: none;
   }
