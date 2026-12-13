@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9783, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14457, test files 4225, tests 29480, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9783, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14457, test files 4226, tests 29482, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9783)
 
@@ -519,17 +519,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `attachLibraryFile` | frontend/js/chat-attach.js:209 |
 | `attachSelectionContext` | frontend/js/chat-attach.js:353 |
 | `attachedNotes` | frontend/js/chat-attach.js:406 |
-| `chatDeleteUndo` | frontend/js/chat-attach.js:1110 |
+| `chatDeleteUndo` | frontend/js/chat-attach.js:1111 |
 | `chatDockMoreOpen` | frontend/js/chat-attach.js:868 |
 | `chatLeaveHeld` | frontend/js/chat-attach.js:1019 |
 | `chatTidyTyped` | frontend/js/chat-attach.js:920 |
-| `chatWriteRecord` | frontend/js/chat-attach.js:1139 |
+| `chatWriteRecord` | frontend/js/chat-attach.js:1140 |
 | `clearSelectionAttachment` | frontend/js/chat-attach.js:377 |
 | `closeChatDockMore` | frontend/js/chat-attach.js:908 |
 | `closeExtractPreview` | frontend/js/chat-attach.js:56 |
 | `closeNotePicker` | frontend/js/chat-attach.js:852 |
-| `deleteCurrentChat` | frontend/js/chat-attach.js:1084 |
-| `exportChatMarkdown` | frontend/js/chat-attach.js:1144 |
+| `deleteCurrentChat` | frontend/js/chat-attach.js:1085 |
+| `exportChatMarkdown` | frontend/js/chat-attach.js:1145 |
 | `flattenNoteMarkdown` | frontend/js/chat-attach.js:435 |
 | `followupMatches` | frontend/js/chat-attach.js:962 |
 | `newChatConversation` | frontend/js/chat-attach.js:1030 |
@@ -548,7 +548,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openExtractPreview` | frontend/js/chat-attach.js:22 |
 | `openNotePicker` | frontend/js/chat-attach.js:814 |
 | `plainText` | frontend/js/chat-attach.js:450 |
-| `promptTitle` | frontend/js/chat-attach.js:1128 |
+| `promptTitle` | frontend/js/chat-attach.js:1129 |
 | `releaseChatComposer` | frontend/js/chat-attach.js:980 |
 | `renderAttachments` | frontend/js/chat-attach.js:478 |
 | `renderBoardAttachments` | frontend/js/chat-attach.js:268 |
@@ -3002,9 +3002,9 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `chatListEmptyState` | frontend/js/chat-list.js:9 |
 | `conversationMenuItems` | frontend/js/chat-list.js:31 |
-| `loadConversationList` | frontend/js/chat-list.js:110 |
-| `openConversation` | frontend/js/chat-list.js:385 |
-| `replaySavedAssistantMessage` | frontend/js/chat-list.js:256 |
+| `loadConversationList` | frontend/js/chat-list.js:119 |
+| `openConversation` | frontend/js/chat-list.js:394 |
+| `replaySavedAssistantMessage` | frontend/js/chat-list.js:265 |
 
 ### frontend/js/chat-nudge.js (4)
 
@@ -16478,7 +16478,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/popup-anatomy-lazy.css | 185 |
 | frontend/css/questions-lazy.css | 103 |
 | frontend/css/quick-access-lazy.css | 105 |
-| frontend/css/quickadd-lazy.css | 35 |
+| frontend/css/quickadd-lazy.css | 41 |
 | frontend/css/recovery-lazy.css | 112 |
 | frontend/css/reply-kit-lazy.css | 1066 |
 | frontend/css/reveal-lazy.css | 19 |
@@ -36500,7 +36500,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29480)
+## Tests (29482)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37041,6 +37041,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_mode_line.py | 3 |
 | tests/test_chat_model_evals.py | 8 |
 | tests/test_chat_new_chat_row.py | 2 |
+| tests/test_chat_new_chat_unmarks_row.py | 1 |
 | tests/test_chat_no_model_tools_l110.py | 2 |
 | tests/test_chat_no_model_utilities_l230.py | 2 |
 | tests/test_chat_order_180.py | 11 |
@@ -40338,7 +40339,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 343 |
+| tests/test_ui_recipes.py | 344 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
