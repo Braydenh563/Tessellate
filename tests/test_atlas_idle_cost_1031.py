@@ -141,11 +141,14 @@ def test_a_hidden_tab_is_not_timed() -> None:
 
 
 def test_the_lite_and_away_sets_pause_by_one_rule() -> None:
-    rule = re.search(r"(:root\[data-atlas-lite\] \.atl-figure-box :is\([^)]*\),\s*#nm-buddy\.nmb-away :is\([^)]*\),\s*#nm-buddy\.nm-buddy-dragging :is\([^)]*\)) \{ animation-play-state: paused !important; \}", LAZY)
+    lite = r":root\[data-atlas-lite\] \.atl-figure-box \.[a-z-]+"
+    drag = r"#nm-buddy\.nm-buddy-dragging \.[a-z-]+"
+    # One selector per part since L-ui-modernisation-466 (each is filed under its class).
+    rule = re.search(rf"((?:{lite},\s*)+#nm-buddy\.nmb-away :is\([^)]*\),\s*(?:{drag},\s*)*{drag}) \{{ animation-play-state: paused !important; \}}", LAZY)
     assert rule, "lite, away and dragging share one `!important` (the ratchet)"
     for kept in ("atl-idle-sway", "atl-lw-body", "atl-lw-breathe"):
         assert kept not in rule.group(1).split("#nm-buddy.nmb-away")[0], f"{kept} keeps running in the lite set"
-    assert ":root[data-atlas-lite] .atl-orbiter :is(.atl-orbiter-glow, .atl-orbiter-swirl) { display: none; }" in LAZY
+    assert ":root[data-atlas-lite] .atl-orbiter .atl-orbiter-glow,\n:root[data-atlas-lite] .atl-orbiter .atl-orbiter-swirl { display: none; }" in LAZY
 
 
 def test_the_ring_loops_rest_in_the_lite_set() -> None:

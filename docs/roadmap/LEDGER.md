@@ -33,7 +33,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-466** `ui-modernisation` open, M: Tab arrival matching: the rules left in the universal bucket need a class in the markup, not a selector split (a -count class family, a mono hook class, the atlas easing lists). From L-ui-modernisation-465 close, lane TB 2026-12-13. Evidence: selector stats at 4x over six tab arrivals (selstats.js): the bare * rule 10 to 16 ms; :where([class$="-count"], ...) 7 to 16 ms (split into four it was worse, 4 rules each tried on 2,874 elements with a class); :root[data-palette="mono"] :is(..., [class$="-count"]) 9 to 17 ms (split, the attribute half alone was 14.9 ms); unequal-weight :is pairs (:is(.persona-mark, .profile-mark) > :is(.name-mark, .nm-atlas, svg), :is(.nm-atlas.atl-easing, ...) :is(...)) whose split changes specificity; > * and + * subject rules
+- [ ] **L-ui-modernisation-467** `ui-modernisation` open, M: Tab arrival matching: markup classes for the -count family and the > * subject rules. From L-ui-modernisation-466 close, lane UM 2026-12-13. Evidence: Still in the universal bucket at 4x over 21 arrivals: the :where([class$="-count"], ...) family (about 100 ms, needs about 130 explicit classes or a markup class; boot CSS headroom 57 bytes), the attribute half of the mono rule (split showed no win), and > * / + * subject rules (child_star group 374 to 465 ms: #app-main > *, .tab-page > *, .msg > *, .wb-empty-hint-inner > *, details.settings-fold[open] > :not(summary), .obj-armed *, #doc-preview heading + *).
 
 ## timeline
 

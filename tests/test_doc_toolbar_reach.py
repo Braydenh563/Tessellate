@@ -153,4 +153,4 @@ def test_the_document_strips_group_never_takes_a_row_alone() -> None:
     fit = fit[: fit.index("\n}\n")]
     assert "trimDocToolbarGroup(bar" in fit
     css = "".join(p.read_text(encoding="utf-8") for p in CSS)
-    assert ".doc-toolbar.is-group-trimmed > .doc-toolbar-tools > :is(.doc-toolbar-layout, .doc-toolbar-collapse)" in css
+    assert ".doc-toolbar.is-group-trimmed > .doc-toolbar-tools > .doc-toolbar-layout,\n.doc-toolbar.is-group-trimmed > .doc-toolbar-tools > .doc-toolbar-collapse" in css

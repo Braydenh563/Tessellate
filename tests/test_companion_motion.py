@@ -1152,7 +1152,8 @@ def test_faces_in_round_holders_stay_inside_their_circle() -> None:
     # black circle". Measured (personaclip.js): every persona and profile
     # face in Settings clipped to circle(50%).
     css01 = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    assert ":is(.persona-mark, .profile-mark) > :is(.name-mark, .nm-atlas, svg) {\n  clip-path: circle(50%);" in css01
+    # One selector per face since L-ui-modernisation-466 (each is filed under its class).
+    assert ":is(.persona-mark, .profile-mark) > .name-mark,\n:is(.persona-mark, .profile-mark) > .nm-atlas,\n:is(.persona-mark, .profile-mark) > svg {\n  clip-path: circle(50%);" in css01
 
 
 def test_a_face_you_have_not_made_says_so_and_leads_to_its_maker() -> None:

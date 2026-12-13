@@ -11,9 +11,10 @@ CSS = ROOT / "frontend" / "css"
 
 
 def _rule(text: str, selector: str) -> str:
-    match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", text)
-    assert match, f"no rule for {selector}"
-    return match.group(1)
+    # Every rule whose selector list holds `selector`, joined: a list is one rule per part.
+    found = re.findall(r"(?:^|[,}\n])\s*" + re.escape(selector) + r"(?:\s*,[^{}]*)?\s*\{([^}]*)\}", text)
+    assert found, f"no rule for {selector}"
+    return "\n".join(found)
 
 
 def test_card_children_are_header_title_picture_footer_in_order():
@@ -23,8 +24,10 @@ def test_card_children_are_header_title_picture_footer_in_order():
 
 def test_picture_spans_the_grid_whatever_element_it_is():
     css = (CSS / "library-lazy.css").read_text(encoding="utf-8")
-    sel = ".library-grid:not(.library-list) .library-board-card > :is(.board-minimap, .library-card-meta)"
-    assert "grid-column: 1 / -1" in _rule(css, sel)
+    # One selector per part since L-ui-modernisation-466 (each is filed under its class).
+    base = ".library-grid:not(.library-list) .library-board-card > "
+    assert "grid-column: 1 / -1" in _rule(css, base + ".board-minimap")
+    assert "grid-column: 1 / -1" in _rule(css, base + ".library-card-meta")
     # The old `svg`-only selector let the <img> into the title's track.
     assert ":is(svg, .library-card-meta)" not in css
 

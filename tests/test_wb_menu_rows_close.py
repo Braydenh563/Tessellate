@@ -92,5 +92,5 @@ def test_the_view_menu_is_two_columns_parted_by_hairlines():
     assert ".wb-board-menu.wb-menu-two-col {\n  display: grid;\n  grid-template-columns: repeat(3," in css
     assert ".wb-menu-two-col > .wb-menu-col {\n  display: contents;" in css
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
-    assert ".wb-board-menu :is(.wb-menu-item, .wb-menu-row) {\n  min-height: max(2.25rem, var(--target-min));" in lazy
+    assert ".wb-board-menu .wb-menu-item,\n.wb-board-menu .wb-menu-row {\n  min-height: max(2.25rem, var(--target-min));" in lazy
     assert ".wb-board-menu .wb-menu-item.wb-menu-danger" in lazy
