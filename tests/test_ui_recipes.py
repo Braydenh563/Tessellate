@@ -2641,7 +2641,6 @@ def test_every_folding_settings_pane_has_a_jump_row() -> None:
     top and others dont?" Every pane the rule above folds has the one
     `.pane-tabs` recipe: a tab per group, at most eight, each naming a fold
     that exists; it sticks under the pane's dock and a jump stops below both."""
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     for name, body in _settings_panes().items():
         groups = _top_level_groups(body)
         navs = re.findall(r'<nav class="tabs-line popup-kinds pane-tabs[^"]*" id="([a-z-]+)"[^>]*>(.*?)</nav>', body, flags=re.S)
