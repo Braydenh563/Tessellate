@@ -139,8 +139,7 @@
     //: Advanced once, before anything is measured, so every radius in this frame
     //: agrees, and another frame is asked for only while it is still moving.
     const easing = gcHoverStep(s);
-    //: The glide's last frame lands the notes, so the paths are rebuilt on
-    //: it too (`pathsStale` stays true until a frame after the glide).
+    //: The glide's last frame lands the notes (a tree's lines follow them, `gcTreePath`).
     const gliding = gcGlideStep(s);
     //: A whole frame after composed ones lands every fade at once: the dims it
     //: would fade from are the scene's, not what was on screen.
@@ -351,12 +350,7 @@
         // A tree's edges are curves between fixed points. `hierarchyPath` and
         // `arcPath` already return SVG path data, and Path2D speaks it, so the
         // curve maths is shared with the SVG renderer rather than rewritten.
-        //: Cached for a still tree; rebuilt every frame while its notes glide in
-        //: (`gcTweenFromPrior`), or the lines are left where the notes started.
-        if (!edge._path2d || s.pathsStale) {
-          edge._path2d = new Path2D(s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
-        }
-        bucket.path.addPath(edge._path2d);
+        bucket.path.addPath(gcTreePath(s, edge));
         // No arrow on a link that runs both ways (INBOX 693, `two_way` from /graph).
       } else if (arrows && edge.kind === "link" && !edge.two_way) {
         const bow = curvedLinks ? gcBowPoint(a, b, gcBowScratch, edge._side) : null;
@@ -544,5 +538,22 @@
     return { haloByColour, hotHalos, ringed, labelled, drawn };
   }
 
-  Object.assign(GC, { gcDraw });
+  //: **A tree's line is cached against where its two ends are** (the owner, 2026-12-13: Tree
+  //: lines "dont match up" and end in empty space). The cache was rebuilt only while a glide ran
+  //: (a `pathsStale` flag), and a line outside the view is skipped before that, so a line off screen
+  //: through the glide's frames kept a mid-glide path: a Spread change then Fit left 13 drawn
+  //: lines up to 628 units from their dots in Arc. Keyed by its ends, a line
+  //: is rebuilt whenever a dot it joins has moved.
+  function gcTreePath(s, edge) {
+    const a = edge.source;
+    const b = edge.target;
+    const at = edge._pathAt;
+    if (!edge._path2d || !at || at[0] !== a.x || at[1] !== a.y || at[2] !== b.x || at[3] !== b.y) {
+      edge._path2d = new Path2D(s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
+      edge._pathAt = [a.x, a.y, b.x, b.y];
+    }
+    return edge._path2d;
+  }
+
+  Object.assign(GC, { gcDraw, gcTreePath });
 })();

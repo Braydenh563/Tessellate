@@ -192,6 +192,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
+- Graph: Tree, Radial and Arc lines always end on their dots. A line off screen while the notes glided kept a path from mid-glide and showed after a pan or Fit as a stray arc; after a Spread change and Fit on 41 notes in Arc layout, 13 drawn lines ended up to 628 units from their dots, now 0.
 - Settings: pressing the gear while Settings is minimised brings the window back instead of doing nothing.
 - Library: on a phone the Boards and maps '?' no longer sits under Sort and view.
 - Graph: after a big map settles the camera moves once, not three to five times: on a costly map the settle's fit is the balance's one instant move, and a camera nudged under 1% keeps its names instead of reseating and fading them; 8 s after settle at 4x CPU on 2,000 notes, camera moves 3-5 -> 1, fade frames 6-10 -> 2-4, long-task time 3.7-4.8 -> 2.8-3.8 s (L-graph-82).
