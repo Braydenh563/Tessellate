@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 1 | 0 | 4 |
 | chat | 0 | 27 | 0 | 0 | 0 | 27 |
-| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
+| whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 35 | 0 | 1 | 2 | 35 |
+| all | 0 | 36 | 0 | 1 | 2 | 36 |
 
 ## graph
 - [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
@@ -55,6 +55,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-634** `chat` open, L: The model answers through the same reader and layouts, and better. From Owner 2026-12-13: "make it work for all context, absolutely every and all questions I ask for any details in any amount or order. think about how sql queries are how you cna retrieve data in any amount, from any table, in any order, sort, join, like %, and more.search by meaning as well (should be intrinsic). the composer needs to reply to every exacting request. can it also do multiple things like if I ask what are my notebook statistics and can you show me the last 12 notes I wrote?? and it can do that and even show it to me in a cool ui layout. the ai should be able to do the same and better in the same cool ui layouts". Evidence: With a model on, the model calls the same reader as a tool and fills the same layouts, and can do better (wording, follow-ons); model on and off parity on the facts (CHAT_PLAN decision 75); fake transport tests, real-model eval row.
 
 ## whiteboard
+- [ ] **L-whiteboard-119** `whiteboard` open, S: Map toast copy fails test_wb_dog1_fixb on the hub base. From Lane V gate 2026-12-13. Evidence: tests/test_wb_dog1_fixb.py::test_new_map_toast_says_what_enter_does_while_typing fails on base 267120ab: whiteboard-place.js:235 toast still says 'Enter a sibling.'
 
 ## documents
 

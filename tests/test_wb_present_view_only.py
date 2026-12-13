@@ -51,6 +51,7 @@ def test_one_state_hides_every_editing_affordance_on_every_kind():
 
 
 def test_presses_on_the_slide_are_stopped_by_one_capture_gate_on_the_host():
+    """Source-text: the gate must sit on the host in capture so no per-handler check is needed; measured live: presses select 0, marquee 0, menus 0."""
     assert re.search(r'const WB_VIEW_ONLY_EVENTS = \[[^\]]*"pointerdown"[^\]]*"dblclick"[^\]]*"contextmenu"', JS)
     gate = JS[JS.index("function wbViewOnlyGate"):]
     gate = gate[: gate.index("\n  }\n")]
@@ -61,6 +62,7 @@ def test_presses_on_the_slide_are_stopped_by_one_capture_gate_on_the_host():
 
 
 def test_the_board_edit_keys_do_nothing_while_presenting():
+    """Source-text: key routing needs a full board session; measured live: Ctrl+A selects 0."""
     assert re.search(r'const WB_VIEW_ONLY_KEYS = new Set\(\[[^\]]*"a"[^\]]*"z"', JS)
     keys = JS[JS.index('window.addEventListener("keydown", (event) => {\n    if (!wbPresent) return;'):]
     keys = keys[: keys.index("if (event.target.closest?.(\".value-field\")) return;")]
@@ -68,6 +70,7 @@ def test_the_board_edit_keys_do_nothing_while_presenting():
 
 
 def test_a_soft_ring_follows_the_pointer_and_the_tab_key_toggled_and_kept():
+    """Source-text: hover and prefs need a browser; measured live: opacity 1 on, 0 off, radius-md, 0s under reduced motion."""
     assert 'id="wb-present-ring"' in HTML and 'aria-pressed="true"' in HTML.split('id="wb-present-ring"')[1].split(">")[0]
     assert "(O)" in HTML.split('id="wb-present-ring"')[1].split(">")[0]
     assert 'const WB_PRESENT_RING_KEY = "wb-present-ring"' in JS

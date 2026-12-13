@@ -12335,7 +12335,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `wbFramesInOrder` | frontend/js/whiteboard-present.js:17 |
-| `wbGenerateMapFromNotes` | frontend/js/whiteboard-present.js:664 |
+| `wbGenerateMapFromNotes` | frontend/js/whiteboard-present.js:667 |
 | `wbLaserLeave` | frontend/js/whiteboard-present.js:406 |
 | `wbLaserTrail` | frontend/js/whiteboard-present.js:382 |
 | `wbPresentApplyFold` | frontend/js/whiteboard-present.js:114 |
@@ -12351,10 +12351,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `wbPresentRingItems` | frontend/js/whiteboard-present.js:474 |
 | `wbPresentRingOn` | frontend/js/whiteboard-present.js:464 |
 | `wbPresentRingToggle` | frontend/js/whiteboard-present.js:468 |
-| `wbPresentRingWalk` | frontend/js/whiteboard-present.js:527 |
+| `wbPresentRingWalk` | frontend/js/whiteboard-present.js:530 |
 | `wbPresentShow` | frontend/js/whiteboard-present.js:128 |
 | `wbPresentSteps` | frontend/js/whiteboard-present.js:38 |
-| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:711 |
+| `wbReviewMapProposal` | frontend/js/whiteboard-present.js:714 |
 | `wbStartPresenting` | frontend/js/whiteboard-present.js:55 |
 | `wbStopPresenting` | frontend/js/whiteboard-present.js:411 |
 | `wbViewOnlyGate` | frontend/js/whiteboard-present.js:448 |
@@ -16412,7 +16412,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 322 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 131 |
-| frontend/css/library-lazy.css | 19720 |
+| frontend/css/library-lazy.css | 19717 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/manual-lazy.css | 178 |
 | frontend/css/math-editor-lazy.css | 174 |
