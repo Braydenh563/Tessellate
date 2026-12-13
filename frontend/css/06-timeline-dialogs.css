@@ -1597,31 +1597,13 @@
   gap: var(--space-2);
   min-width: 0;
 }
-/* **No rule before the mode group.** Reported: "can you remove the divider
-   line before the chat mode switcher in the bottom dock". It was there to
-   separate "what the AI may use" from "how it answers", but the mode group is
-   already pushed to the far end by `margin-left: auto`, a gap that wide
-   separates the two on its own, and a hairline inside it reads as a stray mark
-   rather than as structure. The dividers between the *adjacent* groups stay:
-   those genuinely sit shoulder to shoulder. */
-.chat-tool-group+.chat-tool-group:not(.chat-tool-group-mode):not(.chat-tool-group-end)::before {
-  content: "";
-  align-self: stretch;
-  width: 1px;
-  margin-inline: var(--space-3);
-  background: var(--border);
-}
+/* No rules between the strip's groups: one stood alone when the strip wrapped. */
 /* Conversation-level actions sit at the far end: they are the only two that
    are not about the *next* message. */
 .chat-tool-group-end {
   margin-left: auto;
 }
 @media (max-width: 599.98px) {
-  /* Wrapped onto several lines the dividers stop meaning anything, they would
-     separate whatever happened to land beside them rather than the groups. */
-  .chat-tool-group+.chat-tool-group::before {
-    display: none;
-  }
   /* `.chat-tool-group-end` loses its auto margin under 1080 (below). */
   /* Audit 1028 E50: four icons beside the title left it 94px and clipped. Fork
      and Compress have rows in the header's menu (they click these buttons, so

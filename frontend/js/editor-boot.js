@@ -181,7 +181,9 @@ function editorHintPlaceholder(box) {
   //: `placeholderHome` it keeps already carries the hint, and comes back
   //: with the width.
   if (box.dataset.placeholderHome) return;
-  const current = box.getAttribute("placeholder") || "";
+  //: The prompt the box was built with, kept apart from the joined text so a
+  //: resize can take the hint off again as well as put it on.
+  const current = box.dataset.hintBase ?? (box.getAttribute("placeholder") || "");
   if (current.includes(EDITOR_MENU_HINT)) return;
   //: **A second line only where there is a second line to spare** (the owner,
   //: 2026-09-21: "the 'press / for blocks and commands' line in the empty chat
@@ -191,12 +193,31 @@ function editorHintPlaceholder(box) {
   //: has the room and reads better with the hint under the prompt; the chat
   //: bar is one row by design, and there the hint joins the sentence.
   const tall = (Number(box.getAttribute("rows")) || 1) > 2;
-  //: The joined hint is 492px of text: cut ("Press / for bl") in the box a 700px window leaves.
-  if (!tall && innerWidth < 800) return;
+  //: **Joined only when the whole sentence fits the box** (the owner,
+  //: 2026-12-13: the dock's placeholder was cut mid-word with the web panel
+  //: open). This was a window width, 800, which knows nothing of the chat
+  //: column; the box's own width and the text's measured width do. The
+  //: sentence is whole or it is not there, and the box re-decides on a resize.
+  if (!tall && !box.dataset.hintBase) {
+    //: One job on the shared size observer (prefs.js), in the next frame: the dock's column changes with a
+    //: side panel, a sidebar or a window edge, none of which a one-off check at boot sees.
+    observeSize(box, { read: () => editorHintPlaceholder(box) }, true);
+  }
+  if (!tall) box.dataset.hintBase = current;
+  const lead = /[.!?]$/.test(current) ? current : `${current}.`;
   const joined = tall
     ? (current ? `${current}\n${EDITOR_MENU_HINT}.` : `${EDITOR_MENU_HINT}.`)
-    : (current ? `${current}  ${EDITOR_MENU_HINT}.` : `${EDITOR_MENU_HINT}.`);
-  box.setAttribute("placeholder", joined);
+    : (current ? `${lead} ${EDITOR_MENU_HINT}.` : `${EDITOR_MENU_HINT}.`);
+  //: Whether `joined` fits the box's text area on one line, measured in the box's own font so it follows
+  //: the user's text size and the theme's face.
+  const fits = () => {
+    const cs = getComputedStyle(box);
+    const ctx = (editorHintPlaceholder.ctx ||= document.createElement("canvas").getContext("2d"));
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return room > 0 && ctx.measureText(joined).width <= room;
+  };
+  box.setAttribute("placeholder", tall || fits() ? joined : current);
 }
 
 function editorHintAllPlaceholders() {

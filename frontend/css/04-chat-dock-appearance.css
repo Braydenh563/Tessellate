@@ -959,7 +959,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  /* Lines one `--space-2` apart, the gap the composer keeps from this strip. */
+  gap: var(--space-2) var(--space-3);
   flex-wrap: wrap;
   /* One height for everything in the strip. Not a spacing token: this is a
      control's size, the same role --radius plays for corners, and snapping it
@@ -969,8 +970,9 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
      (INBOX 437 (4)): a literal 1.875rem kept this strip at 30px, the one
      row of controls left two pixels short after the density pass. The
      `max` is the touch band's floor (44px below 820): at 200% zoom the mode
-     segment's 44px buttons sat in a 32px well and were cut off (INBOX 433). */
-  --control-h: max(var(--control-h-lg), var(--target-min));
+     segment's 44px buttons sat in a 32px well and were cut off (INBOX 433).
+     The composer's height (`--composer-h`): one control height in the block. */
+  --control-h: var(--composer-h);
 }
 
 /* **The free space between the left groups and the right pair, and all of
@@ -1097,7 +1099,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls>.chat-tool-group>button,
 .chat-dock-controls .note-picker>button,
 .chat-dock-controls .chat-dock-more>button,
-.chat-dock-controls .seg>button {
+.chat-dock-controls .seg>button,
+.chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener {
   border-radius: var(--radius-pill);
   /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
      one -- see `.segmented-control` in 03-dashboard-widgets.css. */
@@ -1139,10 +1142,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    up their chrome: `appearance: none` plus a caret drawn from the same colour
    the text uses, so it dims and brightens with the control instead of staying
    the operating system's grey. */
-.chat-dock-controls select,
-.chat-dock-controls>.chat-tool-group>button,
-.chat-dock-controls .note-picker>button,
-.chat-dock-controls .chat-dock-more>button,
 .chat-dock-controls .seg {
   border-radius: var(--radius-pill);
   /* The `.seg` choice-control recipe (a tinted well, no edge), not the card
@@ -1174,6 +1173,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border-radius: var(--radius-md);
 }
 
+.chat-dock-controls .select-shell:has(> .feature-model-select) .select-opener:is(:hover, :focus-visible),
 .chat-dock-controls select:hover,
 .chat-dock-controls>.chat-tool-group>button:hover,
 .chat-dock-controls .chat-dock-more>button:hover,
