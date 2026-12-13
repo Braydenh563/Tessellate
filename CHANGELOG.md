@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
 - Chat: money in your notes is records you can query in your own wording: "groceries by month", "biggest expense in November", "how much has my rent changed", "budgets as a table with month, groceries and eating out", "my three biggest expenses", "amounts over $200", just the number, model or none (L-chat-628).
+- "What was the database decision" answers the latest decision and what it replaced, with the earlier note, not the first one a later note reversed (L-chat-635).
+- Chat answers any notebook question as a query (L-chat-631): notes, tags, categories, links, goals, documents and decisions, filtered, sorted, limited, offset, grouped, counted, averaged and joined, as a list or a table, the same with the model on.
 - Chat: decisions are records you can query in your own wording: "every time I changed my mind about the reporting service", "how many times", "all my decisions in December, oldest first", "as a table with date and choice", "my first decision", "which ones I reversed", "from meetings only"; the same answer with the model on (`ai/composer_decisions.py`, `ai/composer_records.py`; L-chat-627).
 - Composer: "what did I choose for the reporting service" restates the changed mind (Postgres, not MongoDB), no raw paste (L-chat-616).
 - Router: "how should I do eye contact" answers from the social skills note (L-chat-615).

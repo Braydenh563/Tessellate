@@ -79,13 +79,15 @@ _TAIL = re.compile(
     r"\bfrom\b|\bonly\b|\bplease\b|\bin (?:my |the )?notes\b|\bso far\b|\bever\b|\bin order\b|\bchronological\w*\b|\bdid i\b|\bhave i\b|\bi (?:made|took|have|wrote)\b|"
     r"\bby\b|\bper\b|\bgrouped\b|\btagged\b|\bcontaining\b|\bthat (?:mention|contain|say)\w*\b|\blimit\b|\bskip\w*\b|\bbiggest\b|\blongest\b|\bshortest\b).*$", re.I)
 _FILLER = re.compile(r"^(?:my|our)\s+", re.I)
+#: "the database decision": a subject named before the kind's noun (L-chat-635), never an order word.
+_NAMED = re.compile(r"\b(?P<s>the (?!(?:first|last|latest|newest|oldest|earliest|most|only|same|final|next|previous|other)\b)[a-z][\w' -]{1,30}?) (?:decision|choice)\b", re.I)
 
 _NUMBER_WORDS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
 _NUMBER_WORDS |= {"a dozen": 12, "dozen": 12, "a couple of": 2, "a couple": 2, "a few": 3}
 _NUM = r"\d{1,4}|" + "|".join(sorted(map(re.escape, _NUMBER_WORDS), key=len, reverse=True))
 #: "the last 12", "my 5 newest", "top 3", "first ten": a limit, with its end of the order.
-_LIMIT = re.compile(rf"\b(?P<end>last|latest|newest|most recent|recent|first|oldest|earliest|top|bottom|biggest|largest|longest|smallest|shortest)\s+(?P<n>{_NUM})\b"
+_LIMIT = re.compile(rf"\b(?P<end>next|last|latest|newest|most recent|recent|first|oldest|earliest|top|bottom|biggest|largest|longest|smallest|shortest)\s+(?P<n>{_NUM})\b"
                     rf"|\b(?P<n2>{_NUM})\s+(?P<end2>most recent|newest|latest|recent|oldest|earliest|biggest|largest|longest|shortest|smallest)\b"
                     rf"|\blimit(?: to| it to)?\s+(?P<n3>{_NUM})\b|\b(?:show|list|give) me\s+(?P<n4>{_NUM})\b(?!\s+(?:of|in)\b)", re.I)
 _OFFSET = re.compile(rf"\b(?:skip(?:ping)?|after|ignoring|leave out|leaving out) the (?:first|top) (?P<n>{_NUM})\b|\boffset (?P<n2>{_NUM})\b", re.I)
@@ -140,6 +142,8 @@ class Source:
     rows: Callable[[Fetch, date], list[dict]]
     default: tuple[str, ...] = ()
     label: str = ""
+    #: The number column a list is ranked by, most first, when no order is asked (tags: by notes).
+    rank: str = ""
     #: The column whose cell is the link to the record's note (`_link`); a list line ends with it when not shown.
     link: str = ""
     when: str = "date"
@@ -241,7 +245,7 @@ def columns(text: str, words: dict[str, tuple[str, ...]]) -> tuple[str, ...]:
 
 def subject(text: str, kind: re.Pattern[str]) -> str:
     """The thing asked about: the words after "about" (or "on", "for"), up to the query's own words."""
-    found = _ABOUT.search(kind.sub(" ", text))
+    found = _ABOUT.search(kind.sub(" ", text)) or _NAMED.search(text)
     if not found:
         return ""
     said = _TAIL.sub("", found.group("s")).strip(" ?.!")
@@ -274,12 +278,12 @@ def table_of(text: str, sources: list[Source]) -> tuple[Source | None, list[Sour
 
 
 def _limit(text: str) -> tuple[int | None, str]:
-    found = _LIMIT.search(text)
+    found = _LIMIT.search(_OFFSET.sub(" ", text))
     if not found:
         return None, ""
     n = number(next(g for g in found.group("n", "n2", "n3", "n4") if g))
     end = (found.group("end") or found.group("end2") or "").lower()
-    return n, end
+    return n, "" if end == "next" else end
 
 
 def _offset(text: str) -> int:
@@ -310,7 +314,7 @@ def _extreme(text: str, src: Source, end: str) -> tuple[str, str]:
 
 
 def _group(text: str, src: Source) -> str:
-    for found in _GROUP.finditer(text):
+    for found in _GROUP.finditer(_SORT.sub(" ", text)):
         said = found.group("g").lower().strip()
         if said in ("month", "year", "day", "week"):
             return said

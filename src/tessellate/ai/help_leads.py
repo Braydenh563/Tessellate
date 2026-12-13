@@ -98,6 +98,7 @@ TOPIC_LEADS: dict[str, str] = {
     "answer-pictures": "See the pictures from the notes an answer draws on, beside its sources.",
     "time-and-recency": "Ask about recent notes or dates and get them read the way your notes meant.",
     "notebook-questions": "Ask about the notebook itself, such as your top tags or how many notes you have.",
+    "ask-decisions": "Ask for notes, tags or decisions like a table: filtered, sorted, counted or grouped.",
     "studyhelp": "Quiz yourself and make flashcards from your notes, even with no model.",
     "contradictions": "Find notes that disagree with each other, so you can see which one is current.",
     "skills": "One-click requests, such as a weekly summary, that Atlas carries out for you.",
@@ -304,6 +305,5 @@ TOPIC_LEADS: dict[str, str] = {
     "logs": "See what went wrong and gather it into a bundle to report a problem.",
     "troubleshooting": "What to try when Atlas does not answer or something else stops working.",
     "credits": "The open-source libraries and data the app is built on, with their licences.",
-    "ask-decisions": "Ask about your decisions in any wording: by subject, by date, or as a table.",
     "ask-money": "Ask about the money in your notes in any wording: by month, biggest, or as a table.",
 }

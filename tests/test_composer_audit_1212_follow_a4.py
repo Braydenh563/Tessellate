@@ -44,7 +44,9 @@ def test_as_bullet_points_never_bullets_the_header(chain):
 def test_a_reply_with_no_frame_keeps_the_note_before(chain):
     said = chain("what did we decide about the database", "are you sure", "when did I write that")[-1]
     assert "Which note do you mean" not in said, said
-    assert "1 October" in said, said
+    #: "that" is the note the first answer led with. L-chat-635 made that answer lead with the latest decision
+    #: (Postgres, 25 November) instead of the reversed first one (MongoDB, 1 October), so the date moved with it.
+    assert "25 November" in said, said
 
 
 def test_a_short_turn_after_an_answer_is_never_the_world(chain):
