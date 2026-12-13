@@ -277,8 +277,8 @@ def answer(session: Session, typed: str) -> list[dict] | None:
     text = _clean(typed)
     if not text or len(text) > 160:
         return None
-    if (m := next((found for rx in _LIST if (found := rx.match(text))), None)) and (kind := kind_said(m.group("kind") or "")) and kind not in _LIBRARY_KINDS:
-        return None if _STORE_WORDS.match(m.group("kind")) else _listing(session, kind, "")
+    if (listed := _list_asked(session, text)) is not False:
+        return listed
     if (m := _WITH.match(text)) and (kind := kind_said(m.group("kind"))):
         return _listing(session, kind, "", by_note=True)
     if (m := _IN.match(text)) and (kind := kind_said(m.group("kind"))):
@@ -286,6 +286,13 @@ def answer(session: Session, typed: str) -> list[dict] | None:
     if (m := _ABOUT.match(text)) and (kind := kind_said(m.group("kind"))) and not _STORE_WORDS.match(m.group("kind")):
         return _listing(session, kind, m.group("topic"))
     return None
+
+
+def _list_asked(session: Session, text: str) -> list[dict] | None | bool:
+    """"Show me my tables": the listing (None for a Library word), or False when `text` is no list ask."""
+    if (m := next((found for rx in _LIST if (found := rx.match(text))), None)) and (kind := kind_said(m.group("kind") or "")) and kind not in _LIBRARY_KINDS:
+        return None if _STORE_WORDS.match(m.group("kind")) else _listing(session, kind, "")
+    return False
 
 
 def _words(topic: str) -> list[str]:
