@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 0 | 2 |
-| chat | 0 | 9 | 0 | 0 | 0 | 9 |
-| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 10 | 0 | 0 | 0 | 10 |
+| whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 3 | 0 | 0 | 2 | 3 |
-| all | 0 | 14 | 0 | 0 | 4 | 14 |
+| all | 0 | 16 | 0 | 0 | 4 | 16 |
 
 ## graph
 - [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
@@ -36,6 +36,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-637** `chat` open, M: Composer follow-on rests of 621 to 623: 'why' after a list, 'and the flights?' restates both Japan facts, 'what else' after cloud computing stops at three notes (Serverless unsaid), 'compare my two runs' takes the Serverless note as a run. From audit lane A5 probes 2026-12-13. Evidence: probe chains on tests/_seed_composer_1212.py
 
 ## whiteboard
+- [ ] **L-whiteboard-119** `whiteboard` open, S: Map toast copy fails test_wb_dog1_fixb on the hub base. From Lane V gate 2026-12-13. Evidence: tests/test_wb_dog1_fixb.py::test_new_map_toast_says_what_enter_does_while_typing fails on base 267120ab: whiteboard-place.js:235 toast still says 'Enter a sibling.'
 
 ## documents
 
