@@ -67,3 +67,10 @@ def test_the_pill_shows_the_whole_name_where_there_is_room():
     assert "max-width: 35cqi" in _rule(CSS, ".chat-dock-controls .chat-voice-pill")
     js = (ROOT / "frontend/js/chat-model-panel.js").read_text(encoding="utf-8")
     assert "opener.title = `${named" in js
+
+
+def test_the_companion_keeps_off_the_composer_below_its_edge():
+    """Measured at 1100: sat on the bottom bar, its body covered the strip's gap 67px deep, and no
+    control box saw it. The composer below its top 24px (where dangling legs go) is an obstacle."""
+    js = (ROOT / "frontend/js/avatars-world.js").read_text(encoding="utf-8")
+    assert 'document.querySelector("#tab-chat .chat-dock")' in js and "top: dock.top + 24" in js

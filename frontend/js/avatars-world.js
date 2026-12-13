@@ -61,6 +61,12 @@
       const msgs = document.querySelectorAll("#chat-messages .msg");
       const last = msgs.length ? nameMarkBuddyShown(msgs[msgs.length - 1]) : null;
       if (last) boxes.push(last);
+      //: **Nor the composer below its top edge** (lane CB, the owner: it sat on
+      //: the bottom bar with its body over the composer's strip, in the gap
+      //: between controls, so no control box saw it). The top 24px stay free:
+      //: sitting on the dock's edge, its legs dangle 20px over it.
+      const dock = nameMarkBuddyShown(document.querySelector("#tab-chat .chat-dock"));
+      if (dock) boxes.push({ left: dock.left, right: dock.right, top: dock.top + 24, bottom: dock.bottom });
     }
     if (held) Object.assign(held, { tab, boxes: boxes.slice() });
     return boxes;

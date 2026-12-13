@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9787, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14481, test files 4236, tests 29549, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9787, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14481, test files 4236, tests 29551, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9787)
 
@@ -445,12 +445,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `fillPersonaMark` | frontend/js/chat-model-panel.js:98 |
 | `loadResponseModes` | frontend/js/chat-model-panel.js:42 |
 | `personaOptions` | frontend/js/chat-model-panel.js:115 |
-| `renderChatContextMeter` | frontend/js/chat-model-panel.js:261 |
-| `renderChatTurnCount` | frontend/js/chat-model-panel.js:287 |
-| `renderChatUsage` | frontend/js/chat-model-panel.js:244 |
+| `renderChatContextMeter` | frontend/js/chat-model-panel.js:262 |
+| `renderChatTurnCount` | frontend/js/chat-model-panel.js:288 |
+| `renderChatUsage` | frontend/js/chat-model-panel.js:245 |
 | `renderModelSpec` | frontend/js/chat-model-panel.js:28 |
 | `setResponseMode` | frontend/js/chat-model-panel.js:75 |
-| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:236 |
+| `togglePersonaPrompt` | frontend/js/chat-model-panel.js:237 |
 
 ### frontend/js/chat-progress.js (10)
 
@@ -1001,28 +1001,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | Name | File:line |
 |---|---|
 | `applyFeatureModel` | frontend/js/ai-tools.js:253 |
-| `applyPalette` | frontend/js/ai-tools.js:794 |
-| `applyRestoredLook` | frontend/js/ai-tools.js:728 |
+| `applyPalette` | frontend/js/ai-tools.js:795 |
+| `applyRestoredLook` | frontend/js/ai-tools.js:729 |
 | `featureModelChoiceLabel` | frontend/js/ai-tools.js:245 |
 | `featureModelMenuItem` | frontend/js/ai-tools.js:289 |
 | `featureModelRow` | frontend/js/ai-tools.js:239 |
 | `fillModelSelect` | frontend/js/ai-tools.js:60 |
-| `flushUiState` | frontend/js/ai-tools.js:595 |
-| `lookFromOtherWindow` | frontend/js/ai-tools.js:763 |
-| `mirroredUiKeys` | frontend/js/ai-tools.js:531 |
+| `flushUiState` | frontend/js/ai-tools.js:596 |
+| `lookFromOtherWindow` | frontend/js/ai-tools.js:764 |
+| `mirroredUiKeys` | frontend/js/ai-tools.js:532 |
 | `placeChatModelPanel` | frontend/js/ai-tools.js:163 |
-| `pullLookFromNotebook` | frontend/js/ai-tools.js:749 |
+| `pullLookFromNotebook` | frontend/js/ai-tools.js:750 |
 | `renderChatActiveModelBadge` | frontend/js/ai-tools.js:88 |
 | `renderFeatureModels` | frontend/js/ai-tools.js:275 |
-| `saveUiState` | frontend/js/ai-tools.js:591 |
-| `seedUiStateFromServer` | frontend/js/ai-tools.js:676 |
+| `saveUiState` | frontend/js/ai-tools.js:592 |
+| `seedUiStateFromServer` | frontend/js/ai-tools.js:677 |
 | `syncFeatureModelSelects` | frontend/js/ai-tools.js:323 |
 | `taskElapsed` | frontend/js/ai-tools.js:31 |
-| `uiStateFingerprint` | frontend/js/ai-tools.js:578 |
-| `uiStatePayload` | frontend/js/ai-tools.js:565 |
-| `uiStateRememberSynced` | frontend/js/ai-tools.js:717 |
-| `watchMirroredUiKeys` | frontend/js/ai-tools.js:644 |
-| `wireFeatureModelSelects` | frontend/js/ai-tools.js:388 |
+| `uiStateFingerprint` | frontend/js/ai-tools.js:579 |
+| `uiStatePayload` | frontend/js/ai-tools.js:566 |
+| `uiStateRememberSynced` | frontend/js/ai-tools.js:718 |
+| `watchMirroredUiKeys` | frontend/js/ai-tools.js:645 |
+| `wireFeatureModelSelects` | frontend/js/ai-tools.js:389 |
 
 ### frontend/js/phone-dock-folding.js (11)
 
@@ -2576,27 +2576,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:192 |
-| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:155 |
-| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:166 |
-| `nameMarkBuddyControlBoxes` | frontend/js/avatars-world.js:91 |
-| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:117 |
-| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:288 |
-| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:359 |
-| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:134 |
+| `nameMarkBuddyAfterWarm` | frontend/js/avatars-world.js:198 |
+| `nameMarkBuddyAttention` | frontend/js/avatars-world.js:161 |
+| `nameMarkBuddyCaret` | frontend/js/avatars-world.js:172 |
+| `nameMarkBuddyControlBoxes` | frontend/js/avatars-world.js:97 |
+| `nameMarkBuddyControlsIn` | frontend/js/avatars-world.js:123 |
+| `nameMarkBuddyDodge` | frontend/js/avatars-world.js:294 |
+| `nameMarkBuddyDodgeTyping` | frontend/js/avatars-world.js:365 |
+| `nameMarkBuddyFloaters` | frontend/js/avatars-world.js:140 |
 | `nameMarkBuddyLedges` | frontend/js/avatars-world.js:37 |
-| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:206 |
-| `nameMarkBuddyNear` | frontend/js/avatars-world.js:78 |
+| `nameMarkBuddyMeasureOnce` | frontend/js/avatars-world.js:212 |
+| `nameMarkBuddyNear` | frontend/js/avatars-world.js:84 |
 | `nameMarkBuddyObstacles` | frontend/js/avatars-world.js:47 |
 | `nameMarkBuddyPerchShown` | frontend/js/avatars-world.js:29 |
-| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:273 |
-| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:259 |
+| `nameMarkBuddyPopupEls` | frontend/js/avatars-world.js:279 |
+| `nameMarkBuddyPopups` | frontend/js/avatars-world.js:265 |
 | `nameMarkBuddyShown` | frontend/js/avatars-world.js:15 |
 | `nameMarkBuddyTab` | frontend/js/avatars-world.js:7 |
-| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:225 |
-| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:353 |
-| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:349 |
-| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:185 |
+| `nameMarkBuddyTakeSurfaces` | frontend/js/avatars-world.js:231 |
+| `nameMarkBuddyTypingFar` | frontend/js/avatars-world.js:359 |
+| `nameMarkBuddyTypingKey` | frontend/js/avatars-world.js:355 |
+| `nameMarkBuddyWarmUp` | frontend/js/avatars-world.js:191 |
 
 ### frontend/js/avatars.js (15)
 
@@ -36534,7 +36534,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29549)
+## Tests (29551)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37120,7 +37120,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_targets_l352.py | 2 |
 | tests/test_chat_templates_l289.py | 8 |
 | tests/test_chat_times.py | 9 |
-| tests/test_chat_tool_row_fits_cb.py | 3 |
+| tests/test_chat_tool_row_fits_cb.py | 5 |
 | tests/test_chat_transcript.py | 28 |
 | tests/test_chat_ui_a28u.py | 6 |
 | tests/test_chat_ui_rows_1112.py | 4 |
