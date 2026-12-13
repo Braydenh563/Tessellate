@@ -100,7 +100,9 @@
         return null;
       }
       //: Clone and connect: Alt+Shift+Arrow copies the shape that way and joins.
-      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.startsWith("Arrow") && wbCloneSource()) {
+      //: On a map it says how a map grows instead of falling to the nudge (L-mindmap-34).
+      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.startsWith("Arrow")
+        && (wbCloneSource() || (wbIsMap() && (wbSelectedItem || wbMultiSelection.size)))) {
         e.preventDefault();
         wbCloneConnect({ ArrowRight: "right", ArrowLeft: "left", ArrowDown: "down", ArrowUp: "up" }[e.key]);
         return null;
