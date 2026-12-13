@@ -1644,11 +1644,7 @@ input.md-task-inline:disabled,
      max-width on a grid item resolves against the track the item is in, and
      that track was sized from this item.** So `45%` never meant 45% of the
      row: it meant 45% of this lane's own natural width, at every viewport.
-     Measured on a plain one-category note: track 179px, item 80.6px,
-     scrollWidth 179. The lane was permanently squeezed to under half of
-     itself, with the date collapsed to zero width and the whole actions
-     strip parked outside the visible box. That is what "the collapsed view
-     of notes is completely visually broken" was.
+     Measured: track 179px, item 80.6px, date at zero width ("a row with no timestamp").
      `fit-content(26rem)` is the same intent stated where it is not
      circular: a track function sizes against the grid container, so the
      column takes its content's width up to 26rem and the `minmax(0, 1fr)`
@@ -1706,6 +1702,9 @@ input.md-task-inline:disabled,
   border-radius: var(--radius-sm);
   object-fit: cover;
   vertical-align: middle;
+  background: var(--surface-2);
+  line-height: var(--control-h-dense);
+  text-align: center;
 }
 .entry-list.is-rows li:not(.row-expanded) .entry-md-brief {
   display: inline;
