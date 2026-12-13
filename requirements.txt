@@ -16,8 +16,8 @@
 # Regenerate it whenever you change this file.
 
 # Web server
-fastapi>=0.165.0,<1.0
-uvicorn[standard]>=0.54.0,<1.0
+fastapi>=0.165.1,<1.0
+uvicorn[standard]>=0.55.0,<1.0
 
 # Database (SQLite via ORM)
 SQLAlchemy>=2.1.9,<3.0
@@ -65,7 +65,7 @@ inflect>=7.6.0,<8.0        # plurals and a/an by the sound (realise.count_noun)
 rapidfuzz>=3.14.6,<4.0     # close names by WRatio (object_acts._close)
 
 # Auth (Phase 4) — single-user unlock
-bcrypt>=5.0.0,<6.0
+bcrypt>=5.1.0,<6.0
 
 # Encryption at rest for notes marked private (AES-GCM). scrypt comes from
 # the stdlib; this is only needed for the cipher itself.
@@ -77,8 +77,8 @@ bcrypt>=5.0.0,<6.0
 # reachable from this app — nothing here builds or verifies an X.509 chain; it
 # uses the AES-GCM cipher and nothing else — but the floor costs nothing and
 # Dependabot was blocked by our own `<47.0` ceiling rather than by any real
-# incompatibility. Verified against 50.0.0, which the suite runs on.
-cryptography>=50.0.2,<51.0
+# incompatibility. Verified against 51.0.1 (dependabot PRs 368 to 372).
+cryptography>=51.0.1,<52.0
 
 # File attachments (Wave B) — multipart form parsing
 python-multipart>=0.0.34,<1.0

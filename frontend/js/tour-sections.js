@@ -182,6 +182,8 @@
           target: "#chat-voice-slot",
           side: "top",
           tab: "chat",
+          //: Under 600 the pill moves into the composer's More panel (`dockChatTools`), closed while the tour runs.
+          media: "(min-width: 600px)",
           title: "Persona and length",
           text: "Pick who answers and how long the answers are.",
         },
