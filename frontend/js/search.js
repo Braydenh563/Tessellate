@@ -571,7 +571,8 @@ function finderRender() {
     row.setAttribute("aria-selected", "false");
     row.id = `finder-option-${index}`; // the input's aria-activedescendant names it (L-ui-modernisation-357)
     //: What a drag or a copy reads the row as (obj-ref.js); a kind that is not an object is skipped there.
-    Object.assign(row.dataset, { index: String(index) }, hit.id != null ? { obj: `${hit.kind}:${hit.id}`, objTitle: hit.title || "" } : {});
+    const dragKey = finderState.kinds.dragKey(hit);
+    Object.assign(row.dataset, { index: String(index) }, dragKey ? { obj: dragKey, objTitle: hit.title || "" } : {});
     const head = document.createElement("span");
     head.className = "finder-row-head";
     const title = document.createElement("span");

@@ -156,7 +156,10 @@
   function objCarryDrop(g) {
     const dest = objCarryTarget(g);
     objCarryEnd(g, dest?.type === "tray");
-    if (dest) objPasteAt(g.ref, { ...dest, at: { x: g.x, y: g.y } });
+    if (!dest) return;
+    objPasteAt(g.ref, { ...dest, at: { x: g.x, y: g.y } });
+    //: Carried out of Find anything: it has done its job once the drop landed.
+    if (document.getElementById("finder-overlay")?.classList.contains("hidden") === false) document.getElementById("finder-close")?.click();
   }
 
   //: Back over the list the card came from, and not over a popup drawn on it, it is a
