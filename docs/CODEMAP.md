@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9805, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14582, test files 4256, tests 29689, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9806, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14582, test files 4257, tests 29691, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
-## Frontend functions (9805)
+## Frontend functions (9806)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1628,18 +1628,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `answerObject` | frontend/js/answer-ground.js:333 |
 | `askNotesOnTheRight` | frontend/js/answer-ground.js:427 |
 | `drawAnswerPanels` | frontend/js/answer-ground.js:435 |
-| `everyRowScored` | frontend/js/answer-ground.js:464 |
+| `everyRowScored` | frontend/js/answer-ground.js:481 |
 | `evidenceCardVerdict` | frontend/js/answer-ground.js:233 |
 | `evidenceChecksOn` | frontend/js/answer-ground.js:111 |
 | `evidenceRows` | frontend/js/answer-ground.js:157 |
 | `evidenceToggle` | frontend/js/answer-ground.js:125 |
 | `finishReply` | frontend/js/answer-ground.js:442 |
-| `matchReasonBadge` | frontend/js/answer-ground.js:468 |
+| `matchReasonBadge` | frontend/js/answer-ground.js:485 |
 | `placeAnswerFigures` | frontend/js/answer-ground.js:275 |
 | `renderAnswerGrounding` | frontend/js/answer-ground.js:6 |
 | `renderAskAnswerFoot` | frontend/js/answer-ground.js:373 |
 | `renderEvidenceView` | frontend/js/answer-ground.js:179 |
-| `setAnsweredBy` | frontend/js/answer-ground.js:454 |
+| `setAnsweredBy` | frontend/js/answer-ground.js:462 |
 
 ### frontend/js/answer-kit.js (45)
 
@@ -8704,7 +8704,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `replyDocId` | frontend/js/reply-items.js:136 |
 | `replyItemsPanel` | frontend/js/reply-items.js:119 |
 
-### frontend/js/reply-kit.js (40)
+### frontend/js/reply-kit.js (41)
 
 | Name | File:line |
 |---|---|
@@ -8714,6 +8714,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderRelatedElsewhere` | frontend/js/reply-kit.js:76 |
 | `renderReplyPanel` | frontend/js/reply-kit.js:28 |
 | `renderToolsUnsupportedNotice` | frontend/js/reply-kit.js:949 |
+| `replyByBadge` | frontend/js/reply-kit.js:1074 |
 | `replyByHelpPanel` | frontend/js/reply-kit.js:1000 |
 | `replyByHover` | frontend/js/reply-kit.js:1021 |
 | `replyByline` | frontend/js/reply-kit.js:1053 |
@@ -8724,25 +8725,25 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `replyCalcResult` | frontend/js/reply-kit.js:710 |
 | `replyCalcShow` | frontend/js/reply-kit.js:751 |
 | `replyCalcWork` | frontend/js/reply-kit.js:454 |
-| `replyCard` | frontend/js/reply-kit.js:1220 |
+| `replyCard` | frontend/js/reply-kit.js:1226 |
 | `replyCompare` | frontend/js/reply-kit.js:177 |
 | `replyDrawAll` | frontend/js/reply-kit.js:39 |
 | `replyFillMeters` | frontend/js/reply-kit.js:197 |
 | `replyFinish` | frontend/js/reply-kit.js:782 |
-| `replyFoldLong` | frontend/js/reply-kit.js:1136 |
-| `replyGist` | frontend/js/reply-kit.js:1131 |
+| `replyFoldLong` | frontend/js/reply-kit.js:1142 |
+| `replyGist` | frontend/js/reply-kit.js:1137 |
 | `replyMeter` | frontend/js/reply-kit.js:164 |
 | `replyMonthName` | frontend/js/reply-kit.js:205 |
-| `replyNoteCard` | frontend/js/reply-kit.js:1244 |
-| `replyNoteEntry` | frontend/js/reply-kit.js:1178 |
-| `replyNoteId` | frontend/js/reply-kit.js:1173 |
-| `replyNotePreviews` | frontend/js/reply-kit.js:1182 |
+| `replyNoteCard` | frontend/js/reply-kit.js:1250 |
+| `replyNoteEntry` | frontend/js/reply-kit.js:1184 |
+| `replyNoteId` | frontend/js/reply-kit.js:1179 |
+| `replyNotePreviews` | frontend/js/reply-kit.js:1188 |
 | `replyOpenPanel` | frontend/js/reply-kit.js:268 |
 | `replyPanelShell` | frontend/js/reply-kit.js:49 |
-| `replyPeekLink` | frontend/js/reply-kit.js:1210 |
+| `replyPeekLink` | frontend/js/reply-kit.js:1216 |
 | `replyRecordCards` | frontend/js/reply-kit.js:831 |
-| `replyReveal` | frontend/js/reply-kit.js:1099 |
-| `replyRevealWanted` | frontend/js/reply-kit.js:1094 |
+| `replyReveal` | frontend/js/reply-kit.js:1105 |
+| `replyRevealWanted` | frontend/js/reply-kit.js:1100 |
 | `replySpark` | frontend/js/reply-kit.js:140 |
 | `replyStatCard` | frontend/js/reply-kit.js:108 |
 | `replyStatCards` | frontend/js/reply-kit.js:210 |
@@ -36679,7 +36680,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29689)
+## Tests (29691)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36796,6 +36797,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_ask_ai_switch_1601.py | 3 |
 | tests/test_ask_answer_object.py | 23 |
 | tests/test_ask_answerer_setting_l737.py | 3 |
+| tests/test_ask_badge_1213.py | 2 |
 | tests/test_ask_browser_l_chat_58.py | 14 |
 | tests/test_ask_category_scope.py | 4 |
 | tests/test_ask_chart_event_chatplan60.py | 2 |

@@ -1373,7 +1373,7 @@
     $("ai-answer").classList.toggle("answer-composed", !!meta.composed);
     //: "Atlas" heads the answer; the chip says where it came from (CHAT_PLAN
     //: decisions 36 and 76, amended 2026-12-05): "Composer, from your notes" with no model, "Atlas, <model>" with one.
-    if (meta.composed) setAnsweredBy("Composer, from your notes", "The composer answered from your notes, with no model: every sentence comes from a note");
+    if (meta.composed) setAnsweredBy("Composer, from your notes", "The composer answered from your notes, with no model: every sentence comes from a note", "notes");
     else if (meta.answered_by) setAnsweredBy(`Atlas, ${meta.answered_by}`, `Atlas answered with ${meta.answered_by}`);
     else if (meta.ollama_running === false) {
       setAnsweredBy("chat model offline", "The chat model is not running, so nothing answered this");

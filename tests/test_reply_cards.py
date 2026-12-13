@@ -253,9 +253,13 @@ def test_the_badge_panel_waits_inside_the_head_not_between_the_bubbles_blocks():
     #: Measured 2026-10-27: the hidden panel after the head broke
     #: `.msg-role:has(+ .agent-steps)` and the bubble grew 2.4px on hover.
     kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
+    #: The panel moved into `replyByBadge` (shared with Ask's `#answered-by`,
+    #: the owner 2026-12-13); it goes right after the chip, which is in the head.
     body = kit[kit.index("function replyByline(") :].split("\n}\n", 1)[0]
-    assert "head.appendChild(panel);" in body
-    assert "head.after(panel)" not in body
+    builder = kit[kit.index("function replyByBadge(") :].split("\n}\n", 1)[0]
+    assert "head.appendChild(chip);" in body and "replyByBadge(chip, kind, said[0])" in body
+    assert "chip.after(panel);" in builder
+    assert "head.after(panel)" not in body + builder
 
 
 def test_the_calculator_popup_writes_no_audit_row(ai_client):

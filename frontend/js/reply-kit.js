@@ -1059,24 +1059,30 @@
     chip.className = "chip item-label answer-model reply-by";
     chipWords(chip, said[0]);
     chip.title = said[1];
-    if (kind) {
-      const panel = replyByHelpPanel(kind);
-      chip.type = "button";
-      chip.classList.add("chip-interactive");
-      chip.setAttribute("data-help-for", panel.id);
-      chip.setAttribute("aria-controls", panel.id);
-      chip.setAttribute("aria-expanded", "false");
-      chip.setAttribute("aria-label", `${said[0]}, written without an AI model. About this badge`);
-      head.appendChild(chip);
-      //: Inside the head, not after it: a hidden panel between the head and the
-      //: steps broke `.msg-role:has(+ .agent-steps)`, so the bubble grew 2.4px
-      //: each time the open panel moved out to <body> (the owner, 2026-10-27).
-      head.appendChild(panel);
-      wireHelpPopover(chip, panel);
-      replyByHover(chip, panel);
-      return;
-    }
     head.appendChild(chip);
+    if (kind) replyByBadge(chip, kind, said[0]);
+  }
+
+  //: **The badge that explains itself, built once** (the owner, 2026-12-13:
+  //: "the ask tab composer badge isnt clickable for the tooltip like the
+  //: composer badges on the chat"). `chip` is a `<button>` already in its
+  //: head: Chat's from `replyByline`, Ask's `#answered-by` from
+  //: `setAnsweredBy` (answer-ground.js). Its panel goes right after it, inside
+  //: the head, not after it: a hidden panel between the head and the steps
+  //: broke `.msg-role:has(+ .agent-steps)`, so the bubble grew 2.4px each time
+  //: the open panel moved out to <body> (the owner, 2026-10-27).
+  function replyByBadge(chip, kind, words) {
+    const panel = replyByHelpPanel(kind);
+    chip.type = "button";
+    chip.classList.add("chip-interactive", "reply-by");
+    chip.setAttribute("data-help-for", panel.id);
+    chip.setAttribute("aria-controls", panel.id);
+    chip.setAttribute("aria-expanded", "false");
+    chip.setAttribute("aria-label", `${words}, written without an AI model. About this badge`);
+    chip.after(panel);
+    wireHelpPopover(chip, panel);
+    replyByHover(chip, panel);
+    return panel;
   }
 
   // --- a composed reply arrives ----------------------------------------------------
@@ -1307,6 +1313,6 @@
       })
     );
   };
-  Object.assign(Kit, { replyCard, REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell });
+  Object.assign(Kit, { replyByBadge, replyCard, REPLY_CALC_KEYS, REPLY_CALC_NAMES, REPLY_CALC_PAIRS, calcFigure, replyCalc, replyCalcResult, replyCalcShow, replyCalcWork, replyPanelShell });
   Object.assign(window, { openCalculator, renderRelatedElsewhere, replyDrawAll, replyFinish, replyRecordCards });
 })();
