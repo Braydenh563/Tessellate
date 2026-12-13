@@ -119,7 +119,10 @@ def document_state(session: Session, doc: Document, names: Names) -> dict[str, A
     state = {"kind": "document", "sid": names.of("document", doc.id), **words, "file_type": doc.file_type,
              "space": doc.workspace_id or "default", "is_private": bool(doc.is_private),
              "archived_at": iso(doc.archived_at), "deleted_at": iso(doc.deleted_at),
-             "notes": sorted({s for s in map(names.note, linked) if s}), "updated_at": iso(doc.updated_at) or ""}
+             "notes": sorted({s for s in map(names.note, linked) if s}), "updated_at": iso(doc.updated_at) or "",
+             #: The day it was made goes with it, so the other computer never says it was made the day it arrived
+             #: (the owner, 2026-12-13). Out of `item_hash`, as every created_at is.
+             "created_at": iso(doc.created_at) or ""}
     if doc.parent_id is not None:  # a sub-page names its parent by sid; absent on a top-level page, so old hashes hold
         state["parent"] = names.of("document", doc.parent_id)
     return state

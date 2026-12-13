@@ -1225,7 +1225,7 @@
           if (!chartHost || !event.chart) return;
           chartHost.dataset.streamed = "1";
           chartHost.classList.remove("hidden");
-          drawAskChart(chartHost, event.chart);
+          drawAskChart(chartHost, { ...event.chart, statsDoor: true });
         }),
         //: The web pages a composed answer read, as cards (decision 66), drawn
         //: with the panels for the same reason.

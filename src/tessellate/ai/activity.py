@@ -466,6 +466,19 @@ def _empty(asked: Asked, session: Session, today: date, zone) -> str:  # noqa: A
     return composer_empty.EMPTY_NOTEBOOK if not asked.kinds else lead
 
 
+def besides_notes(session: Session, window: tuple[date, date], when: str, zone) -> str:  # noqa: ANN001
+    """"Nothing went into your notes today" and "you made one document today"
+    said together (the owner, 2026-12-13): what else was made or edited in a
+    window with no note in it, named, or "" when nothing was. Made is the
+    created day, edited the updated day, as the recap reads them."""
+    rows = [r for r in _events(session, window[0], window[1], zone) if r[2] != "note" and r[1] in ("made", "edited")]
+    if not rows:
+        return ""
+    named = list(dict.fromkeys(said for _, _, _, said in rows))
+    shown = ", ".join(named[:3]) + (f" and {len(named) - 3} more" if len(named) > 3 else "")
+    return f"But you {_summary(rows)} {when}: {shown}."
+
+
 def _summary(rows: list[tuple[datetime, str, str, str]]) -> str:
     counts: dict[str, int] = {}
     kinds: dict[str, set[str]] = {}
