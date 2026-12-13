@@ -350,15 +350,14 @@ function gcKeepStraight(s, nodes) {
     if (!focusing) s.focusAt = null;
     const viewPositions =
       graphPendingViewPositions || back || (s.layoutKind === "force" && !prior.size ? gcCachedPositions(s) : null);
+    const fromCache = Boolean(viewPositions) && viewPositions !== graphPendingViewPositions && viewPositions !== back;
     graphPendingViewPositions = null;
     // Decision made, 2026-09-21 (GRAPH_PLAN): a restored arrangement holds, it
     // does not re-settle. A note the view captured gets exactly its saved
     // spot; a note added *since* the view was saved has no saved spot, and is
     // the only reason the simulation may reheat at all on this render (passed
     // to `gcStartWorker` below).
-    const unplacedByView = viewPositions
-      ? visibleNodes.some((n) => !viewPositions[n.id])
-      : false;
+    const unplacedByView = viewPositions ? visibleNodes.some((n) => !viewPositions[n.id]) : false;
     // Ids seeded from a saved view but not genuinely pinned: frozen only for
     // the length of the settle the unplaced notes above force, then released
     // (`gcStartWorker`'s "end" handling, below) the same way a drag freezes
@@ -484,6 +483,7 @@ function gcKeepStraight(s, nodes) {
         //: `gcStartWorker`. A saved view's own seeding is its own decision.
         holdIfSettled: !viewPositions && visibleNodes.every((n) => Number.isFinite(prior.get(n.id)?.x)),
       });
+      if (fromCache && !unplacedByView && reframe) gcFrameSaved(s, nodes);
     }
     await gcYield();
     if (sequence !== s.renderSeq) return;
@@ -545,6 +545,22 @@ function gcKeepStraight(s, nodes) {
     };
     const idle = (fn) => (globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200));
     idle(later);
+  }
+
+  //: **A first open from the kept positions is framed before the worker answers** (L-graph-84). Every note
+  //: has its settled spot (`gcCachedPositions`), so the layout starts at rest and the worker's first answer
+  //: is these very spots, so the framing need not wait a round trip for it (at 4x CPU on 2,000 notes the
+  //: first visible frame is still about 1.1 s, held by the first draws, L-graph-81). The fit is computed
+  //: from the saved layout before the first paint (INBOX 738), instantly while hidden, and the frame that
+  //: balances it reveals the map (`gcRevealAfterBalance`). Marked done, so
+  //: the worker's tick and end do not frame it again. Only a canvas that has shown nothing yet.
+  function gcFrameSaved(s, nodes) {
+    if (s.canvas?.style.opacity !== "0") return false;
+    s.fittedOnce = true;
+    gcSetAutoFitDone(s, true);
+    fitGraphToView(s.svg, s.zoom, nodes, s.dims.w, s.dims.h, true);
+    GC.gcRevealAfterBalance(s);
+    return true;
   }
 
   //: The score range of the drawn similarity lines (the legend's key), lifted for the size cap.
