@@ -258,8 +258,10 @@ _IN = re.compile(
 _ABOUT = re.compile(
     rf"^(?:(?:show|list|find|give)(?: me)? |what |which |any )?(?:my |the )?{_MINE} (?:do i have |have i got )?(?:about|on|for|mentioning) (?P<topic>.+)$", re.I)
 _NTH = {"first": 1, "second": 2, "third": 3}
-#: The kinds `composer_kinds.inventory` already lists from the Library ("what files do I have"); a note's own are asked "notes with".
+#: The kinds the Library and the Diagrams store list (`composer_kinds`, lane P: "my images", "list my diagrams",
+#: "show my images about garden"); a note's own are asked "notes with" or "the diagram in <note>".
 _LIBRARY_KINDS = {"image", "file"}
+_STORE_WORDS = re.compile(r"^(?:images?|pictures?|photos?|diagrams?|charts?)$", re.I)
 
 
 def kind_said(words: str) -> str | None:
@@ -276,12 +278,12 @@ def answer(session: Session, typed: str) -> list[dict] | None:
     if not text or len(text) > 160:
         return None
     if (m := next((found for rx in _LIST if (found := rx.match(text))), None)) and (kind := kind_said(m.group("kind") or "")) and kind not in _LIBRARY_KINDS:
-        return _listing(session, kind, "")
+        return None if _STORE_WORDS.match(m.group("kind")) else _listing(session, kind, "")
     if (m := _WITH.match(text)) and (kind := kind_said(m.group("kind"))):
         return _listing(session, kind, "", by_note=True)
     if (m := _IN.match(text)) and (kind := kind_said(m.group("kind"))):
         return _in_note(session, kind, m.group("note"), m.group("nth"))
-    if (m := _ABOUT.match(text)) and (kind := kind_said(m.group("kind"))):
+    if (m := _ABOUT.match(text)) and (kind := kind_said(m.group("kind"))) and not _STORE_WORDS.match(m.group("kind")):
         return _listing(session, kind, m.group("topic"))
     return None
 
