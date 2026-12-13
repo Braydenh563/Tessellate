@@ -25,7 +25,7 @@ from tessellate.ai import (
 )
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
 from tessellate.ai.composer_subject import as_you as _as_you, did as _did  # noqa: F401  # `composer_digest_tense` reads both here
-from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led
+from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led, weekday_alone
 from tessellate import data
 from tessellate.core.lazyre import lazy_compile
 
@@ -262,17 +262,20 @@ _ASKS_CURRENT = lazy_compile(
 #: "week" two to six days back (by its weekday), "near" within five weeks,
 #: "far" within six months, "distant" beyond. INBOX 1483 (the owner: "it
 #: sounds wierd and not natural"): the relative time leads and the date
-#: follows only where it helps ("three weeks ago, on 8 October", "back in
+#: follows only where it helps ("three weeks ago, on 8 October", "on 20
 #: July", "last Tuesday"), never a bracketed "(three weeks ago)" after a
 #: date; "when did I" keeps the date first, said as a person would ("on 8
 #: October, about three weeks ago"). One table, never a branch per case.
 _REGISTER: ContextVar[str] = ContextVar("digest_register", default="plain")
+#: The owner, 2026-12-13: "written back in November" is too vague. A gone day is named in every register,
+#: with its weekday within the fortnight ("a week ago, on Friday 4 December"), never only its month.
 _SAY_WHEN: dict[str, dict[str, str]] = {
-    "plain": {"close": "{rel}", "week": "{weekday}", "near": "{rel}, {on}", "far": "back in {month}", "distant": "back in {month}"},
-    "casual": {"close": "{rel}", "week": "{weekday}", "near": "{rel}", "far": "back in {month}", "distant": "back in {month}"},
-    "exact": {"close": "{rel}", "week": "{on_weekday}", "near": "{on}, {about}", "far": "{on}, {about}", "distant": "{on}, {about}"},
+    "plain": {"close": "{rel}", "week": "{weekday}", "fortnight": "{rel}, {on_weekday}", "near": "{rel}, {on}", "far": "{on}", "distant": "{on}"},
+    #: Casual stays relative within the weeks (INBOX 1441, 1668: no date unasked); past them, the day.
+    "casual": {"close": "{rel}", "week": "{weekday}", "fortnight": "{rel}", "near": "{rel}", "far": "{on}", "distant": "{on}"},
+    "exact": {"close": "{rel}", "week": "{on_weekday}", "fortnight": "{on_weekday}, {about}", "near": "{on}, {about}", "far": "{on}, {about}", "distant": "{on}, {about}"},
     #: "How long ago did I ...": the distance first, then the date.
-    "ago": {"close": "{rel}", "week": "{rel}, {on_weekday}", "near": "{rel}, {on}", "far": "{rel}, {on}", "distant": "{rel}, {on}"},
+    "ago": {"close": "{rel}", "week": "{rel}, {on_weekday}", "fortnight": "{rel}, {on_weekday}", "near": "{rel}, {on}", "far": "{rel}, {on}", "distant": "{rel}, {on}"},
 }
 #: "When did I ...", "what date ...": the exact date first, every time.
 _EXACT = lazy_compile(r"^\W*(?:when (?:did|was|were|have|had|is|are)|what (?:date|day)|which (?:date|day))\b", re.I)
@@ -363,6 +366,8 @@ def _gone_distance(gap: int, week: bool, close: bool) -> str:
         return "close"
     if gap < 7 and not week:
         return "week"
+    if gap <= 14 and not week:
+        return "fortnight"
     return "near" if gap < 35 else "far" if gap < 183 else "distant"
 
 
@@ -385,15 +390,14 @@ def _when_gone(on: str, start: date, today: date, week: bool = False) -> str:
     distance = _gone_distance(gap, week, last_week and not exact)
     name = _DAY_NAMES[start.weekday()]
     weekday = f"on {name}" if start >= this_monday else f"last {name}"
-    month = composer_ask._MONTHS[start.month - 1] + ("" if start.year == today.year else f" {start.year}")
     about = _about_ago(gap) if rel.endswith(" ago") else rel
     return _SAY_WHEN[_REGISTER.get()][distance].format(
-        on=on, rel=rel, month=month, weekday=weekday, on_weekday=f"on {name} {_day(start, today)}", about=about)
+        on=on, rel=rel, weekday=weekday, on_weekday=f"on {name} {_day(start, today)}", about=about)
 
 
 def _said_day(day: date, today: date | None) -> str:
     """A day as a lead says it, by the one rule table (`_when_gone`): "three
-    weeks ago, on 8 October", "back in July", "yesterday"; the bare "on 8
+    weeks ago, on 8 October", "on 20 July", "yesterday"; the bare "on 8
     October" only for a day not yet gone or with no today to count from
     (INBOX 1483, composer5: a timed answer never leads with a bare date)."""
     on = f"on {_day(day, today or day)}"
@@ -1110,7 +1114,6 @@ def _in_a_title(text: str, found) -> bool:  # noqa: ANN001
 #: A weekday said alone ("moved to Friday", "on Monday", "next Tuesday"):
 #: the note's week tells which, so it is said with its date once read.
 _WEEK_SAID = lazy_compile(r"\s*,?\s*(?:(?:in )?the week of|back in|[\w-]+ (?:weeks?|months?|years?) ago|(?:mornings|afternoons|evenings|nights)\b|(?:next|this|last) week|\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)", re.I)
-_WEEKDAY_ALONE = lazy_compile(r"^(?P<pre>on )?(?:(?:this|next|last) )?(?P<day>(?:mon|tues|wednes|thurs|fri|satur|sun)day)$", re.I)
 
 
 def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str:
@@ -1125,7 +1128,7 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
         return text
     tense = "past" if recognise_questions.told_as_past(text) else None
     for found in reversed(_spans(text, written, tense)):
-        alone = _WEEKDAY_ALONE.match(found.text) if found.kind == "date" else None
+        alone = weekday_alone(found)
         #: "Thursday next week", "Friday 11 September": its week or date is said already.
         if not alone or _WEEK_SAID.match(text[found.end:]):
             continue
@@ -1134,7 +1137,7 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
         if any(found.text.lower() in g.lower() for g in gone):
             continue
         day = found.value.date() if isinstance(found.value, datetime) else found.value
-        said = f"{alone.group('pre') or ''}{alone.group('day').capitalize()} {_day(day, today)}"
+        said = f"{alone.group('pre') or ''}{alone.group('day').capitalize()} {_day(day, today)}{alone.group('at') or ''}"
         if day < today:
             gone.append(said)
         text = f"{text[:found.start]}{said}{text[found.end:]}"

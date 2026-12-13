@@ -601,7 +601,7 @@ STALE_TIME_WORD = lazy_compile(
     r"this (?:morning|afternoon|evening|weekend|week|month))\b", re.I)
 THAT_TIME_WORD = lazy_compile(r"\b(?:tonight|this (?:morning|afternoon|evening|weekend|week|month))\b", re.I)
 AT_THE_TIME_WORD = lazy_compile(r"\b(?:right now|at the moment|these days)\b", re.I)
-DROPPED_NOW_WORD = lazy_compile(r"^(?:now|today)\b,?\s+|\s+\b(?:today|currently)\b(?=\W|$)|^currently\s+", re.I)
+DROPPED_NOW_WORD = lazy_compile(r"^(?:now|today)\b,?\s+|\s+\b(?:today|currently)\b(?=\W|$)|^currently\s+|\s+now(?=[.!?]*$)", re.I)
 _ONE_WEEK_SAID = re.compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.IGNORECASE)
 
 _CITES_DATE = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", re.IGNORECASE)

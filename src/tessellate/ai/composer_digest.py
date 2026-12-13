@@ -40,7 +40,7 @@ from tessellate.ai import composer, composer_casing, composer_doings, composer_d
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
-from tessellate.ai import composer_credit, composer_each, composer_label, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
+from tessellate.ai import composer_credit, composer_each, composer_label, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
 from tessellate.ai import composer_digest_chips, composer_digest_cues, recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
@@ -70,7 +70,8 @@ from tessellate.ai.composer_digest_members import (
     _scored_members,
     _subject,
 )
-from tessellate.ai.composer_digest_tense import _said_in_a_frame
+from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
+from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
     _TO_TRY,
     _kind_offer,
@@ -126,6 +127,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     last_ask = bool(_WHEN_LAST.match(clean(question)))
     #: "what is Project Atlas" is the note titled that, whatever other note repeats the name (round 1 D1); only a "what/who is X" ask (review 1).
     titled_views = {id(f.view) for f in facts if names_a_thing and _defines(f.view, subject_words) == 2}
+    named = named_views(facts, question, latest)
     defined = _defining(subject_words if names_a_thing else [])
 
     def rank(f: Fact) -> tuple:
@@ -158,7 +160,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         #: A note filed or titled under the subject leads one that only uses its word (L-chat-470: "which run was faster" led with "you run functions").
         #: Not for a "latest" ask: the news leads, wherever it is filed.
         filed = not latest and composer_select.says_all(stems, f.view.filed_words | f.view.title_words)
-        return (not asked_back, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
+        return (not asked_back, id(f.view) in named, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, filed, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
 
@@ -223,6 +225,9 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
     if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not any(_CLAUSE_PART.match(i) for i in (body, *items[1:])):
         _say_list(out, lead, items, today, question)
+    elif composer_stale.stale(body, lead.view.written, today):  # "On 4 November, you wrote that you were ..."
+        line, body = said_then(lead.view, body, today)
+        out.lines.append(line)
     elif said := _from_name(lead, body, today, question):
         out.lines.append(said)
     else:
@@ -531,20 +536,6 @@ class _PlaceCue:
         return any(not any(a < m.end() <= b for a, b in days) for m in _WHERE_CUE.finditer(text))
 
 
-def _same_label_asked(lead: Fact, f: Fact, question: str) -> bool:
-    """Asked for "goals for Q1", a fact under Q2 is another answer."""
-    if not lead.label or f.label == lead.label:
-        return True
-    return not _label_asked(lead.label, question)
-
-
-def _label_asked(label: str, question: str) -> bool:
-    """The question names this label, "Q1" in "goals for Q1". Read from the
-    raw words: the subject reader takes "Q1" for a window of dates."""
-    asked = set(composer._words(question))  # noqa: SLF001
-    return bool(label) and {composer._stem(w) for w in label.split()} <= asked
-
-
 class _MoneyCue:
     """A sentence that holds an amount of money as the recogniser reads one
     ("$420", "85 euros"): "how much are the flights" leads with the price, not
@@ -638,6 +629,14 @@ def _heard_heading(lead: Fact) -> bool:
     return bool(lead.heading and (_HEARD.search(lead.label) or _DID.search(lead.label) or _PLANNED.search(lead.label)))
 
 
+def _say_lead(out: _Out, lead: Fact, rest: list[Fact], facts: list[Fact], today: date, question: str) -> list[Fact]:
+    """The lead said, then the lines of its note under the label asked; "the latest on <its title>" says its own."""
+    if latest_on(out, lead, facts, question, today):
+        return []
+    _say_fact(out, lead, today, question)
+    return [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
+
+
 def _single(out: _Out, kind: str, question: str, members, facts, today: date) -> None:
     cue = _single_cue(kind, clean(question))
     lead = _best(facts, question, cue)
@@ -660,8 +659,7 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
     elif composer_digest_members.said_whole(out, lead, rest, _your_note, _row):
         rest = []
     else:
-        _say_fact(out, lead, today, question)
-        rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
+        rest = _say_lead(out, lead, rest, facts, today, question)
         if composer_jokes.names_only(lead, set(_subject(question))):
             rest = []
         rest = composer_digest_members.off_label(out, lead, rest, _row)

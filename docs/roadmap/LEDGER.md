@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 0 | 0 | 0 | 0 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,11 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 1 | 0 | 0 | 3 | 1 |
+| all | 0 | 2 | 0 | 0 | 3 | 2 |
 
 ## graph
 
 ## chat
+- [ ] **L-chat-654** `chat` open, S: Composer: 'summarise my fitness notes' over a Fitness and a Courses & Study note says 'You have two notes in Courses & Study' (_this_category names the first of tied categories). From audit lane tn, 2026-12-13. Evidence: _this_category in composer_digest.py: Counter.most_common ties to the first view; repro: a Fitness and a Courses & Study note, 'summarise my fitness notes'
 
 ## whiteboard
 

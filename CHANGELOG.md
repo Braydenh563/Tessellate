@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Ask: a note's "now" is said as of the day it was written ("On 4 November, you wrote that you were spending the weekend relaxing"), a gone day is named, never "back in November", with its weekday inside a fortnight; "what is the latest on <a note's title>" leads with that note, then newer notes by day; the model is told the same rule (owner 2026-12-13).
 - Dependencies: fastapi 0.165.1, uvicorn 0.55.0, bcrypt 5.1.0, cryptography 51.0.1 (documents extras lock regenerated) and Playwright 1.65.2 for the browser tests, folded in from dependabot PRs 368 to 372.
 - Lint reds from PR 222 (lane LT): note-card tag chips keep a 4px box gap (was 0, so a hover fill met the next chip); the topics reader's note query moved to `repo.notes.by_ids`; five more list `:is()` at the right split into one selector per argument; spacing.js `shown()` returns the clipped rect (a row cut off at its scroller was read as beside the status bar).
 - Chat: "like the interesting bean note" as the reply to "Which note?" fills the act (pin, unpin, open, find, summarise, delete): the typed words were read again as a "like" filter and found no notes (L-chat-653 sibling, `chat_service_first._extra_events`); and "what did I do today" after an answer is the activity recap, not the last answer's note attached (L-chat-653, `chat_turn._cited_scope`, `_follow_up`).

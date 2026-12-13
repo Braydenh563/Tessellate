@@ -8,14 +8,15 @@ from datetime import date
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer_ask,
+    composer_stale,
     composer_story,
     factgraph,
     realise,
     recognise as recogniser,
 )
 from tessellate.ai.composer_digest_sentences import (
-    _as_you, VOICES, _BASE,
-    _NAMES, _SEED, _TURN, _VOICE, _did, _fragment, _fresh,
+    _as_you, PHRASES, VOICES, _BASE,
+    _NAMES, _SEED, _TODAY, _TURN, _VOICE, _did, _fragment, _fresh, _lead_day,
 )
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER
 
@@ -103,7 +104,7 @@ _PRESENT = lazy_compile(r"\byou(?:'re|'ve| are| have| am| can| will| don't| do n
 
 _BACKSHIFT = (
     (re.compile(r"\byou're\b"), "you were"), (re.compile(r"\byou are\b"), "you were"),
-    (re.compile(r"\byou've\b"), "you had"), (re.compile(r"\byou have\b"), "you had"),
+    (re.compile(r"\byou haven'?t\b"), "you hadn't"), (re.compile(r"\byou've\b"), "you had"), (re.compile(r"\byou have\b"), "you had"),
     (re.compile(r"\byou can\b"), "you could"), (re.compile(r"\byou will\b"), "you would"),
     (re.compile(r"\byou don't\b"), "you didn't"), (re.compile(r"\byou do not\b"), "you did not"),
     (re.compile(r"\byou (need|want|feel|think|like|love|hate|know)\b"),
@@ -314,3 +315,41 @@ _MONTH_NAMES = "january|february|april|june|july|august|september|october|novemb
 
 
 _DAY_NAME = lazy_compile(rf"\b(?:{_WEEKDAYS}|{_MONTH_NAMES})\b", re.I)
+
+
+
+def said_then(view, body: str, today: date) -> tuple[str, str]:  # noqa: ANN001
+    """(line, the words its row cites): a fact led by the day its note was written. A note's moment is told
+    as of that day, "On 4 November, you wrote that you were spending the weekend relaxing" (the owner,
+    2026-12-13: "I was doing that back in november ... but Im not now doing it"). The day is said whatever
+    the question asked: without it the line is false."""
+    lead = _lead_day(view.written, today)
+    first = re.match(r"[A-Za-z]+", body)
+    #: "Finished your final assignment": the diary line's subject is the writer.
+    body = _as_you(body) if first and _did(first.group(0)) else body
+    if not composer_stale.stale(body, view.written, today):
+        said = composer_stale.natural(_fragment(body, _NAMES.get())).rstrip(" .")
+        return f"{lead}{said}.", said
+    said = _fragment(composer_stale.natural(composer_stale.as_then(body, view.written, today, _backshift)), _NAMES.get()).rstrip(" .")
+    #: "Currently reading Wolf Hall" loses its "currently": "you were reading Wolf Hall", never "that reading".
+    said = re.sub(r"^(?=[a-z]+ing\b)", "you were ", said)
+    #: "much better now" has no subject to report: "you wrote that much better" is not English, so the
+    #: person's own words are quoted, their "now" plainly theirs.
+    if not _HAS_SUBJECT.match(said):
+        own = body.strip().rstrip(".")
+        said = f"you wrote “{own}”"
+        return f"{lead}{said}.", said
+    return f"{lead}you wrote that {said}.", said
+
+
+_HAS_SUBJECT = lazy_compile(r"(?:you|your|i|my|it|its|the|they|their|he|his|she|her|we|our|a|an|this|that|these|those|there|[A-Z])\b", re.I)
+
+
+def said_as_then(said: str, line_body: str, heading, label, days, written, by_day) -> tuple:  # noqa: ANN001
+    """A digest line that says its day ("**4 November:**"), or the "**Also:**" after one, tells a stale moment as
+    that day's: "Right now you are on chapter 4" of a note weeks old is "you were on chapter 4"."""
+    today = by_day or _TODAY.get()
+    if heading or not (label in days or label == PHRASES["also"]) or not composer_stale.stale(said, written, today):
+        return said, line_body, heading
+    said = composer_stale.natural(composer_stale.as_then(said, written, today, _backshift))
+    return said, said, heading

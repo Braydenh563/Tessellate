@@ -44,4 +44,7 @@ def test_a_comma_inside_a_figure_is_not_a_split(say):
 
 def test_a_book_title_is_not_a_date(say):
     text = say("what am I reading")
-    assert "Tomorrow and Tomorrow and Tomorrow" in text and "ago, on" not in text  # R9-5
+    #: R9-5: the title is never read as a day. The reading line's own lead says its written day (the owner,
+    #: 2026-12-13: an old "currently reading" is said as of then), so only that one "ago, on" is allowed.
+    assert "Tomorrow and Tomorrow and Tomorrow" in text and text.count("ago, on") <= 1, text
+    assert "you were reading Wolf Hall" in text and "that reading" not in text, text
