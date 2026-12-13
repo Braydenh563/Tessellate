@@ -32,15 +32,20 @@ function resolveNotePage(id) {
 //: round trip to change how a list looks would be the wrong trade. Read as
 //: "rows only if rows was explicitly chosen", so a profile that has never
 //: touched the toggle gets cards.
-let notesViewMode = prefs.get("notesViewMode", null) === "rows" ? "rows" : "cards";
+//:
+//: **Three views** (the owner 2026-12-13: "I wanted it as an additional view"): rows, Cards (one column of whole
+//: notes, the default) and the gallery (`gallery`, the masonry of notes-list-view-late.js, L-ui-modernisation-414).
+//: The gallery is a card view: everything that asks "cards?" asks `notesViewMode !== "rows"`. The switcher's
+//: buttons are `#notes-view-<mode>`, so the markup names the views and the code walks them.
+let notesViewMode = ["rows", "gallery"].includes(prefs.get("notesViewMode", null)) ? prefs.get("notesViewMode", null) : "cards";
 
 function applyNotesViewMode() {
   const list = $("entry-list");
   if (list) list.classList.toggle("is-rows", notesViewMode === "rows");
-  $("notes-view-rows")?.classList.toggle("active", notesViewMode === "rows");
-  $("notes-view-cards")?.classList.toggle("active", notesViewMode === "cards");
-  $("notes-view-rows")?.setAttribute("aria-pressed", notesViewMode === "rows");
-  $("notes-view-cards")?.setAttribute("aria-pressed", notesViewMode === "cards");
+  for (const button of document.querySelectorAll(".notes-view-toggle > button[id^='notes-view-']")) {
+    button.classList.toggle("active", button.id === `notes-view-${notesViewMode}`);
+    button.setAttribute("aria-pressed", button.id === `notes-view-${notesViewMode}`);
+  }
   updateExpandAllButton();
 }
 
@@ -92,7 +97,7 @@ function toggleExpandAllRows() {
 }
 
 function setNotesViewMode(mode) {
-  notesViewMode = mode === "cards" ? "cards" : "rows";
+  notesViewMode = ["rows", "gallery"].includes(mode) ? mode : "cards";
   prefs.set("notesViewMode", notesViewMode);
   applyNotesViewMode();
   //: Redrawn, not restyled: the gallery places every card, and a shell's height is the other view's.
@@ -128,8 +133,9 @@ onSurface("notes", () => {
   list?.addEventListener("pointerdown", remember);
   list?.addEventListener("focusin", remember);
   $("notes-expand-all")?.addEventListener("click", toggleExpandAllRows);
-  $("notes-view-rows")?.addEventListener("click", () => setNotesViewMode("rows"));
-  $("notes-view-cards")?.addEventListener("click", () => setNotesViewMode("cards"));
+  for (const button of document.querySelectorAll(".notes-view-toggle > button[id^='notes-view-']")) {
+    button.addEventListener("click", () => setNotesViewMode(button.id.slice("notes-view-".length)));
+  }
 });
 //: The capture bar's card is the lazy capture-card.js (INBOX 1479), fetched on the first focus or click.
 //: Offline the file is not there (and the failed fetch is forgotten, app.js `lazyScript`), so the bar says
@@ -399,7 +405,7 @@ function renderEntries(appendOnly = false) {
     list,
     ordered,
     ([entry, depth]) => {
-      const li = entryItem(entry, { actions: true, linksShown: notesViewMode === "cards" ? 2 : 0, host: list });
+      const li = entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list });
       if (depth > 0) {
         li.classList.add("thread-child");
         li.style.marginLeft = `${Math.min(depth, 4) * 1.4}rem`;

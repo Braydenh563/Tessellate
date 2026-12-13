@@ -1879,17 +1879,18 @@ input.md-task-inline:disabled,
    targets at `--target-min` and the strip's three 0.4rem gaps, five and four
    on a draft (`.has-wide-strip`, written by `entryItem`), and a gap. The
    height is the strip's below the text's top: one target, less the
-   `--space-1` the strip rises into the card's padding (below, "Into the
-   padding"), so a one-line note grows 1px at 28px targets, and at 44px ones
-   the date line steps clear of the strip it ran under (768: 62x5). */
-#entry-list > li > .entry-content::before {
+   `--space-1` the strip rises into the card's padding, so a one-line note grows 1px at 28px targets, and at 44px ones
+   the date line steps clear of the strip it ran under (768: 62x5).
+   Rows only (the owner 2026-12-13; 07, "Card actions take the time's
+   place"). */
+#entry-list.is-rows > li > .entry-content::before {
   content: "";
   float: right;
   width: calc(4 * var(--target-min) + 3 * 0.4rem + var(--space-2));
   height: calc(var(--target-min) - var(--space-1));
 }
 
-#entry-list > li.has-wide-strip > .entry-content::before {
+#entry-list.is-rows > li.has-wide-strip > .entry-content::before {
   width: calc(5 * var(--target-min) + 4 * 0.4rem + var(--space-2));
 }
 .entry-meta {
