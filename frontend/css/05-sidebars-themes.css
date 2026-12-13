@@ -4052,8 +4052,12 @@ button.is-on {
   /* While a selection bar is up it takes the dock's band: both were sticky at
      the strip's height, so the bar sat over the dock (rects 106 to 152 and
      106 to 156, selstick.js, L-world-class-401). The bar carries Select all and
-     Done itself; the dock is back in flow the moment the selection ends. */
-  #tab-notes #browse:has(> #batch-bar:not(.hidden)) > .dock[data-dock-name="notes"] {
+     Done itself; the dock is back in flow the moment the selection ends. A
+     class set by enterSelectMode, not `#browse:has(> #batch-bar)`: a `:has()`
+     anchor followed by `> .dock` made #browse re-match Blink's whole :has
+     descendant set (about 220 of its elements) on every class or focus change
+     inside it, 15 forced recalcs of 10 to 18 ms per note edit open (L-general-465). */
+  #tab-notes #browse.selecting > .dock[data-dock-name="notes"] {
     position: static;
   }
   #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"] {
