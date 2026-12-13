@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9764, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14336, test files 4199, tests 29299, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9764, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14345, test files 4200, tests 29312, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9764)
 
@@ -17290,7 +17290,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14336)
+## Backend modules (14345)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -27201,27 +27201,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `replied` | src/tessellate/api/chat_held.py:156 |
 | `shaped` | src/tessellate/api/chat_held.py:163 |
 
-### src/tessellate/api/chat_layout.py (17)
+### src/tessellate/api/chat_layout.py (25)
 
 | Name | File:line |
 |---|---|
-| `_card_ids` | src/tessellate/api/chat_layout.py:90 |
-| `_cards` | src/tessellate/api/chat_layout.py:53 |
-| `_cards_of` | src/tessellate/api/chat_layout.py:57 |
-| `_cell` | src/tessellate/api/chat_layout.py:127 |
-| `_groups_table` | src/tessellate/api/chat_layout.py:141 |
-| `_meta` | src/tessellate/api/chat_layout.py:46 |
-| `_records` | src/tessellate/api/chat_layout.py:80 |
-| `_records_table` | src/tessellate/api/chat_layout.py:97 |
-| `_result` | src/tessellate/api/chat_layout.py:73 |
-| `_row_id` | src/tessellate/api/chat_layout.py:103 |
-| `_rows_table` | src/tessellate/api/chat_layout.py:148 |
-| `_table` | src/tessellate/api/chat_layout.py:37 |
-| `_title` | src/tessellate/api/chat_layout.py:137 |
-| `layout_events` | src/tessellate/api/chat_layout.py:121 |
-| `layout_for` | src/tessellate/api/chat_layout.py:107 |
-| `records_events` | src/tessellate/api/chat_layout.py:172 |
-| `records_layout` | src/tessellate/api/chat_layout.py:158 |
+| `_card_ids` | src/tessellate/api/chat_layout.py:137 |
+| `_cards` | src/tessellate/api/chat_layout.py:59 |
+| `_cards_of` | src/tessellate/api/chat_layout.py:79 |
+| `_cell` | src/tessellate/api/chat_layout.py:195 |
+| `_groups_table` | src/tessellate/api/chat_layout.py:209 |
+| `_meta` | src/tessellate/api/chat_layout.py:52 |
+| `_name` | src/tessellate/api/chat_layout.py:73 |
+| `_noted` | src/tessellate/api/chat_layout.py:90 |
+| `_outs` | src/tessellate/api/chat_layout.py:63 |
+| `_record` | src/tessellate/api/chat_layout.py:103 |
+| `_records` | src/tessellate/api/chat_layout.py:127 |
+| `_records_table` | src/tessellate/api/chat_layout.py:144 |
+| `_result` | src/tessellate/api/chat_layout.py:115 |
+| `_row_id` | src/tessellate/api/chat_layout.py:150 |
+| `_rows_table` | src/tessellate/api/chat_layout.py:216 |
+| `_table` | src/tessellate/api/chat_layout.py:43 |
+| `_timeline` | src/tessellate/api/chat_layout.py:95 |
+| `_title` | src/tessellate/api/chat_layout.py:205 |
+| `layout_events` | src/tessellate/api/chat_layout.py:172 |
+| `layout_for` | src/tessellate/api/chat_layout.py:154 |
+| `lead` | src/tessellate/api/chat_layout.py:181 |
+| `records_events` | src/tessellate/api/chat_layout.py:240 |
+| `records_layout` | src/tessellate/api/chat_layout.py:226 |
+| `sent` | src/tessellate/api/chat_layout.py:122 |
+| `settle` | src/tessellate/api/chat_layout.py:246 |
 
 ### src/tessellate/api/chat_meta.py (3)
 
@@ -27688,11 +27696,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_web_pref_on` | src/tessellate/api/chat_web.py:72 |
 | `nothing_found_meta` | src/tessellate/api/chat_web.py:117 |
 
-### src/tessellate/api/conversation_drawn.py (4)
+### src/tessellate/api/conversation_drawn.py (5)
 
 | Name | File:line |
 |---|---|
-| `_layout` | src/tessellate/api/conversation_drawn.py:66 |
+| `_layout` | src/tessellate/api/conversation_drawn.py:71 |
+| `_statistics` | src/tessellate/api/conversation_drawn.py:66 |
 | `_timeline` | src/tessellate/api/conversation_drawn.py:43 |
 | `chart_field` | src/tessellate/api/conversation_drawn.py:8 |
 | `panels_field` | src/tessellate/api/conversation_drawn.py:33 |
@@ -36325,7 +36334,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29299)
+## Tests (29312)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36404,6 +36413,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_answer_foot_b2.py | 13 |
 | tests/test_answer_foot_disclosure_1696.py | 2 |
 | tests/test_answer_layout_633.py | 11 |
+| tests/test_answer_layout_lane_l.py | 13 |
 | tests/test_answer_length_l161.py | 6 |
 | tests/test_answer_never_folded.py | 16 |
 | tests/test_answer_not_right_e59.py | 8 |

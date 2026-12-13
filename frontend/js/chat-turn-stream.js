@@ -173,7 +173,7 @@
           status.textContent = "The model is writing…";
           chatScrollToEnd();
         },
-        onAnswerFinal: (event) => timeline.replaceAnswer(event.text),
+        onAnswerFinal: (event) => event.text && timeline.hasAnswer() && timeline.replaceAnswer(event.text), // the server's trimmed or one-line-lead text stands (L-chat-641)
         onTool: (event) => {
           clearPending();
           //: The fallback strips the failed call's own icon token before
