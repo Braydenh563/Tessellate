@@ -1207,7 +1207,7 @@
       const el = [...bubble.querySelectorAll(".bubble-answer")].pop();
       if (el) {
         el.replaceChildren();
-        renderMarkdown(el, version.text);
+        renderMarkdown(el, answerLead(version.text));
       }
       bubble.answerText = version.text;
       const old = bubble.querySelector(".chat-sources");

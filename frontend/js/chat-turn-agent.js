@@ -407,7 +407,7 @@
           } else if (step.kind === "answer" && step.text) {
             const node = startAnswer();
             node.raw = step.text;
-            renderMarkdown(node.body, step.text);
+            renderMarkdown(node.body, answerLead(step.text));
             //: A replayed answer has already finished. `startAnswer` builds the
             //: node in its live, mid-stream state, so without this a reloaded
             //: conversation blinks a caret at the end of every answer in it, 
@@ -444,7 +444,7 @@
         //: citation markers) would otherwise be wiped by a timer that was
         //: scheduled before the turn ended.
         for (const step of answerSteps) step.render?.stop?.();
-        for (const step of answerSteps) renderMarkdown(step.body, step.raw);
+        for (const step of answerSteps) renderMarkdown(step.body, answerLead(step.raw));
         // The caret goes out with the stream that justified it. Called from
         // every exit path this timeline has, a finished turn, an error, and
         // Stop: because a caret left blinking on an answer that stopped
@@ -478,7 +478,7 @@
         answerSteps.length = Math.min(answerSteps.length, 1);
         const step = answerSteps[0] || startAnswer();
         step.raw = markdown;
-        renderMarkdown(step.body, markdown);
+        renderMarkdown(step.body, answerLead(markdown));
         current = null;
         return step.body;
       },

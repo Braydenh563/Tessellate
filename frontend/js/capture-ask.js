@@ -285,6 +285,19 @@ const PICTURE_TOKEN = /\[picture (\d{1,3})(?:\.(\d{1,2}))?\]/gi;
 //: A live paint holds back a half-written token. Here, not in capture-ask-more:
 //: the live renderer below calls it synchronously, and a lazy stub answers a
 //: first call with a promise (Chat streaming before Notes was ever opened).
+//: **An answer starts at its first word** (L-chat-657, the owner: an empty band
+//: above the first line of a Chat card). A model that opens with a blank line
+//: or a zero-width character made `renderMarkdown` draw an empty first
+//: paragraph (a 23px line plus its 0.5rem margin, measured at 950px), and
+//: `.bubble-answer` is `pre-wrap`. Leading blank lines and invisible characters
+//: go before every render; a first line's own indent stays (a code block).
+function answerLead(text) {
+  const s = String(text ?? "");
+  const run = s.match(/^[\s​-‏⁠﻿]*/)[0];
+  if (run.length === s.length) return "";
+  const nl = run.lastIndexOf("\n");
+  return nl < 0 ? s.replace(/^[​-‏⁠﻿]+/, "") : s.slice(nl + 1);
+}
 function holdPictureTokens(text) {
   const clean = String(text ?? "").replace(PICTURE_TOKEN, "");
   const tail = clean.match(/\[[^\]\n]{0,14}$/);
@@ -386,7 +399,7 @@ function liveMarkdownRenderer(box, afterPaint = null) {
   };
 
   const render = (text) => {
-    latest = text;
+    latest = answerLead(text);
     if (timer) return;
     const wait = Math.max(0, gap - (performance.now() - lastRun));
     timer = setTimeout(flush, wait);
