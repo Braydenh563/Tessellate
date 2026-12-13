@@ -1157,3 +1157,44 @@ async function exportChatMarkdown() {
     "chat";
   await saveFile(`${slug}.md`, new Blob([md], { type: "text/markdown" }));
 }
+
+//: **Typing on Chat goes to the message box** (owner report 2026-12-13: "if I start typing on the chat tab I want it to
+//: automatically select and start writing in the chat bar unless I'm selected in a text box or something already").
+//: A printable key with no Ctrl, Alt or Meta, pressed on the Chat tab while focus is not in a field, a select, an editable host
+//: or anything open over the page (dialog, sheet, menu, popover, palette, the shortcuts list), moves focus to `#chat-input`
+//: inside the keydown, so the same key's text lands in it (nothing is inserted by hand, so the first character is kept and an
+//: IME that starts after the key composes there). Left alone: Space on a button, link or switch (it presses that); a Space
+//: with nothing typed yet; "/" and "?", which are shortcuts (settings-wiring.js); a key while the "m" or "t" chord waits for
+//: its second key; a key already used (`defaultPrevented`); a key during composition. This listener runs in the capture phase, before
+//: settings-wiring.js's, so once the box has the focus that handler sees a person typing and leaves the key (the "m" and "t"
+//: chord keys are the box's on Chat, and still work on every other page).
+(() => {
+  function chatTypeTarget(event) {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.keyCode === 229) return null;
+    if (!event.key || [...event.key].length !== 1 || event.key === "/" || event.key === "?") return null;
+    const page = document.getElementById("tab-chat");
+    const box = document.getElementById("chat-input");
+    if (!page || !box || page.classList.contains("hidden") || box.disabled || box.readOnly || box.closest(".hidden")) return null;
+    const el = document.activeElement;
+    if (el?.tagName === "SELECT" || inEditable(el) || inEditable(event.target) || mapEditorShown()) return null;
+    if (notebookLocked() || tabJumpArmedAt) return null;
+    //: Space presses a focused control; and a Space before any text is a scroll key, not a message.
+    if (event.key === " " && (!box.value || el?.closest("button, a[href], summary, [role='button'], [role='menuitem'], [role='switch'], [role='tab'], [role='option'], input"))) return null;
+    if (activeOverlay() || document.querySelector("dialog[open], .modal-overlay:not(.hidden), .sheet-overlay:not(.hidden), .action-menu:not(.hidden), details[open].dock-menu, details[open].menu-wrap, .help-popover:not(.hidden), button[aria-haspopup][aria-expanded='true'], summary[aria-expanded='true']")) return null;
+    //: A menu or list is hidden by a parent's class as often as by its own, so these are asked whether they are drawn.
+    for (const menu of document.querySelectorAll("[role='menu'], [role='listbox']")) if (menu.checkVisibility?.()) return null;
+    try {
+      if (document.querySelector(":popover-open")) return null;
+    } catch {
+      /* an engine without :popover-open has no popover to find */
+    }
+    return box;
+  }
+  document.addEventListener("keydown", (event) => {
+    const box = chatTypeTarget(event);
+    if (!box) return;
+    box.focus({ preventScroll: true });
+    //: The caret goes after what is there, where the next character belongs (a focus by script keeps no caret).
+    if (box.selectionStart === 0 && box.selectionEnd === 0 && box.value) box.setSelectionRange(box.value.length, box.value.length);
+  }, true);
+})();

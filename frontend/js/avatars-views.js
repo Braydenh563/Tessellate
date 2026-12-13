@@ -149,6 +149,8 @@
     }
     if (!nmb.mind) ensureModule("companionMenu");
     nmb.lonelyTouch(true);
+    //: A far move in flight goes with it, its ball or bubble too.
+    nmb.travelCut?.();
     nmb.away = true;
     if (!nmb.absent) nmb.absentAt = Date.now();
     nmb.absent = true;
