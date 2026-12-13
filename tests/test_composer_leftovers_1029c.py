@@ -134,7 +134,10 @@ RECAPS = [
 def test_a_summary_of_a_period_is_that_periods_recap(book, canonical, asks, chat):  # noqa: F811
     ask = book([("Thinking about the week ahead and what to plan", D(2026, 10, 28, 9))])
     want = ask(canonical, chat)
-    assert " you " in f" {want.split(chr(58))[0].lower()}", want
+    #: L-chat-485 put what the period held ("This week: Sara raised a risk ...") before the recap's counts, as
+    #: test_review_digest_1110 says; the recap paragraph after that lead is still the reader's, in the second person.
+    recap = re.sub(r"\A(?:This|Last) (?:week|month): [^\n]*\n\n", "", want)
+    assert " you " in f" {recap.split(chr(58))[0].lower()}", want
     found = [f"{q}\n{said}" for q in asks if (said := ask(q, chat)) != want]
     assert not found, "\n\n".join(found)
 

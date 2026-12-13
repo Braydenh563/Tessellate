@@ -200,3 +200,59 @@ GAPS_TOPICS.append({
     "badge": {"label": "What it remembers", "section": "memory"},
 })
 GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "path": "Any chat, or Settings, What it remembers"}
+
+#: L-chat-627: decisions asked about like a database (moved here whole from
+#: `help_topics_more.py`, which is at its size cap).
+GAPS_TOPICS.append({
+    "id": "ask-decisions",
+    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words"),
+    "body": (
+        "Ask Chat about your notes, tags, categories, links, goals, documents and decisions like a table, in any wording, with or without a model: "
+        "filter (tagged, in a category, containing a word, more than 20 words, about a meaning), sort (sorted by words, oldest first), "
+        "pick (the last 12, the 3 longest, skip the first 2), count, total or average, group (by month, by category), add linked notes, and show it as a table with the columns you name. "
+        "Decisions also answer every time you changed your mind, the ones you reversed and the ones from meetings."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["ask-decisions"] = {"title": "Asking for records and decisions", "path": "Chat"}
+
+#: L-chat-633: reply-layout.js, answer layouts under a chat answer.
+GAPS_TOPICS.append({
+    "id": "answer-layouts",
+    "keywords": ("answer layout", "show my notes as cards", "notes as a table", "last 12 notes", "longest notes", "cool layout"),
+    "body": (
+        "A chat answer that lists notes or figures draws them under its words, with a model or without: "
+        "Show me the last 12 notes I wrote draws them as cards, and each card opens its note; "
+        "What are my longest notes draws a table, its figures at the end of each row, "
+        "with Copy and CSV in the table's bar. The words above say the same, and a reopened chat draws it again. Two asks in one message each get theirs."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["answer-layouts"] = {"title": "Answer layouts: note cards and tables", "path": "Chat, under an answer"}
+
+#: L-chat-630: reminders asked about like a database.
+GAPS_TOPICS.append({
+    "id": "ask-reminders",
+    "keywords": ("reminders i finished", "how many reminders have i done", "reminders as a table", "my next reminder", "reminders with status", "reminders i made", "done reminders this month"),
+    "body": (
+        "Ask Chat about your reminders in any wording and it answers from the reminders list, with or without a model: "
+        "the ones you finished, in a period (this month, in November), how many, the next one or the next few, the first or last you made, "
+        "oldest or latest first, or as a table with the columns you name (reminder, due, made, done, status)."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["ask-reminders"] = {"title": "Asking about your reminders", "path": "Chat"}
+
+#: L-chat-628: money asked about like a database.
+GAPS_TOPICS.append({
+    "id": "ask-money",
+    "keywords": ("my spending", "spending by month", "biggest expense", "budgets as a table", "how much has my rent changed", "total spent on", "amounts over"),
+    "body": (
+        "Ask Chat about the money in your notes in any wording and it answers from every amount they hold, with or without a model: "
+        "one category by month, a month's biggest or smallest, a total or an average, how a figure changed over time, amounts over a figure, "
+        "the top three, by category, oldest or newest first, just the number, or a table with the columns you name (month, groceries, rent). "
+        "An amount is a figure with a currency sign in a sentence, or a line such as Groceries 420 in a budget note."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["ask-money"] = {"title": "Asking about your money", "path": "Chat"}

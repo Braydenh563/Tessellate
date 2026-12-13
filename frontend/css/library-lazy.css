@@ -19611,6 +19611,42 @@ input[type="color"].wb-mixed {
 #library-view-whiteboard.wb-presenting .wb-tools-opener {
   display: none;
 }
+/* The slide is a view (the owner, 2026-12-13): no editing affordance on any
+   kind, whatever the pointer or a stray state put there. The presses that
+   would make them are stopped by `wbViewOnlyGate` (whiteboard-present.js). */
+#library-view-whiteboard.wb-presenting #wb-overlay-layer,
+#library-view-whiteboard.wb-presenting #wb-clone-grips,
+#library-view-whiteboard.wb-presenting .wb-object-grip,
+#library-view-whiteboard.wb-presenting .wb-resize-handle,
+#library-view-whiteboard.wb-presenting .wb-rotate-handle,
+#library-view-whiteboard.wb-presenting .wb-map-resize-grip,
+#library-view-whiteboard.wb-presenting .wb-map-plus-layer,
+#library-view-whiteboard.wb-presenting .wb-map-edge-handle,
+#library-view-whiteboard.wb-presenting .wb-sketch-handle-group,
+#library-view-whiteboard.wb-presenting .wb-multi-handle-group,
+#library-view-whiteboard.wb-presenting .wb-sketch-selection-box,
+#library-view-whiteboard.wb-presenting .wb-marquee,
+#library-view-whiteboard.wb-presenting .wb-lasso,
+#library-view-whiteboard.wb-presenting .wb-table-grip,
+#library-view-whiteboard.wb-presenting .wb-crop-grip {
+  display: none;
+}
+/* The soft ring on the item under the pointer or the Tab key while presenting
+   (`wbPresentRing`, O or the bar's button turns it off). One element over the
+   board, placed on the item's box, so every kind gets the same corner. */
+.wb-present-ring {
+  /* No z-index: appended last in the canvas, so it paints over both layers. */
+  position: absolute;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  /* Reduce motion sets `--ui-fast` to 0s, so the switch decides. */
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+.wb-present-ring.is-on {
+  opacity: 1;
+}
 /* The cursor while presenting (the owner, 2026-11-22): over the slide the plain
    arrow, never an item's hover cursor, and none once the mouse rests or the
    laser is on (whiteboard-present.js, which lifts the tool's inline cursor for

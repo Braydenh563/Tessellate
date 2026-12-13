@@ -984,15 +984,32 @@ def test_an_app_how_to_in_chat_is_in_the_guide_and_every_button_opens_a_real_pla
 
 
 def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
-    """L-ui-modernisation-414 (order 13): Cards became a gallery, so the toggle's title and the Guide's notes-list
-    topic for the toggle (`card-content`, help_targets.py) say so: columns as fit, newest at the top left, a thread
-    kept in its column."""
+    """L-ui-modernisation-414 (order 13), then the owner 2026-12-13 ("I wanted it as an additional view"): the
+    gallery is a third view beside Rows and Cards, so its switcher button's title and the Guide's notes-list topic
+    for the toggle (`card-content`, help_targets.py) say so: three views, Cards the default, the gallery's columns,
+    newest at the top left, a thread kept in its column."""
     from tessellate.ai import help_chat
 
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "card-content")
-    for words in ("Cards is a gallery", "17rem", "one on a phone", "newest at the top left", "parent's column", "arrow keys"):
+    for words in ("three views", "Cards (one column of whole notes, the default)", "Gallery: as many columns",
+                  "17rem", "one on a phone", "newest at the top left", "parent's column", "arrow keys"):
         assert words in topic["body"], words
-    assert {"notes as cards", "notes gallery", "masonry"} <= set(topic["keywords"])
+    assert {"notes as cards", "notes gallery", "masonry", "gallery view"} <= set(topic["keywords"])
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    button = html[html.index('id="notes-view-cards"') :][:300]
-    assert 'title="Cards: a gallery of whole notes, in columns on a wide window"' in button
+    cards = html[html.index('id="notes-view-cards"') :][:300]
+    assert 'title="Cards, a full preview of each note"' in cards
+    gallery = html[html.index('id="notes-view-gallery"') :][:300]
+    assert 'title="Gallery: whole notes in columns on a wide window"' in gallery
+    assert 'aria-label="Show notes as a gallery"' in gallery
+    # The owner 2026-12-13: the corner buttons pushed titles aside; they take the time's place now.
+    assert "take its time's place on the last line" in topic["body"]
+
+
+def test_answer_layouts_are_in_the_guide() -> None:
+    """Standing order 13 for L-chat-633: the cards and the table an answer draws are named in the Guide, with
+    the questions that draw them."""
+    from tessellate.ai import help_chat
+
+    text = next(t for t in help_chat.HELP_TOPICS if t["id"] == "answer-layouts")["body"]
+    assert "Show me the last 12 notes I wrote draws them as cards" in text
+    assert "each card opens its note" in text and "with Copy and CSV in the table's bar" in text

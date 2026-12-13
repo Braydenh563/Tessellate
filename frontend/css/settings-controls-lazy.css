@@ -162,10 +162,11 @@
     white-space: nowrap;
   }
 }
-/* A dock left holding only the help button gives the row up: the dock shrinks
-   to nothing, the button sits at the pane's top right and the intro line
-   leaves room for it (Memory at 390px: the dock was 62px tall for one 44px
-   button; measured 2026-11-10). */
+/* A dock left holding only its actions gives the row up: the dock shrinks
+   to nothing, the actions sit at the pane's top right and the intro line
+   leaves room for them (Memory at 390px: the dock was 62px tall for one 44px
+   button; measured 2026-11-10). A title with its '?' is not hidden at all
+   (`echoSettingsPaneTitle`), so the '?' never lands here. */
 @media (max-width: 819.98px) {
   #settings-modal .settings-section:has(> .dock > .dock-identity > h3.jump-echo:only-child):has(> .dock > .dock-actions) {
     position: relative;
@@ -204,9 +205,10 @@
 /* A switch with its "?" on one row (the desktop companion). The switch's
    label does not shrink by default, so its text made the row 524.7px wide in
    a 263.6px one at 390 and pushed the "?" onto its own line; it gives way
-   to the "?" instead and its words wrap. */
+   to the "?" instead and its words wrap. As wide as its words, never the row,
+   so the "?" sits right after them (DESIGN.md "A help '?'"). */
 #settings-modal .help-head > .check-row {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
 }
 

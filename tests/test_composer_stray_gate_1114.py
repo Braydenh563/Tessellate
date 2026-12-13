@@ -28,7 +28,8 @@ from tests.test_phrasing_real_1111 import _fixed_now, notebook  # noqa: F401  (f
         ("what is the jr pass advice", "not worth it under 7 days"),
         ("what was my review score", "exceeds"),
         ("what was my best run time", "5 km in 27:40"),
-        ("what did we agree in the meeting", "Agreed to cut the referral feature"),
+        #: L-chat-482 says the note back in the reader's words: "You agreed to cut ...", still the note's sentence.
+        ("what did we agree in the meeting", "agreed to cut the referral feature"),
     ],
 )
 def test_the_note_that_answers_is_still_quoted(client, notebook, question, answer):  # noqa: F811

@@ -174,7 +174,7 @@ Object.assign(noteWindow.masonry, (() => {
 //: no observer of the list's own, so it adds no wake source (tests/test_frontend_wake_sources.py).
 Object.assign(noteWindow.masonry, (() => {
   const { count, state, tokens, pack, set } = noteWindow.masonry;
-  const wanted = () => (notesViewMode === "cards" ? state.fit : 1);
+  const wanted = () => (notesViewMode === "gallery" ? state.fit : 1);
   //: A card's height, learned; the cards are placed again from what is known.
   const cardJob = {
     read(entries) {

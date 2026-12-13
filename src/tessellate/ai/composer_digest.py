@@ -45,7 +45,7 @@ from tessellate.ai import composer_digest_cues, recognise as recogniser, recogni
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
-    _DAYS_PLURAL, _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
+    _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
     _SEED, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY,
     _TURN, _VIEWS, _VOICE, _WHEN_ASK, _WORK, _capitalised_inside, _day, _feeling,
     _fragment, _from_source, _isolated, _lead_day, _note_called, _said_day, _says_day,
@@ -175,7 +175,7 @@ def _say_list(out: _Out, lead: Fact, items: list[str], today: date, question: st
         out.closing.append(PHRASES["none_own"])
 
 
-def _from_name(lead: Fact, body: str, today: date) -> str:
+def _from_name(lead: Fact, body: str, today: date, question: str = "") -> str:
     """"From your Psych lecture note, 21 October: ...": a heading the note
     gives itself names the note; a label the answer gave the fact ("How it
     went") does not. "" when the note is named by the very words said ("From
@@ -191,7 +191,9 @@ def _from_name(lead: Fact, body: str, today: date) -> str:
     if lead.label.strip().capitalize() in _DAY_NAMES:
         #: "Sunday: call Mum" is the note's own Sunday, not the day it was written (round 1 D8: "today: call Mum").
         day = f", on {lead.label.strip()}"
-    return f"From {name}{day}: {body}."
+    #: A titled note's line label is said with its line, "Newton's second law" not lost, unless asked ("my Q2 goals"; L-chat-625).
+    own = f", {lead.label}" if lead.view.titled and not _label_names(lead.label, lead.view) and not set(lead.label.lower().split()) & set(question.lower().split()) else ""
+    return f"From {name}{day}{own}: {body}."
 
 
 _PRONOUN_SAID = lazy_compile(r"(?:he|she|it)\s+(?=(?:is|was|will|has|had|[a-z]{3,}s)\b)(?!also\b|then\b|still\b)", re.I)
@@ -221,8 +223,8 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
     if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not any(_CLAUSE_PART.match(i) for i in (body, *items[1:])):
         _say_list(out, lead, items, today, question)
-    elif _from_name(lead, body, today):
-        out.lines.append(_from_name(lead, body, today))
+    elif said := _from_name(lead, body, today, question):
+        out.lines.append(said)
     else:
         out.lines.append(_from_source(lead.view, body[0].upper() + body[1:], today))
     out.rows.append(_row(body, lead))
@@ -396,12 +398,8 @@ def _single_when(out: _Out, lead: Fact, rest: list[Fact], question: str, today: 
         return []
     if _WHEN_DID.match(clean(question)) and _event_lead(out, lead, today):
         return []
-    days = _DAYS_PLURAL.search(lead.body)
-    #: A habit is weekdays in the plural or more than one ("Tuesdays",
-    #: "Monday and Thursday"); "moved to Friday" is one day, said with its
-    #: date (composer-1031, item 4).
-    habit = days and len(re.findall(r"day", days.group(0), re.I)) + bool(re.search(r"days\b", days.group(0), re.I)) > 1
-    if not habit:
+    lead, days = composer_digest_members.habit_or_clause(lead, question)
+    if not days:
         _say_fact_ahead(out, lead, today, question)
         return [f for f in rest if f.view.id == lead.view.id]
     said = days.group(0).strip(" ,")
@@ -666,6 +664,7 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
         rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
         if composer_jokes.names_only(lead, set(_subject(question))):
             rest = []
+        rest = composer_digest_members.off_label(out, lead, rest, _row)
     _lines(out, rest, LINES.get(kind, 2))
     _single_close(out, kind, rest, members, question)
 
@@ -1543,7 +1542,7 @@ def _answer(
     if reply is not _ORDINARY:
         return reply
     kind = _kind_if_mine(asked)
-    kind = "overview" if kind == "fact" and composer_jokes.wants_all(question) else kind
+    kind = "overview" if kind == "fact" and composer_digest_members.wants_each(question) else kind
     #: An act ("rename my gym log") is not a topic to digest: with its verb off
     #: the subject, it would find the gym log and summarise it.
     if kind is None or composer._lead_act_verb(question):

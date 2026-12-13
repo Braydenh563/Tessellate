@@ -256,3 +256,23 @@ _CLOCK_STYLE = re.compile(r"\b(?:12|24)[ -]?(?:hour|hr|h)s?(?=[ -]?(?:clock|time
 def without_clock_style(text: str) -> str:
     """`text` with each "24 hour clock" phrase blanked, so its 24 is not read as a figure."""
     return _CLOCK_STYLE.sub(" ", text)
+
+
+#: "27:40", "1:05:30": a stopwatch time. Not a clock ("at 7:30", "7:30am"),
+#: and not a pace or a rate ("5:38/km", "5:38 per km", "5:38 min/km").
+_STOPWATCH = re.compile(r"(?<![\d:])(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?![\d:])(?!\s*(?:am|pm|a\.m|p\.m|/|per\b|min\s*/|mins?\s+per\b))", re.IGNORECASE)
+_AT_CLOCK = re.compile(r"\b(?:at|by|from|until|till|around|before|after)\s*$", re.IGNORECASE)
+
+
+def stopwatch_times(text: str) -> list[tuple[int, int, int]]:
+    """(seconds, start, end) for each stopwatch time in `text` (L-chat-629's
+    runs: "Ran 5km in 27:40"), read here so no other file reads a time."""
+    out = []
+    for found in _STOPWATCH.finditer(text or ""):
+        if _AT_CLOCK.search(text[max(0, found.start() - 12):found.start()]):
+            continue
+        hours, minutes, seconds = int(found.group(1) or 0), int(found.group(2)), int(found.group(3))
+        if found.group(1) and minutes > 59:
+            continue
+        out.append((hours * 3600 + minutes * 60 + seconds, found.start(), found.end()))
+    return out
