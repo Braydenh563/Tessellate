@@ -239,8 +239,32 @@ def find(session: Session, typed: str, today: date, titled: bool = False) -> lis
         if not said:
             return None
         return [{"type": "answer", "delta": f"No {_WORD[said]} matches “{query}”. Find anything (Ctrl+P) searches every kind at once."}]
-    items = [_card(_address(k, h), h.ref_id, h.title) for k, h in found[:_FIND_SHOWN]]
-    return [{"type": "answer", "delta": _found_said(found)}, _panel(items)]
+    return [{"type": "answer", "delta": _found_said(found)}, *_panels(session, [(k, h) for k, h in found[:_FIND_SHOWN]])]
+
+
+def _src(session: Session, kind: str, hit) -> str:  # noqa: ANN001
+    """The notebook's own address of a found picture or file (`/media/NAME` for an upload, `/files/ID` for an
+    attachment), or "" when its row is gone."""
+    from tessellate.core.database import Attachment, MediaUpload
+
+    if hit.source in ("media", "media_images"):
+        row = session.get(MediaUpload, hit.ref_id)
+        return f"/media/{row.filename}" if row is not None and row.filename else ""
+    return f"/files/{hit.ref_id}" if session.get(Attachment, hit.ref_id) is not None else ""
+
+
+def _panels(session: Session, found: list[tuple[str, object]]) -> list[dict]:
+    """The found things drawn: a picture or a file as the item card with its thumbnail or name (L-chat-655), the
+    rest as Open buttons."""
+    cards: list[dict] = []
+    buttons: list[dict] = []
+    for kind, hit in found:
+        src = _src(session, kind, hit) if kind in ("image", "file") else ""
+        if src:
+            cards.append(composer_items.found_card(kind, hit.ref_id, hit.title, src))
+        else:
+            buttons.append(_card(_address(kind, hit), hit.ref_id, hit.title))
+    return ([_panel(buttons)] if buttons else []) + ([composer_items.panel(cards)] if cards else [])
 
 
 def _views(query: str) -> list[dict]:
@@ -264,15 +288,26 @@ def _several(session: Session, rest: str, today: date) -> list[dict] | None:
     if len(parts) < 2 or any(_kind_said(p) is None for p in parts):
         return None
     said: list[str] = []
-    items: list[dict] = []
+    items: dict[str, list[dict]] = {"open_items": [], "items": []}
     for part in parts:
         found = find(session, f"find {part}", today) or []
         said += [e["delta"] for e in found if e.get("type") == "answer"]
-        items += [i for e in found if e.get("type") == "panel" for i in e.get("items", []) if i not in items]
+        _gather(items, found)
     if not said:
         return None
     out: list[dict] = [{"type": "answer", "delta": " ".join(said)}]
-    return out + [_panel(items)] if items else out
+    if items["open_items"]:
+        out.append(_panel(items["open_items"]))
+    if items["items"]:
+        out.append(composer_items.panel(items["items"]))
+    return out
+
+
+def _gather(items: dict[str, list[dict]], events: list[dict]) -> None:
+    """Each part's panels joined by kind: the Open buttons together, the item cards together."""
+    for e in events:
+        if e.get("type") == "panel" and e.get("panel") in items:
+            items[e["panel"]] += [i for i in e.get("items", []) if i not in items[e["panel"]]]
 
 
 # The inventory -------------------------------------------------------------

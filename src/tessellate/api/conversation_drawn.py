@@ -89,12 +89,18 @@ def _count(value: object) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else 0
 
 
+def _addresses(item: dict) -> dict:
+    """The ids a card opens from: its note, or for a found picture or file (L-chat-655) the Library id."""
+    return {k: item[k] for k in ("note_id", "library_id") if _count(item.get(k))}
+
+
 def _item(item: object) -> dict | None:
     """One card (`ai/composer_items.card`), its words as text and its address only when it is the notebook's own."""
-    if not isinstance(item, dict) or item.get("kind") not in _ITEM_KINDS or not _count(item.get("note_id")):
+    if not isinstance(item, dict) or item.get("kind") not in _ITEM_KINDS or not (_count(item.get("note_id")) or _count(item.get("library_id"))):
         return None
     out = {k: str(item.get(k) or "")[:200] for k in ("kind", "anchor", "label", "title", "note", "passage", "figure_kind")}
-    out.update({k: _count(item.get(k)) for k in ("index", "row_count", "total", "done")}, note_id=item["note_id"])
+    out.update({k: _count(item.get(k)) for k in ("index", "row_count", "total", "done")})
+    out.update(_addresses(item))
     out["head"], out["lines"] = _texts(item.get("head"), 12, 40), _texts(item.get("lines"), 6)
     out["rows"] = [_texts(row, 12, 40) for row in _list(item.get("rows"))[:3]]
     out["checks"] = [{"done": bool(c.get("done")), "text": str(c.get("text") or "")[:200]} for c in _list(item.get("checks"))[:4] if isinstance(c, dict)]
