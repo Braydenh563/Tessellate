@@ -526,7 +526,7 @@ MID_TOPICS.extend(
                 "A [[link]] to a note that does not exist has a Create chip beside it, which offers to make the note "
                 "or a document of that name. Esc leaves link mode (Link to another) and takes its notice down. "
                 "A note with three or more headings has a Headings row in its ... menu: pick one and the card "
-                "opens out and scrolls to it."
+                "opens out and scrolls to it. A card's buttons take its time's place on the last line, so the text keeps the full width."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

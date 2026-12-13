@@ -1001,3 +1001,5 @@ def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
     gallery = html[html.index('id="notes-view-gallery"') :][:300]
     assert 'title="Gallery: whole notes in columns on a wide window"' in gallery
     assert 'aria-label="Show notes as a gallery"' in gallery
+    # The owner 2026-12-13: the corner buttons pushed titles aside; they take the time's place now.
+    assert "take its time's place on the last line" in topic["body"]

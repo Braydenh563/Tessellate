@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Notes: a card's buttons no longer push its title and first lines aside (the owner 2026-12-13). In Cards and Gallery they take the time's place at the end of the details line on hover or focus, the first-line float is Rows only, and a touch tablet keeps its lane above the text in the card views too (it was outranked). Measured with sweep.js at 360 to 2560: first line 80px of a 240px Gallery card before, the full content width after; button-on-text overlap 10,104 px² at 768 and up to 70,000 px² on touch before, 0 after.
 - Notes: Cards is one column of whole notes again, the default, and the gallery is a third view in the switcher (Rows, Cards, Gallery), remembered like the others (the owner 2026-12-13). Measured at 1830: Cards 1 column (list `display: block`), Gallery 4 columns (grid), the choice kept across a reload.
 - Composer: the week listing in detail says a headed note as its lines, without "##" or bullet marks, and a title-less note that ends in a stop gets no second one (L-chat-624).
 - Notes: once the pointer has reached a note's Edit button and the engine is in, the edit form's editor is mounted once off screen in an idle slot and taken down, so the first open does not pay the first view (4x CPU, a 4 s hover, interleaved: first open median 1,289 ms over 7 runs to 1,154 over 8, worst long task 401 to 465 ms to 293 to 405). L-general-465.
