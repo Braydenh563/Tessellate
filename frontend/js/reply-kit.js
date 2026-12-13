@@ -62,41 +62,40 @@
 
   // --- elsewhere in your notebook ----------------------------------------------
 
-  // The "nothing in your notes, but…" row (moved here from capture-ask.js for
-  // the boot budget: it is drawn only on an answer that found no note). Sent only on the empty path (see
-  // `_related_elsewhere`, routes_chat.py): a question whose answer lives in a
-  // document, a saved chat or a reminder used to end at "I couldn't find any
-  // saved notes matching that question", which is true and a dead end.
-  //
-  // Chips, matching every other "here is something to open" row in this app,
-  // each landing on the thing itself rather than on a search for it.
+  // The related row: notes linked to the cited ones (`_linked_notes`), or on the
+  // empty path documents, chats and reminders holding the question's words
+  // (`_related_elsewhere`), instead of a dead-end "I couldn't find any notes".
+  // Chips, as every "here is something to open" row, landing on the thing itself.
+  function mutedSpan(cls, text) {
+    const span = document.createElement("span");
+    span.className = `muted ${cls}`;
+    span.textContent = text;
+    return span;
+  }
+
   function renderRelatedElsewhere(target, items) {
     if (!target || !items || !items.length) return;
     const row = document.createElement("div");
     row.className = "answer-related";
-    const label = document.createElement("span");
-    label.className = "muted answer-grounding-label";
-    label.textContent = "Elsewhere in your notebook:";
-    row.appendChild(label);
+    row.appendChild(mutedSpan("answer-grounding-label", "Elsewhere in your notebook:"));
     const icons = { document: "ph:file-text", chat: "ph:chat-circle", reminder: "ph:bell", note: "ph:note" };
     for (const item of items) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "chip chip-interactive answer-related-chip";
       setNoteLabel(button, icons[item.kind] || "ph:link", item.label || item.kind, 120);
-      button.title = `Open this ${item.kind}`;
+      button.title = `Open this ${item.kind}${item.reason ? `: ${item.reason}` : ""}`;
       button.addEventListener("click", () => {
-        if (item.kind === "document") {
-          switchTab("documents");
-          openDocument(item.id);
-        } else if (item.kind === "chat") {
-          switchTab("chat");
-          openConversation?.(item.id);
-        } else if (item.kind === "reminder") {
-          switchTab("reminders");
-        } else if (item.kind === "note") flashEntry(item.id);
+        if (item.kind === "document") (switchTab("documents"), openDocument(item.id));
+        else if (item.kind === "chat") (switchTab("chat"), openConversation?.(item.id));
+        else if (item.kind === "reminder") switchTab("reminders");
+        else if (item.kind === "note") flashEntry(item.id);
       });
-      row.appendChild(button);
+      //: Why it is here, beside it (L-chat-494): a link reason, shared tag, person or day.
+      const pair = document.createElement("span");
+      pair.className = "answer-related-item";
+      pair.append(button, ...(item.reason ? [mutedSpan("answer-related-why", item.reason)] : []));
+      row.appendChild(pair);
     }
     target.appendChild(row);
   }

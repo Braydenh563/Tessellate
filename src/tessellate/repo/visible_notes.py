@@ -54,6 +54,12 @@ def written(session: Session, ids: Iterable[int]) -> dict[int, tuple[str, object
     return {row.id: (row.content or "", row.created_at) for row in rows}
 
 
+def facets(session: Session, ids: Iterable[int]) -> dict[int, tuple[str, object]]:
+    """`{id: (stored tags JSON, created_at)}` of the visible notes among `ids`: why two notes sit together."""
+    rows = session.execute(select(Entry.id, Entry.tags, Entry.created_at).where(Entry.id.in_(list(ids)), *_visible()))
+    return {row.id: (row.tags or "[]", row.created_at) for row in rows}
+
+
 def matching(session: Session, like: str, *, limit: int) -> list[Entry]:
     """Visible notes whose text matches the escaped LIKE pattern `like`, newest first.
 

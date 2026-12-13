@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: the Also panel ("Elsewhere in your notebook:") says why each item is there, beside its chip: the link's own stored reason, else a shared tag, a person both name, the same day, or the note it is linked to; a document, chat or reminder says the word of the question it holds. A date list or a count list carries no panel (L-chat-494)
 - Glass: the chat dock and the fullscreen map's dock follow the Glass opacity slider (alpha 0.55 to 0.165 at the minimum, a 30% floor) (L-ui-modernisation-464)
 - Audit lane W: fixes for the day's merge breaks: Settings `data-ids` regenerated, the run reader on the shared clock, the activity and composer_notes import cycle broken, four Settings selectors out of the universal CSS bucket, the Notes views Guide lead a full sentence.
 - Chat follow-ons answer what was asked (L-chat-637): "why" after a list says why each note was listed and whether it gives its own reason; "and the flights?" says only the flights from the Japan note; "what else" after cloud computing adds the notes filed beside it (Serverless, IaaS); "compare my two runs" sets the two runs side by side; with a model on, a bare follow-on hands the model the framed notes, not the newest ten.
