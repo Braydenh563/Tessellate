@@ -177,7 +177,7 @@ def test_an_update_reheats_like_a_drag_and_leaving_notes_keep_their_look():
     assert _const("GC_UPDATE_ALPHA") == "const GC_UPDATE_ALPHA = 0.3;"
     assert "if (init.alpha === 1 && viewSeed?.holdIfSettled && s.lastForces === forces) init.alpha = GC_UPDATE_ALPHA;" in start
     mark = _fn("gcMarkLeaving")
-    assert "sprite: n._sprite || null," in mark and "lines.lineTo(b.x, b.y);" in mark
+    assert "sprite: n._sprite || null," in mark and "gcEdgePath(lines, a, b, curved);" in mark
     assert _const("GC_LEAVING_MAX") == "const GC_LEAVING_MAX = 2500;", "a category of hundreds fades too"
     draw = gc_frame(CANVAS)
     assert draw.index("gcDrawLeavingLines(ctx, s, performance.now());") < draw.index("gcDrawLeaving(ctx, s, bornAt);")

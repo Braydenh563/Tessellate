@@ -1032,6 +1032,7 @@ function newChatConversation() {
   releaseChatComposer();
   recordTabVisit("chat", "new");
   chatConv = { id: null, turns: [] };
+  loadConversationList.current();
   chatPendingTitle = null;
   // A summary belongs to the conversation it summarised (§35I).
   chatSummary = null;

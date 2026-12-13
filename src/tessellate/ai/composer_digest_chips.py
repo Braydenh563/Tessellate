@@ -365,6 +365,13 @@ def _result(out: _Out, kind: str, question: str) -> dict:
     }
 
 
+def _subject_tags(asked: str, members: list) -> Counter:
+    """The members' tags that name the subject ("cloud" for cloud computing): "uni" on a psych note files other
+    subjects beside it, and "tell me more" about psych is all the psych there is, never the data structures lab (B8)."""
+    named = set(re.findall(r"[a-z0-9]+", asked.lower()))
+    return Counter(str(t).lower() for v in members for t in v.note.get("tags") or [] if str(t).lower() in named)
+
+
 def filed_beside(asked: str, members: list, views: list) -> dict | None:
     """"What else" after every note on the subject was said: the notes filed beside them (the same
     tag) are what else, "Serverless" under cloud, never "that's all" while they go unsaid (L-chat-637)."""
@@ -372,7 +379,7 @@ def filed_beside(asked: str, members: list, views: list) -> dict | None:
     from tessellate.ai.composer_digest_members import _count
 
     said = {v.id for v in members}
-    for tag, _n in Counter(str(t).lower() for v in members for t in v.note.get("tags") or []).most_common(1):
+    for tag, _n in _subject_tags(asked, members).most_common(1):
         rest = [v for v in views if v.id not in said and v.sentences and tag in {str(t).lower() for t in v.note.get("tags") or []}][:4]
         if not rest:
             return None

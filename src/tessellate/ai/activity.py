@@ -28,7 +28,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
-from tessellate.ai import composer_plan
+from tessellate.ai import activity_goals, composer_plan
 from tessellate.ai import when as when_words
 from tessellate.ai.toolwords import _VERB, _VERBS
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
@@ -42,6 +42,15 @@ _PAST = re.compile(r"\b(?:did|was|were|been)\b|\b\w+ed\b|\b(?:made|done|built|th
 _HAPPENED = re.compile(r"^(?:so |ok |okay )?(?:what|whatever) (?:has |had )?(?:happened|went on|got done)\b", re.I)
 _DONE_BARE = re.compile(r"^(?:so\s+)?what (?:have|did) (?:i|we) (?:finish(?:ed)?|complete[d]?|get done|got done)(?: lately| recently| so far)?\s*\??$", re.I)
 _LISTED = re.compile(r"\b(?:notes?|entries|entry)\b", re.I)
+#: "stuff done today", "things I did yesterday", "what I got done this week": the
+#: doing said of no thing in particular is "what did I do", with or without an "I"
+#: (lane DT, the owner's screenshot). The noun is a frame word, so a subject
+#: ("what did I write about work") still goes to the notes search.
+_GENERIC = re.compile(
+    r"\b(?:(?:stuff|things?|work|everything|anything|bits)(?: (?:that|which))?|what)"
+    r"(?: (?:i|we)(?:'ve| have| had)?)?(?: (?:have|has|was|were|been))?(?: (?:got|get|gotten))? (?:done|did|achieved|accomplished)\b",
+    re.I,
+)
 
 #: Words that are neither a subject nor a doing: the question's frame.
 _FRAME = frozenset(
@@ -57,6 +66,8 @@ _KINDS = (
     ("board", re.compile(r"^(?:white)?boards?$")),
     ("map", re.compile(r"^(?:mind ?maps?|maps?|mindmaps?)$")),
     ("reminder", re.compile(r"^(?:reminders?|tasks?)$")),
+    ("goal", re.compile(r"^goals?$")),
+    ("step", re.compile(r"^steps?$")),
     ("image", re.compile(r"^(?:images?|pictures?|photos?|screenshots?)$")),
     ("file", re.compile(r"^(?:files?|attachments?|uploads?|pdfs?)$")),
     ("recording", re.compile(r"^(?:recordings?)$")),
@@ -64,7 +75,9 @@ _KINDS = (
 #: "the notes and other things": every kind, the notes named first only as an example (L-chat-383).
 _EVERY_KIND = re.compile(r"\b(?:other|all (?:the )?other|every other) (?:things?|kinds?|stuff|objects?)\b|\beverything\b|\band (?:the )?rest\b", re.I)
 _KIND_WORD = {"note": "note", "document": "document", "board": "board", "map": "mind map", "reminder": "reminder",
-              "image": "image", "file": "file", "recording": "recording"}
+              "goal": "goal", "step": "step", "image": "image", "file": "file", "recording": "recording"}
+#: What "what did I finish" reads with no kind named: reminders, goals and their steps ticked off.
+_DONE_KINDS = frozenset({"reminder", "goal", "step"})
 _LIMIT = 30
 _MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
 
@@ -111,7 +124,7 @@ def _kinds_asked(verb: str, kinds: set[str] | None) -> set[str] | None:
     if kinds is None:
         return None
     if verb == "done" and not kinds:
-        return {"reminder"}
+        return set(_DONE_KINDS)
     #: "notes I made or updated that week" is the window listing's: it lists the notes written and
     #: changed with the documents among them (windows 1206); the other kinds stay here (L-chat-383).
     if verb == "made_edited" and kinds == {"note"}:
@@ -126,7 +139,11 @@ def _is_dated_listing(text: str, back: object) -> bool:
 
 
 def _doing_of(text: str, phrase: str, back: object) -> str | None:
-    """The most specific doing wins: "what did I delete" is binned, not "did"."""
+    """The most specific doing wins: "what did I delete" is binned, not "did".
+    "Stuff done", "what I got done" is every doing (`_GENERIC`)."""
+    generic = _GENERIC.search(text)
+    if generic:
+        return _doing_of(text[: generic.start()] + " " + text[generic.end() :], phrase, True)
     bare = text.replace(phrase, " ")
     #: "made or edited" asks for both, the two together (L-chat-383).
     said = {k for k, v in _VERBS if k in ("made", "edited") and re.search(rf"\b(?:{v})\b", bare, re.I)}
@@ -143,7 +160,7 @@ def read(question: str, today: date) -> Asked | None:
         return Asked(today - timedelta(days=6), today, "last 7 days", "all", frozenset())
     #: "what have I finished" with no window reads what was ticked off lately, never a to-do that says "Finish" (L-chat-470).
     if _DONE_BARE.match((question or "").strip()):
-        return Asked(today - timedelta(days=29), today, "last 30 days", "done", frozenset({"reminder"}))
+        return Asked(today - timedelta(days=29), today, "last 30 days", "done", _DONE_KINDS)
     return _read_windowed(question, today)
 
 
@@ -156,7 +173,8 @@ def _read_windowed(question: str, today: date) -> Asked | None:
     #: "What is on 14 August" with the day gone asks what that day held, in the
     #: present tense and with no "I": the plan's one date reader says so.
     back = composer_plan.lookback(text, today)
-    if not (back or _OWN.search(text) or _HAPPENED.match(text)) or _is_dated_listing(text, back):
+    generic = _GENERIC.search(text)
+    if not (back or _OWN.search(text) or _HAPPENED.match(text) or generic) or _is_dated_listing(text, back):
         return None
     window = _window(text, today)
     if window is None or not (back or _PAST.search(text)):
@@ -165,7 +183,8 @@ def _read_windowed(question: str, today: date) -> Asked | None:
     verb = _doing_of(text, phrase, back)
     if verb is None:
         return None
-    kinds = _kinds_asked(verb, _kinds_named(_VERB.sub(" ", re.sub(re.escape(phrase), " ", text, flags=re.I))))
+    rest = text[: generic.start()] + " " + text[generic.end() :] if generic else text
+    kinds = _kinds_asked(verb, _kinds_named(_VERB.sub(" ", re.sub(re.escape(phrase), " ", rest, flags=re.I))))
     if kinds is None:
         return None
     return Asked(span[0], min(span[1], today), phrase, verb, frozenset(kinds))
@@ -361,6 +380,7 @@ def _events(session: Session, start: date, end: date, zone) -> list[_Event]:  # 
         *_board_edit_events(session, lo, hi, inside),
         *_document_events(session, lo, hi, inside),
         *_reminder_events(session, lo, hi, inside),
+        *activity_goals.events(session, lo, hi, inside),
         *_upload_events(session, lo, hi, inside),
     ]
     out.sort(key=lambda row: row[0], reverse=True)
@@ -400,7 +420,7 @@ def _say_day(day: date, today: date) -> str:
 
 _DOING_WORDS = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off"}
 _ARTICLE = {"note": "the note", "document": "the document", "board": "the board", "map": "the mind map", "reminder": "the reminder",
-            "image": "the image", "file": "the file", "recording": "the recording"}
+            "goal": "the goal", "step": "the step", "image": "the image", "file": "the file", "recording": "the recording"}
 #: An upload is added, not made.
 _ADDED = {"image": "added", "file": "uploaded", "recording": "recorded"}
 _COUNT = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
@@ -411,8 +431,10 @@ def _n(count: int) -> str:
 
 
 def _clause(doing: str, kind: str, said: str) -> str:
-    if kind == "reminder" and doing == "made":
+    if kind in ("reminder", "goal") and doing == "made":
         return f"set {_ARTICLE[kind]} {said}"
+    if kind == "goal" and doing == "done":
+        return f"reached {_ARTICLE[kind]} {said}"
     if doing == "made" and kind in _ADDED:
         return f"{_ADDED[kind]} {_ARTICLE[kind]} {said}"
     return f"{_DOING_WORDS[doing]} {_ARTICLE[kind]} {said}"
@@ -426,9 +448,11 @@ def _window_said(asked: Asked) -> str:
 
 def _empty(asked: Asked, session: Session, today: date, zone) -> str:  # noqa: ANN001
     when = _window_said(asked)
-    what = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off", "made_edited": "made or edited"}.get(asked.verb, "made, edited or binned")
-    things = " or ".join(sorted(_KIND_WORD[k] + "s" for k in asked.kinds)) if asked.kinds else "nothing"
-    lead = f"No {things} were {what} {when}." if asked.kinds else f"Nothing was {what} {when}."
+    what = {"made": "made", "edited": "edited", "binned": "binned", "done": "ticked off", "made_edited": "made or edited"}.get(asked.verb, "made, edited, ticked off or binned")
+    #: "what did I finish" reads every kind that is ticked off, said as one "Nothing".
+    named = asked.kinds - _DONE_KINDS if asked.kinds == _DONE_KINDS else asked.kinds
+    things = " or ".join(sorted(_KIND_WORD[k] + "s" for k in named))
+    lead = f"No {things} were {what} {when}." if named else f"Nothing was {what} {when}."
     before, after = _nearest(session, asked.start, asked.end, zone)
     if before and after:
         return f"{lead} The nearest days with something new are {_say_day(before, today)} before it and {_say_day(after, today)} after it."

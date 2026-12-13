@@ -297,7 +297,6 @@ textarea {
 /* Safari draws its own rounded box and an inner shadow on a search field, and
    ignores the border-radius above until this is turned off. */
 input[type="search"] {
-  -webkit-appearance: none;
   appearance: none;
 }
 /* Date and time pickers are single-line controls, not paragraphs. */
@@ -352,7 +351,6 @@ textarea[rows="1"]::placeholder {
    the result look deliberate. */
 select {
   appearance: none;
-  -webkit-appearance: none;
   padding-inline-end: var(--space-9);
   /* Never narrower than a couple of words plus the caret's lane. A select that
      shrink-wraps to "Day" reads as a broken button. */
@@ -1339,9 +1337,6 @@ progress {
 .md-table thead th {
   background: var(--chip-bg);
   font-weight: 700;
-}
-.md-table tbody tr:nth-child(even) td {
-  background: var(--accent-soft);
 }
 .answer blockquote,
 .bubble-answer blockquote,

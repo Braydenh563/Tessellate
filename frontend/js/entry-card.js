@@ -487,7 +487,7 @@
       entry.content_truncated ||
       textOnly.length > LONG_NOTE_CHARS ||
       textOnly.split("\n").length > LONG_NOTE_LINES);
-    if (isLong) content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0; // opened: scrolls in its card (467)
+    if (isLong) { content.classList.add("entry-long"); content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0; } // opened: scrolls in its card (467)
     // Mark the matched words while filtering, so it's obvious WHY a note is in
     // the list. Built with createElement/textContent rather than innerHTML, 
     // note text is user content and must never be parsed as markup.
@@ -595,8 +595,7 @@
       const toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = "entry-more";
-      const label = () =>
-        expandedNotes.has(entry.id) ? "Show less" : "Show more";
+      const label = () => (toggle.setAttribute("aria-expanded", String(expandedNotes.has(entry.id))), expandedNotes.has(entry.id) ? "Show less" : "Show more");
       toggle.textContent = label();
       rowOn(toggle, "click", () => {
         if (expandedNotes.has(entry.id)) expandedNotes.delete(entry.id);
@@ -605,6 +604,8 @@
         fillContent();
         toggle.textContent = label();
         if (expandedNotes.has(entry.id)) content.fillWhole();
+        //: Rows view: the closed row holds the one-line clamp, so this press is the chevron's (owner bug, lane sm); Show less closes it.
+        if (li.closest("#entry-list.is-rows") && expandedRows.has(entry.id) !== expandedNotes.has(entry.id)) toggleRowExpanded(entry.id);
       });
       li.appendChild(toggle);
       // **Then check whether it was actually needed.** Reported: "a show
@@ -627,7 +628,7 @@
       // back off when the text was never clipped.
       content.unclip = () => {
         noteClampFit.unobserve(content);
-        content.classList.remove("entry-clamped");
+        content.classList.remove("entry-clamped", "entry-long");
         fillContent();
         toggle.remove();
       };

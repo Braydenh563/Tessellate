@@ -327,7 +327,9 @@ def test_the_loop_detector_knows_the_shape():
 
 
 def test_the_dashboard_measures_its_widgets_in_one_pass():
-    body = _function_body(frontend_text("dashboard.js"), "function sizeDashWidgets()")
+    js = frontend_text("dashboard.js")
+    #: The reads are `sizeDashWidgets.read` (the shared observer's job calls it in its read phase), the writes the function.
+    body = _function_body(js, "sizeDashWidgets.read = function sizeDashWidgetsRead()") + _function_body(js, "function sizeDashWidgets(plan")
     assert "getBoundingClientRect" in body and ".map(" in body
 
 

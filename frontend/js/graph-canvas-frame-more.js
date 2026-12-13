@@ -452,7 +452,9 @@
       // arc labels are centred under the node here rather than rotated onto the
       // spoke, which is the one place this renderer is visibly plainer than the
       // SVG one: recorded in GRAPH_PLAN.md's "Built" section.)
-      const beside = Boolean(s.tree) && !s.tree.radial && (!s.tree.arc || s.tree.vertical);
+      //: **The Map of meaning is a web, not rows** (L-graph-86, the owner: the map "is hard to read"):
+      //: beside its dot, a name had that one place, and 5 of 15 on 41 notes found it taken.
+      const beside = Boolean(s.tree) && !s.tree.map && !s.tree.radial && (!s.tree.arc || s.tree.vertical);
       ctx.textAlign = beside ? "left" : "center";
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
@@ -471,7 +473,8 @@
       //: draw at 2,000 notes (audit 1029 row 35).
       const costly = s.layoutRunning && gcTickSnaps(s);
       //: Decided here, built by the seating (`gcSeatStep`): on a sliced map the first build is a slice of its own.
-      const lineless = Boolean(over || s.tree || s.dragNode || costly || s.alpha > 0.03);
+      //: The Map of meaning keeps its names off the lines within a group (L-graph-86; `gcLineGrid` skips those between).
+      const lineless = Boolean(over || (s.tree && !s.tree.map) || s.dragNode || costly || s.alpha > 0.03);
       // The canvas itself, a few pixels in: a name is never cut by its edge
       // (INBOX 693, labels "cut by the viewport"; `gcPlaceLabels`).
       const inset = 4 / k;
