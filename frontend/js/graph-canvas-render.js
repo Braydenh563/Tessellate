@@ -16,6 +16,13 @@
     return of;
   }
 
+  //: The group a note stands in for the quiet bridge (`gcEdgeLook`): its topic on the Map of meaning, else its
+  //: category in every Force shape; null in a tree. Lifted out of `renderGraphCanvas` for the branch cap.
+  function gcBridgeCat(s, node, mapTopic) {
+    if (mapTopic) return mapTopic.get(String(node.id)) ?? null;
+    return !s.tree && gcIsNote(node) ? node.category || "" : null;
+  }
+
   //: The Canvas 2D renderer, behind the same `renderGraph()` entry, on the same
   //: data, with the same ids and the same dock controls. Everything from the
   //: fetch down to the stats line is the SVG renderer's own sequence: what
@@ -428,7 +435,7 @@ function gcKeepStraight(s, nodes) {
       node._cluster = shape === "clusters" ? node.category || "" : null;
       //: Which category a note stands in for the quiet bridge (`gcEdgeLook`), in every Force shape, not
       //: only Clusters (INBOX 1300 C41); on the Map of meaning its group (L-graph-86, `gcLineGrid`).
-      node._bridgeCat = mapTopic ? mapTopic.get(String(node.id)) ?? null : !s.tree && gcIsNote(node) ? node.category || "" : null;
+      node._bridgeCat = gcBridgeCat(s, node, mapTopic);
       node._straight = Boolean(shape) && shape !== "organic";
     }
     const hubMin = gcHubSpokeMin(nodes.filter((node) => !node.isGroup).map((node) => node._links));
