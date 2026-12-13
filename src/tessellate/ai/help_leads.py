@@ -304,4 +304,6 @@ TOPIC_LEADS: dict[str, str] = {
     "logs": "See what went wrong and gather it into a bundle to report a problem.",
     "troubleshooting": "What to try when Atlas does not answer or something else stops working.",
     "credits": "The open-source libraries and data the app is built on, with their licences.",
+    "ask-decisions": "Ask Chat about your decisions in any wording, as a list, a count or a table.",
+    "ask-reminders": "Ask Chat about your reminders in any wording, as a list, a count or a table.",
 }

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: reminders are records you can query in your own wording: "which reminders did I finish this month", "how many have I done, just the number", "my next reminder", "the next two", "the first reminder I made", "all my reminders with status as a table, latest first"; the same answer with the model on (`ai/composer_reminder_records.py`; L-chat-630).
 - Chat: decisions are records you can query in your own wording: "every time I changed my mind about the reporting service", "how many times", "all my decisions in December, oldest first", "as a table with date and choice", "my first decision", "which ones I reversed", "from meetings only"; the same answer with the model on (`ai/composer_decisions.py`, `ai/composer_records.py`; L-chat-627).
 - Composer: "what did I choose for the reporting service" restates the changed mind (Postgres, not MongoDB), no raw paste (L-chat-616).
 - Router: "how should I do eye contact" answers from the social skills note (L-chat-615).
