@@ -68,7 +68,7 @@ def test_the_body_is_a_tab_stop_only_when_it_scrolls() -> None:
     """The ring belongs on a control: in full view the wrap is focusable only
     when there is something to scroll (axe scrollable-region-focusable), and
     gets its stop back on the way out."""
-    assert "function tableFullViewExtras(block, scroller, leave)" in JS and "extras = tableFullViewExtras(block, scroller, leave)" in JS
+    assert "buildTableBlock.fullViewExtras = function tableFullViewExtras(block, scroller, leave)" in JS and "extras = buildTableBlock.fullViewExtras(block, scroller, leave)" in JS
     assert "scroller.scrollHeight > scroller.clientHeight || scroller.scrollWidth > scroller.clientWidth" in JS
     assert "onViewportResize({ read: scrolls, write: sync })" in JS and "stopResize();" in JS and "extras?.sync();" in JS
     assert "scroller.tabIndex = 0;" in JS

@@ -31,6 +31,7 @@ def _rule(text: str, selector: str) -> str:
 
 
 def test_every_item_in_the_pill_is_one_height() -> None:
+    """Source text: heights are measured by the sweep; this keeps the one height every item reads."""
     item = _rule(THEMES, ".code-actions > .code-copy")
     assert "height: var(--target-min)" in item and "min-height: 0" in item
     square = _rule(THEMES, ".code-actions > .code-copy.icon-only")
@@ -48,5 +49,6 @@ def test_no_seams_inside_the_pill() -> None:
 
 
 def test_the_pressed_toggle_is_the_recipe_soft_fill() -> None:
+    """Source text: the pressed colour is the recipe's, measured by the sweep in both themes."""
     pressed = _rule(THEMES, '.code-actions > .code-copy[aria-pressed="true"]')
     assert "background: var(--accent-soft)" in pressed and "color: var(--accent-text)" in pressed

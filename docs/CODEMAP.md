@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9778, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14444, test files 4221, tests 29443, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9777, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14444, test files 4221, tests 29443, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9778)
+## Frontend functions (9777)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -9869,12 +9869,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `openFolderSync` | frontend/js/sync-folder.js:31 |
 | `summary` | frontend/js/sync-folder.js:19 |
 
-### frontend/js/table-block.js (2)
+### frontend/js/table-block.js (1)
 
 | Name | File:line |
 |---|---|
-| `buildTableBlock` | frontend/js/table-block.js:59 |
-| `tableFullViewExtras` | frontend/js/table-block.js:13 |
+| `buildTableBlock` | frontend/js/table-block.js:19 |
 
 ### frontend/js/tag-manager.js (31)
 

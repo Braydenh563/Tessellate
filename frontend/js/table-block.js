@@ -5,46 +5,6 @@
 // renderer (navigation.js) places the block with its table at once and this adds the bar when the
 // bundle `tableBlock` (lazy-entries.js) has arrived.
 
-//: **What full view adds round the panel** (the owner, 2026-12-13, light theme: a grey body, a
-//: 2px ring round it). The dim is its own element under the panel: as the panel's `::before` it
-//: painted over the panel's surface (05-sidebars-themes.css). The scroll box is a tab stop only
-//: while it scrolls (axe scrollable-region-focusable), so a table that fits wears no ring, and
-//: Tab is held in the panel (it went to `<body>` under the dim). Escape leaves. `end()` undoes it all.
-function tableFullViewExtras(block, scroller, leave) {
-  const scrim = document.createElement("div");
-  scrim.className = "md-table-scrim";
-  scrim.addEventListener("click", () => leave());
-  block.before(scrim);
-  const scrolls = () => scroller.scrollHeight > scroller.clientHeight || scroller.scrollWidth > scroller.clientWidth;
-  const sync = (overflowing = scrolls()) => {
-    scroller.tabIndex = overflowing ? 0 : -1;
-  };
-  sync();
-  const stopResize = onViewportResize({ read: scrolls, write: sync });
-  const onKey = (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      return leave();
-    }
-    if (event.key !== "Tab") return;
-    const stops = [...block.querySelectorAll('button, [tabindex="0"]')].filter((el) => el.getClientRects().length);
-    const at = stops.indexOf(document.activeElement);
-    const next = event.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : at === stops.length - 1 || at < 0 ? 0 : at + 1;
-    event.preventDefault();
-    stops[next]?.focus();
-  };
-  document.addEventListener("keydown", onKey, true);
-  return {
-    sync,
-    end() {
-      scrim.remove();
-      stopResize();
-      document.removeEventListener("keydown", onKey, true);
-      scroller.tabIndex = 0; // a bubble's table scrolls sideways whenever it is wider than the bubble
-    },
-  };
-}
-
 //: **A table the model wrote is something you can take away** (INBOX 172:
 //: "export, copy, or save etc things such as tables, code blocks etc that
 //: the ai generates ... scrollable tables in responses are good but
@@ -266,7 +226,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
   //: it was on the way out; `placeholder` is what keeps its place in the
   //: answer, since the surrounding prose has no other mark for it.
   let placeholder = null;
-  let extras = null; // the dim, the Tab hold and the scroll stop (`tableFullViewExtras`)
+  let extras = null; // the dim, the Tab hold and the scroll stop (`buildTableBlock.fullViewExtras`)
   //: **A panel with no visible way out is a panel people hard-refresh out of**
   //: (INBOX 239, the owner: "I opened up the table full view but there was no
   //: way to close it so I had to hard refresh the app"). Two things were true
@@ -333,7 +293,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
     placeholder = document.createComment("table in full view");
     block.replaceWith(placeholder);
     document.body.appendChild(block);
-    extras = tableFullViewExtras(block, scroller, leave);
+    extras = buildTableBlock.fullViewExtras(block, scroller, leave);
     block.classList.add("is-full");
     //: Fit is full view's default (INBOX 179) and actual size is the bubble's,
     //: so the state is set on the way in rather than carried across.
@@ -412,3 +372,43 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
   block.append(bar, scroller);
   return block;
 }
+
+//: **What full view adds round the panel** (the owner, 2026-12-13, light theme: a grey body, a
+//: 2px ring round it). The dim is its own element under the panel: as the panel's `::before` it
+//: painted over the panel's surface (05-sidebars-themes.css). The scroll box is a tab stop only
+//: while it scrolls (axe scrollable-region-focusable), so a table that fits wears no ring, and
+//: Tab is held in the panel (it went to `<body>` under the dim). Escape leaves. `end()` undoes it all.
+buildTableBlock.fullViewExtras = function tableFullViewExtras(block, scroller, leave) {
+  const scrim = document.createElement("div");
+  scrim.className = "md-table-scrim";
+  scrim.addEventListener("click", () => leave());
+  block.before(scrim);
+  const scrolls = () => scroller.scrollHeight > scroller.clientHeight || scroller.scrollWidth > scroller.clientWidth;
+  const sync = (overflowing = scrolls()) => {
+    scroller.tabIndex = overflowing ? 0 : -1;
+  };
+  sync();
+  const stopResize = onViewportResize({ read: scrolls, write: sync });
+  const onKey = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      return leave();
+    }
+    if (event.key !== "Tab") return;
+    const stops = [...block.querySelectorAll('button, [tabindex="0"]')].filter((el) => el.getClientRects().length);
+    const at = stops.indexOf(document.activeElement);
+    const next = event.shiftKey ? (at <= 0 ? stops.length - 1 : at - 1) : at === stops.length - 1 || at < 0 ? 0 : at + 1;
+    event.preventDefault();
+    stops[next]?.focus();
+  };
+  document.addEventListener("keydown", onKey, true);
+  return {
+    sync,
+    end() {
+      scrim.remove();
+      stopResize();
+      document.removeEventListener("keydown", onKey, true);
+      scroller.tabIndex = 0; // a bubble's table scrolls sideways whenever it is wider than the bubble
+    },
+  };
+};
