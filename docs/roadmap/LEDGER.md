@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 0 | 0 |
+| graph | 0 | 0 | 0 | 0 | 1 | 0 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 0 | 0 | 0 | 4 | 0 |
-| all | 0 | 4 | 0 | 0 | 5 | 4 |
+| all | 0 | 4 | 0 | 0 | 6 | 4 |
 
 ## graph
 
@@ -49,6 +49,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 ## Needs hardware
 
 Rows that cannot close on this machine's fake transport or headless Chromium.
+- [ ] **L-graph-88** `graph` blocked-hardware, M: Graph idle redraw: find the real caller of gcRequestDraw (card box pointermove resets selfFrames, uncapped namesOnly self-request, gcDrawLabels.frame in graph-canvas-overlays.js) with a real-mouse Windows repro. From owner Windows lag log v0.8.0, graph tab. Evidence: frontend/js/graph-canvas-card.js:115, 61 gcRequestDraw calls/s not reproduced in headless Chromium. Lane GR 2026-12-13 (824f05c6): the code paths the row named are fixed: the label frame asks as the draw (the 300 bound now holds; a fade that never landed asked 1000 frames), a card pointermove that did not move asks nothing. Headless at 4x, 500 notes: idle, hover still, 1 px jitter and empty canvas 5 s each: 0 frames before and after. The 61 calls/s needs the owner's real Windows mouse (a driver sending moves with no movement, or a hover path a synthetic mouse never takes) to attribute
 - [ ] **L-general-531** `general` blocked-hardware, S: Graph wheel zoom: measure gcComposeBase drawImage on a GPU machine before changing the scaled-layer path. From L-general-505. Evidence: 4x CPU software canvas, 202 notes: wheel zoom x12 worst frame 128-147 ms, drawImage 202-287 ms self in gcComposeBase (graph-canvas); scaled-layer path is the L-graph-37 design; no GPU here
 - [ ] **L-general-532** `general` blocked-hardware, M: A note's first edit open is still 1.0 to 2.0 s at 4x CPU emulation: measure on real low-end hardware before more work. Measured 2026-12-13 (5 interleaved pairs, e465.js): with a 4 s Edit hover, first open 1,050 to 1,216 ms base to 1,026 to 1,670 after (no change); with no hover 1,768 to 2,220 ms to 1,606 to 2,037, worst long task 380 to 452 ms to 284 to 345. A second open is 533 to 690 ms: script 120 to 210, style 163 to 199 (the form going in, 69 ms over 1,242 elements unforced; the rest is about 47 forced recalcs and layouts of 3 to 9 ms, two thirds inside CodeMirror's measure and selection, ours about 50 ms in all: fitDocToolbarRow 23, note-edit-panels.js:368 and autoGrow 17, swapNoteRows 6, mountNoteSurface:669 6), too small to collapse measurably against a 530 to 960 ms spread. With no hover the bundle and engine load inside the click. What is left is CodeMirror's first view and the engine's compile under emulated throttling; only a real device says whether it is felt. Also carried from 465, not re-measured: the list wheel's remaining style time (the #browse :has anchor fixed here sat over the list too). From L-general-465 close 2026-12-13. Evidence: frontend/js/documents-wiring.js:627 mountNoteSurface, notes-list.js:136 swapNoteRows; 4x CPU 225 notes interleaved A/B after the #browse :has fix
 - [ ] **L-general-538** `general` blocked-hardware, S: Boot requests on Windows: read the next owner log's queued/server split and fix whichever side held them. From lane LG, owner 0.8.0 log: request 3115ms /utilities/units, 4556ms /models/status at boot. Evidence: here: /models/status 59 ms, 123 ms with a runner that holds a refused connect 2 s; units not fetched at boot; the lag log now splits queued/server/read and the after-unlock work waits for 1 s quiet Lane TB 2026-12-13: boot here is ~34 requests, all <=169 ms, queued <=72 ms at 4x; every boot route is a sync def on the 40-thread pool, the middleware does no blocking work, the restore gate only pauses during restore; nothing code-side holds them. Needs the owner's next Windows log, whose lag lines now carry the queued/server/read split, to say which side.
