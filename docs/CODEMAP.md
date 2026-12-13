@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9777, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14444, test files 4219, tests 29434, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9780, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14444, test files 4219, tests 29438, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9777)
+## Frontend functions (9780)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6134,25 +6134,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `tetherForce` | frontend/js/graph-arrange-worker.js:68 |
 | `tidyOn` | frontend/js/graph-arrange-worker.js:263 |
 
-### frontend/js/graph-canvas-card.js (15)
+### frontend/js/graph-canvas-card.js (18)
 
 | Name | File:line |
 |---|---|
-| `gcCardBridge` | frontend/js/graph-canvas-card.js:71 |
-| `gcCardRested` | frontend/js/graph-canvas-card.js:151 |
-| `gcClickNode` | frontend/js/graph-canvas-card.js:391 |
-| `gcCompleteClickLink` | frontend/js/graph-canvas-card.js:451 |
-| `gcDropTargetFor` | frontend/js/graph-canvas-card.js:386 |
-| `gcHoverCardDismiss` | frontend/js/graph-canvas-card.js:90 |
-| `gcHoverCardEl` | frontend/js/graph-canvas-card.js:102 |
+| `gcCardBridge` | frontend/js/graph-canvas-card.js:137 |
+| `gcCardHold` | frontend/js/graph-canvas-card.js:102 |
+| `gcCardRested` | frontend/js/graph-canvas-card.js:229 |
+| `gcCardTagChip` | frontend/js/graph-canvas-card.js:122 |
+| `gcCardWedge` | frontend/js/graph-canvas-card.js:79 |
+| `gcClickNode` | frontend/js/graph-canvas-card.js:465 |
+| `gcCompleteClickLink` | frontend/js/graph-canvas-card.js:525 |
+| `gcDropTargetFor` | frontend/js/graph-canvas-card.js:460 |
+| `gcHoverCardDismiss` | frontend/js/graph-canvas-card.js:156 |
+| `gcHoverCardEl` | frontend/js/graph-canvas-card.js:169 |
 | `gcHoverCardFacts` | frontend/js/graph-canvas-card.js:24 |
-| `gcHoverCardFill` | frontend/js/graph-canvas-card.js:164 |
-| `gcHoverCardFrame` | frontend/js/graph-canvas-card.js:230 |
+| `gcHoverCardFill` | frontend/js/graph-canvas-card.js:242 |
+| `gcHoverCardFrame` | frontend/js/graph-canvas-card.js:306 |
 | `gcHoverCardOn` | frontend/js/graph-canvas-card.js:59 |
-| `gcOpenNodeTarget` | frontend/js/graph-canvas-card.js:467 |
-| `gcTooltip` | frontend/js/graph-canvas-card.js:337 |
-| `gcTooltipMatches` | frontend/js/graph-canvas-card.js:363 |
-| `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:482 |
+| `gcOpenNodeTarget` | frontend/js/graph-canvas-card.js:541 |
+| `gcTooltip` | frontend/js/graph-canvas-card.js:411 |
+| `gcTooltipMatches` | frontend/js/graph-canvas-card.js:437 |
+| `gcWriteUnresolved` | frontend/js/graph-canvas-card.js:556 |
 
 ### frontend/js/graph-canvas-frame-more.js (21)
 
@@ -16155,7 +16158,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | motion: a list settles in where its skeleton was (2026-10-05) | frontend/css/07-whiteboard-misc.css:16089 |
 | motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05) | frontend/css/09-editor.css:1273 |
 | motion: a menu that hangs off a button grows from it (INBOX 1565) | frontend/css/ui-reveal-lazy.css:50 |
-| motion: a note's hover card fades in (INBOX 1462) | frontend/css/graph-lazy.css:394 |
+| motion: a note's hover card fades in (INBOX 1462) | frontend/css/graph-lazy.css:398 |
 | motion: a page arrives (INBOX 459 (2), 580) | frontend/css/07-whiteboard-misc.css:16225 |
 | motion: a panel or bar that a click shows fades in (INBOX 1565) | frontend/css/ui-reveal-lazy.css:8 |
 | motion: a plus becomes a minus (INBOX 1506 B; the vocabulary is in | frontend/css/library-lazy.css:17854 |
@@ -16448,7 +16451,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/forced-colors-lazy.css | 52 |
 | frontend/css/glass-controls-lazy.css | 23 |
 | frontend/css/goals-lazy.css | 103 |
-| frontend/css/graph-lazy.css | 669 |
+| frontend/css/graph-lazy.css | 677 |
 | frontend/css/help-chat-lazy.css | 38 |
 | frontend/css/icon-picker.css | 132 |
 | frontend/css/improve-lazy.css | 110 |
@@ -36476,7 +36479,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29434)
+## Tests (29438)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38374,7 +38377,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_grouping.py | 2 |
 | tests/test_graph_header_clear_minimap.py | 1 |
 | tests/test_graph_help_does_not_refit.py | 2 |
-| tests/test_graph_hover_card.py | 10 |
+| tests/test_graph_hover_card.py | 14 |
 | tests/test_graph_hover_edge_rim.py | 3 |
 | tests/test_graph_hover_fade.py | 6 |
 | tests/test_graph_hover_rest.py | 4 |

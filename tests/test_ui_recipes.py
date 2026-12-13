@@ -6360,10 +6360,11 @@ def test_a_dot_on_the_graph_answers_with_its_hover_card():
     assert "gcHoverCardFrame(s);" in canvas
     rule = css[css.index(".graph-hovercard {") :].split("}")[0]
     assert "backdrop-filter" not in rule and "var(--modal-bg-opaque)" in rule
-    # The card may be closed and switched off (DESIGN.md): the X is its one live part.
+    # The card may be closed and switched off (DESIGN.md). It takes the pointer, so the map
+    # under it is not hit-tested (the owner, 2026-12-13: "my mouse hover still registers
+    # things behind it"); it was the X alone before.
     assert "gcHoverCardDismiss" in canvas and '"Hide this card"' in canvas
-    assert "pointer-events: auto;" in css[css.index(".graph-hovercard-close {") :].split("}")[0]
-    assert "pointer-events: none;" in rule
+    assert "pointer-events: auto;" in rule and "pointer-events: none;" not in rule
     assert "gcHoverCardOn(s)" in canvas and 'id="graph-card-on"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
