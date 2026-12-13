@@ -545,12 +545,20 @@
     const a = edge.source;
     const b = edge.target;
     const at = edge._pathAt;
-    if (!edge._path2d || !at || at[0] !== a.x || at[1] !== a.y || at[2] !== b.x || at[3] !== b.y) {
+    //: And against an arc's flattening (`arcFrame` sets `riseBy` at each fit, a resize included).
+    if (!edge._path2d || !at || at[0] !== a.x || at[1] !== a.y || at[2] !== b.x || at[3] !== b.y || at[4] !== edge.riseBy) {
       edge._path2d = new Path2D(s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
-      edge._pathAt = [a.x, a.y, b.x, b.y];
+      edge._pathAt = [a.x, a.y, b.x, b.y, edge.riseBy];
     }
     return edge._path2d;
   }
 
-  Object.assign(GC, { gcDraw, gcTreePath });
+  //: An arc's names keep under its line, off its arcs (lane AF): the sky over the line is a blocked
+  //: box for `gcPlaceLabels`, so its ring and far places keep under the line too.
+  function gcArcSky(s, frame, k, beside) {
+    const line = s.tree?.arc && !beside ? s.nodes.find((n) => Number.isFinite(n.y))?.y : undefined;
+    return line === undefined ? [] : [{ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k }];
+  }
+
+  Object.assign(GC, { gcArcSky, gcDraw, gcTreePath });
 })();

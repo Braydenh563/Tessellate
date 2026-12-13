@@ -4,7 +4,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
+  const { gcDotR, GC_KIND_DASH, GC_LABEL_ALL_MAX, GC_LABEL_ALL_SMALL, GC_LABEL_FORCE_MAX, GC_LABEL_HUB_DEGREE, GC_LABEL_LANDMARKS, GC_LABEL_LANDMARK_HUBS, GC_LABEL_LANDMARK_SHARE, GC_LABEL_SPARE_FACTOR, GC_LOD_PX, GC_MIN_DOT_PX, gcBornAlpha, gcBoxLineCount, gcCat, gcDrawLeaving, gcFadeToward, gcGlideFinish, gcHoverMark, gcKeyboardId, gcLineGrid, gcLitAlpha, gcArcSky, gcNodeSprite, gcOverlayBoxes, gcPlaceLabels, gcPlacePill, gcRequestDraw, gcSmooth, gcTab, gcTickSnaps } = GC;
 
   //: The notes best-connected first, kept until the notes or the links are replaced.
   function gcDegreeOrder(s, degree) {
@@ -487,7 +487,7 @@
       //: The card is placed first so the names are seated around where it is
       //: (INBOX 1744: dot names ran under the hover card).
       GC.gcHoverCardFrame(s);
-      const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t)];
+      const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t), ...gcArcSky(s, frame, k, beside)];
       const job = { f, s, labelled, drawn, book, size, beside, lineless, curvedLinks, frame, blocked, slice: { i: 0, cand: 0, plated: 0, pause: () => false } };
       if (gcSeatSlices(f)) return { book, placedLabels: gcSeatSliced(job) };
       if (!gcSeatRest(job)) gcSeatStep(job, job.slice.pause);
