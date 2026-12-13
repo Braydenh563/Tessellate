@@ -56,8 +56,11 @@ def test_first_size_scaled_twice_is_brought_back():
     assert window_fit.oversized((4800, 3200), asked, OWNER_WORK)
     assert window_fit.oversized((2560, 1504), (1200, 800), OWNER_WORK)  # doubled at 100%
     assert not window_fit.oversized((2400, 1500), asked, OWNER_WORK)
-    assert window_fit.first_bounds(window_fit.WINDOW_SIZE, 192, OWNER_WORK) == (80, 0, 2400, 1504)
-    assert window_fit.first_bounds(window_fit.WINDOW_SIZE, 96, (0, 0, 1366, 728)) == (83, 0, 1200, 728)
+    # At most 90% of the work area, centred: never the full height with an
+    # 80 px strip on the left (L-general-547, "a centimetre off the edge").
+    assert window_fit.first_bounds(window_fit.WINDOW_SIZE, 192, OWNER_WORK) == (128, 75, 2304, 1353)
+    assert window_fit.first_bounds(window_fit.WINDOW_SIZE, 96, (0, 0, 1366, 728)) == (83, 36, 1200, 655)
+    assert window_fit.first_bounds(window_fit.WINDOW_SIZE, 96, (0, 0, 2560, 1400)) == (680, 300, 1200, 800)
     assert window_fit.first_bounds(window_fit.WINDOW_SIZE, 96, None) is None
 
 
@@ -147,8 +150,8 @@ def test_fit_sets_the_minimum_and_first_size_through_begin_invoke(caplog):
     assert (form.MinimumSize.Width, form.MinimumSize.Height) == (1680, 2000)
     form.run_queued()
     assert (form.MinimumSize.Width, form.MinimumSize.Height) == (840, 752)
-    assert (form.Bounds.Width, form.Bounds.Height, form.Bounds.X) == (2400, 1504, 80)
-    assert "was 1680x2000" in caplog.text and "first size 4800x3200 set to 2400x1504" in caplog.text
+    assert (form.Bounds.Width, form.Bounds.Height, form.Bounds.X) == (2304, 1353, 128)
+    assert "was 1680x2000" in caplog.text and "first size 4800x3200 set to 2304x1353" in caplog.text
     assert form.SizeChanged.handlers == [watch.on_size] and form.LocationChanged.handlers == [watch.on_size]
 
 
@@ -174,7 +177,7 @@ def test_the_log_waits_for_the_server_log_and_then_says_the_state(caplog):
     caplog.set_level(logging.INFO, logger=LOG)
     watch.tick()
     assert "smallest size 840x752 physical (was 1680x2000" in caplog.text
-    assert "2400x1504 at 80,0" in caplog.text and "smallest 840x752, largest none" in caplog.text
+    assert "2304x1353 at 128,75" in caplog.text and "smallest 840x752, largest none" in caplog.text
     assert "sizing frame yes, maximise box yes, caption yes" in caplog.text
 
 
@@ -317,3 +320,108 @@ def test_nothing_else_sets_or_reacts_to_the_app_window_size(pattern):
     root = pathlib.Path(window_fit.__file__).parents[1]
     for rel in ("__main__.py", "core/window_hook.py", "core/quit_hook.py", "core/instance_lock.py"):
         assert pattern not in (root / rel).read_text(encoding="utf-8"), rel
+
+
+# L-general-547: snapped "a centimetre off the edge" and no Snap Assist ------
+
+
+class _User32Win(_User32):
+    """user32 with the calls the snap fixes make, recorded."""
+
+    def __init__(self, arranged=False, **kw):
+        super().__init__(**kw)
+        self.is_arranged, self.calls = arranged, []
+
+    def IsWindowArranged(self, handle):  # noqa: N802
+        return self.is_arranged
+
+    def SetWindowLongW(self, handle, index, value):  # noqa: N802
+        self.calls.append(("style", index, value))
+        self.style = value
+
+    def SetWindowPos(self, *args):  # noqa: N802
+        self.calls.append(("pos",) + args)
+
+
+def test_snap_style_has_every_bit_snap_and_snap_assist_need():
+    assert window_fit.snap_style(0) == 0x00CF0000  # WS_OVERLAPPEDWINDOW
+    assert window_fit.snap_style(0x00CF0000) == 0x00CF0000
+    assert window_fit.snap_style(0x10C00000) == 0x10CF0000  # visible, caption only: the rest added
+    assert window_fit.snap_style(-1) == 0xFFFFFFFF
+
+
+def test_missing_snap_styles_are_put_back_on_the_window_thread_only_when_missing():
+    user32 = _User32Win(style=0x10C00000)
+    watch = _watch(user32=user32)
+    assert user32.calls == []  # nothing off the window's thread
+    watch.form.run_queued()
+    assert user32.calls[0] == ("style", -16, 0x10CF0000)
+    assert user32.calls[1] == ("pos", 4242, 0, 0, 0, 0, 0, window_fit.SWP_FRAME_ONLY)
+    assert "sizing frame yes, maximise box yes, caption yes" in watch.describe()
+    user32 = _User32Win()  # already a native frame: untouched
+    _watch(user32=user32).form.run_queued()
+    assert user32.calls == []
+
+
+def test_refit_only_on_a_plain_window_once_per_dpi():
+    assert window_fit.refit_allowed(True, False, 192, set())
+    assert not window_fit.refit_allowed(True, True, 192, set())  # snapped
+    assert not window_fit.refit_allowed(False, False, 192, set())  # maximised or minimised
+    assert not window_fit.refit_allowed(True, False, 192, {192})
+    assert window_fit.refit_allowed(True, False, 144, {192})
+
+
+class _CountingForm(_Form):
+    """A form whose MinimumSize setter is counted: in WinForms it calls
+    SetWindowPos on the current bounds, which ends a snap."""
+
+    def __init__(self, **kw):
+        self.sets = 0
+        super().__init__(**kw)
+
+    def __setattr__(self, name, value):
+        if name == "MinimumSize" and hasattr(self, "MinimumSize"):
+            self.sets += 1
+        super().__setattr__(name, value)
+
+
+def test_a_snapped_window_is_never_moved_by_the_fit(caplog):
+    clock = _Clock()
+    caplog.set_level(logging.INFO, logger=LOG)
+    user32 = _User32Win()
+    watch = _watch(clock=clock, user32=user32, form=_CountingForm(bounds=(128, 75, 2304, 1353), minimum=(840, 752)))
+    watch.form.run_queued()
+    watch.tick()
+    assert watch.form.sets == 0  # already the size wanted: the setter is not called
+    user32.is_arranged = True
+    watch.form.MinimumSize = _box(Width=1680, Height=1504)
+    _settle(watch, clock, (-16, 0, 1312, 1520))
+    clock.t += window_fit.PROBE_WAIT
+    watch.tick()
+    watch.form.run_queued()
+    assert watch.form.sets == 1  # the test's own set only
+    assert "left (snapped)" in caplog.text
+    assert not [c for c in user32.calls if c[0] == "pos"]
+
+
+def test_a_drifting_smallest_size_is_set_again_once_per_dpi(caplog):
+    clock = _Clock()
+    caplog.set_level(logging.INFO, logger=LOG)
+    watch = _watch(clock=clock)
+    watch.form.run_queued()
+    watch.tick()
+    for i in range(3):
+        watch.form.MinimumSize = _box(Width=1680, Height=1504)
+        _settle(watch, clock, (i, 0, 1680, 1504))
+        clock.t += window_fit.PROBE_WAIT
+        watch.tick()
+        watch.form.run_queued()
+    assert caplog.text.count(", set again") == 1
+    assert caplog.text.count("already set again at this dpi") == 2
+
+
+def test_the_app_window_has_no_frameless_shadow_margin():
+    import tessellate.__main__ as launcher
+
+    assert window_fit.SHADOW is False
+    assert inspect.getsource(launcher).count("shadow=window_fit.SHADOW") == 2

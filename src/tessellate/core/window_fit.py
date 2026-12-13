@@ -30,6 +30,19 @@ the frame styles, how long the window's thread took to answer, and every call
 this app made on the window since the last line. A size that came back to
 where it was with no call from this app is logged as a snap that went back.
 
+L-general-547, the owner 2026-12-13 (snap now holds, but Win+Left "didnt stick
+to the left but sat like a centimetre off the edge" and showed no Snap
+Assist): at 200% the first window was 2400 by 1504 at 80,0, the whole work
+area's height with an 80 px (about 1 cm) strip on the left, so a snap that did
+not take left the window looking stuck just short of the edge; the first
+window is now at most `FIRST_SHARE` of the work area, centred. Snap Assist
+closes when the window is moved or resized after the snap, and Form's
+MinimumSize setter calls SetWindowPos on the current bounds, so the smallest
+size is never set again while the window is snapped, maximised or minimised,
+and at most once per dpi. The styles Snap and Snap Assist need are put back
+if anything took them off, and pywebview's `shadow` (a 1 px DWM frame margin
+meant for frameless windows) is off for this framed window.
+
 Nothing here runs on the window's thread except two short `BeginInvoke`s and
 the size event, which only notes the time and bounds (no work, no log).
 Unverified on real Windows: the fakes in tests/test_window_fit.py stand in for
@@ -63,8 +76,20 @@ MAX_LINES = 60
 #: Seconds to wait for the window's thread to answer the probe.
 PROBE_WAIT = 2.0
 
+#: The largest share of the work area the first window takes each way, so it
+#: never starts a strip short of an edge (L-general-547).
+FIRST_SHARE = 0.9
+
+#: pywebview's `shadow` for the app window: off, the native frame draws its own.
+SHADOW = False
+
 #: GWL_STYLE bits Snap needs (a sizing frame, a maximise box, a caption).
 WS_THICKFRAME, WS_MAXIMIZEBOX, WS_CAPTION = 0x00040000, 0x00010000, 0x00C00000
+#: With these two, the full set a native window has (WS_OVERLAPPEDWINDOW).
+WS_MINIMIZEBOX, WS_SYSMENU = 0x00020000, 0x00080000
+SNAP_STYLE = WS_THICKFRAME | WS_MAXIMIZEBOX | WS_MINIMIZEBOX | WS_CAPTION | WS_SYSMENU
+#: SetWindowPos flags: no move, no size, no z-order, no activation, frame changed.
+SWP_FRAME_ONLY = 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020
 
 #: The pywebview window calls this app makes that can move or size it.
 WATCHED_CALLS = ("show", "hide", "restore", "maximize", "minimize", "toggle_fullscreen", "resize", "move")
@@ -105,9 +130,21 @@ def first_bounds(
     work_w, work_h = work[2] - work[0], work[3] - work[1]
     if work_w <= 0 or work_h <= 0:
         return None
-    width = min(int(round(size[0] * scale)), work_w)
-    height = min(int(round(size[1] * scale)), work_h)
+    width = min(int(round(size[0] * scale)), int(work_w * FIRST_SHARE))
+    height = min(int(round(size[1] * scale)), int(work_h * FIRST_SHARE))
     return work[0] + (work_w - width) // 2, work[1] + (work_h - height) // 2, width, height
+
+
+def snap_style(style: int) -> int:
+    """`style` (GWL_STYLE) with every bit Snap, Snap Assist and Win+Up need."""
+    return (style & 0xFFFFFFFF) | SNAP_STYLE
+
+
+def refit_allowed(normal: bool, arranged: bool, dpi: int, refit_dpis: set[int]) -> bool:
+    """Whether the smallest size may be set again: only on a plain (not snapped,
+    maximised or minimised) window, once per dpi, since Form.MinimumSize's setter
+    moves the window to its own bounds and that ends a snap and its Snap Assist."""
+    return normal and not arranged and dpi not in refit_dpis
 
 
 def oversized(current: tuple[int, int], asked: tuple[int, int], work: tuple[int, int, int, int] | None) -> bool:
@@ -192,6 +229,7 @@ class SnapWatch:
         self.lines = 0
         self.skipped = 0
         self.started = False
+        self.refit_dpis: set[int] = set()
         b = self.form.Bounds
         self._settled.append((b.X, b.Y, b.Width, b.Height))
 
@@ -215,6 +253,29 @@ class SnapWatch:
             logger.debug("app window: no per-window dpi, taking 96", exc_info=True)
             return 96
 
+    def arranged(self) -> bool:
+        """Snapped (IsWindowArranged, Windows 10 and later); False when unknown."""
+        try:
+            return bool(self.user32.IsWindowArranged(self.handle))
+        except (AttributeError, OSError, TypeError, ValueError):
+            return False
+
+    def _style(self) -> int:
+        try:
+            return int(self.user32.GetWindowLongW(self.handle, -16)) & 0xFFFFFFFF
+        except Exception:  # noqa: BLE001
+            return -1
+
+    def _ensure_style(self) -> bool:
+        """Put back any snap style bit missing (window's thread). True when it changed."""
+        style = self._style()
+        if style < 0 or snap_style(style) == style:
+            return False
+        self.user32.SetWindowLongW(self.handle, -16, snap_style(style))
+        self.user32.SetWindowPos(self.handle, 0, 0, 0, 0, 0, SWP_FRAME_ONLY)
+        logger.info("app window: snap styles put back (style %#x to %#x)", style, snap_style(style))
+        return True
+
     def _invoke(self, fn: Callable[[], None]) -> None:
         self.form.BeginInvoke(self.net["delegate"](fn))
 
@@ -234,7 +295,10 @@ class SnapWatch:
             size, rect, form = self.net["size"], self.net["rect"], self.form
 
             def apply() -> None:
-                form.MinimumSize = size(*want)
+                if first:
+                    self._ensure_style()
+                if (getattr(form.MinimumSize, "Width", None), getattr(form.MinimumSize, "Height", None)) != want:
+                    form.MinimumSize = size(*want)  # its setter moves the window: only when it changes
                 if bounds is not None:
                     form.Bounds = rect(*bounds)
 
@@ -255,10 +319,7 @@ class SnapWatch:
     def describe(self) -> str:
         f = self.form
         b = f.Bounds
-        try:
-            style = int(self.user32.GetWindowLongW(self.handle, -16)) & 0xFFFFFFFF
-        except Exception:  # noqa: BLE001
-            style = -1
+        style = self._style()
         flags = (
             "unknown" if style < 0 else ", ".join(
                 f"{name} {'yes' if style & bit == bit else 'no'}"
@@ -325,8 +386,16 @@ class SnapWatch:
             )
         ms = self.form.MinimumSize
         if self.want is not None and (getattr(ms, "Width", None), getattr(ms, "Height", None)) != self.want:
-            text += f"; smallest size had moved to {_wh(ms)}, set again"
-            self.fit()
+            dpi, arranged = self.dpi(), self.arranged()
+            normal = _is_normal(getattr(self.form, "WindowState", 0))
+            if refit_allowed(normal, arranged, dpi, self.refit_dpis):
+                self.refit_dpis.add(dpi)
+                text += f"; smallest size had moved to {_wh(ms)}, set again"
+                self.fit()
+            else:
+                text += f"; smallest size had moved to {_wh(ms)}, left ({'snapped' if arranged else 'not a plain window' if not normal else 'already set again at this dpi'})"
+        elif self.arranged():
+            text += "; snapped"
         return text
 
     def _line(self, text: str) -> None:
