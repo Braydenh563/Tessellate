@@ -8,7 +8,7 @@ const WIDTHS = (process.env.WIDTHS || '2560,1440,1280,1100,1024,900,768,600,390,
 (async () => {
   let worst = 0;
   for (const W of WIDTHS) {
-    const { browser, page } = await boot({ viewport: { width: W, height: 900 } });
+    const { browser, page } = await boot({ viewport: { width: W, height: 900 }, scale: Number(process.env.SCALE) || 1 });
     await page.evaluate(() => switchTab('chat'));
     await page.waitForTimeout(1500);
     // DOCKS=700,480: the dock itself narrowed at this width (a side panel open, a split window).
@@ -19,6 +19,13 @@ const WIDTHS = (process.env.WIDTHS || '2560,1440,1280,1100,1024,900,768,600,390,
       o.textContent = 'Inherited: gemma-3-12b-it-qat';
       document.querySelector('#chat-feature-model').dispatchEvent(new Event('change'));
     });
+    // PERSONA="Tired Wizard": a long persona name on the pill (the owner's 1960 screenshot).
+    if (process.env.PERSONA) await page.evaluate((name) => {
+      const sel = document.querySelector('#persona-select');
+      sel.add(new Option(name, name));
+      sel.value = name;
+      personaOptions.pill();
+    }, process.env.PERSONA);
     const r = await page.evaluate(() => {
       const strip = document.querySelector('.chat-dock-controls');
       const sr = strip.getBoundingClientRect();
@@ -39,7 +46,8 @@ const WIDTHS = (process.env.WIDTHS || '2560,1440,1280,1100,1024,900,768,600,390,
         .map((el) => (el.id || el.className).toString().slice(0, 30) + ':' + el.textContent.trim().slice(0, 24));
       const opener = document.querySelector('.select-shell:has(> #chat-feature-model) .select-opener')
         || document.querySelector('#chat-feature-model');
-      return { stripW: Math.round(sr.width), rows: Math.round(sr.height), over: Math.round(over * 10) / 10, who,
+      const pill = document.querySelector('#chat-voice-pill');
+      return { pill: pill && seen(pill) ? `${pill.textContent.trim()} [${Math.round(pill.getBoundingClientRect().width)}]` : 'moved', stripW: Math.round(sr.width), rows: Math.round(sr.height), over: Math.round(over * 10) / 10, who,
         model: opener && seen(opener) ? opener.textContent.trim() + ` [${opener.clientWidth}/${opener.scrollWidth}]` : 'moved',
         clipped };
     });

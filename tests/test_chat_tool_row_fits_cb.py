@@ -20,8 +20,11 @@ model), not a second persona or length control, so it stays: it gets its room.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from tests._css_paths import FORMER_10, sheets
+
+ROOT = Path(__file__).resolve().parents[1]
 
 CSS = re.sub(r"/\*.*?\*/", "", sheets(*FORMER_10), flags=re.S)
 
@@ -33,7 +36,7 @@ def _container(width: str) -> str:
 
 
 def _rule(block: str, selector_tail: str) -> str:
-    found = [m.group(2) for m in re.finditer(r"([^{}]*)\{([^}]*)\}", block) if m.group(1).strip().endswith(selector_tail)]
+    found = [m.group(2) for m in re.finditer(r"(?:(?<=[{}])|\A)([^{}]*)\{([^}]*)\}", block) if m.group(1).strip().endswith(selector_tail)]
     assert found, selector_tail
     return "\n".join(found)
 
@@ -56,3 +59,11 @@ def test_the_pill_sheds_its_words_where_the_toggles_do():
     """Under 35rem the toggles are squares; the pill keeps its mark and caret, its words in the accessible name."""
     rule = _rule(_container("35rem"), ".chat-voice-words")
     assert "display: none" in rule
+
+
+def test_the_pill_shows_the_whole_name_where_there_is_room():
+    """Not a fixed 12rem: the owner at 1960 saw "Tired Wizard · N..." with the strip half empty.
+    A share of the dock grows with it; the tooltip carries the whole name where it is still cut."""
+    assert "max-width: 35cqi" in _rule(CSS, ".chat-dock-controls .chat-voice-pill")
+    js = (ROOT / "frontend/js/chat-model-panel.js").read_text(encoding="utf-8")
+    assert "opener.title = `${named" in js

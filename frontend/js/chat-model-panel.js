@@ -224,7 +224,8 @@ personaOptions.pill = function chatVoicePill() {
   caret.setAttribute("aria-hidden", "true");
   opener.replaceChildren(mark, words, caret);
   opener.setAttribute("aria-label", `Persona and answer length: ${named.replace(" · ", ", ")}`);
-  opener.title = "Who answers, and how long the answers are";
+  //: The whole name where the words are cut (a narrow dock, a long persona name).
+  opener.title = `${named.replace(" · ", ", ")}: who answers, and how long the answers are`;
   const heading = wrap.querySelector(".menu-heading");
   wrap.addEventListener("click", () => (heading.textContent = personaHeading()), true);
   slot.replaceChildren(wrap);
