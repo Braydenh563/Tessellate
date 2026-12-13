@@ -48,6 +48,20 @@
     }
   }
 
+  //: The notes Hide unlinked takes off, and the switch says how many (1031 GR8: 141 of 506 went with
+  //: nothing on the control to say so). Lifted out of `renderGraphCanvas` for the size cap.
+  function gcHideOrphans(visibleNodes, visibleEdges) {
+    const hideOrphans = document.getElementById("graph-hide-orphans");
+    const connected = new Set();
+    for (const edge of visibleEdges) {
+      connected.add(edge.source);
+      connected.add(edge.target);
+    }
+    const loose = visibleNodes.filter((n) => !connected.has(n.id));
+    gcOrphansLabel(hideOrphans, loose.filter((n) => !n.isGroup).length);
+    return hideOrphans && hideOrphans.checked ? visibleNodes.filter((n) => connected.has(n.id)) : visibleNodes;
+  }
+
   //: "Hide 141 unlinked notes", or the plain words when there are none.
   function gcOrphansLabel(box, count) {
     const word = box?.closest("label")?.querySelector("span");
@@ -201,7 +215,8 @@ function gcKeepStraight(s, nodes) {
     // over it. The SVG path had the same race and answered it by clearing the
     // SVG; a canvas has nothing to clear, so the sequence number is the guard.
     if (sequence !== s.renderSeq) return;
-    const visitKey = gcVisitKey(s, data);
+    //: Read at once only when this visit could be kept (L-general-505); otherwise after the first frame.
+    const visitKey = visit && s.visitKey ? gcVisitKey(s, data) : null;
     if (visit && gcVisitHolds(s, visitKey)) return gcKeepVisit(s, reframe);
     s.visitKey = null;
     s.timing = { dataAt: performance.now(), firstFrame: 0, lastFrame: 0, frames: 0 };
@@ -211,6 +226,9 @@ function gcKeepStraight(s, nodes) {
       gcSetAutoFitDone(s, false);
       s.userZoomed = false;
     }
+    //: The read's own task has parsed and copied it: what follows starts a task of its own.
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
 
     //: Both reads before the first write below: apart, each paid its own style pass.
     gcReadTokens(s);
@@ -252,6 +270,8 @@ function gcKeepStraight(s, nodes) {
     gcLegendEdgeKey(data);
     gcLegendSizeKey();
     gcSelectionChanged(s);
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
 
     const ruleHides = !["category", "cluster", "topic"].includes(colourMode);
     let visibleNodes = data.nodes.filter(
@@ -273,19 +293,7 @@ function gcKeepStraight(s, nodes) {
       { threshold: gcSimilarityCutoff() }
     );
     s.simRange = gcSimRange(visibleEdges);
-    const hideOrphans = document.getElementById("graph-hide-orphans");
-    //: The switch says how many it takes off (1031 GR8: 141 of 506 went with
-    //: nothing on the control to say so).
-    {
-      const connected = new Set();
-      for (const edge of visibleEdges) {
-        connected.add(edge.source);
-        connected.add(edge.target);
-      }
-      const loose = visibleNodes.filter((n) => !connected.has(n.id));
-      gcOrphansLabel(hideOrphans, loose.filter((n) => !n.isGroup).length);
-      if (hideOrphans && hideOrphans.checked) visibleNodes = visibleNodes.filter((n) => connected.has(n.id));
-    }
+    visibleNodes = gcHideOrphans(visibleNodes, visibleEdges);
     if (!visibleNodes.length) {
       //: Filtered only when the data had notes: an empty notebook reaches this
       //: branch too, and said "All 0 notes are filtered out" (INBOX 472).
@@ -377,20 +385,10 @@ function gcKeepStraight(s, nodes) {
           return built;
         });
     const edges = s.tree ? s.tree.links : visibleEdges.map((e) => ({ ...e }));
-
-    s.byId = new Map(nodes.map((n) => [n.id, n]));
-    if (s.size === "full") graphSyncFocusChip();
-    s.adj = new Map(nodes.map((n) => [n.id, new Set()]));
-    for (const edge of edges) {
-      const from = edge.source && edge.source.id != null ? edge.source.id : edge.source;
-      const to = edge.target && edge.target.id != null ? edge.target.id : edge.target;
-      if (s.adj.has(from)) s.adj.get(from).add(to);
-      if (s.adj.has(to)) s.adj.get(to).add(from);
-      // Resolve to the node objects once, here, rather than on every frame.
-      edge.source = s.byId.get(from) || edge.source;
-      edge.target = s.byId.get(to) || edge.target;
-      edge._path2d = null;
-    }
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
+    //: Built aside and handed to `s` with the nodes below, so a hover between the tasks reads one map.
+    const { byId, adj } = gcIndex(nodes, edges);
     //: **A dot's size counts the notebook's links, not the lines drawn**
     //: (INBOX 1300 C37, the owner on the treemap: "the nodes are all the same
     //: size, should they be different??"). A treemap draws no lines, so every
@@ -405,7 +403,7 @@ function gcKeepStraight(s, nodes) {
         }
       }
     }
-    const degreeOf = (node) => (linkDegree.size ? linkDegree.get(node.id) || 0 : (s.adj.get(node.id) || { size: 0 }).size);
+    const degreeOf = (node) => (linkDegree.size ? linkDegree.get(node.id) || 0 : (adj.get(node.id) || { size: 0 }).size);
     let maxDegree = 0;
     for (const node of nodes) if (!node.isGroup) maxDegree = Math.max(maxDegree, degreeOf(node));
     //: Which category's cluster a note stands in, in the Clusters shape; null
@@ -428,9 +426,15 @@ function gcKeepStraight(s, nodes) {
     }
     const hubMin = gcHubSpokeMin(nodes.filter((node) => !node.isGroup).map((node) => node._links));
     for (const node of nodes) node._hub = !s.tree && !node.isGroup && node._links >= hubMin;
+    //: Seeded on the indexes built aside (`gcSeedBesideNeighbours` reads only `adj` and `byId`).
+    if (!s.tree) gcSeedSpiral({ adj, byId }, nodes, width, height);
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
+    s.byId = byId;
+    s.adj = adj;
+    if (s.size === "full") graphSyncFocusChip();
     //: Titles (and title plus category) that two notes or more share: `gcLabelText` adds where each is.
     gcDupTitles(s, nodes);
-    if (!s.tree) gcSeedSpiral(s, nodes, width, height);
     // Everything the worker could still be about is now gone: whatever it says
     // next is about the previous node array and is dropped on arrival.
     //: From the map that was there (`gcTweenFromPrior`): a computed layout
@@ -446,8 +450,10 @@ function gcKeepStraight(s, nodes) {
     graphAdjacency = s.adj;
     s.quadtreeDirty = true;
 
-    initGraphMinimap();
     initGraphViews();
+    //: The new map is whole on `s` here; the layout starts in a task of its own.
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
 
     if (s.tree) {
       gcStop(s);
@@ -479,6 +485,8 @@ function gcKeepStraight(s, nodes) {
         holdIfSettled: !viewPositions && visibleNodes.every((n) => Number.isFinite(prior.get(n.id)?.x)),
       });
     }
+    await gcYield();
+    if (sequence !== s.renderSeq) return;
 
     graphRenderStats({ nodes: visibleNodes, edges: visibleEdges }, colourMode, s.layoutKind, s);
     graphSyncTimeSlider(data, (cutoff) => {
@@ -493,14 +501,50 @@ function gcKeepStraight(s, nodes) {
     drawTrace();
     applyGraphHighlight();
     initGraphKeyboard();
-    //: A full paint, because this is exactly the moment the dots are wrong: a
-    //: different set of notes, at different places. A pan only ever moves the
-    //: rectangle (`graphMinimapFrame`), so nothing else on that path repaints
-    //: them, and the force layout's own repaint rides the worker's ticks, which
-    //: a computed layout does not have at all.
-    graphMinimapPaint();
     s.visitKey = visitKey;
     gcRequestDraw(s);
+    gcAfterFirstFrame(s, sequence, data, visitKey);
+  }
+
+  //: **The data step is four tasks, not one** (L-graph-80: 230 to 330 ms in one task at 4x CPU on
+  //: 2,000 notes). `scheduler.yield` keeps this render's place ahead of other queued work.
+  function gcYield() {
+    return globalThis.scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  //: Which note is linked to which, and the lines' ends resolved to the node objects once, here, rather than on every frame.
+  function gcIndex(nodes, edges) {
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const adj = new Map(nodes.map((n) => [n.id, new Set()]));
+    for (const edge of edges) {
+      const from = edge.source && edge.source.id != null ? edge.source.id : edge.source;
+      const to = edge.target && edge.target.id != null ? edge.target.id : edge.target;
+      if (adj.has(from)) adj.get(from).add(to);
+      if (adj.has(to)) adj.get(to).add(from);
+      edge.source = byId.get(from) || edge.source;
+      edge.target = byId.get(to) || edge.target;
+      edge._path2d = null;
+    }
+    return { byId, adj };
+  }
+
+  //: After the first frame, when the page is idle: the minimap's first wiring and its full paint (about
+  //: 40 ms each at 4x CPU on 2,000 notes), and the visit key, a JSON text of the whole read (L-graph-80).
+  //: A full paint, because this is exactly the moment the dots are wrong: a different set of notes, at
+  //: different places. A pan only ever moves the rectangle (`graphMinimapFrame`), and the force layout's
+  //: own repaint rides the worker's ticks, which a computed layout does not have at all.
+  function gcAfterFirstFrame(s, sequence, data, visitKey) {
+    const later = () => {
+      if (sequence !== s.renderSeq) return;
+      //: Its first wiring paints it (the corner it is in); after that, the paint is ours.
+      const wired = document.getElementById("graph-minimap-svg")?._wired;
+      initGraphMinimap();
+      if (wired) graphMinimapPaint();
+      //: Its own idle moment: a minimap paint and the key together were one 90 ms task.
+      idle(() => sequence === s.renderSeq && !visitKey && (s.visitKey = gcVisitKey(s, data)));
+    };
+    const idle = (fn) => (globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200));
+    idle(later);
   }
 
   //: The score range of the drawn similarity lines (the legend's key), lifted for the size cap.
@@ -527,7 +571,7 @@ function gcKeepStraight(s, nodes) {
   //: revealed (it still carries the arriving glow).
   function gcVisitHolds(s, key) {
     if (!s.shown || ["cluster", "topic", "age"].includes(graphColourMode()) || gcBoxResized(s)) return false;
-    return Boolean(s.visitKey === key && s.settledSig && s.settledSig === s.layoutSig && !s.layoutRunning && !s.tree && s.nodes.length && !graphGroups().length);
+    return Boolean(key && s.visitKey === key && s.settledSig && s.settledSig === s.layoutSig && !s.layoutRunning && !s.tree && s.nodes.length && !graphGroups().length);
   }
 
   //: A folded or hidden box (no size) keeps the canvas it had, as `gcResize` does.
