@@ -1211,5 +1211,5 @@
   }
 
   //: The file's surface: what other files call (L286).
-  Object.assign(window, { wbItemRotation, wbRotatePoint, wbBoxCenter, wbEdgePoint, wbPortFractions, wbAnchorPositions, wbAnchorPoint, wbNearestAnchor, wbSketchIsDrawable, wbForgetLinkItems, wbLinkItem, wbLinkCandidates, wbBoundArrowData, wbLinkCandidateAt, wbResolveLinkEndpoints, wbLinkCaps, wbLinkPathD, wbElbowRoute, wbCurveThroughSegs, wbCubicAt, wbWaypointInsert, WB_JUMP_STYLES, wbShaftPoints, wbApplyLineJumps, wbElbowEnds, wbLinkRouteName, wbLinkShape, wbJumpSize, wbLinkGap, WB_PORT_HIT_PX, wbShowAnchorHints, wbClearAnchorHints });
+  Object.assign(window, { wbItemRotation, wbRotatePoint, wbBoxCenter, wbEdgePoint, wbPointInItem, wbPortFractions, wbAnchorPositions, wbAnchorPoint, wbNearestAnchor, wbSketchIsDrawable, wbForgetLinkItems, wbLinkItem, wbLinkCandidates, wbBoundArrowData, wbLinkCandidateAt, wbResolveLinkEndpoints, wbLinkCaps, wbLinkPathD, wbElbowRoute, wbCurveThroughSegs, wbCubicAt, wbWaypointInsert, WB_JUMP_STYLES, wbShaftPoints, wbApplyLineJumps, wbElbowEnds, wbLinkRouteName, wbLinkShape, wbJumpSize, wbLinkGap, WB_PORT_HIT_PX, wbShowAnchorHints, wbClearAnchorHints });
 })();
