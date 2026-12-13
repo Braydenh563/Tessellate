@@ -32,7 +32,7 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_attach, chat_degrade, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
+from tessellate.api import chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
@@ -119,11 +119,6 @@ def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     return ChatResponse(**said)
 
 
-def _said(body) -> tuple[str, ...]:  # noqa: ANN001
-    """This chat's earlier questions, so the saved chat they are in is not listed as its own match (L-chat-664)."""
-    return tuple(turn.question for turn in body.history)
-
-
 def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
     if _composes_offline(body):
         return _composed_chat(body, session)
@@ -140,7 +135,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
         surface=ASK_SURFACE,
         # Row 23: the same time travel the stream takes.
         as_of=body.as_of,
-        locale=body.locale, widen=body.attempt, said=_said(body),
+        locale=body.locale, widen=body.attempt, said=chat_items.said_by(body),
     )
     #: This surface's own model, if one is set (model_manager.FEATURES).
     #: A view over the same manager, so everything downstream, the agent
@@ -290,7 +285,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         locale=req.body.locale,
         skip_search=early is not None,
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
-        said=_said(req.body),
+        said=chat_items.said_by(req.body),
     )
     prepared.update(follow_on=follow, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
     return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)

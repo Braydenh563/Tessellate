@@ -111,6 +111,11 @@ def _holding(session: Session, terms: list[str], kinds: list[str]) -> Matched:
     return [(k, found[k]) for k in dict.fromkeys(keys) if k in found and holds_every(f"{found[k]['title']} {found[k]['body']}", terms)]
 
 
+def said_by(body) -> tuple[str, ...]:  # noqa: ANN001
+    """This chat's earlier questions, so the saved chat they are in is not listed as its own match (L-chat-664)."""
+    return tuple(turn.question for turn in body.history)
+
+
 def _asked_here(found: dict, question: str, said: tuple[str, ...]) -> bool:
     """A chat or Ask turn this one repeats (one of its questions is this one, word for word) or
     continues (the chat whose first question is this chat's first, `said`): listing it would list
