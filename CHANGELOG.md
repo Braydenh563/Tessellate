@@ -157,6 +157,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
+- Graph: building a 2,000 note map after it loads runs in short steps under 70 ms instead of one 240 to 290 ms stall, and a map with saved positions is fitted to them before it shows (L-graph-80, L-graph-84).
 - Settings: the "On this page" button has room either side of its words under the hover tint (6.4px each side at 1440; the head stays one line, 36px).
 - Graph: the hidden first frame, drawn only to fit the map to its names, no longer paints, so opening a 2,000 note map spends about half as long before it shows (L-graph-81).
 - Shell: no lazily loaded sheet restyles the whole page when it lands. An audit of the 70 lazy sheets found two more rules keyed on no element: the Library reader's `::highlight(reading-find)` (in library-lazy.css; now in the highlight-tints sheet, loaded by the first find) and forced-colors-lazy.css's bare `:disabled` (now the form controls that can be disabled). The sheet module is renamed `LAZY_MODULES.highlightTints`, and tests/test_finder_open_restyle.py checks every lazy sheet.

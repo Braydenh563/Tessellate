@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 3 | 0 | 1 | 0 | 3 |
+| graph | 0 | 2 | 0 | 0 | 0 | 2 |
 | chat | 0 | 18 | 0 | 0 | 0 | 18 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,10 +17,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 3 | 0 | 0 | 2 | 3 |
-| all | 0 | 24 | 0 | 1 | 4 | 24 |
+| all | 0 | 23 | 0 | 0 | 4 | 23 |
 
 ## graph
-- [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
 - [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
 - [ ] **L-graph-83** `graph` open, S: The graph's rest layer band paint seats labels in one go. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: the hover-warm rest layer band paints still seat labels in one go: 18-41 ms per band, about 7 long tasks of 50-195 ms.
 
@@ -64,7 +63,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-530** `general` open, M: Red at hub head 8db500b8f: test_file_size_ratchet_l624 (help_topics_core 1421 > 1420, jobs 1122 > 1116), test_one_reader (composer_chat, composer_chips, composer_plan, composer_span, review_happened), test_repo_boundaries (api/wb_items.py:45 select), test_gold_answers (2), composer_five_1031 (3), leftovers_1029c (4), classes_1357, done_later_overview_f15, r3_1107, r3b_1108, note_flow_0432, code_audit_1206 (2), run_protocol. From c482b targeted run 1212. Evidence: same failure text on 8db500b8f and on the branch
 
 ## Owner calls
-- [ ] **L-graph-84** `graph` owner-call, M: Draw the graph's first frame from cached positions before the worker warms a layout. From L-graph-67 2026-12-13 lane D. Evidence: First visible frame 1.75-1.85 s after switchTab at 4x; the main thread idles about 1.2 s waiting for the worker. Drawing cached positions first conflicts with INBOX 738/775 (a fresh layout is warmed before it is shown). Recommendation, taken (standing order 3, 2026-12-13): when every shown note has a saved position, draw the first frame from the saved positions, fitted from them before the first paint (INBOX 738 allows a fit from the saved layout), and let the worker refine with motion (INBOX 775); otherwise keep warm-then-show.
 
 Rows only the owner can decide. A recommendation is taken per standing order 3 unless the row says it remakes a decision.
 
