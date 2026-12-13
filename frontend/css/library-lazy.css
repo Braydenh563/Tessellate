@@ -18799,12 +18799,17 @@ input[type="color"].wb-mixed {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  justify-content: flex-start;
   max-width: 14rem;
   padding-inline-end: var(--space-2);
 }
 .doc-tab-name {
+  /* The name takes the spare room and the x stays at the tab's end: a short tab
+     ("x", 72px) centred its label, so the x sat under the pointer's natural click. */
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
+  text-align: start;
   text-overflow: ellipsis;
 }
 .doc-tab-x {

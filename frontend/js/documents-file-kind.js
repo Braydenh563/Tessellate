@@ -253,6 +253,8 @@
     if (sidePref) docCodeSideFrom(sidePref, true);
     else if (typeof docKit !== "undefined" && docKit.tab) docCodeSideClose();
     applyDocGutter();
+    //: The status bar names the type and counts the text, so it follows every type sync (a new page, a switch): it kept the last file's "9 lines · JavaScript".
+    renderDocCounts();
 
     // A menu row, so it can say the whole thing rather than "⬇ .py".
     // `setLabel` because `textContent` here would wipe the icon element the

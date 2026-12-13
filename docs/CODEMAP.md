@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9810, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14584, test files 4259, tests 29707, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9810, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14584, test files 4259, tests 29711, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9810)
 
@@ -4792,11 +4792,11 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 |---|---|
 | `docBlankPlaceholder` | frontend/js/documents-file-kind.js:93 |
 | `docFileType` | frontend/js/documents-file-kind.js:66 |
-| `docMenuDone` | frontend/js/documents-file-kind.js:326 |
+| `docMenuDone` | frontend/js/documents-file-kind.js:328 |
 | `docTypeChoose` | frontend/js/documents-file-kind.js:77 |
 | `docTypeMount` | frontend/js/documents-file-kind.js:100 |
 | `docTypeSync` | frontend/js/documents-file-kind.js:142 |
-| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:429 |
+| `foldDocMenuGroup` | frontend/js/documents-file-kind.js:431 |
 | `loadDocFileTypes` | frontend/js/documents-file-kind.js:53 |
 | `syncDocFileType` | frontend/js/documents-file-kind.js:167 |
 
@@ -5687,14 +5687,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `docTabsClose` | frontend/js/documents-tabs.js:98 |
-| `docTabsNote` | frontend/js/documents-tabs.js:31 |
-| `docTabsRender` | frontend/js/documents-tabs.js:47 |
-| `labelOf` | frontend/js/documents-tabs.js:23 |
-| `nameTab` | frontend/js/documents-tabs.js:87 |
-| `onStripAux` | frontend/js/documents-tabs.js:137 |
-| `onStripClick` | frontend/js/documents-tabs.js:109 |
-| `onStripKey` | frontend/js/documents-tabs.js:119 |
+| `docTabsClose` | frontend/js/documents-tabs.js:106 |
+| `docTabsNote` | frontend/js/documents-tabs.js:35 |
+| `docTabsRender` | frontend/js/documents-tabs.js:52 |
+| `labelOf` | frontend/js/documents-tabs.js:27 |
+| `nameTab` | frontend/js/documents-tabs.js:94 |
+| `onStripAux` | frontend/js/documents-tabs.js:149 |
+| `onStripClick` | frontend/js/documents-tabs.js:120 |
+| `onStripKey` | frontend/js/documents-tabs.js:131 |
 | `read` | frontend/js/documents-tabs.js:18 |
 | `write` | frontend/js/documents-tabs.js:19 |
 
@@ -16154,7 +16154,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:10272 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:250 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1369 |
-| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19431 |
+| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19436 |
 | boot splash | frontend/css/00-tokens-shell.css:3295 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1331 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2879 |
@@ -16295,13 +16295,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1852 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2002 |
 | status and foot | frontend/css/sketch-pad.css:520 |
-| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19295 |
+| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19300 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2691 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:229 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:909 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5544 |
 | the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:682 |
-| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:19826 |
+| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:19831 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1626 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1313 |
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2566 |
@@ -16393,7 +16393,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5015 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12511 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:8414 |
-| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19457 |
+| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19462 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1615 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1791 |
 | the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:5158 |
@@ -16517,7 +16517,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 322 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 131 |
-| frontend/css/library-lazy.css | 19841 |
+| frontend/css/library-lazy.css | 19846 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/manual-lazy.css | 178 |
 | frontend/css/math-editor-lazy.css | 174 |
@@ -36709,7 +36709,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29707)
+## Tests (29711)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38214,7 +38214,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_doc_table_calc.py | 1 |
 | tests/test_doc_table_manage.py | 4 |
 | tests/test_doc_tables.py | 5 |
-| tests/test_doc_tabs_d52.py | 7 |
+| tests/test_doc_tabs_d52.py | 11 |
 | tests/test_doc_text_tools.py | 13 |
 | tests/test_doc_text_zoom_1111.py | 4 |
 | tests/test_doc_through_67.py | 2 |

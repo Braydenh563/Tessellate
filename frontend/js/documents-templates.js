@@ -557,6 +557,8 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
       if (!$("doc-title").value.trim()) $("doc-title").value = doc.title;
       renderDocList();
       $("doc-empty").classList.add("hidden");
+      //: The tab strip meets the record the moment it exists (it only hears `doc-shown` from a document opened from the list).
+      document.dispatchEvent(new CustomEvent("doc-made", { detail: doc }));
       return doc;
     })();
     try {

@@ -808,7 +808,7 @@
     docSetPlaceholder(docBlankPlaceholder());
     $("doc-saved").textContent = "";
     renderDocPreview();
-    renderDocStats();
+    renderDocStats(); renderDocCounts();
     renderDocOutline();
     renderDocProperties();
     renderDocComments();

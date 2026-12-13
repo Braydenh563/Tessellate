@@ -106,7 +106,7 @@ const ok = (n, c, d) => {
   await page.click('#doc-tabs .doc-tab[aria-selected="true"] .doc-tab-x');
   await page.waitForTimeout(1500);
   s = await state();
-  ok("the open tab's x drops it and opens its neighbour", s.labels.join("|") === "alpha.py|beta.js" && s.cur === ids.a, `${s.labels.join("|")} cur ${s.cur}`);
+  ok("the open tab's x drops it and opens its right neighbour", s.labels.join("|") === "alpha.py|beta.js" && s.cur === ids.b, `${s.labels.join("|")} cur ${s.cur}`);
   await open(ids.c);
   await page.focus('#doc-tabs .doc-tab[aria-selected="true"]');
   await page.keyboard.press("Delete");

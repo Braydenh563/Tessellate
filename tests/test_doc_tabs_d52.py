@@ -108,3 +108,45 @@ def test_the_unlisted_ids_are_dropped_not_offered() -> None:
     tab holds the id only: no title or text is stored in the browser."""
     assert "docs.some((d) => d.id === id)" in TABS
     assert "JSON.stringify(ids" in TABS
+
+
+def test_closing_the_open_tab_shows_its_right_neighbour_else_the_left() -> None:
+    """Blind tester: closing the open second tab of five showed the first.
+    After the splice the neighbour on the right sits at the same index; only
+    the last tab falls back to the one on its left."""
+    close = TABS[TABS.index("function docTabsClose(id) {") :]
+    close = close[: close.index("\n  }\n")]
+    assert "ids[Math.min(at, ids.length - 1)]" in close
+    assert "at - 1" not in close
+
+
+def test_the_label_sits_at_the_start_and_the_x_at_the_end_so_a_click_on_the_label_never_closes() -> None:
+    """A short tab ("x", 72px wide) centred its label, so the 24px x covered
+    the tab's middle and a plain click closed it. The name takes the spare
+    room (flex-grow) and the x stays at the end."""
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    start = css.index(".doc-tabs-row {")
+    block = css[start : css.index("\n/*", start)]
+    assert re.search(r"\.doc-tab-name \{[^}]*flex: 1 1 auto;[^}]*text-align: start;", block)
+    assert re.search(r"\.doc-tabs-row \.doc-tab \{[^}]*justify-content: flex-start;", block)
+
+
+def test_a_new_blank_page_has_its_tab_and_a_made_document_joins_the_strip() -> None:
+    """A blank page makes no record until it is written in (decided, dog1-1025
+    16), so its tab is a placeholder drawn from the page itself; the moment the
+    record is made `doc-made` adds the real tab at the end, which the strip
+    had missed (the made document was never announced)."""
+    assert '"doc-made"' in TABS and "blankOpen" in TABS
+    tpl = (JS / "documents-templates.js").read_text(encoding="utf-8")
+    body = tpl[tpl.index("async function ensureDocumentExists() {") :]
+    assert 'new CustomEvent("doc-made", { detail: doc })' in body[: body.index("\n  }\n")]
+
+
+def test_the_status_bar_is_redrawn_when_the_page_goes_blank_and_on_every_file_type_sync() -> None:
+    """Blind tester: a code file's "9 lines · 188 chars · JavaScript" stayed
+    after a new Markdown page, and a new Python page showed the old type."""
+    blank = DOCS[DOCS.index("function showNoDocument() {") :]
+    assert "renderDocCounts();" in blank[: blank.index("\n  }\n")]
+    kind = (JS / "documents-file-kind.js").read_text(encoding="utf-8")
+    sync = kind[kind.index("function syncDocFileType({ prose = true } = {}) {") :]
+    assert "renderDocCounts()" in sync[: sync.index("\n  }\n")]

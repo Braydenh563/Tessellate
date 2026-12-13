@@ -592,8 +592,9 @@ MID_TOPICS: list[dict] = [
             "left and right arrows on one, to switch; the file you leave is saved "
             "first and reopens where you were. The x on a tab closes it (it shows "
             "on the open tab and when you point at one), as do Delete on a "
-            "focused tab and a middle-click; closing the open tab shows its "
-            "neighbour."
+            "focused tab and a middle-click; closing the open tab shows the "
+            "one to its right (the one to its left when it was last). A new "
+            "empty page gets its tab at once."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
