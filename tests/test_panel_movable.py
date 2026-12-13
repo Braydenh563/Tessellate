@@ -271,10 +271,10 @@ def test_a_side_dock_pushes_the_app_aside_with_one_pref_and_two_controls() -> No
     assert 'prefs.get("panel-push", "on") !== "off"' in js
     assert "PANEL_PUSH_MIN" in js and "--dock-push-left" in js and "--dock-push-right" in js
     # the pages take the margins, eased with the motion token, none under reduced motion
-    #: `#app-main > *` became `> :where(.tab-page)` (L-ui-modernisation-467): every child of the main is a page, and a class keys the rule
+    #: `#app-main > *` became `> :where([role="tabpanel"])` (L-ui-modernisation-467): every child of the main is a tab page (8 of 8, index.html), and an attribute keys the rule
     #: so Blink does not try it on every element, at the same specificity (1,0,0); the declarations are unchanged.
-    assert "#app-main > :where(.tab-page)" in css and "#app-main > *" not in css and "margin-inline: var(--dock-push-left, 0px) var(--dock-push-right, 0px)" in css
-    assert "transition: margin-inline var(--ui-base)" in css and ':where(:root[data-motion="reduced"]) #app-main > :where(.tab-page)' in css
+    assert '#app-main > :where([role="tabpanel"])' in css and "#app-main > *" not in css and "margin-inline: var(--dock-push-left, 0px) var(--dock-push-right, 0px)" in css
+    assert "transition: margin-inline var(--ui-base)" in css and ':where(:root[data-motion="reduced"]) #app-main > :where([role="tabpanel"])' in css
     # the head button and the Settings row
     assert 'push.className = "icon-only ghost small dialog-head-btn panel-push"' in js
     assert 'push.setAttribute("aria-label", "Move the app aside while docked")' in js
