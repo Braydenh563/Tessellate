@@ -45,7 +45,9 @@
 #nm-buddy[data-pose]:not([data-pose="sit"]),
 #nm-buddy[data-pose]:not([data-pose="sit"])::before,
 #nm-buddy[data-pose]:not([data-pose="sit"])::after,
-#nm-buddy[data-pose]:not([data-pose="sit"]) :is(.nm-buddy-char, .nm-buddy-face, .nm-say),
+#nm-buddy[data-pose]:not([data-pose="sit"]) .nm-buddy-char,
+#nm-buddy[data-pose]:not([data-pose="sit"]) .nm-buddy-face,
+#nm-buddy[data-pose]:not([data-pose="sit"]) .nm-say,
 #nm-buddy[data-pose]:not([data-pose="sit"]) .nm-buddy-face::after { --nmb-edge: 89px; }
 
 /* **And the size passes down by `inherit`** (L-ui-modernisation-388): `nameMarkBuddySetSize` writes `--nmb-scale`

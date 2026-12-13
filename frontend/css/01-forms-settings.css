@@ -3812,7 +3812,9 @@ html.modal-open body {
 /* The same for every round holder of a face: the persona rows (Settings >
    Personas, the chat's picker) and your profile's (the owner: "in Settings
    > Personas, the Atlas avatar spills outside its black circle"). */
-:is(.persona-mark, .profile-mark) > :is(.name-mark, .nm-atlas, svg) {
+:is(.persona-mark, .profile-mark) > .name-mark,
+:is(.persona-mark, .profile-mark) > .nm-atlas,
+:is(.persona-mark, .profile-mark) > svg {
   clip-path: circle(50%);
 }
 

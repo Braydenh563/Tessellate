@@ -1000,7 +1000,8 @@ body.scroll-top-visible #library-view-skills {
 /* The picture is an `<svg>` or, once the board has a stored thumbnail, an
    `<img>` (INBOX 1317): both carry `.board-minimap`. Naming only `svg` left
    the image in the title's track (INBOX 1331). */
-.library-grid:not(.library-list) .library-board-card > :is(.board-minimap, .library-card-meta) {
+.library-grid:not(.library-list) .library-board-card > .board-minimap,
+.library-grid:not(.library-list) .library-board-card > .library-card-meta {
   grid-column: 1 / -1;
 }
 
@@ -6586,7 +6587,8 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 /* The document strip's group, trimmed when it would sit alone on a row
    (`trimDocToolbarGroup`): the layout and collapse buttons are rows of the
    document's own ⋯ menu, and line numbers stays on the strip. */
-.doc-toolbar.is-group-trimmed > .doc-toolbar-tools > :is(.doc-toolbar-layout, .doc-toolbar-collapse) {
+.doc-toolbar.is-group-trimmed > .doc-toolbar-tools > .doc-toolbar-layout,
+.doc-toolbar.is-group-trimmed > .doc-toolbar-tools > .doc-toolbar-collapse {
   display: none;
 }
 
@@ -15091,7 +15093,8 @@ sheet-host.doc-history-dialog {
   text-align: center;
 }
 
-.wb-board-menu :is(.wb-menu-item, .wb-menu-row) {
+.wb-board-menu .wb-menu-item,
+.wb-board-menu .wb-menu-row {
   min-height: max(2.25rem, var(--target-min));
   padding-block: 0;
 }
