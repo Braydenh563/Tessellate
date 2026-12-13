@@ -20,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from tessellate.ai import composer_records, realise
+from tessellate.ai import composer_records, note_recency, realise
 from tessellate.ai.composer_records import Fetch, Query, Source, Where
 
 #: A list answer names at most this many rows; the sentence says how many there were.
@@ -358,14 +358,15 @@ def published(res: Result) -> dict:
     }
 
 
-def answer(question: str, today: date, sources: list[Source], fetch: Fetch) -> Result | None:
-    """The question's answer when it is a query over a known source and asks what only a query answers."""
+def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, asked: bool = False) -> Result | None:
+    """The question's answer when it is a query over a known source and asks what only a query answers. `asked`:
+    the model called for a records query (`query_records`), so a counted recency list is the reader's too."""
     q = composer_records.parse(question, today, sources)
     if q is None:
         return None
     by_name = {s.name: s for s in sources}
     src = by_name[q.table]
-    if not (q.exacting or (src.say and (q.structured or q.count))) or _left_to_others(question, q, src):
+    if not (q.exacting or (src.say and (q.structured or q.count))) or _left_to_others(question, q, src, asked=asked):
         return None
     return run(q, by_name, fetch, today)
 
@@ -377,7 +378,7 @@ least few some these those of 's""".split()) | frozenset(composer_records._NUMBE
 _KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(?:table|spreadsheet|grid)s?\b", re.I)
 
 
-def _left_to_others(question: str, q: Query, src: Source) -> bool:
+def _left_to_others(question: str, q: Query, src: Source, *, asked: bool = False) -> bool:
     """A notes ask the reader would answer short of what it says, left to the composer's own readers, which
     read all of it (hub regressions 2026-12-13): a word before "notes" it cannot place ("my 2 latest baking
     notes", "sum up my biology notes"), a subject or a tag, category or word filter with nothing a query adds
@@ -390,7 +391,11 @@ def _left_to_others(question: str, q: Query, src: Source) -> bool:
     before = [words[i - 1] for i, w in enumerate(words) if i and w in src.noun]
     if any(not (w.isdigit() or w in _BEFORE_NOUN) for w in before) or _KIND_TABLE.search(question):
         return True
-    shaped = bool(q.limit or q.offset or q.sort or q.group or q.join or q.shape == "table" or q.columns)
+    laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)
+    recent = None if asked else note_recency.recency(question)
+    if recent is not None and recent.said_count and not laid_out:
+        return True  # "my 3 oldest notes", "my 2 newest notes about baking": the recency reader's counted list
+    shaped = bool(q.limit or q.offset or q.sort or laid_out)
     plain_filter = bool(q.where) and all(w.op in ("=", "like", "starts", "ends") and w.column in ("", "tags", "category") for w in q.where)
     if not shaped and (plain_filter or q.subject):
         return True

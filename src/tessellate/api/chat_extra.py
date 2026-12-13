@@ -144,7 +144,7 @@ def _near(session: Session):  # noqa: ANN202
     return near
 
 
-def record_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+def record_events(session: Session, question: str, *, now: datetime, asked: bool = False) -> list[dict] | None:
     """A question read as a query over the notebook's records ("the last 12 notes I wrote", "every time I changed my
     mind about X", "my decisions in December as a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75).
     The event carries the rows as `result` for the layouts (`composer_query.published`)."""
@@ -159,7 +159,7 @@ def record_events(session: Session, question: str, *, now: datetime) -> list[dic
     fetch = composer_extra.composer_records.Fetch(notes=notes, goals=lambda: _goals(session), documents=lambda: _documents(session),
                                                   links=lambda: _links(session), meaning=_near(session))
     try:
-        res = engine.answer(question, now.date(), composer_extra.composer_sources.SOURCES, fetch)
+        res = engine.answer(question, now.date(), composer_extra.composer_sources.SOURCES, fetch, asked=asked)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the records reader failed")
         return None
