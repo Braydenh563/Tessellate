@@ -204,8 +204,9 @@ def _found_said(found: list[tuple[str, object]]) -> str:
     return lead
 
 
-#: "List my boards in a table": the records reader's table of the kind, never a find for the word "table" (L-chat-636).
-_AS_TABLE = re.compile(r"\b(?:as|in|into) (?:a )?table\b", re.I)
+#: "List my boards in a table", "the board with the most things on it": the records reader's table or measure of the
+#: kind, never a find for the words "table" or "most" (L-chat-636).
+_AS_TABLE = re.compile(r"\b(?:as|in|into) (?:a )?table\b|\bwith the (?:most|fewest|least|biggest|smallest|largest|highest|lowest)\b", re.I)
 
 
 def find(session: Session, typed: str, today: date, titled: bool = False) -> list[dict] | None:
