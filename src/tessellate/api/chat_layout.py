@@ -15,11 +15,17 @@ The Statistics tiles stay `reply_panel`'s ("statistics"), which reads the live p
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from datetime import date
+from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
 from tessellate.ai import answer_layout
+from tessellate.api.chat_request import _event
+
+if TYPE_CHECKING:
+    from tessellate.api.chat_request import _StreamRequest, _Turn
 
 _NOTE_LINK = re.compile(r"#/notes/(\d+)")
 _MD_TABLE = re.compile(r"^\|.*\|\s*$", re.M)
@@ -235,3 +241,13 @@ def records_events(session: Session, result: dict, answer_text: str) -> list[dic
     """The `panel` event for a records answer's block, or none."""
     block = answer_layout.clean(records_layout(session, result, answer_text))
     return [answer_layout.event(block)] if block else []
+
+
+def settle(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
+    """The answer's layout, read from its full words; when it is the note cards of a list said in words too, the
+    words come down to their lead line (L-chat-641), before grounding reads them, as the greeting trim does."""
+    drawn = prepared["layout_events"] = layout_events(req.session, prepared, t.answer_text, named=req.body.open_note_id not in req.body.note_ids)  # an open note is asked about, not named
+    drawn = drawn or sent(prepared)
+    if short := lead(drawn[0]["layout"] if drawn else None, t.answer_text):
+        t.answer_text, t.exact_grounding = short, []  # the rows' marks were offsets into the list
+        yield _event({"type": "answer_final", "text": short})

@@ -138,3 +138,12 @@ def test_one_note_or_a_question_without_a_window_carries_neither(client, noteboo
 def test_a_note_open_in_the_page_is_asked_about_not_drawn_as_a_record(client, notebook):
     out = _ask(client, "what is in this note", use_tools=False, open_note_id=notebook["Project sync"])
     assert "record" not in [p["layout"]["kind"] for p in out.get("panel", []) if p["panel"] == "layout"]
+
+
+def test_chat_page_takes_the_final_text_of_a_one_step_answer():
+    # Without this the one-line lead never reached Chat: the words stayed long.
+    stream = frontend_text("chat-turn-stream.js")
+    agent = frontend_text("chat-turn-agent.js")
+    assert "onAnswerFinal: (event) => timeline.replaceAnswer(event.text)" in stream
+    assert "replaceAnswer(text) {" in agent
+    assert "answerSteps.length !== 1" in agent

@@ -369,6 +369,14 @@
         step.raw += delta;
         step.render(step.raw);
       },
+      //: The server's final text for a one-step answer (`answer_final`): a trimmed
+      //: reply, or a one-line lead above the cards it drew. Several steps are left
+      //: alone, as the final text is one string and cannot say which step it is.
+      replaceAnswer(text) {
+        if (answerSteps.length !== 1 || !text) return;
+        answerSteps[0].raw = text;
+        answerSteps[0].render(text);
+      },
       // A tool call is a row inside the current step group, see `ensureGroup`.
       tool(node) {
         foldEarlierThinking();

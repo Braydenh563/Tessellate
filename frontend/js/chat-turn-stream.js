@@ -173,6 +173,7 @@
           status.textContent = "The model is writing…";
           chatScrollToEnd();
         },
+        onAnswerFinal: (event) => timeline.replaceAnswer(event.text),
         onTool: (event) => {
           clearPending();
           //: The fallback strips the failed call's own icon token before

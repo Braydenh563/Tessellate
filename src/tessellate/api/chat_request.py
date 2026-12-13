@@ -907,8 +907,6 @@ class _Turn:
     written_by_app: bool = False
     shape: str | None = None
     sent_kinds: set = field(default_factory=set)
-    #: The answer layout's `panel` events, read from the full words before they shorten to a lead (L-chat-641).
-    layout: list = field(default_factory=list)
     model_checks: dict | None = None
 
 
