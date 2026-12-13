@@ -343,6 +343,7 @@ PROJECTIONS: dict[str, tuple[_Where, ...]] = {
     # has a page in this app. Listing them here rather than leaving them out
     # is the point of the table: the coverage test reads it.
     "count_notes": (),  # numbers
+    "read_records": (),  # rows and a layout the page draws as a block under the answer (agent_events), not openable cards
     "list_tags": (),  # tag names and counts
     "list_categories": (),  # category names and counts
     "notebook_overview": (),  # both of the above

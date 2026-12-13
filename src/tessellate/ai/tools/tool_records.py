@@ -1,4 +1,4 @@
-"""`query_records` (L-chat-634, the owner 2026-12-13: "the ai should be able to do the same and better in the
+"""`read_records` (L-chat-634, the owner 2026-12-13: "the ai should be able to do the same and better in the
 same cool ui layouts"): the records engine (`composer_query`, lane Q) as a tool. The model asks the question in
 words; the app reads it, runs it over the notebook's records and hands back the sentence, the rows and the
 layout the page draws under the answer. The figures are the app's, the same as with no model (CHAT_PLAN
@@ -33,7 +33,7 @@ def _rows(result: dict) -> list[dict]:
     return [{**{k: r.get(k) for k in keys}, **({"id": r["_note"]} if r.get("_note") is not None else {})} for r in (result.get("rows") or [])[:MAX_ROWS]]
 
 
-def _query_records(session: Session, args: dict) -> dict:
+def _read_records(session: Session, args: dict) -> dict:
     question = str(args.get("question") or "").strip()
     if not question:
         raise ToolError("Give the question in words, for example: the last 12 notes I wrote")
@@ -61,10 +61,10 @@ def _query_records(session: Session, args: dict) -> dict:
 
 RECORDS_SPECS = (
     ToolSpec(
-        "query_records",
-        "Rows from the notebook's records for a question in words: newest notes, notes per category, "
+        "read_records",
+        "Read rows from the notebook's records for a question in words. Newest notes, notes per category, "
         "decisions or goals in a month, as a list or table. The app counts; the page shows the rows.",
         {"type": "object", "properties": {"question": {"type": "string", "description": "The ask in words, e.g. the last 12 notes I wrote"}}, "required": ["question"]},
-        _query_records,
+        _read_records,
     ),
 )

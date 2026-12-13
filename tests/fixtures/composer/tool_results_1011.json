@@ -3000,7 +3000,7 @@
     }
    }
   ],
-  "query_records": [
+  "read_records": [
    {
     "args": {
      "question": "the last 12 notes I wrote"
