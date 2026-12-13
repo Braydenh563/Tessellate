@@ -66,7 +66,7 @@ from tessellate.ai.composer_digest_members import (
     _offer,
     _pool,
     _subject,
-    a_list, only_one_line,
+    a_list, asks_its_items, only_one_line,
 )
 from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
 from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views, then_said
@@ -1203,7 +1203,7 @@ def _compose_body(out: _Out, kind: str, asked: str, members: list, facts: list[F
     many = kind in ("overview", "likes") and len(members) >= 2
     if many:
         _overview(out, asked, members, facts, today, kind)
-    elif kind in ("overview", "likes") and (listed := a_list(members[0], facts)):
+    elif asks_its_items(kind, asked) and (listed := a_list(members[0], facts)):
         out.lines.append(said := listed[0].body.rstrip(".") + ".")
         out.rows.append(_row(said, listed[0]))
     elif kind in ("overview", "likes") and (told := _narrate(out, members[0], facts, today)):

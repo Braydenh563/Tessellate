@@ -99,7 +99,7 @@ _BASE = {
     "learned": ("you learned that",),
     "noted": ("you noted", "you wrote down", "you jotted down"),
     "set_task": ("you gave yourself {obj} to {verb}", "you set yourself {obj} to {verb}"),
-    "meant": ("you planned to",),
+    "meant": ("you planned to",), "reminded": ("you reminded yourself to",),
     #: A note's own sections said as its shape (INBOX 1301 D5: "Your first
     #: Phase note has the Opener" read four sections of one note as four notes).
     "in_parts": "it's in {count} {kind}: {names}",

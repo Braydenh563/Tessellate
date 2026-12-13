@@ -394,6 +394,14 @@ def _gists(members: list, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001
     return out
 
 
+#: An overview, a likes ask, or "what is on my shopping list" (L-chat-658): the list itself is asked for.
+_ITS_ITEMS = lazy_compile(r"^\W*what(?:'s| is| are)? (?:on|in) (?:my|the|our) ", re.I)
+
+
+def asks_its_items(kind: str, question: str) -> bool:
+    return kind in ("overview", "likes") or bool(_ITS_ITEMS.match(question or ""))
+
+
 def a_list(view, facts: list[Fact]) -> list[Fact]:  # noqa: ANN001
     """A note that is a list, said as its count and first items in plain words, never quoted whole with an
     "Also:" run under it (the owner, 2026-12-13: a checklist "was a little hard to read")."""
