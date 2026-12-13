@@ -621,3 +621,11 @@ def cites_a_date(text: str) -> bool:
 def names_an_amount(text: str) -> bool:
     """True when `text` holds a money, percent, time or distance or weight figure."""
     return bool(_AMOUNT_WORD.search(text or ""))
+
+
+_DAY_FIRST = lazy_compile(r"(?:on\s+)?(?:\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|next|this|tomorrow|today)[a-z]*\b)", re.I)
+
+
+def opens_on_day(body: str) -> bool:
+    """A body that opens on its day ("24 November", "on Friday") may take its label in front (L-chat-613)."""
+    return bool(_DAY_FIRST.match(body or ""))
