@@ -27571,7 +27571,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_cs` | src/tessellate/api/chat_service_first.py:37 |
 | `_deck_review_events` | src/tessellate/api/chat_service_first.py:226 |
 | `_early_events` | src/tessellate/api/chat_service_first.py:44 |
-| `_exact_events` | src/tessellate/api/chat_service_first.py:367 |
 | `_exact_note_events` | src/tessellate/api/chat_service_first.py:462 |
 | `_extra_events` | src/tessellate/api/chat_service_first.py:305 |
 | `_first_events` | src/tessellate/api/chat_service_first.py:408 |
@@ -27585,6 +27584,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_planned_tail` | src/tessellate/api/chat_service_first.py:210 |
 | `_pre_answer_events` | src/tessellate/api/chat_service_first.py:110 |
 | `_quiz_events` | src/tessellate/api/chat_service_first.py:357 |
+| `_quiz_or_topic_events` | src/tessellate/api/chat_service_first.py:367 |
 | `_quiz_said` | src/tessellate/api/chat_service_first.py:343 |
 | `_quiz_turn` | src/tessellate/api/chat_service_first.py:351 |
 | `_soon_said` | src/tessellate/api/chat_service_first.py:330 |
