@@ -73,7 +73,7 @@ function autoGrow(el) {
   }
   delete el.dataset.autogrowPending;
   if (el.dataset.resizing) return; // a grabber drag is in progress; it wins
-  if (autoGrowStillFits(el)) return;
+  if (autoGrowStillFits(el) || autoGrow.unchanged(el)) return;
   // Reset first: without it the height only ever ratchets upwards, because
   // scrollHeight is measured against the height already set.
   el.style.height = "auto";
@@ -146,6 +146,7 @@ function autoGrow(el) {
   el._autoGrownValue = el.value;
   el._autoGrownFor = autoGrowInputs(el);
   el.style.overflowY = overflows ? "auto" : "hidden";
+  el._autoGrownTrimmed = false;
   // What this function chose, so a later resize can be told apart from a drag
   // by the user: the two are indistinguishable to a ResizeObserver otherwise.
   el.dataset.autoHeight = String(next);
@@ -181,6 +182,16 @@ function autoGrowStillFits(el) {
   el._autoGrownValue = now;
   return true;
 }
+
+//: **The same text at the same width is already fitted** (L-general-545). A Chat arrival fitted the composer three
+//: times (the focus listener, `refitComposer`, the suggestions' refit), each a height write then a read: 2 to 8ms
+//: apiece at 4x CPU. A box measured on screen, with the text and the inputs of that measure, the height it was given,
+//: and no trim by the dock's fit, is already what the full path would produce: three reads, no write.
+autoGrow.unchanged = function autoGrowUnchanged(el) {
+  if (el._autoGrownValue !== el.value || el._autoGrownTrimmed || el.dataset.autogrowPending) return false;
+  if (!el.dataset.autoHeight || el.style.height !== `${el.dataset.autoHeight}px`) return false;
+  return el._autoGrownFor === autoGrowInputs(el);
+};
 
 //: Everything besides the text that a grown box's height depends on: its
 //: width (`offsetWidth`, which a scrollbar appearing does not change), the
@@ -258,6 +269,7 @@ function fitComposerToDock(box) {
     // decide whether a height change was a drag, and a trim must never be
     // recorded as one: that is how a preference gets eaten.
     box.dataset.autoHeight = String(next);
+    box._autoGrownTrimmed = true;
     box.style.height = `${next}px`;
     box.style.overflowY = box.scrollHeight > next ? "auto" : "hidden";
   }

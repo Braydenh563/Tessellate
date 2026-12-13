@@ -44,9 +44,15 @@
     host.appendChild(svg);
     document.body.appendChild(host);
     const base = {};
+    //: **Every probe is in the tree before the first is read** (L-general-539: each tag was appended and then read, 23
+    //: style recalcs, 27ms at 4x CPU): one write pass, then the reads, which share one recalc.
+    const probes = [];
     for (const tag of ["span", "svg", "g", "path", "ellipse", "rect", "circle", "title", "defs", "linearGradient", "radialGradient", "stop", "filter", "clipPath", "mask", "use", "polygon", "line", "polyline"]) {
       const el = tag === "span" ? document.createElement("span") : document.createElementNS(ns, tag);
       (tag === "span" || tag === "svg" ? host : svg).appendChild(el);
+      probes.push([tag, el]);
+    }
+    for (const [tag, el] of probes) {
       const cs = getComputedStyle(el);
       base[tag] = {};
       for (const p of ATLAS_FLAT_PROPS.html.concat(ATLAS_FLAT_SVG)) base[tag][p] = cs.getPropertyValue(p);

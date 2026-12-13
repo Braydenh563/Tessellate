@@ -85,6 +85,17 @@
     //: (`nameMarkBuddyGo`) restyle the figure's 950 elements, and the controls read after them paid for that,
     //: 59 to 94ms forced at 4x on a resized Dashboard.
     const over = nameMarkBuddyRefitClear(null, [x, y]);
+    //: **Over a control, it is placed before it is put** (L-general-544: the clamp's write came first, and the placement's own
+    //: reads of the controls (`nameMarkBuddyObstacles`) laid that write out inside the observer's callback: 275ms of forced
+    //: style over eight resizes at 4x). The placement chooses where it goes from the clamped spot, as it did, and the clamp is
+    //: written only if that left it outside the window.
+    if (over) {
+      placeNameMarkBuddy(buddy, false, [x, y]);
+      const px = Math.round(Math.min(Math.max(0, nmb.x), innerWidth - NMB_W));
+      const py = Math.round(Math.min(Math.max(0, nmb.y), innerHeight - NMB_H));
+      if (px !== nmb.x || py !== nmb.y) nameMarkBuddyPut(buddy, px, py);
+      return;
+    }
     if (x !== nmb.x || y !== nmb.y) {
       const dx = nmb.x - x;
       const dy = nmb.y - y;
@@ -93,8 +104,7 @@
       //: under itself (unless far: a poof, as anywhere).
       if (Math.hypot(dx, dy) > NMB_GLIDE_PX && typeof buddy.animate === "function" && !(nmb.anim && nmb.anim.playState === "running")) nameMarkBuddyGo(buddy, dx, dy, nmb.spot || {}, false);
     }
-    if (over) placeNameMarkBuddy(buddy, false, [nmb.x, nmb.y]);
-    else nameMarkBuddyQueuePlace();
+    nameMarkBuddyQueuePlace();
   }
 
   //: **Reflowed over a control, it moves now** (INBOX 521, perchall.js: the
