@@ -200,7 +200,7 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
       //: button that appears to do nothing because the explicit widths win.
       clearTableSizes();
       block.dataset.tableView = on ? "fit" : "actual";
-      if (block.classList.contains("is-full")) requestAnimationFrame(syncScrollStop);
+      if (block.classList.contains("is-full")) syncScrollStop();
     },
     () => !block.classList.contains("is-full")
   );
@@ -233,9 +233,12 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
   //: the whole body). The scroll box is a tab stop so a keyboard can scroll it
   //: (axe scrollable-region-focusable); in full view a table that fits has
   //: nothing to scroll, so Tab goes from the close to the page's next control.
-  const syncScrollStop = () => {
-    scroller.tabIndex = scroller.scrollHeight > scroller.clientHeight || scroller.scrollWidth > scroller.clientWidth ? 0 : -1;
+  const scrolls = () => scroller.scrollHeight > scroller.clientHeight || scroller.scrollWidth > scroller.clientWidth;
+  const syncScrollStop = (overflowing = scrolls()) => {
+    scroller.tabIndex = overflowing ? 0 : -1;
   };
+  //: The window's size changes what scrolls; a job in the one resize phase while the view is open.
+  let stopResize = null;
   //: **A panel with no visible way out is a panel people hard-refresh out of**
   //: (INBOX 239, the owner: "I opened up the table full view but there was no
   //: way to close it so I had to hard refresh the app"). Two things were true
@@ -277,7 +280,8 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
     stripTableSizes();
     scrim?.remove();
     scrim = null;
-    window.removeEventListener("resize", syncScrollStop);
+    stopResize?.();
+    stopResize = null;
     //: A bubble's table scrolls sideways whenever it is wider than the bubble.
     scroller.tabIndex = 0;
     setTableView(bubbleView());
@@ -336,8 +340,8 @@ function buildTableBlock(scroller, headers, bodyRows, rawTable, shell = null) {
     //: lands on the way out first.
     close.focus();
     document.addEventListener("keydown", onKey, true);
-    requestAnimationFrame(syncScrollStop);
-    window.addEventListener("resize", syncScrollStop);
+    syncScrollStop();
+    stopResize = onViewportResize({ read: scrolls, write: syncScrollStop });
   });
   //: **One Copy button and a ⋯ for the rest** (INBOX 188, the owner: "the
   //: table button option rendering needs to be fixed or refined, especially

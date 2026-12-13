@@ -1,4 +1,6 @@
-"""The table full view (the owner, 2026-12-13, "idk why it is like this": a
+"""Source text: the CSS rules and the builder's source, since the colours, sizes and focus are measured by a browser sweep, not a unit test.
+
+The table full view (the owner, 2026-12-13, "idk why it is like this": a
 chat answer's table opened full size in light theme showed a flat grey body,
 monospace cells, an uppercase label, a 2px ring round the whole body and 75%
 empty space under a three-row table).
@@ -25,7 +27,7 @@ JS = (ROOT / "frontend" / "js" / "table-block.js").read_text(encoding="utf-8")
 
 def _rule(text: str, selector: str) -> str:
     bare = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", bare):
+    for m in re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", bare):
         if selector in [s.strip() for s in m.group(1).split(",")]:
             return m.group(2)
     raise AssertionError(f"no rule for {selector}")
@@ -67,7 +69,8 @@ def test_the_body_is_a_tab_stop_only_when_it_scrolls() -> None:
     when there is something to scroll (axe scrollable-region-focusable), and
     gets its stop back on the way out."""
     assert "const syncScrollStop = " in JS
-    assert "scroller.tabIndex = scroller.scrollHeight > scroller.clientHeight || scroller.scrollWidth > scroller.clientWidth ? 0 : -1" in JS
+    assert "scroller.scrollHeight > scroller.clientHeight || scroller.scrollWidth > scroller.clientWidth" in JS
+    assert "onViewportResize({ read: scrolls, write: syncScrollStop })" in JS and "stopResize?.()" in JS
     assert "scroller.tabIndex = 0;" in JS
 
 
