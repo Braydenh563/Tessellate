@@ -346,7 +346,7 @@ def compose(
         answer = lambda pool: _answer_turn(question, pool, today=today, recent=recent, embed=embed, said=said, previous=previous, voice=voice, now=now, salt=salt,  # noqa: E731
                                             turn=turn, dialogue=dialogue, prefer=prefer)
         result = composer_retry.varied(answer(notes), notes, answer) if retry else answer(notes)
-        result = offered(result, asked)
+        result = offered(result, asked, framed=any((previous, getattr(dialogue, "history", None))))
         result = _acknowledged(result, asked, voice=composer_tables.voice_of(voice), seed=f"{asked.strip().lower()}:{salt}:{turn}",
                                history=dialogue.history if dialogue is not None else [{"answer": previous}], previous=previous, known=words, names=names)
     finally:

@@ -99,7 +99,7 @@ MOVED_OUT = {
     "app-palette.js": ("palette-notes.js", "palette-utility.js", "palette-objects.js",),
     "lightbox-view.js": ("lightbox-film.js", "lightbox-zoom.js", "lightbox-pages.js", "lightbox-read.js", "lightbox-doc.js", "lightbox-keys.js",),
     "documents-cm.js": ("documents-cm-widgets.js",),
-    "reply-kit.js": ("reply-calc-tex.js", "reply-calc-panes.js",),
+    "reply-kit.js": ("reply-calc-tex.js", "reply-calc-panes.js", "reply-layout.js",),
     "chat-turn.js": ("chat-turn-stream.js", "chat-turn-after.js", "chat-turn-agent.js",),
     "answer-kit.js": ("answer-cite.js", "answer-ground.js", "answer-tools.js", "answer-foot.js",),
     "ai-tools.js": ("task-steps.js", "chat-tasks.js", "improve-panel.js", "feature-model-sheet.js", "gesture-kit.js", "answer-kit.js", "ai-tools-late.js",),

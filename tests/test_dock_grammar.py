@@ -269,7 +269,11 @@ class _Parser(HTMLParser):
             # screen reader (Chat's Export and Delete, which its menu shows).
             skip = (tag == "input" and a.get("type") == "file") or classes & {"help-body", "visually-hidden"}
             if not skip:
-                dock.run.append((current_zone or "", _kind(tag, classes), a.get("id") or tag))
+                #: A '?' beside the dock's title is the help recipe, not a stray
+                #: icon (the owner 2026-12-13, DESIGN.md "A help '?'": it sits
+                #: right after the words it explains, so it leaves the trailing run).
+                kind = "help" if current_zone == "dock-identity" and "data-help-for" in a else _kind(tag, classes)
+                dock.run.append((current_zone or "", kind, a.get("id") or tag))
         if tag == "input" and a.get("type") == "search" and not in_menu:
             wrapper = parent["classes"] if parent else set()
             dock.searches.append(

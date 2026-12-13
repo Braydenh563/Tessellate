@@ -632,6 +632,8 @@ _ASKS = {
         r"\bplans? for\b|^\s*how(?:'s| is| are) (?:my |the )?.+ going\b|\bwhat have i (?:learned|learnt)\b|^\s*how many (?:of my )?(?:notes|entries)\b|"
         #: "what about social connections" asks for the lot (INBOX 1420).
         r"^\s*(?:and |so )?what about (?:my |the )?\w+(?: \w+)?\s*\??\s*$|\bwhat (?:else )?do i know (?:about|on)\b|"
+        #: "what are my runs" asks for every run, not the best one (L-chat-626).
+        r"^\s*what (?:are|were) (?:all )?my \w+s\s*\??\s*$|"
         #: "show me my study notes": the notes on a subject, said whole, not one fact from one of them.
         + _SHOW_NOTES,
         re.I,

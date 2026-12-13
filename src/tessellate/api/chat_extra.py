@@ -11,10 +11,12 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise
+from tessellate.ai import activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise, run_query
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx
+from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
+from tessellate.api import chat_layout
 from tessellate.core import deps
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -80,7 +82,8 @@ def _goals(session: Session) -> list[dict]:
 
 def _reminders(session: Session) -> list[dict]:
     rows = reminder_repo.every(session, include_done=True, limit=300)
-    return [{"id": r.id, "text": r.text, "due_at": r.due_at, "done": r.done, "entry_id": r.entry_id, "priority": r.priority} for r in rows]
+    return [{"id": r.id, "text": r.text, "due_at": r.due_at, "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
+             "created_at": r.created_at, "done_at": r.done_at} for r in rows]
 
 
 _PATTERNS = re.compile(
@@ -114,6 +117,87 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
         return "I found no change of mind in your dated notes. Notes that say different things about the same subject on different days would show here."
     return "Each change of mind in your dated notes:\n\n" + "\n".join(f"- {line}" for line in lines)
 
+
+def _links(session: Session) -> list[dict]:
+    from tessellate.repo import relations as relations_repo
+
+    return [{"source": r.source_entry_id, "target": r.target_entry_id, "reason": r.reason, "created_at": r.created_at} for r in relations_repo.all_rows(session)]
+
+
+def _documents(session: Session) -> list[dict]:
+    from tessellate.repo import documents as documents_repo
+
+    return [{"id": d.id, "title": d.title, "file_type": d.file_type, "created_at": d.created_at, "updated_at": getattr(d, "updated_at", None),
+             "words": len((d.content or "").split())} for d in documents_repo.live(session, limit=200)]
+
+
+def _boards(session: Session) -> list[dict]:
+    """Every board and mind map that is not private, with how many cards, sketches and objects it holds (L-chat-636)."""
+    from sqlalchemy import select
+
+    from tessellate.ai import activity
+    from tessellate.core.database import Entry
+    from tessellate.repo import whiteboard as whiteboard_repo
+
+    nodes, sketches, objects, _links_, _touched = whiteboard_repo.board_stats(session)
+    rows = session.scalars(select(Entry).where(Entry.is_board == True, Entry.is_deleted == False, Entry.is_private == False)).all()  # noqa: E712
+    return [{"id": e.id, "title": activity._title_of(e.content), "kind": e.board_kind, "created_at": e.created_at, "updated_at": e.updated_at,  # noqa: SLF001
+             "items": nodes.get(e.id, 0) + sketches.get(e.id, 0) + objects.get(e.id, 0)} for e in rows]
+
+
+def _near(session: Session):  # noqa: ANN202
+    """The ids of notes near a phrase by meaning, through the app's own meaning search (None without one)."""
+    def near(text: str) -> list[int] | None:
+        from tessellate.search import search_manager
+
+        try:
+            found = search_manager.semantic_search(session, text, deps.get_embeddings(), limit=20)
+        except Exception:  # noqa: BLE001  # no embedder: the words alone match
+            return None
+        return [entry.id for entry, _score in found] if found else None
+
+    return near
+
+
+def record_events(session: Session, question: str, *, now: datetime, bare: str = "", asked: bool = False) -> list[dict] | None:
+    """A question read as a query over the notebook's records ("the last 12 notes I wrote", "every time I changed my
+    mind about X", "my decisions in December as a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75).
+    The event carries the rows as `result` for the layouts (`composer_query.published`)."""
+    #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
+    if (money := money_events(session, question, now=now, bare=bare)) is not None:
+        return money
+    engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
+    pool = None
+
+    def notes() -> list[dict]:
+        nonlocal pool
+        pool = pool if pool is not None else _notes(session)
+        return pool
+
+    fetch = composer_extra.composer_records.Fetch(notes=notes, reminders=lambda: _reminders(session), goals=lambda: _goals(session), documents=lambda: _documents(session),
+                                                  links=lambda: _links(session), boards=lambda: _boards(session), meaning=_near(session),
+                                                  runs=lambda: run_query.rows(notes()))
+    try:
+        sources = composer_extra.composer_sources.SOURCES
+        if run_query.owns(question, composer_extra.composer_records.parse(question, now.date(), sources), now):
+            return None  # the run's own words answer it, model or none (`chat_service_retrieve._runs`, L-chat-629)
+        res = engine.answer(question, now.date(), sources, fetch, asked=asked)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the records reader failed")
+        return None
+    if res is None or not res.text:
+        return None
+    result = engine.published(res)
+    #: The notes it linked frame the next turn ("when did I write that", L-chat-635).
+    from tessellate.ai import composer_dialogue
+
+    frame = composer_dialogue.turn_frame(question, {"text": res.text}, pool or [], now.date())
+    #: The same block the model's `query_records` call draws (L-chat-634), so the layout is the same model or none.
+    return [{"type": "answer", "delta": res.text, "records": True, "result": result}, *chat_layout.records_events(session, result, res.text),
+            *([{"type": "frame", "frame": frame}] if frame else [])]
+
+
+tool_records.use_reader(record_events)  # the model's `query_records` reads what this reads (L-chat-634)
 
 def notebook_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
     """The answer to a question about the notebook's shape that rules can
@@ -166,7 +250,8 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
     return leads
 
 
-def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural") -> list[dict] | None:
+def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",
+                  bare: str = "") -> list[dict] | None:
     """The readers that go before any note is read. Each reads what was typed, not the rewritten
     question: a follow-on rewrites that ("no cancel it" became a question about a note)."""
     #: "cancel" while a card waits drops that card (CHAT_PLAN X17); the card waiting is not a topic.
@@ -176,6 +261,8 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
+    if (decided := record_events(session, typed, now=now, bare=bare)) is not None:
+        return decided
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
     #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388).
@@ -191,10 +278,10 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
 
 
 def events(session: Session, question: str, history: list[dict], *, now: datetime, seed: str, open_ids: list[int],
-           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural") -> list[dict] | None:
+           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "") -> list[dict] | None:
     """The answer events for a question this module reads, else None. A
     failure is logged and leaves the question to the older readers."""
-    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice)) is not None:
+    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare)) is not None:
         return early
     parsed, opened = _to_open(session, asked or question)
     if any(item["kind"] != "note" for item in opened):
@@ -372,6 +459,17 @@ def goal_events(session: Session, question: str, *, now: datetime) -> list[dict]
         log.exception("chat: the goals reader failed")
         return None
     return [{"type": "answer", "delta": reply.text}] if reply else None
+
+
+def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:
+    """The money in the notes queried as rows ("groceries by month", "biggest expense in November", L-chat-628),
+    as an answer event, or None: the composer's answer with no model, the model's facts with one (decision 75)."""
+    try:  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
+        reply = composer_extra.composer_money_rows.answer(" ".join((question or "").split()), _notes(session), now, number=bare == "count")
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the money reader failed")
+        return None
+    return [{"type": "answer", "delta": reply}] if reply else None
 
 
 def read_events(session: Session, question: str, *, model: bool = False) -> list[dict] | None:

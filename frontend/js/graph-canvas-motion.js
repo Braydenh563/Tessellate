@@ -64,12 +64,15 @@
     if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
     const framed = d3.zoomIdentity.translate(x, y).scale(k);
     const still = gcStill();
+    //: **A costly map balances in one step** (L-graph-82): each pass and each 220 ms glide frame was a
+    //: new camera, a reseat and a fade, 320 to 420 ms a frame at 4x CPU on 2,000 notes; one instant move.
+    const once = gcTickSnaps(s);
     const again = () => {
-      if (passes <= 0) return;
+      if (passes <= 0 || once) return;
       s.fitCheck = passes;
       gcRequestDraw(s);
     };
-    if (still || s.canvas?.style.opacity === "0") {
+    if (once || still || s.canvas?.style.opacity === "0") {
       s.svg.interrupt().call(s.zoom.transform, framed);
       again();
     } else graphGlide(s.svg, s.zoom, "transform", [framed], 220).on("end", again);
@@ -453,7 +456,11 @@
       s.hoverEase = 1;
       return 1;
     }
-    const dt = now - last > 100 ? 16.7 : Math.min(now - last, 64);
+    //: **A frame the last frame asked for is not an idle spell** (L-graph-82): on 2,000 notes at 4x
+    //: CPU a frame is 300 to 480 ms of raster, and reading that gap as idle (one 16.7 ms step) kept
+    //: the landing rule below from firing, so a name fade took about 14 full frames.
+    const gap = now - last;
+    const dt = gap > 100 && !(s.selfFrames > 0) ? 16.7 : Math.min(gap, 64);
     //: **A fade the frames cannot play is landed, not dragged** (L-graph-37): on a big map each fade
     //: frame is two full-canvas blends, and at 45 ms a frame the 200 ms fade was four slow frames
     //: in a row (hover p95 50 at 4x CPU on 2,000 notes). The frame that sees the gap lands it.

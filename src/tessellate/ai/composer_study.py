@@ -176,16 +176,18 @@ def _plural(ctx: Ctx, topic: str, notes: list[dict]) -> Reply | None:
     if not re.search(r"\bnotes\b", topic or "", re.I) or re.search(r"\bthis\b", topic or "", re.I):
         return None
     #: "summarise my social skills notes" names one note's subject: the notes tagged as it is are the set (L-chat-485).
-    notes = notes if len(notes) > 1 else _kin(ctx, notes[0])
+    notes = notes if len(notes) > 1 else _kin(ctx, notes[0], _subject(topic))
     return _summaries(ctx, notes, _subject(topic)) if len(notes) > 1 else None
 
 
-def _kin(ctx: Ctx, note: dict) -> list[dict]:
-    """`note` first, then the notes that share a tag with it (its category when it has none)."""
+def _kin(ctx: Ctx, note: dict, subject: str) -> list[dict]:
+    """`note` first, then the notes sharing a tag (its category when it has none) the subject names."""
     def marks(n: dict) -> set[str]:
         return {str(t).lower() for t in n.get("tags") or []} or {"@" + str(n.get("category") or "").lower()} - {"@"}
 
-    own = marks(note)
+    #: Only a tag the subject says widens the set: "notes on Tom" is never every note in Personal (test_composer_subject_1029).
+    words = set(re.findall(r"\w+", subject.lower()))
+    own = {m for m in marks(note) if set(re.findall(r"\w+", m)) & words}
     return [note, *(n for n in ctx.notes if n is not note and n.get("id") != note.get("id") and own & marks(n))]
 
 

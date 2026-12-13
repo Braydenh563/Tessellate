@@ -30,7 +30,7 @@ def test_the_chord_is_taken_on_a_map_with_a_selection():
     #: the block asks the helper, and the helper still takes the chord on a map.
     assert "wbCloneKeyFor(e)" in block
     at = KEYS.index("function wbCloneKeyFor(")
-    assert "wbIsMap() && (wbSelectedItem || wbMultiSelection.size)" in KEYS[at : KEYS.index("\n}\n", at)]
+    assert "wbIsMap() && (wbSelectedItem || wbMultiSelection.size)" in KEYS[at : KEYS.index("\n  }\n", at)]  # the file is wrapped, so its functions close at two spaces
     # Before the arrow nudge, so the card does not move.
     assert start < KEYS.index("// Arrow-key nudge, asked for directly.")
 

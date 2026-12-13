@@ -487,7 +487,7 @@
       const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t)];
       const job = { f, s, labelled, drawn, book, size, beside, lineless, curvedLinks, frame, blocked, slice: { i: 0, cand: 0, plated: 0, pause: () => false } };
       if (gcSeatSlices(f)) return { book, placedLabels: gcSeatSliced(job) };
-      gcSeatStep(job, job.slice.pause);
+      if (!gcSeatRest(job)) gcSeatStep(job, job.slice.pause);
       placedLabels = job.placed;
       book.labelBoxes = placedLabels;
       book.labelsDrawn = placedLabels.length;
@@ -543,6 +543,25 @@
     return Boolean(job.placed);
   }
 
+  //: **The rest layer's bands share one seating** (L-graph-83: the hover warm paints the rest layer in
+  //: eight bands, and each seated every name again, 18 to 41 ms a band at 4x CPU on 2,000 notes). A band
+  //: whose inputs (`gcSeatSig`) are those of the last rest seating takes it; any other seats and is kept.
+  function gcSeatRest(job) {
+    const { s, book } = job;
+    if (s.paintMode !== "rest") return false;
+    const sig = gcSeatSig(job);
+    const kept = s.seatRest;
+    if (kept && kept.nodes === s.nodes && kept.sig === sig) {
+      job.placed = kept.placed;
+      book.labelsWanted = kept.wanted;
+      book.labelsPriority = kept.priority;
+      return true;
+    }
+    gcSeatStep(job, job.slice.pause);
+    s.seatRest = { sig, nodes: s.nodes, placed: job.placed, wanted: book.labelsWanted, priority: book.labelsPriority };
+    return true;
+  }
+
   //: What a seating is made from, as one string: the camera, the canvas, every drawn dot's place and
   //: size, which notes are queued and which are asked for, what no name may cover, and the line switch.
   function gcSeatSig(job) {
@@ -563,7 +582,8 @@
     const sig = gcSeatSig(job);
     const kept = s.seatKept;
     const same = kept && kept.nodes === s.nodes && kept.sig === sig;
-    if (!same && (!s.seatJob || s.seatJob.nodes !== s.nodes)) gcSeatStart(job, sig);
+    const near = !same && gcSeatNear(kept, job, sig);
+    if (!same && !near && (!s.seatJob || s.seatJob.nodes !== s.nodes)) gcSeatStart(job, sig);
     if (!kept) return [];
     const placed = same ? kept.placed : gcSeatMoved(kept, s, job.f.k);
     book.labelsWanted = kept.wanted;
@@ -571,6 +591,19 @@
     book.labelBoxes = placed;
     book.labelsDrawn = placed.length;
     return placed;
+  }
+
+  //: **A camera moved under 1% keeps its names** (L-graph-82): each nudge of a settle's fit reseated and
+  //: faded every name, 320 to 420 ms a frame at 4x CPU on 2,000 notes; at rest the kept seating is carried.
+  function gcSeatNear(kept, job, sig) {
+    const { s } = job;
+    if (!kept || kept.nodes !== s.nodes || s.layoutRunning || s.dragNode) return false;
+    return Math.abs(job.f.k / kept.k - 1) < 0.01 && gcSeatLoose(kept.sig) === gcSeatLoose(sig);
+  }
+
+  //: A seating's inputs without the camera (zoom, pan) and the dot sum, whose radii follow the zoom.
+  function gcSeatLoose(sig) {
+    return sig.split("|").filter((_, i) => i > 2 && i !== 10).join("|");
   }
 
   function gcSeatStart(job, sig) {

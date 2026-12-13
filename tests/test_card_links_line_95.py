@@ -44,6 +44,7 @@ def test_the_details_keep_their_width_so_they_drop_a_row_rather_than_squeeze():
 
 def test_the_card_view_asks_for_two_pills_and_the_count_replaces_the_rest():
     js = app_js_text()
-    assert 'linksShown: notesViewMode === "cards" ? 2 : 0' in js
+    # Every card view asks for two (Cards and the gallery, the owner 2026-12-13); Rows asks for none.
+    assert 'linksShown: notesViewMode !== "rows" ? 2 : 0' in js
     assert "const LINKS_SHOWN = options.linksShown || 3;" in js
     assert "connections.length > LINKS_SHOWN + (options.linksShown ? 0 : 1)" in js

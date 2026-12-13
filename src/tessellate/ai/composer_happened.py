@@ -14,6 +14,7 @@ import re
 
 from tessellate.ai import composer_subject, realise, recognise
 from tessellate.ai.common_words import WORDS
+from tessellate.ai.composer_ask import _stem
 from tessellate.core.lazyre import lazy_compile
 
 _DECIDED = lazy_compile(r"\b(?:decided|decision|chose|agreed|settled on|going with|changed (?:my|our) mind|moves? to|moved to)\b", re.I)
@@ -26,6 +27,8 @@ _CALENDAR = frozenset(
     "january february march april may june july august september october november december "
     "monday tuesday wednesday thursday friday saturday sunday".split()
 )
+_LABELLED = lazy_compile(r"^\s*[A-Za-z][\w ]{0,20}:\s")
+_MUSING = lazy_compile(r"^\s*(?:thinking (?:about|of)|wondering|considering|not sure|maybe|might)\b", re.I)
 #: Four clauses read as a paragraph; more is the counts' job.
 _CLAUSES = 4
 
@@ -33,7 +36,8 @@ _CLAUSES = 4
 def _name(word: str) -> bool:
     """A person's or a thing's own name ("Dana", "Postgres"): no everyday word, no month or day."""
     low = word.lower()
-    return low not in WORDS and low not in _CALENDAR
+    #: "Thinking" opens a sentence; it is "think", an everyday word, not a name (test_composer_leftovers_1029c).
+    return low not in WORDS and _stem(low) not in WORDS and low not in _CALENDAR
 
 
 def _sentences(content: str) -> list[str]:
@@ -47,8 +51,16 @@ def _sentences(content: str) -> list[str]:
 
 def _telling(sentence: str) -> bool:
     """Whether a sentence says something that happened: a decision, an amount, a person."""
+    #: "Thinking about whether to move to ..." weighs a move, it decided nothing; "Idea: a bike route ..."
+    #: and "Pros: more time" are a note's labels, not something that happened (the month recap, hub 12-13).
+    if _MUSING.match(sentence):
+        return False
+    if _DECIDED.search(sentence):
+        return True
+    if _LABELLED.match(sentence):
+        return False
     #: Amounts are read by the recogniser (tests/test_one_reader.py).
-    if _DECIDED.search(sentence) or recognise.measures(sentence):
+    if recognise.measures(sentence):
         return True
     #: A name in a clause, not a label ("Standup notes" is a note's name line).
     words = _CAPITAL.findall(sentence)

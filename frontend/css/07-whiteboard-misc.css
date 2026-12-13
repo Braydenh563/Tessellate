@@ -1619,15 +1619,6 @@ html.is-farewell {
   min-width: 0;
   margin-bottom: 0;
 }
-/* At 200% zoom on a 360px phone the viewport is 180 CSS px and the pane's
-   group content box is 54px: the "Remember this" label (99px, centred in an
-   88px button) overran the pane by 5px because Settings buttons are nowrap
-   on purpose, and the "Confirmed patterns" subhead by 6px (it now breaks
-   anywhere). The button may wrap here; `:not(#_)` adds one id of weight to
-   beat the long nowrap selector in 01-forms-settings.css. */
-#settings-modal .memory-add button:not(#_) {
-  white-space: normal;
-}
 /* --- the documents sidebar's vertical budget (§41) ----------------------------
    Reported as "the documents list on the side gets crushed", and it was: the
    list is `flex: 1 1 auto` with `min-height: 0`, and the outline and the help
@@ -3051,9 +3042,6 @@ button.setting-hint-toggle {
   height: var(--control-h-lg);
 }
 
-#settings-modal .setting-check .setting-hint-toggle {
-  margin-inline-end: calc(-1 * var(--space-3));
-}
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
   background: transparent;
@@ -4036,19 +4024,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 #settings-modal .settings-group > p.status:empty {
   margin: 0;
 }
-/* The panel's own vertical rhythm. "Everything is squashed together" was
-   also literally true: the card's children sat on 0.4rem margins, so a
-   heading, three paragraphs, a button strip, a checkbox and a progress bar
-   all ran together as one block with no grouping. */
-.searxng-host {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-}
-.searxng-host > * {
-  margin: 0;
-}
 
 /* ---------------------------------------------------------------------------
    The last icon-to-label gap family
@@ -4168,18 +4143,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
   max-width: 68ch;
 }
 
-/* --- the 464 round: Settings groups, switch rows, the phone's chrome --------
-   1. Every Settings head is a group head (DESIGN.md "A group head in
-      Settings"). Measured before (groupheads.js, 1440): 44 heads at
-      14.7px/650 inside a `.settings-group`, and 10 at 12px/600 loose on the
-      pane (Personas' four, Templates' and Skills' last, Web search's two),
-      plus Web search's "Your SearXNG instance" at the pane title's 18.4px.
-      The markup now wraps each in a group. The SearXNG panel inside its
-      group is a row tier: a tone, not a third hairline. */
-#settings-modal .settings-group .searxng-host {
-  border-color: transparent;
-  background: var(--surface-3);
-}
 /* --- the selection tick, in the app's own language ------------------------
    **`.entry-list:not(#tool-list)` on every selector below, and this is the
    "black shadow on the tools switches" reported five times.** `#tool-list`
@@ -7809,10 +7772,6 @@ body.library-media-selecting
   font-style: normal;
 }
 
-/* `.contents-head-actions` lived here: a wrapper that existed to hold the
-   Contents header's two icon buttons together and to cancel
-   `.graph-help-toggle`'s own `margin-left: auto`. `.dock-actions` does both
-   jobs for every dock, so the wrapper and its two rules are gone. */
 /* --- the HUD: a momentary readout, not a notification ----------------------
    See `hud()` in settings-panes.js. Centred rather than in the toast corner on purpose:
    this answers a key you just pressed, so it belongs where the eye already
@@ -10916,7 +10875,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   height: var(--control-h-lg);
   min-width: var(--target-min);
   min-height: var(--target-min);
-  margin-left: auto;
   visibility: hidden;
 }
 
@@ -11550,13 +11508,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   color: var(--muted);
 }
 
-/* The '?' sits beside the title, not at the far end: `.graph-help-toggle`
-   carries `margin-left: auto` for a toolbar, which in a head with an action
-   group on the right split the free space between the two and floated the '?'
-   to the middle of the Quick note's head. */
-.dialog-head > .graph-help-toggle {
-  margin-left: 0;
-}
 /* The picker's visible face is `.select-opener`, a button, and the rail's
    tool rule (`.wb-tool-group button`: 36px, round) caught it: measured at
    36x36 with a 50% radius inside a 144x28 shell, so "Tree, sideways" showed
@@ -17273,14 +17224,36 @@ input[type="file"]:active::file-selector-button {
   display: none;
 }
 
-/* **Into the padding** (wrapzoom sweep): the 28px strip from the corner's
-   top reached 6px into the text's second line (1280: strip 242 to 270, the
-   second line's text from 264). It rises by `--space-1` into the card's top
-   padding, so it ends about where the first line does, and the float above
-   keeps what is left clear. */
-@media (hover: hover) {
+/* **Card actions take the time's place** (the owner 2026-12-13: titles
+   "pushed to the side to make room for th ebuttons in the corner"). The
+   corner strip's float left a 240px Gallery card an 80px first line. Rows'
+   recipe now: on hover or focus the time leaves and the details line ends
+   the strip's width short (a margin: `fitNoteMetas` sees no overflow into
+   padding) and folds its facts. Touch keeps its lane; under 600 the strip
+   is in the line's flow. */
+@media (hover: hover) and (min-width: 600px) {
+  /* Positioned on the card, not the line `fitNoteMetas` measures; centred
+     on the details line at any `--target-min` (44px below 820). */
+  #entry-list:not(.is-rows) > li .entry-meta-end {
+    top: auto;
+    right: var(--space-6);
+    bottom: calc(var(--space-2) - var(--space-1) / 2 + (1.75rem - var(--target-min)) / 2);
+  }
   #entry-list:not(.is-rows) > li .entry-meta-end > .entry-actions {
-    top: calc(var(--space-1) * -1);
+    position: static;
+  }
+  #entry-list:not(.is-rows) > li:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta {
+    margin-inline-end: calc(4 * var(--target-min) + 3 * 0.4rem + var(--space-2));
+  }
+  #entry-list:not(.is-rows) > li.has-wide-strip:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta {
+    margin-inline-end: calc(5 * var(--target-min) + 4 * 0.4rem + var(--space-2));
+  }
+  /* All icons and still too wide: wrap, the phone's recipe. */
+  #entry-list:not(.is-rows) > li > .entry-meta.note-meta:not(.is-measuring) {
+    flex-wrap: wrap;
+  }
+  #entry-list:not(.is-rows) > li:is(:hover, :focus-within, :has(.entry-actions.menu-open)) > .entry-meta > .entry-date {
+    display: none;
   }
 }
 
@@ -17760,8 +17733,9 @@ header#top-bar[data-scrolled="1"],
   margin-block: calc(var(--space-2) - var(--space-3)) calc(var(--space-3) * -1);
 }
 
+/* The class in :not() outranks the card views' padding (1,1,1). */
 @media (hover: none) and (min-width: 600px) {
-  #entry-list > li:not(:has(textarea)) {
+  #entry-list > li:not(.list-window-sentinel, :has(textarea)) {
     padding-top: calc(var(--space-3) + var(--target-min));
   }
 }

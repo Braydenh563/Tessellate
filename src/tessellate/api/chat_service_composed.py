@@ -48,7 +48,7 @@ def _digest_for(req: _StreamRequest, prepared: dict, follow, current: list, rest
         #: A retry rewords the answer (INBOX 1466) and, over one note, reads the others (L93).
         voice=_cs()._answer_voice(), turn=len(req.history or []) + req.body.attempt,
         insight=_insight_level(), learned=_insight_memory(req.session), known=_verdicts(req.session),
-    ), req.question)
+    ), req.question, framed=bool(req.history))
     try:
         return composer_retry.retried(ask(current), current, ask, req.body.attempt)
     except Exception:  # noqa: BLE001  # the composer's answer stands
@@ -150,7 +150,7 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     result, follow = _not_again(answer, follow, restated, req)
     from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
 
-    composer_extra.composer_realise_check.mend(result)
+    composer_extra.composer_realise_check.mend(result, current)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
         #: Nothing left unsaid: say so, with how much there is (B8).
