@@ -620,3 +620,69 @@
   margin-inline: calc(-1 * var(--space-3) - 1px);
   padding-inline: calc(var(--space-3) + 1px);
 }
+
+/* Settings-only rules moved from the boot sheets (04, 07) in their order, so the
+   boot CSS stays under its cap (tests/test_boot_budget.py); Settings opens only
+   after this sheet loads (settings-controls.js). */
+.searxng-host {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 0.6rem;
+}
+.searxng-host .row {
+  align-items: center;
+}
+.searxng-host p {
+  margin: 0.4rem 0 0;
+  font-size: var(--text-md);
+}
+/* At 200% zoom on a 360px phone the viewport is 180 CSS px and the pane's
+   group content box is 54px: the "Remember this" label (99px, centred in an
+   88px button) overran the pane by 5px because Settings buttons are nowrap
+   on purpose, and the "Confirmed patterns" subhead by 6px (it now breaks
+   anywhere). The button may wrap here; `:not(#_)` adds one id of weight to
+   beat the long nowrap selector in 01-forms-settings.css. */
+#settings-modal .memory-add button:not(#_) {
+  white-space: normal;
+}
+/* The panel's own vertical rhythm. "Everything is squashed together" was
+   also literally true: the card's children sat on 0.4rem margins, so a
+   heading, three paragraphs, a button strip, a checkbox and a progress bar
+   all ran together as one block with no grouping. */
+.searxng-host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+.searxng-host > * {
+  margin: 0;
+}
+/* --- the 464 round: Settings groups, switch rows, the phone's chrome --------
+   1. Every Settings head is a group head (DESIGN.md "A group head in
+      Settings"). Measured before (groupheads.js, 1440): 44 heads at
+      14.7px/650 inside a `.settings-group`, and 10 at 12px/600 loose on the
+      pane (Personas' four, Templates' and Skills' last, Web search's two),
+      plus Web search's "Your SearXNG instance" at the pane title's 18.4px.
+      The markup now wraps each in a group. The SearXNG panel inside its
+      group is a row tier: a tone, not a third hairline. */
+#settings-modal .settings-group .searxng-host {
+  border-color: transparent;
+  background: var(--surface-3);
+}
+/* The shortcut rows are ruled rows, so the divider is their separation: the
+   6.4px margin 02-chat-graph.css gives every `.shortcut-list li` (written
+   for the unruled overlay list) stacked on the rule and the row's own
+   padding, 56px a row where 49 reads the same. */
+#settings-modal .shortcut-list li {
+  margin-bottom: 0;
+}
+/* 4. A number is a short field. The Preferences pane drew four number
+      inputs at 253, 100, 300 and 300px, so a two-digit day count and a
+      0.25 threshold each got a field wide enough for a sentence, and no
+      two of them lined up. One width for a number, the one that already
+      fitted "0" plus its unit beside it. */
+#settings-modal :is(#pref-bin-days, #pref-chat-retention, #pref-search-min-sim, #pref-search-z-margin) {
+  width: 7rem;
+  flex: 0 0 auto;
+}
