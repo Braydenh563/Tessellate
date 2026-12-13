@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Lane LG: a chat send no longer builds the Library's board surface to ask whether it shows (`agentOpenSubject` asked `$()`, which builds an unbuilt surface: 51 ms of a 157 ms Enter at 4x); typing, theme and boot-request findings that need more are LEDGER L-documents-237, L-general-534 and 535.
 - Lane LG: the launch work held for the first unlock (search model, housekeeping, resumed jobs) also waits until no request has been in flight for 1 s (at most 12 s), so a slow machine's boot burst is not served beside it; the lag log's slow-request rows say queued/server/read time, and a row keeps 32 fields so the version and build are no longer cut off.
 - Lane LG (owner's Windows lag log): the desktop launcher's localhost check dials the IPv4 loopback the name resolves to (Windows lists ::1 first, the server binds 127.0.0.1 only, and a refused ::1 connect there takes about 2 s), so startup no longer waits 2 s and falls back to 127.0.0.1.
 - Audit lane G1: CI red fixed on hub-next: two silent excepts log their way out, `query_records` has a family, a said result, a gold row and an access sentence, the library template is back under its cap (10 long comments joined onto one line each, 297,534 bytes, cap lowered from 299,381), and the vocatives test follows the merged follow-up strip line.

@@ -252,3 +252,12 @@ def test_first_settings_match_paints_before_history_selects_and_job_runs():
     later = body.split("afterFrames(() => {", 1)[1]
     assert "currentSettingsSection !== name" in later and "recordTabVisit(" in later and "enhanceAllSelects(" not in later
     assert "function showSettingsSectionEndingPreview(name, settle)" in read("settings-controls-maintenance.js")
+
+
+def test_the_open_subject_never_builds_a_surface_to_ask_if_it_shows():
+    # Lane LG (the owner's 0.8.0 log, chat send): `$()` falls back to building the surface that
+    # holds an id, so asking whether the Library's board view showed built it on every chat send
+    # (surfaceBuild 51 ms of a 157 ms Enter at 4x). A page that was never built is not on screen.
+    src = read("palette-boot.js")
+    body = src[src.index("function agentOpenSubject("):src.index("const cmdPaletteOverlay")]
+    assert not re.search(r"(?<![\w.])\$\(", body), "agentOpenSubject asks $() and builds an unbuilt surface"

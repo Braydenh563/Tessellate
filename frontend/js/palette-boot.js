@@ -72,7 +72,14 @@ function agentCurrentTab() {
 //: over every tab, so "on screen" has to be answered from what the app knows
 //: rather than from what happens to be scrolled into view.
 function agentOpenSubject() {
-  const showing = (name) => !$(`tab-${name}`)?.classList.contains("hidden");
+  //: `getElementById`, not `$`: `$` builds the surface holding an id it cannot find, and a chat
+  //: send asking whether the board view showed built it every time (51 ms of the Enter at 4x).
+  //: A page never built is not on screen.
+  const shown = (id) => {
+    const el = document.getElementById(id);
+    return Boolean(el) && !el.classList.contains("hidden");
+  };
+  const showing = (name) => shown(`tab-${name}`);
   if (showing("documents") && typeof currentDoc !== "undefined" && currentDoc?.id) {
     return { kind: "document", id: currentDoc.id, label: currentDoc.title || "this document" };
   }
@@ -93,9 +100,8 @@ function agentOpenSubject() {
   };
   //: The canvas first: a board open in front of you is more "the thing on
   //: screen" than whichever note was last opened before you came here.
-  const wbView = $("library-view-whiteboard");
   const openBoardId = typeof window !== "undefined" ? window.currentBoardId : null;
-  if (openBoardId && wbView && !wbView.classList.contains("hidden") && showing("library")) {
+  if (openBoardId && shown("library-view-whiteboard") && showing("library")) {
     return asBoard(openBoardId) || { kind: "board", id: openBoardId, label: `board ${openBoardId}` };
   }
   const noteId = appState.get("note") || lastOpenedEntryId;

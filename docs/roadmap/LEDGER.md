@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 2 | 0 | 0 | 0 | 2 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 0 | 0 | 0 | 0 | 0 |
+| documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 0 | 0 | 0 | 2 | 0 |
-| all | 0 | 4 | 0 | 0 | 4 | 4 |
+| general | 0 | 2 | 0 | 0 | 2 | 2 |
+| all | 0 | 7 | 0 | 0 | 4 | 7 |
 
 ## graph
 - [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
@@ -30,6 +30,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## whiteboard
 
 ## documents
+- [ ] **L-documents-237** `documents` open, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms
 
 ## mindmap
 
@@ -42,6 +43,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-956** `world-class` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only. From owner lag log 12-12 (agents).
 
 ## general
+- [ ] **L-general-534** `general` open, S: Theme toggle: find the owner's forced read (not reproduced) and drop the second whole-page restyle that removing theme-switching costs. From lane LG, owner 0.8.0 log: settings.js toggleTheme 98ms (forced layout 84ms). Evidence: 4x, tracetype.js MODE=theme on dashboard, notes, chat, graph: no forced flush in toggleTheme here; each toggle restyles 1,645 elements twice (100 ms, then 92 ms two frames later when theme-switching leaves the root); graph's gcSeatLabels ctx.font takes the first (115 ms)
+- [ ] **L-general-535** `general` open, S: Boot requests on Windows: read the next owner log's queued/server split and fix whichever side held them. From lane LG, owner 0.8.0 log: request 3115ms /utilities/units, 4556ms /models/status at boot. Evidence: here: /models/status 59 ms, 123 ms with a runner that holds a refused connect 2 s; units not fetched at boot; the lag log now splits queued/server/read and the after-unlock work waits for 1 s quiet
 
 ## Owner calls
 
