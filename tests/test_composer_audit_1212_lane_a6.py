@@ -51,3 +51,16 @@ def test_how_much_of_a_lift_is_the_lift_not_money(client, session, monkeypatch):
 
 
 def test_flights_are_said_with_their_day_not_glued_to_a_title(client, session, monkeypatch):
+    """L-chat-613: "Japan trip on Flights booked for 10 March." glued the note's label to its line."""
+    said = _ask(client, session, monkeypatch, "when are my flights")
+    assert "on Flights" not in said and "trip on" not in said, said
+    assert "10 March" in said, said
+
+
+def test_a_trip_booked_ahead_is_not_said_as_one_been_on(client, session, monkeypatch):
+    """L-chat-613: "At the japan trip on 15 September you wrote ..., and you wrote ...": the trip is
+    booked for March, its name keeps its capital and the note's words are quoted once."""
+    said = _ask(client, session, monkeypatch, "how long is the Japan trip")
+    assert "At the" not in said and "japan trip" not in said, said
+    assert said.count("you wrote") <= 1, said
+    assert "Tokyo 4 nights, Kyoto 3 nights" in said, said

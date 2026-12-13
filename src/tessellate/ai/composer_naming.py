@@ -36,11 +36,15 @@ def person_led(label: str, body: str) -> str:
 def _head(label: str) -> str:
     """The label in running text: "Gym maxes" as "gym maxes", "New deadlift PR today" as
     "a new deadlift PR today"; a one-word name ("Kyoto") as written."""
+    from tessellate.ai import composer_frame
+
     words = label.strip().split()
-    if len(words) > 1 and words[0][:1].isupper() and words[0][1:].islower():
-        words[0] = words[0].lower()
+    #: Lowered as any name in a frame is, so "Japan trip" keeps its capital (L-chat-613).
+    sentence_case = len(words) > 1 and words[0][:1].isupper() and words[0][1:].islower()
+    if sentence_case:
+        words[0] = composer_frame._lower(words[0])  # noqa: SLF001
     head = " ".join(words)
-    if head[:1].isupper() or head.endswith("s"):
+    if (head[:1].isupper() and not sentence_case) or head.endswith("s"):
         return head
     return ("an " if head[:1] in "aeiou" else "a ") + head
 

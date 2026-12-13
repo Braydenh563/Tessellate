@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Composer: "when are my flights" says "Flights booked for 10 March" without gluing "Japan trip on" to it, and "how long is my Japan trip" says "You noted a Japan trip: Tokyo 4 nights, ...", a trip booked ahead never said as one been on (L-chat-613).
 - Composer: "how much did I lift" reads the lift ("New deadlift PR ... 110kg"), not a money note ("Save $5,000 for Japan") (L-chat-612).
 - Composer: "what was the database decision" and "what did we decide in the project sync" read the notes (MongoDB for the reporting service; the sync's two decisions), never "I found no earlier chat" (L-chat-611).
 - Composer: "what did I tell Priya" over "I told Priya I would send the slides by Friday." says "You told Priya you would send the slides by Friday 20 November.": a deadline stays where the note put it, never fronted as the day it was said (L-chat-610).
