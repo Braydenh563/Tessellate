@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import re
 import zlib
-from collections import Counter
 from datetime import date, datetime, timedelta
 
 from tessellate.core.lazyre import lazy_compile
@@ -1629,10 +1628,10 @@ def _points_block(out: _Out, said: list, title: str) -> str:
 
 def _this_category(out: _Out, views: list, facts: list[Fact], today: date) -> None:
     """The open category, as an overview of its notes."""
-    category = Counter(str(v.note.get("category") or "") for v in views).most_common(1)[0][0] or "these notes"
+    category = composer_digest_members.leading_category(views)
     whole = composer_overview.pooled(len(views))
     #: A category read in part says so: "24 of 172 shown" (L-general-468).
-    out.lines.append(PHRASES["this_many"].format(count=_count(whole), topic=category, span=_span(views, today)) + (f" {len(views)} of {whole} shown." if whole > len(views) else ""))
+    out.lines.append(PHRASES["this_many" if category else "this_many_any"].format(count=_count(whole), topic=category, span=_span(views, today)) + (f" {len(views)} of {whole} shown." if whole > len(views) else ""))
     _lines(out, facts, LINES["overview"], by_day=today, more=True)
     missing = _missing(views)
     if missing:
@@ -1642,7 +1641,7 @@ def _this_category(out: _Out, views: list, facts: list[Fact], today: date) -> No
 def _this(out: _Out, views: list, names: set[str], today: date, asked: str) -> dict | None:
     """"Summarise this" (B10): the open note, its facts under their labels;
     or the open category, as an overview of its notes."""
-    views = sorted(views, key=lambda v: (v.written or date.min, v.rank))
+    views = composer_digest_members.named_members(asked, sorted(views, key=lambda v: (v.written or date.min, v.rank)))
     facts = [f for v in views for f in _facts(v, names)]
     if not facts and len(views) == 1 and _title_only(views[0]):
         #: One message for a note that is only its name, open or asked by name

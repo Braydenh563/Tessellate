@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import re
+from collections import Counter
 from datetime import date
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
@@ -542,3 +543,23 @@ def habit_or_clause(lead: Fact, question: str) -> tuple[Fact, re.Match | None]:
     if habit and (clause := asked_clause(clean(question), lead.body, lead.label)):
         return Fact(lead.view, lead.sentence, lead.label, clause, lead.action), None
     return lead, days if habit else None
+
+
+def named_members(asked: str, views: list) -> list:
+    """The notes of the category the question names ("summarise my fitness notes" over a Fitness note and a
+    Courses & Study note that says fitness): the named category is the subject, so the notes of the other are
+    not counted in it. All of `views` when none is named or none is in it (L-chat-654)."""
+    q = clean(asked).lower()
+    found = {c for v in views if (c := str(v.note.get("category") or "").strip()) and c.lower() != "uncategorised"
+             and re.search(rf"(?<!\w){re.escape(c.lower())}s?(?!\w)", q)}
+    if not found:
+        return views
+    name = max(found, key=len)
+    return [v for v in views if str(v.note.get("category") or "").strip() == name]
+
+
+def leading_category(views: list) -> str:
+    """The category most of `views` are in; "" when two tie, since the first of two equal categories is the
+    counter's accident, not the notes' subject (L-chat-654)."""
+    ranked = Counter(str(v.note.get("category") or "") for v in views).most_common(2)
+    return "" if len(ranked) > 1 and ranked[0][1] == ranked[1][1] else ranked[0][0]
