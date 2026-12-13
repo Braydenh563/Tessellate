@@ -1338,9 +1338,6 @@ progress {
   background: var(--chip-bg);
   font-weight: 700;
 }
-.md-table tbody tr:nth-child(even) td {
-  background: var(--accent-soft);
-}
 .answer blockquote,
 .bubble-answer blockquote,
 .dash-body blockquote {
