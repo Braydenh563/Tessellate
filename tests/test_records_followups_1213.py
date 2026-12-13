@@ -50,3 +50,22 @@ def test_a_composed_overview_never_groups_documents_as_notes_of_their_kind(glaci
     assert "about Document" not in text, text
     #: The documents are still read and named.
     assert "Glacier survey report" in text and "Glacier survey notes" in text, text
+
+
+# --- L-chat-667: an empty board or map is named ---------------------------------------------------
+
+
+def test_an_empty_map_matched_by_its_title_is_named_as_empty(glacier, client):
+    """Before: "glacier survey plan" answered from a document and the notes; only Matching records listed the map."""
+    events = _ask(client, "glacier survey plan")
+    text = events["text"]
+    assert f"[**Glacier survey plan**](#/library/board/{glacier['map']}) has nothing on it yet" in text, text
+    #: Asked by its name, the map leads.
+    assert text.startswith("Your mind map"), text
+    assert ("map", glacier["map"]) in _rows(events["meta"][-1])
+
+
+def test_an_empty_map_named_once_and_after_the_answer_when_only_partly_asked(glacier, client):
+    text = _ask(client, "glacier survey")["text"]
+    assert text.count("nothing on it yet") == 1, text
+    assert not text.startswith("Your mind map"), text

@@ -134,6 +134,29 @@ def sourced(rows: list[dict], notes: list[dict]) -> None:
             row.setdefault("kind_source", source[key])
 
 
+#: What an empty board or map is called where the answer names it.
+_BOARD_NOUNS = {"map": "mind map", "board": "board"}
+
+
+def with_empty_boards(text: str, notes: list[dict], question: str) -> str:
+    """An empty board or map the question matched by its title is named as empty (L-chat-667): it has no
+    sentence to quote, so a composed answer read past it. Where the answer already links it ("The other is
+    X."), the link says so; else a line of its own, first when the question is its title, else last."""
+    asked = {w for w in re.findall(r"[a-z0-9]+", (question or "").lower())}
+    for row in notes:
+        title = str(row.get("content") or "").strip()
+        if row.get("kind") not in _BOARD_NOUNS or not title or "\n" in title:
+            continue
+        noun, link = _BOARD_NOUNS[row["kind"]], f"[**{title}**](#/library/board/{row['id']})"
+        if f"{link}." in text:
+            text = text.replace(f"{link}.", f"{link}, a {noun} with nothing on it yet.", 1)
+        elif title.lower() not in text.lower():
+            line = f"Your {noun} {link} has nothing on it yet."
+            named = set(re.findall(r"[a-z0-9]+", title.lower())) <= asked
+            text = f"{line}\n\n{text}" if named else f"{text}\n\n{line}"
+    return text
+
+
 def ref(row) -> int | str:  # noqa: ANN001
     """How a saved Ask turn names a row: a note's (or a board's) id, or "kind:source:id"."""
     kind = getattr(row, "kind", None)

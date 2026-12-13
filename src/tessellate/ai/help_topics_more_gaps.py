@@ -271,7 +271,7 @@ GAPS_TOPICS.append({
         "Matching records lists more than notes: a document, diagram, code file, board, mind map, recording, file, image, bookmark, "
         "reminder or goal that matches every word of the question, or that the answer cites, has a card that says its kind and opens it; "
         "in Chat the same items are among the sources. The answer reads them too, with a model or without: it names each by its kind "
-        "(your document, your board, your recording) and its numbered mark opens it."
+        "(your document, your board, your recording) and its numbered mark opens it; a board or mind map with nothing on it yet is named as empty."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })
