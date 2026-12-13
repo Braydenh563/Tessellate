@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14524, test files 4243, tests 29601, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14524, test files 4243, tests 29602, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9799)
 
@@ -6271,28 +6271,28 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcDiscMiddle` | frontend/js/graph-canvas-overlays.js:697 |
+| `gcDiscMiddle` | frontend/js/graph-canvas-overlays.js:696 |
 | `gcDrawDrift` | frontend/js/graph-canvas-overlays.js:161 |
 | `gcDrawEdgeHover` | frontend/js/graph-canvas-overlays.js:181 |
 | `gcDrawLabels` | frontend/js/graph-canvas-overlays.js:252 |
-| `gcDrawLead` | frontend/js/graph-canvas-overlays.js:369 |
+| `gcDrawLead` | frontend/js/graph-canvas-overlays.js:368 |
 | `gcDrawPill` | frontend/js/graph-canvas-overlays.js:229 |
-| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:530 |
-| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:445 |
+| `gcDrawTrace` | frontend/js/graph-canvas-overlays.js:529 |
+| `gcDupTitles` | frontend/js/graph-canvas-overlays.js:444 |
 | `gcFillSparks` | frontend/js/graph-canvas-overlays.js:139 |
-| `gcLabelCallouts` | frontend/js/graph-canvas-overlays.js:683 |
-| `gcLabelCut` | frontend/js/graph-canvas-overlays.js:433 |
-| `gcLabelFar` | frontend/js/graph-canvas-overlays.js:642 |
-| `gcLabelLeads` | frontend/js/graph-canvas-overlays.js:653 |
-| `gcLabelRoomCut` | frontend/js/graph-canvas-overlays.js:485 |
-| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:464 |
-| `gcLabelText` | frontend/js/graph-canvas-overlays.js:492 |
-| `gcLabelWidth` | frontend/js/graph-canvas-overlays.js:400 |
-| `gcLeadHits` | frontend/js/graph-canvas-overlays.js:707 |
-| `gcLeadSpot` | frontend/js/graph-canvas-overlays.js:664 |
+| `gcLabelCallouts` | frontend/js/graph-canvas-overlays.js:682 |
+| `gcLabelCut` | frontend/js/graph-canvas-overlays.js:432 |
+| `gcLabelFar` | frontend/js/graph-canvas-overlays.js:641 |
+| `gcLabelLeads` | frontend/js/graph-canvas-overlays.js:652 |
+| `gcLabelRoomCut` | frontend/js/graph-canvas-overlays.js:484 |
+| `gcLabelTail` | frontend/js/graph-canvas-overlays.js:463 |
+| `gcLabelText` | frontend/js/graph-canvas-overlays.js:491 |
+| `gcLabelWidth` | frontend/js/graph-canvas-overlays.js:399 |
+| `gcLeadHits` | frontend/js/graph-canvas-overlays.js:706 |
+| `gcLeadSpot` | frontend/js/graph-canvas-overlays.js:663 |
 | `gcLinkSpark` | frontend/js/graph-canvas-overlays.js:94 |
 | `gcQuadAt` | frontend/js/graph-canvas-overlays.js:84 |
-| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:604 |
+| `gcTraceRouteAt` | frontend/js/graph-canvas-overlays.js:603 |
 
 ### frontend/js/graph-canvas-pane.js (11)
 
@@ -36600,7 +36600,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29601)
+## Tests (29602)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38527,7 +38527,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_label_leaders.py | 5 |
 | tests/test_graph_label_room_l61.py | 3 |
 | tests/test_graph_landmark_order.py | 3 |
-| tests/test_graph_lane_gr.py | 6 |
+| tests/test_graph_lane_gr.py | 7 |
 | tests/test_graph_layer_similarity.py | 6 |
 | tests/test_graph_layers_paths.py | 11 |
 | tests/test_graph_layers_ui.py | 3 |

@@ -333,11 +333,7 @@
     //: halo instead; the placement still keeps it clear of lines.
     const radius = 4 / k;
     const plates = gcLabelPlates(s);
-    if (!plates) {
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3 / k;
-      ctx.strokeStyle = GC.s.gcTokens.card;
-    }
+    if (!plates) ctx.lineJoin = "round";
     for (const draw of leaving.concat(draws)) {
       const x = draw.x ?? draw.node.x + draw.spot.dx;
       const y = draw.y ?? draw.node.y + draw.spot.dy;
@@ -345,6 +341,9 @@
       const a = gcSmooth(draw.a) * (s.paintMode === "over" ? gcSmooth(draw.node._lit ?? 1) : 1);
       if (draw.spot.lead) gcDrawLead(ctx, draw.spot.lead, x - draw.spot.dx, y - draw.spot.dy, a, k);
       if (!plates) {
+        //: Set per name: a leader (`gcDrawLead`) leaves the muted colour behind, so every name
+        //: after one had a grey 3px outline round its glyphs with backgrounds off (the owner, 2026-12-13).
+        ctx.strokeStyle = GC.s.gcTokens.card;
         ctx.globalAlpha = a;
         ctx.textAlign = draw.spot.align;
         say(draw.spot.text, x, y, true);

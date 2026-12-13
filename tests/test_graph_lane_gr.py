@@ -159,3 +159,14 @@ def test_the_graph_rides_the_one_resize_phase():
     assert "s.fitRead = gcFitRead(s" in ensure
     insets = _fn("gcFitInsets")
     assert "s.fitRead" in insets
+
+
+def test_a_halo_is_card_coloured_after_a_leader_line() -> None:
+    """Backgrounds off: `gcDrawLead` sets the muted stroke, so a halo colour set once before the loop
+    turned every later name's outline grey (the owner, 2026-12-13: hard to read). Set per name."""
+    src = (ROOT / "frontend" / "js" / "graph-canvas-overlays.js").read_text(encoding="utf-8")
+    loop = src[src.index("for (const draw of leaving.concat(draws))") :]
+    loop = loop[: loop.index("ctx.globalAlpha = 1;")]
+    halo = loop[loop.index("if (!plates) {") :]
+    assert halo.index("ctx.strokeStyle = GC.s.gcTokens.card") < halo.index("say(draw.spot.text, x, y, true)")
+    assert loop.index("gcDrawLead(") < loop.index("ctx.strokeStyle = GC.s.gcTokens.card")
