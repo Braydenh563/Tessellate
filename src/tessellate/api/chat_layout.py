@@ -15,11 +15,17 @@ The Statistics tiles stay `reply_panel`'s ("statistics"), which reads the live p
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from datetime import date
+from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
 from tessellate.ai import answer_layout
+from tessellate.api.chat_request import _event
+
+if TYPE_CHECKING:
+    from tessellate.api.chat_request import _StreamRequest, _Turn
 
 _NOTE_LINK = re.compile(r"#/notes/(\d+)")
 _MD_TABLE = re.compile(r"^\|.*\|\s*$", re.M)
@@ -54,20 +60,56 @@ def _cards(session: Session, answer_text: str) -> dict | None:
     return _cards_of(session, [int(n) for n in _NOTE_LINK.findall(answer_text or "")])
 
 
-def _cards_of(session: Session, note_ids: list[int]) -> dict | None:
-    from tessellate.ai.study import title_of  # composer_frame.note_title's reader, outside the composer boundary
+def _outs(session: Session, note_ids: list[int]) -> list:
+    """The notes a block names, as the notes list reads them: public, present, in the given order."""
     from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
     from tessellate.repo import notes as notes_repo
 
     ids = list(dict.fromkeys(note_ids))[: answer_layout.MAX_ITEMS]
     entries = [e for e in (notes_repo.find(session, i) for i in ids) if e is not None and not e.is_deleted and not e.is_private]
-    if len(entries) < _AT_LEAST:
+    return to_out_bulk(session, entries) if entries else []
+
+
+def _name(out) -> str:  # noqa: ANN001
+    from tessellate.ai.study import title_of  # composer_frame.note_title's reader, outside the composer boundary
+
+    return out.title or title_of(out.content or "").rstrip(":").rstrip() or "A note"
+
+
+def _cards_of(session: Session, note_ids: list[int]) -> dict | None:
+    outs = _outs(session, note_ids)
+    if len(outs) < _AT_LEAST:
         return None
     items = []
-    for out in to_out_bulk(session, entries):
+    for out in outs:
         _, _, body = (out.content or "").strip().partition("\n")
-        items.append({"id": out.id, "title": out.title or title_of(out.content or "").rstrip(":").rstrip() or "A note", "meta": _meta(out), "snippet": (out.gist or body.strip())[:180]})
+        items.append({"id": out.id, "title": _name(out), "meta": _meta(out), "snippet": (out.gist or body.strip())[:180]})
     return answer_layout.cards(f"{len(items)} notes", items)
+
+
+def _noted(prepared: dict) -> list[int]:
+    """The ids of the notes the turn read, in its order (not a document, a file or a board)."""
+    return [n["id"] for n in prepared.get("notes") or [] if isinstance(n, dict) and isinstance(n.get("id"), int) and not n.get("kind")]
+
+
+def _timeline(session: Session, prepared: dict) -> dict | None:
+    """The notes a date question's window holds, by the day each was written, oldest first as time runs."""
+    outs = sorted(_outs(session, _noted(prepared)), key=lambda o: o.created_at)
+    if len(outs) < _AT_LEAST:
+        return None
+    return answer_layout.timeline(f"{len(outs)} notes", [{"at": o.created_at.date().isoformat(), "label": _name(o), "id": o.id} for o in outs])
+
+
+def _record(session: Session, prepared: dict) -> dict | None:
+    """The facts of the one note a question named: when it was written, where it is filed, how long it is."""
+    outs = _outs(session, _noted(prepared))
+    if len(outs) != 1:
+        return None
+    out = outs[0]
+    words = out.word_count or len(_WORD.findall(out.content or ""))
+    facts = [("Written", out.created_at.strftime("%-d %B %Y")), ("Category", "" if out.category == "Uncategorised" else out.category),
+             ("Tags", ", ".join(out.tags or [])), ("Words", words)]
+    return answer_layout.record(_name(out), [{"label": k, "value": v} for k, v in facts if v], out.id)
 
 
 def _result(prepared: dict) -> tuple[dict, str] | None:
@@ -75,6 +117,11 @@ def _result(prepared: dict) -> tuple[dict, str] | None:
         if isinstance(event, dict) and isinstance(event.get("result"), dict):
             return event["result"], str(event.get("delta") or "")
     return None
+
+
+def sent(prepared: dict) -> list[dict]:
+    """The layout events the turn's own early events already carry."""
+    return [e for e in prepared.get("early_events") or [] if isinstance(e, dict) and e.get("panel") == "layout"]
 
 
 def _records(session: Session, result: dict, said: str) -> dict | None:
@@ -104,24 +151,45 @@ def _row_id(row: dict) -> dict:
     return {"id": row["_note"]} if isinstance(row.get("_note"), int) else {}
 
 
-def layout_for(session: Session, prepared: dict, answer_text: str) -> dict | None:
-    """The block this answer carries, or None."""
+def layout_for(session: Session, prepared: dict, answer_text: str, *, named: bool = True) -> dict | None:
+    """The block this answer carries, or None. `named`: the person's words named the note (it was not attached by hand)."""
     if not answer_text:
         return None
     if found := _result(prepared):
-        return _records(session, *found)
+        #: The records reader's own events already carry its block (`chat_extra.record_events`).
+        return None if sent(prepared) else _records(session, *found)
     stats = prepared.get("stats")
     if isinstance(stats, dict) and (block := _table(stats)):
         return block
-    if str(prepared.get("search_mode") or "").endswith("recent"):
+    mode = str(prepared.get("search_mode") or "")
+    if mode.endswith("recent"):
         return _cards(session, answer_text)
-    return None
+    if mode == "window":
+        return _timeline(session, prepared)
+    return _record(session, prepared) if mode == "attached" and named else None
 
 
-def layout_events(session: Session, prepared: dict, answer_text: str) -> list[dict]:
+def layout_events(session: Session, prepared: dict, answer_text: str, *, named: bool = True) -> list[dict]:
     """The stream's `panel` event for the block, sent as the turn settles."""
-    block = answer_layout.clean(layout_for(session, prepared, answer_text))
+    block = answer_layout.clean(layout_for(session, prepared, answer_text, named=named))
     return [answer_layout.event(block)] if block else []
+
+
+_BULLET = re.compile(r"^- \[[^\]]*\]\(#/notes/(\d+)\)[^\n]*$")
+
+
+def lead(layout: dict | None, said: str) -> str | None:
+    """The one-line lead of an answer that lists notes in words and again as the cards (L-chat-641): the
+    words once the cards draw, or None when the words are anything but that lead and a bullet a card each."""
+    if not layout or layout.get("kind") != "cards":
+        return None
+    head, _, rest = (said or "").strip().partition("\n")
+    ids = {c.get("id") for c in layout.get("items") or []}
+    lines = [line for line in rest.splitlines() if line.strip()]
+    bullets = [_BULLET.match(line) for line in lines]
+    if not head or "#/notes/" in head or not lines or not all(bullets):
+        return None
+    return head if {int(b.group(1)) for b in bullets} <= ids else None
 
 
 def _cell(value: object, kind: str) -> object:
@@ -173,3 +241,13 @@ def records_events(session: Session, result: dict, answer_text: str) -> list[dic
     """The `panel` event for a records answer's block, or none."""
     block = answer_layout.clean(records_layout(session, result, answer_text))
     return [answer_layout.event(block)] if block else []
+
+
+def settle(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
+    """The answer's layout, read from its full words; when it is the note cards of a list said in words too, the
+    words come down to their lead line (L-chat-641), before grounding reads them, as the greeting trim does."""
+    drawn = prepared["layout_events"] = layout_events(req.session, prepared, t.answer_text, named=req.body.open_note_id not in req.body.note_ids)  # an open note is asked about, not named
+    drawn = drawn or sent(prepared)
+    if short := lead(drawn[0]["layout"] if drawn else None, t.answer_text):
+        t.answer_text, t.exact_grounding = short, []  # the rows' marks were offsets into the list
+        yield _event({"type": "answer_final", "text": short})

@@ -173,6 +173,7 @@
           status.textContent = "The model is writing…";
           chatScrollToEnd();
         },
+        onAnswerFinal: (event) => event.text && timeline.hasAnswer() && timeline.replaceAnswer(event.text), // the server's trimmed or one-line-lead text stands (L-chat-641)
         onTool: (event) => {
           clearPending();
           //: The fallback strips the failed call's own icon token before
@@ -250,7 +251,7 @@
         onChart: (event) => { t.chart = event.chart; ensureModule("askHistory").then(() => { drawAskChart.inChat(timeline.holder, event.chart); chatScrollToEnd(); }); },
         //: The notebook's cards or the calculator (INBOX 1300 C06), drawn by
         //: the one reply renderer every answer surface shares.
-        onPanel: (event) => { replyOpenNow(event); if (event.panel === "timeline" || event.panel === "layout") (t.panels ||= []).push(event); drawAnswerPanels(timeline.holder, [event]).then(chatScrollToEnd); },
+        onPanel: (event) => { replyOpenNow(event); if (event.panel === "timeline" || event.panel === "layout" || event.panel === "statistics") (t.panels ||= []).push(event); drawAnswerPanels(timeline.holder, [event]).then(chatScrollToEnd); },
         onConfirm: (event) => {
           clearPending();
           //: Waiting cards are output (`showWaiting`); an act's is the answer's own.

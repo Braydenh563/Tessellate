@@ -3416,16 +3416,9 @@ mark.global-find-hit.global-find-current {
      content: full glass here makes it unreadable. */
   background: var(--modal-bg);
 }
-/* Settings alone is *fully* opaque. Its groups are a 4% ink tint over the
-   dialog (the surface tiers in 00-tokens-shell.css), and its sticky filter
-   row has to paint that same tint over the same base to hide the rows
-   scrolling under it. With the dialog at 96% the base is "the modal colour
-   plus 4% of whatever the app behind it is", which no rule can name:
-   measured on light, group 236 against row 243, a visible slab. Over an
-   opaque dialog both resolve to the one composite. Nothing is lost -- the
-   4% see-through was never legible over the blurred app anyway. */
+/* Settings is fully opaque unless glass is on (06-timeline-dialogs.css floors it at 30%): its groups are a
+   4% ink tint, and the sticky filter row paints the same tint over the same base to hide rows scrolling under it. */
 #settings-modal .modal-card {
-  background: var(--modal-bg-opaque);
   /* Wider than a plain dialog: a two-column pane whose fields (a backend
      picker beside its address and Connect) were clipping their own values
      ("http://127.0.0.1:!") at the shared 880px. */

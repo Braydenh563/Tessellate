@@ -691,6 +691,8 @@ header#top-bar select,
 /* The phone's bottom bar is the box around the tab strip now, and the box
    is what carries the ground and the blur (10-responsive.css, Phase 11). */
 :root[data-glass="off"] #phone-tab-dock,
+:root[data-glass="off"] .appearance-panel,
+:root[data-glass="off"] #settings-modal,
 :root[data-glass="off"] .glass {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

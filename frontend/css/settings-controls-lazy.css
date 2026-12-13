@@ -621,6 +621,16 @@
   padding-inline: calc(var(--space-3) + 1px);
 }
 
+/* Glass on: Settings and the Appearance panel follow the Glass opacity slider to a 30% floor under a
+   fixed 12px blur (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
+  --glass-filter-clear: blur(12px);
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 100%), transparent);
+  backdrop-filter: var(--glass-filter-clear);
+}
+
 /* Settings-only rules moved from the boot sheets (04, 07) in their order, so the
    boot CSS stays under its cap (tests/test_boot_budget.py); Settings opens only
    after this sheet loads (settings-controls.js). */

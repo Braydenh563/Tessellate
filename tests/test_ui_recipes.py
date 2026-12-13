@@ -8843,10 +8843,8 @@ def test_a_quoted_question_is_a_linklike_ask() -> None:
 #: Docks whose visible title is hidden or is content: the '?' stays in the
 #: action run (DESIGN.md "A help '?'", the one exception). May only shrink.
 HELP_IN_DOCK_ACTIONS = {"dash-help", "chat-help", "timeline-intro", "graph-help-panel"}
-#: '?'s still drawn at a row's end. May only shrink: the graph options folds
-#: lay their '?' over the summary's end (INBOX 1400), LEDGER
-#: L-ui-modernisation-460 moves it beside the fold's label.
-HELP_PUSHED_RIGHT = {"#graph-options .dock-menu-section-head > .graph-help-toggle"}
+#: '?'s still drawn at a row's end. May only shrink; empty since L-ui-modernisation-460.
+HELP_PUSHED_RIGHT: set[str] = set()
 
 
 def test_a_help_button_sits_right_after_its_words() -> None:
