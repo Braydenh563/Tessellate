@@ -244,7 +244,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     text = _with_older(text, _older_dates(req, current, result, older), result)
     text = _changed_line(req, text, current, result)
     text = _with_words_only(text, prepared, result, req.session)
-    text = chat_items.with_empty_boards(text, prepared["notes"], req.question or "")
+    text = chat_items.with_empty_boards(text, prepared["notes"], req.question)
     text = _with_lapsed(text, current, result, req)
     text = _in_persona(req, result, text, missed=missed)
     #: The app's own place the words name ("code editor"), linked after the notes' answer (the owner, 2026-12-13).

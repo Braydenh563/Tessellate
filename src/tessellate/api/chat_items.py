@@ -218,7 +218,7 @@ def sourced(rows: list[dict], notes: list[dict]) -> None:
 _BOARD_NOUNS = {"map": "mind map", "board": "board"}
 
 
-def with_empty_boards(text: str, notes: list[dict], question: str) -> str:
+def with_empty_boards(text: str, notes: list[dict], question: str | None) -> str:
     """An empty board or map the question matched by its title is named as empty (L-chat-667): it has no
     sentence to quote, so a composed answer read past it. Where the answer already links it ("The other is
     X.", or one of a list), the link says so; else a line of its own, first when the question is its title, else last."""

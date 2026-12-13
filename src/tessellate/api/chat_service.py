@@ -119,6 +119,11 @@ def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     return ChatResponse(**said)
 
 
+def _said(body) -> tuple[str, ...]:  # noqa: ANN001
+    """This chat's earlier questions, so the saved chat they are in is not listed as its own match (L-chat-664)."""
+    return tuple(turn.question for turn in body.history)
+
+
 def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
     if _composes_offline(body):
         return _composed_chat(body, session)
@@ -135,7 +140,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
         surface=ASK_SURFACE,
         # Row 23: the same time travel the stream takes.
         as_of=body.as_of,
-        locale=body.locale, widen=body.attempt, said=tuple(turn.question for turn in body.history),
+        locale=body.locale, widen=body.attempt, said=_said(body),
     )
     #: This surface's own model, if one is set (model_manager.FEATURES).
     #: A view over the same manager, so everything downstream, the agent
@@ -285,7 +290,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         locale=req.body.locale,
         skip_search=early is not None,
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
-        said=tuple(turn.question for turn in req.body.history),
+        said=_said(req.body),
     )
     prepared.update(follow_on=follow, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
     return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)
