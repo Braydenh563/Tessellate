@@ -1369,6 +1369,40 @@
     <dl class="doc-stats-list" id="doc-stats-list"></dl>
   </sheet-host>
 
+  <sheet-host id="goal-new-dialog" class="space-dialog goal-new-dialog" aria-labelledby="goal-new-title" hidden>
+    <!-- Built on the first New goal (`surfaceBuild("goalNew")`, goals-view.js). -->
+    <script type="text/x-surface" data-surface="goalNew">
+    <div class="dialog-head">
+      <h2 class="dialog-head-title" id="goal-new-title"><i class="ph ph-target pop-glyph" aria-hidden="true"></i>New goal</h2>
+      <span class="dialog-head-actions">
+        <button type="button" class="icon-only ghost small dialog-head-btn" data-close-dialog="goal-new-dialog" title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </span>
+    </div>
+    <form id="goal-new-form" novalidate>
+      <label for="goal-new-name">Name</label>
+      <input type="text" id="goal-new-name" required maxlength="200" placeholder="e.g. Learn Spanish" autocomplete="off">
+      <label for="goal-new-term">Term (optional)</label>
+      <select id="goal-new-term">
+        <option value="">No term</option>
+        <option value="short">Short term</option>
+        <option value="medium">Medium term</option>
+        <option value="long">Long term</option>
+        <option value="someday">Someday</option>
+      </select>
+      <label for="goal-new-date">Target day (optional)</label>
+      <input type="date" id="goal-new-date">
+      <label id="goal-new-steps-label">First steps (optional)</label>
+      <div id="goal-new-steps" class="goal-new-steps" role="group" aria-labelledby="goal-new-steps-label"></div>
+      <button type="button" class="ghost small" id="goal-new-add-step"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add a step</button>
+      <p id="goal-new-error" class="status error" role="alert"></p>
+      <div class="row right space-dialog-actions">
+        <button type="button" class="ghost small" data-close-dialog="goal-new-dialog">Cancel</button>
+        <button type="submit" class="accent small" id="goal-new-submit">Add goal</button>
+      </div>
+    </form>
+    </script>
+  </sheet-host>
+
   <sheet-host id="doc-word-goal-dialog" class="space-dialog" hidden>
     <!-- Built when the documents code loads (`surfaceBuild("docWordGoal")`, documents-instruments.js). -->
     <script type="text/x-surface" data-surface="docWordGoal">
