@@ -64,12 +64,15 @@
     if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
     const framed = d3.zoomIdentity.translate(x, y).scale(k);
     const still = gcStill();
+    //: **A costly map balances in one step** (L-graph-82): each pass and each 220 ms glide frame was a
+    //: new camera, a reseat and a fade, 320 to 420 ms a frame at 4x CPU on 2,000 notes; one instant move.
+    const once = gcTickSnaps(s);
     const again = () => {
-      if (passes <= 0) return;
+      if (passes <= 0 || once) return;
       s.fitCheck = passes;
       gcRequestDraw(s);
     };
-    if (still || s.canvas?.style.opacity === "0") {
+    if (once || still || s.canvas?.style.opacity === "0") {
       s.svg.interrupt().call(s.zoom.transform, framed);
       again();
     } else graphGlide(s.svg, s.zoom, "transform", [framed], 220).on("end", again);

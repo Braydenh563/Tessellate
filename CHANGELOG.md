@@ -6,6 +6,10 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Panels: a dragged dialog stays over the page where it was dropped instead of drawing under it (L-ui-modernisation-463).
+- Chat: boards are a source of the records reader (L-chat-636): "my boards", "boards I made in December", "how many mind maps do I have", "my biggest boards first" and "my boards as a table" list whiteboards and mind maps by date, kind and item count, model or none. "Runs over 10 km" says "One run over 10 km" and "how long was my last run" and "tell me about my runs" (a log of three or more) are the run reader's (L-chat-642). "How many notes in each category" is no longer read as the category "each", and "my biggest notes first" is an order, not the first note (L-chat-643).
+- Chat: "my running notes", "notes tagged running" and "the newest on running" are notes asks again, not the runs table; the long-input route test keeps to its temp data dir.
+- Chat: a period recap's lead leaves out ideas, labels ("Pros:") and weighing ("Thinking about whether ..."), and the week review's standouts quote the note's own words, never the reworded "You ran ...".
 - Chat: a message of several asks ("what are my notebook statistics and can you show me the last 12 notes I wrote", "show my reminders and list my goals") is answered ask by ask, in order, each as if asked alone under the person's words for it, with one merged sources, grounding and why; "salt and pepper", "pros and cons" and "Raj and Dana" stay one ask; up to five parts (L-chat-632; before, 4 of 6 two-part messages on the 1212 notebook answered one part).
 - Chat: with a model on, the records engine is a model tool (`query_records`): the model gets the rows the app counted and the page draws the same cards or table as with no model; records answers now draw their layout (groups as a table, notes as cards); a multi-part reply streams part by part, model on or off, and a part that says "it" or "they" carries the part before (L-chat-634).
 - "What was the database decision" answers the latest decision and what it replaced, with the earlier note, not the first one a later note reversed (L-chat-635).
@@ -182,6 +186,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
+- Graph: after a big map settles the camera moves once, not three to five times: on a costly map the settle's fit is the balance's one instant move, and a camera nudged under 1% keeps its names instead of reseating and fading them; 8 s after settle at 4x CPU on 2,000 notes, camera moves 3-5 -> 1, fade frames 6-10 -> 2-4, long-task time 3.7-4.8 -> 2.8-3.8 s (L-graph-82).
 - Graph: building a 2,000 note map after it loads runs in short steps under 70 ms instead of one 240 to 290 ms stall, and a map with saved positions is fitted to them before it shows (L-graph-80, L-graph-84).
 - Graph: on a big slow map a name fade now lands in two frames instead of dragging over about fourteen full redraws; 8 s after the open settles at 4x CPU on 2,000 notes, fade frames 14-16 -> 8-10 and long-task time 5.1-5.7 -> 4.0-4.5 s (L-graph-82, partly).
 - Graph: the hover warm's eight rest-layer bands share one seating of the names instead of seating them in every band; at 4x CPU on 2,000 notes a band's seating is 1 ms instead of 19 to 25 ms (median) and a band's frame 12 to 17 ms instead of 33 to 43 (L-graph-83).

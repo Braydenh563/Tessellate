@@ -478,7 +478,7 @@ _PART_AND = lazy_compile(
     rf"(?:,? (?:and|also|plus)(?: then| also)?|,? then|,|;) (?=(?:{_ASK_WORD})\b)",
     re.I,
 )
-#: The message opens with an ask of its own: "Lisbon, Tokyo or Porto, which is the cheapest" and "right, I need
+#: A piece opens with an ask of its own: "Lisbon, Tokyo or Porto, which is the cheapest" and "right, I need
 #: to do my tax return, should probs set a reminder" are one ask whose comma comes before an ask word.
 _OPENS_ASK = lazy_compile(rf"^(?:{_ASK_WORD})\b", re.I)
 #: "what did I do last week? or the week before?": an "or" offers another window of the same ask.
@@ -509,7 +509,8 @@ def asked_parts(question: str) -> list[str]:
     if not text or _SHAPE_RULES[0][1].search(text):
         return [text]
     pieces = _pieces(text)
-    if len(pieces) < 2 or not _OPENS_ASK.match(pieces[0]) or not all(_own_ask(p) for p in pieces):
+    #: Each piece opens with an ask of its own: "date distance and time" after "what runs have I done?" says how to answer it.
+    if len(pieces) < 2 or not all(_OPENS_ASK.match(p) and _own_ask(p) for p in pieces):
         return [text]
     return pieces
 

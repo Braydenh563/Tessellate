@@ -902,17 +902,19 @@
     window.addEventListener("close", quiet, true);
     //: Not a real close: what was typed still counts (app.js keeps a typed dialog open).
     const typed = host._typed;
+    host.removeAttribute("popover");
     host.close();
     host._typed = typed;
-    if (modal) host.showModal();
-    else host.show();
+    if (modal) return host.showModal();
+    host.show();
+    Object.assign(host, { popover: "manual" }).showPopover?.();
   }
   //: **A moved or docked dialog lets go of the app** (the owner 2026-11-22: after docking
   //: or dragging the Dictionary "the background stays blurred and dimmed"). A clear scrim
   //: was not enough: a modal dialog keeps the page inert, so nothing beside a docked panel
   //: could be used. It is re-opened non-modal at the end of the gesture (or when it shows
   //: again at a stored place) and modal again once put back in the middle; Escape still
-  //: closes it while the focus is in it, as it did when modal.
+  //: closes it while the focus is in it. Non-modal it is a top-layer popover (L-ui-modernisation-463).
   function panelModalSync(panel, st) {
     const host = panel.closest("dialog");
     if (!host || !host.open || PANEL_MIN.has(host)) return;
@@ -1238,7 +1240,7 @@
       if (d.requestClose) d.requestClose();
       else d.close();
     }, true);
-    window.addEventListener("close", (e) => { if (e.target instanceof HTMLDialogElement) e.target._typed = false; }, true);
+    window.addEventListener("close", ({ target: d }) => { if (!(d instanceof HTMLDialogElement)) return; d._typed = false; if (!d.open) d.removeAttribute("popover"); }, true);
     window.addEventListener("input", (e) => {
       const el = e.target;
       const d = el instanceof Element ? el.closest("dialog, .modal-overlay") : null;

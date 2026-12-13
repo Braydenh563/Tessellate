@@ -52,6 +52,8 @@ SCRIPT = "\n".join(
         _function(GRAPH, "graphFitClear"),
         _function(CANVAS, "gcBalanceFit"),
         _function(CANVAS, "gcStill"),
+        _const(CANVAS, "GC_GLIDE_COST_MS"),
+        _function(CANVAS, "gcTickSnaps"),
         """
 const document = { documentElement: { dataset: {} } };
 const gcFitInsets = () => null;
