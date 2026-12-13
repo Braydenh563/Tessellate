@@ -424,7 +424,7 @@ def published(res: Result) -> dict:
     }
 
 
-def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, ask: bool = False) -> Result | None:
+def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, ask: bool = False, model_up: bool = False) -> Result | None:
     """The question's answer when it is a query over a known source and asks what only a query answers. `ask`: the
     Ask surface, whose composer readers answer a plain notes ask; Chat's is the reader's rows (L-chat-631)."""
     q = composer_records.parse(question, today, sources)
@@ -432,7 +432,7 @@ def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, a
         return None
     by_name = {s.name: s for s in sources}
     src = by_name[q.table]
-    if not (q.exacting or ((src.say or src.plain) and (q.structured or q.count or q.subject or q.listed))) or (src.leaves and src.leaves(q)) or _left_to_others(question, q, src, ask=ask):
+    if not (q.exacting or ((src.say or src.plain) and (q.structured or q.count or q.subject or q.listed))) or (src.leaves and src.leaves(q)) or _left_to_others(question, q, src, ask=ask, model_up=model_up):
         return None
     res = run(q, by_name, fetch, today)
     return res if res.text else None  # a kind's own reader may decline a plain question it cannot settle
@@ -451,11 +451,15 @@ _SAYS = re.compile(r"\bwhat (?:do|does|did)\b.*\b(?:say|says|said)\W*$", re.I)
 _EACH = re.compile(r"\b(?:in|for) each\b", re.I)
 #: "What's on my revision board": one board's cards, the board reader's, never the board listed (class F, 1357).
 _ON_ONE = re.compile(r"\bwhat(?:'s|’s|s| is)? (?:on|in) (?:my|the|this) .*\b(?:board|map)\W*$", re.I)
+#: "Notes by tag recipes": a value after the grouping, which the reader would drop and group the whole notebook.
+_VALUED_GROUP = re.compile(r"\bby (?:tags?|categor(?:y|ies)|folders?)\s+#?(?!(?:and|as|with|in|from|then|sorted|oldest|newest|for|of|over)\b)[\w-]+", re.I)
+#: "Chart my notes by category": the chart reader draws it and says what it shows (`chat_said._chart_line`).
+_CHARTED = re.compile(r"\b(?:chart|graph|plot|visuali[sz]e)\b", re.I)
 
 
-def _left_to_others(question: str, q: Query, src: Source, *, ask: bool) -> bool:
+def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up: bool = False) -> bool:
     """A notes ask the reader would answer short of what it says, left to the composer's own readers. On either
-    surface: what notes say, and a count in each category or tag. On Ask, whose composer readers answer a
+    surface: what notes say, a count in each category or tag, a grouping with a value after it, and a chart. On Ask, whose composer readers answer a
     plain notes ask (Chat's is the reader's rows, tests/test_composer_records_l631.py; hub 2026-12-13): a word
     before "notes" it cannot place ("my 2 latest baking notes", "sum up my biology notes"), a subject or a tag,
     category or word filter with nothing a query adds ("notes tagged baking", "how many notes are tagged work",
@@ -467,14 +471,17 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool) -> bool:
         return False
     if _SAYS.search(question) or _KIND_TABLE.search(question) or (_counted_by_group(q) and _EACH.search(question)):
         return True
-    return ask and _left_on_ask(question, q, src)
+    if (q.group and _VALUED_GROUP.search(question)) or (q.group and _CHARTED.search(question)):
+        return True
+    return ask and _left_on_ask(question, q, src, model_up=model_up)
 
 
-def _left_on_ask(question: str, q: Query, src: Source) -> bool:
+def _left_on_ask(question: str, q: Query, src: Source, *, model_up: bool = False) -> bool:
     if _unplaced(question, src) or _counted_by_group(q):
         return True
     laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)
-    if not laid_out and _counted_recency(question):
+    #: With a model up a counted recency list is the reader's too: the rows and cards the model's `query_records` reads (L-chat-634).
+    if not laid_out and not model_up and _counted_recency(question):
         return True
     return not (q.limit or q.offset or q.sort or laid_out) and _nothing_added(q)
 

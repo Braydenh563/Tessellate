@@ -542,11 +542,7 @@ def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = No
     persona_prompt = _resolve_persona(body.persona, session, None if body.persona_asked else body.question)
     mode = _resolve_mode(body.mode)
     images_raw, images, image_context = seen or _chat_images(session, body, model_manager, ollama)
-    use_tools = (
-        body.use_tools
-        if body.use_tools is not None
-        else bool(deps.get_config().get_preference("tools_enabled", True))
-    )
+    use_tools = body.use_tools if body.use_tools is not None else bool(deps.get_config().get_preference("tools_enabled", True))
     # A skill run replaces the question with the skill's own instruction: 
     # steps, values and declared tools included, and narrows the toolbox to
     # what it declared. Retrieval runs on that instruction too, so a skill
@@ -559,7 +555,10 @@ def _stream_request(body: ChatRequest, session: Session, seen: tuple | None = No
     if body.as_of is not None and not skill:
         use_tools = False
     question, address, full_question = _asked(body, session, skill)
-    question = question if skill else chat_extra.slot_reply(session, question, history)
+    if not skill and (filled := chat_extra.slot_reply(session, question, history)) != question:
+        #: A reply that filled an act's slot is that act to every reader, the typed-words readers too: "like the
+        #: interesting bean note" is "Pin note 3", never a records filter "containing the interesting bean note".
+        body.question = question = filled
     allowed_tools = skill["tools"] if skill else None
     if skill and skill["acts"]:
         # An action skill without tools is just a paragraph, so the route
