@@ -6,6 +6,8 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Graph options: each fold's ? sits right after its label (6 to 8px gap, 1px centre offset, 390 and 1440, both themes), no longer at the row's end (L-ui-modernisation-460)
+- Glass: Settings and the Appearance panel follow the Glass opacity slider down to a 30% ground under a fixed 12px blur, so the minimum shows the background art and toolbar text behind the panel no longer collides with its own; measured at minimum, Settings card alpha 1 to 0.3, its dock 1 to 0.3, the panel 0.55 with no blur to 0.3 with 12px; 100% unchanged (L-ui-modernisation-461, 462).
 - Panels: a dragged dialog stays over the page where it was dropped instead of drawing under it (L-ui-modernisation-463).
 - Chat: boards are a source of the records reader (L-chat-636): "my boards", "boards I made in December", "how many mind maps do I have", "my biggest boards first" and "my boards as a table" list whiteboards and mind maps by date, kind and item count, model or none. "Runs over 10 km" says "One run over 10 km" and "how long was my last run" and "tell me about my runs" (a log of three or more) are the run reader's (L-chat-642). "How many notes in each category" is no longer read as the category "each", and "my biggest notes first" is an order, not the first note (L-chat-643).
 - Chat: "my running notes", "notes tagged running" and "the newest on running" are notes asks again, not the runs table; the long-input route test keeps to its temp data dir.
