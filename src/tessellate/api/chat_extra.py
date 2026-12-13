@@ -162,6 +162,8 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     mind about X", "my decisions in December as a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75).
     The event carries the rows as `result` for the layouts (`composer_query.published`). `for_model`: the model's
     `query_records` call, whose words are the model's, so a table said in the reader's words still draws its block."""
+    if composer_kinds.random_asked(question):
+        return None  # "a random board" is one board picked (`composer_kinds.picked`, lane P), not the board list
     #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
     if (money := money_events(session, question, now=now, bare=bare)) is not None:
         return money
@@ -249,6 +251,18 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
     except Exception:  # noqa: BLE001  # the category chips stand in
         log.exception("chat: the starter leads failed")
     return leads
+
+
+def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = True) -> list[dict] | None:
+    """A kind that is not notes listed, picked or found, with a model up: the reader the no-model turn reads
+    in `_early_events` (decision 75, lane P)."""
+    try:
+        found = composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+    except Exception:  # noqa: BLE001  # a reader's failure leaves the question to the model
+        log.exception("chat: the kinds reader failed")
+        return None
+    #: Said word for word, as the records are (`chat_turn._facts_turn`): the links are the answer.
+    return [{**e, "records": True} if e.get("type") == "answer" else e for e in found] if found else None
 
 
 def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",

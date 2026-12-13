@@ -376,10 +376,15 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if not _app_answers(req, ollama_running):
         #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
         #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
-        if req.skill or req.body.note_ids:
+        now = user_now(deps.get_config()).replace(tzinfo=None)
+        if req.body.note_ids:
             return None
+        if req.skill:  # "list my diagrams" picks the diagram skill, yet asks for the list (lane P)
+            return chat_extra.kinds_events(req.session, question, now, finds=False)
         #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
-        return chat_extra.record_events(req.session, question, now=user_now(deps.get_config()).replace(tzinfo=None), bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only)) or chat_extra.open_events(req.session, question)
+        #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
+        return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only))
+                or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question))
     if not req.skill:
         found = _this_note_events(req) or _extra_events(req, follow)
         if found is not None:
