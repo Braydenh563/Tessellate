@@ -23,7 +23,7 @@ from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_measures import _gone_quiet, _progress
 from tessellate.ai.composer_jokes import context_facts as _context_facts, context_note as _context_note
 from tessellate.ai.composer_digest_sentences import (
-    _starts_a_title,
+    _starts_a_title, asked_part,
     Fact, LINES, PHRASES, VOICES, _ACTION, _ASKS_WORDS, _BASE,
     _CUES, _CURRENT, _Capitals, _DAYS_PLURAL, _DAY_NAMES, _FRAME_WORDS, _GAPS,
     _KNOWN, _NAMES, _Out, _REGISTER, _RELATIVE, _SEED, _STILL_TO,
@@ -332,7 +332,7 @@ def _subject_facts(members: list[composer.NoteView], names: set[str], subject: s
         if narrow and subject and held and not any(composer._holds(st, about) for st in subject):
             said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
             held = said or held
-        out += held
+        out += asked_part(held, about, subject)
     return out
 
 

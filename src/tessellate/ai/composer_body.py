@@ -1013,6 +1013,14 @@ _STILL_OPEN = lazy_compile(
 )
 
 
+def subject_first(named: list[NoteView], stems: list[str]) -> list[NoteView]:
+    """Filed under the subject, then titled by it, then by rank: "my two runs" are the notes tagged
+    running, not one that says "you run functions" (L-chat-637)."""
+    def key(v: NoteView) -> tuple:
+        return (not stems or not {_stem(w) for w in v.filed_words} & set(stems), not stems or not all(s in v.title_words for s in stems), v.rank)
+    return sorted(named, key=key)
+
+
 def _notes_named_by(views: list[NoteView], wanted: set[str], names: set[str] = frozenset()) -> list[NoteView]:
     """The notes an open-items question names, best-ranked first."""
 

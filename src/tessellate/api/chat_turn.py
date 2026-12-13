@@ -474,11 +474,10 @@ def _frame_events(result: dict) -> list[dict]:
 
 
 def _searched_question(req: _StreamRequest, follow) -> str:
-    """A correction ("no, the gym one") searches the question it corrects
-    with the note it names (decision 35)."""
-    if follow is None:
-        return req.question
-    return f"{follow.question} {follow.prefer}" if follow.prefer else follow.question
+    """A correction ("no, the gym one") searches the question it corrects with the note it names (decision 35);
+    "why" or "what else" to a model searches its follow-on, though the model reads the question (L-chat-637)."""
+    follow = follow or (composer_dialogue.follow_on(req.question, req.history) if req.history and req.ollama.is_running() else None)
+    return req.question if follow is None else f"{follow.question} {follow.prefer}" if follow.prefer else follow.question
 
 
 def _checks_grounding(prepared: dict, agentic: bool, composing: bool, conversational: bool) -> bool:
