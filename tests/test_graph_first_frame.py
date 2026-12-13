@@ -99,6 +99,7 @@ def test_a_map_framed_for_a_box_never_measured_is_reframed_at_once_not_glided():
     that was never really measured is reframed at once, before the paint."""
     resize = CANVAS[CANVAS.index("function gcResize(") : CANVAS.index("function gcEnsureCanvas(")]
     assert "s.dimsReal = " in resize
-    observer = CANVAS[CANVAS.index("s.observer = new ResizeObserver(") :][:1600]
+    # The resize job's write half (L-graph-89 moved it onto the one resize phase).
+    observer = CANVAS[CANVAS.index("function gcSizeChanged(") :][:1600]
     assert "const wasReal = s.dimsReal !== false;" in observer
     assert "s.dims.w, s.dims.h, !wasReal)" in observer

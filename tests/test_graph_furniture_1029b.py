@@ -115,5 +115,7 @@ def test_the_minimap_top_corners_start_below_the_rail() -> None:
     assert "--graph-rail-h" not in BOOT_CSS, "no new custom property: the count only falls"
     wiring = _function(GRAPH, "initGraphRailToken")
     assert 'setProperty("--graph-chrome-top"' in wiring and 'removeProperty("--graph-chrome-top")' in wiring
-    assert "ResizeObserver" in wiring
+    # The strips ride the one resize phase (prefs.js `observeSize`, L-graph-89): their rects are read
+    # in the read half, before any write, instead of by an observer of the file's own.
+    assert "observeSize(" in wiring
     assert "initGraphRailToken();" in GRAPH

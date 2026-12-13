@@ -619,27 +619,35 @@ function graphMinimapFrame() {
 function initGraphDockHeightToken() {
   const card = document.getElementById("graph-card");
   const dock = card?.querySelector('.dock[data-dock-name="graph"]');
-  if (!card || !dock || typeof ResizeObserver === "undefined") return;
+  if (!card || !dock) return;
   if (dock._heightWired) return;
   dock._heightWired = true;
-  const write = (e) => {
-    //: The entry has the box; a rect read forced a style pass on tab flips.
-    //: One observer serves the rail too (`initGraphRailToken`): its strips'
-    //: entries come here, and only the dock's own entry sizes this token.
-    card._railWrite?.();
-    const own = e ? e.find((x) => x.target === dock) : null;
-    if (e && !own) return;
-    const h = Math.round(own ? own.borderBoxSize[0].blockSize : dock.getBoundingClientRect().height);
-    // Zero while the tab is not on screen (the card is display:none until
-    // then), and a zero here would stack the minimap and the selection bar
-    // on top of the dock at the next paint. The stylesheet's own calc stands
-    // until there is a real measurement to replace it with.
-    if (h > 0) card.style.setProperty("--graph-dock-h", `${h}px`);
+  //: **A job in the one resize phase** (prefs.js `observeSize`, L-graph-89): an observer of its own ran
+  //: after the phase's writes, so its first read paid the layout they left (425 of 650 ms forced over a
+  //: 1440 to 720 resize at 4x CPU on 500 notes). Its reads land in the phase's read half now.
+  //: One job serves the rail too (`initGraphRailToken`): its strips' entries come here, and only the
+  //: dock's own entry sizes this token.
+  card._chromeJob = {
+    read: (entries) => {
+      const own = entries?.find((x) => x.target === dock);
+      return { h: own ? Math.round(own.borderBoxSize[0].blockSize) : 0, rail: card._railRead?.() };
+    },
+    write: ({ h, rail }) => {
+      // Zero while the tab is not on screen (the card is display:none until
+      // then), and a zero here would stack the minimap and the selection bar
+      // on top of the dock at the next paint. The stylesheet's own calc stands
+      // until there is a real measurement to replace it with.
+      //: Written only when it moved: an equal write still dirties the card's style for the next reader.
+      if (h > 0 && h !== card._dockH) {
+        card._dockH = h;
+        card.style.setProperty("--graph-dock-h", `${h}px`);
+      }
+      card._railWrite?.(rail);
+    },
   };
-  card._chromeWatch = new ResizeObserver(write);
   //: No direct `write()` here: observing delivers the first entry before the first paint, and a
   //: read at parse time forced a layout (11ms on 2,000 notes) for a number the entry carries.
-  card._chromeWatch.observe(dock);
+  observeSize(dock, card._chromeJob);
 }
 
 //: **The rail the map's furniture hangs from** (audit 1029 G24, 1306 residue).
@@ -657,19 +665,20 @@ function initGraphRailToken() {
   const card = document.getElementById("graph-card");
   const dock = card?.querySelector('.dock[data-dock-name="graph"]');
   const strips = card ? [...card.querySelectorAll(".graph-overlay > .graph-trace, .graph-overlay > .graph-trace-result")] : [];
-  //: Rides the dock's ResizeObserver (`initGraphDockHeightToken`, run first), no second observer.
-  if (!dock || !strips.length || !card._chromeWatch || typeof ResizeObserver === "undefined" || card._railWired) return;
+  //: Rides the dock's job in the one resize phase (`initGraphDockHeightToken`, run first), no second
+  //: observer: the boxes are read in its read half, where the layout is clean.
+  if (!dock || !strips.length || !card._chromeJob || card._railWired) return;
   card._railWired = true;
-  const write = () => {
-    const boxes = strips.map((el) => el.getBoundingClientRect());
-    const offset = graphRailOffset(boxes, dock.getBoundingClientRect().bottom);
+  card._railRead = () => graphRailOffset(strips.map((el) => el.getBoundingClientRect()), dock.getBoundingClientRect().bottom);
+  card._railWrite = (offset) => {
+    if (offset === card._railOffset) return;
+    card._railOffset = offset;
     //: The existing token plus the rail, so no second property is declared
     //: (the stylesheet's custom-property count only falls); cleared at 0.
     if (offset) card.style.setProperty("--graph-chrome-top", `calc(var(--space-3) * 2 + var(--graph-dock-h) + ${offset}px)`);
     else card.style.removeProperty("--graph-chrome-top");
   };
-  card._railWrite = write;
-  for (const el of strips) card._chromeWatch.observe(el);
+  for (const el of strips) observeSize(el, card._chromeJob);
 }
 
 //: **A toast over the map stands above the legend** (INBOX 1400: it met the

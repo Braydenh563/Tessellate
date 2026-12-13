@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 3 | 0 | 0 | 0 | 3 |
+| graph | 0 | 0 | 0 | 0 | 1 | 0 |
 | chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -16,13 +16,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 8 | 0 | 0 | 2 | 8 |
-| all | 0 | 14 | 0 | 0 | 3 | 14 |
+| general | 0 | 7 | 0 | 0 | 2 | 7 |
+| all | 0 | 10 | 0 | 0 | 4 | 10 |
 
 ## graph
-- [ ] **L-graph-88** `graph` open, M: Graph idle redraw: find the real caller of gcRequestDraw (card box pointermove resets selfFrames, uncapped namesOnly self-request, gcDrawLabels.frame in graph-canvas-overlays.js) with a real-mouse Windows repro. From owner Windows lag log v0.8.0, graph tab. Evidence: frontend/js/graph-canvas-card.js:115, 61 gcRequestDraw calls/s not reproduced in headless Chromium
-- [ ] **L-graph-89** `graph` open, M: Graph resize bursts: the forced layout is the frame's own layout (moving the dock token write to the next frame or reading the fit boxes before gcResize only moved it to the next reader); the fix is one fewer writer ahead of the canvas observer, and a warm that does not finish all bands in one draw after a resize (gcWarmFinish 8 bands, 150 to 250 ms). From L-general-535 resize sweep, graph part (coordinator note 2026-12-13). Evidence: frontend/js/graph-canvas.js:1094 observer, frontend/js/graph-canvas-motion.js:151 gcFitInsets, 1440 to 720 x20 at 4x: 6 to 11 forced layouts of 90 to 185 ms land on whichever reader comes first
-- [ ] **L-graph-90** `graph` open, M: Graph canvas keeps drawing after Graph is left. From lane LG tabs. Evidence: graph-canvas bundle gcRequestDraw rAF 83ms (plus 10 and 11ms) on the Chat press after leaving Graph, 4x; onclick 44 to 62ms on later presses with the graph bundle loaded
 
 ## chat
 - [ ] **L-chat-654** `chat` open, S: Composer: 'summarise my fitness notes' over a Fitness and a Courses & Study note says 'You have two notes in Courses & Study' (_this_category names the first of tied categories). From audit lane tn, 2026-12-13. Evidence: _this_category in composer_digest.py: Counter.most_common ties to the first view; repro: a Fitness and a Courses & Study note, 'summarise my fitness notes'
@@ -47,7 +44,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-538** `general` open, S: Boot requests on Windows: read the next owner log's queued/server split and fix whichever side held them. From lane LG, owner 0.8.0 log: request 3115ms /utilities/units, 4556ms /models/status at boot. Evidence: here: /models/status 59 ms, 123 ms with a runner that holds a refused connect 2 s; units not fetched at boot; the lag log now splits queued/server/read and the after-unlock work waits for 1 s quiet
 - [ ] **L-general-539** `general` open, M: Atlas flat.styleOf reads getComputedStyle per element in a loop: batch the reads. From lane LG dashboard. Evidence: atlas-flat.js styleOf, 23 forced style recalcs, 27ms trace at 4x
 - [ ] **L-general-542** `general` open, M: Owner's Windows lag frames (1345ms, begin 151ms, onload 94 to 106ms, keyup 246ms) not reproduced headless: needs a real-GPU trace. From lane LG dashboard. Evidence: owner log: frame 1345ms, begin 151ms forced, ask-history.js onload 94ms, settings-data.js onload 106ms, keyup after 246ms; headless 42-note 4x run shows begin 45ms, no onload reads
-- [ ] **L-general-543** `general` open, M: Resize: the RO fit job pays a second layout after the window-resize jobs' writes; graph canvas rect reads and gcLayerBand (graph agent). From L-general-535 resize probe 2026-12-13. Evidence: scratchpad/ui-sweeps/resizeburst.js STACKS=1: Notes forced 107 ms of which fitDock clientWidth 61 (second layout after the tab strip's writes), tabContentWidth 72, edgeFadeRead 33; Graph bundle getBoundingClientRect 355 ms, gcLayerBand drawImage
 - [ ] **L-general-544** `general` open, M: Companion follow observer callback reads boxes after same-frame writes: batch its reads before writes. From owner Windows lag log v0.8.0, ResizeObserverCallback 76ms. Evidence: frontend/js/avatars-travel.js:14, nmbFollow.observer 20-110ms, forced layout up to 75ms at 4x
 - [ ] **L-general-545** `general` open, S: Chat arrival: the composer's autoGrow runs three times (focus, refit, suggestions), each a write then a read: one fit at a clean point. From lane LG tabs. Evidence: settings-panes.js:468 focus listener autoGrow and refitComposer autoGrow in navigation-tabs.js:123 and loadChatSuggestions: write height then read scrollHeight, 2 to 8ms each at 4x per Chat arrival
 - [ ] **L-general-546** `general` open, S: Companion's under-point read after every Notes list redraw. From lane LG tabs. Evidence: elementsFromPoint 8.3ms per Notes cards toggle at 4x (CPU profile), avatars-state.js:58 and avatars-place.js:62 after each list redraw
@@ -61,6 +57,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-531** `general` blocked-hardware, S: Graph wheel zoom: measure gcComposeBase drawImage on a GPU machine before changing the scaled-layer path. From L-general-505. Evidence: 4x CPU software canvas, 202 notes: wheel zoom x12 worst frame 128-147 ms, drawImage 202-287 ms self in gcComposeBase (graph-canvas); scaled-layer path is the L-graph-37 design; no GPU here
 - [ ] **L-general-532** `general` blocked-hardware, M: A note's first edit open is still 1.0 to 2.0 s at 4x CPU emulation: measure on real low-end hardware before more work. Measured 2026-12-13 (5 interleaved pairs, e465.js): with a 4 s Edit hover, first open 1,050 to 1,216 ms base to 1,026 to 1,670 after (no change); with no hover 1,768 to 2,220 ms to 1,606 to 2,037, worst long task 380 to 452 ms to 284 to 345. A second open is 533 to 690 ms: script 120 to 210, style 163 to 199 (the form going in, 69 ms over 1,242 elements unforced; the rest is about 47 forced recalcs and layouts of 3 to 9 ms, two thirds inside CodeMirror's measure and selection, ours about 50 ms in all: fitDocToolbarRow 23, note-edit-panels.js:368 and autoGrow 17, swapNoteRows 6, mountNoteSurface:669 6), too small to collapse measurably against a 530 to 960 ms spread. With no hover the bundle and engine load inside the click. What is left is CodeMirror's first view and the engine's compile under emulated throttling; only a real device says whether it is felt. Also carried from 465, not re-measured: the list wheel's remaining style time (the #browse :has anchor fixed here sat over the list too). From L-general-465 close 2026-12-13. Evidence: frontend/js/documents-wiring.js:627 mountNoteSurface, notes-list.js:136 swapNoteRows; 4x CPU 225 notes interleaved A/B after the #browse :has fix
+- [ ] **L-graph-88** `graph` blocked-hardware, M: Graph idle redraw: find the real caller of gcRequestDraw (card box pointermove resets selfFrames, uncapped namesOnly self-request, gcDrawLabels.frame in graph-canvas-overlays.js) with a real-mouse Windows repro. From owner Windows lag log v0.8.0, graph tab. Evidence: frontend/js/graph-canvas-card.js:115, 61 gcRequestDraw calls/s not reproduced in headless Chromium. Lane GR 2026-12-13 (824f05c6): the code paths the row named are fixed: the label frame asks as the draw (the 300 bound now holds; a fade that never landed asked 1000 frames), a card pointermove that did not move asks nothing. Headless at 4x, 500 notes: idle, hover still, 1 px jitter and empty canvas 5 s each: 0 frames before and after. The 61 calls/s needs the owner's real Windows mouse (a driver sending moves with no movement, or a hover path a synthetic mouse never takes) to attribute
 
 ## Plan session briefs
 

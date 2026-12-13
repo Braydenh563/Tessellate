@@ -146,7 +146,8 @@ def test_an_open_panel_is_kept_clear_and_a_fitted_map_refits_round_it():
     overlays = CANVAS[CANVAS.index("const GC_FIT_OVERLAYS = [") : CANVAS.index("];", CANVAS.index("const GC_FIT_OVERLAYS = ["))]
     for panel in ("#graph-options", "#graph-help-panel", "#graph-selection-dock", "#graph-trace", "#graph-topic"):
         assert f'"{panel}"' in overlays, panel
-    assert 'for (const el of document.querySelectorAll(GC_FIT_OVERLAYS.join(","))) s.observer.observe(el);' in CANVAS
+    # The panels ride the canvas's job in the one resize phase (L-graph-89).
+    assert 'for (const el of document.querySelectorAll(GC_FIT_OVERLAYS.join(","))) observeSize(el, s.sizeJob);' in CANVAS
     # The owner, 2026-10-11: opening or closing the gear panel or the dock's
     # menu must not move a node or the camera, so those two never refit
     # (graphmenustill.js measures it), and so must the help panel (2026-10-12:

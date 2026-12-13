@@ -142,3 +142,20 @@ def test_a_hover_in_a_warm_finishes_the_rest_layer_alone():
     out = _node(script)
     # Five rest bands were left; the dim layer is the warm's to paint later, in its own bands.
     assert out == {"got": True, "rest": 5, "keeps": True, "dimBefore": False, "all": True, "dim": True, "total": 13}
+
+
+def test_the_graph_rides_the_one_resize_phase():
+    minimap = (JS / "graph-minimap.js").read_text(encoding="utf-8")
+    canvas = (JS / "graph-canvas.js").read_text(encoding="utf-8")
+    assert "new ResizeObserver(" not in minimap
+    assert "new ResizeObserver(" not in canvas
+    dock = minimap[minimap.index("function initGraphDockHeightToken") : minimap.index("function graphRailOffset")]
+    assert "observeSize(dock, " in dock
+    # A token is written only when its value moved: an equal write still dirties the card's style.
+    assert "!== card._dockH" in dock
+    ensure = _fn("gcEnsureCanvas")
+    assert "observeSize(box, s.sizeJob)" in ensure
+    # The fit's boxes are read in the phase's read half, before the canvas is resized.
+    assert "s.fitRead = gcFitRead(s" in ensure
+    insets = _fn("gcFitInsets")
+    assert "s.fitRead" in insets
