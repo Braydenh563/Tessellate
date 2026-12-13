@@ -9,7 +9,7 @@
 //
 // Simple mode is a per-device switch (`simpleMode` in localStorage, read by
 // theme-boot.js before first paint): `data-simple="on"` on <html> hides the
-// tabs and settings a new person does not need (08-consistency.css lists
+// tabs and settings a new person does not need (02-chat-graph.css lists
 // them). Every hidden place still opens from the palette.
 
 (() => {
@@ -48,8 +48,11 @@
     const top = summary.features.slice(0, 5).map((f) => `${labels[f.name] || f.name} ${f.count}`);
     most.textContent = top.length ? `Most used: ${top.join(" · ")}` : "Nothing counted yet.";
     const names = summary.unused.map((n) => labels[n] || n);
+    //: Only claimed once the ledger reaches back that far; a younger notebook says "yet" (L-ui-modernisation-347).
+    const ageDays = summary.since ? (Date.now() - Date.parse(summary.since)) / 86400000 : 0;
+    const window = ageDays >= summary.unused_days ? `Not used in ${nounCount(summary.unused_days, "day")}` : "Not used yet";
     unused.textContent = names.length
-      ? `Not used in ${nounCount(summary.unused_days, "day")} (${names.length}): ${names.slice(0, 12).join(", ")}${names.length > 12 ? ", and more" : ""}.`
+      ? `${window} (${names.length}): ${names.slice(0, 12).join(", ")}${names.length > 12 ? ", and more" : ""}.`
       : `Everything here was used in the last ${nounCount(summary.unused_days, "day")}.`;
   }
 
@@ -79,25 +82,40 @@
     if (reply && reply.command) code.textContent = reply.command;
   }
 
-  $("capture-command-copy")?.addEventListener("click", async () => {
-    //: Through the shared helper, which falls back where the clipboard API
-    //: is not allowed (tests/test_log_console.py).
-    if (await copyToClipboard($("capture-command").textContent)) toast("Copied. Paste it as the command your shortcut runs.");
-    else toast("Couldn't copy here. Select the command and copy it.", "info");
-  });
+  //: Wired when Settings is built, never by asking for its ids here: this file is preloaded after boot, and
+  //: `$("usage-clear")` on the unbuilt surface built all of Settings (a 151 ms task at 4x CPU, bootlongtasks.js).
+  onSurface("settings", () => {
+    SURFACES.wire("capture-command-copy", "click", async () => {
+      //: Through the shared helper, which falls back where the clipboard API
+      //: is not allowed (tests/test_log_console.py).
+      if (await copyToClipboard($("capture-command").textContent)) toast(voiceLine("done", "Copied. Paste it as the command your shortcut runs"));
+      else toast(voiceLine("failed", "copy here", "select the command and copy it"), "info");
+    });
 
-  $("pref-simple-mode")?.addEventListener("change", (event) => applySimpleMode(event.target.checked));
-  $("usage-clear")?.addEventListener("click", async () => {
-    try {
-      await apiJson("/usage", { method: "DELETE" });
-      //: And the palette's learned order, which is the same habit kept per
-      //: browser (app-palette.js `palettePick`, Brief 90).
-      prefs.remove("palette-picks");
-      toast("Every count is cleared.");
-    } catch (error) {
-      toast(error.message || "Couldn't clear the counts.", true);
-    }
-    renderUsage();
+    SURFACES.wire("pref-simple-mode", "change", (event) => applySimpleMode(event.target.checked));
+    SURFACES.wire("usage-clear", "click", async () => {
+      try {
+        const before = await apiJson("/usage/summary", { method: "POST", body: JSON.stringify({ known: [] }) });
+        await apiJson("/usage", { method: "DELETE" });
+        //: And the palette's learned order, which is the same habit kept per
+        //: browser (app-palette.js `palettePick`, Brief 90).
+        prefs.remove("palette-picks");
+        prefs.remove("palette-recent");
+        const restore = async () => {
+          await apiJson("/usage/restore", { method: "POST", body: JSON.stringify({ features: before.features }) });
+          renderUsage();
+        };
+        const clearAgain = async () => {
+          await apiJson("/usage", { method: "DELETE" });
+          renderUsage();
+        };
+        if (before?.features?.length) offerUndo("Clear usage counts", "Every count is cleared.", restore, clearAgain);
+        else toast("Every count is cleared.");
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "clear the counts"), true);
+      }
+      renderUsage();
+    });
   });
 
   //: **What fills the window, by part** (the owner, 2026-10-10: "i expect to see
@@ -110,6 +128,8 @@
     const parts = stats.composition || {};
     $("chat-context-pop-total").textContent = `${compactTokens(used)} of ${compactTokens(window)} tokens (${pct}%)`;
     $("chat-context-pop-fill").style.width = `${pct}%`;
+    //: The window's reason; older turns keep the static sentence (L-chat-179).
+    if (stats.context_reason) $("chat-context-pop-why").textContent = stats.context_reason;
     $("chat-context-pop-rows").textContent = [["notes", "Your notes and the question"], ["history", "Earlier turns"], ["tool_schemas", "Tools"], ["system", "Instructions"]]
       .filter(([key]) => parts[key])
       .map(([key, label]) => `${label}: about ${compactTokens(parts[key])}`)

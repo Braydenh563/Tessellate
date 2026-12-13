@@ -25,25 +25,42 @@
 //: app.js is the one loaded before all of them (see index.html's script
 //: order).
 
-//: Take, discard or restore a suggested tag: tag-suggest.js's
-//: `answerSuggestedTags` (lazy: the boot gzip ratchet), fetched on the press.
-function answerTags(entry, body) {
-  ensureModule("tagSuggest").then(() => answerSuggestedTags(entry, body));
-}
-
 //: A miniature of what is on a board (map-preview.js draws it: lazy, for the boot
 //: gzip ratchet). The svg comes back empty at once, so every caller can class and
 //: place it, and the drawing lands in it when the file is in (a microtask later
 //: once it is). An empty board draws the empty state there, not nothing.
-function mapPreview(board, { size = "card" } = {}) {
+function mapPreview(board, { size = "card", crop = 0 } = {}) {
+  //: `crop`: the window aspect a map taller than it is cropped to around its root (L778); drawn, never the stored raster.
+  const cropped = crop > 0 && board?.type === "map" && board.preview_aspect < crop;
   //: The stored thumbnail (board-raster.js, lazy) when this board has a current one.
-  if (board?.thumb_v && window.mapRaster) return mapRaster(board, size);
+  if (!cropped && board?.thumb_v && window.mapRaster) return mapRaster(board, size);
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  if (cropped) svg.dataset.crop = String(crop);
   svg.setAttribute("class", `board-minimap board-minimap-${size}`);
   svg.setAttribute("aria-hidden", "true");
-  ensureModule("mapPreview").then((ok) => ok && mapPreviewDraw(svg, board, size));
+  mapPreview.queue.push([svg, board, size]);
+  if (mapPreview.queue.length === 1) ensureModule("mapPreview").then((ok) => (ok ? mapPreview.drain() : (mapPreview.queue.length = 0)));
   return svg;
 }
+//: **Drawn a few at a time** (L-world-class-354): every miniature waiting on the lazy file drew in the
+//: one task its load ended, 92 to 119ms at 4x CPU at dashboard boot (bootlongtasks.js, 5,000 notes).
+//: Now each task draws until 12ms have gone, then yields, so no draw run is a long task on its own.
+mapPreview.queue = [];
+mapPreview.drain = async () => {
+  const queue = mapPreview.queue;
+  while (queue.length) {
+    const end = performance.now() + 12;
+    //: One bad board is logged and skipped, so the queue never sticks with an item in it.
+    while (queue.length && performance.now() < end) {
+      try {
+        mapPreviewDraw(...queue.shift());
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    if (queue.length) await (globalThis.scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0)));
+  }
+};
 
 //: How many things are on a board, as the sentence a person reads. On a map
 //: the objects *are* the nodes, so calling them "images", which every surface
@@ -143,7 +160,6 @@ let mapBoardIndexCache = null;
 //: seconds moved here, onto the thing it was really protecting, which is the
 //: index rather than the response.
 let mapBoardIndexAt = 0;
-const MAP_BOARD_INDEX_MS = 8000;
 //: The walk in flight, if there is one. The eight seconds above only help a
 //: caller that arrives after an earlier one has *finished*, and at boot they
 //: do not arrive like that: the note list and the agent panel both ask within
@@ -161,7 +177,7 @@ let mapBoardIndexWalk = null;
 //: returns early while it is set). A walk already in flight is still joined
 //: rather than doubled.
 function loadMapBoardIndex(force = false) {
-  if (!force && mapBoardIndexCache && Date.now() - mapBoardIndexAt < MAP_BOARD_INDEX_MS) {
+  if (!force && mapBoardIndexCache && Date.now() - mapBoardIndexAt < 8000) {
     return Promise.resolve(mapBoardIndexCache);
   }
   if (mapBoardIndexWalk) return mapBoardIndexWalk;
@@ -302,67 +318,9 @@ const noteClampFit = new ResizeObserver((seen) => {
 const DOCUMENTS_PAGE_SIZE = 200;
 const MEDIA_PAGE_SIZE = 200;
 
-//: **The star that says a note is a favourite, in both states.**
-//:
-//: Reported with a screenshot: the active one rendered as an **empty circle**
-//:, no glyph at all. The cause is worth stating because it is a whole class
-//: of bug, not one icon: the off state asked for `ph:star` and the on state
-//: for `ph:star-slash`, and **`star-slash` is not in this app's vendored
-//: Phosphor subset.** A missing glyph in an icon font is not an error, the
-//: character simply has nothing to draw, so it fails silently, looks like a
-//: styling problem, and nothing in the suite could see it. One icon name out
-//: of 176 was wrong and there was no way to know. `tests/test_icon_names.py`
-//: now checks every one against the font.
-//:
-//: The fix is also the better design. A slashed star means "remove", which is
-//: a *verb* on a control whose job is to show *state*; every app the user has
-//: ever used shows a favourite as a star that has changed colour. So both
-//: states draw `ph:star` and the difference is `is-favourite`, plus
-//: `aria-pressed`, which is what makes the state readable without the colour.
-//: A meeting note (INBOX 644): typed Meeting, or tagged `meeting` as every
-//: meeting is (`entry/meetings.py`'s `is_meeting`, the same two tests).
-function noteIsMeeting(entry) {
-  return entry.tags.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
-}
-
 // One entry card, shared by the browse list, chat results, and the bin.
 // "2 hours ago" style, with the exact date kept for the hover tooltip
 // (Wave J). Anything older than a week just shows the date.
-
-// The row menu's "Move to bin", as one function, because the phone's swipe
-// (`initRowSwipe`) is the same action from a different gesture and must not
-// carry a second copy of it. Instant + one-click Undo, soft delete
-// underneath (Wave J). Also on the global undo stack (status bar / Ctrl+Z),
-// so it survives past the toast's own timeout.
-//: Move to bin keeps keyboard focus (W8): the neighbour is taken before the delete and focused only if focus was lost.
-async function binNoteWithUndo(entry) {
-  const list = document.getElementById("entry-list");
-  const rows = list ? entryListItems(list) : [];
-  const at = rows.findIndex((row) => row.dataset.id === String(entry.id));
-  const heirId = (rows[at + 1] || rows[at - 1])?.dataset.id;
-  await api(`/entries/${entry.id}`, { method: "DELETE" });
-  await refreshEntries([entry.id]);
-  const held = document.activeElement;
-  if (at >= 0 && (!held || held === document.body || !held.isConnected)) {
-    const heir = heirId && list.querySelector(`:scope > li[data-id="${heirId}"]`);
-    (heir || document.getElementById("capture-bar-input"))?.focus();
-  }
-  const restoreIt = async () => {
-    await api(`/entries/${entry.id}/restore`, { method: "POST" });
-    await refreshEntries([entry.id]);
-  };
-  const binIt = async () => {
-    await api(`/entries/${entry.id}`, { method: "DELETE" });
-    await refreshEntries([entry.id]);
-  };
-  const action = pushUndo("Moved a note to the bin", restoreIt, binIt);
-  window.nameMarkBuddyReact?.("binned");
-  toastAction("Moved to the bin.", "Undo", async () => {
-    settleUndoFromToast(action);
-    await restoreIt();
-    toast("Note restored.");
-  }, { also: GO_TO_BIN });
-}
 
 let notesSpanMemo = { list: null, many: false };
 
@@ -371,14 +329,51 @@ let notesSpanMemo = { list: null, many: false };
 //: six of ten seeded cards wrapped, and the time sat on a line of its own on
 //: some and beside the facts on others. The line is `nowrap`; what does not
 //: fit folds, from the end, into one "+N" chip: suggestions first, then tags.
-//: The other facts ellipsise if it is still too long (08-consistency.css).
+//: The other facts ellipsise if it is still too long (a component file (08-consistency.css until UI plan 13b)).
 //: Every line on a resize is reset in one pass, read in one layout and folded
 //: in a third, so a list of a hundred cards costs two layouts, not a hundred.
-const noteMetaFit = new ResizeObserver((seen) => fitNoteMetas(seen.map((s) => s.target)));
+//: The observer's own box says what a read would: a width of 0 is a row not drawn yet (it reports again when
+//: drawn), and the width a line was last fitted at needs no refit. The fit itself waits for a timer past the
+//: frame, all lines in one pass: inside the callback, while the row window was building rows, `checkVisibility`
+//: and then the width reads each paid a whole style pass, 476 ms in ten wheel steps at 4x CPU
+//: (L-ui-modernisation-334).
+const noteMetaFitWidth = new WeakMap();
+const noteMetaFitDue = new Set();
+const noteMetaFit = new ResizeObserver((seen) => {
+  for (const { target, contentRect: { width } } of seen) {
+    //: A line still measuring was never fitted (its list hid before the fit): shown again, it is fitted then.
+    if (!width || (noteMetaFitWidth.get(target) === width && !target.classList.contains("is-measuring"))) continue;
+    noteMetaFitWidth.set(target, width);
+    if (noteMetaFitDue.size === 0) afterFrames(() => setTimeout(fitNoteMetasDue), 1);
+    noteMetaFitDue.add(target);
+  }
+});
+//: **A line is born measuring** (L-general-508): built in the state the fit measures in (`is-measuring`, every tag
+//: shown, the "+N" counting them all but not seen), so its first fit reads the frame's own layout and writes once.
+//: Reset first, as a refit is, every fit in a 30-step wheel forced a layout of the rows the window had just built
+//: (28 to 38 fits, 726 to 1,228 ms at 4x CPU). A line with no "+N" is never fitted, so it is born as it is drawn,
+//: and so is a phone's: it wraps rather than folds (L-ui-modernisation-439), so it is never over as drawn.
+noteMetaFit.observe = (meta) => {
+  const more = meta.querySelector(":scope > .note-meta-more");
+  if (more && !noteMetaFitWidth.has(meta) && !matchMedia("(max-width: 599.98px)").matches) {
+    const folds = meta.querySelectorAll(":scope > [data-tag]").length;
+    more.hidden = !folds;
+    more.firstChild.textContent = `+${folds}`;
+    more.style.visibility = "hidden";
+    meta.classList.add("is-measuring");
+  }
+  ResizeObserver.prototype.observe.call(noteMetaFit, meta);
+};
+function fitNoteMetasDue() {
+  const due = [...noteMetaFitDue];
+  noteMetaFitDue.clear();
+  fitNoteMetas(due);
+}
 //: The icon font landing changes a chip's width but not the line's.
 document.fonts?.addEventListener("loadingdone", () => fitNoteMetas([...document.querySelectorAll(".note-meta")]));
 
 function fitNoteMetas(metas) {
+  if (!metas.length) return;
   const drawn = [];
   for (const meta of metas) {
     const more = meta.querySelector(":scope > .note-meta-more");
@@ -391,30 +386,58 @@ function fitNoteMetas(metas) {
       const row = meta.closest("li");
       if (row && !row.metaWait) {
         row.metaWait = 1;
-        row.addEventListener("contentvisibilityautostatechange", (event) => event.skipped || fitNoteMetas([meta]));
+        //: One shot: it unhooks when the row is drawn, and a fit that finds the row off screen again re-arms it, so
+        //: scrolling a fitted row in and out measures nothing (L-ui-modernisation-334).
+        const drawnAgain = (event) => {
+          if (event.skipped) return;
+          row.removeEventListener("contentvisibilityautostatechange", drawnAgain);
+          row.metaWait = 0;
+          fitNoteMetas([meta]);
+        };
+        row.addEventListener("contentvisibilityautostatechange", drawnAgain);
       }
     } else drawn.push({ meta, more, folds: [...meta.querySelectorAll(":scope > [data-tag]")] });
-  }
-  //: Most lines fit as drawn: nothing folded, nothing cut, nothing over.
-  //: Those are left alone (one shared read), and only the rest are refitted.
-  const cut = (meta) => [...meta.querySelectorAll(":scope > .chip > .ph-text")].some((t) => t.scrollWidth > t.clientWidth);
-  const lines = drawn.filter(({ meta }) => meta.scrollWidth > meta.clientWidth
-    || meta.querySelector(":scope > [data-tag][hidden], :scope > .is-icon") || cut(meta));
-  for (const { meta, more, folds } of lines) {
-    for (const el of folds) el.hidden = false;
-    for (const el of meta.querySelectorAll(":scope > .is-icon")) el.classList.remove("is-icon");
-    more.hidden = !folds.length;
-    more.firstChild.textContent = `+${folds.length}`;
-    meta.classList.add("is-measuring");
   }
   const right = (el) => el.getBoundingClientRect().right;
   //: A first child has no left neighbour (a phone resize, seen in the perch
   //: sweep): measure from its parent's left edge instead.
   const before = (el) => (el.previousElementSibling ? right(el.previousElementSibling) : el.parentElement.getBoundingClientRect().left);
+  const span = (el) => right(el) - before(el);
+  //: Most lines fit as drawn: nothing folded, nothing cut, nothing over.
+  //: Those are left alone (one shared read), and only the rest are refitted.
+  //: A line born measuring is over only by more than its "+N", and one that is not is settled with the writes.
+  const born = new Set();
+  const settled = [];
+  const cut = (meta) => [...meta.querySelectorAll(":scope > .chip > .ph-text")].some((t) => t.scrollWidth > t.clientWidth);
+  const lines = drawn.filter(({ meta, more }) => {
+    if (!meta.classList.contains("is-measuring")) {
+      return meta.scrollWidth > meta.clientWidth
+        || meta.querySelector(":scope > [data-tag][hidden], :scope > .is-icon, :scope > .entry-date > .entry-edited[hidden]") || cut(meta);
+    }
+    born.add(meta);
+    if (meta.scrollWidth - (more.hidden ? 0 : span(more)) > meta.clientWidth) return true;
+    settled.push({ meta, more, fits: true });
+    return false;
+  });
+  for (const { meta, more, folds } of lines) {
+    if (born.has(meta)) continue;
+    for (const el of folds) el.hidden = false;
+    const edited = meta.querySelector(":scope > .entry-date > .entry-edited");
+    if (edited) edited.hidden = false;
+    for (const el of meta.querySelectorAll(":scope > .is-icon")) el.classList.remove("is-icon");
+    more.hidden = !folds.length;
+    more.firstChild.textContent = `+${folds.length}`;
+    meta.classList.add("is-measuring");
+  }
   for (const line of lines) {
     let over = line.meta.scrollWidth - line.meta.clientWidth;
     line.fold = [];
     line.icons = [];
+    //: The time's " · edited" goes first, on any width (the phone's rule, UX-13):
+    //: its title says it too. Kept, it cost the Atlas offer its words in a 362px
+    //: line 4px over (tagoffer.js in CI, where system-ui is DejaVu Sans).
+    line.edited = over > 0 ? line.meta.querySelector(":scope > .entry-date > .entry-edited") : null;
+    if (line.edited) over -= line.edited.getBoundingClientRect().width;
     for (let i = line.folds.length - 1; i >= 0 && over > 0; i--) {
       const el = line.folds[i];
       over -= right(el) - before(el);
@@ -432,27 +455,41 @@ function fitNoteMetas(metas) {
     //: title, from the end; the low-score warning goes last.
     //: Ask's match reason folds last too (INBOX 728): an icon-only "70%
     //: similar" beside a worded one read as two different facts.
-    const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip");
+    //: The "Tag with Atlas" offer is an action named by its words (INBOX
+    //: 292): a gallery card folded it to a lone sparkle beside a worded
+    //: "Untagged" (L-ui-modernisation-414), so the status folds first.
+    const isLast = (text) => text.parentElement.matches(".review, .result-reason-chip, .untagged-ai");
     const words = [...line.meta.querySelectorAll(":scope > .chip:not(.category, .filing-sure, [data-tag]) > .ph-text")]
       .reverse().sort((x, y) => isLast(x) - isLast(y));
+    //: The category folds to its dot after every other fact and before those last ones: on a 273px card the offer
+    //: could not keep its words otherwise (L-ui-modernisation-454); its aria-label survives (below).
+    const lastAt = words.findIndex(isLast);
+    words.splice(lastAt < 0 ? words.length : lastAt, 0, ...[...line.meta.querySelectorAll(":scope > .chip.category > .ph-text")].reverse());
     for (const text of words) {
       if (over <= 0) break;
       over -= right(text) - before(text);
       line.icons.push(text.parentElement);
     }
   }
-  for (const { meta, more, fold, icons } of lines) {
+  for (const line of lines) {
+    const { meta, more, fold, icons } = line;
+    if (line.edited) line.edited.hidden = true;
     for (const el of fold) el.hidden = true;
     for (const el of icons) {
       el.classList.add("is-icon");
       el.title ||= el.textContent;
       //: Its words are hidden now, so the title alone named it.
-      if (el.getAttribute("role") === "button") el.setAttribute("aria-label", el.title);
+      if (el.getAttribute("role") === "button" && !el.matches(".category[aria-label]")) el.setAttribute("aria-label", el.title);
     }
     more.hidden = !fold.length;
     more.firstChild.textContent = `+${fold.length}`;
     more.setAttribute("aria-label", nounCount(fold.length, "more tag", "more tags"));
     more.title = fold.map((el) => `#${el.dataset.tag}`).reverse().join(" ");
+    settled.push(line);
+  }
+  for (const { meta, more, fits } of settled) {
+    if (fits) more.hidden = true;
+    more.style.visibility = "";
     meta.classList.remove("is-measuring");
   }
 }
@@ -465,14 +502,6 @@ function fitNoteMetas(metas) {
 async function showNoteInGraph(id, options = {}) {
   await switchTab("graph");
   return graphShowNote(id, options);
-}
-
-//: Start a chat about one note. Named by its title in the words a person
-//: would use, so the agent's own search tools find it, rather than pasting the
-//: whole note into the box.
-function askAtlasAboutNote(entry) {
-  const name = (entry.title || noteNamePlain(entry.content) || "this note").trim();
-  askAtlasAboutThing("note", name);
 }
 
 //: One door into the chat for any object: a note, a document, a board, a
@@ -489,30 +518,38 @@ function askAtlasAboutThing(kind, name) {
 
 //: UX-10: only the Notes list's stop card lends its controls to Tab (27
 //: notes were 281 stops); tests/test_entry_list_keys_in_fields.py.
-const ENTRY_CARD_CONTROLS = 'button, a[href], summary, input[type="checkbox"], [tabindex="0"]';
 function entryCardControls(li, on) {
+  for (const write of entryCardControlWrites(li, on)) write();
+}
+//: Reads first, writes after (L-ui-modernisation-335): `el.tabIndex` forces a style recalc when a write came
+//: before it, so a read-write loop over a list's controls cost 179 ms at 4x CPU on opening one note's form.
+//: The writes come back as closures for the caller to run once every read is done.
+function entryCardControlWrites(li, on) {
   if (li.querySelector("textarea, .cm-editor")) on = true;
-  for (const el of li.querySelectorAll(ENTRY_CARD_CONTROLS)) {
+  const writes = [];
+  for (const el of li.querySelectorAll('button, a[href], summary, input[type="checkbox"], [tabindex="0"]')) {
     if (on && el.dataset.rovingOff !== undefined) {
-      if (el.dataset.rovingOff) el.setAttribute("tabindex", el.dataset.rovingOff);
-      else el.removeAttribute("tabindex");
-      delete el.dataset.rovingOff;
+      const was = el.dataset.rovingOff;
+      writes.push(() => {
+        if (was) el.setAttribute("tabindex", was);
+        else el.removeAttribute("tabindex");
+        delete el.dataset.rovingOff;
+      });
     } else if (!on && el.dataset.rovingOff === undefined && el.tabIndex >= 0) {
-      el.dataset.rovingOff = el.getAttribute("tabindex") || "";
-      el.tabIndex = -1;
+      const was = el.getAttribute("tabindex") || "";
+      writes.push(() => {
+        el.dataset.rovingOff = was;
+        el.tabIndex = -1;
+      });
     }
   }
-}
-function entryListFocusStop(event) {
-  const li = event.target.closest("li");
-  const items = entryListItems(event.currentTarget);
-  if (li && li.tabIndex !== 0 && items.includes(li)) entryListSetStop(items, li);
+  return writes;
 }
 function entryListSetStop(items, stop) {
-  for (const li of items) {
-    li.tabIndex = li === stop ? 0 : -1;
-    entryCardControls(li, li === stop);
-  }
+  const writes = [];
+  for (const li of items) writes.push(...entryCardControlWrites(li, li === stop));
+  for (const li of items) li.tabIndex = li === stop ? 0 : -1;
+  for (const write of writes) write();
 }
 
 // The `.unlink` "×" spans (detach/remove/dismiss) predate chip()'s own
@@ -534,11 +571,24 @@ function makeUnlinkAccessible(span) {
   });
 }
 
-//: A deduced link reason's confidence as a word, not a percentage (ledger
-//: 943): a percentage claimed a precision the guess does not have. Used
-//: by the card's link chips and the graph's line tooltip and peek.
-function deducedStrength(confidence) {
-  if (confidence >= 0.75) return "a strong guess";
-  if (confidence >= 0.5) return "a fair guess";
-  return "a loose guess";
+//: **What a collapsed Notes row shows in place of a table, a code block and a picture** (the owner,
+//: 2026-12-13: "I cant even see the images in this collapsed view", and a live table ran a row tall).
+//: Called by `renderNoteText` for a card's own text. A block gets a one-line brief ("Table, 3 columns")
+//: before it and the first picture a small copy leading the text; both are drawn only by the row
+//: (`.entry-md-brief`, `.entry-row-thumb`, 01-forms-settings.css), so a card is unchanged.
+function noteRowGlance(content) {
+  if (!content.classList.contains("entry-content")) return;
+  for (const block of content.querySelectorAll(":scope > .entry-md-block")) {
+    const table = block.querySelector("table");
+    const brief = document.createElement("span");
+    brief.className = "entry-md-brief";
+    const glyph = Object.assign(document.createElement("i"), { className: `ph ph-${table ? "table" : "code"}` });
+    glyph.setAttribute("aria-hidden", "true");
+    const lines = (block.querySelector("pre")?.textContent || "").replace(/\n$/, "").split("\n").length;
+    brief.append(glyph, table ? ` Table, ${nounCount(table.rows[0]?.cells.length || 0, "column")}` : ` Code, ${nounCount(lines, "line")}`);
+    block.before(brief);
+  }
+  const first = content.querySelector(".thumb-wrap > img, img.entry-inline-image");
+  if (!first) return;
+  content.prepend(Object.assign(document.createElement("img"), { src: first.currentSrc || first.src, alt: "", loading: "lazy", className: "entry-row-thumb" }));
 }

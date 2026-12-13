@@ -14,17 +14,10 @@ pytest.importorskip("PIL")
 from tessellate.core.overlay import runner as runner_mod  # noqa: E402
 from tessellate.core.overlay import win32 as k  # noqa: E402
 from tests._overlay_fake import FakeWin32  # noqa: E402
+from tests._wait import wait_for  # noqa: E402
 
 FRAMES = Path(__file__).resolve().parent.parent / "frontend" / "img" / "desk"
 
-
-def wait_for(cond: Any, timeout: float = 2.0) -> bool:
-    end = time.monotonic() + timeout
-    while time.monotonic() < end:
-        if cond():
-            return True
-        time.sleep(0.005)
-    return False
 
 
 class Clock:

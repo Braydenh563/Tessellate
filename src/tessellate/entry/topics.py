@@ -29,6 +29,7 @@ separate, on-demand step.
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 
 from tessellate.entry.paths import Connections, degree
@@ -249,3 +250,125 @@ def store_name(stored: list[dict], ids: list[int], name: str) -> list[dict]:
     if name:
         kept.append({"ids": sorted(wanted), "name": name})
     return kept[-NAMES_KEPT:]
+
+
+#: Merges and removals kept (the oldest go first), and the notes a removal may
+#: hold: a notebook's worth, not an unbounded preference.
+MERGES_KEPT = 100
+EXCLUDED_KEPT = 5000
+
+
+def clean_edits(raw: object) -> dict:
+    """The stored edits as `{"merges": [[ids]], "excluded": [ids]}`, whatever
+    was stored: junk, empties and duplicates dropped, lengths capped."""
+    raw = raw if isinstance(raw, dict) else {}
+    merges = []
+    for group in raw.get("merges") or []:
+        ids = sorted({n for n in group if isinstance(n, int)}) if isinstance(group, list) else []
+        if len(ids) >= 2:
+            merges.append(ids)
+    excluded = sorted({n for n in raw.get("excluded") or [] if isinstance(n, int)})
+    return {"merges": merges[-MERGES_KEPT:], "excluded": excluded[-EXCLUDED_KEPT:]}
+
+
+def store_merge(edits: dict, ids: list[int]) -> dict:
+    """The edits with these notes' topics merged. A stored merge sharing a
+    note with `ids` is folded in, so merging a merged topic grows one group."""
+    clean = clean_edits(edits)
+    joined = set(ids)
+    kept = []
+    for group in clean["merges"]:
+        if joined & set(group):
+            joined |= set(group)
+        else:
+            kept.append(group)
+    kept.append(sorted(joined))
+    return clean_edits({"merges": kept, "excluded": clean["excluded"]})
+
+
+def store_remove(edits: dict, ids: list[int]) -> dict:
+    """The edits with these notes taken out of every topic."""
+    clean = clean_edits(edits)
+    return clean_edits({"merges": clean["merges"], "excluded": clean["excluded"] + list(ids)})
+
+
+def _merge_group(found: list[dict], group: set[int]) -> list[dict]:
+    """`found` with the topics mostly inside `group` joined into the biggest."""
+    inside = [t for t in found if t["ids"] and len(group & set(t["ids"])) / len(t["ids"]) >= NAME_MATCH]
+    if len(inside) < 2:
+        return found
+    lead = max(inside, key=lambda t: (t["size"], -t["id"]))
+    joined = dict(lead)
+    joined["ids"] = sorted({n for t in inside for n in t["ids"]})
+    joined["size"] = len(joined["ids"])
+    joined["merged"] = True
+    return [joined if t is lead else t for t in found if t is lead or t not in inside]
+
+
+def apply_edits(found: list[dict], edits: dict | None) -> list[dict]:
+    """`found` with the person's removals and merges laid over: removed notes
+    leave, a topic left under `MIN_TOPIC_NOTES` goes, merged groups join, and
+    ids are positions again. Copies; `found` is a cached value."""
+    clean = clean_edits(edits)
+    if not clean["merges"] and not clean["excluded"]:
+        return found
+    gone = set(clean["excluded"])
+    out = []
+    for topic in found:
+        ids = [n for n in topic["ids"] if n not in gone]
+        if len(ids) >= MIN_TOPIC_NOTES:
+            out.append({**topic, "ids": ids, "size": len(ids)})
+    for group in clean["merges"]:
+        out = _merge_group(out, set(group) - gone)
+    out.sort(key=lambda t: (-t["size"], t["ids"][0]))
+    return [{**topic, "id": position} for position, topic in enumerate(out)]
+
+
+def topic_of(found: list[dict]) -> dict[str, int]:
+    return {str(node): topic["id"] for topic in found for node in topic["ids"]}
+
+
+def with_categories(found: list[dict], category_of: dict[str, str]) -> list[dict]:
+    """Each topic that has a category at least half its notes share gets
+    `category: {name, count}` (ledger L11: the hand-off to filing). A note in no
+    category counts against it. Copies; `found` is a cached value."""
+    out = []
+    for topic in found:
+        tally: dict[str, int] = defaultdict(int)
+        for node in topic["ids"]:
+            name = category_of.get(str(node))
+            if name:
+                tally[name] += 1
+        row = dict(topic)
+        if tally:
+            name, count = max(tally.items(), key=lambda kv: (kv[1], kv[0]))
+            if count * 2 >= topic["size"]:
+                row["category"] = {"name": name, "count": count}
+        out.append(row)
+    return out
+
+
+_NAME_WORD = re.compile(r"[^\W_][\w'-]*")
+_NAME_SKIP = frozenset({"the", "my", "a", "an", "of", "and", "topic", "topics"})
+
+
+def _name_words(text: str) -> set[str]:
+    """A name's words, folded and with a plural's s off, for matching what someone calls a topic."""
+    words = (w.casefold() for w in _NAME_WORD.findall(str(text or "")))
+    return {w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w for w in words if w not in _NAME_SKIP}
+
+
+def _topic_words(topic: dict, with_terms: bool = False) -> set[str]:
+    terms = " ".join(str(t.get("term") if isinstance(t, dict) else t) for t in topic.get("terms") or []) if with_terms else ""
+    return _name_words(f"{topic.get('name') or ''} {terms}".replace("#", " "))
+
+
+def find(found: list[dict], name: str) -> dict | None:
+    """The topic a name says (Chat's topic reads and acts, lane Q): its name word
+    for word, else every word said in its name, else in its name and terms."""
+    wanted = " ".join(str(name or "").split()).strip(" “”\"'").lstrip("#").casefold()
+    exact = next((t for t in found if str(t.get("name") or "").lstrip("#").casefold() == wanted), None) if wanted else None
+    words = _name_words(wanted)
+    if exact or not words:
+        return exact
+    return next((t for t in found if words <= _topic_words(t)), None) or next((t for t in found if words <= _topic_words(t, True)), None)

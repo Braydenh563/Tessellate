@@ -10,17 +10,18 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 
 from __future__ import annotations
 
+import logging
 import re
 from datetime import timezone
 from pathlib import Path
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import starter_acts, vision_ocr
-from tessellate.core import deps, docview
+from tessellate.core import deps, docview, sealed_files
 from tessellate.core.config import days_from_today
-from tessellate.core.database import Attachment, Entry, MediaUpload
+from tessellate.core.database import MediaUpload
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.repo.documents import Document
 from tessellate.core.imagesize import image_size
@@ -43,31 +44,73 @@ def _grounding_candidates(
     becomes a citation, whatever a tool result said. A tool reads a note
     through `_require_note`, which already refuses both, so this is the
     guard kept where the shape is kept (CLAUDE.md section 6, shape 3) rather
-    than a second opinion. Documents are left out on purpose: a document id
-    and a note id share a number space in the citation UI, which opens the
-    *note* with that id.
+    than a second opinion.
+
+    Every row keeps its place, so the model's [3] is the third row of its
+    prompt. A document or a matched item (a recording, a file) is cited as
+    itself (the owner, 2026-12-13): its id is another table's, so it is keyed
+    apart here (`_KEYED_APART`) and said back by `cited_by_kind`. A row that
+    cannot be opened from a citation (a file picked by hand, a web page) keeps
+    its place with no id.
     """
     #: A note's attached files count as what it says (INBOX 604, the owner:
     #: "it didnt intext number reference the referenced notes??"). Two of
     #: three sketches are one word and a picture: the answer described them
     #: from their captions, which the prompt carries (`_files_on`), and the
     #: grounding, reading `content` alone, found no note saying it.
-    rows = [
-        {**note, "content": f"{note.get('content') or ''}\n\n" + "\n".join(note["files"])}
-        if note.get("files") else note
-        for note in notes
-        if note.get("id") is not None
-    ]
+    rows = []
+    for at, note in enumerate(notes):
+        kind = str(note.get("kind") or "note")
+        if note.get("files"):
+            note = {**note, "content": f"{note.get('content') or ''}\n\n" + "\n".join(note["files"])}
+        if note.get("id") is None or kind in ("note", "board", "map"):
+            rows.append(note)
+        elif kind == "document" or note.get("source"):
+            rows.append({**note, "id": _KEYED_APART - at, "cites": {"kind": kind, "id": note["id"], "source": note.get("source"), "title": _title_of(note)}})
+        else:
+            rows.append({**note, "id": None})
     seen = {note["id"] for note in rows}
     for note_id in dict.fromkeys(touched_note_ids):
         if note_id in seen:
             continue
-        entry = session.get(Entry, note_id)
+        entry = notes_repo.find(session, note_id)
         if entry is None or entry.is_deleted or entry.is_private:
             continue
         seen.add(note_id)
         rows.append({"id": entry.id, "content": entry.content})
     return rows
+
+
+#: Where the ids of rows keyed apart start: below any note's, a web page's (-1, -2, ...) and the composer's.
+_KEYED_APART = -10_000_000
+
+
+def _title_of(note: dict) -> str:
+    return str(note.get("title") or "").strip() or str(note.get("content") or "").strip().split("\n", 1)[0].lstrip("# ").strip()
+
+
+def cited_by_kind(grounding: list[dict], candidates: list[dict]) -> list[dict]:
+    """The grounding rows with each document, board or item said as itself:
+    its kind and own id, and an item's index source, so the page opens it and
+    never the note that shares its number (L-chat-309)."""
+    apart = {row["id"]: row["cites"] for row in candidates if row.get("cites")}
+    boards = {row["id"]: row["kind"] for row in candidates if row.get("kind") in ("board", "map")}
+    for row in grounding:
+        if (own := apart.get(row.get("note_id"))) is not None:
+            row.update(note_id=own["id"], kind=own["kind"], title=own["title"])
+            if own["source"]:
+                row["kind_source"] = own["source"]
+        elif row.get("note_id") in boards:
+            row["kind"] = boards[row["note_id"]]
+    return grounding
+
+
+def grounded(session: Session, answer: str, notes: list[dict], meaning) -> list[dict]:  # noqa: ANN001
+    """`ground_answer_sentences` over the pool, each row said as its kind (`cited_by_kind`)."""
+    from tessellate.ai.grounding import ground_answer_sentences
+
+    candidates = _grounding_candidates(session, notes, [])
+    return cited_by_kind(ground_answer_sentences(answer, candidates, numbered=len(notes), meaning=meaning), candidates)
 
 
 def _attached_notes(session: Session, note_ids: list[int]) -> list[dict]:
@@ -86,7 +129,7 @@ def _attached_notes(session: Session, note_ids: list[int]) -> list[dict]:
     """
     found = []
     for note_id in dict.fromkeys(note_ids):  # de-duplicate, keep order
-        entry = session.get(Entry, note_id)
+        entry = notes_repo.find(session, note_id)
         if entry is None or entry.is_deleted or entry.is_private:
             continue
         found.append(entry)
@@ -154,10 +197,8 @@ def _named_sources(session: Session, question: str) -> tuple[list, list[int]]:
         d for d in documents_repo.recent(session, 400) if named(d.title or "")
     ][:3]
     boards = [
-        e.id for e in session.scalars(
-            select(Entry).where(Entry.is_board == True, Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
-            .order_by(Entry.created_at.desc()).limit(400)
-        ) if named(manager_text.extract_title(e.content) or "")
+        e.id for e in notes_repo.newest_boards(session, 400)
+        if named(manager_text.extract_title(e.content) or "")
     ][:3]
     return documents, boards
 
@@ -176,15 +217,13 @@ def _attached_files(session: Session, file_ids: list[int]) -> list[dict]:
     found: list[dict] = []
     uploads = deps.get_config().uploads_dir
     for file_id in dict.fromkeys(file_ids):
-        attachment = session.get(Attachment, file_id)
+        attachment = uploads_repo.attachment(session, file_id)
         if attachment is None:
             continue
         body = ""
         try:
-            viewed = docview.extract(
-                uploads / attachment.stored_name,
-                vision_reader=vision_ocr.pdf_reader_or_none(),
-            )
+            with sealed_files.readable(uploads / attachment.stored_name) as plain:
+                viewed = docview.extract(plain, vision_reader=vision_ocr.pdf_reader_or_none())
             body = (viewed.text or "").strip()
         except Exception:  # noqa: BLE001 - an unreadable file is still worth naming
             body = ""
@@ -232,7 +271,8 @@ def _attached_media_files(session: Session, media_ids: list[int]) -> list[dict]:
         if upload is None or _upload_is_sealed(session, upload, None):
             continue
         try:
-            body = (docview.extract(media_dir / upload.filename, vision_reader=vision_ocr.pdf_reader_or_none()).text or "").strip()
+            with sealed_files.readable(media_dir / upload.filename) as plain:
+                body = (docview.extract(plain, vision_reader=vision_ocr.pdf_reader_or_none()).text or "").strip()
         except Exception:  # noqa: BLE001 - an unreadable file is still worth naming
             body = ""
         body = (body or (upload.ocr_text or "").strip())[:ATTACHED_FILE_CHARS]
@@ -284,7 +324,7 @@ def _attached_boards(session: Session, board_ids: list[int]) -> list[dict]:
 
     found: list[dict] = []
     for board_id in dict.fromkeys(board_ids):
-        entry = session.get(Entry, board_id)
+        entry = notes_repo.find(session, board_id)
         if entry is None or entry.is_deleted or entry.is_private:
             continue
         board_type, _layout = _board_settings(entry)
@@ -389,7 +429,7 @@ def _picture_alts(session: Session, entries: list) -> dict[str, str]:
     if not filenames:
         return {}
     alts = {}
-    for upload in session.query(MediaUpload).filter(MediaUpload.filename.in_(filenames)).all():
+    for upload in uploads_repo.by_filenames(session, filenames):
         words = (upload.caption or "").strip() or " ".join(
             (upload.vision_ocr_text or upload.ocr_text or "").split()
         )
@@ -509,9 +549,7 @@ def _media_readings(session: Session, content: str, captions_only: bool = False)
     ordered = list(dict.fromkeys(filenames))[:MEDIA_READINGS_PER_NOTE]
     rows = {
         upload.filename: upload
-        for upload in session.query(MediaUpload)
-        .filter(MediaUpload.filename.in_(ordered))
-        .all()
+        for upload in uploads_repo.by_filenames(session, ordered)
     }
     lines = []
     for filename in ordered:
@@ -542,12 +580,7 @@ def _files_on(session: Session, entry_ids: list[int]) -> dict[int, list[str]]:
     if not entry_ids:
         return {}
     out: dict[int, list[str]] = {}
-    rows = (
-        session.query(Attachment.entry_id, Attachment.filename, Attachment.caption)
-        .filter(Attachment.entry_id.in_(entry_ids))
-        .order_by(Attachment.id)
-        .all()
-    )
+    rows = uploads_repo.attachment_names(session, entry_ids)
     for entry_id, filename, caption in rows:
         names = out.setdefault(entry_id, [])
         if len(names) >= MEDIA_READINGS_PER_NOTE:
@@ -555,6 +588,25 @@ def _files_on(session: Session, entry_ids: list[int]) -> dict[int, list[str]]:
         said = " ".join((caption or "").split())[:FILE_CAPTION_CHARS]
         names.append(f"{filename} ({said})" if said else filename)
     return out
+
+
+_FILE_PICTURE = re.compile(r"^(.+\.(?:png|jpe?g|gif|webp|heic|avif|bmp)) \((.+)\)$", re.I)
+
+
+def _file_pictures(files: list[str]) -> str:
+    """A note's attached *picture files* with a caption (`_files_on`'s
+    "sketch.png (a blue bean)"), as the same block an inline picture gets, so
+    the composer reads them as pictures too (CHAT_PLAN phase 5 d): a note
+    that holds its picture as a file was a filename in the prompt and no
+    picture to the composer. Names and stored captions only, no disk read."""
+    lines = []
+    for line in files or []:
+        found = _FILE_PICTURE.match(line.strip())
+        if found and len(found.group(2).split()) >= 2:
+            lines.append(f"- {found.group(1)}: shows {found.group(2)}")
+    if not lines:
+        return ""
+    return "\n\n[Pictures in this note, as this app read them:\n" + "\n".join(lines) + "]"
 
 
 def _attachment_readings(session: Session, entry_id: int) -> str:
@@ -573,13 +625,7 @@ def _attachment_readings(session: Session, entry_id: int) -> str:
     request: bounded to a handful of files on a note the user explicitly
     picked, not a background sweep over the whole notebook.
     """
-    attachments = (
-        session.query(Attachment)
-        .filter(Attachment.entry_id == entry_id)
-        .order_by(Attachment.id)
-        .limit(MEDIA_READINGS_PER_NOTE)
-        .all()
-    )
+    attachments = uploads_repo.attachments_of(session, entry_id, MEDIA_READINGS_PER_NOTE)
     if not attachments:
         return ""
     uploads_dir = deps.get_config().uploads_dir
@@ -589,8 +635,10 @@ def _attachment_readings(session: Session, entry_id: int) -> str:
         if not path.is_file():
             continue
         try:
-            viewed = docview.extract(path)
+            with sealed_files.readable(path) as plain:
+                viewed = docview.extract(plain)
         except Exception:  # noqa: BLE001  # a bad file must not cost the answer
+            logging.getLogger(__name__).debug("_attachment_readings: a bad file must not cost the answer", exc_info=True)
             continue
         text = viewed.text.strip()
         if not text:

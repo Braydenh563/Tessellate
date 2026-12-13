@@ -328,7 +328,7 @@ def test_the_frontend_has_no_inline_style_attributes():
     # layouts, tracing and node popup (frontend refactor path, the step
     # after whiteboard): the same innerHTML-template-literal risk applies
     # there as anywhere else in the frontend, so both are checked too.
-    for name in ("index.html", "app.js", "whiteboard.js", "graph.js"):
+    for name in ("index.html", "app.js", "whiteboard.js", "whiteboard-view.js", "whiteboard-shapes.js", "whiteboard-render.js", "graph.js", "graph-layout.js", "graph-trace.js", "graph-render.js", "graph-search.js", "graph-popup.js", "graph-popup-more.js", "graph-minimap.js"):
         source = frontend_text(name)
         assert 'style="' not in source and "style='" not in source, (
             f"{name} carries an inline style attribute. The CSP refuses it, so it "
@@ -823,6 +823,25 @@ def test_a_signed_in_json_body_has_the_json_cap(client):
     for path, kind in (("/entries/1/files", b"multipart/form-data; boundary=x"), ("/files/1/text", b"application/json")):
         assert security._body_limit(path, Headers(raw=[(b"x-auth-token", token), (b"content-type", kind)])) == security.LARGE_BODY_BYTES, path
     assert security.JSON_BODY_BYTES >= 4 * bounds.TURN_TEXT_MAX * bounds.HISTORY_MAX_TURNS
+
+
+@pytest.mark.usefixtures("_auth_hardening_clean")
+def test_an_upload_type_on_a_json_route_keeps_the_json_cap(client):
+    """L-general-452: sending an upload's content type lifted any route to the
+    320 MB cap, so `POST /entries` read 60 MB of octet-stream whole before its
+    422. The cap is the route's: a JSON model body gets the JSON cap whatever
+    type is declared; a route that takes a file keeps the large one."""
+    local = _local(client)
+    token = local.post("/auth/setup", json={"password": PASSWORD}).json()["token"].encode()
+    over = security.JSON_BODY_BYTES + 1
+    for kind in (b"application/octet-stream", b"multipart/form-data; boundary=x", b"image/png"):
+        status, pulled = _asgi_post(
+            client.app, "/entries", [b"{}"],
+            [(b"x-auth-token", token), (b"content-type", kind), (b"content-length", str(over).encode())],
+        )
+        assert (status, pulled) == (413, 0), kind
+    upload = Headers(raw=[(b"x-auth-token", token), (b"content-type", b"multipart/form-data; boundary=x")])
+    assert security._body_limit("/media/upload", upload, client.app, "POST") == security.LARGE_BODY_BYTES
 
 
 @pytest.mark.usefixtures("_auth_hardening_clean")

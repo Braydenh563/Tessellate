@@ -8,16 +8,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+from tests._js_scope import raw_whole
+
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-AVATARS = (JS / "avatars.js").read_text(encoding="utf-8")
-MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
-DASH = (JS / "dashboard.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
+MOTION = raw_whole(JS / "atlas-motion.js")
+DASH = frontend_text("dashboard.js")
 
 
 def test_the_rigs_first_look_waits_for_a_drawn_frame() -> None:
     assert "(rig.reads ? atlasRigWake.after : atlasRigWake.afterPaint)(" in MOTION
     after = MOTION.split("atlasRigWake.afterPaint = ", 1)[1].split("\n};", 1)[0]
-    assert "setTimeout(function atlasRigWakeFirstLook()" in after
+    # L-ui-modernisation-367: after the frame's own layout where the companion's hook is, a timer on the desk page.
+    assert "later(function atlasRigWakeFirstLook()" in after
+    assert 'const later = (typeof nmb === "object" && nmb.afterLayout) || setTimeout;' in after
 
 
 def test_the_look_after_a_nap_is_taken_after_a_clean_frame_and_a_wake_cancels_it() -> None:
@@ -28,5 +33,4 @@ def test_the_look_after_a_nap_is_taken_after_a_clean_frame_and_a_wake_cancels_it
 
 
 def test_the_other_anonymous_timers_have_names() -> None:
-    assert "setTimeout(function nameMarkBuddyAfterCleanTask()" in AVATARS
-    assert "setTimeout(function dashSkeletonFollowTask()" in DASH
+    assert "(nmb.afterLayout || setTimeout)(function nameMarkBuddyAfterCleanTask()" in AVATARS

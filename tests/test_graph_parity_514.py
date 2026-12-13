@@ -8,6 +8,7 @@ from __future__ import annotations
 import io
 import re
 from pathlib import Path
+from tests._js_scope import canvas_text, worker_text
 
 
 def _save(client, content, **extra):
@@ -112,13 +113,12 @@ def test_the_frontend_asks_for_what_the_switches_say():
 
 
 def test_arrows_text_fade_thickness_and_link_force_reach_the_drawing():
-    root = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    canvas = (root / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     assert 'else if (arrows && edge.kind === "link" && !edge.two_way) {' in canvas and "gcLinkSpark(bucket, a, bow, b, k, sparkRich);" in canvas
     # The width reaches the stroke through gcSetStroke (gr1-1101: a hairline only while the map moves).
     assert "gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!style.dash);" in canvas
     assert "k > labelZoom" in canvas and "linkForce: Number(" in canvas
-    worker = (root / "graph-worker.js").read_text(encoding="utf-8")
+    worker = worker_text()
     # Times a cross-category factor since INBOX 693 (`crossStrength`).
     assert "* linkScale * across;" in worker and ".strength(linkStrength);" in worker
 
@@ -132,7 +132,7 @@ def test_arrows_are_off_by_default_and_drawn_as_sparks():
     root = Path(__file__).resolve().parents[1] / "frontend"
     html = (root / "index.html").read_text(encoding="utf-8")
     assert '<input type="checkbox" id="graph-arrows">' in html
-    canvas = (root / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     assert 'prefs.get("graph-arrows", null) === "1"' in canvas
     graph = (root / "js" / "graph.js").read_text(encoding="utf-8")
     assert '"graph-arrows": false,' in graph and re.search(r'GRAPH_STORED_OFF = \["graph-arrows"[,\]]', graph)

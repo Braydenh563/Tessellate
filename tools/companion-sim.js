@@ -44,10 +44,13 @@ const TABS = ["notes"];
 
 const ROOT = location.protocol === "file:" ? "../frontend/" : "/";
 (function load() {
-  const css = document.createElement("link");
-  css.rel = "stylesheet";
-  css.href = `${ROOT}css/08-consistency.css`;
-  document.head.appendChild(css);
+  //: The Atlas and companion rules live in characters-lazy.css, after 08 (L-world-class-364).
+  for (const sheet of ["08-consistency.css", "characters-lazy.css"]) {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = `${ROOT}css/${sheet}`;
+    document.head.appendChild(css);
+  }
   const script = (src) => new Promise((ok, no) => {
     const el = document.createElement("script");
     el.src = ROOT + src;
@@ -55,7 +58,7 @@ const ROOT = location.protocol === "file:" ? "../frontend/" : "/";
     el.onerror = () => no(new Error(`could not load ${src}`));
     document.head.appendChild(el);
   });
-  script("js/prefs.js").then(() => script("js/avatars.js")).then(() => script("js/atlas.js")).then(() => ensureModule("atlasMotion")).then(boot).catch((e) => { document.getElementById("status").textContent = e.message; });
+  script("js/prefs.js").then(() => script("js/avatars.js")).then(() => script("js/atlas.js")).then(() => ["js/atlas-classic.js", "js/atlas-geo.js", "js/atlas-looks.js", "js/atlas-parts.js", "js/atlas-body.js"].reduce((p, f) => p.then(() => script(f)), Promise.resolve())).then(() => ensureModule("atlasMotion")).then(boot).catch((e) => { document.getElementById("status").textContent = e.message; });
 })();
 
 function boot() {

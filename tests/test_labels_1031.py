@@ -12,12 +12,13 @@ from pathlib import Path
 
 from tessellate.ai import help_chat, help_topics_more
 from tests._app_js import app_js_text
+from tests._js_scope import unwrapped
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 
 
 def _js(name: str) -> str:
-    return (FRONTEND / "js" / name).read_text(encoding="utf-8")
+    return unwrapped((FRONTEND / "js" / name).read_text(encoding="utf-8"))
 
 
 def test_the_first_steps_state_is_one_shared_in_flight_read():
@@ -33,7 +34,8 @@ def test_the_first_steps_state_is_one_shared_in_flight_read():
 
 def test_the_bell_row_names_what_is_left():
     js = _js("first-run.js")
-    assert 'Left: ${todo.join(", ")}' in js
+    # INBOX 1811 renamed the list of unfinished steps (it was `todo`); the row still names what is left.
+    assert 'Left: ${unfinished.join(", ")}' in js
 
 
 def test_a_tag_suggestion_has_short_names_and_titles():

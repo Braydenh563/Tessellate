@@ -18,6 +18,7 @@ from tessellate.entry import manager
 from tests._app_js import with_pieces
 from tests import _js_scope
 from tests._framed_path import framed_path  # noqa: F401
+from tests._app_js import frontend_text
 
 pytestmark = pytest.mark.usefixtures("framed_path")
 
@@ -80,8 +81,9 @@ def test_the_answer_groups_its_notes_by_theme_and_says_why_each_group_answers():
     #: Found by its tag, not its frame: the frames vary group to group (INBOX 1512).
     gym = next(i for i, p in enumerate(paragraphs) if "gym notes" in p.lower() and "#gym" in p)
     gaming = next(i for i, p in enumerate(paragraphs) if "gaming notes" in p.lower() and "#gaming" in p)
-    #: The category's own loose notes are headed "More from" and told below, never named twice (INBOX 1665 f).
-    loose = next(i for i, p in enumerate(paragraphs) if p.startswith("More from") or "loosely" in p.lower())
+    #: The category's own loose notes are headed by a line and told below, never named twice (INBOX 1665 f);
+    #: the line is a sentence since L-chat-490 ("Two more notes touch on hobbies:", not "More from hobbies.").
+    loose = next(i for i, p in enumerate(paragraphs) if p.startswith("More from") or "loosely" in p.lower() or " more note" in p.lower())
     #: Equal scores: the bigger theme first; the loose notes last.
     assert gaming < gym < loose, text
     #: Each group's line says why it answers: what joins it, and its notes.
@@ -171,10 +173,7 @@ def test_the_records_card_draws_the_reason_on_the_why_this_result_line():
     final; boot JS sits at its cap. Measured with Playwright at 1440 and 390,
     light and dark (scratchpad why1310.js): every card's line inside it,
     none clipped."""
-    from pathlib import Path
-
-    js = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    kit = _js_scope.unwrapped((js / "reply-kit.js").read_text(encoding="utf-8"))
+    kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     assert "if (opts.match_info) replyRecordCards($(\"raw-results\"), null, opts.match_info);" in kit
     body = kit.split("function replyRecordCards(", 1)[1].split("\n}\n", 1)[0]
     #: INBOX 1735 moved the intent: the reason is one plain secondary line
@@ -185,7 +184,7 @@ def test_the_records_card_draws_the_reason_on_the_why_this_result_line():
 
 def test_two_notes_linked_both_ways_list_each_other_once(session):
     """Reviewer finding on PR 193: A to B and B to A gave linked_to [B, B]."""
-    from tessellate.api.routes_chat import _frame_matches
+    from tessellate.api.chat_pool import _frame_matches
     from tessellate.core.database import EntryLink
 
     a = manager.create_entry(session, "Gym Routine Overview", tags=["gym"])

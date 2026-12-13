@@ -2,8 +2,8 @@
 // "#draft-text is readOnly while a pass runs, and the mounted editor is not").
 // Once the note-surface editor has mounted over #draft-text, `readOnly` on the
 // hidden textarea does not reach the editor a person types into. Mounts the
-// editor by focusing the box, calls setDraftBusy(true), types into the editor
-// and checks the text did not change; then setDraftBusy(false) and checks the
+// editor by focusing the box, starts a pass (a hanging api.stream, then the Compose button), types into the editor
+// and checks the text did not change; then cancels the pass and checks the
 // same keystroke lands. A box that cannot be reached is reported, not passed.
 //
 //   BASE=http://127.0.0.1:8799 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node draftreadonly.js
@@ -30,14 +30,20 @@ const { boot } = require('./lib.js');
   await page.keyboard.type('before ');
   await page.waitForTimeout(200);
   ok('an idle desk takes typing', (await read()) === 'before ', JSON.stringify(await read()));
-  await page.evaluate(() => setDraftBusy(true));
+  await page.evaluate(() => {
+    $('draft-thoughts').value = 'a thought';
+    window.__realStream = api.stream;
+    api.stream = (_p, o) => new Promise((_, rej) => o.signal.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError'))));
+  });
+  await page.click('#draft-compose');
   await page.waitForTimeout(150);
   const during = await editable();
   await page.click('#writing-room .note-surface .cm-content').catch(() => {});
   await page.keyboard.type('during');
   await page.waitForTimeout(200);
   ok('a running pass is not typed into', (await read()) === 'before ', `${JSON.stringify(await read())}, contenteditable=${during}`);
-  await page.evaluate(() => setDraftBusy(false));
+  await page.click('#draft-cancel');
+  await page.evaluate(() => { api.stream = window.__realStream; });
   await page.waitForTimeout(150);
   await page.click('#writing-room .note-surface .cm-content');
   await page.keyboard.type('after');

@@ -1,7 +1,7 @@
 """The second kind of optional extra: a pinned download (INBOX 404, 302).
 
 The owner, 2026-09-24, on two decisions the repository read and the code
-editor's Run button had left open: "Run Python files: yes, as an opt-in
+editor's Run button had left undecided: "Run Python files: yes, as an opt-in
 extra" and, for needle, "Yes, as an extra". Neither one is a pip package.
 Pyodide is a WebAssembly build of CPython that runs in the browser, shipped
 as a release archive; needle is a native engine and a weights file on
@@ -70,9 +70,15 @@ MARKER = "installed.json"
 
 #: A written name: a plain file name, nothing that could be a path.
 _NAME_RE = re.compile(r"[A-Za-z0-9._-]+")
+#: One path part inside a tree: Java inner classes carry a `$`.
+_TREE_PART_RE = re.compile(r"[A-Za-z0-9._$@+=,-]+")
 
 #: How much is read at a time, and how often the progress line changes.
 _CHUNK = 256 * 1024
+#: What one archive tree may unpack to (review 6008801452). The pinned hash fixes the archive, but a bad pin or a
+#: replaced mirror file would otherwise inflate without a bound. LanguageTool's kept tree is 196 MB (languagetool_files).
+TREE_MAX_BYTES = 1024 * 1024 * 1024
+TREE_MAX_FILES = 50_000
 
 
 @dataclass(frozen=True)
@@ -95,6 +101,15 @@ class Download:
     #: A native library whose imported symbols are read before it is kept
     #: (INBOX 699): one that imports a network call is refused.
     inspect_imports: bool = False
+    #: Zip only: (folder in the archive, folder to write it as). Every file
+    #: under it is kept with its relative path, for a program that reads data
+    #: from directories on its class path (LanguageTool's language modules are
+    #: unpacked folders beside its jars, not jars; without them the server
+    #: dies at start with "'es' is not a language code known").
+    trees: tuple[tuple[str, str], ...] = ()
+    #: A regex over a tree file's path below its prefix: a match is not kept
+    #: (LanguageTool's other-language data, L-documents-110).
+    tree_skip: str = ""
 
     def __post_init__(self) -> None:
         if self.unpack not in {"file", "tar", "zip", "gzip"}:
@@ -104,6 +119,13 @@ class Download:
         for _member, name in self.members:
             if not _NAME_RE.fullmatch(name or "") or name in {".", ".."}:
                 raise ValueError(f"{name!r} is not a plain file name")
+        for prefix, dest in self.trees:
+            if (
+                self.unpack != "zip"
+                or not prefix.endswith("/")
+                or not _NAME_RE.fullmatch(dest or "")
+            ):
+                raise ValueError(f"{prefix!r} is not a tree of a zip")
 
 
 def platform_key() -> str:
@@ -111,7 +133,7 @@ def platform_key() -> str:
 
     `linux-x86_64`, `linux-x86_64-musl`, `linux-aarch64`, `macos-arm64`,
     `macos-x86_64`, `windows-x86_64`, `windows-arm64`; anything else comes
-    back as `<sys.platform>-<machine>` so the "not built for" message can
+    back as `<sys.platform>-<machine>` so the "no build for" message can
     name it.
     """
     machine = (_platform.machine() or "").lower()
@@ -155,12 +177,12 @@ def platform_reason(extra) -> str:
     offered: its Install button is greyed with this sentence beside it, and
     `extras.start` refuses it, the same two places `unavailable` is held.
     """
-    built = sorted({d.platform for d in extra.downloads if d.platform})
-    if not built or platform_key() in built:
+    platforms = sorted({d.platform for d in extra.downloads if d.platform})
+    if not platforms or platform_key() in platforms:
         return ""
     return (
         f"There is no prebuilt engine for this computer ({platform_key()}). "
-        f"It is built for {', '.join(built)}."
+        f"It is built for {', '.join(platforms)}."
     )
 
 
@@ -271,6 +293,7 @@ REASONS = {
         "this version expects."
     ),
     "bad_archive": "The archive could not be read.",
+    "unpacked_too_big": "The archive unpacks to more than this version expects, so it was not kept.",
     "network_code": (
         "{label}: this engine contains network code, so it was not installed. "
         "Tessellate only runs engines that cannot reach the network."
@@ -365,8 +388,10 @@ def _open_retrying(url: str, state):
     raise AssertionError("unreachable")
 
 
-def _fetch(download: Download, dest: Path, state, label: str) -> None:
-    """Stream one file to `dest`, hashing as it goes; raise on a mismatch."""
+def _fetch(download: Download, dest: Path, state, label: str, part: tuple[int, int] = (0, 1)) -> None:
+    """Stream one file to `dest`, hashing as it goes; raise on a mismatch.
+    `part` is (files done, files in all) so `state.fraction` runs 0 to 1 over the
+    whole install, not back to 0 at each file."""
     url = effective_url(download)
     if not url_allowed(url):
         raise DownloadFailed("not_allowed")
@@ -389,6 +414,7 @@ def _fetch(download: Download, dest: Path, state, label: str) -> None:
             if now - last > 0.25:
                 last = now
                 state.step = f"Downloading {label}: {_mb(received)} of {_mb(download.size)} MB"
+                state.fraction = (part[0] + received / max(download.size, 1)) / part[1]
     if digest.hexdigest() != download.sha256:
         raise DownloadFailed("checksum")
 
@@ -409,6 +435,43 @@ def _check_engine(download: Download, written: list[str], staging: Path, state) 
             state.log.append(f"{name} imports network calls: {', '.join(found[:12])}")
             raise DownloadFailed("network_code")
     state.log.append(f"{download.url.rsplit('/', 1)[-1]} imports no network calls")
+
+
+def _unpack_tree(
+    archive: zipfile.ZipFile, prefix: str, dest: str, staging: Path, skip: str = ""
+) -> list[str]:
+    """Write every file under `prefix` into `staging/dest`, keeping its path
+    below the prefix. A part that is not a plain name (`..`, an empty part, a
+    drive letter) fails the install; nothing is written outside `staging`.
+    Returns one sentinel (the first file), so the marker stays short."""
+    first = ""
+    files = 0
+    left = TREE_MAX_BYTES
+    for info in archive.infolist():
+        if not info.filename.startswith(prefix) or info.is_dir():
+            continue
+        rel = info.filename[len(prefix) :]
+        if skip and re.search(skip, rel):
+            continue
+        parts = rel.split("/")
+        if not all(_TREE_PART_RE.fullmatch(part) and part not in {".", ".."} for part in parts):
+            raise DownloadFailed("missing_member")
+        files += 1
+        if files > TREE_MAX_FILES:
+            raise DownloadFailed("unpacked_too_big")
+        target = staging.joinpath(dest, *parts)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        #: Counted as it inflates, not from the member's declared size, which the archive itself states.
+        with archive.open(info) as handle, open(target, "wb") as out:
+            while chunk := handle.read(_CHUNK):
+                left -= len(chunk)
+                if left < 0:
+                    raise DownloadFailed("unpacked_too_big")
+                out.write(chunk)
+        first = first or "/".join([dest, *parts])
+    if not first:
+        raise KeyError(prefix)
+    return [first]
 
 
 def _unpack(download: Download, fetched: Path, staging: Path) -> list[str]:
@@ -443,6 +506,8 @@ def _unpack(download: Download, fetched: Path, staging: Path) -> list[str]:
                     with archive.open(member) as handle, open(staging / name, "wb") as out:
                         shutil.copyfileobj(handle, out)
                     written.append(name)
+                for prefix, dest in download.trees:
+                    written += _unpack_tree(archive, prefix, dest, staging, download.tree_skip)
     except KeyError as exc:
         raise DownloadFailed("missing_member") from exc
     except (tarfile.TarError, zipfile.BadZipFile, gzip.BadGzipFile, EOFError) as exc:
@@ -471,8 +536,9 @@ def install(extra, state) -> None:
                 label = f"{label} ({number} of {len(wanted)})"
             fetched = staging / ".download.part"
             with egress.purpose(f"Downloading {label}: {egress.short(download.url.rsplit('/', 1)[-1])}"):
-                _fetch(download, fetched, state, label)
+                _fetch(download, fetched, state, label, (number - 1, len(wanted)))
             state.step = f"Unpacking {label}"
+            state.fraction = number / len(wanted)
             unpacked = _unpack(download, fetched, staging)
             if download.inspect_imports:
                 state.step = f"Checking {label} for network code"

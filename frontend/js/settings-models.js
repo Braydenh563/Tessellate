@@ -4,21 +4,18 @@
 // Loaded with the first open of Settings (`LAZY_MODULES.settingsUi`, app.js),
 // so none of it is in the boot gzip budget; it replaced `renderSuggested` in
 // ai-tools.js, which was 31 rows of `name ~size purpose` with 29 identical
-// filled Download buttons and not a word about memory. status.js calls
-// `renderSuggested(status)` on every poll while Settings is open, behind a
-// `typeof` guard.
+// Download buttons and not a word about memory. status.js calls
+// `renderSuggested(status)` on every poll while Settings is open.
 //
-// A card says, in this order: the name; the one-line purpose; the facts
-// (size on disk, the memory it asks for, what it is good at); whether it fits
-// this computer; whether it is installed or in use; and one primary action.
-// The numbers come from the server (`model_cards.py`, `/models/suggested`);
-// nothing here estimates anything.
+// A card says, in this order: the name; the one-line purpose; the facts (size
+// on disk, the memory it asks for, what it is good at); whether it fits this
+// computer; whether it is installed or in use; and one primary action. The
+// numbers come from the server (`model_cards.py`, `/models/suggested`).
 //
 // **Cards are kept, not rebuilt, on every poll.** The status poll runs every
-// second while a download is going, and a card rebuilt each time would drop an
-// open menu and the focus inside it. Each card remembers a signature of what
-// it shows; only a changed signature rebuilds its contents, and progress is
-// updated in place.
+// second while a download is going, and a rebuilt card would drop an open menu
+// and the focus inside it. Each card remembers a signature of what it shows;
+// only a changed signature rebuilds its contents, and progress is updated in place.
 
 //: What each catalogue group is for, in the order the page shows them. The key
 //: is the group's own key in `SUGGESTED_MODELS` (model_manager.py).
@@ -161,6 +158,22 @@
       span.title = "An estimate for a normal conversation length.";
       facts.push(span);
     }
+    //: The licence the Hub card states (INBOX 1851): a re-upload is not assumed open.
+    if (model.licence) {
+      const span = document.createElement("span");
+      if (model.licence_url) {
+        const link = document.createElement("a");
+        link.href = model.licence_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = `${model.licence} licence`;
+        link.title = "Open the model card, where the licence is stated.";
+        span.appendChild(link);
+      } else {
+        span.textContent = `${model.licence} licence`;
+      }
+      facts.push(span);
+    }
     const line = document.createElement("p");
     line.className = "library-file-meta model-card-facts";
     facts.forEach((fact, i) => {
@@ -202,7 +215,7 @@
     try {
       await api(`/models/jobs/cancel?kind=pull&name=${encodeURIComponent(model.name)}`, { method: "POST" });
       //: The row used to vanish with nothing said (HR19).
-      toast(`Stopped downloading ${model.name}.`);
+      toast(voiceLine("done", `Stopped downloading ${model.name}`));
     } catch (error) {
       toast(error.message, true);
     }
@@ -222,9 +235,12 @@
     if (button) button.disabled = true;
     try {
       const body = purpose === "embeddings" ? { backend: "ollama", model: installedName } : { name: installedName };
+      const before = modelStatus?.[`${purpose}_model`];
       await api(use.path, { method: "POST", body: JSON.stringify(body) });
-      toast(`${installedName} is now used for ${use.role}.`);
       refreshModelStatus();
+      //: A pick is a step (L-ui-modernisation-320); search's is a re-index, so it is not.
+      const line = `${installedName} is now used for ${use.role}.`, pick = (name) => () => api(use.path, { method: "POST", body: JSON.stringify({ name }) }).then(refreshModelStatus);
+      purpose === "embeddings" || before === undefined || before === installedName ? toast(line) : offerUndo("Changed a model", line, pick(before), pick(installedName));
     } catch (error) {
       toast(error.message, true);
       if (button) button.disabled = false;
@@ -235,7 +251,7 @@
     if (!(await confirmDialog(`Remove “${installedName}” from Ollama? This frees its disk space, you can re-download it any time.`))) return;
     try {
       await api("/models/delete", { method: "POST", body: JSON.stringify({ name: installedName }) });
-      toast(`Removed ${installedName}.`);
+      toast(voiceLine("done", `Removed ${installedName}`));
       refreshModelStatus();
     } catch (error) {
       toast(error.message, true);
@@ -245,10 +261,9 @@
   function modelMenuItems(model, state) {
     const items = [];
     if (state.installed) {
-      //: An installed model is offered the uses its kind has (`uses`, from the
-      //: poll: `model_cards.installed_uses`), so an embedding model says "Use
-      //: for search" and never "Use for chat"; a catalogue model offers its own
-      //: purpose first as the primary button and the other sensible one here.
+      //: An installed model is offered the uses its kind has (`uses`, from the poll:
+      //: `model_cards.installed_uses`), so an embedding model says "Use for search"
+      //: and never "Use for chat"; a catalogue model offers its own purpose first.
       const offered = model.custom ? model.uses || ["chat"] : model.purpose_key === "chat" ? ["utility"] : [];
       for (const purpose of offered) {
         if (purpose === "utility") {
@@ -283,8 +298,8 @@
       run: async () => {
         //: The shared helper: it falls back where the clipboard API is absent
         //: (the desktop window over plain http), as every copy path does.
-        if (await copyToClipboard(model.name)) toast("Copied the name.");
-        else toast("Couldn't copy it from here.", "info");
+        if (await copyToClipboard(model.name)) toast(voiceLine("done", "Copied the name"));
+        else toast(voiceLine("failed", "copy it from here"), "info");
       },
     });
     if (state.installed) {
@@ -324,6 +339,47 @@
       state.pull ? [state.pull.status, state.pull.error] : null, modelHardwareGb,
     ]);
   }
+
+  //: **A card carries no listeners of its own** (L-ui-modernisation-206: 16 cards x 6 listeners per open).
+  //: Its buttons are plain buttons whose action sits in a WeakMap, and one `click` on the pane root runs
+  //: it. The ⋯ is a stub until pressed: the first press builds the real `kebabMenu` (rows, keyboard,
+  //: escape wiring) in its place and opens it, so a card nobody opens a menu on never builds one.
+  const modelActs = new WeakMap(); // button -> (button) => void
+  const modelMenus = new WeakMap(); // stub wrap -> { model, state }
+
+  function modelAction(label, title, run, ghost) {
+    const button = smallButton(label, title, null, ghost);
+    modelActs.set(button, run);
+    return button;
+  }
+
+  function modelMenuStub(model, state) {
+    const wrap = kebabMenu(null, `More for ${model.name}`);
+    modelMenus.set(wrap, { model, state });
+    return wrap;
+  }
+
+  function wireModelCards() {
+    document.getElementById("settings-models")?.addEventListener("click", (event) => {
+      const button = event.target.closest?.(".model-card button");
+      if (!button) return;
+      const run = modelActs.get(button);
+      if (run) {
+        run(button);
+        return;
+      }
+      const stub = button.parentElement;
+      const info = modelMenus.get(stub);
+      if (!info || !button.classList.contains("kebab-opener")) return;
+      const real = kebabMenu(modelMenuItems(info.model, info.state), `More for ${info.model.name}`);
+      //: Stopped here: this press's target is gone from the page, and a document-level outside-click
+      //: closer would read it as a click away from the menu the nested press just opened.
+      event.stopPropagation();
+      stub.replaceWith(real);
+      real.querySelector("button").click();
+    });
+  }
+  onSurface("settings", wireModelCards);
 
   function buildModelCard(model, state) {
     const card = document.createElement("article");
@@ -418,16 +474,16 @@
     const filled = !!model.recommended || !!model.custom;
     let primary = null;
     if (state.kind === "downloading") {
-      primary = smallButton("Cancel download", `Stop downloading ${model.name}`, (event) => modelCancel(model, event.currentTarget), true);
+      primary = modelAction("Cancel download", `Stop downloading ${model.name}`, (button) => modelCancel(model, button), true);
     } else if (state.kind === "installed") {
       const purpose = model.custom ? null : model.purpose_key;
       const use = purpose && MODEL_USE[purpose];
       if (use && !state.roles.includes(use.role)) {
-        primary = smallButton(use.label, `Use ${state.installed} for ${use.role}`, (event) => modelUse(model, purpose, state.installed, event.currentTarget), !filled);
+        primary = modelAction(use.label, `Use ${state.installed} for ${use.role}`, (button) => modelUse(model, purpose, state.installed, button), !filled);
       }
     } else {
       const label = state.kind === "failed" ? "Retry" : "Download";
-      primary = smallButton(label, `Download ${model.name} with Ollama`, (event) => modelDownload(model, event.currentTarget), !filled || model.fit === "too_big");
+      primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big");
       primary.dataset.thisComputer = "";
       if (state.offline) {
         primary.disabled = true;
@@ -438,7 +494,7 @@
       primary.classList.add("model-card-primary");
       actions.appendChild(primary);
     }
-    const menu = state.kind !== "downloading" && kebabMenu(modelMenuItems(model, state), `More for ${model.name}`);
+    const menu = state.kind !== "downloading" && modelMenuStub(model, state);
     //: **No main button: the menu sits in the head, top right** (the owner,
     //: 2026-10-06, "wierd gaps on model cards"). An installed card's foot held
     //: only the ⋯, pinned to the bottom under an empty band.
@@ -507,16 +563,13 @@
   }
 
   //: **The installed models, as model cards** (UI_MODERNISATION_PLAN, Settings
-  //: information architecture, decision 10: "the Installed models list is the
-  //: old row list"; op4-1005). The row list said "in use" without saying for
-  //: what, and offered Remove or nothing. Each installed model is now the
-  //: suggested downloads' own card (`buildModelCard`) as a custom model: its
-  //: size measured on this computer, "In use for chat and images" where it is
-  //: one, and its menu (`modelMenuItems`): the uses its kind has (`uses`),
-  //: copy its name, Remove (disabled, with the reason, while in use).
-  //: Built fresh rather than through `modelCardFor`, whose cache is keyed by name
-  //: and owns the suggested list's element for the same model; redrawn only when
-  //: what it shows changes, so a poll never takes the focus out of an open menu.
+  //: information architecture, decision 10; op4-1005). The row list said "in use"
+  //: without saying for what, and offered Remove or nothing. Each installed model is
+  //: now the suggested downloads' own card (`buildModelCard`) as a custom model: its
+  //: size measured here, "In use for chat and images" where it is one, and its menu
+  //: (`modelMenuItems`): its uses, copy its name, Remove (disabled while in use).
+  //: Built fresh rather than through `modelCardFor`, whose cache is keyed by name and
+  //: owns the suggested list's element; redrawn only when what it shows changes.
   function renderInstalledModels(status) {
     const box = $("installed-box");
     const list = $("installed-list");
@@ -586,11 +639,10 @@
       modelGroupsSig = sig;
       host.replaceChildren();
       for (const group of groups) {
-        //: **A group is a fold** (the `details.settings-fold` recipe): thirty-one
-        //: cards in one run was 4,081px at 1440 (8,626 at 390), and nobody reads
-        //: the images list while choosing a chat model. The first group is open;
-        //: the rest open on a press and keep what you chose, per browser. A
-        //: group with a download running or a model in use opens itself.
+        //: **A group is a fold** (the `details.settings-fold` recipe): thirty-one cards in
+        //: one run was 4,081px at 1440, and nobody reads the images list while choosing a
+        //: chat model. The first group is open; the rest keep what you chose, per browser.
+        //: A group with a download running or a model in use opens itself.
         const section = document.createElement("details");
         section.className = "settings-fold model-group";
         section.dataset.group = group.kind;
@@ -657,7 +709,7 @@
       ? ` ${nounCount(hw.models_installed, "model")} installed${hw.models_loaded ? `, ${hw.models_loaded} loaded now` : ""}.`
       : "";
     const fixed = hw.override ? " You corrected these numbers." : "";
-    return `This computer: ${parts.join(", ")}.${here}${fixed} Each card says whether a model fits.`;
+    return `This computer: ${parts.join(", ")}.${here}${fixed}`;
   }
 
   function paintModelHardware() {
@@ -708,19 +760,19 @@
     try {
       await putModelHardware(body);
     } catch (error) {
-      toast(error.message || "Couldn't save the hardware override.", true);
+      toast(error.message || voiceLine("failed", "save the hardware override"), true);
       return;
     }
     openModelHardwareForm(false);
     offerUndo("Memory correction", "Memory saved.", () => putModelHardware(before), () => putModelHardware(body));
   }
 
-  $("suggested-hardware-edit")?.addEventListener("click", () => {
+  SURFACES.wire("suggested-hardware-edit", "click", () => {
     openModelHardwareForm($("suggested-hardware-form").classList.contains("hidden"));
   });
-  $("hardware-cancel")?.addEventListener("click", () => openModelHardwareForm(false));
-  $("hardware-reset")?.addEventListener("click", () => saveModelHardware({}));
-  $("suggested-hardware-form")?.addEventListener("submit", (event) => {
+  SURFACES.wire("hardware-cancel", "click", () => openModelHardwareForm(false));
+  SURFACES.wire("hardware-reset", "click", () => saveModelHardware({}));
+  SURFACES.wire("suggested-hardware-form", "submit", (event) => {
     event.preventDefault();
     const ram = parseFloat($("hardware-ram").value);
     const vram = parseFloat($("hardware-vram").value);
@@ -802,14 +854,14 @@
     if (modelLastStatus) renderSuggested(modelLastStatus);
   }
 
-  $("custom-model-check")?.addEventListener("click", checkCustomModel);
-  $("custom-model-name")?.addEventListener("keydown", (event) => {
+  SURFACES.wire("custom-model-check", "click", checkCustomModel);
+  SURFACES.wire("custom-model-name", "keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
       checkCustomModel();
     }
   });
-  $("custom-model-name")?.addEventListener("input", () => {
+  SURFACES.wire("custom-model-name", "input", () => {
     //: A new name is a new question: the old answer's card goes.
     if (modelCustom) {
       modelCustom = null;
@@ -817,7 +869,16 @@
       if (modelLastStatus) renderSuggested(modelLastStatus);
     }
   });
-  $("suggested-hide-big")?.addEventListener("change", (event) => {
+  //: **Who answers plain Ask** (L737, the owner, 2026-11-12): the Ask box's AI switch as a Settings choice, one stored value
+  //: (`ask-answer-from`, "ai" by default). Ask's own file listens for the change event, so nothing here calls into it.
+  SURFACES.fill("ask-answerer-select", (answerer) => {
+    answerer.value = prefs.get("ask-answer-from") === "notes" ? "notes" : "ai";
+  });
+  SURFACES.wire("ask-answerer-select", "change", (event) => {
+    prefs.set("ask-answer-from", event.currentTarget.value === "notes" ? "notes" : "ai");
+    document.dispatchEvent(new Event("ask-answerer-changed"));
+  });
+  SURFACES.wire("suggested-hide-big", "change", (event) => {
     try {
       prefs.set("hideBigModels", event.target.checked ? "1" : "0");
     } catch (error) {
@@ -830,22 +891,19 @@
   //: open Settings draws the search-engine picker, and Settings loads this file.
   function renderEmbeddingPicker(status) {
     // Name the built-in model rather than describing it. "Works out of the box,
-    // no download" was wrong on both counts: it fetches ~130 MB from Hugging
-    // Face the first time, which is a long quiet wait to have described as
-    // needing nothing.
-    //: Its own name, and whether it is the one in use: the label used to
-    //: carry the *active* model's name, so with Ollama in use the built-in
-    //: option named the Ollama model and nothing said which one was working
+    // no download" was wrong on both counts: it fetches ~130 MB from Hugging Face
+    // the first time.
+    //: Its own name, and whether it is the one in use: the label carried the *active*
+    //: model's name, so with Ollama in use nothing said which one was working
     //: (owner, 0.3.31: "idk if it is using the built in one or not").
     const builtinName = status.builtin_embedding_model || "the built-in model";
     $("builtin-model-name").textContent =
       status.embedding_backend === "ollama"
         ? `${builtinName}, downloaded once on first use`
         : `${builtinName}, in use`;
-    //: The built-in model needs the fastembed package, which the app installs
-    //: by itself, once, the first time it is needed (after a yes): a download
-    //: of about 60 MB that needs the internet. Said here, with the
-    //: alternative that needs neither Python packages nor that download.
+    //: The built-in model needs the fastembed package, which the app installs by itself,
+    //: once, after a yes: about 60 MB over the internet. Said here, with the
+    //: alternative that needs neither.
     //: On disk, the switch downloads nothing (INBOX 1533, the owner: "it's already been downloaded so why
     //: is it a toggle?"): it says what it still does, the repair `_fetch_again` runs.
     const ready = status.embedding_ready && status.embedding_backend !== "ollama";
@@ -870,18 +928,11 @@
       note.classList.toggle("hidden", !text);
     }
     // The backend radios only reflect the saved value while the user has no
-    // pending choice of their own.
-    //
-    // A focus check alone was not enough, and it is why switching search
-    // engines was reported as impossible. Picking a radio does not save
-    // anything, "Apply & re-index" does, so between the click and the apply
-    // there is a pending choice the server doesn't know about yet. The moment
-    // focus moved (clicking Apply, or just tabbing away) the status poll ran,
-    // found `touching` false, and reset the radio to the *saved* backend. The
-    // selection visibly snapped back, so the setting looked stuck.
-    //
-    // Same `userChosen` latch the model selects already use, cleared once the
-    // choice is actually applied.
+    // pending choice of their own. A focus check alone was not enough (switching
+    // search engines was reported as impossible): picking a radio saves nothing,
+    // "Apply & re-index" does, so the moment focus moved the status poll ran,
+    // found `touching` false, and reset the radio to the *saved* backend. Same
+    // `userChosen` latch the model selects use, cleared once the choice is applied.
     const group = document.querySelectorAll('input[name="emb-backend"]');
     const touching =
       document.activeElement?.name === "emb-backend" ||
@@ -892,27 +943,18 @@
       }
     }
     const names = (status.installed_models || []).map((m) => m.name);
-    fillModelSelect(
-      $("embedding-model-select"),
-      names,
-      null,
-      status.embedding_model
-    );
+    fillModelSelect($("embedding-model-select"), names, null, status.embedding_model);
     // With Ollama down there are no embedding models to pick from, so that half
     // of the choice is disabled and says why, rather than the whole section
     // disappearing, which is what used to happen.
     const offline = !status.ollama_running;
-    //: **And it says whether it is the one in use.** Asked after reading the
-    //: code: "does the ai embedding model actually get used??" It does, in
-    //: seven places, but only when the backend above is set to Ollama, and the
-    //: built-in backend is the default. So somebody who picked a model here
-    //: expecting it to be doing the work had a fully enabled, fully ignored
-    //: control, which is the same class of thing as a disabled control that
-    //: does not say why: a setting whose state is invisible.
+    //: **And it says whether it is the one in use.** Asked after reading the code:
+    //: "does the ai embedding model actually get used??" It does, but only when the
+    //: backend above is set to Ollama, and the built-in backend is the default. So
+    //: somebody who picked a model here had a fully enabled, fully ignored control.
     //:
     //: Disabled rather than hidden, because hiding it would make the choice
-    //: unfindable from the radio that mentions it, and the tooltip carries the
-    //: reason so the state is legible without a second paragraph on screen.
+    //: unfindable from the radio that mentions it, and the tooltip carries the reason.
     syncEmbeddingPickerState(offline);
     document.querySelector('input[name="emb-backend"][value="ollama"]').disabled = offline;
     $("embedding-ollama-note").classList.toggle("hidden", offline);

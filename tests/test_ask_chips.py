@@ -35,7 +35,7 @@ def _templates():
     thing with a placeholder and suggests asking."""
     #: `composer.py`'s wording, including the layers moved out of it whole (audit AR3).
     moved = sorted(p.name for p in SRC.glob("composer_*.py") if "Moved whole from `composer.py`" in p.read_text(encoding="utf-8"))
-    for name in ("composer_lines.py", "composer_aware.py", "composer.py", *moved, "help_chat.py", "help_topics_core.py", "help_topics_core_tail.py", "help_topics_more.py", "help_topics_more_mid.py", "guide_intent.py"):
+    for name in ("composer_lines.py", "composer_aware.py", "composer.py", *moved, "help_chat.py", "help_topics_core.py", "help_topics_core_mid.py", "help_topics_core_tail.py", "help_topics_more.py", "help_topics_more_mid.py", "guide_intent.py"):
         tree = ast.parse((SRC / name).read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Constant) and isinstance(node.value, str) and "{" in node.value:
@@ -103,7 +103,8 @@ def test_a_question_that_names_an_act_is_led_by_the_sentence_naming_it(question)
 
 def test_exporting_documents_is_not_led_by_the_editors_views():
     reply = help_chat.offline_answer("how do I export documents?", "documents")["content"]
-    assert reply.startswith("Export your data as"), reply
+    #: Led by the export answer; its words are L-ui-modernisation-418's ("Export notes only as ...").
+    assert reply.startswith("Export notes only as"), reply
     assert "four views" not in reply.split("\n\n")[0] and "mermaid" not in reply.lower().split("\n\n")[0]
     assert "Documents" in reply, "the E2E spec reads the reply for Documents"
 

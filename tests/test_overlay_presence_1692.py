@@ -137,6 +137,7 @@ import statistics  # noqa: E402
 from collections import Counter  # noqa: E402
 
 from tessellate.core.overlay import engine as eng  # noqa: E402
+from tessellate.core.overlay import engine_afield as af  # noqa: E402
 from tessellate.core.overlay import presence as pr  # noqa: E402
 from tessellate.core.overlay import props  # noqa: E402
 from tests.overlay_sim_1670 import WINDOWS, home_at_edge  # noqa: E402
@@ -148,8 +149,8 @@ SEG = 1500.0  # seconds simulated per hour of the day below (a quarter of the re
 @functools.lru_cache(maxsize=None)
 def spell_run(seed: int, hours: tuple[int, ...], caret: tuple[int, int, int, int] | None = None) -> dict:
     """`SEG` seconds at each hour in `hours`, awake, roam on, windows about, Activity usual (fixed clock)."""
-    saved = eng.IDLE_SIT, eng.IDLE_SLEEP
-    eng.IDLE_SIT = eng.IDLE_SLEEP = float("inf")
+    saved = eng.IDLE_SIT, eng.IDLE_SLEEP, af.AFIELD_IDLE
+    eng.IDLE_SIT = eng.IDLE_SLEEP = af.AFIELD_IDLE = float("inf")  # awake: the time out (L-287) is long-idle, as sit and sleep
     try:
         e, _ = make_float("masculine", "float", seed)
         home_at_edge(e)
@@ -192,7 +193,7 @@ def spell_run(seed: int, hours: tuple[int, ...], caret: tuple[int, int, int, int
                     prev = None
         return {"stand": stand / (SEG * len(hours)) * 60.0, "spells": list(e.spells), "pics": changes / max(spell_t, 1.0), "spell_share": spell_t / (SEG * len(hours)), "near": near, "legs": list(e.legs), "busy_spell": spell_t}
     finally:
-        eng.IDLE_SIT, eng.IDLE_SLEEP = saved
+        eng.IDLE_SIT, eng.IDLE_SLEEP, af.AFIELD_IDLE = saved
 
 
 def test_it_stands_far_less_it_is_doing_something() -> None:

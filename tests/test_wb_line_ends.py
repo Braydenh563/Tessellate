@@ -10,6 +10,7 @@ is the renderer's own path as a mask: this runs the renderer and checks each
 drawing against it, so the picture cannot drift from what lands on the board.
 """
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -18,10 +19,11 @@ import urllib.parse
 from pathlib import Path
 
 import pytest
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+SOURCE = frontend_text("whiteboard.js")
+INDEX = index_html_text()
 LAZY = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
 
 
@@ -80,7 +82,7 @@ def test_the_rows_draw_the_example_in_the_ink_and_start_is_turned_round():
     assert row and "background: currentColor" in row.group(1) and "mask: var(--wb-cap)" in row.group(1)
     assert re.search(r"\.wb-cap-start::before \{\s*transform: scaleX\(-1\);", LAZY)
     assert "#wb-prop-startcap ~ .select-opener .select-value::before" in LAZY
-    fmt = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+    fmt = frontend_text("whiteboard-format.js")
     assert "to.append(node.cloneNode(true))" in fmt, "the Format panel takes the bar's groups and drawings"
 
 
@@ -103,7 +105,7 @@ def test_the_owner_s_ends_are_all_offered_and_a_plain_line_takes_them():
     assert "const isArrow = wbSketchTakesCaps(parsed);" in bar[: bar.index("\n}\n")]
     # What the tool draws is stored by kind, so the lists read it back.
     assert "Object.assign(blob, wbToolCaps())" in SOURCE
-    fmt = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+    fmt = frontend_text("whiteboard-format.js")
     #: 22cc1f2 put "strokealpha" (line opacity) after "stroke" in the arrow's row; the
     #: ends ("caps") are still offered, which is what this line holds.
     assert 'arrow: ["stroke", "strokealpha", "width", "dash", "caps"' in fmt and "wbRegenerateShapeCaps(parsed.d" in fmt
@@ -156,5 +158,5 @@ def test_decision_e2_and_e3_ends_and_the_end_size():
     assert "startCapSize" in caps and "endCapSize" in caps
     # Every link path (straight, curved, bent, elbow, through points) passes the size.
     assert SOURCE.count("caps?.endSize") >= 6 and SOURCE.count("caps?.startSize") >= 6
-    inter = (ROOT / "frontend" / "js" / "whiteboard-interchange.js").read_text(encoding="utf-8")
+    inter = frontend_text("whiteboard-interchange.js")
     assert 'cross: "cross"' in inter and 'openAsync: "half-arrow"' in inter

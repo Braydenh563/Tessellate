@@ -14,28 +14,32 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, composer_voice, notebook_stats, realise
+from tessellate.ai import activity, composer_extra, composer_voice, notebook_stats, realise
 from tessellate.ai.review_words import kind  # noqa: F401  (the review words live in a leaf the Guide also reads)
 
-def _notes(session: Session, start: date, zone) -> list[dict]:  # noqa: ANN001
-    """Notes made from `start` on the person's clock; no private note, board,
-    map topic or draft."""
+def _notes(session: Session, start: date, zone, end: date | None = None) -> list[dict]:  # noqa: ANN001
+    """Notes made from `start` (to `end`, when given) on the person's clock; no
+    private note, board, map topic or draft. Both bounds are in SQL with a
+    day's slack for the zone, so a span far in the past reads its own days,
+    not every note since."""
     from tessellate.core.database import Category, Entry
 
     lo = datetime.combine(start, time(0))
+    hi = datetime.combine(end + timedelta(days=1), time(0)) if end is not None else None
+    bound = [Entry.created_at < hi + timedelta(days=1)] if hi is not None else []
     rows = session.execute(
         select(Entry.id, Entry.content, Entry.created_at, Category.name)
         .select_from(Entry)
         .outerjoin(Category, Category.id == Entry.category_id)
         .where(Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == False,  # noqa: E712
                Entry.map_topic == False, Entry.is_draft == False,  # noqa: E712
-               Entry.created_at >= lo - timedelta(days=1))
+               Entry.created_at >= lo - timedelta(days=1), *bound)
         .order_by(Entry.created_at)
     ).all()
     out = []
     for ident, content, made, category in rows:
         local = activity._local(made, zone)
-        if local is not None and local >= lo:
+        if local is not None and local >= lo and (hi is None or local < hi):
             out.append({"id": ident, "content": content or "", "created_at": local.isoformat(), "category": category or ""})
     return out
 
@@ -113,18 +117,41 @@ def _reminder_lines(rows: list, start: date, today: date, zone, *, ahead: int) -
     ]
 
 
+def week_window(today: date) -> tuple[date, str]:
+    """The week a review reads: the one week (Monday to Sunday, `recognise_windows.week_bounds`,
+    L-chat-336) up to today, said "this week", as the count and "what happened this week" read it
+    (L-chat-484). On its first day that is one day, so the seven days to today are read and said so,
+    as a weekend's "this week" ahead is the coming seven (`composer_plan.window`, C50)."""
+    from tessellate.ai import recognise_windows
+
+    monday = recognise_windows.week_bounds(today)[0]
+    return (monday, "this week") if monday < today else (today - timedelta(days=6), "in the last seven days")
+
+
 def week(session: Session, now: datetime) -> str:
-    """The seven days to today as a review."""
+    """The week to today as a review."""
     today, zone = now.date(), now.tzinfo or timezone.utc
-    start = today - timedelta(days=6)
-    notes = _notes(session, start, zone)
-    paras = [composer_voice.week_review(notes, today=today, unlinked=_unlinked(session))["text"].strip()] if notes else []
-    tail = _reminder_lines(_reminders(session), start, today, zone, ahead=7)
+    start, said = week_window(today)
+    notes, rows = _notes(session, start, zone), _reminders(session)
+    paras = [composer_voice.week_review(notes, today=today, unlinked=_unlinked(session), since=start if said == "this week" else None)["text"].strip()] if notes else []
+    #: What the week held comes before its counts (L-chat-485).
+    done = [r.text for r in rows if r.done and (d := activity._local(r.done_at, zone)) and start <= d.date() <= today]
+    paras[:0] = [lead] if (lead := composer_extra.composer_happened.happened(notes, done, said)) else []
+    tail = _reminder_lines(rows, start, today, zone, ahead=7)
     if not paras and not tail:
-        return "Nothing was written or finished in the last seven days."
+        return f"Nothing was written or finished {said}."
     if not paras:
-        paras.append("No notes were written in the last seven days.")
+        paras.append(f"No notes were written {said}.")
     return "\n\n".join(paras + (["\n".join(tail)] if tail else []))
+
+
+def span(session: Session, start: date, end: date, now: datetime) -> tuple[str, list[dict]]:
+    """The days from `start` to `end` as a review, and the notes in them,
+    oldest first (L-timeline-2: a span brushed on the timeline's strip)."""
+    zone = now.tzinfo or timezone.utc
+    notes = _notes(session, start, zone, end)
+    said = composer_voice.span_review(notes, start=start, end=end, today=now.date(), unlinked=_unlinked(session))
+    return said["text"].strip(), notes
 
 
 def day(session: Session, now: datetime) -> str:
@@ -148,7 +175,7 @@ def reminder_note(session: Session, now: datetime) -> str:
     """The week's reminder lines as a sentence for the model's digest prompt,
     so its prose has what the composed review says; "" when there are none."""
     today, zone = now.date(), now.tzinfo or timezone.utc
-    lines = _reminder_lines(_reminders(session), today - timedelta(days=6), today, zone, ahead=7)
+    lines = _reminder_lines(_reminders(session), week_window(today)[0], today, zone, ahead=7)
     return " Reminders, say the overdue ones briefly: " + " ".join(lines) if lines else ""
 
 
@@ -159,4 +186,7 @@ def answer(question: str, session: Session, now: datetime) -> notebook_stats.Sta
     asked = kind(question_noise.repair(question_noise.tidy(question or "")))
     if asked is None:
         return None
-    return notebook_stats.StatAnswer(kind="activity", text=(week if asked == "week" else day)(session, now), facts=[])
+    #: The notes the review read, by id, so a model can read them too (L-chat-495).
+    start = week_window(now.date())[0] if asked == "week" else now.date()
+    read = [{"id": n["id"]} for n in _notes(session, start, now.tzinfo or timezone.utc)]
+    return notebook_stats.StatAnswer(kind="activity", text=(week if asked == "week" else day)(session, now), facts=read)

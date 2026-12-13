@@ -10,7 +10,8 @@ const { openFresh, checker } = require("./cdlib.js");
   const groups = await page.evaluate(() => [...document.querySelectorAll("#wb-lib-list .wb-lib-group")].map((d) => ({
     key: d.dataset.group, open: d.open, count: d.querySelector(".wb-lib-count")?.textContent, tiles: d.querySelectorAll(".wb-lib-tile").length,
   })));
-  const shapeGroups = groups.filter((g) => g.key.startsWith("set:drawio-"));
+  //: The templates set (whole diagrams, drawio-templates) is its own kind; the five shape sets are counted.
+  const shapeGroups = groups.filter((g) => g.key.startsWith("set:drawio-") && g.key !== "set:drawio-templates");
   check("five draw.io groups listed", shapeGroups.length === 5, shapeGroups);
   check("closed and unfetched at open", shapeGroups.every((g) => !g.open && g.tiles === 0), shapeGroups);
   check("counts sum to 196", shapeGroups.reduce((a, g) => a + Number(g.count), 0) === 196, shapeGroups.map((g) => g.count));

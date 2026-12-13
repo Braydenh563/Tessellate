@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 from tessellate.api import routes_tidy
 from tests.test_board_library import _save
 from tests.test_meetings_644 import _make as _meeting
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 # Documents' joins, AI panel and history; the AI routes run with no model (the client fixture) and change nothing.
@@ -96,7 +104,8 @@ def test_a_link_reason_is_edited_and_asked_for_without_a_model(client):
     edited = client.put(f"/entries/{a}/links/{link_id}/reason", json={"reason": "packing for the trip"})
     assert edited.status_code == 200
     generated = client.post(f"/entries/{a}/links/{link_id}/generate-reason")
-    assert generated.status_code in (200, 500)
+    #: No model answering is a plain 503 since L-general-124, not a 500.
+    assert generated.status_code in (200, 503)
     missing = client.post(f"/entries/{a}/links/99999/generate-reason")
     assert missing.status_code == 404
 
@@ -150,7 +159,7 @@ def test_a_meeting_takes_lines_makes_a_reminder_and_summarises_by_rules(client):
 
 
 def _soon() -> str:
-    return (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()
+    return (SUITE_NOW + timedelta(hours=2)).isoformat()
 
 
 def test_a_document_archives_and_unarchives(client):

@@ -2,7 +2,7 @@
 
 Same notebook and fixed clock as `test_composer_classes_1357.py` (Wednesday
 21 October 2026, 10:00); each class has several phrasings the owner did not
-report. A failing case is a strict xfail in `OPEN`. No model runs."""
+report. Every class passes. No model runs."""
 
 from __future__ import annotations
 
@@ -12,14 +12,14 @@ import datetime as dt
 
 import pytest
 
-from tessellate.ai import notebook_stats
 from tests.test_composer_classes_1357 import NOT_FOUND, NOW, ask  # noqa: F401
+from tests._clock import pin_clock
 
 
 @pytest.fixture(autouse=True)
 def _stats_clock(monkeypatch):
     """The counts read their windows from the same fixed day."""
-    monkeypatch.setattr(notebook_stats, "utcnow", lambda: NOW.replace(tzinfo=dt.timezone.utc))
+    pin_clock(monkeypatch, NOW.replace(tzinfo=dt.timezone.utc))
 
 _KIND_MAP = r"(map|Cloud computing)"
 
@@ -85,7 +85,9 @@ Q_COUNTS = [
     ("how many notes are in Hobbies", r"\b2 notes in Hobbies"),
     ("how many uni notes are not linked", r"\b3 unlinked notes in Uni"),
     ("how many notes have a tag", r"no notes with a tag"),
-    ("how many boards do I have", r"\b1 board\b"),
+    #: L-chat-636 (2026-12-13) made "boards" every board, whiteboards and mind maps ("Three boards",
+    #: tests/test_lane_k_paraphrases_l636.py); the narrowed count is now asked as whiteboards.
+    ("how many whiteboards do I have", r"\b(?:1|one) whiteboard\b"),
     ("how many maps do I have", r"\b1 mind map"),
     ("how many notes did I write in the last 3 days", r"\b2 notes"),
     ("how many notes did I write in October", r"\b5 notes"),
@@ -105,7 +107,6 @@ R_WINDOWS = [
     ("what did I do this weekend", r"Essay draft", r"Gym routine|Lecture 5"),
 ]
 
-OPEN: set[str] = set()
 
 
 def _cases():
@@ -122,7 +123,7 @@ def _cases():
 
 
 CASES = [
-    pytest.param(c, q, m, n, id=f"{c}-{q}", marks=([pytest.mark.xfail(strict=True)] if f"{c}-{q}" in OPEN else []))
+    pytest.param(c, q, m, n, id=f"{c}-{q}")
     for c, q, m, n in _cases()
 ]
 

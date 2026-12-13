@@ -28,16 +28,19 @@ import io
 import re
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 from tests._app_js import LAZY_PIECES, app_js_files
 
 from tessellate.entry import manager
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
 CSS = sorted((FRONTEND / "css").glob("*.css"))
 APP_JS = (FRONTEND / "js" / "app.js").read_text(encoding="utf-8")
-NOTES_LIST = (FRONTEND / "js" / "notes-list.js").read_text(encoding="utf-8")
-NOTE_CARDS = (FRONTEND / "js" / "entry-card.js").read_text(encoding="utf-8")
+NOTES_LIST = frontend_text("notes-list.js")
+NOTE_CARDS = unwrapped((FRONTEND / "js" / "entry-card.js").read_text(encoding="utf-8"))
 SETTINGS_WIRING = (FRONTEND / "js" / "settings-wiring.js").read_text(encoding="utf-8")
 ACTIONS = FRONTEND / "js" / "attachment-actions.js"
 DESIGN = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
@@ -231,7 +234,7 @@ def test_the_menu_button_meets_the_touch_floor():
 def test_the_card_keeps_the_list_conventions():
     """A right-click or a long-press on a card opens its own menu, F2 renames
     (DESIGN.md: the keys and clicks a list is expected to keep)."""
-    hosts = re.search(r"const ROW_MENU_HOSTS = \[(.*?)\]", (FRONTEND / "js" / "navigation.js").read_text(encoding="utf-8"), re.S)
+    hosts = re.search(r"const ROW_MENU_HOSTS = \[(.*?)\]", frontend_text("navigation.js"), re.S)
     assert '".att-card"' in hosts.group(1)
 
 

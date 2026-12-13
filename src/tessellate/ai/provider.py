@@ -44,7 +44,7 @@ import re
 from collections.abc import Callable
 from urllib.parse import urlparse
 
-from tessellate.core import jobruns
+from tessellate.core import jobruns_calls
 
 
 #: Returns the user's stored sampling overrides, installed by the app's own
@@ -392,10 +392,10 @@ class Provider:
         new backend or a new caller cannot make a model call nobody sees."""
         super().__init_subclass__(**kwargs)
         for attr, wrap in (
-            ("chat", jobruns.model_call),
-            ("chat_tools", jobruns.model_call),
-            ("chat_stream", jobruns.model_stream),
-            ("chat_tools_stream", jobruns.model_stream),
+            ("chat", jobruns_calls.model_call),
+            ("chat_tools", jobruns_calls.model_call),
+            ("chat_stream", jobruns_calls.model_stream),
+            ("chat_tools_stream", jobruns_calls.model_stream),
         ):
             method = cls.__dict__.get(attr)
             if callable(method) and not getattr(method, "ledgered", False):
@@ -464,7 +464,7 @@ class Provider:
         if not model:
             return None
         try:
-            # The same deferred import the ceiling below uses, for the reason
+            # The same lazy import the ceiling below uses, for the reason
             # its comment gives at length; `importlib` itself is imported at
             # module level (CodeQL flagged a redundant local import here).
             deps = importlib.import_module("tessellate.core.deps")
@@ -734,6 +734,7 @@ class Provider:
         try:
             stored = _sampling_overrides_getter()
         except Exception:  # noqa: BLE001  # settings must never break a request
+            logging.getLogger(__name__).debug("sampling_overrides: settings must never break a request", exc_info=True)
             return {}
         return stored if isinstance(stored, dict) else {}
 
@@ -1384,7 +1385,15 @@ def _tagged_calls(content: str, tool_names: set[str]) -> _Recovered:
         # call inside one pair of tags (`<tool_call>[{...}, {...}]</tool_call>`,
         # or just two objects back to back) still means every call, not only
         # the first it wrote.
-        for _start, _end, blob in _balanced_json_objects(tag_match.group(1)):
+        inside = tag_match.group(1)
+        #: **A doubled opening brace** (L-world-class-842): Qwen2.5-1.5B on
+        #: its own chat template writes `{{"name": ..., "arguments": {...}}`,
+        #: the template's escaped brace copied literally, one `{` more than it
+        #: closes. Nothing balanced, so the call was dropped and the tag shown
+        #: as the answer. One brace off the front when the count says so.
+        if inside.startswith("{{") and inside.count("{") == inside.count("}") + 1:
+            inside = inside[1:]
+        for _start, _end, blob in _balanced_json_objects(inside):
             found = _calls_in_blob(blob, tool_names)
             if found:
                 calls.extend(found)
@@ -1528,7 +1537,27 @@ def extract_text_tool_calls(
         for _ in range(2):
             cleaned = _CALL_DEBRIS_RE.sub("", cleaned)
 
-    return calls, cleaned.strip()
+    return calls, drop_tool_call_blocks(cleaned).strip()
+
+
+def drop_tool_call_blocks(text: str) -> str:
+    """A `<tool_call>` block is a special token pair, never prose, so one
+    whose body did not parse as a call (L-general-65: truncated or invalid
+    JSON) is dropped too rather than shown as raw markup; an opener with no
+    close runs to the end. A scan, not a lazy regex, so the cost is linear."""
+    opener, closer = "<tool_call>", "</tool_call>"
+    out, i = [], 0
+    while True:
+        start = text.find(opener, i)
+        if start < 0:
+            out.append(text[i:])
+            break
+        out.append(text[i:start])
+        end = text.find(closer, start + len(opener))
+        if end < 0:
+            break
+        i = end + len(closer)
+    return "".join(out)
 
 
 def _ns_to_ms(value) -> int | None:

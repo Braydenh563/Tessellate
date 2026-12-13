@@ -73,6 +73,10 @@
 
 .math-editor-grid {
   grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  /* Over a hundred drawn tiles: the groups below the fold are not laid out until they come near (first layout of the
+     pane 330ms at 4x). The heads stay outside, so the jump row's measuring and a jump still land. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 0 auto 9rem;
 }
 
 /* Structures draw a whole formula, so each tile is as wide as its formula (INBOX 1579: a fixed 4.5rem column clipped the
@@ -117,9 +121,10 @@
 .math-editor-band {
   position: sticky;
   top: calc(-1 * var(--space-1));
-  z-index: 2;
-  margin-inline: calc(-1 * var(--space-1));
-  padding-inline: var(--space-1);
+  z-index: var(--layer-stuck);
+  /* No bleed past the column: the Equation pane has no inline padding to
+     bleed into, so a negative margin made the pane scroll sideways by 4px
+     (scrollWidth 506 against 502, mathedit.js). */
   background: var(--modal-bg-opaque);
   box-shadow: inset 0 -1px 0 var(--divider);
 }

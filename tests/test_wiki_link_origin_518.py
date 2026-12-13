@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 from sqlalchemy import select
 
-from tessellate.ai.embeddings import similar_pairs
+from tessellate.ai.embeddings_pairs import similar_pairs
 from tessellate.core.database import EntryLink
 
 

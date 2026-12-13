@@ -111,3 +111,22 @@ def test_the_editor_forks_before_it_cuts_and_only_for_a_saved_chat():
     assert 'suffix: "before the edit"' in edit
     assert "chatConv.id !== null && !chatConv.private" in edit
     assert 'className = "check-row' in edit
+
+
+def test_fork_from_an_answer_sends_that_answers_own_turn_index(client):
+    """The bubble's menu forks *at* that answer (audit 2026-12-06 AI row 2): the
+    client sent `index + 1` against the server's 0-based, inclusive `up_to`, so
+    the last answer got a 422 and every other answer one turn too many."""
+    import re
+
+    from tests._app_js import app_js_text
+
+    body = app_js_text()
+    fork = body[body.index("async function forkFromBubble"):]
+    fork = fork[: fork.index("chatForkUndo")]
+    assert re.search(r"up_to:\s*index\s*\}", fork), "forkFromBubble must send the bubble's own index"
+    original = _chat(client, "Planning", [("one?", "1"), ("two?", "2"), ("three?", "3")])
+    last = client.post(f"/conversations/{original}/fork", json={"up_to": 2})
+    assert last.status_code == 201, last.text
+    first = client.post(f"/conversations/{original}/fork", json={"up_to": 0})
+    assert len(_messages(client, first.json()["id"])) == 2

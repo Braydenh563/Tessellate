@@ -39,6 +39,8 @@ _BINARY = {
 #: `\s*[?=.]*\s*$` was quadratic on a run of whitespace (CodeQL).
 _ASK = lazy_compile(r"^\s*(?:what(?:'?s| is)|calculate|compute|work out)\s+(?P<expr>\S.*)$", re.I)
 _ALLOWED = lazy_compile(r"^[\d\s.+\-*/%()^x×÷]+$")
+#: "1,000" is a thousand: a comma between a digit and three more is grouping (L-chat-22).
+_GROUPED = lazy_compile(r"(?<=\d),(?=\d{3}(?!\d))")
 
 
 class NotArithmetic(ValueError):
@@ -69,7 +71,7 @@ def _walk(node: ast.AST) -> float:
 
 def evaluate(expression: str) -> float:
     """The value of `expression`, or `NotArithmetic`."""
-    text = (expression or "").strip()
+    text = _GROUPED.sub("", (expression or "").strip())
     if not text or len(text) > MAX_CHARS or not _ALLOWED.match(text):
         raise NotArithmetic("not a sum")
     text = text.replace("×", "*").replace("x", "*").replace("÷", "/").replace("^", "**")
@@ -86,6 +88,9 @@ def evaluate(expression: str) -> float:
 #: that") needs an operator no date or code uses: `+ * x × ÷ ^ %`, or a minus
 #: or a slash with a space on each side. "2024-10-11" and "10/11" are dates.
 _BARE_OPERATOR = lazy_compile(r"[+*x×÷^%]|\s[-/]\s")
+#: "100/7" or "2.5/4": an unspaced slash is a sum only when it cannot be a day ("3/11"
+#: stays a date): a decimal, or a first number past 31 (Utilities row 1, the 40-phrase set).
+_BARE_DIVIDE = lazy_compile(r"^\s*(?:\d*\.\d+|\d{3,}|3[2-9]|[4-9]\d)\s*/\s*\d+(?:\.\d+)?\s*$|^\s*\d+\s*/\s*\d*\.\d+\s*$")
 
 
 def sum_in(question: str) -> str | None:
@@ -94,7 +99,7 @@ def sum_in(question: str) -> str | None:
     match = _ASK.match(question or "")
     if match:
         expr = match.group("expr")
-    elif _BARE_OPERATOR.search(question or ""):
+    elif _BARE_OPERATOR.search(question or "") or _BARE_DIVIDE.match(question or ""):
         expr = (question or "").strip()
     else:
         return None

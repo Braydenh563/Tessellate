@@ -11,13 +11,15 @@
   //: it did; none draws. Kept lines hold their place by the unit they stood
   //: before (`dgbEdit` anchors them first and re-anchors after), so a
   //: `direction` line inside a group is still inside it once a group is added above.
-  const DGB_SHAPES = ["rect", "round", "stadium", "circle", "diamond", "hexagon", "cylinder", "parallelogram"];
+  //: In the order the Add menus list them (steps, decisions, start and end), `DGB_FAMILY` being the rule between: a menu past five rows draws separators (L-general-84).
+  const DGB_SHAPES = ["rect", "round", "hexagon", "cylinder", "parallelogram", "diamond", "stadium", "circle"];
+  const DGB_FAMILY = { rect: 0, round: 0, hexagon: 0, cylinder: 0, parallelogram: 0, diamond: 1, stadium: 2, circle: 2 };
   //: What each shape is called in the menus, and the name a new block of it is given (one table for the pane, the bar and the steps).
   const DGB_LABEL = { rect: "Box", round: "Rounded", stadium: "Pill", circle: "Circle", diamond: "Decision", hexagon: "Hexagon", cylinder: "Database", parallelogram: "Input or output" };
   const DGB_TEXT = { rect: "Step", round: "Step", stadium: "Start", circle: "Event", diamond: "Question?", hexagon: "Prepare", cylinder: "Store", parallelogram: "Input" };
   const DGB_MAX = 120;
   //: The kinds a person meets that the blocks do not draw (D3): named in the one line that sends them to Source.
-  const DGB_PLAIN = [[/^stateDiagram/i, "state diagrams"], [/^classDiagram/i, "class diagrams"], [/^pie$/i, "pie charts"], [/^gantt$/i, "Gantt charts"], [/^journey$/i, "user journeys"], [/^erDiagram/i, "ER diagrams"], [/^C4/i, "C4 diagrams"]];
+  const DGB_PLAIN = [[/^journey$/i, "user journeys"], [/^C4/i, "C4 diagrams"]];
 
   const dgbKey = (type, id) => `${type}:${id}`;
   const dgbSplit = (key) => [key.slice(0, 1), key.slice(2)];
@@ -335,7 +337,7 @@
   const diagramOps = {
     needsLabel: dgbNeedsLabel, branchWord: dgbBranchWord, layout: dgbLayout, key: dgbKey, split: dgbSplit, node: dgbNode, group: dgbGroup, sisters: dgbSisters, parentOf: dgbParentOf,
     addNode: dgbAddNode, addGroup: dgbAddGroup, move: dgbMove, remove: dgbRemove, join: dgbJoin, unjoin: dgbUnjoin,
-    relabel: dgbRelabel, roots: dgbRoots, moveMany: dgbMoveMany, duplicate: dgbDuplicate, wrap: dgbWrap, step: dgbStep, nest: dgbNest, lift: dgbLift, inside: dgbInside, SHAPES: DGB_SHAPES, LABEL: DGB_LABEL, TEXT: DGB_TEXT, MAX: DGB_MAX, PLAIN: DGB_PLAIN,
+    relabel: dgbRelabel, roots: dgbRoots, moveMany: dgbMoveMany, duplicate: dgbDuplicate, wrap: dgbWrap, step: dgbStep, nest: dgbNest, lift: dgbLift, inside: dgbInside, SHAPES: DGB_SHAPES, FAMILY: DGB_FAMILY, LABEL: DGB_LABEL, TEXT: DGB_TEXT, MAX: DGB_MAX, PLAIN: DGB_PLAIN,
   };
   // DIAGRAM-OPS-END
 

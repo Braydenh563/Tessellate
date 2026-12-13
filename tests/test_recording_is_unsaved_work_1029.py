@@ -9,9 +9,10 @@ import re
 from pathlib import Path
 
 from tests._app_js import app_js_text
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 
 
 def _fn(js: str, head: str) -> str:
@@ -67,7 +68,7 @@ def test_the_voice_dialog_never_opens_on_record():
 def test_single_key_chords_are_inert_under_any_modal():
     js = app_js_text()
     # Asked inside the loop, once a bare key matches (INBOX 1465: a layout read on every key).
-    block = js[js.index("if (!burst && singleKeys && !boardOwns) {"):]
+    block = js[js.index("if (!burst && !boardOwns) {"):]
     block = block[: block.index("e.preventDefault();")]
     assert "activeOverlay()" in block and "dialog[open]" in block and "break;" in block
 

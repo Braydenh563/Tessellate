@@ -3,12 +3,13 @@
 
 from __future__ import annotations
 
-import time
 
+from tests._clock import cpu_seconds
 import pytest
 
 from tessellate.ai import composer_ask, composer_body, composer_property, question_noise
 from tessellate.ai import composer_digest_lines
+from tessellate.ai import composer_digest_tense
 
 N = 50_000
 BOUND_S = 2.0
@@ -39,14 +40,14 @@ READERS = {
 @pytest.mark.parametrize("run", RUNS)
 @pytest.mark.parametrize("reader", READERS)
 def test_each_reader_is_linear(reader, run):
-    started = time.perf_counter()
+    started = cpu_seconds()
     READERS[reader](RUNS[run])
-    assert time.perf_counter() - started < BOUND_S, (reader, run)
+    assert cpu_seconds() - started < BOUND_S, (reader, run)
 
 
 REGEXES = {
     "digest._SENTENCE_BREAK": composer_digest_lines._SENTENCE_BREAK,
-    "digest._LABELLED": composer_digest_lines._LABELLED,
+    "digest._LABELLED": composer_digest_tense._LABELLED,
     "digest._OWN_DATE": composer_digest_lines._OWN_DATE,
     "digest._WHEN_NOW": composer_digest_lines._WHEN_NOW,
     "body._OWN_DATE": composer_body._OWN_DATE,
@@ -62,7 +63,7 @@ REGEXES = {
 @pytest.mark.parametrize("run", RUNS)
 @pytest.mark.parametrize("name", REGEXES)
 def test_each_new_pattern_is_linear(name, run):
-    started = time.perf_counter()
+    started = cpu_seconds()
     REGEXES[name].search(RUNS[run])
     REGEXES[name].match(RUNS[run])
-    assert time.perf_counter() - started < BOUND_S, (name, run)
+    assert cpu_seconds() - started < BOUND_S, (name, run)

@@ -19,10 +19,10 @@ from __future__ import annotations
 import re
 
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def _fn(name: str) -> str:
@@ -44,7 +44,9 @@ def test_the_tabs_controls_are_measured_once_while_the_page_holds_still() -> Non
     assert int(re.search(r"^const NMB_COVERS_MAX_MS = (\d+);$", AV, re.M).group(1)) <= 15000
     # Forgotten on a scroll or resize (the index's reset) and on any change in a tab.
     assert "nmb.covers = null;" in _fn("nameMarkBuddyIndexReset")
-    observer = AV[AV.index("const views = new MutationObserver(") :][:900]
+    # The observer's whole callback: a comment block for the content look pushed the loop past a fixed slice.
+    start = AV.index("const views = new MutationObserver(")
+    observer = AV[start : AV.index("\n    });\n", start)]
     assert "nmb.covers = null;" in observer
     assert "childList: true" in AV[AV.index("views.observe(page,") :][:200]
     # A childList record is not a view shown or hidden.

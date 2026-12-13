@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tessellate.api import routes_insights
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -41,7 +42,7 @@ def test_a_one_word_reply_is_not_a_greeting():
 
 
 def test_the_timeline_count_line_names_its_kinds():
-    text = _js("timeline.js")
+    text = frontend_text("timeline.js")
     assert "function timelineKindsText(rows)" in text
     assert "${timelineKindsText(rows)} · ${tail}" in text
     # The feed (appended), the grid and the table all hand their rows over.

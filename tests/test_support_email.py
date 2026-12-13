@@ -11,11 +11,12 @@ from pathlib import Path
 import tessellate
 from tessellate.ai import help_chat
 from tests._app_js import app_js_text, with_pieces
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = app_js_text()
 SETTINGS = with_pieces("settings.js")  # the body listeners are in settings-controls.js since INBOX 1501
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 
 
 def test_the_frontend_and_backend_agree_on_the_address():
@@ -40,7 +41,7 @@ def test_the_logs_menu_has_the_email_row_and_it_is_wired():
     wrapped the actions row to two lines at the settings width."""
     row = HTML[HTML.index('id="logs-email-bundle"') - 200 : HTML.index('id="logs-email-bundle"') + 60]
     assert 'class="doc-dock-menu-item"' in row
-    assert '$("logs-email-bundle").addEventListener("click"' in SETTINGS
+    assert 'wire("logs-email-bundle").addEventListener("click"' in SETTINGS
 
 
 def test_the_mail_door_saves_the_bundle_first_and_opens_mailto():

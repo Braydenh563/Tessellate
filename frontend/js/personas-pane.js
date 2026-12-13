@@ -225,8 +225,8 @@
     }
     //: **The faces after the rows' frame** (INBOX 1696 f): a new face is measured where it is drawn, and measured
     //: straight after the rows were written it paid the page's style and layout (89 to 113 ms forced at 4x CPU).
-    //: One a frame: a new face is 15 to 30 ms at 4x on its own, so five in one task were a long one again.
-    const next = () => faces.length && (fillPersonaMark(...faces.shift(), 36), afterFrames(() => setTimeout(next), 1));
+    //: One a frame: a new face is 15 to 30 ms at 4x on its own, so five in one task were a long one again. The face fills its holder: 36 on desktop, 44 on a phone (L-chat-523).
+    const next = () => faces.length && (([holder, name]) => (fillPersonaMark(holder, name, holder.offsetWidth || 36), afterFrames(() => setTimeout(next), 1)))(faces.shift());
     afterFrames(() => setTimeout(next), 1);
   }
 
@@ -258,7 +258,7 @@
     //: "Same as Chat", which is what the server falls back to as well.
     const wanted = personaDisplayName(current) === current || current === "Librarian" ? personaDisplayName(current) : current;
     select.value = names.includes(wanted) ? wanted : "";
-    paintDashboardPersonaMark();
+    paintDashboardPersonaMark({ later: true });
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).

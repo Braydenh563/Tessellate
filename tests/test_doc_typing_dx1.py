@@ -18,10 +18,11 @@ from pathlib import Path
 import pytest
 
 from tests._js_scope import unwrapped
+from tests._app_js import documents_text, with_pieces, frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-DOCS = (JS / "documents.js").read_text(encoding="utf-8") + (JS / "documents-view.js").read_text(encoding="utf-8")
-PROSE = (JS / "documents-prose.js").read_text(encoding="utf-8")
+DOCS = documents_text()
+PROSE = with_pieces("documents-prose.js")
 MERMAID = (JS / "documents-mermaid.js").read_text(encoding="utf-8")
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 
@@ -175,6 +176,56 @@ console.log(JSON.stringify({
     assert not any(got[k] for k in ("heading", "task", "aboveUnderline", "fence", "newline", "joinLines")), got
 
 
+@needs_node
+def test_a_code_edit_is_outline_neutral_only_away_from_declarations_brackets_and_indent():
+    """L-timeline-21: a code file's outline is its symbols, and rebuilding them
+    after every pause was 49 ms of docCodeSymbols in a 74 ms renderDocOutline
+    (4x CPU, 456,000-character JS file). A symbol's name sits on its own line,
+    next to a keyword or a bracket; a one-line edit touching neither, nor the
+    indent, leaves every symbol and line number as it was. CSS selectors can
+    span lines, so CSS edits always count."""
+    nested = _function(DOCS, "  function outlineNeutral() {", "  ")
+    js = "function a(x) {\\n  total += step;\\n  // a note here\\n  const f = () => 1;\\n  const g =\\n}\\n"
+    py = "def a(x):\\n    total += step\\n"
+    got = _node(
+        _FAKE_DOC
+        + "const DOC_SYMBOL_EXTS = new Set([\"js\", \"ts\", \"py\", \"css\"]);\n"
+        + "let ext = \"js\";\n"
+        + "const docFileType = () => ({ previewable: false, ext });\n"
+        + "const neutral = (update, kind = \"js\") => {\n  ext = kind;\n"
+        + nested
+        + "\n  return outlineNeutral();\n};\n"
+        + f"const J = \"{js}\", P = \"{py}\";\n"
+        + """
+const at = (T, s) => T.indexOf(s);
+const put = (T, s, insert, kind) => neutral(edit(T, at(T, s), at(T, s), insert), kind);
+console.log(JSON.stringify({
+  plain: put(J, "step", "x"),
+  comment: put(J, "note", "x"),
+  blockComment: put(J, "note", "/*"),
+  continued: put(J, "g =", "h"),
+  declaration: put(J, "a(x)", "b"),
+  arrow: put(J, "f =", "g"),
+  bracket: put(J, "step", "("),
+  quote: put(J, "step", "'"),
+  newline: put(J, "step", "\\n"),
+  indent: put(J, "total", " "),
+  pyPlain: put(P, "step", "x", "py"),
+  pyDef: put(P, "a(x)", "b", "py"),
+  pyIndent: neutral(edit(P, at(P, "total") - 4, at(P, "total") - 3, ""), "py"),
+  css: neutral(edit("a {\\n  color: red;\\n}\\n", 12, 12, "x"), "css"),
+  noSymbols: put(J, "a(x)", "(", "json"),
+}));
+"""
+    )
+    assert got["plain"] is True and got["comment"] is True, got
+    assert got["pyPlain"] is True and got["noSymbols"] is True, got
+    assert not any(
+        got[k]
+        for k in ("declaration", "arrow", "continued", "blockComment", "bracket", "quote", "newline", "indent", "pyDef", "pyIndent", "css")
+    ), got
+
+
 def test_the_caret_spy_waits_for_a_line_change_and_reads_in_the_engines_measure():
     update = _function(DOCS, "function docCmUpdate(")
     assert "if (line !== docCmUpdate.spyLine)" in update
@@ -215,7 +266,7 @@ def test_a_key_does_not_rewrite_the_root_class():
     """`classList.remove` writes the attribute even when the class is absent:
     every key woke the observers of `<html>` (measured 60 class records in 60
     keys, 13 diagram theme redraws); now 0."""
-    avatars = (JS / "avatars.js").read_text(encoding="utf-8")
+    avatars = frontend_text("avatars.js")
     assert 'if (root.classList.contains("is-idle")) root.classList.remove("is-idle");' in avatars
     assert 'document.documentElement.classList.remove("is-idle");' not in avatars
 
@@ -231,7 +282,7 @@ def test_the_caret_readout_is_drawn_once_per_key_in_the_engine():
 # patches the Live set instead of rebuilding the visible lines, a table is
 # parsed from its own lines, and a fresh frame closure is known by its source.
 ROOT = JS.parent.parent
-CMJS = (JS / "documents-cm.js").read_text(encoding="utf-8")
+CMJS = (JS / "documents-cm.js").read_text(encoding="utf-8") + (JS / "documents-cm-widgets.js").read_text(encoding="utf-8")
 _LOAD = f"""
 const fs = require("fs"), vm = require("vm");
 const read = (f) => fs.readFileSync({json.dumps(str(ROOT / "frontend"))} + "/" + f, "utf8");
@@ -317,6 +368,7 @@ def test_a_patched_live_set_is_the_set_a_full_rebuild_draws(text):
         + 'vm.runInContext(read("js/documents-props.js"), ctx);\n'
         + f"vm.runInContext({json.dumps(helpers + chr(10) + anchor + _STUBS)}, ctx);\n"
         + 'vm.runInContext(read("js/documents-cm.js"), ctx);\n'
+        + 'vm.runInContext(read("js/documents-cm-widgets.js"), ctx);\n'
         + f"ctx.DOC = {json.dumps(text)};\n"
         + """
 const out = vm.runInContext(`(() => {
@@ -393,3 +445,29 @@ console.log(JSON.stringify({ one, owners: owners.size, shared: stacks, mark: LAG
     assert got["owners"] == 1
     assert got["one"] <= 3, "64 fresh closures of one source take a stack at most once in 32"
     assert got["mark"] == "" and got["shared"] > 50, "a source two owners share takes the stack every time once seen"
+
+
+@needs_node
+def test_a_long_fresh_frame_closure_is_known_by_its_source():
+    """L-graph-37: the graph's draw and the avatars' eye-follow ask for a frame
+    with a fresh closure over 160 characters on every pointer move, and each
+    took a stack (`lagRafOwner`, 46 ms self of the 2,000-note hover profile at
+    4x CPU). A long source is known by its length, head and tail."""
+    lag = unwrapped((JS / "lag-watch.js").read_text(encoding="utf-8"))
+    fns = "\n".join(_function(lag, h) for h in ("function lagStackOwner(", "function lagRafOwner("))
+    const = re.search(r"^const LAG_RAF = .*$", lag, re.M).group(0)
+    got = _node(
+        const
+        + "\n"
+        + fns
+        + """
+let stacks = 0;
+const real = lagStackOwner;
+lagStackOwner = (s) => { stacks += 1; return real(s); };
+const owners = new Set();
+for (let i = 0; i < 64; i += 1) owners.add(lagRafOwner(() => { const a = i; const b = a + 1; const c = b + 2; const d = c + 3; const e = d + 4; const f = e + 5; const g = f + 6; const h = g + 7; const j = h + 8; return [a, b, c, d, e, f, g, h, j]; }));
+console.log(JSON.stringify({ stacks, owners: owners.size }));
+"""
+    )
+    assert got["owners"] == 1
+    assert got["stacks"] <= 3, "64 fresh long closures of one source take a stack at most once in 32"

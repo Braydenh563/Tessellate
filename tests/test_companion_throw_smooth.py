@@ -23,10 +23,11 @@ from pathlib import Path
 from tests._js_scope import unwrapped
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 #: The companion's code: avatars.js and the lazy files its settings and throw moved to (audit AI23).
-AV = "\n".join(unwrapped((ROOT / "frontend" / "js" / n).read_text(encoding="utf-8")) for n in ("avatars.js", "companion-throw.js"))
+AV = "\n".join(frontend_text(n) for n in ("avatars.js", "companion-throw.js"))
 THROW = unwrapped((ROOT / "frontend" / "js" / "companion-throw.js").read_text(encoding="utf-8"))
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -147,7 +148,8 @@ def test_one_landing_measures_the_obstacles_once() -> None:
 
 def test_the_popup_check_waits_until_it_is_down() -> None:
     dodge = _fn(AV, "nameMarkBuddyDodge")
-    wait = dodge.index('if (nmb.flight || buddy.classList.contains("nm-buddy-dragging")) {')
+    #: The board gesture's mark joined the wait (mapperf: a dodge inside a pan's frames); the drag wait is the same one.
+    wait = dodge.index('if (nmb.flight || buddy.classList.contains("nm-buddy-dragging") || buddy.hasAttribute("data-board-moving")) {')
     assert wait < dodge.index("nameMarkBuddyDodge.box(") and "setTimeout(nameMarkBuddyDodge, 400)" in dodge[wait:]
 
 

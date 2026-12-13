@@ -18,18 +18,20 @@
       const key = localStorage.key(i);
       items[key] = localStorage.getItem(key);
     }
+    let secret = "";
     try {
-      await post("/origin-handoff/put", { items });
+      secret = (await (await post("/origin-handoff/put", { items })).json()).secret || "";
     } catch {
       // the new origin starts with defaults; nothing else is lost
     }
-    go(`${location.protocol}//${target}:${location.port}/origin-bridge.html`);
+    // The one-time secret rides in the fragment, which never reaches a server log (L-general-456).
+    go(`${location.protocol}//${target}:${location.port}/origin-bridge.html#${encodeURIComponent(secret)}`);
   }
 
   async function arrive() {
     if (!localStorage.getItem(MARK)) {
       try {
-        const { items } = await (await post("/origin-handoff/take")).json();
+        const { items } = await (await post("/origin-handoff/take", { secret: decodeURIComponent(location.hash.slice(1)) })).json();
         for (const [key, value] of Object.entries(items || {})) {
           if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
         }

@@ -6,12 +6,13 @@ and the loose notes' ring round the map from 1.61x the linked notes'
 distance from the centre to 1.24x. Off with View, Group by category."""
 
 from pathlib import Path
+from tests._js_scope import canvas_text, worker_text
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 
 
 def test_the_worker_gathers_a_category_and_its_loose_notes():
-    worker = (FRONTEND / "js" / "graph-worker.js").read_text(encoding="utf-8")
+    worker = worker_text()
     assert 'force("groupX"' in worker and 'force("groupY"' in worker
     assert "function applyGrouping(params)" in worker
     # Loose notes firmly, linked ones gently.
@@ -22,7 +23,7 @@ def test_the_worker_gathers_a_category_and_its_loose_notes():
 
 
 def test_it_is_a_setting_and_only_on_the_tabs_map():
-    canvas = (FRONTEND / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+    canvas = canvas_text()
     assert 'groupBy: s.size === "full" && prefs.get("graph-group", null) !== "0"' in canvas
     assert 'id="graph-group"' in (FRONTEND / "index.html").read_text(encoding="utf-8")
     graph = (FRONTEND / "js" / "graph.js").read_text(encoding="utf-8")

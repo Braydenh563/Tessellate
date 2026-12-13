@@ -51,3 +51,10 @@ def test_the_companion_search_snippet_is_plain_words():
     desk = (JS_DIR / "desk-companion.js").read_text(encoding="utf-8")
     plain = desk[desk.index("const plain = ") :][:300]
     assert "\\]\\(" in plain  # a markdown picture or link is reduced to its text
+
+
+def test_a_picture_against_words_keeps_a_space_from_them() -> None:
+    """Blind tester, 2026-12-13: the Library card read "Words beside a picture.pic.png"."""
+    assert strip_inline_markdown("Words beside a picture.![pic.png](/media/x.png)") == "Words beside a picture. pic.png"
+    assert strip_inline_markdown("a ![pic.png](/media/x.png) b") == "a pic.png b"
+    assert strip_inline_markdown("![pic.png](/media/x.png)") == "pic.png"

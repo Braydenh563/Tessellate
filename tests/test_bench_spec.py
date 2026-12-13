@@ -176,3 +176,16 @@ def test_the_bench_says_why_when_the_notebook_is_too_small(ai_client):
     response = ai_client.post("/models/bench", json={"models": ["llama3.2:latest"], "size": 4})
     assert response.status_code == 409
     assert "notes" in response.json()["detail"]
+
+
+def test_an_unfiled_notebook_is_told_how_to_file_its_notes(session):
+    """L-general-151: notes made through the API sit unfiled; the bench said
+    "this notebook has 0" and nothing about filing them."""
+    for n in range(8):
+        manager.create_entry(session, f"Unfiled note number {n} with enough words to be a bench candidate.")
+    session.commit()
+    text = bench.too_few(session)
+    assert text.startswith("The bench needs at least 6 filed notes to test on; this notebook has 0.")
+    assert text.endswith("8 notes are not filed yet: open Notes, Tidy to file them.")
+    _seed(session)
+    assert bench.too_few(session) is None

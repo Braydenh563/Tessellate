@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from tessellate.core import deps
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 
 
 def test_a_model_address_typed_with_a_password_is_logged_without_it(ai_client):

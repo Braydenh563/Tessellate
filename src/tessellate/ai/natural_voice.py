@@ -196,4 +196,5 @@ reset_for_tests = release
 
 
 #: A reinstall or removal of the voice replaces a file the loaded voice holds open (Windows cannot).
-extras.on_release(extras.VOICE_IDS, release)
+_VOICE_IDS = ("naturalvoice", "naturalvoice-voice")
+extras.on_release(_VOICE_IDS, release)

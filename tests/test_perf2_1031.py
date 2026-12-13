@@ -1,4 +1,4 @@
-"""perf-1031 findings 1 and 2 (perf2-1031): work the person cannot see is not done.
+"""perf-1031 findings 1 and 2 (perf2-1031): work the person cannot see is skipped.
 Each test names the cost it keeps out; the numbers are in CHANGELOG.md."""
 
 from tests._app_js import frontend_text
@@ -123,4 +123,4 @@ def test_search_reasons_are_drawn_into_the_rows_on_screen():
     assert ":not(.row-shell)" in paint and "whyThisResultChip(" in paint and '"entry-why"' in paint
     assert '":scope > .entry-meta"' in paint and ".after(line)" in paint
     assert "refreshNoteSearchWhy" in frontend_text("lazy-entries.js")
-    assert "async function refreshNoteSearchWhy" not in _body(frontend_text("notes-list.js"), "function whyThisResultChip", "function noteEditedTime")
+    assert "async function refreshNoteSearchWhy" not in frontend_text("notes-list-late.js")  # whyThisResultChip moved there (L-general-153)

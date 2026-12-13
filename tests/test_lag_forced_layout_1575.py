@@ -9,9 +9,10 @@ pinned by the shape that fixed it, in the style of tests/test_lag_forced_layout_
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AV = frontend_text("avatars.js")
 ATLAS = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
 
 

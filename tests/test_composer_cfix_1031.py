@@ -696,11 +696,11 @@ def test_a_quoted_line_keeps_the_note_s_own_words_and_gives_the_date_outside(not
 
 
 def test_a_pinned_weekday_leaves_the_quotation_and_is_said_after_it():
-    from tessellate.ai import composer_digest_lines
+    from tessellate.ai import composer_digest_tense
 
-    assert composer_digest_lines._unpinned("Tuesday 5 km easy. Saturday 3 October long run") == (
+    assert composer_digest_tense._unpinned("Tuesday 5 km easy. Saturday 3 October long run") == (
         "Tuesday 5 km easy. Saturday long run", ", the Saturday being 3 October")
-    assert composer_digest_lines._unpinned("Bake on Sunday") == ("Bake on Sunday", "")
+    assert composer_digest_tense._unpinned("Bake on Sunday") == ("Bake on Sunday", "")
 
 
 @pytest.mark.parametrize("question", ["when did I last run", "when did I run", "what day did I last run"])
@@ -855,9 +855,9 @@ def test_a_retry_says_the_same_numbers_and_the_same_notes(notebook, client, ques
     ("there are 12 notes about uni.", 12), ("nothing here.", None), ("your notes on uni: none.", None),
 ])
 def test_the_opening_count_is_read_in_every_wording(opening, count):
-    from tessellate.ai import composer_digest
+    from tessellate.ai import composer_digest_insight
 
-    assert composer_digest._opening_count(opening) == count
+    assert composer_digest_insight._opening_count(opening) == count
 
 
 # C27. "What did I do" over several days says what the notes hold, not that they were made.
@@ -889,10 +889,10 @@ def test_a_streak_note_gives_the_day_it_began_not_the_day_it_was_counted(noteboo
 
 
 def test_a_start_word_is_not_a_subject_of_a_when_ask():
-    from tessellate.ai import composer_digest_lines
+    from tessellate.ai import composer_digest_members
 
-    assert "start" not in composer_digest_lines._subject("when did I start learning Spanish")
-    assert "start" in composer_digest_lines._subject("what do I know about the start")
+    assert "start" not in composer_digest_members._subject("when did I start learning Spanish")
+    assert "start" in composer_digest_members._subject("what do I know about the start")
 
 
 # "How far in total" sums, in every wording of a total.
@@ -1292,6 +1292,7 @@ def test_c49_a_group_line_gives_the_reason_of_the_link(notebook):
 @pytest.mark.parametrize("question", ["plan my week", "help me plan my week", "can you plan my week", "plan my week please"])
 def test_c50_my_week_from_a_saturday_is_the_coming_seven_days(notebook, question):
     said, _ = notebook(question)
+    #: A weekend's week is the seven days ahead (C50, restored in 35d7c09b7 after L-chat-336 ran it to the next Sunday).
     assert "to Fri 6 Nov" in said, said
 
 

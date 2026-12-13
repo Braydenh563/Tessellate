@@ -7,14 +7,16 @@ hidden until asked for. What the source promises, tested here; the browser
 half is `scratchpad/ui-sweeps/wb1005-format.js`.
 """
 
+from tests._app_js import frontend_text
 import re
 from pathlib import Path
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
-BOARD = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
-COMMANDS = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+INDEX = index_html_text()
+FORMAT = frontend_text("whiteboard-format.js")
+BOARD = frontend_text("whiteboard.js")
+COMMANDS = frontend_text("whiteboard-commands.js")
 APP = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
 
 
@@ -161,7 +163,8 @@ def test_reset_style_takes_the_look_off_and_keeps_what_it_says():
     if not node:
         pytest.skip("node is not installed")
     start = WB.index("const WB_SKETCH_RESET_KEYS")
-    consts = WB[start : WB.index("function wbSketchStyleReset(", start)]
+    #: The two key lists stay in whiteboard.js (label files add to them); the functions moved to whiteboard-style.js (L634).
+    consts = WB[start : WB.index("\n", WB.index("const WB_OBJECT_RESET_KEYS", start)) + 1]
     script = (
         "const WB_MAP_KINDS = new Set(['topic']); const WB_STICKY_PAPERS = [{ value: '#fff3a0' }];"
         "function wbIsSticky(o) { return Boolean(o.data.sticky); } function wbSketchTakesCaps() { return false; }"
@@ -182,7 +185,7 @@ def test_reset_style_takes_the_look_off_and_keeps_what_it_says():
     assert "wbRecordGesture" in fn and "WB_MAP_STYLE_KEYS" in fn and "wbIsLocked" in fn
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'data-wb-cmd="reset-style"' in index and 'id="wb-reset-style"' in index
-    commands = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     #: In the command table (palette and menu); not on the keys sheet, which
     #: lists what has a key, and Reset style has none (cfc684238).
     assert 'id: "reset-style"' in commands and 'keys: "", surface: "both", needs: "selection", run: () => wbResetSelectedStyle()' in commands

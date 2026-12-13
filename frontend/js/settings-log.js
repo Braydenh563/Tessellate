@@ -1,0 +1,477 @@
+// settings-log.js: the log console: rows, filters, terminal view, stream and the support bundle.
+// Split out of settings.js (L-world-class-914): wrapped, loaded after settings-controls.js in the
+// `settingsControls` bundle (lazy-entries.js), so it is here before the Settings window can be drawn.
+// Shared `let`s stay in settings.js; this file reads and writes them as globals.
+
+(() => {
+  const LOG_WINDOW = 200; // rows drawn at once; "Show earlier" draws the next window
+
+
+  // The ring buffer discards its oldest record silently once it is full, which
+  // makes a busy hour and a quiet one look identical: the same rows either way,
+  // with no way to tell whether the top row is the start of the story or the
+  // middle. That is worst in exactly the case the viewer exists for, chasing
+  // something that keeps failing, where the repetition is what pushed the first
+  // occurrence out of the window.
+  function renderLogGap(stats) {
+    const note = $("logs-dropped");
+    if (!stats || !stats.dropped) {
+      note.classList.add("hidden");
+      note.textContent = "";
+      return;
+    }
+    const since = stats.oldest_kept
+      ? ` The oldest record still kept is from ${new Date(stats.oldest_kept).toLocaleTimeString(undefined, clockOptions())}.`
+      : "";
+    note.textContent =
+      `${stats.dropped.toLocaleString()} earlier record${stats.dropped === 1 ? "" : "s"} ` +
+      `dropped: this log keeps the most recent ${stats.capacity.toLocaleString()}.${since}`;
+    note.classList.remove("hidden");
+  }
+
+  function browserLogRecords() {
+    return browserLogs.map((r, index) => ({
+      ...r,
+      source: "browser",
+      logger: r.logger || "browser",
+      key: `b${index}-${r.time}`,
+    }));
+  }
+
+  function serverLogRecord(record) {
+    return { ...record, source: "server", key: `s${record.seq}` };
+  }
+
+  function logMatchesFilters(record) {
+    if (!record) return false;
+    const source = $("log-source").value;
+    if (source !== "all" && record.source !== source) return false;
+
+    //: One line per HTTP request (uvicorn.access) is a server's diary, not the
+    //: app's: forty of them on every start buried the records a person opens
+    //: this pane to read (INBOX 472). Off unless asked for.
+    if (record.logger === "uvicorn.access" && !$("log-requests").checked) return false;
+
+    const level = $("log-level").value;
+    if (level === "warning" && logLevelRank(record.level) < 2) return false;
+    if (level === "error" && logLevelRank(record.level) < 3) return false;
+
+    const needle = $("log-filter").value.trim().toLowerCase();
+    if (!needle) return true;
+    return (
+      String(record.message || "").toLowerCase().includes(needle) ||
+      String(record.logger || "").toLowerCase().includes(needle)
+    );
+  }
+
+  //: A row is built once per record, not once per draw (L607): under load the stream feeds ~80
+  //: records a second and the list redrew four times a second, each draw rebuilding up to 200
+  //: rows (`toLocaleTimeString`, a button and its icon each): 113 draws cost 5,046 ms, 45 ms
+  //: each, 18% of the main thread. A WeakMap, so a record that leaves the buffer takes its
+  //: nodes with it. The signature is what a row's look depends on beyond the record: the
+  //: source tag shows only in the merged view, and the clock format is a setting.
+  const logNodeCache = new WeakMap();
+
+  function logRowSignature() {
+    return `${$("log-source").value}|${JSON.stringify(clockOptions())}`;
+  }
+
+  function cachedLogNode(record, kind, sig, build) {
+    let slot = logNodeCache.get(record);
+    if (!slot) logNodeCache.set(record, (slot = {}));
+    const hit = slot[kind];
+    if (hit && hit.sig === sig) return hit.node;
+    const node = build(record);
+    slot[kind] = { sig, node };
+    return node;
+  }
+
+  function logRow(record) {
+    const li = document.createElement("li");
+    const rank = logLevelRank(record.level);
+    if (rank >= 3) li.classList.add("log-error");
+    else if (rank === 2) li.classList.add("log-warn");
+
+    const when = document.createElement("span");
+    when.className = "when";
+    when.textContent = new Date(record.time).toLocaleTimeString(undefined, clockOptions());
+
+    const level = document.createElement("span");
+    level.className = "what";
+    level.textContent = record.level;
+
+    // Which side of the app said it. Only worth showing in the merged view, 
+    // in a single-source view every row would carry the same tag.
+    const line = document.createElement("span");
+    line.className = "log-line";
+    if ($("log-source").value === "all") {
+      const tag = document.createElement("span");
+      tag.className = `log-source-tag log-source-${record.source}`;
+      tag.textContent = record.source === "browser" ? "browser" : "server";
+      line.appendChild(tag);
+    }
+    const text = document.createElement("span");
+    text.textContent = record.logger ? `${record.logger}: ${record.message}` : record.message;
+    line.appendChild(text);
+
+    // One record, copyable on its own. "Copy all" plus the filters can already
+    // narrow to a single error, but that is a three-step answer to "send me that
+    // error", and hand-selecting a row whose traceback lives in its own
+    // scrolling box is worse. This copies the record AND its traceback together,
+    // which is the thing anyone actually wants to paste.
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "log-copy ghost small";
+    setLabel(copy, "ph:clipboard");
+    copy.title = "Copy this record (with its traceback)";
+    copy.setAttribute("aria-label", `Copy this ${record.level} record`);
+    copy.addEventListener("click", async (event) => {
+      event.stopPropagation(); // never toggles the fold it sits beside
+      if (await copyToClipboard(logRecordText(record), copy)) toast("Record copied.");
+    });
+
+    li.append(when, level, line, copy);
+
+    // A traceback is the difference between "something failed" and knowing
+    // what. Folded, because it is many lines and most rows do not have one.
+    if (record.trace) {
+      const fold = document.createElement("details");
+      fold.className = "log-trace";
+      const summary = document.createElement("summary");
+      summary.textContent = "Traceback";
+      const pre = document.createElement("pre");
+      pre.textContent = record.trace; // real newlines here: it is not a row
+      const copyTrace = document.createElement("button");
+      copyTrace.type = "button";
+      copyTrace.className = "ghost small";
+      copyTrace.textContent = "Copy traceback";
+      copyTrace.addEventListener("click", async () => {
+        if (await copyToClipboard(record.trace, copyTrace)) toast("Traceback copied.");
+      });
+      fold.append(summary, pre, copyTrace);
+      li.appendChild(fold);
+    }
+    return li;
+  }
+
+  // One record as the text you would paste into a bug report. The source tag is
+  // always included here even though the row only shows it in the merged view, 
+  // out of context, "which half of the app said this" is the first question.
+  function logRecordText(record) {
+    const head =
+      `${record.time} [${record.source}] ${record.level} ` +
+      `${record.logger || ""} ${record.message}`.trimEnd();
+    return record.trace ? `${head}\n${record.trace}` : head;
+  }
+
+  function activeLogContainer() {
+    return $(logView === "terminal" ? "log-terminal" : "log-list");
+  }
+
+  function scrollLogToBottom() {
+    const list = activeLogContainer();
+    list.scrollTop = list.scrollHeight;
+  }
+
+  // Shared by both views: the empty state, the "N hidden by filters" note, and
+  // the copy-button label all describe the filtered set, not how it is drawn.
+  function renderLogSharedUI(visibleCount) {
+    //: The empty state recipe (Library, Bookmarks): shown instead of an empty
+    //: bar, in place of the list and the terminal. "Nothing matches" and
+    //: "nothing happened" are different answers, and only the first one is
+    //: fixed by changing the filter.
+    const none = visibleCount === 0;
+    const hiddenCount = logRecords.length - visibleCount;
+    $("log-list").classList.toggle("log-none", none);
+    $("log-terminal").classList.toggle("log-none", none);
+    $("logs-empty").classList.toggle("hidden", !none);
+    if (none) {
+      const nothing = logRecords.length === 0;
+      $("logs-empty-title").textContent = nothing
+        ? "No log records yet"
+        : settingsLook.logFilterFromRun ? "This job wrote no log lines" : "No log lines match";
+      $("logs-empty-text").textContent = nothing
+        ? "Records appear here as the app runs."
+        : settingsLook.logFilterFromRun
+          ? "Only runs since the app last started write lines here. Clear the filters to see every record."
+          : `${nounCount(hiddenCount, "record")} hidden by the filters above, not deleted.`;
+      setLabel($("logs-empty-clear"), "ph:eye Show them");
+      $("logs-empty-clear").classList.toggle("hidden", nothing);
+    }
+    const filtered = $("logs-filtered-out");
+    if (hiddenCount > 0 && !none) {
+      const show = smallButton("Show them", "Clear the filters", () => $("logs-empty-clear").click());
+      filtered.replaceChildren(`${hiddenCount.toLocaleString()} record${hiddenCount === 1 ? "" : "s"} hidden by the filters above. `, show);
+      filtered.classList.remove("hidden");
+    } else {
+      filtered.classList.add("hidden");
+    }
+    renderCopyLogsLabel();
+  }
+
+  function renderLogList() {
+    const list = $("log-list");
+    const shouldStick = $("log-follow").checked && logFollowPinned;
+    const visible = logRecords.filter(logMatchesFilters);
+
+    //: Only the newest `LOG_WINDOW` rows are built (500 rows were 90 to 126 ms
+    //: on open, HR23); a row at the top draws the next window. The newest stays
+    //: last, so follow mode is unchanged.
+    const cap = Number(list.dataset.window) || LOG_WINDOW;
+    list.replaceChildren();
+    if (visible.length > cap) {
+      const more = Math.min(LOG_WINDOW, visible.length - cap);
+      const li = document.createElement("li");
+      li.appendChild(smallButton(`Show ${more} earlier records`, "Draw older records above these", () => {
+        list.dataset.window = cap + more;
+        logFollowPinned = false;
+        const top = list.scrollHeight;
+        renderLogList();
+        list.scrollTop += list.scrollHeight - top;
+      }));
+      list.appendChild(li);
+    }
+    // **Deliberately not `renderIncrementally`, unlike every other list here.**
+    // Two reasons, and the second is the disqualifying one. This list is already
+    // bounded, `MAX_LOG_ROWS` (1000) is a real cap, not an unbounded notebook , 
+    // so the problem the incremental renderer solves is one the cap has already
+    // solved. And the log's "follow" mode scrolls to the *newest* row, which
+    // sits at the end: a renderer that paints the first chunk and fills in
+    // towards the end as you scroll would leave follow mode scrolling to the
+    // bottom of whatever happened to be painted, not to the newest line. Making
+    // this incremental would mean inverting the window, which is a different
+    // mechanism built to fix a cost that is already capped.
+    const sig = logRowSignature();
+    for (const record of visible.slice(-cap)) list.appendChild(cachedLogNode(record, "row", sig, logRow));
+
+    renderLogSharedUI(visible.length);
+    if (shouldStick) scrollLogToBottom();
+  }
+
+  // One line the way it would print to a real console: "HH:MM:SS LEVEL   logger
+  //, message", level padded like uvicorn's own default formatter pads
+  // "INFO:"/"WARNING:"/"ERROR:" so a column of mixed levels still lines up.
+  function logTerminalParts(record) {
+    const when = new Date(record.time).toLocaleTimeString(undefined, clockOptions());
+    const level = `${record.level}:`.padEnd(9);
+    const body = record.logger ? `${record.logger}: ${record.message}` : record.message;
+    return [`${when} ${level}`, body];
+  }
+
+  function logTerminalRow(record) {
+    const line = document.createElement("div");
+    line.className = "log-term-line";
+    const rank = logLevelRank(record.level);
+    if (rank >= 3) line.classList.add("is-error");
+    else if (rank === 2) line.classList.add("is-warn");
+    // Two cells, so a long message wraps under where the message starts, not
+    // under the time (owner, 2026-10-12).
+    const [lead, body] = logTerminalParts(record);
+    const head = document.createElement("span");
+    head.className = "log-term-head";
+    head.textContent = lead;
+    const text = document.createElement("span");
+    text.className = "log-term-body";
+    text.textContent = body;
+    line.append(head, text);
+    return line;
+  }
+
+  // A real terminal never folds a traceback behind a click, so this view
+  // doesn't either: every line prints, indented, right under the record that
+  // raised it. That is the one real advantage this view has over List, not
+  // just a different coat of paint on the same data.
+  function logTerminalTraceRow(record) {
+    const trace = document.createElement("div");
+    trace.className = "log-term-trace";
+    trace.textContent = record.trace;
+    return trace;
+  }
+
+  function renderLogTerminal() {
+    const el = $("log-terminal");
+    const shouldStick = $("log-follow").checked && logFollowPinned;
+    const visible = logRecords.filter(logMatchesFilters);
+
+    const sig = logRowSignature();
+    const nodes = [];
+    for (const record of visible) {
+      nodes.push(cachedLogNode(record, "line", sig, logTerminalRow));
+      if (record.trace) nodes.push(cachedLogNode(record, "trace", sig, logTerminalTraceRow));
+    }
+    el.replaceChildren(...nodes);
+
+    renderLogSharedUI(visible.length);
+    if (shouldStick) scrollLogToBottom();
+  }
+
+  function setLogLive(state, detail) {
+    //: Not built until Logs is visited (L675); its markup starts paused.
+    const pill = document.getElementById("log-live");
+    if (!pill) return;
+    setLabel(pill, detail);
+    pill.dataset.state = state;
+  }
+
+  // NDJSON over fetch rather than an EventSource, for one blunt reason:
+  // EventSource cannot set request headers, and this app authenticates with
+  // X-Auth-Token. The usual workaround is to put the token in the query string,
+  // which would write it into the very log this stream is serving.
+  async function startLogStream() {
+    stopLogStream();
+    const controller = new AbortController();
+    logStreamAbort = controller;
+    setLogLive("connecting", "connecting…");
+    try {
+      // `api.stream` (F5), silent: a refusal throws into the reconnect below.
+      const response = await api.stream(`/logs/stream?after=${logStreamCursor}`, {
+        silent: true,
+        signal: controller.signal,
+      });
+      if (!response.body) throw new Error("stream failed");
+      setLogLive("live", "ph:broadcast live");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffered = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffered += decoder.decode(value, { stream: true });
+        const lines = buffered.split("\n");
+        buffered = lines.pop();
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          let event;
+          try {
+            event = JSON.parse(line);
+          } catch {
+            continue; // a torn line is not worth dropping the stream over
+          }
+          if (event.type === "open") {
+            logStreamCursor = Math.max(logStreamCursor, event.cursor || 0);
+          } else if (event.type === "record") {
+            logStreamCursor = event.record.seq || logStreamCursor;
+            logRecords.push(serverLogRecord(event.record));
+            bumpLogErrorBadge(event.record);
+            sortLogRecords();
+            if (logScreenOpen) renderActiveLogView.soon();
+          } else if (event.type === "ping") {
+            logStreamCursor = event.cursor || logStreamCursor;
+          } else if (event.type === "reconnect") {
+            break; // the server handed back; reconnect below picks up the cursor
+          }
+        }
+      }
+    } catch (error) {
+      if (controller.signal.aborted) return; // we closed it on purpose
+      setLogLive("offline", "reconnecting…");
+    }
+    if (controller.signal.aborted) return;
+    // Reconnect while the screen is open. The cursor means the gap is closed on
+    // the way back rather than left as a hole in the middle of the log.
+    if (logScreenOpen) {
+      logStreamRetry = setTimeout(startLogStream, 2000);
+    } else {
+      setLogLive("paused", "paused");
+    }
+  }
+
+  function stopLogStream() {
+    if (logStreamRetry) {
+      clearTimeout(logStreamRetry);
+      logStreamRetry = null;
+    }
+    if (logStreamAbort) {
+      logStreamAbort.abort();
+      logStreamAbort = null;
+    }
+  }
+
+  async function renderLogs() {
+    logScreenOpen = true;
+    logErrorsSinceOpened = 0;
+    renderLogErrorBadge();
+
+    //: The first open has an empty list and a fetch ahead of it; a reopen finds
+    //: its rows already there and `showSkeletons` leaves them alone.
+    showSkeletons($("log-list"), 4, "li");
+    const [records, stats] = await Promise.all([
+      apiJson("/logs?limit=500").catch(() => null),
+      apiJson("/logs/stats?limit=500").catch(() => null),
+    ]);
+    clearSkeletons($("log-list"));
+    if (!records) {
+      const note = $("logs-dropped");
+      note.textContent = "Couldn't load the server log. The records from this browser are shown.";
+      note.classList.remove("hidden");
+    }
+    const served = records || [];
+    logStreamCursor = served.length ? served[served.length - 1].seq || 0 : 0;
+    logRecords = [...served.map(serverLogRecord), ...browserLogRecords()];
+    sortLogRecords();
+    renderLogGap(stats);
+    renderActiveLogView();
+    scrollLogToBottom();
+    logFollowPinned = true;
+    startLogStream();
+  }
+
+  // Leaving the screen closes the connection. A stream held open by a tab
+  // nobody is looking at is the kind of thing that is invisible until it is a
+  // hundred of them.
+  function closeLogs() {
+    logScreenOpen = false;
+    stopLogStream();
+    // Said here rather than left to the stream's own exit path: a deliberate
+    // abort returns early from there, so the pill would still read "● live"
+    // with nothing behind it, a status that lies is worse than none.
+    setLogLive("paused", "paused");
+  }
+
+  // The button copies what is ON SCREEN, not the whole buffer, so it has to say
+  // which. "Copy all" while a filter hides 400 records is a promise it does not
+  // keep: and the reader would not find out until they pasted it.
+  function renderCopyLogsLabel() {
+    const button = $("logs-copy");
+    if (!button) return;
+    const shown = logRecords.filter(logMatchesFilters).length;
+    const filtering = shown !== logRecords.length;
+    //: `setLabel`, not `textContent`: this is a row in the Logs dock's kebab
+    //: now, so the label carries an icon, and writing the text directly would
+    //: delete it the first time a filter changed. The same trap the Support
+    //: bundle button was already in (it restored `textContent` after a run and
+    //: dropped its own icon), fixed the same way.
+    setLabel(button, filtering ? `ph:copy Copy ${shown} shown` : "ph:copy Copy all");
+    button.title = filtering
+      ? "Copies only the records the filters are showing"
+      : "Copies every record in this list, tracebacks included";
+  }
+
+  // Jump straight from "something failed while I was elsewhere" to the failures
+  // themselves. The badge is the only place an error announces itself, so it
+  // should also be the way to reach one.
+  async function clearLogs() {
+    const source = $("log-source").value;
+    if (source !== "browser") {
+      //: Said when it fails (audit 2026-10-05, FE-12).
+      const cleared = await api("/logs", { method: "DELETE" }).then(
+        () => true,
+        (error) => {
+          toast(error.message || voiceLine("failed", "clear the server log"), true);
+          return false;
+        }
+      );
+      if (!cleared) return;
+    }
+    if (source !== "server") {
+      browserLogs.length = 0;
+    }
+    logRecords = [];
+    await renderLogs();
+  }
+
+  // The bundle is built server-side and downloaded straight to disk. Nothing is
+  // transmitted anywhere: that is the whole difference between this and the
+  // crash reporting the roadmap turned down.
+  Object.assign(window, { activeLogContainer, clearLogs, closeLogs, logMatchesFilters, logRecordText, renderLogList, renderLogTerminal, renderLogs, scrollLogToBottom });
+})();

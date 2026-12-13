@@ -59,3 +59,21 @@ def test_where_did_i_write_over_the_route_with_no_model(client, session):
     session.commit()
     text = _ask(client, "where did I write about deadlifts", notes_only=True, use_tools=False)["text"]
     assert text.startswith("It is in **Gym plan**, under Leg day, in Fitness, ")
+
+
+# --- L-chat-375: when did I write about X ------------------------------------------------
+
+HARBOR = [{"id": 4, "content": "# Harbor pricing\n\nThe harbor berth costs 40 a night.", "created_at": "2026-10-10",
+           "written": "Saturday 10 October 2026, 09:00"}]
+
+
+def test_when_did_i_write_about_a_subject_leads_with_the_day_it_was_written():
+    out = _say("When did I write about Harbor pricing?", NOTES + HARBOR)
+    assert out["text"] == "You wrote about it in **Harbor pricing**, four weeks ago, on Saturday 10 October."
+    assert out["shape"] == "when" and [row["note_id"] for row in out["grounding"]] == [4]
+
+
+def test_when_did_i_write_about_an_edited_note_says_the_edit_too():
+    text = _say("when did I write about squats", NOTES)["text"]
+    assert text.startswith("You wrote about it in **Gym plan**, ") and ", and last edited it three days ago, on " in text
+    assert "Squats on Monday" not in text

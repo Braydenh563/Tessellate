@@ -4,7 +4,7 @@ const { boot } = require('./lib.js');
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
   await page.evaluate(() => { prefs.set('avatar-buddy', 'atlas'); prefs.set('atlas-look', 'auto'); syncNameMarkBuddy(); });
   await page.waitForTimeout(800);
-  const before = await page.evaluate(() => ({ body: !SETTINGS_BODY.tpl === false ? 'unbuilt' : 'built', look: atlasLook() }));
+  const before = await page.evaluate(() => ({ body: SURFACES.get('settings')?.done ? 'built' : 'unbuilt', look: atlasLook() }));
   await page.evaluate(() => nameMarkBuddyMenu(document.getElementById('nm-buddy')));
   await page.waitForTimeout(200);
   const btn = (re) => page.evaluate((src) => { const b = [...nmb.menu.querySelectorAll('button')].find((x) => new RegExp(src).test(x.textContent)); if (b) b.click(); return !!b; }, re);

@@ -32,41 +32,29 @@ before.
 
 from __future__ import annotations
 
+import contextvars
 import difflib
 import json
 import re
+import sys
 from collections import Counter
-from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 
 from sqlalchemy import and_, case, func, select
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling
-from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow
+from tessellate.ai.recognise_questions import stats_is_subject
+from tessellate.ai.stat_answer import StatAnswer
+from tessellate.core.database import Category, Document, Entry, EntryLink, EntryRevision, Reminder, utcnow, writes
 from tessellate.entry import manager
 
 #: How many rows a "top N" answer lists. Ten is a glance; fifty is a report
-#: nobody reads in a chat bubble, and the follow-up question ("show me all of
+#: nobody reads in a chat bubble, and the next question ("show me all of
 #: them") has the Library for an answer.
 TOP_N = 10
 
 
-@dataclass
-class StatAnswer:
-    """One computed answer, ready to be spoken or rendered.
-
-    `text` is a complete answer on its own, that is what makes this work with
-    the model stopped. `facts` is the same information as rows, so a caller can
-    render a list or hand the model something to phrase without re-parsing
-    prose.
-    """
-
-    kind: str
-    text: str
-    facts: list[dict] = field(default_factory=list)
-    #: One acting offer under the answer ({"kind": "open", "label", "surface"}).
-    offer: dict | None = None
 
 
 def _visible(query, archived: bool = False):
@@ -206,24 +194,6 @@ def _despell(text: str) -> str:
     return re.sub(r"[a-z]+", fix, text)
 
 
-#: "Stats" is the subject only when it is the thing asked for: "statistics",
-#: "show my stats", "notebook stats". A noun after it ("the stats exam",
-#: "statistics lecture") or a when/where/who lead is a question about a note
-#: (audit 1110 F2), and "show my statistics" is the overview (conv-1110).
-_STATS_SUBJECT = re.compile(
-    r"^(?:(?:please|can you|could you|will you|just|hey|ok|okay|so)\s+)*"
-    r"(?:(?:show|open|give|see|tell|get|display|pull up|bring up)(?: me)?\s+)?"
-    r"(?:what(?:'s| is| are)\s+)?"
-    r"(?:(?:my|the|our|your|notebook|note|notes|writing|overall|general|all|some|a|few|quick)\s+)*"
-    r"stat(?:istic)?s"
-    r"(?:\s+(?:please|now|page|overview|summary|again|so far|today|for me|of my notes|of my notebook))*$"
-)
-
-
-def stats_is_subject(text: str) -> bool:
-    return bool(_STATS_SUBJECT.match(text.strip().rstrip("?!. ")))
-
-
 def _asks(text: str, *patterns: str) -> bool:
     return all(re.search(pattern, text) for pattern in patterns)
 
@@ -243,8 +213,11 @@ def looks_like_a_question_about_the_notebook(message: str) -> bool:
         #: matcher rather than by reading the code.
         or re.search(r"\bwords?\b|word ?count|writ(?:ten|ing)|\bwr(?:ite|ote)\b", text)
         or re.search(r"stale|forgotten|untouched|abandoned", text)
+        or re.search(r"\b(?:compare|versus|vs\.?)\b.*\b(?:this|last|previous)\s+(?:week|month|year)\b", text)
         or re.search(r"^what (?:are|were) (?:my |the )?(?:main |biggest |top |common |recurring )?(?:themes|topics|subjects|areas)\b", text)
         or stats_is_subject(text)
+        #: The ask the composer itself offers ("which was my busiest month") names no note (L-chat-337).
+        or re.search(r"\b(?:busiest|most active)\s+(?:month|week|year)\b|\bwhich\s+(?:month|week|year)\b.*\b(?:most|busiest)\b", text)
         or re.search(r"\b(?:pinned|archived|checklists?|reminders?|unticked|unchecked|tasks?)\b", text)
     )
 
@@ -258,12 +231,12 @@ def by_order(message: str, session: Session) -> StatAnswer | None:
     return None if placed is None else StatAnswer("note-order", note_order.say(session, placed)[0])
 
 
-def answer_chat(message: str, session: Session, as_of: date | None = None) -> StatAnswer | None:
+def answer_chat(message: str, session: Session, as_of: date | None = None, now: datetime | None = None) -> StatAnswer | None:
     """What the Chat counts: an ordinal question first, then the shape of the notebook.
     With `as_of` (time travel) only the overview is answered, as that day's notebook (R3-32)."""
     if as_of is not None:
         return _coverage_as_of(message, session, as_of)
-    return by_order(message, session) or answer(message, session)
+    return by_order(message, session) or answer(message, session, now)
 
 
 def _coverage_as_of(message: str, session: Session, day: date) -> StatAnswer | None:
@@ -278,14 +251,35 @@ def _coverage_as_of(message: str, session: Session, day: date) -> StatAnswer | N
     return StatAnswer("coverage-as-of", f"On {when} you had {_plural(len(made), 'note')}{_span_words(made)}.", [{"label": "notes", "count": len(made)}])
 
 
-def answer(message: str, session: Session) -> StatAnswer | None:
+#: The clock one answer reads (`answer(now=...)`), so a window like "this week" is the caller's day, not the real one.
+_NOW: contextvars.ContextVar = contextvars.ContextVar("stats_now", default=None)
+
+
+def _now() -> datetime:
+    given = _NOW.get()
+    return utcnow() if given is None else (given if given.tzinfo else given.astimezone()).astimezone(timezone.utc)
+
+
+def answer(message: str, session: Session, now: datetime | None = None) -> StatAnswer | None:
     """The computed answer to this question, or None to fall through to search."""
+    token = _NOW.set(now)
+    try:
+        return _answer(message, session)
+    finally:
+        _NOW.reset(token)
+
+
+def _answer(message: str, session: Session) -> StatAnswer | None:
     #: Spelling is fixed once, here, and every matcher below sees the corrected
     #: text: including `_recent_count`, which reads the string itself.
     text = _despell((message or "").strip().lower())
     if not text or not looks_like_a_question_about_the_notebook(text):
         return None
 
+    from tessellate.ai import notebook_compare
+
+    if compared := notebook_compare.answer(text, session, _now(), sys.modules[__name__]):
+        return compared
     for ask, reader in _FIRST_RULES:
         if ask(text):
             return reader(session)
@@ -298,6 +292,8 @@ def answer(message: str, session: Session) -> StatAnswer | None:
     totalled = _total_or_window_count(text, session)
     if totalled is not None:
         return totalled
+    if (spanned := _subjects_in_span(text, session)) is not None:
+        return spanned
     for ask, reader in _LATER_RULES:
         if ask(text):
             return reader(session)
@@ -316,7 +312,10 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
     #: `ai/recognise.py` (CHAT_PLAN decision 46), so "in March" and "since
     #: Friday" count too.
     window = _window(text) if re.search(_COUNT, text) else None
-    if window is not None and not _SUBJECT_AFTER.search(text):
+    #: "notes I wrote on Tuesday" ends on its window, not a subject: the "on" is
+    #: the day's, so the window is taken out before looking (L-world-class-937).
+    bare = re.sub(re.escape(window[2].lower()) + r"\W*$", "", text) if window else text
+    if window is not None and not _SUBJECT_AFTER.search(bare):
         return _recent_count(session, window)
     if _asks(text, _COUNT, r"\bnotes?\b") and not _SUBJECT_AFTER.search(text):
         return _note_count(session)
@@ -326,13 +325,16 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
 def _counted(text: str, message: str, session: Session) -> StatAnswer | None:
     """A count of notes narrowed by a filter or named by a category or tag, or
     of boards and maps, reminders and open items; None for the rest."""
-    from tessellate.ai import notebook_tasks, recognise
+    from tessellate.ai import notebook_kind_counts, notebook_tasks, recognise
 
+    #: "how many private notes", "how many notes in the bin": the kind is the question, not the total (L-general-469).
+    if kind := notebook_kind_counts.answer(text, session):
+        return StatAnswer(*kind)
     #: "how many notes have the word Lisbon" counts the notes that hold it; it
     #: said the notebook's total, with the subject dropped (round 1 D4).
     if holding := _held_word(text, message):
         return _mention_of(holding, session)
-    tasks = None if _SUBJECT_AFTER.search(text) else notebook_tasks.answer(text, session, utcnow(), _visible, recognise.ahead_window(text))
+    tasks = None if _SUBJECT_AFTER.search(text) else notebook_tasks.answer(text, session, _now(), _visible, recognise.ahead_window(text))
     if tasks is not None:
         return StatAnswer(*tasks[:2], tasks[2])
     if re.search(r"\bnotes?\b|\b(?:pinned|archived|checklists?)\b", text):
@@ -403,15 +405,28 @@ def _word_subjects(rows: list) -> StatAnswer:
     return StatAnswer("subjects", f"The words the most notes use are {listed}.", [{"label": w, "count": n} for w, n in top])
 
 
-def _top_subjects(session: Session) -> StatAnswer:
+def _top_subjects(session: Session, window: tuple[datetime, datetime, str] | None = None) -> StatAnswer:
     """What the notebook is most about, by what it is filed under first (its
     tags, then its categories) and, with neither, by the words the most notes
     use (engine probe P7: "what did I write most about" listed the newest
-    notes). Every figure is a count of notes."""
-    rows = session.execute(_visible(select(Entry.tags, Entry.content))).all()
+    notes). Every figure is a count of notes; a span asked ("this month") is
+    the notes written in it, said first (L-chat-485)."""
+    query = select(Entry.tags, Entry.content)
+    if window is not None:
+        query = query.where(Entry.created_at >= window[0], Entry.created_at <= window[1])
+    rows = session.execute(_visible(query)).all()
     if not rows:
-        return StatAnswer("subjects", "There are no notes to read yet.")
-    return _tag_subjects(rows) or _word_subjects(rows)
+        return StatAnswer("subjects", f"You wrote no notes {window[2]}." if window else "There are no notes to read yet.")
+    got = _tag_subjects(rows) or _word_subjects(rows)
+    if window is None:
+        return got
+    return StatAnswer("subjects", f"{window[2][:1].upper()}{window[2][1:]}, {got.text[:1].lower()}{got.text[1:]}", got.facts)
+
+
+def _subjects_in_span(text: str, session: Session) -> StatAnswer | None:
+    """"What did I write about most this month" keeps its month (L-chat-485)."""
+    span = _window(text) if _asks(text, *_MOST_ABOUT) else None
+    return _top_subjects(session, span) if span else None
 
 
 def _top_tags(session: Session) -> StatAnswer:
@@ -500,27 +515,29 @@ def _notes_per_category(session: Session) -> StatAnswer:
     )
 
 
+def _at(window: tuple | None) -> str:
+    """The window of a count, as its recount reads it: "@2026-11-01T00:00:00..2026-11-30T23:59:59"."""
+    return f"@{window[0].isoformat()}..{window[1].isoformat()}" if window else ""
+
+
 def _named_count(text: str, session: Session) -> StatAnswer | None:
     """"How many travel notes" / "how many notes are in Work": the count for
-    one category or tag the question names, or None when it names neither."""
+    one category or tag the question names, or None when it names neither.
+    A window in the question ("gym notes this month") counts only the notes
+    written in it."""
+    window = _window(text)
+    in_window = (lambda q: q.where(Entry.created_at >= window[0], Entry.created_at <= window[1])) if window else (lambda q: q)
+    said = f" {window[2]}" if window else ""
     names = session.execute(
-        _visible(
-            select(Category.name, func.count(Entry.id))
-            .join(Category, Category.id == Entry.category_id)
-            .group_by(Category.name)
-        )
+        _visible(in_window(select(Category.name, func.count(Entry.id)).join(Category, Category.id == Entry.category_id).group_by(Category.name)))
     ).all()
     for name, n in sorted(names, key=lambda r: -len(r[0])):
         if re.search(rf"(?<!\w){re.escape(name.lower())}(?!\w)", text):
-            return StatAnswer(
-                "category-count",
-                f"You have {_plural(n, 'note')} in {name}.",
-                [{"label": name, "count": n}],
-            )
-    counts = Counter(tag.lower() for raw in session.scalars(_visible(select(Entry.tags))).all() for tag in _tags_of(raw))
+            return StatAnswer("category-count", f"You have {_plural(n, 'note')} in {name}{said}.", [{"label": name, "count": n, "source": f"category:{name}{_at(window)}"}])
+    counts = Counter(tag.lower() for raw in session.scalars(_visible(in_window(select(Entry.tags)))).all() for tag in _tags_of(raw))
     for tag, n in sorted(counts.items(), key=lambda r: -len(r[0])):
         if re.search(rf"(?<!\w){re.escape(tag)}(?!\w)", text):
-            return StatAnswer("tag-count", f"{_plural(n, 'note')} are tagged {tag}.".replace("1 notes are", "1 note is"), [{"label": tag, "count": n}])
+            return StatAnswer("tag-count", f"{_plural(n, 'note')} {'is' if n == 1 else 'are'} tagged {tag}{said}.", [{"label": tag, "count": n, "source": f"tag:{tag}{_at(window)}"}])
     return None
 
 
@@ -721,7 +738,7 @@ def _window(text: str) -> tuple[datetime, datetime, str] | None:
     names, on the UTC calendar the notes are stamped with; None for none."""
     from tessellate.ai import recognise
 
-    now = utcnow()
+    now = _now()
     for found in recognise.recognise(text, now=now, tense="past"):
         if found.rank or found.kind not in ("date", "range"):
             continue
@@ -745,11 +762,11 @@ def _recent_count(session: Session, window: tuple[datetime, datetime, str]) -> S
     )
     #: A window that ended before today is over, so it is "You wrote", not "You
     #: have written" (audit 1031 Z8: "You have written no notes last week").
-    over = end.date() < utcnow().date()
+    over = end.date() < _now().date()
     return StatAnswer(
         "recent-count",
         f"You {'wrote' if over else 'have written'} {_plural(total, 'note')} {words}.",
-        [{"label": words, "count": total}],
+        [{"label": words, "count": total, "source": f"created{_at(window)}"}],
     )
 
 
@@ -787,13 +804,17 @@ def _word_count(session: Session) -> StatAnswer:
 
 
 def _has_title(content: str) -> bool:
-    """A note has a title when its first line is a heading, or when that line is all it has and is
-    only a name ("Suica", G14 d), never a one-line sentence ("Just missed the bus": the composer names
-    that one by its quoted first words, `composer_frame.name_of`)."""
+    """A note has a title when its first line is a heading, or when the composer names the note by
+    that line and it stands alone: all the note has ("Suica", G14 d), or over a new sentence or a list ("Standup notes",
+    "Todo"), not over its own sentence carried on ("Suica" over "buy it at the airport"). Never a one-line sentence ("Just
+    missed the bus": the composer names that one by its quoted first words, `composer_frame.name_of`)."""
     lines = [ln for ln in str(content or "").splitlines() if ln.strip()]
     if lines and lines[0].lstrip().startswith("#"):
         return True
-    return len(lines) == 1 and not composer_frame.name_of({"content": content}).startswith("\u201c")
+    #: A first line the composer names the note by ("Standup notes" over its body, "Todo" over a list) is
+    #: its title as much as a heading is (L-chat-481: both were listed as having none).
+    alone = len(lines) == 1 or re.match(r"\s*(?:[-*#]|\d+[.)]|[A-Z])", lines[1]) is not None
+    return bool(lines) and alone and not composer_frame.name_of({"content": content}).startswith("\u201c")
 
 
 def _untitled(session: Session) -> StatAnswer:
@@ -913,7 +934,7 @@ def _stale_notes(session: Session) -> StatAnswer:
     last week is not forgotten, and the question being asked is about attention,
     not age.
     """
-    since = utcnow() - timedelta(days=_STALE_DAYS)
+    since = _now() - timedelta(days=_STALE_DAYS)
     rows = session.execute(
         _visible(select(Entry.id, Entry.content, Entry.updated_at))
         .where(Entry.updated_at < since)
@@ -1035,6 +1056,11 @@ def _coverage(session: Session) -> StatAnswer:
         sentences.append("They are filed under " + ", ".join(f"{name} ({n})" for name, n in areas) + ".")
     if top_tags:
         sentences.append("The tags that come up most are " + ", ".join(f"{tag} ({n})" for tag, n in top_tags) + ".")
+    #: The other kinds it holds, named (L-chat-384): boards, mind maps, documents, files, images, recordings.
+    from tessellate.ai import composer_kinds
+
+    if besides := composer_kinds.besides_notes(session):
+        sentences.append(besides)
     offer = {"kind": "open", "label": "Open Statistics for the full picture?", "surface": "statistics"}
     return StatAnswer(
         "coverage",
@@ -1177,8 +1203,8 @@ _PASS_CACHE_MAX = 8
 
 
 def _notes_fingerprint(session: Session) -> tuple:
-    return tuple(
-        session.execute(
+    # `writes(Entry)`: two edits in one clock tick share every column below.
+    return (writes(Entry), *session.execute(
             _visible(
                 select(
                     func.count(Entry.id),
@@ -1400,7 +1426,7 @@ _FIRST_RULES = (
     (lambda t: _asks(t, r"duplicat|same text|written twice|copies of"), _duplicates),
     (
         lambda t: _asks(t, _COUNT, r"\bnotes?\b")
-        and re.search(r"\b(?:per|by|in each|for each|across)\s+(?:categor(?:y|ies)|folders?|spaces?)", t),
+        and re.search(r"\b(?:per|by|in each|in every|for each|for every|across)\s+(?:categor(?:y|ies)|folders?|spaces?)", t),
         _notes_per_category,
     ),
 )
@@ -1422,12 +1448,16 @@ def _names_a_thing(text: str) -> bool:
 #: Added with the spelling pass, because "improve" was the other half of the
 #: same request: each is a question about the collection, not about any note
 #: in it, which retrieval answers badly.
+_MOST_ABOUT = (r"\b(?:write|wrote|written|writing)\b", r"\bmost\b", r"\babout\b")
 _LATER_RULES = (
     (lambda t: _asks(t, _COUNT, r"\bdocuments?\b"), _document_count),
     (lambda t: _asks(t, r"\bmost linked|linked (?:to )?the most|best connected|most connect"), _most_linked),
     (lambda t: _asks(t, r"orphan|unlinked|not linked|no links"), _orphans),
     (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day"), _busiest),
-    (lambda t: _asks(t, r"\b(?:write|wrote|written|writing)\b", r"\bmost\b", r"\babout\b"), _top_subjects),
+    (lambda t: _asks(t, *_MOST_ABOUT), _top_subjects),
+    #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
+    #: Only when the notes are named: a bare "what are my main themes" is the notebook's overview (z17).
+    (lambda t: _asks(t, r"\b(?:main|common|recurring|biggest|key) (?:themes|topics|subjects)\b", r"\bnotes\b"), _top_subjects),
     (lambda t: _asks(t, r"\bwords?\b|word count|wordcount", r"\bhow many|\btotal|\bwritten|\bcount") and not _names_a_thing(t), _word_count),
     (lambda t: _asks(t, r"longest|biggest|largest", r"\bnotes?\b"), _longest_notes),
     (lambda t: _asks(t, r"shortest|smallest", r"\bnotes?\b"), _shortest_notes),

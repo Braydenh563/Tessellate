@@ -24,6 +24,7 @@ from collections import Counter
 
 from tessellate.core.overlay import engine as eng
 from tessellate.core.overlay import travel as tv
+from tessellate.core.overlay import engine_afield as af
 from tests.test_overlay_ride_1670 import AREA, make
 
 MOVING = ("walk", "drift", "rise", "leap", "fly", "fall", "hop", "crouch", "held", "pressed", "warp")
@@ -127,13 +128,14 @@ def simulate(
 
 
 def _simulate(gait, seed, secs, setup, pointer, look, awake) -> dict:
-    saved = eng.IDLE_SIT, eng.IDLE_SLEEP
+    # The time out (L-ui-modernisation-287, `AFIELD_IDLE`) is long-idle too: off while the person is about, as the sit and sleep.
+    saved = eng.IDLE_SIT, eng.IDLE_SLEEP, af.AFIELD_IDLE
     if awake:
-        eng.IDLE_SIT = eng.IDLE_SLEEP = float("inf")
+        eng.IDLE_SIT = eng.IDLE_SLEEP = af.AFIELD_IDLE = float("inf")
     try:
         return _run(gait, seed, secs, setup, pointer, look)
     finally:
-        eng.IDLE_SIT, eng.IDLE_SLEEP = saved
+        eng.IDLE_SIT, eng.IDLE_SLEEP, af.AFIELD_IDLE = saved
 
 
 def _run(gait, seed, secs, setup, pointer, look) -> dict:
@@ -241,11 +243,12 @@ def _run(gait, seed, secs, setup, pointer, look) -> dict:
     def under_window(x, y) -> bool:
         # Where it lands after hopping off a window it visited: down in the floor band under that window
         # (INBOX 1683 g), not mid-air or beside it; a rest higher than two edge zones over the floor still counts.
-        low = y >= e.floor_y() - 2 * tv.EDGE_ZONE * k
+        low = y >= area[3] - e.size[1] - 2 * tv.EDGE_ZONE * k
         return low and any(w.left <= x + e.size[0] / 2 <= w.right and y >= w.top + e.size[1] for w in WINDOWS)
 
     rests = [(x, y) for x, y, d, p in spell_at if d >= 30.0 and not p and not on_window(x, y)]
-    floor = e.floor_y()
+    # The monitor's floor (the taskbar line), not `floor_y()`, which is a window top when the hour ends on one.
+    floor = area[3] - e.size[1]
     legs = list(getattr(e, "legs", []))
     modes = list(getattr(e, "modes", []))
     return {

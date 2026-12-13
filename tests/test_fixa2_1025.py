@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._css_paths import sheets
+from tests._app_js import documents_text
 
 ROOT = Path(__file__).resolve().parents[1]
 LAZY_CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
@@ -21,7 +23,7 @@ def test_capture_box_scrolls_inside_so_save_stays_in_view():
     assert "#capture .capture-commit-row {\n  position: sticky;" in LAZY_CSS
 
 
-DOCS_JS = (ROOT / "frontend" / "js" / "documents.js").read_text(encoding="utf-8")
+DOCS_JS = documents_text()
 
 
 def _body(head: str) -> str:
@@ -46,7 +48,8 @@ def test_document_sidebar_is_newest_edit_first():
 def test_settings_search_phone_ranks_other_devices_first():
     # Browser: scratchpad/ui-sweeps/settingsphone.js (findSettings("phone")[0]).
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert '<h3 data-synonyms="phone phones tablet lan wifi">Other devices</h3>' in index
+    #: The group's head is a fold summary since 2026-12-13, its h3 classed `inline-h3`.
+    assert '<h3 class="inline-h3" data-synonyms="phone phones tablet lan wifi">Other devices</h3>' in index
     find = unwrapped((ROOT / "frontend" / "js" / "settings-find.js").read_text(encoding="utf-8"))
     assert "row.synonyms.includes(w)" in find
 
@@ -54,6 +57,6 @@ def test_settings_search_phone_ranks_other_devices_first():
 
 def test_card_chrome_is_not_selectable_but_previews_are():
     # Browser: scratchpad/ui-sweeps/cardselect.js.
-    css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets("00-tokens-shell.css", "01-forms-settings.css", "07-whiteboard-misc.css")
     assert ".library-card,\n#entry-list li {\n  -webkit-user-select: none;\n  user-select: none;" in css
     assert ".library-card-preview,\n#entry-list li .entry-content" in css

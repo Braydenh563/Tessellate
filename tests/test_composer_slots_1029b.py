@@ -15,10 +15,9 @@ import pytest
 
 from tessellate.ai import composer, composer_slots
 from tessellate.ai import composer_ask
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 29, 10, 0, 0)
 D = dt.datetime
@@ -27,8 +26,7 @@ TODAY = date(2026, 10, 29)
 
 @pytest.fixture
 def notebook(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
 
     def build(notes):
         for text, when, *tags in notes:
@@ -320,7 +318,8 @@ def test_open_checklist_items_lists_the_unticked_ones(notebook, phrasing, chat):
 @MODES
 def test_a_kind_no_note_has_says_so(notebook, chat):
     said = notebook([KINDS[2], KINDS[4]])("which notes have checklists", chat)
-    assert "none of your notes have checklists" in said.lower(), said
+    #: Lane NT: a checklist ask reads notes and documents alike (`composer_holding`), so the "none" line names both.
+    assert "none of your notes or documents has a checklist" in said.lower(), said
 
 
 @MODES

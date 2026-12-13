@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 from tessellate.core.database import WhiteboardObject, WhiteboardSketch
+from tessellate.repo import whiteboard as wb_repo
 from tessellate.api.wb_tree import MAP_COL, MAP_ROW, MAX_IMPORT_CHARS, MAX_IMPORT_DEPTH, MAX_IMPORT_NODES
 from tessellate.api.wb_model import MAP_TOPIC_KIND, MAX_OBJECT_TEXT_CHARS, MAX_TOPIC_NOTE_CHARS, WhiteboardObjectData
 from tessellate.api.wb_export import XMIND_LAYOUTS, _FREEMIND_EDGE_STYLE, _FREEMIND_PRIVATE, _OPML_PRIVATE
@@ -191,14 +192,31 @@ MAX_IMPORT_LINKS_PER_NODE = 64
 
 
 def _import_link_targets(element, tag: str, attribute: str) -> list[str]:
-    out: list[str] = []
+    return [target for target, _label in _import_links(element, tag, attribute)]
+
+
+def _import_links(element, tag: str, attribute: str) -> list[tuple[str, str]]:
+    """`(target, label)` per link; FreeMind's label is `MIDDLE_LABEL`."""
+    out: list[tuple[str, str]] = []
     for link in element.findall(tag):
         target = (link.get(attribute) or "").strip()
         if target:
-            out.append(target)
+            out.append((target, (link.get("MIDDLE_LABEL") or "").strip()[:MAX_OBJECT_TEXT_CHARS]))
         if len(out) >= MAX_IMPORT_LINKS_PER_NODE:
             break
     return out
+
+
+def _opml_link_labels(raw: str | None, count: int) -> list[str]:
+    """`_link_labels` is JSON this app wrote; anything else in the attribute
+    (a file somebody edited) is no labels rather than an error."""
+    try:
+        labels = json.loads(raw or "[]")
+    except ValueError:
+        return []
+    if not isinstance(labels, list):
+        return []
+    return [str(x).strip()[:MAX_OBJECT_TEXT_CHARS] for x in labels[:count]]
 
 
 def _parse_freemind(content: str) -> tuple[str, list[dict]]:
@@ -242,6 +260,7 @@ def _parse_freemind(content: str) -> tuple[str, list[dict]]:
                     #: import resolves them once every node has been placed.
                     "ref": (child.get("ID") or "").strip(),
                     "links": _import_link_targets(child, "arrowlink", "DESTINATION"),
+                    "link_labels": [label for _t, label in _import_links(child, "arrowlink", "DESTINATION")],
                     "children": walk(child, depth + 1),
                 }
             )
@@ -309,6 +328,7 @@ def _parse_opml(content: str) -> tuple[str, list[dict]]:
                     "style": _opml_style(child),
                     "ref": (child.get("_id") or "").strip(),
                     "links": (child.get("_links") or "").split(),
+                    "link_labels": _opml_link_labels(child.get("_link_labels"), len((child.get("_links") or "").split())),
                     "numbered": bool((child.get("_number") or "").strip()),
                     "children": walk(child, depth + 1),
                 }
@@ -384,8 +404,17 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
     info = archive.getinfo("content.json")
     if info.file_size > MAX_XMIND_JSON_BYTES:
         raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.")
+    #: The header's size is the zip's own claim; the read is bounded too, so a
+    #: header that lies cannot unpack more than the cap (audit 1028 K15).
     try:
-        sheets = json.loads(archive.read("content.json").decode("utf-8"))
+        with archive.open(info) as member:
+            body = member.read(MAX_XMIND_JSON_BYTES + 1)
+    except (zipfile.BadZipFile, OSError) as err:  # a header that lies fails its own check
+        raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
+    if len(body) > MAX_XMIND_JSON_BYTES:
+        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.")
+    try:
+        sheets = json.loads(body.decode("utf-8"))
     except (ValueError, UnicodeDecodeError) as err:
         raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
     sheet = sheets[0] if isinstance(sheets, list) and sheets else {}
@@ -594,8 +623,7 @@ def _place_map_nodes(
                 parent_id=parent.id if parent is not None else None,
             )
             row[0] += 1
-            db.add(obj)
-            db.flush()  # its children need its id
+            wb_repo.add_row(db, obj)  # flushed: its children need its id
             created.append(obj)
             place(node["children"], obj, depth + 1)
 
@@ -642,26 +670,29 @@ def _restore_import_links(
             by_file_id[ref] = obj
     made = 0
     for node, obj in zip(flat, created):
-        for target in node.get("links") or []:
+        labels = node.get("link_labels") or []
+        for at, target in enumerate(node.get("links") or []):
             far = by_file_id.get(str(target))
             if far is None or far.id == obj.id:
                 continue
-            db.add(
-                WhiteboardSketch(
+            link_data = {
+                "type": "link-straight",
+                "sourceId": obj.id,
+                "sourceKind": "object",
+                "targetId": far.id,
+                "targetKind": "object",
+            }
+            if at < len(labels) and labels[at]:
+                link_data["label"] = labels[at]
+            wb_repo.add_rows(
+                db,
+                [WhiteboardSketch(
                     board_id=board_id,
-                    data=json.dumps(
-                        {
-                            "type": "link-straight",
-                            "sourceId": obj.id,
-                            "sourceKind": "object",
-                            "targetId": far.id,
-                            "targetKind": "object",
-                        }
-                    ),
+                    data=json.dumps(link_data),
                     x=0.0,
                     y=0.0,
                     z=1,
-                )
+                )],
             )
             made += 1
     if made:

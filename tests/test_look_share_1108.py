@@ -15,14 +15,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-SETTINGS = (JS / "settings.js").read_text(encoding="utf-8")
+SETTINGS = with_pieces("settings.js")
 AI_TOOLS = (JS / "ai-tools.js").read_text(encoding="utf-8")
-CONTROLS = unwrapped((JS / "settings-controls.js").read_text(encoding="utf-8"))
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+CONTROLS = with_pieces("settings-controls.js")
+INDEX = index_html_text()
 
 
 def _block(src: str, head: str, tail: str) -> str:
@@ -140,7 +140,7 @@ def test_the_controls_exist_are_wired_and_documented():
     for ident in ("look-export", "look-import", "look-import-file"):
         assert f'id="{ident}"' in INDEX
         assert f'"{ident}"' in CONTROLS
-    assert "exportNow" in CONTROLS[CONTROLS.index('$("look-export")') :][:200]
+    assert "exportNow" in CONTROLS[CONTROLS.index('wire("look-export"') :][:200]
     assert "downloadJson(" in SETTINGS[SETTINGS.index("function exportLook") :][:300]
     more = help_more_text()
     themes = more[more.index('"id": "themes"') :][:4000]

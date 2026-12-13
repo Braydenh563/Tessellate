@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._app_js import app_js_text
+from tests._layers import z_in
 
 CSS_DIR = Path(__file__).resolve().parents[1] / "frontend" / "css"
 
@@ -108,8 +109,13 @@ def test_the_selection_popup_sits_above_the_persistent_panels():
     css = re.sub(r"/\*.*?\*/", "", _all_css(), flags=re.S)
     block = css[css.index(".selection-popup {") :]
     block = block[: block.index("}")]
-    z = int(block.split("z-index:")[1].split(";")[0].strip())
-    assert 1000 < z < 1050, f"selection popup z-index {z} is not between the panels and the toasts"
+    z = z_in(block)
+    # The agent monitor is a full-screen-surface layer (old 1000); the toast box is the desktop rule's.
+    monitor = css[css.index(".agent-monitor {") :]
+    toast = css[css.index("#toast-box {") :]
+    assert z_in(monitor[: monitor.index("}")]) < z < z_in(toast[: toast.index("}")]), (
+        f"selection popup z-index {z} is not between the panels and the toasts"
+    )
 
 
 def test_the_popup_button_rule_does_not_swallow_the_menu_items():

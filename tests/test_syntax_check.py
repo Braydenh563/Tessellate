@@ -12,11 +12,11 @@ and every compiler count, and the frontend turns them into offsets.
 """
 
 from __future__ import annotations
+from tests._app_js import with_pieces
 
 import json
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 
@@ -166,7 +166,7 @@ JSON_CASES = [
 
 def _json_region() -> str:
     #: documents-code.js since the code side was split out of documents.js.
-    text = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-code.js").read_text(encoding="utf-8")
+    text = with_pieces("documents-code.js")
     start = text.find("// DOC-JSON-BEGIN")
     end = text.find("// DOC-JSON-END")
     assert start != -1 and end > start, "the DOC-JSON markers are missing from documents-code.js"

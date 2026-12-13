@@ -19,13 +19,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.api.routes_board_library import MAX_NAME, SNIPPET_KIND, _clean_tags, _item_out, _yours
 from tessellate.core import events, filetypes
 from tessellate.core.database import BoardLibraryItem, utcnow
 from tessellate.core.deps import get_session
+from tessellate.repo import board_library as board_library_repo
 
 router = APIRouter(tags=["code-snippets"])
 
@@ -55,7 +55,7 @@ def _payload(language: str, code: str) -> dict:
 
 
 def _snippet_or_404(db: Session, snippet_id: int) -> BoardLibraryItem:
-    row = db.get(BoardLibraryItem, snippet_id)
+    row = board_library_repo.find_item(db, snippet_id)
     if row is None or row.kind != SNIPPET_KIND:
         raise HTTPException(status_code=404, detail="That snippet could not be found.")
     return row
@@ -70,11 +70,7 @@ def list_snippets(
 ) -> dict:
     """The person's snippets, newest first; `language` and `q` (words in the
     name, the tags or the code's language) narrow it."""
-    rows = db.scalars(
-        select(BoardLibraryItem)
-        .where(BoardLibraryItem.kind == SNIPPET_KIND, BoardLibraryItem.deleted_at.is_(None))
-        .order_by(BoardLibraryItem.updated_at.desc(), BoardLibraryItem.id.desc())
-    ).all()
+    rows = board_library_repo.snippets(db, SNIPPET_KIND)
     wanted = filetypes.normalise(language) if language else None
     words = (q or "").lower().split()
     items = []
@@ -94,8 +90,7 @@ def create_snippet(body: SnippetCreate, db: Session = Depends(get_session)) -> d
         tags=_clean_tags(body.tags), payload=_payload(body.language, body.code),
         favourite=False, use_count=0, version=1,
     )
-    db.add(row)
-    db.flush()
+    board_library_repo.add_row(db, row)
     events.record(db, "created", "library_item", row.id, row.name[:80], payload={"after": {"name": row.name, "kind": SNIPPET_KIND}})
     db.commit()
     db.refresh(row)

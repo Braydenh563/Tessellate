@@ -16,10 +16,10 @@ import json
 import math
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
-SHELL = FRONTEND / "js" / "phone-shell.js"
 
 #: "C1, Pearl, lifted": hexagons of radius 17 at 0.78, the third moved
 #: (5, -5) and turned 10 degrees, round joins of 7.
@@ -68,7 +68,7 @@ def _polygons(text: str) -> list[str]:
 def test_the_page_wears_the_favicons_colours() -> None:
     """`EMBLEM_COLOURS` (phone-shell.js) paints the tile, the pearl and the
     shadow; on the default accent they are favicon.svg's exactly."""
-    text = SHELL.read_text(encoding="utf-8")
+    text = frontend_text("phone-shell.js")
     start = text.index("const EMBLEM_COLOURS = ") + len("const EMBLEM_COLOURS = ")
     literal = text[start : text.index(";", start)]
     colours = json.loads(re.sub(r"(\w+):", r'"\1":', literal))
@@ -137,7 +137,7 @@ def test_the_emblem_is_the_favicons_points() -> None:
         in template
     )
     assert template.count(f'stroke-width="{g["stroke"]}" stroke-linejoin="round"') == 4
-    shell = SHELL.read_text(encoding="utf-8")
+    shell = frontend_text("phone-shell.js")
     body = shell[shell.index("function emblemArt(") :]
     body = body[: body.index("\n}\n")]
     assert '$("emblem-template")' in body

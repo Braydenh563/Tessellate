@@ -61,6 +61,15 @@ def test_the_tiers_differ_where_the_sizes_do():
     assert unsized._replace(name="large") == large
 
 
+@pytest.fixture(autouse=True)
+def _no_act_reader(monkeypatch):
+    """The fake session holds no notes, so the unrun-act reader (L114), which reads the sentence
+    against the notebook, is off here: these tests are about the tools offered, not the act card."""
+    from tessellate.ai import act_registry
+
+    monkeypatch.setattr(act_registry, "proposer", None)
+
+
 class _Session:
     def rollback(self):
         return None
@@ -304,7 +313,7 @@ def test_a_small_model_s_toolbox_holds_preferences_only_when_asked(monkeypatch, 
 
 
 def test_a_note_made_with_tags_was_tagged(monkeypatch, app_state):
-    """H4, Qwen2.5-3B: `create_note` with `tags`, then "tagged as todo", got
+    """H4, Qwen2.5-3B: `create_note` with `tags`, then "tagged as" plus the tag, got
     "Heads up: I said I tagged a note, but I didn't actually run the tool"."""
     monkeypatch.setattr(agent.tools, "execute_tool", lambda *a, **k: {"id": 5, "title": "buy oat milk"})
     events = list(agent.run_agent(_Session(), "Make a note: buy oat milk", [], _Named("m"), _CreateWithTags()))

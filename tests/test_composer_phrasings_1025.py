@@ -9,16 +9,15 @@ over a day or a week, comparing two notes, defining a term from the notes."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
 import re
 
 import pytest
 
-from tessellate.ai import notebook_stats
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 21, 10, 0, 0)
 NOTES = [
@@ -33,9 +32,7 @@ NOTES = [
 
 @pytest.fixture
 def ask(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(notebook_stats, "utcnow", lambda: NOW)
+    pin_clock(monkeypatch, NOW)
     for text, category, when in NOTES:
         manager.create_entry(session, text, category).created_at = when
     session.commit()
@@ -154,13 +151,11 @@ def test_persona_cues_are_whole_words_and_formal_reads_the_professional_lines():
 
 
 def test_when_is_next_is_linear_on_a_run_of_spaces():
-    import time
-
     from tessellate.ai import composer_plan
 
-    start = time.perf_counter()
+    start = cpu_now()
     composer_plan._WHEN_IS_NEXT.match("a" + " " * 20000 + "x")
-    assert time.perf_counter() - start < 0.5
+    assert cpu_now() - start < 0.5
 
 
 def test_own_doings_need_a_time_word_or_the_question_shape():

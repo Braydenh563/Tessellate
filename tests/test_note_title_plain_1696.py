@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.entry import link_wording
-from tests._app_js import app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -59,6 +59,8 @@ def _run(expression: str):
         _grab(r"^const INLINE_MD =\n?[^\n]*;\n", "INLINE_MD"),
         _grab(r"^const STAGED_URL_PREFIX = [^\n]*;\n", "STAGED_URL_PREFIX"),
         _grab(r"^function isRenderableUrl\(url\) \{.*?^\}\n", "isRenderableUrl"),
+        #: `notePreviewText` strips footnote marks through `footnoteMarks` (L-general-485); pulled in like the rest.
+        _grab(r"^function footnoteMarks\(text, tasks = false\) \{.*?^\}\n", "footnoteMarks"),
         _grab(r"^function stripFrontmatter\(text\) \{.*?^\}\n", "stripFrontmatter"),
         _grab(r"^function previewBlocks\(text\) \{.*?^\}\n", "previewBlocks"),
         _grab(r"^function notePreviewText\(content\) \{.*?^\}\n", "notePreviewText"),
@@ -90,4 +92,4 @@ def test_the_app_name_helper_drops_the_marks() -> None:
     ],
 )
 def test_a_title_shown_as_a_link_goes_through_the_one_helper(name: str, site: str) -> None:
-    assert site in (JS / name).read_text(encoding="utf-8")
+    assert site in frontend_text(name)

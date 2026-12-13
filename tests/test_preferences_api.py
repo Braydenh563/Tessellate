@@ -126,6 +126,14 @@ def test_export_csv_parses(client):
     assert rows[1][1] == 'tricky "quoted, csv" content'
 
 
+def test_export_csv_cells_cannot_be_formulas(client):
+    """L-ui-modernisation-416: a note title starting with = ran as a formula in a spreadsheet."""
+    _save(client, '=HYPERLINK("http://evil.example","click")')
+    response = client.get("/export/csv")
+    rows = list(csv.reader(io.StringIO(response.text)))
+    assert rows[1][1] == """'=HYPERLINK("http://evil.example","click")"""
+
+
 def test_preferences_roundtrip(client):
     assert client.get("/preferences").json()["recycle_bin_days"] == 30
     updated = client.put(
@@ -308,6 +316,15 @@ def test_session_idle_ttl_minutes_round_trips_through_get(client):
     assert client.get("/preferences").json()["session_idle_ttl_minutes"] == 30
 
 
+def test_session_idle_ttl_is_at_most_the_seven_day_cap(client):
+    """L-general-122: 100000000 minutes was taken; past a week the seven-day
+    session cap ends a session first, so a longer idle time means nothing."""
+    too_long = client.put("/preferences", json={"session_idle_ttl_minutes": 100_000_000})
+    assert too_long.status_code == 422
+    a_week = client.put("/preferences", json={"session_idle_ttl_minutes": 7 * 24 * 60})
+    assert a_week.status_code == 200
+
+
 def test_response_mode_was_silently_dropped_before_this_fix(client):
     """setResponseMode (app.js) PUTs response_mode on every pick in the
     Quick/Normal/Detailed dropdown, but PreferencesBody never declared the
@@ -394,7 +411,7 @@ def test_the_audit_log_does_not_copy_a_settings_personal_or_long_words(client):
     rows = client.get("/audit?entity_type=preferences&limit=50").json()
     details = " | ".join(row["detail"] or "" for row in rows)
     assert "Marlowe" not in details and "Quentin" not in details
-    assert "communication_style=concise" in details
+    assert "Communication style: concise" in details  # the label map (L-general-139)
 
 
 def test_put_preferences_can_unset_a_setting_back_to_its_default(client) -> None:

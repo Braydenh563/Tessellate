@@ -16,6 +16,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -92,7 +93,7 @@ def test_each_button_has_a_menu_of_its_styles_that_writes_through_the_editor(r):
 
 
 def test_the_live_view_draws_the_style_of_each_marker():
-    js = (ROOT / "frontend" / "js" / "documents-cm.js").read_text(encoding="utf-8")
+    js = frontend_text("documents-cm.js")
     assert "docLists.bulletStyle(line.text)" in js and "new DocBulletWidget(style)" in js
     assert 'name === "Paragraph" && node.node.parent?.name === "Document"' in js
 

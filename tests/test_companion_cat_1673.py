@@ -21,11 +21,12 @@ from pathlib import Path
 
 import pytest
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 MENU = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
-AV = unwrapped((JS / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 MIND = MENU[MENU.index("const NMB_MIND_ACTS") :]
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -221,7 +222,7 @@ def test_the_two_switches_and_the_guide_say_what_the_cat_does() -> None:
     assert not re.search(r"\u2014", topics + html[html.index("Fewer also stops") - 200 : html.index("Fewer also stops") + 200])
 
 
-SETTINGS = (JS / "companion-settings.js").read_text(encoding="utf-8")
+SETTINGS = unwrapped((JS / "companion-settings.js").read_text(encoding="utf-8"))
 
 
 def test_call_back_unhides_a_cat_hidden_with_its_page() -> None:

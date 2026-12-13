@@ -6,11 +6,30 @@ one way: this file reads `tool_read`'s preview width, never the other way round.
 
 from __future__ import annotations
 
+import re
+
+from sqlalchemy import select
 from sqlalchemy.orm import Session
+from tessellate.core import mcp_scope
+from tessellate.core.database import Entry
 from tessellate.ai.tools._common import ToolError, _clip, _readable, _require_note
 from tessellate.ai.tools.tool_read import GRAPH_PREVIEW_CHARS
 from tessellate.entry import manager, paths
 from tessellate.entry.properties import strip as strip_properties
+
+
+def _mentions(index, one: int, other: int) -> bool:
+    """Whether note `one` says note `other`'s title ("a cat named Mossy" in Priya's note)."""
+    title = _clip(strip_properties(_readable(index.entries[other])).lstrip(), 60).splitlines()[0].strip("# ").strip()
+    text = strip_properties(_readable(index.entries[one]))
+    return len(title) >= 3 and re.search(rf"(?<!\w){re.escape(title)}(?!\w)", text.split("\n", 1)[-1], re.I) is not None
+
+
+def _by_name(index, source: int, target: int) -> list | None:
+    """One hop when either note names the other, so "connected" counts a mention (L-chat-339)."""
+    if source in index.entries and target in index.entries and (_mentions(index, source, target) or _mentions(index, target, source)):
+        return [paths.Step(source, target, "mention", "mentions", 1.0)]
+    return None
 
 
 def _path_between(session: Session, args: dict) -> dict:
@@ -32,11 +51,13 @@ def _path_between(session: Session, args: dict) -> dict:
     """
     source = _require_note(session, args, "note_id")
     target = _require_note(session, args, "other_note_id")
-    index = paths.build(session, include_private=False)
+    scoped = mcp_scope.current.get()
+    #: A scoped token's graph holds only its own notes, so no route runs through one outside it.
+    index = paths.build(session, include_private=False) if scoped is None else paths.build(session, entries=[e for e in session.scalars(select(Entry).where(Entry.id.in_(scoped)))])
 
     if source.id == target.id:
         raise ToolError("Those are the same note, pick two different ones.")
-    chain = paths.find(index, source.id, target.id)
+    chain = paths.find(index, source.id, target.id) or _by_name(index, source.id, target.id)
     if chain is None:
         both_connected = all(
             paths.degree(index, note.id) > 0 for note in (source, target)

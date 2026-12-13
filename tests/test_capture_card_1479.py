@@ -14,6 +14,8 @@ from pathlib import Path
 
 from tests._app_js import APP_JS, INDEX_HTML, LAZY_PIECES, app_js_files
 from tests import _js_scope
+from tests._app_js import frontend_text
+from tests._css_paths import sheets
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -32,14 +34,14 @@ def test_the_bar_is_one_line_in_the_notes_tab_above_the_list():
     bar = INDEX.index('id="capture-bar"')
     assert INDEX.index('id="entries-heading"') < bar < INDEX.index('id="entry-list"')
     assert 'id="capture-bar-input"' in INDEX
-    assert 'placeholder="Add a note…"' in INDEX
+    assert 'placeholder="Add a note"' in INDEX
 
 
 def test_the_card_is_a_lazy_file_not_a_boot_script():
     assert "capture-card.js" in LAZY_PIECES
     assert "capture-card.js" not in {p.name for p in app_js_files()}
     assert '"/js/capture-card.js"' in (JS / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'ensureModule("captureCard")' in (JS / "notes-list.js").read_text(encoding="utf-8")
+    assert 'ensureModule("captureCard")' in frontend_text("notes-list.js")
     assert "<script src=\"/js/capture-card" not in INDEX  # fetched on first focus, never a <script>
 
 
@@ -88,7 +90,8 @@ def test_the_mode_switch_is_a_seg_in_the_card_and_a_todo_icon_in_the_bar():
     # INBOX 1572 (the owner: the bar is "a little trippy to use"): the Note / To-do seg left the bar's
     # row; the bar keeps one To-do icon that opens the card as a list, and the card keeps the seg.
     assert 'class="seg capture-bar-modes"' not in INDEX
-    assert 'id="capture-bar-todo"' in INDEX and 'data-mode="todo"' in INDEX
+    # INBOX 1811: the bar button is `capture-bar-list`; showCaptureCard opens the card in the to-do mode from it.
+    assert 'id="capture-bar-list"' in INDEX and 'closest?.(".capture-bar-list") ? "todo"' in CARD
     assert '"seg capture-card-modes"' in _function_body(CARD, "captureModeSeg")
     assert "aria-pressed" in _function_body(CARD, "setCaptureMode")
 
@@ -97,7 +100,7 @@ def test_a_todo_saves_as_the_checklist_markdown_the_notes_list_already_draws():
     assert "- [ ] " in _function_body(CARD, "captureItemsToLines")
     assert "withTitle(" in _function_body(CARD, "captureCardContent")
     # the note card draws exactly this line as a round-ish box (`.entry-task`)
-    lists = (JS / "notes-list.js").read_text(encoding="utf-8")
+    lists = frontend_text("notes-list.js")
     assert r"\[([ xX])\]" in lists
 
 
@@ -162,7 +165,7 @@ def test_tags_take_hashes_spaces_and_commas():
 def test_a_note_card_is_tinted_by_its_colour_with_the_swatch_hex_from_the_one_palette():
     cards = ((JS / "note-cards.js").read_text(encoding="utf-8") + (JS / "entry-card.js").read_text(encoding="utf-8"))
     assert "CATEGORY_PALETTE[entry.colour]" in cards and '"--swatch"' in cards
-    css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets("03-dashboard-widgets.css", "07-whiteboard-misc.css")
     assert '#entry-list li[data-colour]' in css and "color-mix(in srgb, var(--swatch) 10%" in css
 
 
@@ -175,7 +178,7 @@ def test_the_bar_has_a_picture_button_after_the_input_that_opens_the_picker():
     button = re.search(r'<button[^>]*id="capture-bar-picture"[^>]*>', row).group(0)
     assert 'aria-label="Add pictures' in button and 'title="Add pictures or files"' in button
     # the picker opens from the lazy file, on the click that fetched it: no boot bytes
-    notes = (JS / "notes-list.js").read_text(encoding="utf-8")
+    notes = frontend_text("notes-list.js")
     assert "openCaptureCard(event.target, event.type)" in notes
     # a class, not an id: the dashboard's Quick capture carries a copy of the bar (INBOX 1592)
     assert 'from?.closest?.(".capture-bar-picture")' in _function_body(CARD, "openCaptureCard")
@@ -218,3 +221,14 @@ def test_a_reset_clears_the_pictures():
     assert "discardCaptureStage()" in reset
     discard = _function_body(STAGE, "discardCaptureStage")
     assert "captureCard.pictures" in discard and "captureCard.files = []" in discard and "URL.revokeObjectURL" in discard
+
+
+def test_the_words_come_first_and_the_adders_below():
+    """UI_MODERNISATION 13.2, Note editor and capture (L-ui-modernisation-297):
+    the text first, the adders below. Measured at 1440 with the card open:
+    title 194, body 238, tags 302, colours 348, the foot's adders 435 px."""
+    build = CARD[CARD.index("function buildCaptureCard() {") :]
+    composer = build[: build.index("const status")]
+    assert composer.index('"capture-card-title"') < composer.index('"capture-card-body"') < composer.index('"capture-card-tags"')
+    root = build[build.index("root.append(") :]
+    assert root.index("composer,") < root.index('"colours"') < root.index("foot,")

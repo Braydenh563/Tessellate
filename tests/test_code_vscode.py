@@ -13,6 +13,8 @@ Chromium by `scratchpad/ui-sweeps/doccodevs.js`.
 
 from __future__ import annotations
 
+from tests._app_js import unwrapped
+
 import re
 
 import json
@@ -30,12 +32,12 @@ ROOT = Path(__file__).resolve().parents[1]
 #: documents.js, so a test that reads "the documents editor" reads all three.
 DOCUMENTS_JS = tuple(
     ROOT / "frontend" / "js" / name
-    for name in ("documents.js", "documents-code.js", "documents-prose.js", "documents-cm.js", "documents-cm-theme.js", "documents-outline.js", "documents-callouts.js", "documents-view.js")
+    for name in ("documents.js", "documents-findings.js", "documents-instruments.js", "documents-focus.js", "documents-wiring.js", "documents-md-actions.js", "documents-export-ops.js", "documents-surface.js", "documents-undo.js", "documents-file-kind.js", "documents-prose-check.js", "documents-suggest-panel.js", "documents-commands.js", "documents-templates.js", "documents-cm-load.js", "documents-tablemenu.js", "documents-preview.js", "documents-edit-keys.js", "documents-richpaste.js", "documents-block-ids.js", "documents-links-panels.js", "documents-save.js", "documents-code.js", "documents-code-check.js", "documents-code-css.js", "documents-code-emmet.js", "documents-code-tools.js", "documents-code-debug.js", "documents-code-run.js", "documents-prose.js", "documents-prose-grammar.js", "documents-prose-suggest.js", "documents-prose-fill.js", "documents-cm.js", "documents-cm-theme.js", "documents-cm-theme-rules.js", "documents-outline.js", "documents-callouts.js", "documents-view.js")
 )
 
 
 def _documents_text() -> str:
-    return "\n".join(path.read_text(encoding="utf-8") for path in DOCUMENTS_JS)
+    return "\n".join(unwrapped(path.read_text(encoding="utf-8")) for path in DOCUMENTS_JS)
 CM_JS = ROOT / "frontend" / "vendor" / "codemirror" / "codemirror.min.js"
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
@@ -43,6 +45,18 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not inst
 
 def _source() -> str:
     return _documents_text()
+
+
+def _messages(source: str) -> str:
+    """The table of what each worker message does (`docRunCode.messages`, L-documents-232)."""
+    start = source.index("docRunCode.messages = {")
+    return source[start : source.index("\n};\n", start)]
+
+
+def _with_parts(text: str, name: str) -> str:
+    """A function and the parts hung on it (L-documents-232: `docRunPanel.parts`)."""
+    start = text.index(f"function {name}(")
+    return text[start : text.index("\n};\n", text.index(f"{name}.parts = {{")) + 4]
 
 
 def _function(name: str) -> str:
@@ -196,10 +210,14 @@ def test_ctrl_slash_has_one_owner_per_surface():
     The editor's keymap commented the line and selected it, then the global
     registry's `editorMenu` wrote "/" over the selection. In a document the
     comment owns the chord; in a note box the blocks menu does."""
-    app = app_js_text()
     #: DX16 (a29j, 132bf47) put Ctrl+K's palette on the same guard; the rule
-    #: for Ctrl+/ is unchanged.
-    assert 'if ((id === "editorMenu" || id === "palette") && e.defaultPrevented) continue;' in app
+    #: for Ctrl+/ is unchanged. The guard is `typingBurst.skips` in
+    #: settings-wiring.js since the over-cap split (0de63553), where `return
+    #: true` is the loop's `continue`.
+    wiring = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
+    skips = wiring[wiring.index("typingBurst.skips = (id, e) => {") :][:1200]
+    assert 'if ((id === "editorMenu" || id === "palette") && e.defaultPrevented) return true;' in skips
+    assert "if (typingBurst.skips(id, e)) continue;" in wiring
     notes = _function("noteSurfaceKeymap")
     # A note binds Ctrl+/ itself now, ahead of the engine's defaultKeymap,
     # whose own comment toggle wrote `<!--  -->` into a markdown note. The
@@ -267,10 +285,69 @@ def test_bracket_depths_skip_what_is_not_code(ext, text, depths):
     assert run(["docBracketDepths"], body, [["depths", ext, text]])[0] == depths
 
 
+_BRACKET_SCAN = """
+const fns = {
+  scan: (ext, text, stops, from) => {
+    const state = stateFor(ext, text + "|");
+    const tree = CM.language.ensureSyntaxTree(state, state.doc.length, 5000);
+    const cache = {};
+    let got = [];
+    for (const end of stops) got = docBracketScan(cache, state, from, Math.min(end, text.length), tree);
+    const fresh = docBracketScan({}, state, from, Math.min(stops[stops.length - 1], text.length), tree);
+    return JSON.stringify(got) === JSON.stringify(fresh) ? got.map(([i, d]) => text[i] + d).join(" ") : "differs";
+  },
+};
+"""
+
+
+@node
+def test_a_resumed_bracket_scan_equals_a_fresh_one():
+    """L-documents-152: a scroll counts only the text past the last scan; the colours match a scan from the top."""
+    body = _const("DOC_BRACKET_NOT_CODE") + _BRACKET_SCAN
+    text = 'f(a[b{c}])\n// (\ng("(", [1])'
+    got = run(["docBracketDepths", "docBracketScan"], body, [["scan", "js", text, [5, 12, 40], 0], ["scan", "js", text, [11, 40], 8]])
+    assert got == ["(0 [1 {2 }2 ]1 )0 (0 [1 ]1 )0", "]1 )0 (0 [1 ]1 )0"]
+
+
+_BRACKET_EDIT = """
+const fns = {
+  edit: (ext, text, at, insert) => {
+    const state = stateFor(ext, text + "|");
+    const tree = CM.language.ensureSyntaxTree(state, state.doc.length, 5000);
+    const cache = {};
+    docBracketScan(cache, state, 0, state.doc.length, tree);
+    const next = state.update({ changes: { from: at, insert } }).state;
+    const tree2 = CM.language.ensureSyntaxTree(next, next.doc.length, 5000);
+    docBracketCut(cache, at, next.doc);
+    const kept = cache.upto;
+    const got = docBracketScan(cache, next, 0, next.doc.length, tree2);
+    const fresh = docBracketScan({}, next, 0, next.doc.length, tree2);
+    const t = next.doc.toString();
+    return [JSON.stringify(got) === JSON.stringify(fresh) ? got.map(([i, d]) => t[i] + d).join(" ") : "differs", kept];
+  },
+};
+"""
+
+
+@node
+def test_an_edit_rescans_only_from_the_change():
+    """L-documents-213: a key rescanned every bracket from the top of the file, on a timer that dispatched
+    a second update per key; the scan now keeps what is above the change and counts on from there."""
+    body = _const("DOC_BRACKET_NOT_CODE") + _BRACKET_EDIT
+    text = 'f(a[b{c}])\n// (\ng("(", [1])\nh(x)'
+    got = run(["docBracketDepths", "docBracketScan", "docBracketCut"], body, [["edit", "js", text, 17, "k(["], ["edit", "js", text, 0, "("]])
+    assert got[0] == ["(0 [1 {2 }2 ]1 )0 (0 [1 (2 [3 ]3 )2 (2 )2", 10], got
+    assert got[1] == ["(0 (1 [2 {3 }3 ]2 )1 (1 [2 ]2 )1 (1 )1", 0], got
+    emmet = _source()
+    body = emmet[emmet.index("function docBracketColours(") :][:2600]
+    assert "setTimeout" not in body and "dispatch(" not in body, "a key or a parse step must not cost a second update"
+    assert "docBracketCut(" in body
+
+
 def test_guides_and_brackets_are_mounted_for_code_and_drawn_quietly():
     extras = _function("docCompletionExtras")
     assert 'docIndentGuides(CM, type.indent || "  ")' in extras and "docBracketColours(CM)" in extras
-    theme = _source().split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = _source().split("function docCmChromeRules() {", 1)[1]
     # INBOX 1562: the guide is the line's own background (the whole row box),
     # not an inline mark's (a dash per row). Same hairline, same token.
     guide = theme.split('".cm-indent-lines"', 1)[1].split("}", 1)[0]
@@ -325,7 +402,7 @@ def test_a_blank_line_inside_a_block_keeps_the_guide_and_the_edges_do_not():
 def test_the_guides_are_a_line_background_sized_to_the_steps():
     code = _function("docIndentGuides")
     assert "Decoration.line(" in code and "cm-indent-n${n}" in code
-    theme = _source().split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = _source().split("function docCmChromeRules() {", 1)[1]
     assert "backgroundSize: `calc(${i + 1} * var(--doc-indent-step)) 100%`" in theme
     assert '".cm-indent-tabs": { "--doc-indent-step"' in theme and '".cm-indent-spaces": { "--doc-indent-step": "2em" }' in theme
 
@@ -370,6 +447,18 @@ def test_code_symbols(ext, text, symbols):
     assert run(["docCodeSymbols"], _const("DOC_SYMBOL_EXTS") + _SYMBOLS, [["symbols", ext, text]])[0] == symbols
 
 
+def test_the_symbol_walk_builds_a_node_only_for_a_name_it_reads():
+    """L-timeline-21: `ref.node` for every node of a 456,000-character file was
+    40 to 62 ms of each pause at 4x CPU; the name check first makes it 23 to 25.
+    Every name the switch reads is in the set, or that symbol kind would vanish."""
+    body = _function("docCodeSymbols")
+    check = body.index("if (!docCodeSymbols.nodes.has(ref.name)) return;")
+    assert check < body.index("const node = ref.node;")
+    names = set(re.findall(r'"(\w+)"', body[body.index("docCodeSymbols.nodes ||= new Set([") :].split("]);")[0]))
+    cases = set(re.findall(r'case "(\w+)":', body))
+    assert cases and cases == names, (cases ^ names)
+
+
 def test_the_outline_reads_symbols_for_code_and_never_moves_them():
     outline = _function("renderDocOutline")
     assert "if (fileType.previewable) headings = docScanHeadings(text);" in outline
@@ -378,7 +467,7 @@ def test_the_outline_reads_symbols_for_code_and_never_moves_them():
     assert "if (heading.symbol) return;" in outline
     source = _source()
     table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
-    assert 'label: "Go to a symbol in this file", keys: "none",\n    code: true, run: () => docOpenSymbols() }' in table
+    assert 'label: "Go to a symbol in this file", keys: "Ctrl+Alt+O",\n    code: true, run: () => docOpenSymbols() }' in table
     app = app_js_text()
     assert 'newChat: { keys: "Ctrl+Shift+O"' in app, "if the chord is free again, give it to the symbols"
 
@@ -401,7 +490,7 @@ def test_wrap_and_whitespace_are_code_preferences_in_the_wrap_compartment():
     for row in ("doc-code-wrap-row", "doc-whitespace-row"):
         assert f'<label id="{row}" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label hidden"' in html
     assert 'for (const id of ["doc-code-wrap-row", "doc-whitespace-row", "doc-minimap-row"]) $(id)?.classList.toggle("hidden", type.previewable);' in _function("syncDocFileType")
-    theme = source.split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = source.split("function docCmChromeRules() {", 1)[1]
     assert "var(--muted)" in theme.split('".cm-highlightSpace"', 1)[1].split("}", 1)[0]
 
 
@@ -445,7 +534,7 @@ def test_sticky_is_an_opaque_overlay_not_a_panel():
     assert 'addEventListener("scroll", this.onScroll, { passive: true })' in sticky
     assert "removeEventListener(\"scroll\", this.onScroll)" in sticky
     assert "DOC_SYMBOL_EXTS.has(type.ext) ? docStickyScroll(CM) : []" in _function("docCompletionExtras")
-    theme = _source().split("function docCmTheme(CM) {", 1)[1].split("\nfunction ", 1)[0]
+    theme = _source().split("function docCmChromeRules() {", 1)[1]
     assert "var(--modal-bg-opaque)" in theme.split('".cm-sticky"', 1)[1].split("}", 1)[0]
 
 
@@ -522,11 +611,11 @@ def test_snippets_reach_the_list():
 def test_run_goes_through_the_sandbox_and_trusts_only_its_frame():
     source = _source()
     assert 'const DOC_RUN_SANDBOX_URL = "/documents/run-sandbox";' in source
-    panel = _function("docRunPanel")
+    panel = _with_parts(_source(), "docRunPanel")
     assert 'frame.setAttribute("sandbox", "allow-scripts")' in panel
     assert "allow-same-origin" not in panel
     listener = source[source.index('window.addEventListener("message", (event) => {\n  if (!docRun') :]
-    listener = listener[: listener.index("\n});\n")]
+    listener = listener[: listener.index("\n});\n")] + _messages(source)
     assert "event.source !== docRun.frame.contentWindow" in listener
     assert "data.mmRun !== docRun.id" in listener
     #: What a program printed is shown as text, never as markup.
@@ -552,13 +641,13 @@ def test_python_runs_in_its_own_runner_once_the_extra_is_installed():
     assert 'getElementById("extra-row-pyodide")' in _function("docRunOpenPythonExtra")
     #: The ten seconds count the script, not the runtime's start-up.
     listener = source[source.index('window.addEventListener("message", (event) => {\n  if (!docRun') :]
-    listener = listener[: listener.index("\n});\n")]
-    assert 'data.t === "started"' in listener and "docRunArmTimeout(docRun.id)" in listener
+    listener = listener[: listener.index("\n});\n")] + _messages(source)
+    assert "  started() {" in listener and "docRunArmTimeout(docRun.id)" in listener
     #: A late `ready` from the runner the frame just left releases nothing.
     assert "if (data.runner !== wanted) return;" in listener
     #: A panel's own frame loads the JavaScript page; Python's page is the
     #: shared one (Brief 101c, tests/test_python_host.py).
-    assert "frame.src = DOC_RUN_SANDBOX_URL;" in _function("docRunPanel")
+    assert "frame.src = DOC_RUN_SANDBOX_URL;" in _with_parts(source, "docRunPanel")
     assert "own.src = runner;" in _function("docRunSelectFrame")
     #: The row id the button looks for is the one Settings draws.
     app = app_js_text()
@@ -657,3 +746,26 @@ def test_definition_keys_and_find_in_documents():
     for chord in ('"F12"', '"Shift+F12"', '"Ctrl+Shift+F"'):
         assert f"keys: {chord}" not in app, f"{chord} is taken in the registry"
     assert '{ key: "document", icon: "ph:file-text"' in app
+
+
+def test_f2_renames_every_use_and_the_status_after_a_kind_change_names_the_new_kind():
+    # L-documents-168 (rename symbol) and L-documents-124 (the kind change says the new kind)
+    editing = _function("docCodeEditing")
+    assert '{ key: "F2", run: () => { docRenameSymbol(); return true; } }' in editing
+    app = app_js_text()
+    assert 'keys: "F2"' not in app.split("rename-symbol")[0].split("{ id:")[-1]
+    body = _function("docRenameSymbol")
+    assert "docReferencesOf(CM, view.state, word.name)" in body and "changes: refs.map" in body
+    kb = (Path(__file__).resolve().parents[1] / "frontend/js/diagram-kindbar.js").read_text(encoding="utf-8")
+    assert kb.index("A new ${NOUN[to]}") < kb.index("S.io.set(fresh(S.source, to))")
+
+
+def test_go_to_symbol_has_a_key_and_the_run_limit_is_settable():
+    # L-documents-168: Ctrl+Alt+O (Ctrl+Shift+O is a new chat) and a stored run time limit
+    editing = _function("docCodeEditing")
+    assert '{ key: "Mod-Alt-o", run: () => docOpenSymbols() }' in editing
+    source = _source()
+    table = source[source.index("// DOC-COMMANDS-BEGIN") : source.index("// DOC-COMMANDS-END")]
+    assert 'keys: "Ctrl+Alt+O"' in table.split('id: "symbols"')[1][:200]
+    assert 'id: "run-timeout"' in table
+    assert "let DOC_RUN_TIMEOUT_MS" in source and "async function docSetRunTimeout" in source

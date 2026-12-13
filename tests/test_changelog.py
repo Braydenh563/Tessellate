@@ -15,6 +15,7 @@ from __future__ import annotations
 def test_the_changelog_is_served(client):
     body = client.get("/changelog").json()
     assert body["markdown"].startswith("# Changelog")
+    assert body["next"] and len(body["markdown"]) < 100_000, "L-general-514: no limit asked is a window, not 2.9 MB"
 
 
 def test_it_is_the_real_file_not_a_copy(client):
@@ -25,7 +26,7 @@ def test_it_is_the_real_file_not_a_copy(client):
     on_disk = (Path(__file__).resolve().parents[1] / "CHANGELOG.md").read_text(
         encoding="utf-8"
     )
-    assert client.get("/changelog").json()["markdown"] == on_disk
+    assert client.get("/changelog", params={"limit": 0}).json()["markdown"] == on_disk
 
 
 def test_a_missing_file_is_not_an_error(client, monkeypatch):
@@ -44,3 +45,15 @@ def test_a_missing_file_is_not_an_error(client, monkeypatch):
     response = client.get("/changelog")
     assert response.status_code == 200
     assert response.json()["markdown"] == ""
+
+
+def test_a_window_of_the_changelog_pages_to_the_end(client):
+    first = client.get("/changelog", params={"limit": 60}).json()
+    assert first["markdown"].startswith("# Changelog")
+    assert first["next"] and len(first["markdown"]) < 100_000
+    seen, nxt = first["markdown"], first["next"]
+    while nxt:
+        page = client.get("/changelog", params={"limit": 2000, "offset": nxt}).json()
+        seen += "\n" + page["markdown"]
+        nxt = page["next"]
+    assert seen == client.get("/changelog", params={"limit": 0}).json()["markdown"]

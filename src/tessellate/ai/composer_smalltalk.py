@@ -87,10 +87,10 @@ SOCIAL: dict[str, tuple[str, ...]] = {
         "Sure thing. What is next on the list?",
     ),
     "who": (
-        "I am the notebook's assistant. With no model running I answer from your notes in their own words.",
-        "I am here to find things in your notes and say what they say.",
-        "I am a search assistant designed to retrieve exactly what you have written in your notes.",
-        "I am your dedicated notebook assistant. Ask a question and I'll find it in your records.",
+        "I am Atlas, the notebook's helper. With no model running I answer from your notes in their own words.",
+        "I am Atlas, here to find things in your notes and say what they say.",
+        "I am Atlas, built to retrieve exactly what you have written in your notes.",
+        "I am Atlas, your notebook's helper. Ask a question and I'll find it in your records.",
     ),
     "about_app": (
         "I answer from your notes: ask when something is, who said what, what the latest is on a project, or what you know about a subject. Connecting a model adds writing, summaries in its own words and tools.",
@@ -144,17 +144,17 @@ SOCIAL_PROFESSIONAL = composer_tables.SOCIAL_PROFESSIONAL
 #: doesn't know it is atlas"): who it is and what it does are said in its
 #: name, in both voices, with no model and with one.
 SOCIAL["who"] = (
-    "This is Atlas's assistant speaking. With no model running I answer from your notes in their own words.",
-    "Atlas's assistant, that's me. I find things in your notes and say what they say.",
-    "Atlas's assistant, at your service: I answer from your notes, and to talk to Atlas itself you can connect a model.",
-    "Think of me as Atlas's assistant: ask me when something is, what you decided or what you did last week.",
+    "This is Atlas speaking. With no model running I answer from your notes in their own words.",
+    "Atlas, that's me. I find things in your notes and say what they say.",
+    "Atlas, at your service: I answer from your notes, and with a model connected I can write as well.",
+    "Think of me as Atlas: ask me when something is, what you decided or what you did last week.",
 )
 
 
 SOCIAL["about_app"] = (
-    "I'm Atlas. I answer from your notes: when something is, who said what, what the latest is on a project. "
+    "I'm Atlas, and I answer from your notes: when something is, who said what, what the latest is on a project. "
     "I also set reminders, tag, pin and move notes, and work out sums and conversions. Connecting a model adds writing in its own words.",
-    "Atlas here. Ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
+    "This is Atlas: ask about anything you wrote down: a date, a decision, a list, how a project is going or what you did "
     "last week. Say \"remind me to...\" and I set it. Connecting a model adds writing and tools.",
     "I'm Atlas, and I read your notes for you: ask when something happened or who said what, or tell me to pin, tag or delete a note.",
 )
@@ -241,6 +241,15 @@ INVITES = {
 }
 
 
+_JOKE_ABOUT = re.compile(r"\b(?:joke|jokes|something funny)\s+(?:about|on|regarding)\s+(.{1,30})$", re.I)
+
+
+def joke_subject(message: str) -> str:
+    """"cats" for "tell me a joke about cats", else "" (the subject without its article)."""
+    found = _JOKE_ABOUT.search(message or "")
+    return re.sub(r"^(?:the|a|an|some|my) ", "", found.group(1).strip(" ?.!"), flags=re.I) if found else ""
+
+
 def social_kind(message: str, intent: str = "smalltalk") -> str:
     """The kind of conversational turn `message` is: one of `SOCIAL`."""
     if intent == "about_app":
@@ -265,6 +274,7 @@ def social(
     recent: list[str] | tuple = (),
     seed: str = "",
     invite: str = "",
+    first_turn: bool = False,
 ) -> str:
     """The app's reply to a conversational turn with no model running (INBOX
     741: "any and all conversational messages"): warm, short, of the turn's
@@ -278,7 +288,13 @@ def social(
     #: A repair is worded by the route, which has the turn before
     #: (`composer_social.repair`); anywhere else it is confusion.
     kind = social_kind(message, intent).replace("repair", "confused")
+    #: Retry copy ("that was clumsy, I will redo it") answers an answer: on a first turn there is none (L-chat-344).
+    if kind == "confused" and first_turn:
+        kind = "unclear"
     line = _social_line(message, kind, previous, last_question, voice, recent, seed)
+    if kind == "joke" and (about := _JOKE_ABOUT.search(message or "")):
+        #: A joke on a named subject is still small talk (never a notes search); say plainly there is none on it.
+        line = f"{line} I have none about {about.group(1).strip(' ?.!')}."
     if invite and kind in _INVITE_KINDS and "“" not in line and not line.endswith("?"):
         line = f"{line} {invitation(message, invite, voice, seed)}"
     return line

@@ -21,13 +21,17 @@ lazy cycle (`tests/test_complexity.py`).
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import Callable
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import deps
+from tessellate.core import chat_view, deps
 from tessellate.core.database import (
+    Conversation,
+    Goal,
+    GoalItem,
     Document,
     Entry,
     EntryLink,
@@ -35,6 +39,9 @@ from tessellate.core.database import (
     WhiteboardObject,
     WhiteboardSketch,
 )
+from tessellate.core.database_models_more import AuditLog
+
+from tessellate.entry.manager_text import extract_title
 
 from .contracts import CONTRACTS, _loggable, postcondition
 
@@ -76,8 +83,19 @@ def _document_created(session: Session, args: dict, result: dict) -> str | None:
 
 
 def _document_deleted(session: Session, args: dict, result: dict) -> str | None:
-    if _row(session, Document, args.get("document_id")) is not None:
+    document = _row(session, Document, args.get("document_id"))
+    if document is not None and document.deleted_at is None:
         return f"document {args.get('document_id')} is still there"
+    return None
+
+
+def _document_edited(session: Session, args: dict, result: dict) -> str | None:
+    """The text saved is the text the call (or its narrowed press) sent."""
+    document = _row(session, Document, result.get("id") or args.get("document_id"))
+    if document is None:
+        return f"no document with id {args.get('document_id')}"
+    if result.get("changed") and document.content != str(args.get("content") or ""):
+        return f"document {document.id} does not hold the text the edit sent"
     return None
 
 
@@ -104,6 +122,8 @@ def _diagram_placed(session: Session, args: dict, result: dict) -> str | None:
 def _mindmap_created(session: Session, args: dict, result: dict) -> str | None:
     if _row(session, Entry, result.get("board_id")) is None:
         return f"map {result.get('board_id')} was not saved"
+    if result.get("root_id") is None:
+        return None  # a plain board (kind "board") starts with nothing on it
     root = _row(session, WhiteboardObject, result.get("root_id"))
     if root is None or root.board_id != result.get("board_id"):
         return f"the map's root topic {result.get('root_id')} is not on it"
@@ -180,6 +200,15 @@ def _links_audited(session: Session, args: dict, result: dict) -> str | None:
     return None
 
 
+def _links_restored(session: Session, args: dict, result: dict) -> str | None:
+    restored = result.get("restored")
+    row = session.get(AuditLog, int(args.get("log_id") or 0))
+    held = len((row.payload or {}).get("links") or []) if row is not None and row.action == "audited" else 0
+    if not isinstance(restored, int) or restored < 0 or restored > held:
+        return f"it claims {restored} put back and that audit held {held}"
+    return None
+
+
 def _learned_checked(session: Session, args: dict, result: dict) -> str | None:
     from tessellate.ai import learned_audit_run
 
@@ -209,11 +238,98 @@ def _skill_deleted(session: Session, args: dict, result: dict) -> str | None:
     return None
 
 
+def _archive_state(session: Session, args: dict, result: dict) -> str | None:
+    """Each id the call says it moved is there and on the side it names."""
+    wanted = bool(result.get("now_archived", True))
+    for note_id in result.get("archived") or []:
+        entry = _row(session, Entry, note_id)
+        if entry is None:
+            return f"note {note_id} is not there"
+        if bool(entry.archived_at) != wanted:
+            return f"note {note_id} is {'not in' if wanted else 'still in'} the Archive"
+    return None
+
+
+def _chats_edited(session: Session, args: dict, result: dict) -> str | None:
+    """The sort or grouping it names is the stored view, or the chat it names has the title, pin or folder it says."""
+    if isinstance(result.get("view"), dict):
+        stored = chat_view.read(deps.get_config())
+        return None if all(stored.get(k) == v for k, v in result["view"].items()) else "the chat list is not in the view it says"
+    chat = _row(session, Conversation, result.get("id"))
+    if chat is None:
+        return f"chat {result.get('id')} is not there"
+    for key, got in (("title", chat.title), ("pinned", chat.pinned), ("folder", chat.folder or "")):
+        if key in result and result[key] != got:
+            return f"chat {chat.id} has {key} {got!r}, not {result[key]!r}"
+    return None
+
+
+def _goals_edited(session: Session, args: dict, result: dict) -> str | None:
+    """The goal it names is there (or gone, for a delete), with the tick or finish it says."""
+    goal = _row(session, Goal, result.get("id"))
+    if result.get("deleted"):
+        return f"goal {result.get('id')} is still there" if goal is not None else None
+    if goal is None:
+        return f"goal {result.get('id')} is not there"
+    if "item" in result:
+        item = _row(session, GoalItem, result["item"])
+        if item is None or (item.done_at is not None) != bool(result.get("done")):
+            return f"line {result['item']} is not {'ticked' if result.get('done') else 'unticked'}"
+    elif "done" in result and (goal.done_at is not None) != bool(result["done"]):
+        return f"goal {goal.id} is not {'finished' if result['done'] else 'open'}"
+    return None
+
+
 #: The write tools `contracts.py` does not cover, each with the read that
 #: proves its result. A tool in both would be checked twice; the lint keeps
 #: the two tables apart.
+def _board_renamed(session: Session, args: dict, result: dict) -> str | None:
+    """The board's own heading is the title the result says."""
+    board = _row(session, Entry, result.get("board_id"))
+    if board is None or not board.is_board:
+        return f"board {result.get('board_id')} is not there"
+    if (extract_title(board.content or "") or "") != str(result.get("title") or ""):
+        return f"board {board.id} is titled {extract_title(board.content or '')!r}, not {result.get('title')!r}"
+    return None
+
+
+def _board_duplicated(session: Session, args: dict, result: dict) -> str | None:
+    """The copy is a board with the title the result says, and the original is still there."""
+    copy = _row(session, Entry, result.get("board_id"))
+    if copy is None or not copy.is_board:
+        return f"the copy, board {result.get('board_id')}, is not there"
+    if (extract_title(copy.content or "") or "") != str(result.get("title") or ""):
+        return f"the copy is titled {extract_title(copy.content or '')!r}, not {result.get('title')!r}"
+    if _row(session, Entry, result.get("copied_from")) is None:
+        return f"the original board {result.get('copied_from')} is gone"
+    return None
+
+
+def _note_exported(session: Session, args: dict, result: dict) -> str | None:
+    """The file it names is on disk with the byte count it says."""
+    try:
+        size = Path(str(result.get("path") or "")).stat().st_size
+    except OSError:
+        return f"no file was saved at {result.get('path')!r}"
+    if size != result.get("bytes"):
+        return f"the saved file holds {size} bytes, not the {result.get('bytes')} it says"
+    return None
+
+
+def _setting_changed(session: Session, args: dict, result: dict) -> str | None:
+    """The preference it names holds the value it says; a device setting writes nothing here and is handed to the page."""
+    if isinstance(result.get("client"), dict) or not result.get("preference"):
+        return None
+    stored = deps.get_config().get_preference(result["preference"])
+    value = result.get("value")
+    if stored != value and not (isinstance(value, bool) and bool(stored) == value):
+        return f"the setting {result.get('setting')!r} holds {stored!r}, not {value!r}"
+    return None
+
+
 VERIFIERS: dict[str, Verifier] = {
     "create_document": _document_created,
+    "edit_document": _document_edited,
     "delete_document": _document_deleted,
     "add_whiteboard_card": _card_placed,
     "add_whiteboard_link": _link_drawn,
@@ -229,9 +345,17 @@ VERIFIERS: dict[str, Verifier] = {
     "delete_board_item": _item_removed,
     "place_library_item": _library_placed,
     "audit_link_reasons": _links_audited,
+    "restore_link_reasons": _links_restored,
     "check_learned": _learned_checked,
+    "archive_note": _archive_state,
+    "edit_chats": _chats_edited,
+    "edit_goals": _goals_edited,
     "save_skill": _skill_saved,
     "delete_skill": _skill_deleted,
+    "rename_board": _board_renamed,
+    "duplicate_board": _board_duplicated,
+    "export_note": _note_exported,
+    "set_setting": _setting_changed,
 }
 
 

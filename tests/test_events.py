@@ -18,9 +18,17 @@ import inspect
 import json
 from datetime import timedelta
 
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 from tessellate.entry import manager_categories, manager_links, manager_purge, manager_wiki
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 WRITE_PREFIXES = (
     "create_", "update_", "soft_delete_", "restore_", "archive_", "unarchive_",
@@ -494,6 +502,9 @@ def _whiteboard_drivers(client, board, note):
         #: holds or not.
         return [a_map_node(), a_map_node()]
 
+    def three_items():
+        return [a_node(), a_sketch(), an_object()]
+
     return {
         "create_board": (None, lambda _: client.post(
             "/whiteboard/boards", json={"name": "another board"}
@@ -568,6 +579,11 @@ def _whiteboard_drivers(client, board, note):
                 {"id": made[0]["id"], "x": 40.0, "y": 60.0},
                 {"id": made[1]["id"], "x": 10.0, "y": 20.0},
             ]},
+        )),
+        #: A selection of three (card, drawing, object) deleted in one request is one event, not three.
+        "delete_items": (three_items, lambda made: client.post(
+            "/whiteboard/items/delete-many",
+            json={"board_id": board, "nodes": [made[0]["id"]], "sketches": [made[1]["id"]], "objects": [made[2]["id"]]},
         )),
         "generate_map": (None, lambda _: client.post(
             "/whiteboard/boards/generate",

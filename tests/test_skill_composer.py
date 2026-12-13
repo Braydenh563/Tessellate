@@ -137,3 +137,14 @@ def test_a_skill_that_writes_says_it_needs_a_model(client, notebook):
 
 def test_an_empty_notebook_is_said(client):
     assert "no notes yet" in _stream(client, skill="Tidy suggestions")["text"]
+
+
+def test_combine_names_each_pair_by_title(notebook):
+    session = notebook
+    """skill_composer.combine called a `commands._title` that does not exist: any pair over the
+    floor raised AttributeError. Each pair is said by its notes' titles."""
+    manager.create_entry(session, "# Tea notes\n\nGreen tea oolong sencha matcha brewing temperature steeping.")
+    manager.create_entry(session, "# Tea brewing\n\nGreen tea oolong sencha matcha brewing temperature steeping.")
+    session.commit()
+    said = skill_composer.combine(session)
+    assert "- Tea brewing and Tea notes" in said or "- Tea notes and Tea brewing" in said, said

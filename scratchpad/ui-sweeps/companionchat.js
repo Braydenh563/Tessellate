@@ -13,7 +13,7 @@
 // for screenshots in out/buddy-chat-*.png). Exits 1 when the drawn figure
 // overlaps a protected control by more than 2px at any sample where it is
 // not on its way somewhere (a frame of a move is printed, marked moving).
-const { boot } = require("./lib.js");
+const { boot, setBuddy } = require("./lib.js");
 const path = require("path");
 
 const W = Number(process.env.W || 1440);
@@ -77,7 +77,7 @@ async function sample(page, label) {
       over,
       //: Whether its own placement thinks this place is clear: a cover
       //: the sweep sees and this misses is the shape being wrong.
-      hits: nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nameMarkBuddyObstacles("chat"), nmb.legs),
+      hits: nmb.sweep.nameMarkBuddyHits(nmb.x, nmb.y, nmb.pose, nmb.sweep.nameMarkBuddyObstacles("chat"), nmb.legs),
       stopBox: r(box(document.getElementById("chat-stop"))),
       at: [nmb.x, nmb.y].map(Math.round),
       //: On its way between two places (a walk, a poof, a crossfade): a
@@ -92,12 +92,8 @@ async function sample(page, label) {
   const { browser, page } = await boot({ viewport: { width: W, height: phone ? 844 : 900 }, ...(phone ? { hasTouch: true, isMobile: true } : {}) });
   const fake = process.env.FAKE || "8774";
   await page.evaluate(async (port) => apiJson("/models/provider", { method: "POST", body: JSON.stringify({ provider: "openai", base_url: `http://127.0.0.1:${port}/v1` }) }).catch((e) => ({ error: String(e) })), fake);
-  await page.evaluate((k) => {
-    localStorage.removeItem("nm-buddy-spots");
-    const b = document.getElementById("avatar-buddy");
-    b.value = k;
-    b.dispatchEvent(new Event("change", { bubbles: true }));
-  }, process.env.KIND || "atlas");
+  //: Through lib.js setBuddy: the select's change listener is in the lazy Settings bundle, so a bare change event fell on nothing.
+  await setBuddy(page, process.env.KIND || "atlas");
   await page.evaluate(() => switchTab("chat"));
   await page.waitForTimeout(3000);
   const rows = [await sample(page, "empty chat")];

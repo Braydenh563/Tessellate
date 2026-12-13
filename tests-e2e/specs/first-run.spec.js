@@ -5,7 +5,7 @@
 // runs here and not on the shared seeded one.
 const fs = require("fs");
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp } = require("../helpers");
+const { openFoldOf, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp } = require("../helpers");
 
 test.describe.configure({ mode: "serial" });
 
@@ -83,8 +83,14 @@ test("a new notebook starts in three steps, and the sample notebook comes and go
   // Offered once: not again on this notebook.
   await expect(await firstStepsMenu("Try a sample notebook", { present: false })).toHaveCount(0);
   await page.keyboard.press("Escape");
-  const categories = (await api(page, "/categories")).map((c) => c.name);
-  expect(categories, "the sample's categories went with it").not.toContain("Recipes");
+  //: Remove bins the notes one commit at a time and drops the emptied
+  //: categories last, so `live` reads 0 a moment before the categories go
+  //: (CI 2026-11-30, #253). Wait for the request's end state, not a retry.
+  await expect
+    .poll(async () => (await api(page, "/categories")).map((c) => c.name), {
+      message: "the sample's categories went with it",
+    })
+    .not.toContain("Recipes");
   expect(errors).toEqual([]);
 });
 
@@ -122,6 +128,7 @@ test("a sealed full backup restores the notebook as it was", async ({ page }) =>
   const lost = await captureNote(page, `Written after the backup ${Date.now() % 100000}`);
 
   await openApp(page, "/#/settings/data");
+  await openFoldOf(page, "#restore-bundle-password");
   await page.fill("#restore-bundle-password", "backup-pass-1234");
   await page.setInputFiles("#restore-bundle-file", {
     name: "memorymap-backup.mmenc",
@@ -155,7 +162,7 @@ test("a private note is encrypted, kept out of search, and readable again after 
   const word = `quokkaberry${Date.now() % 100000}`;
   const id = await captureNote(page, `My locker code is 4417, the ${word} one`);
   const row = await noteRow(page, id);
-  await menuItem(page, row, "Make private");
+  await menuItem(page, row, "Make private", "Manage");
   await confirm(page);
   await expect.poll(async () => (await api(page, `/entries/${id}`)).is_private).toBe(true);
 

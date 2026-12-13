@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._app_js import app_js_text
 
@@ -61,6 +62,6 @@ def test_a_lone_alt_release_is_cancelled_and_a_modifier_use_is_not() -> None:
 
 
 def test_a_reopened_answer_loads_the_pressed_states_too():
-    js = (ROOT / "frontend/js/ask-history.js").read_text(encoding="utf-8")
+    js = unwrapped((ROOT / "frontend/js/ask-history.js").read_text(encoding="utf-8"))
     shown = js.index('show("retry-btn", "copy-btn", "speak-btn", "new-chat-btn");')
     assert 'ensureModule("askCompose")' in js[shown:shown + 200]

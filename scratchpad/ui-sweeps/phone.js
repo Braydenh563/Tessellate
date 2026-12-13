@@ -20,7 +20,8 @@
 // layout at a phone's width, which is a different picture.
 //
 // It prints a row per tab and exits non-zero on any finding, so it can gate.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
+const { fillLock } = require('./lib.js');
 
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
@@ -49,8 +50,7 @@ const TABS = ['dashboard', 'notes', 'chat', 'graph', 'library', 'timeline', 'rem
   page.on('console', (m) => { if (m.type() === 'error') errs.push(`console: ${m.text().slice(0, 120)}`); });
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#lock-password', { state: 'visible', timeout: 20000 });
-  await page.fill('#lock-password', PW);
-  await page.click('#lock-submit');
+  await fillLock(page, PW);
   await page.waitForTimeout(3000);
   await page.evaluate(() => document.getElementById('onboarding-overlay')?.classList.add('hidden'));
   await page.waitForTimeout(600);

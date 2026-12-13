@@ -1,10 +1,11 @@
-"""WORLD_CLASS_PLAN section 21, what the survey left open (section 8, row 33):
+"""WORLD_CLASS_PLAN section 21, the survey's last items (section 8, row 33), built:
 rows 1 and 2 on the notice recipe, row 12's "check the address" in the status
 line, row 13's update size before the button is pressed."""
 
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,7 +24,7 @@ def test_a_custom_address_nothing_answers_is_named(client):
 def test_the_frontend_uses_the_hint_the_notice_and_the_size():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert '<p id="embedding-error" class="notice notice-warn hidden"' in html
-    status = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js") + (ROOT / "frontend" / "js" / "status-settings.js").read_text(encoding="utf-8")
     assert "status.unreachable_hint ||" in status
     assert "setLabel(embeddingError, `ph:warning" in status
     updates = (ROOT / "frontend" / "js" / "update-dialogs.js").read_text(encoding="utf-8")

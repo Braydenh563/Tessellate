@@ -9,9 +9,10 @@ from tests._help_text import help_more_text
 import re
 from pathlib import Path
 from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-CSS = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+CSS = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
 
 
 def _rule(selector: str) -> str:
@@ -22,20 +23,32 @@ def _rule(selector: str) -> str:
 def test_the_peek_handle_is_the_head_it_draws() -> None:
     # 390x844, Notes: the handle hit-tested from y 710 to 784 while the head is drawn from y 752
     # (the char is translated by --nmb-edge - 34), so 38px of empty air over New note took its taps.
+    # The handle is the face's ::after, so its top is cut there, not by the paint clip
+    # (L-ui-modernisation-48: cutting the paint sliced the drawing, below).
+    handle = re.search(r"top: (.*);", _rule('#nm-buddy[data-legs="peek"] .nm-buddy-face::after'))
+    assert handle, "the tucked-behind-the-bar handle"
+    #: Leaves the emerge's 10px rise (edge - 44) uncut, and no more than that.
+    assert handle.group(1) == "calc(var(--nmb-edge) - 44px)", handle.group(1)
+
+
+def test_a_tucked_companion_is_cut_only_at_the_bar() -> None:
+    """Source text: L-ui-modernisation-48, the owner: the in-app companion was clipped about
+    2/3 up while it tucked behind the status bar. Measured per frame at 480x560 (Atlas, Notes):
+    the paint clip's top (edge - 44, y 458) cut the drawing as it sank from y 430 and at rest
+    sliced Atlas's art (drawn from y 456, 12px over the char's box); its bottom was the
+    status bar's top (y 502 against 502.4). Now only the bar's edge cuts it."""
     clip = re.search(r"clip-path: inset\((.*)\);", _rule('#nm-buddy[data-legs="peek"] .nm-buddy-face'))
     assert clip, "the tucked-behind-the-bar clip"
-    top = clip.group(1).split(" -80px")[0]
-    #: Leaves the emerge's 10px rise (edge - 44) uncut, and no more than that.
-    assert top == "calc(var(--nmb-edge) - 44px)", top
-
+    assert clip.group(1) == "-80px -80px calc(92px - var(--nmb-edge)) -80px", clip.group(1)
 
 
 def test_a_bar_or_hang_that_changes_tab_looks_again_for_a_clear_perch() -> None:
-    av = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+    av = frontend_text("avatars.js")
     changed = av[av.index("function nameMarkBuddyTabChanged") :]
     changed = changed[: changed.index("\n}\n")]
     bar = changed[changed.index('(nmb.perch === "bar" || nmb.perch === "hang")') :]
-    assert "setTimeout(queueNameMarkBuddyCheck, 900)" in bar[: bar.index("return;")]
+    #: The kept-spot shortcut (L-general-76) returns first; the look-again timer is on the path after it.
+    assert "setTimeout(queueNameMarkBuddyCheck, 900)" in bar[: bar.index("ensureModule")]
 
 
 JS = ROOT / "frontend" / "js"
@@ -49,9 +62,9 @@ def _body(text: str, head: str) -> str:
 
 def test_a_bare_companion_tells_a_new_person_how_to_use_it() -> None:
     # The face had a title only while a prop was on; the how-to was in aria-label alone.
-    props = _body(unwrapped((JS / "avatars.js").read_text(encoding="utf-8")), "function nameMarkBuddyNameProps")
+    props = _body(frontend_text("avatars.js"), "function nameMarkBuddyNameProps")
     assert 'else face.title = face.getAttribute("aria-label");' in props
-    assert "drag to move" in unwrapped((JS / "avatars.js").read_text(encoding="utf-8"))
+    assert "drag to move" in frontend_text("avatars.js")
 
 
 def test_the_menu_has_a_quieter_row_that_the_settings_select_agrees_with() -> None:
@@ -90,7 +103,7 @@ def test_quieter_and_livelier_answer_in_the_companions_voice() -> None:
 
 def test_hiding_from_the_keyboard_leaves_focus_on_the_way_back() -> None:
     # Hide removed the focused face, so focus fell to the page and Tab began at "Skip to content".
-    settings = (JS / "companion-settings.js").read_text(encoding="utf-8")
+    settings = unwrapped((JS / "companion-settings.js").read_text(encoding="utf-8"))
     hide = _body(settings, "function nameMarkBuddyHide")
     assert "buddy.contains(document.activeElement)" in hide
     assert ".toast-action\")?.focus()" in hide

@@ -15,11 +15,10 @@ from datetime import date, datetime, timedelta
 import pytest
 
 from tessellate.ai import composer_story, librarian
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tessellate.entry import manager_links
 from tests import _courses_1665 as fx
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 11, 11, 10, 30)
 QUESTIONS = [
@@ -33,8 +32,7 @@ QUESTIONS = [
 
 @pytest.fixture
 def notebook(session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     made = []
     for content, category, tags, when, _links in fx.NOTES:
         entry = manager.create_entry(session, content, category, tags)
@@ -85,7 +83,7 @@ def test_the_lead_names_the_span_and_the_arc(answer):
     assert lead.startswith("You have eleven notes about") and "follow one semester, July to early November" in lead, lead
 
 
-@pytest.mark.parametrize("filler", ["Show ", "more on the right", "More from", "More loosely", "Two notes more", "Nothing yet on"])
+@pytest.mark.parametrize("filler", ["Show ", "more on the right", "More from", "More loosely", "only loosely related to", "also filed under", "Two notes more", "Nothing yet on"])
 def test_no_filler_and_no_read_back(answer, filler):
     assert filler not in answer["text"], answer["text"]
     assert not (answer["support"] or {}).get("more")
@@ -144,7 +142,7 @@ def test_a_list_never_has_an_empty_bullet(client, notebook):
 
 
 def test_a_pair_is_not_woven_but_three_notes_are():
-    """Under five notes used to keep the lines; the owner's follow-up (1743) wove them too, from three."""
+    """Under five notes used to keep the lines; the owner's second note (1743) wove them too, from three."""
     days = [date(2026, 7, 1), date(2026, 7, 2), date(2026, 7, 3)]
     assert composer_story.plan(days[:2], ["a", "b"]) is None
     assert composer_story.plan(days, ["a", "b", "c"]).chunks == [[0, 1, 2]]
@@ -208,13 +206,12 @@ def test_four_notes_a_frame_would_pad_are_an_overview_not_the_lines():
 
     text = composer_digest.answer("what have I written about uni", social.uni_notes(), today=social.TODAY)["text"]
     assert text.startswith("You have four notes about university, all written in July."), text
-    for filler in ("Show ", "more on the right", "More from", "More loosely", "Two notes more"):
+    for filler in ("Show ", "more on the right", "More from", "More loosely", "only loosely related to", "also filed under", "Two notes more"):
         assert filler not in text, text
 
 
 def test_twenty_notes_are_told_in_short_paragraphs_with_no_filler(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     things = ["tomatoes", "carrots", "beans", "roses", "leeks", "peas"]
     _fill(session, [
         (f"I tended the {things[i % 6]} bed number {i}", "Garden", ["soil"] if i % 3 == 0 else ["seeds"] if i % 3 == 1 else [], f"2026-{3 + i // 5:02d}-{1 + (i % 5) * 5:02d}T09:00")

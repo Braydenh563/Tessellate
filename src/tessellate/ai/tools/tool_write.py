@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 
-from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent, outside_reminder_clauses
 from tessellate.core.database import Entry, Reminder
 from sqlalchemy.orm import Session
 from tessellate.core import deps
@@ -17,7 +17,6 @@ from sqlalchemy import func, select
 from tessellate.entry import manager, private_space, tagnames
 from tessellate.entry import manager_links
 from tessellate.repo import relation_types
-from tessellate.repo import tags as tags_repo
 from tessellate.ai.tools.reminder_rules import held_reminder, reminder_time
 from tessellate.ai.tools.tool_read import _named
 
@@ -111,7 +110,8 @@ def _edit_note(session: Session, args: dict) -> dict:
     if "tags" in changed:
         parts.append(f"tags now {', '.join(result['tags']) or 'none'}")
     if "content" in changed:
-        parts.append("text rewritten")
+        parts.append("text changed")
+    #: Where the note stayed is always said when it did not move: a 3B model read a retag as a move (test_tool_contracts).
     if "category" not in changed:
         parts.append(f"still in {after_category}")
     result["label"] = f"ph:note-pencil Updated {_named(entry)}: {'; '.join(parts)}"
@@ -143,6 +143,16 @@ def _requested_ids(args: dict, single: str, plural: str) -> list[int]:
         if note_id not in wanted:
             wanted.append(note_id)
     return wanted
+
+
+def _tagged_said(count: int, added: list, removed: set) -> str:
+    """"Tagged 7 notes #fitness." in the user's terms, never ids or "note(s)" (L-chat-341)."""
+    noun = "1 note" if count == 1 else f"{count} notes"
+    tags = ", ".join(f"#{str(t).lstrip('#')}" for t in added)
+    gone = ", ".join(f"#{t}" for t in sorted(removed))
+    if tags and gone:
+        return f"Tagged {noun} {tags} and took off {gone}."
+    return f"Tagged {noun} {tags}." if tags else f"Took {gone or 'the tags'} off {noun}."
 
 
 def _tag_note(session: Session, args: dict) -> dict:
@@ -178,14 +188,14 @@ def _tag_note(session: Session, args: dict) -> dict:
         manager.update_entry(session, entry, tags=tags)
 
         tagged.append(entry.id)
-        results.append(f"#{entry.id} → {', '.join(tags) or 'no tags'}")
+        results.append(entry.id)
 
     if not tagged:
         raise ToolError("No valid notes found to tag.")
 
     result: dict = {
         "tagged": tagged,
-        "label": f"ph:tag Retagged {len(results)} note(s): {', '.join(results)}",
+        "label": f"ph:tag {_tagged_said(len(results), add_tags, remove_tags)}",
         # Every note's undo, not just the first. The batch version originally
         # kept `undos[0] if len(undos) == 1 else None`, which meant tagging
         # two notes at once could not be undone at all.
@@ -203,6 +213,10 @@ def _tag_note(session: Session, args: dict) -> dict:
 
 
 def _pin_note(session: Session, args: dict) -> dict:
+    if args.get("chat_id") is not None and args.get("note_id") is None:
+        from tessellate.ai.tools.chats import _pin_chat
+
+        return _pin_chat(session, args)
     entry = _require_note(session, args)
     pinned = bool(args.get("pinned", True))
     if pinned != entry.pinned:
@@ -228,7 +242,7 @@ def _pin_note(session: Session, args: dict) -> dict:
 LINK_TYPE_DESCRIPTION_CHARS = 420
 
 _LINK_TYPE_LEAD = (
-    "Optional: note_id <kind> the other note. One of: "
+    "note_id <kind> the other note. One of: "
 )
 _LINK_TYPE_TAIL = ". Omit when unsure."
 
@@ -308,8 +322,8 @@ def _link_notes(session: Session, args: dict) -> dict:
     return {
         "linked": [source.id] + linked,
         "label": (
-            f"ph:link Linked {_named(source)} to {len(linked)} other note(s): "
-            f"{', '.join(map(str, linked))}"
+            f"ph:link Linked {_named(source)} to "
+            + ("1 other note" if len(linked) == 1 else f"{len(linked)} other notes")
         ),
     }
 
@@ -379,7 +393,7 @@ def _restore_note(session: Session, args: dict) -> dict:
     # guard quietly missing from one tool while the rest of the shape (and
     # the code review) looks correct.
     entry = manager.get_entry(session, int(args["note_id"]))
-    if entry is None:
+    if entry is None or (entry.is_private and outside_agent()):
         raise ToolError(f"No note with id {args.get('note_id')}")
     if entry.is_private:
         raise ToolError(
@@ -468,7 +482,7 @@ def _list_reminders(session: Session, args: dict) -> dict:
     """
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
     offset = max(0, int(args.get("offset") or 0))
-    filters = [] if args.get("include_done") else [Reminder.done.is_(False)]
+    filters = [*([] if args.get("include_done") else [Reminder.done.is_(False)]), *outside_reminder_clauses(session)]
     total = session.scalar(select(func.count(Reminder.id)).where(*filters)) or 0
     rows = session.scalars(
         select(Reminder).where(*filters).order_by(Reminder.due_at).limit(limit).offset(offset)
@@ -510,25 +524,3 @@ def _complete_reminder(session: Session, args: dict) -> dict:
         "done": done,
         "label": f"ph:check-circle Marked reminder #{reminder.id} {'done' if done else 'not done'}",
     }
-
-
-def _rename_tag(session: Session, args: dict) -> dict:
-    try:
-        changed = len(tags_repo.rename(session, [str(args["old"])], str(args["new"])))
-        session.commit()
-    except ValueError as exc:
-        # A blank new name: told to the model as a tool error it can fix,
-        # not raised as a crash of the whole turn.
-        raise ToolError(str(exc)) from exc
-    return {
-        "entries_changed": changed,
-        "label": f"ph:tag Renamed tag “{args['old']}” → “{args['new']}” ({changed} notes)",
-        "undo": {"tool": "rename_tag", "arguments": {"old": str(args["new"]), "new": str(args["old"])}},
-    }
-
-
-def _delete_tag(session: Session, args: dict) -> dict:
-    name = str(args["name"])
-    held = tags_repo.remove(session, [name])
-    session.commit()
-    return {"entries_changed": len(held), "label": f"ph:tag Removed the tag “{name}” from {len(held)} notes", **tags_repo.put_back(held, name)}

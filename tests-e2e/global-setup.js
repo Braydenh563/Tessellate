@@ -29,6 +29,8 @@ async function signIn(baseURL, statePath) {
     page.evaluate(() => !document.getElementById("lock-overlay")?.classList.contains("hidden"));
 
   await page.fill("#lock-password", config.E2E_PASSWORD);
+  // First run asks for the password twice (L-general-137): the confirm box is filled whenever it shows.
+  if (await page.isVisible("#lock-password-confirm").catch(() => false)) await page.fill("#lock-password-confirm", config.E2E_PASSWORD);
   await page.click("#lock-submit");
   // The same submit is "create the account" on a new data dir and "unlock"
   // on a returning one (app.js's setupMode branch). Checked through the

@@ -125,7 +125,7 @@ const key = (d) =>
       const buttons = card ? [...card.querySelectorAll('.entry-daypair button')] : [];
       return { found: !!card, labels: buttons.map((b) => b.textContent.trim()), titles: buttons.map((b) => b.title) };
     }, key(today));
-    check(`${w} a daily note's card has the day pair`, pair.found && pair.labels.length === 2, pair);
+    check(`${w} a daily note's card has the day pair`, pair.found && pair.labels.length === 2, { ...pair, listed: opened.cards, want: key(today) });
     if (pair.found && pair.labels.length === 2) {
       await page.evaluate((k) => {
         const card = [...document.querySelectorAll('#entry-list li')].find(

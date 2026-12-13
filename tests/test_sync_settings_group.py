@@ -19,8 +19,9 @@ FRONTEND = ROOT / "frontend"
 
 def _group() -> str:
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
-    start = html.index('<div class="settings-group" id="sync-group">')
-    return html[start:html.index('<div class="settings-group">', start + 10)]
+    #: Settings groups are folds since 2026-12-13 (`details.settings-fold`); the help button sits just before.
+    start = html.rindex('class="fold-help-wrap"', 0, html.index('id="sync-group"'))
+    return html[start:html.index('<details class="settings-group', html.index('id="sync-group"'))]
 
 
 def test_the_group_offers_both_ways_in_under_one_status_line():
@@ -67,5 +68,5 @@ def test_the_group_has_a_button_for_a_new_sync_id_and_every_sentence_that_names_
     help_text = group.split('id="sync-help"', 1)[1].split("</div>", 1)[0]
     assert "Make a new sync id" in help_text and "Make a new sync id" in sync_segments.SAME_ID
     rows = (FRONTEND / "js" / "settings-rows.js").read_text(encoding="utf-8")
-    assert '$("sync-reset")?.addEventListener("click", syncReset);' in rows and "/sync/reset" in rows
+    assert 'SURFACES.wire("sync-reset", "click", syncReset);' in rows and "/sync/reset" in rows
     assert "Make a new sync id" in {t["id"]: t["body"] for t in help_chat.HELP_TOPICS}["folder-sync"]

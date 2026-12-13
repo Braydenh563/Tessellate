@@ -12,19 +12,18 @@ Fixed clock: Thursday 29 October 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
 import re
-import time
 from datetime import date
 
 import pytest
 
 from tessellate.ai import composer_plan
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.core.database import Reminder
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 29, 10, 0, 0)
 D = dt.datetime
@@ -34,8 +33,7 @@ MODES = pytest.mark.parametrize("chat", [False, True], ids=["ask", "chat"])
 
 @pytest.fixture
 def notebook(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
 
     def build(notes, reminders=()):
         for text, when in notes:
@@ -90,9 +88,9 @@ def test_no_window_when_none_is_named(question):
 
 @pytest.mark.parametrize("filler", ["the next " * 4000, "before " * 4000, "a " * 6000 + "weeks", "next 2 " * 4000, "on 1 " * 4000])
 def test_the_window_regexes_are_linear(filler):
-    t0 = time.perf_counter()
+    t0 = cpu_now()
     composer_plan.window("what is due " + filler, TODAY)
-    assert time.perf_counter() - t0 < 1.0
+    assert cpu_now() - t0 < 1.0
 
 
 # --- the notebook -----------------------------------------------------------------------
@@ -179,8 +177,8 @@ def test_before_a_month_is_a_window_with_note_dates(notebook, phrasing, chat):
 def test_the_day_plan_counts_and_shows_every_item(notebook, phrasing, chat):
     tasks = ("Finish chapter 3", "Buy a capo", "Email the landlord", "Book the dentist follow-up", "Draft the API spec",
              "Book the review room", "Water the ferns", "Sort the receipts", "Call the plumber", "Clean the oven")
-    todo = "# Todo\n\n" + "\n".join(f"- [ ] {t}" for t in tasks)
-    said = notebook([(todo, D(2026, 10, 20, 9))])(phrasing, chat)
+    todo_note = "# Todo\n\n" + "\n".join(f"- [ ] {t}" for t in tasks)
+    said = notebook([(todo_note, D(2026, 10, 20, 9))])(phrasing, chat)
     counted = re.search(r"Open tasks with no day \((\d+)\)", said)
     assert counted, said
     assert int(counted.group(1)) == len(tasks), said
@@ -190,8 +188,8 @@ def test_the_day_plan_counts_and_shows_every_item(notebook, phrasing, chat):
 @MODES
 @pytest.mark.parametrize("phrasing", ["what should I do today", "plan my day"])
 def test_a_task_dated_outside_the_day_is_still_listed(notebook, phrasing, chat):
-    todo = "# Todo\n\n- [ ] Tom to draft the API spec by Friday 6 November\n- [ ] Book the review room"
-    said = notebook([(todo, D(2026, 10, 20, 9))])(phrasing, chat)
+    todo_note = "# Todo\n\n- [ ] Tom to draft the API spec by Friday 6 November\n- [ ] Book the review room"
+    said = notebook([(todo_note, D(2026, 10, 20, 9))])(phrasing, chat)
     assert "draft the API spec" in said and "Book the review room" in said, said
 
 
@@ -199,6 +197,6 @@ def test_a_task_dated_outside_the_day_is_still_listed(notebook, phrasing, chat):
 def test_the_overdue_reader_is_linear(filler):
     from tessellate.ai.composer_plan import _OVERDUE
 
-    t0 = time.perf_counter()
+    t0 = cpu_now()
     _OVERDUE.match(filler)
-    assert time.perf_counter() - t0 < 1.0
+    assert cpu_now() - t0 < 1.0

@@ -64,7 +64,12 @@ const VH = Number(process.env.VH || (VW < 600 ? 844 : 900));
     const title = document.querySelector(`.wb-object[data-id="${id}"] .wb-frame-title`);
     const r = title.getBoundingClientRect();
     const after = getComputedStyle(title, "::after");
-    const min = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--target-min")) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    //: Under touch the token is `max(2.75rem, 44px)`, which parseFloat reads as NaN: let the browser resolve it.
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;height:var(--target-min);width:1px;visibility:hidden";
+    document.body.appendChild(probe);
+    const min = probe.getBoundingClientRect().height;
+    probe.remove();
     // What a press at the hit area's middle lands on.
     const ah = r.height;
     const cy = r.bottom - Math.max(ah, r.height) / 2;
@@ -133,6 +138,8 @@ const VH = Number(process.env.VH || (VW < 600 ? 844 : 900));
   // inner frame's top 0, 20, 60 and 150 board units below the outer's: where a
   // press lands over the outer title's words, over the middle of its grown
   // area, and what share of the outer's title box the inner's takes.
+  //: The pointer still rests where the last drag let go, and a hovered frame shows its grips, so it is moved off first.
+  await page.mouse.move(2, 2);
   const nest = await page.evaluate(async ({ ids, view, home }) => {
     const gaps = [0, 20, 60, 150];
     const rows = [];

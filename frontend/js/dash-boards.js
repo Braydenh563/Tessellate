@@ -36,7 +36,7 @@
     //: No aria-label: the name is the visible caption (title and count, WCAG 2.5.3);
     //: the tooltip says what a press does.
     button.title = `Open the ${kind} ${board.title}`;
-    const svg = mapPreview(board, { size: "card" });
+    const svg = mapPreview(board, { size: "card", crop: 0.6 });
     svg.classList.add("dash-board-feature-map");
     button.appendChild(svg);
     //: Its name and what is on it, in the rows' own type, under the picture.
@@ -53,9 +53,13 @@
     button.addEventListener("click", () => openWhiteboardBoard(board.id));
     const items = Array.isArray(board.preview_items) ? board.preview_items.length : 0;
     //: INBOX 1415: the width is the observer entry's, not a layout read.
-    new ResizeObserver(([{ contentRect }]) => {
-      if (contentRect.width > 0) svg.style.height = `${dashMapFeatureHeight(contentRect.width, board.preview_aspect, items)}px`;
-    }).observe(button);
+    //: A job on the shared observer (prefs.js `observeSize`): its write waits for every job's reads.
+    observeSize(button, {
+      read: (entries) => entries?.at(-1)?.contentRect.width,
+      write: (width) => {
+        if (width > 0) svg.style.height = `${dashMapFeatureHeight(width, board.preview_aspect, items)}px`;
+      },
+    });
     return button;
   }
 
@@ -148,4 +152,6 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { dashRenderBoards });
+  //: The large map's sizing, measured by `scratchpad/ui-sweeps/mmdoc1005.js PART=dashmap`.
+  dashRenderBoards.sweep = { dashMapFeature };
 })();

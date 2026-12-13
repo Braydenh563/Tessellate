@@ -58,9 +58,9 @@ process.stdout.write(JSON.stringify(out));
 
 
 def _run() -> dict:
-    source = (JS_DIR / "settings.js").read_text(encoding="utf-8")
-    fn = re.search(r"^function collapseLongSettingHints\(.*?^\}", source, re.S | re.M)
-    const = re.search(r"^const SETTINGS_HINT_INLINE_CHARS = \d+;\n(?://.*\n)?let settingSwitchSeq = 0;", source, re.M)
+    source = (JS_DIR / "settings-pane-tools.js").read_text(encoding="utf-8")
+    fn = re.search(r"^  function collapseLongSettingHints\(.*?^  \}", source, re.S | re.M)
+    const = re.search(r"^  const SETTINGS_HINT_INLINE_CHARS = \d+;\n(?: *//.*\n)?  let settingSwitchSeq = 0;", source, re.M)
     assert fn and const, "collapseLongSettingHints is gone"
     script = HARNESS % {"source": const.group(0) + "\n" + fn.group(0)}
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)

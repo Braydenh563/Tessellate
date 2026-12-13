@@ -74,8 +74,8 @@ async function record(page) {
         const g = t.getContext('2d'); g.drawImage(c, 0, 0, 60, 44);
         px = Array.from(g.getImageData(0, 0, 60, 44).data.filter((_, i) => i % 4 !== 3));
       }
-      const stars = typeof artInstance !== 'undefined' && artInstance && artInstance.artStars
-        ? artInstance.artStars().map((s) => [s.cat + '#' + s.idx, s.x, s.y, s.vis]) : null;
+      const stars = typeof renderArtWidget.sweep.artInstance !== 'undefined' && renderArtWidget.sweep.artInstance && renderArtWidget.sweep.artInstance.artStars
+        ? renderArtWidget.sweep.artInstance.artStars().map((s) => [s.cat + '#' + s.idx, s.x, s.y, s.vis]) : null;
       window.__f.push({ t: performance.now(), stars, px, canvas: c });
     };
     const loop = () => { grab(); if (window.__rec) requestAnimationFrame(loop); };
@@ -155,7 +155,7 @@ function starSteps(frames, i0, i1) {
   const result = { theme };
   {
     const { browser, page, errs } = await open();
-    const modern = await page.evaluate(() => !!(artInstance && artInstance.artStars));
+    const modern = await page.evaluate(() => !!(renderArtWidget.sweep.artInstance && renderArtWidget.sweep.artInstance.artStars));
     result.modern = modern;
     // 1. One Regenerate, recorded from just before the click to well after it settles.
     await record(page);
@@ -204,7 +204,7 @@ function starSteps(frames, i0, i1) {
       // 3. Save PNG mid-glide: what the save drew against what settles.
       await page.waitForTimeout(400);
       await page.evaluate(() => {
-        const inst = artInstance; const orig = inst.saveCanvas;
+        const inst = renderArtWidget.sweep.artInstance; const orig = inst.saveCanvas;
         inst.saveCanvas = function () {
           window.__saved = inst.artStars().map((s) => [s.cat + '#' + s.idx, s.x, s.y]);
           window.__savedDataUrl = inst.drawingContext.canvas.toDataURL().length;
@@ -214,13 +214,13 @@ function starSteps(frames, i0, i1) {
       await clickRegen(page);
       await page.waitForTimeout(200);
       const mid = await page.evaluate(() => {
-        const shown = artInstance.artStars().map((s) => [s.cat + '#' + s.idx, s.x, s.y]);
+        const shown = renderArtWidget.sweep.artInstance.artStars().map((s) => [s.cat + '#' + s.idx, s.x, s.y]);
         document.querySelector('[data-widget="art"] button[title="Save this artwork as an image"]').click();
-        const after = artInstance.artStars().map((s) => [s.cat + '#' + s.idx, s.x, s.y]);
+        const after = renderArtWidget.sweep.artInstance.artStars().map((s) => [s.cat + '#' + s.idx, s.x, s.y]);
         return { shown, after, saved: window.__saved };
       });
       await page.waitForTimeout(1200);
-      const settled = await page.evaluate(() => artInstance.artStars().map((s) => [s.cat + '#' + s.idx, s.x, s.y]));
+      const settled = await page.evaluate(() => renderArtWidget.sweep.artInstance.artStars().map((s) => [s.cat + '#' + s.idx, s.x, s.y]));
       await page.evaluate(() => window.__restore());
       const dist = (a, b) => Math.max(...a.map(([k, x, y]) => { const o = b.find((s) => s[0] === k); return Math.hypot(x - o[1], y - o[2]); }));
       result.savePng = {
@@ -251,7 +251,7 @@ function starSteps(frames, i0, i1) {
     // 5. Reduced motion: a still sky; Regenerate cross-fades, then stops drawing.
     const { browser, page, errs } = await open({ reducedMotion: 'reduce' });
     await page.evaluate(() => {
-      window.__draws = 0; const inst = artInstance; const d = inst.draw;
+      window.__draws = 0; const inst = renderArtWidget.sweep.artInstance; const d = inst.draw;
       inst.draw = function () { window.__draws++; return d.apply(this, arguments); };
     });
     await record(page);

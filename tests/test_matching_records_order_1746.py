@@ -30,6 +30,8 @@ def _run(cases: list[dict]) -> list:
     script = (
         _fn(agent, "sourcesByFirstMention")
         + _fn(agent, "citeKey")
+        #: answer-kit.js reaches citeKey through its kit since the carve (L-world-class-914).
+        + "\nconst Kit = { citeKey };\n"
         + f"""
 const cases = {json.dumps(cases)};
 console.log(JSON.stringify(cases.map((c) => sourcesByFirstMention(c.sources, c.sentences).map((s) => s.id))));"""
@@ -68,3 +70,16 @@ def test_with_no_linked_notes_the_order_is_the_old_one():
 def test_a_source_card_knows_how_far_its_note_is():
     body = _fn(with_pieces("chat-agent.js"), "chatSourcesFrom")
     assert "connected_ids" in body and "connected_2hop" in body and "tier" in body
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_social_connections_repro_numbers_by_tier_then_first_mention():
+    """L-chat-556 (hub decision 2026-12-12): INBOX 1746 kept, first mention within each tier.
+    The audit's "1, 1, 6, 2, 7, 3, 4, 5" is that rule: 6 and 7 are the link-only notes it met early."""
+    sources = [_src(i) for i in (10, 20, 30, 40, 50)] + [_src(60, 1), _src(70, 1)]
+    cited = [10, 10, 60, 20, 70, 30, 40, 50]
+    order = _run([{"sources": sources, "sentences": _rows(*cited)}])[0]
+    assert [order.index(i) + 1 for i in cited] == [1, 1, 6, 2, 7, 3, 4, 5]
+    shuffled = [_src(i) for i in (50, 30, 10, 40, 20)] + [_src(70, 1), _src(60, 1)]
+    order = _run([{"sources": shuffled, "sentences": _rows(*cited)}])[0]
+    assert [order.index(i) + 1 for i in cited] == [1, 1, 6, 2, 7, 3, 4, 5], "the search's order never wins over first mention"

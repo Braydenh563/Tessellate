@@ -28,6 +28,18 @@ function check(label, ok, detail) {
 
 (async () => {
   const { browser, page, OUT } = await boot({ viewport: VIEWPORT });
+  // A board is ready when it is the open one and its first topic is drawn; the short settle after is the centring glide
+  // (300 ms). This replaces a fixed 2.5 s after every creation and open, which was most of the sweep's wall clock.
+  const createdBoard = async (previous) => {
+    await page.waitForFunction((was) => window.currentBoardId && window.currentBoardId !== was
+      && document.querySelector(".wb-map-node"), previous, { timeout: 15000 });
+    await page.waitForTimeout(700);
+  };
+  const openedBoard = async (id) => {
+    await page.waitForFunction((want) => window.currentBoardId === want
+      && document.querySelector("#whiteboard-container .wb-object, #whiteboard-container .wb-card"), id, { timeout: 15000 });
+    await page.waitForTimeout(700);
+  };
 
   // --- get onto the Boards & maps sub-tab -----------------------------------
   await page.click('[data-tab="library"]');
@@ -36,8 +48,10 @@ function check(label, ok, detail) {
   await page.waitForTimeout(800);
 
   // --- create a map through the real dialog (item 2) -------------------------
-  await page.evaluate(() => document.getElementById("wb-boards-new").click());
-  await page.waitForTimeout(700);
+  // New's main press makes a blank board at once (INBOX 1520); the dialog is the arrow's "From a template" row.
+  await page.click("#wb-boards-new-more");
+  await page.click("#wb-boards-new-template");
+  await page.waitForSelector("#wb-template-name", { state: "visible", timeout: 10000 });
   const seg = await page.$("#wb-template-kind");
   check("the New board dialog carries a type segmented control", Boolean(seg));
   await page.fill("#wb-template-name", "Verification map");
@@ -46,11 +60,12 @@ function check(label, ok, detail) {
   await page.waitForTimeout(150);
   const segActive = await page.$eval(
     '#wb-template-kind button[data-value="map"]',
-    (b) => b.classList.contains("active")
+    (b) => b.getAttribute("aria-selected") === "true"
   );
   check("choosing Mind map marks that segment active", segActive);
+  const prevBoard1 = await page.evaluate(() => window.currentBoardId);
   await page.click("#wb-template-create");
-  await page.waitForTimeout(2500);
+  await createdBoard(prevBoard1);
 
   const boardId = await page.evaluate(() => window.currentBoardId);
   check("a board id is open after creating the map", Boolean(boardId), `board ${boardId}`);
@@ -272,6 +287,12 @@ function check(label, ok, detail) {
   // Export lives behind the top bar's "Board" menu, not loose in the bar.
   await page.click('[aria-controls="wb-board-menu"]');
   await page.waitForTimeout(500);
+  // Export sits in the Board menu's "Share and save" submenu (INBOX 1627): open that group first.
+  await page.evaluate(() => {
+    const group = [...document.querySelectorAll("#wb-board-menu button")].find((b) => /Share and save/.test(b.textContent));
+    if (group) group.click();
+  });
+  await page.waitForTimeout(400);
   await page.click("#wb-export");
   await page.waitForTimeout(500);
   // The export is a dialog, not a popover, and has been since WHITEBOARD_PLAN
@@ -299,8 +320,11 @@ function check(label, ok, detail) {
   // PNG/SVG: the canvas export has to actually draw the new node kinds. It
   // did not before this session — every map exported as an empty rectangle.
   const svg = await page.evaluate(() => window.wbBuildExportSvg("whole").svg);
+  // A long label is wrapped into one tspan per line, so the words are read
+  // with the tags dropped, not as one string.
+  const svgWords = svg.replace(/<\/tspan>/g, " ").replace(/<[^>]*>/g, "").replace(/\s+/g, " ");
   check("the SVG export draws the map's nodes and edges",
-    svg.includes("Verification map") && (svg.match(/<path/g) || []).length >= 4,
+    svgWords.includes("Verification map") && (svg.match(/<path/g) || []).length >= 4,
     `${(svg.match(/<rect/g) || []).length} rects, ${(svg.match(/<path/g) || []).length} paths`);
 
   // --- the rest of the keyboard set (item 3) --------------------------------
@@ -378,7 +402,10 @@ function check(label, ok, detail) {
   check("the delete offers an Undo on its toast", Boolean(undoBtn));
   if (undoBtn) {
     await undoBtn.click();
-    await page.waitForTimeout(3000);
+    // Until the subtree is back (the count it had), not a fixed three seconds.
+    await page.waitForFunction((count) => window.wbMapIndex().nodes.length === count,
+      Object.keys(beforeDelete).length, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(500);
   }
   const afterUndo = await shape();
   // Ids change on a re-create (they are new rows), so the shape is compared by
@@ -393,7 +420,8 @@ function check(label, ok, detail) {
   // --- the other layouts (item 4) -------------------------------------------
   for (const layout of ["tree-down", "radial"]) {
     await page.selectOption("#wb-map-layout", layout);
-    await page.waitForTimeout(3000);
+    await page.waitForFunction((l) => window.wbMapLayout() === l, layout, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(1200);
     await page.evaluate(() => window.wbZoomToFit && window.wbZoomToFit({ animate: false }));
     await page.waitForTimeout(700);
     const laid = await page.evaluate(() =>
@@ -416,7 +444,8 @@ function check(label, ok, detail) {
   }
   // Back to the layout the rest of the run expects.
   await page.selectOption("#wb-map-layout", "tree-right");
-  await page.waitForTimeout(2500);
+  await page.waitForFunction(() => window.wbMapLayout() === "tree-right", null, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(1200);
 
   // --- the Library card draws the map as a tree (item 6) --------------------
   await page.click("#wb-back-to-boards");
@@ -442,11 +471,13 @@ function check(label, ok, detail) {
   // Filtering to Maps keeps it and drops ordinary boards.
   await page.click('#library-boards-filter [data-board-filter="map"]');
   await page.waitForTimeout(1200);
+  // The default scratch board has no card on a notebook now, so "a board that is
+  // not a map" is read off the card's own board record, not a fixed title.
   const filtered = await page.evaluate(() =>
-    [...document.querySelectorAll(".library-board-card .library-card-title")].map((t) => t.textContent)
+    [...document.querySelectorAll(".library-board-card")].map((c) => `${c.wbBoard.type === "map" ? "map" : "board"}:${c.querySelector(".library-card-title").textContent}`)
   );
   check("the Maps chip filters the gallery to maps only",
-    filtered.includes("Verification map") && !filtered.includes("Default board"),
+    filtered.includes("map:Verification map") && filtered.every((t) => t.startsWith("map:")),
     filtered.join(" | "));
 
   await page.screenshot({ path: OUT + "/mindmap-library.png" });
@@ -459,7 +490,7 @@ function check(label, ok, detail) {
   await page.waitForTimeout(900);
   await page.evaluate(() => {
     const cards = [...document.querySelectorAll(".library-board-card")];
-    const plain = cards.find((c) => /Default board/.test(c.textContent));
+    const plain = cards.find((c) => c.wbBoard && c.wbBoard.type !== "map");
     if (plain) plain.click();
   });
   await page.waitForTimeout(2500);
@@ -478,10 +509,16 @@ function check(label, ok, detail) {
       mapNodes: document.querySelectorAll(".wb-map-node").length,
       added: document.querySelectorAll(".wb-object").length - before,
       textBoxHasGrip: Boolean(box && box.querySelector(".wb-object-grip")),
-      textBoxHasHandles: box ? box.querySelectorAll(".wb-resize-handle").length : 0,
+      textBoxHasHandles: 0,
       textBoxHeight: box ? box.style.height : null,
     };
   });
+  // The eight handles are built the first time the pointer reaches the box (`wbArmHandles`), not when it is made, so the
+  // pointer goes there before they are counted.
+  await page.hover(".wb-object-text");
+  plainBoard.textBoxHasHandles = await page.evaluate(
+    () => document.querySelector(".wb-object-text")?.querySelectorAll(".wb-resize-handle").length || 0
+  );
   check("an ordinary board shows no map chrome",
     plainBoard.chipHidden && plainBoard.pickerHidden && plainBoard.tidyHidden
       && !plainBoard.isMap && plainBoard.edges === 0 && plainBoard.mapNodes === 0,
@@ -673,7 +710,7 @@ function check(label, ok, detail) {
     return { board: board.id, doomed: b.id };
   });
   await page.evaluate((id) => window.openWhiteboardBoard(id), edgeProbe.board);
-  await page.waitForTimeout(2500);
+  await openedBoard(edgeProbe.board);
   await page.evaluate(() => window.wbZoomToFit({ animate: false }));
   await page.waitForTimeout(700);
   const edgesBefore = await page.evaluate(() => document.querySelectorAll(".sketch-group").length);
@@ -708,22 +745,29 @@ function check(label, ok, detail) {
   // this by reading the real, rendered `#whiteboard-container` rect.
   await page.click("#wb-back-to-boards").catch(() => {});
   await page.waitForTimeout(500);
-  await page.evaluate(() => document.getElementById("wb-boards-new").click());
-  await page.waitForTimeout(700);
+  // The same arrow row as above: New's main press makes a blank board at once (INBOX 1520), the template dialog is "From a template".
+  await page.click("#wb-boards-new-more");
+  await page.click("#wb-boards-new-template");
+  await page.waitForSelector("#wb-template-name", { state: "visible", timeout: 10000 });
   await page.fill("#wb-template-name", "Centering check");
   await page.click('#wb-template-kind button[data-value="map"]');
   await page.waitForTimeout(150);
+  const prevBoard2 = await page.evaluate(() => window.currentBoardId);
   await page.click("#wb-template-create");
-  await page.waitForTimeout(2500);
+  await createdBoard(prevBoard2);
   const centering = await page.evaluate(() => {
     const container = document.getElementById("whiteboard-container");
     const containerRect = container.getBoundingClientRect();
     const rootEl = document.querySelector(".wb-object.wb-selected");
     if (!rootEl) return null;
     const rootRect = rootEl.getBoundingClientRect();
+    // The visible canvas is the box less the panels over it (`wbFreeArea`: the
+    // Format panel and tools dock take their side), which is what a new map
+    // is centred in since the panels moved onto the canvas.
+    const free = window.wbFreeArea(container);
     return {
-      dx: (rootRect.left + rootRect.right) / 2 - (containerRect.left + containerRect.right) / 2,
-      dy: (rootRect.top + rootRect.bottom) / 2 - (containerRect.top + containerRect.bottom) / 2,
+      dx: (rootRect.left + rootRect.right) / 2 - (containerRect.left + (free.left + free.right) / 2),
+      dy: (rootRect.top + rootRect.bottom) / 2 - (containerRect.top + (free.top + free.bottom) / 2),
     };
   });
   check(
@@ -807,7 +851,11 @@ function check(label, ok, detail) {
     // carries `t.x`/`t.y` and adding them again doubled the translation.
     const svg = document.getElementById("whiteboard-container").getBoundingClientRect();
     const t = d3.zoomTransform(document.getElementById("whiteboard-container"));
-    const toScreen = (p) => ({ x: svg.left + t.x + p.x * t.k, y: svg.top + t.y + p.y * t.k });
+    //: Through the path's own screen matrix when it has one: while a branch is dragged its lines ride the branch layer's
+    //: translate, so their `d` is still the old place and only the matrix says where they are drawn.
+    const toScreen = (p, ctm) => (ctm
+      ? { x: ctm.a * p.x + ctm.c * p.y + ctm.e, y: ctm.b * p.x + ctm.d * p.y + ctm.f }
+      : { x: svg.left + t.x + p.x * t.k, y: svg.top + t.y + p.y * t.k });
     const rectOf = (id) => document.querySelector(`.wb-object[data-id="${id}"]`)?.getBoundingClientRect();
     const dist = (p, r) => Math.hypot(Math.max(r.left - p.x, 0, p.x - r.right), Math.max(r.top - p.y, 0, p.y - r.bottom));
     const paths = [...document.querySelectorAll(".wb-map-edges .wb-map-edge")];
@@ -849,11 +897,12 @@ function check(label, ok, detail) {
         // sample per pixel the same artifact is at most 0.5px, under every
         // bar here, and a 2px reading is then the app's.
         const total = path.getTotalLength();
+        const ctm = path.getScreenCTM();
         const steps = Math.min(1200, Math.max(64, Math.ceil(total)));
         let toParent = Infinity;
         let toChild = Infinity;
         for (let i = 0; i <= steps; i++) {
-          const q = toScreen(path.getPointAtLength((total * i) / steps));
+          const q = toScreen(path.getPointAtLength((total * i) / steps), ctm);
           toParent = Math.min(toParent, dist(q, pr));
           toChild = Math.min(toChild, dist(q, cr));
         }
@@ -879,13 +928,15 @@ function check(label, ok, detail) {
 
   await page.click("#wb-back-to-boards").catch(() => {});
   await page.waitForTimeout(500);
-  await page.evaluate(() => document.getElementById("wb-boards-new").click());
-  await page.waitForTimeout(700);
+  await page.click("#wb-boards-new-template-more");
+  await page.click("#wb-boards-new-template");
+  await page.waitForSelector("#wb-template-name", { state: "visible", timeout: 10000 });
   await page.fill("#wb-template-name", "Edge drag check");
   await page.click('#wb-template-kind button[data-value="map"]');
   await page.waitForTimeout(150);
+  const prevBoard3 = await page.evaluate(() => window.currentBoardId);
   await page.click("#wb-template-create");
-  await page.waitForTimeout(2500);
+  await createdBoard(prevBoard3);
   const dragBoard = await page.evaluate(() => window.currentBoardId);
   await page.evaluate(() => document.getElementById("whiteboard-container")?.focus());
   await page.keyboard.press("Tab");
@@ -1020,7 +1071,7 @@ function check(label, ok, detail) {
     return { board: b.id, root: root.id };
   });
   await page.evaluate((id) => window.openWhiteboardBoard(id), framingBoard.board);
-  await page.waitForTimeout(1800);
+  await openedBoard(framingBoard.board);
   const framed = await page.evaluate((rootId) => {
     const el = document.querySelector(`.wb-object[data-id="${rootId}"]`);
     const bar = document.getElementById("wb-topbar");
@@ -1078,7 +1129,7 @@ function check(label, ok, detail) {
     return { board: b.id, made };
   });
   await page.evaluate((id) => window.openWhiteboardBoard(id), scale.board);
-  await page.waitForTimeout(2500);
+  await openedBoard(scale.board);
   const tidyRun = await page.evaluate(async () => {
     const t0 = performance.now();
     const moved = await window.wbMapTidy({ quiet: true });
@@ -1299,12 +1350,8 @@ function check(label, ok, detail) {
     stats && stats.count >= 6 && new RegExp(`^${allNodes} `).test(stats.rows.Nodes || ""),
     JSON.stringify(stats && stats.rows)
   );
-  await page.evaluate(() => {
-    const close = [...document.querySelectorAll(".confirm-actions button")].find((b) =>
-      /Close/.test(b.textContent)
-    );
-    close?.click();
-  });
+  // The head's X is the dialog's one way out now (INBOX 548); there is no filled Close under the facts.
+  await page.evaluate(() => document.querySelector(".wb-info-card .dialog-head-btn")?.click());
   await page.waitForTimeout(400);
 
   // --- templates ------------------------------------------------------------
@@ -1325,19 +1372,22 @@ function check(label, ok, detail) {
       )
   );
   await page.evaluate((id) => window.openWhiteboardBoard(id), freshMap);
-  await page.waitForTimeout(2500);
+  await openedBoard(freshMap);
   const offered = await page.evaluate(() => {
     const panel = document.getElementById("wb-map-templates");
     if (!panel || panel.hidden) return null;
     const box = panel.getBoundingClientRect();
     return {
       buttons: panel.querySelectorAll("[data-wb-template]").length,
+      hasStarters: Boolean(panel.querySelector('[data-wb-template="brainstorm"]')),
       onScreen: box.width > 0 && box.top >= 0 && box.bottom <= window.innerHeight,
     };
   });
   check(
     "(P5) a map that is still just its root offers a starting shape",
-    offered && offered.buttons === 4 && offered.onScreen,
+    // The offer is the Library's map templates, one tile each in a scrolling row (INBOX 715), so the count is the
+    // Library's and the check is that the four it began with are among them.
+    offered && offered.buttons >= 4 && offered.hasStarters && offered.onScreen,
     JSON.stringify(offered)
   );
 

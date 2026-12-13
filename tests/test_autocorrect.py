@@ -21,10 +21,11 @@ from pathlib import Path
 import pytest
 
 from tests import _js_scope
+from tests._app_js import documents_text, index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
-INDEX = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 #: autocorrect.js is one closure now (ranked row 37a); the tests call its private names, so they read it as it was before it was wrapped (`_js_scope.unwrapped`): same code, same assertions.
 SOURCE = _js_scope.unwrapped((JS / "autocorrect.js").read_text(encoding="utf-8"))
 
@@ -36,6 +37,13 @@ SERVED = {
     "entry-content", "entry-title", "quick-note-text", "chat-input", "question",
     "graph-new-content", "graph-new-note-title", "graph-popup-content",
     "draft-text", "draft-thoughts", "doc-title", "reminder-magic", "reminder-text",
+    #: The other single-line prose inputs (L-world-class-1): the capture card (its own body carries it),
+    #: the help chat, the editor's ask and rewrite lines, the draft refine
+    #: line, a bookmark's title and note, a memory and the skill and
+    #: template descriptions.
+    "help-chat-input", "doc-assist-question", "doc-ai-instruction",
+    "draft-instruction", "bookmark-title-input", "bookmark-note-input", "memory-new",
+    "skill-description", "template-description",
 }
 
 
@@ -52,6 +60,8 @@ def test_the_prose_boxes_carry_it():
     assert set(_tagged()) == SERVED
     edit = (JS / "note-edit-panels.js").read_text(encoding="utf-8")
     assert edit.count("dataset.autocorrect") == 2
+    #: A reminder's edit form builds its text input in script.
+    assert "dataset.autocorrect" in (JS / "reminder-edit.js").read_text(encoding="utf-8")
 
 
 def test_never_in_code_links_tags_or_search():
@@ -80,7 +90,7 @@ def test_one_switch_in_settings_on_by_default(client):
 def test_it_loads_on_the_first_focus_of_a_box_it_serves():
     wiring = (JS / "wiring.js").read_text(encoding="utf-8")
     assert 'lazyScript("/js/autocorrect.js")' in wiring
-    docs = (JS / "documents.js").read_text(encoding="utf-8")
+    docs = documents_text()
     #: The note boxes are CodeMirror once mounted; a typed change is handed
     #: over as an event rather than a call into a file that may not be in.
     assert '"note-typed"' in docs and '"note-typed"' in SOURCE
@@ -164,7 +174,7 @@ def test_the_dictionary_and_a_word_put_back_are_never_rewritten():
 
 
 def test_the_table_holds_the_editors_and_the_owners_typos():
-    docs = (JS / "documents.js").read_text(encoding="utf-8")
+    docs = documents_text()
     #: Audit 1031 N42: the documents' own copy (42 rows, which had drifted from this
     #: table's 89) is gone; the editor's rows are this table's first block, kept by name.
     assert "const DOC_AUTOCORRECT = AUTOCORRECT_TYPOS;" in docs
@@ -227,7 +237,7 @@ def test_the_document_editor_shows_the_same_underline_and_menu():
     # hands its correction to autocorrect.js (`autocorrectShow`), which draws the
     # underline over the CodeMirror view and offers Keep, Put back, Edit. Ctrl+Z
     # stays the document's own (its history step), so the entry is `native`.
-    docs = (JS / "documents.js").read_text(encoding="utf-8")
+    docs = documents_text()
     fn = docs[docs.index("function docAutocorrectAt(") :]
     fn = fn[: fn.index("\n}\n")]
     assert 'lazyScript("/js/autocorrect.js")' in fn

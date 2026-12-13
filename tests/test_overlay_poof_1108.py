@@ -193,7 +193,7 @@ def test_the_runner_takes_up_a_carried_trip_and_reports_its_arrival() -> None:
     handed to `on_place` once."""
     import time
 
-    from tests.test_overlay_runner import _pump, make
+    from tests.test_overlay_runner import _pump, make, wait_for
 
     r, fake, clock, *_ = make(home=(1500, 920))
     places: list[tuple[int, int]] = []
@@ -203,8 +203,15 @@ def test_the_runner_takes_up_a_carried_trip_and_reports_its_arrival() -> None:
     try:
         assert r.engine.home_x == 300.0 and (r.engine.goal or r.engine.pending or r.engine.warp or r.engine.edge_plan)
         r.show()
-        _pump(r, fake, clock, 40.0, until=lambda: bool(places))
-        time.sleep(0.05)
+        # `_pump` gives up when the runner's thread does not ask for a tick within half a wall second, which a
+        # loaded CI runner can miss (the arrival was then never pumped to: `[]`). Keep pumping the same fake budget
+        # until the arrival or a generous wall deadline, then wait for the hand-off instead of sleeping on it.
+        used = 0.0
+        deadline = time.monotonic() + 30.0
+        while not places and used < 40.0 and time.monotonic() < deadline:
+            used += _pump(r, fake, clock, 40.0 - used, until=lambda: bool(places))
+        assert wait_for(lambda: bool(places), 5.0), places
+        time.sleep(0.05)  # a second arrival, if there were one, would land by now
         assert len(places) == 1 and abs(places[0][0] - 300) < 40, places
     finally:
         r.stop()

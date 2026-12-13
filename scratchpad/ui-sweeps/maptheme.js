@@ -47,11 +47,11 @@ const show = (o) => console.log("    " + JSON.stringify(o));
   await page.click('[data-tab="library"]');
   await page.waitForTimeout(700);
   await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
-  await page.waitForTimeout(1200);
+  await page.waitForFunction(() => typeof window.initWhiteboard === "function" && typeof window.wbFormatSyncSoon === "function", null, { timeout: 30000 });
   await page.evaluate(async () => {
     const v = document.getElementById("library-view-whiteboard");
     for (const s of document.querySelectorAll('[id^="library-view-"]')) s.classList.toggle("hidden", s !== v);
-    await initWhiteboard();
+    await ensureModule('boards'); await initWhiteboard();
   });
   await page.waitForTimeout(500);
 
@@ -315,9 +315,12 @@ const show = (o) => console.log("    " + JSON.stringify(o));
   //: own two (branch colours and font) in a fourth, first; since §14 the
   //: hierarchy select above them (decision 39), a tenth select; and since
   //: then the scope select ("whose look the rows set") and spacing: twelve
-  //: selects (listed in `labels`) and three switches.
-  check("fifteen fields in four named groups, from the recipe index's own rows",
-    dialog.selects === 12 && dialog.checks === 3 && dialog.heads.length === 4,
+  //: selects (listed in `labels`); the switches are Colour every level, Show a
+  //: legend, Bold, Italic and Dashed (the legend and Dashed arrived after the
+  //: count of three was written), so seventeen fields in all; and since
+  //: L-mindmap-1 the "Saved looks" select at the top, a thirteenth.
+  check("eighteen fields in four named groups, from the recipe index's own rows",
+    dialog.selects === 13 && dialog.checks === 5 && dialog.heads.length === 4,
     `${dialog.selects} selects, ${dialog.checks} switches, ${(dialog.heads || []).join(" | ")}`);
   check("and it fits without scrolling at this size",
     !dialog.overflows && dialog.viewMenuClosed,

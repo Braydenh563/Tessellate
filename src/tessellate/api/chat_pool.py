@@ -13,27 +13,34 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import date
-from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, librarian, neighbours, question_noise
+from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
-from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
+from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
+from tessellate.api import chat_items, study_sets
 from tessellate.core import deps
-from tessellate.core.database import Category, Entry, like_escape, LIKE_ESCAPE, MediaUpload
+from tessellate.core.database import Entry, like_escape, writes
+from tessellate.repo import chat_pool as chat_pool_repo
+from tessellate.repo import memberships
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relations as relations_repo
 from tessellate.repo import tags as tags_repo
 from tessellate.entry import manager
 from tessellate.entry import manager_text
-from tessellate.search import engine, search_manager
+from tessellate.search import engine, search_manager, window_count
 
 
 #: A topic asked about as a whole reads this many notes (INBOX 787): "games
 #: notes" answered from the five a similarity search ranked counted five, and
 #: the overview says how many there are.
 OVERVIEW_LIMIT = 24
+
+#: The notes a time window reads (`search_manager.entries_between`'s default limit).
+WINDOW_POOL = 40
 
 #: How far the count of a topic's notes looks past the pool (never read, only counted).
 POOL_COUNT_LIMIT = 500
@@ -51,11 +58,10 @@ _GLOSSARY: dict[str, object] = {"key": None, "terms": {}}
 def _glossary(session: Session) -> dict[str, str]:
     """`ai/glossary.learn` over every note (CHAT_PLAN B7): "CC" is Cloud
     Computing because the notes say so, or name it in full beside it."""
-    live = Entry.is_deleted == False  # noqa: E712
-    key = session.execute(select(func.count(Entry.id), func.max(Entry.updated_at)).where(live)).one()
-    if _GLOSSARY["key"] != tuple(key):
-        texts = session.execute(select(Entry.content).where(live)).scalars()
-        _GLOSSARY.update(key=tuple(key), terms=glossary.learn(texts))
+    key = (writes(Entry), *chat_pool_repo.glossary_key(session))
+    if _GLOSSARY["key"] != key:
+        texts = chat_pool_repo.live_texts(session)
+        _GLOSSARY.update(key=key, terms=glossary.learn(texts))
     return _GLOSSARY["terms"]  # type: ignore[return-value]
 
 
@@ -66,15 +72,41 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
     for a topic asked about as a whole, its notes by keyword and by tag."""
     from tessellate.ai import composer_overview
 
-    extra = _picture_notes(session, composer.subject_terms(question))
+    extra = _picture_notes(session, composer.subject_terms(question)) + _decision_notes(session, question)
     subject = composer_overview.topic(question)
     if subject:
         #: The notes filed under the subject (its category, its tag) come first:
         #: a keyword rank by how often a word repeats put a note that says
         #: "reading" nine times above the Books note (audit 1031 C4).
         filed = _filed_under(session, composer.subject_terms(subject), POOL_COUNT_LIMIT)
-        said = filed + search_manager.keyword_search(session, subject, limit=POOL_COUNT_LIMIT)
+        said = filed + search_manager.keyword_search(session, subject, limit=POOL_COUNT_LIMIT, related=True)
         extra += said if len({e.id for e in said}) >= 2 else said + _by_synonym(session, subject)
+    out = _merged(session, entries, extra, scope)
+    #: Two or more notes filed under the topic go before the ones that only share a word of it:
+    #: an IT note saying "skills" ranked above four notes in Social Connections (the owner, 2026-12-07).
+    if subject and len(filed_ids := {e.id for e in filed}) >= 2:
+        out.sort(key=lambda e: e.id not in filed_ids)
+    kept = out[: max(len(entries), OVERVIEW_LIMIT)]
+    #: The pool stays at OVERVIEW_LIMIT, but the lead counts the notes there are.
+    if subject and kept and len(out) > len(kept):
+        kept[0]._overview_pool = (len(out), len(kept))  # noqa: SLF001  # read by `_chat_payload`
+    return kept
+
+
+#: "what did I decide about the reporting service": the note that reverses a decision need not say
+#: "decide" ("Changed my mind: we use Postgres"), and the search wanted every word (L-chat-485).
+_DECISION_ASKED = re.compile(r"\b(?:decid(?:e|ed|ing)|decisions?|settled? on|cho(?:ose|se|sen)|choice)\b", re.I)
+
+
+def _decision_notes(session: Session, question: str) -> list:
+    """For a decision question, every note naming its subject, so the composer's supersede sees the newest."""
+    terms = [t for t in composer.subject_terms(question) if not _DECISION_ASKED.fullmatch(t)] if _DECISION_ASKED.search(question) else []
+    hits = search_manager.keyword_search(session, " ".join(terms), limit=OVERVIEW_LIMIT) if terms else []
+    return [e for e in hits if _holds_every(e.content, terms)]
+
+
+def _merged(session: Session, entries: list, extra: list, scope: str) -> list:
+    """The retrieved notes, then each extra one not already there, readable and in scope."""
     seen = {entry.id for entry in entries}
     out = list(entries)
     for entry in extra:
@@ -86,11 +118,7 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
         if entry.id not in seen and not entry.is_deleted and not entry.is_private:
             seen.add(entry.id)
             out.append(entry)
-    kept = out[: max(len(entries), OVERVIEW_LIMIT)]
-    #: The pool stays at OVERVIEW_LIMIT, but the lead counts the notes there are.
-    if subject and kept and len(out) > len(kept):
-        kept[0]._overview_pool = (len(out), len(kept))  # noqa: SLF001  # read by `_chat_payload`
-    return kept
+    return out
 
 
 #: Notes read for "the topic whole" come from the first of the retrieved
@@ -114,27 +142,21 @@ def _with_neighbours(session: Session, question: str, entries: list, scope: str 
     rows = tags_repo.tagged(session, limit=2000)
     chosen = neighbours.pick([e.id for e in entries[:NEIGHBOUR_SEEDS]], rows)
     have = {e.id for e in entries}
-    extra = [session.get(Entry, i) for i in chosen if i not in have]
+    extra = [notes_repo.find(session, i) for i in chosen if i not in have]
     return entries + [e for e in extra if e is not None]
 
 
 def _with_open(session: Session, question: str, entries: list) -> list:
     """For "what do I need to buy" and "what's left", the notes that hold
-    something still open: an unticked box, "still to" or "need to", and, for
+    something outstanding: an unticked box, "still to" or "need to", and, for
     buying, the shopping notes by tag or category. Search by the words of the
     question ("buy") finds none of them."""
     clauses = [Entry.content.like("%- [ ]%"), Entry.content.like("%still to %"), Entry.content.like("%need to %")]
     if re.search(r"\b(buy|shop|get)\b", question, re.I):
         shops = ("grocer", "shopping", "shop list")
         clauses += tags_repo.mentioning(list(shops))
-        named = select(Category.id).where(or_(*(func.lower(Category.name).like(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in shops)))
-        clauses.append(Entry.category_id.in_(named))
-    found = session.scalars(
-        select(Entry)
-        .where(Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == False, or_(*clauses))  # noqa: E712
-        .order_by(Entry.created_at.desc())
-        .limit(NEIGHBOUR_ROOM)
-    )
+        clauses.append(memberships.in_any_category(chat_pool_repo.category_ids_named(f"%{like_escape(w)}%" for w in shops)))
+    found = chat_pool_repo.outstanding(session, clauses, NEIGHBOUR_ROOM)
     have = {e.id for e in entries}
     return entries + [e for e in found if e.id not in have]
 
@@ -159,15 +181,8 @@ def _filed_under(session: Session, terms: list[str], limit: int = OVERVIEW_LIMIT
     clauses = tags_repo.mentioning(words, whole_start=True)
     #: A word at the start of the name or after a space in it ("study" is in "Courses & study").
     said = [like_escape(w.rstrip("s")) for w in words]
-    named = select(Category.id).where(or_(*(func.lower(Category.name).like(pattern, escape=LIKE_ESCAPE) for w in said for pattern in (f"{w}%", f"% {w}%"))))
-    clauses.append(Entry.category_id.in_(named))
-    query = (
-        select(Entry)
-        .where(Entry.is_deleted == False, Entry.is_private == False, or_(*clauses))  # noqa: E712
-        .order_by(Entry.created_at.desc())
-        .limit(limit)
-    )
-    return list(session.scalars(query))
+    clauses.append(memberships.in_any_category(chat_pool_repo.category_ids_named(pattern for w in said for pattern in (f"{w}%", f"% {w}%"))))
+    return chat_pool_repo.filed_under(session, clauses, limit)
 
 
 def _picture_notes(session: Session, terms: list[str]) -> list:
@@ -176,14 +191,10 @@ def _picture_notes(session: Session, terms: list[str]) -> list:
     words = [t.lower() for t in terms if len(t) >= 3][:4]
     if not words:
         return []
-    said = func.lower(func.coalesce(MediaUpload.caption, "") + " " + func.coalesce(MediaUpload.vision_ocr_text, "") + " " + func.coalesce(MediaUpload.ocr_text, ""))
-    names = list(session.scalars(
-        select(MediaUpload.filename).where(*(said.like(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in words)).limit(PICTURE_MATCHES)
-    ))
+    names = chat_pool_repo.picture_filenames(session, words, PICTURE_MATCHES)
     if not names:
         return []
-    holding = or_(*(Entry.content.like(f"%{like_escape(name)}%", escape=LIKE_ESCAPE) for name in names))
-    return list(session.scalars(select(Entry).where(Entry.is_deleted == False, holding).limit(PICTURE_MATCHES)))  # noqa: E712
+    return chat_pool_repo.notes_naming(session, names, PICTURE_MATCHES)
 
 
 @dataclass
@@ -209,6 +220,12 @@ class _Found:
     as_of_then: dict = field(default_factory=dict)
     #: The days a time recall asked about, so the documents made then are read beside the notes.
     window: tuple | None = None
+    #: Notes written before the window and edited in it (L-chat-310).
+    changed: set = field(default_factory=set)
+    #: Files, images, recordings and the other stored items the question's words match (`chat_items.matched`).
+    items: list = field(default_factory=list)
+    #: This chat's earlier questions, so the saved chat they are in is not listed as a match (L-chat-664).
+    said: tuple = ()
 
 
 @dataclass
@@ -225,6 +242,23 @@ class _NoteCtx:
     as_of: "date | None"
     #: Category names for every entry in one query, not one per note.
     category_names: dict = field(default_factory=dict)
+    #: The categories a person also put each note in (L-world-class-173).
+    also_in: dict = field(default_factory=dict)
+
+
+def _mark_cut(session: Session, pool: list, window: tuple, archived: bool, changed: bool = False) -> None:
+    """A window pool cut at the 40 notes read: the first note carries how many the window holds, so the
+    answer says "199" and not "40" (L-general-468; read by `_chat_payload`, `composer_overview.pooled`)."""
+    if len(pool) >= WINDOW_POOL and (total := window_count.count_between(session, window[0], window[1], archived, changed)) > len(pool):
+        pool[0]._overview_pool = (total, len(pool))  # noqa: SLF001
+
+
+def mark_open_category(session: Session, attached: list, notes: list[dict]) -> None:
+    """"What is in Uncategorised": the open category's notes are read OVERVIEW_LIMIT at a time, so the first
+    note carries how many the category holds (L-general-468; read by `composer_overview.pooled`)."""
+    names = {manager.category_name_for(session, e) for e in attached} if len(attached) == OVERVIEW_LIMIT else set()
+    if len(names) == 1 and notes and (total := window_count.count_in_category(session, names.pop())) > len(attached):
+        notes[0]["overview_pool"] = [total, len(attached)]
 
 
 def _in_window(found: _Found, session: Session, asked, question: str) -> None:  # noqa: ANN001
@@ -232,7 +266,9 @@ def _in_window(found: _Found, session: Session, asked, question: str) -> None:  
     only words are its window and the question's verb."""
     archived = question_noise.asks_archived(question)
     if asked.kind == "recall":
-        found.entries = search_manager.entries_between(session, asked.window[0], asked.window[1], archived=archived)
+        found.entries = search_manager.entries_between(session, asked.window[0], asked.window[1], archived=archived, changed=True)
+        found.changed = {e.id for e in found.entries if not (e.created_at and asked.window[0] <= e.created_at.date() <= asked.window[1])}
+        _mark_cut(session, found.entries, asked.window, archived, changed=True)
     else:
         #: "How much did I save in October": the question's own verb is no
         #: term, so nothing was searched; the window's notes are the pool the
@@ -240,6 +276,8 @@ def _in_window(found: _Found, session: Session, asked, question: str) -> None:  
         stems = composer_intent.window_verb_stems(question, asked.window_phrase)
         window = search_manager.entries_between(session, asked.window[0], asked.window[1], limit=1000 if stems else 40, archived=archived)
         found.entries = [e for e in window if composer_intent.holds_any(stems, e.content or "")][:40] if stems else window
+        if not stems:
+            _mark_cut(session, window, asked.window, archived)
     found.mode, found.connected_ids, found.match_info, found.when_phrase = "window", set(), {}, asked.window_phrase
     found.window = asked.window
 
@@ -305,11 +343,7 @@ def _titled_entry(session: Session, side: str):  # noqa: ANN202
     core = re.sub(r"^(?:the|my|our)\s+|\s+notes?$", "", " ".join(side.lower().split()), flags=re.I).strip()
     if len(core) < 3:
         return None
-    rows = session.scalars(
-        select(Entry).where(
-            Entry.content.ilike(f"#%{like_escape(core)}%", escape=LIKE_ESCAPE), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False),
-        ).limit(20)
-    ).all()
+    rows = chat_pool_repo.titled_like(session, core, 20)
     return next((e for e in rows if re.sub(r"^(?:the|a|an)\s+", "", composer_frame.note_title(e.content).lower().strip()) == core), None)
 
 
@@ -371,7 +405,6 @@ def _records_beside(session: Session, question: str, attached: list, locale: str
     return [e for e in _with_records(session, question, list(attached), locale) if e.id not in have]
 
 
-_CHECKBOX = re.compile(r"^\s*[-*]\s*\[[ xX]\]", re.M)
 
 
 def _whole_pool(session: Session, question: str, found: _Found) -> None:
@@ -384,27 +417,20 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
     if composer_money.asks(question) or composer_sum.asks_most(question):
         holds = lambda text: composer_money.records_amounts(text) or composer_sum.holds_amount(question, text)  # noqa: E731
     elif composer_slots.asks_state(question):
-        holds, mode = (lambda text: bool(_CHECKBOX.search(text))), "checklist"  # noqa: E731
+        holds, mode = (lambda text: bool(line_kind.TASK_LINE.search(text))), "checklist"  # noqa: E731
+    elif composer_intent.asks_most_named(question):
+        #: "Who do I mention most" counts over the whole notebook, never the one note that says "mention" (L-chat-470).
+        if named := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), lambda text: bool(text.strip())):
+            found.entries = named
+        return
     else:
         return
-    if recorded := _scan_notes(session, holds):
+    #: One scanner for every whole-notebook pool (`composer_money.recorded_notes`, L-chat-506).
+    if recorded := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), holds):
         found.entries = recorded
         found.mode, found.connected_ids, found.match_info = mode, set(), {}
 
 
-def _scan_notes(session: Session, holds) -> list:  # noqa: ANN001
-    """The newest notes `holds` is true of, page by page and stopping at the
-    scan's hit cap, never at the first page (a notebook past 400 notes
-    answered "no amounts"; second eye F1)."""
-    found: list = []
-    offset = 0
-    while len(found) < composer_money.SCAN_HITS:
-        page = manager.list_entries(session, limit=composer_money.SCAN_PAGE, offset=offset)
-        found += [e for e in page if holds(e.content or "")]
-        if len(page) < composer_money.SCAN_PAGE:
-            break
-        offset += composer_money.SCAN_PAGE
-    return found[: composer_money.SCAN_HITS]
 
 
 def _composer_reads(question: str) -> bool:
@@ -432,8 +458,10 @@ def _note_content(ctx: _NoteCtx, entry) -> str:  # noqa: ANN001
         # worth the extra characters: doing this for all ten search hits would
         # spend the notes budget on pictures nobody asked about.
         return f"{content}{_media_readings(session, content)}{_attachment_readings(session, entry.id)}"
+    #: A picture held as an attached file, by its stored caption (phase 5 d).
+    held = _file_pictures(ctx.files_on.get(entry.id, []))
     if _mostly_pictures(content):
-        return f"{content}{_media_readings(session, content)}"
+        return f"{content}{_media_readings(session, content)}{held}"
     if _MEDIA_REF.search(content or ""):
         #: **A picture's caption is the note's content** (CHAT_PLAN decision
         #: 37; the owner: "Note captions arent counted as note content"): every
@@ -441,8 +469,8 @@ def _note_content(ctx: _NoteCtx, entry) -> str:  # noqa: ANN001
         #: each, so an answer can quote the caption. The text read in them stays
         #: for a note that is mostly pictures or was picked by hand: it can run
         #: to pages.
-        return f"{content}{_media_readings(session, content, captions_only=True)}"
-    return content
+        return f"{content}{_media_readings(session, content, captions_only=True)}{held}"
+    return f"{content}{held}" if held else content
 
 
 def _document_row(document, session: Session | None = None) -> dict:  # noqa: ANN001
@@ -474,17 +502,74 @@ def _stats_out(stats) -> dict | None:  # noqa: ANN001
     return {"kind": stats.kind, "text": stats.text, "facts": stats.facts, "offer": stats.offer}
 
 
-def _raw_results(session: Session, found: _Found) -> list:
-    from tessellate.api.routes_entries import _to_out_bulk  # avoids a route-module cycle
+def _raw_results(session: Session, found: _Found, notes: list[dict] | None = None) -> list:
+    from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
 
     rows = []
-    #: In a fixed number of queries: one `_to_out` per note was five queries
+    #: In a fixed number of queries: one `to_out` per note was five queries
     #: each, 120 for a 24-note answer (2026-11-02).
-    for entry, out in zip(found.entries, _to_out_bulk(session, list(found.entries)), strict=True):
+    for entry, out in zip(found.entries, to_out_bulk(session, list(found.entries)), strict=True):
         if entry.id in found.as_of_then:
             out = out.model_copy(update={"content": found.as_of_then[entry.id].text})
         rows.append(out)
-    return rows
+    #: Every kind, not only notes (the owner, 2026-12-13): the documents the answer read and the
+    #: items the question matched. Where the note search fell back to the newest notes, they lead.
+    items = _source_boards(session, found, notes or []) + chat_items.document_rows(session, notes or []) + found.items
+    return items + rows if found.mode in ("recent", "none") else rows + items
+
+
+#: A grounding row's kinds that are rows of the notes table (a board and a map are too).
+_NOTE_ROW_KINDS = (None, "", "note", "board", "map")
+
+
+def named_rows(session: Session, events: list | None) -> list:
+    """The notes an answer the app wrote itself names (its grounding rows), as
+    Ask's Matching records. "notes with a table" hid the column (the owner,
+    2026-12-13): the app's own reader answered, so no search ran and nothing was
+    listed beside an answer that named two. Never a private or deleted note; a
+    document's row has another table's id."""
+    from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
+
+    found = [e for e in (notes_repo.find(session, i) for i in _grounded_note_ids(events))
+             if e is not None and not e.is_deleted and not e.is_private]
+    rows = list(to_out_bulk(session, found)) if found else []
+    #: And the documents it names (the owner, 2026-12-13: "not just notes").
+    docs = [{"id": i, "kind": "document"} for i in _grounded_ids(events, ("document",))]
+    return rows + chat_items.document_rows(session, docs)
+
+
+def _grounded_note_ids(events: list | None) -> list[int]:
+    """The note ids of an answer's grounding rows, once each, in order."""
+    return _grounded_ids(events, _NOTE_ROW_KINDS)
+
+
+def _grounded_ids(events: list | None, kinds: tuple) -> list[int]:
+    """The ids of an answer's grounding rows of these kinds, once each, in order."""
+    rows = [row for event in events or [] if isinstance(event, dict) and event.get("type") == "grounding"
+            for row in event.get("sentences") or [] if isinstance(row, dict)]
+    ids = (row.get("note_id") for row in rows if row.get("kind") in kinds)
+    return list(dict.fromkeys(i for i in ids if isinstance(i, int)))
+
+
+def name_records(prepared: dict, session: Session, early: list | None) -> dict:
+    """When the app's own reader answered, nothing was searched, so the notes
+    the answer names are its records, under the mode "named"."""
+    if early is not None and not prepared["raw_results"] and (named := named_rows(session, early)):
+        prepared.update(raw_results=named, search_mode="named")
+    return prepared
+
+
+def _source_boards(session: Session, found: _Found, notes: list[dict]) -> list:
+    """The maps and boards the answer read, as rows of `raw_results` so Ask draws
+    each as a map or board card with an open link (L112, the owner's taken
+    recommendation). Only the ones `_with_sources` brought in: attached ones are
+    the person's own pick and keep their own chip."""
+    from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
+
+    have = {e.id for e in found.entries}
+    ids = [n["id"] for n in notes if n.get("kind") in ("map", "board") and not n.get("attached") and n["id"] not in have]
+    boards = [e for e in (notes_repo.find(session, i) for i in dict.fromkeys(ids)) if e is not None and not e.is_deleted and not e.is_private]
+    return list(to_out_bulk(session, boards)) if boards else []
 
 
 def _chat_payload(session: Session, found: _Found, notes: list[dict], config, as_of) -> dict:  # noqa: ANN001
@@ -501,11 +586,13 @@ def _chat_payload(session: Session, found: _Found, notes: list[dict], config, as
         #: matched, said with the answer.
         "meaning_loading": found.meaning_loading,
         "meaning_off": found.meaning_off,
-        "raw_results": _raw_results(session, found),
+        "raw_results": _raw_results(session, found, notes),
         #: The day asked about and, per note, the revision its text came from
         #: (None for a note that read the same then as now).
         "as_of": as_of.isoformat() if as_of is not None else None,
         "as_of_revisions": {str(i): then.revision_id for i, then in found.as_of_then.items()},
+        #: When each note's version then was written: Ask groups the cards by its month (H8).
+        "as_of_written": {str(i): then.since.isoformat() if then.since else None for i, then in found.as_of_then.items()},
         #: Words for each retrieved note's pictures, for the thumbnails an
         #: answer draws beside a citation (INBOX 502, `_picture_alts`).
         "picture_alts": _picture_alts(session, found.entries),
@@ -524,6 +611,18 @@ def _chat_payload(session: Session, found: _Found, notes: list[dict], config, as
         # switch is off: `librarian.profile_from_config` decides.
         "profile": librarian.profile_from_config(config),
     }
+
+
+def _link_counts(session: Session, ids: list[int]) -> dict[int, int]:
+    """Every stored link of each note, not only those among the shown notes, so
+    "which notes are linked" counts a link whose other end was not retrieved
+    (deep audit 1212 row 6)."""
+    others: dict[int, set[int]] = {i: set() for i in ids}
+    for a, b in relations_repo.touching_any(session, set(ids)):
+        for end, other in ((a, b), (b, a)):
+            if end in others and other != end:
+                others[end].add(other)
+    return {i: len(o) for i, o in others.items()}
 
 
 def _frame_matches(session: Session, question: str, notes: list[dict], match_info: dict, mode: str) -> None:
@@ -549,8 +648,10 @@ def _frame_matches(session: Session, question: str, notes: list[dict], match_inf
         if reason:
             reasons[a].setdefault(b, reason)
             reasons[b].setdefault(a, reason)
+    others = _link_counts(session, ids)
     for note in notes:
         note["linked_to"] = linked[note["id"]]
+        note["link_count"] = others[note["id"]]
         #: What the person wrote of each link, for "why did I link these" (audit 1031 C49).
         note["link_reasons"] = reasons[note["id"]]
     for key, reason in composer_frame.reasons(question, notes, mode).items():
@@ -576,10 +677,7 @@ def _named_rows(session: Session, question: str) -> list[dict]:
 MATCHED_SOURCES = 3
 
 
-def _holds_every(text: str, terms: list[str]) -> bool:
-    """Every term is a word (or the start of one) in `text`."""
-    words = re.findall(r"[a-z0-9]+", (text or "").lower())
-    return all(any(w.startswith(t.lower()) for w in words) for t in terms)
+_holds_every = chat_items.holds_every
 
 
 def _board_rows(boards: list[dict], terms: list[str] | None = None) -> list[dict]:
@@ -592,7 +690,8 @@ def _board_rows(boards: list[dict], terms: list[str] | None = None) -> list[dict
         title = head.split(": ", 1)[-1].splitlines()[0]
         if terms is not None and not _holds_every(f"{title} {outline}", terms):
             continue
-        row["content"] = f"# {title}\n\n{outline}"
+        #: An empty board's "(empty: no nodes yet)" is a note for a model, never a line to quote: it is its title alone.
+        row["content"] = title if outline.startswith("(empty") else f"# {title}\n\n{outline}"
         kept.append(row)
     return kept
 
@@ -602,14 +701,25 @@ def _holding(session: Session, hits: list, terms: list[str], skip: set[tuple[str
     kept only where its text holds every term."""
     docs, boards = [], []
     for hit in hits:
-        if ("document" if hit.kind == "document" else "board", hit.ref_id) in skip:
+        #: A snippet is indexed as code too, but its id is the board library's, not a document's.
+        if hit.kind == "code" and hit.source != chat_items.DOCUMENT_SOURCES["code"]:
             continue
-        doc = documents_repo.find(session, hit.ref_id) if hit.kind == "document" else None
-        if doc is not None and doc.deleted_at is None and _holds_every(f"{doc.title} {doc.content}", terms):
+        is_doc = hit.kind in chat_items.DOCUMENT_KINDS
+        if ("document" if is_doc else "board", hit.ref_id) in skip:
+            continue
+        doc = documents_repo.find(session, hit.ref_id) if is_doc else None
+        #: A quiz or deck made from the notes is the app's, not something the person wrote: never a source
+        #: for "what do I know" (L-chat-477); named by its title it still comes in (`_named_rows`).
+        if doc is not None and doc.deleted_at is None and not study_sets.marked(doc) and _holds_every(f"{doc.title} {doc.content}", terms):
             docs.append(doc)
-        elif hit.kind != "document":
+        elif not is_doc:
             boards.append(hit.ref_id)
     return docs, boards
+
+
+def question_terms(question: str) -> list[str]:
+    """The question's own words, without the asking ones ("tell", "about")."""
+    return [t for t in search_manager._meaningful_terms(question or "") if t not in composer_ask._ASKING_WORDS]  # noqa: SLF001
 
 
 def _matched_rows(session: Session, question: str, skip: set[tuple[str, int]]) -> list[dict]:
@@ -620,10 +730,11 @@ def _matched_rows(session: Session, question: str, skip: set[tuple[str, int]]) -
     partial match does not bring a source in. Read as the named ones are, so
     the answer says the kind ("on your Cloud map"). `skip` holds
     (document or board, id) pairs already in."""
-    terms = [t for t in search_manager._meaningful_terms(question or "") if t not in composer_ask._ASKING_WORDS]  # noqa: SLF001
+    terms = question_terms(question)
     if not terms or len(question or "") > 300:
         return []
-    hits = engine.search(session, " ".join(terms), kinds=["board", "map", "document"], limit=8, hybrid=False)
+    #: A diagram and a code file are documents too (the owner, 2026-12-13: "also diagrams").
+    hits = engine.search(session, " ".join(terms), kinds=["board", "map", *chat_items.DOCUMENT_KINDS], limit=8, hybrid=False)
     docs, boards = _holding(session, hits, terms, skip)
     rows = [_document_row(d, session) for d in docs] + _board_rows(_attached_boards(session, boards), terms)
     for row in rows:
@@ -642,17 +753,23 @@ def _window_documents(session: Session, found: "_Found") -> list[dict]:
     too (INBOX 1739). Read by the composer and the model alike (decision 75)."""
     if found.mode != "window" or not found.window:
         return []
-    rows = [_document_row(d, session) for d in documents_repo.made_between(session, found.window[0], found.window[1], WINDOW_DOCUMENTS)]
+    made = documents_repo.made_between(session, found.window[0], found.window[1], WINDOW_DOCUMENTS)
+    rows = [_document_row(d, session) for d in made if not study_sets.marked(d)]
     for row in rows:
         row["attached"] = False
     return rows
 
 
-def _with_sources(session: Session, question: str, notes: list[dict], mode: str) -> list[dict]:
+def _with_sources(session: Session, question: str, notes: list[dict], found: "_Found") -> list[dict]:
     """The notes with the boards, maps and documents the question names or
     whose words hold it. Where the note search found nothing by its words, a
-    source that holds them leads; where it did, the notes lead and it follows."""
+    source that holds them leads; where it did, the notes lead and it follows.
+    The other stored items that hold it follow them, and are listed on `found.items`."""
     named = _named_rows(session, question)
     taken = {("document" if r["kind"] == "document" else "board", r["id"]) for r in named}
     matched = _matched_rows(session, question, taken)
-    return named + (matched + notes if mode in ("recent", "none") else notes + matched)
+    items = chat_items.matched(session, question_terms(question), question, found.said)
+    found.items = chat_items.rows_of(items) + chat_items.extra_rows(session, question_terms(question), question)
+    #: Read by the answer too, after the documents and boards: the prompt budget drops the tail first.
+    matched += chat_items.notes_of(items)
+    return named + (matched + notes if found.mode in ("recent", "none") else notes + matched)

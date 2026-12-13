@@ -97,7 +97,11 @@ def test_a_new_kind_starts_from_its_header_and_keeps_the_front_matter():
         "const f=ctx.diagramModel.kindbar.fresh;process.stdout.write(JSON.stringify([f('flowchart TD\\nA-->B\\n','sequence'),f('---\\ntitle: T\\n---\\nmindmap\\n  root\\n','timeline'),f('','flowchart')]));"
     )
     out = json.loads(subprocess.run(["node", "-e", run], capture_output=True, text=True, check=True).stdout)
-    assert out == ["sequenceDiagram\n", "---\ntitle: T\n---\ntimeline\n", "flowchart TD\n"]
+    # L-documents-124: Sequence, Mind map and Timeline open on a starter, so each starts from its header
+    # (not equals it) and the front matter of the replaced source still leads.
+    assert out[0].startswith("sequenceDiagram\n") and out[0] != "sequenceDiagram\n"
+    assert out[1].startswith("---\ntitle: T\n---\ntimeline\n")
+    assert out[2] == "flowchart TD\n"
 
 
 def test_a_block_can_be_boxed_from_its_menu_and_the_bar_says_box_them():

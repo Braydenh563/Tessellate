@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.ai import vocative
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 GOLD = json.loads((Path(__file__).parent / "fixtures" / "vocatives_gold.json").read_text(encoding="utf-8"))
 KNOWN = frozenset(GOLD["known"])
@@ -109,6 +109,19 @@ def test_a_call_through_the_route_answers_and_offers_three_asks(client):
     assert composer_smalltalk.call_asks("x") == composer_smalltalk.call_asks("x")
 
 
+def test_one_bare_unknown_word_offers_to_search_it_first(client):
+    """A lone word no note holds may be a lookup, not a name: the call still
+    answers, and its first chip asks about the word (L-chat-316)."""
+    from tessellate.ai import composer_replies
+
+    _text, offers = _stream(client, "uniqueprivword")
+    asks = offers[0]["asks"]
+    assert asks[0] == "What do I know about uniqueprivword?", asks
+    assert len(asks) == 3 and set(asks[1:]) <= set(composer_replies.CALL_ASKS)
+    _text, offers = _stream(client, "yo brotatockiibidyrizzler")
+    assert set(offers[0]["asks"]) <= set(composer_replies.CALL_ASKS)
+
+
 def test_a_nickname_on_small_talk_is_small_talk(client):
     from tessellate.ai import composer_smalltalk
 
@@ -117,16 +130,17 @@ def test_a_nickname_on_small_talk_is_small_talk(client):
 
 
 def test_the_chips_are_drawn_by_the_follow_up_strip():
-    root = Path(__file__).resolve().parents[1] / "frontend" / "js"
     ask = with_pieces("capture-ask.js")
     chat = with_pieces("chat-attach.js")
-    compose = (root / "ask-compose.js").read_text(encoding="utf-8")
+    compose = frontend_text("ask-compose.js")
     body = compose[compose.index("function digestOffer"):]
     #: In Chat the bubble's own strip, saved later by `offerFollowups` (a save
     #: here raced the turn's own and emptied the reply, INBOX 1300 C42); in
     #: Ask the strip drawn next, which takes the asks it was left.
     assert "renderFollowups(bubble, offer.asks);" in body and "saveFollowups(" not in body.split("\n}\n")[0]
-    assert "given = given || askOfferAsks;" in compose
+    #: Moved 2026-12-13 (8ceb4047): the strip still takes the asks it was left, now merged with a composed
+    #: answer's own next questions (`[]` once hid the offer), so the assertion follows the merged line.
+    assert "askOfferAsks || given;" in compose and "...(askOfferAsks || [])" in compose
     #: Both are drawn after the offer: the offer first, the strip after.
     assert ask.index("digestOffer(answerBox, answerOffer)") < ask.index("const followups = () => renderAskFollowups")
     assert "digestOffer([...bubble.querySelectorAll" in chat

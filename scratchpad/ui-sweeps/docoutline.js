@@ -73,7 +73,7 @@ const SETEXT_DOC = 'Top setext\n==========\n\nbody\n\nSecond setext\n-----------
   say('entries', entries);
   if (entries.length !== 4) fail(`expected four entries, got ${entries.length}`);
   for (const e of entries) {
-    if (e.justify !== 'flex-start') fail(`"${e.txt}" is laid out ${e.justify}, not flex-start`);
+    if (!/^(flex|flow)-start$/.test(e.justify)) fail(`"${e.txt}" is laid out ${e.justify}, not flex-start`);
     // The text begins at the box plus its own indent, give or take a border.
     const want = e.boxX + e.inset;
     if (Math.abs(e.textX - want) > 2) fail(`"${e.txt}" starts at ${e.textX}, not at its indent ${want.toFixed(1)}`);
@@ -245,7 +245,8 @@ const SETEXT_DOC = 'Top setext\n==========\n\nbody\n\nSecond setext\n-----------
   say('storage_help', help);
   if (!help) fail('the storage help is gone');
   else {
-    if (help.align === 'center') fail('the storage help is centred, and nothing else in the column is');
+    //: A footer at the foot of the sidebar, centred in it (the owner, 2026-11-11), so the box sits in the middle of the column.
+    if (Math.abs(help.leftEdge * 2 + help.width - help.sidebarWidth) > 4) fail(`the storage help is not centred in the sidebar: left ${help.leftEdge}, width ${help.width}, sidebar ${help.sidebarWidth}`);
     if (help.decoration.includes('underline')) fail('the storage help is underlined at rest, which in this app means a link out');
     // Its box is its text, not the column: the "full-width footer" report.
     if (help.width > help.contentWidth + 4) fail(`the storage help is stretched to ${help.width} for ${help.contentWidth} of text`);

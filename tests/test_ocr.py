@@ -127,6 +127,33 @@ def test_extract_and_store_does_nothing_when_no_text_was_found(app_state, sessio
         assert reloaded.ocr_text is None
 
 
+def test_a_reading_made_while_the_background_pass_ran_stands(app_state, session, monkeypatch, tmp_path):
+    """The person pressed Read (or typed the text) while this pass was reading:
+    the background Tesseract text must not overwrite it. The check and the write
+    were two statements, so a loaded CI runner let the pass win (2026-12-05)."""
+    from tessellate.core import deps
+    from tessellate.core.database import MediaUpload
+
+    upload = MediaUpload(filename="c.png", original_name="c.png")
+    session.add(upload)
+    session.commit()
+    session.refresh(upload)
+    upload_id = upload.id
+    session.close()
+
+    def read_while_the_person_reads(path):
+        with deps.get_db().session() as other:
+            other.get(MediaUpload, upload_id).ocr_text = "read by hand"
+            other.commit()
+        return "background text"
+
+    monkeypatch.setattr(ocr, "extract_text", read_while_the_person_reads)
+    ocr.extract_and_store(upload_id, tmp_path / "c.png")
+
+    with deps.get_db().session() as check:
+        assert check.get(MediaUpload, upload_id).ocr_text == "read by hand"
+
+
 def test_extract_and_store_does_not_blow_up_if_the_upload_was_deleted_first(
     app_state, monkeypatch, tmp_path
 ):

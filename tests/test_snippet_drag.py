@@ -19,6 +19,7 @@ from pathlib import Path
 
 import pytest
 from tests import _js_scope
+from tests._app_js import with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = _js_scope.unwrapped((ROOT / "frontend" / "js" / "documents-codekit.js").read_text(encoding="utf-8"))
@@ -96,3 +97,13 @@ def test_the_no_editor_toast_is_worded_per_document_kind() -> None:
     assert '"Open a document first."' in helper and '"Open a code document first."' in helper
     assert "docNeedsDocument()" in _body("docSnippetDragStart")
     assert "docNeedsDocument()" in _body("docSnippetInsert")
+
+
+def test_every_snippet_language_has_a_run_path():
+    """L351: a snippet set is only offered for languages Run (or its one-line reason) covers."""
+    code = with_pieces("documents-code.js")
+    kinds = re.search(r"const DOC_RUN_KINDS = \{([^}]*)\}", code).group(1)
+    runnable = set(re.findall(r"(\w+):", kinds))
+    sets = set(re.findall(r"^\s{2,6}(\w+): \[$", KIT, re.M))
+    assert sets >= {"py", "js", "html", "css", "sql"}
+    assert sets <= runnable, sets - runnable

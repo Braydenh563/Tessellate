@@ -8,6 +8,7 @@ numbers in the commit).
 from __future__ import annotations
 
 from tests._help_text import help_more_text
+from tests._js_scope import unwrapped_copy
 import json
 import shutil
 import subprocess
@@ -16,7 +17,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SPY = ROOT / "frontend" / "js" / "notes-rail-spy.js"
+SPY = unwrapped_copy(ROOT / "frontend" / "js" / "notes-rail-spy.js")
 
 node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not available")
 

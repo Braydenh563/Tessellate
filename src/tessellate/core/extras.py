@@ -43,9 +43,19 @@ from dataclasses import dataclass, field
 from collections.abc import Callable
 from pathlib import Path
 
-from tessellate.core import extra_downloads, jobs, languagetool_files, ocr
-from tessellate.core.extra_downloads import Download
+from tessellate.core.extras_translate_data import (
+    _TRANSLATE_BASE,
+    _TRANSLATE_LANGUAGES,
+    _TRANSLATE_PAIRS,
+    TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
+)
+
+from tessellate.core import extra_downloads, jobs, ocr, parse_guard
 from tessellate.core.subproc import NO_WINDOW
+from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
+    EXTRAS,
+    Extra,
+)
 
 #: Reported: a failed install showed "pip exited with code 1. The log above
 #: says why." in the Background tasks "Recently finished" history card, with
@@ -331,15 +341,9 @@ NO_PYTHON_FOUND_MESSAGE = (
 )
 
 
-#: Where `pywhispercpp` 1.5.1 has a wheel (checked per platform, 2026-11-11):
-#: no macOS x86_64, Windows arm64 or musl Linux.
-_CAPTIONS_PLATFORMS = ("windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-arm64")
-CAPTIONS_MODEL_FILE = "ggml-tiny.en-q5_1.bin"
 #: The two rows the captions helper reads; changing either stops the helper
 #: first (`_release_captions_helper`).
 CAPTIONS_IDS = ("captions", "captionmodel")
-VOICE_IDS = ("naturalvoice", "naturalvoice-voice")
-CAPTIONS_MODEL_VERSION = "hf-5359861-tiny.en-q5_1"
 _CAPTIONS_NO_BUILD = (
     "No whisper.cpp build for this computer yet. Captions use the Voice notes "
     "engine when it is installed."
@@ -352,680 +356,6 @@ NO_BUILD_REASON = {
     "naturalvoice": _VOICE_NO_BUILD,
     "naturalvoice-voice": _VOICE_NO_BUILD,
 }
-#: The wheels `piper-tts` 1.8.0 publishes (abi3: any CPython 3.9 or later).
-_VOICE_PLATFORMS = ("windows-x86_64", "linux-x86_64", "linux-aarch64", "macos-arm64", "macos-x86_64")
-#: The voice, from rhasspy/piper-voices at a commit (never `main`); both files are kept as named.
-_PIPER_VOICES = "https://huggingface.co/rhasspy/piper-voices/resolve/cf910fb59f1d79ab3b625a63993a108751c6c25d/"
-NATURAL_VOICE_VERSION = "ljspeech-medium-cf910fb"
-
-
-@dataclass(frozen=True)
-class Extra:
-    """One optional dependency, and the honest description of what it buys."""
-
-    #: Stable id used by the API. Never a package name from the client.
-    id: str
-    label: str
-    #: What turns on when it is installed, in the user's terms.
-    enables: str
-    #: Exactly what goes to pip. A tuple because some extras are several
-    #: packages that are useless apart.
-    packages: tuple[str, ...]
-    #: The module to import to find out whether it is already there. Import
-    #: rather than `pip show`: what matters is whether *this* interpreter can
-    #: use it, which is a different question from whether pip put it somewhere.
-    module: str
-    #: Rough download size, so nobody starts a 2 GB install by accident.
-    size: str
-    #: Said on the card, before the button is pressed.
-    caveat: str = ""
-    #: Why this cannot be installed *yet*, or "" when it can be.
-    #:
-    #: Two of these extras install a library the app does not call anywhere:
-    #: markitdown has no import button behind it and llama-cpp-python is not
-    #: wired into the chat backend. Both said so in their caveat and both still
-    #: offered a working Install, which spends the user's disk and their time
-    #: on a feature that does not exist, and then asks them to restart for it.
-    #: A caveat under an enabled button is a warning people click past; a
-    #: disabled button with the reason beside it is the same sentence made
-    #: true.
-    #:
-    #: It is enforced in `start()` as well as drawn in the interface. The
-    #: greyed-out button is a courtesy, the refusal is the rule, this file is
-    #: the allowlist, so "installable" belongs here and not in `app.js`.
-    #: Removal is deliberately *not* blocked: an extra installed before it was
-    #: marked unavailable, or installed by hand, still needs its way out.
-    unavailable: str = ""
-    #: "pip" (the packages above, through pip) or "download" (the pinned
-    #: files below, checked and unpacked into the data dir by
-    #: `core/extra_downloads.py`). A download entry's `packages` is its
-    #: name and version for the card, never anything handed to pip, and its
-    #: `module` is empty: whether it is installed is a look at its folder.
-    kind: str = "pip"
-    downloads: tuple[extra_downloads.Download, ...] = ()
-    #: The pinned release, recorded in the marker so a bump reinstalls.
-    version: str = ""
-    #: The licence of what is downloaded, said on the card.
-    licence: str = ""
-    #: The name in a progress line ("Downloading Pyodide: 3.1 of 6.8 MB").
-    short_label: str = ""
-    #: `extra_downloads.platform_key()` values this can be installed on; empty
-    #: means anywhere. A row with no build for this computer is greyed with
-    #: `NO_BUILD_REASON` and refused by `start()`, like `unavailable`.
-    platforms: tuple[str, ...] = ()
-
-
-#: **Spelling packs (D30, owner decision 2026-11-11).** A Hunspell word list for another
-#: language, fetched on an Install click and never vendored: these lists are MPL, LGPL or GPL,
-#: and the repo takes AGPL or MIT code only. Each is the npm tarball of the `dictionary-<lang>`
-#: package (wooorm/dictionaries, a version never re-published, so the hash cannot move); only
-#: the two Hunspell files and the licence text are kept, as `<lang>.aff`, `<lang>.dic` and
-#: `LICENSE.txt`. The page loads one lazily, in the Harper worker, when a document's `lang`
-#: matches (`frontend/js/documents-spell.js`). **To add a language:** take its package's
-#: tarball URL and `dist.size` from registry.npmjs.org, write its `sha256sum`, and name the
-#: language in `core/spellpacks.py`. Rows: (lang, name, package version, licence, sha256, bytes).
-_SPELL_PACKS = (
-    ("fr", "French", "3.0.0", "MPL-2.0", "b20ab69249881bc36b1dcdfbfd2df226660a7cecc95f2cf122714008b491c78e", 342850),
-    ("de", "German", "3.0.0", "GPL-2.0 OR GPL-3.0", "50b5640b33c276a49cc15f426f2d31ee5faf397f4a27e92b1678e77f43f8d14a", 341743),
-    ("es", "Spanish", "4.0.0", "GPL-3.0 OR LGPL-3.0 OR MPL-1.1", "b46986527b23ff1a578d601db7f1e6dc80cc36b728fdcb6044b5212e12e202d5", 236981),
-)
-
-
-def _spell_pack_extras() -> tuple[Extra, ...]:
-    return tuple(
-        Extra(
-            id=f"spell-{lang}",
-            label=f"{name} spelling (Hunspell)",
-            short_label=f"{name} spelling",
-            enables=f"Spelling checks for documents written in {name} (a document whose language "
-            "is set to it), from a Hunspell dictionary kept and read on this computer. "
-            "Nothing you write leaves it.",
-            packages=(f"dictionary-{lang} {version}",),
-            module="",
-            size=f"~{round(size / 1000)} KB",
-            caveat="Checks spelling only; grammar checks stay English."
-            + (" A long compound word the list lacks is flagged: add it to your dictionary." if lang == "de" else ""),
-            kind="download",
-            version=version,
-            licence=licence,
-            downloads=(
-                Download(
-                    url=f"https://registry.npmjs.org/dictionary-{lang}/-/dictionary-{lang}-{version}.tgz",
-                    sha256=sha,
-                    size=size,
-                    unpack="tar",
-                    members=(
-                        ("package/index.aff", f"{lang}.aff"),
-                        ("package/index.dic", f"{lang}.dic"),
-                        ("package/license", "LICENSE.txt"),
-                    ),
-                ),
-            ),
-        )
-        for lang, name, version, licence, sha, size in _SPELL_PACKS
-    )
-
-
-#: The allowlist. Adding an entry here is the only way to make something
-#: installable, which is the point.
-EXTRAS: tuple[Extra, ...] = (
-    Extra(
-        id="pdfpages",
-        label="Read scanned PDFs (pypdfium2)",
-        enables="Turns the pages of a scanned PDF into images so your vision "
-        "model can read them. Without it a PDF with no text layer can only be "
-        "reported as a scan, not opened.",
-        packages=("pypdfium2", "Pillow"),
-        module="pypdfium2",
-        size="~16 MB",
-        caveat="Reading the pages still needs a vision or OCR model, see "
-        "Settings, Models. This only supplies the images.",
-    ),
-    Extra(
-        id="voice",
-        label="Voice notes (faster-whisper)",
-        enables="The dictation buttons: speak a note or a question and have it typed "
-        "out, transcribed on this machine. Recordings are kept without it, "
-        "and it transcribes them too.",
-        packages=("faster-whisper",),
-        module="faster_whisper",
-        size="~50 MB, plus a model on first use",
-    ),
-    Extra(
-        id="desktop",
-        label="Desktop window (pywebview)",
-        # Copy a reader of Settings sees: no command line (a stray ", `python
-        # -m tessellate --desktop`" printed its backticks raw on the card).
-        enables="Runs Tessellate in its own app window instead of a browser tab. "
-        "On Windows it also adds a tray icon (open, view logs, restart, quit), "
-        "so closing the window keeps the app running; elsewhere closing the "
-        "window quits.",
-        # pystray + Pillow are the tray icon; bundled with the same button
-        # because a desktop window with no tray is the "always-open terminal"
-        # complaint this was built to fix (see __main__._start_tray). Neither
-        # blocks the window if missing, `_start_tray` just returns None and
-        # the window closes for real, same as before the tray existed.
-        packages=("pywebview", "pystray", "Pillow"),
-        module="webview",
-        size="~5 MB",
-    ),
-    Extra(
-        id="semantic",
-        label="Search by meaning (fastembed)",
-        enables="Searching for what you meant rather than the words you used. "
-        "Without it, search falls back to keywords and everything else works.",
-        packages=("fastembed",),
-        module="fastembed",
-        #: Measured 2026-10-27: fastembed 0.9.1 and its wheels are 57 MB on
-        #: Linux (onnxruntime 24 MB, numpy 17 MB), 40 MB beside the app's own
-        #: packages. The model is a separate 67 MB from huggingface.co.
-        size="~60 MB: ONNX Runtime, no PyTorch",
-    ),
-    Extra(
-        id="documents",
-        label="Import documents (markitdown)",
-        enables="Turns PDFs, Word files and slides into notes: the "
-        "Import a document button in Settings, Import & export.",
-        # The three converter groups, not bare markitdown: since 0.1 a plain
-        # `pip install markitdown` reads HTML and text and raises on exactly
-        # the PDFs, Word files and slides this card (and the installer's
-        # Documents box) promises. `xlsx`, `outlook` and the rest are left
-        # out: nothing here offers them, and `all` pulls in Azure clients.
-        packages=("markitdown[pdf,docx,pptx]",),
-        module="markitdown",
-        size="~20 MB",
-    ),
-    Extra(
-        id="ocr",
-        label="Search inside images (Tesseract OCR)",
-        enables="Text found in an uploaded image (a whiteboard photo, a "
-        "scanned page) becomes searchable in the Library's images, so a search "
-        "for a word on that whiteboard finds the photo. The OCR workspace can "
-        "also read a page with it, in the language you choose here.",
-        packages=("pytesseract", "Pillow"),
-        module="pytesseract",
-        size="~10 MB",
-        caveat="Also needs the separate 'tesseract' program on this computer, "
-        "pip can't install that part, since it isn't a Python package. This "
-        "button tries to install it automatically too (winget/brew/apt/dnf/"
-        "pacman, whichever this system has); if that doesn't work, install it "
-        "by hand (see INSTALL.md). Without it, uploads still work, they just "
-        "get no searchable text.",
-    ),
-    #: **RapidOCR (WORLD_CLASS_PLAN row 31 item 97).** The owner asked for an
-    #: OCR alternative to pytesseract. PaddleOCR's models on onnxruntime,
-    #: pip-installable whole (no system program to fetch, the half of
-    #: Tesseract that fails most), Apache-2.0. Optional on the person's own
-    #: press like every row here, never a dependency.
-    #: Tesseract stays the reader whenever it is ready (`ocr.engine`). In the
-    #: Vision bundle beside it, deliberately: Tesseract's system program is
-    #: the half an install most often fails to fetch (no winget, no admin), and
-    #: a bundle whose promise is "read the text in pictures" should keep it on
-    #: a machine where that half fails, at the cost of 60 MB that sits unused
-    #: where Tesseract installs cleanly.
-    #: The 1.x package name, whose `RapidOCR` call `ocr._rapidocr_lines` reads
-    #: (it reads the 2.x `rapidocr` package's result shape too).
-    Extra(
-        id="rapidocr",
-        label="Read images without Tesseract (RapidOCR)",
-        enables="A second local reader for pictures and scanned pages, with "
-        "nothing else to install: their text becomes searchable and the OCR "
-        "workspace can read a page with it. Used when Tesseract isn't ready; "
-        "Tesseract stays the reader whenever it is.",
-        packages=("rapidocr_onnxruntime",),
-        module="rapidocr_onnxruntime",
-        #: Measured 2026-11-11 (`pip download rapidocr_onnxruntime`, cp313):
-        #: 138 MB downloaded, about 113 MB of it new beside what the app ships.
-        size="~140 MB, about 113 MB new",
-        caveat="Its models read English and Chinese; the language chosen for "
-        "Tesseract doesn't apply to it.",
-    ),
-    #: **Pyodide (INBOX 404).** The owner, 2026-09-24: "Run Python files: yes,
-    #: as an opt-in extra". CPython compiled to WebAssembly, run by Run on a
-    #: .py document inside the same sandbox as JavaScript, from these files
-    #: served by `api/run_sandbox.py`. `pyodide-core` is the smallest release
-    #: archive: the runtime and the standard library, no third-party
-    #: packages, so `import numpy` says it is not there rather than
-    #: downloading it. Only the six files the runtime loads are kept (the
-    #: archive also carries a Node launcher and a python.exe nothing here
-    #: runs). Licence: MPL-2.0 (its package.json), CPython's own under the
-    #: PSF licence.
-    #:
-    #: **To bump:** take the newest non-prerelease tag from
-    #: github.com/pyodide/pyodide/releases, download
-    #: `pyodide-core-<tag>.tar.bz2`, and write its tag, size and
-    #: `sha256sum` here; `tar tjf` it to check the six member names still
-    #: exist. The marker records the version, so an installed older copy
-    #: shows as not installed and Install fetches the new one.
-    Extra(
-        id="pyodide",
-        label="Run Python files (Pyodide)",
-        short_label="Pyodide",
-        enables="Run on a .py document: the script runs in the same sandbox as "
-        "JavaScript, with no network and none of your notes, and its print "
-        "output and errors come back in the Output panel with a link to each "
-        "line. Works offline once installed.",
-        packages=("pyodide-core 314.0.7",),
-        module="",
-        size="~7 MB download, 14 MB on disk",
-        caveat="The standard library only: packages such as numpy are not "
-        "included. input() reads its lines from the Input box in the Output panel.",
-        kind="download",
-        version="314.0.7",
-        licence="MPL-2.0",
-        downloads=(
-            Download(
-                url="https://github.com/pyodide/pyodide/releases/download/314.0.7/"
-                "pyodide-core-314.0.7.tar.bz2",
-                sha256="2abdcc2e35208af406e07724cffa85bc582ced97e9028383ecf5462541393f95",
-                size=6757104,
-                unpack="tar",
-                members=tuple(
-                    (f"pyodide/{name}", name)
-                    for name in (
-                        "pyodide.mjs",
-                        "pyodide.asm.mjs",
-                        "pyodide.asm.wasm",
-                        "python_stdlib.zip",
-                        "pyodide-lock.json",
-                        "package.json",
-                    )
-                ),
-            ),
-        ),
-    ),
-    #: **LanguageTool (INBOX 1731 (f)).** The owner, 2026-11-10: "can we like
-    #: incorporate all of it or whatever you suggest??". A second grammar
-    #: checker, a separate Java program (LGPL-2.1, so it is run, never linked):
-    #: `core/languagetool.py` starts it on 127.0.0.1 when the person's
-    #: document is checked and the page merges its findings with Harper's.
-    #: Only the jars are kept (`core/languagetool_files.py`). It needs a Java
-    #: runtime this app does not ship, said on the card and enforced in
-    #: `unavailable_reason`. **To bump:** take the newest
-    #: `LanguageTool-<n>.zip` from languagetool.org/download, write its
-    #: size and `sha256sum` here and regenerate the member names.
-    Extra(
-        id="languagetool",
-        label="A second grammar checker (LanguageTool)",
-        short_label="LanguageTool",
-        enables="A second opinion on grammar and style in documents and notes, "
-        "run by a local program on this computer and merged with the built-in "
-        "checker's findings. Nothing you write leaves this computer, and it "
-        "is only started while you are writing.",
-        packages=("LanguageTool 6.6",),
-        module="",
-        size="~252 MB download, ~190 MB on disk",
-        caveat="Needs Java 17 or newer already installed (java on the path); "
-        "this app does not install it. Off until you install it here.",
-        kind="download",
-        version="6.6",
-        licence="LGPL-2.1",
-        downloads=(
-            Download(
-                url="https://languagetool.org/download/LanguageTool-6.6.zip",
-                sha256="53600506b399bb5ffe1e4c8dec794fd378212f14aaf38ccef9b6f89314d11631",
-                size=251998221,
-                unpack="zip",
-                members=languagetool_files.MEMBERS,
-            ),
-        ),
-    ),
-    *_spell_pack_extras(),
-    #: **needle (INBOX 302).** The owner, 2026-09-24: "Yes, as an extra"
-    #: (opt-in, telemetry forced off). A 121M-parameter tool-calling model
-    #: from Cactus Compute: `ai/needle_provider.py` drives its engine through
-    #: `ctypes`, and the agent uses it to pick tools when no Ollama or
-    #: OpenAI-compatible backend answers. It writes no prose.
-    #:
-    #: Licence **Apache-2.0**, checked 2026-09-24 for both halves: the
-    #: LICENSE file at the pinned commit (downloaded with the rest, below)
-    #: and the Hugging Face card's `license: apache-2.0`. The engine is the
-    #: `libneedle3` library out of the per-platform wheels the model repo
-    #: publishes under `python/` (the Python package itself is not used);
-    #: every URL is pinned to commit b274efc, so the files cannot move under
-    #: the hashes. Engine 3.0.1 is the newest published there; needle's
-    #: fetcher names 3.0.2, which the repo does not carry.
-    #:
-    #: **To bump:** `curl https://huggingface.co/api/models/Cactus-Compute/
-    #: needle3/tree/main/python` lists each wheel with its `lfs.oid`, which
-    #: is its sha256; take the new commit from `/api/models/Cactus-Compute/
-    #: needle3` (`sha`) and the weights' hash from the root listing.
-    Extra(
-        id="needle",
-        label="Tool calling without Ollama (needle)",
-        short_label="needle",
-        enables="A small built-in model the assistant uses to pick and fill "
-        "tools (make a note, set a reminder, search) when no Ollama or other "
-        "model server is running. It runs tools; it does not write replies.",
-        packages=("needle 3.0.1",),
-        module="",
-        size="~36 MB",
-        caveat="Runs offline, inside the app. needle's own tools send usage "
-        "data by default; Tessellate uses only its engine, checks at install "
-        "that it imports no network calls, and switches that setting off "
-        "anyway. Nothing for you to do.",
-        kind="download",
-        version="3.0.1",
-        licence="Apache-2.0",
-        downloads=(
-            *(
-                Download(
-                    url="https://huggingface.co/Cactus-Compute/needle3/resolve/"
-                    "b274efcb211a9eef48c9a88da4b43bd569696a39/python/"
-                    f"cactus_needle-3.0.1-py3-none-{tag}.whl",
-                    sha256=sha,
-                    size=size,
-                    unpack="zip",
-                    members=((f"needle/libneedle3.{ext}", f"libneedle3.{ext}"),),
-                    platform=key,
-                    inspect_imports=True,
-                )
-                for key, tag, ext, sha, size in (
-                    ("linux-x86_64", "manylinux2014_x86_64", "so",
-                     "05770ef9a85686583968ea15f62f9ad44217e078efdaa99559d3208bb8a369b0", 536871),
-                    ("linux-aarch64", "manylinux2014_aarch64", "so",
-                     "fc0c550b64627ed20101d1ac6de736bf0d15fb592d649f24bacba4e7340fc3df", 517746),
-                    ("linux-x86_64-musl", "musllinux_1_2_x86_64", "so",
-                     "1b2f5f560fcf8d2033c0ade7ea48d8f2f228cb17f53331bf844fcceb955440e0", 537929),
-                    ("linux-aarch64-musl", "musllinux_1_2_aarch64", "so",
-                     "ec307274ed14d8a11be448e1546d3a330704a8d76a96a2f99de12ca14ed8ee64", 517367),
-                    ("macos-arm64", "macosx_11_0_arm64", "dylib",
-                     "161c3aacfb6e54443925b389a69eb58a1861e60af19bbdf8f39d89992c5d7436", 387232),
-                    ("macos-x86_64", "macosx_11_0_x86_64", "dylib",
-                     "941883e51fb2530706f1a115a0ea0062bb37501edaad8a6f08b85e12c4f5ca76", 431615),
-                    ("windows-x86_64", "win_amd64", "dll",
-                     "7d4467726814ab18d9ce32a8a5cc23d1198a2c0557c613a00bef738121903e2f", 553581),
-                    ("windows-arm64", "win_arm64", "dll",
-                     "dfa6f8c15ca979bbe7c3e0579efdd8bf7b7afc75355e063cd00e6ac7732c9896", 493234),
-                )
-            ),
-            Download(
-                url="https://huggingface.co/Cactus-Compute/needle3/resolve/"
-                "b274efcb211a9eef48c9a88da4b43bd569696a39/needle3.cact",
-                sha256="c9d915eca282ed42d1a09b143b592adb4cc6744ffe2d294adf5cfc5548170c38",
-                size=35335380,
-                unpack="file",
-                members=(("", "needle3.cact"),),
-            ),
-            Download(
-                url="https://huggingface.co/Cactus-Compute/needle3/resolve/"
-                "b274efcb211a9eef48c9a88da4b43bd569696a39/LICENSE",
-                sha256="cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-                size=11358,
-                unpack="file",
-                members=(("", "LICENSE"),),
-            ),
-        ),
-    ),
-    #: **The offline translator (WORLD_CLASS 28.5 row 10, Brief 83).** The
-    #: owner, 2026-10-10: "What about ai free translations?" Bergamot, the
-    #: engine behind Firefox's translations (marian-nmt compiled to
-    #: WebAssembly), and one language pair, English to Spanish. The engine
-    #: runs in a Web Worker in the page (`frontend/js/translate-worker.js`)
-    #: under the app's own policy, which already allows WebAssembly for the
-    #: grammar checker; these files are served from the data dir by
-    #: `api/routes_translate.py`, never from the repository.
-    #:
-    #: Licences, read 2026-10-10: the engine is MPL-2.0 (the repository's
-    #: LICENSE, downloaded with it, and the npm package's `license`); the
-    #: model files are MPL-2.0 (`mozilla/translations` README). The WASM
-    #: carries marian-nmt and intgemm (MIT), sentencepiece, ruy and
-    #: ssplit-cpp (Apache-2.0); docs/THIRD_PARTY.md lists them.
-    #:
-    #: Measured (Brief 83, Node 22 and Chromium): a 94-word paragraph in
-    #: 340 to 550 ms on one thread; the first call pays about 1.4 s to load.
-    #:
-    #: **To bump:** the engine is `@browsermt/bergamot-translator` on npm
-    #: (`npm view @browsermt/bergamot-translator dist`, then `sha256sum` the
-    #: tarball); a model's three files and their sizes are in the registry
-    #: at `mozilla/translations`' `db/models.json`. A new pair is a new
-    #: entry here and a row in `ai/translate.PAIRS`.
-    Extra(
-        id="translate",
-        label="Translate offline (Bergamot, English to Spanish)",
-        short_label="the translator",
-        enables="Translate this, in the command palette: a passage of a note, "
-        "a document or a reading turned into Spanish on this computer in "
-        "about a second, with no model and nothing sent anywhere.",
-        packages=("bergamot-translator 0.4.9", "en-es model"),
-        module="",
-        size="~27 MB download, 42 MB on disk",
-        caveat="A small on-device model: good for the gist and a first draft, "
-        "not for legal or medical text. English to Spanish only for now.",
-        kind="download",
-        version="0.4.9-enes-1",
-        licence="MPL-2.0",
-        downloads=(
-            Download(
-                url="https://registry.npmjs.org/@browsermt/bergamot-translator/-/"
-                "bergamot-translator-0.4.9.tgz",
-                sha256="9011be93222d839d7448ffdf00549d53ce8f541fd782ffc79779d1756397c41f",
-                size=1852075,
-                unpack="tar",
-                members=tuple(
-                    (f"package/worker/{name}", name)
-                    for name in ("bergamot-translator-worker.js", "bergamot-translator-worker.wasm")
-                ),
-            ),
-            Download(
-                url="https://raw.githubusercontent.com/browsermt/bergamot-translator/v0.4.5/LICENSE",
-                sha256="1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
-                size=16725,
-                unpack="file",
-                members=(("", "LICENSE"),),
-            ),
-            *(
-                Download(
-                    url="https://storage.googleapis.com/moz-fx-translations-data--303e-prod-"
-                    "translations-data/models/en-es/retrain_hr_fix_names_CUAEXUHoQum_cFqh-"
-                    f"ZAryw/exported/{name}.gz",
-                    sha256=sha,
-                    size=size,
-                    unpack="gzip",
-                    members=(("", name),),
-                )
-                for name, sha, size in (
-                    ("model.enes.intgemm.alphas.bin",
-                     "fe4025fde24a4d5f80533cfb7acd53d0eb7f194dfc2d8f427f0d4563cfb6ac06", 22698792),
-                    ("lex.50.50.enes.s2t.bin",
-                     "37a067966f28ff0ba430fddb7412bc5b07afa2cd2fd5a46d9ad74045a1a06380", 2265250),
-                    ("vocab.enes.spm",
-                     "ae2760c04bc6eb5362b16e5c2f145c376bb04bac421c33ba3c0766805e6f03b3", 409312),
-                )
-            ),
-        ),
-    ),
-    Extra(
-        id="localllm",
-        label="Built-in model runner (llama-cpp-python)",
-        enables="Runs a GGUF model in this process, for machines where "
-        "installing Ollama is not an option.",
-        packages=("llama-cpp-python",),
-        module="llama_cpp",
-        size="~30 MB, and it compiles on some platforms",
-        # Was "Not wired into the chat backend yet", false, and misleading
-        # in the specific way that costs the most: it reads as "llama.cpp
-        # is unsupported," when the supported route (`llama-server`, which
-        # speaks the same API `ai/openai_client.py` already does) needs no
-        # extra here at all. What actually isn't built is *this* extra
-        # specifically: running a GGUF in-process, inside this app, rather
-        # than as a separate server you point the app at. See the Models
-        # screen's provider picker for the llama-server recipe.
-        unavailable="llama.cpp itself is already supported, run "
-        "llama-server and point Settings, Models at it as an "
-        "OpenAI-compatible backend, no install here needed. This extra is "
-        "specifically for running a GGUF in-process instead of as a "
-        "separate server, which isn't built: it means shipping a compiled "
-        "wheel per platform and accelerator (CUDA/ROCm/Metal/CPU) and "
-        "owning model load/unload, for a capability llama-server already "
-        "gives you today.",
-    ),
-    #: **Speaker labels by voice (BACKLOG 102 item 8, gap 12; the owner,
-    #: 2026-11-11).** Two entries, one bundle: the engine (sherpa-onnx, which
-    #: carries onnxruntime; no torch) and the two pinned model files it reads.
-    #: `ai/diarize.py` is the only caller. Licences, read 2026-11-11: sherpa-onnx
-    #: Apache-2.0; the pyannote segmentation 3.0 model MIT (the licence file
-    #: ships in the archive and is kept); the WeSpeaker ResNet34 embedding
-    #: model Apache-2.0 (its Hugging Face card).
-    #:
-    #: Measured 2026-11-11 on Linux x86_64, Python 3.13: the sherpa-onnx 2.0.1
-    #: wheel is 4.3 MB with its core library; the models are 7.0 MB and 26.5 MB.
-    Extra(
-        id="speakers",
-        label="Speaker labels, engine (sherpa-onnx)",
-        enables="Tells voices apart in a recording, on this computer, so a "
-        "transcript reads Speaker 1, Speaker 2 and so on. Needs the speaker "
-        "models below as well; the Speakers bundle installs both.",
-        packages=("sherpa-onnx",),
-        module="sherpa_onnx",
-        size="~5 MB: ONNX Runtime, no PyTorch",
-    ),
-    #: **To bump:** the segmentation archive is on
-    #: github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-segmentation-models, the
-    #: embedding file on `.../speaker-recongition-models` (sic); `sha256sum`
-    #: each and write its size here. The marker records the version.
-    Extra(
-        id="speakermodels",
-        label="Speaker labels, models (pyannote and WeSpeaker)",
-        short_label="Speaker models",
-        enables="The two small models that tell voices apart. They are read "
-        "from this computer's data folder; nothing is sent anywhere after the "
-        "download.",
-        packages=("pyannote-segmentation 3.0", "wespeaker-resnet34 en"),
-        module="",
-        size="~34 MB download",
-        caveat="Good for a few people taking turns in clear audio; overlapping "
-        "talk and similar voices can be merged or split wrongly. Rename a label "
-        "once and it stays for that recording.",
-        kind="download",
-        version="seg3.0-wespeaker-en-1",
-        licence="MIT and Apache-2.0",
-        downloads=(
-            Download(
-                url="https://github.com/k2-fsa/sherpa-onnx/releases/download/"
-                "speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2",
-                sha256="24615ee884c897d9d2ba09bb4d30da6bb1b15e685065962db5b02e76e4996488",
-                size=6958444,
-                unpack="tar",
-                members=(
-                    ("sherpa-onnx-pyannote-segmentation-3-0/model.onnx", "segmentation.onnx"),
-                    ("sherpa-onnx-pyannote-segmentation-3-0/LICENSE", "LICENSE-segmentation"),
-                ),
-            ),
-            Download(
-                url="https://github.com/k2-fsa/sherpa-onnx/releases/download/"
-                "speaker-recongition-models/wespeaker_en_voxceleb_resnet34.onnx",
-                sha256="5ef208a9da1453335308a6b6f4e6dfbd7e183a38b604de0a57664f45d257fe94",
-                size=26534365,
-                unpack="file",
-                members=(("", "embedding.onnx"),),
-            ),
-        ),
-    ),
-    #: **Live captions (WORLD_CLASS_PLAN 28.5 row 9, Brief 82b; INBOX 1777)**,
-    #: two rows in the speaker-labels shape. The engine is `pywhispercpp`
-    #: (whisper.cpp 1.8.5 compiled in, MIT), whose wheels bundle their own C++
-    #: runtimes; the app never imports it, `ai/captions_helper.py` does, as a
-    #: child process (`ai/captions_process.py`). **Wheels exist for** Windows
-    #: x86_64, Linux x86_64 and aarch64 (glibc) and macOS arm64, hence
-    #: `platforms`; elsewhere the row says so and captions use the Voice notes
-    #: engine. **To bump:** `pip download pywhispercpp==X --no-deps` per
-    #: platform to check a wheel exists, bump the pin here.
-    Extra(
-        id="captions",
-        label="Live captions, engine (whisper.cpp)",
-        short_label="Live captions engine",
-        enables="Turns what the microphone hears into text as you speak, on "
-        "this computer. Needs the caption model below as well; the Live "
-        "captions bundle installs both.",
-        packages=("pywhispercpp==1.5.1",),
-        module="pywhispercpp",
-        size="~5 MB, plus NumPy if it is not here yet",
-        licence="MIT",
-        platforms=_CAPTIONS_PLATFORMS,
-    ),
-    #: **To bump the model:** a Hugging Face `resolve/<commit>/` URL (a commit,
-    #: never `main`, so the bytes cannot move), `sha256sum` and the byte size
-    #: of the file, written here; the marker records the version. Full-precision
-    #: tiny.en is 77,704,715 bytes (sha256 921e4cf8…0b1f), the q5_1 file is
-    #: smaller and was chosen for the download.
-    Extra(
-        id="captionmodel",
-        label="Live captions, model (tiny.en)",
-        short_label="Live captions model",
-        enables="The small English speech model the caption engine reads. It "
-        "is read from this computer's data folder; nothing is sent anywhere "
-        "after the download.",
-        packages=("whisper.cpp tiny.en q5_1",),
-        module="",
-        size="~32 MB download",
-        caveat="English only, and quick rather than exact: names and rare "
-        "words can come out wrong.",
-        kind="download",
-        version=CAPTIONS_MODEL_VERSION,
-        licence="MIT",
-        platforms=_CAPTIONS_PLATFORMS,
-        downloads=(
-            Download(
-                url="https://huggingface.co/ggerganov/whisper.cpp/resolve/"
-                "5359861c739e955e79d9a303bcbc70fb988958b1/ggml-tiny.en-q5_1.bin",
-                sha256="c77c5766f1cef09b6b7d47f21b546cbddd4157886b3b5d6d4f709e91e66c7c2b",
-                size=32166155,
-                unpack="file",
-                members=(("", CAPTIONS_MODEL_FILE),),
-            ),
-        ),
-    ),
-    #: **Natural voice (Q34, WORLD_CLASS rows 35 and 37).** Piper from OHF-Voice/piper1-gpl
-    #: (GPL-3.0-or-later, which combines into this AGPL-3.0 app; the MIT rhasspy/piper is archived),
-    #: a pip extra, and one voice as a pinned download. The voice is `en_US-ljspeech-medium`
-    #: (MODEL_CARD: "License: public domain", the LJ Speech data). **To add a voice:** read its
-    #: MODEL_CARD licence, take both files at the same commit, write each `sha256sum` and byte size.
-    Extra(
-        id="naturalvoice",
-        label="Natural voice, engine (Piper)",
-        short_label="Natural voice engine",
-        enables="Reads notes, answers and audio overviews aloud in a natural voice, made on this "
-        "computer. Needs the voice below as well; the Natural voice bundle installs both.",
-        packages=("piper-tts==1.8.0",),
-        module="piper",
-        size="~34 MB, plus onnxruntime if it is not here yet",
-        licence="GPL-3.0-or-later",
-        platforms=_VOICE_PLATFORMS,
-    ),
-    Extra(
-        id="naturalvoice-voice",
-        label="Natural voice, English (LJ Speech)",
-        short_label="Natural voice",
-        enables="The US English voice the engine speaks with. It is read from this computer's data "
-        "folder; nothing is sent anywhere after the download.",
-        packages=("Piper voice en_US-ljspeech-medium",),
-        module="",
-        size="~64 MB download",
-        caveat="English only. About five times faster than real time on one core (measured "
-        "4.9 s of speech in 1.1 s).",
-        kind="download",
-        version=NATURAL_VOICE_VERSION,
-        licence="Public domain",
-        platforms=_VOICE_PLATFORMS,
-        downloads=(
-            Download(
-                url=_PIPER_VOICES + "en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx",
-                sha256="6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22",
-                size=63531379,
-                unpack="file",
-                members=(("", "en_US-ljspeech-medium.onnx"),),
-            ),
-            Download(
-                url=_PIPER_VOICES + "en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx.json",
-                sha256="141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
-                size=4972,
-                unpack="file",
-                members=(("", "en_US-ljspeech-medium.onnx.json"),),
-            ),
-        ),
-    ),
-)
 
 
 def _extra_size(extra_id: str) -> str:
@@ -1116,6 +446,12 @@ BUNDLES: tuple[Bundle, ...] = (
         extras=("naturalvoice", "naturalvoice-voice"),
     ),
     Bundle(
+        id="vad",
+        label="Speech detection",
+        about="Find where speech is in a recording, on this computer.",
+        extras=("vad", "vad-model"),
+    ),
+    Bundle(
         id="desktop",
         label="Desktop",
         about="Tessellate in its own window, with a tray icon on Windows.",
@@ -1128,10 +464,16 @@ BUNDLES: tuple[Bundle, ...] = (
         extras=("translate", "languagetool", "spell-fr", "spell-de", "spell-es"),
     ),
     Bundle(
+        id="translate-languages",
+        label="More translation languages",
+        about="French, German, Italian and Portuguese with English, and Spanish back to English, for Translate this.",
+        extras=("translate", *(f"translate-{lang}" for lang, _n, _p in _TRANSLATE_LANGUAGES)),
+    ),
+    Bundle(
         id="code",
         label="Code",
-        about="Run Python files inside the app, offline.",
-        extras=("pyodide",),
+        about="Run Python files inside the app, and lint them, offline.",
+        extras=("pyodide", "ruff"),
     ),
 )
 
@@ -1145,6 +487,11 @@ class InstallState:
     running: bool = False
     extra_id: str = ""
     step: str = ""
+    #: How far a download has got, 0 to 1 over all its files, or None while
+    #: nothing can say (pip reports no fraction worth believing). Set by
+    #: `extra_downloads._fetch`; read by `/extras` and `/tasks` so the
+    #: installer shows a real bar, not a spinner, when there is one.
+    fraction: float | None = None
     log: list[str] = field(default_factory=list)
     started: float = 0.0
     outcome: str = ""  # "" while running, then completed | failed
@@ -1291,6 +638,7 @@ def _status_row(extra: Extra) -> dict:
         "installed": is_installed(extra),
         "installing": _state.running and _state.extra_id == extra.id,
         "step": _state.step if _state.running and _state.extra_id == extra.id else "",
+        "fraction": _state.fraction if _state.running and _state.extra_id == extra.id else None,
     }
 
 
@@ -1325,17 +673,11 @@ def footprint(extra: Extra) -> tuple[str, int | None]:
     return found
 
 
-def _read_footprint(extra: Extra) -> tuple[str, int | None]:
-    if extra.kind == "download":
-        folder = extra_downloads.folder(extra)
-        if not folder.is_dir():
-            return "", None
-        total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
-        return extra.version, total
+def _found_distributions(wanted: list[str], target) -> dict:  # noqa: ANN001
+    """The wanted distributions that are installed: in the frozen extras
+    folder when there is one, else in the running environment."""
     from importlib import metadata
 
-    target = frozen_extras_dir()
-    wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
     found: dict[str, metadata.Distribution] = {}
     if target is not None:
         for dist in metadata.distributions(path=[str(target)]):
@@ -1348,6 +690,19 @@ def _read_footprint(extra: Extra) -> tuple[str, int | None]:
                 found[name] = metadata.distribution(name)
             except metadata.PackageNotFoundError:
                 continue
+    return found
+
+
+def _read_footprint(extra: Extra) -> tuple[str, int | None]:
+    if extra.kind == "download":
+        folder = extra_downloads.folder(extra)
+        if not folder.is_dir():
+            return "", None
+        total = sum(path.stat().st_size for path in folder.rglob("*") if path.is_file())
+        return extra.version, total
+    target = frozen_extras_dir()
+    wanted = [_canonical(_requirement_name(package)) for package in extra.packages]
+    found = _found_distributions(wanted, target)
     if not found:
         return "", None
     first = found.get(wanted[0]) or next(iter(found.values()))
@@ -1498,19 +853,14 @@ def _canonical(name: str) -> str:
 def _remove_from_frozen_target(extra: Extra, target: Path) -> None:
     """Remove an extra from a packaged build's own folder, without pip.
 
-    **Why not pip.** `pip uninstall` has no `--target`: it removes from the
-    site-packages of the Python running it. On the packaged app that is the
-    borrowed system Python (`find_system_python`), which does not have the
-    extra, because `_frozen_target_args` put it in the data folder instead.
-    So it warned, exited 0, and the card said "removed" over a package that
-    still imported; or, for someone who had the same package in their own
-    Python, it removed *that* one. The folder's own metadata says exactly
-    what each wheel put there (its RECORD), so this deletes that list and
-    nothing else, and needs no Python at all.
+    **Why not pip.** `pip uninstall` has no `--target`: it removes from the site-packages of the Python running
+    it, on the packaged app the borrowed system Python (`find_system_python`), which does not have the extra
+    (`_frozen_target_args` put it in the data folder). So it warned, exited 0, and the card said "removed" over a
+    package that still imported; or removed someone's own copy. The folder's own metadata says what each wheel
+    put there (its RECORD), so this deletes that list and nothing else, and needs no Python at all.
 
-    Only files inside `target` are touched, whatever a RECORD says, and only
-    the projects the entry names, never their dependencies: the same rule
-    `_run_uninstall` states for pip.
+    Only files inside `target` are touched, whatever a RECORD says, and only the projects the entry names, never
+    their dependencies: the same rule `_run_uninstall` states for pip.
     """
     from importlib import metadata
 
@@ -1524,42 +874,78 @@ def _remove_from_frozen_target(extra: Extra, target: Path) -> None:
         if _canonical(name) not in wanted:
             continue
         _state.step = f"Removing {name}"
-        for entry in dist.files or []:
-            path = Path(str(dist.locate_file(entry))).resolve()
-            if root not in path.parents or not path.is_file():
-                continue
-            try:
-                path.unlink()
-                touched_dirs.add(path.parent)
-            except OSError:
-                stuck.append(str(path.relative_to(root)))
-        info_dir = getattr(dist, "_path", None)
-        if info_dir is not None and root in Path(info_dir).resolve().parents:
-            shutil.rmtree(info_dir, ignore_errors=True)
+        _delete_dist_files(dist, root, stuck, touched_dirs)
         removed.append(name)
-    # A package's folder is left holding the `__pycache__` Python wrote after
-    # the install, which no RECORD lists. Deepest first, up to the root.
-    for folder in sorted(touched_dirs, key=lambda p: len(p.parts), reverse=True):
-        while folder != root and root in folder.parents and folder.is_dir():
-            leftovers = [child for child in folder.iterdir() if child.name != "__pycache__"]
-            if leftovers:
-                break
-            shutil.rmtree(folder, ignore_errors=True)
-            folder = folder.parent
+    _prune_empty_folders(touched_dirs, root)
+    _state.outcome = "failed" if stuck else "completed"
     _state.log.extend(f"Removed {name}" for name in removed)
     if stuck:
         _state.log.extend(f"In use: {path}" for path in stuck[:20])
-        _state.outcome = "failed"
         _state.step = (
             f"Some of {extra.label} is still in use. Restart Tessellate and "
             "remove it again: Windows keeps files that are open."
         )
-    elif removed:
-        _state.outcome = "completed"
-        _state.step = f"{extra.label} removed: restart Tessellate to free it."
     else:
-        _state.outcome = "completed"
-        _state.step = f"{extra.label} was not installed, so there was nothing to remove."
+        _state.step = f"{extra.label} removed: restart Tessellate to free it." if removed else f"{extra.label} was not installed, so there was nothing to remove."
+
+
+def _delete_dist_files(dist, root: Path, stuck: list[str], touched_dirs: set[Path]) -> None:  # noqa: ANN001
+    """Unlink what one wheel's RECORD lists (inside `root` only), then its `.dist-info` folder."""
+    for entry in dist.files or []:
+        path = Path(str(dist.locate_file(entry))).resolve()
+        if root not in path.parents or not path.is_file():
+            continue
+        try:
+            path.unlink()
+            touched_dirs.add(path.parent)
+        except OSError:
+            stuck.append(str(path.relative_to(root)))
+    info_dir = getattr(dist, "_path", None)
+    if info_dir is not None and root in Path(info_dir).resolve().parents:
+        shutil.rmtree(info_dir, ignore_errors=True)
+
+
+def _prune_empty_folders(touched_dirs: set[Path], root: Path) -> None:
+    # A folder is left holding the `__pycache__` Python wrote after the install, which no RECORD lists.
+    for folder in sorted(touched_dirs, key=lambda p: len(p.parts), reverse=True):
+        while folder != root and root in folder.parents and folder.is_dir():
+            if [child for child in folder.iterdir() if child.name != "__pycache__"]:
+                break
+            shutil.rmtree(folder, ignore_errors=True)
+            folder = folder.parent
+
+
+def _shared_with_others(names: list[str], leaving: set[str]) -> set[str]:
+    """Which of `names` another installed project needs (canonical names).
+
+    `pdfpages` lists Pillow, and in a source install Pillow is also fastembed's
+    and RapidOCR's own requirement: Undo on the notice removed it from under
+    them (L667, a real install and Undo in a scratch venv). Optional-extra
+    requirements (`; extra == ...`) do not count as needing it."""
+    from importlib import metadata
+
+    wanted = {_canonical(name) for name in names}
+    shared: set[str] = set()
+    for dist in metadata.distributions():
+        if _canonical(str(dist.metadata.get("Name") or "")) in leaving:
+            continue
+        for requirement in dist.requires or []:
+            head, _, marker = requirement.partition(";")
+            if "extra ==" in marker:
+                continue
+            if _canonical(_requirement_name(head.strip())) in wanted:
+                shared.add(_canonical(_requirement_name(head.strip())))
+    return shared
+
+
+def _removable_names(extra: Extra) -> list[str]:
+    """The entry's packages pip may remove: not those another project needs (logged)."""
+    names = [_requirement_name(package) for package in extra.packages]
+    shared = _shared_with_others(names, {_canonical(name) for name in names})
+    for name in names:
+        if _canonical(name) in shared:
+            _state.log.append(f"Kept {name}: another package needs it.")
+    return [name for name in names if _canonical(name) not in shared]
 
 
 def _run_uninstall(extra: Extra) -> None:
@@ -1580,13 +966,12 @@ def _run_uninstall(extra: Extra) -> None:
             _state.outcome = "failed"
             _state.step = NO_PYTHON_FOUND_MESSAGE
             return
-        command = [
-            *pip_base,
-            "uninstall",
-            "-y",
-            "--disable-pip-version-check",
-            *(_requirement_name(package) for package in extra.packages),
-        ]
+        names = _removable_names(extra)
+        if not names:
+            _state.outcome = "completed"
+            _state.step = f"{extra.label} removed: what it added is shared, so it stays."
+            return
+        command = [*pip_base, "uninstall", "-y", "--disable-pip-version-check", *names]
         _state.step = f"pip uninstall {' '.join(extra.packages)}"
         process = subprocess.Popen(  # noqa: S603  # fixed args from the allowlist, no shell
             command,
@@ -1653,6 +1038,13 @@ def _run_uninstall(extra: Extra) -> None:
 _REQUIREMENT_EXTRAS_RE = re.compile(r"\[[^\]]*\]")
 
 
+def _bundle_root() -> Path:
+    """The repo root from source, the packaged app's bundle root when frozen (see `_requirements_path`)."""
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    return Path(__file__).resolve().parents[3]
+
+
 def _requirements_path() -> Path:
     """`requirements.txt`, from a checkout or from the packaged app's bundle.
 
@@ -1662,13 +1054,43 @@ def _requirements_path() -> Path:
     pull a numpy or a tokenizers the rest of the app was never built against.
     Both specs bundle the file at the root, beside alembic.ini.
     """
-    if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent)) / "requirements.txt"
-    return Path(__file__).resolve().parents[3] / "requirements.txt"
+    return _bundle_root() / "requirements.txt"
+
+
+#: Each pip extra's version bounds (L-world-class-320, SECURITY.md T23):
+#: an install used to take whatever PyPI's newest release was that day.
+#: The floor is the release current on 2026-11-21 (read from PyPI), the cap
+#: the next major, or the next minor for a 0.x project, as requirements.txt
+#: caps its own; fastembed's bound is requirements.txt's. A constraint, not
+#: a requirement, so it bounds the package wherever it is pulled in and the
+#: extra's `packages` stay names. The hashed locks (L-world-class-691,
+#: requirements/extras, scripts/lock_extras.py) are resolved against them.
+EXTRA_BOUNDS = (
+    "pypdfium2>=5.15,<6",
+    "Pillow>=13.0,<14",
+    "onnxruntime>=1.32,<2",
+    "faster-whisper>=1.2,<2",
+    "pywebview>=6.2,<7",
+    "pystray>=0.19.5,<0.20",
+    "markitdown>=0.1.9,<0.2",
+    "pytesseract>=0.3.13,<0.4",
+    "rapidocr_onnxruntime>=1.4,<2",
+    "llama-cpp-python>=0.3.37,<0.4",
+    "sherpa-onnx>=2.0,<3",
+    "sentence-transformers>=6.3,<7",
+    "torch>=2.15,<3",
+)
+
+
+def _lock_path(extra: Extra) -> Path:
+    """The hashed lock `scripts/lock_extras.py` wrote for this extra (L-world-class-691), beside
+    requirements.txt in a checkout and in the packaged bundle."""
+    return _bundle_root() / "requirements" / "extras" / f"{extra.id}.txt"
 
 
 def _constraints_copy(req_path: Path) -> Path | None:
-    """A version of `req_path` pip will actually accept as a `-c` file.
+    """A version of `req_path` pip will actually accept as a `-c` file, with
+    `EXTRA_BOUNDS` after it (alone when the file cannot be read).
 
     A constraint only needs the version bound, not the extra, so this strips
     `[...]` rather than dropping the affected lines, `uvicorn` and `fsspec`
@@ -1676,12 +1098,12 @@ def _constraints_copy(req_path: Path) -> Path | None:
     temp file; the caller deletes it once pip has run.
     """
     try:
-        text = req_path.read_text(encoding="utf-8")
+        text = _REQUIREMENT_EXTRAS_RE.sub("", req_path.read_text(encoding="utf-8"))
     except OSError:
-        return None
+        text = ""
     fd, tmp_path = tempfile.mkstemp(prefix="memorymap-pip-constraints-", suffix=".txt")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(_REQUIREMENT_EXTRAS_RE.sub("", text))
+        f.write(text.rstrip("\n") + "\n\n# Optional extras (core/extras.py EXTRA_BOUNDS)\n" + "\n".join(EXTRA_BOUNDS) + "\n")
     return Path(tmp_path)
 
 
@@ -1816,8 +1238,13 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
         # package's own dependency resolution can't drag a base package (e.g.
         # tokenizers, numpy) to a version the rest of the app doesn't expect.
         req_path = _requirements_path()
-        constraints_copy = _constraints_copy(req_path) if req_path.is_file() else None
+        constraints_copy = _constraints_copy(req_path)
         constraint = ["-c", str(constraints_copy)] if constraints_copy else []
+        lock = _lock_path(extra)
+        if not lock.is_file():
+            _state.outcome = "failed"
+            _state.step = f"The install list for {extra.label} is missing from this build, so nothing was installed."
+            return
 
         command = [
             *pip_base,
@@ -1835,7 +1262,12 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
             # 2 GB), kept after a finished install and after a stopped one.
             "--no-cache-dir",
             *_frozen_target_args(),
-            *extra.packages,
+            # Every package, with its dependencies, comes from the lock and must match its hashes
+            # (L-world-class-691): a file swapped on the index after the lock was written fails here.
+            "--require-hashes",
+            "--no-deps",
+            "-r",
+            str(lock),
             *constraint,
         ]
         _state.step = f"pip install {' '.join(extra.packages)}"
@@ -1869,6 +1301,9 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
             _state.step = f"{extra.label} installed: restart Tessellate to use it."
         if code == 0:
             activate_frozen_extras()
+            # The readers' children started with the old sys.path and PATH:
+            # the next file starts fresh ones that see the new package.
+            parse_guard.stop_all()
     except (OSError, subprocess.SubprocessError):
         # See `_run_uninstall`'s except block: same CodeQL
         # `py/stack-trace-exposure` shape, same fix: full detail to the log,
@@ -1945,6 +1380,7 @@ def _claim(extra: Extra, step: str) -> None:
     _state.extra_id = extra.id
     _state.outcome = ""
     _state.step = step
+    _state.fraction = None
     _state.log = []
     _state.started = time.time()
     _state.cancelled = False
@@ -2301,7 +1737,7 @@ def _loaded_in_process_reason(extra: Extra) -> str:
     while any process has it mapped in, so pip can spawn, run, and still fail
     to actually replace those files; the failure then surfaces as a cryptic
     pip error in the install log rather than as this sentence. POSIX allows
-    replacing a file that is still open elsewhere, which is why this was
+    replacing a file that is held open elsewhere, which is why this was
     never seen from this sandbox.
 
     Only "voice" holds a native model like this today, the other extras
@@ -2309,7 +1745,7 @@ def _loaded_in_process_reason(extra: Extra) -> str:
     """
     if extra.id == "needle":
         # The same Windows lock, on the needle engine: once a turn has used
-        # it, `libneedle3.dll` is mapped for the life of the process. Asked
+        # it, `libcactus.dll` is mapped for the life of the process. Asked
         # through `sys.modules` so a status question never imports it.
         module = sys.modules.get("tessellate.ai.needle_provider")
         if module is not None and module.loaded():
@@ -2397,3 +1833,7 @@ def download_ready(extra_id: str) -> Path | None:
     if extra is None or extra.kind != "download" or not extra_downloads.is_installed(extra):
         return None
     return extra_downloads.folder(extra)
+
+
+#: Names other modules and tests read through this one (a re-export is not an unused import).
+__all__ = ['_TRANSLATE_BASE', '_TRANSLATE_LANGUAGES', '_TRANSLATE_PAIRS', 'TRANSLATE_PAIR_EXTRA']

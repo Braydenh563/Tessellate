@@ -27,7 +27,7 @@ const CEILING = 450;
   await page.evaluate(() => switchTab("library"));
   await page.waitForTimeout(700);
   await page.evaluate(() => document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click());
-  await page.waitForFunction(() => typeof window.initWhiteboard === "function", null, { timeout: 30000 });
+  await page.waitForFunction(() => typeof window.initWhiteboard === "function" && typeof window.wbFormatSyncSoon === "function", null, { timeout: 30000 });
   await page.evaluate(async () => {
     const v = document.getElementById("library-view-whiteboard");
     for (const s of document.querySelectorAll('[id^="library-view-"]')) s.classList.toggle("hidden", s !== v);
@@ -45,9 +45,10 @@ const CEILING = 450;
       const headings = [...menu.querySelectorAll(".wb-panel-group-label")].filter(shown).length;
       const rows = [...menu.querySelectorAll(".wb-menu-item, .wb-menu-row")].filter(shown);
       const sections = [...menu.querySelectorAll(".wb-menu-section")].filter(shown);
-      // A group at the head of a column starts it, so it carries no rule;
-      // every other group does (the menu is two `.wb-menu-col`s).
-      const ruled = sections.filter((s) => [...s.parentElement.children].filter(shown).filter((c) => c.matches(".wb-menu-section"))[0] !== s);
+      // A group at the head of a visual column starts it, so it carries no rule;
+      // one with another group above it in the same column does (the groups are
+      // placed on a grid, so the DOM order no longer says which column).
+      const ruled = sections.filter((s) => sections.some((o) => o !== s && Math.abs(o.getBoundingClientRect().left - s.getBoundingClientRect().left) < 4 && o.getBoundingClientRect().top < s.getBoundingClientRect().top));
       const hairlines = ruled.filter((s) => parseFloat(getComputedStyle(s).borderTopWidth) > 0).length;
       const expected = ruled.length;
       return {
@@ -56,7 +57,7 @@ const CEILING = 450;
         headings, rows: rows.length, sections: sections.length, hairlines, expected,
         texts: rows.map((r) => r.textContent.trim().replace(/\s+/g, " ")),
         // Each column's height and its rows' heights, to rebalance by.
-        cols: [...menu.querySelectorAll(":scope > .wb-menu-col")].map((c) => Math.round(c.getBoundingClientRect().height)),
+        cols: [],
         rowH: rows.map((r) => Math.round(r.getBoundingClientRect().height)),
         pad: getComputedStyle(menu).padding,
       };

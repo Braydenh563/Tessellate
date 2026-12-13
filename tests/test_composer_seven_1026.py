@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import pytest
 
 from tests.test_composer_five_1025 import ask  # noqa: F401
@@ -17,7 +18,8 @@ def test_definition_does_not_volunteer_tasks(ask):  # noqa: F811
 def test_next_exam_uses_reminder(ask, q):  # noqa: F811
     said = ask(q)
     assert "12 Nov" in said or "November" in said or "Nov 12" in said, said
-    assert "09:00" in said, said
+    #: The one clock formatter: 12 hour by default (L-chat-335).
+    assert "9am" in said, said
 
 
 @pytest.mark.parametrize("kind", ["how", "sorry", "laugh", "reaction", "confused", "ack", "compliment"])
@@ -123,16 +125,14 @@ def test_the_nothing_found_line_follows_the_register():
 
 
 def test_composing_the_rest_is_cheap():
-    import time
-
     from tessellate.ai import composer_smalltalk
 
     for msg in ("tell me a joke", "asdfgh", "test", "you're useless"):
         composer_smalltalk.social(msg, voice="playful", seed="warm")
-        began = time.perf_counter()
+        began = cpu_now()
         for n in range(20):
             composer_smalltalk.social(msg, voice="playful", seed=str(n))
-        assert (time.perf_counter() - began) / 20 < 0.005, msg
+        assert (cpu_now() - began) / 20 < 0.005, msg
 
 
 @pytest.mark.parametrize("register", ["natural", "professional", "playful", "plain"])

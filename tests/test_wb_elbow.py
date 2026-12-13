@@ -5,9 +5,10 @@ bend each; draw.io's orthogonal edge, the one every flowchart uses, was
 missing, and so were its waypoints, its sliding label and its ER line ends.
 `wbElbowRoute` is the pure part: the two ends with the direction they leave
 their shapes, the two boxes, and any waypoints, to a polyline. Run in node
-against the source; the browser half is `scratchpad/ui-sweeps/wb1005-elbow.js`.
+against the source; the browser half is `scratchpad/ui-sweeps/wb1005.js PART=elbow`.
 """
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -15,10 +16,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+SOURCE = frontend_text("whiteboard.js")
+INDEX = index_html_text()
 ROUTE_FUNCTIONS = ("wbElbowSide", "wbElbowCrosses", "wbElbowLeg", "wbElbowDetour", "wbElbowRoute", "wbElbowFloat", "wbElbowEnds", "wbPolylineAt")
 
 
@@ -134,8 +136,8 @@ def test_a_new_bend_takes_its_place_along_the_line() -> None:
 
 def test_an_elbow_is_a_straight_link_with_a_route() -> None:
     """Every reader that only knows the two old types still draws it."""
-    assert 'route: ["elbow", "er", "iso"].includes(value) ? value : undefined' in (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
-    assert 'type: value === "curved" ? "link-curved" : "link-straight"' in (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+    assert 'route: ["elbow", "er", "iso"].includes(value) ? value : undefined' in frontend_text("whiteboard-format.js")
+    assert 'type: value === "curved" ? "link-curved" : "link-straight"' in frontend_text("whiteboard-format.js")
     #: Every place a link's path is drawn passes its shape.
     calls = re.findall(r"wbLinkPathD\(parsed\.type, [^;]*\);", SOURCE)
     assert calls and all("wbLinkShape(parsed)" in c or "{ route: \"elbow\", points }" in c or "bendLive" in c for c in calls), calls

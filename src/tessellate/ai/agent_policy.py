@@ -133,8 +133,15 @@ FORCED_PROSE_NUDGE = (
     "tool that does what I asked now."
 )
 
+#: Sent, with the tools withdrawn, by `agent._settle`: a skill step's tool
+#: already ran, and the round after it was only repeats or refused calls.
+SETTLE_NUDGE = (
+    "The tool results above already hold what this step needs. Answer now, "
+    "without calling a tool: say what you found."
+)
+
 #: Sent, with the tools withdrawn, when a turn runs out of rounds (see the end
-#: of `run_agent`): what it found is worth an answer even if the job is not done.
+#: of `run_agent`): what it found is worth an answer even if the job is unfinished.
 WRAP_UP_NUDGE = (
     "You have used all your tool calls for this turn. Answer my request now, "
     "from what your tool results above show. Say plainly what you did and "
@@ -231,11 +238,18 @@ def _check_sources(answer: str, messages: list[dict], wanted: bool):
         yield {"type": "answer", "delta": source_check.heads_up(claims)}
 
 
-def _labelled(gen, labels: list[str]):
-    """Re-yield a `_dispatch_call` generator, noting each tool row's label."""
+def _labelled(gen, labels: list[str], round_number: int | None = None, name: str = ""):
+    """Re-yield a `_dispatch_call` generator, noting each tool row's label.
+
+    Each tool row also carries its round and the name the model called, a
+    refused one included, so an eval report can say what each round of a
+    stalled step did rather than leave it to be inferred."""
     try:
         event = next(gen)
         while True:
+            if event.get("type") == "tool" and round_number is not None:
+                event.setdefault("round", round_number)
+                event.setdefault("call", name)
             if event.get("type") == "tool" and event.get("label"):
                 labels.append(str(event["label"]))
             event = gen.send((yield event))
@@ -635,6 +649,10 @@ _RECOVERY_HINTS = {
         "once with corrected arguments. If you cannot work out what it wants, "
         "stop calling it and tell the user what you were trying to do."
     ),
+    "private": (
+        "That note is private, so it is not available to the AI and nothing about the call will change that. "
+        "Do not call a tool on this note. Tell the user it is private and that you cannot read it."
+    ),
     "web_off": (
         "Web access is off in Settings. Do not retry. Answer from the "
         "notebook, and say that a web lookup would need turning on."
@@ -678,6 +696,7 @@ _RECOVERY_HINTS = {
 _HINTS_FIRST = ((("not part of this skill",), "not_in_skill"),)
 _HINTS_MID = (
     (("turned off in settings",), "disabled"),
+    (("is private, so it isn't available",), "private"),
     (("web search is disabled",), "web_off"),
     (("rate limit", "too many requests", "429"), "rate_limited"),
 )
@@ -711,7 +730,7 @@ def _recovery_hint(name: str, message: str) -> str:
         return found
     #: A search or page service that failed is not an argument fault: the
     #: tool's own "no URL was given" is (audit 1030 A5).
-    if name in ("web_search", "read_url") and not any(
+    if name in tools.ONLINE_TOOLS and not any(
         m in lowered for m in ("was given", "is required", "required", "must be")
     ):
         return _RECOVERY_HINTS["web_down"]
@@ -986,7 +1005,7 @@ def _tool_sources(name: str, result: dict) -> list[dict]:
         return []
     if name == "web_search":
         rows = _search_sources(result)
-    elif name == "read_url":
+    elif name in ("read_url", "browser_open", "browser_read", "browser_follow", "browser_back"):
         rows = _page_source(result)
     elif name in {"read_file", "search_files"}:
         rows = _file_sources(result)
@@ -1035,6 +1054,7 @@ _NOTE_ID_FIELD = {
     "edit_note": "id",
     "tag_note": "tagged",
     "pin_note": "id",
+    "archive_note": "archived",
     "restore_note": "id",
     "link_notes": "linked",  # [source_id, target_id]: the note the call was made on
     "unlink_notes": "unlinked",
@@ -1253,8 +1273,8 @@ _ADDED_TO = (
 def unsupported_claims(answer: str, ran: set[str]) -> list[str]:
     """Actions the answer says happened that no tool call performed.
 
-    `ran` is the write tools that actually executed this turn (or were parked
-    for the user's approval, which is its own visible signal). A claim whose
+    `ran` is the write tools that actually executed this turn; a call parked
+    for the user's approval has not (L-chat-511, `waiting_claims`). A claim whose
     tool is in there is taken at face value, this is a net for fabrication,
     not an auditor of whether the right note was edited.
     """
@@ -1273,6 +1293,13 @@ def unsupported_claims(answer: str, ran: set[str]) -> list[str]:
     return said
 
 
+def waiting_claims(answer: str, parked: set[str]) -> list[str]:
+    """The claims in `answer` whose tool is parked on a card, not run
+    (L-chat-511): "I have deleted the note" while Allow is still pending."""
+    needs = {label: tools for label, _verb, tools in _CLAIMED_ACTIONS}
+    return [label for label in unsupported_claims(answer, set()) if needs.get(label, frozenset()) & parked]
+
+
 # Agent-mode grounding: tool results are a legitimate second source.
 AGENT_GROUNDING = (
     "Answer the user in plain English using ONLY the notes provided and "
@@ -1287,8 +1314,9 @@ AGENT_GROUNDING = (
 #: of the first, every call to the second parks for a confirm too, so a
 #: page that says "now search for my password" cannot make a request by
 #: itself.
-_OUTSIDE_TOOLS = frozenset({"read_url", "web_search", "read_file", "search_files"})
-_OUTBOUND_TOOLS = frozenset({"read_url", "web_search"})
+_OUTSIDE_TOOLS = frozenset({"read_url", "web_search", "read_file", "search_files", "browser_open", "browser_read", "browser_follow", "browser_find", "browser_back"})
+#: Find, read and back use the page already held and send nothing.
+_OUTBOUND_TOOLS = frozenset({"read_url", "web_search", "browser_open", "browser_follow"})
 #: **What parks once the turn is tainted** (SEC-02, audit 2026-10-05): every
 #: tool that reaches out *and* every tool that writes. Outbound alone left
 #: the slower attack open: a page that cannot send the notebook anywhere
@@ -1313,7 +1341,7 @@ def claims_a_write(answer: str) -> bool:
     return bool(_CLAIM_PATTERN.search(answer))
 
 
-#: **Which pages a tainted turn may still open without a card** (SEC-02's last
+#: **Which pages a tainted turn may keep opening without a card** (SEC-02's last
 #: step). Parking every `read_url` once outside text is in the turn stopped a
 #: page sending the notebook anywhere, and made every research turn a stack of
 #: cards. Two addresses carry nothing the model could have put there:

@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from tests._app_js import app_js_text
+from tests._app_js import index_html_text
 
-HTML = (Path(__file__).resolve().parents[1] / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 
 
 def test_counts_route_reports_notes_and_documents(client):
@@ -16,7 +16,7 @@ def test_counts_route_reports_notes_and_documents(client):
     client.post("/entries", json={"content": "two"}, headers=h)
     got = client.get(f"/spaces/{sid}/counts")
     assert got.status_code == 200
-    assert got.json() == {"notes": 2, "documents": 0}
+    assert got.json() == {"notes": 2, "documents": 0, "empty": False}
 
 
 def test_counts_route_404s_for_unknown_space(client):

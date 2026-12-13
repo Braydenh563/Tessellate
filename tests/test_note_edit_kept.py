@@ -15,6 +15,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 PANELS = JS / "note-edit-panels.js"
@@ -27,7 +28,7 @@ def _function(source: str, head: str) -> str:
 
 
 def test_every_change_is_kept_and_save_or_cancel_forgets_it():
-    source = PANELS.read_text(encoding="utf-8")
+    source = frontend_text("note-edit-panels.js")
     keep = source[source.index("const keepDraft = () => {") :]
     keep = keep[: keep.index("\n  };")]
     assert "keepNoteEditLocally(noteFormDraft)" in keep
@@ -35,14 +36,14 @@ def test_every_change_is_kept_and_save_or_cancel_forgets_it():
     assert "forgetNoteEditLocally()" in save
     assert "forgetNoteEditLocally()" in _function(source, "function closeNoteForm() {")
     # Opening another note's form drops the other note's kept edit.
-    opener = _function((JS / "notes-list.js").read_text(encoding="utf-8"), "async function openNoteEditor(")
+    opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
     assert "forgetNoteEditLocally" in opener
     # And the offer runs when the file arrives.
     assert "\nofferKeptNoteEdit();" in source
 
 
 def _offer(kept: dict | None, note_content: str, api_error: str | None = None) -> dict:
-    source = PANELS.read_text(encoding="utf-8")
+    source = frontend_text("note-edit-panels.js")
     parts = [
         _function(source, "function keepNoteEditLocally(draft) {"),
         _function(source, "function forgetNoteEditLocally() {"),
@@ -58,7 +59,7 @@ const prefs = {
   remove: (k) => { delete store[k]; },
   json: (k, fallback) => { try { const v = JSON.parse(store[k]); return v && typeof v === "object" ? v : fallback; } catch { return fallback; } },
 };
-let editingId = null;
+let editingId = null; const appState = { get: () => editingId }; const setEditingNote = (id) => { editingId = id; };
 const toasts = [];
 function toastAction(message, label) { toasts.push([message, label]); }
 const keptEdit = { awaitsUnlock: false };
@@ -117,3 +118,17 @@ def test_an_unreachable_server_keeps_the_edit_too():
 def test_a_note_that_is_gone_lets_the_edit_go():
     out = _offer(KEPT, "x", api_error=json.dumps({"status": 404}))
     assert out == {"toasts": [], "kept": False, "waiting": False}, out
+
+
+def test_opening_the_note_restores_its_kept_edit_instead_of_wiping_it():
+    """L-general-461: the offer toast lasts seconds; Edit afterwards wiped the kept copy."""
+    opener = _function(frontend_text("notes-list.js"), "async function openNoteEditor(")
+    # Only a form that was open (and confirmed away) drops the kept copy.
+    assert "formWasOpen && typeof forgetNoteEditLocally" in opener
+    form = frontend_text("note-edit-panels.js")
+    form = form[form.index("function restoreKeptNoteEdit(entry) {") :]
+    form = form[: form.index("\n  }\n")]
+    assert "prefs.json(NOTE_EDIT_KEPT" in form
+    assert "kept.id !== entry.id" in form
+    assert "noteFormDraft = { id: kept.id" in form
+    assert "Discard them" in form

@@ -38,7 +38,9 @@ def test_open_work_has_no_second_home():
 
 def test_every_row_is_well_formed_and_unique():
     rows = ledger.rows(TEXT)
-    assert len(rows) > 0
+    #: An empty LEDGER is the finished state (2026-12-07, every row closed); what this guards is a parser
+    #: that reads no rows from a file that has them.
+    assert rows or not any(ln.startswith("- [") for ln in TEXT.splitlines()), "rows written but none parsed"
     ids = [r[0] for r in rows]
     assert len(ids) == len(set(ids)), "two LEDGER rows share an id"
     for rid, plan, status in rows:
@@ -81,3 +83,63 @@ def test_ready_to_merge_only_with_no_open_rows():
     named = [p for p in ledger.PLANS if f"`{p}`" in line] or list(ledger.PLANS)
     left = [rid for rid, plan, status in ledger.rows(TEXT) if plan in named and status in ("open", "partly")]
     assert not left, f"Now says ready to merge, but LEDGER still has {len(left)} open rows ({left[:5]})"
+
+
+def test_an_open_row_never_reuses_a_closed_id():
+    # `ledger.py add` once counted ids in LEDGER only, so a done row's id was handed out again.
+    history = (Path(__file__).resolve().parent.parent / "docs" / "roadmap" / "HISTORY.md").read_text(encoding="utf-8")
+    closed = set(re.findall(r"- \[x\] \*\*(L-[a-z-]+-\d+)\*\*", history))
+    ledger = (Path(__file__).resolve().parent.parent / "docs" / "roadmap" / "LEDGER.md").read_text(encoding="utf-8")
+    open_ids = set(re.findall(r"- \[ \] \*\*(L-[a-z-]+-\d+)\*\*", ledger))
+    assert not open_ids & closed, sorted(open_ids & closed)
+
+
+def test_a_new_row_never_reuses_an_id_already_moved_to_history():
+    """`add` once reissued L-whiteboard-17 after the closed row had moved to HISTORY
+    (2026-11-12): two items shared one id. Ids closed into HISTORY stay taken."""
+    taken = ledger.taken_ids("whiteboard", "", "- [x] **L-whiteboard-17** `whiteboard` open, S: done.\n")
+    assert 17 in taken
+    assert ledger.next_id("whiteboard", "- [ ] **L-whiteboard-3** x\n", "- [x] **L-whiteboard-17** x\n") == "L-whiteboard-18"
+
+
+def test_add_numbers_past_the_ids_in_history(tmp_path, monkeypatch):
+    """`ledger.py add` numbered from the LEDGER alone, so once every timeline row was done and
+    moved to HISTORY it handed out L-timeline-1 again (2026-11-13), an id code comments cite."""
+    import argparse
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("ledger_cli", ROOT / "scripts" / "ledger.py")
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    ledger, history = tmp_path / "LEDGER.md", tmp_path / "HISTORY.md"
+    ledger.write_text("## timeline\n\n", encoding="utf-8")
+    history.write_text("## Moved from the LEDGER\n- [x] **L-timeline-4** `timeline` open, S: old.\n", encoding="utf-8")
+    monkeypatch.setattr(cli, "LEDGER", ledger)
+    monkeypatch.setattr(cli, "HISTORY", history)
+    args = argparse.Namespace(plan="timeline", status="open", size="S", src="a test", evidence=None, title="New row")
+    assert cli.add(args) == "L-timeline-5"
+
+
+def test_the_counts_table_has_one_row_per_plan():
+    """A union merge once left 38 `| all |` rows, which flooded orient.sh past its 40 lines."""
+    names = [m.group(1) for m in ledger.COUNT.finditer(TEXT)]
+    assert len(names) == len(set(names)), sorted({n for n in names if names.count(n) > 1})
+
+
+def test_a_plan_with_nothing_open_counts_zero_in_its_plan_file():
+    """The "Plan file open" column is carried by hand; graph kept 15 after its plan closed.
+
+    A plan with no LEDGER rows and no open-work line in its plan file has
+    nothing open there, so its count must be 0.
+    """
+    import open_scan
+
+    counts = ledger.table(TEXT)
+    stale = {}
+    for plan, owned in open_scan.OWNERS.items():
+        plan_file = owned[0]
+        if any(p == plan for _, p, _ in ledger.rows(TEXT)) or open_scan.hits([plan_file]):
+            continue
+        if counts[plan][0]:
+            stale[plan] = counts[plan][0]
+    assert not stale, stale

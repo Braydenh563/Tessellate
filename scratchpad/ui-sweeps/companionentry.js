@@ -24,7 +24,7 @@ const TABS = (process.env.TABS || 'notes,chat,dashboard,notes').split(',');
 const REDUCED = !!process.env.REDUCED;
 
 (async () => {
-  const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+  const { chromium } = require('playwright');
   void chromium;
   const opts = { viewport: { width: VW, height: VH } };
   if (REDUCED) opts.reducedMotion = 'reduce';
@@ -39,7 +39,7 @@ const REDUCED = !!process.env.REDUCED;
     const tick = () => {
       if (!hooked && typeof window.nameMarkBuddyPut === 'function') {
         hooked = true;
-        for (const name of ['nameMarkBuddyPut', 'nameMarkBuddyMoveTo', 'nameMarkBuddyEnter', 'syncNameMarkBuddy', 'nameMarkBuddyRideBox']) {
+        for (const name of ['nameMarkBuddyPut', 'nameMarkBuddyMoveTo', 'nameMarkBuddyEnter', 'syncNameMarkBuddy', 'nmb.sweep.nameMarkBuddyRideBox']) {
           const f = window[name];
           window[name] = function (...args) {
             const st = (new Error().stack || '').split('\n').slice(2, 6).map((s) => s.trim().replace(/^at /, '').replace(/\(.*\/(\w+\.js)\?[^:]*:(\d+):\d+\)/, '$1:$2')).join(' < ');

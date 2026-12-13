@@ -9,10 +9,15 @@ three picture rows, and the builder's own bar. The numbers (Tab presses from the
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import index_html_text
+
+from tests._app_js import documents_text
+from tests._app_js import frontend_text
+from tests._app_js import app_js_text
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = (ROOT / "frontend" / "js" / "documents.js").read_text(encoding="utf-8")
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+DOCS = documents_text()
+HTML = index_html_text()
 CSS = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
 
 
@@ -77,14 +82,15 @@ def test_diagram_is_a_button_beside_new_not_only_a_row_behind_the_chevron():
     build = DOCS[DOCS.index("The diagram's two document controls are made here") :][:1500]
     assert 'b.className = "ghost small icon-only"' in build and 'b.setAttribute("aria-label", "New diagram")' in build and "ph ph-flow-arrow" in build
     assert 'add($("doc-new-template"), "after", b)' in build and 'id="doc-new-diagram"' not in HTML
-    assert '$("doc-new-diagram")?.addEventListener("click", () => diagramModel.door({ doc: true }));' in DOCS
+    # The press reaches the door: wired where the button is made (test_the_new_diagram_button_is_wired_by_the_code_that_makes_it).
+    assert 'b.addEventListener("click", () => diagramModel.door({ doc: true }));' in DOCS
     # About this list names it.
     assert "diagram button" in HTML[HTML.index('id="doc-list-help"') : HTML.index('id="doc-list-help"') + 1200]
 
 
 def test_the_library_document_list_offers_new_diagram_in_its_head_and_on_an_empty_install():
     # 1679 review item: the Library's list showed no New diagram on an empty install or at 390. Two buttons, one door.
-    lib = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     mount = lib[lib.index("function libraryDocsNewMount() {") :][:2600]
     assert 'b.id = "library-docs-new-diagram"' in mount and 'b.id = "library-docs-empty-diagram"' in mount
     assert "head.after(b)" in mount and "empty.append(b)" in mount
@@ -92,3 +98,17 @@ def test_the_library_document_list_offers_new_diagram_in_its_head_and_on_an_empt
     assert "await diagramModel.door({ doc: true });" in mount
     # The head's copy steps aside with New document while the empty state shows its own.
     assert '$("library-docs-new-diagram")?.classList.toggle("hidden", !docs.length && !isFilteredEmpty);' in lib
+
+
+def test_the_new_diagram_button_is_wired_by_the_code_that_makes_it():
+    """Source text: which of two lazy files adds the listener is a load-order fact; diagram-escape.js templates presses the button in a browser."""
+    # The button is made while documents-file-kind.js loads, which is after documents-templates.js (app.js's list), so a
+    # `$("doc-new-diagram")?.addEventListener` in the templates file found nothing and the button did nothing (found by
+    # scratchpad/ui-sweeps/diagram-escape.js templates: no dialog after the press). The maker wires it.
+    templates = (ROOT / "frontend" / "js" / "documents-templates.js").read_text(encoding="utf-8")
+    kind = (ROOT / "frontend" / "js" / "documents-file-kind.js").read_text(encoding="utf-8")
+    assert 'getElementById("doc-new-diagram")' not in templates and '$("doc-new-diagram")' not in templates
+    build = kind[kind.index('if (!$("doc-new-diagram")) {') :][:900]
+    assert 'b.addEventListener("click", () => diagramModel.door({ doc: true }));' in build
+    app = app_js_text()
+    assert app.index('"/js/documents-templates.js"') < app.index('"/js/documents-file-kind.js"')

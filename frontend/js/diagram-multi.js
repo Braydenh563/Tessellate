@@ -32,7 +32,7 @@
     };
     const shapeBtn = tool("diamond", "Shape", "Give every selected box one shape", () => {
       const r = shapeBtn.getBoundingClientRect();
-      openMenuAtPoint(ops.SHAPES.map((shape) => ({ label: ops.LABEL[shape], run: () => shapeAll(shape) })), "Shape of the selected blocks", r.left, r.bottom, shapeBtn);
+      openMenuAtPoint(ops.SHAPES.map((shape) => ({ label: ops.LABEL[shape], group: ops.FAMILY[shape], run: () => shapeAll(shape) })), "Shape of the selected blocks", r.left, r.bottom, shapeBtn);
     });
     shapeBtn.setAttribute("aria-haspopup", "menu");
     //: Colour (K) is the lazy style sheet over the picked boxes; Connect joins the first picked to the second (1679 slice 10).
@@ -104,7 +104,7 @@
       const gone = base().filter((k) => k[0] !== "k" && ops.remove(S.m, k)).length;
       S.picked.clear();
       S.sel = null;
-      if (gone) h.commit(S, `Deleted ${gone} blocks.`);
+      if (gone) h.commit(S, `Deleted ${nounCount(gone, "block")}.`);
     }
     function copyAll() {
       const list = base().filter((k) => k[0] !== "k");
@@ -114,7 +114,7 @@
       S.picked.clear();
       made.keys.forEach((k) => S.picked.add(k));
       S.sel = made.keys[0];
-      h.commit(S, `Duplicated ${made.keys.length === 1 ? "1 block" : `${made.keys.length} blocks`}.`);
+      h.commit(S, `Duplicated ${nounCount(made.keys.length, "block")}.`);
     }
     function shapeAll(shape) {
       let n = 0;
@@ -122,7 +122,7 @@
         const node = k[0] === "n" && ops.node(S.m, k.slice(2));
         if (node) (node.shape = shape), n++;
       }
-      if (n) h.commit(S, `${n} blocks are now ${ops.LABEL[shape].toLowerCase()}.`);
+      if (n) h.commit(S, `${nounCount(n, "block")} ${n === 1 ? "is" : "are"} now ${ops.LABEL[shape].toLowerCase()}.`);
       else say("Only boxes take a shape.");
     }
     async function connectTwo() {
@@ -139,7 +139,7 @@
       const n = S.picked.size;
       S.picked.clear();
       S.sel = ops.key("g", id);
-      h.commit(S, `Grouped ${n} blocks into a box.`);
+      h.commit(S, `Grouped ${nounCount(n, "block")} into a box.`);
     }
 
     // --- the gestures ---------------------------------------------------------------

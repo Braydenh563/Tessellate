@@ -62,7 +62,8 @@ const { boot } = require('./lib.js');
     check(`${width} the long name ends in an ellipsis, the card is not clipped`, staged.cards[0].cut && staged.cards[0].openOverflow <= 1, staged.cards[0]);
     check(`${width} a title-less note is named`, staged.cards[2].name === 'Untitled note', staged.cards[2].name);
     check(`${width} markdown is words`, staged.cards[1].name === 'Weekly review' && staged.cards[3].name.startsWith('Ice Breakers'), staged.cards.map((c) => c.name));
-    check(`${width} facts name the kind`, staged.cards.every((c) => /^Note/.test(c.facts)), staged.cards.map((c) => c.facts));
+    // A staged chip is a pill that names the kind in brackets, `[Note]` (INBOX 1476); the size line is for a sent card.
+    check(`${width} facts name the kind`, staged.cards.every((c) => /^\[Note\]$/.test(c.facts)), staged.cards.map((c) => c.facts));
     console.log('     staged heights', staged.cards.map((c) => Math.round(c.h)), 'widths', staged.cards.map((c) => Math.round(c.w)));
 
     // A staged file card, for the same-height comparison.
@@ -172,6 +173,9 @@ const { boot } = require('./lib.js');
       check(`${width} kind ${index} previews with ${what}`, !!p && what.test(p.open), p);
       await page.keyboard.press('Escape');
     }
+    //: The five notes are this sweep's, and one holds a picture that does not exist on purpose: left in the notebook it makes every later
+    //: sweep's console-error check fail on its 404 (verify1011's board check did, run after this one on one notebook).
+    await page.evaluate(async (ids) => { for (const id of Object.values(ids)) await api(`/entries/${id}`, { method: 'DELETE' }).catch(() => {}); }, ids);
     await browser.close();
   }
   console.log(fails ? `${fails} FAILED` : 'all ok');

@@ -18,7 +18,8 @@ from tests import _js_scope
 
 def _compose_add() -> str:
     quick = _js_scope.unwrapped((JS_DIR / "quickadd.js").read_text(encoding="utf-8"))
-    start = quick.index("async function reminderComposeAdd")
+    #: The add's body is `reminderComposeAddOnce`; `reminderComposeAdd` only holds a second press off (L-ui-modernisation-354).
+    start = quick.index("async function reminderComposeAddOnce")
     return quick[start: quick.index("\n}\n", start)]
 
 

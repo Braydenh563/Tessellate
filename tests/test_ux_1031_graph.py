@@ -8,18 +8,20 @@ not "Edit note". GR8: Hide unlinked says how many notes it takes off."""
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import MOVED_OUT, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _js(name: str) -> str:
-    return (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name in MOVED_OUT else (ROOT / "frontend" / "js" / name).read_text(encoding="utf-8")
 
 
 def test_a_dot_has_a_floor_on_a_coarse_pointer():
     text = _js("graph-canvas.js")
     assert '"(pointer: coarse)")?.matches ? 2.5 : 0;' in text
-    assert "Math.max(node.r + node._grow, GC_MIN_DOT_PX / k)" in text
+    # The drawn radius is `gcDotR` since L-graph-36 (a dot keeps its screen size past the name zoom).
+    assert "Math.max(gcDotR(node, s), GC_MIN_DOT_PX / k)" in text
 
 
 def test_the_open_card_is_named_note_and_its_title():

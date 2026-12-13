@@ -121,7 +121,8 @@ def test_lock_seals_the_typed_fields_before_it_locks_and_every_listed_id_exists(
     panels = (root / "js" / "note-edit-panels.js").read_text(encoding="utf-8")
     assert panels.count('.dataset.holdsNotebook = ""') == 2
     assert '"dash-glance"' in app and '"dash-more"' in app
-    assert 'prefs.remove(EDIT_DRAFT)' in unlock
+    # The kept copies are one list since L-documents-125 (document drafts joined the note's).
+    assert "const KEPT_TEXT_KEYS = [EDIT_DRAFT," in unlock and "for (const key of kept) prefs.remove(key);" in unlock
     # Row 19: the lock stops a running stream and drops the open conversation's turns from memory.
     purge = app[app.index("function purgeLockedContent()"):app.index("async function lockNow()")]
     assert "chatController?.abort()" in purge and "chatConv = { id: null, turns: [] }" in purge
@@ -156,3 +157,16 @@ def test_a_board_does_not_draw_a_card_for_a_binned_note(client):
     client.post(f"/entries/{gone}/restore")
     again = sorted(n["entry_id"] for n in client.get("/whiteboard/").json()["nodes"])
     assert again == sorted([kept, gone])
+
+
+def test_a_refused_complete_says_where_the_reminder_is_now(client):
+    """The bell row's Done sends the occurrence it was raised for; ticked elsewhere since, the 409
+    carries the reminder as it is now, so the row can say "Already done, next ..." (review on #222)."""
+    made = client.post("/reminders", json={"text": "Water plants", "due_at": "2030-01-25T12:30:00Z",
+                                           "recurring": "FREQ=DAILY"}).json()
+    client.post(f"/reminders/{made['id']}/complete", params={"expected_due_at": made["due_at"]})
+    late = client.post(f"/reminders/{made['id']}/complete", params={"expected_due_at": made["due_at"]})
+    assert late.status_code == 409
+    detail = late.json()["detail"]
+    assert detail["message"] == "That reminder already moved on. Reload to see it."
+    assert detail["reminder"]["id"] == made["id"] and detail["reminder"]["due_at"][:19] == "2030-01-26T12:30:00"

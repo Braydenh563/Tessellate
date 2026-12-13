@@ -12,9 +12,10 @@ tests/test_lag_forced_layout_1575.py.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-DASH = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+DASH = frontend_text("dashboard.js")
 
 
 def _body(source: str, head: str) -> str:
@@ -29,7 +30,7 @@ def _body(source: str, head: str) -> str:
 
 
 def test_sizing_reads_everything_then_writes_everything() -> None:
-    body = _body(DASH, "function sizeDashWidgets(")
+    body = _body(DASH, "sizeDashWidgets.read = function") + _body(DASH, "function sizeDashWidgets(")
     # No release of the spans to measure: the grid is `align-items: start`, so a card's height does not depend on its span.
     assert 'gridRowEnd = "span 1"' not in body
     #: The heatmap's refit read is gone (its end is CSS only, INBOX 1741); the intent, every read before the first write, stands.
@@ -44,10 +45,10 @@ def test_the_grid_stays_start_aligned_so_the_reset_is_not_needed() -> None:
 
 def test_the_card_observer_is_the_first_sizing_not_a_second_one_beside_it() -> None:
     body = _body(DASH, "function watchDashWidgets(")
-    tail = body[body.index("dashResizeObserver.observe(card)") :]
+    tail = body[body.index("observeSize(card, dashSizeJob)") :]
     assert "sizeDashWidgets()" not in tail, "observing fires once per card, a frame on, with the widgets drawn"
     # The no-observer fallback still sizes at once.
-    assert body.index("sizeDashWidgets();") < body.index("dashResizeObserver?.disconnect()")
+    assert body.index("sizeDashWidgets();") < body.index("observeSize(card, dashSizeJob)")
 
 
 def test_the_loading_outline_is_placed_in_a_frame_not_in_the_notes_cascade() -> None:

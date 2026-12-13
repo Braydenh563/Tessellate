@@ -224,6 +224,21 @@ def test_a_private_note_is_neither_listed_nor_readable(app_state):
     assert "error" in read
 
 
+
+def test_a_tool_call_does_not_say_a_private_note_exists(app_state):
+    """L-general-458: get_note answered 'Note #N is private', which told an
+    outside client the id exists; it now reads as missing."""
+    from tessellate.core import deps
+    from tessellate.core.database import Entry
+
+    note_id = _make_note("Private diary entry")
+    with deps.get_db().session() as session:
+        session.get(Entry, note_id).is_private = True
+        session.commit()
+    got = json.dumps(_rpc("tools/call", {"name": "get_note", "arguments": {"note_id": note_id}}))
+    assert "private" not in got.lower()
+    assert f"No note with id {note_id}" in got
+
 def test_resources_vanish_when_the_note_tools_are_turned_off(app_state):
     from tessellate.core import deps
 
@@ -364,3 +379,55 @@ def test_the_writes_switch_round_trips_through_the_settings_api(client):
     client.put("/preferences", json={"mcp_writes_enabled": True})
     assert client.get("/preferences").json()["mcp_writes_enabled"] is True
     assert writes_allowed() is True
+
+
+def test_the_skill_snippet_routes_intents_to_the_tool_command(client):
+    """L-general-34: Settings' MCP row also offers a SKILL.md an agent can drop in
+    its skills folder; it names every offered tool and the `tool NAME --json`
+    command, and never carries the server token (the shell is its own boundary)."""
+    from tessellate import mcp_server
+
+    mcp = client.get("/capabilities").json()["features"]["mcp"]
+    skill = mcp["skill"]
+    assert skill.startswith("---\nname: tessellate\ndescription: ")
+    assert " tool " in skill and "--json" in skill and "TESSELLATE_DATA_DIR" in skill
+    for spec in offered_tools():
+        assert f"`{spec.name}`" in skill
+    assert mcp_server.token() not in skill
+
+
+def test_the_skill_snippet_quotes_a_hostile_path_for_the_shell(app_state):  # noqa: ARG001
+    """Source text: review (mcp_server skill_md): the data folder and command went
+    into the shell line inside double quotes, so a `"`, `$` or backtick in a path
+    broke out of them; both are shlex-quoted now."""
+    import shlex
+
+    from tessellate import mcp_server
+
+    folder = '/home/a "b" $HOME `id`/data'
+    exe = "/opt/py $x/bin/python"
+    skill = mcp_server.skill_md([exe, "-m", "tessellate"], folder)
+    line = next(ln for ln in skill.splitlines() if ln.startswith("Run with "))
+    assert shlex.split(line.removeprefix("Run with ").removesuffix(" set:")) == [f"TESSELLATE_DATA_DIR={folder}"]
+    run = next(ln.strip() for ln in skill.splitlines() if " tool NAME " in ln)
+    assert shlex.split(run)[:5] == [exe, "-m", "tessellate", "tool", "NAME"]
+
+
+def test_an_outside_client_does_not_see_a_private_space_reminder(app_state):
+    """L-general-524: list_reminders and list_everything told an outside
+    client a private space's reminder and its due date."""
+    from datetime import datetime
+
+    from tessellate.core import deps
+    from tessellate.core.database import Reminder, Space
+
+    with deps.get_db().session() as session:
+        session.add(Space(id="vault", name="Vault", is_private=True))
+        session.add(Reminder(text="secret dentist", due_at=datetime(2030, 1, 2, 9), workspace_id="vault"))
+        session.add(Reminder(text="water plants", due_at=datetime(2030, 1, 3, 9), workspace_id="default"))
+        session.commit()
+    listed = json.dumps(_rpc("tools/call", {"name": "list_reminders", "arguments": {}}))
+    assert "water plants" in listed
+    assert "2030-01-02" not in listed and "private" not in listed.lower()
+    everything = json.dumps(_rpc("tools/call", {"name": "list_everything", "arguments": {"kinds": ["reminder"]}}))
+    assert "2030-01-02" not in everything

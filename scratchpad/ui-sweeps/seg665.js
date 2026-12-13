@@ -104,8 +104,8 @@ const ok = (n, c, d) => { if (!c) bad += 1; console.log(`${c ? 'PASS' : 'FAIL'} 
     const node = (wbState.objects || []).find((o) => o.id === id);
     return { before, after: st.querySelector('.stepper-unit').textContent, stored: node?.data?.font_size };
   }, kid);
-  // A main branch draws at its level's 17px, between M and L: one step up is L.
-  ok('the stepper steps the size', size.before === '17px' && size.stored === 19 && size.after === 'L', JSON.stringify(size));
+  // A main branch draws at its level's 17px, which the stepper names M+ (between M and L): one step up is L.
+  ok('the stepper steps the size', size.before === 'M+' && size.stored === 19 && size.after === 'L', JSON.stringify(size));
   // The markers popover.
   await page.evaluate((id) => wbMapOpenMarkers(id), kid);
   await page.waitForTimeout(500);

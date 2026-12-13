@@ -1,5 +1,5 @@
 """INBOX 1466, the rest: under a composed Ask answer (no model) only "Why this
-answer" showed. The prose offer ("Next, I can open ...") is now the follow-up
+answer" showed. The prose offer ("Next, I can open ...") is now the next-step
 chips, and the notes linked to the ones it cited fill the related row. A model
 answer is untouched (CHAT_PLAN decision 75: the composer never stands in)."""
 
@@ -49,7 +49,8 @@ def test_an_answer_that_already_asks_gets_no_closing_chips(client, notebook):
 def test_a_linked_note_is_related_and_a_cited_one_is_not(client, notebook):
     out = _asked(client, "what is my gym plan")
     (event,) = out["related"]
-    assert event["items"] == [{"kind": "note", "id": notebook["coach"], "label": "Coach says my bench form needs…"}]
+    #: L-chat-494: each item also says why it is there (same day here).
+    assert event["items"] == [{"kind": "note", "id": notebook["coach"], "label": "Coach says my bench form needs…", "reason": "Written the same day"}]
 
 
 def test_nothing_linked_means_no_related_event(client, notebook):
@@ -82,4 +83,5 @@ def test_the_page_turns_a_quoted_document_into_a_source_card():
 
     js = app_js_text()
     assert 'filter((g) => g.kind === "document")' in js
-    assert 'source.kind === "note" || source.kind === "document"' in js
+    #: Every quoted kind is numbered now (L-chat-663: diagrams and code files too); a document still is.
+    assert '["note", "document", "diagram", "code"].includes(source.kind)' in js

@@ -103,7 +103,7 @@ def test_blocks_that_span_blank_lines_are_never_split(cases):
 def test_the_renderer_draws_only_the_open_block():
     text = ASK_JS.read_text(encoding="utf-8")
     start = text.index("function liveMarkdownRenderer")
-    body = text[start : text.index("function stopAnswer", start)]
+    body = text[start : text.index("\n}\n", start)]
     assert "liveMarkdownRenderer.blockBreak(" in body
     #: Finished blocks are drawn into a scratch box and kept, so the box is
     #: never emptied by `renderMarkdown` itself while streaming.

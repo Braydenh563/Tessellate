@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._app_js import with_pieces
+
 ROOT = Path(__file__).resolve().parents[1]
-JS = (ROOT / "frontend/js/dashboard.js").read_text(encoding="utf-8")
+JS = with_pieces("dashboard.js")
 CSS = (ROOT / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
 WIDGET = JS.split("async function renderFocusTimerWidget(")[1].split("\n}\n")[0]
 

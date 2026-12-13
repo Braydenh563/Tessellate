@@ -86,13 +86,19 @@
     };
     load();
     //: A list too narrow for the words on its rows says so with a class (CSS cannot ask a grid column its width).
-    const tight = () => {
-      if (!body.isConnected) return window.removeEventListener("resize", tight); // the pane was remounted
-      measure();
+    const fitTight = () => {
       body.classList.toggle("dgm-tight", size.pane < TIGHT);
       handle.setAttribute("aria-valuemax", Math.max(MIN, Math.round(room() - KEEP)) || 640);
     };
-    window.addEventListener("resize", tight);
+    const tight = () => {
+      measure();
+      fitTight();
+    };
+    //: The one resize phase (prefs.js): `measure` is the job's read, the class and the bound its write.
+    const stop = onViewportResize({
+      read: () => (body.isConnected ? (measure(), true) : stop()), // the pane was remounted: the job ends
+      write: (live) => live && fitTight(),
+    });
     tight();
     //: The dialog's Picture / List / Source (diagram-embed.js `view`) tells its host; the pane is read again for that view.
     const host = body.closest("[data-dgm-layout]");
@@ -108,15 +114,7 @@
       const startX = event.clientX;
       measure();
       const start = size.pane;
-      document.body.classList.add("resizing-sidebar");
-      const move = (e) => apply(start + (e.clientX - startX));
-      const stop = () => {
-        document.body.classList.remove("resizing-sidebar");
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", stop);
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", stop);
+      trackSeparatorValue.drag((e) => apply(start + (e.clientX - startX)));
     });
     handle.addEventListener("keydown", (event) => {
       const step = event.shiftKey ? BIG : STEP;

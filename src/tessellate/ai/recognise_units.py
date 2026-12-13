@@ -7,6 +7,8 @@ currency rates stay in `utilities` with their date.
 
 from __future__ import annotations
 
+import re
+
 
 # --- units and currencies (the tables `ai/utilities.py` converts with) -------------
 
@@ -51,6 +53,8 @@ for _args in (
     ("mass", 0.001, "grams", "g", "gram", "gr"),
     ("mass", 1.0, "kilograms", "kg", "kgs", "kilogram", "kilo", "kilos"),
     ("mass", 1000.0, "tonnes", "t", "tonne", "metric ton", "metric tons"),
+    #: "ton" alone is three weights: `utilities._convert` asks which (T2).
+    ("mass", 1000.0, "tons", "ton"),
     ("mass", 907.18474, "short tons", "short ton", "us ton", "us tons"),
     ("mass", 1016.0469088, "long tons", "long ton", "uk ton", "uk tons"),
     ("mass", 50.80234544, "hundredweight", "cwt"),
@@ -210,3 +214,65 @@ CURRENCY_NAMES = {
     "hkd": "HKD", "mxn": "MXN", "pesos": "MXN", "brl": "BRL", "reais": "BRL", "zar": "ZAR", "rand": "ZAR", "krw": "KRW",
     "won": "KRW", "pln": "PLN", "zloty": "PLN",
 }
+
+
+# --- counted things ("5 sets", "3 loaves of bread"): the `count` kind of `recognise` ---------------
+
+#: Number words a count may start with (the fact layer's reading, "a dozen of ...").
+COUNT_NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
+    "eighteen": 18, "nineteen": 19, "twenty": 20, "a dozen": 12, "half a dozen": 6,
+}
+#: A number with one of these is a duration, read as such, never counted.
+_COUNT_TIME = frozenset(
+    "second seconds secs sec minute minutes mins min hour hours hrs hr day days week weeks month months year years".split()
+)
+#: Words counted that no unit table holds.
+COUNTED_UNITS = frozenset(
+    "sets reps laps times steps pages words people notes loaves cups tbsp tsp grit items tickets users testers".split()
+)
+
+
+def counted_noun(word: str) -> bool:
+    """Whether the word after a number names things counted: a known one, or a plural of more than three letters."""
+    if word not in COUNTED_UNITS and not (word.endswith("s") and len(word) > 3 and word not in ("is", "was", "this", "has", "as", "less")):
+        return False
+    return word not in ("am", "pm", "st", "nd", "rd", "th") and word not in _COUNT_TIME
+
+
+def below_zero(kind: str, value: float) -> str:
+    """The one-line note for a negative size: a length, mass, area or volume has none (a temperature does), so the
+    number is converted as typed and said so, not refused (L-general-436)."""
+    if value >= 0 or kind not in ("length", "mass", "area", "volume"):
+        return ""
+    return f"\nNote: A {kind} is never below zero, so this converts the number as typed."
+
+
+#: "the 24 hour clock" names a way of telling time, not a quantity of hours.
+_CLOCK_STYLE = re.compile(r"\b(?:12|24)[ -]?(?:hour|hr|h)s?(?=[ -]?(?:clock|time|format|notation)\b)", re.IGNORECASE)
+
+
+def without_clock_style(text: str) -> str:
+    """`text` with each "24 hour clock" phrase blanked, so its 24 is not read as a figure."""
+    return _CLOCK_STYLE.sub(" ", text)
+
+
+#: "27:40", "1:05:30": a stopwatch time. Not a clock ("at 7:30", "7:30am"),
+#: and not a pace or a rate ("5:38/km", "5:38 per km", "5:38 min/km").
+_STOPWATCH = re.compile(r"(?<![\d:])(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)(?![\d:])(?!\s*(?:am|pm|a\.m|p\.m|/|per\b|min\s*/|mins?\s+per\b))", re.IGNORECASE)
+_AT_CLOCK = re.compile(r"\b(?:at|by|from|until|till|around|before|after)\s*$", re.IGNORECASE)
+
+
+def stopwatch_times(text: str) -> list[tuple[int, int, int]]:
+    """(seconds, start, end) for each stopwatch time in `text` (L-chat-629's
+    runs: "Ran 5km in 27:40"), read here so no other file reads a time."""
+    out = []
+    for found in _STOPWATCH.finditer(text or ""):
+        if _AT_CLOCK.search(text[max(0, found.start() - 12):found.start()]):
+            continue
+        hours, minutes, seconds = int(found.group(1) or 0), int(found.group(2)), int(found.group(3))
+        if found.group(1) and minutes > 59:
+            continue
+        out.append((hours * 3600 + minutes * 60 + seconds, found.start(), found.end()))
+    return out

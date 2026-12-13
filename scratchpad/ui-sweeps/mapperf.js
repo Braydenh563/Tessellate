@@ -47,7 +47,7 @@
 //
 //   BASE=http://127.0.0.1:8804 SCRATCH=/tmp/mm-mapread \
 //   PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/mapperf.js
-const { boot } = require("./lib.js");
+const { boot, setBuddy, openBoardsTab } = require("./lib.js");
 
 const VIEWPORT = (() => {
   const raw = process.env.VIEWPORT;
@@ -55,6 +55,30 @@ const VIEWPORT = (() => {
   const [w, h] = raw.split("x").map(Number);
   return { width: w || 1440, height: h || 900 };
 })();
+
+//: DROP_PROFILE=1 prints a drop's heaviest functions by self time (a diagnosis aid; off in CI).
+async function profiled(page, label, fn) {
+  //: PAN_TRACE=file writes a timeline trace of the pan (TRACE_OF=zoom: the zoom) instead (style, layout, paint owners); PAN_INV=1 adds
+  //: invalidation tracking, which names the change that dirtied a large restyle.
+  if (process.env.PAN_TRACE && label.startsWith(process.env.TRACE_OF || "pan")) {
+    const b = page.context().browser();
+    await b.startTracing(page, { path: process.env.PAN_TRACE, categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "blink", "cc", "viz", ...(process.env.PAN_INV ? ["disabled-by-default-devtools.timeline.invalidationTracking"] : [])] });
+    await fn();
+    await b.stopTracing();
+    return;
+  }
+  const cdp = process.env.DROP_PROFILE || process.env.PICK_PROFILE || process.env.PAN_PROFILE || process.env.ZOOM_PROFILE ? await page.context().newCDPSession(page) : null;
+  if (cdp) { await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 100 }); await cdp.send("Profiler.start"); }
+  await fn();
+  if (!cdp) return;
+  const { profile } = await cdp.send("Profiler.stop");
+  if (process.env.PROFILE_OUT) require("fs").writeFileSync(`${process.env.PROFILE_OUT}-${label.replace(/\W+/g, "_")}.cpuprofile`, JSON.stringify(profile));
+  const self = new Map();
+  const dt = profile.timeDeltas || [];
+  const byId = new Map(profile.nodes.map((nd) => [nd.id, nd]));
+  (profile.samples || []).forEach((id, i) => { const f = byId.get(id).callFrame; const k = `${f.functionName || "(anon)"} ${f.url.split("/").pop().replace(/\?.*/, "")}:${f.lineNumber + 1}`; self.set(k, (self.get(k) || 0) + (dt[i] || 0) / 1000); });
+  console.log(`DROP ${label}\n  ` + [...self].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => `${v.toFixed(1)}ms ${k}`).join("\n  "));
+}
 
 const SIZES = (process.env.SIZES || "50,200,500").split(",").map(Number);
 
@@ -68,6 +92,15 @@ function check(label, ok, detail) {
 // with a branching factor of 5, which is the shape of a map somebody made on
 // purpose rather than a chain or a star.
 function outline(n) {
+  if (process.env.HALF) {
+    //: L-mindmap-21: two equal branches under one trunk, so a drag of one lifts half the board.
+    const side = (name, count) => {
+      const out = [`  - ${name}`];
+      for (let i = 1; i < count; i++) out.push(`    - ${name} ${i}`.replace(/^( +)/, (m) => " ".repeat(2 + 2 * (1 + (i > 5 ? 1 : 0) + (i > 30 ? 1 : 0) + (i > 155 ? 1 : 0)))));
+      return out;
+    };
+    return [`# Perf ${n}`, "- Trunk", ...side("Left", Math.floor((n - 1) / 2)), ...side("Right", n - 1 - Math.floor((n - 1) / 2))].join("\n");
+  }
   const lines = [`# Perf ${n}`];
   const depth = [0];
   lines.push(`- Trunk`);
@@ -82,12 +115,18 @@ function outline(n) {
     }
     const d = depth[parent] + 1;
     depth.push(d);
-    lines.push(`${"  ".repeat(d)}- Topic ${made}`);
+    lines.push(`${"  ".repeat(d)}- Topic ${made}${made % 7 === 3 ? " with a longer title that wraps onto a second and a third line of the box" : ""}`);
     made += 1;
     childrenOfParent += 1;
   }
   return lines.join("\n");
 }
+
+//: The pick-up step's budget (L-mindmap-18), from measurement on this box over five fresh runs:
+//: 77 to 118ms at 500 topics after the fix (40 to 72 at 50 and 200), 197 to 199ms before it. 160
+//: is 1.35 times the worst after and 0.8 times the best before, and a build slowed on purpose
+//: (SLOW=drag SLOW_MS=80, two pointermoves in the step) adds 160, so it fails at every size.
+const PICKUP_MS = 160;
 
 const median = (xs) => {
   const s = [...xs].sort((a, b) => a - b);
@@ -97,12 +136,16 @@ const r1 = (x) => Math.round(x * 10) / 10;
 
 (async () => {
   const { browser, page } = await boot({ viewport: VIEWPORT });
+  //: BUDDY=off|atlas|... picks the companion first, so its cost on map frames can be read A/B.
+  if (process.env.BUDDY) await setBuddy(page, process.env.BUDDY);
+  //: INJECT_CSS='rule { ... }' adds a sheet, to try a style change on the frames without a rebuild.
+  if (process.env.INJECT_CSS) await page.evaluate((css) => { const s = new CSSStyleSheet(); s.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; }, process.env.INJECT_CSS);
 
   // Get to the whiteboard view once; every board below opens inside it.
-  await page.click('[data-tab="library"]');
-  await page.waitForTimeout(700);
-  await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
-  await page.waitForTimeout(1200);
+  // Wait for the lazy board bundle rather than sleeping for it: on a loaded
+  // runner a fixed 1.2s left `initWhiteboard` undefined (2026-11-14).
+  await openBoardsTab(page);
+  await page.waitForFunction(() => typeof window.initWhiteboard === "function" && typeof window.wbFormatSyncSoon === "function", null, { timeout: 30000 });
   await page.evaluate(async () => {
     const v = document.getElementById("library-view-whiteboard");
     for (const s of document.querySelectorAll('[id^="library-view-"]')) s.classList.toggle("hidden", s !== v);
@@ -110,29 +153,47 @@ const r1 = (x) => Math.round(x * 10) / 10;
   });
   await page.waitForTimeout(500);
 
-  // The rAF frame recorder, installed once and driven per gesture.
-  await page.evaluate(() => {
-    window.__frames = [];
-    window.__rafOn = false;
-    window.__startFrames = () => {
-      window.__frames = [];
-      window.__rafOn = true;
-      let last = performance.now();
-      const tick = (t) => {
-        if (!window.__rafOn) return;
-        window.__frames.push(t - last);
-        last = t;
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    };
-    window.__stopFrames = () => {
-      window.__rafOn = false;
-      // The first delta is the gap from installing the loop to its first
-      // callback, which is not a frame the gesture produced.
-      return window.__frames.slice(1);
-    };
-  });
+  // **Frame cost is main-thread CPU time, not the gap between frames.** A
+  // wall-clock rAF gap includes whatever else the machine is doing (a second
+  // browser, a build, a throttled software compositor), so on a shared box the
+  // same build read 33 to 480ms on one run and a third of that on the next.
+  // `Performance.getMetrics` `ThreadTime` is the renderer main thread's own CPU
+  // time: it does not move when the process is preempted or waits on vsync, and
+  // it does move when the app does more work. Each gesture step is one input
+  // event followed by two rAFs (so the frame the event caused has been
+  // produced), and the step's cost is the ThreadTime delta across it. The
+  // budgets below are unchanged; only what is compared against them is.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Performance.enable");
+  //: THROTTLE=4 slows the main thread by that factor, so a noisy box reads the same run to run (L-mindmap-20).
+  if (process.env.THROTTLE) await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.THROTTLE) });
+  const cpuNow = async () => {
+    const { metrics } = await cdp.send("Performance.getMetrics");
+    const get = (name) => (metrics.find((m) => m.name === name) || { value: 0 }).value;
+    // ThreadTime where the browser reports it, the task total where it does not.
+    return (get("ThreadTime") || get("TaskDuration")) * 1000;
+  };
+  const oneFrame = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  let steps = null;
+  let lastCpu = 0;
+  const startFrames = async () => { steps = []; lastCpu = await cpuNow(); };
+  const stopFrames = () => { const out = steps || []; steps = null; return out; };
+  // Called after each input event: wait for its frame, then book the CPU spent.
+  const stepDone = async () => {
+    await oneFrame();
+    const now = await cpuNow();
+    if (steps) steps.push(now - lastCpu);
+    lastCpu = now;
+  };
+  //: A deliberate slowdown for proving the measure still bites (SLOW=zoom|drag,
+  //: milliseconds in SLOW_MS): a busy loop on the main thread inside the page's
+  //: own wheel or pointermove listener. Off unless asked for.
+  if (process.env.SLOW) {
+    await page.evaluate(([kind, ms]) => {
+      const burn = () => { const t = performance.now(); while (performance.now() - t < ms) {} };
+      window.addEventListener(kind === "zoom" ? "wheel" : "pointermove", burn, true);
+    }, [process.env.SLOW, Number(process.env.SLOW_MS || 80)]);
+  }
 
   const table = [];
 
@@ -149,6 +210,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
     check(`${n}: import made a map`, board && board.id, `object_count ${board && board.object_count}`);
 
     // 2. Open it, and time to the painted frame.
+    const cpuOpen0 = await cpuNow();
     const open = await page.evaluate(async ([id, want]) => {
       const t0 = performance.now();
       await openWhiteboardBoard(id);
@@ -168,7 +230,12 @@ const r1 = (x) => Math.round(x * 10) / 10;
         objects: (wbState.objects || []).length,
       };
     }, [board.id, n]);
-    check(`${n}: opened and painted`, open.drawn >= n, `${r1(open.ms)}ms, ${open.drawn} nodes drawn of ${open.objects}`);
+    // The open is its CPU, not its wall clock: the wall clock includes the
+    // state fetch and the machine's other work; the main thread's own time
+    // is what the app's code costs.
+    open.wall = open.ms;
+    open.ms = (await cpuNow()) - cpuOpen0;
+    check(`${n}: opened and painted`, open.drawn >= n, `${r1(open.ms)}ms of main-thread CPU (${r1(open.wall)}ms wall), ${open.drawn} nodes drawn of ${open.objects}`);
 
     // 3. The costs inside one map action, each on its own.
     //
@@ -220,15 +287,23 @@ const r1 = (x) => Math.round(x * 10) / 10;
     });
     await page.click('#wb-tool-group button[data-tool="pan"]');
     await page.waitForTimeout(300);
-    await page.evaluate(() => window.__startFrames());
+    await startFrames();
+    //: One input a step, as for every other step here: the hover onto the board, the press and the first move were
+    //: booked as one step, so step 0 read three frames' CPU (Atlas on: 20+18+23ms read as 68 to 142).
     await page.mouse.move(canvas.x - 250, canvas.y);
-    await page.mouse.down();
-    for (let i = 1; i <= 30; i++) {
-      await page.mouse.move(canvas.x - 250 + i * 12, canvas.y + Math.sin(i / 4) * 40);
-      await page.waitForTimeout(8);
-    }
+    await stepDone();
+    //: PAN_PROFILE=1 names who owns the pan's frames (CPU self time, top 14); PROFILE_OUT=prefix keeps the .cpuprofile.
+    await profiled(page, `pan ${n}`, async () => {
+      await page.mouse.down();
+      await stepDone();
+      for (let i = 1; i <= 30; i++) {
+        await page.mouse.move(canvas.x - 250 + i * 12, canvas.y + Math.sin(i / 4) * 40);
+        await stepDone();
+      }
+    });
     await page.mouse.up();
-    const panFrames = await page.evaluate(() => window.__stopFrames());
+    await stepDone();
+    const panFrames = stopFrames();
     await page.click('#wb-tool-group button[data-tool="select"]');
     await page.waitForTimeout(300);
 
@@ -262,16 +337,20 @@ const r1 = (x) => Math.round(x * 10) / 10;
     });
     await page.mouse.move(canvas.x, canvas.y);
     await page.keyboard.down("Control");
-    await page.evaluate(() => window.__startFrames());
-    for (let i = 0; i < 6; i++) {
-      await page.mouse.wheel(0, 12);
-      await page.waitForTimeout(16);
-    }
-    for (let i = 0; i < 6; i++) {
-      await page.mouse.wheel(0, -12);
-      await page.waitForTimeout(16);
-    }
-    const zoomFrames = await page.evaluate(() => window.__stopFrames());
+    await startFrames();
+    //: ZOOM_PROFILE=1 names who owns the zoom's frames, as PAN_PROFILE does the pan's.
+    await profiled(page, `zoom ${n}`, async () => {
+      for (let i = 0; i < 6; i++) {
+        await page.mouse.wheel(0, 12);
+        await stepDone();
+      }
+      for (let i = 0; i < 6; i++) {
+        await page.mouse.wheel(0, -12);
+        await stepDone();
+      }
+    });
+    const zoomFrames = stopFrames();
+    if (process.env.STEPS) console.log("STEPS", n, "pan", panFrames.map(Math.round).join(","), "zoom", zoomFrames.map(Math.round).join(","));
     await page.keyboard.up("Control");
     const zoomAfter = await page.evaluate(() => d3.zoomTransform(document.getElementById("whiteboard-container")).k);
     // A gesture that changed nothing measured nothing: without this the two
@@ -305,15 +384,15 @@ const r1 = (x) => Math.round(x * 10) / 10;
     });
     let dragFrames = [];
     if (node) {
-      await page.evaluate(() => window.__startFrames());
+      await startFrames();
       await page.mouse.move(node.x, node.y);
       await page.mouse.down();
       for (let i = 1; i <= 25; i++) {
         await page.mouse.move(node.x + i * 6, node.y + i * 3);
-        await page.waitForTimeout(8);
+        await stepDone();
       }
-      await page.mouse.up();
-      dragFrames = await page.evaluate(() => window.__stopFrames());
+      await profiled(page, `drag ${n}`, async () => { await page.mouse.up(); await stepDone(); });
+      dragFrames = stopFrames();
       await page.waitForTimeout(500);
     }
     check(`${n}: a node was on screen to drag`, Boolean(node), node ? "" : "none inside the canvas");
@@ -335,6 +414,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
     // leaf captures one member and would measure nothing this is about, and
     // the previous drag left whichever topic it grabbed 150px from where it
     // was, so a second gesture at the first one's coordinates grabs canvas.
+    if (process.env.HALF) await page.evaluate((h) => { window.__half = h; }, Math.floor(n / 2));
     const findBranch = () => page.evaluate(() => {
       const c = document.getElementById("whiteboard-container").getBoundingClientRect();
       const idx = wbMapIndex();
@@ -347,7 +427,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
         if (!(cx > c.left + 60 && cx < c.right - 60 && cy > c.top + 60 && cy < c.bottom - 60)) continue;
         const id = Number(el.dataset.id);
         const size = wbMapSubtree(idx, id).length;
-        if (!best || size > best.size) best = { x: cx, y: cy, size, id };
+        if (!best || (window.__half ? Math.abs(size - window.__half) < Math.abs(best.size - window.__half) : size > best.size)) best = { x: cx, y: cy, size, id };
       }
       return best;
     });
@@ -362,7 +442,16 @@ const r1 = (x) => Math.round(x * 10) / 10;
       //: call `wbFrameMapOnOpen` makes, so both drags start from the view the
       //: open leaves and measure the same gesture.
       await page.evaluate(() => {
-        const root = wbMapIndex().roots[0];
+        const idx = wbMapIndex();
+        let root = idx.roots[0];
+        if (window.__half) {
+          let best = null;
+          for (const o of wbState.objects) {
+            const gap = Math.abs(wbMapSubtree(idx, o.id).length - window.__half);
+            if (o.kind === "topic" && (!best || gap < best.gap)) best = { gap, o };
+          }
+          if (best) root = best.o;
+        }
         if (root) wbCenterOn(wbItemBBox("object", root), { animate: false, minScale: 1 });
       });
       await page.waitForTimeout(200);
@@ -373,21 +462,26 @@ const r1 = (x) => Math.round(x * 10) / 10;
         return o ? { x: o.x, y: o.y } : null;
       }, id);
       const before = await at(pt.id);
-      await page.evaluate(() => window.__startFrames());
+      await startFrames();
       await page.mouse.move(pt.x, pt.y);
       await page.mouse.down();
       for (let i = 1; i <= 25; i++) {
-        await page.mouse.move(pt.x + i * 6, pt.y + i * 3);
-        await page.waitForTimeout(8);
+        if (i === 1 && process.env.PICK_PROFILE) await profiled(page, `pickup ${n}`, async () => { await page.mouse.move(pt.x + 6, pt.y + 3); await stepDone(); });
+        else await page.mouse.move(pt.x + i * 6, pt.y + i * 3);
+        if (!(i === 1 && process.env.PICK_PROFILE)) await stepDone();
       }
-      await page.mouse.up();
-      const frames = await page.evaluate(() => window.__stopFrames());
+      await profiled(page, `branch ${n}`, async () => { await page.mouse.up(); await stepDone(); });
+      const frames = stopFrames();
       await page.waitForTimeout(400);
       const after = await at(pt.id);
       const moved = before && after ? Math.round(Math.hypot(after.x - before.x, after.y - before.y)) : 0;
       return { frames, moved, size: pt.size };
     };
     const plain = await branchDrag();
+    // L-mindmap-20: the inside lines a drop leaves on its translate are drawn once the page is idle.
+    await page.waitForTimeout(2000);
+    const heldLeft = await page.evaluate(() => document.querySelectorAll(".wb-map-edge-group[transform]").length);
+    check(`${n}: no inside line is left on the drop's translate`, heldLeft === 0, `${heldLeft} left after 2s`);
     const links = process.env.LINKS === undefined ? 300 : Number(process.env.LINKS);
     const madeLinks = await page.evaluate(async (count) => {
       const topics = (wbState.objects || []).filter((o) => o.kind === "topic");
@@ -421,6 +515,28 @@ const r1 = (x) => Math.round(x * 10) / 10;
     check(`${n}: the board carries link sketches for the second drag`, madeLinks >= links,
       `${madeLinks} sketches`);
     const linked = await branchDrag();
+    // L-mindmap-28: a link a drag or drop redraws is the line a render draws.
+    const apart = await page.evaluate(async () => {
+      // A fetched state hands back the server's placeholder height, and a zoomed-in view culls most topics.
+      for (const o of wbState.objects) if (o.kind === "topic") o.height = 120;
+      d3.select(document.getElementById("whiteboard-container")).call(wbZoom.scaleTo, 1);
+      await new Promise((r) => setTimeout(r, 400));
+      renderWhiteboardNow();
+      const pick = () => new Map([...document.querySelectorAll(".sketch-group .sketch-path")].map((p) => [p.parentNode.dataset.id, p.getAttribute("d")]));
+      const drawn = pick();
+      wbClearMapNodeSizeCache();
+      for (const o of wbState.objects) if (o.kind === "topic") wbUpdateLinkedSketches(o.id);
+      const redrawn = pick();
+      let worst = 0, off = 0;
+      for (const [id, d] of drawn) {
+        if (redrawn.get(id) === d) continue;
+        off++;
+        const a = d.match(/-?\d+(\.\d+)?/g).map(Number), b = redrawn.get(id).match(/-?\d+(\.\d+)?/g).map(Number);
+        for (let i = 0; i < Math.min(a.length, b.length); i++) worst = Math.max(worst, Math.abs(a[i] - b[i]));
+      }
+      return { off, worst: Math.round(worst * 10) / 10, total: drawn.size, heights: [...new Set([...document.querySelectorAll('.wb-map-node')].map((e) => e.offsetHeight))].sort().join('/') };
+    });
+    check(`${n}: a redrawn link is the line a render draws`, apart.worst < 1, `${apart.off} of ${apart.total} differ, worst ${apart.worst} units, topic heights ${apart.heights}`);
     check(`${n}: both branch drags moved the branch they grabbed`,
       plain.moved > 50 && linked.moved > 50,
       `${plain.moved} board units without links, ${linked.moved} with, branches of ${plain.size} and ${linked.size}`);
@@ -454,6 +570,13 @@ const r1 = (x) => Math.round(x * 10) / 10;
       branchSize: plain.size,
       branchWorst: r1(Math.max(0, ...plain.frames)),
       branchLinkedWorst: r1(Math.max(0, ...linked.frames)),
+      // Which step of the linked drag is worst (0 the press, 26 the drop),
+      // and the frames themselves, so a ratio that moves can be placed.
+      branchLinkedFrames: linked.frames.map(r1),
+      branchFrames: plain.frames.map(r1),
+      // The pick-up: the press and the first move, booked as one step.
+      dragPickup: r1(dragFrames[0] || 0),
+      branchPickup: r1(Math.max(plain.frames[0] || 0, linked.frames[0] || 0)),
       linkSketches: madeLinks,
       zoomMedian: r1(median(zoomFrames)),
       zoomWorst: r1(Math.max(0, ...zoomFrames)),
@@ -492,6 +615,11 @@ const r1 = (x) => Math.round(x * 10) / 10;
     check(`${n}: links do not double the worst frame of a branch drag`,
       !plain.size || row.branchLinkedWorst <= Math.max(50, row.branchWorst * 2),
       `${row.branchWorst}ms without, ${row.branchLinkedWorst}ms with ${row.linkSketches} links, branch of ${row.branchSize}`);
+    // L-mindmap-18's gate: the first step of a drag is the pick-up (the branch's origin and its drag
+    // layer), and it was the one step no check saw: about 200ms at 500 topics while every other
+    // step of the same drag was 7 to 15ms. The budget is PICKUP_MS's, above.
+    check(`${n}: picking a branch up is under ${PICKUP_MS}ms`, !plain.size || (row.branchPickup < PICKUP_MS && row.dragPickup < PICKUP_MS),
+      `${row.dragPickup}ms for the drag, ${row.branchPickup}ms for the branch of ${row.branchSize}`);
   }
 
   console.log("\n  size | open ms | index ms | layout ms | render one/all/idle | pan med/worst | drag med/worst | zoom med/worst | branch worst plain/linked");

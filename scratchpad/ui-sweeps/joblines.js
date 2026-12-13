@@ -46,7 +46,8 @@ const { boot, OUT } = require('./lib');
     let m = await line('reindex');
     check(m && m.visible, 'reindex line is on screen', JSON.stringify(m));
     await page.click('#reindex-start');
-    await page.waitForTimeout(2500);
+    //: The line is refreshed 0.5 s and 3 s after the press (settings.js, the document click); 2.5 s read it between the two.
+    await page.waitForFunction(() => /succeeded/.test(document.querySelector('.settings-section:not(#settings-tasks) [data-job-line="reindex"]')?.textContent || ''), null, { timeout: 10000, polling: 200 }).catch(() => {});
     m = await line('reindex');
     check(m && /Last run .*· succeeded · \d+ notes? indexed/.test(m.text), 'reindex line says succeeded and how many', m && m.text);
     check(m && m.title.length > 8, 'the exact time is on hover', m && m.title);
@@ -61,7 +62,7 @@ const { boot, OUT } = require('./lib');
     await page.click('#backup-now');
     await page.waitForTimeout(2500);
     m = await line('backup');
-    check(m && /succeeded · saved memorymap-.*\.db/.test(m.text), 'backup line says succeeded and the file', m && m.text);
+    check(m && /succeeded · saved tessellate-.*\.db/.test(m.text), 'backup line says succeeded and the file', m && m.text);
     const status = await page.evaluate(() => getComputedStyle(document.getElementById('backup-status')).color);
     check(m && m.color === status, 'the quiet line is the status colour', `${m && m.color} vs ${status}`);
     await page.screenshot({ path: path.join(OUT, `joblines-backup-${width}.png`) });

@@ -21,13 +21,14 @@ from __future__ import annotations
 import calendar
 import re
 from collections import Counter
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
+from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
 
 #: The charts the app can already draw from the notes, in the order offered.
@@ -108,7 +109,8 @@ def previous(question: str, answer: str, today: date) -> Prev:
         said = Prev(name, {"tag" if name == "tags" else "category"})
     if said is not None:
         return said
-    listed = "](#/notes/" in answer
+    #: A day that held only a document listed it (L-chat-315): it was not empty.
+    listed = "](#/notes/" in answer or "](#/docs/" in answer
     window = _window(question, today)
     if window and (name in ("today", "yesterday", "made") or not listed):
         return Prev("window", {"time"}, window, not listed)
@@ -166,7 +168,7 @@ def _other_chart(session: Session, question: str, prev: Prev, today: date) -> li
         return None
     left = [k for k in CHARTS if k not in prev.shown and drawing(session, k, today)]
     if not left:
-        return [{"type": "answer", "delta": "That is every chart I can draw from your notes. Statistics holds the rest of the numbers."}]
+        return _none_yet("none_charts")
     first, rest = left[0], left[1:]
     return _chart_reply(session, first, today, f"Here are your notes {_CHART_WORDS[first]}.", rest)
 
@@ -187,10 +189,19 @@ def _chart_by(session: Session, question: str, prev: Prev, today: date, *, whole
 # --- parts of an answer -------------------------------------------------------
 
 
+#: The chat's voice and the words asked, while `reply` runs: the "none yet" lines are composed in that voice (L-chat-233).
+_SAYING: ContextVar[tuple[str, str]] = ContextVar("composer_talk_saying", default=("natural", ""))
+
+
+def _none_yet(ability: str) -> list[dict]:
+    voice, asked = _SAYING.get()
+    return [{"type": "answer", "delta": composer_compose.frame(ability, composer_compose.mood_of(asked, voice=voice, seed=f"{ability}|{asked}", intent="none"))}]
+
+
 def _tag_list(session: Session, today: date) -> list[dict] | None:
     counts = slash_more.tag_counts(session)
     if not counts:
-        return [{"type": "answer", "delta": "None of your notes carry a tag yet."}]
+        return _none_yet("none_tags")
     top = counts.most_common(SHOWN_TAGS)
     lines = "\n".join(f"- {tag} ({n})" for tag, n in top)
     more = f"\n\n{realise.count_word(len(counts) - len(top)).capitalize()} more are in Notes." if len(counts) > len(top) else ""
@@ -202,7 +213,7 @@ def _tag_list(session: Session, today: date) -> list[dict] | None:
 def _category_list(session: Session, today: date) -> list[dict] | None:
     rows, unfiled = slash_more.category_counts(session)
     if not rows:
-        return [{"type": "answer", "delta": "None of your notes are filed in a category yet."}]
+        return _none_yet("none_categories")
     lines = "\n".join(f"- {name} ({n})" for name, n in rows)
     left = f"\n\n{realise.count_noun(unfiled, 'note').capitalize()} {'is' if unfiled == 1 else 'are'} filed nowhere." if unfiled else ""
     return [{"type": "answer", "delta": f"Your notes sit in {len(rows)} {'category' if len(rows) == 1 else 'categories'}:\n\n{lines}{left}"}]
@@ -213,7 +224,7 @@ def _document_list(session: Session, today: date) -> list[dict] | None:
 
     titles = [str(d.title) for d in session.scalars(select(Document).order_by(Document.updated_at.desc()).limit(SHOWN_TAGS))]
     if not titles:
-        return [{"type": "answer", "delta": "You have no documents yet."}]
+        return _none_yet("none_documents")
     return [{"type": "answer", "delta": f"Your {_n(len(titles), 'document')}, newest first:\n\n" + "\n".join(f"- {t}" for t in titles)}]
 
 
@@ -276,7 +287,7 @@ def from_history(history: list[dict], today: date) -> Prev:
     return last
 
 
-def reply(session: Session, question: str, history: list[dict], today: date) -> list[dict] | None:
+def reply(session: Session, question: str, history: list[dict], today: date, *, voice: str = "natural") -> list[dict] | None:
     """The events for a question that reads against the turn before it (or names a chart), else None."""
     said = _clean(question).rstrip("?!. ")
     if not said:
@@ -284,10 +295,14 @@ def reply(session: Session, question: str, history: list[dict], today: date) -> 
     if asks := follow_items.read(question, history, datetime.combine(today, time(9)))[1]:
         return [{"type": "answer", "delta": asks}]
     prev = from_history(history, today)
-    for read in _READERS:
-        events = read(session, said, prev, today)
-        if events is not None:
-            return events
+    held = _SAYING.set((voice, said))
+    try:
+        for read in _READERS:
+            events = read(session, said, prev, today)
+            if events is not None:
+                return events
+    finally:
+        _SAYING.reset(held)
     return None
 
 
@@ -296,16 +311,27 @@ def chart_ask(session: Session, question: str, history: list[dict], today: date)
     75). A model handed the ask called the notes list with the category "week"
     and said there were none (the owner, 2026-11-12)."""
     said = _clean(question).rstrip("?!. ")
-    return _chart_by(session, said, from_history(history, today), today, whole=True) if said else None
+    drawn = _chart_by(session, said, from_history(history, today), today, whole=True) if said else None
+    return drawn if drawn is not None else _graph_pasted(question, history)
+
+
+def _graph_pasted(question: str, history: list[dict]) -> list[dict] | None:
+    """"Chart this: Mon 3, Tue 5": the values given (or the answer before) as
+    the chart maker's fence, with a model up too (L158, INBOX 1847)."""
+    from tessellate.ai import composer_graph
+
+    previous = str((history or [{}])[-1].get("answer") or "") if history else ""
+    made = composer_graph.pasted(question or "", previous=previous)
+    return [{"type": "answer", "delta": made["text"]}] if made else None
 
 
 # --- an offer taken up (B23) ----------------------------------------------------
 
-_YES = re.compile(
-    r"^(?:oh )?(?:yes|yeah|yep|yup|ya|sure|ok|okay|alright|all right|please|do it|go ahead|go on|why not|sounds good|that would be great|that'd be great)"
-    r"(?:[,.!]? (?:please|do it|go ahead|thanks|thank you|then))*[.!]*$",
-    re.I,
-)
+def is_yes(question: str) -> bool:
+    """A bare yes in any of its forms (yeah, yep, sure, ok, go ahead, please do), the reader typed consent uses."""
+    return consent.says(_clean(question).strip()) == "yes"
+
+
 #: The offers an answer ends with that a sentence can carry out: a reminder, said as the prose asks it or as its button does.
 _REMIND_OFFER = re.compile(
     r"^(?:shall i remind you|remind you|set a reminder|want a nudge|should i remind you|want me to remind you)(?: (?P<every>(?:each|every) \w+))? to (?P<action>.+?)\??$", re.I
@@ -320,14 +346,27 @@ def accepted_offer(question: str, history: list[dict] | None, now: datetime | No
     what that answer showed (`follow_items`)."""
     if history and (said := follow_items.read(question, history, now)[0]):
         return said
-    if not history or not _YES.match(_clean(question).strip()):
+    if not history or not is_yes(question):
         return None
     lines = [ln.strip(" *_") for ln in str(history[-1].get("answer") or "").splitlines() if ln.strip()]
+    if studied := study_yes(question, history):
+        return studied
     found = _REMIND_OFFER.match(lines[-1]) if lines else None
     if not found:
         return _note_offer_sentence(lines)
     action = re.sub(r"\byour\b", "my", found.group("action").strip().rstrip("?."), flags=re.I) if found.group("every") else found.group("action").strip().rstrip("?.")
     return f"remind me to {action}" + (f" {found.group('every').replace('each', 'every')}" if found.group("every") else "")
+
+
+def study_yes(question: str, history: list[dict] | None) -> str | None:
+    """The quiz or deck a bare yes starts when the answer before ended with
+    "Say yes to ..." (L-chat-301): "sure" after "quiz me" was a search for "quiz"."""
+    from tessellate.ai import composer_study_base  # lazy: the study readers load on first use
+
+    if not history or not is_yes(question):
+        return None
+    lines = [ln for ln in str(history[-1].get("answer") or "").splitlines() if ln.strip()]
+    return composer_study_base.yes_taken(lines[-1]) if lines else None
 
 
 def held_offer(question: str, history: list[dict] | None) -> str | None:
@@ -337,7 +376,7 @@ def held_offer(question: str, history: list[dict] | None) -> str | None:
     last line, so a yes to another question reaches nothing."""
     last = (history or [{}])[-1] if history else {}
     key = str(last.get("offer_id") or "")
-    if not key or not _YES.match(_clean(question).strip()):
+    if not key or not is_yes(question):
         return None
     held = (consent_store.peek(key) or {}).get("offer")
     lines = [ln.strip(" *_") for ln in str(last.get("answer") or "").splitlines() if ln.strip()]
@@ -385,20 +424,32 @@ def cited_question(question: str, history: list[dict] | None, now: datetime) -> 
     turns = [{"text": str(t.get("question") or ""), "objects": t.get("objects") or []} for t in (history or [])[-reading.FOLLOW_TURNS:]]
     if not history:
         return None
-    from tessellate.ai import composer_dialogue
+    from tessellate.ai import composer_dialogue, composer_shown
 
     if composer_dialogue.other_in_frames(question, history):
         return None  # the frames bind "and the other" to the next note of the list the pick came from
+    if composer_shown.item_of_list(question, history):
+        return None  # "the first one" after a checklist is its first item, not the first note cited (L-chat-329)
     #: "and the other one?" is the question before about the other note it cited (B21), which `cited_follow` leaves to acts.
     other = reading.follow(question, turns, now)
     return reading.cited_follow(question, turns, now) or (other[0] if other and other[1] == "other" else None)
+
+
+def keep_subject(frame: dict, kind: str, before: dict) -> None:
+    """A follow-on's frame keeps the subject of the frame before when it reads the same note or holds
+    that subject with a new verb (`composer_shown.keeps_subject`, L-chat-329): "what temperature"
+    after "how much flour" is still asked of the banana bread."""
+    from tessellate.ai import composer_shown
+
+    if frame and before.get("subject") and composer_shown.keeps_subject(kind, frame, before):
+        frame["subject"] = before["subject"]
 
 
 # --- what to offer next ---------------------------------------------------------
 
 
 def _day(d: date, today: date) -> str:
-    return f"{d.day} {d:%B}" if d.year == today.year else f"{d.day} {d:%B %Y}"
+    return realise.say_day(d, today, weekday=False)
 
 
 def _nearest_day(session: Session, window: tuple[date, date]) -> date | None:
@@ -443,6 +494,9 @@ def acts_for(session: Session, prev: Prev, today: date, *, generic: bool = True)
         return ["List my categories", *map(_chart_chip, others[:2])]
     if prev.kind == "categories":
         return ["Which tags do I use most?", *map(_chart_chip, others[:2])]
+    if prev.kind == "window" and prev.window and prev.window[0] == prev.window[1]:
+        #: A day's answer offers its week, made or changed (L-chat-310); "that week" reads as that day's week (`composer_shift`).
+        return [*map(_chart_chip, others[:1]), "What did I make or change that week?", "What did I write this week?"]
     if prev.kind in ("window", "notes", "chart"):
         return [*map(_chart_chip, others[:2]), "What did I write this week?"]
     #: The generic trio is for a first turn or a stumped one, never while an answer has a subject (F5).
@@ -454,15 +508,33 @@ def _offers_chips(event: dict) -> bool:
     return event.get("type") == "offer" or event.get("type") == "grounding" and bool(event.get("next"))
 
 
+_GENERIC_NORM = frozenset(composer_chips.norm(c) for c in composer_chips.GENERIC)
+
+
+def _chips_brought(event: dict) -> list | None:
+    """The Next chips an event brings itself (a grounding's `next`, an "ask" offer), or None."""
+    if event.get("type") == "grounding" and event.get("next"):
+        return event["next"]
+    offer = event.get("offer") or {}
+    return (offer.get("asks") or []) if event.get("type") == "offer" and offer.get("kind") == "ask" else None
+
+
 class Closing:
     """Watches a composed turn's events and, when it ends with no Next chips,
     adds the subject's own (INBOX 1729 a). A turn whose only offer is an
     "open" button carries the chips inside it (`also`), since the page keeps
     one offer a turn. `active=False` makes every call a no-op."""
 
-    def __init__(self, session: Session, question: str, today: date, active: bool = True, history: list[dict] | None = None) -> None:
+    def __init__(self, session: Session, question: str, today: date, active: bool = True, history: list[dict] | None = None, lift=None, own=None, own_first: bool = False) -> None:  # noqa: ANN001
         self.session, self.question, self.today, self.active = session, question, today, active
         self.history = history
+        #: Questions about the notebook's own subjects (`chat_recent.own_asks`), passed in by the caller: a turn with
+        #: no subject of its own (a hello, "what can you do?") offers these, never the generic trio (2026-12-13).
+        self.own = own
+        #: A turn about Atlas itself ("what can you do?") takes those in place of the trio; a count keeps the trio.
+        self.own_first = own_first
+        #: The questions an answer suggests ("Try ..."), read by the caller (`ask_chips.lift`) so the composer stays inside its boundary.
+        self.lift = lift
         self.chipped = not active
         self.shown: set = set()
         #: A frame was sent: the answer has a subject, so the generic trio is not its chips (F5).
@@ -470,14 +542,17 @@ class Closing:
         self.asked = False
         #: Chips came with the turn (a model's, an offer), whether or not this closing is active.
         self.offered = False
+        #: How many Next chips the turn brought itself: a hello with one ("What does “X” say?") gets the notebook's too.
+        self.count = 0
 
     def _note(self, event: dict) -> None:
         kind = event.get("type")
         self.offered = self.offered or _offers_chips(event)
         self.framed = self.framed or kind == "frame"
         self.asked = self.asked or kind == "offer" and (event.get("offer") or {}).get("kind") == "ask"
-        if kind == "grounding" and event.get("next") or kind == "offer" and (event.get("offer") or {}).get("kind") == "ask":
+        if (brought := _chips_brought(event)) is not None:
             self.chipped = True
+            self.count += len(brought)
         if kind == "panel" and event.get("panel") == "timeline":
             self.shown.add("time")
         if kind == "chart":
@@ -496,7 +571,14 @@ class Closing:
     def asks(self, answer: str) -> list[str]:
         prev = previous(self.question, answer, self.today)
         prev.shown |= self.shown
-        return acts_for(self.session, prev, self.today, generic=not self.framed)[:4]
+        #: A question the answer suggests ("Try ...") is its first chip, so it can be sent (L-chat-468).
+        lifted = self.lift(answer) if self.lift else []
+        found = acts_for(self.session, prev, self.today, generic=not self.framed)
+        if self.own_first and self.own and found and all(composer_chips.norm(c) in _GENERIC_NORM for c in found):
+            found = self.own() or found
+        acts = [*lifted, *(c for c in found if c not in lifted)]
+        #: A chip that is the question just asked is not a next question (L-chat-327).
+        return [c for c in acts if not composer_chips.spent(c, [self.question])][:4]
 
     def finish(self, answer: str) -> list[dict]:
         """The offer to add after the last event, when there is an answer and no chips. A reminder
@@ -509,7 +591,35 @@ class Closing:
         if not asks and not self.offered and answer.strip() and not self.framed and social:
             #: "thanks" has no subject of its own: it offers the last answer's chips (F5).
             asks = composer_chips.resume_chips(self.session, self.history, self.today.isoformat(), self.question)
+            #: A hello or thanks with nothing before it has no answer to resume: the starters (L48).
+            asks = asks or self._starters()
+        asks = self._topped(asks, answer)
         return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else []
+
+    def _topped(self, asks: list[str], answer: str) -> list[str]:
+        """A hello ends with two or three chips: the notebook's subjects fill in behind its own (2026-12-13)."""
+        from tessellate.ai import question_noise  # lazy: see `social_turn`
+
+        if self.count + len(asks) >= 2 or not answer.strip() or question_noise.social_kind(self.question) not in ("greeting", "morning"):
+            return asks
+        return asks + [c for c in self._starters() if c not in asks][: 3 - self.count - len(asks)]
+
+    def _starters(self) -> list[str]:
+        """Where to begin, under a bare hello or thanks that follows no answer."""
+        from tessellate.ai import question_noise  # lazy: see `social_turn`
+
+        #: Nothing before it offers none (F5, R3: small talk opening a chat stays chip-free), and the starters are
+        #: not the generic trio, which a "thanks" never repeats (`composer_chips.GENERIC`).
+        social = question_noise.social_kind(self.question)
+        if social not in ("greeting", "morning", "thanks"):
+            return []
+        #: A hello offers the notebook's own subjects even as the first turn (the owner, 2026-12-13); a bare
+        #: "thanks" stays chip-free, and the generic starters still wait for a turn before them.
+        own = self.own() if self.own and (self.history or social != "thanks") else []
+        if not self.history and not own:
+            return []
+        asked = [self.question, *(str(t.get("question") or "") for t in self.history or [] if isinstance(t, dict))]
+        return [c for c in own or composer_chips.STARTERS if not composer_chips.spent(c, asked)]
 
     def apply(self, events: list[dict]) -> list[dict]:
         """A whole turn's events with the chips in."""

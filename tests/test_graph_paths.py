@@ -486,7 +486,8 @@ def test_the_graph_never_labels_a_note_with_its_ciphertext(client, session, monk
 
     body = client.get("/graph").json()
     label = next(n["preview"] for n in body["nodes"] if n["id"] == note.id)
-    assert label.startswith("the plain words")
+    #: A private note is now masked on the map (L-general-464, 7caf620f5), so the label is the mask, never the blob.
+    assert label == "Private note" and not crypto.is_encrypted(label)
 
 
 def test_the_index_reads_links_as_columns_not_objects(session):

@@ -1,0 +1,247 @@
+"""The declarative base, the sealed column types and the registries they fill (split out of database, L-world-class-914)."""
+
+from __future__ import annotations
+
+import re
+import zlib
+from datetime import datetime, timezone
+from sqlalchemy import (
+    DateTime as SaDateTime,
+    String,
+    Text,
+    TypeDecorator,
+)
+from sqlalchemy.orm import (
+    DeclarativeBase,
+    Mapped,
+    mapped_column,
+)
+
+
+
+def utcnow() -> datetime:
+    """Timezone-aware UTC now (datetime.utcnow is deprecated: plan §4)."""
+    return datetime.now(timezone.utc)
+
+
+def stamp() -> datetime:
+    """A row's own time (every `default=` and `onupdate=` below). It reads
+    `utcnow` by name when the row is written, not when the class is built, so
+    a test's pinned clock (`tests/_clock.pin_clock`) stamps rows too."""
+    return utcnow()
+
+
+class DateTime(TypeDecorator):
+    """A DateTime that is always UTC, and always says so.
+
+    SQLite has no timezone type, so a plain DateTime column silently drops the
+    offset on the way in and hands back a NAIVE datetime on the way out. Every
+    value here is UTC, utcnow() and the API both guarantee it, but "naive"
+    and "UTC" are not the same claim, and the difference reaches the user:
+    FastAPI serialises a naive datetime with no offset, and JavaScript parses a
+    timezone-less date-time string as LOCAL time.
+
+    So a reminder due in five minutes came back reading ten hours overdue for a
+    user in UTC+10 (user-reported). It was worse than a display bug, because
+    the POST response carried the offset (SQLAlchemy returned the object still
+    in memory) and only a later read from disk lost it, so it looked right
+    until it didn't.
+
+    Attaching UTC on the way out costs nothing and makes every timestamp the
+    API emits unambiguous, for every table at once rather than per endpoint.
+    """
+
+    impl = SaDateTime
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect):
+        if value is None:
+            return None
+        # Normalise to UTC before storing, so a caller that passes a local
+        # aware datetime doesn't quietly write a different instant.
+        if value.tzinfo is not None:
+            return value.astimezone(timezone.utc).replace(tzinfo=None)
+        return value
+
+    def process_result_value(self, value: datetime | None, dialect):
+        if value is None:
+            return None
+        return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class WorkspaceMixin:
+    """Soft separation of notes and data.
+    Added to every major model so querying can be scoped globally by workspace."""
+    workspace_id: Mapped[str] = mapped_column(String, server_default="default", index=True, default="default")
+
+
+class PermanentIds:
+    """AUTOINCREMENT for a table whose id is kept elsewhere (events, links, nav history, the client): a purged
+    row's id is never handed to a new row (L-general-126). `database_ids` rebuilds an older database to match."""
+
+    __table_args__ = {"sqlite_autoincrement": True}
+
+
+#: Per sealed class: the columns `SealedText` encrypts, and how to find
+#: whether the row's owner is private (INBOX 1727). A document owns itself.
+_SEALED_COLUMNS: dict[type, tuple[str, ...]] = {}
+
+
+#: Rows a space owns outright: sealed while their space is private. Filled
+#: once the classes exist (end of module); one list, never reassigned.
+_SPACE_SEALED: list[type] = []
+__all__ = ["_SEALED_COLUMNS", "_SPACE_SEALED"]  # database.py imports both
+
+
+#: Markdown a model puts in a link reason ("The packing list is for the
+#: **Lisbon trip**"): a reason is read as plain text everywhere it shows.
+_REASON_LINK = re.compile(r"\[([^\]\n]{1,200})\]\([^)\n]{0,300}\)")
+
+
+_REASON_MARKS = re.compile(r"\*\*|__|`|\[\[|\]\]|(?<!\w)#(?=\w)|^#+[ \t]+")
+
+
+def plain_reason(text: str | None) -> str | None:
+    """`text` with its markdown marks off: bold, code, a [[wiki link]], a
+    [text](url) link and a #tag read as the words (audit 1030 Z42)."""
+    if not text:
+        return text
+    return _REASON_MARKS.sub("", _REASON_LINK.sub(r"\1", text)).replace("[", "").replace("]", "")
+
+
+class LinkReason(TypeDecorator):
+    """`entry_links.reason`: plain text, or ciphertext on a link touching a
+    private note, read back as plain text while the vault is open.
+
+    A reason a person types ("because it names my doctor") is a sentence
+    about the notes it joins, so on a link with a private end it is stored
+    encrypted, like the note's content (`manager.create_link`,
+    `set_link_reason`, `set_private` do the writing). Decrypting here, on
+    load, means every reader of `link.reason` (the graph, the tools, the
+    connections list) gets the text while unlocked and `None` while locked,
+    without each one learning about ciphertext. Nothing is encrypted on the
+    way in: whether a link is private is a fact about two other rows, which
+    a column type cannot see.
+    """
+
+    impl = Text
+    cache_ok = True
+    #: Set by `core.vault` when it loads (`set_key_source`), so this module
+    #: never imports the vault, which imports this one for its `Vault` row.
+    #: Until then no vault can be open, and no key is exactly what it says.
+    key_source = staticmethod(lambda: None)
+
+    def process_bind_param(self, value, dialect):
+        """Store what is read: a plain reason is written as `plain_reason`
+        reads it, so what a caller wrote and what the row holds compare equal
+        (Tidy's undo checks the stored reason against the one it wrote).
+        Ciphertext goes in untouched."""
+        if not value:
+            return value
+        from tessellate.core import crypto
+
+        return value if crypto.is_encrypted(value) else plain_reason(value)
+
+    def process_result_value(self, value, dialect):
+        if not value:
+            return value
+        from tessellate.core import crypto
+
+        if not crypto.is_encrypted(value):
+            return plain_reason(value)
+        key = LinkReason.key_source()
+        if key is None:
+            return None
+        try:
+            return plain_reason(crypto.decrypt(key, value))
+        except crypto.DecryptionError:
+            return None
+
+
+class SealMe(str):
+    """A value `SealedText` encrypts on the way in: the marker the private
+    space hook (`_seal_private_writes`) puts on a write to a sealed row."""
+
+
+class SealedWriteRefused(RuntimeError):
+    """A sealed row was written while no key is loaded: refused rather than
+    stored in the clear."""
+
+
+class SealedText(TypeDecorator):
+    """A document's or a board item's text, sealed when its owner is private
+    (INBOX 1727): read back as plain text while the key is loaded and as
+    `locked` while it is not, so every reader is unchanged, as `LinkReason`
+    does for a link's reason. Whether a row is sealed is a fact about its
+    owner, which a column type cannot see, so the hook marks the value
+    (`SealMe`) and this type does the encryption."""
+
+    impl = Text
+    cache_ok = True
+
+    def __init__(self, *args, locked: str = "", **kwargs):  # noqa: ANN002, ANN003
+        super().__init__(*args, **kwargs)
+        self.locked = locked
+
+    def process_bind_param(self, value, dialect):
+        if not isinstance(value, SealMe):
+            return value
+        from tessellate.core import crypto
+
+        key = LinkReason.key_source()
+        if key is None:
+            raise SealedWriteRefused("a private row cannot be written while the vault is locked")
+        return crypto.encrypt(key, str(value))
+
+    def process_result_value(self, value, dialect):
+        if not value:
+            return value
+        from tessellate.core import crypto
+
+        if not crypto.is_encrypted(value):
+            return value
+        key = LinkReason.key_source()
+        if key is None:
+            return self.locked
+        try:
+            return crypto.decrypt(key, value)
+        except crypto.DecryptionError:
+            return self.locked
+
+
+class SealedTitle(SealedText):
+    """`SealedText` on a short column (`String(n)`)."""
+
+    impl = String
+    #: SQLAlchemy reads `cache_ok` from each class's own body, not the parent's: without it every
+    #: query on a sealed title skipped the statement cache and warned (the E2E server log, 2026-11-11).
+    cache_ok = True
+
+
+#: Moved from database.py for its size cap (L624); `database` imports it back.
+class PackedText(TypeDecorator):
+    """Text stored zlib-compressed when that is smaller (L-world-class-696):
+    a revision is a whole older copy of a note, so a notebook's history was
+    most of its size. A value is kept as bytes behind `_MAGIC`; text that does
+    not shrink, and every row written before this type, stays plain text and
+    reads back unchanged, so no migration is needed (SQLite keeps either in a
+    TEXT column). Not searchable with SQL: readers filter in Python."""
+
+    impl = Text
+    cache_ok = True
+    _MAGIC = b"\x01tz1"
+
+    def process_bind_param(self, value, dialect):
+        if not isinstance(value, str) or len(value) < 120:
+            return value
+        packed = self._MAGIC + zlib.compress(value.encode("utf-8"), 6)
+        return packed if len(packed) < len(value.encode("utf-8")) else value
+
+    def process_result_value(self, value, dialect):
+        if isinstance(value, (bytes, bytearray, memoryview)) and bytes(value[:4]) == self._MAGIC:
+            return zlib.decompress(bytes(value[4:])).decode("utf-8")
+        return value

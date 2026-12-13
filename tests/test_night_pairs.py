@@ -19,6 +19,14 @@ from sqlalchemy import func, select
 
 from tessellate.ai import facts
 from tessellate.core.database import DerivedFact, Entry, utcnow
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 def _note(session, content, days_ago=0):
@@ -43,7 +51,7 @@ class Judge:
         self.answer = answer
         self.asked: list[str] = []
 
-    def chat(self, model, messages):
+    def chat(self, model, messages, mode=None):
         system = messages[0]["content"]
         self.asked.append(system[:20])
         if "disagree" in system:

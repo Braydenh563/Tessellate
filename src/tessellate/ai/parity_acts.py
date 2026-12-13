@@ -43,11 +43,45 @@ _REMINDERS = re.compile(
 _REMINDERS_FROM = re.compile(
     rf"{_LEAD}(?:make|set|create|add)\s+reminders?\s+(?:from|for|out of)\s+(?:the |my )?(?P<src>.+?)(?:\s+(?P<when>(?:for|on|at|by|tomorrow|today|tonight|next|this|in)\b.*))?$", re.I)
 #: "the action items in the Harbor note" names the note after the list word.
-_IN_NOTE = re.compile(r"^(?P<what>.+?)\s+(?:in|from|on|of)\s+(?:the |my )?(?P<note>.+?)(?:\s+note)?$", re.I)
+_IN_PREPS = frozenset({"in", "from", "on", "of"})
+
+
+def _in_note(src: str) -> tuple[str, str] | None:
+    """(what, note) for "<what> in|from|on|of [the|my] <note> [note]", split on the first such word.
+
+    Word by word, not one `(.+?)\\s+...(.+?)(?:\\s+note)?$` regex (CodeQL: polynomial on tabs)."""
+    words = src.split()
+    for i in range(1, len(words) - 1):
+        if words[i].lower() in _IN_PREPS:
+            rest = words[i + 1 :]
+            if len(rest) > 1 and rest[0].lower() in {"the", "my"}:
+                rest = rest[1:]
+            if len(rest) > 1 and rest[-1].lower() == "note":
+                rest = rest[:-1]
+            return " ".join(words[:i]), " ".join(rest)
+    return None
 _LISTISH = frozenset({"items", "tasks", "todos", "to-dos", "checklist", "list", "lines", "bullets", "steps", "action items", "open items", "open tasks"})
 _SKILL = re.compile(rf"{_LEAD}(?:run|start|launch|use)\s+(?:the |my )?(?:skill\s+(?:called |named )?(?P<a>.+)|(?P<b>.+?)\s+skill)$", re.I)
 _NO_SKILL = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "a saved", "saved"})
 _OPEN_ITEM = re.compile(r"^\s*[-*+]\s+\[ \]\s+(.+?)\s*$", re.M)
+#: A section named for work to do: its plain bullets are open lines too ("Actions:", "## Next steps"), until a blank line (L-chat-500).
+_TASK_HEAD = re.compile(r"^\s*(?:#{1,6}\s*)?(?:actions?|action items|to-?do|to do|next steps|tasks)\s*:?\s*$", re.I)
+_PLAIN_BULLET = re.compile(r"^\s*[-*+]\s+(?!\[[xX ]\])(.+?)\s*$")
+
+
+def _open_items(content: str) -> list[str]:
+    """The open lines of a note: unticked checkboxes, and the plain bullets under an "Actions:" style heading, in order."""
+    out, in_section = [], False
+    for line in content.splitlines():
+        if _TASK_HEAD.match(line):
+            in_section = True
+        elif not line.strip():
+            in_section = in_section and not out  # a blank line after the heading is not its end
+        elif (box := _OPEN_ITEM.match(line)) or (in_section and (box := _PLAIN_BULLET.match(line))):
+            out.append(box.group(1))
+        else:
+            in_section = False
+    return out
 _MAX_REMINDERS = 12
 
 
@@ -138,7 +172,7 @@ def _delete_category(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
     names = [row["name"] for row in rows]
     name = object_acts._find(parsed["name"], names)  # noqa: SLF001
     if name is None:
-        return {"line": object_acts._unknown("category", parsed["name"], names)}  # noqa: SLF001
+        return {"line": object_acts._unknown("category", parsed["name"], names, "delete")}  # noqa: SLF001
     if name == manager.UNCATEGORISED:
         return {"line": f"“{name}” is where notes with no category sit, so it cannot be deleted."}
     count = next(row["count"] for row in rows if row["name"] == name)
@@ -156,7 +190,7 @@ def _merge(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
     found = {key: object_acts._find(parsed[key], names) for key in ("from", "into")}  # noqa: SLF001
     for key in ("from", "into"):
         if found[key] is None:
-            return {"line": object_acts._unknown("category", parsed[key], names)}  # noqa: SLF001
+            return {"line": object_acts._unknown("category", parsed[key], names, "merge")}  # noqa: SLF001
     source, target = found["from"], found["into"]
     if source == target:
         return {"line": f"“{source}” and “{target}” are the same category."}
@@ -173,7 +207,7 @@ def _delete_tag(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
     counts = tags_repo.counts(session)
     name = object_acts._find(parsed["name"], list(counts))  # noqa: SLF001
     if name is None:
-        return {"line": object_acts._unknown("tag", parsed["name"], list(counts))}  # noqa: SLF001
+        return {"line": object_acts._unknown("tag", parsed["name"], list(counts), "delete")}  # noqa: SLF001
     if refusal := object_acts.guard(session, "delete_tag", {"name": name}):
         return {"line": refusal}
     notes = counts[name]
@@ -241,14 +275,15 @@ def _source_note(session: Session, parsed: dict, note_ids: list[int] | None, hel
     """(the note whose open lines become reminders, a question when there is none to take)."""
     src = parsed["source"]
     low = src.lower()
-    named = _IN_NOTE.match(src)
-    if named and named.group("what").lower() in _LISTISH:
-        return helpers["resolve_one"](session, named.group("note"), note_ids, False, None)
+    named = _in_note(src)
+    if named and named[0].lower() in _LISTISH:
+        return helpers["resolve_one"](session, named[1], note_ids, False, None)
     if low in _LISTISH and note_ids:
         return helpers["resolve_one"](session, None, note_ids, True, None)
-    about = re.sub(r"\s+note$", "", src, flags=re.I)
+    #: A trailing " note" comes off by hand, not `\s+note$` (CodeQL: polynomial on tabs).
+    about = src[:-4].rstrip() if src[-4:].lower() == "note" and src[:-4][-1:].isspace() else src
     found = helpers["resolve_one"](session, about, note_ids, False, None)
-    #: The speller reads "todo" as "to do" before this sees it; a note titled Todo (or To-do) is looked up as typed.
+    #: The speller reads the one-word spelling as "to do" before this sees it; a note with the one-word or hyphenated title is looked up as typed.
     for spelling in ("todo", "to-do"):
         if found[0] is None and re.search(r"\bto do\b", about, re.I):
             found = helpers["resolve_one"](session, re.sub(r"\bto do\b", spelling, about, flags=re.I), note_ids, False, None)
@@ -262,7 +297,7 @@ def _to_reminders(session: Session, parsed: dict, note_ids: list[int] | None, he
     ok, skipped = helpers["split_allowed"]([entry])
     if not ok:
         return {"line": helpers["summarise_done"]([], skipped)}
-    items = [m.group(1) for m in _OPEN_ITEM.finditer(entry.content or "")][:_MAX_REMINDERS]
+    items = _open_items(entry.content or "")[:_MAX_REMINDERS]
     title = helpers["item"](entry)
     if not items:
         return {"line": f"“{title}” has no open checklist lines to turn into reminders."}
@@ -280,13 +315,23 @@ def _run_skill(parsed: dict) -> dict:
     from tessellate.ai.tools import tool_handoff
     from tessellate.ai.tools._common import ToolError
 
+    from tessellate.ai import skills
+    from tessellate.ai.tools.tool_table import TOOLS
+    from tessellate.ai.tools.tool_turn import MAX_NAME_ECHO, MAX_SKILL_NAMES, _match_skill
+    from tessellate.core import deps
+
+    #: The line is built here, never from the error's text: a tool error is worded for the
+    #: model ("Call list_skills"), and exception text never reaches the page (CodeQL
+    #: py/stack-trace-exposure on /read/act).
+    catalog = skills.catalog(deps.get_config(), set(TOOLS))
+    wanted = str(parsed.get("name") or "").strip()
+    if not wanted or _match_skill(catalog, wanted) is None:
+        known = ", ".join(f"“{item['name']}”" for item in catalog[:MAX_SKILL_NAMES])
+        return {"line": f"There is no skill called “{wanted[:MAX_NAME_ECHO]}”. " + (f"The ones that exist are: {known}." if known else "There are none saved.")}
     try:
-        event = tool_handoff.validate_run_skill({"name": parsed["name"]})
-    except ToolError as exc:
-        said = str(exc)
-        if "needs" in said and "inputs" in said:
-            return {"line": "That skill needs some details first, so start it from the Skill menu in Chat."}
-        return {"line": said.split(" Call list_skills")[0]}
+        event = tool_handoff.validate_run_skill({"name": wanted})
+    except ToolError:
+        return {"line": "That skill needs some details first, or a larger model, so start it from the Skill menu in Chat."}
     return {"line": f"I can run the skill “{event['skill']}”. It starts when you press Run the skill.", "tool": event}
 
 

@@ -32,7 +32,6 @@ from sqlalchemy.orm import Session
 from tessellate.core import events, sync_state
 from tessellate.core.database import (
     Attachment,
-    AuditLog,
     DocumentLink,
     Entry,
     EntryLink,
@@ -41,6 +40,7 @@ from tessellate.core.database import (
     WhiteboardNode,
     impersonate_workspace,
 )
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager, manager_purge, sync_keys
 
 FORMAT = 1

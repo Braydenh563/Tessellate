@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from tests._app_js import frontend_text
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,7 +80,7 @@ def test_a_library_save_strips_the_key():
 
 
 def test_the_board_redraws_from_the_row_and_says_when_it_is_gone():
-    interchange = (JS / "whiteboard-interchange.js").read_text(encoding="utf-8")
+    interchange = frontend_text("whiteboard-interchange.js")
     paint = interchange.split("function wbPaintDiagram(")[1].split("\n}\n")[0]
     assert "/documents/${" in paint and "The linked diagram was deleted" in paint
     save = interchange.split("async function wbSaveDiagram(")[1].split("\n}\n")[0]

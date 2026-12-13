@@ -1,0 +1,78 @@
+"""Lane P, part 1 (the owner, 2026-12-13: "when I hover over note hyperlinks in chats the popup for the note shows,
+but that doesnt happen for anything else like boards, maps, documents, files, images, diagrams"). Every app link a
+reply names peeks through the one citation peek and the one wiring (`openCitationPeek.forLink`), with the kind's
+glyph, title, first words, date and an Open button named for the kind; a phone's first press shows it. Measured in
+the running app at 1440 and 390, light and dark: 8 of 8 linked kinds peek (before: 1, the note)."""
+
+from __future__ import annotations
+
+import shutil
+
+import pytest
+
+from tests._app_js import frontend_text
+from tests.test_router import _run
+
+PEEK = frontend_text("js/citation-peek.js")
+KIT = frontend_text("js/reply-kit.js")
+ROUTER = frontend_text("js/router.js")
+CSS = frontend_text("css/reply-kit-lazy.css")
+
+
+def test_every_app_link_in_a_reply_is_wired_to_the_one_peek():
+    assert "querySelectorAll('a[href^=\"#/\"]:not(.reply-panel a)')" in KIT
+    assert "openCitationPeek.forLink(link);" in KIT, "a link that is not a note's is wired by the shared peek"
+    assert "openCitationPeek.forLink(link, () => {" in KIT, "a note link keeps its own door through the same wiring"
+    assert 'link.addEventListener("mouseenter"' not in KIT, "no second hover wiring in reply-kit.js"
+    #: `kinds` is the attached-file peek's tile table (the owner, 2026-12-13), on the same name.
+    assert "Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });" in PEEK
+
+
+@pytest.mark.parametrize(("kind", "glyph", "what"), [
+    ("board", "ph-squares-four", "board"), ("map", "ph-tree-structure", "mind map"),
+    ("document", "ph-file-text", "document"), ("diagram", "ph-flow-arrow", "diagram"),
+    ("code", "ph-code", "code file"), ("image", "ph-image", "image"),
+    ("file", "ph-file", "file"), ("recording", "ph-waveform", "recording"),
+])
+def test_each_kind_has_its_glyph_and_its_open_button(kind, glyph, what):
+    assert f'{kind}: ["{glyph}", "{what}",' in PEEK
+    #: The foot's button is the peek's own: "Open " and the kind's word.
+    assert "smallButton(`ph:arrow-square-out Open ${source.what || \"note\"}`" in PEEK
+
+
+def test_the_card_carries_glyph_picture_date_and_door():
+    #: A note link's tile is the note glyph when none is passed (the owner, 2026-12-13).
+    assert "if (glyph) number.replaceChildren(" in PEEK and "const glyph = source.glyph ||" in PEEK
+    assert 'className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: ""' in PEEK
+    #: The date says which it is: made, and edited when another day (the owner, 2026-12-13).
+    assert "entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }" in PEEK
+    assert "open: said.open" in PEEK
+    #: A picture never wider than the card nor stretched by the preview's column.
+    rule = CSS.split(".citation-peek-thumb {", 1)[1].split("}", 1)[0]
+    for decl in ("align-self: flex-start;", "max-width: 100%;", "max-height: calc(var(--control-h-touch) * 4);", "object-fit: contain;"):
+        assert decl in rule
+
+
+def test_a_phone_press_shows_the_card_and_a_second_press_goes():
+    body = PEEK.split("function linkPeek(", 1)[1].split("const linkPeekOpen", 1)[0]
+    assert 'touch = event.pointerType === "touch";' in body
+    assert "if (citationPeekState.link === link && citationPeekState.pinned) return void closeCitationPeek();" in body
+    assert "event.preventDefault();" in body and "show(true);" in body
+    #: Keyboard: focus shows it, as a note link's does; Escape is the panel's own.
+    assert "if (!citationPeekState.restoring && !touch) show();" in body
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+@pytest.mark.parametrize(("hash_", "section"), [
+    ("#/library/board/2", "board:2"), ("#/library/image/4", "image:4"),
+    ("#/library/file/5", "file:5"), ("#/library/recording/6", "recording:6"),
+])
+def test_every_linked_kind_is_an_address_the_router_reads(hash_, section):
+    assert _run(f'routeEntry("{hash_}")') == {"tab": "library", "section": section}
+    assert _run(f'routeHash({{tab: "library", section: "{section}"}})') == hash_
+
+
+def test_the_router_opens_a_library_item_as_its_card_does():
+    assert 'const item = /^(image|file|recording):(\\d+)$/.exec(entry.section || "");' in ROUTER
+    assert "await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);" in ROUTER
+    assert 'ensureModule("libraryList").then(() => openLibraryItem(item))' in PEEK

@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 from tests._app_js import app_js_text, frontend_text
+from tests._css_paths import FORMER_10, sheets
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -37,9 +38,9 @@ def test_the_first_escape_in_a_dialog_closes_only_the_help():
 def test_the_dialogs_with_a_help_button_exist():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     dialogs = [
-        m.group(1)
-        for m in re.finditer(r'<dialog\b[^>]*id="([^"]+)"(.*?)</dialog>', html, re.S)
-        if "data-help-for" in m.group(2)
+        m.group(2)
+        for m in re.finditer(r'<(dialog|sheet-host)\b[^>]*id="([^"]+)"(.*?)</\1>', html, re.S)
+        if "data-help-for" in m.group(3)
     ]
     assert "quick-note" in dialogs
 
@@ -55,7 +56,7 @@ def test_1419_a_help_popover_fades_out_before_it_goes_home():
     body = _fn(frontend_text("menus.js"), "wireHelpPopover")
     assert "afterMenuExit(panel, () => {" in body
     assert "clearTimeout(panel._exitTimer);" in body
-    assert re.search(r"\.help-popover\.hidden,\s*\.action-menu\.hidden \{", (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8"))
+    assert re.search(r"\.help-popover\.hidden,\s*\.action-menu\.hidden \{", sheets(*FORMER_10))
 
 
 # Escape closes the popover and nothing else (dashcls-1031).

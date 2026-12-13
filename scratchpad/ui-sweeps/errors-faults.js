@@ -15,7 +15,7 @@
 //   is told nothing. A tab that says why, or shows its other parts, passes.
 // ONLY=/entries,/tags narrows the routes; LIMIT caps them (default 60).
 // Exit 1 when anything is found.
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const PW = 'testpassword123';
@@ -65,7 +65,10 @@ async function walk(page, read) {
   await first.close();
   let list = [...routes].sort();
   if (process.env.ONLY) list = list.filter((r) => process.env.ONLY.split(',').some((o) => r.startsWith(o)));
-  list = list.slice(0, Number(process.env.LIMIT || 60));
+  //: FROM skips the first routes, so the list runs in two shards under a 150 s or 600 s cap
+  //: (about 24 s a route on four loaded cores: 52 routes are 21 minutes in one run).
+  const from = Number(process.env.FROM || 0);
+  list = list.slice(from, from + Number(process.env.LIMIT || 60));
   console.log(`${list.length} routes seen at boot and on the seven tabs`);
   let findings = 0;
   for (const route of list) {

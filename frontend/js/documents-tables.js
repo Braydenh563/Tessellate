@@ -127,7 +127,9 @@
   //: `docTableParse` checks.
   function docTableRowLike(line) {
     const text = String(line == null ? "" : line);
-    if (!text.trim()) return false;
+    //: No pipe, no row: checked first because a 90,000-character paragraph was split cell by
+    //: cell on every key (L-documents-131).
+    if (!text.includes("|") || !text.trim()) return false;
     return docTableSplitRow(text).cells.length > 1 || /(?:^|[^\\])\|/.test(text);
   }
 

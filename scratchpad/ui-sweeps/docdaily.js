@@ -21,6 +21,8 @@ const ok = (n, c, d) => {
   await page.evaluate(() => switchTab("documents"));
   await page.waitForTimeout(2200);
 
+  //: timeline.js loads with the Timeline's first press (L-general-153); dailyNoteTitle is its.
+  await page.evaluate(() => lazyScript("/js/timeline.js"));
   const gallery = await page.evaluate(() => {
     const daily = DOC_TEMPLATES.find((t) => t.id === "daily");
     return {

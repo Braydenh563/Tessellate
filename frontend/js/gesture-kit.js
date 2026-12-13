@@ -3,8 +3,9 @@
 // spec panel (from ai-tools.js), editing an answer in place (from
 // sheets-selects.js), a note's "Explain this note" menu row (from menus.js),
 // the extract preview's Save (from chat-attach.js), the chat's Copy message
-// (`chatTurnTranscript`, awaited by its button) and dictation (from media.js,
-// 2026-11-11).
+// (`chatTurnTranscript`, awaited by its button), dictation (from media.js,
+// 2026-11-11), the phone ⋯ sheet (from sheets-selects.js, 2026-11-22) and the
+// notifications' Clear all (from status.js, 2026-12-06).
 // Each is reached only by a click, and no caller reads a return value, so
 // `LAZY_ENTRY_POINTS`-style stand-ins (`gestureKit`, lazy-entries.js) fetch
 // this file on first use and then call the real function.
@@ -239,7 +240,7 @@ function editChatAnswer(handles, turnIndex, current) {
 //: with the model off; a link nobody gave a reason says so.
 async function explainNote(entry) {
   const full = await apiJson(`/entries/${entry.id}`).catch(() => null);
-  if (!full) return toast("Couldn't read this note.", true, { action: ["Try again", () => explainNote(entry)] });
+  if (!full) return toast(voiceLine("failed", "read this note"), true, { action: ["Try again", () => explainNote(entry)] });
   const words = stripFrontmatter(full.content || "").replace(/^#+\s*/gm, "").trim();
   const links = full.links || [];
   const name = (link) => noteNamePlain(link.preview).slice(0, 80) || "a note";
@@ -364,7 +365,41 @@ async function commitExtractPreview() {
 let recorder = null; // the active MediaRecorder, if any
 let recorderTarget = null; // which input gets the transcript
 
+//: Ask's "as of" line (moved from capture-ask.js for the gzip budget; row 23, H8). The slider runs back
+//: to the oldest note (L-world-class-352) and a typed day moves it.
+function showAskAsOf(on) {
+  const row = $("ask-as-of-row");
+  const box = $("ask-as-of");
+  if (!row || !box) return;
+  row.classList.toggle("hidden", !on);
+  const travel = $("ask-time-travel");
+  travel?.setAttribute("aria-pressed", on ? "true" : "false");
+  //: The glyph says the state too (L457): a calendar while a day is picked.
+  const glyph = travel?.querySelector("i");
+  if (glyph) glyph.className = on ? "ph ph-calendar-check" : "ph ph-clock-counter-clockwise";
+  if (on) {
+    const slider = $("ask-as-of-slider");
+    box.max = new Date().toLocaleDateString("sv");
+    slider.value = "0";
+    const back = (day) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(`${day}T00:00`)) / 864e5);
+    box.oninput = () => {
+      //: A typed future day was taken with nothing said (deep audit 1212 ai row 26): it is today's notebook.
+      const later = box.value > box.max;
+      if (later) box.value = box.max;
+      const status = $("ask-status");
+      if (status) status.textContent = later ? "That day has not come yet, so this reads your notes as they are today." : "";
+      slider.value = back(box.value) || 0;
+    };
+    fetchDashStats().then((stats) => { slider.max = Math.max(stats.oldest_day ? back(stats.oldest_day) : 0, 1); }, () => {});
+    box.focus();
+  } else {
+    box.value = "";
+  }
+}
+
 async function toggleDictation(button, targetInput) {
+  //: Inside the function: a top-level name would join the shared scope (the global names ratchet).
+  const MIN_DICTATION_MS = 500;
   if (recorder) {
     recorder.stop(); // second press = stop → transcribe
     return;
@@ -403,7 +438,10 @@ async function toggleDictation(button, targetInput) {
   recorder = new MediaRecorder(stream);
   recorderTarget = targetInput;
   let stopLevelMeter = () => {};
-  recorder.addEventListener("dataavailable", (e) => chunks.push(e.data));
+  let startedAt = 0;
+  //: `stop` fires after the recorder's last `dataavailable`, so the clip is built there and not at the press: a clip
+  //: cut at the press has no end for the decoder (the owner's 16 s wait and 422, `av.error.EOFError`).
+  recorder.addEventListener("dataavailable", (e) => e.data?.size && chunks.push(e.data));
   recorder.addEventListener("stop", async () => {
     stream.getTracks().forEach((t) => t.stop());
     stopLevelMeter();
@@ -411,6 +449,11 @@ async function toggleDictation(button, targetInput) {
     setLabel(button, resting ? `ph:microphone ${resting}` : "ph:microphone");
     recorder = null;
     const blob = new Blob(chunks, { type: chunks[0]?.type || "audio/webm" });
+    //: Under half a second holds no word, and its header may be all there is; say so now, not after the upload.
+    if (performance.now() - startedAt < MIN_DICTATION_MS || !blob.size) {
+      toast("That was too short. Hold on a little longer, then press Stop.", "info");
+      return;
+    }
     const form = new FormData();
     form.append("file", blob, "clip.webm");
     toast("Transcribing…");
@@ -425,10 +468,89 @@ async function toggleDictation(button, targetInput) {
     }
   });
   recorder.start();
+  startedAt = performance.now();
   button.classList.add("recording");
   setLabel(button, resting ? "ph:stop Stop" : "ph:stop");
   // Appended after setLabel, not before: setLabel's replaceChildren() wipes
   // every child on the button, and the bar meter startMicLevelMeter() builds
   // is one: appending it earlier just got it discarded a line later.
   stopLevelMeter = startMicLevelMeter(stream, button);
+}
+
+//: From sheets-selects.js (2026-11-22, the gzip budget): a phone ⋯ tap is its only caller.
+function openKebabSheet(menu, opener, label) {
+  closeActionMenus();
+  //: A scroll already on its way (the list settling after a note opened) would
+  //: reach `closeActionMenusOnScroll` and empty this sheet 100ms after it opened
+  //: (traced in deepflows' Find at 390): stamped like `openActionMenu`, which
+  //: gives a menu 200ms of grace from such a scroll.
+  window._menuOpenedAt = performance.now();
+  const home = menu.parentElement;
+  let closeSheet = null;
+  let sheetCard = null;
+  // A group's row and a level's back row move inside the sheet (`buildMenuGroupButton`), so they leave it open.
+  const onRow = (event) => {
+    const row = event.target.closest(".menu-item");
+    if (row && !row.matches(".has-submenu, .menu-back") && closeSheet) closeSheet();
+  };
+  closeSheet = openSheet({
+    label,
+    name: "action-menu",
+    returnFocus: opener,
+    build: (card) => {
+      card.classList.add("action-menu-card");
+      sheetCard = card;
+      menu._inSheet = true;
+      menu.style.left = "";
+      menu.style.top = "";
+      menu.classList.remove("hidden", "action-menu-flip", "action-menu-escaped");
+      card.appendChild(menu);
+      card.addEventListener("click", onRow, true);
+    },
+    onClose: () => {
+      closeSheet = null;
+      opener.setAttribute("aria-expanded", "false");
+    },
+    //: After the sheet's exit (`openSheet`'s `onGone`), so the card is not an
+    //: empty rectangle while it leaves. Skipped when the menu has already
+    //: been taken into a newer sheet (the same ⋯ pressed again inside the
+    //: exit window): sending it home then would empty the sheet that is open.
+    onGone: () => {
+      if (menu.parentElement !== sheetCard) return;
+      menu.classList.add("hidden");
+      if (home) home.appendChild(menu);
+      // After the observer has seen the class change above, so it does not
+      // escape a menu that is on its way home.
+      queueMicrotask(() => {
+        menu._inSheet = false;
+      });
+    },
+  });
+  opener.setAttribute("aria-expanded", "true");
+}
+
+//: Clear all, undoable (L-ui-modernisation-355); the click handler is in phone-shell.js, and a
+//: click is the only way here (stand-in `gestureKit`), so it left the boot's status.js.
+function clearNotifications() {
+  const kept = [prefs.get(NOTIFICATIONS_KEY, null), prefs.get(NOTIFICATIONS_READ_KEY, null)];
+  prefs.remove(NOTIFICATIONS_KEY);
+  prefs.set(NOTIFICATIONS_READ_KEY, String(Date.now()));
+  //: Clearing is undoable, as every other clearing act here is (L-ui-modernisation-355); focus
+  //: goes to Close, since the Clear button has nothing left to act on.
+  const back = async () => {
+    if (kept[0] !== null) prefs.set(NOTIFICATIONS_KEY, kept[0]);
+    if (kept[1] !== null) prefs.set(NOTIFICATIONS_READ_KEY, kept[1]);
+    await openNotifications();
+  };
+  const action = pushUndo("Cleared the notifications", back, async () => {
+    prefs.remove(NOTIFICATIONS_KEY);
+    await openNotifications();
+  });
+  if (kept[0] !== null) {
+    toastAction("Notifications cleared.", "Undo", async () => {
+      settleUndoFromToast(action);
+      await back();
+    });
+  }
+  openNotifications().then(() => $("notif-close")?.focus()); // redraw in place: the panel stays open, now empty
 }

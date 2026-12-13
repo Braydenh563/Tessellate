@@ -10,9 +10,9 @@ what is left (0/5 before, 5/5 after); these pin the four places that clear.
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-WB = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
 
 
 def _body(signature: str, size: int = 900) -> str:
@@ -34,7 +34,7 @@ def test_a_map_topic_has_no_free_resize_handles():
     """Its size is its text's and its own grips' (MINDMAP_PLAN): the eight
     handles are for boxes and cards."""
     #: Armed only for a box (the handles are built on first need, BD3), never for a topic.
-    armed = WB[WB.index('    if (WB_MAP_KINDS.has(d.kind)) return;\n    wbArmHandles('):][:200]
+    armed = WB[WB.index('  if (WB_MAP_KINDS.has(d.kind)) return;\n  wbArmHandles('):][:200]
     assert "wbBuildObjectHandles(el, d.kind)" in armed
     build = WB[WB.index("function wbBuildObjectHandles("):][:200]
     assert "wb-resize-handle" in build

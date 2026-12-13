@@ -10,10 +10,12 @@ are the shapes the suite can see; the behaviour is the browser sweep (7 of 7 at
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
+from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-ROUTER = (JS / "router.js").read_text(encoding="utf-8")
+ROUTER = unwrapped((JS / "router.js").read_text(encoding="utf-8"))
 LAZY = (JS / "router-overlays.js").read_text(encoding="utf-8")
 APP = (JS / "app.js").read_text(encoding="utf-8")
 
@@ -29,7 +31,8 @@ def test_settle_lives_in_the_lazy_file_and_settings_loads_it():
     assert "function routerSettle" not in ROUTER
     assert "function routerSettle()" in LAZY
     assert 'ensureModule("quickNote").then(() => routerSettle())' in (JS / "settings.js").read_text(encoding="utf-8")
-    assert 'quickNote: ["/js/quick-note.js", "/js/router-overlays.js"]' in APP
+    # The bundle carries router-overlays.js; it may carry more (chat-ghost.js joined it, decision 69).
+    assert 'quickNote: ["/js/quick-note.js", "/js/router-overlays.js"' in APP
 
 
 def test_every_closer_the_hook_calls_is_a_global_function():
@@ -57,11 +60,13 @@ def test_settings_escape_never_steps_off_the_app():
     blank page under it; Escape stepped back onto it. Each entry the router
     writes carries how many of its own sit under it, and Escape steps back only
     onto one of those."""
-    router = (JS / "router.js").read_text(encoding="utf-8")
+    router = unwrapped((JS / "router.js").read_text(encoding="utf-8"))
     assert "history.pushState({ navId: entry.navId, depth: depth + 1 }" in router
     assert "history.replaceState({ navId: entry.navId, depth }" in router
     settle = LAZY[LAZY.index("function routerSettle"):]
-    assert "history.state?.depth > 0 && routerGo(-1)" in settle.split("\n}\n")[0]
+    #: Settings now steps off all its pane entries at once (L-world-class-356); the
+    #: guard is the same, as many of the app's own entries under it as steps taken.
+    assert "history.state?.depth >= steps && routerGo(-steps)" in settle.split("\n}\n")[0]
 
 
 def test_every_modal_overlay_closes_on_back_through_its_own_close_button():
@@ -93,7 +98,7 @@ def test_a_dialog_shown_as_a_phone_sheet_closes_by_its_own_x():
     Back was spent on an overlay that stayed open (9 of 10 stayed). Every
     overlay that gets the class is in the table, and the sheet branch falls
     back to the table's button."""
-    phone = (JS / "phone-shell.js").read_text(encoding="utf-8")
+    phone = frontend_text("phone-shell.js")
     sheets = re.search(r"const PHONE_SHEET_DIALOGS = \[(.*?)\];", phone, re.S)
     ids = re.findall(r'"([\w-]+)"', sheets.group(1)) + ["ocr-workspace"]
     table = re.search(r"const OVERLAY_CLOSE_BUTTONS = \{(.*?)\};", LAZY, re.S).group(1)
@@ -102,3 +107,15 @@ def test_a_dialog_shown_as_a_phone_sheet_closes_by_its_own_x():
     hook = LAZY[LAZY.index("function routerCloseTopOverlay") :]
     sheet_branch = hook[hook.index("const sheets") : hook.index("const dialog")]
     assert "OVERLAY_CLOSE_BUTTONS[top.id]" in sheet_branch
+
+
+def test_back_closes_a_sheet_over_settings_before_settings():
+    """L-world-class-75, driven at 390 with phone emulation: a sheet, the
+    shortcuts overlay or a dialog opened over Settings stayed open after Back
+    while Settings closed under it (hash `#/library`, sheet still shown). The
+    hook used to return false whenever Settings was open, so the step was
+    spent on Settings. Settings is not a `.sheet-overlay` and is not in the
+    closer table, so asking the overlays first never closes it by mistake."""
+    hook = LAZY[LAZY.index("function routerBackHook") :]
+    assert "settingsModalOpen" not in hook[: hook.index("routerCloseTopOverlay()")]
+    assert "settings-modal" not in LAZY[LAZY.index("function routerCloseTopOverlay") : LAZY.index("function routerBackHook")]

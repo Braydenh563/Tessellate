@@ -18,9 +18,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._js_scope import worker_text
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKER = (ROOT / "frontend" / "js" / "graph-worker.js").read_text(encoding="utf-8")
+WORKER = worker_text()
 
 
 def _scenario() -> dict:

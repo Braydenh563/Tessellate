@@ -3,6 +3,7 @@ chevron touching its "?"."""
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import re
 from pathlib import Path
 from tests import _js_scope
@@ -23,17 +24,20 @@ def test_the_popup_agent_has_a_send_button_that_takes_enters_path():
 
 def test_the_graph_fold_chevron_stops_a_gap_short_of_the_help_button():
     css = (ROOT / "frontend/css/graph-lazy.css").read_text(encoding="utf-8")
-    rule = css[css.index("#graph-options .graph-fold-wrap > details > summary"):]
+    #: L-ui-modernisation-460 moved the '?' from the summary's end to a slot right after its label, so the
+    #: chevron at the end no longer meets it; the gap is now the slot holding the button's full width.
+    rule = css[css.index("#graph-options .graph-fold-wrap .fold-help-slot {"):]
     rule = rule[: rule.index("}")]
-    assert "max(var(--control-h), var(--target-min)) + var(--space-" in rule
+    assert "width: max(var(--control-h), var(--target-min));" in rule
 
 
 def test_the_first_answer_ticks_get_started_even_after_leaving_for_the_dashboard():
     """E2E first-run, 2026-10-27: the answer took 2.4 s in CI, the dashboard
     was opened at 0.8 s and drew "1 of 3 done" for good. The badge refresh
     that follows every saved answer redraws the steps on the first one."""
-    js = (ROOT / "frontend/js/capture-ask.js").read_text(encoding="utf-8")
-    body = js[js.index("async function loadAskHistoryBadge()"):]
+    js = (ROOT / "frontend/js/capture-ask-more.js").read_text(encoding="utf-8")
+    #: The function now takes a cache window (`cacheMs`); the tick it must keep is unchanged.
+    body = js[js.index("async function loadAskHistoryBadge("):]
     body = body[: body.index("\n}\n")]
     assert "if (stats.total === 1) renderFirstStepsLazy();" in body
 
@@ -43,7 +47,7 @@ def test_words_typed_before_the_palette_loaded_still_ask_for_their_notes():
     and the input listener that asks /search for matching notes is attached
     by that file, so the typed words got only the Search everything row."""
     js = _js_scope.unwrapped((ROOT / "frontend/js/app-palette.js").read_text(encoding="utf-8"))
-    body = js[js.index("async function openPalette()"):]
+    body = js[js.index("async function openPalette("):]
     body = body[: body.index("\n}\n")]
     assert body.index('paletteAskNotes($("palette-input").value);') > body.index('renderPalette($("palette-input").value);')
 
@@ -95,7 +99,7 @@ def test_a_connector_drag_never_leaves_the_delete_target_up():
     object was clicked. Measured (scratchpad wbtrash.js): before, the target
     and the move gesture were still live after release; after, both clear,
     and a card dropped on the target is still deleted."""
-    js = (ROOT / "frontend/js/whiteboard.js").read_text(encoding="utf-8")
+    js = frontend_text("whiteboard.js")
     assert 'd._gesture = d._dragOriginalD == null ? null : wbBeginGesture(() => wbRestoreMove("sketch", d), true);' in js
     net = js[js.index('window.addEventListener("pointerup", () => setTimeout(() => {'):][:160]
     assert "if (wbGesture?.move) wbGesture = null;" in net and "wbTrashHide();" in net

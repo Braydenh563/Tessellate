@@ -44,7 +44,7 @@ _LATEST = re.compile(
 )
 
 #: Two examples, not the capability paragraph: "hello" and every unknown got the whole list (second audit, composed list).
-HELP_LINE = 'I did not catch which figure you mean. Try "summarise my month" or "when did I write my first note".'
+HELP_LINE = 'I did not catch that. I count notes by day or week, streaks, tags, links and feature use. Try "summarise my month".'
 
 
 
@@ -148,12 +148,17 @@ _YES_NO = re.compile(r"^(?:am|are|did|have|has|was|were|do|is) (?:i|we|my)\b")
 
 def _compare(text: str, session: Session, now: datetime, first_day: int) -> StatAnswer:
     if _period(text) == "week":
-        review = ns.week_review(session, now, first_day)
-        here, before = review["this"], review["last"]
-        label_now, label_before = "this week", "last week"
+        this_start = ns.week_start(now, first_day)
+        last_start = this_start - timedelta(days=7)
+        #: Whole days, as the month: Mon to today against Mon to the same weekday.
+        stretch = min(last_start + timedelta(days=(now.date() - this_start.date()).days + 1), this_start)
+        here = _span(session, this_start, now + timedelta(seconds=1))
+        before = _span(session, last_start, stretch)
+        whole = _span(session, last_start, this_start)
+        label_now, label_before = "this week", "the same day last week"
         verdict_text = (
-            f"This week so far you have made {ns._plural(here['notes'], 'note')} and written {ns._plural(here['words'], 'word')}, "
-            f"against {ns._plural(before['notes'], 'note')} and {ns._plural(before['words'], 'word')} in all of last week."
+            f"This week so far you have made {ns._plural(here['notes'], 'note')}, against {before['notes']} by the same day last week "
+            f"({whole['notes']} in all of last week). Words written: {here['words']:,} against {before['words']:,}."
         )
     else:
         this_start, last_start = _month_start(now), _month_start(now, 1)
@@ -305,5 +310,9 @@ def ask(question: str, session: Session, now: datetime, usage_summary: dict, fir
         return _compare(text, session, now, first_day)
     if _SUMMARY.search(text) and re.search(r"\b(?:month|week|going|doing)\b", text):
         return _summary(text, session, now, first_day)
-    fallback = ns.answer(text, session) if text else None
+    #: The Ask tab's two counting answerers before the miss, the same calls with
+    #: the same clock, so both boxes agree (L-world-class-937).
+    from tessellate.ai import activity_ask
+
+    fallback = (ns.answer_chat(text, session, None, now) or activity_ask.answer(question, session, now)) if text else None
     return fallback or StatAnswer("none", HELP_LINE)

@@ -36,7 +36,6 @@ USER_CONTENT_IDS = [
     "timeline-table-body",
     "reminder-groups",
     "timeline-calendar",
-    "graph-svg",
     "palette-list",
     "palette-preview",
 ]
@@ -218,8 +217,8 @@ def test_no_second_password_form():
     #: template here (sync-folder.js clones it) because no script may build a
     #: password field. It seals the shared folder's files, not this account.
     assert '<template id="sync-folder-passphrase">' in html
-    assert html.count('type="password"') == 12, (
-        "lock card, Change password's three, the sealed backup's two, the forgot card's two, the PIN's two, "
+    assert html.count('type="password"') == 13, (
+        "lock card and its first-run confirmation (L-general-137, the same card in setup mode), Change password's three, the sealed backup's two, the forgot card's two, the PIN's two, "
         "the other computer's password when pairing, the folder sync passphrase"
     )
     for path in sorted(APP_JS.parent.glob("*.js")):

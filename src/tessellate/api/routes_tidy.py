@@ -11,15 +11,20 @@ whole-notebook reason pass as a durable job, and `.../stop` asks it to stop.
 
 from __future__ import annotations
 
+import copy
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.core import deps, jobs, jobruns
+from tessellate.core.config import user_now
+from tessellate.core.database import writes_total
 from tessellate.core.deps import get_session
 from tessellate.entry import tidy
 
 router = APIRouter(prefix="/tidy", tags=["tidy"])
+_SUMMARY_MEMO: dict = {}
 
 
 def _review(key: str) -> tidy.Review:
@@ -49,7 +54,13 @@ class AutoBody(BaseModel):
 
 @router.get("")
 def tidy_summary(session: Session = Depends(get_session)) -> dict:
-    return tidy.summary(session, deps.get_config())
+    # The Notes list asks on every draw for its badge (L-general-158: 0.18 s at 2,000 notes
+    # warm): kept until a write lands or the day changes.
+    config = deps.get_config()
+    key = (str(session.get_bind().url), writes_total(), user_now(config).date(), id(config))
+    if _SUMMARY_MEMO.get("key") != key:
+        _SUMMARY_MEMO.update(key=key, found=tidy.summary(session, config))
+    return copy.deepcopy(_SUMMARY_MEMO["found"])
 
 
 @router.get("/history")

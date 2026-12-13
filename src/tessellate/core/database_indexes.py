@@ -162,6 +162,10 @@ class IndexesMixin:
         # (`entry/manager.py`'s `category_entry_ids`/`move_category_entries`)
         # and by every `/library` row that resolves a note's category name.
         ("ix_entries_category_id", "entries (category_id)"),
+        # A document's and an uploaded file's category (L-world-class-393) are
+        # foreign keys too: deleting a category looks both tables up by it.
+        ("ix_documents_category_id", "documents (category_id)"),
+        ("ix_media_uploads_category_id", "media_uploads (category_id)"),
         # `Attachment.entry_id`, same gap: an unindexed ForeignKey, searched
         # both singly (a note opening its own attachments) and via `IN (...)`
         # over a page of notes (`/library`'s thumbnail lookup,
@@ -250,6 +254,9 @@ class IndexesMixin:
         ("ix_whiteboard_nodes_entry", "whiteboard_nodes (entry_id)"),
         ("ix_whiteboard_nodes_board", "whiteboard_nodes (board_id)"),
         ("ix_whiteboard_sketches_board", "whiteboard_sketches (board_id)"),
+        ("ix_whiteboard_sketches_client_key", "whiteboard_sketches (client_key) WHERE client_key IS NOT NULL"),
+        ("ix_whiteboard_nodes_client_key", "whiteboard_nodes (client_key) WHERE client_key IS NOT NULL"),
+        ("ix_whiteboard_objects_client_key", "whiteboard_objects (client_key) WHERE client_key IS NOT NULL"),
         ("ix_reminders_entry", "reminders (entry_id)"),
         ("ix_entry_bookmarks_entry", "entry_bookmarks (entry_id)"),
         # The last five foreign keys with no index leading on them (the
@@ -260,6 +267,21 @@ class IndexesMixin:
         ("ix_document_bookmarks_bookmark", "document_bookmarks (bookmark_id)"),
         ("ix_entity_mentions_entry", "entity_mentions (entry_id)"),
         ("ix_entity_mentions_entity", "entity_mentions (entity_id)"),
+        # **Partial indexes over the rare live flags** (L-world-class-21, the
+        # census of WORLD_CLASS_PLAN 26.4: `entries.is_private` x54 and
+        # `is_board` x37 had no index leading on them). The flags are
+        # low-cardinality, so an index per flag is the wrong shape, and the
+        # first cut (`(is_private, is_board) WHERE is_deleted = 0`) was worse
+        # than none: SQLite took `is_private = 0` for a selective equality and
+        # put a sort on /timeline and on "every live note by id". What is
+        # worth an index is the *rare* value, held alone: the live private
+        # notes and the live boards, in id order. Planned at 5,000 notes,
+        # "live private" and "live boards" went from `SCAN entries` to a
+        # covering index read of just those rows. The common value
+        # (`is_private = 0`) stays a table read on purpose: it is nearly every
+        # row. `tests/test_indexes_at_5000.py` pins both halves.
+        ("ix_entries_live_private", "entries (id) WHERE is_deleted = 0 AND is_private = 1"),
+        ("ix_entries_live_boards", "entries (id) WHERE is_deleted = 0 AND is_board = 1"),
         # **The all-spaces orders** (WORLD_CLASS_PLAN 19.3, the whole
         # `EXPLAIN QUERY PLAN` pass, 2026-10-05: scratchpad/
         # plat1005_query_plans.py over every GET route at 5,000 notes). Every

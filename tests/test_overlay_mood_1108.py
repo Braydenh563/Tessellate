@@ -84,6 +84,9 @@ def test_a_new_idle_stretch_is_sad_again_but_not_before() -> None:
     assert first
     start = eng.LONELY_AFTER + 61
     e._touched(start)
+    # Rested at the touch: a nap it picks for itself ends a stretch before the look is due, and which seed naps moved with
+    # the gap act on its feet (L-ui-modernisation-99). The look in a new stretch is the intent, unchanged.
+    e.mind.needs["rest"] = 0.0
     again = faces_of(run(e, start, start + eng.LONELY_AFTER + 60, step=0.25), "sad")
     assert again and min(s[0] for s in again) >= start + eng.LONELY_AFTER
 

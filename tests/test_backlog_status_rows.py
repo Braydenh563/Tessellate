@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -75,7 +76,7 @@ def test_quickaccess_sweep_uses_the_dashboard_docks_customise_menu():
     assert "#dash-quicklinks .launch-head', '" not in code
     assert "#dash-customise" in code
     assert "rich-picker-row" not in code
-    dashboard = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dashboard = frontend_text("dashboard.js")
     # The two menu rows the sweep presses exist under those words.
     for row in ("Edit quick access", "Reset quick access"):
         assert row in code and row in dashboard

@@ -1,4 +1,7 @@
-"""Voice endpoints: graceful without Whisper, working with it."""
+"""Source text: the voice button's wiring is in browser script that no unit can run; the endpoints are asserted as behaviour and one test pins the client call.
+
+Voice endpoints: graceful without Whisper, working with it.
+"""
 
 from __future__ import annotations
 
@@ -91,7 +94,8 @@ def test_voice_model_preference_roundtrips(client):
 
 
 def test_an_unknown_voice_model_is_rejected(client):
-    assert client.put("/preferences", json={"voice_model": "huge"}).status_code == 422
+    refused = client.put("/preferences", json={"voice_model": "huge"})
+    assert refused.status_code == 422
 
 
 def test_the_chosen_voice_model_reaches_the_transcriber(client, monkeypatch):
@@ -143,3 +147,60 @@ def test_any_other_type_error_from_the_model_is_not_swallowed(monkeypatch, tmp_p
     monkeypatch.setattr(voice, "_get_model", lambda size: Model())
     with pytest.raises(TypeError, match="something else"):
         voice.transcribe_segments(tmp_path / "clip.webm")
+
+
+# --- a cut-off recording (the owner's log: 16 s, then 422 from av.error.EOFError) -----------------------------
+
+
+def _fake_av_error(name):
+    """A class that looks like PyAV's, whichever PyAV is installed."""
+    return type(name, (Exception,), {"__module__": "av.error"})
+
+
+def test_a_cut_off_clip_is_422_with_a_short_sentence_and_no_traceback(client, monkeypatch, caplog):
+    monkeypatch.setattr(voice, "whisper_available", lambda: True)
+
+    class Model:
+        def transcribe(self, path, **kwargs):
+            if isinstance(path, str):  # faster-whisper 1.1 against PyAV 14
+                raise TypeError("open() got an unexpected keyword argument 'metadata_errors'")
+            raise AssertionError("not reached")
+
+    monkeypatch.setattr(voice, "_get_model", lambda size: Model())
+    for name in ("EOFError", "InvalidDataError"):
+        error = _fake_av_error(name)
+
+        def decode(path, rate=16000, error=error):
+            raise error("End of file: 'clip.webm'")
+
+        monkeypatch.setattr(voice, "_decode_samples", decode)
+        caplog.clear()
+        response = client.post("/voice/transcribe", files={"file": ("clip.webm", b"x" * 40, "audio/webm")})
+        assert response.status_code == 422
+        assert response.json()["detail"] == "That recording was cut off; record it again."
+        warned = [r for r in caplog.records if "Cut-off recording" in r.getMessage()]
+        assert len(warned) == 1 and warned[0].exc_info is None
+
+
+def test_an_av_eof_from_the_first_decode_is_the_same_sentence(client, monkeypatch):
+    monkeypatch.setattr(voice, "whisper_available", lambda: True)
+
+    class Model:
+        def transcribe(self, path, **kwargs):
+            raise _fake_av_error("EOFError")("End of file")
+
+    monkeypatch.setattr(voice, "_get_model", lambda size: Model())
+    response = client.post("/voice/transcribe", files={"file": ("clip.webm", b"x" * 40, "audio/webm")})
+    assert (response.status_code, response.json()["detail"]) == (422, voice.CUT_OFF)
+
+
+def test_the_recorder_waits_for_its_last_chunk_and_skips_a_clip_under_half_a_second():
+    from tests._app_js import app_js_text
+
+    src = app_js_text()
+    start = src.index("async function toggleDictation")
+    body = src[start : src.index("function openKebabSheet", start)]
+    assert body.index('"dataavailable"') < body.index('"stop"'), "the clip is built in `stop`, after the last chunk"
+    assert "const MIN_DICTATION_MS = 500" in src
+    stop = body[body.index('"stop"') :]
+    assert stop.index("MIN_DICTATION_MS") < stop.index('api.upload("/voice/transcribe"'), "a short clip never uploads"

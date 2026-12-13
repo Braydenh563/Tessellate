@@ -3,12 +3,13 @@
 The tools no longer wrap; narrow sidebars shed the New word, then fold help, template and diagram
 into the head's own kebab. The pixel numbers are checked by driving the app; these pin the parts."""
 from pathlib import Path
+from tests._app_js import documents_text, index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
 LAZY = (ROOT / "frontend/css/library-lazy.css").read_text()
 DOCK = (ROOT / "frontend/css/04-chat-dock-appearance.css").read_text()
-DOCS_JS = (ROOT / "frontend/js/documents.js").read_text()
-HTML = (ROOT / "frontend/index.html").read_text()
+DOCS_JS = documents_text()  # the code moved into the documents pieces (L-documents-117)
+HTML = index_html_text()
 
 
 def test_the_head_and_its_tools_do_not_wrap():
@@ -26,8 +27,11 @@ def test_a_narrow_sidebar_sheds_the_word_then_folds_the_icons_into_a_kebab():
     assert "container: doc-sidebar / inline-size" in DOCK
     fold = DOCK.split("@container doc-sidebar (max-width: 16rem)", 1)[1].split("\n}\n", 1)[0]
     assert ".toolbar-word" in fold
-    assert "#doc-new-template" in fold and "#doc-new-diagram" in fold and ".doc-head-more" in fold
-    assert ".doc-sidebar .doc-head-more {\n  display: none;" in DOCK
+    assert "#doc-new-template" in fold and "#doc-new-diagram" in fold
+    # The kebab's own two rules moved to library-lazy.css (L-ui-modernisation-51), the fold in range syntax.
+    lazy_fold = LAZY.split("@container doc-sidebar (width <= 16rem)", 1)[1].split("\n}\n", 1)[0]
+    assert ".doc-sidebar .doc-head-more" in lazy_fold
+    assert ".doc-sidebar .doc-head-more {\n  display: none;" in LAZY
 
 
 def test_the_kebab_presses_the_real_buttons_and_is_built_in_js():

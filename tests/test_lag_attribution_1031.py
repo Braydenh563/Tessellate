@@ -119,11 +119,13 @@ def test_a_dashboard_input_row_always_has_a_name_and_a_target():
 let t = 9_000_000; Date.now = () => (t += 1000);
 const card = el("DIV", "", root);
 run("lagInput")({ name: "pointerover", duration: 424, target: null, startTime: 0, processingStart: 10, processingEnd: 400 });
+run("lagInput")({ name: "click", duration: 424, target: null, startTime: 0, processingStart: 10, processingEnd: 400 });
 run("lagInput")({ name: "", duration: 400, target: card, startTime: 0, processingStart: 10, processingEnd: 300 });
 console.log(JSON.stringify(run("LAG.queue").map((e) => e.cause)));
 """
     )
-    assert out == ["pointerover on an element that has gone", "input on div in #dash-grid"]
+    # a hover on a vanished element is the frame row again, so it is not logged (L-general-162)
+    assert out == ["click on an element that has gone", "input on div in #dash-grid"]
 
 
 @needs_node
@@ -142,3 +144,19 @@ console.log(JSON.stringify(run("LAG.queue").map((e) => e.cause)));
     assert "an input event waiting on style and layout" in out[0]
     assert "the browser's own style, layout or garbage collection" in out[1]
     assert "script with no source file" not in " ".join(out)
+
+
+@needs_node
+def test_a_frame_row_names_the_slow_animation_callback_not_the_wrapper():
+    # L-general-162: the sampler's requestAnimationFrame wrapper made LoAF name lag-watch.js for every
+    # callback; a callback that ran slow inside the script's window is named instead.
+    out = _node(
+        r"""
+run("LAG_RAF").note("graph.js draw", 1000, 90);
+run("LAG_RAF").note("timeline.js paint", 5000, 30);
+const s = (startTime) => [{ sourceURL: "http://x/js/lag-watch.js?v=1", sourceFunctionName: "", invoker: "FrameRequestCallback", startTime, duration: 100 }];
+console.log(JSON.stringify([run("lagScriptCause")(s(990), {}), run("lagScriptCause")(s(20000), {})]));
+"""
+    )
+    assert out[0].startswith("graph.js draw 90ms")
+    assert out[1].startswith("animation loops (top: ")

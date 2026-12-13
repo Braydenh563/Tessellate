@@ -6,248 +6,379 @@
 // attachment-peek.js), and each bundle that carries one lists this file first
 // (LAZY_MODULES in app.js, lazy-entries.js, chat-agent.js's attachment load).
 
-const citationPeekState = { panel: null, link: null, pinned: false, openTimer: 0, closeTimer: 0, restoring: false };
-const CITATION_PEEK_CONTEXT = 90;
+(() => {
+  const citationPeekState = { panel: null, link: null, pinned: false, openTimer: 0, closeTimer: 0, restoring: false };
+  const CITATION_PEEK_CONTEXT = 90;
 
-function scheduleCitationPeekClose() {
-  clearTimeout(citationPeekState.openTimer);
-  clearTimeout(citationPeekState.closeTimer);
-  if (citationPeekState.pinned) return;
-  //: Long enough to cross the 10px between the mark and the card.
-  citationPeekState.closeTimer = setTimeout(() => closeCitationPeek(), 220);
-}
-
-//: Where the note's words begin once its title line is said above them (audit
-//: 1031 N14, INBOX 1518): the heading or bold first line whose words are the
-//: card's title is not repeated as the first line of the body. 0 when the
-//: first line is not the title.
-function citationTitleEnd(text, title) {
-  const at = text.indexOf("\n");
-  const first = plainText(at < 0 ? text : text.slice(0, at));
-  const named = plainText(String(title || "")).replace(/…$/, "");
-  return at > 0 && first && named && (first === named || named.startsWith(first) || first.startsWith(named)) ? at + 1 : 0;
-}
-
-function citationPeekText(content, start, end, title = "") {
-  const text = String(content || "");
-  const lead = citationTitleEnd(text, title);
-  const hasPassage = Number.isInteger(start) && Number.isInteger(end) && end > start && end <= text.length;
-  if (!hasPassage) {
-    const opening = plainText(text.slice(lead));
-    return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, 279)}…` : opening };
+  function scheduleCitationPeekClose() {
+    clearTimeout(citationPeekState.openTimer);
+    clearTimeout(citationPeekState.closeTimer);
+    if (citationPeekState.pinned) return;
+    //: Long enough to cross the 10px between the mark and the card.
+    citationPeekState.closeTimer = setTimeout(() => closeCitationPeek(), 220);
   }
-  const from = Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT);
-  const to = Math.min(text.length, end + CITATION_PEEK_CONTEXT);
-  //: `plainText` trims, so the spacing at each join is put back from the
-  //: note itself: a space where the note had one, none where the passage
-  //: ends against its own full stop.
-  const before = plainText(text.slice(from, start));
-  const after = plainText(text.slice(end, to));
-  const gapBefore = /\s/.test(text[start - 1] || "") ? " " : "";
-  const gapAfter = /\s/.test(text[end] || "") ? " " : "";
-  return {
-    before: before ? `${from > lead ? "…" : ""}${before}${gapBefore}` : "",
-    passage: plainText(text.slice(start, end)),
-    after: after ? `${gapAfter}${after}${to < text.length ? "…" : ""}` : "",
-  };
-}
 
-function openCitationPeek(link, source, { pinned }) {
-  clearTimeout(citationPeekState.openTimer);
-  clearTimeout(citationPeekState.closeTimer);
-  if (!link.isConnected) return;
-  if (citationPeekState.link === link && citationPeekState.panel) {
-    citationPeekState.pinned ||= pinned;
-    return;
+  //: Where the note's words begin once its title line is said above them (audit
+  //: 1031 N14, INBOX 1518): the heading or bold first line whose words are the
+  //: card's title is not repeated as the first line of the body. 0 when the
+  //: first line is not the title.
+  function citationTitleEnd(text, title) {
+    const at = text.indexOf("\n");
+    const first = plainText(at < 0 ? text : text.slice(0, at));
+    const named = plainText(String(title || "")).replace(/…$/, "");
+    return at > 0 && first && named && (first === named || named.startsWith(first) || first.startsWith(named)) ? at + 1 : 0;
   }
-  closeCitationPeek();
-  const entry = source.entry || allEntries.find((e) => e.id === source.noteId) || null;
-  //: A clipped list row (INBOX 1525) cannot place a passage by offset: the whole note is fetched, then the peek opens.
-  if (entry?.content_truncated) return void fullEntry(entry.id).then((whole) => openCitationPeek(link, { ...source, entry: whole }, { pinned }), () => {});
-  const content = entry?.content || source.label || "";
-  const panel = document.createElement("div");
-  panel.className = "help-popover citation-peek";
-  panel.id = "citation-peek";
-  panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", `Source ${source.number}`);
-  const go = () => {
+
+  function citationPeekText(content, start, end, title = "") {
+    const text = String(content || "");
+    const lead = citationTitleEnd(text, title);
+    const hasPassage = Number.isInteger(start) && Number.isInteger(end) && end > start && end <= text.length;
+    if (!hasPassage) {
+      const opening = plainText(text.slice(lead));
+      return { before: "", passage: "", after: opening.length > 280 ? `${opening.slice(0, 279)}…` : opening };
+    }
+    const from = Math.max(start >= lead ? lead : 0, start - CITATION_PEEK_CONTEXT);
+    const to = Math.min(text.length, end + CITATION_PEEK_CONTEXT);
+    //: `plainText` trims, so the spacing at each join is put back from the
+    //: note itself: a space where the note had one, none where the passage
+    //: ends against its own full stop.
+    const before = plainText(text.slice(from, start));
+    const after = plainText(text.slice(end, to));
+    const gapBefore = /\s/.test(text[start - 1] || "") ? " " : "";
+    const gapAfter = /\s/.test(text[end] || "") ? " " : "";
+    return {
+      before: before ? `${from > lead ? "…" : ""}${before}${gapBefore}` : "",
+      passage: plainText(text.slice(start, end)),
+      after: after ? `${gapAfter}${after}${to < text.length ? "…" : ""}` : "",
+    };
+  }
+
+  //: When, said as which date it is: a thing made on one day and edited on another names both ("made 4 days
+  //: ago · edited 2h ago"), so a peek never reads an edit as the day it was made (the owner, 2026-12-13).
+  function citationPeekWhen(entry) {
+    const made = entry?.created_at;
+    const edited = entry?.edited_at;
+    if (!edited) return [made ? relativeTime(made) : ""];
+    const day = (iso) => parseServerTime(iso)?.toDateString();
+    if (!made || day(made) === day(edited)) return [made ? `made ${relativeTime(made)}` : `edited ${relativeTime(edited)}`];
+    return [`made ${relativeTime(made)}`, `edited ${relativeTime(edited)}`];
+  }
+
+  function openCitationPeek(link, source, { pinned }) {
+    clearTimeout(citationPeekState.openTimer);
+    clearTimeout(citationPeekState.closeTimer);
+    if (!link.isConnected) return;
+    if (citationPeekState.link === link && citationPeekState.panel) {
+      citationPeekState.pinned ||= pinned;
+      return;
+    }
     closeCitationPeek();
-    if (source.open) return source.open();
-    openNoteAtPassage(source.noteId, citationPeekText(source.entry?.content, source.start, source.end).passage);
-  };
-  //: The whole preview is the way in (INBOX 80: "clicking the preview panel
-  //: itself goes there"), as one button: one tab stop and one target, not a
-  //: card with a click handler a keyboard cannot reach.
-  const preview = document.createElement("button");
-  preview.type = "button";
-  preview.className = "citation-peek-preview";
-  const head = document.createElement("span");
-  head.className = "citation-peek-head";
-  const number = document.createElement("span");
-  number.className = "citation-peek-number";
-  number.textContent = String(source.number);
-  const title = document.createElement("span");
-  title.className = "citation-peek-title";
-  title.textContent = source.title || noteLabel({ content }, 80);
-  head.append(number, title);
-  const body = document.createElement("span");
-  body.className = "citation-peek-body";
-  const { before, passage, after } = citationPeekText(content, source.start, source.end, title.textContent);
-  const mark = document.createElement("mark");
-  mark.textContent = passage;
-  body.append(before, ...(passage ? [mark] : []), after);
-  preview.append(head, body);
-  //: The words the mark matched on (INBOX 76), so a number on the wrong
-  //: note reads as the wrong words rather than looking as right as any other.
-  if (Array.isArray(source.terms) && source.terms.length) {
-    const terms = document.createElement("span");
-    terms.className = "library-file-meta citation-peek-terms";
-    terms.textContent = `Matched on ${source.terms.map((t) => `“${t}”`).join(", ")}`;
-    preview.append(terms);
+    //: A source from another table, a document cited by number (the owner, 2026-12-13: "A note", a blank
+    //: body and "Open note"), is read by its address first, as a link's peek reads it; its number stays.
+    if (source.address && !source.what) return void kindPeekSource(source.address, source.label || "").then((said) => said && openCitationPeek(link, { ...source, ...kindPeekFields(said), glyph: source.glyph }, { pinned }), () => {});
+    const entry = source.entry || allEntries.find((e) => e.id === source.noteId) || null;
+    //: A clipped list row (INBOX 1525) cannot place a passage by offset: the whole note is fetched, then the peek opens.
+    if (entry?.content_truncated) return void fullEntry(entry.id).then((whole) => openCitationPeek(link, { ...source, entry: whole }, { pinned }), () => {});
+    const content = entry?.content || source.label || "";
+    const panel = document.createElement("div");
+    panel.className = "help-popover citation-peek";
+    panel.id = "citation-peek";
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", `Source ${source.number}`);
+    const go = () => {
+      closeCitationPeek();
+      if (source.open) return source.open();
+      openNoteAtPassage(source.noteId, citationPeekText(source.entry?.content, source.start, source.end).passage);
+    };
+    //: The whole preview is the way in (INBOX 80: "clicking the preview panel
+    //: itself goes there"), as one button: one tab stop and one target, not a
+    //: card with a click handler a keyboard cannot reach.
+    const preview = document.createElement("button");
+    preview.type = "button";
+    preview.className = "citation-peek-preview";
+    const head = document.createElement("span");
+    head.className = "citation-peek-head";
+    const number = document.createElement("span");
+    number.className = "citation-peek-number";
+    number.textContent = String(source.number);
+    //: A note link has no citation number: the note's tile, as every other kind's peek has its own (the owner, 2026-12-13).
+    const glyph = source.glyph || (source.number === "" && source.noteId ? KIND_PEEK.note[0] : "");
+    if (glyph) number.replaceChildren(Object.assign(document.createElement("i"), { className: `ph ${glyph}` }));
+    const title = document.createElement("span");
+    title.className = "citation-peek-title";
+    //: The note's title, or its first line: the whole content flattened ran title into body ("Uni is done!! :D Just finished...").
+    title.textContent = source.title || entry?.title || noteNamePlain(content, 80) || "A note";
+    head.append(number, title);
+    const body = document.createElement("span");
+    body.className = "citation-peek-body";
+    const { before, passage, after } = citationPeekText(content, source.start, source.end, title.textContent);
+    const mark = document.createElement("mark");
+    mark.textContent = passage;
+    body.append(before, ...(passage ? [mark] : []), after);
+    preview.append(head, ...(source.thumb ? [Object.assign(document.createElement("img"), { className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: "", loading: "lazy" })] : []), body);
+    //: The words the mark matched on (INBOX 76), so a number on the wrong
+    //: note reads as the wrong words rather than looking as right as any other.
+    if (Array.isArray(source.terms) && source.terms.length) {
+      const terms = document.createElement("span");
+      terms.className = "library-file-meta citation-peek-terms";
+      terms.textContent = `Matched on ${source.terms.map((t) => `“${t}”`).join(", ")}`;
+      preview.append(terms);
+    }
+    //: The verdict and the three signals (row 6).
+    const evidence = evidenceBlock({ signals: source.signals, verdict: source.verdict });
+    if (evidence) preview.append(evidence);
+    preview.addEventListener("click", go);
+    const foot = document.createElement("div");
+    foot.className = "citation-peek-foot";
+    const meta = document.createElement("span");
+    meta.className = "library-file-meta citation-peek-meta";
+    const facts = [entry?.category, ...citationPeekWhen(entry)].filter(Boolean);
+    meta.textContent = facts.join(" · ");
+    foot.append(meta, smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Open this note in Notes", go));
+    panel.append(preview, foot);
+    ensureModule("askCompose").then(() => {
+      const verdictRow = citationVerdictRow(source, content);
+      if (verdictRow && foot.parentNode === panel) panel.insertBefore(verdictRow, foot);
+    }).catch(() => {});
+    panel.addEventListener("mouseenter", () => clearTimeout(citationPeekState.closeTimer));
+    panel.addEventListener("mouseleave", () => scheduleCitationPeekClose());
+    panel.addEventListener("focusout", (event) => {
+      if (!panel.contains(event.relatedTarget) && event.relatedTarget !== link) scheduleCitationPeekClose();
+    });
+    //: The panel sits at the end of <body>, and a pinned peek ignores focusout,
+    //: so Tab past Open note left it open at the end of the page until Escape.
+    //: Tab off either end hands the page back at the mark, as Escape does.
+    panel.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const stops = panel.querySelectorAll("button");
+      if (document.activeElement !== stops[event.shiftKey ? 0 : stops.length - 1]) return;
+      event.preventDefault();
+      closeCitationPeek({ restoreFocus: true });
+    });
+    document.body.appendChild(panel);
+    Object.assign(citationPeekState, { panel, link, pinned });
+    link.setAttribute("aria-expanded", "true");
+    link.setAttribute("aria-controls", panel.id);
+    placeHelpPopover(panel, link);
   }
-  //: The verdict and the three signals (row 6).
-  const evidence = evidenceBlock({ signals: source.signals, verdict: source.verdict });
-  if (evidence) preview.append(evidence);
-  preview.addEventListener("click", go);
-  const foot = document.createElement("div");
-  foot.className = "citation-peek-foot";
-  const meta = document.createElement("span");
-  meta.className = "library-file-meta citation-peek-meta";
-  const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean);
-  meta.textContent = facts.join(" · ");
-  foot.append(meta, smallButton(`ph:arrow-square-out Open ${source.what || "note"}`, source.what ? `Open this ${source.what}` : "Open this note in Notes", go));
-  panel.append(preview, foot);
-  ensureModule("askCompose").then(() => {
-    const verdictRow = citationVerdictRow(source, content);
-    if (verdictRow && foot.parentNode === panel) panel.insertBefore(verdictRow, foot);
-  }).catch(() => {});
-  panel.addEventListener("mouseenter", () => clearTimeout(citationPeekState.closeTimer));
-  panel.addEventListener("mouseleave", () => scheduleCitationPeekClose());
-  panel.addEventListener("focusout", (event) => {
-    if (!panel.contains(event.relatedTarget) && event.relatedTarget !== link) scheduleCitationPeekClose();
-  });
-  //: The panel sits at the end of <body>, and a pinned peek ignores focusout,
-  //: so Tab past Open note left it open at the end of the page until Escape.
-  //: Tab off either end hands the page back at the mark, as Escape does.
-  panel.addEventListener("keydown", (event) => {
-    if (event.key !== "Tab") return;
-    const stops = panel.querySelectorAll("button");
-    if (document.activeElement !== stops[event.shiftKey ? 0 : stops.length - 1]) return;
-    event.preventDefault();
-    closeCitationPeek({ restoreFocus: true });
-  });
-  document.body.appendChild(panel);
-  Object.assign(citationPeekState, { panel, link, pinned });
-  link.setAttribute("aria-expanded", "true");
-  link.setAttribute("aria-controls", panel.id);
-  placeHelpPopover(panel, link);
-}
 
-function closeCitationPeek({ restoreFocus = false } = {}) {
-  clearTimeout(citationPeekState.openTimer);
-  clearTimeout(citationPeekState.closeTimer);
-  const { panel, link } = citationPeekState;
-  if (!panel) return;
-  const hadFocus = panel.contains(document.activeElement);
-  panel.remove();
-  link?.setAttribute("aria-expanded", "false");
-  link?.removeAttribute("aria-controls");
-  Object.assign(citationPeekState, { panel: null, link: null, pinned: false });
-  if ((restoreFocus || hadFocus) && link?.isConnected) {
-    //: Marked while the focus is handed back, so the mark's own focus
-    //: handler does not open the peek that is being closed.
-    citationPeekState.restoring = true;
-    try {
-      link.focus({ preventScroll: true });
-    } finally {
-      citationPeekState.restoring = false;
+  function closeCitationPeek({ restoreFocus = false } = {}) {
+    clearTimeout(citationPeekState.openTimer);
+    clearTimeout(citationPeekState.closeTimer);
+    const { panel, link } = citationPeekState;
+    if (!panel) return;
+    const hadFocus = panel.contains(document.activeElement);
+    panel.remove();
+    link?.setAttribute("aria-expanded", "false");
+    link?.removeAttribute("aria-controls");
+    Object.assign(citationPeekState, { panel: null, link: null, pinned: false });
+    if ((restoreFocus || hadFocus) && link?.isConnected) {
+      //: Marked while the focus is handed back, so the mark's own focus
+      //: handler does not open the peek that is being closed.
+      citationPeekState.restoring = true;
+      try {
+        link.focus({ preventScroll: true });
+      } finally {
+        citationPeekState.restoring = false;
+      }
     }
   }
-}
 
-//: Escape and a press anywhere else close a peek. Captured, and the Escape
-//: spent (`preventDefault`), because the chat's own Escape stops a streaming
-//: answer, and a reader closing a preview mid-answer did not ask for that.
-document.addEventListener(
-  "keydown",
-  (event) => {
-    if (event.key !== "Escape" || !citationPeekState.panel) return;
-    event.preventDefault();
-    event.stopPropagation();
-    closeCitationPeek({ restoreFocus: true });
-  },
-  true
-);
-document.addEventListener("pointerdown", (event) => {
-  const { panel, link } = citationPeekState;
-  if (!panel || panel.contains(event.target) || link?.contains(event.target)) return;
-  closeCitationPeek();
-});
-//: The peek is placed in window coordinates beside a digit inside a
-//: scrolling transcript. When the transcript moves the card follows the
-//: digit, and once the digit has left the scroller's visible box it closes,
-//: rather than pointing at nothing. Followed, not closed on the first
-//: event: focusing a mark by Tab scrolls it into view, which would
-//: otherwise close the peek the focus had just opened.
-document.addEventListener(
-  "scroll",
-  (event) => {
+  //: Escape and a press anywhere else close a peek. Captured, and the Escape
+  //: spent (`preventDefault`), because the chat's own Escape stops a streaming
+  //: answer, and a reader closing a preview mid-answer did not ask for that.
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !citationPeekState.panel) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeCitationPeek({ restoreFocus: true });
+    },
+    true
+  );
+  document.addEventListener("pointerdown", (event) => {
     const { panel, link } = citationPeekState;
-    if (!panel || panel.contains(event.target)) return;
-    requestAnimationFrame(() => {
-      if (citationPeekState.panel !== panel) return;
-      const at = link.getBoundingClientRect();
-      const box = event.target instanceof Element ? event.target.getBoundingClientRect() : null;
-      const gone = !link.isConnected || !at.height || at.bottom < 0 || at.top > window.innerHeight
-        || (box && (at.bottom < box.top || at.top > box.bottom));
-      if (gone) closeCitationPeek();
-      else placeHelpPopover(panel, link);
-    });
-  },
-  true
-);
-//: Why a source was chosen (I6, row 6): the row's `signals` as bars; an
-//: unmeasured one is left out, never drawn empty. DESIGN.md, "Why a thing was chosen".
-const EVIDENCE_SIGNALS = [
-  ["bm25", "Words"],
-  ["cosine", "Meaning"],
-  ["graph", "Links"],
-];
-const EVIDENCE_VERDICTS = {
-  supported: "Supported by this passage",
-  partly: "Partly supported by this passage",
-};
+    if (!panel || panel.contains(event.target) || link?.contains(event.target)) return;
+    closeCitationPeek();
+  });
+  //: The peek is placed in window coordinates beside a digit inside a
+  //: scrolling transcript. When the transcript moves the card follows the
+  //: digit, and once the digit has left the scroller's visible box it closes,
+  //: rather than pointing at nothing. Followed, not closed on the first
+  //: event: focusing a mark by Tab scrolls it into view, which would
+  //: otherwise close the peek the focus had just opened.
+  document.addEventListener(
+    "scroll",
+    (event) => {
+      const { panel, link } = citationPeekState;
+      if (!panel || panel.contains(event.target)) return;
+      requestAnimationFrame(() => {
+        if (citationPeekState.panel !== panel) return;
+        const at = link.getBoundingClientRect();
+        const box = event.target instanceof Element ? event.target.getBoundingClientRect() : null;
+        const gone = !link.isConnected || !at.height || at.bottom < 0 || at.top > window.innerHeight
+          || (box && (at.bottom < box.top || at.top > box.bottom));
+        if (gone) closeCitationPeek();
+        else placeHelpPopover(panel, link);
+      });
+    },
+    true
+  );
+  //: Why a source was chosen (I6, row 6): the row's `signals` as bars; an
+  //: unmeasured one is left out, never drawn empty. DESIGN.md, "Why a thing was chosen".
+  const EVIDENCE_SIGNALS = [
+    ["bm25", "Words"],
+    ["cosine", "Meaning"],
+    ["graph", "Links"],
+  ];
+  const EVIDENCE_VERDICTS = {
+    supported: "Supported by this passage",
+    partly: "Partly supported by this passage",
+  };
 
 
-function evidenceSignals(signals) {
-  const list = evidenceSpan("evidence-signals");
-  for (const [key, label] of EVIDENCE_SIGNALS) {
-    const value = signals ? signals[key] : null;
-    if (typeof value !== "number" || !Number.isFinite(value)) continue;
-    const percent = `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%`;
-    const track = evidenceSpan("evidence-signal-track");
-    track.setAttribute("role", "img");
-    track.setAttribute("aria-label", `${label} ${percent}`);
-    const fill = evidenceSpan("evidence-signal-fill");
-    fill.style.width = percent;
-    track.append(fill);
-    const number = evidenceSpan("evidence-signal-value", percent);
-    number.setAttribute("aria-hidden", "true");
-    const row = evidenceSpan("evidence-signal");
-    row.append(evidenceSpan("evidence-signal-name", label), track, number);
-    list.append(row);
+  function evidenceSignals(signals) {
+    const list = evidenceSpan("evidence-signals");
+    for (const [key, label] of EVIDENCE_SIGNALS) {
+      const value = signals ? signals[key] : null;
+      if (typeof value !== "number" || !Number.isFinite(value)) continue;
+      const percent = `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%`;
+      const track = evidenceSpan("evidence-signal-track");
+      track.setAttribute("role", "img");
+      track.setAttribute("aria-label", `${label} ${percent}`);
+      const fill = evidenceSpan("evidence-signal-fill");
+      fill.style.width = percent;
+      track.append(fill);
+      const number = evidenceSpan("evidence-signal-value", percent);
+      number.setAttribute("aria-hidden", "true");
+      const row = evidenceSpan("evidence-signal");
+      row.append(evidenceSpan("evidence-signal-name", label), track, number);
+      list.append(row);
+    }
+    return list.childElementCount ? list : null;
   }
-  return list.childElementCount ? list : null;
-}
 
-//: Verdict and bars as one block; null for a row saved before they existed.
-function evidenceBlock(source) {
-  const verdict = EVIDENCE_VERDICTS[source?.verdict];
-  const bars = evidenceSignals(source?.signals);
-  if (!verdict && !bars) return null;
-  const block = evidenceSpan("evidence-block");
-  if (verdict) block.append(evidenceSpan(`evidence-verdict evidence-verdict-${source.verdict}`, verdict));
-  if (bars) block.append(bars);
-  return block;
-}
+  //: Verdict and bars as one block; null for a row saved before they existed.
+  function evidenceBlock(source) {
+    const verdict = EVIDENCE_VERDICTS[source?.verdict];
+    const bars = evidenceSignals(source?.signals);
+    if (!verdict && !bars) return null;
+    const block = evidenceSpan("evidence-block");
+    if (verdict) block.append(evidenceSpan(`evidence-verdict evidence-verdict-${source.verdict}`, verdict));
+    if (bars) block.append(bars);
+    return block;
+  }
+  //: **Every kind a reply links peeks as a note does** (lane P, the owner 2026-12-13: "when I hover over
+  //: note hyperlinks in chats the popup for the note shows, but that doesnt happen for anything else").
+  //: One wiring for every link: hover after the mark's wait, focus, and Escape (the panel's own). A note
+  //: link passes its own `open` (reply-kit.js); any other address is read here, once, on first show.
+  const KIND_PEEK = {
+    note: ["ph-note", "note", "Note"],
+    board: ["ph-squares-four", "board", "Board"], map: ["ph-tree-structure", "mind map", "Mind map"],
+    document: ["ph-file-text", "document", "Document"], diagram: ["ph-flow-arrow", "diagram", "Diagram"],
+    code: ["ph-code", "code file", "Code file"], image: ["ph-image", "image", "Image"],
+    file: ["ph-file", "file", "File"], recording: ["ph-waveform", "recording", "Recording"],
+  };
+  const PROSE_TYPES = ["", "md", "markdown", "txt", "csv", "html"];
 
+  //: The library item an address names: the Library's own search on the link's words, matched on kind and
+  //: id (an attachment's picture is a file address, `#/library/file/N`, as the composer links it).
+  async function kindLibraryItem(kind, id, title) {
+    const fits = (item) => item.id === id && (kind === "board" ? ["board", "map"].includes(item.kind)
+      : kind === "image" ? item.kind === "image" && item.source === "media"
+        : kind === "file" ? item.kind === "file" || (item.kind === "image" && item.source === "attachment") : item.kind === kind);
+    for (const q of [title, ""]) {
+      const found = (await apiJson(`/library?q=${encodeURIComponent(q)}`).catch(() => null))?.items?.find(fits);
+      if (found) return found;
+    }
+    if (kind === "recording") return apiJson(`/recordings/${id}`).then((r) => ({ ...r, kind, updated_at: r.created_at }), () => null);
+    return null;
+  }
+
+  //: What the card says for one address: its kind, title, opening words, date, picture and door.
+  async function kindPeekSource(href, label) {
+    const [, path, word, rawId] = /^#\/(docs|library\/(board|image|file|recording))\/(\d+)$/.exec(href) || [];
+    if (!path) return null;
+    const id = Number(rawId);
+    if (path === "docs") {
+      const doc = await apiJson(`/documents/${id}`).catch(() => null);
+      const type = String(doc?.file_type || "").toLowerCase();
+      const kind = type === "mmd" ? "diagram" : PROSE_TYPES.includes(type) ? "document" : "code";
+      return { kind, title: doc?.title || label, content: doc?.content || "", made: doc?.created_at, edited: doc?.updated_at, open: () => openDocumentFromNote(id) };
+    }
+    const item = await kindLibraryItem(word, id, label);
+    const kind = item?.kind === "map" ? "map" : word;
+    let content = item?.preview || "";
+    if (kind === "map") {
+      const tree = await apiJson(`/whiteboard/boards/${id}/tree`).catch(() => null);
+      const topics = [];
+      const walk = (nodes) => nodes.forEach((n) => (n.text && topics.push(n.text), walk(n.children || [])));
+      walk(tree?.roots || []);
+      content = topics.join(" · ") || content;
+    }
+    const thumb = item?.kind === "image" ? (item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url) : "";
+    const open = item ? () => ensureModule("libraryList").then(() => openLibraryItem(item)) : () => openHistoryEntry(routeEntry(`#/library/${word}s`));
+    return { kind, title: item?.title || label, content: content || item?.detail || "", when: item?.updated_at, thumb, open };
+  }
+
+  //: A read address as the peek's own fields: its tile, title, words, facts and door.
+  function kindPeekFields(said) {
+    const [glyph, what, category] = KIND_PEEK[said.kind];
+    return { glyph, title: said.title, entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }, label: said.title, what, thumb: said.thumb, open: said.open };
+  }
+
+  //: Wires one reply link. `open` is a note link's own door; without it the address picks the card.
+  function linkPeek(link, open = null) {
+    if (link.dataset.peek) return;
+    const href = link.getAttribute("href") || "";
+    if (!open && !/^#\/(docs|library\/(board|image|file|recording))\/\d+$/.test(href)) return;
+    link.dataset.peek = open ? "note" : "kind";
+    link.setAttribute("aria-haspopup", "dialog");
+    const name = () => link.textContent.trim();
+    let read = null;
+    //: `press` is a phone's tap: the card shows pinned, whatever the pointer's hover says.
+    const show = async (press = false) => {
+      if (open) {
+        open();
+        if (press && citationPeekState.link === link) citationPeekState.pinned = true;
+        return;
+      }
+      const said = await (read ||= kindPeekSource(href, name()).catch(() => null));
+      if (!said || !link.isConnected || (!press && document.activeElement !== link && !link.matches(":hover"))) return;
+      const fields = kindPeekFields(said);
+      openCitationPeek(link, { number: "", ...fields }, { pinned: press });
+      if (citationPeekState.link === link) citationPeekState.panel?.setAttribute("aria-label", `Preview of ${name() || `the ${fields.what}`}`);
+    };
+    //: A phone has no hover: the first press shows the card, as a mark's press does; a second press, or
+    //: the card's Open button, goes there.
+    let touch = false;
+    link.addEventListener("pointerdown", (event) => {
+      touch = event.pointerType === "touch";
+    });
+    link.addEventListener("click", (event) => {
+      if (!touch) return;
+      if (citationPeekState.link === link && citationPeekState.pinned) return void closeCitationPeek();
+      event.preventDefault();
+      show(true);
+    });
+    //: `scheduleCitationPeekClose`'s wait, through its own timer so its close cancels it.
+    link.addEventListener("mouseenter", () => {
+      clearTimeout(citationPeekState.closeTimer);
+      clearTimeout(citationPeekState.openTimer);
+      if (citationPeekState.link !== link) citationPeekState.openTimer = setTimeout(() => show(), citationPeekState.panel ? 0 : 140);
+    });
+    link.addEventListener("mouseleave", () => scheduleCitationPeekClose());
+    link.addEventListener("focus", () => {
+      if (!citationPeekState.restoring && !touch) show();
+    });
+    link.addEventListener("blur", (event) => {
+      if (!citationPeekState.panel?.contains(event.relatedTarget)) scheduleCitationPeekClose();
+    });
+  }
+  //: The router's door for an address typed or pressed (`#/library/image/4`): the item opens as its card does.
+  const linkPeekOpen = async (href) => (await kindPeekSource(href, ""))?.open();
+  //: On the peek's own name, not two more of the shared scope's (test_global_scope_ratchet).
+  Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });
+  Object.assign(window, { citationPeekState, citationPeekText, closeCitationPeek, evidenceBlock, openCitationPeek, scheduleCitationPeekClose });
+})();

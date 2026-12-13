@@ -4,10 +4,20 @@ preferences, and hallucinated-write recovery."""
 
 from __future__ import annotations
 
+from tests._tool_sig import call
+
 import json
 
 from tessellate.ai import tools
 from tessellate.core.database import Reminder
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 def _save(client, content, **extra):
@@ -29,14 +39,16 @@ def _stream_events(client, question, **body):
 
 # Tools that reach the internet. They stay hidden until the user opts in
 # (Wave F), so the registry is always larger than what's offered.
-ONLINE_TOOLS = {"web_search", "read_url"}
+ONLINE_TOOLS = set(tools.ONLINE_TOOLS)
 
 
 def test_registry_shapes_are_valid_for_ollama(app_state):
     offered = tools.ollama_tools()
     # Expressed as the rule rather than a count, so adding an online tool
     # doesn't fail this test for the wrong reason.
-    assert {t["function"]["name"] for t in offered} == set(tools.TOOLS) - ONLINE_TOOLS
+    # Intent moved (acts3, L-chat-46 to 53): a skill_only tool is offered only inside its skill, not in the default list.
+    skill_only = {n for n, s in tools.TOOLS.items() if s.skill_only}
+    assert {t["function"]["name"] for t in offered} == set(tools.TOOLS) - ONLINE_TOOLS - skill_only
     for item in offered:
         assert item["type"] == "function"
         fn = item["function"]
@@ -195,7 +207,7 @@ def test_agent_runs_tool_then_answers(ai_client, fake_ollama):
     assert events[-1]["type"] == "done"
 
     # Confirm (the card's button, or a typed yes) runs it.
-    ran = ai_client.post("/chat/tools/execute", json={"name": confirms[0]["name"], "arguments": confirms[0]["arguments"]})
+    ran = ai_client.post("/chat/tools/execute", json=call(confirms[0]["name"], confirms[0]["arguments"]))
     assert ran.status_code == 200
     assert any(e["content"] == "buy milk" for e in ai_client.get("/entries").json())
 
@@ -239,7 +251,7 @@ def test_confirmed_tool_executes_via_endpoint(ai_client):
 
     response = ai_client.post(
         "/chat/tools/execute",
-        json={"name": "delete_note", "arguments": {"note_id": saved["id"]}},
+        json=call("delete_note", {"note_id": saved["id"]}),
     )
     assert response.status_code == 200
     assert "recycle bin" in response.json()["label"]
@@ -252,11 +264,11 @@ def test_confirmed_tool_executes_via_endpoint(ai_client):
 
 def test_execute_endpoint_rejects_unknown_and_bad_calls(ai_client):
     assert (
-        ai_client.post("/chat/tools/execute", json={"name": "nope"}).status_code == 404
+        ai_client.post("/chat/tools/execute", json=call("nope")).status_code == 404
     )
     response = ai_client.post(
         "/chat/tools/execute",
-        json={"name": "delete_note", "arguments": {"note_id": 12345}},
+        json=call("delete_note", {"note_id": 12345}),
     )
     assert response.status_code == 400
 
@@ -296,7 +308,7 @@ def test_agent_works_on_an_empty_notebook(ai_client, fake_ollama):
     events = _stream_events(ai_client, "save my first note")
     confirm = next(e for e in events if e["type"] == "confirm")  # parked for consent (owner, 2026-11-10)
     assert not ai_client.get("/entries").json()
-    ai_client.post("/chat/tools/execute", json={"name": confirm["name"], "arguments": confirm["arguments"]})
+    ai_client.post("/chat/tools/execute", json=call(confirm["name"], confirm["arguments"]))
     assert any(e["content"] == "first ever note" for e in ai_client.get("/entries").json())
 
 
@@ -413,7 +425,9 @@ def test_agent_warns_on_hallucinated_write(ai_client, fake_ollama):
     # say which four did not happen. The property under test is unchanged, 
     # the user is told, in the answer, that nothing was saved.
     fake_ollama.librarian_reply = "I created a new note titled “Jokes”. Enjoy!"
-    events = _stream_events(ai_client, "add a note of jokes")
+    #: Not "add a note of jokes": that sentence is an act, so the claim now gives way to its Confirm
+    #: card (tests/test_act_claim_guard_1114.py); the heads-up is for a claim with no act behind it.
+    events = _stream_events(ai_client, "write me something funny about cats")
     answer = "".join(e["delta"] for e in events if e["type"] == "answer")
     # Was `assert "" in answer`. The warning glyph went away with the rest of
     # the colour emoji: this is prose appended to the model's own answer, and
@@ -529,12 +543,12 @@ def test_listing_reminders_hands_the_model_a_page_not_the_table(session):
     filtering a page after limiting it is how "show me ten" quietly returns
     two.
     """
-    from datetime import datetime, timedelta, timezone
+    from datetime import timedelta
 
     from tessellate.ai import tools
     from tessellate.core.database import Reminder
 
-    now = datetime.now(timezone.utc)
+    now = SUITE_NOW
     for i in range(60):
         session.add(
             Reminder(text=f"reminder {i}", due_at=now + timedelta(hours=i), done=i % 2 == 0)
@@ -607,18 +621,18 @@ def test_undo_of_a_change_to_several_notes_runs_through_execute(ai_client):
     second = _save(ai_client, "buy gas canisters")
     done = ai_client.post(
         "/chat/tools/execute",
-        json={"name": "tag_note", "arguments": {"note_ids": [first["id"], second["id"]], "add": ["trip"]}},
+        json=call("tag_note", {"note_ids": [first["id"], second["id"]], "add": ["trip"]}),
     ).json()
     undo = done["undo"]
     assert undo["tool"] == "batch" and len(undo["steps"]) == 2
 
-    response = ai_client.post("/chat/tools/execute", json={"name": undo["tool"], "steps": undo["steps"]})
+    response = ai_client.post("/chat/tools/execute", json={"name": undo["tool"], "steps": undo["steps"], "sig": undo["sig"]})
     assert response.status_code == 200, response.text
     tags = {e["id"]: e.get("tags") or [] for e in ai_client.get("/entries").json()}
     assert "trip" not in tags[first["id"]] and "trip" not in tags[second["id"]]
 
     # A batch only carries registry tools, never another batch.
-    nested = ai_client.post("/chat/tools/execute", json={"name": "batch", "steps": [{"tool": "batch", "steps": []}]})
+    nested = ai_client.post("/chat/tools/execute", json=call("batch", None, [{"tool": "batch", "steps": []}]))
     assert nested.status_code == 404
 
 

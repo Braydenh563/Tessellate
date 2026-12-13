@@ -13,12 +13,13 @@ from tests._help_text import help_chat_text
 
 from tests._app_js import JS_DIR
 from tests._css_paths import CSS_DIR
+from tests._app_js import with_pieces
 
 ROOT = JS_DIR.parents[1]
 
 
 def test_the_chip_carries_a_pencil_and_an_x_while_capturing():
-    js = (JS_DIR / "reveal-targets.js").read_text(encoding="utf-8")
+    js = with_pieces("reveal-targets.js")
     body = js.split("function buildShortcutList", 1)[1].split("\nfunction ", 1)[0]
     assert '`ph ${capturing ? "ph-x" : "ph-pencil-simple"} shortcut-edit`' in body
     assert "change.append(combo, pen)" in body

@@ -7,6 +7,7 @@ import random
 
 from tessellate.core.overlay import engine as eng
 from tessellate.core.overlay.engine import Engine, Monitor
+from tests._app_js import frontend_text
 
 ONE = [Monitor((0, 0, 1920, 1040), 96)]
 
@@ -47,9 +48,8 @@ def test_a_far_pointer_or_a_moving_one_draws_none() -> None:
 
 def test_the_app_side_has_the_same_numbers_and_waits_for_a_standing_idle_companion() -> None:
     """The in-app trigger (avatars.js `nmb.waveRest`) mirrors the desk's constants; read as text, not driven."""
-    from pathlib import Path
 
-    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+    js = frontend_text("avatars.js")
     body = js.split("nmb.waveRest = (x, y) => {")[1].split("\n};\n")[0]
     assert f"NMB_WAVE_IDLE = {int(eng.WAVE_IDLE * 1000)}, NMB_WAVE_NEAR = {int(eng.WAVE_NEAR)}, NMB_WAVE_GAP = {int(eng.WAVE_GAP * 1000)}" in js
     assert 'nmb.pose !== "stand"' in body and "nmb.act" in body and 'nameMarkBuddyAct("wavepointer"' in body

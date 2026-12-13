@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_frame, meaning
+from tessellate.ai import composer_frame, meaning, realise
 from tessellate.core.lazyre import lazy_compile
 
 _ASKS = lazy_compile(
@@ -18,6 +18,7 @@ _NOT_SUBJECT = frozenset(
     "why how what which are is did do does show tell me the a an of to and with between i my you your link links linked linking "
     "connect connects connected connection connections related relationship together notes note".split())
 LINKS_MAX = 3
+SHARED_MAX = 4
 
 
 def asks_about_links(question: str) -> bool:
@@ -51,17 +52,39 @@ def _pairs(notes: list[dict]) -> list[tuple[dict, dict, str]]:
     seen: set[tuple[int, int]] = set()
     out = []
     for note in notes:
-        for other, reason in (note.get("link_reasons") or {}).items():
+        #: A link with no reason is still a link (L-chat-339): `linked_to` holds every one.
+        reasons = note.get("link_reasons") or {}
+        for other in [*reasons, *(note.get("linked_to") or [])]:
             key = tuple(sorted((note["id"], int(other))))
             if int(other) in by_id and key not in seen:
                 seen.add(key)
-                out.append((note, by_id[int(other)], reason))
+                out.append((note, by_id[int(other)], reasons.get(other, "")))
     return out
+
+
+def _shared_words(first: dict, second: dict) -> list[str]:
+    """The body words two linked notes share, first note's order: what a
+    link with no reason says instead (L-chat-339)."""
+    def words(note: dict) -> list[str]:
+        body = str(note.get("content") or "").split("\n", 1)[-1]
+        return [w for w in meaning.words_of(body) if len(w) > 3 and w not in _NOT_SUBJECT and not w.isdigit()]
+    theirs = {meaning.stem(w) for w in words(second)}
+    seen: list[str] = []
+    for w in words(first):
+        if meaning.stem(w) in theirs and w not in seen:
+            seen.append(w)
+    return seen[:SHARED_MAX]
 
 
 def link_line(first: dict, second: dict, reason: str) -> list[tuple]:
     """"You linked A to B: why.", as parts."""
-    tail = f": {composer_frame.reason_said(reason)}." if reason else ", and wrote no reason for it."
+    shared = [] if reason else _shared_words(first, second)
+    if reason:
+        tail = f": {composer_frame.reason_said(reason)}."
+    elif shared:
+        tail = f", and wrote no reason for it; both mention {realise.join_items(shared)}."
+    else:
+        tail = ", and wrote no reason for it."
     return [("template", "You linked "), ("title", composer_frame.short_name(first), first["id"]), ("template", " to "),
             ("title", composer_frame.short_name(second), second["id"]), ("template", tail)]
 

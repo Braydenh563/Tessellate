@@ -48,6 +48,46 @@
       : "Couldn't copy here. Drag the bookmark to your bookmarks bar instead.";
   });
 
+  //: Try it: the same window the bookmark opens, on a sample page that
+  //: names its own text, so the steps can be seen before the bookmark is made.
+  //: Try it: the same window the bookmark opens, on a sample page that
+  //: names its own text, so the steps can be seen before the bookmark is made.
+  //: **The window opens 60ms after the press** (the owner's lag log:
+  //: `BUTTON#web-clip-try.onclick 387ms`): `window.open` waits on the browser
+  //: to make the window, and in the handler that froze the press. The status
+  //: line says it is opening, paints, then the window comes; the page's
+  //: transient activation outlasts 60ms, so the pop-up blocker is not hit.
+  $("web-clip-try")?.addEventListener("click", () => {
+    const sample = {
+      u: `${location.origin}/#sample-clip`,
+      t: "A sample page",
+      s: "This is a sample. On a real page the window shows the page's main text, or only what you had selected, and Save as a note keeps it with its address.",
+    };
+    const status = $("web-clip-status");
+    status.textContent = "Opening the sample window…";
+    setTimeout(() => {
+      //: The clip window is a static page, not a locked route, opened by its full address as the bookmarklet does.
+      const opened = window.open(`${location.origin}/clip.html#${encodeURIComponent(JSON.stringify(sample))}`, "memorymap-clip", "width=560,height=520");
+      status.textContent = opened
+        ? "This is the window the bookmark opens. Close it when you have looked."
+        : "Your browser blocked the window. Allow pop-ups for this address, then try again.";
+    }, 60);
+  });
+
+  //: **Dragging the bookmark makes no picture of the page** (the owner's lag log: a 310ms `dragstart` on
+  //: `#web-clip-bookmarklet`): the browser's own drag image is a snapshot of the link where it stands, under the
+  //: Settings pane's blurred surfaces. The drag carries its address and a small ghost of its own instead.
+  $("web-clip-bookmarklet")?.addEventListener("dragstart", (event) => {
+    const data = event.dataTransfer;
+    if (!data) return;
+    const link = event.currentTarget;
+    data.effectAllowed = "copyLink";
+    data.setData("text/uri-list", link.href);
+    data.setData("text/plain", link.href);
+    const icon = link.querySelector("i");
+    if (icon) data.setDragImage(icon, 0, 0);
+  });
+
   renderWebClip();
 
   //: **The web panel's reader** (moved from chat.js for the boot scripts' gzip
@@ -203,7 +243,7 @@
         body: JSON.stringify({ blocks: blocks.slice(0, 2500) }),
       });
     } catch (error) {
-      toast(error.message || "Couldn't analyse this page.");
+      toast(error.message || voiceLine("failed", "analyse this page"));
       return;
     }
     if (webReaderPage !== page) return;
@@ -313,7 +353,7 @@
     button.title = kept ? "In your bookmarks" : "Keep this link in your bookmarks";
   }
 
-  //: **A follow-up about the page the last turn read** (the owner, 2026-10-10:
+  //: **A next question about the page the last turn read** (the owner, 2026-10-10:
   //: "I tried to ask for more info from the retrieved website in the previous
   //: prompt and it just straight up ignored me"). A turn keeps only its
   //: question and answer for the next one, so the page's text was gone: the

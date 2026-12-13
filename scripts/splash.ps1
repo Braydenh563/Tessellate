@@ -85,6 +85,8 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   [System.Windows.Forms.Application]::EnableVisualStyles()
   [System.Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 
+  # The splash's own blue-grey, not the default look's: the owner prefers it
+  # (2026-12-13, "the older slightly lighter grey colour of the splash").
   $bg     = [System.Drawing.Color]::FromArgb(18, 20, 28)
   $ink    = [System.Drawing.Color]::FromArgb(231, 233, 238)
   $muted  = [System.Drawing.Color]::FromArgb(154, 161, 173)

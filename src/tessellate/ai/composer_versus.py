@@ -152,16 +152,31 @@ def figure_of(view, shared: str | None = None):  # noqa: ANN001, ANN202
 
 
 _DAY_AND_MONTH = lazy_compile(r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
+#: A day that comes round every year: only these roll forward from today (L-chat-472).
+_YEARLY = lazy_compile(r"\b(?:birthdays?|b'?days?|anniversar(?:y|ies)|turns? \d+|every year|annual(?:ly)?|yearly)\b", re.I)
 
 
-def fact_day(fact, today: date, tense: str) -> date:  # noqa: ANN001  # a factgraph fact
-    """A dated fact's day; "Mum turns 60 on 3 December", written last year:
-    a day and month with no year is the next (or last) one from today."""
+def fact_day(fact, today: date, tense: str, content: str = "") -> date:  # noqa: ANN001  # a factgraph fact
+    """A dated fact's day. A day and month with no year is the one nearest
+    today, ahead or gone, so an exam timetable from November asked about in
+    December is this November, not next year's (L-chat-472); the fact
+    graph's own year follows the sentence's tense ("moved the launch to 27
+    November" read as last year's). Only a yearly day ("Mum turns 60 on 3
+    December", a birthday) is the next (or last) one from today."""
     phrase = str(fact.attrs.get("phrase") or "")
-    if _DAY_AND_MONTH.search(phrase) and not re.search(r"\d{4}", phrase):
+    if not _DAY_AND_MONTH.search(phrase) or re.search(r"\d{4}", phrase):
+        return fact.when[0]
+    if _yearly(content, fact.start):
         again = when.span(phrase, today, tense)
         return again[0] if again else fact.when[0]
-    return fact.when[0]
+    both = [s[0] for s in (when.span(phrase, today, "future"), when.span(phrase, today, "past")) if s]
+    return min(both, key=lambda d: abs((d - today).days)) if both else fact.when[0]
+
+
+def _yearly(content: str, at: int) -> bool:
+    """Whether the sentence at `at`, or the note's first line, names a day that comes every year."""
+    first = content.split("\n", 1)[0]
+    return bool(_YEARLY.search(_sentence(content, at)) or _YEARLY.search(first))
 
 
 def dates_of(view, today: date) -> list[tuple[date, str, int]]:  # noqa: ANN001
@@ -176,7 +191,7 @@ def dates_of(view, today: date) -> list[tuple[date, str, int]]:  # noqa: ANN001
         if fact.kind != "date" or not fact.when or recognise_questions.told_as_past(_sentence(content, fact.start)):
             continue
         grain = fact.when[2]
-        day = fact_day(fact, today, "future") if grain == "day" else fact.when[0]
+        day = fact_day(fact, today, "future", content) if grain == "day" else fact.when[0]
         if (fact.when[1] if grain != "day" else day) >= today:
             days.append((day, _said_day(day, grain, today), fact.start))
     return sorted(days)
@@ -383,3 +398,30 @@ def write(out, versus: Versus) -> None:  # noqa: ANN001
     out.name(first.view, cap=True).t(versus.key).m(first.shown)
     for i, row in enumerate(rest):
         out.t("and" if i else "figure_against").m(row.shown).t("figure_for").name(row.view)
+
+
+def _table_rows(views: list, today: date) -> list[tuple[str, list[str]]]:
+    money = ""
+    prices: list[str] = []
+    for view in views:
+        got = figure_of(view, money or None)
+        prices.append(got[1] if got else "")
+        money = money or (got[2] if got else "")
+    ahead = [(d[0][1] if (d := dates_of(v, today)) else "") for v in views]
+    written = [(w[1] if (w := written_of(v, today)) else "") for v in views]
+    return [(label, cells) for label, cells in (("Price", prices), ("Next day", ahead), ("Written", written)) if all(cells) and len(set(cells)) > 1]
+
+
+def table(names: list[str], sides: list[list], today: date) -> str:
+    """The sides' shared facts as a markdown table, a column a side and a row
+    a thing every side's note says (what it costs, the next day it names, the
+    day it was written), for a comparison of notes (decision 71, L104). Empty
+    when fewer than two such rows differ between the sides."""
+    views = [side[0] if side else None for side in sides]
+    if len(views) < 2 or any(v is None for v in views):
+        return ""
+    rows = _table_rows(views, today)
+    if len(rows) < 2:
+        return ""
+    head = "| | " + " | ".join(n[:1].upper() + n[1:] for n in names) + " |"
+    return "\n".join([head, "|" + " --- |" * (len(names) + 1), *("| " + label + " | " + " | ".join(cells) + " |" for label, cells in rows)])

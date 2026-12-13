@@ -9,6 +9,7 @@ missing from another. The server now names the lane on every running and finishe
 from __future__ import annotations
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tessellate.core import jobruns
 
@@ -65,29 +66,35 @@ def test_a_running_row_carries_its_lane_and_watched_follows_it():
 
 def test_the_client_keeps_no_copy_of_the_lists():
     tools = _js("ai-tools.js")
-    tasks = _js("chat-tasks.js")
+    tasks = unwrapped(_js("chat-tasks.js"))
     assert "WATCHED_RUN_KINDS" not in tools + tasks
     assert "TASK_TURN_KINDS" not in tools + tasks
     assert 'item.lane === "user"' in tasks
     assert not hasattr(__import__("tessellate.api.routes_tasks", fromlist=["x"]), "WATCHED_KINDS")
 
 
-def test_the_history_fold_and_the_bell_read_the_lane():
-    """Run the real `renderTaskHistory` with a tiny DOM: user-lane rows fold, background rows list."""
-    import json
+def _node_or_skip():
     import shutil
-    import subprocess
 
     import pytest
 
     node = shutil.which("node")
     if node is None:
         pytest.skip("node is not installed")
-    source = _js("chat-tasks.js")
-    start = source.index("function taskEndingIsUpkeep(")
+    return node
+
+
+def test_the_history_fold_reads_the_lane():
+    """Run the real `renderTaskHistory` with a tiny DOM: user-lane rows fold, background rows list."""
+    import json
+    import subprocess
+
+    node = _node_or_skip()
+    source = unwrapped(_js("chat-tasks.js"))
+    start = source.index("function renderTaskHistory(")
     end = source.index("function taskHistoryRow(")
     script = r"""
-const log = { bell: [], rows: [] };
+const log = { rows: [] };
 class El {
   constructor(tag) { this.tag = tag; this.children = []; this.className = ""; this.open = false; this.textContent = ""; this.classList = { toggle() {} }; }
   appendChild(c) { this.children.push(c); return c; }
@@ -96,11 +103,7 @@ class El {
   querySelector() { return null; }
 }
 const els = { "task-history-box": new El("div"), "task-history": new El("ul") };
-globalThis.$ = (id) => els[id];
 globalThis.document = { createElement: (t) => new El(t), getElementById: (id) => els[id] };
-globalThis.QUIET_TASK_KINDS = new Set();
-globalThis.settleStartedNotification = () => false;
-globalThis.recordNotification = (n) => log.bell.push(n.title);
 globalThis.taskHistoryRow = (item) => { log.rows.push(item.label); return new El("li"); };
 """ + source[start:end] + r"""
 renderTaskHistory([
@@ -110,13 +113,42 @@ renderTaskHistory([
   { kind: "import", label: "Import failed", outcome: "failed", origin: "you", lane: "background", at: "d" },
 ]);
 const fold = els["task-history"].children.find((c) => c.children[0] && c.children[0].tag === "details");
-console.log(JSON.stringify({ bell: log.bell, rows: log.rows, folded: Boolean(fold) }));
+console.log(JSON.stringify({ rows: log.rows, folded: Boolean(fold) }));
+"""
+    done = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
+    result = json.loads(done.stdout.strip().splitlines()[-1])
+    # Background rows are the list; the two user-lane rows sit in the fold (drawn by taskHistoryRow too).
+    assert result["rows"].count("Backup") == 1 and result["rows"].count("Import failed") == 1
+    assert result["folded"] is True
+
+
+def test_the_bell_reads_the_lane_and_drawing_the_pane_no_longer_records():
+    """`recordEndings` (boot side, status-tasks.js) is what writes the bell; the Tasks pane's draw must not."""
+    import json
+    import subprocess
+
+    node = _node_or_skip()
+    source = _js("status-tasks.js")
+    start = source.index("function taskEndingIsUpkeep(")
+    script = r"""
+const log = { bell: [] };
+globalThis.QUIET_TASK_KINDS = new Set();
+globalThis.storedNotifications = () => [];
+globalThis.recordNotification = (n) => log.bell.push(n.title);
+function noticeTaskTransitions() {}
+""" + source[start:] + r"""
+noticeTaskTransitions.recordEndings([
+  { kind: "generation", label: "Answering hello", outcome: "completed", origin: "you", lane: "user", at: "a" },
+  { kind: "ai-call", label: "Draft title", outcome: "completed", origin: "app", lane: "user", at: "b" },
+  { kind: "backup", label: "Backup", outcome: "completed", origin: "you", lane: "background", at: "c" },
+  { kind: "import", label: "Import failed", outcome: "failed", origin: "you", lane: "background", at: "d" },
+]);
+console.log(JSON.stringify({ bell: log.bell }));
 """
     done = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True)
     result = json.loads(done.stdout.strip().splitlines()[-1])
     # The answer you watched and the app's own draft call are not announced; a backup you started
     # and a failure are.
     assert result["bell"] == ["Backup", "Import failed"]
-    # Background rows are the list; the two user-lane rows sit in the fold (drawn by taskHistoryRow too).
-    assert result["rows"].count("Backup") == 1 and result["rows"].count("Import failed") == 1
-    assert result["folded"] is True
+    drawn = unwrapped(_js("chat-tasks.js"))
+    assert "recordNotification" not in drawn and "settleNotification" not in drawn

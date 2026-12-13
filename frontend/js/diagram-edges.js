@@ -107,9 +107,9 @@
       hideTimer = setTimeout(() => ((hover = ""), showHandle()), 350);
     };
 
-    //: One input over a box, a title or an arrow's middle.
+    //: One input over a box, a title or an arrow's middle. Enter or Escape hand focus back to where the name was asked from (the picture, a dock button), else the picture; a click away keeps its target (L-documents-133: it fell to the page).
     function open(at, was, done, wide = 0, guess = false) {
-      editing?.cancel();
+      const opener = (editing?.cancel(), document.activeElement);
       const input = document.createElement("input");
       input.className = "dgm-rename";
       input.value = was;
@@ -122,11 +122,11 @@
       let over = false;
       const end = (keep) => {
         if (over) return;
-        over = true;
-        editing = null;
-        input.remove();
+        const back = document.activeElement === input;
+        (over = true), (editing = null), input.remove();
         if (!keep) want.length = 0;
         else done(input.value.trim());
+        if (back) focusBackTo(opener, fig);
         showHandle();
       };
       editing = { cancel: () => end(false) };

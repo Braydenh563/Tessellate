@@ -67,7 +67,7 @@ function connectionRowCues(rows) {
     const day = d.toLocaleDateString(undefined, thisYear
       ? { day: "numeric", month: "short" }
       : { day: "numeric", month: "short", year: "numeric" });
-    return withTime ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : day;
+    return withTime ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })}` : day;
   };
   //: The first of these that tells every note in the clash apart wins; the
   //: note's own number is the last resort, because two notes written in the
@@ -122,7 +122,7 @@ async function linkNoteMention(subjectId, row, button) {
     if (typeof textBefore === "string" && typeof textAfter === "string" && textBefore !== textAfter) {
       pushRequestUndo(`Linked a mention in ${row.title}`, sourcePath, "PUT", { content: textBefore }, { content: textAfter }, () => (row.kind === "note" ? refreshEntries([row.id]) : undefined));
     }
-    toast(`Linked from ${row.title}.`);
+    toast(voiceLine("done", `Linked from ${row.title}`));
   } catch (error) {
     toast(error.message, true);
   }
@@ -163,7 +163,7 @@ function connectionRowEl(icon, name, title, sub, onOpen) {
 
 //: The groups for the sheet and the Notes rail (one builder, so they agree);
 //: `beforeOpen` is what leaving means; returns the rows drawn. Each group is
-//: [heading, rows, row builder], as data so none loses its keyboard handling.
+//: [heading, rows, row builder, tally word (a string, or [one, many])], as data so none loses its keyboard handling.
 function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
   const groups =
     kind === "entries"
@@ -171,14 +171,15 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
           ["ph:arrow-up-right This note links to", data.outgoing, noteRow, "out"],
           ["ph:arrow-down-left Notes that link here", data.incoming, (l) => withContext(noteRow(l), data.backlinkContext?.get(l.id)), "in"],
           ["ph:link-break Mentioned, not linked", data.mentions, mentionRow, "unlinked"],
-          ["ph:file-text In these documents", data.documents, docRow, "documents"],
-          ["ph:squares-four On these boards and maps", data.boards, boardRow, "boards"],
-          ["ph:image Files it uses", data.files, fileRow, "files"],
+          ["ph:file-text In these documents", data.documents, docRow, ["document", "documents"]],
+          ["ph:squares-four On these boards and maps", data.boards, boardRow, ["board", "boards"]],
+          ["ph:image Files it uses", data.files, fileRow, ["file", "files"]],
+          ["ph:users People and projects it names", data.names, nameRow, ["name", "names"]],
         ]
       : [
-          ["ph:note Notes attached", data.notes, noteRow, "notes"],
-          ["ph:bookmark-simple References", data.bookmarks, bookmarkRow, "references"],
-          ["ph:image Files it uses", data.files, fileRow, "files"],
+          ["ph:note Notes attached", data.notes, noteRow, ["note", "notes"]],
+          ["ph:bookmark-simple References", data.bookmarks, bookmarkRow, ["reference", "references"]],
+          ["ph:image Files it uses", data.files, fileRow, ["file", "files"]],
         ];
 
   function row(label, title, onOpen, sub = "") {
@@ -207,7 +208,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     const kindName = link.link_label && link.link_type !== "related" ? link.link_label : "";
     //: The subline: the link's kind, then what tells this note apart (the
     //: category, or the day and time when two titles collide).
-    const sub = [kindName, cue || link.category || ""].filter(Boolean).join(" · ");
+    const sub = [kindName, link.space_name ? `In ${link.space_name}` : "", cue || link.category || ""].filter(Boolean).join(" · ");
     return row(label, `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}${why}`, () => flashEntry(link.id), sub);
   }
   function withContext(item, context) {
@@ -250,6 +251,12 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     return row(`${icon} ${board.title}`, `Open “${board.title}”`, () =>
       openWhiteboardBoard(board.id ?? null), board.kind === "map" ? "Mind map" : "Whiteboard"
     );
+  }
+  //: WORLD_CLASS B4: a name the note says opens its person or project page.
+  function nameRow(entity) {
+    const icon = { person: "ph:user", project: "ph:kanban", place: "ph:map-pin", organisation: "ph:buildings" }[entity.kind] || "ph:at";
+    const kind = entity.kind ? entity.kind[0].toUpperCase() + entity.kind.slice(1) : "Name";
+    return row(`${icon} ${entity.name}`, `Open the page for ${entity.name}`, () => openEntityPage(entity.id), kind);
   }
   function bookmarkRow(mark) {
     return row(`ph:bookmark-simple ${mark.title || mark.url}`, `Open ${mark.url}`, () =>
@@ -297,9 +304,10 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     stats.className = "connection-stats";
     for (const [heading, n, short] of counts) {
       const chip = document.createElement("span");
-      chip.className = "chip";
+      chip.className = "chip chip-quiet";
       chip.title = heading.split(" ").slice(1).join(" ");
-      setLabel(chip, `${heading.split(" ")[0]} ${n} ${short}`);
+      //: A word that has a singular is a pair: "1 document", never "1 documents".
+      setLabel(chip, `${heading.split(" ")[0]} ${n} ${Array.isArray(short) ? short[n === 1 ? 0 : 1] : short}`);
       stats.appendChild(chip);
     }
     list.prepend(stats);
@@ -314,6 +322,12 @@ async function drawNotesRail(entry, key) {
   const seq = ++notesRailSeq;
   let answer = notesRailCache.get(key);
   if (!answer) {
+    //: A note the scroll is only passing (the spy's pick, not a click) waits for the scroll to rest before its three routes are asked
+    //: (L-general-508: 60 requests in a 30-step wheel): the newest draw bumps the sequence, so one that is not the newest afterwards never fetches.
+    if (window.notesRailScrollPick === entry.id) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      if (seq !== notesRailSeq) return;
+    }
     const [links, near, back] = await Promise.all([
       apiJson(`/entries/${entry.id}/connections`, { silent: true }).catch(() => null),
       apiJson(`/resurface/near/${entry.id}`, { silent: true }).catch(() => null),

@@ -39,6 +39,7 @@ and separating a question about a capability from a request to use it.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from dataclasses import dataclass, field
 
 #: A cue that is a whole phrase ("mind map", "path between") is worth more than
@@ -176,8 +177,10 @@ _INFLECTION = (
 )
 
 
-def _compile(cues: tuple[str, ...]) -> list[tuple[re.Pattern[str], str, float]]:
-    """Cue strings into anchored patterns, once, at import.
+@lru_cache(maxsize=256)
+def _compile(cues: tuple[str, ...]) -> tuple[tuple[re.Pattern[str], str, float], ...]:
+    """Cue strings into anchored patterns, once per cue table (cached: the
+    tables are constants, and rebuilding them cost 13 ms a chat turn, L-world-class-185).
 
     A cue containing a space is matched as a phrase and weighted higher; a
     single word is matched on both boundaries. `re.escape` throughout, because
@@ -206,7 +209,7 @@ def _compile(cues: tuple[str, ...]) -> list[tuple[re.Pattern[str], str, float]]:
             # character, so ask for "not followed by more word" instead.
             tail = r"(?!\w)"
         out.append((re.compile(head + re.escape(cue) + tail, re.I), cue, weight))
-    return out
+    return tuple(out)
 
 
 def score_groups(
@@ -264,5 +267,56 @@ _ASKS_WEB = re.compile(
 )
 
 
+#: The rest of the browser tools earn their schema only when the turn is about a page.
+_BROWSING = re.compile(r"\b(?:browse|browser|web ?page|website|this page|the page|that page|follow (?:the|that|a) link|go back|find .{1,30} on (?:the|that|this) page)\b|https?://", re.I)
+
+
+def web_tools_for(question: str) -> list[str]:
+    """The web tools a turn is handed: search, read and open always, the rest of the browser when it is about a page."""
+    more = ["browser_read", "browser_follow", "browser_find", "browser_back"] if _BROWSING.search(question or "") else []
+    return ["web_search", "read_url", "browser_open", *more]
+
+
 def asks_web(question: str) -> bool:
     return bool(_ASKS_WEB.search(question or ""))
+
+
+#: The words that name a doing ("made", "edited", "binned", "done") and an edit-history ask live here, in a leaf,
+#: so the part splitter (`composer_long`) and the records reader (`composer_query`) read them with no import cycle.
+#: The doing verbs, by what they ask for. "work on" and "do" are every kind of
+#: change; "write", "save" and "jot" stay with the notes recall, which reads
+#: what the notes say.
+_VERBS = (
+    ("made", r"make|made|create[ds]?|created|add(?:ed)?|start(?:ed)?|set up|build|built"),
+    ("edited", r"edit(?:ed)?|change[ds]?|changed|update[ds]?|updated|touch(?:ed)?|tweak(?:ed)?|revise[ds]?|revised"),
+    ("binned", r"delete[ds]?|deleted|remove[ds]?|removed|bin(?:ned)?|trash(?:ed)?|thr(?:e|o)w (?:away|out)|thrown (?:away|out)|get rid of|got rid of"),
+    ("done", r"finish(?:ed)?|complete[ds]?|completed|get done|got done"),
+    ("all", r"do|did|done|doing|get up to|got up to|been up to|up to|work(?:ed)? on|working on|been working on|been doing|activity|history|happen(?:ed)?|use[ds]?|used"),
+)
+_VERB = re.compile(r"\b(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _VERBS) + r")\b", re.I)
+
+
+#: The question asks about edits, not about what a thing says.
+_ASKED = re.compile(
+    r"\b(?:how many times|how often|edit history|version history|history of|"
+    r"(?:last|first) (?:edit|chang|modif|updat|touch)\w*|"
+    r"what(?:'s| has| have)? (?:i )?changed? in|what did i change in|"
+    r"when (?:did|was|were|have|has)\b.*\b(?:edit|chang|modif|updat|touch)\w*|"
+    r"(?:every|each|all the|which|what) (?:dates?|days?|times?) (?:(?:did|have) )?i (?:edit|chang|modif|updat|touch)\w*)",
+    re.I,
+)
+_EDIT = re.compile(r"\b(?:edit|chang|modif|updat|touch|histor|version)\w*", re.I)
+
+
+def doing(text: str) -> str | None:
+    """The doing a question's verb names ("made", "edited", "binned", "done", "all"), or None: "which boards did I
+    edit in November" reads the edited date, not the made one (`composer_query`)."""
+    said = [next(k for k, v in m.groupdict().items() if v) for m in _VERB.finditer(text or "")]
+    #: "did I edit": the auxiliary "did" is every doing, the verb after it the one asked.
+    return next((k for k in said if k != "all"), said[0] if said else None)
+
+
+def asks(text: str) -> bool:
+    """The words ask for an edit history ("how many times and when did I edit X", "... and what did I add"): one
+    ask the history reader answers whole, never parts (`composer_long.asked_parts`)."""
+    return len(text) <= 160 and bool(_ASKED.search(text)) and bool(_EDIT.search(text))

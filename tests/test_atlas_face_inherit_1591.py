@@ -21,7 +21,7 @@ ANCHOR = r"(?:(?<=[{}])|\A)"
 RULE = re.compile(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}")
 PROP = re.compile(r"(--atl-[\w-]+)\s*:")
 READ = re.compile(r"var\(\s*(--atl-[\w-]+)")
-#: Registered before this change, each with its own `inherit` path (08-consistency.css, "The
+#: Registered before this change, each with its own `inherit` path (07-whiteboard-misc.css, "The
 #: pose's four numbers"); the arms' two numbers are written on the arm itself.
 OWN_PATH = {"--atl-lean", "--atl-sx", "--atl-sy", "--atl-tail", "--atl-lean-dir", "--atl-v1", "--atl-v2", "--atl-chin"}
 #: Theme, not state: written once per theme, read by the drawing's fills, so it stays inherited.
@@ -29,7 +29,7 @@ THEME = {"--atl-aura-a"}
 
 
 def _css() -> str:
-    text = "\n".join(re.sub(r"/\*.*?\*/", "", (CSS_DIR / name).read_text(encoding="utf-8"), flags=re.S) for name in ("08-consistency.css", "atlas-lazy.css"))
+    text = "\n".join(re.sub(r"/\*.*?\*/", "", (CSS_DIR / name).read_text(encoding="utf-8"), flags=re.S) for name in ("07-whiteboard-misc.css", "atlas-lazy.css"))
     return text
 
 
@@ -46,12 +46,22 @@ def _split(selectors: str) -> list[str]:
     return [p for p in parts if p]
 
 
+#: The readers rule leads with the groups. L-ui-modernisation-465: one `:where()` per reader, not one
+#: `:where()` around the list, so each lands in its class's bucket instead of being tried against every
+#: element in the document; the groups' half is split at the combinator so the ancestor filter rejects it.
+HEAD = ":where(.nm-atlas) :where(:not(:empty)),"
+
+
+def _readers(selector: str) -> list[str]:
+    items = _split(selector)
+    assert all(i.startswith(":where(") and i.endswith(")") for i in items[1:]), "each reader is its own :where"
+    return [i[len(":where(") : -1] for i in items[1:]]
+
+
 def _inherit_rule() -> tuple[list[str], set[str]]:
     for selector, body in RULE.findall(_css()):
-        if selector.strip().startswith(":where(.nm-atlas :not(:empty),"):
-            inner = selector.strip()[len(":where(") :].rstrip()
-            assert inner.endswith(")"), "the readers list closes with the :where"
-            return _split(inner[:-1]), set(re.findall(r"(--atl-[\w-]+)\s*:\s*inherit\s*;", body))
+        if selector.strip().startswith(HEAD):
+            return _readers(selector), set(re.findall(r"(--atl-[\w-]+)\s*:\s*inherit\s*;", body))
     raise AssertionError("the face's inherit rule is missing")
 
 
@@ -83,7 +93,7 @@ def test_every_rule_that_reads_a_passed_property_is_a_named_reader():
     named = set(readers)
     unnamed = []
     for selector, body in RULE.findall(_css()):
-        if selector.strip().startswith(":where(.nm-atlas :not(:empty),"):
+        if selector.strip().startswith(HEAD):
             continue
         if not any(p in passed for p in READ.findall(body)):
             continue
@@ -96,6 +106,17 @@ def test_every_rule_that_reads_a_passed_property_is_a_named_reader():
 def test_the_readers_rule_has_no_weight():
     """`:where`, so a part that writes a number itself (a pupil's look) still wins."""
     for selector, _body in RULE.findall(_css()):
-        if selector.strip().startswith(":where(.nm-atlas :not(:empty),"):
+        if selector.strip().startswith(HEAD):
+            _readers(selector)
             return
     raise AssertionError("the face's inherit rule is missing")
+
+
+def test_the_face_numbers_are_registered_at_boot_not_in_the_lazy_sheet():
+    """L-whiteboard-79: registered in atlas-lazy.css, the sheet landing mid-session
+    invalidated every element's style (572 to 737ms at 4x over a 500-topic map,
+    a first-zoom jank); at boot the registration happens before there is a document."""
+    lazy = re.sub(r"/\*.*?\*/", "", (CSS_DIR / "atlas-lazy.css").read_text(encoding="utf-8"), flags=re.S)
+    boot = re.sub(r"/\*.*?\*/", "", (CSS_DIR / "07-whiteboard-misc.css").read_text(encoding="utf-8"), flags=re.S)
+    assert "@property" not in lazy
+    assert len(re.findall(r"@property\s+--atl-[\w-]+\s*\{\s*syntax:\s*\"\*\";\s*inherits:\s*false;\s*\}", boot)) == 57

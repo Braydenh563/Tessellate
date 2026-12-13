@@ -30,11 +30,10 @@ import pytest
 
 from tessellate.ai import composer_frame, insights
 from tessellate.ai import composer_digest_sentences
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 from tests._framed_path import framed_path  # noqa: F401
+from tests._clock import pin_clock
 
 pytestmark = pytest.mark.usefixtures("framed_path")
 
@@ -60,8 +59,7 @@ MORE = [
 
 @pytest.fixture
 def ask(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
 
     def build(notes, question: str) -> str:  # noqa: ANN001
         for text, when in notes:
@@ -98,17 +96,19 @@ EXACT = ["when did I have design class", "what date was my design class", "when 
 @pytest.mark.parametrize("question", PLAIN)
 def test_plain_leads_with_how_far_back(question):
     #: INBOX 1483 moved this intent: was "on 20 July (three months ago)".
+    #: The owner, 2026-12-13, moved this: a day gone by is named, never "back in July", which hid it.
     assert _pinned(question, "had design class today for prototyping", date(2026, 7, 20)) == \
-        "had design class back in July for prototyping"
+        "had design class on 20 July for prototyping"
     assert _pinned(question, "I missed the bus today", date(2026, 10, 8)) == "I missed the bus three weeks ago, on 8 October"
     #: Close: the relative word alone.
     assert _pinned(question, "I missed the bus today", date(2026, 10, 29)) == "I missed the bus yesterday"
 
 
 @pytest.mark.parametrize("question", CASUAL)
-def test_casual_is_relative_and_distant_by_month(question):
+def test_casual_is_relative_and_distant_by_its_day(question):
+    #: The owner, 2026-12-13, moved this: a day gone by is named, never "back in July", which hid it.
     assert _pinned(question, "had design class today for prototyping", date(2026, 7, 20)) == \
-        "had design class back in July for prototyping"
+        "had design class on 20 July for prototyping"
     assert _pinned(question, "I missed the bus today", date(2026, 10, 8)) == "I missed the bus three weeks ago"
     assert _pinned(question, "I missed the bus today", date(2026, 10, 29)) == "I missed the bus yesterday"
 
@@ -132,11 +132,11 @@ def test_today_in_todays_note_stays_today(question, text):
 
 @pytest.mark.parametrize("question", PLAIN[:3])
 @pytest.mark.parametrize(("text", "said"), [
-    #: INBOX 1483: a time months back is said by its month, not "in the week
-    #: of 13 July (three months ago)".
-    ("my uni days this week are tuesday and thursday", "my uni days back in July were tuesday and thursday"),
-    ("the lab is today", "the lab was back in July"),
-    ("my shifts this week are long", "my shifts back in July were long"),
+    #: INBOX 1483: never "in the week of 13 July (three months ago)"; the owner, 2026-12-13: never "back in
+    #: July" either, which hid the day: the week or the day itself.
+    ("my uni days this week are tuesday and thursday", "my uni days in the week of 13 July were tuesday and thursday"),
+    ("the lab is today", "the lab was on 20 July"),
+    ("my shifts this week are long", "my shifts in the week of 13 July were long"),
 ])
 def test_a_time_gone_by_is_said_in_the_past(question, text, said):
     written = date(2026, 7, 17) if "week" in text else date(2026, 7, 20)
@@ -149,7 +149,7 @@ def test_last_week_counts_from_the_persons_first_day(monkeypatch, first, monday,
     weeks start on Monday, of 19 July where they start on Sunday."""
     monkeypatch.setattr(composer_digest_sentences, "_week_first", lambda: first)
     #: Asked "when", so the week is said by its first day (a plain question
-    #: says "back in July" since INBOX 1483, which hides the first day).
+    #: says the day or its week, not its first day).
     said = _pinned("when did I have three lectures", "I had three lectures last week", date(2026, 7, 26))
     #: 109 and 103 days back, rounded as "about" rounds.
     assert said == f"I had three lectures in the week of {monday}, about {back} months ago", said
@@ -160,8 +160,9 @@ def test_last_week_counts_from_the_persons_first_day(monkeypatch, first, monday,
 def test_the_owners_question_reads_in_the_past_with_both(ask, question):
     said = ask(NOTES, question)
     #: INBOX 1483 moved this from "In the week of 13 July (three months ago), ...".
-    assert "Back in July, your uni days were Tuesday and Thursday." in said, said
-    assert "Back in July, you had design class for prototyping." in said, said
+    #: The owner, 2026-12-13, moved this: a day gone by is named, never "back in July", which hid it.
+    assert "In the week of 13 July, your uni days were Tuesday and Thursday." in said, said
+    assert "On 20 July, you had design class for prototyping." in said, said
     assert not re.search(r"\b(?:this week|today)\b", said), said
 
 

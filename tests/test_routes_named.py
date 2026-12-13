@@ -32,7 +32,12 @@ _LITERAL = re.compile(r"""["'`](/[A-Za-z0-9_\-./{}$%:+]*)""")
 
 def route_table(app) -> set[tuple[str, str]]:  # noqa: ANN001
     """(method, path) for every route; FastAPI keeps included routers as nodes."""
-    out: set[tuple[str, str]] = set()
+    return set(route_list(app))
+
+
+def route_list(app) -> list[tuple[str, str]]:  # noqa: ANN001
+    """(method, path) for every route, a repeat kept: the first registered serves, a second is dead."""
+    out: list[tuple[str, str]] = []
 
     def walk(routes, prefix: str) -> None:  # noqa: ANN001
         for r in routes:
@@ -40,7 +45,7 @@ def route_table(app) -> set[tuple[str, str]]:  # noqa: ANN001
                 walk(r.original_router.routes, prefix + (r.include_context.prefix or ""))
             elif hasattr(r, "methods") and hasattr(r, "endpoint"):
                 for m in r.methods - {"HEAD", "OPTIONS"}:
-                    out.add((m, prefix + r.path))
+                    out.append((m, prefix + r.path))
             elif hasattr(r, "routes") and hasattr(r, "app"):
                 walk(r.routes, prefix + r.path)
 
@@ -95,3 +100,12 @@ def test_no_new_unnamed_route(tmp_path, monkeypatch) -> None:  # noqa: ANN001
 def test_the_seed_only_shrinks(tmp_path, monkeypatch) -> None:  # noqa: ANN001
     stale = SEED - untested_routes(_app(tmp_path, monkeypatch))
     assert not stale, "now named by a test, so delete it from SEED:\n  " + "\n  ".join(sorted(stale))
+
+
+def test_no_method_and_path_is_registered_twice(tmp_path, monkeypatch) -> None:  # noqa: ANN001
+    """Two lanes once built `POST /whiteboard/boards/{board_id}/suggest-title` twice; only the
+    first served and the other's rules were silently lost. A repeat fails here."""
+    from collections import Counter
+
+    twice = [f"{m} {p}" for (m, p), n in Counter(route_list(_app(tmp_path, monkeypatch))).items() if n > 1]
+    assert not twice, "registered more than once; keep one and fold the other's rules in:\n  " + "\n  ".join(sorted(twice))

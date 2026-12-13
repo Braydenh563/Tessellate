@@ -108,7 +108,7 @@ MICRO_EVERY = (6.0, 16.0)
 ACT_FACES = {
     "yawn": "sleepy", "stretch": "content", "little_dance": "joy", "sway": "content", "wiggle": "smile", "bounce": "smile",
     "look_around": "curious", "ponder": "curious", "scan_horizon": "curious", "glance_pointer": "curious",
-    "peek_down": "curious", "pose_proud": "proud", "shake_off": "surprised", "wave_idle": "smile", "float_loop": "joy",
+    "peek_down": "curious", "pose_proud": "proud", "shake_off": "surprised", "wave_idle": "smile", "float_loop": "joy", "back_float": "content",
     "nod": "smile", "shrug": "smirk", "doze": "sleepy", "crouch_watch": "focus", "sit_down": "content",
     "groom": "content", "scratch": "smile", "snack": "content", "peer_at_cursor": "curious", "pace": "focus",
     "invent_game": "joy", "tinker": "focus", "dust_off": "surprised",
@@ -176,6 +176,15 @@ def eye_anchor(spr: Any, name: str) -> tuple[float, float] | None:
     return None if hit is None else ((x0 + x1) / 2.0 + hit[0], (y0 + y1) / 2.0 + hit[1])
 
 
+def warm_anchors(spr: Any) -> int:
+    """Every face frame's eye anchor, found now (L-general-175): each is a 289-offset search of the art, 28 to 49 ms for
+    the first face drawn on a frame, and it was found inside that tick's draw. Not dpi-dependent, so once per look; the
+    runner hands it to a worker beside the quarter turn's warm-up. Returns how many frames it covered."""
+    for name in FACE_FRAMES:
+        eye_anchor(spr, name)
+    return len(FACE_FRAMES)
+
+
 def _match(spr: Any, name: str, box: tuple[int, int, int, int]) -> tuple[int, int] | None:
     from PIL import ImageChops, ImageStat
 
@@ -221,6 +230,11 @@ def _skin(patch: Any, cx: float, cy: float) -> tuple[int, int, int, int]:
     return (px[0], px[1], px[2], 255)
 
 
+#: The drawn head rectangles by face and what is under them (`draw`), most recent last.
+_HEADS: dict[tuple, bytes] = {}
+HEADS_KEEP = 96
+
+
 def draw(
     spr: Any, name: str, base: sp.Frame, flip: bool, pose: tuple[float, float, float, float] | None, face: tuple[str, int],
     plain: sp.Frame | None = None,
@@ -245,14 +259,24 @@ def draw(
     right, bottom = min(base.width, int(cx + pad)), min(base.height, int(cy + 26 * k))
     if right <= left or bottom <= top:
         return base
-    whole = Image.frombytes("RGBA", (base.width, base.height), base.bgra, "raw", "BGRa")
-    patch = whole.crop((left, top, right, bottom)).resize(((right - left) * UP, (bottom - top) * UP), Image.Resampling.LANCZOS)
-    g = ImageDraw.Draw(patch)
-    _features(g, patch, ((cx - left) * UP, (cy - top) * UP), k * UP, look, f, flip, SHUT[int(shut)] if shut.isdigit() else 0.0)
-    here = patch.resize((right - left, bottom - top), Image.Resampling.LANCZOS)
-    done = whole.crop((left, top, right, bottom))
-    done.alpha_composite(here)
-    return _splice(base, sp.premultiplied_bgra(sp.clear_faint_alpha(done)), left, top, right, bottom)
+    # Only the head's rectangle is read, drawn and written back, and the result is kept by what is under it: a wisp flow moves
+    # the lower body every tick but never the head, so the 4x patch (two LANCZOS resizes and the strokes) is built once.
+    width = right - left
+    stride = base.width * 4
+    crop = b"".join(base.bgra[(top + y) * stride + left * 4:(top + y) * stride + right * 4] for y in range(bottom - top))
+    key = (face, flip, round(cx, 3), round(cy, 3), round(k, 4), width, bottom - top, hash(crop))
+    rows = _HEADS.pop(key, None)
+    if rows is None:
+        done = Image.frombytes("RGBA", (width, bottom - top), crop, "raw", "BGRa")
+        patch = done.resize((width * UP, (bottom - top) * UP), Image.Resampling.LANCZOS)
+        g = ImageDraw.Draw(patch)
+        _features(g, patch, ((cx - left) * UP, (cy - top) * UP), k * UP, look, f, flip, SHUT[int(shut)] if shut.isdigit() else 0.0)
+        done.alpha_composite(patch.resize((width, bottom - top), Image.Resampling.LANCZOS))
+        rows = sp.cleared_bgra(done)
+    _HEADS[key] = rows
+    while len(_HEADS) > HEADS_KEEP:
+        del _HEADS[next(iter(_HEADS))]
+    return _splice(base, rows, left, top, right, bottom)
 
 
 def _features(g: Any, patch: Any, at: tuple[float, float], u: float, look: Look, f: float, flip: bool, shut: float = 0.0) -> None:
@@ -379,8 +403,8 @@ def _lid(patch: Any, g: Any, ex: float, ey: float, u: float, arc: bool, closure:
 
 
 def _erase_mouth(patch: Any, mx: float, my: float, u: float) -> None:
-    """The calm mouth the art has, painted out from the face around it, not with one flat tone: each row runs
-    from the skin just left of the mouth to the skin just right of it, and the edge is feathered (INBOX 1696
+    """The calm mouth the art has, painted out from the face around it, not with one flat tone: each column runs
+    from the skin just above the mouth to the skin just below it, and the edge is feathered (INBOX 1696
     hh, the owner: "white paste around its mouth": a flat disc of the between-the-eyes tone sat lighter than
     the chin's shading, with a hard edge)."""
     from PIL import Image, ImageDraw, ImageFilter
@@ -389,12 +413,14 @@ def _erase_mouth(patch: Any, mx: float, my: float, u: float) -> None:
     x0, x1 = int(mx - w) - int(2 * u), int(mx + w) + int(2 * u)
     y0, y1 = int(my - 3.5 * u), int(my + 4.5 * u)
     width, height = x1 - x0, y1 - y0
-    if width < 8 or height < 4 or x0 < 3 or x1 + 3 > patch.width or y1 > patch.height:
+    if width < 8 or height < 4 or y0 < 3 or y1 + 3 > patch.height or x0 < 0 or x1 > patch.width:
         return
-    left = patch.crop((x0 - 3, y0, x0, y1)).resize((1, height), Image.Resampling.BOX).resize((width, height))
-    right = patch.crop((x1, y0, x1 + 3, y1)).resize((1, height), Image.Resampling.BOX).resize((width, height))
-    across = Image.linear_gradient("L").transpose(Image.Transpose.ROTATE_90).resize((width, height))
-    fill = Image.composite(right, left, across)
+    #: From the skin above and below the mouth, not beside it: the art's blush sits a few px either side of the mouth, and a fill run
+    #: from the side columns carried it across as a pink band behind the line (L-ui-modernisation-322, the owner's pink patch).
+    top = patch.crop((x0, y0 - 3, x1, y0)).resize((width, 1), Image.Resampling.BOX).resize((width, height))
+    bottom = patch.crop((x0, y1, x1, y1 + 3)).resize((width, 1), Image.Resampling.BOX).resize((width, height))
+    down = Image.linear_gradient("L").resize((width, height))
+    fill = Image.composite(bottom, top, down)
     mask = Image.new("L", (width, height), 0)
     ImageDraw.Draw(mask).ellipse((int(2 * u), 0, width - int(2 * u), height - 1), fill=255)
     patch.paste(fill, (x0, y0), mask.filter(ImageFilter.GaussianBlur(1.0 * u)))

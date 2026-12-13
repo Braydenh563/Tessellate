@@ -166,7 +166,9 @@ def test_a_private_note_ships_as_ciphertext_and_the_key_stays_home(pair):
     assert set_private(a.session, note, True)
     a.stamp(note, 2)
     segment = links[b.dir].fetch(0, b.device)
-    assert "4412" not in json.dumps(segment)
+    #: The words, not the digits: "4412" alone turned up inside a random hex digest in the payload (CI, run 46499213813).
+    #: Ciphertext and digests are hex or base64, which never hold a space, so the phrase can only be the plaintext.
+    assert "safe code is 4412" not in json.dumps(segment)
     assert pull(b)["applied"] == 1
     [copy] = b.notes()
     assert copy.is_private and copy.content == note.content and crypto.is_encrypted(copy.content)

@@ -8,6 +8,7 @@ page was not marked `aria-current`. The caption now keeps a reference to the
 menu, as the laser menu does. A small fake DOM runs the function itself.
 """
 
+from tests._app_js import frontend_text
 import json
 import shutil
 import subprocess
@@ -16,7 +17,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+SOURCE = frontend_text("whiteboard.js")
 
 FAKE = r"""
 class El {
@@ -99,7 +100,8 @@ console.log(JSON.stringify({
     assert out["inWrap"] is True  # the lookup the old code used finds nothing
     assert out["texts"] == ["1. One", "2. Deux", "3. Three"]
     assert out["current"] == [None, "step", None]
-    assert out["caption"] == "of 3: Deux. Go to a page"
+    # The label names the position in words for a screen reader (the opener shows the number); it still follows the page.
+    assert out["caption"] == "Page 2 of 3, Deux. Go to a page"
 
 
 def test_the_picker_keeps_one_reference_to_its_menu() -> None:

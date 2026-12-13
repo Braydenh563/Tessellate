@@ -17,6 +17,7 @@ import pytest
 from tessellate.api import routes_tasks
 from tessellate.core import config as config_module
 from tessellate.core import deps, extras
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -177,7 +178,7 @@ def test_the_guide_tells_the_choice():
 def test_the_notice_is_lazy_and_reached_from_the_status_poll():
     js = ROOT / "frontend" / "js"
     assert 'semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"]' in (js / "app.js").read_text(encoding="utf-8")
-    status = (js / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js") + (js / "status-settings.js").read_text(encoding="utf-8")
     assert "status.semantic_offer" in status
     assert "semanticOffer(Boolean(status.semantic_offer), status.semantic_engine_moved)" in status
     assert '"semanticOffer", "semanticOnboardingOffer"' in (js / "app.js").read_text(encoding="utf-8")

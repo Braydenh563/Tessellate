@@ -35,7 +35,7 @@
     const links = LINKS.map((kind) => ({
       label: kind[2],
       lead: () => {
-        const slot = Object.assign(document.createElement("span"), { className: "dgm-menu-glyph" });
+        const slot = Object.assign(document.createElement("span"), { className: "dgm-menu-glyph swatch" });
         const glyph = Object.assign(document.createElement("span"), { className: "dgm-link" });
         glyph.dataset.style = kind[0];
         glyph.dataset.arrow = kind[3] ? "both" : String(kind[1]);
@@ -58,6 +58,11 @@
       {
         label: "ph:palette Colour…",
         run: async () => (await ensureModule("diagramStyle")) && diagramModel.style.edge(S, h, edge),
+        group: "edit",
+      },
+      {
+        label: "ph:fast-forward Animation…",
+        run: async () => (await ensureModule("diagramStyle")) && diagramModel.style.animate(S, h, edge),
         group: "edit",
       },
       {

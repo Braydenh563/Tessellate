@@ -11,6 +11,7 @@ per-run tspans. The pure parts run under node here; the page is measured by
 
 from __future__ import annotations
 
+from tests._app_js import documents_text, frontend_text
 import json
 import re
 import shutil
@@ -21,12 +22,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-NOTES = (JS / "notes-list.js").read_text(encoding="utf-8")
-BOARD = (JS / "whiteboard.js").read_text(encoding="utf-8")
-MAP = (JS / "whiteboard-map.js").read_text(encoding="utf-8")
-DOCS = (JS / "documents.js").read_text(encoding="utf-8")
-EDITOR = (JS / "editor.js").read_text(encoding="utf-8")
-CSS = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
+NOTES = frontend_text("notes-list.js")
+BOARD = frontend_text("whiteboard.js")
+MAP = frontend_text("whiteboard-map.js")
+DOCS = documents_text()
+EDITOR = frontend_text("editor.js")
+CSS = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8") + (
+    ROOT / "frontend" / "css" / "library-lazy.css"
+).read_text(encoding="utf-8")  # L-ui-modernisation-31: Library-only rules live in library-lazy.css
 
 
 def _function(source: str, name: str) -> str:

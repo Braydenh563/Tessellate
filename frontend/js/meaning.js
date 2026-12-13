@@ -105,6 +105,32 @@
     return out;
   }
 
+  //: **The server's two fold rules, asked** (L-general-188): a word of the
+  //: language folds only to its own form ("rest" is not "reset") and the
+  //: person's own word never folds ("signup" is not "sign"). The page holds
+  //: neither list, so each new (word, fold) pair is asked once
+  //: (`GET /read/fold-check`); until the answer lands the fold stands, and a
+  //: refusal is kept, then each box reads its query again (`meaning-ready`).
+  const meaningFolds = { asked: new Set(), refused: new Set(), queue: [], timer: null };
+  function meaningCheck(word, best) {
+    const key = `${word}|${best}`;
+    if (meaningFolds.asked.has(key)) return;
+    meaningFolds.asked.add(key);
+    meaningFolds.queue.push([word, best]);
+    if (meaningFolds.timer) return;
+    meaningFolds.timer = Promise.resolve().then(() => {
+      const pairs = meaningFolds.queue.splice(0, 40);
+      meaningFolds.timer = null;
+      apiJson(`/read/fold-check?pairs=${encodeURIComponent(pairs.map((pair) => pair.join("|")).join(","))}`, { silent: true })
+        .then((got) => {
+          const refused = (got.refused || []).map(([w, b]) => `${w}|${b}`);
+          for (const key of refused) meaningFolds.refused.add(key);
+          if (refused.length) document.dispatchEvent(new Event("meaning-ready"));
+        })
+        .catch(() => {});
+    });
+  }
+
   //: The known word a slip of `word` was meant to be, or null.
   function meaningFold(word, vocab) {
     if (vocab.has(word) || word.length < 4 || /^\d+$/.test(word)) return null;
@@ -119,6 +145,9 @@
         bestD = d;
       }
     }
+    if (best === null) return null;
+    if (meaningFolds.refused.has(`${word}|${best}`)) return null;
+    meaningCheck(word, best);
     return best;
   }
 
@@ -175,8 +204,17 @@
     return rx;
   }
 
+  //: Remembered by the text: Settings search asks the same few hundred row texts and section texts again on every key
+  //: (meaningText was 397 ms of 1,034 ms over nine keys at 4x CPU, scratchpad/ui-sweeps/handlerlag.js).
+  const meaningTexts = new Map();
   function meaningText(text) {
-    return ` ${meaningWords(text).join(" ")} `;
+    let spaced = meaningTexts.get(text);
+    if (spaced === undefined) {
+      if (meaningTexts.size >= 6000) meaningTexts.clear();
+      spaced = ` ${meaningWords(text).join(" ")} `;
+      meaningTexts.set(text, spaced);
+    }
+    return spaced;
   }
 
   //: Where in its group the first word `text` holds is, or -1: the typed word
@@ -191,10 +229,22 @@
     return things.filter((group) => meaningAt(group, lowered) < 0).length;
   }
 
-  function meaningHolds(things, text) {
+  function meaningHolds(things, text, mostly) {
     //: Nothing read from the words (Japanese has no a-z word) holds nothing: an empty list is
     //: not "every thing is held", which listed every command for 考え (audit 1031 N13).
-    return things.length > 0 && meaningMissing(things, text) === 0;
+    const every = things.length > 0 && meaningMissing(things, text) === 0;
+    return every || (mostly === true && heldMostly(things, text));
+  }
+
+  //: **Most words, not every word** (L-general-182, `meaningHolds(things, text, true)`):
+  //: of two or more things, a thing that names a group held and only bare words
+  //: missing ("bigger letters" is the text size; "letters" names no group).
+  function heldMostly(things, text) {
+    if (things.length < 2) return false;
+    const lowered = meaningText(text);
+    const grouped = (group) => group[0].includes(" ") || meaningGroupOf(group[0]) !== null;
+    const held = things.filter((group) => meaningAt(group, lowered) >= 0);
+    return held.some(grouped) && things.every((group) => held.includes(group) || !grouped(group));
   }
 
   //: How close `text` comes to the words typed: for each thing it holds, 1 for

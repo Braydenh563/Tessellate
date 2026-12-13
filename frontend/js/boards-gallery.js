@@ -54,7 +54,7 @@ window.wbVisibleBoards = function wbVisibleBoards(boards, needle) {
   return fixed.length ? [...fixed, ...shown.filter((b) => b.id !== null)] : shown;
 };
 
-onDomReady(() => {
+onDomReady(() => onSurface("library", () => {
   const select = $("library-boards-sort");
   if (!select) return;
   select.value = boardSort();
@@ -62,7 +62,7 @@ onDomReady(() => {
     prefs.set(BOARD_SORT_KEY, select.value);
     redrawLibraryBoardsGallery();
   });
-});
+}));
 
 window.renderLibraryBoardsGallery = renderLibraryBoardsGallery;
 window.redrawLibraryBoardsGallery = redrawLibraryBoardsGallery;
@@ -72,6 +72,13 @@ window.redrawLibraryBoardsGallery = redrawLibraryBoardsGallery;
 //: the board code is asked for in idle time, once they are up, so it never sits ahead of the first paint and a
 //: card or New board finds it in (INBOX 1772). A property of the function, not a new name in the shared scope.
 renderLibraryBoardsGallery.show = async function showBoardsGallery() {
+  //: A board opened by code presses this sub-tab itself (`openWhiteboardBoard`), and this runs once the gallery file
+  //: has loaded, which can be after the canvas is up: the landing then hid the map the import had just opened.
+  const opening = window.openWhiteboardBoard?.at;
+  //: Not while Back or Forward is walking the history: that press is the person leaving the board,
+  //: and the guard kept an open board on screen for five seconds after it opened (L-whiteboard-89).
+  const walking = typeof tabHistory !== "undefined" && tabHistory.navigating;
+  if (opening && !walking && performance.now() - opening < 5000 && !$("wb-canvas-view")?.classList.contains("hidden")) return;
   if (window.initWhiteboard) return wbShowBoardsLanding();
   await renderLibraryBoardsGallery();
   const load = () => ensureModule("boards");
@@ -197,15 +204,7 @@ function drawLibraryBoardsGallery(listed) {
   }
   surfaceRecovered(empty);
   nounCount.dock("library-boards", boards.length, "board or map", "boards and maps");
-  // See `createNewBoard`'s own comment: a board with nothing on it yet
-  // doesn't come back from the server at all.
-  const created = window.wbLastCreatedBoard;
-  if (created && !boards.some((b) => b.id === created.id)) {
-    boards.push({ ...created, node_count: 0, sketch_count: 0, object_count: 0 });
-  }
-  // Counted before the filter, so each chip says how many it *would* show.
-  const counts = { all: boards.length, map: 0, board: 0 };
-  for (const b of boards) counts[b.type === "map" ? "map" : "board"] += 1;
+  const counts = drawLibraryBoardsGallery.counts(boards);
   renderBoardTypeFilter(counts);
   //: The picker's static "Default board" row is not a board while the gallery
   //: counts none: count and list say the same thing (audit 1018, item 11).
@@ -219,16 +218,16 @@ function drawLibraryBoardsGallery(listed) {
   //: `.library-list` is the Library's own rows mode (00-tokens-shell.css) and
   //: a board card is already a `.library-card`, so this is the whole change:
   //: the same class the All sub-tab toggles, driven by the same preference.
-  const rowsMode = prefs.get("libraryView", null) === "list";
+  //: Rows by default on a phone, where a card is about 318 px tall and two fit a screen (L-whiteboard-102); a saved choice wins.
+  const savedView = prefs.get("libraryView", null);
+  const rowsMode = savedView === "list" || (savedView == null && window.matchMedia("(max-width: 600px)").matches);
   grid.classList.toggle("library-list", rowsMode);
   grid.replaceChildren();
   if (!shown.length) {
-    const isFilteredEmpty = Boolean(needle) && boards.length > 0;
-    empty?.classList.toggle("hidden", isFilteredEmpty);
-    noMatch?.classList.toggle("hidden", !isFilteredEmpty);
-    if (noMatch && isFilteredEmpty) {
-      noMatch.textContent = `No boards match “${needle}”.`;
-    }
+    //: First-run copy only with no boards at all (L-whiteboard-99).
+    empty?.classList.toggle("hidden", boards.length > 0);
+    noMatch?.classList.toggle("hidden", !boards.length);
+    if (noMatch && boards.length) noMatch.textContent = needle ? `No boards match “${needle}”.` : "No boards of this kind. Pick another filter.";
     return;
   }
   empty?.classList.add("hidden");
@@ -245,7 +244,7 @@ function drawLibraryBoardsGallery(listed) {
     card.wbBoard = board; // the tick's board (`syncLibraryBoardsTicks`)
     //: What a drag, a copy and the tray read the card as (obj-ref.js).
     Object.assign(card.dataset, { obj: `${board.type === "map" ? "map" : "board"}:${board.id}`, objTitle: board.title });
-    const open = () => openWhiteboardBoard(board.id);
+    const open = () => drawLibraryBoardsGallery.open(board.id);
     card.addEventListener("click", open);
 
     const top = document.createElement("div");
@@ -315,6 +314,19 @@ function drawLibraryBoardsGallery(listed) {
     // renamed or deleted the way a real board (a plain Entry: see
     // create_board in routes_whiteboard.py) can.
     if (board.id !== null) {
+      //: One rename path for Rename and Suggest a name: undoable, and the gallery redrawn.
+      const renameBoardWithUndo = async (next) => {
+        const named = (title) => apiJson(`/whiteboard/boards/${board.id}`, {
+          method: "PUT",
+          body: JSON.stringify({ title }),
+        }).then(() => renderLibraryBoardsGallery());
+        try {
+          await named(next);
+          pushUndo(`Renamed "${board.title}"`, () => named(board.title), () => named(next));
+        } catch (e) {
+          toast(e.message, true);
+        }
+      };
       const menu = kebabMenu(
         [
           //: The shared "act on this" row (INBOX 393): a board or a map can
@@ -324,22 +336,21 @@ function drawLibraryBoardsGallery(listed) {
           ),
           //: A board is an `Entry`, so its reminder is an `entry_id` one; the
           //: row in Reminders opens the board (WORLD_CLASS_PLAN 1.3, row 15).
+          //: The graph draws a board or map as a node while its Maps switch is on.
+          makeMenuItem("ph:graph Show in graph", "Open the graph centred on this board or map", () =>
+            showNoteInGraph(board.id, { maps: true })
+          ),
           makeMenuItem("ph:alarm Remind me", "Set a reminder about this board or map", () =>
             remindAbout({ title: board.title, entryId: board.id })
           ),
           makeMenuItem("ph:pencil-simple Rename", "Rename this board", async () => {
-            const next = await promptDialog("Rename this board", board.title);
-            if (!next) return;
-            const named = (title) => apiJson(`/whiteboard/boards/${board.id}`, {
-              method: "PUT",
-              body: JSON.stringify({ title }),
-            }).then(() => renderLibraryBoardsGallery());
-            try {
-              await named(next);
-              pushUndo(`Renamed "${board.title}"`, () => named(board.title), () => named(next));
-            } catch (e) {
-              toast(e.message, true);
-            }
+            const next = await promptDialog("Rename this board", board.title, { required: true });
+            if (next) await renameBoardWithUndo(next);
+          }),
+          //: L348, L280: the model names it from what is on it, else its first words do; renamed through Rename's undoable path.
+          makeMenuItem("ph:sparkle Suggest a name", "A name from what is on this board", async () => {
+            const got = await apiJson(`/whiteboard/boards/${board.id}/suggest-title`, { method: "POST" }).catch((e) => toast(e.message, true));
+            if (got?.title && got.title !== board.title) await renameBoardWithUndo(got.title);
           }),
           // ROADMAP.md item 8: creating, listing and renaming a map all
           // worked; duplicating did not exist, and it is the one that makes a
@@ -366,7 +377,7 @@ function drawLibraryBoardsGallery(listed) {
             await addBoardToNote(board);
           }),
           appLinkMenuItem(board.type === "map" ? "map" : "board", board.id),
-          makeMenuItem("ph:trash Delete", "Delete this board", () => wbDeleteBoard(board.id, board.title)),
+          makeMenuItem("ph:trash Delete", "Delete this board", () => drawLibraryBoardsGallery.del(board)),
         //: Six rows is past the ceiling (DESIGN.md): what you do to it, its
         //: address, and the row that ends it.
         ].map((item) => ({ ...item, group: /Copy app link/.test(item.label) ? "copy" : /Delete/.test(item.label) ? "end" : "act" })),
@@ -380,6 +391,30 @@ function drawLibraryBoardsGallery(listed) {
     grid.appendChild(card);
   }
 }
+//: The boards counted per type, with the just-made empty one added back; split from `drawLibraryBoardsGallery`.
+//: The gallery goes away with the open: the focus moves to the board, not to the body (L-whiteboard-100).
+drawLibraryBoardsGallery.open = async function (id) {
+  await openWhiteboardBoard(id);
+  const now = document.activeElement;
+  if (!now || now === document.body || !now.isConnected || !now.checkVisibility?.()) $("whiteboard-container")?.focus({ preventScroll: true });
+};
+
+drawLibraryBoardsGallery.del = async function (board) {
+  if (await wbDeleteBoard(board.id, board.title)) $("library-boards-search")?.focus();
+};
+
+drawLibraryBoardsGallery.counts = (boards) => {
+  // See `createNewBoard`'s own comment: a board with nothing on it yet
+  // doesn't come back from the server at all.
+  const created = window.wbLastCreatedBoard;
+  if (created && !boards.some((b) => b.id === created.id)) {
+    boards.push({ ...created, node_count: 0, sketch_count: 0, object_count: 0 });
+  }
+  // Counted before the filter, so each chip says how many it *would* show.
+  const counts = { all: boards.length, map: 0, board: 0 };
+  for (const b of boards) counts[b.type === "map" ? "map" : "board"] += 1;
+  return counts;
+};
 
 //: **New's arrow** (INBOX 1520): the main press makes a blank board, and this
 //: menu holds the other starts. A map is made at once and named "Untitled map
@@ -411,13 +446,13 @@ function wbNewMenuMount() {
 }
 
 //: The gallery's own two controls: its search box and the Reload button beside "+ New board".
-onDomReady(() => {
+onDomReady(() => onSurface("library", () => {
   wbNewMenuMount();
   //: The landing's other buttons are wired by the board code (whiteboard.js), which is fetched after the
   //: cards are up. A press before it has run fetches it, then presses again.
   $("wb-boards-landing")?.addEventListener("click", (event) => {
     if (window.initWhiteboard) return;
-    const button = event.target.closest?.("#wb-boards-new, #library-boards-new-map, #wb-boards-generate, #wb-boards-import");
+    const button = event.target.closest?.("#wb-boards-new, #library-boards-new-board, #library-boards-new-map, #wb-boards-generate, #wb-boards-import");
     if (!button) return;
     event.stopPropagation();
     event.preventDefault();
@@ -457,4 +492,4 @@ onDomReady(() => {
   // Its title and aria-label said only "Reload", which on a header holding
   // New board, Import outline and Help does not say reload what.
   $("library-boards-refresh")?.addEventListener("click", renderLibraryBoardsGallery);
-});
+}));

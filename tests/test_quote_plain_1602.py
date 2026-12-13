@@ -58,6 +58,12 @@ def _units(content: str) -> list[tuple[str, str]]:
         #: Wrapped twice, and with an abbreviation at the wrap.
         ("Status\n\n- hub-finish-ui and\n  O47-merge-wip are\n  in main now\n- next one is here", ["Hub-finish-ui and O47-merge-wip are in main now", "Next one is here"]),
         ("Status\n\n- ask Dr.\n  Smith about the plan\n- next one is here", ["Ask Dr. Smith about the plan", "Next one is here"]),
+        #: Wrapped with no indent (the owner, 2026-12-13): an item left open (a joining word, an open bracket) carries on.
+        ("Status\n\n- Do this on the merged build (after hub-small, hub-finish-ui and\nO47-merge-wip are in).\n- next one is here",
+         ["Do this on the merged build (after hub-small, hub-finish-ui and O47-merge-wip are in).", "Next one is here"]),
+        ("Status\n\n1. hub-finish-ui and\nO47-merge-wip are in main\n2. next one is here", ["Hub-finish-ui and O47-merge-wip are in main", "Next one is here"]),
+        ("Status\n\n- check the launcher (it should start\nin under 3 seconds)\n- next one is here", ["Check the launcher (it should start in under 3 seconds)", "Next one is here"]),
+        ("Status\n\n- pack the tent, the stove,\nand the maps\n- next one is here", ["Pack the tent, the stove, and the maps", "Next one is here"]),
     ],
 )
 def test_a_wrapped_list_item_is_one_unit(content, expected):
@@ -70,6 +76,17 @@ def test_a_line_after_a_blank_line_is_not_swallowed_by_the_item():
     units = _units("Status\n\n- hub-finish-ui is in main\n\n  Then the gaming mouse was shipped on Friday")
     assert units[0] == ("item", "Hub-finish-ui is in main")
     assert len(units) == 2
+
+
+@pytest.mark.parametrize("content", [
+    "Status\n\n- hub-finish-ui is in main\nThe gaming mouse was shipped on Friday",
+    "Status\n\n- hub-finish-ui is in main.\nthe gaming mouse was shipped on Friday",
+    "Status\n\n- buy milk (two litres)\nThe gaming mouse was shipped on Friday",
+])
+def test_an_unindented_line_after_a_finished_item_stays_its_own(content):
+    units = _units(content)
+    assert len(units) == 2, units
+    assert units[1][1].lower() == "the gaming mouse was shipped on friday"
 
 
 def test_an_unindented_line_after_an_item_stays_its_own_sentence():

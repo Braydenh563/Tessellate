@@ -9,6 +9,14 @@ from datetime import datetime, timedelta, timezone
 
 from tessellate.ai import greeting_compose as gc
 from tessellate.ai.greeting_compose import NotebookFacts
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 ZONE = timezone(timedelta(hours=8))
 
@@ -42,7 +50,7 @@ def test_lines_are_name_ready_and_plain():
 def test_the_notebook_speaks_when_it_has_something_to_say():
     facts = NotebookFacts(total=40, today=0, days_since_last=6, recent_category="University")
     said = {gc.compose(_at(d, h), facts)[0] for d in range(1, 29) for h in (9, 15)}
-    assert "It has been 6 days since your last note" in said
+    assert "Welcome back" in said and not any(c.isdigit() for line in said for c in line)  # L-chat-302: no count in the headline
     assert "University on your mind lately" in said
     assert "A blank page awaits" in {gc.compose(_at(d, 9), NotebookFacts())[0] for d in range(1, 29)}
 
@@ -53,7 +61,7 @@ def test_facts_come_from_the_notes(session):
     uni = Category(name="university")
     session.add(uni)
     session.flush()
-    now = datetime.now(ZONE).replace(hour=20)
+    now = SUITE_NOW.astimezone(ZONE).replace(hour=20)
     base = now.astimezone(timezone.utc).replace(tzinfo=None)
     for back in (0, 0, 1, 2):
         session.add(Entry(content=f"note {back}", category_id=uni.id, created_at=base - timedelta(days=back)))

@@ -97,4 +97,4 @@ def test_reset_and_resize_keep_the_tight_class_and_aria_max_true():
     # Review findings 1 and 3: Home / double-click re-derives dgm-tight; a resize refreshes aria-valuemax.
     home = SPLIT[SPLIT.index('event.key === "Home"') :][:400]
     assert "tight()" in home
-    assert "aria-valuemax" in SPLIT[SPLIT.index("const tight = ") :][:500]
+    assert "aria-valuemax" in SPLIT[SPLIT.index("const fitTight = ") :][:500]  # the resize job's write, L-ui-modernisation-401

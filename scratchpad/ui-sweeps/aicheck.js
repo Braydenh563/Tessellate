@@ -2,8 +2,9 @@
 // the 'check with ai' feature works in the documents editor."
 //
 // Drives the suggestions panel in Chromium: with no model connected (the
-// sandbox has none, so this is the real server's answer) the panel says so
-// with a way to Settings, Models; with a canned stream (the route fulfilled
+// server's `ollama_running: false` end event, fulfilled here because the
+// rerun lane serves a fake model) the panel says so with a way to Settings,
+// Models; with a canned stream (the route fulfilled
 // here, the backend's own parsing is tests/test_doc_ai_check.py) the findings
 // land as rows with Apply and Dismiss and as underlines in the text; Stop ends
 // a check that is still running; Discuss in chat opens the chat with the
@@ -51,18 +52,21 @@ const STREAM = [
       const ai = p.querySelector(".doc-prose-ai");
       return {
         open: !p.classList.contains("hidden"),
-        run: run ? run.textContent.trim() : null,
+        // The run button is icon-only (its words are the aria-label): Stop while a check runs, else Check with AI.
+        run: run ? (/^Stop/.test(run.getAttribute("aria-label") || "") ? "Stop" : /^Check with AI/.test(run.getAttribute("aria-label") || "") ? "Check with AI" : run.textContent.trim()) : null,
         groups,
         status: ai ? ai.querySelector(".doc-prose-ai-line, .notice")?.textContent.trim() : null,
         notice: !!p.querySelector(".doc-prose-ai .notice.notice-warn"),
         settings: !!p.querySelector(".doc-prose-ai-settings"),
         chat: !!p.querySelector(".doc-prose-ai-chat"),
-        aiRows: [...p.querySelectorAll(".doc-prose-row")].filter((r) => r.querySelector(".doc-finding-dot-ai")).length,
+        aiRows: [...p.querySelectorAll(".doc-prose-row")].filter((r) => r.querySelector(".doc-finding-dot[data-kind=\"ai\"]")).length,
         underlines: document.querySelectorAll(".cm-content .cm-finding-ai").length,
       };
     });
 
-  // --- no model: the real server says so ------------------------------------------
+  // --- no model: the end event the server sends when none answers ----------------
+  const NONE = JSON.stringify({ type: "done", count: 0, message: "", ollama_running: false }) + "\n";
+  await page.route("**/ai-check", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson", body: NONE }));
   await page.click(".doc-prose-ai-run");
   await page.waitForFunction(() => docAiCheck.state !== "running", null, { timeout: 15000 }).catch(() => {});
   let p = await panel();
@@ -79,6 +83,7 @@ const STREAM = [
   await page.waitForTimeout(400);
 
   // --- a canned stream: findings land as rows and underlines -------------------------
+  await page.unroute("**/ai-check");
   await page.route("**/ai-check", (route) => route.fulfill({ status: 200, contentType: "application/x-ndjson", body: STREAM }));
   await page.click(".doc-prose-ai-run");
   await page.waitForFunction(() => docAiCheck.state === "done", null, { timeout: 10000 }).catch(() => {});
@@ -88,19 +93,19 @@ const STREAM = [
   ok("and are underlined in the text", p.underlines === 3, J(p.underlines));
   ok("the line says what it found", p.status === "Checked with AI: 3 findings.", p.status);
   const row = await page.evaluate(() => {
-    const r = [...document.querySelectorAll("#doc-prose-panel .doc-prose-row")].find((x) => x.querySelector(".doc-finding-dot-ai"));
+    const r = [...document.querySelectorAll("#doc-prose-panel .doc-prose-row")].find((x) => x.querySelector(".doc-finding-dot[data-kind=\"ai\"]"));
     return {
       words: r.querySelector(".doc-finding-words")?.textContent,
       why: r.querySelector(".doc-finding-why")?.textContent,
       apply: r.querySelector(".doc-prose-fix:not(.doc-prose-dismiss)")?.getAttribute("aria-label"),
       dismiss: r.querySelector(".doc-prose-dismiss")?.getAttribute("aria-label"),
-      dot: getComputedStyle(r.querySelector(".doc-finding-dot-ai")).backgroundColor,
+      dot: getComputedStyle(r.querySelector(".doc-finding-dot[data-kind=\"ai\"]")).backgroundColor,
     };
   });
   ok("a row is the words, the reason, Apply and Dismiss", row.words && row.why === "missing apostrophe" && /It.s a good plan/.test(row.apply || "") && row.dismiss === "Dismiss this finding", J(row));
   // Apply the first.
   await page.evaluate(() => {
-    const r = [...document.querySelectorAll("#doc-prose-panel .doc-prose-row")].find((x) => x.querySelector(".doc-finding-dot-ai"));
+    const r = [...document.querySelectorAll("#doc-prose-panel .doc-prose-row")].find((x) => x.querySelector(".doc-finding-dot[data-kind=\"ai\"]"));
     r.querySelector(".doc-prose-fix:not(.doc-prose-dismiss)").click();
   });
   await page.waitForTimeout(400);
@@ -108,7 +113,7 @@ const STREAM = [
   p = await panel();
   ok("Apply writes the fix and the row goes", text.includes("It's a good plan.") && p.aiRows === 2, J({ rows: p.aiRows }));
   await page.evaluate(() => {
-    const r = [...document.querySelectorAll("#doc-prose-panel .doc-prose-row")].find((x) => x.querySelector(".doc-finding-dot-ai"));
+    const r = [...document.querySelectorAll("#doc-prose-panel .doc-prose-row")].find((x) => x.querySelector(".doc-finding-dot[data-kind=\"ai\"]"));
     r.querySelector(".doc-prose-dismiss").click();
   });
   await page.waitForTimeout(300);
@@ -139,9 +144,10 @@ const STREAM = [
 
   // --- Discuss in chat ----------------------------------------------------------------
   await page.click(".doc-prose-ai-chat");
-  await page.waitForTimeout(800);
+  await page.waitForFunction(() => !document.getElementById("tab-chat")?.classList.contains("hidden"), null, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(400);
   const chat = await page.evaluate(() => ({
-    tab: localStorage.getItem("activeTab") || document.querySelector(".tab-page:not(.hidden)")?.id,
+    tab: document.querySelector(".tab-page:not(.hidden)")?.id,
     input: document.getElementById("chat-input")?.value || "",
     chips: (typeof attachedDocuments !== "undefined" ? attachedDocuments : []).map((d) => d.name),
     nudge: document.getElementById("chat-nudge")?.textContent.trim() || "",

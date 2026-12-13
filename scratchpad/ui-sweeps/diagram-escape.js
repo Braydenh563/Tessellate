@@ -101,7 +101,8 @@ modes["sheet-escape"] = () => {
   await page.click('[aria-label="Blocks list"]');
   await page.waitForSelector(".sheet-overlay .dgm-block");
   await page.focus('.sheet-overlay .dgm-block[data-key="n:A"]');
-  await page.click(".sheet-overlay .dgm-block[data-key=\"n:A\"] >> text=Connect to");
+  // The words "Connect to…" are hidden on a phone (the button is its arrow icon, named by aria-label), so press the button.
+  await page.click(".sheet-overlay .dgm-block[data-key=\"n:A\"] .dgm-connect");
   await page.waitForSelector(".confirm-overlay:not(.hidden)", { timeout: 5000 }).catch(() => {});
   await page.keyboard.press("Escape");
   await page.waitForTimeout(600);
@@ -206,7 +207,7 @@ const lr = tall.replace("TD", "LR");
 
 };
 modes["open-new"] = () => {
-const W = Number(process.argv[2] || 390), touch = W < 600;
+const W = Number(process.argv[3] || 390), touch = W < 600;
 (async () => {
   const { browser, page } = await boot({ viewport: { width: W, height: touch ? 844 : 900 }, ...(touch ? { hasTouch: true, isMobile: true } : {}) });
   await page.evaluate(async () => {
@@ -219,13 +220,15 @@ const W = Number(process.argv[2] || 390), touch = W < 600;
   await page.waitForSelector(".dgm-picture", { timeout: 12000 });
   await page.waitForTimeout(1500);
   const out = { W };
+  // On a phone the documents list is a slide-over panel (-320px at rest), so a person opens it before pressing New diagram.
+  if (touch) { await page.tap('[aria-label="Documents list"]'); await page.waitForTimeout(800); }
   out.btn = await page.evaluate(() => {
     const b = document.getElementById("doc-new-diagram");
     if (!b) return null;
     const r = b.getBoundingClientRect();
     const chain = [];
     for (let e = b; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || e.classList.contains("hidden") || e.hidden) chain.push(e.id || e.className.toString().slice(0, 30)); }
-    return { rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hiddenBy: chain, inView: r.width > 0 && r.top >= 0 && r.top < innerHeight };
+    return { rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hiddenBy: chain, inView: r.width > 0 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.top < innerHeight };
   });
   // the library door
   out.nav = await page.evaluate(() => [...document.querySelectorAll("#phone-tab-dock button, #phone-tab-dock a")].map((e) => (e.getAttribute("aria-label") || e.textContent).trim().slice(0, 20)));
@@ -655,13 +658,17 @@ const W = Number(process.argv[3] || 1440);
   }, src);
   await page.waitForSelector(".dgm-picture .md-mermaid-img", { timeout: 15000 });
   const text = () => page.evaluate(() => (typeof docText === "function" ? docText() : currentDoc?.content));
+  // Since 1679 m the kinds are one Kind button (`.dgm-kindbtn`) that opens a menu of nine, and a switch over blocks asks first.
   const read = async () => ({
-    kinds: await page.evaluate(() => [...document.querySelectorAll(".dgm-kinds button")].map((b) => b.textContent + (b.getAttribute("aria-pressed") === "true" ? "*" : ""))),
+    kinds: await page.evaluate(() => [...document.querySelectorAll(".dgm-kindbtn .dgm-kindword")].map((b) => b.textContent)),
     head: (await text()).split("\n")[0],
-    box: await page.evaluate(() => document.querySelector(".dgm-kinds")?.getBoundingClientRect().toJSON()),
+    box: await page.evaluate(() => document.querySelector(".dgm-kindbtn")?.getBoundingClientRect().toJSON()),
   });
+  await page.waitForSelector(".dgm-kindbtn", { timeout: 15000 });
   const out = { start: await read() };
-  await page.click('.dgm-kinds button[data-kind="sequence"]');
+  await page.click(".dgm-kindbtn");
+  await page.click(".dgm-kindmenu .menu-item:has-text('Sequence')");
+  await page.click(".confirm-overlay:not(.hidden) button:has-text('Switch')");
   await page.waitForTimeout(1500);
   out.sequence = await read();
   await page.keyboard.press("Control+z");

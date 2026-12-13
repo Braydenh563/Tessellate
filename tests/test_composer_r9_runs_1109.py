@@ -4,8 +4,7 @@ Seed: `tests/_seed_r9_1109.py`."""
 
 from __future__ import annotations
 
-import time
-
+from tests._clock import cpu_now
 import pytest
 
 import tests._seed_r9_1109 as sd
@@ -49,6 +48,6 @@ def test_a_month_no_line_names_says_so(ask):
 def test_a_long_question_is_read_in_bounded_time():
     out = type("O", (), {"lines": [], "parts": [], "grounding": []})()
     for q in ("which holiday is better in " + "a " * 25_000, "what was my " + " " * 50_000 + "fastest run", "compare my " + " " * 50_000 + "two runs"):
-        start = time.perf_counter()
+        start = cpu_now()
         composer_tally.answer(out, q, [])
-        assert time.perf_counter() - start < 0.5
+        assert cpu_now() - start < 0.5

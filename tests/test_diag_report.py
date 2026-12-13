@@ -205,3 +205,14 @@ def test_a_long_frame_in_apijsons_continuation_names_the_path_and_the_awaiting_c
     assert out["hit"].startswith("app.js Response.json.then 500ms (forced layout 400ms)")
     assert "[apiJson /entries from notes-list.js loadNotes]" in out["hit"]
     assert "apiJson" not in out["miss"], "an answer outside the frame is not blamed"
+
+
+def test_a_slow_request_says_whether_the_browser_or_the_server_held_it():
+    """Lane LG (the owner's Windows log: `request 3115ms /utilities/units`, a
+    handler that answers in milliseconds here): the row splits the time into
+    the browser's queue, the server's first byte and the body."""
+    out = run(
+        "[lagRequestSplit({ startTime: 100, requestStart: 2900, responseStart: 3150, responseEnd: 3215 }), lagRequestSplit({ startTime: 5, requestStart: 0, responseStart: 0, responseEnd: 9 })]",
+        ("diag-report.js", "lag-watch.js"),
+    )
+    assert out == [{"queued_ms": 2800, "server_ms": 250, "read_ms": 65}, {}]

@@ -4,7 +4,6 @@ decisions 31 and 41; the engine probe's intent table, 2026-10-10)."""
 from __future__ import annotations
 
 import json
-import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -16,6 +15,13 @@ from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import SUITE_NOW, cpu_time, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 SEED = json.loads((Path(__file__).parent / "fixtures" / "composer" / "phase6_seed.json").read_text(encoding="utf-8"))
 TODAY = date.fromisoformat(SEED["today"])
@@ -145,6 +151,9 @@ def test_a_tag_keeps_the_answer_to_its_notes():
         ("how many days since 1 March", "Sunday 1 March 2026 was 219 days ago."),
         ("what day is 25 December", "25 December 2026 is a Friday."),
         ("what date is it in 3 weeks", "3 weeks from today is Tuesday 27 October 2026."),
+        ("what is the date in 10 days", "10 days from today is Friday 16 October 2026."),
+        ("10 days from today", "10 days from today is Friday 16 October 2026."),
+        ("what was the date 2 weeks ago", "2 weeks ago is Tuesday 22 September 2026."),
         ("5 kg to miles", "Kilograms and miles measure different things (mass and length), so one does not convert to the other."),
     ],
 )
@@ -172,9 +181,9 @@ def test_chance_is_in_range_and_the_same_for_a_salt():
     ["what is __import__('os').system('ls')", "what is 9**9**9", "what is 10 ** 1000", "what is (1).__class__", "calculate 2 ** 99999999"],
 )
 def test_hostile_sums_are_refused_quickly(hostile):
-    started = time.perf_counter()
-    assert utilities.answer(hostile, NOW) is None
-    assert time.perf_counter() - started < 0.05
+    with cpu_time() as cpu:  # compute-bound: a refused sum must not evaluate the power
+        assert utilities.answer(hostile, NOW) is None
+    assert cpu.took < 0.05
 
 
 @pytest.mark.parametrize("question", ["what is the capital of Peru", "how many days until the dentist", "what time is the dentist"])
@@ -184,7 +193,10 @@ def test_not_a_utility(question):
 
 def test_the_weather_is_said_not_known_never_guessed():
     result = composer.compose("what's the weather like", [], today=TODAY)
-    assert result["text"] == composer.PHRASES["utility_weather"] and result["shape"] == "utility"
+    #: Intent moved (CHAT_PLAN step 11, L-chat-40): the weather is out of domain, so the same line is
+    #: followed by what the app can do; it still guesses nothing.
+    assert result["text"].startswith(composer.PHRASES["utility_weather"]) and result["shape"] == "utility"
+    assert "I answer from your notes" in result["text"]
 
 
 # --- the route ------------------------------------------------------------------------

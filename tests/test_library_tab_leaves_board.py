@@ -2,9 +2,9 @@
 (INBOX 516). The board is drawn inside the Library tab, so `switchTab` to the
 tab already showing changed nothing. `scratchpad/ui-sweeps/libtab.js`: board
 and map both open before the press, the landing after it."""
-from pathlib import Path
+from tests._app_js import frontend_text
 
-JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+JS = frontend_text("phone-shell.js")
 
 
 def test_the_tab_press_closes_an_open_board():

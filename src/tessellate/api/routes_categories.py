@@ -26,12 +26,10 @@ from collections import Counter
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError
 from tessellate.ai.tools.categories import _create_category, _merge_categories
-from tessellate.core.database import Entry
 from tessellate.core import deps
 from tessellate.core.deps import get_session
 from tessellate.entry import manager, moving
@@ -95,6 +93,9 @@ class MoveBody(BaseModel):
     category: str = Field(min_length=1, max_length=100)
     #: An undo's own: how the notes were filed before the move it reverses.
     user_filed: bool | None = None
+    #: An undo's own too: who filed them (`previous[].filing_state`). Never
+    #: `pending`, which would start the composer's poller on a settled note.
+    filing_state: str | None = Field(default=None, pattern="^(done|failed|auto|standin|words)$")
 
 
 class SplitBody(BaseModel):
@@ -124,13 +125,11 @@ def _same_space(source, target) -> None:  # noqa: ANN001
         )
 
 
-def _ids_in(session: Session, category_id: int) -> list[int]:
-    return list(session.scalars(select(Entry.id).where(Entry.category_id == category_id)))
-
-
-def _move(session: Session, entries: list, name: str, user_filed: bool | None = None) -> list[dict]:
+def _move(
+    session: Session, entries: list, name: str, user_filed: bool | None = None, filing_state: str | None = None
+) -> list[dict]:
     """Move notes into a category by name (made if new); `entry/moving.py`."""
-    return moving.to_category(session, entries, name, user_filed)
+    return moving.to_category(session, entries, name, user_filed, filing_state)
 
 
 #: Same reasoning as the tag list: this feeds the sidebar and every filing
@@ -164,8 +163,8 @@ def create_category(body: CreateBody, session: Session = Depends(get_session)) -
 @router.post("/move")
 def move_notes(body: MoveBody, session: Session = Depends(get_session)) -> dict:
     """Move chosen notes into a category, made if it does not exist yet."""
-    entries = list(session.scalars(select(Entry).where(Entry.id.in_(body.entry_ids), Entry.is_deleted == False)))  # noqa: E712
-    previous = _move(session, entries, body.category.strip(), body.user_filed)
+    entries = categories_repo.live_notes(session, body.entry_ids)
+    previous = _move(session, entries, body.category.strip(), body.user_filed, body.filing_state)
     return {"category": body.category.strip(), "moved": len(previous), "previous": previous}
 
 
@@ -175,7 +174,7 @@ def merge_category(category_id: int, body: MergeBody, session: Session = Depends
     source = _existing_category(session, category_id)
     target = _existing_category(session, body.into)
     _same_space(source, target)
-    moved_ids = _ids_in(session, source.id)
+    moved_ids = categories_repo.note_ids_in(session, source.id)
     try:
         result = _merge_categories(session, {"from": source.name, "into": target.name})
     except ToolError as exc:
@@ -187,9 +186,7 @@ def merge_category(category_id: int, body: MergeBody, session: Session = Depends
 def split_category(category_id: int, body: SplitBody, session: Session = Depends(get_session)) -> dict:
     """Move the chosen notes of this category into a new (or existing) one."""
     source = _existing_category(session, category_id)
-    entries = list(
-        session.scalars(select(Entry).where(Entry.id.in_(body.entry_ids), Entry.category_id == source.id))
-    )
+    entries = categories_repo.notes_in(session, source.id, body.entry_ids)
     previous = _move(session, entries, body.name.strip())
     return {"from": source.name, "name": body.name.strip(), "moved_ids": [p["id"] for p in previous]}
 
@@ -216,18 +213,8 @@ SPLIT_MAX_NOTES = 60
 logger = logging.getLogger("tessellate.categories")
 
 
-def _ai_groups(source, entries: list) -> list[dict] | None:
-    """The utility model's split, or None when it is off or answers nonsense.
-
-    Only note ids that are really in the category survive, each note in one
-    group, a group needs two notes, and a name is trimmed to what a category
-    name may be. Anything else falls back to the tags, which never need the
-    model.
-    """
-    ollama = deps.get_ollama()
-    if not ollama.is_running() or not entries:
-        return None
-    shown = entries[:SPLIT_MAX_NOTES]
+def _ask_split(ollama, source, shown: list) -> str | None:
+    """The model's raw answer to the split prompt, or None when the call fails."""
     lines = "\n".join(
         f"{e.id}: {' '.join((manager_text.readable_content(e) or '').split())[:SPLIT_NOTE_CHARS]}" for e in shown
     )
@@ -242,18 +229,26 @@ def _ai_groups(source, entries: list) -> list[dict] | None:
     except Exception:  # noqa: BLE001  # any model failure falls back to tags
         logger.warning("the AI split proposal failed", exc_info=True)
         return None
-    text = reply.get("content", "") if isinstance(reply, dict) else ""
-    found = re.search(r"\{.*\}", text or "", re.S)
+    return (reply.get("content", "") if isinstance(reply, dict) else "") or ""
+
+
+def _split_json(text: str) -> list | None:
+    """The `groups` list inside the model's text, or None when it is not there."""
+    found = re.search(r"\{.*\}", text, re.S)
     try:
         raw = json.loads(found.group(0)) if found else None
     except ValueError:
         raw = None
     if not isinstance(raw, dict) or not isinstance(raw.get("groups"), list):
         return None
-    valid = {e.id for e in shown}
+    return raw["groups"]
+
+
+def _clean_groups(raw_groups: list, valid: set[int]) -> list[dict]:
+    """Keep real ids, each note in one group, a group of two or more, a trimmed name."""
     used: set[int] = set()
     groups = []
-    for group in raw["groups"]:
+    for group in raw_groups:
         if not isinstance(group, dict):
             continue
         name = " ".join(str(group.get("name") or "").split())[:100]
@@ -262,7 +257,42 @@ def _ai_groups(source, entries: list) -> list[dict] | None:
         if name and len(ids) >= SPLIT_MIN_GROUP:
             used.update(ids)
             groups.append({"name": name, "entry_ids": ids})
-    return groups or None
+    return groups
+
+
+def _ai_groups(source, entries: list) -> list[dict] | None:
+    """The utility model's split, or None when it is off or answers nonsense.
+
+    Only note ids that are really in the category survive, each note in one
+    group, a group needs two notes, and a name is trimmed to what a category
+    name may be. Anything else falls back to the tags, which never need the
+    model.
+    """
+    ollama = deps.get_ollama()
+    if not ollama.is_running() or not entries:
+        return None
+    shown = entries[:SPLIT_MAX_NOTES]
+    text = _ask_split(ollama, source, shown)
+    raw_groups = _split_json(text) if text is not None else None
+    if raw_groups is None:
+        return None
+    return _clean_groups(raw_groups, {e.id for e in shown}) or None
+
+
+def _tag_groups(entries: list) -> list[dict]:
+    """Groups by the notes' own tags: each note to its most shared tag, a group of at least two, largest first."""
+    tags_of = {e.id: [t.lower() for t in manager.entry_tags(e)] for e in entries}
+    shared = Counter(t for tags in tags_of.values() for t in set(tags))
+    useful = {t for t, n in shared.items() if SPLIT_MIN_GROUP <= n < len(entries)}
+    groups: dict[str, list[int]] = {}
+    for entry in entries:
+        mine = [t for t in tags_of[entry.id] if t in useful]
+        if mine:
+            best = max(mine, key=lambda t: (shared[t], t))
+            groups.setdefault(best, []).append(entry.id)
+    kept = [{"name": name, "entry_ids": ids} for name, ids in groups.items() if len(ids) >= SPLIT_MIN_GROUP]
+    kept.sort(key=lambda g: (-len(g["entry_ids"]), g["name"]))
+    return kept
 
 
 @router.post("/{category_id}/split/propose")
@@ -282,25 +312,13 @@ def propose_split(
     apply.
     """
     source = _existing_category(session, category_id)
-    entries = list(
-        session.scalars(select(Entry).where(Entry.category_id == source.id, Entry.is_deleted == False))  # noqa: E712
-    )
+    entries = categories_repo.notes_in(session, source.id)
     if ai:
         proposed = _ai_groups(source, entries)
         if proposed:
             grouped = {i for g in proposed for i in g["entry_ids"]}
             return {"from": source.name, "groups": proposed, "rest": len(entries) - len(grouped), "basis": "ai"}
-    tags_of = {e.id: [t.lower() for t in manager.entry_tags(e)] for e in entries}
-    shared = Counter(t for tags in tags_of.values() for t in set(tags))
-    useful = {t for t, n in shared.items() if SPLIT_MIN_GROUP <= n < len(entries)}
-    groups: dict[str, list[int]] = {}
-    for entry in entries:
-        mine = [t for t in tags_of[entry.id] if t in useful]
-        if mine:
-            best = max(mine, key=lambda t: (shared[t], t))
-            groups.setdefault(best, []).append(entry.id)
-    kept = [{"name": name, "entry_ids": ids} for name, ids in groups.items() if len(ids) >= SPLIT_MIN_GROUP]
-    kept.sort(key=lambda g: (-len(g["entry_ids"]), g["name"]))
+    kept = _tag_groups(entries)
     grouped = {i for g in kept for i in g["entry_ids"]}
     return {
         "from": source.name,
@@ -344,7 +362,7 @@ def delete_category(
     """Remove a category; its notes move to `into`, or survive as Uncategorised."""
     category = _existing_category(session, category_id)
     name = category.name
-    moved_ids = _ids_in(session, category.id)
+    moved_ids = categories_repo.note_ids_in(session, category.id)
     if into is not None:
         target = _existing_category(session, into)
         if target.id == category.id:

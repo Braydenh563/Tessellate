@@ -13,9 +13,10 @@ decision, 2026-10-11).
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-EDITOR = (ROOT / "frontend" / "js" / "editor.js").read_text(encoding="utf-8")
+EDITOR = frontend_text("editor.js")
 CSS = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
 
 

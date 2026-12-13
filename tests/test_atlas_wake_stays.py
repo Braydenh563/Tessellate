@@ -12,10 +12,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 ATLAS = (ROOT / "frontend" / "js" / "atlas.js").read_text(encoding="utf-8")
-AVATARS = (ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8")
+AVATARS = frontend_text("avatars.js")
 
 
 def _fn(src: str, head: str) -> str:

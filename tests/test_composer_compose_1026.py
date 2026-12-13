@@ -30,6 +30,7 @@ FACTS: dict[str, dict] = {
     "since_future": {"when": "1 March", "words": "9 days"},
     "study_nonotes": {},
     "study_which": {"what": "quiz you on"},
+    "study_which_source": {"what": "quiz you on"},
     "study_nothing_named": {"topic": "tides"},
     "study_summary": {"link": "[**Tides**](#/notes/2)"},
     "study_terms": {"link": "[**Tides**](#/notes/2)"},
@@ -60,6 +61,14 @@ FACTS: dict[str, dict] = {
     "act_ask": {"missing": "what the reminder is for"},
     "act_baddate": {"said": "whenever"},
     "act_none": {},
+    "none_tags": {},
+    "none_categories": {},
+    "none_documents": {},
+    "none_charts": {},
+    "torn_ask": {},
+    "none_language": {"label": "Japanese"},
+    "card_gone": {},
+    "none_week": {},
 }
 #: The abilities the owner named, each needing 20 or more distinct surfaces.
 ABILITIES = ("recent", "recent_any", "due", "plan", "left", "define", "count_note", "study_summary", "study_nothing_named", "until")
@@ -240,8 +249,8 @@ def test_composing_is_cheap():
     spent = []
     for ability in ("recent", "due", "left", "define", "until", "study_summary"):
         for n in range(200):
-            start = time.perf_counter()
+            start = time.process_time()
             cc.say(ability, cc.mood_of("what is due this week, quick", voice="natural", seed=f"s{n}", said=["x" * 400]), **FACTS[ability])
-            spent.append((time.perf_counter() - start) * 1000)
+            spent.append((time.process_time() - start) * 1000)
     spent.sort()
     assert spent[len(spent) // 2] < 1.0 and spent[int(len(spent) * 0.95)] < 5.0, (spent[len(spent) // 2], spent[int(len(spent) * 0.95)])

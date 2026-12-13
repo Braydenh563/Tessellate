@@ -12,13 +12,12 @@ of notes from one of them.
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from tests._app_js import frontend_text
 
-DASHBOARD = Path(__file__).resolve().parent.parent / "frontend" / "js" / "dashboard.js"
 
 
 def _description(key: str) -> str:
-    text = DASHBOARD.read_text(encoding="utf-8")
+    text = frontend_text("dashboard.js")
     match = re.search(rf'"?{re.escape(key)}"?: \{{ title: "[^"]*", description: "([^"]*)"', text)
     assert match, f"the {key!r} widget is no longer in the widget table"
     return match.group(1)

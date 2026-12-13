@@ -19,10 +19,12 @@ from pathlib import Path
 
 import pytest
 from tests import _js_scope
+from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend/js"
-SRC = (JS / "utility-tools.js").read_text(encoding="utf-8")
+SRC = unwrapped((JS / "utility-tools.js").read_text(encoding="utf-8"))
 CLOCK_PART = SRC[: SRC.index("//: The text a palette command acts on")]
 
 NODE = shutil.which("node")
@@ -43,7 +45,7 @@ class FakeDate extends Date {
   static now() { return now; }
 }
 const sandbox = {
-  prefsCache: {}, authToken: () => 'token', performance: { now: () => 1000 },
+  prefsCache: {}, clockOptions: () => ({}), authToken: () => 'token', performance: { now: () => 1000 },
   $: (id) => (id === 'lock-overlay' ? null : chip),
   setLabel: (el, text) => { chip.label = text; },
   toast: (t) => toasts.push(t),
@@ -62,8 +64,8 @@ const sandbox = {
     get: (k, d) => (store.has(k) ? store.get(k) : d),
     remove: (k) => store.delete(k),
   },
-  setInterval: (fn) => { const id = nextTimer++; timers.set(id, fn); return id; },
-  clearInterval: (id) => timers.delete(id),
+  //: The shared one-second clock (prefs.js `secondTick`): each added paint is one entry in `timers`.
+  secondTick: { add: (fn) => timers.set(fn, fn), remove: (fn) => timers.delete(fn) },
   setTimeout: () => nextTimer++,
   clearTimeout: () => {},
   document: { addEventListener() {} },
@@ -129,13 +131,13 @@ def test_a_set_an_alarm_row_opens_the_alarm_tab():
 
 
 def test_chat_s_slash_menu_runs_the_row_and_says_it_opens_a_panel():
-    editor = (JS / "editor.js").read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     # `tool.open(` takes the chat field as its target for the Diagram builder (1588), so the call has an argument now
     assert 'hint: "opens a panel"' in editor and "afterPress(() => tool.open(" in editor
 
 
 def test_the_palette_timer_rows_open_the_panel_too():
-    palette = _js_scope.unwrapped((JS / "app-palette.js").read_text(encoding="utf-8"))
+    palette = _js_scope.unwrapped_whole(JS / "app-palette.js")
     row = palette[palette.index("function utilityPaletteRows"):][:1800]
     assert "openClockPanel" in row and "startUtilityTimer(minutes)" in row, "a typed length starts that timer and shows it"
     assert "opens the Clock" in row.split("run:")[0], "the row says where the timer shows"
@@ -284,7 +286,7 @@ def test_the_dashboard_line_reads_the_same_clocks():
 
 
 def test_the_focus_widget_has_a_row_for_the_clocks_and_opens_the_panel():
-    dash = (JS / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     widget = dash[dash.index("async function renderFocusTimerWidget"):][:6000]
     assert 'ensureModule("utilities").then(() => utilityOps.focusRow(body))' in widget
     row = SRC[SRC.index("function focusRow"):][:900]
@@ -303,3 +305,21 @@ def test_the_panel_is_a_movable_modeless_sheet_with_three_tabs():
 
 def test_a_stopped_clock_still_offers_undo_from_the_panel():
     assert "stopUtilityClock(find())" in SRC[SRC.index("function openClockPanel"):]
+
+
+# L586: the Clock panel's head carries a '?' popover (data-help-for) for the Timer and Stopwatch tabs;
+# Count words has no surface of its own (a palette row that toasts), so its help is the Guide topic.
+def test_the_clock_panel_head_has_a_help_popover_naming_each_tab():
+    assert 'help.setAttribute("data-help-for", "clock-help")' in SRC
+    assert 'body.id = "clock-help"' in SRC
+    help_lines = SRC.split("const CLOCK_HELP = [", 1)[1].split("];", 1)[0]
+    for lead in ('"Timer: ', '"Stopwatch: ', '"Alarm: '):
+        assert lead in help_lines, lead
+
+
+def test_count_words_and_the_clock_have_guide_topics():
+    from tessellate.ai import help_topics_more
+
+    topics = {t["id"]: t for t in help_topics_more.MORE_TOPICS}
+    assert "Count words" in topics["count-words"]["body"]
+    assert "stopwatch" in topics["timer"]["body"].lower()

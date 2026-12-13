@@ -13,13 +13,16 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 from tessellate.api.routes_settings import PreferencesBody
 from tests._app_js import frontend_text
 from tests._js_scope import unwrapped
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 ROWS_JS = (ROOT / "frontend" / "js" / "settings-rows.js").read_text(encoding="utf-8")
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 
 
 def test_defaults_are_what_a_fresh_notebook_reads(client):
@@ -108,6 +111,7 @@ NO_ROW = {
     "writing_dictionary": "the dictionary editor (Documents)",
     "link_offer_ignored": "the Ignore answer on a link offer, with its count and reset in Settings, Writing",
     "model_context_windows": "one box per model in Models",
+    "currency_rates": "the Currency rates editor in Search and index",
     "custom_templates": "the Templates pane's list",
     "personas": "the Personas pane's list",
     "custom_themes": "Appearance's saved looks",
@@ -124,9 +128,9 @@ NO_ROW = {
     # Chosen where the work is, not in Settings.
     "active_persona": "the chat's persona picker",
     "dashboard_persona": "the dashboard's persona picker",
-    "response_mode": "the chat's mode picker",
     "spelling_variant": "the document editor's writing panel",
     "grammar_check": "the document editor's writing panel",
+    "prose_kinds_off": "the document editor's writing panel",
     "agent_activity_notices": "the agent activity panel",
     "tools_enabled": "the chat's agent switch",
     "search_provider": "radio rows drawn from the server's engine list",
@@ -217,6 +221,22 @@ def test_import_merges_personas_and_templates_by_name(client):
     assert [p["name"] for p in client.get("/preferences").json()["personas"]] == ["Coach", "Editor"]
 
 
+@pytest.mark.parametrize(
+    "key,field",
+    [("custom_templates", "content"), ("skills", "prompt")],
+)
+def test_import_merges_templates_and_skills_by_name_not_replaces(client, key, field):
+    """L588: each of the three merged lists (skills, personas, templates) keeps
+    what the notebook has and adds or overwrites by name; personas have their own test above."""
+    client.put("/preferences", json={key: [{"name": "Keep", field: "old keep"}, {"name": "Same", field: "old same"}]})
+    exported = client.get("/preferences/export").json()
+    exported["preferences"] = {key: [{"name": "same", field: "new same"}, {"name": "Added", field: "added"}]}
+    result = client.post("/preferences/import", json=exported).json()
+    assert result["applied"] == [key]
+    got = {item["name"].lower(): item[field] for item in client.get("/preferences").json()[key]}
+    assert got == {"keep": "old keep", "same": "new same", "added": "added"}
+
+
 # A found setting lands on its control (OPEN ledger 1407).
 
 def _fn(text: str, name: str) -> str:
@@ -228,3 +248,18 @@ def test_1407_a_found_setting_lands_on_its_control():
     body = _fn(frontend_text("settings-find.js"), "openSettingRow")
     assert 'pick(el.closest(".setting-row"))' in body
     assert '[aria-checked="true"], [aria-pressed="true"], button:not([disabled])' in body
+
+
+def test_l422_a_label_outside_a_row_lands_on_the_control_that_follows_it():
+    """"Palette" is a `.setting-label` followed by `#palette-grid`, no `.setting-row`
+    around them: focus fell on the label's div (measured: 1 of 170 rows)."""
+    body = _fn(frontend_text("settings-find.js"), "openSettingRow")
+    assert "el.nextElementSibling" in body
+
+
+def test_l447_a_deep_link_is_finished_when_its_smooth_scroll_ends():
+    """At 390 the pane grew under a smooth scroll and the row stayed off screen
+    (measured 8,561px down after a reopen); the end of the scroll re-aims it."""
+    text = frontend_text("settings.js")
+    block = text[text.index("flashRevealed(target);") :][:900]
+    assert '"scrollend"' in block and 'block: "center"' in block

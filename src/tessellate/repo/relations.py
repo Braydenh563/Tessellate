@@ -16,7 +16,7 @@ from __future__ import annotations
 from sqlalchemy import Row, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
-from tessellate.core.database import Entry, EntryLink
+from tessellate.core.database import DerivedTension, Entry, EntryLink
 from tessellate.repo import NotFound
 
 MISSING = "That link could not be found."
@@ -95,6 +95,13 @@ def touching_any(session: Session, ids: set[int]) -> list[tuple[int, int]]:
     ]
 
 
+def reasons_touching(session: Session, ids: set[int]) -> list[tuple[int, int, str | None]]:
+    """(source, target, stored reason) of every link with an end in `ids`, newest first."""
+    query = select(EntryLink.source_entry_id, EntryLink.target_entry_id, EntryLink.reason)
+    where = or_(EntryLink.source_entry_id.in_(ids), EntryLink.target_entry_id.in_(ids))
+    return [(a, b, r) for a, b, r in session.execute(query.where(where).order_by(EntryLink.id.desc())).all()]
+
+
 def wiki_sources(session: Session, target_id: int) -> list[int]:
     """The notes whose stored `[[wiki]]` link lands on this one, whatever the
     link text said (a prefix of the name resolves too)."""
@@ -144,3 +151,8 @@ def count_live(session: Session) -> int:
         )
         or 0
     )
+
+
+def tension_pairs(session: Session) -> list[str]:
+    """The key of every pair already in the tensions table, whatever became of it."""
+    return list(session.scalars(select(DerivedTension.pair)))

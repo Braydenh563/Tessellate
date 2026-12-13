@@ -28,7 +28,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._layers import Z_DECL, resolve_z, z_in
+
 from tests._css_paths import css_text
+from tests._app_js import frontend_text
 
 INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 
@@ -206,16 +209,17 @@ def test_the_dock_lays_itself_out_by_its_own_width():
     assert ".chat-dock {\n  container: chat-dock / inline-size;\n}" in css
     for query in (
         "@container chat-dock (width < 47rem)",
-        "@container chat-dock (width < 35rem)",
+        "@container chat-dock (width < 56rem)",
+        "@container chat-dock (width < 44rem)",
         "@container chat-dock (width < 27rem)",
         "@container chat-dock (width < 24rem)",
     ):
         assert query in css, query
     # The icon-only toggles keep their words (the accessible names): `font-size: 0`
     # keeps text in the accessibility tree, `display: none` would drop it.
-    # They go icon-only under 35rem (was 24rem) so the mode group keeps their
-    # line with the web panel open (wrap/zoom sweep, 2026-11-11).
-    narrow = css[css.index("@container chat-dock (width < 35rem)"):]
+    # They go icon-only under 56rem (was 35rem, 24rem before) so the mode group keeps their
+    # line with the web panel open (wrap/zoom sweep, 2026-11-11; the dock at thinner widths, 2026-12-13).
+    narrow = css[css.index("@container chat-dock (width < 56rem)"):]
     assert "font-size: 0;" in narrow[: narrow.index("\n}\n")]
     # The old window-width rule is not back.
     old = "@media (max-width: 819.98px) {\n  /* One line, because five controls"
@@ -233,9 +237,9 @@ def test_the_companion_is_under_every_popup_and_a_dock_popup_is_over_it():
     def z(selector: str) -> int:
         for hit in re.finditer(r"^" + re.escape(selector) + r" \{", css, re.M):
             block = css[hit.start():]
-            found = re.search(r"z-index:\s*(\d+)", block[: block.index("}")])
+            found = Z_DECL.search(block[: block.index("}")])
             if found:
-                return int(found.group(1))
+                return resolve_z(None, found.group(1))
         raise AssertionError(f"{selector} has no z-index rule")
 
     band = z("#nm-buddy-band")
@@ -243,7 +247,7 @@ def test_the_companion_is_under_every_popup_and_a_dock_popup_is_over_it():
     lift = css[css.index(".chat-dock:has(#note-picker-panel:not(.hidden)"):]
     lift = lift[: lift.index("}")]
     assert "#chat-dock-more-panel:not(.hidden)" in lift and ".chat-skills-panel:not(.hidden)" in lift
-    assert band < int(re.search(r"z-index:\s*(\d+)", lift).group(1))
+    assert band < z_in(lift)
 
 
 def test_the_settings_gear_takes_the_icon_button_corner_not_a_circle():
@@ -262,8 +266,7 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     intentional??" (INBOX 840). It is (CHAT_PLAN 22a), so the fix is
     learnability: the segment's title opens "Agent, app tools only", and the
     first choice of Agent with no model shows one line under the composer."""
-    from tests._app_js import frontend_text
-
+    
     js = frontend_text("status.js")
     assert '"Agent, app tools only. With no model' in js
     assert "function showAgentNoModelHint(" in js and 'prefs.has("agentNoModelHint")' in js

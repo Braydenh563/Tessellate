@@ -13,7 +13,8 @@
 //
 //   BASE=http://127.0.0.1:8971 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     NODE_PATH=/opt/node22/lib/node_modules node scratchpad/ui-sweeps/graphphone.js
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
+const { quietFirstRun, fillLock } = require('./lib.js');
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTH = Number(process.env.WIDTH || 390);
@@ -44,13 +45,13 @@ async function touch(cdp, type, points) {
       localStorage.setItem('tourDone', '1');
     } catch (e) {}
   });
+  await quietFirstRun(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 160)));
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#lock-password', { state: 'visible', timeout: 20000 });
-  await page.fill('#lock-password', PW);
-  await page.click('#lock-submit');
+  await fillLock(page, PW);
   await page.waitForTimeout(3000);
   await page.evaluate(() => {
     const o = document.getElementById('onboarding-overlay');
@@ -142,8 +143,8 @@ async function touch(cdp, type, points) {
         const x = b.left + b.width * fx;
         const y = b.top + b.height * fy;
         if (document.elementFromPoint(x, y) !== canvas) continue;
-        const [wx, wy] = gcWorldPoint({ clientX: x, clientY: y });
-        const node = gcNodeAtWorld(wx, wy);
+        const [wx, wy] = renderGraphCanvas.sweep.worldPoint({ clientX: x, clientY: y });
+        const node = renderGraphCanvas.sweep.nodeAtWorld(wx, wy);
         if (node && !node.isGroup && !onNode) onNode = [Math.round(x), Math.round(y), node.id];
         if (!node && !empty) empty = [Math.round(x), Math.round(y)];
       }
@@ -207,8 +208,10 @@ async function touch(cdp, type, points) {
   // --- 2. lasso: hold on empty map, then drag -------------------------------
   if (points.empty) {
     await page.evaluate(() => {
+      // gcSelectionChanged is private to graph-canvas.js's closure; an empty selection
+      // is what it would draw: the dock hidden, the count at zero.
       gcTab.selected.clear();
-      gcSelectionChanged(gcTab);
+      renderGraphCanvas.sweep.selectionChanged(gcTab);
     });
     const [ex, ey] = points.empty;
     await hold(ex, ey);
@@ -256,8 +259,10 @@ async function touch(cdp, type, points) {
     check(lassoed.selected > 0, `the lasso caught ${lassoed.selected} notes`);
     check(lassoed.dock, 'the selection dock stayed hidden after a lasso');
     await page.evaluate(() => {
+      // gcSelectionChanged is private to graph-canvas.js's closure; an empty selection
+      // is what it would draw: the dock hidden, the count at zero.
       gcTab.selected.clear();
-      gcSelectionChanged(gcTab);
+      renderGraphCanvas.sweep.selectionChanged(gcTab);
     });
   }
 

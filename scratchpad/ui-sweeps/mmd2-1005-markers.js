@@ -42,14 +42,17 @@ const { boot, OUT } = require("./lib.js");
   const press = async (group, label) => {
     await page.evaluate(([g, l]) => {
       const box = [...document.querySelectorAll("#wb-map-markers [role=group]")].find((x) => x.getAttribute("aria-label") === g);
-      const b = [...box.querySelectorAll("button")].find((x) => (x.getAttribute("aria-label") || x.textContent) === l);
+      //: A pick is named "<group> <value>" (whiteboard-map-marks.js `wbMapMarkerSeg`, "Priority 2" or "Priority 1, highest"),
+      //: an icon by itself, and Flag is one toggle named for its state ("Flag off" turns it on).
+      const name = (x) => x.getAttribute("aria-label") || x.textContent;
+      const b = [...box.querySelectorAll("button")].find((x) => [l, `${g} ${l}`].includes(name(x)) || name(x).startsWith(`${g} ${l}, `));
       b.click();
     }, [group, label]);
     await page.waitForTimeout(500);
   };
   await press("Priority", "2");
   await press("Progress", "50%");
-  await press("Flag", "On");
+  await press("Flag", "off");
   await press("Icons", "Star");
   await press("Icons", "Warning");
   const drawn = await page.evaluate((id) => {
@@ -68,7 +71,8 @@ const { boot, OUT } = require("./lib.js");
   check("the topic draws its five marks before the label, inside its box, and says them",
     drawn.shown && drawn.marks === 5 && drawn.label === "Priority 2, 50% done, flagged, star, warning" && drawn.inside && drawn.beforeText,
     JSON.stringify(drawn));
-  check("the popover shows what is set", drawn.pressed === "2,50%,On,Star,Warning", drawn.pressed);
+  //: The pressed chips are named "<group> <value>" (whiteboard-map-marks.js), so a "2" says which 2.
+  check("the popover shows what is set", drawn.pressed === "Priority 2,Progress 50%,Flag on,Star,Warning", drawn.pressed);
   const saved = await page.evaluate(async (id) => {
     const state = await apiJson(`/whiteboard/?board_id=${window.currentBoardId}`);
     const o = state.objects.find((x) => x.id === id);
@@ -84,17 +88,18 @@ const { boot, OUT } = require("./lib.js");
     open: Boolean(document.getElementById("wb-map-markers")),
   }), menuRow.id);
   check("Escape closes it, and Ctrl+Z takes back the last mark", !undone.open && JSON.stringify(undone.markers) === '["star"]', JSON.stringify(undone));
-  // The filter.
+  // The filter: a popover of toggle chips (wbMapChooseMarkerFilter), not a menu.
   await page.evaluate(() => wbMapChooseMarkerFilter());
   await page.waitForTimeout(400);
-  const items = await page.evaluate(() => [...document.querySelectorAll(".pointer-menu-host [role=menuitem], .action-menu:not(.hidden) [role=menuitem]")].map((b) => b.textContent.trim()));
+  const items = await page.evaluate(() => [...document.querySelectorAll(".wb-map-filter-pop button[aria-pressed]")].map((b) => b.textContent.trim()));
   check("Filter by marker lists the markers in use, with counts", items.includes("Priority 2 (1)") && items.includes("Flagged (1)") && items.includes("Star (1)"), JSON.stringify(items));
-  await page.evaluate(() => [...document.querySelectorAll(".pointer-menu-host [role=menuitem], .action-menu:not(.hidden) [role=menuitem]")].find((b) => /Flagged/.test(b.textContent)).click());
+  await page.evaluate(() => [...document.querySelectorAll(".wb-map-filter-pop button[aria-pressed]")].find((b) => /Flagged/.test(b.textContent)).click());
   await page.waitForTimeout(500);
   const filtered = await page.evaluate((id) => {
-    const out = [...document.querySelectorAll(".wb-map-filtered-out")].length;
+    //: Lines into a dimmed topic dim too (whiteboard-map-marks.js): count the topics.
+    const out = [...document.querySelectorAll(".wb-object.wb-map-filtered-out")].length;
     const lit = document.querySelector(`.wb-object[data-id="${id}"]`);
-    const dim = document.querySelector(".wb-map-filtered-out");
+    const dim = document.querySelector(".wb-object.wb-map-filtered-out");
     const bar = document.getElementById("wb-map-filter");
     return {
       out, total: wbMapIndex().nodes.length, litOpacity: getComputedStyle(lit).opacity, dimOpacity: dim ? getComputedStyle(dim).opacity : null,

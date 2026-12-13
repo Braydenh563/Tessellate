@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer, composer_lists, composer_money, recognise
+from tessellate.ai import composer, composer_lists, composer_money, composer_money_kind, recognise
 
 #: The phrasings that carry the names to add; the names are cut word by word
 #: afterwards (one split, so no pattern can divide them two ways: CodeQL).
@@ -25,6 +25,8 @@ _LEADS = (
     re.compile(r"^what do (?:my |the |our )?(?P<terms>\S.*) (?:come to|add up to|total)$", re.I),
     re.compile(r"^how much (?:is|are|do|does|would) (?P<terms>\S.*)$", re.I),
     re.compile(r"^(?P<terms>\S+(?: \S+)? (?:plus|\+) \S.*)$", re.I),
+    #: "how much did the dentist and the car service cost in total": a lookup unless it names two things (L716).
+    re.compile(r"^how much (?:did|do|does|would|will) (?P<terms>\S.*?) cost(?: (?:in total|together|altogether|combined|all up))?$", re.I),
 )
 _JOINERS = frozenset({"and", "plus", "+", "&", ","})
 _TRAILERS = ("come to", "add up to", "cost together", "together", "altogether", "combined", "in total", "all up", "total")
@@ -56,7 +58,7 @@ def _read(question: str) -> tuple[list[list[str]], bool] | None:
             names, together = _terms(m.group("terms"))
             #: "How much is the jacket" is a lookup; a sum needs two names, or
             #: a sum word, or the "together" it said.
-            summed = lead is not _LEADS[3] or len(names) > 1 or together
+            summed = lead not in (_LEADS[3], _LEADS[5]) or len(names) > 1 or together
             return (names, together) if names and summed and all(len(n) < 4 for n in names) else None
     return None
 
@@ -98,7 +100,9 @@ def _items_for(views: list, name: list[str]) -> tuple[list, bool]:
     if not stems:
         return [], False
     if noted := _by_note(views, stems):
-        return _items_in(noted[0]), True
+        #: The first named note that holds an amount: a heading note named for the
+        #: subject now ranks first (L-chat-318) and may hold none ("# Dentist", a booking).
+        return next((items for view in noted if (items := _items_in(view))), []), True
     for view in sorted(views, key=lambda v: v.rank):
         for sentence in view.sentences:
             if composer_money._about(view, sentence, sorted(stems)):  # noqa: SLF001
@@ -217,5 +221,6 @@ def most(out, question: str, views: list, today: date) -> bool:  # noqa: ANN001
 
 def holds_amount(question: str, text: str) -> bool:
     """Whether a note belongs in the pool of a scoped superlative ("the
-    biggest expense in my budget"): it holds an amount, and the ask is one."""
-    return asks_most(question) and any(m[0] == "money" for m in recognise.measures(text))
+    biggest expense in my budget"): it holds an amount, and the ask is one;
+    or a note titled by what a cost or spend ask is about (L-chat-498)."""
+    return (asks_most(question) and any(m[0] == "money" for m in recognise.measures(text))) or composer_money_kind.holds(question, text)

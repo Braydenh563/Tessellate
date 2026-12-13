@@ -12,6 +12,8 @@ async function boot(opts={}) {
   await page.goto(BASE + '/', {waitUntil:'domcontentloaded'});
   await page.waitForSelector('#lock-password', {state:'visible', timeout:20000});
   await page.fill('#lock-password', PW);
+  // First run asks for the password twice (L-general-137).
+  if (await page.isVisible('#lock-password-confirm').catch(() => false)) await page.fill('#lock-password-confirm', PW);
   await page.click('#lock-submit');
   await page.waitForTimeout(3000);
   if (await page.$('#lock-password') && await page.isVisible('#lock-password')) {

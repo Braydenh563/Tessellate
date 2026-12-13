@@ -7,6 +7,7 @@ docs/roadmap/agent-remaining/diagbuild-1107.md.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -24,7 +25,7 @@ STYLE = _js("diagram-style.js")
 
 BAR = _js("diagram-bar.js")
 KINDBAR = _js("diagram-kindbar.js")
-SHELL = _js("phone-shell.js")
+SHELL = frontend_text("phone-shell.js")
 
 
 def test_tab_adds_a_joined_box_only_on_the_last_box_and_never_traps_and_f6_leaves_the_blocks():
@@ -75,7 +76,8 @@ def test_a_press_on_a_kind_puts_focus_back_on_the_kind_bar():
 def test_the_door_opens_on_a_drawn_starter_with_its_first_box_selected_and_clear_in_the_menu():
     # DD-3b: the blank walkthrough was a lesson next to an empty picture.
     door = MERMAID[MERMAID.index("async function diagramDoor") : MERMAID.index("diagramModel.starter =")]
-    assert door.count("source: diagramModel.starter") == 2
+    #: Intent moved (R12, owner 2026-11-12): a text box asks first and New diagram opens an empty builder; the starter stays for the palette door.
+    assert door.count("source: diagramModel.starter") == 1 and door.count('source: "",') == 1
     assert 'source: "flowchart TD"' not in door
     assert 'makeMenuItem("ph:eraser Clear"' in EMBED
     assert "diagramModel.builder.select(S, firstBox.dataset.key, true)" in EMBED
@@ -136,7 +138,7 @@ def test_new_diagram_is_a_palette_row_and_the_coarse_dock_buttons_are_44_px():
 def test_a_note_card_asks_for_the_documents_once_so_its_diagram_embed_resolves():
     # Review 1107: "Embedded: Diagram ..." then "Nothing called ... yet" on the Notes tab, also after a reload: the documents
     # list was empty there. Measured (port 8821): the card now reads "<name>: open the diagram".
-    notes = _js("notes-list.js")
+    notes = frontend_text("notes-list.js")
     assert "if (!docList.length) loadEmbedDocuments();" in notes
     ask = notes[notes.index("function loadEmbedDocuments()") :][:520]
     assert "embedDocumentsAsked" in ask and 'apiPagedList("/documents", DOCUMENTS_PAGE_SIZE)' in ask and "renderEntries();" in ask

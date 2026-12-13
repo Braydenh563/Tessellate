@@ -18,7 +18,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._app_js import with_pieces
+from tests._app_js import with_pieces, frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -27,10 +27,10 @@ ASK = with_pieces("capture-ask.js")
 ATTACH = with_pieces("chat-attach.js")
 #: The turn's own code (chat-attach.js and chat-turn.js), without answer-kit.js,
 #: which holds the client that legitimately says `phase("writing")`.
-ATTACH_OWN = (JS / "chat-attach.js").read_text(encoding="utf-8") + (JS / "chat-turn.js").read_text(encoding="utf-8")
-KIT = (JS / "answer-kit.js").read_text(encoding="utf-8")
+ATTACH_OWN = (JS / "chat-attach.js").read_text(encoding="utf-8") + frontend_text("chat-turn.js")
+KIT = frontend_text("answer-kit.js")
 PALETTE = (JS / "palette.js").read_text(encoding="utf-8")
-HELP = (JS / "help-chat.js").read_text(encoding="utf-8")
+HELP = with_pieces("help-chat.js")
 DOCS = (JS / "documents.js").read_text(encoding="utf-8") + (JS / "documents-ai.js").read_text(encoding="utf-8")
 
 

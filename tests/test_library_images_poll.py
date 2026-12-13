@@ -11,6 +11,7 @@ through, so that is where it has to stop.
 import re
 from pathlib import Path
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -34,13 +35,13 @@ def test_switch_tab_restarts_it_only_when_the_media_sub_tab_is_showing():
 
 
 def test_the_poll_functions_still_exist_in_library_js():
-    lib = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     assert "function startLibraryImagesPoll()" in lib
     assert "function stopLibraryImagesPoll()" in lib
 
 
 def _poll_source() -> str:
-    lib = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     start = lib.index("function startLibraryImagesPoll()")
     return lib[start : lib.index("function stopLibraryImagesPoll()", start)]
 

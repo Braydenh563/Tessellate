@@ -9,6 +9,14 @@ from tessellate.ai import memory, tensions, tools
 from tessellate.core import deps, undo_bin
 from tessellate.core.database import AskTurn, Entry, EntryLink, utcnow
 from tessellate.entry import manager
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 # Ask history and the Ask again chips can be put back (INBOX 898).
@@ -88,7 +96,7 @@ def test_forgetting_a_chip_is_undone_and_redone(ai_client, session):
 
 def test_only_a_forget_marker_can_be_lifted(ai_client, session):
     _asked(ai_client, session, "alpha")
-    from tessellate.core.database import AuditLog
+    from tessellate.core.database_models_more import AuditLog
     from sqlalchemy import select
 
     queried = session.scalar(select(AuditLog).where(AuditLog.action == "queried"))

@@ -1,28 +1,38 @@
 """INBOX 1717: at browser zoom 125 to 200 % (a 1440 window rendered as 1152,
 960, 823 and 720 CSS pixels) bars wrapped onto new lines. The measured list
 comes from `scratchpad/ui-sweeps/zoom1717.js`; this pins the rules that fixed
-what it listed, in the one place they live (the end of 10-responsive.css), so
-a later rewrite of a dock or the top bar cannot quietly bring a wrap back."""
+what it listed, so a later rewrite of a dock or the top bar cannot quietly
+bring a wrap back. They lived at the end of 10-responsive.css until UI plan
+13b (decision 19) moved each beside its component; the band rules of the
+tab strip stay in 10."""
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
+
+from tests._css_paths import FORMER_10, sheets
 
 ROOT = Path(__file__).resolve().parent.parent
-CSS = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
-SECTION = CSS[CSS.index("INBOX 1717") :]
-CLEAN = re.sub(r"/\*.*?\*/", "", SECTION, flags=re.S)
+CSS = sheets(*FORMER_10)
+CLEAN = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+
+
+def has(selector: str, *needles: str) -> bool:
+    """True if one rule whose selector is exactly `selector` holds every needle."""
+    bodies = re.findall(r"(?:^|(?<=[{}]))\s*" + re.escape(selector) + r"\s*\{([^}]*)\}", CLEAN)
+    assert bodies, f"no rule for {selector!r}"
+    return any(all(n in b for n in needles) for b in bodies)
 
 
 def body(selector: str) -> str:
-    """The declarations of the first rule in the 1717 section whose selector is `selector`."""
-    match = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", CLEAN)
-    assert match, f"no rule for {selector!r} in the INBOX 1717 section"
-    return match.group(1)
+    """The declarations of the last rule, in load order, whose selector is exactly `selector`."""
+    bodies = re.findall(r"(?:^|(?<=[{}]))\s*" + re.escape(selector) + r"\s*\{([^}]*)\}", CLEAN)
+    assert bodies, f"no rule for {selector!r}"
+    return bodies[-1]
 
 
 def test_dashboard_find_zone_may_shrink_below_its_prompt():
-    rule = body('.dock[data-dock-name="dashboard"] > .dock-find')
-    assert "min-width: 0" in rule and "flex-basis: 12rem" in rule
+    assert has('.dock[data-dock-name="dashboard"] > .dock-find', "min-width: 0", "flex-basis: 12rem")
 
 
 def test_search_input_does_not_set_the_find_zone_floor():
@@ -30,21 +40,28 @@ def test_search_input_does_not_set_the_find_zone_floor():
         r"@media \(max-width: 1099\.98px\)\s*\{\s*\.dock \.dock-find > \.dock-search > \.search-field-input\s*\{[^}]*width: 0",
         CLEAN,
     )
-    rule = body(".dock .dock-find:has(> .dock-search:only-child),\n  .dock .dock-find:has(> .dock-search):not(:has(> :not(.dock-search, .hidden, :empty)))")
-    assert "flex-basis: 8rem" in rule
+    assert has(".dock .dock-find:has(> .dock-search:only-child),\n  .dock .dock-find:has(> .dock-search):not(:has(> :not(.dock-search, .hidden, :empty)))", "flex-basis: 8rem")
 
 
 def test_quick_access_label_ellipsises_through_the_density_override():
-    rule = body("#tab-dashboard .launch-head .launch-label")
-    assert "flex-shrink: 1" in rule and "text-overflow: ellipsis" in rule and "min-width: 0" in rule
+    assert has("#tab-dashboard .launch-head .launch-label", "flex-shrink: 1", "text-overflow: ellipsis", "min-width: 0")
 
 
 def test_top_bar_keeps_one_row_at_175_percent():
-    """In the existing 940 band (no new breakpoint): the switcher is its icon and the tabs take one padding step less."""
+    """At 823 (175 %) the switcher is its icon and the tabs take one padding step less.
+
+    The name's band moved from 940 to 07's 1099.98 rule (lane WL, 2026-12-13): at 941 to 955
+    its return cost 82px and wrapped the strip; the intent at 823 is unchanged."""
     shell = (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
     band = re.search(r"@media \(max-width: 940px\)\s*\{(.*?)\n\}\n", shell, flags=re.S).group(1)
-    assert re.search(r"header#top-bar \.space-switcher-name\s*\{[^}]*display: none", band)
-    assert re.search(r"#tab-bar button\s*\{[^}]*padding-inline: var\(--space-3\)", band)
+    misc = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    assert re.search(r"@media \(max-width: 1099\.98px\)\s*\{\s*\.space-switcher-name\s*\{\s*display: none", misc)
+    # The tabs' step less is band 2's (10-responsive, later in the cascade): the
+    # 940 band's own padding never applied at any width and left (lane WL).
+    assert "padding-inline" not in re.sub(r"/\*.*?\*/", "", band, flags=re.S)
+    resp = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
+    band2 = resp[resp.index("@media (min-width: 820px) and (max-width: 1199.98px)") :]
+    assert re.search(r"#tab-bar button\s*\{[^}]*padding-inline: var\(--space-2\)", band2)
 
 
 def _between(text: str, start: str) -> str:
@@ -60,27 +77,25 @@ def test_top_bar_keeps_one_row_at_200_percent():
     band = re.search(r"@media \(min-width: 600px\) and \(max-width: 819\.98px\)\s*\{(.*?)\n\}\n", css, flags=re.S).group(1)
     band = re.sub(r"/\*.*?\*/", "", band, flags=re.S)
     assert re.search(r"#tab-bar button:not\(\.active\) \.tab-label\s*\{[^}]*display: none", band)
-    assert re.search(r"header#top-bar h1\s*\{[^}]*display: none", band)
+    assert re.search(r"header#top-bar h1\s*\{[^}]*clip-path: inset\(50%\)", band)  # out of the row, still the page's h1 (L-ui-modernisation-376)
     assert re.search(r"#top-bar \.header-controls,\s*#top-bar \.header-cluster\s*\{[^}]*gap: var\(--space-1\)", band)
 
 
 def test_ask_mode_row_shares_the_line_when_it_fits():
     """A basis, not 100 %: Skills, Web and Plan leave 316px at 200 %, enough for the segment, the gear and a model picker."""
-    css = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
-    block = re.search(r"@container chat-dock \(width < 47rem\)\s*\{(.*?)\n\}\n", css, flags=re.S).group(1)
-    rule = re.search(r"> \.chat-tool-group-mode\s*\{[^}]*\}", re.sub(r"/\*.*?\*/", "", block, flags=re.S)).group(0)
-    assert "flex: 1 1 16rem" in rule and "100%" not in rule
+    blocks = re.findall(r"@container chat-dock \(width < 47rem\)\s*\{(.*?)\n\}\n", CSS, flags=re.S)
+    rules = [m.group(0) for b in blocks for m in re.finditer(r"> \.chat-tool-group-mode\s*\{[^}]*\}", re.sub(r"/\*.*?\*/", "", b, flags=re.S))]
+    assert rules and all("flex: 1 1 16rem" in r and "100%" not in r for r in rules)
 
 
 def test_timeline_count_chip_may_be_cut_and_says_all_of_it():
-    rule = body(".dock > .dock-identity:has(> .dock-chip)")
-    assert "max-width: max-content" in rule and "min-width: 0" in rule
-    js = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    assert has(".dock > .dock-identity:has(> .dock-chip)", "max-width: max-content", "min-width: 0")
+    js = frontend_text("timeline.js")
     assert "chip.title = chip.textContent" in js and "pointerenter" in js
 
 
 def test_day_strip_well_asks_for_less_under_1100():
-    assert "flex-basis: 19rem" in body(".timeline-days")
+    assert has(".timeline-days", "flex-basis: 19rem")
 
 
 def test_document_tools_lose_their_words_under_1100():
@@ -130,7 +145,7 @@ def test_a_sidebar_empty_line_has_a_step_less_padding():
 
 
 def test_deliberate_bleeds_are_clipped_with_a_margin_not_scrolled():
-    rule = body("#learned-switches,\n#learned-switches .learned-switch-stack,\n.library-controls")
+    rule = body(".library-controls")  # the Learned switches hold their bleed as padding now (L-chat-523)
     assert "overflow: clip" in rule and re.search(r"overflow-clip-margin: (\d+)px", rule)
 
 
@@ -166,9 +181,10 @@ def test_code_document_tools_fold_into_the_kebab_by_the_docks_own_width():
 
 def test_dock_title_shrinks_with_its_ellipsis_on_a_phone():
     """Rule 13: the 08 base is `flex: 0 0 auto`, so the title spilled 31px out of a shrunk identity zone at 390 and 480."""
-    match = re.search(r"@media \(max-width: 599\.98px\)\s*\{\s*\.dock \.dock-identity > :is\(h1, h2, h3\)\s*\{([^}]*)\}", CLEAN)
-    assert match and "flex: 0 1 auto" in match.group(1)
-    phone = CSS[: CSS.index("INBOX 1717")]
+    phone = "\n".join(re.findall(r"@media \(max-width: 599\.98px\)\s*\{\n(.*?)\n\}\n", CLEAN, flags=re.S))
+    # Written per heading since a merge follow-up (a573d07e): `h1, h2, h3` listed, not `:is()`; the same rule.
+    rules = re.findall(r"\.dock \.dock-identity > (?::is\(h1, h2, h3\)|h1,\s*\.dock \.dock-identity > h2,\s*\.dock \.dock-identity > h3)\s*\{([^}]*)\}", phone)
+    assert rules and "flex: 0 1 auto" in rules[-1]
     band = re.search(r"\.dock \.dock-identity > :is\(h1, h2, h3, \.dock-chip\)\s*\{([^}]*)\}", phone).group(1)
     assert "text-overflow: ellipsis" in band and "min-width: 0" in band
 

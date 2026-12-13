@@ -10,7 +10,7 @@ import shutil
 import subprocess
 
 import pytest
-from tests._app_js import JS_DIR, frontend_text
+from tests._app_js import frontend_text
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -23,7 +23,7 @@ def _body(text: str, start: str, end: str) -> str:
 GROWN = r"""
 const notesViewMode = "cards";
 const list = { childElementCount: 0, lastElementChild: null };
-const noteWindow = { win: {}, list, mode: "cards", items: null };
+const noteWindow = { win: { flush() {} }, list, mode: "cards", items: null };
 %(source)s
 const note = (id) => ({ id });
 const pair = (id, depth = 0) => [note(id), depth];
@@ -39,7 +39,7 @@ console.log(JSON.stringify(out));
 
 
 def _grown(probes: str) -> dict:
-    source = (JS_DIR / "notes-list.js").read_text(encoding="utf-8")
+    source = frontend_text("notes-list.js")
     match = re.search(r"^function noteListGrownBy\(.*?^\}\n", source, re.S | re.M)
     assert match
     script = GROWN % {"source": match.group(0), "probes": probes}

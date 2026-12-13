@@ -1,0 +1,50 @@
+"""L-world-class-937: the Statistics page's Ask box and the Ask tab share one
+pair of counting answerers (notebook_stats.answer_chat with the clock, then activity_ask.answer) ("how many notes did I write on
+Tuesday", "what did I do last week"), so the Statistics box no longer says it
+did not catch a question the Ask tab answers with no model. The miss line
+names what the box counts."""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+
+import pytest
+
+from tessellate.ai import activity_ask, notebook_stats, stats_ask
+from tessellate.core import deps
+from tessellate.core.database import Entry
+
+#: A Wednesday; the Tuesday before it has two notes.
+NOW = datetime(2026, 10, 14, 15, 0, tzinfo=timezone.utc)
+
+
+@pytest.fixture
+def seeded(client):
+    with deps.get_db().session() as session:
+        for day, text in ((13, "Tuesday plan for the garden"), (13, "Tuesday call notes"), (6, "Older note")):
+            session.add(Entry(content=text, tags=json.dumps(["idea"]), created_at=datetime(2026, 10, day, 11, 0, tzinfo=timezone.utc)))
+        session.commit()
+        yield session
+
+
+@pytest.mark.parametrize("question", ["how many notes did I write on tuesday", "what did I do yesterday", "what did I do last week", "what did I do on Tuesday"])
+def test_an_activity_question_is_answered_on_the_statistics_page(seeded, question):
+    answer = stats_ask.ask(question, seeded, NOW, {"features": [], "unused_days": 90})
+    assert answer.kind != "none", answer.text
+    tab = notebook_stats.answer_chat(question, seeded, None, NOW) or activity_ask.answer(question, seeded, NOW)
+    assert answer.text == tab.text
+
+
+def test_the_miss_line_names_what_it_counts(seeded):
+    answer = stats_ask.ask("what colour is the sky", seeded, NOW, {"features": [], "unused_days": 90})
+    assert answer.kind == "none"
+    for counted in ("day", "streak", "tags"):
+        assert counted in answer.text
+
+
+def test_the_ask_tab_uses_the_same_answerer(seeded, monkeypatch):
+    from tessellate.api import chat_service_retrieve
+
+    monkeypatch.setattr(activity_ask, "answer", lambda question, session, now: "shared")
+    assert chat_service_retrieve._activity(seeded, "what did I do yesterday") == "shared"

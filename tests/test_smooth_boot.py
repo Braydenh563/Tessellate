@@ -29,11 +29,12 @@ import re
 
 from tests._app_js import app_js_text
 from tests._css_paths import CSS_DIR
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
+from tests._css_paths import FORMER_10, sheets
 
 ROOT = CSS_DIR.parents[1]
 JS = app_js_text()
-AVATARS = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AVATARS = frontend_text("avatars.js")
 CSS = {p.name: p.read_text(encoding="utf-8") for p in sorted(CSS_DIR.glob("*.css"))}
 ALL_CSS = "\n".join(CSS.values())
 
@@ -95,7 +96,7 @@ def test_one_curtain_lifts_over_a_drawn_first_tab():
     assert "lockOpened(" in _fn(JS, "submitLockForm")
     for name in ("initAuth", "enterWithoutPassword", "lockOpened"):
         assert "curtainShell(opening);" in _fn(JS, name), name
-    assert "#lock-overlay.lock-leaving {" in CSS["08-consistency.css"]
+    assert "#lock-overlay.lock-leaving {" in "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
 
 
 def test_the_status_bar_is_at_the_foot_before_any_page():
@@ -105,12 +106,14 @@ def test_the_status_bar_is_at_the_foot_before_any_page():
 
 
 def test_the_dashboard_banner_keeps_its_lines_before_its_words():
-    assert ":is(.dash-greeting, .dash-submessage, .dash-clock-time, .dash-clock-date):empty::before {" in CSS["01-forms-settings.css"]
+    # One selector per line of the banner, so each is filed under its class (L342).
+    assert (".dash-greeting:empty::before,\n.dash-submessage:empty::before,\n.dash-clock-time:empty::before,\n"
+            ".dash-clock-date:empty::before {") in CSS["01-forms-settings.css"]
     assert ".dash-submessage:empty {\n  display: none;" not in CSS["01-forms-settings.css"]
 
 
 def test_a_page_never_arrives_from_nothing():
-    css = CSS["08-consistency.css"]
+    css = "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
     block = css[css.index("/* --- motion: a page arrives") :]
     block = block[: block.index("/* --- ", 10)]
     # INBOX 1462: opacity plus a one-step rise, both compositor-only, on one token.
@@ -127,7 +130,7 @@ def test_the_small_popups_and_the_hover_card_arrive_on_the_menu_recipe():
     """INBOX 1462: the selection popup, the spelling menu and the OCR region popover
     join the shared fade and grow (no per-surface rule); the graph's hover card
     fades by opacity alone, since its own `transform` places it."""
-    resp = (ROOT / "frontend" / "css" / "10-responsive.css").read_text(encoding="utf-8")
+    resp = sheets(*FORMER_10)
     at = resp.index(".action-menu:not(.hidden),\n.dock-menu[open]")
     head = resp[at : resp.index("{", at)]
     for sel in (".selection-popup", ".doc-suggest-menu", ".ocr-region-popover"):
@@ -139,24 +142,26 @@ def test_the_small_popups_and_the_hover_card_arrive_on_the_menu_recipe():
 
 
 def test_every_popup_has_one_way_in():
-    css = CSS["08-consistency.css"]
+    css = "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
     block = css[css.index("/* --- motion: a popup arrives") :]
     block = block[: block.index("/* --- ", 10)]
-    which = ":where(.modal-overlay, .lock-overlay:not(#lock-overlay), #palette-overlay):not(.hidden) {"
+    # One selector per overlay, so each is filed under its class or id (L342).
+    which = ":where(.modal-overlay):not(.hidden),\n:where(.lock-overlay:not(#lock-overlay)):not(.hidden),\n:where(#palette-overlay):not(.hidden) {"
     assert block.count(which) == 1, "one rule for every overlay"
     flat = " ".join(block.split())
-    assert "@starting-style { opacity: 0; & > * { translate: 0 var(--space-2); scale: 0.985; }" in flat
+    # The cards are named by class, not `& > *` (2026-11-21, test_css_invalidation).
+    assert "@starting-style { opacity: 0; & > :where(.card), & > :where(.modal-card), & > :where(.sheet-card) { translate: 0 var(--space-2); scale: 0.985; }" in flat
     assert "var(--ui-base)" in block and "var(--ui-slow)" in block and "var(--ui-exit)" in block
 
 
 def test_a_heavy_tab_shows_its_shape_while_its_code_loads():
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     switch = nav[nav.index("async function switchTab(") : nav.index("\n}\n", nav.index("async function switchTab("))]
     assert "tabPlaceholder(lazyPage, true);" in switch
     # Given back on the draw, on a timer, and on a failed load.
     assert switch.count("tabPlaceholder(lazyPage, false)") == 2
     assert "drawing = renderGraph();" in switch and "drawing = loadLibrary();" in switch
-    css = CSS["08-consistency.css"]
+    css = "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
     assert ".tab-page.tab-loading > :not(.tab-placeholder) {" in css
     assert ".tab-page > .tab-placeholder.tab-placeholder-leaving {" in css
 
@@ -172,7 +177,7 @@ def test_late_parts_do_not_push_the_page():
 
 
 def test_the_companion_holds_still_while_a_view_arrives():
-    nav = (ROOT / "frontend" / "js" / "navigation.js").read_text(encoding="utf-8")
+    nav = frontend_text("navigation.js")
     switch = nav[nav.index("async function switchTab(") :]
     assert switch.index("window.uiSettlingUntil = performance.now() + 400;") < switch.index("revealTab(name);")
     settings = (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
@@ -214,7 +219,7 @@ def test_design_names_the_recipe_and_its_lints():
 
 
 def test_the_dashboard_shows_its_widgets_once_they_have_drawn():
-    dash = (ROOT / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    dash = frontend_text("dashboard.js")
     render = dash[dash.index("async function renderDashboard(") :]
     render = render[: render.index("\n}\n")]
     assert 'grid.classList.add("dash-filling");' in render
@@ -222,5 +227,8 @@ def test_the_dashboard_shows_its_widgets_once_they_have_drawn():
     assert "window.dashSettled = Promise.race([Promise.allSettled(drawing)" in render
     assert 'grid.classList.remove("dash-filling")' in render
     assert "return drawn;" in _fn(dash, "mountWidgetBody")
-    assert "#dash-grid.dash-filling {" in CSS["08-consistency.css"]
-    assert ".then(() => window.dashSettled).then(lift, lift);" in _fn(JS, "curtainShell")
+    assert "#dash-grid.dash-filling {" in "\n".join(CSS[n] for n in ("00-tokens-shell.css", "07-whiteboard-misc.css", "characters-lazy.css"))
+    #: The curtain waits for the widgets through `dashShown`, which also holds
+    #: the hero line and first steps above the grid (L-world-class-879).
+    assert "window.dashShown = Promise.allSettled([settled, window.dashHeroDrawn, dashLine.steps]);" in render
+    assert ".then(() => window.dashShown || window.dashSettled).then(lift, lift);" in _fn(JS, "curtainShell")

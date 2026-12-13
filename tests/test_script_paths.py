@@ -13,7 +13,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from tests._app_js import FRONTEND_DIR, INDEX_HTML, JS_DIR
+from tests._app_js import FRONTEND_DIR, INDEX_HTML, JS_DIR, frontend_text
 
 APP_JS = JS_DIR / "app.js"
 
@@ -52,8 +52,9 @@ def test_worker_urls_resolve():
     for name, pattern in (
         ("documents-prose.js", r'DOC_GRAMMAR_WORKER_URL = "(/[^"]+)"'),
         ("graph-canvas.js", r"new Worker\(`(/[^?`$]+)"),
+        ("shell-reminders.js", r"new Worker\(`(/[^?`$]+)"),
     ):
-        text = (JS_DIR / name).read_text(encoding="utf-8")
+        text = frontend_text(name)
         match = re.search(pattern, text)
         assert match, f"{name} no longer names its worker"
         assert _resolve(match.group(1)).is_file(), match.group(1)

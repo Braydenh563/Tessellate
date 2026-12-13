@@ -52,3 +52,7 @@
 .graph-option-row > .value-field-range {
   flex: 0 0 auto;
 }
+/* At 1.3 the field stood 30.4px in a 30px row, so slider rows came out taller than the rest (graph2.js). */
+.graph-option-row .value-field .value-field-input {
+  line-height: 1.25;
+}

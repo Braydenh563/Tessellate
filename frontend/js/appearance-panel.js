@@ -231,6 +231,9 @@
     const pane = $("settings-appearance");
     const kept = ".settings-pane-title, .dock";
     for (const node of [...pane.children]) if (!node.matches(kept)) APPEARANCE_PANEL.body.appendChild(node);
+    //: The settings search reads the body as the Appearance section (settings-find.js), afresh each time.
+    APPEARANCE_PANEL.body.dataset.rowsAs = "appearance";
+    window.settingRowsDrop?.(APPEARANCE_PANEL.body);
     const note = document.createElement("div");
     note.className = "appearance-popped";
     const line = document.createElement("p");
@@ -251,6 +254,22 @@
     pane.querySelector(":scope > .appearance-popped")?.remove();
     pane.classList.remove("appearance-popped-out");
     for (const node of [...APPEARANCE_PANEL.body.children]) pane.appendChild(node);
+    window.settingRowsDrop?.(APPEARANCE_PANEL.body);
+  }
+
+  //: **A setting the panel holds is shown here** (L-ui-modernisation-19). A deep link or a Settings search hit
+  //: for one used to open Settings on the "it is in a panel" note and ring nothing. Settings closes (the app has
+  //: to stay visible behind the panel, as when the panel opens), the fold opens, and the control is scrolled to
+  //: and ringed where it now sits. Answers false for a control the panel does not hold.
+  function appearanceReveal(el) {
+    if (!APPEARANCE_PANEL.open || !el?.closest("#appearance-panel")) return false;
+    if (settingsModalOpen()) closeSettingsModal();
+    for (let fold = el.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
+    setTimeout(() => {
+      const target = el.closest(".select-shell") || el;
+      if (target.getClientRects().length) flashRevealed(target);
+    }, 0);
+    return true;
   }
 
   async function openAppearancePanel(section) {
@@ -296,5 +315,6 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  openAppearancePanel.reveal = appearanceReveal;
   Object.assign(window, { openAppearancePanel });
 })();

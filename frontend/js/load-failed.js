@@ -15,6 +15,7 @@
       _surfaceFailedContents.set(el, { nodes: [...el.childNodes], display: el.style.display });
     }
     el.classList.add("is-failed");
+    el._failedRetry = retry;
     el.classList.remove("hidden");
     //: **And any inline `display` it is carrying.** The graph's empty state is
     //: hidden with `style.display = "none"` rather than the class, deliberately

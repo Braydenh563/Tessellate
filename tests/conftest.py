@@ -18,8 +18,11 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
-from tessellate.ai import model_manager, spelling
+from tessellate.ai import model_manager, spelling, wiring
 from tessellate.core import deps, extras, jobs, taskhistory, vault
+from tests._surface_assets import inline_surfaces
+
+wiring.register()
 
 #: Loaded for what they register (the typed reader, the help topics), which a
 #: test that classifies a question without the chat route would otherwise miss.
@@ -161,6 +164,9 @@ def _read_text_once(self, encoding=None, errors=None):
             if text is None:
                 text = _real_read_text(self, encoding, errors)
                 if self.resolve() == _INDEX_HTML:
+                    # A surface fetched on demand (Settings' body, `data-src`) is
+                    # put back inside its script first (tests/_surface_assets.py).
+                    text = inline_surfaces(text)
                     # The page keeps each surface's markup as raw text in a
                     # `<script type="text/x-surface">` so the parser makes no
                     # nodes for it at boot (settings-body.js). The lints that
@@ -198,6 +204,14 @@ def _own_run_folder(tmp_path, monkeypatch):
     monkeypatch.setenv("TESSELLATE_RUN_DIR", str(tmp_path / "_run"))
 
 
+@pytest.fixture(autouse=True)
+def _parse_in_place(monkeypatch):
+    """The app reads uploads in a child process (core/parse_guard.py); the
+    suite's fake parsers live in `sys.modules`, which a child cannot see, so
+    they run in place. tests/test_parse_guard.py clears this to test the child."""
+    monkeypatch.setenv("TESSELLATE_PARSE_INLINE", "1")
+
+
 #: The suite's fixed day (a Saturday, the same day `_frozen_clock.FIXED_NOW` uses).
 SUITE_DAY = date(2026, 8, 1)
 
@@ -212,6 +226,15 @@ def _fixed_day(monkeypatch):
     from tessellate.core import clock
 
     monkeypatch.setattr(clock, "today", lambda: SUITE_DAY)
+
+
+@pytest.fixture(autouse=True)
+def _unpin_clock():
+    """A module imported under `pin_clock` keeps the pinned clock past the test."""
+    yield
+    from tests._clock import unpin_late_imports
+
+    unpin_late_imports()
 
 
 @pytest.fixture(autouse=True)
@@ -263,12 +286,23 @@ def app_state(tmp_path, monkeypatch):
     # the spelling lists"), so test_tasks passed or failed on the order a worker
     # ran its files in. No test wants the job, and the lists load on first use.
     spelling._WARMED["started"] = True
+    # The same for the insight reads' warm-up (L-general-169): its "Warming up" run
+    # reached the history tests' lists (test_process_ledger).
+    from tessellate.ai import warm_reads
+
+    warm_reads._DONE["ran"] = True
     # The extras installer's one-at-a-time record is process-global too: an
     # install a test queued and the pool then dropped (or a removal still
     # running at teardown) stayed "running" for the next test, which saw
     # "Installing ... (needle)" in `/tasks`.
     extras.reset_for_tests()
     deps.init_app_state(data_dir=tmp_path / "data")
+    # The last confirmed card's Undo is process-global: a card a test confirmed
+    # answered the next test's bare "undo" ("Undone: add the note ..."), so the
+    # keys line it asserts depended on what ran before it.
+    from tessellate.ai import consent_store
+
+    consent_store.reset_for_tests()
     # A sign-in from a new device on the network is held up to 45 s for this
     # computer's Allow. No test answers it unless it means to, so each one
     # that reached the hold sat out the whole wait (47 s for the IPv6 throttle
@@ -546,16 +580,37 @@ def _forget_asked_image_readers():
 
 
 @pytest.fixture(autouse=True)
+def _forget_span_reviews():
+    """`timeline_span` keeps a span's model review per process; a test's
+    note ids repeat in the next test's notebook."""
+    module = sys.modules.get("tessellate.api.timeline_span")
+    if module is not None:
+        module._SPAN_SAID.clear()
+        module._SPAN_FLIGHTS.clear()
+    yield
+    if module is not None:
+        module._SPAN_SAID.clear()
+        module._SPAN_FLIGHTS.clear()
+
+
+@pytest.fixture(autouse=True)
 def _reset_the_librarian():
     """The librarian's Quit flag and hold are module level (one scheduler per
     process), so a test that pressed Quit left them set for every test after
     it in the same process, in whatever order that run happened to have.
     Cleared on both sides, like `_forget_the_docker_probe` above. See
-    tests/test_autonomous_state_isolation.py."""
+    tests/test_autonomous_state_isolation.py.
+
+    Every test app starts the scheduler and `jobs.join_threads` skips it (it
+    names a stop), so it outlived its test: a pass it queued set `_working`,
+    and a later test's /tasks listed an "autonomous" row (CI leg 2, c3d48412).
+    Stopped and cleared here, as test_autonomous.py's own fixture does."""
     from tessellate.ai import autonomous
 
     autonomous.reset_state()
     yield
+    autonomous.stop()
+    autonomous._working.clear()
     autonomous.reset_state()
 
 

@@ -19,9 +19,9 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-DASHBOARD_JS = ROOT / "frontend" / "js" / "dashboard.js"
 
 
 def test_opening_an_entry_stamps_when(client):
@@ -73,7 +73,7 @@ def test_reading_a_binned_note_is_not_coming_back_to_it(client):
 def test_the_pill_ranks_on_both_and_says_so():
     """The browser half. A ranking that reads one field is the bug; a hint
     that promises two while the code reads one is how it stayed hidden."""
-    source = DASHBOARD_JS.read_text(encoding="utf-8")
+    source = frontend_text("dashboard.js")
     # The pill became the dashboard menu's Continue row (INBOX 436).
     body = re.search(r"function dashContinueNote\(entries\) \{(.*?)\n\}", source, re.S)
     assert body, "dashContinueNote is gone or has been renamed"
@@ -94,3 +94,23 @@ def test_a_plain_read_is_not_an_open(client):
     peeked = client.get(f"/entries/{made['id']}").json()
     assert peeked["access_count"] == 0 and peeked["last_opened_at"] is None
     assert client.get(f"/entries/{made['id']}?open=1").json()["access_count"] == 1
+
+
+def test_the_opened_stamp_carries_its_offset_like_every_other_time(client, monkeypatch):
+    """CI failure 2026-12-01: `last_opened_at` came back with no offset
+    ("...:30.011989") while `created_at` said "...:30Z". A string compare put
+    the opened note behind one written in the same second, and the browser read
+    the offset-less stamp as local time. Both land in one pinned second here."""
+    from datetime import datetime, timezone
+
+    from tests._clock import pin_clock
+
+    pin_clock(monkeypatch, datetime(2026, 8, 1, 12, 0, 30, tzinfo=timezone.utc))
+    first = client.post("/entries", json={"content": "The older note"}).json()
+    client.post("/entries", json={"content": "The newer note"})
+
+    client.get(f"/entries/{first['id']}?open=1")
+    # Read back from disk: the open response still holds the in-memory value.
+    rows = {r["id"]: r for r in client.get("/entries", params={"limit": 50}).json()}
+    stamp = rows[first["id"]]["last_opened_at"]
+    assert stamp.endswith(("Z", "+00:00")), stamp

@@ -9,9 +9,9 @@ keeps its own copy of the filter steps.
 
 from __future__ import annotations
 
-from pathlib import Path
+from tests._app_js import frontend_text
 
-DASH = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+DASH = frontend_text("dashboard.js")
 
 
 def _body(js: str, head: str) -> str:
@@ -25,7 +25,8 @@ def test_the_stats_widget_category_counts_open_their_notes():
 
 
 def test_the_categories_widget_uses_the_same_door():
-    js = DASH
+    # The share chart's rows (dashboard-activity.js) say `cat-row` too; this is the Categories widget's own.
+    js = _body(DASH, "async function renderCategoriesWidget(")
     start = js.index('row.className = "cat-row";')
     rows = js[start : js.index("list.appendChild(row);", start)]
     assert 'row.addEventListener("click", () => showCategoryNotes(name));' in rows

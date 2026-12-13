@@ -1,0 +1,82 @@
+// ask-digest.js: the answer's shape and its "show more" button, out of ask-compose.js whole (L624 size cap).
+// Classic script like its host; answer-kit.js calls both at run time and ask-browser.js hangs `digestMore.around` on one at load, so this loads before it.
+
+//: **The answer's shape follows its kind** (CHAT_PLAN decision 71): a count
+//: leads with its number drawn large (`.digest-figure`), and a who answer
+//: is a card (`.digest-card`: the person's name over what the notes say).
+//: A comparison is a table and what is left a checklist already, in the
+//: Markdown the answer arrives as; the table is set to fit and read in the
+//: body's type (`.digest-table`), not the model table's export bar. Built from the text, so the citation
+//: marks inside it keep their places.
+(() => {
+  function digestShape(answerEl, shape, figureText) {
+    if (!answerEl) return;
+    const first = answerEl.querySelector("p");
+    if (shape === "count" && first && first.firstChild?.nodeType === Node.TEXT_NODE) {
+      //: The figure is the server's reading (`_lead_figure`, through the one
+      //: reader of units, CHAT_PLAN decision 46): found here by its text.
+      const lead = first.firstChild;
+      const at = figureText ? lead.textContent.indexOf(figureText) : -1;
+      if (at < 0 || at > 14) return;
+      const rest = lead.splitText(at);
+      rest.splitText(figureText.length);
+      const figure = document.createElement("span");
+      figure.className = "digest-figure";
+      figure.textContent = rest.textContent;
+      rest.replaceWith(figure);
+    } else if (shape === "who" && first) {
+      const name = (first.textContent.match(/^([A-Z][\w'-]*(?: [A-Z][\w'-]*)?) /) || [])[1];
+      if (!name) return;
+      const card = document.createElement("div");
+      card.className = "digest-card";
+      const head = document.createElement("div");
+      head.className = "digest-card-head";
+      setLabel(head, `ph:user ${name}`);
+      const offer = answerEl.querySelector("p:last-of-type");
+      const body = [...answerEl.children].filter((el) => el.tagName === "P" && !(el === offer && el.textContent.trim().endsWith("?")));
+      first.before(card);
+      card.append(head, ...body);
+    } else if (shape === "compare") {
+      const block = answerEl.querySelector(".md-table-block");
+      if (!block) return;
+      block.classList.add("digest-table");
+      block.dataset.tableView = "fit";
+    }
+  }
+
+  //: **Short by default, More expands** (CHAT_PLAN B5): the lines past the
+  //: short answer arrive cited and are folded here behind one plain-tier
+  //: "Show five more", found by the bold label each opens with (the server's
+  //: `support.more.labels`), so the marks inside them keep their numbers.
+  //: Pressed, they show and the button stays (focus with it), reading "Show fewer".
+  function digestMore(answerEl, more) {
+    if (!answerEl || !more) return;
+    const wanted = new Set((more.labels || []).map((l) => `${l}:`));
+    //: A line said as prose has no bold label: found by the words it opens with.
+    const starts = (more.starts || []).filter(Boolean);
+    if (!wanted.size && !starts.length) return;
+    const folded = [...answerEl.querySelectorAll(":scope > p")].filter((p) => {
+      const lead = p.firstElementChild;
+      if (lead && lead.tagName === "STRONG" && p.firstChild === lead && wanted.has(lead.textContent.trim())) return true;
+      const said = p.textContent.replace(/\s+/g, " ").trim();
+      return starts.some((start) => said.startsWith(start));
+    });
+    if (!folded.length) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "linklike digest-more";
+    setLabel(button, `ph:caret-down ${more.label}`);
+    button.setAttribute("aria-expanded", "false");
+    for (const p of folded) p.hidden = true;
+    folded[0].before(button);
+    //: The button stays and toggles (INBOX 1767 a): it kept focus, so no folded
+    //: line (the "More loosely related" label, say) takes a ring it never had.
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      for (const p of folded) p.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+      setLabel(button, open ? "ph:caret-up Show fewer" : `ph:caret-down ${more.label}`);
+    });
+  }
+  Object.assign(window, { digestShape, digestMore });
+})();

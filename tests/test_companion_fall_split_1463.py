@@ -9,7 +9,8 @@ happened again".
 Measured cause (a per-frame hit test of the figure with every animation stepped
 16ms at a time, the companion-1031 fall probe): riding a panel's scroll, the
 companion is drawn in a band clipped to that panel's visible box, below its
-sticky bar (`nameMarkBuddyRideBox`, `.nmb-riding { overflow: clip }`). The clip
+sticky bar (`nameMarkBuddyRideBox`, `.nmb-riding { overflow: clip }`; since
+L-general-173 the area itself, the band riding in its content). The clip
 is right at rest and wrong in the air: `nameMarkBuddyMoveTo` re-glues it to the
 destination's panel before the move plays, so a drop from the Library's
 sub-tabs onto a card was clipped at the card list's top edge (y 106) for the
@@ -29,10 +30,10 @@ from __future__ import annotations
 import re
 
 from pathlib import Path
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def _body(name: str) -> str:
@@ -43,9 +44,14 @@ def _body(name: str) -> str:
 
 def test_a_move_lifts_the_ride_clip_and_landing_puts_it_back():
     body = _body("nameMarkBuddyAloft")
-    # The band and its shutter both clip while riding; both are lifted.
-    assert "band.firstElementChild" in body
-    assert '"visible"' in body
+    # Riding, the band is in its area's content and the area clips it
+    # (L-general-173): a move lifts it out, under `<html>` at the same corner,
+    # and its landing puts it back.
+    assert 'nmb.aloft = cut && nmb.ride ? "cut" : "whole";' in body and "nameMarkBuddyLodge();" in body
+    lodge = _body("nameMarkBuddyLodge")
+    # (And while it waits whole where it rests, L-general-173: tests/test_companion_stacking.py.)
+    assert "const area = r && !nmb.aloft && !nmb.whole && r.el.isConnected ? r.el : null;" in lodge
+    assert "if (!now || nmb.aloft ||" in lodge, "not back in while a move is still in the air"
     # Only while a move plays, and put back when that move ends either way.
     assert 'playState !== "running"' in body
     assert '"finish"' in body and '"cancel"' in body

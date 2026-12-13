@@ -1,7 +1,11 @@
-"""Raster board thumbnails: stored as files, served with an ETag, current only
+"""Source text: whether an async route keeps file and database work off the event loop is a property of its code (an AST walk), not of one request; the other tests run the endpoints.
+
+Raster board thumbnails: stored as files, served with an ETag, current only
 while the board has not moved (INBOX 1317)."""
 
 from __future__ import annotations
+
+import pytest
 
 WEBP = b"RIFF" + (100).to_bytes(4, "little") + b"WEBP" + b"VP8 " + b"\x00" * 90
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 100
@@ -104,7 +108,7 @@ def test_thumb_survives_a_card_note_write_that_leaves_its_title(client):
     of the cards' notes, which any write moves (a pin, a body edit, the
     janitor), so the default board's picture went back to the drawn fallback
     without the board changing. Only the title is drawn."""
-    note = client.post("/entries", json={"title": "Alpha", "content": "# Alpha\nfirst body"}).json()
+    note = client.post("/entries", json={"content": "# Alpha\nfirst body"}).json()
     placed = client.post("/whiteboard/nodes", json={"entry_id": note["id"], "board_id": None, "x": 10, "y": 10})
     assert placed.status_code == 200, placed.text
     fp = _state(client, 0)["fp"]
@@ -136,3 +140,33 @@ def test_the_upload_keeps_its_disk_and_database_work_off_the_event_loop():
     assert "await run_in_threadpool(_thumb_writable, db, board_id)" in source
     assert "await run_in_threadpool(board_thumbs.save," in source
     assert "data = bytearray()" in source
+
+
+def test_the_thumbnail_folder_is_refused_until_deps_sets_the_data_dir(monkeypatch):
+    """A thumbnail of a private board is its content in clear: the default must
+    raise, never fall back to the working folder (PR 227 review)."""
+    from tessellate.core import board_thumbs
+
+    monkeypatch.setattr(board_thumbs, "data_dir_source", board_thumbs._unset_data_dir)
+    with pytest.raises(RuntimeError):
+        board_thumbs.data_dir_source()
+
+
+def test_no_async_route_seals_or_rewrites_a_file_on_the_event_loop():
+    """`sealed_files._replace` waits up to about 2 s for Windows to release a
+    file, on the caller's thread: an `async def` must reach it through a thread
+    (PR 227 review)."""
+    import ast
+    from pathlib import Path
+
+    blocking = {"readable", "append", "seal", "unseal"}
+    found = []
+    for path in Path("src/tessellate").rglob("*.py"):
+        for fn in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not isinstance(fn, ast.AsyncFunctionDef):
+                continue
+            for node in ast.walk(fn):
+                f = getattr(node, "func", None)
+                if isinstance(f, ast.Attribute) and f.attr in blocking and getattr(f.value, "id", "") == "sealed_files":
+                    found.append(f"{path}:{node.lineno}")
+    assert found == []

@@ -24,7 +24,7 @@ ALWAYS = {
 } | {
     "scratchpad/" + n
     for n in (
-        "killport.sh", "inbox_resolve.py", "changelog_union.py", "llama-dev.sh",
+        "inbox_resolve.py", "changelog_union.py", "llama-dev.sh",
         "fake_openai_server.py", "pngpixel.py", "cleanup_inventory.py", "README.md",
     )
 }

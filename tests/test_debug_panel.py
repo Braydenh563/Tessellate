@@ -11,15 +11,22 @@ shape the sweeps found working.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import documents_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE = (ROOT / "frontend" / "js" / "documents-code.js").read_text(encoding="utf-8")
-DOCS = (ROOT / "frontend" / "js" / "documents.js").read_text(encoding="utf-8")
+CODE = with_pieces("documents-code.js")
+DOCS = documents_text()
 
 
 def _function(text: str, name: str) -> str:
     start = text.index(f"function {name}(")
     return text[start : text.index("\n}\n", start) + 3]
+
+
+def _with_parts(text: str, name: str) -> str:
+    """A function and the parts hung on it (L-documents-232: `docRunPanel.parts`, `docDebugView.parts`)."""
+    start = text.index(f"function {name}(")
+    return text[start : text.index("\n};\n", text.index(f"{name}.parts = {{")) + 4]
 
 
 def test_the_keys_are_vscodes_and_the_stepping_ones_wait_for_a_session():
@@ -42,12 +49,12 @@ def test_the_palette_rows_name_the_same_keys():
 
 
 def test_the_debug_tab_is_a_tab_strip_and_four_views():
-    panel = _function(CODE, "docRunPanel")
+    panel = _with_parts(CODE, "docRunPanel")
     #: Brief 71's dock: Debug is a row of `DOC_PANEL_TABS`, its pane the view.
     assert 'tabList.className = "tabs-line cm-panel-tabs";' in panel and 'tabList.setAttribute("role", "tablist");' in panel
-    assert '["debug", pane("debug", debugView)]' in panel
+    assert '["debug", parts.pane("debug", debugView)]' in panel
     assert '{ id: "debug", label: "Debug", keys: "Ctrl+Shift+D" }' in CODE
-    view = _function(CODE, "docDebugView")
+    view = _with_parts(CODE, "docDebugView")
     assert 'view.setAttribute("role", "tabpanel");' in view
     for title in ('"Variables"', '"Watch"', '"Call stack"', '"Breakpoints"'):
         assert title in view
@@ -82,3 +89,13 @@ def test_the_debug_tabs_chord_has_a_row_so_the_sheet_lists_it():
     row = table[table.index('id: "debug-panel"') :]
     row = row[: row.index("},")]
     assert 'keys: "Ctrl+Shift+D"' in row and 'docPanelToggle("debug")' in row
+
+
+def test_the_lane_under_a_finger_outranks_the_theme_and_is_the_touch_floor():
+    """L886: the coarse rule named the lane at two classes and the editor theme's
+    0.875rem at three, so the 1.5rem never applied (14px measured at 390 under
+    touch emulation, docsverify-lane.js). It names four and takes the floor."""
+    css = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+    at = css.index("@media (pointer: coarse) {\n  .cm-editor .cm-gutters .cm-debug-gutter .cm-gutterElement")
+    rule = css[at : css.index("}\n}", at)]
+    assert "width: var(--target-min);" in rule

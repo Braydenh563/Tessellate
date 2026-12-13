@@ -109,8 +109,8 @@ _NOTES = [
     {"id": 3, "content": "Gym routine\nMonday: squats and rows.", "created_at": "2026-09-10T09:00:00", "category": "", "tags": []},
     {"id": 4, "content": "Shopping\n- [ ] milk\n- [ ] eggs\n- [ ] bread\n- [x] tea", "created_at": "2026-11-08T09:00:00", "category": "", "tags": []},
     {"id": 5, "content": "Priya called about the plan for the weekend and Priya will come", "created_at": "2026-11-07T09:00:00", "category": "", "tags": []},
-    {"id": 6, "content": "Priya sent photos from the trip to the coast last week", "created_at": "2026-11-06T09:00:00", "category": "", "tags": []},
-    {"id": 7, "content": "Priya wants to visit Anna on the weekend after the move", "created_at": "2026-11-05T09:00:00", "category": "", "tags": []},
+    {"id": 6, "content": "Priya sent photos from the trip to the coast last week", "created_at": "2026-10-28T09:00:00", "category": "", "tags": []},
+    {"id": 7, "content": "Priya wants to visit Anna on the weekend after the move", "created_at": "2026-10-20T09:00:00", "category": "", "tags": []},
 ]
 _REMINDERS = [
     {"id": 1, "text": "Email landlord about the leak", "due_at": "2026-11-08", "done": False},
@@ -148,3 +148,14 @@ def test_overdue_reminders_are_one_remark_and_the_next_few_days_are_named():
     assert any("Take bins out" in t and "today" in t for t in due)
     assert any("Dentist" in t and "Friday" in t for t in due)
     assert len(due) == 3
+
+
+def test_today_line_survives_a_count_with_no_sampled_note_from_today():
+    """The sample holds only the newest notes, so the whole-notebook count can
+    say several were written today while none of them is in the sample (a 500
+    on /insights/today-line at 5,000 notes)."""
+    today = date(2026, 10, 18)
+    notes = [{"id": 1, "content": "ring the landlord", "category": "Home", "tags": [], "created_at": "2026-10-10"}]
+    for seed in range(12):
+        line = composer_voice.today_line(notes, today=today, seed=seed, counts={today: 5})
+        assert line and line["text"]

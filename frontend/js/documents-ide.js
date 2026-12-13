@@ -21,9 +21,11 @@
 //: `split` is the second editor while the split is on, `sync` the annotation
 //: its edits carry, `chordAt` when Ctrl+K was pressed in the editor and `chordTimer` its wait.
 (() => {
-  const docIde = { slot: null, compare: null, split: null, splitDoc: null, sync: null, chordAt: 0, chordTimer: 0, keysReturn: null };
+  const docIde = { slot: null, vimOnly: false, vimLoad: null, vimSeen: new WeakSet(), compare: null, split: null, splitDoc: null, sync: null, chordAt: 0, chordTimer: 0, keysReturn: null };
 
-  function docIdeExtensions(CM, type) {
+  //: `vimOnly` is the prose and plain callers (docCodeTools): they take the Vim keymap and nothing else here.
+  function docIdeExtensions(CM, type, vimOnly) {
+    docIde.vimOnly = Boolean(vimOnly);
     if (!docIde.slot) docIde.slot = new CM.state.Compartment();
     //: A comparison belongs to the document it was opened on; opening
     //: another one ends it rather than diffing the new text against it.
@@ -31,7 +33,54 @@
     return docIde.slot.of(docIdeSlot(CM, type));
   }
 
+  //: The opt-in Vim keymap (L-documents-41). Off, it costs nothing: not a byte of vim.min.js is fetched. On, the file
+  //: is fetched once (it extends the editor bundle's own `CM6`), the slot is rebuilt when it lands, and the dock's
+  //: mode chip follows `vim-mode-change`. The keymap is only ever in the list while the preference is on.
+  const DOC_VIM_FILE = "/vendor/codemirror/vim.min.js";
+  const DOC_VIM_MODES = { normal: "NORMAL", insert: "INSERT", visual: "VISUAL", replace: "REPLACE" };
+
+  function docIdeVimChip(mode, sub) {
+    const chip = $("doc-vim-mode");
+    if (!chip) return;
+    chip.classList.toggle("hidden", !mode);
+    chip.textContent = !mode ? "" : sub === "linewise" ? "VISUAL LINE" : sub === "blockwise" ? "VISUAL BLOCK" : DOC_VIM_MODES[mode] || String(mode).toUpperCase();
+  }
+
+  function docIdeVim(CM) {
+    if (!docToolPref("vimKeys", false)) {
+      docIdeVimChip("");
+      return [];
+    }
+    if (!CM.vim) {
+      docIde.vimLoad ??= new Promise((resolve) => {
+        const script = Object.assign(document.createElement("script"), { src: DOC_VIM_FILE, async: true });
+        script.addEventListener("load", resolve);
+        script.addEventListener("error", () => {
+          docIde.vimLoad = null;
+          docIdeVimChip("");
+          resolve();
+        });
+        document.head.appendChild(script);
+      }).then(() => CM.vim && docIdeReconfigure());
+      return [];
+    }
+    return [
+      CM.vim(),
+      CM.view.EditorView.updateListener.of((update) => {
+        const cm = CM.getCM(update.view);
+        if (!cm) return;
+        if (!docIde.vimSeen.has(cm)) {
+          docIde.vimSeen.add(cm);
+          cm.on("vim-mode-change", (event) => docIdeVimChip(event.mode, event.subMode));
+          const vimState = cm.state.vim;
+          docIdeVimChip(vimState && vimState.insertMode ? "insert" : "normal");
+        }
+      }),
+    ];
+  }
+
   function docIdeSlot(CM, type) {
+    if (docIde.vimOnly) return docIdeVim(CM);
     const out = [
       //: CodeMirror owns the editor's `class` attribute and rewrites it on
       //: every focus change, so `syncDocFileType`'s `classList.toggle` was
@@ -45,6 +94,7 @@
       CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({ keydown: (event) => docIdeKeydown(event) })),
       //: The split's other half follows this one's edits (`docIdeToggleSplit`).
       CM.view.EditorView.updateListener.of((update) => docIdeSplitFollow(update)),
+      CM.view.EditorView.updateListener.of((update) => docIdeGutterNames(update)),
     ];
     if (docToolPref("codeMinimap", false)) {
       out.push(
@@ -72,6 +122,7 @@
         })
       );
     }
+    out.push(...docIdeVim(CM));
     return out;
   }
 
@@ -106,7 +157,16 @@
     const view = docIdeCodeView();
     const CM = window.CM6;
     if (!view || !CM) return false;
+    if (unfold === "toggle") return CM.language.toggleFold(view);
     return unfold ? CM.language.unfoldAll(view) : CM.language.foldAll(view);
+  }
+
+  //: CodeMirror's own list of problems, in a panel under the editor: the same
+  //: diagnostics as the Problems tab, for a reader who wants them beside the code.
+  function docIdeProblemsInline() {
+    const view = docIdeCodeView();
+    const CM = window.CM6;
+    return Boolean(view && CM && CM.lint.openLintPanel(view));
   }
 
   function docIdeToggleMinimap(on) {
@@ -128,18 +188,19 @@
     try {
       entries = await apiJson(`/documents/${currentDoc.id}/revisions`);
     } catch (error) {
-      toast(`Couldn't read this document's history: ${error.message}`, true);
+      toast(voiceLine("failed", "read this document's history", error.message), true);
       return false;
     }
+    const other = { label: "ph:files Another document…", title: "Compare this file with one of your other documents", run: () => docIdeCompareOther() };
     const items = entries.length
-      ? entries.slice(0, 30).map((entry) => ({
+      ? [other, ...entries.slice(0, 30).map((entry) => ({
         label: `ph:clock-counter-clockwise ${formatDocHistoryWhen(entry.created_at)}`,
         title: `${nounCount(entry.words, "word")} changed`,
         run: () => docIdeCompareWith(entry.id, formatDocHistoryWhen(entry.created_at)),
-      }))
-      : [{ label: "ph:info No saved versions yet", disabled: true, run: () => {} }];
+      }))]
+      : [other, { label: "ph:info No saved versions yet", disabled: true, run: () => {} }];
     const at = view.coordsAtPos(view.state.selection.main.head) || view.contentDOM.getBoundingClientRect();
-    openMenuAtPoint(items, "Compare with a saved version", at.left, at.bottom);
+    openMenuAtPoint(items, "Compare with a saved version or another document", at.left, at.bottom);
     return true;
   }
 
@@ -156,6 +217,35 @@
     docIde.compare = { docId, label, text: String(full.content ?? "") };
     docIdeReconfigure();
     toast(`Comparing with the version from ${label}. Reject puts a hunk back; Stop comparing ends it.`);
+    return true;
+  }
+
+  //: L-documents-3: another document's text stands where a saved version's does, so the hunks, Reject and Stop comparing are the same.
+  async function docIdeCompareOther() {
+    const view = docIdeCodeView();
+    if (!view) return false;
+    const mine = currentDoc.id;
+    let docs = [];
+    try {
+      docs = (await apiJson("/documents?limit=30")).filter((d) => d.id !== mine);
+    } catch (error) {
+      toast(voiceLine("failed", "list your documents", error.message), true);
+      return false;
+    }
+    const items = docs.length
+      ? docs.map((d) => ({
+        label: `ph:file-text ${d.title || "Untitled"}`,
+        run: async () => {
+          const full = await apiJson(`/documents/${d.id}`);
+          if (!currentDoc || currentDoc.id !== mine) return;
+          docIde.compare = { docId: mine, label: `\u201c${d.title || "Untitled"}\u201d`, text: String(full.content ?? "") };
+          docIdeReconfigure();
+          toast(`Comparing with \u201c${d.title || "Untitled"}\u201d. Reject puts a hunk back; Stop comparing ends it.`);
+        },
+      }))
+      : [{ label: "ph:info No other documents yet", disabled: true, run: () => {} }];
+    const at = view.coordsAtPos(view.state.selection.main.head) || view.contentDOM.getBoundingClientRect();
+    openMenuAtPoint(items, "Compare with another document", at.left, at.bottom);
     return true;
   }
 
@@ -183,6 +273,10 @@
   }
 
   $("doc-minimap")?.addEventListener("change", (event) => docIdeToggleMinimap(event.target.checked));
+  $("doc-vim")?.addEventListener("change", (event) => {
+    docSaveToolPref("vimKeys", event.target.checked);
+    docIdeReconfigure();
+  });
 
   // --- INBOX 736: the output panel's height ------------------------------------------
   //
@@ -246,18 +340,9 @@
       event.preventDefault();
       const startY = event.clientY;
       const start = dom.getBoundingClientRect().height;
-      document.body.classList.add("resizing-sidebar");
       //: Dragging up (a negative delta) makes it taller: the panel grows away
       //: from its bottom edge, which stays put.
-      const move = (e) => docIdeRunApply(dom, start - (e.clientY - startY));
-      const stop = () => {
-        document.body.classList.remove("resizing-sidebar");
-        window.removeEventListener("pointermove", move);
-        window.removeEventListener("pointerup", stop);
-        view.requestMeasure();
-      };
-      window.addEventListener("pointermove", move);
-      window.addEventListener("pointerup", stop);
+      trackSeparatorValue.drag((e) => docIdeRunApply(dom, start - (e.clientY - startY)), () => view.requestMeasure());
     });
     handle.addEventListener("keydown", (event) => {
       const step = event.shiftKey ? 64 : 16;
@@ -293,6 +378,10 @@
     { keys: "Ctrl+Shift+P", run: () => docIdeOpenPalette() },
     { keys: "F1", run: () => docIdeOpenPalette() },
     { keys: "Ctrl+\\", run: () => docIdeToggleSplit() },
+    //: One owner per chord (L-documents-207): the editor's default keymap deletes the line on
+    //: Ctrl+Shift+K and the app's registry opens the sketch pad on it, so both answered. The editor
+    //: owns it here, and the event stops before the registry.
+    { keys: "Ctrl+Shift+K", run: () => window.CM6?.commands.deleteLine(docCmView) },
   ];
 
   //: A key in the code editor: the panel's chords, then the table above.
@@ -342,7 +431,7 @@
     });
   }
 
-  window.addEventListener("keydown", (event) => {
+  SURFACES.on("documents", window, "keydown", (event) => {
     if (!docIde.chordAt) return;
     if (["Control", "Meta", "Shift", "Alt"].includes(event.key) || matchesShortcut(event, "Ctrl+K")) return;
     if (matchesShortcut(event, "Ctrl+S")) {
@@ -388,12 +477,14 @@
   function docIdeSplitTools(CM) {
     const type = docFileType();
     if (type.previewable || ["txt", "csv"].includes(type.ext)) return [];
-    const config = { activateOnTyping: true, maxRenderedOptions: 60 };
+    //: Words that start with what is typed, not every name that holds its letters in order (`tot` offered TimeoutError).
+    const config = { activateOnTyping: true, maxRenderedOptions: 60, filterStrict: true };
     if (type.ext === "css") config.override = docCssSources(CM);
     const native = ["js", "ts", "py", "css", "html"].includes(type.ext);
     return [
       CM.lint.linter(docCodeLintSource(CM), DOC_LINT_CONFIG),
       CM.lint.lintGutter(),
+      docCompleteEnterKeys(CM),
       CM.autocomplete.autocompletion(config),
       docNativeSnippets(CM, type.ext),
       native ? [] : docCodeCompletionData(CM),
@@ -430,17 +521,22 @@
         CM.view.lineNumbers(),
         CM.view.highlightActiveLine(),
         CM.view.highlightActiveLineGutter(),
-        CM.view.drawSelection(),
+        //: The native caret unless several ranges or an unfocused selection (L342).
+        ...docCmParts.drawSelectionWhenNeeded(CM, new CM.state.Compartment()),
         CM.language.bracketMatching(),
         CM.language.syntaxHighlighting(CM.language.defaultHighlightStyle, { fallback: true }),
         CM.state.EditorState.tabSize.of(main.state.tabSize),
         CM.view.EditorView.editorAttributes.of({ class: "doc-split-view doc-content-code" }),
         CM.view.EditorView.contentAttributes.of({ "aria-label": "The same file, second view" }),
+        //: Find belongs to the half the caret is in (L-documents-160): the app's Ctrl+F opens it in the first half only.
+        CM.search.search({ top: true }),
+        CM.search.highlightSelectionMatches(),
         CM.state.Prec.highest(CM.view.EditorView.domEventHandlers({ keydown: (event) => docIdeKeydown(event) })),
         CM.view.keymap.of([
           { key: "Mod-z", run: undo(false) },
           { key: "Mod-y", run: undo(true) },
           { key: "Mod-Shift-z", run: undo(true) },
+          ...CM.search.searchKeymap,
           ...CM.commands.defaultKeymap,
         ]),
       ],
@@ -480,6 +576,23 @@
   //: half (the editor is rebuilt for it) closes the split, and a second half
   //: that has drifted (a whole-text replace that came by another way) takes
   //: the first half's text again.
+  //: The gutters' names for a screen reader (L-documents-221): a problem mark says so, and the two gutters that are only
+  //: a picture (breakpoint cells, the minimap strip) are left out of the tree; F9 and Ctrl+Shift+M are the keyboard ways.
+  function docIdeGutterNames(update) {
+    if (!update.docChanged && !update.viewportChanged && !update.geometryChanged) return;
+    const root = update.view.dom;
+    for (const mark of root.querySelectorAll(".cm-lint-marker:not([aria-label])")) {
+      mark.setAttribute("role", "img");
+      mark.setAttribute("aria-label", mark.classList.contains("cm-lint-marker-error") ? "Error on this line" : "Problem on this line");
+    }
+    //: The run panel is a named region, so a screen reader can land on the output and leave it.
+    for (const panel of root.querySelectorAll(".cm-run-panel:not([role])")) {
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-label", "Run output");
+    }
+    for (const gutter of root.querySelectorAll(".cm-debug-gutter:not([aria-hidden]), .cm-minimap-gutter:not([aria-hidden])")) gutter.setAttribute("aria-hidden", "true");
+  }
+
   function docIdeSplitFollow(update) {
     const view = docIde.split;
     if (!view) return;
@@ -557,7 +670,7 @@
     sections.className = "wb-help-sections";
     sections.id = "doc-keys-sections";
     const none = document.createElement("p");
-    none.className = "muted wb-help-none hidden";
+    none.className = "muted wb-help-none hidden empty-line";
     none.id = "doc-keys-none";
     none.setAttribute("role", "status");
     none.textContent = "Nothing matches. Try a word like run, fold or bold.";
@@ -574,6 +687,25 @@
     return overlay;
   }
 
+  //: The stepping commands, which have keys only while a debug session is on.
+  const DOC_IDE_STEP_IDS = ["debug-in", "debug-out", "debug-stop"];
+
+  //: Where the sheet was opened: a code file or a prose document, and whether a
+  //: debug session is on (F11 is Step into then, Focus mode otherwise).
+  function docIdeKeysContext() {
+    const code = Boolean(docIdeCodeView());
+    //: A code view means documents-code.js has run, so `docDebugOn` exists.
+    return { code, debugging: code && docDebugOn() };
+  }
+
+  //: The key a row shows in that context: Focus mode gives F11 up while a
+  //: session is paused, and Step into shows plain F11 then.
+  function docIdeKeysFor(command, context) {
+    if (command.id === "focus" && context.debugging) return "None while debugging";
+    if (command.id === "debug-in" && context.debugging) return "F11";
+    return command.keys;
+  }
+
   //: The sheet's sections: the code editor's commands, then the ones every
   //: document has, in the table's order; a row's keys are split into caps,
   //: a two-chord sequence ("Ctrl+K Ctrl+S") into its two chords.
@@ -581,9 +713,15 @@
     const host = $("doc-keys-sections");
     if (!host) return 0;
     const words = String(query).toLowerCase().split(/\s+/).filter(Boolean);
+    //: Context (L302): the sheet shows the keys that work where it was opened.
+    //: From a prose document there is no code section at all; in a code file the
+    //: stepping keys are their own section, and F11 says which command it is now.
+    const context = docIdeKeysContext();
+    const stepping = (c) => DOC_IDE_STEP_IDS.includes(c.id);
     const sections = [
-      { title: "Code files", rows: DOC_COMMANDS.filter((c) => c.code) },
-      { title: "Every document", rows: DOC_COMMANDS.filter((c) => !c.code) },
+      { title: "Code files", rows: context.code ? DOC_COMMANDS.filter((c) => c.code && !stepping(c)) : [] },
+      { title: context.debugging ? "Debugging now (F11 steps in)" : "While debugging", rows: context.code ? DOC_COMMANDS.filter(stepping) : [] },
+      { title: "Every document", rows: DOC_COMMANDS.filter((c) => !c.code && !(context.code && c.prose)) },
     ];
     host.replaceChildren();
     let shown = 0;
@@ -617,7 +755,7 @@
           keys.classList.add("muted");
           keys.textContent = "No key";
         } else {
-          for (const chord of command.keys.split(" / ")) {
+          for (const chord of docIdeKeysFor(command, context).split(" / ")) {
             const kbd = document.createElement("kbd");
             kbd.textContent = chord;
             keys.append(kbd);
@@ -656,5 +794,7 @@
     return true;
   }
 
-  Object.assign(window, { docIdeCompareMenu, docIdeCompareWith, docIdeExtensions, docIdeFoldAll, docIdeOpenKeys, docIdeOpenPalette, docIdeRevertAtCaret, docIdeRunGrip, docIdeStopCompare, docIdeToggleMinimap, docIdeToggleSplit });
+  //: Sweeps read the split view here (scratchpad/ui-sweeps/ide-split.js); the state itself stays in this closure.
+  docIdeToggleSplit.sweep = { get split() { return docIde.split; } };
+  Object.assign(window, { docIdeCompareMenu, docIdeCompareWith, docIdeExtensions, docIdeFoldAll, docIdeOpenKeys, docIdeProblemsInline, docIdeOpenPalette, docIdeRevertAtCaret, docIdeRunGrip, docIdeStopCompare, docIdeToggleMinimap, docIdeToggleSplit });
 })();

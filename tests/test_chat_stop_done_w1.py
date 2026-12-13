@@ -17,7 +17,7 @@ import subprocess
 import pytest
 
 from tessellate.core import activity
-from tests._app_js import JS_DIR, app_js_text
+from tests._app_js import app_js_text, frontend_text
 
 
 def _lines(stop_after: int, event: activity.StopEvent, last_done: bool = False):
@@ -42,7 +42,10 @@ def test_every_answer_stream_asks_for_the_stopped_line():
     from pathlib import Path
 
     api = Path(activity.__file__).parents[1] / "api"
-    for name in ("routes_chat.py", "routes_help.py", "routes_documents.py", "routes_drafts.py"):
+    from tests._chat_service_src import chat_service_text
+
+    assert "stopped_line=activity.STOPPED_DONE" in chat_service_text(), "chat_service"
+    for name in ("routes_help.py", "routes_documents.py", "routes_drafts.py"):
         assert "stopped_line=activity.STOPPED_DONE" in (api / name).read_text(encoding="utf-8"), name
 
 
@@ -56,13 +59,13 @@ def test_a_stream_that_ended_on_its_own_done_gets_no_second_one():
 def test_the_stream_reader_reads_a_stopped_done_as_a_stop():
     """`streamChatEvents` throws the AbortError a browser Stop throws, so the
     turn ends down the one stopped path (status, run state, meta line)."""
-    kit = (JS_DIR / "answer-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
     assert "else if (event.stopped) throw Object.assign(Error(), { name: \"AbortError\" });" in kit
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_meta_line_of_a_stopped_answer_says_stopped():
-    kit = (JS_DIR / "answer-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
     body = re.search(r"^function messageMetaLine\(.*?^\}", kit, re.S | re.M).group(0)
     item = re.search(r"^function metaItem\(.*?^\}", kit, re.S | re.M).group(0)
     script = f"""

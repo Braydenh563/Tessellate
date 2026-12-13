@@ -12,7 +12,8 @@ import pytest
 from sqlalchemy import text
 
 from tessellate.core import crypto, vault
-from tessellate.core.database import AuditLog, Entry, EntryLink, EntryRevision
+from tessellate.core.database import Entry, EntryLink, EntryRevision
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager_private
 
 SECRET = "named after my oncologist, Dr Weatherby"

@@ -41,9 +41,15 @@
   .panel-movable-on:is([data-rim="nw"], [data-rim="se"]) {
     cursor: nwse-resize;
   }
+  /* user-select inherits, so setting it on the whole panel restyled every
+     descendant at the press (measured 245ms against 90ms for the cursor at
+     4x throttle on the 990-element companion viewer); the press already
+     cancels the browser's selection start, so only the head carries it. */
   .panel-moving,
   .panel-moving .panel-drag-head {
     cursor: grabbing;
+  }
+  .panel-moving .panel-drag-head {
     user-select: none;
   }
   /* **The grip has its own corner and never sits on a control** (INBOX 1454,
@@ -80,7 +86,7 @@
     opacity: 0.55;
     cursor: nwse-resize;
     touch-action: none;
-    z-index: 2;
+    z-index: var(--layer-stuck);
   }
   .panel-grip:hover,
   .panel-grip:focus-visible {
@@ -114,10 +120,17 @@
 }
 
 /* A moved panel's scrim is clear (INBOX 1450: dark only at the default
-   place); `panelScrimLift` sets the attribute. Still modal, so the layer
-   stays to take the outside press. The scrims carry no blur to lift. */
+   place); `panelScrimLift` sets the attribute as the drag starts. The scrims'
+   blur stayed on after a dock (the owner 2026-11-22); it is lifted where it
+   is set (01-forms-settings.css, 07-whiteboard-misc.css). At the gesture's
+   end a dialog is re-opened non-modal (`panelModalSync`), and an overlay lets
+   presses through to the app beside its panel. */
 [data-panel-moved]:is(.modal-overlay, [id$="-overlay"]) {
   background: transparent;
+  pointer-events: none;
+}
+[data-panel-moved]:is(.modal-overlay, [id$="-overlay"]) .panel-movable-on {
+  pointer-events: auto;
 }
 dialog[data-panel-moved]::backdrop {
   background: transparent;
@@ -129,7 +142,7 @@ dialog[data-panel-moved]::backdrop {
    needs: its two fixed zones are 801px wide) read them, eased with the motion token (instant with interface animations
    off, `--ui-base` is 0s there) and not at all under reduced motion. */
 @media (min-width: 600px) and (pointer: fine) {
-  #app-main > * {
+  #app-main > :where([role="tabpanel"]) {
     margin-inline: var(--dock-push-left, 0px) var(--dock-push-right, 0px);
     /* A page's edge really is a box changing size with its content in it:
        a transform would slide the page under the docked panel instead of
@@ -137,7 +150,7 @@ dialog[data-panel-moved]::backdrop {
     transition: margin-inline var(--ui-base) var(--ease-out);
   }
 }
-:where(:root[data-motion="reduced"]) #app-main > * {
+:where(:root[data-motion="reduced"]) #app-main > :where([role="tabpanel"]) {
   transition: none;
 }
 

@@ -41,7 +41,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
   await page.click('[data-tab="library"]');
   await page.waitForTimeout(700);
   await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
-  await page.waitForTimeout(1200);
+  await page.waitForFunction(() => typeof window.initWhiteboard === "function", null, { timeout: 30000 });
   await page.evaluate(async () => {
     const v = document.getElementById("library-view-whiteboard");
     for (const s of document.querySelectorAll('[id^="library-view-"]')) s.classList.toggle("hidden", s !== v);
@@ -173,7 +173,7 @@ const show = (o) => console.log("    " + JSON.stringify(o));
     renderWhiteboardNow();
     await new Promise((r) => setTimeout(r, 500));
     const item = (wbState.sketches || []).find((s) => s.id === sketchId);
-    return { kind: typeof wbContextKindOf === "function" ? wbContextKindOf(wbSelectedItem, item) : null };
+    return { kind: typeof wbUpdateContextBar.sweep?.wbContextKindOf === "function" ? wbUpdateContextBar.sweep.wbContextKindOf(wbSelectedItem, item) : null };
   }, made.sketchId);
   const ctx = await page.evaluate(controlsIn("#wb-context"));
   const freeRing = await page.evaluate(controlsIn("#wb-map-link-radial"));

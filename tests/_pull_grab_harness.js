@@ -1,4 +1,4 @@
-// Runs the pull-grab block of frontend/js/avatars.js (INBOX 1696 bb) against a fake document,
+// Runs the pull-grab block of frontend/js/avatars-sync.js (carved out of avatars.js) (INBOX 1696 bb) against a fake document,
 // for tests/test_pull_grab_1696.py. Prints one JSON object per scenario.
 //
 //   node tests/_pull_grab_harness.js
@@ -9,7 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const src = fs.readFileSync(path.resolve(__dirname, "..", "frontend", "js", "avatars.js"), "utf8");
+const src = fs.readFileSync(path.resolve(__dirname, "..", "frontend", "js", "avatars-sync.js"), "utf8");
 const block = src.slice(src.indexOf("// pull-grab:begin"), src.indexOf("// pull-grab:end"));
 if (!block) throw new Error("pull-grab block missing");
 
@@ -31,7 +31,8 @@ function world() {
     addEventListener: (type, fn) => { (handlers[type] ||= []).push(fn); },
   };
   class PointerEvent { constructor(type, init) { this.type = type; Object.assign(this, init); } }
-  const ctx = { document, PointerEvent, Math, getSelection: () => ({ removeAllRanges: () => { log.selection += 1; } }) };
+  // nmb: not placed (x unset), so the far-press shortcut reads the boxes as before.
+  const ctx = { document, PointerEvent, Math, nmb: {}, K: { NMB_W: 64, NMB_H: 92 }, getSelection: () => ({ removeAllRanges: () => { log.selection += 1; } }) };
   vm.runInNewContext(block, ctx);
   const fire = (type, init = {}) => {
     const ev = { type, button: 0, pointerId: 1, clientX: 0, clientY: 0, target: { closest: () => null }, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { log.stopped += 1; }, ...init };

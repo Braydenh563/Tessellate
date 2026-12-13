@@ -1,5 +1,6 @@
 """A text box or sticky grows as its words are typed (wbdog-1026: 177px of words sat behind a scroll bar in a 62px box)."""
 
+from tests._app_js import frontend_text
 import json
 import shutil
 import subprocess
@@ -8,8 +9,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
+FORMAT = frontend_text("whiteboard-format.js")
 
 
 def _grow(height: int, scroll: int, words_h: int, el_h: int, sticker: bool = False):
@@ -48,5 +49,5 @@ def test_an_emoji_sticker_is_left_alone():
 
 
 def test_typing_and_the_command_share_one_measure():
-    assert 'content.on("input"' in WB and "wbGrowBoxToWords(this, d)" in WB
+    assert 'on("input", function (d) {' in WB and "wbGrowBoxToWords(this, d)" in WB
     assert "wbTextFitHeight(el)" in FORMAT and "words.scrollHeight" not in FORMAT.split("function wbAutoSizeSelection")[1][:2500]

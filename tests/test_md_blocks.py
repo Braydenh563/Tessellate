@@ -9,7 +9,7 @@ regions hold them, both runnable in node with no DOM:
 
 * `MD-BLOCKS-BEGIN` / `MD-BLOCKS-END` in app.js: columns, dividers, quote
   attribution, the table of contents and the callout head.
-* `EDITOR-BLOCKS-BEGIN` / `EDITOR-BLOCKS-END` in editor.js: the callout
+* `EDITOR-BLOCKS-BEGIN` / `EDITOR-BLOCKS-END` in editor-boot.js: the callout
   kinds with their aliases, and the "/" menu's fuzzy ranking.
 
 What matters most is what must *not* become a block: a `:::columns` inside a
@@ -26,10 +26,11 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import app_js_text, documents_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_JS = ROOT / "frontend" / "js" / "app.js"
-EDITOR_JS = ROOT / "frontend" / "js" / "editor.js"
+EDITOR_JS = ROOT / "frontend" / "js" / "editor-boot.js"
 
 
 def region(path: Path, name: str) -> str:
@@ -93,6 +94,7 @@ const rows = [
 ];
 out.rank = {
   table: editorFuzzyRank(rows, "table").map((r) => r.id),
+  tabl: editorFuzzyRank(rows, "tabl").map((r) => r.id),
   ta: editorFuzzyRank(rows, "ta").map((r) => r.id),
   toc: editorFuzzyRank(rows, "toc").map((r) => r.id),
   twcl: editorFuzzyRank(rows, "twcl").map((r) => r.id),
@@ -193,6 +195,7 @@ def test_fuzzy_rank(result):
     rank = result["rank"]
     assert rank["ta"][:2] == ["toc", "tbl"], "a prefix of both keeps the menu order"
     assert rank["table"][:2] == ["tbl", "toc"], "a label that is the query ranks above a longer one that starts with it"
+    assert rank["tabl"][:2] == ["tbl", "toc"], "from four letters the closer of two prefixes leads (L-documents-196)"
     assert rank["toc"][0] == "toc", "a keyword prefix finds the table of contents"
     # DX7 (audit 1102): letters in order is for abbreviations of up to three letters. At four
     # a word that matched nothing else is a word: "/file" ranked the Failure callout first and
@@ -236,6 +239,6 @@ def test_the_live_callout_shows_its_kind_once_and_no_markers():
     assert "if (kind) {" in quote and "!rangeRevealed(first.from" not in quote
     assert "new DocCalloutHintWidget(calloutHint(kind))" in quote
     assert "!inCallout && touched(" in quote
-    editor = EDITOR_JS.read_text(encoding="utf-8")
+    editor = frontend_text("editor.js")
     assert "What matters about this?" not in editor
     assert "{ caretInside: true }" in editor

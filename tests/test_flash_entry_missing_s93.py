@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-SOURCE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "capture-ask.js"
+SOURCE = Path(__file__).resolve().parents[1] / "frontend" / "js" / "capture-ask-more.js"
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 HARNESS = r"""
@@ -34,7 +34,8 @@ const ctx = {
   resolveNotePage: () => 0, renderSidebar: () => {},
   renderEntries: async () => (drawn === "false" ? false : true),
   // The list is windowed: only the rows it drew are in the page. Ids 1 to 50 are; the rest are not.
-  document: { querySelector: (selector) => (Number(/data-id="(\d+)"/.exec(selector)[1]) <= 50 ? card : null) },
+  //: Rows are looked up through `noteRowFor` (L-world-class-873), which opens a folded run.
+  noteRowFor: (id) => (Number(id) <= 50 ? card : null),
   requestAnimationFrame: (fn) => fn(), reducedMotionWanted: () => false,
   window: { innerHeight: 800 }, announce: (text) => log.push(["announce", text]),
   toast: (text) => log.push(["toast", text]), nameMarkBuddyNoteOpened: (id) => log.push(["buddy", id]),
@@ -50,7 +51,7 @@ vm.runInContext(`flashEntry(${target}).then(() => __done())`, Object.assign(ctx,
 
 def _flash_source() -> str:
     text = SOURCE.read_text(encoding="utf-8")
-    start = text.index("async function flashEntry(id)")
+    start = text.index("async function flashEntry(id")
     return text[start : text.index("\n}\n", start) + 3]
 
 

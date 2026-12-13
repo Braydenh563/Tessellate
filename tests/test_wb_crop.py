@@ -1,6 +1,7 @@
 """Crop a picture to a shape (INBOX 1313, plan row 13): `data.crop` on an image
 clips it on the board and in an export, set from the Format panel."""
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -8,11 +9,12 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
-FMT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
+FMT = frontend_text("whiteboard-format.js")
+HTML = index_html_text()
 
 
 def _node(expr: str):
@@ -98,7 +100,8 @@ def test_replace_picture_is_a_pictures_only_row_that_uploads_then_swaps_the_addr
         assert '"replace"' not in re.search(rf"^  {kind}: \[(.*)\],$", FMT, re.M).group(1)
     assert 'data-fmt="replace"' in HTML and 'id="wb-fmt-replace"' in HTML and 'id="wb-fmt-replace-file"' in HTML
     handler = FMT[FMT.index('on("wb-fmt-replace-file"') :][:900]
-    assert '"/media/upload"' in handler and 'wbFmtApply("replace", () => ({ url: uploaded.url })' in handler
+    #: Through the board outbox's upload (L-whiteboard-118): offline the file stays on the tab and goes with the save.
+    assert "wbInstances.outbox.upload(file)" in handler and 'wbFmtApply("replace", () => ({ url })' in handler
 
 
 def test_a_picture_has_a_draggable_crop_box_that_writes_the_same_trim() -> None:
@@ -111,5 +114,7 @@ def test_a_picture_has_a_draggable_crop_box_that_writes_the_same_trim() -> None:
     # Eight grips, the numbers' own write path, a keyboard way, and Escape to end it.
     assert '["nw", "n", "ne", "e", "se", "s", "sw", "w"]' in box
     assert 'wbFmtApply("trim"' in box and "ArrowLeft" in box and "Escape" in box
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8") + (
+        ROOT / "frontend" / "css" / "library-lazy.css"
+    ).read_text(encoding="utf-8")  # L-ui-modernisation-31: Library-only rules live in library-lazy.css
     assert ".wb-crop-grip" in css and ".wb-crop-rect" in css

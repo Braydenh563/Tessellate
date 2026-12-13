@@ -3,30 +3,10 @@
 // holds the stand-ins for `runWebSearch` and `renderWebSearchHistory`; the
 // reader's buttons only exist once `openWebReader` has loaded it): the panel
 // is opened by a gesture and none of this is drawn before it (the gzip
-// budget). `loadWebSearchHistory` and `clearWebSearchHistory` stay in chat.js.
+// budget). `loadWebSearchHistory` and `clearWebSearchHistory` stay in chat.js; `askAboutPage` moved here with the
+// gzip budget (L-chat-178).
 // One closure; what other files call is the `Object.assign` at the foot.
 (() => {
-  //: What the dot says, word for word, in its title and its accessible name.
-  //: "Stopped" means two different things by provider: under Automatic a search
-  //: falls back to DuckDuckGo, and under SearXNG only it does not (websearch.py,
-  //: `search_web`), so the sentence names which.
-  function webEngineWords(state, provider) {
-    const words = {
-      off: "Web access is off",
-      remote: "Searching with DuckDuckGo: your queries leave this machine",
-      running: "SearXNG is running: your searches stay on this machine",
-      starting: "SearXNG is starting",
-      installing: "SearXNG is installing",
-      stopped:
-        provider === "searxng"
-          ? "SearXNG is stopped, so searches will fail until you start it"
-          : "SearXNG is stopped, so searches go to DuckDuckGo",
-      absent: "SearXNG is not installed, so searches go to DuckDuckGo",
-      unknown: "Search engine: checking",
-    };
-    return words[state] || words.unknown;
-  }
-
   const WEB_SEARCH_HISTORY_MAX = 8;
   // Results already fetched for the current query but not yet shown, "Show
   // more" reveals from here rather than re-searching, since the backend
@@ -190,6 +170,7 @@
       const saved = await apiJson("/bookmarks", {
         method: "POST",
         body: JSON.stringify({
+          fetch: true,
           url: result.url,
           title: (result.title || "").slice(0, 200),
           note: (result.snippet || "").slice(0, 2000),
@@ -213,7 +194,7 @@
       );
       return true;
     } catch (error) {
-      toast(error.message || "Couldn't save that bookmark.", true);
+      toast(error.message || voiceLine("failed", "save that bookmark"), true);
     }
   }
 
@@ -321,6 +302,19 @@
       return row;
     }
     const absent = info?.state === "absent";
+    //: **The search runs itself once the engine answers** (L167 and L-chat-20, "a button to auto retry when searxng or
+    //: another engine is available"): started here, from Settings or from a terminal, the same search goes again once,
+    //: and the line says so. A press that already retried (`retried`) is not retried twice.
+    let retried = false;
+    const retry = () => {
+      if (retried) return;
+      retried = true;
+      if (onRunning) onRunning();
+      else {
+        line.textContent = "SearXNG is running. Ask again and web search will use it.";
+        row.querySelector(".searxng-start")?.remove();
+      }
+    };
     const start = smallButton(
       absent ? "ph:download-simple Install SearXNG" : "ph:play Start SearXNG",
       absent ? "Install SearXNG here and start it" : "Start the local SearXNG instance",
@@ -345,15 +339,25 @@
             return;
           }
         }
-        if (onRunning) onRunning();
-        else {
-          say("SearXNG is running. Ask again and web search will use it.");
-          start.remove();
-        }
+        retry();
       }
     );
+    start.classList.add("searxng-start");
     row.append(line, start);
+    watchSearxngReady(row, retry);
     return row;
+  }
+
+  //: Asks the status route every four seconds while `row` is on the page (a row drawn and gone, a new question, ends it)
+  //: and calls `ready` once, when the engine runs and answers; gives up after ten minutes.
+  function watchSearxngReady(row, ready) {
+    const step = async (waited) => {
+      if (waited > 600000 || !row.isConnected) return;
+      const now = await apiJson("/websearch/searxng/status", { silent: true }).catch(() => null);
+      if (now?.state === "running" && now.responding && row.isConnected) return ready();
+      setTimeout(() => step(waited + 4000), 4000);
+    };
+    setTimeout(() => step(4000), 4000);
   }
 
   //: True once the managed SearXNG answers, false after ten minutes or when the
@@ -395,12 +399,21 @@
       status.classList.add("error");
       //: With the way out beside it (the owner, 2026-10-10: "there should be a
       //: retry button for failed web searches").
+      //: The message, then its ways out in one row under it at the same left
+      //: edge (the toast's two rows; the owner 2026-11-22: Try again and Start
+      //: SearXNG "start at different x positions").
       const again = smallButton("ph:arrow-clockwise Try again", "Search again", () => runWebSearch());
-      status.replaceChildren(`${error.message} `, again);
+      const actions = document.createElement("span");
+      actions.className = "web-status-actions";
+      actions.append(again);
+      const message = document.createElement("span");
+      message.className = "web-status-message";
+      message.textContent = error.message;
+      status.replaceChildren(message, actions);
       //: SearXNG down is told by the code the server sends, never by the words.
       if (error.body?.code === "searxng_down") {
         searxngDownRow({ onRunning: () => runWebSearch() }).then((row) => {
-          if (status.contains(again)) status.append(row);
+          if (status.contains(again)) actions.append(row);
         });
       }
       return;
@@ -454,5 +467,5 @@
     }
   }
 
-  Object.assign(window, { webEngineWords, bookmarkWebResult, renderWebSearchHistory, startSearxng, setWebSearxngRunning, searxngDownRow, runWebSearch });
+  Object.assign(window, { bookmarkWebResult, renderWebSearchHistory, startSearxng, setWebSearxngRunning, searxngDownRow, runWebSearch });
 })();

@@ -3,6 +3,7 @@ entry" answered with an older note. A recency question lists the newest
 notes, and every note in the prompt carries the day it was written (and
 edited)."""
 
+from tests._clock import cpu_seconds
 import time
 from pathlib import Path
 
@@ -36,16 +37,16 @@ def test_the_prompt_dates_each_note():
     from datetime import datetime, timezone
     from types import SimpleNamespace
 
-    from tessellate.api import routes_chat
+    from tessellate.api import chat_attach
 
     entry = SimpleNamespace(
         created_at=datetime(2026, 9, 3, 10, tzinfo=timezone.utc),
         edited_at=datetime(2026, 9, 25, 10, tzinfo=timezone.utc),
     )
-    text = routes_chat._note_dates(entry, timezone.utc)
+    text = chat_attach._note_dates(entry, timezone.utc)
     assert text == "Thursday 3 September 2026, 10:00, edited Friday 25 September 2026, 10:00"
     entry.edited_at = None
-    assert routes_chat._note_dates(entry, timezone.utc) == "Thursday 3 September 2026, 10:00"
+    assert chat_attach._note_dates(entry, timezone.utc) == "Thursday 3 September 2026, 10:00"
 
 
 def test_the_newest_is_marked_in_the_prompt():
@@ -63,16 +64,15 @@ def test_the_newest_is_marked_in_the_prompt():
 
 def test_the_recency_pattern_stays_linear_on_long_whitespace():
     # CodeQL 443: `\s*[?.!]?\s*$` backtracked polynomially on a run of tabs.
-    import time
 
     from tessellate.ai.note_recency import _RECENCY_ASK, is_recency_ask
 
     # CodeQL 445: the same after "what did I add lately" and a run of tabs.
     for hostile in ("wrote last" + "\t" * 20000 + "x", "what\tdid\ti\tadd\tlately" + "\t" * 20000 + "x"):
-        started = time.perf_counter()
+        started = cpu_seconds()
         is_recency_ask(hostile)  # its 300-character slice drops the "x"
         assert not _RECENCY_ASK.search(hostile)
-        assert time.perf_counter() - started < 0.5
+        assert cpu_seconds() - started < 0.5
     assert is_recency_ask("what did I write last  ?  ")
     assert is_recency_ask("What have I saved recently?!")
 
@@ -126,7 +126,7 @@ def test_every_note_path_carries_time_words_with_their_distance():
     assert "librarian._dates_hint(note)" in agent_text()
     assert '"when": days_from_today(' in (root / "ai" / "tools" / "_common.py").read_text(encoding="utf-8")
     assert "days_from_today(d.at.date(), now.date())" in (root / "api" / "routes_insights.py").read_text(encoding="utf-8")
-    assert '"dates": _time_words(' in (root / "api" / "routes_chat.py").read_text(encoding="utf-8")
+    assert '"dates": _time_words(' in __import__("tests._chat_service_src", fromlist=["x"]).chat_service_text()
 
 
 def test_with_no_ai_a_recency_question_lists_the_newest_notes():

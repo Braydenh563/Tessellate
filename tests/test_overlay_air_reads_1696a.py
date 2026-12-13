@@ -6,6 +6,8 @@ air, and the three are read on three different ticks after the landing. Fixed cl
 
 from __future__ import annotations
 
+import logging
+
 import pytest
 
 pytest.importorskip("PIL")
@@ -72,21 +74,47 @@ def test_a_flight_catches_no_read_wherever_the_timers_stand() -> None:
     assert secs > 2.0 and not seen
 
 
-def test_a_slow_tick_is_logged_with_the_reads_in_it_and_only_every_few_seconds(caplog) -> None:
-    caplog.set_level("INFO", logger="tessellate.core.overlay.runner")
+class _Lines(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(logging.INFO)
+        self.lines: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.lines.append(record.getMessage())
+
+
+def test_a_slow_tick_is_logged_with_the_reads_in_it_and_only_every_few_seconds() -> None:
+    #: A handler on the runner's own logger, not caplog's on the root: on a shared CI worker another test's code can
+    #: swap the root's handlers mid-test (database_manager restores the list it saved around Alembic), and the
+    #: record then reached nothing (leg 1 on Python 3.11 failed with no lines while every other leg passed).
+    log = logging.getLogger("tessellate.core.overlay.runner")
+    got, level, disabled = _Lines(), log.level, log.disabled
+    log.addHandler(got)
+    log.setLevel(logging.INFO)
+    log.disabled = False
+    try:
+        _slow_tick_lines(got)
+    finally:
+        log.removeHandler(got)
+        log.setLevel(level)
+        log.disabled = disabled
+
+
+def _slow_tick_lines(got: _Lines) -> None:
     r, clock = runner_at(0.0)
     e = r.engine
     r.host.on_event = None  # the overlay thread's own ticks (the pace after the first frame) would share the counter below
     e.x, e.y = 1200.0, 300.0
+    r._perf = lambda: 0.0  # the first tick runs on a frozen clock: a loaded runner's real time could log it and start the 5 s rate limit
     r._on_event("tick", 0, 0)
-    caplog.clear()
+    got.lines.clear()
     ticks = iter(range(10_000))
     r._perf = lambda: next(ticks) * 0.011  # every call of the clock is 11 ms on: a tick with three reads spans over 30 ms
     clock.t += 3.0  # the busy, poll and window timers are all due
     r._on_event("tick", 0, 0)
-    lines = [rec.getMessage() for rec in caplog.records if "a slow tick" in rec.getMessage()]
+    lines = [line for line in got.lines if "a slow tick" in line]
     assert len(lines) == 1 and "typing 11 ms" in lines[0] and "windows 11 ms" in lines[0], lines
     clock.t += 3.0
     r._on_event("tick", 0, 0)
-    assert len([rec for rec in caplog.records if "a slow tick" in rec.getMessage()]) == 1  # rate limited to one in 5 s
+    assert len([line for line in got.lines if "a slow tick" in line]) == 1  # rate limited to one in 5 s
     r.stop()

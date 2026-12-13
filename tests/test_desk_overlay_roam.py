@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 from tessellate.core import desk_companion as dc
+from tessellate.core import desk_companion_screen
+from tessellate.core.desk_companion_screen import PANEL_GAP
 from tests.test_desk_companion import prefs  # noqa: F401
 from tests.test_desk_overlay_wiring import FakeRunner, over  # noqa: F401
 
@@ -18,7 +20,7 @@ MONITORS = [PRIMARY, LEFT]
 def test_the_panel_uses_the_dpi_of_the_monitor_it_lands_on_100_and_150_percent() -> None:
     on_left, dpi_left = dc.panel_placement((-600, 880, 100, 120), (208, 168), MONITORS)
     assert dpi_left == 96 and on_left[2:] == (208, 168)
-    assert on_left[:2] == (-600 - dc.PANEL_GAP - 208, 1000 - 168)  # left of the figure, bottoms level
+    assert on_left[:2] == (-600 - PANEL_GAP - 208, 1000 - 168)  # left of the figure, bottoms level
     on_main, dpi_main = dc.panel_placement((1200, 800, 150, 180), (208, 168), MONITORS)
     assert dpi_main == 144 and on_main[2:] == (312, 252)
     assert on_main[:2] == (1200 - 12 - 312, 980 - 252)
@@ -32,15 +34,15 @@ def test_a_dpi_from_windows_wins_over_the_monitor_list() -> None:
 def test_the_panel_is_kept_inside_the_monitor_it_is_on_at_the_negative_edge() -> None:
     # Against the left monitor's left edge: it goes to the figure's right, never past the edge.
     box, dpi = dc.panel_placement((-1900, 700, 100, 120), (208, 168), MONITORS)
-    assert dpi == 96 and box[0] == -1900 + 100 + dc.PANEL_GAP and box[0] >= -1920
+    assert dpi == 96 and box[0] == -1900 + 100 + PANEL_GAP and box[0] >= -1920
     # Against the primary's bottom: held inside the work area.
     box, _ = dc.panel_placement((1000, 1000, 150, 180), (208, 168), MONITORS)
     assert box[1] + box[3] <= 1040 and box[0] >= 0
 
 
 def test_a_point_off_every_monitor_takes_the_nearest() -> None:
-    assert dc.monitor_for((-5000, 400), MONITORS) == LEFT
-    assert dc.monitor_for((9000, 400), MONITORS) == PRIMARY
+    assert desk_companion_screen.monitor_for((-5000, 400), MONITORS) == LEFT
+    assert desk_companion_screen.monitor_for((9000, 400), MONITORS) == PRIMARY
 
 
 # --- wired ---------------------------------------------------------------------------------------
@@ -61,7 +63,7 @@ def test_a_click_places_the_panel_at_the_scale_of_the_monitor_under_the_figure(o
     # INBOX 1683: intent kept (the scale of the monitor under the figure); the opening size is now the measured
     # menu height (`PANEL_SIZES`), not the old 168 guess, so the numbers come from it.
     mw, mh = dc.PANEL_SIZES["menu"]
-    assert dpi == 96 and box == (-600 - dc.PANEL_GAP - mw, 1000 - mh, mw, mh)
+    assert dpi == 96 and box == (-600 - PANEL_GAP - mw, 1000 - mh, mw, mh)
     runner.on_click("left", (-600, 880, 100, 120), 96)  # closes
     runner.on_click("left", (1200, 800, 150, 180), 144)
     box, dpi = over.panel_box
@@ -92,7 +94,7 @@ def test_the_page_asking_for_a_height_re_places_the_panel_physically(over) -> No
 def test_with_no_monitor_list_the_logical_corner_still_places_it(over) -> None:
     over.set_main_hidden(True)
     FakeRunner.started[0].on_click("left", (1000, 800, 200, 240), 96)
-    assert over.panel_box is None and over.corner == (1000 - dc.PANEL_GAP, 1040)
+    assert over.panel_box is None and over.corner == (1000 - PANEL_GAP, 1040)
 
 
 # --- roam switch ----------------------------------------------------------------------------------

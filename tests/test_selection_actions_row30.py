@@ -75,7 +75,7 @@ def test_the_markdown_export_takes_a_selection(client):
 
 def test_the_selection_bar_offers_both():
     app = app_js_text()
-    more = app.split("function fillBatchMore(", 1)[1].split("\n}\n", 1)[0]
+    more = app.split("fillBatchMore.run = ", 1)[1].split("\n};\n", 1)[0]
     assert "batchMoveToSpace" in more
     assert "batchExport" in more
     assert "/move-notes" in app

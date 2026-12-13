@@ -12,9 +12,8 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 10, 30, 12, 0)
 NOTES = [
@@ -32,8 +31,7 @@ NOTES = [
 
 @pytest.fixture
 def ask(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     for title, day, tags, body in NOTES:
         entry = manager.create_entry(session, f"# {title}\n\n{body}", category_name="Expenses", tags=tags)
         entry.created_at = entry.updated_at = datetime.fromisoformat(day + "T09:00:00")
@@ -204,7 +202,7 @@ def test_an_overview_landing_that_is_already_a_sentence_is_not_given_a_second_su
     ]
     for turn in (0, 1):
         said = composer_digest.answer("what do I know about the composer", notes, today=datetime(2026, 10, 30).date(), turn=turn)["text"]
-        assert "you picked token-based retrieval" in said or "we have not decided" in said, said
+        assert "you picked token-based retrieval" in said or "you have not decided" in said, said  # "we" said as "you" (L-chat-331)
         assert "you're you" not in said and "you're we" not in said.lower() and "We picked" not in said, said
 
 

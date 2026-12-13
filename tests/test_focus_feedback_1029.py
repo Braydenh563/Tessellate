@@ -55,8 +55,10 @@ def test_every_way_out_of_link_mode_goes_through_the_one_cancel():
     begin = _body(panels, "function beginOrCompleteLink(")
     assert begin.count("linkCancel()") >= 2
     wiring = frontend_text("settings-wiring.js")
-    assert 'e.key === "Escape" && linkSource !== null' in wiring
-    esc = wiring[wiring.index('e.key === "Escape" && linkSource !== null'):][:120]
+    # The keydown arrow's size split (b1f829d5) folded the two Escape lines into one
+    # block; the check is the same: Escape with a link source cancels through linkCancel.
+    at = wiring.index('if (e.key === "Escape") { closeActionMenus(); if (linkSource !== null)')
+    esc = wiring[at:][:120]
     assert "linkCancel()" in esc and "linkSource = null" not in esc
 
 
@@ -73,7 +75,7 @@ def test_a_wiki_link_with_no_target_offers_to_create_it_in_the_card():
 
 def test_the_picker_inserts_the_whole_title_up_to_what_a_link_can_hold():
     """N19: the value was cut at 60, so the note held `[[Atlas project line 183:
-    remember to follow up about Atlas pr]]`, a name that no longer matched its
+    remember to ask about Atlas pr]]`, a name that no longer matched its
     note. A link holds 120 (the card's and the document's pattern)."""
     editor = frontend_text("editor.js")
     body = _body(editor, "function editorLinkMatches(")

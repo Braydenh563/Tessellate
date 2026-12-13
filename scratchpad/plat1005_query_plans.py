@@ -49,9 +49,10 @@ def main() -> None:
 
     from fakes import FakeEmbeddingService, FakeOllama
     from tessellate.api.app import create_app
+    from tessellate.ai import wiring
+    wiring.register()
     from tessellate.core import deps
     from tessellate.core.database import (
-        AuditLog,
         Category,
         Conversation,
         Document,
@@ -61,6 +62,7 @@ def main() -> None:
         Reminder,
         utcnow,
     )
+    from tessellate.core.database_models_more import AuditLog
     from test_list_limits import _routes
 
     deps.init_app_state()

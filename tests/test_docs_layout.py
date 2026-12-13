@@ -77,9 +77,11 @@ def test_the_two_load_bearing_facts_are_flagged_from_the_entry_point():
     # at the literal "Ordered by *how much it unlocks*", which is prose: so
     # restructuring the list (exactly the thing this file is meant to survive)
     # made the assert raise `substring not found` rather than fail with a
-    # reason. "Everything before the first list item" is the durable boundary.
-    marker = "## Next up"
-    assert marker in roadmap, "ROADMAP.md no longer has a 'Next up' section"
+    # reason. The "Next up" queue it then anchored on was retired to HISTORY on
+    # 2026-11-30, so the boundary is now the first section heading: the opening
+    # paragraphs, which is what a first-screen reader sees.
+    marker = "\n## "
+    assert marker in roadmap, "ROADMAP.md has no section headings"
     opening = roadmap[: roadmap.index(marker)]
     assert "AGPL" in opening and "MIT" in opening
     assert "HISTORY.md" in opening

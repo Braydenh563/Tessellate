@@ -81,7 +81,7 @@
     pin.title = pinned ? `Unpin ${model.value}` : `Pin ${model.value} to the top`;
     pin.setAttribute("aria-label", pin.title);
     const icon = document.createElement("i");
-    icon.className = `ph ${pinned ? "ph-fill " : ""}ph-push-pin`;
+    icon.className = "ph ph-push-pin";
     icon.setAttribute("aria-hidden", "true");
     pin.append(icon);
     pin.addEventListener("click", (event) => {
@@ -134,6 +134,8 @@
       modelMenuOpenState.set(source.key, next);
       head.setAttribute("aria-expanded", String(next));
       list.hidden = !next;
+      const box = head.closest(".select-menu");
+      if (box) refitOpenMenu(box);
     });
     group.append(head, list);
     group.dataset.count = String(models.length);
@@ -163,6 +165,8 @@
       hits += inGroup;
     }
     state.empty.classList.toggle("hidden", !words || hits > 0);
+    const box = state.body.closest(".select-menu");
+    if (box) refitOpenMenu(box);
   }
 
   function modelMenuRender(state) {

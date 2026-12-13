@@ -206,6 +206,8 @@ def test_the_bar_is_one_accent_panel_not_a_themed_progressbar():
     ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
     assert "System.Windows.Forms.ProgressBar" not in ps1
     assert "$barFill.BackColor = $accent" in ps1
+    #: the owner chose the splash's own blue-grey back (2026-12-13), so its
+    #: accent is the old blue again, not the default look's.
     assert "$accent = [System.Drawing.Color]::FromArgb(79, 109, 245)" in ps1  # #4f6df5
 
 
@@ -367,3 +369,35 @@ def test_the_loading_page_follows_the_saved_motion_choice(tmp_path):
     on = page("on")
     assert "@media not all {" in on and "var mmReduced = false;" in on
     assert "prefers-reduced-motion" not in on and "prefers-reduced-motion" not in off
+
+
+def test_the_splash_keeps_its_own_blue_grey():
+    """Owner, 2026-12-13: "I prefer the older slightly lighter grey colour of
+    the splash". The splash keeps its blue-grey ground and blue bar; the flash
+    in other colours was the app's own boot splash, emptied
+    after the loading window (test_the_handoff_holds_the_boot_splash_plain)."""
+    ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
+    for name, rgb in (("bg", "18, 20, 28"), ("ink", "231, 233, 238"), ("muted", "154, 161, 173"),
+                      ("dim", "93, 100, 114"), ("panel", "28, 31, 42"), ("track", "38, 43, 58")):
+        assert f"${name}" in ps1 and f"FromArgb({rgb})" in ps1, name
+    assert "FromArgb(22, 22, 21)" not in ps1
+
+
+def test_the_handoff_holds_the_boot_splash_plain():
+    """Owner, 2026-12-13: after the loading window, a screen "blinks a different
+    aesthetic for a split second" before the lock screen. That was the app's
+    own boot splash (a second loading screen in other colours); opened from
+    the loading window it now shows only the lock screen's ground."""
+    import tessellate.__main__ as launcher
+
+    assert launcher._handoff_url("http://localhost:8795") == "http://localhost:8795?from=loading"
+    assert launcher._handoff_url("http://127.0.0.1:8795/origin-bridge.html?to=localhost").endswith("&from=loading")
+    main = (REPO / "src" / "tessellate" / "__main__.py").read_text(encoding="utf-8")
+    assert "window.load_url(_handoff_url(_window_url(PORT)))" in main
+    boot = (REPO / "frontend" / "js" / "theme-boot.js").read_text(encoding="utf-8")
+    #: A pattern test, not URLSearchParams: the boot script also runs in tests' bare vm sandbox (test_motion_resolved).
+    assert '/[?&]from=loading(?:&|$)/.test(location.search)' in boot and 'dataset.boot = "handoff"' in boot
+    css = (REPO / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
+    assert "[data-boot] .boot-splash > * {\n  visibility: hidden;" in css
+    guard = (REPO / "frontend" / "js" / "boot-guard.js").read_text(encoding="utf-8")
+    assert "delete document.documentElement.dataset.boot" in guard  # a failure still shows

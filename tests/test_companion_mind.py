@@ -18,14 +18,16 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+
+from tests._app_js import frontend_text
+from tests._js_scope import nmb_curve_js, unwrapped, unwrapped_whole
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 MENU = unwrapped((JS / "companion-menu.js").read_text(encoding="utf-8"))
-AV = (JS / "avatars.js").read_text(encoding="utf-8")
-MOTION = (JS / "atlas-motion.js").read_text(encoding="utf-8")
-MIND = MENU[MENU.index("const NMB_MIND_ACTS") :]
+AV = frontend_text("avatars.js")
+MOTION = nmb_curve_js() + unwrapped_whole(JS / "atlas-motion.js")
+MIND = nmb_curve_js() + MENU[MENU.index("const NMB_MIND_ACTS") :]
 
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 

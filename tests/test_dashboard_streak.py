@@ -20,9 +20,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-DASH = ROOT / "frontend" / "js" / "dashboard.js"
 
 
 def _function_source(text: str, name: str) -> str:
@@ -48,7 +48,7 @@ def test_the_streak_allows_today_to_be_empty(tmp_path: Path) -> None:
     node = shutil.which("node")
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
-    source = _function_source(DASH.read_text(encoding="utf-8"), "dashStreak")
+    source = _function_source(frontend_text("dashboard.js"), "dashStreak")
     script = tmp_path / "run.js"
     script.write_text(
         source
@@ -70,7 +70,7 @@ def test_the_streak_allows_today_to_be_empty(tmp_path: Path) -> None:
 
 
 def test_no_call_site_counts_its_own_streak() -> None:
-    text = DASH.read_text(encoding="utf-8")
+    text = frontend_text("dashboard.js")
     body = text.replace(_function_source(text, "dashStreak"), "")
     loops = re.findall(r"for \(let i = [\w.]+\.length - 1; i >= 0", body)
     assert not loops, (

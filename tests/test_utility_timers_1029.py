@@ -9,10 +9,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = (ROOT / "frontend/js/utility-tools.js").read_text(encoding="utf-8")
+SRC = unwrapped((ROOT / "frontend/js/utility-tools.js").read_text(encoding="utf-8"))
 CLOCK_PART = SRC[: SRC.index("//: The text a palette command acts on")]
 
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
@@ -48,6 +50,9 @@ const sandbox = {
     remove: (k) => store.delete(k),
   },
   setInterval: (fn) => { const id = nextTimer++; timers.set(id, fn); return id; },
+  //: The chip rides the page's one shared second tick (prefs.js, L-world-class-93);
+  //: the stand-in keeps one wake source per painter, as the real one does.
+  secondTick: { add: (fn) => timers.set(fn, fn), remove: (fn) => timers.delete(fn) },
   clearInterval: (id) => timers.delete(id),
   //: The one-shot wake at the soonest end (audit 1030 Y6); the test drives
   //: the clock itself, so it never fires.

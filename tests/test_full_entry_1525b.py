@@ -15,6 +15,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._js_scope import unwrapped
+
 import pytest
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
@@ -119,7 +121,7 @@ def test_a_card_drawn_open_from_a_clipped_row_fills_itself_with_the_whole_note()
     Measured (fix1525 sweep, port 8796): a 2,314-character note's list row holds 272; opened by Show more and then
     redrawn, by the row chevron and then reloaded, and as the phone note page, each shows all 2,314 with its end word.
     """
-    card = _function((JS / "entry-card.js").read_text(encoding="utf-8"), "function entryItem(")
+    card = _function(unwrapped((JS / "entry-card.js").read_text(encoding="utf-8")), "function entryItem(")
     #: Keyed on how the card was drawn: `fullEntry` fills the shared row in place, so a row another reader filled
     #: first (Copy, the editor, a cited passage) no longer says clipped while this card still shows 300 characters.
     assert "let clipped = entry.content_truncated;" in card
@@ -130,5 +132,5 @@ def test_a_card_drawn_open_from_a_clipped_row_fills_itself_with_the_whole_note()
     toggle = _function((JS / "notes-lazy.js").read_text(encoding="utf-8"), "function toggleRowExpanded(")
     #: The row's text is filled in place, never swapped for a new element its Show more is not bound to.
     assert "replaceWith" not in toggle and '.querySelector(".entry-content")?.fillWhole?.()' in toggle
-    page = _function((JS / "phone-shell.js").read_text(encoding="utf-8"), "function dropRepeatedTitle(")
+    page = _function(unwrapped((JS / "phone-gestures.js").read_text(encoding="utf-8")), "function dropRepeatedTitle(")
     assert '"note-whole"' in page

@@ -23,7 +23,16 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select, text
 
-from tessellate.core.database import Attachment, AuditLog, Category, Document, Entry, EntryLink, MediaUpload, WhiteboardObject
+from tessellate.core.database import (
+    Attachment,
+    Category,
+    Document,
+    Entry,
+    EntryLink,
+    MediaUpload,
+    WhiteboardObject,
+)
+from tessellate.core.database_models_more import AuditLog
 from tessellate.core.database_manager import DatabaseManager
 
 

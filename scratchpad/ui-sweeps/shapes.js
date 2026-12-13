@@ -2,7 +2,8 @@
 // box a count, a who, a comparison and a "what's left" with no model, and
 // measures what renders: the count's figure size, the who card's surface,
 // the comparison's table cells and the checklist's items. Run after gold.js
-// has seeded the notes.
+// has seeded the notes, on a server whose model is unreachable (the rerun-list
+// fake model would answer "ok" and no shape would draw).
 //
 //   BASE=http://127.0.0.1:8872 SCRATCH=<dir> PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/shapes.js
 const { boot } = require('./lib.js');
@@ -20,9 +21,12 @@ const CASES = [
   for (const c of CASES) {
     await page.evaluate(() => { switchTab('notes'); if (window.showNotesSection) showNotesSection('ask'); });
     await page.waitForTimeout(600);
+    const before = await page.evaluate(() => document.querySelector('#ai-answer')?.innerHTML || '');
     await page.fill('#question', c.q);
     await page.evaluate(() => askQuestion());
-    await page.waitForSelector('#ai-answer .digest-offer, #ai-answer .digest-card', { timeout: 15000 });
+    //: A count answers in a sentence with its figure inline (no card or offer), so the wait is for the composed answer to
+    //: change from the last case's, not for a card that only the who and left shapes draw.
+    await page.waitForFunction((was) => { const a = document.querySelector('#ai-answer'); return a && a.classList.contains('answer-composed') && a.innerHTML !== was; }, before, { timeout: 15000 });
     await page.waitForTimeout(800);
     const m = await page.evaluate(() => {
       const a = document.querySelector('#ai-answer');

@@ -17,7 +17,7 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame
+from tessellate.ai import composer_frame, realise, recognise
 from tessellate.core.database import Entry
 
 FRAME_TURNS = 4
@@ -59,7 +59,7 @@ def _count(n: int) -> str:
 
 
 def _day(d: date, today: date) -> str:
-    return f"{d.day} {d:%B}" + ("" if d.year == today.year else f" {d.year}")
+    return realise.say_day(d, today, weekday=False)
 
 
 def _ahead(d: date, today: date) -> str:
@@ -127,10 +127,14 @@ def _name_of(entry: Entry) -> str:
 
 
 def _amounts(entry: Entry) -> dict[str, tuple[str, float]]:
+    return budget_lines(entry.content or "")
+
+
+def budget_lines(content: str) -> dict[str, tuple[str, float]]:
     """"Rent 650. Groceries 140." in a note titled budget, costs or spending: label -> (label, amount)."""
-    if not _BUDGETISH.search(_name_of(entry)):
+    if not _BUDGETISH.search(composer_frame.note_title(content) or "Untitled"):
         return {}
-    body = (entry.content or "").split("\n", 1)[-1]
+    body = content.split("\n", 1)[-1]
     out: dict[str, tuple[str, float]] = {}
     for chunk in re.split(r"[.;\n]", body):
         found = _LINE.match(chunk)
@@ -192,12 +196,25 @@ def _budgets(entries: list[Entry]) -> list[tuple[Entry, dict]]:
 def _spent(session: Session, what: str) -> str | None:
     """"How much did I spend on groceries": the label in every budget note that has it."""
     stem = what.strip().rstrip("s")[:6]
-    rows = [(e, a[key][1]) for e, a in _budgets(_all_notes(session)) for key in a if key.startswith(stem)]
-    if not rows:
+    notes = _all_notes(session)
+    budgets = _budgets(notes)
+    rows = [(e, a[key][1]) for e, a in budgets for key in a if key.startswith(stem)]
+    #: A note that says the money was spent answers "spend"; a budget line is another kind (L-chat-498).
+    if not rows or _spent_elsewhere(notes, {e.id for e, _a in budgets}, stem):
         return None
-    label = next(a[k][0] for _e, a in _budgets(_all_notes(session)) for k in a if k.startswith(stem))
+    label = next(a[k][0] for _e, a in budgets for k in a if k.startswith(stem))
     parts = ", ".join(f"{_num(v)} in {_name_of(e)}" for e, v in rows)
-    return f"{label}: {parts}" + (f"; {_num(sum(v for _e, v in rows))} together." if len(rows) > 1 else ".")
+    kind = " These are budgeted, not spent." if all(_BUDGET_TITLE.search(_name_of(e)) for e, _v in rows) else ""
+    return f"{label}: {parts}" + (f"; {_num(sum(v for _e, v in rows))} together." if len(rows) > 1 else ".") + kind
+
+
+_BUDGET_TITLE = re.compile(r"\bbudget", re.I)
+_SPEND_SAID = re.compile(r"\b(?:spent|paid|bought)\b", re.I)
+
+
+def _spent_elsewhere(notes: list[Entry], budget_ids: set[int], stem: str) -> bool:
+    """Another note says money was spent on the thing, with a figure."""
+    return any(e.id not in budget_ids and stem in (text := (e.content or "").lower()) and _SPEND_SAID.search(text) and re.search(r"\d", text) for e in notes)
 
 
 def _total_for(session: Session, what: str) -> str | None:
@@ -214,11 +231,29 @@ def _seconds(clock: str) -> int:
     return int(m) * 60 + int(s)
 
 
+#: "Ran 5km in 27:40": a run with no day of its own is the day its note was written (L-chat-622).
+#: The distance is judged by the recogniser, the one reader of units (`tests/test_one_reader.py`).
+_RAN = re.compile(r"\b(?:ran|run|jogged)\s+(?P<dist>[\d.]+ ?[a-z]{1,5})\s+in\s+(?P<t>\d{1,2}:\d{2})\b", re.I)
+
+
+def _length(said: str) -> bool:
+    """"5km", "5k", "3 miles": a distance, not "5 min"."""
+    return any(m[0] == "length" for m in recognise.measures(said))
+
+
+def _runs_in(entries: list[Entry]):  # noqa: ANN202
+    for e in entries:
+        dated = list(_RUN.finditer(e.content or ""))
+        yield from ((m.group("day"), m.group("dist"), m.group("t")) for m in dated)
+        if not dated and e.created_at:
+            yield from ((f"{e.created_at.day} {e.created_at:%B}", m.group("dist"), m.group("t")) for m in _RAN.finditer(e.content or "") if _length(m.group("dist")))
+
+
 def _runs_answer(question: str, entries: list[Entry]) -> str | None:
     which, diff = _WHICH.match(question), _DIFF.search(question)
     if not (which or diff):
         return None
-    runs = sorted({(m.group("day"), m.group("dist"), m.group("t")) for e in entries for m in _RUN.finditer(e.content or "")}, key=lambda r: _seconds(r[2]))
+    runs = sorted(set(_runs_in(entries)), key=lambda r: _seconds(r[2]))
     runs = [r for r in runs if r[1] == runs[0][1]] if runs else []
     if len(runs) < 2:
         return None

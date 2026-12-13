@@ -105,3 +105,59 @@ def test_the_editor_asks_through_the_route_and_reads_nothing_itself():
     js = (ROOT / "frontend/js/quickadd.js").read_text(encoding="utf-8")
     assert '"/read/offers"' in js
     assert "entry-content" in js
+
+
+def test_a_sum_alone_on_its_line_is_offered_its_answer_without_an_equals_sign(session):
+    """L577: "12 + 30" written alone, no "=". A range, a date or a sum in prose is left."""
+    for text, label, after in (("12 + 30\n", "12 + 30 = 42", "12 + 30 = 42\n"), ("- 4.5 * 3 ?\n", "4.5 * 3 = 13.5", "- 4.5 * 3 = 13.5 ?\n"), ("Shopping\n10 / 4", "10 / 4 = 2.5", "Shopping\n10 / 4 = 2.5")):
+        sums = [o for o in offers.offers(session, text, now=NOW) if o["kind"] == "sum"]
+        assert [o["label"] for o in sums] == [label], (text, sums)
+        assert text[: sums[0]["start"]] + sums[0]["value"]["replace"] + text[sums[0]["end"] :] == after
+    for text in ("It takes 3-4 days", "Booked for 2026-11-12", "I paid 12 + 30 pounds for it", "12 +30", "5 - 3 days"):
+        assert not [o for o in offers.offers(session, text, now=NOW) if o["kind"] == "sum"], text
+
+
+def test_a_total_line_with_no_amount_is_offered_the_column_sum(session):
+    text = "Milk £3.50\nBread £1.20\nEggs £2\nTotal:"
+    sums = [o for o in offers.offers(session, text, now=NOW) if o["kind"] == "sum"]
+    assert [o["reason"] for o in sums] == ["the 3 amounts above add up to 6.70"], sums
+    assert text[: sums[0]["start"]] + sums[0]["value"]["replace"] == text + " 6.70"
+    one = "Rent 1200\nTotal:"
+    assert not [o for o in offers.offers(session, one, now=NOW) if o["kind"] == "sum"]
+
+
+def test_an_equals_with_no_answer_gets_it_on_the_same_line_not_after_the_blank_lines(session):
+    """L574 (measured on the Edit form): "12 + 30 =" then a blank line took the
+    answer on the line below, because the span ran on through the whitespace."""
+    for text, after in (
+        ("12 + 30 =\n\nNext.", "12 + 30 = 42\n\nNext."),
+        ("12 + 30 =", "12 + 30 = 42"),
+        ("12 + 30 = \nNext.", "12 + 30 = 42 \nNext."),
+    ):
+        sums = [o for o in offers.offers(session, text, now=NOW) if o["kind"] == "sum"]
+        assert len(sums) == 1, (text, sums)
+        assert text[: sums[0]["start"]] + sums[0]["value"]["replace"] + text[sums[0]["end"] :] == after, text
+
+
+def test_a_long_note_sends_a_window_under_the_route_cap_never_the_whole_note():
+    """L-general-466: the editor posted the whole note per pause and /read/offers refused over 100,000."""
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if not shutil.which("node"):
+        pytest.skip("needs node")
+    js = (ROOT / "frontend/js/quickadd.js").read_text(encoding="utf-8")
+    start = js.index("const NOTE_OFFER_WINDOW")
+    body = js[start : js.index("\n  }\n", start) + 4]
+    script = body + """
+const text = "a".repeat(100) + "NEEDLE" + "b".repeat(424000);
+const at = (n) => noteOfferWindow({ selectionStart: n }, text);
+console.log(JSON.stringify({ short: noteOfferWindow({ selectionStart: 3 }, "hi"), head: at(100).length, caret: at(100).includes("NEEDLE"), tail: at(text.length).length, mid: at(200000).length }));
+"""
+    out = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True).stdout)
+    assert out == {"short": "hi", "head": 20000, "caret": True, "tail": 20000, "mid": 20000}
+    assert out["mid"] < 100_000  # OffersBody.content max_length
+    assert "content: noteOfferWindow(state.field, text)" in js

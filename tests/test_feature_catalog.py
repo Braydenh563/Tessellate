@@ -91,6 +91,9 @@ SCRIPTS = (
     "first-run.js",
     #: The manual (Find anything and the palette open it after `lazyScript`).
     "manual.js",
+    #: Private spaces (INBOX 1727), lazy behind `LAZY_MODULES.privateSpaces`: the Rename space
+    #: reveal target calls `privateSpaces`, the one name private-spaces.js puts in the shared scope.
+    "private-spaces.js",
     #: Copy diagnostics (INBOX 1430): the palette loads `diagnostics`, then calls diagCopy.
     "diag-report.js",
     #: The Appearance panel (INBOX 1435), lazy behind `LAZY_MODULES.appearancePanel`.
@@ -364,7 +367,7 @@ def test_the_count_in_the_heading_is_counted_not_typed():
     keeps it that way: a literal in that string would be a promise the file
     stops keeping the moment a row is added.
     """
-    source = _strip_comments(_read("dashboard.js"))
+    source = _strip_comments(frontend_text("dashboard.js"))
     heading = re.search(r"features-count[^;]*?;", source, flags=re.S)
     assert heading, "the features dialog no longer sets #features-count"
     assert "${shown}" in heading.group(0), (

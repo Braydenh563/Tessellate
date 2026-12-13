@@ -176,7 +176,7 @@
             };
             row.appendChild(kebabMenu([
               { label: "ph:pencil-simple Rename", title: "Change its name; links keep it", run: async () => {
-                const next = await promptDialog("Rename", t.name, { confirmLabel: "Rename" });
+                const next = await promptDialog("Rename", t.name, { confirmLabel: "Rename", required: true });
                 if (next && next.trim()) edit({ name: next.trim() }, "Renamed.");
               } },
               { label: "ph:arrows-left-right Name from the other end", title: "What it is called from the note linked to", run: async () => {

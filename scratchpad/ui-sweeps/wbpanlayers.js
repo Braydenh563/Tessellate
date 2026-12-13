@@ -33,7 +33,7 @@ const check = (label, ok, detail) => {
   await page.click('[data-tab="library"]');
   await page.waitForTimeout(700);
   await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
-  await page.waitForTimeout(1200);
+  await page.waitForFunction(() => typeof window.initWhiteboard === "function", null, { timeout: 30000 });
   const found = await page.evaluate(async () => {
     const v = document.getElementById('library-view-whiteboard');
     for (const s of document.querySelectorAll('[id^="library-view-"]')) s.classList.toggle('hidden', s !== v);
@@ -70,9 +70,11 @@ const check = (label, ok, detail) => {
     const all = document.querySelectorAll('#wb-html-layer .wb-resize-handle, #wb-html-layer .wb-rotate-handle');
     let drawn = 0;
     for (const el of all) if (el.getClientRects().length) drawn += 1;
-    return { all: all.length, drawn };
+    return { all: all.length, drawn, cards: document.querySelectorAll('#wb-html-layer .node-card').length };
   });
-  check('no card grip is rendered at rest', rest.all > 0 && rest.drawn === 0, `${rest.drawn} of ${rest.all} rendered`);
+  //: Grips are built on a card's first hover now (whiteboard-clipboard.js
+  //: wbArmHandles), so at rest there may be none to draw: the cards are what must be there.
+  check('no card grip is rendered at rest', rest.cards > 0 && rest.drawn === 0, `${rest.drawn} of ${rest.all} rendered over ${rest.cards} cards`);
 
   // 3. Hover a card in Select: the grips come back, fading in.
   await page.evaluate(() => document.querySelector('button[data-tool="select"]').click());

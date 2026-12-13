@@ -32,6 +32,10 @@ const MEASURE = `window.__m = (rootSel) => {
   const rs = ctrls.map(seen);
   for (let i = 0; i < ctrls.length; i++) for (let j = i + 1; j < ctrls.length; j++) {
     if (ctrls[i].contains(ctrls[j]) || ctrls[j].contains(ctrls[i])) continue;
+    // A rail row's own ⋮ overlays its title by design (INBOX 722, DOCUMENTS_PLAN 1121 row 7, decided:
+    // keep the overlay); within one row it is no overlap. Across rows it still counts.
+    const ownMenu = (c, d) => { const m = c.closest('.doc-item-menu, .entry-actions, .category-actions'); const row = m && m.closest('li, .doc-item'); return !!(row && row.contains(d) && !m.contains(d)); };
+    if (ownMenu(ctrls[i], ctrls[j]) || ownMenu(ctrls[j], ctrls[i])) continue;
     const a = rs[i], b = rs[j];
     const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left), iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     if (ix > 2 && iy > 2) { overlaps++; if (ovl.length < 4) ovl.push((ctrls[i].id || ctrls[i].className.toString().slice(0,20) + ':' + ctrls[i].textContent.trim().slice(0, 10)) + '|' + (ctrls[j].id || ctrls[j].className.toString().slice(0,20) + ':' + (ctrls[j].getAttribute('aria-label')||ctrls[j].textContent).trim().slice(0, 14))); }
@@ -173,7 +177,7 @@ const clickText = (page, text) => page.getByText(text).first().evaluate((e) => {
     } else {
       await page.evaluate(() => { switchTab("library"); document.querySelector('#library-subtabs [data-target="library-view-whiteboard"]')?.click(); }); await page.waitForTimeout(1500);
     }
-    await page.evaluate(() => document.getElementById("wb-boards-new").click()); clicks++; await page.waitForTimeout(800);
+    await page.evaluate(() => document.getElementById("wb-boards-new-template").click()); clicks++; await page.waitForTimeout(800);
     await page.fill("#wb-template-name", "Deep map " + stamp);
     await page.evaluate(() => document.querySelector('#wb-template-kind button[data-value="map"]').click()); clicks++;
     const t0 = Date.now();
@@ -244,9 +248,9 @@ const clickText = (page, text) => page.getByText(text).first().evaluate((e) => {
     r.newForm = await page.evaluate(() => __m(document.getElementById('meeting-new-create').closest('.modal-card, .sheet-card, .card')));
     await page.evaluate(() => { const t = document.querySelector('#meeting-new-title, [id^=meeting-new] input[type=text]'); if (t) t.value = 'Deep sync'; });
     await page.click('#meeting-new-create'); await page.waitForTimeout(2500);
-    const entryId = await page.evaluate(() => editingId);
+    const entryId = await page.evaluate(() => appState.get("note"));
     r.entryId = entryId;
-    await page.evaluate(() => { try { editingId = null; noteFormDirty = false; renderEntries(); } catch (e) {} });
+    await page.evaluate(() => { try { setEditingNote(null); noteFormDirty = false; renderEntries(); } catch (e) {} });
     await page.waitForTimeout(800);
     r.sheetMs = await timed(page, `openMeetingSheet(${entryId})`, `(() => { const c = document.querySelector('.meeting-view'); return c && c.offsetParent; })()`);
     await page.waitForTimeout(800);

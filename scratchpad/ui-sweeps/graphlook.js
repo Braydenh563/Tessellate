@@ -163,7 +163,7 @@ function measure(page) {
     // placed labels drawn over a line (INBOX 493, "labels in white over the
     // lines"): pairs of a label box and a drawn link (curved ones sampled
     // along their bow) that passes through it, in world units.
-    const curved = typeof gcCurvedLinks === 'function' && gcCurvedLinks(s) && !s.tree;
+    const curved = renderGraphCanvas.sweep.curvedLinks(s) && !s.tree;
     const segHits = (box, ax, ay, bx, by) => {
       // Liang-Barsky clip of the segment against the box.
       let t0 = 0, t1 = 1;
@@ -183,7 +183,7 @@ function measure(page) {
         const a = e.source, b = e.target;
         const pts = [];
         if (curved) {
-          const c = gcBowPoint(a, b);
+          const c = renderGraphCanvas.sweep.bowPoint(a, b);
           for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push([(1 - u) ** 2 * a.x + 2 * (1 - u) * u * c.x + u * u * b.x, (1 - u) ** 2 * a.y + 2 * (1 - u) * u * c.y + u * u * b.y]); }
         } else pts.push([a.x, a.y], [b.x, b.y]);
         let hit = false;

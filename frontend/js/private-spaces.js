@@ -48,6 +48,11 @@
     return true;
   }
 
+  //: A private document opened by any route (a link, a reload) starts the watch (L-documents-185).
+  async function seen() {
+    if ((await status())?.open) watch();
+  }
+
   async function enter() {
     const known = await status();
     if (known?.open) return watch() || true;
@@ -56,9 +61,9 @@
 
   //: The person's own input keeps them open, at most one report a minute;
   //: the app's polls never do. The report's answer is how the window learns
-  //: the server locked them meanwhile (no timer of its own: wake-source lint).
+  //: the server locked them meanwhile; `arm` asks once the idle minutes are up.
   function watch() {
-    if (state.watching) return;
+    if (state.watching) return arm();
     state.watching = true;
     const report = async () => {
       if (Date.now() - state.touched < 60e3) return;
@@ -67,12 +72,40 @@
       const now = await apiJson("/private-spaces/touch", { method: "POST", silent: true }).catch(backgroundWriteFailed);
       if (!now) return;
       state.status = { ...(state.status || {}), open: now.open };
-      if (was && !now.open) {
-        await reread();
-        toastAction("Private spaces locked.", "Unlock", unlock);
-      }
+      if (was && !now.open) return closed();
+      if (now.open) arm();
     };
     for (const kind of ["pointerdown", "keydown", "wheel"]) document.addEventListener(kind, report, { passive: true, capture: true });
+    arm();
+  }
+
+  //: **Nobody at the keyboard is when the idle lock matters** (L-documents-185): a private
+  //: document stayed on screen until the next input reported. One timeout (not a wake source)
+  //: asks the status, which never touches, just after the idle minutes run out.
+  function arm(wait = null) {
+    clearTimeout(state.timer);
+    if (!state.status?.open) return;
+    const idle = (state.status.idle_minutes || 10) * 60e3;
+    state.timer = setTimeout(async () => {
+      const was = state.status;
+      const now = await status();
+      if (!now) state.status = was;
+      if (now && !now.open) return closed();
+      //: Still open (some other use kept it so): asked again a minute on.
+      arm(60e3);
+    }, wait ?? Math.max(1e3, state.touched + idle + 2e3 - Date.now()));
+  }
+
+  //: The one "private spaces closed" moment: every surface holding private words listens to
+  //: `private-spaces-closed` (the open document goes, documents-save.js). Also from a 423.
+  async function closed() {
+    clearTimeout(state.timer);
+    const was = state.status?.open;
+    state.status = { ...(state.status || {}), open: false };
+    document.dispatchEvent(new CustomEvent("private-spaces-closed"));
+    if (was === false) return;
+    await reread();
+    toastAction("Private spaces locked.", "Unlock", unlock);
   }
 
   //: Two answers and a way out: "Keep it private" is the default and holds
@@ -197,9 +230,30 @@
     $("space-edit-private").disabled = id === "default";
     $("space-edit-dialog").dataset.was = JSON.stringify({ name, icon, isPrivate: Boolean(isPrivate) });
     $("space-edit-error").textContent = "";
-    spaceIconPicker($("space-edit-icon-picker"), $("space-edit-icon"));
+    //: Built on first open, not shipped in index.html (the boot element cap).
+    if (!$("space-edit-export")) {
+      $("space-edit-dialog").querySelector(".space-dialog-actions").insertAdjacentHTML("afterbegin",
+        `<button type="button" class="ghost small" id="space-edit-export" title="Download this space's notes, documents and boards as a zip"><i class="ph ph-export ph-lead" aria-hidden="true"></i>Export this space</button>`);
+    }
+    $("space-edit-export").onclick = () => exportSpace(id);
+    spaceIconChoice($("space-edit-icon-picker"), $("space-edit-icon"));
     $("space-edit-dialog").showModal();
     $("space-edit-name").focus();
+  }
+
+  //: One space as a zip: its notes, documents and boards and nothing from
+  //: another space (L-world-class-22); the one way a space leaves, from the
+  //: space menu's row and Edit space alike (L-world-class-923). A locked private space asks to unlock first.
+  async function exportSpace(id) {
+    const send = () => api(`/spaces/${encodeURIComponent(id)}/export`, { silent: true });
+    let got = await send();
+    if (got.status === 423 && (await unlock())) got = await send();
+    if (!got.ok) {
+      toast("That space could not be exported.");
+      return;
+    }
+    const name = spacesCache.find((space) => space.id === id)?.name || "space";
+    await saveFile(`tessellate-${name.replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "") || "space"}.zip`, await got.blob());
   }
 
   //: Always on close: the window going away locks them, whatever the idle clock says.
@@ -207,7 +261,7 @@
     api("/private-spaces/lock", { method: "POST", keepalive: true, silent: true, readOnly: true }).catch(backgroundWriteFailed);
   });
 
-  const ACTIONS = { edit, enter, unlock, askKeep, mount, save };
+  const ACTIONS = { edit, enter, unlock, askKeep, mount, save, closed, seen, export: exportSpace };
   function privateSpaces(action, ...args) {
     return ACTIONS[action]?.(...args);
   }

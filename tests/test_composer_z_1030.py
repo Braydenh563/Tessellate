@@ -8,9 +8,9 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
+from tessellate.api import chat_service
 from tessellate.entry import manager
+from tests._clock import pin_clock
 
 NOW = datetime(2026, 10, 30, 12, 0)
 
@@ -28,15 +28,14 @@ def _post(client, question: str, **body) -> str:
 
 @pytest.fixture
 def clock(monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
 
 
 @pytest.mark.parametrize("question", ["undo", "redo", "undo that", "undo the last change"])
 def test_z64_an_app_tool_answer_carries_no_search_footer(client, session, clock, monkeypatch, question):
     from tessellate.ai import composer_digest_sentences
 
-    monkeypatch.setattr(routes_chat, "_meaning_off", lambda: True)
+    monkeypatch.setattr(chat_service, "_meaning_off", lambda: True)
     entry = manager.create_entry(session, "# Chess ideas\n\nTry the Sicilian.", category_name="Journal")
     assert entry.id
 

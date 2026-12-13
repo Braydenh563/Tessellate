@@ -13,12 +13,13 @@ Imports nothing that imports `manager`, for the reason `link_wording` gives.
 from __future__ import annotations
 
 import json
+import logging
 import threading
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Category, Entity, EntityMention, Entry
+from tessellate.core.database import Category, Entity, EntityMention, Entry, writes
 from tessellate.entry import link_wording
 
 _lock = threading.Lock()
@@ -76,8 +77,9 @@ def notes(session: Session, ids: list[int] | None = None) -> dict[int, link_word
 def counts(session: Session) -> link_wording.Counts:
     """The notebook's clue counts, rebuilt only when a note was added,
     removed or edited since the last build."""
-    stamp = tuple(
-        session.execute(select(func.count(Entry.id), func.max(Entry.id), func.max(Entry.updated_at)).where(*_live())).one()
+    stamp = (
+        writes(Entry),
+        *session.execute(select(func.count(Entry.id), func.max(Entry.id), func.max(Entry.updated_at)).where(*_live())).one(),
     )
     key = _scope_key(session)
     with _lock:
@@ -105,4 +107,5 @@ def reason_for(session: Session, source_id: int, target_id: int) -> str | None:
             return None
         return link_wording.specific_reason(pair[source_id], pair[target_id], counts(session))
     except Exception:  # noqa: BLE001  # a wording failure falls back to the generic reason
+        logging.getLogger(__name__).debug("reason_for: a wording failure falls back to the generic reason", exc_info=True)
         return None

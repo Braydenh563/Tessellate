@@ -41,7 +41,11 @@ def test_manager_paths_normalise_too(session):
 
 def test_rename_onto_a_blank_name_is_refused(client):
     made = client.post("/entries", json={"content": "a note", "tags": ["old"]}).json()
+    # Spaces alone are refused by the body's own `bounds.name_of` (L-general-135: 422, the app's answer for a blank
+    # name on every rename route); a name that is only a comma passes the body and reaches the repo's 400.
     resp = client.post("/tags/rename", json={"old": "old", "new": "   "})
+    assert resp.status_code == 422
+    resp = client.post("/tags/rename", json={"old": "old", "new": ","})
     assert resp.status_code == 400
     assert resp.json()["detail"] == "A tag needs a name."
     assert client.get(f"/entries/{made['id']}").json()["tags"] == ["old"]

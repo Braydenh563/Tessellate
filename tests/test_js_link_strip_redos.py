@@ -49,7 +49,7 @@ if (aliased !== "see the docs") throw new Error(aliased);
         ("documents-prose.js", r"/\[([^[\]\n]*)\]\([^()\n]*\)/g"),
         #: The alias after "|" is dropped (UX review 1031, a48d533) in a
         #: separate group, so the two runs never overlap.
-        ("navigation.js", r"/!?\[([^[\]\n|]*)(?:\|[^[\]\n]*)?\]\([^()\n]*\)?/g"),
+        ("navigation-tabs.js", r"/!?\[([^[\]\n|]*)(?:\|[^[\]\n]*)?\]\([^()\n]*\)?/g"),
         ("desk-companion.js", r"/!?\[([^[\]\n|]*)(?:\|[^[\]\n]*)?\]\([^()\n]*\)?/g"),
     ):
         assert needle in (ROOT / "frontend" / "js" / path).read_text(encoding="utf-8"), path

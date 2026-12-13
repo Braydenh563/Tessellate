@@ -20,6 +20,24 @@
   const clip = { url: "", title: "", selection: "", html: "" };
   let saved = false;
 
+  //: This window loads no app scripts, so the app's word helpers are not
+  //: here: calling them threw, and the preview never drew.
+  function wordCount(text) {
+    return (String(text).match(/\S+/g) || []).length;
+  }
+  function nounCount(n, one, many = `${one}s`) {
+    return `${n} ${n === 1 ? one : many}`;
+  }
+
+  //: The page's main text for the preview, read inertly (a parsed document
+  //: runs no script and loads nothing) and cut to a short excerpt.
+  function pageText(html) {
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    doc.querySelectorAll("script, style, nav, footer, header, aside, noscript").forEach((node) => node.remove());
+    const root = doc.querySelector("article, main") || doc.body;
+    return (root?.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
   //: What the app saved in this browser: the session token, and the space
   //: open there (`activeSpaceId`, spaces-find.js), so a capture lands where
   //: the person is working rather than in the default space.
@@ -48,6 +66,9 @@
       : clip.html
         ? "The page's main text, without its menus and footer."
         : "The address and title only (this page did not send its text).";
+    const kept = clip.selection || (clip.html ? pageText(clip.html) : "");
+    $("clip-excerpt").textContent = kept ? (kept.length > 360 ? `${kept.slice(0, 360)}…` : kept) : "Nothing but the address and title.";
+    $("clip-count").textContent = kept ? `${nounCount(wordCount(kept), "word")} in all.` : "";
     $("clip-save").disabled = !clip.url || saved;
     status(token() ? "Check the title, then save." : "Sign in to Tessellate in this browser first, then clip again.", !token());
     $("clip-open").classList.toggle("hidden", Boolean(token()));
@@ -66,11 +87,23 @@
     }
   }
 
+  //: **The page's claim of its own address is checked, not trusted** (L-general-134). `event.origin` is the
+  //: browser's word for who sent the message; a `url` of another origin is dropped for the sender's origin, so a
+  //: page cannot have its clip filed under another site's address.
+  function sourceUrl(claimed, origin) {
+    try {
+      if (new URL(claimed).origin === origin) return claimed;
+    } catch {
+      // Not a URL: falls to the origin below.
+    }
+    return origin && origin !== "null" ? origin : "";
+  }
+
   window.addEventListener("message", (event) => {
     if (!window.opener || event.source !== window.opener) return;
     const data = event.data;
     if (!data || data.type !== "memorymap-clip" || clip.html) return;
-    clip.url = String(data.url || clip.url).slice(0, 2000);
+    clip.url = sourceUrl(String(data.url || clip.url).slice(0, 2000), event.origin);
     clip.title = String(data.title || clip.title).slice(0, 300);
     clip.selection = String(data.selection || clip.selection).slice(0, 200_000);
     clip.html = String(data.html || "").slice(0, MAX_HTML);
@@ -84,6 +117,25 @@
       headers: { "Content-Type": "application/json", "X-Auth-Token": token(), "X-Workspace-ID": stored("spaceId") || "all" },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
+
+  //: A highlight added to an existing note (L-world-class-942) is undone by putting the note back as it was; Redo adds it again.
+  function highlightUndo(id, before, after) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost small";
+    button.textContent = "Undo";
+    let undone = false;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      const response = await call(`/entries/${id}`, "PUT", { content: undone ? after : before }).catch(() => null);
+      button.disabled = false;
+      if (!response?.ok) return status("Couldn't do that.", true);
+      undone = !undone;
+      button.textContent = undone ? "Redo" : "Undo";
+      status(undone ? "Taken out of the note. Redo adds it again." : "Added the passage to the page's note.");
+    });
+    document.querySelector(".clip-actions").appendChild(button);
+  }
 
   async function save() {
     const button = $("clip-save");
@@ -102,7 +154,14 @@
         throw new Error(response.status === 401 ? "Sign in to Tessellate in this browser first, then clip again." : detail || "Couldn't save this page.");
       }
       saved = true;
-      status(body.existing ? "Already in your notes, so nothing new was saved." : "Saved as a note. It is being filed now.");
+      status(
+        body.highlighted
+          ? "Added the passage to the page's note."
+          : body.existing
+            ? "Already in your notes. Select a passage on the page and clip again to add it to the note."
+            : "Saved as a note. It is being filed now."
+      );
+      if (body.highlighted) highlightUndo(body.entry.id, body.before, body.entry.content);
       $("clip-open").classList.remove("hidden");
       //: A clip that made a note is on the app window's Undo stack when one is
       //: open, and otherwise offers its own Undo here (standalone-undo.js).

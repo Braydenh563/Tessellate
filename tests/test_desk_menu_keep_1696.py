@@ -32,7 +32,9 @@ def test_the_redrawn_menu_puts_the_focus_back_on_the_row_chosen() -> None:
 
 
 def test_requests_that_move_the_figure_or_open_something_still_close_it() -> None:
-    assert 'leave(() => ask("figure_do", name))' in JS
+    # A figure request closes the menu when the figure did it; a refusal keeps it open with a line (L-ui-modernisation-22).
+    body = JS.split("async function doFigure(name)")[1].split("\n  }\n")[0]
+    assert 'ask("figure_do", name)' in body and "return leave(() => null)" in body and "openMenu(menuKind)" in body
     for call in ('ask("snooze")', 'ask("hide_companion")', 'ask("open_app", "settings")', 'ask("let_it_walk")'):
         assert "leave(() => " + call in JS, call
 

@@ -8,6 +8,9 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from pathlib import Path
+from tests._js_scope import unwrapped
+
+from tests._app_js import frontend_text
 
 from tests import _gold
 from tessellate.ai import verdicts
@@ -97,10 +100,10 @@ def test_a_model_reads_the_verdicts_written_into_its_notes():
 
 
 def test_the_peek_carries_the_two_buttons():
-    js = (ROOT / "frontend/js/citation-peek.js").read_text(encoding="utf-8")
+    js = unwrapped((ROOT / "frontend/js/citation-peek.js").read_text(encoding="utf-8"))
     body = js[js.index("function openCitationPeek("):js.index("function closeCitationPeek(")]
     assert "citationVerdictRow(source, content)" in body
     #: The row itself is built in the lazy ask-compose.js (the boot ratchet).
-    lazy = (ROOT / "frontend/js/ask-compose.js").read_text(encoding="utf-8")
+    lazy = frontend_text("ask-compose.js")
     row = lazy[lazy.index("//: **Wrong fact and Pin as true"):lazy.index("function askAnswerMenu(")]
     assert "Wrong fact" in row and "Pin as true" in row and "/learned/verdict" in row

@@ -8,7 +8,8 @@ import json
 from sqlalchemy import select
 
 from tessellate.core.config import ConfigManager
-from tessellate.core.database import AuditLog, Category
+from tessellate.core.database import Category
+from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager
 from tessellate.entry import manager_text
 

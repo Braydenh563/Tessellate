@@ -14,11 +14,10 @@ import datetime as dt
 import pytest
 
 from tessellate.ai import activity, review_digest
-from tessellate.api import routes_chat, routes_insights
-from tessellate.core import config
 from tessellate.core.database import Reminder
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 11, 10, 9, 0, 0)
 REMINDERS = [
@@ -34,9 +33,7 @@ DAY_PHRASES = ["daily review", "give me a daily review", "summarise my day", "ho
 
 @pytest.fixture
 def book(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_insights, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     notes = [
         ("# Harbor launch plan\n\nShip the mobile app to the public on the 14th of next month.\n\n- [ ] Store listing copy", 9, "Work"),
         ("# Beta feedback\n\n41 testers active. The top complaint is the sign-up flow with nine fields.", 8, "Work"),
@@ -72,7 +69,10 @@ def test_other_questions_are_not_a_review(phrase):
 
 def test_the_week_is_a_summary_not_a_log(book):
     said = review_digest.week(book, NOW)
-    assert said.startswith("You wrote four notes in the last seven days, from 8 November")
+    #: The week is the calendar week every shape uses (Monday 9 November on this Tuesday), not
+    #: the last seven days: L-chat-484 gave "this week" one definition, so the 8th's note is out.
+    #: L-chat-485 opens the week with what it held ("You ticked off ..."), so the count comes next.
+    assert said.startswith("You ticked off Email landlord about the leak.\n\nYou wrote three notes this week, from yesterday to today"), said
     #: Today's notes are named, not hidden as "two more".
     assert "Garden shed roof" in said and "**Shopping**" in said
     assert "two more" not in said
@@ -80,7 +80,8 @@ def test_the_week_is_a_summary_not_a_log(book):
     for log_line in ("set the reminder", "made the note", "From your notes, no AI"):
         assert log_line not in said
     #: Reminders made are a count; only overdue and next are named.
-    assert "Reminders: 4 made, 1 done." in said
+    #: None of the four was made since Monday (L-chat-484, the calendar week); the one done today counts.
+    assert "Reminders: 1 done." in said
     assert "Overdue: Renew passport (due 3 November)." in said
     assert "Next: Pay phone bill (due today); Take bins out (due today); Dentist check-up (due tomorrow)." in said
 
@@ -98,7 +99,8 @@ def test_still_open_is_one_item_a_note_and_not_a_shopping_list(book):
 
 
 def test_an_empty_week_says_so(session):
-    assert review_digest.week(session, NOW) == "Nothing was written or finished in the last seven days."
+    #: The calendar week since Monday (L-chat-484).
+    assert review_digest.week(session, NOW) == "Nothing was written or finished this week."
 
 
 def test_the_day_names_what_was_written_done_and_due(book):
@@ -119,7 +121,8 @@ def test_the_day_with_nothing_written(session):
 def test_the_week_phrases_reach_the_review_in_ask_and_chat(book, client, phrase, chat):
     kw = {} if chat else {"notes_only": True, "answer_from": "notes"}
     said = _ask(client, phrase, **kw)["text"]
-    assert "You wrote four notes in the last seven days" in said, said
+    #: The calendar week since Monday (L-chat-484).
+    assert "You wrote three notes this week" in said, said
     assert "None of these notes say anything" not in said
 
 

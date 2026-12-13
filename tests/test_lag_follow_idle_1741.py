@@ -14,10 +14,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
@@ -48,4 +48,5 @@ def test_the_frame_uses_it_and_a_move_still_starts_over() -> None:
 
 def test_a_resize_report_of_an_unchanged_size_renews_nothing() -> None:
     assert "nmbFollow.sizes.get(e.target) !== key" in AV
-    assert "if (moved) nmb.glue ? nameMarkBuddyKeepUp(1500, false) : queueNameMarkBuddyCheck();" in AV
+    # `any`: the after-layout hook's own root and body reports are not a perch (L-ui-modernisation-367).
+    assert "if (any && moved) nmb.glue ? nameMarkBuddyKeepUp(1500, false) : queueNameMarkBuddyCheck();" in AV

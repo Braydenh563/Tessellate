@@ -15,8 +15,8 @@ import logging
 from tessellate.ai import composer, composer_chips, grounding
 
 _log = logging.getLogger("tessellate.chat")
-#: Chips that act or open: not tried against the notes.
-_NOT_TRIED = ("Open ", "Remind me", "What else is on that", "Tomorrow", "Friday", "In an hour", "Which is higher")
+#: Chips that act or open, or read the turn before ("that week", L-chat-310, which a trial has not got): not tried against the notes.
+_NOT_TRIED = ("Open ", "Remind me", "What else is on that", "What did I make or change that", "Tomorrow", "Friday", "In an hour", "Which is higher")
 
 
 def _asked(history: list[dict] | None, question: str) -> list[str]:
@@ -35,7 +35,7 @@ def _answer_lead(chip: str, notes: list[dict], today, voice: str, says_cannot) -
     try:
         trial = composer.compose(chip, notes, today=today, voice=voice)
     except Exception:  # noqa: BLE001 - a chip that cannot be tried is not offered
-        _log.warning("a follow-up chip could not be tried, so it is not offered: %r", chip, exc_info=True)
+        _log.warning("a follow-on chip could not be tried, so it is not offered: %r", chip, exc_info=True)
         return None
     text = str(trial.get("text") or "")
     return composer_chips.lead(text) if trial.get("grounding") and not says_cannot(text) else None
@@ -46,7 +46,7 @@ def _candidates(result: dict, current: list[dict], today) -> list[tuple[str, lis
     frame, ids = result.get("frame") or {}, set((result.get("frame") or {}).get("note_ids") or [])
     scope = [n for n in current if n.get("source_id", n.get("id")) in ids] or current
     own = composer_chips.frame_chips(frame, current, str(result.get("text") or ""), today.isoformat())
-    return [*((c, scope) for c in own), *((c, current) for c in result.get("next") or []), *((c, current) for c in composer_chips.week_chips(frame, today.isoformat()))]
+    return [*((c, scope) for c in own), *((c, current) for c in result.get("next") or []), *((c, current) for c in composer_chips.week_chips(frame, today.isoformat(), str(result.get("text") or "")))]
 
 
 def continue_chips(result: dict, question: str, history: list[dict] | None, current: list[dict], today, voice: str, says_cannot) -> list[str]:  # noqa: ANN001

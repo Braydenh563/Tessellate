@@ -5,17 +5,19 @@ several phrasings, including ones the fixes were not designed around (INBOX
 
 from __future__ import annotations
 
+from tessellate.ai import composer_study  # noqa: E402
+
 import datetime as dt
 import os
 import re
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
+from tessellate.api import chat_turn
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 28, 10, 0, 0)
 
@@ -36,15 +38,15 @@ _DUMP = os.environ.get("COMPOSER_1028_DUMP")
 
 @pytest.fixture
 def ask(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     for text, category, when in NOTES:
         entry = manager.create_entry(session, text, category)
         entry.created_at = entry.updated_at = when
     session.commit()
 
     def go(question: str) -> str:
-        text = _ask(client, question, notes_only=True, answer_from="notes", history=[])["text"]
+        #: A quiz or deck runs in Chat (decision 82, L-chat-283); the Ask box points there.
+        text = _ask(client, question, notes_only=not composer_study.owns(question, []), answer_from="notes", history=[])["text"]
         if _DUMP:
             with open(_DUMP, "a", encoding="utf-8") as fh:
                 fh.write(f"### {question}\n{text}\n\n")
@@ -124,7 +126,7 @@ def test_a_missing_search_engine_is_not_loading(app_state, monkeypatch):
 
     monkeypatch.setattr(embeddings, "_package_present", lambda: False)
     monkeypatch.setattr(embeddings, "warmup_running", lambda: True)
-    assert routes_chat._meaning_loading() is False
+    assert chat_turn._meaning_loading() is False
 
 
 @pytest.mark.parametrize("question", ["what is my wifi password", "tell me about quantum chess", "who is my landlord"])
@@ -392,3 +394,26 @@ def test_a_vague_object_is_not_a_note_title(instruction):
 @pytest.mark.parametrize("question", ["what are the deadlines for the tax return", "what is due for the boiler", "what is the upcoming iPhone release"])
 def test_a_due_question_about_a_name_no_note_is_filed_under_is_answered_as_before(ask, question):
     assert "Nothing in your" not in ask(question) or "has a day" not in ask(question)
+
+
+def test_a_cold_model_nothing_is_loading_is_not_loading(app_state, monkeypatch):
+    """L-chat-343: cold with no load queued or running says nothing; with one in flight it is loading."""
+    from tessellate.ai import embeddings
+    from tessellate.core import deps
+
+    class Cold:
+        _warm_loading = False
+
+        def loads_cold(self):
+            return True
+
+        def is_ready(self):
+            return False
+
+    cold = Cold()
+    monkeypatch.setattr(embeddings, "_package_present", lambda: True)
+    monkeypatch.setattr(embeddings, "warmup_running", lambda: False)
+    deps.override_ai(embeddings=cold)
+    assert chat_turn._meaning_loading() is False
+    cold._warm_loading = True
+    assert chat_turn._meaning_loading() is True

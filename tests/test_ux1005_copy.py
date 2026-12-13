@@ -10,9 +10,11 @@ from __future__ import annotations
 import html
 import re
 from pathlib import Path
+from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 
 
 def _settings_nav() -> dict[str, str]:
@@ -64,7 +66,7 @@ def test_a_menu_item_without_a_title_gets_no_tooltip():
 def test_the_library_word_count_says_what_it_counts():
     """UX-16: "22 words written" over 29 notes and 2 documents counted the
     documents alone (`routes_library.py` sums `kind == "document"`)."""
-    library = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     assert "words written`" not in library
     assert "words in documents`" in library
 
@@ -91,7 +93,7 @@ def test_the_bin_is_called_the_bin():
 def test_the_create_dialog_shows_browser_reserved_chords_only_in_the_desktop_window():
     """UX-21: Ctrl+Shift+N opens an incognito window in Chrome; a page never
     receives it, so the Create dialog advertised a key that did nothing."""
-    library = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    library = frontend_text("library.js")
     picker = library[library.index("function openLibraryCreatePicker(") :]
     picker = picker[: picker.index("\n}\n")]
     keys = next(line for line in picker.splitlines() if line.strip().startswith("keys:"))

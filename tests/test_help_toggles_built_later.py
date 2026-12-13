@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = sorted((ROOT / "frontend" / "js").glob("*.js"))
@@ -21,7 +22,7 @@ MAKES_ONE = re.compile(r"""setAttribute\(\s*["']data-help-for["']|\.dataset\.hel
 
 
 def test_open_sheet_wires_what_it_builds():
-    text = (ROOT / "frontend" / "js" / "phone-shell.js").read_text(encoding="utf-8")
+    text = frontend_text("phone-shell.js")
     body = text[text.index("function openSheet("):]
     body = body[: body.index("\n}\n")]
     assert re.search(r"document\.body\.appendChild\(overlay\);\s*(?://[^\n]*\n\s*)*initHelpToggles\(card\);", body)

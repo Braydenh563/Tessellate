@@ -100,6 +100,25 @@ def test_a_document_edited_on_both_the_later_wins_and_the_other_words_stay_in_hi
     assert pull(a)["applied"] == 1 and _documents(a)[0].content == "B's third draft"
 
 
+def test_a_sub_page_keeps_its_parent_across_the_pull_whichever_arrives_first(pair):
+    a, b, pull = pair
+    child = _document(a, "Child", "c", 2)  # the lower id: it is written before its parent on the other side
+    parent = _document(a, "Parent", "p", 1)
+    child.parent_id = parent.id
+    a.session.commit()
+    assert pull(b)["error"] == ""
+    on_b = {d.title: d for d in _documents(b)}
+    assert on_b["Child"].parent_id == on_b["Parent"].id and on_b["Parent"].parent_id is None
+    # A sub-page moved back to the top level on A follows.
+    child.parent_id, child.updated_at = None, _at(5)
+    a.session.commit()
+    pull(b)
+    assert {d.title: d.parent_id for d in _documents(b)}["Child"] is None
+    # A parent that is not here (never shipped, or a cycle) leaves the page at the top level, never a bad id.
+    state = sync_extras.document_state(a.session, child, sync_extras.names_for(a.session, a.dir, a.device))
+    assert "parent" not in state
+
+
 def _board(book: Notebook, note: Entry, minute: int) -> Entry:
     board = Entry(content="Garden plan", is_board=True, updated_at=_at(minute))
     book.session.add(board)
@@ -134,6 +153,23 @@ def test_a_board_comes_over_with_its_cards_shapes_and_connector_joined_to_the_ne
     assert (nodes[0].x, nodes[0].y) == (10, 20) and json.loads(objects[0].data) == {"w": 40}
     joined = json.loads(sketches[0].data)
     assert (joined["sourceId"], joined["targetId"]) == (nodes[0].id, objects[0].id)
+    assert pull(b)["applied"] == 0 and pull(a)["applied"] == 0
+
+
+def test_a_board_keeps_the_day_it_was_made_on_the_other_computer_and_the_hash_ignores_it(pair):
+    a, b, pull = pair
+    note = a.write("Tulips by the fence", 1)
+    board = _board(a, note, 2)
+    made = datetime(2026, 3, 4, 9, 30)
+    board.created_at = made
+    a.session.commit()
+    assert pull(b)["error"] == ""
+    arrived, *_ = _canvas(b)
+    assert arrived.created_at.replace(tzinfo=None) == made
+    names = sync_extras.names_for
+    state = sync_extras.board_state(a.session, board, names(a.session, a.dir, a.device))
+    other = dict(state, created_at="2020-01-01T00:00:00")
+    assert sync_extras.item_hash(state) == sync_extras.item_hash(other)
     assert pull(b)["applied"] == 0 and pull(a)["applied"] == 0
 
 
@@ -215,7 +251,7 @@ def test_a_private_document_opens_on_the_other_with_both_keys_and_waits_without(
     a.session.add(doc)
     a.session.commit()
     stored = sync_extras.raw(a.session, Document, doc.id)
-    assert crypto.is_encrypted(stored["content"]) and "4412" not in json.dumps(Link(a).items("document", [f"{a.device}:{doc.id}"], b.device))
+    assert crypto.is_encrypted(stored["content"]) and "The code is 4412" not in json.dumps(Link(a).items("document", [f"{a.device}:{doc.id}"], b.device))
     vault.set_key(b_key)
     monkeypatch.setattr(sync_keys, "keys", lambda data_dir: None)
     assert pull(b)["applied"] == 0 and _documents(b) == []  # no keys: it waits
@@ -306,3 +342,18 @@ def test_the_upload_hash_cache_survives_threads_hammering_a_full_cache(tmp_path,
     for t in threads:
         t.join()
     assert errors == [] and len(sync_extras._SHA1_CACHE) <= 8  # noqa: SLF001
+
+
+def test_a_public_sub_page_names_its_private_parent_by_sid_only(pair):
+    """Review of PR 222: a public child's sync state never carries its private parent's title."""
+    a, _b, _pull = pair
+    vault.close()
+    vault.set_key(crypto.new_dek())
+    parent = Document(title="Divorce lawyer", content="Meeting on the 3rd", is_private=True, updated_at=_at(1))
+    a.session.add(parent)
+    a.session.commit()
+    child = Document(title="Shopping", content="Milk", parent_id=parent.id, updated_at=_at(2))
+    a.session.add(child)
+    a.session.commit()
+    sent = json.dumps(Link(a).items("document", [f"{a.device}:{child.id}"], a.device))
+    assert f"{a.device}:{parent.id}" in sent and "Divorce lawyer" not in sent and "Meeting on the 3rd" not in sent

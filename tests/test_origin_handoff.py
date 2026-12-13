@@ -58,24 +58,24 @@ def test_first_open_goes_through_the_bridge_then_straight_to_localhost(monkeypat
 
 def test_put_then_take_once(client):
     local = _local(client)
-    assert local.post("/origin-handoff/put", json={"items": {"theme": "dark", "zoom": "110"}}).json()["count"] == 2
-    assert local.post("/origin-handoff/take", headers={"Host": "localhost:8795"}).json() == {
-        "items": {"theme": "dark", "zoom": "110"}
-    }
-    assert local.post("/origin-handoff/take").json() == {"items": {}}
+    put = local.post("/origin-handoff/put", json={"items": {"theme": "dark", "zoom": "110"}}).json()
+    assert put["count"] == 2
+    took = local.post("/origin-handoff/take", json={"secret": put["secret"]}, headers={"Host": "localhost:8795"})
+    assert took.json() == {"items": {"theme": "dark", "zoom": "110"}}
+    assert local.post("/origin-handoff/take", json={"secret": put["secret"]}).json() == {"items": {}}
 
 
 def test_the_token_is_never_carried(client):
     local = _local(client)
-    local.post("/origin-handoff/put", json={"items": {"token": "secret", "theme": "dark"}})
-    assert local.post("/origin-handoff/take").json() == {"items": {"theme": "dark"}}
+    secret = local.post("/origin-handoff/put", json={"items": {"token": "secret", "theme": "dark"}}).json()["secret"]
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {"theme": "dark"}}
 
 
 def test_it_expires(client, _clock):
     local = _local(client)
-    local.post("/origin-handoff/put", json={"items": {"a": "b"}})
+    secret = local.post("/origin-handoff/put", json={"items": {"a": "b"}}).json()["secret"]
     _clock["t"] += handoff.TTL_SECONDS + 1
-    assert local.post("/origin-handoff/take").json() == {"items": {}}
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {}}
 
 
 def test_it_is_bounded(client):
@@ -98,10 +98,20 @@ def test_other_devices_and_tunnels_are_refused(client):
 
 
 def test_a_stranger_cannot_take_what_this_computer_put(client):
-    _local(client).post("/origin-handoff/put", json={"items": {"a": "b"}})
+    secret = _local(client).post("/origin-handoff/put", json={"items": {"a": "b"}}).json()["secret"]
     lan = TestClient(client.app, base_url="http://192.168.1.10:8795", client=("192.168.1.20", 50000))
-    assert lan.post("/origin-handoff/take").status_code == 403
-    assert _local(client).post("/origin-handoff/take").json() == {"items": {"a": "b"}}
+    assert lan.post("/origin-handoff/take", json={"secret": secret}).status_code == 403
+    assert _local(client).post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {"a": "b"}}
+
+
+def test_a_take_without_the_secret_gets_nothing_and_spends_nothing(client):
+    """L-general-456: put and take needed no session, so any page or process
+    on this computer could read the carried settings first."""
+    local = _local(client)
+    secret = local.post("/origin-handoff/put", json={"items": {"a": "b"}}).json()["secret"]
+    assert local.post("/origin-handoff/take").json() == {"items": {}}
+    assert local.post("/origin-handoff/take", json={"secret": "guess"}).json() == {"items": {}}
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {"a": "b"}}
 
 
 # --- the page -----------------------------------------------------------------
@@ -127,6 +137,8 @@ def test_the_bridge_page_is_served_and_not_part_of_the_boot_page(client):
 def _loopback(monkeypatch, addrs, probe_ok=True):
     import socket
 
+    probed: list = []
+
     launcher._LOCALHOST_VERDICT.clear()
     monkeypatch.delenv("TESSELLATE_LOCAL_NAME", raising=False)
     monkeypatch.setattr(socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", (a_, 0)) for a_ in addrs])
@@ -134,10 +146,11 @@ def _loopback(monkeypatch, addrs, probe_ok=True):
     import http.client
 
     class _Conn:
-        def __init__(self, *a, **k):
-            pass
+        def __init__(self, host, *a, **k):
+            probed.append(host)
 
         def request(self, *a, **k):
+            probed.append(k.get("headers", {}).get("Host"))
             if not probe_ok:
                 raise OSError("refused")
 
@@ -148,11 +161,29 @@ def _loopback(monkeypatch, addrs, probe_ok=True):
             pass
 
     monkeypatch.setattr(http.client, "HTTPConnection", _Conn)
+    return probed
 
 
 def test_window_host_is_localhost_when_it_is_loopback_and_answers(monkeypatch):
     _loopback(monkeypatch, ["127.0.0.1", "::1"])
     assert launcher.window_host(8796) == "localhost"
+
+
+def test_the_probe_dials_the_ipv4_loopback_not_the_name(monkeypatch):
+    """Windows resolves `localhost` to ::1 first, and the server binds 127.0.0.1
+    only: a refused ::1 connect takes about 2 s there, so dialling the name
+    timed out and the window fell back to 127.0.0.1 (owner log, v0.8.0). The
+    probe dials the IPv4 loopback address the name resolves to, as the
+    browser's own fallback does, and still asks for `localhost`."""
+    probed = _loopback(monkeypatch, ["::1", "127.0.0.1"])
+    assert launcher.window_host(8794) == "localhost"
+    assert probed == ["127.0.0.1", "localhost:8794"]
+
+
+def test_fallback_without_probing_when_localhost_has_no_ipv4_loopback(monkeypatch):
+    probed = _loopback(monkeypatch, ["::1"])
+    assert launcher.window_host(8793) == "127.0.0.1"
+    assert probed == []  # nothing to dial: the server is not on ::1
 
 
 def test_fallback_when_localhost_resolves_off_loopback(monkeypatch):
@@ -182,13 +213,13 @@ def test_every_opener_uses_the_window_host(monkeypatch):
 def test_an_empty_second_put_keeps_the_held_set(client, _clock):
     """Review 5850946759: the bridge opened twice (a reload) sent an empty put that wiped the first."""
     local = _local(client)
-    local.post("/origin-handoff/put", json={"items": {"theme": "dark"}})
+    secret = local.post("/origin-handoff/put", json={"items": {"theme": "dark"}}).json()["secret"]
     kept = local.post("/origin-handoff/put", json={"items": {}})
     assert kept.json() == {"ok": True, "count": 0, "kept": 1}
-    assert local.post("/origin-handoff/take").json() == {"items": {"theme": "dark"}}
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {"theme": "dark"}}
     # Once the held set is past its window, an empty put replaces it as before.
     local.post("/origin-handoff/put", json={"items": {"zoom": "110"}})
     _clock["t"] += 10_000
-    local.post("/origin-handoff/put", json={"items": {}})
+    secret = local.post("/origin-handoff/put", json={"items": {}}).json()["secret"]
     _clock["t"] += 1
-    assert local.post("/origin-handoff/take").json() == {"items": {}}
+    assert local.post("/origin-handoff/take", json={"secret": secret}).json() == {"items": {}}

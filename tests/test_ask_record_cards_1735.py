@@ -13,9 +13,10 @@ from pathlib import Path
 
 from tests._app_js import with_pieces
 from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-KIT = _js_scope.unwrapped((ROOT / "frontend" / "js" / "reply-kit.js").read_text(encoding="utf-8"))
+KIT = _js_scope.unwrapped(frontend_text("reply-kit.js"))
 LAZY_CSS = (ROOT / "frontend" / "css" / "reply-kit-lazy.css").read_text(encoding="utf-8")
 
 
@@ -45,8 +46,10 @@ def test_links_fold_into_one_counted_disclosure():
     assert 'classList.add("show-all", "hidden")' in body
 
 
-def test_the_excerpt_is_two_lines_with_show_more():
-    assert "--note-preview-lines: 2;" in LAZY_CSS
+def test_the_excerpt_is_three_lines_with_show_more():
+    # Was two lines; the owner asked for about three (L-chat-466), so the
+    # stated intent moved. The shape it guards (a clamp, then Show more) holds.
+    assert "--note-preview-lines: 3;" in LAZY_CSS
     body = _body("replyRecordCards")
     assert "\"Show more\"" in body and "noteClampFit.observe(body)" in body
 

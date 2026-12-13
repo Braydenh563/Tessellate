@@ -17,6 +17,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests._app_js import with_pieces
@@ -83,7 +84,7 @@ def test_the_client_draws_thumbnails_beside_the_chip():
     # Every caller hands the alts on: live Chat, live Ask, a reopened chat.
     assert "meta?.picture_alts || null" in with_pieces("chat-attach.js")
     assert "answerMeta?.picture_alts || null" in ask
-    assert "message.picture_alts || null" in (JS / "sheets-selects.js").read_text(encoding="utf-8")
+    assert "message.picture_alts || null" in (JS / "chat-list.js").read_text(encoding="utf-8")
 
 
 # INBOX 526: the picture inside the bubble itself, by a `[picture N]` token.
@@ -186,8 +187,8 @@ def test_the_client_places_figures_from_tokens():
     # Every surface that shows an answer places them: live Ask, live Chat, a reopened chat, a reopened Ask.
     assert "placeAnswerFigures(answerBox, answerMeta, question)" in ask
     assert "placeAnswerFigures(" in with_pieces("chat-attach.js")
-    assert "placeAnswerFigures(" in (JS / "sheets-selects.js").read_text(encoding="utf-8")
-    assert "placeAnswerFigures(" in (JS / "ask-history.js").read_text(encoding="utf-8")
+    assert "placeAnswerFigures(" in (JS / "chat-list.js").read_text(encoding="utf-8")
+    assert "placeAnswerFigures(" in unwrapped((JS / "ask-history.js").read_text(encoding="utf-8"))
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -216,3 +217,13 @@ def test_the_model_hears_of_pictures_only_when_asked_about_one():
     asked = librarian.build_messages("show me the sketch of my to-do list", [note])
     assert "[picture 1]" not in str(plain)
     assert "[picture 1]" in str(asked)
+
+
+def test_hold_picture_tokens_is_not_a_lazy_stub():
+    """L-general-172: Chat streams through `liveMarkdownRenderer` before Notes
+    was ever opened; a lazy stub for this sync function answers with a promise
+    and every live paint threw "clean.startsWith is not a function"."""
+    ask = (JS / "capture-ask.js").read_text(encoding="utf-8")
+    assert "function holdPictureTokens(" in ask
+    lazy = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert '"holdPictureTokens"' not in lazy

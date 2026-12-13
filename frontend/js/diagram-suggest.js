@@ -67,11 +67,26 @@
     for (const n of inc.nodes) if (n.group === id) keys.push(`n:${n.id}`);
     return keys;
   }
+
+  //: Templates most used first (W18), ties in the file's order. The counts are per
+  //: browser (`diagram.templateUses`), a habit of this window, not a fact about the notebook;
+  //: a count kept for a template that is gone is dropped on the next use.
+  function dgsByUse(rows, uses) {
+    const n = (t) => (uses && Number.isFinite(uses[t.id]) ? uses[t.id] : 0);
+    return rows.map((t, i) => [t, i]).sort((a, b) => n(b[0]) - n(a[0]) || a[1] - b[1]).map(([t]) => t);
+  }
+
+  function dgsBumpUse(uses, id, rows) {
+    const out = {};
+    for (const t of rows) if (uses && Number.isFinite(uses[t.id])) out[t.id] = uses[t.id];
+    out[id] = (out[id] || 0) + 1;
+    return out;
+  }
   // DIAGRAM-GHOST-END
 
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const SHAPE_NAME = { rect: "box", round: "rounded box", stadium: "pill", circle: "circle", diamond: "decision", hexagon: "hexagon", cylinder: "database", parallelogram: "input or output" };
-  const NOUN = { flowchart: "flowchart", mindmap: "mind map", timeline: "timeline", sequence: "sequence diagram" };
+  const NOUN = { flowchart: "flowchart", mindmap: "mind map", timeline: "timeline", sequence: "sequence diagram", gantt: "Gantt chart", pie: "pie chart", state: "state diagram", class: "class diagram", er: "ER diagram" };
 
   //: Whether the diagram has nothing in it a suggestion could clash with.
   const isEmpty = (m) => !m.nodes.length && !m.subgraphs.length && !m.edges.length && !(m.kept || []).length;
@@ -93,16 +108,18 @@
   //: that goes with it. Answers once it has landed or been refused. A suggestion of the
   //: pane's own kind lands as blocks (D8; 1546 P4 gave the other kinds the same): on a blank
   //: diagram it becomes the diagram, otherwise its blocks arrive as ghosts. Another kind is
-  //: refused when the diagram has blocks, and replaces a blank one.
-  async function receive(S, h, source, said) {
+  //: refused when the diagram has blocks, and replaces a blank one. `replace` (the template dialog's
+  //: Replace the diagram) treats the pane as blank, so the template becomes the diagram in one undoable commit.
+  async function receive(S, h, source, said, replace = false) {
     S.note.classList.toggle("hidden", !S.plain);
     const kind = diagramModel.builder.kindOf(source);
     const mine = S.k ? S.k.name : "flowchart";
     if (kind !== "flowchart" && !(await ensureModule("diagramKinds"))) return reason(S, h, "The block editor did not load."), false;
+    if (kind !== "flowchart" && !(await diagramModel.kinds.load(kind))) return reason(S, h, "The block editor did not load."), false;
     const A = kind === "flowchart" ? null : diagramModel.kinds[kind];
     const inc = A ? A.parse(source) : diagramModel.parse(source);
     //: Blank: nothing in the diagram a suggestion could clash with, so it becomes the diagram.
-    const blank = !S.source.trim() || (!S.plain && paneBlank(S));
+    const blank = replace || !S.source.trim() || (!S.plain && paneBlank(S));
     if (inc && kind === mine && !S.plain) {
       if (blank) {
         const keep = S.m.front || [];
@@ -323,7 +340,8 @@
     const fill = S.plain || !paneBlank(S);
     //: A diagram with blocks takes only blocks of its own kind, so only its kind's templates are offered.
     const mine = S.k ? S.k.name : "flowchart";
-    const rows = fill && !S.plain ? all.filter((t) => (t.kind || "flowchart") === mine) : all;
+    const uses = prefs.json("diagram.templateUses", {});
+    const rows = dgsByUse(fill && !S.plain ? all.filter((t) => (t.kind || "flowchart") === mine) : all, uses);
     const dialog = h.el("dialog", "card space-dialog doc-ai-history-dialog doc-template-dialog dgm-template-dialog");
     dialog.setAttribute("aria-label", "Start from a template");
     const returnFocus = document.activeElement;
@@ -357,11 +375,17 @@
       }
       paint(t);
     };
-    const use = async () => {
+    const use = async (replace = false) => {
       if (made || !chosen) return;
       made = true;
       dialog.close();
-      await receive(S, h, chosen.source, `Started from the ${chosen.name.toLowerCase()} template.`);
+      try {
+        prefs.set("diagram.templateUses", JSON.stringify(dgsBumpUse(uses, chosen.id, all)));
+      } catch {
+        /* a browser refusing storage still makes the diagram */
+      }
+      if (replace === true) await receive(S, h, chosen.source, `Replaced the diagram with the ${chosen.name.toLowerCase()} template.`, true);
+      else await receive(S, h, chosen.source, `Started from the ${chosen.name.toLowerCase()} template.`);
     };
     for (const t of rows) {
       const li = h.el("li");
@@ -402,7 +426,10 @@
     const cancel = smallButton("Cancel", "Close without starting", () => dialog.close());
     const go = smallButton(fill ? "Add its blocks" : "Use this template", "Start from the chosen template", use, false);
     go.classList.add("accent");
-    foot.append(cancel, go);
+    foot.append(cancel);
+    //: A diagram with blocks can also be swapped for the template; Undo (Ctrl+Z) brings the old one back.
+    if (fill && !S.plain) foot.append(smallButton("Replace the diagram", "Swap the diagram for the chosen template; Undo brings it back", () => use(true)));
+    foot.append(go);
     dialog.append(
       dialogHead("Start from a template", () => dialog.close()),
       h.el("p", "muted", fill ? "Your diagram has blocks, so the template's blocks arrive as suggestions to take." : "A starting shape, not a form: every block is yours to change."),
@@ -468,5 +495,111 @@
     return compose(S, h, { thoughts: text.slice(0, 8000) }, "Drafting from your description.");
   }
 
-  diagramModel.suggest = { templates, notes, describe, items };
+  const el = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+
+  // --- the sheet (R12, owner 2026-11-12) -------------------------------------------------
+  //: `/diagram`, the board's Insert and the builder's "Open an existing diagram" ask here first: the diagrams already made
+  //: (documents of type mmd) and, when `fresh`, "New diagram" first. Answers the document row, `true` for New, or null. The
+  //: dialog of choices (DESIGN.md): a click chooses, Enter, a double click or the one filled button takes it.
+  //: Documents (not .mmd ones) that hold mermaid blocks, with how many: a diagram written inside a page is a diagram too (L-documents-122).
+  function embeddedDiagrams(contents) {
+    const out = [];
+    for (const d of contents || []) {
+      if (d.file_type === "mmd") continue;
+      const count = (String(d.content || "").match(/^[ \t]*(?:```|~~~)[ \t]*mermaid\b/gim) || []).length;
+      if (count) out.push({ id: d.id, title: d.title, count });
+    }
+    return out;
+  }
+
+  async function choose({ fresh = true, verb = "Open", embedded = false } = {}) {
+    let all = typeof docs !== "undefined" && Array.isArray(docs) && docs.length ? docs : null;
+    //: A list that failed to load says so; it is never shown as "No diagrams yet" (test_load_failed_1028b).
+    if (!all) all = await apiPagedList("/documents", 200).catch((error) => (toast(voiceLine("failed", "load your diagrams", error?.message || error), "info"), null));
+    if (!all) return null;
+    const rows = [...(fresh ? [{ id: "new", title: "New diagram", hint: "Start with an empty builder", pick: true }] : []), ...all.filter((d) => d.file_type === "mmd").map((d) => ({ id: String(d.id), title: d.title || "Untitled", hint: d.updated_at ? `Changed ${relativeTime(d.updated_at)}` : "", pick: d }))];
+    //: The builder's Open also lists documents that hold diagrams as mermaid blocks; each opens in the Documents editor.
+    if (embedded) {
+      const contents = await apiJson("/documents/contents").catch(() => null);
+      const byId = new Map(all.map((d) => [d.id, d]));
+      for (const found of embeddedDiagrams(contents)) {
+        const doc = byId.get(found.id) || { id: found.id, title: found.title };
+        rows.push({ id: String(found.id), title: found.title || "Untitled", hint: `${found.count === 1 ? "A diagram" : `${found.count} diagrams`} inside this document`, pick: doc });
+      }
+    }
+    if (!rows.length) return toast("No diagrams yet. Make one with the blocks and it will be listed here.", "info");
+    return new Promise((resolve) => {
+      const dialog = el("dialog", "card space-dialog doc-ai-history-dialog doc-template-dialog dgm-choose-dialog");
+      dialog.setAttribute("aria-label", "Choose a diagram");
+      const returnFocus = document.activeElement;
+      const list = el("ul", "doc-ai-history-list");
+      list.setAttribute("role", "radiogroup");
+      list.setAttribute("aria-label", "Diagrams");
+      let chosen = null;
+      let answer = null;
+      const mark = (row, focus = false) => {
+        chosen = row;
+        for (const b of list.querySelectorAll(".doc-template-choice")) {
+          const on = b.dataset.id === row.id;
+          b.setAttribute("aria-checked", String(on));
+          b.tabIndex = on ? 0 : -1;
+          if (on && focus) b.focus();
+        }
+      };
+      const use = () => {
+        answer = chosen?.pick ?? null;
+        dialog.close();
+      };
+      for (const row of rows) {
+        const li = el("li");
+        li.setAttribute("role", "presentation");
+        const button = el("button", "ghost doc-template-choice");
+        button.type = "button";
+        button.setAttribute("role", "radio");
+        button.setAttribute("aria-checked", "false");
+        button.dataset.id = row.id;
+        const check = el("i", "ph ph-check doc-template-check");
+        check.setAttribute("aria-hidden", "true");
+        button.append(el("strong", "", row.title), el("span", "muted text-sm", row.hint), check);
+        button.addEventListener("click", () => mark(row));
+        button.addEventListener("dblclick", use);
+        li.append(button);
+        list.append(li);
+      }
+      list.addEventListener("keydown", (event) => {
+        const buttons = [...list.querySelectorAll(".doc-template-choice")];
+        const at = buttons.findIndex((b) => b.getAttribute("aria-checked") === "true");
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+        const next = step ? buttons[(at + step + buttons.length) % buttons.length] : event.key === "Home" ? buttons[0] : event.key === "End" ? buttons.at(-1) : null;
+        if (next) {
+          event.preventDefault();
+          mark(rows.find((r) => r.id === next.dataset.id), true);
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          use();
+        }
+      });
+      const foot = el("div", "row right space-dialog-actions");
+      const go = smallButton(verb, "Use the chosen diagram", use, false);
+      go.classList.add("accent");
+      foot.append(smallButton("Cancel", "Close without choosing", () => dialog.close()), go);
+      dialog.append(dialogHead("Choose a diagram", () => dialog.close()), el("p", "muted", fresh ? "Pick one you made, or start a new one." : "Pick the diagram to open."), list, foot);
+      listFilter(list, { label: "Search your diagrams" });
+      dialog.addEventListener("close", () => {
+        dialog.remove();
+        if (!answer && returnFocus?.isConnected) returnFocus.focus?.();
+        resolve(answer);
+      });
+      document.body.append(dialog);
+      dialog.showModal();
+      mark(rows[0], true);
+    });
+  }
+
+  diagramModel.suggest = { templates, notes, describe, items, choose };
 })();

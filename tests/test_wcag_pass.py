@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,5 +20,5 @@ def test_a_table_whose_rows_open_is_a_treegrid():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     table = re.search(r'<table id="timeline-table"[^>]*>', html).group(0)
     assert 'role="treegrid"' in table and "aria-label=" in table
-    js = (ROOT / "frontend" / "js" / "timeline.js").read_text(encoding="utf-8")
+    js = frontend_text("timeline.js")
     assert 'tr.setAttribute("aria-expanded", "false")' in js

@@ -76,7 +76,13 @@ BOOT_JS_CAP = 448_400
 #: 2026-10-31 INBOX 1479: the Notes tab's capture bar (one line of markup that
 #: draws with the tab) and a coloured note's tint cost 151 gzipped bytes; the
 #: card is a lazy file, the bar is not, so the cap rises by 200.
-BOOT_CSS_CAP = 179_300
+#: 2026-11-14 L-world-class-350: the board, run list and Connections rules went to lazy files; boot CSS measured
+#: 176,311 (about 178,600 at L-world-class-232), so the cap comes down to that plus about 500.
+#: 2026-12-05 UI_MODERNISATION W34 gap5 ("Boot CSS cap room"): measured 152,557 after the lazy moves since, so
+#: the cap comes down to that plus about 500; the room it held was a ratchet nobody was tightening.
+#: 2026-12-05 (L459): 155 Library-only rules went from 00, 05, 06, 07, 08 and 10 to library-lazy.css (the Library tab's lazy map);
+#: boot CSS measured 150,276 (was 152,557), so the cap comes down to that plus about 500.
+BOOT_CSS_CAP = 150_800
 
 
 def _served_gzip(url: str) -> int:

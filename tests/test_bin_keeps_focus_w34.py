@@ -41,12 +41,15 @@ const document = {
   getElementById: (id) => (id === 'entry-list' ? list : id === 'capture-bar-input' ? field : null),
 };
 const entryListItems = () => rows;
+// Reduced motion's 0s: the leaving row's fade (L462) plays nothing here.
+const getComputedStyle = () => ({ getPropertyValue: () => '0s' });
 const api = async () => {};
 const pushUndo = () => ({});
 const settleUndoFromToast = () => {};
 const toastAction = () => {};
 const toast = () => {};
 const GO_TO_BIN = {};
+const noteNamePlain = (text) => String(text || '');
 const window = {};
 let focusAfter = 'body';
 async function refreshEntries() {

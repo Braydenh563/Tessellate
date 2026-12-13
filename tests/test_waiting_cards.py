@@ -10,14 +10,14 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from tests._app_js import with_pieces
+from tests._app_js import frontend_text, with_pieces
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 AGENT = with_pieces("chat-agent.js")
 #: The turn's own text (chat-attach.js and chat-turn.js, where the cards are drawn):
 #: answer-kit.js holds the builders' definitions and their comments, not their sites.
 _JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
-ATTACH = (_JS / "chat-attach.js").read_text(encoding="utf-8") + (_JS / "chat-turn.js").read_text(encoding="utf-8")
+ATTACH = (_JS / "chat-attach.js").read_text(encoding="utf-8") + frontend_text("chat-turn.js")
 
 
 def _listed() -> list[str]:
@@ -34,10 +34,10 @@ def _listed() -> list[str]:
 def test_each_listed_card_is_drawn_by_the_helper_in_chat():
     for name in _listed():
         #: The card builders moved into chat-turn.js with the turn, so the text holds the definition too.
-        sites = [m.start() for m in re.finditer(rf"\b{name}\b", ATTACH) if not ATTACH[: m.start()].endswith("function ")]
+        sites = [m.start() for m in re.finditer(rf"\b{name}\b", ATTACH) if not ATTACH[: m.start()].endswith("function ") and not ATTACH[ATTACH.rfind("\n", 0, m.start()) + 1 :].startswith("Object.assign(Kit,")]
         assert sites, f"{name} is never drawn in chat-attach.js"
         for at in sites:
-            assert ATTACH[max(0, at - 80) : at].rstrip().endswith("showWaiting(recordsHolder,") or "showWaiting(event.type" in ATTACH[max(0, at - 80) : at], name
+            assert ATTACH[max(0, at - 80) : at].removesuffix("Kit.").rstrip().endswith("showWaiting(recordsHolder,") or "showWaiting(event.type" in ATTACH[max(0, at - 80) : at], name
 
 
 def test_no_card_is_filed_into_the_step_group():

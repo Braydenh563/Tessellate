@@ -19,11 +19,14 @@ const check = (label, ok, detail) => {
 (async () => {
   const { browser, page, OUT } = await boot();
   let timelineCalls = 0;
+  let lastCall = Date.now();
   page.on('request', (r) => {
-    if (r.url().includes('/timeline?')) timelineCalls += 1;
+    if (r.url().includes('/timeline?')) { timelineCalls += 1; lastCall = Date.now(); }
   });
   await page.click('[data-tab="timeline"]');
-  await page.waitForTimeout(1000);
+  // The tab's own loads end when the requests stop: the on-this-day panel asks about 1.7 s in, so a fixed
+  // second counted it against the view switch. Quiet for 1.5 s, at most 8 s.
+  for (const t0 = Date.now(); Date.now() - t0 < 8000 && (Date.now() - lastCall < 1500 || timelineCalls === 0);) await page.waitForTimeout(250);
   const afterLoad = timelineCalls;
 
   await page.click('#timeline-view-table');
@@ -76,7 +79,7 @@ const check = (label, ok, detail) => {
     const result = await page.evaluate(async (args) => {
       const { sortKey, nth } = args;
       const read = () =>
-        [...document.querySelectorAll('#timeline-table-body tr')].map((tr) => {
+        [...document.querySelectorAll('#timeline-table-body tr:not(.row-shell)')].map((tr) => {
           const cell = tr.children[nth - 1];
           const text = cell ? cell.textContent.trim() : '';
           if (sortKey === 'when') return new Date(tr.querySelector('time').dateTime).getTime();

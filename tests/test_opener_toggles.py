@@ -12,13 +12,14 @@ close branch, and on the radial losing its press-time read.
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import re
 from pathlib import Path
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 #: Opened by code, not by a press on a button that stays on screen.
-PROGRAMMATIC = {"markdown.js": "a menu at a pointer", "selection.js": "the selection menu from the keyboard"}
+PROGRAMMATIC = {"markdown.js": "a menu at a pointer", "shortcut-run.js": "the selection menu from the keyboard"}
 CLOSE_WORDS = ('classList.contains("hidden")', "closeActionMenus()")
 
 
@@ -40,14 +41,14 @@ def test_every_opener_has_a_close_branch():
 
 
 def test_help_popover_trigger_toggles():
-    src = (JS / "menus.js").read_text(encoding="utf-8")
+    src = (JS / "menus-help.js").read_text(encoding="utf-8")
     body = src[src.index("function wireHelpPopover"):]
     body = body[: body.index("window.wireHelpPopover")]
     assert "if (openHelpPopovers.has(entry)) entry.close();" in body
 
 
 def test_radial_more_closes_on_a_second_press():
-    src = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    src = frontend_text("whiteboard.js")
     # The press is read in the window's capture phase: the outside-press close
     # has hidden the menu before the click arrives.
     assert "slot._menuWasOpen" in src

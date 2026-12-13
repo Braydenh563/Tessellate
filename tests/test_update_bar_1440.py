@@ -10,13 +10,14 @@ intentionally press."
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 import shutil
 import subprocess
 import textwrap
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "frontend" / "js" / "update-dialogs.js").read_text(encoding="utf-8")
@@ -57,8 +58,9 @@ def test_the_switch_is_wired_everywhere():
     assert "Show the update bar" in html
     rows = (ROOT / "frontend" / "js" / "settings-rows.js").read_text(encoding="utf-8")
     assert '{ key: "show_update_bar", id: "pref-update-bar" }' in rows
-    assert "show_update_bar" in (ROOT / "frontend" / "js" / "settings.js").read_text(encoding="utf-8")
-    assert "show_update_bar" in unwrapped((ROOT / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8"))
+    #: The switch is filled by About's refresh, in settings-controls.js since the panes became surfaces (L675).
+    assert '$("pref-update-bar").checked = prefsCache?.show_update_bar !== false;' in with_pieces("settings-controls.js")
+    assert "show_update_bar" in with_pieces("settings-controls.js")
 
 
 def test_the_preference_defaults_on_and_round_trips(client, app_state):

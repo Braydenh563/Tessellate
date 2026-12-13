@@ -143,3 +143,25 @@ def test_undoing_a_move_puts_back_who_filed_the_note(client):
     client.post("/categories/move", json=back)
     after = client.get(f"/entries/{entry['id']}").json()
     assert after["user_filed"] is False and after["category"] == prev["category"]
+
+
+def test_undoing_a_move_puts_back_the_filing_state(client):
+    """A move out of a words-filed category marks the note `done`; its Undo
+    sends the old `filing_state` back with the old category, or the note stays
+    marked as filed by hand (undo sweep 2026-11-30: "words" became "done")."""
+    from tessellate.core import deps
+    from tessellate.core.database import Entry
+
+    a = _note(client, "One", "Inbox")
+    with deps.get_db().session() as session:
+        session.get(Entry, a).filing_state = "words"
+        session.commit()
+    moved = client.post("/categories/move", json={"entry_ids": [a], "category": "Uncategorised"}).json()
+    prev = moved["previous"][0]
+    assert prev["filing_state"] == "words"
+    assert client.get(f"/entries/{a}").json()["filing_state"] == "done"
+    client.post("/categories/move", json={"entry_ids": [a], "category": prev["category"], "user_filed": prev["user_filed"], "filing_state": prev["filing_state"]})
+    after = client.get(f"/entries/{a}").json()
+    assert (after["category"], after["filing_state"]) == ("Inbox", "words")
+    bogus = client.post("/categories/move", json={"entry_ids": [a], "category": "X", "filing_state": "bogus"})
+    assert bogus.status_code == 422

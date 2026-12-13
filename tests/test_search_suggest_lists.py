@@ -53,7 +53,7 @@ JS = ROOT / "frontend" / "js"
 PREFS = JS / "prefs.js"
 SUGGEST = JS / "search-suggest.js"
 SUGGEST_TEXT = _js_scope.unwrapped(SUGGEST.read_text(encoding="utf-8"))
-DATA = JS / "settings-data.js"
+DATA = _js_scope.unwrapped_copy(JS / "settings-data.js")
 INDEX = ROOT / "frontend" / "index.html"
 
 
@@ -78,6 +78,8 @@ globalThis.window = {{
   }},
 }};
 globalThis.document = {{ addEventListener() {{}}, querySelectorAll: () => [] }};
+// The app's `$` (app.js): no notes box here, so the query hint stays out (L-ui-modernisation-16).
+globalThis.$ = () => null;
 globalThis.navigator = {{ platform: "Linux" }};
 const fs = require("fs");
 eval(fs.readFileSync({str(PREFS)!r}, "utf8") + "; globalThis.prefs = prefs; globalThis.prefsStore = prefsStore;");
@@ -193,7 +195,8 @@ def test_every_search_box_names_its_scope_and_the_web_panel_shares_the_store() -
 
 def test_the_suggestions_are_a_lazy_bundle_called_from_a_boot_listener() -> None:
     app = (JS / "app.js").read_text(encoding="utf-8")
-    assert 'searchSuggest: ["/js/search-suggest.js"]' in app
+    # meaning.js joined the bundle for suggestions by meaning (L199).
+    assert 'searchSuggest: ["/js/meaning.js", "/js/search-suggest.js"]' in app
     capture = with_pieces("capture-ask.js")
     assert "input[data-search-scope]" in capture
     assert 'ensureModule("searchSuggest").then(() => openSearchSuggest(box))' in capture
@@ -209,7 +212,7 @@ def test_the_list_follows_the_recipes_and_never_nests_a_control_in_an_option() -
     block = css[css.index(".search-suggest {") : css.index(".search-suggest-ghost.hidden")]
     assert "backdrop-filter" not in block, "an opaque list: nothing to put on the glass-off list"
     assert "var(--shadow-lg)" in block
-    assert re.search(r"\.tag-suggest,\s*\.search-suggest,\s*\.search-suggest-ghost \{\s*z-index: 2550;", css), "the escaped menus' one layer, not a new literal"
+    assert re.search(r"\.tag-suggest,\s*\.search-suggest,\s*\.search-suggest-ghost \{\s*z-index: calc\(var\(--layer-menu\) - 1\);", css), "the escaped menus' one layer, not a new literal"
 
 
 def test_the_suggestion_list_is_as_wide_as_its_box_and_never_narrower_than_its_default() -> None:

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 
-from tessellate.core.database import AuditLog
+from tessellate.core.database_models_more import AuditLog
 
 
 def _board(client, name="History board", kind="board"):
@@ -131,9 +131,8 @@ def test_restore_makes_removes_and_writes_back_to_match(client):
     out = client.post(f"/whiteboard/history/{moment}/restore", params={"board_id": bid}, json={})
     assert out.status_code == 200, out.text
     counts = out.json()
-    # SQLite gives a deleted row's id to the next one made (no AUTOINCREMENT),
-    # so "later" may hold B's old id and be written back as B in place rather
-    # than removed and B made again; either way the board ends the same.
+    # Ids are never reused (L-general-126): "later" is removed, B and its
+    # connector are made again under new ids.
     assert counts["made"] + counts["changed"] + counts["removed"] >= 4, counts
 
     now = client.get("/whiteboard/", params={"board_id": bid}).json()
@@ -229,7 +228,8 @@ def test_history_is_the_presenting_mode_with_its_own_bar() -> None:
 
     root = Path(__file__).resolve().parents[1]
     html = (root / "frontend" / "index.html").read_text(encoding="utf-8")
-    css = (root / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    #: The whiteboard blocks moved from 07-whiteboard-misc.css to library-lazy.css (L-world-class-350).
+    css = (root / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     js = (root / "frontend" / "js" / "whiteboard-history.js").read_text(encoding="utf-8")
     bar = re.search(r'<div id="wb-history-bar"[^>]*>', html).group(0)
     assert "whiteboard-floating-panel" in bar and "wb-present-bar" in bar and 'role="toolbar"' in bar
@@ -293,3 +293,18 @@ def test_an_empty_board_has_nothing_to_snapshot(client):
     board = _board(client, "Empty snapshot")
     out = client.post("/whiteboard/history/snapshots", json={"board_id": board["id"]})
     assert out.status_code == 409
+
+
+def test_a_change_from_elsewhere_drops_only_the_steps_on_the_same_items():
+    """L274: Undo must not clobber the agent's or another tab's work (decision 17); steps on other items stay."""
+    from pathlib import Path
+
+    js = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "whiteboard-history.js").read_text()
+    assert "function wbEntryKeys(" in js and "function wbDropStaleSteps(" in js
+    take = js[js.index("async function wbTakeChangeFromElsewhere") :]
+    assert "const rowsBefore = wbBoardRows();" in take
+    assert "wbDropStaleSteps(rowsBefore, wbBoardRows(), entry)" in take
+    assert "left the history" in take
+    drop = js[js.index("function wbDropStaleSteps(") : js.index("async function wbTakeChangeFromElsewhere")]
+    assert "if (stack[i] === keep) continue;" in drop  # the external step itself stays
+    assert "![...keys].some((key) => touched.has(key))" in drop  # only a step on a touched item goes

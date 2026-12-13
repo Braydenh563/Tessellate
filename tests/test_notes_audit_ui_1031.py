@@ -13,10 +13,12 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
 from tests import _js_scope
 from tests._app_js import with_pieces
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -48,11 +50,11 @@ def test_one_preview_pass_for_tables_fences_and_formulas(text, expected):
 
 def test_both_preview_helpers_use_that_pass():
     assert "previewBlocks(stripFrontmatter(" in (JS / "shell-reminders.js").read_text()
-    assert "return previewBlocks(text)" in (JS / "navigation.js").read_text()
+    assert "return previewBlocks(text)" in frontend_text("navigation.js")
 
 
 def test_the_picker_inserts_the_title_without_its_hash():
-    body = (JS / "editor.js").read_text()
+    body = frontend_text("editor.js")
     assert '.replace(/^\\s*#{1,6}\\s+/, "")' in body[body.index("// Link by the note's opening words") :][:900]
 
 
@@ -64,7 +66,7 @@ def test_a_picker_row_is_named_as_a_phrase():
 
 
 def test_the_phone_note_page_drops_the_title_its_head_already_says():
-    shell = (JS / "phone-shell.js").read_text()
+    shell = frontend_text("phone-shell.js") + frontend_text("phone-gestures.js")
     assert "function dropRepeatedTitle(" in shell
     assert shell.count("dropRepeatedTitle(") >= 3  # the definition, the open and the refresh
 
@@ -75,7 +77,7 @@ def test_a_link_menu_is_never_nameless():
 
 def test_the_capture_card_and_quick_note_are_editor_surfaces():
     """N9, N50: the placeholder's promise (`[[`, `/`) is kept in both boxes."""
-    editor = (JS / "editor.js").read_text()
+    editor = frontend_text("editor.js")
     table = editor[editor.index("const EDITOR_SURFACES = {") :][:3000]
     for box in ("capture-card-body", "quick-note-text"):
         assert f'"{box}": "note"' in table
@@ -94,12 +96,12 @@ def test_the_menu_moves_into_the_dialog_that_holds_the_box():
 
 def test_one_focus_contract_after_an_act():
     """N11: a hidden or removed control hands the keyboard to a named target."""
-    notes = (JS / "notes-list.js").read_text()
+    notes = frontend_text("notes-list.js")
     helper = _function("notes-list.js", "restoreFocusTo")
     assert "checkVisibility" in helper, "a node just hidden still looks focused for one frame"
     assert notes.count("restoreNoteControl(held)") >= 2, "the patch read and the full read both restore"
     assert "restoreFocusTo(() =>" in (JS / "skills.js").read_text(), "leaving Select goes to a control"
-    assert (JS / "note-panels.js").read_text().count("focusPanel(row);") == 4
+    assert unwrapped((JS / "note-panels.js").read_text()).count("focusPanel(row);") == 4
     assert "focusNoteRow(entry.id); // the Save button" in (JS / "note-edit-panels.js").read_text()
 
 
@@ -144,11 +146,11 @@ def test_a_missing_note_puts_the_address_back_and_clears_the_live_line():
 
 def test_the_bin_has_an_address_and_the_palette_opens_the_bin_itself():
     """N49: `#/library/bin`, the Bin kind chosen, and an Unlock command."""
-    assert 'bin: "library-bin"' in (JS / "router.js").read_text()
+    assert 'bin: "library-bin"' in unwrapped((JS / "router.js").read_text())
     reveal = (JS / "reveal-targets.js").read_text()
     block = reveal[reveal.index('"library-bin": {') :][:700]
     assert 'libraryKind = "archived"' in block and 'recordTabVisit("library", "library-bin")' in block
-    assert 'revealFeature("library-bin")' in (JS / "navigation.js").read_text() or 'await revealFeature("library-bin")' in (JS / "navigation.js").read_text()
+    assert 'revealFeature("library-bin")' in frontend_text("navigation.js") or 'await revealFeature("library-bin")' in frontend_text("navigation.js")
     assert "Unlock private notes" in (JS / "settings-panes.js").read_text() + (JS / "app-features.js").read_text()
 
 
@@ -156,7 +158,7 @@ def test_a_template_date_is_written_in_words():
     """N24: "Oct 31, 2026", not the numeric locale date, in a template and the "/" menu."""
     ask = with_pieces("capture-ask.js")
     assert "stampDate(now)" in ask and 'month: "short", day: "numeric", year: "numeric"' in ask
-    assert "stampDate(now)" in (JS / "editor.js").read_text()
+    assert "stampDate(now)" in frontend_text("editor.js")
     assert "now.toLocaleDateString()" not in ask
 
 
@@ -175,7 +177,7 @@ def test_a_template_date_is_written_in_words():
 def test_unknown_is_flags_are_named_and_engine_ones_go_to_the_engine(box, engine, unknown):
     """N18: `is:archived` is the engine's (the finder's grammar), `is:wibble`
     is nobody's and an empty list says so."""
-    text = (JS / "notes-list.js").read_text()
+    text = frontend_text("notes-list.js")
     regex = re.search(r"^const ENGINE_QUERY_RE = (.+);$", text, re.M).group(1)
     flags = re.search(r"^const NOTE_FLAGS = (.+);$", text, re.M).group(1)
     script = f"""
@@ -191,7 +193,7 @@ console.log(JSON.stringify([found, bad || null]));
 
 
 def test_the_empty_list_names_an_unknown_filter():
-    text = (JS / "notes-list.js").read_text()
+    text = frontend_text("notes-list.js")
     assert "noMatchHint(noMatch);" in text
     #: The hint's own text moved to notes-lazy.js (a stand-in loads it; gzip budget), the call did not.
     assert "No filter named is:${bad}." in (JS / "notes-lazy.js").read_text()

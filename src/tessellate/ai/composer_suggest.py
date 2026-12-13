@@ -25,7 +25,7 @@ import math
 import re
 from dataclasses import dataclass
 
-from tessellate.ai import act_registry, composer_replies
+from tessellate.ai import act_registry, composer_replies, meaning
 
 log = logging.getLogger(__name__)
 
@@ -92,6 +92,8 @@ _ASK_FOR = {
     "rename": "Rename a note", "append": "Add a line to a note", "delete": "Delete a note", "find": "Find a note", "open": "Open a note",
     "navigate": "Open settings", "summarise": "Summarise my newest notes",
 }
+#: The offered chips above that name an act but no note: each asks which note, as the bare verb does (L-chat-337).
+_CHIP_KIND = {"link two notes": "link", "unlink two notes": "unlink", "take a tag off": "untag", "add a line to a note": "append"}
 #: Things worth trying, for a request with no direction. Runs with no model.
 _TRY = (
     "What did I write this week?", "Show my open tasks", "What's on today?", "Which notes are not linked to anything?",
@@ -142,26 +144,34 @@ def closest(question: str, embed=None, limit: int = 3) -> list[Option]:  # noqa:
     and silently left out when it does not."""
     asked = _tokens(question)
     rows = _catalogue()
-    scores = [len(asked & words) / math.sqrt(max(len(words), 1)) for _, words, _ in rows]
+    #: A narrower act ("delete_document") shares its verb with the broad one
+    #: ("delete"); without its own noun asked it is not the closer act, however
+    #: short its word list ("delete the boiler note" is a note's delete). The broad act is found by
+    #: the intent's first word or by the verb ("board_remove" says "delete").
+    broad = {act.intent: words for act, words, _ in rows}
+    verb = {intent: a.verb for intent, a in act_registry.ACTS.items()}
+    scores = [
+        0.0 if (parent := broad.get(act.intent.split("_")[0]) or broad.get(verb[act.intent])) is not None and act.intent not in (act.intent.split("_")[0], verb[act.intent]) and not (asked & words) - parent
+        else len(asked & words) / math.sqrt(max(len(words), 1))
+        for act, words, _ in rows
+    ]
     if embed is not None:
-        try:
-            vectors = embed([question] + [text for _, _, text in rows])
-            query, rest = vectors[0], vectors[1:]
-            for i, vec in enumerate(rest):
-                scores[i] += max(0.0, _cosine(query, vec))
-        except Exception:  # noqa: BLE001  # no backend is a state: words alone
-            log.debug("closest: no embedder, scoring by words alone", exc_info=True)
+        scores = [s + m for s, m in zip(scores, _meaning(question, [text for _, _, text in rows], embed))]
     ranked = sorted(zip(scores, range(len(rows))), key=lambda p: (-p[0], p[1]))
     return [Option(rows[i][0].intent, rows[i][0].label, rows[i][0].ask, round(s, 3)) for s, i in ranked[:limit] if s > 0]
 
 
-def _cosine(a, b) -> float:  # noqa: ANN001
-    if a is None or b is None:
-        return 0.0
-    dot = sum(float(x) * float(y) for x, y in zip(a, b))
-    na = math.sqrt(sum(float(x) ** 2 for x in a))
-    nb = math.sqrt(sum(float(y) ** 2 for y in b))
-    return dot / (na * nb) if na and nb else 0.0
+def _meaning(question: str, texts: list[str], embed) -> list[float]:  # noqa: ANN001
+    """Each act's cosine to the question by the numpy helper, never below 0; all 0 when the embedder fails."""
+    try:
+        query, *rest = embed([question, *texts])
+        if query is None:
+            return [0.0] * len(texts)
+        found = [0.0 if vec is None else max(0.0, meaning.cosine(query, vec)) for vec in rest]
+        return found + [0.0] * (len(texts) - len(found))
+    except Exception:  # noqa: BLE001  # no backend is a state: words alone
+        log.debug("closest: no embedder, scoring by words alone", exc_info=True)
+        return [0.0] * len(texts)
 
 
 def open_ended(question: str) -> str:
@@ -174,6 +184,8 @@ def open_ended(question: str) -> str:
 
     if _VAGUE.match(q):
         return "" if capability.asks(q) else "vague"
+    if (chip := _CHIP_KIND.get(q.lower().rstrip("?.! "))):
+        return chip
     m = _BARE.match(q)
     return _bare_kind(m) if m else ""
 
@@ -299,6 +311,9 @@ _DETAIL = {
     "rename": "Which note, and what should it be called? For example: “rename the gym note to Strength plan”.",
     "move": "Which note, and which category? For example: “move the sourdough note to Cooking”.",
     "link": "Which two notes? For example: “link the gym note to the running note”.",
+    "unlink": "Which two notes? For example: “unlink the gym note from the running note”.",
+    "untag": "Which tag, and from which note? For example: “remove the tag urgent from the boiler note”.",
+    "append": "Which note, and what should it say? For example: “add buy chalk to the gym note”.",
     "reminder": "What should I remind you about, and when? For example: “remind me to call mum on Friday at 9”.",
     "new": "What should the note say? Start with “note:” and the words, for example “note: buy milk and eggs”.",
 }
@@ -375,10 +390,23 @@ def _app_tool(request: str) -> str | None:
     return f"I cannot run that from chat, but you can: {found[0]}"
 
 
+#: "make it simpler", "shorten that", "rephrase this": a rewrite of the words just said, which only a model
+#: can do (L45); said as that, never offered as a new note or a category.
+_REWRITE = re.compile(
+    r"^(?:please |can you |could you )*(?:(?:make|keep)\s+(?:it|this|that|the (?:note|text|draft|answer|reply))\s+(?:a (?:bit|little) |much |way )?"
+    r"(?:simpler|shorter|longer|clearer|plainer|easier|friendlier|funnier|more \w+|less \w+|formal|casual|better)"
+    r"|(?:simplify|shorten|lengthen|rephrase|reword|rewrite|paraphrase|polish|improve)\s+(?:it|this|that)\b)",
+    re.I,
+)
+_REWRITE_NEEDS_MODEL = "Rewording needs a model. Connect one in Settings, then ask again. Your words are untouched."
+
+
 def unknown_action(question: str, titles: list[str], *, embed=None, seed: str = "") -> dict | None:  # noqa: ANN001
     """For a request in the imperative that no act understood: the closest
     acts as choices, never a notes search for its words. None for a question."""
     q = " ".join((question or "").split())
+    if q and _REWRITE.match(q) and not _ASKING.match(q):
+        return {"text": _REWRITE_NEEDS_MODEL, "asks": []}
     if not q or _ASKING.match(q) or not _IMPERATIVE.match(q):
         return None
     if _FORM.match(q):

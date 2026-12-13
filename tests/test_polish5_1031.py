@@ -3,6 +3,7 @@
 Each test names the measurement it pins (docs/roadmap/agent-remaining/polish5-1031.md).
 """
 
+from tests._app_js import frontend_text
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,13 +11,13 @@ JS = ROOT / "frontend" / "js"
 
 
 def _src(name: str) -> str:
-    return (JS / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name.startswith("whiteboard") else (JS / name).read_text(encoding="utf-8")
 
 
 def test_back_to_top_clears_the_floating_new_button_on_a_phone():
     # Measured at 390x844 on Notes: the arrow at y 710 to 754 sat under the New
     # note fab (730 to 774, z 44); `elementFromPoint` at its centre answered the fab.
-    src = _src("navigation.js")
+    src = frontend_text("navigation.js")
     assert 'document.getElementsByClassName("dock-fab")' in src
     body = src[src.index("function aboveDockFab()") :]
     body = body[: body.index("\n}\n")]
@@ -41,7 +42,7 @@ def test_the_boards_picker_face_runs_to_two_lines_on_a_phone():
 def test_a_spilling_tidy_fits_the_map_on_desktop_and_frames_only_a_narrow_canvas():
     # Review finding: wbMapTidy called wbFrameMapOnOpen, which on desktop jumps
     # a large map to its root at 1:1 instead of fitting it.
-    src = _src("whiteboard-map.js")
+    src = _src("whiteboard-map.js") + _src("whiteboard-map-record.js")  # L-whiteboard-49: the Undo-recorded commands moved to whiteboard-map-record.js
     tidy = src[src.index("async function wbMapTidy(") :]
     tidy = tidy[: tidy.index("\n}\n")]
     assert "wbFrameSpilledMap()" in tidy and "wbFrameMapOnOpen" not in tidy
@@ -55,7 +56,7 @@ def test_a_spilling_tidy_fits_the_map_on_desktop_and_frames_only_a_narrow_canvas
 def test_resetting_shortcuts_waits_for_the_lazy_list():
     # Review finding: renderShortcutList lives in reveal-targets.js, which the
     # reset button can beat to a ReferenceError.
-    src = _src("settings-wiring.js")
+    src = _src("shortcut-run.js")
     body = src[src.index("function resetShortcuts()") :]
     body = body[: body.index("\n}\n")]
     #: The wait is now the lazy entry point's stand-in (app.js
@@ -70,7 +71,7 @@ def test_a_search_already_on_still_seeds_the_documents_for_the_first_reorder():
     # Measured at 1440 with "a" in the search box before the Library list first
     # drew: `libraryDocsAll` held 0 documents while 4 were shown, so a first
     # reorder stored the visible rows only. After: 4 and 4.
-    src = _src("library.js")
+    src = frontend_text("library.js")
     render = src[src.index("async function renderLibraryDocuments()") :]
     render = render[: render.index("\n}\n")]
     assert "if (!needle) {\n    libraryDocsAll = docs;" in render

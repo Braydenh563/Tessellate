@@ -16,10 +16,13 @@ import sqlite3
 
 import pytest
 
+from tests._frozen_clock import freeze_reminder_clock
+
 from tessellate.core import deps, spacelock
 
 PASSWORD = "first-pass"
 SECRET = "the locker code is 4715 behind the boathouse"
+#: Leak checks look for "boathouse": a timestamp's microseconds can hold "4715" (CI, 2026-11-12).
 QUESTION = "where is the locker code kept"
 PLACEHOLDER = "A private note"
 
@@ -111,7 +114,7 @@ def test_a_chat_anywhere_else_never_reads_them(ai_signed_in, fake_ollama):
         got = client.post("/chat", json={"question": QUESTION}, headers=_in(where))
         assert got.status_code == 200, got.text
         assert note_id not in [row["id"] for row in got.json()["raw_results"]]
-    assert "4715" not in _said_to_model(fake_ollama)
+    assert "boathouse" not in _said_to_model(fake_ollama)
 
 
 def test_a_chat_inside_a_locked_private_space_reads_nothing(ai_signed_in, fake_ollama):
@@ -122,7 +125,7 @@ def test_a_chat_inside_a_locked_private_space_reads_nothing(ai_signed_in, fake_o
     _lock(client)
     got = client.post("/chat", json={"question": QUESTION}, headers=_in(space))
     assert note_id not in [row["id"] for row in got.json().get("raw_results", [])]
-    assert "4715" not in _said_to_model(fake_ollama)
+    assert "boathouse" not in _said_to_model(fake_ollama)
 
 
 def test_the_chat_inside_keeps_nothing_in_the_clear(ai_signed_in, fake_ollama):
@@ -144,7 +147,9 @@ def test_the_chat_inside_keeps_nothing_in_the_clear(ai_signed_in, fake_ollama):
     assert SECRET in got.text
 
 
-def test_a_reminder_made_inside_is_sealed_at_rest(signed_in):
+def test_a_reminder_made_inside_is_sealed_at_rest(signed_in, monkeypatch):
+    #: The due time below is a fixed date: on the real clock it fell into the past at 2026-12-01T09:00 and the route refused it.
+    freeze_reminder_clock(monkeypatch)
     client = signed_in
     space = _space(client)
     _unlock(client)
@@ -180,12 +185,12 @@ def test_the_note_view_shows_a_link_to_a_sealed_note_as_a_private_note(signed_in
     assert got.status_code == 200, got.text
     links = got.json()["links"]
     assert [link["preview"] for link in links if link["entry_id"] == secret] == [PLACEHOLDER]
-    assert "4715" not in got.text
+    assert "boathouse" not in got.text
     connections = client.get(f"/entries/{ordinary}/connections", headers=_in("default"))
     assert connections.status_code == 200, connections.text
     rows = connections.json()["outgoing"] + connections.json()["incoming"]
     assert [row["preview"] for row in rows if row["id"] == secret] == [PLACEHOLDER]
-    assert "4715" not in connections.text
+    assert "boathouse" not in connections.text
 
 
 def test_the_list_shows_it_the_same_way(signed_in):
@@ -202,7 +207,7 @@ def test_the_graph_draws_a_private_note_with_no_title(signed_in):
     for where in ("default", "all"):
         got = client.get("/graph", headers=_in(where))
         assert got.status_code == 200, got.text
-        assert "4715" not in got.text
+        assert "boathouse" not in got.text
         body = got.json()
         locked = [node for node in body["nodes"] if node.get("type") == "private"]
         assert [node["preview"] for node in locked] == [PLACEHOLDER]
@@ -220,7 +225,7 @@ def test_backlinks_show_a_sealed_source_as_a_private_note(signed_in):
     _lock(client)
     got = client.get(f"/entries/{ordinary}/backlinks", headers=_in("default"))
     assert got.status_code == 200, got.text
-    assert "4715" not in got.text
+    assert "boathouse" not in got.text
     assert [(row["kind"], row["title"]) for row in got.json()["links"] if row["id"] == secret] == [("private", PLACEHOLDER)]
 
 
@@ -235,7 +240,9 @@ def test_open_it_reads_as_itself_again(signed_in):
 # --- 3. The browser's reminder words -----------------------------------------
 
 
-def test_the_browser_announces_a_private_reminder_without_its_words(signed_in):
+def test_the_browser_announces_a_private_reminder_without_its_words(signed_in, monkeypatch):
+    #: The due time below is a fixed date: on the real clock it fell into the past at 2026-12-01T09:00 and the route refused it.
+    freeze_reminder_clock(monkeypatch)
     client = signed_in
     space = _space(client)
     _unlock(client)

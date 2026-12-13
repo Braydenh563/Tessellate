@@ -150,8 +150,9 @@ def test_an_activity_detail_keeps_its_underscores(client, session):
     client.put("/preferences", json={"notifications_muted_except_reminders": True})
 
     previews = [item["preview"] for item in _of_kind(client.get("/library").json(), "activity")]
-    assert "disabled_tools=['find_contradictions']" in previews, previews
-    assert "notifications_muted_except_reminders=True" in previews, previews
+    #: Labelled now (L-general-139); the underscores of the value are what the stripper ate.
+    assert "Disabled tools: ['find_contradictions']" in previews, previews
+    assert "Notifications muted except reminders: on" in previews, previews
 
 
 def test_a_chat_is_previewed_by_its_first_question(client, session):

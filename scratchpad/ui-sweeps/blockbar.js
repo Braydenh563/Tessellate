@@ -63,7 +63,7 @@ const { boot } = require("./lib.js");
       const el = document.getElementById("doc-block-bar");
       if (!el || el.classList.contains("hidden")) return null;
       const r = el.getBoundingClientRect();
-      return { top: r.top, right: r.right, buttons: [...el.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")) };
+      return { top: r.top, left: r.left, right: r.right, buttons: [...el.querySelectorAll("button")].map((b) => b.getAttribute("aria-label")) };
     });
 
     // --- a callout's kind, from the Read view ----------------------------------
@@ -82,7 +82,7 @@ const { boot } = require("./lib.js");
 
     // --- delete and undo --------------------------------------------------------
     await hover("p", 0, "A paragraph to delete.");
-    const which = await page.evaluate(() => document.getElementById("doc-block-bar") && docBlockBarFor && docBlockBarFor.textContent);
+    const which = await page.evaluate(() => document.getElementById("doc-block-bar") && docBlockBarClose.sweep.for?.textContent);
     await page.click('#doc-block-bar button[aria-label="Delete this block"]');
     await page.waitForTimeout(400);
     t = await text();

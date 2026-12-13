@@ -3,7 +3,7 @@
 //   BASE=http://127.0.0.1:8859 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     node scratchpad/ui-sweeps/settingsrows.js
 //
-// For every row in settings-rows.js's SETTING_ROWS and LOOK_ROWS:
+// For every row in settings-rows.js's paintSettingRow.sweep.SETTING_ROWS and LOOK_ROWS:
 //   - found: the row comes up when its own name is typed into the Settings
 //     search (`findSettings`, settings-find.js)
 //   - rest: not marked changed in a fresh notebook
@@ -35,15 +35,16 @@ async function openAt(page, id) {
 }
 
 function rowsInPage() {
+  const { SETTING_ROWS, LOOK_ROWS } = paintSettingRow.sweep;
   return [...SETTING_ROWS, ...LOOK_ROWS.map((r) => ({ ...r, look: true }))];
 }
 
 async function probe(page, row) {
   return page.evaluate((row) => {
     const el = document.getElementById(row.id);
-    const rowEl = settingRowEl(row);
+    const rowEl = paintSettingRow.sweep.settingRowEl(row);
     const visible = !!(el && (row.seg ? el : (el.type === 'checkbox' || el.type === 'radio') ? rowEl : el).getClientRects().length);
-    const name = rowEl ? settingRowName(row, rowEl) : '';
+    const name = rowEl ? paintSettingRow.sweep.settingRowName(row, rowEl) : '';
     const hits = name ? findSettings(name.split(' ').slice(0, 5).join(' '), 40) : [];
     const found = hits.some((hit) => hit.el === rowEl || hit.el.contains(el) || rowEl?.contains(hit.el) || (el?.labels && [...el.labels].includes(hit.el)));
     const button = rowEl?.querySelector(`.setting-reset[data-setting-key="${row.key}"]`);
@@ -53,7 +54,7 @@ async function probe(page, row) {
       found,
       modified: !!rowEl?.classList.contains('setting-modified'),
       resetShown: !!(button && !button.hidden && button.getClientRects().length),
-      now: settingNow(row),
+      now: paintSettingRow.sweep.settingNow(row),
       h: rowEl ? Math.round(rowEl.getBoundingClientRect().height) : 0,
     };
   }, row);
@@ -121,7 +122,7 @@ async function main() {
     //: The marks' own share of any change in height: the row measured with
     //: them, then with them taken out (a control can reveal rows of its own).
     rec.grew = await page.evaluate((row) => {
-      const rowEl = settingRowEl(row);
+      const rowEl = paintSettingRow.sweep.settingRowEl(row);
       const marks = [...rowEl.querySelectorAll('.setting-reset, .setting-scope')];
       const h1 = rowEl.getBoundingClientRect().height;
       marks.forEach((m) => { m.dataset.d = m.style.display; m.style.display = 'none'; });
@@ -132,7 +133,7 @@ async function main() {
       return Math.round(h1 - h0);
     }, row);
     await page.evaluate((row) => {
-      const b = settingRowEl(row)?.querySelector(`.setting-reset[data-setting-key="${row.key}"]`);
+      const b = paintSettingRow.sweep.settingRowEl(row)?.querySelector(`.setting-reset[data-setting-key="${row.key}"]`);
       if (b) b.click();
     }, row);
     await page.waitForTimeout(1500);
@@ -148,15 +149,17 @@ async function main() {
 
   // The settings file, round trip.
   const file = await page.evaluate(async () => {
-    const before = await settingsFileSnapshot();
+    const before = await paintSettingRow.sweep.settingsFileSnapshot();
     await apiJson('/preferences', { method: 'PUT', body: JSON.stringify({ recycle_bin_days: 3, auto_link_enabled: !before.preferences.auto_link_enabled }) });
     localStorage.setItem('shadow-intensity', '40');
     const t0 = performance.now();
-    const result = await applySettingsFile(before);
+    //: Through the import a person uses (it offers Undo), from a file of the snapshot.
+    await paintSettingRow.sweep.importSettingsFile(new File([JSON.stringify(before)], 'settings.json', { type: 'application/json' }));
     const ms = Math.round(performance.now() - t0);
-    const after = await settingsFileSnapshot();
+    const words = document.getElementById('settings-file-status')?.textContent || '';
+    const after = await paintSettingRow.sweep.settingsFileSnapshot();
     const diff = Object.keys(before.preferences).filter((k) => JSON.stringify(before.preferences[k]) !== JSON.stringify(after.preferences[k]));
-    return { applied: result.applied, skipped: result.skipped, ms, diff, shadow: localStorage.getItem('shadow-intensity'), shadowBefore: before.this_browser['shadow-intensity'] ?? null, keys: Object.keys(before.preferences).length, browserKeys: Object.keys(before.this_browser).length };
+    return { words, ms, diff, shadow: localStorage.getItem('shadow-intensity'), shadowBefore: before.this_browser['shadow-intensity'] ?? null, keys: Object.keys(before.preferences).length, browserKeys: Object.keys(before.this_browser).length };
   });
 
   fs.writeFileSync(path.join(OUTDIR, 'settingsrows.json'), JSON.stringify({ rows: out, file }, null, 2));

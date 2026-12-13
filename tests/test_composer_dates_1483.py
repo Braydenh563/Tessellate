@@ -7,11 +7,14 @@ university friend?".
 
 The class, not the case: every day the composer says reads as a person says
 it. The relative time leads and the date follows only where it helps
-("Three weeks ago, on 8 October", "Back in July", "On Tuesday", "Yesterday");
+("Three weeks ago, on 8 October", "On 20 July", "On Tuesday", "Yesterday");
 "when did I" keeps the date first in words ("On 8 October, about three weeks
 ago"); never a bracketed distance after a date; a learned fact says who said
 it as a person would; no ", from one of your notes" tail; a chip names its
 subject in the person's own words.
+
+The owner, 2026-12-13, moved two of these: a day gone by is named ("on 20 July", never "back in July"), and a
+day within the fortnight says its weekday ("a week ago, on Tuesday 20 October").
 
 Fixed clock: Friday 30 October 2026 (weeks start on Monday).
 """
@@ -26,8 +29,9 @@ from datetime import date
 import pytest
 
 from tessellate.ai import composer_digest, insights
+from tessellate.ai import composer_digest_chips
 from tessellate.ai import composer_digest_sentences
-from tessellate.api import routes_chat
+from tessellate.api import chat_attach
 
 TODAY = date(2026, 10, 30)
 
@@ -65,33 +69,33 @@ SAID = {
     (PLAIN, "today"): f"{BUS} today",
     (PLAIN, "yesterday"): f"yesterday, {BUS}",
     (PLAIN, "this week"): f"on Tuesday, {BUS}",
-    (PLAIN, "last week"): f"a week ago, on 20 October, {BUS}",
-    (PLAIN, "months ago"): f"back in July, {BUS}",
+    (PLAIN, "last week"): f"a week ago, on Tuesday 20 October, {BUS}",
+    (PLAIN, "months ago"): f"on 20 July, {BUS}",
     (CASUAL, "today"): f"{BUS} today",
     (CASUAL, "yesterday"): f"yesterday, {BUS}",
     (CASUAL, "this week"): f"on Tuesday, {BUS}",
     (CASUAL, "last week"): f"a week ago, {BUS}",
-    (CASUAL, "months ago"): f"back in July, {BUS}",
+    (CASUAL, "months ago"): f"on 20 July, {BUS}",
     (WHEN, "today"): f"{BUS} today",
     (WHEN, "yesterday"): f"yesterday, {BUS}",
     (WHEN, "this week"): f"on Tuesday 27 October, {BUS}",
-    (WHEN, "last week"): f"on 20 October, about a week ago, {BUS}",
+    (WHEN, "last week"): f"on Tuesday 20 October, about a week ago, {BUS}",
     (WHEN, "months ago"): f"on 20 July, about three months ago, {BUS}",
     (WHAT_DATE, "today"): f"{BUS} today",
     (WHAT_DATE, "yesterday"): f"yesterday, {BUS}",
     (WHAT_DATE, "this week"): f"on Tuesday 27 October, {BUS}",
-    (WHAT_DATE, "last week"): f"on 20 October, about a week ago, {BUS}",
+    (WHAT_DATE, "last week"): f"on Tuesday 20 October, about a week ago, {BUS}",
     (WHAT_DATE, "months ago"): f"on 20 July, about three months ago, {BUS}",
     (HOW_LONG, "today"): f"{BUS} today",
     (HOW_LONG, "yesterday"): f"yesterday, {BUS}",
     (HOW_LONG, "this week"): f"three days ago, on Tuesday 27 October, {BUS}",
-    (HOW_LONG, "last week"): f"a week ago, on 20 October, {BUS}",
+    (HOW_LONG, "last week"): f"a week ago, on Tuesday 20 October, {BUS}",
     (HOW_LONG, "months ago"): f"three months ago, on 20 July, {BUS}",
     (THEIR_WEEK, "today"): f"{BUS} today",
     (THEIR_WEEK, "yesterday"): f"yesterday, {BUS}",
     (THEIR_WEEK, "this week"): f"on Tuesday, {BUS}",
     (THEIR_WEEK, "last week"): f"last week, {BUS}",
-    (THEIR_WEEK, "months ago"): f"back in July, {BUS}",
+    (THEIR_WEEK, "months ago"): f"on 20 July, {BUS}",
 }
 
 
@@ -118,10 +122,10 @@ def test_a_date_said_inside_a_sentence_closes_its_aside(question):
 
 
 @pytest.mark.parametrize("question", [PLAIN, CASUAL, THEIR_WEEK])
-def test_a_distant_week_is_back_in_its_month(question):
+def test_a_distant_week_is_said_as_its_week(question):
     #: Said in the second person by then (`_second_person` runs first).
     said = _said(question, "your uni days this week are tuesday and thursday", date(2026, 7, 17))
-    assert said == "back in July, your uni days were tuesday and thursday", said
+    assert said == "in the week of 13 July, your uni days were tuesday and thursday", said
 
 
 # The owner's notebook, end to end through the digest.
@@ -151,7 +155,7 @@ def test_the_owners_line_reads_naturally(question):
 @pytest.mark.parametrize(("question", "lead"), [
     ("when did I miss the bus", "On 8 October, about three weeks ago, you missed the bus to uni"),
     ("how long ago did I miss the bus", "Three weeks ago, on 8 October, you missed the bus to uni"),
-    ("tell me about uni", "Back in July, your uni days were Tuesday and Thursday."),
+    ("tell me about uni", "In the week of 13 July, your uni days were Tuesday and Thursday."),
 ])
 def test_each_register_end_to_end(question, lead):
     said = _answer(question)["text"]
@@ -175,7 +179,7 @@ def test_each_register_end_to_end(question, lead):
     ("Project Atlas", "what about project atlas", "Project Atlas"),
 ])
 def test_a_chip_names_its_subject_in_the_persons_words(topic, question, said):
-    assert composer_digest._chip_subject(topic, question) == said
+    assert composer_digest_chips._chip_subject(topic, question) == said
 
 
 @pytest.mark.parametrize("question", ["what about my uni friend", "anything on my uni friend"])
@@ -227,11 +231,11 @@ class _Entry:
 @pytest.mark.parametrize("created", [dt.datetime(2026, 10, 30, 9), dt.datetime(2026, 10, 29, 9),
                                      dt.datetime(2026, 10, 20, 9), dt.datetime(2026, 7, 20, 9)])
 def test_the_model_hints_never_bracket_a_distance(created):
-    written = routes_chat._note_dates(_Entry(created), dt.UTC)
+    written = chat_attach._note_dates(_Entry(created), dt.UTC)
     assert "(" not in written and re.match(r"\w+day \d{1,2} \w+ 2026, \d\d:\d\d$", written), written
 
     class Said:
         phrase, at, precision = "today", created, "day"
 
-    worded = routes_chat._time_words([Said], TODAY)[0]
+    worded = chat_attach._time_words([Said], TODAY)[0]
     assert "(" not in worded and re.search(r"2026, (?:today|yesterday|\d+ days ago)$", worded), worded

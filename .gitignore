@@ -19,6 +19,7 @@ uploads/
 !.claude/skills/**/data/
 # The taxonomy pack filing reads (ai/taxonomy.py) is shipped data, not a user's.
 !src/tessellate/ai/data/
+!src/tessellate/data/
 
 # Tooling caches
 .pytest_cache/
@@ -32,6 +33,7 @@ uploads/
 
 # Playwright probe screenshots (scratchpad/ui-sweeps write here when SCRATCH is unset)
 shots/
+scratchpad/ui-sweeps/out/
 .gate/
 .claude/work-order.count
 .claude/work-order.last

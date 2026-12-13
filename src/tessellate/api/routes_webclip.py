@@ -15,26 +15,32 @@ any other, and a clipped page is found by search by its words.
 
 from __future__ import annotations
 
+import io
 from urllib.parse import urlparse, urlunparse
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_entries
-from tessellate.api.schemas import EntryCreate, EntryOut
-from tessellate.core import deps, webclip
+from tessellate.api import entry_out, routes_entries, routes_files
+from tessellate.api.schemas import EntryCreate, EntryOut, EntryUpdate
+from tessellate.core import deps, webclip, webimage
 from tessellate.core.config import user_now
-from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import manager, properties as note_properties
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/links", tags=["links"])
 
 WEB_OFF = (
     "Clipping a page needs the web, and the web is turned off. Allow it in "
     "Settings, Web search, then clip the page again."
+)
+
+
+IMAGE_WEB_OFF = (
+    "Fetching a picture needs the web, and the web is turned off. Allow it in "
+    "Settings, Web search, then add the picture again."
 )
 
 
@@ -76,6 +82,25 @@ def clip(body: ClipIn, session: Session = Depends(get_session)) -> EntryOut:
     return note
 
 
+class ImageIn(BaseModel):
+    url: str = Field(min_length=1, max_length=2000)
+
+
+@router.post("/image", status_code=201)
+def fetch_topic_image(body: ImageIn, session: Session = Depends(get_session)) -> dict:
+    """A picture from a link for a map topic (MINDMAP gap 8): fetched through
+    the clipper's checked hops, behind the same web opt-in, then stored by the
+    one upload path as a board-only picture. Returns `/media/upload`'s answer."""
+    if not deps.get_config().get_preference("web_search_enabled", False):
+        raise HTTPException(status_code=403, detail=IMAGE_WEB_OFF)
+    try:
+        got = webimage.fetch_image(body.url)
+    except webclip.ClipRefused as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+    upload = UploadFile(file=io.BytesIO(got["body"]), filename=f"link{got['suffix']}")
+    return routes_files.upload_media(upload, direct=False, board=True, session=session)
+
+
 # --- the page the browser sends (row 24, fully local) ------------------------
 #
 # The bookmarklet in Settings, Import & export opens `clip.html` beside the
@@ -103,6 +128,10 @@ class ClipPageOut(BaseModel):
     entry: EntryOut
     #: The page was clipped before: this is the note it made then.
     existing: bool
+    #: A repeat clip's new selection was added to that note (L-world-class-942),
+    #: and `before` is the note as it was, the way back for the window's Undo.
+    highlighted: bool = False
+    before: str | None = None
 
 
 def _page_address(raw: str) -> str:
@@ -118,16 +147,34 @@ def _plain_title(raw: str, url: str) -> str:
     return " ".join(raw.split())[:300] or urlparse(url).hostname or "Clipped page"
 
 
+def _flat(text: str) -> str:
+    return " ".join(text.replace("\n>", "\n").split())
+
+
+def _highlight(session: Session, note, selection: str, response: Response) -> ClipPageOut:  # noqa: ANN001
+    """A page clipped again: a new selection goes under its note as a dated
+    highlight, the way Readwise and the Evernote clipper keep each passage; one
+    already there, or a repeat with nothing selected, changes nothing."""
+    before = note.content or ""
+    if not selection or _flat(selection) in _flat(before):
+        return ClipPageOut(entry=entry_out.to_out(session, note), existing=True)
+    day = user_now(deps.get_config()).date().isoformat()
+    quote = "\n".join(f"> {line}" if line.strip() else ">" for line in selection.splitlines())
+    content = f"{before.rstrip()}\n\n### Highlight, {day}\n\n{quote}\n"
+    entry = routes_entries.update_entry(note.id, EntryUpdate(content=content), response, session, if_match=None)
+    manager.log_action(session, "web_clipped", "entry", note.id, detail="a highlight added to the clipped page")
+    session.commit()
+    return ClipPageOut(entry=entry, existing=True, highlighted=True, before=before)
+
+
 @router.post("/clip-page", response_model=ClipPageOut, status_code=201)
 def clip_page(body: ClipPageIn, response: Response, session: Session = Depends(get_session)) -> ClipPageOut:
     url = _page_address(body.url)
-    already = session.scalar(
-        select(Entry).where(Entry.source_url == url, Entry.is_deleted.is_(False)).order_by(Entry.id).limit(1)
-    )
+    already = notes_repo.by_source_url(session, url)
+    selection = body.selection.strip()
     if already is not None:
         response.status_code = 200
-        return ClipPageOut(entry=routes_entries._to_out(session, already), existing=True)
-    selection = body.selection.strip()
+        return _highlight(session, already, selection, response)
     if selection:
         extracted = {
             "title": _plain_title(body.title, url),

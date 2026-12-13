@@ -4,7 +4,7 @@
 //
 // Per surface: the rows and groups with nothing typed, every row carrying an
 // icon element in its tile, the preview (at desktop widths) holding a real
-// render, fuzzy search ("twcl" finds Two columns), Tab reaching the next
+// render, fuzzy search ("twc" finds Two columns; from four letters a word is a word, DX7), Tab reaching the next
 // group's first row, Enter inserting the block, the code block's language
 // step, Recent leading the next open, and the popup inside the window.
 //
@@ -108,11 +108,10 @@ const WIDTH = Number(process.env.VIEW || 1440);
       s = await state();
       check(`${surface}: Shift+Tab jumps back`, s.activeGroup === groupsAtOpen[0], `${s.active} in ${s.activeGroup}`);
 
-      await page.keyboard.type("twcl");
+      await page.keyboard.type("twc");
       await page.waitForTimeout(250);
       s = await state();
-      check(`${surface}: fuzzy "twcl"`, s.active === "Two columns", s.active);
-      await page.keyboard.press("Backspace");
+      check(`${surface}: fuzzy "twc"`, s.active === "Two columns", s.active);
       await page.keyboard.press("Backspace");
       await page.keyboard.press("Backspace");
       await page.keyboard.press("Backspace");

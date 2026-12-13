@@ -53,7 +53,7 @@ const { boot } = require('./lib.js');
   const renamed = await page.evaluate((id) => ({ legend: document.querySelector(`#graph-legend [data-topic="${id}"]`)?.textContent, name: graphStructure.topics.find((t) => t.id === id).name }), plate.id);
   const server = await page.evaluate(() => apiJson("/graph/structure?topics=1")).then((b) => b.topics.find((t) => t.id === plate.id)?.name);
   // Put the found name back.
-  await page.evaluate((id) => gcSaveTopicName(graphStructure.topics.find((t) => t.id === id), ""), plate.id);
+  await page.evaluate((id) => renderGraphCanvas.sweep.saveTopicName(graphStructure.topics.find((t) => t.id === id), ""), plate.id);
   await page.waitForTimeout(500);
   const restored = await page.evaluate(() => apiJson("/graph/structure?topics=1")).then((b) => b.topics.find((t) => t.id === plate.id)?.name);
   await page.evaluate(() => api("/graph/unpin-all", { method: "POST" }));

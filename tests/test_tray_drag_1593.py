@@ -1,4 +1,6 @@
-"""INBOX 1593: "it is hard to drag notes and other objects into the tray and the
+"""Source text: the drag and the tray popup are pointer handling in menus.js and obj-drag.js that pytest cannot run, so the test holds the shared flag and its one owner.
+
+INBOX 1593: "it is hard to drag notes and other objects into the tray and the
 tray popup closes as well when I try to do so". The class, not the case:
 
 - a live drag of any kind never closes a popover (menus.js: one drag flag,
@@ -17,6 +19,8 @@ import json
 import re
 import subprocess
 from pathlib import Path
+
+from tests._app_js import frontend_text
 
 import pytest
 
@@ -45,13 +49,15 @@ function fakeTray({ open = false } = {}) {
 """
 
 MENUS = (JS / "menus.js").read_text(encoding="utf-8")
+#: The help popovers and their closers moved to menus-help.js (L624).
+HELP = (JS / "menus-help.js").read_text(encoding="utf-8")
 
 
 def _menus_closers() -> str:
     """The drag flag and the page-wide popover closers, cut out of menus.js so a
     stub page can drive them without the other fifteen hundred lines."""
     flag = MENUS[MENUS.index("const dragFlag = (() => {"):MENUS.index("function closeActionMenusOnScroll")]
-    closers = MENUS[MENUS.index("const openHelpPopovers = new Set();"):MENUS.index("function wireHelpPopover")]
+    closers = HELP[HELP.index("const openHelpPopovers = new Set();"):HELP.index("function wireHelpPopover")]
     return flag + closers
 
 
@@ -60,6 +66,8 @@ def _page(body: str):
 const handlers = { doc: {}, win: {} };
 const document = { addEventListener: (t, f) => { (handlers.doc[t] = handlers.doc[t] || []).push(f); } };
 const window = { addEventListener: (t, f) => { (handlers.win[t] = handlers.win[t] || []).push(f); } };
+//: The resize phase's registration (prefs.js, L-ui-modernisation-399): a job's write is what a resize ran before.
+const onViewportResize = (job) => { (handlers.win.resize = handlers.win.resize || []).push(job.write); };
 let now = 1000;
 const performance = { now: () => now };
 const fire = (where, type, event = {}) => { for (const f of handlers[where][type] || []) f({ detail: 1, target: {}, clientX: 0, clientY: 0, ...event }); };
@@ -279,7 +287,7 @@ def test_a_chat_source_card_is_a_button_that_still_takes_a_drag() -> None:
 
 
 def test_the_chat_source_card_carries_its_reference_and_the_drag_lists_it() -> None:
-    kit = (JS / "answer-kit.js").read_text(encoding="utf-8")
+    kit = frontend_text("answer-kit.js")
     assert 'card.dataset.obj = `${source.kind}:${source.id}`' in kit
     assert '["note", "document", "board", "map"].includes(source.kind)' in kit
     drag = (JS / "obj-drag.js").read_text(encoding="utf-8")
@@ -290,8 +298,8 @@ def test_the_chat_source_card_carries_its_reference_and_the_drag_lists_it() -> N
 
 
 def test_the_drag_state_is_read_by_the_closers_and_nothing_else_keeps_its_own_flag() -> None:
-    assert MENUS.count("dragFlag.active()") >= 3, "outside click, popover scroll and menu scroll all ask"
-    other = [p.name for p in JS.glob("*.js") if p.name != "menus.js" and re.search(r"\bconst dragFlag\b|new Set\(\);\s*let endedAt", p.read_text(encoding="utf-8"))]
+    assert (MENUS + HELP).count("dragFlag.active()") >= 3, "outside click, popover scroll and menu scroll all ask"
+    other = [p.name for p in JS.glob("*.js") if p.name not in ("menus.js", "menus-help.js") and re.search(r"\bconst dragFlag\b|new Set\(\);\s*let endedAt", p.read_text(encoding="utf-8"))]
     assert other == []
 
 

@@ -7,19 +7,18 @@ from datetime import datetime
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.entry import manager
 from tessellate.entry import manager_links
 from tests import _gym_1767 as fx
+from tests._app_js import frontend_text
+from tests._clock import pin_clock
 
 NOW = datetime.fromisoformat(fx.NOW)
 
 
 @pytest.fixture
 def notebook(session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     made = []
     for content, category, tags, written, edited, _links in fx.NOTES:
         entry = manager.create_entry(session, content, category, tags)
@@ -76,7 +75,8 @@ def test_a_now_is_dated(client, notebook):
     assert "you are spending the weekend" not in text
     assert "On 1 November, you" in text
     assert "you were spending the weekend relaxing" in text
-    assert "haven't" in text and "havent" not in text
+    #: The apostrophe is put back; since the owner's 2026-12-13 report the old "haven't" is also said then: "hadn't".
+    assert "hadn't" in text and "havent" not in text and "hadnt" not in text
 
 
 def test_filler_and_dangling_for(client, notebook):
@@ -99,16 +99,16 @@ def test_connected_notes_in_meta(client, notebook):
     body = {"question": "gym notes", "answer_from": "notes", "notes_only": True, "use_tools": False}
     with client.stream("POST", "/chat/stream", json=body) as response:
         metas = [json.loads(line) for line in response.iter_lines() if line.strip() and '"type": "meta"' in line]
-    titles = [r["title"] for r in metas[0]["raw_results"]]
+    #: Meta rows drop empty fields now (L-general-513), so a title-less row has no "title" key.
+    titles = [r.get("title") for r in metas[0]["raw_results"]]
     assert "The Complete Social Skills Guide" not in titles and "Ice Breakers" not in titles, titles
 
 
 def test_more_button_keeps_focus():
     """(a) Pressing Show more must not focus a folded line (the label took a ring); the button toggles."""
-    from pathlib import Path
 
-    text = Path("frontend/js/ask-compose.js").read_text(encoding="utf-8")
-    more = text[text.index("function digestMore"):text.index("//: The digest's one offer")]
+    text = frontend_text("ask-digest.js")
+    more = text[text.index("function digestMore"):]
     assert ".focus(" not in more and "button.remove()" not in more and "tabIndex" not in more
     assert "Show fewer" in more
 

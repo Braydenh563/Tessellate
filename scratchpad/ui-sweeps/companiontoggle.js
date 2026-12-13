@@ -12,7 +12,7 @@ const { boot } = require('./lib.js');
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.evaluate(() => { const b = document.getElementById('avatar-buddy'); b.value = 'atlas'; b.dispatchEvent(new Event('change', { bubbles: true })); });
+  await page.evaluate(() => { const b = $('avatar-buddy'); b.value = 'atlas'; b.dispatchEvent(new Event('change', { bubbles: true })); });
   await page.waitForTimeout(1500);
   const shown = () => page.evaluate(() => !!document.getElementById('nm-buddy') && localStorage.getItem('avatar-buddy') !== 'off');
   const steps = [];
@@ -30,7 +30,7 @@ const { boot } = require('./lib.js');
   await page.waitForTimeout(400);
   await page.keyboard.type('companion');
   await page.waitForTimeout(400);
-  const paletteRow = await page.evaluate(() => [...document.querySelectorAll('#palette-overlay [role="option"]')].map((el) => el.textContent.trim()).find((t) => /companion/i.test(t) && !/call/i.test(t)) || '');
+  const paletteRow = await page.evaluate(() => [...document.querySelectorAll('#palette-overlay [role="option"]')].map((el) => el.textContent.trim()).find((t) => /^(Hide|Show) companion/.test(t)) || '');
   steps.push(['palette says hide', /Hide companion/.test(paletteRow), true]);
   await page.keyboard.press('Backspace');
   await page.evaluate(() => { const i = document.querySelector('#palette-overlay input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); });
@@ -70,7 +70,14 @@ const { boot } = require('./lib.js');
   await page.keyboard.press('Alt+Shift+C');
   await page.waitForTimeout(1200);
   steps.push(['new chord shows', await shown(), true]);
-  await page.evaluate(() => { const was = window.toast; window.__said = []; window.toast = (m, ...rest) => { window.__said.push(m); return was(m, ...rest); }; });
+  //: The hide says it through `toastAction` (a Show it button beside the line), so both are listened to.
+  await page.evaluate(() => {
+    window.__said = [];
+    for (const name of ['toast', 'toastAction']) {
+      const was = window[name];
+      window[name] = (m, ...rest) => { window.__said.push(m); return was(m, ...rest); };
+    }
+  });
   await page.keyboard.press('Alt+Shift+C');
   await page.waitForTimeout(500);
   steps.push(['new chord hides', await shown(), false]);

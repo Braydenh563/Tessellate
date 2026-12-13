@@ -94,7 +94,7 @@ def test_the_canvas_drops_into_the_group_under_the_pointer_but_never_into_a_drag
 
 def test_the_handle_is_a_44px_target_on_a_touch_screen_and_the_overlay_otherwise_takes_no_press():
     rule = CSS[CSS.index("@media (pointer: coarse) {\n  .dgm-handle {") :]
-    assert "inline-size: 44px;" in rule[:200]
+    assert "inline-size: var(--target-min);" in rule[:200]
     assert "pointer-events: auto;" in CSS[CSS.index(".dgm-handle {") : CSS.index("}", CSS.index(".dgm-handle {"))]
     assert "pointer-events: none;" in CSS[CSS.index(".dgm-rubber {") : CSS.index("}", CSS.index(".dgm-rubber {"))]
 

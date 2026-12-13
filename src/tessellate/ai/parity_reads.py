@@ -28,15 +28,16 @@ from tessellate.repo import relations as relations_repo
 
 _LEAD = r"^(?:(?:please|pls|hey|ok|okay|so|and|then|can you|could you)\s+)*"
 _BIN = re.compile(
-    _LEAD + r"(?:(?:what(?:'s|’s| is)|what do i have)(?: in)?|show(?: me)?(?: what(?:'s|’s| is) in)?|list|open|see|check)\s+"
+    _LEAD + r"(?:what(?:'s|’s| is) in|what do i have(?: in)?|show(?: me)?(?: what(?:'s|’s| is) in)?|list|open|see|check)\s+"
     r"(?:(?:in )?(?:my|the) )?(?:bin|trash|recycle bin|rubbish bin|deleted notes)\W*$"
     r"|" + _LEAD + r"what (?:have i|did i) (?:deleted?|binned|thrown away)(?: recently| lately)?\W*$",
     re.I,
 )
 _HISTORY = re.compile(
-    _LEAD + r"(?:what|where) (?:did|were|have) (?:we|you and i)\s+(?:talk(?:ed)?|chat(?:ted)?|discuss(?:ed)?|decide|decided|speak|spoke|say|said"
+    _LEAD + r"(?:what|where) (?:did|were|have) (?:we|you and i)\s+(?:talk(?:ed)?|chat(?:ted)?|discuss(?:ed)?|speak|spoke|say|said"
     #: "what did we cover in lecture 5" is the study summary's; only "...cover last time" is a past chat.
-    r"|cover(?:ed)?(?=.*\b(?:last time|earlier|before|previously|the other day|recently|lately|this morning|last night)\b))\b(?P<rest>.*)$"
+    #: "what did we decide about the database" is the notes' decision unless a chat is named (L-chat-480).
+    r"|(?:cover(?:ed)?|decide|decided)(?=.*\b(?:last time|earlier|before|previously|the other day|recently|lately|this morning|last night|in (?:this |that |the |our )?chat|you said)\b))\b(?P<rest>.*)$"
     r"|" + _LEAD + r"(?:search|find|look)(?: through| in| at)? (?:my |our |the )?(?:old |past |earlier |previous )?(?:chats?|conversations?)(?: history)?(?: for| about| on)?(?P<rest2>.*)$",
     re.I,
 )
@@ -53,7 +54,7 @@ _CONTRADICTION = re.compile(
     re.I,
 )
 _DOCUMENT = re.compile(
-    _LEAD + r"(?:make|create|write|draft|start|put together)(?: me)? (?:a |an )(?:new )?(?:long )?(?:document|doc|report|essay|write-up|writeup)\b.*$",
+    _LEAD + r"(?:make|create|write|draft|start|put together)(?: me)? (?:a |an )(?:new )?(?:long )?(?:document|doc|report|essay|write-up|writeup)\b[^:]*$",  # a colon gives the text: the document act (board_acts) saves it
     re.I,
 )
 _EXPORT = re.compile(

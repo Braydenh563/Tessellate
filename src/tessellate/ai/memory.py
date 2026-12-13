@@ -24,7 +24,7 @@ import logging
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import librarian
+from tessellate.ai import directive_scope, librarian
 from tessellate.core import private_turn
 
 #: How much of the memory stream may ride along with the persona.
@@ -62,7 +62,9 @@ def persona_with_memory(session: Session, persona_prompt: str | None) -> str:
     won't have one until migrations run. Losing the memory stream should cost
     the user their preferences on that turn, never the turn itself.
     """
-    base = (persona_prompt or librarian.DEFAULT_PERSONA).strip()
+    #: The conversation's own held directives ride on the persona (`directive_scope.prompt_line`):
+    #: a private chat keeps them too, since they were said in it.
+    base = " ".join(s for s in ((persona_prompt or librarian.DEFAULT_PERSONA).strip(), directive_scope.prompt_line()) if s)
     if private_turn.active():
         #: A private chat reads nothing it was taught (INBOX 1481).
         return base

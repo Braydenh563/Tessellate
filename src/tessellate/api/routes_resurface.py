@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import resurface
 from tessellate.core import jobruns
-from tessellate.core.database import NoteScore
+from tessellate.repo import resurface as resurface_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_text
 
@@ -30,7 +30,7 @@ def _card(session: Session, entry) -> dict:  # noqa: ANN001
     links, never opened" is checkable, "0.82" is not.
     """
     content = manager_text.readable_content(entry)
-    row = session.get(NoteScore, entry.id)
+    row = resurface_repo.score_for_note(session, entry.id)
     return {
         "id": entry.id,
         # A note that never wrote itself a heading still needs a label: most
@@ -96,7 +96,7 @@ def _reason(row, entry=None) -> str:  # noqa: ANN001
 def compute(session: Session = Depends(get_session)) -> dict:
     """Refresh every note's fading score. Cheap enough to run on demand,
     meant to run nightly."""
-    with jobruns.job_run("resurface") as run:
+    with jobruns.job_run("resurface", origin="you") as run:
         written = resurface.compute_scores(session)
         session.commit()
         run.result = f"scored {written} note{'' if written == 1 else 's'}"
@@ -147,7 +147,7 @@ def ranked(
     entries = resurface.ranked(session, limit=limit)
     rows = []
     for entry in entries:
-        row = session.get(NoteScore, entry.id)
+        row = resurface_repo.score_for_note(session, entry.id)
         rows.append({"id": entry.id, "reason": _reason(row)})
     return {"items": rows}
 

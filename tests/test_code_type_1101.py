@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import documents_text, with_pieces
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
-DOCS = (JS / "documents.js").read_text(encoding="utf-8")
-CODE = (JS / "documents-code.js").read_text(encoding="utf-8")
+DOCS = documents_text()
+CODE = with_pieces("documents-code.js")
 
 
 def _fn(src: str, name: str) -> str:
@@ -28,9 +29,13 @@ def test_sticky_scroll_asks_for_the_symbols_around_one_position():
 
 
 def test_bracket_colours_map_on_a_key_and_recount_after_a_pause():
-    assert "this.decorations.map(update.changes)" in CODE
-    assert "later()" in CODE and "}, 200);" in CODE
-    assert "destroy() {\n        clearTimeout(this.timer);" in CODE
+    #: L-documents-213 (688b68991) replaced the map-then-200-ms-timer recount with a scan cut at the
+    #: change and resumed inside the update, so the second timer dispatch is gone: the intent (one
+    #: cheap step per key, no whole-file rescan) now reads as the cut plus no timer in the plugin.
+    plugin = _fn(CODE, "docBracketColours")
+    plugin = plugin[plugin.index("class DocBracketColours") :]
+    assert "docBracketCut(this.scanned" in plugin and "iterChangedRanges" in plugin
+    assert "setTimeout" not in plugin and "dispatch" not in plugin
 
 
 def test_the_indent_guides_measure_the_space_when_the_face_changes():

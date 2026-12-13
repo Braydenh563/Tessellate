@@ -17,10 +17,11 @@ import re
 from pathlib import Path
 
 from tests._app_js import frontend_text
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "frontend" / "css" / "glass-controls-lazy.css").read_text(encoding="utf-8")
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 GUARD = ':root:not([data-glass="off"])[data-glass-controls="on"] '
 
 
@@ -44,7 +45,7 @@ def test_every_rule_is_glass_only_while_the_glass_look_and_the_switch_are_on():
 
 def test_a_chip_leaves_menu_openers_and_chosen_buttons_alone():
     selectors = " ".join(s for s, _b in _rules())
-    #: Kebab openers are dressed once, in 08-consistency.css (test_ui_recipes).
+    #: Kebab openers are dressed once, in 07-whiteboard-misc.css (test_ui_recipes).
     assert ".kebab-opener" not in selectors
     assert ':not([aria-haspopup="menu"])' in selectors
     for state in (".active", '[aria-pressed="true"]', '[aria-expanded="true"]'):
@@ -65,7 +66,7 @@ def test_the_switch_has_a_row_a_default_a_reset_and_a_help_line():
     assert '"glass-controls": "off",' in settings
     assert "root.dataset.glassControls = appearancePref(\"glass-controls\");" in settings
     assert 'ensureModule("glassControls")' in settings
-    assert '$("glass-controls-toggle").addEventListener("change"' in settings
+    assert 'wire("glass-controls-toggle").addEventListener("change"' in settings
     reset = settings[settings.index("function resetAppearance()") :]
     assert '"glass-controls"' in reset[: reset.index("prefs.remove(key)")]
     rows = (ROOT / "frontend" / "js" / "settings-rows.js").read_text(encoding="utf-8")

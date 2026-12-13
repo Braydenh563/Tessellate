@@ -58,18 +58,78 @@ function read(page) {
       if (box.rank < 2 || box.landmark) continue;
       for (const n of s.nodes) {
         if (n.id === box.id || !Number.isFinite(n.x) || !inView(n)) continue;
-        const r = n.r + (n._grow || 0);
+        const r = n.r * (s.dotScale || 1) + (n._grow || 0); // the drawn radius (L-graph-36)
         const nx = Math.max(box.left, Math.min(n.x, box.right));
         const ny = Math.max(box.top, Math.min(n.y, box.bottom));
         if ((nx - n.x) ** 2 + (ny - n.y) ** 2 < r * r) { onDots += 1; break; }
       }
     }
-    return { k: Math.round(k * 100) / 100, drawn: boxes.length, wanted: s.labelsWanted, hubs: top.filter((n) => named.has(n.id)).length, overlaps, onDots };
+    //: Names drawn shorter than the note's preview (the server's 40 characters), and their mean
+    //: length (L-graph-61: every name was cut at 26 to 36 whatever the room).
+    const texts = boxes.map((b) => (s.byId.get(b.id) || {})._labelText || '');
+    const cut = boxes.filter((b, i) => texts[i].length < ((s.byId.get(b.id) || {}).preview || '').length).length;
+    const chars = texts.length ? Math.round(texts.reduce((a, x) => a + x.length, 0) / texts.length) : 0;
+    return { k: Math.round(k * 100) / 100, inView: s.nodes.filter(inView).length, drawn: boxes.length, cut, chars, wanted: s.labelsWanted, hubs: top.filter((n) => named.has(n.id)).length, overlaps, onDots };
   });
 }
 
+//: **WALK=1: the zoom walk at 2,000 notes** (L-graph-65: 12 names at the fit, 2 at k 1, 0 at k 1.52). Built
+//: with `graph-fixture.js 2000 4000`; zooms about the middle to each step, waits WAIT ms (default 4,000) for
+//: the names to settle, and prints names, notes in view, hubs named and the median dot radius on screen.
+//: The gate: no step below the fit's count of names, 0 overlaps, 0 names on a dot.
+async function walk(page) {
+  const steps = [0, 0.72, 1, 1.52, 2.1, 3.66];
+  const rows = [];
+  for (const k of steps) {
+    if (k) {
+      await page.evaluate((to) => {
+        const s = gcTab;
+        const t = s.transform;
+        const cx = s.dims.w / 2;
+        const cy = s.dims.h / 2;
+        const wx = (cx - t.x) / t.k;
+        const wy = (cy - t.y) / t.k;
+        d3.select(s.canvas).call(s.zoom.transform, d3.zoomIdentity.translate(cx - wx * to, cy - wy * to).scale(to));
+      }, k);
+    }
+    await page.waitForTimeout(Number(process.env.WAIT) || 4000);
+    const row = await read(page);
+    row.dotPx = await page.evaluate(() => {
+      const s = gcTab;
+      const t = s.transform;
+      const r = s.nodes.filter((n) => { const x = n.x * t.k + t.x; const y = n.y * t.k + t.y; return x >= 0 && x <= s.dims.w && y >= 0 && y <= s.dims.h; })
+        .map((n) => n.r * (s.dotScale || 1) * t.k).sort((a, b) => a - b);
+      return Math.round((r[r.length >> 1] || 0) * 10) / 10;
+    });
+    //: The share of the canvas the dots in view would cover at their layout size (`gcDotScale`'s `cover`).
+    row.cover = await page.evaluate(() => {
+      const s = gcTab;
+      const t = s.transform;
+      let sum = 0;
+      for (const n of s.nodes) { const x = n.x * t.k + t.x; const y = n.y * t.k + t.y; if (x >= 0 && x <= s.dims.w && y >= 0 && y <= s.dims.h) sum += (n.r * t.k) ** 2; }
+      return Math.round((Math.PI * sum * 1000) / (s.dims.w * s.dims.h)) / 1000;
+    });
+    console.log('walk  ', JSON.stringify(row));
+    rows.push(row);
+  }
+  const fit = rows[0].drawn;
+  check('every zoom names at least the fit\'s count', rows.every((r) => r.drawn >= fit), rows.map((r) => r.drawn).join(' '));
+  check('no two names overlap at any zoom', rows.every((r) => r.overlaps === 0), rows.map((r) => r.overlaps).join(' '));
+  check('no name covers another dot at any zoom', rows.every((r) => r.onDots === 0), rows.map((r) => r.onDots).join(' '));
+}
+
 (async () => {
-  const { browser, page } = await boot({});
+  const { browser, page } = await boot(process.env.PHONE ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {});
+  if (process.env.WALK) {
+    await page.evaluate(() => switchTab('graph'));
+    await page.waitForTimeout(Number(process.env.SETTLE) || 15000);
+    await page.mouse.move(5, 5);
+    await walk(page);
+    await browser.close();
+    const failed = results.filter((x) => !x).length;
+    console.log(`${results.length - failed}/${results.length} checks passed`);
+    process.exit(failed ? 1 : 0);
+  }
   await page.evaluate(() => switchTab('graph'));
   await page.evaluate(() => {
     const box = document.getElementById('graph-labels');

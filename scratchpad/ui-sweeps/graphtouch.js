@@ -14,7 +14,8 @@
 //
 //   BASE=http://127.0.0.1:8794 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers \
 //     node scratchpad/ui-sweeps/graphtouch.js
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
+const { quietFirstRun } = require('./lib.js');
 const PW = 'testpassword123';
 const BASE = process.env.BASE || 'http://127.0.0.1:8781';
 const WIDTH = Number(process.env.WIDTH || 390);
@@ -44,6 +45,8 @@ async function touch(cdp, type, points) {
       localStorage.setItem('onboardingDone', '1');
     } catch (e) {}
   }, process.env.THEME || 'light');
+  //: The update question sat over the map, so no point on it was the canvas (2026-11-29).
+  await quietFirstRun(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -65,7 +68,7 @@ async function touch(cdp, type, points) {
     return {
       rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)],
       touchAction: getComputedStyle(canvas).touchAction,
-      nodes: gcNodes.length,
+      nodes: gcTab.nodes.length,
       hidden: canvas.classList.contains('hidden'),
       // The page itself must not scroll sideways at a phone width.
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -108,8 +111,8 @@ async function touch(cdp, type, points) {
         const x = rect[0] + rect[2] * fx;
         const y = rect[1] + rect[3] * fy;
         if (document.elementFromPoint(x, y) !== canvas) continue;
-        const [wx, wy] = gcWorldPoint({ clientX: x, clientY: y });
-        if (gcNodeAtWorld(wx, wy)) continue;
+        const [wx, wy] = renderGraphCanvas.sweep.worldPoint({ clientX: x, clientY: y });
+        if (renderGraphCanvas.sweep.nodeAtWorld(wx, wy)) continue;
         return [Math.round(x), Math.round(y)];
       }
     }
@@ -165,8 +168,8 @@ async function touch(cdp, type, points) {
   const world = await page.evaluate(() => {
     const out = {};
     for (const count of [35, 300, 1000]) {
-      const w = gcWorldFor(count, graphDims.w, graphDims.h);
-      const perNode = 2 * 18 + 56;
+      const w = renderGraphCanvas.sweep.worldFor(count, graphDims.w, graphDims.h);
+      const perNode = 2 * (renderGraphCanvas.sweep.maxRadius + 28);
       out[count] = {
         side: Math.round(w.right - w.left),
         roomy125: Math.round(Math.sqrt(count) * perNode * 1.25),

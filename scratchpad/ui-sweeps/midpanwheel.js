@@ -52,7 +52,7 @@ const check = (label, ok, detail) => {
   });
   const read = () => page.evaluate(() => {
     const t = d3.zoomTransform(document.getElementById("whiteboard-container"));
-    return { x: t.x, y: t.y };
+    return { x: t.x, y: t.y, k: t.k };
   });
   const tilt = (x, y) => page.evaluate(([x, y]) => {
     const el = document.elementFromPoint(x, y);
@@ -102,7 +102,9 @@ const check = (label, ok, detail) => {
   await page.mouse.wheel(0, 100);
   await page.waitForTimeout(200);
   const after = await read();
-  check("a plain wheel with no button held still pans", Math.abs(after.y - before.y) > 50, `moved ${Math.round(after.y - before.y)}px for a 100px wheel`);
+  //: A plain wheel zooms about the pointer (the owner, 2026-10-18, WHITEBOARD_PLAN decision 24); the stray-tilt
+  //: guard above must not take that away: with no button held the wheel still acts on the board.
+  check("a plain wheel with no button held still zooms about the pointer", after.k !== before.k, `scale ${before.k.toFixed(3)} to ${after.k.toFixed(3)} for a 100px wheel`);
   await browser.close();
   const failed = results.filter((ok) => !ok).length;
   console.log(`\n${results.length - failed}/${results.length} checks passed`);

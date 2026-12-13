@@ -18,7 +18,7 @@ from tessellate.ai.recognise import (
     resolve,
     strip_lead,
 )
-from tessellate.ai.recognise_windows import _WEEKDAY_CODES, _nth_of_month, _valid_day
+from tessellate.ai.recognise_windows import HOLIDAY_NAMES, _WEEKDAY_CODES, _nth_of_month, _valid_day
 from tessellate.core.lazyre import lazy_compile
 
 # --- Magic Add: a reminder sentence with its time taken out (UX-01) ---------
@@ -161,13 +161,15 @@ def _reminder_instant(text: str, now: datetime, locale: str | None, tense: str, 
 
 def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     """The reminder's own words (the time cut out) and its priority."""
-    cuts = [(s.start, s.end) for s in spans if _is_time_words(s, text, spans)]
+    #: A holiday span is the bare name, so the "on" before it goes too, or "Call mum on please" is left.
+    cuts = [(_lead_prep(text, s.start) if _HOLIDAY.match(s.text.lower()) else s.start, s.end) for s in spans if _is_time_words(s, text, spans)]
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
         priority = said.group(1).lower()
         cuts.append(said.span())
     rest = text
+    #: A holiday span is the bare name, so "on" before it would be left stranded ("Call mum on please").
     for start, end in sorted(cuts, reverse=True):
         rest = rest[:start] + " " + rest[end:]
     rest = strip_lead(re.sub(r"\s+", " ", rest).strip(" ,.;:-"))
@@ -175,6 +177,12 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     if not any(s.kind == "recurrence" for s in spans):
         rest = _keep_due_day(rest, [s.text for s in sorted(spans, key=lambda s: s.start) if _is_time_words(s, text, spans)])
     return (rest or text.strip() or "Reminder"), priority
+
+
+def _lead_prep(text: str, start: int) -> int:
+    """Where a cut starts once the "on", "at" or "by" right before it goes too."""
+    found = re.search(r"\b(?:on|at|by)\s+\Z", text[:start], re.I)
+    return found.start() if found else start
 
 
 _CLOCK_TAIL = lazy_compile(r"(?<!\s)\s+(?:(?:at\s+)?\d{1,2}(?::\d{2})?\s*(?:am|pm)|at\s+\d{1,2}(?::\d{2})?|\d{1,2}:\d{2})\Z", re.I)
@@ -192,6 +200,36 @@ def _keep_due_day(rest: str, cut_words: list[str]) -> str:
     return f"{rest} {day[0].upper() + day[1:]}" if day[0].isalpha() else f"{rest} {day}"
 
 
+#: "between 8 and 10", "from 8pm to 10pm": a window of the clock. Bare numbers
+#: count only when the sentence ends there or at a day word, so "between 1 and
+#: 5 October" stays a date range.
+_CLOCK_WINDOW = lazy_compile(
+    r"\b(?:between|from)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s+(?:and|to|until|till)\s+(\d{1,2})(?::\d{2})?\s*(am|pm)?\b",
+    re.I,
+)
+_WINDOW_ENDS = lazy_compile(r"\s*(?:[,.;!?]|\Z|(?:tonight|tomorrow|today|morning|evening|night)\b)", re.I)
+
+
+def window_start(text: str) -> str:
+    """A clock window said as the time it opens ("plumber thursday between 8
+    and 10" is "plumber thursday at 8"): a reminder is due when the window
+    starts, not at the day's default (audit G10). An end with am or pm lends
+    its half of the day to a bare start, unless that would put the start
+    after the end ("11 to 1pm" opens at 11am)."""
+    found = _CLOCK_WINDOW.search(text)
+    if found is None:
+        return text
+    hour, minute, half, end_hour, end_half = found.group(1), found.group(2), found.group(3), found.group(4), found.group(5)
+    #: "read pages from 3 to 5 tomorrow" is pages, not a time: a bare "from"
+    #: window is never a clock (as `commands_reminders._clock_window` reads it, L207).
+    if not (half or end_half or minute) and (found[0].lower().startswith("from") or not _WINDOW_ENDS.match(text, found.end())):
+        return text
+    if not half and end_half:
+        half = end_half if int(hour) <= int(end_hour) or int(hour) == 12 else ("am" if end_half.lower() == "pm" else "pm")
+    start = f"{hour}:{minute}" if minute else hour
+    return f"{text[:found.start()]}at {start}{half or ''}{text[found.end():]}"
+
+
 def parse_reminder_text(
     text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
 ) -> dict | None:
@@ -203,6 +241,7 @@ def parse_reminder_text(
     the sentence's own words minus the time; a sentence that was only a time
     keeps itself, since an empty reminder is worse than a redundant one.
     """
+    text = window_start(text)
     spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
     repeat = next((s for s in spans if s.kind == "recurrence"), None)
     at = _reminder_instant(text, now, locale, tense, spans, repeat)
@@ -243,16 +282,32 @@ def _trim_dangling(rest: str) -> str:
 _TIME_CONTINUES = frozenset({"day", "eve", "morning", "evening", "night", "afternoon", "at", "on", "by", "before", "after", "and", "or", "next", "this", "every", "each", "early", "late", "tomorrow", "today", "tonight", "in", "from", "until", "till", "to"})
 
 
+#: A holiday word at the start of a span: every one the windows date (L-timeline-17), not only Christmas and New Year.
+_HOLIDAY = lazy_compile(r"(?:" + HOLIDAY_NAMES + ")")
+
+
 def _names_a_topic(before: str, after: str) -> bool:
     """"about christmas plans": a holiday word, after "about" and before a plain noun, names what the task is about, not when."""
     nxt = re.match(r"\s*([a-z]+)", after.lower())
     return before.endswith(("about ", "re ")) and bool(nxt) and nxt.group(1) not in _TIME_CONTINUES
 
 
+#: Words before a holiday that make it the time ("on Easter", "for Diwali"), not the kind of thing.
+_TIME_LEADS = frozenset({"on", "at", "for", "by", "until", "till", "before", "after", "over", "around", "from", "to", "since", "this", "next", "last"})
+
+
+def _names_a_kind(before: str, after: str) -> bool:
+    """"buy easter eggs", "buy christmas tree": a holiday right before a plain noun, and after no time word, is the
+    kind of thing and stays in the text (it was "Buy eggs"); the day is still read from it."""
+    nxt = re.match(r" ([a-z]+)", after.lower())
+    last = before.split()[-1:] or [""]
+    return bool(nxt) and nxt.group(1) not in _TIME_CONTINUES and last[0] not in _TIME_LEADS
+
+
 def _only_topics(text: str, spans: list) -> bool:
     """Every time the sentence holds is a holiday word naming the task's topic ("call mum about christmas plans"): no time is said."""
     timed = [s for s in spans if s.kind in _TIME_KINDS and s.kind != "alert"]
-    return bool(timed) and all(re.match(r"(?:new year|christmas)", s.text.lower()) and _names_a_topic(text[:s.start].lower(), text[s.end:]) for s in timed)
+    return bool(timed) and all(_HOLIDAY.match(s.text.lower()) and _names_a_topic(text[:s.start].lower(), text[s.end:]) for s in timed)
 
 
 def _is_time_words(found: Span, text: str, spans: list | tuple = ()) -> bool:
@@ -263,10 +318,10 @@ def _is_time_words(found: Span, text: str, spans: list | tuple = ()) -> bool:
     christmas plans", G10)."""
     if found.kind == "duration":
         return found.text.lower().startswith("in ")
-    holiday = re.match(r"(?:new year|christmas)", found.text.lower())
+    holiday = _HOLIDAY.match(found.text.lower())
     before = text[:found.start].lower()
     timed_elsewhere = any(o is not found and o.kind in _TIME_KINDS and o.kind != "alert" for o in spans)
-    thing = holiday and (before.endswith("the ") or timed_elsewhere and before.endswith(("about ", "for ", "re ")) or _names_a_topic(before, text[found.end:]))
+    thing = holiday and (before.endswith("the ") or timed_elsewhere and before.endswith(("about ", "for ", "re ")) or _names_a_topic(before, text[found.end:]) or _names_a_kind(before, text[found.end:]))
     return found.kind in _TIME_KINDS and not thing
 
 
@@ -277,3 +332,26 @@ def _repeat_and_alert(parsed: dict, repeat: Span | None, spans: list) -> None:
     alert = next((s for s in spans if s.kind == "alert"), None)
     if alert is not None:
         parsed["alert_minutes"] = alert.value
+
+
+# --- a bare event: "lunch with my friend at noon today" ---------------------
+#: What, its clock time and its day, with no verb ahead: the shape a reminder is offered for
+#: (`composer_calendar.restate`). The date words are read here, in the one reader.
+_BARE_EVENT = lazy_compile(
+    r"^(?P<what>[a-z][a-z' ]{3,50}?)\s+(?:at|around)\s+(?P<at>noon|midnight|\d{1,2}(?::\d\d)?\s?(?:am|pm)?)\s+(?P<day>today|tomorrow|tonight)$",
+    re.IGNORECASE,
+)
+
+
+def bare_event(sentence: str) -> tuple[str, str, str] | None:
+    """(what, clock time, day) of a verbless event with a time and a day, else None."""
+    found = _BARE_EVENT.match(sentence)
+    return (found.group("what"), found.group("at"), found.group("day")) if found else None
+
+
+#: A verb set for later ("gets fixed on the 10th", "will be sent next week") is not the doing (L-chat-323).
+_SCHEDULED = lazy_compile(r"\b(?:gets?|will(?: be)?|'ll(?: be)?|going to(?: be)?)\s+\w+\b[^.]*\b(?:on|by|next|tomorrow|before|after|this)\b", re.I)
+
+
+def scheduled_for_later(sentence: str) -> bool:
+    return bool(_SCHEDULED.search(sentence))

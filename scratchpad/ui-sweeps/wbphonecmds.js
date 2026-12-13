@@ -44,7 +44,7 @@ const WIDTH = Number(process.env.WIDTH || 390);
       if (o.getAttribute('aria-expanded') === 'true') { o.click(); await wait(150); }
       document.querySelector('.sheet-overlay:not(.sheet-leaving) .sheet-close')?.click(); await wait(400);
     }
-    const rows = WB_COMMANDS.filter((c) => c.surface !== 'map');
+    const rows = [...WB_COMMAND_BY_ID.values()].filter((c) => c.surface !== 'map');
     const res = rows.map((c) => {
       const keys = ['cmd:' + c.id];
       return { id: c.id, group: c.group, keys };

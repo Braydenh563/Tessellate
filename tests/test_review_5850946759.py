@@ -8,7 +8,7 @@ from tessellate.core import hellostore, spacelock
 
 
 @pytest.fixture
-def clock(monkeypatch):
+def clock(monkeypatch, app_state):  # app_state: idle_minutes() reads the preference, which must not touch the repo data/
     now = {"t": 1000.0}
     monkeypatch.setattr(spacelock, "_now", lambda: now["t"])
     monkeypatch.setattr(hellostore, "_now", lambda: now["t"])

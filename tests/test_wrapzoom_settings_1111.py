@@ -68,8 +68,10 @@ def test_a_settings_panes_lone_actions_stand_a_ring_below_the_top():
 def test_an_icon_pickers_track_is_never_narrower_than_its_button():
     """Overflow: at 768 the touch floor made the square buttons 44px in
     39.8px tracks, and the last one stood 4px out of New space's picker."""
+    # VC9 replaced the grid with one button into the shared icon picker, so
+    # there are no tracks left to overflow; the holder is a plain row.
     block = _block("07-whiteboard-misc.css", ".space-icon-picker")
-    assert "minmax(max(2.25rem, var(--target-min)), 1fr)" in block
+    assert "display: flex;" in block and "grid-template-columns" not in block
 
 
 def test_a_settings_nav_group_link_keeps_one_line():
@@ -88,5 +90,22 @@ def test_a_background_style_cards_facts_keep_one_line():
     block = _block("02-chat-graph.css", ".bg-style-facts")
     assert "flex-wrap: nowrap;" in block
     assert "text-overflow: ellipsis;" in _block("02-chat-graph.css", ".bg-style-facts > .theme-note")
-    js = (CSS_DIR.parent / "js" / "settings.js").read_text(encoding="utf-8")
+    js = (CSS_DIR.parent / "js" / "settings-appearance.js").read_text(encoding="utf-8")
     assert 'facts.className = "bg-style-facts";' in js
+
+
+def test_a_stacked_settings_select_lists_at_its_options_width():
+    """L-general-84: at 390 the stacked row stretches its select to the pane
+    (264px) and `.select-menu { min-width: 100% }` made the Filing style list
+    264px for 106px of names. On a phone the list sizes to its longest option
+    (the `.select-menu` recipe, in `place` in menus.js) and opens under the field's start, where the
+    value it names is written."""
+    menus = (CSS_DIR.parent / "js" / "menus.js").read_text(encoding="utf-8")
+    place = menus.split("function wireEscapedActionMenu", 1)[1].split("menu.style.left = `", 1)[0]
+    # The width rule is `sizeEscapedSelect`, a helper `place` calls (the
+    # function-size seed held place at 152 lines).
+    size = menus.split("function sizeEscapedSelect", 1)[1].split("\n}\n", 1)[0]
+    assert "sizeEscapedSelect(menu, opener, anchor, margin)" in place
+    assert 'getComputedStyle(row).flexDirection === "column"' in size, "a stacked row drops the floor"
+    # The start edge is `menuLeftFor` (the opener's `data-menu-align`), not an inline `anchor.left`.
+    assert "menuLeftFor(opener, anchor, box)" in place, "the list starts under the field"

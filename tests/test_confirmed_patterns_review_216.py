@@ -14,22 +14,22 @@ def _block(name: str, size: int = 2400) -> str:
 
 
 def test_every_page_of_the_confirmed_list_is_read():
-    pages = _block("const confirmedPages = async () => {", 600)
+    pages = _block("async function confirmedPages() {", 600)
     # Each request starts where the rows read so far end, and stops on an empty page.
     assert "/insights/confirmed?limit=200&offset=${items.length}" in pages
     assert "while (items.length < total)" in pages and "break;" in pages
-    draw = _block("const drawConfirmed = async () => {")
+    draw = _block("async function drawConfirmed() {")
     assert "confirmedPages()" in draw and 'apiJson("/insights/confirmed")' not in draw
 
 
 def test_a_row_without_a_notes_list_still_draws():
-    draw = _block("const drawConfirmed = async () => {")
+    draw = _block("async function drawConfirmed() {")
     assert "item.notes.slice" not in draw and "item.notes.length" not in draw
     assert "const notes = item.notes || [];" in draw
 
 
 def test_a_note_link_is_a_button_not_a_dead_anchor():
-    draw = _block("const drawConfirmed = async () => {")
+    draw = _block("async function drawConfirmed() {")
     assert 'document.createElement("a")' not in draw and 'href = "#"' not in draw
     assert 'document.createElement("button")' in draw and 'open.className = "linklike"' in draw
     assert 'open.type = "button"' in draw

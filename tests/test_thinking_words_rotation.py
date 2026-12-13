@@ -11,13 +11,14 @@ import re
 from pathlib import Path
 
 from tests._app_js import app_js_text, with_pieces
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = app_js_text()
 SHEETS = with_pieces("sheets-selects.js")
 CSS = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
 SETTINGS_JS = with_pieces("settings.js")
-INDEX_HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX_HTML = index_html_text()
 
 
 def _function(source: str, name: str) -> str:
@@ -213,7 +214,7 @@ def test_the_settings_checkbox_exists_and_defaults_checked() -> None:
 
 def test_the_checkbox_renders_from_and_saves_to_local_storage_not_the_server() -> None:
     assert '$("pref-show-thinking-words").checked = appearancePref("show-thinking-words") !== "off";' in SETTINGS_JS
-    change = SETTINGS_JS[SETTINGS_JS.index('$("pref-show-thinking-words")?.addEventListener("change"') :]
+    change = SETTINGS_JS[SETTINGS_JS.index('wire("pref-show-thinking-words").addEventListener("change"') :]
     change = change[: change.index("});") + 3]
     assert 'prefs.set("show-thinking-words"' in change
     assert "apiJson" not in change, "this is a localStorage setting, not a /preferences field"

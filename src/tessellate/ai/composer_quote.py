@@ -14,7 +14,7 @@ import re
 from datetime import date
 
 from tessellate.ai import composer_done, composer_tables, composer_threads, composer_tree
-from tessellate.ai.composer_answer import _Answer, _SESSION
+from tessellate.ai.composer_answer import _RETRY, _SESSION, _Answer, _address_of
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
 from tessellate.core.lazyre import lazy_compile
@@ -26,7 +26,7 @@ def _pick(question: str, salt: str, options: list[str]) -> str:
     questions."""
     session = _SESSION.get()
     digest = hashlib.sha1(f"{salt}:{question.strip().lower()}{':' + session if session else ''}".encode()).digest()
-    return options[digest[0] % len(options)]
+    return options[(digest[0] + _RETRY.get()) % len(options)]
 
 
 #: The first words a quote may have lowered after a joiner ("Separately,
@@ -255,7 +255,7 @@ def _done_later_note(got: tuple, today) -> str:  # noqa: ANN001
 
 def _checklist_count(out: _Answer, view: NoteView, tasks: list[Sentence], lead: str) -> None:
     """How many of a checklist are ticked. Zero is "none of its three", one
-    left unticked is "one item, not done": a count word before "of" is never
+    left unticked is "one item, not ticked": a count word before "of" is never
     "no" (audit 1029 C6). A line a later note records as done counts done."""
     ticked = sum(1 for s in tasks if s.done) + len(_done_later(out, view, tasks))
     opening = lead == "opening"
@@ -329,3 +329,59 @@ def decap(text: str) -> str:
     if first and (first.group(0) in ("I", "I'm", "I've", "I'd", "I'll") or any(c.isupper() for c in first.group(0)[1:])):
         return text
     return text[:1].lower() + text[1:]
+
+
+def gap_before(held: list, i: int) -> str:
+    """"… " before a fact's sentence when the note's sentence before it is not
+    quoted: one pair of marks never runs over a skipped sentence (L-chat-10)."""
+    if not i or held[i].view is not held[i - 1].view:
+        return ""
+    keys = [s.key for s in held[i].view.sentences]
+    here, before = held[i].sentence.key, held[i - 1].sentence.key
+    if here not in keys or before not in keys:
+        return ""
+    return "… " if keys.index(here) > keys.index(before) + 1 else ""
+
+
+def bare_title(title: str) -> str:
+    """A note's title said after "your": no article or owner, no closing colon."""
+    return re.sub(r"^(?:the|a|an|my|your)\s+", "", title, flags=re.I).rstrip(":;,. ")
+
+
+#: A quote that points back at what its note listed ("These help ease tension").
+_POINTS_BACK = lazy_compile(r"^You wrote “(?:These|Those|They|Them|This|That|It)\b")
+
+
+#: The lead a line of the person's own note takes ("You wrote “...”", "you noted that ...").
+_YOUR_WORDS = lazy_compile(r"^[Yy]ou (?:mentioned|wrote|noted|said|recorded|put down|jotted down)(?: that)? ")
+_ITEM_NOUNS = {"document": "document", "board": "board", "map": "mind map", "recording": "recording", "image": "image",
+               "file": "file", "bookmark": "bookmark", "reminder": "reminder", "goal": "goal"}
+
+
+def said_by_item(said: str, view: NoteView) -> str:
+    """A line of a document, board or recording is said as its own, never as
+    "You wrote" (the owner 2026-12-13: the answer reads every matched record and
+    names it by its kind): "Your document [**Survey report**](#/docs/4) says “...”",
+    its name a link as a named source's is (`_Answer.name`)."""
+    noun, lead = _ITEM_NOUNS.get(view.kind), _YOUR_WORDS.match(said)
+    if not (noun and lead):
+        return said
+    title = view.title if view.title and view.title.strip().lower() != noun else ""
+    if title and (address := _address_of(view)):
+        title = f"[**{title}**]({address})"
+    verb = "holds" if view.kind in ("board", "map") else "says"
+    rest = said[lead.end():]
+    return f"Your {noun}{f' {title}' if title else ''} {verb} {'' if rest.startswith('“') else 'that '}{rest}"
+
+
+def with_referent(said: str, view: NoteView) -> str:
+    """A quote whose "These" points back into its note, said in that note:
+    "In your Ice Breakers note, you wrote “These help ...”" (L-chat-465), so
+    the quote keeps its referent; the quote itself stays the note's words."""
+    if view.kind != "note":
+        return said_by_item(said, view)
+    if not (_POINTS_BACK.match(said) and view.titled and view.title):
+        return said
+    name = bare_title(view.title)
+    where = f"your {name}" if name.lower().endswith(("note", "notes")) else f"your {name} note"
+    return f"In {where}, y" + said[1:]

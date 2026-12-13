@@ -17,7 +17,7 @@ JS = app_js_text()
 
 def test_the_checkpoint_keeps_its_promise() -> None:
     assert "t.checkpointRun = null;" in JS
-    assert "t.checkpointRun = chatSendTurn.stage.writeCheckpoint(t);" in JS
+    assert "t.checkpointRun = Kit.chatSendTurn.stage.writeCheckpoint(t);" in JS
     # A second call while one is in flight hands back the same write.
     assert "if (t.checkpointInFlight || t.convRef.private) return t.checkpointRun;" in JS
 

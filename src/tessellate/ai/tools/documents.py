@@ -7,9 +7,11 @@ skills/chat-history handlers live in their own modules alongside it.
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
+import tessellate.ai.tools.windows as windows
+from tessellate.ai import loose_match
 from tessellate.core import cjk
 from tessellate.entry import manager
 
@@ -18,27 +20,60 @@ from ._common import (
     DOCUMENT_CHARS,
     PREVIEW_CHARS,
     ToolError,
+    ToolSpec,
     _clip,
     _keyword_context,
     _limit_arg,
     mark_outside,
 )
 
-def _list_documents(session: Session, args: dict) -> dict:
+def _text_filter(session: Session, term: str):  # noqa: ANN202
+    """The phrase, or every word anywhere in any order ("signup flow" finds "flow for sign up"): per-word, as search_files reads a query.
+    Words that match no document are read by meaning: "new users registering" is the Signup flow (L-chat-464)."""
     from tessellate.core.database import LIKE_ESCAPE, Document, like_escape
+
+    like = f"%{like_escape(term)}%"
+    phrase = Document.title.ilike(like, escape=LIKE_ESCAPE) | Document.content.ilike(like, escape=LIKE_ESCAPE)
+    each = [Document.title.ilike(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) | Document.content.ilike(f"%{like_escape(w)}%", escape=LIKE_ESCAPE) for w in term.split() if len(w) > 1]
+    typed = phrase | and_(*each) if len(each) > 1 else phrase
+    if session.scalar(select(func.count(Document.id)).where(typed)):
+        return typed
+    texts = session.execute(select(Document.id, Document.title, Document.content)).all()
+    for test in loose_match.tests(term):
+        if ids := [row.id for row in texts if test(f"{row.title} {row.content or ''}")]:
+            return Document.id.in_(ids)
+    return typed
+
+
+def _window_filter(session: Session, args: dict):  # noqa: ANN202
+    """The kind (diagram, code, deck, document) and the made-or-edited window, read once by `everything`, so this list and list_everything cannot disagree."""
+    import tessellate.ai.tools.everything as everything
+    from tessellate.core.database import Document
+
+    since, until, kind = args.get("since"), args.get("until"), str(args.get("kind") or "").strip()
+    wanted = {everything.kind_of(kind)} - {""} or {"document", "diagram", "code", "deck"}
+    if not wanted <= {"document", "diagram", "code", "deck"}:
+        raise ToolError("kind is document, diagram, code or deck; list_everything lists the other kinds.")
+    ids = {i.id for i in everything.gather(session, wanted, since, until) if windows.inside([i.made, i.edited], since, until) or not (since or until)}
+    return Document.id.in_(ids)
+
+
+def _document_filters(session: Session, args: dict, term: str) -> list:
+    """One list of filters, applied to both the page and the count, so the total can never describe a different set than the rows."""
+    filters = [_text_filter(session, term)] if term else []
+    if args.get("since") or args.get("until") or str(args.get("kind") or "").strip():
+        filters.append(_window_filter(session, args))
+    return filters
+
+
+def _list_documents(session: Session, args: dict) -> dict:
+    from tessellate.core.database import Document
 
     limit = _limit_arg(args, default=DEFAULT_LIST_LIMIT)
     offset = max(0, int(args.get("offset") or 0))
     term = str(args.get("query") or "").strip()
-    # One list of filters, applied to both the page and the count, so the
-    # total can never describe a different set than the rows.
-    filters = []
-    if term:
-        like = f"%{like_escape(term)}%"
-        filters.append(
-            Document.title.ilike(like, escape=LIKE_ESCAPE)
-            | Document.content.ilike(like, escape=LIKE_ESCAPE)
-        )
+    since, until = args.get("since"), args.get("until")
+    filters = _document_filters(session, args, term)
     total = session.scalar(select(func.count(Document.id)).where(*filters)) or 0
     rows = list(
         session.scalars(
@@ -49,6 +84,8 @@ def _list_documents(session: Session, args: dict) -> dict:
             .limit(limit)
         )
     )
+    import tessellate.ai.tools.everything as everything
+
     # SEC-02: an imported file's words in a preview taint the turn too.
     if any(manager.document_came_from_outside(session, d.id) for d in rows):
         mark_outside()
@@ -58,6 +95,7 @@ def _list_documents(session: Session, args: dict) -> dict:
                 "id": d.id,
                 "title": d.title,
                 "words": cjk.word_count(d.content),
+                "made": everything.on(d.created_at),
                 "updated_at": d.updated_at.isoformat(),
                 #: **Around the match, not the start of the document.**
                 #: Reported directly: "if the ai is searching for something,
@@ -83,13 +121,36 @@ def _list_documents(session: Session, args: dict) -> dict:
         "how_to_read_more": (
             "Previews only. Call get_document with an id to read one in full."
         ),
-        "label": f"ph:books Listed documents{f' matching “{_clip(term, 30)}”' if term else ''}",
+        "label": f"ph:books Listed documents{f' matching “{_clip(term, 30)}”' if term else ''}{f' ({windows.said(since, until)})' if since or until else ''}",
     }
+
+
+def _best_snippets(text: str, query: str) -> str | None:
+    """The three paragraphs nearest the query, or None without a working embedding backend or a match."""
+    # A long document blows out the model's context; when the agent
+    # already knows what it's looking for, rank paragraph chunks by
+    # similarity to the query and hand back only the best few instead
+    # of a plain head-of-document truncation.
+    from tessellate.ai.embeddings_pairs import cosine_similarity
+    from tessellate.core import deps
+
+    embeddings = deps.get_embeddings()
+    chunks = [p.strip() for p in text.split("\n\n") if len(p.strip()) > 20]
+    if not chunks:
+        return None
+    q_vec = embeddings.embed_text(query)
+    if q_vec is None:
+        return None
+    chunk_vecs = [embeddings.embed_text(c) for c in chunks]
+    scored = [(cosine_similarity(q_vec, cv), c) for cv, c in zip(chunk_vecs, chunks) if cv is not None]
+    if not scored:
+        return None
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return "\n\n...\n\n".join(c for _, c in scored[:3])
 
 
 def _get_document(session: Session, args: dict) -> dict:
     from tessellate.core.database import Document
-    from tessellate.core import deps
 
     document = session.get(Document, int(args["document_id"]))
     if document is None:
@@ -99,31 +160,8 @@ def _get_document(session: Session, args: dict) -> dict:
     text = document.content
 
     query = args.get("query")
-    clipped = None
-    used_snippets = False
-    if query:
-        # A long document blows out the model's context; when the agent
-        # already knows what it's looking for, rank paragraph chunks by
-        # similarity to the query and hand back only the best few instead
-        # of a plain head-of-document truncation.
-        from tessellate.ai.embeddings import cosine_similarity
-
-        embeddings = deps.get_embeddings()
-        chunks = [p.strip() for p in text.split("\n\n") if len(p.strip()) > 20]
-        if chunks:
-            q_vec = embeddings.embed_text(query)
-            if q_vec is not None:
-                chunk_vecs = [embeddings.embed_text(c) for c in chunks]
-                scored = [
-                    (cosine_similarity(q_vec, cv), c)
-                    for cv, c in zip(chunk_vecs, chunks)
-                    if cv is not None
-                ]
-                if scored:
-                    scored.sort(key=lambda x: x[0], reverse=True)
-                    best_chunks = [c for _, c in scored[:3]]
-                    clipped = "\n\n...\n\n".join(best_chunks)
-                    used_snippets = True
+    clipped = _best_snippets(text, query) if query else None
+    used_snippets = clipped is not None
     used_keyword_fallback = False
     if clipped is None and query and query.strip().lower() in text.lower():
         #: **The "or something simpler" this was asked for, by name.** The
@@ -218,21 +256,75 @@ def _create_document(session: Session, args: dict) -> dict:
 
 
 def _delete_document(session: Session, args: dict) -> dict:
-    """Remove a document. Destructive, so the user confirms it first.
+    """Move a document to the recycle bin, as the Documents list does. Destructive in the user's eyes, so they confirm it first.
 
-    Exists mainly so `create_document` has an inverse: §21 lists "links and
-    reminders have no inverse tool" as a real cost, and shipping a new write
-    without one would be adding to that list rather than working it down.
-    """
-    from tessellate.core.database import Document
+    Exists mainly so `create_document` has an inverse. Binned, not deleted: its history, links and
+    attachments stay, and the Undo (`restore_document`) brings back the same row. A private document is
+    not the AI's to touch (the same refusal a private note gets)."""
+    from tessellate.core.database import Document, utcnow
 
     document = session.get(Document, int(args.get("document_id") or 0))
     if document is None:
         raise ToolError(f"No document with id {args.get('document_id')}")
+    if document.is_private:
+        raise ToolError(f"Document #{document.id} is private, so it isn't available to the AI")
     title = document.title
-    session.delete(document)
-    manager.log_action(session, "deleted", "document", None, title[:80])
+    document.deleted_at = utcnow()
+    manager.log_action(session, "deleted", "document", document.id, title[:80])
     session.commit()
-    return {"title": title, "label": f"ph:trash Deleted the document “{_clip(title, 40)}”"}
+    return {"title": title, "label": f"ph:trash Moved the document “{_clip(title, 40)}” to the recycle bin", "undo": {"tool": "restore_document", "arguments": {"document_id": document.id}}}
 
 
+def _edit_document(session: Session, args: dict) -> dict:
+    """Replace a document's text (L-world-class-181). A change, so it parks for a Confirm card.
+
+    The card draws the edit as a suggestion, one hunk per change, and the press can
+    skip hunks (`ToolExecuteBody.skip_hunks`, narrowed with `core/linediff` before
+    this runs). The old text goes into the document's history first, as a save from
+    the editor does, and the Undo is this same tool with the old text."""
+    from tessellate.core.database import Document, utcnow
+    from tessellate.repo import documents as document_repo
+
+    document = session.get(Document, int(args.get("document_id") or 0))
+    if document is None or document.deleted_at is not None:
+        raise ToolError(f"No document with id {args.get('document_id')}")
+    if document.is_private:
+        raise ToolError(f"Document #{document.id} is private, so it isn't available to the AI")
+    content = str(args.get("content") or "")
+    if not content.strip():
+        raise ToolError("Send the whole new text in `content`; to remove a document use delete_document.")
+    if len(content) > MAX_NEW_DOCUMENT_CHARS:
+        raise ToolError(f"That text is too long to save in one call ({len(content):,} characters, limit {MAX_NEW_DOCUMENT_CHARS:,}).")
+    before = document.content
+    if content == before:
+        return {"id": document.id, "title": document.title, "changed": False, "label": f"ph:file-text “{_clip(document.title, 40)}” already says that"}
+    document_repo.record_revision(session, document, "ai", quiet_seconds=300, keep=40)
+    document.content = content
+    document.updated_at = utcnow()
+    manager.log_action(session, "edited", "document", document.id, document.title[:80])
+    session.commit()
+    return {
+        "id": document.id,
+        "title": document.title,
+        "changed": True,
+        "words": cjk.word_count(content),
+        "label": f"ph:file-text Edited the document “{_clip(document.title, 40)}”",
+        "undo": {"tool": "edit_document", "arguments": {"document_id": document.id, "content": before}},
+    }
+
+
+#: Its schema beside it, the way ARCHIVE_SPEC sits beside archive_note (tool_table.py is capped).
+EDIT_DOCUMENT_SPEC = ToolSpec(
+    "edit_document",
+    "Replace a document's whole text, by id, after get_document. The app shows the "
+    "user each change to accept or skip before it is saved.",
+    {
+        "type": "object",
+        "properties": {
+            "document_id": {"type": "integer", "description": "The document's id"},
+            "content": {"type": "string", "description": "The whole new text, in Markdown"},
+        },
+        "required": ["document_id", "content"],
+    },
+    _edit_document,
+)

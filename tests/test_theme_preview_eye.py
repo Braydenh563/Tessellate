@@ -13,10 +13,9 @@ from __future__ import annotations
 import re
 
 from tests._css_paths import CSS_DIR
-from tests._app_js import APP_JS, JS_DIR
-from tests._js_scope import unwrapped
+from tests._app_js import with_pieces
 
-CONTROLS = unwrapped((JS_DIR / "settings-controls.js").read_text(encoding="utf-8"))
+CONTROLS = with_pieces("settings-controls.js")
 
 
 def test_no_hover_preview_where_eyes_exist():
@@ -49,5 +48,7 @@ def test_each_card_gets_an_eye_that_previews_at_once():
 def test_the_eye_styles_ship_with_the_settings_bundle():
     sheet = (CSS_DIR / "settings-controls-lazy.css").read_text(encoding="utf-8")
     assert ".theme-eye" in sheet and ".theme-card-cell" in sheet
-    app = APP_JS.read_text(encoding="utf-8")
+    from tests._app_js import lazy_modules_source
+
+    app = lazy_modules_source()
     assert re.search(r"settingsControls: \[[^\]]*settings-controls-lazy\.css", app)

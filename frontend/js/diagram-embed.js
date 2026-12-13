@@ -7,12 +7,7 @@
 // source to `onDone`; `out` is the builder's export menu (SVG, PNG, Copy as Mermaid, Copy as SVG).
 // A diagram embedded with `![[name]]` and a reply's "Open as a diagram" are in mermaid-draw.js.
 (() => {
-  const el = (tag, cls, text) => {
-    const node = document.createElement(tag);
-    if (cls) node.className = cls;
-    if (text != null) node.textContent = text;
-    return node;
-  };
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text != null ? { textContent: text } : {});
 
   // --- export (D7) ---------------------------------------------------------------------
   //: The frame's SVG text for a source, or "" with a toast saying why.
@@ -50,7 +45,7 @@
     try {
       if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") throw 0;
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png.then((blob) => blob || Promise.reject(0)) })]);
-      toast("Copied the picture. Paste it into a note, a document or a chat.");
+      toast(voiceLine("done", "Copied the picture. Paste it into a note, a document or a chat"));
     } catch {
       const blob = await png.catch(() => null);
       if (!blob) return toast("This diagram could not be copied as a picture. Save it as SVG.", "info");
@@ -59,16 +54,18 @@
     }
   }
 
+  //: Every copy says so, as Copy as picture did (L-documents-134: Mermaid and SVG reached the clipboard in silence).
+  const copyText = async (text, what) => (await copyToClipboard(text)) && toast(voiceLine("done", `Copied the ${what}. Paste it into a note, a document or a chat`));
   //: `how`: "svg" and "png" save a file, "picture", "mermaid" and "svgtext" copy.
   async function out(how, source, name = "diagram") {
     const text = String(source || "").trim();
     if (!text) return toast("Add a block first. There is nothing to export yet.");
     const file = (String(name).trim() || "diagram").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80);
-    if (how === "mermaid") return void (await copyToClipboard(source));
+    if (how === "mermaid") return void (await copyText(source, "Mermaid source"));
     const svg = await svgOf(source);
     if (!svg) return;
     if (how === "picture") return void (await copyPicture(svg, file));
-    if (how === "svgtext") return void (await copyToClipboard(svg));
+    if (how === "svgtext") return void (await copyText(svg, "SVG"));
     if (how === "svg") return void (await saveFile(`${file}.svg`, new Blob([svg], { type: "image/svg+xml" })));
     const png = await pngOf(svg).catch(() => null);
     if (!png) return toast("This diagram could not be saved as a picture. Save it as SVG.", "info");
@@ -103,7 +100,7 @@
     return { from: text.lastIndexOf("\n", at.from - 2) + 1, to: end < 0 ? text.length : end };
   }
 
-  //: Makes the `.mmd` row; the toast button runs `offer` to link its source. The random tail keeps `![[Title]]` unique.
+  //: Makes the `.mmd` row; the toast button runs `offer` to link its source. `diagramModel.name` keeps `![[Title]]` unique.
   async function save(source, offer = null) {
     if (offer?.fence) {
       const [view, fenceSource, near] = offer.fence;
@@ -116,7 +113,7 @@
     }
     const text = String(source || "").trim();
     if (!text) return toast("Add a block first.");
-    const title = `Diagram ${new Date().toISOString().slice(0, 16).replace("T", " ")} ${Math.random().toString(36).slice(2, 6)}`;
+    const title = await diagramModel.name(text);
     const made = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title, content: `${text}\n`, file_type: "mmd" }) }).catch(() => (toast("Not saved. Try again.", "info"), null));
     if (!made) return;
     //: The undo store is the Library's; the builder may have opened without it (INBOX 1722), so it comes in now, after the save.
@@ -223,21 +220,6 @@
   };
   //: end withCurve
 
-  //: The document's name from the Title field: nothing a `![[ ]]` link or a `Title#^id` block reference reads as syntax, and never a name
-  //: another document has (links resolve to the first document of that title, so a repeat would show the earlier diagram). Blank is dated.
-  const cleanTitle = (text) => String(text || "").replace(/[\[\]|#]+/g, " ").replace(/\s+/g, " ").trim();
-  const freshTitle = (base, taken) => {
-    let title = base;
-    for (let n = 2; taken.has(title.toLowerCase()); n += 1) title = `${base} ${n}`;
-    return title;
-  };
-  //: end freshTitle
-  const documentName = async (typed) => {
-    const base = cleanTitle(typed) || `Diagram ${new Date().toISOString().slice(0, 16).replace("T", " ")}`;
-    const all = await apiPagedList("/documents", 200).catch(() => (typeof docs !== "undefined" && Array.isArray(docs) ? docs : []));
-    return freshTitle(base, new Set(all.map((d) => String(d.title || "").trim().toLowerCase())));
-  };
-
   // --- the kept draft (blind test 1108) ----------------------------------------------
   //: A reload with the dialog open lost everything. The document editor keeps its unsaved text on this device and offers it back
   //: the next time that document opens (documents.js `keepDocEditLocally`, `offerKeptDocEdit`); the dialog does the same, per
@@ -280,7 +262,7 @@
   };
 
   // --- the dialog (D6) ----------------------------------------------------------------
-  const STARTS = { flowchart: "flowchart TD", mindmap: "mindmap\n  root((Topic))", timeline: "timeline\n  title Timeline", sequence: "sequenceDiagram" };
+  const STARTS = { flowchart: "flowchart TD", mindmap: "mindmap\n  root((Topic))", timeline: "timeline\n  title Timeline", sequence: "sequenceDiagram", gantt: "gantt", pie: "pie", state: "stateDiagram-v2", class: "classDiagram", er: "erDiagram" };
 
   //: `{source, kind, title, shapes, named, onDone(source, changed, name)}`. `named` adds a title field: the new document's name and the exports' file name. `kind` names the blank diagram to start
   //: when there is no source. `shapes` is a function that receives the source and makes board shapes
@@ -338,6 +320,23 @@
     const gutter = el("div", "dgm-gutter");
     gutter.setAttribute("aria-hidden", "true");
     srcwrap.append(gutter, field);
+    //: Long source lines fold onto the next row when asked (L304): the numbers are hidden while they do, because a
+    //: number is beside its line only while lines do not wrap. Kept on the device, off by default.
+    let wrapBtn = null;
+    const setWrap = (on) => {
+      field.setAttribute("wrap", on ? "soft" : "off");
+      wrapBtn?.setAttribute("aria-pressed", String(on));
+      srcwrap.classList.toggle("is-wrapped", on);
+      //: The ... menu's Look rows show this state, so it is rebuilt (diagram-builder.js `refreshMore`).
+      field.closest(".dgm")?.dispatchEvent(new CustomEvent("dgm:menu"));
+      try {
+        prefs.set("dgm-source-wrap", on ? "on" : "off");
+      } catch {
+        // A private window can refuse storage; the fold still applies for now.
+      }
+    };
+    const wrapRow = () => ({ ...makeMenuItem("ph:text-align-left Wrap long lines", "Fold long Source lines onto the next row. Line numbers hide while lines fold", () => setWrap(field.getAttribute("wrap") === "off")), current: field.getAttribute("wrap") !== "off" });
+    if (prefs.get("dgm-source-wrap", "off") === "on") setWrap(true);
     const number = () => {
       const bad = Number(field.dataset.errorLine) || 0;
       const all = Array.from({ length: field.value.split("\n").length }, (_, i) => i + 1);
@@ -377,14 +376,15 @@
       redo: () => at < history.length - 1 && (at += 1, apply(), live?.set(history[at])),
       get menu() {
         return [
-          ...(shapes ? [makeMenuItem("ph:shapes Turn into shapes", "Replace it with shapes and connectors you can move one by one", () => (leave(), shapes(history[at])))] : []),
+          ...(shapes ? [{ ...makeMenuItem("ph:shapes Turn into shapes", "Replace it with shapes and connectors you can move one by one", () => (leave(), shapes(history[at]))), group: "view" }] : []),
+          //: The settings are three submenus (the owner: the flat ... list was 15 rows): a chosen row is `current`, and pressing the chosen one again goes back to the usual.
+          { label: "ph:arrows-out-line-horizontal Spacing", group: "view", items: spacingRows() },
+          { label: "ph:line-segment Lines", group: "view", items: curveRows() },
+          { label: "ph:pencil-line Look", group: "view", items: [lookRow(), wrapRow()] },
+          //: `slot` rows are placed by diagram-builder.js (`more`): Save to Library inside Save as, Clear last as the danger row.
+          { ...makeMenuItem("ph:books Save to Library", "Keep it in the Library to show it with ![[name]]", () => save(history[at], offer?.link ? { label: "Link this diagram", run: (row) => link(offer.link, row, history[at]) } : offer)), slot: "save" },
           //: The door opens on a drawn starter (DD-3b, 1107), so a blank page is one press away, and Undo brings the starter back.
-          makeMenuItem("ph:eraser Clear", "Start again from an empty diagram of this kind. Undo brings this one back", () => (io.set(`${STARTS[diagramModel.builder.kindOf(history[at])] || STARTS.flowchart}\n`), apply())),
-          //: One look row, the one that is not on: the menu never says "Hand-drawn" while it is already drawn so, and it is rebuilt with every pane.
-          lookRow(),
-          ...spacingRows(),
-          ...curveRows(),
-          makeMenuItem("ph:books Save to Library", "Keep it in the Library to show it with ![[name]]", () => save(history[at], offer?.link ? { label: "Link this diagram", run: (row) => link(offer.link, row, history[at]) } : offer)),
+          { ...makeMenuItem("ph:eraser Clear", "Start again from an empty diagram of this kind. Undo brings this one back", () => (io.set(`${STARTS[diagramModel.builder.kindOf(history[at])] || STARTS.flowchart}\n`), apply())), slot: "clear", danger: true },
         ];
       },
       get canUndo() { return at > 0; },
@@ -406,8 +406,8 @@
     };
     function curveRows() {
       const now = curveOf(history[at]);
-      const rows = { straight: ["ph:line-segment Straight lines", "Draw arrows as straight runs. Kept in the diagram's own text; Undo takes it back"], curved: ["ph:wave-sine Curved lines", "Draw arrows as smooth curves. Kept in the diagram's own text; Undo takes it back"], stepped: ["ph:path Stepped lines", "Draw arrows with right angles. Kept in the diagram's own text; Undo takes it back"], usual: ["ph:arrows-horizontal Usual lines", "Draw arrows the usual way again"] };
-      return Object.keys(rows).filter((shape) => shape !== now).map((shape) => makeMenuItem(rows[shape][0], rows[shape][1], () => setCurve(shape)));
+      const rows = { straight: ["ph:line-segment Straight", "Draw arrows as straight runs. Kept in the diagram's own text; Undo takes it back"], curved: ["ph:wave-sine Curved", "Draw arrows as smooth curves. Kept in the diagram's own text; Undo takes it back"], stepped: ["ph:path Stepped", "Draw arrows with right angles. Kept in the diagram's own text; Undo takes it back"] };
+      return Object.keys(rows).map((shape) => ({ ...makeMenuItem(rows[shape][0], shape === now ? "Press again to draw arrows the usual way" : rows[shape][1], () => setCurve(shape === now ? "usual" : shape)), current: shape === now }));
     }
     //: The spacing rows are the two levels that are not on, like the look row: Normal is the way back from either.
     const setSpacing = (level) => {
@@ -420,14 +420,12 @@
     };
     function spacingRows() {
       const now = spacingOf(history[at]);
-      const rows = { compact: ["ph:arrows-in-line-horizontal Compact spacing", "Draw the blocks closer together. Kept in the diagram's own text; Undo takes it back"], roomy: ["ph:arrows-out-line-horizontal Roomy spacing", "Draw the blocks further apart. Kept in the diagram's own text; Undo takes it back"], normal: ["ph:arrows-horizontal Normal spacing", "Draw the blocks at the usual distance again"] };
-      return Object.keys(rows).filter((level) => level !== now).map((level) => makeMenuItem(rows[level][0], rows[level][1], () => setSpacing(level)));
+      const rows = { compact: ["ph:arrows-in-line-horizontal Compact", "Draw the blocks closer together. Kept in the diagram's own text; Undo takes it back"], roomy: ["ph:arrows-out-line-horizontal Roomy", "Draw the blocks further apart. Kept in the diagram's own text; Undo takes it back"] };
+      return Object.keys(rows).map((level) => ({ ...makeMenuItem(rows[level][0], level === now ? "Press again to draw the blocks at the usual distance" : rows[level][1], () => setSpacing(level === now ? "normal" : level)), current: level === now }));
     }
     function lookRow() {
       const hand = diagramModel.front(history[at]).front.some((line) => /\blook:\s*handDrawn/.test(line));
-      return hand
-        ? makeMenuItem("ph:rectangle Clean look", "Draw the picture with straight, even lines again", () => setLook(false))
-        : makeMenuItem("ph:pencil-line Hand-drawn look", "Draw the picture as if sketched by hand. Kept in the diagram's own text; Undo takes it back", () => setLook(true));
+      return { ...makeMenuItem("ph:pencil-line Hand-drawn look", "Draw the picture as if sketched by hand. Kept in the diagram's own text; Undo takes it back", () => setLook(!hand)), current: hand };
     }
     const apply = () => {
       field.value = history[at];
@@ -545,7 +543,8 @@
       //: Done keeps the diagram and Discard was confirmed: either way the draft has done its work.
       draftForget(draftId);
       leave();
-      if (done && onDone) onDone(next, changed, titleField ? await documentName(typed) : "");
+      //: The name from the Title field, cleaned of link syntax and never one another document has; blank is the diagram's own (`diagramModel.name`).
+      if (done && onDone) onDone(next, changed, titleField ? await diagramModel.name(next, typed) : "");
     };
     const foot = el("div", "row right space-dialog-actions");
     const cancel = smallButton("Cancel", "Close without keeping changes", () => finish(false));
@@ -577,9 +576,14 @@
     //: On a phone the views are the sheet's top row, not the foot's first (DD-6, 1107): the foot is one row of Keys, Cancel and Done.
     const viewbar = el("div", "dgm-viewbar");
     const phone = matchMedia("(max-width: 599.98px)");
+    //: Wrap, in Source only: the ... menu is in the dock, which Source hides (L304).
+    wrapBtn = smallButton("ph:text-align-left Wrap", "Fold long Source lines onto the next row. Line numbers hide while lines fold", () => setWrap(field.getAttribute("wrap") === "off"));
+    wrapBtn.classList.add("dgm-wrapbtn");
+    wrapBtn.setAttribute("aria-pressed", String(field.getAttribute("wrap") !== "off"));
     const place = () => {
       (phone.matches ? viewbar : foot).prepend(seg);
       seg.after(note);
+      note.after(wrapBtn);
     };
     phone.addEventListener("change", place);
     place();

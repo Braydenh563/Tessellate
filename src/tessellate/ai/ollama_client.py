@@ -33,6 +33,7 @@ from tessellate.ai.provider import (
     _ThinkTagSplitter,
     _ToolTextGate,
     _ns_to_ms,
+    drop_tool_call_blocks,
     extract_text_tool_calls,
     is_transient_server_error,
     known_context,
@@ -152,6 +153,9 @@ def describe_http_error(exc: requests.HTTPError, model: str) -> str:
 #: How long a model request may take to *connect* (ARCH-17): a reachable
 #: server accepts in milliseconds; past this it is off or unreachable.
 CONNECT_TIMEOUT_SECONDS = 1.0
+#: `/api/show` is on the turn's path: a short read, and a failure is not asked again for a minute (L-chat-356).
+SHOW_READ_SECONDS = 2.0
+SHOW_FAILED_HOLD_SECONDS = 60.0
 #: How long a refused connection is remembered. Windows spends about 2 s per
 #: refused attempt on `localhost` (::1, then 127.0.0.1), so a turn that probes,
 #: embeds and files with Ollama off cost ~8 s per stage (owner log, 2026-10-19).
@@ -177,6 +181,15 @@ def _is_down(base_url: str) -> bool:
         _down_until.pop(base_url, None)
         return False
     return True
+
+
+def hold_off(key: str, seconds: float) -> None:
+    """A caller's own back-off after finding the model down (`held_off`), kept in this map so one reset clears all."""
+    _down_until[f"hold:{key}"] = _clock() + seconds
+
+
+def held_off(key: str) -> bool:
+    return _is_down(f"hold:{key}")
 
 
 #: How long a server that accepted the connection and then never answered
@@ -245,8 +258,43 @@ def _note_failure(base_url: str, exc: BaseException) -> None:
         _mark_down(base_url)
 
 
+def _failed(base_url: str, what: str, exc: BaseException) -> OllamaError:
+    """The error a failed request raises: "not running" when the connection
+    was refused, the same words the down mark gives the calls after it. The
+    owner closed Ollama mid warm-up (INBOX 1848) and the first call said
+    "failed: [WinError 10061] ..." where the next said it was not running."""
+    if _is_refusal(exc):
+        return OllamaError(f"Ollama is not running at {base_url}")
+    return OllamaError(f"{what} failed: {exc}")
+
+
 def _is_refusal(exc: BaseException) -> bool:
     return isinstance(exc, (requests.RefusedError, requests.ConnectTimeout)) and not isinstance(exc, requests.ReadTimeout)
+
+
+def _normalised_tool_calls(raw_calls: list[dict]) -> list[dict]:
+    """Ollama's `tool_calls` as [{"name", "arguments": dict}]."""
+    calls = []
+    for item in raw_calls:
+        function = item.get("function") or {}
+        arguments = function.get("arguments") or {}
+        if isinstance(arguments, str):  # some models emit JSON text
+            try:
+                arguments = json.loads(arguments)
+            except (ValueError, RecursionError):  # a runaway "[[[[" reads as none
+                arguments = {}
+        calls.append({"name": function.get("name", ""), "arguments": arguments})
+    return calls
+
+
+def _recovered_text_calls(content: str, tools: list[dict], raw_calls: list[dict]) -> tuple[list[dict], list[dict], str]:
+    """Tool calls written as text, taken out of `content`: (calls, raw calls,
+    the content without them); the inputs unchanged when there are none."""
+    offered = {t.get("function", {}).get("name") for t in tools if isinstance(t, dict)}
+    recovered, content = extract_text_tool_calls(content, offered)
+    if not recovered:
+        return [], raw_calls, content
+    return recovered, [{"function": {"name": c["name"], "arguments": c["arguments"]}} for c in recovered], content
 
 
 class OllamaClient(Provider):
@@ -330,17 +378,21 @@ class OllamaClient(Provider):
         if model in self._shown:
             return self._shown[model]
         info: dict = {}
-        if _is_down(self.base_url):
+        #: L-chat-356: a failed look is remembered across clients (one is made per turn) so a
+        #: slow `/api/show` costs one short wait, not one per turn; unknown means "try tools".
+        failed_key = f"show:{self.base_url}:{model}"
+        if _is_down(self.base_url) or held_off(failed_key):
             return {}
         try:
             response = requests.post(
-                f"{self.base_url}/api/show", json={"model": model}, timeout=(CONNECT_TIMEOUT_SECONDS, 5)
+                f"{self.base_url}/api/show", json={"model": model}, timeout=(CONNECT_TIMEOUT_SECONDS, SHOW_READ_SECONDS)
             )
             response.raise_for_status()
             payload = response.json()
             info = payload if isinstance(payload, dict) else {}
         except (requests.RequestException, ValueError, AttributeError):
-            info = {}
+            hold_off(failed_key, SHOW_FAILED_HOLD_SECONDS)
+            return {}
         self._shown[model] = info
         return info
 
@@ -683,7 +735,7 @@ class OllamaClient(Provider):
                 raise OllamaError(describe_http_error(exc, model)) from exc
             except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
                 _note_failure(self.base_url, exc)
-                raise OllamaError(f"Chat with '{model}' failed: {exc}") from exc
+                raise _failed(self.base_url, f"Chat with '{model}'", exc) from exc
         # Unreachable: every branch above either returns or raises. Only here
         # so the function reads as exhaustive rather than implicitly
         # returning None (CodeQL: "mixed implicit/explicit returns", #320).
@@ -741,7 +793,7 @@ class OllamaClient(Provider):
                 raise OllamaError(describe_http_error(exc, model)) from exc
             except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
                 _note_failure(self.base_url, exc)
-                raise OllamaError(f"Chat with '{model}' failed: {exc}") from exc
+                raise _failed(self.base_url, f"Chat with '{model}'", exc) from exc
 
     # Both dialects normalise the same way, see `provider.normalise_tool_calls`.
     _normalise_tool_calls = staticmethod(normalise_tool_calls)
@@ -762,6 +814,8 @@ class OllamaClient(Provider):
             "total_ms": _ns_to_ms(payload.get("total_duration")),
             "eval_ms": _ns_to_ms(payload.get("eval_duration")),
             "context_tokens": self.usable_context(model),
+            #: Why the window is that size, for the token pill's popover (L-chat-179).
+            "context_reason": self.context_explanation(model),
             # Ollama counts tokens itself, so these are measured rather than
             # guessed. The OpenAI path cannot always say the same, and the UI
             # marks an estimate as one.
@@ -879,6 +933,50 @@ class OllamaClient(Provider):
             break
         return response
 
+    def _tool_stream_failure(
+        self, exc: Exception, model: str, messages: list[dict], tools: list[dict], mode: str | None
+    ) -> Exception:
+        """The error a failed streamed tool turn raises."""
+        _note_failure(self.base_url, exc)
+        # A 5xx here may be an outage, or a model whose chat template
+        # breaks on the tools path, see _tools_path_is_broken, which
+        # settles it by asking rather than by reading the status code.
+        if tools and is_transient_server_error(exc) and self._tools_path_is_broken(model, messages, mode):
+            return ToolsUnsupportedError(f"'{model}' answers without tools but fails with them", declared=False)
+        # Same reasoning as `describe_http_error`: a 500 whose body says
+        # *why* must not reach the user as a bare status line. Only an
+        # HTTPError carries a response to read; everything else here
+        # (connection refused, a malformed chunk) is already self-
+        # describing in its own string.
+        if isinstance(exc, requests.HTTPError):
+            return OllamaError(describe_http_error(exc, model).replace("Chat with", "Tool chat with", 1))
+        return OllamaError(f"Tool chat with '{model}' failed: {exc}")
+
+    def _tool_stream_lines(self, response, model: str, splitter, emit, raw_calls: list[dict], stats: dict) -> Iterator[dict]:  # noqa: ANN001
+        """Each streamed line of a tool turn, routed through `emit`; tool calls
+        gathered in `raw_calls`, the closing numbers in `stats`."""
+        for line in activity.stop_aware(response, response.iter_lines()):
+            if not line:
+                continue
+            data = json.loads(line)
+            #: Ollama reports a failure after the 200 as an `error`
+            #: line (a tool call it could not parse, mid-answer); it
+            #: used to be skipped and the turn ended empty.
+            if data.get("error"):
+                raise OllamaError(f"{model}: {str(data['error'])[:300]}")
+            message = data.get("message", {})
+            if message.get("thinking"):  # native thinking models
+                yield from emit({"thinking_delta": message["thinking"]})
+            if message.get("tool_calls"):
+                raw_calls.extend(message["tool_calls"])
+            if message.get("content"):
+                for piece in splitter.feed(message["content"]):
+                    yield from emit(piece)
+            if data.get("done"):
+                for piece in splitter.flush():
+                    yield from emit(piece)
+                stats.update(self._stats_from(data, model))
+
     def chat_tools_stream(
         self,
         model: str,
@@ -933,55 +1031,11 @@ class OllamaClient(Provider):
                         shown = True
                         yield {"content_delta": visible}
 
-                for line in activity.stop_aware(response, response.iter_lines()):
-                    if not line:
-                        continue
-                    data = json.loads(line)
-                    #: Ollama reports a failure after the 200 as an `error`
-                    #: line (a tool call it could not parse, mid-answer); it
-                    #: used to be skipped and the turn ended empty.
-                    if data.get("error"):
-                        raise OllamaError(f"{model}: {str(data['error'])[:300]}")
-                    message = data.get("message", {})
-                    if message.get("thinking"):  # native thinking models
-                        thinking += message["thinking"]
-                        yield {"thinking_delta": message["thinking"]}
-                    if message.get("tool_calls"):
-                        raw_calls.extend(message["tool_calls"])
-                    if message.get("content"):
-                        for piece in splitter.feed(message["content"]):
-                            yield from emit(piece)
-                    if data.get("done"):
-                        for piece in splitter.flush():
-                            yield from emit(piece)
-                        stats = self._stats_from(data, model)
+                yield from self._tool_stream_lines(response, model, splitter, emit, raw_calls, stats)
         except ToolsUnsupportedError:
             raise
         except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
-            _note_failure(self.base_url, exc)
-            # A 5xx here may be an outage, or a model whose chat template
-            # breaks on the tools path, see _tools_path_is_broken, which
-            # settles it by asking rather than by reading the status code.
-            if (
-                tools
-                and is_transient_server_error(exc)
-                and self._tools_path_is_broken(model, messages, mode)
-            ):
-                raise ToolsUnsupportedError(
-                    f"'{model}' answers without tools but fails with them", declared=False
-                ) from exc
-            # Same reasoning as `describe_http_error`: a 500 whose body says
-            # *why* must not reach the user as a bare status line. Only an
-            # HTTPError carries a response to read; everything else here
-            # (connection refused, a malformed chunk) is already self-
-            # describing in its own string.
-            if isinstance(exc, requests.HTTPError):
-                raise OllamaError(
-                    describe_http_error(exc, model).replace(
-                        "Chat with", "Tool chat with", 1
-                    )
-                ) from exc
-            raise OllamaError(f"Tool chat with '{model}' failed: {exc}") from exc
+            raise self._tool_stream_failure(exc, model, messages, tools, mode) from exc
 
         calls = self._normalise_tool_calls(raw_calls)
         clean = content
@@ -997,7 +1051,8 @@ class OllamaClient(Provider):
                     {"function": {"name": c["name"], "arguments": c["arguments"]}}
                     for c in recovered
                 ]
-        held = gate.flush()
+        # An unparsed `<tool_call>` block in the held text is markup, not prose (L-general-65).
+        held = drop_tool_call_blocks(gate.flush())
         if held and not calls:
             # Gated text that turned out to be ordinary prose (a short answer
             # that merely started with "{"). Show it rather than lose it.
@@ -1043,33 +1098,13 @@ class OllamaClient(Provider):
             message = payload["message"]
             content, inline_thinking = split_thinking(message.get("content") or "")
             raw_calls = message.get("tool_calls") or []
-            calls = []
-            for item in raw_calls:
-                function = item.get("function") or {}
-                arguments = function.get("arguments") or {}
-                if isinstance(arguments, str):  # some models emit JSON text
-                    try:
-                        arguments = json.loads(arguments)
-                    except (ValueError, RecursionError):  # a runaway "[[[[" reads as none
-                        arguments = {}
-                calls.append({"name": function.get("name", ""), "arguments": arguments})
+            calls = _normalised_tool_calls(raw_calls)
 
             # Fallback: some models write the call as TEXT instead of using
             # the structured field, so the note they "create" never actually
             # gets made. Recover those and strip them from the shown text.
             if not calls:
-                offered = {
-                    t.get("function", {}).get("name")
-                    for t in tools
-                    if isinstance(t, dict)
-                }
-                recovered, content = extract_text_tool_calls(content, offered)
-                if recovered:
-                    calls = recovered
-                    raw_calls = [
-                        {"function": {"name": c["name"], "arguments": c["arguments"]}}
-                        for c in recovered
-                    ]
+                calls, raw_calls, content = _recovered_text_calls(content, tools, raw_calls)
 
             return {
                 "content": content,
@@ -1166,4 +1201,4 @@ class OllamaClient(Provider):
             ValueError,
         ) as exc:
             _note_failure(self.base_url, exc)
-            raise OllamaError(f"Embedding with '{model}' failed: {exc}") from exc
+            raise _failed(self.base_url, f"Embedding with '{model}'", exc) from exc

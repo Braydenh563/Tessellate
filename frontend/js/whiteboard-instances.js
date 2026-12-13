@@ -1,0 +1,605 @@
+(() => {
+  // whiteboard-instances.js: board state per instance (L-whiteboard-53, for L-documents-104).
+  // Wrapped: two names on `window`, `wbInstances` (the board side) and `wbInstance` (the mount API documents
+  // builds to, L-documents-104); nothing here runs at load but the page instance's creation and the event router.
+  //
+  //: **The board's globals keep meaning "the active board".** `wbState`,
+  //: `currentBoardId`, `wbSelectedItem`, `wbMultiSelection`, `wbUndoStack`,
+  //: `wbRedoStack` and `wbZoom` are read at about nine hundred sites; renaming
+  //: each to an instance field was the riskier change. An instance holds its own
+  //: copy of them while another board is active, and `activate` swaps the live
+  //: globals out to the outgoing instance and in from the incoming one, so the
+  //: full-page board is just the default instance and nothing it does changed.
+  //: The container and its layers are found through the active instance
+  //: (`container()`, `layer(id)`): the page board resolves them by id as before,
+  //: a mounted one inside its own element by `data-wb-layer`, since an id can
+  //: appear once on a page.
+  const PAGE_CONTAINER = "whiteboard-container";
+  //: The page behaviour's settings an embed's copy takes over
+  //: (tests/test_wb_instances.py checks whiteboard.js's chain uses no other).
+  const ZOOM_SETTINGS = ["scaleExtent", "wheelDelta", "filter", "clickDistance", "tapDistance", "duration"];
+  const ZOOM_EVENTS = ["zoom", "start.companion", "start.companionstill", "end.shield"];
+  const list = [];
+  let active = null;
+  let made = 0;
+
+  function newInstance(container, boardId) {
+    return {
+      container, boardId: boardId ?? null, state: { nodes: [], sketches: [], objects: [] },
+      selectedItem: null, multiSelection: new Set(), undoStack: [], redoStack: [], zoom: null,
+      mapState: null, renderPending: false, changeFns: new Set(), editable: true, listeners: [],
+      //: `stale`: a save failed while this board was not live, so it reads itself again when it is
+      //: (the page board); `reload`: an embed's own read, which needs no live globals.
+      stale: false, reload: null,
+      invZoom: "1", invTimer: 0, key: ++made,
+      //: The tool in hand on this board (L-whiteboard-61): a new one starts on the page board's first tool.
+      tool: "pan",
+      //: `wbHistoryBoard`, the board whose stacks `wbHistoryFor` holds live: an
+      //: instance's own, so its first read keeps the stacks it has.
+      historyBoard: String(boardId ?? "default"),
+    };
+  }
+
+  //: **One zoom behaviour per container**, built from the page's own, so its
+  //: transform lives on its own element (d3 keeps it there) and its listeners
+  //: run the board's one handler with that instance live: a pan in a document
+  //: never moves the page board.
+  function instanceZoom(inst) {
+    const zoom = d3.zoom();
+    const base = wbInstances.page.zoom;
+    for (const key of ZOOM_SETTINGS) zoom[key](base[key]());
+    //: A read-only board has no tool, so any plain drag pans it (L-whiteboard-54);
+    //: the wheel keeps the page's rule.
+    if (!inst.editable) {
+      const wheel = base.filter();
+      zoom.filter(function (event) {
+        return event.type === "wheel" ? wheel.call(this, event) : !event.ctrlKey && !(event.button > 1);
+      });
+    }
+    for (const name of ZOOM_EVENTS) {
+      const handler = base.on(name);
+      if (handler) zoom.on(name, function (event) {
+        if (active !== inst) activateInstance(inst);
+        return handler.call(this, event);
+      });
+    }
+    return zoom;
+  }
+
+  function stashGlobals(inst) {
+    inst.state = wbState;
+    inst.boardId = window.currentBoardId ?? null;
+    inst.selectedItem = wbSelectedItem;
+    inst.multiSelection = new Set(wbMultiSelection);
+    inst.undoStack = wbStacks.undo;
+    inst.redoStack = wbStacks.redo;
+    inst.zoom = wbZoom;
+    inst.mapState = window.wbMapState ?? null;
+    inst.historyBoard = wbStacks.historyBoard;
+    inst.tool = window.currentTool;
+    inst.optsView = wbFmtState.opts?.view();
+  }
+
+  function restoreGlobals(inst) {
+    wbState = inst.state;
+    window.currentBoardId = inst.boardId;
+    wbSelectedItem = inst.selectedItem;
+    //: A const Set other code holds by reference: refilled, never replaced.
+    wbMultiSelection.clear();
+    for (const key of inst.multiSelection) wbMultiSelection.add(key);
+    wbStacks.undo = inst.undoStack;
+    wbStacks.redo = inst.redoStack;
+    wbZoom = inst.zoom;
+    window.wbMapState = inst.mapState;
+    wbStacks.historyBoard = inst.historyBoard;
+    window.currentTool = inst.tool;
+    //: A board never shown starts on pixels and no page frames (L-whiteboard-67).
+    wbFmtState.opts?.view(inst.optsView || { unit: "px", pagesKey: "" });
+  }
+
+  //: The same caches openWhiteboardBoard drops on a board switch: each answers
+  //: for elements of the board that was live, and the next one has others.
+  function dropBoardCaches() {
+    wbItemElCache.clear();
+    wbItemElIndex.count = -1;
+    wbClearMapNodeSizeCache();
+    Object.assign(wbBoardBgCache, { sig: "", pass: false });
+    wbNavState.stale = true;
+    wbLinkParseCache.clear();
+    //: The canvas's screen box: a key or a paste routed to another board has no press to drop it first.
+    wbClearCanvasRectCache();
+  }
+
+  //: Returns the outgoing board's nudge save (wbCancelBoardTimers), called while
+  //: its globals are still live; nothing when `inst` is already active.
+  function activateInstance(inst) {
+    if (!inst || inst === active) return undefined;
+    //: A render queued for the outgoing board is called off with its timers and
+    //: queued again when that board is active once more.
+    const pending = wbRenderQueued || Boolean(wbRenderFrame);
+    const flushed = wbCancelBoardTimers();
+    stashGlobals(active);
+    active.renderPending = pending;
+    active = inst;
+    restoreGlobals(inst);
+    dropBoardCaches();
+    wbUpdateUndoRedoButtons();
+    //: The toolbar and the incoming container's cursor show its own tool.
+    wbSelectToolRef?.swap(inst.tool);
+    //: The read counts only if it replaced `wbState` while `inst` was still live. The fetch
+    //: toasts its own failure and drops an answer for another board, so either leaves
+    //: `inst` stale and its next activation reads again (L-whiteboard-74).
+    if (inst.stale) {
+      inst.stale = false;
+      const before = wbState;
+      fetchWhiteboardState().then(() => {
+        if (active === inst && wbState !== before) wbScheduleRender();
+        else inst.stale = true;
+      });
+    }
+    if (inst.renderPending) {
+      inst.renderPending = false;
+      wbScheduleRender();
+    }
+    return flushed;
+  }
+
+  //: A board inside `container`, on `boardId`, with its own state and zoom.
+  //: Not activated: the first gesture on it, or the caller, does that.
+  function mountInstance(container, boardId, editable = true) {
+    const inst = newInstance(container, boardId);
+    inst.editable = editable;
+    inst.zoom = instanceZoom(inst);
+    d3.select(container).call(inst.zoom).on("dblclick.zoom", null);
+    list.push(inst);
+    for (const entry of handlers) bindOne(inst, entry);
+    return inst;
+  }
+
+  //: **The board's own listeners, on every instance's container** (L-whiteboard-54).
+  //: initWhiteboard binds its pointer, key, wheel and drop handlers through `on` (`bindBoard` here),
+  //: once; each instance, the page's and every embed's, gets its own copy, which
+  //: makes that instance live before the handler runs, so a handler reads the
+  //: board the event happened on. A read-only embed gets only the `view` ones
+  //: (pan and zoom).
+  const handlers = [];
+  function bindOne(inst, entry) {
+    if (!inst.editable && !entry.view) return;
+    const el = inst.container || document.getElementById(PAGE_CONTAINER);
+    if (!el) return;
+    const fn = function (event) {
+      if (active !== inst) activateInstance(inst);
+      return entry.fn.call(this, event);
+    };
+    el.addEventListener(entry.type, fn, entry.opts);
+    inst.listeners.push([el, entry.type, fn, entry.opts]);
+  }
+  function bindBoard(type, fn, opts, view = false) {
+    const entry = { type, fn, opts, view };
+    handlers.push(entry);
+    for (const inst of list) bindOne(inst, entry);
+  }
+  function unbindInstance(inst) {
+    for (const [el, type, fn, opts] of inst.listeners) el.removeEventListener(type, fn, opts);
+    inst.listeners = [];
+  }
+
+  //: The embed an event's target is inside, or null: document-wide handlers
+  //: (keys, paste) ask it to know whose board a keystroke is for.
+  function embedFor(target) {
+    if (!target) return null;
+    return list.find((inst) => inst.container && inst.container.contains?.(target)) || null;
+  }
+
+  function unmountInstance(inst) {
+    if (inst === wbInstances.page) throw new Error("the page board is never unmounted");
+    if (active === inst) activateInstance(wbInstances.page);
+    d3.select(inst.container).on(".zoom", null);
+    unbindInstance(inst);
+    clearTimeout(inst.invTimer);
+    const at = list.indexOf(inst);
+    if (at >= 0) list.splice(at, 1);
+  }
+
+  function activeContainer() {
+    return active.container || document.getElementById(PAGE_CONTAINER);
+  }
+
+  function activeLayer(id) {
+    return active.container ? active.container.querySelector(`[data-wb-layer="${id}"]`) : document.getElementById(id);
+  }
+
+  //: **A board selector, inside the active board** (L-whiteboard-55): searched in
+  //: its container, the layer ids it names read as an embed's `data-wb-layer`.
+  //: The page board's selector is unchanged and searched in the page container,
+  //: so an embed's cards (same ids, same classes) are never found for the page.
+  const LAYER_IDS = /#(wb-(?:svg-layer|zoom-group|shapes-group|lines-group|strokes-group|html-layer|overlay-layer|overlay-zoom-group))(?![\w-])/g;
+  const scoped = (selector) => (active.container ? selector.replace(LAYER_IDS, '[data-wb-layer="$1"]') : selector);
+  function queryOne(selector) {
+    return activeContainer()?.querySelector(scoped(selector)) ?? null;
+  }
+  function queryEvery(selector) {
+    return activeContainer()?.querySelectorAll(scoped(selector)) ?? [];
+  }
+
+  //: After each recorded edit (wbPushUndo): the active board's `onChange` listeners.
+  function notifyChanged() {
+    for (const fn of [...active.changeFns]) {
+      try {
+        fn();
+      } catch (err) {
+        console.warn("board onChange listener failed", err);
+      }
+    }
+  }
+
+  //: **An embed's own DOM**: the page board's three layers, found by
+  //: `data-wb-layer` inside its container instead of by id.
+  function embedSkeleton(box) {
+    const svg = (layerId, cls) => {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", cls ? "svg" : "g");
+      if (cls) el.setAttribute("class", cls);
+      el.setAttribute("data-wb-layer", layerId);
+      return el;
+    };
+    const base = svg("wb-svg-layer", "wb-svg-layer");
+    const zoomGroup = svg("wb-zoom-group");
+    zoomGroup.append(svg("wb-shapes-group"), svg("wb-lines-group"), svg("wb-strokes-group"));
+    base.append(zoomGroup);
+    const html = document.createElement("div");
+    html.className = "wb-html-layer";
+    html.setAttribute("data-wb-layer", "wb-html-layer");
+    const overlay = svg("wb-overlay-layer", "wb-svg-layer");
+    overlay.append(svg("wb-overlay-zoom-group"));
+    box.append(base, html, overlay);
+  }
+
+  //: **Every board event finds its own board first** (L-whiteboard-62). Window and document
+  //: listeners (keys, paste, the drags' window halves, the menus' outside clicks) read the
+  //: live globals, so the board an event starts on is made live before any of them runs: one
+  //: window capture listener, registered at load ahead of every board file after this one,
+  //: activates the embed the target is in, or the page board for its own view and toolbar.
+  //: Only the events that start something: a move or a lift during a drag stays with the
+  //: board the drag began on, and so does a wheel turned while a button is held.
+  const ROUTED = ["pointerdown", "mousedown", "touchstart", "contextmenu", "dblclick", "wheel", "keydown", "focusin", "paste", "drop"];
+  function routeToBoard(event) {
+    //: Only the page board: nothing to route, so every key and wheel in the app costs one compare (L-whiteboard-76).
+    if (list.length === 1) return;
+    if (event.type === "wheel" && event.buttons) return;
+    const target = event.target;
+    const onPageView = document.getElementById(PAGE_CONTAINER)?.contains?.(target) || target?.closest?.("#library-view-whiteboard");
+    const inst = embedFor(target) || (onPageView ? page : null);
+    if (inst) activateInstance(inst);
+  }
+  for (const type of ROUTED) window.addEventListener(type, routeToBoard, { capture: true, passive: true });
+
+  //: Draws `inst` with its globals live, then gives them back. The render's
+  //: page-wide chrome (the empty hint, the count, the navigator, the outline) is
+  //: written for the page board only, so the page needs no redraw after it.
+  function drawEmbed(inst) {
+    const was = active;
+    activateInstance(inst);
+    try {
+      renderWhiteboardNow();
+    } finally {
+      activateInstance(was);
+    }
+  }
+
+  //: **The mount API** (L-documents-104): a board inside `host`, an empty element
+  //: the caller owns. Resolves once the board is read and drawn.
+  //: One run of initWhiteboard for every embed made before the page board was
+  //: ever opened: it binds the board's handlers through `on`, so an embed made
+  //: without waiting for it would be a board that cannot be edited (L-whiteboard-63).
+  let embedBoardInit = null;
+  let embedHints = 0;
+  //: A board's title for an embed's accessible name: the boards list, shared by embeds made together and read again when a board is missing from it.
+  let embedTitles = null;
+  async function embedTitle(boardId) {
+    if (boardId == null) return "";
+    embedTitles ??= apiPagedList("/whiteboard/boards", 200, { silent: true }).catch(() => (embedTitles = null));
+    const rows = await embedTitles;
+    const found = rows?.find((row) => row.id === boardId);
+    if (!found) embedTitles = null; //: A board made or renamed since the read: ask again next time.
+    return found?.title?.trim() || "";
+  }
+  async function createEmbed(host, boardId, opts = {}) {
+    const editable = opts.editable === true;
+    //: Only a real promise is kept, and a failed one is dropped, so the next embed tries again (L-whiteboard-75).
+    if (!embedBoardInit) {
+      const run = window.initWhiteboard?.();
+      if (run && typeof run.then === "function") embedBoardInit = run.catch((err) => { embedBoardInit = null; throw err; });
+    }
+    await embedBoardInit;
+    const box = document.createElement("div");
+    box.className = editable ? "whiteboard-container wb-embed" : "whiteboard-container wb-embed wb-embed-readonly";
+    box.tabIndex = 0;
+    //: **An embed is named and roled by what it can do** (L-whiteboard-72): a read-only one is a group
+    //: (pan and zoom only), an editable one an application that points at a hidden keyboard hint.
+    box.setAttribute("role", editable ? "application" : "group");
+    box.setAttribute("aria-roledescription", "canvas");
+    box.setAttribute("aria-label", opts.title || "Board");
+    embedSkeleton(box);
+    host.append(box);
+    //: The hint sits beside the box in the host, not inside it: the box's children are the board's layers only.
+    let hint = null;
+    if (editable) {
+      hint = document.createElement("span");
+      hint.className = "visually-hidden";
+      hint.id = `wb-embed-hint-${++embedHints}`;
+      hint.textContent = "Tab moves through the items, the arrow keys move what is selected, and a letter picks a tool.";
+      host.append(hint);
+      box.setAttribute("aria-describedby", hint.id);
+    }
+    const inst = mountInstance(box, boardId, editable);
+    box.setAttribute("data-wb-embed", String(inst.key));
+    inst.destroyed = false;
+    //: The title is looked up after the mount, so a slow list never holds the board back; "Board" stays until it lands.
+    if (!opts.title) embedTitle(boardId).then((title) => { if (title && !inst.destroyed) box.setAttribute("aria-label", title); });
+    //: `opts.historyKey` names this embed to its host, so its undo history is kept under its own key (L-whiteboard-70).
+    if (opts.historyKey != null) wbEmbedHistoryRestore(inst, opts.historyKey);
+
+    async function reloadEmbed() {
+      const url = boardId ? `/whiteboard/?board_id=${boardId}` : "/whiteboard/";
+      const [state, mapState] = await Promise.all([apiJson(url), wbRefreshMapState(boardId ?? null)]);
+      if (inst.destroyed) return;
+      if (active === inst) {
+        wbState = state;
+        window.wbMapState = mapState;
+      } else {
+        inst.state = state;
+        inst.mapState = mapState;
+      }
+      drawEmbed(inst);
+    }
+
+    function destroyEmbed() {
+      if (inst.destroyed) return;
+      inst.destroyed = true;
+      unmountInstance(inst);
+      inst.changeFns.clear();
+      box.remove();
+      hint?.remove();
+    }
+
+    inst.reload = reloadEmbed;
+    try {
+      await reloadEmbed();
+    } catch (err) {
+      destroyEmbed();
+      throw err;
+    }
+    return {
+      instance: inst,
+      destroy: destroyEmbed,
+      reload: reloadEmbed,
+      focus: () => box.focus(),
+      onChange(fn) {
+        inst.changeFns.add(fn);
+        return () => inst.changeFns.delete(fn);
+      },
+    };
+  }
+
+  const page = newInstance(null, null);
+  page.zoom = wbZoom;
+  list.push(page);
+  active = page;
+
+  //: **Board writes made while the server cannot be reached are kept, then sent** (L-whiteboard-109, the owner's
+  //: call). A stroke or shape drawn offline was thrown away and a drag went back, under a toast that said
+  //: "Retrying". Now a create (a sketch, a card, a text box or other board object, a picture) is drawn at once under
+  //: a `pending-` id and sent with a `client_key` the server dedupes (a resend whose answer was lost gets the first
+  //: row, not a second); a move keeps where it was dropped and is saved again. A picture's bytes stay on this tab
+  //: (`keepFile`) and are uploaded with its create. Kept for this tab's life only: a reload while offline loses them
+  //: (IndexedDB was not worth its weight for a local server that is rarely down). Sent when the server answers again
+  //: (`noteServerUp`) or the browser says it is online. Only a network failure is held (a `TypeError`, as `api()`
+  //: throws one); a refusal from the server still goes the old way.
+  const jobs = [];
+  const sent = { pending: null, landed: 0 }; // the send under way, and how many have landed in it
+  const files = new Map(); // a picture kept on this tab: its object URL to its bytes
+  const newKey = () => `wb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const plural = (n, one) => `${n} ${one}${n === 1 ? "" : /[sx]$/.test(one) ? "es" : "s"}`;
+  const OBJECT_NOUNS = { text: "text box", image: "picture", frame: "frame", table: "table", diagram: "diagram" };
+  //: A held change that names a picture still on this tab is a "picture change"; a card made with its note a "new note card".
+  const noun = ({ create, kind, item }) => (!create ? (holds(item) ? "picture change" : "move") : kind === "sketch" ? (/"type":"link-/.test(item.data) ? "link" : "drawing")
+    : kind === "node" ? (item.note ? "new note card" : "card") : OBJECT_NOUNS[item.kind] || "board item");
+  //: True when what is about to be sent names a picture whose bytes are still only on this tab.
+  const holds = (body) => files.size > 0 && [...files.keys()].some((url) => JSON.stringify(body ?? null).includes(url));
+  const live = () => jobs.filter((j) => !j.dropped);
+  //: "2 drawings, 1 card and 1 move": each noun once, in the order first kept, moves last.
+  function say() {
+    const counts = new Map();
+    for (const job of live().sort((a, b) => !a.create - !b.create)) counts.set(noun(job), (counts.get(noun(job)) || 0) + 1);
+    const parts = [...counts].map(([one, n]) => plural(n, one));
+    for (const t of document.querySelectorAll("#toast-box .toast")) if (t.wbOutbox) dismissToast(t);
+    if (!parts.length) return;
+    const what = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+    toast(`Can't reach Tessellate. Kept on this tab until it's back: ${what}.`, "info");
+    const box = document.getElementById("toast-box");
+    if (box?.lastElementChild) box.lastElementChild.wbOutbox = true;
+  }
+  //: A create of `kind` (sketch, node, object), with its one Undo step: offline, drawn now under a pending id and
+  //: sent with its key (the Undo comes when it lands, `sendOne`). Answers the row for the caller to put on the board.
+  //: `note`, for a card that makes its note first (a note card's clone, a branch; L-whiteboard-118), is that note's
+  //: body: made first under its own key; offline the two wait as one job, the card reading the note's words.
+  async function create(kind, body, note = null) {
+    const key = newKey();
+    try {
+      check(body);
+      if (note) body = { ...body, entry_id: (await makeNote(note, key)).id };
+      const res = await apiJson(WB_KIND_INFO[kind].base, { method: "POST", body: JSON.stringify({ ...body, client_key: key }) });
+      wbPushUndo({ action: "create", kind, id: res.id });
+      return res;
+    } catch (err) {
+      if (!(err instanceof TypeError)) throw err;
+      const item = { ...body, id: `pending-${key}`, created_at: new Date().toISOString(), ...(note && body.entry_id == null ? { note } : {}) };
+      jobs.push({ create: true, kind, key, item, boardId: body.board_id ?? null });
+      say();
+      return item;
+    }
+  }
+  //: A note a card is made for, under its card's key plus `-note`: a resend is the note the first one made.
+  async function makeNote(note, key) {
+    const entry = await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...note, defer_filing: true, client_key: `${key}-note` }) });
+    wbPushUndo({ action: "noteMade", entryId: entry.id });
+    return entry;
+  }
+  //: A picture whose upload found no server: its bytes kept for this tab, named by an object URL the board can draw.
+  function keepFile(file) {
+    const url = URL.createObjectURL(file);
+    files.set(url, file);
+    return url;
+  }
+  //: A picture for a board item's address (a replaced picture, a fill, a topic's picture): its stored address, or
+  //: with no server its bytes kept here (`keepFile`) and uploaded when the item's save is sent (L-whiteboard-118).
+  async function upload(file) {
+    try {
+      return await store(file);
+    } catch (err) {
+      if (!(err instanceof TypeError)) throw err;
+      return keepFile(file);
+    }
+  }
+  //: A save that names a picture still on this tab waits for it: thrown as a lost server is, so `hold` keeps it.
+  function check(body) {
+    if (holds(body)) throw new TypeError("its picture is still on this tab");
+  }
+  async function store(file) {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("board", "true"); // board-only until Save to Library, as a picture placed online (K18)
+    return (await apiJson("/media/upload", { method: "POST", headers: authHeaders(), body: form })).url;
+  }
+  //: The pictures an item names that are still on this tab go up first; the item then names the stored copies.
+  async function sendFiles(item) {
+    for (const [url, file] of files) {
+      if (!JSON.stringify(item.data ?? null).includes(url)) continue;
+      const stored = await store(file);
+      URL.revokeObjectURL(url);
+      files.delete(url);
+      item.data = typeof item.data === "string" ? item.data.split(url).join(stored) : JSON.parse(JSON.stringify(item.data).split(url).join(stored));
+    }
+  }
+  //: A save that failed for want of the server: kept (one per item, the latest state wins). True when held.
+  function hold(err, kind, item) {
+    if (!(err instanceof TypeError) || !item) return false;
+    if (!jobs.some((j) => j.item === item)) jobs.push({ kind, item, boardId: item.board_id ?? window.currentBoardId ?? null });
+    say();
+    return true;
+  }
+  //: A pending item saves nothing itself: its create carries what it holds when it is sent.
+  const pending = (item) => typeof item?.id === "string" && item.id.startsWith("pending-");
+  //: A board read again while writes wait keeps them: the pending items drawn and the held moves where dropped.
+  function keep(state, boardId) {
+    for (const job of jobs) {
+      if (job.boardId !== (boardId ?? null)) continue;
+      const list = WB_KIND_INFO[job.kind].list;
+      const rows = state[list] || (state[list] = []);
+      if (job.create) {
+        if (!job.dropped && !rows.includes(job.item)) rows.push(job.item);
+        continue;
+      }
+      const fresh = rows.find((r) => r.id === job.item.id);
+      if (fresh && fresh !== job.item) {
+        Object.assign(fresh, WB_KIND_INFO[job.kind].payload(job.item));
+        job.item = fresh;
+      }
+    }
+  }
+  //: A pending item deleted before it was sent is taken off this tab and never sent. True when it was one.
+  function drop(item) {
+    const job = jobs.find((j) => j.create && j.item === item);
+    if (!job) return false;
+    job.dropped = true;
+    if (files.delete(item.data?.url)) URL.revokeObjectURL(item.data.url);
+    const list = WB_KIND_INFO[job.kind].list;
+    if (wbState?.[list]) wbState[list] = wbState[list].filter((r) => r !== item);
+    say();
+    wbScheduleRender();
+    return true;
+  }
+  //: A create landed: the new row takes the pending one's place, and what named the pending id names the new one.
+  //: True when it is on the board open here, which then takes its Undo step.
+  function landed(job, res) {
+    const { kind, item } = job;
+    const rows = wbState?.[WB_KIND_INFO[kind].list] || [];
+    const at = rows.indexOf(item);
+    if (at < 0) return false;
+    //: A new object, not the pending one renamed: the render keys groups by id, so the pending group leaves.
+    rows[at] = res;
+    if ((window.currentBoardId ?? null) !== job.boardId) return false;
+    const ids = { sketch: new Map(), node: new Map(), object: new Map() };
+    ids[kind].set(item.id, res.id);
+    wbRemapUndoIds(ids.object, ids.sketch, ids.node); // a step taken on it while it waited names it now
+    for (const link of wbState.sketches || []) {
+      if (typeof link.data !== "string" || !link.data.includes(item.id)) continue;
+      link.data = link.data.split(JSON.stringify(item.id)).join(JSON.stringify(res.id));
+      if (!pending(link) && !jobs.some((j) => j.item === link)) jobs.push({ kind: "sketch", item: link, boardId: job.boardId });
+    }
+    //: Changed while its create was out: the change is saved after it.
+    if (JSON.stringify(WB_KIND_INFO[kind].payload(item)) !== job.sent) {
+      Object.assign(res, WB_KIND_INFO[kind].payload(item));
+      jobs.push({ kind, item: res, boardId: job.boardId });
+    }
+    return true;
+  }
+  async function sendOne(job) {
+    if (job.dropped) return;
+    await sendFiles(job.item);
+    if (job.create) {
+      const { kind, item } = job;
+      //: A card made with its note: the note first, under its own key, and the card then names it.
+      if (item.note && item.entry_id == null) item.entry_id = job.noteId = (await apiJson("/entries", { method: "POST", body: JSON.stringify({ ...item.note, defer_filing: true, client_key: `${job.key}-note` }) })).id;
+      const body = { ...WB_KIND_INFO[kind].payload(item), board_id: job.boardId, client_key: job.key };
+      job.sent = JSON.stringify(WB_KIND_INFO[kind].payload(item));
+      const res = await apiJson(WB_KIND_INFO[kind].base, { method: "POST", body: JSON.stringify(body) });
+      //: Deleted while its create was out: it is taken back off the server too.
+      if (job.dropped) return void (await apiJson(`${WB_KIND_INFO[kind].base}/${res.id}`, { method: "DELETE" }));
+      if (job.noteId) await refreshEntries([job.noteId]).catch(() => {}); // the card reads its words from the note list
+      const step = { action: "create", kind, id: res.id };
+      if (landed(job, res)) wbPushUndo(job.noteId ? { action: "batch", entries: [step, { action: "noteMade", entryId: job.noteId }] } : step);
+      return;
+    }
+    const saved = await apiJson(`${WB_KIND_INFO[job.kind].base}/${job.item.id}`, { method: "PUT", body: JSON.stringify(WB_KIND_INFO[job.kind].payload(job.item)) });
+    Object.assign(job.item, saved);
+  }
+  async function sendAll() {
+    while (jobs.length) {
+      const job = jobs[0];
+      try {
+        await sendOne(job);
+        if (!job.dropped) sent.landed++;
+      } catch (err) {
+        if (err instanceof TypeError) return; // still away: the next sign of the server sends the rest
+        recordBrowserLog("WARN", [`[Whiteboard] a change kept while offline was refused: ${err.message}`]);
+        toast(voiceLine("failed", "save a change made while offline", err.message), true);
+        const list = WB_KIND_INFO[job.kind].list;
+        if (job.create && wbState?.[list]) wbState[list] = wbState[list].filter((s) => s !== job.item);
+      }
+      jobs.shift();
+    }
+    if (sent.landed) toast(`Saved ${plural(sent.landed, "board change")} made while Tessellate was out of reach.`, "info");
+    for (const t of document.querySelectorAll("#toast-box .toast")) if (t.wbOutbox) dismissToast(t);
+    sent.landed = 0;
+    wbScheduleRender();
+  }
+  function flush() {
+    if (!jobs.length) return Promise.resolve();
+    sent.pending = sent.pending || sendAll().finally(() => { sent.pending = null; });
+    return sent.pending;
+  }
+  window.addEventListener("online", flush);
+  const createSketch = (body) => create("sketch", body);
+  const outbox = { create, createSketch, keepFile, upload, check, hold, pending, drop, keep, flush, get size() { return live().length; } };
+
+  const wbInstances = {
+    outbox, page, list, mount: mountInstance, unmount: unmountInstance, activate: activateInstance, container: activeContainer, layer: activeLayer, query: queryOne, queryAll: queryEvery, changed: notifyChanged, on: bindBoard, embedFor,
+    get active() { return active; },
+    //: The page board is live: its view's own chrome (the rulers, the map rings) is drawn for it only (L-whiteboard-60).
+    get onPage() { return active === page; },
+  };
+
+  //: The file's surface: what other files call.
+  Object.assign(window, { wbInstances, wbInstance: { create: createEmbed } });
+})();

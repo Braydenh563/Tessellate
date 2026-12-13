@@ -7,13 +7,13 @@ only: nothing is written to disk, in keeping with the privacy posture.
 
 from __future__ import annotations
 
+from tessellate.core import clock
 import itertools
 import logging
 import re
 import threading
 from urllib.parse import unquote_plus
 from collections import deque
-from datetime import datetime, timezone
 
 MAX_RECORDS = 500
 
@@ -57,14 +57,28 @@ _NOISE_MARKERS = (
 )
 
 
+#: Pages that ask again every few seconds: their access lines said nothing
+#: and pushed 188 s of real history out of a 500-record buffer (audit 1206 #7).
+_POLLING_PATHS = frozenset({"/activity", "/tasks", "/models/spec"})
+
+
+def _is_polling(record: logging.LogRecord) -> bool:
+    args = record.args
+    if not (isinstance(args, tuple) and len(args) >= 5):
+        return False
+    return str(args[2]).split("?", 1)[0] in _POLLING_PATHS and args[4] == 200
+
+
 class NoiseFilter(logging.Filter):
     """Drop known-benign platform chatter before it reaches the buffer."""
 
     def filter(self, record: logging.LogRecord) -> bool:
         try:
             text = record.getMessage()
-        except Exception:  # noqa: BLE001  # a bad format string isn't noise
+        except (TypeError, ValueError, KeyError, IndexError):  # a bad format string isn't noise
             return True
+        if record.name == "uvicorn.access" and _is_polling(record):
+            return False
         return not any(marker in text for marker in _NOISE_MARKERS)
 
 
@@ -137,7 +151,7 @@ class BufferHandler(logging.Handler):
             _records.append(
                 {
                     "seq": _assign_seq(),
-                    "time": datetime.now(timezone.utc).isoformat(),
+                    "time": clock.utc().isoformat(),
                     "level": record.levelname,
                     "logger": record.name,
                     "message": sanitise(message),
@@ -220,6 +234,25 @@ def scrub_query_strings(text: str) -> str:
     says which route and which parameters were used.
     """
     return _PATH_QUERY.sub(lambda m: f"{m.group(1)}?{_scrub_query_string(m.group(2))}", text)
+
+
+#: A quoted span in a log line: `%r` of a question, a run's title, a note's
+#: title. Straight and curly quotes, one line at most.
+_QUOTED = re.compile(r"'[^'\n]{1,400}'|\"[^\"\n]{1,400}\"|“[^”\n]{1,400}”|‘[^’\n]{1,400}’")
+
+
+def withhold_quoted(text: str) -> str:
+    """`text` with every quoted span replaced, for a file that leaves this
+    machine (the support bundle, L565). A log line quotes what a person typed
+    (the chat's question, an agent run's title), and a question is where a
+    note's words come back: the bundle carried "the quixotic walrus" from a
+    chat about the note. The live viewer keeps them; it never leaves."""
+    return _QUOTED.sub("[quoted text withheld]", text or "")
+
+
+def for_bundle(records: list[dict]) -> list[dict]:
+    """The records with their message and trace quotes withheld."""
+    return [{**r, "message": withhold_quoted(r.get("message", "")), "trace": withhold_quoted(r.get("trace", ""))} for r in records]
 
 
 class QueryScrubFilter(logging.Filter):
@@ -325,6 +358,9 @@ def stats(limit: int = 200) -> dict:
             "capacity": MAX_RECORDS,
             "dropped": _dropped,
             "dropped_since": _dropped_since,
+            #: The oldest record still held: what the pane prints, since
+            #: `dropped_since` is when the first one was lost.
+            "oldest_kept": _records[0]["time"] if _records else None,
             "truncated": max(0, held - limit),
         }
 

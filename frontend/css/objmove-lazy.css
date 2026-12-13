@@ -70,6 +70,9 @@
   touch-action: none;
   user-select: none;
   transition: opacity var(--ui-fast) var(--ease-out);
+  /* A layer that stays: hidden on each scroll and shown at rest, its fade otherwise made and dropped a layer and
+     repainted the page twice a time (4 of 10 repaints in a Timeline wheel scroll at 4x, L-general-160). */
+  will-change: opacity;
 }
 .obj-grip.is-on {
   opacity: 1;
@@ -95,6 +98,19 @@ html.obj-dragging .obj-grip {
 html.obj-dragging body * {
   cursor: grabbing;
   user-select: none;
+}
+
+/* A card carried out of Find anything has to reach the app behind it (the owner 2026-12-13, "why can I
+   drag files in the find anything but nothing else"): the box lets presses through and thins out while
+   one is carried, so the composer, the board, the tray and the tabs under it can take the drop. */
+html.obj-dragging .finder-overlay {
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+html.obj-dragging .finder-overlay .finder-card {
+  opacity: 0.4;
+  pointer-events: none;
 }
 
 /* A place that would take the card being carried. */

@@ -53,14 +53,14 @@ def test_each_menu_row_has_its_sample_and_what_it_makes_and_a_change_says_its_co
     bar = _js("diagram-kindbar.js")
     assert "row.replaceChildren(sample(key), text)" in bar and '"muted dgm-kind-about"' in bar
     assert 'row.setAttribute("aria-current", "true")' in bar
-    assert "A new kind starts empty. Undo brings this one back." in bar
+    assert "The new kind opens on a small example. Undo brings this one back." in bar
     assert ".dgm-kindmenu .dgm-kindpic" in CSS and ".dgm-kind-about" in CSS
 
 
 @needs_node
 def test_every_kind_has_a_sample_and_an_about_line_short_enough_for_one_row():
     out = _kindbar("k.KINDS.map(([key,,,about])=>[key, !!k.SAMPLE[key], about.length])")
-    assert [row[0] for row in out] == ["flowchart", "sequence", "mindmap", "timeline"]
+    assert [row[0] for row in out] == ["flowchart", "sequence", "mindmap", "timeline", "gantt", "pie", "state", "class", "er"]
     # 45 characters fit one line of the menu at 390 (measured: a 62-character line wrapped to a 73 px row)
     assert all(has and length <= 45 for _, has, length in out), out
 

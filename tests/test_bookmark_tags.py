@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tessellate.repo import bookmarks, bookmarks_html
+from tests._app_js import frontend_text
 
 
 def test_tags_are_cleaned_once_and_kept_in_the_order_given() -> None:
@@ -46,7 +47,7 @@ def test_a_tag_finds_the_link_in_search(client) -> None:
 
 def test_the_links_tab_filters_and_edits_by_tag() -> None:
     root = Path(__file__).resolve().parents[1] / "frontend"
-    js = (root / "js" / "library.js").read_text(encoding="utf-8")
+    js = frontend_text("library.js")
     html = (root / "index.html").read_text(encoding="utf-8")
     assert 'id="bookmark-tags-input"' in html
     for needle in ("bookmarkScope.tag", "tags: tagsInput.value", "b.tags", "bookmark-tag-chip"):

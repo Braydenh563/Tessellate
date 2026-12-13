@@ -146,6 +146,21 @@ def test_open_logs_folder_creates_and_opens_the_launcher_log_folder(client, app_
     assert response.json()["path"] == str(logs) and logs.is_dir() and opened == [["xdg-open", str(logs)]]
 
 
+def test_no_file_manager_is_a_503_not_a_500(client, app_state, monkeypatch):
+    """L-general-122: the launcher logs answered 500 where its sibling on the
+    reset page answers 503; no file manager is the environment, not a fault."""
+    from tessellate.api import routes_files
+
+    def refuse(*args, **kwargs):
+        raise OSError("no xdg-open")
+
+    monkeypatch.setattr(routes_files.sys, "platform", "linux")
+    monkeypatch.setattr(routes_files.subprocess, "Popen", refuse)
+    response = client.post("/system/open-logs-folder")
+    assert response.status_code == 503
+    assert response.json()["detail"].startswith("Couldn't open the launcher logs.")
+
+
 def _shell_entry_lines() -> list[str]:
     body = START_SH[START_SH.index("mm_shortcut() {"): START_SH.index('if [ "$MM_ACTION" = "shortcut" ]')]
     return re.findall(r'echo "((?:\[Desktop Entry\]|[A-Z][A-Za-z]*=).*)"', body)

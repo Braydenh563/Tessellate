@@ -13,11 +13,11 @@ import re
 
 import pytest
 
-from tessellate.api import routes_chat
-from tessellate.core import config
 from tessellate.core.database import Reminder
+from tessellate.ai import composer_study
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 21, 10, 0, 0)
 LECTURE = (
@@ -32,11 +32,11 @@ DATABASES = (
     "# Lecture 6: Databases\n\nA **primary key** is a column that uniquely identifies each row. **Normalisation**: removing repeated data across tables.\n\n"
     "## Joins\n\nAn inner join keeps rows that match in both tables.\n\n- [ ] Read chapter 4\n- [ ] Finish the lab sheet\n"
 )
-TODO = "# Errands\n\n- [ ] Book the tram pass\n- [ ] Buy a notebook\n- [x] Pay rent\n\nDentist booked for Friday 23 October.\n"
+TODO_NOTE = "# Errands\n\n- [ ] Book the tram pass\n- [ ] Buy a notebook\n- [x] Pay rent\n\nDentist booked for Friday 23 October.\n"
 NOTES = [
     (LECTURE, dt.datetime(2026, 10, 20, 9)),
     (DATABASES, dt.datetime(2026, 10, 19, 9)),
-    (TODO, dt.datetime(2026, 10, 18, 9)),
+    (TODO_NOTE, dt.datetime(2026, 10, 18, 9)),
     ("# Dentist\n\nCheck-up booked for the 21st.", dt.datetime(2026, 10, 14, 9)),
     ("# COMP2001 Assignment 2\n\nAssignment 2 is due Friday.\n\n## Method\n\nThe model weights[^1] are trained on lecture data.\n\n[^1]: A weight is a number the model learns.", dt.datetime(2026, 10, 21, 9, 50)),
     ("# COMP2001 Lecture 3\n\n## Search\n\nBreadth first search visits the nearest nodes first.", dt.datetime(2026, 10, 21, 9, 55)),
@@ -45,8 +45,7 @@ NOTES = [
 
 @pytest.fixture
 def ask(client, session, monkeypatch):
-    monkeypatch.setattr(config, "user_now", lambda _c: NOW)
-    monkeypatch.setattr(routes_chat, "user_now", lambda _c: NOW)
+    pin_clock(monkeypatch, NOW)
     for text, when in NOTES:
         manager.create_entry(session, text, "Uni").created_at = when
     session.add(Reminder(text="Hand in the essay", due_at=dt.datetime(2026, 10, 23, 17, 0)))
@@ -56,6 +55,10 @@ def ask(client, session, monkeypatch):
     session.commit()
 
     def go(question: str, history: list | None = None, **body) -> str:
+        #: A quiz or deck runs in Chat (CHAT_PLAN decision 82, L-chat-283): the
+        #: Ask box now points there, so those turns are sent as Chat sends them.
+        if composer_study.owns(question, history or []):
+            return _ask(client, question, answer_from="notes", history=history or [], **body)["text"]
         return _ask(client, question, notes_only=True, answer_from="notes", history=history or [], **body)["text"]
 
     return go
@@ -110,7 +113,7 @@ def test_flashcards_from_the_open_note_offer_to_save(client, session, monkeypatc
     from tessellate.core.database import Entry
 
     note = session.query(Entry).filter(Entry.content.like("# Lecture 5%")).one()
-    events = _ask(client, "make flashcards from this note", notes_only=True, answer_from="notes", open_note_id=note.id)
+    events = _ask(client, "make flashcards from this note", answer_from="notes", open_note_id=note.id)
     assert "cards from" in events["text"]
     offer = events["offer"][0]["offer"]
     assert offer["kind"] == "note" and offer["label"] == "Save these as a note"
@@ -172,7 +175,8 @@ PLAN = [
     ("what's due this week", r"Hand in the essay", r""),
     ("what is due this week?", r"Friday 23 October", r""),
     ("what do I have this week", r"Dentist booked for Friday", r""),
-    ("anything due tomorrow", r"Nothing is dated|Gym", r"Hand in the essay"),
+    #: Overdue is no longer listed under a day ahead (L-chat-336): tomorrow is said as empty, the essay never listed in it.
+    ("anything due tomorrow", r"[Nn]othing (?:is )?dated for tomorrow", r"\n- Hand in the essay"),
     ("what's due next week", r"Call the landlord", r"Hand in the essay"),
     ("what's coming up", r"Hand in the essay", r""),
     ("deadlines this week", r"Hand in the essay", r""),

@@ -13,14 +13,21 @@ import pytest
 from tessellate.ai import filing_certainty, janitor, librarian
 from tessellate.ai.embeddings import (
     bytes_to_vector,
-    cosine_similarity,
     vector_to_bytes,
 )
+from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.core import deps
 from tessellate.core.database import EmbeddingRecord
 from tessellate.entry import manager
 from tessellate.search import search_manager
 from tests.fakes import FakeEmbeddingService, FakeOllama, GarbageOllama
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 # --- vector storage helpers -------------------------------------------------

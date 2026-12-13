@@ -48,8 +48,21 @@ def _front_css(name: str) -> str:
 
 
 def test_notes_select_is_square_when_its_word_is_hidden():
-    css = _front_css("08-consistency.css")
+    css = _front_css("07-whiteboard-misc.css")
     rule = '[data-dock-name="notes"] .dock-actions > button:has(> .ph-lead + .dock-word)'
     assert rule in css
     block = css[css.index(rule):].split("}", 1)[0]
     assert "width: var(--control-h)" in block and "padding-inline: 0" in block
+
+
+def test_a_phone_tick_reaches_forty_four_pixels_without_growing():
+    """L-ui-modernisation-25. Measured at 390 wide: the box is 20x20 and, with the invisible `::before`, a tap
+    from 4px left, 20px right and 12px up and down of it (card view: 4px up, 20px down) lands on the input, so
+    44x44 (elementFromPoint, Playwright). The box itself keeps its size, so card and row heights do not move."""
+    css = css_text()
+    media = re.search(r"@media \(max-width: 819\.98px\), \(pointer: coarse\) \{\s*#entry-list > li\.selectable > input\[type=\"checkbox\"\]\.select-check \{\s*z-index: 1;", css)
+    assert media, "the phone hit area for the Select tick is gone"
+    before = _rule(css, '#entry-list > li.selectable > input[type="checkbox"].select-check::before')
+    assert "inset: -12px -20px -12px -4px" in before and "position: absolute" in before
+    cards = _rule(css, '#entry-list:not(.is-rows) > li.selectable > input[type="checkbox"].select-check::before')
+    assert "inset: -4px -20px -20px -4px" in cards

@@ -12,11 +12,11 @@ put away while the overlay shows."""
 from __future__ import annotations
 
 from html.parser import HTMLParser
-from pathlib import Path
 
 from tests._app_js import app_js_text
+from tests._app_js import index_html_text
 
-HTML = (Path(__file__).resolve().parent.parent / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 
 #: Each of these held the document's words while locked (DC1).
 MARKED = [
@@ -110,5 +110,8 @@ def test_only_showing_or_hiding_the_overlay_puts_panels_away():
     start = js.index("const lockStash")
     block = js[start : js.index(".observe($(\"lock-overlay\")", start)]
     observer = block[block.index("new MutationObserver") :]
-    first = observer.split("\n")[1]
+    # `lockSeen.quiet()` (the body's notebook-locked class) follows every change,
+    # the prompt mode included; the panels pass right after it acts on shown or hidden only.
+    lines = [line for line in observer.split("\n")[1:] if line.strip() != "lockSeen.quiet();"]
+    first = lines[0]
     assert "lockSeen.shown ===" in first and "return" in first, first

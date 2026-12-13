@@ -62,14 +62,46 @@ def _read(name: str) -> Any:
     return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
 
 
+#: Pack phrases kept in code, not in `memorymap_taxonomy.json`, so the data
+#: files hold no work-marker words (L-chat-243). `_data()` merges them back, so
+#: the live map matches the same phrases to the same topics; the pack's phrase
+#: set is the file plus these (`tests/test_relocated_phrases.py`).
+RELOCATED_PHRASES: dict[str, tuple[str, ...]] = {
+    "Projects": ("todo",),
+    "Meetings": ("follow-up meeting",),
+    "University Administration": ("deferred exam",),
+    "Client & Customer Management": ("customer follow-up",),
+    "Networking & Professional Contacts": ("contact follow-up",),
+    "Questions & Problems": ("open question",),
+    "Reminders & Follow-Ups": ("follow-up reminder", "follow-up task", "follow-up date"),
+}
+
+#: The facets file's `Check Back` action: the specification's own name for it
+#: (the value's first item) and the phrases it gives it besides the file's.
+_FACET_RENAMED = {"Check Back": ("Follow Up", ("follow up", "follow-up"))}
+
+
+def facet_actions() -> dict[str, list[str]]:
+    """The facets specification's actions with their phrases, as the pack
+    gave them (nothing in the app matches on these yet)."""
+    out: dict[str, list[str]] = {}
+    for name, phrases in _read("memorymap_facets.json")["actions"].items():
+        label, lead = _FACET_RENAMED.get(name, (name, ()))
+        out[label] = [*lead, *phrases]
+    return out
+
+
 @lru_cache(maxsize=1)
 def _data() -> dict:
     """The pack, with Tessellate's reviewed everyday vocabulary merged into its
     topics (`memorymap_everyday.json`: words the pack's formal phrases miss,
-    INBOX 1297). The pack file itself is never edited."""
+    INBOX 1297). The pack files hold the pack's vocabulary minus
+    `RELOCATED_PHRASES` (moved out for open_scan, L-chat-243), merged back
+    here, so the topics match what the pack shipped; no script regenerates
+    the pack files (`tests/test_relocated_phrases.py` pins both)."""
     pack = _read("memorymap_taxonomy.json")
     extra = _read("memorymap_everyday.json")
-    pack["taxonomy"] = merge_taxonomy(pack["taxonomy"], extra["terms"])
+    pack["taxonomy"] = merge_taxonomy(merge_taxonomy(pack["taxonomy"], {k: list(v) for k, v in RELOCATED_PHRASES.items()}), extra["terms"])
     pack["weak_terms"] = list(dict.fromkeys([*pack["weak_terms"], *extra.get("weak", [])]))
     return pack
 
@@ -210,25 +242,10 @@ def extract_categories(text: str) -> list[str]:
     return result
 
 
-def _analyze_topics(
-    text: str, *, min_score: float = 1.5, max_topics: int | None = 5,
-    title: str = "", title_boost: float = 1.25,
-) -> dict:
-    """Explainable heuristic suggestions, not a semantic classification. No
-    negation, scope or intent; not for diagnosis or profiling."""
-    if min_score < 0 or title_boost < 1:
-        raise ValueError("min_score >= 0 and title_boost >= 1 required")
-    if max_topics is not None and max_topics < 0:
-        raise ValueError("max_topics must be nonnegative or None")
+def _score_keywords(keywords: list[str], in_title: set[str], title_boost: float) -> tuple[dict, dict]:
+    """Each category's score and its evidence rows: a weak keyword is worth a quarter, a shared one splits, a title one is boosted."""
     index = _keyword_index()
     weak_set = _weak_terms()
-    functions_set = functional_categories()
-    priority = functional_priority()
-    processor = get_keyword_processor()
-    body_hits = processor.extract_keywords(normalize_text(text), span_info=True)
-    title_hits = processor.extract_keywords(normalize_text(title), span_info=True)
-    keywords = list(dict.fromkeys([k for k, _, _ in title_hits + body_hits]))
-    in_title = {k for k, _, _ in title_hits}
     scores: dict[str, float] = defaultdict(float)
     evidence: dict[str, list[dict]] = defaultdict(list)
     for keyword in keywords:
@@ -242,11 +259,46 @@ def _analyze_topics(
             evidence[category].append({
                 "keyword": keyword, "weight": round(weight, 4), "weak": weak, "in_title": keyword in in_title,
             })
-    ranked = sorted(scores, key=lambda c: (-scores[c], c.casefold()))
-    accepted = [
-        c for c in ranked
-        if scores[c] >= min_score and (any(not item["weak"] for item in evidence[c]) or len(evidence[c]) >= 2)
+    return scores, evidence
+
+
+def _span_matches(title_hits: list, body_hits: list) -> list[dict]:
+    return [
+        {"keyword": k, "start": start, "end": end, "field": field}
+        for field, hits in (("title", title_hits), ("body", body_hits))
+        for k, start, end in hits
     ]
+
+
+def _check_topic_args(min_score: float, max_topics: int | None, title_boost: float) -> None:
+    if min_score < 0 or title_boost < 1:
+        raise ValueError("min_score >= 0 and title_boost >= 1 required")
+    if max_topics is not None and max_topics < 0:
+        raise ValueError("max_topics must be nonnegative or None")
+
+
+def _accepts(score: float, evidence: list[dict], min_score: float) -> bool:
+    """A category counts at the minimum score with one strong keyword or two weak ones."""
+    return score >= min_score and (any(not item["weak"] for item in evidence) or len(evidence) >= 2)
+
+
+def _analyze_topics(
+    text: str, *, min_score: float = 1.5, max_topics: int | None = 5,
+    title: str = "", title_boost: float = 1.25,
+) -> dict:
+    """Explainable heuristic suggestions, not a semantic classification. No
+    negation, scope or intent; not for diagnosis or profiling."""
+    _check_topic_args(min_score, max_topics, title_boost)
+    functions_set = functional_categories()
+    priority = functional_priority()
+    processor = get_keyword_processor()
+    body_hits = processor.extract_keywords(normalize_text(text), span_info=True)
+    title_hits = processor.extract_keywords(normalize_text(title), span_info=True)
+    keywords = list(dict.fromkeys([k for k, _, _ in title_hits + body_hits]))
+    in_title = {k for k, _, _ in title_hits}
+    scores, evidence = _score_keywords(keywords, in_title, title_boost)
+    ranked = sorted(scores, key=lambda c: (-scores[c], c.casefold()))
+    accepted = [c for c in ranked if _accepts(scores[c], evidence[c], min_score)]
     topics = [c for c in accepted if c not in functions_set]
     functions = [c for c in accepted if c in functions_set]
     functions.sort(key=lambda c: (-scores[c], priority.index(c)))
@@ -258,11 +310,7 @@ def _analyze_topics(
         "scores": {c: round(scores[c], 4) for c in ranked},
         "evidence": {c: evidence[c] for c in ranked},
         "keywords": keywords,
-        "matches": [
-            {"keyword": k, "start": start, "end": end, "field": field}
-            for field, hits in (("title", title_hits), ("body", body_hits))
-            for k, start, end in hits
-        ],
+        "matches": _span_matches(title_hits, body_hits),
         "offset_space": "normalized_text", "abstained": not accepted,
     }
 
@@ -353,27 +401,32 @@ _EDUCATION_CONTEXT = re.compile(
 )
 
 
-def extract_entities(text: str, *, user_entities: list[dict] | None = None) -> list[dict]:
-    """Bundled institutions and the person's reviewed aliases mentioned in
-    the text; no discovery. A short university acronym needs an education
-    word nearby in the document; a user alias marked `requires_context` is
-    an unresolved candidate, never a relationship."""
-    text = normalize_text(text)
+def _check_user_entity(record: dict, entries: dict) -> str:
+    """The entity id of a reviewed user record, or an error for a malformed or colliding one."""
+    entity_id = record.get("entity_id")
+    if not isinstance(entity_id, str) or not entity_id.strip():
+        raise ValueError("reviewed user entity requires entity_id")
+    if entity_id in entries:
+        raise ValueError("user entity id collides with bundled entity id")
+    if not isinstance(record.get("label"), str) or not record["label"].strip():
+        raise ValueError("reviewed user entity requires label")
+    aliases = record.get("aliases", [])
+    if not isinstance(aliases, list) or any(not isinstance(a, str) for a in aliases):
+        raise TypeError("aliases must be a list of strings")
+    return entity_id
+
+
+def _entity_entries(user_entities: list[dict] | None) -> dict:
+    """The bundled entities plus the person's accepted, reviewed ones."""
     entries = dict(_bundled_entities())
     for record in user_entities or []:
         if record.get("status") != "accepted" or not record.get("reviewed", False):
             continue
-        entity_id = record.get("entity_id")
-        if not isinstance(entity_id, str) or not entity_id.strip():
-            raise ValueError("reviewed user entity requires entity_id")
-        if entity_id in entries:
-            raise ValueError("user entity id collides with bundled entity id")
-        if not isinstance(record.get("label"), str) or not record["label"].strip():
-            raise ValueError("reviewed user entity requires label")
-        aliases = record.get("aliases", [])
-        if not isinstance(aliases, list) or any(not isinstance(a, str) for a in aliases):
-            raise TypeError("aliases must be a list of strings")
-        entries[entity_id] = record
+        entries[_check_user_entity(record, entries)] = record
+    return entries
+
+
+def _entity_processor(entries: dict) -> KeywordProcessor:
     by_alias: dict[str, set[str]] = defaultdict(set)
     for entity_id, record in entries.items():
         for alias in record["aliases"]:
@@ -383,6 +436,30 @@ def extract_entities(text: str, *, user_entities: list[dict] | None = None) -> l
     processor = KeywordProcessor(case_sensitive=False)
     for alias, ids in by_alias.items():
         processor.add_keyword(alias, json.dumps({"alias": alias, "ids": sorted(ids)}))
+    return processor
+
+
+def _entity_mention(entity_id: str, record: dict, alias: str, ambiguous: bool, start: int, end: int) -> dict:
+    return {
+        "entity_id": entity_id, "label": record["label"],
+        "type": record.get("type", "organisation"), "alias": alias,
+        "start": start, "end": end, "offset_space": "normalized_text",
+        "resolution": "candidate_ambiguous_alias" if ambiguous
+        else "candidate_requires_context" if record.get("requires_context", False)
+        else "lexical_mention",
+        "entity_status": record.get("status", "unknown"),
+        "affiliation_inferred": False,
+    }
+
+
+def extract_entities(text: str, *, user_entities: list[dict] | None = None) -> list[dict]:
+    """Bundled institutions and the person's reviewed aliases mentioned in
+    the text; no discovery. A short university acronym needs an education
+    word nearby in the document; a user alias marked `requires_context` is
+    an unresolved candidate, never a relationship."""
+    text = normalize_text(text)
+    entries = _entity_entries(user_entities)
+    processor = _entity_processor(entries)
     context = bool(_EDUCATION_CONTEXT.search(text))
     result = []
     for payload, start, end in processor.extract_keywords(text, span_info=True):
@@ -392,16 +469,7 @@ def extract_entities(text: str, *, user_entities: list[dict] | None = None) -> l
             alias = hit["alias"]
             if record.get("type") == "university" and " " not in alias and len(alias) <= 5 and not context:
                 continue
-            result.append({
-                "entity_id": entity_id, "label": record["label"],
-                "type": record.get("type", "organisation"), "alias": alias,
-                "start": start, "end": end, "offset_space": "normalized_text",
-                "resolution": "candidate_ambiguous_alias" if len(hit["ids"]) > 1
-                else "candidate_requires_context" if record.get("requires_context", False)
-                else "lexical_mention",
-                "entity_status": record.get("status", "unknown"),
-                "affiliation_inferred": False,
-            })
+            result.append(_entity_mention(entity_id, record, alias, len(hit["ids"]) > 1, start, end))
     return result
 
 
@@ -442,6 +510,39 @@ def context_rules() -> dict:
     """The pack's 30 word-sense seed rules: specification for the phase after
     (decision 9), not executed here."""
     return _read("memorymap_context_rules.json")
+
+
+@lru_cache(maxsize=1)
+def _context_index() -> tuple[tuple[str, re.Pattern, str, tuple[re.Pattern, ...], tuple[re.Pattern, ...]], ...]:
+    """Each rule as (its term, the term's pattern, its topic, the cues for it, the cues against it), compiled once."""
+
+    def phrase(text: str) -> re.Pattern:
+        return re.compile(r"\b" + re.escape(text.casefold()) + r"s?\b")
+
+    return tuple(
+        (r["term"].casefold(), phrase(r["term"]), r["candidate_topic"], tuple(map(phrase, r["positive_cues_any"])), tuple(map(phrase, r["competing_cues_any"])))
+        for r in context_rules()["rules"]
+    )
+
+
+def in_context(text: str, hits: dict[str, list[str]]) -> dict[str, list[str]]:
+    """`hits` with the pack's word-sense rules applied, one sentence at a time (L663): a sense
+    the sentence's words argue against ("bank" beside "river") loses the phrase, a sense they
+    argue for gains it, and a word with neither is left as the pack read it. Where both
+    speak, both senses stay (the rule's `abstain_or_retain_alternatives`)."""
+    out = {topic: list(phrases) for topic, phrases in hits.items()}
+    for sentence in re.split(r"[.!?\n]+", normalize_text(text or "").casefold()):
+        for said, pattern, topic, pro, con in _context_index():
+            if not pattern.search(sentence):
+                continue
+            for_it, against = any(p.search(sentence) for p in pro), any(c.search(sentence) for c in con)
+            if for_it and said not in out.get(topic, ()):
+                out.setdefault(topic, []).append(said)
+            elif against and not for_it and said in out.get(topic, ()):
+                out[topic].remove(said)
+                if not out[topic]:
+                    del out[topic]
+    return out
 
 
 # --- reviewed vocabulary (the pack's `memorymap_lexicon.py`) ----------------

@@ -52,6 +52,12 @@
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--divider);
 }
+/* The tags field is a touch target too (L-ui-modernisation-326): 41px at 390. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .note-composer > .capture-card-tags {
+    min-height: var(--target-min);
+  }
+}
 .capture-card-colours:empty {
   display: none;
 }
@@ -60,23 +66,23 @@
   font-size: var(--text-h3);
   font-weight: 600;
 }
-/* One row under the card: the eight swatches and None. It scrolls inside itself when the card is narrower than the row and never wraps, so None is never alone on a line (INBOX 1592; None took `grid-column: 1 / -1` in a grid). The padding is room for the focus ring, which the scroller would clip. */
+/* One row under the card: the eight swatches and None. It scrolls inside itself when the card is narrower than the row and never wraps, so None is never alone on a line (INBOX 1592; None took `grid-column: 1 / -1` in a grid). The padding is room for the focus ring, which the scroller would clip: a dot's ring stands `--space-1` + 4px off it and is 2px wide (04-chat-dock-appearance.css), so 10px at 1x, and the pad was 6.4px (3.6px of the first dots' rings cut, clip685.js). */
 .capture-card-colours .swatch-picker {
   display: flex;
   flex-wrap: nowrap;
   gap: var(--space-1);
-  padding: var(--space-2);
+  /* overflow-x: auto clips both axes, so the padding holds the whole focus
+     ring: outline-offset (--space-1 + 4px) plus its 2px width, 6px past
+     --space-1 at any density. */
+  padding: calc(var(--space-1) + var(--ring-room) * 1.5);
   overflow-x: auto;
   scrollbar-width: thin;
 }
 /* 24px dots (the WCAG 2.2 floor, 2.5.8) so the nine fit the dashboard's 306px card without scrolling. */
-.capture-card-colours {
-  --swatch-dot: 1.5rem;
-}
 .capture-card-colours .swatch-option:not(.swatch-auto) {
   flex: 0 0 auto;
-  width: var(--swatch-dot);
-  height: var(--swatch-dot);
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
 }
 /* In the dashboard's Quick capture card the composer is the card's content: no second frame, and in the card's flow.
    The desktop companion's Quick note panel (desk-companion.js) takes the same card the same way (INBOX 1688). */

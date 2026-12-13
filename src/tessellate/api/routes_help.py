@@ -3,17 +3,19 @@ never touching the database, see `ai/help_chat.py` for why."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.ai import help_chat
+from tessellate.ai import chat_directives, help_chat
 from tessellate.ai.provider import ProviderError
-from tessellate.api import routes_entries
+from tessellate.api import chat_held, routes_entries
+from tessellate.api.chat_agent import stop_when_gone
 from tessellate.api.schemas import EntryCreate
 from tessellate.core import activity, deps
 from tessellate.core.deps import get_session
@@ -25,6 +27,8 @@ router = APIRouter(prefix="/help", tags=["help"])
 class HistoryTurn(BaseModel):
     role: str
     content: str = Field(max_length=help_chat.MAX_HISTORY_TURN_CHARS)
+    #: The conversation's held directives after an answer, echoed back (`api/chat_held.py`).
+    held: chat_held.HeldList = Field(default=None, max_length=chat_directives.MAX_HELD)
 
 
 class AskBody(BaseModel):
@@ -58,35 +62,76 @@ class AskBody(BaseModel):
     actions: list[str] = Field(default_factory=list, max_length=10)
 
 
+_TOPICS_CACHE: dict[str, tuple[bytes, str]] = {}
+
+
+def _slim(topic: dict) -> dict:
+    return {k: v for k, v in topic.items() if k not in ("body", "image")}
+
+
+def _haystack(topic: dict) -> str:
+    return " ".join(str(topic[k]) for k in ("title", "lead", "find", "body", "path")).lower()
+
+
 @router.get("/topics")
-def topics() -> dict:
+def topics(request: Request, slim: bool = False, q: str | None = Query(default=None, max_length=100)) -> Response:
     """Every help entry, grouped, for Settings, Help to list (INBOX 448): one
-    source for the page and the Guide, where the page used to be a copy."""
-    return help_chat.help_listing()
+    source for the page and the Guide, where the page used to be a copy.
+
+    The listing is fixed for the life of the process, so it is encoded once and
+    answered 304 to a repeat ask (L-general-120: 445 KB, built and encoded per call)."""
+    #: `slim=true` leaves out each entry's text and picture: the Settings search lists and matches the titles, leads and keywords from
+    #: 129 KB instead of 454 KB (L-general-514); the Help pane and the Guide ask for the whole.
+    #: `q` answers the Settings search for the text the slim index leaves out: the slim records of the entries holding every word of it.
+    if q is not None:
+        terms = q.lower().split()
+        found = [
+            {"title": g["title"], "topics": [_slim(t) for t in g["topics"] if all(w in _haystack(t) for w in terms)]}
+            for g in help_chat.help_listing()["groups"]
+        ]
+        return JSONResponse({"groups": [g for g in found if g["topics"]]} if terms else {"groups": []})
+    key = "slim" if slim else "full"
+    if key not in _TOPICS_CACHE:
+        listing = help_chat.help_listing()
+        if slim:
+            listing = {"groups": [{"title": g["title"], "topics": [_slim(t) for t in g["topics"]]} for g in listing["groups"]]}
+        raw = json.dumps(listing, separators=(",", ":")).encode()
+        _TOPICS_CACHE[key] = (raw, '"' + hashlib.sha1(raw).hexdigest()[:16] + '"')
+    raw, tag = _TOPICS_CACHE[key]
+    headers = {"ETag": tag, "Cache-Control": "no-cache"}
+    if request.headers.get("if-none-match") == tag:
+        return Response(status_code=304, headers=headers)
+    return Response(content=raw, media_type="application/json", headers=headers)
 
 
 @router.post("/ask")
-def ask(body: AskBody) -> dict:
-    try:
-        return help_chat.answer(
-            body.question,
-            deps.get_model_manager().for_feature("guide"),
-            deps.get_ollama(),
-            history=[turn.model_dump() for turn in body.history],
-            tab=body.tab,
-            context=body.context,
-            actions=body.actions,
-        )
-    except ProviderError as exc:
-        #: A closed tab or a model that failed: the model call was cut, which is
-        #: not a server fault. The app's own help answers, with no traceback
-        #: in the log (audit 1030 A40).
-        logging.getLogger("tessellate.help").info("help/ask: the model call ended: %s", exc)
-        return help_chat.offline_answer(body.question, body.tab, body.context)
+def ask(body: AskBody, session: Session = Depends(get_session)) -> dict:
+    history = [turn.model_dump(exclude_none=True) for turn in body.history]
+
+    def answered(question: str) -> dict:
+        try:
+            return help_chat.answer(
+                question,
+                deps.get_model_manager().for_feature("guide"),
+                deps.get_ollama(),
+                history=history,
+                tab=body.tab,
+                context=body.context,
+                actions=body.actions,
+            )
+        except ProviderError as exc:
+            #: A closed tab or a model that failed: the model call was cut, which is
+            #: not a server fault. The app's own help answers, with no traceback
+            #: in the log (audit 1030 A40).
+            logging.getLogger("tessellate.help").info("help/ask: the model call ended: %s", exc)
+            return help_chat.offline_answer(question, body.tab, body.context)
+
+    #: Held directives, the stream's own hook in one piece (`api/chat_held.py`).
+    return chat_held.guide_once(body.question, history, session, answered)
 
 
 @router.post("/ask/stream")
-def ask_stream(body: AskBody) -> StreamingResponse:
+def ask_stream(body: AskBody, session: Session = Depends(get_session)) -> StreamingResponse:
     """The same turn as `/ask`, delivered as it is written.
 
     Reported of the Guide: the reply "will be blurted out really fast like it
@@ -102,20 +147,27 @@ def ask_stream(body: AskBody) -> StreamingResponse:
     can be taught both.
     """
 
-    def lines():
-        for event in help_chat.answer_stream(
-            body.question,
+    history = [turn.model_dump(exclude_none=True) for turn in body.history]
+
+    def answered(question: str):
+        return help_chat.answer_stream(
+            question,
             deps.get_model_manager().for_feature("guide"),
             deps.get_ollama(),
-            history=[turn.model_dump() for turn in body.history],
+            history=history,
             tab=body.tab,
             context=body.context,
             actions=body.actions,
-        ):
+        )
+
+    def lines():
+        #: Held directives, one hook (`api/chat_held.py`).
+        for event in chat_held.guide(body.question, history, session, answered):
             yield json.dumps(event) + "\n"
 
+    stop = activity.StopEvent()
     return StreamingResponse(
-        activity.tracked_stream("generation", "Answering in the Guide", lines(), stopped_line=activity.STOPPED_DONE),
+        stop_when_gone(stop, activity.tracked_stream("generation", "Answering in the Guide", lines(), stop_event=stop, stopped_line=activity.STOPPED_DONE)),
         media_type="application/x-ndjson",
         headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"},
     )

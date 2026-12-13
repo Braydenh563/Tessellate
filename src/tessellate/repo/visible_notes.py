@@ -39,3 +39,39 @@ def by_ids(session: Session, ids: Iterable[int]) -> list:
 def recent(session: Session, *, limit: int) -> list:
     """(id, content) of the newest visible notes: what an overview with no topic tells."""
     return session.execute(select(Entry.id, Entry.content).where(*_visible()).order_by(Entry.id.desc()).limit(limit)).all()
+
+
+def all_rows(session: Session, *, boards: bool | None = None) -> list[Entry]:
+    """Every visible entry (runs read their notes, L-chat-629); `boards` True keeps boards only (L-chat-636)."""
+    query = select(Entry).where(*_visible())
+    if boards is not None:
+        query = query.where(Entry.is_board == boards)  # noqa: E712
+    return list(session.scalars(query).all())
+
+
+def content_of(session: Session, note_id: int) -> str | None:
+    """The text of one visible note (not a board either: the note tools' floor), or None."""
+    return session.scalar(
+        select(Entry.content).where(Entry.id == note_id, *_visible(), Entry.is_board == False)  # noqa: E712
+    )
+
+
+def written(session: Session, ids: Iterable[int]) -> dict[int, tuple[str, object]]:
+    """`{id: (content, created_at)}` for the visible notes among `ids`, for a quoted answer's sources."""
+    rows = session.execute(select(Entry.id, Entry.content, Entry.created_at).where(Entry.id.in_(list(ids)), *_visible()))
+    return {row.id: (row.content or "", row.created_at) for row in rows}
+
+
+def facets(session: Session, ids: Iterable[int]) -> dict[int, tuple[str, object]]:
+    """`{id: (stored tags JSON, created_at)}` of the visible notes among `ids`: why two notes sit together."""
+    rows = session.execute(select(Entry.id, Entry.tags, Entry.created_at).where(Entry.id.in_(list(ids)), *_visible()))
+    return {row.id: (row.tags or "[]", row.created_at) for row in rows}
+
+
+def matching(session: Session, like: str, *, limit: int) -> list[Entry]:
+    """Visible notes whose text matches the escaped LIKE pattern `like`, newest first.
+
+    A private note is encrypted at rest, so its content would not match anyway;
+    the floor is here so that stays true by decision rather than by side effect."""
+    query = select(Entry).where(*_visible(), Entry.content.ilike(like, escape=LIKE_ESCAPE))
+    return list(session.scalars(query.order_by(Entry.id.desc()).limit(limit)))

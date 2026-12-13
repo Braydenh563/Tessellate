@@ -1,9 +1,11 @@
 """UX audit 1018 (uxfix2): source-level guards for the six findings."""
+from tests._app_js import frontend_text
 from pathlib import Path
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
-INDEX = (ROOT / "frontend/index.html").read_text()
-MAP_JS = (ROOT / "frontend/js/whiteboard-map.js").read_text()
+INDEX = index_html_text()
+MAP_JS = frontend_text("whiteboard-map.js")
 
 
 def test_empty_map_shows_one_empty_state():
@@ -14,7 +16,7 @@ def test_empty_map_shows_one_empty_state():
 
 
 def test_boards_picker_drops_default_row_while_gallery_counts_none():
-    wb = (ROOT / "frontend/js/whiteboard.js").read_text() + (ROOT / "frontend/js/boards-gallery.js").read_text()  # the gallery split out (INBOX 1772)
+    wb = frontend_text("whiteboard.js") + (ROOT / "frontend/js/boards-gallery.js").read_text()  # the gallery split out (INBOX 1772)
     assert "audit 1018, item 11" in wb
     assert "onCanvas" in wb
 
@@ -23,20 +25,22 @@ PALETTE = (ROOT / "frontend/js/app-palette.js").read_text()
 
 
 def test_palette_offers_three_matching_notes_after_commands():
-    assert "PALETTE_NOTE_ROWS = 3" in PALETTE
+    # The rows moved to palette-objects.js (L-general-177); the count stays three.
+    assert "PALETTE_NOTE_ROWS = 3" in (ROOT / "frontend/js/palette-objects.js").read_text()
     # Commands first, then the notes, then the hand-off row; a typed sentence
     # (more than two words) leads with the notes instead, and the notes are
     # never in both places (`sentence ? noteRows : []` before, `[] : noteRows` after).
     assert "...(sentence ? noteRows : []), ...shownCommands, ...(sentence ? [] : noteRows), handoff" in PALETTE
-    assert "kind=note&limit=${PALETTE_NOTE_ASK}" in PALETTE
+    # L-general-177: the box asks every kind, so no `kind=note` narrows the request.
+    assert "&limit=${PALETTE_NOTE_ASK}" in PALETTE and "kind=note&limit=${PALETTE_NOTE_ASK}" not in PALETTE
 
 
 def test_palette_focuses_before_it_draws_the_catalogue():
-    body = PALETTE.split("async function openPalette()")[1].split("function closePalette")[0]
+    body = PALETTE.split("async function openPalette(opts)")[1].split("function closePalette")[0]
     assert body.index('$("palette-input").focus()') < body.index("renderPalette($(\"palette-input\").value)")
     assert "requestAnimationFrame" not in body
     # A late usage answer must not draw 108 rows into a closed palette.
-    assert 'classList.contains("hidden")) renderPalette("")' in body
+    assert 'classList.contains("hidden")) return;' in body and 'renderPalette("", next)' in body
 
 
 def test_system_log_lines_do_not_count_as_unread():

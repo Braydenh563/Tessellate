@@ -44,8 +44,9 @@ def test_a_drag_move_and_an_arrow_key_read_no_box() -> None:
     assert "size.pane = px;" in apply, "and the next step starts from the column just set"
     move = _code(_block(SPLIT, 'handle.addEventListener("pointerdown"'))
     # The press measures once; the move it installs reads nothing.
-    assert move.count("measure();") == 1 and move.index("measure();") < move.index("const move =")
-    assert not READS.search(move[move.index("const move =") :]), "a pointermove of the drag reads no box"
+    # The loop moved to the shared grip drag (L335); what each move runs is the callback.
+    assert move.count("measure();") == 1 and move.index("measure();") < move.index("trackSeparatorValue.drag(")
+    assert not READS.search(move[move.index("trackSeparatorValue.drag(") :]), "a pointermove of the drag reads no box"
     keys = _code(_block(SPLIT, 'handle.addEventListener("keydown"'))
     assert not READS.search(keys) and "const now = size.pane;" in keys
 
@@ -54,9 +55,13 @@ def test_the_widths_are_measured_where_something_else_may_have_moved_them() -> N
     measure = _block(SPLIT, "const measure = () =>")
     for box in ("body", "handle", "S.pane"):
         assert box in measure
+    #: L-ui-modernisation-401: the class and the bound are `fitTight`, which the resize phase runs as the job's write
+    #: after its read (`measure`); a reset and a view change still measure and then fit, in `tight`.
     tight = _code(_block(SPLIT, "const tight = () =>"))
-    assert tight.index("measure();") < tight.index("size.pane < TIGHT"), "a resize, a reset and a view change measure first"
-    assert 'window.addEventListener("resize", tight);' in SPLIT
+    assert tight.index("measure();") < tight.index("fitTight();"), "a resize, a reset and a view change measure first"
+    assert "size.pane < TIGHT" in _code(_block(SPLIT, "const fitTight = () =>"))
+    #: L-ui-modernisation-401: a resize is a job in the one phase (prefs.js): `measure` its read, the class its write.
+    assert "read: () => (body.isConnected ? (measure(), true) : stop())," in SPLIT and "write: (live) => live && fitTight()," in SPLIT
 
 
 def test_the_shelf_button_reads_then_writes_in_a_task_after_a_drawn_frame() -> None:
@@ -134,3 +139,14 @@ def test_the_edges_settle_follows_the_overlay_draw_and_the_ring_follows_its_boxe
     assert "(S.fig.afterpaint ||= []).push(ring);" in MULTI and "(S.fig.onpaint ||= []).push(ring)" not in MULTI
     ring = _code(_block(MULTI, "const ring = () =>"))
     assert not READS.search(ring) and "scrollIntoView" not in ring, "the ring only toggles a class"
+
+
+def test_the_shared_grip_drag_is_defined_and_reads_no_box() -> None:
+    """L335 folded three drag loops into `trackSeparatorValue.drag` and left it
+    undefined: every grip drag threw on press. The helper exists, cleans up on
+    release and cancel, and reads no box itself."""
+    sheets = (JS / "documents-view.js").read_text(encoding="utf-8")
+    drag = _code(_block(sheets, "trackSeparatorValue.drag = (move, after) =>"))
+    assert not READS.search(drag)
+    for kind in ("pointermove", "pointerup", "pointercancel"):
+        assert f'window.removeEventListener("{kind}"' in drag

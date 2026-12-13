@@ -18,8 +18,9 @@ def test_tag_popover_closes_instead_of_replacing_when_its_card_was_rerendered():
 
 def test_constellation_repaints_after_a_resize_even_when_resting():
     src = frontend_text("dash-art.js")
-    body = src[src.index("const resync = (entries)"):]
-    body = body[: body.index("const observer")]
+    #: The resize moved onto the shared observer (`observeSize` job, 4ac6b039c): resync takes the read width, not entries.
+    body = src[src.index("const resync = ("):]
+    body = body[: body.index("observeSize(holder")]
     assert body.index("p.resizeCanvas") < body.index("scene(")
 
 

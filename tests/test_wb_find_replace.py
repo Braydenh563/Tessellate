@@ -5,6 +5,7 @@ nothing could be replaced. Find now reads labels; Replace all rewrites text
 boxes, shape labels and connector labels in one undo step (a card is a note,
 edited in the note). The browser half is `scratchpad/ui-sweeps/wbreplace.js`."""
 
+from tests._app_js import frontend_text
 import json
 import shutil
 import subprocess
@@ -13,7 +14,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+WB = frontend_text("whiteboard.js")
 
 
 def _function(name: str) -> str:
@@ -78,8 +79,15 @@ def test_the_find_bar_sits_above_the_format_panel():
     # The Format panel's rules moved to the board's lazy sheet (INBOX 1510a).
     css = "".join((ROOT / "frontend" / "css" / f).read_text(encoding="utf-8") for f in ("07-whiteboard-misc.css", "library-lazy.css"))
 
+    # A level is a number or `calc(var(--layer-raised) +/- n)` (L-ui-modernisation-263).
+    raised = int(re.search(r"--layer-raised:\s*(\d+);", (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")).group(1))
+
     def z(selector: str) -> int:
-        return int(re.search(r"\n" + re.escape(selector) + r" \{[^}]*?z-index: (\d+);", css).group(1))
+        value = re.search(r"\n" + re.escape(selector) + r" \{[^}]*?z-index: (\d+|calc\(var\(--layer-raised\) [+-] \d+\));", css).group(1)
+        if value.isdigit():
+            return int(value)
+        sign, n = re.search(r"([+-]) (\d+)", value).groups()
+        return raised + int(n) * (1 if sign == "+" else -1)
 
     assert z(".wb-search-bar") > z(".wb-format")
 

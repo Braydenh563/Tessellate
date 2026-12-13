@@ -7,6 +7,7 @@ never quietly reopens it. Static, because the suite cannot run the DOM.
 """
 from pathlib import Path
 from tests._app_js import app_js_text
+from tests._app_js import frontend_text
 
 FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
 def test_markdown_links_go_through_the_scheme_allow_list():
@@ -36,6 +37,6 @@ def test_a_bookmark_row_goes_through_the_same_allow_list():
     database. `library.js` sets `link.href` straight from the saved URL;
     it must run it through the same `safeHref()` the markdown renderer
     uses, not a second, possibly-different check."""
-    src = (FRONTEND / "js" / "library.js").read_text(encoding="utf-8")
+    src = frontend_text("library.js")
     assert "link.href = safeHref(bookmark.url)" in src
     assert "link.href = bookmark.url" not in src

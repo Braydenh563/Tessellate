@@ -11,6 +11,7 @@ skill run emits, so `chat-agent.js` reuses `startPlan`.
 from __future__ import annotations
 
 from tessellate.ai import agent
+from tessellate.ai import agent_policy
 from tests._app_js import app_js_text
 
 
@@ -103,7 +104,7 @@ def test_a_skill_step_keeps_its_own_card(monkeypatch, app_state):
 def test_running_out_of_rounds_ends_the_card_on_the_wrap_up(monkeypatch, app_state):
     events = _run(monkeypatch, [_call(1), _call(2), _call(3)], max_rounds=2, earned_rounds=0)
     _plan, rows, states = _card(events)
-    assert rows[-1] == agent.TURN_ROW_WRAP_UP
+    assert rows[-1] == agent_policy.TURN_ROW_WRAP_UP
     assert "running" not in states
 
 

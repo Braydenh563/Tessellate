@@ -37,9 +37,10 @@ import pytest
 
 from tessellate.core import pdfpages
 from tests.test_pdfpages import ONE_PAGE_PDF
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARY = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+LIBRARY = frontend_text("library.js")
 PDFPAGES_SRC = (ROOT / "src" / "tessellate" / "core" / "pdfpages.py").read_text(encoding="utf-8")
 ROUTES = (ROOT / "src" / "tessellate" / "api" / "routes_files.py").read_text(encoding="utf-8")
 

@@ -13,6 +13,15 @@ from datetime import timedelta
 from tessellate.api import routes_insights
 from tessellate.core import deps
 from tessellate.core.database import Entry, utcnow
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+from tests._app_js import frontend_text
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 def _save(client, content, **extra):
@@ -48,6 +57,21 @@ def test_stats_leave_drafts_out_like_the_notes_list(client):
     assert body["total_entries"] == 1
     assert body["categories"] == [{"name": "Alpha", "count": 1}]
     assert body["per_day"][-1] == 1
+
+
+def test_stats_name_the_oldest_notes_day(client):
+    """L-world-class-352: Ask's as-of slider spans from the oldest note, so the stats say which day that is."""
+    assert client.get("/insights/stats").json()["oldest_day"] is None
+    _save(client, "fresh note")
+    session = deps.get_db().session()
+    try:
+        old = Entry(content="three weeks back", tags="[]")
+        old.created_at = utcnow() - timedelta(days=21)
+        session.add(old)
+        session.commit()
+    finally:
+        session.close()
+    assert client.get("/insights/stats").json()["oldest_day"] == (utcnow() - timedelta(days=21)).date().isoformat()
 
 
 def test_on_this_day_resurfaces_old_notes(client):
@@ -385,9 +409,8 @@ def test_dashboard_layout_narrowed_widgets_persist(client):
 
 
 def test_the_dashboard_honours_a_narrowed_default_wide_widget():
-    from pathlib import Path
 
-    src = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "dashboard.js").read_text(encoding="utf-8")
+    src = frontend_text("dashboard.js")
     assert ".filter((n) => !(saved.narrow || []).includes(n))" in src
     toggle = src[src.index("async function toggleDashWidgetWide(name) {"):]
     toggle = toggle[: toggle.index("\n}\n")]

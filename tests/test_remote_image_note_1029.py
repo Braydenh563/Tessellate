@@ -8,6 +8,7 @@ the drawing needs a browser (numbers in the commit, from scratchpad/ui-sweeps).
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -16,6 +17,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import _js_scope
+
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
 
@@ -23,7 +26,7 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not avai
 
 
 def _decl(path: str, name: str) -> str:
-    text = (JS / path).read_text(encoding="utf-8")
+    text = _js_scope.unwrapped(frontend_text(path))
     start = re.search(rf"^function {name}\(", text, re.M).start()
     return text[start : text.index("\n}\n", start) + 2]
 
@@ -60,7 +63,7 @@ def test_the_image_notes_share_one_class() -> None:
     css = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "css").glob("*.css"))
     assert ".entry-image-note {" in css
     assert "entry-inline-image-deleted" not in css
-    assert "entry-inline-image-deleted" not in (JS / "notes-list.js").read_text(encoding="utf-8")
+    assert "entry-inline-image-deleted" not in frontend_text("notes-list.js")
 
 
 def test_no_other_thumbnail_asks_the_web_either() -> None:
@@ -70,7 +73,7 @@ def test_no_other_thumbnail_asks_the_web_either() -> None:
     attachment or no thumbnail."""
     row = _decl("dashboard.js", "noteRowImage")
     assert "!isRemoteImage(embedded.url)" in row
-    card = (JS / "library.js").read_text(encoding="utf-8")
+    card = frontend_text("library.js")
     assert "!isRemoteImage(item.thumb_url)" in card
 
 
@@ -81,5 +84,5 @@ def test_the_picker_preview_and_the_board_card_skip_a_remote_picture_too() -> No
     logged a CSP error; both now fall through (an attachment, or no picture)."""
     pick = _decl("note-pick-preview.js", "notePickThumb")
     assert "isRenderableUrl(inline[1]) && !isRemoteImage(inline[1])" in pick
-    board = (JS / "whiteboard.js").read_text(encoding="utf-8")
+    board = frontend_text("whiteboard.js")
     assert "entry.thumb_url && !isRemoteImage(entry.thumb_url)" in board

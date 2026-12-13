@@ -1,4 +1,5 @@
 // The note connections rail (WORLD_CLASS_PLAN D2), measured at four widths.
+// Seed: seed.js, seed-timeline.js, then seed-links.js (its pairs name seed-timeline notes).
 //
 // At 1440 and 1280 (the rail's widths, NOTES_RAIL_MIN_WIDTH in notes-list.js):
 //   1. with notes in the list the rail is there, for the note in view (INBOX 571);
@@ -136,6 +137,8 @@ async function focusLinkedNote(page) {
         check(`${width}: no rail below 1280, with a note selected`, id != null && !s1.shown, `note ${id}, shown ${s1.shown}`);
         const sheet = await page.evaluate(async (nid) => {
           const entry = allEntries.find((e) => e.id === nid);
+          //: connections.js is lazy (entry-menu.js loads it the same way).
+          await lazyScript('/js/connections.js');
           await openConnections('entries', nid, entry.title || '');
           const o = document.getElementById('connections-overlay');
           const r = { open: !o.classList.contains('hidden'), rows: o.querySelectorAll('button.connection-row').length };

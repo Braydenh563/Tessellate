@@ -6,15 +6,17 @@ with `/graph` held 1.5 s: no line at 200 ms, `aria-busy="true"` and the
 the map was in."""
 
 from pathlib import Path
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parents[1]
-JS = (ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8")
+JS = canvas_text()
 CSS = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
 
 
 def test_a_slow_reload_marks_the_count_busy_and_clears_it():
     start = JS.index("const stats = s.shown ? document.getElementById(\"graph-stats\") : null;")
-    block = JS[start : start + 400]
+    #: To the failure branch, however long the read line grows (L-graph-58 made it share the dashboard's read).
+    block = JS[start : JS.index("if (!data)", start) + 10]
     assert 'setAttribute("aria-busy", "true"), 400)' in block
     assert "clearTimeout(slow);" in block and 'stats?.removeAttribute("aria-busy");' in block
     # Cleared before either outcome is handled, so a failed read clears it too.

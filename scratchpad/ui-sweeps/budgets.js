@@ -4,11 +4,19 @@
 // document). Prints one JSON line; RUNS=n repeats each interaction.
 //
 //   BASE=http://127.0.0.1:8852 BOARD=504 DOC=6 PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers node scratchpad/ui-sweeps/budgets.js
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
+const { fillLock } = require('./lib.js');
 const m = require('../../tests-e2e/budget-measure.js');
 const BASE = process.env.BASE || 'http://127.0.0.1:8852';
 const PW = 'testpassword123';
 const RUNS = +(process.env.RUNS || 5);
+// The board and document timings wait for 500 objects on the seeded board; on any other notebook they
+// wait for ever and the sweep sat at the 150 s cap. Without the seeded ids there is nothing to measure,
+// so say so at once instead.
+if (!process.env.BOARD || !process.env.DOC) {
+  console.log('SKIP budgets: BOARD and DOC name the seeded board and document (scratchpad/budgets-seed.py); no seeded notebook, nothing to measure');
+  process.exit(0);
+}
 const INIT = () => { try { localStorage.setItem('theme', 'light'); localStorage.setItem('onboardingDone', '1'); localStorage.setItem('tourDone', '1'); localStorage.setItem('nm-buddy-hint', 'done'); } catch (e) {} };
 
 (async () => {
@@ -18,13 +26,13 @@ const INIT = () => { try { localStorage.setItem('theme', 'light'); localStorage.
   const page = await ctx.newPage();
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#lock-password', { state: 'visible', timeout: 30000 });
-  await page.fill('#lock-password', PW);
-  await page.click('#lock-submit');
+  await fillLock(page, PW);
   await page.waitForFunction(() => !!localStorage.getItem('token'), null, { timeout: 30000 });
   const dismiss = async () => page.evaluate(() => { for (const id of ['onboarding-overlay']) { const o = document.getElementById(id); if (o) o.classList.add('hidden'); } const d = document.querySelector('#recovery-key-dialog[open]'); if (d) d.close(); });
   await page.waitForTimeout(6000); await dismiss();
   const dontCheck = page.locator('.confirm-overlay button', { hasText: "Don't check" });
-  if (await dontCheck.isVisible().catch(() => false)) await dontCheck.click();
+  //: The update-check question can arrive after the six-second settle; wait for it rather than glance once.
+  await dontCheck.waitFor({ state: 'visible', timeout: 12000 }).then(() => dontCheck.click()).catch(() => {});
   await page.waitForTimeout(1000);
   const state = await ctx.storageState();
   const out = { runs: RUNS, boot: [] };

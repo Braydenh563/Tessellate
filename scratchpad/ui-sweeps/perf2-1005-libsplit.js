@@ -36,6 +36,24 @@ const { boot } = require("./lib.js");
     docsList: document.querySelectorAll("#library-docs-list > *").length,
     boards: document.querySelectorAll("#library-view-whiteboard *").length,
   })) });
+  //: L-ui-modernisation-212: a 300-item board opens on the lazy editors; seeded the way wb500perf.js
+  //: does, then opened cold, so the step reads its requests, script time, long tasks and objects drawn.
+  out.push(await step("open a 300-item board", () => page.evaluate(async () => {
+    window.__lt = 0;
+    new PerformanceObserver((l) => { window.__lt += l.getEntries().length; }).observe({ entryTypes: ["longtask"] });
+    const made = await (await api("/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: "perf2 300", type: "board" }) })).json();
+    const jobs = [];
+    for (let i = 0; i < 300; i++) {
+      jobs.push(api("/whiteboard/objects", { method: "POST", body: JSON.stringify({
+        kind: "text", data: { content: `Item ${i}` }, board_id: made.id, x: (i % 18) * 220, y: Math.floor(i / 18) * 110, z: 1, width: 180, height: 70 }) }));
+      if (jobs.length >= 25) await Promise.all(jobs.splice(0));
+    }
+    await Promise.all(jobs);
+    window.__t0 = performance.now();
+    await openWhiteboardBoard(made.id);
+    window.__openMs = Math.round(performance.now() - window.__t0);
+  }), 3500));
+  out.push({ board300: await page.evaluate(() => ({ objects: (wbState.objects || []).length, openMs: window.__openMs, longTasks: window.__lt })) });
   out.push(await step("files sub-tab", () => page.evaluate(() => {
     document.querySelector('#library-subtabs [data-media-kind="files"]').click();
   })));

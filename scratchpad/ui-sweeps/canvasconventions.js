@@ -33,6 +33,8 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
   await page.click('#library-subtabs [data-target="library-view-whiteboard"]');
   await wait(1200);
   await page.evaluate(async () => {
+    // The board code is its own lazy bundle (idle-loaded after the gallery), so a fresh notebook asks for it.
+    await ensureModule("boards");
     const v = document.getElementById("library-view-whiteboard");
     for (const s of document.querySelectorAll('[id^="library-view-"]')) s.classList.toggle("hidden", s !== v);
     await initWhiteboard();
@@ -48,7 +50,8 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     const o = (wbState.nodes || []).find((x) => x.id === id);
     return o ? { x: o.x, y: o.y, r: o.rotation || 0 } : null;
   }, id);
-  const undoDepth = () => page.evaluate(() => wbUndoStack.length);
+  // whiteboard-undo.js keeps the stacks private; wbStacks reads the open board's at the moment of use.
+  const undoDepth = () => page.evaluate(() => wbStacks.undo.length);
   const counts = () => page.evaluate(() => ({
     objects: (wbState.objects || []).length,
     sketches: (wbState.sketches || []).length,
@@ -584,13 +587,14 @@ const near = (a, b, tol = 1.5) => a != null && b != null && Math.abs(a - b) <= t
     const taught = await page.evaluate(() => {
       //: The board's keys are its help sheet now (INBOX 566), drawn from the
       //: command table; " + " and "+" read the same.
-      wbRenderHelpSheet("");
+      wbOpenHelpSheet();
       const flat = (t) => t.replace(/\s+/g, " ").replace(/ ?\+ ?/g, "+");
       const help = flat(document.getElementById("wb-help-sections")?.textContent || "");
       const wanted = ["Alt + drag", "Shift + drag", "Shift + corner", "Ctrl+0", "Shift+1", "Shift + arrows",
         "Ctrl + Shift + G", "paste at the pointer", "Cancel a drag", "upright again", "Label a line"].map(flat);
       const grip = document.querySelector(".wb-rotate-handle")?.title || "";
       const resize = document.querySelector(".wb-resize-handle")?.title || "";
+      document.getElementById('wb-help-overlay')?.classList.add('hidden');
       return { missing: wanted.filter((w) => !help.includes(w)), grip, resize };
     });
     check("the board's help names every convention", taught.missing.length === 0, taught.missing.join(", ") || "all named");

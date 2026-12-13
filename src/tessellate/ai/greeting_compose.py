@@ -95,11 +95,14 @@ def _context_phrases(facts: NotebookFacts, slot: str) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     if facts.total == 0:
         return [("A blank page awaits", "."), ("Your first note is waiting", ".")]
+    #: The headline greets and counts nothing: "Open goals: 2, Brayden." and
+    #: "It has been 6 days since your last note" read as a report, not a
+    #: welcome (the owner 2026-12-06, L-chat-302). The sub line has the counts.
     if facts.days_since_last is not None and facts.days_since_last >= 3:
-        out.append((f"It has been {facts.days_since_last} days since your last note", "."))
+        out.append(("Welcome back", "."))
         out.append(("Good to have you back", "."))
     if facts.streak >= 3:
-        out.append((f"Day {facts.streak} of your writing streak", "."))
+        out.append(("Your streak is still going", "."))
     if facts.today >= 3:
         out.append(("Busy day so far", "."))
         #: The sub line under the greeting says how many; the headline must not.

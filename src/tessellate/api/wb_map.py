@@ -10,18 +10,18 @@ from __future__ import annotations
 import json
 import re
 
+from tessellate.repo import whiteboard as whiteboard_repo
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from tessellate.core.database import WhiteboardObject
 from tessellate.core import events
 from tessellate.entry.manager_text import extract_title
-from sqlalchemy import func, select
 from tessellate.core.deps import get_session
 from tessellate.api.wb_model import Coord, MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, MAX_OBJECT_TEXT_CHARS, WhiteboardObjectData, WhiteboardObjectOut, _object_to_out
 from tessellate.core.events import object_state as _object_state
 from tessellate.api.wb_tree import MAP_COL, MAP_ROW, MAP_STYLE_FIELDS, MAX_IMPORT_CHARS, MAX_MAP_DEPTH, MapTreeOut, _build_tree, _cross_links, _map_kind_ok, _map_objects, _object_data, _require_reference
-from tessellate.api.wb_board import _board_entry, _board_filter, _board_numbered, _board_settings, _board_theme, _require_board
+from tessellate.api.wb_board import _board_entry, _board_numbered, _board_settings, _board_theme, _require_board
 from tessellate.api.wb_preview import _board_palette
 from tessellate.api.wb_import import _parse_markdown_outline, _place_map_nodes
 
@@ -68,6 +68,12 @@ class MapNodeCreate(BaseModel):
     x: Coord | None = None
     y: Coord | None = None
     color: str | None = Field(default=None, max_length=20)
+    #: The size the client already measured it at. Omitted, the column's
+    #: 200 x 120 default: a one-line topic the app drew 56 tall was stored 120,
+    #: so its Redo (which sends the drawn size) never matched the add (undo
+    #: sweep 2026-11-30).
+    width: float | None = Field(default=None, ge=20, le=4000)
+    height: float | None = Field(default=None, ge=20, le=4000)
 
 
 def _next_position(
@@ -80,16 +86,7 @@ def _next_position(
     use, so a map built by hand, by import and by the agent does not read as
     three different tools' opinions. Roots stack down the left edge.
     """
-    siblings = db.scalars(
-        select(func.count())
-        .select_from(WhiteboardObject)
-        .where(
-            _board_filter(WhiteboardObject, board_id),
-            WhiteboardObject.parent_id == parent.id
-            if parent is not None
-            else WhiteboardObject.parent_id.is_(None),
-        )
-    ).one()
+    siblings = whiteboard_repo.sibling_count(db, board_id, parent.id if parent is not None else None)
     if parent is None:
         return 0.0, float(siblings) * MAP_ROW
     return float(parent.x) + MAP_COL, float(parent.y) + float(siblings) * MAP_ROW
@@ -117,7 +114,7 @@ def create_map_node(
 
     parent = None
     if body.parent_id is not None:
-        parent = db.get(WhiteboardObject, body.parent_id)
+        parent = whiteboard_repo.object_by_id(db, body.parent_id)
         # Scoped to the board it claims, the rule this module opens with. A
         # parent on another board would build a tree spanning two boards,
         # which renders on neither.
@@ -144,9 +141,9 @@ def create_map_node(
         y=y,
         z=1,
         parent_id=parent.id if parent is not None else None,
+        **{k: v for k, v in (("width", body.width), ("height", body.height)) if v is not None},
     )
-    db.add(obj)
-    db.flush()  # so the event can name the node's id
+    whiteboard_repo.add_row(db, obj)  # flushed so the event can name the node's id
     events.record(
         db,
         "created",
@@ -208,7 +205,7 @@ def paste_map_outline(
     _require_board(db, board_id)
     parent = None
     if body.parent_id is not None:
-        parent = db.get(WhiteboardObject, body.parent_id)
+        parent = whiteboard_repo.object_by_id(db, body.parent_id)
         if parent is None or parent.board_id != board_id:
             raise HTTPException(status_code=404, detail="That node is not on this board.")
     _, parsed = _parse_markdown_outline(_outline_from_paste(body.text))
@@ -250,14 +247,7 @@ def _is_descendant(
     frontier = [node_id]
     depth = 0
     while frontier and depth < MAX_MAP_DEPTH:
-        children = list(
-            db.scalars(
-                select(WhiteboardObject.id).where(
-                    WhiteboardObject.parent_id.in_(frontier),
-                    _board_filter(WhiteboardObject, board_id),
-                )
-            )
-        )
+        children = whiteboard_repo.child_ids(db, board_id, frontier)
         if candidate_id in children:
             return True
         frontier = [child for child in children if child not in seen]
@@ -282,7 +272,7 @@ def move_map_node(
     stopped rendering.
     """
     _require_board(db, board_id)
-    node = db.get(WhiteboardObject, node_id)
+    node = whiteboard_repo.object_by_id(db, node_id)
     if node is None or node.board_id != board_id:
         raise HTTPException(
             status_code=404, detail="That node is not on this board."
@@ -297,7 +287,7 @@ def move_map_node(
                 status_code=422,
                 detail="A node can't be its own parent.",
             )
-        parent = db.get(WhiteboardObject, body.parent_id)
+        parent = whiteboard_repo.object_by_id(db, body.parent_id)
         if parent is None or parent.board_id != board_id:
             raise HTTPException(
                 status_code=404,
@@ -346,12 +336,7 @@ class MapNodesMove(BaseModel):
 
 def _parent_map(db: Session, board_id: int) -> dict[int, int | None]:
     """Every node on the board as `id -> parent_id`, in one query."""
-    rows = db.execute(
-        select(WhiteboardObject.id, WhiteboardObject.parent_id).where(
-            _board_filter(WhiteboardObject, board_id)
-        )
-    ).all()
-    return {row[0]: row[1] for row in rows}
+    return whiteboard_repo.parent_map(db, board_id)
 
 
 def _first_cycle(parents: dict[int, int | None], changed: set[int]) -> int | None:
@@ -383,6 +368,81 @@ def _first_cycle(parents: dict[int, int | None], changed: set[int]) -> int | Non
     return None
 
 
+def _unique_move_ids(moves) -> set[int]:
+    """The ids a batch moves, refused when one is in it twice."""
+    seen_ids: set[int] = set()
+    for move in moves:
+        if move.id in seen_ids:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Node {move.id} is in this batch twice; each node moves once.",
+            )
+        seen_ids.add(move.id)
+    return seen_ids
+
+
+def _check_new_parent(move, parents: dict) -> None:
+    """A new parent is another node on this board (None is the root)."""
+    if move.parent_id is None:
+        return
+    if move.parent_id == move.id:
+        raise HTTPException(status_code=422, detail="A node can't be its own parent.")
+    if move.parent_id not in parents:
+        raise HTTPException(status_code=404, detail="That node is not on this board.")
+
+
+def _checked_batch(db: Session, board_id: int, moves) -> dict:
+    """The batch's nodes by id once every id, parent and the resulting shape has been checked; raises before any write."""
+    seen_ids = _unique_move_ids(moves)
+    nodes = {node.id: node for node in whiteboard_repo.objects_among(db, board_id, seen_ids)}
+    if seen_ids - set(nodes):
+        raise HTTPException(status_code=404, detail="That node is not on this board.")
+
+    parents = _parent_map(db, board_id)
+    reparented: set[int] = set()
+    for move in moves:
+        if not move.reparent:
+            continue
+        _check_new_parent(move, parents)
+        parents[move.id] = move.parent_id
+        reparented.add(move.id)
+
+    offender = _first_cycle(parents, reparented)
+    if offender is not None:
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"That would make node {offender} a descendant of itself. "
+                "Move the branch out first."
+            ),
+        )
+    return nodes
+
+
+def _apply_moves(nodes: dict, moves) -> tuple[list, list[dict]]:
+    """Write each move onto its node; returns the nodes in request order and their states from before."""
+    out: list = []
+    before_states: list[dict] = []
+    for move in moves:
+        node = nodes[move.id]
+        before_states.append(_object_state(node))
+        if move.reparent:
+            node.parent_id = move.parent_id
+        if move.x is not None:
+            node.x = move.x
+        if move.y is not None:
+            node.y = move.y
+        out.append(node)
+    return out, before_states
+
+
+def _move_detail(out: list, board_id: int) -> str:
+    """The one event's sentence: a count for a batch, where it went for a single node."""
+    if len(out) > 1:
+        return f"moved {len(out)} nodes on map {board_id}"
+    return f"moved under {out[0].parent_id}" if out[0].parent_id else "moved to a root"
+
+
 @router.put("/boards/{board_id}/nodes/move-many", response_model=list[WhiteboardObjectOut])
 @events.writes("whiteboard_object", "edited")
 def move_map_nodes(
@@ -406,71 +466,8 @@ def move_map_nodes(
     _require_board(db, board_id)
     if not body.moves:
         return []
-    seen_ids: set[int] = set()
-    for move in body.moves:
-        if move.id in seen_ids:
-            raise HTTPException(
-                status_code=422,
-                detail=f"Node {move.id} is in this batch twice; each node moves once.",
-            )
-        seen_ids.add(move.id)
-
-    nodes = {
-        node.id: node
-        for node in db.scalars(
-            select(WhiteboardObject).where(
-                WhiteboardObject.id.in_(seen_ids),
-                _board_filter(WhiteboardObject, board_id),
-            )
-        )
-    }
-    missing = sorted(seen_ids - set(nodes))
-    if missing:
-        raise HTTPException(
-            status_code=404, detail="That node is not on this board."
-        )
-
-    parents = _parent_map(db, board_id)
-    reparented: set[int] = set()
-    for move in body.moves:
-        if not move.reparent:
-            continue
-        if move.parent_id is not None:
-            if move.parent_id == move.id:
-                raise HTTPException(
-                    status_code=422,
-                    detail="A node can't be its own parent.",
-                )
-            if move.parent_id not in parents:
-                raise HTTPException(
-                    status_code=404,
-                    detail="That node is not on this board.",
-                )
-        parents[move.id] = move.parent_id
-        reparented.add(move.id)
-
-    offender = _first_cycle(parents, reparented)
-    if offender is not None:
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                f"That would make node {offender} a descendant of itself. "
-                "Move the branch out first."
-            ),
-        )
-
-    out: list[WhiteboardObjectOut] = []
-    before_states: list[dict] = []
-    for move in body.moves:
-        node = nodes[move.id]
-        before_states.append(_object_state(node))
-        if move.reparent:
-            node.parent_id = move.parent_id
-        if move.x is not None:
-            node.x = move.x
-        if move.y is not None:
-            node.y = move.y
-        out.append(node)
+    nodes = _checked_batch(db, board_id, body.moves)
+    out, before_states = _apply_moves(nodes, body.moves)
     #: **One event, not one per node**, which is what `events.writes` on this
     #: function means and why the decorator's own docstring warns against
     #: decorating a loop: a tidy is one thing the person did, and twelve
@@ -483,9 +480,7 @@ def move_map_nodes(
         "edited",
         "whiteboard_object",
         out[0].id,
-        f"moved {len(out)} nodes on map {board_id}"
-        if len(out) > 1
-        else (f"moved under {out[0].parent_id}" if out[0].parent_id else "moved to a root"),
+        _move_detail(out, board_id),
         payload={
             "after": [_object_state(node) for node in out],
             "before": before_states,
@@ -514,8 +509,8 @@ class MapClearStyleOut(BaseModel):
 #: not list because a node has carried `color` as a key of its own since
 #: before any of this existed.
 MAP_CONTENT_FIELDS = frozenset({
-    "image", "task", "note", "boundary", "boundary_label", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps",
-    "priority", "progress", "flag", "markers", "due", "start", "recording",
+    "image", "task", "note", "boundary", "boundary_label", "boundary_set", "summary", "summary_span", "branch_layout", "callout", "labels", "stamps",
+    "priority", "progress", "flag", "markers", "due", "due_time", "start", "recording",
 })
 MAP_CLEARABLE_FIELDS = frozenset(MAP_STYLE_FIELDS) - MAP_CONTENT_FIELDS | {"color"}
 

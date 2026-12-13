@@ -12,11 +12,17 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._css_unwrap import unwrap_all
+from tests._app_js import index_html_text
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-LIBRARY = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
-CSS = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
+INDEX = index_html_text()
+LIBRARY = frontend_text("library.js")
+CSS = unwrap_all(
+    (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
+    + (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
+)  # L-ui-modernisation-51: moved rules end in :where(:not(...))
 
 
 def _view() -> str:
@@ -35,7 +41,7 @@ def test_one_tool_row_with_a_group_by_select() -> None:
     select = re.search(r'<select id="contents-group"[^>]*>(.*?)</select>', view, re.S)
     assert select, "the grouping is one select"
     values = re.findall(r'<option value="(\w+)"', select.group(1))
-    assert values == ["category", "tag", "topic", "date", "folder"]
+    assert values == ["category", "tag", "topic", "date", "folder", "type"]  # By type added (L-world-class-8)
     # The four-way segment and the sideways strip of jump chips are gone.
     assert 'class="seg"' not in view and "contents-mode" not in view
     assert "contents-jump" not in view and "contents-jump" not in LIBRARY

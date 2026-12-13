@@ -9,11 +9,14 @@ layer list in `routes_chat.py`'s docstring, never back to `routes_chat`.
 
 from __future__ import annotations
 
-from sqlalchemy import select
+import logging
+
 from sqlalchemy.orm import Session
 
 from tessellate.api.chat_request import ChatRequest
-from tessellate.core.database import AuditLog
+from tessellate.repo import chat_pool as chat_pool_repo
+
+log = logging.getLogger("tessellate.chat")
 
 
 #: **Asking and requesting are logged apart, and this is why.** Reported
@@ -65,15 +68,7 @@ def _recent_questions(session: Session, limit: int = 5) -> list[str]:
     history writes a `cleared` row, and walking back stops there; forgetting
     one chip writes a `forgot` row naming it, which hides the earlier askings
     of that question and not a later one."""
-    rows = session.scalars(
-        select(AuditLog)
-        .where(
-            AuditLog.action.in_(("queried", "forgot", "cleared", "remembered")),
-            AuditLog.entity_type == ASK_SURFACE,
-        )
-        .order_by(AuditLog.id.desc())
-        .limit(100)
-    )
+    rows = chat_pool_repo.ask_log(session, ("queried", "forgot", "cleared", "remembered"), ASK_SURFACE, 100)
     questions: list[str] = []
     forgotten: set[str] = set()
     #: A `remembered` row is Undo of a `forgot` or `cleared` one (INBOX 898):
@@ -166,3 +161,36 @@ def _about(name: str) -> str:
 
 #: Proper nouns `_about` keeps capitalised although they have no inner capital.
 _NAMES = frozenset({"Tessellate"})
+
+
+#: At most this many subjects become chips under a hello or a capability answer.
+OWN_SHOWN = 3
+
+
+def own_subjects(session: Session, limit: int = OWN_SHOWN) -> list[str]:
+    """The notebook's own subjects, most used first: its categories, then its
+    tags, each as the object of "What have I saved about ...?". Empty for an
+    empty notebook. A name with a fence marker is a planted instruction, not
+    a topic (L-chat-512)."""
+    from tessellate.ai import fence, slash_more
+    from tessellate.entry.manager import UNCATEGORISED
+
+    names = [name for name, _n in slash_more.category_counts(session)[0] if name != UNCATEGORISED]
+    names += [tag for tag, _n in slash_more.tag_counts(session).most_common(limit * 2)]
+    subjects: list[str] = []
+    for name in names:
+        about = _about(str(name).lstrip("#")).strip()
+        if about and not fence.carries_marker(about) and about.lower() not in {s.lower() for s in subjects}:
+            subjects.append(about)
+    return subjects[:limit]
+
+
+def own_asks(session: Session) -> list[str]:
+    """Next questions about the person's own notes, for a turn with no subject
+    of its own (a hello, "what can you do?"): never the generic trio (the
+    owner, 2026-12-13: "doesnt suggest a follow up")."""
+    try:
+        return [f"What have I saved about {subject}?" for subject in own_subjects(session)]
+    except Exception as exc:  # noqa: BLE001  # an unreadable notebook offers the older chips
+        log.debug("own_asks: notebook unreadable (%s); the older chips stand", exc)
+        return []

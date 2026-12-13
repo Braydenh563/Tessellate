@@ -5,11 +5,11 @@ Enter jumps through `setDocPage`, and the dropdown lists pages (all up to twelve
 import json
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
+from tests._app_js import frontend_text
 
-SRC = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "lightbox-view.js").read_text(encoding="utf-8")
+SRC = frontend_text("lightbox-view.js")
 
 
 def _block(start: str, length: int = 1400) -> str:
@@ -20,16 +20,16 @@ def test_the_page_label_is_a_value_field_over_the_page_count():
     block = _block("const drawPageField = ")
     assert "valueField(pageLabel" in block
     assert "min: 1" in block
-    assert "max: () => docPageCount" in block
+    assert "max: () => lb.docPageCount" in block
     assert "onCommit: (n) => setDocPage(n - 1)" in block
-    assert "Page ${v} of ${docPageCount}" in block
+    assert "Page ${v} of ${lb.docPageCount}" in block
 
 
 def test_the_chips_sync_moves_the_field_and_redraws_it_when_the_count_changes():
     sync = _block("function syncPageChips()", 900)
-    assert "pageFieldCount !== docPageCount" in sync
-    assert "pageField?.set(docPage + 1)" in sync
-    assert "presets: pagePresets(docPageCount)" in _block("const drawPageField = ")
+    assert "pageFieldCount !== lb.docPageCount" in sync
+    assert "pageField?.set(lb.docPage + 1)" in sync
+    assert "presets: pagePresets(lb.docPageCount)" in _block("const drawPageField = ")
 
 
 def test_the_label_still_hides_with_the_page_controls_and_is_announced():

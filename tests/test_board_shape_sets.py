@@ -10,6 +10,7 @@ reads them before guessing from the path. The browser half is
 
 from __future__ import annotations
 
+from tests._app_js import frontend_text
 import json
 import re
 import shutil
@@ -19,8 +20,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-LIB = (ROOT / "frontend" / "js" / "whiteboard-library.js").read_text(encoding="utf-8")
-WB = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
+LIB = frontend_text("whiteboard-library.js")
+WB = frontend_text("whiteboard.js")
 
 
 def _board(client):

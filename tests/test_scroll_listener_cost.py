@@ -27,6 +27,7 @@ of the pane, once per scroll event from the back/forward history
 5.9ms in navigation.js and 4.1ms in settings-find.js in one run.
 """
 
+from tests._app_js import with_pieces
 import re
 from pathlib import Path
 
@@ -36,13 +37,14 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _body(name: str, head: str) -> str:
-    src = unwrapped((JS / name).read_text(encoding="utf-8"))
+    src = with_pieces(name) if name == "settings-controls.js" else unwrapped((JS / name).read_text(encoding="utf-8"))
     start = src.index(head)
     end = src.index("\n}\n", start)
     return src[start:end]
 
 
 def test_the_settings_scroller_is_found_once_per_pane_and_width():
+    #: L-world-class-355: kept on the panes' shared parent (`host`), so a pane's first show reuses it too.
     body = _body("settings.js", "function settingsScroller(name) {")
     # A remembered answer, checked cheaply (still an ancestor, same width),
     # before any computed-style walk.
@@ -50,7 +52,7 @@ def test_the_settings_scroller_is_found_once_per_pane_and_width():
     walk = body.index("getComputedStyle")
     assert hit < walk
     assert "innerWidth" in body
-    assert re.search(r"_scroller\??\.contains\(box\)", body)
+    assert re.search(r"_scroller\??\.contains\(host\)", body)
 
 
 def test_the_sidebar_scroller_the_marker_follows_is_found_once():
@@ -102,7 +104,7 @@ def test_the_feature_model_rows_are_rebuilt_only_when_they_change():
     assert "replaceChildren" not in eager
     assert "renderFeatureModelRows(status)" in eager
     # A refused change redraws, so its select does not keep the choice.
-    apply = _body("ai-tools.js", "async function applyFeatureModel(key, name) {")
+    apply = _body("ai-tools.js", "async function applyFeatureModel(key, name, step = true) {")
     assert 'dataset.sig = ""' in apply
 
 

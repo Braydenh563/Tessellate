@@ -16,9 +16,11 @@ question stops at the thing ("the web", "maths", "reminders").
 from __future__ import annotations
 
 import re
+
+from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 
-_LEAD = re.compile(
+_LEAD = lazy_compile(
     r"^(?:hey |so |ok |okay )?(?:atlas,? )?"
     r"(?:can|could|will|would|do|does) (?:you|u|atlas|it|the app|this app)(?: (?:actually|even|also|ever|still))?"
     r"(?: be able to)? (?P<rest>\S.*)$"
@@ -27,12 +29,15 @@ _LEAD = re.compile(
     r"|^(?:do you (?:know how to|have|support)|have you got) (?P<rest4>.+)$",
     re.I,
 )
-_OVERVIEW = re.compile(
+_OVERVIEW = lazy_compile(
     r"^(?:what|which things?) (?:else )?(?:can|could|do) (?:you|u|atlas|i)(?: (?:even|actually|really|also|else))? (?:do|help (?:me )?with)(?: (?:here|for me|in (?:this|the) app|on (?:this|the) app|with (?:you|this|it)))?$"
     r"|^what (?:are|r) (?:you|u) (?:able to do|capable of|good at|for)$"
     r"|^what (?:are )?(?:your|atlas'?s?) (?:abilities|capabilities|features|skills|powers|tools)$"
     r"|^(?:what can i (?:ask|say|do)(?: (?:you|here|in (?:this|the) app|on (?:this|the) app))?)$"
-    r"|^how can you help(?: me)?$|^what do you do$",
+    r"|^how can you help(?: me)?$|^what do you do$"
+    #: "what can you do without a model", "are you a model": about Atlas, never the notes' "service models" (L-chat-480).
+    r"|^what (?:can|could) (?:you|u) do (?:without|with no|offline)(?: (?:a|an|the|any))? ?(?:model|ai|llm|internet|wifi|connection)?$"
+    r"|^(?:are|r) (?:you|u) (?:a |an )?(?:model|ai|llm|bot|robot|chatbot|language model|real person|human|person)$",
     re.I,
 )
 _TOPIC_WORDS = frozenset({"subjects", "topics", "things", "thing", "information", "questions", "commands", "stuff"})
@@ -57,7 +62,7 @@ def _overview_in_other_words(text: str) -> bool:
     return to_you and (bool(named & _TOPIC_WORDS) or {"able", "help"} <= named) and bool(named & _SKILL_WORDS)
 
 #: What turns a capability question into a request: an object of its own.
-_REQUEST = re.compile(
+_REQUEST = lazy_compile(
     r"\b(?:for|about|abt|regarding|mentioned|wrote|written|called|named|that says|me to|this note|these|those)\b|\bthe (?:\w+ )?note\b"
     r"|\bmy (?!notes?\b|history\b|files?\b|reminders\b|stuff\b|things\b)|\"|“",
     re.I,
@@ -128,8 +133,8 @@ CAPABILITIES: tuple[Capability, ...] = (
 #: the groups the request and its length call for, what a model adds, and one
 #: thing to try; each part has several phrasings and `phrasing.choose` picks
 #: the one unlike the last replies.
-_SHORT = re.compile(r"\b(?:briefly|brief|quick(?:ly)?|short(?:ly)?|tl;?dr|in a word|one line|summary|nutshell)\b", re.I)
-_LONG = re.compile(
+_SHORT = lazy_compile(r"\b(?:briefly|brief|quick(?:ly)?|short(?:ly)?|tl;?dr|in a word|one line|summary|nutshell)\b", re.I)
+_LONG = lazy_compile(
     r"\b(?:everything|all (?:of )?(?:it|your|the)|in detail|detailed|full|complete|list|every|properly|fully|explain)\b", re.I
 )
 
@@ -203,7 +208,7 @@ _TRY = (
 
 
 def overview(
-    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = ""  # noqa: ANN001
+    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
 ) -> str:
     """The composed rundown of what the assistant can do: shorter for "briefly",
     longer for "everything", the same words never twice in a row."""
@@ -220,7 +225,8 @@ def overview(
     for label, options in _GROUPS[:count]:
         lines.append(f"**{label}:** {pick(label, options)}")
     lines.append(model)
-    lines.append(pick("try", _TRY))
+    #: The example is the notebook's own subject when it has one (the owner, 2026-12-13): "uni" is no one's notebook but a sample.
+    lines.append(f'Try "what have I saved about {subject}?"' if subject else pick("try", _TRY))
     return "\n\n".join(lines)
 
 
@@ -228,7 +234,7 @@ def overview(
 #: and does not change what is asked. Stripped with `endswith`, not a regex:
 #: an end-anchored run is polynomial on a long input (CodeQL).
 _TAILS = ("briefly", "in short", "in brief", "quickly", "please", "pls", "in detail", "in full", "thanks")
-_RUNDOWN = re.compile(
+_RUNDOWN = lazy_compile(
     r"^(?:please |pls )?(?:tell me|show me|list|give me|explain|describe)(?: me)? (?:everything|all|a list of everything|what)"
     r"(?: that)?(?: you (?:can|could|are able to) do| you do)$",
     re.I,
@@ -239,7 +245,7 @@ _RUNDOWN = re.compile(
 #: you can do", "what cool stuff can you do"): read past, never asked about
 #: (INBOX 1561). Whole-word, so "what can you do" is untouched.
 _PRAISE = r"(?:(?:really |very |pretty |that(?: is|'s) )?(?:interesting|cool|fun|neat|useful|good|great|nice|awesome|amazing|impressive|special|best|fancy|clever|handy|helpful|exciting|different|new|else|other|more|all|any) ?)"
-_SELF_FORMS = re.compile(
+_SELF_FORMS = lazy_compile(
     r"^(?:(?:is|are) there |have you got |got )?(?:any ?thing|some ?thing|some|any|one thing|a few things|a thing) " + _PRAISE + r"*(?:(?:that )?(?:you|u) (?:can|could|are able to|do))(?: do)?(?: for me| here)?$"
     r"|^(?:tell|show|give|name|list)(?: me)? (?:one |a few |any ?thing |some ?thing |some |a )?" + _PRAISE + r"*(?:things?|stuff|tricks?|features?|ways)?(?: that)? (?:you|u) (?:can|could|are able to) do(?: for me| here)?$"
     r"|^(?:what|which)(?: are| is)? " + _PRAISE + r"*(?:things|stuff|tricks|features|abilities|functions|capabilities|skills|tools|options)(?: that)? (?:can|could|do|are|will)? ?(?:you|u)(?: do| have| offer| able to do)?(?: for me| here)?$"
@@ -275,7 +281,7 @@ def _clean(question: str) -> str:
 
 #: "do my notes go online", "is my data private", "where are my notes
 #: stored": a question about where the notes go, answered by "privacy".
-_PRIVACY = re.compile(
+_PRIVACY = lazy_compile(
     r"^(?:do|does|will|would|are|is|can|could) (?:my|your|the|all my) (?:notes?|data|stuff|files|information|info|entries)\b.*"
     r"\b(?:go|leave|sent|send|online|cloud|private|safe|secure|shared|uploaded|stored|seen)\b"
     r"|^(?:is|are) (?:this|it|the app|this app|atlas|memorymap) (?:private|safe|secure|online|offline|local)\b"
@@ -316,7 +322,7 @@ def privacy_line(question: str) -> str | None:
 
 
 def answer(
-    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = ""  # noqa: ANN001
+    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
 ) -> str:
     """The capability line for `question`: whether, how, and the switch.
     `prefs` are the saved preferences (the switches' state)."""
@@ -326,7 +332,7 @@ def answer(
     if _PRIVACY.match(text):
         found = [c for c in CAPABILITIES if c.key == "privacy"]
     if not found:
-        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed)
+        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject)
     c = found[0]
     if c.key == "privacy":
         return _private(c, text)

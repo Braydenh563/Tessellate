@@ -4,7 +4,7 @@
 // Capture, a space made and a note filed in it, and a setting that is still
 // set after a reload.
 const { test, expect } = require("@playwright/test");
-const { openApp, openTab, api, captureNote, reloadApp } = require("../helpers");
+const { openFoldOf, openApp, openTab, api, captureNote, reloadApp } = require("../helpers");
 
 async function palette(page, words) {
   await page.keyboard.press("Control+k");
@@ -99,6 +99,7 @@ test("a new space holds the note written in it, and All spaces still shows it", 
 test("a setting changed in Settings is still set after a reload", async ({ page }) => {
   await openApp(page, "/#/settings/preferences");
   const name = `Robin ${Date.now() % 1000}`;
+  await openFoldOf(page, "#pref-display-name");
   await page.fill("#pref-display-name", name);
   await page.keyboard.press("Tab");
   await expect.poll(async () => (await api(page, "/preferences")).display_name).toBe(name);

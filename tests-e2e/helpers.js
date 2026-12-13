@@ -61,6 +61,8 @@ async function waitForApp(page) {
     .then((handle) => handle.jsonValue());
   if (locked === "lock") {
     await page.fill("#lock-password", PASSWORD);
+    // First run asks for the password twice (L-general-137).
+    if (await page.isVisible("#lock-password-confirm").catch(() => false)) await page.fill("#lock-password-confirm", PASSWORD);
     await page.click("#lock-submit");
   }
   await page.waitForFunction(
@@ -216,14 +218,17 @@ async function noteRow(page, id) {
   return row;
 }
 
-async function menuItem(page, row, label) {
+async function menuItem(page, row, label, group) {
   // A list refresh (filing finishing just after capture) can close the menu
   // between opening it and the click; reopen it rather than wait out the test.
   for (let attempt = 0; attempt < 3; attempt += 1) {
     // A prefix: the card names its note after the verb ("More actions: Lisbon trip", audit 1029 N17).
     await row.locator('button[aria-label^="More actions"]').click();
     try {
-      await page.locator(".action-menu:not(.hidden)").getByText(label, { exact: true }).click({ timeout: 5000 });
+      // A row inside one of the note menu's groups (decision 64, "Share and
+      // export") sits in a flyout that opens from its group's row.
+      if (group) await page.locator(".action-menu:not(.hidden) .has-submenu").getByText(group, { exact: true }).click({ timeout: 5000 });
+      await page.locator(".action-menu:not(.hidden)").getByText(label, { exact: true }).locator("visible=true").click({ timeout: 5000 });
       return;
     } catch (err) {
       if (attempt === 2) throw err;
@@ -237,4 +242,12 @@ async function confirm(page) {
   await button.click();
 }
 
-module.exports = { reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };
+//: A Settings pane of three or more groups folds every group but the first
+//: (DESIGN.md, "A group of settings folded away"), so a field in a later group
+//: is opened the way a person opens it: a press on its fold's head.
+async function openFoldOf(page, selector) {
+  const head = page.locator(`details.settings-fold:not([open]):has(${selector}) > summary`);
+  if (await head.count()) await head.first().click();
+}
+
+module.exports = { openFoldOf, reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };

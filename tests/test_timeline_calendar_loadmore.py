@@ -3,7 +3,7 @@
 A 1,000-note month measured with `scratchpad/ui-sweeps/calcount1018.js`: the
 dock's count read "1000 items · October 2026" for a moment, then "192 notes · 7
 days", the hidden feed's. `timelineLoadMore` (the scroll handler's, and the
-follow-up page a render asks for) appended its rows to the feed whichever view
+next page a render asks for) appended its rows to the feed whichever view
 was showing, and the feed's painter writes the count. In the calendar the feed
 is emptied and hidden, and the calendar reads its own period; a page for the
 feed has nothing to draw into and no right to the chip.
@@ -18,7 +18,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import JS_DIR
+from tests._app_js import frontend_text
 
 HARNESS = r"""
 const timelineRenders = { n: 1 };
@@ -42,7 +42,7 @@ const paintTimeline = () => calls.push("paint");
 
 
 def _run(mode: str) -> dict:
-    source = (JS_DIR / "timeline.js").read_text(encoding="utf-8")
+    source = frontend_text("timeline.js")
     state = re.search(r"^let timelinePaging\w* = [^;]*;", source, re.M)
     func = re.search(r"^async function timelineLoadMore\(limit = TIMELINE_PAGE\) \{.*?^\}", source, re.S | re.M)
     assert func, "timelineLoadMore is gone from the timeline script"

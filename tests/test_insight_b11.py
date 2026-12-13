@@ -10,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scratchpad"))
 import restate_share  # noqa: E402
 
-from tessellate.ai import composer_digest, insights  # noqa: E402
+from tessellate.ai import composer_digest, composer_digest_insight, insights  # noqa: E402
 
 Q1 = "What have I saved about courses & study?"
 
@@ -44,9 +44,9 @@ def test_a_dismissed_insight_is_not_said():
 
 
 def test_the_bar_rises_with_each_dismissal():
-    assert composer_digest.insight_bar(None) == composer_digest.INSIGHT_BAR
+    assert composer_digest_insight.insight_bar(None) == composer_digest_insight.INSIGHT_BAR
     five = insights.Memory(dismissed=frozenset(f"x:{i}" for i in range(5)))
-    assert composer_digest.insight_bar(five) == 1.0
+    assert composer_digest_insight.insight_bar(five) == 1.0
 
 
 def test_the_setting_saves_and_reads(client):

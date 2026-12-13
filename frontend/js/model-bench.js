@@ -42,7 +42,7 @@
     if (row.answer_ms !== null && row.answer_ms !== undefined) parts.push(`${(row.answer_ms / 1000).toFixed(1)} s an answer`);
     if (row.tokens) parts.push(`${row.tokens} tokens`);
     if (row.errors) parts.push(`${row.errors} failed call${row.errors === 1 ? "" : "s"}`);
-    facts.textContent = parts.join(" · ");
+    facts.textContent = row.stopped ? "Stopped before it finished, so no score." : parts.join(" · ");
     body.append(title, facts);
     if (row.failures && row.failures.length) {
       const list = document.createElement("ul");
@@ -69,7 +69,7 @@
           toast(`${row.model} now answers in chat.`);
           renderModelBench();
         } catch (error) {
-          toast(error.message || "Couldn't switch the chat model.", true);
+          toast(error.message || voiceLine("failed", "switch the chat model"), true);
           use.disabled = false;
         }
       });
@@ -157,7 +157,7 @@
   $("bench-run")?.addEventListener("click", runModelBench);
   $("bench-stop")?.addEventListener("click", () => {
     apiJson("/models/bench/stop", { method: "POST" })
-      .catch((error) => toast(error.message || "Couldn't stop the bench.", true))
+      .catch((error) => toast(error.message || voiceLine("failed", "stop the bench"), true))
       .finally(renderModelBench);
   });
 

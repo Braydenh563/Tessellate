@@ -41,10 +41,7 @@
   const QA_STRIPPED = new Set(["date", "time", "datetime", "duration", "recurrence", "alert", "range"]);
   const QA_JOINT_BEFORE = /\s*\b(?:on the|on|at|by|in|for|from|every|the)\s*$/i;
   const QA_WHEN = new Set(["date", "time", "datetime", "duration"]);
-  //: Short enough that the chips land inside the 150 ms the plan sets after the
-  //: last key (CHAT_PLAN section 6), long enough that a word typed at speed
-  //: is one request rather than five.
-  const QA_WAIT_MS = 40;
+  //: The chips are read after the shared search pause (`debounced`, prefs.js), not per key: 25 characters typed at 200 ms a key were 25 requests (L-general-512).
   const qaFields = new WeakMap();
   //: `undefined` until a reading has been asked for; then the route that
   //: answered, or `null` for this page's life when none exists (Brief 65 not
@@ -197,7 +194,7 @@
     ask.setAttribute("role", "status");
     row.appendChild(ask);
     (opts.after || field).after(row);
-    state = { field, surface, opts, row, ask, text: "", reading: null, off: new Set(), on: new Set(), seq: 0, timer: 0, pending: null, asked: false };
+    state = { field, surface, opts, row, ask, text: "", reading: null, off: new Set(), on: new Set(), seq: 0, wait: null, pending: null, asked: false };
     qaFields.set(field, state);
     field.addEventListener("input", () => qaSchedule(state));
     if (field.value.trim()) qaSchedule(state);
@@ -205,13 +202,11 @@
   }
 
   function qaSchedule(state) {
-    clearTimeout(state.timer);
-    state.timer = setTimeout(() => qaStart(state), QA_WAIT_MS);
+    (state.wait ||= debounced(() => qaStart(state)))();
   }
 
   function qaStart(state) {
-    clearTimeout(state.timer);
-    state.timer = 0;
+    state.wait?.cancel();
     const pending = qaRead(state).catch(() => null).finally(() => {
       if (state.pending === pending) state.pending = null;
     });
@@ -390,7 +385,7 @@
   async function quickAddSlots(field) {
     const state = qaFields.get(field);
     if (!state) return null;
-    if (state.timer) qaStart(state);
+    if (state.wait?.waiting()) qaStart(state);
     if (state.pending) await state.pending;
     if (state.text !== field.value) await qaStart(state);
     return qaSlotsOf(state);
@@ -423,9 +418,9 @@
     const held = state?.held;
     if (!held || !slots || text === held.text) return slots;
     state.held = null;
-    //: Only a time was said: the reading's own day (tomorrow) is a guess, the held day is not.
+    //: Only a time was said (a recurrence names its own day, L-ui-modernisation-415): the reading's day is a guess, the held day is not.
     const said = qaSpans(state).map((span) => span.kind);
-    if (slots.time && !slots.seconds && !said.includes("date") && !said.includes("datetime")) {
+    if (slots.time && !slots.seconds && !slots.recurring && !said.some((kind) => ["date", "datetime", "recurrence"].includes(kind))) {
       const joined = { ...slots, date: held.date, title: /^(at )?\d{1,2}(:\d{2})?\s*(am|pm)?$/i.test(slots.title) ? held.title : slots.title || held.title, joined: true };
       joined.due = qaDue(joined);
       return joined;
@@ -437,8 +432,7 @@
   function quickAddClear(field) {
     const state = qaFields.get(field);
     if (!state) return;
-    clearTimeout(state.timer);
-    state.timer = 0;
+    state.wait?.cancel();
     state.seq++;
     state.text = "";
     state.reading = null;
@@ -489,6 +483,7 @@
           });
       input.value = "";
       quickAddClear(input);
+      reminderFormClear(); // the form's own error is about words no longer there (L-ui-modernisation-447)
       reminderMadeUndo(reminder);
       status.textContent = `Added “${reminder.text}”: ${relativeWhen(reminder.due_at)}. Edit it below if needed.`;
       if (reminder.duplicate) toast(`You already had “${reminder.text}” at that time, so there are now two.`, "info");
@@ -523,7 +518,20 @@
     }
   }
 
+  //: One Add at a time: a second click while the first is reading the words or posting would
+  //: make a second reminder (L-ui-modernisation-354).
+  let reminderComposeBusy = false;
   async function reminderComposeAdd() {
+    if (reminderComposeBusy) return;
+    reminderComposeBusy = true;
+    try {
+      await reminderComposeAddOnce();
+    } finally {
+      reminderComposeBusy = false;
+    }
+  }
+
+  async function reminderComposeAddOnce() {
     reminderFormClear();
     const box = $("reminder-text");
     let text = box.value.trim();
@@ -579,14 +587,45 @@
     if (!state?.reading || state.text !== query) return null;
     const slots = qaSlotsOf(state);
     if (qaIntent(state.reading, "remind")) {
+      //: A day read without a time asks for the time, not the day (L-ui-modernisation-361).
       const words = slots.due
-        ? `${slots.due.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}, ${slots.due.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`
-        : "when?";
+        ? reminderDueText(slots.due)
+        : slots.date
+          ? `${new Date(`${slots.date}T12:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}, what time?`
+          : "when?";
       return {
         group: "Do it",
         label: `ph:bell Remind you: ${slots.title || query.trim()} (${words})`,
         about: "Makes the reminder the chips under the box describe. A missing day or time is asked in Reminders.",
         run: () => qaPaletteRemind(query.trim(), slots),
+      };
+    }
+    //: The other acts the reading names get a row each (L656): a note, a
+    //: meeting, and the search a "find ..." sentence asks for, so the sentence
+    //: is one Enter from what it says.
+    const read = state.reading.slots || {};
+    if (qaIntent(state.reading, "new_note") && read.content) {
+      return {
+        group: "Do it",
+        label: `ph:note-pencil Save as a note: ${String(read.content).slice(0, 60)}`,
+        about: "Opens Quick note with these words, ready to save.",
+        run: () => { openQuickNote(); setTimeout(() => { const box = $("quick-note-text"); box.value = String(read.content); box.dispatchEvent(new Event("input", { bubbles: true })); box.focus(); }, 60); },
+      };
+    }
+    if (qaIntent(state.reading, "meeting") && read.title) {
+      return {
+        group: "Do it",
+        label: `ph:users-three New meeting: ${String(read.title).slice(0, 60)}`,
+        about: "Opens the new meeting sheet with this title.",
+        run: () => openNewMeeting({ title: String(read.title) }),
+      };
+    }
+    if (qaIntent(state.reading, "find") && read.about) {
+      return {
+        group: "Do it",
+        label: `ph:magnifying-glass Search notes for: ${String(read.about).slice(0, 60)}`,
+        about: "Find anything, narrowed to notes.",
+        run: () => openFinder(String(read.about), { kind: "note" }),
       };
     }
     return null;
@@ -614,7 +653,7 @@
       reminderMadeUndo(reminder);
       toastAction(`Reminder set: ${relativeWhen(reminder.due_at)}.`, "Go to it", () => flashReminder(reminder.id), { go: { open: "reminder", id: reminder.id } });
     } catch (error) {
-      toast(error.message || "Couldn't set the reminder.", true);
+      toast(error.message || voiceLine("failed", "set the reminder"), true);
     }
   }
 
@@ -650,10 +689,8 @@
   });
 
   (() => {
-    //: The reader's first answer loads its tables (measured: over 4 s cold,
-    //: and 305 ms for the first note after a reminder: the chat path's own
-    //: modules); both asked now, a few seconds after boot, so the first word
-    //: typed is not the one that waits.
+    //: The reader's first answer loads its tables (over 4 s cold); asked now, a few seconds after boot, so the
+    //: first word typed is not the one that waits.
     qaPrewarm();
     const palette = $("palette-input");
     if (palette) {
@@ -667,14 +704,11 @@
 
   // --- The note editor's offers (CHAT_PLAN section 2, the note editor row) ---
   //
-  // A day in the text is a reminder offer, a sum written with a wrong answer is
-  // caught, a name another note opens with is a `[[link]]` offer, and the
-  // filing suggestion says why. The offers are the server's (`POST
-  // /read/offers`, ai/offers.py, through the one recogniser), never on quoted
-  // words, drawn as this file's chip row under the box once typing pauses,
-  // inside the 300 ms the plan sets. The new note composer is attached when
-  // this bundle loads, an opened note's form when it opens
-  // (note-edit-panels.js, guarded).
+  // A day is a reminder offer, a wrong sum is caught, a name another note opens
+  // with is a `[[link]]` offer, and the filing suggestion says why: the server's
+  // (`POST /read/offers`, ai/offers.py), drawn as a chip row under the box once
+  // typing pauses. The composer is attached when this bundle loads, an opened
+  // note's form when it opens (note-edit-panels.js, guarded).
 
   const NOTE_OFFER_ICONS = {
     reminder: "ph:bell-simple",
@@ -682,9 +716,7 @@
     link: "ph:link-simple",
     filing: "ph:folder-simple",
   };
-  //: A pause, not a keystroke: short enough that the offers land inside the
-  //: 300 ms the plan sets after the last key, long enough that a word typed at
-  //: speed asks once.
+  //: A pause, not a keystroke: inside the plan's 300 ms, long enough that a word typed at speed asks once.
   const NOTE_OFFER_WAIT_MS = 150;
   const noteOfferFields = new WeakMap();
 
@@ -692,10 +724,8 @@
     return `${offer.kind}:${offer.said}:${offer.label}`;
   }
 
-  //: `opts.after`: the element the row goes after (the box, not the textarea,
-  //: which a live editor wraps); `opts.category`: the select a filing offer
-  //: sets; `opts.title`: Capture's title field, filed with the words as a save
-  //: files it (INBOX 1583); `opts.entryId`: the note being edited, never linked to itself.
+  //: `opts.after`: the element the row goes after (the box a live editor wraps); `opts.category`: the select a
+  //: filing offer sets; `opts.title`: Capture's title field (INBOX 1583); `opts.entryId`: the note being edited.
   function noteOffersAttach(field, opts = {}) {
     if (!field) return null;
     let state = noteOfferFields.get(field);
@@ -727,6 +757,14 @@
     state.timer = setTimeout(() => noteOffersFetch(state), NOTE_OFFER_WAIT_MS);
   }
 
+  //: Only the words around the caret go to the server past this many characters (L-general-466): the route
+  //: refuses a draft over 100,000, so a long note lost its offers.
+  const NOTE_OFFER_WINDOW = 20000;
+  function noteOfferWindow(field, text) {
+    const from = Math.max(0, Math.min((field.selectionStart ?? 0) - NOTE_OFFER_WINDOW / 2, text.length - NOTE_OFFER_WINDOW));
+    return text.length <= NOTE_OFFER_WINDOW ? text : text.slice(from, from + NOTE_OFFER_WINDOW);
+  }
+
   async function noteOffersFetch(state) {
     const text = state.field.value;
     if (text === state.text) return;
@@ -742,7 +780,7 @@
       const result = await apiJson("/read/offers", {
         method: "POST",
         body: JSON.stringify({
-          content: text,
+          content: noteOfferWindow(state.field, text),
           entry_id: state.opts.entryId || null,
           category: select && select.value && select.value !== "__new__" ? select.value : null,
           title: state.opts.title?.value || "",
@@ -852,5 +890,9 @@
   });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  //: The per-field state, read by the quickadd.js sweep (L532); a property, not a new global.
+  quickAddAttach.fields = qaFields;
   Object.assign(window, { magicAddReminder, noteOffersAttach, quickAddAsk, quickAddAttach, quickAddClear, quickAddPaletteRow, quickAddSlots, reminderComposeAdd });
+  //: Read by scratchpad/ui-sweeps/quickadd.js; a property, not a name in the shared scope.
+  quickAddAsk.sweep = { qaFields };
 })();

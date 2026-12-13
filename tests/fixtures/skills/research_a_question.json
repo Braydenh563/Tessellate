@@ -1,0 +1,78 @@
+{
+ "skill": "Research a question",
+ "small_class": false,
+ "cases": [
+  {
+   "id": "tides",
+   "notebook": [
+    {
+     "content": "Call the landlord about the boiler",
+     "category": "Home",
+     "tags": []
+    },
+    {
+     "content": "Pasta night menu for Friday",
+     "category": "Food",
+     "tags": []
+    }
+   ],
+   "expect": {
+    "unchanged": true,
+    "answer_mentions": [
+     "source"
+    ]
+   },
+   "inputs": {
+    "question": "how do tides work"
+   }
+  },
+  {
+   "id": "sourdough",
+   "notebook": [
+    {
+     "content": "Call the landlord about the boiler",
+     "category": "Home",
+     "tags": []
+    },
+    {
+     "content": "Pasta night menu for Friday",
+     "category": "Food",
+     "tags": []
+    }
+   ],
+   "expect": {
+    "unchanged": true,
+    "answer_mentions": [
+     "source"
+    ]
+   },
+   "inputs": {
+    "question": "what hydration suits a beginner sourdough"
+   }
+  },
+  {
+   "id": "ev-range",
+   "notebook": [
+    {
+     "content": "Call the landlord about the boiler",
+     "category": "Home",
+     "tags": []
+    },
+    {
+     "content": "Pasta night menu for Friday",
+     "category": "Food",
+     "tags": []
+    }
+   ],
+   "expect": {
+    "unchanged": true,
+    "answer_mentions": [
+     "source"
+    ]
+   },
+   "inputs": {
+    "question": "how much range do electric cars lose in winter"
+   }
+  }
+ ]
+}

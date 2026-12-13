@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from tests._app_js import frontend_text
+from tests._css_paths import FORMER_08, sheets
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -24,7 +26,7 @@ def _rule(css: str, selector: str) -> str:
 def test_a_note_cards_task_line_is_a_box_not_brackets():
     """'- [x] Beta invite list' was the card's own text, dash and brackets
     included (qa1005-polish.js `tasks`: 1 card, then 0, with 4 boxes)."""
-    src = (JS / "notes-list.js").read_text(encoding="utf-8")
+    src = frontend_text("notes-list.js")
     body = src[src.index("function renderNoteText") : src.index("// The inline half")]
     assert r"/^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/" in body
     assert 'item.className = "entry-task"' in body and "box.disabled = true" in body
@@ -40,7 +42,7 @@ def test_a_note_cards_task_line_is_a_box_not_brackets():
 def test_the_empty_states_atlas_offer_has_no_floating_rule():
     """Chat's, Notes' and Library's empty states drew `.help-atlas`'s popover
     rule as a short centred hairline (qa1005-polish.js `emptyrule`: 3 to 0)."""
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets(*FORMER_08)
     rule = _rule(css, ":is(.chat-empty, #empty-message, #library-empty) > .help-atlas")
     assert "border-top: 0" in rule and "padding-top: 0" in rule
 
@@ -49,10 +51,11 @@ def test_a_reminders_actions_are_centred_on_its_first_line():
     """Centred on the whole row, the strip sat 11px low on a reminder with a
     linked note and the top of the time showed (qa1005-polish.js
     `reminders`: 6 rows to 0)."""
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
-    block = css[css.index("@media (hover: hover) and (min-width: 600px) {\n  /* The strip is centred") :]
-    block = block[: block.index("\n}\n")]
-    assert re.search(r"#reminder-groups li \.entry-meta \{\s*position: relative;", block)
+    css = sheets(*FORMER_08)
+    # The rules sit in the hover, wide-window block of the file each went to (UI plan 13b).
+    blocks = [css[m.end() : css.index("\n}\n", m.end())] for m in re.finditer(r"@media \(hover: hover\) and \(min-width: 600px\) \{\n", css)]
+    assert any(re.search(r"#reminder-groups li \.entry-meta \{\s*position: relative;", block) for block in blocks)
+    block = next(b for b in blocks if "  #reminder-groups li .entry-meta > .entry-actions {" in b)
     assert "right: 0;" in _rule(block, "  #reminder-groups li .entry-meta > .entry-actions")
 
 
@@ -62,7 +65,7 @@ def test_the_library_draws_its_view_switch_and_board_placeholders_before_data():
     0 and 0, then 1 pressed and 4 placeholders; dockgrammar621.js had read
     the unpressed well as a second segment style, skeletons.js the sub-tab as
     BLANK at 390)."""
-    src = (JS / "library.js").read_text(encoding="utf-8")
+    src = frontend_text("library.js")
     load = src[src.index("async function loadLibrary()") :]
     assert load.index("renderLibraryView();") < load.index('apiJson("/library")')
     # Drawn before the gallery's bundle is asked for (the gallery split out, INBOX 1772).
@@ -75,7 +78,7 @@ def test_the_notes_find_zone_is_never_narrower_than_its_controls():
     between 1100 and 1170 wide the Filter menu lay 40px under the sort select
     (qa1005-polish.js `dockoverlap`: 1 to 0; one row still at 1184 and 1200,
     the packaged window)."""
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets(*FORMER_08)
     rule = _rule(css, '[data-dock-name="notes"] .dock-find')
     assert "flex: 1 1 8rem" in rule and "min-width: min-content" in rule
 
@@ -105,7 +108,7 @@ def test_a_note_cards_connection_pill_is_one_line():
     """At 390 a card's connection pills wrapped their words to two 12px lines
     inside a one-line pill; Ask's results had the fix, the note list did not
     (qa1005-polish.js `linkpills`: 112 of 112 at 390, then 0)."""
-    css = (CSS / "08-consistency.css").read_text(encoding="utf-8")
+    css = sheets(*FORMER_08)
     chip = _rule(css, "#entry-list .link-connection > .chip.link")
     #: `clip visible`, not `hidden` (audit 1029 rank 46): the words are still cut
     #: across, but the chip keeps the hit overhang above and below.
@@ -118,7 +121,7 @@ def test_a_note_being_opened_for_editing_holds_its_place_while_the_form_loads():
     empty strip, then rose to the form: every note under it jumped twice.
     The stand-in's promise now puts placeholders up (133px, aria-busy)."""
     src = ((JS / "note-cards.js").read_text(encoding="utf-8") + (JS / "entry-card.js").read_text(encoding="utf-8"))
-    block = src[src.index("if (editingId === entry.id && options.actions) {") :][:900]
+    block = src[src.index('if (appState.get("note") === entry.id && options.actions) {') :][:900]
     assert "const drawn = renderEditForm(li, entry);" in block
     assert "if (drawn instanceof Promise)" in block and "showSkeletons(li, 2)" in block
     assert "drawn.finally(() => clearSkeletons(li))" in block

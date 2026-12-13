@@ -108,6 +108,8 @@
     if (state === "note" && next !== "note") window.discardCaptureStage?.();
     state = next;
     document.body.dataset.state = next;
+    //: Out of its rest the figure's stopped beat starts again (L184, atlas-life.js).
+    if (next !== "rest") window.atlasTailCalm?.rest.stir?.();
     document.body.dataset.size = SIZES[next].join("x");
     for (const id of new Set(Object.values(PANELS))) $(id).classList.toggle("hidden", PANELS[next] !== id);
     $("desk-pet").setAttribute("aria-expanded", String(next === "menu" || next === "context"));
@@ -202,9 +204,20 @@
     p.textContent = text;
     return p;
   };
-  //: Asks the walking figure for something; the menu closes either way.
+  //: What the figure could not do, said once in the menu the next time it draws (a refusal used to close the menu silently).
+  let refusal = "";
+  let menuKind = "menu";
+  async function doFigure(name) {
+    const done = await Promise.resolve(ask("figure_do", name)).catch(() => false);
+    if (done === false) {
+      refusal = "That did not work: the companion is not on the desktop right now.";
+      return openMenu(menuKind);
+    }
+    return leave(() => null);
+  }
+  //: Asks the walking figure for something; the menu closes when it did it, and says so when not.
   const figure = (label, icon, name, motion) => {
-    const row = item(label, icon, () => leave(() => ask("figure_do", name)));
+    const row = item(label, icon, () => doFigure(name));
     if (motion?.still) {
       row.disabled = true;
       row.title = "Standing still: movement is off";
@@ -232,9 +245,10 @@
       motion.asleep ? figure("Wake up", "sun-horizon", "wake", null) : figure("Take a nap", "moon-stars", "nap", null),
     ];
     const perch = figure("Sit on a window", "app-window", "perch", motion);
-    if (motion.roam === false || stays) {
+    const noPerch = { on: "Already sitting on a window", none: "No window to sit on right now" }[motion.perch];
+    if (motion.roam === false || stays || noPerch) {
       perch.disabled = true;
-      perch.title = stays ? "Choose Roam first" : "Roam over windows is off";
+      perch.title = stays ? "Choose Roam first" : motion.roam === false ? "Roam over windows is off" : noPerch;
     }
     rows.push(perch);
     return rows;
@@ -247,12 +261,14 @@
     await probe();
     const menu = $("desk-menu");
     let rows = [];
+    menuKind = kind;
     const motion = overlay || kind === "context" ? await Promise.resolve(ask("panel_motion")).catch(() => null) : null;
     if (kind === "context") {
       const notes = [];
       if (!overlay && motion?.note) notes.push(note(motion.note));
       if (overlay && motion?.doing) notes.push(note(`Right now: ${motion.doing}.`));
       if (motion?.still) notes.push(note(`Standing still: ${STILL_WHY[motion.reason] || "movement is off"}.`));
+      if (motion?.snooze_left > 0) notes.push(note(`Hidden for ${Math.ceil(motion.snooze_left / 60)} more min.`));
       const look = [];
       if (overlay) look.push(item("Companion", "user-switch", openCompanion));
       look.push(item("Settings", "gear", () => leave(() => ask("open_app", "settings"))));
@@ -291,6 +307,8 @@
       withFigure.push(hideRow());
       rows = groups(capture, open, withFigure);
     }
+    if (refusal) rows.unshift(note(refusal));
+    refusal = "";
     menu.replaceChildren(...rows);
     show(kind);
     const live = rows.filter((row) => row.tagName === "BUTTON" && !row.disabled);

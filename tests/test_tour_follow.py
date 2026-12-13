@@ -14,10 +14,10 @@ says so.
 from __future__ import annotations
 
 from pathlib import Path
-from tests import _js_scope
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parent.parent
-TOUR = _js_scope.unwrapped((ROOT / "frontend" / "js" / "tour.js").read_text(encoding="utf-8"))
+TOUR = frontend_text("tour.js")
 
 
 def _body(name: str) -> str:
@@ -31,9 +31,14 @@ def test_placement_keeps_the_wanted_box_and_never_nudges_a_frame_later() -> None
     assert "requestAnimationFrame" not in place
 
 
-def test_a_showing_step_is_watched_every_frame() -> None:
+def test_a_showing_step_is_watched_by_events_not_a_frame_loop() -> None:
     watch = _body("tourWatchFrame")
-    assert "requestAnimationFrame(tourWatchFrame)" in watch
+    assert "requestAnimationFrame(tourWatchFrame)" not in watch
+    arm = _body("tourWatch")
+    # No observer of its own (tests/test_frontend_wake_sources.py): the one body watch in status-bar.js calls its hook.
+    assert "ResizeObserver" not in arm and "MutationObserver" not in arm
+    assert "bodyNodesAdded.hook = ask" in arm and '"transitionend"' in arm and '"resize"' in arm
+    assert "requestAnimationFrame(tourWatchFrame)" in arm
     assert "_tourWant" in watch
     assert "tourPosition()" in watch
     show = _body("tourShow")
@@ -59,7 +64,7 @@ def test_atlas_in_the_guide_head_is_a_disc_sized_to_the_title() -> None:
     and 390)."""
     import re
 
-    css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     rule = re.search(r"\.sheet-card-corner \.sheet-title > \.atlas-mark\s*\{([^}]*)\}", css)
     assert rule, "the guide head's mark has no rule of its own"
@@ -93,5 +98,25 @@ def test_a_hover_only_target_is_revealed_by_its_card_for_the_step() -> None:
     assert "tourReveal(null)" in _body("tourClose")
     assert "tourReveal(null)" in _body("tourShow")
     root = ROOT / "frontend" / "css"
-    shell = (root / "00-tokens-shell.css").read_text(encoding="utf-8")
+    shell = (root / "library-lazy.css").read_text(encoding="utf-8")
     assert ".library-card.tour-reveal .library-card-menu" in shell
+
+
+def test_the_library_create_step_falls_back_to_the_empty_states_create() -> None:
+    # An empty library hides the dock's Create (library.js `offerCreate`), so
+    # the step must name the empty state's own button or it is dropped mid-walk
+    # and the count goes from 4 to 3 (tour.js sweep, fresh notebook).
+    """Source text: which button the tour finds depends on a running library; this pins the fallback selector."""
+    at = TOUR.index('target: "#library-new-doc"')
+    step = TOUR[at : TOUR.index("},", at)]
+    assert 'or: "#library-empty-create"' in step
+    assert "orText:" in step
+
+
+def test_the_board_notes_step_is_left_out_of_a_phone_run() -> None:
+    # The phone's top bar hides #wb-add-note (max-width 599.98px), so the step
+    # carries the matching media query instead of being dropped when reached.
+    """Source text: a phone run is a browser at phone width; this pins the step's phone guard."""
+    at = TOUR.index('target: "#wb-add-note"')
+    step = TOUR[at : TOUR.index("},", at)]
+    assert 'media: "(min-width: 600px)"' in step

@@ -21,8 +21,10 @@ SRC = (ROOT / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-
 
 
 def _sync_body():
-    start = SRC.index("function syncTabOverflowFade()")
-    return SRC[start : SRC.index("\n}\n", start)]
+    #: The sync is two halves since L-ui-modernisation-396 (`tabBarRead`, then `syncTabOverflowFade`,
+    #: the resize phase's read and write): both are the sync these guards are about.
+    start = SRC.index("function tabBarRead(")
+    return SRC[start : SRC.index("\n}\n", SRC.index("function syncTabOverflowFade("))]
 
 
 def test_the_sync_never_reads_its_own_previous_mode():

@@ -11,6 +11,8 @@ staying above the taskbar, and the position on a scaled screen.
 
 from __future__ import annotations
 
+from tests._app_js import with_pieces
+
 import re
 import time
 from pathlib import Path
@@ -19,10 +21,11 @@ from types import SimpleNamespace
 import pytest
 
 from tessellate.core import desk_companion as dc
+from tessellate.core import desk_companion_screen
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parent.parent
-MAIN = (ROOT / "src" / "tessellate" / "__main__.py").read_text(encoding="utf-8")
+MAIN = "\n".join((ROOT / "src" / "tessellate" / n).read_text(encoding="utf-8") for n in ("__main__.py", "launcher_relaunch.py"))
 
 
 class FakeWindow:
@@ -351,13 +354,21 @@ def test_a_slow_app_window_script_never_holds_the_click(monkeypatch, prefs):
     import tessellate.__main__ as launcher
 
     monkeypatch.setattr(launcher, "_focus_window", lambda window: None)
-    gate = threading.Event()
+    gate, ran = threading.Event(), threading.Event()
+
+    def evaluate_js(script):
+        if gate.wait(30):
+            main.calls.append(("js", script))
+        ran.set()
+
     main = FakeWindow()
-    main.evaluate_js = lambda script: gate.wait(5) and main.calls.append(("js", script))
+    main.evaluate_js = evaluate_js
     companion = launcher._attach_desk_companion(FakeWebview(), main, object())
-    started = time.monotonic()
+    # Held by an event, not timed (L-general-70): the click came back while the
+    # script was still held; a click that waited returns only after the hold ends.
     assert dc.DeskApi(companion).open_app("settings")
-    assert time.monotonic() - started < 0.5
+    # Held, not timed (L-general-70): the script was still waiting when the click returned.
+    assert not ran.is_set()
     gate.set()
     _wait(lambda: any(call[0] == "js" for call in main.calls))
 
@@ -370,7 +381,7 @@ def test_the_page_opens_the_app_before_it_hides_the_panel():
 
 def test_the_launcher_wires_the_attach_and_the_tray_item():
     assert "_attach_desk_companion(webview, window, tray_icon)" in MAIN.split("def _run_desktop")[1].split("\ndef ")[0]
-    tray = MAIN.split("def _start_tray")[1].split("\ndef ")[0]
+    tray = MAIN.split("def _tray_menu_items")[1].split("\ndef ")[0]
     assert "desk_companion.tray_menu_item(pystray)" in tray
 
 
@@ -390,7 +401,7 @@ def test_settings_has_the_switch_with_its_help_and_the_tray_names_it():
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id="pref-desktop-companion"' in html
     assert 'data-help-for="desktop-companion-help"' in html and 'id="desktop-companion-help"' in html
-    controls = unwrapped((ROOT / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8"))
+    controls = with_pieces("settings-controls.js")
     assert 'setPreference("desktop_companion", checked)' in controls
     assert "Show desktop companion" in (ROOT / "src" / "tessellate" / "core" / "desk_companion.py").read_text(encoding="utf-8")
 
@@ -471,7 +482,10 @@ def test_the_settings_switch_with_a_question_mark_gives_way_to_it():
     524.7px wide in a 263.6px one; the "?" fell to its own line."""
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index("#settings-modal .help-head > .check-row {") :][:120]
-    assert "flex: 1 1 0" in rule and "min-width: 0" in rule
+    #: The owner, 2026-12-13: a '?' sits right after its words, so the label is
+    #: as wide as its words (`flex: 0 1 auto`), not the row (`1 1 0`); what this
+    #: guards, that it shrinks and wraps rather than push the "?" off, is kept.
+    assert re.search(r"flex: [01] 1 (?:0|auto);", rule) and "min-width: 0" in rule
 
 
 # --- INBOX 1620: shown, on a monitor that is there, a tool window ---------------------
@@ -505,9 +519,9 @@ def test_a_window_dragged_to_the_second_monitor_stays_there(made, prefs, monkeyp
 
 
 def test_the_window_is_a_tool_window_that_never_takes_focus():
-    style = dc.companion_ex_style(dc.WS_EX_APPWINDOW | 0x100)
-    assert style & dc.WS_EX_TOOLWINDOW and style & dc.WS_EX_NOACTIVATE
-    assert not style & dc.WS_EX_APPWINDOW  # an app window would bring the taskbar button back
+    style = dc.companion_ex_style(desk_companion_screen.WS_EX_APPWINDOW | 0x100)
+    assert style & desk_companion_screen.WS_EX_TOOLWINDOW and style & desk_companion_screen.WS_EX_NOACTIVATE
+    assert not style & desk_companion_screen.WS_EX_APPWINDOW  # an app window would bring the taskbar button back
     assert style & 0x100  # what was there is kept
 
 
@@ -777,7 +791,8 @@ def test_the_overlay_page_reports_a_blur_and_asks_for_the_first_menu():
 
 def test_the_panels_near_edge_sits_within_the_gap_of_the_figures_drawn_box_on_both_sides() -> None:
     """INBOX 1663: placed from the figure's drawn alpha box (runner.drawn_rect), in physical pixels."""
-    from tessellate.core.desk_companion import PANEL_GAP, panel_placement
+    from tessellate.core.desk_companion import panel_placement
+    from tessellate.core.desk_companion_screen import PANEL_GAP
     from tessellate.core.overlay import sprites as sp
 
     spr = sp.SpriteSet("feminine")
@@ -791,3 +806,42 @@ def test_the_panels_near_edge_sits_within_the_gap_of_the_figures_drawn_box_on_bo
                 (px, _py, pw, _ph), _ = panel_placement(pet, (360, 420), [(area, dpi)], dpi)
                 near = pet[0] - (px + pw) if px + pw <= pet[0] else px - (pet[0] + pet[2])
                 assert near == gap, (dpi, flip, wx, near)
+
+
+def test_the_idle_warm_up_does_not_need_the_chat_file_the_overlay_page_never_loads() -> None:
+    # deskcpu.js: two "userMarkSeed is not defined" page errors on the overlay
+    # page, whose scripts stop short of chat-agent.js where the seed is defined.
+    page = (ROOT / "frontend" / "desktop-companion.html").read_text(encoding="utf-8")
+    assert "chat-agent.js" not in page
+    # The warm-up lives in avatars-mark.js since the avatars carve (PR 333, L-world-class-914).
+    av = unwrapped((ROOT / "frontend" / "js" / "avatars-mark.js").read_text(encoding="utf-8"))
+    warm = av[av.index("function nameMarkWarmOwn(") :]
+    warm = warm[: warm.index("\n}\n") + 2]
+    assert 'typeof userMarkSeed !== "function"' in warm
+
+
+def test_the_resting_card_is_see_through_on_windows_too(prefs, monkeypatch):
+    """The owner, 2026-12-13: "the desktip companion appeared in a window?? like it has a box around it??". The
+    card page paints nothing behind the figure (body rgba(0, 0, 0, 0), measured), so the dark rounded box with a
+    light border was the window itself: made opaque on Windows, where WebView2 and DWM filled and framed it. The
+    resting window asks to be see-through and shadowless everywhere; pywebview supports it on WinForms."""
+    monkeypatch.setattr(dc.sys, "platform", "win32")
+    webview, main = FakeWebview(), FakeWindow()
+    companion = dc.attach(webview, main, lambda s="": None, lambda: "http://h/p.html", overlay_factory=None)
+    companion._dispatch = lambda name, fn: fn()  # noqa: SLF001
+    prefs[dc.PREF] = True
+    main.hide()
+    options = webview.made[0].options
+    assert options["transparent"] is True and options["shadow"] is False
+    assert options["url"] == "http://h/p.html"
+
+
+def test_the_overlay_quick_panel_stays_an_ordinary_window(prefs):
+    """Only the resting figure is see-through: the overlay's quick panel (menu, note, search) keeps its surface."""
+    webview = FakeWebview()
+    companion = dc.DeskCompanion(webview, FakeWindow(), lambda s="": None, lambda: "http://h/p.html", transparent=True)
+    companion.panel = True
+    companion._make()  # noqa: SLF001
+    options = webview.made[0].options
+    assert options["transparent"] is False and options["shadow"] is True
+    assert options["url"].endswith("?card=1&overlay=1")

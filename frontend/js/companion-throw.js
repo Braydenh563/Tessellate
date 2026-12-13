@@ -33,7 +33,7 @@
 //: lying down, a stretch, a swing from the bar). Every place it ends is the
 //: drop's (`nameMarkBuddyThrowSpot`), so it never ends over a control.
 //: Pure apart from `nameMarkBuddyThrow` and the three DOM helpers under it;
-//: the rolls come from `rand`, seeded by `companionThrowSeed` in the sweep
+//: the rolls come from `rand`, seeded by `companionThrowSeed` (`nameMarkBuddyThrow.sweep` outside) in the sweep
 //: (scratchpad/ui-sweeps/throwfates.js) and in tests/test_companion_throw_fates.py.
 (() => {
   const COMPANION_THROW_ODDS = { hang: 0.55, climb: 0.45, wrap: 0.3, splat: 0.4, grab: 0.5, slip: 0.6 };
@@ -170,7 +170,7 @@
     const x = side === "l" ? world.left : world.right;
     //: Aimed into the corner: high up, wedged under the bar there; lower, flat
     //: against the side and down it into the bottom corner.
-    if (s.aim === "corner" && n.y < world.top + 200 && world.hang !== null && world.hang !== undefined) return { ...n, tried, x, y: world.hang, vx: 0, vy: 0, rot: 0, rest: true, fate: { kind: "corner", side } };
+    if (s.aim === "corner" && n.y < world.top + 200 && world.hang !== null && world.hang !== undefined && world.wedge?.[side] !== false) return { ...n, tried, x, y: world.hang, vx: 0, vy: 0, rot: 0, rest: true, fate: { kind: "corner", side } };
     const aimed = { wrap: [1, 0], splat: [0, 1], corner: [0, 1] }[s.aim] || (s.aim ? [0, 0] : null);
     const [wrap, splat] = aimed || [speed >= COMPANION_THROW_NEEDS.wrap ? COMPANION_THROW_ODDS.wrap : 0, speed >= COMPANION_THROW_NEEDS.splat ? COMPANION_THROW_ODDS.splat : 0];
     const r = aimed ? 0.5 : rand();
@@ -593,7 +593,7 @@
         const r = ((((Number.parseFloat(char.style.rotate) || 0) + 180) % 360) + 360) % 360 - 180;
         char.style.rotate = "";
         char.style.animationDuration = "";
-        if (Math.abs(r) > 1 && typeof char.animate === "function") char.animate([{ rotate: `${r}deg` }, { rotate: "0deg" }], { duration: 260, easing: "ease-out" });
+        if (Math.abs(r) > 1 && typeof char.animate === "function") char.animate([{ rotate: `${r}deg` }, { rotate: "0deg" }], { duration: 260, easing: NMB_CURVE.out });
       },
     };
     //: Writes only: nothing in a frame reads the page.
@@ -621,14 +621,15 @@
       if (hit > 0.5 && char && typeof char.animate === "function") {
         //: Squashed by how hard it came down.
         const a = Math.min(0.22, hit * 0.09);
-        char.animate([{ scale: "1 1" }, { scale: `${1 + a} ${1 - a}` }, { scale: "1 1" }], { duration: 220, easing: "ease-out" });
+        char.animate([{ scale: "1 1" }, { scale: `${1 + a} ${1 - a}` }, { scale: "1 1" }], { duration: 220, easing: NMB_CURVE.out });
       }
       if (bump && !s.splat && char && typeof char.animate === "function") {
         //: A soft touch of a side presses it flat against that side for a moment (a stick has its own, `.nmb-splat`).
         const e = companionThrowLand.edgeFrames(bump, bump);
-        char.animate(e.frames, { duration: e.ms, easing: "ease-out" });
+        char.animate(e.frames, { duration: e.ms, easing: NMB_CURVE.out });
       }
       companionThrowFlat(buddy, char, s);
+      if (nmb.coversCool?.()) nmb.warmCovers();
       if (s.bonk && !flight.bonked) nmb.throwBonk(buddy, char, flight);
       //: Coming down and not on anything: the lower body streams up (`lower.fall`, atlas-motion.js reads the class).
       const falling = !s.rest && !s.splat && s.vy > 0.3;
@@ -642,6 +643,7 @@
           nmb.thrown.arrive = s.fate?.arrive || "";
           const spot = spotNow();
           nameMarkBuddyThrowLand(buddy, s, tab, spot);
+          companionThrowTipOver(buddy);
           companionThrowSettleSoon(buddy, s, spot, rand);
         };
         if (COMPANION_THROW_PULLS.includes(s.fate?.kind) && spotNow().y < s.y) companionThrowClimb(buddy, flight, land, s.fate);
@@ -683,7 +685,7 @@
     //: Its face a few frames on: the mood change is a restyle of the whole rig
     //: (38ms at 1x CPU), and shared the frame the splat's class change was.
     setTimeout(() => nmb.flight && nameMarkBuddyExpress("surprised", 1400, { drift: true }), 48);
-    if (char && typeof char.animate === "function") char.animate([{ scale: "0.6 1.2" }, { scale: "0.84 1.08" }], { duration: 240, easing: "ease-out" });
+    if (char && typeof char.animate === "function") char.animate([{ scale: "0.6 1.2" }, { scale: "0.84 1.08" }], { duration: 240, easing: NMB_CURVE.out });
   }
 
   //: **Bonked** (`int.ceiling_bonk`, 0.3 to 0.8 s): met the top bar hard and was not caught, so it is
@@ -694,7 +696,7 @@
     buddy.classList.add("nmb-bonk");
     setTimeout(() => buddy.classList.remove("nmb-bonk"), 600);
     setTimeout(() => nmb.flight && nameMarkBuddyExpress("surprised", 900, { drift: true }), 48);
-    if (char && typeof char.animate === "function") char.animate([{ scale: "1.18 0.7" }, { scale: "0.92 1.08", offset: 0.5 }, { scale: "1 1" }], { duration: 320, easing: "ease-out" });
+    if (char && typeof char.animate === "function") char.animate([{ scale: "1.18 0.7" }, { scale: "0.92 1.08", offset: 0.5 }, { scale: "1 1" }], { duration: 320, easing: NMB_CURVE.out });
   };
 
   //: Caught by its hands on a panel's top edge (going up, coming down past
@@ -717,14 +719,28 @@
     flight.timer = setTimeout(land, fate.ms);
   }
 
+//: L145: what it was holding when grabbed lies tipped over beside it for `NMB_THROW.tip` (`nmb-tip-<act>`, atlas-lazy.css: the
+//: prop's slot on its side at the feet). Only a grab within 15 s counts, and not with motion off. Outside the frame step, which
+//: sets no timer (the frame-cost tests).
+function companionThrowTipOver(buddy) {
+  const tipAct = Date.now() - (nmb.tipAt || 0) < 15000 ? nmb.tipAct : "";
+  nmb.tipAct = "";
+  if (!tipAct || nameMarkBuddyStill()) return;
+  clearTimeout(nmb.tipTimer);
+  buddy.classList.add(`nmb-tip-${tipAct}`);
+  nmb.tipTimer = setTimeout(() => buddy.classList.remove(`nmb-tip-${tipAct}`), NMB_THROW.tip);
+}
+
   //: Once it has landed (and the landing's own act is over), one of the
   //: postures its place allows, if it is still there and nothing else has
   //: started.
   function companionThrowSettleSoon(buddy, s, spot, rand) {
     const act = companionThrowSettle(s.fate?.arrive === "tumble" ? "tumble" : s.fate?.kind || "", spot.pose, rand());
-    if (!NAME_MARK_BUDDY_ACTS[act] || nameMarkBuddyActOff(act) || (act === "lie" && !nameMarkBuddyLieRoom())) return;
+    if (!NAME_MARK_BUDDY_ACTS[act] || nameMarkBuddyActOff(act)) return;
+    //: Room to lie is asked in the timer, not the landing frame (wc-lane-cp: its obstacle sweep read the floaters' 33
+    //: boxes there, a 36-read landing frame at 141ms at 4x); 900ms on, it is also the room as it is then.
     setTimeout(() => {
-      if (nmb.spot === spot && !nmb.act && !nmb.flight && !nameMarkBuddyStill() && buddy.isConnected) nameMarkBuddyAct(act);
+      if (nmb.spot === spot && !nmb.act && !nmb.flight && !nameMarkBuddyStill() && buddy.isConnected && (act !== "lie" || nameMarkBuddyLieRoom())) nameMarkBuddyAct(act);
     }, 900);
   }
 
@@ -826,12 +842,13 @@
   //: Worked out once, at the release (`companionThrowPlan`), on the surfaces
   //: the release has just indexed for the flight's world, on one measure.
   function nameMarkBuddyThrowSpot(s) {
-    let spot = nameMarkBuddyDrop(s.x, s.y);
-    //: Landed where it cannot stand: along that surface a little way first,
-    //: not up to the top bar (INBOX 1302); further than that, the nearest
-    //: open air (`nameMarkBuddyLandNear`), never across the screen.
-    if (s.on && spot.y < s.y - 40) spot = nameMarkBuddyDrop(s.x, s.y, NMB_LAND_NEAR);
-    spot = nameMarkBuddyLandNear(s.x, s.y, spot);
+    //: A perch along the surface it came down on first, within `NMB_LAND_REACH`
+    //: (a climb to the top bar, INBOX 1302, or a cross-screen flight back, INBOX
+    //: 1402, is not "where it landed"); then the nearest open air's perch
+    //: (`nameMarkBuddyLandNear`); only then the tab-wide chooser, which keeps
+    //: INBOX 1640 (it never rests in open air).
+    let spot = nameMarkBuddyDrop(s.x, s.y, NMB_LAND_REACH, true);
+    spot = nameMarkBuddyLandNear(s.x, s.y, spot) || nameMarkBuddyDrop(s.x, s.y);
     if (spot.y >= s.y + 2) spot.falls = true;
     return spot;
   }
@@ -888,6 +905,9 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  //: The sweeps' seed for the rolls (throwfates.js, throwsettle1402.js), on the name already shared so the
+  //: shared scope does not grow (test_global_scope_ratchet). Nothing in the app reads it.
+  nameMarkBuddyThrow.sweep = { companionThrowSeed };
   Object.assign(window, { companionThrowPlan, nameMarkBuddyThrow });
   //: avatars.js asks for this on a carried panel's shake, the way it asks `nmb.travelPlay` (the file is lazy).
   nmb.shakenOff = nameMarkBuddyShaken;

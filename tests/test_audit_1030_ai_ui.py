@@ -29,7 +29,7 @@ def test_deleting_a_turn_recounts_the_header_a20():
 
 
 def test_a_reopened_chat_recounts_its_header_a20():
-    js = (Path(__file__).resolve().parents[1] / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
+    js = (Path(__file__).resolve().parents[1] / "frontend/js/chat-list.js").read_text(encoding="utf-8")
     assert "renderChatTurnCount();\n  lazyScript(\"/js/chat-time.js\")" in js
 
 
@@ -72,7 +72,8 @@ def test_a_rename_is_bounded_and_a_blank_one_cannot_be_saved_a33():
     #: like a cancel and toast "Title kept." (so did Esc); the field is now
     #: required, so a blank cannot be saved and Esc says nothing.
     js = app_js_text()
-    assert js.count("await promptTitle(") == 3
+    #: 5 since L-chat-300: the folder rename and the new-folder name go through the same bounded helper (maxLength 120, required).
+    assert js.count("await promptTitle(") == 5
     assert ".maxLength = 120" in js and "field.required = true" in js and 'toast("Title kept.")' not in js
     assert RenameBody(title="  Trip  ").title == "Trip"
     with pytest.raises(ValidationError):
@@ -81,7 +82,7 @@ def test_a_rename_is_bounded_and_a_blank_one_cannot_be_saved_a33():
 
 def test_naming_with_atlas_speaks_once_a34():
     js = app_js_text()
-    assert "Kept the first question as the title." in js
+    assert 'voiceLine("done", "Kept the first question as the title")' in js
     assert "Used the first question as the title.\"," not in js
 
 

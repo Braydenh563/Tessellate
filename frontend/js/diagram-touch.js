@@ -1,48 +1,35 @@
 // diagram-touch.js: the block pane on a phone (1546 P2 leftovers). Lazy: `LAZY_MODULES.diagramTouch`,
 // asked for by diagram-builder.js's `show` on a narrow window or a touch screen, so a desktop never loads it.
 //
-// One thing: the palette becomes one "Add" button that opens a sheet of the shapes (the tiles stay in the
-// page, hidden, and the sheet presses them, so there is one way a block is added). The picture's pinch, pan
+// One thing: the palette becomes one "Add" button that opens a menu of the shapes (the tiles stay in the
+// page, hidden, and the menu presses them, so there is one way a block is added). The picture's pinch, pan
 // and fit are diagram-view.js's now (1614), for every window.
 (() => {
   const COMPACT = "(max-width: 599.98px), (pointer: coarse)";
-  //: The sheet: the Add library's groups (diagram-library.js), a heading each, then a row per tile with the tile's own glyph,
-  //: its name and its hint (1594). A tile is pressed, so its handler adds the block.
-  function addSheet(root, opener) {
-    const groups = [...root.querySelectorAll(".dgm-palette .dgm-lib-group")];
-    openSheet({
-      label: "Add a block",
-      name: "diagram-add",
-      returnFocus: opener,
-      build: (card, close) => {
-        const list = document.createElement("div");
-        list.className = "sheet-list dgm-add-list";
-        for (const group of groups) {
-          const head = document.createElement("p");
-          head.className = "dgm-add-head muted";
-          head.textContent = group.querySelector(".dgm-lib-head").textContent;
-          list.append(head);
-          for (const tile of group.querySelectorAll(".dgm-tile")) {
-            const row = sheetRow("ph ph-square", tile.querySelector(".dgm-tile-name").textContent, () => {
-              close();
-              tile.click();
-            });
-            //: Every glyph in a slot of one width, so the names start at the same x (R6.11: 57, 54 and 56 px before).
-            const slot = document.createElement("span");
-            slot.className = "dgm-add-glyph";
-            //: The glyph by what it is, not by its place: a tile that lost its glyph printed its name here.
-            slot.append(tile.querySelector(":scope > :not(.dgm-tile-name)").cloneNode(true));
-            row.firstElementChild.replaceWith(slot);
-            const hint = document.createElement("small");
-            hint.className = "dgm-add-hint muted";
-            hint.textContent = tile.dataset.hint;
-            row.lastElementChild.append(hint);
-            list.append(row);
-          }
-        }
-        card.append(list);
-      },
-    });
+  //: The Add menu (L-documents-137: a kind's Add was a modal sheet at every width while the flowchart's is a dropdown): the Add library's
+  //: groups as the same `openMenuAtPoint` rows, each with the tile's own glyph. A row presses the tile, so a block is added one way only.
+  function addMenu(root, opener) {
+    if (opener.getAttribute("aria-expanded") === "true") return closeActionMenus();
+    const rows = [...root.querySelectorAll(".dgm-palette .dgm-lib-group")].flatMap((group) =>
+      [...group.querySelectorAll(".dgm-tile")].map((tile) => ({
+        label: tile.querySelector(".dgm-tile-name").textContent,
+        group: group.querySelector(".dgm-lib-head").textContent,
+        title: tile.dataset.hint,
+        run: () => tile.click(),
+        lead: () => {
+          const slot = document.createElement("span");
+          slot.className = "dgm-menu-glyph swatch";
+          slot.append(tile.querySelector(":scope > :not(.dgm-tile-name)").cloneNode(true));
+          return slot;
+        },
+      }))
+    );
+    const r = opener.getBoundingClientRect();
+    const menu = openMenuAtPoint(rows, "Add to the diagram", r.right, r.bottom, opener);
+    if (menu) {
+      menu._escapedOpener = opener;
+      opener.setAttribute("aria-expanded", "true");
+    }
   }
 
   //: The blocks list on a phone (1679, slice 11): the pane moves into a sheet and home again, so the picture keeps the page once the diagram has an arrow.
@@ -62,14 +49,14 @@
   function wire(S) {
     if (!S?.root || S.root.dataset.touch) return;
     S.root.dataset.touch = "1";
-    //: Wide, a kind's dock only swaps its palette for the Add sheet (`dgm-addlist`); the rest of `dgm-compact` is the phone's.
+    //: Wide, a kind's dock only swaps its palette for the Add menu (`dgm-addlist`); the rest of `dgm-compact` is the phone's.
     S.root.classList.add(matchMedia(COMPACT).matches ? "dgm-compact" : "dgm-addlist");
     const actions = S.root.querySelector(".dgm-dock .dock-actions");
-    //: The flowchart's toolbar has its own Add split (diagram-bar.js); the kinds' palettes still open this sheet.
+    //: The flowchart's toolbar has its own Add split (diagram-bar.js); the kinds' palettes open this menu.
     //: A kind's list is the same sheet once it has a block (1661 m: its list stacked under a 96 px picture at 390;
     //: diagram-kinds.js `sync` says when, with `dgm-listless`).
     if ((S.steps || S.k) && S.pane && actions && matchMedia("(max-width: 599.98px)").matches) {
-      const list = smallButton("ph:list-bullets", "Blocks list", () => listSheet(S, list));
+      const list = smallButton("ph:list-bullets", "Blocks list", () => listSheet(S, list.returnTo || list));
       list.classList.add("dgm-listbtn");
       list.setAttribute("aria-haspopup", "dialog");
       actions.prepend(list);
@@ -83,9 +70,10 @@
       }
     }
     if (actions && !S.root.querySelector(".dgm-addsplit")) {
-      const add = smallButton("ph:plus Add", "Choose a shape to add as a block (N, or ? for every key)", () => addSheet(S.root, add), false);
+      const add = smallButton("ph:plus Add", "Choose a shape to add as a block (N, or ? for every key)", () => addMenu(S.root, add), false);
       add.classList.add("dgm-add");
-      add.setAttribute("aria-haspopup", "dialog");
+      add.setAttribute("aria-haspopup", "menu");
+      add.setAttribute("aria-expanded", "false");
       actions.prepend(add);
     }
   }

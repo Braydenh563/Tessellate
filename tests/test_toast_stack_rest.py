@@ -1,4 +1,6 @@
-"""Stacked notifications: one card at rest, the rest counted (INBOX 1300 C33).
+"""Source text: the one-card-at-rest stack is a CSS rule, and pytest has no layout engine.
+
+Stacked notifications: one card at rest, the rest counted (INBOX 1300 C33).
 
 The owner: "stacking notifications need to be cleaned up and not as intrusive
 and obscuring". Four toasts stood 186x205 px. Now the newest shows, the ones
@@ -11,10 +13,10 @@ from __future__ import annotations
 
 import re
 
-from tests._app_js import JS_DIR
 from tests._css_paths import CSS_DIR
+from tests._app_js import frontend_text
 
-STATUS = (JS_DIR / "status.js").read_text(encoding="utf-8")
+STATUS = frontend_text("status.js")
 FORMS = (CSS_DIR / "01-forms-settings.css").read_text(encoding="utf-8")
 
 

@@ -11,13 +11,16 @@ and the panel observer in `tests/test_graph_popup_room.py`.
 
 from __future__ import annotations
 
+from tests._css_paths import FORMER_08, sheets  # 08-consistency.css was dissolved (UI plan 13b)
+
 import re
 from pathlib import Path
 
 from tests._css_paths import CSS_DIR
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+HTML = index_html_text()
 GRAPH_CSS = (CSS_DIR / "02-chat-graph.css").read_text(encoding="utf-8")
 WIDGETS_CSS = (CSS_DIR / "03-dashboard-widgets.css").read_text(encoding="utf-8")
 
@@ -40,7 +43,8 @@ def test_the_selection_dock_keeps_one_row_by_losing_its_words():
     bar = re.search(r'id="graph-selection-dock".*?</div>', HTML, re.S).group(0)
     buttons = re.findall(r"<button [^>]*>.*?</button>", bar, re.S)
     worded = [b for b in buttons if "icon-only" not in b]
-    assert len(worded) == 6
+    #: Seven since Link to one (L-graph-29); measured one row at 768 (592px), 900, 1099 and 1440 (2026-12-06).
+    assert len(worded) == 7
     assert all('<span class="dock-word">' in b for b in worded)
     band = GRAPH_CSS[GRAPH_CSS.index("@media (max-width: 1099.98px) {\n  .graph-selection-dock .dock-word") :]
     band = band[: band.index("\n}\n")]
@@ -50,8 +54,8 @@ def test_the_selection_dock_keeps_one_row_by_losing_its_words():
 
 def test_the_map_dock_keeps_one_row_with_a_highlight_on():
     """Clear highlight's 144px sent the actions to a second row at 768."""
-    for word in ("Clear highlight", "Exit focus"):
-        assert f'<span class="dock-word">{word}</span></button>' in HTML
+    #: Exit focus left the dock for the focus chip (L-graph-32: one way out, and the chip names the note).
+    assert '<span class="dock-word">Clear highlight</span></button>' in HTML
     assert '.dock[data-dock-name="graph"] .dock-find .dock-word' in GRAPH_CSS
     band = GRAPH_CSS[GRAPH_CSS.index("@media (min-width: 600px) and (max-width: 1099.98px) {\n  .dock[data-dock-name=\"graph\"] > .dock-find") :]
     assert "flex-basis: 8rem" in band[: band.index("\n}\n")]
@@ -75,3 +79,41 @@ def test_a_code_or_table_bar_keeps_its_actions_on_one_row():
     assert "text-overflow: ellipsis" in label and "min-width: 0" in label and "white-space: nowrap" in label
     js = (ROOT / "frontend" / "js" / "table-block.js").read_text(encoding="utf-8")
     assert "label.title = label.textContent;" in js
+
+
+CONSISTENCY_CSS = sheets(*FORMER_08)
+FOOT_CSS = (CSS_DIR / "answer-foot-lazy.css").read_text(encoding="utf-8")
+
+
+def test_the_chat_subline_shrinks_after_the_title_instead_of_running_under_the_actions():
+    """With the web panel open the head is 350px wide: the title gave up to its
+    4rem floor and the model, turns, window and token chips (330px, held at
+    `flex: 0 0 auto`) ran 53px past it, the token count under Fork and
+    Compress (wrapzoom-chat, chat-web-panel 1280x720: scroll 404 in 350)."""
+    title = _rule(CONSISTENCY_CSS, ".chat-toolbar .chat-headline > :first-child")
+    assert re.search(r"flex: 0 \d{2,} auto", title), "the title must yield before the subline does"
+    subline = _rule(CONSISTENCY_CSS, ".chat-toolbar .chat-subline")
+    assert "flex: 0 1 auto" in subline and "min-width: 0" in subline
+    assert "flex: 0 0 auto" not in subline
+    chip = _rule(CONSISTENCY_CSS, ".chat-toolbar .chat-subline > .chat-usage:not(.chat-context-pill)")
+    assert "overflow: hidden" in chip and "text-overflow: ellipsis" in chip
+    # The window pill keeps its width: its separator dot is drawn outside its box.
+    assert "flex-shrink: 0" in _rule(CONSISTENCY_CSS, ".chat-toolbar .chat-subline > .chat-context-pill")
+
+
+def test_every_chip_in_the_subline_names_itself_when_it_is_cut():
+    """A chip that can end in an ellipsis carries its full words in `title`."""
+    row = HTML[HTML.index('class="chat-subline"') :]
+    row = row[: row.index("chat-compressed")]
+    for ident in ("chat-active-model", "chat-private-mark", "chat-turns", "chat-context", "chat-usage"):
+        tag = re.search(r'<(?:button|span)[^>]*id="%s"[^>]*>' % ident, row, re.S).group(0)
+        assert 'title="' in tag, ident
+
+
+def test_the_ask_answers_foot_row_does_not_bleed_past_its_column():
+    """`.answer-foot-bar` bleeds a ring's width (4px) each side so its chips sit
+    where the text does; in Ask's column, which has no padding of its own, the
+    right bleed was 4px of scrollable overflow (client 451, scroll 455 at
+    1280x720; 726/730 at 1920). The column's bar keeps its left bleed only."""
+    rule = _rule(FOOT_CSS, ".chat-half > .answer-foot-bar")
+    assert re.search(r"margin-right: 0", rule)

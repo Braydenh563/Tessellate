@@ -50,32 +50,30 @@ that has never had this table.
 from __future__ import annotations
 
 import json
-import logging
-from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass
-from datetime import date, datetime
+from collections.abc import Iterable, Iterator
 
 from sqlalchemy import event, select, text
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session, object_session
 
-from tessellate.entry.properties import strip as strip_properties
+from tessellate.core import clock
+from tessellate.search import title_rank
+from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
+    _BY_MODEL,
+    _SOURCES,
+    KINDS,
+    SLOT_STRIDE,
+    Row,
+    Source,
+    UnknownSource,
+    _in_private_space,
+    _table_missing,
+    _written,
+    logger,
+    register,
+)
+from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, register_kinds
 
-logger = logging.getLogger("tessellate.search.index")
-
-#: The kinds the engine can return, and the kinds `kind:` accepts. The spec
-#: (`tests/test_search_engine_spec.py`) names the first six; `map` came after
-#: it. Reported: "Mind maps don't show in the Find anything universal search".
-#: A map is a board whose `board_settings` says `type: "map"` (MINDMAP_PLAN
-#: §4), and indexing it as a `board` meant the finder could only ever call it
-#: one; a previous pass relabelled the board chip "boards & maps" instead of
-#: telling the two apart, which the data always could.
-#: `chat` came with the search box (decision 46): a saved chat and an Ask
-#: turn are both something the person wrote and read, and "where did I ask
-#: about that" was the one question the box could not answer.
-#: `recording` came with the audio set (ledger libr-1011 row 1218): a kept
-#: take is found by its title and by what was said in it.
-KINDS = ("note", "document", "board", "map", "file", "bookmark", "reminder", "chat", "recording")
 
 #: The kinds whose `ref_id` is an `entries.id`: the ones the embedding matrix
 #: and the link graph know, so the only ones cosine and graph distance can
@@ -109,75 +107,6 @@ _COLUMNS = (
 #: same reason, as `entries_fts`'s own `bm25(entries_fts, 1.0, 4.0)`, where the
 #: tag column is weighted over content.
 BM25_WEIGHTS = (4.0, 1.0, 2.0)
-
-#: How rowids are shared out between sources. A regular FTS5 table can delete
-#: by rowid in O(1) and can only delete by anything else with a full scan, so
-#: every row's identity has to *be* its rowid: `slot * SLOT_STRIDE + ref_id`.
-#: A stride of a trillion leaves room for a trillion rows per source, which is
-#: eleven orders of magnitude more than a personal notebook will ever hold, and
-#: keeps the arithmetic readable in a debugger.
-SLOT_STRIDE = 1_000_000_000_000
-
-
-@dataclass(frozen=True)
-class Row:
-    """One indexable thing, as the index wants it."""
-
-    title: str
-    body: str
-    tags: str = ""
-    space: str = "default"
-    #: Space-separated words that `is:` and `has:` can ask about, e.g.
-    #: `pinned`, `archived`, `done`. Only what the row itself knows: whether a
-    #: note has an attachment is a different table's business and is answered
-    #: by the engine over the candidates, not by a join on every save.
-    flags: str = ""
-    #: ISO date, for `before:`/`after:` without parsing text at query time.
-    written: str = ""
-
-
-@dataclass(frozen=True)
-class Source:
-    """Where one kind's rows come from.
-
-    `read` is the incremental path (one object that just changed, already in
-    memory, so no query); `scan` is the rebuild path. `slot` is permanent: it
-    is baked into every rowid this source has ever written, so changing one
-    orphans that source's rows. New sources take the next free number.
-    """
-
-    name: str
-    kind: str
-    slot: int
-    model: type
-    read: Callable[[object], Row | None]
-    scan: Callable[[Session], Iterable[tuple[int, Row]]]
-
-
-_SOURCES: dict[str, Source] = {}
-_BY_MODEL: dict[type, list[Source]] = {}
-
-
-class UnknownSource(KeyError):
-    """Asked for a source that was never registered. See `source_for`."""
-
-
-def register(source: Source) -> Source:
-    """Add a source. Called once per kind at import time, below."""
-    if source.name in _SOURCES:
-        raise ValueError(f"search index source {source.name!r} is registered twice")
-    for existing in _SOURCES.values():
-        if existing.slot == source.slot:
-            raise ValueError(
-                f"search index source {source.name!r} reuses slot {source.slot}, "
-                f"which belongs to {existing.name!r}: slots are permanent"
-            )
-    if source.kind not in KINDS:
-        raise ValueError(f"search index source {source.name!r} has kind {source.kind!r}, not in KINDS")
-    _SOURCES[source.name] = source
-    _BY_MODEL.setdefault(source.model, []).append(source)
-    return source
-
 
 def source_for(name: str) -> Source:
     """The source called `name`, or a loud failure.
@@ -264,24 +193,6 @@ def _write(connection, source: Source, ref_id: int, row: Row | None) -> None:  #
 # --- the write path -----------------------------------------------------------
 
 
-def _table_missing(session: Session) -> bool:
-    """True when this database has no `search_index` yet.
-
-    Cached per session: a test that builds a bare `Base.metadata` database
-    without `DatabaseManager` has no such table, and a failed write on every
-    flush would be both noisy and slow.
-    """
-    known = session.info.get("memorymap_index_table")
-    if known is None:
-        known = bool(
-            session.execute(
-                text("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='search_index'")
-            ).scalar()
-        )
-        session.info["memorymap_index_table"] = known
-    return not known
-
-
 #: Columns no index row reads: a chat question counts every note it surfaced
 #: as used, and rewriting those notes' rows was 96 writes per question
 #: (2026-11-02, 24 notes; audit 1028 E65 sweep).
@@ -318,6 +229,8 @@ def _flush_work(session: Session) -> list[tuple[Source, int, Row | None]]:
             except Exception:  # noqa: BLE001  # see the docstring
                 logger.warning("could not index %s %s", source.name, ref_id, exc_info=True)
     work.extend(_boards_touched_by_objects(session, {(s.name, ref) for s, ref, _ in work}))
+    work.extend(_notes_touched_by_files(session, {(s.name, ref) for s, ref, _ in work}))
+    work.extend(goals_touched_by_items(session, {(s.name, ref) for s, ref, _ in work}))
     return work
 
 
@@ -406,6 +319,40 @@ def _boards_touched_by_objects(
     return out
 
 
+#: At most this much file text joins a note's row: a scanned book's OCR made
+#: every save of its note re-index megabytes, and search needs no more.
+FILE_WORDS_CAP = 20_000
+
+#: The columns of a file a note's row now carries (`_file_words`).
+_READ_COLUMNS = ("caption", "ocr_text", "vision_ocr_text")
+
+
+def _notes_touched_by_files(session: Session, done: set[tuple[str, int]]) -> list[tuple[Source, int, Row | None]]:
+    """The note rows a file's write changed (L564): a picture's caption, OCR and
+    vision text are part of its note's row, so a file added, removed or read again
+    has to re-read the note. `done` is what this flush already wrote."""
+    from tessellate.core.database import Attachment, Entry
+
+    owners: set[int] = {obj.entry_id for obj in [*session.new, *session.deleted] if isinstance(obj, Attachment) and obj.entry_id is not None}
+    for obj in session.dirty:
+        if isinstance(obj, Attachment) and obj.entry_id is not None:
+            state = sa_inspect(obj)
+            if any(state.attrs[name].history.has_changes() for name in _READ_COLUMNS):
+                owners.add(int(obj.entry_id))
+    out: list[tuple[Source, int, Row | None]] = []
+    source = _SOURCES["notes"]
+    with session.no_autoflush:
+        for owner in sorted(owners):
+            entry = session.get(Entry, owner)
+            if entry is None or ("notes", owner) in done:
+                continue
+            try:
+                out.append((source, owner, source.read(entry)))
+            except Exception:  # noqa: BLE001  # see `_index_on_flush`
+                logger.warning("could not index notes %s", owner, exc_info=True)
+    return out
+
+
 def reconcile_boards(session: Session) -> bool:
     """Bring the board and map rows in line with what they should say.
 
@@ -458,8 +405,12 @@ def touch(session: Session, source_name: str, ref_id: int) -> None:
         return
     source = source_for(source_name)
     obj = session.get(source.model, ref_id)
-    row = source.read(obj) if obj is not None else None
-    _write(session.connection(), source, ref_id, row)
+    #: Every source of the model: a file and a picture are one table, each reading None for the other's.
+    for each in _BY_MODEL.get(source.model, (source,)):
+        _write(session.connection(), each, ref_id, each.read(obj) if obj is not None else None)
+    if source_name == "attachments" and obj is not None:
+        # The note carries its files' words (L564): refresh it with them.
+        touch(session, "notes", int(obj.entry_id))
 
 
 def forget(session: Session, model: type, ids: Iterable[int]) -> int:
@@ -531,7 +482,7 @@ def rebuild(session: Session, only: str | None = None) -> dict[str, int]:
             _write(connection, source, ref_id, row)
             written[source.kind] += 1
     if not only:
-        _last_rebuild = {"at": datetime.now().astimezone().isoformat(timespec="seconds"), "rows": dict(written)}
+        _last_rebuild = {"at": clock.utc().astimezone().isoformat(timespec="seconds"), "rows": dict(written)}
     return written
 
 
@@ -557,13 +508,7 @@ def counts(session: Session) -> dict[str, int]:
 
 
 def _first_line(text_value: str | None, limit: int = 120) -> str:
-    # A note opening with properties is named by what follows them (KG4); the
-    # fence line itself ("---") was a result's title.
-    for line in strip_properties(text_value or "").splitlines():
-        stripped = line.strip().lstrip("#").strip()
-        if stripped:
-            return stripped[:limit]
-    return ""
+    return title_rank.opening(text_value, limit)
 
 
 def _tagstext(raw: str | None) -> str:
@@ -572,14 +517,6 @@ def _tagstext(raw: str | None) -> str:
     except (TypeError, ValueError):
         return ""
     return " ".join(str(tag) for tag in parsed) if isinstance(parsed, list) else ""
-
-
-def _written(value: datetime | date | None) -> str:
-    if value is None:
-        return ""
-    if isinstance(value, datetime):
-        return value.date().isoformat()
-    return value.isoformat()
 
 
 def _entry_kind(entry) -> str:  # noqa: ANN001
@@ -632,6 +569,31 @@ def _board_words(entry) -> str:  # noqa: ANN001
     return "\n".join(words)
 
 
+def _file_words(entry) -> str:  # noqa: ANN001
+    """The words in a note's pictures and files: each one's caption, OCR text and
+    vision reading, and its pages' (L564). Raw SQL on the entry's own connection,
+    for the reason `_board_words` gives."""
+    session = object_session(entry)
+    note_id = getattr(entry, "id", None)
+    if session is None or note_id is None or _table_missing(session):
+        return ""
+    connection = session.connection()
+    files = connection.exec_driver_sql(
+        "SELECT id, caption, ocr_text, vision_ocr_text FROM attachments WHERE entry_id = ? ORDER BY id", (int(note_id),)
+    ).all()
+    parts = [part for _id, *readings in files for part in readings]
+    if files:
+        marks = ", ".join("?" * len(files))
+        for body, caption in connection.exec_driver_sql(
+            f"SELECT text, caption FROM page_reads WHERE kind = 'attachment' AND source_id IN ({marks}) ORDER BY source_id, page",
+            tuple(row[0] for row in files),
+        ).all():
+            parts.extend((body, caption))
+    seen: set[str] = set()
+    kept = [p for p in (str(part or "").strip() for part in parts) if p and not (p in seen or seen.add(p))]
+    return "\n".join(kept)[:FILE_WORDS_CAP]
+
+
 def _entry_row(entry, *, want: str) -> Row | None:  # noqa: ANN001
     """A note, a board or a map, from the same table.
 
@@ -656,10 +618,9 @@ def _entry_row(entry, *, want: str) -> Row | None:  # noqa: ANN001
         flags.append("clipped")
     content = entry.content or ""
     body = content
-    if want != "note":
-        words = _board_words(entry)
-        if words:
-            body = f"{content}\n{words}" if content else words
+    words = _board_words(entry) if want != "note" else _file_words(entry)
+    if words:
+        body = f"{content}\n{words}" if content else words
     return Row(
         title=_first_line(content),
         body=body,
@@ -697,7 +658,6 @@ def _register_all() -> None:
         Recording,
         Reminder,
     )
-
     register(
         Source(
             name="notes",
@@ -743,6 +703,7 @@ def _register_all() -> None:
             ),
         )
     )
+    register_kinds()
     register(
         Source(
             name="attachments",
@@ -829,67 +790,8 @@ def _register_all() -> None:
     )
 
 
-def _document_row(doc) -> Row | None:  # noqa: ANN001
-    #: A binned document is out of search until it is restored (5 item 10),
-    #: and a private one (INBOX 1727) never is in, as a private note is not.
-    if doc is None or getattr(doc, "deleted_at", None) is not None or getattr(doc, "is_private", False):
-        return None
-    flags = ["archived"] if getattr(doc, "archived_at", None) else []
-    return Row(
-        title=doc.title or "",
-        body=doc.content or "",
-        tags=getattr(doc, "file_type", "") or "",
-        space=getattr(doc, "workspace_id", "default") or "default",
-        flags=" ".join(flags),
-        written=_written(getattr(doc, "created_at", None)),
-    )
-
-
-def _attachment_row(att) -> Row | None:  # noqa: ANN001
-    """A file attached to a note: its name and whatever it says.
-
-    The caption, the OCR text and the vision reading are one body rather than
-    three columns: a person searching for a word in a scanned page does not
-    know or care which extractor found it, and B3's promise is that the file's
-    *text* is findable.
-    """
-    if att is None:
-        return None
-    from tessellate.core import readings
-    from tessellate.core.database import Entry
-
-    # SEC-A2: a private note's files are never indexed, as the note is not.
-    owner = object_session(att)
-    if owner is not None and getattr(owner.get(Entry, att.entry_id), "is_private", False):
-        return None
-    return Row(
-        title=att.filename or "",
-        # Every reading, pages included (F10, `core/readings.text_of`).
-        body=readings.text_of(att, "attachment"),
-        tags=getattr(att, "mime", "") or "",
-        space=getattr(att, "workspace_id", "default") or "default",
-        written=_written(getattr(att, "created_at", None)),
-    )
-
-
-def _media_row(media) -> Row | None:  # noqa: ANN001
-    #: A picture only a board uses is not searchable until Save to Library (K18).
-    if media is None or getattr(media, "board_only", False):
-        return None
-    from tessellate.core import readings
-
-    return Row(
-        title=getattr(media, "original_name", "") or "",
-        # Every reading (F10): the vision model's reading of an upload, and
-        # its pages, were the two the search could not find words in.
-        body=readings.text_of(media, "upload"),
-        space=getattr(media, "workspace_id", "default") or "default",
-        written=_written(getattr(media, "created_at", None)),
-    )
-
-
 def _bookmark_row(mark) -> Row | None:  # noqa: ANN001
-    if mark is None:
+    if mark is None or _in_private_space(mark):
         return None
     flags = ["pinned"] if getattr(mark, "pinned", False) else []
     return Row(
@@ -900,21 +802,6 @@ def _bookmark_row(mark) -> Row | None:  # noqa: ANN001
         flags=" ".join(flags),
         written=_written(getattr(mark, "created_at", None)),
     )
-
-
-def _in_private_space(obj) -> bool:  # noqa: ANN001
-    """A chat, an Ask turn or a reminder of a private space is sealed
-    (INBOX 1727) and so never indexed, like a private note. Raw SQL on the
-    flush's own connection: this runs inside a flush."""
-    from sqlalchemy import text
-    from sqlalchemy.orm import object_session
-
-    session = object_session(obj)
-    space = getattr(obj, "workspace_id", None)
-    if session is None or not space:
-        return False
-    found = session.connection().execute(text("SELECT 1 FROM spaces WHERE id = :id AND is_private = 1"), {"id": space})
-    return found.first() is not None
 
 
 def _reminder_row(rem) -> Row | None:  # noqa: ANN001
@@ -982,7 +869,7 @@ def _recording_row(rec) -> Row | None:  # noqa: ANN001
     A take still being made (`state` "recording") and one in the bin are out,
     as a binned document is; the transcript lines are joined without their
     timings, which a search has no use for (the recording's own sheet seeks)."""
-    if rec is None or getattr(rec, "deleted_at", None) is not None or rec.state != "saved":
+    if rec is None or getattr(rec, "deleted_at", None) is not None or rec.state != "saved" or _in_private_space(rec):
         return None
     from tessellate.core import transcript
 
@@ -1003,7 +890,7 @@ def _recording_row(rec) -> Row | None:  # noqa: ANN001
 #: Sources added after notebooks had already been indexed. The write path only
 #: sees what changes from now on, so a chat saved before chats were a kind
 #: would never be found; `reconcile_sources` fills each one once.
-_LATE_SOURCES = ("conversations", "ask_turns", "recordings")
+_LATE_SOURCES = ("conversations", "ask_turns", "recordings", "diagrams", "code_files", "attachment_images", "media_images", "snippets", "goals")
 
 
 def reconcile_sources(session: Session) -> bool:
@@ -1031,6 +918,31 @@ def reconcile_sources(session: Session) -> bool:
     return changed
 
 
+def reconcile_note_files(session: Session) -> bool:
+    """Put the files' words into the rows of notes that hold files read before
+    this existed (L564). A diff over the notes that hold a file with a reading:
+    a second startup writes nothing."""
+    if _table_missing(session):
+        return False
+    from tessellate.core.database import Entry
+
+    connection = session.connection()
+    owners = [int(i) for (i,) in connection.exec_driver_sql(
+        "SELECT DISTINCT entry_id FROM attachments WHERE coalesce(caption, '') != '' OR coalesce(ocr_text, '') != '' "
+        "OR coalesce(vision_ocr_text, '') != '' OR id IN (SELECT source_id FROM page_reads WHERE kind = 'attachment')"
+    ).all()]
+    source = _SOURCES["notes"]
+    changed = False
+    for owner in owners:
+        entry = session.get(Entry, owner)
+        row = source.read(entry) if entry is not None else None
+        held = connection.exec_driver_sql("SELECT body FROM search_index WHERE rowid = ?", (_rowid(source, owner),)).first()
+        if row is not None and held is not None and held[0] != row.body:
+            _write(connection, source, owner, row)
+            changed = True
+    return changed
+
+
 def reconcile_private_files(session: Session) -> bool:
     """Drop the search rows of files on private notes (SEC-A2).
 
@@ -1044,25 +956,25 @@ def reconcile_private_files(session: Session) -> bool:
 
     if _table_missing(session):
         return False
-    source = _SOURCES["attachments"]
-    low, high = source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE
     connection = session.connection()
-    held = {
-        int(ref_id)
-        for (ref_id,) in connection.exec_driver_sql(
-            "SELECT ref_id FROM search_index WHERE rowid >= ? AND rowid < ?", (low, high)
-        ).all()
-    }
-    if not held:
-        return False
     private = set(
         session.scalars(
             select(Attachment.id).join(Entry, Entry.id == Attachment.entry_id).where(Entry.is_private == True)  # noqa: E712
         ).all()
     )
-    stale = held & private
-    for ref_id in stale:
-        _write(connection, source, ref_id, None)
+    stale: set[int] = set()
+    for name in ("attachments", "attachment_images"):
+        source = _SOURCES[name]
+        low, high = source.slot * SLOT_STRIDE, (source.slot + 1) * SLOT_STRIDE
+        held = {
+            int(ref_id)
+            for (ref_id,) in connection.exec_driver_sql(
+                "SELECT ref_id FROM search_index WHERE rowid >= ? AND rowid < ?", (low, high)
+            ).all()
+        }
+        for ref_id in held & private:
+            _write(connection, source, ref_id, None)
+            stale.add(ref_id)
     return bool(stale)
 
 

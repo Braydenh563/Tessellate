@@ -51,7 +51,7 @@ const PARTS = (process.env.PART || 'mount,blink,rig,wave,lower,fringe,wisps,dres
 const RUNS = Number(process.env.RUNS || 3);
 const REF_DIR = process.env.REF_DIR || '';
 const SCRATCH = process.env.SCRATCH || '/tmp';
-const PY = process.env.PY || require('path').resolve(__dirname, '..', '..', '.venv', 'bin', 'python');
+const PY = process.env.PY || require('./lib.js').venvPython();
 //: Pixels that differ between two PNGs (the count); the alpha at given
 //: device pixels, the largest in a 3x3 patch; the RGB at given pixels.
 const DIFF = 'import sys\nfrom PIL import Image, ImageChops\na=Image.open(sys.argv[1]).convert("RGBA");b=Image.open(sys.argv[2]).convert("RGBA")\nprint(-1 if a.size!=b.size else sum(1 for p in ImageChops.difference(a,b).getdata() if max(p)>2))';
@@ -880,7 +880,7 @@ async function lowerPart() {
         buddy.className = (set.cls || []).join(' ');
         if (set.pose) buddy.dataset.pose = set.pose; else delete buddy.dataset.pose;
         for (const svg of buddy.querySelectorAll('svg.atl-layer')) atlasApply(svg, set.mood || 'calm');
-        return ATLAS_LOWER_STATES[state].v.length;
+        return atlasRigLower.sweep.ATLAS_LOWER_STATES[state].v.length;
       }, [state, set]);
       for (let k = 0; k < n; k += 1) {
         const got = await page.evaluate(async ([state, k]) => {

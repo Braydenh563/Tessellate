@@ -153,6 +153,23 @@ def score(expect: dict, before: dict, after: dict, answer: str, steps: dict[int,
     }
 
 
+def step_rounds(events: list[dict]) -> dict[int, list[dict[str, int]]]:
+    """Per step, what each of its rounds called: `{"get_note": 2}`, a refused
+    call as `"tag_note refused"`. Read off the tool rows' `round` and `call`
+    (`agent_policy._labelled`), so a stalled step's report shows what it did
+    with its rounds instead of leaving the cause to be inferred."""
+    rounds: dict[int, dict[int, dict[str, int]]] = {}
+    step = None
+    for event in events:
+        if event.get("type") == "step" and event.get("kind") != "turn" and event.get("state") == "running":
+            step = event.get("index")
+        elif event.get("type") == "tool" and step is not None and event.get("round"):
+            name = (event.get("call") or event.get("tool") or "?") + ("" if event.get("ok") else " refused")
+            calls = rounds.setdefault(step, {}).setdefault(event["round"], {})
+            calls[name] = calls.get(name, 0) + 1
+    return {index: [calls for _n, calls in sorted(by_round.items())] for index, by_round in rounds.items()}
+
+
 def answer_text(events: list[dict]) -> str:
     return "".join(str(event.get("delta") or "") for event in events if event.get("type") == "answer")
 
@@ -178,6 +195,7 @@ def run_case(client, skill: str, case: dict) -> dict:
     with deps.get_db().session() as session:
         after = snapshot(session)
     report = score(case["expect"], before, after, answer_text(events), step_outcomes(events), ids)
+    rounds = step_rounds(events)
     steps = max(1, len(report_steps := step_outcomes(events)))
     report.update(
         case=case["id"],
@@ -185,6 +203,8 @@ def run_case(client, skill: str, case: dict) -> dict:
         first_step_seconds=round(first_step, 1) if first_step is not None else None,
         seconds_per_step=round(seconds / steps, 1),
         steps=len(report_steps),
+        rounds={str(index): calls for index, calls in rounds.items()},
+        failed_rounds=rounds.get(report["failed_step"], []) if report["failed_step"] is not None else [],
     )
     return report
 

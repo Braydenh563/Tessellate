@@ -73,7 +73,7 @@ def test_more_sheet_is_lazy_and_grouped():
     boot = "\n".join(path.read_text(encoding="utf-8") for path in app_js_files())
     assert "function openPhoneMoreSheet" not in boot
     loader = (JS_DIR / "lazy-entries.js").read_text(encoding="utf-8")
-    assert re.search(r'phoneMore: \["/js/phone-more\.js"\]', loader)
+    assert re.search(r'phoneMore: \["/js/phone-shell-late\.js", "/js/phone-more\.js"\]', loader)
     assert re.search(r'phoneMore: \["openPhoneMoreSheet"\]', loader)
     body = lazy.split("function openPhoneMoreSheet", 1)[1]
     assert body.index("PHONE_MORE_TABS") < body.index('"Ask the agent"')
@@ -92,7 +92,7 @@ def test_the_header_menu_is_not_a_second_more():
 def test_pressing_the_tab_you_are_on_goes_to_the_top():
     """A phone's convention: the active tab pressed again scrolls its page to
     the top."""
-    shell = (JS_DIR / "phone-shell.js").read_text(encoding="utf-8")
+    shell = frontend_text("phone-shell.js")
     assert "function tabPageScroller" in shell
     click = shell.split('for (const button of document.querySelectorAll("#tab-bar button"))', 1)[1][:1500]
     assert "tabPageScroller" in click and "scrollTo" in click

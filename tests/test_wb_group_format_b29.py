@@ -15,6 +15,7 @@ The browser half is the sweep; this pins the pure state function and the
 three wiring points.
 """
 
+from tests._app_js import frontend_text
 import json
 import shutil
 import subprocess
@@ -23,8 +24,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-BOARD = (ROOT / "frontend" / "js" / "whiteboard.js").read_text(encoding="utf-8")
-FORMAT = (ROOT / "frontend" / "js" / "whiteboard-format.js").read_text(encoding="utf-8")
+BOARD = frontend_text("whiteboard.js")
+FORMAT = frontend_text("whiteboard-format.js")
 
 
 def _function(source: str, name: str) -> str:
@@ -74,7 +75,7 @@ def test_a_selection_of_several_can_be_sized_on_one_axis_from_the_panel() -> Non
 
 def test_the_panel_numbers_follow_a_drag_while_it_is_held() -> None:
     assert "function wbFormatLiveSoon(" in FORMAT
-    assert 'addEventListener("pointermove", wbFormatLiveSoon' in FORMAT, "a held move or resize must refresh x/y/w/h"
+    assert 'SURFACES.on("board", document, "pointermove", wbFormatLiveSoon' in FORMAT, "a held move or resize must refresh x/y/w/h"
     # A group's live sketch path is part of its box mid-resize.
     assert "_liveD" in _function(BOARD, "wbItemBBox")
 
@@ -83,7 +84,7 @@ def test_menus_and_palette_offer_one_of_group_and_ungroup() -> None:
     """The owner, 10-25: "the group and ungroup button show at the same time".
     The Arrange menu, the right-click menu and the palette read the bar's rule
     (scratchpad/ui-sweeps/wb1025-bar.js measures all four)."""
-    commands = (ROOT / "frontend" / "js" / "whiteboard-commands.js").read_text(encoding="utf-8")
+    commands = frontend_text("whiteboard-commands.js")
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     assert 'id: "group",' in commands and 'needs: "groupable"' in commands
     assert 'needs: "ungroupable"' in commands

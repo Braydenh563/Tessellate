@@ -15,7 +15,7 @@ import pytest
 import requests
 
 from tessellate.ai import captions, captions_process
-from tessellate.core import extras
+from tessellate.core import extras, extras_model
 
 ROOT = Path(__file__).resolve().parents[1]
 FAKE = str(ROOT / "scratchpad" / "fake_captions_server.py")
@@ -250,6 +250,6 @@ def test_the_engine_row_and_model_row_are_what_installed_means(monkeypatch):
     assert captions_process.installed() is False and engine.module == "pywhispercpp"
     monkeypatch.setattr(extras, "download_ready", lambda extra_id: Path("/models"))
     assert captions_process.installed() is True
-    assert captions_process.model_path() == Path("/models") / extras.CAPTIONS_MODEL_FILE
+    assert captions_process.model_path() == Path("/models") / extras_model.CAPTIONS_MODEL_FILE
     monkeypatch.setattr(extras, "is_installed", lambda extra: False)
     assert captions_process.installed() is False

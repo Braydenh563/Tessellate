@@ -25,6 +25,9 @@
 // VPS picks viewports (WxH@scale, comma separated); ONLY=<prefix,...> picks states;
 // SECTIONS=<name,...> picks Settings sections.
 const fs = require('fs');
+// The recovery key dialog is one of the states measured, so lib.js's closer for it stays off
+// (the one a fresh dir asks after unlock is closed by hand in runViewport).
+process.env.RECOVERY_ASK = process.env.RECOVERY_ASK || '1';
 const SCRATCH = process.env.SCRATCH || '.';
 const THEME = process.env.THEME || 'dark';
 
@@ -111,11 +114,23 @@ function detect(rootSel) {
     const name = (typeof el.className === 'string' ? el.className : '') + ' ' + el.id;
     const role = el.getAttribute('role') || '';
     if (!(ROWISH.test(name) || /toolbar|tablist|menubar/.test(role) || ['HEADER', 'NAV', 'FOOTER'].includes(el.tagName))) continue;
-    const kids = flatKids(el).filter((k) => vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position));
+    // In a wrapping row a child that takes the whole row (`flex: 1 1 100%`: a description under a
+    // title, a persona's prompt) is a line break the CSS asked for, so it is not a wrapped item.
+    const innerW = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    const fullRow = (k) => s.flexWrap !== 'nowrap' && k.getBoundingClientRect().width >= innerW - 1;
+    const kids = flatKids(el).filter((k) => vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position) && !fullRow(k));
     if (kids.length < 2) continue;
     const rs = kids.map((k) => k.getBoundingClientRect()).sort((a, b) => a.top - b.top);
     const lines = [];
     for (const r of rs) { const L = lines[lines.length - 1]; if (L && r.top < L.bottom - 1) { L.bottom = Math.max(L.bottom, r.bottom); L.n++; } else lines.push({ top: r.top, bottom: r.bottom, n: 1 }); }
+    // A row that is meant to flow (flex-wrap: wrap) drops whole controls to a second line by design;
+    // what is a defect there is an orphan: one plain word or a bare '?' left alone on the last line
+    // (a chip is a peer in a cloud of chips and flows like the rest).
+    if (lines.length > 1 && s.flexWrap !== 'nowrap') {
+      const lastTop = lines[lines.length - 1].top;
+      const last = kids.filter((k) => k.getBoundingClientRect().top >= lastTop - 1);
+      if (!(last.length === 1 && !last[0].matches('.chip') && (!isInteractive(last[0]) && !last[0].querySelector(INTERACTIVE) || last[0].matches('.icon-only')))) continue;
+    }
     if (lines.length > 1) {
       const tops = rs.map((r) => r.top);
       out.push({ kind: 'wrap', sel: sig(el), what: 'row', flexWrap: s.flexWrap, items: kids.length, lines: lines.length, spread: R(Math.max(...tops) - Math.min(...tops)), height: R(el.getBoundingClientRect().height), text: label(el).slice(0, 30) });
@@ -124,7 +139,8 @@ function detect(rootSel) {
   // ---- wrap: a short control label on two lines. Only text that flows
   // inline counts: a title and a hint stacked as blocks are two lines by design.
   for (const [el] of vis) {
-    if (!el.matches('button, [role=tab], [role=button], [role=menuitem], .chip, .tab-label, .status-item, .dialog-head-title, label, h1, h2, h3, .space-switcher-name, .privacy-chip-word, .menu-item, .dash-widget-title')) continue;
+    // A theme card's name and hint wrap between words by design (05-sidebars-themes.css, "The words stay inside the card").
+    if (el.matches('.theme-card') || !el.matches('button, [role=tab], [role=button], [role=menuitem], .chip, .tab-label, .status-item, .dialog-head-title, label, h1, h2, h3, .space-switcher-name, .privacy-chip-word, .menu-item, .dash-widget-title')) continue;
     const txt = (el.textContent || '').trim().replace(/\s+/g, ' ');
     if (!txt || txt.length > 40) continue;
     const fsz = parseFloat(cs(el).fontSize);
@@ -165,8 +181,10 @@ function detect(rootSel) {
       if (cx) dirs.push(['left', b.left - rr.left, scrollX && a.scrollLeft > 0], ['right', rr.right - b.right, scrollX && a.scrollLeft < maxL - 1]);
       if (cy) dirs.push(['top', b.top - rr.top, scrollY && a.scrollTop > 0], ['bottom', rr.bottom - b.bottom, scrollY && a.scrollTop < maxT - 1]);
       for (const [d, by, canScroll] of dirs) {
+        // A scroller with more content that way excuses a sub-pixel edge too: a row straddling the
+        // scroll edge by 0.9px is cut by the scroll, and the hidden ancestor sharing that edge was reported (L-world-class-878).
+        if (canScroll && by > 0) { excused[d] = true; continue; }
         if (by <= 1) continue;
-        if (canScroll) { excused[d] = true; continue; }
         if (excused[d]) continue;
         cut[d] = R(by);
       }
@@ -231,7 +249,9 @@ function detect(rootSel) {
     if (s.overflowX !== 'visible' && s.textOverflow === 'ellipsis') continue;
     const er = el.getBoundingClientRect();
     const edge = er.left + el.clientLeft + el.clientWidth;
-    const spill = [...el.children].filter((k) => vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position) && k.getBoundingClientRect().right > edge + 1);
+    // A child that hangs out by a negative end margin (a switch row's hang into the group's padding) is
+    // outside by its own choice; only what goes past that margin is spill.
+    const spill = [...el.children].filter((k) => vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position) && k.getBoundingClientRect().right + Math.min(0, parseFloat(cs(k).marginRight) || 0) > edge + 1);
     if (!spill.length) continue;
     out.push({ kind: 'overflow', sel: sig(el), client: el.clientWidth, scroll: el.scrollWidth, overflowX: s.overflowX, worst: sig(spill.sort((a, b) => b.getBoundingClientRect().right - a.getBoundingClientRect().right)[0]), by: R(Math.max(...spill.map((k) => k.getBoundingClientRect().right)) - edge) });
   }
@@ -263,15 +283,18 @@ function detect(rootSel) {
     }
   }
   // A scroll row's edge arrows sit over the row's chips by design (scroll-row-host).
-  const inters = [...vis.keys()].filter((e) => isInteractive(e) && !e.closest('.visually-hidden, .sr-only') && !e.matches('.scroll-row-arrow'));
+  const inters = [...vis.keys()].filter((e) => isInteractive(e) && !e.closest('.visually-hidden, .sr-only') && !e.matches('.scroll-row-arrow, .panel-grip')); // the move/resize grip floats over a card's corner on purpose
   const layerMemo = new Map(); const layer = (e) => { if (!layerMemo.has(e)) layerMemo.set(e, layerOf(e)); return layerMemo.get(e); };
   const seenPair = new Set();
   for (const I of inters) {
     const ir = vis.get(I);
+    // An inline link that wraps owns its line boxes, not the box round them all (that one covers the
+    // sentence's other words); each line box is tried on its own.
+    const lines = cs(I).display === 'inline' && I.getClientRects().length > 1 ? [...I.getClientRects()].map((q) => inter(ir, q)) : [ir];
     for (const t of texts) {
       if (I.contains(t.p)) continue;
-      const x = inter(ir, t.v);
-      if (x.right - x.left < 3 || x.bottom - x.top < 3) continue;
+      const x = lines.map((q) => inter(q, t.v)).find((q) => q.right - q.left >= 3 && q.bottom - q.top >= 3);
+      if (!x) continue;
       // Inside a control that wraps both (a card button holding the label
       // and the help ?): the text is the outer control's own.
       if (layer(I.parentElement || I) !== layer(t.p)) continue;
@@ -290,6 +313,10 @@ function detect(rootSel) {
   for (const [el] of vis) {
     if (!el.matches('[data-help-for], .graph-help-toggle, .help-toggle')) continue;
     const r = el.getBoundingClientRect();
+    // A fold's '?' is placed over the empty slot its summary keeps (placeFoldHelp, settings.js): the
+    // slot is where it must be, so that is what is measured, not the wrapper's edge.
+    const slot = el.matches('.fold-help') ? el.parentElement.querySelector(':scope > details > summary .fold-help-slot') : null;
+    if (slot) { const q = slot.getBoundingClientRect(); const dx = R(Math.abs(r.left - q.left)), dy = R(Math.abs(r.top - q.top)); if (dx > 2 || dy > 2) out.push({ kind: 'misalign', sel: sig(el), why: 'off its slot', dx, dy, text: label(el) }); continue; }
     const p = el.parentElement; if (!p) continue;
     const ps = cs(p);
     const pr = p.getBoundingClientRect();
@@ -308,7 +335,7 @@ function detect(rootSel) {
     }
     const after = [...p.children].filter((k) => k !== el && vis.has(k) && !['absolute', 'fixed'].includes(cs(k).position) && k.getBoundingClientRect().left >= r.right - 1 && Math.abs(k.getBoundingClientRect().top - r.top) < r.height);
     const toEnd = R(contentRight - r.right);
-    const atEnd = toEnd <= 6 || (after.length && after.every((k) => isInteractive(k) || k.querySelector('button')) && contentRight - Math.max(...after.map((k) => k.getBoundingClientRect().right)) <= 6);
+    const atEnd = toEnd <= 6 || (after.length && after.every((k) => isInteractive(k) || k.querySelector('button, summary')) && contentRight - Math.max(...after.map((k) => k.getBoundingClientRect().right)) <= 6);
     if (!lr) { if (!atEnd) out.push({ kind: 'misalign', sel: sig(el), why: 'no label, not at row end', toEnd, text: label(el) }); continue; }
     const gap = R(r.left - lr.right);
     const dy = R(Math.abs((r.top + r.bottom) / 2 - (lr.top + lr.bottom) / 2));
@@ -505,7 +532,8 @@ const CSS_ESCAPE = (s) => s.replace(/([^\w-])/g, '\\$1');
 async function menus(page, scopeSel, state, push, max = 3) {
   for (const kind of ['kebab', 'select']) {
     const n = await page.evaluate(({ s, kind }) => {
-      const q = kind === 'kebab' ? `${s} .menu-wrap > button` : `${s} .select-shell > .select-opener`;
+      // A date field's opener (aria-haspopup=dialog) opens a calendar, not a menu: only list openers here.
+      const q = kind === 'kebab' ? `${s} .menu-wrap > button` : `${s} .select-shell > .select-opener[aria-haspopup="listbox"]`;
       document.querySelectorAll('[data-wz-opener]').forEach((b) => b.removeAttribute('data-wz-opener'));
       const list = [...document.querySelectorAll(q)].filter((b) => b.getClientRects().length && b.offsetParent !== null && !b.disabled);
       list.forEach((b, i) => b.setAttribute('data-wz-opener', kind + i));
@@ -625,7 +653,7 @@ async function settingsSections(page, push) {
 // ---------------------------------------------------------------- shell dialogs
 const DIALOGS = [
   ['confirm-plain', `() => { window.__wz = confirmDialog('Delete this note?'); }`, '.confirm-overlay'],
-  ['confirm-two-para', `() => { window.__wz = confirmDialog('Check for updates automatically?\\n\\nTessellate can look for a new version once a day. Nothing about your notes is sent.', { confirmLabel: 'Check automatically', cancelLabel: "Don't check", danger: false }); }`, '.confirm-overlay'],
+  ['confirm-two-para', `() => { window.__wz = confirmDialog('Look for a new version once a day?\\n\\nTessellate can look for a new version once a day. Nothing about your notes is sent.', { confirmLabel: 'Look daily', cancelLabel: "Don't look", danger: false }); }`, '.confirm-overlay'],
   ['confirm-long-labels', `() => { window.__wz = confirmDialog('Make this space ordinary?\\n\\nIts notes will show in search, the graph and the dashboard again, and anyone who opens the notebook can read them.', { confirmLabel: 'Make it ordinary', cancelLabel: 'Keep it private', danger: false }); }`, '.confirm-overlay'],
   ['confirm-checkbox', `() => { window.__wz = confirmDialog('Remove this picture?\\n\\nIt goes to the recycle bin for 30 days.', { checkbox: { label: 'Also take this picture out of the notes that show it', checked: true } }); }`, '.confirm-overlay'],
   ['confirm-reindex', `() => { window.__wz = confirmDialog('Switch the search model?\\n\\nEvery note is read again with the new model, which can take several minutes on a large notebook.', { confirmLabel: 'Switch and re-index', danger: false }); }`, '.confirm-overlay'],
@@ -712,6 +740,7 @@ async function runViewport(spec, rows) {
   try {
     const dpr = await page.evaluate(() => [devicePixelRatio, innerWidth, innerHeight]);
     rows.push({ vp: spec, theme: THEME, state: 'boot', kind: 'measured', n: 0, dpr });
+    await page.evaluate(() => { const d = document.getElementById('recovery-key-dialog'); if (d && d.open) d.close(); });
     if (!process.env.NOSEED) await seed(page);
     const push = pusher(spec, rows);
     const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
@@ -725,7 +754,7 @@ async function runViewport(spec, rows) {
 // devicePixelRatio is the zoom), unlocked and locked, plain and ?overlay.
 const DESK_SIZES = { rest: [112, 152], menu: [248, 312], context: [248, 268], note: [320, 500], search: [340, 440] };
 async function runDesk(rows) {
-  const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+  const { chromium } = require('playwright');
   const BASE = process.env.BASE || 'http://127.0.0.1:8781';
   const browser = await chromium.launch();
   for (const scale of [1, 1.25, 1.5, 2]) {

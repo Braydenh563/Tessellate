@@ -5,7 +5,9 @@ agent corner tab, until the person chooses Save to Library.
 """
 
 from __future__ import annotations
+from tests._js_scope import unwrapped
 
+from tests._app_js import frontend_text, MOVED_OUT
 from tessellate.ai import captioning, vision_ocr
 from tessellate.core import ocr
 from tessellate.core.database import MediaUpload
@@ -104,7 +106,7 @@ _JS = _ROOT / "frontend" / "js"
 
 
 def _js(name: str) -> str:
-    return (_JS / name).read_text(encoding="utf-8")
+    return frontend_text(name) if name.startswith("whiteboard") or name in MOVED_OUT else (_JS / name).read_text(encoding="utf-8")
 
 
 def test_every_board_picture_upload_says_it_is_board_only():
@@ -113,8 +115,11 @@ def test_every_board_picture_upload_says_it_is_board_only():
     assert 'formData.append("board", "true")' in placed[at : at + 900]
     bg = placed[placed.index("const file = bgImageInput.files?.[0];") :][:500]
     assert 'formData.append("board", "true")' in bg
-    assert 'formData.append("board", "true")' in _js("whiteboard-map.js")
-    assert 'body.append("board", "true")' in _js("whiteboard-format.js")
+    #: A topic's picture and a picture fill go through the board outbox now (L-whiteboard-118), whose one upload
+    #: says board-only.
+    assert "wbInstances.outbox.upload(file)" in _js("whiteboard-map.js")
+    assert "wbInstances.outbox.upload(file)" in _js("whiteboard-format.js")
+    assert 'form.append("board", "true")' in _js("whiteboard-instances.js")
     #: A board export is a finished picture, filed on purpose: it stays `direct`.
     assert 'formData.append("direct", "true")' in placed
 
@@ -144,7 +149,7 @@ def test_help_names_where_a_board_picture_lives():
 
 
 def test_a_notes_own_pictures_get_the_caption_line_in_the_popup_and_the_timeline_view():
-    layout = _js("image-layout.js")
+    layout = unwrapped(_js("image-layout.js"))
     #: One cached lookup per picture, drawn as text (never markup), under the muted token, pref-gated.
     assert "imageLayout.caption = function" in layout and "imageLayout.paintCaptions = function" in layout
     body = layout[layout.index("imageLayout.caption = function") : layout.index("imageLayout.paintCaptions = function")]
@@ -153,7 +158,7 @@ def test_a_notes_own_pictures_get_the_caption_line_in_the_popup_and_the_timeline
     assert 'prefs.get("wb-show-captions", null) === "1"' in body
     assert "/files/" not in body
     #: A graph popup's live picture and the timeline's note view call it; the popup menu toggles the pref.
-    assert 'closest?.("#graph-popup")' in _js("documents-cm.js")
+    assert 'closest?.("#graph-popup")' in frontend_text("documents-cm.js")
     assert "imageEditTarget(img) && imageLayout.caption(" in layout
     graph = _js("graph.js")
     assert "Show picture captions" in graph and "Hide picture captions" in graph

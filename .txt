@@ -1,0 +1,1 @@
+- [ ] **L-ui-modernisation-309** `ui-modernisation` open, M: Existing doubled confirmed patterns are not merged: offer a one-press merge of cards resting on the same notes. From L-ui-modernisation-306 follow-up. Evidence: src/tessellate/ai/insights.py same_habit; confirmed rows made before this fix stay doubled (Exercise and Gym)

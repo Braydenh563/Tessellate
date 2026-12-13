@@ -11,17 +11,37 @@ import json
 
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.exc import StaleDataError
 from tessellate.core.database import WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.core import deps, events
 from tessellate.core.deps import get_session
-from sqlalchemy import select
-from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardNodeOut, WhiteboardObjectBase, WhiteboardObjectOut, WhiteboardSketchIn, WhiteboardSketchOut, _object_to_out, _require_object_data
+from tessellate.api import wb_binds
+from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardNodeOut, WhiteboardObjectBase, WhiteboardObjectOut, WhiteboardObjectPlace, WhiteboardSketchIn, WhiteboardSketchOut, _object_to_out, _require_object_data
 from tessellate.core.events import DELETED as _DELETED, node_state as _node_state, object_state as _object_state, sketch_state as _sketch_state
-from tessellate.api.wb_board import _board_filter, _forget_links_to, _on_current_layer, _require_board, _require_entry
+from tessellate.api.wb_board import _forget_links_to, _on_current_layer, _require_board, _require_entry
 
 router = APIRouter()
+
+
+class WhiteboardNodeIn(WhiteboardNodeBase):
+    """A card as `POST /nodes` takes it: the board outbox names its create (L-whiteboard-109), as a sketch's."""
+
+    client_key: str | None = Field(default=None, max_length=80)
+
+
+class WhiteboardObjectIn(WhiteboardObjectBase):
+    """An object as `POST /objects` takes it: the board outbox names its create (L-whiteboard-109), as a sketch's."""
+
+    client_key: str | None = Field(default=None, max_length=80)
+
+
+def _made_by_key(db: Session, model: type, key: str | None):
+    """The row a resend from the board outbox (L-whiteboard-109) already made under `key`, or None."""
+    return whiteboard_repo.made_by_key(db, model, key) if key else None
 
 
 def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
@@ -34,19 +54,26 @@ def _apply_comments(node: WhiteboardNode, node_in: WhiteboardNodeBase) -> None:
 @router.post("/nodes", response_model=WhiteboardNodeOut)
 @events.writes("whiteboard_node", "placed")
 def create_node(
-    node_in: WhiteboardNodeBase, db: Session = Depends(get_session)
+    node_in: WhiteboardNodeIn, db: Session = Depends(get_session)
 ) -> WhiteboardNode:
+    made = _made_by_key(db, WhiteboardNode, node_in.client_key)
+    if made is not None:
+        return made  # as it stands: a move made since the first send is not undone by the resend
+    node = _add_node(db, node_in)
+    node.client_key = node_in.client_key
+    db.commit()
+    db.refresh(node)
+    return node
+
+
+def _add_node(db: Session, node_in: WhiteboardNodeBase) -> WhiteboardNode:
+    """What `POST /nodes` writes, without the commit, shared with `restore-many`."""
     _require_entry(db, node_in.entry_id)
     _require_board(db, node_in.board_id)
     # One card per note per board. Dropping the same note on a board twice is
     # a move, not a duplicate, the alternative is two cards stacked exactly
     # on top of each other, which reads as one card that won't drag properly.
-    existing = db.scalar(
-        select(WhiteboardNode).where(
-            WhiteboardNode.entry_id == node_in.entry_id,
-            _board_filter(WhiteboardNode, node_in.board_id),
-        )
-    )
+    existing = whiteboard_repo.card_for_note(db, node_in.entry_id, node_in.board_id)
     node = existing or WhiteboardNode(
         entry_id=node_in.entry_id, board_id=node_in.board_id
     )
@@ -57,8 +84,7 @@ def create_node(
     node.hidden = node_in.hidden
     _apply_comments(node, node_in)
     if existing is None:
-        db.add(node)
-        db.flush()  # so the event can name the card's id
+        whiteboard_repo.add_row(db, node)  # flushed so the event can name the card's id
     # "placed" rather than "created": dropping the same note on the same board
     # twice moves the card that is already there (see above), so one verb has
     # to be honest about both, and where the card ended up is the fact worth
@@ -71,8 +97,6 @@ def create_node(
         f"note {node.entry_id} on board {node.board_id}",
         payload={"after": _node_state(node), "existing": existing is not None},
     )
-    db.commit()
-    db.refresh(node)
     return node
 
 
@@ -86,6 +110,7 @@ def update_node(
     _require_board(db, node_in.board_id)
     _save_node(db, node, node_in)
     db.commit()
+    wb_binds.apply_card_binding(db, node)
     db.refresh(node)
     return node
 
@@ -129,7 +154,7 @@ def delete_node(node_id: int, db: Session = Depends(get_session)) -> dict:
         payload={"before": _node_state(node), "after": dict(_DELETED)},
     )
     _forget_links_to(db, node.board_id, "node", node.id)
-    db.delete(node)
+    whiteboard_repo.delete_row(db, node)
     db.commit()
     return {"status": "ok"}
 
@@ -139,6 +164,18 @@ def delete_node(node_id: int, db: Session = Depends(get_session)) -> dict:
 def create_sketch(
     sketch_in: WhiteboardSketchIn, db: Session = Depends(get_session)
 ) -> WhiteboardSketch:
+    #: A resend from the board outbox (L-whiteboard-109) answers with the sketch its key already made.
+    made = _made_by_key(db, WhiteboardSketch, sketch_in.client_key)
+    if made is not None:
+        return made
+    sketch = _add_sketch(db, sketch_in)
+    db.commit()
+    db.refresh(sketch)
+    return sketch
+
+
+def _add_sketch(db: Session, sketch_in: WhiteboardSketchIn) -> WhiteboardSketch:
+    """What `POST /sketches` writes, without the commit, shared with `restore-many`."""
     _require_board(db, sketch_in.board_id)
     sketch = WhiteboardSketch(**sketch_in.model_dump())
     try:
@@ -149,8 +186,7 @@ def create_sketch(
         layered = _on_current_layer(db, sketch_in.board_id, parsed)
         if layered is not parsed:
             sketch.data = json.dumps(layered)
-    db.add(sketch)
-    db.flush()  # so the event can name the sketch's id
+    whiteboard_repo.add_row(db, sketch)  # flushed so the event can name the sketch's id
     events.record(
         db,
         "created",
@@ -159,8 +195,6 @@ def create_sketch(
         f"drawing on board {sketch.board_id}",
         payload={"after": _sketch_state(sketch)},
     )
-    db.commit()
-    db.refresh(sketch)
     return sketch
 
 
@@ -207,7 +241,7 @@ def delete_sketch(sketch_id: int, db: Session = Depends(get_session)) -> dict:
         payload={"before": _sketch_state(sketch), "after": dict(_DELETED)},
     )
     _forget_links_to(db, sketch.board_id, "sketch", sketch.id)
-    db.delete(sketch)
+    whiteboard_repo.delete_row(db, sketch)
     db.commit()
     return {"status": "ok"}
 
@@ -238,8 +272,34 @@ def _require_diagram_row(db: Session, body: WhiteboardObjectBase) -> None:
 @router.post("/objects", response_model=WhiteboardObjectOut, status_code=201)
 @events.writes("whiteboard_object", "created")
 def create_object(
-    body: WhiteboardObjectBase, db: Session = Depends(get_session)
+    body: WhiteboardObjectIn, db: Session = Depends(get_session)
 ) -> WhiteboardObjectOut:
+    made = _made_by_key(db, WhiteboardObject, body.client_key)
+    if made is not None:
+        return _object_to_out(made)
+    obj = _add_object(db, body)
+    obj.client_key = body.client_key
+    db.commit()
+    db.refresh(obj)
+    _process_image(db, obj)
+    return _object_to_out(obj)
+
+
+def _process_image(db: Session, obj: WhiteboardObject) -> None:
+    if obj.kind == "image":
+        # Placing an image object on the board is itself the commit, a
+        # whiteboard has no separate staging/save step the way a note or
+        # chat draft does, so this fires immediately (core/media_process.py's
+        # own docstring covers the other three commit points).
+        from tessellate.core import media_process
+
+        media_process.process_referenced_uploads(
+            db, deps.get_config().data_dir / "media", obj.data
+        )
+
+
+def _add_object(db: Session, body: WhiteboardObjectBase) -> WhiteboardObject:
+    """What `POST /objects` writes, without the commit, shared with `restore-many`."""
     _require_board(db, body.board_id)
     _require_object_data(body)
     _require_diagram_row(db, body)
@@ -255,8 +315,7 @@ def create_object(
         rotation=body.rotation,
         group_id=body.group_id,
     )
-    db.add(obj)
-    db.flush()  # so the event can name the object's id
+    whiteboard_repo.add_row(db, obj)  # flushed so the event can name the object's id
     events.record(
         db,
         "created",
@@ -265,19 +324,7 @@ def create_object(
         f"{obj.kind} on board {obj.board_id}",
         payload={"after": _object_state(obj)},
     )
-    db.commit()
-    db.refresh(obj)
-    if obj.kind == "image":
-        # Placing an image object on the board is itself the commit, a
-        # whiteboard has no separate staging/save step the way a note or
-        # chat draft does, so this fires immediately (core/media_process.py's
-        # own docstring covers the other three commit points).
-        from tessellate.core import media_process
-
-        media_process.process_referenced_uploads(
-            db, deps.get_config().data_dir / "media", obj.data
-        )
-    return _object_to_out(obj)
+    return obj
 
 
 @router.put("/objects/{object_id}", response_model=WhiteboardObjectOut)
@@ -289,9 +336,17 @@ def update_object(
     _require_board(db, body.board_id)
     _require_object_data(body)
     _require_diagram_row(db, body)
-    _save_object(db, obj, body)
-    db.commit()
-    db.refresh(obj)
+    #: **A delete can land between the read above and the write** (an undo of a
+    #: just-added map topic against its own late PUT): the UPDATE then matches no
+    #: row, or the refresh finds none. That is "no such item", the same 404 an
+    #: unknown id gets, not a 500 (L-whiteboard-50).
+    try:
+        _save_object(db, obj, body)
+        db.commit()
+        db.refresh(obj)
+    except (StaleDataError, InvalidRequestError):
+        db.rollback()
+        raise HTTPException(status_code=404, detail="That item could not be found.")
     return _object_to_out(obj)
 
 
@@ -303,8 +358,15 @@ def _save_object(db: Session, obj: WhiteboardObject, body: WhiteboardObjectBase)
     # than silently reinterpreting the row is the safer failure.
     if body.kind != obj.kind:
         raise HTTPException(status_code=422, detail="You can't change what kind of item that is.")
+    _place_object(db, obj, body, body.data.model_dump_json(exclude_none=True))
+
+
+def _place_object(db: Session, obj: WhiteboardObject, body: WhiteboardObjectPlace, data: str | None = None) -> None:
+    """Write where an object sits, and its data when given (a moved item's `data`
+    stays as stored), recording the one edit event."""
     before = _object_state(obj)
-    obj.data = body.data.model_dump_json(exclude_none=True)
+    if data is not None:
+        obj.data = data
     obj.board_id = body.board_id
     obj.x, obj.y, obj.z = body.x, body.y, body.z
     obj.width, obj.height = body.width, body.height
@@ -332,18 +394,26 @@ class SaveManyObject(WhiteboardObjectBase):
     id: int
 
 
+class SaveManyPlace(WhiteboardObjectPlace):
+    """An object only moved, resized or turned: its place without its data."""
+
+    id: int
+
+
 class ItemsSaveMany(BaseModel):
     """Every item a gesture moved, each as its own `PUT` body plus its id."""
 
     nodes: list[SaveManyNode] = Field(default_factory=list, max_length=5000)
     sketches: list[SaveManySketch] = Field(default_factory=list, max_length=5000)
     objects: list[SaveManyObject] = Field(default_factory=list, max_length=5000)
+    #: Objects whose data did not change (L-general-492): no data sent or rewritten.
+    places: list[SaveManyPlace] = Field(default_factory=list, max_length=5000)
 
 
 def _rows_by_id(db: Session, model, ids: list[int], noun: str) -> dict[int, object]:
     if len(set(ids)) != len(ids):
         raise HTTPException(status_code=422, detail="Each item is saved once per batch.")
-    rows = {row.id: row for row in db.scalars(select(model).where(model.id.in_(ids)))} if ids else {}
+    rows = {row.id: row for row in whiteboard_repo.rows_by_ids(db, model, ids)} if ids else {}
     if len(rows) != len(ids):
         raise HTTPException(status_code=404, detail=f"That {noun} could not be found.")
     return rows
@@ -365,8 +435,8 @@ def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
     """
     nodes = _rows_by_id(db, WhiteboardNode, [n.id for n in body.nodes], "node")
     sketches = _rows_by_id(db, WhiteboardSketch, [n.id for n in body.sketches], "sketch")
-    objects = _rows_by_id(db, WhiteboardObject, [n.id for n in body.objects], "item")
-    for board_id in {item.board_id for item in (*body.nodes, *body.sketches, *body.objects)}:
+    objects = _rows_by_id(db, WhiteboardObject, [n.id for n in (*body.objects, *body.places)], "item")
+    for board_id in {item.board_id for item in (*body.nodes, *body.sketches, *body.objects, *body.places)}:
         _require_board(db, board_id)
     for entry_id in {n.entry_id for n in body.nodes}:
         _require_entry(db, entry_id)
@@ -377,9 +447,17 @@ def save_items(body: ItemsSaveMany, db: Session = Depends(get_session)) -> dict:
         _save_node(db, nodes[item.id], item)
     for item in body.sketches:
         _save_sketch(db, sketches[item.id], item)
-    for item in body.objects:
-        _save_object(db, objects[item.id], item)
-    db.commit()
+    try:
+        for item in body.objects:
+            _save_object(db, objects[item.id], item)
+        for item in body.places:
+            _place_object(db, objects[item.id], item)
+        db.commit()
+    except StaleDataError:
+        db.rollback()
+        raise HTTPException(status_code=404, detail="That item could not be found.")
+    for node in nodes.values():
+        wb_binds.apply_card_binding(db, node)
     return {"saved": len(nodes) + len(sketches) + len(objects)}
 
 
@@ -445,12 +523,7 @@ def _subtree(db: Session, root: WhiteboardObject) -> list[WhiteboardObject]:
     seen = {root.id}
     frontier = [root.id]
     while frontier:
-        children = db.scalars(
-            select(WhiteboardObject).where(
-                WhiteboardObject.parent_id.in_(frontier),
-                _board_filter(WhiteboardObject, root.board_id),
-            )
-        ).all()
+        children = whiteboard_repo.children_among(db, root.board_id, frontier)
         frontier = []
         for child in children:
             if child.id in seen:
@@ -472,4 +545,4 @@ def _delete_one_object(
     orphaned-media cleanup (`core.media_gc`, which reads every board object's
     data) reclaims it once nothing points at it; a purge still removes it."""
     _forget_links_to(db, obj.board_id, "object", obj.id, links)
-    db.delete(obj)
+    whiteboard_repo.delete_row(db, obj)

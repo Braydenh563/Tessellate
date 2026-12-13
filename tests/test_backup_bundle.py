@@ -86,7 +86,7 @@ def test_a_plain_zip_restores_too(client):
     before = _notes(client)
     plain = client.get("/export/backup").content
     _wipe(client)
-    reply = client.post("/backups/bundle/restore", files={"file": ("memorymap_backup.zip", plain)})
+    reply = client.post("/backups/bundle/restore", files={"file": ("tessellate_backup.zip", plain)})
     assert reply.status_code == 200, reply.text
     assert _notes(client) == before
 
@@ -241,3 +241,22 @@ def test_a_restored_zip_runs_every_setting_through_the_settings_checks(client, c
     assert prefs.get("custom_templates") != "not a list"
     assert prefs.get("theme") == "dark"
     assert "skills" in caplog.text and "SECRET-VALUE" not in caplog.text
+
+
+def test_the_full_backup_carries_recordings_and_skills(tmp_path):
+    """L-general-447: the zip held media and uploads only, so a meeting's audio
+    and a skill dropped into the skills folder were lost on a new machine."""
+    data = tmp_path / "data"
+    for member in ("media/a.png", "uploads/b.pdf", "recordings/c.webm", "skills/weekly.md"):
+        (data / member).parent.mkdir(parents=True, exist_ok=True)
+        (data / member).write_bytes(member.encode())
+    archive = tmp_path / "out.zip"
+    backup_bundle.build_zip(data, tmp_path / "none.db", archive)
+    with zipfile.ZipFile(archive) as made:
+        names = set(made.namelist())
+    assert {"recordings/c.webm", "skills/weekly.md"} <= names
+    target = tmp_path / "elsewhere"
+    with zipfile.ZipFile(archive) as made:
+        assert backup_bundle._extract_files(made, target) == (4, 0)
+    assert (target / "recordings" / "c.webm").read_bytes() == b"recordings/c.webm"
+    assert (target / "skills" / "weekly.md").read_bytes() == b"skills/weekly.md"

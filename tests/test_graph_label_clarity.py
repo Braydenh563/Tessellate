@@ -16,10 +16,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
+CANVAS = canvas_text()
 
 
 def _function(text: str, name: str) -> str:
@@ -36,7 +36,7 @@ def _run(script: str) -> dict:
     return json.loads(run.stdout)
 
 
-PLACE = _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox")
+PLACE = _function(CANVAS, "gcPlaceLabels") + _function(CANVAS, "gcClampBox") + _function(CANVAS, "gcLabelRing") + "const GC_RING_ANGLES = [90, 270, 0, 180, 45, 135, 315, 225];\n"
 
 
 def _box(id_, x, y, w=40, h=10, alts=()):
@@ -81,6 +81,7 @@ def test_two_notes_with_one_title_are_told_apart() -> None:
         "const clipText = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);\n"
         "const GC_LABEL_SMALL_WORDS = new Set();\n"
         + _function(CANVAS, "gcLabelCut")
+        + _function(CANVAS, "gcLabelTail")
         + _function(CANVAS, "gcLabelText")
         + """
 const s = { tree: null, hoveredId: null, adj: new Map(), dupTitles: new Set(["Ice Breakers:"]) };
@@ -99,3 +100,91 @@ def test_a_line_between_two_categories_is_quieter_in_every_force_shape() -> None
     look = _function(CANVAS, "gcEdgeLook")
     assert "_bridgeCat" in look
     assert "node._bridgeCat" in CANVAS
+
+
+def _run_cands(items: list, discs: list, cap: int) -> list:
+    call = f"gcPlaceLabels({json.dumps(items)}, {json.dumps(discs)}, null, [], null, {cap})"
+    return _run(PLACE + f"console.log(JSON.stringify({call}))")
+
+
+def test_a_hub_with_no_room_makes_way_for_the_next_best_connected() -> None:
+    # L-graph-20 G7: 500 notes, 12 hubs asked for, 2 drawn, because the hubs sit
+    # in the dense middle and a name with no clear place is left off. The overview
+    # queues spare candidates behind them, so a hub with no room is replaced by
+    # the next best-connected note that has some.
+    crowded = _box(1, 0, 0)
+    spare = _box(2, 200, 0)
+    for box in (crowded, spare):
+        box["cand"] = True
+    discs = [
+        {"id": 1, "x": 0, "y": 0, "r": 5},
+        {"id": 2, "x": 200, "y": 0, "r": 5},
+        {"id": 3, "x": 0, "y": 0, "r": 30},
+    ]
+    out = _run_cands([crowded, spare], discs, 1)
+    assert [box["id"] for box in out] == [2], out
+
+
+def test_spare_candidates_stop_at_the_cap() -> None:
+    items = [_box(i, i * 200, 0) for i in range(1, 5)]
+    for box in items:
+        box["cand"] = True
+    discs = [{"id": i, "x": i * 200, "y": 0, "r": 5} for i in range(1, 5)]
+    assert [box["id"] for box in _run_cands(items, discs, 2)] == [1, 2]
+    # Names that are not candidates (hover, search, zoomed-in labels) are not capped.
+    for box in items:
+        box["cand"] = False
+    assert len(_run_cands(items, discs, 2)) == 4
+
+
+def test_a_big_maps_overview_names_are_short_and_zooming_in_restores_them() -> None:
+    script = (
+        "const GC_LABEL_FULL = 56, GC_LABEL_ALL_MAX = 400, GC_LABEL_ZOOM = 1.4, GC_LABEL_NARROW_W = 600, GC_LABEL_NARROW_CUT = 14;\n"
+        "const gcKeyboardId = () => null;\n"
+        "const clipText = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);\n"
+        "const GC_LABEL_SMALL_WORDS = new Set();\n"
+        + _function(CANVAS, "gcLabelCut")
+        + _function(CANVAS, "gcLabelTail")
+        + _function(CANVAS, "gcLabelText")
+        + """
+const note = { id: 1, preview: "Quarterly planning with the whole team" };
+const at = (k, n) => gcLabelText(note, { tree: null, hoveredId: null, adj: new Map(), dims: { w: 1400 }, transform: { k }, nodes: Array(n).fill({}), dupTitles: null });
+console.log(JSON.stringify([at(0.5, 500), at(2, 500), at(0.5, 100)]));
+"""
+    )
+    overview, zoomed, small = _run(script)
+    assert len(overview) <= 14 and overview.endswith("…")
+    assert zoomed == small and len(zoomed) > 20
+
+
+def test_a_hub_with_no_free_place_beside_it_takes_one_further_out_on_the_ring() -> None:
+    """L-general-88: under, above, right and left are all taken (boxes no name may take); a landmark
+    is named at a diagonal a little out, still on its own dot's side, instead of being left off."""
+    hub = _box(1, 0, 15, alts=[(0, -15), (30, 0), (-30, 0)])
+    hub["landmark"] = True
+    blocked = [
+        {"left": -20, "right": 20, "top": 10, "bottom": 20},
+        {"left": -20, "right": 20, "top": -20, "bottom": -10},
+        {"left": 10, "right": 50, "top": -5, "bottom": 5},
+        {"left": -50, "right": -10, "top": -5, "bottom": 5},
+    ]
+    discs = [{"id": 1, "x": 0, "y": 0, "r": 5}]
+    out = _run(PLACE + f"console.log(JSON.stringify(gcPlaceLabels({json.dumps([hub])}, {json.dumps(discs)}, null, {json.dumps(blocked)})))")
+    assert len(out) == 1, out
+    box = out[0]
+    assert not any(box["left"] < b["right"] and box["right"] > b["left"] and box["top"] < b["bottom"] and box["bottom"] > b["top"] for b in blocked)
+    assert (box["x"] != 0 or box["y"] != 15) and abs(box["x"]) > 5 and abs(box["y"]) > 5, box
+
+
+def test_an_ordinary_name_does_not_use_the_ring() -> None:
+    plain = _box(1, 0, 15, alts=[(0, -15), (30, 0), (-30, 0)])
+    blocked = [
+        {"left": -20, "right": 20, "top": 10, "bottom": 20},
+        {"left": -20, "right": 20, "top": -20, "bottom": -10},
+        {"left": 10, "right": 50, "top": -5, "bottom": 5},
+        {"left": -50, "right": -10, "top": -5, "bottom": 5},
+    ]
+    discs = [{"id": 1, "x": 0, "y": 0, "r": 5}]
+    out = _run(PLACE + f"console.log(JSON.stringify(gcPlaceLabels({json.dumps([plain])}, {json.dumps(discs)}, null, {json.dumps(blocked)})))")
+    assert out == []
+

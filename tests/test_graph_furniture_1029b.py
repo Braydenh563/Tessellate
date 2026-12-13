@@ -22,12 +22,13 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._js_scope import canvas_text
+from tests._app_js import index_html_text, with_pieces
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAPH = (ROOT / "frontend" / "js" / "graph.js").read_text(encoding="utf-8")
-CANVAS = unwrapped((ROOT / "frontend" / "js" / "graph-canvas.js").read_text(encoding="utf-8"))
-HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+GRAPH = with_pieces("graph.js")
+CANVAS = canvas_text()
+HTML = index_html_text()
 LAZY = (ROOT / "frontend" / "css" / "graph-lazy.css").read_text(encoding="utf-8")
 BOOT_CSS = "".join(p.read_text(encoding="utf-8") for p in sorted((ROOT / "frontend" / "css").glob("0*.css")))
 
@@ -114,5 +115,7 @@ def test_the_minimap_top_corners_start_below_the_rail() -> None:
     assert "--graph-rail-h" not in BOOT_CSS, "no new custom property: the count only falls"
     wiring = _function(GRAPH, "initGraphRailToken")
     assert 'setProperty("--graph-chrome-top"' in wiring and 'removeProperty("--graph-chrome-top")' in wiring
-    assert "ResizeObserver" in wiring
+    # The strips ride the one resize phase (prefs.js `observeSize`, L-graph-89): their rects are read
+    # in the read half, before any write, instead of by an observer of the file's own.
+    assert "observeSize(" in wiring
     assert "initGraphRailToken();" in GRAPH

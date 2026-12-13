@@ -10,14 +10,17 @@ server; an unreadable `preferences.json` stopped it too; a missing attached
 file was a 404 nobody listed. Folders the app owns were already made again on
 first use, and a missing backups folder already got a fresh backup at start.
 
-Each kind of path has one answer, and none of them deletes anything:
+Each kind of path has one answer, and only the last deletes anything:
 
 - recreate: a folder the app owns (`OWNED_FOLDERS`) is made again, empty;
 - set aside: a file the app cannot read (the database, `preferences.json`) is
   renamed beside itself, kept byte for byte, and the app starts without it;
 - offer: a notebook with no account while a backup holds notes is offered
   that backup on the lock screen (`restore_offer`), the person's choice;
-- report: a note whose attached file is gone is listed (`missing_files`).
+- report: a note whose attached file is gone is listed (`missing_files`);
+- remove: on Check and repair only, a recording's audio that no recording
+  names (`stray_recordings`), left by a space purge before L-world-class-938, is deleted: nobody can
+  open or remove it in the app, and it may be private audio.
 
 Everything derived (the search index and the vectors live in the database;
 board thumbnails, the compressed page cache and the window's profile are
@@ -29,11 +32,12 @@ file folder, never a walk; measured in `tests/test_data_dir_selfcheck.py`.
 
 from __future__ import annotations
 
+from tessellate.core import clock
 import logging
 import os
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 logger = logging.getLogger("tessellate.selfcheck")
@@ -56,7 +60,7 @@ _offers: dict[str, dict | None] = {}
 
 def _now() -> datetime:
     """The clock, one seam for the tests' fixed one."""
-    return datetime.now(timezone.utc)
+    return clock.utc()
 
 
 def note(line: str) -> None:
@@ -215,8 +219,51 @@ def missing_files(session, data_dir: Path) -> dict:  # noqa: ANN001  # an SQLAlc
     return {"count": len(found), "items": found[:MISSING_LISTED]}
 
 
-def run(config, session) -> dict:  # noqa: ANN001  # ConfigManager, SQLAlchemy session
-    """The check, once at start and again from Settings, About, Health."""
+#: A file this young may be a recording whose row is still being written
+#: (live captions write the audio before the row), so it is left alone.
+STRAY_AGE_S = 3600
+
+
+def stray_recordings(session, data_dir: Path) -> int:  # noqa: ANN001  # an SQLAlchemy session
+    """Delete the audio files under `recordings/` that no recording row names
+    (binned rows included), older than `STRAY_AGE_S`; answers how many."""
+    from sqlalchemy import select
+
+    from tessellate.core.database import INCLUDE_BINNED, Recording, impersonate_workspace
+
+    found = _names(Path(data_dir) / "recordings")
+    if not found:
+        return 0
+    # Every space and the bin: a binned recording's audio is still its own.
+    # Set by hand: `entry.bin` imports `core.recordings`, which imports `core.deps`, which reaches here.
+    was = session.info.get(INCLUDE_BINNED)
+    session.info[INCLUDE_BINNED] = True
+    try:
+        with impersonate_workspace(session, "all"):
+            rows = session.execute(select(Recording.filename)).all()
+    finally:
+        if was is None:
+            session.info.pop(INCLUDE_BINNED, None)
+        else:
+            session.info[INCLUDE_BINNED] = was
+    named = {Path(name).name for (name,) in rows if name}
+    cutoff = _now().timestamp() - STRAY_AGE_S
+    removed = 0
+    for name in found - named:
+        path = Path(data_dir) / "recordings" / name
+        try:
+            if path.is_file() and path.stat().st_mtime < cutoff:
+                path.unlink()
+                removed += 1
+        except OSError:
+            continue  # a stuck file is reported again next time
+    return removed
+
+
+def run(config, session, sweep: bool = False) -> dict:  # noqa: ANN001  # ConfigManager, SQLAlchemy session
+    """The check, once at start and again from Settings, About, Health. Only
+    the person's own press (`sweep`) removes stray recordings: the start
+    stays one listing per file folder and deletes nothing."""
     started = time.perf_counter()
     data_dir = Path(config.data_dir)
     try:
@@ -233,6 +280,13 @@ def run(config, session) -> dict:  # noqa: ANN001  # ConfigManager, SQLAlchemy s
         missing = {"count": 0, "items": []}
     if missing["count"]:
         logger.warning("%d attached file(s) are missing from the data folder", missing["count"])
+    try:
+        stray = stray_recordings(session, data_dir) if sweep else 0
+    except Exception:  # noqa: BLE001  # the check reports; it never stops the start
+        logger.warning("the recordings folder could not be checked", exc_info=True)
+        stray = 0
+    if stray:
+        repaired.append(f"Removed {stray} recording {'file' if stray == 1 else 'files'} that no recording named.")
     with _lock:
         report = {
             "at": _now().isoformat(),

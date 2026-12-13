@@ -8,13 +8,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def _src(name: str) -> str:
-    return unwrapped((JS / name).read_text(encoding="utf-8"))
+    return frontend_text(name)
 
 
 def _body(js: str, head: str) -> str:

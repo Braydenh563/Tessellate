@@ -69,11 +69,15 @@ const ok = (n, c, d) => {
       return false;
     };
     // Where the first guide falls against the parent's own bullet.
-    const parentDot = find("Level one").querySelector(".cm-md-li-bullet").getBoundingClientRect();
+    // The bullet's box is 1.6em wide and the drawn dot is its ::before at the start, so the dot's middle is
+    // the box's left plus half the ::before width (the box's own middle sat 0.6em right of the dot).
+    const parentBullet = find("Level one").querySelector(".cm-md-li-bullet");
+    const parentDot = parentBullet.getBoundingClientRect();
+    const dotW = parseFloat(getComputedStyle(parentBullet, "::before").width);
     const child = find("Level two");
     const pos = getComputedStyle(child).backgroundPosition.split(",")[0].trim().split(" ")[0];
     const guideX = child.getBoundingClientRect().left + parseFloat(pos);
-    const guideOff = Math.abs(guideX - (parentDot.left + parentDot.width / 2));
+    const guideOff = Math.abs(guideX - (parentDot.left + dotW / 2));
     const url = document.querySelector('#doc-editor [data-doc-href="https://example.com/page"]');
     const auto = document.querySelector('#doc-editor [data-doc-href="https://example.org"]');
     return {
@@ -108,13 +112,15 @@ const ok = (n, c, d) => {
       .map((i) => view.state.doc.line(i + 1))
       .find((l) => l.text.includes("escaped"));
     view.focus();
-    view.dispatch({ selection: { anchor: line.from + 3 } });
+    // An inline mark reveals per span (INBOX 1473 b): the caret has to be in or touching the escape itself,
+    // not just on its line, so it goes right after the first backslash.
+    view.dispatch({ selection: { anchor: line.from + line.text.indexOf("\\*") + 1 } });
     await new Promise((r) => setTimeout(r, 250));
     return [...document.querySelectorAll("#doc-editor .cm-line")].find((l) =>
       l.textContent.includes("escaped")
     ).textContent;
   });
-  ok("and comes back when the caret is on its line", revealed.includes("\\*star\\*"), JSON.stringify(revealed));
+  ok("and comes back when the caret is on it", revealed.includes("\\*star"), JSON.stringify(revealed));
 
   // The rendered view strikes the same task.
   await page.evaluate(() => setDocView("rendered"));

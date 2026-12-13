@@ -419,6 +419,11 @@ class X11Host:
         self._tid = threading.get_ident()
         try:
             self.hwnd = int(self.w.create_window(TITLE))
+            if self._stopping:  # given up on before the window was made (L-general-114): its owner is gone, no ready path
+                logger.warning("overlay: the window came up after it was given up on, closing it")
+                self._ready.set()
+                self._teardown()
+                return
             if self.on_event is not None:
                 self.on_event("ready", 0, 0)
         except Exception as exc:  # noqa: BLE001 - reported to start(); the coordinator falls back

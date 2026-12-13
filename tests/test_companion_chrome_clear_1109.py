@@ -16,10 +16,10 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from tests._js_scope import unwrapped
+from tests._app_js import frontend_text
 
 ROOT = Path(__file__).resolve().parents[1]
-AV = unwrapped((ROOT / "frontend" / "js" / "avatars.js").read_text(encoding="utf-8"))
+AV = frontend_text("avatars.js")
 
 
 def _rect_hits() -> str:
@@ -61,5 +61,5 @@ def test_chat_send_is_a_reaction_row_wired_in_the_boot_side_listener() -> None:
 def test_a_lasting_toast_does_not_yield_to_settings_panes_buttons() -> None:
     """Item 24: measured before, the search-by-meaning question (944..1424 x 730..855) sat at opacity 0.12, inert, 12 s
     after Settings opened (and a minute in the blind run) because the pane's custom-theme-save met it."""
-    status = (ROOT / "frontend" / "js" / "status.js").read_text(encoding="utf-8")
+    status = frontend_text("status.js")
     assert 'querySelectorAll("button:not(.panel-grip, #settings-modal *)")' in status

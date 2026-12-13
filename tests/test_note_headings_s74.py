@@ -12,12 +12,14 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 import pytest
+from tests._app_js import frontend_text
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-MENU = (JS / "entry-menu.js").read_text(encoding="utf-8")
-LIST = (JS / "notes-list.js").read_text(encoding="utf-8")
+MENU = unwrapped((JS / "entry-menu.js").read_text(encoding="utf-8"))
+LIST = frontend_text("notes-list.js")
 
 
 def _block(text: str, head: str) -> str:

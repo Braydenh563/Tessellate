@@ -27,10 +27,12 @@ def test_the_touch_code_is_its_own_lazy_file_asked_for_only_on_a_narrow_window_o
     assert "S.root.dataset.touch" in TOUCH
 
 
-def test_the_phone_palette_is_one_button_and_a_sheet_that_presses_the_tiles():
-    assert "openSheet({" in TOUCH and "sheetRow(" in TOUCH and 'label: "Add a block"' in TOUCH
+def test_the_phone_palette_is_one_button_and_a_menu_that_presses_the_tiles():
+    # Intent moved (L-documents-137): a menu, as the flowchart's Add is, not a modal sheet.
+    """The phone palette is one button and a menu that presses the tiles: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
+    assert "openMenuAtPoint(rows" in TOUCH and 'label: "Add a block"' not in TOUCH
     #: Pressing a row presses the tile, so a block is added one way only.
-    assert "tile.click()" in TOUCH and "close();" in TOUCH
+    assert "run: () => tile.click()" in TOUCH
     assert "dgm-add" in TOUCH and 'smallButton("ph:plus Add"' in TOUCH
     #: Hidden until the module runs and only in a narrow pane; the tiles stay in the page for the sheet.
     assert ".dgm-add {\n  display: none;\n}" in CSS

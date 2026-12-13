@@ -2,6 +2,13 @@
    ran out, loaded with the graph's own scripts (app.js `LAZY_MODULES.graph`)
    rather than at boot. Everything here is drawn only once the map is. */
 
+/* --- a traced path (§9) -----------------------------------------------------
+   Drawn as its own layer rather than by highlighting the edges underneath.
+   Two reasons, and the second is the one that decided it: a step may be a
+   *shared tag*, which the map draws no line for at all, so highlighting
+   existing edges would show a chain with gaps in it, in exactly the places the
+   explanation is most needed. And a path is a different kind of thing from a
+   connection: it is an answer to a question, so it sits on top. */
 /* **A topic's name plate is a handle** (the owner, 2026-10-10: "I want to be
    able to drag whole topics around on the graph"): the grab hand while the
    pointer is over one in the force layout (`gcPlateAtWorld`). */
@@ -29,7 +36,7 @@
 
 .graph-topic-rename.is-floating {
   position: absolute;
-  z-index: 3;
+  z-index: calc(var(--layer-raised) + 1);
   box-shadow: var(--shadow-sm);
   /* Its height comes from the plate (gcRenameTopicInline), so nothing here
      may add to it: no floor, no vertical padding, the plate's type size. */
@@ -130,6 +137,12 @@
 .graph-popup-topic > .graph-topic-tools {
   flex: none;
 }
+/* The topic chip is a button: a finger gets the touch floor (audit 1029 G20: 24px). */
+@media (pointer: coarse) {
+  .graph-popup-topic > .chip-interactive {
+    min-height: var(--target-min);
+  }
+}
 
 /* A note's properties in its panel (INBOX 1300 C27): a section, the
    small-caps head with its count and its one action at the row's end, then
@@ -223,45 +236,6 @@
   stroke-width: 1.2;
   stroke: var(--accent);
 }
-/* A manual link is clickable (opens the management panel); a documented
-   reason gets its own visible weight, not just a hover tooltip, asked for
-   directly ("a visual way to see the reasons for each connection"). */
-.graph-edge-manageable {
-  cursor: pointer;
-}
-.graph-edge-reasoned {
-  stroke: var(--accent);
-  stroke-opacity: 0.8;
-  stroke-width: 2.2;
-}
-/* A `contradicts` link: the one type that means "these are at odds" rather
-   than "these belong together", produced by the Tensions review. Dashed as
-   well as coloured on purpose: colour alone would not separate it for anyone
-   who cannot tell it from the accent, and on a dense graph the dash is the
-   part that reads at a glance. Placed after `.graph-edge-reasoned` because
-   these links always carry a reason and would otherwise be overridden by it. */
-.graph-edge-contradicts {
-  stroke: var(--error);
-  stroke-opacity: 0.85;
-  stroke-width: 2.2;
-  stroke-dasharray: 6 4;
-}
-/* The invisible, much wider click target laid over each thin visible edge, 
-   reported directly: "the links are hard to click on". `stroke: transparent`
-   still hit-tests (unlike `fill: none` with no stroke at all), and only a
-   link edge (`.graph-edge-manageable`) actually wants a pointer/click; every
-   other kind stays pointer-events:none so it can't steal a click meant for
-   whatever's underneath it. */
-.graph-edge-hit {
-  fill: none;
-  stroke: transparent;
-  stroke-width: 14;
-  pointer-events: none;
-}
-.graph-edge-hit.graph-edge-manageable {
-  pointer-events: stroke;
-  cursor: pointer;
-}
 .graph-link-peek > p {
   margin: 0;
 }
@@ -286,31 +260,6 @@
 }
 .graph-link-panel-arrow {
   font-size: var(--text-sm);
-}
-/* --- a traced path (§9) -----------------------------------------------------
-   Drawn as its own layer rather than by highlighting the edges underneath.
-   Two reasons, and the second is the one that decided it: a step may be a
-   *shared tag*, which the map draws no line for at all, so highlighting
-   existing edges would show a chain with gaps in it, in exactly the places the
-   explanation is most needed. And a path is a different kind of thing from a
-   connection: it is an answer to a question, so it sits on top. */
-.graph-path-line {
-  stroke: var(--accent);
-  stroke-width: 4;
-  stroke-opacity: 0.85;
-  stroke-linecap: round;
-  fill: none;
-  pointer-events: none;
-}
-/* The routes you are not reading. Thin and faint enough to read as context
-   rather than as the answer, and still visible enough to be worth drawing, 
-   a route at 0.2 opacity is a route nobody notices, which is the same as not
-   drawing it. Dashed as well as faint, because colour alone is not a signal
-   everyone can use. */
-.graph-path-line.is-dimmed {
-  stroke-width: 2;
-  stroke-opacity: 0.42;
-  stroke-dasharray: 6 5;
 }
 /* The switcher above the path. `role="tablist"` in the markup, so these are
    tabs and read as a choice between views of one thing, which is what they
@@ -350,7 +299,8 @@
   white-space: nowrap;
 }
 .graph-trace-arrow-icon {
-  color: var(--border);
+  color: var(--muted);
+  flex: none;
 }
 .graph-trace-step {
   color: var(--muted);
@@ -374,13 +324,7 @@
   margin-inline: var(--space-2);
   background: var(--border);
 }
-/* A category heading in a tree layout, a real node in the drawing, but not
-   a note: hollow, so it never reads as something you can open. */
-.graph-core.graph-group {
-  fill-opacity: 0.25;
-  stroke: currentColor;
-  stroke-width: 2;
-}
+
 /* Filing edges (category → note) are quieter than a link the user made. */
 .graph-edge-filing {
   stroke-dasharray: 3 3;
@@ -399,6 +343,16 @@
   text-overflow: ellipsis;
   max-width: 14rem;
 }
+.trace-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.trace-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .trace-chip.is-set {
   border-color: var(--accent);
   background: var(--accent-soft);
@@ -412,8 +366,10 @@
 /* **A note's hover card** (INBOX 1300 C11, "hover over ... graph nodes and
    see their values and dates"): `gcHoverCardFrame` places it beside the dot
    the pointer or the keyboard is on. Opaque, not glass: words laid over the
-   map must not read through it. It takes no pointer, so the hover stays on
-   the canvas underneath. DESIGN.md, "A card about one dot on a canvas". */
+   map must not read through it. It takes the pointer (the owner, 2026-12-13:
+   the hover "still registers things behind it"), so the map under it is not
+   hit-tested and its words can be selected. DESIGN.md, "A card about one dot
+   on a canvas". */
 .graph-hovercard {
   position: absolute;
   /* Placed by a transform on its own layer, and laid out apart from the page
@@ -432,7 +388,9 @@
   box-shadow: var(--shadow-md);
   color: var(--text);
   font-size: var(--text-sm);
-  pointer-events: none;
+  pointer-events: auto;
+  user-select: text;
+  cursor: auto;
 }
 .graph-hovercard[hidden] {
   display: none;
@@ -452,6 +410,12 @@
 .graph-hovercard-head .legend-dot {
   flex: none;
 }
+
+.graph-hovercard-close {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+}
 .graph-hovercard-sub,
 .graph-hovercard-hint {
   margin: var(--space-1) 0 0;
@@ -460,6 +424,12 @@
 }
 .graph-hovercard-hint {
   font-size: var(--text-xs);
+}
+/* Its tags: chips that light their notes on the map (`gcCardTagChip`). */
+.graph-hovercard-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }
 .graph-hovercard-facts {
   display: grid;
@@ -499,20 +469,22 @@
 #graph-new .row:has(#graph-new-save) {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: var(--layer-stuck);
   padding-block: var(--space-2);
   background: var(--modal-bg);
 }
 
-/* **A fold's '?' sits in its head, at the end** (INBOX 1400), the same place
-   as View's '?'. It is the wrapper's first child, beside the `<details>` and
+/* **A fold's '?' sits in its head, right after its label** (INBOX 1400, L-ui-modernisation-460),
+   as View's does. It is the wrapper's first child, beside the `<details>` and
    not in its `<summary>` (a button inside a summary is a control inside a
    control, axe's nested-interactive), laid over the room the summary keeps at
    its end, so pressing it cannot toggle the fold. The row's own height, not
    the button's 2rem, so a head stays 39px. The wrapper carries the hairline
    the sibling rule gave the section, which no longer touches its neighbour. */
+#graph-options .dock-menu-section-head {
+  justify-content: flex-start;
+}
 #graph-options .dock-menu-section-head > .graph-help-toggle {
-  margin-left: auto;
   flex: 0 0 auto;
   width: max(var(--control-h), var(--target-min));
   height: max(var(--control-h), var(--target-min));
@@ -527,7 +499,7 @@
 #graph-options .graph-fold-wrap > .graph-help-toggle {
   position: absolute;
   top: var(--space-1);
-  right: var(--space-6);
+  left: 0;
   z-index: 1;
   margin: 0;
   width: max(var(--control-h), var(--target-min));
@@ -536,8 +508,11 @@
 /* The chevron stops a gap short of the "?" rather than touching its box
    (the owner, 2026-10-27: "these dropdown arrows are very close to the '?'":
    measured 0px between the chevron's edge and the button's). */
-#graph-options .graph-fold-wrap > details > summary:not(.icon-only):not(.icon-button) {
-  padding-inline-end: calc(max(var(--control-h), var(--target-min)) + var(--space-4));
+#graph-options .graph-fold-wrap .fold-help-slot {
+  width: max(var(--control-h), var(--target-min));
+  height: max(var(--control-h), var(--target-min));
+  min-width: 0;
+  min-height: 0;
 }
 
 /* **Actions that pair up share a row** (INBOX 1400): Trace with Legend, Suggest
@@ -585,11 +560,47 @@
   flex: 0 0 auto;
 }
 
+/* A cue that the legend scrolls (L-ui-modernisation-444: 3 of 9 entries showed
+   at 390 with nothing to say so). The bottom edge fades while there is more
+   below and the top edge once it has been scrolled; an element that does not
+   scroll has no scroll timeline, so the animation does not run and nothing is masked. */
+@keyframes legend-fade {
+  0% { mask-image: linear-gradient(to bottom, var(--ink) calc(100% - 1.1em), transparent); }
+  10%, 90% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em, var(--ink) calc(100% - 1.1em), transparent); }
+  100% { mask-image: linear-gradient(to bottom, transparent, var(--ink) 1.1em); }
+}
+@supports (animation-timeline: scroll()) {
+  .graph-legend-row #graph-legend {
+    animation: legend-fade linear both;
+    animation-timeline: scroll(self);
+  }
+}
+/* **On a phone, two whole rows** (L-graph-68: at 390x844 the chips are
+   `--target-min`, 44 px, so 5.2em showed one row and half of the next, three
+   categories of ten). The bound is two chip rows and their gap, and a scroll
+   stops on a row, so no row is ever shown cut. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .graph-legend-row #graph-legend {
+    max-height: calc(2 * var(--target-min) + 0.4rem);
+    scroll-snap-type: y mandatory;
+  }
+  .graph-legend-row #graph-legend > * {
+    scroll-snap-align: start;
+  }
+}
+
 /* The Generate from path menu's chevron turns open, as the Library's Insert
-   menu's does (library-lazy.css; the transition is 08-consistency.css's
+   menu's does (library-lazy.css; the transition is 03-dashboard-widgets.css's
    `.ph-caret-down`). The graph does not load the Library's sheet. */
 .graph-trace-story[open] > summary > .doc-toolbar-menu-caret {
   transform: rotate(180deg);
+}
+
+/* The standard chevron: the opener's own size and full ink, not the Library
+   toolbar's 0.7em at 70% that read as a speck. */
+.graph-trace-story > summary > .doc-toolbar-menu-caret {
+  font-size: 1em;
+  opacity: 1;
 }
 
 /* **A notebook with nothing to map has nothing to key or zoom** (unslop 1103,
@@ -640,4 +651,27 @@
 #graph-popup > .graph-popup-saverow,
 #graph-popup > .graph-popup-actions {
   flex: none;
+}
+
+/* **The old theme frame, fading out over the new one** (`gcThemeGhost`,
+   graph-canvas-select.js): a copy of the canvas laid exactly over it. The box
+   is set in JS; it must never take a pointer. */
+.graph-theme-ghost {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* A finger's picker meets the touch floor its buttons and switches already do: on a phone the panel's six pickers
+   were 30px tall against 44 (L-graph-64). Here, not in
+   03-dashboard-widgets.css beside the base height: the boot's stylesheets are at their budget. */
+@media (pointer: coarse) {
+  .graph-options select {
+    height: max(var(--control-h), 44px);
+  }
+}
+
+/* Glass on: the fullscreen map's dock keeps a 30% floor of the 55% glass ground under the Glass
+   opacity slider, so its buttons read over the map at the minimum (L-ui-modernisation-464). */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) .graph-fullscreen .dock[data-dock-name="graph"] {
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
 }

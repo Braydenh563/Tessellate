@@ -7,11 +7,13 @@ measurements are in `scratchpad/ui-sweeps/ui1017-*.js`.
 from __future__ import annotations
 
 from pathlib import Path
+from tests._js_scope import unwrapped
 
 from tests._app_js import frontend_text
+from tests._app_js import index_html_text
 
 ROOT = Path(__file__).resolve().parent.parent
-INDEX = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
+INDEX = index_html_text()
 
 
 def test_b01_first_steps_stay_reachable_in_a_menu_and_the_bell():
@@ -53,7 +55,7 @@ def test_b76_the_drafting_spinner_is_on_the_atlas_side():
     body = INDEX[INDEX.index('<div class="draft-column">', INDEX.index('id="draft-status"')) :]
     head = body[: body.index('id="draft-thinking"')]
     assert 'id="draft-working"' in head
-    desk = (ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8")
+    desk = unwrapped((ROOT / "frontend" / "js" / "writing-desk.js").read_text(encoding="utf-8"))
     run = desk[desk.index("async function composeDraft(") : desk.index("async function streamDraft(")]
     assert 'setDraftWorking(draft.trim() ? "ph:spin Revising…" : "ph:spin Drafting…")' in run
     assert 'setLabel($("draft-status"), "ph:spin' not in desk
@@ -69,14 +71,14 @@ def test_a_finished_jobs_logs_button_stays_top_right_on_the_title_line():
     row = css[css.index("#task-history .entry-meta {") :].split("}")[0]
     assert "flex-wrap: nowrap" in row
     assert "margin-inline-start: auto" in css[css.index("#task-history .row-actions {") :].split("}")[0]
-    js = (ROOT / "frontend" / "js" / "chat-tasks.js").read_text(encoding="utf-8")
+    js = unwrapped((ROOT / "frontend" / "js" / "chat-tasks.js").read_text(encoding="utf-8"))
     assert "row.append(name, taskLogButton(item));" in js and "li.append(row, when);" in js
 
 
 def test_ocr_workspace_without_a_renderer_lists_the_file_and_links_to_packages():
     """The "m o" chord opened on a PDF with an empty rail (the switch had fallen
     back to Files, the rail waited for pages) and a notice with no way on."""
-    lib = (ROOT / "frontend" / "js" / "library.js").read_text(encoding="utf-8")
+    lib = frontend_text("library.js")
     build = lib[lib.index("function ocrBuildPageRail(") :].split("\n}\n")[0]
     assert 'if (!rail.children.length) ocrRenderRail(image);' in build
     link = lib[lib.index("function ocrNoRendererLink(") :].split("\n}\n")[0]
@@ -95,7 +97,7 @@ def test_the_new_chat_page_paints_at_once_with_skeleton_starters():
     render = chat[chat.index("function renderChatEmptyState(") :].split("\n}\n")[0]
     assert 'showSkeletons(suggest, 4, "span")' in render
     assert "loadChatSuggestions.pending" in render and "chatEmptySettle(empty)" in render
-    css = (ROOT / "frontend" / "css" / "08-consistency.css").read_text(encoding="utf-8")
+    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
     assert ".chat-empty.chat-empty-waiting {\n  opacity: 0;" not in css, "the card must not wait unseen"
     assert ".chat-empty-waiting #chat-suggest > .skeleton" in css
     load = frontend_text("sheets-selects.js")

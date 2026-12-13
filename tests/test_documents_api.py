@@ -6,6 +6,9 @@ The rule that matters: an AI edit never writes to the document by itself.
 from __future__ import annotations
 
 import pytest
+from tests._js_scope import unwrapped
+
+from tests._app_js import documents_text
 
 
 def test_create_read_update_delete(client):
@@ -686,7 +689,7 @@ def test_every_export_format_names_the_file_the_same_way():
     if not node:
         pytest.skip("node is not installed")
     root = Path(__file__).resolve().parents[1] / "frontend" / "js"
-    source = (root / "documents.js").read_text(encoding="utf-8")
+    source = documents_text()
     start = source.index("function docExportName")
     fn = source[start : source.index("\n}\n", start) + 3]
     titles = '["Sleep essay", "a/b: c?", "", "  ", "Caf\u00e9 notes", "x".repeat(80)]'
@@ -695,7 +698,7 @@ def test_every_export_format_names_the_file_the_same_way():
     assert names[:5] == ["Sleep-essay.docx", "ab-c.docx", "document.docx", "document.docx", "Caf\u00e9-notes.docx"]
     assert len(names[5]) == 65
     assert "docExportName(" in (root / "documents-word.js").read_text(encoding="utf-8")
-    assert "docExportName(currentDoc.title" in source + (root / "documents-export.js").read_text(encoding="utf-8")
+    assert "docExportName(currentDoc.title" in source + unwrapped((root / "documents-export.js").read_text(encoding="utf-8"))
 
 
 def test_library_preview_reads_a_table_and_markers_as_plain_words(client):

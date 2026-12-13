@@ -97,7 +97,8 @@ CASES = [
     ("how do i edit a note's name", "links", RENAME),
     ("how do i rename a board", "whiteboard-selection", "Rename a board"),
     ("how do i delete all my notes", "delete-data", "A deleted note, document or reminder goes to the bin first"),
-    ("how do I rename a chat", "ask-chat", "Conversations save and rename"),
+    #: L-chat-349 made the Chats list lead (its menu line names Rename); `test_guide_lead_topics` holds the lead.
+    ("how do I rename a chat", "chat-list", "Each chat's menu renames"),
 ]
 
 #: Asked and answered wrongly, for want of a help sentence: the Guide has no

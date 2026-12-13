@@ -138,16 +138,27 @@
 
   function mountSettings() {
     if ($("account-hello-group")) return;
-    const group = document.createElement("div");
-    group.className = "settings-group";
+    //: A fold like every other group of Account (DESIGN.md, "A group of settings folded away"): the '?' is the wrapper's first child, drawn over the summary's slot.
+    const wrap = document.createElement("div");
+    wrap.className = "fold-help-wrap";
+    const group = document.createElement("details");
+    group.className = "settings-group settings-fold";
     group.id = "account-hello-group";
+    group.dataset.foldKey = "account-windows-hello";
     const head = document.createElement("div");
     head.className = "row help-head";
     const title = document.createElement("h3");
+    title.className = "inline-h3";
     title.textContent = "Unlock with Windows Hello";
+    const slot = document.createElement("span");
+    slot.className = "fold-help-slot";
+    slot.setAttribute("aria-hidden", "true");
+    const summary = document.createElement("summary");
+    head.append(title, slot);
+    summary.appendChild(head);
     const help = document.createElement("button");
     help.type = "button";
-    help.className = "icon-only ghost small graph-help-toggle";
+    help.className = "icon-only ghost small graph-help-toggle fold-help";
     help.setAttribute("data-help-for", "hello-help");
     help.setAttribute("aria-controls", "hello-help");
     help.setAttribute("aria-expanded", "false");
@@ -157,7 +168,7 @@
     mark.className = "ph ph-question";
     mark.setAttribute("aria-hidden", "true");
     help.appendChild(mark);
-    head.append(title, help);
+    wrap.append(help, group);
     const line = document.createElement("p");
     line.className = "muted";
     line.id = "account-hello-state";
@@ -186,9 +197,11 @@
     status.className = "status";
     status.id = "account-hello-status";
     status.setAttribute("role", "status");
-    group.append(head, line, body, row, status);
-    $("account-pin-group").after(group);
-    initHelpToggles(head);
+    group.append(summary, line, body, row, status);
+    $("account-pin-group").closest(".fold-help-wrap").after(wrap);
+    initHelpToggles(wrap);
+    window.settingsFolds?.restore();
+    window.settingsFolds?.place();
     input.addEventListener("change", () => (input.checked ? enrol(input) : forget(input)));
   }
 

@@ -6,12 +6,12 @@ Fixed clock: Thursday 29 October 2026, 10:00."""
 
 from __future__ import annotations
 
+from tests._clock import cpu_now
 import datetime as dt
 import re
 
 import pytest
 
-from tessellate.api import routes_chat
 from tessellate.api import chat_said
 from tessellate.entry import manager
 from tests.test_composer_grammar_1029b import book  # noqa: F401  (the fixture)
@@ -33,14 +33,14 @@ FUNCTION_WORDS = ("about", "above", "after", "again", "against", "also", "becaus
 def test_a_function_word_is_never_the_word_a_note_is_about(session, word):
     manager.create_entry(session, f"{word.capitalize()} cats and dogs, and the garden")
     session.commit()
-    assert routes_chat._newest_word(session) not in FUNCTION_WORDS
+    assert chat_said._newest_word(session) not in FUNCTION_WORDS
 
 
 @pytest.mark.parametrize("title", ["Note 1 about cats", "Note 2 about cats", "Notes about cats"])
 def test_a_note_titled_note_n_about_x_is_about_x(session, title):
     manager.create_entry(session, title)
     session.commit()
-    assert routes_chat._newest_word(session) == "cats"
+    assert chat_said._newest_word(session) == "cats"
 
 
 @pytest.mark.parametrize("word", FUNCTION_WORDS)
@@ -134,7 +134,10 @@ RECAPS = [
 def test_a_summary_of_a_period_is_that_periods_recap(book, canonical, asks, chat):  # noqa: F811
     ask = book([("Thinking about the week ahead and what to plan", D(2026, 10, 28, 9))])
     want = ask(canonical, chat)
-    assert " you " in f" {want.split(chr(58))[0].lower()}", want
+    #: L-chat-485 put what the period held ("This week: Sara raised a risk ...") before the recap's counts, as
+    #: test_review_digest_1110 says; the recap paragraph after that lead is still the reader's, in the second person.
+    recap = re.sub(r"\A(?:This|Last) (?:week|month): [^\n]*\n\n", "", want)
+    assert " you " in f" {recap.split(chr(58))[0].lower()}", want
     found = [f"{q}\n{said}" for q in asks if (said := ask(q, chat)) != want]
     assert not found, "\n\n".join(found)
 
@@ -171,13 +174,11 @@ def test_the_lead_note_is_the_one_the_subject_names(book, question, lead, never,
 def test_a_recap_request_reads_in_linear_time(text):
     """CodeQL 1862: a lazy span before "\\W*$" was polynomial on runs of
     spaces; the long or odd request comes back as it came, at once."""
-    import time
-
     from tessellate.ai.activity import as_recap
 
-    start = time.perf_counter()
+    start = cpu_now()
     assert as_recap(text) == text
-    assert time.perf_counter() - start < 0.2
+    assert cpu_now() - start < 0.2
 
 
 def test_a_recap_request_still_drops_its_closing_marks():

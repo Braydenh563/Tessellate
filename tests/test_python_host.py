@@ -11,6 +11,7 @@ frame kept on the document body. These read the code; the numbers come from
 from __future__ import annotations
 
 from pathlib import Path
+from tests._app_js import with_pieces
 
 from tessellate.api import run_sandbox
 
@@ -18,7 +19,7 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js" / "documents-code.j
 
 
 def _source() -> str:
-    return JS.read_text(encoding="utf-8")
+    return with_pieces("documents-code.js")
 
 
 def test_python_has_one_shared_page_that_outlives_the_panel():
@@ -28,7 +29,8 @@ def test_python_has_one_shared_page_that_outlives_the_panel():
     assert "document.body.appendChild(frame);" in source
     # A Python document's panel talks to it rather than loading its own.
     assert "frame: pythonFile ? docPyHost() : frame" in source
-    assert "if (!pythonFile) {\n    frame.src = DOC_RUN_SANDBOX_URL;" in source
+    #: The panel builder is a method of an object now (d4a426d35), two spaces deeper.
+    assert "if (!pythonFile) {\n      frame.src = DOC_RUN_SANDBOX_URL;" in source
 
 
 def test_a_python_runner_is_never_loaded_into_a_panels_own_frame():

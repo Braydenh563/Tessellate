@@ -4,6 +4,7 @@ any vector pair has a cosine above zero. The label now needs a close vector."""
 from __future__ import annotations
 
 from tessellate.search import engine
+from tessellate.search.explain_words import where_in_body
 
 ROW = {"title": "", "body": "estates general met in may", "tags": ""}
 
@@ -26,7 +27,7 @@ def test_a_note_only_meaning_found_says_meaning():
 
 def test_a_long_note_says_which_part_carried_the_words():
     """Audit 1031 N19: a title-less note is explained by where it matched."""
-    say = engine._where_in_body
+    say = where_in_body
     assert say("estates general met\nin may of that year", ["estates"]) == "matched the first line"
     assert say("a long preamble\nthen estates general met", ["estates"]) == "matched the text"
     assert say("estates general met in may", ["estates"]) == "matched your words"

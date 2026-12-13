@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-CAPTURE_ASK = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "capture-ask.js").read_text(encoding="utf-8")
+CAPTURE_ASK = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "capture-save.js").read_text(encoding="utf-8")
 
 
 def test_undo_is_pushed_before_the_list_refresh_is_awaited():

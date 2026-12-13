@@ -50,6 +50,7 @@ from tessellate.core.overlay import props
 from tessellate.core.overlay import screenwatch
 from tessellate.core.overlay import sizing
 from tessellate.core.overlay import sprites
+from tessellate.core.overlay import tween
 from tessellate.core.overlay import win32
 
 logger = logging.getLogger(__name__)
@@ -62,7 +63,7 @@ BLEND_S = 0.12
 BLEND_LOOK_S = 0.24
 BLEND_STEPS = 7
 BLEND_TICK_MS = 16
-BLENDED = ("stand", "walk", "idle", "look", "sit", "sleep", "wave", "land", "hang", "hang_one", "dangle", "kick", "meditate")
+BLENDED = ("stand", "walk", "idle", "look", "sit", "sleep", "wave", "land", "hang", "hang_one", "hang_sloth", "hang_feet", "dangle", "kick", "meditate", "lean", "back_float")
 BUSY_EVERY = 2.0
 #: A flight or a fall holds the periodic reads back this long at most (s): longer than any throw is in the air, so it is a
 #: bound, not a pace (`OverlayRunner._aloft`).
@@ -224,6 +225,7 @@ class OverlayRunner:
         self._blend: tuple[sprites.Frame | None, float] | None = None
         self._blend_step = -1
         self._blend_s = BLEND_S
+        self._blend_n, self._tween = BLEND_STEPS, False
         self._next_busy_check = 0.0
         self._air_since: float | None = None  # when the flight or fall in progress began (`_aloft`)
         self._perf: Callable[[], float] = time.perf_counter
@@ -365,6 +367,9 @@ class OverlayRunner:
 
     def stop(self) -> None:
         self._stopped = True
+        counts = self.engine.warp_counts() if self.engine is not None else {}
+        if counts:  # L152: how its far moves went, counts only, so the log shows whether one way of moving dominates
+            logger.info("overlay: far moves by kind %s, perch spells %d", counts, self.engine.perch_spells)
         if self.host:
             self.host.stop()
         self.host = None
@@ -380,6 +385,10 @@ class OverlayRunner:
         return ask
 
     def _on_event_inner(self, kind: str, x: int, y: int) -> int | None:
+        #: A window thread given up on (`start` timed out, `stop` ran) may still come up and fire its events: they are
+        #: dropped, never run against a runner that has been torn down (L-general-114: `_ready` then `_apply` asserted).
+        if self._stopped:
+            return None
         if kind == "ready":
             self._ready()
             return None
@@ -408,8 +417,9 @@ class OverlayRunner:
         if ms < SLOW_TICK_MS or engine is None or now - self._slow_logged < SLOW_TICK_EVERY:
             return
         self._slow_logged = now
-        reads = ", ".join(f"{name} {took:.0f} ms" for name, took in self._tick_reads if took >= 1.0) or "none"
-        logger.info("overlay: a slow tick, %.0f ms in state %s (timed reads: %s; the rest is the engine and the draw)", ms, engine.state, reads)
+        present = sum(took for name, took in self._tick_reads if name == "present")  # draw nests the present: shown apart
+        reads = ", ".join(f"{name} {took - present if name == 'draw' else took:.0f} ms" for name, took in self._tick_reads if took >= 1.0) or "none"
+        logger.info("overlay: a slow tick, %.0f ms in state %s (timed parts: %s; engine = the engine's update, draw = building the picture, present = handing it to the window; the rest is the tick's own bookkeeping)", ms, engine.state, reads)
 
     def _system(self, kind: str, now: float, pointer: tuple[int, int]) -> int | None:
         engine = self.engine
@@ -447,7 +457,8 @@ class OverlayRunner:
                 self._screen_events(now)
         if kind not in ("tick", "display", "taskbar"):
             return None
-        return self._apply(engine.update(now, pointer))
+        out = timed(self, "engine", engine.update, now, pointer)
+        return timed(self, "draw", self._apply, out)
 
     def _aloft(self, engine: eng.Engine, now: float) -> bool:
         """In a fall or a throw's flight, for at most `AIR_DEFER` s: the window list (EnumWindows and a query on each of the
@@ -796,7 +807,8 @@ class OverlayRunner:
 
     def _apply(self, out: eng.Output) -> int | None:
         engine, spr, host = self.engine, self.sprites, self.host
-        assert engine is not None and spr is not None and host is not None
+        if engine is None or spr is None or host is None:
+            return None  # torn down under a late event: nothing to draw on
         dpi = engine.current_monitor().dpi
         if dpi != self.dpi:
             if self._sizing is not None:
@@ -814,7 +826,7 @@ class OverlayRunner:
         handle = self._handle_shown(out, now)
         key = (out.frame, self._fdpi(), out.flip, out.clip, out.pose, out.fx, out.alpha, turn, out.flow, out.prop, out.face, out.tail, out.squash, handle)
         blending = False
-        if key != self._last_key:
+        if key != self._last_key and not (self._tween and self._blend is not None and tween.holds(key, self._last_key)):
             blending = self._new_picture(out, key)
         elif self._blend is not None:
             blending = self._show(self._target, out, False)
@@ -826,9 +838,14 @@ class OverlayRunner:
         self._warm_spins(spr)  # after the picture is shown: a new size draws first, its turns are built behind it
         wake = self._cap_wake(self._scan_wake(out.wake_ms))
         wake = self._handle_wake(wake, handle, now)
-        if blending or eased:  # the dissolve is a move: one step a display frame
-            wake = BLEND_TICK_MS if wake is None else min(wake, BLEND_TICK_MS)
-        return wake
+        return self._paced(wake, blending, eased, now)
+
+    def _paced(self, wake: int | None, blending: bool, eased: bool, now: float) -> int | None:
+        """The dissolve is a move: one step a display frame; a tween asks for its next step only."""
+        if not (blending or eased):
+            return wake
+        tick = tween.next_ms(self._blend[1], self._blend_s, self._blend_n, self._blend_step, now, BLEND_TICK_MS) if blending and not eased and self._tween and self._blend else BLEND_TICK_MS
+        return tick if wake is None else min(wake, tick)
 
     def _warm_spins(self, spr: sprites.SpriteSet) -> None:
         """Once a size is settled, its quarter turn is built on a worker (INBOX 1696 a: a fall rotated a fresh picture
@@ -838,7 +855,7 @@ class OverlayRunner:
         if fd == self._warmed or self._sizing is not None or self._goal is not None or self.reduced:
             return
         self._warmed = fd
-        self._hand_off("overlay-spins", lambda: spr.warm_spins(fd))
+        self._hand_off("overlay-spins", lambda: (spr.warm_spins(fd), faces.warm_anchors(spr)))
 
     def _hand_offs(self, out: eng.Output, engine: eng.Engine) -> None:
         """What the tick finished, passed on off the overlay thread: a click, a settled place, a card."""
@@ -881,11 +898,20 @@ class OverlayRunner:
                 hit = sizing.hit_box(box, hanging, self.dpi, left=True)  # the right corner is off the screen: the left one
             frame, self._hit = sizing.with_handle(frame, hit, self._sizing is not None)
             self._hit_cursor = win32.IDC_SIZENWSE if sizing.pulls_nwse(box, hit, hanging) else win32.IDC_SIZENESW
-        self._blend = (self._target, self.clock()) if self._blends(self._last_key, key, self._target, frame) else None
-        self._blend_s = BLEND_LOOK_S if self._last_key and "look" in (self._last_key[0], key[0]) else BLEND_S
+        self._start_blend(key, frame)
         self._target, self._blend_step = frame, -1
         self._last_key, self._shown = key, (out.frame, out.flip)
         return self._show(frame, out, True)
+
+    def _start_blend(self, key: tuple, frame: sprites.Frame) -> None:
+        """Whether the new picture dissolves in from the last, and how: a pose change over `BLEND_S` (a look slower), an
+        idle step tweened over half the step (`tween`), anything else a cut."""
+        self._tween = self.engine is not None and tween.tweens(self._last_key, key, self._target, frame, self.reduced)
+        self._blend = (self._target, self.clock()) if self._tween or self._blends(self._last_key, key, self._target, frame) else None
+        self._blend_s = BLEND_LOOK_S if self._last_key and "look" in (self._last_key[0], key[0]) else BLEND_S
+        self._blend_n = BLEND_STEPS
+        if self._tween and self.engine is not None:
+            self._blend_s, self._blend_n = tween.span(self.engine._idle_fps()), tween.STEPS
 
     def _decorated(self, posed: sprites.Frame, out: eng.Output, key: tuple) -> sprites.Frame:
         """The face and the prop drawn over the posed frame (`faces.draw`, `props.draw`), kept by picture: a prop
@@ -907,7 +933,7 @@ class OverlayRunner:
 
     def _blends(self, before: tuple | None, after: tuple, prev: sprites.Frame | None, frame: sprites.Frame) -> bool:
         """A pose change dissolves (INBOX 1670: "framey"): standing to walking, sitting up, a wave, a landing.
-        Not the cycle's own in-betweens, not a blink (quick on purpose; a look dissolves slowly, as a head turn), not a reaction to the person
+        Not the cycle's own in-betweens (those tween, `tween.tweens`), not a blink (quick on purpose; a look dissolves slowly, as a head turn), not a reaction to the person
         (held, thrown, falling), not a vanish or a peek, and never in reduced motion."""
         if prev is None or before is None or self.reduced or self.engine is None:
             return False
@@ -928,16 +954,16 @@ class OverlayRunner:
             if u >= 1.0:
                 self._blend = None
             else:
-                step = int(u * BLEND_STEPS)
+                step = int(u * self._blend_n)
                 if not changed and step == self._blend_step:
                     return True
                 self._blend_step = step
-                mixed = sprites.mix(prev, frame, (step + 1) / (BLEND_STEPS + 1)) if prev is not None else None
+                mixed = sprites.mix(prev, frame, (step + 1) / (self._blend_n + 1)) if prev is not None else None
                 if mixed is None:
                     self._blend = None
                 else:
                     shown, more = mixed, True
-        host.present(shown.bgra, shown.width, shown.height, out.x - shown.pad_x, out.y - shown.pad_y)
+        timed(self, "present", host.present, shown.bgra, shown.width, shown.height, out.x - shown.pad_x, out.y - shown.pad_y)
         self._last_pos = (out.x, out.y)
         return more
 

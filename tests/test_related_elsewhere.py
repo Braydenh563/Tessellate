@@ -12,10 +12,17 @@ much the app actually holds.
 
 from __future__ import annotations
 
-from tessellate.api.routes_chat import _related_elsewhere
+from tessellate.api.chat_said import _related_elsewhere
 from tessellate.core.database import Conversation, Document, Reminder
 from tessellate.core import deps
-from datetime import datetime, timezone
+import pytest
+from tests._clock import SUITE_NOW, pin_clock
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    """Data here is built from SUITE_NOW, and the app reads the same pinned clock."""
+    pin_clock(monkeypatch, SUITE_NOW)
 
 
 def _session():
@@ -50,7 +57,7 @@ def test_chats_and_reminders_are_searched_as_well(ai_client):
     try:
         session.add(Conversation(title="Assessment 2 planning", messages="[]"))
         session.add(
-            Reminder(text="submit assessment 2", due_at=datetime.now(timezone.utc))
+            Reminder(text="submit assessment 2", due_at=SUITE_NOW)
         )
         session.commit()
         found = _related_elsewhere(session, "assessment")
@@ -112,16 +119,16 @@ def test_the_stream_offers_related_items_when_no_note_matched(ai_client, monkeyp
     finally:
         session.close()
 
-    from tessellate.api import routes_chat
+    from tessellate.api import chat_service
 
-    real_prepare = routes_chat._prepare
+    real_prepare = chat_service._prepare
 
     def _no_notes(*args, **kwargs):
         prepared = real_prepare(*args, **kwargs)
         prepared["notes"] = []
         return prepared
 
-    monkeypatch.setattr(routes_chat, "_prepare", _no_notes)
+    monkeypatch.setattr(chat_service, "_prepare", _no_notes)
 
     response = ai_client.post(
         "/chat/stream",
@@ -147,16 +154,16 @@ def test_the_stream_offers_related_items_when_no_note_matched(ai_client, monkeyp
 
 
 def test_no_related_event_when_nothing_else_matches_either(ai_client, monkeypatch):
-    from tessellate.api import routes_chat
+    from tessellate.api import chat_service
 
-    real_prepare = routes_chat._prepare
+    real_prepare = chat_service._prepare
 
     def _no_notes(*args, **kwargs):
         prepared = real_prepare(*args, **kwargs)
         prepared["notes"] = []
         return prepared
 
-    monkeypatch.setattr(routes_chat, "_prepare", _no_notes)
+    monkeypatch.setattr(chat_service, "_prepare", _no_notes)
     response = ai_client.post(
         "/chat/stream",
         json={
@@ -182,7 +189,7 @@ def test_one_query_per_kind_however_many_words_the_question_has(session, monkeyp
     """
     from sqlalchemy import event
 
-    from tessellate.api.routes_chat import _related_elsewhere
+    from tessellate.api.chat_said import _related_elsewhere
 
     statements: list[str] = []
 
