@@ -19,7 +19,7 @@ from itertools import chain
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import verdicts, vocative, composer_intent, composer_talk, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
+from tessellate.ai import verdicts, vocative, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
 from tessellate.ai import cite_marks, answer_brevity, composer_story, consent, recognise, timetravel, why
 from tessellate.ai import (
     acts,
