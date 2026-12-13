@@ -1,5 +1,5 @@
 // D52 (audit 1028): the editor's open files as a tab strip
-// (documents-tabs.js). Opens three code files and a prose one, and measures
+// (documents-tabs.js). Opens three code files and a prose one (every kind joins), and measures
 // when the strip shows, what a click, a tab's x, Delete and a middle-click do,
 // the x's box against its label, and the strip at desktop and phone widths.
 const { boot } = require("./lib.js");
@@ -121,10 +121,17 @@ const ok = (n, c, d) => {
   await open(ids.a);
   await open(ids.p);
   s = await state();
-  ok("a prose document hides the strip", s.hidden);
+  ok("a prose document joins the strip", !s.hidden && s.labels.join("|") === "beta.js|alpha.py|Prose note" && s.selected.join() === "Prose note", s.labels.join("|"));
+  //: Where the strip sits on a prose page: above the breadcrumb and the editor, never over them.
+  const box = await page.evaluate(() => {
+    const r = (id) => document.getElementById(id)?.getBoundingClientRect();
+    const row = r("doc-tabs-row"), panes = r("doc-panes");
+    return { rowBottom: Math.round(row.bottom), panesTop: Math.round(panes.top), h: Math.round(row.height) };
+  });
+  ok("on a prose page the strip sits above the editor", box.rowBottom <= box.panesTop, JSON.stringify(box));
   await open(ids.b);
   s = await state();
-  ok("back on a code file the strip returns with its tabs", !s.hidden && s.labels.length === 2, s.labels.join("|"));
+  ok("back on a code file the strip keeps every tab", !s.hidden && s.labels.length === 3, s.labels.join("|"));
   await page.evaluate(() => $("doc-back").click());
   await page.waitForTimeout(800);
   s = await state();

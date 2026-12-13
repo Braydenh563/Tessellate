@@ -45,12 +45,15 @@ def test_documents_js_calls_it_when_a_document_opens_and_when_the_page_goes_blan
     assert 'new CustomEvent("doc-shown", { detail: null })' in DOCS[blank : DOCS.index("\n}\n", blank)]
 
 
-def test_a_tab_keeps_its_place_and_only_code_files_enter() -> None:
+def test_a_tab_keeps_its_place_and_every_document_enters() -> None:
+    """Every kind the editor opens joins the strip (markdown, plain text, CSV,
+    a diagram, code): the code-only gate is gone from both the note and the
+    render, not just one of them."""
     note = TABS[TABS.index("function docTabsNote(doc) {") :]
     note = note[: note.index("\n  }\n")]
-    assert "docIsCodeFile()" in note
     assert "if (!ids.includes(doc.id))" in note, "choosing a tab again must not move it"
     assert "MAX = 8" in TABS
+    assert "docIsCodeFile" not in TABS
 
 
 def test_the_strip_is_a_words_only_tabs_line_and_each_tab_closes_itself() -> None:

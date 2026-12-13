@@ -18762,7 +18762,7 @@ input[type="color"].wb-mixed {
   gap: var(--space-2);
 }
 
-/* The documents open at once (documents-tabs.js, audit 1028 D52): a `.tabs-line`
+/* The documents open at once, every kind (documents-tabs.js, audit 1028 D52): a `.tabs-line`
    that scrolls sideways. A long name is cut with an ellipsis (the full name is
    the tab's title), never wrapped. Each tab closes itself with the x at its
    end (the owner, 2026-12-13): an icon button's box and hover (`--radius-md`,

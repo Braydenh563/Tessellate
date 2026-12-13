@@ -1,12 +1,12 @@
-// documents-tabs.js: the code editor's open files as a tab strip (audit 1028 D52).
+// documents-tabs.js: the editor's open documents as a tab strip (audit 1028 D52).
 //
-// The smallest multi-file workspace: every code file you open is remembered
+// The smallest multi-file workspace: every document you open, of any kind
+// (writing, plain text, CSV, a diagram, code; the owner 2026-12-13), is remembered
 // (up to eight, this browser only, ids and nothing else) and, once two are
 // open, a strip of them sits above the editor. A tab is a plain
 // `openDocument(id)`, so saving the one you leave, the conflict check and the
 // restored caret are the editor's own; nothing here touches a document's text.
-// Prose documents never enter the strip and never show it. Split panes stay
-// the editor's own Ctrl+\ split.
+// Split panes stay the editor's own Ctrl+\ split.
 //
 // Loaded in the Library bundle right after documents.js, which announces
 // a `doc-shown` event when a document opens (detail: the document) and when
@@ -25,11 +25,11 @@
     return (docs.find((d) => d.id === id)?.title || "").trim() || "Untitled";
   }
 
-  //: A code file you open joins the strip; the oldest tab that is not the open
+  //: A document you open joins the strip; the oldest tab that is not the open
   //: one falls off past eight. Called from `openDocument` with the document
   //: now on screen, and with null from `showNoDocument`.
   function docTabsNote(doc) {
-    if (doc && docIsCodeFile()) {
+    if (doc) {
       //: A tab keeps its place when it is chosen again; only a new file is added, at the end.
       const ids = read();
       if (!ids.includes(doc.id)) {
@@ -41,7 +41,7 @@
     docTabsRender();
   }
 
-  //: The strip as it stands. Hidden for a prose document, a blank page and
+  //: The strip as it stands. Hidden for a blank page and
   //: fewer than two tabs; a tab whose document is gone from the list (deleted,
   //: or in the bin) is dropped here rather than offered.
   function docTabsRender() {
@@ -53,7 +53,7 @@
       const kept = ids.filter((id) => (currentDoc && currentDoc.id === id) || docs.some((d) => d.id === id));
       if (kept.length !== ids.length) write((ids = kept));
     }
-    const show = Boolean(currentDoc) && docIsCodeFile() && ids.length > 1 && ids.includes(currentDoc.id);
+    const show = Boolean(currentDoc) && ids.length > 1 && ids.includes(currentDoc.id);
     row.classList.toggle("hidden", !show);
     strip.replaceChildren();
     if (!show) return;
