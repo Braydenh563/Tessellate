@@ -8895,3 +8895,12 @@ def test_neighbouring_controls_keep_the_space_1_floor() -> None:
     for sel in (".wb-topbar .wb-topbar-right {\n    gap: var(--space-1);", "#top-bar .header-cluster-nav {\n    gap: var(--space-1);"):
         assert sel in css, sel
     assert "--sidebar-toggle-lane: calc(var(--sidebar-toggle-size) + var(--space-3));" in css
+
+
+def test_the_filing_offer_row_keeps_the_form_row_gap_below() -> None:
+    """Owner, 2026-12-13: the capture form's filing suggestion touched the Tags
+    field below (measured 0px at 1440 and 390; the note box above was 9.6px).
+    Every other `#capture` row ends with `--space-4`; this one now does too,
+    in the lazy sheet, so the boot CSS does not grow."""
+    lazy = (ROOT / "frontend" / "css" / "quickadd-lazy.css").read_text(encoding="utf-8")
+    assert "#capture > .note-offers {\n  margin-bottom: var(--space-4);" in lazy
