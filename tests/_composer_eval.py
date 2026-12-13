@@ -99,11 +99,14 @@ def shifted_failure(part: tuple, content: str, on: date) -> str | None:
     """A sentence said back in the second person (CHAT_PLAN decision 33):
     its original is in the note, and the realiser's rules, run again on it,
     give exactly what was said. None when both hold."""
-    from tessellate.ai import realise
+    from tessellate.ai import composer_subject, realise
 
     text, original = part[1], part[3]
     again = realise.shift_person(original)
-    forms = {f[:1].lower() + f[1:] for f in (again, realise.past_plan(again, date.min, on))}
+    #: L-chat-482 added a rule: a subjectless prose sentence gets its "you" ("Merged behind a flag." is
+    #: "You merged behind a flag."); the check still re-runs the rules, now all of them.
+    given = composer_subject.give_subject(again)
+    forms = {f[:1].lower() + f[1:] for f in (again, realise.past_plan(again, date.min, on), given, realise.past_plan(given, date.min, on))}
     if not _in_note(original, content):
         return f"shifted: its original is not in note {part[2]}: {original!r}"
     if text[:1].lower() + text[1:] not in forms:
@@ -1173,7 +1176,9 @@ def run_ood() -> list[dict]:
             **row,
             "text": text,
             "shown": len(shown),
-            "grounded": all(g.get("sentence", "") in by_id.get(g.get("note_id"), "") for g in shown),
+            #: L-chat-482 says the closest note back in the reader's words with no "In your words:" before it; a
+            #: shifted row keeps the note's own words as `original` (decision 33), and those are what must be real.
+            "grounded": all((g.get("original") if g.get("said") == "shifted" else g.get("sentence", "")) in by_id.get(g.get("note_id"), "") for g in shown),
             "no_answer": bool(_NO_ANSWER.search(text)),
             "capability": bool(_CAPABILITY.search(text)),
             "closest": not shown or "closest" in text.lower(),
