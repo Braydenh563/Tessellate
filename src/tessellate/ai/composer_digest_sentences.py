@@ -23,7 +23,7 @@ from tessellate.ai import (
     when as when_words,
 )
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
-from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led
+from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led, weekday_alone
 from tessellate import data
 from tessellate.core.lazyre import lazy_compile
 
@@ -1143,7 +1143,6 @@ def _in_a_title(text: str, found) -> bool:  # noqa: ANN001
 #: A weekday said alone ("moved to Friday", "on Monday", "next Tuesday"):
 #: the note's week tells which, so it is said with its date once read.
 _WEEK_SAID = lazy_compile(r"\s*,?\s*(?:(?:in )?the week of|back in|[\w-]+ (?:weeks?|months?|years?) ago|(?:mornings|afternoons|evenings|nights)\b|(?:next|this|last) week|\d|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)", re.I)
-_WEEKDAY_ALONE = lazy_compile(r"^(?P<pre>on )?(?:(?:this|next|last) )?(?P<day>(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?P<at> at .+)?$", re.I)
 
 
 def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str:
@@ -1158,11 +1157,7 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
         return text
     tense = "past" if recognise_questions.told_as_past(text) else None
     for found in reversed(_spans(text, written, tense)):
-        #: "on friday at 3:30am" (a weekday and a clock time) is pinned too: "on Friday 30 October at 3:30am",
-        #: the day its Mentions chip shows (the owner, 2026-12-13).
-        alone = _WEEKDAY_ALONE.match(found.text) if found.kind in ("date", "datetime") else None
-        if alone and bool(alone.group("at")) != (found.kind == "datetime"):
-            alone = None
+        alone = weekday_alone(found)
         #: "Thursday next week", "Friday 11 September": its week or date is said already.
         if not alone or _WEEK_SAID.match(text[found.end:]):
             continue

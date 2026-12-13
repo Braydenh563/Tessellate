@@ -15,8 +15,8 @@ from tessellate.ai import (
     recognise as recogniser,
 )
 from tessellate.ai.composer_digest_sentences import (
-    _as_you, VOICES, _BASE,
-    _NAMES, _SEED, _TURN, _VOICE, _did, _fragment, _fresh, _lead_day,
+    _as_you, PHRASES, VOICES, _BASE,
+    _NAMES, _SEED, _TODAY, _TURN, _VOICE, _did, _fragment, _fresh, _lead_day,
 )
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER
 
@@ -343,3 +343,13 @@ def said_then(view, body: str, today: date) -> tuple[str, str]:  # noqa: ANN001
 
 
 _HAS_SUBJECT = lazy_compile(r"(?:you|your|i|my|it|its|the|they|their|he|his|she|her|we|our|a|an|this|that|these|those|there|[A-Z])\b", re.I)
+
+
+def said_as_then(said: str, line_body: str, label, days, heading, written, by_day) -> tuple[str, str]:  # noqa: ANN001
+    """A digest line that says its day ("**4 November:**"), or the "**Also:**" after one, tells a stale moment as
+    that day's: "Right now you are on chapter 4" of a note weeks old is "you were on chapter 4"."""
+    today = by_day or _TODAY.get()
+    if heading or not (label in days or label == PHRASES["also"]) or not composer_stale.stale(said, written, today):
+        return said, line_body
+    said = composer_stale.natural(composer_stale.as_then(said, written, today, _backshift))
+    return said, said

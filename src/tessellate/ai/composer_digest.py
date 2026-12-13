@@ -40,7 +40,7 @@ from tessellate.ai import composer, composer_casing, composer_doings, composer_d
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
-from tessellate.ai import composer_credit, composer_each, composer_label, composer_refer, composer_tally
+from tessellate.ai import composer_credit, composer_each, composer_stale, composer_label, composer_refer, composer_tally
 from tessellate.ai.composer_lists import clean
 from tessellate.ai import recognise as recogniser, recognise_questions
 from tessellate.ai.composer_digest_sentences import (
@@ -53,7 +53,7 @@ from tessellate.ai.composer_digest_sentences import (
     _your_note, about_this, kind_of, named_category,
 )
 from tessellate.ai.composer_digest_lines import (
-    MORE_LINES, _kind_of_note, _latest_on_named, _titled_as_asked, _AM_DOING, _DID, _HEARD, _LAST_ONE, _LATEST_ASK, _NAMES_A_THING,
+    MORE_LINES, _kind_of_note, _AM_DOING, _DID, _HEARD, _LAST_ONE, _LATEST_ASK, _NAMES_A_THING,
     _PLANNED, _WHEN_LAST, _WHEN_NOW, _ahead_if, _ask_stems, _behind_if, _context_note, _count,
     _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview,
     _predicate_stems, _prose, _row, _says_now, _says_the_ask, _sentence_day, _subject_facts,
@@ -71,7 +71,7 @@ from tessellate.ai.composer_digest_members import (
     _subject,
 )
 from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
-from tessellate.ai import composer_stale
+from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
     _TO_TRY,
     _kind_offer,
@@ -130,9 +130,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     #: "what is Project Atlas" is the note titled that, whatever other note repeats the name (round 1 D1).
     #: Only a "what/who is X" ask: any other ask is weighed by what the lines say (review 1).
     titled_views = {id(f.view) for f in facts if names_a_thing and _defines(f.view, subject_words) == 2}
-    #: "What is the latest on Uni is done!! :D?" names a note by its title: it leads, and what came after it
-    #: follows (`_latest_on_named`), never a neighbour that only shares its tag (the owner, 2026-12-13).
-    named = {id(f.view) for f in facts if latest and _titled_as_asked(question, f.view)}
+    named = named_views(facts, question, latest)
     defined = _defining(subject_words if names_a_thing else [])
 
     def rank(f: Fact) -> tuple:
@@ -221,8 +219,7 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
     if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None:
         _say_list(out, lead, items, today, question)
-    elif composer_stale.stale(body, lead.view.written, today):
-        #: The note's moment, not today's: "On 4 November, you wrote that you were ..." (the owner, 2026-12-13).
+    elif composer_stale.stale(body, lead.view.written, today):  # "On 4 November, you wrote that you were ..."
         line, body = said_then(lead.view, body, today)
         out.lines.append(line)
     elif _from_name(lead, body, today):
@@ -541,20 +538,6 @@ class _PlaceCue:
         return any(not any(a < m.end() <= b for a, b in days) for m in _WHERE_CUE.finditer(text))
 
 
-def _same_label_asked(lead: Fact, f: Fact, question: str) -> bool:
-    """Asked for "goals for Q1", a fact under Q2 is another answer."""
-    if not lead.label or f.label == lead.label:
-        return True
-    return not _label_asked(lead.label, question)
-
-
-def _label_asked(label: str, question: str) -> bool:
-    """The question names this label, "Q1" in "goals for Q1". Read from the
-    raw words: the subject reader takes "Q1" for a window of dates."""
-    asked = set(composer._words(question))  # noqa: SLF001
-    return bool(label) and {composer._stem(w) for w in label.split()} <= asked
-
-
 class _MoneyCue:
     """A sentence that holds an amount of money as the recogniser reads one
     ("$420", "85 euros"): "how much are the flights" leads with the price, not
@@ -649,6 +632,14 @@ def _heard_heading(lead: Fact) -> bool:
     return bool(lead.heading and (_HEARD.search(lead.label) or _DID.search(lead.label) or _PLANNED.search(lead.label)))
 
 
+def _say_lead(out: _Out, lead: Fact, rest: list[Fact], facts: list[Fact], today: date, question: str) -> list[Fact]:
+    """The lead said, then the lines of its note under the label asked; "the latest on <its title>" says its own."""
+    if latest_on(out, lead, facts, question, today):
+        return []
+    _say_fact(out, lead, today, question)
+    return [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
+
+
 def _single(out: _Out, kind: str, question: str, members, facts, today: date) -> None:
     cue = _single_cue(kind, clean(question))
     lead = _best(facts, question, cue)
@@ -669,12 +660,7 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
     elif _heard_heading(lead):
         rest = _single_heading(out, lead, rest, today)
     else:
-        if _LATEST_ASK.search(question) and _titled_as_asked(question, lead.view):
-            _latest_on_named(out, lead, facts, today)
-            rest = []
-        else:
-            _say_fact(out, lead, today, question)
-            rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
+        rest = _say_lead(out, lead, rest, facts, today, question)
         #: "the skeleton joke" is that one, not the noodle joke listed under it.
         stems = set(_subject(question))
         if stems - composer_jokes.context_stems() and composer_jokes.pick([lead], stems) is lead:
