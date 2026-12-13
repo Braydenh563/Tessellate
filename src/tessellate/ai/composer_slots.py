@@ -20,7 +20,7 @@ from typing import NamedTuple
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_doings, composer_lists, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
-from tessellate.ai import composer_body
+from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
@@ -696,25 +696,6 @@ def _since(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     return True
 
 
-_DURATION = lazy_compile(r"(?<!at )\b(\d{1,3}):([0-5]\d)\b(?!\s*(?:am|pm))", re.I)
-
-
-def _say_side_by_side(out, named: list, low: str) -> None:  # noqa: ANN001
-    #: "my two voice memo ideas" already names what the two are: no "ideas notes".
-    out.lines.append(f"Your two {low}, side by side:" if low.endswith("s") else f"Your two {low} notes, side by side:")
-    for view in named[:2]:
-        first = next((x for x in view.sentences if x.kind in ("prose", "item", "task")), None)
-        line = f"- {composer_lists._title(view)}: {first.text.strip() if first else 'empty'}"  # noqa: SLF001
-        out.lines.append(line)
-        if first is not None:
-            composer_lists._cite(out, view, first, line)  # noqa: SLF001
-    #: Word count is no verdict (L-chat-487); a time both sides give ("27:40", "29:10") is.
-    took = [_DURATION.search(str(v.note.get("content") or "")) for v in named[:2]]
-    if all(took) and took[0][0] != took[1][0]:
-        quick = 0 if int(took[0][1]) * 60 + int(took[0][2]) < int(took[1][1]) * 60 + int(took[1][2]) else 1
-        out.lines.append(f"{composer_lists._title(named[quick])} is the quicker, {took[quick][0]} to {took[1 - quick][0]}.")  # noqa: SLF001
-
-
 def _pair(out, q: str, views: list, today: date) -> bool:  # noqa: ANN001
     """"Compare the two lentil soup notes": both sides, side by side, or which
     side is missing (audit 1029 C36). Read in code, not by a pattern, so a long
@@ -725,15 +706,14 @@ def _pair(out, q: str, views: list, today: date) -> bool:  # noqa: ANN001
     stems = _stems(low)
     if not stems:
         return False
-    named = composer_body._notes_named_by(views, set(stems))  # noqa: SLF001
-    named = sorted(named, key=lambda v: (not _title_holds(v, stems), v.rank))
+    named = composer_body.subject_first(composer_body._notes_named_by(views, set(stems)), stems)  # noqa: SLF001
     if not named:
         return False
     if len(named) == 1:
         view = named[0]
         out.lines.append(f"You have only one {low} note, {composer_lists._title(view)}, so there is nothing to compare it with.")  # noqa: SLF001
         return True
-    _say_side_by_side(out, named, low)
+    composer_side_by_side.say(out, named, low)
     return True
 
 
@@ -1206,8 +1186,7 @@ def _old(out, rest: list[str], views: list, today: date, raw: str = "") -> bool:
     stems = _stems(" ".join(rest))
     if not stems:
         return False
-    named = composer_body._notes_named_by(views, set(stems))  # noqa: SLF001
-    named = sorted(named, key=lambda v: (not _title_holds(v, stems), v.rank))
+    named = composer_body.subject_first(composer_body._notes_named_by(views, set(stems)), stems)  # noqa: SLF001
     if not named:
         return False
     subject = " ".join(w for w in rest if w not in _FILLER)

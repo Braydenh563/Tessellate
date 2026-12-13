@@ -127,7 +127,7 @@ def _next_questions(question: str, shape: str, terms: list[str], views: list[Not
 # --- a spoken reference, read against the turn before ----------------------------------
 
 _MORE = lazy_compile(
-    r"^\s*(?:tell me more|more|go on|continue|keep going|say more|what else|anything else|and|more please|"
+    r"^\s*(?:(?:and |so )?(?:tell me more|more|go on|continue|keep going|say more|what else(?: (?:is there|do i have))?|anything else|is there (?:any)?more)|and|more please|"
     r"more about (?:that|it|this|those)|(?:and |what about |what are )?the (?:others|rest|other ones))[\s?.]*$",
     re.I,
 )
@@ -822,7 +822,8 @@ def _follow_other(text: str, previous: str, last: dict, turns: list[dict]) -> An
 
 
 #: "and the flights", "also the hotel?": a part of the thing the turn before named, with no verb.
-_AND_PART = lazy_compile(r"^(?:and|also)\s+(?:the\s+)?(?P<part>[a-z][a-z'-]*(?: [a-z][a-z'-]*)?)\s*[?.!]?\s*$")
+_HELD_PART = lazy_compile(r"^(?:(?:what|how) about\s+)?(?:(?:the|my|our)\s+)?(?P<part>(?!(?:it|that|this|them|those|these|else|more)\b)[a-z][a-z'-]{3,})\s*[?.!]?\s*$")
+_AND_PART = lazy_compile(r"^(?:and|also)\s+(?:(?:the|my|our)\s+)?(?P<part>[a-z][a-z'-]*(?: [a-z][a-z'-]*)?)\s*[?.!]?\s*$")
 
 
 def _follow_part(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
@@ -831,8 +832,11 @@ def _follow_part(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     plain lower-case noun phrase after a capitalised subject: "and the Tokyo
     trip" names its own subject and is the swap reader's."""
     got = _AND_PART.match(text.strip())
-    if not got:
+    #: "what about the flights", "flights?": a part when the answer before named it, else a swap (L-chat-637).
+    held = _HELD_PART.match(text.strip())
+    if not got and not (held and re.search(rf"\b{held.group('part')}\b", str(last.get("answer") or ""), re.I)):
         return _NOT_THIS
+    got = got or held
     source = _carried_source(previous, turns)
     subject = _asked_span(source, subject_terms(source))
     if not subject or not any(w[:1].isupper() for w in subject.split()):

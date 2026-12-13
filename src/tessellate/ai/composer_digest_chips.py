@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
 import re
 from collections.abc import Iterable
 from tessellate.core.lazyre import lazy_compile
@@ -12,7 +14,7 @@ from tessellate.ai import composer_chip_subject, composer_jokes
 from tessellate.search import query as query_understanding
 from tessellate.ai.composer_clause import trailing_clause
 from tessellate.ai.composer_digest_sentences import (
-    _ASKED_AS, _NAMES, _Out, _REMINDABLE, _VIEWS, _spans, _unlinked,
+    PHRASES, Fact, _ASKED_AS, _NAMES, _Out, _REMINDABLE, _VIEWS, _spans, _unlinked,
 )
 from tessellate.ai.composer_digest_words import _dictionary
 from tessellate.ai.composer_digest_lines import (
@@ -361,3 +363,24 @@ def _result(out: _Out, kind: str, question: str) -> dict:
         "digest": True,
         "offer": out.offer,
     }
+
+
+def filed_beside(asked: str, members: list, views: list) -> dict | None:
+    """"What else" after every note on the subject was said: the notes filed beside them (the same
+    tag) are what else, "Serverless" under cloud, never "that's all" while they go unsaid (L-chat-637)."""
+    from tessellate.ai.composer_digest_lines import _row
+    from tessellate.ai.composer_digest_members import _count
+
+    said = {v.id for v in members}
+    for tag, _n in Counter(str(t).lower() for v in members for t in v.note.get("tags") or []).most_common(1):
+        rest = [v for v in views if v.id not in said and v.sentences and tag in {str(t).lower() for t in v.note.get("tags") or []}][:4]
+        if not rest:
+            return None
+        out = _Out()
+        out.lines.append(PHRASES["filed_more"].format(topic=_topic(asked, members), count=_count(len(rest)).split()[0], tag=tag))
+        for v in rest:
+            line = "You wrote “" + " ".join(x.text.strip() for x in v.sentences[:2]).rstrip(".") + "”."
+            out.lines.append(line)
+            out.rows.append(_row(line.rstrip("."), Fact(v, v.sentences[0], "", "")))
+        return _result(out, "more", asked)
+    return None

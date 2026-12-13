@@ -25,3 +25,9 @@ def asked_names(question: str) -> set[str]:
     a bare subject ("about Mum") is left to the notes' own reading."""
     return {w.lower() for w in re.findall(r"(?<=[\w,] )([A-Z][\w'-]*)(?= [a-z])", question or "") if w != "I"}
 
+
+def agreed_names(question: str, written: set[str]) -> set[str]:
+    """A bare subject the asker capitalised that the notes write with a capital too ("for Japan?",
+    "Japan trip: ...") is a name both ways: "your Japan trip note", not "japan trip" (L-chat-637)."""
+    return {w.lower() for w in re.findall(r"(?<=[\w,] )([A-Z][\w'-]*)", question or "") if w != "I" and w in written}
+
