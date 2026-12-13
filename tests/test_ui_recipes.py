@@ -8818,3 +8818,12 @@ def test_an_answer_layout_is_the_recipe() -> None:
         if path.name != "answer_layout.py":
             assert '"panel": "layout"' not in path.read_text(encoding="utf-8"), path.name
     assert "Kit.replyPanelShell(" in frontend_text("reply-layout.js")
+
+
+def test_a_quoted_question_is_a_linklike_ask() -> None:
+    """DESIGN.md, "A question an answer quotes": one builder, plain tier, both surfaces."""
+    js = app_js_text()
+    assert len(re.findall(r'className: "linklike answer-ask"', js)) == 1, "one builder: AnswerKit.askableQuotes"
+    owners = {p.name for p in (Path(__file__).resolve().parents[1] / "frontend" / "js").glob("*.js") if "answer-ask" in p.read_text(encoding="utf-8")}
+    assert owners == {"answer-kit.js"}, owners
+    assert "askableQuotes(body, picks, send)" in js and 'AnswerKit.askableQuotes($("ai-answer")' in js, "Chat and Ask both draw it"

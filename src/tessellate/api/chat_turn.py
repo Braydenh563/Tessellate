@@ -24,7 +24,7 @@ from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.grounding import SentenceGrounder, composed_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import chat_degrade
+from tessellate.api import chat_degrade, chat_recent
 from tessellate.api.chat_agent import _starter_read
 from tessellate.api.chat_pool import _Found
 from tessellate.api.chat_turn_change import _asks_change
@@ -693,7 +693,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
     #: The brief's `[Sn]` sentence ids the model wrote back (L-chat-59).
     marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {})
     #: A composed turn ends with Next chips (INBOX 1729 a).
-    closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history)
+    closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history, own=lambda: chat_recent.own_asks(req.session))
     try:
         for payload in events:
             kind = payload.get("type")
