@@ -601,7 +601,7 @@ FRONT_TOPICS: list[dict] = [
             "ones, and your notes' own sentences are never changed. How long "
             "answers are is Short (one or two sentences), Normal (the default) "
             "or Detailed (a supporting sentence for each source), the same "
-            "choice as Length in the chat dock; Personas off makes every "
+            "choice as the persona and length pill in the chat's composer bar; Personas off makes every "
             "answer drop persona voice, and keeps your personas for later. What "
             "Atlas adds of its own sets whether an answer about a topic ends "
             "with a pattern from your notes: Nothing, One line (the default) "

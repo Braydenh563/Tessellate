@@ -215,7 +215,7 @@ _TURN: ContextVar[int] = ContextVar("digest_turn", default=0)
 #: The question's own number (INBOX 870): picks among a phrase's wordings,
 #: so two questions in a row are not joined the same way.
 _SEED: ContextVar[int] = ContextVar("digest_seed", default=0)
-__all__ = ["CONTEXT_TAGS", "FACETS", "LINES", "shows_the_lot", "_GAPS", "_ASKED_AS", "_REMINDABLE", "_DAYS_PLURAL", "_RELATIVE", "_PREFIX", "_TIME_LABEL", "_ACTION", "_STILL_TO", "_RATING", "_WORK", "_FEELING_ASK", "_CUES", "_STRONG_CUES", "_FRAME_WORDS", "_ASKING", "_VERBS", "_NAMES", "_ASKS_WORDS", "_SUBJECT_STEMS", "_KNOWN", "_as_you", "_did"]  # read by the digest halves that import them
+__all__ = ["CAPITAL_ONLY", "CONTEXT_TAGS", "FACETS", "LINES", "shows_the_lot", "_GAPS", "_ASKED_AS", "_REMINDABLE", "_DAYS_PLURAL", "_RELATIVE", "_PREFIX", "_TIME_LABEL", "_ACTION", "_STILL_TO", "_RATING", "_WORK", "_FEELING_ASK", "_CUES", "_STRONG_CUES", "_FRAME_WORDS", "_ASKING", "_VERBS", "_NAMES", "_ASKS_WORDS", "_SUBJECT_STEMS", "_KNOWN", "_as_you", "_did"]  # read by the digest halves that import them
 
 #: The gap leads already said in this answer, in order (reset per answer).
 _GAPS: ContextVar[tuple[str, ...]] = ContextVar("digest_gaps", default=())
@@ -711,6 +711,8 @@ def kind_of(question: str) -> str:
 
 #: The notebook's names (words capitalised mid-sentence), for this answer.
 _NAMES: ContextVar[set[str]] = ContextVar("digest_names", default=set())
+#: Those only agreed on for their capital: "about Tokyo" stays a topic, never a who (R3-13).
+CAPITAL_ONLY: ContextVar[set[str]] = ContextVar("digest_capital_only", default=set())
 
 
 @dataclass
@@ -1216,10 +1218,17 @@ def _clause_list(said: str) -> str:
 _WHEN_ASK: ContextVar[bool] = ContextVar("composer_when_ask", default=False)
 
 
-def asked_part(held: list[Fact], about: set[str], subject: set[str]) -> list[Fact]:
+#: "the flights for Japan": one word asked as a part of the note another names (the follow-on's shape).
+_PART_ASK = lazy_compile(r"\bthe [a-z'-]+ (?:for|of|on) ", re.I)
+
+
+def asked_part(held: list[Fact], about: set[str], subject: set[str], asked: str | None = None) -> list[Fact]:
     """A note named by one subject word and asked for another ("the flights" of the Japan trip note):
     the sentences that hold the other word, never the whole trip (L-chat-637). A word that shares its first four
     letters with one of the note's own ("cellular" of the Cell respiration note) names the note, not a part of it."""
+    #: Only a part asked as one: "my dentist appointment" and "Mum birthday" name the note whole (W8B, R3-25).
+    if asked is not None and not _PART_ASK.search(asked):
+        return held
     other = [st for st in subject if not composer._holds(st, about) and not any(len(st) >= 4 and w[:4] == st[:4] for w in about)]
     if not other or len(other) == len(subject):
         return held

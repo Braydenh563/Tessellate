@@ -767,8 +767,10 @@ function menuRowFits(row, hint) {
   //: accessibility tree too, and `wireMenuKeyboard` walks `.menu-item`, so a
   //: divider is never a stop on the way down.
 //: Its own function so a menu can build its rows on first open instead of at once: the Library's cards (audit 1029 X15), where the rows were 43 of a card's 55 nodes.
+kebabMenu.headings = 0;
 kebabMenu.rows = (menu, items) => {
   let lastGroup = null;
+  let lastHeading = "";
   for (const item of items) {
     if (lastGroup !== null && item.group && item.group !== lastGroup) {
       const rule = document.createElement("div");
@@ -777,6 +779,18 @@ kebabMenu.rows = (menu, items) => {
       menu.appendChild(rule);
     }
     if (item.group) lastGroup = item.group;
+    //: `heading`: a group's name over its rows (a choice menu of two sets, the chat's persona and
+    //: length pill); the rows under it name it as their description, so a screen reader hears it too.
+    if (item.heading) {
+      const heading = document.createElement("div");
+      heading.className = "menu-heading";
+      heading.setAttribute("role", "presentation");
+      heading.id = `menu-heading-${++kebabMenu.headings}`;
+      heading.textContent = item.heading;
+      menu.appendChild(heading);
+      lastHeading = heading.id;
+      continue;
+    }
     //: **An item with `items` is a submenu** (the owner, of the companion's
     //: menu: "extend this menu a bit maybe with sub-sections"): the note
     //: card's flyout recipe, `buildMenuGroupButton` (menus.js), which
@@ -795,7 +809,10 @@ kebabMenu.rows = (menu, items) => {
     //: `menu-danger`, the class this menu's own stylesheet already defines, 
     //: not the generic `danger`, which is written for buttons with a ground.
     if (item.danger) button.classList.add("menu-danger");
-    button.setAttribute("role", "menuitem");
+    //: `radio`: one of a set of which exactly one is on, as `buildMenuItemButton` draws it.
+    button.setAttribute("role", item.radio ? "menuitemradio" : "menuitem");
+    if (item.radio) button.setAttribute("aria-checked", "false");
+    if (lastHeading) button.setAttribute("aria-describedby", lastHeading);
     setLabel(button, item.label);
     //: `lead`, a function returning a node, puts that node first in its own row: a drawn glyph the label's `ph:` marker cannot name. It rides on the item, so a regrouped or reordered list keeps each glyph on its row (the diagram shelf's more menu matched rows by index before).
     if (typeof item.lead === "function") button.prepend(item.lead());
@@ -807,7 +824,7 @@ kebabMenu.rows = (menu, items) => {
       button.setAttribute("aria-keyshortcuts", item.keys.replace(/ or /g, " "));
     }
     //: `current`: the chosen row of a choice menu.
-    if (item.current) button.setAttribute("aria-current", "true");
+    if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true");
     if (item.title) button.title = item.title;
     menuRowFits(button, item.title || "");
     // Muted, not `disabled`, a native disabled button also blocks its own

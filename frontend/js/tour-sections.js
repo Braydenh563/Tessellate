@@ -179,11 +179,11 @@
           text: "Ask only reads. Agent mode can also tag, link and organise, and asks before changing a note.",
         },
         {
-          target: "#chat-dock-more-btn",
+          target: "#chat-voice-slot",
           side: "top",
           tab: "chat",
-          title: "Length and persona",
-          text: "This gear sets how long the answers are and which persona gives them.",
+          title: "Persona and length",
+          text: "Pick who answers and how long the answers are.",
         },
         {
           target: "#conversation-list",

@@ -121,6 +121,8 @@ def test_an_arc_that_nearly_fits_is_framed_whole_and_a_long_one_keeps_the_floor(
     layout = raw_with_pieces("graph-layout.js")
     body = layout[layout.index("function frameTree(") :]
     body = body[: body.index("\n}\n")]
-    assert re.search(r"const lowest = arc && fit >= floor \* 0\.75 \? 0 : floor;", body)
+    #: Intent moved 2026-12-13 (L-graph-85, the owner's decision): "nearly" is a whole fit of 0.25 or
+    #: more, which still frames this 0.347 line whole; `tests/test_arc_fit_whole_1213.py` holds the rest.
+    assert re.search(r"const lowest = arc && fit >= ARC_WHOLE_FIT \? 0 : floor;", body)
     assert "Math.max(lowest, Math.min(1, fit))" in body
     assert re.search(r"const floor = arc \? 0\.45\b", body)

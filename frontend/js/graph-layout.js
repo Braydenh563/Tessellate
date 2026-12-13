@@ -536,6 +536,10 @@ function arcRise(links, fallback) {
 // start at the top, the panel pans, and a readable tree you scroll beats a
 // complete one you can't read.
 function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false, instant = false) {
+  //: **An arc that fits at a quarter is framed whole** (L-graph-85, the owner 2026-12-13: "the arc
+  //: view doesnt fit properly again"): the L770 floor (0.45) cut both ends at Spread 100, 24 of 41
+  //: dots in view at 1280x800. At 0.25 a dot is still 2px or more; below it the floor stays.
+  const ARC_WHOLE_FIT = 0.25;
   //: In the part of the map the overlays and open panels leave (INBOX 792,
   //: `gcFitInsets`), as the force layout's fit is.
   const ins = typeof gcTab !== "undefined" && gcTab.svg === svg ? gcFitInsets(gcTab, true) : null;
@@ -628,10 +632,15 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: centred and panned along.
   const floor = arc ? 0.45 : radial || whole ? 0 : 0.35;
   //: **A line that nearly fits is framed whole** (L-graph-71: 47 notes at 1440x900 fit at 0.347,
-  //: the floor lifted it to 0.45 and the last note stood 23px off the map). A line far too long
-  //: (under three quarters of the floor) keeps L770's readable zoom and is panned along.
-  const lowest = arc && fit >= floor * 0.75 ? 0 : floor;
+  //: the floor lifted it to 0.45 and the last note stood 23px off the map). Since L-graph-85 "nearly"
+  //: is `ARC_WHOLE_FIT`; a line whose whole fit is under it keeps L770's readable zoom.
+  const lowest = arc && fit >= ARC_WHOLE_FIT ? 0 : floor;
   const scale = Math.max(lowest, Math.min(1, fit));
+  //: A floored arc opens on its densest stretch along its long side (L-graph-85).
+  const wide = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys);
+  const dense = arc && scale > fit && typeof GraphCanvasKit !== "undefined"
+    ? GraphCanvasKit.gcArcDensestCentre(wide ? xs : ys, ((wide ? width - edge : height - 20) / scale) - 20)
+    : null;
   //: Where it does not fit, **the root is centred** (INBOX 430, the owner:
   //: "the Tree view sits at the top instead of centred"). A tree's root is
   //: the middle of its column, not its top, so anchoring the top edge put
@@ -640,12 +649,16 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: shape the view is named for, with its branches going off either way.
   const root = nodes.find((n) => n.depth === 0);
   const tx =
-    spanX * scale <= width - 20 || arc
-      ? width / 2 - scale * (minX + maxX) / 2
-      : 10 - scale * minX;
+    dense !== null && wide
+      ? width / 2 - scale * dense
+      : spanX * scale <= width - 20 || arc
+        ? width / 2 - scale * (minX + maxX) / 2
+        : 10 - scale * minX;
   const ty =
-    spanY * scale <= height - 20
-      ? height / 2 - scale * (minY + maxY) / 2
+    dense !== null && !wide
+      ? height / 2 - scale * dense
+      : spanY * scale <= height - 20
+        ? height / 2 - scale * (minY + maxY) / 2
       : root
         ? height / 2 - scale * root.y
         : 10 - scale * minY;

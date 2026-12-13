@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
+  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEdgePath, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
 
   //: **A moving map strokes its thin links as hairlines** (GR1 and GR2 1101).
   //: A link is 1.3 CSS px wide at every zoom, and a stroke wider than one
@@ -338,7 +338,7 @@
       const into = similar ? simBuckets : buckets;
       let bucket = into.get(key);
       if (!bucket) {
-        bucket = { style, level, tint: edge._tint, path: new Path2D() };
+        bucket = { style, level, tint: edge._tint, path: new Path2D(), quiet };
         into.set(key, bucket);
       }
       if (similar && scoreFor != null && (a.id === scoreFor || b.id === scoreFor)) {
@@ -357,13 +357,8 @@
         GC.gcLinkSpark(bucket, a, bow, b, k, sparkRich);
         sparks += 1;
         if (drifting && (a.id === s.hoveredId || b.id === s.hoveredId)) drift.push({ a, bow: bow && { x: bow.x, y: bow.y }, b, bucket });
-      } else if (curvedLinks) {
-        const bow = gcBowPoint(a, b, gcBowScratch, edge._side);
-        bucket.path.moveTo(a.x, a.y);
-        bucket.path.quadraticCurveTo(bow.x, bow.y, b.x, b.y);
       } else {
-        bucket.path.moveTo(a.x, a.y);
-        bucket.path.lineTo(b.x, b.y);
+        gcEdgePath(bucket.path, a, b, curvedLinks, edge._side, null, gcBowScratch);
       }
     }
     const strokeBucket = (bucket) => {
@@ -376,7 +371,9 @@
       let alpha = (over ? 0 : 0.06) + (style.alpha - (over ? 0 : 0.06)) * (bucket.level / 10);
       //: A line is no fainter than 3:1 (`gcLineInk`); a dimmed one keeps its dimming.
       alpha = Math.max(alpha, line.floor * (bucket.level / 10));
-      alpha *= s.tree?.map ? 0.6 : 1;
+      //: A line between two of its groups half that again (L-graph-86, the owner: the map "is hard to
+      //: read"): the floor above drew it as strong as the strongest tie, 0.56 against 0.56.
+      alpha *= s.tree?.map ? (bucket.quiet ? 0.3 : 0.6) : 1;
       //: An arrowed link thins from its source half to its target half.
       gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!style.dash);
       ctx.setLineDash(style.dash ? style.dash.map((v) => v / k) : []);

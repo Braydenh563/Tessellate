@@ -8,6 +8,14 @@
 
   // --- the render ------------------------------------------------------------------
 
+  //: Which named group each note of the Map of meaning stands in, by id; null off the map.
+  function gcMapTopics(tree) {
+    if (!tree?.map) return null;
+    const of = new Map();
+    for (const group of tree.clusters || []) for (const id of group.ids || []) of.set(String(id), group.id);
+    return of;
+  }
+
   //: The Canvas 2D renderer, behind the same `renderGraph()` entry, on the same
   //: data, with the same ids and the same dock controls. Everything from the
   //: fetch down to the stats line is the SVG renderer's own sequence: what
@@ -410,7 +418,7 @@ function gcKeepStraight(s, nodes) {
     //: clusters is straight and quiet. `_straight`: every line is drawn
     //: straight, in every shape but Organic (INBOX 693, the owner: curved lines
     //: crossing "through the middle of the hub"; the worker's `clearCurve`).
-    const shape = s.tree ? null : gcShape(s);
+    const [shape, mapTopic] = [s.tree ? null : gcShape(s), gcMapTopics(s.tree)];
     for (const node of nodes) {
       node._links = degreeOf(node);
       node.r = gcRadius(node, node._links, maxDegree);
@@ -418,9 +426,9 @@ function gcKeepStraight(s, nodes) {
       if (node.cell) node.r = Math.min(node.r, Math.max(2.5, Math.min(node.cell.w, node.cell.h) * 0.36));
       node.colour = s.colourOf(node);
       node._cluster = shape === "clusters" ? node.category || "" : null;
-      //: Which category a note stands in for the quiet bridge (`gcEdgeLook`),
-      //: in every Force shape, not only Clusters (INBOX 1300 C41).
-      node._bridgeCat = !s.tree && gcIsNote(node) ? node.category || "" : null;
+      //: Which category a note stands in for the quiet bridge (`gcEdgeLook`), in every Force shape, not
+      //: only Clusters (INBOX 1300 C41); on the Map of meaning its group (L-graph-86, `gcLineGrid`).
+      node._bridgeCat = mapTopic ? mapTopic.get(String(node.id)) ?? null : !s.tree && gcIsNote(node) ? node.category || "" : null;
       node._straight = Boolean(shape) && shape !== "organic";
     }
     const hubMin = gcHubSpokeMin(nodes.filter((node) => !node.isGroup).map((node) => node._links));

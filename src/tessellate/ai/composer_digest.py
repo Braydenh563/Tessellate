@@ -44,7 +44,7 @@ from tessellate.ai import composer_credit, composer_each, composer_label, compos
 from tessellate.ai import composer_digest_chips, composer_digest_cues, recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
-    CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
+    CAPITAL_ONLY, CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
     _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
     _SEED, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY,
     _TURN, _VIEWS, _VOICE, _WHEN_ASK, _WORK, _capitalised_inside, _day, _feeling,
@@ -965,7 +965,7 @@ def _begin(question: str, asked: str, notes: list[dict], today: date, voice: str
     if not views:
         return []
     written = {w for v in views for s in v.sentences for w in re.findall(r"\b[A-Z][\w'-]*", s.text)}
-    _NAMES.set(_capitalised_inside(views) | composer_digest_cues.asked_names(question) | composer_digest_cues.agreed_names(question, written))
+    _NAMES.set(composer_digest_cues.names(question, _capitalised_inside(views), written))
     _TODAY.set(today)
     _set_timing(question)
     _VOICE.set(voice if voice in VOICES else "natural")
@@ -1189,7 +1189,7 @@ def _early(out: _Out, kind: str, asked: str, question: str, views: list, today: 
     if _no_number(out, question, views) or composer_assign.answer(out, asked, views, today) or _looked_up(out, asked, question, views, today) or _asked_which(out, asked, views):
         return _result(out, "fact", asked)
     kind, asked = _which_names(kind, asked)
-    kind, asked = _as_who(kind, asked, names, views)
+    kind, asked = _as_who(kind, asked, names - CAPITAL_ONLY.get(), views)
     if kind == "who":
         name = _ASKS["who"].search(asked).group("name").strip()
         return _result(out, kind, asked) if _who(out, name, views, names, today) else None
@@ -1567,7 +1567,7 @@ def _answer(
     if checklist := _named_checklist(kind, asked, members):
         _show_checklist(out, checklist)
         return _result(out, "fact", asked)
-    facts = _subject_facts(members, names, set(_subject(asked)), kind)
+    facts = _subject_facts(members, names, set(_subject(asked)), kind, asked)
     if not facts:
         return None
     if kind == "left":
