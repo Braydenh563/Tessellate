@@ -943,7 +943,7 @@ def all_said(question: str, notes: list[dict], *, today: date | None = None, voi
     if beside := composer_digest_chips.filed_beside(asked, members, views):
         return beside
     out = _Out()
-    line = PHRASES["all_said"].format(topic=_topic(asked, members), count=_count(len(members)), span=_span(members, today))
+    line = PHRASES["all_said"].format(topic=_topic(asked, members), count=composer_digest_members.count_of(members), span=_span(members, today))
     out.lines.append(line)
     first = min(members, key=lambda v: (v.written or date.min, v.rank))
     if first.sentences:
@@ -1629,7 +1629,7 @@ def _this_category(out: _Out, views: list, facts: list[Fact], today: date) -> No
     category = composer_digest_members.leading_category(views)
     whole = composer_overview.pooled(len(views))
     #: A category read in part says so: "24 of 172 shown" (L-general-468).
-    out.lines.append(PHRASES["this_many" if category else "this_many_any"].format(count=_count(whole), topic=category, span=_span(views, today)) + (f" {len(views)} of {whole} shown." if whole > len(views) else ""))
+    out.lines.append(PHRASES["this_many" if category else "this_many_any"].format(count=composer_digest_members.count_of(views, whole), topic=category, span=_span(views, today)) + (f" {len(views)} of {whole} shown." if whole > len(views) else ""))
     _lines(out, facts, LINES["overview"], by_day=today, more=True)
     missing = _missing(views)
     if missing:

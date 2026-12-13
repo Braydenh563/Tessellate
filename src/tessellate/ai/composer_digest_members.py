@@ -456,6 +456,49 @@ def _count(n: int, noun: str = "note") -> str:
     return realise.count_noun(n, noun)
 
 
+def count_of(members, n: int | None = None) -> str:  # noqa: ANN001
+    """"two notes", or "one note and one document" when the members are of more than one kind: a document is never
+    counted as a note (lane NT). `n` above the members read (a cut pool) counts the rest as notes."""
+    from tessellate.ai import composer_holding
+
+    kinds = [kind_of(v) for v in members]
+    n = len(kinds) if n is None else n
+    if all(k == "note" for k in kinds):
+        return _count(n)
+    return composer_holding.count_kinds(kinds + ["note"] * max(0, n - len(kinds)))
+
+
+def kind_of(view) -> str:  # noqa: ANN001
+    return getattr(view, "kind", "note") or "note"
+
+
+def linked(view, name: str) -> str:  # noqa: ANN001
+    """The name as the composer's link to its note or document (`activity._link`): every answer names one as a link
+    (lane NT: "The other is Test table note" was plain text)."""
+    from tessellate.ai import activity
+
+    return activity._link(kind_of(view), view.note.get("source_id", view.id), name)  # noqa: SLF001
+
+
+def untold(members, rows: list[dict]) -> list:  # noqa: ANN001
+    """The members no row tells yet, by kind and own id: document 1 is not note 1 (lane NT: "The other is" named
+    the document a line above had told)."""
+    told = {(r.get("kind") or "note", r["note_id"]) for r in rows}
+    return [v for v in members if (kind_of(v), v.note.get("source_id", v.id)) not in told]
+
+
+_IT_HAS = lazy_compile(r"^it has ", re.I)
+
+
+def with_antecedent(said: str, view, above: list[str], heading_said) -> str:  # noqa: ANN001
+    """"It has four sections: ..." opening a line names its note or document first, linked, unless a line above
+    already named it (lane NT: the line's "It" had nothing to point back at)."""
+    if not _IT_HAS.match(said):
+        return said
+    name = composer_frame.short_name(view.note, heading_said)
+    return said if any(name in line for line in above) else linked(view, name) + said[2:]
+
+
 #: "when did I buy that gaming mouse": one thing that happened, asked for
 #: its day, against "when are my uni days" (a habit, said as its days).
 _WHEN_DID = lazy_compile(r"^\s*when (?:did|was|were|have|had|do i|i)\b", re.I)
