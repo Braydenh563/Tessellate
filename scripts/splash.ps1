@@ -85,16 +85,20 @@ public static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
   [System.Windows.Forms.Application]::EnableVisualStyles()
   [System.Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 
-  $bg     = [System.Drawing.Color]::FromArgb(18, 20, 28)
-  $ink    = [System.Drawing.Color]::FromArgb(231, 233, 238)
-  $muted  = [System.Drawing.Color]::FromArgb(154, 161, 173)
-  $dim    = [System.Drawing.Color]::FromArgb(93, 100, 114)
-  $accent = [System.Drawing.Color]::FromArgb(79, 109, 245)
+  # The default look (Quiet, dark), the same six colours as the loading
+  # page's ("utilitarian", "dark") row in launcher_loading.py, so the splash
+  # and the window that follows it match (owner, 2026-12-13: a loading page
+  # "has the old look in colours").
+  $bg     = [System.Drawing.Color]::FromArgb(22, 22, 21)
+  $ink    = [System.Drawing.Color]::FromArgb(236, 235, 232)
+  $muted  = [System.Drawing.Color]::FromArgb(160, 158, 152)
+  $dim    = [System.Drawing.Color]::FromArgb(117, 115, 110)
+  $accent = [System.Drawing.Color]::FromArgb(91, 149, 255)
   $good   = [System.Drawing.Color]::FromArgb(74, 157, 122)
   $warn   = [System.Drawing.Color]::FromArgb(229, 161, 58)
   $bad    = [System.Drawing.Color]::FromArgb(229, 143, 143)
-  $panel  = [System.Drawing.Color]::FromArgb(28, 31, 42)
-  $track  = [System.Drawing.Color]::FromArgb(38, 43, 58)
+  $panel  = [System.Drawing.Color]::FromArgb(32, 32, 30)
+  $track  = [System.Drawing.Color]::FromArgb(42, 42, 39)
 
   # One size from the first frame to the last (INBOX 1301 D2, the owner: the
   # splash "is still pushing down to the bottom of the screen every step

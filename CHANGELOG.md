@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- The Windows startup splash wears the default look (Quiet) instead of the old navy colours, so it matches the loading window that follows it.
 - Graph, label backgrounds off: each name's halo is the card colour again; a leader line left its grey stroke behind, so every later name wore a grey outline and read poorly (the owner, 2026-12-13).
 - Graph: the legend row's toast lift reads its box in the popups' observer read pass, before any popup is placed, rather than inside the write (lane GR's leftover, 5 to 18ms of forced layout per resize run).
 - Chat (lane EX): the tables, pictures, files, mermaid figures and checklists inside notes are citable items (Table 1 in a note). "Show me my tables", "notes with images", "what files do I have about X" and "the table in <note>" answer with the table quoted as a table, and every answer that cites or quotes one shows it as a card (first rows, thumbnail or ticks) that opens the note at the item; the same cards with a model or none, kept when the chat is reopened, own-store addresses only.

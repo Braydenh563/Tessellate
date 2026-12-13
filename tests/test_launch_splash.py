@@ -206,7 +206,9 @@ def test_the_bar_is_one_accent_panel_not_a_themed_progressbar():
     ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
     assert "System.Windows.Forms.ProgressBar" not in ps1
     assert "$barFill.BackColor = $accent" in ps1
-    assert "$accent = [System.Drawing.Color]::FromArgb(79, 109, 245)" in ps1  # #4f6df5
+    #: the app accent moved with the default look (Quiet): the splash wears its
+    #: accent, as the loading page's ("utilitarian", "dark") row does.
+    assert "$accent = [System.Drawing.Color]::FromArgb(91, 149, 255)" in ps1  # #5b95ff
 
 
 # --- the handoff window's own last step ----------------------------------------
@@ -367,3 +369,17 @@ def test_the_loading_page_follows_the_saved_motion_choice(tmp_path):
     on = page("on")
     assert "@media not all {" in on and "var mmReduced = false;" in on
     assert "prefers-reduced-motion" not in on and "prefers-reduced-motion" not in off
+
+
+def test_the_splash_wears_the_default_look():
+    """Owner, 2026-12-13: a loading page before the lock screen "has the old
+    look in colours". The PowerShell splash cannot read the saved look, so it
+    wears the default one, the same colours as the loading page's Quiet row."""
+    from tessellate.launcher_loading import _LOADING_LOOKS
+
+    ps1 = (REPO / "scripts" / "splash.ps1").read_text(encoding="utf-8")
+    bg, ink, dim, muted, accent, track = _LOADING_LOOKS[("utilitarian", "dark")]
+    for name, hexa in (("bg", bg), ("ink", ink), ("dim", dim), ("muted", muted), ("accent", accent), ("track", track)):
+        r, g, b = (int(hexa[i : i + 2], 16) for i in (1, 3, 5))
+        assert f"FromArgb({r}, {g}, {b})" in ps1, name
+    assert "FromArgb(18, 20, 28)" not in ps1
