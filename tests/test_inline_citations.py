@@ -132,7 +132,9 @@ def test_a_chat_turn_hands_over_all_of_its_prose_blocks(app_js):
     #: the answer streams (`placeLiveCitations`), the two that place figures
     #: (INBOX 526), the digest offer's and the version pager's (L165: it
     #: redraws the final answer block, the last of all of them).
-    assert app_js.count('querySelectorAll(".bubble-answer")') == 8
+    #: Nine since 8ceb4047: the follow-up strip makes the questions quoted in
+    #: every prose block buttons (`askableQuotes`), so it walks all of them too.
+    assert app_js.count('querySelectorAll(".bubble-answer")') == 9
 
 
 def test_the_live_renderer_is_stopped_before_the_markers_go_in(app_js):

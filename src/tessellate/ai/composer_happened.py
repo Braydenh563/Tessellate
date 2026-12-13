@@ -27,6 +27,8 @@ _CALENDAR = frozenset(
     "january february march april may june july august september october november december "
     "monday tuesday wednesday thursday friday saturday sunday".split()
 )
+_LABELLED = lazy_compile(r"^\s*[A-Za-z][\w ]{0,20}:\s")
+_MUSING = lazy_compile(r"^\s*(?:thinking (?:about|of)|wondering|considering|not sure|maybe|might)\b", re.I)
 #: Four clauses read as a paragraph; more is the counts' job.
 _CLAUSES = 4
 
@@ -49,8 +51,16 @@ def _sentences(content: str) -> list[str]:
 
 def _telling(sentence: str) -> bool:
     """Whether a sentence says something that happened: a decision, an amount, a person."""
+    #: "Thinking about whether to move to ..." weighs a move, it decided nothing; "Idea: a bike route ..."
+    #: and "Pros: more time" are a note's labels, not something that happened (the month recap, hub 12-13).
+    if _MUSING.match(sentence):
+        return False
+    if _DECIDED.search(sentence):
+        return True
+    if _LABELLED.match(sentence):
+        return False
     #: Amounts are read by the recogniser (tests/test_one_reader.py).
-    if _DECIDED.search(sentence) or recognise.measures(sentence):
+    if recognise.measures(sentence):
         return True
     #: A name in a clause, not a label ("Standup notes" is a note's name line).
     words = _CAPITAL.findall(sentence)

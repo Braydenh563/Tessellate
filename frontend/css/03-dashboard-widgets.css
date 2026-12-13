@@ -691,6 +691,8 @@ header#top-bar select,
 /* The phone's bottom bar is the box around the tab strip now, and the box
    is what carries the ground and the blur (10-responsive.css, Phase 11). */
 :root[data-glass="off"] #phone-tab-dock,
+:root[data-glass="off"] .appearance-panel,
+:root[data-glass="off"] #settings-modal,
 :root[data-glass="off"] .glass {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -4911,13 +4913,6 @@ button.answer-figure-open {
   justify-content: space-between;
 }
 
-/* The shortcut rows are ruled rows, so the divider is their separation: the
-   6.4px margin 02-chat-graph.css gives every `.shortcut-list li` (written
-   for the unruled overlay list) stacked on the rule and the row's own
-   padding, 56px a row where 49 reads the same. */
-#settings-modal .shortcut-list li {
-  margin-bottom: 0;
-}
 
 /* A small gap between a note card's text and its metadata row (reported at
    release: the chips sat flush under the last line of text). */

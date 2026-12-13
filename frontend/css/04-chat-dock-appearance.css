@@ -2669,20 +2669,8 @@ label.setting-check,
   flex: 1;
 }
 
-.searxng-host {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  margin-bottom: 0.6rem;
-}
 
-.searxng-host .row {
-  align-items: center;
-}
 
-.searxng-host p {
-  margin: 0.4rem 0 0;
-  font-size: var(--text-md);
-}
 
 .setup-snippet {
   background: var(--chip-bg);

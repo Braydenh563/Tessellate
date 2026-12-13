@@ -141,6 +141,22 @@ DOCUMENTS = Source(
              "words": C("Words", ("words", "length", "size"), "number")},
     default=("title", "type", "edited"), label="title", measure="words", text=("title", "type"))
 
+def _board_rows(fetch: Fetch, _today: date) -> list[dict]:
+    return [{"title": b.get("title") or "", "kind": "mind map" if b.get("kind") == "map" else "whiteboard", "date": _day(b.get("created_at")),
+             "edited": _day(b.get("updated_at")), "items": b.get("items") or 0, "map": b.get("kind") == "map", "whiteboard": b.get("kind") != "map",
+             "_note": b.get("id"), "_link": f"[**{b.get('title') or 'Untitled'}**](#/library/board/{b.get('id')})"} for b in fetch.boards()]
+
+
+#: Boards (L-chat-636): whiteboards and mind maps, by date, kind and how many cards, sketches and objects each holds.
+BOARDS = Source(
+    name="boards", noun=("board", "boards"), names=re.compile(r"\b(?:white ?)?boards?\b|\bmind ?maps?\b", re.I), rows=_board_rows,
+    columns={"title": C("Board", ("title", "name", "board"), "text"), "kind": C("Kind", ("kind", "type"), "word"),
+             "date": C("Made", ("made", "created", "date"), "date"), "edited": C("Edited", ("edited", "updated", "changed"), "date"),
+             "items": C("Items", ("items", "cards", "objects", "size"), "number")},
+    default=("title", "kind", "items"), label="title", link="title", measure="items", text=("title", "kind"), plain=True, flag_nouns={"map": ("mind map", "mind maps"), "whiteboard": ("whiteboard", "whiteboards")},
+    flags={"map": re.compile(r"\bmind ?maps?\b", re.I), "whiteboard": re.compile(r"\bwhite ?boards?\b", re.I)})
+
+
 #: Every table the engine reads, most specific first: a question naming two picks the one said first.
 #: Runs (L-chat-629): the rows `run_records` reads (handed in as `Fetch.runs`), so a sort, a filter, a sum or a group over runs is the
 #: engine's clause; `run_query` keeps the run's own words (the fastest by pace, a count, the house lines).
@@ -150,10 +166,10 @@ def _run_rows(fetch: Fetch, _today: date) -> list[dict]:
 
 RUNS = Source(
     name="runs", noun=("run", "runs"), names=re.compile(r"\bruns\b", re.I), rows=_run_rows,
-    columns={"date": C("Date", ("date", "dates", "day", "when"), "date"), "distance": C("Km", ("distance", "distances", "km", "how far"), "number"),
+    columns={"date": C("Date", ("date", "dates", "day", "when"), "date"), "distance": C("Km", ("distance", "distances", "km", "how far"), "number", "km"),
              "time": C("Time", ("time", "times", "duration"), "text"), "pace": C("Pace", ("pace", "speed"), "text"),
              "place": C("Place", ("place", "where", "route"), "text"), "note": C("Note", ("note", "notes"), "text")},
     default=("date", "distance", "time"), label="date", link="distance", measure="distance", text=("place", "note"))
 
 
-SOURCES: list[Source] = [composer_decisions.SOURCE, composer_reminder_records.SOURCE, composer_money_records.SOURCE, RUNS, GOALS, DOCUMENTS, LINKS, TAGS, CATEGORIES, NOTES]
+SOURCES: list[Source] = [composer_decisions.SOURCE, composer_reminder_records.SOURCE, composer_money_records.SOURCE, RUNS, BOARDS, GOALS, DOCUMENTS, LINKS, TAGS, CATEGORIES, NOTES]

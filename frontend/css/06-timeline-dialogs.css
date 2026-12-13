@@ -761,15 +761,6 @@
   width: 5rem;
 }
 
-/* 4. A number is a short field. The Preferences pane drew four number
-      inputs at 253, 100, 300 and 300px, so a two-digit day count and a
-      0.25 threshold each got a field wide enough for a sentence, and no
-      two of them lined up. One width for a number, the one that already
-      fitted "0" plus its unit beside it. */
-#settings-modal :is(#pref-bin-days, #pref-chat-retention, #pref-search-min-sim, #pref-search-z-margin) {
-  width: 7rem;
-  flex: 0 0 auto;
-}
 #log-source {
   max-width: 11rem;
 }
@@ -1150,8 +1141,6 @@
 }
 
 #settings-modal > .modal-card {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   background: var(--modal-bg-opaque);
 }
 /* A saved look: its name applies it, the ✕ deletes it. One chip rather than a

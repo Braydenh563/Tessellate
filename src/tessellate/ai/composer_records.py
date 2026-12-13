@@ -103,7 +103,7 @@ _LIKE = re.compile(r"\b(?P<how>containing|contain|contains|that (?:mention|menti
 _CMP = re.compile(rf"\b(?P<op>more than|over|above|greater than|at least|less than|under|below|fewer than|at most|exactly)\s+[$£€]?(?P<v>\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
 _TAGGED = re.compile(r"\b(?:tagged|with the tag|labelled|labeled)\s+#?(?P<t>[\w-]+)", re.I)
 _FILED = re.compile(r"\b(?:in|filed (?:under|in)|from) (?:the )?(?:category|folder) (?P<c>[\w &-]{2,30}?)(?=$|[,.?]|\s+(?:as|sorted|oldest|newest|with|and|by)\b)"
-                    r"|\b(?:in|filed under) (?P<c2>[\w&-]+) (?:category|folder)\b", re.I)
+                    r"|\b(?:in|filed under) (?!(?:each|every|all|any|which|what|this|that|a|the)\b)(?P<c2>[\w&-]+) (?:category|folder)\b", re.I)
 _MEANING = re.compile(r"\bby meaning\b|\bsimilar to\b|\brelated to\b|\blike (?:the one|ones) about\b", re.I)
 
 
@@ -112,6 +112,8 @@ class Column:
     header: str
     words: tuple[str, ...] = ()
     type: str = "text"  # text, word, date, number or list
+    #: Said after a figure in a filter ("runs over 10 km", not "with over 10 km"); "" says the header ("with over 300 words").
+    unit: str = ""
 
 
 @dataclass(frozen=True)
@@ -156,6 +158,11 @@ class Source:
     #: Optional: (query) -> True for the queries the kind's own readers answer, not the engine ("total spending" is
     #: `composer_money`'s sum over the notes' sentences, L-chat-628).
     leaves: Callable[[Query], bool] | None = None
+    #: The engine answers a plain listing, count or period too ("my boards", "how many mind maps do I have"): a kind with
+    #: no `say` and no older reader of its own that says it better (boards, L-chat-636).
+    plain: bool = False
+    #: The nouns a flag says instead of `noun` ("mind maps" for the boards flagged `map`).
+    flag_nouns: dict[str, tuple[str, str]] = field(default_factory=dict)
 
     def words(self) -> dict[str, tuple[str, ...]]:
         return {k: (k, *c.words) for k, c in self.columns.items()}
@@ -374,8 +381,14 @@ def _only(text: str, src: Source) -> str:
     return next((name for name, said in src.flags.items() if said.search(text)), "")
 
 
+#: "my biggest boards first", "smallest notes first": an order by the measure, not the first one.
+_SUPER_FIRST = re.compile(r"\b(?P<s>biggest|largest|longest|highest|most|smallest|shortest|lowest|least|fewest)\b[\w ]{0,25}?\bfirst\b", re.I)
+
+
 def _sorting(rest: str, src: Source, limit: int | None, end: str) -> tuple[str, str]:
     sort, direction = _sort(rest, src)
+    if not sort and src.measure and (said := _SUPER_FIRST.search(rest)):
+        return src.measure, "desc" if _HIGH.search(said.group("s")) else "asc"
     if not sort and (limit or _TABLE.search(rest)):
         #: "biggest" alone is the notebook's own answer (`notebook_stats`); with a number or a table it is a sort.
         sort, direction = _extreme(rest, src, end)
@@ -399,7 +412,9 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     rest = _period(text, today)[3]
     limit, end = _limit(rest)
     sort, direction = _sorting(rest, src, limit, end)
-    order = base.order or ("oldest" if end in ("first", "oldest", "earliest") else "newest" if end else "")
+    only = base.only or _only(rest, src)
+    #: "my next two reminders": the ones still to come, soonest first, not the newest made.
+    order = base.order or ("oldest" if end in ("first", "oldest", "earliest") or (limit and only == "upcoming") else "newest" if end else "")
     pick = "" if (limit or sort) else base.pick
     agg = _agg(rest)
     wheres = _wheres(rest, src)
@@ -408,7 +423,7 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     return Query(**{**base.__dict__, "table": src.name, "listed": listed, "order": order, "pick": pick, "limit": limit, "offset": _offset(rest),
                     "sort": sort, "direction": direction, "agg": agg, "group": _group(rest, src), "join": _joins(rest, src, others),
                     "where": tuple(wheres), "subject": _clean(subject_said), "meaning": bool(_MEANING.search(rest)) or bool(subject_said),
-                    "only": base.only or _only(rest, src), "text": text})
+                    "only": only, "text": text})
 
 
 def _clean(said: str) -> str:
