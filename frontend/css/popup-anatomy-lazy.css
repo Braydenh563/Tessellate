@@ -39,6 +39,10 @@
   align-items: center;
   justify-content: center;
 }
+/* The flex display above would win over the hidden attribute: a jump tab whose group is not drawn hides. */
+.popup-kinds > button[hidden] {
+  display: none;
+}
 .pop-count {
   margin-inline-start: var(--space-2);
   padding: 0 var(--space-2);

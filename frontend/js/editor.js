@@ -1479,7 +1479,12 @@ function editorRefreshMenu() {
       items = editorBareSlashRows(context, recent, grouped);
     }
   } else if (trigger === "```") {
+    //: The name typed after the fence is the fence word of one language when it is one ("js"): that row leads, so Enter
+    //: keeps what was typed (it took JSON, whose label merely starts with "js"; a blind tester, 2026-12-13).
+    const typed = token.fragment.trim().toLowerCase();
     items = editorRankCommands(editorCodeLanguageRows(), token.fragment);
+    const exact = items.findIndex((row) => row.fence === typed);
+    if (exact > 0) items.unshift(...items.splice(exact, 1));
   } else {
     items = editorLinkMatches(token.fragment).slice(0, 20);
   }

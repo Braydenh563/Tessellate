@@ -225,6 +225,13 @@
   }
   window.cardOpener = cardOpener;
 
+  //: The window's usable foot for a menu: the status bar's top when it is on screen, else the window's edge (the
+  //: owner, 2026-10-06; a blind tester, 2026-12-13: the Documents new-type menu ran 29px under the bar at 900 high).
+  function menuFoot() {
+    const bar = document.getElementById("status-bar")?.getBoundingClientRect();
+    return bar && bar.height && bar.top < window.innerHeight ? bar.top : window.innerHeight;
+  }
+
   //: **One vertical rule for every menu that hangs from its opener** (INBOX 712:
   //: the document editor's ⋯ "goes off the bottom of the screen"): below the
   //: opener when the whole menu fits there, else above it when it fits there,
@@ -237,8 +244,7 @@
     //: The window's usable foot is the status bar's top, not the window's edge
     //: (the owner, 2026-10-06: the document ⋯ "still overflows off the page",
     //: its last rows under the fixed status bar).
-    const bar = document.getElementById("status-bar")?.getBoundingClientRect();
-    const foot = bar && bar.height && bar.top < window.innerHeight ? bar.top : window.innerHeight;
+    const foot = menuFoot();
     const below = Math.floor(foot - anchor.bottom - gap - margin);
     const above = Math.floor(anchor.top - gap - margin);
     const need = Math.ceil(height);
@@ -485,8 +491,7 @@
     //: Placed by `top` below; a flip class left from the open (which pins
     //: `bottom` too) collapsed the box to its padding on a re-place.
     menu.classList.remove("action-menu-flip");
-    const bar = document.getElementById("status-bar")?.getBoundingClientRect();
-    const foot = bar && bar.height && bar.top < window.innerHeight ? bar.top : window.innerHeight;
+    const foot = menuFoot();
     const room = Math.floor(foot - margin * 2);
     if (menu.getBoundingClientRect().height > room) {
       menu.style.maxHeight = `${room}px`;
@@ -839,7 +844,7 @@
       //: The room on each side of the trigger, which is the only honest cap:
       //: a fixed figure is either smaller than the window (the reported bug) or
       //: larger than it (a menu running off the bottom).
-      const roomBelow = window.innerHeight - margin - (anchor.bottom + 4);
+      const roomBelow = menuFoot() - margin - (anchor.bottom + 4);
       const roomAbove = anchor.top - 4 - margin;
       if (box.height <= roomBelow) {
         top = anchor.bottom + 4;

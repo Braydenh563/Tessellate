@@ -144,14 +144,18 @@
           observeSize(dock, stick);
         }
         const dockH = dock ? dock.offsetHeight : 0;
-        return [dockH, dockH + nav.offsetHeight];
+        //: A target with no box (its group is not drawn, e.g. Models with no backend) cannot be scrolled to, so its tab hides.
+        return [dockH, dockH + nav.offsetHeight, tabs.map((tab) => !!aim(tab)?.getClientRects().length)];
       },
-      write: ([dockH, stickH]) => {
+      write: ([dockH, stickH, shown]) => {
+        tabs.forEach((tab, i) => { tab.hidden = !shown[i]; });
         box.style.setProperty("--pane-dock-h", `${dockH}px`);
         box.style.setProperty("--pane-stick-h", `${stickH}px`);
       },
     };
     observeSize(nav, stick);
+    //: A target shown or hidden changes its size from or to nothing, which re-runs the job and brings its tab back.
+    for (const tab of tabs) observeSize(aim(tab), stick);
     stick.write(stick.read());
   }
 
