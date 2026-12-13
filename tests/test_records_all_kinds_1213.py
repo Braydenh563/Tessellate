@@ -168,6 +168,7 @@ def test_a_cited_item_opens_itself_never_the_note_of_its_number():
     cite, ground, kit = frontend_text("js/answer-cite.js"), frontend_text("js/answer-ground.js"), frontend_text("js/answer-kit.js")
     assert re.search(r'function isItemRow\(entry\) \{\s*return !!entry\?\.kind && !\["note", "board", "map"\]', cite)
     assert "const entry = item ? undefined : byId.get(g.note_id)" in cite and "address: citedAddress(g)" in cite
-    assert re.search(r"function citedAddress\(g\)[\s\S]{0,300}#/library/\$\{g\.kind\}/", cite)
+    #: By the table the id is in (L-general-551: an attachment and an upload can share id 1).
+    assert re.search(r"function citedAddress\(g\)[\s\S]{0,300}routeHashFor\(g\.kind, g\.note_id, g\.kind_source\)", cite)
     assert "item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source" in ground
     assert "filter((g) => !Kit.isItemRow(g) && g.label && !listed.has(g.note_id))" in kit

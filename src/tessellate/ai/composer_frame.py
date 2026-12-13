@@ -137,8 +137,8 @@ def skip_words(question: str, named: list[dict]) -> set[str]:
 def _category_pairs(notes: list[dict], joined: set[int], skip: set[str]) -> list[tuple[int, int]]:
     """Pairs of notes not yet joined by a link or tag that sit in one category (L102). A category
     on every note, or one the question names (`skip`), says nothing the question did not
-    ("all filed under Fun" for a Fun question), so it is no key."""
-    cats = {n["id"]: str(n.get("category") or "").strip().lower() for n in notes}
+    ("all filed under Fun" for a Fun question), so it is no key; nor a document's, which is its kind (L-chat-668)."""
+    cats = {n["id"]: str(n.get("category") or "").strip().lower() if n.get("kind") in (None, "", "note") else "" for n in notes}
     every = set(cats.values()) if len(set(cats.values())) == 1 else set()
     holders: dict[str, list[int]] = {}
     for i, c in cats.items():
@@ -173,7 +173,7 @@ def _theme_name(members: list[dict], ids: list[int], links: list[tuple[int, int]
     name, joined = _joined(members, links, common)
     if name or any(p[0] in ids and p[1] in ids for p in links):
         return name, joined
-    cat = next((str(n.get("category") or "").strip() for n in members if n.get("category")), "")
+    cat = next((str(n.get("category") or "").strip() for n in members if n.get("category") and n.get("kind") in (None, "", "note")), "")
     return (cat, f"all filed under {cat}") if cat else (name, joined)
 
 
@@ -673,12 +673,12 @@ def group_line(group: Group, notes: list[dict], topic: str, lower=_lower, i: int
     “go to the gym at 9pm on Tuesday”, both tagged #gym."."""
     by_id = {n["id"]: ({**n, "_by_day": True} if n["id"] in by_day else n) for n in notes}
     if group.band == "loose":
-        #: No names: each of these notes is told on its own line below, and a
-        #: name here said it twice (INBOX 1665 f).
-        #: A full sentence ending in a colon, not a fragment with a stop (L-chat-490).
+        #: No names: each of these notes is told on its own line below, and a name here said it twice (INBOX 1665 f).
+        #: A full sentence ending in a colon, not a fragment with a stop (L-chat-490); a document is no note (L-chat-668).
         n = len(group.ids)
         count = realise.count_word(n).capitalize()
-        more = "more note touches" if n == 1 else "more notes touch"
+        noun = "note" if all(by_id.get(i, {}).get("kind") in (None, "", "note") for i in group.ids) else "item"
+        more = f"more {noun} touches" if n == 1 else f"more {noun}s touch"
         return f"{count} {more} on {topic}:" if group.in_topic else f"{count} {more} on {topic} only loosely:"
     linked = _link_said(group, by_id, lower, i)
     named = composer_casing.own_casing(group.name, [by_id[i].get("content") for i in group.ids if i in by_id]) if group.name else ""

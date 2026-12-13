@@ -24,7 +24,7 @@ _REPORTED = re.compile(
 _CUT_QUOTE = re.compile(r"(?:described|shown|reads?|says?) (?:as|:)? ?“[^”\s]+(?: [^”\s]+)?\.”?$")
 #: A markdown table the note held, flattened onto one line: "| Lift | Oct | | --- | --- | | Squat | 70 |".
 _TABLE_ROW = re.compile(r"\|(?:\s*:?-{3,}:?\s*\|)+")
-_DANGLING = re.compile(r"^(?:More (?:loosely related to|from) .+\.|\w+ more notes? touch(?:es)? on .+:)$")
+_DANGLING = re.compile(r"^(?:More (?:loosely related to|from) .+\.|\w+ more (?:notes?|items?) touch(?:es)? on .+:)$")
 
 
 def mostly_symbols(text: str) -> bool:
