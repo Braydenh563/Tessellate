@@ -78,3 +78,10 @@ def test_how_should_i_do_a_skill_reads_the_note_not_help(client, session, monkey
     said = _ask(client, session, monkeypatch, "how should I do eye contact")
     assert "Logs" not in said and "Show me Models" not in said
     assert "hold it for three seconds" in said
+
+
+def test_what_did_i_choose_restates_the_changed_mind(client, session, monkeypatch):
+    """L-chat-616: "what did I choose" restates the decision as "what did I decide" does, not a raw paste."""
+    said = _ask(client, session, monkeypatch, "what did I choose for the reporting service")
+    assert "Here is what you wrote" not in said and "Changed my mind:" not in said
+    assert "Postgres" in said
