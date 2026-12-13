@@ -451,8 +451,17 @@ function libraryWarmDocEngine() {
     //: Then, once every file has settled, the evaluation in a later idle slot: the editor's 80 ms and the documents file's 130 ms
     //: stop landing on the first open (documents.js `warmDocumentEngine` keeps its own phone and data-saving guard).
     //: The file-type table last: `loadDocuments` awaits it before the list, so a cold one was a serial fetch in the click.
+    //: One idle slot per step (L-documents-239): the four steps ran as one 222ms slice at 4x, and a press after the Library tab queued behind it.
+    const idle = (run) => new Promise((go) => (window.requestIdleCallback || setTimeout)(() => go(run())));
     Promise.all(bytes.map((file) => fetch(file, { priority: "low" }).catch(() => 0))).then(() =>
-      setTimeout(() => (window.requestIdleCallback || setTimeout)(() => ensureModule("library").then(() => window.warmDocumentEngine() && window.loadCodeMirror()).then((CM) => CM && (window.requestIdleCallback || setTimeout)(() => (ensureDocEditor(), loadDocTypeTable())))), 1000)
+      setTimeout(async () => {
+        await idle(() => ensureModule("library"));
+        if (!(await idle(() => window.warmDocumentEngine()))) return;
+        if (await idle(() => window.loadCodeMirror())) {
+          await idle(() => ensureDocEditor());
+          await idle(() => loadDocTypeTable());
+        }
+      }, 1000)
     );
 }
 if (!navigator.connection?.saveData && (navigator.hardwareConcurrency || 2) >= 4) {

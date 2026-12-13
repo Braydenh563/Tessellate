@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Settings open and the document engine warm: the About emblem draws after the open paints (its 35 ms forced layout left the click at 4x CPU), and the warm runs one idle slot per step instead of one slice (the 2026-12-13 lag log); the focus-mode layout cost stays (no containment variant moved it).
 - A close button in a sheet built after the page loaded closes it (New goal's x and Cancel did nothing): one delegated listener replaces the per-button binding at load.
 - Documents: opening one that is already in the sidebar list moves the open mark instead of drawing the eight rows and their menus again (60 to 56 ms click at 4x CPU, forced layout 25 to 7 ms; the 2026-12-13 lag log), and the suggestions width is written only when it changed, so it no longer restyles the page. The rest of that log (tab presses, Settings, focus mode) is first layout of a pane just shown and is left as LEDGER rows.
 - Fix CI: tests follow the Settings fold markup, the launcher hand-off mark and the Bin path; the feature link reads its words from help_surface, inside the composer boundary; the icon subset regenerated; two template comments shortened under the size cap.

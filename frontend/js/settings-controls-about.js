@@ -340,7 +340,8 @@
     // reason to come back here.
     ["settings-models", loadSamplingSettings],
     ["settings-about", loadChangelog],
-    ["settings-about", () => window.drawAboutEmblem?.()],
+    //: After the paint that shows the window, not in the click: its box check took the first layout (L-general-550, 26-41ms at 4x).
+    ["settings-about", () => afterFrames(() => setTimeout(() => window.drawAboutEmblem?.(), 0))],
   ];
   openSettingsModal.refresh = () => {
     for (const [pane, run] of OPEN_REFRESH) onSurface(pane, run);

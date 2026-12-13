@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 0 | 0 | 0 | 1 | 0 |
 | chat | 0 | 1 | 0 | 0 | 1 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 2 | 0 | 0 | 1 | 2 |
+| documents | 0 | 1 | 0 | 0 | 1 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 2 | 0 | 0 | 5 | 2 |
-| all | 0 | 5 | 0 | 0 | 9 | 5 |
+| general | 0 | 1 | 0 | 0 | 5 | 1 |
+| all | 0 | 3 | 0 | 0 | 9 | 3 |
 
 ## graph
 
@@ -30,7 +30,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## documents
 - [ ] **L-documents-237** `documents` blocked-hardware, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms Lane pf re-measure (4x, 16 keys inside a bold span, stack trace): the highlighter's inner span is replaced each key (the `cm-md-strong` wrapper and the line are kept), but only 1 Layout plus 1 style recalc came from `updateSelection` and 14 forced in all (54ms); the owner log's 12 forced / 65ms did not reproduce with this line, so the cause stays open. Lane MK, 2026-12-13 (4x CPU, LG's case rebuilt as an untracked probe: #entry-content in Capture and #entry-edit-content, line `Some **bold words here** and [a link](url) end`, 30 keys each): every forced layout is CodeMirror's `updateSelection` -> `Selection.collapse` (codemirror.min.js 8:46320), one per reveal flip as the caret crosses a mark boundary (bold 6 to 7 Layouts, link 6, both 7; plain 1); typing inside a mark forces nothing (bold inside 2 forced, 0 to 2 ms, plain 3); the live plugin already rebuilds only on a flip (documents-cm.js:1418). The forced layout is the frame's own layout pulled forward, not extra: style+layout across a marked line 247 vs 221 ms plain (Capture), 221 vs 217 (edit form); arrows only 36 vs 22, 49 vs 16 (the markers' own reflow); task 1854 vs 1620 ms, key p50 40 vs 32 ms. LG's 583 vs 285 total did not reproduce. The owner's `panel-movable oninput (forced 44)` is the same collapse, run in CodeMirror's MutationObserver microtask and billed by LoAF to the first `input` listener (panel-movable.js:1244). Needs the owner's Windows trace to find what makes the 157 ms key.
 - [ ] **L-documents-238** `documents` open, S: Focus mode press: lay out less of the page when the class flips. From lag log 2026-12-13. Evidence: documents-focus.js:448 toggleDocFocus: docSurface().focus() forces 25-33ms layout at 4x on enter and exit (click 96-112ms); a defer to after the paint did not change the total, the class toggle's layout is the cost
-- [ ] **L-documents-239** `documents` open, S: Document engine warm: split the 222ms idle callback so a press after the Library tab is not queued behind it. From lag log 2026-12-13. Evidence: CodeMirror measure asked 5 times in one loop and codemirror.min.js onload 96ms (library-contents-more.js:455 warm idle callback ran 222ms at 4x in one slice); not reproduced as measure repeats
 
 ## mindmap
 
@@ -43,7 +42,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-549** `general` open, M: Tab press first layout: cut the elements or style cost of a pane just shown (Notes 1107 elements, Library, Chat). From lag log 2026-12-13 (owner, 2560x1504 dpi 192). Evidence: scratchpad/flash/loaf.js at 4x, 2x scale: tab press frames 130-395ms with 17-70ms script, rest is first style and layout of the pane shown (Notes 1107 elements 77ms UpdateLayoutTree, Library 185 elements 32-69ms); :has() rules ruled out (KILL_RANGE=0-9999 no change)
-- [ ] **L-general-550** `general` open, S: Settings open: the first layout is taken inside the click by the About emblem draw and the pane refreshes; move it after the first paint. From lag log 2026-12-13. Evidence: settings-controls-about.js:343 drawAboutEmblem runs 26-41ms at 4x on every Settings open for a hidden About pane (its getClientRects takes the first window layout inside the click); settings.js:213 openSettingsModal
 
 ## Owner calls
 

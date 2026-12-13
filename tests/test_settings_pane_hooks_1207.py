@@ -19,7 +19,7 @@ def test_pane_hooks_run_when_their_pane_is_built():
     for wired in (
         'onSurface("settings-logs", lagWireSettings)',
         'onSurface("settings-general", syncNotifBlocked)',
-        '["settings-about", () => window.drawAboutEmblem?.()]',
+        '["settings-about", () => afterFrames(() => setTimeout(() => window.drawAboutEmblem?.(), 0))]',
         "onSettingsPanes(wireFoldHelps)",
         "onSettingsPanes(restoreSettingsFolds)",
     ):
@@ -30,3 +30,17 @@ def test_no_new_hook_on_the_outer_settings_surface():
     text = all_js_text()
     hooks = [text[m.end():m.end() + 40] for m in re.finditer(r'onSurface\("settings", ', text)]
     assert hooks and all(h.startswith(ALLOWED) for h in hooks), hooks
+
+
+def test_about_emblem_draws_after_the_open_paints_not_in_the_click():
+    """L-general-550: its box check took the first layout inside the click (26-41ms at 4x)."""
+    text = all_js_text()
+    assert "afterFrames(() => setTimeout(() => window.drawAboutEmblem?.(), 0))" in text
+
+
+def test_document_engine_warm_runs_one_step_per_idle_slot():
+    """L-documents-239: the four steps were one 222ms idle slice at 4x."""
+    text = all_js_text()
+    start = text.index("function libraryWarmDocEngine")
+    body = text[start:start + 2600]
+    assert body.count("await idle(") >= 5 and "ensureModule(\"library\").then(() => window.warmDocumentEngine()" not in body
