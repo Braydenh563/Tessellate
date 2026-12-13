@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_DIM_ALPHA, gcStill, gcTab, gcTreeFrameNodes } = GC;
+  const { GC_DIM_ALPHA, gcCurvedLinks, gcEdgePath, gcStill, gcTab, gcTreeFrameNodes } = GC;
 
   const GC_HOVER_GROW = 3;         // half the gap from a core to its own halo
 
@@ -283,14 +283,14 @@
     const scale = (s.transform?.k || 1) * (s.dpr || 1);
     const goneIds = new Set(gone.map((n) => n.id));
     const lines = new Path2D();
+    const curved = !s.tree && gcCurvedLinks(s);
     let lineCount = 0;
     for (const edge of s.edges || []) {
       const a = edge.source;
       const b = edge.target;
       if (!a || !b || !(goneIds.has(a.id) || goneIds.has(b.id))) continue;
       if (!Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
-      lines.moveTo(a.x, a.y);
-      lines.lineTo(b.x, b.y);
+      gcEdgePath(lines, a, b, curved);
       lineCount += 1;
     }
     s.leaving = {
