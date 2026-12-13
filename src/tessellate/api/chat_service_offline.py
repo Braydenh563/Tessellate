@@ -29,14 +29,12 @@ from tessellate.api.chat_pool import _or_empty_notebook
 from tessellate.api.chat_web import _web_chip, _web_pref_on
 from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_elsewhere, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
 
-from tessellate.api.chat_service_assist import _composer_embed, _composer_voice, _tool_read_events
+from tessellate.api.chat_service_assist import _composer_embed, _composer_voice, _persona_voice, _tool_read_events
 
 
 def _persona(req: _StreamRequest) -> tuple[str, ...]:
     """The chat persona's voices (`greeting_voice.Voice.names`): ("atlas",) when none, or personas off."""
-    from tessellate.api import chat_service_composed
-
-    return tuple(chat_service_composed._persona_voice(req).names)
+    return tuple(_persona_voice(req).names)
 
 
 def _cs():  # noqa: ANN202

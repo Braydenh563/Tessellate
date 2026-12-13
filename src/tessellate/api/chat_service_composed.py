@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope, persona_vary, realise
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, grounding, persona_answer, persona_vary, realise
 from tessellate.ai import (
     validate,
 )
@@ -22,7 +22,7 @@ from tessellate.api.chat_web import _can_start_searxng, _offer_events, _search_s
 from tessellate.api.chat_said import _says_cannot, _ROWS_KEPT, _asked_before, _awareness, _cited_titles, _cited_bodies, _current_notes, _older_dates, _first_cited_has_list, _linked_unless_walk, _name_documents, _newest_titles, _open_note_answer, _remember_rows, _reply_seed, _row_source, _rows_key, _search_footer, _suggest_events, _with_words_only
 from tessellate.api.chat_turn import _composed_support, _frame_events, _not_again, _with_frame, _insight_level, _insight_memory, _may_digest, _verdicts
 
-from tessellate.api.chat_service_assist import _composer_embed, _composer_style, _composer_voice, _web_answer, _web_events
+from tessellate.api.chat_service_assist import _composer_embed, _composer_style, _composer_voice, _persona_voice, _web_answer, _web_events
 from tessellate.api.chat_service_offline import _changed_line, _unplaced_events, _with_lapsed, _with_older
 
 
@@ -280,15 +280,6 @@ def _app_howto_events(req: _StreamRequest, result: dict, follow) -> list | None:
     #: Exact and empty: the Guide's words are the app's, never matched to a note after the fact.
     cites = {"type": "grounding", "sentences": [], "next": [], "support": grounding.composed_support(None, []), "exact": True}
     return [{"type": "answer", "delta": howto["text"]}, cites, *([{"type": "offer", "offer": howto["offer"]}] if howto["offer"] else [])]
-
-
-def _persona_voice(req: _StreamRequest) -> greeting_voice.Voice:
-    """The chat's persona voice, read from its prompt and name as the greeting is."""
-    config = deps.get_config()
-    name = req.body.persona or str(config.get_preference("active_persona", "Atlas"))
-    #: An ask for an edit or a rewrite stays plain unless it names a persona.
-    asked = req.body.persona_asked and req.body.persona
-    return greeting_voice.voice_of(*persona_scope.for_request(None if asked else req.question, name, config))
 
 
 def said_events(req: _StreamRequest, events):  # noqa: ANN001, ANN201

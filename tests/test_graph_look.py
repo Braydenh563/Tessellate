@@ -214,7 +214,9 @@ def test_label_backgrounds_are_a_switch_and_off_is_the_old_halo():
     # The halo is drawn by `say` in screen pixels since 2026-11-10 (labels set
     # at 12 screen px, not 12 / k under the zoom); the halo itself is unchanged.
     assert "say(draw.spot.text, x, y, true);" in draw and "ctx.strokeText(text, 0, 0);" in draw
-    assert "ctx.lineWidth = 3 / k;" in draw
+    #: The 3px halo is set where it is drawn, in `say`, in screen pixels: the `3 / k` set before the loop was
+    #: overwritten there on every name and went with the per-name card colour (e3f9b273b).
+    assert "ctx.lineWidth = 3;" in draw and draw.index("ctx.lineWidth = 3;") < draw.index("ctx.strokeText(text, 0, 0);")
     graph = with_pieces("graph.js")
     assert '"graph-label-plates": true,' in graph
     assert 'prefs.set("graph-label-plates"' in graph

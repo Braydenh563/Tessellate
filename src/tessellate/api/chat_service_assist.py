@@ -12,7 +12,7 @@ from collections.abc import Iterator
 
 
 from tessellate.ai import fact_check, composer, composer_compose, composer_digest, composer_lists
-from tessellate.ai import composer_dialogue
+from tessellate.ai import composer_dialogue, greeting_voice, persona_scope
 from tessellate.ai import (
     context,
     intent,
@@ -299,3 +299,13 @@ def _tool_read_events(req: _StreamRequest, notes: list | None = None) -> list[di
     if chart:
         out.append({"type": "chart", "chart": chart})
     return out
+
+
+#: Here, below both the composed and the offline paths, so neither imports the other for it.
+def _persona_voice(req: _StreamRequest) -> greeting_voice.Voice:
+    """The chat's persona voice, read from its prompt and name as the greeting is."""
+    config = deps.get_config()
+    name = req.body.persona or str(config.get_preference("active_persona", "Atlas"))
+    #: An ask for an edit or a rewrite stays plain unless it names a persona.
+    asked = req.body.persona_asked and req.body.persona
+    return greeting_voice.voice_of(*persona_scope.for_request(None if asked else req.question, name, config))
