@@ -167,6 +167,8 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
     if (money := money_events(session, question, now=now, bare=bare)) is not None:
         return money
+    if composer_extra.more_asks(question):
+        return None  # "chart my runs by week": a chart asked for is drawn (L-chat-414), not listed as rows
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
     pool = None
 
