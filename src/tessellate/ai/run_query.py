@@ -50,7 +50,8 @@ _NOT_MINE = re.compile(
 
 #: "how long was my last run" asks the time of one run, and "tell me about my runs" the runs themselves: this reader's, not the
 #: doings' or the notes' (L-chat-642), though "how long" and "tell me about" are another reader's elsewhere.
-_HOW_LONG = re.compile(r"\bhow long (?:was|is|were)\b.{0,25}?\b(?:my|the)\s+(?:first|last|latest|most recent|longest|shortest|fastest|slowest)\s+(?:\w+\s+)?run\b", re.I)
+_ONE = r"(?:my|the)\s+(?:first|last|latest|most recent|longest|shortest|fastest|slowest)\s+(?:\w+\s+)?run\b"
+_HOW_LONG = re.compile(rf"\bhow (?:long|far) (?:was|is|were|did)\b.{{0,25}}?\b{_ONE}|\btell me about {_ONE}", re.I)
 _TELL = re.compile(r"\btell me about (?:all )?(?:my|the) runs\b", re.I)
 
 #: Runs a "tell me about my runs" needs before it reads as a log, not as the story of a note or two.

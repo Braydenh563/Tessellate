@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 6 | 0 | 0 | 0 | 6 |
+| chat | 0 | 7 | 0 | 0 | 0 | 7 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 7 | 0 | 0 | 4 | 7 |
+| all | 0 | 8 | 0 | 0 | 4 | 8 |
 
 ## graph
 
@@ -28,6 +28,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-637** `chat` open, M: Composer follow-on rests of 621 to 623: 'why' after a list, 'and the flights?' restates both Japan facts, 'what else' after cloud computing stops at three notes (Serverless unsaid), 'compare my two runs' takes the Serverless note as a run. From audit lane A5 probes 2026-12-13. Evidence: probe chains on tests/_seed_composer_1212.py
 - [ ] **L-chat-644** `chat` open, M: "What do I spend on rent a month" and "how much do I spend on rent" say "Rent in October comes to $1,200." (the money rows reader, a month group) where the test wants the standing rate "rent $1,200 a month"; fails on claude/hub-next before lane K. From lane K, 2026-12-13. Evidence: tests/test_composer_cfix_1031.py::test_a_spend_ask_reads_a_standing_amount_as_a_rate (2 params), composer_money_rows.py:33 _BY_MONTH, :136 _claimed
 - [ ] **L-chat-645** `chat` open, M: "What runs have I done? date distance and time" is split at the "?" into two asks: the answer gets a "**What runs have I done?**" heading and "Not sure what you mean by date distance and time ... something else?" after the rows; a fragment of column words is no ask. Fails serially on claude/hub-next. From lane K, 2026-12-13. Evidence: tests/test_run_query_l629.py::test_every_run_with_the_named_columns[what runs have I done? date distance and time], composer_long.py units
+- [ ] **L-chat-647** `chat` open, S: One-reader ratchet is red on composer_figures.py (a file other than the recogniser reads dates or units); route it through the recogniser, never widen the lint. From lane K, 2026-12-13. Evidence: tests/test_one_reader.py::test_no_file_but_the_recogniser_reads_dates_or_units fails on src/tessellate/ai/composer_figures.py on claude/hub-next
 
 ## whiteboard
 
