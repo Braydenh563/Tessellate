@@ -131,3 +131,33 @@ def test_the_renderer_is_in_the_reply_kit_bundle_and_draws_from_the_recipes():
     assert "REPLY_PANELS[event?.panel] || Kit.panels?.[event?.panel]" in kit
     #: The stream keeps a layout with the turn, as it does a timeline strip.
     assert 'event.panel === "layout"' in frontend_text("chat-turn-stream.js")
+
+
+# --- lane Q's records result (composer_query.published) ----------------------------------------------
+
+
+def _result(**over) -> dict:
+    base = {"table": "decisions", "noun": ["decision", "decisions"], "groups": [],
+            "columns": [{"key": "date", "header": "Date", "type": "date"}, {"key": "choice", "header": "Choice", "type": "text"},
+                        {"key": "times", "header": "Times", "type": "number"}],
+            "rows": [{"date": "2026-12-01", "choice": "Postgres", "times": 2, "_note": 4}, {"date": "2026-11-20", "choice": "MongoDB", "times": 1, "_note": 3}]}
+    return {**base, **over}
+
+
+def test_a_records_list_of_other_rows_is_a_table_of_its_columns():
+    from tessellate.api import chat_layout
+
+    block = chat_layout._records(None, _result(), "Your 2 decisions, newest first:\n\n- Postgres")
+    assert block["kind"] == "table" and block["title"] == "2 decisions"
+    assert [c["label"] for c in block["columns"]] == ["Date", "Choice", "Times"]
+    assert block["columns"][2]["align"] == "end" and "align" not in block["columns"][0]
+    assert [r["id"] for r in block["rows"]] == [4, 3]
+
+
+def test_a_records_answer_said_as_a_table_or_by_groups_carries_none():
+    from tessellate.api import chat_layout
+
+    said = "Your decisions:\n\n| Date | Choice |\n| --- | --- |\n| 1 Dec | Postgres |"
+    assert chat_layout._records(None, _result(), said) is None
+    assert chat_layout._records(None, _result(groups=[{"key": "December 2026", "count": 2, "value": None}]), "x") is None
+    assert chat_layout._records(None, _result(rows=_result()["rows"][:1]), "x") is None

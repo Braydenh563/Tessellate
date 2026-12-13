@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
-| chat | 0 | 10 | 0 | 0 | 0 | 10 |
+| chat | 0 | 11 | 0 | 0 | 0 | 11 |
 | whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 3 | 0 | 0 | 2 | 3 |
-| all | 0 | 16 | 0 | 0 | 4 | 16 |
+| all | 0 | 17 | 0 | 0 | 4 | 17 |
 
 ## graph
 - [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
@@ -29,10 +29,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-628** `chat` open, L: Money is queryable records: amounts by category and month, as a table, biggest, change over time, on L-chat-627's reader. From Owner 2026-12-13: "make it work for money, runs and reminders too" (after asking decisions to answer "like an sql database where I can ask for details in whatever wording and exact specifications"; L-chat-627). Evidence: Probe 2026-12-13 on tests/_seed_composer_1212: 'list every amount I spent on groceries by month' -> not found; 'budgets as a table with month, groceries and eating out' -> note list, no table; 'biggest expense in November' -> 'I found no amounts'; 'how much has my rent changed' -> only $1,800. Right: 'eating out in total' (250).
 - [ ] **L-chat-629** `chat` open, L: Runs are queryable records: list with date, distance and time, fastest, sorted, as a table, on L-chat-627's reader. From Owner 2026-12-13: "make it work for money, runs and reminders too" (after asking decisions to answer "like an sql database where I can ask for details in whatever wording and exact specifications"; L-chat-627). Evidence: Probe 2026-12-13: 'list all my runs with date, distance and time' -> no luck; 'fastest run' -> both runs plus a serverless sentence and 'None ... fastest'; 'runs oldest first as a table' -> unrelated notes. Right: 'how many runs in November' (one, 15 November).
 - [ ] **L-chat-630** `chat` open, L: Reminders are queryable records: done ones, chosen columns (status), the next one, on L-chat-627's reader. From Owner 2026-12-13: "make it work for money, runs and reminders too" (after asking decisions to answer "like an sql database where I can ask for details in whatever wording and exact specifications"; L-chat-627). Evidence: Probe 2026-12-13: 'which reminders did I finish' -> the waiting table (seed has no done reminder: add one); 'as a table with due date and status' -> no status column; 'what is my next reminder' -> the whole table, not one. Right: 'due this month', 'how many overdue' (2).
-- [ ] **L-chat-633** `chat` open, L: Answer layouts: query answers show as stat tiles, tables, note cards and timelines in Chat. From Owner 2026-12-13: "make it work for all context, absolutely every and all questions I ask for any details in any amount or order. think about how sql queries are how you cna retrieve data in any amount, from any table, in any order, sort, join, like %, and more.search by meaning as well (should be intrinsic). the composer needs to reply to every exacting request. can it also do multiple things like if I ask what are my notebook statistics and can you show me the last 12 notes I wrote?? and it can do that and even show it to me in a cool ui layout. the ai should be able to do the same and better in the same cool ui layouts". Evidence: Answers from the reader render as layouts from docs/DESIGN.md recipes: stat tiles, tables with chosen columns, note cards, a timeline; both themes, 360 to 2560, keyboard and screen reader; measured in the running app.
 - [ ] **L-chat-635** `chat` open, S: Composer: "what was the database decision" answers the first decision (MongoDB) though a later note reverses it to Postgres. From lane A6 probe 1212. Evidence: a database question with a later note saying Postgres still answers MongoDB; a supersede fix broke test_composer_audit_1212_routers and follow_a4, reverted
 - [ ] **L-chat-636** `chat` open, S: Boards as a query source on the L-chat-631 engine (composer_sources.py): list boards by date, kind and item count; reminders arrive with L-chat-630. From L-chat-631 leftover.
 - [ ] **L-chat-637** `chat` open, M: Composer follow-on rests of 621 to 623: 'why' after a list, 'and the flights?' restates both Japan facts, 'what else' after cloud computing stops at three notes (Serverless unsaid), 'compare my two runs' takes the Serverless note as a run. From audit lane A5 probes 2026-12-13. Evidence: probe chains on tests/_seed_composer_1212.py
+- [ ] **L-chat-638** `chat` open, S: Answer layouts: the notebook statistics tiles panel is not kept with the saved turn (conversation_drawn.panels_field keeps timeline and layout only). From L-chat-633 split.
+- [ ] **L-chat-639** `chat` open, M: Answer layouts: let lane P's model answers and split multi-part answers fill the layouts (lane Q's records rows already do through chat_layout._records). From L-chat-633 split.
+- [ ] **L-chat-640** `chat` open, S: Answer layouts: wire the timeline and record kinds to answers (a date question as a timeline, one note's facts as a record); answer_layout.py builds both, no answer sends them yet. From L-chat-633 split.
+- [ ] **L-chat-641** `chat` open, S: Answer layouts: a last-N-notes answer lists the notes in words and again as cards; shorten the words to a one-line lead when the cards draw. From L-chat-633 split.
 
 ## whiteboard
 - [ ] **L-whiteboard-119** `whiteboard` open, S: Map toast copy fails test_wb_dog1_fixb on the hub base. From Lane V gate 2026-12-13. Evidence: tests/test_wb_dog1_fixb.py::test_new_map_toast_says_what_enter_does_while_typing fails on base 267120ab: whiteboard-place.js:235 toast still says 'Enter a sibling.'
