@@ -76,3 +76,19 @@ def test_a_one_line_note_summarised_alone_is_said_whole(book):
     said = _chat(book, "summarise the reporting service")["text"]
     assert not said.endswith(": ."), said
     assert said.endswith("here it is whole: Changed my mind: we use Postgres, not MongoDB, for the reporting service."), said
+
+
+def test_an_idea_a_musing_or_a_pros_list_is_not_what_happened():
+    #: The month's lead said "idea: a bike route ... about 8 km; thinking about whether to move to a four day
+    #: week and pros: more time for running": a labelled idea, a weighing and a list label are no event (hub, 12-13).
+    notes = [
+        {"created_at": "2026-12-03T10:00", "content": "Sara raised a risk about the timeline."},
+        {"created_at": "2026-12-04T10:00", "content": "Thinking about whether to move to a four day week.\n\nPros: more time for running and baking\n\nCons: pay cut"},
+        {"created_at": "2026-12-05T10:00", "content": "Idea: a bike route along the river to work, about 8 km."},
+        {"created_at": "2026-12-06T10:00", "content": "Changed my mind: we use Postgres, not MongoDB, for the reporting service."},
+    ]
+    said = review_happened.happened(notes, [], "this month")
+    assert said == (
+        "This month: you changed your mind: you use Postgres, not MongoDB, for the reporting service; "
+        "Sara raised a risk about the timeline."
+    ), said
