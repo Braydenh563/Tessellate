@@ -335,6 +335,19 @@
   }
   nmb.travelPlay = companionTravelPlay;
 
+  //: **A tab switch mid-move cuts it** (owner report 2026-12-13: "if the in app companion is using a ball or bubble to transport
+  //: and then I switch tabs ... the bubble or ball still shows even when the companion disappears"). Every move's rings, puffs,
+  //: cloud, bubble and gust sit beside it in its band, not inside it, so hiding it left them drawn. Called where it goes away:
+  //: the host's move and its body's are cancelled (`companionTravelEnd` comes off with them) and what is left is removed.
+  nmb.travelCut = function () {
+    nmb.anim?.cancel();
+    nmb.hopAnim?.cancel();
+    for (const t of nmb.travelTimers) clearTimeout(t);
+    nmb.travelTimers = [];
+    for (const fx of nmb.travelFx) fx.remove();
+    nmb.travelFx = [];
+  };
+
   //: **The grab** (`trans.upright>hang`, 0.4 to 1.4 s): it came up from its feet in a leap (`nameMarkBuddyGo`) and
   //: takes hold at the end of it: dropped a little under the bar by its own weight, hauled up taut, then a swing
   //: that settles. `ms` is the leap's length; on the character's own `translate` and `rotate`, which add to the
