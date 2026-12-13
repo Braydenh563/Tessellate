@@ -19715,3 +19715,61 @@ input[type="color"].wb-mixed {
     padding: 0;
   }
 }
+
+/* The '?' sits in the Boards identity after its title (DESIGN.md "A help '?'"), so the
+   identity's floor is a word of the two-line title plus the '?': at `min-width: 0` it was
+   14px at 390 and the '?' sat under Sort and view (touch.js, Lib Boards). Here, not in 07,
+   for the boot budget: the Boards dock is drawn only with this bundle. */
+@media (max-width: 599.98px) {
+  .dock[data-dock-name="library-boards"] .dock-identity {
+    min-width: min-content;
+  }
+}
+
+/* **The one dock whose actions zone does not fit the "one filled control,
+   then a few icon utilities" shape Phase 8 sized `margin-left: auto` for.**
+   Owner: "the ui at the top of the boards and maps subtab dock is broken
+   and miss wrapped. remember responsive design!" This dock has four
+   full-text buttons before its icon utilities (New board, New mind map,
+   Map from notes, Import outline), 730-850px depending on width, and no
+   `.dock-more` to fold any of them into (every other `.dock` this recipe
+   serves has one, which is why none of them show this). `margin-left:
+   auto` on `.dock-actions` pins it to the row's right edge only when it
+   fits *beside* identity/find/arrange; once `.dock-find`'s own growth
+   (`flex: 1 1 14rem`, uncapped on the wrapper even though the input inside
+   it is capped at 28rem) leaves too little room, `.dock-actions` wraps
+   alone, and the auto margin still fires on that lone line, landing its
+   left edge wherever that line's leftover width happens to put it: under
+   the *middle* of row one's search box, not under anything that explains
+   why. Measured at 1700px: actions started at x=778 on a 1642px-wide dock,
+   under empty space between the search box and the sort select above it.
+   Dropping the auto margin here fixes both readings of "broken": when the
+   zone fits beside the others (1440px+ in this dock, measured), removing
+   it changes nothing, there was next to no free space for the margin to
+   consume in that case anyway. When it does not fit and wraps, the zone
+   now packs to `.dock`'s own `justify-content: flex-start` default and
+   sits flush under the dock's own left edge, the same edge the title and
+   search box above it share, rather than at a right-margin distance that
+   depends on how far `.dock-find` happened to grow on the line above.
+   Moved here from 07 for the boot budget: the Boards dock is drawn only
+   with this bundle. */
+[data-dock-name="library-boards"] .dock-actions {
+  margin-left: 0;
+}
+
+/* --- the AI skills dock: one row where it fits (INBOX 450, 599) ----------
+   The search takes an 8rem basis and the sort is an icon picker, so the row
+   holds a 662px dock; in a dock under 700px the segment and sort take a
+   second line on purpose, measured on the dock (the logs column decides it).
+   Below 600, 10-responsive.css lays the zone out (`display: contents`).
+   Here, not in 07, for the boot budget: the dock is drawn only with this bundle. */
+.dock[data-dock-name="library-skills"] .dock-find {
+  flex: 1 1 8rem;
+}
+@media (max-width: 599.98px) {
+  /* An icon picker since INBOX 599: its square, not a stretched field. */
+  .dock[data-dock-name="library-skills"] .select-shell:has(> #skills-sort) {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+}
