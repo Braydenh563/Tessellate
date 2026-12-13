@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9732, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14053, test files 4173, tests 29123, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9733, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14053, test files 4173, tests 29123, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9732)
+## Frontend functions (9733)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6168,18 +6168,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:576 |
 | `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:524 |
 
-### frontend/js/graph-canvas-frame.js (9)
+### frontend/js/graph-canvas-frame.js (10)
 
 | Name | File:line |
 |---|---|
-| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:402 |
-| `gcDraw` | frontend/js/graph-canvas-frame.js:93 |
-| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:260 |
-| `gcFitWhenSeated` | frontend/js/graph-canvas-frame.js:86 |
+| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:411 |
+| `gcDraw` | frontend/js/graph-canvas-frame.js:113 |
+| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:269 |
+| `gcDrawUnder` | frontend/js/graph-canvas-frame.js:87 |
+| `gcFitWhenSeated` | frontend/js/graph-canvas-frame.js:106 |
 | `gcInkAlpha` | frontend/js/graph-canvas-frame.js:39 |
 | `gcInkFloor` | frontend/js/graph-canvas-frame.js:49 |
 | `gcLineInk` | frontend/js/graph-canvas-frame.js:66 |
-| `gcOverEdges` | frontend/js/graph-canvas-frame.js:242 |
+| `gcOverEdges` | frontend/js/graph-canvas-frame.js:251 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
 
 ### frontend/js/graph-canvas-legend.js (16)

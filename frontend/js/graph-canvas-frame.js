@@ -82,6 +82,26 @@
   //: A camera that has not moved for this long is at rest (`gcDraw`'s kept canvas).
   const GC_KEEP_STILL_MS = 150;
 
+  //: What lies under the notes, in paint order: the scene layers, the lines, the traced path. A hover
+  //: or drag frame keeps the scene's; a hidden frame paints none of it (L-graph-81).
+  function gcDrawUnder(f) {
+    const { s, ctx, k, inView } = f;
+    if (f.unseen) {
+      s.simScoreLabels = [];
+      return;
+    }
+    const scene = !f.over && !f.drag;
+    if (scene) {
+      gcDrawNebulae(ctx, s, inView);
+      gcTess.paint(ctx, s, k);
+      gcDrawTreemap(ctx, s, k);
+      gcDrawTopicHulls(ctx, s, k);
+      gcDrawMeaningNames(ctx, s, k);
+    }
+    gcDrawEdges(f);
+    if (scene) GC.gcDrawTrace(ctx, k, s);
+  }
+
   //: The fit balance waits for the timed label seating (L-graph-67).
   function gcFitWhenSeated(s, placedLabels) {
     if (!(s.fitCheck > 0) || GC.gcSeatPending(s)) return;
@@ -164,13 +184,6 @@
     //: handful of labels are the point of it, so they are always on there.
     const labelsOn = s.size !== "full" || (gcEl("graph-labels")?.checked ?? true);
 
-    if (!over && !drag && !unseen) {
-      gcDrawNebulae(ctx, s, inView);
-      gcTess.paint(ctx, s, k);
-      gcDrawTreemap(ctx, s, k);
-      gcDrawTopicHulls(ctx, s, k);
-      gcDrawMeaningNames(ctx, s, k);
-    }
     //: Read from the switch itself, like the labels above, so what the menu
     //: shows and what is drawn cannot disagree (the owner: "it is showing
     //: curved links even when it is visibly off??"); the stored value only
@@ -190,11 +203,7 @@
       easing, gliding, started, fading: false, labelZoom: 0, labelBase: null, othersFading: false, placedLabels: [],
       drag, unseen, moving: drag ? drag.moving : s.paintMode === "still" ? s.dragMoving : null,
     };
-    if (unseen) s.simScoreLabels = [];
-    else gcDrawEdges(f);
-
-    // --- the traced path ----------------------------------------------------
-    if (!over && !drag && !unseen) GC.gcDrawTrace(ctx, k, s);
+    gcDrawUnder(f);
 
     const { haloByColour, hotHalos, ringed, labelled, drawn } = gcCollectNodes(f);
     GC.gcAddLandmarkLabels(f, labelled, drawn);

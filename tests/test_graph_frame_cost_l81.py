@@ -21,7 +21,11 @@ def test_a_frame_on_a_hidden_canvas_seats_the_names_and_paints_nothing() -> None
     assert 's.canvas.style.opacity === "0"' in unseen.group(1) and "!s.paintMode" in unseen.group(1)
     # Reduced motion cuts the canvas in at once, so a hidden frame there may be seen for a frame.
     assert "!gcStill()" in unseen.group(1)
-    assert re.search(r"if \(unseen\)[^\n]*\n\s*else gcDrawEdges\(f\);", draw), "no lines are built or stroked"
+    #: The scene layers, lines and trace moved into `gcDrawUnder` (gcDraw's branch seed), which returns first when unseen.
+    assert "gcDrawUnder(f)" in draw
+    under = _function("gcDrawUnder")
+    assert re.search(r"if \(f\.unseen\) \{[^}]*return;", under), "no lines are built or stroked"
+    assert under.index("return;") < under.index("gcDrawEdges(f)")
     assert re.search(r"if \(!unseen\) \{\s*(GC\.)?gcPaintNodes\(", draw), "no dots are painted"
     assert re.search(r"!unseen && (GC\.)?gcDrawLabels\(", draw), "no names are painted"
     # What the balance needs still runs: the notes are collected and the names seated.
