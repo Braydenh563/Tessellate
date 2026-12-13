@@ -4170,7 +4170,7 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
     :root[data-avatar-motion="always"]:not([data-motion="reduced"]) .nm-atlas[data-nm-on],
     :root:not([data-avatar-motion="off"]):not([data-motion="reduced"]) .nm-live .nm-atlas,
     :root[data-buddy-motion="full"]:not([data-avatar-motion="off"]) #nm-buddy .nm-live .nm-atlas,
-    :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) :is(li, .msg, .persona-picker, button, label, [role="option"]):is(:focus-visible, :has(:focus-visible)) .nm-atlas,
+    :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) :is(li, .msg, button, label, [role="option"]):is(:focus-visible, :has(:focus-visible)) .nm-atlas,
     :root[data-avatar-motion="hover"]:not([data-motion="reduced"]) .nm-atlas:is(:focus-visible, :has(:focus-visible))
   ) {
     & .atl-rig { animation: atl-breathe 4.4s ease-in-out var(--nm-delay) infinite; }

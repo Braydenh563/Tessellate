@@ -310,11 +310,13 @@ MID_TOPICS: list[dict] = [
             "greeting voice",
             "regenerate greeting",
             "thinking words",
+            "persona pill",
+            "response style",
         ),
         "body": (
             "A persona changes how Atlas talks, not what it knows: answers stay "
-            "grounded in your notes whichever one is active. Pick one in the "
-            "Chat tab; edit the built-ins or write your own in Settings, "
+            "grounded in your notes whichever one is active. Pick one from the "
+            "persona and length pill in the chat's composer bar; edit the built-ins or write your own in Settings, "
             "Personas (New persona in the pane's bar), where {ai_name} in "
             "your text becomes Atlas's name. The dashboard greeting follows the "
             "persona's words and name: with no model running, any persona greets "

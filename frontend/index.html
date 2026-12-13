@@ -3439,6 +3439,11 @@ Link to another note with [[its first few words]]."></textarea>
                      in: the Chat tab row of Settings, Models, the same
                      preference read and written through the same call, so the
                      two cannot disagree. Filled by `syncFeatureModelSelects`. -->
+                <!-- Who answers and how long (the owner, 2026-12-13: "quick
+                     button dropdown to select a persona or response style??"):
+                     one pill, the persona's mark, its name and the length,
+                     opening a menu of both. Drawn by `chatVoicePill`. -->
+                <span id="chat-voice-slot" class="chat-voice-slot"></span>
                 <select id="chat-feature-model" class="small-select feature-model-select"
                   aria-label="Model for the Chat tab"
                   title="The model that answers here, the same choice as the Chat tab row in Settings, Models"><option value="">Inherited</option></select>
@@ -3471,35 +3476,23 @@ Link to another note with [[its first few words]]."></textarea>
                     aria-label="Agent mode"><i class="ph ph-strategy ph-lead" aria-hidden="true"></i> Agent<span class="chat-mode-long"> mode</span></button>
                 </div>
 
-              <!-- How the answer comes out: who is speaking, and how hard they
-                   work at it (§37C density pass). These change far less often
-                   than the mode/web/plan group beside them, so they live
-                   behind a disclosure instead of a permanently-drawn row, 
-                   the same instinct as the note picker, just for a settings
-                   pair rather than a list. Filled from /chat/modes so the
-                   list can't drift from what the server actually does. -->
+              <!-- The state the persona and length pill writes, and the rest of
+                   the app reads (the request, the greeting, Regenerate as):
+                   out of sight, filled from /chat/modes and the personas. -->
+              <div id="chat-voice-state" hidden>
+                <select id="response-mode-select" class="small-select" aria-label="Answer length"></select>
+                <select id="persona-select" class="small-select" aria-label="Persona"></select>
+              </div>
+              <!-- What is left of how it answers, changed far less often:
+                   a private chat, the persona's instructions, search tuning. -->
               <div class="chat-dock-more">
                 <button id="chat-dock-more-btn" class="ghost small icon-only" type="button"
                   aria-haspopup="dialog" aria-expanded="false"
                   aria-controls="chat-dock-more-panel"
-                  aria-label="Settings"
-                  title="Answer length and persona"><i class="ph ph-gear" aria-hidden="true"></i></button>
+                  aria-label="More chat settings"
+                  title="Private chat, the persona's instructions and search sensitivity"><i class="ph ph-gear" aria-hidden="true"></i></button>
                 <div id="chat-dock-more-panel" class="chat-dock-more-panel hidden"
                   role="dialog" aria-label="How it answers">
-                  <label class="chat-dock-more-row">
-                    <span class="muted">Length</span>
-                    <select id="response-mode-select" class="small-select"
-                      aria-label="Answer length"
-                      title="How much effort to spend on the answer. Quick is short and literal; detailed is longer and slower."></select>
-                  </label>
-                  <label class="chat-dock-more-row">
-                    <span class="muted">Persona</span>
-                    <span class="persona-picker">
-                      <span id="persona-select-mark" class="persona-mark" aria-hidden="true"></span>
-                      <select id="persona-select" class="small-select" aria-label="Persona"
-                        data-needs-model="A persona is a prompt for a model, so it changes nothing until one is connected"></select>
-                    </span>
-                  </label>
                   <!-- A chat that is not kept (INBOX 1481): chat-private.js. -->
                   <button id="chat-private-toggle" class="ghost small" type="button" aria-pressed="false"
                     title="A private chat is not saved, and nothing in it is remembered or learned. The answers still come from your notes."><i class="ph ph-ghost ph-lead" aria-hidden="true"></i> Private chat</button>
