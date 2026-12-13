@@ -365,6 +365,33 @@ def answer(question: str, today: date, sources: list[Source], fetch: Fetch) -> R
         return None
     by_name = {s.name: s for s in sources}
     src = by_name[q.table]
-    if not (q.exacting or (src.say and (q.structured or q.count))):
+    if not (q.exacting or (src.say and (q.structured or q.count))) or _left_to_others(question, q, src):
         return None
     return run(q, by_name, fetch, today)
+
+
+#: Words that may stand before a source's noun and are the query's own ("my 2 latest notes", "every note").
+_BEFORE_NOUN = frozenset("""my the all every each your any which what how many latest newest oldest earliest first last recent most
+least few some these those of 's""".split()) | frozenset(composer_records._NUMBER_WORDS)
+#: "which notes have a table": the kind of note, not the answer's shape.
+_KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(?:table|spreadsheet|grid)s?\b", re.I)
+
+
+def _left_to_others(question: str, q: Query, src: Source) -> bool:
+    """A notes ask the reader would answer short of what it says, left to the composer's own readers, which
+    read all of it (hub regressions 2026-12-13): a word before "notes" it cannot place ("my 2 latest baking
+    notes", "sum up my biology notes"), a subject or a tag, category or word filter with nothing a query adds
+    ("notes tagged baking", "how many notes are tagged work", "notes mentioning Lisbon"), a bare "notes" and
+    nothing else ("what does mulch mean in my notes": a measure needs a group to be one), or a table that is a
+    kind of note."""
+    if src.name != "notes":
+        return False
+    words = re.findall(r"[a-z0-9']+", question.lower())
+    before = [words[i - 1] for i, w in enumerate(words) if i and w in src.noun]
+    if any(not (w.isdigit() or w in _BEFORE_NOUN) for w in before) or _KIND_TABLE.search(question):
+        return True
+    shaped = bool(q.limit or q.offset or q.sort or q.group or q.join or q.shape == "table" or q.columns)
+    plain_filter = bool(q.where) and all(w.op in ("=", "like", "starts", "ends") and w.column in ("", "tags", "category") for w in q.where)
+    if not shaped and (plain_filter or q.subject):
+        return True
+    return not (shaped or q.where or q.subject or q.order or q.pick or q.count or q.period or q.only or q.source)

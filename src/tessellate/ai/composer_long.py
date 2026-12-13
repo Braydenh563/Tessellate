@@ -478,6 +478,9 @@ _PART_AND = lazy_compile(
     rf"(?:,? (?:and|also|plus)(?: then| also)?|,? then|,|;) (?=(?:{_ASK_WORD})\b)",
     re.I,
 )
+#: The message opens with an ask of its own: "Lisbon, Tokyo or Porto, which is the cheapest" and "right, I need
+#: to do my tax return, should probs set a reminder" are one ask whose comma comes before an ask word.
+_OPENS_ASK = lazy_compile(rf"^(?:{_ASK_WORD})\b", re.I)
 #: A part's own leading joiner, dropped: "also show me my last 5 notes".
 _LEADING = lazy_compile(r"^(?:and|also|plus|then|and then|and also)\b[ ,]*", re.I)
 #: A part that only points back at the one before ("and how?", "and what about it").
@@ -508,7 +511,7 @@ def asked_parts(question: str) -> list[str]:
         pieces.extend(p for p in _PART_AND.split(chunk) if p.strip())
     pieces = [unfilled(_LEADING.sub("", p.strip(" ,;")).strip(" ,;")) for p in pieces]
     pieces = [p for p in pieces if p]
-    if len(pieces) < 2 or not all(_own_ask(p) for p in pieces):
+    if len(pieces) < 2 or not _OPENS_ASK.match(pieces[0]) or not all(_own_ask(p) for p in pieces):
         return [text]
     return pieces
 
