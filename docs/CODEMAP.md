@@ -27514,30 +27514,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_address` | src/tessellate/api/chat_service.py:509 |
-| `_answer_lines` | src/tessellate/api/chat_service.py:656 |
+| `_answer_lines` | src/tessellate/api/chat_service.py:655 |
 | `_asked` | src/tessellate/api/chat_service.py:492 |
-| `_brief` | src/tessellate/api/chat_service.py:619 |
+| `_brief` | src/tessellate/api/chat_service.py:618 |
 | `_chat_images` | src/tessellate/api/chat_service.py:207 |
 | `_check_model_prose` | src/tessellate/api/chat_service.py:373 |
 | `_choose_events` | src/tessellate/api/chat_service.py:340 |
 | `_composed_chat` | src/tessellate/api/chat_service.py:222 |
 | `_ground_final` | src/tessellate/api/chat_service.py:402 |
 | `_held_turn` | src/tessellate/api/chat_service.py:121 |
-| `_interactive_lines` | src/tessellate/api/chat_service.py:636 |
-| `_lines_for` | src/tessellate/api/chat_service.py:650 |
+| `_interactive_lines` | src/tessellate/api/chat_service.py:635 |
+| `_lines_for` | src/tessellate/api/chat_service.py:649 |
 | `_offered_open` | src/tessellate/api/chat_service.py:295 |
 | `_plan_turn` | src/tessellate/api/chat_service.py:311 |
 | `_prepare` | src/tessellate/api/chat_service.py:59 |
 | `_prime_model_notes` | src/tessellate/api/chat_service.py:329 |
 | `_settle_turn` | src/tessellate/api/chat_service.py:442 |
-| `_skill_lines` | src/tessellate/api/chat_service.py:662 |
-| `_stop_when_gone` | src/tessellate/api/chat_service.py:629 |
+| `_skill_lines` | src/tessellate/api/chat_service.py:661 |
+| `_stop_when_gone` | src/tessellate/api/chat_service.py:628 |
 | `_stream_lines` | src/tessellate/api/chat_service.py:464 |
 | `_stream_prepare` | src/tessellate/api/chat_service.py:254 |
 | `_stream_request` | src/tessellate/api/chat_service.py:532 |
 | `_unsaid_greeting` | src/tessellate/api/chat_service.py:432 |
 | `blocking_turn` | src/tessellate/api/chat_service.py:107 |
-| `stream_lines` | src/tessellate/api/chat_service.py:593 |
+| `stream_lines` | src/tessellate/api/chat_service.py:592 |
 
 ### src/tessellate/api/chat_service_assist.py (15)
 
