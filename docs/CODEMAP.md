@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9784, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14465, test files 4231, tests 29507, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9785, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14465, test files 4231, tests 29507, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9784)
+## Frontend functions (9785)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6357,29 +6357,30 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:481 |
 | `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:89 |
 
-### frontend/js/graph-canvas-render.js (19)
+### frontend/js/graph-canvas-render.js (20)
 
 | Name | File:line |
 |---|---|
-| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:544 |
-| `gcBoxResized` | frontend/js/graph-canvas-render.js:613 |
-| `gcFrameSaved` | frontend/js/graph-canvas-render.js:565 |
-| `gcHideOrphans` | frontend/js/graph-canvas-render.js:61 |
-| `gcIndex` | frontend/js/graph-canvas-render.js:524 |
-| `gcKeepStraight` | frontend/js/graph-canvas-render.js:164 |
-| `gcKeepVisit` | frontend/js/graph-canvas-render.js:622 |
+| `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:551 |
+| `gcBoxResized` | frontend/js/graph-canvas-render.js:620 |
+| `gcBridgeCat` | frontend/js/graph-canvas-render.js:21 |
+| `gcFrameSaved` | frontend/js/graph-canvas-render.js:572 |
+| `gcHideOrphans` | frontend/js/graph-canvas-render.js:68 |
+| `gcIndex` | frontend/js/graph-canvas-render.js:531 |
+| `gcKeepStraight` | frontend/js/graph-canvas-render.js:171 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:629 |
 | `gcMapTopics` | frontend/js/graph-canvas-render.js:12 |
-| `gcOrphansLabel` | frontend/js/graph-canvas-render.js:74 |
-| `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:108 |
-| `gcSeedSpiral` | frontend/js/graph-canvas-render.js:148 |
-| `gcShowEmpty` | frontend/js/graph-canvas-render.js:32 |
-| `gcShowEveryNote` | frontend/js/graph-canvas-render.js:83 |
-| `gcSimRange` | frontend/js/graph-canvas-render.js:575 |
-| `gcTreeRefits` | frontend/js/graph-canvas-render.js:605 |
-| `gcVisitHolds` | frontend/js/graph-canvas-render.js:596 |
-| `gcVisitKey` | frontend/js/graph-canvas-render.js:584 |
-| `gcYield` | frontend/js/graph-canvas-render.js:519 |
-| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:169 |
+| `gcOrphansLabel` | frontend/js/graph-canvas-render.js:81 |
+| `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:115 |
+| `gcSeedSpiral` | frontend/js/graph-canvas-render.js:155 |
+| `gcShowEmpty` | frontend/js/graph-canvas-render.js:39 |
+| `gcShowEveryNote` | frontend/js/graph-canvas-render.js:90 |
+| `gcSimRange` | frontend/js/graph-canvas-render.js:582 |
+| `gcTreeRefits` | frontend/js/graph-canvas-render.js:612 |
+| `gcVisitHolds` | frontend/js/graph-canvas-render.js:603 |
+| `gcVisitKey` | frontend/js/graph-canvas-render.js:591 |
+| `gcYield` | frontend/js/graph-canvas-render.js:526 |
+| `renderGraphCanvas` | frontend/js/graph-canvas-render.js:176 |
 
 ### frontend/js/graph-canvas-scene.js (23)
 
@@ -18073,8 +18074,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_flat` | src/tessellate/ai/cards.py:81 |
 | `_note_item` | src/tessellate/ai/cards.py:102 |
 | `_reminder_item` | src/tessellate/ai/cards.py:183 |
-| `_rows` | src/tessellate/ai/cards.py:384 |
-| `result_cards` | src/tessellate/ai/cards.py:391 |
+| `_rows` | src/tessellate/ai/cards.py:385 |
+| `result_cards` | src/tessellate/ai/cards.py:392 |
 
 ### src/tessellate/ai/chat_acts.py (7)
 
@@ -26539,7 +26540,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_query_records` | src/tessellate/ai/tools/tool_records.py:36 |
+| `_read_records` | src/tessellate/ai/tools/tool_records.py:36 |
 | `_rows` | src/tessellate/ai/tools/tool_records.py:31 |
 | `use_reader` | src/tessellate/ai/tools/tool_records.py:26 |
 
@@ -33975,19 +33976,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `SnapWatch` | src/tessellate/core/window_fit.py:165 |
-| `_dotnet` | src/tessellate/core/window_fit.py:136 |
-| `_is_normal` | src/tessellate/core/window_fit.py:152 |
-| `_scale` | src/tessellate/core/window_fit.py:87 |
-| `_user32` | src/tessellate/core/window_fit.py:144 |
-| `_wh` | src/tessellate/core/window_fit.py:160 |
-| `first_bounds` | src/tessellate/core/window_fit.py:95 |
-| `follow` | src/tessellate/core/window_fit.py:390 |
-| `min_size_physical` | src/tessellate/core/window_fit.py:71 |
-| `monitor_work` | src/tessellate/core/window_fit.py:119 |
-| `oversized` | src/tessellate/core/window_fit.py:111 |
-| `start` | src/tessellate/core/window_fit.py:354 |
-| `wrap_calls` | src/tessellate/core/window_fit.py:337 |
+| `SnapWatch` | src/tessellate/core/window_fit.py:167 |
+| `_dotnet` | src/tessellate/core/window_fit.py:138 |
+| `_is_normal` | src/tessellate/core/window_fit.py:154 |
+| `_scale` | src/tessellate/core/window_fit.py:89 |
+| `_user32` | src/tessellate/core/window_fit.py:146 |
+| `_wh` | src/tessellate/core/window_fit.py:162 |
+| `first_bounds` | src/tessellate/core/window_fit.py:97 |
+| `follow` | src/tessellate/core/window_fit.py:394 |
+| `min_size_physical` | src/tessellate/core/window_fit.py:73 |
+| `monitor_work` | src/tessellate/core/window_fit.py:121 |
+| `oversized` | src/tessellate/core/window_fit.py:113 |
+| `start` | src/tessellate/core/window_fit.py:357 |
+| `wrap_calls` | src/tessellate/core/window_fit.py:340 |
 
 ### src/tessellate/core/window_hook.py (4)
 

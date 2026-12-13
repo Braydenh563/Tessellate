@@ -29,5 +29,5 @@ def test_a_board_row_wraps_on_a_phone_so_nothing_runs_off_the_card():
     assert block, "no narrow rule for .library-list .library-board-card"
     assert re.search(r"\.library-list \.library-board-card \{[^}]*flex-wrap: wrap;", block)
     # The fixed 20rem title track must not apply there, and the counts take a line.
-    assert re.search(r"library-card-title \{[^}]*flex: 1 1 8rem;", block)  # merged with L-ui-modernisation-438's basis
+    assert re.search(r"library-card-title \{[^}]*flex: 1 1 4rem;", block)  # the basis 8rem became 4rem so the menu stays on the line (spacing.js orphan, 73609149a)
     assert re.search(r"library-card-meta \{[^}]*flex: 1 0 100%;", block)
