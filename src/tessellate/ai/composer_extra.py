@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_decisions, composer_diagrams, composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
+from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_diagrams, composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
 from tessellate.ai.composer_study import Ctx, Reply
 
 # Read through this front door (the one the boundary test counts): `composer_walk` by the walk route,
-# `composer_happened` by the period recaps, `composer_realise_check` by the chat route's last mend.
-__all__ = ["composer_walk", "composer_happened", "composer_realise_check"]
+# `composer_happened` by the period recaps, `composer_realise_check` by the chat route's last mend, the records readers by their routes and tests.
+__all__ = ["composer_walk", "composer_happened", "composer_realise_check", "composer_query", "composer_records", "composer_sources", "composer_money_rows"]
 
 _OPEN_IT = re.compile(
     r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you |could you )*(?:open|show|go to|take me to|pull up|bring up|jump to|let me see)\s+"
