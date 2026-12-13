@@ -54,6 +54,7 @@ def natural(text: str) -> str:
 #: How many days a note's moment holds (the owner, 2026-12-13: "I was doing that back in november ... but
 #: Im not now doing it"; "anything older than a few days is said in the past with the exact day").
 FEW_DAYS = 3
+_CORRECTED = lazy_compile(r"\bnow(?=\s+(?:on\s+|at\s+)?\d)", re.I)
 #: The tense of a moment, said in the second person: "you are spending", "you're thinking of", "you've been",
 #: "you haven't been". A standing taste or holding ("you like golf", "you have a set of irons") is not one.
 _OF_THE_MOMENT = lazy_compile(r"\byou(?:'re| are) (?!going to\b)[a-z]+ing\b|\byou(?:'ve| have| haven'?t| have not) been\b", re.I)
@@ -69,6 +70,8 @@ def stale(body: str, written: date | None, today: date | None) -> bool:
     if not written or not today:
         return False
     gap = (today - written).days
+    #: "Your export deadline is now 9 November" corrects a date; it is not a moment of the note's.
+    body = _CORRECTED.sub("", body)
     return bool(gap >= 1 and _STALE.search(body) or gap > FEW_DAYS and _OF_THE_MOMENT.search(body))
 
 

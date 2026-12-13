@@ -331,4 +331,6 @@ def said_then(view, body: str, today: date) -> tuple[str, str]:  # noqa: ANN001
         said = composer_stale.natural(_fragment(body, _NAMES.get())).rstrip(" .")
         return f"{lead}{said}.", said
     said = _fragment(composer_stale.natural(composer_stale.as_then(body, view.written, today, _backshift)), _NAMES.get()).rstrip(" .")
+    #: "Currently reading Wolf Hall" loses its "currently": "you were reading Wolf Hall", never "that reading".
+    said = re.sub(r"^(?=[a-z]+ing\b)", "you were ", said)
     return f"{lead}you wrote that {said}.", said

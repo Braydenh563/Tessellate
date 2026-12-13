@@ -1736,7 +1736,9 @@ def _titled_as_asked(question: str, view) -> bool:  # noqa: ANN001
     #: as the first line rather than a heading.
     own = getattr(view, "titled", False) or str(view.note.get("title") or "").strip()
     title = re.sub(r"^(?:my|the)\s+", "", str(view.title or ""), flags=re.I) if own else ""
-    return bool(found and title and re.findall(r"[a-z0-9]+", found.group("x").lower()) == re.findall(r"[a-z0-9]+", title.lower()))
+    words = re.findall(r"[a-z0-9]+", title.lower())
+    #: A title of a word or two ("Sourdough") is also the subject's name: "latest on sourdough" is its newest note (W7b B7).
+    return bool(found and len(words) >= 3 and re.findall(r"[a-z0-9]+", found.group("x").lower()) == words)
 
 
 def _latest_on_named(out: _Out, lead: Fact, facts: list[Fact], today: date) -> None:

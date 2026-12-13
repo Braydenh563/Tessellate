@@ -268,7 +268,8 @@ _REGISTER: ContextVar[str] = ContextVar("digest_register", default="plain")
 #: with its weekday within the fortnight ("a week ago, on Friday 4 December"), never only its month.
 _SAY_WHEN: dict[str, dict[str, str]] = {
     "plain": {"close": "{rel}", "week": "{weekday}", "fortnight": "{rel}, {on_weekday}", "near": "{rel}, {on}", "far": "{on}", "distant": "{on}"},
-    "casual": {"close": "{rel}", "week": "{weekday}", "fortnight": "{rel}, {on_weekday}", "near": "{rel}, {on}", "far": "{on}", "distant": "{on}"},
+    #: Casual stays relative within the weeks (INBOX 1441, 1668: no date unasked); past them, the day.
+    "casual": {"close": "{rel}", "week": "{weekday}", "fortnight": "{rel}", "near": "{rel}", "far": "{on}", "distant": "{on}"},
     "exact": {"close": "{rel}", "week": "{on_weekday}", "fortnight": "{on_weekday}, {about}", "near": "{on}, {about}", "far": "{on}, {about}", "distant": "{on}, {about}"},
     #: "How long ago did I ...": the distance first, then the date.
     "ago": {"close": "{rel}", "week": "{rel}, {on_weekday}", "fortnight": "{rel}, {on_weekday}", "near": "{rel}, {on}", "far": "{rel}, {on}", "distant": "{rel}, {on}"},

@@ -74,7 +74,7 @@ SAID = {
     (CASUAL, "today"): f"{BUS} today",
     (CASUAL, "yesterday"): f"yesterday, {BUS}",
     (CASUAL, "this week"): f"on Tuesday, {BUS}",
-    (CASUAL, "last week"): f"a week ago, on Tuesday 20 October, {BUS}",
+    (CASUAL, "last week"): f"a week ago, {BUS}",
     (CASUAL, "months ago"): f"on 20 July, {BUS}",
     (WHEN, "today"): f"{BUS} today",
     (WHEN, "yesterday"): f"yesterday, {BUS}",

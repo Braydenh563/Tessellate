@@ -56,7 +56,7 @@ def test_yesterday_is_said_relatively_only(question):
 def test_their_last_week_is_said_back(question):
     assert _said(question, "I missed the bus today", date(2026, 10, 20)) == "I missed the bus last week"
     #: A day outside their words is said by the table as usual.
-    assert _said(question, "I missed the bus today", date(2026, 10, 8)) == "I missed the bus three weeks ago, on 8 October"
+    assert _said(question, "I missed the bus today", date(2026, 10, 8)) == "I missed the bus three weeks ago"
 
 
 @pytest.mark.parametrize("question", ["what did I do this month", "what happened this month",

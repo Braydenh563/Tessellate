@@ -3,6 +3,8 @@ clock time, never as a bare "tomorrow at 3pm" that was true only then. Fixed clo
 
 from __future__ import annotations
 
+import re
+
 from datetime import date
 
 import pytest
@@ -29,7 +31,8 @@ def _clock():
 ])
 def test_a_relative_time_word_is_the_day_it_meant(text, day, gone):
     pinned = sentences._pin(text, WRITTEN)
-    assert f"on {day}" in pinned and gone not in pinned.lower(), pinned
+    #: Within the fortnight the weekday is said too (the owner, 2026-12-13): "on Monday 19 October".
+    assert re.search(rf"on (?:[A-Z][a-z]+day )?{day}", pinned) and gone not in pinned.lower(), pinned
 
 
 def test_a_note_of_today_keeps_its_own_words():
