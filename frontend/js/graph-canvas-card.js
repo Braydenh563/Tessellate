@@ -49,7 +49,7 @@
       const shown = (values || []).filter(Boolean).map((v) => String(v).replace(/^\[\[|\]\]$/g, ""));
       if (shown.length) card.props.push([key, shown.join(", ")]);
     }
-    card.tags = (node.tags || []).slice(0, 6).map((t) => `#${t}`).join(" ");
+    card.tags = (node.tags || []).slice(0, 6);
     return card;
   }
 
@@ -61,10 +61,76 @@
     return box ? box.checked : prefs.get("graph-card-on", null) !== "0";
   }
 
-  //: How long a card outlives the pointer leaving its note, so the pointer can
-  //: cross the gap to the card's close button; the card takes no pointer
-  //: elsewhere, so the map under it still answers.
-  const GC_CARD_LINGER_MS = 600;
+  //: **The hover bridge** (the owner, 2026-12-13: "I keep trying to move my
+  //: mouse over the popup ... it keeps dissappearing, I think my mouse hover
+  //: still registers things behind it"). The card takes the pointer, so the map
+  //: under it is not hit-tested; the pointer on it keeps it. Off the note and
+  //: off the card, it lingers this long and then hides, so leaving both closes it.
+  const GC_CARD_LINGER_MS = 200;
+
+  //: How long a note crossed on the way from the card's note to the card (the
+  //: safe triangle, `gcCardWedge`) may sit under a pointer that has stopped
+  //: before it takes the card: a pass over it keeps the card, a rest on it wins.
+  const GC_CARD_GRACE_MS = 200;
+
+  //: Whether `(px, py)` lies between the dot's centre `(ax, ay)` and the card's
+  //: box `c` (left, top, right, bottom), in the hull of the two: the ray from
+  //: the dot through the point meets the box, and the point is not past it.
+  function gcCardWedge(ax, ay, px, py, c) {
+    const d = [px - ax, py - ay];
+    const lo = [c.left - ax, c.top - ay];
+    const hi = [c.right - ax, c.bottom - ay];
+    let near = -Infinity;
+    let far = Infinity;
+    for (let i = 0; i < 2; i++) {
+      if (Math.abs(d[i]) < 1e-9) {
+        if (lo[i] > 0 || hi[i] < 0) return false;
+        continue;
+      }
+      const a = lo[i] / d[i];
+      const b = hi[i] / d[i];
+      near = Math.max(near, Math.min(a, b));
+      far = Math.min(far, Math.max(a, b));
+    }
+    return near <= far && far >= 1;
+  }
+
+  //: Whether the shown card stays though the pointer is not on its note: the
+  //: pointer is on the card; or over empty map inside the box of dot and card
+  //: (`gcCardBridge`), at any pace; or over another note on the way to the card
+  //: (`gcCardWedge`) and still moving. The keyboard's note takes over otherwise.
+  function gcCardHold(s, card, now) {
+    if (card._over) return true;
+    if (s.hoveredId == null) return gcKeyboardId(s) == null && gcCardBridge(s, card);
+    const node = s.byId && s.byId.get(card._for);
+    const p = s._ptr;
+    if (!node || !p || card._ax == null || now - (s._ptrAt || 0) >= GC_CARD_GRACE_MS) return false;
+    const t = s.transform;
+    const rect = s.canvas.getBoundingClientRect();
+    const box = { left: card._ax, top: card._ay, right: card._ax + (card._w || 0), bottom: card._ay + (card._h || 0) };
+    if (!gcCardWedge(node.x * t.k + t.x, node.y * t.k + t.y, p[0] - rect.left, p[1] - rect.top, box)) return false;
+    //: One frame when the grace runs out, so a pointer that stopped on the
+    //: crossed note gets that note's card.
+    clearTimeout(s._holdTimer);
+    s._holdTimer = setTimeout(() => gcRequestDraw(s, true), GC_CARD_GRACE_MS - (now - s._ptrAt) + 1);
+    return true;
+  }
+
+  //: A tag on the card is a press that lights the notes carrying it on the map,
+  //: as a property value in the note's popup does. Never focusable: the card is
+  //: a tooltip, and the keyboard reaches the same tags in the popup.
+  function gcCardTagChip(tag, s) {
+    const tagChip = chip(`#${tag}`, "graph-hovercard-tag", (event) => {
+      event.stopPropagation();
+      const want = String(tag).toLowerCase();
+      graphHighlightIds = new Set((s.nodes || []).filter((n) => (n.tags || []).some((t) => String(t).toLowerCase() === want)).map((n) => n.id));
+      applyGraphHighlight();
+      toast(`${nounCount(graphHighlightIds.size, "note")} tagged #${tag}, lit on the map.`, "info");
+    });
+    tagChip.tabIndex = -1;
+    tagChip.title = `Light the notes tagged #${tag}`;
+    return tagChip;
+  }
 
   //: Whether the pointer is inside the one box that holds the shown card's dot
   //: and the card (screen pixels over the map), so it can walk across the gap.
@@ -98,7 +164,8 @@
 
   //: The card's element, built once into the map's box: `role="tooltip"`, the
   //: canvas `aria-describedby` it while it shows, never focusable (the arrow
-  //: keys move the note it describes, Enter opens the note).
+  //: keys move the note it describes, Enter opens the note). It takes the
+  //: pointer: the map under it answers nothing while the pointer is on it.
   function gcHoverCardEl(s) {
     if (s._hoverCard && s._hoverCard.isConnected) return s._hoverCard;
     const box = s.canvas && s.canvas.parentElement;
@@ -115,8 +182,19 @@
     box.addEventListener("pointermove", (event) => {
       if (card.hidden) return;
       s._ptr = [event.clientX, event.clientY];
+      s._ptrAt = performance.now();
       gcRequestDraw(s, true);
     });
+    card.addEventListener("pointerenter", () => { card._over = true; });
+    card.addEventListener("pointerleave", () => {
+      card._over = false;
+      gcRequestDraw(s, true);
+    });
+    //: A wheel over the card zooms the map under it, as it would without the card.
+    card.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      s.canvas.dispatchEvent(new WheelEvent("wheel", event));
+    }, { passive: false });
     box.addEventListener("pointerleave", () => {
       s._ptr = null;
       if (!card.hidden) gcRequestDraw(s, true);
@@ -180,17 +258,10 @@
     dot.setAttribute("aria-hidden", "true");
     const title = document.createElement("strong");
     title.textContent = facts.title;
-    //: The card's one live part: `pointer-events` is on this button only, and
-    //: the pointer over it keeps the card (`gcHoverCardFrame`). Never focusable:
-    //: Escape on the map is the keyboard's way.
+    //: Never focusable: Escape on the map is the keyboard's way.
     const close = smallButton("ph:x", "Hide this card", () => gcHoverCardDismiss(s));
     close.classList.add("icon-only", "graph-hovercard-close");
     close.tabIndex = -1;
-    close.addEventListener("pointerenter", () => { card._over = true; });
-    close.addEventListener("pointerleave", () => {
-      card._over = false;
-      gcRequestDraw(s, true);
-    });
     head.append(dot, title, close);
     const parts = [head];
     const line = (text, cls) => {
@@ -216,7 +287,12 @@
     };
     grid(facts.facts, "graph-hovercard-facts");
     grid(facts.props, "graph-hovercard-facts graph-hovercard-props");
-    if (facts.tags) line(facts.tags, "graph-hovercard-sub");
+    if (facts.tags.length) {
+      const tags = document.createElement("p");
+      tags.className = "graph-hovercard-sub graph-hovercard-tags";
+      tags.append(...facts.tags.map((tag) => gcCardTagChip(tag, s)));
+      parts.push(tags);
+    }
     const matches = gcTooltipMatches(node, s);
     if (matches) line(matches.trim().split("\n").slice(0, 4).join("\n"), "graph-hovercard-sub graph-hovercard-matches");
     if (gcIsNote(node)) line("Click for details, double-click to pin", "graph-hovercard-hint");
@@ -231,16 +307,15 @@
     if (s.size !== "full") return;
     let id = s.hoveredId != null ? s.hoveredId : gcKeyboardId(s);
     const shown = s._hoverCard && !s._hoverCard.hidden && s._hoverCard._for != null ? s._hoverCard : null;
-    //: Nothing under the pointer: the shown card stays while the pointer is on
-    //: its close button, and a moment after, to be reached.
-    if (id == null && shown) {
-      //: Between the dot and the card (their joint box) the card stays however
-      //: slowly the pointer walks to the X; the linger only starts outside it.
-      if (shown._over || gcCardBridge(s, shown)) {
-        id = shown._for;
-        shown._lingerAt = null;
-      } else if (shown._lingerAt == null) shown._lingerAt = performance.now();
-      if (id == null && performance.now() - shown._lingerAt < GC_CARD_LINGER_MS) {
+    //: Off its note, the shown card stays while `gcCardHold` says so, and over
+    //: empty map a moment after, to be reached.
+    const now = performance.now();
+    if (shown && id !== shown._for && gcCardHold(s, shown, now)) {
+      id = shown._for;
+      shown._lingerAt = null;
+    } else if (id == null && shown) {
+      if (shown._lingerAt == null) shown._lingerAt = now;
+      if (now - shown._lingerAt < GC_CARD_LINGER_MS) {
         id = shown._for;
         if (!s._lingerTimer) s._lingerTimer = setTimeout(() => { s._lingerTimer = null; gcRequestDraw(s, true); }, GC_CARD_LINGER_MS + 1);
       }
@@ -267,7 +342,7 @@
     //: a sweep across a cluster refilled it for every note it crossed. The dot's
     //: highlight stays instant; the card is hidden meanwhile, never left showing
     //: the last note, and the keyboard's card is not delayed.
-    if (!gcCardRested(s, node.id, s.hoveredId != null, performance.now())) {
+    if (!gcCardRested(s, node.id, s.hoveredId != null, now)) {
       if (!card.hidden) {
         card.hidden = true;
         s.canvas.removeAttribute("aria-describedby");
@@ -307,7 +382,6 @@
     //: the dot instead.
     //: Read once per 120 ms, as the pointer's box is (`gcWorldPoint`): after the fill it was a
     //: forced layout every hover frame (L-graph-37, 13 ms of the 2,000-note profile at 4x).
-    const now = performance.now();
     if (s._cardSeen === undefined || now - s._cardSeenAt > 120) {
       const { box, floor: under } = graphPanelRoom();
       s._cardSeen = under + box.top - s.canvas.getBoundingClientRect().top;

@@ -98,6 +98,7 @@ def test_p10_a_dated_plan_in_a_week_with_no_reminder_gets_an_act_chip(client, se
     assert not [r for r in _remarks(client) if r["kind"] == "upcoming"]
 
 
+# L154: the quoted sentence is the note's own words ("saved me ten hours"); re-voicing to "you" stays outside the quote marks.
 def test_p8_a_new_sentence_that_answers_an_open_question_is_said_with_both_quoted(client, session, monkeypatch):
     _clock(monkeypatch)
     asker = _note(session, "Is the API subscription worth the monthly cost for the side project?", datetime(2026, 11, 1, 9, 0))
@@ -106,7 +107,7 @@ def test_p8_a_new_sentence_that_answers_an_open_question_is_said_with_both_quote
     _note(session, "# Costs\n\nThe API subscription is worth the monthly cost: it saved me ten hours.", datetime(2026, 11, 10, 8, 0))
     said = [r for r in _remarks(client) if r["kind"] == "answered"]
     assert len(said) == 1
-    assert "API subscription worth the monthly cost" in said[0]["text"] and "saved you ten hours" in said[0]["text"]
+    assert "API subscription worth the monthly cost" in said[0]["text"] and "saved me ten hours" in said[0]["text"]
 
 
 def test_private_notes_are_never_read_for_a_remark(client, session, monkeypatch):

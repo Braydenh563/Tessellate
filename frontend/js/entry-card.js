@@ -595,8 +595,7 @@
       const toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = "entry-more";
-      const label = () =>
-        expandedNotes.has(entry.id) ? "Show less" : "Show more";
+      const label = () => (toggle.setAttribute("aria-expanded", String(expandedNotes.has(entry.id))), expandedNotes.has(entry.id) ? "Show less" : "Show more");
       toggle.textContent = label();
       rowOn(toggle, "click", () => {
         if (expandedNotes.has(entry.id)) expandedNotes.delete(entry.id);
@@ -605,6 +604,8 @@
         fillContent();
         toggle.textContent = label();
         if (expandedNotes.has(entry.id)) content.fillWhole();
+        //: Rows view: the closed row holds the one-line clamp, so this press is the chevron's (owner bug, lane sm); Show less closes it.
+        if (li.closest("#entry-list.is-rows") && expandedRows.has(entry.id) !== expandedNotes.has(entry.id)) toggleRowExpanded(entry.id);
       });
       li.appendChild(toggle);
       // **Then check whether it was actually needed.** Reported: "a show

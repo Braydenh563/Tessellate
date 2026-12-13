@@ -901,8 +901,9 @@ def _open_window_onto(port: int) -> None:
 
     from tessellate.core import window_fit
 
+    width, height = window_fit.WINDOW_SIZE
     window = webview.create_window(
-        "Tessellate", url=url, width=1200, height=800, min_size=window_fit.WINDOW_MIN, text_select=True
+        "Tessellate", url=url, width=width, height=height, min_size=window_fit.CREATE_MIN, text_select=True
     )
     window_fit.follow(window)
     storage = resolved_data_dir() / "webview"
@@ -1021,9 +1022,11 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
     window = webview.create_window(
         "Tessellate",
         html=_loading_html(),
-        width=1200,
-        height=800,
-        min_size=window_fit.WINDOW_MIN,
+        width=window_fit.WINDOW_SIZE[0],
+        height=window_fit.WINDOW_SIZE[1],
+        # Small on purpose: WinForms scales it twice at high dpi, so the real
+        # smallest size is set after the first show (window_fit, L861).
+        min_size=window_fit.CREATE_MIN,
         # pywebview defaults this to False, which blocks selecting or
         # copying any text in the window, reported directly ("can't
         # highlight or copy text in the desktop view"). Applies to the real
@@ -1031,7 +1034,8 @@ def _desktop_window(webview):  # noqa: ANN001, ANN202
         text_select=True,
     )
     _track_window_state(window)
-    # Snap needs a smallest size that fits half the screen (L-general-433).
+    # Snap needs a smallest size that fits half the screen (L-general-433,
+    # L861); the watcher logs every settled size and this app's window calls.
     window_fit.follow(window)
     # The in-app Quit (POST /shutdown) closes this window and ends the
     # process the way the tray's Quit does; SIGINT, the server-mode path,

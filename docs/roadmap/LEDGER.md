@@ -8,24 +8,23 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 2 | 0 | 0 | 0 | 2 |
+| graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
-| world-class | 0 | 0 | 0 | 0 | 2 | 0 |
+| world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 5 | 0 | 0 | 4 | 5 |
+| all | 0 | 4 | 0 | 0 | 3 | 4 |
 
 ## graph
-- [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
-- [ ] **L-graph-86** `graph` open, M: Map of meaning: more names seat; let a name cross a faint similarity line on the map, or fade cross-cluster lines at rest. From audit lane S, 2026-12-13. Evidence: frontend/js/graph-canvas-frame-more.js:361, Map of meaning on 41 notes places 10 of 16 wanted names; the rest are blocked by long cross-cluster lines
+- [ ] **L-graph-87** `graph` open, S: Arc at 1280x800 and Spread 80 or more still opens floored: the fit is taken after the left panel's 190px and a 200px end-label margin; measure whether a smaller end margin lifts Spread 80 over 0.25. From audit lane S2, 2026-12-13. Evidence: frontend/js/graph-layout.js:628 (edge 200 off a width already short of the 190px left inset), Arc 41 notes 1280x800: Spread 80 fits at 0.229 and Spread 100 at 0.18, both under ARC_WHOLE_FIT 0.25, so they open at 0.45 with 25 and 21 of 41 dots clear
 
 ## chat
-- [ ] **L-chat-648** `chat` open, S: Measure the recording link peek in the running app (1440 and 390, light and dark) and the Ask surface's kind peeks. From lane P 2026-12-13. Evidence: 8 of 8 kinds measured live; recording not seeded in the sweep
-- [ ] **L-chat-649** `chat` open, S: test_proactive_remarks_chatplan54 p8: the answer quotes the note but not the paraphrase 'saved you ten hours'. From lane P 2026-12-13. Evidence: fails on base 45a2ae66a too
+- [ ] **L-chat-652** `chat` open, M: The every-kind 'what do I have on X' list answers before the notes' own readers, so the card and note sentences go unsaid (lane P). From audit lane X 2026-12-13. Evidence: src/tessellate/ai/composer_kinds.py:503 about(); tests/test_composer_classes_1026b.py M 'what do I have on the exam cards', P 'what do I have on round robin' red since 4bf2b821
+- [ ] **L-chat-653** `chat` open, M: A follow-up 'what did I do today' after an answer reads the last answer's note as attached and lists notes, not the activity recap. From lane DT in-app check 2026-12-13. Evidence: src/tessellate/api/chat_service_retrieve.py:149 (stats skipped when a note is attached); port 8782: 2nd turn 'what did I do today' after 'stuff done today' answered 'Composer, from your notes' with 'Sources: 1 note · attached', 1st turn gave the activity recap
 
 ## whiteboard
 
@@ -39,10 +38,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## world-class
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
-- [ ] **L-world-class-956** `world-class` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only. From owner lag log 12-12 (agents).
 
 ## general
-- [ ] **L-general-530** `general` open, M: Red at hub head 8db500b8f: test_file_size_ratchet_l624 (help_topics_core 1421 > 1420, jobs 1122 > 1116), test_one_reader (composer_chat, composer_chips, composer_plan, composer_span, review_happened), test_repo_boundaries (api/wb_items.py:45 select), test_gold_answers (2), composer_five_1031 (3), leftovers_1029c (4), classes_1357, done_later_overview_f15, r3_1107, r3b_1108, note_flow_0432, code_audit_1206 (2), run_protocol. From c482b targeted run 1212. Evidence: same failure text on 8db500b8f and on the branch
+- [ ] **L-general-535** `general` open, M: Resize bursts cost 0.4 to 2.1 s of long tasks per surface at 4x: cheapen sizeDashWidgets, fitDock and graph resize. From resize sweep 2026-12-13 (4x CPU, 500 notes, 1440 to 720). Evidence: frontend/js/dashboard.js:858 sizeDashWidgets getPropertyValue 680 ms; phone-dock-folding.js:320 fitDock 225 ms notes, 140 ms graph; graph bundle getBoundingClientRect 368 ms and gcLayerBand drawImage 252 ms; shell-reminders.js:221 tabContentWidth 68 ms
 
 ## Owner calls
 

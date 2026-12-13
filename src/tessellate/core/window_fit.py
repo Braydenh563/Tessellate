@@ -1,35 +1,71 @@
-"""The app window's smallest size on Windows, set once it is on screen.
+"""The app window on Windows: a size Snap can use, and a log that proves it.
 
-L-general-433, the owner on Windows at 200% scaling: "I cant windows arrow key
-split screen with tessellate and another application" (Win+Left and Win+Right
-did nothing). Windows snaps a window into half the screen only when its
-smallest size fits there. pywebview hands WinForms `min_size` already in
-physical pixels (logical times dpi / 96), and WinForms' `AutoScaleMode.Dpi`
-then scales the form, its smallest size included, once more when the form
-first shows: the same double scale `desk_companion_screen.physical_rect`
-records for the companion's size (the owner's card came up twice as big). At
-dpi 192 the asked 420 by 500 became 1680 by 2000 physical, wider than half of
-the owner's 2560 by 1504 work area and taller than all of it, so the window
-could not be snapped and could not be shown smaller than the screen.
+L-general-433 and L861, the owner on Windows at 200% scaling (2560 by 1504 work
+area): "I cant windows arrow key split screen with tessellate and another
+application", and earlier "it looks like it is about to do it but then it
+resets back". Windows snaps a window into half the screen only when its
+smallest size fits there; a window that cannot shrink that far is snapped and
+then pushed back out to its smallest size.
 
-So the smallest size is set again after the first show, in physical pixels
-at the window's own dpi, and never more than half the monitor's work area
-each way (a half snap and a quarter snap both fit). The old value goes in
-the log, so the owner's next log says what it was. Only async calls from
-this worker thread (`BeginInvoke`), as everywhere the desk companion touches
-a form (it froze the window once, `raise_on_desktop`).
+Causes found in pywebview 6.2.1's WinForms backend (`platforms/winforms.py`):
+
+1. `SetProcessDPIAware()` makes the process system aware, so `GetDpiForWindow`
+   is 192 at 200%, and pywebview hands WinForms `min_size` and the first
+   `width`/`height` already in physical pixels (times dpi / 96). The form also
+   has `AutoScaleMode.Dpi` with `AutoScaleDimensions` 96, so .NET Framework's
+   auto scale multiplies them by two once more before the first show: 420 by
+   500 became 1680 by 2000 (wider than half the work area, taller than all of
+   it) and 1200 by 800 asked for 4800 by 3200.
+2. The old fix set the smallest size again from the `shown` event only, so
+   anything that scaled it again later (a dpi change, a second auto scale) was
+   never undone, and its log line came before the server installed the log
+   handlers, so it never reached the owner's log.
+
+So: pywebview gets a smallest size (`CREATE_MIN`) that still fits a quarter
+snap when scaled twice at 350%, the real one is set after the first show in
+physical pixels and held to half the work area, a first window scaled past
+the work area is brought back to the size asked, and a watcher on the form's
+own size events logs every settled size with the smallest and largest size,
+the frame styles, how long the window's thread took to answer, and every call
+this app made on the window since the last line. A size that came back to
+where it was with no call from this app is logged as a snap that went back.
+
+Nothing here runs on the window's thread except two short `BeginInvoke`s and
+the size event, which only notes the time and bounds (no work, no log).
+Unverified on real Windows: the fakes in tests/test_window_fit.py stand in for
+the form and user32.
 """
 
 from __future__ import annotations
 
 import logging
 import sys
+import threading
+import time
 from typing import Any, Callable
 
 logger = logging.getLogger(__name__)
 
 #: The app window's smallest size in logical pixels (the pages lay out from 360 wide).
 WINDOW_MIN = (420, 500)
+#: The first window size asked of pywebview, logical.
+WINDOW_SIZE = (1200, 800)
+#: What pywebview gets at create: scaled twice at 350% it is 1470 by 980,
+#: still under half of a 3840 by 2160 screen each way.
+CREATE_MIN = (120, 80)
+
+#: Seconds without a size event before a size counts as settled.
+SETTLE = 0.4
+#: Settled-size lines per session; the rest are counted, not logged.
+MAX_LINES = 60
+#: Seconds to wait for the window's thread to answer the probe.
+PROBE_WAIT = 2.0
+
+#: GWL_STYLE bits Snap needs (a sizing frame, a maximise box, a caption).
+WS_THICKFRAME, WS_MAXIMIZEBOX, WS_CAPTION = 0x00040000, 0x00010000, 0x00C00000
+
+#: The pywebview window calls this app makes that can move or size it.
+WATCHED_CALLS = ("show", "hide", "restore", "maximize", "minimize", "toggle_fullscreen", "resize", "move")
 
 
 def min_size_physical(
@@ -37,12 +73,7 @@ def min_size_physical(
 ) -> tuple[int, int]:
     """`min_logical` in physical pixels at `dpi`, held to half the `work` area
     (left, top, right, bottom, physical) each way so a half or quarter snap fits."""
-    try:
-        scale = float(dpi) / 96.0
-    except (TypeError, ValueError):
-        scale = 1.0
-    if not 0.5 <= scale <= 5.0:
-        scale = 1.0
+    scale = _scale(dpi)
     width, height = (int(round(v * scale)) for v in min_logical)
     if work is not None:
         half_w, half_h = (work[2] - work[0]) // 2, (work[3] - work[1]) // 2
@@ -51,6 +82,38 @@ def min_size_physical(
         if half_h > 0:
             height = min(height, half_h)
     return width, height
+
+
+def _scale(dpi: Any) -> float:
+    try:
+        scale = float(dpi) / 96.0
+    except (TypeError, ValueError):
+        return 1.0
+    return scale if 0.5 <= scale <= 5.0 else 1.0
+
+
+def first_bounds(
+    size: tuple[int, int], dpi: Any, work: tuple[int, int, int, int] | None
+) -> tuple[int, int, int, int] | None:
+    """The first window's bounds (x, y, width, height, physical): `size` at
+    `dpi`, no bigger than the work area, centred in it. None without a work area."""
+    if work is None:
+        return None
+    scale = _scale(dpi)
+    work_w, work_h = work[2] - work[0], work[3] - work[1]
+    if work_w <= 0 or work_h <= 0:
+        return None
+    width = min(int(round(size[0] * scale)), work_w)
+    height = min(int(round(size[1] * scale)), work_h)
+    return work[0] + (work_w - width) // 2, work[1] + (work_h - height) // 2, width, height
+
+
+def oversized(current: tuple[int, int], asked: tuple[int, int], work: tuple[int, int, int, int] | None) -> bool:
+    """True when the shown window is past the work area or well past the size
+    asked (a second scale doubles it): the first-show size fix applies."""
+    if work is not None and (current[0] > work[2] - work[0] or current[1] > work[3] - work[1]):
+        return True
+    return current[0] > asked[0] * 1.25 or current[1] > asked[1] * 1.25
 
 
 def monitor_work(user32: Any, handle: int) -> tuple[int, int, int, int] | None:
@@ -70,59 +133,281 @@ def monitor_work(user32: Any, handle: int) -> tuple[int, int, int, int] | None:
     return work.left, work.top, work.right, work.bottom
 
 
-def _dotnet() -> tuple[Callable[[Callable[[], None]], Any], Callable[[int, int], Any]]:
-    """(make a delegate, make a Size): pythonnet's, which pywebview's WinForms backend loaded."""
+def _dotnet() -> dict[str, Any]:
+    """pythonnet's delegate, Size and Rectangle, which pywebview's WinForms backend loaded."""
     from System import Func, Type  # type: ignore[import-not-found]
-    from System.Drawing import Size  # type: ignore[import-not-found]
+    from System.Drawing import Rectangle, Size  # type: ignore[import-not-found]
 
-    return Func[Type], Size
+    return {"delegate": Func[Type], "size": Size, "rect": Rectangle}
 
 
-def fit_min_size(
-    window: Any,
-    *,
-    user32: Any = None,
-    work: Callable[[Any, int], tuple[int, int, int, int] | None] = monitor_work,
-    dotnet: Callable[[], tuple[Any, Any]] = _dotnet,
-) -> tuple[int, int] | None:
-    """Set the shown window's smallest size (WinForms only): the physical size
-    asked, or None where there is nothing to set. Never raises."""
-    if user32 is None:
-        if sys.platform != "win32":
-            return None
-        import ctypes
-
-        user32 = ctypes.windll.user32
-    try:
-        form = window.native
-        handle = int(form.Handle.ToInt64())
-        try:
-            dpi = int(user32.GetDpiForWindow(handle)) or 96
-        except Exception:  # noqa: BLE001 - before Windows 10 1607
-            dpi = 96
-        want = min_size_physical(WINDOW_MIN, dpi, work(user32, handle))
-        delegate, size = dotnet()
-        was = form.MinimumSize
-
-        def apply() -> None:
-            form.MinimumSize = size(*want)
-
-        form.BeginInvoke(delegate(apply))
-        logger.info(
-            "app window: smallest size %sx%s physical (was %sx%s, dpi %s)",
-            want[0], want[1], getattr(was, "Width", "?"), getattr(was, "Height", "?"), dpi,
-        )
-        return want
-    except Exception:  # noqa: BLE001 - a cosmetic fix is never worth the window
-        logger.debug("could not set the app window's smallest size", exc_info=True)
+def _user32() -> Any:
+    if sys.platform != "win32":
         return None
+    import ctypes
+
+    return ctypes.windll.user32
+
+
+def _is_normal(state: Any) -> bool:
+    """FormWindowState.Normal is 0; pythonnet's enum takes int() and str()."""
+    try:
+        return int(state) == 0
+    except (TypeError, ValueError):
+        return str(state).endswith("Normal")
+
+
+def _wh(size: Any) -> str:
+    width, height = getattr(size, "Width", "?"), getattr(size, "Height", "?")
+    return "none" if width == 0 and height == 0 else f"{width}x{height}"
+
+
+class SnapWatch:
+    """The fit and the watcher for one window. `tick()` runs on its own
+    thread every quarter second; `on_size` runs on the window's thread."""
+
+    def __init__(
+        self,
+        window: Any,
+        *,
+        user32: Any,
+        work: Callable[[Any, int], tuple[int, int, int, int] | None] = monitor_work,
+        dotnet: Callable[[], dict[str, Any]] = _dotnet,
+        clock: Callable[[], float] = time.monotonic,
+    ) -> None:
+        self.window, self.user32, self.work, self.clock = window, user32, work, clock
+        self.net = dotnet()
+        self.form = window.native
+        self.handle = int(self.form.Handle.ToInt64())
+        self.want: tuple[int, int] | None = None
+        self.fit_said = ""
+        self._lock = threading.Lock()
+        self._sizes: list[tuple[float, tuple[int, int, int, int]]] = []
+        self._calls: list[str] = []
+        self._settled: list[tuple[int, int, int, int]] = []
+        self._pending: tuple[str, float] | None = None
+        self._probe: float | None = None
+        self.lines = 0
+        self.skipped = 0
+        self.started = False
+        b = self.form.Bounds
+        self._settled.append((b.X, b.Y, b.Width, b.Height))
+
+    # The window's thread ---------------------------------------------------
+    def on_size(self, *_args: Any) -> None:
+        """SizeChanged and LocationChanged: the time and bounds only."""
+        b = self.form.Bounds
+        with self._lock:
+            if len(self._sizes) < 256:
+                self._sizes.append((self.clock(), (b.X, b.Y, b.Width, b.Height)))
+
+    # Any thread ------------------------------------------------------------
+    def note_call(self, name: str) -> None:
+        with self._lock:
+            self._calls.append(name)
+
+    def dpi(self) -> int:
+        try:
+            return int(self.user32.GetDpiForWindow(self.handle)) or 96
+        except Exception:  # noqa: BLE001 - before Windows 10 1607
+            return 96
+
+    def _invoke(self, fn: Callable[[], None]) -> None:
+        self.form.BeginInvoke(self.net["delegate"](fn))
+
+    def fit(self, first: bool = False) -> tuple[int, int] | None:
+        """Set the smallest size (and on the first show, a size past the work
+        area back to the one asked) on the window's thread. Never raises."""
+        try:
+            dpi = self.dpi()
+            work = self.work(self.user32, self.handle)
+            want = min_size_physical(WINDOW_MIN, dpi, work)
+            was = self.form.MinimumSize
+            b = self.form.Bounds
+            normal = _is_normal(getattr(self.form, "WindowState", 0))
+            bounds = None
+            if first and normal and oversized((b.Width, b.Height), min_size_physical(WINDOW_SIZE, dpi, None), work):
+                bounds = first_bounds(WINDOW_SIZE, dpi, work)
+            size, rect, form = self.net["size"], self.net["rect"], self.form
+
+            def apply() -> None:
+                form.MinimumSize = size(*want)
+                if bounds is not None:
+                    form.Bounds = rect(*bounds)
+
+            if bounds is not None or b.Width < want[0] or b.Height < want[1]:
+                self.note_call("first size" if bounds else "smallest size")  # it will move
+            self._invoke(apply)
+            self.want = want
+            self.fit_said = (
+                f"smallest size {want[0]}x{want[1]} physical (was {_wh(was)}, dpi {dpi}, work {work})"
+                + (f"; first size {b.Width}x{b.Height} set to {bounds[2]}x{bounds[3]}" if bounds else "")
+            )
+            logger.info("app window: %s", self.fit_said)
+            return want
+        except Exception:  # noqa: BLE001 - a cosmetic fix is never worth the window
+            logger.warning("app window: could not set its smallest size", exc_info=True)
+            return None
+
+    def describe(self) -> str:
+        f = self.form
+        b = f.Bounds
+        try:
+            style = int(self.user32.GetWindowLongW(self.handle, -16)) & 0xFFFFFFFF
+        except Exception:  # noqa: BLE001
+            style = -1
+        flags = (
+            "unknown" if style < 0 else ", ".join(
+                f"{name} {'yes' if style & bit == bit else 'no'}"
+                for name, bit in (("sizing frame", WS_THICKFRAME), ("maximise box", WS_MAXIMIZEBOX), ("caption", WS_CAPTION))
+            )
+        )
+        return (
+            f"{b.Width}x{b.Height} at {b.X},{b.Y} {getattr(f, 'WindowState', '?')}; "
+            f"smallest {_wh(f.MinimumSize)}, largest {_wh(f.MaximumSize)}; "
+            f"border {getattr(f, 'FormBorderStyle', '?')}, {flags}; dpi {self.dpi()}"
+        )
+
+    def _answered(self) -> None:
+        posted = self._pending[1] if self._pending else None
+        if posted is not None:
+            self._probe = self.clock() - posted
+
+    def tick(self) -> None:
+        """Log what settled since the last tick, once the log is live."""
+        if not logger.isEnabledFor(logging.INFO):
+            return  # before the server installs the log handlers: keep it all
+        now = self.clock()
+        if not self.started:
+            self.started = True
+            logger.info("app window: %s; %s", self.fit_said or "smallest size not set", self.describe())
+        if not self._flush_probe(now):
+            return
+        with self._lock:
+            if not self._sizes or now - self._sizes[-1][0] < SETTLE:
+                return
+            sizes, calls = self._sizes, self._calls
+            self._sizes, self._calls = [], []
+        text = self._settle(sizes, calls)
+        self._pending = (text, self.clock())
+        self._invoke(self._answered)
+
+    def _flush_probe(self, now: float) -> bool:
+        """Write the last settle line once the window thread answers; False while waiting for it."""
+        if self._pending is None:
+            return True
+        text, posted = self._pending
+        if self._probe is None and now - posted < PROBE_WAIT:
+            return False
+        answer = (
+            f"answered in {self._probe * 1000:.0f} ms" if self._probe is not None
+            else f"did not answer in {PROBE_WAIT:.0f} s"
+        )
+        self._pending, self._probe = None, None
+        self._line(f"{text}; window thread {answer}")
+        return True
+
+    def _settle(self, sizes: list, calls: list) -> str:
+        """Warn on a snap Windows undid, set a drifted smallest size again, and say what settled."""
+        last = sizes[-1][1]
+        before = self._settled[-1] if self._settled else None
+        self._settled = (self._settled + [last])[-4:]
+        by_app = ", ".join(calls) if calls else "none"
+        text = f"{self.describe()}; {len(sizes)} size events; calls from this app: {by_app}"
+        tried = next((s for _t, s in sizes if s != last), None)
+        if before is not None and last == before and not calls and tried is not None:
+            logger.warning(
+                "app window: went back to %sx%s at %s,%s after %sx%s at %s,%s with no call from this app "
+                "(a snap Windows undid)", last[2], last[3], last[0], last[1], tried[2], tried[3], tried[0], tried[1],
+            )
+        ms = self.form.MinimumSize
+        if self.want is not None and (getattr(ms, "Width", None), getattr(ms, "Height", None)) != self.want:
+            text += f"; smallest size had moved to {_wh(ms)}, set again"
+            self.fit()
+        return text
+
+    def _line(self, text: str) -> None:
+        if self.lines >= MAX_LINES:
+            self.skipped += 1
+            return
+        self.lines += 1
+        logger.info("app window: %s%s", text, "; further lines are not logged" if self.lines == MAX_LINES else "")
+
+
+def wrap_calls(window: Any, note: Callable[[str], None]) -> None:
+    """Note every call this app makes that can move or size `window`."""
+    for name in WATCHED_CALLS:
+        original = getattr(window, name, None)
+        if not callable(original):
+            continue
+
+        def wrapped(*args: Any, _name: str = name, _fn: Callable[..., Any] = original, **kwargs: Any) -> Any:
+            note(_name)
+            return _fn(*args, **kwargs)
+
+        try:
+            setattr(window, name, wrapped)
+        except Exception:  # noqa: BLE001 - a window class that refuses attributes
+            logger.debug("could not watch window.%s", name, exc_info=True)
+
+
+def start(window: Any, *, user32: Any = None, run: bool = True, **kw: Any) -> SnapWatch | None:
+    """The first show on Windows: fit, subscribe the size events, start the
+    watcher thread. None off Windows or when the form is not there. Never raises."""
+    user32 = user32 if user32 is not None else _user32()
+    if user32 is None:
+        return None
+    try:
+        watch = SnapWatch(window, user32=user32, **kw)
+        watch.fit(first=True)
+        watch.form.SizeChanged += watch.on_size
+        watch.form.LocationChanged += watch.on_size
+    except Exception:  # noqa: BLE001
+        logger.warning("app window: could not watch its size", exc_info=True)
+        return None
+    pending = _calls_before_show.pop(id(window), [])
+    for name in pending:
+        watch.note_call(name)
+    _notes[id(window)] = watch.note_call
+    if run:
+        def loop() -> None:
+            while True:
+                time.sleep(0.25)
+                try:
+                    watch.tick()
+                except Exception:  # noqa: BLE001 - the log is never worth the window
+                    logger.debug("app window watch failed", exc_info=True)
+                    return
+
+        threading.Thread(target=loop, name="window-watch", daemon=True).start()
+    return watch
+
+
+_notes: dict[int, Callable[[str], None]] = {}
+_calls_before_show: dict[int, list[str]] = {}
 
 
 def follow(window: Any) -> bool:
-    """Fit the smallest size each time the window is shown (a later show may be
-    on another monitor). False when this pywebview has no `shown` event."""
+    """Wrap the window's calls and start the fit and watcher on its first show.
+    False when this pywebview has no `shown` event."""
+
+    def note(name: str) -> None:
+        to = _notes.get(id(window))
+        if to is not None:
+            to(name)
+        else:
+            _calls_before_show.setdefault(id(window), []).append(name)
+
+    wrap_calls(window, note)
+    started: list[bool] = []
+
+    def on_shown(*_a: Any) -> None:
+        if not started:
+            started.append(True)
+            start(window)
+
     try:
-        window.events.shown += lambda *_a: fit_min_size(window)
+        window.events.shown += on_shown
         return True
     except Exception:  # noqa: BLE001 - an older pywebview without window events
         logger.debug("no shown event to fit the window's smallest size on", exc_info=True)

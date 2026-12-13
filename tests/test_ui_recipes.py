@@ -6360,10 +6360,11 @@ def test_a_dot_on_the_graph_answers_with_its_hover_card():
     assert "gcHoverCardFrame(s);" in canvas
     rule = css[css.index(".graph-hovercard {") :].split("}")[0]
     assert "backdrop-filter" not in rule and "var(--modal-bg-opaque)" in rule
-    # The card may be closed and switched off (DESIGN.md): the X is its one live part.
+    # The card may be closed and switched off (DESIGN.md). It takes the pointer, so the map
+    # under it is not hit-tested (the owner, 2026-12-13: "my mouse hover still registers
+    # things behind it"); it was the X alone before.
     assert "gcHoverCardDismiss" in canvas and '"Hide this card"' in canvas
-    assert "pointer-events: auto;" in css[css.index(".graph-hovercard-close {") :].split("}")[0]
-    assert "pointer-events: none;" in rule
+    assert "pointer-events: auto;" in rule and "pointer-events: none;" not in rule
     assert "gcHoverCardOn(s)" in canvas and 'id="graph-card-on"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
@@ -8876,3 +8877,22 @@ def test_a_help_button_sits_right_after_its_words() -> None:
     extra = sorted(in_actions - HELP_IN_DOCK_ACTIONS)
     assert not extra, f"a dock's '?' goes in `.dock-identity` after its title: {extra}"
     assert "A help '?'" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_neighbouring_controls_keep_the_space_1_floor() -> None:
+    """The owner, 2026-12-13: "there are a lot of ui gap and spacing issues
+    around". DESIGN.md (Spacing) sets the floor between neighbours at
+    `--space-1`, and `scratchpad/ui-sweeps/spacing.js` measures it in CI
+    (stable.txt). These rows were at 0 to 3.2px before lane W: a settings ghost
+    button after a sibling hung into the row's gap, and the phone board bar,
+    phone header and boards tool row had their gap taken to 0 or 2px."""
+    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "The floor between neighbours is `--space-1`" in design and "spacing.js" in design
+    stable = (ROOT / "scratchpad" / "ui-sweeps" / "stable.txt").read_text(encoding="utf-8")
+    assert re.search(r"^spacing \d+s", stable, flags=re.M), "spacing.js runs in CI"
+    lazy = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
+    assert ":not(.hidden, [hidden], script, template) + button.ghost" in lazy, "only the first control on a row hangs"
+    css = "".join(p.read_text(encoding="utf-8") for p in CSS)
+    for sel in (".wb-topbar .wb-topbar-right {\n    gap: var(--space-1);", "#top-bar .header-cluster-nav {\n    gap: var(--space-1);"):
+        assert sel in css, sel
+    assert "--sidebar-toggle-lane: calc(var(--sidebar-toggle-size) + var(--space-3));" in css

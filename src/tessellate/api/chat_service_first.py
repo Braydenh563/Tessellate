@@ -379,6 +379,14 @@ def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
             or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question))
 
 
+def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
+    """A quiz, or the graph's topics: exact data, said the same with a model or none (lane Q, decision 75)."""
+    quiz = _quiz_events(req, follow, ollama_running)
+    if quiz is not None or req.skill:
+        return quiz
+    return chat_extra.topic_events(req.session, req.question or "")
+
+
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
     """What the app's own engine says before an act or a note search, when it
     answers this turn (no model, or From your notes): a study, plan or sum
@@ -386,8 +394,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if req.images_raw:
         return None
     question = req.question or ""
-    if (quiz := _quiz_events(req, follow, ollama_running)) is not None:
-        return quiz
+    if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
+        return exact
     if not _app_answers(req, ollama_running):
         return _model_on_events(req, question)
     if not req.skill:

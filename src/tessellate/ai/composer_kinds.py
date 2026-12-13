@@ -291,9 +291,12 @@ def _documents(session: Session, kind: str) -> list[dict]:
 
 def _images(session: Session, kind: str) -> list[dict]:
     from tessellate.core.database import MediaUpload
+    from tessellate.search import index_kinds
 
+    #: A picture by its stored file's extension, as the Library sorts them: a PDF upload is no image (L-chat-651).
     return [{"id": m.id, "title": m.original_name or m.filename, "made": m.created_at, "card": "image"}
-            for m in session.scalars(select(MediaUpload)).all() if not getattr(m, "board_only", False)]
+            for m in session.scalars(select(MediaUpload)).all()
+            if not getattr(m, "board_only", False) and index_kinds._media_is_image(m.filename)]  # noqa: SLF001
 
 
 def _files(session: Session, kind: str) -> list[dict]:
