@@ -249,6 +249,8 @@
 
   //: The folds are in Settings' lazy body (settings-body.js), not in the page at
   //: boot: run when it is built, or the '?' is never placed and no fold remembers.
+  //: A group a script adds after the pane was built (Windows Hello, hello-unlock.js) asks for the same two things the pane's own got.
+  window.settingsFolds = { place: wireFoldHelps, restore: restoreSettingsFolds };
   onSettingsPanes(wireFoldHelps);
   onSettingsPanes(restoreSettingsFolds);
   onSurface("settings", wireSettingsFolds);

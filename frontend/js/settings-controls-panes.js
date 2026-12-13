@@ -115,6 +115,8 @@
       tab.setAttribute("aria-current", String(tab === on));
     });
     for (const tab of tabs) {
+      //: A phone shows the glyph alone (01-forms-settings.css), so the word is the hover and long-press name too.
+      tab.title ||= tab.textContent.trim();
       tab.addEventListener("click", () => {
         const el = aim(tab);
         if (!el) return;
@@ -129,6 +131,25 @@
       if (hit && event.target.open) mark(hit);
     }, true);
     mark(tabs[0]);
+    //: Dock and row are both sticky (01-forms-settings.css): their heights are the offsets the row sticks at and a jump target stops below.
+    //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.
+    let observer = null;
+    let watched = null;
+    const stick = () => {
+      const dock = box.querySelector(":scope > .dock");
+      if (observer && dock && dock !== watched) {
+        watched = dock;
+        observer.observe(dock);
+      }
+      const dockH = dock ? dock.offsetHeight : 0;
+      box.style.setProperty("--pane-dock-h", `${dockH}px`);
+      box.style.setProperty("--pane-stick-h", `${dockH + nav.offsetHeight}px`);
+    };
+    if (typeof ResizeObserver === "function") {
+      observer = new ResizeObserver(stick);
+      observer.observe(nav);
+    }
+    stick();
   }
 
   //: The Pop out button at the top of Settings, Appearance: the same controls in

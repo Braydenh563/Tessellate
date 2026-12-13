@@ -418,6 +418,8 @@ FALLBACK_ALLOWED = {
     "--chip-bg",
     "--bar-scale",
     "--wb-map-edge-colour",
+    "--pane-dock-h",  # set by ensurePaneTabs (settings-controls-panes.js) from measured heights; 0px is a pane with no dock or row
+    "--pane-stick-h",  # same writer: dock plus jump row
     "--desk-wave",  # set inline per frame by scripts/render_desk_frames.js only; the fallback is the idle wave
 }
 

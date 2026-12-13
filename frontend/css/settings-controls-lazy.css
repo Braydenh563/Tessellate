@@ -724,13 +724,19 @@
   margin-inline-end: calc(-1 * var(--space-2));
 }
 
-/* A fold head carrying a '?' is as wide as its words and the '?', not the
-   row. The '?' sits right after the words (DESIGN.md, "A help '?'"), so on a
-   full-width head whose words end near the middle it covered the head's own
-   centre, and a tap there opened the help, not the fold (here, with settings-sections.js, which places it; CI touch.js at 390
-   in DejaVu Sans: "Status bar" and "Web clipper", 0.8 and 12.6px over). The
-   ID outranks `#settings-modal .settings-group > summary` (`width: auto`). */
-#settings-modal .fold-help-wrap > details > summary:not(.icon-only):not(.icon-button):has(> .help-head > .fold-help-slot) {
-  width: fit-content;
-  max-width: 100%;
+/* **A fold head is the row's full width, its '?' at the head's end** (the owner,
+   2026-12-13: "these arent 100% width like the others"; 214, 253 and 164px
+   against 724 at 1440). The '?' was right after the words, so a full-width head
+   whose words ended near the middle had its own centre under the '?' (touch.js
+   at 390), and the head was made `fit-content` to dodge that. The slot is
+   pushed to the end instead (`margin-inline-start: auto`): the '?' is 2rem
+   wide at the head's edge, the centre tap is the fold's, and every head is
+   one width. settings-sections.js (`placeFoldHelp`) draws the button over it. */
+#settings-modal .fold-help-wrap > details > summary > .help-head > .fold-help-slot {
+  margin-inline-start: auto;
+}
+/* A group hidden by script (`.hidden` on the fold) takes its '?' with it: the
+   button is the wrapper's, not the fold's. */
+.fold-help-wrap:has(> details.hidden) > .fold-help {
+  display: none;
 }
