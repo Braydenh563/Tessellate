@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Ask and Chat: a quoted Try "..." question in an answer is a button that asks it, the offered follow-ups are no longer dropped on composed turns, and a hello or what can you do? offers questions about your own top categories and tags (Ask "what can u do?" chips 0 to 3, inline button 1; INBOX 1900).
 - Composer: the week listing in detail says a headed note as its lines, without "##" or bullet marks, and a title-less note that ends in a stop gets no second one (L-chat-624).
 - Notes: once the pointer has reached a note's Edit button and the engine is in, the edit form's editor is mounted once off screen in an idle slot and taken down, so the first open does not pay the first view (4x CPU, a 4 s hover, interleaved: first open median 1,289 ms over 7 runs to 1,154 over 8, worst long task 401 to 465 ms to 293 to 405). L-general-465.
 - Notes: a search that changes the title's count no longer drops what the dock learnt about its folds; it files it by content and takes it back when the content returns, so clearing a search and searching again skip the full fit (two type-and-clear rounds at 4x CPU: full fits 5 to 7, 104 to 151 ms, to 2, 19 to 37 ms, both on the first count seen). L-general-509.

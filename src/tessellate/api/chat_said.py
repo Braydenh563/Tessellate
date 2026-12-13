@@ -26,7 +26,7 @@ from tessellate.ai import composer_frame, composer_read, reading
 from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.entry import manager
-from tessellate.api import chat_extra
+from tessellate.api import chat_extra, chat_recent
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
 from tessellate.core import clock, deps, private_turn
@@ -342,8 +342,12 @@ def _capability_answer(req: _StreamRequest, ollama_running: bool, voice: str) ->
     except Exception:  # noqa: BLE001  # an unreadable preference is off
         web = False
     recent, seed = _reply_seed(req)
+    try:
+        subject = (chat_recent.own_subjects(req.session, 1) or [""])[0]
+    except Exception:  # noqa: BLE001  # an unreadable notebook keeps the sample line
+        subject = ""
     return capability.answer(req.question, prefs={"web_search_enabled": web}, model_running=ollama_running,
-                             voice=voice, recent=recent, seed=seed)
+                             voice=voice, recent=recent, seed=seed, subject=subject)
 
 
 def _app_answers(req: _StreamRequest, ollama_running: bool) -> bool:
@@ -1004,7 +1008,7 @@ def _composed_lines(req: _StreamRequest, events: list[dict]) -> list[str]:
     composed (the Ask box labels it "Composed from your notes, no AI"), the
     events, done."""
     meta = meta_event(search_mode="command", ollama_running=bool(req.ollama.is_running()), composed=True)
-    events = events if req.skill else composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history).apply(events)
+    events = events if req.skill else composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), history=req.history, own=lambda: chat_recent.own_asks(req.session)).apply(events)
     return [json.dumps(e) + "\n" for e in ({"type": "status", "stage": "searching"}, meta, *events, {"type": "done"})]
 
 

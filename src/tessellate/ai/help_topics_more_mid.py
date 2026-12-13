@@ -749,9 +749,9 @@ MID_TOPICS.extend(
                 "says that is all your notes hold. When one word means two "
                 "things in your notes (python the code, python the snake), "
                 "the answer takes the newer and offers one chip for the other. A "
-                "question the answer itself suggests (ask me \"...\") joins "
-                "them as a button that asks it. A chip that reads Open "
-                "“title” opens that note or document at once, with or "
+                "question the answer itself suggests (ask me \"...\", Try \"...\") joins them, and its quoted words in "
+                "the answer are a button that asks it too. After a hello or what can you do?, the chips ask about your "
+                "own most used categories and tags. A chip that reads Open “title” opens that note or document at once, with or "
                 "without a model, and so does typing it."
             ),
             "badge": {"label": "Chat", "tab": "chat"},

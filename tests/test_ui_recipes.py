@@ -8801,3 +8801,12 @@ def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
     assert "group % cols" in notes
     for text in (notes, library):
         assert "CARD_MIN_REM * " in text
+
+
+def test_a_quoted_question_is_a_linklike_ask() -> None:
+    """DESIGN.md, "A question an answer quotes": one builder, plain tier, both surfaces."""
+    js = app_js_text()
+    assert len(re.findall(r'className: "linklike answer-ask"', js)) == 1, "one builder: AnswerKit.askableQuotes"
+    owners = {p.name for p in (Path(__file__).resolve().parents[1] / "frontend" / "js").glob("*.js") if "answer-ask" in p.read_text(encoding="utf-8")}
+    assert owners == {"answer-kit.js"}, owners
+    assert "askableQuotes(body, picks, send)" in js and 'AnswerKit.askableQuotes($("ai-answer")' in js, "Chat and Ask both draw it"
