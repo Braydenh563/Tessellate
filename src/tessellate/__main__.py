@@ -113,9 +113,8 @@ _LOCALHOST_VERDICT: dict[int, bool] = {}
 
 
 def _localhost_works(port: int) -> bool:
-    """True when `localhost` is loopback only and this server answers there.
-    Some machines map `localhost` elsewhere (a hosts file, a VPN, a proxy); the
-    window then falls back to 127.0.0.1 for that launch. Logs why."""
+    """True when `localhost` is loopback only and this server answers there. Some machines map it
+    elsewhere (a hosts file, a VPN, a proxy); the window then uses 127.0.0.1 for that launch. Logs why."""
     if port in _LOCALHOST_VERDICT:
         return _LOCALHOST_VERDICT[port]
     import http.client
@@ -127,11 +126,8 @@ def _localhost_works(port: int) -> bool:
         addrs = {info[4][0] for info in socket.getaddrinfo("localhost", port, proto=socket.IPPROTO_TCP)}
         if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_loopback for a in addrs):
             ok, why = False, f"localhost resolves to {sorted(addrs)}, not loopback"
-        # The server binds HOST (IPv4) only. Windows lists ::1 first, and a
-        # refused connect there takes about 2 s, so dialling the name timed
-        # out (owner log, v0.8.0). Dial the IPv4 loopback it resolves to, as
-        # the browser's own fallback does, and ask for `localhost` by name.
-        dial = next((a for a in sorted(addrs) if ":" not in a), "")
+        # The server binds IPv4 only; Windows tries ::1 first and a refused connect takes 2 s (owner log, v0.8.0).
+        dial = next((a for a in sorted(addrs) if ":" not in a), "")  # the browser's fallback, Host: localhost
         if ok and not dial:
             ok, why = False, f"localhost resolves to {sorted(addrs)}, no IPv4 loopback"
     except (OSError, ValueError) as error:
