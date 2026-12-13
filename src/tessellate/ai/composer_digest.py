@@ -175,7 +175,7 @@ def _say_list(out: _Out, lead: Fact, items: list[str], today: date, question: st
         out.closing.append(PHRASES["none_own"])
 
 
-def _from_name(lead: Fact, body: str, today: date) -> str:
+def _from_name(lead: Fact, body: str, today: date, question: str = "") -> str:
     """"From your Psych lecture note, 21 October: ...": a heading the note
     gives itself names the note; a label the answer gave the fact ("How it
     went") does not. "" when the note is named by the very words said ("From
@@ -191,7 +191,9 @@ def _from_name(lead: Fact, body: str, today: date) -> str:
     if lead.label.strip().capitalize() in _DAY_NAMES:
         #: "Sunday: call Mum" is the note's own Sunday, not the day it was written (round 1 D8: "today: call Mum").
         day = f", on {lead.label.strip()}"
-    return f"From {name}{day}: {body}."
+    #: A titled note's line label is said with its line, "Newton's second law" not lost, unless asked ("my Q2 goals"; L-chat-625).
+    own = f", {lead.label}" if lead.view.titled and not _label_names(lead.label, lead.view) and not set(lead.label.lower().split()) & set(question.lower().split()) else ""
+    return f"From {name}{day}{own}: {body}."
 
 
 _PRONOUN_SAID = lazy_compile(r"(?:he|she|it)\s+(?=(?:is|was|will|has|had|[a-z]{3,}s)\b)(?!also\b|then\b|still\b)", re.I)
@@ -220,8 +222,8 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
     if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None and not any(_CLAUSE_PART.match(i) for i in (body, *items[1:])):
         _say_list(out, lead, items, today, question)
-    elif _from_name(lead, body, today):
-        out.lines.append(_from_name(lead, body, today))
+    elif said := _from_name(lead, body, today, question):
+        out.lines.append(said)
     else:
         out.lines.append(_from_source(lead.view, body[0].upper() + body[1:], today))
     out.rows.append(_row(body, lead))
