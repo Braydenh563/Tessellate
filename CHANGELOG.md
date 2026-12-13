@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat: "run the skill" is the Guide's walk-through with its buttons again when notes happen to say "skill"; a note answers a how-to only when the words asked are not the tool's own name.
 - Chat: a period recap's "what happened" lead no longer takes a sentence-opening "Thinking" for a name, so "summarise my week" leads with what happened, not a book title or a plan.
 - Chat: "summarise my notes on Tom" widens a one-note match only to notes tagged with what the subject names, so it no longer lists every note in the category (tomatoes, annual, kimchi).
 - Notes: once the pointer has reached a note's Edit button and the engine is in, the edit form's editor is mounted once off screen in an idle slot and taken down, so the first open does not pay the first view (4x CPU, a 4 s hover, interleaved: first open median 1,289 ms over 7 runs to 1,154 over 8, worst long task 401 to 465 ms to 293 to 405). L-general-465.
