@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9731, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14047, test files 4170, tests 29112, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9742, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14073, test files 4171, tests 29123, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9731)
+## Frontend functions (9742)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8690,6 +8690,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `replyStatsPanel` | frontend/js/reply-kit.js:297 |
 | `replyTimelinePanel` | frontend/js/reply-kit.js:331 |
 
+### frontend/js/reply-layout.js (11)
+
+| Name | File:line |
+|---|---|
+| `cardsBody` | frontend/js/reply-layout.js:79 |
+| `el` | frontend/js/reply-layout.js:11 |
+| `figure` | frontend/js/reply-layout.js:17 |
+| `formatLayoutDate` | frontend/js/reply-layout.js:120 |
+| `noteButton` | frontend/js/reply-layout.js:20 |
+| `openNote` | frontend/js/reply-layout.js:18 |
+| `recordBody` | frontend/js/reply-layout.js:114 |
+| `replyLayoutPanel` | frontend/js/reply-layout.js:127 |
+| `tableBody` | frontend/js/reply-layout.js:46 |
+| `tilesBody` | frontend/js/reply-layout.js:29 |
+| `timelineBody` | frontend/js/reply-layout.js:103 |
+
 ### frontend/js/reveal-targets.js (21)
 
 | Name | File:line |
@@ -16421,7 +16437,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quick-access-lazy.css | 105 |
 | frontend/css/quickadd-lazy.css | 35 |
 | frontend/css/recovery-lazy.css | 112 |
-| frontend/css/reply-kit-lazy.css | 968 |
+| frontend/css/reply-kit-lazy.css | 1036 |
 | frontend/css/reveal-lazy.css | 19 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
@@ -17250,7 +17266,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14047)
+## Backend modules (14073)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17668,6 +17684,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read` | src/tessellate/ai/answer_brevity.py:43 |
 | `shape_text` | src/tessellate/ai/answer_brevity.py:92 |
 | `shaped` | src/tessellate/ai/answer_brevity.py:109 |
+
+### src/tessellate/ai/answer_layout.py (19)
+
+| Name | File:line |
+|---|---|
+| `_cards` | src/tessellate/ai/answer_layout.py:91 |
+| `_cell` | src/tessellate/ai/answer_layout.py:57 |
+| `_columns` | src/tessellate/ai/answer_layout.py:76 |
+| `_dicts` | src/tessellate/ai/answer_layout.py:72 |
+| `_id` | src/tessellate/ai/answer_layout.py:63 |
+| `_record` | src/tessellate/ai/answer_layout.py:99 |
+| `_table` | src/tessellate/ai/answer_layout.py:85 |
+| `_table_lines` | src/tessellate/ai/answer_layout.py:118 |
+| `_text` | src/tessellate/ai/answer_layout.py:68 |
+| `_tiles` | src/tessellate/ai/answer_layout.py:81 |
+| `_timeline` | src/tessellate/ai/answer_layout.py:95 |
+| `cards` | src/tessellate/ai/answer_layout.py:45 |
+| `clean` | src/tessellate/ai/answer_layout.py:107 |
+| `event` | src/tessellate/ai/answer_layout.py:32 |
+| `plain` | src/tessellate/ai/answer_layout.py:133 |
+| `record` | src/tessellate/ai/answer_layout.py:53 |
+| `table` | src/tessellate/ai/answer_layout.py:41 |
+| `tiles` | src/tessellate/ai/answer_layout.py:37 |
+| `timeline` | src/tessellate/ai/answer_layout.py:49 |
 
 ### src/tessellate/ai/answer_trim.py (5)
 
@@ -22629,9 +22669,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1326 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1320 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1484 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1338 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1332 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1496 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -26841,6 +26881,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `replied` | src/tessellate/api/chat_held.py:156 |
 | `shaped` | src/tessellate/api/chat_held.py:163 |
 
+### src/tessellate/api/chat_layout.py (5)
+
+| Name | File:line |
+|---|---|
+| `_cards` | src/tessellate/api/chat_layout.py:46 |
+| `_meta` | src/tessellate/api/chat_layout.py:39 |
+| `_table` | src/tessellate/api/chat_layout.py:30 |
+| `layout_events` | src/tessellate/api/chat_layout.py:74 |
+| `layout_for` | src/tessellate/api/chat_layout.py:62 |
+
 ### src/tessellate/api/chat_meta.py (3)
 
 | Name | File:line |
@@ -27286,10 +27336,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_web_pref_on` | src/tessellate/api/chat_web.py:72 |
 | `nothing_found_meta` | src/tessellate/api/chat_web.py:117 |
 
-### src/tessellate/api/conversation_drawn.py (2)
+### src/tessellate/api/conversation_drawn.py (4)
 
 | Name | File:line |
 |---|---|
+| `_layout` | src/tessellate/api/conversation_drawn.py:66 |
+| `_timeline` | src/tessellate/api/conversation_drawn.py:43 |
 | `chart_field` | src/tessellate/api/conversation_drawn.py:8 |
 | `panels_field` | src/tessellate/api/conversation_drawn.py:33 |
 
@@ -35921,7 +35973,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29112)
+## Tests (29123)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -35999,6 +36051,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_answer_days_by_locale.py | 3 |
 | tests/test_answer_foot_b2.py | 13 |
 | tests/test_answer_foot_disclosure_1696.py | 2 |
+| tests/test_answer_layout_633.py | 9 |
 | tests/test_answer_length_l161.py | 6 |
 | tests/test_answer_never_folded.py | 16 |
 | tests/test_answer_not_right_e59.py | 8 |
@@ -38290,7 +38343,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_malloc_arena_cap.py | 2 |
 | tests/test_manage_lists_504.py | 5 |
 | tests/test_manual_entry_points.py | 3 |
-| tests/test_manual_parity.py | 49 |
+| tests/test_manual_parity.py | 50 |
 | tests/test_manual_print_output.py | 2 |
 | tests/test_map_actions_clear_of_label.py | 1 |
 | tests/test_map_add_speed.py | 10 |
@@ -39705,7 +39758,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 338 |
+| tests/test_ui_recipes.py | 339 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
@@ -40523,12 +40576,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:889 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4350 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4095 |
-| Needs hardware | docs/roadmap/LEDGER.md:75 |
+| Needs hardware | docs/roadmap/LEDGER.md:83 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:70 |
+| Owner calls | docs/roadmap/LEDGER.md:78 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4267 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3984 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4418 |
@@ -40710,7 +40763,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:80 |
+| Plan session briefs | docs/roadmap/LEDGER.md:88 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:618 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2565 |
@@ -40772,25 +40825,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:28 |
-| chat | docs/roadmap/LEDGER.md:96 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:180 |
-| documents | docs/roadmap/LEDGER.md:52 |
-| documents | docs/roadmap/LEDGER.md:120 |
-| general | docs/roadmap/LEDGER.md:64 |
+| chat | docs/roadmap/LEDGER.md:104 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:188 |
+| documents | docs/roadmap/LEDGER.md:60 |
+| documents | docs/roadmap/LEDGER.md:128 |
+| general | docs/roadmap/LEDGER.md:72 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:84 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:192 |
+| graph | docs/roadmap/LEDGER.md:92 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:200 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4112 |
-| mindmap | docs/roadmap/LEDGER.md:54 |
-| mindmap | docs/roadmap/LEDGER.md:132 |
-| timeline | docs/roadmap/LEDGER.md:58 |
-| timeline | docs/roadmap/LEDGER.md:156 |
-| ui-modernisation | docs/roadmap/LEDGER.md:56 |
-| ui-modernisation | docs/roadmap/LEDGER.md:144 |
-| whiteboard | docs/roadmap/LEDGER.md:50 |
-| whiteboard | docs/roadmap/LEDGER.md:108 |
-| world-class | docs/roadmap/LEDGER.md:60 |
-| world-class | docs/roadmap/LEDGER.md:168 |
+| mindmap | docs/roadmap/LEDGER.md:62 |
+| mindmap | docs/roadmap/LEDGER.md:140 |
+| timeline | docs/roadmap/LEDGER.md:66 |
+| timeline | docs/roadmap/LEDGER.md:164 |
+| ui-modernisation | docs/roadmap/LEDGER.md:64 |
+| ui-modernisation | docs/roadmap/LEDGER.md:152 |
+| whiteboard | docs/roadmap/LEDGER.md:58 |
+| whiteboard | docs/roadmap/LEDGER.md:116 |
+| world-class | docs/roadmap/LEDGER.md:68 |
+| world-class | docs/roadmap/LEDGER.md:176 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2733 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2784 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2891 |
