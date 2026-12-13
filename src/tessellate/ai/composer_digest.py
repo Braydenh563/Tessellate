@@ -38,7 +38,7 @@ from datetime import date, datetime, timedelta
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
-from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_event_verdict, factgraph
+from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
 from tessellate.ai import recognise as recogniser, recognise_questions
@@ -661,12 +661,12 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
         rest = _single_count(out, lead, facts, members, question, today)
     elif _heard_heading(lead):
         rest = _single_heading(out, lead, rest, today)
+    elif composer_digest_members.said_whole(out, lead, rest, _your_note, _row):
+        rest = []
     else:
         _say_fact(out, lead, today, question)
         rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
-        #: "the skeleton joke" is that one, not the noodle joke listed under it.
-        stems = set(_subject(question))
-        if stems - composer_jokes.context_stems() and composer_jokes.pick([lead], stems) is lead:
+        if composer_jokes.names_only(lead, set(_subject(question))):
             rest = []
     _lines(out, rest, LINES.get(kind, 2))
     _single_close(out, kind, rest, members, question)

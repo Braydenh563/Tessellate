@@ -230,6 +230,11 @@
   //: `at`: a board point to put the copy's middle on (a drag from the arrow to empty space, which opened the shape
   //: picker and took its first row); else one step along the arrow.
   async function wbCloneConnect(dirName, at = null) {
+    //: **Not on a map** (L-mindmap-34): a tree grows by its branches, so the selection stays and the toast says how.
+    if (wbIsMap()) {
+      toast("A mind map does not copy and join. Tab adds a child, Enter a sibling.");
+      return;
+    }
     const source = wbCloneSource();
     const dir = WB_CLONE_DIRS[dirName];
     if (!source || !dir) {

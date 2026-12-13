@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope, persona_vary, realise
+from tessellate.ai import app_howto, composer_realise_check, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope, persona_vary, realise
 from tessellate.ai import (
     validate,
 )
@@ -148,6 +148,7 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     current, older = _current_notes(req, prepared["notes"])
     answer = lambda f, r: _path_walk(req, current, today) or _open_note_answer(req, f, current, today) or _digest_for(req, prepared, f, current, r, today) or _compose_for(req, prepared, f, current, today)  # noqa: E731
     result, follow = _not_again(answer, follow, restated, req)
+    composer_realise_check.mend(result)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
         #: Nothing left unsaid: say so, with how much there is (B8).
@@ -270,7 +271,8 @@ def _app_howto_events(req: _StreamRequest, result: dict, follow) -> list | None:
     backing up") is the Guide's steps and a button that opens or runs it, not the notes that
     share its words (`app_howto`, the owner 2026-12-07). A help answer is already the app's."""
     howto = None if follow or result.get("shape") == "help" else app_howto.answer(req.question or "")
-    if howto is None:
+    #: A note that says every word asked answers it, not the Guide (L-chat-480).
+    if howto is None or app_howto.notes_say(req.question or "", [*_cited_titles(req.session, result), *(str(r.get("sentence") or "") for r in result.get("grounding") or ())]):
         return None
     #: Exact and empty: the Guide's words are the app's, never matched to a note after the fact.
     cites = {"type": "grounding", "sentences": [], "next": [], "support": grounding.composed_support(None, []), "exact": True}
@@ -354,7 +356,9 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
     """"what's the capital of France" found nothing: the world, said so, not "nothing about capital". "What is this" is the open note (audit 1031 C11); a help answer is the app's own (L-chat-182)."""
-    world = missed and not follow and result.get("shape") != "help" and personal.general(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
+    #: "which came first" under three words after a framed answer leans on it, never the world (L-chat-479).
+    framed = len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
+    world = missed and not follow and not framed and result.get("shape") != "help" and personal.general(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
     return personal.general_reply(_web_allowed(req), web_pref=_web_pref_on(), by_choice=req.body.answer_from == "notes" and req.ollama.is_running()) if world else ""
 
 

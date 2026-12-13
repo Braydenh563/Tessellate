@@ -17,12 +17,14 @@ from tessellate.ai import (
     composer_ask,
     composer_frame,
     composer_property,
+    composer_subject,
     factgraph, filed_name,
     realise,
     recognise as recogniser, recognise_questions,
     when as when_words,
 )
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
+from tessellate.ai.composer_subject import as_you as _as_you, did as _did  # noqa: F401  # `composer_digest_tense` reads both here
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate import data
 from tessellate.core.lazyre import lazy_compile
@@ -557,11 +559,6 @@ _PREFIX = _LIST_PREFIX
 _TIME_LABEL = re.compile(r"^((?:this|next|last) (?:semester|term|year|month|week|weekend)),?\s+(.+)$", re.I)
 _ACTION = re.compile(r"(?:^|,\s*|;\s*|\band\s+)((?:ask|call|email|text|book|buy|order|read|check|remember to|pay|send|bring)\b[^.;,]*)$", re.I)
 _STILL_TO = re.compile(r"\b([a-z]+(?: [a-z]+)?) (?:are |is )?still to (book|buy|pay|do|send|order|sort)\b", re.I)
-_PAST_START = lazy_compile(
-    r"^(went|hit|got|saw|had|did|made|tried|watched|closed|opened|finished|started|played|bought|ate|met|"
-    r"wrote|ran|walked|visited|spent|called|rang|rung|booked|fixed|cooked|cleaned|learnt|took)\b",
-    re.I,
-)
 _RATING = re.compile(r"\b(\d+(?:\.\d+)?)\s*(?:out of|/)\s*(10|5|100)\b", re.I)
 _WORK = re.compile(r"^(?:watched|saw|read|played|finished|listened to)\s+(.+?)\.?$", re.I)
 _GOOD = lazy_compile(r"\b(incredible|amazing|great|loved|love|brilliant|beautiful|fun|good|excellent|fantastic|enjoyed|perfect)\b", re.I)
@@ -967,37 +964,6 @@ def _title_only(view) -> bool:  # noqa: ANN001
 #: A diary line's "-ing" start is what the writer was doing then, but only
 #: before a lower-case word: "Thinking, Fast and Slow" is a book (C39).
 _DOING_NOW = lazy_compile(r"^(?:thinking|planning|looking|hoping|considering|saving up|trying|learning|getting into)\s+(?=[a-z])", re.I)
-#: "-ed" words that describe the writer rather than say what they did.
-_FELT = frozenset("""
-tired bored excited scared stressed worried interested pleased relieved annoyed surprised confused exhausted motivated
-inspired determined frustrated disappointed amazed impressed satisfied overwhelmed embarrassed delighted thrilled shocked
-married engaged injured hooked obsessed sorted done prepared organised organized sunburned sunburnt
-""".split())
-
-
-#: "Booked for 18 December at 10:30", "Moved to Thursday": the thing set for a day, not the writer's act (L-chat-474).
-_SET_FOR = lazy_compile(r"^[a-z]+ed\s+(?:in\s+)?(?:for|to)\s+(?:the\s+|next\s+|this\s+)?(?:\d|(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|today\b|tomorrow\b|tonight\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b)", re.I)
-
-
-def _as_you(text: str) -> str:
-    """A note's own past-tense start said as "you ...": "Rung mum" is "you rang mum" (the participle is the
-    British note-taker's short form, never the you-form)."""
-    return "you " + re.sub(r"^rung\b", "rang", text[:1].lower() + text[1:])
-
-
-def _did(word: str) -> bool:
-    """What the writer did ("Baked"): a listed past verb, or an "-ed" dictionary word not a feeling."""
-    low = word.lower()
-    if _PAST_START.match(low):
-        return True
-    known = _dictionary()
-    if not re.fullmatch(r"[a-z]{3,}ed", low) or low.endswith("eed") or low in _FELT or not known:
-        return False
-    #: "baked", "repotted": the word or its stem ("bake", "repot") is English.
-    return any(w in known for w in (low, low[:-1], low[:-2], low[:-3]))
-
-
-_WEATHER_VERBS = frozenset("rained snowed poured drizzled hailed stormed thundered sleeted misted".split())
 
 
 def _fresh(written: date | None) -> bool:
@@ -1016,15 +982,15 @@ def _second_person(text: str, written: date | None = None) -> str:
         #: or still is when the note is recent.
         return ("you're " if _fresh(written) else "you were ") + text[0].lower() + text[1:]
     first = re.match(r"[A-Za-z]+", text)
-    if first and first.group(0).lower() in _WEATHER_VERBS:
+    if first and first.group(0).lower() in composer_subject.WEATHER_VERBS:
         #: "Rained all day, baked banana bread": the weather did the first, the
         #: writer the rest (audit 1031 C13).
         head, comma, rest = text.partition(",")
         rest = rest.strip()
         text = "it " + head[0].lower() + head[1:] + (f", and you {rest[0].lower() + rest[1:]}" if comma and rest and not rest.lower().startswith(("and ", "but ")) else (", " + rest if rest else ""))
     #: "Refined, non-corny pickup lines" describes its subject, it is no act (L-chat-379).
-    elif first and _did(first.group(0)) and not _SET_FOR.match(text) and not ((nx := re.match(r"[A-Za-z]+,\s*([\w-]+)", text)) and not _did(nx[1]) and nx[1].lower() not in FUNCTION_WORDS):
-        text = _as_you(text)
+    elif composer_subject.subjectless(text):
+        text = "y" + composer_subject.give_subject(text)[1:]
     return text
 
 

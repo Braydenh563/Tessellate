@@ -671,7 +671,7 @@ MID_TOPICS: list[dict] = [
             "builds one from that note: its title in the centre, its headings and "
             "lists as branches. In Chat, an answer's Mind map this and the chat menu's "
             "Make a mind map of this chat do the same for the answer or the whole "
-            "conversation. Tab adds a child, Enter a sibling, and dragging a topic "
+            "conversation. Tab adds a child, Enter a sibling (the board's copy and join, Alt+Shift and an arrow, only says so here), and dragging a topic "
             "onto another moves its whole branch (onto Drop here to delete, at "
             "the foot, deletes the topic and its branch); let go between two of "
             "its siblings, at the line that shows, and it takes that place. Right-click a topic for the "

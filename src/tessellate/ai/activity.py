@@ -26,7 +26,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import question_noise, realise
+from tessellate.ai import question_noise, realise, review_happened
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
 from tessellate.ai import when as when_words
@@ -158,10 +158,14 @@ _RECAP = re.compile(
 
 def as_recap(text: str) -> str:
     """A request to summarise a bare period, put as the question it is: "what
-    did I do this week"; any other text as it came."""
+    did I do this week"; any other text as it came. A length wish around it
+    ("briefly, summarise my week", the "shorter" follow-on) stays said around
+    the recap (L-chat-479)."""
+    asked = text
+    before, text, after = _length_wish(text)
     found = _RECAP.match(text) if len(text) <= 200 else None
     if not found:
-        return text
+        return asked
     # The trailing marks are cut here, not in the pattern: a lazy span before
     # "\W*$" backtracks polynomially on a run of spaces (CodeQL).
     span = " ".join(found.group("span").split())
@@ -173,8 +177,21 @@ def as_recap(text: str) -> str:
     for said in (span, f"this {span}", f"in {span}"):
         times = when_words.find(said)
         if times and times[0][2].lower() == said.lower():
-            return f"what did I do {said}"
-    return text
+            return f"{before}what did I do {said}{after}"
+    return asked
+
+
+_WISH_BEFORE = ("briefly, ", "briefly ", "in short, ", "quickly, ")
+_WISH_AFTER = (" in detail", " in more detail", " in full", " briefly", " as bullet points", " as bullets", " as a list")
+
+
+def _length_wish(text: str) -> tuple[str, str, str]:
+    """(wish before, the ask, wish after): string ends, never a lazy pattern (CodeQL)."""
+    low = text.lower()
+    before = next((w for w in _WISH_BEFORE if low.startswith(w)), "")
+    core = text[len(before):].rstrip(" ?.!")
+    after = next((w for w in _WISH_AFTER if core.lower().endswith(w)), "")
+    return text[: len(before)], core[: len(core) - len(after)], core[len(core) - len(after):] if after else ""
 
 
 def read(question: str, today: date) -> Asked | None:
@@ -191,7 +208,7 @@ def read(question: str, today: date) -> Asked | None:
 def _read_windowed(question: str, today: date) -> Asked | None:
     """The window, the doing and the kinds of an own-activity question, or
     None when it is not one (no window, no doing, or a subject named)."""
-    text = as_recap((question or "").strip())
+    text = _length_wish(as_recap((question or "").strip()))[1]
     if not text or len(text) > 200:
         return None
     #: "What is on 14 August" with the day gone asks what that day held, in the
@@ -725,11 +742,11 @@ def _theme_lines(session: Session, rows: list[tuple]) -> list[str] | None:
 
 
 def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | None:
-    """A "what did I do" over more than a week, said by theme, then what else changed (L-chat-337)."""
+    """A "what did I do" over a week said by theme, then what else changed, reminders set as a count (L-chat-337, 485)."""
     if asked.verb != "all" or (asked.end - asked.start).days + 1 < _THEME_MIN_DAYS:
         return None
     themed = _theme_lines(session, rows)
-    other = [_clause(r[1], r[2], r[3]) for r in rows if not (r[1] == "made" and r[2] == "note")]
+    other = [_clause(r[1], r[2], r[3]) for r in rows if r[2] != "reminder" and not (r[1] == "made" and r[2] == "note")] + [f"set {_n(n)} reminder{'s' * (n > 1)}" for n in [sum(r[1:3] == ("made", "reminder") for r in rows)] if n]
     if themed and other:
         themed.append("- **Also changed:** " + "; ".join(other[:_PER_DAY]) + (f"; and {_n(len(other) - _PER_DAY)} more" if len(other) > _PER_DAY else "") + ".")
     return themed
@@ -754,7 +771,7 @@ def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
     themed = _themed(session, rows, asked)
-    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
+    lines = [*review_happened.recap_lead(session, rows, _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
     if len(rows) > _LIMIT and not themed:

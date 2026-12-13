@@ -273,9 +273,9 @@ _BULK_DELETE = re.compile(
 
 
 def _last_frame(req: _StreamRequest) -> dict:
-    """The frame the last answer was sent with (`composer_dialogue.turn_frame`), or {}."""
-    frame = ((req.history or [{}])[-1] or {}).get("frame")
-    return frame if isinstance(frame, dict) else {}
+    """The frame the last answer was sent with (`composer_dialogue.turn_frame`), or {}. A
+    reply with no frame between ("are you sure") keeps the one before it (L-chat-479)."""
+    return next((t["frame"] for t in reversed((req.history or [])[-3:]) if isinstance((t or {}).get("frame"), dict)), {})
 
 
 def _last_frame_lead(req: _StreamRequest) -> list[int]:
