@@ -126,7 +126,7 @@ def _say(q: Query, fetch: Fetch, today: date) -> str | None:
     shaped, src = _shaped(text, _period(q, today), SOURCE)
     if shaped.pick == "next":
         res = composer_query.run(replace(shaped, pick="first"), {SOURCE.name: src}, fetch, today)
-        return res.text.replace("Your first reminder", "Your next reminder", 1) if res.rows else "You have no reminders still to come."
+        return res.text.replace("Your first reminder", "Your next reminder", 1) if res.rows else "You have no reminders waiting."  # the reminders readers' one empty line (realise, tool_say)
     said = composer_query.run(shaped, {SOURCE.name: src}, fetch, today).text
     if shaped.pick and src.when == "made":
         said = said.replace(f"Your {shaped.pick} reminder", f"The {shaped.pick} reminder you made", 1)

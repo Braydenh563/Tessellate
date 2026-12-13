@@ -429,7 +429,9 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     rest = _period(text, today)[3]
     limit, end = _limit(rest)
     sort, direction, one_by = _ordered(rest, src, limit, end)
-    order = base.order or ("oldest" if end in ("first", "oldest", "earliest") else "newest" if end else "")
+    only = base.only or _only(rest, src)
+    #: "my next two reminders": the ones still to come, soonest first, not the newest made.
+    order = base.order or ("oldest" if end in ("first", "oldest", "earliest") or (limit and only == "upcoming") else "newest" if end else "")
     pick = one_by or ("" if (limit or sort) else base.pick)
     agg = _agg(rest)
     wheres = _wheres(rest, src)
@@ -438,7 +440,7 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     return Query(**{**base.__dict__, "table": src.name, "listed": listed, "order": order, "pick": pick, "limit": limit, "offset": _offset(rest),
                     "sort": sort, "direction": direction, "agg": agg, "group": _group(rest, src), "join": _joins(rest, src, others),
                     "where": tuple(wheres), "subject": _clean(subject_said), "meaning": bool(_MEANING.search(rest)) or bool(subject_said),
-                    "only": base.only or _only(rest, src), "text": text})
+                    "only": only, "text": text})
 
 
 def _clean(said: str) -> str:

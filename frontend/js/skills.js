@@ -630,6 +630,7 @@ function enterSelectMode() {
   fillBatchMore("timeline-batch-more-host");
   updateBatchCount();
   show("batch-bar");
+  $("browse").classList.add("selecting");
   setActiveChoice($("select-btn"), true);
   // The table's tick column only exists while the mode is on, so entering or
   // leaving the mode is a repaint of it. Measured the other way: after a bulk
@@ -644,6 +645,7 @@ function exitSelectMode() {
   restoreFocusTo(() => ($("select-btn").offsetParent ? $("select-btn") : document.querySelector("#entry-list > li")));
   selectedIds.clear();
   hide("batch-bar");
+  $("browse").classList.remove("selecting");
   setActiveChoice($("select-btn"), false);
   repaintTimelineSelect();
   renderEntries();

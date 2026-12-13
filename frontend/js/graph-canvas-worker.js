@@ -336,6 +336,16 @@
     }
   }
 
+  //: The settle's fit. **A costly map is framed by its balance alone** (L-graph-82): the 500 ms glide and
+  //: then the balance's own move were two cameras, each a reseat, a fade and a full redraw of 320 to 420 ms
+  //: at 4x CPU on 2,000 notes; `gcBalanceFit` frames the dots and their names in one move.
+  function gcFitAtEnd(s) {
+    if (s.size === "full" && GC.gcTickSnaps(s)) {
+      s.fitCheck = 1;
+      gcRequestDraw(s);
+    } else fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h);
+  }
+
   function gcOnWorkerEnd(s) {
     s.layoutRunning = false;
     //: At rest is where the last tick said: the glide is finished here,
@@ -354,9 +364,9 @@
       //: Nothing moved since the first fit (the settled map as the one
       //: frame, less motion): framing it again from the guess undid its
       //: balance, a hop just after the cut-in.
-      if (s.ticksSeen !== s.fitTicks) fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h);
+      if (s.ticksSeen !== s.fitTicks) gcFitAtEnd(s);
     } else if (s.fitAgainAtEnd && !s.userZoomed && s.nodes.length) {
-      fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h);
+      gcFitAtEnd(s);
     }
     s.fitAgainAtEnd = false;
     if (!s.revealAfterFit) GC.gcReveal(s);
