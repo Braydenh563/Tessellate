@@ -285,7 +285,7 @@ def test_the_slow_down_keeps_the_planets_where_they_are_and_the_waking_rings_eas
 
 
 def test_the_z_rises_only_under_the_motion_gate_and_rests_drawn_under_reduced_motion():
-    assert re.search(r"#nm-buddy\.nmb-act-blanket \.atl-figure :is\([^)]*\.nmp-napz\)", LAZY)
+    assert re.search(r"#nm-buddy\.nmb-act-blanket \.atl-figure \.nmp-napz", LAZY)
     gate_at = LAZY.rindex(':root:not([data-avatar-motion="off"])', 0, LAZY.index("/* A journal: a stroke"))
     assert "nmb-act-blanket .atl-nap-z { animation: atl-ds-blanket-z" in LAZY[gate_at : LAZY.index("/* A journal. */")]
     # Outside the gate (reduced motion, avatar animation off) the two z's are held drawn, one fainter.

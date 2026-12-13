@@ -1152,7 +1152,8 @@ def test_faces_in_round_holders_stay_inside_their_circle() -> None:
     # black circle". Measured (personaclip.js): every persona and profile
     # face in Settings clipped to circle(50%).
     css01 = (ROOT / "frontend" / "css" / "01-forms-settings.css").read_text(encoding="utf-8")
-    assert ":is(.persona-mark, .profile-mark) > :is(.name-mark, .nm-atlas, svg) {\n  clip-path: circle(50%);" in css01
+    # One selector per face since L-ui-modernisation-466 (each is filed under its class).
+    assert ":is(.persona-mark, .profile-mark) > .name-mark,\n:is(.persona-mark, .profile-mark) > .nm-atlas,\n:is(.persona-mark, .profile-mark) > svg {\n  clip-path: circle(50%);" in css01
 
 
 def test_a_face_you_have_not_made_says_so_and_leads_to_its_maker() -> None:
@@ -1221,7 +1222,7 @@ def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     assert "if (slept) nameMarkBuddyEase(buddy, 7000);" in wake and "nmb.wokeAt = Date.now();" in wake
     assert "nameMarkBuddyEase(buddy, 3200)" in _fn("nameMarkBuddyTick")
     css = CSS08
-    assert ":is(.nm-atlas.atl-easing, #nm-buddy.nmb-easing .nm-atlas) :is(.atl-eye-open," in css
+    assert ".atl-eye-open:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *)," in css
     assert "#nm-buddy.nmb-pout .nm-atlas {" in css and "#nm-buddy.nmb-grumpy .nm-atlas {" in css
     # Grumpy comes down through a short pout (INBOX 1402: a sulk is brief).
     assert "nameMarkBuddyPout(buddy, 2000);" in AV

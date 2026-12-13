@@ -3956,7 +3956,8 @@ def test_the_attach_picker_rows_show_what_they_hold() -> None:
     assert "face: shape.face?.(row)" in row
     assert 'tile.addEventListener("error"' in row and "tile.replaceWith(richPickerTile(" in row
     css = (ROOT / "frontend" / "css" / "05-sidebars-themes.css").read_text(encoding="utf-8")
-    assert ".rich-picker-tile-face > :is(img, svg)" in css
+    # One selector per child since L-ui-modernisation-466 (each is filed under its tag).
+    assert ".rich-picker-tile-face > img,\n.rich-picker-tile-face > svg" in css
 
 
 def test_every_dialog_dims_the_page_with_the_one_scrim_token() -> None:

@@ -1155,7 +1155,8 @@ button.map-chip:focus-visible {
 /* A picture in the face (the attach picker's map preview and a PDF's first
    page): it fills the tile, so the row keeps its 2rem height; a page is
    cropped from its top, where the title is. */
-.rich-picker-tile-face > :is(img, svg) {
+.rich-picker-tile-face > img,
+.rich-picker-tile-face > svg {
   width: 100%;
   height: 100%;
   margin: 0;

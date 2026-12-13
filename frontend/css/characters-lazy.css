@@ -45,7 +45,9 @@
 #nm-buddy[data-pose]:not([data-pose="sit"]),
 #nm-buddy[data-pose]:not([data-pose="sit"])::before,
 #nm-buddy[data-pose]:not([data-pose="sit"])::after,
-#nm-buddy[data-pose]:not([data-pose="sit"]) :is(.nm-buddy-char, .nm-buddy-face, .nm-say),
+#nm-buddy[data-pose]:not([data-pose="sit"]) .nm-buddy-char,
+#nm-buddy[data-pose]:not([data-pose="sit"]) .nm-buddy-face,
+#nm-buddy[data-pose]:not([data-pose="sit"]) .nm-say,
 #nm-buddy[data-pose]:not([data-pose="sit"]) .nm-buddy-face::after { --nmb-edge: 89px; }
 
 /* **And the size passes down by `inherit`** (L-ui-modernisation-388): `nameMarkBuddySetSize` writes `--nmb-scale`
@@ -3812,12 +3814,25 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
    gradual fall back asleep"). While `.atl-easing` is on an Atlas (atlas.js,
    a mood eased over seconds) or `nmb-easing` on the companion (avatars.js,
    its own sleep and wake), eyes, mouth and brows cross over 1.8s, not
-   0.16s. Measured by scratchpad/ui-sweeps/atlassleepinput.js. */
-:is(.nm-atlas.atl-easing, #nm-buddy.nmb-easing .nm-atlas) :is(.atl-eye-open, .atl-e-happy, .atl-e-shut, .atl-e-doze, .atl-e-squeeze, .atl-iris, .atl-heart-eye, .atl-m, .atl-cheek) {
+   0.16s. Measured by scratchpad/ui-sweeps/atlassleepinput.js. Each part is the
+   subject with the easing ancestor in an `:is`: the same weight as the old
+   `ancestor :is(parts)`, but the engine files it under the part's class, not
+   against every element (L-ui-modernisation-466). */
+.atl-eye-open:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-e-happy:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-e-shut:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-e-doze:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-e-squeeze:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-iris:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-heart-eye:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-m:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-cheek:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *) {
   transition: opacity calc(var(--motion-slow) * 9) var(--ease-in-out);
 }
 
-:is(.nm-atlas.atl-easing, #nm-buddy.nmb-easing .nm-atlas) :is(.atl-lid, .atl-lid-low, .atl-brow) {
+.atl-lid:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-lid-low:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *),
+.atl-brow:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *) {
   transition: transform calc(var(--motion-slow) * 9) var(--ease-in-out);
 }
 

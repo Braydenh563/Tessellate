@@ -89,10 +89,22 @@
    5 s at 4x CPU became 2.2 s). Away (`nmb-away`: faded out and hidden, as on
    every tab but its own, see `atlasMotionOK`): not drawn, so nothing of it
    runs. Carried or thrown, as above. */
-:root[data-atlas-lite] .atl-figure-box :is(.atl-orbit-arm, .atl-orbiter, .atl-lw-neb, .atl-lw-neb-front, .atl-lw-tail, .atl-lw-hair, .atl-lw-lower, .atl-lw-root, .atl-ring-spin),
+:root[data-atlas-lite] .atl-figure-box .atl-orbit-arm,
+:root[data-atlas-lite] .atl-figure-box .atl-orbiter,
+:root[data-atlas-lite] .atl-figure-box .atl-lw-neb,
+:root[data-atlas-lite] .atl-figure-box .atl-lw-neb-front,
+:root[data-atlas-lite] .atl-figure-box .atl-lw-tail,
+:root[data-atlas-lite] .atl-figure-box .atl-lw-hair,
+:root[data-atlas-lite] .atl-figure-box .atl-lw-lower,
+:root[data-atlas-lite] .atl-figure-box .atl-lw-root,
+:root[data-atlas-lite] .atl-figure-box .atl-ring-spin,
 #nm-buddy.nmb-away :is(.nm-atlas, .nm-atlas *, .atl-lw, .atl-lw-breathe, .atl-lw-root, .atl-figure-box, .nm-buddy-char, .atl-orbits, .atl-orbits *, .atl-lw-unturn),
-#nm-buddy.nm-buddy-dragging :is(.atl-lw, .atl-lw-breathe, .atl-orbit-arm, .atl-orbiter) { animation-play-state: paused !important; }
-:root[data-atlas-lite] .atl-orbiter :is(.atl-orbiter-glow, .atl-orbiter-swirl) { display: none; }
+#nm-buddy.nm-buddy-dragging .atl-lw,
+#nm-buddy.nm-buddy-dragging .atl-lw-breathe,
+#nm-buddy.nm-buddy-dragging .atl-orbit-arm,
+#nm-buddy.nm-buddy-dragging .atl-orbiter { animation-play-state: paused !important; }
+:root[data-atlas-lite] .atl-orbiter .atl-orbiter-glow,
+:root[data-atlas-lite] .atl-orbiter .atl-orbiter-swirl { display: none; }
 /* Atlas's acts (INBOX 1589), here with the faces so boot CSS stays under its
    budget: drawn only once Atlas is, and this sheet comes after
    characters-lazy.css. */
@@ -125,7 +137,8 @@
    half their height and a little wider, as legs seen from the front are when
    seated, so the seat shows under them. `scale` on the boxes, the
    compositor's, beside the loops' `rotate`. */
-#nm-buddy :is(.atl-lw-lower, .atl-lw-tail) { transition: scale calc(var(--motion-slow) * 3) var(--ease-in-out); }
+#nm-buddy .atl-lw-lower,
+#nm-buddy .atl-lw-tail { transition: scale calc(var(--motion-slow) * 3) var(--ease-in-out); }
 #nm-buddy:is(.nmb-act-chair, .nmb-act-beanbag) :is(.atl-lw-lower, .atl-lw-tail) { scale: 1.1 0.5; }
 /* **The face's numbers do not inherit either** (INBOX 1591, the owner's lag log: a mood
    change restyled 600 to 1,244 elements, 450 to 630ms on a slow machine). A mood, an act or
@@ -545,7 +558,9 @@
 #nm-buddy.nmb-act-journal .atl-figure .nmp-diary,
 #nm-buddy.nmb-act-journal .atl-figure .nmp-pen,
 #nm-buddy.nmb-act-stars .atl-figure .nmp-sky,
-#nm-buddy.nmb-act-blanket .atl-figure :is(.nmp-blanket, .nmp-pillow, .nmp-napz),
+#nm-buddy.nmb-act-blanket .atl-figure .nmp-blanket,
+#nm-buddy.nmb-act-blanket .atl-figure .nmp-pillow,
+#nm-buddy.nmb-act-blanket .atl-figure .nmp-napz,
 #nm-buddy.nmb-act-plant .atl-figure .nmp-plant,
 #nm-buddy.nmb-act-plant .atl-figure .nmp-can,
 #nm-buddy.nmb-act-puzzle .atl-figure .nmp-puzzle,

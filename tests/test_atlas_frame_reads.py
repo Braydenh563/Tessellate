@@ -203,10 +203,12 @@ def test_carried_or_thrown_the_idle_loops_hold() -> None:
     # was 10,169 style invalidations in 1.3 s, 3,000 of them the rings' and
     # planets' loops (scratchpad/ui-sweeps/atlasinval.js); 2,644 with these held.
     css = (ROOT / "frontend" / "css" / "atlas-lazy.css").read_text(encoding="utf-8")
-    rule = re.search(r"#nm-buddy\.nm-buddy-dragging :is\(([^)]*)\) \{ animation-play-state: paused !important; \}", css)
+    # One selector per part since L-ui-modernisation-466 (each is filed under its class).
+    rule = re.search(r"((?:#nm-buddy\.nm-buddy-dragging \.[a-z-]+,\s*)+#nm-buddy\.nm-buddy-dragging \.[a-z-]+) \{ animation-play-state: paused !important; \}", css)
     assert rule, "the carry's pause rule is in the lazy Atlas sheet (boot CSS is at its cap)"
+    parts = re.findall(r"nm-buddy-dragging (\.[a-z-]+)", rule.group(1))
     for part in (".atl-lw", ".atl-lw-breathe", ".atl-orbit-arm", ".atl-orbiter"):
-        assert part in rule.group(1).split(", ")
+        assert part in parts
     assert "atl-layer-lower" not in rule.group(1), "the legs' flick while held is the carry's own"
     frame = _fn(LIFE, "atlasTailFrame")
     assert 'const loops = live && !box.closest("#nm-buddy.nm-buddy-dragging") && !document.documentElement.hasAttribute("data-atlas-lite");' in frame
