@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9724, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14042, test files 4170, tests 29116, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9724, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14042, test files 4170, tests 29117, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9724)
 
@@ -9607,24 +9607,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `batchDelete` | frontend/js/skills.js:720 |
-| `batchEach` | frontend/js/skills.js:681 |
-| `batchMove` | frontend/js/skills.js:659 |
-| `batchTag` | frontend/js/skills.js:673 |
+| `batchDelete` | frontend/js/skills.js:722 |
+| `batchEach` | frontend/js/skills.js:683 |
+| `batchMove` | frontend/js/skills.js:661 |
+| `batchTag` | frontend/js/skills.js:675 |
 | `blobToBase64` | frontend/js/skills.js:456 |
 | `buildSkillsPanel` | frontend/js/skills.js:246 |
 | `downloadBlob` | frontend/js/skills.js:493 |
 | `downloadFromApi` | frontend/js/skills.js:472 |
 | `downloadJson` | frontend/js/skills.js:436 |
 | `enterSelectMode` | frontend/js/skills.js:624 |
-| `exitSelectMode` | frontend/js/skills.js:641 |
+| `exitSelectMode` | frontend/js/skills.js:642 |
 | `fillBatchCategories` | frontend/js/skills.js:597 |
-| `fillBatchMore` | frontend/js/skills.js:714 |
+| `fillBatchMore` | frontend/js/skills.js:716 |
 | `fillSkillSelect` | frontend/js/skills.js:191 |
 | `loadChatSkills` | frontend/js/skills.js:117 |
 | `loadSkills` | frontend/js/skills.js:9 |
 | `renderChatNudge` | frontend/js/skills.js:403 |
-| `repaintTimelineSelect` | frontend/js/skills.js:653 |
+| `repaintTimelineSelect` | frontend/js/skills.js:655 |
 | `resetChatNudge` | frontend/js/skills.js:407 |
 | `runSkill` | frontend/js/skills.js:29 |
 | `saveFile` | frontend/js/skills.js:516 |
@@ -15811,10 +15811,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2851 |
 | Atlas's life: loops while the mark is on screen and motion is on | frontend/css/characters-lazy.css:4154 |
 | Atlas, the app's guide (INBOX 224) | frontend/css/07-whiteboard-misc.css:14834 |
-| Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5555 |
+| Atlas, the assistant's own character (atlas.js) | frontend/css/05-sidebars-themes.css:5559 |
 | BOARD NAVIGATOR AND BOARD SEARCH | frontend/css/07-whiteboard-misc.css:6417 |
-| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5362 |
-| Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:5948 |
+| BREADCRUMBS: WHERE THE CARET IS | frontend/css/05-sidebars-themes.css:5366 |
+| Board and library fixed colours (L-ui-modernisation-257) | frontend/css/05-sidebars-themes.css:5952 |
 | Boards, 2026-10-10 (boardmap-1010): lazy with the board, off the boot | frontend/css/library-lazy.css:13902 |
 | Capture: the add tools as a quiet toolbar (INBOX 395) | frontend/css/07-whiteboard-misc.css:15464 |
 | Capture: the two labelled rows under the note box | frontend/css/07-whiteboard-misc.css:2272 |
@@ -15832,7 +15832,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Find anything | frontend/css/07-whiteboard-misc.css:11841 |
 | Find anything, de-vibecoded | frontend/css/search-lazy.css:128 |
 | Find anything: group heads read as heads | frontend/css/search-lazy.css:140 |
-| Fixed colours: the same in every theme, on purpose | frontend/css/05-sidebars-themes.css:5728 |
+| Fixed colours: the same in every theme, on purpose | frontend/css/05-sidebars-themes.css:5732 |
 | GLASS THAT DOES NOT COST WHAT IT USED TO | frontend/css/03-dashboard-widgets.css:534 |
 | GRIPS AT A CONSTANT SIZE ON SCREEN | frontend/css/07-whiteboard-misc.css:11805 |
 | Graph options: one section-head style | frontend/css/07-whiteboard-misc.css:9129 |
@@ -15861,7 +15861,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | One ⋯ opener, styled once (INBOX 722) | frontend/css/07-whiteboard-misc.css:17287 |
 | PLAN.md D1: the documents dock's formatting strip hides entirely | frontend/css/07-whiteboard-misc.css:8246 |
 | Parchment: paper, ink and a little gold. Made for long writing. | frontend/css/05-sidebars-themes.css:3077 |
-| Phase 10, INBOX 100: the scroll edge effect | frontend/css/05-sidebars-themes.css:5875 |
+| Phase 10, INBOX 100: the scroll edge effect | frontend/css/05-sidebars-themes.css:5879 |
 | Phase 10, INBOX 101: concentric corners | frontend/css/09-editor.css:1252 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:805 |
 | Phase 11 item 12: a dock's head is one row on a phone | frontend/css/09-editor.css:935 |
@@ -15922,7 +15922,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | The bordered card | frontend/css/popup-anatomy-lazy.css:59 |
 | The chat header stays one line (INBOX 91) | frontend/css/07-whiteboard-misc.css:13762 |
 | The compact row: one line, one anchor, one chevron (INBOX 676) | frontend/css/07-whiteboard-misc.css:16842 |
-| The companions' fixed colours (L-ui-modernisation-258) | frontend/css/05-sidebars-themes.css:6057 |
+| The companions' fixed colours (L-ui-modernisation-258) | frontend/css/05-sidebars-themes.css:6061 |
 | The connection pill's menu button, concentric with the pill | frontend/css/07-whiteboard-misc.css:9616 |
 | The consistency pass (once 08-consistency.css) - one recipe per repeated shape | frontend/css/07-whiteboard-misc.css:14384 |
 | The documents editor: layout around the engine (DOCUMENTS_PLAN Phase 2) | frontend/css/09-editor.css:1 |
@@ -16015,10 +16015,10 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | activity heatmap + tag cloud widgets | frontend/css/03-dashboard-widgets.css:1921 |
 | activity log | frontend/css/01-forms-settings.css:2807 |
 | activity, as a timeline rather than as cards | frontend/css/library-lazy.css:12720 |
-| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5411 |
-| and inside a small phone | frontend/css/05-sidebars-themes.css:5279 |
+| an embedded document, drawn as a card (INBOX 421 b) | frontend/css/05-sidebars-themes.css:5415 |
+| and inside a small phone | frontend/css/05-sidebars-themes.css:5283 |
 | appearance settings: grouped, scannable rows | frontend/css/04-chat-dock-appearance.css:2002 |
-| assistant message layout | frontend/css/05-sidebars-themes.css:4320 |
+| assistant message layout | frontend/css/05-sidebars-themes.css:4324 |
 | attaching notes to a chat message | frontend/css/04-chat-dock-appearance.css:2968 |
 | audit 1028 board and map rows (U14 to U28) | frontend/css/library-lazy.css:18244 |
 | back / forward through pages | frontend/css/00-tokens-shell.css:3302 |
@@ -16047,7 +16047,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | column-flex cards keep their full width | frontend/css/07-whiteboard-misc.css:3329 |
 | compressing a long conversation (§35I) | frontend/css/02-chat-graph.css:886 |
 | curated themes | frontend/css/01-forms-settings.css:3580 |
-| dark glass reads flatter, and here is which half of it does | frontend/css/05-sidebars-themes.css:5905 |
+| dark glass reads flatter, and here is which half of it does | frontend/css/05-sidebars-themes.css:5909 |
 | dashboard + reminders (Wave D) | frontend/css/01-forms-settings.css:3750 |
 | dashboard quick links | frontend/css/03-dashboard-widgets.css:1556 |
 | dashboard widgets, de-vibecoded | frontend/css/07-whiteboard-misc.css:5287 |
@@ -16240,7 +16240,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the dock (UI_MODERNISATION_PLAN.md Phase 8) | frontend/css/07-whiteboard-misc.css:8840 |
 | the dock above the editor | frontend/css/04-chat-dock-appearance.css:4194 |
 | the dock row below 1100 | frontend/css/07-whiteboard-misc.css:9894 |
-| the document editor's instruments | frontend/css/05-sidebars-themes.css:4481 |
+| the document editor's instruments | frontend/css/05-sidebars-themes.css:4485 |
 | the document history, side by side (DOCUMENTS 24 row 4, Brief 76) | frontend/css/library-lazy.css:14362 |
 | the document toolbar's two folds | frontend/css/07-whiteboard-misc.css:5437 |
 | the documents editor | frontend/css/library-lazy.css:12808 |
@@ -16284,7 +16284,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the page scrollers scroll on the compositor | frontend/css/07-whiteboard-misc.css:11751 |
 | the page shell (§35L) | frontend/css/00-tokens-shell.css:2820 |
 | the palette on a touch screen (INBOX 464) | frontend/css/05-sidebars-themes.css:1226 |
-| the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5248 |
+| the phone header fits inside the phone | frontend/css/05-sidebars-themes.css:5252 |
 | the picker itself | frontend/css/05-sidebars-themes.css:3636 |
 | the primary action floats, where a dock has one | frontend/css/07-whiteboard-misc.css:10730 |
 | the quick-nav chord's guide | frontend/css/chord-guide-lazy.css:5 |
@@ -16309,7 +16309,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the strip's three doors (MINDMAP_PLAN.md §13b) | frontend/css/07-whiteboard-misc.css:8554 |
 | the strips that appear only when they apply | frontend/css/00-tokens-shell.css:1980 |
 | the structural blocks (INBOX 421 b) | frontend/css/05-sidebars-themes.css:1522 |
-| the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4750 |
+| the suggestion menu, the dictionary, and the goal | frontend/css/05-sidebars-themes.css:4754 |
 | the switch's hit target (MODERNISATION_AUDIT.md Brief 8) | frontend/css/07-whiteboard-misc.css:8225 |
 | the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:7852 |
 | the timeline, de-vibecoded | frontend/css/06-timeline-dialogs.css:251 |
@@ -16326,7 +16326,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the writing room | frontend/css/04-chat-dock-appearance.css:3503 |
 | tools & features browser | frontend/css/03-dashboard-widgets.css:1849 |
 | tools and page | frontend/css/sketch-pad.css:413 |
-| top bar polish | frontend/css/05-sidebars-themes.css:4275 |
+| top bar polish | frontend/css/05-sidebars-themes.css:4279 |
 | transcluded notes (![[note]]) | frontend/css/05-sidebars-themes.css:1685 |
 | two-up cards in tablet portrait | frontend/css/07-whiteboard-misc.css:10223 |
 | type to filter a long list (row 1643, `listFilter` in sheets-selects.js) | frontend/css/07-whiteboard-misc.css:17437 |
@@ -16351,7 +16351,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/02-chat-graph.css | 5496 |
 | frontend/css/03-dashboard-widgets.css | 5287 |
 | frontend/css/04-chat-dock-appearance.css | 6697 |
-| frontend/css/05-sidebars-themes.css | 6123 |
+| frontend/css/05-sidebars-themes.css | 6127 |
 | frontend/css/06-timeline-dialogs.css | 3786 |
 | frontend/css/07-whiteboard-misc.css | 18007 |
 | frontend/css/09-editor.css | 1716 |
@@ -35904,7 +35904,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29116)
+## Tests (29117)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39238,7 +39238,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_select_focus.py | 2 |
 | tests/test_select_focus_delegates.py | 1 |
 | tests/test_select_score_paths.py | 1 |
-| tests/test_selectbar_sticky_401.py | 2 |
+| tests/test_selectbar_sticky_401.py | 3 |
 | tests/test_selection_actions_row30.py | 6 |
 | tests/test_selection_bar_inline_ai_283.py | 8 |
 | tests/test_selection_context.py | 8 |
