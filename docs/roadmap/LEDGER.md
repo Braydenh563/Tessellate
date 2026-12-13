@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 1 | 0 | 4 |
-| chat | 0 | 21 | 0 | 0 | 0 | 21 |
+| chat | 0 | 24 | 0 | 0 | 0 | 24 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 29 | 0 | 1 | 2 | 29 |
+| all | 0 | 32 | 0 | 1 | 2 | 32 |
 
 ## graph
 - [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
@@ -47,6 +47,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-615** `chat` open, S: Router: "how should I do eye contact" (a social skills note) goes to a Help answer about Logs ending in the chip "Show me Models". From c482b probe 1212. Evidence: 1 of 40 on the 1212 seed, the one answer without a stop
 - [ ] **L-chat-616** `chat` open, S: Composer: "what did I choose for the reporting service" answers "Here is what you wrote: Changed my mind: ...", a raw paste behind a lead-in, though "what did I decide" restates it (L-chat-482 rest). From c482b probe 1212. Evidence: 1 question, 1212 seed
 - [ ] **L-chat-627** `chat` open, L: Decisions are queryable records: every decision in the notes (decided, chose, agreed, changed my mind, moves to, Decisions sections) is read once into a record (date, subject, choice, note, what it replaced), and a question in any wording is read as a query over them: subject, period, order (oldest or newest first, first, last), count (how many times), only the reversals, source (meetings), and the shape asked for (list, table with the named columns, one line). The same records and query with the model on (decision 75). Generalise the query reader so other record kinds (amounts, runs, reminders) can use it next. From Owner 2026-12-13: "if I ask about multiple decisions or a list of the times I changed a decision about a particular thing, can the composer comply and provide my exact request?? It needs to be like an sql database where I can ask for details in whatever wording and exact specifications and details and it should be able to give it to me how I want.". Evidence: Hub probe 2026-12-13 on the 1212 seed plus a third reporting note (10 questions, 0 right): 'list every time I changed my mind about the reporting service' -> 'I found no change of mind'; 'how many times did I change my decision' -> one old decision plus an unrelated sentence; 'list all my decisions with their dates' and 'in December' -> only the Project sync note, no dates, misses Database choice, Changed my mind and the contractor; 'oldest first' -> only the newest; 'as a table with date and choice' -> seven unrelated notes as a list; 'my first decision about the database' -> the cloud computing note; 'which decisions did I reverse' -> no answer; 'decisions from meetings only' -> the same one note.
+- [ ] **L-chat-628** `chat` open, L: Money is queryable records: amounts by category and month, as a table, biggest, change over time, on L-chat-627's reader. From Owner 2026-12-13: "make it work for money, runs and reminders too" (after asking decisions to answer "like an sql database where I can ask for details in whatever wording and exact specifications"; L-chat-627). Evidence: Probe 2026-12-13 on tests/_seed_composer_1212: 'list every amount I spent on groceries by month' -> not found; 'budgets as a table with month, groceries and eating out' -> note list, no table; 'biggest expense in November' -> 'I found no amounts'; 'how much has my rent changed' -> only $1,800. Right: 'eating out in total' (250).
+- [ ] **L-chat-629** `chat` open, L: Runs are queryable records: list with date, distance and time, fastest, sorted, as a table, on L-chat-627's reader. From Owner 2026-12-13: "make it work for money, runs and reminders too" (after asking decisions to answer "like an sql database where I can ask for details in whatever wording and exact specifications"; L-chat-627). Evidence: Probe 2026-12-13: 'list all my runs with date, distance and time' -> no luck; 'fastest run' -> both runs plus a serverless sentence and 'None ... fastest'; 'runs oldest first as a table' -> unrelated notes. Right: 'how many runs in November' (one, 15 November).
+- [ ] **L-chat-630** `chat` open, L: Reminders are queryable records: done ones, chosen columns (status), the next one, on L-chat-627's reader. From Owner 2026-12-13: "make it work for money, runs and reminders too" (after asking decisions to answer "like an sql database where I can ask for details in whatever wording and exact specifications"; L-chat-627). Evidence: Probe 2026-12-13: 'which reminders did I finish' -> the waiting table (seed has no done reminder: add one); 'as a table with due date and status' -> no status column; 'what is my next reminder' -> the whole table, not one. Right: 'due this month', 'how many overdue' (2).
 
 ## whiteboard
 
