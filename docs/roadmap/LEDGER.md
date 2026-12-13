@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 4 | 0 | 1 | 0 | 4 |
+| graph | 0 | 3 | 0 | 1 | 0 | 3 |
 | chat | 0 | 21 | 0 | 0 | 0 | 21 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,11 +17,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 29 | 0 | 1 | 2 | 29 |
+| all | 0 | 28 | 0 | 1 | 2 | 28 |
 
 ## graph
 - [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
-- [ ] **L-graph-81** `graph` open, M: The graph's first draw frame takes 200 to 240 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: first draw frame 200-240 ms: gcDraw 91-115 (edges, node paint) plus canvas raster and commit 90-120 ms.
 - [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
 - [ ] **L-graph-83** `graph` open, S: The graph's rest layer band paint seats labels in one go. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: the hover-warm rest layer band paints still seat labels in one go: 18-41 ms per band, about 7 long tasks of 50-195 ms.
 
