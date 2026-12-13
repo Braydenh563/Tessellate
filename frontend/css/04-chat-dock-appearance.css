@@ -6609,7 +6609,8 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 
 :root:not([data-glass="off"]) .chat-dock {
-  background: color-mix(in srgb, var(--modal-bg-opaque) 55%, transparent);
+  /* Follows the Glass opacity slider from its 55% ceiling to a floor of 30% of that (L-ui-modernisation-464). */
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
   border-color: var(--glass-border);
   box-shadow: var(--glass-rim);
   backdrop-filter: var(--glass-filter);

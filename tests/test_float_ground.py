@@ -25,3 +25,12 @@ def test_glass_off_list_carries_both_surfaces():
     widgets = (CSS / "03-dashboard-widgets.css").read_text(encoding="utf-8")
     assert 'data-glass="off"] .appearance-panel,' in widgets
     assert 'data-glass="off"] #settings-modal,' in widgets
+
+
+def test_the_chat_dock_and_the_map_dock_follow_the_glass_slider() -> None:
+    """L-ui-modernisation-464: both docks mix their ground by the slider with a 0.3 floor."""
+    root = Path(__file__).resolve().parents[1] / "frontend" / "css"
+    chat = (root / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    graph = (root / "graph-lazy.css").read_text(encoding="utf-8")
+    floor = "calc(max(var(--glass-opacity), 0.3) * 55%)"
+    assert floor in chat and floor in graph

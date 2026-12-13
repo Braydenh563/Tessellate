@@ -661,3 +661,9 @@
     height: max(var(--control-h), 44px);
   }
 }
+
+/* Glass on: the fullscreen map's dock keeps a 30% floor of the 55% glass ground under the Glass
+   opacity slider, so its buttons read over the map at the minimum (L-ui-modernisation-464). */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) .graph-fullscreen .dock[data-dock-name="graph"] {
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
+}
