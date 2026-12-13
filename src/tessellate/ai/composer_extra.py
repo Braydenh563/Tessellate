@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_diagrams, composer_follow, composer_free, composer_goals, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web  # noqa: F401  # composer_walk is re-exported (tests/test_composer_boundary.py)
+from tessellate.ai import composer_ages, composer_amounts, composer_calc, composer_diagrams, composer_follow, composer_free, composer_goals, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
 from tessellate.ai.composer_study import Ctx, Reply
 
-# `composer_walk` is read as `composer_extra.composer_walk` (the front door the boundary test counts).
-__all__ = ["composer_walk"]
+# Read through this front door (the one the boundary test counts): `composer_walk` by the walk route,
+# `composer_happened` by the period recaps, `composer_realise_check` by the chat route's last mend.
+__all__ = ["composer_walk", "composer_happened", "composer_realise_check"]
 
 _OPEN_IT = re.compile(
     r"^(?:ok(?:ay)?[, ]+|please[, ]+|can you |could you )*(?:open|show|go to|take me to|pull up|bring up|jump to|let me see)\s+"

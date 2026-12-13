@@ -2,6 +2,13 @@
   // whiteboard-menus-keys.js: the second half of the board's keydown handler: edit keys and tool shortcuts (L-whiteboard-78 line caps).
   // Wrapped: it shares names only through `window`, each part receiving and returning what it uses; nothing here runs at load.
 
+  //: Alt+Shift+Arrow is clone and connect when there is a shape to copy, or a map topic selected (L-mindmap-34);
+  //: its own test, so the keydown part stays under its branch seed (tests/test_js_branch_count.py).
+  function wbCloneKeyFor(e) {
+    if (!e.altKey || !e.shiftKey || e.ctrlKey || e.metaKey || !e.key.startsWith("Arrow")) return false;
+    return Boolean(wbCloneSource() || (wbIsMap() && (wbSelectedItem || wbMultiSelection.size)));
+  }
+
   function wbMenusKeydownPart3({ e }) {
       //: **Undo and redo are not bound here any more.** Reported: "ctrl z undo
       //: and redo cont trigger in the whiteboard/mind map". Two listeners on
@@ -101,8 +108,7 @@
       }
       //: Clone and connect: Alt+Shift+Arrow copies the shape that way and joins.
       //: On a map it says how a map grows instead of falling to the nudge (L-mindmap-34).
-      if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.startsWith("Arrow")
-        && (wbCloneSource() || (wbIsMap() && (wbSelectedItem || wbMultiSelection.size)))) {
+      if (wbCloneKeyFor(e)) {
         e.preventDefault();
         wbCloneConnect({ ArrowRight: "right", ArrowLeft: "left", ArrowDown: "down", ArrowUp: "up" }[e.key]);
         return null;

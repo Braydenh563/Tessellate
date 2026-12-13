@@ -35,7 +35,8 @@ def test_two_named_notes_with_nothing_shared_are_compared_not_counted(book, chat
 def test_two_named_notes_say_what_they_share(book, chat):  # noqa: F811
     lead = book(NOTES)("compare garden plan with garden pests", chat).strip().split("\n")[0]
     assert "both speak of" in lead and "tomatoes" in lead, lead
-    assert "older" in lead and "longer" in lead, lead
+    #: Word count is no verdict on two notes (L-chat-487): the lead says what they share and which is older; "which is longer" is its own question.
+    assert "older" in lead and "longer" not in lead, lead
 
 
 @MODES

@@ -815,3 +815,30 @@ def test_the_idle_warm_up_does_not_need_the_chat_file_the_overlay_page_never_loa
     warm = av[av.index("function nameMarkWarmOwn(") :]
     warm = warm[: warm.index("\n}\n") + 2]
     assert 'typeof userMarkSeed !== "function"' in warm
+
+
+def test_the_resting_card_is_see_through_on_windows_too(prefs, monkeypatch):
+    """The owner, 2026-12-13: "the desktip companion appeared in a window?? like it has a box around it??". The
+    card page paints nothing behind the figure (body rgba(0, 0, 0, 0), measured), so the dark rounded box with a
+    light border was the window itself: made opaque on Windows, where WebView2 and DWM filled and framed it. The
+    resting window asks to be see-through and shadowless everywhere; pywebview supports it on WinForms."""
+    monkeypatch.setattr(dc.sys, "platform", "win32")
+    webview, main = FakeWebview(), FakeWindow()
+    companion = dc.attach(webview, main, lambda s="": None, lambda: "http://h/p.html", overlay_factory=None)
+    companion._dispatch = lambda name, fn: fn()  # noqa: SLF001
+    prefs[dc.PREF] = True
+    main.hide()
+    options = webview.made[0].options
+    assert options["transparent"] is True and options["shadow"] is False
+    assert options["url"] == "http://h/p.html"
+
+
+def test_the_overlay_quick_panel_stays_an_ordinary_window(prefs):
+    """Only the resting figure is see-through: the overlay's quick panel (menu, note, search) keeps its surface."""
+    webview = FakeWebview()
+    companion = dc.DeskCompanion(webview, FakeWindow(), lambda s="": None, lambda: "http://h/p.html", transparent=True)
+    companion.panel = True
+    companion._make()  # noqa: SLF001
+    options = webview.made[0].options
+    assert options["transparent"] is False and options["shadow"] is True
+    assert options["url"].endswith("?card=1&overlay=1")

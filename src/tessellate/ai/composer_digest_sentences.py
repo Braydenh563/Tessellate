@@ -1139,6 +1139,16 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
 _COPULA_PAST = {"is": "was", "are": "were", "am": "was", "'s": " was", "'re": " were"}
 
 
+#: A day led by a preposition of aim ("send the slides by Friday") is when something is due, not when it
+#: happened: it stays where the note put it (L-chat-610).
+_AIM_BEFORE = lazy_compile(r"\b(?:by|until|till|before|for)\s*$", re.I)
+
+
+def _leads(before: str) -> bool:
+    """Whether a day after `before` can lead its sentence: in the first clause and not a deadline."""
+    return not re.search(r"[,;]", before) and not _AIM_BEFORE.search(before)
+
+
 def _said_gone(text: str, gone: list[str]) -> str:
     """A sentence about a time gone by in the past tense ("your uni days ...
     were Tuesday and Thursday"), its one time said first when the sentence
@@ -1151,7 +1161,7 @@ def _said_gone(text: str, gone: list[str]) -> str:
     phrase = gone[0]
     #: Only a day of the first clause leads: "you skipped gym, knee hurts after the run yesterday" keeps the
     #: run's day where it is, never as the day of the skip (L-chat-321).
-    if len(gone) == 1 and re.match(r"(?:you|your)\b", text, re.I) and phrase in text and not re.search(r"[,;]", text[: text.index(phrase)]):
+    if len(gone) == 1 and re.match(r"(?:you|your)\b", text, re.I) and phrase in text and _leads(text[: text.index(phrase)]):
         rest = re.sub(r"\s{2,}", " ", text.replace(f" {phrase}", "", 1)).strip(" ,")
         return f"{phrase}, {rest[:1].lower()}{rest[1:]}"
     for phrase in gone:
