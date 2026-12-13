@@ -397,8 +397,8 @@ def test_every_phrase_follows_the_copy_rules(phrase):
         #: The phrases that only ever follow other words: "or", "one of
         #: your notes" and "your note" inside a citation's brackets.
         #: And a source's kind, said inside a citation's bracket before its
-        #: name ("[board **Harbor board**]", CHAT_PLAN decision 37).
-        assert letters[0].isupper() or phrase.startswith(("a ", "one", "or", "your note", "board ", "map ", "document ", "file ", "page ")), phrase
+        #: name ("[board **Harbor board**]", CHAT_PLAN decision 37); every item kind since L-chat-663.
+        assert letters[0].isupper() or phrase.startswith(("a ", "one", "or", "your note", "board ", "map ", "document ", "file ", "page ", "image ", "recording ", "bookmark ", "reminder ", "goal ")), phrase
 
 
 def test_the_rule_holds_over_a_sweep_of_questions():

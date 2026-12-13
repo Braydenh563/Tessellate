@@ -83,4 +83,5 @@ def test_the_page_turns_a_quoted_document_into_a_source_card():
 
     js = app_js_text()
     assert 'filter((g) => g.kind === "document")' in js
-    assert 'source.kind === "note" || source.kind === "document"' in js
+    #: Every quoted kind is numbered now (L-chat-663: diagrams and code files too); a document still is.
+    assert '["note", "document", "diagram", "code"].includes(source.kind)' in js
