@@ -318,7 +318,8 @@ def test_open_checklist_items_lists_the_unticked_ones(notebook, phrasing, chat):
 @MODES
 def test_a_kind_no_note_has_says_so(notebook, chat):
     said = notebook([KINDS[2], KINDS[4]])("which notes have checklists", chat)
-    assert "none of your notes have checklists" in said.lower(), said
+    #: Lane NT: a checklist ask reads notes and documents alike (`composer_holding`), so the "none" line names both.
+    assert "none of your notes or documents has a checklist" in said.lower(), said
 
 
 @MODES
