@@ -3051,9 +3051,6 @@ button.setting-hint-toggle {
   height: var(--control-h-lg);
 }
 
-#settings-modal .setting-check .setting-hint-toggle {
-  margin-inline-end: calc(-1 * var(--space-3));
-}
 
 :root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .setting-hint-toggle:not(:hover):not(:focus-visible):not([aria-expanded="true"]) {
   background: transparent;
@@ -7809,10 +7806,6 @@ body.library-media-selecting
   font-style: normal;
 }
 
-/* `.contents-head-actions` lived here: a wrapper that existed to hold the
-   Contents header's two icon buttons together and to cancel
-   `.graph-help-toggle`'s own `margin-left: auto`. `.dock-actions` does both
-   jobs for every dock, so the wrapper and its two rules are gone. */
 /* --- the HUD: a momentary readout, not a notification ----------------------
    See `hud()` in settings-panes.js. Centred rather than in the toast corner on purpose:
    this answers a key you just pressed, so it belongs where the eye already
@@ -10916,7 +10909,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   height: var(--control-h-lg);
   min-width: var(--target-min);
   min-height: var(--target-min);
-  margin-left: auto;
   visibility: hidden;
 }
 
@@ -11550,13 +11542,6 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   color: var(--muted);
 }
 
-/* The '?' sits beside the title, not at the far end: `.graph-help-toggle`
-   carries `margin-left: auto` for a toolbar, which in a head with an action
-   group on the right split the free space between the two and floated the '?'
-   to the middle of the Quick note's head. */
-.dialog-head > .graph-help-toggle {
-  margin-left: 0;
-}
 /* The picker's visible face is `.select-opener`, a button, and the rail's
    tool rule (`.wb-tool-group button`: 36px, round) caught it: measured at
    36x36 with a 50% radius inside a 144x28 shell, so "Tree, sideways" showed

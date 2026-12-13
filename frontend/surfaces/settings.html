@@ -742,7 +742,7 @@
                  notebook whose real behaviour still looks off has a lever
                  without a code change. -->
             <div id="search-relevance-group" class="flash-target">
-              <div class="row space-between help-head">
+              <div class="row help-head">
                 <h3>Search relevance</h3>
                 <!-- Same pattern as #draft-help/#graph-help-toggle: the
                      button's own `title` is a real hover tooltip, and a
@@ -821,15 +821,15 @@
           <section class="settings-section hidden" id="settings-personas">
           <template data-surface="settings-personas">
             <div class="dock settings-pane-title" data-dock-name="settings-personas">
-              <div class="dock-identity"><h3>Personas</h3></div>
-              <div class="dock-actions">
-                <button type="button" class="ghost small settings-pane-new" data-opens="persona-name"
-                  title="Write a new persona"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New persona</span></button>
+              <div class="dock-identity"><h3>Personas</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="personas-help" aria-controls="personas-help" aria-expanded="false"
                   title="About personas" aria-label="About personas">
                   <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
+                </button></div>
+              <div class="dock-actions">
+                <button type="button" class="ghost small settings-pane-new" data-opens="persona-name"
+                  title="Write a new persona"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New persona</span></button>
               </div>
             </div>
             <p class="muted">A persona is Atlas's voice; pick the active one in the Chat tab.</p>
@@ -1023,18 +1023,18 @@
           <section class="settings-section hidden" id="settings-skills">
           <template data-surface="settings-skills">
             <div class="dock settings-pane-title" data-dock-name="settings-skills">
-              <div class="dock-identity"><h3>Skills</h3></div>
+              <div class="dock-identity"><h3>Skills</h3>
+                <button type="button" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="settings-skills-help" aria-controls="settings-skills-help" aria-expanded="false"
+                  title="About skills" aria-label="About skills">
+                  <i class="ph ph-question" aria-hidden="true"></i>
+                </button></div>
               <div class="dock-actions">
                 <!-- The pane's main action in its bar (design-rows-1005): opens
                      Add your own, ends an edit, and puts the cursor in Name.
                      A ghost: Add skill in the form is the page's filled one. -->
                 <button type="button" class="ghost small settings-pane-new" data-opens="skill-name" data-cancel="skill-cancel"
                   title="Write a new skill"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New skill</span></button>
-                <button type="button" class="icon-only ghost small graph-help-toggle"
-                  data-help-for="settings-skills-help" aria-controls="settings-skills-help" aria-expanded="false"
-                  title="About skills" aria-label="About skills">
-                  <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
               </div>
             </div>
             <p class="muted">A skill is a job you can run with one click from the Chat tab.</p>
@@ -1192,15 +1192,15 @@
           <section class="settings-section hidden" id="settings-templates">
           <template data-surface="settings-templates">
             <div class="dock settings-pane-title" data-dock-name="settings-templates">
-              <div class="dock-identity"><h3>Templates</h3></div>
-              <div class="dock-actions">
-                <button type="button" class="ghost small settings-pane-new" data-opens="template-name" data-cancel="template-cancel"
-                  title="Write a new template"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New template</span></button>
+              <div class="dock-identity"><h3>Templates</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="templates-help" aria-controls="templates-help" aria-expanded="false"
                   title="About templates" aria-label="About templates">
                   <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
+                </button></div>
+              <div class="dock-actions">
+                <button type="button" class="ghost small settings-pane-new" data-opens="template-name" data-cancel="template-cancel"
+                  title="Write a new template"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="pane-new-word">New template</span></button>
               </div>
             </div>
             <p class="muted">A template fills the Capture box with a starting shape you can pick from a dropdown.</p>
@@ -1256,14 +1256,12 @@
           <section class="settings-section hidden" id="settings-memory">
           <template data-surface="settings-memory">
             <div class="dock settings-pane-title" data-dock-name="settings-memory">
-              <div class="dock-identity"><h3>What it remembers</h3></div>
-              <div class="dock-actions">
+              <div class="dock-identity"><h3>What it remembers</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="memory-help" aria-controls="memory-help" aria-expanded="false"
                   title="About what it remembers" aria-label="About what it remembers">
                   <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-              </div>
+                </button></div>
             </div>
             <p class="muted">Standing instructions Atlas follows in every conversation, from either side.</p>
             <div class="help-body hidden" id="memory-help" role="dialog" aria-label="About what it remembers">
@@ -1334,15 +1332,15 @@
           <section class="settings-section hidden" id="settings-learned">
           <template data-surface="settings-learned">
             <div class="dock settings-pane-title" data-dock-name="settings-learned">
-              <div class="dock-identity"><h3>What it learned</h3></div>
-              <div class="dock-actions">
-                <button type="button" id="learned-check" class="ghost small"
-                  title="Re-read what it learned against your notes as they are now"><i class="ph ph-seal-check ph-lead" aria-hidden="true"></i> Check what it learned</button>
+              <div class="dock-identity"><h3>What it learned</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="learned-help" aria-controls="learned-help" aria-expanded="false"
                   title="About what it learned" aria-label="About what it learned">
                   <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
+                </button></div>
+              <div class="dock-actions">
+                <button type="button" id="learned-check" class="ghost small"
+                  title="Re-read what it learned against your notes as they are now"><i class="ph ph-seal-check ph-lead" aria-hidden="true"></i> Check what it learned</button>
               </div>
             </div>
             <p class="muted">Everything Atlas worked out on its own, yours to correct, delete or switch off.</p>
@@ -3365,14 +3363,12 @@
           <section class="settings-section hidden" id="settings-websearch">
           <template data-surface="settings-websearch">
             <div class="dock settings-pane-title" data-dock-name="settings-websearch">
-              <div class="dock-identity"><h3>Web search</h3></div>
-              <div class="dock-actions">
+              <div class="dock-identity"><h3>Web search</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="websearch-help" aria-controls="websearch-help" aria-expanded="false"
                   title="About web search" aria-label="About web search">
                   <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-              </div>
+                </button></div>
             </div>
             <p class="muted">The one part of Tessellate that goes online, and it is off by default.</p>
             <div class="help-body hidden" id="websearch-help" role="dialog" aria-label="About web search">
@@ -4511,14 +4507,12 @@
           <section class="settings-section hidden" id="settings-account">
           <template data-surface="settings-account">
             <div class="dock settings-pane-title" data-dock-name="settings-account">
-              <div class="dock-identity"><h3>Account &amp; security</h3></div>
-              <div class="dock-actions">
+              <div class="dock-identity"><h3>Account &amp; security</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="account-help" aria-controls="account-help" aria-expanded="false"
                   title="About accounts" aria-label="About accounts">
                   <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-              </div>
+                </button></div>
             </div>
             <p class="muted">Tessellate is a single-user app: one notebook, one password.</p>
             <div class="help-body hidden" id="account-help" role="dialog" aria-label="About accounts">
@@ -5077,14 +5071,12 @@
           <section class="settings-section hidden" id="settings-privacy">
           <template data-surface="settings-privacy">
             <div class="dock settings-pane-title" data-dock-name="settings-privacy">
-              <div class="dock-identity"><h3>Where your data went</h3></div>
-              <div class="dock-actions">
+              <div class="dock-identity"><h3>Where your data went</h3>
                 <button type="button" class="icon-only ghost small graph-help-toggle"
                   data-help-for="privacy-help" aria-controls="privacy-help" aria-expanded="false"
                   title="How this is recorded" aria-label="How this is recorded">
                   <i class="ph ph-question" aria-hidden="true"></i>
-                </button>
-              </div>
+                </button></div>
             </div>
             <p class="muted">Every connection this app made, recorded as it happened.</p>
             <div class="help-body hidden" id="privacy-help" role="dialog" aria-label="How this is recorded">
@@ -5179,6 +5171,9 @@
               aria-label="Log controls">
               <div class="dock-identity">
                 <h3>Logs</h3>
+                <button type="button" id="logs-help-toggle" class="icon-only ghost small graph-help-toggle"
+                  data-help-for="logs-help" aria-controls="logs-help" aria-expanded="false"
+                  title="About the log" aria-label="About the log"><i class="ph ph-question" aria-hidden="true"></i></button>
                 <span id="log-live" class="log-live" role="status">connecting…</span>
               </div>
               <div class="dock-group dock-find">
@@ -5199,9 +5194,6 @@
               <div class="dock-actions">
                 <button type="button" id="logs-refresh" class="icon-only ghost small"
                   title="Read the log again now, for when Follow is off" aria-label="Refresh the log"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-                <button type="button" id="logs-help-toggle" class="icon-only ghost small graph-help-toggle"
-                  data-help-for="logs-help" aria-controls="logs-help" aria-expanded="false"
-                  title="About the log" aria-label="About the log"><i class="ph ph-question" aria-hidden="true"></i></button>
                 <div class="help-body hidden" id="logs-help" role="dialog" aria-label="About the log">
                   <p>The app's own log, updating live. Filter the records by text, switch between a list and a terminal view, and use the three dots to narrow by which log and how serious. Records a filter hides are not deleted: Show them clears the filters, and scrolling up draws older ones. The circular arrow reads the log again now. Support bundle saves a zip of the log, your settings and the app's status, for a bug report. To send us what is slow or broken, open the three dots and press Copy diagnostics: one plain-text report (lag, errors, slow routes, how big your notebook is, no note text) to paste into a message, or Save diagnostics as file.</p>
                 </div>
@@ -5730,15 +5722,13 @@
                 <input type="checkbox" id="pref-update-beta">
                 <span>Also tell me about beta versions</span>
               </label>
-              <div class="row setting-dependent">
-                <p class="muted text-sm flush">
-                  Off is the safer choice: you get versions that were finished
-                  and tested.
-                </p>
-                <button type="button" class="icon-only ghost small" data-help-for="update-channel-help"
+              <p class="muted text-sm flush setting-dependent">
+                Off is the safer choice: you get versions that were finished
+                and tested.
+                <button type="button" class="icon-only ghost small graph-help-toggle" data-help-for="update-channel-help"
                   aria-controls="update-channel-help" title="What these two mean"
                   aria-label="What these two mean"><i class="ph ph-question" aria-hidden="true"></i></button>
-              </div>
+              </p>
               <div class="help-body hidden" id="update-channel-help" role="dialog" aria-label="What these two mean">
                 <p>
                   <strong>Finished releases</strong> (off, the default): a

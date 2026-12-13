@@ -90,7 +90,7 @@
         for (const fold of folds()) fold.open = open;
         paint();
       });
-      //: Worded ghosts first, the icon-only run (the '?') after them.
+      //: Worded ghosts first, any icon-only run after them (the '?' is beside the title).
       actions.insertBefore(button, actions.querySelector(".icon-only"));
       box.addEventListener("toggle", paint, true);
     }

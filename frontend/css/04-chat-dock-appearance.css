@@ -2118,6 +2118,45 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   }
 }
 
+/* A row with a control cluster (a slider and its value, a select, a switch,
+   the reset) puts the cluster on the name's line, not mid-block under the
+   hint: measured before, 5 to 24px below the name on 18 of 20 Settings rows
+   (the owner, 2026-12-13: "these arent aligned"). A grid whose first row is
+   the name's line and the cluster, centred together; the label's other lines
+   run under the name (the label box steps aside with `display: contents`),
+   the cluster's own block margins dropped (a `.row`'s 8px top put it 4px low),
+   and anything after the cluster takes a full line below.
+   Side by side only: below 600 the row wraps as before. */
+@media (min-width: 600px) {
+  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: var(--space-1);
+  }
+  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) > .setting-label {
+    display: contents;
+  }
+  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) > .setting-label > * {
+    grid-column: 1;
+  }
+  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) > :nth-child(2) {
+    grid-area: 1 / 2;
+    margin-block: 0;
+  }
+  /* A stack row's control can be tall (a list, a block of cards) and keeps
+     its flex row and its top: the name's line is one control tall with the
+     words centred in it, so they share the control's first line. */
+  .setting-row-stack > .setting-label > :first-child {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-h-lg);
+  }
+  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
 .setting-label {
   display: flex;
   flex-direction: column;
@@ -2210,10 +2249,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 label.setting-check,
 .setting-check {
   display: grid;
-  /* Three columns: the switch, its label, and the row's "?" when it has one.
-     The last track collapses to zero on the rows with no hint, so the label
-     column still ends on one straight edge down a group, which is the whole
-     reason this is a grid rather than a flex row.
+  /* Three columns: the switch, its label, and the row's "?" when it has one,
+     right after the label's words (the owner 2026-12-13, DESIGN.md "A help
+     '?'"): the label track is as wide as its words, never `1fr`, and the
+     tracks pack to the start. The last track collapses to zero on the rows
+     with no '?'.
 
      **The switch leads, and the row is one filled control.** Reported: "the
      ui of the tools listed in settings is different from the rest, I prefer
@@ -2227,7 +2267,8 @@ label.setting-check,
      than shared: the two selectors carry different column contracts (this
      one has the "?" track) and merging them would mean one of the two
      growing an override for the other's layout. */
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, max-content) auto;
+  justify-content: start;
   align-items: center;
   column-gap: var(--space-4);
   padding: var(--space-2) var(--space-3);

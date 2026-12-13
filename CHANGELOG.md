@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Help '?' sits right after the words it explains everywhere (setting rows, pane, dock and fold heads), and every Settings row's controls share one centre line with its name (Glass opacity's '?' was 2.9px below its reset; clusters up to 23.9px off, now 1px) (L-ui-modernisation-458, 459).
 - Composer: "what did I choose for the reporting service" restates the changed mind (Postgres, not MongoDB), no raw paste (L-chat-616).
 - Router: "how should I do eye contact" answers from the social skills note (L-chat-615).
 - Composer: "what is Lena doing" says "Lena is to update the roadmap and email the beta testers.", tasks read as tasks (L-chat-614).

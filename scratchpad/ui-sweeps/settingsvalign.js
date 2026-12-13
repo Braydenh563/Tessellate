@@ -1,4 +1,7 @@
 // Settings rows with a text value on the right: label name centre vs value first-line centre.
+// MODE=controls (L-ui-modernisation-459, "these arent aligned"): every row with a control
+// cluster (reset, slider, value, select, switch): the centre-y spread of the cluster's
+// pieces, and the cluster's centre against the name's first text line and its '?'.
 process.env.SCRATCH = process.env.SCRATCH || __dirname;
 const { boot } = require('./lib.js');
 (async () => {
@@ -11,6 +14,42 @@ const { boot } = require('./lib.js');
   for (const s of sections) {
     await page.evaluate((x) => { showSettingsSection(x); for (const d of document.querySelectorAll(`#settings-${x} details`)) d.open = true; }, s);
     await page.waitForTimeout(400);
+    if (process.env.MODE === 'controls') {
+      const c = await page.evaluate((x) => {
+        const sec = document.getElementById(`settings-${x}`);
+        const mid = (q) => q.top + q.height / 2;
+        const out = [];
+        for (const row of sec.querySelectorAll('.setting-row')) {
+          if (!row.checkVisibility()) continue;
+          const lab = row.querySelector(':scope > .setting-label'); if (!lab) continue;
+          const ctl = [...row.children].filter((k) => k !== lab && k.checkVisibility() && getComputedStyle(k).position !== 'absolute');
+          if (ctl.length !== 1) continue;
+          const pieces = [...ctl[0].querySelectorAll('input:not([type=hidden]),select,button,.slider-value,.switch,.select-shell')]
+            .filter((e) => e.checkVisibility() && !e.parentElement.closest('.select-shell,.switch,button') && e.getBoundingClientRect().height);
+          if (!pieces.length) continue;
+          const cr = ctl[0].getBoundingClientRect();
+          // The cluster's first line only: a wrapped cluster (swatches, a list) is many lines.
+          const rects = pieces.map((e) => e.getBoundingClientRect());
+          const line1 = Math.min(...rects.map((q) => q.bottom));
+          const ys = rects.filter((q) => q.top < line1).map(mid);
+          const w = document.createTreeWalker(lab, NodeFilter.SHOW_TEXT, { acceptNode: (t) => t.textContent.trim() && !t.parentElement.closest('button,small,.muted') ? 1 : 3 });
+          const t = w.nextNode(); if (!t) continue;
+          const rg = document.createRange(); rg.selectNodeContents(t);
+          const r0 = [...rg.getClientRects()].find((q) => q.height); if (!r0) continue;
+          if (cr.top >= r0.bottom - 1) continue; // wrapped under the name: not side by side
+          const help = lab.querySelector('[data-help-for]');
+          const cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+          out.push({ id: row.id || lab.textContent.trim().slice(0, 30), spread: Math.max(...ys) - Math.min(...ys), toName: cy - mid(r0),
+            helpToName: help && help.checkVisibility() ? mid(help.getBoundingClientRect()) - mid(r0) : 0 });
+        }
+        return out;
+      }, s);
+      for (const o of c) {
+        n++; const d = Math.max(o.spread, Math.abs(o.toName), Math.abs(o.helpToName)); if (d > max) max = d;
+        if (d > 1) bad.push(`${s}: ${o.id} spread ${o.spread.toFixed(1)} toName ${o.toName.toFixed(1)} help ${o.helpToName.toFixed(1)}`);
+      }
+      continue;
+    }
     const r = await page.evaluate((x) => {
       const sec = document.getElementById(`settings-${x}`);
       const line = (el) => {
@@ -39,7 +78,7 @@ const { boot } = require('./lib.js');
     }, s);
     for (const o of r) { n++; const d = Math.abs(o.d); if (d > max) max = d; if (d > 1) bad.push(`${s}: ${o.id} ${o.d.toFixed(1)}px (${o.cls})`); }
   }
-  console.log(`W=${W} THEME=${process.env.THEME || 'light'} text-value rows ${n}, max offset ${max.toFixed(2)}px, over 1px: ${bad.length}`);
+  console.log(`W=${W} THEME=${process.env.THEME || 'light'} ${process.env.MODE === 'controls' ? 'control rows' : 'text-value rows'} ${n}, max offset ${max.toFixed(2)}px, over 1px: ${bad.length}`);
   bad.forEach((b) => console.log('  ' + b));
   await browser.close();
 })();

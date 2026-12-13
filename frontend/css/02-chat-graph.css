@@ -1407,17 +1407,13 @@ body.graph-fullscreen-on .sidebar-panel {
   font-size: var(--text-sm);
   margin: 0;
 }
-/* The key hints and the '?' on one line; on a phone the hints go and the '?'
-   stays, pushed to the right. */
+/* The key hints and, right after them, the '?' (DESIGN.md "A help '?'"); on a
+   phone the hints go and the '?' stays. */
 .palette-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
   margin-top: var(--space-2);
-}
-.palette-foot .graph-help-toggle {
-  margin-left: auto;
 }
 /* --- Wave F: mobile / PWA responsive pass --------------------------------------- */
 @media (max-width: 599.98px) {

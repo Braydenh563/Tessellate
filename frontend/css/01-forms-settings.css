@@ -4843,11 +4843,15 @@ html.modal-open body {
 }
 /* The "?" centres on the label's LAST line, not on the whole block: centred
    on a three-line label it sat 11px off the line it answers (wrapzoom-settings
-   L-world-class-877, 960x540 at 2x). End-aligned, then pulled down by half the
-   button's excess over a line. */
+   L-world-class-877, 960x540 at 2x). End-aligned, its margin box about one
+   line tall on both sides, so it adds no height to the line and its centre is
+   the last line's centre. A bottom margin alone grew the line to 26px and
+   left the '?' 2.9px below the name and the reset (the owner, 2026-12-13:
+   "these arent aligned"); `1lh` is the button's own line, under 1px short of
+   the name's, and taking the name's font would grow the icon. */
 .setting-hint-row > .graph-help-toggle {
   align-self: flex-end;
-  margin-bottom: calc((1lh - 2rem) / 2);
+  margin-block: calc((1lh - 2rem) / 2);
 }
 .setting-hint-toggle {
   vertical-align: middle;
@@ -5370,7 +5374,7 @@ select {
 }
 /* The label, not the '?''s empty slot (07-whiteboard-misc.css, INBOX 433). */
 #settings-modal .settings-section .settings-fold > summary > .help-head > span:not(.fold-help-slot) {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 /* And nothing inside a card wraps by that rule either. Reported: "the palette
@@ -5415,8 +5419,10 @@ select {
    lifts it to `<body>` (wireHelpPopover) -- so the two rows became adjacent,
    `+` started matching, and 8px appeared out of nowhere the moment you asked
    for help. A margin that does not depend on what is or is not between two
-   elements cannot do that. */
-#settings-modal .settings-section .row:not(.setting-control) {
+   elements cannot do that. A setting row's own cluster is not spaced: it
+   shares the name's line (L-ui-modernisation-459); `:where` keeps the
+   specificity, so the first-child reset below still wins. */
+#settings-modal .settings-section .row:not(.setting-control):not(:where(.setting-row > .row)) {
   margin-top: var(--space-3);
 }
 #settings-modal .settings-section .row:first-child {
@@ -5582,39 +5588,17 @@ select {
    shell"). This file only has to describe the two things that are new: how
    the trigger sits beside its heading, and how the body's own paragraphs
    space themselves once they are inside that shell. */
-/* `.graph-help-toggle` carries `margin-left: auto` of its own. That is right
-   in a toolbar, where the "?" belongs at the far end of a strip, and wrong
-   here: it threw the button to the opposite side of the card from the
-   heading it explains. `.contents-head-actions` had to cancel it for the same
-   reason and was reported with a screenshot before it did. */
+/* The '?' right after its heading, at the head's gap (DESIGN.md "A help '?'"). */
 .help-head {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
-.help-head > .graph-help-toggle {
-  margin-left: 0;
-}
-/* In Settings, the other way: the "?" goes to the end of its row.
-   This is the owner overruling the rule directly above, for this surface
-   only, and the reason it is right here is worth keeping. On a card the "?"
-   belongs next to the heading it explains, because a card holds one heading
-   and the eye has nowhere else to look. A Settings page holds a column of
-   sections, and there the "?" beside the text put four marks at 131.1px,
-   408px, 114.1px and 241.3px from the same left edge, a ragged line that
-   tracks how long each heading happens to be. Worse, the same card already
-   right-aligns the "?" on its switch rows, so one card showed both
-   placements at once. Right-aligned, every mark in the modal stands in one
-   column with those, and the heading keeps `.help-head`'s own gap as its
-   minimum. Scoped to `#settings-modal` so the card rule is untouched. */
-#settings-modal .help-head > .graph-help-toggle {
-  margin-left: auto;
-}
 /* The one head that sits inside a `<summary>` (`#sampling-box`, "Advanced
    response settings") is a flex item of that summary (a component file (08-consistency.css until UI plan 13b)
    makes every settings summary `display: flex`), so it shrank to its text,
-   273.3px in a 565.6px row, and its "?" stayed glued to the heading while
-   every other mark moved to the column. It has to take the row to reach it. */
+   273.3px in a 565.6px row. It takes the row so the chevron and its words
+   keep their places; the '?''s slot follows the words (DESIGN.md "A help '?'"). */
 #settings-modal summary > .help-head {
   flex: 1 1 auto;
   /* The heading and the '?''s slot stay on one line: `.row` wraps, and at 390
@@ -5683,7 +5667,7 @@ select {
   font-size: var(--text-base);
 }
 
-#settings-modal details.settings-group[data-fold-key] > summary h3,
+#settings-modal details.settings-group[data-fold-key] > summary > h3,
 #settings-modal details.settings-group[data-fold-key] > summary > .help-head {
   flex: 1 1 auto;
   margin: 0;
