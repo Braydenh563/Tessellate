@@ -32,12 +32,11 @@ def _rule(text: str, selector: str) -> str:
 
 def test_every_item_in_the_pill_is_one_height() -> None:
     item = _rule(THEMES, ".code-actions > .code-copy")
-    assert "height: var(--code-item-h)" in item and "min-height: 0" in item
-    assert "--code-item-h: var(--target-min)" in _rule(THEMES, ".code-actions")
+    assert "height: var(--target-min)" in item and "min-height: 0" in item
     square = _rule(THEMES, ".code-actions > .code-copy.icon-only")
-    assert "width: var(--code-item-h)" in square and "min-width: 0" in square and "padding-inline: 0" in square
+    assert "width: var(--target-min)" in square and "min-width: 0" in square and "padding-inline: 0" in square
     kebab = _rule(MISC, ".code-actions > .menu-wrap > :is(button).kebab-opener.icon-only")
-    assert "height: var(--code-item-h)" in kebab and "width: var(--code-item-h)" in kebab
+    assert "height: var(--target-min)" in kebab and "width: var(--target-min)" in kebab
     assert "height: 100%" not in kebab
 
 

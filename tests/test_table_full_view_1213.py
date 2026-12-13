@@ -42,7 +42,7 @@ def test_the_scrim_is_a_sibling_under_the_panel_not_its_own_pseudo_element() -> 
     assert "background: var(--scrim)" in scrim and "position: fixed" in scrim
     assert "var(--layer-sheet) + 1" in scrim and "var(--layer-sheet) + 2" in _rule(CSS, ".md-table-block.is-full")
     assert 'scrim.className = "md-table-scrim"' in JS
-    assert "block.before(scrim)" in JS and "scrim?.remove()" in JS
+    assert "block.before(scrim)" in JS and "scrim.remove()" in JS
     assert 'scrim.addEventListener("click", () => leave())' in JS
 
 
@@ -68,9 +68,9 @@ def test_the_body_is_a_tab_stop_only_when_it_scrolls() -> None:
     """The ring belongs on a control: in full view the wrap is focusable only
     when there is something to scroll (axe scrollable-region-focusable), and
     gets its stop back on the way out."""
-    assert "const syncScrollStop = " in JS
+    assert "function tableFullViewExtras(block, scroller, leave)" in JS and "extras = tableFullViewExtras(block, scroller, leave)" in JS
     assert "scroller.scrollHeight > scroller.clientHeight || scroller.scrollWidth > scroller.clientWidth" in JS
-    assert "onViewportResize({ read: scrolls, write: syncScrollStop })" in JS and "stopResize?.()" in JS
+    assert "onViewportResize({ read: scrolls, write: sync })" in JS and "stopResize();" in JS and "extras?.sync();" in JS
     assert "scroller.tabIndex = 0;" in JS
 
 
@@ -82,5 +82,5 @@ def test_alternate_rows_are_not_painted_in_the_accent() -> None:
 
 def test_tab_stays_in_the_panel() -> None:
     """Tab from the close went to `<body>`, under the scrim (the sweep's `focus: BODY`)."""
-    keys = JS[JS.index("const onKey = ") :].split("full.addEventListener")[0]
-    assert 'event.key === "Tab"' in keys and "block.querySelectorAll('button, [tabindex=\"0\"]')" in keys
+    keys = JS[JS.index("function tableFullViewExtras") :].split("return {")[0]
+    assert 'event.key !== "Tab"' in keys and 'event.key === "Escape"' in keys and "block.querySelectorAll('button, [tabindex=\"0\"]')" in keys

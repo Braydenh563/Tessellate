@@ -17268,9 +17268,9 @@ input[type="file"]:active::file-selector-button {
    neighbour's height and a pill, so its hover fill is not a rounded square
    (owner, 2026-10-12). The shell's own rules are in 05-sidebars-themes.css. */
 .code-actions > .menu-wrap > :is(button).kebab-opener.icon-only {
-  height: var(--code-item-h);
+  height: var(--target-min);
   min-height: 0;
-  width: var(--code-item-h);
+  width: var(--target-min);
   border-radius: var(--radius-in-pill);
 }
 

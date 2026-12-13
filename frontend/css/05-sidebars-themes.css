@@ -2748,10 +2748,6 @@ body.resizing-sidebar {
    curve: the owner's "partial arc", 2026-12-13), so the group reads as part of the block's
    head rather than as four chips dropped on it. */
 .code-actions {
-  /* **One height for every item** (the owner, 2026-12-13, "clean this up":
-     toggle, Copy, ⋯ and X measured 28, 36, 36, 28 in a 40px pill). The touch
-     floor, so a phone's items are its 44px. */
-  --code-item-h: var(--target-min);
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -2775,14 +2771,16 @@ body.resizing-sidebar {
   box-shadow: none;
   color: var(--muted);
 }
+/* One height for every item, the touch floor (the owner, 2026-12-13: 28, 36,
+   36, 28 in a 40px pill). */
 .code-actions > .code-copy {
-  height: var(--code-item-h);
+  height: var(--target-min);
   min-height: 0;
   padding-inline: var(--space-3);
 }
 /* An icon item is a circle the pill's height, the toggle and the X alike. */
 .code-actions > .code-copy.icon-only {
-  width: var(--code-item-h);
+  width: var(--target-min);
   min-width: 0;
   padding-inline: 0;
 }
@@ -2802,10 +2800,8 @@ body.resizing-sidebar {
   background: var(--accent-soft);
   color: var(--accent-text);
 }
-/* **A table is not code** (the owner, 2026-12-13): it shares `.code-block`
-   for the bar, not for `.code-block`'s monospace face (01-forms-settings.css),
-   so its cells are in the reading face and its label is a sentence, not the
-   uppercase tag a language name wears. */
+/* A table is not code: `.code-block` is for its bar, not its monospace face
+   (the owner, 2026-12-13). */
 .code-block.md-table-block {
   font-family: inherit;
 }
@@ -2833,11 +2829,8 @@ body.resizing-sidebar {
    a confirm opened from inside it, which then opened behind it. */
 .md-table-block.is-full {
   position: fixed;
-  /* **Sized to its table, inset like every dialog** (the owner, 2026-12-13:
-     a three-row table filled the top quarter of a panel the window's height,
-     138px of table in 809 at 1440x900). Centred, `--space-8` from the window
-     (DESIGN.md, a popup window), as tall as its rows and no taller than the
-     window, where its own body scrolls. */
+  /* Sized to its table, inset like a dialog (the owner, 2026-12-13: 138px
+     of table in an 809px panel). */
   inset: 0;
   margin: auto;
   width: calc(100vw - 2 * var(--space-8));
@@ -2852,12 +2845,8 @@ body.resizing-sidebar {
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
-/* **The dim is the panel's sibling, not its `::before`** (the owner,
-   2026-12-13, light theme: the body read (148, 149, 154) under a white
-   panel). A child at `z-index: -1` paints inside its parent's stacking
-   context, over the parent's background, so the scrim lay on the panel's
-   own surface: grey in light, near-invisible in dark. One layer under the
-   panel; a press on it closes the view, as on a dialog's scrim. */
+/* The dim is the panel's sibling: as its `::before` at z-index -1 it painted
+   over the panel's own ground (the owner, 2026-12-13, a grey body in light). */
 .md-table-scrim {
   position: fixed;
   inset: 0;
