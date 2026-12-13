@@ -17,9 +17,7 @@ let dashEditMode = false;
 //: next dragover moved the card straight back (release: "a complete mess").
 let dashDragLockUntil = 0;
 
-//: A named function rather than inline in renderDashboard's card loop: the
-//: rect reads run on dragover, never in that loop, and the layout lint
-//: (test_css_invalidation) reads a loop body statically.
+//: Quick access's tile row reorders by this (a row, one line); the widgets' grid has `dashDragOverGrid`.
 function dashDragOverCard(e, card, dragged, grid) {
   //: **Decided by where the pointer is on the target, not by order.**
   //: The old rule moved the card on every dragover by index alone, so
@@ -38,6 +36,51 @@ function dashDragOverCard(e, card, dragged, grid) {
   const ref = before ? card : card.nextSibling;
   if (ref === dragged || ref === dragged.nextSibling) return;
   grid.insertBefore(dragged, ref);
+  dashDragLockUntil = now + 220;
+}
+
+//: Every placed card's column (0-based) as its style holds it: the drag starts from these, and the drop saves them,
+//: so a drop moves only the card that was dragged (L-general-445: no card moves by itself).
+function dashColumnsNow(grid) {
+  const columns = {};
+  for (const card of grid.querySelectorAll(".dash-widget")) {
+    const col = Number.parseInt(card.style.gridColumn, 10);
+    if (col > 0) columns[card.dataset.widget] = col - 1;
+  }
+  return columns;
+}
+
+//: **The column under the pointer, then the place by height** (owner 2026-12-13: "I cant move widgets to the
+//: other row??"). The rule this replaced reordered the list by the card under the pointer, and the columns, shared
+//: out by count, put the card back where it was. The grid's, not each card's: the space under a short column
+//: takes a drop too. In the column: before the first card whose middle is below the pointer, else after its last.
+//: A short pause after each move while the grid settles (release: "a complete mess" without it).
+function dashDragOverGrid(e, dragged, grid) {
+  const now = performance.now();
+  if (now < dashDragLockUntil) return;
+  const pins = sizeDashWidgets.pins;
+  const styles = getComputedStyle(grid);
+  const widths = styles.gridTemplateColumns.split(" ").filter(Boolean).map(Number.parseFloat);
+  const gap = Number.parseFloat(styles.columnGap) || 0;
+  const span = Math.min(widths.length, dragged.classList.contains("wide") ? 2 : 1);
+  let x = grid.getBoundingClientRect().left;
+  let col = 0;
+  for (; col < widths.length - 1 && e.clientX > x + widths[col] + gap / 2; col++) x += widths[col] + gap;
+  col = Math.min(col, widths.length - span);
+  const inColumn = [...grid.querySelectorAll(".dash-widget")].filter((card) => {
+    const at = pins[card.dataset.widget];
+    const width = Math.min(widths.length, card.classList.contains("wide") ? 2 : 1);
+    return card !== dragged && at !== undefined && at < col + span && col < at + width;
+  });
+  const below = inColumn.find((card) => {
+    const r = card.getBoundingClientRect();
+    return e.clientY < r.top + r.height / 2;
+  });
+  const ref = below || (inColumn.length ? inColumn.at(-1).nextSibling : dragged.nextSibling);
+  const name = dragged.dataset.widget;
+  if (pins[name] === col && (ref === dragged || ref === dragged.nextSibling)) return;
+  pins[name] = col;
+  if (ref !== dragged && ref !== dragged.nextSibling) grid.insertBefore(dragged, ref);
   //: Cards are placed by `sizeDashWidgets`, not by the grid's own flow, so a new order is drawn by placing again.
   sizeDashWidgets();
   dashDragLockUntil = now + 220;
@@ -222,6 +265,7 @@ function dashLayout() {
       : (legacyWide.length ? legacyWide : DASH_DEFAULT_WIDE.filter((n) => DASH_WIDGETS[n])))
       .filter((n) => !(saved.narrow || []).includes(n)),
     narrow: [...(saved.narrow || [])],
+    columns: { ...saved.columns },
   };
 }
 
@@ -898,8 +942,15 @@ function sizeDashWidgets() {
   const cols = Math.max(1, styles.gridTemplateColumns.split(" ").filter(Boolean).length);
   //: A card keeps its column (owner 2026-12-07): `row dense` re-packed every card on any height change.
   const spans = cards.map((card) => Math.min(cols, card.classList.contains("wide") ? 2 : 1));
-  //: Columns come from the saved order alone (L-general-445); heights only stack cards inside their column.
-  const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}`).join(",")}`;
+  //: Columns come from the saved layout alone (L-general-445); heights only stack cards inside their column. A card
+  //: keeps the column it was dragged or moved to (`columns`, owner 2026-12-13); one that does not fit (fewer
+  //: columns, a phone) and one never moved take the least loaded column in saved order.
+  const pins = sizeDashWidgets.pins || {};
+  const pinOf = (i) => {
+    const col = pins[cards[i].dataset.widget];
+    return Number.isInteger(col) && col >= 0 && col + spans[i] <= cols ? col : -1;
+  };
+  const shape = `${cols}|${cards.map((card, i) => `${card.dataset.widget}:${spans[i]}:${pinOf(i)}`).join(",")}`;
   const placed = sizeDashWidgets.placed;
   let columnOf = placed.get(shape) || new Map();
   placed.delete(shape);
@@ -907,8 +958,8 @@ function sizeDashWidgets() {
     const load = new Array(cols).fill(0);
     cards.forEach((card, i) => {
       const loadAt = (c) => Math.max(...load.slice(c, c + spans[i]));
-      let col = 0;
-      for (let c = 1; c + spans[i] <= cols; c++) if (loadAt(c) < loadAt(col)) col = c;
+      let col = pinOf(i);
+      if (col < 0) for (let c = (col = 0) + 1; c + spans[i] <= cols; c++) if (loadAt(c) < loadAt(col)) col = c;
       columnOf.set(card.dataset.widget, col);
       load.fill(loadAt(col) + 1, col, col + spans[i]);
     });
@@ -932,6 +983,7 @@ function sizeDashWidgets() {
 
 sizeDashWidgets.heights = new WeakMap();
 sizeDashWidgets.placed = new Map();
+sizeDashWidgets.pins = {}; // the layout's `columns`, a copy a drag can change
 
 // Widget bodies fill in asynchronously, so re-measure whenever one changes
 // size rather than only once at render time.
@@ -1885,5 +1937,5 @@ function refreshDashWidgets(grid) {
 //: What the drawn grid was drawn from: a visit with the same answer refreshes
 //: in place rather than starting again.
 function dashGridShape(layout) {
-  return JSON.stringify([layout.order, layout.hidden, layout.wide, dashEditMode, entriesEverLoaded && !allEntries.length]);
+  return JSON.stringify([layout.order, layout.hidden, layout.wide, layout.columns, dashEditMode, entriesEverLoaded && !allEntries.length]);
 }
