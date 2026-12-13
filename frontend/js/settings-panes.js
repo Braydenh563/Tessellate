@@ -73,7 +73,7 @@ function autoGrow(el) {
   }
   delete el.dataset.autogrowPending;
   if (el.dataset.resizing) return; // a grabber drag is in progress; it wins
-  if (autoGrowStillFits(el) || autoGrowUnchanged(el)) return;
+  if (autoGrowStillFits(el) || autoGrow.unchanged(el)) return;
   // Reset first: without it the height only ever ratchets upwards, because
   // scrollHeight is measured against the height already set.
   el.style.height = "auto";
@@ -187,11 +187,11 @@ function autoGrowStillFits(el) {
 //: times (the focus listener, `refitComposer`, the suggestions' refit), each a height write then a read: 2 to 8ms
 //: apiece at 4x CPU. A box measured on screen, with the text and the inputs of that measure, the height it was given,
 //: and no trim by the dock's fit, is already what the full path would produce: three reads, no write.
-function autoGrowUnchanged(el) {
+autoGrow.unchanged = function autoGrowUnchanged(el) {
   if (el._autoGrownValue !== el.value || el._autoGrownTrimmed || el.dataset.autogrowPending) return false;
   if (!el.dataset.autoHeight || el.style.height !== `${el.dataset.autoHeight}px`) return false;
   return el._autoGrownFor === autoGrowInputs(el);
-}
+};
 
 //: Everything besides the text that a grown box's height depends on: its
 //: width (`offsetWidth`, which a scrollbar appearing does not change), the

@@ -1,4 +1,6 @@
-"""Lane PF: forced style and layout reads the owner's lag logs and lane LG named, held to the shape that fixed each.
+"""Source text: a forced-layout shape (the order of a write and a read) has no value to assert, and the node harness below covers the behaviour.
+
+Lane PF: forced style and layout reads the owner's lag logs and lane LG named, held to the shape that fixed each.
 
 L-general-539  atlas-flat.js `defaults`: 19 probe tags were appended and read one by one, 23 style recalcs (27ms at 4x CPU).
 L-general-545  settings-panes.js `autoGrow`: a Chat arrival fitted the composer three times, each a write then a read.
@@ -49,8 +51,8 @@ def test_the_place_check_asks_the_chain_before_the_stack() -> None:
 def test_autogrow_has_a_no_write_path_for_an_unchanged_box() -> None:
     src = _text("settings-panes.js")
     grow = _slice(src, "function autoGrow(el) {", "\n}\n")
-    assert "autoGrowUnchanged(el)" in grow
-    assert grow.index("autoGrowUnchanged(el)") < grow.index('el.style.height = "auto"'), "the exit comes before the first write"
+    assert "autoGrow.unchanged(el)" in grow
+    assert grow.index("autoGrow.unchanged(el)") < grow.index('el.style.height = "auto"'), "the exit comes before the first write"
     assert "_autoGrownTrimmed = false" in grow
     assert "box._autoGrownTrimmed = true" in _slice(src, "function fitComposerToDock(box) {", "\n}\n")
 
@@ -99,7 +101,7 @@ def test_a_box_fitted_once_is_not_written_again_until_something_it_depends_on_ch
         _slice(src, "function autoGrowLimit(el) {", "\n}\n") + "\n}\n",
         _slice(src, "function autoGrow(el) {", "\n}\n") + "\n}\n",
         _slice(src, "function autoGrowStillFits(el) {", "\n}\n") + "\n}\n",
-        _slice(src, "function autoGrowUnchanged(el) {", "\n}\n") + "\n}\n",
+        _slice(src, "autoGrow.unchanged = function autoGrowUnchanged(el) {", "\n};\n") + "\n};\n",
         _slice(src, "function autoGrowInputs(el) {", "\n}\n") + "\n}\n",
         _slice(src, "function fitComposerToDock(box) {", "\n}\n") + "\n}\n",
     ]

@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9788, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14481, test files 4236, tests 29552, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9787, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14481, test files 4236, tests 29552, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9788)
+## Frontend functions (9787)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -823,7 +823,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `routerPaintTitle` | frontend/js/router.js:173 |
 | `routerRestore` | frontend/js/router.js:259 |
 
-### frontend/js/settings-panes.js (27)
+### frontend/js/settings-panes.js (26)
 
 | Name | File:line |
 |---|---|
@@ -831,7 +831,6 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `autoGrowInputs` | frontend/js/settings-panes.js:199 |
 | `autoGrowLimit` | frontend/js/settings-panes.js:32 |
 | `autoGrowStillFits` | frontend/js/settings-panes.js:171 |
-| `autoGrowUnchanged` | frontend/js/settings-panes.js:190 |
 | `autoGrowVisible` | frontend/js/settings-panes.js:214 |
 | `catalogueRun` | frontend/js/settings-panes.js:943 |
 | `chatDockReleaseRing` | frontend/js/settings-panes.js:372 |
