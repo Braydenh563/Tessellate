@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 0 | 0 | 0 | 2 | 0 |
-| all | 0 | 4 | 0 | 0 | 4 | 4 |
+| general | 0 | 4 | 0 | 0 | 2 | 4 |
+| all | 0 | 8 | 0 | 0 | 4 | 8 |
 
 ## graph
 - [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
@@ -42,6 +42,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-956** `world-class` blocked-hardware, S: Windows at 200 percent: check whether the first window size is scaled twice like MinimumSize was. From L-general-435. Evidence: src/tessellate/__main__.py:904 and 1021 width=1200, height=800; the snap fix (core/window_fit.py) covers MinimumSize only. From owner lag log 12-12 (agents).
 
 ## general
+- [ ] **L-general-534** `general` open, M: Atlas flat.styleOf reads getComputedStyle per element in a loop: batch the reads. From lane LG dashboard. Evidence: atlas-flat.js styleOf, 23 forced style recalcs, 27ms trace at 4x
+- [ ] **L-general-535** `general` open, M: Chat entry flushes layout in fitChatEmpty, refitComposer and focus: one batched read. From lane LG dashboard. Evidence: settings-panes.js:300, navigation-tabs.js:120, fitChatEmpty 19+4ms forced on chat entry
+- [ ] **L-general-536** `general` open, M: revealTab writes tabIndex then reads layout: defer the write to afterFrames. From lane LG dashboard. Evidence: navigation.js:861 revealTab tabIndex write flush 13ms
+- [ ] **L-general-537** `general` open, M: Owner's Windows lag frames (1345ms, begin 151ms, onload 94 to 106ms, keyup 246ms) not reproduced headless: needs a real-GPU trace. From lane LG dashboard. Evidence: owner log: frame 1345ms, begin 151ms forced, ask-history.js onload 94ms, settings-data.js onload 106ms, keyup after 246ms; headless 42-note 4x run shows begin 45ms, no onload reads
 
 ## Owner calls
 
