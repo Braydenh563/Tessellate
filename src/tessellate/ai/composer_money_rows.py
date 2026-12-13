@@ -24,7 +24,8 @@ from tessellate.ai import composer_money_records as money_records, realise, reco
 _MONEY = re.compile(r"\b(?:expenses?|spen[dt]|spending|amounts?|costs?|cost|budgets?|money|paid|payments?|bills?|figures)\b|\bwent on\b|\bexpensive\b", re.I)
 _CHANGE = re.compile(r"\b(?:chang\w*|gone (?:up|down)|go(?:ne)? (?:up|down)|went (?:up|down)|ris(?:e|en)|rose|increase\w*|decrease\w*|over time|history)\b|^what has my .+ been\b", re.I)
 _AVERAGE = re.compile(r"\b(?:average|mean|typical(?:ly)?)\b", re.I)
-_COUNT = re.compile(r"^(?:and )?how many\b", re.I)
+#: "How many hours did I spend on the deck" counts time, not money (tests/test_composer_measures_1030.py).
+_COUNT = re.compile(r"^(?:and )?how many\b(?! (?:hours?|hrs?|minutes?|mins?|days?|weeks?|years?|km|kilomet\w*|miles?|met(?:re|er)s?|steps?|kg|kilos?|calories)\b)", re.I)
 _TOTAL = re.compile(r"\b(?:total|altogether|in all|sum|add(?:s)? up|come(?:s)? to)\b|^how much (?:did|have|do) (?:i|we) (?:spen[dt]|pa(?:id|y))\b|^how much went on\b", re.I)
 _MOST = re.compile(r"\b(?:biggest|largest|highest|most expensive|priciest|cost(?:s|ed)? the most|top)\b", re.I)
 _LEAST = re.compile(r"\b(?:smallest|cheapest|lowest|least expensive|cost(?:s|ed)? the least)\b", re.I)
@@ -121,7 +122,9 @@ def _columns(text: str, cats: list[str]) -> list[str]:
 
 #: A total, a biggest and a smallest over priced sentences are the older reader's (`composer_money`: subjects, currencies, plans
 #: and periods); over "Label number" lines, named by a category or a month, they are these rows'.
-_SINGLE = frozenset({"total", "most", "least"})
+#: What `composer_money` answers over sentences: a total, a most, a least and a plain list ("list my expenses",
+#: "show me my spending", tests/test_composer_owner_1030.py), each figure read in its sentence.
+_SINGLE = frozenset({"total", "most", "least", "list"})
 
 
 def _lines_only(rows: list, named: list[str], first: date | None, last: date | None) -> bool:
@@ -132,7 +135,7 @@ def _lines_only(rows: list, named: list[str], first: date | None, last: date | N
 
 
 def _claimed(text: str, op: str, order: tuple | None, rows: list, named: list, window: tuple) -> bool:
-    """A total, a most or a least over sentences is `composer_money`'s; these rows claim it only as lines."""
+    """A total, a most, a least or a plain list over sentences is `composer_money`'s; these rows claim it only as lines."""
     return op not in _SINGLE or bool(order) or bool(_BY_MONTH.search(text) or _TABLE.search(text)) or _lines_only(rows, named, *window)
 
 
