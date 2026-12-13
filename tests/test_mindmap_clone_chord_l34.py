@@ -26,7 +26,11 @@ def _clone_connect() -> str:
 def test_the_chord_is_taken_on_a_map_with_a_selection():
     start = KEYS.index("//: Clone and connect: Alt+Shift+Arrow")
     block = KEYS[start : KEYS.index("return null;", start)]
-    assert "wbIsMap() && (wbSelectedItem || wbMultiSelection.size)" in block
+    #: The map-with-a-selection test moved into wbCloneKeyFor (the branch seed split it out);
+    #: the block asks the helper, and the helper still takes the chord on a map.
+    assert "wbCloneKeyFor(e)" in block
+    at = KEYS.index("function wbCloneKeyFor(")
+    assert "wbIsMap() && (wbSelectedItem || wbMultiSelection.size)" in KEYS[at : KEYS.index("\n}\n", at)]
     # Before the arrow nudge, so the card does not move.
     assert start < KEYS.index("// Arrow-key nudge, asked for directly.")
 

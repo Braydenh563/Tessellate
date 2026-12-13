@@ -492,11 +492,16 @@ def _by_day(rows: list[_Event], glosses: dict[str, str] | None = None) -> dict[d
 _PER_DAY = 5
 
 
+def _stop(said: str) -> str:
+    """No second stop after a line whose link text or cut already ends one ("day.](#/notes/12)." L-chat-624)."""
+    return "" if re.search(r"[.!?…](?:\]\(#/notes/\d+\))?$", said) else "."
+
+
 def _day_lines(by_day: dict[date, list[str]], today: date) -> list[str]:
     lines = []
     for day, clauses in by_day.items():
         said = "; ".join(clauses[:_PER_DAY]) + (f"; and {_n(len(clauses) - _PER_DAY)} more" if len(clauses) > _PER_DAY else "")
-        lines.append(f"- **{_day_words(day, today)}:** {said}.")
+        lines.append(f"- **{_day_words(day, today)}:** {said}{_stop(said)}")
     return lines
 
 
@@ -518,9 +523,14 @@ def _head(asked: Asked, today: date) -> str:
 _NOTE_ID = re.compile(r"\(#/notes/(\d+)\)")
 
 
+_HEADING = re.compile(r"^\s*#{1,6}\s")
+_MARKS = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+
+
 def _first_sentence(text: str) -> str:
     #: A note of several lines is one sentence a line, never "Phone 020 7946 0011 Dentist check-up" run together (L189).
-    lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+    #: A heading is not said and a bullet loses its mark: "## Actions" and "- Lena" leaked as markdown (L-chat-624).
+    lines = [" ".join(_MARKS.sub("", line).split()) for line in text.splitlines() if line.strip() and not _HEADING.match(line)] or [text.lstrip("# ")]
     if len(lines) > 1:
         return realise.cut_title(". ".join(line.rstrip(".") if i + 1 == len(lines) else line.rstrip(".!?") for i, line in enumerate(lines)), 140)
     return realise.cut_title(re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0], 140)
@@ -556,7 +566,7 @@ def _glosses(session: Session, rows: list[_Event]) -> dict[str, str]:
     for key, ident in found.items():
         content = str(contents.get(ident) or "")
         name, start = composer_read._title(content)  # noqa: SLF001
-        body = (_checklist_gist(content[start:]) or _first_sentence(re.sub(r"^[#*>\-\s]+", "", content[start:].strip()))) if start else ""
+        body = (_checklist_gist(content[start:]) or _first_sentence(re.sub(r"^[*>\s]+", "", content[start:].strip()))) if start else ""
         if start:
             said[key] = f"{key}: {body}" if body else key
         elif name:
