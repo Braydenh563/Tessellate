@@ -4493,3 +4493,15 @@ Owner decided 2026-12-06: moved to BACKLOG. Each row needs the owner's Windows d
   resizes that cross none restyle 424. Moving the font, property and keyframe
   rules out of media sheets did not change it. Folding the widths onto the
   600/820/1100 scale is a design change, so it waits for a design pass.
+
+## Parked from LEDGER, 2026-12-13
+
+- **First layout of a pane just shown** (L-general-549, measured 2026-12-13 at
+  4x CPU): a tab press is 17 to 70 ms of script and the rest is the browser's
+  first style and layout of the pane (Notes 1,107 elements 77 ms, Library 32 to
+  69 ms). Removing every :has() rule did not move it and content-visibility is
+  a standing no (DESIGN.md). Cutting it means fewer elements per pane, a design pass.
+- **Focus mode press** (L-documents-238, measured 2026-12-13): the 14 to 37 ms
+  is the page reflow from the class flip; contain on the tab, `.doc-main` and
+  `#doc-panes`, and content-visibility on the sidebar did not move it. Waits
+  for the same pass.
