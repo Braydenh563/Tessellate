@@ -518,7 +518,7 @@ MID_TOPICS.extend(
                 "notes as cards", "notes gallery", "masonry", "notes views", "gallery view", "card columns", "gallery", "cards view", "columns of notes",
             ),
             "body": (
-                "Notes has three views: Rows, Cards (one column of whole notes, the default) and Gallery: as many columns as fit "
+                "Notes has three views, Rows, Cards (one column of whole notes, the default) and Gallery: as many columns as fit "
                 "a card 17rem wide (one on a phone), newest at the top left, a reply thread in its parent's column, arrow keys across and down. "
                 "A table or a code block is drawn the way a document draws it, with its Copy button, and a code block "
                 "that names its language is coloured; a search does not mark words inside one. A picture from the web is not loaded, "

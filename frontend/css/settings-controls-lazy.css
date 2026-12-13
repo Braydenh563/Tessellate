@@ -665,7 +665,12 @@
   gap: var(--space-2);
   padding: var(--space-4);
 }
-.searxng-host > * {
+/* One `:where()` per tag the panel holds: a `> *` is tried on every element (tests/test_css_rule_buckets.py). */
+.searxng-host > :where(div),
+.searxng-host > :where(p),
+.searxng-host > :where(label),
+.searxng-host > :where(progress),
+.searxng-host > :where(details) {
   margin: 0;
 }
 /* --- the 464 round: Settings groups, switch rows, the phone's chrome --------
@@ -692,7 +697,10 @@
       0.25 threshold each got a field wide enough for a sentence, and no
       two of them lined up. One width for a number, the one that already
       fitted "0" plus its unit beside it. */
-#settings-modal :is(#pref-bin-days, #pref-chat-retention, #pref-search-min-sim, #pref-search-z-margin) {
+#settings-modal #pref-bin-days,
+#settings-modal #pref-chat-retention,
+#settings-modal #pref-search-min-sim,
+#settings-modal #pref-search-z-margin {
   width: 7rem;
   flex: 0 0 auto;
 }

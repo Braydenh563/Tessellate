@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
 - Glass: the chat dock and the fullscreen map's dock follow the Glass opacity slider (alpha 0.55 to 0.165 at the minimum, a 30% floor) (L-ui-modernisation-464)
+- Audit lane W: fixes for the day's merge breaks: Settings `data-ids` regenerated, the run reader on the shared clock, the activity and composer_notes import cycle broken, four Settings selectors out of the universal CSS bucket, the Notes views Guide lead a full sentence.
 - Graph options: each fold's ? sits right after its label (6 to 8px gap, 1px centre offset, 390 and 1440, both themes), no longer at the row's end (L-ui-modernisation-460)
 - Glass: Settings and the Appearance panel follow the Glass opacity slider down to a 30% ground under a fixed 12px blur, so the minimum shows the background art and toolbar text behind the panel no longer collides with its own; measured at minimum, Settings card alpha 1 to 0.3, its dock 1 to 0.3, the panel 0.55 with no blur to 0.3 with 12px; 100% unchanged (L-ui-modernisation-461, 462).
 - Panels: a dragged dialog stays over the page where it was dropped instead of drawing under it (L-ui-modernisation-463).
