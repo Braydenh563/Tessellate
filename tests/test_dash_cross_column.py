@@ -26,6 +26,12 @@ def _fn(name: str) -> str:
     return DASH[start : DASH.index("\n}\n", start) + 3]
 
 
+def _prop(name: str) -> str:
+    """A `renderDashboard.<name> = function ...};` from dashboard-widgets.js (properties keep the global scope flat)."""
+    start = WIDGETS.index(f"renderDashboard.{name} = ")
+    return WIDGETS[start : WIDGETS.index("\n};\n", start) + 4]
+
+
 STUB = """
 const names = ["focus","stopwatch","convert","calculator","alarm","clock"];
 function makeCards(heightOf) {
@@ -74,7 +80,7 @@ console.log(JSON.stringify({ a, b, four, one }));
 
 def test_a_drag_takes_the_column_under_the_pointer_and_stacks_by_y() -> None:
     """The dragover is the grid's, so the empty space under a short column takes a drop too."""
-    script = _fn("sizeDashWidgetSpan") + _fn("sizeDashWidgets") + _fn("dashColumnsNow") + _fn("dashDragOverGrid") + """
+    script = _fn("sizeDashWidgetSpan") + _fn("sizeDashWidgets") + "const renderDashboard = {};\n" + _prop("columnsNow") + _prop("dragOver") + """
 global.performance = { now: () => 1e9 };
 let dashDragLockUntil = 0;
 const order = ["focus","stopwatch","convert","clock"];
@@ -95,14 +101,14 @@ global.$ = () => grid;
 global.getComputedStyle = () => ({ getPropertyValue: () => "1px", rowGap: "0px", columnGap: "16px", gridTemplateColumns: "300px 300px 300px" });
 sizeDashWidgets.heights = new WeakMap();
 sizeDashWidgets.placed = new Map();
-sizeDashWidgets.pins = dashColumnsNow(grid);
+sizeDashWidgets.pins = renderDashboard.columnsNow(grid);
 const dragged = kids.find((k) => k.dataset.widget === "convert");
 // Over the first column (x 100..400), between focus (0..280) and clock (400..680).
-dashDragOverGrid({ clientX: 250, clientY: 350 }, dragged, grid);
+renderDashboard.dragOver({ clientX: 250, clientY: 350 }, dragged, grid);
 const between = { pins: { ...sizeDashWidgets.pins }, order: kids.map((k) => k.dataset.widget), col: dragged.style.gridColumn };
 // Below everything in the third, empty column (x 732..1032).
 dashDragLockUntil = 0;
-dashDragOverGrid({ clientX: 900, clientY: 2000 }, dragged, grid);
+renderDashboard.dragOver({ clientX: 900, clientY: 2000 }, dragged, grid);
 console.log(JSON.stringify({ between, empty: { ...sizeDashWidgets.pins }, col3: dragged.style.gridColumn }));
 """
     got = _node(script)
@@ -114,9 +120,9 @@ console.log(JSON.stringify({ between, empty: { ...sizeDashWidgets.pins }, col3: 
 
 
 def test_the_drop_saves_every_card_column_and_the_head_menu_moves_across() -> None:
-    drag = WIDGETS[WIDGETS.index('card.addEventListener("dragend"') :][:600]
-    assert "columns: dashColumnsNow(grid)" in drag
-    assert "grid.ondragover" in WIDGETS and "dashDragOverGrid(" in WIDGETS
+    drag = WIDGETS[WIDGETS.index('card.addEventListener("dragend"') :][:400]
+    assert "columns: renderDashboard.columnsNow(grid)" in drag
+    assert "grid.ondragover = " in WIDGETS and "renderDashboard.dragOver(e, dragged, grid)" in WIDGETS
     assert "Move left" in WIDGETS and "Move right" in WIDGETS
     assert "sizeDashWidgets.pins = " in WIDGETS
 

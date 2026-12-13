@@ -29,8 +29,11 @@ def test_each_card_is_placed_in_a_kept_column() -> None:
 
 
 def test_a_drag_reorder_places_the_cards_again() -> None:
-    # The handler moved from each card to the grid (dashDragOverGrid, owner 2026-12-13); the intent is the same.
-    body = _fn("dashDragOverGrid")
+    # The handler moved from each card to the grid (renderDashboard.dragOver in dashboard-widgets.js, owner
+    # 2026-12-13); the intent is the same.
+    widgets = frontend_text("dashboard-widgets.js")
+    start = widgets.index("renderDashboard.dragOver = function")
+    body = widgets[start : widgets.index("\n};\n", start)]
     assert body.index("grid.insertBefore(dragged, ref);") < body.index("sizeDashWidgets();")
 
 
