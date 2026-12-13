@@ -157,13 +157,16 @@ def _near(session: Session):  # noqa: ANN202
     return near
 
 
-def record_events(session: Session, question: str, *, now: datetime, bare: str = "", asked: bool = False) -> list[dict] | None:
+def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False) -> list[dict] | None:
     """A question read as a query over the notebook's records ("the last 12 notes I wrote", "every time I changed my
     mind about X", "my decisions in December as a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75).
-    The event carries the rows as `result` for the layouts (`composer_query.published`)."""
+    The event carries the rows as `result` for the layouts (`composer_query.published`). `for_model`: the model's
+    `query_records` call, whose words are the model's, so a table said in the reader's words still draws its block."""
     #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
     if (money := money_events(session, question, now=now, bare=bare)) is not None:
         return money
+    if composer_extra.more_asks(question):
+        return None  # "chart my runs by week": a chart asked for is drawn (L-chat-414), not listed as rows
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
     pool = None
 
@@ -179,7 +182,7 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
         sources = composer_extra.composer_sources.SOURCES
         if run_query.owns(question, composer_extra.composer_records.parse(question, now.date(), sources), now):
             return None  # the run's own words answer it, model or none (`chat_service_retrieve._runs`, L-chat-629)
-        res = engine.answer(question, now.date(), sources, fetch, asked=asked)
+        res = engine.answer(question, now.date(), sources, fetch, ask=ask)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the records reader failed")
         return None
@@ -191,7 +194,7 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
 
     frame = composer_dialogue.turn_frame(question, {"text": res.text}, pool or [], now.date())
     #: The same block the model's `query_records` call draws (L-chat-634), so the layout is the same model or none.
-    return [{"type": "answer", "delta": res.text, "records": True, "result": result}, *chat_layout.records_events(session, result, res.text),
+    return [{"type": "answer", "delta": res.text, "records": True, "result": result}, *chat_layout.records_events(session, result, "" if for_model else res.text),
             *([{"type": "frame", "frame": frame}] if frame else [])]
 
 
@@ -249,7 +252,7 @@ def starter_leads(session: Session, now: datetime) -> list[str]:
 
 
 def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",
-                  bare: str = "") -> list[dict] | None:
+                  bare: str = "", ask: bool = False) -> list[dict] | None:
     """The readers that go before any note is read. Each reads what was typed, not the rewritten
     question: a follow-on rewrites that ("no cancel it" became a question about a note)."""
     #: "cancel" while a card waits drops that card (CHAT_PLAN X17); the card waiting is not a topic.
@@ -259,7 +262,7 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
-    if (decided := record_events(session, typed, now=now, bare=bare)) is not None:
+    if (decided := record_events(session, typed, now=now, bare=bare, ask=ask)) is not None:
         return decided
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
@@ -279,7 +282,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
            follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "") -> list[dict] | None:
     """The answer events for a question this module reads, else None. A
     failure is logged and leaves the question to the older readers."""
-    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare)) is not None:
+    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare, ask=ask)) is not None:
         return early
     parsed, opened = _to_open(session, asked or question)
     if any(item["kind"] != "note" for item in opened):
