@@ -216,7 +216,7 @@
       !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
     let labelBase = null;
     if (s.paintMode !== "dim" && s.paintMode !== "still" && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
-    if (!over && s.fitCheck > 0) {
+    if (!over && s.fitCheck > 0 && !GC.gcSeatPending(s)) {
       const left = s.fitCheck - 1;
       s.fitCheck = 0;
       gcBalanceFit(s, placedLabels, left);
