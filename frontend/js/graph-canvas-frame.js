@@ -101,6 +101,10 @@
     const layer = s.paintMode === "rest" || s.paintMode === "dim" || s.paintMode === "still";
     //: **A drag repaints only what moves** (L-graph-66): the rest is one copy of a layer painted without it.
     const drag = !s.paintMode && s.dragNode ? GC.gcDragStill(s) : null;
+    //: **A frame on a hidden canvas paints nothing** (L-graph-81): the first one is drawn only so the fit
+    //: balances on the names it seats, then the camera moves and the reveal draws again. Its edges, sprites
+    //: and raster were 200 to 240 ms at 4x CPU on 2,000 notes. Not under reduced motion, which cuts it in.
+    const unseen = !s.paintMode && s.canvas.style.opacity === "0" && !gcStill();
     if (!over) s.hairDrawn = false;
     if (!s.paintMode) s.scene = s.sceneWarm = null;
     const started = performance.now();
@@ -148,15 +152,11 @@
       n.x >= view.left && n.x <= view.right && n.y >= view.top && n.y <= view.bottom;
 
     const hl = gcHighlight(s);
-    const labelsOn = (() => {
-      //: The labels switch is the Graph tab's. A pane is small enough that its
-      //: handful of labels are the point of it, so they are always on there.
-      if (s.size !== "full") return true;
-      const box = gcEl("graph-labels");
-      return box ? box.checked : true;
-    })();
+    //: The labels switch is the Graph tab's. A pane is small enough that its
+    //: handful of labels are the point of it, so they are always on there.
+    const labelsOn = s.size !== "full" || (gcEl("graph-labels")?.checked ?? true);
 
-    if (!over && !drag) {
+    if (!over && !drag && !unseen) {
       gcDrawNebulae(ctx, s, inView);
       gcTess.paint(ctx, s, k);
       gcDrawTreemap(ctx, s, k);
@@ -174,28 +174,26 @@
     //: open. Its lines are the ones not dimmed, so the numbers sit on the only
     //: lines still in full view.
     const openId = s.size === "full" && typeof graphPopupId !== "undefined" ? graphPopupId : null;
-    const scoreFor =
-      s.hoveredId != null
-        ? s.hoveredId
-        : gcKeyboardId(s) != null
-          ? gcKeyboardId(s)
-          : openId;
+    const scoreFor = s.hoveredId ?? gcKeyboardId(s) ?? openId;
     //: **The note Focus is on** (L-graph-32): ringed and named like the note whose card is open, while the map is narrowed to it.
     const focusId = s.size === "full" && graphFocusModeId ? graphFocusModeId : null;
     const f = {
       s, ctx, t, k, over, layer, fadeStep, litAlpha, view, inView, hl, labelsOn, curvedLinks, openId, focusId, scoreFor,
       easing, gliding, started, fading: false, labelZoom: 0, labelBase: null, othersFading: false, placedLabels: [],
-      drag, moving: drag ? drag.moving : s.paintMode === "still" ? s.dragMoving : null,
+      drag, unseen, moving: drag ? drag.moving : s.paintMode === "still" ? s.dragMoving : null,
     };
-    gcDrawEdges(f);
+    if (unseen) s.simScoreLabels = [];
+    else gcDrawEdges(f);
 
     // --- the traced path ----------------------------------------------------
-    if (!over && !drag) GC.gcDrawTrace(ctx, k, s);
+    if (!over && !drag && !unseen) GC.gcDrawTrace(ctx, k, s);
 
     const { haloByColour, hotHalos, ringed, labelled, drawn } = gcCollectNodes(f);
     GC.gcAddLandmarkLabels(f, labelled, drawn);
-    GC.gcPaintNodes(f, haloByColour, hotHalos);
-    GC.gcDrawRings(f, ringed);
+    if (!unseen) {
+      GC.gcPaintNodes(f, haloByColour, hotHalos);
+      GC.gcDrawRings(f, ringed);
+    }
     //: The drag still seats no names and keeps the scene's (L-graph-66): the drag frame draws them.
     const { book, placedLabels } = s.paintMode === "still" ? { book: s, placedLabels: [] } : GC.gcSeatLabels(f, labelled, drawn);
     //: A whole frame, on the visible canvas, whose only fade is the names: the
@@ -215,7 +213,7 @@
       !s.paintMode && s.ctx.canvas === s.canvas && !s.layoutRunning && !s.dragNode && s.hoveredId == null &&
       !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
     let labelBase = null;
-    if (s.paintMode !== "dim" && s.paintMode !== "still" && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
+    if (s.paintMode !== "dim" && s.paintMode !== "still" && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
     if (!over && s.fitCheck > 0 && !GC.gcSeatPending(s)) {
       const left = s.fitCheck - 1;
       s.fitCheck = 0;
@@ -229,7 +227,7 @@
     f.othersFading = othersFading;
     f.labelBase = labelBase;
     f.placedLabels = placedLabels;
-    GC.gcDrawScorePills(f, drawn, book);
+    if (!unseen) GC.gcDrawScorePills(f, drawn, book);
     GC.gcFrameEnd(f, drawn);
   }
 
