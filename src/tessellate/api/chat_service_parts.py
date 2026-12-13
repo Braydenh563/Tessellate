@@ -98,7 +98,7 @@ def _meta(metas: list[dict]) -> dict | None:
     for meta in metas:
         for row in meta.get("raw_results") or []:
             #: A document's id is another table's: note 2 and document 2 are two rows (`chat_items.ref`).
-            key = chat_items.ref(SimpleNamespace(id=row.get("id"), kind=row.get("kind"), kind_source=row.get("kind_source"))) if isinstance(row, dict) else id(row)
+            key = chat_items.ref(SimpleNamespace(id=row.get("id"), kind=row.get("kind"), kind_source=row.get("kind_source"), kind_ref=row.get("kind_ref"))) if isinstance(row, dict) else id(row)
             if key not in seen:
                 seen.add(key)
                 rows.append(row)

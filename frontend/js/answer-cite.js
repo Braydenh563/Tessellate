@@ -47,7 +47,7 @@
 
   //: The finder's own opener for that kind (search.js `FINDER_OPEN`), so a row opens where Find anything opens it.
   function openRecordItem(entry) {
-    return ensureModule("search").then(() => FINDER_OPEN[entry.kind]?.({ id: entry.id, source: entry.kind_source, title: entry.title }));
+    return ensureModule("search").then(() => FINDER_OPEN[entry.kind]?.({ id: entry.kind_ref ?? entry.id, source: entry.kind_source, title: entry.title, snippet: entry.content }));
   }
 
   //: What the item is, in words at once and with the finder's glyph once its table is loaded.

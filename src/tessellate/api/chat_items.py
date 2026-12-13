@@ -18,6 +18,7 @@ row has in the pool (`chat_pool._document_row`), its kind and index source kept.
 from __future__ import annotations
 
 import re
+import zlib
 from datetime import datetime
 
 from sqlalchemy.orm import Session
@@ -37,11 +38,17 @@ LISTED_CAP = 3
 #: A saved chat or Ask turn is listed, never read: its answer was made from the notes the answer reads
 #: itself (L-chat-664). Its own cap, so a busy chat history never crowds a file out.
 CHAT_CAP = 2
+#: Spaces, saved searches and templates, read when asked (`search/extras.py`), listed on their own cap (L-chat-665).
+EXTRA_KINDS = ("space", "view", "template")
+EXTRA_CAP = 2
 #: What a card says it is.
 LABELS = {
     "document": "Document", "diagram": "Diagram", "code": "Code file", "file": "File", "image": "Image",
     "recording": "Recording", "bookmark": "Bookmark", "reminder": "Reminder", "goal": "Goal", "chat": "Chat",
+    "space": "Space", "view": "Saved search", "template": "Template",
 }
+#: The kinds listed because their own words matched, never read: an answer that missed keeps them.
+WORD_MATCHED_KINDS = frozenset((*LISTED_KINDS, "chat", *EXTRA_KINDS))
 #: A card shows the start of the item's words; the item opens for the rest.
 PREVIEW_CHARS = 400
 #: How much of one item the answer reads: a long transcript is cut as a long note is.
@@ -181,17 +188,59 @@ def with_empty_boards(text: str, notes: list[dict], question: str) -> str:
     return text
 
 
+def _extra_row(hit: dict) -> EntryOut:
+    """A space, saved search or template as a row: a number for `id` (the space's, or one made from
+    the name, stable across turns) and its own text id as `kind_ref`; a saved search's words are its query."""
+    text_id = str(hit["id"])
+    return EntryOut(
+        id=int(text_id) if text_id.isdigit() else zlib.crc32(f"{hit['source']}:{text_id}".encode()) & 0x7FFFFFFF,
+        content=str(hit.get("snippet") or ""), title=str(hit.get("title") or ""),
+        category=hit.get("type") or LABELS[hit["kind"]], tags=[], ai_confidence=0, created_at=utcnow(),
+        kind=hit["kind"], kind_source=hit["source"], kind_ref=text_id,
+    )
+
+
+def extra_rows(session: Session, terms: list[str], question: str) -> list[EntryOut]:
+    """The spaces, saved searches and templates whose name (or a search's query, a template's text)
+    holds every term of the question (L-chat-665): never a private space, as Find anything shows them."""
+    from tessellate.core import deps
+    from tessellate.search import extras
+
+    if not terms or len(question or "") > 300:
+        return []
+    return [_extra_row(hit) for hit in extras.find(session, deps.get_config(), " ".join(terms), list(EXTRA_KINDS))[:EXTRA_CAP]]
+
+
 def ref(row) -> int | str:  # noqa: ANN001
     """How a saved Ask turn names a row: a note's (or a board's) id, or "kind:source:id"."""
     kind = getattr(row, "kind", None)
+    if kind in EXTRA_KINDS:
+        return f"{kind}:{row.kind_source}:{getattr(row, 'kind_ref', None) or row.id}"
     return f"{kind}:{row.kind_source}:{row.id}" if kind and kind not in ("board", "map") else row.id
 
 
 def rows_from_refs(session: Session, refs: list) -> dict[str, EntryOut]:
-    """The item rows a saved turn named, by their ref, as they read now."""
-    keys = []
+    """The item rows a saved turn named, by their ref, as they read now; a space, saved search or
+    template found again by its name, as it reads now (gone, it is left out)."""
+    keys, extra = [], []
     for item in refs:
-        kind, source, ref_id = (str(item).split(":") + ["", ""])[:3] if isinstance(item, str) else ("", "", "")
-        if kind and source and ref_id.isdigit():
+        kind, source, ref_id = (str(item).split(":", 2) + ["", ""])[:3] if isinstance(item, str) else ("", "", "")
+        if kind and source and ref_id.isdigit() and kind not in EXTRA_KINDS:
             keys.append((kind, source, int(ref_id)))
-    return {ref(row): row for row in _rows(session, keys)}
+        elif kind in EXTRA_KINDS and source and ref_id:
+            extra.append((kind, source, ref_id))
+    rows = _rows(session, keys) + [row for key in extra if (row := _extra_again(session, *key)) is not None]
+    return {ref(row): row for row in rows}
+
+
+def _extra_again(session: Session, kind: str, source: str, ref_id: str) -> EntryOut | None:
+    from tessellate.core import deps
+    from tessellate.core.database import Space
+    from tessellate.search import extras
+
+    name = ref_id
+    if kind == "space":
+        space = session.get(Space, ref_id)
+        name = space.name if space is not None else ""
+    hits = extras.find(session, deps.get_config(), name, [kind]) if name else []
+    return next((_extra_row(hit) for hit in hits if hit["source"] == source and str(hit["id"]) == ref_id), None)

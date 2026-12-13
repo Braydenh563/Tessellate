@@ -12,7 +12,7 @@ from __future__ import annotations
 import logging
 
 from tessellate.ai import composer, composer_compose, composer_money, composer_unplaced, composer_web, note_rank, personal, toolwords
-from tessellate.api.chat_meta import meta_event
+from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.api.chat_request import _StreamRequest, _composed
 from tessellate.core import deps
 
@@ -115,8 +115,14 @@ NOT_NOTES = meta_event(web=True, search_mode="web")
 
 
 def nothing_found_meta(prepared: dict, missed: bool = True) -> list[dict]:
-    """The second meta of an answer that found nothing: no rows, so no sources under it (W8 B13); [] when found."""
-    return [meta_event(web=False, search_mode=prepared["search_mode"], composed=True)] if missed else []
+    """The second meta of an answer that found nothing: no rows, so no sources under it (W8 B13); [] when found.
+    A file, chat, space or template whose own words held the question stays listed: the notes missed, it did not (L-chat-665)."""
+    from tessellate.api import chat_items
+
+    if not missed:
+        return []
+    listed = [row for row in prepared.get("raw_results") or [] if getattr(row, "kind", None) in chat_items.WORD_MATCHED_KINDS]
+    return [meta_event(web=False, search_mode=prepared["search_mode"], composed=True, **({"raw_results": [lean_row(row.model_dump(mode="json")) for row in listed]} if listed else {}))]
 
 
 def _search_service() -> tuple[str, str]:

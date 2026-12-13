@@ -150,3 +150,48 @@ def test_a_chat_never_lists_itself_as_a_match(chatted, client):
     history = [{"question": "Where did I put the field kit list?", "answer": "In the glacier survey chat: the moraine retreat team packs it."}]
     chats = _chats(_turn(client, "moraine retreat", history)["meta"][-1])
     assert ("conversations", conv) not in chats, chats
+
+
+# --- L-chat-665: a space, saved search or template that matches is listed --------------------------------
+
+
+@pytest.fixture
+def named_extras(glacier, client):
+    """A space, a saved search and a template named for the survey, and one named for nothing asked."""
+    from tessellate.core import deps
+
+    space = client.post("/spaces", json={"name": "Moraine fieldwork"}).json()["id"]
+    config = deps.get_config()
+    config.set_preference("saved_finds", [{"name": "Moraine finds", "query": "moraine tag:field"}])
+    config.set_preference("custom_templates", [{"name": "Moraine depth sheet", "content": "# Moraine depth sheet\nDate and depth", "description": ""},
+                                               {"name": "Packing list", "content": "# Packing list", "description": ""}])
+    return space
+
+
+def _extras(meta: dict) -> dict:
+    return {r["kind"]: r for r in meta["raw_results"] if r.get("kind") in ("space", "view", "template")}
+
+
+def test_a_space_saved_search_or_template_whose_name_holds_the_question_is_listed(named_extras, client):
+    """Before: Find anything showed them (`search/extras.py`), Matching records never did."""
+    found = _extras(_ask(client, "moraine")["meta"][-1])
+    assert set(found) <= {"space", "view", "template"} and len(found) == 2, found
+    for row in found.values():
+        assert row["kind_ref"] and isinstance(row["id"], int) and row["title"].startswith("Moraine"), row
+        assert row["category"] in ("Space", "Saved search", "Template"), row
+    if "space" in found:
+        assert found["space"]["kind_ref"] == named_extras, found["space"]
+
+
+def test_a_listed_extra_reads_the_same_when_the_turn_is_opened_again(named_extras, client):
+    live = _extras(_ask(client, "moraine depth")["meta"][-1])
+    assert set(live) == {"template"} and live["template"]["kind_ref"] == "Moraine depth sheet", live
+    turn = client.get("/ask-history?limit=1").json()["turns"][0]["id"]
+    again = _extras(client.get(f"/ask-history/{turn}").json())
+    assert again["template"]["kind_ref"] == "Moraine depth sheet" and again["template"]["id"] == live["template"]["id"], again
+
+
+def test_matching_records_open_an_extra_by_its_own_text_id():
+    """The row's `id` is a number made from the name; the opener needs the space id or the name."""
+    text = frontend_text("js/answer-cite.js")
+    assert "id: entry.kind_ref ?? entry.id" in text and "snippet: entry.content" in text

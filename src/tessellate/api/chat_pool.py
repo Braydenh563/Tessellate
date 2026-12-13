@@ -769,7 +769,7 @@ def _with_sources(session: Session, question: str, notes: list[dict], found: "_F
     taken = {("document" if r["kind"] == "document" else "board", r["id"]) for r in named}
     matched = _matched_rows(session, question, taken)
     items = chat_items.matched(session, question_terms(question), question, found.said)
-    found.items = chat_items.rows_of(items)
+    found.items = chat_items.rows_of(items) + chat_items.extra_rows(session, question_terms(question), question)
     #: Read by the answer too, after the documents and boards: the prompt budget drops the tail first.
     matched += chat_items.notes_of(items)
     return named + (matched + notes if found.mode in ("recent", "none") else notes + matched)

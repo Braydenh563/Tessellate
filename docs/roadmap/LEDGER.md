@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 1 | 0 |
-| chat | 0 | 2 | 0 | 0 | 1 | 2 |
+| chat | 0 | 1 | 0 | 0 | 1 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,13 +17,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 0 | 0 | 0 | 5 | 0 |
-| all | 0 | 2 | 0 | 0 | 9 | 2 |
+| all | 0 | 1 | 0 | 0 | 9 | 1 |
 
 ## graph
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
-- [ ] **L-chat-665** `chat` open, S: Matching records does not list a matching space, saved search or template. From agent records-1213. Evidence: src/tessellate/search/extras.py:1 spaces, saved searches and templates are not indexed, so chat_items.matched_items cannot find them; a study set is a document left out on purpose (study_sets.marked), a meeting is a note
 - [ ] **L-chat-666** `chat` open, M: Files, images, recordings, bookmarks, reminders and goals match by words only, never by meaning. From agent records-1213. Evidence: src/tessellate/api/chat_items.py matched() is FTS with hybrid=False plus holds_every (the answer reads what it finds since the composer and prompt step)
 
 ## whiteboard
