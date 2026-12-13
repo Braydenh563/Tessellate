@@ -24968,32 +24968,32 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Query` | src/tessellate/ai/run_query.py:96 |
-| `_cell` | src/tessellate/ai/run_query.py:235 |
-| `_count` | src/tessellate/ai/run_query.py:266 |
-| `_day_words` | src/tessellate/ai/run_query.py:132 |
-| `_kept` | src/tessellate/ai/run_query.py:214 |
-| `_km` | src/tessellate/ai/run_query.py:270 |
-| `_made` | src/tessellate/ai/run_query.py:364 |
-| `_month_words` | src/tessellate/ai/run_query.py:128 |
-| `_months` | src/tessellate/ai/run_query.py:279 |
-| `_one` | src/tessellate/ai/run_query.py:289 |
-| `_pick` | src/tessellate/ai/run_query.py:305 |
-| `_read_columns` | src/tessellate/ai/run_query.py:180 |
-| `_read_distance` | src/tessellate/ai/run_query.py:167 |
-| `_read_kind` | src/tessellate/ai/run_query.py:188 |
-| `_read_window` | src/tessellate/ai/run_query.py:159 |
-| `_rows` | src/tessellate/ai/run_query.py:253 |
-| `_runs_word` | src/tessellate/ai/run_query.py:249 |
-| `_total` | src/tessellate/ai/run_query.py:274 |
-| `_window_words` | src/tessellate/ai/run_query.py:136 |
-| `_windows` | src/tessellate/ai/run_query.py:147 |
-| `answer` | src/tessellate/ai/run_query.py:337 |
-| `asks_runs` | src/tessellate/ai/run_query.py:116 |
-| `owns` | src/tessellate/ai/run_query.py:353 |
-| `read` | src/tessellate/ai/run_query.py:199 |
-| `rows` | src/tessellate/ai/run_query.py:373 |
-| `say` | src/tessellate/ai/run_query.py:318 |
+| `Query` | src/tessellate/ai/run_query.py:94 |
+| `_cell` | src/tessellate/ai/run_query.py:233 |
+| `_count` | src/tessellate/ai/run_query.py:264 |
+| `_day_words` | src/tessellate/ai/run_query.py:130 |
+| `_kept` | src/tessellate/ai/run_query.py:212 |
+| `_km` | src/tessellate/ai/run_query.py:268 |
+| `_made` | src/tessellate/ai/run_query.py:362 |
+| `_month_words` | src/tessellate/ai/run_query.py:126 |
+| `_months` | src/tessellate/ai/run_query.py:277 |
+| `_one` | src/tessellate/ai/run_query.py:287 |
+| `_pick` | src/tessellate/ai/run_query.py:303 |
+| `_read_columns` | src/tessellate/ai/run_query.py:178 |
+| `_read_distance` | src/tessellate/ai/run_query.py:165 |
+| `_read_kind` | src/tessellate/ai/run_query.py:186 |
+| `_read_window` | src/tessellate/ai/run_query.py:157 |
+| `_rows` | src/tessellate/ai/run_query.py:251 |
+| `_runs_word` | src/tessellate/ai/run_query.py:247 |
+| `_total` | src/tessellate/ai/run_query.py:272 |
+| `_window_words` | src/tessellate/ai/run_query.py:134 |
+| `_windows` | src/tessellate/ai/run_query.py:145 |
+| `answer` | src/tessellate/ai/run_query.py:335 |
+| `asks_runs` | src/tessellate/ai/run_query.py:114 |
+| `owns` | src/tessellate/ai/run_query.py:351 |
+| `read` | src/tessellate/ai/run_query.py:197 |
+| `rows` | src/tessellate/ai/run_query.py:371 |
+| `say` | src/tessellate/ai/run_query.py:316 |
 
 ### src/tessellate/ai/run_records.py (14)
 

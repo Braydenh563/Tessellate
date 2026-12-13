@@ -44,9 +44,7 @@ _NOT_MINE = re.compile(
     r"\b(?:compare|vs\.?|versus|against|remind|reminder|note that|write|plan|goal|goals|should i|tell me about|know about|summar\w*)\b"
     r"|\bhow (?:long|far|much|often)\b|\bhow many (?:times|runs)\b"
     #: Notes asked for: "my running notes", "notes tagged running", "the newest on running" (the newest note leads).
-    r"|\b(?:running|jogging|parkrun|run)\s+notes?\b|\bnotes?\s+(?:tagged|in|about|on)\b|\b(?:latest|newest|most recent)\s+(?:on|about)\b"
-    #: The bare "what are my runs" is the overview of them (L-chat-626); "list my runs" is the table.
-    r"|^what (?:are|were) my runs\W*$", re.I)
+    r"|\b(?:running|jogging|parkrun|run)\s+notes?\b|\bnotes?\s+(?:tagged|in|about|on)\b|\b(?:latest|newest|most recent)\s+(?:on|about)\b", re.I)
 
 #: "how long was my last run" asks the time of one run, and "tell me about my runs" the runs themselves: this reader's, not the
 #: doings' or the notes' (L-chat-642), though "how long" and "tell me about" are another reader's elsewhere.
