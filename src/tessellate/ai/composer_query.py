@@ -449,6 +449,8 @@ _KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(
 _SAYS = re.compile(r"\bwhat (?:do|does|did)\b.*\b(?:say|says|said)\W*$", re.I)
 #: "How many notes in each category": the statistics' one-line count; "count my notes by category" is the table.
 _EACH = re.compile(r"\b(?:in|for) each\b", re.I)
+#: "What's on my revision board": one board's cards, the board reader's, never the board listed (class F, 1357).
+_ON_ONE = re.compile(r"\bwhat(?:'s|’s|s| is)? (?:on|in) (?:my|the|this) .*\b(?:board|map)\W*$", re.I)
 
 
 def _left_to_others(question: str, q: Query, src: Source, *, ask: bool) -> bool:
@@ -459,6 +461,8 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool) -> bool:
     category or word filter with nothing a query adds ("notes tagged baking", "how many notes are tagged work",
     "notes mentioning Lisbon"), a bare "notes" and nothing else ("what does mulch mean in my notes": a measure needs a group to be one), or a table that is a
     kind of note."""
+    if src.name == "boards":
+        return bool(_SAYS.search(question) or _ON_ONE.search(question))
     if src.name != "notes":
         return False
     if _SAYS.search(question) or _KIND_TABLE.search(question) or (_counted_by_group(q) and _EACH.search(question)):

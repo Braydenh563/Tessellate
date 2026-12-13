@@ -318,7 +318,7 @@ def _with_picture(out: list[Fact], picture: Fact | None) -> list[Fact]:
     return [*out[:at], picture, *out[at:]]
 
 
-def _subject_facts(members: list[composer.NoteView], names: set[str], subject: set[str], kind: str = "overview") -> list[Fact]:
+def _subject_facts(members: list[composer.NoteView], names: set[str], subject: set[str], kind: str = "overview", asked: str | None = None) -> list[Fact]:
     """The members' facts. A note the subject is only mentioned in (not its
     title, its category or its tags) gives the sentences that mention it, not
     its opening ones: "what do I know about sourdough" does not end on a
@@ -332,7 +332,7 @@ def _subject_facts(members: list[composer.NoteView], names: set[str], subject: s
         if narrow and subject and held and not any(composer._holds(st, about) for st in subject):
             said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in subject)]
             held = said or held
-        out += asked_part(held, about, subject)
+        out += asked_part(held, about, subject, asked)
     return out
 
 
