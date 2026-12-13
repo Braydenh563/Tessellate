@@ -21,6 +21,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Composer: "what are my runs" lists both runs (29:10 and 27:40), not the best one; "what are my <things>" is the overview (L-chat-626).
 - Composer: "try physics" keeps a line's label with its own line ("From your Physics revision note, Newton's second law: ..."), never on the line after it, and a bare "new chat" is the Chat tool (L-chat-625; closes L-chat-480).
 - Spaces: the delete dialog's dropdown opens over the dialog (top layer) instead of growing scrollbars and closing, a list row outside a dialog no longer starts a resize, and an empty space is deleted with one "Delete space" button (INBOX 2026-12-13).
+- Mind map: Alt+Shift+Arrow's toast says Enter adds a sibling to the selected topic, not while typing (L-whiteboard-119).
+- Boards: presenting is a view. No grip, anchor dot, handle or marquee shows on any kind, and a press, double-click, right-click or Ctrl edit key on the slide does nothing (hovering a sticky: 8 anchor dots and 2 grips to 0; a double-click made a text box, 2 to 2 items; Ctrl+A selected 3 to 0). A soft accent ring marks the item under the pointer or Tab (sticky, text, shape, ink, map topic; 4px clear of the box, `--radius-md`), on by default, O or the bar's outline button turns it off, kept in this browser. INBOX 2026-12-13.
 - Composer: "what did I choose for the reporting service" restates the changed mind (Postgres, not MongoDB), no raw paste (L-chat-616).
 - Router: "how should I do eye contact" answers from the social skills note (L-chat-615).
 - Composer: "what is Lena doing" says "Lena is to update the roadmap and email the beta testers.", tasks read as tasks (L-chat-614).

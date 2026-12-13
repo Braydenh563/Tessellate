@@ -10,14 +10,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 0 | 0 | 0 | 1 |
 | chat | 0 | 11 | 0 | 0 | 0 | 11 |
-| whiteboard | 0 | 1 | 0 | 0 | 0 | 1 |
+| whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 3 | 0 | 0 | 2 | 3 |
-| all | 0 | 17 | 0 | 0 | 4 | 17 |
+| all | 0 | 16 | 0 | 0 | 4 | 16 |
 
 ## graph
 - [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
@@ -36,7 +36,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-643** `chat` open, S: Lane Q's records reader takes "what do my notes mentioning Lisbon say" and "what notes contain a checklist" (tests/test_composer_cfix_1031.py, tests/test_composer_slots_1029b.py), and "how many notes in each category", "sum up my biology notes" and "games notes" (tests/test_model_writes_facts_1027.py, test_composer_1028.py, test_composer_overview_787.py) fail on claude/audit-lane-q itself. From L-chat-629 lane R, 2026-12-13.
 
 ## whiteboard
-- [ ] **L-whiteboard-119** `whiteboard` open, S: Map toast copy fails test_wb_dog1_fixb on the hub base. From Lane V gate 2026-12-13. Evidence: tests/test_wb_dog1_fixb.py::test_new_map_toast_says_what_enter_does_while_typing fails on base 267120ab: whiteboard-place.js:235 toast still says 'Enter a sibling.'
 
 ## documents
 
