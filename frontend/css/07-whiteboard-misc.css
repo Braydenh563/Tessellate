@@ -16750,15 +16750,20 @@ input[type="file"]:active::file-selector-button {
     flex: 1 1 16rem;
     flex-wrap: nowrap;
     order: 2;
+    /* Lane CB (the owner: "Agent" cut off past the composer's edge, the model
+       picker at "Def..."): `.chat-tool-group`'s `min-width: 0` let this one
+       line shrink under its controls once the persona pill joined it (352px
+       for 499 at 900, 155px past the edge at 600). Never narrower than its
+       controls: where they do not fit beside the toggles, the line below. */
+    min-width: max-content;
   }
+  /* The picker starts at "Default (off)"'s width and grows into what is left,
+     up to the strip's 12rem cap (04's base rule); a definite width, so the
+     group's floor above counts 7.5rem for it, not a fifty-character id. A 5rem
+     floor on a zero basis cut it to "Def...". */
   .chat-dock-controls > .chat-tool-group-mode > .select-shell:has(> .feature-model-select) {
-    flex: 1 1 0;
-    min-width: 5rem;
-    max-width: none;
-  }
-  .chat-dock-controls > .chat-tool-group-mode > .select-shell:has(> .feature-model-select) .select-opener {
-    width: 100%;
-    max-width: 100%;
+    flex-grow: 1;
+    width: 7.5rem;
   }
   .chat-dock-controls .seg,
   .chat-dock-controls .chat-dock-more {
@@ -16965,13 +16970,6 @@ input[type="file"]:active::file-selector-button {
      family") left the two buttons 42px inside the 44px shell (touch.js at
      390, 2026-10-10: 65.7x42 and 80x42, the sweep's only control findings);
      the border draws nothing, so here the cells are the well. */
-  /* The model picker keeps the touch floor too (measured 30px beside the
-     44px segment), and goes after the segment and the gear rather than
-     before them: the mode is the control that must be on screen when the
-     strip opens, and with the picker first it pushed Agent past the edge. */
-  .chat-dock-controls .select-shell:has(> .feature-model-select) {
-    order: 1;
-  }
 }
 
 /* The Library on a phone is for finding a thing and opening it (INBOX 392).
@@ -17834,6 +17832,12 @@ header#top-bar[data-scrolled="1"],
   }
   .chat-dock-controls .chat-tool-group + .chat-tool-group:not(.chat-tool-group-mode)::before {
     margin-inline: var(--space-1);
+  }
+  /* The persona pill too (lane CB): its mark and caret, the name and length
+     still its accessible name and title. With its words the mode group is
+     about 510px, more than this width holds. */
+  .chat-dock-controls .chat-voice-words {
+    display: none;
   }
 }
 
