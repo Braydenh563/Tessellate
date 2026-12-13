@@ -1467,7 +1467,7 @@ TAIL_TOPICS.extend(
                 "map (Ctrl too), Shift and the arrows pan, Esc leaves. Drag a note to move it; "
                 "double-click to pin it, again to free. Hold Alt and drop one note onto another to link "
                 "them, double-click empty space to add a note (Private seals it; ? says more), hover a note for its dates, links "
-                "and properties (Esc hides the card), point at a line to light it and click it to see what it is, its reason and "
+                "and properties (move onto the card; Esc hides it), point at a line to light it and click it to see what it is, its reason and "
                 "how sure, the two notes, and for a link Edit reason, Two-way (no arrow) and Remove, and "
                 "click a legend colour to hide that category. Shift and drag on empty map boxes notes, "
                 "and the selection bar can Pin, Unpin, Tag, Link together, Link to one, Unlink (all undoable) or make"

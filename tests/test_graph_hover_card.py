@@ -63,7 +63,8 @@ console.log(JSON.stringify(gcHoverCardFacts(node, entry, day, ago)));
     assert facts["Links"] == "4" and facts["Views"] == "3" and facts["Words"] == "120"
     props = dict(card["props"])
     assert props == {"status": "done", "due": "2026-10-20", "who": "Sam, Alex"}
-    assert card["tags"] == "#gym #plan"
+    # The tags are a list now: each is a press on the card that lights its notes (2026-12-13).
+    assert card["tags"] == ["gym", "plan"]
 
 
 def test_a_card_says_never_edited_and_never_opened_plainly() -> None:
@@ -122,11 +123,14 @@ def test_the_card_closes_with_its_x_or_escape_and_stays_while_the_x_is_reached()
     dismiss = _function(CANVAS, "gcHoverCardDismiss")
     assert "s._cardOff = card._for" in dismiss and "return true" in dismiss
     frame = _function(CANVAS, "gcHoverCardFrame")
-    # Closed stays closed on the same note; the pointer over the X, or just off the note, keeps the card.
-    assert "s._cardOff == null" in frame and "shown._over" in frame and "GC_CARD_LINGER_MS" in frame
+    # Closed stays closed on the same note; the pointer on the card (2026-12-13: the whole
+    # card, which `gcCardHold` reads), or just off the note, keeps the card.
+    assert "s._cardOff == null" in frame and "gcCardHold(s, shown, now)" in frame and "GC_CARD_LINGER_MS" in frame
+    assert "card._over" in _function(CANVAS, "gcCardHold")
     # Escape on the map hides a shown card first and does nothing else then.
     assert 'event.key !== "Escape" || !gcHoverCardDismiss(s)' in _function(CANVAS, "gcHoverCardEl")
-    assert "pointer-events: auto;" in CSS[CSS.index(".graph-hovercard-close {") :].split("}")[0]
+    # The whole card takes the pointer now (2026-12-13), not the X alone.
+    assert "pointer-events: auto;" in CSS[CSS.index(".graph-hovercard {") :].split("}")[0]
 
 
 def test_show_details_on_hover_is_a_stored_display_switch_default_on() -> None:
@@ -146,6 +150,62 @@ def test_the_card_stays_across_the_gap_between_its_dot_and_its_close_x() -> None
     X could not be reached: the pointer inside the box of dot and card keeps it."""
     bridge = _function(CANVAS, "gcCardBridge")
     assert "s._ptr" in bridge and "card._ax" in bridge
-    frame = _function(CANVAS, "gcHoverCardFrame")
-    assert "gcCardBridge(s, shown)" in frame
+    # Read by `gcCardHold` since 2026-12-13, which the frame asks.
+    assert "gcCardBridge(s, card)" in _function(CANVAS, "gcCardHold")
     assert 'addEventListener("pointermove"' in _function(CANVAS, "gcHoverCardEl")
+
+
+#: The owner, 2026-12-13: "I keep trying to move my mouse over the popup on the
+#: graph while keeping it visible but it keeps dissappearing, I think my mouse
+#: hover still registers things behind it when it is visible". The card took no
+#: pointer, so the canvas under it hit-tested the notes it covered and the card
+#: jumped to them or hid.
+def test_the_card_takes_the_pointer_so_the_map_behind_it_is_not_hit_tested() -> None:
+    """Source text: hit-testing under the card needs a browser with real pointer events;
+    the hover sweep (12 of 12 steps onto the card, 8 of 8 across a covered note) is the
+    behaviour check, this keeps the CSS and the listeners that make it."""
+    rule = CSS[CSS.index(".graph-hovercard {") :].split("}")[0]
+    assert "pointer-events: auto;" in rule and "pointer-events: none" not in rule
+    assert "user-select: text;" in rule, "the card's words can be selected and copied"
+    el = _function(CANVAS, "gcHoverCardEl")
+    # The pointer on the card keeps it; leaving asks for a frame so the grace starts.
+    assert 'card.addEventListener("pointerenter"' in el and 'card.addEventListener("pointerleave"' in el
+    # A wheel over the card still zooms the map under it.
+    assert 'card.addEventListener("wheel"' in el and "s.canvas.dispatchEvent(new WheelEvent" in el
+
+
+def test_moving_from_the_note_to_the_card_keeps_it_and_leaving_both_hides_it_soon() -> None:
+    linger = re.search(r"const GC_CARD_LINGER_MS = (\d+);", CANVAS)
+    grace = re.search(r"const GC_CARD_GRACE_MS = (\d+);", CANVAS)
+    assert linger and 150 <= int(linger.group(1)) <= 250, "a short grace, the usual hover bridge"
+    assert grace and 150 <= int(grace.group(1)) <= 250
+    hold = _function(CANVAS, "gcCardHold")
+    assert "card._over" in hold and "gcCardBridge(s, card)" in hold and "gcCardWedge(" in hold
+    frame = _function(CANVAS, "gcHoverCardFrame")
+    assert "gcCardHold(s, shown, now)" in frame
+
+
+def test_a_note_crossed_on_the_way_to_the_card_does_not_take_it() -> None:
+    """The safe triangle: from the dot's centre to the card's box. A point on the way
+    holds the card; one beyond the card, or off to the side, does not."""
+    card = "{left: 100, top: 0, right: 300, bottom: 200}"
+    probe = _function(CANVAS, "gcCardWedge") + (
+        f"const c = {card};"
+        "console.log(JSON.stringify(["
+        "gcCardWedge(0, 100, 50, 100, c),"   # straight at the card
+        "gcCardWedge(0, 100, 60, 40, c),"    # toward its top corner
+        "gcCardWedge(0, 100, 150, 100, c),"  # on the card
+        "gcCardWedge(0, 100, 50, -60, c),"   # up and away
+        "gcCardWedge(0, 100, -40, 100, c),"  # behind the dot
+        "gcCardWedge(0, 100, 400, 100, c)"   # past the card
+        "]))"
+    )
+    assert _run(probe) == [True, True, True, False, False, False]
+
+
+def test_a_tag_on_the_card_lights_its_notes() -> None:
+    fill = _function(CANVAS, "gcHoverCardFill")
+    assert "gcCardTagChip(" in fill
+    chip_fn = _function(CANVAS, "gcCardTagChip")
+    assert "graphHighlightIds = new Set(" in chip_fn and "applyGraphHighlight()" in chip_fn
+    assert "tabIndex = -1" in chip_fn, "the card is a tooltip: nothing in it takes focus"
