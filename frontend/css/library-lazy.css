@@ -10974,8 +10974,12 @@ body.printing-doc #doc-preview p,
     flex-wrap: wrap;
   }
 
+  /* A 4rem basis, not 8rem: the picture, tick, 8rem and menu were 338px in a
+     310px row at 390, so the menu wrapped to a line of its own (spacing.js
+     orphan). 4rem keeps the line whole down to 360 and still wraps a title
+     rather than squeezing it to nothing on anything narrower. */
   .library-list .library-board-card .library-card-title {
-    flex: 1 1 8rem;
+    flex: 1 1 4rem;
   }
 
   .library-list .library-board-card .library-card-meta {
@@ -18269,15 +18273,18 @@ input[type="color"].wb-mixed {
    after the one-row rule above was measured, and its 44px put the right half
    past the left half's 7.5rem; the More menu already carries "Format panel",
    so on a phone the button goes (`wbPhoneCarries` reads this rule). The three
-   menu toggles drop their carets and the halves' gap, which gives the name the
+   menu toggles drop their carets and keep only the floor gap, which gives the name the
    room the carets used (82px before, about 110px). */
 @media (max-width: 599.98px) {
   .wb-topbar #wb-format-btn,
   .wb-topbar .wb-menu-toggle .wb-menu-caret {
     display: none;
   }
+  /* The space-1 floor, not 0: Insert, Edit, View, Present and More met edge
+     to edge, each hover fill touching the next (spacing.js, 390 touch). Under
+     360 the header's own rule still takes it to 0. */
   .wb-topbar .wb-topbar-right {
-    gap: 0;
+    gap: var(--space-1);
   }
 }
 
@@ -19713,6 +19720,16 @@ input[type="color"].wb-mixed {
   #library-docs-today {
     width: var(--control-h-touch);
     padding: 0;
+  }
+  /* The icon doors lead, so a row too narrow for all (335px in 316 at 390)
+     wraps New document, not New diagram alone (spacing.js orphan). */
+  :is(#library-docs-today, #library-docs-new-diagram) {
+    order: -1;
+  }
+  /* The docs dock's gap is the cluster's already; its More's pull took it to 0
+     (04-chat-dock-appearance.css). Here, not at boot: the boot CSS budget. */
+  #tab-documents .doc-actions > .dock-more {
+    margin-left: 0;
   }
 }
 

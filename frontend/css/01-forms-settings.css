@@ -6193,8 +6193,9 @@ select {
 }
 
 /* A suggestion is drawn in a box, and two boxes need a visible gap between
-   them where two bare words need none: 6.4px of box, not 0. */
-.entry-meta.note-meta > .chip.tag ~ .chip.suggested-tag {
+   them where two bare words need none: 6.4px of box, not 0 (and "+ Tag"). */
+.entry-meta.note-meta > .chip.tag ~ .chip.suggested-tag,
+.entry-meta.note-meta > .chip.suggested-tag + .chip.tag-add {
   margin-inline-start: calc(var(--space-2) - var(--space-6) + var(--space-1));
 }
 

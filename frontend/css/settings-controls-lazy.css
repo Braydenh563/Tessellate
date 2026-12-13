@@ -302,6 +302,12 @@
 :root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
+/* Only the first control on a row hangs: one after a sibling took the -8px out of the row's
+   gap, so Export JSON and Export CSV sat 1.6px apart and the persona select met Regenerate
+   greeting at 0px (spacing.js, the owner 2026-12-13: "the button's hover fill touches the select"). */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) :not(.hidden, [hidden], script, template) + button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
 
 /* A notice's action is not a text action under a sentence: it ends the notice's row
    at the right (08-consistency.css, `.notice`), which the outdent above undid once the
@@ -703,4 +709,17 @@
 #settings-modal #pref-search-z-margin {
   width: 7rem;
   flex: 0 0 auto;
+}
+
+/* A bare control's reset rides its label (settingMarkHost), beside the name. */
+#settings-modal .stacked-label > .setting-reset {
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
+}
+
+/* Show fewer takes the fold's recipe: room round the words under the hover veil,
+   given back at the rail's edge (the owner 2026-12-13: "no space around text"). */
+.settings-nav-groups-head .linklike {
+  padding: 0 var(--space-2);
+  margin-inline-end: calc(-1 * var(--space-2));
 }

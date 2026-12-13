@@ -92,7 +92,8 @@ def test_the_phone_bar_is_one_row_and_the_format_panel_stays_reachable_from_more
     start = LAZY.index("@media (max-width: 599.98px) {\n  .wb-topbar #wb-format-btn")
     rule = LAZY[start : LAZY.index("\n}\n", start) + 3]
     assert ".wb-topbar #wb-format-btn" in rule and ".wb-menu-caret" in rule and "display: none" in rule
-    assert ".wb-topbar .wb-topbar-right {\n    gap: 0;" in rule
+    # The floor gap, not 0 (lane W, spacing.js): still one row at 390, measured 2026-12-13.
+    assert ".wb-topbar .wb-topbar-right {\n    gap: var(--space-1);" in rule
     # The button goes, the command stays: More lists every command the bar does not carry (wbPhoneCarries).
     commands = frontend_text("whiteboard-commands.js")
     assert 'id: "format-panel"' in commands and 'menu: "Format panel"' in commands

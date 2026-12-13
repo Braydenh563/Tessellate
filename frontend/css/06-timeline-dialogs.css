@@ -1540,6 +1540,7 @@
 }
 .settings-nav-groups-head .linklike {
   flex: none;
+  /* Its veil's padding is in settings-controls-lazy.css (boot budget). */
   padding: 0;
   font-size: var(--text-xs);
   overflow: visible;
@@ -1570,7 +1571,7 @@
   padding: 0 var(--space-2);
   /* The caret hangs in the head's gutter, so the words and Show all keep the one
      line they had (at 1440: 90 + 4 + 110px wanted 199 and wrapped the head to 72px). */
-  margin-inline: calc(-1 * (var(--space-4) + var(--space-2))) calc(-1 * var(--space-2));
+  margin-inline: calc(-1 * (var(--space-4) + var(--space-2))) 0;
   color: inherit;
   font: inherit;
 }
@@ -1621,9 +1622,7 @@
   .chat-tool-group+.chat-tool-group::before {
     display: none;
   }
-  .chat-tool-group-end {
-    margin-left: 0;
-  }
+  /* `.chat-tool-group-end` loses its auto margin under 1080 (below). */
   /* Audit 1028 E50: four icons beside the title left it 94px and clipped. Fork
      and Compress have rows in the header's menu (they click these buttons, so
      the handlers stay here), and the title takes the room on a phone. */
@@ -2919,7 +2918,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: var(--space-1);
   flex-wrap: wrap;
 }
 /* One rule for the gap between sections, not eight separate dividers: the
