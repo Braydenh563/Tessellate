@@ -13,6 +13,6 @@ def test_a_new_viewer_replaces_the_open_one():
 
 def test_the_viewer_is_warmed_from_a_picture():
     js = frontend_text("js/lazy-entries.js")
-    line = next(l for l in js.splitlines() if '"lightbox");' in l and "warmOnFirst" in l)
+    line = next(row for row in js.splitlines() if '"lightbox");' in row and "warmOnFirst" in row)
     for sel in (".attachment-thumb", ".entry-inline-image", ".dash-list-thumb"):
         assert sel in line
