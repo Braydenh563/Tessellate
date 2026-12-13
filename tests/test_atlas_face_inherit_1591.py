@@ -46,12 +46,22 @@ def _split(selectors: str) -> list[str]:
     return [p for p in parts if p]
 
 
+#: The readers rule leads with the groups. L-ui-modernisation-465: one `:where()` per reader, not one
+#: `:where()` around the list, so each lands in its class's bucket instead of being tried against every
+#: element in the document; the groups' half is split at the combinator so the ancestor filter rejects it.
+HEAD = ":where(.nm-atlas) :where(:not(:empty)),"
+
+
+def _readers(selector: str) -> list[str]:
+    items = _split(selector)
+    assert all(i.startswith(":where(") and i.endswith(")") for i in items[1:]), "each reader is its own :where"
+    return [i[len(":where(") : -1] for i in items[1:]]
+
+
 def _inherit_rule() -> tuple[list[str], set[str]]:
     for selector, body in RULE.findall(_css()):
-        if selector.strip().startswith(":where(.nm-atlas :not(:empty),"):
-            inner = selector.strip()[len(":where(") :].rstrip()
-            assert inner.endswith(")"), "the readers list closes with the :where"
-            return _split(inner[:-1]), set(re.findall(r"(--atl-[\w-]+)\s*:\s*inherit\s*;", body))
+        if selector.strip().startswith(HEAD):
+            return _readers(selector), set(re.findall(r"(--atl-[\w-]+)\s*:\s*inherit\s*;", body))
     raise AssertionError("the face's inherit rule is missing")
 
 
@@ -83,7 +93,7 @@ def test_every_rule_that_reads_a_passed_property_is_a_named_reader():
     named = set(readers)
     unnamed = []
     for selector, body in RULE.findall(_css()):
-        if selector.strip().startswith(":where(.nm-atlas :not(:empty),"):
+        if selector.strip().startswith(HEAD):
             continue
         if not any(p in passed for p in READ.findall(body)):
             continue
@@ -96,7 +106,8 @@ def test_every_rule_that_reads_a_passed_property_is_a_named_reader():
 def test_the_readers_rule_has_no_weight():
     """`:where`, so a part that writes a number itself (a pupil's look) still wins."""
     for selector, _body in RULE.findall(_css()):
-        if selector.strip().startswith(":where(.nm-atlas :not(:empty),"):
+        if selector.strip().startswith(HEAD):
+            _readers(selector)
             return
     raise AssertionError("the face's inherit rule is missing")
 

@@ -10131,7 +10131,8 @@ header#top-bar {
   body.library-media-selecting .library-image-tile > .library-tile-tick {
     opacity: 1;
   }
-  :is(.doc-list-item, .bookmark-row):is(:hover, :focus-within) :is(.doc-list-icon, .bookmark-mark),
+  :is(.doc-list-item, .bookmark-row):is(:hover, :focus-within) .doc-list-icon,
+  :is(.doc-list-item, .bookmark-row):is(:hover, :focus-within) .bookmark-mark,
   :is(.doc-list-top, .bookmark-row):has(> .doc-list-tick:checked) > .doc-list-icon,
   :is(.doc-list-top, .bookmark-row):has(> .doc-list-tick:checked) > .bookmark-mark,
   :is(#library-docs-list, #bookmark-list):has(.doc-list-tick:checked) .doc-list-icon,

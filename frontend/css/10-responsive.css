@@ -235,14 +235,12 @@
   transition: opacity var(--ui-exit) var(--ease-out), scale var(--ui-exit) var(--ease-out),
     display var(--ui-exit) linear allow-discrete;
 }
-@media (max-width: 599.98px) {
-  /* The rule that hid the agent's wand and the Guide's '?' here is gone with
-     the buttons: measured at 390 with them in the header, the bar's
-     scrollWidth was 407px against a 390px client, and hiding them on phones
-     was the tell that the header could not afford them at any width. INBOX
-     207 moved both to the status bar (#status-agent, #status-guide) and left
-     the phone's More sheet rows where they already were. */
-}
+/* The rule that hid the agent's wand and the Guide's '?' on phones is gone
+   with the buttons: measured at 390 with them in the header, the bar's
+   scrollWidth was 407px against a 390px client, and hiding them on phones
+   was the tell that the header could not afford them at any width. INBOX
+   207 moved both to the status bar (#status-agent, #status-guide) and left
+   the phone's More sheet rows where they already were. */
 /* --- band 4: five columns, and the fifth is a sheet -----------------------
    UI_MODERNISATION_PLAN.md Phase 11, item 1.
    The measurement the phase opens with: seven equal columns on a 390px screen
