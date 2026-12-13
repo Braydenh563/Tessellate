@@ -69,7 +69,7 @@ from tessellate.ai.composer_digest_members import (
     a_list, only_one_line,
 )
 from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
-from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views
+from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views, then_said
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
     _TO_TRY,
     _kind_offer,
@@ -1651,7 +1651,7 @@ def _this(out: _Out, views: list, names: set[str], today: date, asked: str) -> d
     if not facts:
         return None
     if len(views) == 1:
-        _this_note(out, views[0], facts, names, today)
+        then_said(out, views[0], facts, today) or _this_note(out, views[0], facts, names, today)
     else:
         _this_category(out, views, facts, today)
     if not out.lines:

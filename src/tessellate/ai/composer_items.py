@@ -287,7 +287,11 @@ def _listed(session: Session, text: str):  # noqa: ANN202
     kind = kind_said(m.group("kind") or "") if m else None
     if not kind or kind in _LIBRARY_KINDS:
         return _NOT_A_LIST
-    return None if _STORE_WORDS.match(m.group("kind")) else _listing(session, kind, "")
+    if _STORE_WORDS.match(m.group("kind")):
+        return None
+    #: A checklist list is the kind question "which notes have checklists" (D22): said by note, and a none is left
+    #: to the holding reader, which reads documents too.
+    return _listing(session, kind, "", by_note=kind == "checklist", lent=kind == "checklist")
 
 
 def answer(session: Session, typed: str) -> list[dict] | None:
@@ -298,11 +302,11 @@ def answer(session: Session, typed: str) -> list[dict] | None:
     if (listed := _listed(session, text)) is not _NOT_A_LIST:
         return listed
     if (m := _WITH.match(text)) and (kind := kind_said(m.group("kind"))):
-        return _listing(session, kind, "", by_note=True)
+        return _held(session, text, kind)
     if (m := _IN.match(text)) and (kind := kind_said(m.group("kind"))):
         return _in_note(session, kind, m.group("note"), m.group("nth"))
     if (m := _ABOUT.match(text)) and (kind := kind_said(m.group("kind"))) and not _STORE_WORDS.match(m.group("kind")):
-        return _listing(session, kind, m.group("topic"))
+        return _listing(session, kind, m.group("topic"), lent=kind in _LIBRARY_KINDS)
     return None
 
 
@@ -321,10 +325,29 @@ def _plural(kind: str, n: int) -> str:
     return f"{activity._n(n)} {word}{'' if n == 1 else 's'}"
 
 
-def _listing(session: Session, kind: str, topic: str, by_note: bool = False) -> list[dict]:
+def _of_kind(session: Session, kind: str, words: list[str]) -> list:
+    return [(e, i) for e, items in _all_items(session) for i in items if i["kind"] == kind and (not words or _mentions(e, i, words))]
+
+
+def _held(session: Session, text: str, kind: str) -> list[dict]:
+    """"Notes with a table": composer_holding's words (notes and documents alike, lane NT), these items' cards under them."""
+    from tessellate.ai import composer_holding
+
+    said = composer_holding.answer(session, text)
+    if said is None:  # a kind the holding reader does not read: "notes with files", "notes with figures"
+        return _listing(session, kind, "", by_note=True)  # type: ignore[return-value]
+    found = _of_kind(session, kind, [])
+    return said + ([panel([card(i, e.id, activity._title_of(e.content)) for e, i in found])] if found else [])
+
+
+def _listing(session: Session, kind: str, topic: str, by_note: bool = False, lent: bool = False) -> list[dict] | None:
+    """The items of a kind, with cards; None for a none another reader says more fully (`lent`): a checklist list
+    is the holding reader's (documents too), "files about X" the Library's (its own files too)."""
     words = _words(topic)
-    found = [(e, i) for e, items in _all_items(session) for i in items if i["kind"] == kind and (not words or _mentions(e, i, words))]
+    found = _of_kind(session, kind, words)
     about = f" about {topic.strip()}" if words else ""
+    if not found and lent:
+        return None
     if not found:
         return [{"type": "answer", "delta": f"None of your notes has a {LABEL[kind].lower()}{about}."
                  if kind != "image" else f"None of your notes has a picture{about}."}]

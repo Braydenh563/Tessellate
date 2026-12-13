@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 1 | 0 |
-| chat | 0 | 4 | 0 | 0 | 1 | 4 |
+| chat | 0 | 3 | 0 | 0 | 1 | 3 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 0 | 0 | 0 | 5 | 0 |
-| all | 0 | 5 | 0 | 0 | 9 | 5 |
+| all | 0 | 4 | 0 | 0 | 9 | 4 |
 
 ## graph
 
@@ -26,7 +26,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-657** `chat` open, M: Answer card: empty band above the first line under the persona header (owner screenshot); suspect pre-wrap on .bubble-answer with a stray text node or a zero-width first paragraph. From lane WL, owner report 2026-12-13. Evidence: frontend/css/02-chat-graph.css:113, white-space: pre-wrap; not reproduced at 950 with Atlas or a custom persona, 1 or 7 notes, live or reloaded
 - [ ] **L-chat-660** `chat` open, S: A verb-led note sentence in an overview gets a bare 'Your' in front ('Your back up the photo files...'). From lane FA probe 2026-12-13. Evidence: composer_digest.answer('files', [checklist, 'Tax files', 'Photos: Back up the photo files...']): 'Your back up the photo files to the external drive monthly.'
 - [ ] **L-chat-658** `chat` open, S: 'What is on my <list note>' quotes the first item whole instead of the note's items in plain words. From lane FA probe 2026-12-13. Evidence: composer_digest.answer('what is on my test checklist', [a five-item list note]) quotes item one whole, not the list gist 'my checklists' now gives (composer_digest._a_list covers overview and likes only)
-- [ ] **L-chat-659** `chat` open, S: Three composer tests red on the hub base: composer_items answers a kind ask before the kinds reader, and the how-to eval. From lane FA, failing on origin/claude/hub-next 65f60a40. Evidence: tests/test_cross_kind_set_l223.py[files about the lighthouse] ('None of your notes has a file about the lighthouse.'), tests/test_composer_slots_1029b.py::test_a_kind_no_note_has_says_so (composer_items answers 'checklists' first), tests/test_composer_eval_1113.py how-to share 0.95
 
 ## whiteboard
 
