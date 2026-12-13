@@ -203,3 +203,20 @@ def test_the_feature_link_and_the_document_cards_are_in_the_guide():
     assert "ends with a Show me link to that tool" in body
     assert "a card shows each note and document it" in body
 
+
+
+# --- 5. an answer that cites only documents lists no unrelated recent notes (L-chat-661) ---
+
+
+def test_an_answer_citing_only_documents_does_not_list_recent_notes(ask):
+    turn, _ = ask
+    meta = turn("code editor")["meta"][-1]
+    #: Two unrelated notes were listed under the mode "recent" beside an answer built from two documents.
+    assert meta["search_mode"] != "recent", meta["search_mode"]
+    #: The column then says "No matching records." (`renderChatMeta`).
+    assert meta["raw_results"] == [], [r["id"] for r in meta["raw_results"]]
+
+
+def test_a_document_mark_is_named_by_its_title_not_its_markdown():
+    source = frontend_text("js/answer-cite.js")
+    assert re.search(r'g\.kind === "document" && g\.title \? citationName\(g\.title\)', source)

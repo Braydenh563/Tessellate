@@ -286,7 +286,8 @@
     const number = numberFor.get(citeKey(g.kind, g.note_id));
     // A note a tool read mid-turn is not in `rawResults`; the backend
     // sends its opening words on the entry itself for exactly this case.
-    const name = citationName(entry?.content || g.label || "");
+    //: A document has no first line of its own to read: its label is raw markdown (L-chat-662), so say its title.
+    const name = g.kind === "document" && g.title ? citationName(g.title) : citationName(entry?.content || g.label || "");
     link.textContent = String(number);
     //: No `title`: the peek below is what a hover shows now, and a native
     //: tooltip would draw a second, plainer box over it a moment later.
