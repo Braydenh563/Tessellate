@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 0 | 0 |
+| graph | 0 | 2 | 0 | 0 | 0 | 2 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,9 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 3 | 0 | 0 | 4 | 3 |
+| all | 0 | 5 | 0 | 0 | 4 | 5 |
 
 ## graph
+- [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
+- [ ] **L-graph-86** `graph` open, M: Map of meaning: more names seat; let a name cross a faint similarity line on the map, or fade cross-cluster lines at rest. From audit lane S, 2026-12-13. Evidence: frontend/js/graph-canvas-frame-more.js:361, Map of meaning on 41 notes places 10 of 16 wanted names; the rest are blocked by long cross-cluster lines
 
 ## chat
 - [ ] **L-chat-648** `chat` open, S: Measure the recording link peek in the running app (1440 and 390, light and dark) and the Ask surface's kind peeks. From lane P 2026-12-13. Evidence: 8 of 8 kinds measured live; recording not seeded in the sweep

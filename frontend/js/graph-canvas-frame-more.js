@@ -734,7 +734,6 @@
     //: One more frame while the hover is still growing or shrinking. Nothing
     //: is scheduled once `gcHoverStep` reports it has arrived, so an idle graph
     //: costs no frames at all.
-    s.pathsStale = gliding && Boolean(s.glideMs);
     const busy = fading || gliding || s.bornPending;
     if (over) s.overBusy = busy || easing;
     const namesOnly =

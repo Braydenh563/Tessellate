@@ -248,7 +248,6 @@
     //: together; 1ms, not 0, is a cut (0 means "glide by tick").
     s.glideMs = Math.max(1, graphGlideMs(GC_LAYOUT_MS));
     s.gliding = true;
-    s.pathsStale = true;
   }
 
   //: How far a note new to the picture has faded in, 0 to 1 (`node._born`).

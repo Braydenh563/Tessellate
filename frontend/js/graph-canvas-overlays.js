@@ -197,8 +197,8 @@
       ctx.lineWidth = (style.width + 2) / k;
       ctx.setLineDash([]);
       ctx.beginPath();
-      if (s.tree && !s.tree.map && edge._path2d) {
-        ctx.stroke(edge._path2d);
+      if (s.tree && !s.tree.map) {
+        ctx.stroke(GC.gcTreePath(s, edge));
         continue;
       }
       //: The lit line is drawn over the dots, so it starts and ends at each dot's

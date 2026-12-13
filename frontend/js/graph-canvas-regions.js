@@ -61,10 +61,14 @@
   //: count in the header the layout left for it (`layoutTreemap`); the gap
   //: between two categories is drawn here, an inset, so the areas stay exact.
   //: The name is clipped to its rectangle and left out of one too small to read.
+  //: **A layout is framed where its notes are going** (the owner, 2026-12-13: the map of meaning
+  //: "doesnt auto fit properly"). A panel shown while the notes glide refits (`gcRefitForPanels`),
+  //: and it read them on their way: 15px out of the row the map's notes wait in, so 22 of 41 opened
+  //: above the view (3 of 7 runs at 2000x1100).
   function gcTreeFrameNodes(tree, nodes) {
     return tree.treemap && tree.treemap.length
       ? tree.treemap.flatMap((r) => [{ x: r.x0, y: r.y0, corner: true }, { x: r.x1, y: r.y1, corner: true }])
-      : nodes;
+      : nodes.map((n) => (n._toX === undefined ? n : { x: n._toX, y: n._toY, depth: n.depth }));
   }
 
   function gcDrawTreemap(ctx, s, k) {
@@ -701,6 +705,46 @@
   function gcTopicColour(topic, s = gcTab) {
     return s.topicColour ? s.topicColour(String(topic.id)) : GC.s.gcTokens.muted;
   }
+
+  //: **The map's dots keep clear of each other** (the owner, 2026-12-13: the map of meaning "is
+  //: hard to read", about ten dots stacked in one place). The projection puts notes that mean alike
+  //: on one point (41 notes on 4 points with no meaning model, 178 dots on dots), so each dot is
+  //: pushed clear of its neighbours, with room for a name, and pulled back to its own point: the map
+  //: keeps its shape. A coarser push than the force layout's clearance (GRAPH_PLAN decision,
+  //: `clearanceForce`: allowed while the overlaps stay within budget). Seeded, so it reads the same each time.
+  const GC_MAP_GAP = 16;
+  const GC_MAP_STEPS = 20000;
+  //: Kept for the projection it was made from: a render with the same points (a filter, a slider)
+  //: reads it back, not 80 ms again at 500 notes. Past 2,000 notes the map is a cloud read by its
+  //: names over each group, and the push would cost a third of a second.
+  let gcMapKept = { key: "", at: [] };
+  function gcMapSpread(nodes) {
+    if (nodes.length < 2 || nodes.length > 2000) return;
+    const key = nodes.map((n) => `${n.id}:${Math.round(n.x)}:${Math.round(n.y)}`).join(",");
+    if (key === gcMapKept.key) {
+      nodes.forEach((n, i) => Object.assign(n, gcMapKept.at[i]));
+      return;
+    }
+    const room = nodes.map((n, index) => ({ index, x: n.x, y: n.y, vx: 0, vy: 0, px: n.x, py: n.y, r: graphNodeRadius(n) + GC_MAP_GAP }));
+    let seed = 1;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    //: The forces stepped here, not by `d3.forceSimulation`, which starts a timer of its own.
+    const forces = [d3.forceX((n) => n.px).strength(0.08), d3.forceY((n) => n.py).strength(0.08), d3.forceCollide((n) => n.r).iterations(2)];
+    for (const force of forces) force.initialize(room, random);
+    let alpha = 1;
+    //: A fixed budget of steps over all the dots (measured in Chromium: 41 notes in 5 ms, 2,000 in 113 ms).
+    for (let tick = Math.max(8, Math.min(80, Math.round(GC_MAP_STEPS / nodes.length))); tick > 0; tick--) {
+      alpha *= 0.977;
+      for (const force of forces) force(alpha);
+      for (const p of room) {
+        p.x += p.vx *= 0.6;
+        p.y += p.vy *= 0.6;
+      }
+    }
+    gcMapKept = { key, at: room.map((p) => ({ x: p.x, y: p.y })) };
+    nodes.forEach((n, i) => Object.assign(n, gcMapKept.at[i]));
+  }
+  graphLate.mapSpread = gcMapSpread;
 
   Object.assign(GC, { gcSaveTopicName, gcCat, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcHideTopic, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcResetTopicEdits, gcShowTopic, gcTopicCore, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes });
   Object.assign(window, { gcCat, gcOpenTopic, gcRenameTopicInline, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes });
