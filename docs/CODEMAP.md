@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9813, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14584, test files 4261, tests 29720, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9812, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14584, test files 4261, tests 29720, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
-## Frontend functions (9813)
+## Frontend functions (9812)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -5581,47 +5581,46 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `docTranslatePassage` | frontend/js/documents-suggest.js:57 |
 | `openDocSuggest` | frontend/js/documents-suggest.js:12 |
 
-### frontend/js/documents-surface.js (38)
+### frontend/js/documents-surface.js (37)
 
 | Name | File:line |
 |---|---|
 | `asSurface` | frontend/js/documents-surface.js:514 |
 | `cmSurface` | frontend/js/documents-surface.js:276 |
 | `docActiveBox` | frontend/js/documents-surface.js:49 |
-| `docAfterFirstPaint` | frontend/js/documents-surface.js:831 |
+| `docAfterFirstPaint` | frontend/js/documents-surface.js:822 |
 | `docBoxEl` | frontend/js/documents-surface.js:181 |
 | `docEventFromCm` | frontend/js/documents-surface.js:471 |
 | `docIsOpen` | frontend/js/documents-surface.js:121 |
-| `docKeptDrafts` | frontend/js/documents-surface.js:1026 |
-| `docListMarkOpen` | frontend/js/documents-surface.js:793 |
-| `docListMarkOpen` | frontend/js/documents-surface.js:798 |
+| `docKeptDrafts` | frontend/js/documents-surface.js:1017 |
+| `docListMarkOpen` | frontend/js/documents-surface.js:790 |
 | `docListen` | frontend/js/documents-surface.js:487 |
 | `docMirrorPoint` | frontend/js/documents-surface.js:86 |
 | `docPlaceholderFor` | frontend/js/documents-surface.js:199 |
-| `docPositionsRead` | frontend/js/documents-surface.js:954 |
-| `docPositionsWrite` | frontend/js/documents-surface.js:963 |
+| `docPositionsRead` | frontend/js/documents-surface.js:945 |
+| `docPositionsWrite` | frontend/js/documents-surface.js:954 |
 | `docPreviewShowing` | frontend/js/documents-surface.js:41 |
-| `docRememberPosition` | frontend/js/documents-surface.js:1004 |
-| `docRememberPositionNow` | frontend/js/documents-surface.js:985 |
-| `docRestorePosition` | frontend/js/documents-surface.js:1139 |
+| `docRememberPosition` | frontend/js/documents-surface.js:995 |
+| `docRememberPositionNow` | frontend/js/documents-surface.js:976 |
+| `docRestorePosition` | frontend/js/documents-surface.js:1130 |
 | `docSetPlaceholder` | frontend/js/documents-surface.js:186 |
 | `docStr` | frontend/js/documents-surface.js:418 |
 | `docSurface` | frontend/js/documents-surface.js:406 |
 | `docSurfaceById` | frontend/js/documents-surface.js:456 |
 | `docSurfaceChanged` | frontend/js/documents-surface.js:399 |
 | `docText` | frontend/js/documents-surface.js:448 |
-| `docTopOffset` | frontend/js/documents-surface.js:978 |
-| `forgetDocEditLocally` | frontend/js/documents-surface.js:1068 |
-| `keepDocEditLocally` | frontend/js/documents-surface.js:1045 |
+| `docTopOffset` | frontend/js/documents-surface.js:969 |
+| `forgetDocEditLocally` | frontend/js/documents-surface.js:1059 |
+| `keepDocEditLocally` | frontend/js/documents-surface.js:1036 |
 | `loadDocuments` | frontend/js/documents-surface.js:638 |
 | `loadDocumentsNow` | frontend/js/documents-surface.js:651 |
 | `noteSurfaceFor` | frontend/js/documents-surface.js:16 |
 | `noteSurfaceMeta` | frontend/js/documents-surface.js:30 |
-| `offerKeptDocEdit` | frontend/js/documents-surface.js:1090 |
-| `openDocument` | frontend/js/documents-surface.js:842 |
+| `offerKeptDocEdit` | frontend/js/documents-surface.js:1081 |
+| `openDocument` | frontend/js/documents-surface.js:833 |
 | `renderDocList` | frontend/js/documents-surface.js:696 |
 | `setDocView` | frontend/js/documents-surface.js:531 |
-| `showNoDocument` | frontend/js/documents-surface.js:805 |
+| `showNoDocument` | frontend/js/documents-surface.js:796 |
 | `textareaSurface` | frontend/js/documents-surface.js:209 |
 
 ### frontend/js/documents-synced.js (5)

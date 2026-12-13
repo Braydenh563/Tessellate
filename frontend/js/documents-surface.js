@@ -786,18 +786,9 @@
     }
   }
 
-<<<<<<< HEAD
-  //: **Opening a document that is already a row only moves the mark.** The list was rebuilt on every open (eight rows, a kebab
-  //: menu each: 20 to 34 ms at 4x CPU, inside the click's frame; the 2026-12-13 lag log); the order and the words do not change on
-  //: an open, so the rows stay and `.active` moves. A document that is not among the rows draws the list as before.
-  function docListMarkOpen() {
-    const rows = [...$("doc-list").children];
-    const want = currentDoc ? `document:${currentDoc.id}` : "";
-=======
   //: Opening a listed document moves `.active` and keeps the rows: redrawing eight kebab menus cost 20 to 34 ms at 4x CPU (lag log 2026-12-13).
   function docListMarkOpen() {
     const rows = [...$("doc-list").children], want = currentDoc ? `document:${currentDoc.id}` : "";
->>>>>>> d554f3350
     if (want && !rows.some((li) => li.dataset.obj === want)) return renderDocList();
     for (const li of rows) li.classList.toggle("active", li.dataset.obj === want);
   }
