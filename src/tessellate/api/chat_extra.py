@@ -163,7 +163,11 @@ def record_events(session: Session, question: str, *, now: datetime) -> list[dic
         return None
     if res is None or not res.text:
         return None
-    return [{"type": "answer", "delta": res.text, "records": True, "result": engine.published(res)}]
+    #: The notes it linked frame the next turn ("when did I write that", L-chat-635).
+    from tessellate.ai import composer_dialogue
+
+    frame = composer_dialogue.turn_frame(question, {"text": res.text}, pool or [], now.date())
+    return [{"type": "answer", "delta": res.text, "records": True, "result": engine.published(res)}, *([{"type": "frame", "frame": frame}] if frame else [])]
 
 
 def notebook_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
