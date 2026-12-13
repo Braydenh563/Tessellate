@@ -301,10 +301,10 @@ function debounced(fn, ms = SEARCH_PAUSE_MS) {
 //: every due job's `read` runs, returning what its `write` needs, then every `write`. `onViewportResize(job)` runs
 //: in the frame after a window resize (it returns the call that stops the job); `observeSize(el, job)` in one shared observer's report, where the layout is
 //: clean and the reads are free; `observeSize(el, job, true)` in the next frame, for a write that resizes what it
-//: watches (in the report it ended "loop completed with undelivered notifications"). Observing again reports again.
+//: watches (in the report it ended "loop completed with undelivered notifications"). Observing again reports again, to that job.
 //: One closure, so only the three calls are names in the shared scope (tests/test_global_scope_ratchet.py).
 const { resizeNextFrame, onViewportResize, observeSize } = (() => {
-  const resizePhase = { window: new Set(), next: new Set(), on: new WeakMap(), observer: null };
+  const resizePhase = { window: new Set(), next: new Set(), on: new WeakMap(), size: new WeakMap(), fresh: new WeakMap(), observer: null };
   function runResizeJobs(jobs, entries) {
     const read = [];
     for (const job of jobs) {
@@ -342,7 +342,17 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
     resizePhase.observer ||= new ResizeObserver((entries) => {
       const now = new Map();
       for (const entry of entries) {
+        //: A box whose size held reports only to the jobs that observed it since its last report: a tab
+        //: press re-observed `#tab-bar` for the glide, and `tabBarJob`'s next-frame read forced a style
+        //: and layout of the arriving page each press (25 to 76ms at 4x, the owner's `afterFrames 54ms`).
+        const rect = entry.contentRect;
+        const size = rect ? `${rect.width},${rect.height}` : null;
+        const held = size !== null && resizePhase.size.get(entry.target) === size;
+        const fresh = resizePhase.fresh.get(entry.target);
+        resizePhase.size.set(entry.target, size);
+        resizePhase.fresh.delete(entry.target);
         for (const [each, later] of resizePhase.on.get(entry.target) || []) {
+          if (held && !fresh?.has(each)) continue;
           if (later) resizeNextFrame(each);
           else now.set(each, [...(now.get(each) || []), entry]);
         }
@@ -351,6 +361,8 @@ const { resizeNextFrame, onViewportResize, observeSize } = (() => {
     });
     if (!resizePhase.on.has(el)) resizePhase.on.set(el, new Map());
     resizePhase.on.get(el).set(job, nextFrame);
+    if (!resizePhase.fresh.has(el)) resizePhase.fresh.set(el, new Set());
+    resizePhase.fresh.get(el).add(job);
     resizePhase.observer.unobserve(el); // Blink ignores a repeat `observe` of a box; unobserved first, it reports
     resizePhase.observer.observe(el);
   }

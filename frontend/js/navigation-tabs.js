@@ -437,6 +437,18 @@ async function askReloadAnswer(asked) {
   if (turn && !$("ai-answer")?.textContent.trim() && (await ensureModule("askHistory"))) viewAskHistoryTurn(turn.id);
 }
 
+//: **The pressed tab button's stop** (L-general-541; `revealTab`): its write while it held focus settled the
+//: press's style inside the click (2 to 7ms of every press at 4x). Two frames on, at the companion's clean point: by then a pointer press has handed the focus to the page
+//: (`focusTabPage`, queued first), and a write on a button without focus settles nothing. Read when it runs,
+//: so a second press in between keeps the stop that press gave.
+revealTab.tabStop = (button) => {
+  afterFrames(() => {
+    const write = () => { button.tabIndex = button.classList.contains("active") ? 0 : -1; };
+    if (typeof nmb === "object") nmb.afterClean(write);
+    else write();
+  });
+};
+
 function showNotesSection(name, { focus = false } = {}) {
   const wanted = NOTES_SECTIONS.includes(name) ? name : "browse";
   //: The strip first, while only it is restyled: a new tabindex on the focused (pressed) button makes Blink
