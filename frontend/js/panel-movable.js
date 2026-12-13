@@ -1124,6 +1124,7 @@
     }, true);
     document.addEventListener("keydown", panelMinKey, true);
     for (const type of ["pointerdown", "mousedown", "click"]) window.addEventListener(type, panelAdopt.trayPress, true);
+    window.addEventListener("panel-open", ({ target: el }) => [...PANEL_MIN.keys()].filter((h) => h === el || h.contains(el)).forEach((h) => panelRestore(h))); // an opener on its minimised window (Settings' gear, the owner 2026-12-13)
     //: A pill rides above the page the reader is on: put it back after a tab change.
     document.addEventListener("click", () => { if (PANEL_MIN.size) setTimeout(panelMinPlace, 250); }, true);
     document.addEventListener("pointerover", (e) => {
@@ -1193,7 +1194,6 @@
     }, true);
     onViewportResize({ write: panelWindowResized }); // the one resize phase (prefs.js); it debounces its own work
   }
-
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { panelId });
   //: Which panel a head moves, read by `scratchpad/ui-sweeps/panels1030.js`.
