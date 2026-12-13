@@ -14,6 +14,7 @@ import re
 from datetime import date
 
 from tessellate.ai import composer, composer_lists, realise
+from tessellate.core.lazyre import lazy_compile
 
 #: "- [ ] Tom: laundry", "Sam - salad": a capitalised name of one or two words, a mark, the thing.
 _PAIR = re.compile(r"^\s*(?:[-*•]\s*)?(?:\[(?P<box>[ xX])\]\s*)?(?P<who>[A-Z][\w'’]+(?: [A-Z][\w'’]+)?)\s*(?::|\s[-–]\s)\s*(?P<what>\S.{0,80})$")
@@ -83,6 +84,9 @@ def _thing(out, tables: list, who: str, aux: str, rest: str) -> bool:  # noqa: A
     return True
 
 
+_TASK = lazy_compile(r"[a-z]+(?<!ing)(?<!s) (?:the|a|an|my|his|her|their|our|some|all|back|up|out|to|with)\b")
+
+
 def _person(out, tables: list, name: str, verb: str) -> bool:  # noqa: ANN001
     wanted = name.strip().casefold()
     owned = [(v, [p for p in pairs if p[0].casefold() == wanted]) for v, pairs in tables]
@@ -91,7 +95,10 @@ def _person(out, tables: list, name: str, verb: str) -> bool:  # noqa: ANN001
         return False
     who = owned[0][1][0][0]
     if len(owned) == 1:
-        said = f"{who} is {verb.lower()} {realise.join_items([p[1] for p in owned[0][1]])}."
+        things = [p[1] for p in owned[0][1]]
+        #: "Lena: update the roadmap" is a task: she is to do it, not "doing update" (L-chat-614).
+        verb = "to" if verb.lower() == "doing" and all(_TASK.match(t) for t in things) else verb.lower()
+        said = f"{who} is {verb} {realise.join_items(things)}."
     else:
         #: Named on two lists: which is which is the note's, not guessed from the verb.
         said = f"{who} has " + realise.join_items([f"{realise.join_items([p[1] for p in ps])} on {composer_lists._title(v)}" for v, ps in owned]) + "."  # noqa: SLF001

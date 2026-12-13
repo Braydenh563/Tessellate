@@ -64,3 +64,10 @@ def test_a_trip_booked_ahead_is_not_said_as_one_been_on(client, session, monkeyp
     assert "At the" not in said and "japan trip" not in said, said
     assert said.count("you wrote") <= 1, said
     assert "Tokyo 4 nights, Kyoto 3 nights" in said, said
+
+
+def test_what_a_person_is_doing_reads_their_actions_as_actions(client, session, monkeypatch):
+    """L-chat-614: "Lena: update the roadmap" is a task, so "what is Lena doing" is not "Lena is doing update"."""
+    said = _ask(client, session, monkeypatch, "what is Lena doing")
+    assert "is doing update" not in said
+    assert "Lena is to update the roadmap and email the beta testers." in said
