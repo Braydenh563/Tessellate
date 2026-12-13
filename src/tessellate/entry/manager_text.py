@@ -319,12 +319,18 @@ def strip_inline_markdown(text: str) -> str:
     alignment dropped). Markers only: block structure (headings,
     blockquotes, wiki-links) is each caller's own concern, since callers
     disagree on what to do with those."""
-    return _INLINE_MD.sub(
-        lambda m: _picture_words(m.group(m.lastindex))
-        if m.lastindex == _IMAGE_ALT_GROUP
-        else next(g for g in m.groups() if g is not None),
-        text,
-    )
+
+    def plain(m: re.Match) -> str:
+        if m.lastindex != _IMAGE_ALT_GROUP:
+            return next(g for g in m.groups() if g is not None)
+        #: A picture written right against words ("a picture.![pic.png](u)") would run its name into them
+        #: ("picture.pic.png"): its words keep a space from a neighbour that is not already one.
+        words = _picture_words(m.group(m.lastindex))
+        before = text[m.start() - 1 : m.start()] if m.start() else " "
+        after = text[m.end() : m.end() + 1] or " "
+        return (" " if words and not before.isspace() else "") + words + (" " if words and not after.isspace() else "")
+
+    return _INLINE_MD.sub(plain, text)
 
 
 def content_for_entry(entry: Entry, text: str) -> str | None:
