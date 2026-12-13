@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
+| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 1 | 0 | 0 | 5 | 1 |
-| all | 0 | 3 | 0 | 0 | 9 | 3 |
+| general | 0 | 0 | 0 | 0 | 5 | 0 |
+| all | 0 | 1 | 0 | 0 | 9 | 1 |
 
 ## graph
 
@@ -33,7 +33,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-468** `ui-modernisation` open, S: Extract panel sheet overlay is hidden at 390 wide. From blind test 2026-12-13. Evidence: measured at 390 by the misc agent
 
 ## timeline
 
@@ -41,7 +40,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
 
 ## general
-- [ ] **L-general-548** `general` open, S: Settings General: Bin section title and the Search relevance help comment need a wording pass. From blind test 2026-12-13. Evidence: misc agent note
 
 ## Owner calls
 

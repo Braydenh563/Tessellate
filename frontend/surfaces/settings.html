@@ -3147,7 +3147,7 @@
           <template data-surface="settings-general">
             <!-- Jump row (DESIGN.md, "A Settings pane's jump row"): one tab per group, at most eight; a press opens the group and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs" id="general-tabs" aria-label="General sections">
-              <button type="button" data-target='[data-fold-key="general-bin"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Bin</button>
+              <button type="button" data-target='[data-fold-key="general-bin"]'><i class="ph ph-trash pop-tab-glyph ph-lead" aria-hidden="true"></i>Bin and dates</button>
               <button type="button" data-target='[data-fold-key="general-notifications"]'><i class="ph ph-bell pop-tab-glyph ph-lead" aria-hidden="true"></i>Notifications</button>
               <button type="button" data-target='[data-fold-key="general-search"]'><i class="ph ph-magnifying-glass pop-tab-glyph ph-lead" aria-hidden="true"></i>Search</button>
               <button type="button" data-target='[data-fold-key="general-microphone"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Microphone</button>
@@ -3156,7 +3156,7 @@
               <button type="button" data-target='[data-fold-key="general-what-you-use"]'><i class="ph ph-chart-bar pop-tab-glyph ph-lead" aria-hidden="true"></i>Usage</button>
             </nav>
             <details class="settings-group settings-fold" data-fold-key="general-bin" open>
-              <summary><h3 class="inline-h3">Bin</h3></summary>
+              <summary><h3 class="inline-h3">Bin, dates and chat history</h3></summary>
               <div class="row">
                 <label for="pref-bin-days" class="muted">Auto-clear the bin after</label>
                 <input id="pref-bin-days" type="number" min="1" max="365">
@@ -3222,7 +3222,7 @@
                   day most states keep. The list follows your language and region.
                 </p>
               </div>
-              <h3>Search</h3>
+              <h3>Dates in search</h3>
               <label class="check-row">
                 <input type="checkbox" id="pref-before-includes-day">
                 <span>Count the day itself in before: searches</span>

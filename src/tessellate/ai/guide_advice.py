@@ -177,7 +177,7 @@ FACTS: tuple[Advice, ...] = (
         _rx(r"^\W*(?:how (?:do|can|would) (?:i|you|we)|how to|can i|where do i) (?:delete|remove|bin|get rid of|throw away|trash) "
             r"(?:a |an |the |this |that |my |one )?notes?\b"),
         "Choose Delete in the note's own menu: it goes to the bin, not gone for good. Undo in the toast or "
-        "Restore in the bin brings it back, and the bin clears itself after the time set in Settings, General, Bin.",
+        "Restore in the bin brings it back, and the bin clears itself after the time set in Settings, General, Bin, dates and chat history.",
         ("delete-data", "undo-bin"),
         plain=True,
     ),

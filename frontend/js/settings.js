@@ -206,7 +206,7 @@ function updatePeekAvailability(section) {
 }
 
 // `scrollToId`: a quick-access link into one setting buried in a long
-// section (e.g. "Search relevance (advanced)" from the Dashboard, the Ask
+// section (e.g. "Search relevance" in Search and index, from the Dashboard, the Ask
 // sub-tab, or Chat) needs to land on that control, not just the top of
 // Preferences: otherwise it's a link to "somewhere in here, scroll and
 // find it yourself", which is what it was before this existed.
