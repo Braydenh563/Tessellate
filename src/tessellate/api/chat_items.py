@@ -126,6 +126,28 @@ def _asked_here(found: dict, question: str, said: tuple[str, ...]) -> bool:
     return _flat(question) in lines or bool(first and _flat(found.get("body") or "").startswith(first))
 
 
+#: A word that names a kind picks the kind, never a word to find in it (the owner, 2026-12-13: "notes with a
+#: file" listed no file, since "cab432_lecture_agents.pdf" does not hold the word "file").
+KIND_WORDS = {
+    **dict.fromkeys(("file", "files", "attachment", "attachments"), "file"),
+    **dict.fromkeys(("image", "images", "photo", "photos", "picture", "pictures", "screenshot", "screenshots"), "image"),
+    **dict.fromkeys(("recording", "recordings"), "recording"), **dict.fromkeys(("bookmark", "bookmarks"), "bookmark"),
+    **dict.fromkeys(("reminder", "reminders"), "reminder"), **dict.fromkeys(("goal", "goals"), "goal"),
+}
+
+
+def _of_named_kinds(session: Session, terms: list[str]) -> Matched:
+    """The kinds the question names, holding its other words, or with none the newest of them,
+    listed and not read (a kind alone says nothing for the answer to read); [] when no kind is named."""
+    kinds = list(dict.fromkeys(KIND_WORDS[t] for t in terms if t in KIND_WORDS))
+    rest = [t for t in terms if t not in KIND_WORDS and t not in ("note", "notes")]
+    if not kinds:
+        return []
+    if rest:
+        return _holding(session, rest, kinds)[:LISTED_CAP]
+    return [(key, {**found, "by_kind": True}) for key, found in newest(session, kinds, LISTED_CAP).items()]
+
+
 def matched(session: Session, terms: list[str], question: str, said: tuple[str, ...] = ()) -> Matched:
     """Files, images, recordings, bookmarks, reminders and goals whose own words
     (a name, a caption, read text, what was said) hold every term of the question,
@@ -133,7 +155,8 @@ def matched(session: Session, terms: list[str], question: str, said: tuple[str, 
     the one this question repeats or continues (`said`: this chat's earlier questions)."""
     if not terms or len(question or "") > 300:
         return []
-    items = _holding(session, terms, list(LISTED_KINDS))[:LISTED_CAP]
+    items = _of_named_kinds(session, terms)
+    items = items or _holding(session, terms, list(LISTED_KINDS))[:LISTED_CAP]
     items += _by_meaning(session, question, {key for key, _ in items})[: LISTED_CAP - len(items)]
     chats = [item for item in _holding(session, terms, ["chat"]) if not _asked_here(item[1], question, said)]
     return items + chats[:CHAT_CAP]
@@ -196,10 +219,10 @@ def rows_of(items: Matched) -> list[EntryOut]:
 def notes_of(items: Matched) -> list[dict]:
     """Matched items as rows of the answer's pool: the title then the words, the
     kind's label as the category the prompt shows (" [Recording]"), and the index
-    source, so a citation names the one table the id is in. A chat, or an item only meaning found, is listed, not read."""
+    source, so a citation names the one table the id is in. A chat, or an item only meaning or its kind found, is listed, not read."""
     out = []
     for (kind, source, ref_id), found in items:
-        if kind == "chat" or found.get("by_meaning"):
+        if kind == "chat" or found.get("by_meaning") or found.get("by_kind"):
             continue
         title = (found.get("title") or "").strip() or LABELS.get(kind, kind.title())
         body = (found.get("body") or "").strip()

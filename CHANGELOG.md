@@ -6,6 +6,11 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Statistics: "how many notes did I write with "test"" counts the notes holding the word, quoted or not, where it gave the total.
+- Note templates: twelve built in (Journal, Daily plan, Weekly review, Meeting, Project, Decision, Idea, Book notes, Class notes, Trip, Recipe, Contact), each with headings, callouts, tables and checklists, and the caret placed where you start; `{weekday}` fills in with one brace or two.
+- Ask and Chat: "notes with a file" or "any recordings" lists that kind under Matching records, and the files an app-written answer shows are listed there too.
+- Ask and Chat: Open on a file in an answer shows it in the app's own viewer, where a new window said the app was locked.
+- Chat: the persona pill's chevron turns as its menu opens and closes.
 - Site and README: say what 0.8.0 added (every kind of item as a source, one-sentence acts with Undo, tables, timelines and charts in answers, quiz and flashcards, goals).
 - Find anything: a found picture or file drags as the table its id is in, so an attachment and an upload with the same id are not confused (L-general-552).
 - Ask and Chat: while the search model is on, a file, image, recording, bookmark, reminder or goal near the question in meaning is listed under Matching records ("athletics" lists a sprint carnival photo), kept by the note search's own bar; listed, not read, and words-only without the model (L-chat-666).

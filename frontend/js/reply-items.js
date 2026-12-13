@@ -84,8 +84,10 @@
   }
 
   function itemsOpen(item) {
+    //: In the app's own viewer, which reads PDFs and documents: a new window has no unlock, so it said
+    //: "The app is locked" (the owner, 2026-12-13), and the desktop app hands it to the system browser.
     if (item.kind === "file" && OWN.test(String(item.src || ""))) {
-      window.open(item.src, "_blank", "noopener");
+      openLightbox([{ filename: item.title || item.passage || "File", getUrl: () => mediaSrc(item.src) }], 0);
       return;
     }
     //: A found picture (L-chat-655) has no note: it opens on its Library card, as the Open button it replaces did.

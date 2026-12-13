@@ -220,7 +220,8 @@ personaOptions.pill = function chatVoicePill() {
   words.className = "chat-voice-words";
   words.textContent = named;
   const caret = document.createElement("i");
-  caret.className = "ph ph-caret-down";
+  //: The select recipe's caret, which turns while its menu is open: this one stayed pointing down (the owner, 2026-12-13).
+  caret.className = "ph ph-caret-down select-caret";
   caret.setAttribute("aria-hidden", "true");
   opener.replaceChildren(mark, words, caret);
   opener.setAttribute("aria-label", `Persona and answer length: ${named.replace(" · ", ", ")}`);
