@@ -674,8 +674,7 @@ def _today_opening(v: _Voice, dated: list, today: date, k: int, counts: dict[dat
             v.t(("v_today_notes", "v_today_notes_b", "v_today_notes_c", "v_today_notes_d", "v_today_notes_e", "v_today_notes_f")[k])
             v.name(todays[0])
         else:
-            #: "You have written three notes" lost the day: the opener that does not say it ends on it.
-            v.word(" notes today" if k == 0 else " notes")
+            v.word(" notes today" if k == 0 else " notes")  # only opener k=0 lacks the day ("You have written three notes")
         v.t("stop")
     elif todays:
         v.t(("v_today_one", "v_today_one_b", "v_today_one_c", "v_today_one_d", "v_today_one_e", "v_today_one_f")[k]).name(todays[0]).t("stop")
