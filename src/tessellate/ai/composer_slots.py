@@ -1030,7 +1030,8 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
         out.lines.append(line)
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
         return True
-    subject = " ".join(_flat(ask.subject, _AUX | _SELF)) or stems[0]
+    #: The thing, never the doing asked with it: "a temperature for bake lasagne" (L-chat-478).
+    subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)\s+)+", "", " ".join(_flat(ask.subject, _AUX | _SELF))) or stems[0]
     missing = slot.noun.format(unit=ask.unit or "")
     if not near:
         out.lines.append(f"I found no note about {subject}, so I have no {missing} to give.")

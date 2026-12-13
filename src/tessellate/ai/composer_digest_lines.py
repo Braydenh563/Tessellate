@@ -146,13 +146,15 @@ def _node_split(view: composer.NoteView, sentence: composer.Sentence) -> _Split 
 
 #: "After making an initial connection, ask follow-up questions" is advice too: split, it left
 #: "After making an initial connection." (2026-12-07). "After lunch, call mum" stays a to-do.
-_CONDITION = lazy_compile(r"(?:^|,\s*)(?:(?:if|when|whenever|once|unless|in case)\b|(?:after|before|while|until)\s+\w+ing\b)[^,]*$", re.I)
+#: "To start a conversation, ask ..." is advice too (L-chat-480).
+_CONDITION = lazy_compile(r"(?:^|,\s*)(?:(?:if|when|whenever|once|unless|in case)\b|(?:after|before|while|until)\s+\w+ing\b|to\s+[a-z]+\b)[^,]*$", re.I)
 
 
 def _action_of(body: str) -> tuple[str, str]:
     """The to-do a sentence ends with, split from what it says: (action, body)."""
     acted = _ACTION.search(body)
-    if acted and acted.start(1) > 0 and _CONDITION.search(body[: acted.start()].rstrip(" ,;")):
+    #: "Listen for a detail and ask about it" is one doing, its "it" is the detail (L-chat-480).
+    if acted and acted.start(1) > 0 and (_CONDITION.search(body[: acted.start()].rstrip(" ,;")) or re.search(r"\b(?:it|them)$", acted.group(1).strip(), re.I)):
         #: "If she mentions a trip, ask what the best part was" is advice:
         #: split, it left "For example, if she mentions a trip." (INBOX 1420).
         return "", body

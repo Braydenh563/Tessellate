@@ -34,7 +34,10 @@ _OVERVIEW = lazy_compile(
     r"|^what (?:are|r) (?:you|u) (?:able to do|capable of|good at|for)$"
     r"|^what (?:are )?(?:your|atlas'?s?) (?:abilities|capabilities|features|skills|powers|tools)$"
     r"|^(?:what can i (?:ask|say|do)(?: (?:you|here|in (?:this|the) app|on (?:this|the) app))?)$"
-    r"|^how can you help(?: me)?$|^what do you do$",
+    r"|^how can you help(?: me)?$|^what do you do$"
+    #: "what can you do without a model", "are you a model": about Atlas, never the notes' "service models" (L-chat-480).
+    r"|^what (?:can|could) (?:you|u) do (?:without|with no|offline)(?: (?:a|an|the|any))? ?(?:model|ai|llm|internet|wifi|connection)?$"
+    r"|^(?:are|r) (?:you|u) (?:a |an )?(?:model|ai|llm|bot|robot|chatbot|language model|real person|human|person)$",
     re.I,
 )
 _TOPIC_WORDS = frozenset({"subjects", "topics", "things", "thing", "information", "questions", "commands", "stuff"})
