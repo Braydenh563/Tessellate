@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Notes rows: the preview line and the title show bold, italic and code without their marks, and a sketch, picture or file attachment gets the same small thumb (a glyph tile for a file), always before the first text.
 - Statistics: "how many notes did I write with "test"" counts the notes holding the word, quoted or not, where it gave the total.
 - Note templates: twelve built in (Journal, Daily plan, Weekly review, Meeting, Project, Decision, Idea, Book notes, Class notes, Trip, Recipe, Contact), each with headings, callouts, tables and checklists, and the caret placed where you start; `{weekday}` fills in with one brace or two.
 - Ask and Chat: "notes with a file" or "any recordings" lists that kind under Matching records, and the files an app-written answer shows are listed there too.

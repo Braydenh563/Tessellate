@@ -432,7 +432,7 @@
       // its own look rather than inheriting one built for a different job.
       const titleEl = document.createElement("p");
       titleEl.className = "entry-title"; titleEl.dir = "auto"; // a note in Arabic or Hebrew lays out right to left (L-general-479)
-      titleEl.textContent = entry.title;
+      titleEl.textContent = stripMarkdownPreview(entry.title);
       li.appendChild(titleEl);
       //: A daily note's title is its day (timeline.js, `dailyNoteTitle`), and
       //: the day before and after are one press away (WORLD_CLASS_PLAN D6).
@@ -497,14 +497,14 @@
     //: `body` is set again when a clipped row's card is filled with the whole note (INBOX 1525).
     const bodyOf = (note) => (note.title ? bodyWithoutTitleLine(note.content) : stripFrontmatter(note.content));
     let body = bodyOf(entry);
-    const fillContent = () => renderNoteText(
+    const fillContent = () => { renderNoteText(
       content,
       content.classList.contains("entry-clamped") ? body.replace(/\n[ \t\r]*(?:\n[ \t\r]*)+/g, "\n") : body,
       searchHighlightTerms(entry.id),
       //: Heading hashes are source, not words (dogfood item 18). Run on the
       //: prose only, not the whole note: a code fence keeps its own `#` and `-`.
       (prose) => footnoteMarks(prose).replace(/^#{1,6}[ \t]+/gm, "").replace(/^( *)-(?= \w)/gm, "$1•")
-    );
+    ); noteRowGlance(content, li, entry); };
     fillContent();
     //: **A card drawn open fills itself with the whole note** (INBOX 1525 review). A clipped row's card read the rest only
     //: on a "Show more" press, so an opened-out card, row or phone note page drawn again showed 300 characters with no
@@ -586,7 +586,7 @@
       if (entry.gist && isLong) {
         const gist = document.createElement("p");
         gist.className = "entry-gist muted text-sm";
-        gist.textContent = entry.gist;
+        gist.textContent = stripMarkdownPreview(entry.gist);
         li.appendChild(gist);
       }
       li.appendChild(content);
