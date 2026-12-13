@@ -691,6 +691,8 @@
     s.drawQueued = true;
     requestAnimationFrame(() => {
       s.drawQueued = false;
+      //: Asked for before Graph was left, due after (L-graph-90: an 83 ms frame on the next tab's press).
+      if (gcTabHidden(s)) return;
       const full = s.sceneStale;
       const drawn = performance.now();
       s.lightDrawn = false;

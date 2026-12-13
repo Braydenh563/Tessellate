@@ -181,6 +181,9 @@
     //: redraws only then, and leaving the map forgets it.
     box.addEventListener("pointermove", (event) => {
       if (card.hidden) return;
+      //: A move that did not move (a resting mouse's reports, a move synthesised after a layout) is
+      //: no new place for the bridge and no "still moving" for the wedge (L-graph-88).
+      if (s._ptr && event.clientX === s._ptr[0] && event.clientY === s._ptr[1]) return;
       s._ptr = [event.clientX, event.clientY];
       s._ptrAt = performance.now();
       gcRequestDraw(s, true);

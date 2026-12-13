@@ -37,7 +37,9 @@ def test_a_line_between_map_groups_is_fainter_past_the_floor() -> None:
 
 def test_a_map_note_stands_in_its_group() -> None:
     assert "const [shape, mapTopic] = [s.tree ? null : gcShape(s), gcMapTopics(s.tree)];" in RENDER
-    assert "node._bridgeCat = mapTopic ? mapTopic.get(String(node.id)) ?? null" in RENDER
+    # 16726ede moved the choice into `gcBridgeCat` (renderGraphCanvas back under its seed).
+    assert "node._bridgeCat = gcBridgeCat(s, node, mapTopic);" in RENDER
+    assert "if (mapTopic) return mapTopic.get(String(node.id)) ?? null;" in RENDER
 
 
 SCRIPT = r"""

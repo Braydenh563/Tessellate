@@ -42,6 +42,8 @@ def test_the_composed_hover_frame_counts_toward_the_same_bound():
 def test_an_outside_request_starts_the_count_again():
     fn = _fn(canvas_text(), "gcRequestDraw")
     assert "if (!s.drawAsking) s.selfFrames = 0;" in fn
-    # The only caller that raises the flag is the draw itself.
+    # The only callers that raise the flag are the draw itself: the frame's end,
+    # the composed hover frame and the label frame (L-graph-88: it asked as an
+    # outside request and its chain was never bounded).
     src = canvas_text()
-    assert src.count("s.drawAsking = true;") == 2
+    assert src.count("s.drawAsking = true;") == 3

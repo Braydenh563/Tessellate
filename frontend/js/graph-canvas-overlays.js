@@ -60,11 +60,13 @@
       return true;
     }
     s.selfFrames = 1 + (s.selfFrames || 0);
-    s.labelAsking = true;
+    //: Asked as the draw (`drawAsking`), so the count holds (L-graph-88): asked as an outside
+    //: request, `gcRequestDraw` zeroed it each frame and a fade that never landed ran unbounded.
+    s.labelAsking = s.drawAsking = true;
     try {
       gcRequestDraw(s, true);
     } finally {
-      s.labelAsking = false;
+      s.labelAsking = s.drawAsking = false;
     }
     return true;
   };
