@@ -138,7 +138,8 @@ def _terms(text: str) -> frozenset[str]:
 def _same(a: frozenset, b: frozenset) -> bool:
     if not a or not b:
         return False
-    return a <= b or b <= a or len(a & b) >= 0.6 * len(a | b)
+    shared = len(a & b)  # one set inside the other, or most words shared
+    return shared == min(len(a), len(b)) or shared >= 0.6 * len(a | b)
 
 
 def threads(notes: list[dict]) -> list[list[Decision]]:
