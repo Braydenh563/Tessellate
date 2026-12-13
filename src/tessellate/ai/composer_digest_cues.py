@@ -23,6 +23,7 @@ def ahead_of(view) -> bool:  # noqa: ANN001
 
 
 def asked_names(question: str) -> set[str]:
-    """A capital the asker wrote inside the question ("the Japan trip") is a name too (L-chat-613)."""
-    return {w.lower() for w in re.findall(r"(?<=[\w,] )([A-Z][\w'-]*)", question or "") if w != "I"}
+    """A capital the asker wrote before a noun inside the question ("the Japan trip") is a name too (L-chat-613);
+    a bare subject ("about Mum") is left to the notes' own reading."""
+    return {w.lower() for w in re.findall(r"(?<=[\w,] )([A-Z][\w'-]*)(?= [a-z])", question or "") if w != "I"}
 
