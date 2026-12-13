@@ -19,7 +19,7 @@ from tessellate.ai import (
     question_noise,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_extra, chat_recent
+from tessellate.api import chat_extra, chat_recent, chat_unsure
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -221,13 +221,15 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     listed = listed or (_stats_listed(prepared["stats"]) if prepared["stats"] is not None else [])
     facts = "".join(str(e.get("delta") or "") for e in answers)
     counts = _engine_counts(prepared, answers)
+    #: A reading of the notes goes as a draft with them (L-chat-495, `chat_unsure`).
+    notes = chat_unsure.notes_for(req.session, prepared, facts)
     messages = librarian.build_facts_messages(
         _in_full(req), facts, style=prepared["style"], profile=prepared["profile"], history=req.history,
-        persona_prompt=req.persona_prompt, mode=req.mode,
+        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes,
     )
     held = _held_reply(req, messages)
     prose = trim_assistant_padding(held["prose"]).strip()
-    needs_figure = prepared["stats"] is not None and not listed
+    needs_figure = chat_unsure.needs_figure(prepared, bool(listed), bool(notes), req.question or "")
     if facts and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
         yield from held["thinking"]
         yield from _model_said(prose, listed, engine, held["stats"])

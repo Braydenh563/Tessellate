@@ -95,6 +95,13 @@ def touching_any(session: Session, ids: set[int]) -> list[tuple[int, int]]:
     ]
 
 
+def reasons_touching(session: Session, ids: set[int]) -> list[tuple[int, int, str | None]]:
+    """(source, target, stored reason) of every link with an end in `ids`, newest first."""
+    query = select(EntryLink.source_entry_id, EntryLink.target_entry_id, EntryLink.reason)
+    where = or_(EntryLink.source_entry_id.in_(ids), EntryLink.target_entry_id.in_(ids))
+    return [(a, b, r) for a, b, r in session.execute(query.where(where).order_by(EntryLink.id.desc())).all()]
+
+
 def wiki_sources(session: Session, target_id: int) -> list[int]:
     """The notes whose stored `[[wiki]]` link lands on this one, whatever the
     link text said (a prefix of the name resolves too)."""

@@ -196,12 +196,25 @@ def _budgets(entries: list[Entry]) -> list[tuple[Entry, dict]]:
 def _spent(session: Session, what: str) -> str | None:
     """"How much did I spend on groceries": the label in every budget note that has it."""
     stem = what.strip().rstrip("s")[:6]
-    rows = [(e, a[key][1]) for e, a in _budgets(_all_notes(session)) for key in a if key.startswith(stem)]
-    if not rows:
+    notes = _all_notes(session)
+    budgets = _budgets(notes)
+    rows = [(e, a[key][1]) for e, a in budgets for key in a if key.startswith(stem)]
+    #: A note that says the money was spent answers "spend"; a budget line is another kind (L-chat-498).
+    if not rows or _spent_elsewhere(notes, {e.id for e, _a in budgets}, stem):
         return None
-    label = next(a[k][0] for _e, a in _budgets(_all_notes(session)) for k in a if k.startswith(stem))
+    label = next(a[k][0] for _e, a in budgets for k in a if k.startswith(stem))
     parts = ", ".join(f"{_num(v)} in {_name_of(e)}" for e, v in rows)
-    return f"{label}: {parts}" + (f"; {_num(sum(v for _e, v in rows))} together." if len(rows) > 1 else ".")
+    kind = " These are budgeted, not spent." if all(_BUDGET_TITLE.search(_name_of(e)) for e, _v in rows) else ""
+    return f"{label}: {parts}" + (f"; {_num(sum(v for _e, v in rows))} together." if len(rows) > 1 else ".") + kind
+
+
+_BUDGET_TITLE = re.compile(r"\bbudget", re.I)
+_SPEND_SAID = re.compile(r"\b(?:spent|paid|bought)\b", re.I)
+
+
+def _spent_elsewhere(notes: list[Entry], budget_ids: set[int], stem: str) -> bool:
+    """Another note says money was spent on the thing, with a figure."""
+    return any(e.id not in budget_ids and stem in (text := (e.content or "").lower()) and _SPEND_SAID.search(text) and re.search(r"\d", text) for e in notes)
 
 
 def _total_for(session: Session, what: str) -> str | None:
