@@ -3173,6 +3173,7 @@ summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible
    rules that opt out entirely (`#tab-bar` sets `scrollbar-width: none`) are
    id-scoped and still win. */
 * {
+  box-sizing: border-box;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--ink) 28%, transparent) transparent;
 }

@@ -1420,8 +1420,10 @@ def test_an_eye_never_shows_its_white_without_its_iris_or_its_heart():
         "transition: translate var(--motion-base) var(--ease-out), opacity calc(var(--motion-base) * 3) var(--ease-in-out); }",
     ):
         assert rule in CSS, rule
-    eased = re.search(r":is\(\.nm-atlas\.atl-easing, #nm-buddy\.nmb-easing \.nm-atlas\) :is\(([^)]*)\) \{\s*transition: opacity", CSS).group(1)
-    assert ".atl-iris" in eased and ".atl-heart-eye" in eased, eased
+    # One selector per part (`.part:is(<easing ancestor> *)`, the same weight as the old
+    # `ancestor :is(parts)`): the engine files each under its class (L-ui-modernisation-466).
+    eased = re.search(r"((?:\.[a-z-]+:is\(\.nm-atlas\.atl-easing \*, #nm-buddy\.nmb-easing \.nm-atlas \*\),\s*)+)\.[a-z-]+:is\([^)]*\) \{\s*transition: opacity", CSS).group(0)
+    assert ".atl-iris:is(" in eased and ".atl-heart-eye:is(" in eased, eased
 
 
 def test_in_its_large_view_the_companion_floats_free_of_its_perch():

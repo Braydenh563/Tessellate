@@ -1221,7 +1221,7 @@ def test_sleep_holds_through_input_moves_and_tab_switches() -> None:
     assert "if (slept) nameMarkBuddyEase(buddy, 7000);" in wake and "nmb.wokeAt = Date.now();" in wake
     assert "nameMarkBuddyEase(buddy, 3200)" in _fn("nameMarkBuddyTick")
     css = CSS08
-    assert ":is(.nm-atlas.atl-easing, #nm-buddy.nmb-easing .nm-atlas) :is(.atl-eye-open," in css
+    assert ".atl-eye-open:is(.nm-atlas.atl-easing *, #nm-buddy.nmb-easing .nm-atlas *)," in css
     assert "#nm-buddy.nmb-pout .nm-atlas {" in css and "#nm-buddy.nmb-grumpy .nm-atlas {" in css
     # Grumpy comes down through a short pout (INBOX 1402: a sulk is brief).
     assert "nameMarkBuddyPout(buddy, 2000);" in AV

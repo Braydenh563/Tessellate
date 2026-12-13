@@ -1089,9 +1089,9 @@ select,
   }
 }
 }
-* {
-  box-sizing: border-box;
-}
+/* `* { box-sizing: border-box }` is the first declaration of the one bare `*` rule
+   in 07-whiteboard-misc.css: two bare rules were two matches per element on
+   every style recalc (L-ui-modernisation-466). */
 /* The glass backdrop lives on <html>, not <body>, so the optional
    generative-art canvas (a fixed, z-index:-1 child of <body>) can sit
    between the gradient and the app content (Wave J). */
