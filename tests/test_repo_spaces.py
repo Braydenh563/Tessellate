@@ -26,7 +26,7 @@ def test_counts_read_across_workspaces(session):
     session.add(Entry(content="a", workspace_id="lab"))
     session.add(Document(title="d", workspace_id="lab"))
     session.flush()
-    assert spaces.counts(session, "lab") == {"notes": 1, "documents": 1}
+    assert spaces.counts(session, "lab") == {"notes": 1, "documents": 1, "empty": False}
 
 
 def test_add_flushes_the_space_and_delete_removes_it_without_committing(session):

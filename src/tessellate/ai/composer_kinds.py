@@ -129,7 +129,7 @@ def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, st
     own "I found no document called" line (`api/chat_extra`, which reads it with `open_acts`)."""
     inside = _SEARCH_IN.match(text)
     asked = _FIND.match(text) or _bare(text) or _shown(text)
-    if not (inside or asked) or len(text) > 160 or activity._window(text, today):
+    if not (inside or asked) or len(text) > 160 or activity._window(text, today) or _HELD.search(text):
         return None
     if titled:
         return None
@@ -143,6 +143,10 @@ def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, st
     return said, rest
 
 
+#: "The key points of the document I have open", "this board": the one open or attached, its readers', never a find
+#: over the kind's titles for "key points open" (tests/test_starter_acts_tabs.py).
+_HELD = re.compile(r"\b(?:i have|i've got|i'm in|i am in|that's|that is|currently) open\b|\b(?:this|the open|the attached|my open) "
+                   r"(?:document|doc|board|whiteboard|mind ?map|diagram)\b", re.I)
 _SHOW = re.compile(r"^(?:(?:can|could) you |please )*(?:show|list|give me|get) (?P<rest>(?:my|the|all my|all the) .+)$", re.I)
 
 
@@ -204,8 +208,9 @@ def _found_said(found: list[tuple[str, object]]) -> str:
     return lead
 
 
-#: "List my boards in a table": the records reader's table of the kind, never a find for the word "table" (L-chat-636).
-_AS_TABLE = re.compile(r"\b(?:as|in|into) (?:a )?table\b", re.I)
+#: "List my boards in a table", "the board with the most things on it": the records reader's table or measure of the
+#: kind, never a find for the words "table" or "most" (L-chat-636).
+_AS_TABLE = re.compile(r"\b(?:as|in|into) (?:a )?table\b|\bwith the (?:most|fewest|least|biggest|smallest|largest|highest|lowest)\b", re.I)
 
 
 def find(session: Session, typed: str, today: date, titled: bool = False) -> list[dict] | None:

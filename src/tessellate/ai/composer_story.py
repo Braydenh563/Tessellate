@@ -53,8 +53,10 @@ _EMOJI = re.compile(r"[\U0001F300-\U0001FAFF☀-➿️]+")
 _SEMESTER = re.compile(r"\b(semester|term|trimester)\b", re.I)
 _WEEKDAY = re.compile(r"\b(mon|tues|wednes|thurs|fri|satur|sun)day(s?)\b")
 #: A time lead the per-note line starts with; the paragraph says its own.
-_LEAD = re.compile(r"^(?:back in [a-z]+|in [a-z]+|on \d{1,2} [a-z]+|(?:[a-z]+ (?:days?|weeks?|months?) (?:ago|later|on))(?:, on \d{1,2} [a-z]+)?|"
-                   r"(?:a|one) (?:day|week|month) (?:ago|later|on)(?:, on \d{1,2} [a-z]+)?|yesterday|today|last (?:week|month))\s*,\s*", re.I)
+#: The day said first, as `_when_gone` says it: "on 20 July", "in the week of 13 July", "a week ago, on Tuesday 20 October".
+_DAY = r"(?:[a-z]+day )?\d{1,2} [a-z]+(?: \d{4})?"
+_LEAD = re.compile(rf"^(?:back in [a-z]+|in the week of {_DAY}|in [a-z]+|on {_DAY}|on [a-z]+day|(?:[a-z]+ (?:days?|weeks?|months?) (?:ago|later|on))(?:, on {_DAY})?|"
+                   rf"(?:a|one) (?:day|week|month) (?:ago|later|on)(?:, on {_DAY})?|yesterday|today|last (?:week|month))\s*,\s*", re.I)
 #: A quote that says "today" (or yesterday, tonight) means the day it was written, not the day it is read.
 _QUOTED_RELATIVE = re.compile(r"“[^”]*\b(?:today|tonight|yesterday|tomorrow|this (?:morning|afternoon|evening)|last night)\b[^”]*”", re.I)
 _REPORT = re.compile(r"^you (?:mentioned|said|noted|recorded|put down|jotted down) that ", re.I)

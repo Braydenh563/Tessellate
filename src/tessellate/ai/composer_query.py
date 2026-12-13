@@ -481,7 +481,7 @@ def _left_on_ask(question: str, q: Query, src: Source, *, model_up: bool = False
     if _unplaced(question, src) or _counted_by_group(q):
         return True
     laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)
-    #: With a model up a counted recency list is the reader's too: the rows and cards the model's `query_records` reads (L-chat-634).
+    #: With a model up a counted recency list is the reader's too: the rows and cards the model's `read_records` reads (L-chat-634).
     if not laid_out and not model_up and _counted_recency(question):
         return True
     return not (q.limit or q.offset or q.sort or laid_out) and _nothing_added(q)

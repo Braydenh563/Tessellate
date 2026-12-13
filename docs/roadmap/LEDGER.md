@@ -8,28 +8,34 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 0 | 0 |
-| chat | 0 | 0 | 0 | 0 | 0 | 0 |
+| graph | 0 | 3 | 0 | 0 | 0 | 3 |
+| chat | 0 | 1 | 0 | 0 | 0 | 1 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
-| documents | 0 | 0 | 0 | 0 | 0 | 0 |
+| documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
+| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 1 | 0 | 0 | 3 | 1 |
+| general | 0 | 8 | 0 | 0 | 2 | 8 |
+| all | 0 | 14 | 0 | 0 | 3 | 14 |
 
 ## graph
+- [ ] **L-graph-88** `graph` open, M: Graph idle redraw: find the real caller of gcRequestDraw (card box pointermove resets selfFrames, uncapped namesOnly self-request, gcDrawLabels.frame in graph-canvas-overlays.js) with a real-mouse Windows repro. From owner Windows lag log v0.8.0, graph tab. Evidence: frontend/js/graph-canvas-card.js:115, 61 gcRequestDraw calls/s not reproduced in headless Chromium
+- [ ] **L-graph-89** `graph` open, M: Graph resize bursts: the forced layout is the frame's own layout (moving the dock token write to the next frame or reading the fit boxes before gcResize only moved it to the next reader); the fix is one fewer writer ahead of the canvas observer, and a warm that does not finish all bands in one draw after a resize (gcWarmFinish 8 bands, 150 to 250 ms). From L-general-535 resize sweep, graph part (coordinator note 2026-12-13). Evidence: frontend/js/graph-canvas.js:1094 observer, frontend/js/graph-canvas-motion.js:151 gcFitInsets, 1440 to 720 x20 at 4x: 6 to 11 forced layouts of 90 to 185 ms land on whichever reader comes first
+- [ ] **L-graph-90** `graph` open, M: Graph canvas keeps drawing after Graph is left. From lane LG tabs. Evidence: graph-canvas bundle gcRequestDraw rAF 83ms (plus 10 and 11ms) on the Chat press after leaving Graph, 4x; onclick 44 to 62ms on later presses with the graph bundle loaded
 
 ## chat
+- [ ] **L-chat-654** `chat` open, S: Composer: 'summarise my fitness notes' over a Fitness and a Courses & Study note says 'You have two notes in Courses & Study' (_this_category names the first of tied categories). From audit lane tn, 2026-12-13. Evidence: _this_category in composer_digest.py: Counter.most_common ties to the first view; repro: a Fitness and a Courses & Study note, 'summarise my fitness notes'
 
 ## whiteboard
 
 ## documents
+- [ ] **L-documents-237** `documents` open, M: Typing inside an inline mark in a note box redraws the mark and CodeMirror's selection write forces a layout per key: keep the caret's mark DOM stable while typing in it. From lane LG, owner 0.8.0 log: keydown in #capture after 157ms, panel-movable oninput 71ms (forced 44). Evidence: 4x, scratchpad lg/tracetype.js: plain lines 3 forced layouts (7 ms) over two lines; lines with **bold** and a link 12 forced (65 ms), all in CodeMirror updateSelection after the live preview redraws the caret's marks; total style+layout 583 vs 285 ms
 
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-465** `ui-modernisation` open, L: Tab arrival style cost is cascade breadth: cut the universal-bucket rules matched against every element. From lane LG tabs. Evidence: tab arrival UpdateLayoutTree 66 to 96ms at 4x for 380 to 1,057 elements (90 to 210us per element); selector stats: 213 to 256 universal-bucket rules are 50 to 55% of matching time, top single rule :where(.nm-atlas :not(:empty), ...) about 9%
 
 ## timeline
 
@@ -37,7 +43,14 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
 
 ## general
-- [ ] **L-general-535** `general` open, M: Resize bursts cost 0.4 to 2.1 s of long tasks per surface at 4x: cheapen sizeDashWidgets, fitDock and graph resize. From resize sweep 2026-12-13 (4x CPU, 500 notes, 1440 to 720). Evidence: frontend/js/dashboard.js:858 sizeDashWidgets getPropertyValue 680 ms; phone-dock-folding.js:320 fitDock 225 ms notes, 140 ms graph; graph bundle getBoundingClientRect 368 ms and gcLayerBand drawImage 252 ms; shell-reminders.js:221 tabContentWidth 68 ms
+- [ ] **L-general-537** `general` open, S: Theme toggle: find the owner's forced read (not reproduced) and drop the second whole-page restyle that removing theme-switching costs. From lane LG, owner 0.8.0 log: settings.js toggleTheme 98ms (forced layout 84ms). Evidence: 4x, tracetype.js MODE=theme on dashboard, notes, chat, graph: no forced flush in toggleTheme here; each toggle restyles 1,645 elements twice (100 ms, then 92 ms two frames later when theme-switching leaves the root); graph's gcSeatLabels ctx.font takes the first (115 ms)
+- [ ] **L-general-538** `general` open, S: Boot requests on Windows: read the next owner log's queued/server split and fix whichever side held them. From lane LG, owner 0.8.0 log: request 3115ms /utilities/units, 4556ms /models/status at boot. Evidence: here: /models/status 59 ms, 123 ms with a runner that holds a refused connect 2 s; units not fetched at boot; the lag log now splits queued/server/read and the after-unlock work waits for 1 s quiet
+- [ ] **L-general-539** `general` open, M: Atlas flat.styleOf reads getComputedStyle per element in a loop: batch the reads. From lane LG dashboard. Evidence: atlas-flat.js styleOf, 23 forced style recalcs, 27ms trace at 4x
+- [ ] **L-general-542** `general` open, M: Owner's Windows lag frames (1345ms, begin 151ms, onload 94 to 106ms, keyup 246ms) not reproduced headless: needs a real-GPU trace. From lane LG dashboard. Evidence: owner log: frame 1345ms, begin 151ms forced, ask-history.js onload 94ms, settings-data.js onload 106ms, keyup after 246ms; headless 42-note 4x run shows begin 45ms, no onload reads
+- [ ] **L-general-543** `general` open, M: Resize: the RO fit job pays a second layout after the window-resize jobs' writes; graph canvas rect reads and gcLayerBand (graph agent). From L-general-535 resize probe 2026-12-13. Evidence: scratchpad/ui-sweeps/resizeburst.js STACKS=1: Notes forced 107 ms of which fitDock clientWidth 61 (second layout after the tab strip's writes), tabContentWidth 72, edgeFadeRead 33; Graph bundle getBoundingClientRect 355 ms, gcLayerBand drawImage
+- [ ] **L-general-544** `general` open, M: Companion follow observer callback reads boxes after same-frame writes: batch its reads before writes. From owner Windows lag log v0.8.0, ResizeObserverCallback 76ms. Evidence: frontend/js/avatars-travel.js:14, nmbFollow.observer 20-110ms, forced layout up to 75ms at 4x
+- [ ] **L-general-545** `general` open, S: Chat arrival: the composer's autoGrow runs three times (focus, refit, suggestions), each a write then a read: one fit at a clean point. From lane LG tabs. Evidence: settings-panes.js:468 focus listener autoGrow and refitComposer autoGrow in navigation-tabs.js:123 and loadChatSuggestions: write height then read scrollHeight, 2 to 8ms each at 4x per Chat arrival
+- [ ] **L-general-546** `general` open, S: Companion's under-point read after every Notes list redraw. From lane LG tabs. Evidence: elementsFromPoint 8.3ms per Notes cards toggle at 4x (CPU profile), avatars-state.js:58 and avatars-place.js:62 after each list redraw
 
 ## Owner calls
 

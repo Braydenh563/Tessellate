@@ -1,19 +1,14 @@
-"""What the person did in a window, from every kind of thing (owner-1026b
-K20: "it should have looked for any notes, documents or boards or maps I used
-or made or deleted, it should show my history, mention if I made or edited
-smth, what objects or notes they were").
+"""What the person did in a window, from every kind of thing (owner-1026b K20: "it should have looked for any notes,
+documents or boards or maps I used or made or deleted, it should show my history, mention if I made or edited smth,
+what objects or notes they were").
 
-"What did I do last week", "what did I get up to yesterday", "what did I
-delete this week", "show my activity this month": read from the rows, not a
-search. Notes, documents, boards, mind maps, reminders set and ticked off,
-and what went to the bin, each said as made, edited, binned or done, grouped
-by day, newest first, each linked where it can be opened. A window with
-nothing in it says so by name and gives the nearest days with something on
-either side.
+"What did I do last week", "what did I get up to yesterday", "what did I delete this week", "show my activity this
+month": read from the rows, not a search. Notes, documents, boards, mind maps, reminders set and ticked off, and
+what went to the bin, each said as made, edited, binned or done, grouped by day, newest first, each linked where it
+can be opened. A window with nothing in it says so by name and gives the nearest days with something on either side.
 
-A question that names a subject ("what did I write about sourdough last
-week") is left to the notes search; only the doing verbs, the window and the
-kind words may be in it. Imported on first use (the composer's import budget).
+A question that names a subject ("what did I write about sourdough last week") is left to the notes search; only the
+doing verbs, the window and the kind words may be in it. Imported on first use (the composer's import budget).
 """
 
 from __future__ import annotations
@@ -93,8 +88,7 @@ class Asked:
 
 
 def _window(text: str, today: date) -> tuple[str, tuple] | None:
-    """The first time phrase of the question and the span it names, if that
-    span has begun."""
+    """The first time phrase of the question and the span it names, if that span has begun."""
     found = when_words.find(text)
     if not found:
         return None
@@ -464,6 +458,17 @@ def _empty(asked: Asked, session: Session, today: date, zone) -> str:  # noqa: A
     return composer_empty.EMPTY_NOTEBOOK if not asked.kinds else lead
 
 
+def besides_notes(session: Session, window: tuple[date, date], when: str, zone) -> str:  # noqa: ANN001
+    """What else was made or edited in a window with no note, named, or "" (the owner, 2026-12-13:
+    "nothing went into your notes" and "you made one document" said together); days as the recap reads them."""
+    rows = [r for r in _events(session, window[0], window[1], zone) if r[2] != "note" and r[1] in ("made", "edited")]
+    if not rows:
+        return ""
+    named = list(dict.fromkeys(said for _, _, _, said in rows))
+    shown = ", ".join(named[:3]) + (f" and {len(named) - 3} more" if len(named) > 3 else "")
+    return f"But you {_summary(rows)} {when}: {shown}."
+
+
 def _summary(rows: list[tuple[datetime, str, str, str]]) -> str:
     counts: dict[str, int] = {}
     kinds: dict[str, set[str]] = {}
@@ -567,10 +572,8 @@ def _checklist_gist(body: str) -> str:
 
 
 def _glosses(session: Session, rows: list[_Event]) -> dict[str, str]:
-    """The line a made note is said as on a "what did I do on 25 October":
-    what the note says, not that it was made (audit 1030 Z28). A titled note
-    is its link and its first sentence; one with no title is its sentence as
-    the link."""
+    """A made note's line on "what did I do on 25 October": what it says, not that it was made (audit
+    1030 Z28). A titled note is its link and first sentence; an untitled one its sentence as the link."""
     from tessellate.ai import composer_read
     from tessellate.core.database import Entry
 
@@ -729,8 +732,7 @@ def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | N
 
 
 def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
-    """The activity recap, or None when `question` is not an own-activity
-    question with a window."""
+    """The activity recap, or None when `question` is not an own-activity question with a window."""
     from tessellate.ai import question_noise
 
     asked_text = question_noise.repair(question_noise.tidy(question or ""))

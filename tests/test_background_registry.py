@@ -84,14 +84,6 @@ core/deadline.py::guard::task::1
 ai/captions_helper.py::main::thread::1
 ai/captions_process.py::session_ended::timer::1
 """.strip().splitlines()
-) | frozenset(
-    #: Registered 2026-12-13 with the Windows snap fit (L861): the desktop
-    #: window watch polls the app window's size every 0.25s and ends with the
-    #: window (a WinForms form, not a job); a Jobs row for it would sit in
-    #: Activity for the whole session.
-    """
-core/window_fit.py::start::thread::1
-""".strip().splitlines()
 )
 
 

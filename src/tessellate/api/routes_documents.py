@@ -267,6 +267,8 @@ def _summary(document: Document) -> dict:
 def _full(document: Document, session: Session | None = None) -> dict:
     body = {
         **_summary(document),
+        #: The day it was made, beside the day it was last saved: a peek says both (the owner, 2026-12-13).
+        "created_at": document.created_at.isoformat() if document.created_at else None,
         "content": document.content,
         "content_hash": content_hash(document.content),
         "threads": docthreads.load(document.threads),

@@ -272,6 +272,9 @@ const dockFits = {
   plan(dock, width) {
     const was = dockFits.records.get(dock);
     if (!was || !dock.offsetParent) return "full";
+    //: The fit depends on the width alone, so the width a full fit just settled is answered, not fitted again
+    //: (L-general-535: the Graph dock was fitted twice at 684px, 67 and 71ms at 4x, an echo of its own fold).
+    if (width === was.at) return "none";
     let target = -1;
     if (width <= was.t[0]) {
       target = width <= was.t[1] ? 2 : width >= was.f[1] ? 1 : -1;
@@ -286,6 +289,7 @@ const dockFits = {
     if (plan === "full") return fitDock(dock);
     const was = dockFits.records.get(dock);
     if (typeof plan !== "number" || !was) return;
+    was.at = null; // folded further than the full fit left it
     if (was.level < 1 && plan > 0) foldDockArrange(dock, true);
     if (was.level < 2 && plan > 1) foldDockActions(dock, true);
     was.level = plan;
@@ -323,7 +327,7 @@ function fitDock(dock) {
   //: Nothing folded and the row fits: no write, so the read after it settles
   //: nothing (36ms of style on a Notes press at 4x, INBOX 1534). This runs in
   //: the observer's report, where the layout is clean.
-  if (!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)) return (dockFits.note(dock, width, 0, false).level = 0);
+  if (!dock.querySelector(".dock-arrange-slot, .dock-action-slot, [data-folded-from]") && !dockTight(dock)) return Object.assign(dockFits.note(dock, width, 0, false), { level: 0, at: width });
   foldDockArrange(dock, false);
   foldDockActions(dock, false);
   let level = 0;
@@ -335,7 +339,9 @@ function fitDock(dock) {
       level = 2;
     }
   }
-  dockFits.records.get(dock).level = level;
+  const record = dockFits.records.get(dock);
+  record.level = level;
+  record.at = width;
 }
 
 function initDockFolding() {

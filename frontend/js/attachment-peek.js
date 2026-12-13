@@ -18,7 +18,7 @@
     let entry = item.entry;
     if (["document", "diagram", "quiz", "deck"].includes(item.kind)) {
       const doc = await apiJson(`/documents/${item.id}`).catch(() => null);
-      entry = { content: doc?.content || "", category: "Document", created_at: doc?.updated_at || doc?.created_at };
+      entry = { content: doc?.content || "", category: "Document", created_at: doc?.created_at, edited_at: doc?.updated_at };
     }
     if (item.kind === "map") {
       const tree = await apiJson(`/whiteboard/boards/${item.id}/tree`).catch(() => null);
@@ -33,7 +33,10 @@
     }
     const what = { note: "note", document: "document", map: "mind map", file: "file" }[item.kind] || "item";
     closeCitationPeek();
-    openCitationPeek(door, { noteId: item.id, number: "", entry, title: item.name, label: item.facts || item.name, what, open }, { pinned: true });
+    //: Its kind's tile, as a reply link's peek has (citation-peek.js `KIND_PEEK`).
+    const kinds = openCitationPeek.kinds;
+    const glyph = (kinds[item.kind] || kinds[{ quiz: "document", deck: "document" }[item.kind]] || kinds.note)[0];
+    openCitationPeek(door, { noteId: item.id, number: "", glyph, entry, title: item.name, label: item.facts || item.name, what, open }, { pinned: true });
     const panel = citationPeekState.panel;
     panel?.setAttribute("aria-label", `Preview of ${item.name}`);
     if (keyboard) panel?.querySelector(".citation-peek-preview")?.focus({ preventScroll: true });

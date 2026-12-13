@@ -28,6 +28,7 @@ CANCELLING = {
     "diagram-view.js": 1,
     "documents-focus.js": 1,
     "documents-graph.js": 1,
+    "graph-canvas-card.js": 1,  # the hover card forwards a wheel to the canvas zoom and keeps the page still under it
     "graph.js": 2,
     "library-ocr-edit.js": 2,
     "lightbox-view.js": 1,

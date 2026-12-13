@@ -53,9 +53,13 @@
     button.addEventListener("click", () => openWhiteboardBoard(board.id));
     const items = Array.isArray(board.preview_items) ? board.preview_items.length : 0;
     //: INBOX 1415: the width is the observer entry's, not a layout read.
-    new ResizeObserver(([{ contentRect }]) => {
-      if (contentRect.width > 0) svg.style.height = `${dashMapFeatureHeight(contentRect.width, board.preview_aspect, items)}px`;
-    }).observe(button);
+    //: A job on the shared observer (prefs.js `observeSize`): its write waits for every job's reads.
+    observeSize(button, {
+      read: (entries) => entries?.at(-1)?.contentRect.width,
+      write: (width) => {
+        if (width > 0) svg.style.height = `${dashMapFeatureHeight(width, board.preview_aspect, items)}px`;
+      },
+    });
     return button;
   }
 

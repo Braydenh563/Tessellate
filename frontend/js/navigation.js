@@ -845,20 +845,20 @@ function revealTab(name) {
   // this, switchTab("documents") leaves every tab button deactivated, making
   // it look as though nothing is selected while the Documents page is visible.
   //
-  // This was briefly removed when Documents was promoted to a top-level tab,
-  // and restored when that was reversed, the real fix for "documents feel
-  // inaccessible" was giving them their own section in the Library instead of
-  // leaving them inside a catch-all view called "Documents" that showed
-  // everything. Worth the note so nobody has to re-derive it.
+  // Briefly removed when Documents was promoted to a top-level tab, restored when that was reversed: the
+  // real fix for "documents feel inaccessible" was their own section in the Library, not a catch-all view
+  // called "Documents" that showed everything. Worth the note so nobody has to re-derive it.
   const activeTabName = name === "documents" ? "library" : name;
+  const focused = document.activeElement?.closest?.("#tab-bar button") || null;
   for (const button of document.querySelectorAll("#tab-bar button")) {
     const active = button.dataset.tab === activeTabName;
     button.classList.toggle("active", active);
     // Real tab semantics (Wave L): one tab stop for the whole list
     // (roving tabindex), arrow keys move between tabs.
     button.setAttribute("aria-selected", active);
-    button.tabIndex = active ? 0 : -1;
+    if (button !== focused) button.tabIndex = active ? 0 : -1;
   }
+  if (focused) revealTab.tabStop(focused);
   //: One attribute on body is what the stylesheets key page-level rules on
   //: (toast placement). They used `body:has(#tab-x:not(.hidden))`, which made
   //: the engine re-match that rule against every tab flip (lag-1029.md).

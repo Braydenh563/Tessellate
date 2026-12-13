@@ -113,27 +113,30 @@ _LOCALHOST_VERDICT: dict[int, bool] = {}
 
 
 def _localhost_works(port: int) -> bool:
-    """True when `localhost` is loopback only and this server answers there.
-    Some machines map `localhost` elsewhere (a hosts file, a VPN, a proxy); the
-    window then falls back to 127.0.0.1 for that launch. Logs why."""
+    """True when `localhost` is loopback only and this server answers there. Some machines map it
+    elsewhere (a hosts file, a VPN, a proxy); the window then uses 127.0.0.1 for that launch. Logs why."""
     if port in _LOCALHOST_VERDICT:
         return _LOCALHOST_VERDICT[port]
     import http.client
     import ipaddress
     import socket
 
-    ok, why = True, ""
+    ok, why, dial = True, "", ""
     try:
         addrs = {info[4][0] for info in socket.getaddrinfo("localhost", port, proto=socket.IPPROTO_TCP)}
         if not addrs or not all(ipaddress.ip_address(a.split("%")[0]).is_loopback for a in addrs):
             ok, why = False, f"localhost resolves to {sorted(addrs)}, not loopback"
+        # The server binds IPv4 only; Windows tries ::1 first and a refused connect takes 2 s (owner log, v0.8.0).
+        dial = next((a for a in sorted(addrs) if ":" not in a), "")  # the browser's fallback, Host: localhost
+        if ok and not dial:
+            ok, why = False, f"localhost resolves to {sorted(addrs)}, no IPv4 loopback"
     except (OSError, ValueError) as error:
         ok, why = False, f"localhost does not resolve ({error})"
     if ok:
         try:
-            conn = http.client.HTTPConnection("localhost", port, timeout=2)
+            conn = http.client.HTTPConnection(dial, port, timeout=2)
             try:
-                conn.request("GET", "/health")
+                conn.request("GET", "/health", headers={"Host": f"localhost:{port}"})
                 status = conn.getresponse().status
             finally:
                 conn.close()

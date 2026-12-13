@@ -61,7 +61,8 @@ def test_this_morning_is_the_day_the_note_was_written_and_a_skip_is_no_visit(gym
 
 def test_a_time_word_inside_a_clause_dates_that_clause_only(gym):
     said = gym("what happened with my knee")[0]
-    assert re.search(r"after the run[^.]{0,20}23 October", said)
+    #: Within the fortnight the weekday is said too (the owner, 2026-12-13): "a week ago, on Friday 23 October".
+    assert re.search(r"after the run[^.]{0,32}23 October", said), said
     assert "23 October, you skipped" not in said
 
 

@@ -193,7 +193,11 @@ class Apply:
             return "conflicts"
         created = doc is None
         if created:
-            doc = Document(workspace_id=_space(self.session, item.get("space")))
+            #: Made when it was made there; an older peer sends no created_at, so its first saved time stands in.
+            #: Aware UTC, as `stamp()` writes it: the arrived mark is this time's iso and must read back the same.
+            made = _when(item.get("created_at")) or _when(item.get("updated_at"))
+            made = made.replace(tzinfo=timezone.utc) if made else None
+            doc = Document(workspace_id=_space(self.session, item.get("space")), **({"created_at": made} if made else {}))
             self.session.add(doc)
         else:
             self._keep_mine(doc, words)

@@ -45,7 +45,7 @@ from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: c
     _past_verb,
     _pick,
     _reported,
-    _wrote,
+    _wrote, said_as_then,
 )
 from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: callers and tests read them here)
     _CLAUSE_HEAD,
@@ -719,7 +719,7 @@ def _lines(out: _Out, facts: list[Fact], limit: int, skip: set[tuple] | None = N
         #: one (gold Q2: "a week later, you tried the Viper", though the line
         #: above it was made from the same later note).
         before = max((d for d in seen_days if written and d < written), default=None)
-        said, line_body, heading = _line_of(label, held, i, weave, by_day, days, before, last == held[0].view.id)
+        said, line_body, heading = said_as_then(*_line_of(label, held, i, weave, by_day, days, before, last == held[0].view.id), label, days, written, by_day)
         last = held[0].view.id
         if written:
             seen_days.append(written)
@@ -1216,7 +1216,7 @@ def _opening_line(members, facts: list[Fact], today: date, topic: str) -> tuple[
 
 
 #: A line that already says when ("on Monday", "yesterday", "last week").
-_SAYS_WHEN = lazy_compile(r"\b(?:(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday|today|tonight|last (?:week|month|night|weekend)|this (?:week|morning)|\w+ ago)\b|^(?:back )?in \w+,", re.I)
+_SAYS_WHEN = lazy_compile(r"\b(?:(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday|today|tonight|last (?:week|month|night|weekend)|this (?:week|morning)|\w+ ago)\b|^(?:back )?in \w+,|^(?:on|in the week of) \d{1,2} \w+", re.I)
 #: A past-tense line that is not an event: a taste or a report ("you liked
 #: pasta", "you mentioned that ...").
 _NOT_AN_EVENT = lazy_compile(

@@ -1,5 +1,5 @@
 """L-chat-634 against a real model: asked for its newest notes in words no rule reads as a records query, the
-model calls `query_records` and the page draws the same cards as the no-model answer, in the same order.
+model calls `read_records` and the page draws the same cards as the no-model answer, in the same order.
 
 Same seam as `test_harness_evals.py` (TESSELLATE_EVALS_URL and TESSELLATE_EVALS_MODEL; skipped without them).
 How often the model reached for the tool is printed with `-s`; what is asserted is that any layout drawn holds
@@ -58,8 +58,8 @@ def test_the_model_reaches_for_the_records_and_draws_the_app_rows(records_notebo
     for ask in ASKS:
         for _ in range(RUNS):
             events = _turn(records_notebook, ask)
-            used += any(c.get("tool") == "query_records" for c in _calls(events))
+            used += any(c.get("tool") == "read_records" for c in _calls(events))
             for ids in _card_ids(events):
                 assert ids == app_rows[: len(ids)], (ask, ids, app_rows)
-    print(f"\n  query_records called in {used} of {len(ASKS) * RUNS} turns", flush=True)
+    print(f"\n  read_records called in {used} of {len(ASKS) * RUNS} turns", flush=True)
     assert used >= 1

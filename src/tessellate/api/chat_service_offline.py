@@ -8,6 +8,7 @@ from __future__ import annotations
 import sys
 import logging
 from collections.abc import Iterator
+from datetime import timezone
 
 from sqlalchemy.orm import Session
 
@@ -252,9 +253,10 @@ def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
     from tessellate.ai.tools._common import _visible
 
     first, last = notes_repo.created_span(req.session, _visible())
-    return composer_empty.empty_window(
-        #: Both windows of "last week or the week before" (L-chat-371), never the first alone.
-        " or ".join(w[2] for w in planned.windows) or planned.window_phrase,
+    #: Both windows of "last week or the week before" (L-chat-371), never the first alone.
+    when = " or ".join(w[2] for w in planned.windows) or planned.window_phrase
+    said = composer_empty.empty_window(
+        when,
         first.date() if first else None,
         last.date() if last else None,
         voice=_composer_voice(),
@@ -262,6 +264,18 @@ def _no_notes_line(req: _StreamRequest, ollama_running: bool) -> str:
         register=_cs()._chat_voice(req),
         window=planned.window,
     )
+    return _with_besides(req, planned.window, when, said)
+
+
+def _with_besides(req: _StreamRequest, window: tuple, when: str, said: str) -> str:
+    """No notes is not nothing: a document made that day is said beside it (the owner, 2026-12-13)."""
+    from tessellate.ai import activity
+
+    now = user_now(deps.get_config())
+    if window[0] > now.date():
+        return said
+    besides = activity.besides_notes(req.session, window, composer.window_said(when, window), now.tzinfo or timezone.utc)
+    return f"{said}\n\n{besides}" if besides else said
 
 
 def _with_older(text: str, older: list, result: dict) -> str:

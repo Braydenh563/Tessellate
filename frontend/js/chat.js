@@ -391,7 +391,11 @@ function renderChatEmptyState() {
   // Animated like the ai-mark: a new chat is the AI waiting, and the slow
   // turn says so. Stills itself under Settings, Appearance, Motion.
   renderEmblem(emblem, 52, { animate: true }); // after insertion: see addAssistantBubble
-  fitChatEmpty();
+  //: Fitted at the welcome's first layout, in the shared observer's report, where the reads are free
+  //: (L-general-540): read here, after the writes above, it forced the Chat page's layout inside the
+  //: arrival (12 to 19ms at 4x). A read job: its class flip is rare, and it runs before any write.
+  const fitted = { read: () => { observeSize.stop(empty, fitted); fitChatEmpty(); } };
+  observeSize(empty, fitted);
   //: **Watched, but never from inside the observer's own callback** (the
   //: owner's log, 2026-09-24: "ResizeObserver loop completed with undelivered
   //: notifications", many a second, with the web panel opened and widened).

@@ -62,9 +62,12 @@ def test_a_pointer_picked_tab_hands_the_keys_to_its_page() -> None:
 
 def test_settings_draws_no_blur_behind_its_scrolling_pane() -> None:
     css = _css()
-    for selector in (r"#settings-modal\.modal-overlay", r"#settings-modal > \.modal-card"):
-        # Any rule for the selector: the phone sheet's padding rule (L-ui-modernisation-372) comes first in the file.
-        blocks = re.findall(selector + r"\s*\{([^}]*)\}", css)
-        assert any(re.search(r"(?<!-)backdrop-filter:\s*none", b) for b in blocks), selector
+    blocks = re.findall(r"#settings-modal\.modal-overlay\s*\{([^}]*)\}", css)
+    assert any(re.search(r"(?<!-)backdrop-filter:\s*none", b) for b in blocks), "the overlay"
+    #: The card blurs only under glass on (L-ui-modernisation-461, 462: a fixed 12px blur behind the slider's
+    #: ground); glass off and Performance mode strip it (the glass-off list below).
+    assert 'data-glass="off"] #settings-modal,' in css
+    glass_on = re.search(r"data-glass=\"off\"\]\)[^{]*#settings-modal > \.modal-card,[^{]*\{[^}]*backdrop-filter: var\(--glass-filter-clear\)", css)
+    assert glass_on, "the card's blur is the glass-on rule alone"
     card = re.search(r"#settings-modal > \.modal-card\s*\{([^}]*)\}", css).group(1)
     assert "var(--modal-bg-opaque)" in card

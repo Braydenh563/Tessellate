@@ -24,7 +24,8 @@ def test_every_app_link_in_a_reply_is_wired_to_the_one_peek():
     assert "openCitationPeek.forLink(link);" in KIT, "a link that is not a note's is wired by the shared peek"
     assert "openCitationPeek.forLink(link, () => {" in KIT, "a note link keeps its own door through the same wiring"
     assert 'link.addEventListener("mouseenter"' not in KIT, "no second hover wiring in reply-kit.js"
-    assert "Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen });" in PEEK
+    #: `kinds` is the attached-file peek's tile table (the owner, 2026-12-13), on the same name.
+    assert "Object.assign(openCitationPeek, { forLink: linkPeek, openAddress: linkPeekOpen, kinds: KIND_PEEK });" in PEEK
 
 
 @pytest.mark.parametrize(("kind", "glyph", "what"), [
@@ -40,9 +41,11 @@ def test_each_kind_has_its_glyph_and_its_open_button(kind, glyph, what):
 
 
 def test_the_card_carries_glyph_picture_date_and_door():
-    assert "if (source.glyph) number.replaceChildren(" in PEEK
+    #: A note link's tile is the note glyph when none is passed (the owner, 2026-12-13).
+    assert "if (glyph) number.replaceChildren(" in PEEK and "const glyph = source.glyph ||" in PEEK
     assert 'className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: ""' in PEEK
-    assert "entry: { content: said.content || category, category, created_at: said.when }" in PEEK
+    #: The date says which it is: made, and edited when another day (the owner, 2026-12-13).
+    assert "entry: { content: said.content || category, category, created_at: said.made || said.when, edited_at: said.edited }" in PEEK
     assert "open: said.open" in PEEK
     #: A picture never wider than the card nor stretched by the preview's column.
     rule = CSS.split(".citation-peek-thumb {", 1)[1].split("}", 1)[0]

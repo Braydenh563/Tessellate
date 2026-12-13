@@ -202,6 +202,10 @@ PHRASES: dict[str, str] = {
     "recall_near_b": ", nearest first:",
     #: A day's documents are counted beside its notes (INBOX 1739).
     "recall_made": "You made ",
+    "recall_no_notes": "You wrote no notes ",
+    "recall_but_made": ", but you made ",
+    "recall_doc_end": " document",
+    "recall_docs_end": " documents",
     "recall_note_and": " note and made ",
     "recall_notes_and": " notes and made ",
     "recall_doc": " document ",

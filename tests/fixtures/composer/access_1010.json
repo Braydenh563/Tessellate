@@ -2,7 +2,7 @@
   "about": "CHAT_PLAN decision 59, step 1 (access, Brief 84): one typed sentence per tool in ai/tools and per act in the registry, each read with no model by reading.read (tools) and acts.parse (acts). tests/test_atlas_access.py.",
   "now": "2026-10-10T10:00:00",
   "tools": {
-    "query_records": "the last 12 notes I wrote",
+    "read_records": "the last 12 notes I wrote",
     "duplicate_board": "duplicate the Kitchen board",
     "list_boards": "list my boards",
     "list_everything": "what did I make last week",

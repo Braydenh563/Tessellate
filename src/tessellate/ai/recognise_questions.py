@@ -601,7 +601,7 @@ STALE_TIME_WORD = lazy_compile(
     r"this (?:morning|afternoon|evening|weekend|week|month))\b", re.I)
 THAT_TIME_WORD = lazy_compile(r"\b(?:tonight|this (?:morning|afternoon|evening|weekend|week|month))\b", re.I)
 AT_THE_TIME_WORD = lazy_compile(r"\b(?:right now|at the moment|these days)\b", re.I)
-DROPPED_NOW_WORD = lazy_compile(r"^(?:now|today)\b,?\s+|\s+\b(?:today|currently)\b(?=\W|$)|^currently\s+", re.I)
+DROPPED_NOW_WORD = lazy_compile(r"^(?:now|today)\b,?\s+|\s+\b(?:today|currently)\b(?=\W|$)|^currently\s+|\s+now(?=[.!?]*$)", re.I)
 _ONE_WEEK_SAID = re.compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.IGNORECASE)
 
 _CITES_DATE = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", re.IGNORECASE)
@@ -629,3 +629,25 @@ _DAY_FIRST = lazy_compile(r"(?:on\s+)?(?:\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|f
 def opens_on_day(body: str) -> bool:
     """A body that opens on its day ("24 November", "on Friday") may take its label in front (L-chat-613)."""
     return bool(_DAY_FIRST.match(body or ""))
+
+
+#: Here, not in notebook_stats: the composer's Guide asks it, and this module is already in its reach
+#: (tests/test_composer_boundary.py counts the composer's non-composer imports).
+#: "Stats" is the subject only when it is the thing asked for: "statistics",
+#: "show my stats", "notebook stats". A noun after it ("the stats exam",
+#: "statistics lecture") or a when/where/who lead is a question about a note
+#: (audit 1110 F2), and "show my statistics" is the overview (conv-1110).
+_STATS_SUBJECT = re.compile(
+    r"^(?:(?:please|can you|could you|will you|just|hey|ok|okay|so)\s+)*"
+    #: "can I see more statistics", "show me more stats" (the owner, 2026-12-13): more of the figures, the overview.
+    r"(?:(?:can|could|may) i (?:see|get|have)\s+|i(?:'d| would) like(?: to see)?\s+|i want(?: to see)?\s+)?"
+    r"(?:(?:show|open|give|see|tell|get|display|pull up|bring up)(?: me)?\s+)?"
+    r"(?:what(?:'s| is| are)\s+)?"
+    r"(?:(?:my|the|our|your|notebook|note|notes|writing|overall|general|all|some|a|few|quick|more|full)\s+)*"
+    r"stat(?:istic)?s"
+    r"(?:\s+(?:please|now|page|overview|summary|again|so far|today|for me|of my notes|of my notebook))*$"
+)
+
+
+def stats_is_subject(text: str) -> bool:
+    return bool(_STATS_SUBJECT.match(text.strip().rstrip("?!. ")))
