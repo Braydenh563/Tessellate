@@ -44,6 +44,8 @@ import threading
 import time
 from typing import Any, Callable
 
+from tessellate.core import jobs
+
 logger = logging.getLogger(__name__)
 
 #: The app window's smallest size in logical pixels (the pages lay out from 360 wide).
@@ -209,7 +211,8 @@ class SnapWatch:
     def dpi(self) -> int:
         try:
             return int(self.user32.GetDpiForWindow(self.handle)) or 96
-        except Exception:  # noqa: BLE001 - before Windows 10 1607
+        except (AttributeError, OSError, TypeError, ValueError):  # before Windows 10 1607 there is no such call
+            logger.debug("app window: no per-window dpi, taking 96", exc_info=True)
             return 96
 
     def _invoke(self, fn: Callable[[], None]) -> None:
@@ -370,16 +373,17 @@ def start(window: Any, *, user32: Any = None, run: bool = True, **kw: Any) -> Sn
         watch.note_call(name)
     _notes[id(window)] = watch.note_call
     if run:
+        stop = threading.Event()
+
         def loop() -> None:
-            while True:
-                time.sleep(0.25)
+            while not stop.wait(0.25):
                 try:
                     watch.tick()
                 except Exception:  # noqa: BLE001 - the log is never worth the window
                     logger.debug("app window watch failed", exc_info=True)
                     return
 
-        threading.Thread(target=loop, name="window-watch", daemon=True).start()
+        jobs.thread("window-watch", loop, stop=stop.set)
     return watch
 
 
