@@ -308,7 +308,7 @@ def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: AN
         req.session, follow.question if follow else req.question, req.history or [], now=user_now(deps.get_config()).replace(tzinfo=None),
         seed=_reply_seed(req)[1], open_ids=[i for i in [req.body.open_note_id, *req.body.note_ids] if i],
         follow_kind=follow.kind if follow else "", said=follow.said if follow else "", asked=req.body.question, ask=bool(req.body.notes_only),
-        voice=_cs()._chat_voice(req),
+        voice=_cs()._chat_voice(req), bare=getattr(req, "bare", ""),
     )
     #: A quiz or deck made this turn is kept in the Library (L-chat-285).
     return study_sets.keep(req.session, found) if found else found
@@ -452,6 +452,10 @@ def _exact_note_events(req: _StreamRequest, notes: list) -> list[dict]:
     """The engine's exact answer over the turn's notes, as events (an answer
     and its grounding), or the reminders' (`chat_extra.reminder_events`), or none
     (`composer_digest.exact`)."""
+    now = user_now(deps.get_config()).replace(tzinfo=None)
+    #: Money asked like a database is read off every note's rows, not the turn's matches (L-chat-628, decision 75).
+    if money := chat_extra.money_events(req.session, req.question or "", now=now):
+        return money
     current, _older = _current_notes(req, notes) if notes else (notes, [])
     result = composer_digest.exact(req.question or "", current, today=user_now(deps.get_config()).date()) if notes else None
     if not result:

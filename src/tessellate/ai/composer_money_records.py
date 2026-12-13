@@ -53,6 +53,8 @@ class Amount(NamedTuple):
     note_id: int | None
     note: str
     text: str
+    #: Read off a "Label number" line, not a priced sentence: the older reader (`composer_money`) reads only sentences.
+    line: bool = False
 
 
 def title_of(note: dict) -> str:
@@ -124,7 +126,7 @@ def _labelled(note: dict, sentence: str, month: date, kind: str) -> list[Amount]
         if not hit or _NOT_SPENDING.search(clause) or hit.group("label").strip().lower() in recognise.MONTH_NAMES:
             continue
         found.append(Amount(month, hit.group("label").strip().lower(), float(hit.group("n").replace(",", "")), "", kind,
-                            note.get("id"), title_of(note), clause.strip()))
+                            note.get("id"), title_of(note), clause.strip(), True))
     return found
 
 

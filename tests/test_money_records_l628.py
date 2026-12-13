@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from tessellate.ai import money_records
+from tessellate.ai import composer_money_records as money_records
 from tests._seed_money_1213 import as_dicts
 
 

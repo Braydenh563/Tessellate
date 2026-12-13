@@ -191,7 +191,7 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
 
 
 def events(session: Session, question: str, history: list[dict], *, now: datetime, seed: str, open_ids: list[int],
-           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural") -> list[dict] | None:
+           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "") -> list[dict] | None:
     """The answer events for a question this module reads, else None. A
     failure is logged and leaves the question to the older readers."""
     if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice)) is not None:
@@ -205,7 +205,7 @@ def events(session: Session, question: str, history: list[dict], *, now: datetim
         return read
     pool = _notes(session)
     ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool),
-              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
+              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice, bare=bare,
               documents_made=_documents_made(session), documents_of=_documents_of(session))
     said = _extra_events(ctx)
     if said and opened:
@@ -355,7 +355,7 @@ def facts_events(session: Session, question: str, *, now: datetime, chat: bool =
     """What the app knows that a model is handed as facts: the reminders'
     answer, the agenda, a hello's numbers (Chat only: the Ask box answers a hello with its hint), or one of the reads the agent has a
     tool for (`ai/parity_reads`)."""
-    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
+    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or money_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
 
 
 def goal_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
@@ -370,6 +370,19 @@ def goal_events(session: Session, question: str, *, now: datetime) -> list[dict]
         reply = composer_extra.composer_goals.answer(ctx) or composer_extra.composer_diagrams.answer(ctx)
     except Exception:  # noqa: BLE001  # the model answers as before
         log.exception("chat: the goals reader failed")
+        return None
+    return [{"type": "answer", "delta": reply.text}] if reply else None
+
+
+def money_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """The money in the notes queried as rows ("groceries by month", "biggest expense in November", L-chat-628),
+    as an answer event, or None: the composer's answer with no model, the model's facts with one (decision 75)."""
+    from tessellate.ai.composer_study import Ctx
+
+    try:  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
+        reply = composer_extra.composer_money_rows.answer(Ctx(question=" ".join((question or "").split()), notes=_notes(session), now=now))
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the money reader failed")
         return None
     return [{"type": "answer", "delta": reply.text}] if reply else None
 
