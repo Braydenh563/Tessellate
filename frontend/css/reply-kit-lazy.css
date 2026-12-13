@@ -966,3 +966,71 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
   max-height: none;
   overflow: visible;
 }
+
+/* **Answer layouts** (`replyLayoutPanel`, reply-layout.js, L-chat-633): the
+   reply panel's shell around a recipe the app already draws. A table scrolls
+   sideways in its own box and its figures sit at the end edge in tabular
+   figures; note cards fill a grid of columns at least 16rem wide (one column
+   in a phone's bubble); a timeline puts its dates in one column. */
+.reply-layout .md-table-block {
+  margin: 0;
+}
+
+.reply-layout .md-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.reply-layout .md-table th,
+.reply-layout .md-table td {
+  padding: var(--space-1) var(--space-3);
+  text-align: start;
+}
+
+.reply-layout .md-table .is-num,
+.reply-layout-record .is-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.reply-layout-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-2);
+}
+
+.reply-layout-timeline {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reply-layout-timeline > li {
+  display: contents;
+}
+
+.reply-layout-when,
+.reply-layout-record dt {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.reply-layout-record {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.reply-layout-record dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.reply-layout-open {
+  text-align: start;
+}

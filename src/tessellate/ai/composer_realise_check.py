@@ -75,7 +75,19 @@ def _source_for(line: str, rows: list[dict]) -> tuple[dict, str] | None:
     return row, (plain[at:] if at >= 0 else source)
 
 
-def _mended(line: str, rows: list[dict], names: dict | None = None) -> str | None:
+def _lead(note_id: object, notes: dict) -> str:
+    """"Your Legs day note says", or "Your note “Go to the gym…” says": the note named, never bare (L-chat-620)."""
+    from tessellate.ai import composer_digest_sentences, composer_frame
+
+    note = notes.get(note_id)
+    if note is None:
+        return "Your note says"
+    title = composer_frame._title_of(str(note.get("content") or "").strip())  # noqa: SLF001
+    said = composer_digest_sentences._note_called(title) if title else "your note " + composer_frame.name_of(note).replace('"', "")  # noqa: SLF001
+    return f"{said[:1].upper()}{said[1:]} says"
+
+
+def _mended(line: str, rows: list[dict], notes: dict) -> str | None:
     """`line` said as the note's own words when it is broken and its row is known, else None."""
     if not line.strip() or _NOT_PROSE.search(line) or not broken(line):
         return None
@@ -84,30 +96,23 @@ def _mended(line: str, rows: list[dict], names: dict | None = None) -> str | Non
         return None
     row, source = found
     label = (_LABEL.match(line) or [""])[0]
-    #: The note by its name, as every other line names it ("Your note says" named none: test_composer_hobbies_1512).
-    end = "" if source.rstrip(" \"”").endswith(("?", "!")) else "."
-    name = (names or {}).get(row.get("note_id"))
-    said = label + quoted(source, f"Your **{name}** note says") + end if name else ""
-    #: A title-less note's name is its quoted first words, which a quote cannot hold: it stays "Your note says".
-    said = label + quoted(source, "Your note says") + end if not said or broken(said) else said
+    said = label + quoted(source, _lead(row.get("note_id"), notes)) + ("" if source.rstrip(" \"”").endswith(("?", "!")) else ".")
     if broken(said):
         return None
     row["sentence"] = said[len(label):]
     return said
 
 
-def mend(result: dict, notes: list[dict] = ()) -> dict:
+def mend(result: dict, notes: list[dict] | None = None) -> dict:
     """Each broken prose line of a composed answer said as the note's words it was cut from, quoted whole:
     a sentence is quoted whole or rebuilt from typed slots, never a template around a raw clause (L-chat-478)."""
-    from tessellate.ai import composer_frame
-
     text, rows = result.get("text"), result.get("grounding") or []
     if not isinstance(text, str) or not rows:
         return result
-    names = {n.get("id"): composer_frame.note_title(n) for n in notes}
+    by_id = {n.get("id"): n for n in notes or () if isinstance(n, dict)}
     lines = text.split("\n")
     for i, line in enumerate(lines):
-        if (said := _mended(line, rows, names)) is not None:
+        if (said := _mended(line, rows, by_id)) is not None:
             lines[i] = said
     result["text"] = "\n".join(lines)
     return result

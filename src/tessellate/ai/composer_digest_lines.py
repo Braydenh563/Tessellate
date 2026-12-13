@@ -8,7 +8,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
     composer_aliases,
-    composer_ask,
+    composer_ask, composer_digest_cues,
     composer_frame, composer_naming,
     composer_overview, composer_quote,
     composer_read, composer_stale,
@@ -299,7 +299,7 @@ def _facts(view: composer.NoteView, names: set[str], subject: set[str] | None = 
             continue
         pinned = known.pinned_on(view.id, s.text) if known else None
         split = _node_split(view, s) or _split_label(_its_title(view, s.text.strip().rstrip(".!"), i))
-        if i == 0 and split.titled:
+        if i == 0 and split.titled and not view.titled:  #: a titled note's first label is that line's alone (L-chat-625)
             note_label = split.label
         out += _sentence_facts(view, s, split, note_label, subject, pinned)
     return _with_picture(out, picture)
@@ -798,7 +798,7 @@ def _prose_opening(label: str, named: str, written: date | None, today: date | N
     on = f" on {_day(written, today or written)}" if written else ""
     if _PLANNED.search(label):
         return "planned", f"Your {named}"
-    if _DID.search(label):
+    if _DID.search(label) and not composer_digest_cues.ahead_of(view):
         return "did", f"At the {named}{on}"
     if _HEARD.search(label):
         return "heard", f"In your {named}" + (f", on {_day(written, today or written)}," if written else "")

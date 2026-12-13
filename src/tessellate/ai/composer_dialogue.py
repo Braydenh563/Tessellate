@@ -18,7 +18,7 @@ from datetime import date as date_type, datetime, time as time_type
 from typing import TYPE_CHECKING, Any
 
 from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
-from tessellate.ai import composer_chip_subject, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai import composer_chip_subject, composer_follow_rank, composer_swap, composer_tables, composer_frame, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
@@ -397,15 +397,25 @@ def _follow_more(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     return FollowOn(previous, previous, said, "more")
 
 
+#: "- Goals for this year, 2 January": a note listed by its plain title and day.
+def _follow_first(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
+    asked = composer_follow_rank.follow_first(text, str(last.get("answer") or ""), _named_notes)
+    return FollowOn(asked, previous, "", "compare", stands=previous) if asked else _NOT_THIS
+
+
 def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     ordinal = _ORDINAL.search(text)
     if not ordinal:
         return _NOT_THIS
-    names = _named_notes(str(last.get("answer") or ""))
+    names = _named_notes(str(last.get("answer") or "")) or composer_follow_rank.one_listed(str(last.get("answer") or ""))
     index = _ORDINALS[ordinal.group(1).lower()]
     if names and (index == -1 or index < len(names)):
         resolved = text[: ordinal.start()] + f"“{names[index]}”" + text[ordinal.end():]
         return FollowOn(resolved, previous, "", "ordinal")
+    #: One note listed ("what are my goals"): "the second one" is its second item (L-chat-621).
+    if len(names) == 1 and index > 0:
+        word = ordinal.group(1).lower()
+        return FollowOn(f"what is the {word} item in {names[0]}", previous, "", "ordinal")
     #: No list to count in: "when was the last one" may still lean on the subject.
     return _NOT_THIS
 
@@ -865,7 +875,7 @@ def _follow_now(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
 
 _FOLLOW_READERS = (
     _follow_shift, _follow_more, _follow_item, _follow_ordinal, _follow_other, _follow_correction, _follow_length, _follow_window, _follow_meant,
-    _follow_then, _follow_there, _follow_bare, _follow_part, _follow_swap, _follow_which, _follow_now, _follow_pronoun, _follow_slot,
+    _follow_then, _follow_there, _follow_bare, _follow_part, _follow_swap, _follow_which, _follow_first, _follow_now, _follow_pronoun, _follow_slot,
 )
 
 
@@ -873,6 +883,8 @@ def _follow_one(question: str, turns: list[dict]) -> FollowOn | None:
     last = turns[-1]
     previous = str(last.get("question") or "").strip()
     text = (question or "").strip()
+    if composer_follow_rank.app_verb(text):
+        return None
     for reader in _FOLLOW_READERS:
         got = reader(text, previous, last, turns)
         if got is not _NOT_THIS:

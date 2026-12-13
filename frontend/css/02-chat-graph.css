@@ -1407,17 +1407,13 @@ body.graph-fullscreen-on .sidebar-panel {
   font-size: var(--text-sm);
   margin: 0;
 }
-/* The key hints and the '?' on one line; on a phone the hints go and the '?'
-   stays, pushed to the right. */
+/* The key hints and, right after them, the '?' (DESIGN.md "A help '?'"); on a
+   phone the hints go and the '?' stays. */
 .palette-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-2);
   margin-top: var(--space-2);
-}
-.palette-foot .graph-help-toggle {
-  margin-left: auto;
 }
 /* --- Wave F: mobile / PWA responsive pass --------------------------------------- */
 @media (max-width: 599.98px) {
@@ -2630,6 +2626,14 @@ kbd {
    there is no longer a narrow shell to guarantee a minimum against. */
 .select-menu.action-menu-escaped {
   min-width: 0;
+}
+/* An escaped list inside a dialog is a manual popover (menus.js, INBOX 2026-12-13): the top
+   layer, so no glass or moved dialog contains it. The browser's popover defaults centre it
+   (`inset: 0`, `margin: auto`) and paint it in system colours; `place()` owns its corner. */
+.action-menu-escaped[popover] {
+  inset: auto;
+  margin: 0;
+  color: inherit;
 }
 /* **One menu row, everywhere.** Reported: "make the documents ellipse kebab
    button dropdown menu the same ui style as the one in the chat tab", with

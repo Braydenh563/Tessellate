@@ -56,6 +56,7 @@ async function renderDashboard({ refresh = false } = {}) {
   await dashYield();
   const grid = $("dash-grid");
   const layout = dashLayout();
+  sizeDashWidgets.pins = { ...layout.columns };
   const shape = dashGridShape(layout);
   //: Not while a full draw is still filling: its settle is what shows the grid.
   renderDashboard.drawn = { seen: renderDashboard.seen(shape), at: Date.now() };
@@ -117,32 +118,10 @@ async function renderDashboard({ refresh = false } = {}) {
       drawing.push(mountWidgetBody(widget, body));
     }
 
-    // Drag to reorder (edit mode only).
-    if (dashEditMode) {
-      card.draggable = true;
-      card.addEventListener("dragstart", () => {
-        dragWidget = name;
-        card.classList.add("dragging");
-      });
-      card.addEventListener("dragend", async () => {
-        card.classList.remove("dragging");
-        dragWidget = null;
-        // Persist whatever order the DOM ended up in.
-        const order = [...grid.querySelectorAll(".dash-widget")].map(
-          (el) => el.dataset.widget
-        );
-        await saveDashLayout({ ...dashLayout(), order });
-      });
-      card.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        if (!dragWidget || dragWidget === name) return;
-        const dragged = grid.querySelector(`[data-widget="${dragWidget}"]`);
-        if (!dragged) return;
-        dashDragOverCard(e, card, dragged, grid);
-      });
-    }
+    if (dashEditMode) renderDashboard.draggable(card, name, grid);
     grid.appendChild(card);
   }
+  grid.ondragover = dashEditMode ? renderDashboard.dragOverGrid : null;
   // Pack them once the cards exist; the observer keeps it right as the
   // async widget bodies fill in.
   grid.classList.remove("spans-ready");
@@ -176,6 +155,76 @@ async function renderDashboard({ refresh = false } = {}) {
     dashFillingSkeletonDone(outline);
   }));
 }
+//: Every placed card's column (0-based) as its style holds it: the drag starts from these, and the drop saves them,
+//: so a drop moves only the card that was dragged (L-general-445: no card moves by itself).
+renderDashboard.columnsNow = function dashColumnsNow(grid) {
+  const columns = {};
+  for (const card of grid.querySelectorAll(".dash-widget")) {
+    const col = Number.parseInt(card.style.gridColumn, 10);
+    if (col > 0) columns[card.dataset.widget] = col - 1;
+  }
+  return columns;
+};
+
+//: **The column under the pointer, then the place by height** (owner 2026-12-13: "I cant move widgets to the
+//: other row??"). The rule this replaced reordered the list by the card under the pointer, and the columns, shared
+//: out by count, put the card back where it was. The grid's, not each card's: the space under a short column
+//: takes a drop too. In the column: before the first card whose middle is below the pointer, else after its last.
+//: A short pause after each move while the grid settles (release: "a complete mess" without it).
+renderDashboard.dragOver = function dashDragOverGrid(e, dragged, grid) {
+  const now = performance.now();
+  if (now < dashDragLockUntil) return;
+  const pins = sizeDashWidgets.pins;
+  const styles = getComputedStyle(grid);
+  const widths = styles.gridTemplateColumns.split(" ").filter(Boolean).map(Number.parseFloat);
+  const gap = Number.parseFloat(styles.columnGap) || 0;
+  const span = Math.min(widths.length, dragged.classList.contains("wide") ? 2 : 1);
+  let x = grid.getBoundingClientRect().left;
+  let col = 0;
+  for (; col < widths.length - 1 && e.clientX > x + widths[col] + gap / 2; col++) x += widths[col] + gap;
+  col = Math.min(col, widths.length - span);
+  const inColumn = [...grid.querySelectorAll(".dash-widget")].filter((card) => {
+    const at = pins[card.dataset.widget];
+    const width = Math.min(widths.length, card.classList.contains("wide") ? 2 : 1);
+    return card !== dragged && at !== undefined && at < col + span && col < at + width;
+  });
+  const below = inColumn.find((card) => {
+    const r = card.getBoundingClientRect();
+    return e.clientY < r.top + r.height / 2;
+  });
+  const ref = below || (inColumn.length ? inColumn.at(-1).nextSibling : dragged.nextSibling);
+  const name = dragged.dataset.widget;
+  if (pins[name] === col && (ref === dragged || ref === dragged.nextSibling)) return;
+  pins[name] = col;
+  if (ref !== dragged && ref !== dragged.nextSibling) grid.insertBefore(dragged, ref);
+  //: Cards are placed by `sizeDashWidgets`, not by the grid's own flow, so a new order is drawn by placing again.
+  sizeDashWidgets();
+  dashDragLockUntil = now + 220;
+};
+
+//: Drag to reorder (edit mode only): the drag starts from every card's column as placed, and the drop saves the
+//: order and those columns, so only the dragged card moves (owner 2026-12-13, L-general-445).
+renderDashboard.draggable = (card, name, grid) => {
+  card.draggable = true;
+  card.addEventListener("dragstart", () => {
+    dragWidget = name;
+    card.classList.add("dragging");
+    sizeDashWidgets.pins = renderDashboard.columnsNow(grid);
+  });
+  card.addEventListener("dragend", async () => {
+    card.classList.remove("dragging");
+    dragWidget = null;
+    const order = [...grid.querySelectorAll(".dash-widget")].map((el) => el.dataset.widget);
+    await saveDashLayout({ ...dashLayout(), order, columns: renderDashboard.columnsNow(grid) });
+  });
+};
+//: One handler on the grid (a property, so a redraw does not add a second): a drop below a short column lands too.
+renderDashboard.dragOverGrid = (e) => {
+  e.preventDefault();
+  const grid = e.currentTarget;
+  const dragged = dragWidget && grid.querySelector(`[data-widget="${dragWidget}"]`);
+  if (dragged) renderDashboard.dragOver(e, dragged, grid);
+};
 //: One widget card's head: the title and, while editing, the layout controls (kebab, remove, drag handle); split from `renderDashboard`.
 renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
   const header = document.createElement("div");
@@ -237,6 +286,24 @@ renderDashboard.head = (card, widget, { name, hidden, layout, isWide }) => {
           },
         },
       ];
+      //: Across columns without a mouse (owner 2026-12-13): the card's column as placed, one either way, saved with
+      //: every other card's so nothing else moves. At an edge or in one column it stays, and says so.
+      const across = (delta) => async () => {
+        const grid = $("dash-grid");
+        const columns = renderDashboard.columnsNow(grid);
+        const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length;
+        const to = (columns[name] ?? 0) + delta;
+        if (to < 0 || to + (isWide ? 2 : 1) > cols) return void toast("No column that way");
+        await saveDashLayout({ ...dashLayout(), columns: { ...columns, [name]: to } });
+        renderDashboard();
+        setTimeout(() => {
+          document.querySelector(`[data-widget="${name}"] .dash-edit-actions .kebab-opener`)?.focus();
+        }, 60);
+      };
+      items.push(
+        { label: "ph:arrow-left Move left", title: "Move this widget to the column on its left", run: across(-1) },
+        { label: "ph:arrow-right Move right", title: "Move this widget to the column on its right", run: across(1) },
+      );
       if (at > 0) items.push({ label: "ph:arrow-up Move earlier", title: "Move this widget earlier", run: move(-1) });
       if (at < layout.order.length - 1) items.push({ label: "ph:arrow-down Move later", title: "Move this widget later", run: move(1) });
       controls.appendChild(kebabMenu(items, "Widget layout options"));

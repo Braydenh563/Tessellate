@@ -308,7 +308,7 @@ def _extra_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: AN
         req.session, follow.question if follow else req.question, req.history or [], now=user_now(deps.get_config()).replace(tzinfo=None),
         seed=_reply_seed(req)[1], open_ids=[i for i in [req.body.open_note_id, *req.body.note_ids] if i],
         follow_kind=follow.kind if follow else "", said=follow.said if follow else "", asked=req.body.question, ask=bool(req.body.notes_only),
-        voice=_cs()._chat_voice(req),
+        voice=_cs()._chat_voice(req), bare=getattr(req, "bare", ""),
     )
     #: A quiz or deck made this turn is kept in the Library (L-chat-285).
     return study_sets.keep(req.session, found) if found else found
@@ -376,7 +376,11 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if not _app_answers(req, ollama_running):
         #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
         #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
-        return None if req.skill or req.body.note_ids else chat_extra.open_events(req.session, question)
+        if req.skill or req.body.note_ids:
+            return None
+        #: A question over the records is the records' answer, the model's facts word for word (L-chat-627); with a
+        #: model on, a counted recency list is the reader's too, the rows the model's `query_records` reads (L-chat-634).
+        return chat_extra.record_events(req.session, question, now=user_now(deps.get_config()).replace(tzinfo=None), bare=getattr(req, "bare", ""), asked=True) or chat_extra.open_events(req.session, question)
     if not req.skill:
         found = _this_note_events(req) or _extra_events(req, follow)
         if found is not None:

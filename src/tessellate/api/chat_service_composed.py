@@ -48,7 +48,7 @@ def _digest_for(req: _StreamRequest, prepared: dict, follow, current: list, rest
         #: A retry rewords the answer (INBOX 1466) and, over one note, reads the others (L93).
         voice=_cs()._answer_voice(), turn=len(req.history or []) + req.body.attempt,
         insight=_insight_level(), learned=_insight_memory(req.session), known=_verdicts(req.session),
-    ), req.question)
+    ), req.question, framed=bool(req.history))
     try:
         return composer_retry.retried(ask(current), current, ask, req.body.attempt)
     except Exception:  # noqa: BLE001  # the composer's answer stands

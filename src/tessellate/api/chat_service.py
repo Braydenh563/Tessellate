@@ -32,7 +32,7 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_degrade, chat_extra, chat_held, chat_turn_kind
+from tessellate.api import chat_degrade, chat_extra, chat_held, chat_layout, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
@@ -449,9 +449,9 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     yield from map(_event, model_chips(req.session, t, grounding))
     if req.body.notes_only and t.answer_text and not req.body.peek and not private_turn.active():
         _save_ask_turn(req.session, _in_full(req), t.answer_text, prepared, grounding, composed=t.written_by_app)
-    #: A model that wrote a counted answer's words still gets its panel
-    #: (INBOX 1300 C06; decision 75: the panel assists, the model leads).
-    yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds))
+    #: A model that wrote a counted answer's words still gets its panel and its layout
+    #: (INBOX 1300 C06, L-chat-633; decision 75: the panel assists, the model leads).
+    yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds) + chat_layout.layout_events(req.session, prepared, t.answer_text))
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})
@@ -611,7 +611,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     with chat_directives.scope(held):
         req = _stream_request(body, session)
     req.bare = answer_brevity.bare(shapes)
-    lines = answer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req)
+    lines = chat_service_parts.run(req, body, held, _stream_request, _interactive_lines) or (answer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req))
     lines = private_turn.stepped(chat_directives.stepped(lines, held), body.private)
     return _stop_when_gone(req, chat_held.shaped(lines, held, said))
 

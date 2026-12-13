@@ -377,6 +377,8 @@ def _hold_result(plan: _TurnPlan, state: _TurnState, name: str, result: dict) ->
     #: model read it and repeated it (deep audit 1212 harness row 13).
     if isinstance(result.get("label"), str):
         result = {**result, "label": _ROW_ICON.sub("", result["label"])}
+    #: The layout is the page's (L-chat-634): the model reads the same rows once, in `rows`.
+    result = {k: v for k, v in result.items() if k != "layout"}
     payload = _fit_result(result, name, result_cap - state.spent)
     if payload is None:
         # Not even a shortened copy fits. Hand back the notice instead and

@@ -487,7 +487,7 @@
       const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t)];
       const job = { f, s, labelled, drawn, book, size, beside, lineless, curvedLinks, frame, blocked, slice: { i: 0, cand: 0, plated: 0, pause: () => false } };
       if (gcSeatSlices(f)) return { book, placedLabels: gcSeatSliced(job) };
-      gcSeatStep(job, job.slice.pause);
+      if (!gcSeatRest(job)) gcSeatStep(job, job.slice.pause);
       placedLabels = job.placed;
       book.labelBoxes = placedLabels;
       book.labelsDrawn = placedLabels.length;
@@ -541,6 +541,25 @@
     const { items, discs, lines } = job;
     job.placed = gcPlaceLabels(items, discs, lines ? (box, limit) => gcBoxLineCount(lines, box, limit) : null, job.blocked, job.frame, f.candCap, GC.gcLabelFar, job.slice);
     return Boolean(job.placed);
+  }
+
+  //: **The rest layer's bands share one seating** (L-graph-83: the hover warm paints the rest layer in
+  //: eight bands, and each seated every name again, 18 to 41 ms a band at 4x CPU on 2,000 notes). A band
+  //: whose inputs (`gcSeatSig`) are those of the last rest seating takes it; any other seats and is kept.
+  function gcSeatRest(job) {
+    const { s, book } = job;
+    if (s.paintMode !== "rest") return false;
+    const sig = gcSeatSig(job);
+    const kept = s.seatRest;
+    if (kept && kept.nodes === s.nodes && kept.sig === sig) {
+      job.placed = kept.placed;
+      book.labelsWanted = kept.wanted;
+      book.labelsPriority = kept.priority;
+      return true;
+    }
+    gcSeatStep(job, job.slice.pause);
+    s.seatRest = { sig, nodes: s.nodes, placed: job.placed, wanted: book.labelsWanted, priority: book.labelsPriority };
+    return true;
   }
 
   //: What a seating is made from, as one string: the camera, the canvas, every drawn dot's place and
@@ -713,8 +732,9 @@
     if (!s.paintMode) {
       //: Nothing but the hover is left moving: the next frame can be composed,
       //: from the hover this one showed.
-      s.sceneStale = busy;
-      if (!busy) GC.gcSceneWarm(s);
+      //: A hidden frame (`unseen`, L-graph-81) is no base for a composed one: its camera is the fit's guess.
+      s.sceneStale = busy || f.unseen;
+      if (!s.sceneStale) GC.gcSceneWarm(s);
       s.dimA = hl.hovering || hl.searching ? 1 : 0;
       s.overCentres = new Map(hl.hovering ? [[s.hoveredId, 1]] : []);
     }

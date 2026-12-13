@@ -448,7 +448,11 @@
   function gcDupTitles(s, nodes) {
     const count = (key) => {
       const seen = new Map();
-      for (const node of nodes) if (gcIsNote(node) && node.preview) seen.set(key(node), (seen.get(key(node)) || 0) + 1);
+      for (const node of nodes) {
+        if (!gcIsNote(node) || !node.preview) continue;
+        const name = key(node); // once: the twin key is a new string each call (L-graph-80)
+        seen.set(name, (seen.get(name) || 0) + 1);
+      }
       return new Set([...seen].filter(([, n]) => n > 1).map(([name]) => name));
     };
     s.dupTitles = count((node) => node.preview);

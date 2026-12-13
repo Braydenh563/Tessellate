@@ -43,7 +43,8 @@ def test_one_exit_not_two() -> None:
 def test_the_chip_follows_the_data_and_the_focus_action() -> None:
     # The title is known once the nodes are (render) and at the click (the card's own title).
     assert "graphFocusNamed = { id: entry.id" in JS
-    render = CANVAS[CANVAS.index("s.byId = new Map(nodes.map") :][:200]
+    #: The id map is built aside and swapped in after a yield (L-graph-80); the chip syncs right there.
+    render = CANVAS[CANVAS.index("s.byId = byId;") :][:200]
     assert "graphSyncFocusChip();" in render
 
 

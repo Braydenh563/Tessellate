@@ -707,9 +707,12 @@
   //: 1552). The card's rounded corner clips hit testing, so the last few pixels
   //: of a corner belong to the backdrop; a corner reached from 16px in sits
   //: inside the curve, and a press on the backdrop inside the box still counts.
+  //: A point outside the box names nothing: a select's list escaped into a dialog hangs past
+  //: it as its DOM child, and a row above it read as "n" and resized (INBOX 2026-12-13).
   panelAdopt.rimEdge = (r, x, y) => {
     const c = (a, b) => (a < 16 && b < 16);
     const [t, b, l, rt] = [y - r.top, r.bottom - y, x - r.left, r.right - x];
+    if (Math.min(t, b, l, rt) < 0) return "";
     const corner = c(t, l) ? "nw" : c(t, rt) ? "ne" : c(b, l) ? "sw" : c(b, rt) ? "se" : "";
     const v = t < 6 ? "n" : b < 6 ? "s" : "";
     const h = l < 6 ? "w" : rt < (r.bar ? 3 : 6) ? "e" : "";

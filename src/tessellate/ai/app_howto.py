@@ -31,7 +31,8 @@ _HOW = lazy_compile(
 )
 #: A tool asked for by a verb of using it ("run the skill").
 _USE = lazy_compile(_LEAD + r"(?:i want to\s+|let'?s\s+)?(?:run|use|try|launch)\s+(?:the|a|an|my|some)?\s*", re.I)
-_NEW_CHAT = lazy_compile(_LEAD + r"(?:start|open|begin|make)\s+(?:a\s+)?(?:new|fresh)\s+(?:chat|conversation)[?.!\s]*$", re.I)
+#: A bare "new chat" is the same ask (L-chat-625).
+_NEW_CHAT = lazy_compile(_LEAD + r"(?:(?:start|open|begin|make)\s+)?(?:a\s+)?(?:new|fresh)\s+(?:chat|conversation)(?:\W+please)?[?.!\s]*$", re.I)
 #: An ask about the app as a whole, which names no tool.
 _VAGUE = lazy_compile(
     _LEAD + r"(?:help me (?:with|use|around|out with|get started with) (?:the|this) app|help me get started"

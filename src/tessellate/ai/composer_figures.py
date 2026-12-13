@@ -218,11 +218,23 @@ def _seconds(clock: str) -> int:
     return int(m) * 60 + int(s)
 
 
+#: "Ran 5km in 27:40": a run with no day of its own is the day its note was written (L-chat-622).
+_RAN = re.compile(r"\b(?:ran|run|jogged)\s+(?P<dist>[\d.]+ ?(?:km|k|mi|miles?))\s+in\s+(?P<t>\d{1,2}:\d{2})\b", re.I)
+
+
+def _runs_in(entries: list[Entry]):  # noqa: ANN202
+    for e in entries:
+        dated = list(_RUN.finditer(e.content or ""))
+        yield from ((m.group("day"), m.group("dist"), m.group("t")) for m in dated)
+        if not dated and e.created_at:
+            yield from ((f"{e.created_at.day} {e.created_at:%B}", m.group("dist"), m.group("t")) for m in _RAN.finditer(e.content or ""))
+
+
 def _runs_answer(question: str, entries: list[Entry]) -> str | None:
     which, diff = _WHICH.match(question), _DIFF.search(question)
     if not (which or diff):
         return None
-    runs = sorted({(m.group("day"), m.group("dist"), m.group("t")) for e in entries for m in _RUN.finditer(e.content or "")}, key=lambda r: _seconds(r[2]))
+    runs = sorted(set(_runs_in(entries)), key=lambda r: _seconds(r[2]))
     runs = [r for r in runs if r[1] == runs[0][1]] if runs else []
     if len(runs) < 2:
         return None
