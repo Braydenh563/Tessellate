@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 3 | 0 | 0 | 1 | 3 |
-| all | 0 | 27 | 0 | 1 | 3 | 27 |
+| general | 0 | 3 | 0 | 0 | 2 | 3 |
+| all | 0 | 27 | 0 | 1 | 4 | 27 |
 
 ## graph
 - [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
@@ -75,6 +75,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 
 Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-general-531** `general` blocked-hardware, S: Graph wheel zoom: measure gcComposeBase drawImage on a GPU machine before changing the scaled-layer path. From L-general-505. Evidence: 4x CPU software canvas, 202 notes: wheel zoom x12 worst frame 128-147 ms, drawImage 202-287 ms self in gcComposeBase (graph-canvas); scaled-layer path is the L-graph-37 design; no GPU here
+- [ ] **L-general-532** `general` blocked-hardware, S: Windows: read the owner's log for why the see-through overlay fell back to the card ("desk companion: the overlay could not start" or "the overlay stopped"), fix that cause, and confirm the card window is now see-through (pywebview transparent on WinForms, no shadow, no DWM corner or border). From INBOX 1903, owner 2026-12-13. Evidence: src/tessellate/core/desk_companion.py:1064 logs 'the overlay could not start (<why>)' and the card menu says why (desk_companion.py:1172); the box in the screenshot is REST_SIZE 112x152 at 200 percent, the card fallback. Not reproducible here (no Windows desktop).
 
 ## Plan session briefs
 
