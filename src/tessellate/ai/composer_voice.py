@@ -119,7 +119,7 @@ VOICE: dict[str, str] = {
     # Today's line on the dashboard.
     "v_today_wrote": "You have written ",
     "v_today_notes": " notes today, the latest ",
-    "v_today_one": "You have written one note today, ",
+    "v_today_one": "You have written one note today: ",
     "v_yesterday": "Yesterday you wrote ",
     "v_and_more": " and ",
     "v_more": " more",
@@ -127,13 +127,13 @@ VOICE: dict[str, str] = {
     # Variants of today's line (`today_line`'s seed picks among them).
     "v_today_wrote_b": "Today has ",
     "v_today_wrote_c": "So far today: ",
-    "v_today_wrote_d": "A busy page today, ",
-    "v_today_wrote_e": "Already today, ",
+    "v_today_wrote_d": "A busy page today: ",
+    "v_today_wrote_e": "Already today: ",
     "v_today_wrote_f": "The page has filled a little: ",
     "v_today_notes_e": " notes, the latest ",
     "v_today_notes_f": " notes, the newest ",
-    "v_today_one_e": "Today so far there is one note, ",
-    "v_today_one_f": "A single note today, ",
+    "v_today_one_e": "Today so far there is one note: ",
+    "v_today_one_f": "A single note today: ",
     "v_yesterday_e": "Yesterday you set down ",
     "v_yesterday_f": "Your last page was yesterday: ",
     "v_last_was_e": "It has been a little while. You last wrote ",
@@ -141,12 +141,12 @@ VOICE: dict[str, str] = {
     "v_today_notes_b": " notes so far, the latest ",
     "v_today_notes_c": " notes, the latest ",
     "v_today_notes_d": " notes, the latest of them ",
-    "v_today_one_b": "One note so far today, ",
-    "v_today_one_c": "Today's page has one note, ",
+    "v_today_one_b": "One note so far today: ",
+    "v_today_one_c": "Today's page has one note: ",
     "v_today_one_d": "You started today with ",
     "v_yesterday_b": "Yesterday's page held ",
     "v_yesterday_c": "You were here yesterday with ",
-    "v_yesterday_d": "Last written yesterday, ",
+    "v_yesterday_d": "Last written yesterday: ",
     "v_last_was_b": "The page is fresh. You last wrote ",
     "v_last_was_c": "Last time you wrote ",
     "v_last_was_d": "Nothing new since ",
@@ -674,7 +674,8 @@ def _today_opening(v: _Voice, dated: list, today: date, k: int, counts: dict[dat
             v.t(("v_today_notes", "v_today_notes_b", "v_today_notes_c", "v_today_notes_d", "v_today_notes_e", "v_today_notes_f")[k])
             v.name(todays[0])
         else:
-            v.word(" notes")
+            #: "You have written three notes" lost the day: the opener that does not say it ends on it.
+            v.word(" notes today" if k == 0 else " notes")
         v.t("stop")
     elif todays:
         v.t(("v_today_one", "v_today_one_b", "v_today_one_c", "v_today_one_d", "v_today_one_e", "v_today_one_f")[k]).name(todays[0]).t("stop")

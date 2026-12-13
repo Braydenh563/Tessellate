@@ -208,9 +208,16 @@ def greeting(block: str = "morning", rotate: int = Query(0, ge=0, le=100_000), s
     }
 
     ollama = deps.get_ollama()
-    if not backend_hint.running(ollama):
-        return fallback
-    return _greeting_within(config, ollama, block, fallback)
+    body = fallback if not backend_hint.running(ollama) else _greeting_within(config, ollama, block, fallback)
+    return _one_address(body, address.name_of(config))
+
+
+def _one_address(body: dict, name: str) -> dict:
+    """The banner calls the person one way at most, composed or the model's
+    (decision 75): "Nice to see you, traveller." or "Nice to see you, Brayden.",
+    never both (the owner, 2026-12-13)."""
+    phrase, append = address.one_address(body["greeting"], name, bool(body.get("append_name")))
+    return {**body, "greeting": phrase, "append_name": append}
 
 
 #: How long the banner waits for the model's greeting before it shows the

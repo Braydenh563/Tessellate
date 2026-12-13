@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import re
 from datetime import date
+from functools import cache
 
 #: The dashboard cuts a name here (`GREETING_NAME_MAX` in dashboard.js).
 CUT = 40
@@ -129,10 +130,63 @@ _HELLO = re.compile(r"^(Good (?:morning|afternoon|evening)|Morning|Evening|Hello
 
 def greet(text: str, name: str, history: list[dict] | None) -> str:
     """The name on the first hello of a chat only ("Good morning, Alex."); a
-    second hello, or any chat that has begun, is left as it is."""
-    if not name or any(turn.get("answer") for turn in history or []):
+    second hello, any chat that has begun, or a hello that already calls the
+    person something ("Good morning, friend.") is left as it is."""
+    if not name or any(turn.get("answer") for turn in history or []) or addressed(text.split(". ", 1)[0]):
         return text
     return _HELLO.sub(lambda m: f"{m.group(1)}, {name}", text, count=1)
+
+
+#: Words a hand-written persona line calls you by that no record's `a` part lists.
+_MORE_ADDRESS = ("captain", "early bird", "hearty", "our hero", "sir or madam", "young apprentice", "traveller")
+
+
+@cache
+def _address_rx() -> tuple[re.Pattern[str], re.Pattern[str]]:
+    """A form of address set off by commas, after the words ("Nice to see you,
+    traveller.") and before them ("Friend, welcome back."). Built from every
+    persona's own address words."""
+    from tessellate.ai import persona_voices as pv
+    from tessellate.ai import vocative
+
+    words = {*_MORE_ADDRESS, *vocative.ADDRESS}
+    for voice in pv.NAMES:
+        words |= {a.strip().lower() for a in pv._record(voice).get("a", "").split("|") if a.strip()}
+    alt = "|".join(sorted(map(re.escape, words), key=len, reverse=True))
+    return re.compile(rf",\s+(?:{alt})(?=\s*(?:[.,;:?]|$))", re.IGNORECASE), re.compile(rf"^(?:{alt}),\s+(?=\S)", re.IGNORECASE)
+
+
+def addressed(text: str) -> bool:
+    """Whether the line already calls the person something (one form of
+    address at most, the owner 2026-12-13: "Nice to see you, traveller, Brayden.")."""
+    return any(rx.search(text or "") for rx in _address_rx())
+
+
+def unaddressed(text: str) -> str:
+    """The line with its form of address taken out, so a name can stand in its
+    place. One after the words goes first: in "Dude, buddy" the first word is
+    an interjection."""
+    tail, head = _address_rx()
+    out = tail.sub("", text or "") if tail.search(text or "") else head.sub("", text or "")
+    return out[:1].upper() + out[1:]
+
+
+def one_address(phrase: str, name: str, append: bool) -> tuple[str, bool]:
+    """(phrase, append_name) calling the person one way at most: a phrase that
+    names them loses any other address; one the server names (`dashboard_append`,
+    the first of the day and about one in three) has its own address swapped for
+    the name, and the rest keep the persona's word ("Nice to see you, traveller."
+    or "Nice to see you, Brayden.", the owner 2026-12-13: "it can naturally change
+    it up between one of them or my name")."""
+    named = re.compile(rf",?\s*\b{re.escape(name)}\b,?", re.IGNORECASE) if name else None
+    if named and named.search(phrase):
+        bare = named.sub("", phrase)
+        return (unaddressed(phrase), False) if addressed(bare) else (phrase, append)
+    if not addressed(phrase):
+        return phrase, append
+    if append and name:
+        return unaddressed(phrase), True
+    return phrase, False
 
 
 #: The last composed dashboard greeting that took the name: its day and whether it did.

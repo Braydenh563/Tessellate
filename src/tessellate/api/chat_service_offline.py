@@ -12,8 +12,13 @@ from datetime import timezone
 
 from sqlalchemy.orm import Session
 
+<<<<<<< HEAD
 from tessellate.ai import address, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
 from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk
+=======
+from tessellate.ai import address, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal
+from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk
+>>>>>>> origin/claude/lane-pg
 from tessellate.ai import (
     intent,
     librarian,
@@ -30,6 +35,13 @@ from tessellate.api.chat_web import _web_chip, _web_pref_on
 from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_elsewhere, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
 
 from tessellate.api.chat_service_assist import _composer_embed, _composer_voice, _tool_read_events
+
+
+def _persona(req: _StreamRequest) -> tuple[str, ...]:
+    """The chat persona's voices (`greeting_voice.Voice.names`): ("atlas",) when none, or personas off."""
+    from tessellate.api import chat_service_composed
+
+    return tuple(chat_service_composed._persona_voice(req).names)
 
 
 def _cs():  # noqa: ANN202
@@ -58,6 +70,15 @@ def _welcome(req: _StreamRequest, seed: str, recent: list[str]) -> str:
         return ""
 
 
+def _persona_hello(req: _StreamRequest, welcome: str, ask: str, sees: str, recent: list[str], seed: str) -> str:
+    """The persona says hello its own way; the day's facts after it are the
+    composer's (the owner 2026-12-13). "" without a persona."""
+    head = persona_smalltalk.welcome(_persona(req), user_now(deps.get_config()).hour, req.question or "", recent, seed)
+    if not head or ". " not in welcome:
+        return ""
+    return "\n\n".join(p for p in (" ".join(p for p in (head, welcome.split(". ", 1)[1], ask) if p), sees) if p)
+
+
 def _hello_reply(req: _StreamRequest, seed: str, recent: list[str]) -> str:
     """A hello answered with a welcome built from the day (CHAT_PLAN 1353), or
     "" when the day's numbers cannot be read."""
@@ -68,6 +89,8 @@ def _hello_reply(req: _StreamRequest, seed: str, recent: list[str]) -> str:
     invite = "" if "“" in welcome or "](#/notes/" in welcome else _newest_word(req.session)
     asks = composer_smalltalk.invitation(req.question, invite, _composer_voice(), seed) if invite else composer_smalltalk.greeting_ask(req.question, _composer_voice(), seed)
     how = composer_smalltalk.hello_how(req.question, _composer_voice(), [welcome, *recent], seed)
+    if said := _persona_hello(req, welcome, how or asks, sees, recent, seed):
+        return said
     welcome = address.greet(welcome, "" if _composer_voice() == "professional" else address.name_of(deps.get_config()), req.history)  # first hello only (G7); not in Neutral
     return "\n\n".join(p for p in (" ".join(p for p in (welcome, how or asks) if p), sees) if p)
 
@@ -77,6 +100,14 @@ def _joke_reply(req: _StreamRequest, seed: str) -> str:
     joke = _saved_joke_reply(req, seed)
     about = composer_smalltalk.joke_subject(req.question)
     return f"I have no joke about {about}. {joke}" if joke and about and not joke.startswith("From your") else joke
+
+
+def _own_reply(req: _StreamRequest, kind: str, last: dict, recent: list[str], seed: str) -> str:
+    """A joke, or the persona's own thanks, "how are you" or goodbye line; "" otherwise."""
+    if kind == "joke":
+        return _joke_reply(req, seed)
+    own = chat_extra.persona_talk(req.question or "", _persona(req), recent, seed) if kind in persona_smalltalk.KINDS else ""
+    return composer_social.with_act_ran(own, kind, last) if own else ""
 
 
 def _social_reply(req: _StreamRequest, prepared: dict) -> str:
@@ -92,8 +123,8 @@ def _social_reply(req: _StreamRequest, prepared: dict) -> str:
         return hello
     if composer_social.missed(req.question, kind, last):
         return _repair_reply(req, last, seed)
-    if kind == "joke" and (joke := _joke_reply(req, seed)):
-        return joke
+    if own := _own_reply(req, kind, last, recent, seed):
+        return own
     said = composer_smalltalk.social(
         composer_social.heard(req.question, kind, last),
         prepared["intent"],
@@ -148,7 +179,7 @@ def _app_said(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list
     ("do you have feelings", the owner, 2026-10-11), a capability, a call, a
     place ("where is the bin?", `ai/find_it.py`, with a link that opens it),
     or that nothing is open."""
-    itself = chat_extra.talk_events(req.session, req.body.question or "", req.history or [], _reply_seed(req)[1], req.question or "", _composer_voice())
+    itself = chat_extra.talk_events(req.session, req.body.question or "", req.history or [], _reply_seed(req)[1], req.question or "", _composer_voice(), _persona(req))
     if itself:
         return itself
     if _asks_capability(req, prepared):
@@ -323,7 +354,7 @@ def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool
         #: The app answers small talk itself when the answer is composed (the
         #: Ask box's From your notes, or no model): "what can you do" or
         #: "hello" there used to get no answer at all (engine probe P2).
-        return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared)]
+        return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared)]
     #: A question about what Atlas can do is not small talk: with a model
     #: up it goes to the model with the app's own line (decision 75).
     if req.body.notes_only and not _asks_capability(req, prepared):
@@ -343,8 +374,16 @@ def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool
         #: The app's own voice, warm and varied (INBOX 741): with no model
         #: running Chat still answers from the notes, so small talk says
         #: so rather than "the AI model isn't running".
-        return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared)]
+        return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared)]
     return None
+
+
+def _persona_asks(req: _StreamRequest, prepared: dict) -> list[dict]:
+    """A persona's hello offers its starter asks as the next chips (the owner 2026-12-13)."""
+    if composer_smalltalk.social_kind(req.question or "", prepared["intent"]) not in ("greeting", "morning"):
+        return []
+    asks = persona_smalltalk.asks(_persona(req), _reply_seed(req)[1])
+    return [{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else []
 
 
 def _conversational_messages(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list:
@@ -366,6 +405,7 @@ def _conversational_messages(req: _StreamRequest, prepared: dict, ollama_running
             for part in (
                 _capability_answer(req, ollama_running, _composer_voice()) if _asks_capability(req, prepared) else "",
                 composer_aware.model_context(_awareness(req)) if req.body.screen else "", chat_extra.remark_facts(req.session, req.question or ""),  # remark parity, INBOX 1749
+                persona_smalltalk.MODEL_LINE if req.persona_prompt and composer_smalltalk.social_kind(req.question or "") in persona_smalltalk.KINDS else "",  # persona small talk parity (the owner 2026-12-13)
             )
             if part
         ),

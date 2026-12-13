@@ -30,7 +30,7 @@ from tessellate.api.chat_said import acts_on_listed_task, _app_answers, _chart_l
 from tessellate.api.chat_turn import _find_act_facts, _asks_change, _engine_answers, _model_stream_events, _notes_messages
 
 from tessellate.api.chat_service_assist import _composer_voice, _tool_read_events
-from tessellate.api.chat_service_offline import _app_said, _conversational_messages, _exact_events, _no_notes_events, _small_talk_events, _unplaced_events
+from tessellate.api.chat_service_offline import _persona, _app_said, _conversational_messages, _exact_events, _no_notes_events, _small_talk_events, _unplaced_events
 from tessellate.api.chat_service_composed import _composed_events, _composed_grounding_event, _web_events_or_down
 
 
@@ -479,7 +479,7 @@ def _exact_note_events(req: _StreamRequest, notes: list) -> list[dict]:
     current, _older = _current_notes(req, notes) if notes else (notes, [])
     result = composer_digest.exact(req.question or "", current, today=user_now(deps.get_config()).date()) if notes else None
     if not result:
-        return chat_extra.facts_events(req.session, req.question or "", now=user_now(deps.get_config()).replace(tzinfo=None), chat=not req.body.notes_only, voice=_composer_voice()) or []
+        return chat_extra.facts_events(req.session, req.question or "", now=user_now(deps.get_config()).replace(tzinfo=None), chat=not req.body.notes_only, voice=_composer_voice(), persona=_persona(req)) or []
     return [{"type": "answer", "delta": result["text"]}, _composed_grounding_event(req, result)]
 
 

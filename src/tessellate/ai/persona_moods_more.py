@@ -6,7 +6,7 @@ from __future__ import annotations
 MOODS: dict[str, dict[str, str]] = {
     "calm": {
         "cue": "",
-        "i": "Breathe|Gently|Softly|Easy", "a": "friend|traveller|dear one",
+        "i": "Breathe|There|Hush|Peace", "a": "friend|traveller|dear one",
         "m": "the garden|the quiet room|the tea|the still pond",
         "c": "sat with it|took it slowly|let it settle|looked, unhurried",
         "b": "Be easy|Peace|Rest now|Go gently",
