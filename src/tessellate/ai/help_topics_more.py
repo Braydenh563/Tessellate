@@ -1270,7 +1270,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "time-and-recency", "notebook-questions", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "time-and-recency", "notebook-questions", "ask-decisions", "studyhelp",
         "contradictions", "skills", "personas", "answer-style", "memory", "held-directives", "learned", "open-questions", "goals-lists",
     )),
     ("Documents and code", (
@@ -1834,3 +1834,17 @@ MORE_TOPICS.append({
 TOPIC_META["board-format-options"] = {"title": "Board format options", "path": "Whiteboard, Format panel"}
 TOPIC_META["code-lint"] = {"title": "Lint warnings in a code file", "path": "A .js, .ts or .py file in the Library; Settings, Packages for Ruff"}
 TOPIC_META["diagram-chart-kinds"] = {"title": "Blocks for Gantt, pie, state, class and ER diagrams", "path": "A diagram document, Blocks"}
+
+#: L-chat-627: decisions asked about like a database.
+MORE_TOPICS.append({
+    "id": "ask-decisions",
+    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings"),
+    "body": (
+        "Ask Chat about your decisions in any wording and it answers from every decision your notes hold, with or without a model: "
+        "about one subject, in a period (in December, this month), oldest or newest first, the first or last, how many times, only the ones you changed "
+        "or reversed, only from meetings, as a list or as a table with the columns you name (date, subject, choice, replaced, note). "
+        "A decision is a line under a meeting's Decisions heading or a sentence such as Decided to use, Changed my mind or Back to."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+TOPIC_META["ask-decisions"] = {"title": "Asking about your decisions", "path": "Chat"}
