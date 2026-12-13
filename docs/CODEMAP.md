@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9777, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14412, test files 4217, tests 29411, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9777, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14413, test files 4217, tests 29411, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9777)
 
@@ -17303,7 +17303,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14412)
+## Backend modules (14413)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19234,7 +19234,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `web` | src/tessellate/ai/composer_digest.py:1731 |
 | `web_query` | src/tessellate/ai/composer_digest.py:1706 |
 
-### src/tessellate/ai/composer_digest_chips.py (20)
+### src/tessellate/ai/composer_digest_chips.py (21)
 
 | Name | File:line |
 |---|---|
@@ -19255,8 +19255,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_polish_out` | src/tessellate/ai/composer_digest_chips.py:136 |
 | `_result` | src/tessellate/ai/composer_digest_chips.py:331 |
 | `_rows_as_polished` | src/tessellate/ai/composer_digest_chips.py:159 |
+| `_subject_tags` | src/tessellate/ai/composer_digest_chips.py:368 |
 | `_topic_chips` | src/tessellate/ai/composer_digest_chips.py:182 |
-| `filed_beside` | src/tessellate/ai/composer_digest_chips.py:368 |
+| `filed_beside` | src/tessellate/ai/composer_digest_chips.py:375 |
 | `polish` | src/tessellate/ai/composer_digest_chips.py:93 |
 
 ### src/tessellate/ai/composer_digest_cues.py (3)
