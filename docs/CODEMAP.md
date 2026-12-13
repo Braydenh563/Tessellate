@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9730, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14047, test files 4170, tests 29110, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9731, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14047, test files 4170, tests 29112, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9730)
+## Frontend functions (9731)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -1029,12 +1029,12 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `dockArrangeSlot` | frontend/js/phone-dock-folding.js:32 |
 | `dockShown` | frontend/js/phone-dock-folding.js:122 |
 | `dockTight` | frontend/js/phone-dock-folding.js:129 |
-| `fitDock` | frontend/js/phone-dock-folding.js:297 |
+| `fitDock` | frontend/js/phone-dock-folding.js:320 |
 | `foldDockActions` | frontend/js/phone-dock-folding.js:195 |
 | `foldDockArrange` | frontend/js/phone-dock-folding.js:140 |
 | `foldSiblingsIntoMenu` | frontend/js/phone-dock-folding.js:87 |
 | `foldZoneIntoMenu` | frontend/js/phone-dock-folding.js:55 |
-| `initDockFolding` | frontend/js/phone-dock-folding.js:318 |
+| `initDockFolding` | frontend/js/phone-dock-folding.js:341 |
 | `nameFoldedButton` | frontend/js/phone-dock-folding.js:75 |
 
 ### frontend/js/phone-shell.js (40)
@@ -5794,7 +5794,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `ask` | frontend/js/documents-warm.js:21 |
 | `preload` | frontend/js/documents-warm.js:28 |
 
-### frontend/js/documents-wiring.js (18)
+### frontend/js/documents-wiring.js (19)
 
 | Name | File:line |
 |---|---|
@@ -5815,6 +5815,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `noteSurfaceUpdate` | frontend/js/documents-wiring.js:465 |
 | `openDocPhoneInsert` | frontend/js/documents-wiring.js:170 |
 | `setNoteSurfaceSource` | frontend/js/documents-wiring.js:457 |
+| `warmNoteSurface` | frontend/js/documents-wiring.js:774 |
 | `wireMdFormatShortcuts` | frontend/js/documents-wiring.js:135 |
 
 ### frontend/js/documents-word.js (18)
@@ -35920,7 +35921,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29110)
+## Tests (29112)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39141,7 +39142,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_repo_spaces.py | 4 |
 | tests/test_repo_tags.py | 8 |
 | tests/test_reset_code.py | 17 |
-| tests/test_resize_phase_396.py | 5 |
+| tests/test_resize_phase_396.py | 6 |
 | tests/test_restart_everywhere.py | 7 |
 | tests/test_restart_via_launcher_968.py | 5 |
 | tests/test_restore_drain_1031.py | 7 |
@@ -39803,7 +39804,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_wait_helper_772.py | 3 |
 | tests/test_waiting_cards.py | 4 |
 | tests/test_warm12_1101.py | 10 |
-| tests/test_warm_no_bundle_pull.py | 6 |
+| tests/test_warm_no_bundle_pull.py | 7 |
 | tests/test_warm_reads_l169.py | 3 |
 | tests/test_warm_timer_955.py | 1 |
 | tests/test_watched_run_after_reload_l514.py | 2 |
