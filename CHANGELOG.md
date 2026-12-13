@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Documents: opening one that is already in the sidebar list moves the open mark instead of drawing the eight rows and their menus again (60 to 56 ms click at 4x CPU, forced layout 25 to 7 ms; the 2026-12-13 lag log), and the suggestions width is written only when it changed, so it no longer restyles the page. The rest of that log (tab presses, Settings, focus mode) is first layout of a pane just shown and is left as LEDGER rows.
 - Fix CI: tests follow the Settings fold markup, the launcher hand-off mark and the Bin path; the feature link reads its words from help_surface, inside the composer boundary; the icon subset regenerated; two template comments shortened under the size cap.
 - Settings: on Personas, Learned, Web search, Account and Privacy the jump row sits under the pane's title bar instead of behind it (its tabs were covered on a phone), and Import files and Import a folder keep their gap.
 - Settings, General: the first group is named for what it holds (Bin, dates and chat history), and its date option reads Dates in search.

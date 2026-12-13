@@ -606,7 +606,9 @@
     const clamped = Math.min(Math.max(Math.round(width), DOC_PROSE_WIDTH_MIN), max);
     //: On the tab page, not the panel: focus mode's side panel and the page's
     //: padding beside it read the same property (07-whiteboard-misc.css).
-    ($("tab-documents") || panel).style.setProperty("--doc-prose-w", `${clamped}px`);
+    //: Written only when it changed: the property is inherited, so a same-value write still restyled the whole page (focus mode's press).
+    const holder = $("tab-documents") || panel;
+    if (holder.style.getPropertyValue("--doc-prose-w") !== `${clamped}px`) holder.style.setProperty("--doc-prose-w", `${clamped}px`);
     try {
       prefs.set(DOC_PROSE_WIDTH_KEY, String(clamped));
     } catch {

@@ -724,10 +724,7 @@
       const title = document.createElement("span");
       title.className = "doc-item-title";
       title.textContent = doc.title;
-      //: The row is one line of title now, so a long one is cut with an
-      //: ellipsis rather than wrapping the row to a second line. The whole
-      //: title has to stay reachable, and the row is the thing under the
-      //: pointer, so the tooltip goes on the row rather than on the span.
+      //: One line of title, cut with an ellipsis; the whole title is the row's tooltip.
       button.title = doc.title || "Untitled";
       const meta = document.createElement("span");
       meta.className = "muted doc-item-meta";
@@ -784,14 +781,16 @@
         `Actions for "${doc.title || "Untitled"}"`, { vertical: true });
       menu.classList.add("doc-item-menu");
       menu.addEventListener("click", (event) => event.stopPropagation());
-      // Same clipping shape as the Library's own Documents-subtab kebab, a
-      // scrolling list of rows with a `position: absolute` popup on the last
-      // few. `kebabMenu()` now escapes every menu it builds, so this list gets
-      // the fix without its own call.
-
       li.append(button, menu);
       list.appendChild(li);
     }
+  }
+
+  //: Opening a listed document moves `.active` and keeps the rows: redrawing eight kebab menus cost 20 to 34 ms at 4x CPU (lag log 2026-12-13).
+  function docListMarkOpen() {
+    const rows = [...$("doc-list").children], want = currentDoc ? `document:${currentDoc.id}` : "";
+    if (want && !rows.some((li) => li.dataset.obj === want)) return renderDocList();
+    for (const li of rows) li.classList.toggle("active", li.dataset.obj === want);
   }
 
   function showNoDocument() {
@@ -916,7 +915,7 @@
       renderDocBookmarks();
       renderDocComments();
     });
-    renderDocList();
+    docListMarkOpen();
     document.dispatchEvent(new CustomEvent("doc-shown", { detail: doc }));
     //: Before the place is restored, which stays last (tests/test_doc_long.py).
     offerKeptDocEdit(doc);
