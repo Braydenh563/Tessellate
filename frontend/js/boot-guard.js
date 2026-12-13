@@ -54,6 +54,7 @@
   function say(text) {
     var splash = document.getElementById("boot-splash");
     if (!splash || splash.classList.contains("boot-splash-leaving")) return;
+    delete document.documentElement.dataset.boot; // the hand-off hides the splash's lines
     var line = document.getElementById("boot-splash-error");
     if (!line) {
       line = document.createElement("p");
@@ -70,10 +71,9 @@
   // broken", and nobody can tell those apart from a progress bar.
   // **No "press Ctrl+Shift+R" here.** Reported immediately after the first
   // version said exactly that: "ctrl shift r hard reload doesnt work as it is
-  // a hothey", in the desktop shell that chord is bound to something else,
-  // so the one instruction on a dead screen was one the reader could not
-  // follow. Restarting the app is the advice that works in every shell this
-  // runs in, and it also fixes the stale-server case below.
+  // a hothey": the desktop shell binds that chord to something else, so the
+  // one instruction on a dead screen could not be followed. Restarting the app
+  // works in every shell this runs in and fixes the stale-server case below.
   // The ResizeObserver notice is the browser deferring a callback a frame,
   // not a failure (app.js filters it the same way, BENIGN_BROWSER_NOTICE).
   // This listener outlives boot, so without the same test here it posted

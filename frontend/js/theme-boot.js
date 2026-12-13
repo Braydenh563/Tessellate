@@ -52,6 +52,16 @@ MOTION.query.addEventListener?.("change", () => {
 
 (function () {
   const _r = document.documentElement;
+  //: Opened by the desktop loading window (`_handoff_url`, __main__.py): that
+  //: window already showed the progress, so the app's own boot splash shows
+  //: only the lock screen's ground instead of flashing a second, different
+  //: loading screen before the lock screen (owner, 2026-12-13).
+  if (new URLSearchParams(location.search).get("from") === "loading") {
+    _r.dataset.boot = "handoff";
+    const url = new URL(location.href);
+    url.searchParams.delete("from");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  }
   const THEMES = {
     utilitarian: { palette: "utilitarian", glass: "off", radius: "8" },
     paper: { palette: "paper", glass: "off", radius: "4" },

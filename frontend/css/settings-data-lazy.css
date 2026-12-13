@@ -8,6 +8,16 @@
   flex: 1 1 auto;
 }
 
+/* The bar takes a full line under its name, not the side column: a side
+   column is as wide as the legend's one line, which left the name a sliver
+   ("Files on disk" a word a line over the bar; owner, 2026-12-13). */
+@media (min-width: 600px) {
+  .setting-row > .setting-label:first-child + .setting-control.storage-breakdown {
+    grid-area: auto / 1 / auto / -1;
+    margin-top: var(--space-2);
+  }
+}
+
 .storage-bar {
   display: flex;
   gap: var(--space-1);

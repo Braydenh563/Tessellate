@@ -192,6 +192,11 @@ def _window_url(port: int) -> str:
     return f"http://{HOST}:{port}/origin-bridge.html?to={host}"
 
 
+def _handoff_url(url: str) -> str:
+    """Marked `from=loading`: no second splash in other colours (theme-boot.js, 2026-12-13)."""
+    return url + ("&" if "?" in url else "?") + "from=loading"
+
+
 def _port_from_env(raw: str | None = None) -> int:
     """The port the server binds, from TESSELLATE_PORT, default 8000.
 
@@ -681,23 +686,17 @@ def _boot_and_swap(window) -> None:
 
     jobs.thread("desktop-server", _run_server)
     if _wait_for_server_with_progress(window):
-        # Tick the step this process owns *before* the swap, not after: after
-        # the swap this page no longer exists. The step is genuinely over at
-        # this line, the socket answered, so this is the real completion
-        # rather than a tick bought to fill the bar. It is on screen for the
-        # navigation only, but it is the difference between a launch that
-        # ends on a finished list and one that ends on four of five.
-        #
-        # Ticked, then swapped immediately. A quarter-second hold was tried
-        # here first and the owner asked for it back ("remove the delay on the
-        # other splash loading screen in the main window"): the list a person
-        # watches finish is the launcher's splash (`scripts/splash.ps1`), or on
-        # a packaged build the bootloader's (`_close_bootloader_splash`). One
-        # change added a 1.5s sleep here for packaged builds; it only made
-        # every launch 1.5s slower, and the missing splash it was aimed at is
-        # the pre-Python one, which this page cannot be.
+        # Tick the step this process owns *before* the swap: after it this page
+        # no longer exists. The socket answered, so the step is genuinely over;
+        # it is the difference between a list that ends finished and one that
+        # ends on four of five. Swapped immediately: a quarter-second hold was
+        # removed at the owner's request ("remove the delay on the other splash
+        # loading screen in the main window"), and a 1.5s sleep for packaged
+        # builds only made every launch slower; the list a person watches finish
+        # is the launcher's (`scripts/splash.ps1`) or the bootloader's
+        # (`_close_bootloader_splash`), never this page.
         _mark_start_step_done(window)
-        window.load_url(_window_url(PORT))
+        window.load_url(_handoff_url(_window_url(PORT)))
         _focus_window(window)
     else:
         try:

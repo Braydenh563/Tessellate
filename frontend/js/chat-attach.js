@@ -1030,7 +1030,9 @@ function newChatConversation() {
   releaseChatComposer();
   recordTabVisit("chat", "new");
   chatConv = { id: null, turns: [] };
-  loadConversationList.current();
+  //: chat-list.js is lazy: a new chat from the shortcut before Chat ever opened
+  //: has no list to mark (owner log, 2026-12-13: "loadConversationList.current is not a function").
+  loadConversationList.current?.();
   chatPendingTitle = null;
   // A summary belongs to the conversation it summarised (§35I).
   chatSummary = null;

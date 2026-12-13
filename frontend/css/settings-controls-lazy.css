@@ -734,3 +734,18 @@
   width: fit-content;
   max-width: 100%;
 }
+
+/* A grid of switches (a skill's tools) draws the hairline over every cell, the
+   first row included: the sibling rule (07-whiteboard-misc.css) skipped only the
+   first cell, so a three-column first row had lines over two of three (owner,
+   2026-12-13: "the other top two have lines above them"). */
+#settings-modal .settings-fold .tool-picker > label.check-row:has(> input[type="checkbox"]) {
+  border-top-color: var(--divider);
+}
+
+/* A switch under a row of fields keeps the section's spacing (a skill's check:
+   "Count only the notes with no tags" sat 0px under Read and expect; owner,
+   2026-12-13: "no vertical gap"). */
+#settings-modal .settings-fold > .row + label.check-row {
+  margin-top: var(--space-3);
+}

@@ -57,6 +57,10 @@ def post_spelling_check(body: SpellCheckBody) -> dict:
     `lang` is the document's tag: en-GB reads the British list, en-US the American one
     (`variants.english`). Any other language, Japanese and Chinese included, is not checked
     (`checked` false, no word flagged): no word list is read against it.
+
+    **The app's own editor does not call this, by design:** its English variant check runs in
+    the browser (`docVariantLookup`, documents-prose-check.js). This is the same reader for
+    scripts and agents (wiring scan, 2026-12-13).
     """
     variant = variants.variant_of_lang(body.lang)
     if variant is None:
