@@ -389,6 +389,12 @@ class EntryOut(BaseModel):
     is_board: bool = False
     #: "board" or "map" for a board, None for a note (`Entry.board_kind`).
     board_kind: str | None = None
+    #: What a row of an answer's records is when it is not a note: "board" or "map",
+    #: or a stored item's search kind ("document", "diagram", "recording", "image"...,
+    #: `search/index_core.KINDS`), whose `id` is its own table's (`api/chat_items.py`).
+    #: `kind_source` is the index source, which a snippet's opener needs. Both left out when null.
+    kind: str | None = None
+    kind_source: str | None = None
     #: A topic a map gesture made (`Entry.map_topic`, audit UX-06).
     map_topic: bool = False
     # Where a web-reader clipping came from, when it was one (BACKLOG §65).
@@ -447,6 +453,9 @@ class EntryOut(BaseModel):
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.
         if "links_total" in out and out["links_total"] is None:
             del out["links_total"]
+        for key in ("kind", "kind_source"):
+            if key in out and out[key] is None:
+                del out[key]
         return out
 
 

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Matching records and Chat sources list every kind, not only notes (the owner, 2026-12-13: "documents and graphs and all items ... not just notes", "also diagrams and recordings and files and images and more"): a document, diagram or code file the answer read, a board or mind map, and a recording, file, image, bookmark, reminder or goal whose words hold every word of the question (at most three) each get a card with its kind and the finder's opener; a saved Ask turn keeps them as "kind:id"; a recent-mode answer lists what it cites (L-chat-663).
 - Blind-tester fixes (2026-12-13): a Settings jump tab whose group is not drawn (Models with no backend) hides and returns with its group; a picture written against words keeps a space in a Library preview; a sheet and a menu stop above the status bar at 900 high; ```js then Enter keeps js, not JSON.
 - Ask: an answer built only from documents no longer lists unrelated recent notes under Matching records (it says none matched), and a document's citation mark reads its title, not its markdown (L-chat-661, L-chat-662).
 - Every document kind joins the editor's tab strip (the owner, 2026-12-13: "why is the close file and tabs only on the code and diagrams??"): the strip took only what `docIsCodeFile()` called code, and a diagram passed only because it is not markdown; markdown, plain text and CSV now join too, and the strip is named Open documents.

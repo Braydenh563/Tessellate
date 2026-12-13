@@ -14,7 +14,8 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_chips, chat_pick, chat_web
+from tessellate.api import chat_chips, chat_items, chat_pick, chat_web
+from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_request import _StreamRequest, _resolve_mode
@@ -247,7 +248,7 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     text = _in_persona(req, result, text, missed=missed)
     #: The app's own place the words name ("code editor"), linked after the notes' answer (the owner, 2026-12-13).
     text, link = feature_link.with_link(req.question, text, follow)
-    events: list = [*chat_web.nothing_found_meta(prepared, missed or _cites_no_note(prepared, result)), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
+    events: list = [*(chat_web.nothing_found_meta(prepared) if missed else _cited_records(prepared, result)), {"type": "answer", "delta": text}, *(_web_chip(req) if missed else []), *req.tip_events(), *_frame_events(result)]
     #: Every question the finished text suggests is a chip (INBOX 1497); one
     #: the grounding event already carries is not said twice.
     suggested = [q for q in ask_chips.lift(f"{text}\n{req.tip}") if q not in (result.get("next") or []) and q not in asks]
@@ -263,16 +264,24 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     return feature_link.offer_events(events, link)
 
 
-def _cites_no_note(prepared: dict, result: dict) -> bool:
-    """An answer built only from documents, over the newest-notes fallback: those notes are nothing it
-    used, so Matching records says none matched rather than list them (L-chat-661)."""
+def _cited_records(prepared: dict, result: dict) -> list[dict]:
+    """Over the newest-notes fallback, Matching records lists what the answer cites, its notes
+    and documents, and the items the question matched, not the newest notes it never used
+    (L-chat-661, L-chat-663): a second meta with those rows. [] when the first meta stands."""
     rows = result.get("grounding") or []
     if not str(prepared.get("search_mode") or "").endswith("recent") or not rows:
-        return False
-    if all(row.get("kind") == "document" for row in rows):
-        prepared.update(raw_results=[], search_mode="keyword")
-        return True
-    return False
+        return []
+    cited = {("document" if row.get("kind") == "document" else "note", row.get("note_id")) for row in rows}
+
+    def kept(row) -> bool:  # noqa: ANN001
+        kind = getattr(row, "kind", None)
+        return kind in chat_items.LISTED_KINDS or ("document" if kind in chat_items.DOCUMENT_KINDS else "note", row.id) in cited
+
+    rows_now = [row for row in prepared["raw_results"] if kept(row)]
+    if len(rows_now) == len(prepared["raw_results"]):
+        return []
+    prepared.update(raw_results=rows_now, search_mode="named")
+    return [meta_event(web=False, search_mode="named", composed=True, raw_results=[lean_row(r.model_dump(mode="json")) for r in rows_now])]
 
 
 def _said_none_or_missed(result: dict) -> tuple[bool, bool]:

@@ -19,7 +19,7 @@ from tessellate.ai import composer, composer_frame, composer_intent, composer_li
 from tessellate.ai import line_kind
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
-from tessellate.api import study_sets
+from tessellate.api import chat_items, study_sets
 from tessellate.core import deps
 from tessellate.core.database import Entry, like_escape, writes
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -222,6 +222,8 @@ class _Found:
     window: tuple | None = None
     #: Notes written before the window and edited in it (L-chat-310).
     changed: set = field(default_factory=set)
+    #: Files, images, recordings and the other stored items the question's words match (`chat_items.matched_items`).
+    items: list = field(default_factory=list)
 
 
 @dataclass
@@ -508,7 +510,10 @@ def _raw_results(session: Session, found: _Found, notes: list[dict] | None = Non
         if entry.id in found.as_of_then:
             out = out.model_copy(update={"content": found.as_of_then[entry.id].text})
         rows.append(out)
-    return rows + _source_boards(session, found, notes or [])
+    #: Every kind, not only notes (the owner, 2026-12-13): the documents the answer read and the
+    #: items the question matched. Where the note search fell back to the newest notes, they lead.
+    items = _source_boards(session, found, notes or []) + chat_items.document_rows(session, notes or []) + found.items
+    return items + rows if found.mode in ("recent", "none") else rows + items
 
 
 #: A grounding row's kinds that are rows of the notes table (a board and a map are too).
@@ -525,14 +530,22 @@ def named_rows(session: Session, events: list | None) -> list:
 
     found = [e for e in (notes_repo.find(session, i) for i in _grounded_note_ids(events))
              if e is not None and not e.is_deleted and not e.is_private]
-    return list(to_out_bulk(session, found)) if found else []
+    rows = list(to_out_bulk(session, found)) if found else []
+    #: And the documents it names (the owner, 2026-12-13: "not just notes").
+    docs = [{"id": i, "kind": "document"} for i in _grounded_ids(events, ("document",))]
+    return rows + chat_items.document_rows(session, docs)
 
 
 def _grounded_note_ids(events: list | None) -> list[int]:
     """The note ids of an answer's grounding rows, once each, in order."""
+    return _grounded_ids(events, _NOTE_ROW_KINDS)
+
+
+def _grounded_ids(events: list | None, kinds: tuple) -> list[int]:
+    """The ids of an answer's grounding rows of these kinds, once each, in order."""
     rows = [row for event in events or [] if isinstance(event, dict) and event.get("type") == "grounding"
             for row in event.get("sentences") or [] if isinstance(row, dict)]
-    ids = (row.get("note_id") for row in rows if row.get("kind") in _NOTE_ROW_KINDS)
+    ids = (row.get("note_id") for row in rows if row.get("kind") in kinds)
     return list(dict.fromkeys(i for i in ids if isinstance(i, int)))
 
 
@@ -662,10 +675,7 @@ def _named_rows(session: Session, question: str) -> list[dict]:
 MATCHED_SOURCES = 3
 
 
-def _holds_every(text: str, terms: list[str]) -> bool:
-    """Every term is a word (or the start of one) in `text`."""
-    words = re.findall(r"[a-z0-9]+", (text or "").lower())
-    return all(any(w.startswith(t.lower()) for w in words) for t in terms)
+_holds_every = chat_items.holds_every
 
 
 def _board_rows(boards: list[dict], terms: list[str] | None = None) -> list[dict]:
@@ -688,16 +698,25 @@ def _holding(session: Session, hits: list, terms: list[str], skip: set[tuple[str
     kept only where its text holds every term."""
     docs, boards = [], []
     for hit in hits:
-        if ("document" if hit.kind == "document" else "board", hit.ref_id) in skip:
+        #: A snippet is indexed as code too, but its id is the board library's, not a document's.
+        if hit.kind == "code" and hit.source != chat_items.DOCUMENT_SOURCES["code"]:
             continue
-        doc = documents_repo.find(session, hit.ref_id) if hit.kind == "document" else None
+        is_doc = hit.kind in chat_items.DOCUMENT_KINDS
+        if ("document" if is_doc else "board", hit.ref_id) in skip:
+            continue
+        doc = documents_repo.find(session, hit.ref_id) if is_doc else None
         #: A quiz or deck made from the notes is the app's, not something the person wrote: never a source
         #: for "what do I know" (L-chat-477); named by its title it still comes in (`_named_rows`).
         if doc is not None and doc.deleted_at is None and not study_sets.marked(doc) and _holds_every(f"{doc.title} {doc.content}", terms):
             docs.append(doc)
-        elif hit.kind != "document":
+        elif not is_doc:
             boards.append(hit.ref_id)
     return docs, boards
+
+
+def question_terms(question: str) -> list[str]:
+    """The question's own words, without the asking ones ("tell", "about")."""
+    return [t for t in search_manager._meaningful_terms(question or "") if t not in composer_ask._ASKING_WORDS]  # noqa: SLF001
 
 
 def _matched_rows(session: Session, question: str, skip: set[tuple[str, int]]) -> list[dict]:
@@ -708,10 +727,11 @@ def _matched_rows(session: Session, question: str, skip: set[tuple[str, int]]) -
     partial match does not bring a source in. Read as the named ones are, so
     the answer says the kind ("on your Cloud map"). `skip` holds
     (document or board, id) pairs already in."""
-    terms = [t for t in search_manager._meaningful_terms(question or "") if t not in composer_ask._ASKING_WORDS]  # noqa: SLF001
+    terms = question_terms(question)
     if not terms or len(question or "") > 300:
         return []
-    hits = engine.search(session, " ".join(terms), kinds=["board", "map", "document"], limit=8, hybrid=False)
+    #: A diagram and a code file are documents too (the owner, 2026-12-13: "also diagrams").
+    hits = engine.search(session, " ".join(terms), kinds=["board", "map", *chat_items.DOCUMENT_KINDS], limit=8, hybrid=False)
     docs, boards = _holding(session, hits, terms, skip)
     rows = [_document_row(d, session) for d in docs] + _board_rows(_attached_boards(session, boards), terms)
     for row in rows:
@@ -737,11 +757,13 @@ def _window_documents(session: Session, found: "_Found") -> list[dict]:
     return rows
 
 
-def _with_sources(session: Session, question: str, notes: list[dict], mode: str) -> list[dict]:
+def _with_sources(session: Session, question: str, notes: list[dict], found: "_Found") -> list[dict]:
     """The notes with the boards, maps and documents the question names or
     whose words hold it. Where the note search found nothing by its words, a
-    source that holds them leads; where it did, the notes lead and it follows."""
+    source that holds them leads; where it did, the notes lead and it follows.
+    The other stored items that hold it go on `found.items`."""
     named = _named_rows(session, question)
     taken = {("document" if r["kind"] == "document" else "board", r["id"]) for r in named}
     matched = _matched_rows(session, question, taken)
-    return named + (matched + notes if mode in ("recent", "none") else notes + matched)
+    found.items = chat_items.matched_items(session, question_terms(question), question)
+    return named + (matched + notes if found.mode in ("recent", "none") else notes + matched)

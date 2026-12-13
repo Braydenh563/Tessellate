@@ -397,12 +397,12 @@
     //: them.
     const onRight = askNotesOnTheRight();
     const here = object.sources.filter(
-      (source) => source.kind === "note" && source.id != null && onRight.has(String(source.id))
+      (source) => source.id != null && source.kind !== "web" && onRight.has(Kit.citeKey(source.kind, source.id))
     );
-    //: Anything the column does not hold still needs somewhere to be: a file, a
-    //: web result or a document is a source of this answer and Matching records
-    //: is notes. Those keep the panel, and keep their own numbers, so a citation
-    //: marker in the answer still points at the row it names.
+    //: Anything the column does not hold still needs somewhere to be: a web
+    //: result or an item the search did not list is a source of this answer.
+    //: Those keep the panel, and keep their own numbers, so a citation marker
+    //: in the answer still points at the row it names.
     const elsewhere = object.sources.filter((source) => !here.includes(source));
     //: **No control for the notes the column is already showing** (the owner,
     //: 2026-09-21: "remove the show x notes used button in the ask subtab as
@@ -422,11 +422,12 @@
     );
   }
 
-  //: The note ids the Matching records column is showing right now, as strings
-  //: because that is what `dataset` answers on both sides of the comparison.
+  //: What the Matching records column is showing right now, keyed by kind and
+  //: id (`citeKey`): it lists documents, recordings and other items as well as
+  //: notes, and a document's id is another table's.
   function askNotesOnTheRight() {
     const rows = document.querySelectorAll("#raw-results li[data-id]");
-    return new Set([...rows].map((row) => row.dataset.id));
+    return new Set([...rows].map((row) => Kit.citeKey(row.dataset.kind, row.dataset.id)));
   }
 
   //: The app's panels under an answer (INBOX 1300 C06), in the order they
@@ -479,7 +480,8 @@
 
   //: Whether every row has its number (or is a linked row, which says Linked).
   function everyRowScored(rows, info, connected) {
-    return rows.every((e) => connected.has(e.id) || typeof info[e.id]?.score === "number");
+    //: An item row (a document, a recording) has no score of its own: `info` is keyed by note id.
+    return rows.every((e) => Kit.isItemRow(e) || connected.has(e.id) || typeof info[e.id]?.score === "number");
   }
 
   function matchReasonBadge(info, scored = true) {

@@ -1026,3 +1026,15 @@ def test_the_item_cards_and_their_buttons_are_in_the_guide_in_the_controls_words
         assert control in js
     for words in ("show me my tables", "notes with images", "In the note", "Open file", "Table 2 in its note"):
         assert words in guide, words
+
+
+def test_the_guide_says_matching_records_lists_every_kind() -> None:
+    """The owner, 2026-12-13: "documents and graphs and all items should appear in the matching records ... not just
+    notes". The Guide says which kinds, in the words the cards' kind labels carry (`api/chat_items.py` LABELS)."""
+    from tessellate.ai import help_topics_more_gaps as topics
+    from tessellate.api import chat_items
+
+    text = " ".join(str(topic) for topic in vars(topics).values() if isinstance(topic, (list, dict, str)))
+    assert "Matching records lists more than notes" in text
+    for label in chat_items.LABELS.values():
+        assert label.lower() in text.lower(), label

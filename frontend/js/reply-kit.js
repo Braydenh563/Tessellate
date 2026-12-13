@@ -890,6 +890,18 @@
     };
     for (const li of list.querySelectorAll(":scope > li[data-id]")) {
       const old = li.querySelector(":scope > .entry-meta");
+      //: A document, a recording or another item (answer-cite.js `itemResult`): its kind and date are its
+      //: facts; no score, links or "Around this note", which are a note's (and `info` is keyed by note id).
+      if (li.dataset.kind && !["board", "map"].includes(li.dataset.kind)) {
+        if (!li.classList.contains("record-card") && old) {
+          li.classList.add("record-card");
+          const line = Object.assign(document.createElement("div"), { className: "record-meta" });
+          line.append(...old.children);
+          old.replaceWith(line);
+          excerpt(li);
+        }
+        continue;
+      }
       if (!li.classList.contains("record-card") && old && byId.has(li.dataset.id)) {
         li.classList.add("record-card");
         const line = document.createElement("div");

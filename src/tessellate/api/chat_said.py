@@ -26,7 +26,7 @@ from tessellate.ai import composer_frame, composer_read, reading
 from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.entry import manager
-from tessellate.api import chat_extra, chat_recent, chat_related
+from tessellate.api import chat_extra, chat_items, chat_recent, chat_related
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
 from tessellate.core import clock, deps, private_turn
@@ -80,7 +80,8 @@ def _save_ask_turn(
         AskTurn(
             question=question,
             answer=answer,
-            raw_result_ids=json.dumps([r.id for r in prepared["raw_results"]]),
+            #: A note's id, or "kind:source:id" for a document, recording or other item (`chat_items.ref`).
+            raw_result_ids=json.dumps([chat_items.ref(r) for r in prepared["raw_results"]]),
             search_mode=prepared["search_mode"],
             when_phrase=prepared["when_phrase"],
             match_info=json.dumps(prepared["match_info"]),

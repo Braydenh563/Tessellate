@@ -96,7 +96,7 @@ def _prepare(
     #: Only the notes: a document or a file row has another table's id.
     _frame_matches(session, question, notes[: len(found.entries)], found.match_info, found.mode)
     if not (attached or attached_docs or attached_files or attached_boards or skip_search) and found.stats is None and as_of is None:
-        notes = _with_sources(session, question, notes, found.mode) + _window_documents(session, found)
+        notes = _with_sources(session, question, notes, found) + _window_documents(session, found)
     config = deps.get_config()
 
     _log_question(session, found, question, surface)

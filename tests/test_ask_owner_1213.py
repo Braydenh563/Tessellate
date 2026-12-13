@@ -66,7 +66,9 @@ def test_a_holding_answer_lists_the_notes_it_names_as_matching_records(ask):
     out = turn("notes with a table")
     assert out["text"].startswith("One note and one document have a table in them"), out["text"]
     meta = out["meta"][-1]
-    assert [r["id"] for r in meta["raw_results"]] == [ids["note"]], meta["raw_results"]
+    #: And the document it names: Matching records lists every kind, not only notes (the owner, 2026-12-13,
+    #: `tests/test_records_all_kinds_1213.py`); a document's row says its kind, its id being another table's.
+    assert [(r.get("kind"), r["id"]) for r in meta["raw_results"]] == [(None, ids["note"]), ("document", ids["doc"])], meta["raw_results"]
     #: Not "none": that mode hides the column (`renderChatMeta`).
     assert meta["search_mode"] == "named"
 
@@ -209,12 +211,14 @@ def test_the_feature_link_and_the_document_cards_are_in_the_guide():
 
 
 def test_an_answer_citing_only_documents_does_not_list_recent_notes(ask):
-    turn, _ = ask
+    turn, ids = ask
     meta = turn("code editor")["meta"][-1]
     #: Two unrelated notes were listed under the mode "recent" beside an answer built from two documents.
     assert meta["search_mode"] != "recent", meta["search_mode"]
-    #: The column then says "No matching records." (`renderChatMeta`).
-    assert meta["raw_results"] == [], [r["id"] for r in meta["raw_results"]]
+    #: The column lists the two documents it was built from, and no note (the owner, 2026-12-13: "not just
+    #: notes"; it said "No matching records." before documents could be records).
+    rows = [(r.get("kind"), r["id"]) for r in meta["raw_results"]]
+    assert rows == [("document", ids["test-checklist"]), ("document", ids["windows-playtest notes"])], rows
 
 
 def test_a_document_mark_is_named_by_its_title_not_its_markdown():

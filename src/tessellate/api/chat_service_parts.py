@@ -31,7 +31,7 @@ from types import SimpleNamespace
 
 from tessellate.ai import acts, chat_directives
 from tessellate.ai.composer import MAX_PARTS, asked_parts, composer_long
-from tessellate.api import bounds
+from tessellate.api import bounds, chat_items
 from tessellate.api.chat_request import ChatTurn, _in_full
 from tessellate.core import deps
 from tessellate.core.config import user_now
@@ -97,7 +97,8 @@ def _meta(metas: list[dict]) -> dict | None:
     rows: list = []
     for meta in metas:
         for row in meta.get("raw_results") or []:
-            key = row.get("id") if isinstance(row, dict) else id(row)
+            #: A document's id is another table's: note 2 and document 2 are two rows (`chat_items.ref`).
+            key = chat_items.ref(SimpleNamespace(id=row.get("id"), kind=row.get("kind"), kind_source=row.get("kind_source"))) if isinstance(row, dict) else id(row)
             if key not in seen:
                 seen.add(key)
                 rows.append(row)
@@ -258,7 +259,7 @@ def _save(req, text: str, meta: dict, grounding: list) -> None:  # noqa: ANN001
 
     if not req.body.notes_only or not text.strip() or private_turn.active():
         return
-    rows = [SimpleNamespace(id=r.get("id")) for r in meta.get("raw_results") or [] if isinstance(r, dict)]
+    rows = [SimpleNamespace(id=r.get("id"), kind=r.get("kind"), kind_source=r.get("kind_source")) for r in meta.get("raw_results") or [] if isinstance(r, dict)]
     prepared = {"raw_results": rows, **{k: meta.get(k, d) for k, d in _SAVED_META.items()}}
     _save_ask_turn(req.session, _in_full(req), text.strip(), prepared, grounding, composed=bool(meta.get("composed")))
 

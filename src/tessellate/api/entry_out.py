@@ -108,6 +108,8 @@ def to_out(
         source_label=source_label,
         is_board=bool(getattr(entry, "is_board", False)),
         board_kind=getattr(entry, "board_kind", None),
+        #: The row's kind beside a document's or a recording's in Matching records (None for a note).
+        kind=getattr(entry, "board_kind", None),
         map_topic=bool(getattr(entry, "map_topic", False)),
         workspace_id=getattr(entry, "workspace_id", "default") or "default",
         created_at=entry.created_at,

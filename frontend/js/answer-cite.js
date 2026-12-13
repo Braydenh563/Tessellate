@@ -38,7 +38,54 @@
     meta.insertBefore(badge, meta.querySelector(":scope > .entry-date"));
   }
 
+  //: **Every kind, not only notes** (the owner, 2026-12-13: "documents and graphs and all items should appear in the
+  //: matching records"). A row with a `kind` other than a board's or a map's is not a note: a document, a diagram, a
+  //: recording, a file, a picture, a bookmark, a reminder or a goal (`api/chat_items.py`). Its id is its own table's.
+  function isItemRow(entry) {
+    return !!entry?.kind && entry.kind !== "board" && entry.kind !== "map";
+  }
+
+  //: The finder's own opener for that kind (search.js `FINDER_OPEN`), so a row opens where Find anything opens it.
+  function openRecordItem(entry) {
+    return ensureModule("search").then(() => FINDER_OPEN[entry.kind]?.({ id: entry.id, source: entry.kind_source, title: entry.title }));
+  }
+
+  //: What the item is, in words at once and with the finder's glyph once its table is loaded.
+  function kindChip(entry) {
+    const label = document.createElement("span");
+    label.className = "record-cat";
+    const words = entry.category || entry.kind;
+    label.textContent = words;
+    ensureModule("search")
+      .then(() => setLabel(label, `${FINDER_KINDS.find((k) => k.key === entry.kind)?.icon || "ph:file"} ${words}`))
+      .catch(() => {});
+    return label;
+  }
+
+  //: An item's card: its title, the start of its text, its kind and its date, in the note card's classes so
+  //: `replyRecordCards` lays it out the same. No match chip: `match_info` is keyed by note id.
+  function itemResult(entry) {
+    const li = document.createElement("li");
+    li.dataset.id = entry.id;
+    li.dataset.kind = entry.kind;
+    const title = Object.assign(document.createElement("div"), { className: "entry-title", dir: "auto", textContent: entry.title || entry.category });
+    const text = String(entry.content || "").replace(/\s+/g, " ").trim();
+    const body = Object.assign(document.createElement("div"), { className: "entry-content", dir: "auto", textContent: text });
+    const meta = document.createElement("div");
+    meta.className = "entry-meta";
+    const date = Object.assign(document.createElement("span"), { className: "entry-date", textContent: relativeTime(entry.created_at) });
+    meta.append(kindChip(entry), date);
+    li.append(title, ...(text && text !== title.textContent ? [body] : []), meta);
+    return li;
+  }
+
   function clickableResult(entry) {
+    if (isItemRow(entry)) {
+      const li = itemResult(entry);
+      li.classList.add("clickable-result");
+      li.title = `Open this ${String(entry.category || entry.kind).toLowerCase()}`;
+      return openable(li, () => openRecordItem(entry));
+    }
     const li = entryItem(entry, { facts: true });
     li.classList.add("clickable-result");
     //: **The date in the card's corner** (INBOX 745 (a), the owner: "note dates
@@ -51,6 +98,10 @@
     //: to the notes page"), through the Library's own opener.
     const open = entry.board_kind ? () => openWhiteboardBoard(entry.id) : () => flashEntry(entry.id);
     li.title = entry.board_kind ? "Open it" : "Open this note in the Notes tab";
+    return openable(li, open);
+  }
+
+  function openable(li, open) {
     li.addEventListener("click", open);
     //: Reachable and openable from the keyboard too (found by the density
     //: pass: a result opened on a click only, like the dashboard rows did).
@@ -81,16 +132,19 @@
   //   after the listed ones.
   //: **Keyed by kind and id** (`citeKey`): a document's id is another table's,
   //: so note 7 and document 7 cited in one answer took one number between them
-  //: (INBOX 1357). A board or a map is an entry, so it keys as a note.
+  //: (INBOX 1357). A board or a map is an entry, so it keys as a note; a
+  //: diagram and a code file are documents; a recording, a file or any other
+  //: item in Matching records keys as its own kind.
   function citeKey(kind, id) {
-    return `${kind === "document" ? "document" : "note"}:${id}`;
+    const key = !kind || kind === "note" || kind === "board" || kind === "map" ? "note" : ["document", "diagram", "code"].includes(kind) ? "document" : kind;
+    return `${key}:${id}`;
   }
 
   function citationNumbers(sentences, orderedSources = null) {
     const numberFor = new Map();
     if (orderedSources?.length) {
       orderedSources.forEach((source, index) => {
-        if (source && (source.kind === "note" || source.kind === "document")) numberFor.set(citeKey(source.kind, source.id), index + 1);
+        if (source && ["note", "document", "diagram", "code"].includes(source.kind)) numberFor.set(citeKey(source.kind, source.id), index + 1);
       });
       let next = orderedSources.length + 1;
       for (const g of sentences || []) {
@@ -431,7 +485,7 @@
     if (!list) return;
     for (const li of list.querySelectorAll("li[data-id]")) {
       li.querySelector(":scope > .record-index")?.remove();
-      const n = numberFor.get(citeKey("note", li.dataset.id));
+      const n = numberFor.get(citeKey(li.dataset.kind, li.dataset.id));
       if (!n) {
         li.classList.remove("is-numbered");
         continue;
@@ -544,6 +598,6 @@
     }
     return row;
   }
-  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citationNumbers, citationTextIndex, citeKey, groundingThumbs, notePictures, numberMatchingRecords, renderAnswerSupport, showCitedPassage });
+  Object.assign(Kit, { addInlineCitations, askOpenContext, citationKey, citationNumbers, citationTextIndex, citeKey, groundingThumbs, isItemRow, notePictures, numberMatchingRecords, openRecordItem, renderAnswerSupport, showCitedPassage });
   Object.assign(window, { addInlineCitations, citationKey, citationNumbers, citationTextIndex, clickableResult, numberMatchingRecords, placeResultBadge });
 })();
