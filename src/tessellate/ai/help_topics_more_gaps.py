@@ -269,7 +269,8 @@ GAPS_TOPICS.append({
         "In the note opens the note at that item, and Open file opens a file. The same cards come with a model or without one, "
         "and an answer that quotes a cited note's table gets its card too. Only pictures and files kept in this notebook are shown. "
         "Matching records lists more than notes: a document, diagram, code file, board, mind map, recording, file, image, bookmark, "
-        "reminder or goal that matches every word of the question, or that the answer cites, has a card that says its kind and opens it; "
+        "reminder, goal or saved chat that matches every word of the question, or that the answer cites, has a card that says its kind and opens it "
+        "(a chat is listed, not read, and never the chat you are in); "
         "in Chat the same items are among the sources. The answer reads them too, with a model or without: it names each by its kind "
         "(your document, your board, your recording) and its numbered mark opens it; a board or mind map with nothing on it yet is named as empty."
     ),

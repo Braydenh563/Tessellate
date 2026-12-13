@@ -224,6 +224,8 @@ class _Found:
     changed: set = field(default_factory=set)
     #: Files, images, recordings and the other stored items the question's words match (`chat_items.matched`).
     items: list = field(default_factory=list)
+    #: This chat's earlier questions, so the saved chat they are in is not listed as a match (L-chat-664).
+    said: tuple = ()
 
 
 @dataclass
@@ -766,7 +768,7 @@ def _with_sources(session: Session, question: str, notes: list[dict], found: "_F
     named = _named_rows(session, question)
     taken = {("document" if r["kind"] == "document" else "board", r["id"]) for r in named}
     matched = _matched_rows(session, question, taken)
-    items = chat_items.matched(session, question_terms(question), question)
+    items = chat_items.matched(session, question_terms(question), question, found.said)
     found.items = chat_items.rows_of(items)
     #: Read by the answer too, after the documents and boards: the prompt budget drops the tail first.
     matched += chat_items.notes_of(items)

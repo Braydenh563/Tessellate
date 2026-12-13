@@ -97,3 +97,56 @@ def test_find_anything_and_matching_records_open_a_file_or_picture_by_its_source
     assert "routeHashFor(hit.kind, hit.id, hit.source)" in kinds and "openCitationPeek.openAddress(address)" in kinds
     #: Matching records hands the row's index source to the finder's opener, and a cited item's address names it too.
     assert "source: entry.kind_source" in cite and "routeHashFor(g.kind, g.note_id, g.kind_source)" in cite
+
+
+# --- L-chat-664: a saved chat or Ask turn that matches is listed ----------------------------------------
+
+
+def _turn(client, question: str, history: list[dict] | None = None) -> dict:
+    """An Ask box turn, with the earlier turns of its chat when it continues one."""
+    events: dict[str, list] = {}
+    with client.stream("POST", "/chat/stream", json={"question": question, "history": history or [], "notes_only": True}) as response:
+        for line in response.iter_lines():
+            if line.strip():
+                event = json.loads(line)
+                events.setdefault(event["type"], []).append(event)
+    events["text"] = "".join(e.get("delta", "") for e in events.get("answer", []))
+    return events
+
+
+def _chats(meta: dict) -> list[tuple]:
+    return [(r.get("kind_source"), r["id"]) for r in meta["raw_results"] if r.get("kind") == "chat"]
+
+
+@pytest.fixture
+def chatted(glacier, client):
+    """An Ask turn about the survey, and a saved chat that talked about the moraine."""
+    _ask(client, "glacier survey")
+    turn = client.get("/ask-history?limit=1").json()["turns"][0]["id"]
+    conv = client.post("/conversations", json={"question": "Where did I put the field kit list?",
+                                                "answer": "In the glacier survey chat: the moraine retreat team packs it."}).json()["id"]
+    return turn, conv
+
+
+def test_a_saved_chat_or_ask_turn_whose_words_hold_the_question_is_listed_not_read(chatted, client):
+    """Before: chat_items.LISTED_KINDS left chats out, so a past answer on the subject was never a record."""
+    turn, conv = chatted
+    events = _ask(client, "moraine retreat")
+    assert sorted(_chats(events["meta"][-1])) == [("ask_turns", turn), ("conversations", conv)], _rows(events["meta"][-1])
+    row = next(r for r in events["meta"][-1]["raw_results"] if r.get("kind") == "chat")
+    assert row["category"] == "Chat" and row["title"], row
+    #: Listed, never a source the answer quotes: its answer was made from these notes.
+    assert "packs it" not in events["text"], events["text"]
+
+
+def test_the_question_asked_again_never_lists_its_own_earlier_turn(chatted, client):
+    turn, conv = chatted
+    chats = _chats(_ask(client, "glacier survey")["meta"][-1])
+    assert ("ask_turns", turn) not in chats and ("conversations", conv) in chats, chats
+
+
+def test_a_chat_never_lists_itself_as_a_match(chatted, client):
+    _turn_id, conv = chatted
+    history = [{"question": "Where did I put the field kit list?", "answer": "In the glacier survey chat: the moraine retreat team packs it."}]
+    chats = _chats(_turn(client, "moraine retreat", history)["meta"][-1])
+    assert ("conversations", conv) not in chats, chats

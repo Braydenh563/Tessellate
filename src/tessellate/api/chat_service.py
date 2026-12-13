@@ -70,6 +70,7 @@ def _prepare(
     locale: str | None = None,
     skip_search: bool = False,
     composed: bool = False, widen: int = 0,  # widen: Ask again reads more notes (E62, decision 75)
+    said: tuple[str, ...] = (),  # this chat's earlier questions: its own saved chat is no match (L-chat-664)
 ) -> dict:
     """The shared first half of both chat endpoints: retrieve entries,
     bump their usage counters, log the question, gather AI settings.
@@ -86,7 +87,7 @@ def _prepare(
     detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
     detected = _notes_first(session, question, detected)
     detected, stats = _computed_answer(session, question, detected, as_of, attached)
-    found = _Found(detected=detected, stats=stats)
+    found = _Found(detected=detected, stats=stats, said=said)
     #: `skip_search`: the app's own reader has already answered this turn (a
     #: plan, a countdown, a quiz), so the search and the hydration of every
     #: hit (0.1 to 1 s on 300 notes) are not paid for an answer that ignores them.
@@ -134,7 +135,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
         surface=ASK_SURFACE,
         # Row 23: the same time travel the stream takes.
         as_of=body.as_of,
-        locale=body.locale, widen=body.attempt,
+        locale=body.locale, widen=body.attempt, said=tuple(turn.question for turn in body.history),
     )
     #: This surface's own model, if one is set (model_manager.FEATURES).
     #: A view over the same manager, so everything downstream, the agent
@@ -284,6 +285,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         locale=req.body.locale,
         skip_search=early is not None,
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
+        said=tuple(turn.question for turn in req.body.history),
     )
     prepared.update(follow_on=follow, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
     return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)

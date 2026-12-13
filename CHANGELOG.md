@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Ask and Chat: a saved chat or Ask turn whose words hold the question is listed under Matching records (kind Chat), never read into the answer, and never the turn the question repeats or the chat it continues (L-chat-664).
 - Find anything and Matching records open a file or picture by its own table: an attachment and an upload with one id were the same Library address, so one could open the other (L-general-551).
 - Ask and Chat: an empty board or mind map the question matches by its title is named in a composed answer ("Your mind map Glacier survey plan has nothing on it yet"), first when the question is its title (L-chat-667).
 - Ask and Chat: a composed overview no longer groups documents as notes of a category ("Your Document notes go together"); a document matched by its own words is counted with the subject, and a group mixing kinds says "more items touch" (L-chat-668).

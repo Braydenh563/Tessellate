@@ -31,14 +31,16 @@ from tessellate.search.index_read import indexed
 DOCUMENT_SOURCES = {"document": "documents", "diagram": "diagrams", "code": "code_files"}
 DOCUMENT_KINDS = tuple(DOCUMENT_SOURCES)
 #: Kinds no answer path reads yet, listed when their words hold the question's.
-#: A saved chat is left out: the question asked again would list itself (L-chat-664).
 LISTED_KINDS = ("file", "image", "recording", "bookmark", "reminder", "goal")
 #: How many of them one question may list, as `chat_pool.MATCHED_SOURCES` caps the read ones.
 LISTED_CAP = 3
+#: A saved chat or Ask turn is listed, never read: its answer was made from the notes the answer reads
+#: itself (L-chat-664). Its own cap, so a busy chat history never crowds a file out.
+CHAT_CAP = 2
 #: What a card says it is.
 LABELS = {
     "document": "Document", "diagram": "Diagram", "code": "Code file", "file": "File", "image": "Image",
-    "recording": "Recording", "bookmark": "Bookmark", "reminder": "Reminder", "goal": "Goal",
+    "recording": "Recording", "bookmark": "Bookmark", "reminder": "Reminder", "goal": "Goal", "chat": "Chat",
 }
 #: A card shows the start of the item's words; the item opens for the rest.
 PREVIEW_CHARS = 400
@@ -88,19 +90,39 @@ def document_rows(session: Session, notes: list[dict]) -> list[EntryOut]:
 Matched = list[tuple[tuple[str, str, int], dict]]
 
 
-def matched(session: Session, terms: list[str], question: str) -> Matched:
-    """Files, images, recordings, bookmarks, reminders and goals whose own words
-    (a name, a caption, read text, what was said) hold every term of the question,
-    each with its indexed text. Found by the one search index and then checked
-    whole, as `chat_pool._matched_rows` checks a document, so a partial match
-    does not list one."""
-    if not terms or len(question or "") > 300:
-        return []
-    hits = engine.search(session, " ".join(terms), kinds=list(LISTED_KINDS), limit=8, hybrid=False)
+def _flat(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", (text or "").lower()))
+
+
+def _holding(session: Session, terms: list[str], kinds: list[str]) -> Matched:
+    """The items of `kinds` whose own words hold every term, best first. Found by the one search
+    index and then checked whole, as `chat_pool._matched_rows` checks a document, so a partial
+    match does not list one."""
+    hits = engine.search(session, " ".join(terms), kinds=kinds, limit=8, hybrid=False)
     keys = [(hit.kind, hit.source, hit.ref_id) for hit in hits]
     found = indexed(session, keys) if keys else {}
-    kept = [k for k in dict.fromkeys(keys) if k in found and holds_every(f"{found[k]['title']} {found[k]['body']}", terms)]
-    return [(key, found[key]) for key in kept[:LISTED_CAP]]
+    return [(k, found[k]) for k in dict.fromkeys(keys) if k in found and holds_every(f"{found[k]['title']} {found[k]['body']}", terms)]
+
+
+def _asked_here(found: dict, question: str, said: tuple[str, ...]) -> bool:
+    """A chat or Ask turn this one repeats (one of its questions is this one, word for word) or
+    continues (the chat whose first question is this chat's first, `said`): listing it would list
+    the answer itself. A question is a line of its own in a chat's indexed words, an Ask turn's title."""
+    lines = {_flat(line) for line in str(found.get("body") or "").splitlines()} | {_flat(found.get("title") or "")}
+    first = _flat(said[0]) if said else ""
+    return _flat(question) in lines or bool(first and _flat(found.get("body") or "").startswith(first))
+
+
+def matched(session: Session, terms: list[str], question: str, said: tuple[str, ...] = ()) -> Matched:
+    """Files, images, recordings, bookmarks, reminders and goals whose own words
+    (a name, a caption, read text, what was said) hold every term of the question,
+    each with its indexed text; then the saved chats and Ask turns that do, never
+    the one this question repeats or continues (`said`: this chat's earlier questions)."""
+    if not terms or len(question or "") > 300:
+        return []
+    items = _holding(session, terms, list(LISTED_KINDS))[:LISTED_CAP]
+    chats = [item for item in _holding(session, terms, ["chat"]) if not _asked_here(item[1], question, said)]
+    return items + chats[:CHAT_CAP]
 
 
 def rows_of(items: Matched) -> list[EntryOut]:
@@ -111,9 +133,11 @@ def rows_of(items: Matched) -> list[EntryOut]:
 def notes_of(items: Matched) -> list[dict]:
     """Matched items as rows of the answer's pool: the title then the words, the
     kind's label as the category the prompt shows (" [Recording]"), and the index
-    source, so a citation names the one table the id is in."""
+    source, so a citation names the one table the id is in. A chat is listed, not read."""
     out = []
     for (kind, source, ref_id), found in items:
+        if kind == "chat":
+            continue
         title = (found.get("title") or "").strip() or LABELS.get(kind, kind.title())
         body = (found.get("body") or "").strip()
         out.append({
