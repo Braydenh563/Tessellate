@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9768, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14361, test files 4205, tests 29353, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9768, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14361, test files 4206, tests 29357, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9768)
 
@@ -16465,7 +16465,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quick-access-lazy.css | 105 |
 | frontend/css/quickadd-lazy.css | 35 |
 | frontend/css/recovery-lazy.css | 112 |
-| frontend/css/reply-kit-lazy.css | 1036 |
+| frontend/css/reply-kit-lazy.css | 1051 |
 | frontend/css/reveal-lazy.css | 19 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
@@ -16480,7 +16480,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/ui-reveal-lazy.css | 119 |
 | frontend/css/update-bar-lazy.css | 15 |
 | frontend/css/usage-lazy.css | 34 |
-| frontend/css/utilities-lazy.css | 467 |
+| frontend/css/utilities-lazy.css | 494 |
 | frontend/css/value-field.css | 58 |
 | frontend/css/web-lazy.css | 88 |
 | frontend/css/writing-desk-lazy.css | 27 |
@@ -18981,35 +18981,35 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `Decision` | src/tessellate/ai/composer_decisions.py:51 |
 | `_bare` | src/tessellate/ai/composer_decisions.py:76 |
-| `_cells` | src/tessellate/ai/composer_decisions.py:250 |
-| `_counted` | src/tessellate/ai/composer_decisions.py:233 |
+| `_cells` | src/tessellate/ai/composer_decisions.py:251 |
+| `_counted` | src/tessellate/ai/composer_decisions.py:234 |
 | `_day` | src/tessellate/ai/composer_decisions.py:66 |
 | `_from_act` | src/tessellate/ai/composer_decisions.py:87 |
 | `_from_pick` | src/tessellate/ai/composer_decisions.py:80 |
-| `_haystack` | src/tessellate/ai/composer_decisions.py:169 |
+| `_haystack` | src/tessellate/ai/composer_decisions.py:170 |
 | `_item` | src/tessellate/ai/composer_decisions.py:104 |
-| `_kept` | src/tessellate/ai/composer_decisions.py:176 |
-| `_lead` | src/tessellate/ai/composer_decisions.py:223 |
-| `_line` | src/tessellate/ai/composer_decisions.py:203 |
-| `_link` | src/tessellate/ai/composer_decisions.py:195 |
-| `_linked` | src/tessellate/ai/composer_decisions.py:159 |
+| `_kept` | src/tessellate/ai/composer_decisions.py:177 |
+| `_lead` | src/tessellate/ai/composer_decisions.py:224 |
+| `_line` | src/tessellate/ai/composer_decisions.py:204 |
+| `_link` | src/tessellate/ai/composer_decisions.py:196 |
+| `_linked` | src/tessellate/ai/composer_decisions.py:160 |
 | `_meeting` | src/tessellate/ai/composer_decisions.py:111 |
-| `_picked` | src/tessellate/ai/composer_decisions.py:244 |
+| `_picked` | src/tessellate/ai/composer_decisions.py:245 |
 | `_same` | src/tessellate/ai/composer_decisions.py:138 |
-| `_say` | src/tessellate/ai/composer_decisions.py:299 |
-| `_scope` | src/tessellate/ai/composer_decisions.py:214 |
+| `_say` | src/tessellate/ai/composer_decisions.py:300 |
+| `_scope` | src/tessellate/ai/composer_decisions.py:215 |
 | `_sentence` | src/tessellate/ai/composer_decisions.py:93 |
-| `_settled` | src/tessellate/ai/composer_decisions.py:285 |
-| `_table` | src/tessellate/ai/composer_decisions.py:255 |
+| `_settled` | src/tessellate/ai/composer_decisions.py:286 |
+| `_table` | src/tessellate/ai/composer_decisions.py:256 |
 | `_terms` | src/tessellate/ai/composer_decisions.py:134 |
-| `_times` | src/tessellate/ai/composer_decisions.py:219 |
-| `_when` | src/tessellate/ai/composer_decisions.py:199 |
-| `matching` | src/tessellate/ai/composer_decisions.py:185 |
+| `_times` | src/tessellate/ai/composer_decisions.py:220 |
+| `_when` | src/tessellate/ai/composer_decisions.py:200 |
+| `matching` | src/tessellate/ai/composer_decisions.py:186 |
 | `of_note` | src/tessellate/ai/composer_decisions.py:118 |
-| `read` | src/tessellate/ai/composer_decisions.py:314 |
-| `rows` | src/tessellate/ai/composer_decisions.py:278 |
-| `said` | src/tessellate/ai/composer_decisions.py:261 |
-| `threads` | src/tessellate/ai/composer_decisions.py:144 |
+| `read` | src/tessellate/ai/composer_decisions.py:315 |
+| `rows` | src/tessellate/ai/composer_decisions.py:279 |
+| `said` | src/tessellate/ai/composer_decisions.py:262 |
+| `threads` | src/tessellate/ai/composer_decisions.py:145 |
 
 ### src/tessellate/ai/composer_decks.py (31)
 
@@ -36359,7 +36359,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29353)
+## Tests (29357)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37568,6 +37568,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_dash_one_category_pie_l_ui_267.py | 2 |
 | tests/test_dash_pie_179.py | 4 |
 | tests/test_dash_stay_put.py | 5 |
+| tests/test_dash_widget_fit.py | 4 |
 | tests/test_dash_widget_markdown_178.py | 2 |
 | tests/test_dash_widget_markdown_l_ui_67.py | 2 |
 | tests/test_dash_widget_stall.py | 3 |
