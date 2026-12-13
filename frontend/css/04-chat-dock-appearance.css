@@ -2128,19 +2128,21 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    and anything after the cluster takes a full line below.
    Side by side only: below 600 the row wraps as before. */
 @media (min-width: 600px) {
-  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) {
+  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child:not(:last-child)):not(:has(> .setting-control.muted:not(.row))) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     row-gap: var(--space-1);
   }
-  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) > .setting-label {
+  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child:not(:last-child)):not(:has(> .setting-control.muted:not(.row))) > .setting-label {
     display: contents;
   }
-  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) > .setting-label > * {
+  /* Placement only takes in a grid, so these need no `:has()` (a `:has()`
+     before an unkeyed subject restyles the page: tests/test_has_invalidation.py). */
+  .setting-row > .setting-label > * {
     grid-column: 1;
   }
-  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) > :nth-child(2) {
+  .setting-row:not(.setting-row-stack) > .setting-label:first-child + * {
     grid-area: 1 / 2;
     margin-block: 0;
   }
@@ -2152,7 +2154,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
     align-items: center;
     min-height: var(--control-h-lg);
   }
-  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child + *):not(:has(> .setting-control.muted:not(.row))) > :nth-child(n + 3) {
+  .setting-row > .setting-label:first-child ~ :nth-child(n + 3) {
     grid-column: 1 / -1;
   }
 }

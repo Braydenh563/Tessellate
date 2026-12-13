@@ -7646,7 +7646,7 @@ def test_a_settings_row_with_a_text_value_shares_one_alignment() -> None:
     # '?' adds no height to it. `settingsvalign.js MODE=controls`: 23.94px
     # before, 1.00px after.
     flat = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    grid = re.search(r"\.setting-row:not\(\.setting-row-stack\):has\(> \.setting-label:first-child \+ \*\)[^{]*\{([^}]*)\}", flat)
+    grid = re.search(r"\.setting-row:not\(\.setting-row-stack\):has\(> \.setting-label:first-child:not\(:last-child\)\)[^{]*\{([^}]*)\}", flat)
     assert grid and "display: grid" in grid.group(1) and "align-items: center" in grid.group(1), "the control row grid is gone"
     assert re.search(r"> \.setting-label \{\s*display: contents;", flat), "the label steps aside so its name shares the cluster's row"
     hint = re.search(r"\.setting-hint-row > \.graph-help-toggle \{([^}]*)\}", flat)
@@ -8828,11 +8828,11 @@ def test_a_help_button_sits_right_after_its_words() -> None:
     the right but others they are after the text". A '?' sits right after the
     words it explains (proximity); the right of a row is for actions. No rule
     pushes a help toggle to the row's end, and no dock with a visible title keeps
-    its '?' in `.dock-actions`. Measured by `scratchpad/ui-sweeps/helpgap.js`."""
+    its '?' in `.dock-actions`. Measured by `scratchpad/ui-sweeps/settingsvalign.js MODE=help`."""
     pushed = []
     for path in CSS:
         css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
-        for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        for sel, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", css):
             sel = " ".join(sel.split())
             if not re.search(r"graph-help-toggle|setting-hint-toggle|fold-help|data-help-for|#wb-help-btn", sel):
                 continue

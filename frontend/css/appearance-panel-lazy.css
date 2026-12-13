@@ -50,7 +50,7 @@
 #appearance-panel .settings-section .row {
   align-items: center;
 }
-#appearance-panel .settings-section .row:not(.setting-control) {
+#appearance-panel .settings-section .row:not(.setting-control):not(:where(.setting-row > .row)) {
   margin-top: var(--space-3);
 }
 #appearance-panel .settings-section .row:first-child {
