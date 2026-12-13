@@ -4,6 +4,7 @@ out of composer_digest and composer_digest_lines, which sit at their line caps."
 from __future__ import annotations
 
 import re
+from contextvars import ContextVar
 
 from tessellate.ai import recognise_questions
 from tessellate.core.lazyre import lazy_compile
@@ -31,3 +32,15 @@ def agreed_names(question: str, written: set[str]) -> set[str]:
     "Japan trip: ...") is a name both ways: "your Japan trip note", not "japan trip" (L-chat-637)."""
     return {w.lower() for w in re.findall(r"(?<=[\w,] )([A-Z][\w'-]*)", question or "") if w != "I" and w in written}
 
+
+
+#: Names only agreed on for their capital; "about Tokyo" stays a topic, never a who (R3-13).
+CAPITAL_ONLY: ContextVar[set[str]] = ContextVar("digest_capital_only", default=set())
+
+
+def names(question: str, inside: set[str], written: set[str]) -> set[str]:
+    """The answer's names: those written inside the notes, those asked, and those agreed both ways."""
+    named = inside | asked_names(question)
+    agreed = agreed_names(question, written)
+    CAPITAL_ONLY.set(agreed - named)
+    return named | agreed
