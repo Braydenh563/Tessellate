@@ -40,7 +40,7 @@ def _query_records(session: Session, args: dict) -> dict:
     if _reader is None:
         raise ToolError("The records reader is not loaded yet")
     now: datetime = core_config.user_now(deps.get_config()).replace(tzinfo=None)
-    events = _reader(session, question, now=now, asked=True)
+    events = _reader(session, question, now=now, for_model=True)
     if not events:
         return {"found": False, "note_to_model": "That is not a records question: use search_notes or list_notes instead."}
     answer, *panels = events

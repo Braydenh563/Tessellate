@@ -408,15 +408,15 @@ def published(res: Result) -> dict:
     }
 
 
-def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, asked: bool = False) -> Result | None:
-    """The question's answer when it is a query over a known source and asks what only a query answers. `asked`:
-    the model called for a records query (`query_records`), so a counted recency list is the reader's too."""
+def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, ask: bool = False) -> Result | None:
+    """The question's answer when it is a query over a known source and asks what only a query answers. `ask`: the
+    Ask surface, whose composer readers answer a plain notes ask; Chat's is the reader's rows (L-chat-631)."""
     q = composer_records.parse(question, today, sources)
     if q is None:
         return None
     by_name = {s.name: s for s in sources}
     src = by_name[q.table]
-    if not (q.exacting or ((src.say or src.plain) and (q.structured or q.count or q.subject or q.listed))) or (src.leaves and src.leaves(q)) or _left_to_others(question, q, src, asked=asked):
+    if not (q.exacting or ((src.say or src.plain) and (q.structured or q.count or q.subject or q.listed))) or (src.leaves and src.leaves(q)) or _left_to_others(question, q, src, ask=ask):
         return None
     res = run(q, by_name, fetch, today)
     return res if res.text else None  # a kind's own reader may decline a plain question it cannot settle
@@ -429,19 +429,30 @@ least few some these those of 's""".split()) | frozenset(composer_records._NUMBE
 _KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(?:table|spreadsheet|grid)s?\b", re.I)
 
 
-def _left_to_others(question: str, q: Query, src: Source, *, asked: bool = False) -> bool:
-    """A notes ask the reader would answer short of what it says, left to the composer's own readers, which
-    read all of it (hub regressions 2026-12-13): a word before "notes" it cannot place ("my 2 latest baking
-    notes", "sum up my biology notes"), a subject or a tag, category or word filter with nothing a query adds
+#: "What do my notes mentioning Lisbon say": what the notes say, which the composer reads; the reader lists rows.
+_SAYS = re.compile(r"\bwhat (?:do|does|did)\b.*\b(?:say|says|said)\W*$", re.I)
+#: "How many notes in each category": the statistics' one-line count; "count my notes by category" is the table.
+_EACH = re.compile(r"\b(?:in|for) each\b", re.I)
+
+
+def _left_to_others(question: str, q: Query, src: Source, *, ask: bool) -> bool:
+    """A notes ask the reader would answer short of what it says, left to the composer's own readers. On either
+    surface: what notes say, and a count in each category or tag. On Ask, whose composer readers answer a
+    plain notes ask (Chat's is the reader's rows, tests/test_composer_records_l631.py; hub 2026-12-13): a word
+    before "notes" it cannot place ("my 2 latest baking notes", "sum up my biology notes"), a subject or a tag, category or word filter with nothing a query adds
     ("notes tagged baking", "how many notes are tagged work", "notes mentioning Lisbon"), a bare "notes" and
     nothing else ("what does mulch mean in my notes": a measure needs a group to be one), or a table that is a
     kind of note."""
     if src.name != "notes":
         return False
+    if _SAYS.search(question) or (_counted_by_group(q) and _EACH.search(question)):
+        return True
+    if not ask:
+        return False
     if _unplaced(question, src) or _KIND_TABLE.search(question) or _counted_by_group(q):
         return True
     laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)
-    if not laid_out and not asked and _counted_recency(question):
+    if not laid_out and _counted_recency(question):
         return True
     return not (q.limit or q.offset or q.sort or laid_out) and _nothing_added(q)
 

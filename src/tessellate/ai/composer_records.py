@@ -99,7 +99,7 @@ _SORT = re.compile(r"\b(?:sort(?:ed)?|order(?:ed)?|rank(?:ed)?|arrange[d]?)\s+(?
 _GROUP = re.compile(r"\b(?:group(?:ed)? by|by|per|for each|each|broken down by|split by)\s+(?P<g>month|year|day|week|[\w ]{2,20}?)(?=$|[,.?]|\s+(?:and|as|with|in|from|then|sorted|oldest|newest)\b)", re.I)
 _JOIN = re.compile(r"\b(?:with|and|plus|including|alongside) (?:their|its|the|each one's|each note's) (?P<j>[\w ,]+?)(?=$|[.?]|\s+(?:as|sorted|in|from|oldest|newest)\b)", re.I)
 _LIKE = re.compile(r"\b(?P<how>containing|contain|contains|that (?:mention|mentions|contain|contains|say|says|include|includes)|mentioning|with the (?:word|words|phrase)|matching|(?<!'d )(?<!’d )(?<!would )(?<!\bi )like(?! to\b)|starting with|that start with|beginning with|ending with|that end with)\s+"
-                   r"(?:the (?:word|words|phrase) )?(?P<q>\"[^\"]+\"|'[^']+'|[\w%.+-]+(?: [\w%.+-]+){0,3}?)(?=$|[,.?]|\s+(?:as|sorted|in|from|oldest|newest|with|and|by)\b)", re.I)
+                   r"(?:the (?:word|words|phrase) )?(?P<q>\"[^\"]+\"|'[^']+'|[\w%.+-]+(?: [\w%.+-]+){0,3}?)(?=$|[,.?]|\s+(?:as|sorted|in|from|oldest|newest|with|and|by|say|says|said)\b)", re.I)
 _CMP = re.compile(rf"\b(?P<op>more than|over|above|greater than|at least|less than|under|below|fewer than|at most|exactly)\s+[$£€]?(?P<v>\d+(?:\.\d+)?|{_NUM})\s*(?P<c>[a-z]+)?", re.I)
 _TAGGED = re.compile(r"\b(?:tagged|with the tag|labelled|labeled)\s+#?(?P<t>[\w-]+)", re.I)
 _FILED = re.compile(r"\b(?:in|filed (?:under|in)|from) (?:the )?(?:category|folder) (?P<c>[\w &-]{2,30}?)(?=$|[,.?]|\s+(?:as|sorted|oldest|newest|with|and|by)\b)"

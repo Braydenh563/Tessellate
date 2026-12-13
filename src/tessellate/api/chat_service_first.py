@@ -378,9 +378,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
         if req.skill or req.body.note_ids:
             return None
-        #: A question over the records is the records' answer, the model's facts word for word (L-chat-627); with a
-        #: model on, a counted recency list is the reader's too, the rows the model's `query_records` reads (L-chat-634).
-        return chat_extra.record_events(req.session, question, now=user_now(deps.get_config()).replace(tzinfo=None), bare=getattr(req, "bare", ""), asked=True) or chat_extra.open_events(req.session, question)
+        #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
+        return chat_extra.record_events(req.session, question, now=user_now(deps.get_config()).replace(tzinfo=None), bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only)) or chat_extra.open_events(req.session, question)
     if not req.skill:
         found = _this_note_events(req) or _extra_events(req, follow)
         if found is not None:
