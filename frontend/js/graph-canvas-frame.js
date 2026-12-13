@@ -82,6 +82,14 @@
   //: A camera that has not moved for this long is at rest (`gcDraw`'s kept canvas).
   const GC_KEEP_STILL_MS = 150;
 
+  //: The fit balance waits for the timed label seating (L-graph-67).
+  function gcFitWhenSeated(s, placedLabels) {
+    if (!(s.fitCheck > 0) || GC.gcSeatPending(s)) return;
+    const left = s.fitCheck - 1;
+    s.fitCheck = 0;
+    gcBalanceFit(s, placedLabels, left);
+  }
+
   function gcDraw(s = gcTab) {
     if (!s.ctx || !s.canvas) return;
     if (gcTabHidden(s)) return;
@@ -216,11 +224,7 @@
       !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
     let labelBase = null;
     if (s.paintMode !== "dim" && s.paintMode !== "still" && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
-    if (!over && s.fitCheck > 0 && !GC.gcSeatPending(s)) {
-      const left = s.fitCheck - 1;
-      s.fitCheck = 0;
-      gcBalanceFit(s, placedLabels, left);
-    }
+    if (!over) gcFitWhenSeated(s, placedLabels);
     if (!over && s.revealAfterFit && !(s.fitCheck > 0)) {
       s.revealAfterFit = false;
       GC.gcReveal(s);
