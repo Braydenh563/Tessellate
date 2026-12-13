@@ -498,24 +498,32 @@
   function askChartFollow(host, chart, onRedraw = () => {}) {
     host._chartObserver?.disconnect();
     let drawn = ASK_CHART_W;
-    const observer = new ResizeObserver(() => {
-      //: Fires once while the host is still detached (it is built before it is
-      //: placed): not a reason to stop watching.
-      if (!host.isConnected) return;
-      const old = host.querySelector(".ask-chart-svg");
-      const measured = old ? old.getBoundingClientRect().width : 0;
-      if (!measured) return;
-      const width = askChartWidth(measured);
-      if (Math.abs(width - drawn) < 8) return;
-      drawn = width;
-      const keep = old.contains(document.activeElement) ? document.activeElement.dataset.i : null;
-      const next = askChartSvg(chart, width, measured);
-      old.replaceWith(next);
-      onRedraw();
-      if (keep != null) next.querySelector(`.ask-chart-pt[data-i="${keep}"]`)?.focus();
-    });
-    host._chartObserver = observer;
-    observer.observe(host);
+    //: A job on the shared observer (`observeSize`, prefs.js): the svg's width is read with every other job's reads, before
+    //: any of them writes (the owner's log: `ask-chart.js ResizeObserverCallback 20ms` twice a frame, the read behind a write).
+    const job = {
+      read: () => {
+        //: Fires once while the host is still detached (it is built before it is
+        //: placed): not a reason to stop watching.
+        if (!host.isConnected) return null;
+        const old = host.querySelector(".ask-chart-svg");
+        const measured = old ? old.getBoundingClientRect().width : 0;
+        if (!measured) return null;
+        const width = askChartWidth(measured);
+        return Math.abs(width - drawn) < 8 ? null : { old, measured, width };
+      },
+      write: (seen) => {
+        if (!seen || !seen.old.isConnected) return;
+        const { old, measured, width } = seen;
+        drawn = width;
+        const keep = old.contains(document.activeElement) ? document.activeElement.dataset.i : null;
+        const next = askChartSvg(chart, width, measured);
+        old.replaceWith(next);
+        onRedraw();
+        if (keep != null) next.querySelector(`.ask-chart-pt[data-i="${keep}"]`)?.focus();
+      },
+    };
+    host._chartObserver = { disconnect: () => observeSize.stop(host, job) };
+    observeSize(host, job);
   }
 
   //: **The chart maker** (L171, L254): paste values (CSV or two columns), get a bar

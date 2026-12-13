@@ -370,26 +370,25 @@ function dashFillingSkeleton(grid, count) {
   //: forces nothing. The 80 ms timer read it while the widgets filling in had dirtied the layout, 36 to 44 ms a
   //: read at 4x CPU on 500 notes (INBOX 1419 moved it after a paint; not enough).
   //: The skeleton's follow hangs off the observer (`follow`, and `above` for what it watches), so a new grid drops it.
-  const ro = dashResizeObserver;
-  if (ro) {
-    ro.follow = () => {
-      if (!outline.isConnected) return void (ro.follow = null);
-      outline.style.translate = `0 ${grid.offsetTop - top0}px`;
-    };
-    ro.above = [];
-    for (let el = grid.previousElementSibling; el; el = el.previousElementSibling) ro.above.push(el);
-    for (const el of ro.above) ro.observe(el);
-  }
+  const job = dashSizeJob;
+  job.follow = {
+    read: () => (outline.isConnected ? grid.offsetTop - top0 : null),
+    write: (shift) => {
+      if (shift === null) return void (job.follow = null);
+      if (shift !== undefined) outline.style.translate = `0 ${shift}px`;
+    },
+  };
+  job.above = [];
+  for (let el = grid.previousElementSibling; el; el = el.previousElementSibling) job.above.push(el);
+  for (const el of job.above) observeSize(el, job);
   return outline;
 }
 
 function dashFillingSkeletonDone(outline) {
   if (!outline) return;
-  if (dashResizeObserver) {
-    dashResizeObserver.follow = null;
-    for (const el of dashResizeObserver.above || []) dashResizeObserver.unobserve(el);
-    dashResizeObserver.above = [];
-  }
+  dashSizeJob.follow = null;
+  for (const el of dashSizeJob.above) observeSize.stop(el, dashSizeJob);
+  dashSizeJob.above = [];
   outline.style.opacity = "0";
   //: Hidden, not removed: taking out a child of `body`, where the outline was, restyled the whole page
   //: through its sibling rules (L603: 6,267 elements, 106ms at 1x, just after the first Notes press).
