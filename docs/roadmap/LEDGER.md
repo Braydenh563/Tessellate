@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 0 | 0 | 0 | 0 | 0 |
+| graph | 0 | 2 | 0 | 0 | 0 | 2 |
 | chat | 0 | 3 | 0 | 0 | 0 | 3 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,9 +17,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 4 | 0 | 0 | 4 | 4 |
+| all | 0 | 6 | 0 | 0 | 4 | 6 |
 
 ## graph
+- [ ] **L-graph-85** `graph` open, M: Arc at high Spread: the L770 readable floor cuts both ends; the owner's 2026-12-13 report asks Fit to frame every dot. Recommendation: frame whole when the fit is at least 0.25 (dots stay 2px or more). From audit lane S, 2026-12-13. Evidence: frontend/js/graph-layout.js:640, Arc at Spread 100 on 41 notes opens at 0.45 with dots -141 to 2313 on a 1982px map
+- [ ] **L-graph-86** `graph` open, M: Map of meaning: more names seat; let a name cross a faint similarity line on the map, or fade cross-cluster lines at rest. From audit lane S, 2026-12-13. Evidence: frontend/js/graph-canvas-frame-more.js:361, Map of meaning on 41 notes places 10 of 16 wanted names; the rest are blocked by long cross-cluster lines
 
 ## chat
 - [ ] **L-chat-494** `chat` open, M: Composer audit 25 (med, missing): The Also panel ("Elsewhere in your notebook:") never says why an item is there, and stored link reasons are never spoken. `related` items carry kind, id and label only on all 59 answers that had the panel; 3 links have reasons. The panel also shows on date lists (Gym plan after "notes from last month"). Fix: Each related item carries a reason (the link's own reason, shared tag, same person, same date) and the panel shows it; no panel when the answer is a date or count list. From deep audit Composer 2026-12-12 row 25. Evidence: 59 panels, 0 reasons **Note (lane A3, 2026-12-12):** not started; the panel is drawn by `frontend/js/reply-kit.js` ("Elsewhere in your notebook:") from the stream's `related` items. Recommendation: carry `reason` on each related item from `links.reason`, else "shares tag X" / "same day", rendered by reply-kit.js beside the label; suppress `related` when shape is a date or count list. One lane, tests first.

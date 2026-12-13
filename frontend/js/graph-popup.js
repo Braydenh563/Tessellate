@@ -649,13 +649,16 @@ graphLate.layoutMap = function (nodes, width, height) {
   const side = Math.max(60, Math.min(width, height * 0.9) - pad * 2);
   const left = (width - side) / 2;
   const loose = [];
+  const placed = [];
   for (const node of nodes) {
     const p = points.get(node.id);
     if (p) {
       node.x = left + p.x * side;
       node.y = pad + p.y * side;
+      placed.push(node);
     } else loose.push(node);
   }
+  graphLate.mapSpread?.(placed);
   loose.forEach((node, i) => {
     node.x = pad + ((i + 0.5) / loose.length) * (width - pad * 2);
     node.y = height - pad / 2;

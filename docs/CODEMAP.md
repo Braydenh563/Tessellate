@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9770, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14361, test files 4207, tests 29357, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9771, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14361, test files 4208, tests 29361, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9770)
+## Frontend functions (9771)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6319,32 +6319,33 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcWorldPoint` | frontend/js/graph-canvas-pointer.js:46 |
 | `gcZoomLimits` | frontend/js/graph-canvas-pointer.js:218 |
 
-### frontend/js/graph-canvas-regions.js (22)
+### frontend/js/graph-canvas-regions.js (23)
 
 | Name | File:line |
 |---|---|
-| `gcCat` | frontend/js/graph-canvas-regions.js:618 |
-| `gcDrawMeaningNames` | frontend/js/graph-canvas-regions.js:282 |
+| `gcCat` | frontend/js/graph-canvas-regions.js:622 |
+| `gcDrawMeaningNames` | frontend/js/graph-canvas-regions.js:286 |
 | `gcDrawNebulae` | frontend/js/graph-canvas-regions.js:17 |
-| `gcDrawTopicHulls` | frontend/js/graph-canvas-regions.js:200 |
-| `gcDrawTreemap` | frontend/js/graph-canvas-regions.js:70 |
-| `gcHideTopic` | frontend/js/graph-canvas-regions.js:357 |
-| `gcOpenTopic` | frontend/js/graph-canvas-regions.js:694 |
-| `gcPlateAtWorld` | frontend/js/graph-canvas-regions.js:603 |
-| `gcPlateTitle` | frontend/js/graph-canvas-regions.js:673 |
-| `gcRenameTopicInline` | frontend/js/graph-canvas-regions.js:532 |
-| `gcResetTopicEdits` | frontend/js/graph-canvas-regions.js:471 |
-| `gcSaveTopicName` | frontend/js/graph-canvas-regions.js:504 |
-| `gcSeatTopicPlates` | frontend/js/graph-canvas-regions.js:148 |
-| `gcShowTopic` | frontend/js/graph-canvas-regions.js:363 |
-| `gcTopicColour` | frontend/js/graph-canvas-regions.js:701 |
-| `gcTopicCore` | frontend/js/graph-canvas-regions.js:688 |
-| `gcTopicEditUndo` | frontend/js/graph-canvas-regions.js:462 |
-| `gcTopicMembers` | frontend/js/graph-canvas-regions.js:681 |
-| `gcTopicMenuRows` | frontend/js/graph-canvas-regions.js:478 |
-| `gcTopicPost` | frontend/js/graph-canvas-regions.js:469 |
-| `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:456 |
-| `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:64 |
+| `gcDrawTopicHulls` | frontend/js/graph-canvas-regions.js:204 |
+| `gcDrawTreemap` | frontend/js/graph-canvas-regions.js:74 |
+| `gcHideTopic` | frontend/js/graph-canvas-regions.js:361 |
+| `gcMapSpread` | frontend/js/graph-canvas-regions.js:721 |
+| `gcOpenTopic` | frontend/js/graph-canvas-regions.js:698 |
+| `gcPlateAtWorld` | frontend/js/graph-canvas-regions.js:607 |
+| `gcPlateTitle` | frontend/js/graph-canvas-regions.js:677 |
+| `gcRenameTopicInline` | frontend/js/graph-canvas-regions.js:536 |
+| `gcResetTopicEdits` | frontend/js/graph-canvas-regions.js:475 |
+| `gcSaveTopicName` | frontend/js/graph-canvas-regions.js:508 |
+| `gcSeatTopicPlates` | frontend/js/graph-canvas-regions.js:152 |
+| `gcShowTopic` | frontend/js/graph-canvas-regions.js:367 |
+| `gcTopicColour` | frontend/js/graph-canvas-regions.js:705 |
+| `gcTopicCore` | frontend/js/graph-canvas-regions.js:692 |
+| `gcTopicEditUndo` | frontend/js/graph-canvas-regions.js:466 |
+| `gcTopicMembers` | frontend/js/graph-canvas-regions.js:685 |
+| `gcTopicMenuRows` | frontend/js/graph-canvas-regions.js:482 |
+| `gcTopicPost` | frontend/js/graph-canvas-regions.js:473 |
+| `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:460 |
+| `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:68 |
 
 ### frontend/js/graph-canvas-render.js (18)
 
@@ -6629,7 +6630,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphNodeLabel` | frontend/js/graph-popup.js:352 |
 | `graphPanToNode` | frontend/js/graph-popup.js:15 |
 | `graphPanelRoom` | frontend/js/graph-popup.js:570 |
-| `graphPopupCap` | frontend/js/graph-popup.js:714 |
+| `graphPopupCap` | frontend/js/graph-popup.js:717 |
 | `graphPopupMediaRefs` | frontend/js/graph-popup.js:489 |
 | `graphPopupShows` | frontend/js/graph-popup.js:107 |
 | `graphRemoveLink` | frontend/js/graph-popup.js:210 |
@@ -6643,7 +6644,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `renderGraphPopupHeader` | frontend/js/graph-popup.js:70 |
 | `renderGraphPopupMedia` | frontend/js/graph-popup.js:510 |
 | `syncGraphPopupSave` | frontend/js/graph-popup.js:199 |
-| `watchGraphPopupSize` | frontend/js/graph-popup.js:691 |
+| `watchGraphPopupSize` | frontend/js/graph-popup.js:694 |
 
 ### frontend/js/graph-render.js (22)
 
@@ -36361,7 +36362,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29357)
+## Tests (29361)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38283,6 +38284,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_local_boards.py | 2 |
 | tests/test_graph_local_scaling.py | 4 |
 | tests/test_graph_look.py | 10 |
+| tests/test_graph_map_fit_1213.py | 4 |
 | tests/test_graph_meaning_map.py | 7 |
 | tests/test_graph_mentions_l30.py | 6 |
 | tests/test_graph_middle_pan.py | 2 |
