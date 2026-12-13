@@ -156,7 +156,8 @@
   #tab-bar button {
     min-height: var(--target-min);
     min-width: var(--target-min);
-    padding-inline: var(--space-3);
+    /* Lane WL: 820 to 849 needed 437px in 410 to 435. */
+    padding-inline: var(--space-2);
     justify-content: center;
   }
   #tab-bar .tab-label {

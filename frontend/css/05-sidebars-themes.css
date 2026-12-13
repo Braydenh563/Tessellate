@@ -196,7 +196,10 @@
   display: none;
 }
 @container sidebar (max-width: 13rem) {
-  #chat-sidebar .sidebar-head .select-shell {
+  /* The sort became a menu (`#chat-sidebar-view`, chat-order.js) and the
+     head gained New folder, so this rule matched nothing and "Chats" was cut
+     to "C." at 192px (lane WL, 820 to 1099). */
+  #chat-sidebar .sidebar-head .chat-sidebar-view {
     display: none;
   }
   .sidebar-head {
