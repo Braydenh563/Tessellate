@@ -1,6 +1,6 @@
 # Code map
 
-Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
 Counts: frontend functions 9722, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14023, test files 4163, tests 29077, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
