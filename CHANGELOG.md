@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- A persona answers small talk in its own voice with no model ("hii" to a Tired Wizard: "Ah. Mind the potions. What are we looking for today?", not "Hii."): hello, thanks, how are you and goodbye, never the person's spelling back, one address at most, no Evidence chip under a turn that read nothing, its hello's next chips its own starter asks, and the model told the same in one line (`ai/persona_smalltalk.py`, owner 2026-12-13).
 - Dashboard greeting calls you one way at most: on a named greeting the name takes the place of the persona's own word and the rest keep it ("Nice to see you, Brayden." or "Nice to see you, traveller.", never "..., traveller, Brayden."), for the composed and the model greeting alike, and the chat hello too (`address.one_address`); interjections that read as fragments ("Easy, dear one", "Breaking, viewers") are whole words now; the line under it says "one note today: **X**" with no comma before the title, keeps "today" on an untitled count, and drops its full stop before the " · " (owner 2026-12-13, `tests/test_greeting_grammar_pg.py`).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).

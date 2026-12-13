@@ -151,3 +151,57 @@ def test_the_page_drops_a_stop_before_the_dot():
     js = with_pieces("dashboard.js")
     assert 'text.replace(/(?<!\\.)\\.$/, "")' in js
     assert "bit.textContent = i ? ` · ${said}` : said;" in js
+
+
+# --- small talk in the persona's voice (the owner 2026-12-13: a Tired Wizard answered "hii" with "Hii.") ---
+
+#: Small talk as typed, with the kind each is read as; the misspelt ones must never come back.
+SMALL_TALK = {"hii": "greeting", "heyy": "greeting", "yo": "greeting", "good morning": "morning", "thanks": "thanks",
+              "ty": "thanks", "how are you": "how", "hows it going": "how", "bye": "bye", "see ya": "bye"}
+
+
+#: The person's own spellings, which a reply never says back.
+ECHO = re.compile(r"\b(?:hii+|heyy+|ty|hows|ya)\b", re.I)
+
+
+def _voices() -> list[tuple[str, ...]]:
+    return [(n,) for n in pv.NAMES] + [("tired", "wizard"), ("wizard", "tired"), ("grumpy", "pirate")]
+
+
+def test_the_small_talk_kinds_are_read_as_written():
+    from tessellate.ai import composer_smalltalk
+
+    assert {q: composer_smalltalk.social_kind(q) for q in SMALL_TALK} == SMALL_TALK
+
+
+@pytest.mark.parametrize("names", _voices(), ids="+".join)
+def test_every_persona_answers_small_talk_in_its_own_voice(names):
+    from tessellate.ai import persona_smalltalk as ps
+
+    for typed, kind in SMALL_TALK.items():
+        seen = set()
+        for step in range(6):
+            said = ps.line(kind, names, typed, [f"r{step}"] * step, f"chat{step}")
+            assert said, (names, typed)
+            seen.add(said)
+            # Never the person's spelling back ("Hii."), never two addresses, no doubled marks.
+            assert not ECHO.search(said), (names, typed, said)
+            assert not BAD.search(said), (names, said)
+            assert not address.addressed(address.unaddressed(said)), (names, said)
+            assert "—" not in said and "!" not in said, said
+            # In voice: one of the persona's own parts is in it.
+            own = {p for n in names for k in ("i", "a", "hello", "c", "b") for p in persona_build._parts(pv.ROLES.get(n) or pv.MOODS[n], k)}
+            assert any(p in said for p in own), (names, said)
+        assert len(seen) > 1, (names, typed)
+
+
+def test_atlas_and_personas_off_keep_the_composer_reply():
+    from tessellate.ai import persona_smalltalk as ps
+
+    assert ps.line("greeting", ("atlas",), "hii") == "" and ps.line("thanks", (), "ty") == "" and ps.asks(("atlas",)) == []
+
+
+def test_the_model_hears_the_persona_small_talk_rule():
+    from tessellate.ai import persona_smalltalk as ps
+
+    assert len(ps.MODEL_LINE.split()) <= 25 and "persona" in ps.MODEL_LINE

@@ -454,7 +454,8 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})
-    if t.answer_text:
+    #: Small talk read nothing: no Evidence chip under "hii" (the owner 2026-12-13).
+    if t.answer_text and not (t.conversational and not grounding):
         t.marks["done"] = time.perf_counter() - t.started
         yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
     yield _event({"type": "done"})

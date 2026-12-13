@@ -938,6 +938,7 @@ def test_a_persona_voices_an_answer_with_no_model_in_the_guide_and_settings() ->
     html = index_html_text()
     guide = re.sub(r'"\s*\n\s*"', "", help_more_text() + help_chat_text())
     assert "the active persona opens and closes an answer in its own voice (Atlas stays plain)" in guide
+    assert "answers a hello, thanks or goodbye its own way" in guide  # persona small talk, the owner 2026-12-13
     assert "An answer from no model opens and closes in that voice too" in guide
     assert "a persona sets only the dashboard greeting" not in guide
     assert "voice opens and closes each answer; the facts stay the same." in " ".join(html.split())
