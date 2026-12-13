@@ -1490,8 +1490,9 @@
              first steps as a ticked menu, reachable after the card is hidden. -->
         <span id="dash-start" class="dash-customise dash-start"></span>
         <span id="dash-customise" class="dash-customise"></span>
-        <!-- The '?' every other tab's dock ends with (WORLD_CLASS_PLAN A8):
-             the `data-help-for` recipe, markup only, before the menu. -->
+        <!-- The dashboard's '?' (the `data-help-for` recipe): the dock has no
+             visible name for it to follow, so it stays in the action run
+             (DESIGN.md "A help '?'"). -->
         <button type="button" id="dash-help-toggle" class="icon-only ghost small graph-help-toggle"
           data-help-for="dash-help" aria-controls="dash-help" aria-expanded="false"
           title="About the dashboard" aria-label="About the dashboard"><i class="ph ph-question" aria-hidden="true"></i></button>
@@ -1958,6 +1959,11 @@ Link to another note with [[its first few words]]."></textarea>
             aria-label="Writing room controls">
             <div class="dock-identity">
               <h2 id="writing-room-heading">Writing room</h2>
+              <button type="button" id="draft-help" class="icon-only ghost small graph-help-toggle"
+                data-help-for="draft-help-body" aria-controls="draft-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-actions">
               <!-- Which model writes it: the Writing room row of
@@ -1975,14 +1981,6 @@ Link to another note with [[its first few words]]."></textarea>
                 title="Stop Atlas: nothing you've written is changed"><i class="ph ph-stop ph-lead" aria-hidden="true"></i> Stop</button>
               <button id="draft-undo" class="ghost small" type="button" disabled
                 title="Nothing to undo yet"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Undo</button>
-              <!-- The `data-help-for` recipe, markup only, replacing the
-                   hand-wired `initHelpToggle` pair this used to be: same
-                   round '?', same popover, one implementation. -->
-              <button type="button" id="draft-help" class="icon-only ghost small graph-help-toggle"
-                data-help-for="draft-help-body" aria-controls="draft-help-body"
-                aria-expanded="false" title="What is this?" aria-label="What is this?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
               <details class="doc-dock-menu dock-menu dock-more" id="draft-more-menu">
                 <summary class="ghost small icon-only doc-dock-menu-btn" title="More" aria-label="More"><i class="ph ph-dots-three" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
@@ -2497,6 +2495,11 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock" data-dock-name="questions" data-dock-more="questions-more-menu" role="toolbar" aria-label="Questions controls">
             <div class="dock-identity">
               <h2 id="questions-heading">Questions</h2>
+              <button type="button" id="questions-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="questions-help-body" aria-controls="questions-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-arrange">
               <!-- **A list of values, not a pill well** (INBOX 665, the owner on
@@ -2515,11 +2518,6 @@ Link to another note with [[its first few words]]."></textarea>
                 title="Ask about the questions you have not answered yet"><i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Ask about these</button>
               <button id="questions-refresh" class="ghost small" type="button" data-fold-narrow
                 title="Read your notes for questions now"><i class="ph ph-arrow-clockwise ph-lead" aria-hidden="true"></i> <span class="dock-word">Read notes now</span></button>
-              <button type="button" id="questions-help-toggle" class="icon-only ghost small graph-help-toggle"
-                data-help-for="questions-help-body" aria-controls="questions-help-body"
-                aria-expanded="false" title="What is this?" aria-label="What is this?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
             </div>
           </div>
           <div class="help-body hidden" id="questions-help-body" role="dialog" aria-label="What is this?">
@@ -2545,6 +2543,11 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock" data-dock-name="goals" data-dock-more="goals-more-menu" role="toolbar" aria-label="Goals controls">
             <div class="dock-identity">
               <h2 id="goals-heading">Goals</h2>
+              <button type="button" id="goals-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="goals-help-body" aria-controls="goals-help-body"
+                aria-expanded="false" title="What is this?" aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-arrange">
               <select id="goals-show" aria-label="Which goals to show" title="Which goals to show">
@@ -2567,11 +2570,6 @@ Link to another note with [[its first few words]]."></textarea>
                 title="Add a goal with steps and a progress bar"><i class="ph ph-target ph-lead" aria-hidden="true"></i> New goal</button>
               <button id="goals-new-list" class="ghost small" type="button" data-fold-narrow
                 title="Add a list to cross things off"><i class="ph ph-list-checks ph-lead" aria-hidden="true"></i> <span class="dock-word">New list</span></button>
-              <button type="button" id="goals-help-toggle" class="icon-only ghost small graph-help-toggle"
-                data-help-for="goals-help-body" aria-controls="goals-help-body"
-                aria-expanded="false" title="What is this?" aria-label="What is this?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
             </div>
           </div>
           <div class="help-body hidden" id="goals-help-body" role="dialog" aria-label="What is this?">
@@ -2616,6 +2614,11 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock" data-dock-name="notes" role="toolbar" aria-label="Notes controls">
             <div class="dock-identity">
               <h2 id="entries-heading" class="entries-heading"><span id="entries-heading-label">All notes</span></h2>
+              <button id="search-help" data-help-for="search-help-hint" class="icon-only ghost small graph-help-toggle" type="button"
+                aria-expanded="false" aria-controls="search-help-hint"
+                title="What can I type here?" aria-label="What can I type here?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-group dock-find">
               <div class="search-field dock-search">
@@ -2662,11 +2665,6 @@ Link to another note with [[its first few words]]."></textarea>
             </div>
             <div class="dock-actions">
               <button id="select-btn" class="ghost small" aria-pressed="false" data-fold-narrow title="Select several notes to move, tag, or delete together"><i class="ph ph-check-square ph-lead" aria-hidden="true"></i> <span class="dock-word">Select</span></button>
-              <button id="search-help" data-help-for="search-help-hint" class="icon-only ghost small graph-help-toggle" type="button"
-                aria-expanded="false" aria-controls="search-help-hint"
-                title="What can I type here?" aria-label="What can I type here?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
               <!-- Tidy (INBOX 691): rule-based reviews of links, tags, notes
                    and reminders, no AI needed (tidy.js, lazy). One glyph in
                    the icon run, because the row has no width for a word: at
@@ -3087,11 +3085,11 @@ Link to another note with [[its first few words]]."></textarea>
               <button id="chat-compress" class="ghost small icon-only"
                 aria-label="Compress the earlier messages"
                 title="Compress: summarise the earlier messages, so the model keeps the gist instead of losing the start of a long chat"><i class="ph ph-arrows-in" aria-hidden="true"></i></button>
-              <!-- **Help where every other dock keeps it** (INBOX 479): refresh,
-                   help, more. It lived in the empty conversation's corner
-                   (INBOX 236 took it out of the middle) and went the moment a
-                   chat had a message; every other tab's dock ends with its
-                   '?'. The words name the persona: `renderChatEmptyState`. -->
+              <!-- **Help in the dock** (INBOX 479): it lived in the empty
+                   conversation's corner and went the moment a chat had a
+                   message. It explains the chat, not the conversation's name
+                   in the title, so it stays in the action run (DESIGN.md "A
+                   help '?'"). The words name the persona: `renderChatEmptyState`. -->
               <button type="button" id="chat-help-toggle" class="icon-only ghost small graph-help-toggle"
                 data-help-for="chat-help" aria-controls="chat-help" aria-expanded="false"
                 title="About this chat" aria-label="About this chat"><i class="ph ph-question" aria-hidden="true"></i></button>
@@ -6222,6 +6220,9 @@ Link to another note with [[its first few words]]."></textarea>
       <div class="dock" data-dock-name="reminders" role="toolbar" aria-label="Reminder list controls">
         <div class="dock-identity">
           <h2>Your reminders</h2>
+          <button type="button" id="reminders-help-toggle" class="icon-only ghost small graph-help-toggle"
+            data-help-for="reminders-help" aria-controls="reminders-help" aria-expanded="false"
+            title="About reminders" aria-label="About reminders"><i class="ph ph-question" aria-hidden="true"></i></button>
         </div>
         <div class="dock-group dock-arrange">
           <div class="seg seg-compact" id="reminder-view-toggle" role="group" aria-label="List, or the calendar">
@@ -6234,11 +6235,6 @@ Link to another note with [[its first few words]]."></textarea>
                shown, it left the title 79px of its 117 at 390 (Brief 85). -->
           <button id="reminder-clear-done" class="ghost small" data-fold-narrow
             title="Move every completed reminder to the bin"><i class="ph ph-broom ph-lead" aria-hidden="true"></i> <span class="dock-word">Clear done</span></button>
-          <!-- The '?' every other tab's dock ends with (WORLD_CLASS_PLAN A8):
-               the `data-help-for` recipe, after the actions and before the menu. -->
-          <button type="button" id="reminders-help-toggle" class="icon-only ghost small graph-help-toggle"
-            data-help-for="reminders-help" aria-controls="reminders-help" aria-expanded="false"
-            title="About reminders" aria-label="About reminders"><i class="ph ph-question" aria-hidden="true"></i></button>
           <div class="help-body hidden" id="reminders-help" role="dialog" aria-label="About reminders">
             <p>Reminders are grouped as overdue, today and upcoming. Triage on the Overdue heading goes through the late ones: Still matters, Drop (to the bin) or Reschedule to a day, or all of them at once, and Undo puts them back. Ticking off a reminder that came from a note asks how it went and adds the line to that note. When a reminder names someone or something your notes know, its toast offers Brief: the last notes about them. Write one in plain words: the day, time, repeat and early alert it was read as show as chips under the box (press one to leave it as words), and Enter adds it; with no time it asks for one. A repeat can be every weekday, every 2 weeks or the last Friday of the month, and "1 day before" adds an alert ahead of the due time. Or use Quick set. The date and time fields open a month and the day's times, and read a typed day such as next friday. Notifications fire while a tab is open, even in the background, with Done and Snooze on them; the desktop app notifies with its window closed. Calendar opens the Timeline's calendar with only reminders, where one drags to another day. A reminder's menu also opens Google Calendar or Outlook with it filled in, only when you press it. More adds every open reminder to your calendar app, or imports a calendar file as reminders. Tell the chat "I need to call the dentist on Friday" and a Make this a reminder chip appears under the reply.</p>
           </div>
@@ -6365,6 +6361,9 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock" data-dock-name="library" role="toolbar" aria-label="Library controls">
             <div class="dock-identity">
               <h2>Library</h2>
+              <button type="button" id="library-help-toggle" class="icon-only ghost small graph-help-toggle"
+                data-help-for="library-help" aria-controls="library-help" aria-expanded="false"
+                title="About the library" aria-label="About the library"><i class="ph ph-question" aria-hidden="true"></i></button>
             </div>
             <div class="dock-group dock-find">
               <div class="search-field dock-search">
@@ -6404,9 +6403,6 @@ Link to another note with [[its first few words]]."></textarea>
             <div class="dock-actions">
               <button id="library-refresh" class="ghost small icon-only" type="button"
                 title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-              <button type="button" id="library-help-toggle" class="icon-only ghost small graph-help-toggle"
-                data-help-for="library-help" aria-controls="library-help" aria-expanded="false"
-                title="About the library" aria-label="About the library"><i class="ph ph-question" aria-hidden="true"></i></button>
               <div class="help-body hidden" id="library-help" role="dialog" aria-label="About the library">
                 <p>Everything you have made, in one list: notes, documents, chats, images and files. The chips below narrow it to one kind, Filter can match by meaning or include the bin, and ticking a card lets you act on several at once. The Highlights chip lists every passage you marked in a note, with the note it is in. The Activity chip is the log of what you and Atlas did, and it can be exported as a spreadsheet.</p>
               </div>
@@ -6512,6 +6508,9 @@ Link to another note with [[its first few words]]."></textarea>
           aria-label="Document list controls">
           <div class="dock-identity">
             <h2>Documents</h2>
+            <button type="button" id="library-docs-help-toggle" class="icon-only ghost small graph-help-toggle"
+              data-help-for="library-docs-help" aria-controls="library-docs-help" aria-expanded="false"
+              title="About documents" aria-label="About documents"><i class="ph ph-question" aria-hidden="true"></i></button>
           </div>
           <div class="dock-group dock-find">
             <div class="search-field dock-search">
@@ -6550,9 +6549,6 @@ Link to another note with [[its first few words]]."></textarea>
           <div class="dock-actions">
             <button id="library-docs-refresh" class="ghost small icon-only" type="button" data-fold-narrow
               title="Reload the list" aria-label="Reload the list"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-            <button type="button" id="library-docs-help-toggle" class="icon-only ghost small graph-help-toggle"
-              data-help-for="library-docs-help" aria-controls="library-docs-help" aria-expanded="false"
-              title="About documents" aria-label="About documents"><i class="ph ph-question" aria-hidden="true"></i></button>
             <div class="help-body hidden" id="library-docs-help" role="dialog" aria-label="About documents">
               <p>A document is a longer piece of writing with its own editor, outline and history. Each card shows its first lines on a small page, or the first picture in the document as its cover. Open one to keep writing. Import a file, in the more menu, turns a Word file, PDF, spreadsheet, Markdown or code file into a document you can edit. The property menu narrows the list to documents that carry a given front matter value, and the more menu sets how many show per page.</p>
               <p>Today, beside New document, opens the document named for today, or starts it from the Daily template.</p>
@@ -6661,6 +6657,12 @@ Link to another note with [[its first few words]]."></textarea>
             aria-label="Skill library controls">
             <div class="dock-identity">
               <h2>Skills</h2>
+              <button type="button" id="skills-help" data-help-for="skills-intro" class="icon-only ghost small graph-help-toggle"
+                aria-expanded="false" aria-controls="skills-intro"
+                title="Manage the capabilities of your AI agent. Enable, configure, and review execution logs."
+                aria-label="What is this?">
+                <i class="ph ph-question" aria-hidden="true"></i>
+              </button>
             </div>
             <div class="dock-group dock-find">
               <div class="search-field dock-search">
@@ -6694,12 +6696,6 @@ Link to another note with [[its first few words]]."></textarea>
               </select>
             </div>
             <div class="dock-actions">
-              <button type="button" id="skills-help" data-help-for="skills-intro" class="icon-only ghost small graph-help-toggle"
-                aria-expanded="false" aria-controls="skills-intro"
-                title="Manage the capabilities of your AI agent. Enable, configure, and review execution logs."
-                aria-label="What is this?">
-                <i class="ph ph-question" aria-hidden="true"></i>
-              </button>
               <button id="skills-add-new" class="small" type="button"
                 title="Write a new skill"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> New skill</button>
             </div>
@@ -6766,6 +6762,12 @@ Link to another note with [[its first few words]]."></textarea>
                  tree on, and stops being so now that a map is a first-class
                  kind with its own filter chip two lines below this heading. -->
             <h2>Boards &amp; maps</h2>
+            <button type="button" id="wb-boards-help" data-help-for="wb-boards-intro" class="icon-only ghost small graph-help-toggle"
+              aria-expanded="false" aria-controls="wb-boards-intro"
+              title="Every board and mind map you have made. Pick one to open it, or start a new whiteboard or mind map from New."
+              aria-label="What is this?">
+              <i class="ph ph-question" aria-hidden="true"></i>
+            </button>
           </div>
           <div class="dock-group dock-find">
             <!-- Parity with the Documents subtab's own search box (reported:
@@ -6822,12 +6824,6 @@ Link to another note with [[its first few words]]."></textarea>
               aria-label="Choose an OPML, FreeMind, XMind, Markdown or plain-text outline to import as a mind map"
               title="Choose an OPML, FreeMind, XMind, Markdown or plain-text outline to import as a mind map">
             <button id="library-boards-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload" data-fold-narrow><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-            <button type="button" id="wb-boards-help" data-help-for="wb-boards-intro" class="icon-only ghost small graph-help-toggle"
-              aria-expanded="false" aria-controls="wb-boards-intro"
-              title="Every board and mind map you have made. Pick one to open it, or start a new whiteboard or mind map from New."
-              aria-label="What is this?">
-              <i class="ph ph-question" aria-hidden="true"></i>
-            </button>
             <!-- **The ⋯ this dock never had**, and the two things it holds.
                  The owner: "the ui at the top of the boards and maps subtab
                  dock is broken and miss wrapped. remember responsive design!"
@@ -9113,6 +9109,12 @@ Link to another note with [[its first few words]]."></textarea>
         aria-label="Gallery controls">
         <div class="dock-identity">
           <h2 id="library-media-title">Images</h2>
+          <button type="button" id="library-images-help" data-help-for="library-images-intro" class="icon-only ghost small graph-help-toggle"
+            aria-expanded="false" aria-controls="library-images-intro"
+            title="Every image pasted, dropped, or uploaded, in a note, a document, or on a whiteboard, or added directly here, then attachable to any note from its own &quot;Attach from Library&quot; action."
+            aria-label="What is this?">
+            <i class="ph ph-question" aria-hidden="true"></i>
+          </button>
         </div>
         <div class="dock-group dock-find">
           <!-- Filters client-side against each image's filename and its OCR
@@ -9188,12 +9190,6 @@ Link to another note with [[its first few words]]."></textarea>
         <div class="dock-actions">
           <input id="library-images-upload-input" aria-label="Choose images or PDFs to upload" title="Choose images or PDFs to upload" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp,image/x-icon,application/pdf" multiple class="hidden">
           <button id="library-images-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
-          <button type="button" id="library-images-help" data-help-for="library-images-intro" class="icon-only ghost small graph-help-toggle"
-            aria-expanded="false" aria-controls="library-images-intro"
-            title="Every image pasted, dropped, or uploaded, in a note, a document, or on a whiteboard, or added directly here, then attachable to any note from its own &quot;Attach from Library&quot; action."
-            aria-label="What is this?">
-            <i class="ph ph-question" aria-hidden="true"></i>
-          </button>
           <!-- The overflow the other Library docks already have, so
                `foldDockArrange` (phone-shell.js) has somewhere to put sort and view
                below 1100 (pass2.md finding 14: at 390 this dock was three
@@ -9248,6 +9244,9 @@ Link to another note with [[its first few words]]."></textarea>
         aria-label="Saved bookmark controls">
         <div class="dock-identity">
           <h2>Bookmarks</h2>
+          <button type="button" id="bookmark-help-toggle" class="icon-only ghost small graph-help-toggle"
+            data-help-for="bookmark-help" aria-controls="bookmark-help" aria-expanded="false"
+            title="About bookmarks" aria-label="About bookmarks"><i class="ph ph-question" aria-hidden="true"></i></button>
         </div>
         <div class="dock-group dock-find">
           <div class="search-field dock-search">
@@ -9273,9 +9272,6 @@ Link to another note with [[its first few words]]."></textarea>
           </select>
         </div>
         <div class="dock-actions">
-          <button type="button" id="bookmark-help-toggle" class="icon-only ghost small graph-help-toggle"
-            data-help-for="bookmark-help" aria-controls="bookmark-help" aria-expanded="false"
-            title="About bookmarks" aria-label="About bookmarks"><i class="ph ph-question" aria-hidden="true"></i></button>
           <div class="help-body hidden" id="bookmark-help" role="dialog" aria-label="About bookmarks">
             <p>Links to websites you visit often, kept in the notebook instead of the browser. Add one, sort the shelf, view it as a list or cards, and file bookmarks in folders: drag a bookmark onto a folder, onto another bookmark or onto All, drag a folder onto another to nest it (one level), and double-click a folder to rename it. Icon and colour is in a bookmark's menu and in a folder's. Duplicates appears when the same address is saved twice. Import bookmarks file (from your browser's export) and Export bookmarks are in the more menu.</p>
           </div>
@@ -9358,6 +9354,9 @@ Link to another note with [[its first few words]]."></textarea>
       <div class="dock" data-dock-name="library-recordings" role="toolbar" aria-label="Recording controls">
         <div class="dock-identity">
           <h2>Recordings</h2>
+          <button type="button" class="icon-only ghost small graph-help-toggle"
+            data-help-for="recordings-help" aria-controls="recordings-help" aria-expanded="false"
+            title="About recordings" aria-label="About recordings"><i class="ph ph-question" aria-hidden="true"></i></button>
         </div>
         <div class="dock-group dock-find">
           <div class="search-field dock-search">
@@ -9373,9 +9372,6 @@ Link to another note with [[its first few words]]."></textarea>
           <button id="recordings-import" class="small ghost" type="button" title="Keep an audio file from this computer as a recording">
             <i class="ph ph-upload-simple ph-lead" aria-hidden="true"></i> Import audio</button>
           <input type="file" id="recordings-import-file" accept="audio/*,.webm,.ogg,.mp4,.wav" multiple class="hidden" aria-label="Audio files to import">
-          <button type="button" class="icon-only ghost small graph-help-toggle"
-            data-help-for="recordings-help" aria-controls="recordings-help" aria-expanded="false"
-            title="About recordings" aria-label="About recordings"><i class="ph ph-question" aria-hidden="true"></i></button>
           <div class="help-body hidden" id="recordings-help" role="dialog" aria-label="About recordings">
             <p>Everything recorded in the app: meetings, lectures and voice notes. Import audio keeps a file from this computer as a recording. Captions, beside this, writes what the microphone hears as it is said; it is shown once Live captions is installed (Settings, Packages). Search finds a recording by its name or by what was said in it; a hit shows the line, and pressing it plays from there. The audio is saved every 10 seconds while it records, so closing the tab keeps all but the last few seconds, and the next start says "Recording recovered".</p>
             <p>Play at 0.5 to 2x; press or drag the waveform to jump, the line on it and the time beside it say where you are. Press M or the pin to mark the playhead with an optional comment (M or Marker while recording marks the moment too); each mark under the player plays from its time and opens the transcript at that line. Download audio in the ⋯ saves the file. Trim keeps a part as a new recording; the original stays until you empty the bin. Delete puts a recording in the bin. Transcribe in the ⋯ runs in the background: the card shows how far it is with a Stop, and a notification says when it is done. Once transcribed, Transcript lists its lines with their times: press one to play from that moment, and the ⋯ menu downloads them as subtitles (SRT or VTT). With the Speakers bundle installed (Settings, Packages), the transcript labels who speaks, by voice, as Speaker 1, Speaker 2 and so on, all on this computer; Label speakers by voice does it for a transcript you already have, and Rename a speaker gives a label a name that stays for that recording. Without it, and with the local AI on, each turn is labelled with who spoke, read from what was said (Name the speakers does it again). Kept as the browser recorded it (webm or ogg), or wav after a trim.</p>
@@ -9403,6 +9399,10 @@ Link to another note with [[its first few words]]."></textarea>
         aria-label="Contents controls">
         <div class="dock-identity">
           <h2>Contents</h2>
+          <button id="contents-help" data-help-for="contents-intro" class="ghost small icon-only graph-help-toggle" type="button"
+            aria-expanded="false" aria-controls="contents-intro"
+            title="An index of your notebook, grouped by category, tag, month or the folder of an imported vault. Filter it, fold a group away, or open a note, a document or one of its headings. For how notes link to each other, see the Graph tab."
+            aria-label="What is this page?"><i class="ph ph-question" aria-hidden="true"></i></button>
         </div>
         <div class="dock-group dock-find">
           <div class="search-field dock-search">
@@ -9428,10 +9428,6 @@ Link to another note with [[its first few words]]."></textarea>
           <button id="contents-refresh" class="ghost small icon-only" type="button" title="Reload" aria-label="Reload"><i class="ph ph-arrow-clockwise" aria-hidden="true"></i></button>
           <!-- Directly requested: "make the text at the top of the contents page
                one of those tooltip '?' buttons". -->
-          <button id="contents-help" data-help-for="contents-intro" class="ghost small icon-only graph-help-toggle" type="button"
-            aria-expanded="false" aria-controls="contents-intro"
-            title="An index of your notebook, grouped by category, tag, month or the folder of an imported vault. Filter it, fold a group away, or open a note, a document or one of its headings. For how notes link to each other, see the Graph tab."
-            aria-label="What is this page?"><i class="ph ph-question" aria-hidden="true"></i></button>
           <!-- Expand all and Collapse all sit in the ⋯, the verb used
                sometimes; `foldDockArrange` (phone-shell.js) also looks for
                this menu to fold the Group by select into below 1100. -->
@@ -9533,14 +9529,14 @@ Link to another note with [[its first few words]]."></textarea>
     <div class="dock-identity">
       <span class="recording-dock-dot" aria-hidden="true"></span>
       <h2 id="recording-dock-title">Recording</h2>
+      <button type="button" id="recording-dock-help-toggle" class="icon-only ghost small graph-help-toggle"
+        data-help-for="recording-dock-help" aria-controls="recording-dock-help" aria-expanded="false"
+        title="About this bar" aria-label="About this bar"><i class="ph ph-question" aria-hidden="true"></i></button>
       <span id="recording-dock-time" class="dock-chip" role="timer">0:00</span>
     </div>
     <div class="dock-actions">
       <button type="button" id="recording-dock-open" class="ghost small" title="Show the recorder"><i class="ph ph-arrows-out-simple ph-lead" aria-hidden="true"></i> Open</button>
       <button type="button" id="recording-dock-pause" class="ghost small" title="Pause the recording"><i class="ph ph-pause ph-lead" aria-hidden="true"></i> Pause</button>
-      <button type="button" id="recording-dock-help-toggle" class="icon-only ghost small graph-help-toggle"
-        data-help-for="recording-dock-help" aria-controls="recording-dock-help" aria-expanded="false"
-        title="About this bar" aria-label="About this bar"><i class="ph ph-question" aria-hidden="true"></i></button>
       <div class="help-body hidden" id="recording-dock-help" role="dialog" aria-label="About this bar">
         <p>The recorder keeps recording while its dialog is closed, and this bar shows the clock. Open brings the recorder back, Pause holds the recording and Resume carries on, and Stop ends it: the audio is kept in Library, Recordings and transcribed on this computer when the Voice notes add-on is installed.</p>
       </div>
@@ -9554,6 +9550,9 @@ Link to another note with [[its first few words]]."></textarea>
   <div id="captions-dock" class="dock captions-dock hidden" data-dock-name="captions" role="region" aria-label="Live captions">
     <div class="dock-identity">
       <h2>Live captions</h2>
+      <button type="button" id="captions-help-toggle" class="icon-only ghost small graph-help-toggle"
+        data-help-for="captions-help" aria-controls="captions-help" aria-expanded="false"
+        title="About live captions" aria-label="About live captions"><i class="ph ph-question" aria-hidden="true"></i></button>
       <span id="captions-meta" class="dock-chip"></span>
     </div>
     <div class="captions-lines" aria-live="polite">
@@ -9565,9 +9564,6 @@ Link to another note with [[its first few words]]."></textarea>
     <div class="dock-actions">
       <button type="button" id="captions-translate" class="ghost small hidden" aria-pressed="false" title="Show each finished line in Spanish too, translated on this computer"><i class="ph ph-translate ph-lead" aria-hidden="true"></i> Translate</button>
       <button type="button" id="captions-copy" class="ghost small" title="Copy everything said so far" disabled><i class="ph ph-copy ph-lead" aria-hidden="true"></i> Copy</button>
-      <button type="button" id="captions-help-toggle" class="icon-only ghost small graph-help-toggle"
-        data-help-for="captions-help" aria-controls="captions-help" aria-expanded="false"
-        title="About live captions" aria-label="About live captions"><i class="ph ph-question" aria-hidden="true"></i></button>
       <div class="help-body hidden" id="captions-help" role="dialog" aria-label="About live captions">
         <p>Live captions write what the microphone hears as you go, on this computer: the audio goes to a small speech engine that runs here, never to the internet. The line at the bottom is still being written and settles after a pause; the three above it are done. Stop saves everything said as a note tagged captions, and Copy takes it without stopping. Translate, when the offline translator is installed (Settings, Packages), writes each finished line in Spanish under the captions; the note keeps what was said. With Keep the audio of live captions on (Settings, General, Microphone), Stop also keeps the audio in Library, Recordings, with these lines as its transcript. Start and stop them from the command palette, Live captions. They need Live captions, installed in one click from Settings, Packages (about 32 MB); the first caption starts it.</p>
       </div>

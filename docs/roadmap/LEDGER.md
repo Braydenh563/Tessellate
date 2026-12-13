@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
+| ui-modernisation | 0 | 3 | 0 | 0 | 0 | 3 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 3 | 0 | 0 | 2 | 3 |
-| all | 0 | 16 | 0 | 0 | 4 | 16 |
+| all | 0 | 18 | 0 | 0 | 4 | 18 |
 
 ## graph
 - [ ] **L-graph-82** `graph` open, M: Graph settling, fade and glide frames each take 95 to 150 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: about 20 settling, fade and glide frames of 95-150 ms, mostly canvas raster (about 80 ms) plus worker tick handling; each fade or glide frame is a full redraw.
@@ -42,7 +42,10 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
-- [ ] **L-ui-modernisation-458** `ui-modernisation` open, S: A moved native dialog renders under the page after it is reopened non-modal. From audit lane S sweep 2026-12-13. Evidence: panel-movable.js panelModalSync ~918: a dragged space-delete dialog reopens non-modal, position absolute, z-index auto; elementFromPoint at its centre returns dash-find-text
+- [ ] **L-ui-modernisation-460** `ui-modernisation` open, S: Graph options panel: move each fold's '?' beside its label (a slot as placeFoldHelp does in Settings), then empty HELP_PUSHED_RIGHT. From owner 2026-12-13 via hub. Evidence: graph-lazy.css: #graph-options fold '?' absolute at right: var(--space-6), View head margin-left: auto; HELP_PUSHED_RIGHT in tests/test_ui_recipes.py
+- [ ] **L-ui-modernisation-461** `ui-modernisation` open, M: Glass sliders at minimum barely show the background: make the lowest setting see-through where it is honest. From owner 2026-12-13 via hub: "also the glass controls dont really change the opacity or see through ness as much, even when I put all the sliders down I can barely see through the ui elements to see the background.". Evidence: Not started (lane H at its context stop). Trace glass sliders to their custom properties and every surface reading them; pngpixel through 4 to 6 surfaces with art on, sliders at minimum, before and after; text keeps AA
+- [ ] **L-ui-modernisation-462** `ui-modernisation` open, M: Glass over app content: a floor that keeps the panel's text and controls unambiguous at low opacity. From owner screenshot 2026-12-13 via hub: Appearance floating panel at Glass opacity 9%, blur 5px: Goals toolbar text, a 15 badge and X buttons read through and collide with the panel's text. Evidence: Not started. Needs a floor (blur and/or minimum opacity behind text) over app content, see-through kept over background art; check Peek. Row alignment in #appearance-panel not re-measured (lane H fixed #settings-modal rows; the rules are global)
+- [ ] **L-ui-modernisation-463** `ui-modernisation` open, S: A moved native dialog renders under the page after it is reopened non-modal. From audit lane S sweep 2026-12-13. Evidence: panel-movable.js panelModalSync ~918: a dragged space-delete dialog reopens non-modal, position absolute, z-index auto; elementFromPoint at its centre returns dash-find-text
 
 ## timeline
 
