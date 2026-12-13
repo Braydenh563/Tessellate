@@ -150,7 +150,7 @@ def test_the_rehearsed_first_mount_leaves_nothing_behind():
     body = wiring[start : wiring.index("\n  };\n", start)]
     assert "window.requestIdleCallback?.(() => warmNoteSurface.run(window.CM6));" in body
     assert "if (!CM || docCmBroken || noteSurfaceViews.live.size) return;" in body
-    assert body.index("new CM.view.EditorView(") < body.index("view.destroy();") < body.index("shell.remove();")
+    assert body.index("new CM.view.EditorView(") < body.index("} finally {") < body.index("view?.destroy();") < body.index("shell.remove();")
     assert 'NOTE_SURFACES["entry-edit-content"]' in body and "shell.inert = true;" in body
     assert "setTimeout" not in body and "requestAnimationFrame" not in body
 

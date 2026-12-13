@@ -772,7 +772,8 @@
   //: form's extensions over a few lines, off screen and laid out, then gone (its grammar timer goes with it). Not once a
   //: note box has mounted, which paid the same.
   function warmNoteSurface() {
-    if (warmNoteSurface.done) return;
+    //: Not consumed where there is no idle slot to run it in (no `requestIdleCallback`).
+    if (warmNoteSurface.done || !window.requestIdleCallback) return;
     warmNoteSurface.done = true;
     window.requestIdleCallback?.(() => warmNoteSurface.run(window.CM6));
   }
@@ -786,11 +787,16 @@
     wrap.className = "note-surface note-surface-inline";
     const host = wrap.appendChild(document.createElement("textarea"));
     document.body.appendChild(shell);
-    const extensions = noteSurfaceExtensions(CM, host, { ...NOTE_SURFACE_DEFAULTS, ...NOTE_SURFACES["entry-edit-content"] });
-    const view = new CM.view.EditorView({ state: CM.state.EditorState.create({ doc: "# A\n\n- b **c** [[d]]", extensions }), parent: wrap });
-    view.dom.getBoundingClientRect();
-    view.destroy();
-    shell.remove();
+    //: A throw in the rehearsal leaves no hidden box behind.
+    let view;
+    try {
+      const extensions = noteSurfaceExtensions(CM, host, { ...NOTE_SURFACE_DEFAULTS, ...NOTE_SURFACES["entry-edit-content"] });
+      view = new CM.view.EditorView({ state: CM.state.EditorState.create({ doc: "# A\n\n- b **c** [[d]]", extensions }), parent: wrap });
+      view.dom.getBoundingClientRect();
+    } finally {
+      view?.destroy();
+      shell.remove();
+    }
   };
 
   //: One delegated listener for every note box in the app, including the three
