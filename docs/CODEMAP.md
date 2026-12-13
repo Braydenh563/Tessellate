@@ -19806,13 +19806,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_clauses` | src/tessellate/ai/composer_happened.py:69 |
-| `_name` | src/tessellate/ai/composer_happened.py:33 |
-| `_said` | src/tessellate/ai/composer_happened.py:58 |
-| `_sentences` | src/tessellate/ai/composer_happened.py:39 |
-| `_telling` | src/tessellate/ai/composer_happened.py:48 |
-| `happened` | src/tessellate/ai/composer_happened.py:79 |
-| `recap_lead` | src/tessellate/ai/composer_happened.py:93 |
+| `_clauses` | src/tessellate/ai/composer_happened.py:71 |
+| `_name` | src/tessellate/ai/composer_happened.py:34 |
+| `_said` | src/tessellate/ai/composer_happened.py:60 |
+| `_sentences` | src/tessellate/ai/composer_happened.py:41 |
+| `_telling` | src/tessellate/ai/composer_happened.py:50 |
+| `happened` | src/tessellate/ai/composer_happened.py:81 |
+| `recap_lead` | src/tessellate/ai/composer_happened.py:95 |
 
 ### src/tessellate/ai/composer_help.py (32)
 
