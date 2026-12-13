@@ -459,7 +459,7 @@ function gcKeepStraight(s, nodes) {
       //: The positions a tree leaves behind are the tree's, not a force
       //: layout's, so nothing may be held from them afterwards.
       s.settledSig = null;
-      if (reframe || !gcAutoFitDone(s)) {
+      if (gcTreeRefits(s, reframe)) {
         gcSetAutoFitDone(s, true);
         //: From the default camera (the first frame of a page load) the
         //: framing is instant, as the force layout's first fit is (INBOX 738):
@@ -588,6 +588,17 @@ function gcKeepStraight(s, nodes) {
   function gcVisitHolds(s, key) {
     if (!s.shown || ["cluster", "topic", "age"].includes(graphColourMode()) || gcBoxResized(s)) return false;
     return Boolean(key && s.visitKey === key && s.settledSig && s.settledSig === s.layoutSig && !s.layoutRunning && !s.tree && s.nodes.length && !graphGroups().length);
+  }
+
+  //: **A slider change refits a tree, radial or arc the person has not moved** (the owner, 2026-12-13:
+  //: "the arc view doesnt fit properly again"). Their notes are placed by rule, so Spread or Gravity is a
+  //: new picture; the old camera stayed, and Spread 50 to 80 on 41 notes ran the arc's right end to
+  //: x 2780 on a 1982px map. A camera the person moved stays where they put it.
+  function gcTreeRefits(s, reframe) {
+    const shape = `${prefs.get("graph-spread", "50")}/${prefs.get("graph-gravity", "50")}`;
+    const was = s.treeShape;
+    s.treeShape = shape;
+    return reframe || !gcAutoFitDone(s) || (!s.userZoomed && was !== undefined && was !== shape);
   }
 
   //: A folded or hidden box (no size) keeps the canvas it had, as `gcResize` does.

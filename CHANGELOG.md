@@ -192,6 +192,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
+- Graph: changing Spread or Gravity in Tree, Radial or Arc frames the map again unless you have moved it. Arc with 41 notes at Spread 80 had its right end at 2780px on a 1982px map, now 1864px.
 - Graph: Tree, Radial and Arc lines always end on their dots. A line off screen while the notes glided kept a path from mid-glide and showed after a pan or Fit as a stray arc; after a Spread change and Fit on 41 notes in Arc layout, 13 drawn lines ended up to 628 units from their dots, now 0.
 - Settings: pressing the gear while Settings is minimised brings the window back instead of doing nothing.
 - Library: on a phone the Boards and maps '?' no longer sits under Sort and view.

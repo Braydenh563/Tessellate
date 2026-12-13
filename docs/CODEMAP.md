@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9769, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14361, test files 4206, tests 29355, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9770, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14361, test files 4207, tests 29357, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9769)
+## Frontend functions (9770)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6346,23 +6346,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcTopicsRepaint` | frontend/js/graph-canvas-regions.js:456 |
 | `gcTreeFrameNodes` | frontend/js/graph-canvas-regions.js:64 |
 
-### frontend/js/graph-canvas-render.js (17)
+### frontend/js/graph-canvas-render.js (18)
 
 | Name | File:line |
 |---|---|
 | `gcAfterFirstFrame` | frontend/js/graph-canvas-render.js:536 |
-| `gcBoxResized` | frontend/js/graph-canvas-render.js:594 |
+| `gcBoxResized` | frontend/js/graph-canvas-render.js:605 |
 | `gcFrameSaved` | frontend/js/graph-canvas-render.js:557 |
 | `gcHideOrphans` | frontend/js/graph-canvas-render.js:53 |
 | `gcIndex` | frontend/js/graph-canvas-render.js:516 |
 | `gcKeepStraight` | frontend/js/graph-canvas-render.js:156 |
-| `gcKeepVisit` | frontend/js/graph-canvas-render.js:603 |
+| `gcKeepVisit` | frontend/js/graph-canvas-render.js:614 |
 | `gcOrphansLabel` | frontend/js/graph-canvas-render.js:66 |
 | `gcSeedBesideNeighbours` | frontend/js/graph-canvas-render.js:100 |
 | `gcSeedSpiral` | frontend/js/graph-canvas-render.js:140 |
 | `gcShowEmpty` | frontend/js/graph-canvas-render.js:24 |
 | `gcShowEveryNote` | frontend/js/graph-canvas-render.js:75 |
 | `gcSimRange` | frontend/js/graph-canvas-render.js:567 |
+| `gcTreeRefits` | frontend/js/graph-canvas-render.js:597 |
 | `gcVisitHolds` | frontend/js/graph-canvas-render.js:588 |
 | `gcVisitKey` | frontend/js/graph-canvas-render.js:576 |
 | `gcYield` | frontend/js/graph-canvas-render.js:511 |
@@ -36360,7 +36361,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29355)
+## Tests (29357)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38355,6 +38356,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_touch_drag_point.py | 3 |
 | tests/test_graph_trace_panel_chips.py | 3 |
 | tests/test_graph_trace_unpick.py | 6 |
+| tests/test_graph_tree_refit_1213.py | 2 |
 | tests/test_graph_treemap.py | 5 |
 | tests/test_graph_untangle_1400.py | 10 |
 | tests/test_graph_untangle_scale.py | 3 |
