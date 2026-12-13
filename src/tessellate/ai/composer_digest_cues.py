@@ -8,8 +8,6 @@ import re
 from tessellate.ai import recognise_questions
 from tessellate.core.lazyre import lazy_compile
 
-#: A body that opens on its day ("24 November", "on Friday") may take its label in front (L-chat-613).
-DAY_FIRST = lazy_compile(r"(?:on\s+)?(?:\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|next|this|tomorrow|today)[a-z]*\b)", re.I)
 
 #: "how much did I deadlift", "how much do I sleep": a measure of something done, not money; the lead is the
 #: sentence holding a figure, never the goals' "$5,000" (L-chat-612).

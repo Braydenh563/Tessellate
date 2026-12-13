@@ -264,7 +264,9 @@ def test_similarity_is_drawn_beneath_the_links() -> None:
     # The edge pass moved to `gcDrawEdges` when graph-canvas.js was carved; gcDraw still calls it.
     edges = text[text.find("function gcDrawEdges(") :]
     edges = edges[: edges.find("\n}\n")]
-    assert "gcDrawEdges(" in draw
+    #: The edge pass is called through `gcDrawUnder` (the scene under the notes), which gcDraw calls.
+    under = text[text.find("function gcDrawUnder(") :]
+    assert "gcDrawUnder(" in draw and "gcDrawEdges(" in under[: under.find("\n}\n")]
     draw = edges
     # Graded once per render in `gcEdgeLook` (Brief 100), which gcDraw calls.
     look = text[text.find("function gcEdgeLook(") :]
