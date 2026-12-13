@@ -794,6 +794,16 @@
     }
   }
 
+  //: **Opening a document that is already a row only moves the mark.** The list was rebuilt on every open (eight rows, a kebab
+  //: menu each: 20 to 34 ms at 4x CPU, inside the click's frame; the 2026-12-13 lag log); the order and the words do not change on
+  //: an open, so the rows stay and `.active` moves. A document that is not among the rows draws the list as before.
+  function docListMarkOpen() {
+    const rows = [...$("doc-list").children];
+    const want = currentDoc ? `document:${currentDoc.id}` : "";
+    if (want && !rows.some((li) => li.dataset.obj === want)) return renderDocList();
+    for (const li of rows) li.classList.toggle("active", li.dataset.obj === want);
+  }
+
   function showNoDocument() {
     currentDoc = null;
     docTypeState.pending = null;
@@ -916,7 +926,7 @@
       renderDocBookmarks();
       renderDocComments();
     });
-    renderDocList();
+    docListMarkOpen();
     document.dispatchEvent(new CustomEvent("doc-shown", { detail: doc }));
     //: Before the place is restored, which stays last (tests/test_doc_long.py).
     offerKeptDocEdit(doc);
