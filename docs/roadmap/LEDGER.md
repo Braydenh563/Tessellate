@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
-| ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
+| ui-modernisation | 0 | 2 | 0 | 0 | 0 | 2 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 29 | 0 | 1 | 2 | 29 |
+| all | 0 | 31 | 0 | 1 | 2 | 31 |
 
 ## graph
 - [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
@@ -55,6 +55,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 ## mindmap
 
 ## ui-modernisation
+- [ ] **L-ui-modernisation-458** `ui-modernisation` open, M: Every help '?' sits right after the label it explains, never pushed right. From owner 2026-12-13: "in some areas the ? tooltip buttons are aligned to the right but others they are after the text. I feel like it should be more consistent. do you agree that it looks better aligned to the right or is that not propper for ui/ux?" Hub decision: the ? sits immediately after the text it explains, everywhere. Evidence: docs/DESIGN.md:896 (pane head puts ? last in .dock-actions)
+- [ ] **L-ui-modernisation-459** `ui-modernisation` open, M: Settings rows: control cluster on one centre line aligned with the name's text line. From owner 2026-12-13: "these arent aligned" (Settings, Appearance, Glass opacity: ? lower than reset, slider and 90% off one centre line). Evidence: docs/DESIGN.md:797; scratchpad/ui-sweeps/settingsvalign.js
 
 ## timeline
 
