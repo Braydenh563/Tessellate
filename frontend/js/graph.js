@@ -1359,8 +1359,45 @@ function openGraphControlsSheet(opener) {
   });
 }
 
+//: **A fold's '?' sits right after its label** (L-ui-modernisation-460, DESIGN.md "A help '?'").
+//: The '?' is the wrapper's first child (a button inside a summary is a control inside a control),
+//: and the summary keeps an empty `.fold-help-slot` after its label; this lays the button over the
+//: slot, as `placeFoldHelp` does in Settings. The wrapper's computed width is its layout width, so
+//: dividing the rects by the ratio undoes any scale the sheet is rising with.
+function placeGraphFoldHelp(wrap) {
+  const help = wrap.querySelector(":scope > .graph-help-toggle");
+  const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
+  if (!help || !slot || !slot.offsetParent) return;
+  const box = wrap.getBoundingClientRect();
+  const at = slot.getBoundingClientRect();
+  const layoutWidth = parseFloat(getComputedStyle(wrap).width);
+  const scale = layoutWidth > 0 && box.width > 0 ? box.width / layoutWidth : 1;
+  help.style.top = `${(at.top - box.top) / scale}px`;
+  help.style.left = `${(at.left - box.left) / scale}px`;
+}
+function wireGraphFoldHelps() {
+  const wraps = document.querySelectorAll("#graph-options .graph-fold-wrap");
+  if (!wraps.length || typeof ResizeObserver !== "function") return;
+  const observer = new ResizeObserver((entries) => {
+    const seen = new Set();
+    for (const entry of entries) {
+      const wrap = entry.target.closest(".graph-fold-wrap");
+      if (wrap && !seen.has(wrap)) {
+        seen.add(wrap);
+        placeGraphFoldHelp(wrap);
+      }
+    }
+  });
+  for (const wrap of wraps) {
+    observer.observe(wrap);
+    const summary = wrap.querySelector(":scope > details > summary");
+    if (summary) observer.observe(summary);
+  }
+}
+
 //: The graph tab's controls, wired when this file loads (the tab's first open), not from a boot script.
 onSurface("graph", () => {
+  wireGraphFoldHelps();
   //: **The concept-map door, in the tab people look for it in.** Reported: "the
   //: concept map feature is there in the graph but I have no clue how to use it,
   //: it isnt a labeled feature and is it even there actually??" It was real and

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Graph options: each fold's ? sits right after its label (6 to 8px gap, 1px centre offset, 390 and 1440, both themes), no longer at the row's end (L-ui-modernisation-460)
 - Glass: Settings and the Appearance panel follow the Glass opacity slider down to a 30% ground under a fixed 12px blur, so the minimum shows the background art and toolbar text behind the panel no longer collides with its own; measured at minimum, Settings card alpha 1 to 0.3, its dock 1 to 0.3, the panel 0.55 with no blur to 0.3 with 12px; 100% unchanged (L-ui-modernisation-461, 462).
 - Chat: a message of several asks ("what are my notebook statistics and can you show me the last 12 notes I wrote", "show my reminders and list my goals") is answered ask by ask, in order, each as if asked alone under the person's words for it, with one merged sources, grounding and why; "salt and pepper", "pros and cons" and "Raj and Dana" stay one ask; up to five parts (L-chat-632; before, 4 of 6 two-part messages on the 1212 notebook answered one part).
 - Chat: with a model on, the records engine is a model tool (`query_records`): the model gets the rows the app counted and the page draws the same cards or table as with no model; records answers now draw their layout (groups as a table, notes as cards); a multi-part reply streams part by part, model on or off, and a part that says "it" or "they" carries the part before (L-chat-634).
