@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 1 | 0 | 4 |
-| chat | 0 | 20 | 0 | 0 | 0 | 20 |
+| chat | 0 | 19 | 0 | 0 | 0 | 19 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 0 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
 | general | 0 | 4 | 0 | 0 | 0 | 4 |
-| all | 0 | 28 | 0 | 1 | 2 | 28 |
+| all | 0 | 27 | 0 | 1 | 2 | 27 |
 
 ## graph
 - [ ] **L-graph-80** `graph` open, M: The graph data step after the read is one long task of 230 to 330 ms. From L-graph-67 2026-12-13 lane D. Evidence: 4x CPU, 2,000 notes: one long task of 230-330 ms after the read: renderGraphCanvas 190-215, garbage collection 150-230, minimap init about 40. graph-render.js renderGraphCanvas.
@@ -36,7 +36,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-621** `chat` open, M: After a one-note list answer, 'the second one' should index the note's items; 'per month?' appends app help; the composer_help own-tools sentence shows on short framed turns (L-chat-479 rest). From deep audit Composer 2026-12-12.
 - [ ] **L-chat-622** `chat` open, M: Bare comparatives over frame items ('which was faster', 'which came first'), 'merge them', 'why' after a list (L-chat-479 rest). From deep audit Composer 2026-12-12.
 - [ ] **L-chat-623** `chat` open, M: 'when is he moving' says Thursdays instead of June; 'and the flights?' restates both; 'what else' after cloud computing stops at three notes (L-chat-479 rest). From deep audit Composer 2026-12-12.
-- [ ] **L-chat-624** `chat` open, M: The week listing in detail leaks markdown ('## Actions.') and doubles stops ('day..') (L-chat-478 rest). From deep audit Composer 2026-12-12.
 - [ ] **L-chat-625** `chat` open, M: A label is misplaced ('**Newton's second law:** Momentum ...' for 'try physics'); a bare 'new chat' is not routed (L-chat-480 rest). From deep audit Composer 2026-12-12.
 - [ ] **L-chat-626** `chat` open, M: 'what are my runs' answers one run, not both (L-chat-489 rest). From deep audit Composer 2026-12-12.
 - [ ] **L-chat-610** `chat` open, S: Composer: "what did I tell Priya" over "I told Priya I would send the slides by Friday." answers "Friday 20 November, you told Priya you would send the slides by." (the date is fronted and leaves a dangling by). From c482b probe 1212. Evidence: first-person probe, 1 of 10, same on 8db500b8f
