@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9811, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14584, test files 4260, tests 29717, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9811, frontend ids 2960, CSS sections 557, backend routes 802, backend modules 14584, test files 4260, tests 29718, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9811)
 
@@ -1183,7 +1183,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `authHeaders` | frontend/js/spaces-find.js:189 |
 | `closeSpaceMenu` | frontend/js/spaces-find.js:406 |
 | `closeStatusClockDetail` | frontend/js/spaces-find.js:126 |
-| `customTemplates` | frontend/js/spaces-find.js:591 |
+| `customTemplates` | frontend/js/spaces-find.js:593 |
 | `hiddenStatusSlots` | frontend/js/spaces-find.js:14 |
 | `initSpaceSwitcher` | frontend/js/spaces-find.js:476 |
 | `loadSpaces` | frontend/js/spaces-find.js:427 |
@@ -1192,14 +1192,14 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `paintStatusClock` | frontend/js/spaces-find.js:32 |
 | `paintStatusClockDetail` | frontend/js/spaces-find.js:69 |
 | `renderSpaceMenu` | frontend/js/spaces-find.js:342 |
-| `renderTemplateSettings` | frontend/js/spaces-find.js:680 |
-| `saveTemplateList` | frontend/js/spaces-find.js:625 |
+| `renderTemplateSettings` | frontend/js/spaces-find.js:682 |
+| `saveTemplateList` | frontend/js/spaces-find.js:627 |
 | `setActiveSpace` | frontend/js/spaces-find.js:198 |
 | `spaceIconChoice` | frontend/js/spaces-find.js:205 |
 | `spaceMenuOption` | frontend/js/spaces-find.js:233 |
-| `startEditingTemplate` | frontend/js/spaces-find.js:595 |
-| `stopEditingTemplate` | frontend/js/spaces-find.js:614 |
-| `templateRow` | frontend/js/spaces-find.js:639 |
+| `startEditingTemplate` | frontend/js/spaces-find.js:597 |
+| `stopEditingTemplate` | frontend/js/spaces-find.js:616 |
+| `templateRow` | frontend/js/spaces-find.js:641 |
 | `toggleSpaceHidden` | frontend/js/spaces-find.js:309 |
 | `updateCaptureSpaceLabel` | frontend/js/spaces-find.js:458 |
 
@@ -16155,7 +16155,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | band 4: below 600, the phone | frontend/css/07-whiteboard-misc.css:10272 |
 | band 4: five columns, and the fifth is a sheet | frontend/css/10-responsive.css:250 |
 | band 4: the settings sheet's head may wrap, but not be squashed | frontend/css/09-editor.css:1377 |
-| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19436 |
+| board rules out of the boot sheet (07-whiteboard-misc.css); the boards bundle loads this sheet. | frontend/css/library-lazy.css:19437 |
 | boot splash | frontend/css/00-tokens-shell.css:3295 |
 | callouts ("specialised boxes and frames") | frontend/css/05-sidebars-themes.css:1331 |
 | category rename / delete | frontend/css/04-chat-dock-appearance.css:2879 |
@@ -16296,13 +16296,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | space switcher (top bar) | frontend/css/07-whiteboard-misc.css:1852 |
 | spacious density (third option alongside comfortable/compact) | frontend/css/04-chat-dock-appearance.css:2002 |
 | status and foot | frontend/css/sketch-pad.css:520 |
-| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19300 |
+| sub-pages (DOCUMENTS_PLAN D14, documents-subpages.js; DESIGN.md "A list row with rows under it") | frontend/css/library-lazy.css:19301 |
 | tab navigation (Wave A; pill style inside the top bar in Wave L) | frontend/css/00-tokens-shell.css:2691 |
 | text inputs (§36B) | frontend/css/01-forms-settings.css:229 |
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:909 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5544 |
 | the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:684 |
-| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:19831 |
+| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:19832 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1626 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1313 |
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2566 |
@@ -16394,7 +16394,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the map is the tab, and its controls float over it | frontend/css/02-chat-graph.css:5015 |
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12511 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:8414 |
-| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19462 |
+| the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19463 |
 | the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1615 |
 | the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1791 |
 | the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:5158 |
@@ -16481,7 +16481,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/10-responsive.css | 640 |
 | frontend/css/agent-runs-lazy.css | 223 |
 | frontend/css/answer-foot-lazy.css | 299 |
-| frontend/css/appearance-panel-lazy.css | 368 |
+| frontend/css/appearance-panel-lazy.css | 400 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 402 |
 | frontend/css/atlas-lazy.css | 1468 |
@@ -16518,7 +16518,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 322 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 131 |
-| frontend/css/library-lazy.css | 19846 |
+| frontend/css/library-lazy.css | 19847 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/manual-lazy.css | 178 |
 | frontend/css/math-editor-lazy.css | 174 |
@@ -36710,7 +36710,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29717)
+## Tests (29718)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38578,7 +38578,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_glossary_b7.py | 7 |
 | tests/test_goal_agenda_l281.py | 4 |
 | tests/test_goal_finish_undo.py | 7 |
-| tests/test_goal_new_dialog.py | 7 |
+| tests/test_goal_new_dialog.py | 8 |
 | tests/test_goal_notes_l279.py | 9 |
 | tests/test_goal_remind_l292.py | 6 |
 | tests/test_goal_repeat_chat_l303.py | 9 |

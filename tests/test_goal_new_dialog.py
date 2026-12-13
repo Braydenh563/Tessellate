@@ -80,3 +80,11 @@ def test_a_goal_made_with_term_day_and_steps_round_trips(client):
 def test_a_goal_cannot_repeat(client):
     reply = client.post("/goals", json={"title": "x", "kind": "goal", "repeat": "daily"})
     assert reply.status_code == 422
+
+
+def test_a_close_button_in_a_sheet_built_later_still_closes_it():
+    #: Owner, 2026-12-13: the New goal x did nothing. Its sheet is built from a template on first open,
+    #: after the page bound its close buttons, so the closers are one delegated listener now.
+    find = frontend_text("spaces-find.js")
+    assert 'event.target.closest?.("[data-close-dialog]")' in find
+    assert 'document.querySelectorAll("[data-close-dialog]")' not in find

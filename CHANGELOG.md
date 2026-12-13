@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- A close button in a sheet built after the page loaded closes it (New goal's x and Cancel did nothing): one delegated listener replaces the per-button binding at load.
 - Fix CI: tests follow the Settings fold markup, the launcher hand-off mark and the Bin path; the feature link reads its words from help_surface, inside the composer boundary; the icon subset regenerated; two template comments shortened under the size cap.
 - Settings: on Personas, Learned, Web search, Account and Privacy the jump row sits under the pane's title bar instead of behind it (its tabs were covered on a phone), and Import files and Import a folder keep their gap.
 - Settings, General: the first group is named for what it holds (Bin, dates and chat history), and its date option reads Dates in search.

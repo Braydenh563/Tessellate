@@ -496,11 +496,13 @@ function initSpaceSwitcher() {
 
   // Cancel buttons. These were `onclick` attributes, which this app's CSP
   // refuses outright, so every one of them was dead markup.
-  for (const closer of document.querySelectorAll("[data-close-dialog]")) {
-    closer.addEventListener("click", () => {
-      $(closer.dataset.closeDialog)?.close();
-    });
-  }
+  //: One delegated listener, not one per button found at load: a sheet built later from its
+  //: template (New goal, owner 2026-12-13: "the x close button doesnt work") has closers that
+  //: were not in the page then. A busy dialog's capture-phase hold still stops the click first.
+  document.addEventListener("click", (event) => {
+    const closer = event.target.closest?.("[data-close-dialog]");
+    if (closer) $(closer.dataset.closeDialog)?.close();
+  });
 
   //: The forms are empty shells that give Enter something to submit; the click handlers below do the work.
   for (const id of ["space-create-form", "space-edit-form"]) $(id)?.addEventListener("submit", (event) => event.preventDefault());
