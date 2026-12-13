@@ -115,6 +115,57 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
     return "Each change of mind in your dated notes:\n\n" + "\n".join(f"- {line}" for line in lines)
 
 
+def _links(session: Session) -> list[dict]:
+    from tessellate.repo import relations as relations_repo
+
+    return [{"source": r.source_entry_id, "target": r.target_entry_id, "reason": r.reason, "created_at": r.created_at} for r in relations_repo.all_rows(session)]
+
+
+def _documents(session: Session) -> list[dict]:
+    from tessellate.repo import documents as documents_repo
+
+    return [{"id": d.id, "title": d.title, "file_type": d.file_type, "created_at": d.created_at, "updated_at": getattr(d, "updated_at", None),
+             "words": len((d.content or "").split())} for d in documents_repo.live(session, limit=200)]
+
+
+def _near(session: Session):  # noqa: ANN202
+    """The ids of notes near a phrase by meaning, through the app's own meaning search (None without one)."""
+    def near(text: str) -> list[int] | None:
+        from tessellate.search import search_manager
+
+        try:
+            found = search_manager.semantic_search(session, text, deps.get_embeddings(), limit=20)
+        except Exception:  # noqa: BLE001  # no embedder: the words alone match
+            return None
+        return [entry.id for entry, _score in found] if found else None
+
+    return near
+
+
+def record_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """A question read as a query over the notebook's records ("the last 12 notes I wrote", "every time I changed my
+    mind about X", "my decisions in December as a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75).
+    The event carries the rows as `result` for the layouts (`composer_query.published`)."""
+    engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
+    pool = None
+
+    def notes() -> list[dict]:
+        nonlocal pool
+        pool = pool if pool is not None else _notes(session)
+        return pool
+
+    fetch = composer_extra.composer_records.Fetch(notes=notes, goals=lambda: _goals(session), documents=lambda: _documents(session),
+                                                  links=lambda: _links(session), meaning=_near(session))
+    try:
+        res = engine.answer(question, now.date(), composer_extra.composer_sources.SOURCES, fetch)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the records reader failed")
+        return None
+    if res is None or not res.text:
+        return None
+    return [{"type": "answer", "delta": res.text, "records": True, "result": engine.published(res)}]
+
+
 def notebook_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
     """The answer to a question about the notebook's shape that rules can
     settle: the Patterns line ("what keeps coming up"), the dated changes of
@@ -176,6 +227,8 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
+    if (decided := record_events(session, typed, now=now)) is not None:
+        return decided
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
     #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388).
