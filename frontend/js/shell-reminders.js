@@ -742,8 +742,11 @@ function syncScrollEdges() {
     }
   }
   if (handled) return;
+  //: A hidden page keeps its strip's ground: its scroller keeps its place while hidden, and a strip cleared here
+  //: came back see-through for the frame before this deferred sync gave it back (the owner, 2026-12-13: "when
+  //: switching from library to notes tab, the subtab bar flickers"; measured transparent at 122ms, opaque at 135ms).
   for (const bar of document.querySelectorAll("[data-scrolled]")) {
-    bar.removeAttribute("data-scrolled");
+    if (!bar.closest(".tab-page.hidden")) bar.removeAttribute("data-scrolled");
   }
   //: And a tab you have just arrived on shows its bar whole, whatever the tab
   //: you left was scrolled to. `syncScrollEdges` already runs on a tab change
