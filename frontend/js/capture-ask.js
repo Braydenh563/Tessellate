@@ -25,9 +25,8 @@ const captureDocuments = new Set();
 //: rather than initialised, so that read threw `Cannot access
 //: 'captureStagedFiles' before initialization`, which aborted the rest of
 //: app.js: `initAuth` never ran, the splash never hid, and the app sat on
-//: its loading screen forever. Reported exactly that way, and caught by the
-//: boot guard added the same session, which is the only reason the cause was
-//: visible at all rather than being a silent hang.
+//: its loading screen forever. The boot guard added the same session caught
+//: it; without it the cause would have been a silent hang.
 //:
 //: `node --check` does not catch this: it is valid syntax and a runtime
 //: ordering fault. The lesson for anything similar: module-level state read
@@ -275,29 +274,21 @@ let evidenceChecksKnown = null;
 
 let evidenceViewCount = 0;
 
-//: **Pictures inside the answer** (INBOX 526): the model writes `[picture N]`
-//: (N = the note's prompt number, `.2` for its second picture); the token
-//: becomes a figure after its block. No token: a cited note whose pictures are
-//: the point gets one after its first citation. Three at most; run after the
-//: citations, on every surface that shows an answer.
+//: **Pictures inside the answer** (INBOX 526): the model writes `[picture N]` (N = the note's prompt number, `.2` for
+//: its second picture); the token becomes a figure after its block. No token: a cited note whose pictures are the
+//: point gets one after its first citation. Three at most; run after the citations, on every answer surface.
 const PICTURE_TOKEN = /\[picture (\d{1,3})(?:\.(\d{1,2}))?\]/gi;
 
-//: A live paint holds back a half-written token. Here, not in capture-ask-more:
-//: the live renderer below calls it synchronously, and a lazy stub answers a
-//: first call with a promise (Chat streaming before Notes was ever opened).
-//: **An answer starts at its first word** (L-chat-657, the owner: an empty band
-//: above the first line of a Chat card). A model that opens with a blank line
-//: or a zero-width character made `renderMarkdown` draw an empty first
-//: paragraph (a 23px line plus its 0.5rem margin, measured at 950px), and
-//: `.bubble-answer` is `pre-wrap`. Leading blank lines and invisible characters
-//: go before every render; a first line's own indent stays (a code block).
+//: **An answer starts at its first word** (L-chat-657): a leading blank line or zero-width mark drew an empty first
+//: paragraph (23px plus its margin, measured at 950px); a first line's own indent stays (a code block).
 function answerLead(text) {
   const s = String(text ?? "");
   const run = s.match(/^[\s​-‏⁠﻿]*/)[0];
   if (run.length === s.length) return "";
-  const nl = run.lastIndexOf("\n");
-  return nl < 0 ? s.replace(/^[​-‏⁠﻿]+/, "") : s.slice(nl + 1);
+  return run.lastIndexOf("\n") < 0 ? s.replace(/^[​-‏⁠﻿]+/, "") : s.slice(run.lastIndexOf("\n") + 1);
 }
+//: A live paint holds back a half-written token. Here, not in capture-ask-more: the live renderer below calls it
+//: synchronously, and a lazy stub answers a first call with a promise (Chat streaming before Notes was ever opened).
 function holdPictureTokens(text) {
   const clean = String(text ?? "").replace(PICTURE_TOKEN, "");
   const tail = clean.match(/\[[^\]\n]{0,14}$/);
@@ -306,9 +297,8 @@ function holdPictureTokens(text) {
 const FIGURES_MAX = 3;
 const PICTURE_ASK = /\b(picture|photo|image|screenshot|sketch|drawing|diagram|whiteboard|scan|show me|look(s|ed)? like)/i;
 
-//: **The answer, kept** (CHAT_PLAN B12): a note, a document, or a mind map
-//: of the notes it cites, from the ⋯ beside Copy; each goes on the undo
-//: stack. Built on first use in ask-compose.js (lazy).
+//: **The answer, kept** (CHAT_PLAN B12): a note, a document, or a mind map of the notes it cites, from the ⋯ beside
+//: Copy; each goes on the undo stack. Built on first use in ask-compose.js (lazy).
 let askKept = null;
 
 // Longer than the backend's own 120s per-chunk Ollama timeout (see the
@@ -361,12 +351,10 @@ function liveMarkdownRenderer(box, afterPaint = null) {
   let rendered = null;
   let timer = null;
   let lastRun = 0;
-  //: Finished blocks are drawn once and kept (`kept` is their markdown,
-  //: `keptCount` the nodes they made); a flush draws only the text after them
-  //: into a scratch box and swaps it for what followed, so its cost is the
-  //: open block, not the answer so far. Text that no longer starts with
-  //: `kept` (a held-back picture token) or a box emptied by someone else
-  //: starts over from the whole text.
+  //: Finished blocks are drawn once and kept (`kept` is their markdown, `keptCount` the nodes they made); a flush
+  //: draws only the text after them into a scratch box and swaps it for what followed, so its cost is the open block,
+  //: not the answer so far. Text that no longer starts with `kept` (a held-back picture token) or a box emptied by
+  //: someone else starts over from the whole text.
   let kept = "";
   let keptCount = 0;
   const draw = (text) => {

@@ -109,6 +109,7 @@ def _wait_for_quiet() -> None:
         try:
             busy = _busy()
         except Exception:  # noqa: BLE001  # no count to read: the settle alone stands
+            logger.debug("launch work: no request count to read, starting after the settle", exc_info=True)
             return
         if busy:
             quiet_since = now

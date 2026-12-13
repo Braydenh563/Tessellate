@@ -43,10 +43,13 @@ def test_scroll_top_button_hears_only_its_own_scroller():
 
 
 def test_the_constellation_reads_its_width_from_the_observer_entry():
-    js = frontend_text("dashboard.js")
-    resync = _between(js, "const resync = (entries) => {", "const observer = new ResizeObserver(resync);")
-    assert "entries?.[0]?.contentRect.width" in resync
-    assert resync.index("contentRect") < resync.index("holder.clientWidth")
+    #: The sketch's watch became a job on the shared observer (4ac6b039c): the read takes the entry's width
+    #: and the write falls back to `clientWidth` only when no entry reported one.
+    js = frontend_text("dash-art.js")
+    job = _between(js, "const sizeJob = {", "observeSize(holder, sizeJob);")
+    assert "contentRect.width" in job and "clientWidth" not in job
+    resync = _between(js, "const resync = (reported) => {", "const sizeJob = {")
+    assert "reported ?? holder.clientWidth" in resync
 
 
 def test_a_closed_select_menu_builds_no_rows_at_boot():

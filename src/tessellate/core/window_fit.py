@@ -263,7 +263,8 @@ class SnapWatch:
     def _style(self) -> int:
         try:
             return int(self.user32.GetWindowLongW(self.handle, -16)) & 0xFFFFFFFF
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001  # a closed or foreign window: -1 means "no style to mend"
+            logger.debug("app window: style unreadable, leaving the snap bits alone", exc_info=True)
             return -1
 
     def _ensure_style(self) -> bool:

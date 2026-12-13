@@ -28,8 +28,12 @@ def test_the_end_is_css_only_so_nothing_reads_layout_for_it():
     code = "\n".join(line for line in body.splitlines() if not line.strip().startswith("//"))
     for gone in ("toEnd", "atEnd", "getBoundingClientRect", "scrollLeft", "scrollWidth", "dash-refit", "contentvisibilityautostatechange"):
         assert gone not in code, gone
-    sized = frontend_text("dashboard.js").split("function sizeDashWidgets()", 1)[1].split("\n}\n", 1)[0]
-    assert "dash-refit" not in sized
+    #: Sizing became a read and a write on the shared observer (4ac6b039c): both halves are checked.
+    dash = frontend_text("dashboard.js")
+    sized = dash.split("function sizeDashWidgets(", 1)[1].split("\n}\n", 1)[0]
+    read = dash.split("sizeDashWidgets.read = function", 1)[1].split("\n};\n", 1)[0]
+    assert sized and read
+    assert "dash-refit" not in sized + read
 
 
 def test_the_grid_is_right_to_left_and_the_weeks_are_appended_newest_first():

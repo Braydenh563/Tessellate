@@ -397,17 +397,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `announce` | frontend/js/capture-ask.js:210 |
-| `answerLead` | frontend/js/capture-ask.js:294 |
-| `captureNeedsWords` | frontend/js/capture-ask.js:150 |
-| `holdPictureTokens` | frontend/js/capture-ask.js:301 |
-| `liveMarkdownRenderer` | frontend/js/capture-ask.js:359 |
-| `loadTemplates` | frontend/js/capture-ask.js:481 |
-| `noteSurfaceIfAny` | frontend/js/capture-ask.js:111 |
-| `noteTemplateText` | frontend/js/capture-ask.js:95 |
-| `pictureItems` | frontend/js/capture-ask.js:268 |
-| `stampDate` | frontend/js/capture-ask.js:88 |
-| `withTitle` | frontend/js/capture-ask.js:125 |
+| `announce` | frontend/js/capture-ask.js:209 |
+| `answerLead` | frontend/js/capture-ask.js:284 |
+| `captureNeedsWords` | frontend/js/capture-ask.js:149 |
+| `holdPictureTokens` | frontend/js/capture-ask.js:292 |
+| `liveMarkdownRenderer` | frontend/js/capture-ask.js:349 |
+| `loadTemplates` | frontend/js/capture-ask.js:469 |
+| `noteSurfaceIfAny` | frontend/js/capture-ask.js:110 |
+| `noteTemplateText` | frontend/js/capture-ask.js:94 |
+| `pictureItems` | frontend/js/capture-ask.js:267 |
+| `stampDate` | frontend/js/capture-ask.js:87 |
+| `withTitle` | frontend/js/capture-ask.js:124 |
 
 ### frontend/js/chat.js (25)
 
@@ -513,54 +513,54 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `attachBoardToChat` | frontend/js/chat-attach.js:255 |
+| `attachBoardToChat` | frontend/js/chat-attach.js:253 |
 | `attachChatFiles` | frontend/js/chat-attach.js:167 |
-| `attachDocumentToChat` | frontend/js/chat-attach.js:301 |
+| `attachDocumentToChat` | frontend/js/chat-attach.js:299 |
 | `attachImageFiles` | frontend/js/chat-attach.js:114 |
 | `attachLibraryFile` | frontend/js/chat-attach.js:209 |
-| `attachSelectionContext` | frontend/js/chat-attach.js:353 |
-| `attachedNotes` | frontend/js/chat-attach.js:406 |
-| `chatDeleteUndo` | frontend/js/chat-attach.js:1111 |
-| `chatDockMoreOpen` | frontend/js/chat-attach.js:868 |
-| `chatLeaveHeld` | frontend/js/chat-attach.js:1019 |
-| `chatTidyTyped` | frontend/js/chat-attach.js:920 |
-| `chatWriteRecord` | frontend/js/chat-attach.js:1140 |
-| `clearSelectionAttachment` | frontend/js/chat-attach.js:377 |
-| `closeChatDockMore` | frontend/js/chat-attach.js:908 |
+| `attachSelectionContext` | frontend/js/chat-attach.js:351 |
+| `attachedNotes` | frontend/js/chat-attach.js:404 |
+| `chatDeleteUndo` | frontend/js/chat-attach.js:1109 |
+| `chatDockMoreOpen` | frontend/js/chat-attach.js:866 |
+| `chatLeaveHeld` | frontend/js/chat-attach.js:1017 |
+| `chatTidyTyped` | frontend/js/chat-attach.js:918 |
+| `chatWriteRecord` | frontend/js/chat-attach.js:1138 |
+| `clearSelectionAttachment` | frontend/js/chat-attach.js:375 |
+| `closeChatDockMore` | frontend/js/chat-attach.js:906 |
 | `closeExtractPreview` | frontend/js/chat-attach.js:56 |
-| `closeNotePicker` | frontend/js/chat-attach.js:852 |
-| `deleteCurrentChat` | frontend/js/chat-attach.js:1085 |
-| `exportChatMarkdown` | frontend/js/chat-attach.js:1145 |
-| `flattenNoteMarkdown` | frontend/js/chat-attach.js:435 |
-| `followupMatches` | frontend/js/chat-attach.js:962 |
-| `newChatConversation` | frontend/js/chat-attach.js:1030 |
-| `noteLabel` | frontend/js/chat-attach.js:412 |
-| `noteNamePlain` | frontend/js/chat-attach.js:472 |
-| `notePickerColumns` | frontend/js/chat-attach.js:712 |
-| `notePickerEmpty` | frontend/js/chat-attach.js:676 |
-| `notePickerFacts` | frontend/js/chat-attach.js:522 |
-| `notePickerKeydown` | frontend/js/chat-attach.js:726 |
-| `notePickerOpen` | frontend/js/chat-attach.js:862 |
-| `notePickerPage` | frontend/js/chat-attach.js:693 |
-| `notePickerRoving` | frontend/js/chat-attach.js:702 |
-| `notePickerShape` | frontend/js/chat-attach.js:532 |
-| `notePickerUsedIn` | frontend/js/chat-attach.js:514 |
-| `openChatDockMore` | frontend/js/chat-attach.js:881 |
+| `closeNotePicker` | frontend/js/chat-attach.js:850 |
+| `deleteCurrentChat` | frontend/js/chat-attach.js:1083 |
+| `exportChatMarkdown` | frontend/js/chat-attach.js:1143 |
+| `flattenNoteMarkdown` | frontend/js/chat-attach.js:433 |
+| `followupMatches` | frontend/js/chat-attach.js:960 |
+| `newChatConversation` | frontend/js/chat-attach.js:1028 |
+| `noteLabel` | frontend/js/chat-attach.js:410 |
+| `noteNamePlain` | frontend/js/chat-attach.js:470 |
+| `notePickerColumns` | frontend/js/chat-attach.js:710 |
+| `notePickerEmpty` | frontend/js/chat-attach.js:674 |
+| `notePickerFacts` | frontend/js/chat-attach.js:520 |
+| `notePickerKeydown` | frontend/js/chat-attach.js:724 |
+| `notePickerOpen` | frontend/js/chat-attach.js:860 |
+| `notePickerPage` | frontend/js/chat-attach.js:691 |
+| `notePickerRoving` | frontend/js/chat-attach.js:700 |
+| `notePickerShape` | frontend/js/chat-attach.js:530 |
+| `notePickerUsedIn` | frontend/js/chat-attach.js:512 |
+| `openChatDockMore` | frontend/js/chat-attach.js:879 |
 | `openExtractPreview` | frontend/js/chat-attach.js:22 |
-| `openNotePicker` | frontend/js/chat-attach.js:814 |
-| `plainText` | frontend/js/chat-attach.js:450 |
-| `promptTitle` | frontend/js/chat-attach.js:1129 |
-| `releaseChatComposer` | frontend/js/chat-attach.js:980 |
-| `renderAttachments` | frontend/js/chat-attach.js:478 |
-| `renderBoardAttachments` | frontend/js/chat-attach.js:268 |
-| `renderDocumentAttachments` | frontend/js/chat-attach.js:314 |
+| `openNotePicker` | frontend/js/chat-attach.js:812 |
+| `plainText` | frontend/js/chat-attach.js:448 |
+| `promptTitle` | frontend/js/chat-attach.js:1127 |
+| `releaseChatComposer` | frontend/js/chat-attach.js:978 |
+| `renderAttachments` | frontend/js/chat-attach.js:476 |
+| `renderBoardAttachments` | frontend/js/chat-attach.js:266 |
+| `renderDocumentAttachments` | frontend/js/chat-attach.js:312 |
 | `renderFileAttachments` | frontend/js/chat-attach.js:218 |
 | `renderImageAttachments` | frontend/js/chat-attach.js:81 |
-| `renderSelectionAttachment` | frontend/js/chat-attach.js:382 |
-| `sendChatMessage` | frontend/js/chat-attach.js:928 |
-| `setActiveChoice` | frontend/js/chat-attach.js:458 |
-| `setNotePickerSource` | frontend/js/chat-attach.js:787 |
-| `syncChatPrivate` | frontend/js/chat-attach.js:1025 |
+| `renderSelectionAttachment` | frontend/js/chat-attach.js:380 |
+| `sendChatMessage` | frontend/js/chat-attach.js:926 |
+| `setActiveChoice` | frontend/js/chat-attach.js:456 |
+| `setNotePickerSource` | frontend/js/chat-attach.js:785 |
+| `syncChatPrivate` | frontend/js/chat-attach.js:1023 |
 
 ### frontend/js/sidebar-resize.js (19)
 
@@ -31115,7 +31115,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | Name | File:line |
 |---|---|
 | `_busy` | src/tessellate/core/afterunlock.py:96 |
-| `_run_all` | src/tessellate/core/afterunlock.py:120 |
+| `_run_all` | src/tessellate/core/afterunlock.py:121 |
 | `_wait_for_quiet` | src/tessellate/core/afterunlock.py:104 |
 | `arm` | src/tessellate/core/afterunlock.py:47 |
 | `armed` | src/tessellate/core/afterunlock.py:67 |
@@ -34128,14 +34128,14 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_user32` | src/tessellate/core/window_fit.py:183 |
 | `_wh` | src/tessellate/core/window_fit.py:199 |
 | `first_bounds` | src/tessellate/core/window_fit.py:122 |
-| `follow` | src/tessellate/core/window_fit.py:463 |
+| `follow` | src/tessellate/core/window_fit.py:464 |
 | `min_size_physical` | src/tessellate/core/window_fit.py:98 |
 | `monitor_work` | src/tessellate/core/window_fit.py:158 |
 | `oversized` | src/tessellate/core/window_fit.py:150 |
 | `refit_allowed` | src/tessellate/core/window_fit.py:143 |
 | `snap_style` | src/tessellate/core/window_fit.py:138 |
-| `start` | src/tessellate/core/window_fit.py:426 |
-| `wrap_calls` | src/tessellate/core/window_fit.py:409 |
+| `start` | src/tessellate/core/window_fit.py:427 |
+| `wrap_calls` | src/tessellate/core/window_fit.py:410 |
 
 ### src/tessellate/core/window_hook.py (4)
 

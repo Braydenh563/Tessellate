@@ -247,18 +247,16 @@ function renderFileAttachments() {
 let attachedBoards = [];
 let lastChatBoardAttachments = [];
 
-//: Four, matching `MAX_CHAT_DOCUMENTS`/`MAX_CHAT_FILES` and the server's own
+//: At most four boards, matching `MAX_CHAT_DOCUMENTS`/`MAX_CHAT_FILES` and the server's own
 //: `max_length=4`. An outline is capped at 3,000 characters server-side, so
 //: four maps is ~12k, the same ceiling one attached file already has.
-const MAX_CHAT_BOARDS = 4;
-
 function attachBoardToChat(id, name) {
   if (!id) return false;
   if (attachedBoards.some((b) => b.id === id)) {
     renderBoardAttachments();
     return true;
   }
-  if (attachedBoards.length >= MAX_CHAT_BOARDS) return false;
+  if (attachedBoards.length >= 4) return false;
   attachedBoards.push({ id, name: name || "Mind map" });
   renderBoardAttachments();
   announce(`Attached “${name || "mind map"}”. ${attachedBoards.length} map(s) attached.`);
@@ -1167,8 +1165,9 @@ async function exportChatMarkdown() {
 //: with nothing typed yet; "/" and "?", which are shortcuts (settings-wiring.js); a key while the "m" or "t" chord waits for
 //: its second key; a key already used (`defaultPrevented`); a key during composition. This listener runs in the capture phase, before
 //: settings-wiring.js's, so once the box has the focus that handler sees a person typing and leaves the key (the "m" and "t"
-//: chord keys are the box's on Chat, and still work on every other page).
-(() => {
+//: chord keys are the box's on Chat, and still work on every other page). Bound once Chat's template is built: before
+//: that there is no box to type into, and a capture listener still runs ahead of settings-wiring.js's bubble one.
+onSurface("chat", () => {
   function chatTypeTarget(event) {
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.keyCode === 229) return null;
     if (!event.key || [...event.key].length !== 1 || event.key === "/" || event.key === "?") return null;
@@ -1197,4 +1196,4 @@ async function exportChatMarkdown() {
     //: The caret goes after what is there, where the next character belongs (a focus by script keeps no caret).
     if (box.selectionStart === 0 && box.selectionEnd === 0 && box.value) box.setSelectionRange(box.value.length, box.value.length);
   }, true);
-})();
+});
