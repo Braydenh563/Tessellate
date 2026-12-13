@@ -996,3 +996,11 @@ def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")
     button = html[html.index('id="notes-view-cards"') :][:300]
     assert 'title="Cards: a gallery of whole notes, in columns on a wide window"' in button
+
+
+def test_answer_layouts_are_in_the_guide() -> None:
+    """Standing order 13 for L-chat-633: the cards and the table an answer draws are named in the Guide, with
+    the questions that draw them."""
+    text = " ".join((help_chat_text() + help_more_text()).split())
+    assert "Show me the last 12 notes I wrote draws them as cards" in text
+    assert "each card opens its note" in text and "with Copy and CSV in the table's bar" in text

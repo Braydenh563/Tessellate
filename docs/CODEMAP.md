@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9733, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14053, test files 4173, tests 29125, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9744, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14079, test files 4174, tests 29136, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
-## Frontend functions (9733)
+## Frontend functions (9744)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -8692,6 +8692,22 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `replyStatsPanel` | frontend/js/reply-kit.js:297 |
 | `replyTimelinePanel` | frontend/js/reply-kit.js:331 |
 
+### frontend/js/reply-layout.js (11)
+
+| Name | File:line |
+|---|---|
+| `cardsBody` | frontend/js/reply-layout.js:79 |
+| `el` | frontend/js/reply-layout.js:11 |
+| `figure` | frontend/js/reply-layout.js:17 |
+| `formatLayoutDate` | frontend/js/reply-layout.js:120 |
+| `noteButton` | frontend/js/reply-layout.js:20 |
+| `openNote` | frontend/js/reply-layout.js:18 |
+| `recordBody` | frontend/js/reply-layout.js:114 |
+| `replyLayoutPanel` | frontend/js/reply-layout.js:127 |
+| `tableBody` | frontend/js/reply-layout.js:46 |
+| `tilesBody` | frontend/js/reply-layout.js:29 |
+| `timelineBody` | frontend/js/reply-layout.js:103 |
+
 ### frontend/js/reveal-targets.js (21)
 
 | Name | File:line |
@@ -16423,7 +16439,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/quick-access-lazy.css | 105 |
 | frontend/css/quickadd-lazy.css | 35 |
 | frontend/css/recovery-lazy.css | 112 |
-| frontend/css/reply-kit-lazy.css | 968 |
+| frontend/css/reply-kit-lazy.css | 1036 |
 | frontend/css/reveal-lazy.css | 19 |
 | frontend/css/search-lazy.css | 160 |
 | frontend/css/semantic-notice-lazy.css | 18 |
@@ -17252,7 +17268,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14053)
+## Backend modules (14079)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -17671,6 +17687,30 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read` | src/tessellate/ai/answer_brevity.py:43 |
 | `shape_text` | src/tessellate/ai/answer_brevity.py:92 |
 | `shaped` | src/tessellate/ai/answer_brevity.py:109 |
+
+### src/tessellate/ai/answer_layout.py (19)
+
+| Name | File:line |
+|---|---|
+| `_cards` | src/tessellate/ai/answer_layout.py:91 |
+| `_cell` | src/tessellate/ai/answer_layout.py:57 |
+| `_columns` | src/tessellate/ai/answer_layout.py:76 |
+| `_dicts` | src/tessellate/ai/answer_layout.py:72 |
+| `_id` | src/tessellate/ai/answer_layout.py:63 |
+| `_record` | src/tessellate/ai/answer_layout.py:99 |
+| `_table` | src/tessellate/ai/answer_layout.py:85 |
+| `_table_lines` | src/tessellate/ai/answer_layout.py:118 |
+| `_text` | src/tessellate/ai/answer_layout.py:68 |
+| `_tiles` | src/tessellate/ai/answer_layout.py:81 |
+| `_timeline` | src/tessellate/ai/answer_layout.py:95 |
+| `cards` | src/tessellate/ai/answer_layout.py:45 |
+| `clean` | src/tessellate/ai/answer_layout.py:107 |
+| `event` | src/tessellate/ai/answer_layout.py:32 |
+| `plain` | src/tessellate/ai/answer_layout.py:133 |
+| `record` | src/tessellate/ai/answer_layout.py:53 |
+| `table` | src/tessellate/ai/answer_layout.py:41 |
+| `tiles` | src/tessellate/ai/answer_layout.py:37 |
+| `timeline` | src/tessellate/ai/answer_layout.py:49 |
 
 ### src/tessellate/ai/answer_trim.py (5)
 
@@ -22641,9 +22681,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1326 |
-| `_act_topic` | src/tessellate/ai/help_topics_more.py:1320 |
-| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1484 |
+| `_act_boards_topic` | src/tessellate/ai/help_topics_more.py:1338 |
+| `_act_topic` | src/tessellate/ai/help_topics_more.py:1332 |
+| `_slash_commands_topic` | src/tessellate/ai/help_topics_more.py:1496 |
 
 ### src/tessellate/ai/help_words.py (6)
 
@@ -26854,6 +26894,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `replied` | src/tessellate/api/chat_held.py:156 |
 | `shaped` | src/tessellate/api/chat_held.py:163 |
 
+### src/tessellate/api/chat_layout.py (5)
+
+| Name | File:line |
+|---|---|
+| `_cards` | src/tessellate/api/chat_layout.py:46 |
+| `_meta` | src/tessellate/api/chat_layout.py:39 |
+| `_table` | src/tessellate/api/chat_layout.py:30 |
+| `layout_events` | src/tessellate/api/chat_layout.py:74 |
+| `layout_for` | src/tessellate/api/chat_layout.py:62 |
+
 ### src/tessellate/api/chat_meta.py (3)
 
 | Name | File:line |
@@ -27299,10 +27349,12 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_web_pref_on` | src/tessellate/api/chat_web.py:72 |
 | `nothing_found_meta` | src/tessellate/api/chat_web.py:117 |
 
-### src/tessellate/api/conversation_drawn.py (2)
+### src/tessellate/api/conversation_drawn.py (4)
 
 | Name | File:line |
 |---|---|
+| `_layout` | src/tessellate/api/conversation_drawn.py:66 |
+| `_timeline` | src/tessellate/api/conversation_drawn.py:43 |
 | `chart_field` | src/tessellate/api/conversation_drawn.py:8 |
 | `panels_field` | src/tessellate/api/conversation_drawn.py:33 |
 
@@ -35934,7 +35986,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29125)
+## Tests (29136)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36012,6 +36064,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_answer_days_by_locale.py | 3 |
 | tests/test_answer_foot_b2.py | 13 |
 | tests/test_answer_foot_disclosure_1696.py | 2 |
+| tests/test_answer_layout_633.py | 9 |
 | tests/test_answer_length_l161.py | 6 |
 | tests/test_answer_never_folded.py | 16 |
 | tests/test_answer_not_right_e59.py | 8 |
@@ -38306,7 +38359,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_malloc_arena_cap.py | 2 |
 | tests/test_manage_lists_504.py | 5 |
 | tests/test_manual_entry_points.py | 3 |
-| tests/test_manual_parity.py | 49 |
+| tests/test_manual_parity.py | 50 |
 | tests/test_manual_print_output.py | 2 |
 | tests/test_map_actions_clear_of_label.py | 1 |
 | tests/test_map_add_speed.py | 10 |
@@ -39721,7 +39774,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_uax_probes_x_1114.py | 4 |
 | tests/test_ui_1017b.py | 7 |
 | tests/test_ui_batch_726.py | 13 |
-| tests/test_ui_recipes.py | 338 |
+| tests/test_ui_recipes.py | 339 |
 | tests/test_ui_signatures.py | 2 |
 | tests/test_ui_state.py | 7 |
 | tests/test_ui_state_hold.py | 1 |
