@@ -47,6 +47,8 @@ def test_theme_repaint_does_not_flush_style_in_the_click() -> None:
 
 
 def test_no_root_class_suppresses_every_transition() -> None:
+    """Source text: a restyle count is timing, so the shape is pinned. A root class over `*` restyles
+    every element when it goes on and again when it comes off (L-general-537)."""
     css = "".join(p.read_text() for p in (Path(__file__).resolve().parents[1] / "frontend" / "css").glob("*.css"))
     assert "theme-switching" not in css
 
