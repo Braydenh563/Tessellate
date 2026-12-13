@@ -1155,7 +1155,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
 .chat-dock-controls select {
   appearance: none;
-  -webkit-appearance: none;
   /* Room on the right for the caret below, which is painted rather than laid
      out: a real element would have to be inserted into every select in the
      strip, including the one built at runtime for skills. */

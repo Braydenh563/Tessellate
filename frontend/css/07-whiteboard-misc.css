@@ -2959,7 +2959,6 @@ dialog[data-panel-moved]::backdrop {
   --wb-range-thumb: 0.9rem;
   height: 2.25rem;
   background: transparent;
-  -webkit-appearance: none;
   appearance: none;
 }
 .whiteboard-floating-panel input[type="range"]::-webkit-slider-runnable-track,
@@ -2976,7 +2975,6 @@ dialog[data-panel-moved]::backdrop {
 }
 .whiteboard-floating-panel input[type="range"]::-webkit-slider-thumb,
 .graph-controls-body input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
   appearance: none;
   width: var(--wb-range-thumb);
   height: var(--wb-range-thumb);
@@ -4199,7 +4197,6 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .doc-list-tick,
 .entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only):not(:where(.cm-md-task)) {
   appearance: none;
-  -webkit-appearance: none;
   width: var(--target-min);
   height: var(--target-min);
   min-width: var(--target-min);
