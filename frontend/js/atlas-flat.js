@@ -272,7 +272,12 @@
     const f = atlasTailCalm.flat;
     if (!buddy || buddy.id !== "nm-buddy" || f.ready || f.job || f.soonAt) return;
     const idle = globalThis.requestIdleCallback || ((fn) => setTimeout(fn, 200));
-    f.soonAt = idle(() => {
+    //: **The look is made on a clean page** (the owner's lag log, graph tab: `bundle.js TimerHandler:setTimeout 104ms
+    //: (forced layout 80ms)`; at 4x an idle callback here measured 109ms with 68ms forced): `still` asks the figure's
+    //: animations, which flushes the style of whatever the app wrote since (the graph's arrival, a list drawn), and the
+    //: draw reads every part. `nmb.afterClean` runs it in a frame's own update after its layout, and gives the look up
+    //: to the one-second retry when the page is still being written (`soonAt` holds the place meanwhile).
+    const look = () => {
       f.soonAt = 0;
       if (!atlasTailCalm.rest.on || f.ready || f.job || atlasTailCalm.scroll.on) return;
       //: A blink or the entrance still running, or a pointer passing (`data-atlas-pass`, L-ui-modernisation-367: drawn
@@ -281,6 +286,14 @@
       //: second, `still` was a style flush a second for the spell's minutes. Its class is looked at, not its animations.
       if (/\bnmb-act-/.test(buddy.className) || !f.still(buddy) || document.documentElement.hasAttribute("data-atlas-pass")) f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000);
       else f.prepare(buddy);
+    };
+    const retry = () => (f.soonAt = setTimeout(() => (f.soonAt = 0, f.soon(buddy)), 1000));
+    f.soonAt = idle(() => {
+      if (!atlasTailCalm.rest.on || f.ready || f.job || atlasTailCalm.scroll.on) return void (f.soonAt = 0);
+      if (typeof nmb === "object" && nmb.afterClean) {
+        f.soonAt = -1;
+        nmb.afterClean(look, 6, retry);
+      } else look();
     }, { timeout: 1000 });
   };
   //: Swap: the picture in, the live parts out of the render tree (`data-atl-flat`, the CSS), while `holding()` still says so.

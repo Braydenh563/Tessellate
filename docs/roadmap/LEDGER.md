@@ -8,7 +8,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
-| graph | 0 | 1 | 0 | 0 | 0 | 1 |
+| graph | 0 | 3 | 0 | 0 | 0 | 3 |
 | chat | 0 | 2 | 0 | 0 | 0 | 2 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -16,11 +16,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 7 | 0 | 0 | 2 | 7 |
-| all | 0 | 11 | 0 | 0 | 3 | 11 |
+| general | 0 | 8 | 0 | 0 | 2 | 8 |
+| all | 0 | 14 | 0 | 0 | 3 | 14 |
 
 ## graph
 - [ ] **L-graph-87** `graph` open, S: Arc at 1280x800 and Spread 80 or more still opens floored: the fit is taken after the left panel's 190px and a 200px end-label margin; measure whether a smaller end margin lifts Spread 80 over 0.25. From audit lane S2, 2026-12-13. Evidence: frontend/js/graph-layout.js:628 (edge 200 off a width already short of the 190px left inset), Arc 41 notes 1280x800: Spread 80 fits at 0.229 and Spread 100 at 0.18, both under ARC_WHOLE_FIT 0.25, so they open at 0.45 with 25 and 21 of 41 dots clear
+- [ ] **L-graph-88** `graph` open, M: Graph idle redraw: find the real caller of gcRequestDraw (card box pointermove resets selfFrames, uncapped namesOnly self-request, gcDrawLabels.frame in graph-canvas-overlays.js) with a real-mouse Windows repro. From owner Windows lag log v0.8.0, graph tab. Evidence: frontend/js/graph-canvas-card.js:115, 61 gcRequestDraw calls/s not reproduced in headless Chromium
+- [ ] **L-graph-89** `graph` open, M: Graph resize bursts: the forced layout is the frame's own layout (moving the dock token write to the next frame or reading the fit boxes before gcResize only moved it to the next reader); the fix is one fewer writer ahead of the canvas observer, and a warm that does not finish all bands in one draw after a resize (gcWarmFinish 8 bands, 150 to 250 ms). From L-general-535 resize sweep, graph part (coordinator note 2026-12-13). Evidence: frontend/js/graph-canvas.js:1094 observer, frontend/js/graph-canvas-motion.js:151 gcFitInsets, 1440 to 720 x20 at 4x: 6 to 11 forced layouts of 90 to 185 ms land on whichever reader comes first
 
 ## chat
 - [ ] **L-chat-652** `chat` open, M: The every-kind 'what do I have on X' list answers before the notes' own readers, so the card and note sentences go unsaid (lane P). From audit lane X 2026-12-13. Evidence: src/tessellate/ai/composer_kinds.py:503 about(); tests/test_composer_classes_1026b.py M 'what do I have on the exam cards', P 'what do I have on round robin' red since 4bf2b821
@@ -48,6 +50,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-541** `general` open, M: revealTab writes tabIndex then reads layout: defer the write to afterFrames. From lane LG dashboard. Evidence: navigation.js:861 revealTab tabIndex write flush 13ms
 - [ ] **L-general-542** `general` open, M: Owner's Windows lag frames (1345ms, begin 151ms, onload 94 to 106ms, keyup 246ms) not reproduced headless: needs a real-GPU trace. From lane LG dashboard. Evidence: owner log: frame 1345ms, begin 151ms forced, ask-history.js onload 94ms, settings-data.js onload 106ms, keyup after 246ms; headless 42-note 4x run shows begin 45ms, no onload reads
 - [ ] **L-general-543** `general` open, M: Resize: the RO fit job pays a second layout after the window-resize jobs' writes; graph canvas rect reads and gcLayerBand (graph agent). From L-general-535 resize probe 2026-12-13. Evidence: scratchpad/ui-sweeps/resizeburst.js STACKS=1: Notes forced 107 ms of which fitDock clientWidth 61 (second layout after the tab strip's writes), tabContentWidth 72, edgeFadeRead 33; Graph bundle getBoundingClientRect 355 ms, gcLayerBand drawImage
+- [ ] **L-general-544** `general` open, M: Companion follow observer callback reads boxes after same-frame writes: batch its reads before writes. From owner Windows lag log v0.8.0, ResizeObserverCallback 76ms. Evidence: frontend/js/avatars-travel.js:14, nmbFollow.observer 20-110ms, forced layout up to 75ms at 4x
 
 ## Owner calls
 

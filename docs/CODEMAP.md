@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9784, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14459, test files 4230, tests 29510, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9784, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14459, test files 4231, tests 29515, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9784)
 
@@ -6187,7 +6187,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:402 |
+| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:403 |
 | `gcDraw` | frontend/js/graph-canvas-frame.js:113 |
 | `gcDrawEdges` | frontend/js/graph-canvas-frame.js:268 |
 | `gcDrawUnder` | frontend/js/graph-canvas-frame.js:87 |
@@ -6197,7 +6197,7 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcLineInk` | frontend/js/graph-canvas-frame.js:66 |
 | `gcOverEdges` | frontend/js/graph-canvas-frame.js:250 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
-| `gcTreePath` | frontend/js/graph-canvas-frame.js:544 |
+| `gcTreePath` | frontend/js/graph-canvas-frame.js:545 |
 
 ### frontend/js/graph-canvas-legend.js (16)
 
@@ -6224,42 +6224,42 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcAimNodes` | frontend/js/graph-canvas-motion.js:528 |
+| `gcAimNodes` | frontend/js/graph-canvas-motion.js:529 |
 | `gcAutoFitTurnedOn` | frontend/js/graph-canvas-motion.js:194 |
 | `gcBalanceFit` | frontend/js/graph-canvas-motion.js:25 |
 | `gcBornAlpha` | frontend/js/graph-canvas-motion.js:256 |
-| `gcCameraStill` | frontend/js/graph-canvas-motion.js:647 |
-| `gcCoolGap` | frontend/js/graph-canvas-motion.js:567 |
-| `gcCooling` | frontend/js/graph-canvas-motion.js:548 |
-| `gcDotR` | frontend/js/graph-canvas-motion.js:382 |
-| `gcDotScale` | frontend/js/graph-canvas-motion.js:376 |
-| `gcDrawHeld` | frontend/js/graph-canvas-motion.js:589 |
-| `gcDrawLeaving` | frontend/js/graph-canvas-motion.js:322 |
-| `gcDrawLeavingLines` | frontend/js/graph-canvas-motion.js:312 |
-| `gcDrawTick` | frontend/js/graph-canvas-motion.js:558 |
-| `gcEaseOut` | frontend/js/graph-canvas-motion.js:347 |
-| `gcFadeStep` | frontend/js/graph-canvas-motion.js:448 |
-| `gcFadeToward` | frontend/js/graph-canvas-motion.js:435 |
+| `gcCameraStill` | frontend/js/graph-canvas-motion.js:648 |
+| `gcCoolGap` | frontend/js/graph-canvas-motion.js:568 |
+| `gcCooling` | frontend/js/graph-canvas-motion.js:549 |
+| `gcDotR` | frontend/js/graph-canvas-motion.js:383 |
+| `gcDotScale` | frontend/js/graph-canvas-motion.js:377 |
+| `gcDrawHeld` | frontend/js/graph-canvas-motion.js:590 |
+| `gcDrawLeaving` | frontend/js/graph-canvas-motion.js:323 |
+| `gcDrawLeavingLines` | frontend/js/graph-canvas-motion.js:313 |
+| `gcDrawTick` | frontend/js/graph-canvas-motion.js:559 |
+| `gcEaseOut` | frontend/js/graph-canvas-motion.js:348 |
+| `gcFadeStep` | frontend/js/graph-canvas-motion.js:449 |
+| `gcFadeToward` | frontend/js/graph-canvas-motion.js:436 |
 | `gcFitInsets` | frontend/js/graph-canvas-motion.js:148 |
-| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:616 |
-| `gcGlideStep` | frontend/js/graph-canvas-motion.js:597 |
-| `gcHoverChanged` | frontend/js/graph-canvas-motion.js:355 |
-| `gcHoverGrow` | frontend/js/graph-canvas-motion.js:386 |
-| `gcHoverStep` | frontend/js/graph-canvas-motion.js:394 |
-| `gcLitAlpha` | frontend/js/graph-canvas-motion.js:441 |
+| `gcGlideFinish` | frontend/js/graph-canvas-motion.js:617 |
+| `gcGlideStep` | frontend/js/graph-canvas-motion.js:598 |
+| `gcHoverChanged` | frontend/js/graph-canvas-motion.js:356 |
+| `gcHoverGrow` | frontend/js/graph-canvas-motion.js:387 |
+| `gcHoverStep` | frontend/js/graph-canvas-motion.js:395 |
+| `gcLitAlpha` | frontend/js/graph-canvas-motion.js:442 |
 | `gcMarkLeaving` | frontend/js/graph-canvas-motion.js:276 |
-| `gcNoteDrawCost` | frontend/js/graph-canvas-motion.js:489 |
+| `gcNoteDrawCost` | frontend/js/graph-canvas-motion.js:490 |
 | `gcOverlayBoxes` | frontend/js/graph-canvas-motion.js:120 |
 | `gcRefitForPanels` | frontend/js/graph-canvas-motion.js:186 |
-| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:669 |
-| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:699 |
-| `gcSmooth` | frontend/js/graph-canvas-motion.js:430 |
-| `gcTabHidden` | frontend/js/graph-canvas-motion.js:638 |
-| `gcTickDraw` | frontend/js/graph-canvas-motion.js:572 |
-| `gcTickSettles` | frontend/js/graph-canvas-motion.js:555 |
-| `gcTickSnaps` | frontend/js/graph-canvas-motion.js:493 |
+| `gcRequestDraw` | frontend/js/graph-canvas-motion.js:670 |
+| `gcRequestMinimapFrame` | frontend/js/graph-canvas-motion.js:700 |
+| `gcSmooth` | frontend/js/graph-canvas-motion.js:431 |
+| `gcTabHidden` | frontend/js/graph-canvas-motion.js:639 |
+| `gcTickDraw` | frontend/js/graph-canvas-motion.js:573 |
+| `gcTickSettles` | frontend/js/graph-canvas-motion.js:556 |
+| `gcTickSnaps` | frontend/js/graph-canvas-motion.js:494 |
 | `gcTweenFromPrior` | frontend/js/graph-canvas-motion.js:209 |
-| `gcUnframed` | frontend/js/graph-canvas-motion.js:665 |
+| `gcUnframed` | frontend/js/graph-canvas-motion.js:666 |
 
 ### frontend/js/graph-canvas-overlays.js (23)
 
@@ -16475,7 +16475,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/nav-history-lazy.css | 169 |
 | frontend/css/objmove-lazy.css | 186 |
 | frontend/css/offline-split-lazy.css | 71 |
-| frontend/css/panel-movable-lazy.css | 226 |
+| frontend/css/panel-movable-lazy.css | 232 |
 | frontend/css/plain-head-lazy.css | 17 |
 | frontend/css/popup-anatomy-lazy.css | 185 |
 | frontend/css/questions-lazy.css | 103 |
@@ -36504,7 +36504,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29510)
+## Tests (29515)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38739,6 +38739,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_lag_forced_layout_1560.py | 7 |
 | tests/test_lag_forced_layout_1575.py | 4 |
 | tests/test_lag_forced_layout_1591.py | 5 |
+| tests/test_lag_graph_lg.py | 5 |
 | tests/test_lag_has_library_1716.py | 4 |
 | tests/test_lag_icon_picker_1726.py | 7 |
 | tests/test_lag_idle_cause_240.py | 5 |
@@ -41166,12 +41167,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:889 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4350 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4095 |
-| Needs hardware | docs/roadmap/LEDGER.md:56 |
+| Needs hardware | docs/roadmap/LEDGER.md:59 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:52 |
+| Owner calls | docs/roadmap/LEDGER.md:55 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4267 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3984 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4418 |
@@ -41353,7 +41354,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:62 |
+| Plan session briefs | docs/roadmap/LEDGER.md:65 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:618 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2565 |
@@ -41414,26 +41415,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4120 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:25 |
-| chat | docs/roadmap/LEDGER.md:78 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:162 |
-| documents | docs/roadmap/LEDGER.md:31 |
-| documents | docs/roadmap/LEDGER.md:102 |
-| general | docs/roadmap/LEDGER.md:43 |
+| chat | docs/roadmap/LEDGER.md:27 |
+| chat | docs/roadmap/LEDGER.md:81 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:165 |
+| documents | docs/roadmap/LEDGER.md:33 |
+| documents | docs/roadmap/LEDGER.md:105 |
+| general | docs/roadmap/LEDGER.md:45 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:66 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:174 |
+| graph | docs/roadmap/LEDGER.md:69 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:177 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4112 |
-| mindmap | docs/roadmap/LEDGER.md:34 |
-| mindmap | docs/roadmap/LEDGER.md:114 |
-| timeline | docs/roadmap/LEDGER.md:38 |
-| timeline | docs/roadmap/LEDGER.md:138 |
-| ui-modernisation | docs/roadmap/LEDGER.md:36 |
-| ui-modernisation | docs/roadmap/LEDGER.md:126 |
-| whiteboard | docs/roadmap/LEDGER.md:29 |
-| whiteboard | docs/roadmap/LEDGER.md:90 |
-| world-class | docs/roadmap/LEDGER.md:40 |
-| world-class | docs/roadmap/LEDGER.md:150 |
+| mindmap | docs/roadmap/LEDGER.md:36 |
+| mindmap | docs/roadmap/LEDGER.md:117 |
+| timeline | docs/roadmap/LEDGER.md:40 |
+| timeline | docs/roadmap/LEDGER.md:141 |
+| ui-modernisation | docs/roadmap/LEDGER.md:38 |
+| ui-modernisation | docs/roadmap/LEDGER.md:129 |
+| whiteboard | docs/roadmap/LEDGER.md:31 |
+| whiteboard | docs/roadmap/LEDGER.md:93 |
+| world-class | docs/roadmap/LEDGER.md:42 |
+| world-class | docs/roadmap/LEDGER.md:153 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2733 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2784 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2891 |

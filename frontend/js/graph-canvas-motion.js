@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_DIM_ALPHA, gcCurvedLinks, gcEdgePath, gcStill, gcTab, gcTreeFrameNodes } = GC;
+  const { GC_DIM_ALPHA, gcCurvedLinks, gcStill, gcTab, gcTreeFrameNodes } = GC;
 
   const GC_HOVER_GROW = 3;         // half the gap from a core to its own halo
 
@@ -290,7 +290,8 @@
       const b = edge.target;
       if (!a || !b || !(goneIds.has(a.id) || goneIds.has(b.id))) continue;
       if (!Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
-      gcEdgePath(lines, a, b, curved);
+      //: Read at the call: graph-canvas-overlays.js, which puts it in GC, loads after this file.
+      GC.gcEdgePath(lines, a, b, curved);
       lineCount += 1;
     }
     s.leaving = {
