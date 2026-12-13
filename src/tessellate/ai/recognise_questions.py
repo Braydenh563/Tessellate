@@ -600,4 +600,4 @@ STALE_TIME_WORD = lazy_compile(
     r"this (?:morning|afternoon|evening|weekend|week|month))\b", re.I)
 THAT_TIME_WORD = lazy_compile(r"\b(?:tonight|this (?:morning|afternoon|evening|weekend|week|month))\b", re.I)
 AT_THE_TIME_WORD = lazy_compile(r"\b(?:right now|at the moment|these days)\b", re.I)
-DROPPED_NOW_WORD = lazy_compile(r"^(?:now|today)\b,?\s+|\s+\b(?:today|currently)\b(?=\W|$)|^currently\s+", re.I)
+DROPPED_NOW_WORD = lazy_compile(r"^(?:now|today)\b,?\s+|\s+\b(?:today|currently)\b(?=\W|$)|^currently\s+|\s+now(?=[.!?]*$)", re.I)

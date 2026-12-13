@@ -75,7 +75,8 @@ def test_a_now_is_dated(client, notebook):
     assert "you are spending the weekend" not in text
     assert "On 1 November, you" in text
     assert "you were spending the weekend relaxing" in text
-    assert "haven't" in text and "havent" not in text
+    #: The apostrophe is put back; since the owner's 2026-12-13 report the old "haven't" is also said then: "hadn't".
+    assert "hadn't" in text and "havent" not in text and "hadnt" not in text
 
 
 def test_filler_and_dangling_for(client, notebook):

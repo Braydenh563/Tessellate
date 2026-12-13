@@ -33,6 +33,7 @@ from tessellate.ai.composer_digest_sentences import (
 )
 from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
+    said_then,
     _FINITE,
     _REPORTS,
     _WE,
@@ -718,6 +719,10 @@ def _lines(out: _Out, facts: list[Fact], limit: int, skip: set[tuple] | None = N
         #: above it was made from the same later note).
         before = max((d for d in seen_days if written and d < written), default=None)
         said, line_body, heading = _line_of(label, held, i, weave, by_day, days, before, last == held[0].view.id)
+        if (label in days or label == PHRASES["also"]) and not heading and composer_stale.stale(said, written, by_day or _TODAY.get()):
+            #: "**4 November:** Now you are spending ..." says its day, and "**Also:**" follows a line that did:
+            #: its moment is said as that day's ("Right now you are on chapter 4" of a note weeks old).
+            said = line_body = composer_stale.natural(composer_stale.as_then(said, written, by_day or _TODAY.get(), _backshift))
         last = held[0].view.id
         if written:
             seen_days.append(written)
@@ -1210,7 +1215,7 @@ def _opening_line(members, facts: list[Fact], today: date, topic: str) -> tuple[
 
 
 #: A line that already says when ("on Monday", "yesterday", "last week").
-_SAYS_WHEN = lazy_compile(r"\b(?:(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday|today|tonight|last (?:week|month|night|weekend)|this (?:week|morning)|\w+ ago)\b|^(?:back )?in \w+,", re.I)
+_SAYS_WHEN = lazy_compile(r"\b(?:(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday|today|tonight|last (?:week|month|night|weekend)|this (?:week|morning)|\w+ ago)\b|^(?:back )?in \w+,|^(?:on|in the week of) \d{1,2} \w+", re.I)
 #: A past-tense line that is not an event: a taste or a report ("you liked
 #: pasta", "you mentioned that ...").
 _NOT_AN_EVENT = lazy_compile(
@@ -1719,3 +1724,37 @@ def _title_is_subject(f: Fact, stems: set[str]) -> bool:
 def _chosen_members(question: str, members, kind: str):  # noqa: ANN001
     """The notes an overview counts: the ones the frame does not call loosely related."""
     return _counted_groups(question, members, kind)[1] or members
+
+
+_LATEST_ON = lazy_compile(r"\b(?:latest|newest|update) (?:on|about|with|for)\s+(?:my |the )?(?P<x>.+?)\W*$", re.I)
+
+
+def _titled_as_asked(question: str, view) -> bool:  # noqa: ANN001
+    """Whether a "latest on X" ask types `view`'s title as X, word for word ("Uni is done!! :D")."""
+    found = _LATEST_ON.search(question or "")
+    #: A title the note was given, or its heading: "Uni is done!! :D" opens its own body, so the view reads it
+    #: as the first line rather than a heading.
+    own = getattr(view, "titled", False) or str(view.note.get("title") or "").strip()
+    title = re.sub(r"^(?:my|the)\s+", "", str(view.title or ""), flags=re.I) if own else ""
+    return bool(found and title and re.findall(r"[a-z0-9]+", found.group("x").lower()) == re.findall(r"[a-z0-9]+", title.lower()))
+
+
+def _latest_on_named(out: _Out, lead: Fact, facts: list[Fact], today: date) -> None:
+    """"What is the latest on Uni is done!! :D?": that note first, by what it says rather than its title said
+    back, led by its day; then the notes written since that speak to it, oldest first, each led by its day
+    (the owner, 2026-12-13)."""
+    title = re.findall(r"[a-z0-9]+", str(lead.view.title or "").lower())
+    own = sorted((f for f in facts if f.view.id == lead.view.id), key=lambda f: f.sentence.order)
+    said = [f for f in own if (w := re.findall(r"[a-z0-9]+", f.body.lower())) != title[:len(w)]] or own[:1]
+    line, body = said_then(said[0].view, said[0].body, today)
+    out.lines.append(line)
+    out.rows.append(_row(body, said[0]))
+    _lines(out, said[1:], 1)
+    newer: dict[int, Fact] = {}
+    for f in sorted(facts, key=lambda f: (f.view.written or date.min, f.sentence.order)):
+        if f.view.written and lead.view.written and f.view.written > lead.view.written:
+            newer.setdefault(f.view.id, f)
+    for f in list(newer.values())[:2]:
+        line, said = said_then(f.view, f.body, today)
+        out.lines.append(line)
+        out.rows.append(_row(said, f))

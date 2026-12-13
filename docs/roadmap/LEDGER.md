@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 2 | 0 | 2 |
-| chat | 0 | 36 | 0 | 0 | 0 | 36 |
+| chat | 0 | 37 | 0 | 0 | 0 | 37 |
 | whiteboard | 0 | 1 | 0 | 1 | 0 | 1 |
 | documents | 0 | 3 | 0 | 0 | 0 | 3 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 1 | 0 | 0 | 2 | 1 |
 | general | 0 | 26 | 0 | 0 | 0 | 26 |
-| all | 0 | 73 | 0 | 3 | 2 | 73 |
+| all | 0 | 74 | 0 | 3 | 2 | 74 |
 
 ## graph
 - [ ] **L-graph-60** `graph` open, M: Links still fall under 3:1 against the ground, worst with Colour by Age (WCAG 1.4.11; L-graph-38 re-verified). From deep audit 2026-12-12 graph (med, a11y, run). Evidence: gcSetStroke graph-canvas-frame.js:22, gcInkAlpha :39. Screenshot scan at rest, default settings, 1440x900, dpr 1, best contrast across each line, median of 3 scans per line: 40 notes light 11 of 66 under 3:1 (min 2.07), dark 19 of 65 under 3:1 (min 2.09, p25 2.97); Colour by Age light 22 of 65 under 3:1 (p25 1.61, min 1.36: pale blue lines, seen in the screenshot); 2,000 notes light 79 of 3,640 under 3:1 (median 3.71). L-graph-38 was closed at min 3.03 and 3.11; a one-pixel antialiased line reads low in a screenshot, so treat the category numbers as an upper bound on the gap and the Age numbers as real. Fix class: line ink computed against the ground for every colour rule, with a pixel test per rule and theme. Effort M
@@ -58,6 +58,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-544** `chat` open, S: AI audit 22 (low, bug): A dragged companion does not stay where it was dropped. Fix: Not sure this is a bug: it may snap to edges by design. If so, the drop should show the snap. From deep audit AI 2026-12-12 row 22. Evidence: Drag toward (600, 400) ended at x=13; after reload at (1164, 39).
 - [ ] **L-chat-545** `chat` open, S: AI audit 23 (low, a11y): Small targets in Ask and web results. Fix: 24 px minimum on desktop, 44 on touch, as one lint. From deep audit AI 2026-12-12 row 23. Evidence: AI switch 32x18; Pinned-only 32x18; history Clear 84x32, Close 44x32, pin and delete 40x40 on phone; web result titles 244x18; sidebar resize handle 11 px wide. (Citations and the reply-by chip are in L-chat-505.)
 - [ ] **L-chat-547** `chat` open, S: AI audit 25 (low, ux): Ask and Chat leak into each other. Fix: One name for follow-ups; Ask history holds Ask questions. From deep audit AI 2026-12-12 row 25. Evidence: Ask's "Ask again" chips list questions typed in Chat; a "New chat" button shows in Ask; Ask says "ASK NEXT:" where Chat says "Next:".
+- [ ] **L-chat-559** `chat` open, S: Composer: 'summarise my fitness notes' over a Fitness and a Courses & Study note says 'You have two notes in Courses & Study' (_this_category names the first of tied categories). From audit lane tn, 2026-12-13. Evidence: composer_digest.py:1646 Counter.most_common ties to the first view; repro: the owner's two 12-13 notes (Fitness, Courses & Study), 'summarise my fitness notes'
 
 ## whiteboard
 - [ ] **L-whiteboard-109** `whiteboard` owner-call, M: med, bug (open, re-verified: WHITEBOARD_PLAN row 7): a stroke or shape drawn while the server cannot be reached is thrown away and never sent again, and the toast says Retrying. Fix the class: board writes go through an outbox, the item stays drawn as unsaved and is replayed, the copy says what happened. From deep audit 2026-12-12 (whiteboard, owner-requested). Evidence: run: o1.js, non-GET /whiteboard/ requests aborted: a rectangle drawn offline leaves wbState.sketches 0 and the toast 'Couldn't save that drawing: Can't reach Tessellate. Retrying…'; 6 s after the route is restored the server still has 0 sketches and no retry control is offered; a drag goes back with 'Couldn't save the move: the item went back where it was'. frontend/js/whiteboard-strokes.js:256, frontend/js/whiteboard-caps.js:403, frontend/js/status-banners.js:85, docs/roadmap/WHITEBOARD_PLAN.md:1213. From deep-audit-board-1212. Owner call (lane D, 2026-12-12): the quick-note outbox cannot be reused (keyed on entries and client_key, flushed through /entries); a board outbox needs server idempotency (a client_key on sketches and objects, or a replay after a lost response draws twice), a render path for unsaved items and undo and id-remap rules for replayed items. Recommendation: build it as one M-L step with a client_key column on whiteboard rows; decide whether unsaved items survive a reload (IndexedDB) or only the tab.

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Ask: a note's "now" is said as of the day it was written ("On 4 November, you wrote that you were spending the weekend relaxing"), a gone day is named, never "back in November", with its weekday inside a fortnight; "what is the latest on <a note's title>" leads with that note, then newer notes by day; the model is told the same rule (owner 2026-12-13).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 

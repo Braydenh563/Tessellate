@@ -56,7 +56,7 @@ def test_yesterday_is_said_relatively_only(question):
 def test_their_last_week_is_said_back(question):
     assert _said(question, "I missed the bus today", date(2026, 10, 20)) == "I missed the bus last week"
     #: A day outside their words is said by the table as usual.
-    assert _said(question, "I missed the bus today", date(2026, 10, 8)) == "I missed the bus three weeks ago"
+    assert _said(question, "I missed the bus today", date(2026, 10, 8)) == "I missed the bus three weeks ago, on 8 October"
 
 
 @pytest.mark.parametrize("question", ["what did I do this month", "what happened this month",
@@ -81,9 +81,10 @@ def test_how_long_ago_gives_the_distance_first(question):
 
 @pytest.mark.parametrize("question", ["tell me about the bus", "what have I saved about the bus",
                                       "yooo what's been going on with the bus", "anything new recently"])
-def test_a_distant_day_is_said_by_its_month(question):
-    assert _said(question, "I missed the bus today", date(2026, 3, 10)) == "I missed the bus back in March"
-    assert _said(question, "I missed the bus today", date(2025, 11, 3)) == "I missed the bus back in November 2025"
+def test_a_distant_day_is_said_by_its_day(question):
+    #: The owner, 2026-12-13: the day, never "back in March", which hid it.
+    assert _said(question, "I missed the bus today", date(2026, 3, 10)) == "I missed the bus on 10 March"
+    assert _said(question, "I missed the bus today", date(2025, 11, 3)) == "I missed the bus on 3 November 2025"
 
 
 @pytest.mark.parametrize("question", ["when did I miss the bus", "what date did I miss the bus"])
@@ -93,9 +94,9 @@ def test_a_distant_day_still_has_its_date_when_asked_when(question):
 
 
 @pytest.mark.parametrize("question", ["tell me about uni", "what have I saved about uni", "uni"])
-def test_a_distant_week_is_said_by_its_month_in_the_past(question):
+def test_a_distant_week_is_said_by_its_week_in_the_past(question):
     said = _said(question, "my uni days this week are tuesday and thursday", date(2026, 3, 11))
-    assert said == "my uni days back in March were tuesday and thursday", said
+    assert said == "my uni days in the week of 9 March were tuesday and thursday", said
 
 
 # A weekday in a note is pinned to the note's own week (item 4).

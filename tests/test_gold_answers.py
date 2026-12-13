@@ -277,8 +277,8 @@ def test_hashtags_and_today_are_tidied():
     #: A note's own "today" is said against the day it was written, as the
     #: date and how far back (INBOX 1461, newer than 1441's undated line);
     #: since INBOX 1483 a day five weeks back is said by its month, never
-    #: "2 September (a month ago)".
-    assert "today" not in text and "Back in September, you trimmed your first bowl." in text, text
+    #: "2 September (a month ago)"; since the owner's 2026-12-13 report, by its day, never "back in".
+    assert "today" not in text and "On 2 September, you trimmed your first bowl." in text, text
 
 
 @pytest.mark.parametrize(("question", "subject"), [

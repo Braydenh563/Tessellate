@@ -40,7 +40,7 @@ from tessellate.ai import composer, composer_casing, composer_doings, composer_d
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
-from tessellate.ai import composer_casing, composer_credit, composer_each, composer_label, composer_refer, composer_tally
+from tessellate.ai import composer_credit, composer_each, composer_label, composer_refer, composer_tally
 from tessellate.ai.composer_lists import clean
 from tessellate.ai import recognise as recogniser, recognise_questions
 from tessellate.ai.composer_digest_sentences import (
@@ -53,7 +53,7 @@ from tessellate.ai.composer_digest_sentences import (
     _your_note, about_this, kind_of, named_category,
 )
 from tessellate.ai.composer_digest_lines import (
-    MORE_LINES, _kind_of_note, _AM_DOING, _DID, _HEARD, _LAST_ONE, _LATEST_ASK, _NAMES_A_THING,
+    MORE_LINES, _kind_of_note, _latest_on_named, _titled_as_asked, _AM_DOING, _DID, _HEARD, _LAST_ONE, _LATEST_ASK, _NAMES_A_THING,
     _PLANNED, _WHEN_LAST, _WHEN_NOW, _ahead_if, _ask_stems, _behind_if, _context_note, _count,
     _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview,
     _predicate_stems, _prose, _row, _says_now, _says_the_ask, _sentence_day, _subject_facts,
@@ -70,7 +70,8 @@ from tessellate.ai.composer_digest_members import (
     _scored_members,
     _subject,
 )
-from tessellate.ai.composer_digest_tense import _said_in_a_frame
+from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
+from tessellate.ai import composer_stale
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
     _TO_TRY,
     _kind_offer,
@@ -129,6 +130,9 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
     #: "what is Project Atlas" is the note titled that, whatever other note repeats the name (round 1 D1).
     #: Only a "what/who is X" ask: any other ask is weighed by what the lines say (review 1).
     titled_views = {id(f.view) for f in facts if names_a_thing and _defines(f.view, subject_words) == 2}
+    #: "What is the latest on Uni is done!! :D?" names a note by its title: it leads, and what came after it
+    #: follows (`_latest_on_named`), never a neighbour that only shares its tag (the owner, 2026-12-13).
+    named = {id(f.view) for f in facts if latest and _titled_as_asked(question, f.view)}
     defined = _defining(subject_words if names_a_thing else [])
 
     def rank(f: Fact) -> tuple:
@@ -162,7 +166,7 @@ def _best(facts: list[Fact], question: str, cue: re.Pattern | None = None) -> Fa
         names_it = _names_it(f.sentence.text, names_a_thing, subject_words)
         #: The note titled for the whole subject speaks for it before a title-less one that only repeats its words (F8, 1110).
         is_the_subject = _title_is_subject(f, stems)
-        return (not asked_back, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
+        return (not asked_back, id(f.view) in named, not _in_a_place(f.sentence.text, stems), doing_now, acts, _cued(cue, f.sentence.text), _behind_if(last_ask, f, _TODAY.get()), _ahead_if(now_ask, f), not (latest and f.sentence.kind in {"item", "task"}), id(f.view) not in old, _says_what(defined, f.sentence.text), _label_asked(f.label, question), titled, opens, names_it, says_it, hits, newest, newest_own, is_the_subject, _titled_for_yes_no(f, stems, yes_no), own, asks_feeling and _feeling(f.sentence.text), f.view.titled, same_figure, -f.view.rank, -f.sentence.order)
 
     return max(facts, key=rank) if facts else None
 
@@ -217,6 +221,10 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
     if lead.label and len(items) >= 3 and all(len(i.split()) <= 4 for i in items) and composer_ahead.date_in(body, today) is None:
         _say_list(out, lead, items, today, question)
+    elif composer_stale.stale(body, lead.view.written, today):
+        #: The note's moment, not today's: "On 4 November, you wrote that you were ..." (the owner, 2026-12-13).
+        line, body = said_then(lead.view, body, today)
+        out.lines.append(line)
     elif _from_name(lead, body, today):
         out.lines.append(_from_name(lead, body, today))
     else:
@@ -661,8 +669,12 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
     elif _heard_heading(lead):
         rest = _single_heading(out, lead, rest, today)
     else:
-        _say_fact(out, lead, today, question)
-        rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
+        if _LATEST_ASK.search(question) and _titled_as_asked(question, lead.view):
+            _latest_on_named(out, lead, facts, today)
+            rest = []
+        else:
+            _say_fact(out, lead, today, question)
+            rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
         #: "the skeleton joke" is that one, not the noodle joke listed under it.
         stems = set(_subject(question))
         if stems - composer_jokes.context_stems() and composer_jokes.pick([lead], stems) is lead:

@@ -8,6 +8,7 @@ from datetime import date
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer_ask,
+    composer_stale,
     composer_story,
     factgraph,
     realise,
@@ -15,7 +16,7 @@ from tessellate.ai import (
 )
 from tessellate.ai.composer_digest_sentences import (
     _as_you, VOICES, _BASE,
-    _NAMES, _SEED, _TURN, _VOICE, _did, _fragment, _fresh,
+    _NAMES, _SEED, _TURN, _VOICE, _did, _fragment, _fresh, _lead_day,
 )
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER
 
@@ -103,7 +104,7 @@ _PRESENT = lazy_compile(r"\byou(?:'re|'ve| are| have| am| can| will| don't| do n
 
 _BACKSHIFT = (
     (re.compile(r"\byou're\b"), "you were"), (re.compile(r"\byou are\b"), "you were"),
-    (re.compile(r"\byou've\b"), "you had"), (re.compile(r"\byou have\b"), "you had"),
+    (re.compile(r"\byou haven'?t\b"), "you hadn't"), (re.compile(r"\byou've\b"), "you had"), (re.compile(r"\byou have\b"), "you had"),
     (re.compile(r"\byou can\b"), "you could"), (re.compile(r"\byou will\b"), "you would"),
     (re.compile(r"\byou don't\b"), "you didn't"), (re.compile(r"\byou do not\b"), "you did not"),
     (re.compile(r"\byou (need|want|feel|think|like|love|hate|know)\b"),
@@ -314,3 +315,20 @@ _MONTH_NAMES = "january|february|april|june|july|august|september|october|novemb
 
 
 _DAY_NAME = lazy_compile(rf"\b(?:{_WEEKDAYS}|{_MONTH_NAMES})\b", re.I)
+
+
+
+def said_then(view, body: str, today: date) -> tuple[str, str]:  # noqa: ANN001
+    """(line, the words its row cites): a fact led by the day its note was written. A note's moment is told
+    as of that day, "On 4 November, you wrote that you were spending the weekend relaxing" (the owner,
+    2026-12-13: "I was doing that back in november ... but Im not now doing it"). The day is said whatever
+    the question asked: without it the line is false."""
+    lead = _lead_day(view.written, today)
+    first = re.match(r"[A-Za-z]+", body)
+    #: "Finished your final assignment": the diary line's subject is the writer.
+    body = _as_you(body) if first and _did(first.group(0)) else body
+    if not composer_stale.stale(body, view.written, today):
+        said = composer_stale.natural(_fragment(body, _NAMES.get())).rstrip(" .")
+        return f"{lead}{said}.", said
+    said = _fragment(composer_stale.natural(composer_stale.as_then(body, view.written, today, _backshift)), _NAMES.get()).rstrip(" .")
+    return f"{lead}you wrote that {said}.", said
