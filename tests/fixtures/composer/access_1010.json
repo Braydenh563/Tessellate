@@ -155,6 +155,8 @@
     "board_shape": "draw a rectangle that says Launch on the whiteboard",
     "board_library": "put a decision symbol from the library on the whiteboard",
     "board_link": "connect the Boiler service card to the Gym log card on the whiteboard",
+    "topic_rename": "rename the Cooking topic to Recipes",
+    "topic_merge": "merge the Cooking and Baking topics",
     "board_move": "move the Launch shape on the whiteboard to the right",
     "board_words": "change the Launch shape on the whiteboard to say Ship it",
     "board_remove": "take the Launch shape off the whiteboard",
