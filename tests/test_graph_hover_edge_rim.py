@@ -30,5 +30,7 @@ def test_a_line_shorter_than_the_dot_keeps_the_centre():
 def test_the_hover_painter_uses_the_rim_at_both_ends():
     start = GRAPH.index("function gcDrawEdgeHover(")
     body = GRAPH[start : GRAPH.index("\n}\n", start)]
-    assert "gcDrawEdgeHover.rim(a, bow || b, k, s.dotScale)" in body and "gcDrawEdgeHover.rim(b, bow || a, k, s.dotScale)" in body
+    # The trim is handed to the shared edge path, which applies it to both ends toward the curve's control point.
+    assert "gcEdgePath(ctx, a, b, curved && !s.tree, null, (node, toward) => gcDrawEdgeHover.rim(node, toward, k, s.dotScale))" in body
+    assert "const from = trim ? trim(a, bow || b) : a;" in GRAPH and "const to = trim ? trim(b, bow || a) : b;" in GRAPH
     assert "ctx.moveTo(a.x, a.y)" not in body
