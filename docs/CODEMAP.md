@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14544, test files 4245, tests 29621, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14545, test files 4245, tests 29621, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9799)
 
@@ -17332,7 +17332,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14544)
+## Backend modules (14545)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20105,39 +20105,40 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `window_verb_stems` | src/tessellate/ai/composer_intent.py:251 |
 | `without_event_window` | src/tessellate/ai/composer_intent.py:275 |
 
-### src/tessellate/ai/composer_items.py (34)
+### src/tessellate/ai/composer_items.py (35)
 
 | Name | File:line |
 |---|---|
 | `_all_items` | src/tessellate/ai/composer_items.py:204 |
 | `_attached` | src/tessellate/ai/composer_items.py:152 |
-| `_by_item` | src/tessellate/ai/composer_items.py:319 |
-| `_by_note` | src/tessellate/ai/composer_items.py:325 |
+| `_by_item` | src/tessellate/ai/composer_items.py:328 |
+| `_by_note` | src/tessellate/ai/composer_items.py:334 |
 | `_caption` | src/tessellate/ai/composer_items.py:65 |
 | `_cells` | src/tessellate/ai/composer_items.py:52 |
 | `_checklist` | src/tessellate/ai/composer_items.py:102 |
 | `_cite` | src/tessellate/ai/composer_items.py:213 |
 | `_clean` | src/tessellate/ai/composer_items.py:271 |
 | `_figure` | src/tessellate/ai/composer_items.py:95 |
-| `_in_note` | src/tessellate/ai/composer_items.py:358 |
+| `_in_note` | src/tessellate/ai/composer_items.py:367 |
 | `_links` | src/tessellate/ai/composer_items.py:110 |
-| `_listing` | src/tessellate/ai/composer_items.py:306 |
-| `_mentions` | src/tessellate/ai/composer_items.py:296 |
-| `_named` | src/tessellate/ai/composer_items.py:340 |
+| `_listed` | src/tessellate/ai/composer_items.py:291 |
+| `_listing` | src/tessellate/ai/composer_items.py:315 |
+| `_mentions` | src/tessellate/ai/composer_items.py:305 |
+| `_named` | src/tessellate/ai/composer_items.py:349 |
 | `_notes` | src/tessellate/ai/composer_items.py:179 |
 | `_numbered` | src/tessellate/ai/composer_items.py:144 |
 | `_plain` | src/tessellate/ai/composer_items.py:59 |
-| `_plural` | src/tessellate/ai/composer_items.py:301 |
-| `_quote_items` | src/tessellate/ai/composer_items.py:375 |
-| `_quoted` | src/tessellate/ai/composer_items.py:392 |
-| `_say` | src/tessellate/ai/composer_items.py:336 |
+| `_plural` | src/tessellate/ai/composer_items.py:310 |
+| `_quote_items` | src/tessellate/ai/composer_items.py:384 |
+| `_quoted` | src/tessellate/ai/composer_items.py:401 |
+| `_say` | src/tessellate/ai/composer_items.py:345 |
 | `_strip_properties` | src/tessellate/ai/composer_items.py:77 |
 | `_table` | src/tessellate/ai/composer_items.py:86 |
-| `_words` | src/tessellate/ai/composer_items.py:291 |
+| `_words` | src/tessellate/ai/composer_items.py:300 |
 | `answer` | src/tessellate/ai/composer_items.py:275 |
-| `asked_kinds` | src/tessellate/ai/composer_items.py:404 |
+| `asked_kinds` | src/tessellate/ai/composer_items.py:413 |
 | `card` | src/tessellate/ai/composer_items.py:189 |
-| `cited` | src/tessellate/ai/composer_items.py:409 |
+| `cited` | src/tessellate/ai/composer_items.py:418 |
 | `extract` | src/tessellate/ai/composer_items.py:116 |
 | `kind_said` | src/tessellate/ai/composer_items.py:267 |
 | `note_items` | src/tessellate/ai/composer_items.py:162 |
