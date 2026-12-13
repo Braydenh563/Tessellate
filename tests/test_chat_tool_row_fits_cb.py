@@ -1,4 +1,6 @@
-"""The chat composer's tool row never clips a control (lane CB, the owner's
+"""Source text: the fit is measured by chattoolrow.js in a browser; these pin the rules it found.
+
+The chat composer's tool row never clips a control (lane CB, the owner's
 split-screen report: the strip read "Skills | Web, Plan, Atlas · Normal,
 Def..., Ask, Age" and ran past the composer's right edge).
 
