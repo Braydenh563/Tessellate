@@ -133,20 +133,26 @@
     mark(tabs[0]);
     //: Dock and row are both sticky (01-forms-settings.css): their heights are the offsets the row sticks at and a jump target stops below.
     //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.
-    //: On the shared observer (`observeSize`, prefs.js), not a ResizeObserver of its own.
+    //: On the shared observer (`observeSize`, prefs.js), whose jobs are `{read, write}` pairs: reads
+    //: for every box first, then writes, so a resize never forces a layout between two panes.
     let watched = null;
-    const stick = () => {
-      const dock = box.querySelector(":scope > .dock");
-      if (dock && dock !== watched) {
-        watched = dock;
-        observeSize(dock, stick);
-      }
-      const dockH = dock ? dock.offsetHeight : 0;
-      box.style.setProperty("--pane-dock-h", `${dockH}px`);
-      box.style.setProperty("--pane-stick-h", `${dockH + nav.offsetHeight}px`);
+    const stick = {
+      read: () => {
+        const dock = box.querySelector(":scope > .dock");
+        if (dock && dock !== watched) {
+          watched = dock;
+          observeSize(dock, stick);
+        }
+        const dockH = dock ? dock.offsetHeight : 0;
+        return [dockH, dockH + nav.offsetHeight];
+      },
+      write: ([dockH, stickH]) => {
+        box.style.setProperty("--pane-dock-h", `${dockH}px`);
+        box.style.setProperty("--pane-stick-h", `${stickH}px`);
+      },
     };
     observeSize(nav, stick);
-    stick();
+    stick.write(stick.read());
   }
 
   //: The Pop out button at the top of Settings, Appearance: the same controls in
