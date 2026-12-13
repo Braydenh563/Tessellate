@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
 - Back to top works on the dashboard again: the press focused the scrolling page without `preventScroll`, which cancelled the smooth scroll (580 to 580 before, 580 to 0 after); sweep `backtotop.js`.
+- Documents: the editor gets the back to top button too, after about one screen of scroll; it scrolls only the document and leaves the caret and selection alone.
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 

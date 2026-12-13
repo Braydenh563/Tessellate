@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9684, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4109, tests 28868, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9684, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13957, test files 4109, tests 28869, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9684)
 
@@ -789,18 +789,18 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `aboveDockFab` | frontend/js/navigation-scroll.js:114 |
-| `coversAFormPrimary` | frontend/js/navigation-scroll.js:252 |
-| `formPrimaryButtons` | frontend/js/navigation-scroll.js:208 |
+| `aboveDockFab` | frontend/js/navigation-scroll.js:123 |
+| `coversAFormPrimary` | frontend/js/navigation-scroll.js:261 |
+| `formPrimaryButtons` | frontend/js/navigation-scroll.js:217 |
 | `initNotesSubtabs` | frontend/js/navigation-scroll.js:4 |
-| `initScrollTopButton` | frontend/js/navigation-scroll.js:272 |
-| `measureSpacingPx` | frontend/js/navigation-scroll.js:243 |
-| `positionScrollTopForNested` | frontend/js/navigation-scroll.js:123 |
-| `scrollTopTargetEl` | frontend/js/navigation-scroll.js:90 |
+| `initScrollTopButton` | frontend/js/navigation-scroll.js:281 |
+| `measureSpacingPx` | frontend/js/navigation-scroll.js:252 |
+| `positionScrollTopForNested` | frontend/js/navigation-scroll.js:132 |
+| `scrollTopTargetEl` | frontend/js/navigation-scroll.js:99 |
 | `scrollingPage` | frontend/js/navigation-scroll.js:43 |
-| `spacingPx` | frontend/js/navigation-scroll.js:236 |
-| `syncScrollLock` | frontend/js/navigation-scroll.js:416 |
-| `zoomWheelDelta` | frontend/js/navigation-scroll.js:434 |
+| `spacingPx` | frontend/js/navigation-scroll.js:245 |
+| `syncScrollLock` | frontend/js/navigation-scroll.js:433 |
+| `zoomWheelDelta` | frontend/js/navigation-scroll.js:451 |
 
 ### frontend/js/router.js (12)
 
@@ -35723,7 +35723,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28868)
+## Tests (28869)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38952,7 +38952,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_scroll_edge_owner.py | 2 |
 | tests/test_scroll_keys.py | 3 |
 | tests/test_scroll_listener_cost.py | 7 |
-| tests/test_scroll_top_press.py | 1 |
+| tests/test_scroll_top_press.py | 2 |
 | tests/test_sealed_background_381.py | 33 |
 | tests/test_sealed_files_format.py | 18 |
 | tests/test_sealed_followups_842.py | 8 |

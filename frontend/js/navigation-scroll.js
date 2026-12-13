@@ -80,6 +80,15 @@ const NESTED_SCROLL_TABS = {
   // deliberately returns nothing here, scrollTopTargetEl() then falls
   // back to scrollingPage(), whose scrollTop is always 0 on this tab,
   // which is exactly what keeps the button correctly hidden there.
+  //: The open document's own scroller: the editor's `.cm-scroller`, else the preview, else the
+  //: textarea fallback, whichever is on screen (the split view has two; the editor leads).
+  documents: () => {
+    for (const sel of ["#doc-editor .cm-scroller", "#doc-preview", "#doc-content"]) {
+      const el = document.querySelector(sel);
+      if (el && el.getClientRects().length && el.scrollHeight > el.clientHeight) return el;
+    }
+    return null;
+  },
   library: () => {
     const visible = document.querySelector("#tab-library .library-view-section:not(.hidden)");
     return visible && visible.id !== "library-view-whiteboard" ? visible : null;
@@ -278,15 +287,21 @@ function initScrollTopButton() {
   button.title = "Back to top";
   button.setAttribute("aria-label", "Back to top");
   button.addEventListener("click", () => {
-    const smooth = !reducedMotionWanted();
     const target = scrollTopTargetEl();
+    //: Not smooth in the document editor: CodeMirror re-measures the lines it draws as the view
+    //: climbs and that cancels the glide part-way (measured: stopped at 1091 of 1720).
+    const smooth = !reducedMotionWanted() && !target?.closest("#tab-documents");
     target?.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
     // Send focus somewhere sensible rather than leaving it on a button that
     // is about to hide itself. `preventScroll`: a plain focus() on the page that
     // is the scroller (dashboard, timeline, reminders) cancels the smooth scroll
     // just started, so the press did nothing (measured: 580 before and after).
+    //: The document editor keeps its caret and selection: the press never moves focus there.
+    if (target?.closest("#tab-documents")) return;
     document.querySelector(".tab-page:not(.hidden)")?.focus({ preventScroll: true });
   });
+  //: A pointer press keeps focus (and so the caret) where it was; the click still fires.
+  button.addEventListener("mousedown", (e) => e.preventDefault());
   document.body.appendChild(button);
 
   let wasVisible = false;
@@ -309,7 +324,9 @@ function initScrollTopButton() {
     //: gets you back is still absent. 200px is chat's figure, for the same
     //: reason chat uses it: this pane is scrolled in short movements and one
     //: screen away is already lost.
-    const show = scrollTop > (tab === "dashboard" ? 200 : 400) && !NO_SCROLL_TOP_TABS.has(tab);
+    //: The document editor shows it after about one screen of scroll.
+    const after = tab === "documents" ? target?.clientHeight || 400 : tab === "dashboard" ? 200 : 400;
+    const show = scrollTop > after && !NO_SCROLL_TOP_TABS.has(tab);
     const visible = show && !NO_SCROLL_TOP_TABS.has(tab) && !coversAFormPrimary(button);
     button.classList.toggle("visible", visible);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional

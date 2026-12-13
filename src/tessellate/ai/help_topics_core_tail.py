@@ -1079,7 +1079,7 @@ TAIL_TOPICS.extend(
                 "Shift+Enter previous), Ctrl+Alt+G goes to a line, and Ctrl+Shift+F finds in every "
                 "document. Views: Edit, where Live renders as you write, Source "
                 "is the markdown and Split puts a preview beside it, or Read. The "
-                "sidebar's Outline lists the headings, and they fold. Focus mode (the corners button on "
+                "sidebar's Outline lists the headings, and they fold. Back to top shows after a screen. Focus mode (the corners button on "
                 "the dock, the ⋯ menu on a phone, or F11) hides all but the page, with a "
                 "bar for the title, save state, a Sidebar button and Exit. The formatting toolbar hides: the Formatting "
                 "button in the document's bar, Ctrl+Shift+X or the bar's More "

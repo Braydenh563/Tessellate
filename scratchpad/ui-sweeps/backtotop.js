@@ -37,8 +37,38 @@ const W = +(process.env.W || 1440), H = +(process.env.H || 900);
     }
     rows.push({ tab, ...info, before: before.top, visible: before.vis, hit, after });
   }
+  // The documents editor: scrolls past one screen, the button shows, the press scrolls the
+  // editor's own scroller to 0 and leaves the caret and focus where they were.
+  const { openDoc } = require('./docopen.js');
+  const content = Array.from({ length: 200 }, (_, i) => `## Heading ${i}\n\nParagraph ${i} lorem ipsum dolor sit amet.\n`).join('\n');
+  await openDoc(page, { title: 'Back to top probe', content });
+  await page.waitForTimeout(800);
+  // On a phone the document opens in its preview: follow whichever pane is on screen.
+  const editorUp = await page.evaluate(() => document.querySelector('#doc-editor').getClientRects().length > 0);
+  const sc = editorUp ? '#doc-editor .cm-scroller' : '#doc-preview';
+  if (editorUp) await page.click('#doc-editor .cm-content .cm-line >> nth=3');
+  const sel0 = await page.evaluate(() => { const s = getSelection(); return s.anchorOffset + ':' + (s.anchorNode && s.anchorNode.textContent.slice(0, 12)); });
+  const hidden0 = await page.evaluate(() => document.getElementById('scroll-top').classList.contains('visible'));
+  await page.evaluate((q) => { document.querySelector(q).scrollTop = 200; }, sc);
+  await page.waitForTimeout(500);
+  const small = await page.evaluate(() => document.getElementById('scroll-top').classList.contains('visible'));
+  await page.evaluate((q) => { const e = document.querySelector(q); e.scrollTop = e.clientHeight * 3; }, sc);
+  await page.waitForTimeout(700);
+  const dBefore = await page.evaluate((q) => ({ top: document.querySelector(q).scrollTop, vis: document.getElementById('scroll-top').classList.contains('visible') }), sc);
+  let dHit = null, dAfter = null, kept = null;
+  if (dBefore.vis) {
+    dHit = await page.evaluate(() => { const b = document.getElementById('scroll-top'); const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === b || b.contains(e) ? 'button' : (e && (e.id || e.className)); });
+    await page.click('#scroll-top');
+    await page.waitForTimeout(3000);
+    dAfter = await page.evaluate((q) => document.querySelector(q).scrollTop, sc);
+    kept = await page.evaluate((s0) => { const s = getSelection(); return { sameSel: s0 === s.anchorOffset + ':' + (s.anchorNode && s.anchorNode.textContent.slice(0, 12)), inEditor: !!document.activeElement.closest('#doc-editor') }; }, sel0);
+  }
+  rows.push({ tab: 'documents', target: 'cm-scroller', sh: 0, ch: 0, before: dBefore.top, visible: dBefore.vis, hit: dHit, after: dAfter });
+  console.log('documents: shownAfter200px=' + small + ' shownBeforeAnyScroll=' + hidden0 + ' kept=' + JSON.stringify(kept));
+  const docBad = small || hidden0 || !dBefore.vis || dHit !== 'button' || dAfter > 5 || !kept || !kept.sameSel || (editorUp && !kept.inEditor);
   console.table(rows);
   const bad = rows.filter((r) => r.sh > r.ch + 800 && (!r.visible || r.hit !== 'button' || r.after > 5));
+  if (docBad) bad.push({ tab: 'documents' });
   console.log(bad.length ? 'FAIL ' + JSON.stringify(bad.map((r) => r.tab)) : 'PASS');
   await browser.close();
   process.exit(bad.length ? 1 : 0);

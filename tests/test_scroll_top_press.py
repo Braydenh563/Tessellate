@@ -10,8 +10,19 @@ from tests._app_js import app_js_text
 
 def test_scroll_top_press_focuses_the_page_without_scrolling():
     js = app_js_text()
-    start = js.index('button.addEventListener("click", () => {\n    const smooth = !reducedMotionWanted();')
-    block = js[start : js.index("document.body.appendChild(button);", start)]
+    start = js.index('button.addEventListener("click", () => {', js.index('button.id = "scroll-top"'))
+    block = js[start : js.index("button.addEventListener(\"mousedown\"", start)]
     assert "scrollTo({ top: 0" in block
     assert ".focus({ preventScroll: true })" in block
     assert ".focus()" not in block
+
+
+def test_the_document_editor_has_its_own_back_to_top_scroller():
+    js = app_js_text()
+    start = js.index("  documents: () => {")
+    block = js[start : js.index("  library: () => {", start)]
+    assert "#doc-editor .cm-scroller" in block and "#doc-preview" in block and "#doc-content" in block
+    press = js[js.index('button.addEventListener("click", () => {', js.index('button.id = "scroll-top"')) :]
+    press = press[: press.index("document.body.appendChild(button);")]
+    assert 'target?.closest("#tab-documents")' in press
+    assert 'tab === "documents" ? target?.clientHeight' in js
