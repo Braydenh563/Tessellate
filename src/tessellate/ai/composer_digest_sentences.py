@@ -61,8 +61,7 @@ _BASE = {
     #: A title-less one-liner is named by its own words: say them once.
     "this_line": "Your note of {day}{where}{pause} says: {fact}.",
     "this_many": "You have {count} in {topic}‹, {span}›.",
-    #: Two categories tie and none is named: the notes are counted without a place (L-chat-654).
-    "this_many_any": "You have {count}‹, {span}›.",
+    "this_many_any": "You have {count}‹, {span}›.",  # a tie of categories, none named: no place (L-chat-654)
     "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again; or name it: “summarise Travel”.",
     "nothing_yet": "Nothing yet on {facets}.",
     "remind": "Remind you to {action}?",
