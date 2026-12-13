@@ -257,7 +257,10 @@ class _Voice(_Answer):
         return self
 
     def quoted(self, s: Sentence) -> _Voice:
-        return self.t("open_quote").q(s, []).t("close_quote")
+        #: Inside quote marks are the note's own words: "Ran 10 km" never "You ran 10 km" (L-chat-482's shift).
+        was, self.verbatim = self.verbatim, True
+        self.t("open_quote").q(s, []).verbatim = was
+        return self.t("close_quote")
 
     def names(self, views: list[NoteView]) -> _Voice:
         """"**A**, **B** and **C**"."""
@@ -788,10 +791,7 @@ def _review_standouts(v: _Voice, picks: list[NoteView]) -> None:
     for w in picks:
         v.t("line", "bullet")
         #: A title-less note is named by its first words (the owner's rule), which are its sentence: no second quote.
-        if w.titled:
-            v.name(w).dated(w).t("colon").quoted(lead(w))
-        else:
-            v.word(composer_frame.name_of(w.note)).dated(w)
+        v.name(w).dated(w).t("colon").quoted(lead(w)) if w.titled else v.word(composer_frame.name_of(w.note)).dated(w)
 
 
 def _review_open(v: _Voice, ordered: list[NoteView]) -> None:
