@@ -2,15 +2,17 @@
 // split-screen report: "Agent" cut off past the composer's right edge and the
 // model picker read "Def..."). For each width: the strip's inner right edge,
 // every visible control's right edge, and the model picker's clipped text.
+// BUDDY=atlas H=1000: also how deep the companion sits over the composer below
+// its top edge (the owner at 1960: on the bottom bar, its body over the strip).
 //   BASE=http://127.0.0.1:8781 THEME=dark node scratchpad/ui-sweeps/chattoolrow.js
 const { boot } = require('./lib.js');
 const WIDTHS = (process.env.WIDTHS || '2560,1440,1280,1100,1024,900,768,600,390,360').split(',').map(Number);
 (async () => {
   let worst = 0;
   for (const W of WIDTHS) {
-    const { browser, page } = await boot({ viewport: { width: W, height: 900 }, scale: Number(process.env.SCALE) || 1 });
+    const { browser, page } = await boot({ viewport: { width: W, height: Number(process.env.H) || 900 }, scale: Number(process.env.SCALE) || 1, buddy: process.env.BUDDY });
     await page.evaluate(() => switchTab('chat'));
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(process.env.BUDDY ? 4000 : 1500);
     // DOCKS=700,480: the dock itself narrowed at this width (a side panel open, a split window).
     if (process.env.DOCK) { await page.evaluate((w) => { document.querySelector('.chat-dock').style.maxWidth = w + 'px'; }, process.env.DOCK); await page.waitForTimeout(400); }
     // LONG=1: the longest label the picker shows (an override id, cut at its 12rem cap by design).
@@ -47,7 +49,9 @@ const WIDTHS = (process.env.WIDTHS || '2560,1440,1280,1100,1024,900,768,600,390,
       const opener = document.querySelector('.select-shell:has(> #chat-feature-model) .select-opener')
         || document.querySelector('#chat-feature-model');
       const pill = document.querySelector('#chat-voice-pill');
-      return { pill: pill && seen(pill) ? `${pill.textContent.trim()} [${Math.round(pill.getBoundingClientRect().width)}]` : 'moved', stripW: Math.round(sr.width), rows: Math.round(sr.height), over: Math.round(over * 10) / 10, who,
+      const b = document.getElementById('nm-buddy')?.getBoundingClientRect(), dr = strip.closest('.chat-dock').getBoundingClientRect();
+      const buddyDeep = b && b.left < dr.right && b.right > dr.left ? Math.max(0, Math.min(b.bottom, dr.bottom) - Math.max(b.top, dr.top + 24)) : null;
+      return { buddyDeep, pill: pill && seen(pill) ? `${pill.textContent.trim()} [${Math.round(pill.getBoundingClientRect().width)}]` : 'moved', stripW: Math.round(sr.width), rows: Math.round(sr.height), over: Math.round(over * 10) / 10, who,
         model: opener && seen(opener) ? opener.textContent.trim() + ` [${opener.clientWidth}/${opener.scrollWidth}]` : 'moved',
         clipped };
     });
