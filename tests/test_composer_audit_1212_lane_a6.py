@@ -71,3 +71,10 @@ def test_what_a_person_is_doing_reads_their_actions_as_actions(client, session, 
     said = _ask(client, session, monkeypatch, "what is Lena doing")
     assert "is doing update" not in said
     assert "Lena is to update the roadmap and email the beta testers." in said
+
+
+def test_how_should_i_do_a_skill_reads_the_note_not_help(client, session, monkeypatch):
+    """L-chat-615: a social skills note answers "how should I do eye contact", not a Help answer about Logs."""
+    said = _ask(client, session, monkeypatch, "how should I do eye contact")
+    assert "Logs" not in said and "Show me Models" not in said
+    assert "hold it for three seconds" in said

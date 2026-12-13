@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Router: "how should I do eye contact" answers from the social skills note (L-chat-615).
 - Composer: "what is Lena doing" says "Lena is to update the roadmap and email the beta testers.", tasks read as tasks (L-chat-614).
 - Composer: "when are my flights" says "Flights booked for 10 March" without gluing "Japan trip on" to it, and "how long is my Japan trip" says "You noted a Japan trip: Tokyo 4 nights, ...", a trip booked ahead never said as one been on (L-chat-613).
 - Composer: "how much did I lift" reads the lift ("New deadlift PR ... 110kg"), not a money note ("Save $5,000 for Japan") (L-chat-612).
