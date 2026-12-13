@@ -104,9 +104,18 @@ def _where(rows: list[dict], q: Query, src: Source) -> list[dict]:
     return rows
 
 
+def _when(q: Query, src: Source) -> str:
+    """The date column a period and an order read: "which boards did I edit between 8 and 14 November" is the edited
+    date, not the made one."""
+    from tessellate.ai import activity
+
+    return "edited" if src.when and "edited" in src.columns and activity.doing(q.text) == "edited" else src.when
+
+
 def _kept(rows: list[dict], q: Query, src: Source) -> list[dict]:
     if q.start and q.end:
-        rows = [r for r in rows if (d := _day(r.get(src.when))) and q.start <= d <= q.end]
+        when = _when(q, src)
+        rows = [r for r in rows if (d := _day(r.get(when))) and q.start <= d <= q.end]
     if q.only:
         rows = [r for r in rows if r.get(q.only)]
     if q.source == "meeting":
@@ -145,7 +154,8 @@ def _sorted(rows: list[dict], q: Query, src: Source) -> list[dict]:
     if not src.when:
         return rows
     oldest = q.order == "oldest" or q.pick == "first"
-    return sorted(rows, key=lambda r: _day(r.get(src.when)) or date.min, reverse=not oldest)
+    when = _when(q, src)
+    return sorted(rows, key=lambda r: _day(r.get(when)) or date.min, reverse=not oldest)
 
 
 def _group_key(row: dict, group: str, src: Source) -> list[str]:

@@ -137,9 +137,11 @@ def _boards(session: Session) -> list[dict]:
     from tessellate.repo import visible_notes
     from tessellate.repo import whiteboard as whiteboard_repo
 
-    nodes, sketches, objects, _links_, _touched = whiteboard_repo.board_stats(session)
+    nodes, sketches, objects, _links_, touched = whiteboard_repo.board_stats(session)
     rows = visible_notes.all_rows(session, boards=True)
-    return [{"id": e.id, "title": activity._title_of(e.content), "kind": e.board_kind, "created_at": e.created_at, "updated_at": e.updated_at,  # noqa: SLF001
+    #: A board is changed by its cards, sketches and objects, not only its own row: "edited between" reads both.
+    return [{"id": e.id, "title": activity._title_of(e.content), "kind": e.board_kind, "created_at": e.created_at,  # noqa: SLF001
+             "updated_at": max(filter(None, (e.updated_at, touched.get(e.id))), default=None),
              "items": nodes.get(e.id, 0) + sketches.get(e.id, 0) + objects.get(e.id, 0)} for e in rows]
 
 
@@ -161,6 +163,12 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     """A question read as a query over the notebook's records ("the last 12 notes I wrote", "every time I changed my
     mind about X", "my decisions in December as a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75).
     The event carries the rows as `result` for the layouts (`composer_query.published`)."""
+    from tessellate.ai import acts
+
+    #: An imperative is the act layer's ("make a mind map called X", "mark the passport reminder done"): a records
+    #: reader answering it lists what exists and does nothing.
+    if acts.parse(question, now) is not None:
+        return None
     #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
     if (money := money_events(session, question, now=now, bare=bare)) is not None:
         return money
@@ -259,13 +267,14 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
+    #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388), before the
+    #: records reader: its sources read one kind at a time and would count maps as boards or miss a search.
+    if (kinds := composer_kinds.events(session, typed, now, _titled(typed))) is not None:
+        return kinds
     if (decided := record_events(session, typed, now=now, bare=bare)) is not None:
         return decided
     if (changed := composer_thennow.answer(session, typed)) is not None:
         return [{"type": "answer", "delta": changed}]
-    #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388).
-    if (kinds := composer_kinds.events(session, typed, now, _titled(typed))) is not None:
-        return kinds
     #: A follow-on that reads the turn before ("any other diagrams", "what are those tags", INBOX 1729 b).
     if (talked := composer_talk.reply(session, typed, history, now.date(), voice=voice)) is not None:
         return talked

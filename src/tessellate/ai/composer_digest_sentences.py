@@ -1218,8 +1218,9 @@ _WHEN_ASK: ContextVar[bool] = ContextVar("composer_when_ask", default=False)
 
 def asked_part(held: list[Fact], about: set[str], subject: set[str]) -> list[Fact]:
     """A note named by one subject word and asked for another ("the flights" of the Japan trip note):
-    the sentences that hold the other word, never the whole trip (L-chat-637)."""
-    other = [st for st in subject if not composer._holds(st, about)]
+    the sentences that hold the other word, never the whole trip (L-chat-637). A word that shares its first four
+    letters with one of the note's own ("cellular" of the Cell respiration note) names the note, not a part of it."""
+    other = [st for st in subject if not composer._holds(st, about) and not any(len(st) >= 4 and w[:4] == st[:4] for w in about)]
     if not other or len(other) == len(subject):
         return held
     said = [f for f in held if any(composer._holds(st, set(f.sentence.words)) for st in other)]

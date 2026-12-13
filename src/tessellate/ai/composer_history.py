@@ -192,9 +192,15 @@ def _gained_lost(found: list) -> list[str]:
     return lines
 
 
+def asks(text: str) -> bool:
+    """The words ask for an edit history ("how many times and when did I edit X", "... and what did I add"): one
+    ask the history reader answers whole, never parts (`composer_long.asked_parts`)."""
+    return len(text) <= 160 and bool(_ASKED.search(text)) and bool(_EDIT.search(text))
+
+
 def _asked_thing(session: Session, text: str, today: date) -> tuple[dict, tuple | None] | None:
     """(the thing named, the time window or None) of an edit-history question, or None when it is not one."""
-    if len(text) > 160 or not _ASKED.search(text) or not _EDIT.search(text):
+    if not asks(text):
         return None
     window = activity._window(text, today)
     thing = named(session, text.replace(window[0], " ") if window else text)

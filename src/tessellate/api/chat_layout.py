@@ -159,7 +159,9 @@ def layout_for(session: Session, prepared: dict, answer_text: str, *, named: boo
         #: The records reader's own events already carry its block (`chat_extra.record_events`).
         return None if sent(prepared) else _records(session, *found)
     stats = prepared.get("stats")
-    if isinstance(stats, dict) and (block := _table(stats)):
+    #: The stats table goes with the stats' own answer: an early reader's ("which notes have I neglected the
+    #: longest", the advice) is not the notes ranked by length the stats worked out beside it.
+    if isinstance(stats, dict) and prepared.get("early_events") is None and (block := _table(stats)):
         return block
     mode = str(prepared.get("search_mode") or "")
     if mode.endswith("recent"):

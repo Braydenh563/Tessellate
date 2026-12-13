@@ -157,6 +157,14 @@ def read(question: str, today: date) -> Asked | None:
     return _read_windowed(question, today)
 
 
+def doing(text: str) -> str | None:
+    """The doing a question's verb names ("made", "edited", "binned", "done", "all"), or None: "which boards did I
+    edit in November" reads the edited date, not the made one (`composer_query`)."""
+    said = [next(k for k, v in m.groupdict().items() if v) for m in _VERB.finditer(text or "")]
+    #: "did I edit": the auxiliary "did" is every doing, the verb after it the one asked.
+    return next((k for k in said if k != "all"), said[0] if said else None)
+
+
 def _read_windowed(question: str, today: date) -> Asked | None:
     """The window, the doing and the kinds of an own-activity question, or
     None when it is not one (no window, no doing, or a subject named)."""

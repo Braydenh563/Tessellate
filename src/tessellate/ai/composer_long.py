@@ -503,10 +503,11 @@ def asked_parts(question: str) -> list[str]:
     """Every ask one message makes, each as typed less its leading "and" or
     "also", in the order asked; or the one. A comparison is one question
     however many "and"s it has."""
+    from tessellate.ai import composer_history
     from tessellate.ai.composer_ask import _SHAPE_RULES
 
     text = " ".join((question or "").split())
-    if not text or _SHAPE_RULES[0][1].search(text):
+    if not text or _SHAPE_RULES[0][1].search(text) or composer_history.asks(text):
         return [text]
     pieces = _pieces(text)
     #: Each piece opens with an ask of its own: "date distance and time" after "what runs have I done?" says how to answer it.
