@@ -1141,7 +1141,7 @@ TOPIC_META: dict[str, dict] = {
     "csv-grid": {"title": "A CSV file as a grid", "path": "A .csv or .tsv document, Grid"},
     "json-schema": {"title": "JSON schema checks", "path": "Library tab, Documents"},
     "code-completions": {"title": "Completions and snippets in code", "path": "A code document, as you type"},
-    "code-tabs": {"title": "Tabs for open code files", "path": "A code document, the strip above the editor"},
+    "code-tabs": {"title": "Tabs for open documents", "path": "A document, the strip above the editor"},
     "vim-keys": {"title": "Vim keys in the editor", "path": "A document, the ... menu, Vim keys"},
     "code-run": {"title": "Running, previewing and testing code", "path": "A code document, Run", "steps": (
         "Open a code document (.js, .ts, .sql, .py, .html, .css, .svg).",

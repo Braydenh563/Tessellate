@@ -18774,9 +18774,14 @@ input[type="color"].wb-mixed {
   gap: var(--space-2);
 }
 
-/* The code files open at once (documents-tabs.js, audit 1028 D52): a `.tabs-line`
-   that scrolls sideways beside its one Close button. A long file name is cut
-   with an ellipsis (the full name is the tab's title), never wrapped. */
+/* The documents open at once, every kind (documents-tabs.js, audit 1028 D52): a `.tabs-line`
+   that scrolls sideways. A long name is cut with an ellipsis (the full name is
+   the tab's title), never wrapped. Each tab closes itself with the x at its
+   end (the owner, 2026-12-13): an icon button's box and hover (`--radius-md`,
+   the borderless veil) at 24px, inside the tab so the chosen tab's line runs
+   under it. It shows on the open tab and on a tab under the pointer or the
+   focus; elsewhere it keeps its room, so no tab changes width on hover, and on
+   a touch screen, with no hover, it always shows. */
 .doc-tabs-row {
   display: flex;
   align-items: center;
@@ -18791,12 +18796,41 @@ input[type="color"].wb-mixed {
   scrollbar-width: none;
 }
 .doc-tabs-row .doc-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   max-width: 14rem;
+  padding-inline-end: var(--space-2);
+}
+.doc-tab-name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.doc-tabs-row > #doc-tab-end {
+.doc-tab-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
+  width: max(1.5rem, 24px);
+  height: max(1.5rem, 24px);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  opacity: 0;
+  transition: opacity var(--ui-base) var(--ease-out), background-color var(--ui-base) var(--ease-out);
+}
+.doc-tab:is([aria-selected="true"], :hover, :focus-visible) .doc-tab-x {
+  opacity: 1;
+}
+.doc-tab-x:hover {
+  background: var(--hover-veil);
+  color: var(--ink);
+}
+@media (hover: none) {
+  .doc-tab-x {
+    opacity: 1;
+  }
 }
 /* At 600 to 819.98 Skill logs is a rail on the left (07-whiteboard-misc.css)
    and its opener rode over the "All" sub-tab at 768 (x 7 to 51 against
