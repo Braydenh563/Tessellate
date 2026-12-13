@@ -20,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
-from tessellate.ai import clock_words, composer_records, note_recency, realise
+from tessellate.ai import clock_words, composer_records, doing_words, note_recency, realise
 from tessellate.ai.composer_records import Fetch, Query, Source, Where
 
 #: A list answer names at most this many rows; the sentence says how many there were.
@@ -106,9 +106,7 @@ def _where(rows: list[dict], q: Query, src: Source) -> list[dict]:
 def _when(q: Query, src: Source) -> str:
     """The date column a period and an order read: "which boards did I edit between 8 and 14 November" is the edited
     date, not the made one."""
-    from tessellate.ai import activity
-
-    return "edited" if src.when and "edited" in src.columns and activity.doing(q.text) == "edited" else src.when
+    return "edited" if src.when and "edited" in src.columns and doing_words.doing(q.text) == "edited" else src.when
 
 
 def _kept(rows: list[dict], q: Query, src: Source) -> list[dict]:

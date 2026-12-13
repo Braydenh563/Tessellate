@@ -30,19 +30,9 @@ from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
 from tessellate.ai import when as when_words
+from tessellate.ai.doing_words import _VERB, _VERBS
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
 
-#: The doing verbs, by what they ask for. "work on" and "do" are every kind of
-#: change; "write", "save" and "jot" stay with the notes recall, which reads
-#: what the notes say.
-_VERBS = (
-    ("made", r"make|made|create[ds]?|created|add(?:ed)?|start(?:ed)?|set up|build|built"),
-    ("edited", r"edit(?:ed)?|change[ds]?|changed|update[ds]?|updated|touch(?:ed)?|tweak(?:ed)?|revise[ds]?|revised"),
-    ("binned", r"delete[ds]?|deleted|remove[ds]?|removed|bin(?:ned)?|trash(?:ed)?|thr(?:e|o)w (?:away|out)|thrown (?:away|out)|get rid of|got rid of"),
-    ("done", r"finish(?:ed)?|complete[ds]?|completed|get done|got done"),
-    ("all", r"do|did|done|doing|get up to|got up to|been up to|up to|work(?:ed)? on|working on|been working on|been doing|activity|history|happen(?:ed)?|use[ds]?|used"),
-)
-_VERB = re.compile(r"\b(?:" + "|".join(f"(?P<{k}>{v})" for k, v in _VERBS) + r")\b", re.I)
 #: The person is asking about their own doings.
 _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
 #: Said of the past: "what do I have on this week" asks what is coming, not
@@ -155,14 +145,6 @@ def read(question: str, today: date) -> Asked | None:
     if _DONE_BARE.match((question or "").strip()):
         return Asked(today - timedelta(days=29), today, "last 30 days", "done", frozenset({"reminder"}))
     return _read_windowed(question, today)
-
-
-def doing(text: str) -> str | None:
-    """The doing a question's verb names ("made", "edited", "binned", "done", "all"), or None: "which boards did I
-    edit in November" reads the edited date, not the made one (`composer_query`)."""
-    said = [next(k for k, v in m.groupdict().items() if v) for m in _VERB.finditer(text or "")]
-    #: "did I edit": the auxiliary "did" is every doing, the verb after it the one asked.
-    return next((k for k in said if k != "all"), said[0] if said else None)
 
 
 def _read_windowed(question: str, today: date) -> Asked | None:
