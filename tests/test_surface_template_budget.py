@@ -18,8 +18,8 @@ TEMPLATES = {
     name: len(body.encode("utf-8"))
     for name, body in re.findall(r'<script[^>]*type="text/x-surface"[^>]*data-surface="([^"]+)"[^>]*>(.*?)</script>', HTML, re.S)
 }
-TOTAL_CAP = 744_814
-LIBRARY_CAP = 299_381
+TOTAL_CAP = 738_798
+LIBRARY_CAP = 297_534
 PER_SURFACE_CAP = 100_625  # the largest after the Library, Notes
 
 
