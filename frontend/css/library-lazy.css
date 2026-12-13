@@ -19722,7 +19722,8 @@ input[type="color"].wb-mixed {
   }
   /* The icon doors lead, so a row too narrow for all (335px in 316 at 390)
      wraps New document, not New diagram alone (spacing.js orphan). */
-  :is(#library-docs-today, #library-docs-new-diagram) {
+  #library-docs-today,
+  #library-docs-new-diagram {
     order: -1;
   }
   /* The docs dock's gap is the cluster's already; its More's pull took it to 0
