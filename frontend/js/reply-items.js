@@ -128,4 +128,39 @@
   }
 
   Kit.panels = { ...(Kit.panels || {}), items: replyItemsPanel };
+
+  // --- the documents a reply names, carded beside its notes ------------------------
+
+  //: A document a reply names (`#/docs/N`) is carded beside its notes (the owner,
+  //: 2026-12-13: "notes with a table" carded the note, never "Lecture notes").
+  function replyDocId(link) {
+    const id = Number(/^#\/docs\/(\d+)$/.exec(link.getAttribute("href") || "")?.[1]);
+    return Number.isInteger(id) && id > 0 ? id : 0;
+  }
+
+  //: What the cards are, counted: never "The note" over a document.
+  function replyCardsHead(notes, docs) {
+    if (!docs) return notes === 1 ? "The note" : `${notes} notes`;
+    if (!notes) return docs === 1 ? "The document" : `${docs} documents`;
+    return `${nounCount(notes, "note")} and ${nounCount(docs, "document")}`;
+  }
+
+  //: The document's card: drawn at once from the link's words, then filled from
+  //: the document itself (its words after the title, when it was edited).
+  function replyDocCard(id, name) {
+    const draw = (doc) => {
+      const body = String(doc?.content || "").replace(/^\s*#\s+[^\n]*\n/, "");
+      const words = body ? wordCount(plainText(body)) : 0;
+      return Kit.replyCard({
+        glyph: "ph-file-text", tip: "Open this document", title: doc?.title || name || "Untitled", opening: body ? plainText(body) : "",
+        open: () => openDocumentFromNote(id),
+        facts: ["Document", doc?.updated_at ? `edited ${relativeTime(doc.updated_at)}` : "", words ? nounCount(words, "word") : ""],
+      });
+    };
+    const card = draw(null);
+    apiJson(`/documents/${id}`).then((doc) => card.isConnected && doc && card.replaceWith(draw(doc)), () => {});
+    return card;
+  }
+
+  Object.assign(Kit, { replyCardsHead, replyDocCard, replyDocId });
 })();

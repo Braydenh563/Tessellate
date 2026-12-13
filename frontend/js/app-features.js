@@ -57,10 +57,9 @@ function featureCatalog() {
       { name: "Capture a thought", desc: "Save anything; Atlas files it into a category and suggests tags.", reveal: "notes-capture" },
       { name: "Templates", desc: "Start a note from a prefilled shape (journal, recipe, meeting…).", reveal: "notes-template" },
       { name: "Improve writing", desc: "Proofread a note before saving, no model needed; rewrite or condense it with AI.", reveal: "notes-improve" },
-      // The writing room is a sub-tab of Notes and was in the palette but in
-      // no catalogue row, which is the shape this audit was for: a surface
-      // that shipped, got a command, and never got its line in the list of
-      // what the app can do.
+      // The writing room is a sub-tab of Notes and was in the palette but in no catalogue row, the
+      // shape this audit was for: a surface that shipped, got a command, and never got its line in
+      // the list of what the app can do.
       { name: "Writing room", desc: "Turn rough thoughts into a drafted note, section by section.", reveal: "writing-room" },
       { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch" },
       { name: "Attachments", desc: "Attach files and images to any note.", reveal: "notes-attach" },
@@ -117,6 +116,7 @@ function featureCatalog() {
     { group: "Documents", items: [
       { name: "New document", desc: "Long-form writing in Markdown, with live formatting as you type.", reveal: "doc-new" },
       { name: "Document templates", desc: "Start from a prefilled document instead of a blank page.", reveal: "doc-templates" },
+      { name: "Code editor", desc: "A code file with highlighting, formatting and its own keys, kept beside your documents.", reveal: "doc-code" },
       { name: "Blocks and the “/” menu", desc: "Type / for headings, quotes, callouts, tables, columns and embeds.", reveal: "doc-insert" },
       { name: "Outline", desc: "Every heading as a list you can jump around by, marking where you are.", reveal: "doc-outline" },
       { name: "Breadcrumbs", desc: "The heading trail above the text says where in the document the caret is.", reveal: "doc-crumbs" },

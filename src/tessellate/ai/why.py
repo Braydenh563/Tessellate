@@ -35,6 +35,8 @@ SEARCHES = {
     "dated": "by the date asked about",
     "category": "in the category the question names",
     "outside_range": "by subject, outside the time asked about",
+    #: No search ran: the app's own reader answered and named these (the owner, 2026-12-13).
+    "named": "named in the answer",
 }
 
 #: The answer's shape (`composer_digest`'s kinds, decision 70).

@@ -431,8 +431,10 @@ function noteLabel(entry, length = 40) {
 //: `safeHref` guards the anchors this app does want; a badge simply does not
 //: want one.
 function flattenNoteMarkdown(md) {
-  //: Front matter is the note's settings, not its words (INBOX 1323).
-  return stripFrontmatter(md)
+  //: Front matter is the note's settings, not its words (INBOX 1323). A table is
+  //: its cells, each row's joined by " · ", and never its rule row: read before
+  //: the lines are joined, "Item · Cost · --- · ---" was a card's preview (the owner, 2026-12-13).
+  return previewBlocks(stripFrontmatter(md))
     .replace(/^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+|\d+[.)]\s+)/gm, "")
     .replace(/!?\[([^\]|]{0,300})[^\]]{0,300}\]\([^)]{0,500}\)?/g, "$1")
     .replace(/\[\[([^[\]]{1,120})\]\]/g, "$1")

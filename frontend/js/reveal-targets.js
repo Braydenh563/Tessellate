@@ -355,6 +355,8 @@
     // Documents
     "doc-new": { tab: "documents", open: () => createDocument(), el: "doc-title", focus: true },
     "doc-templates": { tab: "documents", open: () => openDocTemplateDialog(), el: "doc-template-dialog", flash: false },
+    //: New code file (the Library's New, `LIBRARY_CREATE_BY_KIND.code`): the template dialog on its Code group.
+    "doc-code": { module: "library", open: () => LIBRARY_CREATE_BY_KIND.code.run(), el: "doc-template-dialog", flash: false },
     "doc-insert": {
       open: async () => (await revealDocument()) && (await revealStrip()),
       el: "doc-toolbar-insert",

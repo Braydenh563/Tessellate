@@ -173,9 +173,12 @@ const LIBRARY_CREATE_BY_KIND = {
     run: async () => {
       await switchTab("documents");
       $("doc-new-template")?.click();
-      //: The first row under the "Code" heading, chosen and focused by its own click.
+      //: The first row under the "Code" heading, chosen by its own click and then
+      //: focused: a click from script moves no focus, which stayed on Blank (measured 2026-12-13).
       const heads = [...document.querySelectorAll("#doc-template-list .doc-template-group")];
-      heads.find((h) => h.textContent === "Code")?.nextElementSibling?.querySelector("button")?.click();
+      const row = heads.find((h) => h.textContent === "Code")?.nextElementSibling?.querySelector("button");
+      row?.click();
+      row?.focus();
     },
   },
   //: The Diagram builder's Library door (INBOX 1588): the one opener (`diagramModel.door`, documents-mermaid.js), asked for a document

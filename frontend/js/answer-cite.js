@@ -307,6 +307,8 @@
     const describe = () => ({
       noteId: g.note_id, number, entry, label: g.label, start, end,
       signals: g.signals, verdict: g.verdict, terms: g.terms, line: g.sentence, parts: g.parts,
+      //: A document is no row of the notes: its peek reads it by its address (citation-peek.js).
+      address: g.kind === "document" ? `#/docs/${g.note_id}` : "",
     });
     link.addEventListener("click", (event) => {
       event.stopPropagation();

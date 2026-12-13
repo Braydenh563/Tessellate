@@ -822,6 +822,16 @@ def _insight_lead(out: _Answer, question: str, terms: list[str], views: list[Not
     return True
 
 
+_NOTES_WORD = re.compile(r"\b(?:notes|entries|records)\b")
+
+
+def _holding_noun(kinds: set[str]) -> str:
+    """What to call the sources when they are not all notes: "documents", or "notes and documents"."""
+    if kinds <= {"note", "board", "map"}:
+        return ""
+    return "documents" if kinds == {"document"} else "notes and documents" if kinds <= {"note", "document"} else ""
+
+
 def _mentions(out: _Answer, question: str, terms: list[str], views: list[NoteView]) -> bool:
     """"At least four of your notes mention “sourdough”, from 7 September to
     3 October." "At least": the notes found are some of the notebook, and the
@@ -835,6 +845,9 @@ def _mentions(out: _Answer, question: str, terms: list[str], views: list[NoteVie
         return False
     out.mentioned = len(holding)
     out.t("mention_lead").m(out.count(len(holding))).t("mention_mid", "open_quote")
+    #: Documents are documents: "two notes of yours that mention “code editor”" were two documents (the owner, 2026-12-13).
+    if noun := _holding_noun({v.kind for v in holding}):
+        out.parts[-2] = ("template", _NOTES_WORD.sub(noun, out.parts[-2][1], count=1))
     out.asked(subject).t("close_quote")
     _span(out, holding)
     out.t("stop", "space")
