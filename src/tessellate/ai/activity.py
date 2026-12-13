@@ -214,7 +214,9 @@ def _note_name(content: str) -> str:
 
 
 def _link(kind: str, ident: int, title: str) -> str:
-    path = {"note": "notes", "document": "docs", "board": "library/board", "map": "library/board"}.get(kind)
+    #: Every kind a chat answer names has an address the peek and the router read (lane P, router.js `ROUTE_OBJECTS`).
+    path = {"note": "notes", "document": "docs", "diagram": "docs", "board": "library/board", "map": "library/board",
+            "image": "library/image", "file": "library/file", "recording": "library/recording"}.get(kind)
     #: A title-less note's quoted words are not bold, as in the day lists (R9-15).
     mark = "" if title.startswith("“") else "**"
     return f"[{mark}{title}{mark}](#/{path}/{ident})" if path else f"**{title}**"

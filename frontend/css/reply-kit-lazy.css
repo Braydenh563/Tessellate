@@ -574,6 +574,21 @@ button.ghost.disclosure-row.calc-log-toggle {
   display: none;
 }
 
+/* A linked board, document, image, file or recording peeks as a note does (lane P): its kind's glyph in
+   the number slot, and an image's own picture above its words, never wider than the card. */
+.citation-peek-number > .ph {
+  vertical-align: -0.1em;
+}
+.citation-peek-thumb {
+  display: block;
+  align-self: flex-start;
+  max-width: 100%;
+  max-height: calc(var(--control-h-touch) * 4);
+  margin-block: var(--space-2);
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+}
+
 /* **A long block, folded** (`replyFoldLong`, INBOX 1300 C08): the web
    fold's look, shut, its summary the block's gist and its length; open, the
    block reads in the same inset panel, capped and scrolling. */

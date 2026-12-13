@@ -1184,9 +1184,9 @@
     const ids = [];
     const names = new Map();
     for (const answer of answers) {
-      for (const link of answer.querySelectorAll('a[href^="#/notes/"]')) {
+      for (const link of answer.querySelectorAll('a[href^="#/"]:not(.reply-panel a)')) {
         const id = replyNoteId(link);
-        if (!id || link.closest(".reply-panel")) continue;
+        if (!id) { openCitationPeek.forLink(link); continue; }
         if (!ids.includes(id)) ids.push(id);
         if (!names.has(id)) names.set(id, link.textContent.trim());
         replyPeekLink(link, id);
@@ -1199,28 +1199,11 @@
     last.appendChild(panel);
   }
 
+  //: The peek's wiring is citation-peek.js's `openCitationPeek.forLink`, one for a note and every other kind (lane P).
   function replyPeekLink(link, id) {
-    if (link.dataset.peek) return;
-    link.dataset.peek = "note";
-    link.setAttribute("aria-haspopup", "dialog");
-    //: The peek of a source with no number: named for its note, its number
-    //: slot left empty (and so not drawn, reply-kit-lazy.css).
-    const open = () => {
+    openCitationPeek.forLink(link, () => {
       openCitationPeek(link, { noteId: id, number: "", entry: replyNoteEntry(id), label: link.textContent }, { pinned: false });
       if (citationPeekState.link === link) citationPeekState.panel?.setAttribute("aria-label", `Preview of ${link.textContent.trim() || "the note"}`);
-    };
-    //: `scheduleCitationPeek`'s wait, through its own timer so its close cancels it.
-    link.addEventListener("mouseenter", () => {
-      clearTimeout(citationPeekState.closeTimer);
-      clearTimeout(citationPeekState.openTimer);
-      if (citationPeekState.link !== link) citationPeekState.openTimer = setTimeout(open, citationPeekState.panel ? 0 : 140);
-    });
-    link.addEventListener("mouseleave", () => scheduleCitationPeekClose());
-    link.addEventListener("focus", () => {
-      if (!citationPeekState.restoring) open();
-    });
-    link.addEventListener("blur", (event) => {
-      if (!citationPeekState.panel?.contains(event.relatedTarget)) scheduleCitationPeekClose();
     });
   }
 
