@@ -200,3 +200,18 @@ GAPS_TOPICS.append({
     "badge": {"label": "What it remembers", "section": "memory"},
 })
 GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "path": "Any chat, or Settings, What it remembers"}
+
+#: L-chat-627: decisions asked about like a database (moved here whole from
+#: `help_topics_more.py`, which is at its size cap).
+GAPS_TOPICS.append({
+    "id": "ask-decisions",
+    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words"),
+    "body": (
+        "Ask Chat about your notes, tags, categories, links, goals, documents and decisions like a table, in any wording, with or without a model: "
+        "filter (tagged, in a category, containing a word, more than 20 words, about a meaning), sort (sorted by words, oldest first), "
+        "pick (the last 12, the 3 longest, skip the first 2), count, total or average, group (by month, by category), add linked notes, and show it as a table with the columns you name. "
+        "Decisions also answer every time you changed your mind, the ones you reversed and the ones from meetings."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["ask-decisions"] = {"title": "Asking for records and decisions", "path": "Chat"}
