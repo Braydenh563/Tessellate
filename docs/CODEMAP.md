@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14528, test files 4244, tests 29607, plan headings 703, app scripts 42, boot scripts 57, script files 638.
+Counts: frontend functions 9799, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14528, test files 4244, tests 29608, plan headings 703, app scripts 42, boot scripts 57, script files 638.
 
 ## Frontend functions (9799)
 
@@ -21076,44 +21076,44 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `NoteView` | src/tessellate/ai/composer_read.py:81 |
-| `Sentence` | src/tessellate/ai/composer_read.py:45 |
+| `NoteView` | src/tessellate/ai/composer_read.py:77 |
+| `Sentence` | src/tessellate/ai/composer_read.py:41 |
 | `_copy_view` | src/tessellate/ai/composer_read.py:635 |
 | `_cue` | src/tessellate/ai/composer_read.py:779 |
-| `_dependent_fragment` | src/tessellate/ai/composer_read.py:300 |
-| `_depth` | src/tessellate/ai/composer_read.py:289 |
-| `_discourse` | src/tessellate/ai/composer_read.py:189 |
-| `_distinct_ids` | src/tessellate/ai/composer_read.py:482 |
-| `_heading_text` | src/tessellate/ai/composer_read.py:220 |
+| `_dependent_fragment` | src/tessellate/ai/composer_read.py:298 |
+| `_depth` | src/tessellate/ai/composer_read.py:287 |
+| `_discourse` | src/tessellate/ai/composer_read.py:187 |
+| `_distinct_ids` | src/tessellate/ai/composer_read.py:480 |
+| `_heading_text` | src/tessellate/ai/composer_read.py:218 |
 | `_line_units` | src/tessellate/ai/composer_read.py:722 |
-| `_not_prose` | src/tessellate/ai/composer_read.py:503 |
+| `_not_prose` | src/tessellate/ai/composer_read.py:501 |
 | `_open_item` | src/tessellate/ai/composer_read.py:577 |
-| `_picture_groups` | src/tessellate/ai/composer_read.py:383 |
-| `_picture_spans` | src/tessellate/ai/composer_read.py:439 |
-| `_picture_text_breaks` | src/tessellate/ai/composer_read.py:422 |
-| `_picture_units` | src/tessellate/ai/composer_read.py:457 |
-| `_raise_first` | src/tessellate/ai/composer_read.py:129 |
+| `_picture_groups` | src/tessellate/ai/composer_read.py:381 |
+| `_picture_spans` | src/tessellate/ai/composer_read.py:437 |
+| `_picture_text_breaks` | src/tessellate/ai/composer_read.py:420 |
+| `_picture_units` | src/tessellate/ai/composer_read.py:455 |
+| `_raise_first` | src/tessellate/ai/composer_read.py:125 |
 | `_read_line` | src/tessellate/ai/composer_read.py:567 |
 | `_read_lines` | src/tessellate/ai/composer_read.py:695 |
 | `_read_note_fresh` | src/tessellate/ai/composer_read.py:662 |
 | `_read_title` | src/tessellate/ai/composer_read.py:612 |
-| `_short_fact` | src/tessellate/ai/composer_read.py:357 |
-| `_skipped` | src/tessellate/ai/composer_read.py:517 |
-| `_table_row` | src/tessellate/ai/composer_read.py:531 |
-| `_tidy_prose` | src/tessellate/ai/composer_read.py:117 |
-| `_title` | src/tessellate/ai/composer_read.py:261 |
+| `_short_fact` | src/tessellate/ai/composer_read.py:355 |
+| `_skipped` | src/tessellate/ai/composer_read.py:515 |
+| `_table_row` | src/tessellate/ai/composer_read.py:529 |
+| `_tidy_prose` | src/tessellate/ai/composer_read.py:113 |
+| `_title` | src/tessellate/ai/composer_read.py:259 |
 | `_title_unit` | src/tessellate/ai/composer_read.py:601 |
-| `_unit` | src/tessellate/ai/composer_read.py:308 |
-| `_wrap_item` | src/tessellate/ai/composer_read.py:553 |
-| `_written` | src/tessellate/ai/composer_read.py:202 |
-| `as_written` | src/tessellate/ai/composer_read.py:122 |
-| `bold_line` | src/tessellate/ai/composer_read.py:246 |
+| `_unit` | src/tessellate/ai/composer_read.py:306 |
+| `_wrap_item` | src/tessellate/ai/composer_read.py:551 |
+| `_written` | src/tessellate/ai/composer_read.py:200 |
+| `as_written` | src/tessellate/ai/composer_read.py:118 |
+| `bold_line` | src/tessellate/ai/composer_read.py:244 |
 | `cached_reads` | src/tessellate/ai/composer_read.py:631 |
 | `forget_reads` | src/tessellate/ai/composer_read.py:627 |
-| `is_table_rule` | src/tessellate/ai/composer_read.py:512 |
-| `plain_words` | src/tessellate/ai/composer_read.py:252 |
+| `is_table_rule` | src/tessellate/ai/composer_read.py:510 |
+| `plain_words` | src/tessellate/ai/composer_read.py:250 |
 | `read_note` | src/tessellate/ai/composer_read.py:642 |
-| `source_kind` | src/tessellate/ai/composer_read.py:495 |
+| `source_kind` | src/tessellate/ai/composer_read.py:493 |
 | `title_is_content` | src/tessellate/ai/composer_read.py:591 |
 
 ### src/tessellate/ai/composer_read_next.py (3)
@@ -36604,7 +36604,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29607)
+## Tests (29608)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -39765,7 +39765,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_quick_note_reminder_held_l497.py | 2 |
 | tests/test_quickadd.py | 13 |
 | tests/test_quickadd_rows_415_447.py | 2 |
-| tests/test_quote_plain_1602.py | 5 |
+| tests/test_quote_plain_1602.py | 6 |
 | tests/test_rank4_1101.py | 6 |
 | tests/test_rank4_chat_1101.py | 1 |
 | tests/test_rapidfuzz_l64.py | 3 |

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Chat (lane FA): a list item wrapped onto an unindented line is one item when it stops on a join or an open bracket ("... hub-finish-ui and" / "O47-merge-wip are in)."), not two bullets cut mid-sentence (the owner, 2026-12-13).
 - Chat (lane FA): a bare kind word ("files", "images", "recordings", "code files") lists that kind with its links and says what else the Library holds, counted, the same with a model or none; it quoted a note that mentions a file dialogue (the owner, 2026-12-13).
 - Graph, label backgrounds off: each name's halo is the card colour again; a leader line left its grey stroke behind, so every later name wore a grey outline and read poorly (the owner, 2026-12-13).
 - Graph: the legend row's toast lift reads its box in the popups' observer read pass, before any popup is placed, rather than inside the write (lane GR's leftover, 5 to 18ms of forced layout per resize run).
