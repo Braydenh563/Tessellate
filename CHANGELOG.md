@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Glass: Settings and the Appearance panel follow the Glass opacity slider down to a 30% ground under a fixed 12px blur, so the minimum shows the background art and toolbar text behind the panel no longer collides with its own; measured at minimum, Settings card alpha 1 to 0.3, its dock 1 to 0.3, the panel 0.55 with no blur to 0.3 with 12px; 100% unchanged (L-ui-modernisation-461, 462).
 - Composer: "what did I choose for the reporting service" restates the changed mind (Postgres, not MongoDB), no raw paste (L-chat-616).
 - Router: "how should I do eye contact" answers from the social skills note (L-chat-615).
 - Composer: "what is Lena doing" says "Lena is to update the roadmap and email the beta testers.", tasks read as tasks (L-chat-614).

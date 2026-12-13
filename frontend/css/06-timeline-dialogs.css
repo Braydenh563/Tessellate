@@ -1150,8 +1150,6 @@
 }
 
 #settings-modal > .modal-card {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   background: var(--modal-bg-opaque);
 }
 /* A saved look: its name applies it, the ✕ deletes it. One chip rather than a
