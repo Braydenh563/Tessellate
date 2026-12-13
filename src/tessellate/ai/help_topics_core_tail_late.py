@@ -33,7 +33,7 @@ TAIL_LATE_TOPICS.extend(
                 "recent skills and All skills, Tools & features (a searchable "
                 "list of everything the app can do) and Commands (the command "
                 "palette). Customise arranges the page: View (Full, Compact or Focused), Widgets and Edit layout, which show, hide and "
-                "rearrange widgets. The Focused view folds Quick access away and "
+                "rearrange widgets (drag a card into any column, or its menu's Move left and Move right). The Focused view folds Quick access away and "
                 "its greeting card holds New note and four tiles for today: what "
                 "is due today, today's meetings, the notes to file and the note "
                 "you were last in; press one to go there. Customise, and the "

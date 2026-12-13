@@ -1362,7 +1362,9 @@ onSurface("notes", () => {
     clearTimeout(noteSearchDebounceTimeout);
     noteSearchDebounceTimeout = setTimeout(() => {
       if ($("semantic-search-toggle")?.checked) loadEntries(); // trigger semantic backend search
+      renderEntries.typed = true;
       renderEntries();
+      renderEntries.typed = false;
       // After the list is on screen, never before it: the reasons are an
       // annotation on a list that is already correct, and waiting for a
       // round trip to show any notes at all would undo the debounce's point.

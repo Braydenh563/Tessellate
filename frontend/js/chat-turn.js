@@ -699,7 +699,8 @@
     }
     //: A call's asks arrive mid-stream and are only drawn then (ask-compose.js);
     //: saved here, after the turn, so they cannot race its save (INBOX 1300 C42).
-    if (!picks?.length) picks = JSON.parse(bubble.dataset.followups || "[]");
+    //: Merged with them, as Ask does: a hello's own chip and the notebook's subjects are one strip (2026-12-13).
+    picks = [...new Set([...(picks || []), ...JSON.parse(bubble.dataset.followups || "[]")])].slice(0, 4);
     if (!Array.isArray(picks) || !picks.length) return;
     // `isConnected` is the check that matters: a deleted turn, a cleared chat or
     // a switched conversation all detach the bubble, and appending to a detached

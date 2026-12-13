@@ -1330,6 +1330,7 @@
     // Stored, not only drawn: deleting the newest turn brings the previous
     // turn's chips back without asking the model again (the owner's report).
     bubble.dataset.followups = JSON.stringify(picks);
+    bubble.querySelector(".chat-followups")?.remove(); // a later, fuller list redraws the strip
     refreshFollowupVisibility();
   }
 
@@ -1374,9 +1375,38 @@
   }
 
   function buildFollowupStrip(bubble, picks) {
-    const strip = followupStrip(picks, (pick) => sendChatMessage(pick, { followupOf: followupParent(bubble) }));
+    const send = (pick) => sendChatMessage(pick, { followupOf: followupParent(bubble) });
+    const strip = followupStrip(picks, send);
     bubble.appendChild(strip);
+    for (const body of bubble.querySelectorAll(".bubble-answer")) askableQuotes(body, picks, send);
     chatScrollToEnd();
+  }
+
+  //: **A question an answer quotes is a button that asks it** (the owner, 2026-12-13: "doesnt ... provide a button to
+  //: ask the suggested question"). `Try "what have I saved about uni?"` in the text: the quoted words become a
+  //: `button.linklike.answer-ask` (DESIGN.md, plain tier) when they are one of the turn's Next chips, which the server
+  //: lifted from the same words (`ai/ask_chips.py`); a quote that is not a chip stays text. Chat and Ask, one helper.
+  const askKey = (text) => String(text || "").toLowerCase().replace(/[?.!\s]+$/, "").replace(/\s+/g, " ").trim();
+  function askableQuotes(answerEl, picks, send) {
+    const keyed = new Map((picks || []).map((pick) => [askKey(pick), pick]));
+    if (!answerEl || !keyed.size) return;
+    const walker = document.createTreeWalker(answerEl, NodeFilter.SHOW_TEXT);
+    const found = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.parentElement?.closest("button, a, code, .answer-ask")) found.push(node);
+    }
+    for (const node of found) {
+      const parts = node.textContent.split(/(["“][^"“”\n]{3,120}["”])/);
+      if (!parts.some((part, i) => i % 2 && keyed.has(askKey(part.slice(1, -1))))) continue;
+      node.replaceWith(...parts.map((part, i) => {
+        const pick = i % 2 ? keyed.get(askKey(part.slice(1, -1))) : null;
+        if (!pick) return document.createTextNode(part);
+        const button = Object.assign(document.createElement("button"), { type: "button", className: "linklike answer-ask", textContent: part });
+        button.title = `Ask ${pick}`;
+        button.addEventListener("click", () => send(pick));
+        return button;
+      }));
+    }
   }
 
   // --- where a next question came from (INBOX 490: "hyperlinked bread crumbs") ----
@@ -1590,6 +1620,6 @@
   //: The answer's foot row (CHAT_PLAN B2) is its own lazy file: a self-contained observer, fetched with the first answer.
   lazyScript("/js/answer-foot.js");
   Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
-  Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
+  Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, askableQuotes, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });
 })();

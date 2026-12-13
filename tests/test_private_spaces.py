@@ -171,7 +171,8 @@ def test_a_locked_private_space_shows_nothing_anywhere(signed_in, monkeypatch):
     got = client.get(f"/documents/{doc_id}", headers=_in(client, space))
     assert got.status_code == 404
     got = client.get("/spaces/" + space + "/counts")
-    assert got.json() == {"notes": 0, "documents": 0}
+    # Locked reads as zero but never as empty: the delete dialog still asks (INBOX 2026-12-13).
+    assert got.json() == {"notes": 0, "documents": 0, "empty": False}
     # A write into it is refused, not landed in the clear.
     refused = client.post("/entries", json={"content": "late"}, headers=_in(client, space))
     assert refused.status_code == 423
