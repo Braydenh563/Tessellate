@@ -17659,12 +17659,20 @@ header#top-bar[data-scrolled="1"],
 }
 
 @media (max-width: 599.98px) {
+  /* A phone's sheet opens from the edge, not the rail's gutter above: the
+     gutter answered a tablet's parked rail (lane WL), and the sheet opened
+     13px in at 390 (phonesidebar.js). */
+  #sidebar,
+  #chat-sidebar,
+  #doc-sidebar,
+  #skills-sidebar {
+    left: 0;
+  }
   #sidebar:not(.sidebar-sheet-open),
   #chat-sidebar:not(.sidebar-sheet-open),
   #doc-sidebar:not(.sidebar-sheet-open),
   #skills-sidebar:not(.sidebar-sheet-open) {
-    /* Past the page gutter it now stands in by (lane WL): 10% of 84vw is 27px at 320. */
-    transform: translateX(-110%);
+    transform: translateX(-100%);
   }
   #sidebar ul#category-list > li {
     flex: 0 0 auto;

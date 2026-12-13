@@ -58,7 +58,10 @@ def test_parked_sheet_rail_keeps_the_gutter():
     band = _block(MISC[MISC.rindex("@media (max-width: 819.98px)", 0, i):], "@media (max-width: 819.98px)")
     assert "clip-path: inset(0 0 0 calc(100% - max(" in band and "inset) - 100%));" in band
     assert "left: var(--page-gutter)" in band
-    assert "transform: translateX(-110%)" in MISC  # the phone parks it wholly off
+    #: The phone's sheet takes `left: 0` again (it opened 13px in, phonesidebar.js
+    #: in CI), so -100% parks it wholly off as -110% did past the gutter.
+    assert re.search(r"#skills-sidebar\s*\{\s*left: 0;\s*\}\s*#sidebar:not\(\.sidebar-sheet-open\)", MISC)
+    assert re.search(r"#skills-sidebar:not\(\.sidebar-sheet-open\)\s*\{\s*transform: translateX\(-100%\);", MISC)
     assert "clip-path: none" in band
     assert band.count("+ var(--page-gutter)") >= 2
 
