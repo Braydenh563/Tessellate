@@ -164,7 +164,7 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     mind about X", "my decisions in December as a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75).
     The event carries the rows as `result` for the layouts (`composer_query.published`). `for_model`: the model's
     `query_records` call, whose words are the model's, so a table said in the reader's words still draws its block."""
-    from tessellate.ai import acts
+    from tessellate.ai import acts, composer_mermaid
 
     #: An imperative is the act layer's ("make a mind map called X", "mark the passport reminder done"): a records
     #: reader answering it lists what exists and does nothing. A find is a search, which the reader answers as rows.
@@ -173,8 +173,8 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
     #: Money's own words first: a change over time, a month pivot, a total with its months (L-chat-628).
     if (money := money_events(session, question, now=now, bare=bare)) is not None:
         return money
-    if composer_extra.more_asks(question):
-        return None  # "chart my runs by week": a chart asked for is drawn (L-chat-414), not listed as rows
+    if composer_extra.more_asks(question) or composer_mermaid.asks(question):
+        return None  # "chart my runs by week", "draw a mind map of my garden notes": drawn (L-chat-414), not listed as rows
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
     pool = None
 

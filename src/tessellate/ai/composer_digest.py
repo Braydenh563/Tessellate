@@ -44,7 +44,7 @@ from tessellate.ai import composer_credit, composer_each, composer_label, compos
 from tessellate.ai import composer_digest_chips, composer_digest_cues, recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
-    CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
+    CAPITAL_ONLY, CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
     _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
     _SEED, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY,
     _TURN, _VIEWS, _VOICE, _WHEN_ASK, _WORK, _capitalised_inside, _day, _feeling,
@@ -1189,7 +1189,7 @@ def _early(out: _Out, kind: str, asked: str, question: str, views: list, today: 
     if _no_number(out, question, views) or composer_assign.answer(out, asked, views, today) or _looked_up(out, asked, question, views, today) or _asked_which(out, asked, views):
         return _result(out, "fact", asked)
     kind, asked = _which_names(kind, asked)
-    kind, asked = _as_who(kind, asked, names - composer_digest_cues.CAPITAL_ONLY.get(), views)
+    kind, asked = _as_who(kind, asked, names - CAPITAL_ONLY.get(), views)
     if kind == "who":
         name = _ASKS["who"].search(asked).group("name").strip()
         return _result(out, kind, asked) if _who(out, name, views, names, today) else None

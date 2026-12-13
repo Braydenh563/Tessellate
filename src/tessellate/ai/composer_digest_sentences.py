@@ -711,6 +711,8 @@ def kind_of(question: str) -> str:
 
 #: The notebook's names (words capitalised mid-sentence), for this answer.
 _NAMES: ContextVar[set[str]] = ContextVar("digest_names", default=set())
+#: Those only agreed on for their capital: "about Tokyo" stays a topic, never a who (R3-13).
+CAPITAL_ONLY: ContextVar[set[str]] = ContextVar("digest_capital_only", default=set())
 
 
 @dataclass
