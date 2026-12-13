@@ -30,7 +30,7 @@ from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
 from tessellate.ai import when as when_words
-from tessellate.ai.doing_words import _VERB, _VERBS
+from tessellate.ai.toolwords import _VERB, _VERBS
 from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
 
 #: The person is asking about their own doings.

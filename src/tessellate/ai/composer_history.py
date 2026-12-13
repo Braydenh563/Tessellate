@@ -20,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import activity
-from tessellate.ai.doing_words import asks
+from tessellate.ai.toolwords import asks
 
 #: "... and what did I add": the sentences its edits brought in and took out, said after the count.
 _WHAT_CHANGED = re.compile(r"\bwhat (?:did|have) i (?:add|remov|delet|chang|writ|wrote)\w*|\bwhat (?:was|were|got|has been) (?:added|removed|changed)", re.I)

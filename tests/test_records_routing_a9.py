@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tessellate.ai import composer, doing_words, composer_query, composer_records, composer_sources
+from tessellate.ai import composer, toolwords, composer_query, composer_records, composer_sources
 from tessellate.ai.composer_digest_sentences import asked_part
 from tessellate.ai.composer_long import asked_parts
 from tests.test_chat_quiz_route_l283 import _chat
@@ -74,7 +74,7 @@ def test_made_between_still_reads_the_made_date():
 
 @pytest.mark.parametrize(("text", "doing"), [("did I edit", "edited"), ("what did I make", "made"), ("what did I do", "all"), ("my boards", None)])
 def test_the_doing_is_the_verb_not_the_auxiliary(text, doing):
-    assert doing_words.doing(text) == doing
+    assert toolwords.doing(text) == doing
 
 
 def test_a_title_word_said_another_way_keeps_the_whole_note():

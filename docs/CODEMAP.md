@@ -22258,13 +22258,6 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `read_document_and_store` | src/tessellate/ai/docreader.py:61 |
 | `read_in_background` | src/tessellate/ai/docreader.py:216 |
 
-### src/tessellate/ai/doing_words.py (2)
-
-| Name | File:line |
-|---|---|
-| `asks` | src/tessellate/ai/doing_words.py:41 |
-| `doing` | src/tessellate/ai/doing_words.py:33 |
-
 ### src/tessellate/ai/drafter.py (18)
 
 | Name | File:line |
@@ -26689,13 +26682,15 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `said` | src/tessellate/ai/tools/windows.py:62 |
 | `until_bound` | src/tessellate/ai/tools/windows.py:29 |
 
-### src/tessellate/ai/toolwords.py (6)
+### src/tessellate/ai/toolwords.py (8)
 
 | Name | File:line |
 |---|---|
 | `Focus` | src/tessellate/ai/toolwords.py:119 |
 | `_compile` | src/tessellate/ai/toolwords.py:181 |
+| `asks` | src/tessellate/ai/toolwords.py:319 |
 | `asks_web` | src/tessellate/ai/toolwords.py:280 |
+| `doing` | src/tessellate/ai/toolwords.py:311 |
 | `looks_like_a_question_about` | src/tessellate/ai/toolwords.py:238 |
 | `score_groups` | src/tessellate/ai/toolwords.py:215 |
 | `web_tools_for` | src/tessellate/ai/toolwords.py:274 |
