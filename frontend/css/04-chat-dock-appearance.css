@@ -1023,6 +1023,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls select,
 .chat-dock-controls>.chat-tool-group>button,
 .chat-dock-controls .chat-dock-more>button,
+.chat-dock-controls .chat-voice-pill,
 .chat-dock-controls .seg,
 .chat-dock-controls .seg button,
 .chat-dock-controls .chat-skill-mark {
