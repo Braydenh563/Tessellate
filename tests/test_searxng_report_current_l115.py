@@ -64,7 +64,7 @@ def test_install_clears_the_old_report(tmp_path, monkeypatch):
     try:
         searxng_install.install_source(tmp_path)
     except RuntimeError:
-        pass
+        pass  # the stubbed stage raises on purpose; only the cleared report matters
     finally:
         searxng_install._install_state["running"] = False
     assert not path.exists()

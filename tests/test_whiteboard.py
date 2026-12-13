@@ -904,8 +904,6 @@ def test_loading_a_board_drops_an_edge_whose_end_is_gone(board_client, session):
     dangling unattached point"), so an integrity pass that ate one would be a
     worse bug than the one it fixes.
     """
-    import json
-
     board = board_client.post("/whiteboard/boards", json={"name": "Integrity"}).json()
     note = _note(session, "# A note that gets purged")
     card = board_client.post(

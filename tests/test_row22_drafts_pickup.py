@@ -8,11 +8,8 @@ row opens the Notes list on the Drafts filter through `openDrafts`, the same sta
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from tests._app_js import frontend_text
-
-_JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
 
 def _body(name: str) -> str:

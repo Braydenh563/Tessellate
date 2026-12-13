@@ -279,7 +279,8 @@ def test_every_window_call_from_the_app_is_noted_before_and_after_show(monkeypat
     monkeypatch.setattr(window_fit, "start", lambda w: started.append(w))
     assert window_fit.follow(window) is True
     window.show()
-    assert calls == ["show"] and window_fit._calls_before_show.pop(id(window)) == ["show"]
+    before_show = window_fit._calls_before_show.pop(id(window))
+    assert calls == ["show"] and before_show == ["show"]
     noted = []
     window_fit._notes[id(window)] = noted.append
     window.restore()

@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-13
+- Code scanning: eighteen CodeQL findings in tests and the core fixed (a slow test regex, a side effect inside an assert, unused imports and names made explicit).
 - Notes: the sticky dock fades notes into the page as they scroll under it, and nothing peeks through the gap above it.
 - Image viewer: pressing a picture again while it opens no longer stacks viewers with a darker backdrop each time; the viewer loads while the pointer is on its way.
 - Notes: the sub-tab strip no longer flashes see-through for a frame when you come back from Library to a scrolled Notes page.
