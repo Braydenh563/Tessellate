@@ -15956,7 +15956,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Quiet utilitarian: the default look (UI_MODERNISATION_PLAN decisions, | frontend/css/05-sidebars-themes.css:3428 |
 | RESPONSIVE BY DEVICE (UI_MODERNISATION_PLAN.md: Phase 9) | frontend/css/07-whiteboard-misc.css:9354 |
 | Reading and focus (DOCUMENTS_PLAN Phase 5 item 4, PLAN D9) | frontend/css/library-lazy.css:9776 |
-| Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6705 |
+| Reminders: the time at the row's end, actions over it on hover | frontend/css/01-forms-settings.css:6706 |
 | Ring room (INBOX 685, "a lot of borders get cut off on an edge") | frontend/css/07-whiteboard-misc.css:16428 |
 | Rosewood: dusty rose and wine. Warm without being orange. | frontend/css/05-sidebars-themes.css:3393 |
 | Rows: the default way a list of notes is shown | frontend/css/01-forms-settings.css:1520 |
@@ -16206,7 +16206,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one column of full-width cards, with the phone's tighter gap | frontend/css/library-lazy.css:896 |
 | one control height per Library header row | frontend/css/07-whiteboard-misc.css:5474 |
 | one gap under every card heading | frontend/css/01-forms-settings.css:5035 |
-| one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6607 |
+| one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6608 |
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:15887 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:4998 |
 | one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2252 |
@@ -16247,7 +16247,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the "/" menu and block frames | frontend/css/05-sidebars-themes.css:906 |
 | the "?" head row and its help body | frontend/css/01-forms-settings.css:5565 |
 | the 464 round: Settings groups, switch rows, the phone's chrome | frontend/css/settings-controls-lazy.css:682 |
-| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:19776 |
+| the AI skills dock: one row where it fits (INBOX 450, 599) | frontend/css/library-lazy.css:19777 |
 | the AI status dot | frontend/css/00-tokens-shell.css:1650 |
 | the Ask box explaining itself (§35A) | frontend/css/06-timeline-dialogs.css:1313 |
 | the Ask box reads as one composer | frontend/css/07-whiteboard-misc.css:2564 |
@@ -16415,7 +16415,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | File | Lines |
 |---|---|
 | frontend/css/00-tokens-shell.css | 3502 |
-| frontend/css/01-forms-settings.css | 6749 |
+| frontend/css/01-forms-settings.css | 6750 |
 | frontend/css/02-chat-graph.css | 5500 |
 | frontend/css/03-dashboard-widgets.css | 5279 |
 | frontend/css/04-chat-dock-appearance.css | 6738 |
@@ -16426,7 +16426,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/10-responsive.css | 636 |
 | frontend/css/agent-runs-lazy.css | 223 |
 | frontend/css/answer-foot-lazy.css | 299 |
-| frontend/css/appearance-panel-lazy.css | 365 |
+| frontend/css/appearance-panel-lazy.css | 369 |
 | frontend/css/appearance-panel-own-lazy.css | 86 |
 | frontend/css/ask-compose-lazy.css | 402 |
 | frontend/css/atlas-lazy.css | 1446 |
@@ -16453,7 +16453,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/doc-graph-lazy.css | 318 |
 | frontend/css/file-drop-lazy.css | 51 |
 | frontend/css/first-run-lazy.css | 195 |
-| frontend/css/forced-colors-lazy.css | 52 |
+| frontend/css/forced-colors-lazy.css | 53 |
 | frontend/css/glass-controls-lazy.css | 23 |
 | frontend/css/goals-lazy.css | 103 |
 | frontend/css/graph-lazy.css | 677 |
@@ -16463,7 +16463,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/inbox-lazy.css | 322 |
 | frontend/css/key-grid-lazy.css | 55 |
 | frontend/css/lan-lazy.css | 131 |
-| frontend/css/library-lazy.css | 19791 |
+| frontend/css/library-lazy.css | 19792 |
 | frontend/css/lightbox-lazy.css | 449 |
 | frontend/css/manual-lazy.css | 178 |
 | frontend/css/math-editor-lazy.css | 174 |
@@ -27264,50 +27264,50 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_boards` | src/tessellate/api/chat_extra.py:134 |
-| `_changes_of_mind` | src/tessellate/api/chat_extra.py:105 |
-| `_cites_event` | src/tessellate/api/chat_extra.py:398 |
-| `_documents` | src/tessellate/api/chat_extra.py:127 |
-| `_documents_made` | src/tessellate/api/chat_extra.py:49 |
-| `_documents_of` | src/tessellate/api/chat_extra.py:60 |
-| `_early_events` | src/tessellate/api/chat_extra.py:283 |
-| `_extra_events` | src/tessellate/api/chat_extra.py:378 |
-| `_goals` | src/tessellate/api/chat_extra.py:76 |
-| `_links` | src/tessellate/api/chat_extra.py:121 |
-| `_near` | src/tessellate/api/chat_extra.py:148 |
-| `_notes` | src/tessellate/api/chat_extra.py:34 |
-| `_older_open` | src/tessellate/api/chat_extra.py:38 |
-| `_reminders` | src/tessellate/api/chat_extra.py:83 |
-| `_shaped` | src/tessellate/api/chat_extra.py:29 |
-| `_summary_goes_elsewhere` | src/tessellate/api/chat_extra.py:367 |
-| `_tags` | src/tessellate/api/chat_extra.py:67 |
-| `_titled` | src/tessellate/api/chat_extra.py:338 |
-| `_to_open` | src/tessellate/api/chat_extra.py:347 |
+| `_boards` | src/tessellate/api/chat_extra.py:135 |
+| `_changes_of_mind` | src/tessellate/api/chat_extra.py:106 |
+| `_cites_event` | src/tessellate/api/chat_extra.py:399 |
+| `_documents` | src/tessellate/api/chat_extra.py:128 |
+| `_documents_made` | src/tessellate/api/chat_extra.py:50 |
+| `_documents_of` | src/tessellate/api/chat_extra.py:61 |
+| `_early_events` | src/tessellate/api/chat_extra.py:284 |
+| `_extra_events` | src/tessellate/api/chat_extra.py:379 |
+| `_goals` | src/tessellate/api/chat_extra.py:77 |
+| `_links` | src/tessellate/api/chat_extra.py:122 |
+| `_near` | src/tessellate/api/chat_extra.py:149 |
+| `_notes` | src/tessellate/api/chat_extra.py:35 |
+| `_older_open` | src/tessellate/api/chat_extra.py:39 |
+| `_reminders` | src/tessellate/api/chat_extra.py:84 |
+| `_shaped` | src/tessellate/api/chat_extra.py:30 |
+| `_summary_goes_elsewhere` | src/tessellate/api/chat_extra.py:368 |
+| `_tags` | src/tessellate/api/chat_extra.py:68 |
+| `_titled` | src/tessellate/api/chat_extra.py:339 |
+| `_to_open` | src/tessellate/api/chat_extra.py:348 |
 | `_turn_label` | src/tessellate/api/chat_extra.py:700 |
-| `casual_greeting` | src/tessellate/api/chat_extra.py:449 |
-| `events` | src/tessellate/api/chat_extra.py:311 |
-| `facts_events` | src/tessellate/api/chat_extra.py:472 |
+| `casual_greeting` | src/tessellate/api/chat_extra.py:450 |
+| `events` | src/tessellate/api/chat_extra.py:312 |
+| `facts_events` | src/tessellate/api/chat_extra.py:473 |
 | `figures_events` | src/tessellate/api/chat_extra.py:560 |
-| `goal_events` | src/tessellate/api/chat_extra.py:479 |
-| `hello_events` | src/tessellate/api/chat_extra.py:429 |
-| `kinds_events` | src/tessellate/api/chat_extra.py:271 |
+| `goal_events` | src/tessellate/api/chat_extra.py:480 |
+| `hello_events` | src/tessellate/api/chat_extra.py:430 |
+| `kinds_events` | src/tessellate/api/chat_extra.py:272 |
 | `language_events` | src/tessellate/api/chat_extra.py:644 |
 | `mentioning` | src/tessellate/api/chat_extra.py:683 |
 | `money_events` | src/tessellate/api/chat_extra.py:517 |
 | `name_events` | src/tessellate/api/chat_extra.py:543 |
 | `note_bearing` | src/tessellate/api/chat_extra.py:573 |
-| `notebook_events` | src/tessellate/api/chat_extra.py:220 |
+| `notebook_events` | src/tessellate/api/chat_extra.py:221 |
 | `notes_instead` | src/tessellate/api/chat_extra.py:709 |
-| `open_events` | src/tessellate/api/chat_extra.py:356 |
+| `open_events` | src/tessellate/api/chat_extra.py:357 |
 | `read_events` | src/tessellate/api/chat_extra.py:528 |
-| `record_events` | src/tessellate/api/chat_extra.py:168 |
-| `remark_facts` | src/tessellate/api/chat_extra.py:465 |
-| `reminder_events` | src/tessellate/api/chat_extra.py:406 |
+| `record_events` | src/tessellate/api/chat_extra.py:169 |
+| `remark_facts` | src/tessellate/api/chat_extra.py:466 |
+| `reminder_events` | src/tessellate/api/chat_extra.py:407 |
 | `saved_joke` | src/tessellate/api/chat_extra.py:665 |
 | `slot_reply` | src/tessellate/api/chat_extra.py:715 |
-| `starter_leads` | src/tessellate/api/chat_extra.py:251 |
+| `starter_leads` | src/tessellate/api/chat_extra.py:252 |
 | `talk_events` | src/tessellate/api/chat_extra.py:590 |
-| `topic_events` | src/tessellate/api/chat_extra.py:495 |
+| `topic_events` | src/tessellate/api/chat_extra.py:496 |
 | `welcome_line` | src/tessellate/api/chat_extra.py:617 |
 
 ### src/tessellate/api/chat_held.py (19)
@@ -27358,9 +27358,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `layout_events` | src/tessellate/api/chat_layout.py:193 |
 | `layout_for` | src/tessellate/api/chat_layout.py:173 |
 | `lead` | src/tessellate/api/chat_layout.py:202 |
-| `records_events` | src/tessellate/api/chat_layout.py:226 |
+| `records_events` | src/tessellate/api/chat_layout.py:227 |
 | `sent` | src/tessellate/api/chat_layout.py:123 |
-| `settle` | src/tessellate/api/chat_layout.py:232 |
+| `settle` | src/tessellate/api/chat_layout.py:233 |
 
 ### src/tessellate/api/chat_meta.py (3)
 
