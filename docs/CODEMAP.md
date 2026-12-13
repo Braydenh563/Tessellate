@@ -2,9 +2,9 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9732, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14159, test files 4174, tests 29147, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9733, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14159, test files 4175, tests 29150, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
-## Frontend functions (9732)
+## Frontend functions (9733)
 
 Top-level `function name(`, `async function name(` and `const name = (` in `frontend/js/` and `frontend/sw.js`, in index.html's script order; lazily loaded files after, by name. Rows sorted by name within each file.
 
@@ -6168,18 +6168,19 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:576 |
 | `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:524 |
 
-### frontend/js/graph-canvas-frame.js (9)
+### frontend/js/graph-canvas-frame.js (10)
 
 | Name | File:line |
 |---|---|
-| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:404 |
-| `gcDraw` | frontend/js/graph-canvas-frame.js:93 |
-| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:262 |
-| `gcFitWhenSeated` | frontend/js/graph-canvas-frame.js:86 |
+| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:411 |
+| `gcDraw` | frontend/js/graph-canvas-frame.js:113 |
+| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:269 |
+| `gcDrawUnder` | frontend/js/graph-canvas-frame.js:87 |
+| `gcFitWhenSeated` | frontend/js/graph-canvas-frame.js:106 |
 | `gcInkAlpha` | frontend/js/graph-canvas-frame.js:39 |
 | `gcInkFloor` | frontend/js/graph-canvas-frame.js:49 |
 | `gcLineInk` | frontend/js/graph-canvas-frame.js:66 |
-| `gcOverEdges` | frontend/js/graph-canvas-frame.js:244 |
+| `gcOverEdges` | frontend/js/graph-canvas-frame.js:251 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
 
 ### frontend/js/graph-canvas-legend.js (16)
@@ -15813,7 +15814,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | A note card's text leads; its metadata steps back (INBOX 505) | frontend/css/07-whiteboard-misc.css:1255 |
 | A note's buttons stay while its own menu is open (INBOX 679) | frontend/css/07-whiteboard-misc.css:16937 |
 | A note's time: the same corner on every card | frontend/css/07-whiteboard-misc.css:9142 |
-| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3446 |
+| A notification's two controls are a column of their own (INBOX 874) | frontend/css/06-timeline-dialogs.css:3448 |
 | A rail row's ⋮ overlays the row; it never reserves a column (INBOX 722) | frontend/css/07-whiteboard-misc.css:17377 |
 | A row is a pointer target (INBOX 719) | frontend/css/07-whiteboard-misc.css:17233 |
 | Ask history: the personal-notes-browser panel (§ROADMAP item 6) | frontend/css/01-forms-settings.css:2851 |
@@ -15960,8 +15961,8 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | Timeline: the table view (TIMELINE_PLAN.md Phase 2) | frontend/css/06-timeline-dialogs.css:469 |
 | Trace mode on the graph (§41) | frontend/css/07-whiteboard-misc.css:1523 |
 | Two floating buttons that sit over content: opaque, readable hover | frontend/css/04-chat-dock-appearance.css:2812 |
-| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3221 |
-| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2503 |
+| WCAG 2.5.8 target size | frontend/css/06-timeline-dialogs.css:3223 |
+| WHITEBOARD TAB | frontend/css/06-timeline-dialogs.css:2505 |
 | Wave B: threads, inline actions, templates | frontend/css/02-chat-graph.css:453 |
 | Wave E: graph view | frontend/css/02-chat-graph.css:989 |
 | Wave F: command palette | frontend/css/02-chat-graph.css:1343 |
@@ -16137,7 +16138,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4791 |
 | moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property, :where(:not()) keeps that rule winning; boot order kept) | frontend/css/library-lazy.css:4799 |
 | narrow windows | frontend/css/sketch-pad.css:670 |
-| note card density (§36B) | frontend/css/06-timeline-dialogs.css:1726 |
+| note card density (§36B) | frontend/css/06-timeline-dialogs.css:1728 |
 | note history | frontend/css/05-sidebars-themes.css:1871 |
 | notes page polish | frontend/css/03-dashboard-widgets.css:2135 |
 | nothing interactive is bare text | frontend/css/07-whiteboard-misc.css:3732 |
@@ -16149,7 +16150,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | one line of facts: a note's meta row | frontend/css/01-forms-settings.css:6633 |
 | one popup, three tiers (INBOX 456, DESIGN.md "A popup window or panel") | frontend/css/07-whiteboard-misc.css:15960 |
 | one size for every dropdown | frontend/css/01-forms-settings.css:5005 |
-| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2266 |
+| one switch, everywhere a checkbox means "on or off" | frontend/css/06-timeline-dialogs.css:2268 |
 | one ⋯ button, everywhere (INBOX 722) | frontend/css/00-tokens-shell.css:3479 |
 | optional extras (Settings) | frontend/css/00-tokens-shell.css:1802 |
 | page margins (Appearance > Page Margins) | frontend/css/07-whiteboard-misc.css:2189 |
@@ -16230,7 +16231,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the chat dock follows its own width (INBOX 694) | frontend/css/04-chat-dock-appearance.css:6588 |
 | the chat page fills its height (§36A) | frontend/css/06-timeline-dialogs.css:1434 |
 | the chat sidebar on a phone | frontend/css/02-chat-graph.css:4976 |
-| the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1593 |
+| the chat toolbar, grouped (§36B) | frontend/css/06-timeline-dialogs.css:1595 |
 | the citation peek (INBOX 80) | frontend/css/02-chat-graph.css:3899 |
 | the code editor: gutter + monospace | frontend/css/library-lazy.css:8188 |
 | the code panel, one compact header and a padded body (the owner, | frontend/css/library-lazy.css:14546 |
@@ -16280,13 +16281,13 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the mind map's outline and markers (MINDMAP_PLAN decisions 33, 34) | frontend/css/library-lazy.css:12493 |
 | the node edit strip (MINDMAP_PLAN.md §12.1 item 2) | frontend/css/07-whiteboard-misc.css:8455 |
 | the node radial (MINDMAP_PLAN.md §12.1 item 3) | frontend/css/library-lazy.css:19402 |
-| the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1643 |
-| the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1823 |
+| the note card's metadata, ordered (§36B) | frontend/css/06-timeline-dialogs.css:1645 |
+| the notifications centre (§36E) | frontend/css/06-timeline-dialogs.css:1825 |
 | the one control in a dock that was not the dock's height | frontend/css/07-whiteboard-misc.css:5195 |
 | the one generating animation | frontend/css/01-forms-settings.css:4947 |
 | the one map chip (MINDMAP_PLAN.md §5 item 12) | frontend/css/05-sidebars-themes.css:855 |
 | the one popover shell (UI_MODERNISATION_PLAN.md, Phase 2) | frontend/css/07-whiteboard-misc.css:8028 |
-| the orphan-row pattern, everywhere else it appears (§36B) | frontend/css/06-timeline-dialogs.css:1805 |
+| the orphan-row pattern, everywhere else it appears (§36B) | frontend/css/06-timeline-dialogs.css:1807 |
 | the overview strip | frontend/css/library-lazy.css:48 |
 | the pad | frontend/css/sketch-pad.css:42 |
 | the page scrollers scroll on the compositor | frontend/css/07-whiteboard-misc.css:11751 |
@@ -16322,7 +16323,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | the tab strip is centred on the window, not on whatever is left of it | frontend/css/07-whiteboard-misc.css:7852 |
 | the timeline, de-vibecoded | frontend/css/06-timeline-dialogs.css:251 |
 | the tool rail (WHITEBOARD_PLAN.md Phase 1, decision 1) | frontend/css/07-whiteboard-misc.css:11477 |
-| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2882 |
+| the tools panel, sorted into what each group of icons does | frontend/css/06-timeline-dialogs.css:2884 |
 | the touch floor, for the two surfaces the dock rule cannot reach | frontend/css/03-dashboard-widgets.css:4755 |
 | the trace strip | frontend/css/04-chat-dock-appearance.css:1 |
 | the two radio-backed segmented bars | frontend/css/03-dashboard-widgets.css:3863 |
@@ -16360,7 +16361,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | frontend/css/03-dashboard-widgets.css | 5287 |
 | frontend/css/04-chat-dock-appearance.css | 6697 |
 | frontend/css/05-sidebars-themes.css | 6123 |
-| frontend/css/06-timeline-dialogs.css | 3786 |
+| frontend/css/06-timeline-dialogs.css | 3788 |
 | frontend/css/07-whiteboard-misc.css | 18007 |
 | frontend/css/09-editor.css | 1716 |
 | frontend/css/10-responsive.css | 636 |
@@ -30934,13 +30935,13 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 |---|---|
 | `DeskApi` | src/tessellate/core/desk_companion.py:598 |
 | `DeskCompanion` | src/tessellate/core/desk_companion.py:671 |
-| `_await_loaded` | src/tessellate/core/desk_companion.py:1848 |
-| `_clock_text` | src/tessellate/core/desk_companion.py:1947 |
+| `_await_loaded` | src/tessellate/core/desk_companion.py:1850 |
+| `_clock_text` | src/tessellate/core/desk_companion.py:1949 |
 | `_config` | src/tessellate/core/desk_companion.py:166 |
-| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1740 |
+| `_default_overlay_factory` | src/tessellate/core/desk_companion.py:1742 |
 | `_drawable_look` | src/tessellate/core/desk_companion.py:245 |
 | `_figure_unsettled` | src/tessellate/core/desk_companion.py:216 |
-| `_follow` | src/tessellate/core/desk_companion.py:1790 |
+| `_follow` | src/tessellate/core/desk_companion.py:1792 |
 | `_linux_areas` | src/tessellate/core/desk_companion.py:289 |
 | `_lively_pref` | src/tessellate/core/desk_companion.py:592 |
 | `_locked_look` | src/tessellate/core/desk_companion.py:250 |
@@ -30951,27 +30952,27 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_motion_of` | src/tessellate/core/desk_companion.py:197 |
 | `_pref` | src/tessellate/core/desk_companion.py:179 |
 | `_read_back` | src/tessellate/core/desk_companion.py:550 |
-| `_refresh_tray` | src/tessellate/core/desk_companion.py:1937 |
+| `_refresh_tray` | src/tessellate/core/desk_companion.py:1939 |
 | `_screen_area` | src/tessellate/core/desk_companion.py:381 |
 | `_set_pref` | src/tessellate/core/desk_companion.py:191 |
-| `attach` | src/tessellate/core/desk_companion.py:1755 |
-| `carry_due` | src/tessellate/core/desk_companion.py:1827 |
+| `attach` | src/tessellate/core/desk_companion.py:1757 |
+| `carry_due` | src/tessellate/core/desk_companion.py:1829 |
 | `clean_size` | src/tessellate/core/desk_companion.py:580 |
 | `companion_options` | src/tessellate/core/desk_companion.py:140 |
 | `enabled` | src/tessellate/core/desk_companion.py:187 |
 | `figure_key` | src/tessellate/core/desk_companion.py:207 |
 | `monitor_areas` | src/tessellate/core/desk_companion.py:333 |
 | `mouse_down` | src/tessellate/core/desk_companion.py:413 |
-| `overlay_support` | src/tessellate/core/desk_companion.py:1723 |
+| `overlay_support` | src/tessellate/core/desk_companion.py:1725 |
 | `place_on_screen` | src/tessellate/core/desk_companion.py:493 |
 | `place_physical` | src/tessellate/core/desk_companion.py:519 |
 | `press_outside` | src/tessellate/core/desk_companion.py:417 |
 | `raise_on_desktop` | src/tessellate/core/desk_companion.py:433 |
-| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1932 |
-| `shutdown` | src/tessellate/core/desk_companion.py:1864 |
-| `tray_marshal` | src/tessellate/core/desk_companion.py:1895 |
-| `tray_menu_item` | src/tessellate/core/desk_companion.py:1872 |
-| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1952 |
+| `set_tray_refresh` | src/tessellate/core/desk_companion.py:1934 |
+| `shutdown` | src/tessellate/core/desk_companion.py:1866 |
+| `tray_marshal` | src/tessellate/core/desk_companion.py:1897 |
+| `tray_menu_item` | src/tessellate/core/desk_companion.py:1874 |
+| `tray_snooze_item` | src/tessellate/core/desk_companion.py:1954 |
 | `work_area` | src/tessellate/core/desk_companion.py:311 |
 
 ### src/tessellate/core/desk_companion_screen.py (13)
@@ -36059,7 +36060,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29147)
+## Tests (29150)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37301,7 +37302,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_desk_away_log_1721.py | 3 |
 | tests/test_desk_card_fit_q34.py | 3 |
 | tests/test_desk_click_away_1689.py | 5 |
-| tests/test_desk_companion.py | 64 |
+| tests/test_desk_companion.py | 66 |
 | tests/test_desk_counts_63.py | 5 |
 | tests/test_desk_fit_set_size_1107.py | 2 |
 | tests/test_desk_frames_hold_l_ui_151.py | 12 |
@@ -37924,6 +37925,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_focus_exit.py | 2 |
 | tests/test_graph_focus_named_l32.py | 5 |
 | tests/test_graph_frame_budget_l37.py | 11 |
+| tests/test_graph_frame_cost_l81.py | 1 |
 | tests/test_graph_furniture_1029b.py | 5 |
 | tests/test_graph_gfix_1212.py | 10 |
 | tests/test_graph_glide.py | 2 |
@@ -40665,12 +40667,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:889 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4350 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4095 |
-| Needs hardware | docs/roadmap/LEDGER.md:76 |
+| Needs hardware | docs/roadmap/LEDGER.md:73 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:71 |
+| Owner calls | docs/roadmap/LEDGER.md:68 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4267 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3984 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4418 |
@@ -40852,7 +40854,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:81 |
+| Plan session briefs | docs/roadmap/LEDGER.md:79 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:618 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2565 |
@@ -40913,26 +40915,26 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | World-class plan: the checks that need a real device or a real model (2026-11-12) | docs/roadmap/BACKLOG.md:4120 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
-| chat | docs/roadmap/LEDGER.md:28 |
-| chat | docs/roadmap/LEDGER.md:97 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:181 |
-| documents | docs/roadmap/LEDGER.md:53 |
-| documents | docs/roadmap/LEDGER.md:121 |
-| general | docs/roadmap/LEDGER.md:65 |
+| chat | docs/roadmap/LEDGER.md:27 |
+| chat | docs/roadmap/LEDGER.md:95 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:179 |
+| documents | docs/roadmap/LEDGER.md:51 |
+| documents | docs/roadmap/LEDGER.md:119 |
+| general | docs/roadmap/LEDGER.md:63 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:85 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:193 |
+| graph | docs/roadmap/LEDGER.md:83 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:191 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4112 |
-| mindmap | docs/roadmap/LEDGER.md:55 |
-| mindmap | docs/roadmap/LEDGER.md:133 |
-| timeline | docs/roadmap/LEDGER.md:59 |
-| timeline | docs/roadmap/LEDGER.md:157 |
-| ui-modernisation | docs/roadmap/LEDGER.md:57 |
-| ui-modernisation | docs/roadmap/LEDGER.md:145 |
-| whiteboard | docs/roadmap/LEDGER.md:51 |
-| whiteboard | docs/roadmap/LEDGER.md:109 |
-| world-class | docs/roadmap/LEDGER.md:61 |
-| world-class | docs/roadmap/LEDGER.md:169 |
+| mindmap | docs/roadmap/LEDGER.md:53 |
+| mindmap | docs/roadmap/LEDGER.md:131 |
+| timeline | docs/roadmap/LEDGER.md:57 |
+| timeline | docs/roadmap/LEDGER.md:155 |
+| ui-modernisation | docs/roadmap/LEDGER.md:55 |
+| ui-modernisation | docs/roadmap/LEDGER.md:143 |
+| whiteboard | docs/roadmap/LEDGER.md:49 |
+| whiteboard | docs/roadmap/LEDGER.md:107 |
+| world-class | docs/roadmap/LEDGER.md:59 |
+| world-class | docs/roadmap/LEDGER.md:167 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2733 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2784 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2891 |
