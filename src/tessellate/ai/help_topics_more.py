@@ -1270,7 +1270,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "time-and-recency", "notebook-questions", "ask-decisions", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "time-and-recency", "notebook-questions", "ask-decisions", "ask-runs", "studyhelp",
         "contradictions", "skills", "personas", "answer-style", "memory", "held-directives", "learned", "open-questions", "goals-lists",
     )),
     ("Documents and code", (
@@ -1848,3 +1848,18 @@ MORE_TOPICS.append({
     "badge": {"label": "Chat", "tab": "chat"},
 })
 TOPIC_META["ask-decisions"] = {"title": "Asking about your decisions", "path": "Chat"}
+
+#: L-chat-629: runs asked about like a database.
+MORE_TOPICS.append({
+    "id": "ask-runs",
+    "keywords": ("my runs", "list my runs", "runs as a table", "fastest run", "fastest 5k", "number of runs", "runs by month", "where did i run", "longest run"),
+    "body": (
+        "Ask Chat about your runs in any wording and it answers from every run your notes hold, with or without a model: "
+        "a list or a table with the columns you name (date, distance, time, pace, place), oldest or newest first, in a period, "
+        "the number of runs, runs by month, where you ran, the first, last, longest, fastest or slowest, sorted, filtered or added up. "
+        "Fastest compares pace, or time at one distance (fastest 5k). A run is a line with a distance that you ran, jogged or raced; drives, walks and plans are not runs."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+TOPIC_META["ask-runs"] = {"title": "Asking about your runs", "path": "Chat"}
+

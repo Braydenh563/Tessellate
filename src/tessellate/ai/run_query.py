@@ -18,8 +18,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from types import SimpleNamespace
 
-from tessellate.ai import recognise
+from tessellate.ai import recognise, run_records
 from tessellate.ai.run_records import Run, all_runs, pace_words, time_words
 
 #: The question is about runs: "runs", "ran", "a 5k run", "did I run", "parkrun", "PB".
@@ -324,3 +325,36 @@ def answer(entries, question: str, now: datetime) -> str | None:  # noqa: ANN001
     if not runs:
         return None
     return say(runs, read(question, now), now.date())
+
+
+#: The run's own answers: one run picked by pace, distance or date, a count, the months, the places.
+_OWN = frozenset({"count", "months", "where", "fastest", "slowest", "first", "last", "longest", "shortest"})
+
+
+def owns(question: str, q: object, now: datetime) -> bool:
+    """Whether this module answers a runs question in the run's own words rather than the engine:
+    no clause only the engine reads (a sort, a filter, a sum, a group, a limit), or one run or a
+    count asked for ("number of runs in total" counts, though the engine reads "total" as a sum)."""
+    if getattr(q, "table", "") != "runs" or not asks_runs(question):
+        return False
+    kind = read(question, now).kind
+    general = any(getattr(q, k, None) for k in ("limit", "offset", "sort", "group", "agg", "where", "join"))
+    return not general or (kind in _OWN and not getattr(q, "limit", 0) and not getattr(q, "where", ()))
+
+
+def _made(value: object) -> datetime | None:
+    if isinstance(value, datetime):
+        return value
+    try:
+        return datetime.fromisoformat(str(value or "")[:19])
+    except ValueError:
+        return None
+
+
+def rows(notes: list[dict]) -> list[dict]:
+    """The runs in the notes as the shared reader's rows (`composer_sources.RUNS`), oldest first."""
+    entries = [SimpleNamespace(id=n.get("id"), content=n.get("content") or "", created_at=_made(n.get("created_at")), tags=n.get("tags") or [])
+               for n in notes if not n.get("archived") and not n.get("draft")]
+    return [{"date": run.day, "distance": round(run.metres / 1000, 2) if run.metres else None, "time": run.time,
+             "pace": run_records.pace_words(run.pace) if run.pace else "", "place": run.place, "note": run.note,
+             "_note": run.entry_id, "_link": f"[**{run.distance or 'Run'}**](#/notes/{run.entry_id})"} for run in run_records.all_runs(entries)]

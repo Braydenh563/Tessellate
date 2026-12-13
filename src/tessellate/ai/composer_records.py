@@ -30,7 +30,7 @@ list of str, `text` and `word` str. Two keys are reserved: `_note` (the note id 
 for joins and meaning) and `_link` (the markdown link to it, `[**name**](#/notes/id)`).
 
 `Fetch` carries the session's data as lazy callables (`notes`, `reminders`, `goals`, `documents`,
-`links`, `boards`, `stats`, `meaning`); a source reads only what it needs. `meaning(text)` returns
+`links`, `boards`, `stats`, `runs`, `meaning`); a source reads only what it needs. `meaning(text)` returns
 the ids of notes near the text by meaning (the app's own meaning search), or None without one.
 
 The query object (`Query`): `table`, `subject` (matched as words and by meaning), `where`
@@ -126,6 +126,8 @@ class Fetch:
     links: Callable[[], list[dict]] = list
     boards: Callable[[], list[dict]] = list
     stats: Callable[[], dict] = dict
+    #: Runs as rows, read outside the composer (`run_query.rows`, L-chat-629).
+    runs: Callable[[], list[dict]] = list
     meaning: Callable[[str], list[int] | None] = lambda _text: None
 
 
