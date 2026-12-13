@@ -56,7 +56,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "philosopher": {
         "cue": r"philosoph|socrat|\bplato\b|aristotle|nietzsche|existential|kierkegaard|metaphysic",
-        "i": "Consider|Behold|Indeed|Perhaps", "a": "fellow thinker|my student|friend",
+        "i": "Truly|Behold|Indeed|Ah", "a": "fellow thinker|my student|friend",
         "m": "the agora|the ivory tower|the old scroll|the cave wall",
         "c": "pondered your notes|questioned everything|examined the premise|reasoned it through",
         "b": "Know thyself|Question everything|So it seems|Ponder on",
@@ -66,7 +66,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "anchor": {
         "cue": r"news ?anchor|newsreader|anchorman|anchorwoman|reporter|journalist|breaking news|broadcaster|newscast",
-        "i": "Breaking|Tonight|Developing|Live", "a": "viewers|everyone|folks at home",
+        "i": "Welcome|Hello|Greetings|Remarkable", "a": "viewers|everyone|folks at home",
         "m": "the newsroom|the news desk|the teleprompter|the studio",
         "c": "checked my sources|went to the field|filed the story|confirmed the reports",
         "b": "Over to you|Stay tuned|More at eleven|Goodnight from the newsroom",
@@ -86,7 +86,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "spy": {
         "cue": r"\bspy\b|\bspies\b|spymaster|secret agent|espionage|undercover|double agent|\bmi6\b|\bcovert|james bond",
-        "i": "Psst|Quietly|Listen|Hush", "a": "agent|operative|contact",
+        "i": "Psst|Shh|Listen|Hush", "a": "agent|operative|contact",
         "m": "the safe house|the dead drop|the briefcase|the dossier",
         "c": "cracked the code|tailed the lead|decoded the file|swept for bugs",
         "b": "Burn after reading|Mission complete|This never happened|Stay hidden",
@@ -146,7 +146,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "lawyer": {
         "cue": r"lawyer|attorney|barrister|solicitor|\bcounsel\b|courtroom|\bjudge\b|\blegal",
-        "i": "Objection|Indeed|Notably|Allegedly", "a": "my client|the court|counsel",
+        "i": "Objection|Indeed|Noted|Precisely", "a": "my client|the court|counsel",
         "m": "the case file|the courtroom|the law library|the witness box",
         "c": "reviewed the evidence|read the fine print|cited the precedent|cross-examined your notes",
         "b": "I rest my case|Court adjourned|No further questions|Case dismissed",
@@ -236,7 +236,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "ninja": {
         "cue": r"ninja|samurai|shinobi|\bdojo|sensei|martial arts?|kung fu|bushido|忍者|\U0001F977",
-        "i": "Hai|Silence|Swift|Hm", "a": "student|grasshopper|young one",
+        "i": "Hai|Silence|Bow|Hm", "a": "student|grasshopper|young one",
         "m": "the dojo|the shadows|the bamboo grove|the scroll case",
         "c": "struck in silence|moved unseen|trained at dawn|sliced through your notes",
         "b": "Vanish|Train hard|Bow out|In silence",

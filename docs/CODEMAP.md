@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9684, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13962, test files 4109, tests 28875, plan headings 703, app scripts 43, boot scripts 58, script files 636.
+Counts: frontend functions 9684, frontend ids 2933, CSS sections 557, backend routes 802, backend modules 13962, test files 4109, tests 28876, plan headings 703, app scripts 43, boot scripts 58, script files 636.
 
 ## Frontend functions (9684)
 
@@ -17431,7 +17431,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `answer` | src/tessellate/ai/address.py:72 |
 | `asks` | src/tessellate/ai/address.py:64 |
 | `clean` | src/tessellate/ai/address.py:54 |
-| `dashboard_append` | src/tessellate/ai/address.py:194 |
+| `dashboard_append` | src/tessellate/ai/address.py:196 |
 | `greet` | src/tessellate/ai/address.py:131 |
 | `name_of` | src/tessellate/ai/address.py:60 |
 | `one_address` | src/tessellate/ai/address.py:174 |
@@ -35728,7 +35728,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (28875)
+## Tests (28876)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37676,7 +37676,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_worker_early_l87.py | 2 |
 | tests/test_graph_zoom_names.py | 4 |
 | tests/test_greeting_compose.py | 5 |
-| tests/test_greeting_grammar_pg.py | 8 |
+| tests/test_greeting_grammar_pg.py | 9 |
 | tests/test_greeting_name.py | 9 |
 | tests/test_greeting_voice_l291.py | 14 |
 | tests/test_grounding.py | 28 |

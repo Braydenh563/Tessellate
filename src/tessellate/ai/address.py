@@ -171,18 +171,20 @@ def unaddressed(text: str) -> str:
     return out[:1].upper() + out[1:]
 
 
-def one_address(phrase: str, name: str, append: bool, *, prefer_name: bool = False) -> tuple[str, bool]:
+def one_address(phrase: str, name: str, append: bool) -> tuple[str, bool]:
     """(phrase, append_name) calling the person one way at most: a phrase that
-    names them keeps the name and loses any other address; one that already
-    calls them something takes no name on top, unless `prefer_name` (a
-    persona whose prompt asks for `{name}`) puts the name in its place."""
+    names them loses any other address; one the server names (`dashboard_append`,
+    the first of the day and about one in three) has its own address swapped for
+    the name, and the rest keep the persona's word ("Nice to see you, traveller."
+    or "Nice to see you, Brayden.", the owner 2026-12-13: "it can naturally change
+    it up between one of them or my name")."""
     named = re.compile(rf",?\s*\b{re.escape(name)}\b,?", re.IGNORECASE) if name else None
     if named and named.search(phrase):
         bare = named.sub("", phrase)
         return (unaddressed(phrase), False) if addressed(bare) else (phrase, append)
     if not addressed(phrase):
         return phrase, append
-    if append and name and prefer_name:
+    if append and name:
         return unaddressed(phrase), True
     return phrase, False
 

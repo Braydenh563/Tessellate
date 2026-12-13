@@ -43,7 +43,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "analyst": {
         "cue": "",
-        "i": "Noted|Observe|Data|Indeed", "a": "colleague|reader|team",
+        "i": "Noted|Observe|Interesting|Indeed", "a": "colleague|reader|team",
         "m": "the dataset|the summary|the spreadsheet|the index",
         "c": "ran the query|sorted the records|checked the totals|cross-referenced it",
         "b": "Report complete|Findings filed|Analysis closed|Data logged",
@@ -123,7 +123,7 @@ ROLES: dict[str, dict[str, str]] = {
     },
     "robot": {
         "cue": r"\brobots?\b|android|cyborg|\bai\b|artificial intelligence|\bmachine|\bcomputer|\bdroid|automaton|\bbot\b|\bbeep|roboter|\bhal\b|c-?3po|r2-?d2|wall-?e\b|\bk-?9\b|\bcoding\b|programm|debug|software|\U0001F916",
-        "i": "Beep|Affirmative|Processing|Boop", "a": "human|user|carbon unit",
+        "i": "Beep|Affirmative|Bzzt|Boop", "a": "human|user|carbon unit",
         "m": "the database|the memory bank|the mainframe|the hard drive",
         "c": "scanned the database|ran the algorithm|parsed your notes|computed the result",
         "b": "End of transmission|Powering down|Standby mode|Beep boop",

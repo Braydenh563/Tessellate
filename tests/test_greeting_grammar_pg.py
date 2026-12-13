@@ -51,11 +51,12 @@ def test_every_persona_greeting_calls_you_one_way_at_most(voice):
             phrase, mark = (line[:-1], "?") if line.endswith("?") else (line, ".")
             for name in (NAME, ""):
                 for append in (True, False):
-                    for prefer in (True, False):
-                        said, add = address.one_address(phrase, name, append, prefer_name=prefer)
-                        out = _banner(said, mark, add, name)
-                        assert not BAD.search(out), out
-                        assert not (name and name in out and address.addressed(out.replace(f", {name}", ""))), out
+                    said, add = address.one_address(phrase, name, append)
+                    out = _banner(said, mark, add, name)
+                    assert not BAD.search(out), out
+                    assert not (name and name in out and address.addressed(out.replace(f", {name}", ""))), out
+                    #: A named greeting says the name; the persona's own word is for the rest.
+                    assert add or not (name and append), out
 
 
 @pytest.mark.parametrize("voice", [n for n in pv.NAMES if pv._record(n).get("a")])
@@ -69,12 +70,31 @@ def test_every_address_word_a_persona_builds_is_seen(voice):
         assert address.addressed(line), line
 
 
-def test_the_owner_screenshot():
-    phrase, append = address.one_address("Nice to see you, traveller", NAME, True)
-    assert _banner(phrase, ".", append, NAME) == "Nice to see you, traveller."
-    phrase, append = address.one_address("Nice to see you, traveller", NAME, True, prefer_name=True)
-    assert _banner(phrase, ".", append, NAME) == "Nice to see you, Brayden."
-    assert address.one_address("Good morning", NAME, True) == ("Good morning", True)
+@pytest.mark.parametrize(("phrase", "append", "expect"), [
+    ("Nice to see you, traveller", True, "Nice to see you, Brayden."),
+    ("Nice to see you, traveller", False, "Nice to see you, traveller."),
+    ("Mid-afternoon. There, dear one", True, "Mid-afternoon. There, Brayden."),
+    ("Mid-afternoon. There, dear one", False, "Mid-afternoon. There, dear one."),
+    ("Ahoy, matey. Good morning", True, "Ahoy. Good morning, Brayden."),
+    ("Good morning", True, "Good morning, Brayden."),
+    ("Good morning", False, "Good morning."),
+])
+def test_the_owner_screenshots(phrase, append, expect):
+    """"Nice to see you, traveller, Brayden." and "Mid-afternoon. Easy, dear one, Brayden." (2026-12-13):
+    one address, the name on a named greeting and the persona's word on the rest."""
+    said, add = address.one_address(phrase, NAME, append)
+    assert _banner(said, ".", add, NAME) == expect
+
+
+#: Adverbs and verbs that want a clause after them: "Easy, dear one" read as a fragment.
+FRAGMENT_LEADS = re.compile(r"(?:^|\. )(?:Easy|Gently|Softly|Quietly|Swift|Consider|Breaking|Developing|Live|Processing|Notably|Allegedly|Data),")
+
+
+@pytest.mark.parametrize("voice", pv.NAMES)
+def test_no_interjection_reads_as_a_fragment(voice):
+    for slot in TIMES:
+        for line in _lines(voice, slot):
+            assert not FRAGMENT_LEADS.search(line), line
 
 
 def test_composed_greetings_rotate_clean_for_every_voice():
@@ -83,14 +103,14 @@ def test_composed_greetings_rotate_clean_for_every_voice():
         voice = gv.voice_of(prompt, persona)
         for step in range(24):
             phrase, mark = gv.compose(now, FACTS, voice, step)
-            body = routes_insights._one_address({"greeting": phrase, "punctuation": mark, "append_name": True}, NAME, voice.names_you)
+            body = routes_insights._one_address({"greeting": phrase, "punctuation": mark, "append_name": step % 3 == 0}, NAME)
             out = _banner(body["greeting"], mark, body["append_name"], NAME)
             assert not BAD.search(out), out
             assert not (NAME in out and address.addressed(out.replace(f", {NAME}", ""))), out
 
 
 @pytest.mark.parametrize(("model", "expect"), [
-    ("Good morning, traveller", "Good morning, traveller."),
+    ("Good morning, traveller", "Good morning, Brayden."),
     ("Good morning, traveller, Brayden", "Good morning, Brayden."),
     ("Good morning, Brayden", "Good morning, Brayden."),
 ])
@@ -98,7 +118,7 @@ def test_a_model_greeting_takes_the_same_rule(model, expect):
     """Model on: `_settle_name` says whether to append; `_one_address` then holds it to one address (parity)."""
     settled = routes_insights._settle_name(model, NAME, True)
     assert settled
-    body = routes_insights._one_address({"greeting": settled[0], "punctuation": ".", "append_name": settled[1]}, NAME, False)
+    body = routes_insights._one_address({"greeting": settled[0], "punctuation": ".", "append_name": settled[1]}, NAME)
     assert _banner(body["greeting"], ".", body["append_name"], NAME) == expect
 
 
