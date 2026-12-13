@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9732, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14052, test files 4172, tests 29122, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9732, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14053, test files 4172, tests 29122, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9732)
 
@@ -17251,7 +17251,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14052)
+## Backend modules (14053)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -19147,8 +19147,8 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `ahead_of` | src/tessellate/ai/composer_digest_cues.py:20 |
-| `asked_names` | src/tessellate/ai/composer_digest_cues.py:25 |
+| `ahead_of` | src/tessellate/ai/composer_digest_cues.py:18 |
+| `asked_names` | src/tessellate/ai/composer_digest_cues.py:23 |
 
 ### src/tessellate/ai/composer_digest_gist.py (27)
 
@@ -24329,7 +24329,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `region_subdiv` | src/tessellate/ai/recognise_holidays.py:124 |
 | `with_holiday_year` | src/tessellate/ai/recognise_holidays.py:37 |
 
-### src/tessellate/ai/recognise_questions.py (35)
+### src/tessellate/ai/recognise_questions.py (36)
 
 | Name | File:line |
 |---|---|
@@ -24358,6 +24358,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `names_an_amount` | src/tessellate/ai/recognise_questions.py:621 |
 | `names_one_week` | src/tessellate/ai/recognise_questions.py:611 |
 | `offset_question` | src/tessellate/ai/recognise_questions.py:357 |
+| `opens_on_day` | src/tessellate/ai/recognise_questions.py:629 |
 | `question_day` | src/tessellate/ai/recognise_questions.py:239 |
 | `question_range` | src/tessellate/ai/recognise_questions.py:227 |
 | `says_ahead` | src/tessellate/ai/recognise_questions.py:270 |

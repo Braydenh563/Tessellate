@@ -215,7 +215,7 @@ def _say_fact(out: _Out, lead: Fact, today: date, question: str) -> None:
     body = _with_its_name(lead)
     #: "when are my exams": the lead line keeps its label, as the lines after it do ("Cloud computing on 24 November"; L-chat-471),
     #: only before its day: "Flights booked for 10 March" has its own subject (L-chat-613).
-    if _WHEN_ASK.get() and composer_naming.says_again(lead.label, question) and composer_digest_cues.DAY_FIRST.match(body):
+    if _WHEN_ASK.get() and composer_naming.says_again(lead.label, question) and recognise_questions.opens_on_day(body):
         body = f"{lead.label} on {body}"
     items = [i.strip() for i in re.split(r",(?!\d)\s*", body) if i.strip()]
     #: "Cloud computing: 24 November, 9am, Hall B" is one dated fact about its label, not three things (L-chat-471).
