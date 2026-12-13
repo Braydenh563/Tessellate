@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Dashboard greeting calls you one way at most: a persona line that already says "traveller" takes no name on top ("Nice to see you, traveller." not "..., traveller, Brayden."), for the composed and the model greeting alike, and the chat hello too (`address.one_address`); the line under it says "one note today: **X**" with no comma before the title, keeps "today" on an untitled count, and drops its full stop before the " · " (owner 2026-12-13, `tests/test_greeting_grammar_pg.py`).
 - Notes: the "Tag with Atlas" offer keeps its words on a gallery card; the "Untagged" flag folds to its icon first (tagoffer sweep).
 - Notes: a card with link pills lets its facts line shrink, so `fitNoteMetas` folds a suggested tag instead of leaving its buttons past the viewport (fontmatrix, system font, 1440).
 
