@@ -1848,16 +1848,3 @@ MORE_TOPICS.append({
     "badge": {"label": "Chat", "tab": "chat"},
 })
 TOPIC_META["ask-decisions"] = {"title": "Asking about your decisions", "path": "Chat"}
-
-#: L-chat-630: reminders asked about like a database.
-MORE_TOPICS.append({
-    "id": "ask-reminders",
-    "keywords": ("reminders i finished", "how many reminders have i done", "reminders as a table", "my next reminder", "reminders with status", "reminders i made", "done reminders this month"),
-    "body": (
-        "Ask Chat about your reminders in any wording and it answers from the reminders list, with or without a model: "
-        "the ones you finished, in a period (this month, in November), how many, the next one or the next few, the first or last you made, "
-        "oldest or latest first, or as a table with the columns you name (reminder, due, made, done, status)."
-    ),
-    "badge": {"label": "Chat", "tab": "chat"},
-})
-TOPIC_META["ask-reminders"] = {"title": "Asking about your reminders", "path": "Chat"}
