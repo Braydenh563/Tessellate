@@ -55,7 +55,7 @@ from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: ca
     _split_label,
 )
 from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _count, count_of, kind_of, linked, untold, with_antecedent,
+    _count, asks_for_a_topic, count_of, kind_of, linked, untold, with_antecedent,
     _named_category,
     _topic,
 )
@@ -645,15 +645,6 @@ def _contiguous(held: list[Fact]) -> list[list[Fact]]:
 #: Words a clause cannot end on: a line cut after one was cut mid-sentence
 #: (INBOX 1649: an "Also:" item ended "... hub-finish-ui and").
 _DANGLING = frozenset("and or but nor so then the a an to of with for in on at by as from into that which who if when while because than".split())
-
-
-def asks_for_a_topic(question: str) -> bool:
-    """False for a request or an act ("I want to edit my pasta note", "can I
-    open the pasta note"): "so far this is your only note on it" claims a
-    topic's coverage, and a request has no topic (INBOX 1649)."""
-    from tessellate.ai import intent
-
-    return not re.match(rf"\s*{intent._REQUEST_FRAME}\b", question or "", re.IGNORECASE)
 
 
 def _sentence_ends(held: list[Fact]) -> frozenset[str]:

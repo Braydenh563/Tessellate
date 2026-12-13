@@ -608,11 +608,20 @@ def leading_category(views: list) -> str:
     return "" if len(ranked) > 1 and ranked[0][1] == ranked[1][1] else ranked[0][0]
 
 
+#: Here, not in composer_digest_lines (which re-exports it), so only_one_line
+#: reads it without a lazy import back into lines (test_complexity's cycle rule).
+def asks_for_a_topic(question: str) -> bool:
+    """False for a request or an act ("I want to edit my pasta note", "can I
+    open the pasta note"): "so far this is your only note on it" claims a
+    topic's coverage, and a request has no topic (INBOX 1649)."""
+    from tessellate.ai import intent
+
+    return not re.match(rf"\s*{intent._REQUEST_FRAME}\b", question or "", re.IGNORECASE)
+
+
 def only_one_line(question: str) -> str:
     """The "only note" closing, or "". With several notes read the Sources footer counts them all, so
     "your only note on it" contradicted it (the owner, 2026-12-13): it then says one of those read."""
-    from tessellate.ai.composer_digest_lines import asks_for_a_topic
-
     views = _VIEWS.get()
     if not asks_for_a_topic(question) or len(_scored_members(_subject(question), views)) > 1:
         return ""
