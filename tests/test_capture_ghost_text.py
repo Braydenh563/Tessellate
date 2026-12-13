@@ -1,7 +1,7 @@
 """Source text: the capture box's live editor wears the textarea it is mounted
 over, so the ghost text keeps its size and place on the first click (owner,
 2026-12-13: it "moves a little up and to the left and then goes smaller").
-Measured in the app with scratchpad/ui-sweeps/capghost.js: 16px at (300, 207)
+Measured in the app (a one-off probe, 2026-12-13): 16px at (300, 207)
 before and after the click, where the editor drew 14.7px at (299, 204)."""
 
 import re
