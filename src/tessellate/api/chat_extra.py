@@ -14,7 +14,9 @@ from sqlalchemy.orm import Session
 from tessellate.ai import activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, realise
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx
+from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
+from tessellate.api import chat_layout
 from tessellate.core import deps
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -163,8 +165,12 @@ def record_events(session: Session, question: str, *, now: datetime) -> list[dic
         return None
     if res is None or not res.text:
         return None
-    return [{"type": "answer", "delta": res.text, "records": True, "result": engine.published(res)}]
+    result = engine.published(res)
+    #: The same block the model's `query_records` call draws (L-chat-634), so the layout is the same model or none.
+    return [{"type": "answer", "delta": res.text, "records": True, "result": result}, *chat_layout.records_events(session, result, res.text)]
 
+
+tool_records.use_reader(record_events)  # the model's `query_records` reads what this reads (L-chat-634)
 
 def notebook_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
     """The answer to a question about the notebook's shape that rules can

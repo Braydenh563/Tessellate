@@ -1,7 +1,8 @@
-"""A message of several asks, answered ask by ask (L-chat-632).
+"""A message of several asks, answered ask by ask (L-chat-632), model or none (L-chat-634).
 
 The owner, 2026-12-13: "can it also do multiple things like if I ask what are
-my notebook statistics and can you show me the last 12 notes I wrote??".
+my notebook statistics and can you show me the last 12 notes I wrote??" and
+"the ai should be able to do the same and better in the same cool ui layouts".
 Measured before this on the 1212 notebook: of six two-part messages, four were
 answered on one part only ("show my reminders and list my goals" gave the
 reminders), because each route takes the whole message and the composer's own
@@ -9,11 +10,15 @@ part-by-part answer (`composer._multi`) is reached only when no route did.
 
 Now the message is split before any route reads it (`composer.asked_parts`:
 "and", "also", "then", a comma or a question mark before an ask word), each
-part runs as its own full turn, exactly as if asked alone, and the parts'
-events are joined into one reply: each answer under the person's own words for
-it in bold, in the order asked, then one merged sources, grounding and "why".
-An act ("rename X and tag Y") is left to `two_acts`, which confirms the first
-and offers the second; a skill, a slash command and a model turn are left whole.
+part runs as its own full turn, exactly as if asked alone, and the reply
+streams each answer under the person's own words for it in bold, in the order
+asked, then one merged sources, grounding and "why". With a model on, each
+part is the same turn a model answers alone, so a part the records reader
+answers keeps its facts word for word (CHAT_PLAN decision 75). A part that
+points back ("where does he climb") is given the part before as history.
+An act that changes something ("rename X and tag Y") is left to `two_acts`,
+which confirms the first and offers the second; a skill and a slash command
+are left whole.
 """
 
 from __future__ import annotations
@@ -24,24 +29,31 @@ from collections.abc import Callable, Iterator
 
 from tessellate.ai import acts, chat_directives
 from tessellate.ai.composer import MAX_PARTS, asked_parts, composer_long
+from tessellate.api import bounds
+from tessellate.api.chat_request import ChatTurn
 from tessellate.core import deps
-from tessellate.core.lazyre import lazy_compile
 from tessellate.core.config import user_now
+from tessellate.core.lazyre import lazy_compile
 
 #: The verb of a part that would open a view, said as a listing instead.
 _SHOW = lazy_compile(r"^(?:(?:can|could) you |please )?(?:show(?: me)?|open|go to|take me to|bring up|pull up) ", re.I)
+#: A part that names someone or something only by a pronoun leans on the part before.
+_POINTS_BACK = lazy_compile(r"\b(?:he|she|they|him|her|them|his|hers|their|it|its)\b", re.I)
 #: Events said once for the whole reply, from the first part that has one.
-_ONCE = frozenset({"offer", "held"})
-#: Events joined across parts, rebuilt at the end, or dropped: a reply of several parts stays in Chat, so no part navigates away.
-_JOINED = frozenset({"status", "meta", "answer", "answer_final", "grounding", "grounding_live", "why", "frame", "done", "thinking", "navigate"})
+_ONCE = frozenset({"status", "offer", "held"})
+#: Events joined at the end, or dropped: a reply of several parts stays in Chat, so no part navigates
+#: away, and a part's live citations give way to the reply's one grounding.
+_HELD_BACK = frozenset({"meta", "answer", "answer_final", "grounding", "grounding_live", "why", "frame", "done", "navigate"})
+#: The most characters of an earlier part's answer carried as history.
+_CARRIED = 2000
 
 
 def parts(req) -> list[tuple[str, str]]:  # noqa: ANN001  # a _StreamRequest
-    """`(said, asked)` for each ask of a plain no-model turn of two or more,
-    else []. `asked` is what that part's turn is given: the person's words, or
-    "list my reminders" for a "show my reminders" that would open the view,
-    since a reply of several parts is read in Chat."""
-    if req.skill or req.body.peek or req.ollama.is_running():
+    """`(said, asked)` for each ask of a turn of two or more, else []. `asked`
+    is what that part's turn is given: the person's words, or "list my
+    reminders" for a "show my reminders" that would open the view, since a
+    reply of several parts is read in Chat."""
+    if req.skill or req.body.peek:
         return []
     question = str(req.question or "")
     if question.lstrip().startswith("/"):
@@ -66,23 +78,13 @@ def _label(part: str) -> str:
     return f"**{said[:1].upper()}{said[1:]}?**"
 
 
-def _events(lines: Iterator[str]) -> list[dict]:
-    out: list[dict] = []
+def _events(lines: Iterator[str]) -> Iterator[dict]:
     for line in lines:
         if isinstance(line, str) and line.strip():
             try:
-                out.append(json.loads(line))
+                yield json.loads(line)
             except ValueError:
                 continue
-    return out
-
-
-def _text(events: list[dict]) -> str:
-    """One part's answer: its deltas, or its final text when the server replaced them."""
-    final = [e.get("text", "") for e in events if e.get("type") == "answer_final"]
-    if final:
-        return str(final[-1]).strip()
-    return "".join(str(e.get("delta") or "") for e in events if e.get("type") == "answer").strip()
 
 
 def _meta(metas: list[dict]) -> dict | None:
@@ -138,41 +140,78 @@ def _grounding(found: list[dict]) -> dict | None:
     return merged
 
 
-def _body(asked: list[str], answered: list[list[dict]]) -> dict:
-    """The reply's text: each part's answer under the person's words for it, in order."""
-    pieces = [f"{_label(part)}\n{_text(events) or 'I found nothing for that.'}" for part, events in zip(asked, answered)]
-    if left := composer_long.left_line(len(asked) - len(answered)):
-        pieces.append(left)
-    return {"type": "answer", "delta": "\n\n".join(pieces)}
+class _Reply:
+    """The reply being streamed: the text so far, and what is joined at the end."""
+
+    def __init__(self, count: int) -> None:
+        self.count = count
+        self.text = ""
+        self.held: list[dict] = []
+        self.once: set[str] = set()
+
+    def _said(self, delta: str) -> dict:
+        self.text += delta
+        return {"type": "answer", "delta": delta}
+
+    def _final(self, start: int, event: dict) -> dict:
+        """The server replaced this part's text (a trimmed greeting): the whole reply is said again once."""
+        self.text = self.text[:start] + str(event.get("text") or "")
+        return {"type": "answer_final", "text": self.text}
+
+    def part(self, i: int, said: str, events: Iterator[dict]) -> Iterator[dict]:
+        """One part: its label, then its events as they come."""
+        yield self._said(("\n\n" if i else "") + _label(said) + "\n")
+        start = len(self.text)
+        for event in events:
+            kind = event.get("type")
+            if kind == "answer" and event.get("delta"):
+                yield self._said(str(event["delta"]))
+            elif kind == "answer_final":
+                yield self._final(start, event)
+            elif kind in _HELD_BACK:
+                self.held.append(event)
+            elif kind not in self.once:
+                self.once.update({kind} & _ONCE)
+                yield event
+        if len(self.text) == start:
+            yield self._said("I found nothing for that.")
+
+    def close(self, answered: int) -> Iterator[dict]:
+        """Once all parts are said: the parts left over, the merged sources, the last frame, the grounding, why, done."""
+        if left := composer_long.left_line(self.count - answered):
+            yield self._said("\n\n" + left)
+        of = lambda kind: [e for e in self.held if e.get("type") == kind]  # noqa: E731
+        metas = of("meta")
+        if len(metas) > 1 and (meta := _meta(metas)):
+            yield meta
+        yield from of("frame")[-1:]
+        if grounding := _grounding(of("grounding")):
+            yield grounding
+        if whys := [line for e in of("why") for line in e.get("lines") or []]:
+            yield {"type": "why", "lines": [{"at": 0, "text": f"Read the message as {self.count} asks, answered one by one."}, *whys]}
+        yield {"type": "done"}
 
 
-def _passed_on(kinds: list[dict]) -> list[dict]:
-    """The parts' other events (a panel, a table, an offer) in order; status and offer once."""
-    out: list[dict] = []
-    once: set[str] = set()
-    for event in kinds:
-        kind = event.get("type")
-        if kind in _JOINED or kind in once:
-            continue
-        if kind in _ONCE:
-            once.add(kind)
-        out.append(event)
-    return out
+def stream(asked: list[tuple[str, str]], turn: Callable[[str, list[dict]], Iterator[str]]) -> Iterator[dict]:
+    """The reply's events: each of the first `MAX_PARTS` asks run as its own
+    turn (`turn(question, earlier)`) and streamed under the person's words for it."""
+    reply = _Reply(len(asked))
+    earlier: list[dict] = []
+    for i, (said, part) in enumerate(asked[:MAX_PARTS]):
+        carried = earlier[-1:] if _POINTS_BACK.search(part) else []
+        start = len(reply.text)
+        yield from reply.part(i, said, _events(turn(part, carried)))
+        #: The first part's sources go out at once, so the page shows them while the rest are answered.
+        if i == 0 and (metas := [e for e in reply.held if e.get("type") == "meta"]):
+            yield metas[0]
+        earlier.append({"question": said, "answer": reply.text[start:].strip().split("\n", 1)[-1].strip()[:_CARRIED]})
+    yield from reply.close(min(len(asked), MAX_PARTS))
 
 
-def joined(asked: list[str], answered: list[list[dict]]) -> list[dict]:
-    """The events of one reply made of each part's turn, in the order asked."""
-    kinds = [e for events in answered for e in events]
-    of = lambda kind: [e for e in kinds if e.get("type") == kind]  # noqa: E731
-    out = [*of("status")[:1]]
-    if meta := _meta(of("meta")):
-        out.append(meta)
-    out += [_body(asked, answered), *_passed_on(kinds), *of("frame")[-1:]]
-    if grounding := _grounding(of("grounding")):
-        out.append(grounding)
-    if whys := [line for e in of("why") for line in e.get("lines") or []]:
-        out.append({"type": "why", "lines": [{"at": 0, "text": f"Read the message as {len(asked)} asks, answered one by one."}, *whys]})
-    return [*out, {"type": "done"}]
+def lines(asked: list[tuple[str, str]], turn: Callable[[str, list[dict]], Iterator[str]]) -> Iterator[str]:
+    """`stream` as NDJSON lines."""
+    for event in stream(asked, turn):
+        yield json.dumps(event) + "\n"
 
 
 def run(req, body, held, make, interactive) -> Iterator[str] | None:  # noqa: ANN001
@@ -183,18 +222,11 @@ def run(req, body, held, make, interactive) -> Iterator[str] | None:  # noqa: AN
     if not asked:
         return None
 
-    def turn(part: str) -> Iterator[str]:
+    def turn(part: str, carried: list[dict]) -> Iterator[str]:
+        history = [*body.history, *(ChatTurn(**t) for t in carried)][-bounds.HISTORY_MAX_TURNS:]
         with chat_directives.scope(held):
-            sub = make(body.model_copy(update={"question": part, "raw_question": None}), req.session)
+            sub = make(body.model_copy(update={"question": part, "raw_question": None, "history": history}), req.session)
         sub.stop = req.stop
         return interactive(sub)
 
     return lines(asked, turn)
-
-
-def lines(asked: list[tuple[str, str]], turn: Callable[[str], Iterator[str]]) -> Iterator[str]:
-    """The reply's NDJSON lines: each of the first `MAX_PARTS` asks run as its
-    own turn (`turn`), then joined under the person's words for each."""
-    answered = [_events(turn(part)) for _, part in asked[:MAX_PARTS]]
-    for event in joined([said for said, _ in asked], answered):
-        yield json.dumps(event) + "\n"

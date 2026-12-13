@@ -96,6 +96,8 @@ TOPIC_LEADS: dict[str, str] = {
     "line-verdicts": "Tell Atlas a line in a note is wrong, or pin it as true for later answers.",
     "answer-menu": "Ask again with more notes or as another persona, mark an answer wrong.",
     "answer-pictures": "See the pictures from the notes an answer draws on, beside its sources.",
+    "answer-layouts": "See the notes or figures an answer lists as cards or a table under its words.",
+    "ask-decisions": "Ask what you decided, when, and what you chose instead.",
     "time-and-recency": "Ask about recent notes or dates and get them read the way your notes meant.",
     "notebook-questions": "Ask about the notebook itself, such as your top tags or how many notes you have.",
     "studyhelp": "Quiz yourself and make flashcards from your notes, even with no model.",

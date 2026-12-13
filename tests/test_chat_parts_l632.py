@@ -122,7 +122,11 @@ def test_the_owners_example_answers_both_parts_in_order(ask):
     text = said["text"]
     _in_order(text, "**What are my notebook statistics?**", "You have 36 notes", "**Can you show me the last 12 notes I wrote?**", "Your twelve newest notes")
     assert text.count("#/notes/") >= 12, text
-    assert len(said["done"]) == 1 and len(said["meta"]) == 1
+    # One reply: one done. The first part's sources stream at once (L-chat-634),
+    # so the last meta is the merged one and holds every note the first did.
+    assert len(said["done"]) == 1 and len(said["meta"]) == 2
+    first, merged = ({r.get("id") for r in m.get("raw_results") or []} for m in said["meta"])
+    assert first <= merged, (first, merged)
 
 
 @pytest.mark.parametrize(("message", "wanted"), [
