@@ -196,6 +196,12 @@ def card(item: dict, note_id: int, note: str) -> dict:
     return {**out, "note_id": note_id, "note": note}
 
 
+def found_card(kind: str, ident: int, title: str, src: str) -> dict:
+    """A find hit that is a picture or a file, as the same card (L-chat-655): no note, so the Library id it opens from
+    (`library_id`, reply-items.js `itemsOpen`) stands where `note_id` does."""
+    return {"kind": kind, "title": (title or "")[:80], "src": src, "passage": "", "label": LABEL[kind], "anchor": f"{kind}-{ident}", "library_id": ident}
+
+
 def panel(cards: list[dict]) -> dict:
     """The cards under an answer (reply-items.js `replyItemsPanel`)."""
     return {"type": "panel", "panel": "items", "items": cards[:CARDS_SHOWN]}
@@ -272,13 +278,25 @@ def _clean(typed: str) -> str:
     return " ".join(str(typed or "").replace("?", " ").replace("“", "").replace("”", "").split()).rstrip(".!")
 
 
+_NOT_A_LIST = object()
+
+
+def _listed(session: Session, text: str):  # noqa: ANN202
+    """"Show me my tables": the listing, None when the Library's own readers answer, `_NOT_A_LIST` when the words are not this ask."""
+    m = next((found for rx in _LIST if (found := rx.match(text))), None)
+    kind = kind_said(m.group("kind") or "") if m else None
+    if not kind or kind in _LIBRARY_KINDS:
+        return _NOT_A_LIST
+    return None if _STORE_WORDS.match(m.group("kind")) else _listing(session, kind, "")
+
+
 def answer(session: Session, typed: str) -> list[dict] | None:
     """The composer's answer to an ask about the items in notes, as events (words, then the cards), or None."""
     text = _clean(typed)
     if not text or len(text) > 160:
         return None
-    if (m := next((found for rx in _LIST if (found := rx.match(text))), None)) and (kind := kind_said(m.group("kind") or "")) and kind not in _LIBRARY_KINDS:
-        return None if _STORE_WORDS.match(m.group("kind")) else _listing(session, kind, "")
+    if (listed := _listed(session, text)) is not _NOT_A_LIST:
+        return listed
     if (m := _WITH.match(text)) and (kind := kind_said(m.group("kind"))):
         return _listing(session, kind, "", by_note=True)
     if (m := _IN.match(text)) and (kind := kind_said(m.group("kind"))):

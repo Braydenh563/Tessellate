@@ -203,6 +203,36 @@ def test_find_an_image_by_its_text(notebook):
     assert events[1]["items"][0]["kind"] == "image"
 
 
+def test_find_a_picture_draws_the_item_card_with_its_thumbnail(notebook):
+    """L-chat-655: a found picture is the card lane EX built (src, no note), not an Open button."""
+    from tessellate.ai import composer_kinds
+
+    events = composer_kinds.find(notebook, "find the image with BUNNINGS on it", NOW.date())
+    assert [e.get("panel") for e in events[1:]] == ["items"]
+    card = events[1]["items"][0]
+    assert (card["kind"], card["title"], card["src"], card["label"]) == ("image", "receipt.jpg", "/media/receipt-01.jpg", "Image")
+    assert isinstance(card["library_id"], int) and "note_id" not in card
+
+
+def test_find_a_file_draws_the_item_card_with_its_address(notebook):
+    from tessellate.ai import composer_kinds
+
+    events = composer_kinds.find(notebook, "find the pdf contract", NOW.date())
+    assert [e.get("panel") for e in events[1:]] == ["items"]
+    card = events[1]["items"][0]
+    assert (card["kind"], card["title"], card["label"]) == ("file", "harbor-contract.pdf", "File")
+    assert card["src"] == f"/files/{card['library_id']}"
+
+
+def test_find_two_kinds_keeps_buttons_for_the_rest_and_cards_for_pictures_and_files(notebook):
+    from tessellate.ai import composer_kinds
+
+    events = composer_kinds.find(notebook, "find the diagram with confirm email and the image with BUNNINGS on it", NOW.date())
+    panels = {e["panel"]: e["items"] for e in events[1:]}
+    assert [i["kind"] for i in panels["open_items"]] == ["document"]
+    assert [i["kind"] for i in panels["items"]] == ["image"]
+
+
 def test_find_nothing_of_a_kind_says_where_to_look(notebook):
     from tessellate.ai import composer_kinds
 

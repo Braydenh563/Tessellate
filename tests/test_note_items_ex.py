@@ -282,3 +282,12 @@ def test_a_saved_turn_keeps_its_cards_rebuilt_and_never_a_remote_address():
     assert [c["kind"] for c in kept["items"]] == ["table", "image"]
     assert kept["items"][0]["rows"] == card["rows"] and kept["items"][0]["row_count"] == 4
     assert kept["items"][1]["src"] == "" and "evil" not in kept["items"][1]
+
+
+def test_a_saved_find_card_keeps_its_library_address_and_never_a_remote_one():
+    from tessellate.api.conversation_drawn import panels_field
+
+    found = {"kind": "image", "title": "receipt.jpg", "label": "Image", "src": "/media/receipt-01.jpg", "library_id": 3}
+    remote = {"kind": "image", "title": "x", "label": "Image", "src": "https://example.com/x.png", "library_id": 4}
+    [kept] = panels_field([{"type": "panel", "panel": "items", "items": [found, remote, {"kind": "image", "title": "none"}]}])["panels"]
+    assert [(c["library_id"], c["src"]) for c in kept["items"]] == [(3, "/media/receipt-01.jpg"), (4, "")]

@@ -88,13 +88,15 @@
       window.open(item.src, "_blank", "noopener");
       return;
     }
+    //: A found picture (L-chat-655) has no note: it opens on its Library card, as the Open button it replaces did.
+    if (Number.isInteger(item.library_id)) return ensureModule("libraryList").catch(() => {}).then(() => flashLibraryItem("file", item.library_id));
     //: Both live in capture-ask-more.js (lazy); a picture or a figure has no words to mark, so its note is flashed.
     return ensureModule("captureAskMore").then(() => (item.passage ? openNoteAtPassage(item.note_id, item.passage) : flashEntry(item.note_id)));
   }
 
   function itemsCard(item) {
     const card = el("article", `reply-item reply-item-${item.kind}`);
-    card.dataset.itemAnchor = `${item.note_id}:${item.anchor}`;
+    card.dataset.itemAnchor = `${item.note_id ?? "library"}:${item.anchor}`;
     const body = (BODY[item.kind] || itemsFile)(item);
     const foot = el("div", "reply-item-foot");
     const kind = el("span", "reply-item-kind");
@@ -105,8 +107,9 @@
     if (more) foot.appendChild(el("span", "reply-item-more muted", more));
     const open = el("button", "ghost small reply-item-open");
     open.type = "button";
-    open.title = item.kind === "file" ? "Open the file" : `Open ${item.note || "the note"} at this ${String(item.label || "item").toLowerCase()}`;
-    setLabel(open, `ph:arrow-square-out ${item.kind === "file" ? "Open file" : `In ${item.note || "the note"}`}`);
+    const found = Number.isInteger(item.library_id);
+    open.title = item.kind === "file" ? "Open the file" : found ? "Open the picture in the Library" : `Open ${item.note || "the note"} at this ${String(item.label || "item").toLowerCase()}`;
+    setLabel(open, `ph:arrow-square-out ${item.kind === "file" ? "Open file" : found ? "Open picture" : `In ${item.note || "the note"}`}`);
     open.addEventListener("click", () => itemsOpen(item));
     foot.appendChild(open);
     card.append(body, foot);
@@ -114,7 +117,7 @@
   }
 
   function replyItemsPanel(event) {
-    const items = (event.items || []).filter((item) => item && Number.isInteger(item.note_id));
+    const items = (event.items || []).filter((item) => item && (Number.isInteger(item.note_id) || Number.isInteger(item.library_id)));
     if (!items.length) return null;
     const { panel } = Kit.replyPanelShell("reply-items-panel", "From your notes", "ph:squares-four");
     //: One card sits inline at its own width; several make a grid.
