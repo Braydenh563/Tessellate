@@ -363,3 +363,7 @@
   margin-inline-start: var(--space-2);
   vertical-align: middle;
 }
+#appearance-panel .fold-help-wrap > details > summary:not(.icon-only):not(.icon-button):has(> .help-head > .fold-help-slot) {
+  width: fit-content;
+  max-width: 100%;
+}

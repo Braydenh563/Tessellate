@@ -651,7 +651,8 @@ function fitGraphToView(svg, zoomBehavior, nodes, width, height, instant = false
   //: lower on the screen"). The widest arc stands about a third of the line's
   //: length over it; frame that too, so the line settles low and the arcs fit.
   if (graphLayout() === "arc" && nodes.length === (typeof gcTab !== "undefined" && gcTab.nodes ? gcTab.nodes.length : nodes.length)) {
-    box.minY -= arcRise(typeof gcTab !== "undefined" ? gcTab.tree?.links : null, (box.maxX - box.minX) * 0.32);
+    const links = (typeof gcTab !== "undefined" && gcTab.tree?.links) || [];
+    box.minY -= Math.max(0, ...links.map((l) => ((l.target.x - l.source.x) / 2) * ARC_FIT.rise * (l.riseBy ?? 1))) || (box.maxX - box.minX) * 0.32;
   }
   const tab = typeof gcTab !== "undefined" && gcTab.svg === svg;
   //: Fitted to the whole map is a view a panel may refit (`gcRefitForPanels`);

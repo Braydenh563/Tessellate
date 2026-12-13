@@ -5,7 +5,22 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_DIM_ALPHA, gcCurvedLinks, gcStill, gcTab, gcTreeFrameNodes } = GC;
+  const { GC_DIM_ALPHA, gcBowPoint, gcCurvedLinks, gcStill, gcTab, gcTreeFrameNodes } = GC;
+
+  //: Lives here, not with the overlays: this file and the frame load before them and read it from the kit.
+  //: **One edge, one path** (the owner: "trace or similarity links dont follow the link types"). Every
+  //: line stroked for an edge adds its segment here, so straight, curved and organic match by construction.
+  //: `path` is a Path2D or a context, `curved` is `gcCurvedLinks(s) && !s.tree`, `trim(node, toward)` pulls
+  //: an end in (the hover line's rim), `out` is the draw loop's scratch point; returns the bow or null.
+  function gcEdgePath(path, a, b, curved, side = null, trim = null, out = null) {
+    const bow = curved ? gcBowPoint(a, b, out, side) : null;
+    const from = trim ? trim(a, bow || b) : a;
+    const to = trim ? trim(b, bow || a) : b;
+    path.moveTo(from.x, from.y);
+    if (bow) path.quadraticCurveTo(bow.x, bow.y, to.x, to.y);
+    else path.lineTo(to.x, to.y);
+    return bow;
+  }
 
   const GC_HOVER_GROW = 3;         // half the gap from a core to its own halo
 
@@ -290,8 +305,7 @@
       const b = edge.target;
       if (!a || !b || !(goneIds.has(a.id) || goneIds.has(b.id))) continue;
       if (!Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
-      //: Read at the call: graph-canvas-overlays.js, which puts it in GC, loads after this file.
-      GC.gcEdgePath(lines, a, b, curved);
+      gcEdgePath(lines, a, b, curved);
       lineCount += 1;
     }
     s.leaving = {
@@ -708,6 +722,6 @@
     gcRequestDraw(s, true);
   }
 
-  Object.assign(GC, { gcDotR, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
+  Object.assign(GC, { gcDotR, gcEdgePath, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
   Object.assign(window, { gcAutoFitTurnedOn, gcFitInsets, gcRequestDraw });
 })();

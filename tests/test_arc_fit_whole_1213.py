@@ -18,12 +18,14 @@ import pytest
 
 JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-layout.js").read_text(encoding="utf-8")
 REGIONS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas-regions.js").read_text(encoding="utf-8")
-BODY = JS[JS.index("function frameTree(") : JS.index("function fillTracePickers")]
+#: Lane AF moved the arc fit from `frameTree` into `arcFrame`, just above it.
+BODY = JS[JS.index("function arcFrame(") : JS.index("function fillTracePickers")]
 
 
 def test_an_arc_that_fits_at_a_quarter_is_framed_whole() -> None:
     assert "const ARC_WHOLE_FIT = 0.25;" in BODY
-    assert "const lowest = arc && fit >= ARC_WHOLE_FIT ? 0 : floor;" in BODY
+    #: Lane AF keeps the 0.25 rule beside L-graph-71's band (three quarters of a screen-step floor).
+    assert "const lowest = fit >= Math.min(ARC_WHOLE_FIT, floor * 0.75) ? 0 : floor;" in BODY
     assert "const scale = Math.max(lowest, Math.min(1, fit));" in BODY
 
 

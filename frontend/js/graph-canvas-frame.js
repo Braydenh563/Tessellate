@@ -5,7 +5,7 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
+  const { gcDotR, gcDotScale, GC_HOVER_GROW, GC_LABEL_ALL_SMALL, GC_LABEL_ZOOM, GC_SIM_FLOOR, gcArrows, gcBalanceFit, gcBowPoint, gcBowScratch, gcCurvedLinks, gcDrawComposed, gcDrawLeavingLines, gcDrawLight, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcEdgeLook, gcEdgePath, gcEl, gcFadeStep, gcFadeToward, gcGlideStep, gcHighlight, gcHoverGrow, gcHoverStep, gcIsNote, gcKeyboardId, gcLabelZoom, gcLightFrame, gcLinkWidth, gcLitAlpha, gcSmooth, gcStill, gcTab, gcTabHidden, gcTickSnaps, gcVisibleAtTime } = GC;
 
   //: **A moving map strokes its thin links as hairlines** (GR1 and GR2 1101).
   //: A link is 1.3 CSS px wide at every zoom, and a stroke wider than one
@@ -358,8 +358,7 @@
         sparks += 1;
         if (drifting && (a.id === s.hoveredId || b.id === s.hoveredId)) drift.push({ a, bow: bow && { x: bow.x, y: bow.y }, b, bucket });
       } else {
-        //: Read at the call: graph-canvas-overlays.js, which puts it in GC, loads after this file.
-        GC.gcEdgePath(bucket.path, a, b, curvedLinks, edge._side, null, gcBowScratch);
+        gcEdgePath(bucket.path, a, b, curvedLinks, edge._side, null, gcBowScratch);
       }
     }
     const strokeBucket = (bucket) => {
@@ -546,12 +545,20 @@
     const a = edge.source;
     const b = edge.target;
     const at = edge._pathAt;
-    if (!edge._path2d || !at || at[0] !== a.x || at[1] !== a.y || at[2] !== b.x || at[3] !== b.y) {
+    //: And against an arc's flattening (`arcFrame` sets `riseBy` at each fit, a resize included).
+    if (!edge._path2d || !at || at[0] !== a.x || at[1] !== a.y || at[2] !== b.x || at[3] !== b.y || at[4] !== edge.riseBy) {
       edge._path2d = new Path2D(s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
-      edge._pathAt = [a.x, a.y, b.x, b.y];
+      edge._pathAt = [a.x, a.y, b.x, b.y, edge.riseBy];
     }
     return edge._path2d;
   }
 
-  Object.assign(GC, { gcDraw, gcTreePath });
+  //: An arc's names keep under its line, off its arcs (lane AF): the sky over the line is a blocked
+  //: box for `gcPlaceLabels`, so its ring and far places keep under the line too.
+  function gcArcSky(s, frame, k, beside) {
+    const line = s.tree?.arc && !beside ? s.nodes.find((n) => Number.isFinite(n.y))?.y : undefined;
+    return line === undefined ? [] : [{ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k }];
+  }
+
+  Object.assign(GC, { gcArcSky, gcDraw, gcTreePath });
 })();

@@ -446,15 +446,16 @@ _KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(
 
 
 #: "What do my notes mentioning Lisbon say": what the notes say, which the composer reads; the reader lists rows.
-_SAYS = re.compile(r"\bwhat (?:do|does|did)\b.*\b(?:say|says|said)\W*$", re.I)
+#: "What do my notes containing test have in them" asks what they say, as "... say" does (1487).
+_SAYS = re.compile(r"\bwhat (?:do|does|did)\b.*\b(?:say|says|said|ha(?:ve|s) in (?:them|it))\W*$", re.I)
 #: "How many notes in each category": the statistics' one-line count; "count my notes by category" is the table.
 _EACH = re.compile(r"\b(?:in|for) each\b", re.I)
-#: "What's on my revision board": one board's cards, the board reader's, never the board listed (class F, 1357).
-_ON_ONE = re.compile(r"\bwhat(?:'s|’s|s| is)? (?:on|in) (?:my|the|this) .*\b(?:board|map)\W*$", re.I)
 #: "Notes by tag recipes": a value after the grouping, which the reader would drop and group the whole notebook.
 _VALUED_GROUP = re.compile(r"\bby (?:tags?|categor(?:y|ies)|folders?)\s+#?(?!(?:and|as|with|in|from|then|sorted|oldest|newest|for|of|over)\b)[\w-]+", re.I)
 #: "Chart my notes by category": the chart reader draws it and says what it shows (`chat_said._chart_line`).
 _CHARTED = re.compile(r"\b(?:chart|graph|plot|visuali[sz]e)\b", re.I)
+#: "What's on my revision board": one board's cards, the board reader's, never the board listed (class F, 1357).
+_ON_ONE = re.compile(r"\bwhat(?:'s|’s|s| is)? (?:on|in) (?:my|the|this) .*\b(?:board|map)\W*$", re.I)
 
 
 def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up: bool = False) -> bool:
@@ -471,7 +472,7 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up
         return False
     if _SAYS.search(question) or _KIND_TABLE.search(question) or (_counted_by_group(q) and _EACH.search(question)):
         return True
-    if (q.group and _VALUED_GROUP.search(question)) or (q.group and _CHARTED.search(question)):
+    if (q.group and _VALUED_GROUP.search(question)) or (q.group and _CHARTED.search(question)) or _bare_table(q):
         return True
     return ask and _left_on_ask(question, q, src, model_up=model_up)
 
@@ -495,6 +496,14 @@ def _counted_recency(question: str) -> bool:
 def _counted_by_group(q: Query) -> bool:
     """"How many notes in each category": the statistics' own one-line counted list (tests/test_model_writes_facts_1027.py)."""
     return q.count and q.group in ("category", "tags") and not (q.where or q.subject or q.join or q.shape == "table" or q.columns or q.limit or q.period)
+
+
+def _bare_table(q: Query) -> bool:
+    """"Show my notes as a table": the newest notes drawn as a table (`tool_say._list_notes_table`, L-chat-253), never
+    every note in the notebook; a column, filter, order or count asked for is the reader's ("the last 3 notes as a table")."""
+    added = (q.columns, q.where, q.subject, q.limit, q.offset, q.sort, q.order, q.group, q.join, q.period, q.start, q.end,
+             q.count, q.only, q.pick, q.agg, q.meaning, q.source)
+    return q.shape == "table" and not any(added)
 
 
 def _nothing_added(q: Query) -> bool:

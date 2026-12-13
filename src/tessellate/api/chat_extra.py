@@ -160,6 +160,11 @@ def _near(session: Session):  # noqa: ANN202
     return near
 
 
+#: A change asked for that no act parses ("please edit board item for me") is the model's tool to park, never a
+#: records query for boards "about me" (tests/test_harness_l565.py).
+_CHANGES = re.compile(r"^(?:please |pls |can you |could you )*(?:edit|delete|remove|rename|move|update|merge|archive|trash|restore|replace|overwrite|unlink|untag)\b", re.I)
+
+
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,
                   model_up: bool = False) -> list[dict] | None:
     """A question read as a query over the notebook's records ("the last 12 notes I wrote", "every time I changed my
@@ -170,7 +175,7 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
 
     #: An imperative is the act layer's ("make a mind map called X", "mark the passport reminder done"): a records
     #: reader answering it lists what exists and does nothing. A find is a search, which the reader answers as rows.
-    if (act := acts.parse(question, now)) is not None and act.get("intent") != "find":
+    if (act := acts.parse(question, now)) is not None and act.get("intent") != "find" or _CHANGES.match(question):
         return None
     if composer_kinds.random_asked(question):
         return None  # "a random board" is one board picked (`composer_kinds.picked`, lane P), not the board list

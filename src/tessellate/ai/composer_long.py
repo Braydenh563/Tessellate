@@ -488,6 +488,9 @@ _OR_ELSE = lazy_compile(r"^or\b", re.I)
 _LEADING = lazy_compile(r"^(?:and|also|plus|then|and then|and also)\b[ ,]*", re.I)
 #: A part that only points back at the one before ("and how?", "and what about it").
 _LEANS = lazy_compile(r"\b(?:it|them|that|those|this|these|one|ones)\b", re.I)
+#: "And how many words" after "when is the history essay due": a measure with nothing to measure leans on the ask
+#: before it (the essay's 2000 words), never the notebook's word count (E15).
+_BARE_MEASURE = lazy_compile(r"^how (?:many|much|long) (?:words?|characters?|letters?|sentences?|pages?)\W*$", re.I)
 #: The most parts one message is answered in; past it, how many were left is said.
 MAX_PARTS = 5
 
@@ -497,6 +500,8 @@ def _own_ask(part: str) -> bool:
     words that point back at nothing ("how many notes do I have")."""
     from tessellate.ai.composer_ask import subject_terms
 
+    if _BARE_MEASURE.match(part):
+        return False
     return bool(subject_terms(part)) or (len(part.split()) >= 4 and not _LEANS.search(part))
 
 
