@@ -44,6 +44,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.ai.tools._common", "user_now"),
     ("tessellate.ai.tools.chats", "user_now"),
     ("tessellate.api.chat_said", "user_now"),
+    ("tessellate.api.chat_items", "utcnow"),
     ("tessellate.api.chat_service", "user_now"),
     ("tessellate.api.chat_service_assist", "user_now"),
     ("tessellate.api.chat_service_composed", "user_now"),
