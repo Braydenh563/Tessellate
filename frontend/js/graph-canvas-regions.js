@@ -65,6 +65,27 @@
   //: "doesnt auto fit properly"). A panel shown while the notes glide refits (`gcRefitForPanels`),
   //: and it read them on their way: 15px out of the row the map's notes wait in, so 22 of 41 opened
   //: above the view (3 of 7 runs at 2000x1100).
+  //: Where a floored arc is centred: the middle of the `win`-wide stretch holding the most notes,
+  //: kept inside the line (`frameTree`, L-graph-85), so the view opens on the notebook's busiest run, not its empty middle.
+  //: Of stretches as busy, the one nearest the middle (an evenly spaced line opens centred, as before).
+  function gcArcDensestCentre(vals, win) {
+    const v = vals.filter(Number.isFinite).sort((a, b) => a - b);
+    if (!v.length) return 0;
+    const lo = v[0];
+    const hi = v[v.length - 1];
+    const mid = (lo + hi) / 2;
+    if (hi - lo <= win) return mid;
+    const clamp = (c) => Math.min(hi - win / 2, Math.max(lo + win / 2, c));
+    let best = mid;
+    let most = 0;
+    for (let i = 0, j = 0; i < v.length; i++) {
+      while (j < v.length && v[j] <= v[i] + win) j++;
+      //: The stretch's own notes centred: v[i] to v[j - 1].
+      const c = clamp((v[i] + v[j - 1]) / 2);
+      if (j - i > most || (j - i === most && Math.abs(c - mid) < Math.abs(best - mid))) { most = j - i; best = c; }
+    }
+    return best;
+  }
   function gcTreeFrameNodes(tree, nodes) {
     return tree.treemap && tree.treemap.length
       ? tree.treemap.flatMap((r) => [{ x: r.x0, y: r.y0, corner: true }, { x: r.x1, y: r.y1, corner: true }])
@@ -746,6 +767,6 @@
   }
   graphLate.mapSpread = gcMapSpread;
 
-  Object.assign(GC, { gcSaveTopicName, gcCat, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcHideTopic, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcResetTopicEdits, gcShowTopic, gcTopicCore, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes });
+  Object.assign(GC, { gcSaveTopicName, gcCat, gcDrawMeaningNames, gcDrawNebulae, gcDrawTopicHulls, gcDrawTreemap, gcHideTopic, gcOpenTopic, gcPlateAtWorld, gcPlateTitle, gcRenameTopicInline, gcResetTopicEdits, gcShowTopic, gcTopicCore, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes, gcArcDensestCentre });
   Object.assign(window, { gcCat, gcOpenTopic, gcRenameTopicInline, gcTopicMembers, gcTopicSummaries, gcTreeFrameNodes });
 })();

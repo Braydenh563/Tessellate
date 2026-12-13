@@ -17812,7 +17812,6 @@ input[type="color"].wb-mixed {
   margin: var(--space-1) var(--space-1) var(--space-2);
   background: var(--modal-bg);
 }
-.action-menu > .menu-heading,
 .sheet-list > .menu-heading {
   flex: none;
   padding: var(--space-3) var(--space-5) var(--space-1);

@@ -145,24 +145,25 @@ def bare_word(message: str) -> str:
     return q if q and len(q.split()) <= 2 and not _TO_THE_APP.search(q) and re.search(r"[^\W\d_]{3}", q) else ""
 
 
-#: The question back. `{what}` is the message in the person's words.
+#: The question back. `{what}` is the message in the person's words, quoted by
+#: `_said_back` (one pair of marks, opened before closed: lane DT).
 CLARIFY: dict[str, tuple[str, ...]] = {
     "natural": (
-        "Not sure what you mean by “{what}”. Do you want your notes on it, or the web?",
-        "I did not catch what “{what}” was after. Your notes on it, or the web?",
-        "“{what}” has me stumped. Should I look in your notes, or the web?",
+        "Not sure what you mean by {what}. Do you want your notes on it, or the web?",
+        "I did not catch what {what} was after. Your notes on it, or the web?",
+        "{what} has me stumped. Should I look in your notes, or the web?",
     ),
     "professional": (
-        "I could not tell what “{what}” was asking for. Would you like your notes on it, or the web?",
-        "The request “{what}” was unclear. Should I search your notes or the web?",
+        "I could not tell what {what} was asking for. Would you like your notes on it, or the web?",
+        "The request {what} was unclear. Should I search your notes or the web?",
     ),
 }
 CLARIFY_NOTES_ONLY: dict[str, tuple[str, ...]] = {
     "natural": (
-        "Not sure what you mean by “{what}”. Do you want your notes on it, or something else?",
-        "I did not catch what “{what}” was after. Should I look in your notes?",
+        "Not sure what you mean by {what}. Do you want your notes on it, or something else?",
+        "I did not catch what {what} was after. Should I look in your notes?",
     ),
-    "professional": ("I could not tell what “{what}” was asking for. Would you like your notes on it?",),
+    "professional": ("I could not tell what {what} was asking for. Would you like your notes on it?",),
 }
 
 
@@ -171,7 +172,15 @@ def clarify(message: str, *, web_on: bool, voice: str = "natural", seed: str = "
     from tessellate.ai.composer_social import _pick, _voice
 
     pool = (CLARIFY if web_on else CLARIFY_NOTES_ONLY)[_voice(voice)]
-    return _pick(pool, f"unplaced|{seed}|{message}").format(what=realise.cut_title(" ".join(message.split()), 40))
+    return _pick(pool, f"unplaced|{seed}|{message}").format(what=_said_back(message))
+
+
+def _said_back(message: str) -> str:
+    """The message quoted inside a sentence: `realise.in_quotes`, so marks the
+    message brings are not doubled or mispaired, and its own end stop ("yeet?")
+    is not said mid-sentence."""
+    words = realise.cut_title(" ".join(re.sub(r"[\"“”„‟«»]", " ", message).split()), 40)
+    return realise.in_quotes(words.rstrip("?!. ") or words)
 
 
 def chips(message: str, *, web_on: bool, previous: list[str] | None = None) -> list[str]:

@@ -24,6 +24,7 @@ from tessellate.core import logbuffer
 
 MAX_BYTES = 512 * 1024
 FILE_NAME = "lag.log"
+MAX_FIELDS = 32
 _lock = threading.Lock()
 
 
@@ -34,7 +35,9 @@ def log_path(logs_dir: Path) -> Path:
 def clean(event: dict) -> dict:
     """The event with every value a short, single-line string or a number."""
     out: dict = {}
-    for key, value in list(event.items())[:24]:
+    #: 32, not 24: a slow request or input carries 20 fields of its own before the
+    #: server's six (notebook size, version, build), and 24 cut the version off.
+    for key, value in list(event.items())[:MAX_FIELDS]:
         name = logbuffer.safe_value(str(key), limit=40)
         if isinstance(value, bool) or value is None:
             out[name] = value

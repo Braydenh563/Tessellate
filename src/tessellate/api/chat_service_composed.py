@@ -237,7 +237,8 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     if missed:
         redirected = _missed_events(req, follow, ollama_running, result)
         if redirected is not None:
-            return redirected
+            #: A question back is no answer from the notes searched: no "Sources: 1 note" under it (lane DT).
+            return redirected if redirected[0].get("type") == "meta" else [*chat_web.nothing_found_meta(prepared), *redirected]
     text, asks = _composed_text(req, prepared, result, follow, missed=missed, said_none=said_none)
     text = _with_older(text, _older_dates(req, current, result, older), result)
     text = _changed_line(req, text, current, result)

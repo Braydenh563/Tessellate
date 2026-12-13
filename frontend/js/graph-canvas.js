@@ -738,7 +738,7 @@
   const GC_LINE_CELL = 48;
 
   function gcLineGrid(s, curved) {
-    let sig = s.nodes.length * 7 + s.edges.length * 13 + (curved ? 1 : 0) + (s.timeCutoff || 0);
+    let sig = s.nodes.length * 7 + s.edges.length * 13 + (curved ? 1 : 0) + (s.tree?.map ? 2 : 0) + (s.timeCutoff || 0);
     for (const node of s.nodes) if (Number.isFinite(node.x)) sig += node.x * 1.618 + node.y;
     if (s.lineGrid && s.lineGrid.sig === sig) return s.lineGrid;
     const cells = new Map();
@@ -761,6 +761,8 @@
       const b = edge.target;
       if (!a || !b || !Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
       if (!GC.gcVisibleAtTime(a, s) || !GC.gcVisibleAtTime(b, s)) continue;
+      //: **On the Map of meaning a line between two groups keeps no name off** (L-graph-86): it is quiet, under a plate.
+      if (s.tree?.map && edge.link_type !== "contradicts" && a._bridgeCat != null && b._bridgeCat != null && a._bridgeCat !== b._bridgeCat) continue;
       let px = a.x;
       let py = a.y;
       if (curved) {

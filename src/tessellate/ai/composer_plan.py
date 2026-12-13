@@ -217,6 +217,10 @@ def _bounded(low: str, today: date) -> tuple[date, date, str] | None:
 _COMING_UP = re.compile(r"\bcoming\s+up\b|\bon\s+the\s+horizon\b", re.I)
 
 
+#: How a weekend "this week" is said: the coming seven days, not the calendar week (C50, L-chat-484).
+NEXT_SEVEN = "the next seven days"
+
+
 def window(question: str, today: date) -> tuple[date, date, str] | None:
     """(first day, last day, how it was said) for the time a question names: the
     one reader every date shape uses. A window ahead is cut at today (the past
@@ -245,7 +249,7 @@ def window(question: str, today: date) -> tuple[date, date, str] | None:
         if phrase == "this week" and (found[1] - start).days <= 1:
             #: The coming seven days, not the next calendar week: a weekend ask is the days ahead (C50),
             #: said as such, so "this week" in an answer is only ever Monday to Sunday (L-chat-484).
-            return start, start + timedelta(days=6), "the next seven days"
+            return start, start + timedelta(days=6), NEXT_SEVEN
         return start, found[1], phrase
     return None
 
@@ -517,6 +521,12 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
     return out
 
 
+def _ahead(said: str) -> bool:
+    """Whether the window is one the reminders path says: a weekend "this week" is said as the next seven days
+    (L-chat-484) and is still that path's window (tests/test_due_in_ask_1018.py)."""
+    return recognise.ahead_window("this week" if said == NEXT_SEVEN else said) is not None
+
+
 def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply | None:
     start, end, said = win
     today = ctx.now.date()
@@ -532,7 +542,7 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply |
         #: A day ahead whose only items are overdue is said as nothing due then, not the reminders table.
         if agenda:  #: "what's on today": nothing planned, never the recall's "you wrote nothing down" (L-chat-467).
             return _nothing_due(ctx, end, span, head=_nothing_on(start, end, said, span))
-        return None if recognise.ahead_window(said) and not late else _nothing_due(ctx, end, span)
+        return None if _ahead(said) and not late else _nothing_due(ctx, end, span)
     head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found \
         else compose.frame("due_overdue", ctx.mood, span=span)
     head = compose.sentence_case(head)

@@ -26,6 +26,12 @@ def _fn(name: str) -> str:
     return DASH[start : DASH.index("\n}\n", start) + 3]
 
 
+def _read() -> str:
+    """`sizeDashWidgets.read = function ...};` (the reads of a sizing; the function itself places)."""
+    start = DASH.index("sizeDashWidgets.read = function")
+    return DASH[start : DASH.index("\n};\n", start) + 4]
+
+
 def _prop(name: str) -> str:
     """A `renderDashboard.<name> = function ...};` from dashboard-widgets.js (properties keep the global scope flat)."""
     start = WIDGETS.index(f"renderDashboard.{name} = ")
@@ -61,7 +67,7 @@ def _node(script: str) -> dict:
 
 
 def test_a_saved_column_places_the_card_there_whatever_its_order_or_height() -> None:
-    script = _fn("sizeDashWidgetSpan") + _fn("sizeDashWidgets") + STUB + """
+    script = _fn("sizeDashWidgetSpan") + _fn("sizeDashWidgets") + _read() + STUB + """
 const pins = { focus: 0, stopwatch: 1, convert: 0, calculator: 2 };
 const a = place(makeCards((n) => 100 + n.length * 20), 3, pins);
 const b = place(makeCards((n) => 900 - n.length * 60), 3, pins);
@@ -80,7 +86,7 @@ console.log(JSON.stringify({ a, b, four, one }));
 
 def test_a_drag_takes_the_column_under_the_pointer_and_stacks_by_y() -> None:
     """The dragover is the grid's, so the empty space under a short column takes a drop too."""
-    script = _fn("sizeDashWidgetSpan") + _fn("sizeDashWidgets") + "const renderDashboard = {};\n" + _prop("columnsNow") + _prop("dragOver") + """
+    script = _fn("sizeDashWidgetSpan") + _fn("sizeDashWidgets") + _read() + "const renderDashboard = {};\n" + _prop("columnsNow") + _prop("dragOver") + """
 global.performance = { now: () => 1e9 };
 let dashDragLockUntil = 0;
 const order = ["focus","stopwatch","convert","clock"];
