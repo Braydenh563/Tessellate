@@ -5,7 +5,7 @@ Every error toast prints `error.message`. Before this, that was the server's
 fault the bare words "Internal error", a dropped connection "Failed to
 fetch". The one place that decides is `plainHttpError` in app.js, and these
 ratchets keep the four places that read a failed response from going around
-it. The behaviour itself was measured in a browser (scratchpad/polish-472.md).
+it. The behaviour itself was measured in a browser (scratchpad/first-run-472.md, "Polish sweep").
 """
 
 from __future__ import annotations

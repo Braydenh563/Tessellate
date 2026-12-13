@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 1 | 0 | 0 | 0 | 1 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 4 | 0 | 0 | 2 | 4 |
-| all | 0 | 8 | 0 | 0 | 4 | 8 |
+| general | 0 | 3 | 0 | 0 | 2 | 3 |
+| all | 0 | 7 | 0 | 0 | 4 | 7 |
 
 ## graph
 
@@ -44,7 +44,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-general-537** `general` open, S: Theme toggle: find the owner's forced read (not reproduced) and drop the second whole-page restyle that removing theme-switching costs. From lane LG, owner 0.8.0 log: settings.js toggleTheme 98ms (forced layout 84ms). Evidence: 4x, tracetype.js MODE=theme on dashboard, notes, chat, graph: no forced flush in toggleTheme here; each toggle restyles 1,645 elements twice (100 ms, then 92 ms two frames later when theme-switching leaves the root); graph's gcSeatLabels ctx.font takes the first (115 ms)
 - [ ] **L-general-538** `general` open, S: Boot requests on Windows: read the next owner log's queued/server split and fix whichever side held them. From lane LG, owner 0.8.0 log: request 3115ms /utilities/units, 4556ms /models/status at boot. Evidence: here: /models/status 59 ms, 123 ms with a runner that holds a refused connect 2 s; units not fetched at boot; the lag log now splits queued/server/read and the after-unlock work waits for 1 s quiet
 - [ ] **L-general-542** `general` open, M: Owner's Windows lag frames (1345ms, begin 151ms, onload 94 to 106ms, keyup 246ms) not reproduced headless: needs a real-GPU trace. From lane LG dashboard. Evidence: owner log: frame 1345ms, begin 151ms forced, ask-history.js onload 94ms, settings-data.js onload 106ms, keyup after 246ms; headless 42-note 4x run shows begin 45ms, no onload reads
-- [ ] **L-general-543** `general` open, M: Resize: the RO fit job pays a second layout after the window-resize jobs' writes; graph canvas rect reads and gcLayerBand (graph agent). From L-general-535 resize probe 2026-12-13. Evidence: scratchpad/ui-sweeps/resizeburst.js STACKS=1: Notes forced 107 ms of which fitDock clientWidth 61 (second layout after the tab strip's writes), tabContentWidth 72, edgeFadeRead 33; Graph bundle getBoundingClientRect 355 ms, gcLayerBand drawImage
 
 ## Owner calls
 

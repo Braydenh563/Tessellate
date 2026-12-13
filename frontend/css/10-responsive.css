@@ -63,8 +63,6 @@
      without this each unchosen tab was an empty box (owner, 2026-12-13, 800px). */
   #tab-bar button:not(.active) .tab-icon {
     display: block;
-    font-size: var(--text-h3);
-    line-height: 1;
   }
   #tab-bar button.active {
     flex: 0 1 auto;

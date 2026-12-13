@@ -10261,9 +10261,12 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    The icons are new markup (one `<i>` and one `<span>` per tab, plus an
    `aria-label` so the accessible name survives the caption being hidden), and
    they are **off above 600**: the desktop tab strip is a row of words and
-   stays one, so this costs nothing at any width but this band. */
+   stays one, so this costs nothing at any width but this band. Its size
+   lives here, once, for every band that shows it (10-responsive too). */
 .tab-icon {
   display: none;
+  font-size: var(--text-h3);
+  line-height: 1;
 }
 /* --- the graph node panel becomes a sheet (GRAPH_PLAN Phase 6) ------------
    At 390 the panel is wider than the space either side of the node it was
@@ -10473,8 +10476,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   }
   .tab-icon {
     display: block;
-    font-size: var(--text-h3);
-    line-height: 1;
   }
   .tab-label {
     font-size: var(--text-xs);
