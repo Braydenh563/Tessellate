@@ -35,7 +35,7 @@ def panels_field(panels: list[dict] | None) -> dict:
     label a point; a layout through `answer_layout.clean`, L-chat-633)."""
     kept = []
     for panel in (panels or [])[:3]:
-        keep = _layout if panel.get("panel") == "layout" else _timeline
+        keep = {"layout": _layout, "statistics": _statistics}.get(panel.get("panel"), _timeline)
         kept += keep(panel)
     return {"panels": kept} if kept else {}
 
@@ -61,6 +61,11 @@ def _timeline(panel: dict) -> list[dict]:
             **{k: str(panel.get(k) or "")[:80] for k in ("by", "title", "from", "to")},
         }
     ]
+
+
+def _statistics(_panel: dict) -> list[dict]:
+    """The notebook's tiles carry no data of their own: the page reads the live figures when it draws them again (L-chat-638)."""
+    return [{"type": "panel", "panel": "statistics"}]
 
 
 def _layout(panel: dict) -> list[dict]:
