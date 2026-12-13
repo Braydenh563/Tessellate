@@ -152,7 +152,8 @@ def _near(session: Session):  # noqa: ANN202
 
         try:
             found = search_manager.semantic_search(session, text, deps.get_embeddings(), limit=20)
-        except Exception:  # noqa: BLE001  # no embedder: the words alone match
+        except Exception as exc:  # noqa: BLE001  # no embedder: the words alone match
+            log.debug("meaning search unavailable (%s); the words alone match", exc)
             return None
         return [entry.id for entry, _score in found] if found else None
 

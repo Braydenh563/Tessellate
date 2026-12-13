@@ -531,6 +531,8 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
     ("list_boards", r"\b(?:list|show) (?:me )?(?:all )?my (?:boards|maps|mind ?maps)\b|\bwhat (?:boards|maps) (?:do i have|did i (?:make|create))\b"),
     ("object_history", r"\bhistory of the .+ (?:note|board|map|document)\b|\bwhen was the .+ (?:note|board|map|document) (?:made|created|last (?:edited|changed))\b|\bhow many times (?:did|have) i (?:edit|edited|change|changed)\b"),
     ("list_everything", r"\bwhat (?:did|have) i (?:make|made|create|created|edit|edited)\b(?! about\b)|\beverything i (?:made|created|wrote|edited)\b"),
+    #: The records engine (L-chat-634): a newest-first or change-history ask over the notebook's own rows.
+    ("query_records", r"\bthe (?:last|latest|newest) \d+ notes? i (?:wrote|made|created|edited)\b|\bevery time i changed my mind\b"),
     ("start_quiz", r"\bquiz me\b|\bgive me a quiz\b|\btest me on\b"),
     ("start_flashcards", r"\b(?:make|give me|start) (?:me )?(?:some )?flash ?cards\b|\bflash ?cards (?:from|on|for|of)\b"),
     ("list_documents", r"^(?:list|show)(?: me)? (?:all )?my documents[?.]?$|" + _listing("documents|docs")),
