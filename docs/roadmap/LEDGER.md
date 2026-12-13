@@ -36,12 +36,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-624** `chat` open, M: The week listing in detail leaks markdown ('## Actions.') and doubles stops ('day..') (L-chat-478 rest). From deep audit Composer 2026-12-12.
 - [ ] **L-chat-625** `chat` open, M: A label is misplaced ('**Newton's second law:** Momentum ...' for 'try physics'); a bare 'new chat' is not routed (L-chat-480 rest). From deep audit Composer 2026-12-12.
 - [ ] **L-chat-626** `chat` open, M: 'what are my runs' answers one run, not both (L-chat-489 rest). From deep audit Composer 2026-12-12.
-- [ ] **L-chat-611** `chat` open, S: Router: "what did we decide about the database" and "what did we decide in the project sync" are read as chat recall ("I found no earlier chat about ...") though the notes hold the decision. From c482b probe 1212. Evidence: 2 of 40 on the 1212 seed
 - [ ] **L-chat-612** `chat` open, S: Composer: "how much did I deadlift" lists the goals ("Save $5,000 for Japan ...") instead of the deadlift note ("New deadlift PR today: 110kg"). From c482b probe 1212. Evidence: 1 of 40 on the 1212 seed
 - [ ] **L-chat-613** `chat` open, S: Composer: "when are my flights" answers "Japan trip on Flights booked for 10 March." and "how long is the Japan trip" answers "At the japan trip on 15 September you wrote ..." (title glued, lowercased, quoted twice). From c482b probe 1212. Evidence: 2 of 40 on the 1212 seed
 - [ ] **L-chat-614** `chat` open, S: Composer: "what is Lena doing" answers "Lena is doing update the roadmap and email the beta testers." (a task list as an object of doing). From c482b probe 1212. Evidence: 1 of 40 on the 1212 seed
 - [ ] **L-chat-615** `chat` open, S: Router: "how should I do eye contact" (a social skills note) goes to a Help answer about Logs ending in the chip "Show me Models". From c482b probe 1212. Evidence: 1 of 40 on the 1212 seed, the one answer without a stop
 - [ ] **L-chat-616** `chat` open, S: Composer: "what did I choose for the reporting service" answers "Here is what you wrote: Changed my mind: ...", a raw paste behind a lead-in, though "what did I decide" restates it (L-chat-482 rest). From c482b probe 1212. Evidence: 1 question, 1212 seed
+- [ ] **L-chat-627** `chat` open, S: Composer: "what was the database decision" answers the first decision (MongoDB) though a later note reverses it to Postgres. From lane A6 probe 1212. Evidence: a database question with a later note saying Postgres still answers MongoDB; a supersede fix broke test_composer_audit_1212_routers and follow_a4, reverted
 
 ## whiteboard
 

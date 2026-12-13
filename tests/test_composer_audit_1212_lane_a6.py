@@ -28,3 +28,16 @@ def test_a_deadline_stays_where_the_note_put_it(client, session, monkeypatch):
     #: Read aloud: "You told Priya you would send the slides by Friday 20 November."
     assert "You told Priya you would send the slides by Friday 20 November." in said, said
 
+
+def test_a_decision_asked_by_its_kind_is_read_from_the_notes(client, session, monkeypatch):
+    """L-chat-611: "what did we decide about the database" is a notes question, not chat recall."""
+    said = _ask(client, session, monkeypatch, "what did we decide about the database")
+    assert "I found no earlier chat" not in said, said
+    assert "MongoDB for the reporting service" in said, said
+
+
+def test_a_meeting_decisions_are_read_from_its_note(client, session, monkeypatch):
+    """L-chat-611: the project sync's decisions, not chat recall."""
+    said = _ask(client, session, monkeypatch, "what did we decide in the project sync")
+    assert "I found no earlier chat" not in said, said
+    assert "Launch moves to 15 January" in said and "Export moves to January" in said, said
