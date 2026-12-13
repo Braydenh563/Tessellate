@@ -526,7 +526,9 @@ def test_the_render_decides_to_frame_before_its_first_await():
     assert decided < first_await
     # And the decision, not the flag a stale tick can spend, is what frames
     # both kinds of layout.
-    assert "if (reframe || !gcAutoFitDone(s))" in body
+    #: Since 369962c5 the tree branch asks `gcTreeRefits`, which starts from the same decision.
+    assert "if (gcTreeRefits(s, reframe))" in body
+    assert "return reframe || !gcAutoFitDone(s) ||" in CANVAS
     assert "if (reframe) gcSetAutoFitDone(s, false);\n    gcStartWorker(" in body
 
 

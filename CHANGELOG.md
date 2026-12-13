@@ -199,6 +199,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Boards: a card, text box, other object or picture added while the server is away is kept on the tab too, faded until sent, and sent once with a key the server dedupes (L-whiteboard-109 follow-up).
 
 ### All changes
+- Graph: the Map of meaning names more of its notes. A name now tries every place around its dot instead of only beside it, and keeps off the lines inside a group; the lines between groups are drawn fainter and no longer keep a name off (41 notes: 10 of 15 names at 1920x1080, now 14; 7 of 15 at 1280x800, now 11).
 - Graph: an Arc that fits at a quarter of full size or more now opens whole, every dot in view (41 notes at 1920x1080, Spread 100: 36 of 41 dots in view, now 41 at 0.30). A longer line still opens at the readable 0.45, on its busiest stretch.
 - Graph: the Map of meaning opens framed and with its dots apart. Notes that mean alike no longer sit on one spot (41 notes: 178 dots on dots, now 0), and the opening view frames where the notes are going, not the row they wait in (22 of 41 were above the view in 3 of 7 openings, now none in 6).
 - Graph: changing Spread or Gravity in Tree, Radial or Arc frames the map again unless you have moved it. Arc with 41 notes at Spread 80 had its right end at 2780px on a 1982px map, now 1864px.

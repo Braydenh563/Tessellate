@@ -338,7 +338,7 @@
       const into = similar ? simBuckets : buckets;
       let bucket = into.get(key);
       if (!bucket) {
-        bucket = { style, level, tint: edge._tint, path: new Path2D() };
+        bucket = { style, level, tint: edge._tint, path: new Path2D(), quiet };
         into.set(key, bucket);
       }
       if (similar && scoreFor != null && (a.id === scoreFor || b.id === scoreFor)) {
@@ -376,7 +376,9 @@
       let alpha = (over ? 0 : 0.06) + (style.alpha - (over ? 0 : 0.06)) * (bucket.level / 10);
       //: A line is no fainter than 3:1 (`gcLineInk`); a dimmed one keeps its dimming.
       alpha = Math.max(alpha, line.floor * (bucket.level / 10));
-      alpha *= s.tree?.map ? 0.6 : 1;
+      //: A line between two of its groups half that again (L-graph-86, the owner: the map "is hard to
+      //: read"): the floor above drew it as strong as the strongest tie, 0.56 against 0.56.
+      alpha *= s.tree?.map ? (bucket.quiet ? 0.3 : 0.6) : 1;
       //: An arrowed link thins from its source half to its target half.
       gcSetStroke(ctx, s, style.width * widthScale * (bucket.wide ? 0.8 : 1), k, alpha, !!style.dash);
       ctx.setLineDash(style.dash ? style.dash.map((v) => v / k) : []);

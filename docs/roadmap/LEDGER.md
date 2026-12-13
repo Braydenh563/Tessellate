@@ -16,11 +16,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 2 | 0 |
-| general | 0 | 1 | 0 | 0 | 2 | 1 |
-| all | 0 | 4 | 0 | 0 | 4 | 4 |
+| general | 0 | 2 | 0 | 0 | 2 | 2 |
+| all | 0 | 5 | 0 | 0 | 4 | 5 |
 
 ## graph
-- [ ] **L-graph-86** `graph` open, M: Map of meaning: more names seat; let a name cross a faint similarity line on the map, or fade cross-cluster lines at rest. From audit lane S, 2026-12-13. Evidence: frontend/js/graph-canvas-frame-more.js:361, Map of meaning on 41 notes places 10 of 16 wanted names; the rest are blocked by long cross-cluster lines
+- [ ] **L-graph-87** `graph` open, S: Arc at 1280x800 and Spread 80 or more still opens floored: the fit is taken after the left panel's 190px and a 200px end-label margin; measure whether a smaller end margin lifts Spread 80 over 0.25. From audit lane S2, 2026-12-13. Evidence: frontend/js/graph-layout.js:628 (edge 200 off a width already short of the 190px left inset), Arc 41 notes 1280x800: Spread 80 fits at 0.229 and Spread 100 at 0.18, both under ARC_WHOLE_FIT 0.25, so they open at 0.45 with 25 and 21 of 41 dots clear
 
 ## chat
 - [ ] **L-chat-648** `chat` open, S: Measure the recording link peek in the running app (1440 and 390, light and dark) and the Ask surface's kind peeks. From lane P 2026-12-13. Evidence: 8 of 8 kinds measured live; recording not seeded in the sweep
@@ -42,6 +42,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 
 ## general
 - [ ] **L-general-530** `general` open, M: Red at hub head 8db500b8f: test_file_size_ratchet_l624 (help_topics_core 1421 > 1420, jobs 1122 > 1116), test_one_reader (composer_chat, composer_chips, composer_plan, composer_span, review_happened), test_repo_boundaries (api/wb_items.py:45 select), test_gold_answers (2), composer_five_1031 (3), leftovers_1029c (4), classes_1357, done_later_overview_f15, r3_1107, r3b_1108, note_flow_0432, code_audit_1206 (2), run_protocol. From c482b targeted run 1212. Evidence: same failure text on 8db500b8f and on the branch
+- [ ] **L-general-533** `general` open, S: Boot CSS is 32 bytes over its gzip cap on the hub branch: win the bytes back (never raise the cap). From audit lane S2, 2026-12-13. Evidence: tests/test_boot_budget.py:116, boot CSS 150832 bytes gzipped against a cap of 150800 on claude/hub-next bd2d9a8b, before this branch
 
 ## Owner calls
 
