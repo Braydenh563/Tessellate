@@ -8,7 +8,7 @@ from datetime import date
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
-    composer_ask, composer_chip_subject,
+    composer_ask, composer_chip_subject, composer_frame,
     composer_likeness,
     composer_slots, composer_verbuse,
     realise,
@@ -16,7 +16,7 @@ from tessellate.ai import (
 )
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
-    CONTEXT_TAGS, FACETS, Fact, PHRASES, _ASKING, _NAMES, _Out, _STILL_TO,
+    CONTEXT_TAGS, FACETS, Fact, PHRASES, _DAYS_PLURAL, _ASKING, _NAMES, _Out, _STILL_TO,
     _TODAY, _VERBS, _VIEWS, _fragment, _spans, _stems, _title_capitals, _titled_names, 
 )
 from tessellate.ai.composer_digest_words import _dictionary, _verb_led
@@ -479,3 +479,66 @@ def said_whole(out, lead, rest: list, your_note, row) -> bool:  # noqa: ANN001
     out.lines.append(f"{name[:1].upper()}{name[1:]} says: {line}")
     out.rows.append(row(line, lead))
     return True
+
+
+#: "what are my runs": every note of a plural thing, never the one the ranking put first (L-chat-626).
+_EACH = lazy_compile(r"^\W*(?:what|which)\s+(?:are|were)\s+(?:all\s+)?my\s+([a-z]{3,}(?<![su])s)\W*$", re.I)
+
+
+def wants_each(question: str) -> bool:
+    """A bare "what are my <plural>" asks for each of them, as "all my jokes" asks for all."""
+    from tessellate.ai import composer_jokes
+
+    return bool(_EACH.match(question or "")) or composer_jokes.wants_all(question)
+
+
+def off_label(out, lead, rest: list, row) -> list:  # noqa: ANN001
+    """A sentence of its own after the lead's labelled one ("Newton's second law: force equals
+    mass times acceleration. Momentum is conserved ...") is the note's next thing, not the
+    label's: said plainly, never "**Newton's second law:** Momentum ..." (L-chat-625). A
+    fragment under a label ("Pros: more time. Less stress.") keeps it. Returns the facts left."""
+    if not lead.label:
+        return rest
+    kept = []
+    for fact in rest:
+        body = fact.body.strip()
+        if fact.label == lead.label and fact.view.id == lead.view.id and body[:1].isupper() and composer_frame._FINITE.search(f" {body}"):  # noqa: SLF001
+            line = body if body[-1:] in ".!?" else f"{body}."
+            out.lines.append(line)
+            out.rows.append(row(line, fact))
+        else:
+            kept.append(fact)
+    return kept
+
+
+#: "when is Jonas moving" over "Jonas climbs ... on Thursdays, ... is moving to Berlin in June": the weekdays are
+#: another clause's habit; the clause with the asked verb answers (L-chat-623).
+_WEEKDAYS_SAID = lazy_compile(r"\b(?:mon|tues|wednes|thurs|fri|satur|sun)days\b", re.I)
+_ASK_FILLER = frozenset({"when", "does", "will", "would", "should", "have", "going", "there"})
+
+
+def asked_clause(question: str, body: str, label: str = "") -> str | None:
+    """The sentence a "when" ask is answered by, when its asked verb sits in a clause of its own with no habit's weekdays."""
+    from tessellate.ai.composer_ask import _stem
+
+    #: "Jonas: climbs at ...": the label is who the clauses are about.
+    lead = re.match(r"^\s*([A-Z][a-z]+)\b", body) or re.fullmatch(r"\s*([A-Z][a-z]+)\s*", label or "")
+    #: The person named leads every clause; only the asked verb picks one.
+    asked = {_stem(w) for w in re.findall(r"\b[a-z]{4,}\b", question.lower()) if w not in _ASK_FILLER and (not lead or w != lead.group(1).lower())}
+    clauses = re.split(r",\s*(?:and\s+)?|;\s*|\s+and\s+(?=(?:is|was|will|has)\b)", body.strip().rstrip("."))
+    hits = [c for c in clauses if asked & {_stem(w) for w in re.findall(r"[a-z]+", c.lower())}]
+    if not lead or len(hits) != 1 or _WEEKDAYS_SAID.search(hits[0]) or hits[0] == clauses[0]:
+        return None
+    return f"{lead.group(1)} {hits[0].strip()}"
+
+
+def habit_or_clause(lead: Fact, question: str) -> tuple[Fact, re.Match | None]:
+    """The habit's weekdays a "when" lead says, or None and the clause that answers the asked verb instead."""
+    days = _DAYS_PLURAL.search(lead.body)
+    #: A habit is weekdays in the plural or more than one ("Tuesdays",
+    #: "Monday and Thursday"); "moved to Friday" is one day, said with its
+    #: date (composer-1031, item 4).
+    habit = days and len(re.findall(r"day", days.group(0), re.I)) + bool(re.search(r"days\b", days.group(0), re.I)) > 1
+    if habit and (clause := asked_clause(clean(question), lead.body, lead.label)):
+        return Fact(lead.view, lead.sentence, lead.label, clause, lead.action), None
+    return lead, days if habit else None

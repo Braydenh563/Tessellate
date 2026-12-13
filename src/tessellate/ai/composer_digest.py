@@ -45,7 +45,7 @@ from tessellate.ai import composer_digest_cues, recognise as recogniser, recogni
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
-    _DAYS_PLURAL, _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
+    _DAY_NAMES, _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
     _SEED, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY,
     _TURN, _VIEWS, _VOICE, _WHEN_ASK, _WORK, _capitalised_inside, _day, _feeling,
     _fragment, _from_source, _isolated, _lead_day, _note_called, _said_day, _says_day,
@@ -396,12 +396,8 @@ def _single_when(out: _Out, lead: Fact, rest: list[Fact], question: str, today: 
         return []
     if _WHEN_DID.match(clean(question)) and _event_lead(out, lead, today):
         return []
-    days = _DAYS_PLURAL.search(lead.body)
-    #: A habit is weekdays in the plural or more than one ("Tuesdays",
-    #: "Monday and Thursday"); "moved to Friday" is one day, said with its
-    #: date (composer-1031, item 4).
-    habit = days and len(re.findall(r"day", days.group(0), re.I)) + bool(re.search(r"days\b", days.group(0), re.I)) > 1
-    if not habit:
+    lead, days = composer_digest_members.habit_or_clause(lead, question)
+    if not days:
         _say_fact_ahead(out, lead, today, question)
         return [f for f in rest if f.view.id == lead.view.id]
     said = days.group(0).strip(" ,")
@@ -666,6 +662,7 @@ def _single(out: _Out, kind: str, question: str, members, facts, today: date) ->
         rest = [f for f in rest if f.view.id == lead.view.id and _same_label_asked(lead, f, question)]
         if composer_jokes.names_only(lead, set(_subject(question))):
             rest = []
+        rest = composer_digest_members.off_label(out, lead, rest, _row)
     _lines(out, rest, LINES.get(kind, 2))
     _single_close(out, kind, rest, members, question)
 
@@ -1543,7 +1540,7 @@ def _answer(
     if reply is not _ORDINARY:
         return reply
     kind = _kind_if_mine(asked)
-    kind = "overview" if kind == "fact" and composer_jokes.wants_all(question) else kind
+    kind = "overview" if kind == "fact" and composer_digest_members.wants_each(question) else kind
     #: An act ("rename my gym log") is not a topic to digest: with its verb off
     #: the subject, it would find the gym log and summarise it.
     if kind is None or composer._lead_act_verb(question):
