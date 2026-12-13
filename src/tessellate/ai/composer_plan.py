@@ -15,7 +15,7 @@ older readers (a "what's due in CC?" with a subject is the note search's).
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
 from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, question_noise, realise, recognise, study
@@ -217,6 +217,10 @@ def _bounded(low: str, today: date) -> tuple[date, date, str] | None:
 _COMING_UP = re.compile(r"\bcoming\s+up\b|\bon\s+the\s+horizon\b", re.I)
 
 
+#: How a weekend "this week" is said: the coming seven days, not the calendar week (C50, L-chat-484).
+NEXT_SEVEN = "the next seven days"
+
+
 def window(question: str, today: date) -> tuple[date, date, str] | None:
     """(first day, last day, how it was said) for the time a question names: the
     one reader every date shape uses. A window ahead is cut at today (the past
@@ -243,8 +247,9 @@ def window(question: str, today: date) -> tuple[date, date, str] | None:
         # two; a student asking on Sunday night means the next seven
         # (dogfood 2026-10-25 round 2, item 4).
         if phrase == "this week" and (found[1] - start).days <= 1:
-            #: The coming seven days, not the next calendar week: a weekend ask is the days ahead (C50).
-            return start, start + timedelta(days=6), phrase
+            #: The coming seven days, not the next calendar week: a weekend ask is the days ahead (C50),
+            #: said as such, so "this week" in an answer is only ever Monday to Sunday (L-chat-484).
+            return start, start + timedelta(days=6), NEXT_SEVEN
         return start, found[1], phrase
     return None
 
@@ -496,10 +501,6 @@ def _range_words(start: date, end: date, said: str, today: date) -> str:
 _WEEKDAYS = ("mon", "tues", "wednes", "thurs", "fri", "satur", "sun")
 
 
-#: "my uni days this week are Tuesday and Thursday" is the week it was written in, not a habit (L-chat-473).
-_ONE_WEEK = lazy_compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.I)
-
-
 def _habit_events(ctx: Ctx, day: date) -> list[Event]:
     """The habits of the notes ("Gym on Monday, Wednesday and Friday at 7am", "every Tuesday") that fall on `day`,
     for a question about that one day: a habit is no deadline in a week's list, but it is on its days (W8 B14)."""
@@ -511,13 +512,19 @@ def _habit_events(ctx: Ctx, day: date) -> list[Event]:
             continue
         title = study.title_of(content)
         for sentence in _dated_lines(content):
-            if _ONE_WEEK.search(sentence) or not recognise.recurring_schedule(sentence) or recognise_questions.logged_day(sentence, title):
+            if recognise_questions.names_one_week(sentence) or not recognise.recurring_schedule(sentence) or recognise_questions.logged_day(sentence, title):
                 continue
             text = _plain(sentence)
             if name.search(sentence) and 3 <= len(text) <= 160:
                 #: A habit, never a dated note: no "Remind me about Gym plan on 18 December" chip (L-chat-473).
                 out.append(Event(day, text, "habit", note.get("id"), title))
     return out
+
+
+def _ahead(said: str) -> bool:
+    """Whether the window is one the reminders path says: a weekend "this week" is said as the next seven days
+    (L-chat-484) and is still that path's window (tests/test_due_in_ask_1018.py)."""
+    return recognise.ahead_window("this week" if said == NEXT_SEVEN else said) is not None
 
 
 def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply | None:
@@ -535,7 +542,7 @@ def _due(ctx: Ctx, win: tuple[date, date, str], agenda: bool = False) -> Reply |
         #: A day ahead whose only items are overdue is said as nothing due then, not the reminders table.
         if agenda:  #: "what's on today": nothing planned, never the recall's "you wrote nothing down" (L-chat-467).
             return _nothing_due(ctx, end, span, head=_nothing_on(start, end, said, span))
-        return None if recognise.ahead_window(said) and not late else _nothing_due(ctx, end, span)
+        return None if _ahead(said) and not late else _nothing_due(ctx, end, span)
     head = compose.frame("due", ctx.mood, count=realise.counted(len(found), "dated item"), span=span) if found \
         else compose.frame("due_overdue", ctx.mood, span=span)
     head = compose.sentence_case(head)
@@ -904,6 +911,8 @@ def _left(ctx: Ctx) -> Reply | None:
         return None  # with a note open, that note's own list (composer_open)
     today = ctx.now.date()
     reminders = _open_reminders(ctx)
+    if callable(ctx.older_open) and (older := ctx.older_open()):
+        ctx = replace(ctx, notes=[*ctx.notes, *older])  # every open item is counted, not only the pool's
     tasks = _not_reminded(reminders, _open_tasks(ctx, limit=len(ctx.notes) * 1000))  # every open item is counted; OPEN_LIMIT are listed
     if not reminders and not tasks:
         return Reply(compose.say("left_none", ctx.mood))

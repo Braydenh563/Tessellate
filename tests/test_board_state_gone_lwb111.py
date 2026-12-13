@@ -18,7 +18,8 @@ def test_an_unknown_board_is_404(client):
 def test_a_binned_board_is_404(client):
     board = client.post("/whiteboard/boards", json={"name": "Gone soon", "type": "board"}).json()
     assert client.get(f"/whiteboard/?board_id={board['id']}").status_code == 200
-    assert client.delete(f"/entries/{board['id']}").status_code in (200, 204)
+    gone = client.delete(f"/entries/{board['id']}")
+    assert gone.status_code in (200, 204)
     res = client.get(f"/whiteboard/?board_id={board['id']}")
     assert res.status_code == 404, res.text
     assert "bin" in res.json()["detail"]

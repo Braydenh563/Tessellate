@@ -30,7 +30,9 @@ log = logging.getLogger(__name__)
 _NOUNS = (
     ("graph_view", r"(?:saved |graph )views?|saved graph views?", ()),
     ("diagram", r"diagrams?|flowcharts?|flow charts?", ("diagram", "document")),
-    ("document", r"documents?|docs?", ("document", "diagram")),
+    #: A code file is a document of a code type (L-documents-165); "code" alone is a note's word ("the door code").
+    ("code", r"code files?|source files?|scripts?", ("code",)),
+    ("document", r"documents?|docs?", ("document", "diagram", "code")),
     ("board", r"(?:white)?boards?|canvas(?:es)?", ("board",)),
     ("map", r"mind ?maps?|mindmaps?|maps?", ("map",)),
     ("image", r"pictures?|images?|photos?|photographs?|screenshots?|pics?", ("image",)),
@@ -39,7 +41,7 @@ _NOUNS = (
 )
 _NOUN = {kind: re.compile(rf"\b(?:{words})\b", re.I) for kind, words, _ in _NOUNS}
 _SEARCHED = {kind: kinds for kind, _, kinds in _NOUNS}
-_WORD = {"diagram": "diagram", "document": "document", "board": "board", "map": "mind map", "image": "image", "file": "file", "recording": "recording", "note": "note", "graph_view": "graph view"}
+_WORD = {"code": "code file", "diagram": "diagram", "document": "document", "board": "board", "map": "mind map", "image": "image", "file": "file", "recording": "recording", "note": "note", "graph_view": "graph view"}
 
 _FIND = re.compile(
     r"^(?:(?:can|could|would) you |please |pls )*(?:find|search(?: for| through)?|look (?:for|up)|show me|where(?:'s| is| are)|"
@@ -57,6 +59,12 @@ _STOP = frozenset(
     "mentions mention mentioning containing contains has have had any some all one ones where is are was there "
     "please thing things stuff saved uploaded added made".split()
 )
+
+
+def _is_code(file_type: str | None) -> bool:
+    from tessellate.core import filetypes
+
+    return filetypes.is_code(file_type)
 
 
 def _kind_said(text: str) -> str | None:
@@ -77,7 +85,7 @@ def _hit_kind(session: Session, hit) -> str:  # noqa: ANN001
 
     if hit.kind == "document":
         doc = session.get(Document, hit.ref_id)
-        return "diagram" if doc is not None and (doc.file_type or "") == "mmd" else "document"
+        return "diagram" if doc is not None and (doc.file_type or "") == "mmd" else "code" if doc is not None and _is_code(doc.file_type) else "document"
     if hit.kind == "file":
         if hit.source == "media":
             return "image"
@@ -90,7 +98,7 @@ def _wanted(said: str | None, found: str) -> bool:
     if said in (None, found):
         return True
     #: "the pdf contract" is a file; a document asked for may be a diagram, and a picture is a file too.
-    return (said, found) in {("document", "diagram"), ("file", "image")}
+    return (said, found) in {("document", "diagram"), ("document", "code"), ("file", "image")}
 
 
 def _say_list(names: list[str]) -> str:
@@ -98,14 +106,13 @@ def _say_list(names: list[str]) -> str:
 
 
 def _name(kind: str, ident: int, title: str) -> str:
-    if kind in ("note", "document", "diagram", "board", "map"):
-        return activity._link("document" if kind == "diagram" else kind, ident, title)
-    return f"**{title}**"
+    """The thing as a link the peek previews (lane P); a saved graph view has no address and stays bold."""
+    return activity._link("document" if kind in ("diagram", "code") else kind, ident, title)
 
 
 def _card(kind: str, ident: int, title: str) -> dict:
-    """The Open button's item: a diagram opens as the document it is."""
-    return {"kind": "document" if kind == "diagram" else kind, "id": ident, "title": title}
+    """The Open button's item: a diagram or a code file opens as the document it is."""
+    return {"kind": "document" if kind in ("diagram", "code") else kind, "id": ident, "title": title}
 
 
 _FIND_SHOWN = 5
@@ -121,7 +128,7 @@ def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, st
     question names a kind and a title ("find the document Test Document"), which the open act answers with its
     own "I found no document called" line (`api/chat_extra`, which reads it with `open_acts`)."""
     inside = _SEARCH_IN.match(text)
-    asked = _FIND.match(text) or _bare(text)
+    asked = _FIND.match(text) or _bare(text) or _shown(text)
     if not (inside or asked) or len(text) > 160 or activity._window(text, today):
         return None
     if titled:
@@ -134,6 +141,15 @@ def _asked(text: str, today: date, titled: bool = False) -> tuple[str | None, st
     if said is None and re.search(r"\bnotes?\b", rest, re.I):
         return None
     return said, rest
+
+
+_SHOW = re.compile(r"^(?:(?:can|could) you |please )*(?:show|list|give me|get) (?P<rest>(?:my|the|all my|all the) .+)$", re.I)
+
+
+def _shown(text: str) -> re.Match | None:
+    """"Show my images about garden": a bare show is a find only when it names a kind."""
+    found = _SHOW.match(text)
+    return found if found and _kind_said(found.group("rest")) else None
 
 
 def _bare(text: str) -> re.Match | None:
@@ -162,18 +178,23 @@ def _searched(session: Session, query: str, said: str | None, meaning: bool = Fa
 
 def _matching(session: Session, hits: list, said: str | None) -> list[tuple[str, object]]:
     """(kind, hit) for each hit of the kind asked; a diagram asked with only plain documents matching says them."""
-    kinds = [(_hit_kind(session, hit), hit) for hit in hits if hit.kind not in ("chat", "reminder", "bookmark", "note")]
+    kinds = [(_hit_kind(session, hit), hit) for hit in hits if hit.kind not in ("chat", "reminder", "bookmark", "note", "goal") and hit.source != "snippets"]
     found = [(kind, hit) for kind, hit in kinds if _wanted(said, kind)]
     if not found and said == "diagram":
         found = [(_hit_kind(session, h), h) for h in hits if h.kind == "document"]
     return found
 
 
+def _address(kind: str, hit) -> str:  # noqa: ANN001
+    """A picture on a note is said as an image but addressed as the attachment it is (`#/library/file/N`)."""
+    return "file" if kind == "image" and hit.source not in ("media", "media_images") else kind
+
+
 def _found_said(found: list[tuple[str, object]]) -> str:
     shown = found[:_FIND_SHOWN]
     kinds_found = {k for k, _ in shown}
     one = next(iter(kinds_found)) if len(kinds_found) == 1 else ""
-    names = [(_name(k, h.ref_id, h.title) if one else f"the {_WORD[k]} {_name(k, h.ref_id, h.title)}") for k, h in shown]
+    names = [(_name(_address(k, h), h.ref_id, h.title) if one else f"the {_WORD[k]} {_name(_address(k, h), h.ref_id, h.title)}") for k, h in shown]
     if len(found) == 1:
         return f"I found one {_WORD[one]}: {names[0]}."
     noun = f"{_WORD[one]}s" if one else "things"
@@ -183,12 +204,16 @@ def _found_said(found: list[tuple[str, object]]) -> str:
     return lead
 
 
+#: "List my boards in a table": the records reader's table of the kind, never a find for the word "table" (L-chat-636).
+_AS_TABLE = re.compile(r"\b(?:as|in|into) (?:a )?table\b", re.I)
+
+
 def find(session: Session, typed: str, today: date, titled: bool = False) -> list[dict] | None:
     """"Find the Signup flow diagram": the things of the kind named whose title or content holds the rest of the
     question, each with an Open button. With no kind named, only when no note matches (the notes' own readers
     answer those)."""
     text = " ".join(str(typed or "").replace("?", " ").split())
-    if (asked := _asked(text, today, titled)) is None:
+    if _AS_TABLE.search(text) or (asked := _asked(text, today, titled)) is None:
         return None
     said, rest = asked
     if not _SEARCH_IN.match(text) and (several := _several(session, rest, today)) is not None:
@@ -209,7 +234,7 @@ def find(session: Session, typed: str, today: date, titled: bool = False) -> lis
         if not said:
             return None
         return [{"type": "answer", "delta": f"No {_WORD[said]} matches “{query}”. Find anything (Ctrl+P) searches every kind at once."}]
-    items = [_card(k, h.ref_id, h.title) for k, h in found[:_FIND_SHOWN]]
+    items = [_card(_address(k, h), h.ref_id, h.title) for k, h in found[:_FIND_SHOWN]]
     return [{"type": "answer", "delta": _found_said(found)}, _panel(items)]
 
 
@@ -265,14 +290,17 @@ def _documents(session: Session, kind: str) -> list[dict]:
     #: A saved quiz or flashcard deck is a Document row too, shown under Quizzes and Flashcards (repo/study.py).
     return [{"id": d.id, "title": (d.title or "Untitled").strip(), "made": d.created_at, "edited": d.updated_at}
             for d in session.scalars(select(Document).where(Document.deleted_at.is_(None))).all()
-            if '"study"' not in (d.properties or "") and (kind == "document" or (d.file_type or "") == "mmd")]
+            if '"study"' not in (d.properties or "") and (kind == "document" or (kind == "diagram" and (d.file_type or "") == "mmd") or (kind == "code" and _is_code(d.file_type)))]
 
 
 def _images(session: Session, kind: str) -> list[dict]:
     from tessellate.core.database import MediaUpload
+    from tessellate.search import index_kinds
 
+    #: A picture by its stored file's extension, as the Library sorts them: a PDF upload is no image (L-chat-651).
     return [{"id": m.id, "title": m.original_name or m.filename, "made": m.created_at, "card": "image"}
-            for m in session.scalars(select(MediaUpload)).all() if not getattr(m, "board_only", False)]
+            for m in session.scalars(select(MediaUpload)).all()
+            if not getattr(m, "board_only", False) and index_kinds._media_is_image(m.filename)]  # noqa: SLF001
 
 
 def _files(session: Session, kind: str) -> list[dict]:
@@ -290,7 +318,7 @@ def _recordings(session: Session, kind: str) -> list[dict]:
             for r in session.scalars(select(Recording).where(Recording.deleted_at.is_(None))).all()]
 
 
-_ROWS = {"board": _boards, "map": _boards, "document": _documents, "diagram": _documents, "image": _images, "file": _files, "recording": _recordings}
+_ROWS = {"board": _boards, "map": _boards, "document": _documents, "diagram": _documents, "code": _documents, "image": _images, "file": _files, "recording": _recordings}
 
 
 def rows_of(session: Session, kind: str) -> list[dict]:
@@ -300,18 +328,20 @@ def rows_of(session: Session, kind: str) -> list[dict]:
     return out
 
 
-_KIND_WORDS = r"(?P<kind>(?:white)?boards?|mind ?maps?|maps?|files?|pdfs?|attachments?|uploads?|images?|pictures?|photos?|recordings?|voice (?:memos?|notes?)|diagrams?|documents?)"
+_KIND_WORDS = r"(?P<kind>code files?|source files?|scripts?|(?:white)?boards?|mind ?maps?|maps?|files?|pdfs?|attachments?|uploads?|images?|pictures?|photos?|recordings?|voice (?:memos?|notes?)|diagrams?|documents?)"
 _HAVE = r"(?:do i have|have i (?:got|made|uploaded|added|saved|created|recorded)|are there|did i (?:make|add|upload|save|create|record))"
 _INVENTORY = tuple(
     re.compile(pattern + r"(?P<tail>(?: [\w' ]+)?)$", re.I)
     for pattern in (
         rf"^(?:what|which) (?:are )?(?:all )?(?:of )?(?:my |the )?{_KIND_WORDS}(?: {_HAVE})?(?P<more> and how many(?: (?:are there|do i have))?)?",
+        #: "my files", "all my images": the kind alone (lane P).
+        rf"^(?:all )?(?:of )?my {_KIND_WORDS}(?P<more>)",
         rf"^how many {_KIND_WORDS}(?: {_HAVE})?(?P<more> and (?:what are they|which (?:are they|ones)|list them|name them))?",
-        rf"^(?:list|show me|name) (?:all )?(?:of )?(?:my |the )?{_KIND_WORDS}(?: (?:that )?i(?:'ve| have)? (?:made|uploaded|added|saved|created|recorded))?(?P<more>)",
+        rf"^(?:list|show(?: me)?|give me|name|find) (?:all )?(?:of )?(?:my |the )?{_KIND_WORDS}(?: (?:that )?i(?:'ve| have)? (?:made|uploaded|added|saved|created|recorded))?(?P<more>)",
     )
 )
 #: The kinds whose listing is answered here; the rest have readers of their own (`activity.boards`, notebook_stats).
-_LISTED_HERE = {"file", "image", "recording"}
+_LISTED_HERE = {"file", "image", "recording", "code", "diagram"}
 #: "with the date of each", "and when did I make them", "and on what dates": each thing said with the day it was made.
 _DATED = re.compile(
     r",? ?(?:(?:and|with) (?:the )?(?:dates?|days?|when)(?: (?:of|for) (?:each|them)(?: one)?)?|and (?:on )?(?:what|which) (?:dates?|days?)|"
@@ -439,6 +469,108 @@ def besides_notes(session: Session) -> str:
     return f"Besides notes, you have {_say_list(parts)}." if parts else ""
 
 
+# A pick and a subject over every kind (lane P) --------------------------------
+
+_ACTS = r"(?:delete|remove|archive|edit|rename|pin|unpin|move|merge|tag|add|write|create|make|append|share|export|draw)"
+#: "a random board", "pick a random image for me": one thing of the kind, as /random picks a note.
+_RANDOM = re.compile(rf"^(?!.*\b{_ACTS}\b)(?:[\w' ,]*\b)?(?:a|one|any) random {_KIND_WORDS}(?: (?:for me|please))?$", re.I)
+
+
+def picked(session: Session, typed: str, now: datetime) -> str | None:
+    """"A random board": one of the kind's things, picked by the clock, said as /random says a note."""
+    text = " ".join(str(typed or "").lower().replace("?", " ").replace(".", " ").split())
+    m = _RANDOM.match(text)
+    kind = _kind_said(m.group("kind")) if m else None
+    if kind is None or kind == "graph_view":
+        return None
+    rows = rows_of(session, kind)
+    word = _WORD[kind]
+    if not rows:
+        return f"You have no {word}s yet."
+    pick = rows[int(now.timestamp() * 1000) % len(rows)]
+    lead = f"Here is one of your {len(rows)} {word}s, picked at random:" if len(rows) > 1 else f"You have one {word}, so it is the pick:"
+    return f"{lead}\n\n- {_name(kind, pick['id'], pick['title'])}"
+
+
+def random_asked(typed: str) -> bool:
+    """True for "a random board": the records reader leaves it to `picked` (it would list every board)."""
+    return bool(_RANDOM.match(" ".join(str(typed or "").lower().replace("?", " ").replace(".", " ").split())))
+
+
+#: "what do I have about garden", "everything about garden": every kind that holds the words.
+_ABOUT = re.compile(
+    r"^(?:(?:what|which things?|anything|what else) (?:do|did) i (?:have|got|keep|save|saved|make|made) (?:about|on)"
+    r"|(?:show me |find |list )?(?:everything|anything|all) (?:i have |i've got )?(?:about|on)) (?P<rest>.+)$", re.I)
+_ABOUT_ORDER = ("note", "board", "map", "document", "code", "diagram", "image", "file", "recording")
+_ABOUT_SHOWN = 4
+
+
+def about(session: Session, typed: str) -> str | None:
+    """Every kind about the words, grouped: only when something besides notes holds them (the notes' own
+    readers answer a subject only notes hold)."""
+    text = " ".join(str(typed or "").replace("?", " ").split())
+    m = _ABOUT.match(text)
+    query = _query(m.group("rest"), None) if m else ""
+    if not query:
+        return None
+    hits = _about_hits(session, query)
+    if not hits:
+        return None
+    groups = _about_groups(session, hits)
+    kinds = [k for k in _ABOUT_ORDER if k in groups]
+    counted = [f"{activity._n(len(groups[k]))} {_WORD[k]}{'' if len(groups[k]) == 1 else 's'}" for k in kinds]
+    lines = []
+    for kind in kinds:
+        names = [_name(_address(kind, h), h.ref_id, h.title) for h in groups[kind][:_ABOUT_SHOWN]]
+        noun = (_WORD[kind] if len(groups[kind]) == 1 else f"{_WORD[kind]}s").capitalize()
+        lines.append(f"- {noun}: {_say_list(names)}")
+    return f"About “{query}” you have {_say_list(counted)}:\n\n" + "\n".join(lines)
+
+
+def _about_hits(session: Session, query: str) -> list:
+    """The hits the every-kind list names, or [] when only notes hold the words (the notes' own readers say those)."""
+    hits = [h for h in _all_hits(session, query) if h.kind == "note" or _named_for(h, query)]
+    return [] if all(h.kind == "note" for h in hits) else hits
+
+
+def _named_for(hit, query: str) -> bool:
+    """A board found by its cards' words is the board reader's, which quotes the cards ("Cards for the operating
+    systems exam, from your board Revision board"); the list names a board titled for the subject (L-chat-652)."""
+    if hit.kind != "board":
+        return True
+    title = str(hit.title or "").lower()
+    return all(w in title for w in re.findall(r"[a-z0-9]+", query.lower()))
+
+
+def _about_groups(session: Session, hits: list) -> dict[str, list]:
+    groups: dict[str, list] = {}
+    for hit in hits:
+        kind = "note" if hit.kind == "note" else _hit_kind(session, hit)
+        if kind in _ABOUT_ORDER and hit.source != "snippets":
+            groups.setdefault(kind, []).append(hit)
+    return groups
+
+
+def _all_hits(session: Session, query: str) -> list:
+    from tessellate.search import engine
+
+    try:
+        return [h for h in engine.search(session, query, limit=24, hybrid=False) if h.kind not in ("chat", "reminder", "bookmark")]
+    except Exception:  # noqa: BLE001  # the search's own failure leaves the question to the notes' readers
+        log.debug("every-kind search failed", exc_info=True)
+        return []
+
+
+def listed(session: Session, typed: str, now: datetime, titled: bool = False, *, finds: bool = True) -> list[dict] | None:
+    """The kinds' own answers, the same with a model or none (decision 75): a count or list of a kind, a random
+    pick, everything about a subject, a find."""
+    today = now.date()
+    for said in (inventory(session, typed, today), picked(session, typed, now), about(session, typed)):
+        if said is not None:
+            return [{"type": "answer", "delta": said}]
+    return find(session, typed, today, titled) if finds else None
+
+
 def events(session: Session, typed: str, now: datetime, titled: bool = False) -> list[dict] | None:
     """The early readers of the things that are not notes, and of edits, advice and the Guide, or None."""
     try:
@@ -451,12 +583,9 @@ def events(session: Session, typed: str, now: datetime, titled: bool = False) ->
 def _events(session: Session, typed: str, now: datetime, titled: bool) -> list[dict] | None:
     from tessellate.ai import composer_advice, composer_guide, composer_history
 
-    today = now.date()
     if (said := composer_history.answer(session, typed, now)) is not None:
         return [{"type": "answer", "delta": said}]
-    if (listed := inventory(session, typed, today)) is not None:
-        return [{"type": "answer", "delta": listed}]
-    if (found := find(session, typed, today, titled)) is not None:
+    if (found := listed(session, typed, now, titled)) is not None:
         return found
     if (advised := composer_advice.answer(session, typed, now)) is not None:
         return [{"type": "answer", "delta": advised}]

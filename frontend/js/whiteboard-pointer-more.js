@@ -151,6 +151,8 @@
         });
         await wbPlaceImageUrl(uploaded.url, x, y);
       } catch (err) {
+        //: No server (L-whiteboard-109): the bytes stay on this tab and go up with the picture's create.
+        if (err instanceof TypeError) return wbPlaceImageUrl(wbInstances.outbox.keepFile(file), x, y);
         toast(err.message || voiceLine("failed", "add that image"), true);
       }
     }

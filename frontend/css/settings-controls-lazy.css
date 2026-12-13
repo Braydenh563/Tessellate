@@ -162,10 +162,11 @@
     white-space: nowrap;
   }
 }
-/* A dock left holding only the help button gives the row up: the dock shrinks
-   to nothing, the button sits at the pane's top right and the intro line
-   leaves room for it (Memory at 390px: the dock was 62px tall for one 44px
-   button; measured 2026-11-10). */
+/* A dock left holding only its actions gives the row up: the dock shrinks
+   to nothing, the actions sit at the pane's top right and the intro line
+   leaves room for them (Memory at 390px: the dock was 62px tall for one 44px
+   button; measured 2026-11-10). A title with its '?' is not hidden at all
+   (`echoSettingsPaneTitle`), so the '?' never lands here. */
 @media (max-width: 819.98px) {
   #settings-modal .settings-section:has(> .dock > .dock-identity > h3.jump-echo:only-child):has(> .dock > .dock-actions) {
     position: relative;
@@ -204,9 +205,10 @@
 /* A switch with its "?" on one row (the desktop companion). The switch's
    label does not shrink by default, so its text made the row 524.7px wide in
    a 263.6px one at 390 and pushed the "?" onto its own line; it gives way
-   to the "?" instead and its words wrap. */
+   to the "?" instead and its words wrap. As wide as its words, never the row,
+   so the "?" sits right after them (DESIGN.md "A help '?'"). */
 #settings-modal .help-head > .check-row {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
@@ -298,6 +300,12 @@
    tint and ring lost 4px; and a button inside a sentence (Clear kept pages, the Logs'
    filtered-out count) pulled its tint 4px over the word before it. Both keep their own box. */
 :root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section > .row, p) > button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+  margin-inline-start: 0;
+}
+/* Only the first control on a row hangs: one after a sibling took the -8px out of the row's
+   gap, so Export JSON and Export CSV sat 1.6px apart and the persona select met Regenerate
+   greeting at 0px (spacing.js, the owner 2026-12-13: "the button's hover fill touches the select"). */
+:root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) :not(.hidden, [hidden], script, template) + button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
 
@@ -535,7 +543,11 @@
 }
 
 /* A link that stands alone takes the target floor (426); the not-ready chip takes the ink (427: 4.30:1 muted on the row's veil). */
-#settings-modal :is(.tool-group-fold, #help-topics .linklike, #privacy-verdict .linklike, [data-goto-section].linklike) {
+/* One selector per argument; the two without an id keep the old list's weight (an id from the `:is`) so the settings button rule's `min-height: 0` still loses. */
+#settings-modal #help-topics .linklike,
+#settings-modal #privacy-verdict .linklike,
+#settings-modal :where(.tool-group-fold):is(.tool-group-fold, #help-topics .linklike),
+#settings-modal :where([data-goto-section].linklike):is(.linklike, #help-topics .linklike) {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
@@ -593,7 +605,9 @@
   pointer-events: none;
   color: var(--muted);
 }
-.disabled-row :is(input, select, button) {
+.disabled-row input,
+.disabled-row select,
+.disabled-row button {
   opacity: 0.45;
 }
 
@@ -611,4 +625,112 @@
 #learned-switches .learned-switch-stack {
   margin-inline: calc(-1 * var(--space-3) - 1px);
   padding-inline: calc(var(--space-3) + 1px);
+}
+
+/* Glass on: Settings and the Appearance panel follow the Glass opacity slider to a 30% floor under a
+   fixed 12px blur (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
+  --glass-filter-clear: blur(12px);
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 100%), transparent);
+  backdrop-filter: var(--glass-filter-clear);
+}
+
+/* Settings-only rules moved from the boot sheets (04, 07) in their order, so the
+   boot CSS stays under its cap (tests/test_boot_budget.py); Settings opens only
+   after this sheet loads (settings-controls.js). */
+.searxng-host {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 0.6rem;
+}
+.searxng-host .row {
+  align-items: center;
+}
+.searxng-host p {
+  margin: 0.4rem 0 0;
+  font-size: var(--text-md);
+}
+/* At 200% zoom on a 360px phone the viewport is 180 CSS px and the pane's
+   group content box is 54px: the "Remember this" label (99px, centred in an
+   88px button) overran the pane by 5px because Settings buttons are nowrap
+   on purpose, and the "Confirmed patterns" subhead by 6px (it now breaks
+   anywhere). The button may wrap here; `:not(#_)` adds one id of weight to
+   beat the long nowrap selector in 01-forms-settings.css. */
+#settings-modal .memory-add button:not(#_) {
+  white-space: normal;
+}
+/* The panel's own vertical rhythm. "Everything is squashed together" was
+   also literally true: the card's children sat on 0.4rem margins, so a
+   heading, three paragraphs, a button strip, a checkbox and a progress bar
+   all ran together as one block with no grouping. */
+.searxng-host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+/* One `:where()` per tag the panel holds: a `> *` is tried on every element (tests/test_css_rule_buckets.py). */
+.searxng-host > :where(div),
+.searxng-host > :where(p),
+.searxng-host > :where(label),
+.searxng-host > :where(progress),
+.searxng-host > :where(details) {
+  margin: 0;
+}
+/* --- the 464 round: Settings groups, switch rows, the phone's chrome --------
+   1. Every Settings head is a group head (DESIGN.md "A group head in
+      Settings"). Measured before (groupheads.js, 1440): 44 heads at
+      14.7px/650 inside a `.settings-group`, and 10 at 12px/600 loose on the
+      pane (Personas' four, Templates' and Skills' last, Web search's two),
+      plus Web search's "Your SearXNG instance" at the pane title's 18.4px.
+      The markup now wraps each in a group. The SearXNG panel inside its
+      group is a row tier: a tone, not a third hairline. */
+#settings-modal .settings-group .searxng-host {
+  border-color: transparent;
+  background: var(--surface-3);
+}
+/* The shortcut rows are ruled rows, so the divider is their separation: the
+   6.4px margin 02-chat-graph.css gives every `.shortcut-list li` (written
+   for the unruled overlay list) stacked on the rule and the row's own
+   padding, 56px a row where 49 reads the same. */
+#settings-modal .shortcut-list li {
+  margin-bottom: 0;
+}
+/* 4. A number is a short field. The Preferences pane drew four number
+      inputs at 253, 100, 300 and 300px, so a two-digit day count and a
+      0.25 threshold each got a field wide enough for a sentence, and no
+      two of them lined up. One width for a number, the one that already
+      fitted "0" plus its unit beside it. */
+#settings-modal #pref-bin-days,
+#settings-modal #pref-chat-retention,
+#settings-modal #pref-search-min-sim,
+#settings-modal #pref-search-z-margin {
+  width: 7rem;
+  flex: 0 0 auto;
+}
+
+/* A bare control's reset rides its label (settingMarkHost), beside the name. */
+#settings-modal .stacked-label > .setting-reset {
+  margin-inline-start: var(--space-2);
+  vertical-align: middle;
+}
+
+/* Show fewer takes the fold's recipe: room round the words under the hover veil,
+   given back at the rail's edge (the owner 2026-12-13: "no space around text"). */
+.settings-nav-groups-head .linklike {
+  padding: 0 var(--space-2);
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+/* A fold head carrying a '?' is as wide as its words and the '?', not the
+   row. The '?' sits right after the words (DESIGN.md, "A help '?'"), so on a
+   full-width head whose words end near the middle it covered the head's own
+   centre, and a tap there opened the help, not the fold (here, with settings-sections.js, which places it; CI touch.js at 390
+   in DejaVu Sans: "Status bar" and "Web clipper", 0.8 and 12.6px over). The
+   ID outranks `#settings-modal .settings-group > summary` (`width: auto`). */
+#settings-modal .fold-help-wrap > details > summary:not(.icon-only):not(.icon-button):has(> .help-head > .fold-help-slot) {
+  width: fit-content;
+  max-width: 100%;
 }

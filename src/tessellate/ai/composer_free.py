@@ -1,9 +1,10 @@
 """Planning asks the notes answer with a list, not a fragment (L-chat-340): "am I free on Wednesday" lists what is
-dated on that day, its recurring habits included, or says free; "what should I study first" puts what is dated
+dated on that day, its recurring habits included, after No, or says Yes, free (L-chat-483); "what should I study first" puts what is dated
 soonest first, overdue before it, then the open tasks."""
 
 from __future__ import annotations
 
+import dataclasses
 import re
 from datetime import timedelta
 
@@ -18,6 +19,7 @@ _FREE = lazy_compile(
 _FIRST = lazy_compile(
     rf"^{_LEAD}(?:(?:what|which)(?:'s|’s| is)? (?:(?:should|do|shall|must) (?:i|we) )?"
     r"(?:(?:do|tackle|start|work on|finish|study|revise|deal with|handle|begin)(?: \w+){0,2} )?first|what (?:comes|is due) first)\W*$", re.I)
+_AM_I_FREE = lazy_compile(rf"^{_LEAD}(?:am i|are we) (?:free|available|around)\b", re.I)
 HORIZON = 366
 
 
@@ -30,10 +32,14 @@ def _free(ctx: Ctx, text: str) -> Reply | None:
     found, overdue = plan.events(ctx, start, end)
     if start == end:
         found = [*found, *(h for h in plan._habit_events(ctx, start) if h.text not in {e.text for e in found})]  # noqa: SLF001
+    #: "am I free on 18 December" is a yes or no question: it opens on No before the day's items, Yes before an empty day
+    #: (L-chat-483); "do I have time" is not, a dated item can leave time.
+    yes_no = bool(_AM_I_FREE.match(text))
     if found:
-        return plan._due(ctx, win)  # noqa: SLF001
+        reply = plan._due(ctx, win)  # noqa: SLF001
+        return dataclasses.replace(reply, text=f"No. {reply.text}") if reply is not None and yes_no else reply
     span = plan._range_words(start, end, said, today)  # noqa: SLF001
-    return Reply(f"Nothing is dated {span}, so you look free.")
+    return Reply(f"{'Yes, nothing' if yes_no else 'Nothing'} is dated {span}, so you look free.")
 
 
 def _first(ctx: Ctx) -> Reply | None:

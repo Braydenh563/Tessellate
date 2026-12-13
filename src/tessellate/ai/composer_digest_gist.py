@@ -39,7 +39,8 @@ class _Split(NamedTuple):
 
 #: "It's in four phases: the Opener, ..." is a sentence leading into its
 #: list, not a heading: never "Your It's in four phases note" (INBOX 1420).
-_CLAUSE_HEAD = lazy_compile(r"(?:it|this|that|there|they|we|i|he|she|you)(?:'s|'re|'m|’s| is| are| was| were| has| have| had)\b", re.I)
+#: "Changed my mind: we use Postgres" is a clause too, never a "**Changed my mind:**" label (L-chat-485).
+_CLAUSE_HEAD = lazy_compile(r"(?:it|this|that|there|they|we|i|he|she|you)(?:'s|'re|'m|’s| is| are| was| were| has| have| had)\b|changed (?:my|our) mind\b", re.I)
 
 
 def _split_label(text: str) -> _Split:

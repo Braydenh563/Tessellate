@@ -21,7 +21,15 @@ POINTER = (JS / "graph-canvas-pointer.js").read_text(encoding="utf-8")
 TRACE = (JS / "graph-trace.js").read_text(encoding="utf-8")
 
 
-def _hit(x: float, y: float, k: float, index: int = 0) -> int:
+CANVAS = (JS / "graph-canvas.js").read_text(encoding="utf-8")
+
+
+def _fn(text: str, head: str) -> str:
+    start = text.index(head)
+    return text[start : text.index("\n  }\n", start) + 5]
+
+
+def _hit(x: float, y: float, k: float, index: int = 0, curved: bool = False) -> int:
     if not shutil.which("node"):
         pytest.skip("node is not installed")
     start = OVERLAYS.index("  function gcTraceRouteAt(")
@@ -31,6 +39,9 @@ const gcTab = {{ size: "full", tree: null, transform: {{ k: {k} }}, byId: new Ma
   ["a", {{ x: 0, y: 0 }}], ["b", {{ x: 100, y: 0 }}], ["c", {{ x: 0, y: 100 }}]]) }};
 let graphTraceRoutes = [{{ steps: [{{ source: "a", target: "b" }}] }}, {{ steps: [{{ source: "a", target: "c" }}] }}];
 let graphTraceIndex = {index};
+const gcCurvedLinks = () => {str(curved).lower()};
+{_fn(CANVAS, "  function gcBowPoint(")}
+{_fn(OVERLAYS, "  function gcQuadAt(")}
 {body}
 console.log(JSON.stringify(gcTraceRouteAt({x}, {y}, gcTab)));
 """
@@ -42,6 +53,13 @@ def test_the_other_route_is_hit_within_six_screen_pixels():
     assert _hit(4, 50, 1) == 1
     assert _hit(8, 50, 1) == -1
     assert _hit(8, 50, 0.5) == 1, "the tolerance is in screen pixels: wider in world units when zoomed out"
+
+
+def test_a_curved_route_is_hit_on_its_curve_not_its_chord():
+    """The trace follows the link style (owner, 2026-12-13): a 100-long link bows 14 units, so the chord is no longer under it."""
+    assert _hit(50, 0, 1, index=1, curved=True) == -1, "the chord's middle is 7 units from the curve"
+    assert _hit(50, -7, 1, index=1, curved=True) == 0, "the curve's middle is hit"
+    assert _hit(50, 0, 1, index=1, curved=False) == 0, "straight keeps the chord"
 
 
 def test_the_chosen_route_is_left_to_the_link_peek():

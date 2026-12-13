@@ -2052,3 +2052,22 @@ def test_a_long_note_read_along_counts_a_truncated_preview_as_long() -> None:
     # The flag now reads the server's word count (the #224 merge kept that form, one copy).
     assert 'entry.content_truncated ? (entry.word_count || 0) * 6' in block
     assert 'nameMarkBuddyReact("read", row)' in block
+
+
+def test_the_scroll_trace_follows_the_point_it_touches_its_panel() -> None:
+    """companionscroll.js read the figure's top-left corner as where it was.
+
+    A drop the chooser fits to a small perch (`spot.fit`, 0.75) eases the
+    figure's size about the point it touches its perch (`transform-origin:
+    50% var(--nmb-edge)`, its seat sitting), so the seat stays on the card
+    while the corner travels (32 by 72 times a quarter: 8 and 18px, 19.7). CI
+    read that as 19.7px of glue error on a card that never moved
+    (stable list 1 of 4, 2026-12-12); a fresh data dir's second run showed
+    the same 19.7 with the card still. The trace now reads the touch point.
+    """
+    sweep = (ROOT / "scratchpad" / "ui-sweeps" / "companionscroll.js").read_text(encoding="utf-8")
+    record = sweep[sweep.index("const record = (t) => {") : sweep.index("requestAnimationFrame(loop);\n  });")]
+    assert "transformOrigin" in record and ".scale" in record
+    assert "x: b.left," not in record
+    # The figure is still scaled about that point.
+    assert "transform-origin: 50% var(--nmb-edge);" in sheets("characters-lazy.css")

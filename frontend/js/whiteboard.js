@@ -737,7 +737,7 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
     // fix; this branch is the honest fallback for the case that remains:
     // a card pointing at a note that has actually been deleted.
     card.append("div").attr("class", "wb-card-content muted").node().textContent =
-      "This note is no longer here";
+      d.note?.content || "This note is no longer here"; // a card waiting with its note reads the note's words (L-whiteboard-118)
     return;
   }
   // A sketch's actual content is a file attachment, not text, never
@@ -935,7 +935,7 @@ function renderWhiteboard() {
 
   const nodeEnter = nodeSelection.enter()
     .append("div")
-    .attr("class", "wb-card node-card")
+    .attr("class", (d) => `wb-card node-card${wbInstances.outbox.pending(d) ? " wb-unsaved" : ""}`) // faded until sent (L-whiteboard-109)
     .attr("data-id", (d) => d.id)
     .style("transform", wbItemTransform)
     .style("width", (d) => (d.width ? `${d.width}px` : ""))

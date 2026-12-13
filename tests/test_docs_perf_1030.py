@@ -74,11 +74,14 @@ globalThis.cancelIdleCallback = (id) => {{ queue[id - 1] = null; }};
 (async () => {
   scheduleDocFacts(); scheduleDocFacts();
   await new Promise((r) => setTimeout(r, 200));
+  //: f36a0dfdf runs the five facts as five chained idle slices, each queueing the next, so the queue is
+  //: read before the flush: the pause itself must still queue one pass, and the flush then runs the chain.
+  const queuedFirst = queue.filter(Boolean).length;
   for (const fn of queue) if (fn) fn();
   const during = calls.length, staleDuring = docFactsStale;
   hidden = false;
   if (docFactsStale) runDocFacts();
-  console.log(JSON.stringify({ during, staleDuring, after: calls.length, stale: docFactsStale, queued: queue.filter(Boolean).length }));
+  console.log(JSON.stringify({ during, staleDuring, after: calls.length, stale: docFactsStale, queued: queuedFirst, slices: queue.length }));
 })();
 """
     )
@@ -96,6 +99,7 @@ def test_visible_tab_runs_the_facts_pass_once_for_two_pauses():
     got = _node(_facts_script(False))
     assert got["during"] == 5 and got["staleDuring"] is False
     assert got["queued"] == 1  # two quick pauses are one timer, so one queued pass
+    assert got["slices"] == 5  # and it runs the five facts as five idle slices (f36a0dfdf)
 
 
 def test_entering_the_tab_runs_a_stale_pass():

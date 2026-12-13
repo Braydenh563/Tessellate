@@ -39,3 +39,11 @@ def test_the_placement_check_does_not_end_a_toss_in_the_air() -> None:
     assert "nmb.flight) return;" in guard
     travel = (JS / "avatars-travel.js").read_text(encoding="utf-8")
     assert "nmb.flight?.stop();" in travel[travel.index("function nameMarkBuddyMoveTo"):][:600]
+
+
+def test_the_beat_waits_for_the_size_grip_too() -> None:
+    """The beat's own placement stepped the figure aside mid-pull (companionlife "size drag": contact 486 to 863, the
+    saved size stayed 1.3); its busy list now holds `.nmb-sizing` as the check's gate does."""
+    src = (JS / "avatars-place.js").read_text(encoding="utf-8")
+    beat = src[src.index("function nameMarkBuddyBeat() {") :][:900]
+    assert '".nm-buddy-dragging, .nmb-walking, .nmb-poofing, .nmb-sizing"' in beat

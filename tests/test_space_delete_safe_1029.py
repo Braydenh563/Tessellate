@@ -16,7 +16,7 @@ def test_counts_route_reports_notes_and_documents(client):
     client.post("/entries", json={"content": "two"}, headers=h)
     got = client.get(f"/spaces/{sid}/counts")
     assert got.status_code == 200
-    assert got.json() == {"notes": 2, "documents": 0}
+    assert got.json() == {"notes": 2, "documents": 0, "empty": False}
 
 
 def test_counts_route_404s_for_unknown_space(client):

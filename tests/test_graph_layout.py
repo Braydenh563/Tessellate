@@ -434,7 +434,7 @@ def _const(name: str) -> str:
 ORDER_SCRIPT = "\n".join(
     [
         f"const d3 = require({json.dumps(str(D3))});",
-        *(_const(name) for name in ("TREE_ROW", "TREE_COL", "RADIAL_ARC", "RADIAL_LABEL", "RADIAL_GAP", "REPLY_RING", "ARC_STEP")),
+        *(_const(name) for name in ("TREE_ROW", "TREE_COL", "RADIAL_ARC", "RADIAL_LABEL", "RADIAL_GAP", "REPLY_RING", "ARC_FIT")),
         _graph_function("graphGroupNode"),
         _graph_function("radialRings"),
         _graph_function("replyLoops"),
@@ -526,7 +526,10 @@ def test_the_render_decides_to_frame_before_its_first_await():
     assert decided < first_await
     # And the decision, not the flag a stale tick can spend, is what frames
     # both kinds of layout.
-    assert "if (reframe || !gcAutoFitDone(s))" in body
+    #: Lane S (2026-12-13) moved the tree's test into `gcTreeRefits`, which adds a slider-change refit; the
+    #: decision still leads it, so the render passes `reframe` and the helper reads it before the flag.
+    assert "if (gcTreeRefits(s, reframe))" in body
+    assert "return reframe || !gcAutoFitDone(s) ||" in _function(CANVAS, "gcTreeRefits")
     assert "if (reframe) gcSetAutoFitDone(s, false);\n    gcStartWorker(" in body
 
 

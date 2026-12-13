@@ -105,6 +105,23 @@ def _from_records(question: str, session: Session):
     return records.answer(question, session, now=user_now(config), data_dir=config.data_dir)
 
 
+def _runs(session: Session, question: str):
+    """**The runs in the notes as rows of a table** (L-chat-629, `ai/run_query`):
+    a list, a table, a count, the fastest, a total, read the same with a model
+    up (it is handed the rows as facts) or down."""
+    from tessellate.ai import run_query
+    from tessellate.ai.stat_answer import StatAnswer
+    from tessellate.repo import visible_notes
+
+    from tessellate.ai import composer_extra
+
+    if not run_query.asks_runs(question) or composer_extra.more_asks(question):
+        return None  # "chart my runs by week" is drawn (L-chat-414), not said as rows
+    notes = visible_notes.all_rows(session)
+    said = run_query.answer(notes, question, user_now(deps.get_config()))
+    return StatAnswer("runs", said) if said else None
+
+
 def _activity(session: Session, question: str):
     """**What the person did in a window, every kind** (owner-1026b K20):
     notes, documents, boards, maps and reminders made, edited, binned or
@@ -129,7 +146,7 @@ def _computed_answer(session: Session, question: str, detected: str, as_of, atta
     #: is never read as a question about what was done.
     if detected == intent.SMALLTALK and _social_line(question):
         return detected, None
-    stats = _activity(session, question) if as_of is None and not attached else None
+    stats = (_runs(session, question) or _activity(session, question)) if as_of is None and not attached else None
     if stats is not None:
         return intent.NOTES, stats
     stats = notebook_stats.answer_chat(question, session, as_of, user_now(deps.get_config())) if detected == intent.NOTES else None

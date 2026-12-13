@@ -1183,7 +1183,7 @@
   //: Not a `:hover` rule: Chrome keeps one invalidation set for `:hover`, and
   //: the figure classes such a rule reaches joined it, so every hover over
   //: the companion's face restyled the whole figure (L-ui-modernisation-367).
-  const NM_HOVER_ROWS = "li, .msg, .persona-picker, button, label, [role='option'], .nm-atlas";
+  const NM_HOVER_ROWS = "li, .msg, button, label, [role='option'], .nm-atlas";
   const nameMarkHovered = new Set();
   function nameMarkHoverRows(e) {
     const on = new Set();

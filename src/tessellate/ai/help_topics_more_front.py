@@ -518,7 +518,7 @@ FRONT_TOPICS: list[dict] = [
     {
         "id": "search-index",
         "keywords": (
-            "search relevance", "minimum similarity", "above-average margin",
+            "search relevance", "search sensitivity", "tune search sensitivity", "minimum similarity", "above-average margin",
             "search engine", "semantic search", "embedding model", "re-index",
             "embedding models", "multilingual search", "change embedding model",
             "pull a model", "pull a model by name", "found on this computer",
@@ -601,7 +601,7 @@ FRONT_TOPICS: list[dict] = [
             "ones, and your notes' own sentences are never changed. How long "
             "answers are is Short (one or two sentences), Normal (the default) "
             "or Detailed (a supporting sentence for each source), the same "
-            "choice as Length in the chat dock; Personas off makes every "
+            "choice as the persona and length pill in the chat's composer bar; Personas off makes every "
             "answer drop persona voice, and keeps your personas for later. What "
             "Atlas adds of its own sets whether an answer about a topic ends "
             "with a pattern from your notes: Nothing, One line (the default) "
@@ -716,7 +716,7 @@ FRONT_TOPICS: list[dict] = [
             "maintenance", "check this computer", "doctor", "doctor.sh", "doctor.bat", "start --doctor",
             "reinstall", "reinstall on next start", "rebuild", "venv", "reinstall.sh", "tools.sh",
             "launcher logs", "open the launcher logs", "desktop shortcut", "make a desktop shortcut",
-            "uninstall", "remove the app", "how do i uninstall",
+            "uninstall", "uninstall steps", "remove the app", "how do i uninstall",
         ),
         "body": (
             "Settings, About, Maintenance runs the launcher's own actions from "

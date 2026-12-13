@@ -103,7 +103,7 @@ MID_TOPICS.extend(
             "keywords": (
                 "server is down", "server down", "server away", "failed to fetch",
                 "waiting to save", "not saved", "lost my note", "kept on this device", "lost my edit", "unsaved changes",
-                "save while offline", "saved offline", "connection lost", "try now",
+                "save while offline", "saved offline", "connection lost", "try now", "board offline",
             ),
             "body": (
                 "A note saved while the Tessellate server is not answering (from "
@@ -116,7 +116,8 @@ MID_TOPICS.extend(
                 "form is kept on this device too: after a reload or a closed "
                 "window, a message offers Open them to carry on. A document's "
                 "last words before a reload are kept the same way, and Put them "
-                "back returns them when that document opens."
+                "back returns them when that document opens. On a board, a drawing, shape, card, new note card (a card's arrow or a branch, with its note), "
+                "text box, picture, picture change or move made while the server is away stays put (new ones faded) and is sent once it is back, while the tab is open."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -514,18 +515,18 @@ MID_TOPICS.extend(
                 "table in a note", "code block in a note", "remote image",
                 "picture from the web", "image not loaded", "note card",
                 "what a card shows", "create a linked note", "link mode", "headings", "outline of a note", "jump to a heading",
-                "notes as cards", "notes gallery", "masonry", "card columns", "gallery", "cards view", "columns of notes",
+                "notes as cards", "notes gallery", "masonry", "notes views", "gallery view", "card columns", "gallery", "cards view", "columns of notes",
             ),
             "body": (
-                "Cards is a gallery: as many columns as fit a card 17rem wide (one on a phone), newest at the top left, "
-                "read left to right, a reply thread in its parent's column, the arrow keys moving across and down. "
+                "Notes has three views, Rows, Cards (one column of whole notes, the default) and Gallery: as many columns as fit "
+                "a card 17rem wide (one on a phone), newest at the top left, a reply thread in its parent's column, arrow keys across and down. "
                 "A table or a code block is drawn the way a document draws it, with its Copy button, and a code block "
                 "that names its language is coloured; a search does not mark words inside one. A picture from the web is not loaded, "
                 "because this notebook works offline: the card says so and links to it, to open in a new tab. "
                 "A [[link]] to a note that does not exist has a Create chip beside it, which offers to make the note "
                 "or a document of that name. Esc leaves link mode (Link to another) and takes its notice down. "
                 "A note with three or more headings has a Headings row in its ... menu: pick one and the card "
-                "opens out and scrolls to it."
+                "opens out and scrolls to it. A card's buttons take its time's place on the last line, so the text keeps the full width."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -733,8 +734,8 @@ MID_TOPICS.extend(
                 "tell me more", "what about", "the second one", "two meanings", "open chip",
             ),
             "body": (
-                "Under a finished answer, Chat offers Next questions and Ask "
-                "offers Ask next. A question sent from one of them shows a "
+                "Under a finished answer, Chat and Ask both offer Next "
+                "questions. A question sent from one of them shows a "
                 "Follow-up of line above it: each earlier question in the "
                 "chain, as a link. In Chat a link scrolls to that question and "
                 "lights it; in Ask, which shows one answer at a time, it opens "
@@ -748,9 +749,9 @@ MID_TOPICS.extend(
                 "says that is all your notes hold. When one word means two "
                 "things in your notes (python the code, python the snake), "
                 "the answer takes the newer and offers one chip for the other. A "
-                "question the answer itself suggests (ask me \"...\") joins "
-                "them as a button that asks it. A chip that reads Open "
-                "“title” opens that note or document at once, with or "
+                "question the answer itself suggests (ask me \"...\", Try \"...\") joins them, and its quoted words in "
+                "the answer are a button that asks it too. After a hello or what can you do?, the chips ask about your "
+                "own most used categories and tags. A chip that reads Open “title” opens that note or document at once, with or "
                 "without a model, and so does typing it."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
@@ -758,7 +759,7 @@ MID_TOPICS.extend(
         {
             "id": "why-this-answer",
             "keywords": (
-                "why this answer", "how was this answered", "how did you get that",
+                "why this answer", "why trail", "how was this answered", "how did you get that",
                 "where did this answer come from", "which model answered",
                 "how long did it take", "what did it search", "explain the answer",
                 "transparent", "process lines", "chips under the answer", "answer foot",
@@ -847,7 +848,7 @@ MID_TOPICS.extend(
                 "after it, \"before the edit\". In Ask, the same menu keeps the answer as a "
                 "note, a document, a mind map or flashcards, or sets a reminder to come back "
                 "to it, and rates it good or not good (kept in answer_gold.jsonl in your data "
-                "folder, never sent anywhere), each with Undo."
+                "folder, never sent anywhere), each with Undo. On a phone a Chat answer shows only Copy and the dots."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },

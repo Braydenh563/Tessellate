@@ -35,6 +35,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
+from tessellate.ai import toolwords
 from tessellate.ai.composer_act_verbs import _lead_act_verb
 from tessellate.core.lazyre import lazy_compile
 
@@ -463,37 +464,72 @@ def left_line(count: int) -> str:
 
 # --- a message of several questions -------------------------------------------
 
-#: Where one question ends and the next begins inside one message: a question
-#: mark with more after it, or "and" before a question word ("when is the
-#: dentist and what should I pack"). At most `MAX_PARTS` are answered.
-#: `split_parts` collapses whitespace first, so one space is the break;
-#: `\s+` here was quadratic on a run of whitespace (CodeQL).
+#: Where one ask ends and the next begins inside one message (L-chat-632, the
+#: owner 2026-12-13: "what are my notebook statistics and can you show me the
+#: last 12 notes I wrote"): a question mark with more after it, or "and",
+#: "also", "plus", "then" or a comma before an ask word, a question word or an
+#: asking verb ("and list my goals"). "Salt and pepper", "pros and cons" and
+#: "Raj and Dana" have no ask word after the "and", so they stay one ask.
+#: `asked_parts` collapses whitespace first, so one space is the break; `\s+`
+#: here was quadratic on a run of whitespace (CodeQL).
 _PART_BREAK = lazy_compile(r"(?<=\?) ")
+_ASK_WORD = (r"what|what's|whats|when|who|where|why|how|which|is|are|do|does|did|can|could|should|will|would|"
+             r"show|list|give|tell|find|count|summari[sz]e|i want|i'd like")
 _PART_AND = lazy_compile(
-    r",? (?:and|also|plus) (?=(?:what|when|who|where|why|how|which|is|are|do|does|did|can|should|will)\b)",
+    rf"(?:,? (?:and|also|plus)(?: then| also)?|,? then|,|;) (?=(?:{_ASK_WORD})\b)",
     re.I,
 )
-MAX_PARTS = 3
+#: A piece opens with an ask of its own: "Lisbon, Tokyo or Porto, which is the cheapest" and "right, I need
+#: to do my tax return, should probs set a reminder" are one ask whose comma comes before an ask word.
+_OPENS_ASK = lazy_compile(rf"^(?:{_ASK_WORD})\b", re.I)
+#: "what did I do last week? or the week before?": an "or" offers another window of the same ask.
+_OR_ELSE = lazy_compile(r"^or\b", re.I)
+#: A part's own leading joiner, dropped: "also show me my last 5 notes".
+_LEADING = lazy_compile(r"^(?:and|also|plus|then|and then|and also)\b[ ,]*", re.I)
+#: A part that only points back at the one before ("and how?", "and what about it").
+_LEANS = lazy_compile(r"\b(?:it|them|that|those|this|these|one|ones)\b", re.I)
+#: "And how many words" after "when is the history essay due": a measure with nothing to measure leans on the ask
+#: before it (the essay's 2000 words), never the notebook's word count (E15).
+_BARE_MEASURE = lazy_compile(r"^how (?:many|much|long) (?:words?|characters?|letters?|sentences?|pages?)\W*$", re.I)
+#: The most parts one message is answered in; past it, how many were left is said.
+MAX_PARTS = 5
+
+
+def _own_ask(part: str) -> bool:
+    """A part asks about something of its own: a subject, or four or more
+    words that point back at nothing ("how many notes do I have")."""
+    from tessellate.ai.composer_ask import subject_terms
+
+    if _BARE_MEASURE.match(part):
+        return False
+    return bool(subject_terms(part)) or (len(part.split()) >= 4 and not _LEANS.search(part))
 
 
 def asked_parts(question: str) -> list[str]:
-    """Every question one message asks, each as typed less its leading "and"
-    or "also", in the order asked; or the one. A comparison is one question
+    """Every ask one message makes, each as typed less its leading "and" or
+    "also", in the order asked; or the one. A comparison is one question
     however many "and"s it has."""
-    from tessellate.ai.composer_ask import _SHAPE_RULES, subject_terms
+    from tessellate.ai.composer_ask import _SHAPE_RULES
 
     text = " ".join((question or "").split())
-    if not text or _SHAPE_RULES[0][1].search(text):
+    if not text or _SHAPE_RULES[0][1].search(text) or toolwords.asks(text):
         return [text]
+    pieces = _pieces(text)
+    #: Each piece opens with an ask of its own: "date distance and time" after "what runs have I done?" says how to answer it.
+    if len(pieces) < 2 or not all(_OPENS_ASK.match(p) and _own_ask(p) for p in pieces):
+        return [text]
+    return pieces
+
+
+def _pieces(text: str) -> list[str]:
+    """The message cut at its breaks and its "and"s, each less its joiner; one piece when an "or" offers
+    another window of the ask before it."""
     pieces: list[str] = []
     for chunk in _PART_BREAK.split(text):
         pieces.extend(p for p in _PART_AND.split(chunk) if p.strip())
-    #: Each part must ask about something of its own: "and how?" is not a
-    #: second question, it leans on the first.
-    pieces = [unfilled(p.strip(" ,")) for p in pieces]
-    if len(pieces) < 2 or any(len(subject_terms(p)) == 0 for p in pieces):
+    if any(_OR_ELSE.match(p.strip(" ,;")) for p in pieces[1:]):
         return [text]
-    return pieces
+    return [p for p in (unfilled(_LEADING.sub("", p.strip(" ,;")).strip(" ,;")) for p in pieces) if p]
 
 
 def split_parts(question: str) -> list[str]:

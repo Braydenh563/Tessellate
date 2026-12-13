@@ -89,3 +89,8 @@ def kept(views) -> list[str]:  # noqa: ANN001
             head = _PREFIX.match(text)
             out += [text, head.group(2)] if head else [text]
     return out
+
+
+def names_only(lead, stems: set[str]) -> bool:  # noqa: ANN001
+    """"The skeleton joke" is that one, not the noodle joke listed under it."""
+    return bool(stems - context_stems()) and pick([lead], stems) is lead

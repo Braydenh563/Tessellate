@@ -55,6 +55,9 @@ ALLOWED = {
     "library-ocr-edit.js:<top>": _NEW,
     "entry-card.js:renderInlineAction": _NEW,
     "media.js:saveSketch": _NEW,
+    #: L-whiteboard-118: the board outbox makes a new card's note first, under the card's key plus `-note`.
+    "whiteboard-instances.js:makeNote": "a new note made for a new board card, its text the card's fresh words; a resend dedupes by client_key",
+    "whiteboard-instances.js:sendOne": "the held create of a card's new note, sent once online; its text is the card's fresh words, nothing to lose",
     "whiteboard-convert.js:cvKeepEmf": "a new note made to hold an imported EMF file, its text only the file's name",
     "meetings.js:saveVoiceNoteText": _NEW,
     "meetings-recordings-more.js:transcribeRecording": _NEW,

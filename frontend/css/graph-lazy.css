@@ -366,8 +366,10 @@
 /* **A note's hover card** (INBOX 1300 C11, "hover over ... graph nodes and
    see their values and dates"): `gcHoverCardFrame` places it beside the dot
    the pointer or the keyboard is on. Opaque, not glass: words laid over the
-   map must not read through it. It takes no pointer, so the hover stays on
-   the canvas underneath. DESIGN.md, "A card about one dot on a canvas". */
+   map must not read through it. It takes the pointer (the owner, 2026-12-13:
+   the hover "still registers things behind it"), so the map under it is not
+   hit-tested and its words can be selected. DESIGN.md, "A card about one dot
+   on a canvas". */
 .graph-hovercard {
   position: absolute;
   /* Placed by a transform on its own layer, and laid out apart from the page
@@ -386,7 +388,9 @@
   box-shadow: var(--shadow-md);
   color: var(--text);
   font-size: var(--text-sm);
-  pointer-events: none;
+  pointer-events: auto;
+  user-select: text;
+  cursor: auto;
 }
 .graph-hovercard[hidden] {
   display: none;
@@ -407,9 +411,7 @@
   flex: none;
 }
 
-/* The card's one live part: it takes the pointer while the card around it does not. */
 .graph-hovercard-close {
-  pointer-events: auto;
   flex: none;
   align-self: center;
   margin-left: auto;
@@ -422,6 +424,12 @@
 }
 .graph-hovercard-hint {
   font-size: var(--text-xs);
+}
+/* Its tags: chips that light their notes on the map (`gcCardTagChip`). */
+.graph-hovercard-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
 }
 .graph-hovercard-facts {
   display: grid;
@@ -466,15 +474,17 @@
   background: var(--modal-bg);
 }
 
-/* **A fold's '?' sits in its head, at the end** (INBOX 1400), the same place
-   as View's '?'. It is the wrapper's first child, beside the `<details>` and
+/* **A fold's '?' sits in its head, right after its label** (INBOX 1400, L-ui-modernisation-460),
+   as View's does. It is the wrapper's first child, beside the `<details>` and
    not in its `<summary>` (a button inside a summary is a control inside a
    control, axe's nested-interactive), laid over the room the summary keeps at
    its end, so pressing it cannot toggle the fold. The row's own height, not
    the button's 2rem, so a head stays 39px. The wrapper carries the hairline
    the sibling rule gave the section, which no longer touches its neighbour. */
+#graph-options .dock-menu-section-head {
+  justify-content: flex-start;
+}
 #graph-options .dock-menu-section-head > .graph-help-toggle {
-  margin-left: auto;
   flex: 0 0 auto;
   width: max(var(--control-h), var(--target-min));
   height: max(var(--control-h), var(--target-min));
@@ -489,7 +499,7 @@
 #graph-options .graph-fold-wrap > .graph-help-toggle {
   position: absolute;
   top: var(--space-1);
-  right: var(--space-6);
+  left: 0;
   z-index: 1;
   margin: 0;
   width: max(var(--control-h), var(--target-min));
@@ -498,8 +508,11 @@
 /* The chevron stops a gap short of the "?" rather than touching its box
    (the owner, 2026-10-27: "these dropdown arrows are very close to the '?'":
    measured 0px between the chevron's edge and the button's). */
-#graph-options .graph-fold-wrap > details > summary:not(.icon-only):not(.icon-button) {
-  padding-inline-end: calc(max(var(--control-h), var(--target-min)) + var(--space-4));
+#graph-options .graph-fold-wrap .fold-help-slot {
+  width: max(var(--control-h), var(--target-min));
+  height: max(var(--control-h), var(--target-min));
+  min-width: 0;
+  min-height: 0;
 }
 
 /* **Actions that pair up share a row** (INBOX 1400): Trace with Legend, Suggest
@@ -655,4 +668,10 @@
   .graph-options select {
     height: max(var(--control-h), 44px);
   }
+}
+
+/* Glass on: the fullscreen map's dock keeps a 30% floor of the 55% glass ground under the Glass
+   opacity slider, so its buttons read over the map at the minimum (L-ui-modernisation-464). */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) .graph-fullscreen .dock[data-dock-name="graph"] {
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
 }

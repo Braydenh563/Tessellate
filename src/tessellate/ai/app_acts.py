@@ -165,14 +165,6 @@ def read(text: str, reminder) -> dict | None:  # noqa: ANN001
 # --- plan -------------------------------------------------------------------------------
 
 
-def _boards(session: Session) -> dict[str, int]:
-    from tessellate.core.database import Entry
-    from tessellate.entry.manager_text import extract_title
-
-    rows = session.scalars(select(Entry).where(Entry.is_board.is_(True), Entry.deleted_at.is_(None), Entry.is_private.is_(False)))
-    return {title: e.id for e in rows if (title := extract_title(e.content))}
-
-
 def _one(titles: dict[str, int], wanted: str, what: str) -> tuple[str | None, str]:
     from tessellate.ai.surface_acts import _one as one
 
@@ -187,7 +179,9 @@ def _say(c: dict, label: str, steps: list[dict], items: list | None = None) -> d
 
 
 def _plan_board(session: Session, parsed: dict, c: dict) -> dict:
-    boards = _boards(session)
+    from tessellate.ai.surface_acts import boards as titled_boards
+
+    boards = titled_boards(session)
     name, why = _one(boards, parsed["name"], "board")
     if name is None:
         return {"line": why}

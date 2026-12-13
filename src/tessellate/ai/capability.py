@@ -34,7 +34,10 @@ _OVERVIEW = lazy_compile(
     r"|^what (?:are|r) (?:you|u) (?:able to do|capable of|good at|for)$"
     r"|^what (?:are )?(?:your|atlas'?s?) (?:abilities|capabilities|features|skills|powers|tools)$"
     r"|^(?:what can i (?:ask|say|do)(?: (?:you|here|in (?:this|the) app|on (?:this|the) app))?)$"
-    r"|^how can you help(?: me)?$|^what do you do$",
+    r"|^how can you help(?: me)?$|^what do you do$"
+    #: "what can you do without a model", "are you a model": about Atlas, never the notes' "service models" (L-chat-480).
+    r"|^what (?:can|could) (?:you|u) do (?:without|with no|offline)(?: (?:a|an|the|any))? ?(?:model|ai|llm|internet|wifi|connection)?$"
+    r"|^(?:are|r) (?:you|u) (?:a |an )?(?:model|ai|llm|bot|robot|chatbot|language model|real person|human|person)$",
     re.I,
 )
 _TOPIC_WORDS = frozenset({"subjects", "topics", "things", "thing", "information", "questions", "commands", "stuff"})
@@ -205,7 +208,7 @@ _TRY = (
 
 
 def overview(
-    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = ""  # noqa: ANN001
+    question: str = "", *, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
 ) -> str:
     """The composed rundown of what the assistant can do: shorter for "briefly",
     longer for "everything", the same words never twice in a row."""
@@ -222,7 +225,8 @@ def overview(
     for label, options in _GROUPS[:count]:
         lines.append(f"**{label}:** {pick(label, options)}")
     lines.append(model)
-    lines.append(pick("try", _TRY))
+    #: The example is the notebook's own subject when it has one (the owner, 2026-12-13): "uni" is no one's notebook but a sample.
+    lines.append(f'Try "what have I saved about {subject}?"' if subject else pick("try", _TRY))
     return "\n\n".join(lines)
 
 
@@ -318,7 +322,7 @@ def privacy_line(question: str) -> str | None:
 
 
 def answer(
-    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = ""  # noqa: ANN001
+    question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = ""  # noqa: ANN001
 ) -> str:
     """The capability line for `question`: whether, how, and the switch.
     `prefs` are the saved preferences (the switches' state)."""
@@ -328,7 +332,7 @@ def answer(
     if _PRIVACY.match(text):
         found = [c for c in CAPABILITIES if c.key == "privacy"]
     if not found:
-        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed)
+        return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject)
     c = found[0]
     if c.key == "privacy":
         return _private(c, text)

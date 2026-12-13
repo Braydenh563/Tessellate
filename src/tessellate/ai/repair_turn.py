@@ -19,13 +19,14 @@ _VOCAB = frozenset(
     """not what i asked ask asking meant mean said say saying want wanted need needed after for about no nope nah that thats this it its is was are
     wrong incorrect right correct you youre your got get me misunderstood misunderstand understand understood misread misheard mistaken
     didnt dont did do wasnt isnt aint never really totally completely just so very at all answer reply response answered
-    my sorry but again mate dude lol please pls the think thought try""".split()
+    my sorry but again mate dude lol please pls the think thought try missed forgot skipped left out main one note notes""".split()
 )
 #: Typos that are too short for a fuzzy match.
 _SHORT = {"nt": "not", "ai": "i", "u": "you", "wat": "what", "wht": "what", "wut": "what", "wot": "what", "im": "i", "ur": "your", "dnt": "dont", "wrng": "wrong", "tht": "that", "thts": "thats", "isnt": "not", "wasnt": "not", "aint": "not", "arent": "not"}
 #: What "what I ..." is followed by, and the verbs of "you ...".
 _ASKED = frozenset("asked ask asking meant mean said say saying want wanted need needed".split())
-_TRIGGER = frozenset("wrong incorrect misunderstood misread misheard mistaken".split())
+#: "you missed my main note" is feedback on the answer, not a search for "missed" (L-chat-480).
+_TRIGGER = frozenset("wrong incorrect misunderstood misread misheard mistaken missed forgot skipped".split())
 _LEAD = frozenset("no nope nah sorry but".split())
 _QUESTION_WORD = frozenset("is are was did do does why how what who when where can could should".split())
 _WORDS = lazy_compile(r"[a-z]+")

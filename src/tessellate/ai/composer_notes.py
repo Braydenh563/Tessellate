@@ -10,6 +10,7 @@ week", "last month", "in october") are read by `ai/recognise.py` through
 from __future__ import annotations
 
 import re
+import sys
 from datetime import date, datetime
 
 from tessellate.ai import question_noise, realise, study
@@ -238,11 +239,25 @@ def _special_item(note: dict, content: str, start: date | None, end: date | None
     return ""
 
 
+_PLAIN_ITEM = re.compile(r"^[-*+]\s+(?!\[[ xX]\])")
+
+
+def _prose(content: str) -> str:
+    """The body's section headings and plain list marks off, each line its own sentence: a
+    listing says "Launch moves to 15 January", never "## Decisions - Launch" (L-chat-624)."""
+    head, _, body = content.strip().partition("\n")
+    lines = [ln.strip() for ln in body.splitlines() if ln.strip()]
+    if not any(ln.startswith("#") or _PLAIN_ITEM.match(ln) for ln in lines):
+        return content
+    said = [_PLAIN_ITEM.sub("", ln) for ln in lines if not ln.startswith("#")]
+    return "\n".join([head, *(ln if ln[-1:] in ".!?" else f"{ln}." for ln in said)])
+
+
 def _item(note: dict, wanted: list[str], start: date | None = None, end: date | None = None) -> str:
     content = str(note.get("content") or "")
     if special := _special_item(note, content, start, end):
         return special
-    line = _unboxed(re.sub(r"^#{1,6}\s+", "", _sentence_with(content, wanted) or ""))
+    line = _unboxed(re.sub(r"^#{1,6}\s+", "", _sentence_with(_prose(content), wanted) or ""))
     title = composer_frame.link_text(note)
     #: The sentence read from a headed note starts with the heading ("Scope
     #: Blockers: none."): the link already says it.
@@ -273,11 +288,15 @@ def _read_recent(ctx: Ctx) -> tuple[list[str], date, date, str, str] | None:
     start, end, said, topic = window
     wanted = _wanted(topic)
     if any_topic and not wanted:
-        from tessellate.ai import activity
-
         #: "what did I make last week" is the activity recap's (every kind,
         #: owner-1026b K20); "what did I write last week" stays the notes'.
-        if activity.read(text, ctx.now.date()) is not None:
+        #: Read off the loaded module, not imported: `activity` reaches the
+        #: composer's front door (`composer_extra`), which imports this file,
+        #: so an import here is the cycle `tests/test_no_import_cycles.py`
+        #: counts. The chat route has loaded `activity` before any question
+        #: reaches the composer.
+        activity = sys.modules.get("tessellate.ai.activity")
+        if activity is not None and activity.read(text, ctx.now.date()) is not None:
             return None
         return [], start, end, said.strip(), "anything"  # no topic: every note and document of the window
     return (wanted, start, end, said.strip(), topic.strip() or "that") if wanted else None

@@ -158,6 +158,7 @@ MORE_TOPICS: list[dict] = [
             "logs", "log", "support bundle", "report a bug", "bug report", "error report",
             "send a report", "email support", "send you my logs", "diagnostics", "copy diagnostics",
             "something is slow", "app is laggy", "lag report",
+            "split screen", "window will not snap", "snap the window",
         ),
         "body": (
             "Settings, Logs shows what happened, for when something did not "
@@ -171,7 +172,8 @@ MORE_TOPICS: list[dict] = [
             "the Logs bar and press Copy diagnostics (or Save diagnostics as file), "
             "or run Copy diagnostics from the palette: one plain-text report of lag "
             "with its cause, errors, slow routes and how big the notebook is, with "
-            "no note text, that you paste into a message."
+            "no note text, that you paste into a message. If the Windows "
+            "window will not snap, filter Logs by app window and snap again."
         ),
         "badge": {"label": "Logs", "section": "logs"},
     },
@@ -185,11 +187,11 @@ MORE_TOPICS: list[dict] = [
             "Find anything (Ctrl+P, or the magnifying glass in the status bar) searches everything you keep, and actions, in one box as you type: "
             "notes, boards, mind maps, diagrams, documents, code, files, pictures by their caption or text, recordings by what was said, links, reminders, goals and chats. "
             "It also finds meetings, flashcard and quiz sets, spaces, saved searches and templates. "
+            "Drag a result by its handle onto the chat, a board or the tray. "
             "The Notes sidebar has its own \"Search everything\" field, and Enter there opens this box with your words. Enter opens "
             "the top result (a chat opens at the turn that holds your words), the arrows move, Esc closes, and the star keeps the "
             "search as a row under Saved searches in the Notes sidebar. Sort has Best "
-            "match, Group by category, Newest first and Oldest first. Inside a note you are writing, Ctrl+F finds in that note, "
-            "Ctrl+H adds a replace field, F3 steps to the next match and Esc closes the panel. Its '?' lists "
+            "match, Group by category, Newest first and Oldest first. Its '?' lists "
             "the operators. The kind chips under the box scroll sideways when they do "
             "not fit. It lists the command "
             "palette's actions too, so \"dark\" finds Toggle light/dark, after the "
@@ -382,7 +384,8 @@ MORE_TOPICS: list[dict] = [
             "Answers and Tools as a percentage, how long an answer took and how "
             "many tokens it used, with the first few things it got wrong, so you "
             "can check the recommendation. Use this one makes that model answer "
-            "in chat. Stop ends a run, and a stopped run makes no "
+            "in chat. Stop, here or in Activity, ends a run at once: the model it "
+            "cut off shows as stopped, and a stopped run makes no "
             "recommendation. It needs at least six filed notes, runs entirely on "
             "this computer, and can be switched off in Settings, What it "
             "learned, What may run, Model bench. When the stored chat model is "
@@ -1269,7 +1272,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "time-and-recency", "notebook-questions", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
         "contradictions", "skills", "personas", "answer-style", "memory", "held-directives", "learned", "open-questions", "goals-lists",
     )),
     ("Documents and code", (
@@ -1486,17 +1489,17 @@ def _slash_commands_topic() -> dict:
     listed = " ".join(f"{usage}: {summary}" for _, usage, summary, _ in TABLE)
     return {
         "id": "slash-commands",
-        "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands"),
+        "keywords": ("slash commands", "slash command", "commands", "exact answers", "chat commands", "type a command", "agent popup commands",
+                     "link preview", "hover a link", "find my board", "random board"),
         "body": (
             "Type a command in the chat box or the Agent popup's box for an exact answer from your notes, with no AI. "
             f"{listed} Typing / opens a menu with a row for each command; one that takes words "
             "fills the box with its name and waits for them. Asking in plain words "
             "(\"which notes have no tags\") runs the same command. /categories and /tags draw "
             "a bar for each, and /recent, /today and /made draw a small timeline of when; a day "
-            "with nothing in it says where your notes run and draws that. A note named "
-            "in any reply (Chat, Ask, the popup agent, the Guide) previews on hover "
-            "or focus, and a reply that gives one to three notes shows each as a "
-            "card under it; press a card to open the note."
+            "with nothing in it says where your notes run and draws that. \"list my diagrams\" or \"a random board\" "
+            "answer with links. A link in a reply previews on hover, focus or a press; one to three notes "
+            "also show as cards under it."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     }
@@ -1833,3 +1836,4 @@ MORE_TOPICS.append({
 TOPIC_META["board-format-options"] = {"title": "Board format options", "path": "Whiteboard, Format panel"}
 TOPIC_META["code-lint"] = {"title": "Lint warnings in a code file", "path": "A .js, .ts or .py file in the Library; Settings, Packages for Ruff"}
 TOPIC_META["diagram-chart-kinds"] = {"title": "Blocks for Gantt, pie, state, class and ER diagrams", "path": "A diagram document, Blocks"}
+TOPIC_META["ask-runs"] = {"title": "Asking about your runs", "path": "Chat"}

@@ -151,6 +151,8 @@ class ModelScore:
     tokens: list[int] = field(default_factory=list)
     failures: list[Failure] = field(default_factory=list)
     errors: int = 0
+    #: Stopped part way (L-chat-518): an unfinished measure is no score.
+    cut: bool = False
 
     def _fail(self, failure: Failure) -> None:
         if sum(1 for f in self.failures if f.task == failure.task) < FAILURES_PER_TASK:
@@ -168,7 +170,8 @@ class ModelScore:
     def as_dict(self) -> dict:
         return {
             "model": self.model,
-            "score": self.score,
+            "score": None if self.cut else self.score,
+            "stopped": self.cut,
             "filing": self._mean(self.filing),
             "citation": self._mean(self.citation),
             "tools": self._mean(self.tools),
@@ -305,6 +308,12 @@ class _Stop(Exception):
         self.reason = reason
 
 
+def _unless_stopped(tick) -> None:  # noqa: ANN001
+    """A call that failed because Stop cut it is no failed task: end the run."""
+    if tick.stopped():
+        raise _Stop("stopped")
+
+
 def _tokens(reply: dict) -> int:
     count = reply.get("eval_count")
     if isinstance(count, int) and count >= 0:
@@ -327,6 +336,7 @@ def _filing_step(session, provider, model, items, categories, score, tick) -> No
             ], mode=presets.BENCH_MODE)
             right, got = filing_right(reply.get("content") or "", item.category)
         except Exception as exc:  # noqa: BLE001  # one failing call is a failed task, not a failed run
+            _unless_stopped(tick)
             score.errors += 1
             right, got = False, f"error: {exc}"
         score.filing.append(1.0 if right else 0.0)
@@ -354,6 +364,7 @@ def _answer_step(provider, model, items, score, tick, clock) -> None:  # noqa: A
             score.latency_ms.append((clock() - began) * 1000)
             score.tokens.append(_tokens(reply))
         except Exception as exc:  # noqa: BLE001
+            _unless_stopped(tick)
             score.errors += 1
             text = f"error: {exc}"
         value, _ = citation_score({slot + 1}, cited_numbers(text))
@@ -380,6 +391,7 @@ def _tool_step(provider, model, items, score, tick) -> None:  # noqa: ANN001
             )
             got = json.dumps(calls)[:160] if calls else (reply.get("content") or "no tool call")
         except Exception as exc:  # noqa: BLE001  # a model without tools scores 0 here, it does not stop the run
+            _unless_stopped(tick)
             score.errors += 1
             right, got = False, f"error: {exc}"
         score.tools.append(1.0 if right else 0.0)
@@ -416,6 +428,7 @@ def run(
             on_progress({"model": model, "done": done, "total": total})
         done += 1
 
+    tick.stopped = lambda: stop is not None and stop.is_set()  # type: ignore[attr-defined]
     try:
         for model in models:
             score = ModelScore(model)
@@ -425,10 +438,12 @@ def run(
             _tool_step(provider, model, items, score, tick)
     except _Stop as halt:
         stopped = halt.reason
+        if scores:
+            scores[-1].cut = True
         logger.info("bench: %s after %d of %d tasks", halt.reason, done, total)
 
     rows = [s.as_dict() for s in scores if s.filing or s.citation or s.tools]
-    rows.sort(key=lambda r: (-r["score"], r["answer_ms"] if r["answer_ms"] is not None else 1e12))
+    rows.sort(key=lambda r: (r["stopped"], -(r["score"] or 0), r["answer_ms"] if r["answer_ms"] is not None else 1e12))
     return {
         "models": rows,
         #: No recommendation from a run that did not finish: a model that

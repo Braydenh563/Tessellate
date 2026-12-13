@@ -61,4 +61,4 @@ console.log(JSON.stringify(out));
     for row in json.loads(run.stdout):
         assert 3 <= row["ratio"] < 3.5 and 0 < row["a"] <= 1, row
     frame = frontend_text("graph-canvas-frame.js")
-    assert "gcInkFloor(s)" in frame.split("const strokeBucket")[1].split("};")[0]
+    assert "gcLineInk(s, " in frame.split("const strokeBucket")[1].split("};")[0]  # ink and every other line colour (L-graph-60)

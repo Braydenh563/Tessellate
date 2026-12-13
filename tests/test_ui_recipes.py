@@ -2388,6 +2388,10 @@ def test_every_right_click_menu_has_a_long_press_twin():
         #: `wbInstances.on` is how the board binds its container's listeners since
         #: L-whiteboard-54 (one copy per board instance); it is a right-click all the same.
         right_clicks = len(re.findall(r'(?:addEventListener|wbInstances\.on)\(\s*"contextmenu"', text))
+        #: A note card's controls file their handlers with `rowOn` since L-general-507 (one
+        #: listener per kind on the list): a right-click there is matched by a `rowOn(..., "hold")`,
+        #: which the host's one `wireLongPress(host, ...)` runs.
+        right_clicks += len(re.findall(r'rowOn\(\w+, "contextmenu"', text))
         #: The selection bubble's return is not a menu: a finger already has the
         #: system's own selection bar, and the helper steps aside for touch.
         right_clicks -= text.count('addEventListener("contextmenu", selectionRestoreOnContextMenu)')
@@ -2399,6 +2403,7 @@ def test_every_right_click_menu_has_a_long_press_twin():
             right_clicks -= 1
         calls = len(re.findall(r"\bwireLongPress\(", text))
         holds = calls - (1 if name == "app.js" else 0)  # app.js holds the definition
+        holds += len(re.findall(r'rowOn\(\w+, "hold"', text)) - text.count("wireLongPress(host, ")
         assert right_clicks == holds, f"{name}: {right_clicks} right-click menus, {holds} long-press twins"
 
 def test_a_selection_bubble_returns_on_one_right_click_helper():
@@ -2553,6 +2558,21 @@ def test_a_folded_group_of_settings_is_the_shared_disclosure_recipe() -> None:
 #: `transform-origin` per grip drawn is the invariant, and a fifth grip added
 #: without one breaks this.
 GRIP_CLASSES = ("wb-rotate-handle-stem", "wb-sketch-rotate-handle")
+
+
+def test_a_fold_head_with_a_help_is_as_wide_as_its_words_and_the_help() -> None:
+    """A fold head's '?' is drawn over the summary's `.fold-help-slot`, right
+    after the words (DESIGN.md, "A help '?'"). On a full-width head whose words
+    end near the middle, the '?' covered the head's own centre: CI's touch.js at
+    390 in DejaVu Sans found "Status bar" (194,718) and "Web clipper" (194,707)
+    hit by their own '?'. Such a head is as wide as its words and the '?'."""
+    found = []
+    for path in CSS:
+        for sel, body in _css_rules(path.read_text(encoding="utf-8")):
+            if ".fold-help-wrap > details > summary" in sel and ".fold-help-slot" in sel:
+                found.append((path.name, body))
+    assert found, "no rule sizes a fold head that carries a '?' (settings-controls-lazy.css)"
+    assert any(re.search(r"(?<![-\w])width:\s*fit-content", b) and "max-width: 100%" in b for _, b in found), found
 
 
 def test_every_inverse_scaled_grip_sets_its_own_anchor():
@@ -5724,7 +5744,7 @@ def test_a_date_or_time_field_is_the_picker_recipe() -> None:
     read typed words with `ai/when`, never a second picker built by hand."""
     selects = with_pieces("sheets-selects.js")
     boot = selects[selects.index("function watchForSelects()"):]
-    boot = boot[: boot.index("new MutationObserver")]
+    boot = boot[: boot.index("bodyNodesAdded.records.push")]
     assert 'querySelectorAll(\'input:is([type="date"], [type="time"], [type="datetime-local"])\')' in boot and "enhanceDateField(field)" in boot
     body = selects[selects.index("function enhanceDateField(input)"):]
     body = body[: body.index("\n}\n")]
@@ -6355,10 +6375,11 @@ def test_a_dot_on_the_graph_answers_with_its_hover_card():
     assert "gcHoverCardFrame(s);" in canvas
     rule = css[css.index(".graph-hovercard {") :].split("}")[0]
     assert "backdrop-filter" not in rule and "var(--modal-bg-opaque)" in rule
-    # The card may be closed and switched off (DESIGN.md): the X is its one live part.
+    # The card may be closed and switched off (DESIGN.md). It takes the pointer, so the map
+    # under it is not hit-tested (the owner, 2026-12-13: "my mouse hover still registers
+    # things behind it"); it was the X alone before.
     assert "gcHoverCardDismiss" in canvas and '"Hide this card"' in canvas
-    assert "pointer-events: auto;" in css[css.index(".graph-hovercard-close {") :].split("}")[0]
-    assert "pointer-events: none;" in rule
+    assert "pointer-events: auto;" in rule and "pointer-events: none;" not in rule
     assert "gcHoverCardOn(s)" in canvas and 'id="graph-card-on"' in (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 
@@ -7372,7 +7393,8 @@ def test_a_dialog_foot_has_one_bordered_secondary_and_its_third_action_is_quiet(
     kit = _js_scope.unwrapped(frontend_text("reply-kit.js"))
     for want in ('"ghost small disclosure-row calc-log-toggle"', '"ghost quiet small calc-again"', 'clear.classList.add("quiet")', 'change.classList.add("quiet")'):
         assert want in kit, want
-    assert kit.count('"ghost quiet small reply-panel-open"') == 2
+    #: Statistics, Calculator and an answer layout's record (reply-layout.js, L-chat-633): each panel's way on is quiet.
+    assert kit.count('"ghost quiet small reply-panel-open"') == 3
 
 
 def test_a_radical_leaves_room_between_the_sign_and_the_radicand() -> None:
@@ -7635,6 +7657,17 @@ def test_a_settings_row_with_a_text_value_shares_one_alignment() -> None:
     doctor = with_pieces("settings-controls.js")
     assert 'value.className = "setting-control muted"' in doctor
     assert "A Settings row whose right side is text" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    # A control cluster (L-ui-modernisation-459, the owner on Glass opacity:
+    # "these arent aligned"): the cluster shares the name's line in a grid whose
+    # first row is the name and the cluster, centred together; the name line's
+    # '?' adds no height to it. `settingsvalign.js MODE=controls`: 23.94px
+    # before, 1.00px after.
+    flat = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    grid = re.search(r"\.setting-row:not\(\.setting-row-stack\):has\(> \.setting-label:first-child:not\(:last-child\)\)[^{]*\{([^}]*)\}", flat)
+    assert grid and "display: grid" in grid.group(1) and "align-items: center" in grid.group(1), "the control row grid is gone"
+    assert re.search(r"> \.setting-label \{\s*display: contents;", flat), "the label steps aside so its name shares the cluster's row"
+    hint = re.search(r"\.setting-hint-row > \.graph-help-toggle \{([^}]*)\}", flat)
+    assert hint and re.search(r"margin-block:\s*calc\(\(1lh - 2rem\) / 2\)", hint.group(1)), "the '?' takes no height of the name's line"
 
 
 def test_an_inline_toggle_is_a_bare_switch():
@@ -7945,7 +7978,8 @@ def test_a_menu_that_belongs_to_a_row_is_a_kebab_menu_with_an_anchor_and_a_choic
     js = ROOT / "frontend" / "js"
     selects = frontend_text("sheets-selects.js")
     assert "{ vertical = false, anchor = null } = {}" in selects and "kebabMenu.beside(menu, anchor.getBoundingClientRect(), opener)" in selects
-    assert 'if (item.current) button.setAttribute("aria-current", "true")' in selects
+    #: A radio row (`radio`, the chat's persona and length pill) says it as `aria-checked` instead.
+    assert 'if (item.current) button.setAttribute(item.radio ? "aria-checked" : "aria-current", "true")' in selects
     css = sheets("07-whiteboard-misc.css")
     assert '.action-menu .menu-item[aria-current="true"]' in css
     design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
@@ -8290,7 +8324,7 @@ def test_the_help_accordion_is_thirteen_named_groups_drawn_by_one_builder() -> N
 
     assert tuple(title for title, _ in HELP_GROUPS) == HELP_ACCORDIONS
     js = frontend_text("settings-find.js")
-    draw = js[js.index("function renderHelpTopics()") :][:1800]
+    draw = js[js.index("function renderHelpTopics(") :][:2200]
     assert 'list.className = "help-accordion"' in draw and "list.dataset.helpGroup = group.title" in draw
     assert 'document.createElement("h3")' in draw, "a group head is an h3 above its accordion"
     row = js[js.index("function helpTopicRow(") :][:600]
@@ -8796,3 +8830,94 @@ def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
     assert "group % cols" in notes
     for text in (notes, library):
         assert "CARD_MIN_REM * " in text
+
+
+def test_an_answer_layout_is_the_recipe() -> None:
+    """L-chat-633: data an answer shows under its words is one `panel: "layout"` block, made by
+    `answer_layout.event` and drawn by `replyLayoutPanel` in the reply panel's shell; no other file
+    stamps a reply panel by hand or sends a layout event of its own."""
+    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    index = design[design.index("## The recipe index") :]
+    assert "**An answer layout**" in index and "`replyLayoutPanel`" in index
+    for path in JS:
+        if path.name != "reply-kit.js":
+            assert 'className = "reply-panel' not in path.read_text(encoding="utf-8"), path.name
+    for path in (ROOT / "src" / "tessellate").rglob("*.py"):
+        if path.name != "answer_layout.py":
+            assert '"panel": "layout"' not in path.read_text(encoding="utf-8"), path.name
+    assert "Kit.replyPanelShell(" in frontend_text("reply-layout.js")
+
+
+def test_a_quoted_question_is_a_linklike_ask() -> None:
+    """DESIGN.md, "A question an answer quotes": one builder, plain tier, both surfaces."""
+    js = app_js_text()
+    assert len(re.findall(r'className: "linklike answer-ask"', js)) == 1, "one builder: AnswerKit.askableQuotes"
+    owners = {p.name for p in (Path(__file__).resolve().parents[1] / "frontend" / "js").glob("*.js") if "answer-ask" in p.read_text(encoding="utf-8")}
+    assert owners == {"answer-kit.js"}, owners
+    assert "askableQuotes(body, picks, send)" in js and 'AnswerKit.askableQuotes($("ai-answer")' in js, "Chat and Ask both draw it"
+
+
+#: Docks whose visible title is hidden or is content: the '?' stays in the
+#: action run (DESIGN.md "A help '?'", the one exception). May only shrink.
+HELP_IN_DOCK_ACTIONS = {"dash-help", "chat-help", "timeline-intro", "graph-help-panel"}
+#: '?'s still drawn at a row's end. May only shrink; empty since L-ui-modernisation-460.
+HELP_PUSHED_RIGHT: set[str] = set()
+
+
+def test_a_help_button_sits_right_after_its_words() -> None:
+    """The owner, 2026-12-13: "in some areas the ? tooltip buttons are aligned to
+    the right but others they are after the text". A '?' sits right after the
+    words it explains (proximity); the right of a row is for actions. No rule
+    pushes a help toggle to the row's end, and no dock with a visible title keeps
+    its '?' in `.dock-actions`. Measured by `scratchpad/ui-sweeps/settingsvalign.js MODE=help`."""
+    pushed = []
+    for path in CSS:
+        css = re.sub(r"/\*.*?\*/", "", path.read_text(encoding="utf-8"), flags=re.S)
+        for sel, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", css):
+            sel = " ".join(sel.split())
+            if not re.search(r"graph-help-toggle|setting-hint-toggle|fold-help|data-help-for|#wb-help-btn", sel):
+                continue
+            if re.search(r"margin-(?:left|inline-start):\s*auto|margin:[^;]*\sauto\s*;", body):
+                for one in sel.split(","):
+                    one = one.strip()
+                    if re.search(r"help", one.split()[-1]) and one not in HELP_PUSHED_RIGHT:
+                        pushed.append(f"{path.name}: {one}")
+    assert not pushed, f"a '?' sits after its words, never pushed right: {pushed}"
+    stale = sorted(s for s in HELP_PUSHED_RIGHT if not any(s in p.read_text(encoding="utf-8") for p in CSS))
+    assert not stale, f"fixed, take them off HELP_PUSHED_RIGHT: {stale}"
+    html = index_html_text() + "".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend" / "surfaces").glob("*.html"))
+    in_actions = set()
+    for m in re.finditer(r'<div class="dock-actions[^"]*"[^>]*>(.*?)</div>', html, flags=re.S):
+        for help_for in re.findall(r'data-help-for="([^"]+)"', m.group(1)):
+            in_actions.add(help_for)
+    extra = sorted(in_actions - HELP_IN_DOCK_ACTIONS)
+    assert not extra, f"a dock's '?' goes in `.dock-identity` after its title: {extra}"
+    assert "A help '?'" in (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+
+
+def test_neighbouring_controls_keep_the_space_1_floor() -> None:
+    """The owner, 2026-12-13: "there are a lot of ui gap and spacing issues
+    around". DESIGN.md (Spacing) sets the floor between neighbours at
+    `--space-1`, and `scratchpad/ui-sweeps/spacing.js` measures it in CI
+    (stable.txt). These rows were at 0 to 3.2px before lane W: a settings ghost
+    button after a sibling hung into the row's gap, and the phone board bar,
+    phone header and boards tool row had their gap taken to 0 or 2px."""
+    design = (ROOT / "docs" / "DESIGN.md").read_text(encoding="utf-8")
+    assert "The floor between neighbours is `--space-1`" in design and "spacing.js" in design
+    stable = (ROOT / "scratchpad" / "ui-sweeps" / "stable.txt").read_text(encoding="utf-8")
+    assert re.search(r"^spacing \d+s", stable, flags=re.M), "spacing.js runs in CI"
+    lazy = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
+    assert ":not(.hidden, [hidden], script, template) + button.ghost" in lazy, "only the first control on a row hangs"
+    css = "".join(p.read_text(encoding="utf-8") for p in CSS)
+    for sel in (".wb-topbar .wb-topbar-right {\n    gap: var(--space-1);", "#top-bar .header-cluster-nav {\n    gap: var(--space-1);"):
+        assert sel in css, sel
+    assert "--sidebar-toggle-lane: calc(var(--sidebar-toggle-size) + var(--space-3));" in css
+
+
+def test_the_filing_offer_row_keeps_the_form_row_gap_below() -> None:
+    """Owner, 2026-12-13: the capture form's filing suggestion touched the Tags
+    field below (measured 0px at 1440 and 390; the note box above was 9.6px).
+    Every other `#capture` row ends with `--space-4`; this one now does too,
+    in the lazy sheet, so the boot CSS does not grow."""
+    lazy = (ROOT / "frontend" / "css" / "quickadd-lazy.css").read_text(encoding="utf-8")
+    assert "#capture > .note-offers {\n  margin-bottom: var(--space-4);" in lazy

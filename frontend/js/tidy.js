@@ -733,7 +733,8 @@
     state.history.append(head, list);
   }
 
-  onSurface("notes", () => { tidyWatchList(); tidyBadge(true); });
+  //: The count is on the Notes dock, so it is read when Notes is first shown (L-general-516).
+  onSurface("notes", () => { tidyWatchList(); revealTab.onFirst("notes", () => tidyBadge(true)); });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { openTidySheet });

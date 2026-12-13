@@ -707,9 +707,12 @@
   //: 1552). The card's rounded corner clips hit testing, so the last few pixels
   //: of a corner belong to the backdrop; a corner reached from 16px in sits
   //: inside the curve, and a press on the backdrop inside the box still counts.
+  //: A point outside the box names nothing: a select's list escaped into a dialog hangs past
+  //: it as its DOM child, and a row above it read as "n" and resized (INBOX 2026-12-13).
   panelAdopt.rimEdge = (r, x, y) => {
     const c = (a, b) => (a < 16 && b < 16);
     const [t, b, l, rt] = [y - r.top, r.bottom - y, x - r.left, r.right - x];
+    if (Math.min(t, b, l, rt) < 0) return "";
     const corner = c(t, l) ? "nw" : c(t, rt) ? "ne" : c(b, l) ? "sw" : c(b, rt) ? "se" : "";
     const v = t < 6 ? "n" : b < 6 ? "s" : "";
     const h = l < 6 ? "w" : rt < (r.bar ? 3 : 6) ? "e" : "";
@@ -899,17 +902,19 @@
     window.addEventListener("close", quiet, true);
     //: Not a real close: what was typed still counts (app.js keeps a typed dialog open).
     const typed = host._typed;
+    host.removeAttribute("popover");
     host.close();
     host._typed = typed;
-    if (modal) host.showModal();
-    else host.show();
+    if (modal) return host.showModal();
+    host.show();
+    Object.assign(host, { popover: "manual" }).showPopover?.();
   }
   //: **A moved or docked dialog lets go of the app** (the owner 2026-11-22: after docking
   //: or dragging the Dictionary "the background stays blurred and dimmed"). A clear scrim
   //: was not enough: a modal dialog keeps the page inert, so nothing beside a docked panel
   //: could be used. It is re-opened non-modal at the end of the gesture (or when it shows
   //: again at a stored place) and modal again once put back in the middle; Escape still
-  //: closes it while the focus is in it, as it did when modal.
+  //: closes it while the focus is in it. Non-modal it is a top-layer popover (L-ui-modernisation-463).
   function panelModalSync(panel, st) {
     const host = panel.closest("dialog");
     if (!host || !host.open || PANEL_MIN.has(host)) return;
@@ -1119,6 +1124,7 @@
     }, true);
     document.addEventListener("keydown", panelMinKey, true);
     for (const type of ["pointerdown", "mousedown", "click"]) window.addEventListener(type, panelAdopt.trayPress, true);
+    window.addEventListener("panel-open", ({ target: el }) => [...PANEL_MIN.keys()].filter((h) => h === el || h.contains(el)).forEach((h) => panelRestore(h))); // an opener on its minimised window (Settings' gear, the owner 2026-12-13)
     //: A pill rides above the page the reader is on: put it back after a tab change.
     document.addEventListener("click", () => { if (PANEL_MIN.size) setTimeout(panelMinPlace, 250); }, true);
     document.addEventListener("pointerover", (e) => {
@@ -1188,7 +1194,6 @@
     }, true);
     onViewportResize({ write: panelWindowResized }); // the one resize phase (prefs.js); it debounces its own work
   }
-
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   Object.assign(window, { panelId });
   //: Which panel a head moves, read by `scratchpad/ui-sweeps/panels1030.js`.
@@ -1201,7 +1206,10 @@
   //: some presses (panel-movable.js). Not modal (moved, docked, minimised) means no backdrop and no
   //: close. Kept open: `data-keep-open` (a key shown once), and a dialog someone has typed into, so
   //: an unsaved name or note is never lost to a stray click; Escape and the Close button still work.
+  //: Typed is read from the tag and the `contenteditable` attribute, once per dialog: the editable
+  //: property brings style up to date inside the key (L-general-510).
   if (typeof window !== "undefined" && window.addEventListener) (() => {
+    const DIALOG_EDITABLE = new Set(["", "true", "plaintext-only"]);
     const DIALOG_TEXT_SKIP = new Set(["search", "checkbox", "radio", "range", "color", "file", "hidden", "button", "submit"]);
     function dialogPressOutside(e) {
       const d = e.target;
@@ -1232,12 +1240,12 @@
       if (d.requestClose) d.requestClose();
       else d.close();
     }, true);
+    window.addEventListener("close", ({ target: d }) => { if (!(d instanceof HTMLDialogElement)) return; d._typed = false; if (!d.open) d.removeAttribute("popover"); }, true);
     window.addEventListener("input", (e) => {
       const el = e.target;
       const d = el instanceof Element ? el.closest("dialog, .modal-overlay") : null;
-      if (!d) return;
-      if (el.isContentEditable || el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !DIALOG_TEXT_SKIP.has(el.type))) d._typed = true;
+      if (!d || d._typed) return;
+      if (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !DIALOG_TEXT_SKIP.has(el.type)) || DIALOG_EDITABLE.has(el.closest("[contenteditable]")?.getAttribute("contenteditable"))) d._typed = true;
     }, true);
-    window.addEventListener("close", (e) => { if (e.target instanceof HTMLDialogElement) e.target._typed = false; }, true);
   })();
 })();

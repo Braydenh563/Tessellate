@@ -69,7 +69,7 @@ def test_a_key_reads_only_findings_on_screen_and_builds_no_signature():
 
 def test_the_scroll_lock_observer_skips_the_editor():
     panes = frontend_text("settings-panes.js")
-    touches = panes[panes.index("const touchesOverlay") : panes.index("const observer = new MutationObserver")]
+    touches = panes[panes.index("const touchesOverlay") : panes.index("bodyNodesAdded.watch.push(")]
     assert touches.index('closest(".cm-editor")') < touches.index("OVERLAY_SELECTOR")
 
 

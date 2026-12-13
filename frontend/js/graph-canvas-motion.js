@@ -5,7 +5,22 @@
 
 (() => {
   const GC = window.GraphCanvasKit;
-  const { GC_DIM_ALPHA, gcStill, gcTab, gcTreeFrameNodes } = GC;
+  const { GC_DIM_ALPHA, gcBowPoint, gcCurvedLinks, gcStill, gcTab, gcTreeFrameNodes } = GC;
+
+  //: Lives here, not with the overlays: this file and the frame load before them and read it from the kit.
+  //: **One edge, one path** (the owner: "trace or similarity links dont follow the link types"). Every
+  //: line stroked for an edge adds its segment here, so straight, curved and organic match by construction.
+  //: `path` is a Path2D or a context, `curved` is `gcCurvedLinks(s) && !s.tree`, `trim(node, toward)` pulls
+  //: an end in (the hover line's rim), `out` is the draw loop's scratch point; returns the bow or null.
+  function gcEdgePath(path, a, b, curved, side = null, trim = null, out = null) {
+    const bow = curved ? gcBowPoint(a, b, out, side) : null;
+    const from = trim ? trim(a, bow || b) : a;
+    const to = trim ? trim(b, bow || a) : b;
+    path.moveTo(from.x, from.y);
+    if (bow) path.quadraticCurveTo(bow.x, bow.y, to.x, to.y);
+    else path.lineTo(to.x, to.y);
+    return bow;
+  }
 
   const GC_HOVER_GROW = 3;         // half the gap from a core to its own halo
 
@@ -64,12 +79,15 @@
     if (Math.abs(k / t.k - 1) < 0.01 && Math.abs(x - t.x) < 1.5 && Math.abs(y - t.y) < 1.5) return;
     const framed = d3.zoomIdentity.translate(x, y).scale(k);
     const still = gcStill();
+    //: **A costly map balances in one step** (L-graph-82): each pass and each 220 ms glide frame was a
+    //: new camera, a reseat and a fade, 320 to 420 ms a frame at 4x CPU on 2,000 notes; one instant move.
+    const once = gcTickSnaps(s);
     const again = () => {
-      if (passes <= 0) return;
+      if (passes <= 0 || once) return;
       s.fitCheck = passes;
       gcRequestDraw(s);
     };
-    if (still || s.canvas?.style.opacity === "0") {
+    if (once || still || s.canvas?.style.opacity === "0") {
       s.svg.interrupt().call(s.zoom.transform, framed);
       again();
     } else graphGlide(s.svg, s.zoom, "transform", [framed], 220).on("end", again);
@@ -245,7 +263,6 @@
     //: together; 1ms, not 0, is a cut (0 means "glide by tick").
     s.glideMs = Math.max(1, graphGlideMs(GC_LAYOUT_MS));
     s.gliding = true;
-    s.pathsStale = true;
   }
 
   //: How far a note new to the picture has faded in, 0 to 1 (`node._born`).
@@ -281,14 +298,14 @@
     const scale = (s.transform?.k || 1) * (s.dpr || 1);
     const goneIds = new Set(gone.map((n) => n.id));
     const lines = new Path2D();
+    const curved = !s.tree && gcCurvedLinks(s);
     let lineCount = 0;
     for (const edge of s.edges || []) {
       const a = edge.source;
       const b = edge.target;
       if (!a || !b || !(goneIds.has(a.id) || goneIds.has(b.id))) continue;
       if (!Number.isFinite(a.x) || !Number.isFinite(b.x)) continue;
-      lines.moveTo(a.x, a.y);
-      lines.lineTo(b.x, b.y);
+      gcEdgePath(lines, a, b, curved);
       lineCount += 1;
     }
     s.leaving = {
@@ -453,7 +470,11 @@
       s.hoverEase = 1;
       return 1;
     }
-    const dt = now - last > 100 ? 16.7 : Math.min(now - last, 64);
+    //: **A frame the last frame asked for is not an idle spell** (L-graph-82): on 2,000 notes at 4x
+    //: CPU a frame is 300 to 480 ms of raster, and reading that gap as idle (one 16.7 ms step) kept
+    //: the landing rule below from firing, so a name fade took about 14 full frames.
+    const gap = now - last;
+    const dt = gap > 100 && !(s.selfFrames > 0) ? 16.7 : Math.min(gap, 64);
     //: **A fade the frames cannot play is landed, not dragged** (L-graph-37): on a big map each fade
     //: frame is two full-canvas blends, and at 45 ms a frame the 200 ms fade was four slow frames
     //: in a row (hover p95 50 at 4x CPU on 2,000 notes). The frame that sees the gap lands it.
@@ -701,6 +722,6 @@
     gcRequestDraw(s, true);
   }
 
-  Object.assign(GC, { gcDotR, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
+  Object.assign(GC, { gcDotR, gcEdgePath, gcDotScale, GC_FIT_MENUS, GC_FIT_OVERLAYS, GC_GLIDE_MAX_MS, GC_GLIDE_MIN_MS, GC_HOVER_GROW, gcAimNodes, gcAutoFitTurnedOn, gcBalanceFit, gcBornAlpha, gcCameraStill, gcDrawHeld, gcDrawLeaving, gcDrawLeavingLines, gcFadeStep, gcFadeToward, gcFitInsets, gcGlideFinish, gcGlideStep, gcHoverChanged, gcHoverGrow, gcHoverStep, gcLitAlpha, gcMarkLeaving, gcOverlayBoxes, gcRefitForPanels, gcRequestDraw, gcRequestMinimapFrame, gcSmooth, gcTabHidden, gcTickDraw, gcTickSettles, gcTickSnaps, gcTweenFromPrior });
   Object.assign(window, { gcAutoFitTurnedOn, gcFitInsets, gcRequestDraw });
 })();

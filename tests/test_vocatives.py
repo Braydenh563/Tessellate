@@ -138,7 +138,9 @@ def test_the_chips_are_drawn_by_the_follow_up_strip():
     #: here raced the turn's own and emptied the reply, INBOX 1300 C42); in
     #: Ask the strip drawn next, which takes the asks it was left.
     assert "renderFollowups(bubble, offer.asks);" in body and "saveFollowups(" not in body.split("\n}\n")[0]
-    assert "given = given || askOfferAsks;" in compose
+    #: Moved 2026-12-13 (8ceb4047): the strip still takes the asks it was left, now merged with a composed
+    #: answer's own next questions (`[]` once hid the offer), so the assertion follows the merged line.
+    assert "askOfferAsks || given;" in compose and "...(askOfferAsks || [])" in compose
     #: Both are drawn after the offer: the offer first, the strip after.
     assert ask.index("digestOffer(answerBox, answerOffer)") < ask.index("const followups = () => renderAskFollowups")
     assert "digestOffer([...bubble.querySelectorAll" in chat

@@ -662,6 +662,10 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 #chat-messages {
+  /* One centred column with the composer (`.chat-dock`, below): 54rem is the assistant's measure and a card is
+     82% of its pane, so 66rem is where that measure starts to bind. A pane wider than that is padded in
+     to it, so the scrollbar stays at the pane's edge while the cards and the user's bubbles keep to the column. */
+  padding-inline: max(0.4rem, calc((100% - 66rem) / 2));
   flex: 1 1 auto;
   /* 6rem, not 12. This is the floor the conversation is guaranteed; the dock
      above it is a strip that cannot be shrunk without cutting a control off,
@@ -896,6 +900,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    The hairline is what makes it read as one block rather than as two rows that
    happen to be adjacent. */
 .chat-dock {
+  /* The thread's column (`#chat-messages`, below) and this card are one width, centred: a pane wider than
+     66rem leaves its margin on both sides, a narrower one fills it as before. */
+  width: 100%;
+  max-width: 66rem;
+  margin-inline: auto;
   padding-top: var(--space-3);
   margin-top: var(--space-3);
   /* Declared here, not on `.chat-composer` below, so the *other* row of the
@@ -1014,6 +1023,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls select,
 .chat-dock-controls>.chat-tool-group>button,
 .chat-dock-controls .chat-dock-more>button,
+.chat-dock-controls .chat-voice-pill,
 .chat-dock-controls .seg,
 .chat-dock-controls .seg button,
 .chat-dock-controls .chat-skill-mark {
@@ -1145,7 +1155,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
 .chat-dock-controls select {
   appearance: none;
-  -webkit-appearance: none;
   /* Room on the right for the caret below, which is painted rather than laid
      out: a real element would have to be inserted into every select in the
      strip, including the one built at runtime for skills. */
@@ -2118,6 +2127,47 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   }
 }
 
+/* A row with a control cluster (a slider and its value, a select, a switch,
+   the reset) puts the cluster on the name's line, not mid-block under the
+   hint: measured before, 5 to 24px below the name on 18 of 20 Settings rows
+   (the owner, 2026-12-13: "these arent aligned"). A grid whose first row is
+   the name's line and the cluster, centred together; the label's other lines
+   run under the name (the label box steps aside with `display: contents`),
+   the cluster's own block margins dropped (a `.row`'s 8px top put it 4px low),
+   and anything after the cluster takes a full line below.
+   Side by side only: below 600 the row wraps as before. */
+@media (min-width: 600px) {
+  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child:not(:last-child)):not(:has(> .setting-control.muted:not(.row))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: var(--space-1);
+  }
+  .setting-row:not(.setting-row-stack):has(> .setting-label:first-child:not(:last-child)):not(:has(> .setting-control.muted:not(.row))) > .setting-label {
+    display: contents;
+  }
+  /* Placement only takes in a grid, so these need no `:has()` (a `:has()`
+     before an unkeyed subject restyles the page: tests/test_has_invalidation.py). */
+  .setting-row > .setting-label > * {
+    grid-column: 1;
+  }
+  .setting-row:not(.setting-row-stack) > .setting-label:first-child + * {
+    grid-area: 1 / 2;
+    margin-block: 0;
+  }
+  /* A stack row's control can be tall (a list, a block of cards) and keeps
+     its flex row and its top: the name's line is one control tall with the
+     words centred in it, so they share the control's first line. */
+  .setting-row-stack > .setting-label > :where(span):first-child {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-h-lg);
+  }
+  .setting-row > .setting-label:first-child ~ :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
 .setting-label {
   display: flex;
   flex-direction: column;
@@ -2210,10 +2260,11 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 label.setting-check,
 .setting-check {
   display: grid;
-  /* Three columns: the switch, its label, and the row's "?" when it has one.
-     The last track collapses to zero on the rows with no hint, so the label
-     column still ends on one straight edge down a group, which is the whole
-     reason this is a grid rather than a flex row.
+  /* Three columns: the switch, its label, and the row's "?" when it has one,
+     right after the label's words (the owner 2026-12-13, DESIGN.md "A help
+     '?'"): the label track is as wide as its words, never `1fr`, and the
+     tracks pack to the start. The last track collapses to zero on the rows
+     with no '?'.
 
      **The switch leads, and the row is one filled control.** Reported: "the
      ui of the tools listed in settings is different from the rest, I prefer
@@ -2227,7 +2278,8 @@ label.setting-check,
      than shared: the two selectors carry different column contracts (this
      one has the "?" track) and merging them would mean one of the two
      growing an override for the other's layout. */
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, max-content) auto;
+  justify-content: start;
   align-items: center;
   column-gap: var(--space-4);
   padding: var(--space-2) var(--space-3);
@@ -2626,20 +2678,8 @@ label.setting-check,
   flex: 1;
 }
 
-.searxng-host {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  margin-bottom: 0.6rem;
-}
 
-.searxng-host .row {
-  align-items: center;
-}
 
-.searxng-host p {
-  margin: 0.4rem 0 0;
-  font-size: var(--text-md);
-}
 
 .setup-snippet {
   background: var(--chip-bg);
@@ -6578,7 +6618,8 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 }
 
 :root:not([data-glass="off"]) .chat-dock {
-  background: color-mix(in srgb, var(--modal-bg-opaque) 55%, transparent);
+  /* Follows the Glass opacity slider from its 55% ceiling to a floor of 30% of that (L-ui-modernisation-464). */
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.3) * 55%), transparent);
   border-color: var(--glass-border);
   box-shadow: var(--glass-rim);
   backdrop-filter: var(--glass-filter);

@@ -1,0 +1,94 @@
+"""Composer audit 2026-12-12 row 16 (LEDGER L-chat-485): summaries did not
+summarise. "summarise my week" gave counts and note names and nothing the week
+held; a topic summary said "Only a title, nothing more to say." and a
+"**Changed my mind:**" label; "summarise my social skills notes" gave one note
+of five; an overview's "where you landed" took the older decision a later note
+reversed. Each answer is read in its assertion. Fixed clock."""
+
+from __future__ import annotations
+
+import pytest
+
+#: The module moved inside the composer (tests/test_composer_boundary.py); what it says is unchanged.
+from tessellate.ai import composer_happened as review_happened
+from tests._clock import pin_clock
+from tests._seed_composer_1212 import NOW, seed
+from tests.test_chat_quiz_route_l283 import _chat
+
+
+@pytest.fixture
+def book(client, session, monkeypatch):
+    pin_clock(monkeypatch, NOW)
+    seed(session)
+    return client
+
+
+def test_the_week_says_what_happened_before_its_counts(book):
+    said = _chat(book, "summarise my week")["text"]
+    assert said.startswith(
+        "This week: Dana asked for a plan by 20 December and you decided to hire a contractor for testing; "
+        "you slept 5 hours and felt awful all day; launch moves to 15 January and export moves to January; "
+        "Raj is blocked on the API keys and Dana wants the Q4 report draft by Wednesday."
+    ), said
+    assert said.index("This week:") < said.index("You wrote four notes this week")
+
+
+def test_what_happened_is_people_decisions_amounts_and_done_items():
+    notes = [
+        {"created_at": "2026-12-08T10:00", "content": "Standup notes\nRaj is blocked on the API keys."},
+        {"created_at": "2026-12-09T10:00", "content": "# Shopping\n\n- [ ] milk\n- [ ] bread"},
+        {"created_at": "2026-12-10T10:00", "content": "Rent goes up to $1,950 in January."},
+    ]
+    said = review_happened.happened(notes, ["Pay rent"], "this week")
+    #: Newest first; a list of boxes is what is left, not what happened; a name line is no clause.
+    assert said == "This week: rent goes up to $1,950 in January; Raj is blocked on the API keys. You ticked off Pay rent."
+    assert review_happened.happened([], [], "this week") == ""
+
+
+def test_a_one_line_note_in_a_topic_summary_is_its_name_not_only_a_title(book):
+    said = _chat(book, "summarise my cloud notes")["text"]
+    assert "Only a title" not in said, said
+    assert "- [**“Service models: IaaS, PaaS and SaaS”**](#/notes/" in said, said
+
+
+def test_changed_my_mind_is_a_clause_not_a_label(book):
+    said = _chat(book, "summarise work")["text"]
+    assert "**Changed my mind:**" not in said, said
+    assert "you changed your mind: you use Postgres, not MongoDB, for the reporting service." in said, said
+
+
+def test_my_x_notes_summarises_every_note_of_the_set_defining_note_first(book):
+    said = _chat(book, "summarise my social skills notes")["text"]
+    assert said.startswith("5 notes match."), said
+    lines = [line for line in said.splitlines() if line.startswith("- ")]
+    assert lines[0].startswith("- [**The Complete Social Skills Guide**]"), said
+    for name in ("Ice Breakers", "Follow up on what people told", "Eye contact", "Small talk is a skill"):
+        assert name in said, (name, said)
+
+
+def test_where_you_landed_is_the_newest_decision(book):
+    said = _chat(book, "what do I know about the reporting service")["text"]
+    assert said.startswith("You changed your mind: you use Postgres, not MongoDB, for the reporting service."), said
+    assert "**Where you landed:** you decided to use MongoDB" not in said, said
+
+
+def test_a_one_line_note_summarised_alone_is_said_whole(book):
+    said = _chat(book, "summarise the reporting service")["text"]
+    assert not said.endswith(": ."), said
+    assert said.endswith("here it is whole: Changed my mind: we use Postgres, not MongoDB, for the reporting service."), said
+
+
+def test_an_idea_a_musing_or_a_pros_list_is_not_what_happened():
+    #: The month's lead said "idea: a bike route ... about 8 km; thinking about whether to move to a four day
+    #: week and pros: more time for running": a labelled idea, a weighing and a list label are no event (hub, 12-13).
+    notes = [
+        {"created_at": "2026-12-03T10:00", "content": "Sara raised a risk about the timeline."},
+        {"created_at": "2026-12-04T10:00", "content": "Thinking about whether to move to a four day week.\n\nPros: more time for running and baking\n\nCons: pay cut"},
+        {"created_at": "2026-12-05T10:00", "content": "Idea: a bike route along the river to work, about 8 km."},
+        {"created_at": "2026-12-06T10:00", "content": "Changed my mind: we use Postgres, not MongoDB, for the reporting service."},
+    ]
+    said = review_happened.happened(notes, [], "this month")
+    assert said == (
+        "This month: you changed your mind: you use Postgres, not MongoDB, for the reporting service; "
+        "Sara raised a risk about the timeline."
+    ), said

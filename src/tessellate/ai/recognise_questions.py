@@ -357,7 +357,8 @@ def days_question(text: str) -> tuple[str, str] | None:
 def offset_question(text: str) -> tuple[str, str, bool] | None:
     """(amount, unit, ago) for "what date is it in 3 weeks" or "what day was
     it 10 days ago", else None."""
-    found = _DATE_FROM_NOW.match(text)
+    #: "what's the date in 10 days" is "what is ..." (L-chat-480: it was read as a notes question).
+    found = _DATE_FROM_NOW.match(re.sub(r"^what[’']?s\b", "what is", text, flags=re.I))
     if not found:
         return None
     amount, unit, tail = (found.group(1), found.group(2), found.group(3)) if found.group(1) else (found.group(4), found.group(5), found.group(6))
@@ -601,3 +602,30 @@ STALE_TIME_WORD = lazy_compile(
 THAT_TIME_WORD = lazy_compile(r"\b(?:tonight|this (?:morning|afternoon|evening|weekend|week|month))\b", re.I)
 AT_THE_TIME_WORD = lazy_compile(r"\b(?:right now|at the moment|these days)\b", re.I)
 DROPPED_NOW_WORD = lazy_compile(r"^(?:now|today)\b,?\s+|\s+\b(?:today|currently)\b(?=\W|$)|^currently\s+|\s+now(?=[.!?]*$)", re.I)
+_ONE_WEEK_SAID = re.compile(r"\b(?:this|next|last|that) (?:coming )?week\b|\b(?:today|tomorrow|tonight|yesterday)\b", re.IGNORECASE)
+
+_CITES_DATE = re.compile(r"\b(?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today)\b", re.IGNORECASE)
+_AMOUNT_WORD = re.compile(r"\d (?:hours?|hrs?|minutes?|mins?|days?|km|miles?|kg|lbs?|pounds?|dollars?|euros?)\b|[£$€%]", re.IGNORECASE)
+
+
+def names_one_week(text: str) -> bool:
+    """True when `text` is written for one week or day ("this week", "today"), not as a habit."""
+    return bool(_ONE_WEEK_SAID.search(text or ""))
+
+
+def cites_a_date(text: str) -> bool:
+    """True when `text` cites a date: a day and month, a weekday, today or tomorrow."""
+    return bool(_CITES_DATE.search(text or ""))
+
+
+def names_an_amount(text: str) -> bool:
+    """True when `text` holds a money, percent, time or distance or weight figure."""
+    return bool(_AMOUNT_WORD.search(text or ""))
+
+
+_DAY_FIRST = lazy_compile(r"(?:on\s+)?(?:\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|next|this|tomorrow|today)[a-z]*\b)", re.I)
+
+
+def opens_on_day(body: str) -> bool:
+    """A body that opens on its day ("24 November", "on Friday") may take its label in front (L-chat-613)."""
+    return bool(_DAY_FIRST.match(body or ""))

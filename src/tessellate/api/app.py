@@ -1410,7 +1410,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
     # of that module's update machinery, so it moved to sit next to it.
 
     @app.get("/changelog", tags=["system"], dependencies=locked)
-    def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=0, ge=0, le=2000), cursor: str | None = paging.cursor_param()) -> dict:
+    def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=60, ge=0, le=2000), cursor: str | None = paging.cursor_param()) -> dict:
         """CHANGELOG.md, so "what changed?" is answerable inside the app.
 
         Behind the unlock like everything else. It was the one route outside
@@ -1439,6 +1439,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             # dict would be encoded on the event loop, and this one is 750 KB
             # (audit 2026-10-05, ARCH-25: 132 ms p50 a call).
             text = path.read_text(encoding="utf-8")
+            #: A default window of 60 lines (the About panel's own), `limit=0` for the whole file (2.9 MB: L-general-514).
             if not limit:
                 return JSONResponse({"markdown": text})
             # A window of `limit` lines from line `offset`, ended at the next entry or

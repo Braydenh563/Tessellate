@@ -8,6 +8,29 @@
   // embedded note wait the same way, and the bundles that carry answer-kit.js list
   // it first (`clickableResult` draws a card).
 
+  //: **One listener per kind on the host, not one per control per row** (L-general-507, 509: a row carried 15 and
+  //: a search repaint added 865). Controls file their handlers here; the host runs them from the target outwards,
+  //: stopping where one stops the event, as the browser did. A tag chip's hold rides one `wireLongPress` per host.
+  const rowHandlers = new WeakMap(), rowHosts = new WeakSet();
+  const ROW_EVENTS = ["click", "keydown", "change", "dragstart", "contextmenu", "remove-inline-image"];
+  const rowOn = (el, type, fn) => { const kinds = rowHandlers.get(el) || {}; rowHandlers.set(el, kinds); (kinds[type] ||= []).push(fn); };
+  function rowRun(event, host, type = event.type, ...rest) {
+    for (let el = event.target; el; el = el === host ? null : el.parentNode) {
+      for (const fn of rowHandlers.get(el)?.[type] || []) fn(event, ...rest);
+      if (event.cancelBubble) return event.stopImmediatePropagation();
+    }
+  }
+  function rowHost(host) {
+    if (rowHosts.has(host)) return;
+    rowHosts.add(host);
+    for (const type of ROW_EVENTS) host.addEventListener(type, (event) => rowRun(event, host));
+    wireLongPress(host, (event, point) => rowRun(event, host, "hold", point), { selector: "[data-row-hold]" });
+  }
+  //: The shared `chip` and `smallButton`, with their handlers filed on the row rather than on each control.
+  const chip = (text, cls, onClick, span = window.chip(text, cls)) => !onClick ? span : (span.classList.add("chip-interactive"), span.setAttribute("role", "button"), (span.tabIndex = 0),
+    rowOn(span, "click", onClick), rowOn(span, "keydown", (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onClick(e))), span);
+  const smallButton = (label, title, onClick, ghost, b = window.smallButton(label, title, null, ghost)) => (onClick && rowOn(b, "click", onClick), b);
+
   //: Brief 89: which add-tags chip a card draws. "add" is the empty note's
   //: "Add tags" (the edit form, cursor in the tags field), "more" the quiet
   //: "+ Tag" for a note with one or two tags, or with none but suggestions
@@ -199,7 +222,7 @@
             } else {
               await apiJson("/entries", {
                 method: "POST",
-                body: JSON.stringify({ content: text, parent_id: entry.id }),
+                body: JSON.stringify({ content: text, parent_id: entry.id, defer_filing: true }),
               });
               toast("Thread continued.");
             }
@@ -282,6 +305,8 @@
     const li = document.createElement("li");
     li.dataset.id = entry.id;
     if (rowEnterIds && rowEnterIds.size && !rowEnterIds.has(String(entry.id))) li.classList.add("row-enter");
+    //: `options.host`, the list or sheet the card goes into, runs its controls; else the card does.
+    rowHost(options.host || li);
     if (entry.id === linkSource) li.classList.add("link-source");
     // The phone's swipe underlays read their words from the row (`initRowSwipe`,
     // 10-responsive.css): what a swipe right and a swipe left will do to it.
@@ -331,7 +356,7 @@
       expand.title = open ? "Show less of this note" : "Show the whole note here";
       expand.setAttribute("aria-label", expand.title);
       expand.setAttribute("aria-expanded", String(open));
-      expand.addEventListener("click", (event) => {
+      rowOn(expand, "click", (event) => {
         event.stopPropagation();
         toggleRowExpanded(entry.id);
         //: A pointer press leaves no focus behind: kept, it held the row's
@@ -346,7 +371,7 @@
     // Rows view only (`.entry-list.is-rows`, checked live: the view can change
     // after this card was built), and not when the click landed on something
     // with its own job: a link, button, image, selected text, the checkbox.
-    li.addEventListener("click", (event) => {
+    rowOn(li, "click", (event) => {
       if (event.target.closest("a, button, input, textarea, .chip, img, .unlink")) return;
       if (window.getSelection()?.toString()) return; // a text selection, not a click
       // **In select mode the whole card is the checkbox.** Direct instruction:
@@ -383,7 +408,7 @@
       check.className = "select-check";
       check.checked = selectedIds.has(entry.id);
       check.setAttribute("aria-label", "Select this note");
-      check.addEventListener("change", () => {
+      rowOn(check, "change", () => {
         if (check.checked) selectedIds.add(entry.id);
         else selectedIds.delete(entry.id);
         // The card carries the selected look, so it has to follow the box
@@ -462,7 +487,7 @@
       entry.content_truncated ||
       textOnly.length > LONG_NOTE_CHARS ||
       textOnly.split("\n").length > LONG_NOTE_LINES);
-    if (isLong) content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0; // opened: scrolls in its card (467)
+    if (isLong) { content.classList.add("entry-long"); content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0; } // opened: scrolls in its card (467)
     // Mark the matched words while filtering, so it's obvious WHY a note is in
     // the list. Built with createElement/textContent rather than innerHTML, 
     // note text is user content and must never be parsed as markup.
@@ -496,7 +521,7 @@
       content.dispatchEvent(new Event("note-whole"));
     }, () => void (content.whole = null)));
     if (expandedNotes.has(entry.id) || expandedRows.has(entry.id)) content.fillWhole();
-    content.addEventListener("remove-inline-image", async (e) => {
+    rowOn(content, "remove-inline-image", async (e) => {
       e.stopPropagation();
       if (!(await confirmDialog("Remove this image from the note?"))) return;
       //: The PUT sends the whole text back, so it is built from the note `fullEntry` read, never the card's own row,
@@ -547,7 +572,8 @@
       more.className = "entry-more";
       const sayMore = () => (li.classList.contains("meeting-open") ? "Show the glance" : "Show the whole note");
       more.textContent = sayMore();
-      more.addEventListener("click", () => {
+      more.say = () => (more.textContent = sayMore());
+      rowOn(more, "click", () => {
         const open = li.classList.toggle("meeting-open");
         if (open) expandedNotes.add(entry.id);
         else expandedNotes.delete(entry.id);
@@ -569,16 +595,17 @@
       const toggle = document.createElement("button");
       toggle.type = "button";
       toggle.className = "entry-more";
-      const label = () =>
-        expandedNotes.has(entry.id) ? "Show less" : "Show more";
+      const label = () => (toggle.setAttribute("aria-expanded", String(expandedNotes.has(entry.id))), expandedNotes.has(entry.id) ? "Show less" : "Show more");
       toggle.textContent = label();
-      toggle.addEventListener("click", () => {
+      rowOn(toggle, "click", () => {
         if (expandedNotes.has(entry.id)) expandedNotes.delete(entry.id);
         else expandedNotes.add(entry.id);
         content.tabIndex = content.classList.toggle("entry-clamped", !expandedNotes.has(entry.id)) ? -1 : 0;
         fillContent();
         toggle.textContent = label();
         if (expandedNotes.has(entry.id)) content.fillWhole();
+        //: Rows view: the closed row holds the one-line clamp, so this press is the chevron's (owner bug, lane sm); Show less closes it.
+        if (li.closest("#entry-list.is-rows") && expandedRows.has(entry.id) !== expandedNotes.has(entry.id)) toggleRowExpanded(entry.id);
       });
       li.appendChild(toggle);
       // **Then check whether it was actually needed.** Reported: "a show
@@ -601,7 +628,7 @@
       // back off when the text was never clipped.
       content.unclip = () => {
         noteClampFit.unobserve(content);
-        content.classList.remove("entry-clamped");
+        content.classList.remove("entry-clamped", "entry-long");
         fillContent();
         toggle.remove();
       };
@@ -693,7 +720,7 @@
       if (options.actions && !entry.is_board) {
         categoryEl.draggable = true;
         categoryEl.title = `${entry.category}: click for options, or drag it onto a category in the sidebar`;
-        categoryEl.addEventListener("dragstart", (event) => {
+        rowOn(categoryEl, "dragstart", (event) => {
           event.dataTransfer.setData("text/x-memorymap-note", String(entry.id));
           event.dataTransfer.effectAllowed = "move";
         });
@@ -713,8 +740,8 @@
           event.stopPropagation();
           openCategoryChipMenu(categoryEl, entry);
         };
-        categoryEl.addEventListener("click", move);
-        categoryEl.addEventListener("keydown", (event) => {
+        rowOn(categoryEl, "click", move);
+        rowOn(categoryEl, "keydown", (event) => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             move(event);
@@ -749,7 +776,7 @@
         tagChip.setAttribute("aria-haspopup", "menu");
         //: The chip's own menu (INBOX 447 (4)): Show notes, Rename, Remove from
         //: this note. Right-click and the menu keys; a plain click still filters.
-        tagChip.addEventListener("contextmenu", (event) => {
+        rowOn(tagChip, "contextmenu", (event) => {
           event.preventDefault();
           event.stopPropagation();
           openTagChipMenu(tagChip, entry, tag, event.clientX, event.clientY);
@@ -757,8 +784,9 @@
         //: A hold on a phone is the same menu, and takes the hold away from the
         //: note's own menu (`rowMenuAtEvent` leaves `[data-chip-menu]` alone).
         tagChip.dataset.chipMenu = "tag";
-        wireLongPress(tagChip, (event, point) => openTagChipMenu(tagChip, entry, tag, point.x, point.y));
-        tagChip.addEventListener("keydown", (event) => {
+        tagChip.dataset.rowHold = "1";
+        rowOn(tagChip, "hold", (event, point) => openTagChipMenu(tagChip, entry, tag, point.x, point.y));
+        rowOn(tagChip, "keydown", (event) => {
           if (event.key !== "ContextMenu"&& !(event.key === "F10" && event.shiftKey)) return;
           event.preventDefault();
           event.stopPropagation();
@@ -789,7 +817,7 @@
       //: decision 5): "It mentions “exam”."
       const reason = entry.suggested_tag_reasons?.[tag];
       take.title = reason ? `Add tag ${tag}. ${reason}` : `Add tag ${tag}`;
-      take.addEventListener("click", (event) => {
+      rowOn(take, "click", (event) => {
         event.stopPropagation();
         answerTags(entry, { take: [tag] });
       });
@@ -803,7 +831,7 @@
       discard.className = "suggested-tag-dismiss";
       setLabel(discard, "ph:x");
       discard.title = `Dismiss: stop suggesting #${tag} for this note`;
-      discard.addEventListener("click", (event) => {
+      rowOn(discard, "click", (event) => {
         event.stopPropagation();
         answerTags(entry, { discard: [tag] });
       });
@@ -919,7 +947,7 @@
         unlink.className = "unlink";
         setLabel(unlink, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
         unlink.title = `Detach from “${doc.title}”: the note stays`;
-        unlink.addEventListener("click", async (event) => {
+        rowOn(unlink, "click", async (event) => {
           event.stopPropagation(); // the chip itself opens the document
           await api(`/documents/${doc.id}/notes/${entry.id}`, { method: "DELETE" });
           pushRoutePairUndo(`Detached from “${doc.title}”`, [`/documents/${doc.id}/notes`, "POST", { entry_id: entry.id }], [`/documents/${doc.id}/notes/${entry.id}`, "DELETE"], () => refreshEntries([entry.id]));
@@ -1085,28 +1113,15 @@
     li.appendChild(meta);
     noteMetaFit.observe(meta);
 
-    // "Why this result" is its own line under the note, not another chip in
-    // the meta lane. Measured: in the compact rows view that lane is a
-    // `fit-content(26rem)` track with `overflow-x: auto`, and a chip naming
-    // two signals pushed the date and the actions strip out of the visible
-    // box (57 to 84px past its right edge, `scratchpad/ui-sweeps/searchwhy.js`),
-    // which is the exact crowding `.entry-meta`'s own comment says that track
-    // was rebuilt to stop. A row of its own also says what it is: a reason for
-    // this note being in *this* list, which appears with a query and goes with
-    // it, rather than a permanent fact about the note like its category.
-    const why = whyThisResultChip(entry);
-    if (why) {
-      const line = document.createElement("div");
-      line.className = "entry-why";
-      line.appendChild(why);
-      li.appendChild(line);
-    }
-    //: The review queue's three answers (WORLD_CLASS_PLAN section 17, row 1),
-    //: a line of their own for the reason "why this result" is: they belong to
-    //: the `is:review` list and go with it, rather than sit on every card.
-    if (options.actions && !entry.is_board && entryNeedsReview(entry) && parseNoteQuery(noteSearch || "").flags.includes("review")) {
-      li.appendChild(noteReviewActions(entry));
-    }
+    searchLines(li, entry, options, meta);
+    //: **A row is handed back for the next query** (L-general-509): what a query draws in it is drawn again.
+    li.repaint = () => {
+      li.classList.toggle("row-enter", Boolean(rowEnterIds?.size && !rowEnterIds.has(String(entry.id))));
+      fillContent();
+      if (glance) li.classList.toggle("meeting-open", expandedNotes.has(entry.id) || searchHighlightTerms(entry.id).length > 0);
+      li.querySelector(":scope > .entry-more")?.say?.();
+      searchLines(li, entry, options, meta);
+    };
 
     // A note's own files, as attachment cards (INBOX 440 (2)). Before `meta`
     // (the category/date/pin/actions footer), not after, reported directly: a
@@ -1123,23 +1138,11 @@
       const linkRow = document.createElement("div");
       linkRow.className = "entry-links";
       for (const link of entry.links) {
-        // **A link is navigation, not content.** Measured on the busiest screen
-        // in the app: a card was 25px of its own note, 23px of metadata and 21px
-        // of link chips: and the chips were the loudest thing on it, filled and
-        // bold, each carrying the *whole first line of another note*. On a
-        // well-linked note the links were wider than the note and read first,
-        // which is §36B.3's "everything at equal weight" with the weights
-        // actually inverted.
-        //
-        // Clipped to a glanceable length, quiet by default, with the full text
-        // on hover for when the clip is not enough.
-        //: An image in the other note's first line is markdown a chip cannot
-        //: draw, and it showed as its raw `![...](...)` (owner's screenshot:
-        //: "Gary The Moss Monster :D ![Gary The Moss Monst..."). The picture
-        //: is dropped from the label; the words around it stay.
-        //: The preview is clipped by the server, so an image can arrive cut
-        //: in half (`![WallpaperEngineOverride_rand`, owner's screenshot) and
-        //: a heading with its `#`: both go, whole or truncated.
+        // **A link is navigation, not content.** Measured: a card was 25px of its note, 23px of metadata and
+        // 21px of link chips, filled and bold, each carrying another note's whole first line. Clipped to a
+        // glanceable length, quiet by default, the full text on hover.
+        //: An image in the other note's first line is markdown a chip cannot draw (it showed as raw `![...](...)`,
+        //: the owner's screenshot), and the server's clip can cut one, or a heading's `#`, in half: all go, words stay.
         //: **Plain words** (INBOX 474: a chip showed "[something](https://..."):
         //: the server clips at 60 characters, so a token arrives half open and
         //: the inline renderer printed it as typed. The last rule takes a `[`
@@ -1279,7 +1282,7 @@
           }
           items.push({ label: "ph:tag Kind and properties…", title: "What kind of link this is (Part of, Supports…) and its properties", run: () => openLinkTypeSheet(entry.id, link), group: "kind" });
           items.push({ label: "ph:link-break Remove the link", title: "Remove this link (undoable)", run: unlink, group: "remove" });
-          connection.appendChild(kebabMenu(items, `Actions for the link to ${label || "a note without a title"}`, { vertical: true }));
+          connection.appendChild(linkKebab(items, `Actions for the link to ${label || "a note without a title"}`));
         }
         linkRow.appendChild(connection);
       }
@@ -1306,7 +1309,7 @@
           : `+${hidden} more link${hidden === 1 ? "" : "s"}`;
         more.textContent = label();
         more.setAttribute("aria-expanded", "false");
-        more.addEventListener("click", (event) => {
+        rowOn(more, "click", (event) => {
           event.stopPropagation();
           const open = linkRow.classList.toggle("show-all");
           more.textContent = label();
@@ -1326,6 +1329,20 @@
   //: leaves the queue, with Undo); Refile is the Move to category sheet, and a
   //: move is a decision already; Split is Extract notes over the whole note,
   //: which needs the model, so it is disabled with the reason when it is off.
+  //: A link's ⋯ is a stub until pressed (`kebabMenu(null)`, as the model cards): built, it was 12 listeners a link.
+  function linkKebab(items, named) {
+    const menu = (rows) => kebabMenu(rows, named, { vertical: true });
+    const stub = menu(null);
+    stub.rowMenu = { items, ariaLabel: named };
+    rowOn(stub.firstElementChild, "click", (event) => {
+      event.stopPropagation();
+      const real = menu(items);
+      stub.replaceWith(real);
+      real.firstElementChild.click();
+    });
+    return stub;
+  }
+
   function noteReviewActions(entry) {
     const row = document.createElement("div");
     //: `.night-questions-row` is the wrapping line of small buttons this is.
@@ -1461,6 +1478,16 @@
     return notesSpanMemo.many;
   }
 
+  //: "Why this result" is a line of its own under the meta lane, not a chip in it: a chip naming two signals pushed the
+  //: date and actions 57 to 84px out of the rows view's lane (`scratchpad/ui-sweeps/searchwhy.js`). With it the review
+  //: queue's answers (WORLD_CLASS_PLAN section 17), which go with `is:review`. Drawn again for a reused row (`li.repaint`).
+  function searchLines(li, entry, options, meta) {
+    for (const old of li.querySelectorAll(":scope > .entry-why, :scope > .entry-review")) old.remove();
+    const lines = [whyThisResultChip(entry)].filter(Boolean).map((why) => Object.assign(document.createElement("div"), { className: "entry-why" }).appendChild(why).parentNode);
+    if (options.actions && !entry.is_board && entryNeedsReview(entry) && parseNoteQuery(noteSearch || "").flags.includes("review")) lines.push(noteReviewActions(entry));
+    meta.after(...lines);
+  }
+
   // The words worth highlighting in a result, operators aren't text to find.
   //: With no filter typed, the note a finder result opened keeps the finder's words marked.
   function searchHighlightTerms(id = null) {
@@ -1478,23 +1505,12 @@
     menu.className = "action-menu hidden";
     menu.setAttribute("role", "menu");
 
-    //: Same square-kebab rule as `kebabMenu` below: this is the *other* ⋯
-    //: builder (note cards, built lazily on first open), and a rule applied to
-    //: one of two implementations of the same control is how they drift.
-    //:
-    //: **And they had.** Reported: "the ellipse kebab icons in the notes on the
-    //: your notes tab are not centred." `kebabMenu` draws `ph:dots-three`; this
-    //: one drew the literal character `⋯` (U+22EF), and a text glyph is placed
-    //: on the *font's* baseline inside a 19.2px line box centred in a 28px
-    //: button: U+22EF sits at the em box's midline, which is above the line
-    //: box's optical centre, so the dots rode high. No amount of flex centring
-    //: fixes that: the box is centred correctly and the glyph is not centred
-    //: within the box. The icon font's own glyph is drawn to fill its box, so
-    //: using the same icon as the other builder fixes the centring and the
-    //: drift in one go.
+    //: The icon font's `ph:dots-three`, as `kebabMenu` draws: the text glyph U+22EF sat on the font's
+    //: baseline and rode high in its 28px button ("the ellipse kebab icons ... are not centred").
     const opener = smallButton("ph:dots-three", "More actions", async () => {
       //: Built now, and given the card rows (Copy, Move, Add to tray) as `kebabMenu` gives them.
-      filled ||= ensureModule("entryMenu").then((ok) => ok && (fillEntryMenu(menu, entry), true));
+      //: The rows and their arrow keys arrive together, on first open (L-general-507: a listener per card).
+      filled ||= ensureModule("entryMenu").then((ok) => ok && (fillEntryMenu(menu, entry), wireMenuKeyboard(menu, opener), true));
       if (!(await filled)) return ((filled = null), lazyLoadFailed());
       window.objKebabRows?.(menu);
       // The phone's action sheet, as `kebabMenu` opens (`openKebabSheet`).
@@ -1516,8 +1532,6 @@
     // (it carries the aria state and a tab stop); the rows are `fillEntryMenu`
     // (entry-menu.js, lazy), awaited by the opener so `openActionMenu` finds a first item.
     let filled = null;
-
-    wireMenuKeyboard(menu, opener);
 
     wrap.append(opener, menu);
     return wrap;

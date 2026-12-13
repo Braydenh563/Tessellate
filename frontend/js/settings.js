@@ -115,7 +115,9 @@ onSurface("notes", () => {
   $("category-list")?.addEventListener("click", (event) => nearestScrollParent.reveal(event.currentTarget.querySelector('li[aria-current="true"]')));
 });
 
-function showSettingsSection(name) {
+//: `settle`: the first match of a settings search (`showFirstSettingsMatch`) paints the pane first; what is not on its face (the back/forward
+//: entry, the job-run lines) runs two frames on, if that pane is still the one shown; the pane's selects are enhanced before its first frame, so none shows native (L-ui-modernisation-455).
+function showSettingsSection(name, settle = false) {
   //: Each pane is a surface of its own, built on its first visit (L675).
   surfaceBuild(`settings-${name}`);
   //: The companion's one-time nudge (avatars.js) may show when Appearance
@@ -125,7 +127,7 @@ function showSettingsSection(name) {
   if (name === "help") renderTourReplay();
   //: Help's topics (about 2,100 nodes, from the Guide's own table, settings-find.js) are
   //: drawn when Help is shown or Settings is searched (filterSettings), not on every open; `?.` covers a bundle that failed to load.
-  if (name === "help") window.renderHelpTopics?.();
+  if (name === "help") window.renderHelpTopics?.(true);
   //: Reported: reopening Settings lands on Models "but the scroll doesn't
   //: reset", so the first section opened halfway down. The section's own
   //: scrolling ancestor goes back to the top whenever the section changes.
@@ -136,7 +138,7 @@ function showSettingsSection(name) {
   //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
   setTimeout(() => {
     const jump = document.getElementById("settings-jump");
-    if (jump) echoSettingsPaneTitle(jump);
+    if (jump) window.echoSettingsPaneTitle?.(jump);
   }, 0);
   // Part of the same back/forward stack every tab and sub-tab already lives
   // in (app.js's tabHistory): asked for directly. Safe to call on every
@@ -144,7 +146,7 @@ function showSettingsSection(name) {
   // nothing actually changed and while a back/forward move is in progress
   // (tabHistory.navigating), the same guard showNotesSection already relies
   // on for Notes' own sub-tabs.
-  recordTabVisit("settings", name);
+  if (!settle) recordTabVisit("settings", name);
   for (const section of SETTINGS_SECTIONS) {
     $(`settings-${section}`).classList.toggle("hidden", section !== name);
   }
@@ -169,7 +171,12 @@ function showSettingsSection(name) {
   fillSettingsSection(name);
   //: The "Last run" lines on this section's controls, and the Background jobs
   //: overview (INBOX 438): one fetch fills every line on the page.
-  refreshJobRuns();
+  if (!settle) return refreshJobRuns();
+  afterFrames(() => {
+    if (currentSettingsSection !== name) return;
+    recordTabVisit("settings", name);
+    refreshJobRuns();
+  }, 2);
 }
 
 
@@ -241,6 +248,7 @@ async function openSettingsModal(section = "models", scrollToId = null) {
     await ensureModule("settingsControls");
   }
   $("settings-modal").classList.remove("hidden");
+  $("settings-modal").dispatchEvent(new Event("panel-open", { bubbles: true })); // minimised: the pill gives it back (panel-movable.js)
   document.body.classList.add("settings-open");
   for (const select of $("settings-modal").querySelectorAll("select")) if (!select.closest(".settings-section")) enhanceSelect(select);
   // Runs on open rather than once at load: several sections are built
@@ -476,9 +484,9 @@ function repaintThemeAtOnce(apply) {
   const root = document.documentElement;
   root.classList.add("theme-switching");
   apply(), document.dispatchEvent(new Event("appearance-changed")); // boards re-render on it (whiteboard-clipboard.js)
-  //: Force the new custom properties to be computed while the suppression is
-  //: still on, so no transition can be started from the old values.
-  void getComputedStyle(root).backgroundColor;
+  //: No read here (L-general-502: a getComputedStyle flush was 50 to 227 ms forced at 4x): the
+  //: class and the new values are written in the same task, so the first style pass sees both and
+  //: no transition starts from the old values.
   //: Two frames: one for the browser to paint the new colours, one to be sure
   //: that paint has happened before transitions are allowed back. Removing it
   //: in the first frame re-arms them against values that have not landed yet,
