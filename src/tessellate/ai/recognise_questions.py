@@ -629,3 +629,25 @@ _DAY_FIRST = lazy_compile(r"(?:on\s+)?(?:\d|(?:mon|tue|wed|thu|fri|sat|sun|jan|f
 def opens_on_day(body: str) -> bool:
     """A body that opens on its day ("24 November", "on Friday") may take its label in front (L-chat-613)."""
     return bool(_DAY_FIRST.match(body or ""))
+
+
+#: Here, not in notebook_stats: the composer's Guide asks it, and this module is already in its reach
+#: (tests/test_composer_boundary.py counts the composer's non-composer imports).
+#: "Stats" is the subject only when it is the thing asked for: "statistics",
+#: "show my stats", "notebook stats". A noun after it ("the stats exam",
+#: "statistics lecture") or a when/where/who lead is a question about a note
+#: (audit 1110 F2), and "show my statistics" is the overview (conv-1110).
+_STATS_SUBJECT = re.compile(
+    r"^(?:(?:please|can you|could you|will you|just|hey|ok|okay|so)\s+)*"
+    #: "can I see more statistics", "show me more stats" (the owner, 2026-12-13): more of the figures, the overview.
+    r"(?:(?:can|could|may) i (?:see|get|have)\s+|i(?:'d| would) like(?: to see)?\s+|i want(?: to see)?\s+)?"
+    r"(?:(?:show|open|give|see|tell|get|display|pull up|bring up)(?: me)?\s+)?"
+    r"(?:what(?:'s| is| are)\s+)?"
+    r"(?:(?:my|the|our|your|notebook|note|notes|writing|overall|general|all|some|a|few|quick|more|full)\s+)*"
+    r"stat(?:istic)?s"
+    r"(?:\s+(?:please|now|page|overview|summary|again|so far|today|for me|of my notes|of my notebook))*$"
+)
+
+
+def stats_is_subject(text: str) -> bool:
+    return bool(_STATS_SUBJECT.match(text.strip().rstrip("?!. ")))

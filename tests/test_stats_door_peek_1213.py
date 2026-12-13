@@ -65,9 +65,10 @@ def test_a_statistics_ask_is_the_overview_with_the_statistics_panel(ai_client, f
 
 @pytest.mark.parametrize("question", ["statistics lecture notes", "find my stats exam", "when is the stats exam"])
 def test_a_note_about_statistics_is_still_a_question_about_notes(question):
-    from tessellate.ai import notebook_stats
+    #: The recogniser moved to recognise_questions (the composer's import boundary); the rule is unchanged.
+    from tessellate.ai import recognise_questions
 
-    assert not notebook_stats.stats_is_subject(question)
+    assert not recognise_questions.stats_is_subject(question)
 
 
 def test_a_notebook_chart_in_chat_carries_a_door_to_statistics():

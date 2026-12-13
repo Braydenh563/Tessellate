@@ -108,9 +108,9 @@ def answer(session: Session, typed: str) -> str | None:
     if len(question) > 140 or not _FRAMED.match(question) or _NOTES_COMPARE.search(question):
         return None
     #: "Can I see more statistics" asks for the figures, not how to read them (the owner, 2026-12-13).
-    from tessellate.ai import notebook_stats
+    from tessellate.ai.recognise_questions import stats_is_subject
 
-    if notebook_stats.stats_is_subject(question.lower()):
+    if stats_is_subject(question.lower()):
         return None
     #: A time named ("how should I spread my tasks this week") is the person's days, never the app's (z57).
     from tessellate.ai import when

@@ -290,9 +290,9 @@ def _find_by_head(text: str) -> dict | None:
 
 def _asks_stats(text: str) -> bool:
     """"Show my stats" is the notebook's figures, not a find for the word "stats" (the owner, 2026-12-13)."""
-    from tessellate.ai import notebook_stats
+    from tessellate.ai.recognise_questions import stats_is_subject
 
-    return notebook_stats.stats_is_subject(text.lower())
+    return stats_is_subject(text.lower())
 
 
 def _sums_money(text: str) -> bool:
