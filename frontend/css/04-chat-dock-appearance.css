@@ -2149,7 +2149,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   /* A stack row's control can be tall (a list, a block of cards) and keeps
      its flex row and its top: the name's line is one control tall with the
      words centred in it, so they share the control's first line. */
-  .setting-row-stack > .setting-label > :first-child {
+  .setting-row-stack > .setting-label > :where(span):first-child {
     display: flex;
     align-items: center;
     min-height: var(--control-h-lg);
