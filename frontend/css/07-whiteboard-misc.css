@@ -14287,6 +14287,12 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
   .dock .dock-identity > h3 {
     flex: 0 1 auto;
   }
+  /* The '?' sits in the identity after its title (DESIGN.md "A help '?'"), so the
+     identity's floor is a word of the two-line title plus the '?': at `min-width: 0`
+     it was 14px at 390 and the '?' sat under Sort and view (touch.js, Lib Boards). */
+  .dock[data-dock-name="library-boards"] .dock-identity {
+    min-width: min-content;
+  }
   .dock[data-dock-name="library-boards"] .dock-identity > h2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
