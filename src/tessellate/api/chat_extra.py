@@ -80,7 +80,8 @@ def _goals(session: Session) -> list[dict]:
 
 def _reminders(session: Session) -> list[dict]:
     rows = reminder_repo.every(session, include_done=True, limit=300)
-    return [{"id": r.id, "text": r.text, "due_at": r.due_at, "done": r.done, "entry_id": r.entry_id, "priority": r.priority} for r in rows]
+    return [{"id": r.id, "text": r.text, "due_at": r.due_at, "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
+             "created_at": r.created_at, "done_at": r.done_at} for r in rows]
 
 
 _PATTERNS = re.compile(
