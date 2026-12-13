@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9729, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14042, test files 4170, tests 29110, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9729, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14042, test files 4171, tests 29111, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9729)
 
@@ -6171,13 +6171,13 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:400 |
+| `gcCollectNodes` | frontend/js/graph-canvas-frame.js:398 |
 | `gcDraw` | frontend/js/graph-canvas-frame.js:85 |
-| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:258 |
+| `gcDrawEdges` | frontend/js/graph-canvas-frame.js:256 |
 | `gcInkAlpha` | frontend/js/graph-canvas-frame.js:39 |
 | `gcInkFloor` | frontend/js/graph-canvas-frame.js:49 |
 | `gcLineInk` | frontend/js/graph-canvas-frame.js:66 |
-| `gcOverEdges` | frontend/js/graph-canvas-frame.js:240 |
+| `gcOverEdges` | frontend/js/graph-canvas-frame.js:238 |
 | `gcSetStroke` | frontend/js/graph-canvas-frame.js:22 |
 
 ### frontend/js/graph-canvas-legend.js (16)
@@ -35909,7 +35909,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29110)
+## Tests (29111)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37770,6 +37770,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_graph_focus_exit.py | 2 |
 | tests/test_graph_focus_named_l32.py | 5 |
 | tests/test_graph_frame_budget_l37.py | 11 |
+| tests/test_graph_frame_cost_l81.py | 1 |
 | tests/test_graph_furniture_1029b.py | 5 |
 | tests/test_graph_gfix_1212.py | 10 |
 | tests/test_graph_glide.py | 2 |
