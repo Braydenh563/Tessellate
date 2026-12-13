@@ -32,7 +32,7 @@ from tessellate.ai import (
     validate,
 )
 from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_degrade, chat_extra, chat_held, chat_layout, chat_turn_kind
+from tessellate.api import chat_degrade, chat_extra, chat_held, chat_layout, chat_service_parts, chat_turn_kind
 from tessellate.ai import chat_directives
 from tessellate.core import activity, deps, model_gate, private_turn
 from tessellate.core.config import user_now
@@ -611,7 +611,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     with chat_directives.scope(held):
         req = _stream_request(body, session)
     req.bare = answer_brevity.bare(shapes)
-    lines = answer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req)
+    lines = chat_service_parts.run(req, body, held, _stream_request, _interactive_lines) or (answer_brevity.shaped(_answer_lines(req), shapes) if shapes else _answer_lines(req))
     lines = private_turn.stepped(chat_directives.stepped(lines, held), body.private)
     return _stop_when_gone(req, chat_held.shaped(lines, held, said))
 

@@ -376,7 +376,10 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     if not _app_answers(req, ollama_running):
         #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
         #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.
-        return None if req.skill or req.body.note_ids else chat_extra.open_events(req.session, question)
+        if req.skill or req.body.note_ids:
+            return None
+        #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
+        return chat_extra.record_events(req.session, question, now=user_now(deps.get_config()).replace(tzinfo=None)) or chat_extra.open_events(req.session, question)
     if not req.skill:
         found = _this_note_events(req) or _extra_events(req, follow)
         if found is not None:
