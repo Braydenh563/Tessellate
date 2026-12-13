@@ -72,7 +72,7 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
     for a topic asked about as a whole, its notes by keyword and by tag."""
     from tessellate.ai import composer_overview
 
-    extra = _picture_notes(session, composer.subject_terms(question))
+    extra = _picture_notes(session, composer.subject_terms(question)) + _decision_notes(session, question)
     subject = composer_overview.topic(question)
     if subject:
         #: The notes filed under the subject (its category, its tag) come first:
@@ -91,6 +91,18 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
     if subject and kept and len(out) > len(kept):
         kept[0]._overview_pool = (len(out), len(kept))  # noqa: SLF001  # read by `_chat_payload`
     return kept
+
+
+#: "what did I decide about the reporting service": the note that reverses a decision need not say
+#: "decide" ("Changed my mind: we use Postgres"), and the search wanted every word (L-chat-485).
+_DECISION_ASKED = re.compile(r"\b(?:decid(?:e|ed|ing)|decisions?|settled? on|cho(?:ose|se|sen)|choice)\b", re.I)
+
+
+def _decision_notes(session: Session, question: str) -> list:
+    """For a decision question, every note naming its subject, so the composer's supersede sees the newest."""
+    terms = [t for t in composer.subject_terms(question) if not _DECISION_ASKED.fullmatch(t)] if _DECISION_ASKED.search(question) else []
+    hits = search_manager.keyword_search(session, " ".join(terms), limit=OVERVIEW_LIMIT) if terms else []
+    return [e for e in hits if _holds_every(e.content, terms)]
 
 
 def _merged(session: Session, entries: list, extra: list, scope: str) -> list:
