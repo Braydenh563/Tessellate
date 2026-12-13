@@ -439,16 +439,18 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool) -> bool:
     """A notes ask the reader would answer short of what it says, left to the composer's own readers. On either
     surface: what notes say, and a count in each category or tag. On Ask, whose composer readers answer a
     plain notes ask (Chat's is the reader's rows, tests/test_composer_records_l631.py; hub 2026-12-13): a word
-    before "notes" it cannot place ("my 2 latest baking notes", "sum up my biology notes"), a subject or a tag, category or word filter with nothing a query adds
-    ("notes tagged baking", "how many notes are tagged work", "notes mentioning Lisbon"), a bare "notes" and
-    nothing else ("what does mulch mean in my notes": a measure needs a group to be one), or a table that is a
+    before "notes" it cannot place ("my 2 latest baking notes", "sum up my biology notes"), a subject or a tag,
+    category or word filter with nothing a query adds ("notes tagged baking", "how many notes are tagged work",
+    "notes mentioning Lisbon"), a bare "notes" and nothing else ("what does mulch mean in my notes": a measure needs a group to be one), or a table that is a
     kind of note."""
     if src.name != "notes":
         return False
     if _SAYS.search(question) or (_counted_by_group(q) and _EACH.search(question)):
         return True
-    if not ask:
-        return False
+    return ask and _left_on_ask(question, q, src)
+
+
+def _left_on_ask(question: str, q: Query, src: Source) -> bool:
     if _unplaced(question, src) or _KIND_TABLE.search(question) or _counted_by_group(q):
         return True
     laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)

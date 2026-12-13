@@ -75,11 +75,16 @@ def _records(session: Session, result: dict, said: str) -> dict | None:
     """The block for a records answer (`composer_query.published`, L-chat-634), the same with a model on or off."""
     if _MD_TABLE.search(said):
         return None  # said as a table already: no second one
-    if len(groups := [g for g in result.get("groups") or [] if isinstance(g, dict)]) >= _AT_LEAST:
-        return _groups_table(result, groups)
+    groups = [g for g in result.get("groups") or [] if isinstance(g, dict)]
+    if groups:
+        return _groups_table(result, groups) if len(groups) >= _AT_LEAST else None
+    return _rows_block(session, result)
+
+
+def _rows_block(session: Session, result: dict) -> dict | None:
     rows = [r for r in result.get("rows") or [] if isinstance(r, dict)]
     columns = [c for c in result.get("columns") or [] if isinstance(c, dict) and c.get("key")]
-    if len(rows) < _AT_LEAST or groups:
+    if len(rows) < _AT_LEAST:
         return None
     if ids := _card_ids(result, columns, rows):
         return _cards_of(session, ids)
