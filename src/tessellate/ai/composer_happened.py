@@ -14,6 +14,7 @@ import re
 
 from tessellate.ai import composer_subject, realise, recognise
 from tessellate.ai.common_words import WORDS
+from tessellate.ai.composer_ask import _stem
 from tessellate.core.lazyre import lazy_compile
 
 _DECIDED = lazy_compile(r"\b(?:decided|decision|chose|agreed|settled on|going with|changed (?:my|our) mind|moves? to|moved to)\b", re.I)
@@ -33,7 +34,8 @@ _CLAUSES = 4
 def _name(word: str) -> bool:
     """A person's or a thing's own name ("Dana", "Postgres"): no everyday word, no month or day."""
     low = word.lower()
-    return low not in WORDS and low not in _CALENDAR
+    #: "Thinking" opens a sentence; it is "think", an everyday word, not a name (test_composer_leftovers_1029c).
+    return low not in WORDS and _stem(low) not in WORDS and low not in _CALENDAR
 
 
 def _sentences(content: str) -> list[str]:

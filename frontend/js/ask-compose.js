@@ -858,7 +858,8 @@
   async function renderAskFollowups(question, answer, given = null) {
     const strip = $("ask-followups");
     if (!strip) return;
-    given = given || askOfferAsks;
+    //: A composed answer's own next questions and its "ask" offer are one list: `[]` once hid the offer (2026-12-13).
+    given = given?.length ? [...new Set([...given, ...(askOfferAsks || [])])].slice(0, 4) : askOfferAsks || given;
     askOfferAsks = null;
     strip.replaceChildren();
     strip.classList.add("hidden");
@@ -881,17 +882,14 @@
     label.className = "muted answer-grounding-label";
     label.textContent = "Next:"; //: Chat's word too (L-chat-547)
     strip.appendChild(label);
-    for (const pick of picks) {
-      //: The hint is the chip's title; `chip`'s second argument is its class,
-      //: and the sentence once went there, as seven class names.
-      const next = chip(pick, "", () => {
-        askTrailPending = [...askTrail, conversation.length - 1];
-        $("question").value = pick;
-        askQuestion(pick);
-      });
-      next.title = "Ask this next, keeping the answer above as context";
-      strip.appendChild(next);
-    }
+    const ask = (pick) => {
+      askTrailPending = [...askTrail, conversation.length - 1];
+      $("question").value = pick;
+      askQuestion(pick);
+    };
+    //: The hint is the chip's title; `chip`'s second argument is its class, and the sentence once went there.
+    for (const pick of picks) strip.appendChild(Object.assign(chip(pick, "", () => ask(pick)), { title: "Ask this next, keeping the answer above as context" }));
+    window.AnswerKit.askableQuotes($("ai-answer"), picks, ask);
     strip.classList.remove("hidden");
     $("ask-answer-foot")?.classList.remove("hidden");
   }

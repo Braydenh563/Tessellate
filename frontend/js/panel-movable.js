@@ -914,7 +914,7 @@
   //: was not enough: a modal dialog keeps the page inert, so nothing beside a docked panel
   //: could be used. It is re-opened non-modal at the end of the gesture (or when it shows
   //: again at a stored place) and modal again once put back in the middle; Escape still
-  //: closes it while the focus is in it. Non-modal it is a top-layer popover (L-ui-modernisation-458).
+  //: closes it while the focus is in it. Non-modal it is a top-layer popover (L-ui-modernisation-463).
   function panelModalSync(panel, st) {
     const host = panel.closest("dialog");
     if (!host || !host.open || PANEL_MIN.has(host)) return;

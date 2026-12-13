@@ -1044,14 +1044,18 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
         out.lines.append(line)
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
         return True
-    #: The thing, never the doing asked with it: "a temperature for bake lasagne" (L-chat-478).
-    subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)\s+)+", "", " ".join(_flat(ask.subject, _AUX | _SELF))) or stems[0]
-    missing = slot.noun.format(unit=ask.unit or "")
+    return _say_missing(out, slot.noun.format(unit=ask.unit or ""), ask, near, stems)
+
+
+def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
+    """No note holds the value: say so, with the nearest note when one names the thing, and the thing never its doing ("for bake lasagne", L-chat-478 and 620)."""
+    flat = " ".join(_flat(ask.subject, _AUX | _SELF))
+    subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+|$))+", "", flat)
     if not near:
-        out.lines.append(f"I found no note about {subject}, so I have no {missing} to give.")
+        out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give.")
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
-    line = f"Your notes do not say a {missing} for {subject}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
+    line = f"Your notes do not say a {missing}{f' for {subject}' if subject else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
     return True

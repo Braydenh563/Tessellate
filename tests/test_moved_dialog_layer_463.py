@@ -1,7 +1,7 @@
 """Source text: the reopen and close paths are run in node against a recording dialog,
 sliced out of panel-movable.js; the geometry was measured in the running app.
 
-L-ui-modernisation-458: a dragged native dialog drew under the page.
+L-ui-modernisation-463: a dragged native dialog drew under the page.
 
 `panelModalSync` re-opens a moved dialog non-modal so the app beside it can be
 used. `show()` leaves the top layer: measured at 1280 with the delete-space

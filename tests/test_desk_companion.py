@@ -482,7 +482,10 @@ def test_the_settings_switch_with_a_question_mark_gives_way_to_it():
     524.7px wide in a 263.6px one; the "?" fell to its own line."""
     css = (ROOT / "frontend" / "css" / "settings-controls-lazy.css").read_text(encoding="utf-8")
     rule = css[css.index("#settings-modal .help-head > .check-row {") :][:120]
-    assert "flex: 1 1 0" in rule and "min-width: 0" in rule
+    #: The owner, 2026-12-13: a '?' sits right after its words, so the label is
+    #: as wide as its words (`flex: 0 1 auto`), not the row (`1 1 0`); what this
+    #: guards, that it shrinks and wraps rather than push the "?" off, is kept.
+    assert re.search(r"flex: [01] 1 (?:0|auto);", rule) and "min-width: 0" in rule
 
 
 # --- INBOX 1620: shown, on a monitor that is there, a tool window ---------------------

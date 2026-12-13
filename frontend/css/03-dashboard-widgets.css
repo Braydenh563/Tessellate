@@ -3987,11 +3987,11 @@ button.answer-figure-open {
   margin-left: var(--space-2);
 }
 
-/* Last in the row (see index.html) so this pushes only itself to the far
-   end instead of the whole row, putting it in the card's top-right corner
-   regardless of how many controls sit before it at a given width. */
+/* No `margin-left: auto`: the '?' sits right after the words it explains,
+   wherever it is (the owner 2026-12-13, L-ui-modernisation-458; DESIGN.md "A
+   help '?'"). Pushed to the far end of a wide row it read as belonging to the
+   control there, and the same rule threw it 600px from its heading in Settings. */
 .graph-help-toggle {
-  margin-left: auto;
   /* Its one size everywhere is `button.graph-help-toggle` in
      07-whiteboard-misc.css, which outscores `button.small`'s padding. */
   padding: 0;
@@ -4012,11 +4012,8 @@ button.answer-figure-open {
    rendered as 32px circles (rounded squares since 2026-10-10, above), while the Settings hint toggle rendered 43x28
    with a 9.8px radius (a wide rounded rect, photographed in the report) and
    the whiteboard's help button was a third shape again. The size/shape half
-   of the recipe is shared here; `margin-left: auto` deliberately stays
-   above, on `.graph-help-toggle` alone, because pushing the button to the
-   end of the row is a *toolbar* behaviour, doing it to the Settings one
-   would fling it to the far edge of the row, away from the label it
-   explains. */
+   of the recipe is shared here; no '?' is pushed to the end of its row
+   (DESIGN.md "A help '?'"). */
 .setting-hint-toggle,
 #wb-help-btn {
   width: 2rem;

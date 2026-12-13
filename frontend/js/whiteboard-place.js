@@ -232,7 +232,8 @@
   async function wbCloneConnect(dirName, at = null) {
     //: **Not on a map** (L-mindmap-34): a tree grows by its branches, so the selection stays and the toast says how.
     if (wbIsMap()) {
-      toast("A mind map does not copy and join. Tab adds a child, Enter a sibling.");
+      //: Enter only adds a sibling from a selected topic; while typing it is a line break, so the canvas words are used.
+      toast("A mind map does not copy and join. Tab adds a child, Enter a sibling to the selected topic.");
       return;
     }
     const source = wbCloneSource();
