@@ -40,7 +40,7 @@ from tessellate.ai import composer, composer_casing, composer_doings, composer_d
 from tessellate.ai import composer_ages, composer_answer, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
-from tessellate.ai import composer_credit, composer_each, composer_label, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
+from tessellate.ai import composer_credit, composer_each, composer_label, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
 from tessellate.ai import composer_digest_chips, composer_digest_cues, recognise as recogniser, recognise_questions
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
@@ -1011,11 +1011,11 @@ def _person_asked(asked: str, names: set[str], views: list) -> str:
 
 
 def _looked_up(out: _Out, asked: str, question: str, views: list, today: date) -> bool:
-    """An abbreviation, a slot, an amount or a computed day said (True)."""
+    """An abbreviation, a slot, an amount or a computed day said (True); money by its kind first (L-chat-498)."""
     abbr = glossary.asked(question)
     if abbr and _stands_for(out, abbr, views, today):
         return True
-    return _exact_lookup(out, asked, question, views, today)
+    return composer_money_kind.answer(out, question, views, today) or _exact_lookup(out, asked, question, views, today)
 
 
 def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date) -> bool:
