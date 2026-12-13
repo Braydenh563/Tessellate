@@ -145,10 +145,20 @@
     spaceDeleteCount.loaded = false;
     const spaceName = spacesCache.find((s) => s.id === id)?.name || "";
     $("space-delete-confirm-label").textContent = `Type “${spaceName}” to confirm`;
+    //: **An empty space has no contents to choose about** (INBOX 2026-12-13): the choice hides
+    //: and the button is a plain delete, undoable (the server keeps an empty space's restore).
+    const fateLabel = document.querySelector('label[for="space-delete-fate"]');
     const sync = () => {
-      $("space-delete-submit").textContent = fate.value ? "Move and delete space" : "Delete space and contents";
+      const empty = spaceDeleteCount.loaded && spaceDeleteCount.empty;
+      if (empty) fate.value = "";
+      const shell = fate.closest(".select-shell") || fate;
+      //: The opener held the focus; a hidden one would drop it to the page.
+      if (empty && (shell.contains(document.activeElement) || document.activeElement === document.body)) $("space-delete-submit").focus();
+      shell.hidden = empty;
+      if (fateLabel) fateLabel.hidden = empty;
+      $("space-delete-submit").textContent = empty ? "Delete space" : fate.value ? "Move and delete space" : "Delete space and contents";
       //: The destructive option says so, and asks for the name (Z20, 1031).
-      purge.hidden = !!fate.value;
+      purge.hidden = !!fate.value || empty;
       $("space-delete-confirm-label").hidden = !spaceDeleteNeedsName();
       confirmBox.hidden = !spaceDeleteNeedsName();
     };
@@ -156,15 +166,16 @@
     sync();
     $("space-delete-submit").onclick = spaceDeleteSubmit;
     $("space-delete-dialog").showModal();
-    //: The select is rebuilt by enhanceSelect: its opener takes focus.
-    (fate.closest(".select-shell")?.querySelector(".select-opener") || fate).focus();
+    //: Its opener takes focus (`focusSelect`, DESIGN.md): a plain focus landed on the native
+    //: select a tick before the shared observer wrapped it, which dropped the focus to the page.
+    focusSelect(fate);
     apiJson(`/spaces/${encodeURIComponent(id)}/counts`).then((c) => {
       spaceDeleteCount.loaded = true;
-      spaceDeleteCount.empty = !c.notes && !c.documents;
+      spaceDeleteCount.empty = c.empty === true;
       sync();
       const part = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
       const text = `${part(c.notes, "note")}, ${part(c.documents, "document")}`;
-      count.textContent = `In this space: ${text}.`;
+      count.textContent = c.empty ? "This space is empty." : `In this space: ${text}.`;
       wipe.textContent = `Delete everything in it (${text})`;
     }).catch(() => { count.textContent = ""; });
   }

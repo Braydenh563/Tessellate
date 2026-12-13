@@ -2631,6 +2631,14 @@ kbd {
 .select-menu.action-menu-escaped {
   min-width: 0;
 }
+/* An escaped list inside a dialog is a manual popover (menus.js, INBOX 2026-12-13): the top
+   layer, so no glass or moved dialog contains it. The browser's popover defaults centre it
+   (`inset: 0`, `margin: auto`) and paint it in system colours; `place()` owns its corner. */
+.action-menu-escaped[popover] {
+  inset: auto;
+  margin: 0;
+  color: inherit;
+}
 /* **One menu row, everywhere.** Reported: "make the documents ellipse kebab
    button dropdown menu the same ui style as the one in the chat tab", with
    both screenshots side by side. The difference was never the panel -- that
