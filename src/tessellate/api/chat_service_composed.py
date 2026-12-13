@@ -150,7 +150,7 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     result, follow = _not_again(answer, follow, restated, req)
     from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
 
-    composer_extra.composer_realise_check.mend(result)
+    composer_extra.composer_realise_check.mend(result, current)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
         #: Nothing left unsaid: say so, with how much there is (B8).

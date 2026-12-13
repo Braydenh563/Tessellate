@@ -75,7 +75,7 @@ def _source_for(line: str, rows: list[dict]) -> tuple[dict, str] | None:
     return row, (plain[at:] if at >= 0 else source)
 
 
-def _mended(line: str, rows: list[dict]) -> str | None:
+def _mended(line: str, rows: list[dict], names: dict | None = None) -> str | None:
     """`line` said as the note's own words when it is broken and its row is known, else None."""
     if not line.strip() or _NOT_PROSE.search(line) or not broken(line):
         return None
@@ -84,22 +84,30 @@ def _mended(line: str, rows: list[dict]) -> str | None:
         return None
     row, source = found
     label = (_LABEL.match(line) or [""])[0]
-    said = label + quoted(source, "Your note says") + ("" if source.rstrip(" \"”").endswith(("?", "!")) else ".")
+    #: The note by its name, as every other line names it ("Your note says" named none: test_composer_hobbies_1512).
+    end = "" if source.rstrip(" \"”").endswith(("?", "!")) else "."
+    name = (names or {}).get(row.get("note_id"))
+    said = label + quoted(source, f"Your **{name}** note says") + end if name else ""
+    #: A title-less note's name is its quoted first words, which a quote cannot hold: it stays "Your note says".
+    said = label + quoted(source, "Your note says") + end if not said or broken(said) else said
     if broken(said):
         return None
     row["sentence"] = said[len(label):]
     return said
 
 
-def mend(result: dict) -> dict:
+def mend(result: dict, notes: list[dict] = ()) -> dict:
     """Each broken prose line of a composed answer said as the note's words it was cut from, quoted whole:
     a sentence is quoted whole or rebuilt from typed slots, never a template around a raw clause (L-chat-478)."""
+    from tessellate.ai import composer_frame
+
     text, rows = result.get("text"), result.get("grounding") or []
     if not isinstance(text, str) or not rows:
         return result
+    names = {n.get("id"): composer_frame.note_title(n) for n in notes}
     lines = text.split("\n")
     for i, line in enumerate(lines):
-        if (said := _mended(line, rows)) is not None:
+        if (said := _mended(line, rows, names)) is not None:
             lines[i] = said
     result["text"] = "\n".join(lines)
     return result

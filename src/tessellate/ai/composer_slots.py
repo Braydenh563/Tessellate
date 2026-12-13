@@ -1045,13 +1045,15 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
         return True
     #: The thing, never the doing asked with it: "a temperature for bake lasagne" (L-chat-478).
-    subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)\s+)+", "", " ".join(_flat(ask.subject, _AUX | _SELF))) or stems[0]
+    thing = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+|$))+", "", " ".join(_flat(ask.subject, _AUX | _SELF))).strip()
+    subject = thing or stems[0]
     missing = slot.noun.format(unit=ask.unit or "")
     if not near:
         out.lines.append(f"I found no note about {subject}, so I have no {missing} to give.")
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
-    line = f"Your notes do not say a {missing} for {subject}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
+    #: "what temperature do I bake at" asks no thing: "a temperature for bake" read as broken and was mended away.
+    line = f"Your notes do not say a {missing}{f' for {thing}' if thing else ''}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
     out.lines.append(line)
     composer_lists._cite(out, view, s, line)  # noqa: SLF001
     return True
