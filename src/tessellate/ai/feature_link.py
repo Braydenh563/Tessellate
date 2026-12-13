@@ -29,12 +29,12 @@ _MAX_WORDS = 3
 def offer(question: str) -> dict | None:
     """The open offer for the one place `question` names, else None."""
     from tessellate.ai import find_it
-    from tessellate.ai.help_surface import _ABOUT_AN_ANSWER, _FEATURE_FILLER
+    from tessellate.ai.help_surface import ABOUT_AN_ANSWER, FEATURE_FILLER
 
     text = _FRAME.sub("", re.sub(r"[?.!\s]+$", "", (question or "").strip()), count=1)
-    words = [w for w in re.findall(r"[a-z]+", text.lower()) if w not in _FEATURE_FILLER]
+    words = [w for w in re.findall(r"[a-z]+", text.lower()) if w not in FEATURE_FILLER]
     #: "is it the timer", "the second one": about an answer, never a place.
-    if not 1 <= len(words) <= _MAX_WORDS or _ABOUT_AN_ANSWER.search(" ".join(words)):
+    if not 1 <= len(words) <= _MAX_WORDS or ABOUT_AN_ANSWER.search(" ".join(words)):
         return None
     named = [place for score, place in find_it.find(" ".join(words)) if score >= find_it.EXACT]
     if len(named) != 1:

@@ -20,7 +20,7 @@ from tessellate.ai.composer_dialogue import _MORE
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
-from tessellate.ai.help_surface import _ABOUT_AN_ANSWER, _FEATURE_FILLER  # shared with feature_link, outside the composer
+from tessellate.ai.help_surface import ABOUT_AN_ANSWER, FEATURE_FILLER  # shared with feature_link, outside the composer
 from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
 
@@ -46,7 +46,7 @@ def _may_name_a_tool(question: str, words: list[str]) -> bool:
 def _feature_help(question: str, absent: list[str]) -> tuple[str, str] | None:
     """The help line of the app feature a two- or three-word message names
     (the words are the line's own), or None."""
-    words = [w for w in re.findall(r"[a-z]+", (question or "").lower()) if w not in _FEATURE_FILLER]
+    words = [w for w in re.findall(r"[a-z]+", (question or "").lower()) if w not in FEATURE_FILLER]
     if not _may_name_a_tool(question or "", words):
         return None
     from tessellate.ai import help_chat
@@ -70,7 +70,7 @@ def _feature_help(question: str, absent: list[str]) -> tuple[str, str] | None:
 def _undo_lead(words: list[str]) -> str:
     """Typed "undo" or "redo" after a change asks for the thing itself, so the
     keys come first, not a note that the word is not in the notes (round 2 E7)."""
-    said = [w for w in words if w not in _FEATURE_FILLER and w not in ("change", "changes", "action")]
+    said = [w for w in words if w not in FEATURE_FILLER and w not in ("change", "changes", "action")]
     if said == ["undo"]:
         return "Press Undo in the status bar, or Ctrl+Z when you are not typing in a box, to take back your last change. "
     if said == ["redo"]:
@@ -119,7 +119,7 @@ def offered(result: dict | None, question: str, framed: bool = False) -> dict | 
     if not result or result.get("shape") in ("help", None) or result.get("missed") or not result.get("parts"):
         return result
     #: A question about an answer ("is it this week", "the second one", "what's in it") names no tool.
-    if _ABOUT_AN_ANSWER.search(question or ""):
+    if ABOUT_AN_ANSWER.search(question or ""):
         return result
     #: "per month?", "and the flights?" after an answer lean on that answer; they name no tool (L-chat-621).
     if framed and len((question or "").split()) < 4 and _LEANS_ON.search(question or ""):
