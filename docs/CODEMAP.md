@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9733, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14160, test files 4176, tests 29152, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9733, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14161, test files 4176, tests 29152, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9733)
 
@@ -17252,7 +17252,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14160)
+## Backend modules (14161)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -20685,19 +20685,19 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `noun` | src/tessellate/ai/composer_property.py:118 |
 | `subject` | src/tessellate/ai/composer_property.py:85 |
 
-### src/tessellate/ai/composer_query.py (35)
+### src/tessellate/ai/composer_query.py (36)
 
 | Name | File:line |
 |---|---|
 | `Result` | src/tessellate/ai/composer_query.py:33 |
 | `_about` | src/tessellate/ai/composer_query.py:69 |
 | `_aggregate` | src/tessellate/ai/composer_query.py:167 |
-| `_aggregated` | src/tessellate/ai/composer_query.py:359 |
-| `_answer` | src/tessellate/ai/composer_query.py:328 |
+| `_aggregated` | src/tessellate/ai/composer_query.py:365 |
+| `_answer` | src/tessellate/ai/composer_query.py:334 |
 | `_cell` | src/tessellate/ai/composer_query.py:191 |
 | `_cell_matches` | src/tessellate/ai/composer_query.py:78 |
 | `_day` | src/tessellate/ai/composer_query.py:49 |
-| `_general` | src/tessellate/ai/composer_query.py:309 |
+| `_general` | src/tessellate/ai/composer_query.py:315 |
 | `_group_key` | src/tessellate/ai/composer_query.py:151 |
 | `_grouped` | src/tessellate/ai/composer_query.py:174 |
 | `_has` | src/tessellate/ai/composer_query.py:64 |
@@ -20706,24 +20706,25 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `_joined` | src/tessellate/ai/composer_query.py:117 |
 | `_kept` | src/tessellate/ai/composer_query.py:107 |
 | `_lead` | src/tessellate/ai/composer_query.py:237 |
-| `_line` | src/tessellate/ai/composer_query.py:265 |
-| `_listed` | src/tessellate/ai/composer_query.py:272 |
+| `_line` | src/tessellate/ai/composer_query.py:271 |
+| `_listed` | src/tessellate/ai/composer_query.py:278 |
 | `_measure` | src/tessellate/ai/composer_query.py:162 |
 | `_number` | src/tessellate/ai/composer_query.py:187 |
-| `_picked` | src/tessellate/ai/composer_query.py:301 |
-| `_plain` | src/tessellate/ai/composer_query.py:367 |
-| `_said_groups` | src/tessellate/ai/composer_query.py:293 |
-| `_said_rows` | src/tessellate/ai/composer_query.py:283 |
+| `_picked` | src/tessellate/ai/composer_query.py:307 |
+| `_plain` | src/tessellate/ai/composer_query.py:373 |
+| `_said_groups` | src/tessellate/ai/composer_query.py:299 |
+| `_said_rows` | src/tessellate/ai/composer_query.py:289 |
 | `_scope` | src/tessellate/ai/composer_query.py:206 |
 | `_shown_columns` | src/tessellate/ai/composer_query.py:223 |
 | `_sort_key` | src/tessellate/ai/composer_query.py:128 |
 | `_sorted` | src/tessellate/ai/composer_query.py:139 |
-| `_tail` | src/tessellate/ai/composer_query.py:257 |
+| `_tag_listing` | src/tessellate/ai/composer_query.py:259 |
+| `_tail` | src/tessellate/ai/composer_query.py:263 |
 | `_where` | src/tessellate/ai/composer_query.py:97 |
 | `_words` | src/tessellate/ai/composer_query.py:55 |
-| `answer` | src/tessellate/ai/composer_query.py:383 |
-| `published` | src/tessellate/ai/composer_query.py:373 |
-| `run` | src/tessellate/ai/composer_query.py:314 |
+| `answer` | src/tessellate/ai/composer_query.py:389 |
+| `published` | src/tessellate/ai/composer_query.py:379 |
+| `run` | src/tessellate/ai/composer_query.py:320 |
 
 ### src/tessellate/ai/composer_quick.py (1)
 
@@ -40669,12 +40670,12 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Lag log 2026-11-22, tried and parked: board library tiles, Notes sub-tabs, the dashboard boot frame, Settings first open, OCR regions | docs/roadmap/BACKLOG.md:889 |
 | Lag rows measured and not removable, 2026-11-21 | docs/roadmap/BACKLOG.md:4350 |
 | Morning briefings, scheduled and stored (owner idea, 2026-11-11; backlog, "dont do that in this pr, add it to the backlog") | docs/roadmap/BACKLOG.md:4095 |
-| Needs hardware | docs/roadmap/LEDGER.md:73 |
+| Needs hardware | docs/roadmap/LEDGER.md:72 |
 | Not in this plan | docs/roadmap/UI_MODERNISATION_PLAN.md:531 |
 | Not verified, and to be taken first by whoever opens this | docs/roadmap/MINDMAP_PLAN.md:1352 |
 | Open items | docs/roadmap/INBOX.md:36 |
 | Order and dependencies | docs/roadmap/WORLD_CLASS_PLAN.md:1299 |
-| Owner calls | docs/roadmap/LEDGER.md:68 |
+| Owner calls | docs/roadmap/LEDGER.md:67 |
 | Owner input from the general rows (2026-11-21) | docs/roadmap/BACKLOG.md:4267 |
 | Owner's list, 2026-10-13 (one batch, in one place) | docs/roadmap/BACKLOG.md:3984 |
 | Parked from LEDGER, 2026-11-30 | docs/roadmap/BACKLOG.md:4418 |
@@ -40856,7 +40857,7 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | Placed from the owner, 2026-10-11: a tessellation view (built) | docs/roadmap/GRAPH_PLAN.md:585 |
 | Placed from the owner, 2026-10-30 (quantities and real phrasings) | docs/roadmap/CHAT_PLAN.md:1851 |
 | Placed from the settings agent, 2026-10-11 (a decision taken by standing order 3) | docs/roadmap/WORLD_CLASS_PLAN.md:3157 |
-| Plan session briefs | docs/roadmap/LEDGER.md:79 |
+| Plan session briefs | docs/roadmap/LEDGER.md:78 |
 | Policies (taken 2026-10-10) | docs/ROADMAP.md:49 |
 | Real-model run: several tool calls in one reply (L-world-class-69) | docs/roadmap/BACKLOG.md:618 |
 | Related, and cheap: finish the rendering story | docs/roadmap/BACKLOG.md:2565 |
@@ -40918,25 +40919,25 @@ Every `##` and `###` heading in `docs/ROADMAP.md` and `docs/roadmap/*.md`, excep
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/MINDMAP_PLAN.md:1743 |
 | canvasdepth, ranked by how often a person meets the gap (2026-10-10) | docs/roadmap/WHITEBOARD_PLAN.md:1235 |
 | chat | docs/roadmap/LEDGER.md:27 |
-| chat | docs/roadmap/LEDGER.md:95 |
-| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:179 |
-| documents | docs/roadmap/LEDGER.md:51 |
-| documents | docs/roadmap/LEDGER.md:119 |
-| general | docs/roadmap/LEDGER.md:63 |
+| chat | docs/roadmap/LEDGER.md:94 |
+| closing (start only after the eight plan sessions are merged) | docs/roadmap/LEDGER.md:178 |
+| documents | docs/roadmap/LEDGER.md:50 |
+| documents | docs/roadmap/LEDGER.md:118 |
+| general | docs/roadmap/LEDGER.md:62 |
 | graph | docs/roadmap/LEDGER.md:22 |
-| graph | docs/roadmap/LEDGER.md:83 |
-| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:191 |
+| graph | docs/roadmap/LEDGER.md:82 |
+| hub (the orchestrator session that starts and runs the others) | docs/roadmap/LEDGER.md:190 |
 | llama.cpp, one click (owner, 2026-11-11; "maybe for later pr at end of backlog") | docs/roadmap/BACKLOG.md:4112 |
-| mindmap | docs/roadmap/LEDGER.md:53 |
-| mindmap | docs/roadmap/LEDGER.md:131 |
-| timeline | docs/roadmap/LEDGER.md:57 |
-| timeline | docs/roadmap/LEDGER.md:155 |
-| ui-modernisation | docs/roadmap/LEDGER.md:55 |
-| ui-modernisation | docs/roadmap/LEDGER.md:143 |
-| whiteboard | docs/roadmap/LEDGER.md:49 |
-| whiteboard | docs/roadmap/LEDGER.md:107 |
-| world-class | docs/roadmap/LEDGER.md:59 |
-| world-class | docs/roadmap/LEDGER.md:167 |
+| mindmap | docs/roadmap/LEDGER.md:52 |
+| mindmap | docs/roadmap/LEDGER.md:130 |
+| timeline | docs/roadmap/LEDGER.md:56 |
+| timeline | docs/roadmap/LEDGER.md:154 |
+| ui-modernisation | docs/roadmap/LEDGER.md:54 |
+| ui-modernisation | docs/roadmap/LEDGER.md:142 |
+| whiteboard | docs/roadmap/LEDGER.md:48 |
+| whiteboard | docs/roadmap/LEDGER.md:106 |
+| world-class | docs/roadmap/LEDGER.md:58 |
+| world-class | docs/roadmap/LEDGER.md:166 |
 | §101: the knowledge graph should be second nature to the AI, everywhere | docs/roadmap/BACKLOG.md:2733 |
 | §102: a live competitor read (Kortex, Granola, Mem.ai), audited before logging | docs/roadmap/BACKLOG.md:2784 |
 | §103, reported live this session, and a batch of feature asks, logged, none built yet | docs/roadmap/BACKLOG.md:2891 |

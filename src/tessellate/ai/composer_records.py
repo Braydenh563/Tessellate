@@ -91,7 +91,7 @@ _LIMIT = re.compile(rf"\b(?P<end>next|last|latest|newest|most recent|recent|firs
 _OFFSET = re.compile(rf"\b(?:skip(?:ping)?|after|ignoring|leave out|leaving out) the (?:first|top) (?P<n>{_NUM})\b|\boffset (?P<n2>{_NUM})\b", re.I)
 _HIGH = re.compile(r"\b(?:biggest|largest|longest|highest|most|maximum|max|top|heaviest|greatest)\b", re.I)
 _LOW = re.compile(r"\b(?:smallest|shortest|lowest|least|minimum|min|fewest|bottom|lightest)\b", re.I)
-_SUM = re.compile(r"\b(?:in total|total(?:led)?|sum(?: of)?|altogether|combined)\b", re.I)
+_SUM = re.compile(r"\b(?:in total|total(?:led)?|sum(?! up)(?: of)?|altogether|combined)\b", re.I)  # "sum up" is a summary
 _AVG = re.compile(r"\b(?:average|mean|on average|typical)\b", re.I)
 _SORT = re.compile(r"\b(?:sort(?:ed)?|order(?:ed)?|rank(?:ed)?|arrange[d]?)\s+(?:them\s+)?(?:by|on)\s+(?P<c>[\w ]{2,30}?)(?:\s+(?P<d>asc\w*|desc\w*|a to z|z to a|low(?:est)? first|high(?:est)? first|small(?:est)? first|big(?:gest)? first))?(?=$|[,.?]|\s+(?:and|as|with|in|from|then)\b)", re.I)
 _GROUP = re.compile(r"\b(?:group(?:ed)? by|by|per|for each|each|broken down by|split by)\s+(?P<g>month|year|day|week|[\w ]{2,20}?)(?=$|[,.?]|\s+(?:and|as|with|in|from|then|sorted|oldest|newest)\b)", re.I)

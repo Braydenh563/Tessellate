@@ -38,7 +38,7 @@ def _rows(said: str) -> list[str]:
 @pytest.mark.parametrize(("question", "lead", "count"), [
     ("show me the last 12 notes I wrote", "Your twelve newest notes:", 12),
     ("the 5 oldest notes", "Your five oldest notes:", 5),
-    ("notes tagged running", "Two notes tagged running, newest first:", 2),
+    ("notes tagged running", "Here are your two notes tagged #running, newest first:", 2),
     ("notes containing 'Postgres'", "Two notes containing “Postgres”, newest first:", 2),
     ("notes with more than 20 words, oldest first", "Three notes with over 20 words, oldest first:", 3),
     ("the first 2 notes about running", "Your two oldest notes about running:", 2),
