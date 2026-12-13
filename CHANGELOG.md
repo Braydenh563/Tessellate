@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Graph: a warm visit keeps the settled map instead of refetching and relaying it out (L-general-505); the wheel-zoom draw cost on a software canvas moves to a hardware row (L-general-531).
 - Notes: once the pointer has reached a note's Edit button and the engine is in, the edit form's editor is mounted once off screen in an idle slot and taken down, so the first open does not pay the first view (4x CPU, a 4 s hover, interleaved: first open median 1,289 ms over 7 runs to 1,154 over 8, worst long task 401 to 465 ms to 293 to 405). L-general-465.
 - Notes: a search that changes the title's count no longer drops what the dock learnt about its folds; it files it by content and takes it back when the content returns, so clearing a search and searching again skip the full fit (two type-and-clear rounds at 4x CPU: full fits 5 to 7, 104 to 151 ms, to 2, 19 to 37 ms, both on the first count seen). L-general-509.
 - Chat follow-ons: "shorter", "longer" and "as bullet points" after "summarise my week" restyle the week (the bullets keep their header line), "when did I write that" after "are you sure" keeps the note before, and a turn under four words after an answer is never sent to the world (L-chat-479, in part; the rest is L-chat-621 to 623).
