@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9784, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14459, test files 4230, tests 29511, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9784, frontend ids 2937, CSS sections 557, backend routes 802, backend modules 14459, test files 4230, tests 29512, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9784)
 
@@ -36504,7 +36504,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29511)
+## Tests (29512)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -37068,7 +37068,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_chat_recall_kinds_l132.py | 1 |
 | tests/test_chat_recount_b.py | 18 |
 | tests/test_chat_recount_l125.py | 3 |
-| tests/test_chat_recount_l144.py | 11 |
+| tests/test_chat_recount_l144.py | 12 |
 | tests/test_chat_regenerate_as_e60.py | 4 |
 | tests/test_chat_reload_address_1212.py | 2 |
 | tests/test_chat_reload_by_1693.py | 3 |
