@@ -64,7 +64,8 @@ def _opening(out: _Answer, s: Sentence, shape: str, question: str) -> None:
         #: date the app knows, and it is said as that and nothing more.
         out.t("wrote_on_a").m(out.day(view.written)).t("wrote_on_b")
         return
-    options = _opener_options(out, s, shape, view)
+    #: A sentence said back in the reader's words is the answer itself: "You wrote: " before it pasted it raw (L-chat-482).
+    options = ("",) if shape != "yesno" and out._shifted(s, s.text) else _opener_options(out, s, shape, view)  # noqa: SLF001
     key = _pick(question, "lead", _fresh_openers(out, options))
     if key == "going_by" and _lowered(s):
         out.t("going_by", "comma")

@@ -14,7 +14,7 @@ import hashlib
 import re
 from datetime import date
 
-from tessellate.ai import composer_flavor, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import composer_flavor, composer_subject, composer_tables, grounding, realise, recognise as rec
 from tessellate.ai.composer_ask import _MONTHS, _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
@@ -279,6 +279,8 @@ class _Answer:
             return None
         note = self.views[s.note_id]
         shifted = realise.shift_person(text)
+        #: "Slept 5 hours, felt awful all day." is the writer's doing: "You slept ..." (L-chat-482).
+        shifted = composer_subject.give_subject(shifted) if s.kind == "prose" else shifted
         if shifted == text:
             return None
         #: Said in the reader's words, not quoted, so a stale "yesterday" is the day it meant (L-chat-331);

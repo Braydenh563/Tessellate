@@ -128,17 +128,31 @@ def test_graph_and_library_bundles_warm_on_intent_only():
         "const document = { addEventListener: (t, f) => handlers.push([t, f]), removeEventListener: (t, f) => {\n"
         "  const i = handlers.findIndex((h) => h[0] === t && h[1] === f); if (i >= 0) handlers.splice(i, 1); } };\n"
         "function ensureModule(m) { log.push(m); return Promise.resolve(true); }\n"
-        "const window = { loadCodeMirror: () => log.push('codemirror') };\n"
+        "const window = { loadCodeMirror: () => log.push('codemirror'), mountNoteSurface: { warm: () => log.push('first mount') } };\n"
         + body
         + "const fire = (type, sel) => handlers.filter((h) => h[0] === type).forEach((h) => h[1]({ target: { closest: (s) => s.split(', ').includes(sel) } }));\n"
         "fire('focusin', '#entry-content'); fire('pointerover', '#quick-note-text'); log.push('|');\n"
         "fire('pointerover', '#tab-btn-graph'); fire('pointerover', '#tab-btn-graph'); fire('focusin', '#tab-library');\n"
         "fire('pointerover', 'li[data-id] button[title=\"Edit this note\"]');\n"
-        "setTimeout(() => process.stdout.write(JSON.stringify(log)));"
+        "setTimeout(() => setTimeout(() => process.stdout.write(JSON.stringify(log))));"
     )
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout
-    # L-ui-modernisation-335: a note's Edit button starts the editor's bundle and engine before the press.
-    assert json.loads(out) == ["|", "graph", "libraryList", "library", "codemirror"]
+    # L-ui-modernisation-335: a note's Edit button starts the editor's bundle and engine before the press;
+    # L-general-465: then its first mount, which waits for an idle slot (the first open was 1.7 to 2.3 s at 4x CPU, whatever the note).
+    assert json.loads(out) == ["|", "graph", "libraryList", "library", "codemirror", "first mount"]
+
+
+def test_the_rehearsed_first_mount_leaves_nothing_behind():
+    """L-general-465: the idle rehearsal of the edit form's editor is one view, destroyed with its shell in the same
+    task (CodeMirror keeps window listeners until `destroy`), and never once a note box has mounted."""
+    wiring = (JS_DIR / "documents-wiring.js").read_text(encoding="utf-8")
+    start = wiring.index("function warmNoteSurface() {")
+    body = wiring[start : wiring.index("\n  };\n", start)]
+    assert "window.requestIdleCallback?.(() => warmNoteSurface.run(window.CM6));" in body
+    assert "if (!CM || docCmBroken || noteSurfaceViews.live.size) return;" in body
+    assert body.index("new CM.view.EditorView(") < body.index("} finally {") < body.index("view?.destroy();") < body.index("shell.remove();")
+    assert 'NOTE_SURFACES["entry-edit-content"]' in body and "shell.inert = true;" in body
+    assert "setTimeout" not in body and "requestAnimationFrame" not in body
 
 
 @_NODE

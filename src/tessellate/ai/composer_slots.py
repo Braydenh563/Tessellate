@@ -18,7 +18,7 @@ from datetime import date
 from typing import NamedTuple
 
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_doings, composer_lists, realise, recognise
+from tessellate.ai import composer, composer_doings, composer_lists, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body
 from tessellate.ai import composer_named_days
@@ -1003,11 +1003,18 @@ def _bound_value(slot: Slot, unit: str | None, view, text: str, stems: list[str]
     return best if best[1] else (0, slot.read(text, unit))
 
 
-def _thing_asked(ask: Ask) -> tuple[str, str]:
-    """(the subject as asked, the thing in it): never the doing asked with it, "a temperature for
-    bake lasagne" (L-chat-478); "what temperature do I bake at" asks no thing, so no "for bake" (L-chat-620)."""
-    flat = " ".join(_flat(ask.subject, _AUX | _SELF))
-    return flat, re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+|$))+", "", flat)
+def _slot_line(slot: Slot, value: str, view, s, today: date) -> str:  # noqa: ANN001
+    """The value said once (L-chat-482): a pace as "Your 5 km took 27:40, 5:32 a km, on 15 November."; a
+    title-less note, whose name is the sentence itself, as that sentence in the reader's words; else the
+    value, the note and its line ("Your notes say 50 minutes, in Banana bread: ...")."""
+    said = s.text.strip()
+    day = composer_lists._day(view.written, today) if view.written else ""  # noqa: SLF001
+    when = f" {day}" if day in ("today", "yesterday") else f" on {day}" if day else ""
+    if pace := re.fullmatch(r"(.+?) in (\d{1,2}:\d{2}), (.+)", value) if slot.kind == "pace" else None:
+        return f"Your {pace[1]} took {pace[2]}, {pace[3]}{',' if when else ''}{when}."
+    if not getattr(view, "titled", False):
+        return composer_subject.give_subject(realise.shift_person(said.rstrip(" .;:"))) + f"{when}."
+    return f"Your notes say {value}, in {composer_lists._title(view)}: {said}"  # noqa: SLF001
 
 
 def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa: ANN001
@@ -1033,7 +1040,7 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
         return False
     if held:
         *_key, view, s, value = max(held, key=lambda h: h[:4])
-        line = f"Your notes say {value}, in {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001
+        line = _slot_line(slot, value, view, s, today)
         out.lines.append(line)
         composer_lists._cite(out, view, s, line)  # noqa: SLF001
         return True
@@ -1041,8 +1048,9 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
 
 
 def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
-    """No note holds the value: say so, with the nearest note when one names the thing."""
-    flat, subject = _thing_asked(ask)
+    """No note holds the value: say so, with the nearest note when one names the thing, and the thing never its doing ("for bake lasagne", L-chat-478 and 620)."""
+    flat = " ".join(_flat(ask.subject, _AUX | _SELF))
+    subject = re.sub(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+|$))+", "", flat)
     if not near:
         out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give.")
         return True

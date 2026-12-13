@@ -12,16 +12,12 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import realise
+from tessellate.ai import composer_subject, realise, recognise
 from tessellate.ai.common_words import WORDS
 from tessellate.core.lazyre import lazy_compile
 
 _DECIDED = lazy_compile(r"\b(?:decided|decision|chose|agreed|settled on|going with|changed (?:my|our) mind|moves? to|moved to)\b", re.I)
-_AMOUNT = lazy_compile(r"[$£€]\s?\d|\b\d+(?:[.,]\d+)?\s?(?:kg|km|miles?|hours?|minutes?|mins?|%)(?!\w)", re.I)
 _CAPITAL = lazy_compile(r"\b[A-Z][a-z]{2,}\b")
-#: "Slept 5 hours", "Ran 5km": a shorthand sentence on a past verb, which the reader did.
-_DID = lazy_compile(r"^(?:[A-Z][a-z]{2,}ed|Slept|Ran|Went|Met|Got|Took|Made|Had|Spent|Bought|Paid|Sent|Read|Wrote|Saw)\b")
-_AND_DID = lazy_compile(r", (?=(?:[a-z]{2,}ed|felt|slept|went|got|had|made|took|ran|spent)\b)")
 _SPLIT = lazy_compile(r"(?<=[.!?])\s+|\n+")
 _MARK = lazy_compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+")
 #: Headings and boxed tasks are the note's shape and what is left, not what happened.
@@ -51,20 +47,21 @@ def _sentences(content: str) -> list[str]:
 
 def _telling(sentence: str) -> bool:
     """Whether a sentence says something that happened: a decision, an amount, a person."""
-    if _DECIDED.search(sentence) or _AMOUNT.search(sentence):
+    #: Amounts are read by the recogniser (tests/test_one_reader.py).
+    if _DECIDED.search(sentence) or recognise.measures(sentence):
         return True
     #: A name in a clause, not a label ("Standup notes" is a note's name line).
     words = _CAPITAL.findall(sentence)
-    return len(sentence.split()) > 3 and any(_name(w) for w in words) and not _DID.match(sentence)
+    return len(sentence.split()) > 3 and any(_name(w) for w in words) and not composer_subject.subjectless(sentence)
 
 
 def _said(sentence: str) -> str:
     """A note's sentence in the reader's words, its first letter lowered
     unless it is a name: "Slept 5 hours" is "you slept 5 hours"."""
     text = realise.shift_person(sentence.rstrip(" .;:"))
-    if _DID.match(text):
-        #: "slept 5 hours, felt awful" is two things done: "and" joins them.
-        return "you " + _AND_DID.sub(" and ", text[:1].lower() + text[1:], count=1)
+    if composer_subject.subjectless(text):
+        #: "slept 5 hours, felt awful" is two things the reader did (`composer_subject`).
+        return "you" + composer_subject.give_subject(text)[3:]
     first = text.split(" ", 1)[0]
     return text if _CAPITAL.fullmatch(first) and _name(first) else text[:1].lower() + text[1:]
 
@@ -88,3 +85,23 @@ def happened(notes: list[dict], done: list[str], said: str) -> str:
     if done:
         lines.append(f"You ticked off {realise.join_items(done[:3])}.")
     return " ".join(lines)
+
+
+_NOTE_ID = lazy_compile(r"\(#/notes/(\d+)\)")
+
+
+def recap_lead(session, rows: list, said: str, themed: bool) -> list[str]:  # noqa: ANN001
+    """"summarise this month" said a log of reminders set: the recap's rows
+    (when, doing, kind, said) as `happened` says them, then a blank line, or
+    nothing when the notes made in the window say nothing that happened
+    or the recap is not said by theme."""
+    from sqlalchemy import select
+
+    from tessellate.core.database import Entry
+
+    if not themed:
+        return []
+    ids = {int(m.group(1)) for _w, doing, kind, link in rows if doing == "made" and kind == "note" and (m := _NOTE_ID.search(link))}
+    notes = [{"created_at": e.created_at, "content": e.content} for e in session.scalars(select(Entry).where(Entry.id.in_(ids))).all()] if ids else []
+    lead = happened(notes, [r[3] for r in rows if r[1] == "done" and r[2] == "reminder"], said)
+    return [lead, ""] if lead else []

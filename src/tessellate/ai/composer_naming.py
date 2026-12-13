@@ -13,8 +13,10 @@ at the Northside gym on Thursdays"). No model; the same with one on.
 
 from __future__ import annotations
 
+import calendar
 import re
 
+from tessellate.ai.composer_lists import clean
 from tessellate.core.lazyre import lazy_compile
 
 #: A present-tense verb said of someone, lower case: "climbs", "works", "lives"; "is" and "has" too.
@@ -36,11 +38,15 @@ def person_led(label: str, body: str) -> str:
 def _head(label: str) -> str:
     """The label in running text: "Gym maxes" as "gym maxes", "New deadlift PR today" as
     "a new deadlift PR today"; a one-word name ("Kyoto") as written."""
+    from tessellate.ai import composer_frame
+
     words = label.strip().split()
-    if len(words) > 1 and words[0][:1].isupper() and words[0][1:].islower():
-        words[0] = words[0].lower()
+    #: Lowered as any name in a frame is, so "Japan trip" keeps its capital (L-chat-613).
+    sentence_case = len(words) > 1 and words[0][:1].isupper() and words[0][1:].islower()
+    if sentence_case:
+        words[0] = composer_frame._lower(words[0])  # noqa: SLF001
     head = " ".join(words)
-    if head[:1].isupper() or head.endswith("s"):
+    if (head[:1].isupper() and not sentence_case) or head.endswith("s"):
         return head
     return ("an " if head[:1] in "aeiou" else "a ") + head
 
@@ -50,4 +56,14 @@ def noted(label: str, clause: str) -> str:
     80kg, bench 60kg ..." under "Gym maxes" as "you noted gym maxes: squat 80kg,
     ..."; under "Jonas", "has climbs at ..." as "Jonas climbs at ..."."""
     rest = re.sub(r"^has\s+", "", clause.strip())
-    return person_led(label, rest) or f"you noted {_head(label)}: {rest}"
+    #: Only a clause with a figure is "you noted ...: 80kg"; a plain one ("back in September ...") keeps its own telling.
+    return person_led(label, rest) or (f"you noted {_head(label)}: {rest}" if re.search(r"\d", rest) else "")
+
+
+_LABELLED = lazy_compile(r"[A-Za-z][\w ]{1,30}")
+
+
+def says_again(label: str, question: str) -> bool:
+    """A label the lead says again ("Cloud computing on 24 November"): not a day name ("Sunday: call Mum" is its own),
+    not one the question names."""
+    return bool(_LABELLED.fullmatch(label or "")) and label.strip().capitalize() not in calendar.day_name and not set(label.lower().split()) & set(clean(question).lower().split())

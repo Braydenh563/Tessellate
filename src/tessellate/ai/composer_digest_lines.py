@@ -8,7 +8,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
     composer_aliases,
-    composer_ask,
+    composer_ask, composer_digest_cues,
     composer_frame, composer_naming,
     composer_overview, composer_quote,
     composer_read, composer_stale,
@@ -118,8 +118,7 @@ def _picture_shows(subject: str, caption: str, what: str) -> str:
 def _picture_fact(view: composer.NoteView, shown: list, read: list) -> Fact:
     """A picture is one fact, what it shows and the words in it, the words
     quoted as read (INBOX 787: never run into the caption)."""
-    #: A note that is mostly its picture ("League stats" and a screenshot):
-    #: the words in it are what the note says.
+    #: A note mostly its picture ("League stats" and a screenshot): its words are what it says.
     mostly = sum(1 for s in view.sentences if s.kind not in ("picture", "picture_text")) <= 1
     what = composer_threads.caption_said(shown[0].text.strip()) if shown else ""
     words = realise.join_items([f"“{r.text.strip()}”" for r in read[:3]]) if (_ASKS_WORDS.get() or not shown or mostly) else ""
@@ -688,8 +687,8 @@ def whole_clause(text: str, whole_ends: frozenset[str] = frozenset()) -> str:
 
 
 def _capitalised_items(said: str) -> str:
-    #: One sentence each, never "; Costs $220" (L-chat-489).
-    return ". ".join(c[:1].upper() + c[1:].rstrip(".") for c in said.split("; "))
+    #: One sentence each, never "; Costs $220" (L-chat-489); three short clauses stay for `_clause_list`'s bullets (E63).
+    return said if _clause_list(said) else ". ".join(c[:1].upper() + c[1:].rstrip(".") for c in said.split("; "))
 
 
 def _as_the_note_began(said: str, held: list[Fact]) -> str:
@@ -799,7 +798,7 @@ def _prose_opening(label: str, named: str, written: date | None, today: date | N
     on = f" on {_day(written, today or written)}" if written else ""
     if _PLANNED.search(label):
         return "planned", f"Your {named}"
-    if _DID.search(label):
+    if _DID.search(label) and not composer_digest_cues.ahead_of(view):
         return "did", f"At the {named}{on}"
     if _HEARD.search(label):
         return "heard", f"In your {named}" + (f", on {_day(written, today or written)}," if written else "")
@@ -884,7 +883,8 @@ def _opened(label: str, frame: str, opening: str, first: str) -> str:
     if frame == "noted" and opening.startswith("“") and first.startswith("says "):
         return f"{label.strip()}: {first.removeprefix('says ')}"
     if frame == "noted" and opening.startswith("“") and first.startswith("has "):
-        return composer_naming.noted(label, first)  # a clipped quote is never the subject (L-chat-481)
+        #: A clipped quote is never the subject (L-chat-481).
+        return composer_naming.noted(label, first) or f"{opening} {first}".lstrip()
     return f"{opening} {first}".lstrip()
 
 

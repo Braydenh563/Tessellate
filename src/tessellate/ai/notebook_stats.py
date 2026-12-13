@@ -1473,7 +1473,8 @@ _LATER_RULES = (
     (lambda t: _asks(t, r"when do i|busiest|most active|what time|which day"), _busiest),
     (lambda t: _asks(t, *_MOST_ABOUT), _top_subjects),
     #: "what are the main themes in my notes" asks the same, not for the word "themes" (L-chat-485).
-    (lambda t: _asks(t, r"\b(?:main|common|recurring|biggest|key) (?:themes|topics|subjects)\b"), _top_subjects),
+    #: Only when the notes are named: a bare "what are my main themes" is the notebook's overview (z17).
+    (lambda t: _asks(t, r"\b(?:main|common|recurring|biggest|key) (?:themes|topics|subjects)\b", r"\bnotes\b"), _top_subjects),
     (lambda t: _asks(t, r"\bwords?\b|word count|wordcount", r"\bhow many|\btotal|\bwritten|\bcount") and not _names_a_thing(t), _word_count),
     (lambda t: _asks(t, r"longest|biggest|largest", r"\bnotes?\b"), _longest_notes),
     (lambda t: _asks(t, r"shortest|smallest", r"\bnotes?\b"), _shortest_notes),

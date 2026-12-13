@@ -49,7 +49,7 @@ def test_an_ordinary_name_never_goes_out_on_a_leader() -> None:
 
 def test_the_scene_passes_the_far_places_and_ranks_landmarks_in_view_first() -> None:
     more = (ROOT_JS / "graph-canvas-frame-more.js").read_text(encoding="utf-8")
-    assert "f.candCap, GC.gcLabelFar)" in more
+    assert "f.candCap, GC.gcLabelFar, job.slice)" in more  # L-graph-67: the placing resumes from its slice
     assert "landmarkIds.has(b.id)) - Number(landmarkIds.has(a.id))" in more
     assert "seen(node)" in more
 

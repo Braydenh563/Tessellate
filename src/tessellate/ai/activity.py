@@ -29,8 +29,8 @@ from sqlalchemy.orm import Session
 from tessellate.ai import question_noise, realise
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
-from tessellate.ai.activity_gloss import _NOTE_ID, _glosses, _n
 from tessellate.ai import when as when_words
+from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
 
 #: The doing verbs, by what they ask for. "work on" and "do" are every kind of
 #: change; "write", "save" and "jot" stay with the notes recall, which reads
@@ -146,55 +146,6 @@ def _doing_of(text: str, phrase: str, back: object) -> str | None:
     return "all" if verb is None and back else verb
 
 
-#: "Summarise my week", "recap last week", "sum up the month": a request for a
-#: period's recap, which is asked as "what did I do ..." (the class: any
-#: summary of a bare period, not of a subject). The period is read by `when`
-#: (one reader, tests/test_one_reader.py); a bare unit is "this" one.
-_RECAP = re.compile(
-    r"^\W*(?:(?:please|pls|can you|could you|will you|would you)\s+)*(?:(?:give me|do)\s+(?:a |an |the )?)?"
-    r"(?:summari[sz]e|sum up|recap|summary|rundown|overview)(?:\s+of)?\s+(?:(?:my|our|the)\s+)?(?P<span>\w.*)$",
-    re.I,
-)
-
-
-def as_recap(text: str) -> str:
-    """A request to summarise a bare period, put as the question it is: "what
-    did I do this week"; any other text as it came. A length wish around it
-    ("briefly, summarise my week", the "shorter" follow-on) stays said around
-    the recap (L-chat-479)."""
-    asked = text
-    before, text, after = _length_wish(text)
-    found = _RECAP.match(text) if len(text) <= 200 else None
-    if not found:
-        return asked
-    # The trailing marks are cut here, not in the pattern: a lazy span before
-    # "\W*$" backtracks polynomially on a run of spaces (CodeQL).
-    span = " ".join(found.group("span").split())
-    end = len(span)
-    while end and not (span[end - 1].isalnum() or span[end - 1] == "_"):
-        end -= 1
-    span = span[:end]
-    #: "sum up my october": a bare month reads as "in october" (L-chat-337).
-    for said in (span, f"this {span}", f"in {span}"):
-        times = when_words.find(said)
-        if times and times[0][2].lower() == said.lower():
-            return f"{before}what did I do {said}{after}"
-    return asked
-
-
-_WISH_BEFORE = ("briefly, ", "briefly ", "in short, ", "quickly, ")
-_WISH_AFTER = (" in detail", " in more detail", " in full", " briefly", " as bullet points", " as bullets", " as a list")
-
-
-def _length_wish(text: str) -> tuple[str, str, str]:
-    """(wish before, the ask, wish after): string ends, never a lazy pattern (CodeQL)."""
-    low = text.lower()
-    before = next((w for w in _WISH_BEFORE if low.startswith(w)), "")
-    core = text[len(before):].rstrip(" ?.!")
-    after = next((w for w in _WISH_AFTER if core.lower().endswith(w)), "")
-    return text[: len(before)], core[: len(core) - len(after)], core[len(core) - len(after):] if after else ""
-
-
 def read(question: str, today: date) -> Asked | None:
     """The window, the doing and the kinds of an own-activity question, or a
     window-less catch-up ("what's been happening": the past week, every kind)."""
@@ -209,7 +160,7 @@ def read(question: str, today: date) -> Asked | None:
 def _read_windowed(question: str, today: date) -> Asked | None:
     """The window, the doing and the kinds of an own-activity question, or
     None when it is not one (no window, no doing, or a subject named)."""
-    text = _length_wish(as_recap((question or "").strip()))[1]
+    text = length_wish(as_recap((question or "").strip()))[1]
     if not text or len(text) > 200:
         return None
     #: "What is on 14 August" with the day gone asks what that day held, in the
@@ -460,6 +411,11 @@ _ARTICLE = {"note": "the note", "document": "the document", "board": "the board"
             "image": "the image", "file": "the file", "recording": "the recording"}
 #: An upload is added, not made.
 _ADDED = {"image": "added", "file": "uploaded", "recording": "recorded"}
+_COUNT = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+
+
+def _n(count: int) -> str:
+    return _COUNT[count] if count < len(_COUNT) else str(count)
 
 
 def _clause(doing: str, kind: str, said: str) -> str:
@@ -536,11 +492,16 @@ def _by_day(rows: list[_Event], glosses: dict[str, str] | None = None) -> dict[d
 _PER_DAY = 5
 
 
+def _stop(said: str) -> str:
+    """No second stop after a line whose link text or cut already ends one ("day.](#/notes/12)." L-chat-624)."""
+    return "" if re.search(r"[.!?…](?:\]\(#/notes/\d+\))?$", said) else "."
+
+
 def _day_lines(by_day: dict[date, list[str]], today: date) -> list[str]:
     lines = []
     for day, clauses in by_day.items():
         said = "; ".join(clauses[:_PER_DAY]) + (f"; and {_n(len(clauses) - _PER_DAY)} more" if len(clauses) > _PER_DAY else "")
-        lines.append(f"- **{_day_words(day, today)}:** {said}{'' if said.endswith('…') else '.'}")
+        lines.append(f"- **{_day_words(day, today)}:** {said}{_stop(said)}")
     return lines
 
 
@@ -557,6 +518,61 @@ def _head(asked: Asked, today: date) -> str:
     #: "In October (1 to 31 October)" says the month twice: a window that names its month needs no span.
     named = any(m in (asked.phrase or "").lower() for m in _MONTH_NAMES)
     return f"{when[:1].upper()}{when[1:]}" + (f" ({_span(asked.start, asked.end, today)})" if asked.start != asked.end and not named else "")
+
+
+_NOTE_ID = re.compile(r"\(#/notes/(\d+)\)")
+
+
+_HEADING = re.compile(r"^\s*#{1,6}\s")
+_MARKS = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+
+
+def _first_sentence(text: str) -> str:
+    #: A note of several lines is one sentence a line, never "Phone 020 7946 0011 Dentist check-up" run together (L189).
+    #: A heading is not said and a bullet loses its mark: "## Actions" and "- Lena" leaked as markdown (L-chat-624).
+    lines = [" ".join(_MARKS.sub("", line).split()) for line in text.splitlines() if line.strip() and not _HEADING.match(line)] or [text.lstrip("# ")]
+    if len(lines) > 1:
+        return realise.cut_title(". ".join(line.rstrip(".") if i + 1 == len(lines) else line.rstrip(".!?") for i, line in enumerate(lines)), 140)
+    return realise.cut_title(re.split(r"(?<=[.!?])\s", " ".join(text.split()), maxsplit=1)[0], 140)
+
+
+_CHECK_ITEM = re.compile(r"^\s*[-*+]\s+\[(?P<box>[ xX])\]\s+(?P<item>.+?)\s*$")
+
+
+def _checklist_gist(body: str) -> str:
+    """A checklist said in words, not as its markdown (R9-16): its unticked items by name,
+    or "all four done"; "" when the body is not made of checklist lines."""
+    lines = [ln for ln in body.splitlines() if ln.strip()]
+    found = [_CHECK_ITEM.match(ln) for ln in lines]
+    if not lines or not all(found):
+        return ""
+    open_ = [m.group("item") for m in found if m.group("box") == " "]
+    if not open_:
+        return f"all {_n(len(found))} done"
+    return f"{realise.join_items(open_)} still open"
+
+
+def _glosses(session: Session, rows: list[_Event]) -> dict[str, str]:
+    """The line a made note is said as on a "what did I do on 25 October":
+    what the note says, not that it was made (audit 1030 Z28). A titled note
+    is its link and its first sentence; one with no title is its sentence as
+    the link."""
+    from tessellate.ai import composer_read
+    from tessellate.core.database import Entry
+
+    found = {r[3]: int(m.group(1)) for r in rows if r[1] == "made" and r[2] == "note" and (m := _NOTE_ID.search(r[3]))}
+    contents = dict(session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(set(found.values())))).all()) if found else {}
+    said: dict[str, str] = {}
+    for key, ident in found.items():
+        content = str(contents.get(ident) or "")
+        name, start = composer_read._title(content)  # noqa: SLF001
+        body = (_checklist_gist(content[start:]) or _first_sentence(re.sub(r"^[*>\s]+", "", content[start:].strip()))) if start else ""
+        if start:
+            said[key] = f"{key}: {body}" if body else key
+        elif name:
+            said[key] = f"[{realise.cut_title(content, 140)}](#/notes/{ident})"
+    return said
+
 
 def _recap_lines(rows: list[_Event], asked: Asked, today: date, glosses: dict[str, str] | None = None) -> list[str]:
     by_day = _by_day(rows, glosses if asked.start != asked.end else None)
@@ -688,11 +704,11 @@ def _theme_lines(session: Session, rows: list[tuple]) -> list[str] | None:
 
 
 def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | None:
-    """A "what did I do" over more than a week, said by theme, then what else changed (L-chat-337)."""
+    """A "what did I do" over a week said by theme, then what else changed, reminders set as a count (L-chat-337, 485)."""
     if asked.verb != "all" or (asked.end - asked.start).days + 1 < _THEME_MIN_DAYS:
         return None
     themed = _theme_lines(session, rows)
-    other = [_clause(r[1], r[2], r[3]) for r in rows if not (r[1] == "made" and r[2] == "note")]
+    other = [_clause(r[1], r[2], r[3]) for r in rows if r[2] != "reminder" and not (r[1] == "made" and r[2] == "note")] + [f"set {_n(n)} reminder{'s' * (n > 1)}" for n in [sum(r[1:3] == ("made", "reminder") for r in rows)] if n]
     if themed and other:
         themed.append("- **Also changed:** " + "; ".join(other[:_PER_DAY]) + (f"; and {_n(len(other) - _PER_DAY)} more" if len(other) > _PER_DAY else "") + ".")
     return themed
@@ -717,7 +733,9 @@ def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
     themed = _themed(session, rows, asked)
-    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
+    from tessellate.ai import composer_extra  # the composer's front door (tests/test_composer_boundary.py)
+
+    lines = [*composer_extra.composer_happened.recap_lead(session, rows, _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
     if len(rows) > _LIMIT and not themed:

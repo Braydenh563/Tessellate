@@ -10,7 +10,7 @@ import logging
 
 
 from tessellate.ai import composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, composer_realise_check, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope, persona_vary, realise
+from tessellate.ai import app_howto, ask_chips, composer_dialogue, greeting_voice, grounding, persona_answer, persona_scope, persona_vary, realise
 from tessellate.ai import (
     validate,
 )
@@ -148,7 +148,9 @@ def _composed_result(req: _StreamRequest, prepared: dict) -> tuple:
     current, older = _current_notes(req, prepared["notes"])
     answer = lambda f, r: _path_walk(req, current, today) or _open_note_answer(req, f, current, today) or _digest_for(req, prepared, f, current, r, today) or _compose_for(req, prepared, f, current, today)  # noqa: E731
     result, follow = _not_again(answer, follow, restated, req)
-    composer_realise_check.mend(result, current)
+    from tessellate.ai import composer_extra  # its front door (tests/test_composer_boundary.py)
+
+    composer_extra.composer_realise_check.mend(result, current)
     _with_frame(result, follow, req, current, today)
     if follow is not None and follow.kind == "more" and not result.get("grounding"):
         #: Nothing left unsaid: say so, with how much there is (B8).
