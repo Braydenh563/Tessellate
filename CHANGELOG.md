@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Composer: "what are my runs" lists both runs (29:10 and 27:40), not the best one; "what are my <things>" is the overview (L-chat-626).
 - Composer: "try physics" keeps a line's label with its own line ("From your Physics revision note, Newton's second law: ..."), never on the line after it, and a bare "new chat" is the Chat tool (L-chat-625; closes L-chat-480).
 - Composer: "what did I choose for the reporting service" restates the changed mind (Postgres, not MongoDB), no raw paste (L-chat-616).
 - Router: "how should I do eye contact" answers from the social skills note (L-chat-615).
