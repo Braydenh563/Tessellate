@@ -1,8 +1,8 @@
 # Code map
 
-Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14026, test files 4159, tests 29062, plan headings 703, app scripts 42, boot scripts 57, script files 636.
+Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14027, test files 4160, tests 29065, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
 ## Frontend functions (9721)
 
@@ -17240,7 +17240,7 @@ Banner comments (`/* ===` or `/* ---`) in `frontend/css/*.css`, sorted by title.
 | `PYODIDE_PATH + '{name}'` | GET | `pyodide_file` | src/tessellate/api/run_sandbox.py:298 |
 | `RUFF_PATH + '{name}'` | GET | `ruff_file` | src/tessellate/api/run_sandbox.py:313 |
 
-## Backend modules (14026)
+## Backend modules (14027)
 
 Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excluding `vendor/`, grouped by file.
 
@@ -26821,50 +26821,51 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `pick` | src/tessellate/api/chat_pick.py:62 |
 | `settle` | src/tessellate/api/chat_pick.py:73 |
 
-### src/tessellate/api/chat_pool.py (40)
+### src/tessellate/api/chat_pool.py (41)
 
 | Name | File:line |
 |---|---|
-| `_Found` | src/tessellate/api/chat_pool.py:189 |
-| `_NoteCtx` | src/tessellate/api/chat_pool.py:216 |
-| `_board_rows` | src/tessellate/api/chat_pool.py:626 |
-| `_by_synonym` | src/tessellate/api/chat_pool.py:152 |
-| `_chat_payload` | src/tessellate/api/chat_pool.py:515 |
-| `_composer_reads` | src/tessellate/api/chat_pool.py:420 |
-| `_document_row` | src/tessellate/api/chat_pool.py:460 |
-| `_filed_under` | src/tessellate/api/chat_pool.py:163 |
-| `_frame_matches` | src/tessellate/api/chat_pool.py:568 |
+| `_Found` | src/tessellate/api/chat_pool.py:201 |
+| `_NoteCtx` | src/tessellate/api/chat_pool.py:228 |
+| `_board_rows` | src/tessellate/api/chat_pool.py:638 |
+| `_by_synonym` | src/tessellate/api/chat_pool.py:164 |
+| `_chat_payload` | src/tessellate/api/chat_pool.py:527 |
+| `_composer_reads` | src/tessellate/api/chat_pool.py:432 |
+| `_decision_notes` | src/tessellate/api/chat_pool.py:101 |
+| `_document_row` | src/tessellate/api/chat_pool.py:472 |
+| `_filed_under` | src/tessellate/api/chat_pool.py:175 |
+| `_frame_matches` | src/tessellate/api/chat_pool.py:580 |
 | `_glossary` | src/tessellate/api/chat_pool.py:58 |
-| `_holding` | src/tessellate/api/chat_pool.py:641 |
-| `_holds_every` | src/tessellate/api/chat_pool.py:620 |
-| `_holds_read_text` | src/tessellate/api/chat_pool.py:432 |
-| `_in_window` | src/tessellate/api/chat_pool.py:248 |
-| `_keep_window` | src/tessellate/api/chat_pool.py:269 |
-| `_link_counts` | src/tessellate/api/chat_pool.py:556 |
-| `_lower_pair` | src/tessellate/api/chat_pool.py:306 |
-| `_mark_cut` | src/tessellate/api/chat_pool.py:233 |
-| `_matched_rows` | src/tessellate/api/chat_pool.py:658 |
-| `_merged` | src/tessellate/api/chat_pool.py:96 |
-| `_named_rows` | src/tessellate/api/chat_pool.py:603 |
-| `_note_content` | src/tessellate/api/chat_pool.py:436 |
-| `_or_empty_notebook` | src/tessellate/api/chat_pool.py:353 |
-| `_picture_notes` | src/tessellate/api/chat_pool.py:176 |
-| `_raw_results` | src/tessellate/api/chat_pool.py:489 |
-| `_records_beside` | src/tessellate/api/chat_pool.py:384 |
-| `_slips_put_right` | src/tessellate/api/chat_pool.py:366 |
-| `_source_boards` | src/tessellate/api/chat_pool.py:502 |
-| `_stats_out` | src/tessellate/api/chat_pool.py:480 |
-| `_titled_entry` | src/tessellate/api/chat_pool.py:325 |
-| `_whole_pool` | src/tessellate/api/chat_pool.py:394 |
+| `_holding` | src/tessellate/api/chat_pool.py:653 |
+| `_holds_every` | src/tessellate/api/chat_pool.py:632 |
+| `_holds_read_text` | src/tessellate/api/chat_pool.py:444 |
+| `_in_window` | src/tessellate/api/chat_pool.py:260 |
+| `_keep_window` | src/tessellate/api/chat_pool.py:281 |
+| `_link_counts` | src/tessellate/api/chat_pool.py:568 |
+| `_lower_pair` | src/tessellate/api/chat_pool.py:318 |
+| `_mark_cut` | src/tessellate/api/chat_pool.py:245 |
+| `_matched_rows` | src/tessellate/api/chat_pool.py:670 |
+| `_merged` | src/tessellate/api/chat_pool.py:108 |
+| `_named_rows` | src/tessellate/api/chat_pool.py:615 |
+| `_note_content` | src/tessellate/api/chat_pool.py:448 |
+| `_or_empty_notebook` | src/tessellate/api/chat_pool.py:365 |
+| `_picture_notes` | src/tessellate/api/chat_pool.py:188 |
+| `_raw_results` | src/tessellate/api/chat_pool.py:501 |
+| `_records_beside` | src/tessellate/api/chat_pool.py:396 |
+| `_slips_put_right` | src/tessellate/api/chat_pool.py:378 |
+| `_source_boards` | src/tessellate/api/chat_pool.py:514 |
+| `_stats_out` | src/tessellate/api/chat_pool.py:492 |
+| `_titled_entry` | src/tessellate/api/chat_pool.py:337 |
+| `_whole_pool` | src/tessellate/api/chat_pool.py:406 |
 | `_widened` | src/tessellate/api/chat_pool.py:68 |
-| `_window_documents` | src/tessellate/api/chat_pool.py:682 |
-| `_with_each_side` | src/tessellate/api/chat_pool.py:283 |
-| `_with_holders` | src/tessellate/api/chat_pool.py:372 |
-| `_with_neighbours` | src/tessellate/api/chat_pool.py:121 |
-| `_with_open` | src/tessellate/api/chat_pool.py:137 |
-| `_with_records` | src/tessellate/api/chat_pool.py:334 |
-| `_with_sources` | src/tessellate/api/chat_pool.py:695 |
-| `mark_open_category` | src/tessellate/api/chat_pool.py:240 |
+| `_window_documents` | src/tessellate/api/chat_pool.py:694 |
+| `_with_each_side` | src/tessellate/api/chat_pool.py:295 |
+| `_with_holders` | src/tessellate/api/chat_pool.py:384 |
+| `_with_neighbours` | src/tessellate/api/chat_pool.py:133 |
+| `_with_open` | src/tessellate/api/chat_pool.py:149 |
+| `_with_records` | src/tessellate/api/chat_pool.py:346 |
+| `_with_sources` | src/tessellate/api/chat_pool.py:707 |
+| `mark_open_category` | src/tessellate/api/chat_pool.py:252 |
 
 ### src/tessellate/api/chat_recent.py (5)
 
@@ -35875,7 +35876,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29062)
+## Tests (29065)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -36661,6 +36662,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_composer_audit_1212_compare.py | 5 |
 | tests/test_composer_audit_1212_counts.py | 4 |
 | tests/test_composer_audit_1212_dates.py | 7 |
+| tests/test_composer_audit_1212_decided_month.py | 3 |
 | tests/test_composer_audit_1212_define.py | 3 |
 | tests/test_composer_audit_1212_follow.py | 2 |
 | tests/test_composer_audit_1212_lead.py | 6 |

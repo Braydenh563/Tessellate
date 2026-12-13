@@ -26,7 +26,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import question_noise, realise
+from tessellate.ai import question_noise, realise, review_happened
 from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai import composer_plan
 from tessellate.ai import when as when_words
@@ -725,11 +725,11 @@ def _theme_lines(session: Session, rows: list[tuple]) -> list[str] | None:
 
 
 def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | None:
-    """A "what did I do" over more than a week, said by theme, then what else changed (L-chat-337)."""
+    """A "what did I do" over a week said by theme, then what else changed, reminders set as a count (L-chat-337, 485)."""
     if asked.verb != "all" or (asked.end - asked.start).days + 1 < _THEME_MIN_DAYS:
         return None
     themed = _theme_lines(session, rows)
-    other = [_clause(r[1], r[2], r[3]) for r in rows if not (r[1] == "made" and r[2] == "note")]
+    other = [_clause(r[1], r[2], r[3]) for r in rows if r[2] != "reminder" and not (r[1] == "made" and r[2] == "note")] + [f"set {_n(n)} reminder{'s' * (n > 1)}" for n in [sum(r[1:3] == ("made", "reminder") for r in rows)] if n]
     if themed and other:
         themed.append("- **Also changed:** " + "; ".join(other[:_PER_DAY]) + (f"; and {_n(len(other) - _PER_DAY)} more" if len(other) > _PER_DAY else "") + ".")
     return themed
@@ -754,7 +754,7 @@ def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
     themed = _themed(session, rows, asked)
-    lines = [f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
+    lines = [*review_happened.recap_lead(session, rows, _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
     if len(rows) > _LIMIT and not themed:
