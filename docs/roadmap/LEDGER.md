@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 0 | 0 | 0 | 3 |
-| chat | 0 | 1 | 0 | 0 | 0 | 1 |
+| chat | 0 | 0 | 0 | 0 | 0 | 0 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 1 | 0 | 0 | 0 | 1 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
 | general | 0 | 8 | 0 | 0 | 2 | 8 |
-| all | 0 | 14 | 0 | 0 | 3 | 14 |
+| all | 0 | 13 | 0 | 0 | 3 | 13 |
 
 ## graph
 - [ ] **L-graph-88** `graph` open, M: Graph idle redraw: find the real caller of gcRequestDraw (card box pointermove resets selfFrames, uncapped namesOnly self-request, gcDrawLabels.frame in graph-canvas-overlays.js) with a real-mouse Windows repro. From owner Windows lag log v0.8.0, graph tab. Evidence: frontend/js/graph-canvas-card.js:115, 61 gcRequestDraw calls/s not reproduced in headless Chromium
@@ -25,7 +25,6 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-graph-90** `graph` open, M: Graph canvas keeps drawing after Graph is left. From lane LG tabs. Evidence: graph-canvas bundle gcRequestDraw rAF 83ms (plus 10 and 11ms) on the Chat press after leaving Graph, 4x; onclick 44 to 62ms on later presses with the graph bundle loaded
 
 ## chat
-- [ ] **L-chat-654** `chat` open, S: Composer: 'summarise my fitness notes' over a Fitness and a Courses & Study note says 'You have two notes in Courses & Study' (_this_category names the first of tied categories). From audit lane tn, 2026-12-13. Evidence: _this_category in composer_digest.py: Counter.most_common ties to the first view; repro: a Fitness and a Courses & Study note, 'summarise my fitness notes'
 
 ## whiteboard
 
