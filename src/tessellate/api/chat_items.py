@@ -172,7 +172,7 @@ _BOARD_NOUNS = {"map": "mind map", "board": "board"}
 def with_empty_boards(text: str, notes: list[dict], question: str) -> str:
     """An empty board or map the question matched by its title is named as empty (L-chat-667): it has no
     sentence to quote, so a composed answer read past it. Where the answer already links it ("The other is
-    X."), the link says so; else a line of its own, first when the question is its title, else last."""
+    X.", or one of a list), the link says so; else a line of its own, first when the question is its title, else last."""
     asked = {w for w in re.findall(r"[a-z0-9]+", (question or "").lower())}
     for row in notes:
         title = str(row.get("content") or "").strip()
@@ -181,6 +181,8 @@ def with_empty_boards(text: str, notes: list[dict], question: str) -> str:
         noun, link = _BOARD_NOUNS[row["kind"]], f"[**{title}**](#/library/board/{row['id']})"
         if f"{link}." in text:
             text = text.replace(f"{link}.", f"{link}, a {noun} with nothing on it yet.", 1)
+        elif link in text:  # one of a list ("The others are X and Y.")
+            text = text.replace(link, f"{link} (a {noun} with nothing on it yet)", 1)
         elif title.lower() not in text.lower():
             line = f"Your {noun} {link} has nothing on it yet."
             named = set(re.findall(r"[a-z0-9]+", title.lower())) <= asked

@@ -71,6 +71,17 @@ def test_an_empty_map_named_once_and_after_the_answer_when_only_partly_asked(gla
     assert not text.startswith("Your mind map"), text
 
 
+def test_an_empty_map_named_in_a_list_of_others_is_named_as_empty(glacier, client, session):
+    """Measured live: "The others are Glacier survey plan and glacier-survey-photo.png." said nothing of the map."""
+    from tessellate.core.database import MediaUpload
+
+    session.add(MediaUpload(filename="glacier-survey-photo.png", original_name="glacier-survey-photo.png"))
+    session.commit()
+    text = _ask(client, "glacier survey")["text"]
+    assert f"[**Glacier survey plan**](#/library/board/{glacier['map']}) (a mind map with nothing on it yet)" in text, text
+    assert text.count("nothing on it yet") == 1, text
+
+
 # --- L-general-551: a file or picture opens by its own table -----------------------------------------
 
 
