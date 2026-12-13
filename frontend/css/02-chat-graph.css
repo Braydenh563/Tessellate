@@ -4744,6 +4744,13 @@ details[open] > :is(.fold-summary, .agent-step-group-summary)::after {
 .msg.assistant .bubble-answer > :first-child {
   margin-top: 0;
 }
+/* An answer block with nothing in it keeps its padding (13px at 16px root),
+   which read as an empty band under the persona header (L-chat-657). The
+   streaming one stays: its caret is a pseudo-element, drawn before the first
+   word. */
+.msg.assistant .bubble-answer:empty:not(.is-streaming) {
+  display: none;
+}
 
 /* The conversation's name, which is also the control that renames it. It has
    to look like a heading first, it is the page's title, and reveal that it
