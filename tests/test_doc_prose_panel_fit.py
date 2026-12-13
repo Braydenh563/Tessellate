@@ -86,7 +86,9 @@ def test_the_grip_width_lives_on_the_tab_page() -> None:
     the grip set; only a property on their common ancestor gives both one
     number (on the panel, the padding's `var()` computed to 0)."""
     docs = documents_text()
-    assert '($("tab-documents") || panel).style.setProperty("--doc-prose-w"' in docs
+    #: The holder is named once and written only when the width changed (lag log 2026-12-13); still the tab page.
+    assert 'const holder = $("tab-documents") || panel;' in docs
+    assert 'holder.style.setProperty("--doc-prose-w"' in docs
     css = "".join(
         re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
         for p in sorted((ROOT / "frontend" / "css").glob("*.css"))
