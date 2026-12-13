@@ -118,9 +118,11 @@ def test_search_says_which_match_you_are_on_and_that_a_filter_hid_some():
 def test_an_arc_that_nearly_fits_is_framed_whole_and_a_long_one_keeps_the_floor():
     """At 1440x900 with 47 notes the arc's fit was 0.347 and the floor 0.45 pushed the last
     note 23px past the map's edge; L770's floor still holds for a line that is far too long."""
+    #: Lane AF moved the arc's fit into `arcFrame` and its floor from a fixed zoom to a screen step
+    #: (0.45 of `ARC_FIT.step` is 26px); the band and the floor are the same rule there.
     layout = raw_with_pieces("graph-layout.js")
-    body = layout[layout.index("function frameTree(") :]
+    body = layout[layout.index("function arcFrame(") :]
     body = body[: body.index("\n}\n")]
-    assert re.search(r"const lowest = arc && fit >= floor \* 0\.75 \? 0 : floor;", body)
-    assert "Math.max(lowest, Math.min(1, fit))" in body
-    assert re.search(r"const floor = arc \? 0\.45\b", body)
+    assert "const scale = Math.min(1, fit >= floor * 0.75 ? fit : floor);" in body
+    assert "const floor = Math.min(1, (vertical ? ARC_FIT.minBeside : ARC_FIT.minStep) / step);" in body
+    assert re.search(r"const ARC_FIT = \{ minStep: 26,", layout)

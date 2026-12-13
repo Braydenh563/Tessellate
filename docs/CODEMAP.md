@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
-Counts: frontend functions 9777, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14444, test files 4219, tests 29435, plan headings 703, app scripts 42, boot scripts 57, script files 637.
+Counts: frontend functions 9777, frontend ids 2936, CSS sections 557, backend routes 802, backend modules 14444, test files 4220, tests 29441, plan headings 703, app scripts 42, boot scripts 57, script files 637.
 
 ## Frontend functions (9777)
 
@@ -6161,24 +6161,24 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `gcAddLandmarkLabels` | frontend/js/graph-canvas-frame-more.js:23 |
 | `gcDegreeOrder` | frontend/js/graph-canvas-frame-more.js:10 |
 | `gcDrawRings` | frontend/js/graph-canvas-frame-more.js:171 |
-| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:655 |
+| `gcDrawScorePills` | frontend/js/graph-canvas-frame-more.js:658 |
 | `gcDrawnOrder` | frontend/js/graph-canvas-frame-more.js:18 |
-| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:719 |
+| `gcFrameEnd` | frontend/js/graph-canvas-frame-more.js:722 |
 | `gcLabelAlts` | frontend/js/graph-canvas-frame-more.js:232 |
 | `gcLabelItems` | frontend/js/graph-canvas-frame-more.js:294 |
 | `gcLabelRooms` | frontend/js/graph-canvas-frame-more.js:266 |
 | `gcPaintNodes` | frontend/js/graph-canvas-frame-more.js:103 |
 | `gcSeatLabels` | frontend/js/graph-canvas-frame-more.js:424 |
-| `gcSeatLoose` | frontend/js/graph-canvas-frame-more.js:605 |
-| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:640 |
-| `gcSeatNear` | frontend/js/graph-canvas-frame-more.js:598 |
-| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:631 |
-| `gcSeatRest` | frontend/js/graph-canvas-frame-more.js:549 |
-| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:567 |
-| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:580 |
-| `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:515 |
-| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:609 |
-| `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:524 |
+| `gcSeatLoose` | frontend/js/graph-canvas-frame-more.js:608 |
+| `gcSeatMoved` | frontend/js/graph-canvas-frame-more.js:643 |
+| `gcSeatNear` | frontend/js/graph-canvas-frame-more.js:601 |
+| `gcSeatPending` | frontend/js/graph-canvas-frame-more.js:634 |
+| `gcSeatRest` | frontend/js/graph-canvas-frame-more.js:552 |
+| `gcSeatSig` | frontend/js/graph-canvas-frame-more.js:570 |
+| `gcSeatSliced` | frontend/js/graph-canvas-frame-more.js:583 |
+| `gcSeatSlices` | frontend/js/graph-canvas-frame-more.js:518 |
+| `gcSeatStart` | frontend/js/graph-canvas-frame-more.js:612 |
+| `gcSeatStep` | frontend/js/graph-canvas-frame-more.js:527 |
 
 ### frontend/js/graph-canvas-frame.js (11)
 
@@ -6539,10 +6539,10 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `arcPath` | frontend/js/graph-layout.js:508 |
-| `arcRise` | frontend/js/graph-layout.js:528 |
-| `fillTracePickers` | frontend/js/graph-layout.js:666 |
-| `frameTree` | frontend/js/graph-layout.js:538 |
+| `arcFrame` | frontend/js/graph-layout.js:539 |
+| `arcPath` | frontend/js/graph-layout.js:514 |
+| `fillTracePickers` | frontend/js/graph-layout.js:683 |
+| `frameTree` | frontend/js/graph-layout.js:573 |
 | `graphGroupNode` | frontend/js/graph-layout.js:180 |
 | `graphLayout` | frontend/js/graph-layout.js:92 |
 | `graphLayoutIsComputed` | frontend/js/graph-layout.js:116 |
@@ -6553,17 +6553,17 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 | `graphRestorePins` | frontend/js/graph-layout.js:59 |
 | `graphSetPin` | frontend/js/graph-layout.js:18 |
 | `graphUnpinAllNow` | frontend/js/graph-layout.js:50 |
-| `hierarchyPath` | frontend/js/graph-layout.js:490 |
-| `layoutHierarchy` | frontend/js/graph-layout.js:338 |
-| `layoutTreemap` | frontend/js/graph-layout.js:272 |
-| `pickTraceEnd` | frontend/js/graph-layout.js:707 |
-| `radialRings` | frontend/js/graph-layout.js:234 |
-| `replyLoops` | frontend/js/graph-layout.js:254 |
+| `hierarchyPath` | frontend/js/graph-layout.js:496 |
+| `layoutHierarchy` | frontend/js/graph-layout.js:344 |
+| `layoutTreemap` | frontend/js/graph-layout.js:278 |
+| `pickTraceEnd` | frontend/js/graph-layout.js:724 |
+| `radialRings` | frontend/js/graph-layout.js:240 |
+| `replyLoops` | frontend/js/graph-layout.js:260 |
 | `setGraphPhysicsEnabled` | frontend/js/graph-layout.js:124 |
-| `setTracePanelOpen` | frontend/js/graph-layout.js:673 |
-| `traceHint` | frontend/js/graph-layout.js:743 |
-| `traceLabel` | frontend/js/graph-layout.js:762 |
-| `unpickTraceEnd` | frontend/js/graph-layout.js:750 |
+| `setTracePanelOpen` | frontend/js/graph-layout.js:690 |
+| `traceHint` | frontend/js/graph-layout.js:760 |
+| `traceLabel` | frontend/js/graph-layout.js:779 |
+| `unpickTraceEnd` | frontend/js/graph-layout.js:767 |
 
 ### frontend/js/graph-minimap.js (20)
 
@@ -36476,7 +36476,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | `count_between` | src/tessellate/search/window_count.py:32 |
 | `count_in_category` | src/tessellate/search/window_count.py:37 |
 
-## Tests (29435)
+## Tests (29441)
 
 `def test_` lines in each `tests/test_*.py`.
 
@@ -38334,6 +38334,7 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 | tests/test_grammar_classes_1026.py | 14 |
 | tests/test_grammar_filter_1407.py | 2 |
 | tests/test_graph_api.py | 33 |
+| tests/test_graph_arc_fit_af.py | 6 |
 | tests/test_graph_arc_floor_l770.py | 2 |
 | tests/test_graph_attachment_click.py | 2 |
 | tests/test_graph_cache_single_flight_626.py | 3 |

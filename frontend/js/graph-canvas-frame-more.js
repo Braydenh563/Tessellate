@@ -485,6 +485,9 @@
       //: (INBOX 1744: dot names ran under the hover card).
       GC.gcHoverCardFrame(s);
       const blocked = [...(s.topicPlates || []), ...gcOverlayBoxes(s, t), ...gcCat.cardBoxes(s, t)];
+      //: An arc's names keep under its line, off its arcs (lane AF); blocked, so ring and far places do too.
+      const line = s.tree?.arc && !beside ? s.nodes.find((n) => Number.isFinite(n.y))?.y : undefined;
+      if (line !== undefined) blocked.push({ left: frame.left, right: frame.right, top: frame.top, bottom: line - 6 / k });
       const job = { f, s, labelled, drawn, book, size, beside, lineless, curvedLinks, frame, blocked, slice: { i: 0, cand: 0, plated: 0, pause: () => false } };
       if (gcSeatSlices(f)) return { book, placedLabels: gcSeatSliced(job) };
       if (!gcSeatRest(job)) gcSeatStep(job, job.slice.pause);

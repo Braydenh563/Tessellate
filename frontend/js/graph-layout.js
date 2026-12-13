@@ -225,7 +225,13 @@ const REPLY_RING = 78;
 // It reads at a glance what tree/radial cannot: how many branches a
 // notebook's filing has and how deep any one of them runs, in the width of a
 // single row rather than the height of a tree or the footprint of a circle.
-const ARC_STEP = 58; // horizontal spacing per node
+//: **How an arc is framed, in screen px** (lane AF, `arcFrame`). `minStep` is the readable floor
+//: between neighbours (L770's 0.45 zoom of `ARC_FIT.step`), `minBeside` the same for a row running down,
+//: whose names sit one line high beside their dots; `end` the room at each end for a name centred
+//: under its dot; `below` the dot and two rows of names under the line; `beside` the names to the
+//: right of a row running down; `top` the air over the tallest arc. `rise` is `arcPath`'s ry over rx;
+//: `step` the world spacing per node before Spread.
+const ARC_FIT = { minStep: 26, minBeside: 12, end: 90, below: 56, beside: 170, top: 18, rise: 0.6, step: 58 };
 
 // Where each ring goes. Every constraint here is a thing that was measured
 // going wrong: categories too tight to name, notes too tight to label, the
@@ -382,7 +388,7 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
   const arc = kind === "arc";
   //: **In a portrait map the arc runs down, not across** (INBOX 430, "Arc view
   //: doesn't fit the screen"). One baseline slot per note is a line
-  //: `count x ARC_STEP` long, and laid across a 362px phone map it is the
+  //: `count x ARC_FIT.step` long, and laid across a 362px phone map it is the
   //: short side of the screen: measured with `graphphone.js`, 430 notes drew
   //: 6,221px wide at the fit's floor. Down the long side it is half the
   //: squeeze, and the arcs bow to the left of it with the labels to the
@@ -396,8 +402,8 @@ function layoutHierarchy(nodes, kind, width, height, info, physics) {
     // layouts a different way.
     let slot = 0;
     laid.eachBefore((point) => {
-      point.x = vertical ? 0 : slot * ARC_STEP * spreadBy;
-      point.y = vertical ? slot * ARC_STEP * spreadBy : 0;
+      point.x = vertical ? 0 : slot * ARC_FIT.step * spreadBy;
+      point.y = vertical ? slot * ARC_FIT.step * spreadBy : 0;
       slot += 1;
     });
   } else if (radial) {
@@ -512,23 +518,52 @@ function arcPath(link) {
   //: the labels to its right stay clear.
   if (Math.abs(b.x - a.x) < 0.5 && b.y !== a.y) {
     const half = Math.max(Math.abs(b.y - a.y) / 2, 1);
-    return `M${a.x},${a.y}A${half * 0.6},${half} 0 0,${a.y <= b.y ? 0 : 1} ${b.x},${b.y}`;
+    return `M${a.x},${a.y}A${half * ARC_FIT.rise * (link.riseBy ?? 1)},${half} 0 0,${a.y <= b.y ? 0 : 1} ${b.x},${b.y}`;
   }
   const rx = Math.max((b.x - a.x) / 2, 1);
-  const ry = rx * 0.6; // flatter than a true semicircle, a full one over a
-  // long span dominates the map more than the connection it is drawing.
+  const ry = rx * ARC_FIT.rise * (link.riseBy ?? 1); // flatter than a true semicircle, a full one over a
+  // long span dominates the map more than the connection it is drawing; `riseBy` (`arcFrame`)
+  // flattens every arc alike so the tallest fits the view.
   return `M${a.x},${a.y}A${rx},${ry} 0 0,1 ${b.x},${b.y}`;
 }
 
-//: How far the widest arc stands off the baseline (`arcPath`: ry is 0.6 of
-//: half the span). The fits reserved 0.3 to 0.32 of the whole line for it,
-//: but the widest arc is the root to its last category, which is a small
-//: fraction of the line when the last category is big; the reserve was empty
-//: sky and the line sat low or high by that much (K7). Measured from the links.
-function arcRise(links, fallback) {
-  let rise = 0;
-  for (const l of links || []) rise = Math.max(rise, ((l.target.x - l.source.x) / 2) * 0.6);
-  return rise || fallback;
+//: **An arc is framed by all it draws** (lane AF, the owner 2026-12-13, recurring: "arc view still
+//: doesnt fit properly", 2000x1100, the row off the right edge and the drawing in the bottom 60%).
+//: The earlier fits framed the dots plus world-unit pads, and floored the zoom at a fixed 0.45
+//: (L770): a zoom is not a spacing, so at Spread 100 (a 116px step) a readable 0.31 fit was
+//: lifted to 0.45 and 13 of 51 nodes left the map. Here the floor is a screen step
+//: (`ARC_FIT.minStep`), the pads are screen px (names are drawn at their own size whatever the
+//: zoom), and every arc is flattened alike (`riseBy`) so the tallest fits the height the names
+//: leave; arcs and names are centred across the view and the row along it. Pure: `nodes` are where
+//: the dots are going, `links` the tree's, and the caller sets `riseBy` on them.
+function arcFrame(nodes, links, width, height, vertical) {
+  const pos = (n, axis) => (axis === "x" ? (n._toX ?? n.x) : (n._toY ?? n.y));
+  const along = vertical ? "y" : "x";
+  const ats = nodes.map((n) => pos(n, along));
+  const lo = Math.min(...ats);
+  const hi = Math.max(...ats);
+  const length = hi - lo;
+  const step = nodes.length > 1 && length > 0 ? length / (nodes.length - 1) : ARC_FIT.step;
+  const room = vertical ? height : width;
+  const across = vertical ? width : height;
+  const end = vertical ? ARC_FIT.top : ARC_FIT.end;
+  const under = vertical ? ARC_FIT.beside : ARC_FIT.below;
+  const fit = length > 0 ? (room - 2 * end) / length : 1;
+  const floor = Math.min(1, (vertical ? ARC_FIT.minBeside : ARC_FIT.minStep) / step);
+  //: L-graph-71's band: a row that nearly fits (three quarters of the floor) is framed whole; a row
+  //: far too long keeps the readable floor and is centred, to be panned along (L770).
+  const scale = Math.min(1, fit >= floor * 0.75 ? fit : floor);
+  let natural = 0;
+  for (const l of links || []) natural = Math.max(natural, (Math.abs(pos(l.target, along) - pos(l.source, along)) / 2) * ARC_FIT.rise);
+  const space = Math.max(0, across - ARC_FIT.top - under);
+  const riseBy = natural > 0 ? Math.min(1, space / (natural * scale)) : 1;
+  const riseS = natural * riseBy * scale;
+  const block = ARC_FIT.top + riseS + under;
+  const baseS = Math.max(0, (across - block) / 2) + ARC_FIT.top + riseS;
+  const baseW = nodes.length ? pos(nodes[0], vertical ? "x" : "y") : 0;
+  const alongT = room / 2 - (scale * (lo + hi)) / 2;
+  const acrossT = baseS - scale * baseW;
+  return { scale, riseBy, step, tx: vertical ? acrossT : alongT, ty: vertical ? alongT : acrossT };
 }
 
 // A tall tree does not want to be squeezed into the panel: zoomed to fit, 29
@@ -545,6 +580,18 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
     width = Math.max(1, width - ins.left - ins.right);
     height = Math.max(1, height - ins.top - ins.bottom);
   }
+  if (arc && nodes.length) {
+    const tree = typeof gcTab !== "undefined" ? gcTab.tree : null;
+    const xs0 = nodes.map((n) => n.x);
+    const vertical = tree?.arc ? Boolean(tree.vertical) : Math.max(...xs0) - Math.min(...xs0) < 0.5 && nodes.length > 1;
+    const a = arcFrame(nodes, tree?.links, width, height, vertical);
+    for (const l of tree?.links || []) l.riseBy = a.riseBy;
+    if (!graphMinimapFinite(a.tx, a.ty, a.scale)) return;
+    const framed = d3.zoomIdentity.translate(a.tx + offX, a.ty + offY).scale(a.scale);
+    if (instant) svg.interrupt().call(zoomBehavior.transform, framed);
+    else graphGlide(svg, zoomBehavior, "transform", [framed], 700);
+    return;
+  }
   const xs = nodes.map((n) => n.x);
   const ys = nodes.map((n) => n.y);
   // Labels stick out past the node they belong to: to the right in a tree, in
@@ -556,12 +603,6 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
     width: Math.max(...xs) - Math.min(...xs) + 200,
     height: Math.max(...ys) - Math.min(...ys) + 60,
   };
-  //: **An arc's arcs are part of it** (INBOX 544, the owner: it "starts a
-  //: little too close and too high up"). The canvas renderer has nothing to
-  //: `getBBox`, so the box above was the baseline alone, ±30px: the arcs
-  //: bowing above it (up to 0.3 of the span, `arcPath`) and the labels
-  //: hanging below were outside the frame, which centred the bare line and
-  //: zoomed in until it filled the width.
   //: **A radial's names hang under its dots on every side** (the canvas
   //: renderer centres a label under its node), so its pad is the same left
   //: and right. The tree's +200 to the right only, kept above for the
@@ -587,14 +628,6 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
       height: Math.max(...ys) - Math.min(...ys),
     };
   }
-  if (arc) {
-    const spanXs = Math.max(...xs) - Math.min(...xs);
-    const spanYs = Math.max(...ys) - Math.min(...ys);
-    const rise = arcRise(typeof gcTab !== "undefined" ? gcTab.tree?.links : null, 0.3 * spanXs);
-    box = spanXs >= spanYs
-      ? { x: Math.min(...xs) - 40, y: Math.min(...ys) - rise - 20, width: spanXs + 80, height: rise + 120 }
-      : { x: Math.min(...xs) - 0.3 * spanYs - 20, y: Math.min(...ys) - 30, width: 0.3 * spanYs + 240, height: spanYs + 60 };
-  }
   const minX = box.x - 10;
   const maxX = box.x + box.width + 10;
   const minY = box.y - 10;
@@ -606,32 +639,16 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   // exactly what made 29 rows unreadable, but a notebook that *nearly* fits
   // is worth a small zoom-out to see whole, and only falls back to panning
   // when the price of fitting would be text you can't read.
-  //: An arc keeps a screen margin either side for the end labels, which are
-  //: drawn at their own size whatever the zoom (INBOX 544).
-  const edge = arc ? 200 : 20;
-  const both = Math.min((width - edge) / spanX, (height - 20) / spanY);
-  //: **An arc is framed whole** (INBOX 430, "Arc view doesn't fit the
-  //: screen"): it is one line read end to end, and a line cut off at the edge
-  //: of the screen reads as the whole of it. Its floor is the fit itself,
-  //: whatever it costs the labels (they return as you zoom in, like any
-  //: map's). A tree fits when it nearly does and otherwise fits its width.
+  const both = Math.min((width - 20) / spanX, (height - 20) / spanY);
+  //: An arc is framed by `arcFrame` (above). A tree fits when it nearly does and otherwise fits its width.
   //: "Nearly" was 0.8; at 0.55 a 34-note tree ran a column off the top and
   //: bottom of the map (the owner, round 2, and INBOX 792: fit "should be
   //: based on ... the screen resolution/size"), so it is 0.4 now.
-  const fit = radial || arc || whole || both >= 0.4 ? both : (width - 20) / spanX;
+  const fit = radial || whole || both >= 0.4 ? both : (width - 20) / spanX;
   //: A radial the same (measured before: 1,051px across a 362px phone map
   //: and a 997px tablet one at the 0.35 floor).
-  //: **An arc opens no smaller than a readable zoom** (L770, the owner
-  //: 2026-11-12: like the mind map). Framed whole, a long line opened at
-  //: 0.26 at 1024x768, its dots specks; the floor is the mind map's open
-  //: floor (`WB_MAP_OPEN_MIN_SCALE`, 0.45), and a line still too long is
-  //: centred and panned along.
-  const floor = arc ? 0.45 : radial || whole ? 0 : 0.35;
-  //: **A line that nearly fits is framed whole** (L-graph-71: 47 notes at 1440x900 fit at 0.347,
-  //: the floor lifted it to 0.45 and the last note stood 23px off the map). A line far too long
-  //: (under three quarters of the floor) keeps L770's readable zoom and is panned along.
-  const lowest = arc && fit >= floor * 0.75 ? 0 : floor;
-  const scale = Math.max(lowest, Math.min(1, fit));
+  const floor = radial || whole ? 0 : 0.35;
+  const scale = Math.max(floor, Math.min(1, fit));
   //: Where it does not fit, **the root is centred** (INBOX 430, the owner:
   //: "the Tree view sits at the top instead of centred"). A tree's root is
   //: the middle of its column, not its top, so anchoring the top edge put
@@ -640,7 +657,7 @@ function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false,
   //: shape the view is named for, with its branches going off either way.
   const root = nodes.find((n) => n.depth === 0);
   const tx =
-    spanX * scale <= width - 20 || arc
+    spanX * scale <= width - 20
       ? width / 2 - scale * (minX + maxX) / 2
       : 10 - scale * minX;
   const ty =
