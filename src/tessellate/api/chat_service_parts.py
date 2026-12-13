@@ -26,11 +26,13 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable, Iterator
+from contextvars import ContextVar
+from types import SimpleNamespace
 
 from tessellate.ai import acts, chat_directives
 from tessellate.ai.composer import MAX_PARTS, asked_parts, composer_long
 from tessellate.api import bounds
-from tessellate.api.chat_request import ChatTurn
+from tessellate.api.chat_request import ChatTurn, _in_full
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.core.lazyre import lazy_compile
@@ -208,10 +210,61 @@ def stream(asked: list[tuple[str, str]], turn: Callable[[str, list[dict]], Itera
     yield from reply.close(min(len(asked), MAX_PARTS))
 
 
-def lines(asked: list[tuple[str, str]], turn: Callable[[str, list[dict]], Iterator[str]]) -> Iterator[str]:
-    """`stream` as NDJSON lines."""
-    for event in stream(asked, turn):
-        yield json.dumps(event) + "\n"
+#: Set while a part's own turn runs: the Ask box saves the reply once, whole, never a part as its own turn.
+_PART: ContextVar[bool] = ContextVar("tessellate_reply_part", default=False)
+
+
+def inside() -> bool:
+    """True inside one part's turn of a reply of several (`chat_service._settle_turn` saves no Ask turn then)."""
+    return _PART.get()
+
+
+def _stepped(lines: Iterator[str]) -> Iterator[str]:
+    """`lines` advanced with `_PART` set: a streamed turn runs one `next()` at a time (`private_turn.stepped`)."""
+    source = iter(lines)
+    while True:
+        token = _PART.set(True)
+        try:
+            line = next(source)
+        except StopIteration:
+            return
+        finally:
+            _PART.reset(token)
+        yield line
+
+
+def _saved(req, events: Iterator[dict]) -> Iterator[dict]:  # noqa: ANN001
+    """The reply's events; on the Ask box, the reply saved once before its last event, whole: every part's
+    words and the one merged grounding, so a reopened turn shows what was streamed (tests/test_citation_after_heading.py)."""
+    text, meta, grounding = "", {}, []
+    for event in events:
+        kind = event.get("type")
+        if kind == "answer":
+            text += str(event.get("delta") or "")
+        elif kind == "answer_final":
+            text = str(event.get("text") or "")
+        elif kind == "meta":
+            meta = event
+        elif kind == "grounding":
+            grounding = list(event.get("sentences") or [])
+        elif kind == "done":
+            _save(req, text, meta, grounding)
+        yield event
+
+
+def _save(req, text: str, meta: dict, grounding: list) -> None:  # noqa: ANN001
+    from tessellate.api.chat_said import _save_ask_turn
+    from tessellate.core import private_turn
+
+    if not req.body.notes_only or not text.strip() or private_turn.active():
+        return
+    rows = [SimpleNamespace(id=r.get("id")) for r in meta.get("raw_results") or [] if isinstance(r, dict)]
+    prepared = {"raw_results": rows, **{k: meta.get(k, d) for k, d in _SAVED_META.items()}}
+    _save_ask_turn(req.session, _in_full(req), text.strip(), prepared, grounding, composed=bool(meta.get("composed")))
+
+
+#: The meta keys a saved Ask turn keeps, with their defaults.
+_SAVED_META = {"search_mode": "none", "when_phrase": "", "match_info": {}, "connected_ids": []}
 
 
 def run(req, body, held, make, interactive) -> Iterator[str] | None:  # noqa: ANN001
@@ -227,6 +280,6 @@ def run(req, body, held, make, interactive) -> Iterator[str] | None:  # noqa: AN
         with chat_directives.scope(held):
             sub = make(body.model_copy(update={"question": part, "raw_question": None, "history": history}), req.session)
         sub.stop = req.stop
-        return interactive(sub)
+        return _stepped(interactive(sub))
 
-    return lines(asked, turn)
+    return (json.dumps(event) + "\n" for event in _saved(req, stream(asked, turn)))

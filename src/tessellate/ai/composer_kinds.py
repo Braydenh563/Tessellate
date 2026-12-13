@@ -204,12 +204,16 @@ def _found_said(found: list[tuple[str, object]]) -> str:
     return lead
 
 
+#: "List my boards in a table": the records reader's table of the kind, never a find for the word "table" (L-chat-636).
+_AS_TABLE = re.compile(r"\b(?:as|in|into) (?:a )?table\b", re.I)
+
+
 def find(session: Session, typed: str, today: date, titled: bool = False) -> list[dict] | None:
     """"Find the Signup flow diagram": the things of the kind named whose title or content holds the rest of the
     question, each with an Open button. With no kind named, only when no note matches (the notes' own readers
     answer those)."""
     text = " ".join(str(typed or "").replace("?", " ").split())
-    if (asked := _asked(text, today, titled)) is None:
+    if _AS_TABLE.search(text) or (asked := _asked(text, today, titled)) is None:
         return None
     said, rest = asked
     if not _SEARCH_IN.match(text) and (several := _several(session, rest, today)) is not None:
@@ -509,8 +513,8 @@ def about(session: Session, typed: str) -> str | None:
     query = _query(m.group("rest"), None) if m else ""
     if not query:
         return None
-    hits = _all_hits(session, query)
-    if not hits or all(h.kind == "note" for h in hits):
+    hits = _about_hits(session, query)
+    if not hits:
         return None
     groups = _about_groups(session, hits)
     kinds = [k for k in _ABOUT_ORDER if k in groups]
@@ -521,6 +525,21 @@ def about(session: Session, typed: str) -> str | None:
         noun = (_WORD[kind] if len(groups[kind]) == 1 else f"{_WORD[kind]}s").capitalize()
         lines.append(f"- {noun}: {_say_list(names)}")
     return f"About “{query}” you have {_say_list(counted)}:\n\n" + "\n".join(lines)
+
+
+def _about_hits(session: Session, query: str) -> list:
+    """The hits the every-kind list names, or [] when only notes hold the words (the notes' own readers say those)."""
+    hits = [h for h in _all_hits(session, query) if h.kind == "note" or _named_for(h, query)]
+    return [] if all(h.kind == "note" for h in hits) else hits
+
+
+def _named_for(hit, query: str) -> bool:
+    """A board found by its cards' words is the board reader's, which quotes the cards ("Cards for the operating
+    systems exam, from your board Revision board"); the list names a board titled for the subject (L-chat-652)."""
+    if hit.kind != "board":
+        return True
+    title = str(hit.title or "").lower()
+    return all(w in title for w in re.findall(r"[a-z0-9]+", query.lower()))
 
 
 def _about_groups(session: Session, hits: list) -> dict[str, list]:
