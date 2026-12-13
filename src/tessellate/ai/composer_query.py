@@ -426,7 +426,7 @@ def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, a
 _BEFORE_NOUN = frozenset("""my the all every each your any which what how many latest newest oldest earliest first last recent most
 least few some these those of 's""".split()) | frozenset(composer_records._NUMBER_WORDS)
 #: "which notes have a table": the kind of note, not the answer's shape.
-_KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(?:table|spreadsheet|grid)s?\b", re.I)
+_KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(?:table|spreadsheet|grid|checklist|check list)s?\b", re.I)
 
 
 #: "What do my notes mentioning Lisbon say": what the notes say, which the composer reads; the reader lists rows.
@@ -445,13 +445,13 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool) -> bool:
     kind of note."""
     if src.name != "notes":
         return False
-    if _SAYS.search(question) or (_counted_by_group(q) and _EACH.search(question)):
+    if _SAYS.search(question) or _KIND_TABLE.search(question) or (_counted_by_group(q) and _EACH.search(question)):
         return True
     return ask and _left_on_ask(question, q, src)
 
 
 def _left_on_ask(question: str, q: Query, src: Source) -> bool:
-    if _unplaced(question, src) or _KIND_TABLE.search(question) or _counted_by_group(q):
+    if _unplaced(question, src) or _counted_by_group(q):
         return True
     laid_out = bool(q.group or q.join or q.shape == "table" or q.columns)
     if not laid_out and _counted_recency(question):
