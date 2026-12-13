@@ -20,6 +20,7 @@ from tessellate.api import chat_layout
 from tessellate.core import deps
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import reminders as reminder_repo
 
 NOTE_LIMIT = 400
@@ -500,12 +501,11 @@ def topic_events(session: Session, question: str) -> list[dict] | None:
         return None
     try:
         from tessellate.api import routes_graph
-        from tessellate.core.database import Entry
         from tessellate.entry.manager_text import plain_label
 
         topics = routes_graph.topics_now(session)
         ids = {int(i) for t in topics for i in t.get("ids", [])}
-        rows = session.query(Entry).filter(Entry.id.in_(ids)).all() if ids else []
+        rows = notes_repo.by_ids(session, ids) if ids else []
         titles = {e.id: plain_label(e.content, 80) for e in rows if not e.is_private and not e.is_deleted}
         reply = composer_extra.composer_topics.answer(said, topics, titles)
     except Exception:  # noqa: BLE001  # the model answers as before

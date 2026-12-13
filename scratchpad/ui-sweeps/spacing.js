@@ -56,7 +56,8 @@ const AUDIT = () => {
       if (cs.position === 'fixed') break;
     }
     if (right < 0 || bottom < 0 || left > innerWidth) return null;
-    return r;
+    //: The clipped rect, so a row cut off at its scroller's edge is not read as beside the status bar.
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
   };
   //: Under a dialog: the hit test at its middle lands on something that is not it.
   const covered = (el, r) => {

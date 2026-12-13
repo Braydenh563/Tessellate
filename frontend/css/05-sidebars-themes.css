@@ -1002,7 +1002,7 @@ button.map-chip:focus-visible {
 }
 /* The "+ Tag" chip after a note's tags: the quiet untagged look. */
 .entry-meta.note-meta > .chip.tag-add {
-  margin-inline-start: calc(var(--space-3) - var(--space-6) - var(--space-1));
+  margin-inline-start: calc(var(--space-3) - var(--space-6));
 }
 /* Every search box's suggestions (search-suggest.js, LAZY_MODULES.searchSuggest;
    Brief 86). The list is the rich picker's rows in a box lifted to <body> and

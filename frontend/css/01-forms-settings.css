@@ -6184,7 +6184,8 @@ select {
 .entry-meta.note-meta > .chip.tag + .chip.untagged,
 .entry-meta.note-meta > .chip.tag + .chip.untagged-ai,
 .entry-meta.note-meta > .chip.untagged + .chip.untagged-ai {
-  margin-inline-start: calc(var(--space-3) - var(--space-6) - var(--space-1));
+  /* The chips' boxes keep a space-1 between them (their 4px insets are inside the box), so a hover fill never meets the next chip (spacing.js cramped). */
+  margin-inline-start: calc(var(--space-3) - var(--space-6));
 }
 
 /* A suggestion is drawn in a box, and two boxes need a visible gap between
@@ -6652,7 +6653,7 @@ select {
 
 /* The "+N" is one of the tags it stands for: the group's own 8px. */
 .entry-meta.note-meta > .chip.hashtag:not([hidden]) ~ .note-meta-more {
-  margin-inline-start: calc(var(--space-3) - var(--space-6) - var(--space-1));
+  margin-inline-start: calc(var(--space-3) - var(--space-6));
 }
 
 .entry-meta > .chip.suggested-tag > .suggested-tag-take {
