@@ -513,8 +513,11 @@
     let best = null;
     let area = Infinity;
     for (const [kind, item] of wbPresentRingItems()) {
-      if (!wbPointInItem(kind, item, x, y)) continue;
       const box = wbItemBBox(kind, item);
+      if (!box) continue;
+      const rot = wbItemRotation(kind, item);
+      const p = rot ? wbRotatePoint({ x, y }, wbBoxCenter(box), -rot) : { x, y };
+      if (p.x < box.minX || p.x > box.maxX || p.y < box.minY || p.y > box.maxY) continue;
       const a = (box.maxX - box.minX) * (box.maxY - box.minY);
       if (a < area) [best, area] = [[kind, item], a];
     }

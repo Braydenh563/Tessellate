@@ -78,9 +78,8 @@ def test_a_soft_ring_follows_the_pointer_and_the_tab_key_toggled_and_kept():
     _, ring = _rule_with(".wb-present-ring {")
     assert "border-radius: var(--radius-md);" in ring and "pointer-events: none;" in ring
     assert "var(--accent)" in ring and "#" not in ring  # tokens only
-    assert "transition" not in ring  # only under no-preference, below
-    motion = CSS[CSS.index("@media (prefers-reduced-motion: no-preference)", CSS.index(".wb-present-ring {")):]
-    assert ".wb-present-ring" in motion[:400] and "opacity var(--ui-fast)" in motion[:400]
+    # Reduced motion through the switch: `--ui-fast` is 0s under it (test_motion_tokens).
+    assert "transition: opacity var(--ui-fast) var(--ease-out);" in ring
 
 
 def test_help_names_the_ring_and_the_view_only_slide():
