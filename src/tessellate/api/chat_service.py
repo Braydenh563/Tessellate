@@ -439,8 +439,20 @@ def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[
         yield _event({"type": "answer", "delta": t.answer_text})
 
 
+def _lead_for_cards(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
+    """The answer's layout, read from its full words; when it is the note cards of a list said in words too, the
+    words come down to their lead line (L-chat-641), before grounding reads them, as the greeting trim does."""
+    t.layout = chat_layout.layout_events(req.session, prepared, t.answer_text)
+    drawn = t.layout or chat_layout.sent(prepared)
+    short = chat_layout.lead(drawn[0]["layout"] if drawn else None, t.answer_text)
+    if short:
+        t.answer_text, t.exact_grounding = short, []  # the rows' marks were offsets into the list
+        yield _event({"type": "answer_final", "text": short})
+
+
 def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     yield from _unsaid_greeting(req, prepared, t)
+    yield from _lead_for_cards(req, prepared, t)
     yield from _trim_answer(t)
     yield from _check_model_prose(req, prepared, t)
     grounding, grounding_event = _ground_final(req, prepared, t)
@@ -451,7 +463,7 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
         _save_ask_turn(req.session, _in_full(req), t.answer_text, prepared, grounding, composed=t.written_by_app)
     #: A model that wrote a counted answer's words still gets its panel and its layout
     #: (INBOX 1300 C06, L-chat-633; decision 75: the panel assists, the model leads).
-    yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds) + chat_layout.layout_events(req.session, prepared, t.answer_text))
+    yield from map(_event, _late_panel(prepared, req.question, t.answer_text, t.sent_kinds) + t.layout)
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})

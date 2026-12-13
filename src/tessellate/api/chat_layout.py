@@ -77,6 +77,11 @@ def _result(prepared: dict) -> tuple[dict, str] | None:
     return None
 
 
+def sent(prepared: dict) -> list[dict]:
+    """The layout events the turn's own early events already carry."""
+    return [e for e in prepared.get("early_events") or [] if isinstance(e, dict) and e.get("panel") == "layout"]
+
+
 def _records(session: Session, result: dict, said: str) -> dict | None:
     rows = [r for r in result.get("rows") or [] if isinstance(r, dict)]
     columns = [c for c in result.get("columns") or [] if isinstance(c, dict) and c.get("key")]
@@ -109,7 +114,8 @@ def layout_for(session: Session, prepared: dict, answer_text: str) -> dict | Non
     if not answer_text:
         return None
     if found := _result(prepared):
-        return _records(session, *found)
+        #: The records reader's own events already carry its block (`chat_extra.record_events`).
+        return None if sent(prepared) else _records(session, *found)
     stats = prepared.get("stats")
     if isinstance(stats, dict) and (block := _table(stats)):
         return block
@@ -122,6 +128,23 @@ def layout_events(session: Session, prepared: dict, answer_text: str) -> list[di
     """The stream's `panel` event for the block, sent as the turn settles."""
     block = answer_layout.clean(layout_for(session, prepared, answer_text))
     return [answer_layout.event(block)] if block else []
+
+
+_BULLET = re.compile(r"^- \[[^\]]*\]\(#/notes/(\d+)\)[^\n]*$")
+
+
+def lead(layout: dict | None, said: str) -> str | None:
+    """The one-line lead of an answer that lists notes in words and again as the cards (L-chat-641): the
+    words once the cards draw, or None when the words are anything but that lead and a bullet a card each."""
+    if not layout or layout.get("kind") != "cards":
+        return None
+    head, _, rest = (said or "").strip().partition("\n")
+    ids = {c.get("id") for c in layout.get("items") or []}
+    lines = [line for line in rest.splitlines() if line.strip()]
+    bullets = [_BULLET.match(line) for line in lines]
+    if not head or "#/notes/" in head or not lines or not all(bullets):
+        return None
+    return head if {int(b.group(1)) for b in bullets} <= ids else None
 
 
 def _cell(value: object, kind: str) -> object:
