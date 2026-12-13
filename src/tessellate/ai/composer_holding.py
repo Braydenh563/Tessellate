@@ -39,7 +39,7 @@ _ASKED = re.compile(
     r"(?:do|did) i have |have i got |are there |is there )?(?:any |all |some )?(?:of )?(?:my |the )?"
     r"(?P<holder>notes?|entries|documents?|docs?|pages?|things|anything|everything|stuff)"
     r"(?: (?:do i have|i have|have i got|i wrote|i made|i saved))?"
-    r" (?:with(?:in)?|containing|contain|contains|that (?:have|has|contain|contains|include|includes|hold|holds)|"
+    r" (?P<verb>with(?:in)?|containing|contain|contains|that (?:have|has|contain|contains|include|includes|hold|holds)|"
     r"which (?:have|has|contain|contains)|having|holding|have|has|including|include)"
     rf" (?:a |an |any |some |the |one or more )?(?:{_WORDS})(?: in (?:it|them))?$",
     re.I,
@@ -53,6 +53,8 @@ def asked(text: str) -> tuple[str, bool] | None:
     if not found:
         return None
     structure = next(name for name, _, _, _ in _STRUCTURES if found.group(name))
+    if structure == "link" and re.search(r"\b(?:have|has|having)\b", found.group("verb"), re.I):
+        return None  # "which notes have links" is the notes linked to others (the links reader), not a URL in the text
     return structure, found.group("holder").lower().startswith(("document", "doc", "page"))
 
 

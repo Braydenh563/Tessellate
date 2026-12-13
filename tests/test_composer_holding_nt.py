@@ -96,6 +96,42 @@ def test_the_word_or_a_rule_is_no_table(text):
 
 
 @pytest.mark.parametrize("asked", ["notes about tables", "tell me about my kitchen table", "what is the latest on table",
-                                   "the board with the arrows", "list my boards in a table"])
+                                   "the board with the arrows", "list my boards in a table", "which notes have links"])
 def test_a_topic_ask_is_not_a_structure(asked):
     assert composer_holding.asked(asked) is None
+
+
+#: A topic answer over a note and a document (the digest, not the structural reader): the doc's intro never names
+#: the topic, its table's header does, so its gist is its sections.
+TOPIC_DOC = ("# Introduction\n\nThis is a test of markdown rendering.\n\n| Table | Value |\n| --- | --- |\n| a | 1 |\n\n"
+             "## Adding More Content\n\nMore text.\n\n## Conclusion\n\nDone.\n\n## Checklist\n\n- [ ] one\n- [x] two\n")
+
+
+@pytest.fixture
+def topic(request, session, monkeypatch):
+    pin_clock(monkeypatch, dt.datetime(2026, 12, 13, 10, 0))
+    from tessellate.core.database import Document
+    from tessellate.entry import manager
+
+    note = manager.create_entry(session, "Test table note\n\n| Fruit | Count |\n| --- | --- |\n| apple | 3 |\n| pear | 2 |")
+    session.add(Document(title="Test MD Rendering Document", content=TOPIC_DOC, created_at=dt.datetime(2026, 12, 1, 9, 0)))
+    session.commit()
+    client = request.getfixturevalue("client")
+    return _chat(client, "tell me about table")["text"], note.id, session.query(Document).one().id
+
+
+def test_a_topic_count_names_each_kind(topic):
+    said, _, _ = topic
+    assert said.startswith("You have one note and one document about table."), said
+
+
+def test_the_other_is_the_untold_one_and_a_link(topic):
+    """Note 1 and document 1 share a number: the told set is by kind, so "The other is" names the note."""
+    said, note, _ = topic
+    assert f"The other is [**Test table note**](#/notes/{note})." in said, said
+
+
+def test_no_line_opens_on_an_it_with_nothing_to_point_at(topic):
+    said, _, doc = topic
+    assert not any(line.startswith("It ") for line in said.split("\n")), said
+    assert f"[**Test MD Rendering Document**](#/docs/{doc}) has four sections" in said, said

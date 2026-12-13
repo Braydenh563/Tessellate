@@ -55,7 +55,7 @@ from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: ca
     _split_label,
 )
 from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _count,
+    _count, count_of, kind_of, linked, untold, with_antecedent,
     _named_category,
     _topic,
 )
@@ -728,6 +728,7 @@ def _lines(out: _Out, facts: list[Fact], limit: int, skip: set[tuple] | None = N
         if not (said := whole_clause(said, _sentence_ends(held))):
             continue
         said, line_body = composer_quote.with_referent(said, held[0].view), composer_quote.with_referent(line_body, held[0].view)
+        said, line_body = with_antecedent(said, held[0].view, out.lines + out.more, _heading_said), with_antecedent(line_body, held[0].view, out.lines + out.more, _heading_said)
         listed = _clause_list(said)
         (out.lines if i < limit else out.more).append(
             (f"**{label}:**\n{listed}" if listed and not heading else listed or (f"{said}." if heading else f"**{label}:** {_as_the_note_began(said, held)}.")))
@@ -1194,7 +1195,7 @@ def _opening_line(members, facts: list[Fact], today: date, topic: str) -> tuple[
     """The opening of an overview, and the facts still to say. It answers in
     the person's terms (INBOX 870): where they have got to, or how much is
     left unticked, not only how many notes."""
-    opening = PHRASES["overview"].format(count=_count(composer_overview.pooled(len(members))), topic=topic, span=_span(members, today))
+    opening = PHRASES["overview"].format(count=count_of(members, composer_overview.pooled(len(members))), topic=topic, span=_span(members, today))
     #: The newest decision on the thread is where you landed; an older one it reversed is not (L-chat-485).
     landed = max((f for f in facts if f.label == "Where you landed"), key=lambda f: f.view.written or date.min, default=None)
     left = [f for f in facts if f.label == "Still to do"]
@@ -1422,8 +1423,7 @@ def _overview_tail(out: _Out, kind: str, members, today: date, moved, shown: int
     pattern = "" if moved else _pattern(members, today)
     if pattern:
         out.closing.append(pattern)
-    told = {r["note_id"] for r in out.rows}
-    hidden = [v for v in members if v.id not in told]
+    hidden = untold(members, out.rows)
     if kind != "overview" or not hidden:
         return
     #: Every note the opening counts is told, named or counted (INBOX 1524:
@@ -1431,15 +1431,15 @@ def _overview_tail(out: _Out, kind: str, members, today: date, moved, shown: int
     #: by name, more than that as a count.
     if len(hidden) <= 3 and shown <= LINES[kind]:
         called = [composer_frame.short_name(v.note, _heading_said) for v in hidden]
-        names = list(dict.fromkeys(called))
+        names = list(dict.fromkeys(linked(v, name) for v, name in zip(hidden, called)))
         #: "The other is X" for one, and each note the line names is cited, so
         #: the count, the names and the sources are one set (INBOX 1561).
         out.lines.append(PHRASES["more_named" if len(names) > 1 else "more_named_one"].format(names=realise.join_items(names)))
         for v, name in zip(hidden, called):
             out.rows.append({"sentence": name, "note_id": v.note.get("source_id", v.id), "source": name, "score": 1.0, "digest": True,
-                             "kind": getattr(v, "kind", "note")})
+                             "kind": kind_of(v)})
     else:
-        out.lines.append(PHRASES["more_right"].format(count=_count(len(hidden) + composer_overview.pooled(len(members)) - len(members)).capitalize()))
+        out.lines.append(PHRASES["more_right"].format(count=count_of(hidden, len(hidden) + composer_overview.pooled(len(members)) - len(members)).capitalize()))
 
 
 #: A name a summary line can carry: a title or a short noun phrase, never a
@@ -1512,7 +1512,7 @@ def _storied(out: _Out, question: str, members, facts, today: date) -> bool:  # 
     dated, plan, units, first = told
     out.framed = True
     out.threads = composer_story.threads(dated)
-    composer_story.story(out, _count(composer_overview.pooled(len(members))), units, [v.written for v in dated], _topic(question, members), plan, composer_story.themed(dated), (first, lead.written if first else None))
+    composer_story.story(out, count_of(members, composer_overview.pooled(len(members))), units, [v.written for v in dated], _topic(question, members), plan, composer_story.themed(dated), (first, lead.written if first else None))
     if (whole := composer_overview.pooled(len(members))) > len(dated) + (lead is not None):
         #: The lead counts every note; the story tells the pool it read, and says so.
         out.lines.append(f"That tells {realise.count_word(len(dated) + (lead is not None))} of the {whole}; ask for a month or a tag to see the rest.")

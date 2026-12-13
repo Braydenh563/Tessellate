@@ -119,7 +119,8 @@ def test_a_list_row_does_not_end_uncategorised(r9ask, question):
 
 def test_an_imperative_one_line_note_is_named_plain(r9ask):
     text = r9ask("what do I know about the plumber")
-    assert "The other is Call plumber." in text and "“Call plumber”" not in text, text
+    #: Linked since lane NT (the owner 2026-12-13: "names are not hyperlinked"); still bold, never quoted.
+    assert "The other is [**Call plumber**](#/notes/" in text and "“Call plumber”" not in text, text
 
 
 def test_a_lower_case_or_long_order_is_still_quoted():

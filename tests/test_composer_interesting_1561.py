@@ -89,8 +89,9 @@ def _tail(total: int):
 
 
 @pytest.mark.parametrize("total, line", [
-    (2, "The other is Note 2."), (3, "The others are Note 2 and Note 3."), (4, "The others are Note 2, Note 3 and Note 4."),
-])
+    (2, "The other is [**Note 2**](#/notes/2)."), (3, "The others are [**Note 2**](#/notes/2) and [**Note 3**](#/notes/3)."),
+    (4, "The others are [**Note 2**](#/notes/2), [**Note 3**](#/notes/3) and [**Note 4**](#/notes/4)."),
+])  # each name a link since lane NT (the owner 2026-12-13: "names are not hyperlinked")
 def test_the_others_agree_in_number_and_every_note_named_is_cited(total, line):
     out = _tail(total)
     assert out.lines == [line], out.lines
