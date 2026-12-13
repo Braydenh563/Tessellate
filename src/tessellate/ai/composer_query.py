@@ -268,7 +268,13 @@ def _lead(q: Query, src: Source, shown: int, total: int) -> str:
     count = realise.counted(total, one, many)
     tail = _tail(q, src)
     more = f" (the first {shown} shown)" if shown < total else ""
+    if _tag_listing(q) and not more:  # the tag listing's own words, model or none (tests/test_composer_five_1031.py)
+        return f"Here are your {realise.counted(total, one, many)} tagged #{q.where[0].value}{tail}:"
     return f"{count[0].upper()}{count[1:]}{scope}{more}{tail}:"
+
+
+def _tag_listing(q: Query) -> bool:
+    return q.table == "notes" and len(q.where) == 1 and q.where[0].column == "tags" and not (q.subject or q.order or q.sort or q.shape == "table" or q.join)
 
 
 def _tail(q: Query, src: Source) -> str:
