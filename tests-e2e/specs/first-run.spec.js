@@ -5,7 +5,7 @@
 // runs here and not on the shared seeded one.
 const fs = require("fs");
 const { test, expect } = require("@playwright/test");
-const { watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp } = require("../helpers");
+const { openFoldOf, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists, noteRow, menuItem, confirm, reloadApp } = require("../helpers");
 
 test.describe.configure({ mode: "serial" });
 
@@ -128,6 +128,7 @@ test("a sealed full backup restores the notebook as it was", async ({ page }) =>
   const lost = await captureNote(page, `Written after the backup ${Date.now() % 100000}`);
 
   await openApp(page, "/#/settings/data");
+  await openFoldOf(page, "#restore-bundle-password");
   await page.fill("#restore-bundle-password", "backup-pass-1234");
   await page.setInputFiles("#restore-bundle-file", {
     name: "memorymap-backup.mmenc",

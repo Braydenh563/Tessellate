@@ -242,4 +242,12 @@ async function confirm(page) {
   await button.click();
 }
 
-module.exports = { reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };
+//: A Settings pane of three or more groups folds every group but the first
+//: (DESIGN.md, "A group of settings folded away"), so a field in a later group
+//: is opened the way a person opens it: a press on its fold's head.
+async function openFoldOf(page, selector) {
+  const head = page.locator(`details.settings-fold:not([open]):has(${selector}) > summary`);
+  if (await head.count()) await head.first().click();
+}
+
+module.exports = { openFoldOf, reloadApp, noteRow, menuItem, confirm, makeZip, watchErrors, openApp, openTab, api, captureNote, waitFiled, noteExists };
