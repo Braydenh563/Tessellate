@@ -1241,21 +1241,21 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `calloutHint` | frontend/js/editor-boot.js:391 |
-| `calloutKindOf` | frontend/js/editor-boot.js:322 |
-| `calloutRewriteHead` | frontend/js/editor-boot.js:336 |
+| `calloutHint` | frontend/js/editor-boot.js:393 |
+| `calloutKindOf` | frontend/js/editor-boot.js:324 |
+| `calloutRewriteHead` | frontend/js/editor-boot.js:338 |
 | `editorDocIsCode` | frontend/js/editor-boot.js:53 |
 | `editorEnsureSurfaceModule` | frontend/js/editor-boot.js:114 |
-| `editorFuzzyMatch` | frontend/js/editor-boot.js:344 |
-| `editorFuzzyRank` | frontend/js/editor-boot.js:365 |
-| `editorHeavyOk` | frontend/js/editor-boot.js:253 |
-| `editorHintAllPlaceholders` | frontend/js/editor-boot.js:223 |
+| `editorFuzzyMatch` | frontend/js/editor-boot.js:346 |
+| `editorFuzzyRank` | frontend/js/editor-boot.js:367 |
+| `editorHeavyOk` | frontend/js/editor-boot.js:255 |
+| `editorHintAllPlaceholders` | frontend/js/editor-boot.js:225 |
 | `editorHintPlaceholder` | frontend/js/editor-boot.js:174 |
 | `editorOpenMenuByShortcut` | frontend/js/editor-boot.js:157 |
 | `editorSurfaceFor` | frontend/js/editor-boot.js:90 |
 | `editorSurfaceKind` | frontend/js/editor-boot.js:57 |
-| `editorWarmSurfaceModule` | frontend/js/editor-boot.js:259 |
-| `pickIconOrEmoji` | frontend/js/editor-boot.js:405 |
+| `editorWarmSurfaceModule` | frontend/js/editor-boot.js:261 |
+| `pickIconOrEmoji` | frontend/js/editor-boot.js:407 |
 
 ### frontend/js/editor-selection-bar.js (13)
 
@@ -9114,27 +9114,27 @@ Top-level `function name(`, `async function name(` and `const name = (` in `fron
 
 | Name | File:line |
 |---|---|
-| `appendToolRow` | frontend/js/settings-controls-panes.js:577 |
-| `applyToolFilter` | frontend/js/settings-controls-panes.js:641 |
-| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:154 |
+| `appendToolRow` | frontend/js/settings-controls-panes.js:583 |
+| `applyToolFilter` | frontend/js/settings-controls-panes.js:647 |
+| `ensureAppearancePopOut` | frontend/js/settings-controls-panes.js:160 |
 | `ensurePaneTabs` | frontend/js/settings-controls-panes.js:106 |
 | `ensureSettingsFoldAll` | frontend/js/settings-controls-panes.js:64 |
-| `queueToolSave` | frontend/js/settings-controls-panes.js:492 |
-| `renderAccount` | frontend/js/settings-controls-panes.js:268 |
+| `queueToolSave` | frontend/js/settings-controls-panes.js:498 |
+| `renderAccount` | frontend/js/settings-controls-panes.js:274 |
 | `renderAutoChoices` | frontend/js/settings-controls-panes.js:16 |
-| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:353 |
-| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:170 |
-| `renderPinSettings` | frontend/js/settings-controls-panes.js:324 |
-| `renderRunBudget` | frontend/js/settings-controls-panes.js:478 |
+| `renderAutonomousReview` | frontend/js/settings-controls-panes.js:359 |
+| `renderFeatureModelRows` | frontend/js/settings-controls-panes.js:176 |
+| `renderPinSettings` | frontend/js/settings-controls-panes.js:330 |
+| `renderRunBudget` | frontend/js/settings-controls-panes.js:484 |
 | `renderSmallModelAuto` | frontend/js/settings-controls-panes.js:41 |
-| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:466 |
-| `renderToolFocus` | frontend/js/settings-controls-panes.js:440 |
-| `renderToolSettings` | frontend/js/settings-controls-panes.js:369 |
-| `saveToolGroup` | frontend/js/settings-controls-panes.js:544 |
-| `saveToolSwitch` | frontend/js/settings-controls-panes.js:501 |
-| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:533 |
-| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:524 |
-| `toolGroupOpen` | frontend/js/settings-controls-panes.js:677 |
+| `renderSmallModelMode` | frontend/js/settings-controls-panes.js:472 |
+| `renderToolFocus` | frontend/js/settings-controls-panes.js:446 |
+| `renderToolSettings` | frontend/js/settings-controls-panes.js:375 |
+| `saveToolGroup` | frontend/js/settings-controls-panes.js:550 |
+| `saveToolSwitch` | frontend/js/settings-controls-panes.js:507 |
+| `toolGroupAllPaint` | frontend/js/settings-controls-panes.js:539 |
+| `toolGroupBoxes` | frontend/js/settings-controls-panes.js:530 |
+| `toolGroupOpen` | frontend/js/settings-controls-panes.js:683 |
 
 ### frontend/js/settings-controls.js (24)
 

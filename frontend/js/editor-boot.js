@@ -215,7 +215,9 @@ function editorHintPlaceholder(box) {
     const ctx = (editorHintPlaceholder.ctx ||= document.createElement("canvas").getContext("2d"));
     ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    return room > 0 && ctx.measureText(joined).width <= room;
+    //: A hidden box (Chat or Documents while another tab is up) has no width to judge: it keeps the
+    //: whole hint, and the size job above re-decides the moment it is shown (slashicons sweep).
+    return room <= 0 || ctx.measureText(joined).width <= room;
   };
   box.setAttribute("placeholder", tall || fits() ? joined : current);
 }
