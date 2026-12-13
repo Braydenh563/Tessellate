@@ -1001,6 +1001,8 @@ def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
 def test_answer_layouts_are_in_the_guide() -> None:
     """Standing order 13 for L-chat-633: the cards and the table an answer draws are named in the Guide, with
     the questions that draw them."""
-    text = " ".join((help_chat_text() + help_more_text()).split())
+    from tessellate.ai import help_chat
+
+    text = next(t for t in help_chat.HELP_TOPICS if t["id"] == "answer-layouts")["body"]
     assert "Show me the last 12 notes I wrote draws them as cards" in text
     assert "each card opens its note" in text and "with Copy and CSV in the table's bar" in text

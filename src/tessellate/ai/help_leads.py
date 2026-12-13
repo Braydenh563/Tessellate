@@ -97,6 +97,7 @@ TOPIC_LEADS: dict[str, str] = {
     "answer-menu": "Ask again with more notes or as another persona, mark an answer wrong.",
     "answer-pictures": "See the pictures from the notes an answer draws on, beside its sources.",
     "answer-layouts": "See notes as cards that open them, and figures as a table you can copy.",
+    "ask-decisions": "List, count or tabulate the decisions in your notes, by subject or by month.",
     "time-and-recency": "Ask about recent notes or dates and get them read the way your notes meant.",
     "notebook-questions": "Ask about the notebook itself, such as your top tags or how many notes you have.",
     "studyhelp": "Quiz yourself and make flashcards from your notes, even with no model.",

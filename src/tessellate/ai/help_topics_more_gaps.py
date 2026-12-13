@@ -200,3 +200,18 @@ GAPS_TOPICS.append({
     "badge": {"label": "What it remembers", "section": "memory"},
 })
 GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "path": "Any chat, or Settings, What it remembers"}
+
+
+#: L-chat-633: reply-layout.js, answer layouts under a chat answer.
+GAPS_TOPICS.append({
+    "id": "answer-layouts",
+    "keywords": ("answer layout", "show my notes as cards", "notes as a table", "last 12 notes", "longest notes", "cool layout"),
+    "body": (
+        "A chat answer that lists notes or figures draws them under its words, with a model or without: "
+        "Show me the last 12 notes I wrote draws them as cards, and each card opens its note; "
+        "What are my longest notes draws a table, its figures at the end of each row, "
+        "with Copy and CSV in the table's bar. The words above say the same, and a reopened chat draws it again."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["answer-layouts"] = {"title": "Answer layouts: note cards and tables", "path": "Chat, under an answer"}

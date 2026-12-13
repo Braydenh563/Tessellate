@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
 - Chat answer layouts (L-chat-633): an answer can carry one structured block under its words (tiles, a table, note cards, a timeline or one record, `ai/answer_layout.py`), drawn from the reply kit's recipes and kept with the saved turn; "show me the last 12 notes I wrote" draws note cards that open their notes, and "what are my longest notes" a table with its figures at the end edge, the same with a model on or off.
+- Chat: decisions are records you can query in your own wording: "every time I changed my mind about the reporting service", "how many times", "all my decisions in December, oldest first", "as a table with date and choice", "my first decision", "which ones I reversed", "from meetings only"; the same answer with the model on (`ai/composer_decisions.py`, `ai/composer_records.py`; L-chat-627).
 - Composer: "what did I choose for the reporting service" restates the changed mind (Postgres, not MongoDB), no raw paste (L-chat-616).
 - Router: "how should I do eye contact" answers from the social skills note (L-chat-615).
 - Composer: "what is Lena doing" says "Lena is to update the roadmap and email the beta testers.", tasks read as tasks (L-chat-614).

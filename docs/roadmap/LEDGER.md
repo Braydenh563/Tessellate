@@ -48,7 +48,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-chat-636** `chat` open, S: Answer layouts: wire the timeline and record kinds to answers (a date question as a timeline, one note's facts as a record); answer_layout.py builds both, no answer sends them yet. From L-chat-633 split.
 - [ ] **L-chat-637** `chat` open, S: Answer layouts: a last-N-notes answer lists the notes in words and again as cards; shorten the words to a one-line lead when the cards draw. From L-chat-633 split.
 - [ ] **L-chat-638** `chat` open, S: Answer layouts: the notebook statistics tiles panel is not kept with the saved turn (conversation_drawn.panels_field keeps timeline and layout only). From L-chat-633 split.
-- [ ] **L-chat-639** `chat` open, M: Answer layouts: build blocks from lane Q's query-engine rows and let lane P's model answers fill them once those shapes land on hub-next. From L-chat-633 split.
+- [ ] **L-chat-639** `chat` open, M: Answer layouts: let lane P's model answers and split multi-part answers fill the layouts (lane Q's records rows already do through chat_layout._records). From L-chat-633 split.
 
 ## whiteboard
 
