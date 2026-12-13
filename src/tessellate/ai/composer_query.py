@@ -212,6 +212,16 @@ def _cell(row: dict, key: str, src: Source, today: date) -> str:
     return str(value or "")
 
 
+def _compared(w: Where, src: Source, header: str) -> str:
+    """ "over 10 km", "over 300 words", "with over 1 item": a filter on a number, said once."""
+    word = {"<": "under", ">": "over", "<=": "at most", ">=": "at least", "=": "exactly"}[w.op]
+    said = _number(float(w.value))  # type: ignore[arg-type]
+    unit = src.columns[w.column].unit if w.column in src.columns else ""
+    if said == "1" and header.endswith("s"):
+        header = header[:-1]
+    return f"{word} {said} {unit}" if unit else f"{word} {said}" if header in src.noun else f"with {word} {said} {header}".rstrip()
+
+
 def _scope(q: Query, src: Source) -> str:
     parts = [f"about {q.subject}" if q.subject else ""]
     for w in q.where:
@@ -223,10 +233,7 @@ def _scope(q: Query, src: Source) -> str:
         elif w.op in ("like", "starts", "ends"):
             parts.append({"like": "containing", "starts": "starting with", "ends": "ending with"}[w.op] + f" “{w.value}”")
         elif w.op in ("<", ">", "<=", ">=", "="):
-            word = {"<": "under", ">": "over", "<=": "at most", ">=": "at least", "=": "exactly"}[w.op]
-            said = _number(float(w.value))  # type: ignore[arg-type]
-            unit = src.columns[w.column].unit if w.column in src.columns else ""
-            parts.append(f"{word} {said} {unit}" if unit else f"{word} {said}" if header in src.noun else f"with {word} {said} {header}".rstrip())
+            parts.append(_compared(w, src, header))
     parts += ["from meetings" if q.source else "", q.period]
     return "".join(f" {p}" for p in parts if p)
 
@@ -325,8 +332,10 @@ def _said_groups(res: Result, q: Query, src: Source) -> str:
 def _picked(rows: list[dict], q: Query, src: Source, today: date) -> str:
     row = rows[0]
     cols = tuple(c for c in _shown_columns(q, src) if c != src.label)
-    detail = ", ".join(x for x in (_cell(row, c, src, today) for c in cols) if x)
+    detail = ", ".join(x for x in (_listed(row, c, src, today) for c in cols) if x)
     label = _cell(row, src.label, src, today) if src.label else ""
+    if q.pick in ("most", "fewest"):  # "which board has the most items"
+        return f"Your {src.noun[0]} with the {q.pick} {src.columns[q.sort].header.lower()}: {label}{f' ({detail})' if detail else ''}."
     return f"Your {q.pick} {src.noun[0]}{_scope(q, src)}: {label}{f' ({detail})' if detail else ''}."
 
 
