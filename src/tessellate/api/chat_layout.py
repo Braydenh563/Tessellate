@@ -12,6 +12,7 @@ The Statistics tiles stay `reply_panel`'s ("statistics"), which reads the live p
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from sqlalchemy.orm import Session
 
@@ -44,7 +45,7 @@ def _meta(out) -> str:  # noqa: ANN001
 
 
 def _cards(session: Session, answer_text: str) -> dict | None:
-    from tessellate.ai.composer_frame import note_title
+    from tessellate.ai.study import title_of  # the reader `composer_frame.note_title` wraps, outside the composer boundary
     from tessellate.api.entry_out import to_out_bulk  # avoids a route-module cycle
     from tessellate.repo import notes as notes_repo
 
@@ -55,7 +56,7 @@ def _cards(session: Session, answer_text: str) -> dict | None:
     items = []
     for out in to_out_bulk(session, entries):
         _, _, body = (out.content or "").strip().partition("\n")
-        items.append({"id": out.id, "title": out.title or note_title(out.content) or "A note", "meta": _meta(out), "snippet": (out.gist or body.strip())[:180]})
+        items.append({"id": out.id, "title": out.title or title_of(out.content or "").rstrip(":").rstrip() or "A note", "meta": _meta(out), "snippet": (out.gist or body.strip())[:180]})
     return answer_layout.cards(f"{len(items)} notes", items)
 
 
@@ -74,4 +75,55 @@ def layout_for(session: Session, prepared: dict, answer_text: str) -> dict | Non
 def layout_events(session: Session, prepared: dict, answer_text: str) -> list[dict]:
     """The stream's `panel` event for the block, sent as the turn settles."""
     block = answer_layout.clean(layout_for(session, prepared, answer_text))
+    return [answer_layout.event(block)] if block else []
+
+
+def _cell(value: object, kind: str) -> object:
+    """A record's cell as the table shows it: a date as words, a list joined."""
+    if kind == "date" and isinstance(value, str) and len(value) >= 10:
+        try:
+            return date.fromisoformat(value[:10]).strftime("%-d %B %Y")
+        except ValueError:
+            return value
+    return ", ".join(map(str, value)) if isinstance(value, list) else value
+
+
+def _title(result: dict) -> str:
+    return str(result.get("sentence") or "").rstrip(":")
+
+
+def _groups_table(result: dict, groups: list[dict]) -> dict:
+    label = str(result.get("group") or "group").replace("_", " ").capitalize()
+    noun = (result.get("noun") or ["", "Count"])[-1].capitalize()
+    columns = [{"key": "key", "label": label}, {"key": "count", "label": noun, "align": "end"}]
+    return answer_layout.table(_title(result), columns, [{"key": g.get("key"), "count": g.get("count")} for g in groups])
+
+
+def _rows_table(result: dict, rows: list[dict]) -> dict | None:
+    cols = [c for c in result.get("columns") or [] if isinstance(c, dict) and c.get("key")]
+    if not cols:
+        return None
+    columns = [{"key": c["key"], "label": str(c.get("header") or c["key"]), **({"align": "end"} if c.get("type") == "number" else {})} for c in cols]
+    kinds = {c["key"]: c.get("type") for c in cols}
+    table = [{**{k: _cell(r.get(k), kinds[k]) for k in kinds}, **({"id": r["_note"]} if isinstance(r.get("_note"), int) else {})} for r in rows]
+    return answer_layout.table(_title(result), columns, table)
+
+
+def records_layout(session: Session, result: dict, answer_text: str) -> dict | None:
+    """The block for a records answer (`composer_query.published`, L-chat-634), the same with a model on or off:
+    counts by group are a **table**, rows that are each a note are **cards**, other rows a **table**."""
+    groups = [g for g in result.get("groups") or [] if isinstance(g, dict)]
+    if len(groups) >= _AT_LEAST:
+        return _groups_table(result, groups)
+    rows = [r for r in result.get("rows") or [] if isinstance(r, dict)]
+    if len(rows) < _AT_LEAST:
+        return None
+    if all(isinstance(r.get("_note"), int) for r in rows) and (block := _cards(session, answer_text)):
+        return block
+    return _rows_table(result, rows)
+
+
+def records_events(session: Session, result: dict, answer_text: str) -> list[dict]:
+    """The `panel` event for a records answer's block, or none."""
+    block = answer_layout.clean(records_layout(session, result, answer_text))
     return [answer_layout.event(block)] if block else []

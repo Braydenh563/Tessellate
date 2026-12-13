@@ -556,7 +556,7 @@ MORE_TOPICS: list[dict] = [
             "A chat answer that lists notes or figures draws them under its words, with a model or without: "
             "Show me the last 12 notes I wrote draws them as cards, and each card opens its note; "
             "What are my longest notes draws a table, its figures at the end of each row, "
-            "with Copy and CSV in the table's bar. The words above say the same, and a reopened chat draws it again."
+            "with Copy and CSV in the table's bar. The words above say the same, and a reopened chat draws it again. Two asks in one message each get theirs."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },

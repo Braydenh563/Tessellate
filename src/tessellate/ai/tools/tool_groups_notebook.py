@@ -13,6 +13,11 @@ CHANGE = frozenset({"rename_board", "set_setting"})
 ADD = frozenset({"duplicate_board", "export_note"})
 
 GROUPS: list[tuple[tuple[str, ...], tuple[str, ...]]] = [
+    #: The records engine (L-chat-634): rows the app counts, drawn as the answer's layout.
+    (
+        ("query_records",),
+        ("last ", "newest", "latest", "recent", "table", " per ", " by ", "every ", "how many", "which notes", "decisions", "goals", "show me"),
+    ),
     #: The whole notebook by kind and day (L-chat-381). Offered by cue, not in
     #: the full list: a lister for every kind would cost every round.
     (
