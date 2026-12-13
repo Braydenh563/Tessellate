@@ -57,6 +57,12 @@
       if (!top || !top.closest("#nm-buddy")) return top;
       return document.elementsFromPoint(px, py).find((node) => !node.closest("#nm-buddy"));
     },
+    //: **What is under a point that is on the figure itself** (L-general-546: the face scan asks five points of the drawn face, every
+    //: one answered by the companion, so each `elementFromPoint` was spent to learn that and the stack was built anyway: 16 of each
+    //: per Notes view toggle at 4x): the stack is asked for at once.
+    underFigure(px, py) {
+      return document.elementsFromPoint(px, py).find((node) => !node.closest("#nm-buddy"));
+    },
     //: **A block's line boxes, read once a placement** (INBOX 1575): the perches along a ledge sit
     //: over the same few blocks, and every one of them walked the block again and read every line's
     //: rects again (37 calls and 1.3 s of one Timeline switch at 4x CPU). `nmb.wordsCache` lives for one

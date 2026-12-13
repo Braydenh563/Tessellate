@@ -59,12 +59,25 @@
       const py = hang ? line - 1 : line + 1;
       if (px < 0 || px >= innerWidth || py < 0 || py >= innerHeight) continue;
       tested = true;
-      for (const el of document.elementsFromPoint(px, py)) {
-        if (band?.contains(el)) continue;
-        if (el === document.documentElement || el === document.body || el.classList.contains("tab-page")) break;
-        if (el.closest(NMB_CANVAS) && !el.matches("#whiteboard-container")) continue;
+      //: **The topmost hit and its ancestors first** (L-general-546: `elementsFromPoint` built the whole stack for each of
+      //: three points after every Notes list redraw, 8.3ms at 4x CPU, and a perch that still holds is found on that chain).
+      //: Only a chain with no match asks for the stack, so a perch that is gone is judged as before.
+      const stands = (el) => {
+        if (band?.contains(el)) return 0;
+        if (el === document.documentElement || el === document.body || el.classList.contains("tab-page")) return 2;
+        if (el.closest(NMB_CANVAS) && !el.matches("#whiteboard-container")) return 0;
         const r = el.getBoundingClientRect();
-        if (Math.abs((hang ? r.bottom : r.top) - line) <= 2 && !el.matches("#whiteboard-container")) return true;
+        return Math.abs((hang ? r.bottom : r.top) - line) <= 2 && !el.matches("#whiteboard-container") ? 1 : 0;
+      };
+      for (let el = nmb.under(px, py); el; el = el.parentElement) {
+        const verdict = stands(el);
+        if (verdict === 1) return true;
+        if (verdict === 2) break;
+      }
+      for (const el of document.elementsFromPoint(px, py)) {
+        const verdict = stands(el);
+        if (verdict === 1) return true;
+        if (verdict === 2) break;
       }
     }
     if (!tested) return true;
@@ -302,7 +315,7 @@
       const px = box.left + box.width * (strip.left + (strip.right - strip.left) * fx) / NMB_W;
       const py = box.top + box.height * (strip.top + (strip.bottom - strip.top) * fy) / NMB_H;
       if (px < 0 || py < 0 || py < cut || px >= innerWidth || py >= innerHeight) continue;
-      const control = nmb.under(px, py)?.closest(NAME_MARK_BUDDY_NEVER_COVER);
+      const control = nmb.underFigure(px, py)?.closest(NAME_MARK_BUDDY_NEVER_COVER);
       if (control && !control.closest("#nm-buddy")) found.add(control);
     }
     //: A control under the face that the kept boxes did not stop is a sign they are stale: measured afresh.

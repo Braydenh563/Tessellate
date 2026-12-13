@@ -35,7 +35,7 @@ def _count(legs: str, scale: float, control: dict) -> int:
             "const NAME_MARK_BUDDY_NEVER_COVER = 'x';",
             f"const c = {json.dumps(control)};",
             "const hit = { closest: () => ({ closest: () => null, getBoundingClientRect: () => c }) };",
-            "const nmb = { scale: 1, under: (px, py) => (px >= c.left && px < c.right && py >= c.top && py < c.bottom ? hit : null) };",
+            "const nmb = { scale: 1, underFigure: (px, py) => (px >= c.left && px < c.right && py >= c.top && py < c.bottom ? hit : null) };",
             "const nameMarkBuddyIndexReset = () => {};",
             _fn(SHAPE, "nameMarkBuddyShapeAt1").replace("document.querySelector(", "(() => null)("),
             _fn(PLACE, "nameMarkBuddyFaceControls"),

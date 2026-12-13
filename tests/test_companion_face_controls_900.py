@@ -19,7 +19,7 @@ def _fn(name: str) -> str:
 def test_the_face_probe_asks_five_points_of_the_face_for_a_control_that_is_not_the_companion():
     body = _fn("nameMarkBuddyFaceControls")
     assert '".nm-buddy-face"' in body and "[[0.5, 0.5], [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]]" in body
-    assert "nmb.under(" in body and "NAME_MARK_BUDDY_NEVER_COVER" in body and '"#nm-buddy"' in body
+    assert "nmb.underFigure(" in body and "NAME_MARK_BUDDY_NEVER_COVER" in body and '"#nm-buddy"' in body
     # Stale kept boxes are measured afresh when the page says a control is under the face.
     assert "nameMarkBuddyIndexReset()" in body
 
@@ -59,7 +59,7 @@ def test_a_face_behind_the_ride_clip_line_finds_no_control_under_it():
         "let resets = 0; const nameMarkBuddyIndexReset = () => { resets += 1; };\n"
         "const tab = { getBoundingClientRect: () => ({ left: 600, top: 6, width: 80, height: 40 }),"
         " closest: (s) => (s === '#nm-buddy' ? null : tab) };\n"
-        "const nmb = { under: (x, y) => (y < 60 ? tab : null) };\n"
+        "const nmb = { underFigure: (x, y) => (y < 60 ? tab : null) };\n"
         "const face = { getBoundingClientRect: () => ({ left: 600, top: 10, width: 40, height: 40 }) };\n"
         "const buddy = { querySelector: () => face, dataset: {} };\n"
         + _body("nameMarkBuddyFaceControls")
