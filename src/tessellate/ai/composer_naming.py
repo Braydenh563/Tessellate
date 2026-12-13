@@ -13,6 +13,7 @@ at the Northside gym on Thursdays"). No model; the same with one on.
 
 from __future__ import annotations
 
+import calendar
 import re
 
 from tessellate.ai.composer_lists import clean
@@ -56,10 +57,9 @@ def noted(label: str, clause: str) -> str:
 
 
 _LABELLED = lazy_compile(r"[A-Za-z][\w ]{1,30}")
-_DAYS = frozenset({"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"})
 
 
 def says_again(label: str, question: str) -> bool:
     """A label the lead says again ("Cloud computing on 24 November"): not a day name ("Sunday: call Mum" is its own),
     not one the question names."""
-    return bool(_LABELLED.fullmatch(label or "")) and label.strip().capitalize() not in _DAYS and not set(label.lower().split()) & set(clean(question).lower().split())
+    return bool(_LABELLED.fullmatch(label or "")) and label.strip().capitalize() not in calendar.day_name and not set(label.lower().split()) & set(clean(question).lower().split())

@@ -1,6 +1,6 @@
 # Code map
 
-Generated 2026-12-12 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
+Generated 2026-12-13 by `python scripts/codemap.py` from the repository. Every row is `name | file:line`: grep this file, then `sed -n 'A,Bp'` the lines you need. A stale map fails `tests/test_codemap_fresh.py`.
 
 Counts: frontend functions 9721, frontend ids 2934, CSS sections 557, backend routes 802, backend modules 14013, test files 4155, tests 29046, plan headings 703, app scripts 42, boot scripts 57, script files 636.
 
@@ -20343,9 +20343,9 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_head` | src/tessellate/ai/composer_naming.py:37 |
-| `noted` | src/tessellate/ai/composer_naming.py:49 |
-| `person_led` | src/tessellate/ai/composer_naming.py:27 |
+| `_head` | src/tessellate/ai/composer_naming.py:38 |
+| `noted` | src/tessellate/ai/composer_naming.py:50 |
+| `person_led` | src/tessellate/ai/composer_naming.py:28 |
 | `says_again` | src/tessellate/ai/composer_naming.py:62 |
 
 ### src/tessellate/ai/composer_notes.py (27)
