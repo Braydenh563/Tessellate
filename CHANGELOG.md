@@ -6,6 +6,7 @@ project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
 ## [0.8.0] - 2026-12-06
+- Composer: "what did I tell Priya" over "I told Priya I would send the slides by Friday." says "You told Priya you would send the slides by Friday 20 November.": a deadline stays where the note put it, never fronted as the day it was said (L-chat-610).
 - Chat follow-ons: "shorter", "longer" and "as bullet points" after "summarise my week" restyle the week (the bullets keep their header line), "when did I write that" after "are you sure" keeps the note before, and a turn under four words after an answer is never sent to the world (L-chat-479, in part; the rest is L-chat-621 to 623).
 - Chat: "are you a model" and "what can you do without a model" answer what the app does, "what did we decide" reads the notes unless a chat is named, "what's my next reminder" reads the reminders, "what's the date in 10 days" works it out, "you missed my main note" gets the feedback reply, "start a new chat" is the Chat tool, and a how-to or "try physics" that a note answers word for word is the note, not the Guide (L-chat-480).
 - Composer: a last pass reads each composed line for broken clause surgery (a dangling "by", "a" before a label, "that what", a doubled stop, a stray quote mark) and says the note's own sentence in its place; "what temperature for lasagne" and a "Prices: you spent" note no longer leave "about" or "prices you spent" in the line (L-chat-478).
