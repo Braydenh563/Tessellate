@@ -261,13 +261,17 @@ GAPS_META["ask-money"] = {"title": "Asking about your money", "path": "Chat"}
 #: The owner, 2026-12-13: tables, pictures, files, figures and checklists inside notes, cited as cards.
 GAPS_TOPICS.append({
     "id": "answer-items",
-    "keywords": ("show me my tables", "notes with images", "the table in", "what files do i have about", "item cards", "table in the answer", "cards in chat", "my checklists", "my diagrams in notes"),
+    "keywords": ("show me my tables", "notes with images", "the table in", "what files do i have about", "item cards", "table in the answer", "cards in chat", "my checklists", "my diagrams in notes", "documents in matching records"),
     "body": (
         "Chat reads the tables, pictures, files, mermaid figures and checklists inside your notes, numbered per note (Table 1, Image 2). "
         "Ask show me my tables, notes with images, what files do I have about Lisbon, or the second table in Budget 2026: the answer quotes a table as a real table "
         "and cites it as Table 2 in its note. Under the answer each item is a card with its first rows, a thumbnail or its first ticks; "
         "In the note opens the note at that item, and Open file opens a file. The same cards come with a model or without one, "
-        "and an answer that quotes a cited note's table gets its card too. Only pictures and files kept in this notebook are shown."
+        "and an answer that quotes a cited note's table gets its card too. Only pictures and files kept in this notebook are shown. "
+        "Matching records lists more than notes: a document, diagram, code file, board, mind map, recording, file, image, bookmark, "
+        "reminder or goal that matches every word of the question, or that the answer cites, has a card that says its kind and opens it; "
+        "in Chat the same items are among the sources. The answer reads them too, with a model or without: it names each by its kind "
+        "(your document, your board, your recording) and its numbered mark opens it."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
 })

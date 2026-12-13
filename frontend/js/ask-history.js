@@ -175,7 +175,7 @@
     const scored = everyRowScored(turn.raw_results, matchInfo, connected);
     for (const entry of turn.raw_results) {
       const row = clickableResult(entry);
-      const badge = matchReasonBadge(matchInfo[entry.id], scored);
+      const badge = window.AnswerKit.isItemRow(entry) ? null : matchReasonBadge(matchInfo[entry.id], scored);
       if (badge) {
         if (connected.has(entry.id)) row.classList.add("result-connected");
         if (matchInfo[entry.id]?.type === "connected_2hop") row.classList.add("result-connected-2hop");

@@ -478,22 +478,24 @@ _SOURCE_CATEGORIES = {"document": "document", "file": "file", "mind map": "map",
 
 
 def _distinct_ids(notes: list[dict]) -> list[dict]:
-    """The sources with an id each answer can key them by: a document or a
-    map whose id is also a note's (they live in other tables) is keyed apart,
-    its own id kept as `source_id` for its row."""
+    """The sources with an id each answer can key them by: a document, map or
+    recording whose id is also a note's or another item's (they live in other
+    tables) is keyed apart, its own id kept as `source_id` for its row."""
     taken = {n.get("id") for n in notes if source_kind(n) == "note"}
     out = []
     for i, note in enumerate(notes):
         if source_kind(note) != "note" and note.get("id") in taken:
             note = {**note, "source_id": note.get("id"), "id": -(i + 1) * 1_000_003}
+        taken.add(note.get("id"))
         out.append(note)
     return out
 
 
 def source_kind(note: dict) -> str:
-    """"note", "board", "map", "document", "file" or "web" (decision 37)."""
+    """"note", "board", "map", "document", "file" or "web" (decision 37), or a
+    matched item's own kind (`api/chat_items.LISTED_KINDS`)."""
     kind = str(note.get("kind") or "").strip().lower()
-    if kind in ("note", "board", "map", "document", "file", "web"):
+    if kind in ("note", "board", "map", "document", "file", "web", "image", "recording", "bookmark", "reminder", "goal"):
         return kind
     return _SOURCE_CATEGORIES.get(str(note.get("category") or "").strip().lower(), "note")
 

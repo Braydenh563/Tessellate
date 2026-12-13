@@ -9,21 +9,25 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 0 | 0 | 0 | 1 | 0 |
-| chat | 0 | 1 | 0 | 0 | 1 | 1 |
+| chat | 0 | 5 | 0 | 0 | 1 | 5 |
 | whiteboard | 0 | 0 | 0 | 0 | 0 | 0 |
 | documents | 0 | 0 | 0 | 0 | 1 | 0 |
 | mindmap | 0 | 0 | 0 | 0 | 0 | 0 |
 | ui-modernisation | 0 | 0 | 0 | 0 | 0 | 0 |
 | timeline | 0 | 0 | 0 | 0 | 0 | 0 |
 | world-class | 0 | 0 | 0 | 0 | 1 | 0 |
-| general | 0 | 0 | 0 | 0 | 5 | 0 |
-| all | 0 | 1 | 0 | 0 | 9 | 1 |
+| general | 0 | 1 | 0 | 0 | 5 | 1 |
+| all | 0 | 6 | 0 | 0 | 9 | 6 |
 
 ## graph
 
 ## chat
 - [ ] **L-chat-656** `chat` blocked-hardware, S: Item cards with a real model: check that composer_items.cited fires on a real model's reply that quotes a cited note's table (pytest -m evals), and tune _quoted if not. From lane EX 2026-12-13. Evidence: tests use FakeOllama; composer_items.cited needs two quoted cells Blocked 2026-12-13 (lane IC): no llama-server binary in this container; llama-dev.sh serve needs LLAMA_SERVER or LLAMA_CPP_SRC and will not download one, and pip-installing llama-cpp-python was refused by the session's permission check; nothing was run, `_quoted` is untuned.
-- [ ] **L-chat-663** `chat` open, S: Recent-mode answer citing notes and documents lists newest notes, not the cited ones, under Matching records. From blind test 2026-12-13. Evidence: chat_service_composed._cites_no_note handles documents-only; a mixed answer's first meta already listed the newest notes
+- [ ] **L-chat-664** `chat` open, S: Matching records never lists a saved chat or Ask turn that matches the question. From agent records-1213. Evidence: src/tessellate/api/chat_items.py:30 LISTED_KINDS leaves out chat: the question asked again would list its own earlier turn
+- [ ] **L-chat-665** `chat` open, S: Matching records does not list a matching space, saved search or template. From agent records-1213. Evidence: src/tessellate/search/extras.py:1 spaces, saved searches and templates are not indexed, so chat_items.matched_items cannot find them; a study set is a document left out on purpose (study_sets.marked), a meeting is a note
+- [ ] **L-chat-666** `chat` open, M: Files, images, recordings, bookmarks, reminders and goals match by words only, never by meaning. From agent records-1213. Evidence: src/tessellate/api/chat_items.py matched() is FTS with hybrid=False plus holds_every (the answer reads what it finds since the composer and prompt step)
+- [ ] **L-chat-667** `chat` open, S: A composed answer never names an empty board or mind map that matched by its title (say it has nothing on it yet). From agent records-1213. Evidence: src/tessellate/api/chat_pool.py:_board_rows gives an empty board or map its title alone; composer_read reads no sentence from a title, so Ask 'glacier survey plan' (empty map of that name) answers from a note and only Matching records lists the map
+- [ ] **L-chat-668** `chat` open, S: A composed overview groups documents as notes by their category ('Your Document notes go together'). From agent records-1213. Evidence: Measured live (:8802, model off) with two documents and two notes on 'glacier survey': the answer opened 'Your Document notes go together: Glacier survey report, all filed under Document.' and quoted the same document line twice (two copies of one document); a document's category is a kind, not a theme of notes
 
 ## whiteboard
 
@@ -40,6 +44,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 - [ ] **L-world-class-953** `world-class` blocked-hardware, S: Calculator widget pointerout lag not reproduced as script or style; check the hover repaint of the dashboard layer on Windows. From L-general-435. Evidence: owner log: 1800 ms pointerout on div.calc-head, 504 ms on button.calc-key; here style 0.5 to 1 ms, hover repaints the dashboard tab layer 69 to 278 ms Paint at load 26 to 58. From owner lag log 12-12 (agents). Lane E, 2026-12-12 (4x CPU, Calculator first on the dashboard, head then 8 keys hovered, invalidation trace): each key hover restyles 1 to 7 elements (worst 33 ms at 4x); the rest is frame work over 49 paints of the root layers (1440x900 and 1440x1660, 14 to 21 ms each), 78 commits (314 ms) and 40 ms of raster, about 115 ms a hover at 4x; 372 of the 422 animation restyles are the always-running .emblem-float and .emblem-shadow-breathe, 50 are the key's own transition. Nothing here comes near 1800 ms; it needs the owner's Windows GPU and raster to attribute.
 
 ## general
+- [ ] **L-general-551** `general` open, S: Find anything and Matching records open a file or image in the Library by a bare id an upload and an attachment can share. From agent records-1213. Evidence: frontend/js/search.js:104,113 FINDER_OPEN.image and .file call flashLibraryItem with hit.id alone; an attachment and an upload can share id 1 (tests/test_records_all_kinds_1213.py seeds both)
 
 ## Owner calls
 

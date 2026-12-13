@@ -41,6 +41,8 @@ def _address_of(view: NoteView) -> str:
     own = int(view.note.get("source_id", view.id))
     if view.kind == "document":
         return f"#/docs/{own}"
+    if view.kind in ("image", "file", "recording") and view.note.get("source"):
+        return f"#/library/{view.kind}/{own}"
     return f"#/library/board/{own}" if view.kind in ("board", "map") else ""
 
 

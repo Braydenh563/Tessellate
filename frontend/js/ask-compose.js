@@ -1443,7 +1443,7 @@
     for (const entry of months ? months.flatMap((group) => group.rows) : meta.raw_results) {
       if (heads.has(entry.id)) rawList.appendChild(askAsOf.monthHead(heads.get(entry.id)));
       const row = clickableResult(entry);
-      const badge = matchReasonBadge(matchInfo[entry.id], scored);
+      const badge = window.AnswerKit.isItemRow(entry) ? null : matchReasonBadge(matchInfo[entry.id], scored);
       if (badge) {
         if (connected.has(entry.id)) row.classList.add("result-connected");
         if (matchInfo[entry.id]?.type === "connected_2hop") row.classList.add("result-connected-2hop");

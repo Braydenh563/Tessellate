@@ -1387,7 +1387,8 @@
     const summary = document.createElement("summary");
     summary.className = "muted";
     const label = SEARCH_MODE_LABELS[meta.search_mode] || meta.search_mode;
-    summary.textContent = `${meta.raw_results.length} matching note${
+    //: "records": documents, recordings and other items are listed too, not only notes.
+    summary.textContent = `${meta.raw_results.length} matching record${
       meta.raw_results.length === 1 ? "" : "s"
     } (${label}): click one to open it`;
     // The tune-sensitivity shortcut used to live here too, repeated on every
@@ -1409,7 +1410,7 @@
     const scored = everyRowScored(meta.raw_results, matchInfo, connected);
     for (const entry of meta.raw_results) {
       const row = clickableResult(entry);
-      const badge = matchReasonBadge(matchInfo[entry.id], scored);
+      const badge = window.AnswerKit.isItemRow(entry) ? null : matchReasonBadge(matchInfo[entry.id], scored);
       if (badge) {
         if (connected.has(entry.id)) row.classList.add("result-connected");
         if (matchInfo[entry.id]?.type === "connected_2hop") row.classList.add("result-connected-2hop");

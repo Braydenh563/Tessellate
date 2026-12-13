@@ -534,7 +534,8 @@ function ensureCardCounts(list, generation) {
 
 function ensureOneCardCount(list, generation, source) {
   const wanted = [];
-  for (const li of list.querySelectorAll("li[data-id]:not(.row-shell)")) {
+  //: Notes only: a document or a recording in Matching records (`data-kind`) has another table's id.
+  for (const li of list.querySelectorAll("li[data-id]:not(.row-shell):not([data-kind])")) {
     const id = Number(li.dataset.id);
     if (!id || source.cache.has(id) || source.inFlight.has(id)) continue;
     wanted.push(id);
@@ -564,7 +565,7 @@ function ensureOneCardCount(list, generation, source) {
       }
       fitNoteMetas(fitted);
       // The page may hold more than one batch; the next call finds the rest.
-      if (list.querySelectorAll("li[data-id]:not(.row-shell)").length > wanted.length) {
+      if (list.querySelectorAll("li[data-id]:not(.row-shell):not([data-kind])").length > wanted.length) {
         ensureOneCardCount(list, generation, source);
       }
     })

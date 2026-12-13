@@ -915,12 +915,14 @@
   //: and a reopened one (saved `by.composed`) count the same notes (INBOX 1706).
   function chatSourcesFrom({ meta, toolEvents, touched, grounded, sentences, composed }) {
     if (composed && !grounded) {
-      grounded = new Set((sentences || []).filter((row) => row.kind !== "document").map((row) => row.note_id).filter(Boolean));
+      grounded = new Set((sentences || []).filter((row) => !Kit.isItemRow(row)).map((row) => row.note_id).filter(Boolean));
     }
     const seen = new Set();
     const sources = [];
     const add = (source) => {
-      const key = `${source.kind}:${source.id}`;
+      //: `citeKey`: a diagram listed as a match and the same diagram quoted as a document are one source. An
+      //: item's own `key` names its table too: an upload and an attachment can share an id.
+      const key = source.key || Kit.citeKey(source.kind, source.id);
       if (!source.label || seen.has(key)) return;
       seen.add(key);
       sources.push(source);
@@ -932,7 +934,17 @@
       return flat.length > 180 ? `${flat.slice(0, 180)}…` : flat;
     };
     const linked = new Set(meta?.connected_ids || []);
+    const quotes = new Set((sentences || []).filter((g) => g.kind === "document").map((g) => g.note_id));
     for (const entry of meta?.raw_results || []) {
+      //: A document, a recording or another item the search matched (`isItemRow`): its own card and opener. A
+      //: composed answer's documents count only when it quoted them, as its notes do.
+      if (Kit.isItemRow(entry)) {
+        if (grounded?.size && ["document", "diagram", "code"].includes(entry.kind) && !quotes.has(entry.id)) continue;
+        const doc = ["document", "diagram", "code"].includes(entry.kind) && entry.kind_source !== "snippets";
+        const key = doc ? null : `${entry.kind}:${entry.kind_source}:${entry.id}`;
+        add({ kind: entry.kind, id: entry.id, key, label: entry.title || entry.category, snippet: preview(entry.content), open: () => Kit.openRecordItem(entry) });
+        continue;
+      }
       if (grounded?.size && !grounded.has(entry.id)) continue;
       //: The card's title is the note's first line and its preview what follows
       //: it, the picture block the app adds and an image-only line left out
@@ -971,8 +983,9 @@
     //: notes are the column's, a document is in no list but this panel.
     const quoted = (sentences || []).filter((g) => g.kind === "document").map((g) => ({ kind: "document", id: g.note_id, label: g.title }));
     //: A cited note the search did not return (a window answer's "3 more are not shown", L-chat-372) is a source too.
-    const listed = new Set((meta?.raw_results || []).map((entry) => entry.id));
-    const unlisted = (sentences || []).filter((g) => g.kind !== "document" && g.label && !listed.has(g.note_id)).map((g) => ({ kind: "note", id: g.note_id, label: g.label }));
+    const listed = new Set((meta?.raw_results || []).filter((entry) => !Kit.isItemRow(entry)).map((entry) => entry.id));
+    //: A cited recording or other item is in `raw_results` already, by its own id: never a note of that number (L-chat-666).
+    const unlisted = (sentences || []).filter((g) => !Kit.isItemRow(g) && g.label && !listed.has(g.note_id)).map((g) => ({ kind: "note", id: g.note_id, label: g.label }));
     for (const item of [...(touched || []), ...quoted, ...unlisted]) {
       const opener = TOUCHED_KINDS[item.kind] || TOUCHED_KINDS.note;
       //: A touched row carries an id and a label and nothing else, but the note
@@ -1115,7 +1128,7 @@
   //: tool listed were not found "written then" (L-chat-299).
   function sourcesFoundBy(input, sources) {
     const mode = input.meta?.search_mode;
-    const searched = new Set((input.meta?.raw_results || []).map((r) => r.id));
+    const searched = new Set((input.meta?.raw_results || []).filter((r) => !Kit.isItemRow(r)).map((r) => r.id));
     const fromSearch = sources.some((s) => ["note", "board", "map"].includes(s.kind) && searched.has(s.id));
     return mode && mode !== "none" && fromSearch ? ` · ${SEARCH_MODE_LABELS[mode] || mode}` : "";
   }

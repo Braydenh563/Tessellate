@@ -412,7 +412,7 @@ def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = T
     """
     #: Fenced as quoted data (ai/fence.py, INBOX 430): a note is the
     #: person's own, but so is anything they pasted into one.
-    from tessellate.ai.fence import fence
+    from tessellate.ai.fence import READERS, fence, source_noun
 
     content = str(note.get("content", ""))
     if note.get("connected") and not note.get("attached"):
@@ -420,13 +420,17 @@ def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = T
     #: A note clipped from a page or brought in by an import says so in its
     #: fence (row 24): the model is told what the text is, not just that it
     #: is quoted, and `from_outside` is the same flag the agent's guard reads.
-    kind = "note from outside" if note.get("from_outside") else "note"
+    #: A document, board or recording is fenced as itself, not as a note (the owner, 2026-12-13: the AI must
+    #: "properly reference and see" records that are not notes).
+    kind = source_noun(note) + (" from outside" if note.get("from_outside") else "")
+    reader = READERS.get(str(note.get("kind") or "note"))
+    can_fetch = can_fetch and reader is not None
     if note.get("briefed") and len(content) <= limit:
         #: Cut by the composer to the parts on the question (`composer.brief`).
         #: With tools the model is told how to read the rest; without, the
         #: brief's one header line above the notes says what "…" means.
         if can_fetch and note.get("id"):
-            return fence(kind, f"{content} [cut to the parts on this question, get_note({note['id']}) reads it all]")
+            return fence(kind, f"{content} [cut to the parts on this question, {reader}({note['id']}) reads it all]")
         return fence(kind, content)
     if len(content) <= limit:
         return fence(kind, content)
@@ -434,7 +438,7 @@ def note_for_prompt(note: dict, limit: int = MAX_NOTE_CHARS, can_fetch: bool = T
     if can_fetch and note_id:
         # Naming the tool and the id: a truncation the model cannot act on is
         # just a missing piece of the note.
-        where = f", call get_note({note_id}) to read it in full"
+        where = f", call {reader}({note_id}) to read it in full"
     else:
         # No tools this turn. Say it is cut and say nothing about fixing it,
         # so the model reports the gap instead of promising to look.

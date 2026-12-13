@@ -44,23 +44,31 @@ def _grounding_candidates(
     becomes a citation, whatever a tool result said. A tool reads a note
     through `_require_note`, which already refuses both, so this is the
     guard kept where the shape is kept (CLAUDE.md section 6, shape 3) rather
-    than a second opinion. Documents are left out on purpose: a document id
-    and a note id share a number space in the citation UI, which opens the
-    *note* with that id.
+    than a second opinion.
+
+    Every row keeps its place, so the model's [3] is the third row of its
+    prompt. A document or a matched item (a recording, a file) is cited as
+    itself (the owner, 2026-12-13): its id is another table's, so it is keyed
+    apart here (`_KEYED_APART`) and said back by `cited_by_kind`. A row that
+    cannot be opened from a citation (a file picked by hand, a web page) keeps
+    its place with no id.
     """
     #: A note's attached files count as what it says (INBOX 604, the owner:
     #: "it didnt intext number reference the referenced notes??"). Two of
     #: three sketches are one word and a picture: the answer described them
     #: from their captions, which the prompt carries (`_files_on`), and the
     #: grounding, reading `content` alone, found no note saying it.
-    rows = [
-        {**note, "content": f"{note.get('content') or ''}\n\n" + "\n".join(note["files"])}
-        if note.get("files") else note
-        for note in notes
-        #: Only notes: a window's documents ride in the pool (`chat_pool._window_documents`) with their own ids,
-        #: which a bare row here cited as the note of that number (L-chat-309).
-        if note.get("id") is not None and str(note.get("kind") or "note") == "note"
-    ]
+    rows = []
+    for at, note in enumerate(notes):
+        kind = str(note.get("kind") or "note")
+        if note.get("files"):
+            note = {**note, "content": f"{note.get('content') or ''}\n\n" + "\n".join(note["files"])}
+        if note.get("id") is None or kind in ("note", "board", "map"):
+            rows.append(note)
+        elif kind == "document" or note.get("source"):
+            rows.append({**note, "id": _KEYED_APART - at, "cites": {"kind": kind, "id": note["id"], "source": note.get("source"), "title": _title_of(note)}})
+        else:
+            rows.append({**note, "id": None})
     seen = {note["id"] for note in rows}
     for note_id in dict.fromkeys(touched_note_ids):
         if note_id in seen:
@@ -71,6 +79,38 @@ def _grounding_candidates(
         seen.add(note_id)
         rows.append({"id": entry.id, "content": entry.content})
     return rows
+
+
+#: Where the ids of rows keyed apart start: below any note's, a web page's (-1, -2, ...) and the composer's.
+_KEYED_APART = -10_000_000
+
+
+def _title_of(note: dict) -> str:
+    return str(note.get("title") or "").strip() or str(note.get("content") or "").strip().split("\n", 1)[0].lstrip("# ").strip()
+
+
+def cited_by_kind(grounding: list[dict], candidates: list[dict]) -> list[dict]:
+    """The grounding rows with each document, board or item said as itself:
+    its kind and own id, and an item's index source, so the page opens it and
+    never the note that shares its number (L-chat-309)."""
+    apart = {row["id"]: row["cites"] for row in candidates if row.get("cites")}
+    boards = {row["id"]: row["kind"] for row in candidates if row.get("kind") in ("board", "map")}
+    for row in grounding:
+        if (own := apart.get(row.get("note_id"))) is not None:
+            row.update(note_id=own["id"], kind=own["kind"], title=own["title"])
+            if own["source"]:
+                row["kind_source"] = own["source"]
+        elif row.get("note_id") in boards:
+            row["kind"] = boards[row["note_id"]]
+    return grounding
+
+
+def grounded(session: Session, answer: str, notes: list[dict], meaning) -> list[dict]:  # noqa: ANN001
+    """`ground_answer_sentences` over the pool, each row said as its kind (`cited_by_kind`)."""
+    from tessellate.ai.grounding import ground_answer_sentences
+
+    candidates = _grounding_candidates(session, notes, [])
+    return cited_by_kind(ground_answer_sentences(answer, candidates, numbered=len(notes), meaning=meaning), candidates)
 
 
 def _attached_notes(session: Session, note_ids: list[int]) -> list[dict]:

@@ -663,6 +663,15 @@ const CHAT_SOURCE_GROUPS = [
   //: looking like it works while calling itself a note.
   { key: "map", icon: "ph:tree-structure", one: "mind map", many: "mind maps" },
   { key: "board", icon: "ph:pencil-circle", one: "board", many: "boards" },
+  //: The items Matching records lists beside the notes (the owner, 2026-12-13: "not just notes"); the
+  //: finder's glyphs (search.js `FINDER_KINDS`).
+  { key: "diagram", icon: "ph:flow-arrow", one: "diagram", many: "diagrams" },
+  { key: "code", icon: "ph:code", one: "code file", many: "code files" },
+  { key: "image", icon: "ph:image", one: "image", many: "images" },
+  { key: "recording", icon: "ph:microphone", one: "recording", many: "recordings" },
+  { key: "bookmark", icon: "ph:bookmark-simple", one: "bookmark", many: "bookmarks" },
+  { key: "reminder", icon: "ph:alarm", one: "reminder", many: "reminders" },
+  { key: "goal", icon: "ph:target", one: "goal", many: "goals" },
 ];
 
 //: Which tools produce a *source* rather than a change, and what kind each

@@ -14,7 +14,7 @@ import json
 from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 
-from tessellate.api import paging
+from tessellate.api import chat_items, paging
 from sqlalchemy.orm import Session
 
 from tessellate.core import deps, undo_bin
@@ -90,16 +90,18 @@ def get_ask_turn(turn_id: int, session: Session = Depends(get_session)) -> dict:
 
     turn = deps.get_or_404(session, AskTurn, turn_id, "That question is not in your history.")
     ids = json.loads(turn.raw_result_ids or "[]")
-    entries = []
-    if ids:
-        found = ask_history_repo.visible_notes(session, ids)
-        # Preserve the order the answer originally showed them in.
-        entries = [found[i] for i in ids if i in found]
+    note_ids = [i for i in ids if isinstance(i, int)]
+    found = ask_history_repo.visible_notes(session, note_ids) if note_ids else {}
+    notes = {e.id: out for e, out in zip(found.values(), to_out_bulk(session, list(found.values())), strict=True)}
+    #: A document, recording or other item is saved as "kind:source:id" (`chat_items.ref`).
+    items = chat_items.rows_from_refs(session, ids)
+    # Preserve the order the answer originally showed them in.
+    rows = [row for row in (notes.get(i) if isinstance(i, int) else items.get(str(i)) for i in ids) if row is not None]
     return {
         **_summary(turn),
         "answer": turn.answer,
-        "raw_results": [r.model_dump(mode="json") for r in to_out_bulk(session, entries)],
-        "omitted_results": len(ids) - len(entries),
+        "raw_results": [r.model_dump(mode="json") for r in rows],
+        "omitted_results": len(ids) - len(rows),
         # Same badge data the live answer had, older rows saved before this
         # field existed fall back to "no explanation" rather than an error.
         "match_info": json.loads(turn.match_info or "{}"),
