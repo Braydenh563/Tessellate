@@ -277,15 +277,6 @@ const SURFACES = [
         // The app itself hid it while the row scrolled (an end arrow at the end it
         // has reached): a control that is no longer there has nothing over it.
         if (!reached && !control.getClientRects().length) continue;
-        //: A fold head's own '?' is drawn over its summary's reserved `.fold-help-slot`, right after the words (DESIGN.md
-        //: "A help '?'", the owner 2026-12-13: never at the row's end), so where the words end near the row's middle the
-        //: summary's centre is its '?' by design (CI's DejaVu Sans at 390: "Status bar" and "Web clipper", 0.8 and 12.6px
-        //: over). Then the summary is asked about at its words; any other cover, or the '?' over the words, still fails.
-        if (!reached && hit && control.matches('summary') && hit.matches('.fold-help') && hit.parentElement === control.closest('.fold-help-wrap')) {
-          const words = (control.querySelector('.help-head > :not(.fold-help-slot)') || control).getBoundingClientRect();
-          const at = document.elementFromPoint(Math.round(words.left + words.width / 2), Math.round(words.top + words.height / 2));
-          reached = !!at && control.contains(at);
-        }
         if (!reached) {
           covered.push(`${name(control)} at ${x},${y} hits ${firstHit}, then ${hit ? name(hit) : 'nothing'} then centred (on top: ${(hit && (hit.closest('.toast, [role=status], dialog, .modal-overlay, nav, .dock') || hit).textContent || '').trim().replace(/\s+/g, ' ').slice(0, 50)}; the control "${(control.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30)}", the hit "${hit ? (hit.getAttribute('aria-label') || hit.title || hit.id || '') : ''}" in ${hit && hit.parentElement ? name(hit.parentElement) : '-'})`);
         }

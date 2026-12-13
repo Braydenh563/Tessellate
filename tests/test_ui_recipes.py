@@ -2560,6 +2560,21 @@ def test_a_folded_group_of_settings_is_the_shared_disclosure_recipe() -> None:
 GRIP_CLASSES = ("wb-rotate-handle-stem", "wb-sketch-rotate-handle")
 
 
+def test_a_fold_head_with_a_help_is_as_wide_as_its_words_and_the_help() -> None:
+    """A fold head's '?' is drawn over the summary's `.fold-help-slot`, right
+    after the words (DESIGN.md, "A help '?'"). On a full-width head whose words
+    end near the middle, the '?' covered the head's own centre: CI's touch.js at
+    390 in DejaVu Sans found "Status bar" (194,718) and "Web clipper" (194,707)
+    hit by their own '?'. Such a head is as wide as its words and the '?'."""
+    found = []
+    for path in CSS:
+        for sel, body in _css_rules(path.read_text(encoding="utf-8")):
+            if ".fold-help-wrap > details > summary" in sel and ".fold-help-slot" in sel:
+                found.append((path.name, body))
+    assert found, "no rule sizes a fold head that carries a '?' (settings-controls-lazy.css)"
+    assert any(re.search(r"(?<![-\w])width:\s*fit-content", b) and "max-width: 100%" in b for _, b in found), found
+
+
 def test_every_inverse_scaled_grip_sets_its_own_anchor():
     js = frontend_text("whiteboard.js")
     drawn = sum(js.count(f'"{name}"') for name in GRIP_CLASSES)

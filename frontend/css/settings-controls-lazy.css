@@ -704,3 +704,13 @@
   width: 7rem;
   flex: 0 0 auto;
 }
+
+/* A fold head carrying a '?' is as wide as its words and the '?', not the
+   row. The '?' sits right after the words (DESIGN.md, "A help '?'"), so on a
+   full-width head whose words end near the middle it covered the head's own
+   centre, and a tap there opened the help, not the fold (here, with settings-sections.js, which places it; CI touch.js at 390
+   in DejaVu Sans: "Status bar" and "Web clipper", 0.8 and 12.6px over). */
+.fold-help-wrap > details > summary:not(.icon-only):not(.icon-button):has(> .help-head > .fold-help-slot) {
+  width: fit-content;
+  max-width: 100%;
+}
