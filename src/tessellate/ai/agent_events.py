@@ -103,7 +103,7 @@ def _tool_events(event: dict, result: dict) -> Iterator[dict]:
         event["proposal"] = result["proposal"]
     yield event
     if isinstance(result.get("layout"), dict):
-        #: A records read (`query_records`, L-chat-634): the block the page draws under the model's answer,
+        #: A records read (`read_records`, L-chat-634): the block the page draws under the model's answer,
         #: the one the same question draws with no model.
         yield answer_layout.event(result["layout"])
     if result.get("act_card"):

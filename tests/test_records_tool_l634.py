@@ -1,4 +1,4 @@
-"""L-chat-634: with a model on, the records engine is a tool (`query_records`), so the model gets the rows and
+"""L-chat-634: with a model on, the records engine is a tool (`read_records`), so the model gets the rows and
 the page draws the same layout as with no model; the facts match model off (CHAT_PLAN decision 75).
 
 The owner, 2026-12-13: "can it also do multiple things like if I ask what are my notebook statistics and can
@@ -15,7 +15,7 @@ import pytest
 
 from tessellate.ai import tools
 from tessellate.ai.tools._common import ToolError
-from tessellate.ai.tools.tool_records import MAX_ROWS, _query_records
+from tessellate.ai.tools.tool_records import MAX_ROWS, _read_records
 from tessellate.api import chat_extra  # noqa: F401  # loading the chat route hands the tool its reader, as the app does
 from tests import _seed_composer_1212 as base
 from tests._clock import pin_clock
@@ -42,11 +42,11 @@ def _ids(layout: dict) -> list[int]:
 
 def test_the_tool_is_offered_to_a_model(app_state):
     names = [t["function"]["name"] for t in tools.ollama_tools()]
-    assert "query_records" in names
+    assert "read_records" in names
 
 
 def test_the_tool_hands_the_model_the_rows_and_the_page_its_layout(seeded):
-    out = _query_records(seeded, {"question": NEWEST})
+    out = _read_records(seeded, {"question": NEWEST})
     assert out["found"] and out["answer"].startswith("Your twelve newest notes")
     assert len(out["rows"]) == 12 and all(isinstance(r["id"], int) for r in out["rows"])
     assert out["layout"]["kind"] == "cards" and _ids(out["layout"]) == [r["id"] for r in out["rows"]]
@@ -54,29 +54,29 @@ def test_the_tool_hands_the_model_the_rows_and_the_page_its_layout(seeded):
 
 
 def test_counts_by_group_come_back_as_groups_and_a_table(seeded):
-    out = _query_records(seeded, {"question": "my notes per category"})
+    out = _read_records(seeded, {"question": "my notes per category"})
     assert out["groups"][0] == {"key": "Health", "count": 6}
     assert out["layout"]["kind"] == "table" and out["layout"]["rows"][0]["count"] == 6
 
 
 def test_a_question_that_is_not_a_records_query_says_so(seeded):
-    out = _query_records(seeded, {"question": "what is the meaning of life"})
+    out = _read_records(seeded, {"question": "what is the meaning of life"})
     assert out["found"] is False and "search_notes" in out["note_to_model"]
     with pytest.raises(ToolError):
-        _query_records(seeded, {"question": "  "})
+        _read_records(seeded, {"question": "  "})
 
 
 @pytest.fixture
 def model_said(seeded, fake_ollama, fake_embeddings, ai_client):
     """A model turn where "the model" asks the records tool, then writes its answer."""
-    fake_ollama.calls(("query_records", {"question": NEWEST}))
+    fake_ollama.calls(("read_records", {"question": NEWEST}))
     said = _chat(ai_client, "what have I been writing lately?")
     return said, fake_ollama
 
 
 def test_the_model_fills_the_same_layout_as_model_off(model_said, client):
     said, _ = model_said
-    tool = [e for e in said.get("tool", []) if e["tool"] == "query_records"]
+    tool = [e for e in said.get("tool", []) if e["tool"] == "read_records"]
     assert tool and tool[0]["ok"], said.get("tool")
     with_model = _layouts(said)
     without = _layouts(_chat(client, "can you show me " + NEWEST))
@@ -87,7 +87,7 @@ def test_the_model_fills_the_same_layout_as_model_off(model_said, client):
 
 def test_the_model_reads_the_rows_once_not_the_layout(model_said):
     _, fake = model_said
-    read = [m["content"] for round_ in fake.tool_rounds for m in round_ if m.get("role") == "tool" and m.get("tool_name") == "query_records"]
+    read = [m["content"] for round_ in fake.tool_rounds for m in round_ if m.get("role") == "tool" and m.get("tool_name") == "read_records"]
     assert read, "the model was never handed the tool's result"
     payload = json.loads(read[-1])
     assert "layout" not in json.dumps(payload) and "1:1 with Dana" in json.dumps(payload)
