@@ -1,0 +1,137 @@
+"""The graph's topics renamed and merged from Chat, with or without a model
+(lane Q, the owner 2026-12-13: "maybe I can interface with them more
+directly?"): "rename the glaze topic to Pottery", "merge the glaze and kiln
+topics".
+
+Same shape as `app_acts`: the reader finds the sentence, the planner resolves
+each name against the topics the legend shows (`routes_graph.topics_now`,
+`composer_topics.find`) and draws the card that waits for Confirm. The steps
+write the same preferences as the topic card's pencil and its Merge with
+(`PUT /graph/topics/name`, `POST /graph/topics/merge`), and Undo puts the
+stored name or the stored edits back, as the card's own Undo does.
+"""
+
+from __future__ import annotations
+
+import re
+
+from sqlalchemy.orm import Session
+
+from tessellate.core.lazyre import lazy_compile
+
+INTENTS = frozenset({"topic_rename", "topic_merge"})
+OWN_STEPS = frozenset({"rename_topic", "set_topic_edits"})
+
+_LEAD = r"^(?:(?:please|pls|can you|could you|would you)\s+)*"
+_Q = "[“\"]?"
+_QE = "[”\"]?"
+_RENAME = (
+    lazy_compile(rf"{_LEAD}(?:rename|retitle)\s+(?:the |my )?{_Q}(?P<old>.+?){_QE}\s+topic\s+(?:to|as)\s+{_Q}(?P<new>.+?){_QE}\W*$", re.I),
+    lazy_compile(rf"{_LEAD}(?:rename|retitle)\s+(?:the |my )?topic\s+{_Q}(?P<old>.+?){_QE}\s+(?:to|as)\s+{_Q}(?P<new>.+?){_QE}\W*$", re.I),
+    lazy_compile(rf"{_LEAD}(?:call|name)\s+the\s+{_Q}(?P<old>.+?){_QE}\s+topic\s+{_Q}(?P<new>.+?){_QE}\W*$", re.I),
+)
+_MERGE = (
+    lazy_compile(rf"{_LEAD}(?:merge|join|combine)\s+(?:the |my )?(?:topics?\s+)?{_Q}(?P<a>.+?){_QE}\s+(?:and|with|into)\s+(?:the |my )?{_Q}(?P<b>.+?){_QE}\s+topics?\W*$", re.I),
+    lazy_compile(rf"{_LEAD}(?:merge|join|combine)\s+(?:the |my )?{_Q}(?P<a>.+?){_QE}\s+topic\s+(?:and|with|into)\s+(?:the |my )?(?:topic\s+)?{_Q}(?P<b>.+?){_QE}\W*$", re.I),
+    lazy_compile(rf"{_LEAD}(?:merge|join|combine)\s+(?:the )?topics\s+{_Q}(?P<a>.+?){_QE}\s+(?:and|with)\s+{_Q}(?P<b>.+?){_QE}\W*$", re.I),
+)
+_NAME_CHARS = 80
+
+
+def _clean(text: str) -> str:
+    said = " ".join(str(text or "").split()).strip(" .“”\"'")
+    return re.sub(r"\s+topics?$", "", said, flags=re.I).strip(" “”\"'")
+
+
+def read(text: str) -> dict | None:
+    """The act a sentence says, or None. Every phrasing names the word "topic"."""
+    said = " ".join((text or "").split())
+    if not re.search(r"\btopics?\b", said, re.I):
+        return None
+    for pattern in _RENAME:
+        if (found := pattern.match(said)) and (old := _clean(found.group("old"))) and (new := _clean(found.group("new"))):
+            return {"intent": "topic_rename", "name": old, "title": new[:_NAME_CHARS]}
+    for pattern in _MERGE:
+        if (found := pattern.match(said)) and (a := _clean(found.group("a"))) and (b := _clean(found.group("b"))):
+            return {"intent": "topic_merge", "name": a, "other": b}
+    return None
+
+
+def _topics(session: Session) -> list[dict]:
+    from tessellate.api import routes_graph
+
+    return routes_graph.topics_now(session)
+
+
+def _one(topics: list[dict], name: str) -> tuple[dict | None, dict | None]:
+    from tessellate.entry import topics as topic_finder
+
+    found = topic_finder.find(topics, name)
+    if found is None:
+        return None, {"line": f"No topic is called “{name[:50]}”. Ask “what topics do I have” to see their names."}
+    return found, None
+
+
+def _card(c: dict, label: str, steps: list[dict]) -> dict:
+    return {"line": c["confirm"](label), "card": c["card"](label, steps)}
+
+
+def plan(session: Session, parsed: dict, c: dict) -> dict:
+    """The line and card for one of `INTENTS`. `c` is `commands`' lending."""
+    topics = _topics(session)
+    topic, refusal = _one(topics, parsed["name"])
+    if refusal:
+        return refusal
+    if parsed["intent"] == "topic_rename":
+        if topic["name"] == parsed["title"]:
+            return {"line": f"The topic is called “{topic['name']}” already."}
+        label = f"Rename the topic “{topic['name']}” to “{parsed['title']}”"
+        return _card(c, label, [{"name": "rename_topic", "arguments": {"ids": topic["ids"], "name": parsed["title"]}}])
+    other, refusal = _one(topics, parsed["other"])
+    if refusal:
+        return refusal
+    if other["id"] == topic["id"]:
+        return {"line": f"“{parsed['name'][:50]}” and “{parsed['other'][:50]}” are the same topic, “{topic['name']}”."}
+    label = f"Merge the topics “{topic['name']}” and “{other['name']}”"
+    return _card(c, label, [{"name": "set_topic_edits", "arguments": {"merge": [*topic["ids"], *other["ids"]]}}])
+
+
+# --- steps ------------------------------------------------------------------------------
+
+
+def _rename_topic(session: Session, args: dict) -> dict:
+    from tessellate.api import routes_graph
+    from tessellate.core import deps
+    from tessellate.entry import topics as topic_finder
+
+    ids = [int(i) for i in args.get("ids") or [] if str(i).isdigit()]
+    if not ids:
+        return {"error": "That topic could not be found."}
+    name = " ".join(str(args.get("name") or "").split())[:_NAME_CHARS]
+    config = deps.get_config()
+    stored = config.get_preference(routes_graph.TOPIC_NAMES_KEY, [])
+    was = next((row["name"] for row in topic_finder.apply_names([{"ids": ids, "name": ""}], stored) if row.get("found_name") is not None), "")
+    config.set_preference(routes_graph.TOPIC_NAMES_KEY, topic_finder.store_name(stored, ids, name))
+    said = f"Renamed the topic to “{name}”" if name else "Gave the topic back its found name"
+    return {"label": said, "undo": {"tool": "rename_topic", "arguments": {"ids": ids, "name": was}}}
+
+
+def _set_topic_edits(session: Session, args: dict) -> dict:
+    """A merge (`merge`: the notes of every topic joined) or a stored state put back (`edits`, Undo's)."""
+    from tessellate.api import routes_graph
+    from tessellate.core import deps
+    from tessellate.entry import topics as topic_finder
+
+    config = deps.get_config()
+    was = topic_finder.clean_edits(config.get_preference(routes_graph.TOPIC_EDITS_KEY, {}))
+    if args.get("merge"):
+        edits, label = topic_finder.store_merge(was, [int(i) for i in args["merge"]]), "Merged the topics"
+    else:
+        edits, label = topic_finder.clean_edits(args.get("edits") or {}), "Put the topics back"
+    config.set_preference(routes_graph.TOPIC_EDITS_KEY, edits)
+    return {"label": label, "undo": {"tool": "set_topic_edits", "arguments": {"edits": was}}}
+
+
+def run_step(session: Session, name: str, args: dict) -> dict:
+    """Run one of `OWN_STEPS`; a refusal is `{"error"}`, as every step's."""
+    return {"rename_topic": _rename_topic, "set_topic_edits": _set_topic_edits}[name](session, args)

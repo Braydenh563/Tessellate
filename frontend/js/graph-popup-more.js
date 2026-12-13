@@ -248,6 +248,13 @@ async function graphTopicFor(entryId) {
 //: card's topic chip, `noteTopicChip`, and the panel's).
 async function showTopicInGraph(entryId) {
   await switchTab("graph");
+  await graphOpenTopicOf(entryId);
+}
+
+//: The graph already showing: open the topic `entryId` is in (its notes lit,
+//: its card, the camera on it). Chat's topic links reach it by address
+//: (`#/graph/topic/<id>`, router.js; navigation.js's graph restore).
+async function graphOpenTopicOf(entryId) {
   const topic = await graphTopicFor(entryId);
   if (!topic) {
     toast("That note's topic is not on the graph right now: a filter or the view may be hiding it.", "info");

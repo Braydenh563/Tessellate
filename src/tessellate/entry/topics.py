@@ -29,6 +29,7 @@ separate, on-demand step.
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 
 from tessellate.entry.paths import Connections, degree
@@ -345,3 +346,33 @@ def with_categories(found: list[dict], category_of: dict[str, str]) -> list[dict
                 row["category"] = {"name": name, "count": count}
         out.append(row)
     return out
+
+
+_NAME_WORD = re.compile(r"[^\W_][\w'-]*")
+_NAME_SKIP = frozenset({"the", "my", "a", "an", "of", "and", "topic", "topics"})
+
+
+def _name_words(text: str) -> set[str]:
+    """A name's words, folded and with a plural's s off, for matching what someone calls a topic."""
+    words = (w.casefold() for w in _NAME_WORD.findall(str(text or "")))
+    return {w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w for w in words if w not in _NAME_SKIP}
+
+
+def find(found: list[dict], name: str) -> dict | None:
+    """The topic a name says (Chat's topic reads and acts, lane Q): its name word
+    for word, else every word said in its name, else in its name and terms."""
+    wanted = " ".join(str(name or "").split()).strip(" “”\"'").lstrip("#").casefold()
+    if not wanted:
+        return None
+    exact = next((t for t in found if str(t.get("name") or "").lstrip("#").casefold() == wanted), None)
+    if exact:
+        return exact
+    words = _name_words(wanted)
+    if not words:
+        return None
+
+    def terms(topic: dict) -> str:
+        return " ".join(str(t.get("term") if isinstance(t, dict) else t) for t in topic.get("terms") or [])
+
+    by_name = [t for t in found if words <= _name_words(str(t.get("name") or "").replace("#", " "))]
+    return (by_name or [t for t in found if words <= _name_words(f"{t.get('name') or ''} {terms(t)}".replace("#", " "))] or [None])[0]

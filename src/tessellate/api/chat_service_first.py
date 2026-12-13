@@ -373,6 +373,9 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
     question = req.question or ""
     if (quiz := _quiz_events(req, follow, ollama_running)) is not None:
         return quiz
+    #: The graph's topics are exact data, said the same with a model or none (lane Q, decision 75).
+    if not req.skill and (topics := chat_extra.topic_events(req.session, question)) is not None:
+        return topics
     if not _app_answers(req, ollama_running):
         #: An open act that names a thing is done, model or none (decision 75, L-chat-313): a model read
         #: 'Open “Lecture notes”' as a question and answered from the notebook, opening nothing.

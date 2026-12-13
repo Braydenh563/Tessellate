@@ -33,6 +33,7 @@
     board: { tab: "library", prefix: "board:", path: "library/board" },
     map: { tab: "library", prefix: "board:", path: "library/board" },
     graph: { tab: "graph", prefix: "focus:", path: "graph/focus" },
+    topic: { tab: "graph", prefix: "topic:", path: "graph/topic" },
   };
   const ROUTE_OBJECT_LIST = Object.values(ROUTE_OBJECTS);
 
@@ -139,8 +140,9 @@
         return ROUTE_LIBRARY[rest] ? { tab, section: ROUTE_LIBRARY[rest] } : null;
       }
       case "graph": {
-        const focus = /^focus\/(\d+)$/.exec(rest);
-        return focus ? { tab, section: `focus:${focus[1]}` } : null;
+        const focus = /^(focus|topic)\/(\d+)$/.exec(rest);
+        //: `#/graph/topic/<note id>`: the graph opened on that note's topic (Chat's topic links, lane Q).
+        return focus ? { tab, section: `${focus[1]}:${focus[2]}` } : null;
       }
       case "settings":
         return /^[a-z-]+$/.test(rest) ? { tab, section: rest } : null;

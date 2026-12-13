@@ -443,7 +443,7 @@ def facts_events(session: Session, question: str, *, now: datetime, chat: bool =
     """What the app knows that a model is handed as facts: the reminders'
     answer, the agenda, a hello's numbers (Chat only: the Ask box answers a hello with its hint), or one of the reads the agent has a
     tool for (`ai/parity_reads`)."""
-    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
+    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or topic_events(session, question) or (hello_events(session, question, now=now, voice=voice) if chat else None) or read_events(session, question, model=True)
 
 
 def goal_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
@@ -460,6 +460,28 @@ def goal_events(session: Session, question: str, *, now: datetime) -> list[dict]
         log.exception("chat: the goals reader failed")
         return None
     return [{"type": "answer", "delta": reply.text}] if reply else None
+
+
+def topic_events(session: Session, question: str) -> list[dict] | None:
+    """The graph's topics read ("topics?", "notes in the glaze topic", lane Q) as an answer event, or None:
+    the composer's answer with no model, the model's facts with one (decision 75 parity)."""
+    said = " ".join((question or "").split())
+    if not composer_extra.composer_topics.asks(said):
+        return None
+    try:
+        from tessellate.api import routes_graph
+        from tessellate.core.database import Entry
+        from tessellate.entry.manager_text import plain_label
+
+        topics = routes_graph.topics_now(session)
+        ids = {int(i) for t in topics for i in t.get("ids", [])}
+        rows = session.query(Entry).filter(Entry.id.in_(ids)).all() if ids else []
+        titles = {e.id: plain_label(e.content, 80) for e in rows if not e.is_private and not e.is_deleted}
+        reply = composer_extra.composer_topics.answer(said, topics, titles)
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the topics reader failed")
+        return None
+    return [{"type": "answer", "delta": reply}] if reply else None
 
 
 def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:

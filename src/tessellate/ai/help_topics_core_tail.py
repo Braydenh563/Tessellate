@@ -1514,6 +1514,8 @@ TAIL_TOPICS.extend(
                 "outline",
                 "colour by topic",
                 "rename a topic",
+                "merge topics",
+                "list my topics",
                 "drag a topic",
                 "move a topic",
                 "topic chip",
@@ -1546,7 +1548,9 @@ TAIL_TOPICS.extend(
                 "On the map, drag a topic's name to move all its notes together "
                 "(they stay put until Unpin all), double-click to rename, "
                 "click it for its card. A note's card and its panel show its topic; "
-                "pressing it opens the graph on that topic. Filter holds a chip per "
+                "pressing it opens the graph on that topic. "
+                "In Chat, ask “what topics do I have”, “notes in the X topic”, "
+                "“rename the X topic to …” or “merge the X and Y topics”. Filter holds a chip per "
                 "kind of link on the map (press one to take those links off, again "
                 "to bring them back) and per property value (press to light those "
                 "notes). Colour: Note type paints each note its type's colour (Person, Project, Meeting, Book and Place come built in). "

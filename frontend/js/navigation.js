@@ -1066,9 +1066,9 @@ function entryLabel(entry) {
   //: (owner's screenshot: "documents → doc:4", "Library → library-view-docs").
   const named = historyTitles.get(entry.section);
   if (named) return `${tab}: ${named}`;
-  if (/^(doc|board|focus|conv|note):/.test(entry.section)) {
+  if (/^(doc|board|focus|topic|conv|note):/.test(entry.section)) {
     const kind = entry.section.split(":")[0];
-    return `${tab}: ${{ doc: "a document", board: "a board", focus: "a note", conv: "a chat", note: "a note" }[kind]}`;
+    return `${tab}: ${{ doc: "a document", board: "a board", focus: "a note", topic: "a topic", conv: "a chat", note: "a note" }[kind]}`;
   }
   //: The timeline's view: "Timeline: Calendar".
   if (entry.tab === "timeline" && entry.section.startsWith("view:")) {
@@ -1315,6 +1315,7 @@ async function openHistoryEntry(entry, { from = null } = {}) {
       ? Number(entry.section.slice("focus:".length))
       : null;
     await renderGraph();
+    if (entry.section?.startsWith("topic:")) await graphOpenTopicOf(Number(entry.section.slice("topic:".length)));
   }
 }
 
