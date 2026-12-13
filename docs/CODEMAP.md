@@ -20088,50 +20088,50 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_about_groups` | src/tessellate/ai/composer_kinds.py:546 |
-| `_about_hits` | src/tessellate/ai/composer_kinds.py:531 |
-| `_address` | src/tessellate/ai/composer_kinds.py:188 |
-| `_all_hits` | src/tessellate/ai/composer_kinds.py:555 |
+| `_about_groups` | src/tessellate/ai/composer_kinds.py:550 |
+| `_about_hits` | src/tessellate/ai/composer_kinds.py:535 |
+| `_address` | src/tessellate/ai/composer_kinds.py:192 |
+| `_all_hits` | src/tessellate/ai/composer_kinds.py:559 |
 | `_asked` | src/tessellate/ai/composer_kinds.py:126 |
-| `_asked_kind` | src/tessellate/ai/composer_kinds.py:358 |
-| `_aware` | src/tessellate/ai/composer_kinds.py:277 |
-| `_bare` | src/tessellate/ai/composer_kinds.py:155 |
-| `_beside` | src/tessellate/ai/composer_kinds.py:412 |
-| `_boards` | src/tessellate/ai/composer_kinds.py:281 |
+| `_asked_kind` | src/tessellate/ai/composer_kinds.py:362 |
+| `_aware` | src/tessellate/ai/composer_kinds.py:281 |
+| `_bare` | src/tessellate/ai/composer_kinds.py:159 |
+| `_beside` | src/tessellate/ai/composer_kinds.py:416 |
+| `_boards` | src/tessellate/ai/composer_kinds.py:285 |
 | `_card` | src/tessellate/ai/composer_kinds.py:113 |
-| `_documents` | src/tessellate/ai/composer_kinds.py:288 |
-| `_events` | src/tessellate/ai/composer_kinds.py:584 |
-| `_files` | src/tessellate/ai/composer_kinds.py:307 |
-| `_found_said` | src/tessellate/ai/composer_kinds.py:193 |
+| `_documents` | src/tessellate/ai/composer_kinds.py:292 |
+| `_events` | src/tessellate/ai/composer_kinds.py:588 |
+| `_files` | src/tessellate/ai/composer_kinds.py:311 |
+| `_found_said` | src/tessellate/ai/composer_kinds.py:197 |
 | `_hit_kind` | src/tessellate/ai/composer_kinds.py:82 |
-| `_images` | src/tessellate/ai/composer_kinds.py:297 |
-| `_in_window` | src/tessellate/ai/composer_kinds.py:376 |
+| `_images` | src/tessellate/ai/composer_kinds.py:301 |
+| `_in_window` | src/tessellate/ai/composer_kinds.py:380 |
 | `_is_code` | src/tessellate/ai/composer_kinds.py:64 |
 | `_kind_said` | src/tessellate/ai/composer_kinds.py:70 |
-| `_matching` | src/tessellate/ai/composer_kinds.py:179 |
+| `_matching` | src/tessellate/ai/composer_kinds.py:183 |
 | `_name` | src/tessellate/ai/composer_kinds.py:108 |
-| `_named_for` | src/tessellate/ai/composer_kinds.py:537 |
-| `_notes_count` | src/tessellate/ai/composer_kinds.py:447 |
+| `_named_for` | src/tessellate/ai/composer_kinds.py:541 |
+| `_notes_count` | src/tessellate/ai/composer_kinds.py:451 |
 | `_panel` | src/tessellate/ai/composer_kinds.py:121 |
 | `_query` | src/tessellate/ai/composer_kinds.py:75 |
-| `_recordings` | src/tessellate/ai/composer_kinds.py:315 |
+| `_recordings` | src/tessellate/ai/composer_kinds.py:319 |
 | `_say_list` | src/tessellate/ai/composer_kinds.py:104 |
-| `_searched` | src/tessellate/ai/composer_kinds.py:162 |
-| `_several` | src/tessellate/ai/composer_kinds.py:256 |
-| `_shown` | src/tessellate/ai/composer_kinds.py:149 |
-| `_views` | src/tessellate/ai/composer_kinds.py:242 |
+| `_searched` | src/tessellate/ai/composer_kinds.py:166 |
+| `_several` | src/tessellate/ai/composer_kinds.py:260 |
+| `_shown` | src/tessellate/ai/composer_kinds.py:153 |
+| `_views` | src/tessellate/ai/composer_kinds.py:246 |
 | `_wanted` | src/tessellate/ai/composer_kinds.py:97 |
-| `_window_phrase` | src/tessellate/ai/composer_kinds.py:456 |
-| `about` | src/tessellate/ai/composer_kinds.py:509 |
-| `besides_notes` | src/tessellate/ai/composer_kinds.py:462 |
-| `counts` | src/tessellate/ai/composer_kinds.py:423 |
-| `events` | src/tessellate/ai/composer_kinds.py:575 |
-| `find` | src/tessellate/ai/composer_kinds.py:212 |
-| `inventory` | src/tessellate/ai/composer_kinds.py:384 |
-| `listed` | src/tessellate/ai/composer_kinds.py:565 |
-| `picked` | src/tessellate/ai/composer_kinds.py:480 |
-| `random_asked` | src/tessellate/ai/composer_kinds.py:496 |
-| `rows_of` | src/tessellate/ai/composer_kinds.py:325 |
+| `_window_phrase` | src/tessellate/ai/composer_kinds.py:460 |
+| `about` | src/tessellate/ai/composer_kinds.py:513 |
+| `besides_notes` | src/tessellate/ai/composer_kinds.py:466 |
+| `counts` | src/tessellate/ai/composer_kinds.py:427 |
+| `events` | src/tessellate/ai/composer_kinds.py:579 |
+| `find` | src/tessellate/ai/composer_kinds.py:216 |
+| `inventory` | src/tessellate/ai/composer_kinds.py:388 |
+| `listed` | src/tessellate/ai/composer_kinds.py:569 |
+| `picked` | src/tessellate/ai/composer_kinds.py:484 |
+| `random_asked` | src/tessellate/ai/composer_kinds.py:500 |
+| `rows_of` | src/tessellate/ai/composer_kinds.py:329 |
 
 ### src/tessellate/ai/composer_label.py (2)
 
@@ -21111,36 +21111,36 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `Column` | src/tessellate/ai/composer_records.py:111 |
-| `Fetch` | src/tessellate/ai/composer_records.py:127 |
-| `Query` | src/tessellate/ai/composer_records.py:172 |
-| `Source` | src/tessellate/ai/composer_records.py:141 |
-| `Where` | src/tessellate/ai/composer_records.py:120 |
-| `_agg` | src/tessellate/ai/composer_records.py:380 |
-| `_clean` | src/tessellate/ai/composer_records.py:449 |
-| `_compares` | src/tessellate/ai/composer_records.py:368 |
-| `_extreme` | src/tessellate/ai/composer_records.py:316 |
-| `_group` | src/tessellate/ai/composer_records.py:327 |
-| `_joins` | src/tessellate/ai/composer_records.py:341 |
-| `_limit` | src/tessellate/ai/composer_records.py:291 |
-| `_named` | src/tessellate/ai/composer_records.py:236 |
-| `_offset` | src/tessellate/ai/composer_records.py:300 |
-| `_one_by_measure` | src/tessellate/ai/composer_records.py:392 |
-| `_only` | src/tessellate/ai/composer_records.py:384 |
-| `_order` | src/tessellate/ai/composer_records.py:226 |
-| `_ordered` | src/tessellate/ai/composer_records.py:400 |
-| `_period` | src/tessellate/ai/composer_records.py:217 |
-| `_pick` | src/tessellate/ai/composer_records.py:230 |
-| `_sort` | src/tessellate/ai/composer_records.py:305 |
-| `_sorting` | src/tessellate/ai/composer_records.py:408 |
-| `_subject` | src/tessellate/ai/composer_records.py:418 |
-| `_wheres` | src/tessellate/ai/composer_records.py:349 |
-| `columns` | src/tessellate/ai/composer_records.py:245 |
-| `number` | src/tessellate/ai/composer_records.py:212 |
-| `parse` | src/tessellate/ai/composer_records.py:425 |
-| `read` | src/tessellate/ai/composer_records.py:267 |
-| `subject` | src/tessellate/ai/composer_records.py:257 |
-| `table_of` | src/tessellate/ai/composer_records.py:283 |
+| `Column` | src/tessellate/ai/composer_records.py:113 |
+| `Fetch` | src/tessellate/ai/composer_records.py:129 |
+| `Query` | src/tessellate/ai/composer_records.py:174 |
+| `Source` | src/tessellate/ai/composer_records.py:143 |
+| `Where` | src/tessellate/ai/composer_records.py:122 |
+| `_agg` | src/tessellate/ai/composer_records.py:382 |
+| `_clean` | src/tessellate/ai/composer_records.py:451 |
+| `_compares` | src/tessellate/ai/composer_records.py:370 |
+| `_extreme` | src/tessellate/ai/composer_records.py:318 |
+| `_group` | src/tessellate/ai/composer_records.py:329 |
+| `_joins` | src/tessellate/ai/composer_records.py:343 |
+| `_limit` | src/tessellate/ai/composer_records.py:293 |
+| `_named` | src/tessellate/ai/composer_records.py:238 |
+| `_offset` | src/tessellate/ai/composer_records.py:302 |
+| `_one_by_measure` | src/tessellate/ai/composer_records.py:394 |
+| `_only` | src/tessellate/ai/composer_records.py:386 |
+| `_order` | src/tessellate/ai/composer_records.py:228 |
+| `_ordered` | src/tessellate/ai/composer_records.py:402 |
+| `_period` | src/tessellate/ai/composer_records.py:219 |
+| `_pick` | src/tessellate/ai/composer_records.py:232 |
+| `_sort` | src/tessellate/ai/composer_records.py:307 |
+| `_sorting` | src/tessellate/ai/composer_records.py:410 |
+| `_subject` | src/tessellate/ai/composer_records.py:420 |
+| `_wheres` | src/tessellate/ai/composer_records.py:351 |
+| `columns` | src/tessellate/ai/composer_records.py:247 |
+| `number` | src/tessellate/ai/composer_records.py:214 |
+| `parse` | src/tessellate/ai/composer_records.py:427 |
+| `read` | src/tessellate/ai/composer_records.py:269 |
+| `subject` | src/tessellate/ai/composer_records.py:259 |
+| `table_of` | src/tessellate/ai/composer_records.py:285 |
 
 ### src/tessellate/ai/composer_refer.py (1)
 
@@ -21175,16 +21175,16 @@ Module-level `def`, `async def` and `class` in `src/tessellate/**/*.py`, excludi
 
 | Name | File:line |
 |---|---|
-| `_asks` | src/tessellate/ai/composer_reminder_records.py:89 |
-| `_general` | src/tessellate/ai/composer_reminder_records.py:98 |
-| `_next` | src/tessellate/ai/composer_reminder_records.py:102 |
-| `_only` | src/tessellate/ai/composer_reminder_records.py:80 |
-| `_period` | src/tessellate/ai/composer_reminder_records.py:74 |
-| `_rows` | src/tessellate/ai/composer_reminder_records.py:70 |
-| `_say` | src/tessellate/ai/composer_reminder_records.py:122 |
-| `_shaped` | src/tessellate/ai/composer_reminder_records.py:109 |
-| `records` | src/tessellate/ai/composer_reminder_records.py:51 |
-| `status` | src/tessellate/ai/composer_reminder_records.py:40 |
+| `_asks` | src/tessellate/ai/composer_reminder_records.py:93 |
+| `_general` | src/tessellate/ai/composer_reminder_records.py:102 |
+| `_next` | src/tessellate/ai/composer_reminder_records.py:106 |
+| `_only` | src/tessellate/ai/composer_reminder_records.py:84 |
+| `_period` | src/tessellate/ai/composer_reminder_records.py:78 |
+| `_rows` | src/tessellate/ai/composer_reminder_records.py:74 |
+| `_say` | src/tessellate/ai/composer_reminder_records.py:126 |
+| `_shaped` | src/tessellate/ai/composer_reminder_records.py:113 |
+| `records` | src/tessellate/ai/composer_reminder_records.py:55 |
+| `status` | src/tessellate/ai/composer_reminder_records.py:44 |
 
 ### src/tessellate/ai/composer_reminders.py (13)
 
